@@ -168,6 +168,37 @@ na remessa.
   à contabilidade no movimento da folha.
 </Aviso>
 
+## Importar o AFD do relógio
+
+O **AFD** (Arquivo Fonte de Dados, Portarias 1510 e 671) traz as batidas como
+o relógio registrou — sem IA, e com a marcação original guardada, imutável.
+Na remessa do mês, **Importar AFD do relógio**:
+
+1. **Importar** — envie o arquivo `.txt` de cada relógio (dá para escolher
+   vários de uma vez). No Secullum: *Manutenções → Exportação de Dados →
+   Batidas* no layout AFD, ou o AFD tirado pela porta fiscal do relógio, com
+   pendrive. O sistema confere o CNPJ, recusa o mesmo arquivo duas vezes e
+   guarda o original.
+2. **Quem é cada PIS** — o relógio identifica a pessoa pelo PIS (ou pelo CPF,
+   nos relógios novos). Na primeira vez, ligue cada PIS desconhecido ao
+   funcionário (o Secullum mostra o PIS no cadastro); a ligação vale para as
+   próximas importações. Batidas sem PIS (incluídas à mão no programa do
+   relógio) aparecem à parte: não dá para saber de quem são.
+3. **Conferir e aplicar** — cada pessoa ganha os dias do mês: as batidas (a
+   mesma batida em dois relógios conta uma vez) e, nos dias sem batida, as
+   férias e ausências cadastradas e os feriados nacionais. **Aplicar nas
+   marcações** grava, cria o registro de quem não tinha (sem liberar) e, com a
+   caixa marcada, recalcula as horas do mês.
+
+Os dias ajustados à mão continuam como estão. Dia de trabalho sem batida nem
+ocorrência vira **falta para justificar** quando o espelho é liberado.
+
+<Aviso tipo="atencao" titulo="Feriado municipal e estadual">
+  Por enquanto, só os feriados nacionais entram sozinhos. Num feriado municipal
+  ou estadual sem batida, o dia aparece como falta: o funcionário justifica, ou
+  a gestão ajusta o dia com a ocorrência "Feriado".
+</Aviso>
+
 ## Isenção de registro de ponto
 
 Há quem não registre ponto por um período: cargo de gestão dispensado do

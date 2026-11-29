@@ -1,0 +1,378 @@
+import "server-only"
+
+import { createHash } from "node:crypto"
+
+import { esquemaAusente, lerEmLotes, nomesDosUsuarios, texto } from "@/lib/db/comum"
+import { funcionariosDaArea } from "@/lib/db/pessoal-area"
+import { competenciaDaRemessa } from "@/lib/db/ponto-analise"
+import { recalcularRegistroPelasMarcacoes } from "@/lib/db/ponto-recalculo-registro"
+import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
+import { feriadosNacionais } from "@/lib/feriados"
+import { lerAfd, montarDias, repCurto } from "@/lib/ponto-afd"
+import { mesclarLeitura, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { tenantAtual } from "@/lib/tenant"
+
+/**
+ * AFD DO RELÓGIO DE PONTO (onda do AFD — 29/11/2026): importar, ligar o PIS
+ * ao funcionário e aplicar nas marcações da remessa. A leitura do arquivo é
+ * de lib/ponto-afd (pura, sem IA).
+ *
+ * O arquivo original fica na própria tabela (conteudo) e cada batida em pessoal_ponto_batidas,
+ * imutável. Aplicar monta os dias do mês de cada pessoa (batidas, férias e
+ * ausências cadastradas, feriados nacionais) e mescla com as marcações do
+ * registro sem perder o que foi ajustado à mão; depois, se pedido, recalcula
+ * as horas.
+ */
+
+async function ctx() {
+  return { admin: await createAdminClient(), emp: await tenantAtual() }
+}
+
+const ultimoDia = (comp: string) => {
+  const [a, m] = comp.split("-").map(Number)
+  return `${comp}-${String(new Date(Date.UTC(a, m, 0)).getUTCDate()).padStart(2, "0")}`
+}
+
+async function remessaDaEntidade(remessaId: string) {
+  const { admin, emp } = await ctx()
+  const { data } = await admin
+    .from("pessoal_registro_ponto_remessas")
+    .select("id, nome_remessa, mes_referencia_os, ano_referencia_os, finalizada, ordem")
+    .eq("id", remessaId)
+    .eq("emp_proprietaria_id", emp)
+    .maybeSingle()
+  if (!data) return null
+  return { id: String(data.id), nome: texto(data.nome_remessa) ?? "(sem nome)", competencia: competenciaDaRemessa(data), finalizada: data.finalizada === true, ordem: data.ordem as number | null }
+}
+
+/** Identificador (PIS/CPF) → funcionário: os ligados à mão e, para CPF, o cadastro. */
+async function mapaIdentificadores(): Promise<Map<string, string>> {
+  const { admin, emp } = await ctx()
+  const mapa = new Map<string, string>()
+  const { data } = await admin.from("pessoal_ponto_identificadores").select("identificador, funcionario_id").eq("emp_proprietaria_id", emp)
+  for (const l of data ?? []) mapa.set(String(l.identificador), String(l.funcionario_id))
+  const funcs = await funcionariosDaArea()
+  if (funcs.length) {
+    const { data: us } = await admin.from("usuarios").select("id, cpf").in("id", funcs.map((f) => f.usuarioId))
+    for (const u of us ?? []) {
+      const c = String(u.cpf ?? "").replace(/\D/g, "")
+      if (c.length === 11 && !mapa.has(c)) mapa.set(c, String(u.id))
+    }
+  }
+  return mapa
+}
+
+// ── Importar ────────────────────────────────────────────────────────────────
+
+export async function importarAfd(
+  remessaId: string,
+  arquivo: File,
+  usuarioId: string
+): Promise<{ erro?: string; ok?: string; avisos?: string[] }> {
+  const remessa = await remessaDaEntidade(remessaId)
+  if (!remessa) return { erro: "Remessa não encontrada." }
+  if (remessa.finalizada) return { erro: "A remessa está finalizada: reabra para importar." }
+  if (arquivo.size > 20 * 1024 * 1024) return { erro: "O arquivo passa de 20 MB: gere o AFD só do período da remessa." }
+  const bytes = new Uint8Array(await arquivo.arrayBuffer())
+  // O AFD é ASCII/Latin-1 (a razão social pode ter acento).
+  const conteudo = new TextDecoder("latin1").decode(bytes)
+  const leitura = lerAfd(conteudo)
+  if (!leitura.layout || (!leitura.batidas.length && !leitura.semIdentificador.length)) {
+    return { erro: leitura.erros[0] ?? "Não reconheci o arquivo como AFD." }
+  }
+  const { admin, emp } = await ctx()
+  const { data: ent } = await admin.from("empresa").select("cnpj_cpf").eq("id", emp).maybeSingle()
+  const cnpjEntidade = String(ent?.cnpj_cpf ?? "").replace(/\D/g, "")
+  if (leitura.cnpj && cnpjEntidade && leitura.cnpj !== cnpjEntidade) {
+    return { erro: `O AFD é de outro empregador (CNPJ ${leitura.cnpj}), não desta entidade.` }
+  }
+  const hash = createHash("sha256").update(bytes).digest("hex")
+  const { data: ja } = await admin.from("pessoal_ponto_afd_arquivos").select("id, created_at, remessa_id").eq("emp_proprietaria_id", emp).eq("hash", hash).maybeSingle()
+  if (ja) return { erro: `Este arquivo já foi importado em ${new Date(String(ja.created_at)).toLocaleDateString("pt-BR")}.` }
+
+  const { data: arq, error } = await admin
+    .from("pessoal_ponto_afd_arquivos")
+    .insert({
+      emp_proprietaria_id: emp,
+      nome_arquivo: arquivo.name.slice(0, 200),
+      hash,
+      layout: leitura.layout,
+      cnpj: leitura.cnpj,
+      rep: leitura.rep,
+      periodo_inicio: leitura.periodoInicio,
+      periodo_fim: leitura.periodoFim,
+      gerado_em: leitura.geradoEm,
+      total_batidas: leitura.batidas.length,
+      sem_identificador: leitura.semIdentificador,
+      // O original fica no banco (o bucket só aceita PDF e imagem): o hash confere.
+      conteudo,
+      remessa_id: remessaId,
+      importado_por: usuarioId,
+    })
+    .select("id")
+    .single()
+  if (error || !arq) {
+    return { erro: esquemaAusente(error) ? "A importação do AFD ainda não está ligada nesta entidade (falta aplicar a atualização do banco de dados)." : `Não foi possível gravar: ${error?.message}` }
+  }
+  const mapa = await mapaIdentificadores()
+  const linhas = leitura.batidas.map((b) => ({
+    emp_proprietaria_id: emp,
+    arquivo_id: arq.id,
+    identificador: b.identificador,
+    tipo_identificador: b.tipoIdentificador,
+    funcionario_id: mapa.get(b.identificador) ?? null,
+    data: b.data,
+    hora: b.hora,
+    nsr: b.nsr,
+    rep: leitura.rep,
+  }))
+  for (let i = 0; i < linhas.length; i += 500) {
+    const { error: e } = await admin.from("pessoal_ponto_batidas").insert(linhas.slice(i, i + 500))
+    if (e) {
+      await admin.from("pessoal_ponto_afd_arquivos").delete().eq("id", arq.id)
+      return { erro: `Falha ao gravar as batidas: ${e.message}` }
+    }
+  }
+  const pessoas = new Set(leitura.batidas.map((b) => b.identificador)).size
+  const avisos = [...leitura.erros]
+  if (leitura.semIdentificador.length) avisos.push(`${leitura.semIdentificador.length} batida(s) sem PIS/CPF ficaram à parte.`)
+  return { ok: `${repCurto(leitura.rep)}: ${leitura.batidas.length} batidas de ${pessoas} pessoa(s), de ${leitura.periodoInicio?.split("-").reverse().join("/") ?? "?"} a ${leitura.periodoFim?.split("-").reverse().join("/") ?? "?"}.`, avisos }
+}
+
+// ── Situação da remessa ─────────────────────────────────────────────────────
+
+export type ArquivoAfd = {
+  id: string
+  nome: string | null
+  rep: string | null
+  layout: string
+  periodoInicio: string | null
+  periodoFim: string | null
+  geradoEm: string | null
+  totalBatidas: number
+  semIdentificador: { data: string; hora: string }[]
+  importadoEm: string
+  aplicadoEm: string | null
+}
+
+export type PessoaAfd = {
+  funcionarioId: string
+  nome: string
+  batidas: number
+  diasComBatida: number
+  diasImpares: number
+  /** Relógios em que bateu. */
+  reps: string[]
+  registro: "novo" | "atualiza"
+  diasAjustados: number
+}
+
+export type DesconhecidoAfd = { identificador: string; tipo: string; batidas: number; primeiro: string; ultimo: string; reps: string[] }
+
+export type SituacaoAfd = {
+  disponivel: boolean
+  remessa: { id: string; nome: string; competencia: string | null; finalizada: boolean } | null
+  arquivos: ArquivoAfd[]
+  pessoas: PessoaAfd[]
+  desconhecidos: DesconhecidoAfd[]
+  /** Batidas dos arquivos fora do mês da remessa (não entram). */
+  foraDoMes: number
+}
+
+type BatidaLinha = { identificador: string; tipo_identificador: string; funcionario_id: string | null; data: string; hora: string; rep: string | null }
+
+async function batidasDaRemessa(arquivoIds: string[], competencia: string): Promise<{ doMes: BatidaLinha[]; fora: number }> {
+  if (!arquivoIds.length) return { doMes: [], fora: 0 }
+  const { admin, emp } = await ctx()
+  const todas = await lerEmLotes<BatidaLinha>((de, ate) =>
+    admin
+      .from("pessoal_ponto_batidas")
+      .select("id, identificador, tipo_identificador, funcionario_id, data, hora, rep")
+      .eq("emp_proprietaria_id", emp)
+      .in("arquivo_id", arquivoIds)
+      .order("id")
+      .range(de, ate)
+  )
+  const doMes = todas.filter((b) => String(b.data).startsWith(competencia))
+  return { doMes, fora: todas.length - doMes.length }
+}
+
+export async function situacaoAfdDaRemessa(remessaId: string): Promise<SituacaoAfd> {
+  const remessa = await remessaDaEntidade(remessaId)
+  const vazio: SituacaoAfd = { disponivel: true, remessa, arquivos: [], pessoas: [], desconhecidos: [], foraDoMes: 0 }
+  if (!remessa) return vazio
+  const { admin, emp } = await ctx()
+  const { data, error } = await admin
+    .from("pessoal_ponto_afd_arquivos")
+    .select("id, nome_arquivo, rep, layout, periodo_inicio, periodo_fim, gerado_em, total_batidas, sem_identificador, created_at, aplicado_em")
+    .eq("emp_proprietaria_id", emp)
+    .eq("remessa_id", remessaId)
+    .order("created_at")
+  if (error) return { ...vazio, disponivel: !esquemaAusente(error) }
+  const arquivos: ArquivoAfd[] = (data ?? []).map((a) => ({
+    id: String(a.id),
+    nome: texto(a.nome_arquivo),
+    rep: texto(a.rep),
+    layout: String(a.layout),
+    periodoInicio: texto(a.periodo_inicio),
+    periodoFim: texto(a.periodo_fim),
+    geradoEm: texto(a.gerado_em),
+    totalBatidas: Number(a.total_batidas ?? 0),
+    semIdentificador: Array.isArray(a.sem_identificador) ? (a.sem_identificador as { data: string; hora: string }[]) : [],
+    importadoEm: String(a.created_at),
+    aplicadoEm: texto(a.aplicado_em),
+  }))
+  if (!remessa.competencia || !arquivos.length) return { ...vazio, arquivos }
+  const { doMes, fora } = await batidasDaRemessa(arquivos.map((a) => a.id), remessa.competencia)
+
+  const porPessoa = new Map<string, BatidaLinha[]>()
+  const desconhecidos = new Map<string, DesconhecidoAfd>()
+  for (const b of doMes) {
+    if (b.funcionario_id) (porPessoa.get(b.funcionario_id) ?? porPessoa.set(b.funcionario_id, []).get(b.funcionario_id)!).push(b)
+    else {
+      const d = desconhecidos.get(b.identificador) ?? { identificador: b.identificador, tipo: b.tipo_identificador, batidas: 0, primeiro: b.data, ultimo: b.data, reps: [] }
+      d.batidas++
+      if (b.data < d.primeiro) d.primeiro = b.data
+      if (b.data > d.ultimo) d.ultimo = b.data
+      if (b.rep && !d.reps.includes(b.rep)) d.reps.push(b.rep)
+      desconhecidos.set(b.identificador, d)
+    }
+  }
+  const ids = [...porPessoa.keys()]
+  const [nomes, { data: regs }] = await Promise.all([
+    nomesDosUsuarios(ids),
+    ids.length
+      ? admin.from("pessoal_registro_ponto").select("funcionario_id, marcacoes").eq("remessa_id", remessaId).in("funcionario_id", ids)
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+  ])
+  const regDe = new Map((regs ?? []).map((r) => [String(r.funcionario_id), r.marcacoes as MarcacoesEspelho | null]))
+  const pessoas: PessoaAfd[] = ids.map((f) => {
+    const bs = porPessoa.get(f)!
+    const porDia = new Map<string, Set<string>>()
+    for (const b of bs) (porDia.get(b.data) ?? porDia.set(b.data, new Set()).get(b.data)!).add(b.hora)
+    const m = regDe.get(f)
+    return {
+      funcionarioId: f,
+      nome: nomes.get(f) ?? "(sem nome)",
+      // A mesma batida em dois relógios conta uma vez.
+      batidas: [...porDia.values()].reduce((n, h) => n + h.size, 0),
+      diasComBatida: porDia.size,
+      diasImpares: [...porDia.values()].filter((h) => h.size % 2 === 1).length,
+      reps: [...new Set(bs.map((b) => b.rep).filter((x): x is string => Boolean(x)))],
+      registro: regDe.has(f) ? "atualiza" : "novo",
+      diasAjustados: (m?.dias ?? []).filter((d) => d.ajustado).length,
+    }
+  })
+  pessoas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+  return {
+    disponivel: true,
+    remessa,
+    arquivos,
+    pessoas,
+    desconhecidos: [...desconhecidos.values()].sort((a, b) => b.batidas - a.batidas),
+    foraDoMes: fora,
+  }
+}
+
+// ── Ligar PIS → funcionário ─────────────────────────────────────────────────
+
+export async function ligarIdentificador(identificador: string, tipo: string, funcionarioId: string, usuarioId: string): Promise<{ erro?: string }> {
+  const id = identificador.replace(/\D/g, "")
+  if (id.length !== 11) return { erro: "Identificador inválido." }
+  const funcs = await funcionariosDaArea()
+  if (!funcs.some((f) => f.usuarioId === funcionarioId)) return { erro: "Escolha um funcionário." }
+  const { admin, emp } = await ctx()
+  const { error } = await admin.from("pessoal_ponto_identificadores").upsert(
+    { emp_proprietaria_id: emp, identificador: id, tipo: tipo === "cpf" ? "cpf" : "pis", funcionario_id: funcionarioId, criado_por: usuarioId },
+    { onConflict: "emp_proprietaria_id,identificador" }
+  )
+  if (error) return { erro: `Não foi possível ligar: ${error.message}` }
+  const { error: e2 } = await admin
+    .from("pessoal_ponto_batidas")
+    .update({ funcionario_id: funcionarioId })
+    .eq("emp_proprietaria_id", emp)
+    .eq("identificador", id)
+  return e2 ? { erro: `Ligado, mas as batidas não foram atualizadas: ${e2.message}` } : {}
+}
+
+// ── Aplicar nas marcações ───────────────────────────────────────────────────
+
+export async function aplicarAfdNaRemessa(
+  remessaId: string,
+  recalcular: boolean
+): Promise<{ erro?: string; ok?: string; avisos?: string[] }> {
+  const remessa = await remessaDaEntidade(remessaId)
+  if (!remessa) return { erro: "Remessa não encontrada." }
+  if (remessa.finalizada) return { erro: "A remessa está finalizada: reabra para aplicar." }
+  if (!remessa.competencia) return { erro: "A remessa não tem mês de referência." }
+  const situacao = await situacaoAfdDaRemessa(remessaId)
+  if (!situacao.arquivos.length) return { erro: "Importe o AFD antes." }
+  if (!situacao.pessoas.length) return { erro: "Nenhuma batida ligada a funcionário: ligue os PIS antes." }
+  const { admin } = await ctx()
+  // O período: o mês da remessa, cortado ao que os arquivos cobrem.
+  const inicioMes = `${remessa.competencia}-01`
+  const fimMes = ultimoDia(remessa.competencia)
+  const inicios = situacao.arquivos.map((a) => a.periodoInicio).filter((x): x is string => Boolean(x))
+  const fins = situacao.arquivos.map((a) => a.periodoFim).filter((x): x is string => Boolean(x))
+  const de = inicios.length ? [inicioMes, inicios.sort()[0]].sort()[1] : inicioMes
+  const ate = fins.length ? [fimMes, fins.sort().reverse()[0]].sort()[0] : fimMes
+  const { doMes } = await batidasDaRemessa(situacao.arquivos.map((a) => a.id), remessa.competencia)
+  const ids = situacao.pessoas.map((p) => p.funcionarioId)
+  const [afastamentos, { data: regs }] = await Promise.all([
+    afastamentosDoPeriodo(ids, { de, ate }).catch(() => new Map<string, Map<string, string>>()),
+    admin.from("pessoal_registro_ponto").select("id, funcionario_id, marcacoes").eq("remessa_id", remessaId).in("funcionario_id", ids),
+  ])
+  const feriados = new Set([...feriadosNacionais(Number(de.slice(0, 4))), ...feriadosNacionais(Number(ate.slice(0, 4)))])
+  const regDe = new Map((regs ?? []).map((r) => [String(r.funcionario_id), r]))
+  const avisos: string[] = []
+  let criados = 0
+  let atualizados = 0
+  let recalculados = 0
+  const agora = new Date().toISOString()
+  for (const p of situacao.pessoas) {
+    const horas = new Map<string, string[]>()
+    for (const b of doMes) if (b.funcionario_id === p.funcionarioId) (horas.get(b.data) ?? horas.set(b.data, []).get(b.data)!).push(b.hora)
+    const dias = montarDias(horas, { de, ate }, afastamentos.get(p.funcionarioId), feriados)
+    const atual = regDe.get(p.funcionarioId)
+    const anterior = (atual?.marcacoes ?? null) as MarcacoesEspelho | null
+    const marcacoes = mesclarLeitura(
+      { departamento: anterior?.departamento ?? null, carga_diaria: anterior?.carga_diaria ?? null, jornada: anterior?.jornada ?? [], dias },
+      anterior
+    )
+    let registroId: string
+    if (atual) {
+      const { error } = await admin
+        .from("pessoal_registro_ponto")
+        .update({ marcacoes, marcacoes_erro: null, marcacoes_lidas_em: agora })
+        .eq("id", String(atual.id))
+      if (error) {
+        avisos.push(`${p.nome}: ${error.message}`)
+        continue
+      }
+      registroId = String(atual.id)
+      atualizados++
+    } else {
+      const { data: novo, error } = await admin
+        .from("pessoal_registro_ponto")
+        .insert({ remessa_id: remessaId, funcionario_id: p.funcionarioId, ordem: remessa.ordem, liberado: false, marcacoes, marcacoes_lidas_em: agora })
+        .select("id")
+        .single()
+      if (error || !novo) {
+        avisos.push(`${p.nome}: ${error?.message ?? "registro não criado"}`)
+        continue
+      }
+      registroId = String(novo.id)
+      criados++
+    }
+    if (recalcular) {
+      const r = await recalcularRegistroPelasMarcacoes(registroId, true)
+      if (r.erro) avisos.push(`${p.nome}: horas não recalculadas — ${r.erro}`)
+      else recalculados++
+    }
+  }
+  await admin.from("pessoal_ponto_afd_arquivos").update({ aplicado_em: agora }).in("id", situacao.arquivos.map((a) => a.id))
+  const partes = [`${criados} registro(s) criado(s)`, `${atualizados} atualizado(s)`]
+  if (recalcular) partes.push(`${recalculados} com as horas recalculadas`)
+  return { ok: `Marcações de ${de.split("-").reverse().join("/")} a ${ate.split("-").reverse().join("/")} aplicadas: ${partes.join(", ")}.`, avisos }
+}

@@ -294,12 +294,30 @@ erDiagram
     uuid emp_proprietaria_id FK
     uuid criado_por FK
   }
+  pessoal_ponto_afd_arquivos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid remessa_id FK
+    uuid importado_por FK
+  }
   pessoal_ponto_autorizacoes_he {
     uuid id PK
     uuid emp_proprietaria_id FK
     uuid funcionario_id FK
     uuid autorizado_por FK
     uuid cancelada_por FK
+  }
+  pessoal_ponto_batidas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid arquivo_id FK
+    uuid funcionario_id FK
+  }
+  pessoal_ponto_identificadores {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid funcionario_id FK
+    uuid criado_por FK
   }
   pessoal_ponto_importacao_itens {
     uuid id PK
@@ -551,9 +569,15 @@ erDiagram
   pessoal_ponto_acerto_itens }o--|| pessoal_ponto_acertos : "acerto_id"
   pessoal_ponto_acerto_itens }o--|| usuarios : "funcionario_id"
   pessoal_ponto_acertos }o--o| usuarios : "criado_por"
+  pessoal_ponto_afd_arquivos }o--o| pessoal_registro_ponto_remessas : "remessa_id"
+  pessoal_ponto_afd_arquivos }o--o| usuarios : "importado_por"
   pessoal_ponto_autorizacoes_he }o--o| usuarios : "autorizado_por"
   pessoal_ponto_autorizacoes_he }o--o| usuarios : "cancelada_por"
   pessoal_ponto_autorizacoes_he }o--|| usuarios : "funcionario_id"
+  pessoal_ponto_batidas }o--o| usuarios : "funcionario_id"
+  pessoal_ponto_batidas }o--|| pessoal_ponto_afd_arquivos : "arquivo_id"
+  pessoal_ponto_identificadores }o--o| usuarios : "criado_por"
+  pessoal_ponto_identificadores }o--|| usuarios : "funcionario_id"
   pessoal_ponto_importacao_itens }o--o| pessoal_registro_ponto : "registro_id"
   pessoal_ponto_importacao_itens }o--o| usuarios : "aplicado_por"
   pessoal_ponto_importacao_itens }o--o| usuarios : "funcionario_id"

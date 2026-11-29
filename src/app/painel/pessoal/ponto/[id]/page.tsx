@@ -255,6 +255,14 @@ export default async function RemessaPontoPage({
                   </Link>
                 </Button>
               )}
+              {!bloqueada && !naAnalise && (
+                <Button variant="outline" asChild>
+                  <Link href={`/painel/pessoal/ponto/${id}/afd`}>
+                    <FileUp />
+                    Importar AFD do relógio
+                  </Link>
+                </Button>
+              )}
               {!naAnalise && itens.length > 0 && (
                 <Button variant="outline" asChild>
                   <Link href={`/painel/pessoal/ponto/${id}/horas-pagas`}>

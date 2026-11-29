@@ -102,7 +102,7 @@ async function blocosDoPeriodo(ids: string[], p: Periodo): Promise<Map<string, B
 }
 
 /** Dias de férias e ausências de cada pessoa no período: usuarioId → (data → motivo). */
-async function afastamentosDoPeriodo(ids: string[], p: Periodo): Promise<Map<string, Map<string, string>>> {
+export async function afastamentosDoPeriodo(ids: string[], p: Pick<Periodo, "de" | "ate">): Promise<Map<string, Map<string, string>>> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const mapa = new Map<string, Map<string, string>>()

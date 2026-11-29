@@ -1,0 +1,109 @@
+"use client"
+
+import { useActionState } from "react"
+import { Link2, Loader2, Upload, Wand2 } from "lucide-react"
+
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { type EstadoForm } from "@/lib/contas"
+
+import { aplicarAfdAction, importarAfdAction, ligarIdentificadorAction } from "./actions"
+
+function Retorno({ estado }: { estado: EstadoForm }) {
+  if (estado.erro)
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>{estado.erro}</AlertDescription>
+      </Alert>
+    )
+  if (estado.ok)
+    return (
+      <Alert className="border-success/40 text-success-fg">
+        <AlertDescription>{estado.ok}</AlertDescription>
+      </Alert>
+    )
+  return null
+}
+
+export function ImportarAfdForm({ remessaId }: { remessaId: string }) {
+  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(importarAfdAction, {})
+  return (
+    <form action={formAction} className="grid gap-3">
+      <Retorno estado={estado} />
+      <input type="hidden" name="remessa_id" value={remessaId} />
+      <input type="file" name="arquivo" accept=".txt,text/plain" multiple required className="text-sm" />
+      <span className="text-muted-foreground text-xs">Um arquivo por relógio (dá para escolher vários de uma vez). O mesmo arquivo não entra duas vezes.</span>
+      <div>
+        <Button type="submit" disabled={pendente}>
+          {pendente ? <Loader2 className="animate-spin" /> : <Upload />}
+          Importar
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+export function LigarIdentificadorForm({
+  remessaId,
+  identificador,
+  tipo,
+  funcionarios,
+}: {
+  remessaId: string
+  identificador: string
+  tipo: string
+  funcionarios: { id: string; nome: string }[]
+}) {
+  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(ligarIdentificadorAction, {})
+  if (estado.ok) return <p className="text-success-fg text-xs">{estado.ok}</p>
+  return (
+    <form action={formAction} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="remessa_id" value={remessaId} />
+      <input type="hidden" name="identificador" value={identificador} />
+      <input type="hidden" name="tipo" value={tipo} />
+      <SelectNativo name="funcionario_id" required defaultValue="" className="h-8 max-w-64 text-sm" aria-label="Funcionário">
+        <option value="">De quem é?</option>
+        {funcionarios.map((f) => (
+          <option key={f.id} value={f.id}>
+            {f.nome}
+          </option>
+        ))}
+      </SelectNativo>
+      <Button type="submit" size="sm" variant="outline" disabled={pendente}>
+        {pendente ? <Loader2 className="animate-spin" /> : <Link2 />}
+        Ligar
+      </Button>
+      {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
+    </form>
+  )
+}
+
+export function AplicarAfdForm({ remessaId, pessoas, novos }: { remessaId: string; pessoas: number; novos: number }) {
+  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(aplicarAfdAction, {})
+  const envio = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        `Aplicar as batidas nas marcações de ${pessoas} pessoa(s)${novos ? ` (${novos} registro(s) novo(s), ainda não liberados)` : ""}? Os dias ajustados à mão continuam como estão.`
+      ),
+  })
+  return (
+    <form action={formAction} {...envio} className="grid gap-3">
+      <Retorno estado={estado} />
+      <input type="hidden" name="remessa_id" value={remessaId} />
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="recalcular" defaultChecked />
+        Recalcular as horas do mês pelas batidas (e o saldo das remessas seguintes)
+      </label>
+      <div>
+        <Button type="submit" disabled={pendente || pessoas === 0}>
+          {pendente ? <Loader2 className="animate-spin" /> : <Wand2 />}
+          Aplicar nas marcações ({pessoas})
+        </Button>
+      </div>
+    </form>
+  )
+}

@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-75 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+78 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -54,7 +54,10 @@
 | [pessoal_nivel_salarial_base](#pessoal_nivel_salarial_base) | — | Tabela salarial: cargo x nível vertical x horizontal x carreira, com o salário base. Espelho do Bubble; cadastrada em Pessoal > Níveis. |
 | [pessoal_ponto_acerto_itens](#pessoal_ponto_acerto_itens) | trabalhista | Quem foi zerado num acerto do banco de horas e quanto. |
 | [pessoal_ponto_acertos](#pessoal_ponto_acertos) | trabalhista | Marco de acerto do banco de horas: no fechamento do mês, o saldo das pessoas do acerto é zerado (pago, compensado, vencido, rescisão, acordo… |
+| [pessoal_ponto_afd_arquivos](#pessoal_ponto_afd_arquivos) | trabalhista | AFD (Arquivo Fonte de Dados) importado do relógio de ponto: o relógio, o período, o hash e o original guardado. |
 | [pessoal_ponto_autorizacoes_he](#pessoal_ponto_autorizacoes_he) | trabalhista | Autorização prévia de hora extra: quem, em que período, até quantas horas por dia e por quê. Dispensa a justificativa do funcionário, salvo … |
+| [pessoal_ponto_batidas](#pessoal_ponto_batidas) | trabalhista | Batida do relógio como veio no AFD (imutável): a marcação original sobre a qual se justifica e se trata. |
+| [pessoal_ponto_identificadores](#pessoal_ponto_identificadores) | identificação | PIS (ou CPF) que o relógio usa → funcionário: ligado uma vez, reaproveitado nas importações. |
 | [pessoal_ponto_importacao_itens](#pessoal_ponto_importacao_itens) | identificação, trabalhista | Um funcionário de um relatório de ponto importado: as páginas dele, a leitura da IA, a apuração pelas batidas e a situação até virar o regis… |
 | [pessoal_ponto_importacoes](#pessoal_ponto_importacoes) | identificação, trabalhista | Relatório de ponto (PDF do relógio, um ou vários funcionários) enviado a uma remessa para apurar as horas pelas batidas (src/lib/db/ponto-im… |
 | [pessoal_ponto_isencoes](#pessoal_ponto_isencoes) | identificação, trabalhista | Isenções de registro de ponto: funcionário, período e justificativa; quem está isento no mês da remessa não aparece como pendente (src/lib/d… |
@@ -1375,6 +1378,41 @@ Checks: `pessoal_ponto_acertos_alcance_check` `CHECK ((alcance = ANY (ARRAY['ind
 
 Índices: `pessoal_ponto_acertos_emp_idx`, `pessoal_ponto_acertos_pkey`
 
+## pessoal_ponto_afd_arquivos
+
+AFD (Arquivo Fonte de Dados) importado do relógio de ponto: o relógio, o período, o hash e o original guardado.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `nome_arquivo` | text | sim |  |  |  | Nome do arquivo enviado. |
+| `hash` | text | não |  |  |  | SHA-256 do conteúdo: o mesmo arquivo não entra duas vezes. |
+| `layout` | text | não |  |  |  | 1510 (PIS) ou 671 (CPF). |
+| `cnpj` | text | sim |  |  |  | CNPJ do empregador no cabeçalho do AFD. |
+| `rep` | text | sim |  |  |  | Número de fabricação do relógio (REP). |
+| `periodo_inicio` | date | sim |  |  |  | Primeiro dia do período do arquivo. |
+| `periodo_fim` | date | sim |  |  |  | Último dia do período do arquivo. |
+| `gerado_em` | timestamp without time zone | sim |  |  |  | Quando o arquivo foi gerado (cabeçalho). |
+| `total_batidas` | integer | não | `0` |  |  | Batidas atribuíveis (com PIS ou CPF). |
+| `sem_identificador` | jsonb | não | `'[]'::jsonb` |  | trabalhista | Batidas sem PIS/CPF (inclusão manual exportada zerada): [{data, hora}]. |
+| `arquivo` | text | sim |  |  | trabalhista | O arquivo original no bucket pessoal. |
+| `remessa_id` | uuid | sim |  | → pessoal_registro_ponto_remessas (set null) |  | Remessa de ponto em que foi importado. |
+| `importado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem importou. |
+| `aplicado_em` | timestamp with time zone | sim |  |  |  | Quando as batidas viraram as marcações da remessa. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `conteudo` | text | sim |  |  | trabalhista | O AFD original, como veio do relógio (texto; o hash confere). |
+
+Únicas: `UNIQUE (emp_proprietaria_id, hash)`
+
+Checks: `pessoal_ponto_afd_arquivos_layout_check` `CHECK ((layout = ANY (ARRAY['1510'::text, '671'::text])))`; `pessoal_ponto_afd_arquivos_sem_id_check` `CHECK ((jsonb_typeof(sem_identificador) = 'array'::text))`
+
+Índices: `pessoal_ponto_afd_arquivos_pkey`, `pessoal_ponto_afd_arquivos_unico`
+
 ## pessoal_ponto_autorizacoes_he
 
 Autorização prévia de hora extra: quem, em que período, até quantas horas por dia e por quê. Dispensa a justificativa do funcionário, salvo condições inaceitáveis.
@@ -1404,6 +1442,56 @@ Autorização prévia de hora extra: quem, em que período, até quantas horas p
 Checks: `pessoal_ponto_autorizacoes_he_limite_check` `CHECK (((limite_diario_min IS NULL) OR ((limite_diario_min >= 1) AND (limite_diario_min <= 720))))`; `pessoal_ponto_autorizacoes_he_motivo_check` `CHECK ((length(TRIM(BOTH FROM motivo)) > 0))`; `pessoal_ponto_autorizacoes_he_papel_check` `CHECK ((papel = ANY (ARRAY['pessoal'::text, 'coordenador'::text])))`; `pessoal_ponto_autorizacoes_he_periodo_check` `CHECK ((fim >= inicio))`
 
 Índices: `pessoal_ponto_autorizacoes_he_func_idx`, `pessoal_ponto_autorizacoes_he_lote_idx`, `pessoal_ponto_autorizacoes_he_pkey`
+
+## pessoal_ponto_batidas
+
+Batida do relógio como veio no AFD (imutável): a marcação original sobre a qual se justifica e se trata.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `arquivo_id` | uuid | não |  | → pessoal_ponto_afd_arquivos (**cascade**) |  | AFD de onde veio. |
+| `identificador` | text | não |  |  | identificação | PIS (layout 1510) ou CPF (671), 11 dígitos. |
+| `tipo_identificador` | text | não | `'pis'::text` |  |  | pis ou cpf. |
+| `funcionario_id` | uuid | sim |  | → usuarios | identificação | Funcionário (quando o identificador é reconhecido). |
+| `data` | date | não |  |  | trabalhista | Dia da batida. |
+| `hora` | text | não |  |  | trabalhista | Hora da batida (HH:MM). |
+| `nsr` | bigint | sim |  |  |  | Número sequencial do registro no relógio. |
+| `rep` | text | sim |  |  |  | Relógio de onde veio. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `pessoal_ponto_batidas_hora_check` `CHECK ((hora ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'::text))`; `pessoal_ponto_batidas_tipo_check` `CHECK ((tipo_identificador = ANY (ARRAY['pis'::text, 'cpf'::text])))`
+
+Índices: `pessoal_ponto_batidas_arquivo_idx`, `pessoal_ponto_batidas_func_idx`, `pessoal_ponto_batidas_id_idx`, `pessoal_ponto_batidas_pkey`
+
+## pessoal_ponto_identificadores
+
+PIS (ou CPF) que o relógio usa → funcionário: ligado uma vez, reaproveitado nas importações.
+
+- **LGPD:** identificação · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `identificador` | text | não |  |  | identificação | PIS ou CPF, 11 dígitos. |
+| `tipo` | text | não | `'pis'::text` |  |  | pis ou cpf. |
+| `funcionario_id` | uuid | não |  | → usuarios | identificação | Funcionário dono do identificador. |
+| `criado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem ligou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, identificador)`
+
+Checks: `pessoal_ponto_identificadores_tipo_check` `CHECK ((tipo = ANY (ARRAY['pis'::text, 'cpf'::text])))`
+
+Índices: `pessoal_ponto_identificadores_pkey`, `pessoal_ponto_identificadores_unico`
 
 ## pessoal_ponto_importacao_itens
 

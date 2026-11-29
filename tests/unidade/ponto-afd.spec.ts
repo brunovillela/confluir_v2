@@ -1,0 +1,67 @@
+import { expect, test } from "playwright/test"
+
+import { diasEntre, juntarBatidas, lerAfd, montarDias } from "../../src/lib/ponto-afd"
+
+// AFD sintético (dados fictícios) no layout da Portaria 1510.
+const razao = "Entidade Teste".padEnd(150, " ")
+const cab1510 = `000000000` + `1` + `1` + `12345678000190` + `000000000000` + razao + `00014003750111111` + `01102026` + `30102026` + `29112026` + `1232`
+const b = (nsr: number, dma: string, hhmm: string, pis: string) => `${String(nsr).padStart(9, "0")}3${dma}${hhmm}${pis}`
+const trailer = (n: number) => `999999999000000000${String(n).padStart(9, "0")}0000000000000000009`
+
+test.describe("ponto: AFD do relógio", () => {
+  test("lê o cabeçalho e as batidas do layout 1510; separa a sem PIS", () => {
+    const texto = [
+      cab1510,
+      b(101, "01102026", "0800", "012345678901"),
+      b(102, "01102026", "1200", "012345678901"),
+      b(0, "01102026", "1730", "000000000000"),
+      trailer(3),
+    ].join("\r\n")
+    const r = lerAfd(texto)
+    expect(r).toMatchObject({
+      layout: "1510",
+      cnpj: "12345678000190",
+      razaoSocial: "Entidade Teste",
+      rep: "14003750111111",
+      periodoInicio: "2026-10-01",
+      periodoFim: "2026-10-30",
+      geradoEm: "2026-11-29T12:32",
+      totalDeclarado: 3,
+      erros: [],
+    })
+    expect(r.batidas).toEqual([
+      { nsr: 101, data: "2026-10-01", hora: "08:00", identificador: "12345678901", tipoIdentificador: "pis" },
+      { nsr: 102, data: "2026-10-01", hora: "12:00", identificador: "12345678901", tipoIdentificador: "pis" },
+    ])
+    expect(r.semIdentificador).toEqual([{ data: "2026-10-01", hora: "17:30" }])
+  })
+
+  test("layout 671 (CPF e data ISO) e aviso de arquivo incompleto", () => {
+    const l671 = `000000201` + `3` + `2026-10-02T07:58:00-0300` + `098765432100` + `ABCD`
+    const r = lerAfd([cab1510, l671, trailer(2)].join("\n"))
+    expect(r.layout).toBe("671")
+    expect(r.batidas[0]).toMatchObject({ data: "2026-10-02", hora: "07:58", identificador: "98765432100", tipoIdentificador: "cpf" })
+    expect(r.erros[0]).toMatch(/declara 2 batidas e traz 1/)
+    expect(lerAfd("qualquer coisa").erros.length).toBeGreaterThan(0)
+  })
+
+  test("junta arquivos sem repetir e monta o mês com férias, feriado e falta", () => {
+    const a = [{ identificador: "1", data: "2026-10-01", hora: "08:00" }]
+    const c = [
+      { identificador: "1", data: "2026-10-01", hora: "08:00" },
+      { identificador: "1", data: "2026-10-01", hora: "17:00" },
+    ]
+    expect(juntarBatidas([a, c])).toHaveLength(2)
+    expect(diasEntre("2026-10-30", "2026-11-02")).toEqual(["2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02"])
+    const dias = montarDias(
+      new Map([["2026-10-01", ["17:00", "08:00", "08:00"]]]),
+      { de: "2026-10-01", ate: "2026-10-12" },
+      new Map([["2026-10-05", "Férias"]]),
+      new Set(["2026-10-12"])
+    )
+    expect(dias[0]).toEqual({ data: "2026-10-01", ocorrencia: null, marcacoes: ["08:00", "17:00"] })
+    expect(dias.find((d) => d.data === "2026-10-05")?.ocorrencia).toBe("Férias")
+    expect(dias.find((d) => d.data === "2026-10-12")?.ocorrencia).toBe("Feriado")
+    expect(dias.find((d) => d.data === "2026-10-02")).toEqual({ data: "2026-10-02", ocorrencia: null, marcacoes: [] })
+  })
+})
