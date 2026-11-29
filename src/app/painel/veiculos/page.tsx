@@ -39,6 +39,7 @@ import { EmUsoBadge } from "@/components/veiculos";
 import { requirePermissao } from "@/lib/auth";
 import {
   alertasLocacao,
+  indicacoesPendentes,
   listarVeiculos,
   resumoVeiculos,
   type VeiculoLinha,
@@ -79,7 +80,7 @@ export default async function VeiculosPage({
       : "ativos";
   const busca = (brutos.busca ?? "").trim();
 
-  const [resumo, veiculos, checklistsVencidos, preventivas, locacao, apontamentos] =
+  const [resumo, veiculos, checklistsVencidos, preventivas, locacao, apontamentos, indicacoes] =
     await Promise.all([
       resumoVeiculos(),
       listarVeiculos({ busca, situacao }),
@@ -88,6 +89,7 @@ export default async function VeiculosPage({
       // Contratos de aluguel são da gestão: quem não vê os alertas não paga a consulta.
       gestor ? alertasLocacao() : Promise.resolve([]),
       gestor ? alertasApontamentos() : Promise.resolve([]),
+      gestor ? indicacoesPendentes(7) : Promise.resolve([]),
     ]);
   const fotos = await fotosDosUsuarios(veiculos.map((v) => v.condutorEmUsoId));
   const frotaPropria = veiculos.filter((v) => !v.usoLocacao);
@@ -102,6 +104,19 @@ export default async function VeiculosPage({
     ...locacao.filter((a) => a.grave),
     // Checklist apontou problema: corretiva pendente vem junto dos graves.
     ...apontamentos.filter((a) => a.grave),
+    // Indicação do condutor da multa: perdido o prazo, a multa fica com a entidade.
+    ...indicacoes.map((i) => ({
+      chave: `indicacao-${i.id}`,
+      texto: `Indicar o condutor da multa ${i.placa ? `do ${i.placa} ` : ""}(${i.condutorNome ?? "condutor"}) ${
+        i.diasRestantes < 0
+          ? `— o prazo venceu em ${formatarData(i.prazo)}`
+          : i.diasRestantes === 0
+            ? "— o prazo vence hoje"
+            : `até ${formatarData(i.prazo)}`
+      }`,
+      href: `/painel/veiculos/infracoes/${i.id}`,
+      grave: i.diasRestantes <= 2,
+    })),
     ...resumo.cnhsVencendo.map((c) => ({
       chave: `cnh-${c.id}`,
       texto: `CNH de ${c.usuarioNome ?? "condutor"} ${c.cnh_validade && c.cnh_validade < hoje ? "vencida" : "vence"} em ${formatarData(c.cnh_validade)}`,

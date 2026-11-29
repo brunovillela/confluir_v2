@@ -285,6 +285,49 @@ async function checklistDedicados(f: Fonte): Promise<ItemVencimento[]> {
     })
 }
 
+/**
+ * Indicação do condutor da multa ao órgão (29/11/2026): o prazo impresso na
+ * notificação de autuação, nos 10 dias antes e depois de vencido. Perdido, a
+ * multa fica com a entidade e pode vir a multa por não indicação. A infração
+ * não tem coluna de entidade: vai pelos veículos dela.
+ */
+async function indicacoesCondutor(f: Fonte): Promise<ItemVencimento[]> {
+  const { data: carros } = await f.svc
+    .from("veiculos")
+    .select("id, placa, marca_modelo")
+    .eq("emp_proprietaria_id", f.tenantId)
+  if (!carros?.length) return []
+  const limite = new Date(Date.parse(`${f.hoje}T12:00:00Z`) + 10 * 86_400_000).toISOString().slice(0, 10)
+  const { data, error } = await f.svc
+    .from("veiculos_infracoes")
+    .select("id, veiculo_id, indicacao_prazo, condutor_infrator_id")
+    .in("veiculo_id", carros.map((c) => String(c.id)))
+    .eq("indicacao_situacao", "pendente")
+    .lte("indicacao_prazo", limite)
+    .order("indicacao_prazo")
+  if (error || !data?.length) return []
+  const rotulo = new Map(carros.map((c) => [String(c.id), [texto(c.placa), texto(c.marca_modelo)].filter(Boolean).join(" · ") || "Veículo"]))
+  const ids = [...new Set(data.map((d) => String(d.condutor_infrator_id ?? "")).filter(Boolean))]
+  const { data: pessoas } = ids.length
+    ? await f.svc.from("usuarios").select("id, nome_guerra, nome_completo").in("id", ids)
+    : { data: [] as Record<string, unknown>[] }
+  const nome = new Map((pessoas ?? []).map((p) => [String(p.id), texto(p.nome_guerra) ?? texto(p.nome_completo)]))
+  return data.map((d) => {
+    const prazo = String(d.indicacao_prazo)
+    const dias = diasEntre(f.hoje, prazo)
+    const quem = d.condutor_infrator_id ? (nome.get(String(d.condutor_infrator_id)) ?? "o condutor") : "o condutor"
+    return {
+      rotulo: `Multa do ${rotulo.get(String(d.veiculo_id)) ?? "veículo"} — indicar ${quem}`,
+      data: prazo,
+      dias,
+      href: `/painel/veiculos/infracoes/${String(d.id)}`,
+      ...(dias < 0
+        ? { nota: `o prazo para indicar o condutor venceu em ${formatarData(prazo)} — confira com o órgão`, atrasado: true }
+        : {}),
+    }
+  })
+}
+
 async function apontamentosChecklist(f: Fonte): Promise<ItemVencimento[]> {
   const { data, error } = await f.svc
     .from("veiculos_checklist_apontamentos")
@@ -652,6 +695,7 @@ export async function vencimentosDoTenant(tenantId: string): Promise<GrupoVencim
     { chave: "locacao_cobrancas", titulo: "Contratos de aluguel: cobranças e uso", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => cobrancasLocacao(f)) },
     { chave: "apontamentos", titulo: "Apontamentos de checklist", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => apontamentosChecklist(f)) },
     { chave: "checklist_dedicados", titulo: "Checklist dos carros de uso dedicado", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => checklistDedicados(f)) },
+    { chave: "indicacao_condutor", titulo: "Indicação do condutor das multas", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => indicacoesCondutor(f)) },
     { chave: "asos", titulo: "ASO", permissao: { chave: "pessoal_gestao", alternativas: ["pessoal_aso"] }, itens: await seguro(() => asos(f)) },
     { chave: "ferias", titulo: "Férias (período concessivo)", permissao: { chave: "pessoal_gestao", alternativas: [] }, itens: await seguro(() => ferias(f)) },
     { chave: "treinamentos", titulo: "Treinamentos", permissao: { chave: "pessoal_gestao", alternativas: [] }, itens: await seguro(() => treinamentos(f)) },

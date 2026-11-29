@@ -569,10 +569,16 @@ Multa de trânsito de veículo da frota: auto, condutor infrator, justificativa,
 | `baixa_em` | timestamp with time zone | sim |  |  |  |  |
 | `baixa_observacao` | text | sim |  |  | financeiro |  |
 | `baixa_comprovante_url` | text | sim |  |  | financeiro | Comprovante de pagamento do condutor. |
+| `indicacao_prazo` | date | sim |  |  | nenhum | Data limite para indicar o condutor ao órgão autuador (impressa na notificação de autuação). |
+| `indicacao_situacao` | text | sim |  |  | nenhum | Indicação do condutor ao órgão: pendente, indicado ou nao_se_aplica; nulo = infração antiga sem acompanhamento. |
+| `indicacao_em` | date | sim |  |  | nenhum | Data em que a indicação do condutor foi feita ao órgão. |
+| `indicacao_por_id` | uuid | sim |  | → usuarios (set null) | identificação | Quem registrou a indicação do condutor (ou que ela não se aplica). |
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `idx_veiculos_infracoes_cobranca`, `idx_veiculos_infracoes_veiculo`, `veiculos_infracoes_bubble_id_key`, `veiculos_infracoes_pkey`
+Checks: `veiculos_infracoes_indicacao_situacao_check` `CHECK (((indicacao_situacao IS NULL) OR (indicacao_situacao = ANY (ARRAY['pendente'::text, 'indicado'::text, 'nao_se_aplica'::text]))))`
+
+Índices: `idx_veiculos_infracoes_cobranca`, `idx_veiculos_infracoes_indicacao_pendente`, `idx_veiculos_infracoes_veiculo`, `veiculos_infracoes_bubble_id_key`, `veiculos_infracoes_pkey`
 
 ## veiculos_infracoes_config
 

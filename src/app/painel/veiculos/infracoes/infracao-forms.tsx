@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState, useState } from "react"
-import { FileWarning, Loader2, Receipt, Scale, Send } from "lucide-react"
+import { FileWarning, Loader2, Receipt, Scale, Send, UserCheck } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,6 +17,7 @@ import {
   avaliarInfracaoAction,
   criarInfracaoAction,
   gerarOrdemMultaAction,
+  indicacaoCondutorAction,
   justificarInfracaoAction,
   salvarEmailsCopiaAction,
 } from "./actions"
@@ -40,6 +41,7 @@ export function NovaInfracaoForm({
 }) {
   const [estado, formAction, pendente] = useActionState(criarInfracaoAction, {})
   const envio1 = useEnvioFormulario(formAction, estado)
+  const [semIndicacao, setSemIndicacao] = useState(false)
   return (
     <form action={formAction} {...envio1} className="grid max-w-2xl gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -146,6 +148,32 @@ export function NovaInfracaoForm({
             className="tabular-nums"
           />
         </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="indicacao_prazo">Indicar o condutor ao órgão até *</Label>
+          <Input
+            id="indicacao_prazo"
+            name="indicacao_prazo"
+            type="date"
+            required={!semIndicacao}
+            disabled={semIndicacao}
+            className="[color-scheme:light] dark:[color-scheme:dark]"
+          />
+          <label className="flex items-start gap-2 text-xs">
+            <input
+              type="checkbox"
+              name="indicacao_nao_se_aplica"
+              className="mt-0.5 size-4"
+              checked={semIndicacao}
+              onChange={(e) => setSemIndicacao(e.target.checked)}
+            />
+            <span>Não se aplica (condutor identificado na abordagem, ou infração do proprietário)</span>
+          </label>
+        </div>
+        <p className="text-muted-foreground self-end text-xs">
+          A data limite para identificar o condutor está na notificação de autuação. Perdida, a multa
+          fica com a entidade — e, sendo pessoa jurídica, vem a multa por não indicação. O sistema
+          avisa a gestão nos 7 dias antes.
+        </p>
         <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="arquivo_notificacao">
             Notificação da autuação (PDF/JPG/PNG)
@@ -390,6 +418,94 @@ export function GerarOrdemMultaForm({
         <Button type="submit" variant="outline" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Receipt />}
           Gerar ordem de pagamento
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+/**
+ * Indicação do condutor ao órgão autuador (gestão da frota): registrar que foi
+ * feita (data e documento protocolado), que não se aplica, ou um novo prazo.
+ */
+export function IndicacaoCondutorForm({
+  infracaoId,
+  prazoAtual,
+  hoje,
+}: {
+  infracaoId: string
+  prazoAtual: string | null
+  hoje: string
+}) {
+  const [estado, formAction, pendente] = useActionState(indicacaoCondutorAction, {})
+  const envio = useEnvioFormulario(formAction, estado)
+  const [situacao, setSituacao] = useState<"indicado" | "nao_se_aplica" | "pendente">("indicado")
+  return (
+    <form action={formAction} {...envio} className="grid max-w-xl gap-3">
+      <input type="hidden" name="infracao_id" value={infracaoId} />
+      <div className="grid gap-1.5 text-sm">
+        {(
+          [
+            ["indicado", "Condutor indicado ao órgão"],
+            ["nao_se_aplica", "Não se aplica (identificado na abordagem, infração do proprietário)"],
+            ["pendente", prazoAtual ? "Corrigir o prazo" : "Informar o prazo"],
+          ] as const
+        ).map(([valor, rotulo]) => (
+          <label key={valor} className="flex items-start gap-2">
+            <input
+              type="radio"
+              name="situacao"
+              value={valor}
+              checked={situacao === valor}
+              onChange={() => setSituacao(valor)}
+              className="mt-0.5 size-4"
+            />
+            <span>{rotulo}</span>
+          </label>
+        ))}
+      </div>
+      {situacao === "indicado" && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor={`indicacao-em-${infracaoId}`}>Indicado em</Label>
+            <Input
+              id={`indicacao-em-${infracaoId}`}
+              name="indicacao_em"
+              type="date"
+              defaultValue={hoje}
+              max={hoje}
+              className="[color-scheme:light] dark:[color-scheme:dark]"
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`indicacao-doc-${infracaoId}`}>Formulário ou protocolo (opcional)</Label>
+            <Input
+              id={`indicacao-doc-${infracaoId}`}
+              name="documento"
+              type="file"
+              accept="application/pdf,image/jpeg,image/png,image/webp"
+            />
+          </div>
+        </div>
+      )}
+      {situacao === "pendente" && (
+        <div className="grid gap-1.5 sm:max-w-56">
+          <Label htmlFor={`indicacao-prazo-${infracaoId}`}>Indicar até</Label>
+          <Input
+            id={`indicacao-prazo-${infracaoId}`}
+            name="indicacao_prazo"
+            type="date"
+            required
+            defaultValue={prazoAtual ?? ""}
+            className="[color-scheme:light] dark:[color-scheme:dark]"
+          />
+        </div>
+      )}
+      {estado.erro && <p className="text-destructive text-sm">{estado.erro}</p>}
+      <div>
+        <Button type="submit" size="sm" disabled={pendente}>
+          {pendente ? <Loader2 className="animate-spin" /> : <UserCheck />}
+          Salvar
         </Button>
       </div>
     </form>

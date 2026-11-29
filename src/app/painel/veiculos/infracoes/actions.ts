@@ -9,6 +9,7 @@ import {
   avaliarInfracao,
   criarInfracao,
   gerarOrdemMulta,
+  registrarIndicacao,
   registrarJustificativa,
   salvarEmailsCopiaInfracoes,
   subirArquivoVeiculos,
@@ -28,6 +29,11 @@ function texto(formData: FormData, campo: string): string {
 
 function dataISO(valor: string): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor : null
+}
+
+/** Hoje no fuso de Brasília (AAAA-MM-DD). */
+function hojeBR(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date())
 }
 
 function revalidar(id?: string) {
@@ -54,6 +60,16 @@ export async function criarInfracaoAction(
   if (!tipo) return { erro: "Informe a gravidade." }
   if (!orgao) return { erro: "Informe o órgão autuador." }
   if (!descricao) return { erro: "Descreva a infração." }
+  // O prazo para indicar o condutor vem na notificação de autuação; sem ele,
+  // só se a indicação não se aplica (condutor identificado na abordagem,
+  // infração do proprietário).
+  const indicacaoNaoSeAplica = formData.get("indicacao_nao_se_aplica") === "on"
+  const indicacaoPrazo = dataISO(texto(formData, "indicacao_prazo"))
+  if (!indicacaoNaoSeAplica && !indicacaoPrazo) {
+    return {
+      erro: "Informe até quando o condutor precisa ser indicado ao órgão (está na notificação de autuação) — ou marque que não se aplica.",
+    }
+  }
   const copia = lerListaEmails(texto(formData, "emails_copia"))
   if (copia.invalidos.length) {
     return { erro: `E-mail inválido na cópia do aviso: ${copia.invalidos.join(", ")}.` }
@@ -86,6 +102,8 @@ export async function criarInfracaoAction(
     arquivo_notificacao_url: arquivoUrl,
     registrado_por_id: sessao.usuario.id,
     emails_copia: copia.validos,
+    indicacao_prazo: indicacaoPrazo,
+    indicacaoNaoSeAplica,
   })
   if (erro) return { erro }
   revalidar(id)
@@ -132,6 +150,44 @@ export async function justificarInfracaoAction(
   )
   if (erro) return { erro }
   revalidar(id)
+  redirect(`/painel/veiculos/infracoes/${id}?salvo=1`)
+}
+
+/**
+ * Indicação do condutor ao órgão: feita (data e documento protocolado), não
+ * se aplica, ou novo prazo (corrige a data ou reabre a pendência).
+ */
+export async function indicacaoCondutorAction(
+  _prev: EstadoForm,
+  formData: FormData
+): Promise<EstadoForm> {
+  const sessao = await requirePermissao("veiculos_gestao")
+  const id = texto(formData, "infracao_id")
+  if (!id) return { erro: "Infração inválida." }
+  const situacao = texto(formData, "situacao")
+  if (situacao !== "indicado" && situacao !== "nao_se_aplica" && situacao !== "pendente") {
+    return { erro: "Escolha o que aconteceu com a indicação." }
+  }
+  const em = dataISO(texto(formData, "indicacao_em"))
+  if (situacao === "indicado" && em && em > hojeBR()) {
+    return { erro: "A data da indicação não pode estar no futuro." }
+  }
+  let arquivo: string | null = null
+  const doc = formData.get("documento")
+  if (situacao === "indicado" && doc instanceof File && doc.size > 0) {
+    const { caminho, erro } = await subirArquivoVeiculos(`infracoes/${id}/indicacao`, doc)
+    if (erro) return { erro }
+    arquivo = caminho ?? null
+  }
+  const { erro } = await registrarIndicacao(id, sessao.usuario.id, {
+    situacao,
+    prazo: dataISO(texto(formData, "indicacao_prazo")),
+    em: situacao === "indicado" ? em : null,
+    arquivo,
+  })
+  if (erro) return { erro }
+  revalidar(id)
+  revalidatePath("/painel/veiculos")
   redirect(`/painel/veiculos/infracoes/${id}?salvo=1`)
 }
 

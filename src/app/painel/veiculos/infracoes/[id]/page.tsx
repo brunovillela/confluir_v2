@@ -19,9 +19,12 @@ import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { ROTULOS_FORMA_COBRANCA } from "@/lib/veiculos-constantes"
 
+import { hojeSP } from "@/lib/db/comum"
+
 import {
   AvaliacaoInfracaoForm,
   GerarOrdemMultaForm,
+  IndicacaoCondutorForm,
   JustificativaForm,
 } from "../infracao-forms"
 
@@ -33,6 +36,15 @@ const ROTULOS_EVENTO: Record<string, string> = {
   avaliacao: "Avaliação",
   ordem_pagamento: "Ordem de pagamento",
   baixa: "Baixa da cobrança",
+  indicacao: "Indicação do condutor",
+}
+
+/** "faltam 3 dias", "vence hoje", "venceu há 2 dias". */
+function falta(prazo: string, hoje: string): string {
+  const d = Math.round((Date.parse(`${prazo}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / 86_400_000)
+  if (d === 0) return "vence hoje"
+  if (d > 0) return `falta${d === 1 ? "" : "m"} ${d} dia${d === 1 ? "" : "s"}`
+  return `venceu há ${-d} dia${d === -1 ? "" : "s"}`
 }
 
 export default async function InfracaoPage({
@@ -54,13 +66,17 @@ export default async function InfracaoPage({
     redirect("/painel/veiculos/infracoes")
   }
 
-  const [historico, notificacaoUrl, boletoUrl, comprovanteUrl] =
+  const [historico, notificacaoUrl, boletoUrl, comprovanteUrl, indicacaoUrl] =
     await Promise.all([
       historicoDaInfracao(id),
       urlArquivoVeiculos(infracao.arquivo_notificacao),
       urlArquivoVeiculos(infracao.boleto_url),
       urlArquivoVeiculos(infracao.baixa_comprovante_url),
+      urlArquivoVeiculos(infracao.indicacao_arquivo),
     ])
+  const hoje = hojeSP()
+  const indicacaoPendente = infracao.indicacao_situacao === "pendente" && infracao.indicacao_prazo
+  const indicacaoVencida = Boolean(indicacaoPendente && infracao.indicacao_prazo! < hoje)
 
   const proprioCondutor = infracao.condutor_id === sessao.usuario.id
   const aguardandoJustificativa = !infracao.justificativa
@@ -98,6 +114,28 @@ export default async function InfracaoPage({
         </Alert>
       )}
 
+      {indicacaoPendente && (
+        <Alert variant={indicacaoVencida ? "destructive" : "warning"}>
+          <AlertDescription>
+            {gestor ? (
+              <>
+                <strong>Indicar o condutor ao órgão até {formatarData(infracao.indicacao_prazo)}</strong> (
+                {falta(infracao.indicacao_prazo!, hoje)}).{" "}
+                {indicacaoVencida
+                  ? "Passado o prazo, a multa fica com a entidade e pode vir a multa por não indicação — confira com o órgão se ainda dá para indicar e registre abaixo."
+                  : "O formulário de identificação vai assinado pelo condutor, com cópia da CNH. Feito, registre abaixo."}
+              </>
+            ) : (
+              <>
+                A gestão da frota precisa indicar você como condutor ao órgão até{" "}
+                <strong>{formatarData(infracao.indicacao_prazo)}</strong> — vai pedir sua assinatura no
+                formulário de identificação e uma cópia da CNH.
+              </>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardContent className="grid gap-2 text-sm">
@@ -113,7 +151,22 @@ export default async function InfracaoPage({
                 infracao.notificado_em ? formatarData(infracao.notificado_em) : null
               }
             />
+            <Linha
+              rotulo="Indicação do condutor"
+              valor={
+                infracao.indicacao_situacao === "indicado"
+                  ? `feita em ${formatarData(infracao.indicacao_em)}${infracao.indicacaoPorNome ? ` (${infracao.indicacaoPorNome})` : ""}${
+                      infracao.indicacao_prazo ? ` · prazo era ${formatarData(infracao.indicacao_prazo)}` : ""
+                    }`
+                  : infracao.indicacao_situacao === "nao_se_aplica"
+                    ? "não se aplica"
+                    : infracao.indicacao_situacao === "pendente" && infracao.indicacao_prazo
+                      ? `pendente — até ${formatarData(infracao.indicacao_prazo)} (${falta(infracao.indicacao_prazo, hoje)})`
+                      : null
+              }
+            />
             <div className="mt-1 flex flex-wrap gap-3">
+              {indicacaoUrl && <DocLink url={indicacaoUrl} rotulo="Indicação do condutor" />}
               {notificacaoUrl && (
                 <DocLink url={notificacaoUrl} rotulo="Notificação da autuação" />
               )}
@@ -191,6 +244,24 @@ export default async function InfracaoPage({
           </CardContent>
         </Card>
       </div>
+
+      {gestor && !infracao.legado && (
+        <GrupoColapsavel
+          titulo="Indicação do condutor ao órgão"
+          descricao={
+            indicacaoPendente
+              ? `Até ${formatarData(infracao.indicacao_prazo)} — registre quando indicar`
+              : "Registrar a indicação, que não se aplica, ou um novo prazo"
+          }
+          aberto={Boolean(indicacaoPendente)}
+        >
+          <IndicacaoCondutorForm
+            infracaoId={infracao.id}
+            prazoAtual={infracao.indicacao_prazo}
+            hoje={hoje}
+          />
+        </GrupoColapsavel>
+      )}
 
       {aguardandoJustificativa && (proprioCondutor || gestor) && (
         <GrupoColapsavel

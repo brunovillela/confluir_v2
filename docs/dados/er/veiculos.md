@@ -127,6 +127,7 @@ erDiagram
     uuid veiculo_id FK
     uuid ordem_pagamento_id FK
     uuid baixa_usuario_id FK
+    uuid indicacao_por_id FK
   }
   veiculos_infracoes_config {
     uuid id PK
@@ -214,6 +215,7 @@ erDiagram
   veiculos_infracoes }o--o| usuarios : "avaliacao_verificador_id"
   veiculos_infracoes }o--o| usuarios : "baixa_usuario_id"
   veiculos_infracoes }o--o| usuarios : "condutor_infrator_id"
+  veiculos_infracoes }o--o| usuarios : "indicacao_por_id"
   veiculos_infracoes }o--o| usuarios : "justificativa_avaliador_id"
   veiculos_infracoes }o--o| usuarios : "reembolso_avaliador_id"
   veiculos_infracoes }o--o| veiculos : "veiculo_id"

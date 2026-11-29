@@ -2518,7 +2518,17 @@ export type Infracao = {
   baixa_comprovante_url: string | null
   created_at: string | null
   legado: boolean
+  /** Data limite para indicar o condutor ao órgão (da notificação de autuação). */
+  indicacao_prazo: string | null
+  /** pendente | indicado | nao_se_aplica; nulo = sem acompanhamento (legado). */
+  indicacao_situacao: SituacaoIndicacao | null
+  indicacao_em: string | null
+  indicacaoPorNome: string | null
+  /** Documento da indicação protocolada (caminho no bucket). */
+  indicacao_arquivo: string | null
 }
+
+export type SituacaoIndicacao = "pendente" | "indicado" | "nao_se_aplica"
 
 export async function montarInfracoes(
   brutos: Record<string, unknown>[]
@@ -2529,6 +2539,7 @@ export async function montarInfracoes(
       String(i.condutor_infrator_id ?? ""),
       String(i.justificativa_avaliador_id ?? ""),
       String(i.baixa_usuario_id ?? ""),
+      String(i.indicacao_por_id ?? ""),
     ])
   )
   const veiculoIds = [
@@ -2608,6 +2619,13 @@ export async function montarInfracoes(
       baixa_em: texto(i.baixa_em),
       baixa_observacao: texto(i.baixa_observacao),
       baixa_comprovante_url: texto(i.baixa_comprovante_url),
+      indicacao_prazo: texto(i.indicacao_prazo),
+      indicacao_situacao: (["pendente", "indicado", "nao_se_aplica"].includes(String(i.indicacao_situacao))
+        ? i.indicacao_situacao
+        : null) as SituacaoIndicacao | null,
+      indicacao_em: texto(i.indicacao_em),
+      indicacaoPorNome: i.indicacao_por_id ? (nomes.get(String(i.indicacao_por_id)) ?? null) : null,
+      indicacao_arquivo: texto(i.identificacao_real_infrator),
       created_at: texto(i.created_at),
       legado: Boolean(i.bubble_id),
     }
@@ -2718,6 +2736,9 @@ export type NovaInfracao = {
   registrado_por_id: string
   /** Endereços que recebem cópia do aviso (já validados). */
   emails_copia: string[]
+  /** Data limite para indicar o condutor; nula com `indicacaoNaoSeAplica`. */
+  indicacao_prazo: string | null
+  indicacaoNaoSeAplica: boolean
 }
 
 // ── Aviso de infração por e-mail ────────────────────────────────────────────
@@ -2869,6 +2890,11 @@ export function emailsDoAvisoDeInfracao(p: {
         caixaAviso(
           "Apresente sua <strong>justificativa</strong> no Confluir. Infrações em atividade sindical são assumidas pela entidade; nas demais, o valor pode ser descontado em contracheque ou nas diárias, conforme a avaliação."
         ) +
+        (infracao.indicacao_situacao === "pendente" && infracao.indicacao_prazo
+          ? paragrafo(
+              `A gestão da frota precisa indicar você como condutor ao órgão até <strong>${formatarData(infracao.indicacao_prazo)}</strong>: vai pedir sua assinatura no formulário de identificação e uma cópia da CNH.`
+            )
+          : "") +
         botaoEmail(link, "Ver a infração e justificar") +
         linkReserva(link),
     },
@@ -2913,6 +2939,9 @@ export async function criarInfracao(
       notificacao_infrator_quando: hojeSP(),
       justificativa_sindical: false,
       reembolso: false,
+      indicacao_prazo: nova.indicacaoNaoSeAplica ? null : nova.indicacao_prazo,
+      indicacao_situacao: nova.indicacaoNaoSeAplica ? "nao_se_aplica" : nova.indicacao_prazo ? "pendente" : null,
+      ...(nova.indicacaoNaoSeAplica ? { indicacao_em: hojeSP(), indicacao_por_id: nova.registrado_por_id } : {}),
     })
     .select("id")
     .single()
@@ -2944,9 +2973,110 @@ export async function criarInfracao(
     data.id,
     nova.registrado_por_id,
     "registro",
-    `Infração ${nova.infracao_tipo} de ${formatarData(nova.infracao_data)} registrada; ${partes.join("; ")}.`
+    `Infração ${nova.infracao_tipo} de ${formatarData(nova.infracao_data)} registrada; ${partes.join("; ")}${
+      nova.indicacaoNaoSeAplica
+        ? "; indicação do condutor ao órgão não se aplica"
+        : nova.indicacao_prazo
+          ? `; indicar o condutor ao órgão até ${formatarData(nova.indicacao_prazo)}`
+          : ""
+    }.`
   )
   return { id: data.id }
+}
+
+/**
+ * Indicação do condutor ao órgão autuador (29/11/2026): registra que foi feita
+ * (com a data e, se houver, o documento protocolado), que não se aplica, ou
+ * corrige o prazo — tudo com evento na trilha da infração.
+ */
+export async function registrarIndicacao(
+  infracaoId: string,
+  usuarioId: string,
+  dados: {
+    situacao: SituacaoIndicacao
+    prazo: string | null
+    em: string | null
+    arquivo: string | null
+  }
+): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const { data: atual } = await admin
+    .from("veiculos_infracoes")
+    .select("id, indicacao_situacao, indicacao_prazo")
+    .eq("id", infracaoId)
+    .maybeSingle()
+  if (!atual) return { erro: "Infração não encontrada." }
+  if (dados.situacao === "pendente" && !dados.prazo) {
+    return { erro: "Informe a data limite para indicar o condutor." }
+  }
+  const quando = dados.em ?? hojeSP()
+  const mudancas: Record<string, unknown> =
+    dados.situacao === "pendente"
+      ? { indicacao_situacao: "pendente", indicacao_prazo: dados.prazo, indicacao_em: null, indicacao_por_id: null }
+      : {
+          indicacao_situacao: dados.situacao,
+          ...(dados.prazo ? { indicacao_prazo: dados.prazo } : {}),
+          indicacao_em: quando,
+          indicacao_por_id: usuarioId,
+          ...(dados.arquivo ? { identificacao_real_infrator: dados.arquivo } : {}),
+        }
+  const { error } = await admin.from("veiculos_infracoes").update(mudancas).eq("id", infracaoId)
+  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  const prazoAnterior = texto(atual.indicacao_prazo)
+  const detalhe =
+    dados.situacao === "indicado"
+      ? `Condutor indicado ao órgão em ${formatarData(quando)}${dados.arquivo ? ", com o documento anexado" : ""}${
+          prazoAnterior && quando > prazoAnterior ? ` — depois do prazo (${formatarData(prazoAnterior)})` : ""
+        }.`
+      : dados.situacao === "nao_se_aplica"
+        ? "Indicação do condutor ao órgão marcada como não aplicável."
+        : `Prazo para indicar o condutor: ${formatarData(dados.prazo!)}${
+            prazoAnterior && prazoAnterior !== dados.prazo ? ` (era ${formatarData(prazoAnterior)})` : ""
+          }.`
+  await registrarEventoInfracao(infracaoId, usuarioId, "indicacao", detalhe)
+  return {}
+}
+
+export type IndicacaoPendente = {
+  id: string
+  codigo: string | null
+  prazo: string
+  /** Negativo = venceu há N dias. */
+  diasRestantes: number
+  condutorNome: string | null
+  placa: string | null
+}
+
+/** Indicações do condutor pendentes que vencem em até `dias` (ou já venceram). */
+export async function indicacoesPendentes(dias = 7): Promise<IndicacaoPendente[]> {
+  const admin = await createAdminClient()
+  const hoje = hojeSP()
+  const limite = new Date(Date.parse(`${hoje}T12:00:00Z`) + dias * 86_400_000).toISOString().slice(0, 10)
+  const { data, error } = await admin
+    .from("veiculos_infracoes")
+    .select("id, codigo, indicacao_prazo, condutor_infrator_id, veiculo_id")
+    .eq("indicacao_situacao", "pendente")
+    .lte("indicacao_prazo", limite)
+    .order("indicacao_prazo")
+  if (error) return []
+  const linhas = (data ?? []) as Record<string, unknown>[]
+  const nomes = await nomesDosUsuarios(linhas.map((l) => String(l.condutor_infrator_id ?? "")).filter(Boolean))
+  const veiculoIds = [...new Set(linhas.map((l) => String(l.veiculo_id ?? "")).filter(Boolean))]
+  const { data: veiculos } = veiculoIds.length
+    ? await admin.from("veiculos").select("id, placa").in("id", veiculoIds)
+    : { data: [] as Record<string, unknown>[] }
+  const placa = new Map((veiculos ?? []).map((v) => [String(v.id), texto(v.placa)]))
+  return linhas.map((l) => {
+    const prazo = String(l.indicacao_prazo)
+    return {
+      id: String(l.id),
+      codigo: texto(l.codigo),
+      prazo,
+      diasRestantes: Math.round((Date.parse(`${prazo}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / 86_400_000),
+      condutorNome: l.condutor_infrator_id ? (nomes.get(String(l.condutor_infrator_id)) ?? null) : null,
+      placa: l.veiculo_id ? (placa.get(String(l.veiculo_id)) ?? null) : null,
+    }
+  })
 }
 
 /** Justificativa do condutor (ou registrada pela gestão em nome dele). */
