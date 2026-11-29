@@ -201,7 +201,7 @@ export function LimitesJornadaForm({ limites }: { limites: LimitesJornada }) {
         <div className="grid gap-1.5">
           <Label htmlFor="lim-prazo">Prazo para o funcionário justificar</Label>
           <Input id="lim-prazo" name="prazo" type="number" min={1} max={60} defaultValue={limites.prazoJustificativaDias} required className="w-28" />
-          <span className="text-muted-foreground text-xs">Dias úteis depois da leitura do espelho (vale na próxima onda).</span>
+          <span className="text-muted-foreground text-xs">Dias úteis depois que o espelho é liberado ao funcionário.</span>
         </div>
       </div>
       <p className="text-muted-foreground text-xs">

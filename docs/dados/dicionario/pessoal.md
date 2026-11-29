@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-74 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+75 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -58,6 +58,7 @@
 | [pessoal_ponto_importacao_itens](#pessoal_ponto_importacao_itens) | identificação, trabalhista | Um funcionário de um relatório de ponto importado: as páginas dele, a leitura da IA, a apuração pelas batidas e a situação até virar o regis… |
 | [pessoal_ponto_importacoes](#pessoal_ponto_importacoes) | identificação, trabalhista | Relatório de ponto (PDF do relógio, um ou vários funcionários) enviado a uma remessa para apurar as horas pelas batidas (src/lib/db/ponto-im… |
 | [pessoal_ponto_isencoes](#pessoal_ponto_isencoes) | identificação, trabalhista | Isenções de registro de ponto: funcionário, período e justificativa; quem está isento no mês da remessa não aparece como pendente (src/lib/d… |
+| [pessoal_ponto_justificativas](#pessoal_ponto_justificativas) | trabalhista | Justificativa do funcionário para um dia do ponto com ocorrência (hora extra sem autorização, condição inaceitável, marcação ímpar, jornada … |
 | [pessoal_ponto_resenhas](#pessoal_ponto_resenhas) | trabalhista, identificação | Resenhas redigidas por IA sobre o controle de ponto (riscos trabalhistas, quem acompanhar), por remessa, ano ou departamento. |
 | [pessoal_reembolsos_act](#pessoal_reembolsos_act) | financeiro, **sensível: saúde** | Pedido de reembolso previsto no ACT feito por um funcionário (tipo, valores, comprovante, avaliação, pagamento). Parte migrada do Bubble; gr… |
 | [pessoal_reembolsos_act_tipos](#pessoal_reembolsos_act_tipos) | — | Tipos de reembolso previstos no ACT dos funcionários, com teto e proporção reembolsável. Cadastrados em Pessoal > Reembolsos. |
@@ -1051,8 +1052,9 @@ Configuração do movimento da folha para a contabilidade, uma linha por entidad
 | `ponto_interjornada_min` | smallint | não | `660` |  |  | Descanso mínimo entre jornadas (minutos; CLT art. 66: 660 = 11 h). |
 | `ponto_jornada_max_min` | smallint | não | `600` |  |  | Jornada máxima no dia (minutos; padrão 600 = 10 h). |
 | `ponto_prazo_justificativa_dias` | smallint | não | `3` |  |  | Dias úteis para o funcionário justificar uma ocorrência do ponto. |
+| `ponto_motivos` | jsonb | sim |  |  |  | Catálogo de motivos de justificativa do ponto: [{chave, rotulo, anexo, ativo}]. Null = o padrão do sistema. |
 
-Checks: `ck_folha_config_ferias_pagamento_dias` `CHECK (((ferias_pagamento_dias IS NULL) OR ((ferias_pagamento_dias >= 0) AND (ferias_pagamento_dias <= 60))))`; `pessoal_folha_config_acerto_faixas_check` `CHECK ((acerto_faixas = ANY (ARRAY['ambas'::text, 'faixa1'::text, 'faixa2'::text])))`; `pessoal_folha_config_acerto_meses_check` `CHECK (((acerto_meses IS NULL) OR (acerto_meses <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint, (8)::smallint, (9)::smallint, (10)::smallint, (11)::smallint, (12)::smallint])))`; `pessoal_folha_config_acerto_motivo_check` `CHECK ((acerto_motivo = ANY (ARRAY['pago'::text, 'compensado'::text, 'vencido'::text, 'rescisao'::text, 'acordo'::text, 'outro'::text])))`; `pessoal_folha_config_he_mes_sem_batidas_check` `CHECK ((he_mes_sem_batidas = ANY (ARRAY['alertar'::text, 'lancar'::text])))`; `pessoal_folha_config_he_negativas_check` `CHECK ((he_negativas = ANY (ARRAY['faixa1'::text, 'faixa1_depois_faixa2'::text])))`; `pessoal_folha_config_he_tolerancia_check` `CHECK (((he_tolerancia_diaria_min >= 0) AND (he_tolerancia_diaria_min <= 60)))`; `pessoal_folha_config_ponto_limites_check` `CHECK ((((ponto_he_limite_diario_min >= 1) AND (ponto_he_limite_diario_min <= 720)) AND ((ponto_intervalo_min >= 0) AND (ponto_intervalo_min <= 240)) AND ((ponto_interjornada_min >= 0) AND (ponto_interjornada_min <= 1440)) AND ((ponto_jornada_max_min >= 60) AND (ponto_jornada_max_min <= 1440)) AND ((ponto_prazo_justificativa_dias >= 1) AND (ponto_prazo_justificativa_dias <= 60))))`; `pessoal_folha_config_reembolso_prazo_dias_check` `CHECK (((reembolso_prazo_dias IS NULL) OR ((reembolso_prazo_dias >= 1) AND (reembolso_prazo_dias <= 3650))))`
+Checks: `ck_folha_config_ferias_pagamento_dias` `CHECK (((ferias_pagamento_dias IS NULL) OR ((ferias_pagamento_dias >= 0) AND (ferias_pagamento_dias <= 60))))`; `pessoal_folha_config_acerto_faixas_check` `CHECK ((acerto_faixas = ANY (ARRAY['ambas'::text, 'faixa1'::text, 'faixa2'::text])))`; `pessoal_folha_config_acerto_meses_check` `CHECK (((acerto_meses IS NULL) OR (acerto_meses <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint, (8)::smallint, (9)::smallint, (10)::smallint, (11)::smallint, (12)::smallint])))`; `pessoal_folha_config_acerto_motivo_check` `CHECK ((acerto_motivo = ANY (ARRAY['pago'::text, 'compensado'::text, 'vencido'::text, 'rescisao'::text, 'acordo'::text, 'outro'::text])))`; `pessoal_folha_config_he_mes_sem_batidas_check` `CHECK ((he_mes_sem_batidas = ANY (ARRAY['alertar'::text, 'lancar'::text])))`; `pessoal_folha_config_he_negativas_check` `CHECK ((he_negativas = ANY (ARRAY['faixa1'::text, 'faixa1_depois_faixa2'::text])))`; `pessoal_folha_config_he_tolerancia_check` `CHECK (((he_tolerancia_diaria_min >= 0) AND (he_tolerancia_diaria_min <= 60)))`; `pessoal_folha_config_ponto_limites_check` `CHECK ((((ponto_he_limite_diario_min >= 1) AND (ponto_he_limite_diario_min <= 720)) AND ((ponto_intervalo_min >= 0) AND (ponto_intervalo_min <= 240)) AND ((ponto_interjornada_min >= 0) AND (ponto_interjornada_min <= 1440)) AND ((ponto_jornada_max_min >= 60) AND (ponto_jornada_max_min <= 1440)) AND ((ponto_prazo_justificativa_dias >= 1) AND (ponto_prazo_justificativa_dias <= 60))))`; `pessoal_folha_config_ponto_motivos_check` `CHECK (((ponto_motivos IS NULL) OR (jsonb_typeof(ponto_motivos) = 'array'::text)))`; `pessoal_folha_config_reembolso_prazo_dias_check` `CHECK (((reembolso_prazo_dias IS NULL) OR ((reembolso_prazo_dias >= 1) AND (reembolso_prazo_dias <= 3650))))`
 
 Índices: `pessoal_folha_config_pkey`
 
@@ -1483,6 +1485,42 @@ Checks: `pessoal_ponto_isencoes_justificativa` `CHECK ((length(btrim(justificati
 
 Índices: `pessoal_ponto_isencoes_funcionario_idx`, `pessoal_ponto_isencoes_pkey`
 
+## pessoal_ponto_justificativas
+
+Justificativa do funcionário para um dia do ponto com ocorrência (hora extra sem autorização, condição inaceitável, marcação ímpar, jornada a menos, falta) e a decisão do coordenador ou do Pessoal.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `funcionario_id` | uuid | não |  | → usuarios | identificação | Funcionário que justifica. |
+| `data` | date | não |  |  |  | Dia justificado. |
+| `registro_id` | uuid | sim |  | → pessoal_registro_ponto (set null) |  | Registro de ponto (remessa do mês) de onde vieram as marcações. |
+| `ocorrencias` | jsonb | não | `'[]'::jsonb` |  | trabalhista | As ocorrências do dia quando a justificativa foi enviada: [{chave, texto}]. |
+| `motivo` | text | não |  |  |  | Motivo do catálogo da entidade (esqueci de marcar, serviço externo, atestado…). |
+| `texto` | text | sim |  |  | trabalhista | O que o funcionário explicou. |
+| `anexo` | text | sim |  |  | **sensível: saúde** | Comprovante (bucket pessoal). Atestado: só a gestão do Pessoal abre. |
+| `situacao` | text | não | `'enviada'::text` |  |  | enviada (a decidir), aprovada ou recusada. |
+| `enviada_em` | timestamp with time zone | não | `now()` |  |  |  |
+| `enviada_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem enviou (o funcionário, ou o Pessoal por ele). |
+| `fora_do_prazo` | boolean | não | `false` |  |  | Enviada depois do prazo da entidade. |
+| `decidida_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem decidiu (coordenador do departamento ou Pessoal). |
+| `decidida_em` | timestamp with time zone | sim |  |  |  |  |
+| `decisao_obs` | text | sim |  |  | trabalhista | Observação da decisão (obrigatória na recusa). |
+| `historico` | jsonb | não | `'[]'::jsonb` |  | trabalhista | Tentativas anteriores (recusadas): motivo, texto, decisão. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Únicas: `UNIQUE (funcionario_id, data)`
+
+Checks: `pessoal_ponto_justificativas_historico_check` `CHECK ((jsonb_typeof(historico) = 'array'::text))`; `pessoal_ponto_justificativas_ocorrencias_check` `CHECK ((jsonb_typeof(ocorrencias) = 'array'::text))`; `pessoal_ponto_justificativas_situacao_check` `CHECK ((situacao = ANY (ARRAY['enviada'::text, 'aprovada'::text, 'recusada'::text])))`
+
+Índices: `pessoal_ponto_justificativas_emp_idx`, `pessoal_ponto_justificativas_pkey`, `pessoal_ponto_justificativas_unica`
+
 ## pessoal_ponto_resenhas
 
 Resenhas redigidas por IA sobre o controle de ponto (riscos trabalhistas, quem acompanhar), por remessa, ano ou departamento.
@@ -1600,6 +1638,7 @@ Espelho de ponto mensal (PDF) de um funcionário numa remessa, com saldos de hor
 | `valor_pago_100` | numeric(12,2) | sim |  |  | financeiro | Valor (R$) pago pelas horas extras da faixa 2, lido do contracheque. |
 | `pagas_contracheque_id` | uuid | sim |  | → pessoal_contracheques (set null) |  | Contracheque de onde as horas pagas foram lidas (null = digitadas). |
 | `pagas_lidas_em` | timestamp with time zone | sim |  |  |  | Quando as horas pagas foram preenchidas pelo contracheque. |
+| `liberado_em` | timestamp with time zone | sim |  |  |  | Quando o registro foi liberado ao funcionário (a justificativa das ocorrências conta o prazo daqui). |
 
 Únicas: `UNIQUE (bubble_id)`
 

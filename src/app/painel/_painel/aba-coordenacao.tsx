@@ -22,6 +22,7 @@ import { ROTULO_DECISAO, revisaoDoCoordenador } from "@/lib/db/acessos-revisao-c
 import { areaDoCoordenador } from "@/lib/db/coordenador"
 import { hojeSP } from "@/lib/db/comum"
 import { limitesJornada, listarAutorizacoes } from "@/lib/db/ponto-autorizacoes"
+import { contarJustificativasADecidir } from "@/lib/db/ponto-justificativas"
 import { periodoAutorizacao, situacaoAutorizacao, textoMinutosHE } from "@/lib/ponto-autorizacoes"
 import { agruparPorRemessa } from "@/lib/db/diarias"
 import { formatarData, formatarMoeda } from "@/lib/formato"
@@ -63,6 +64,8 @@ export async function AbaCoordenacao({
     }))
   ).autorizacoes.filter((x) => !x.canceladaEm)
   const limiteHE = heEquipe.length ? (await limitesJornada()).heDiarioMin : 120
+  // Justificativas do ponto da equipe a decidir (Onda B, 29/11/2026).
+  const justEquipe = await contarJustificativasADecidir(a.equipe.filter((m) => m.origem === "funcionario" && m.usuarioId !== String(sessao.usuario.id)).map((m) => m.usuarioId)).catch(() => 0)
   const podeAbrir = (href: string) => {
     const m = moduloDaRota(href)
     return !m || podeAcessarModulo(sessao.permissoes, m)
@@ -374,6 +377,11 @@ export async function AbaCoordenacao({
             </Link>
           }
         >
+          {justEquipe > 0 && (
+            <Link href="/painel/pessoal/ponto/justificativas" className="border-warning/40 bg-warning/10 text-warning-fg mb-3 block rounded-md border px-3 py-2 text-sm">
+              {justEquipe} justificativa(s) do ponto da equipe a decidir →
+            </Link>
+          )}
           <ListaHud vazio="Nenhuma vigente ou próxima.">
             {heEquipe.slice(0, 8).map((x) => (
               <li key={x.id} className="flex items-center justify-between gap-3 py-2 text-sm first:pt-0 last:pb-0">

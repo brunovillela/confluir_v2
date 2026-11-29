@@ -36,6 +36,11 @@ import { competenciaValida, hojeEmSaoPaulo, usoForaDoFuncionario } from "@/lib/d
 import { acertosDoFuncionario } from "@/lib/db/ponto-acertos"
 import { AcertosBancoCard } from "@/components/pessoal/acertos-banco-card"
 import { limitesJornada, listarAutorizacoes } from "@/lib/db/ponto-autorizacoes"
+import { diasParaJustificar, motivosJustificativa } from "@/lib/db/ponto-justificativas"
+import { ROTULO_SITUACAO_JUSTIFICATIVA, rotuloDia } from "@/lib/ponto-ocorrencias"
+import { Badge } from "@/components/ui/badge"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { JustificarDiaForm } from "./justificativas"
 import { periodoAutorizacao, situacaoAutorizacao, textoMinutosHE } from "@/lib/ponto-autorizacoes"
 import { JANELA_MOTIVO_DIAS, TOLERANCIA_DIARIA_MIN, podeInformarMotivo, textoMinutos } from "@/lib/uso-fora-expediente"
 
@@ -52,14 +57,21 @@ export default async function MeuPontoPage({
   const sessao = await requireSessaoPainel()
   // Área de funcionário: diretor e demais usuários sem vínculo com o sindicato voltam ao perfil.
   await exigirFuncionario(sessao.usuario.id as string)
-  const [{ pontos }, faixas, ajustes, acertos, minhasHE, limitesHE] = await Promise.all([
+  const [{ pontos }, faixas, ajustes, acertos, minhasHE, limitesHE, meusDias, motivos] = await Promise.all([
     meusDocumentosPessoal(sessao.usuario.id),
     faixasHoraExtra(),
     meusAjustesDePonto(String(sessao.usuario.id)),
     acertosDoFuncionario(String(sessao.usuario.id)).catch(() => []),
     listarAutorizacoes({ funcionarioIds: [String(sessao.usuario.id)], desde: hojeSP() }).catch(() => ({ disponivel: false, autorizacoes: [] })),
     limitesJornada(),
+    diasParaJustificar([String(sessao.usuario.id)]).catch(() => ({ disponivel: false, dias: [], semJornada: [] })),
+    motivosJustificativa().catch(() => []),
   ])
+  // Dias do ponto para justificar (Onda B, 29/11/2026): pendentes e recusados primeiro.
+  const ordem = { recusada: 0, pendente: 1, enviada: 2, aprovada: 3 } as const
+  const diasJust = [...meusDias.dias].sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || a.data.localeCompare(b.data))
+  const aJustificar = diasJust.filter((d) => d.situacao === "pendente" || d.situacao === "recusada")
+  const rotuloMotivo = (c: string) => motivos.find((m) => m.chave === c)?.rotulo ?? c
   // Horas extras autorizadas para a pessoa (Onda A do ponto, 29/11/2026): vigentes e próximas.
   const heAutorizadas = minhasHE.autorizacoes.filter((a) => !a.canceladaEm)
   const params = await searchParams
@@ -106,6 +118,18 @@ export default async function MeuPontoPage({
         />
       </section>
 
+      {aJustificar.length > 0 && (
+        <Alert variant="warning">
+          <AlertDescription>
+            {aJustificar.length} dia(s) do seu ponto pedem justificativa
+            {aJustificar.some((d) => d.vencida) ? " — há prazo vencido" : `, até ${aJustificar[0].prazo.split("-").reverse().join("/")}`}.{" "}
+            <a href="#justificativas" className="underline underline-offset-4">
+              Justificar
+            </a>
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -126,6 +150,71 @@ export default async function MeuPontoPage({
           />
         </CardContent>
       </Card>
+
+      {diasJust.length > 0 && (
+        <Card id="justificativas" className={aJustificar.length ? "border-warning/50" : ""}>
+          <CardHeader>
+            <CardTitle className="text-base">
+              Justificativas do ponto{aJustificar.length ? ` · ${aJustificar.length} a justificar` : ""}
+            </CardTitle>
+            <CardDescription>
+              Dias do seu espelho com hora extra sem autorização prévia, marcação faltando, intervalo ou descanso abaixo do mínimo, jornada a
+              menos ou ausência. Diga o que aconteceu até o prazo; o coordenador do seu departamento ou o Pessoal decide.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="grid gap-3">
+              {diasJust.map((d) => (
+                <li key={`${d.registroId}-${d.data}`} className="grid gap-2 border-b pb-3 last:border-0 last:pb-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{rotuloDia(d.data)}</span>
+                    <Badge variant={d.situacao === "aprovada" ? "outline" : d.situacao === "enviada" ? "secondary" : "warning"}>
+                      {ROTULO_SITUACAO_JUSTIFICATIVA[d.situacao]}
+                    </Badge>
+                    {(d.situacao === "pendente" || d.situacao === "recusada") && (
+                      <span className={`text-xs ${d.vencida ? "text-destructive" : "text-muted-foreground"}`}>
+                        {d.vencida ? "prazo vencido em" : "até"} {d.prazo.split("-").reverse().join("/")}
+                      </span>
+                    )}
+                  </div>
+                  <ul className="text-muted-foreground list-disc pl-5 text-sm">
+                    {d.itens.map((i) => (
+                      <li key={i.chave}>{i.texto}</li>
+                    ))}
+                  </ul>
+                  {d.justificativa && (
+                    <div className="text-sm">
+                      <span className="font-medium">Você justificou:</span> {rotuloMotivo(d.justificativa.motivo)}
+                      {d.justificativa.texto ? ` — ${d.justificativa.texto}` : ""}
+                      {d.justificativa.decisaoObs && (
+                        <div className={d.situacao === "recusada" ? "text-destructive" : "text-muted-foreground"}>
+                          {d.situacao === "recusada" ? "Recusada" : "Observação"}
+                          {d.justificativa.decididaPorNome ? ` por ${d.justificativa.decididaPorNome}` : ""}: {d.justificativa.decisaoObs}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {d.situacao !== "aprovada" &&
+                    (d.situacao === "enviada" ? (
+                      <details>
+                        <summary className="text-muted-foreground hover:text-foreground cursor-pointer text-xs">Alterar a justificativa</summary>
+                        <div className="mt-2">
+                          <JustificarDiaForm
+                            data={d.data}
+                            motivos={motivos}
+                            inicial={d.justificativa ? { motivo: d.justificativa.motivo, texto: d.justificativa.texto, temAnexo: Boolean(d.justificativa.anexo) } : undefined}
+                          />
+                        </div>
+                      </details>
+                    ) : (
+                      <JustificarDiaForm data={d.data} motivos={motivos} />
+                    ))}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       {heAutorizadas.length > 0 && (
         <Card id="horas-extras-autorizadas">

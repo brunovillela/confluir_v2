@@ -322,6 +322,14 @@ erDiagram
     uuid registrado_por FK
     uuid encerrado_por FK
   }
+  pessoal_ponto_justificativas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid funcionario_id FK
+    uuid registro_id FK
+    uuid enviada_por FK
+    uuid decidida_por FK
+  }
   pessoal_ponto_resenhas {
     uuid id PK
     uuid gerada_por FK
@@ -555,6 +563,10 @@ erDiagram
   pessoal_ponto_isencoes }o--o| usuarios : "encerrado_por"
   pessoal_ponto_isencoes }o--o| usuarios : "registrado_por"
   pessoal_ponto_isencoes }o--|| usuarios : "funcionario_id"
+  pessoal_ponto_justificativas }o--o| pessoal_registro_ponto : "registro_id"
+  pessoal_ponto_justificativas }o--o| usuarios : "decidida_por"
+  pessoal_ponto_justificativas }o--o| usuarios : "enviada_por"
+  pessoal_ponto_justificativas }o--|| usuarios : "funcionario_id"
   pessoal_ponto_resenhas }o--o| usuarios : "gerada_por"
   pessoal_reembolsos_act }o--o| usuarios : "avaliador_id"
   pessoal_reembolsos_act }o--|| pessoal_reembolsos_act_tipos : "tipo_id"

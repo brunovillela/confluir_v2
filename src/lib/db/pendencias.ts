@@ -299,21 +299,6 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       },
     }
     fontes.push(planoSaude)
-  }
-  if (pode("pessoal_gestao", ["pessoal_faltas_justificadas"])) {
-    fontes.push({
-      chave: "faltas",
-      titulo: "Faltas justificadas a autorizar",
-      descricao: "Pedidos sem decisão",
-      href: "/painel/pessoal/faltas",
-      tabela: "pessoal_faltas_justificadas",
-      // Aguardando = nem autorizada nem recusada (falso conta como sem decisão).
-      montar: (q) => head(q).not("autorizado", "is", true).not("recusado", "is", true).is("cancelado_em", null),
-    })
-  }
-
-  // Filiação
-  if (pode("filiacao_gestao")) {
     // Acerto recorrente do banco de horas (27/11): mês configurado (o ACT
     // costuma fixá-lo) sem o acerto lançado, no próprio mês e no seguinte.
     const acertoRec: Fonte = {
@@ -336,6 +321,31 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       },
     }
     fontes.push(acertoRec)
+    // Justificativas do ponto a decidir (Onda B, 29/11/2026).
+    fontes.push({
+      chave: "ponto_justificativas",
+      titulo: "Justificativas do ponto a decidir",
+      descricao: "O que os funcionários responderam sobre os dias com ocorrência",
+      href: "/painel/pessoal/ponto/justificativas",
+      tabela: "pessoal_ponto_justificativas",
+      // A própria justificativa ninguém decide: não conta.
+      montar: (q) => (amb.usuarioId ? head(q).eq("situacao", "enviada").neq("funcionario_id", amb.usuarioId) : head(q).eq("situacao", "enviada")),
+    })
+  }
+  if (pode("pessoal_gestao", ["pessoal_faltas_justificadas"])) {
+    fontes.push({
+      chave: "faltas",
+      titulo: "Faltas justificadas a autorizar",
+      descricao: "Pedidos sem decisão",
+      href: "/painel/pessoal/faltas",
+      tabela: "pessoal_faltas_justificadas",
+      // Aguardando = nem autorizada nem recusada (falso conta como sem decisão).
+      montar: (q) => head(q).not("autorizado", "is", true).not("recusado", "is", true).is("cancelado_em", null),
+    })
+  }
+
+  // Filiação
+  if (pode("filiacao_gestao")) {
     fontes.push({
       chave: "filiacao_solicitacoes",
       titulo: "Solicitações de filiação",
@@ -630,6 +640,29 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
     })
   }
 
+  // Dias do meu ponto a justificar (Onda B, 29/11/2026): sai das marcações
+  // do registro liberado; só conta para quem tem registro de ponto.
+  if (amb.usuarioId) {
+    const usuarioId = amb.usuarioId
+    fontes.push({
+      chave: "ponto_meus_dias",
+      titulo: "Dias do seu ponto a justificar",
+      descricao: "Hora extra sem autorização, marcação faltando ou ausência",
+      href: "/painel/perfil/ponto#justificativas",
+      tabela: "pessoal_ponto_justificativas",
+      montar: (q) => head(q),
+      contarCom: async () => {
+        try {
+          const { diasParaJustificar } = await import("@/lib/db/ponto-justificativas")
+          const { dias } = await diasParaJustificar([usuarioId])
+          return dias.filter((d) => d.situacao === "pendente" || d.situacao === "recusada").length
+        } catch {
+          return null
+        }
+      },
+    })
+  }
+
   // Minhas tarefas com o prazo vencido ou vencendo (19/11/2026). Responsável
   // pode ser qualquer pessoa do painel: sem gate de permissão — o link abre
   // Meu perfil → Minhas tarefas, aberto a todos.
@@ -794,6 +827,16 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
         href: "/painel?aba=coordenacao#pedidos",
         tabela: "pessoal_diarias_remessas",
         montar: (q) => remessasAAvaliar(q).eq("beneficiario_tipo", "funcionario").in("beneficiario_id", equipe),
+      })
+    }
+    if (!pode("pessoal_gestao")) {
+      fontes.push({
+        chave: "coord_ponto_justificativas",
+        titulo: "Justificativas do ponto da equipe",
+        descricao: "Dos funcionários que você coordena, a decidir",
+        href: "/painel/pessoal/ponto/justificativas",
+        tabela: "pessoal_ponto_justificativas",
+        montar: (q) => head(q).eq("situacao", "enviada").in("funcionario_id", equipe),
       })
     }
   }

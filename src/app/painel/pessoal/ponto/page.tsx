@@ -26,6 +26,7 @@ import { isentosNaCompetencia, listarIsencoesPonto, situacaoIsencao } from "@/li
 import { listarAcertos } from "@/lib/db/ponto-acertos"
 import { hojeSP } from "@/lib/db/comum"
 import { listarAutorizacoes } from "@/lib/db/ponto-autorizacoes"
+import { contarJustificativasADecidir } from "@/lib/db/ponto-justificativas"
 import { horas } from "./analise/componentes"
 import { AbaAcertos } from "./acertos/aba"
 import { RegrasHoraExtraForm } from "./faixas-form"
@@ -46,11 +47,11 @@ export default async function PontoPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  await requirePermissao("pessoal_gestao")
+  const sessao = await requirePermissao("pessoal_gestao")
   const sp = await searchParams
   const aba = sp.aba === "remessas" || sp.aba === "isencoes" || sp.aba === "acertos" ? sp.aba : "funcionarios"
 
-  const [base, remessas, funcionarios, percentuais, isencoes, regras, acertos, autorizacoesHE] = await Promise.all([
+  const [base, remessas, funcionarios, percentuais, isencoes, regras, acertos, autorizacoesHE, justADecidir] = await Promise.all([
     carregarBasePonto(),
     listarRemessasPonto(),
     funcionariosDaArea(),
@@ -59,6 +60,7 @@ export default async function PontoPage({
     regrasApuracaoPonto(),
     listarAcertos(),
     listarAutorizacoes({ desde: hojeSP() }).catch(() => ({ disponivel: false, autorizacoes: [] })),
+    contarJustificativasADecidir(undefined, String(sessao.usuario.id)).catch(() => 0),
   ])
   const heVigentes = autorizacoesHE.autorizacoes.filter((a) => !a.canceladaEm && a.inicio <= hojeSP()).length
   const { faixas } = base
@@ -168,6 +170,7 @@ export default async function PontoPage({
           { href: "/painel/pessoal/ponto?aba=isencoes", rotulo: "Isenções", ativo: aba === "isencoes", contador: vigentes },
           { href: "/painel/pessoal/ponto?aba=acertos", rotulo: "Acertos do banco", ativo: aba === "acertos", contador: acertos.acertos.length },
           { href: "/painel/pessoal/ponto/autorizacoes", rotulo: "Horas extras autorizadas", ativo: false, contador: heVigentes || null },
+          { href: "/painel/pessoal/ponto/justificativas", rotulo: "Justificativas", ativo: false, contador: justADecidir || null },
           { href: "/painel/pessoal/ponto/relatorio", rotulo: "Relatório", ativo: false },
         ]}
       />

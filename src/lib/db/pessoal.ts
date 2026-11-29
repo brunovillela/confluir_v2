@@ -769,6 +769,17 @@ export async function notificarLiberacaoPessoal(
     amb?.client
   )
 
+  // Ponto (Onda B, 29/11/2026): a liberação abre a justificativa das ocorrências;
+  // grava quando foi (o prazo conta daqui) e avisa os dias a justificar.
+  if (tipo === "ponto" && itemId) {
+    const cli = amb?.client ?? (await createAdminClient())
+    await cli.from("pessoal_registro_ponto").update({ liberado_em: new Date().toISOString() }).eq("id", itemId).is("liberado_em", null)
+    if (!amb) {
+      const { avisarDiasParaJustificar } = await import("@/lib/db/ponto-justificativas")
+      await avisarDiasParaJustificar(itemId).catch(() => undefined)
+    }
+  }
+
   const admin = amb?.client ?? (await createAdminClient())
   const { data: usuario } = await admin
     .from("usuarios")
