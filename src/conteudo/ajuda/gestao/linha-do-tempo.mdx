@@ -1,0 +1,35 @@
+Em **Gestão → Linha do tempo** fica, numa lista só, o que mudou na Gestão: o
+quê, de quem foi e quando. Serve para responder "quem deu esse acesso?",
+"quando trocaram a chave de IA?" ou "o que mudou desde semana passada?" sem
+abrir tela por tela.
+
+<RequerPermissao>Gestão do sistema</RequerPermissao>
+
+## O que aparece
+
+| Área | O que entra |
+| --- | --- |
+| Acessos e perfis | O que cada pessoa passou a ter ou perdeu nas permissões, perfis dados ou tirados, perfis criados e alterados |
+| Revisão de acessos | Revisões abertas e encerradas, a decisão do revisor sobre cada pessoa e o que a Gestão fez com ela |
+| Inteligência Artificial | Chave cadastrada, testada ou removida, teto, modelos, cotas e as demais mudanças na configuração |
+| E-mail | Controles, endereços bloqueados e liberados, conta própria, remetente, token do webhook — e os avisos que o sistema mandou sozinho (teto, cota, rejeição alta, chave recusada, falhas) |
+| Chaves de API | Chaves criadas e revogadas |
+
+Cada linha mostra a hora, o que aconteceu, o detalhe (ex.: "Deu Caixa;
+tirou Ordens de pagamento") e quem fez. **Sistema** marca o que aconteceu sem
+ninguém: os avisos automáticos. Clicar no título abre a tela onde a mudança
+foi feita.
+
+## Filtros
+
+- **Período**: 7 dias, 30 dias (o padrão), 90 dias ou 12 meses.
+- **Área**: tudo ou uma área só.
+
+A lista mostra os **300 registros mais recentes** do período. Quando há mais,
+o topo avisa: escolha uma área ou um período menor.
+
+<Aviso tipo="nota">
+  A linha do tempo é o resumo do que mudou na Gestão. A trilha completa —
+  campo a campo, também de filiações, dados bancários e ordens — continua em
+  [Auditoria](/painel/ajuda/gestao/auditoria).
+</Aviso>

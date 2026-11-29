@@ -18,6 +18,7 @@ import { inicioDoMesEmail, listarBloqueios, obterControlesEmail } from "@/lib/db
 import { listarEnvios, resumoEmails, type DimensaoEmail, type EnvioEmail, type LinhaEmail } from "@/lib/db/email-uso"
 import { FILTROS_SITUACAO, MODULOS_EMAIL, PROCESSOS_EMAIL, processoEmail, ROTULO_ESTADO, tituloModuloEmail, type EstadoEnvio } from "@/lib/email-processos"
 import { formatarData, formatarDataHora } from "@/lib/formato"
+import { fraseProjecao, projetarMes } from "@/lib/gestao-projecao"
 import { origemAtual } from "@/lib/tenant-url"
 
 import { Indicador } from "../ia/uso"
@@ -236,6 +237,8 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
       .map((d) => ({ id: d.id, nome: d.nome, cota: controles.cotasDepartamento[d.id] ?? null, noMes: noMesPorDepto.get(d.id) ?? 0 })),
   }
   const fracaoTeto = controles.limiteMensal ? enviadosNoMes / controles.limiteMensal : null
+  // Projeção do mês pelo ritmo até agora (a partir do 3º dia).
+  const projecao = projetarMes(enviadosNoMes, controles.limiteMensal)
   const barradosNoMes = noMesPorSituacao.get("barrado") ?? 0
   const barradosNoPeriodo = resumo.por.situacao.find((x) => x.chave === "barrado")?.enviados ?? 0
   const total = resumo.total
@@ -341,6 +344,12 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
               }
             />
           </div>
+
+          {projecao && (
+            <p className={`-mt-2 text-xs ${projecao.fracaoTeto !== null && projecao.fracaoTeto >= 1 ? "text-warning-fg font-medium" : "text-muted-foreground"}`}>
+              {enviadosNoMes.toLocaleString("pt-BR")} e-mails neste mês. {fraseProjecao(projecao, (n) => `${Math.round(n).toLocaleString("pt-BR")} e-mails`)}
+            </p>
+          )}
 
           <GraficoEnvios dias={resumo.por.dia} de={de} ate={ate} />
 

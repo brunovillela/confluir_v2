@@ -17,6 +17,7 @@ import { listarDepartamentosCompletos } from "@/lib/db/departamentos"
 import { tenantAtual } from "@/lib/tenant"
 import { listarChamadasIA, listarEventosGestao, resumoUsoIA, rotuloAcaoGestao, rotuloOrigem, type Dimensao } from "@/lib/db/ia-uso"
 import { formatarDataHora } from "@/lib/formato"
+import { fraseProjecao, projetarMes } from "@/lib/gestao-projecao"
 import { MODELO_IA, modeloDaChamada } from "@/lib/ia"
 import { MODULOS_IA, PROCESSOS_IA, processoIA, tituloModuloIA } from "@/lib/ia-processos"
 import { simplesComGasto, sugerirTrocasDeModelo, type Candidato, type UsoParaSugestao } from "@/lib/ia-sugestao-modelo"
@@ -135,6 +136,8 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
     Object.values(config.precosModelos).some((p) => p.entrada !== null && p.saida !== null)
   const custoMes = (periodo === "mes" ? resumo.total?.custo : resumoMes?.total?.custo) ?? 0
   const fracaoTeto = config.limiteMensalUsd ? Math.min(1, custoMes / config.limiteMensalUsd) : null
+  // Projeção do mês pelo ritmo até agora (sem preços o custo é zero e ela não aparece).
+  const projecao = projetarMes(custoMes, config.limiteMensalUsd)
 
   const filtrosAtivos = Boolean(sp.pessoa !== undefined || sp.processo || sp.modulo || sp.departamento !== undefined || sp.falhas)
   const urlCom = (extra: Record<string, string | null>) => {
@@ -317,6 +320,11 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
               </div>
               <Progress value={Math.round((fracaoTeto ?? 0) * 100)} aria-label="Uso do teto mensal" />
             </div>
+          )}
+          {projecao && (
+            <p className={`text-xs ${projecao.fracaoTeto !== null && projecao.fracaoTeto >= 1 ? "text-warning-fg font-medium" : "text-muted-foreground"}`}>
+              {fraseProjecao(projecao, (n) => comReais(n, config.cotacaoUsdBrl))}
+            </p>
           )}
 
           <GraficoDiario dias={resumo.por.dia} de={de} ate={ate} />
@@ -656,7 +664,13 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Alterações</CardTitle>
-            <CardDescription className="text-xs">Quem mexeu na chave e na configuração da IA.</CardDescription>
+            <CardDescription className="text-xs">
+              Quem mexeu na chave e na configuração da IA. As de toda a Gestão estão na{" "}
+              <Link href="/painel/gestao/linha-do-tempo?area=ia" className="underline">
+                linha do tempo
+              </Link>
+              .
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="divide-y text-sm">

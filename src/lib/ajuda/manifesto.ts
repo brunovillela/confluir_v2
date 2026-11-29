@@ -810,6 +810,11 @@ export const AREAS_AJUDA: AreaAjuda[] = [
         resumo: "Acesso ao painel, permissões por área e alçada",
       },
       {
+        slug: "linha-do-tempo",
+        titulo: "Linha do tempo",
+        resumo: "O que mudou na Gestão, de quem foi e quando: acessos, revisão, IA, e-mail, API e os avisos do sistema",
+      },
+      {
         slug: "api",
         titulo: "API e webhooks",
         resumo: "Chaves de leitura para contador, Power BI e site; webhooks com assinatura e reenvio",

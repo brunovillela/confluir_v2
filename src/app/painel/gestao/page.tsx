@@ -3,6 +3,7 @@ import Link from "next/link"
 import {
   AlertTriangle,
   CheckCircle2,
+  History,
   Mail,
   Plug,
   ScanFace,
@@ -25,11 +26,14 @@ import { requirePermissao } from "@/lib/auth"
 import { revisarAcessos, ROTULO_MOTIVO, type MotivoRevisao } from "@/lib/db/acessos-revisao"
 import { DIAS_ENTRE_REVISOES, saudeRevisaoPeriodica } from "@/lib/db/acessos-revisao-ciclo"
 import { segundoFatorAtivo } from "@/lib/db/acessos-mfa"
+import { enviadosNoMes, obterControlesEmail } from "@/lib/db/email-controles"
 import { resumoEmails } from "@/lib/db/email-uso"
 import { mesAtual, obterConfigIA } from "@/lib/db/ia-config"
 import { resumoUsoIA } from "@/lib/db/ia-uso"
 import { listarWebhooks } from "@/lib/db/webhooks"
+import { projetarMes } from "@/lib/gestao-projecao"
 import { podeAcessar } from "@/lib/permissoes"
+import { tenantAtual } from "@/lib/tenant"
 
 export const metadata: Metadata = { title: "Gestão — Confluir" }
 
@@ -110,6 +114,13 @@ const GRUPOS: { titulo: string; areas: Area[] }[] = [
         chave: "institucional_auditoria",
         chavesAlternativas: ["gestao_sistema", "permissoes"],
       },
+      {
+        titulo: "Linha do tempo",
+        descricao: "O que mudou na Gestão e quem mudou: acessos, revisão, IA, e-mail, API e os avisos do sistema",
+        href: "/painel/gestao/linha-do-tempo",
+        icone: History,
+        chave: "gestao_sistema",
+      },
     ],
   },
   {
@@ -142,11 +153,23 @@ function n(qtd: number, singular: string, plural: string): string {
   return `${qtd} ${qtd === 1 ? singular : plural}`
 }
 
+/** Teto de e-mails e quantos saíram no mês (para a projeção); null sem teto. */
+async function tetoDoEmail(): Promise<{ limite: number; enviados: number } | null> {
+  try {
+    const { controles } = await obterControlesEmail()
+    if (!controles.limiteMensal) return null
+    const { total } = await enviadosNoMes(await tenantAtual(), false)
+    return { limite: controles.limiteMensal, enviados: total }
+  } catch {
+    return null
+  }
+}
+
 /** Saúde do sistema: o que merece a atenção do administrador agora. */
 async function sinais(podeUsuarios: boolean, podeConfig: boolean): Promise<Sinal[]> {
   const lista: Sinal[] = []
   const seteDias = { de: new Date(Date.now() - 7 * 24 * 3600_000), ate: new Date(Date.now() + 60_000) }
-  const [revisao, periodica, chaves, webhooks, agentes, ia, usoMes, emails] = await Promise.all([
+  const [revisao, periodica, chaves, webhooks, agentes, ia, usoMes, emails, emailMes] = await Promise.all([
     podeUsuarios ? revisarAcessos() : Promise.resolve(null),
     podeUsuarios ? saudeRevisaoPeriodica() : Promise.resolve(null),
     podeConfig ? listarChavesApi() : Promise.resolve(null),
@@ -155,6 +178,7 @@ async function sinais(podeUsuarios: boolean, podeConfig: boolean): Promise<Sinal
     podeConfig ? obterConfigIA() : Promise.resolve(null),
     podeConfig ? resumoUsoIA(mesAtual().de, mesAtual().ate) : Promise.resolve(null),
     podeConfig ? resumoEmails(seteDias.de, seteDias.ate) : Promise.resolve(null),
+    podeConfig ? tetoDoEmail() : Promise.resolve(null),
   ])
 
   if (revisao) {
@@ -234,6 +258,21 @@ async function sinais(podeUsuarios: boolean, podeConfig: boolean): Promise<Sinal
   }
 
   // E-mail nos últimos 7 dias: o que não saiu e o que o provedor rejeitou.
+  // Projeção do mês: o ritmo atual alcança o teto antes do dia 1º.
+  const diaMes = (d: string) => d.split("-").reverse().slice(0, 2).join("/")
+  if (ia?.disponivel && ia.iaAtiva && ia.limiteMensalUsd) {
+    const p = projetarMes(usoMes?.total?.custo ?? 0, ia.limiteMensalUsd)
+    if (p?.diaDoTeto) {
+      lista.push({ texto: `No ritmo atual, a IA chega ao teto mensal por volta de ${diaMes(p.diaDoTeto)}`, href: "/painel/gestao/ia", alerta: true })
+    }
+  }
+  if (emailMes?.limite) {
+    const p = projetarMes(emailMes.enviados, emailMes.limite)
+    if (p?.diaDoTeto) {
+      lista.push({ texto: `No ritmo atual, os e-mails chegam ao teto mensal por volta de ${diaMes(p.diaDoTeto)}`, href: "/painel/gestao/email", alerta: true })
+    }
+  }
+
   if (emails?.disponivel && emails.total) {
     const t = emails.total
     if (t.falhas > 0) {

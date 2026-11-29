@@ -207,21 +207,8 @@ export async function listarChamadasIA(
 
 export type EventoGestao = { id: string; criadoEm: string; pessoa: string | null; area: string; acao: string; detalhe: string | null }
 
-const ROTULO_ACAO: Record<string, string> = {
-  chave_cadastrada: "Cadastrou a chave de IA",
-  chave_removida: "Removeu a chave de IA",
-  chave_testada: "Testou a chave de IA",
-  chave_recifrada: "Regravou a chave com a cifra atual",
-  departamento_principal: "Alterou o departamento principal",
-  preferencias: "Alterou a configuração da IA",
-  modelos_processo: "Alterou o modelo por processo",
-  cotas_departamento: "Alterou as cotas por departamento",
-  minutos_humanos: "Ajustou o tempo humano do inventário",
-}
-
-export function rotuloAcaoGestao(acao: string): string {
-  return ROTULO_ACAO[acao] ?? acao
-}
+// Rótulos das ações: em lib/gestao-linha-do-tempo.ts (valem também para o e-mail e a linha do tempo).
+export { rotuloAcaoGestao } from "@/lib/gestao-linha-do-tempo"
 
 export async function listarEventosGestao(area: string | null, limite = 20): Promise<EventoGestao[]> {
   const admin = await createAdminClient()

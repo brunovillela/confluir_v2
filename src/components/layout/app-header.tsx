@@ -32,6 +32,7 @@ const ROTULOS_SEGMENTO: Record<string, string> = {
   revisao: "Revisão de acessos",
   email: "E-mail",
   inventario: "Inventário",
+  "linha-do-tempo": "Linha do tempo",
   solicitacoes: "Solicitações",
   comparacoes: "Comparações",
   cartoes: "Cartões",
