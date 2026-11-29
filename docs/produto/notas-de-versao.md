@@ -4,6 +4,10 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 29/11/2026 — Ponto: hora extra autorizada antes
+
+- Controle de ponto → Horas extras autorizadas (novo): a gestão do Pessoal ou o coordenador do departamento autoriza antes a hora extra de uma pessoa ou de um grupo, num dia ou período, até um limite por dia e com o motivo. A pessoa é avisada no sino e no Telegram e vê a autorização em Meu perfil → Ponto; o coordenador também autoriza pela aba Coordenação. A hora extra coberta não vai pedir justificativa ao funcionário — salvo as condições inaceitáveis (intervalo ou descanso abaixo do mínimo, mais horas que o limite do dia), cujos limites a entidade configura.
+
 ## 27/11/2026 — Código de acesso: todos os e-mails do cadastro
 
 - Veículos: o carro de locação de uso dedicado, que não passa pela recepção, tem o checklist feito pelo próprio condutor no Telegram. Quando chega o prazo do checklist, o condutor recebe o pedido com o botão Fazer o checklist agora (e um lembrete a cada 3 dias), ou manda /checklist quando quiser: o bot pede o km do painel, pergunta se cada problema apontado continua ou foi resolvido, mostra os itens para marcar (em ordem, com problema ou não se aplica) e pede a descrição de cada problema. O checklist entra no histórico como qualquer outro, e o km passa a ser o do carro. O resumo diário de vencimentos avisa a gestão do carro dedicado com o checklist vencido, a quem foi pedido — ou que o condutor não tem o Telegram vinculado.

@@ -35,6 +35,8 @@ import { lerPaginacao } from "@/lib/paginacao"
 import { competenciaValida, hojeEmSaoPaulo, usoForaDoFuncionario } from "@/lib/db/uso-fora-expediente"
 import { acertosDoFuncionario } from "@/lib/db/ponto-acertos"
 import { AcertosBancoCard } from "@/components/pessoal/acertos-banco-card"
+import { limitesJornada, listarAutorizacoes } from "@/lib/db/ponto-autorizacoes"
+import { periodoAutorizacao, situacaoAutorizacao, textoMinutosHE } from "@/lib/ponto-autorizacoes"
 import { JANELA_MOTIVO_DIAS, TOLERANCIA_DIARIA_MIN, podeInformarMotivo, textoMinutos } from "@/lib/uso-fora-expediente"
 
 import { MotivoUsoDoDia } from "./motivo-uso"
@@ -50,12 +52,16 @@ export default async function MeuPontoPage({
   const sessao = await requireSessaoPainel()
   // Área de funcionário: diretor e demais usuários sem vínculo com o sindicato voltam ao perfil.
   await exigirFuncionario(sessao.usuario.id as string)
-  const [{ pontos }, faixas, ajustes, acertos] = await Promise.all([
+  const [{ pontos }, faixas, ajustes, acertos, minhasHE, limitesHE] = await Promise.all([
     meusDocumentosPessoal(sessao.usuario.id),
     faixasHoraExtra(),
     meusAjustesDePonto(String(sessao.usuario.id)),
     acertosDoFuncionario(String(sessao.usuario.id)).catch(() => []),
+    listarAutorizacoes({ funcionarioIds: [String(sessao.usuario.id)], desde: hojeSP() }).catch(() => ({ disponivel: false, autorizacoes: [] })),
+    limitesJornada(),
   ])
+  // Horas extras autorizadas para a pessoa (Onda A do ponto, 29/11/2026): vigentes e próximas.
+  const heAutorizadas = minhasHE.autorizacoes.filter((a) => !a.canceladaEm)
   const params = await searchParams
   const paginacao = lerPaginacao(params, 10)
   // Uso do sistema fora do horário (só de quem tem jornada vinculada).
@@ -120,6 +126,36 @@ export default async function MeuPontoPage({
           />
         </CardContent>
       </Card>
+
+      {heAutorizadas.length > 0 && (
+        <Card id="horas-extras-autorizadas">
+          <CardHeader>
+            <CardTitle className="text-base">Horas extras autorizadas</CardTitle>
+            <CardDescription>
+              Nestes dias, a hora extra até o limite já está autorizada e não pede justificativa. Continuam pedindo: intervalo abaixo de{" "}
+              {textoMinutosHE(limitesHE.intervaloMin)}, descanso entre jornadas abaixo de {textoMinutosHE(limitesHE.interjornadaMin)} e
+              horas além das autorizadas.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="grid gap-2 text-sm">
+              {heAutorizadas.map((a) => (
+                <li key={a.id} className="border-b pb-2 last:border-0 last:pb-0">
+                  <span className="font-medium">{periodoAutorizacao(a)}</span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · até {textoMinutosHE(a.limiteDiarioMin ?? limitesHE.heDiarioMin)} por dia
+                    {a.dsrFeriado ? " · vale em domingo, folga e feriado" : ""}
+                    {situacaoAutorizacao(a, hojeSP()) === "futura" ? " · próxima" : ""}
+                  </span>
+                  <div>{a.motivo}</div>
+                  {a.autorizadoPorNome && <div className="text-muted-foreground text-xs">Autorizada por {a.autorizadoPorNome}</div>}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       <AcertosBancoCard acertos={acertos} faixas={faixas} />
 

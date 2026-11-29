@@ -62,6 +62,7 @@ const PERMISSOES_VENCIMENTOS = [
 export const EVENTOS_TELEGRAM = [
   { chave: "contracheque", rotulo: "Contracheque liberado", grupo: "notificacao", acesso: { quadro: "funcionario" } },
   { chave: "ponto", rotulo: "Espelho de ponto liberado", grupo: "notificacao", acesso: { quadro: "funcionario" } },
+  { chave: "ponto_autorizacao_he", rotulo: "Hora extra autorizada para você (ou cancelada)", grupo: "notificacao", acesso: { quadro: "funcionario" } },
   { chave: "ferias", rotulo: "Férias autorizadas", grupo: "notificacao", acesso: { quadro: "funcionario" } },
   { chave: "diarias", rotulo: "Diárias avaliadas", grupo: "notificacao", acesso: { quadro: "funcionario_ou_diretor" } },
   { chave: "viagens", rotulo: "Viagem reservada, recusada ou cancelada", grupo: "notificacao", acesso: { quadro: "funcionario_ou_diretor" } },

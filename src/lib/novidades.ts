@@ -13,6 +13,13 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-11-29",
+    titulo: "Ponto: hora extra autorizada antes",
+    itens: [
+      "Controle de ponto → Horas extras autorizadas (novo): a gestão do Pessoal ou o coordenador do departamento autoriza antes a hora extra de uma pessoa ou de um grupo, num dia ou período, até um limite por dia e com o motivo. A pessoa é avisada no sino e no Telegram e vê a autorização em Meu perfil → Ponto; o coordenador também autoriza pela aba Coordenação. A hora extra coberta não vai pedir justificativa ao funcionário — salvo as condições inaceitáveis (intervalo ou descanso abaixo do mínimo, mais horas que o limite do dia), cujos limites a entidade configura.",
+    ],
+  },
+  {
     id: "2026-11-27",
     titulo: "Código de acesso: todos os e-mails do cadastro",
     itens: [

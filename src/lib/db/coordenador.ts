@@ -116,7 +116,7 @@ const SITUACOES_ORDEM_ABERTAS = [
 ]
 
 /** Integrantes do departamento (ids de usuário), com o coordenador. */
-async function membrosDoDepartamento(deptoId: string): Promise<{ ids: Set<string>; coordenadorId: string | null; nomes: Map<string, string> }> {
+export async function membrosDoDepartamento(deptoId: string): Promise<{ ids: Set<string>; coordenadorId: string | null; nomes: Map<string, string> }> {
   const deptos = await listarDepartamentosCompletos()
   const d = deptos.find((x) => x.id === deptoId)
   const nomes = new Map<string, string>()

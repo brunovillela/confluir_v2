@@ -24,6 +24,8 @@ import { percentuaisHoraExtra, regrasApuracaoPonto } from "@/lib/db/ponto-config
 import { isentosNaCompetencia, listarIsencoesPonto, situacaoIsencao } from "@/lib/db/ponto-isencoes"
 
 import { listarAcertos } from "@/lib/db/ponto-acertos"
+import { hojeSP } from "@/lib/db/comum"
+import { listarAutorizacoes } from "@/lib/db/ponto-autorizacoes"
 import { horas } from "./analise/componentes"
 import { AbaAcertos } from "./acertos/aba"
 import { RegrasHoraExtraForm } from "./faixas-form"
@@ -48,7 +50,7 @@ export default async function PontoPage({
   const sp = await searchParams
   const aba = sp.aba === "remessas" || sp.aba === "isencoes" || sp.aba === "acertos" ? sp.aba : "funcionarios"
 
-  const [base, remessas, funcionarios, percentuais, isencoes, regras, acertos] = await Promise.all([
+  const [base, remessas, funcionarios, percentuais, isencoes, regras, acertos, autorizacoesHE] = await Promise.all([
     carregarBasePonto(),
     listarRemessasPonto(),
     funcionariosDaArea(),
@@ -56,7 +58,9 @@ export default async function PontoPage({
     listarIsencoesPonto(),
     regrasApuracaoPonto(),
     listarAcertos(),
+    listarAutorizacoes({ desde: hojeSP() }).catch(() => ({ disponivel: false, autorizacoes: [] })),
   ])
+  const heVigentes = autorizacoesHE.autorizacoes.filter((a) => !a.canceladaEm && a.inicio <= hojeSP()).length
   const { faixas } = base
   const anos = anosDaBase(base)
   const ano = sp.ano && anos.includes(sp.ano) ? sp.ano : anos[0]
@@ -163,6 +167,7 @@ export default async function PontoPage({
           { href: "/painel/pessoal/ponto?aba=remessas", rotulo: "Remessas", ativo: aba === "remessas", contador: remessas.length },
           { href: "/painel/pessoal/ponto?aba=isencoes", rotulo: "Isenções", ativo: aba === "isencoes", contador: vigentes },
           { href: "/painel/pessoal/ponto?aba=acertos", rotulo: "Acertos do banco", ativo: aba === "acertos", contador: acertos.acertos.length },
+          { href: "/painel/pessoal/ponto/autorizacoes", rotulo: "Horas extras autorizadas", ativo: false, contador: heVigentes || null },
           { href: "/painel/pessoal/ponto/relatorio", rotulo: "Relatório", ativo: false },
         ]}
       />

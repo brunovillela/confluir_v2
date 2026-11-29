@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-73 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+74 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -54,6 +54,7 @@
 | [pessoal_nivel_salarial_base](#pessoal_nivel_salarial_base) | — | Tabela salarial: cargo x nível vertical x horizontal x carreira, com o salário base. Espelho do Bubble; cadastrada em Pessoal > Níveis. |
 | [pessoal_ponto_acerto_itens](#pessoal_ponto_acerto_itens) | trabalhista | Quem foi zerado num acerto do banco de horas e quanto. |
 | [pessoal_ponto_acertos](#pessoal_ponto_acertos) | trabalhista | Marco de acerto do banco de horas: no fechamento do mês, o saldo das pessoas do acerto é zerado (pago, compensado, vencido, rescisão, acordo… |
+| [pessoal_ponto_autorizacoes_he](#pessoal_ponto_autorizacoes_he) | trabalhista | Autorização prévia de hora extra: quem, em que período, até quantas horas por dia e por quê. Dispensa a justificativa do funcionário, salvo … |
 | [pessoal_ponto_importacao_itens](#pessoal_ponto_importacao_itens) | identificação, trabalhista | Um funcionário de um relatório de ponto importado: as páginas dele, a leitura da IA, a apuração pelas batidas e a situação até virar o regis… |
 | [pessoal_ponto_importacoes](#pessoal_ponto_importacoes) | identificação, trabalhista | Relatório de ponto (PDF do relógio, um ou vários funcionários) enviado a uma remessa para apurar as horas pelas batidas (src/lib/db/ponto-im… |
 | [pessoal_ponto_isencoes](#pessoal_ponto_isencoes) | identificação, trabalhista | Isenções de registro de ponto: funcionário, período e justificativa; quem está isento no mês da remessa não aparece como pendente (src/lib/d… |
@@ -1045,8 +1046,13 @@ Configuração do movimento da folha para a contabilidade, uma linha por entidad
 | `acerto_meses` | smallint[] | sim |  |  |  | Meses (1 a 12) em que a entidade zera o banco de horas (o ACT pode fixá-los); a caixa de entrada lembra. Vazio = sem acerto recorrente. |
 | `acerto_faixas` | text | não | `'ambas'::text` |  |  | Acerto recorrente: faixas zeradas (ambas, faixa1, faixa2). |
 | `acerto_motivo` | text | não | `'compensado'::text` |  |  | Acerto recorrente: motivo padrão. |
+| `ponto_he_limite_diario_min` | smallint | não | `120` |  |  | Limite diário de hora extra (minutos; CLT art. 59: 120). Acima dele, a hora extra exige justificativa mesmo autorizada. |
+| `ponto_intervalo_min` | smallint | não | `60` |  |  | Intervalo intrajornada mínimo em jornada acima de 6 h (minutos; CLT art. 71: 60). |
+| `ponto_interjornada_min` | smallint | não | `660` |  |  | Descanso mínimo entre jornadas (minutos; CLT art. 66: 660 = 11 h). |
+| `ponto_jornada_max_min` | smallint | não | `600` |  |  | Jornada máxima no dia (minutos; padrão 600 = 10 h). |
+| `ponto_prazo_justificativa_dias` | smallint | não | `3` |  |  | Dias úteis para o funcionário justificar uma ocorrência do ponto. |
 
-Checks: `ck_folha_config_ferias_pagamento_dias` `CHECK (((ferias_pagamento_dias IS NULL) OR ((ferias_pagamento_dias >= 0) AND (ferias_pagamento_dias <= 60))))`; `pessoal_folha_config_acerto_faixas_check` `CHECK ((acerto_faixas = ANY (ARRAY['ambas'::text, 'faixa1'::text, 'faixa2'::text])))`; `pessoal_folha_config_acerto_meses_check` `CHECK (((acerto_meses IS NULL) OR (acerto_meses <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint, (8)::smallint, (9)::smallint, (10)::smallint, (11)::smallint, (12)::smallint])))`; `pessoal_folha_config_acerto_motivo_check` `CHECK ((acerto_motivo = ANY (ARRAY['pago'::text, 'compensado'::text, 'vencido'::text, 'rescisao'::text, 'acordo'::text, 'outro'::text])))`; `pessoal_folha_config_he_mes_sem_batidas_check` `CHECK ((he_mes_sem_batidas = ANY (ARRAY['alertar'::text, 'lancar'::text])))`; `pessoal_folha_config_he_negativas_check` `CHECK ((he_negativas = ANY (ARRAY['faixa1'::text, 'faixa1_depois_faixa2'::text])))`; `pessoal_folha_config_he_tolerancia_check` `CHECK (((he_tolerancia_diaria_min >= 0) AND (he_tolerancia_diaria_min <= 60)))`; `pessoal_folha_config_reembolso_prazo_dias_check` `CHECK (((reembolso_prazo_dias IS NULL) OR ((reembolso_prazo_dias >= 1) AND (reembolso_prazo_dias <= 3650))))`
+Checks: `ck_folha_config_ferias_pagamento_dias` `CHECK (((ferias_pagamento_dias IS NULL) OR ((ferias_pagamento_dias >= 0) AND (ferias_pagamento_dias <= 60))))`; `pessoal_folha_config_acerto_faixas_check` `CHECK ((acerto_faixas = ANY (ARRAY['ambas'::text, 'faixa1'::text, 'faixa2'::text])))`; `pessoal_folha_config_acerto_meses_check` `CHECK (((acerto_meses IS NULL) OR (acerto_meses <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint, (8)::smallint, (9)::smallint, (10)::smallint, (11)::smallint, (12)::smallint])))`; `pessoal_folha_config_acerto_motivo_check` `CHECK ((acerto_motivo = ANY (ARRAY['pago'::text, 'compensado'::text, 'vencido'::text, 'rescisao'::text, 'acordo'::text, 'outro'::text])))`; `pessoal_folha_config_he_mes_sem_batidas_check` `CHECK ((he_mes_sem_batidas = ANY (ARRAY['alertar'::text, 'lancar'::text])))`; `pessoal_folha_config_he_negativas_check` `CHECK ((he_negativas = ANY (ARRAY['faixa1'::text, 'faixa1_depois_faixa2'::text])))`; `pessoal_folha_config_he_tolerancia_check` `CHECK (((he_tolerancia_diaria_min >= 0) AND (he_tolerancia_diaria_min <= 60)))`; `pessoal_folha_config_ponto_limites_check` `CHECK ((((ponto_he_limite_diario_min >= 1) AND (ponto_he_limite_diario_min <= 720)) AND ((ponto_intervalo_min >= 0) AND (ponto_intervalo_min <= 240)) AND ((ponto_interjornada_min >= 0) AND (ponto_interjornada_min <= 1440)) AND ((ponto_jornada_max_min >= 60) AND (ponto_jornada_max_min <= 1440)) AND ((ponto_prazo_justificativa_dias >= 1) AND (ponto_prazo_justificativa_dias <= 60))))`; `pessoal_folha_config_reembolso_prazo_dias_check` `CHECK (((reembolso_prazo_dias IS NULL) OR ((reembolso_prazo_dias >= 1) AND (reembolso_prazo_dias <= 3650))))`
 
 Índices: `pessoal_folha_config_pkey`
 
@@ -1366,6 +1372,36 @@ Marco de acerto do banco de horas: no fechamento do mês, o saldo das pessoas do
 Checks: `pessoal_ponto_acertos_alcance_check` `CHECK ((alcance = ANY (ARRAY['individual'::text, 'parcial'::text, 'massa'::text])))`; `pessoal_ponto_acertos_competencia_check` `CHECK ((competencia ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))`; `pessoal_ponto_acertos_faixas_check` `CHECK ((faixas = ANY (ARRAY['ambas'::text, 'faixa1'::text, 'faixa2'::text])))`; `pessoal_ponto_acertos_motivo_check` `CHECK ((motivo = ANY (ARRAY['pago'::text, 'compensado'::text, 'vencido'::text, 'rescisao'::text, 'acordo'::text, 'outro'::text])))`
 
 Índices: `pessoal_ponto_acertos_emp_idx`, `pessoal_ponto_acertos_pkey`
+
+## pessoal_ponto_autorizacoes_he
+
+Autorização prévia de hora extra: quem, em que período, até quantas horas por dia e por quê. Dispensa a justificativa do funcionário, salvo condições inaceitáveis.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `lote_id` | uuid | não |  |  |  | Amarra as autorizações criadas num mesmo pedido (várias pessoas). |
+| `funcionario_id` | uuid | não |  | → usuarios | identificação | Funcionário autorizado. |
+| `inicio` | date | não |  |  |  | Primeiro dia autorizado. |
+| `fim` | date | não |  |  |  | Último dia autorizado (igual ao início para um dia só). |
+| `limite_diario_min` | smallint | sim |  |  | trabalhista | Hora extra autorizada por dia, em minutos (null = o limite diário da entidade). |
+| `dsr_feriado` | boolean | não | `false` |  |  | Vale também em domingo, folga e feriado. |
+| `motivo` | text | não |  |  | trabalhista | Por que a hora extra é necessária (evento, plantão, assembleia…). |
+| `autorizado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem autorizou. |
+| `papel` | text | não | `'pessoal'::text` |  |  | Como autorizou: pessoal (gestão do Pessoal) ou coordenador (do departamento da pessoa). |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `cancelada_em` | timestamp with time zone | sim |  |  |  | Cancelada (deixa de valer dali em diante; o histórico fica). |
+| `cancelada_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem cancelou. |
+| `motivo_cancelamento` | text | sim |  |  |  | Por que foi cancelada. |
+
+Checks: `pessoal_ponto_autorizacoes_he_limite_check` `CHECK (((limite_diario_min IS NULL) OR ((limite_diario_min >= 1) AND (limite_diario_min <= 720))))`; `pessoal_ponto_autorizacoes_he_motivo_check` `CHECK ((length(TRIM(BOTH FROM motivo)) > 0))`; `pessoal_ponto_autorizacoes_he_papel_check` `CHECK ((papel = ANY (ARRAY['pessoal'::text, 'coordenador'::text])))`; `pessoal_ponto_autorizacoes_he_periodo_check` `CHECK ((fim >= inicio))`
+
+Índices: `pessoal_ponto_autorizacoes_he_func_idx`, `pessoal_ponto_autorizacoes_he_lote_idx`, `pessoal_ponto_autorizacoes_he_pkey`
 
 ## pessoal_ponto_importacao_itens
 

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { FileText, HandCoins, KeyRound, PiggyBank, Receipt, ShoppingCart, TreePalm, Users } from "lucide-react"
+import { Clock4, FileText, HandCoins, KeyRound, PiggyBank, Receipt, ShoppingCart, TreePalm, Users } from "lucide-react"
 
 import { AvaliacaoOrdemForm } from "@/app/painel/compras/avaliacoes/avaliacao-ordem-form"
 import {
@@ -20,6 +20,9 @@ import { ROTULOS_SITUACAO_PROCESSO } from "@/lib/compras-constantes"
 import { DecisaoRemessaCompacta } from "@/components/remessa-avaliacao-form"
 import { ROTULO_DECISAO, revisaoDoCoordenador } from "@/lib/db/acessos-revisao-ciclo"
 import { areaDoCoordenador } from "@/lib/db/coordenador"
+import { hojeSP } from "@/lib/db/comum"
+import { limitesJornada, listarAutorizacoes } from "@/lib/db/ponto-autorizacoes"
+import { periodoAutorizacao, situacaoAutorizacao, textoMinutosHE } from "@/lib/ponto-autorizacoes"
 import { agruparPorRemessa } from "@/lib/db/diarias"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { moduloDaRota, podeAcessarModulo } from "@/lib/permissoes"
@@ -51,6 +54,15 @@ export async function AbaCoordenacao({
   }
 
   const aqui = `/painel?aba=coordenacao&depto=${a.departamento.id}`
+  // Horas extras autorizadas da equipe (Onda A do ponto, 29/11/2026): vigentes e próximas.
+  const hoje = hojeSP()
+  const heEquipe = (
+    await listarAutorizacoes({ funcionarioIds: a.equipe.filter((m) => m.origem === "funcionario").map((m) => m.usuarioId), desde: hoje }).catch(() => ({
+      disponivel: false,
+      autorizacoes: [],
+    }))
+  ).autorizacoes.filter((x) => !x.canceladaEm)
+  const limiteHE = heEquipe.length ? (await limitesJornada()).heDiarioMin : 120
   const podeAbrir = (href: string) => {
     const m = moduloDaRota(href)
     return !m || podeAcessarModulo(sessao.permissoes, m)
@@ -345,6 +357,34 @@ export async function AbaCoordenacao({
                 </span>
                 <span className={cn("hud-numero shrink-0 text-right text-xs", c.vigencia === "vencendo" ? "text-warning-fg" : "text-muted-foreground")}>
                   {c.vigencia_termino ? formatarData(c.vigencia_termino) : "sem termo"}
+                </span>
+              </li>
+            ))}
+          </ListaHud>
+        </CartaoHud>
+
+        <CartaoHud
+          titulo={`Horas extras autorizadas (${heEquipe.length})`}
+          descricao="Autorize antes a hora extra da equipe: a coberta não pede justificativa ao funcionário."
+          icone={Clock4}
+          href="/painel/pessoal/ponto/autorizacoes"
+          acao={
+            <Link href="/painel/pessoal/ponto/autorizacoes?nova=1" className="text-sm font-medium underline-offset-4 hover:underline">
+              Autorizar
+            </Link>
+          }
+        >
+          <ListaHud vazio="Nenhuma vigente ou próxima.">
+            {heEquipe.slice(0, 8).map((x) => (
+              <li key={x.id} className="flex items-center justify-between gap-3 py-2 text-sm first:pt-0 last:pb-0">
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{x.nome}</span>
+                  <span className="text-muted-foreground block truncate text-xs">{x.motivo}</span>
+                </span>
+                <span className="text-muted-foreground shrink-0 text-right text-xs">
+                  {periodoAutorizacao(x)}
+                  <br />
+                  até {textoMinutosHE(x.limiteDiarioMin ?? limiteHE)}/dia{situacaoAutorizacao(x, hoje) === "futura" ? " · próxima" : ""}
                 </span>
               </li>
             ))}
