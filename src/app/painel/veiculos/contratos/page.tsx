@@ -66,13 +66,13 @@ export default async function ContratosPage({
         </p>
       </div>
 
-      {contratos.some((c) => !c.finalizado && c.qtdVeiculos === 0) &&
+      {contratos.some((c) => !c.finalizado && c.qtdVeiculosAtuais === 0) &&
         situacao === "vigentes" && (
           <Alert variant="info">
             <AlertDescription>
-              Há contrato vigente sem veículo vinculado — o vínculo
-              veículo↔contrato é feito na ficha do veículo (o legado do Bubble
-              não trazia essa ligação).
+              Há contrato vigente sem veículo vinculado agora — vincule pelo
+              botão Vincular veículo, na ficha do contrato, ou na ficha do
+              veículo (o legado do Bubble não trazia essa ligação).
             </AlertDescription>
           </Alert>
         )}

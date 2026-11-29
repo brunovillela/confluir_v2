@@ -189,6 +189,13 @@ export function SaidaVeiculoForm({
             referencia={ultimaEntrada?.hodometro ?? null}
             rotulo="o da última devolução"
           />
+          {ultimaEntrada &&
+            (parseHodometro(hodometro) ?? Infinity) < ultimaEntrada.hodometro && (
+              <label className="flex items-start gap-2 text-xs">
+                <input type="checkbox" name="confirmar_km" className="mt-0.5 size-4" />
+                <span>Conferi o painel: o km está certo (hodômetro trocado ou zerado).</span>
+              </label>
+            )}
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="sede">Sede de saída *</Label>

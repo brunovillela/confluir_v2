@@ -6,6 +6,7 @@ import {
   type RespostaApontamento,
 } from "@/lib/db/veiculos-apontamentos"
 import { listarItens, type SituacaoItem } from "@/lib/db/veiculos-checklist"
+import { hodometroAtual } from "@/lib/db/veiculos-manutencoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -108,6 +109,16 @@ export async function gravarChecklist(p: {
 
   if (p.hodometro !== null && (!Number.isFinite(p.hodometro) || p.hodometro < 0)) {
     return { erro: "Hodômetro inválido." }
+  }
+  // O km só sobe: menor que o último registrado é erro de digitação (o bot já
+  // recusava; a tela, não). Vale para os dois caminhos.
+  if (p.hodometro !== null) {
+    const anterior = await hodometroAtual(p.veiculoId)
+    if (anterior !== null && p.hodometro < anterior) {
+      return {
+        erro: `O hodômetro informado (${p.hodometro.toLocaleString("pt-BR")} km) é menor que o último registrado do carro (${anterior.toLocaleString("pt-BR")} km). Confira o painel.`,
+      }
+    }
   }
 
   const pendencias = respostas.filter((r) => r.situacao === "nao_conforme").length + orfaosPermanecem

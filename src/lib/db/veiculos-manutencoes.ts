@@ -122,8 +122,37 @@ function kmDaMovimentacao(l: Record<string, unknown>): number | null {
   return valor !== null && Number.isFinite(v) ? v : null
 }
 
+/** Dia (Brasília) da movimentação: devolução, se houve; senão a saída. */
+function diaDaMovimentacao(l: Record<string, unknown>): string {
+  return String(l.data_devolucao ?? l.data_retirada ?? "").slice(0, 10)
+}
+
+const diaSP = (instante: unknown): string => {
+  const t = Date.parse(String(instante ?? ""))
+  return Number.isFinite(t)
+    ? new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(t))
+    : ""
+}
+
 /**
- * O hodômetro do veículo é o da ÚLTIMA MOVIMENTAÇÃO (saída ou devolução). O maior
+ * Km registrado DEPOIS da última movimentação (checklist ou abastecimento) e
+ * maior que ela vale: o carro de uso dedicado não passa pela recepção, e o km
+ * que o condutor informa no checklist do Telegram não pode ser engolido por
+ * uma saída antiga.
+ */
+function kmMaisNovo(
+  movKm: number,
+  movDia: string,
+  posteriores: { dia: string; km: number }[]
+): number {
+  let km = movKm
+  for (const p of posteriores) if (p.dia >= movDia && p.km > km) km = p.km
+  return km
+}
+
+/**
+ * O hodômetro do veículo é o da ÚLTIMA MOVIMENTAÇÃO (saída ou devolução) — ou
+ * o de um checklist/abastecimento posterior a ela com km maior. O maior
  * valor entre as fontes deixava um km digitado errado valendo para sempre.
  * Veículo sem movimentação cai no maior valor entre abastecimentos, checklists,
  * devoluções e manutenções.
@@ -136,12 +165,36 @@ export async function hodometroAtual(
 
   const { data: ultima } = await admin
     .from("veiculos_ultima_movimentacao")
-    .select("data_devolucao, hodometro_retirada, hodometro_devolucao")
+    .select("data_retirada, data_devolucao, hodometro_retirada, hodometro_devolucao")
     .eq("emp_proprietaria_id", emp)
     .eq("veiculo_id", veiculoId)
     .maybeSingle()
   const daMovimentacao = ultima ? kmDaMovimentacao(ultima) : null
-  if (daMovimentacao !== null) return daMovimentacao
+  if (daMovimentacao !== null && ultima) {
+    const [ck, ab] = await Promise.all([
+      admin
+        .from("veiculos_checklists")
+        .select("hodometro, realizado_em")
+        .eq("emp_proprietaria_id", emp)
+        .eq("veiculo_id", veiculoId)
+        .not("hodometro", "is", null)
+        .order("realizado_em", { ascending: false })
+        .limit(1),
+      admin
+        .from("veiculos_abastecimentos")
+        .select("hodometro, data_hora_abastecimento")
+        .eq("emp_proprietaria_id", emp)
+        .eq("veiculo_id", veiculoId)
+        .not("hodometro", "is", null)
+        .order("data_hora_abastecimento", { ascending: false })
+        .limit(1),
+    ])
+    const posteriores = [
+      ...(ck.data ?? []).map((l) => ({ dia: diaSP(l.realizado_em), km: Number(l.hodometro) })),
+      ...(ab.data ?? []).map((l) => ({ dia: diaSP(l.data_hora_abastecimento), km: Number(l.hodometro) })),
+    ].filter((p) => p.dia && Number.isFinite(p.km))
+    return kmMaisNovo(daMovimentacao, diaDaMovimentacao(ultima), posteriores)
+  }
 
   const consultas: PromiseLike<{ data: unknown[] | null }>[] = [
     admin
@@ -149,28 +202,28 @@ export async function hodometroAtual(
       .select("hodometro")
       .eq("emp_proprietaria_id", emp)
       .eq("veiculo_id", veiculoId)
-      .order("hodometro", { ascending: false })
+      .order("hodometro", { ascending: false, nullsFirst: false })
       .limit(1),
     admin
       .from("veiculos_checklists")
       .select("hodometro")
       .eq("emp_proprietaria_id", emp)
       .eq("veiculo_id", veiculoId)
-      .order("hodometro", { ascending: false })
+      .order("hodometro", { ascending: false, nullsFirst: false })
       .limit(1),
     admin
       .from("veiculos_disponibilidade")
       .select("hodometro_devolucao")
       .eq("emp_proprietaria_id", emp)
       .eq("veiculo_id", veiculoId)
-      .order("hodometro_devolucao", { ascending: false })
+      .order("hodometro_devolucao", { ascending: false, nullsFirst: false })
       .limit(1),
     admin
       .from("veiculos_manutencoes")
       .select("hodometro")
       .eq("emp_proprietaria_id", emp)
       .eq("veiculo_id", veiculoId)
-      .order("hodometro", { ascending: false })
+      .order("hodometro", { ascending: false, nullsFirst: false })
       .limit(1),
   ]
 
@@ -191,8 +244,8 @@ export async function hodometroAtual(
 
 /**
  * Hodômetro atual de VÁRIOS veículos — uma consulta por fonte, não por carro.
- * Mesma regra de `hodometroAtual`: a última movimentação vale; sem ela, o maior
- * valor das outras fontes. Paginada: só os abastecimentos passam de mil linhas.
+ * Mesma regra de `hodometroAtual`: a última movimentação vale (ou o km maior de um
+ * checklist ou abastecimento posterior); sem ela, o maior valor das outras fontes.
  */
 async function hodometrosDaFrota(ctx?: ContextoFrota): Promise<Map<string, number>> {
   const { admin, emp } = await contextoFrota(ctx)
@@ -211,22 +264,38 @@ async function hodometrosDaFrota(ctx?: ContextoFrota): Promise<Map<string, numbe
   const abastecimentos = await todasAsLinhas((de, ate) =>
     admin
       .from("veiculos_abastecimentos")
-      .select("veiculo_id, hodometro")
+      .select("veiculo_id, hodometro, data_hora_abastecimento")
       .eq("emp_proprietaria_id", emp)
       .order("id")
       .range(de, ate)
   )
-  for (const l of abastecimentos) guardar(l.veiculo_id, l.hodometro)
+  // Km com data, por veículo — para o registrado depois da última movimentação.
+  const posteriores = new Map<string, { dia: string; km: number }[]>()
+  const anotar = (id: unknown, km: unknown, instante: unknown) => {
+    const v = Number(km ?? NaN)
+    if (typeof id !== "string" || km === null || !Number.isFinite(v)) return
+    const dia = diaSP(instante)
+    if (!dia) return
+    if (!posteriores.has(id)) posteriores.set(id, [])
+    posteriores.get(id)!.push({ dia, km: v })
+  }
+  for (const l of abastecimentos) {
+    guardar(l.veiculo_id, l.hodometro)
+    anotar(l.veiculo_id, l.hodometro, l.data_hora_abastecimento)
+  }
 
   const checklists = await todasAsLinhas((de, ate) =>
     admin
       .from("veiculos_checklists")
-      .select("veiculo_id, hodometro")
+      .select("veiculo_id, hodometro, realizado_em")
       .eq("emp_proprietaria_id", emp)
       .order("id")
       .range(de, ate)
   )
-  for (const l of checklists) guardar(l.veiculo_id, l.hodometro)
+  for (const l of checklists) {
+    guardar(l.veiculo_id, l.hodometro)
+    anotar(l.veiculo_id, l.hodometro, l.realizado_em)
+  }
 
   const devolucoes = await todasAsLinhas((de, ate) =>
     admin
@@ -251,14 +320,16 @@ async function hodometrosDaFrota(ctx?: ContextoFrota): Promise<Map<string, numbe
   const ultimas = await todasAsLinhas((de, ate) =>
     admin
       .from("veiculos_ultima_movimentacao")
-      .select("veiculo_id, data_devolucao, hodometro_retirada, hodometro_devolucao")
+      .select("veiculo_id, data_retirada, data_devolucao, hodometro_retirada, hodometro_devolucao")
       .eq("emp_proprietaria_id", emp)
       .order("veiculo_id")
       .range(de, ate)
   )
   for (const l of ultimas) {
     const km = kmDaMovimentacao(l)
-    if (typeof l.veiculo_id === "string" && km !== null) mapa.set(l.veiculo_id, km)
+    if (typeof l.veiculo_id === "string" && km !== null) {
+      mapa.set(l.veiculo_id, kmMaisNovo(km, diaDaMovimentacao(l), posteriores.get(l.veiculo_id) ?? []))
+    }
   }
 
   return mapa

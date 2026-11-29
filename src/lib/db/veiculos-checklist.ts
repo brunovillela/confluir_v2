@@ -328,6 +328,9 @@ export async function situacaoDaFrota(): Promise<{
 
 /** Quantos veículos estão com o checklist vencido (indicador do hub). */
 export async function totalVencidos(): Promise<number> {
+  // Checklist desligado na Configuração não acusa vencido no painel.
+  const { config } = await obterConfig()
+  if (!config.ativo) return 0
   const { ativo, linhas } = await situacaoDaFrota()
   if (!ativo) return 0
   return linhas.filter((l) => l.situacao.vencido).length

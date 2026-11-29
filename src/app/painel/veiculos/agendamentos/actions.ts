@@ -251,6 +251,7 @@ export async function registrarSaidaAction(
     destino: texto(formData, "destino") || null,
     previsao_retorno: previsao || null,
     registrado_por_id: sessao.usuario.id,
+    kmConfirmado: formData.get("confirmar_km") === "on",
   })
   if (erro) return { erro }
   revalidar(veiculoId)

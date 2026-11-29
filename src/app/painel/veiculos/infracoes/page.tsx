@@ -31,14 +31,17 @@ import { CopiaAvisoForm, NovaInfracaoForm } from "./infracao-forms"
 
 export const metadata: Metadata = { title: "Infrações de trânsito — Confluir" }
 
+/** Teto de uma consulta do PostgREST; acima disso a tela avisa. */
+const LIMITE = 1000
+
 export default async function InfracoesPage() {
   const sessao = await requirePermissao("veiculos", ["veiculos_gestao"])
   const gestor = podeAcessar(sessao.permissoes, "veiculos_gestao")
 
   const [infracoes, frota, usuarios, copia] = await Promise.all([
     gestor
-      ? listarInfracoes({ limite: 200 })
-      : listarInfracoes({ condutorId: sessao.usuario.id, limite: 100 }),
+      ? listarInfracoes({ limite: LIMITE })
+      : listarInfracoes({ condutorId: sessao.usuario.id, limite: LIMITE }),
     gestor ? listarVeiculos({ situacao: "todos" }) : Promise.resolve([]),
     gestor ? listarUsuariosAtivos() : Promise.resolve([]),
     gestor ? obterEmailsCopiaInfracoes() : Promise.resolve({ disponivel: false, emails: [] }),
@@ -102,6 +105,14 @@ export default async function InfracoesPage() {
             </p>
           )}
         </GrupoColapsavel>
+      )}
+
+      {infracoes.length >= LIMITE && (
+        <Alert variant="warning">
+          <AlertDescription>
+            Mostrando as {LIMITE.toLocaleString("pt-BR")} infrações mais recentes; as mais antigas não aparecem nesta lista.
+          </AlertDescription>
+        </Alert>
       )}
 
       <Card>

@@ -15,6 +15,9 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
+import { podeAcessar } from "@/lib/permissoes"
+import { ExcluirRegistro } from "../../excluir-registro"
+import { excluirManutencao } from "../actions"
 import { urlArquivoVeiculos } from "@/lib/db/veiculos"
 import {
   compraParaVinculo,
@@ -46,7 +49,8 @@ export default async function ManutencaoPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  await requirePermissao("veiculos", ["veiculos_gestao"])
+  const sessao = await requirePermissao("veiculos", ["veiculos_gestao"])
+  const gestor = podeAcessar(sessao.permissoes, "veiculos_gestao")
   const { id } = await params
   const m = await obterManutencao(id)
   if (!m) notFound()
@@ -91,6 +95,15 @@ export default async function ManutencaoPage({
             : ""}
           {m.registradaPorNome ? ` · registrada por ${m.registradaPorNome}` : ""}
         </p>
+        {gestor && (
+          <div className="mt-3">
+            <ExcluirRegistro
+              id={m.id}
+              acao={excluirManutencao}
+              pergunta="Excluir esta manutenção? Ela sai do prontuário do veículo e, se cumpria uma preventiva programada, a contagem volta à realização anterior. Não dá para desfazer."
+            />
+          </div>
+        )}
       </div>
 
       {emGarantia && (

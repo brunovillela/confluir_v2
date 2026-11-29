@@ -1070,9 +1070,39 @@ export async function atenderAgendamento(
   }
   const { data: anterior } = await admin
     .from("veiculos_agendamentos")
-    .select("veiculo_id, condutor_id")
+    .select("veiculo_id, condutor_id, data_retirada, data_retorno")
     .eq("id", id)
     .maybeSingle()
+  // O mesmo carro não fica reservado para duas pessoas nos mesmos dias.
+  const de = texto(anterior?.data_retirada)
+  const ate = texto(anterior?.data_retorno) ?? de
+  if (de && ate) {
+    const { data: outras } = await admin
+      .from("veiculos_agendamentos")
+      .select("id, condutor_id, data_retirada, data_retorno")
+      .eq("emp_proprietaria_id", await tenantAtual())
+      .eq("veiculo_id", veiculoId)
+      .in("situacao", ["atendida", "retirada"])
+      .neq("id", id)
+      .lte("data_retirada", ate)
+    const choque = (outras ?? []).find((o) => {
+      const oDe = texto(o.data_retirada)
+      const oAte = texto(o.data_retorno) ?? oDe
+      return oDe !== null && oAte !== null && oAte >= de
+    })
+    if (choque) {
+      const nome = choque.condutor_id
+        ? (await nomesDosUsuarios([String(choque.condutor_id)])).get(String(choque.condutor_id))
+        : null
+      const quando = [texto(choque.data_retirada), texto(choque.data_retorno)]
+        .filter(Boolean)
+        .map((d) => formatarData(d as string))
+        .join(" a ")
+      return {
+        erro: `Este veículo já está reservado${nome ? ` para ${nome}` : ""} em ${quando}. Escolha outro carro ou ajuste a outra reserva.`,
+      }
+    }
+  }
   // Carro de locação de uso DEDICADO não atende pedido avulso: só o próprio
   // condutor dedicado.
   const { data: comContrato } = await admin
@@ -1212,24 +1242,36 @@ export async function listarMovimentacoes(filtros: {
     if (ids.length === 0) return []
     filtros = { ...filtros, ids: filtros.ids ? filtros.ids.filter((i) => ids.includes(i)) : ids }
   }
-  let q = admin
-    .from("veiculos_disponibilidade")
-    .select("*")
-    .eq("emp_proprietaria_id", await tenantAtual())
-  if (filtros.veiculoId) q = q.eq("veiculo_id", filtros.veiculoId)
-  if (filtros.condutorId) q = q.eq("condutor_id", filtros.condutorId)
-  if (filtros.ids) q = q.in("id", filtros.ids)
-  if (filtros.abertas) q = q.is("data_devolucao", null)
-  // Pela data da saída: o created_at das movimentações migradas é o dia da
-  // migração, e ordenar por ele embaralhava o histórico.
-  const { data, error } = await q
-    .order("data_retirada", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .limit(filtros.limite ?? 100)
-  if (error) {
-    throw new Error(`Falha ao listar movimentações: ${error.message}`)
+  const emp = await tenantAtual()
+  const consulta = () => {
+    let q = admin
+      .from("veiculos_disponibilidade")
+      .select("*")
+      .eq("emp_proprietaria_id", emp)
+    if (filtros.veiculoId) q = q.eq("veiculo_id", filtros.veiculoId)
+    if (filtros.condutorId) q = q.eq("condutor_id", filtros.condutorId)
+    if (filtros.ids) q = q.in("id", filtros.ids)
+    if (filtros.abertas) q = q.is("data_devolucao", null)
+    // Pela data da saída: o created_at das movimentações migradas é o dia da
+    // migração, e ordenar por ele embaralhava o histórico.
+    return q
+      .order("data_retirada", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .order("id")
   }
-  const brutos = (data ?? []) as Record<string, unknown>[]
+  // O PostgREST entrega no máximo 1.000 linhas por vez: o histórico de um
+  // carro antigo (limite alto) vem em páginas, sem cortar em silêncio.
+  const limite = filtros.limite ?? 100
+  const brutos: Record<string, unknown>[] = []
+  for (let de = 0; de < limite; de += 1000) {
+    const ate = Math.min(de + 999, limite - 1)
+    const { data, error } = await consulta().range(de, ate)
+    if (error) {
+      throw new Error(`Falha ao listar movimentações: ${error.message}`)
+    }
+    brutos.push(...((data ?? []) as Record<string, unknown>[]))
+    if ((data ?? []).length < ate - de + 1) break
+  }
 
   // No mesmo dia, a saída mais tarde vem primeiro (quando o horário é conhecido).
   brutos.sort((a, b) => {
@@ -1536,6 +1578,8 @@ export type NovaRetirada = {
   /** Facultativa — a recepção informa quando o condutor souber. */
   previsao_retorno: string | null
   registrado_por_id: string
+  /** Quem registra conferiu o km menor que o da última devolução. */
+  kmConfirmado?: boolean
 }
 
 /**
@@ -1561,12 +1605,51 @@ export async function registrarRetirada(
   if (ultima?.aberta) {
     return { erro: "Este veículo está fora: registre a devolução antes de uma nova saída." }
   }
+  // Km menor que o da última devolução é quase sempre um dígito a menos
+  // (4.835 por 48.350): só passa com a conferência marcada.
+  const kmUltimaDevolucao = await ultimaEntradaDoVeiculo(nova.veiculo_id).catch(() => null)
+  if (kmUltimaDevolucao && nova.hodometro < kmUltimaDevolucao.hodometro && !nova.kmConfirmado) {
+    return {
+      erro: `O hodômetro da saída (${nova.hodometro.toLocaleString("pt-BR")} km) é menor que o da última devolução (${kmUltimaDevolucao.hodometro.toLocaleString("pt-BR")} km). Confira o painel; se estiver certo, marque a conferência abaixo do campo.`,
+    }
+  }
 
   const condutor = await buscarCondutorDoUsuario(nova.condutor_usuario_id)
   if (!condutor?.autorizado) {
     return { erro: "O condutor não está autorizado a dirigir." }
   }
   if (condutor.cnhVencida) return { erro: "A CNH do condutor está vencida." }
+
+  // A saída vinculada a uma solicitação é a dessa pessoa: trocar o condutor
+  // daria baixa no pedido de quem não saiu.
+  if (nova.agendamento_id) {
+    const { data: pedido } = await admin
+      .from("veiculos_agendamentos")
+      .select("condutor_id, situacao")
+      .eq("id", nova.agendamento_id)
+      .maybeSingle()
+    if (!pedido || !["solicitada", "atendida"].includes(String(pedido.situacao))) {
+      return { erro: "A solicitação escolhida não está mais aberta. Recarregue a página." }
+    }
+    if (pedido.condutor_id && String(pedido.condutor_id) !== nova.condutor_usuario_id) {
+      return { erro: "O condutor é diferente do da solicitação escolhida. Escolha a solicitação certa ou registre uma saída avulsa." }
+    }
+  }
+  // Carro de locação de uso dedicado sai só com o condutor dele.
+  const { data: comContrato } = await admin
+    .from("veiculos")
+    .select("contrato_aluguel_id")
+    .eq("id", nova.veiculo_id)
+    .maybeSingle()
+  const contratoDoCarro = texto(comContrato?.contrato_aluguel_id)
+  if (contratoDoCarro) {
+    const uso = (await usoDosContratos([contratoDoCarro])).get(contratoDoCarro)
+    if (uso?.usoLocacao === "dedicado" && uso.condutorDedicadoId && uso.condutorDedicadoId !== nova.condutor_usuario_id) {
+      return {
+        erro: `Este carro é de uso dedicado${uso.condutorDedicadoNome ? ` (${uso.condutorDedicadoNome})` : ""} — não sai com outro condutor.`,
+      }
+    }
+  }
 
   const { error } = await gravarMovimentacao("insert", null, {
     agendamento_id: nova.agendamento_id,
@@ -1854,6 +1937,51 @@ export type NovoAbastecimento = {
 }
 
 /** Lançamento novo — sempre com veículo + hodômetro (decisão 2026-07-19). */
+/**
+ * Conferência do lançamento manual: o veículo é da frota, o km não é zero nem
+ * menor que o do abastecimento anterior do mesmo carro, e o mesmo
+ * abastecimento (carro, instante e valor) não entra duas vezes.
+ */
+export async function conferirAbastecimentoManual(
+  veiculoId: string,
+  hodometro: number,
+  dataHora: string,
+  valor: number
+): Promise<string | null> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data: veiculo } = await admin
+    .from("veiculos")
+    .select("id")
+    .eq("id", veiculoId)
+    .eq("emp_proprietaria_id", emp)
+    .maybeSingle()
+  if (!veiculo) return "Veículo não encontrado na frota."
+  if (hodometro <= 0) return "Informe o hodômetro do painel (não pode ser zero)."
+  const instante = new Date(dataHora).toISOString()
+  const { data: antes } = await admin
+    .from("veiculos_abastecimentos")
+    .select("hodometro, data_hora_abastecimento")
+    .eq("veiculo_id", veiculoId)
+    .not("hodometro", "is", null)
+    .lt("data_hora_abastecimento", instante)
+    .order("data_hora_abastecimento", { ascending: false })
+    .limit(1)
+  const maior = Number(antes?.[0]?.hodometro ?? NaN)
+  if (Number.isFinite(maior) && hodometro < maior) {
+    return `O hodômetro (${hodometro.toLocaleString("pt-BR")} km) é menor que o do abastecimento anterior deste carro (${maior.toLocaleString("pt-BR")} km em ${formatarData(String(antes?.[0]?.data_hora_abastecimento).slice(0, 10))}). Confira o painel.`
+  }
+  const { data: igual } = await admin
+    .from("veiculos_abastecimentos")
+    .select("id")
+    .eq("veiculo_id", veiculoId)
+    .eq("data_hora_abastecimento", instante)
+    .eq("valor_abastecimento", valor)
+    .limit(1)
+  if ((igual ?? []).length > 0) return "Este abastecimento já foi lançado (mesmo carro, data, hora e valor)."
+  return null
+}
+
 export async function criarAbastecimento(
   novo: NovoAbastecimento
 ): Promise<{ erro?: string }> {
@@ -3159,6 +3287,8 @@ export type ContratoLinha = {
   finalizado: boolean
   arquivo_contrato_url: string | null
   qtdVeiculos: number
+  /** Só os veículos no contrato agora (sem o histórico). */
+  qtdVeiculosAtuais: number
   legado: boolean
   /** dedicado | coletivo; nulo nos contratos antigos. */
   uso: UsoLocacao | null
@@ -3177,7 +3307,8 @@ export async function listarContratos(filtros: {
     .select("*")
     .eq("emp_proprietaria_id", await tenantAtual())
   const situacao = filtros.situacao ?? "todos"
-  if (situacao === "vigentes") q = q.eq("finalizado", false)
+  // finalizado nulo (legado do Bubble) é vigente — como no resumo diário.
+  if (situacao === "vigentes") q = q.not("finalizado", "is", true)
   if (situacao === "finalizados") q = q.eq("finalizado", true)
   if (filtros.ids?.length) q = q.in("id", filtros.ids)
   const { data, error } = await q.order("vigencia_inicio", { ascending: false })
@@ -3219,7 +3350,12 @@ export async function listarContratos(filtros: {
     .from("veiculos")
     .select("id, contrato_aluguel_id")
     .not("contrato_aluguel_id", "is", null)
-  for (const v of (vinculos ?? []) as Record<string, unknown>[]) somar(v.contrato_aluguel_id, v.id)
+  const atuais = new Map<string, number>()
+  for (const v of (vinculos ?? []) as Record<string, unknown>[]) {
+    somar(v.contrato_aluguel_id, v.id)
+    const k = String(v.contrato_aluguel_id)
+    atuais.set(k, (atuais.get(k) ?? 0) + 1)
+  }
   const historico = await lerEmLotes<Record<string, unknown>>((de, ate) =>
     admin
       .from("veiculo_contrato_aluguel_vinculo")
@@ -3249,6 +3385,7 @@ export async function listarContratos(filtros: {
       finalizado: c.finalizado === true,
       arquivo_contrato_url: texto(c.arquivo_contrato_url),
       qtdVeiculos: contagem.get(String(c.id)) ?? 0,
+      qtdVeiculosAtuais: atuais.get(String(c.id)) ?? 0,
       legado: Boolean(c.bubble_id),
       uso: c.uso === "dedicado" || c.uso === "coletivo" ? c.uso : null,
       uso_justificativa: texto(c.uso_justificativa),
@@ -3370,7 +3507,7 @@ export async function buscarContrato(
       .from("ordens_pagamento")
       .select("id, codigo, descricao, situacao, valor_inicial_cobranca, vencimento, tipo, processo_compra_id, data_pagamento, arquivo_nota_fiscal, arquivo_boleto, categoria_locacao")
       .eq("contrato_aluguel_id", id)
-      .eq("excluido", false)
+      .not("excluido", "is", true)
       .order("vencimento", { ascending: false }),
   ])
 
@@ -3782,7 +3919,10 @@ export async function finalizarContrato(
     }
   )
   if (r.erro) return r
-  const hoje = hojeSP()
+  // Os vínculos fecham no término da vigência, se ele já passou — finalizar
+  // dois meses depois não estica o período dos carros no contrato.
+  const terminoVigencia = texto(atual.vigencia_termino)?.slice(0, 10) ?? null
+  const hoje = terminoVigencia && terminoVigencia < hojeSP() ? terminoVigencia : hojeSP()
   // Veículo ligado sem vínculo registrado (de antes do histórico): registra o
   // período agora, para o contrato não perdê-lo.
   const { data: abertos } = await admin
@@ -4102,9 +4242,9 @@ export async function alertasLocacao(): Promise<AlertaLocacao[]> {
     if (!c.uso) {
       alertas.push({
         chave: `locacao-sem-uso-${c.id}`,
-        texto: `${nome}: uso não definido (dedicado ou coletivo)${c.qtdVeiculos > 0 ? " — enquanto isso, o carro é oferecido na recepção" : ""}`,
+        texto: `${nome}: uso não definido (dedicado ou coletivo)${c.qtdVeiculosAtuais > 0 ? " — enquanto isso, o carro é oferecido na recepção" : ""}`,
         href: `${href}?uso=1`,
-        grave: c.qtdVeiculos > 0,
+        grave: c.qtdVeiculosAtuais > 0,
       })
     }
     const lista = porContrato.get(c.id) ?? []

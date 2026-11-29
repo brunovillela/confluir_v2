@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import { vincularManutencao } from "@/lib/db/veiculos-apontamentos"
-import { compraParaVinculo } from "@/lib/db/veiculos-manutencoes"
+import { compraParaVinculo, hodometroAtual } from "@/lib/db/veiculos-manutencoes"
 import { type EstadoForm } from "@/lib/contas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -93,9 +93,47 @@ export async function salvarManutencao(
   const compraId = txt(fd, "compra_id") || null
   const compra = compraId ? await compraParaVinculo(compraId) : null
   if (compraId && !compra) return { erro: "Compra não encontrada." }
-  const valor = valorInformado ?? compra?.valor ?? null
-  if (compra && compra.valor !== null && valor !== null && valor > compra.valor) {
-    return { erro: `O valor não pode passar do valor da compra (${compra.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}).` }
+  // Uma compra pode cobrir vários carros: as partes somadas não passam dela.
+  // Em branco, a parte é o que sobrou da compra.
+  const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+  let restante: number | null = compra?.valor ?? null
+  if (compra && compra.valor !== null) {
+    const adminCompra = await createAdminClient()
+    let q = adminCompra
+      .from("veiculos_manutencoes")
+      .select("valor")
+      .eq("compra_id", compraId as string)
+      .eq("emp_proprietaria_id", await tenantAtual())
+    if (id) q = q.neq("id", id)
+    const { data: outras } = await q
+    const jaLancado = (outras ?? []).reduce((t, m) => t + (Number(m.valor) || 0), 0)
+    restante = Math.round((compra.valor - jaLancado) * 100) / 100
+    if (valorInformado === null && restante <= 0) {
+      return { erro: `Esta compra já foi lançada por inteiro em outras manutenções (${brl(jaLancado)}). Informe a parte deste veículo.` }
+    }
+    if (valorInformado !== null && valorInformado > restante + 0.005) {
+      return {
+        erro: jaLancado > 0
+          ? `A parte deste veículo passa do que sobrou da compra: ${brl(jaLancado)} de ${brl(compra.valor)} já estão em outras manutenções — sobram ${brl(Math.max(restante, 0))}.`
+          : `O valor não pode passar do valor da compra (${brl(compra.valor)}).`,
+      }
+    }
+  }
+  const valor = valorInformado ?? restante ?? null
+
+  // Preventiva cumprida de um plano por km sem o hodômetro deixaria o plano
+  // "vencido por km" para sempre (a contagem recomeça do km desta revisão).
+  const planoId = txt(fd, "plano_id") || null
+  if (planoId && hodometro === null) {
+    const adminPlano = await createAdminClient()
+    const { data: plano } = await adminPlano
+      .from("veiculos_manutencao_planos")
+      .select("intervalo_km")
+      .eq("id", planoId)
+      .maybeSingle()
+    if (plano?.intervalo_km) {
+      return { erro: "Informe o hodômetro: a programação conta a próxima revisão a partir do km desta." }
+    }
   }
 
   const garantiaMeses = num(fd, "garantia_meses")
@@ -166,7 +204,7 @@ export async function salvarManutencao(
     garantia_km: garantiaKm ? Math.trunc(garantiaKm) : null,
     garantia_ate: garantiaAte,
     garantia_hodometro: garantiaHodometro,
-    plano_id: txt(fd, "plano_id") || null,
+    plano_id: planoId,
     observacoes: txt(fd, "observacoes") || null,
     updated_at: new Date().toISOString(),
   }
@@ -216,13 +254,19 @@ export async function excluirManutencao(
 
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  await admin
+  const { data: apagada, error } = await admin
     .from("veiculos_manutencoes")
     .delete()
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
+    .select("veiculo_id")
+    .maybeSingle()
+  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (!apagada) return { erro: "Manutenção não encontrada." }
 
   revalidatePath(BASE)
+  revalidatePath(`/painel/veiculos/${apagada.veiculo_id as string}`)
+  revalidatePath("/painel/veiculos")
   redirect(BASE)
 }
 
@@ -250,6 +294,17 @@ export async function salvarPlano(
   if (dias !== null && dias < 0) return { erro: "Intervalo de dias inválido." }
   if (km !== null && km < 0) return { erro: "Intervalo de quilômetros inválido." }
 
+  // Sem ponto de partida o plano nunca venceria e ainda apareceria "em dia":
+  // a data vazia vira hoje; o km vazio, o hodômetro atual do carro.
+  const baseData = txt(fd, "base_data") || (dias ? hojeSP() : null)
+  let baseHodometro = num(fd, "base_hodometro")
+  if (km && baseHodometro === null) {
+    baseHodometro = await hodometroAtual(veiculoId)
+    if (baseHodometro === null) {
+      return { erro: "Informe o hodômetro na última realização: o carro ainda não tem km registrado para servir de partida." }
+    }
+  }
+
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const dados = {
@@ -257,8 +312,8 @@ export async function salvarPlano(
     descricao,
     intervalo_dias: dias ? Math.trunc(dias) : null,
     intervalo_km: km ? Math.trunc(km) : null,
-    base_data: txt(fd, "base_data") || null,
-    base_hodometro: num(fd, "base_hodometro"),
+    base_data: baseData,
+    base_hodometro: baseHodometro,
     alerta_dias: Math.trunc(num(fd, "alerta_dias") ?? 15),
     alerta_km: Math.trunc(num(fd, "alerta_km") ?? 500),
     ativo: fd.get("ativo_enviado") !== null || fd.get("ativo") !== null ? fd.get("ativo") === "on" : true,

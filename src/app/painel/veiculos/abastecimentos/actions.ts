@@ -12,6 +12,7 @@ import {
   parseCsv,
 } from "@/lib/csv"
 import {
+  conferirAbastecimentoManual,
   criarAbastecimento,
   importarAbastecimentos,
   type LinhaImportacao,
@@ -49,6 +50,8 @@ export async function criarAbastecimentoAction(
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dataHora)) {
     return { erro: "Informe a data e hora do abastecimento." }
   }
+  const problema = await conferirAbastecimentoManual(veiculoId, hodometro, `${dataHora}:00-03:00`, valor)
+  if (problema) return { erro: problema }
 
   const { erro } = await criarAbastecimento({
     veiculo_id: veiculoId,

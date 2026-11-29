@@ -14,6 +14,9 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
+import { podeAcessar } from "@/lib/permissoes"
+import { ExcluirRegistro } from "../../excluir-registro"
+import { excluirChecklist } from "../actions"
 import { obterChecklist, SITUACOES } from "@/lib/db/veiculos-checklist"
 import { formatarDataHora } from "@/lib/formato"
 
@@ -26,7 +29,8 @@ export default async function ChecklistPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  await requirePermissao("veiculos", ["veiculos_gestao"])
+  const sessao = await requirePermissao("veiculos", ["veiculos_gestao"])
+  const gestor = podeAcessar(sessao.permissoes, "veiculos_gestao")
   const { id } = await params
   const achado = await obterChecklist(id)
   if (!achado) notFound()
@@ -62,6 +66,15 @@ export default async function ChecklistPage({
             ? ` · ${c.hodometro.toLocaleString("pt-BR")} km`
             : ""}
         </p>
+        {gestor && (
+          <div className="mt-3">
+            <ExcluirRegistro
+              id={c.id}
+              acao={excluirChecklist}
+              pergunta="Excluir este checklist? Sai do histórico, o prazo volta a contar do checklist anterior e o problema que ele deu como resolvido volta a ficar aberto. Não dá para desfazer."
+            />
+          </div>
+        )}
       </div>
 
       {naoConformes.length > 0 && (

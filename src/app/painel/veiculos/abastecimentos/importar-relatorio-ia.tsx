@@ -129,6 +129,7 @@ export function ImportarRelatorioAbastecimentoIa({ veiculos }: { veiculos: Opcao
                 `${semVeiculo.length} com placa fora da frota (${placasFora.slice(0, 6).join(", ")}${placasFora.length > 6 ? "…" : ""}) — entram sem veículo, com a placa guardada para vincular depois. `}
               {comAlerta > 0 && `${comAlerta} com ponto a conferir. `}
               {estado.descartadas ? `${estado.descartadas} linha(s) descartada(s) por falta de data, litros ou valor. ` : ""}
+              {estado.cortado ? "O arquivo é grande demais para uma leitura só: veio só a primeira parte — divida o relatório (por mês, por exemplo) e leia o resto em seguida. " : ""}
               Confira o total com a fatura antes de confirmar — a IA pode errar valores ou pular linhas.
             </p>
           </AlertDescription>

@@ -1,5 +1,6 @@
 import "server-only"
 import { texto } from "@/lib/db/comum"
+import { periodoDaDescricao } from "@/lib/locacao-periodo"
 import { subirComprovanteCompras, subirPdfCompras } from "@/lib/db/compras"
 import { ordemMexivelPeloContrato } from "@/lib/db/contratos"
 import {
@@ -73,11 +74,20 @@ export async function editarOrdemAluguel(
   const o = r.ordem
   const usuario = await usuarioDaTrilha()
   if (!usuario) return { erro: "Sessão expirada — entre de novo." }
+  // O período cobrado mora no fim da descrição — "(dd/mm/aaaa a dd/mm/aaaa)":
+  // é dele que saem as lacunas, a vigência e a trava de repetição. Descrição
+  // reescrita sem ele recebe o período de volta.
+  const descricaoAntiga = texto(o.descricao) ?? ""
+  let descricao = nova.descricao ?? (descricaoAntiga || null)
+  if (descricao && !periodoDaDescricao(descricao)) {
+    const sufixo = /\([^()]*\)\s*$/.exec(descricaoAntiga)
+    if (sufixo && periodoDaDescricao(descricaoAntiga)) descricao = `${descricao.trim()} ${sufixo[0].trim()}`
+  }
   return corrigirOrdem(
     ordemId,
     usuario,
     {
-      descricao: nova.descricao ?? texto(o.descricao) ?? null,
+      descricao,
       valor:
         nova.valor ??
         (o.valor_inicial_cobranca === null ||

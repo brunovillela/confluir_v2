@@ -29,6 +29,8 @@ export type EstadoLeituraAbastecimentos = {
   linhas?: LinhaResolvida[]
   arquivoNome?: string
   descartadas?: number
+  /** O arquivo passou do tamanho que a IA lê de uma vez: só a primeira parte veio. */
+  cortado?: boolean
   erro?: string
 }
 
@@ -170,6 +172,7 @@ export async function lerRelatorioAbastecimentosIa(
 
   const itens: ItemAbastecimento[] = []
   let descartadas = 0
+  const cortado = texto.length > MAX_TEXTO || bruto.length > MAX_ITENS
   for (const cru of bruto.slice(0, MAX_ITENS)) {
     const item = cru && typeof cru === "object" ? higienizar(cru as Record<string, unknown>) : null
     if (item) itens.push(item)
@@ -183,6 +186,7 @@ export async function lerRelatorioAbastecimentosIa(
     linhas: await resolverAbastecimentos(itens, veiculoPadraoId),
     arquivoNome: arquivo.name.slice(0, 200),
     descartadas,
+    cortado,
   }
 }
 

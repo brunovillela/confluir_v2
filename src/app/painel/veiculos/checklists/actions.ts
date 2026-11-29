@@ -101,13 +101,19 @@ export async function excluirChecklist(
       .eq("id", String(a.id))
   }
   // as respostas caem por cascade (on delete cascade no SQL)
-  await admin
+  const { data: apagado, error } = await admin
     .from("veiculos_checklists")
     .delete()
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
+    .select("veiculo_id")
+    .maybeSingle()
+  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (!apagado) return { erro: "Checklist não encontrado." }
 
   revalidatePath(BASE)
+  revalidatePath(`/painel/veiculos/${apagado.veiculo_id as string}`)
+  revalidatePath("/painel/veiculos")
   redirect(BASE)
 }
 

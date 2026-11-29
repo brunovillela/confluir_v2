@@ -655,6 +655,10 @@ export function SeloPreventiva({
   km: number | null
   motivo: "data" | "km" | null
 }) {
+  // Sem data nem km para comparar, "em dia" seria um palpite.
+  if (!vencido && !proximo && dias === null && km === null) {
+    return <Badge variant="outline">sem referência</Badge>
+  }
   if (!vencido && !proximo) return <Badge variant="secondary">em dia</Badge>
 
   const porData = motivo === "data"
