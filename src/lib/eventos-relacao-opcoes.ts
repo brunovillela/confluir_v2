@@ -23,6 +23,11 @@ export type OpcoesRelacao = {
    */
   presenca: PresencaNaRelacao
   dia: string | null
+  /**
+   * Agrupa por quem convidou (29/11/2026): no PDF, uma folha por grupo — cada
+   * diretor recebe na porta a lista dos seus convidados. No Excel, ordena.
+   */
+  agrupar: boolean
 }
 
 export const QUEM_NA_RELACAO: { valor: QuemNaRelacao; rotulo: string }[] = [
@@ -45,6 +50,7 @@ export const OPCOES_PADRAO: OpcoesRelacao = {
   contato: true,
   presenca: "todos",
   dia: null,
+  agrupar: false,
 }
 
 export function lerOpcoesRelacao(sp: URLSearchParams): OpcoesRelacao {
@@ -59,6 +65,7 @@ export function lerOpcoesRelacao(sp: URLSearchParams): OpcoesRelacao {
       ? (sp.get("presenca") as PresencaNaRelacao)
       : "todos",
     dia: sp.get("dia") || null,
+    agrupar: sp.get("agrupar") === "1",
   }
 }
 
@@ -71,6 +78,7 @@ export function urlRelacao(eventoId: string, formato: FormatoRelacao, o: OpcoesR
   if (!o.contato) sp.set("contato", "0")
   if (o.presenca !== "todos") sp.set("presenca", o.presenca)
   if (o.presenca !== "todos" && o.dia) sp.set("dia", o.dia)
+  if (o.agrupar) sp.set("agrupar", "1")
   const q = sp.toString()
   return `/painel/eventos/${eventoId}/confirmados/${formato === "xlsx" ? "xlsx" : "pdf"}${q ? `?${q}` : ""}`
 }
@@ -97,6 +105,46 @@ export function descreverRecorte(o: OpcoesRelacao, rotuloDia?: string | null): s
     o.quem !== "todos" ? QUEM_NA_RELACAO.find((q) => q.valor === o.quem)!.rotulo.toLowerCase() : null,
     o.cpfParcial ? "CPF parcial" : null,
     o.contato ? null : "sem contato",
+    o.agrupar ? "por quem convidou" : null,
   ]
   return partes.filter(Boolean).join(" · ")
+}
+
+/** Grupo de quem não foi convidado: chegou pelo link público ou pelo portal. */
+export const GRUPO_SEM_CONVITE = "Inscritos pelo link público ou pelo portal"
+/** Convidado lançado sem dizer quem convidou. */
+export const GRUPO_SEM_QUEM_CONVIDOU = "Convidados sem indicação de quem convidou"
+
+/** Em qual grupo a pessoa cai quando a relação sai por quem convidou. */
+export function grupoDoConvite(convidado: boolean, convidadoPor: string | null): string {
+  if (!convidado) return GRUPO_SEM_CONVITE
+  const quem = (convidadoPor ?? "").trim().replace(/\s+/g, " ")
+  return quem || GRUPO_SEM_QUEM_CONVIDOU
+}
+
+/**
+ * Agrupa mantendo a ordem de cada grupo. Os grupos de quem convidou vêm em
+ * ordem alfabética (sem diferenciar maiúscula e acento — "joão" e "João" são
+ * o mesmo grupo); depois os sem indicação e, por último, os inscritos sem
+ * convite.
+ */
+export function agruparPorConvite<T>(
+  linhas: T[],
+  chave: (l: T) => { convidado: boolean; convidadoPor: string | null }
+): { titulo: string; linhas: T[] }[] {
+  const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+  const grupos = new Map<string, { titulo: string; linhas: T[] }>()
+  for (const l of linhas) {
+    const k = chave(l)
+    const titulo = grupoDoConvite(k.convidado, k.convidadoPor)
+    const id = norm(titulo)
+    const g = grupos.get(id) ?? { titulo, linhas: [] }
+    g.linhas.push(l)
+    grupos.set(id, g)
+  }
+  const peso = (titulo: string) =>
+    titulo === GRUPO_SEM_CONVITE ? 2 : titulo === GRUPO_SEM_QUEM_CONVIDOU ? 1 : 0
+  return [...grupos.values()].sort(
+    (a, b) => peso(a.titulo) - peso(b.titulo) || a.titulo.localeCompare(b.titulo, "pt-BR", { sensitivity: "base" })
+  )
 }

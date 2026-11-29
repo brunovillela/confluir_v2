@@ -54,6 +54,8 @@ const s = StyleSheet.create({
   espera: { color: "#b45309", fontSize: 8 },
   recorte: { fontSize: 9, color: "#374151", marginBottom: 8 },
   nota: { fontSize: 8.5, color: "#4b5563", marginTop: 6 },
+  grupoTitulo: { fontFamily: "Helvetica-Bold", fontSize: 12, marginTop: 4 },
+  grupoSub: { fontSize: 9, color: "#4b5563", marginBottom: 6 },
   rodape: { position: "absolute", bottom: CM, left: CM * 1.5, right: CM * 1.5, fontSize: 8, color: "#6b7280", flexDirection: "row", justifyContent: "space-between" },
 })
 
@@ -78,6 +80,7 @@ export function RelacaoConfirmadosPDF({
   titulo,
   totalDias,
   linhas,
+  grupos,
 }: {
   entidade: string | null
   logoDataUri: string | null
@@ -94,6 +97,12 @@ export function RelacaoConfirmadosPDF({
   /** Com mais de um dia, a coluna "Dias" mostra em quantos a pessoa esteve. */
   totalDias?: number
   linhas: LinhaRelacaoConfirmados[]
+  /**
+   * Por quem convidou (29/11/2026): cada grupo começa numa folha nova, com o
+   * próprio título e a numeração reiniciada — a folha vai para quem convidou.
+   * Os totais do alto continuam sendo os de `linhas` (todos).
+   */
+  grupos?: { titulo: string; linhas: LinhaRelacaoConfirmados[] }[]
 }) {
   const gerado = new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" })
   const filiados = linhas.filter((l) => l.filiado && !l.espera).length
@@ -101,6 +110,50 @@ export function RelacaoConfirmadosPDF({
   const emEspera = linhas.filter((l) => l.espera).length
   const colTelefone = telefone && !assinatura
   const colDias = (totalDias ?? 0) > 1
+  const tabela = (lista: LinhaRelacaoConfirmados[]) => (
+    <>
+      <View style={s.cabecalho}>
+        <Text style={s.num}>#</Text>
+        <Text style={s.nome}>Nome</Text>
+        <Text style={s.cpf}>CPF</Text>
+        {colTelefone ? <Text style={s.tel}>Telefone</Text> : null}
+        <Text style={s.tipo}>Tipo</Text>
+        {colDias ? <Text style={s.dias}>Dias</Text> : null}
+        {assinatura ? <Text style={s.assinaturaTitulo}>Assinatura</Text> : null}
+      </View>
+      {lista.map((l, i) => (
+        <View key={i} style={assinatura ? s.linhaAssinatura : s.linha} wrap={false}>
+          <Text style={s.num}>{i + 1}</Text>
+          {/* Nome quebra entre palavras, sem hifenizar. */}
+          <Text style={s.nome} hyphenationCallback={(palavra) => [palavra]}>
+            {l.nome ?? "—"}
+            {l.espera ? <Text style={s.espera}>  (lista de espera)</Text> : null}
+          </Text>
+          <Text style={s.cpf}>{l.cpf ?? "—"}</Text>
+          {colTelefone ? <Text style={s.tel}>{caber(l.telefone ? formatarTelefone(l.telefone) : "—", COL.tel - 4, LETRA)}</Text> : null}
+          <Text style={s.tipo}>{tipo(l)}</Text>
+          {colDias ? <Text style={s.dias}>{`${l.diasPresente} de ${totalDias}`}</Text> : null}
+          {assinatura ? <View style={s.assinatura} /> : null}
+        </View>
+      ))}
+    </>
+  )
+  const bloco = (g: { titulo: string; linhas: LinhaRelacaoConfirmados[] }, gi: number) => (
+    <>
+      <Text style={s.grupoTitulo}>{g.titulo}</Text>
+      <Text style={s.grupoSub}>
+        {g.linhas.length === 1 ? "1 pessoa" : `${n(g.linhas.length)} pessoas`}
+        {gi > 0 ? ` · ${evento}` : ""}
+      </Text>
+      {tabela(g.linhas)}
+    </>
+  )
+  const rodape = (
+    <View style={s.rodape} fixed>
+      <Text>Gerado pelo Confluir em {gerado}.</Text>
+      <Text render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`} />
+    </View>
+  )
   return (
     <Document title={`Confirmados — ${evento}`}>
       <Page size="A4" style={s.page}>
@@ -138,38 +191,19 @@ export function RelacaoConfirmadosPDF({
           </View>
           <Text style={s.recorte}>Recorte: {recorte}</Text>
 
-          <View style={s.cabecalho}>
-            <Text style={s.num}>#</Text>
-            <Text style={s.nome}>Nome</Text>
-            <Text style={s.cpf}>CPF</Text>
-            {colTelefone ? <Text style={s.tel}>Telefone</Text> : null}
-            <Text style={s.tipo}>Tipo</Text>
-            {colDias ? <Text style={s.dias}>Dias</Text> : null}
-            {assinatura ? <Text style={s.assinaturaTitulo}>Assinatura</Text> : null}
-          </View>
-          {linhas.map((l, i) => (
-            <View key={i} style={assinatura ? s.linhaAssinatura : s.linha} wrap={false}>
-              <Text style={s.num}>{i + 1}</Text>
-              {/* Nome quebra entre palavras, sem hifenizar. */}
-              <Text style={s.nome} hyphenationCallback={(palavra) => [palavra]}>
-                {l.nome ?? "—"}
-                {l.espera ? <Text style={s.espera}>  (lista de espera)</Text> : null}
-              </Text>
-              <Text style={s.cpf}>{l.cpf ?? "—"}</Text>
-              {colTelefone ? <Text style={s.tel}>{caber(l.telefone ? formatarTelefone(l.telefone) : "—", COL.tel - 4, LETRA)}</Text> : null}
-              <Text style={s.tipo}>{tipo(l)}</Text>
-              {colDias ? <Text style={s.dias}>{`${l.diasPresente} de ${totalDias}`}</Text> : null}
-              {assinatura ? <View style={s.assinatura} /> : null}
-            </View>
-          ))}
+          {grupos && grupos.length > 0 ? bloco(grupos[0], 0) : tabela(linhas)}
           {linhas.length === 0 ? <Text style={s.nota}>Ninguém neste recorte.</Text> : null}
         </View>
 
-        <View style={s.rodape} fixed>
-          <Text>Gerado pelo Confluir em {gerado}.</Text>
-          <Text render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`} />
-        </View>
+        {rodape}
       </Page>
+      {/* Cada grupo seguinte numa página própria: a de cada um sai separada. */}
+      {(grupos ?? []).slice(1).map((g, gi) => (
+        <Page key={gi} size="A4" style={s.page}>
+          <View style={s.conteudo}>{bloco(g, gi + 1)}</View>
+          {rodape}
+        </Page>
+      ))}
     </Document>
   )
 }

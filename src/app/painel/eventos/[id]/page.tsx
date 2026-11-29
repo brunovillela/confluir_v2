@@ -442,6 +442,7 @@ export default async function EventoPage({
                 eventoId={id}
                 confirmados={capacidade.confirmadas}
                 listaEspera={capacidade.listaEspera}
+                convidados={capacidade.convidadosConfirmados}
                 temPresenca={indicadores.presencasPorDia.some((p) => p.presentes > 0)}
                 dias={indicadores.presencasPorDia.map((p) => ({
                   id: p.dia.id,

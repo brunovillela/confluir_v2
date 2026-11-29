@@ -36,6 +36,7 @@ export function BaixarRelacao({
   listaEspera,
   temPresenca = false,
   dias = [],
+  convidados = 0,
 }: {
   eventoId: string
   confirmados: number
@@ -44,6 +45,8 @@ export function BaixarRelacao({
   temPresenca?: boolean
   /** Dias do evento ({ id, rótulo }); com mais de um, dá para escolher o dia. */
   dias?: { id: string; rotulo: string }[]
+  /** Convidados confirmados: com algum, dá para agrupar por quem convidou. */
+  convidados?: number
 }) {
   const [o, setO] = useState<OpcoesRelacao>(OPCOES_PADRAO)
   const muda = (p: Partial<OpcoesRelacao>) => setO((atual) => ({ ...atual, ...p }))
@@ -126,6 +129,15 @@ export function BaixarRelacao({
                 aoMudar={(v) => muda({ espera: v })}
                 rotulo="Incluir a lista de espera"
                 ajuda="Aparece marcada como lista de espera, separada dos confirmados."
+              />
+            )}
+            {convidados > 0 && (
+              <Opcao
+                id="relacao-agrupar"
+                marcado={o.agrupar}
+                aoMudar={(v) => muda({ agrupar: v })}
+                rotulo="Agrupar por quem convidou"
+                ajuda="No PDF, uma folha para os convidados de cada pessoa — cada um leva a sua à porta. No Excel, os de cada um ficam juntos."
               />
             )}
             <Opcao

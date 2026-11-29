@@ -1,7 +1,7 @@
 import { requirePermissao } from "@/lib/auth"
 import { obterEvento, SITUACOES_INSCRICAO } from "@/lib/db/eventos"
 import { relacaoDeConfirmados, type LinhaConfirmado } from "@/lib/db/eventos-relacao"
-import { cpfParcial, descreverRecorte, lerOpcoesRelacao } from "@/lib/eventos-relacao-opcoes"
+import { agruparPorConvite, cpfParcial, descreverRecorte, lerOpcoesRelacao } from "@/lib/eventos-relacao-opcoes"
 import { registrarExportacao } from "@/lib/exportacoes"
 import { formatarCnpjCpf, formatarData, formatarTelefone } from "@/lib/formato"
 import { dataXlsx, planilhaXlsx, respostaXlsx, type ColunaXlsx } from "@/lib/xlsx"
@@ -80,6 +80,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const aba =
     opcoes.presenca === "presentes" ? "Presentes" : opcoes.presenca === "ausentes" ? "Faltaram" : opcoes.espera ? "Confirmados e espera" : "Confirmados"
   const prefixo = opcoes.presenca === "presentes" ? "presentes" : opcoes.presenca === "ausentes" ? "faltaram" : "confirmados"
-  const bytes = planilhaXlsx(aba, colunas, linhas)
+  // Por quem convidou: os de cada um ficam juntos (coluna "Convidado por").
+  const ordem = opcoes.agrupar
+    ? agruparPorConvite(linhas, (l) => ({ convidado: !!l.reservada_por, convidadoPor: l.convidado_por })).flatMap((g) => g.linhas)
+    : linhas
+  const bytes = planilhaXlsx(aba, colunas, ordem)
   return respostaXlsx(`${prefixo}-${sufixo}${evento.slug || id.slice(0, 8)}`, bytes)
 }
