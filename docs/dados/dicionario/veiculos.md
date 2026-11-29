@@ -161,6 +161,8 @@ Veículo da frota da entidade (próprio ou alugado): placa, RENAVAM, documentos,
 | `manutencao_desde` | timestamp with time zone | sim |  |  |  |  |
 | `inativo_desde` | timestamp with time zone | sim |  |  |  |  |
 | `checklist_pedido_em` | timestamp with time zone | sim |  |  | nenhum | Carro de uso dedicado: quando o checklist foi pedido ao condutor pelo Telegram pela última vez (tick diário de veículos); o lembrete se repete a cada 3 dias enquanto o checklist estiver no prazo ou vencido. |
+| `licenciamento_vencimento` | date | sim |  |  | nenhum | Prazo do licenciamento anual (CRLV) do veículo, pelo calendário do DETRAN. |
+| `ipva_vencimento` | date | sim |  |  | nenhum | Vencimento do IPVA do veículo (cota única ou a próxima parcela). |
 
 Únicas: `UNIQUE (bubble_id)`
 

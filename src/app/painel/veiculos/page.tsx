@@ -122,6 +122,12 @@ export default async function VeiculosPage({
       texto: `CNH de ${c.usuarioNome ?? "condutor"} ${c.cnh_validade && c.cnh_validade < hoje ? "vencida" : "vence"} em ${formatarData(c.cnh_validade)}`,
       href: "/painel/veiculos/condutores",
     })),
+    ...resumo.obrigacoesVencendo.map((o) => ({
+      chave: `${o.tipo}-${o.id}`,
+      texto: `${o.tipo === "ipva" ? "IPVA" : "Licenciamento"} do veículo ${o.placa ?? ""} ${o.vencimento < hoje ? "venceu" : "vence"} em ${formatarData(o.vencimento)}`,
+      href: `/painel/veiculos/${o.id}`,
+      grave: o.vencimento < hoje,
+    })),
     ...resumo.segurosVencendo.map((s) => ({
       chave: `seguro-${s.id}`,
       texto: `Seguro do veículo ${s.placa ?? ""} ${s.vencimento < hoje ? "venceu" : "vence"} em ${formatarData(s.vencimento)}`,

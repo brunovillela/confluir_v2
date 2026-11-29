@@ -155,6 +155,16 @@ export default async function VeiculoPage({
     ? (movimentacoes.find((m) => m.id === veiculo.movimentacaoAbertaId) ?? null)
     : null
   const diasSeguro = diasAte(veiculo.seguro_vencimento)
+  // Licenciamento e IPVA: só do carro próprio — o de locação é da locadora.
+  const proprio = !veiculo.contrato_aluguel_id && !veiculo.eh_alugado
+  const obrigacoes = (
+    [
+      ["Licenciamento", veiculo.licenciamento_vencimento],
+      ["IPVA", veiculo.ipva_vencimento],
+    ] as const
+  )
+    .map(([nome, data]) => ({ nome, data, dias: diasAte(data) }))
+    .filter((o) => proprio && o.data && o.dias !== null && o.dias <= 30)
   const diasContrato = diasAte(veiculo.contrato?.vigencia_termino ?? null)
   const diasPrevisao = diasAte(movimentacaoAberta?.previsao_retorno ?? null)
 
@@ -297,6 +307,19 @@ export default async function VeiculoPage({
           </AlertDescription>
         </Alert>
       )}
+      {!veiculo.inativo &&
+        obrigacoes.map((o) => (
+          <Alert key={o.nome} variant={o.dias! < 0 ? "destructive" : "warning"}>
+            <AlertDescription>
+              {o.dias! < 0
+                ? `${o.nome} vencido há ${Math.abs(o.dias!)} ${Math.abs(o.dias!) === 1 ? "dia" : "dias"} (${formatarData(o.data)})${o.nome === "Licenciamento" ? " — o carro pode ser retido na fiscalização" : " — corre multa e juros, e trava o licenciamento"}.`
+                : o.dias === 0
+                  ? `${o.nome} vence hoje.`
+                  : `${o.nome} vence em ${o.dias} ${o.dias === 1 ? "dia" : "dias"} (${formatarData(o.data)}).`}{" "}
+              Pago, atualize a data em Editar cadastro.
+            </AlertDescription>
+          </Alert>
+        ))}
       {!veiculo.inativo && !veiculo.seguro_vencimento && (
         <Alert variant="info">
           <AlertDescription>
@@ -461,6 +484,26 @@ export default async function VeiculoPage({
                 veiculo.seguro_vencimento
                   ? formatarData(veiculo.seguro_vencimento)
                   : null
+              }
+            />
+            <Linha
+              rotulo="Licenciamento até"
+              valor={
+                veiculo.licenciamento_vencimento
+                  ? formatarData(veiculo.licenciamento_vencimento)
+                  : proprio
+                    ? null
+                    : "com a locadora"
+              }
+            />
+            <Linha
+              rotulo="IPVA vence em"
+              valor={
+                veiculo.ipva_vencimento
+                  ? formatarData(veiculo.ipva_vencimento)
+                  : proprio
+                    ? null
+                    : "com a locadora"
               }
             />
             <Linha

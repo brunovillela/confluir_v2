@@ -146,6 +146,35 @@ async function seguros(f: Fonte): Promise<ItemVencimento[]> {
     .filter((i): i is ItemVencimento => i !== null)
 }
 
+/** Licenciamento e IPVA dos carros próprios (o de locação é da locadora). */
+async function licenciamentoIpva(f: Fonte): Promise<ItemVencimento[]> {
+  const limite = somarDias(f.hoje, 30)
+  const { data } = await f.svc
+    .from("veiculos")
+    .select("id, placa, marca_modelo, licenciamento_vencimento, ipva_vencimento, eh_alugado")
+    .eq("emp_proprietaria_id", f.tenantId)
+    .not("inativo", "is", true)
+    .is("contrato_aluguel_id", null)
+    .or(`licenciamento_vencimento.lte.${limite},ipva_vencimento.lte.${limite}`)
+    .limit(100)
+  const itens: ItemVencimento[] = []
+  for (const v of data ?? []) {
+    if (v.eh_alugado === true) continue
+    const carro = `${texto(v.placa) ?? ""} ${texto(v.marca_modelo) ?? ""}`.trim()
+    const lic = texto(v.licenciamento_vencimento)
+    const ipva = texto(v.ipva_vencimento)
+    if (lic && lic <= limite) {
+      const i = item(`Licenciamento de ${carro}`, lic, `/painel/veiculos/${v.id}`, f.hoje)
+      if (i) itens.push(i)
+    }
+    if (ipva && ipva <= limite) {
+      const i = item(`IPVA de ${carro}`, ipva, `/painel/veiculos/${v.id}`, f.hoje)
+      if (i) itens.push(i)
+    }
+  }
+  return itens.sort((a, b) => a.data.localeCompare(b.data))
+}
+
 async function locacoes(f: Fonte): Promise<ItemVencimento[]> {
   const { data } = await f.svc
     .from("veiculo_contratos_aluguel")
@@ -691,6 +720,7 @@ export async function vencimentosDoTenant(tenantId: string): Promise<GrupoVencim
     { chave: "acordos", titulo: "Acordos coletivos (vigência)", permissao: { chave: "acordos_coletivos", alternativas: [] }, itens: await seguro(() => acordos(f)) },
     { chave: "cnh", titulo: "CNH dos condutores", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => cnh(f)) },
     { chave: "seguros", titulo: "Seguro dos veículos", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => seguros(f)) },
+    { chave: "licenciamento_ipva", titulo: "Licenciamento e IPVA dos veículos", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => licenciamentoIpva(f)) },
     { chave: "locacoes", titulo: "Locação de veículos", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => locacoes(f)) },
     { chave: "locacao_cobrancas", titulo: "Contratos de aluguel: cobranças e uso", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => cobrancasLocacao(f)) },
     { chave: "apontamentos", titulo: "Apontamentos de checklist", permissao: { chave: "veiculos_gestao", alternativas: [] }, itens: await seguro(() => apontamentosChecklist(f)) },

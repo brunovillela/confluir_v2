@@ -13,9 +13,11 @@ O módulo **Veículos** cuida da frota da entidade: os veículos e suas fichas, 
     exige <RequerPermissao>Gestão de veículos</RequerPermissao>. Em **Novo
     veículo**, só a **placa** e a **marca e modelo** são obrigatórias; os demais
     campos são cor, combustível, lotação (sede), Renavam, anos de fabricação e
-    do modelo, vencimento do seguro e contrato de aluguel. O veículo passa a
-    constar como **Alugado** quando tem um contrato vinculado; sem contrato, é
-    **Próprio**.
+    do modelo, vencimento do seguro, prazo do **licenciamento** (CRLV),
+    vencimento do **IPVA** e contrato de aluguel. O veículo passa a constar como
+    **Alugado** quando tem um contrato vinculado; sem contrato, é **Próprio**.
+    Licenciamento e IPVA só avisam no carro próprio — o de locação é pago pela
+    locadora. Pago o do ano, informe a data do ano seguinte.
   </Passo>
   <Passo titulo="Agendamentos">
     A solicitação de um veículo pelo condutor, feita no **painel inicial**.
@@ -85,7 +87,8 @@ sempre: basta ter uma movimentação mais recente.
 
 <Aviso tipo="atencao" titulo="Alertas do painel (só para a gestão)">
   O bloco **Alertas** aparece só para quem tem **Gestão de veículos**. Ele mostra
-  **CNH** de condutor e **seguro** de veículo vencidos ou a vencer em 30 dias,
+  **CNH** de condutor, **seguro**, **licenciamento** e **IPVA** de veículo
+  vencidos ou a vencer em 30 dias,
   **contrato de aluguel** terminando em 30 dias, preventivas vencidas ou se
   aproximando, **apontamentos do checklist** sem manutenção e as pendências da
   locação (contrato vencido, período sem cobrança, cobrança sem fatura, uso não
@@ -110,8 +113,8 @@ Abrir um veículo mostra a **visão geral** dele, nesta ordem:
   </Passo>
   <Passo titulo="Avisos">
     Veículo fora (com quem, destino e previsão de retorno — em destaque se a
-    previsão já venceu), seguro vencido ou vencendo em 30 dias, seguro sem
-    vencimento cadastrado, contrato de aluguel terminando, checklist,
+    previsão já venceu), seguro, licenciamento e IPVA vencidos ou vencendo em
+    30 dias, seguro sem vencimento cadastrado, contrato de aluguel terminando, checklist,
     **Apontamentos do checklist** e preventivas vencidas.
   </Passo>
   <Passo titulo="Indicadores de uso">

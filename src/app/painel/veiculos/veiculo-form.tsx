@@ -25,6 +25,8 @@ export type VeiculoFormDados = {
   ano_modelo?: string | null
   eh_alugado?: boolean
   seguro_vencimento?: string | null
+  licenciamento_vencimento?: string | null
+  ipva_vencimento?: string | null
 }
 
 export function VeiculoForm({
@@ -159,6 +161,29 @@ export function VeiculoForm({
             defaultValue={dados?.seguro_vencimento ?? ""}
             className="[color-scheme:light] dark:[color-scheme:dark]"
           />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="licenciamento_vencimento">Prazo do licenciamento (CRLV)</Label>
+          <Input
+            id="licenciamento_vencimento"
+            name="licenciamento_vencimento"
+            type="date"
+            defaultValue={dados?.licenciamento_vencimento ?? ""}
+            className="[color-scheme:light] dark:[color-scheme:dark]"
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ipva_vencimento">Vencimento do IPVA</Label>
+          <Input
+            id="ipva_vencimento"
+            name="ipva_vencimento"
+            type="date"
+            defaultValue={dados?.ipva_vencimento ?? ""}
+            className="[color-scheme:light] dark:[color-scheme:dark]"
+          />
+          <p className="text-muted-foreground text-xs">
+            Cota única ou a próxima parcela. Pago, informe a data do ano seguinte. Carro de locação: quem paga é a locadora — sem aviso.
+          </p>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="contrato_aluguel_id">Contrato de aluguel</Label>

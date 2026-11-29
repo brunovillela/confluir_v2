@@ -31,6 +31,8 @@ function lerDadosVeiculo(formData: FormData) {
     ano_fabricacao: anoParaData(texto(formData, "ano_fabricacao")),
     ano_modelo: anoParaData(texto(formData, "ano_modelo")),
     seguro_vencimento: dataISO(texto(formData, "seguro_vencimento")),
+    licenciamento_vencimento: dataISO(texto(formData, "licenciamento_vencimento")),
+    ipva_vencimento: dataISO(texto(formData, "ipva_vencimento")),
     contrato_aluguel_id: texto(formData, "contrato_aluguel_id") || null,
   }
 }

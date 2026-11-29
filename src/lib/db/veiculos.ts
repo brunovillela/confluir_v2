@@ -335,6 +335,8 @@ export type VeiculoDetalhe = VeiculoLinha & {
   ano_modelo: string | null
   seguro_vencimento: string | null
   seguro_apolice_url: string | null
+  licenciamento_vencimento: string | null
+  ipva_vencimento: string | null
   crlv_urls: string[]
   crv_transferencia_url: string | null
   contrato_aluguel_id: string | null
@@ -376,6 +378,8 @@ export async function buscarVeiculo(
     ano_modelo: texto(v.ano_modelo),
     seguro_vencimento: texto(v.seguro_vencimento),
     seguro_apolice_url: texto(v.seguro_apolice_url),
+    licenciamento_vencimento: texto(v.licenciamento_vencimento),
+    ipva_vencimento: texto(v.ipva_vencimento),
     crlv_urls: listaJsonb(v.crlv),
     crv_transferencia_url: texto(v.crv_transferencia_url),
     contrato_aluguel_id: contratoId,
@@ -395,6 +399,8 @@ export type DadosVeiculo = {
   ano_modelo: string | null
   eh_alugado: boolean
   seguro_vencimento: string | null
+  licenciamento_vencimento?: string | null
+  ipva_vencimento?: string | null
   contrato_aluguel_id: string | null
 }
 
@@ -418,6 +424,8 @@ export async function criarVeiculo(
       ano_modelo: dados.ano_modelo,
       eh_alugado: dados.eh_alugado,
       seguro_vencimento: dados.seguro_vencimento,
+      licenciamento_vencimento: dados.licenciamento_vencimento ?? null,
+      ipva_vencimento: dados.ipva_vencimento ?? null,
       contrato_aluguel_id: dados.contrato_aluguel_id,
       inativo: false,
       manutencao: false,
@@ -490,6 +498,8 @@ export async function atualizarVeiculo(
   if (dados.ano_modelo !== undefined) mudancas.ano_modelo = dados.ano_modelo
   if (dados.eh_alugado !== undefined) mudancas.eh_alugado = dados.eh_alugado
   if (dados.seguro_vencimento !== undefined) mudancas.seguro_vencimento = dados.seguro_vencimento
+  if (dados.licenciamento_vencimento !== undefined) mudancas.licenciamento_vencimento = dados.licenciamento_vencimento
+  if (dados.ipva_vencimento !== undefined) mudancas.ipva_vencimento = dados.ipva_vencimento
   if (dados.contrato_aluguel_id !== undefined) mudancas.contrato_aluguel_id = dados.contrato_aluguel_id
   if (dados.inativo !== undefined) {
     mudancas.inativo = dados.inativo
@@ -4451,6 +4461,8 @@ export type ResumoVeiculos = {
   cobrancasPendentes: number | null
   cnhsVencendo: Condutor[]
   segurosVencendo: { id: string; placa: string | null; vencimento: string }[]
+  /** Licenciamento e IPVA dos carros próprios (o de locação é da locadora). */
+  obrigacoesVencendo: { id: string; placa: string | null; tipo: "licenciamento" | "ipva"; vencimento: string }[]
   contratosVencendo: ContratoLinha[]
   emManutencao: number
   /** false = rodar supabase/veiculos.sql. */
@@ -4487,11 +4499,10 @@ export async function resumoVeiculos(): Promise<ResumoVeiculos> {
         .eq("cobranca_situacao", "pendente"),
       admin
         .from("veiculos")
-        .select("id, placa, seguro_vencimento")
+        .select("id, placa, seguro_vencimento, licenciamento_vencimento, ipva_vencimento, contrato_aluguel_id, eh_alugado")
         .eq("emp_proprietaria_id", await tenantAtual())
         .eq("inativo", false)
-        .not("seguro_vencimento", "is", null)
-        .lte("seguro_vencimento", em30dias),
+        .or(`seguro_vencimento.lte.${em30dias},licenciamento_vencimento.lte.${em30dias},ipva_vencimento.lte.${em30dias}`),
       listarCondutores(),
       listarContratos({ situacao: "vigentes" }),
     ])
@@ -4526,13 +4537,22 @@ export async function resumoVeiculos(): Promise<ResumoVeiculos> {
       : (solicitacoes.count ?? null),
     cobrancasPendentes: cobrancas.error ? null : (cobrancas.count ?? null),
     cnhsVencendo,
-    segurosVencendo: ((seguros.data ?? []) as Record<string, unknown>[]).map(
-      (v) => ({
+    segurosVencendo: ((seguros.data ?? []) as Record<string, unknown>[])
+      .filter((v) => v.seguro_vencimento && String(v.seguro_vencimento) <= em30dias)
+      .map((v) => ({
         id: String(v.id),
         placa: texto(v.placa),
         vencimento: String(v.seguro_vencimento),
-      })
-    ),
+      })),
+    obrigacoesVencendo: ((seguros.data ?? []) as Record<string, unknown>[])
+      .filter((v) => !v.contrato_aluguel_id && v.eh_alugado !== true)
+      .flatMap((v) =>
+        (["licenciamento", "ipva"] as const)
+          .map((tipo) => ({ tipo, data: texto(v[`${tipo}_vencimento`]) }))
+          .filter((o) => o.data !== null && o.data <= em30dias)
+          .map((o) => ({ id: String(v.id), placa: texto(v.placa), tipo: o.tipo, vencimento: o.data! }))
+      )
+      .sort((a, b) => a.vencimento.localeCompare(b.vencimento)),
     contratosVencendo,
     emManutencao: manutencao.count ?? 0,
     disponivel: condutoresRes.disponivel && ultimas !== null,

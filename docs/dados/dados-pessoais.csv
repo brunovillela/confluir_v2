@@ -1510,6 +1510,8 @@ modulo,tabela,coluna,categoria,titulares,descricao
 "veiculos","veiculos","","identificacao","condutores","Veículo da frota da entidade (próprio ou alugado): placa, RENAVAM, documentos, seguro, situação e condutor dedicado. Migrado do Bubble; tela Veículos."
 "veiculos","veiculos","condutor","identificacao","condutores","Nome do condutor dedicado (texto do Bubble)."
 "veiculos","veiculos","checklist_pedido_em","nenhum","condutores","Carro de uso dedicado: quando o checklist foi pedido ao condutor pelo Telegram pela última vez (tick diário de veículos); o lembrete se repete a cada 3 dias enquanto o checklist estiver no prazo ou vencido."
+"veiculos","veiculos","licenciamento_vencimento","nenhum","condutores","Prazo do licenciamento anual (CRLV) do veículo, pelo calendário do DETRAN."
+"veiculos","veiculos","ipva_vencimento","nenhum","condutores","Vencimento do IPVA do veículo (cota única ou a próxima parcela)."
 "veiculos","veiculos_abastecimentos","","identificacao","condutores","Espelho de ""Veículos Abastecimentos"" do Bubble"
 "veiculos","veiculos_abastecimentos","condutor_informado","identificacao","condutores","Nome do motorista como veio no relatório, quando não foi identificado entre os condutores."
 "veiculos","veiculos_abastecimentos","comprovante_url","nenhum","condutores","Caminho do cupom/nota do abastecimento no bucket 'veiculos' (mandado pelo bot do Telegram)."
