@@ -5,6 +5,7 @@ import {
   Car,
   CalendarClock,
   CalendarDays,
+  Calculator,
   ClipboardCheck,
   FileWarning,
   Fuel,
@@ -186,6 +187,12 @@ export default async function VeiculosPage({
       descricao: "A semana de cada carro: quem está com ele e quem reservou",
       href: "/painel/veiculos/agenda",
       icone: CalendarDays,
+    },
+    gestor && {
+      titulo: "Custos da frota",
+      descricao: "Combustível, manutenção e locação: o custo por km de cada carro",
+      href: "/painel/veiculos/custos",
+      icone: Calculator,
     },
     gestor && {
       titulo: "Abastecimentos",

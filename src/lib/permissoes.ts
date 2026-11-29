@@ -410,6 +410,14 @@ export const MODULOS: Modulo[] = [
     oculto: true,
   },
   {
+    titulo: "Custos da frota",
+    href: "/painel/veiculos/custos",
+    icone: "Car",
+    descricao: "Combustível, manutenção e locação: o custo por km de cada carro",
+    chave: "veiculos_gestao",
+    oculto: true,
+  },
+  {
     titulo: "Agenda da frota",
     href: "/painel/veiculos/agenda",
     icone: "Car",

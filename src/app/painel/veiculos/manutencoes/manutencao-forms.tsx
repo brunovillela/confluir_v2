@@ -66,6 +66,7 @@ export function ManutencaoForm({
   veiculoFixo,
   tipoInicial,
   apontamentoId,
+  planoInicial,
 }: {
   veiculos: VeiculoOpcao[]
   fornecedores: EmpresaOpcao[]
@@ -76,6 +77,8 @@ export function ManutencaoForm({
   /** Aberta a partir de um apontamento do checklist: corretiva, já vinculada. */
   tipoInicial?: "preventiva" | "corretiva"
   apontamentoId?: string
+  /** Programação que a manutenção cumpre (vindo do aviso da preventiva). */
+  planoInicial?: string
 }) {
   const [estado, formAction, pendente] = useActionState(salvarManutencao, {})
   const envio1 = useEnvioFormulario(formAction, estado)
@@ -84,7 +87,9 @@ export function ManutencaoForm({
   )
   const [tipo, setTipo] = useState(inicial?.tipo ?? tipoInicial ?? "preventiva")
   const [compraId, setCompraId] = useState(inicial?.compra_id ?? "")
-  const [descricao, setDescricao] = useState(inicial?.descricao ?? "")
+  const [descricao, setDescricao] = useState(
+    inicial?.descricao ?? planos.find((p) => p.id === planoInicial)?.descricao ?? "",
+  )
   const [data, setData] = useState(inicial?.realizada_em ?? "")
   const compra = compras.find((c) => c.id === compraId) ?? null
 
@@ -223,7 +228,7 @@ export function ManutencaoForm({
             id="plano_id"
             name="plano_id"
             className={SELECT}
-            defaultValue={inicial?.plano_id ?? ""}
+            defaultValue={inicial?.plano_id ?? planoInicial ?? ""}
           >
             <option value="">Nenhuma / avulsa</option>
             {planosDoVeiculo.map((p) => (

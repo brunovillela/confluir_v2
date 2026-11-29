@@ -32,7 +32,10 @@ export function AlertaManutencao({
 }) {
   const vencidas = planos.filter((p) => p.vencido)
   const proximas = planos.filter((p) => p.proximo)
-  const href = `/painel/veiculos/manutencoes/nova?veiculo=${veiculoId}`
+  // Registrar a partir do aviso já traz a programação: sem ela escolhida, o
+  // contador não zera e o aviso continua.
+  const hrefDoPlano = (p: SituacaoPlano) =>
+    `/painel/veiculos/manutencoes/nova?veiculo=${veiculoId}&tipo=preventiva&plano=${p.plano.id}`
 
   if (planos.length === 0) {
     if (!podeRegistrar) return null
@@ -62,14 +65,28 @@ export function AlertaManutencao({
     )
   }
 
-  const botao = podeRegistrar && (
-    <Button asChild size="sm" variant="outline">
-      <Link href={href}>
-        <Wrench />
-        Registrar
-      </Link>
-    </Button>
-  )
+  const emAlerta = [...vencidas, ...proximas]
+  const botao =
+    podeRegistrar &&
+    (emAlerta.length === 1 ? (
+      <Button asChild size="sm" variant="outline">
+        <Link href={hrefDoPlano(emAlerta[0])}>
+          <Wrench />
+          Registrar
+        </Link>
+      </Button>
+    ) : (
+      <span className="flex flex-wrap gap-2">
+        {emAlerta.map((p) => (
+          <Button key={p.plano.id} asChild size="sm" variant="outline">
+            <Link href={hrefDoPlano(p)} title={`Registrar: ${p.plano.descricao}`}>
+              <Wrench />
+              <span className="max-w-40 truncate">{p.plano.descricao}</span>
+            </Link>
+          </Button>
+        ))}
+      </span>
+    ))
 
   return (
     <Alert variant={vencidas.length > 0 ? "destructive" : "warning"}>

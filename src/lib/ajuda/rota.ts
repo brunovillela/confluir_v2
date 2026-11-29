@@ -153,6 +153,7 @@ const EXTRAS: Record<string, string> = {
   "/painel/veiculos/contratos": "/painel/ajuda/veiculos/infracoes",
   "/painel/veiculos/:id/movimentacao": "/painel/ajuda/veiculos/agendamentos",
   "/painel/veiculos/agenda": "/painel/ajuda/veiculos/agendamentos",
+  "/painel/veiculos/custos": "/painel/ajuda/veiculos",
   "/painel/veiculos/:id/manutencoes": "/painel/ajuda/veiculos/manutencoes",
   "/painel/veiculos/:id/checklist": "/painel/ajuda/veiculos/checklist",
   "/painel/veiculos/:id/abastecimentos": "/painel/ajuda/veiculos/abastecimentos",
