@@ -1,5 +1,6 @@
 "use client"
 
+import { TIPOS_INFRACAO } from "@/lib/veiculos-constantes"
 import { useActionState, useRef, useState } from "react"
 import {
   ArrowLeftRight,
@@ -396,11 +397,16 @@ export function GerarOrdemAluguelForm({
   contratoId,
   valorPadrao,
   sugestao,
+  veiculosDoContrato = [],
+  condutores = [],
 }: {
   contratoId: string
   valorPadrao: string
   /** Próxima cobrança de locação já calculada (período, valor, vencimento). */
   sugestao?: SugestaoCobranca | null
+  /** Carros do contrato agora e condutores aptos — para a multa virar infração. */
+  veiculosDoContrato?: { id: string; rotulo: string }[]
+  condutores?: { id: string; rotulo: string }[]
 }) {
   const valorSugerido = sugestao?.valor != null ? valorBR(sugestao.valor) : valorPadrao
   const [estado, formAction, pendente] = useActionState(
@@ -421,6 +427,8 @@ export function GerarOrdemAluguelForm({
   // A fatura manda no valor; o boleto lido depois só completa o que faltou.
   const valorDaFatura = useRef(false)
   const [categoria, setCategoria] = useState<CategoriaLocacao>("locacao")
+  const [comInfracao, setComInfracao] = useState(true)
+  const [semIndicacao, setSemIndicacao] = useState(false)
 
   /**
    * A sugestão (valor mensal, período e vencimento) só serve à locação: TAG,
@@ -584,6 +592,108 @@ export function GerarOrdemAluguelForm({
               • {a}
             </p>
           ))}
+        </div>
+      )}
+      {categoria === "infracao" && (
+        <div className="grid gap-2 rounded-md border p-3">
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="registrar_infracao"
+              checked={comInfracao}
+              onChange={(e) => setComInfracao(e.target.checked)}
+              className="mt-0.5 size-4"
+            />
+            <span>
+              <strong>Registrar também a infração</strong> — com o condutor que estava com o carro no dia
+              (pelo histórico de uso), que é avisado para justificar. A infração já nasce ligada a esta
+              cobrança, sem gerar outra ordem.
+            </span>
+          </label>
+          {comInfracao && (
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor={`inf-veiculo-${contratoId}`}>Veículo *</Label>
+                <select
+                  id={`inf-veiculo-${contratoId}`}
+                  name="infracao_veiculo_id"
+                  required
+                  defaultValue={veiculosDoContrato.length === 1 ? veiculosDoContrato[0].id : ""}
+                  className={`${SELECT} h-8`}
+                >
+                  <option value="" disabled>Escolha</option>
+                  {veiculosDoContrato.map((v) => (
+                    <option key={v.id} value={v.id}>{v.rotulo}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor={`inf-data-${contratoId}`}>Data da infração *</Label>
+                <Input
+                  id={`inf-data-${contratoId}`}
+                  name="infracao_data"
+                  type="date"
+                  required
+                  className="h-8 text-sm [color-scheme:light] dark:[color-scheme:dark]"
+                />
+              </div>
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor={`inf-condutor-${contratoId}`}>Condutor</Label>
+                <select id={`inf-condutor-${contratoId}`} name="infracao_condutor_id" defaultValue="" className={`${SELECT} h-8`}>
+                  <option value="">Quem estava com o carro no dia</option>
+                  {condutores.map((c) => (
+                    <option key={c.id} value={c.id}>{c.rotulo}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor={`inf-tipo-${contratoId}`}>Gravidade *</Label>
+                <select id={`inf-tipo-${contratoId}`} name="infracao_tipo" required defaultValue="" className={`${SELECT} h-8`}>
+                  <option value="" disabled>Escolha</option>
+                  {TIPOS_INFRACAO.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor={`inf-orgao-${contratoId}`}>Órgão autuador *</Label>
+                <Input id={`inf-orgao-${contratoId}`} name="infracao_orgao" required placeholder="DETRAN, PRF…" className="h-8 text-sm" />
+              </div>
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor={`inf-auto-${contratoId}`}>Nº do auto</Label>
+                <Input id={`inf-auto-${contratoId}`} name="infracao_auto" className="h-8 text-sm" />
+              </div>
+              <div className="grid gap-1 sm:col-span-2">
+                <Label className="text-xs" htmlFor={`inf-desc-${contratoId}`}>Descrição da infração *</Label>
+                <Input id={`inf-desc-${contratoId}`} name="infracao_descricao" required placeholder="Excesso de velocidade…" className="h-8 text-sm" />
+              </div>
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor={`inf-local-${contratoId}`}>Local</Label>
+                <Input id={`inf-local-${contratoId}`} name="infracao_local" className="h-8 text-sm" />
+              </div>
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor={`inf-prazo-${contratoId}`}>Indicar o condutor até *</Label>
+                <Input
+                  id={`inf-prazo-${contratoId}`}
+                  name="indicacao_prazo"
+                  type="date"
+                  required={!semIndicacao}
+                  disabled={semIndicacao}
+                  className="h-8 text-sm [color-scheme:light] dark:[color-scheme:dark]"
+                />
+                <label className="flex items-start gap-1.5 text-xs">
+                  <input
+                    type="checkbox"
+                    name="indicacao_nao_se_aplica"
+                    checked={semIndicacao}
+                    onChange={(e) => setSemIndicacao(e.target.checked)}
+                    className="mt-0.5 size-3.5"
+                  />
+                  <span>Não se aplica (a locadora já indicou, ou a multa é do proprietário)</span>
+                </label>
+              </div>
+            </div>
+          )}
         </div>
       )}
       <div className="grid gap-2 sm:grid-cols-2">

@@ -444,6 +444,10 @@ export default async function ContratoPage({
                 contratoId={contrato.id}
                 valorPadrao={valorMensalTexto}
                 sugestao={proximaCobrancaLocacao(contrato, contrato.ordens)}
+                veiculosDoContrato={contrato.veiculos
+                  .filter((v) => v.atual)
+                  .map((v) => ({ id: v.id, rotulo: `${v.placa ?? "s/ placa"} — ${v.marca_modelo ?? ""}` }))}
+                condutores={condutores}
               />
             )}
           </CardContent>

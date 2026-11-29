@@ -6,6 +6,9 @@ import { redirect } from "next/navigation"
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import {
+  condutorDoDia,
+  criarInfracao,
+  obterEmailsCopiaInfracoes,
   criarContrato,
   desvincularVeiculoDoContrato,
   editarContrato,
@@ -131,7 +134,7 @@ export async function gerarOrdemAluguelAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_gestao")
   const id = texto(formData, "contrato_id")
   const de = dataISO(texto(formData, "periodo_inicio"))
   const ate = dataISO(texto(formData, "periodo_fim"))
@@ -143,7 +146,58 @@ export async function gerarOrdemAluguelAction(
     return { erro: "Informe o valor da cobrança." }
 
   const br = (iso: string) => iso.split("-").reverse().join("/")
-  const { erro } = await gerarOrdemAluguel(id, {
+  const categoria = lerCategoria(texto(formData, "categoria"))
+
+  // Multa que chega pela locadora: registra também a infração, com o condutor
+  // do dia (histórico de uso) — conferida antes de gerar a cobrança.
+  const comInfracao = categoria === "infracao" && formData.get("registrar_infracao") === "on"
+  let infracao: Parameters<typeof criarInfracao>[0] | null = null
+  if (comInfracao) {
+    const veiculoId = texto(formData, "infracao_veiculo_id")
+    const dataInf = dataISO(texto(formData, "infracao_data"))
+    const tipo = texto(formData, "infracao_tipo")
+    const orgao = texto(formData, "infracao_orgao")
+    const descricao = texto(formData, "infracao_descricao")
+    const naoSeAplica = formData.get("indicacao_nao_se_aplica") === "on"
+    const prazo = dataISO(texto(formData, "indicacao_prazo"))
+    if (!veiculoId) return { erro: "Infração: escolha o veículo da multa." }
+    if (!dataInf) return { erro: "Infração: informe a data da infração." }
+    if (!tipo) return { erro: "Infração: informe a gravidade." }
+    if (!orgao) return { erro: "Infração: informe o órgão autuador." }
+    if (!descricao) return { erro: "Infração: descreva a infração." }
+    if (!naoSeAplica && !prazo) {
+      return { erro: "Infração: informe até quando indicar o condutor ao órgão — ou marque que não se aplica." }
+    }
+    let condutorId = texto(formData, "infracao_condutor_id")
+    if (!condutorId) {
+      const doDia = await condutorDoDia(veiculoId, dataInf)
+      if (!doDia.condutorId) {
+        return {
+          erro: `Infração: ninguém registrou saída com este carro em ${br(dataInf)}. Escolha o condutor — ou desmarque "registrar também a infração".`,
+        }
+      }
+      condutorId = doDia.condutorId
+    }
+    const copia = await obterEmailsCopiaInfracoes()
+    infracao = {
+      veiculo_id: veiculoId,
+      condutor_usuario_id: condutorId,
+      infracao_data: dataInf,
+      infracao_tipo: tipo,
+      orgao_autuador: orgao,
+      auto_de: texto(formData, "infracao_auto") || null,
+      descricao,
+      local: texto(formData, "infracao_local") || null,
+      custo: valor,
+      arquivo_notificacao_url: null,
+      registrado_por_id: sessao.usuario.id,
+      emails_copia: copia.emails,
+      indicacao_prazo: naoSeAplica ? null : prazo,
+      indicacaoNaoSeAplica: naoSeAplica,
+    }
+  }
+
+  const { erro, id: ordemId } = await gerarOrdemAluguel(id, {
     periodo: `${br(de)} a ${br(ate)}`,
     valor,
     vencimento: dataISO(texto(formData, "vencimento")),
@@ -151,9 +205,19 @@ export async function gerarOrdemAluguelAction(
     boleto: arquivo(formData, "boleto"),
     linhaDigitavel:
       texto(formData, "linha_digitavel").replace(/\D/g, "") || null,
-    categoria: lerCategoria(texto(formData, "categoria")),
+    categoria,
   })
   if (erro) return { erro }
+  if (infracao) {
+    // A ordem da cobrança é a que paga a multa: a infração nasce ligada a ela.
+    const r = await criarInfracao({ ...infracao, ordem_pagamento_id: ordemId ?? null })
+    revalidatePath("/painel/veiculos/infracoes")
+    revalidatePath(`/painel/veiculos/contratos/${id}`)
+    if (r.erro) {
+      return { erro: `A cobrança foi gerada, mas a infração não foi registrada: ${r.erro}. Registre-a em Veículos → Infrações.` }
+    }
+    redirect(`/painel/veiculos/infracoes/${r.id}?salvo=1`)
+  }
   revalidatePath(`/painel/veiculos/contratos/${id}`)
   redirect(`/painel/veiculos/contratos/${id}?salvo=1`)
 }

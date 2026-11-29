@@ -2749,6 +2749,8 @@ export type NovaInfracao = {
   /** Data limite para indicar o condutor; nula com `indicacaoNaoSeAplica`. */
   indicacao_prazo: string | null
   indicacaoNaoSeAplica: boolean
+  /** Ordem que já paga a multa (a cobrança da locadora): não gera outra. */
+  ordem_pagamento_id?: string | null
 }
 
 // ── Aviso de infração por e-mail ────────────────────────────────────────────
@@ -2952,6 +2954,7 @@ export async function criarInfracao(
       indicacao_prazo: nova.indicacaoNaoSeAplica ? null : nova.indicacao_prazo,
       indicacao_situacao: nova.indicacaoNaoSeAplica ? "nao_se_aplica" : nova.indicacao_prazo ? "pendente" : null,
       ...(nova.indicacaoNaoSeAplica ? { indicacao_em: hojeSP(), indicacao_por_id: nova.registrado_por_id } : {}),
+      ...(nova.ordem_pagamento_id ? { ordem_pagamento_id: nova.ordem_pagamento_id } : {}),
     })
     .select("id")
     .single()
@@ -4218,7 +4221,7 @@ export async function gerarOrdemAluguel(
     /** Padrão: locação (mensalidade/diárias). */
     categoria?: CategoriaLocacao
   }
-): Promise<{ erro?: string }> {
+): Promise<{ erro?: string; id?: string }> {
   const contrato = await buscarContrato(contratoId)
   if (!contrato) return { erro: "Contrato não encontrado." }
   if (contrato.finalizado) return { erro: "O contrato está finalizado." }
@@ -4347,7 +4350,40 @@ export async function gerarOrdemAluguel(
     return { erro: "Esta cobrança acabou de ser gerada (clique duplo ou outra pessoa ao mesmo tempo) — ela já está na lista." }
   }
   await registrarEvento(String(criada.id), "criada", await usuarioDaTrilha(), `${rotuloCategoria(categoria)}: cobrança do período ${dados.periodo} do contrato de locação.`)
-  return {}
+  return { id: minha.id }
+}
+
+/**
+ * Quem estava com o carro no dia (29/11/2026) — para a multa que chega pela
+ * locadora virar infração do condutor certo: a saída que cobre a data (saiu
+ * até o dia e voltou no dia ou depois, ou ainda não voltou); sem saída, o
+ * condutor dedicado do contrato de locação do carro.
+ */
+export async function condutorDoDia(
+  veiculoId: string,
+  data: string
+): Promise<{ condutorId: string | null; origem: "uso" | "dedicado" | null }> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data: usos } = await admin
+    .from("veiculos_disponibilidade")
+    .select("condutor_id, data_retirada, data_devolucao")
+    .eq("emp_proprietaria_id", emp)
+    .eq("veiculo_id", veiculoId)
+    .lte("data_retirada", data)
+    .order("data_retirada", { ascending: false })
+    .limit(5)
+  const uso = (usos ?? []).find(
+    (u) => u.condutor_id && (!u.data_devolucao || String(u.data_devolucao).slice(0, 10) >= data)
+  )
+  if (uso) return { condutorId: String(uso.condutor_id), origem: "uso" }
+  const { data: carro } = await admin.from("veiculos").select("contrato_aluguel_id").eq("id", veiculoId).maybeSingle()
+  const contrato = texto(carro?.contrato_aluguel_id)
+  if (contrato) {
+    const u = (await usoDosContratos([contrato])).get(contrato)
+    if (u?.usoLocacao === "dedicado" && u.condutorDedicadoId) return { condutorId: u.condutorDedicadoId, origem: "dedicado" }
+  }
+  return { condutorId: null, origem: null }
 }
 
 // ── Alertas da locação (painel de Veículos) ─────────────────────────────────
