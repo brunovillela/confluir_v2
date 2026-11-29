@@ -31,7 +31,7 @@ import {
 import { hojeSP } from "@/lib/db/comum"
 import { comPessoasAtuais } from "@/lib/db/opcoes-pessoas"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
-import { periodoDaDescricao, resumoLocacao, rotuloCategoria } from "@/lib/locacao-periodo"
+import { periodoDaDescricao, proximaCobrancaLocacao, resumoLocacao, rotuloCategoria } from "@/lib/locacao-periodo"
 
 /** "10/11/2026 a 15/11/2026", "10/2026" (competência antiga) ou "—". */
 function rotuloPeriodo(descricao: string | null): string {
@@ -420,6 +420,7 @@ export default async function ContratoPage({
                 key={contrato.ordens.length}
                 contratoId={contrato.id}
                 valorPadrao={valorMensalTexto}
+                sugestao={proximaCobrancaLocacao(contrato, contrato.ordens)}
               />
             )}
           </CardContent>

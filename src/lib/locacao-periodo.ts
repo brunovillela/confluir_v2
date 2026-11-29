@@ -196,3 +196,110 @@ export function resumoLocacao(
     porCategoria,
   }
 }
+
+/** Data + meses, com o dia preso ao fim do mês (31/01 + 1 mês = 28/02). */
+function somarMeses(iso: string, meses: number): string {
+  const [a, m, d] = iso.split("-").map(Number)
+  const alvo = new Date(Date.UTC(a, m - 1 + meses, 1))
+  const ultimo = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate()
+  alvo.setUTCDate(Math.min(d, ultimo))
+  return alvo.toISOString().slice(0, 10)
+}
+
+export type SugestaoCobranca = {
+  /** AAAA-MM-DD, inclusivos. */
+  de: string
+  ate: string
+  /** Valor mensal, ou o proporcional quando o período é mais curto que um mês. */
+  valor: number | null
+  vencimento: string | null
+  /** Período mais curto que o ciclo de um mês: dias cobrados de quantos. */
+  proporcional: { dias: number; diasCiclo: number } | null
+  /** De onde veio a sugestão, em linguagem de gente. */
+  motivo: string
+}
+
+/**
+ * A próxima cobrança de LOCAÇÃO do contrato, já sugerida no formulário
+ * (29/11/2026): o período começa no dia seguinte à última cobrança (sem
+ * nenhuma, no início da vigência) e vai
+ * por um mês (até a véspera do mesmo dia do mês seguinte), parando no
+ * término da vigência. O valor é a
+ * mensalidade, proporcional aos dias quando o período sai mais curto; o
+ * vencimento repete a distância entre o fim do período e o vencimento da
+ * última cobrança. Sem início de vigência, ou com tudo cobrado até o
+ * término, não há sugestão.
+ */
+export function proximaCobrancaLocacao(
+  contrato: {
+    vigencia_inicio: string | null
+    vigencia_termino: string | null
+    valor_mensal: number | null
+  },
+  ordens: {
+    descricao: string | null
+    situacao: string | null
+    vencimento?: string | null
+    categoria?: string | null
+  }[],
+): SugestaoCobranca | null {
+  const inicio = contrato.vigencia_inicio?.slice(0, 10) ?? null
+  const termino = contrato.vigencia_termino?.slice(0, 10) ?? null
+  if (!inicio) return null
+
+  const locacao = ordens.filter(
+    (o) =>
+      !FORA_DO_RESUMO.includes(String(o.situacao ?? "")) &&
+      (!o.categoria || o.categoria === "locacao"),
+  )
+  const periodos = locacao
+    .map((o) => ({ p: periodoDaDescricao(o.descricao), vencimento: o.vencimento?.slice(0, 10) ?? null }))
+    .filter((x): x is { p: PeriodoLocacao; vencimento: string | null } => x.p !== null)
+    .sort((a, b) => a.p.de.localeCompare(b.p.de))
+  const semPeriodo = locacao.length - periodos.length
+
+  // O dia seguinte à última cobrança com período (sem nenhuma, o início da
+  // vigência). Lacuna antiga não puxa a sugestão para trás: ela tem o aviso
+  // próprio no contrato ("dias sem cobrança"), e a ordem legada sem período
+  // legível pode cobri-la.
+  const ultimoAte = periodos.reduce<string | null>((m, x) => (m === null || x.p.ate > m ? x.p.ate : m), null)
+  let de = ultimoAte ? somarDias(ultimoAte, 1) : inicio
+  if (de < inicio) de = inicio
+  const motivo = ultimoAte
+    ? `dia seguinte à última cobrança (${br(ultimoAte)})`
+    : semPeriodo > 0
+      ? "início da vigência — as cobranças antigas não trazem o período; confira"
+      : "início da vigência"
+  if (termino && de > termino) return null
+
+  const cicloFim = somarDias(somarMeses(de, 1), -1)
+  let ate = cicloFim
+  if (termino && termino < ate) ate = termino
+
+  const diasCiclo = diasInclusivos(de, cicloFim)
+  const dias = diasInclusivos(de, ate)
+  const curto = ate < cicloFim
+  const valor =
+    contrato.valor_mensal === null
+      ? null
+      : curto
+        ? Math.round(((contrato.valor_mensal * dias) / diasCiclo) * 100) / 100
+        : contrato.valor_mensal
+
+  // Vencimento: a mesma distância do fim do período que a última cobrança teve.
+  let vencimento: string | null = null
+  const comVencimento = periodos.filter((x) => x.vencimento).at(-1)
+  if (comVencimento) {
+    const folga = diasInclusivos(comVencimento.p.ate, comVencimento.vencimento!) - 1
+    if (folga >= -45 && folga <= 60) vencimento = somarDias(ate, folga)
+  }
+
+  return {
+    de,
+    ate,
+    valor,
+    vencimento,
+    proporcional: curto ? { dias, diasCiclo } : null,
+    motivo,
+  }
+}

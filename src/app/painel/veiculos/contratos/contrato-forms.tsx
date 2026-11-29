@@ -51,7 +51,7 @@ import {
   vincularVeiculoAction,
 } from "./actions"
 import { lerFaturaLocacao, type LeituraFaturaLocacao } from "./ia-actions"
-import { CATEGORIAS_LOCACAO, type CategoriaLocacao } from "@/lib/locacao-periodo"
+import { CATEGORIAS_LOCACAO, type CategoriaLocacao, type SugestaoCobranca } from "@/lib/locacao-periodo"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
@@ -386,13 +386,22 @@ export function NovoContratoForm({
   )
 }
 
+/** 1234.5 → "1.234,50" (o campo de valor lê o formato brasileiro). */
+const valorBR = (v: number) =>
+  v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const dataBR = (iso: string) => iso.split("-").reverse().join("/")
+
 export function GerarOrdemAluguelForm({
   contratoId,
   valorPadrao,
+  sugestao,
 }: {
   contratoId: string
   valorPadrao: string
+  /** Próxima cobrança de locação já calculada (período, valor, vencimento). */
+  sugestao?: SugestaoCobranca | null
 }) {
+  const valorSugerido = sugestao?.valor != null ? valorBR(sugestao.valor) : valorPadrao
   const [estado, formAction, pendente] = useActionState(
     gerarOrdemAluguelAction,
     {},
@@ -412,13 +421,25 @@ export function GerarOrdemAluguelForm({
   const valorDaFatura = useRef(false)
   const [categoria, setCategoria] = useState<CategoriaLocacao>("locacao")
 
-  /** O valor mensal só serve de ponto de partida para a locação. */
+  /**
+   * A sugestão (valor mensal, período e vencimento) só serve à locação: TAG,
+   * multa e taxas têm outro período e outro valor. Campo que a pessoa já
+   * mudou fica como está.
+   */
   function trocarCategoria(nova: CategoriaLocacao) {
     setCategoria(nova)
-    const el = refValor.current
-    if (!el || valorDaFatura.current) return
-    if (nova !== "locacao" && el.value === valorPadrao) el.value = ""
-    if (nova === "locacao" && !el.value) el.value = valorPadrao
+    if (valorDaFatura.current) return
+    const pares: [HTMLInputElement | null, string | undefined][] = [
+      [refValor.current, valorSugerido],
+      [refInicio.current, sugestao?.de],
+      [refFim.current, sugestao?.ate],
+      [refVencimento.current, sugestao?.vencimento ?? undefined],
+    ]
+    for (const [el, sugerido] of pares) {
+      if (!el || !sugerido) continue
+      if (nova !== "locacao" && el.value === sugerido) el.value = ""
+      if (nova === "locacao" && !el.value) el.value = sugerido
+    }
   }
 
   /** A IA lê o arquivo escolhido e preenche o que achou (a pessoa confere). */
@@ -526,6 +547,19 @@ export function GerarOrdemAluguelForm({
         </div>
       </div>
       {erroArquivo && <p className="text-destructive text-xs">{erroArquivo}</p>}
+      {sugestao && categoria === "locacao" && !leitura && (
+        <p className="text-muted-foreground inline-flex items-start gap-1.5 text-xs">
+          <Sparkles className="mt-0.5 size-3.5 shrink-0" />
+          <span>
+            Sugerida a próxima cobrança: {dataBR(sugestao.de)} a {dataBR(sugestao.ate)} — {sugestao.motivo}.
+            {sugestao.proporcional
+              ? ` Valor proporcional: ${sugestao.proporcional.dias} de ${sugestao.proporcional.diasCiclo} dias da mensalidade.`
+              : ""}
+            {sugestao.vencimento ? " Vencimento à mesma distância do fim do período que a última." : ""} Confira com
+            a fatura; lida pela IA, ela manda.
+          </span>
+        </p>
+      )}
       {lendo && (
         <p className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
           <Loader2 className="size-3.5 animate-spin" />
@@ -562,6 +596,7 @@ export function GerarOrdemAluguelForm({
             name="periodo_inicio"
             type="date"
             required
+            defaultValue={sugestao?.de}
             className="h-8 text-sm [color-scheme:light] dark:[color-scheme:dark]"
           />
         </div>
@@ -575,6 +610,7 @@ export function GerarOrdemAluguelForm({
             name="periodo_fim"
             type="date"
             required
+            defaultValue={sugestao?.ate}
             className="h-8 text-sm [color-scheme:light] dark:[color-scheme:dark]"
           />
         </div>
@@ -588,7 +624,7 @@ export function GerarOrdemAluguelForm({
             name="valor"
             required
             inputMode="decimal"
-            defaultValue={valorPadrao}
+            defaultValue={valorSugerido}
             className="h-8 text-sm tabular-nums"
           />
         </div>
@@ -601,6 +637,7 @@ export function GerarOrdemAluguelForm({
             id={`vencimento-${contratoId}`}
             name="vencimento"
             type="date"
+            defaultValue={sugestao?.vencimento ?? undefined}
             className="h-8 text-sm [color-scheme:light] dark:[color-scheme:dark]"
           />
         </div>
