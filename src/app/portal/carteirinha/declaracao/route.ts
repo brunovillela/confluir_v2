@@ -43,7 +43,7 @@ export async function GET(): Promise<Response> {
   if (!lidos) return NextResponse.redirect(`${origem}/portal/carteirinha`)
   const dados = opcoes.mostrar_fontes ? lidos : { ...lidos, fontes: [] }
   const pdf = await pdfDeclaracaoFiliacao(dados, "filiado")
-  return new Response(pdf, {
+  return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="declaracao-filiacao.pdf"`,
