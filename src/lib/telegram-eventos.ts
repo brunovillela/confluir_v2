@@ -112,6 +112,9 @@ export const EVENTOS_TELEGRAM = [
   { chave: "pendencia_recebimentos", rotulo: "Fornecimento a receber", grupo: "pendencia", acesso: { permissoes: ["aquisicoes_recebimentos", "aquisicoes_compras_edicao"] } },
   { chave: "pendencia_caixa", rotulo: "Despesa lançada no seu caixa a reconhecer, despesa sua não reconhecida ou aporte recusado", grupo: "pendencia" },
   { chave: "veiculos_manutencao", rotulo: "Revisão preventiva da frota próxima ou vencida", grupo: "pendencia", acesso: { permissoes: ["veiculos_gestao"] } },
+  // Carro que não voltou na previsão de retorno (29/11/2026): o condutor e a recepção.
+  { chave: "veiculo_retorno_atrasado", rotulo: "Veículo com você passou da previsão de retorno", grupo: "notificacao" },
+  { chave: "veiculos_retorno_recepcao", rotulo: "Veículo da frota não voltou na previsão de retorno", grupo: "pendencia", acesso: { permissoes: ["veiculos_recepcao", "veiculos_gestao"] } },
   // Sugestões de anomalia do tick diário: só a contagem (podem citar funcionário ou condutor).
   { chave: "anomalia_sugerida", rotulo: "Sugestões de anomalia do sistema para avaliar", grupo: "pendencia", acesso: { permissoes: ["ferramentas_anomalias"] } },
   { chave: "feedback_sistema", rotulo: "Relato de problema ou sugestão sobre o sistema (quem cuida das demandas)", grupo: "pendencia", acesso: { permissoes: ["ferramentas_demandas", "ferramentas_tarefas"] } },

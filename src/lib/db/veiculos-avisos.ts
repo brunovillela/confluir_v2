@@ -98,3 +98,102 @@ export async function expirarSolicitacoesVencidas(): Promise<number> {
   if (error) throw new Error(`Falha ao expirar solicitações: ${error.message}`)
   return (data ?? []).length
 }
+
+// ── Carro que não voltou na previsão (29/11/2026) ──────────────────────────
+
+/** Atraso em dias em que o aviso sai: 1, 3, 7 e depois toda semana. */
+export function diaDeAvisarAtraso(dias: number): boolean {
+  return dias === 1 || dias === 3 || dias === 7 || (dias > 7 && dias % 7 === 0)
+}
+
+const hojeBrasilia = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date())
+const br = (iso: string) => iso.split("-").reverse().join("/")
+
+/** Entidades com algum carro na rua e a previsão de retorno já passada. */
+export async function tenantsComRetornoAtrasado(): Promise<string[]> {
+  const svc = createServiceClient()
+  const { data, error } = await svc
+    .from("veiculos_ultima_movimentacao")
+    .select("emp_proprietaria_id")
+    .is("data_devolucao", null)
+    .lt("previsao_retorno", hojeBrasilia())
+  if (error) return []
+  return [...new Set((data ?? []).map((m) => texto(m.emp_proprietaria_id)).filter((v): v is string => Boolean(v)))]
+}
+
+/**
+ * O carro saiu com previsão de retorno e não voltou: avisa o condutor (sino,
+ * e Telegram/e-mail se ele quiser) e a recepção/gestão da frota (pendência).
+ * Sai no 1º, 3º e 7º dia de atraso e depois uma vez por semana, até a
+ * devolução ser registrada. Só a saída que é a situação atual de um carro
+ * ativo conta (saída antiga que o legado nunca fechou, não).
+ */
+export async function avisarRetornosAtrasados(tenantId: string): Promise<{ atrasados: number; enviados: number }> {
+  const svc = createServiceClient()
+  const hoje = hojeBrasilia()
+  const { data } = await svc
+    .from("veiculos_ultima_movimentacao")
+    .select("id, veiculo_id, condutor_id, previsao_retorno, destino")
+    .eq("emp_proprietaria_id", tenantId)
+    .is("data_devolucao", null)
+    .lt("previsao_retorno", hoje)
+  const abertas = (data ?? []) as Record<string, unknown>[]
+  if (abertas.length === 0) return { atrasados: 0, enviados: 0 }
+
+  const veiculoIds = abertas.map((m) => String(m.veiculo_id))
+  const condutorIds = [...new Set(abertas.map((m) => texto(m.condutor_id)).filter((v): v is string => Boolean(v)))]
+  const [{ data: carros }, { data: pessoas }] = await Promise.all([
+    svc.from("veiculos").select("id, placa, marca_modelo, inativo").in("id", veiculoIds),
+    condutorIds.length
+      ? svc.from("usuarios").select("id, nome_completo, nome_guerra, email").in("id", condutorIds)
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+  ])
+  const carro = new Map((carros ?? []).map((c) => [String(c.id), c as Record<string, unknown>]))
+  const pessoa = new Map((pessoas ?? []).map((p) => [String(p.id), p as Record<string, unknown>]))
+
+  const amb = { client: svc, tenantId, contexto: await contextoDoTenant(tenantId, svc) }
+  const equipe = await usuariosComPermissao("veiculos_recepcao", ["veiculos_gestao"], amb)
+
+  let atrasados = 0
+  let enviados = 0
+  for (const m of abertas) {
+    const c = carro.get(String(m.veiculo_id))
+    if (!c || c.inativo === true) continue
+    const previsao = String(m.previsao_retorno).slice(0, 10)
+    const dias = Math.round((Date.parse(`${hoje}T12:00:00Z`) - Date.parse(`${previsao}T12:00:00Z`)) / 86_400_000)
+    atrasados++
+    if (!diaDeAvisarAtraso(dias)) continue
+    const rotulo = [texto(c.placa), texto(c.marca_modelo)].filter(Boolean).join(" · ") || "o veículo"
+    const atraso = `${dias} dia${dias === 1 ? "" : "s"}`
+    const p = m.condutor_id ? pessoa.get(String(m.condutor_id)) : undefined
+    const nome = p ? (texto(p.nome_guerra) ?? texto(p.nome_completo)) : null
+
+    if (p) {
+      enviados += await avisar(
+        [{ id: String(p.id), nome: texto(p.nome_completo) ?? texto(p.nome_guerra), email: texto(p.email), permissoes: {} }],
+        {
+          texto: `O ${rotulo} devia ter voltado em ${br(previsao)} (há ${atraso}). Se já devolveu, avise a recepção para registrar; se precisa de mais tempo, combine uma nova data com ela.`,
+          link: "/painel",
+          evento: "veiculo_retorno_atrasado",
+          assunto: `Previsão de retorno do ${texto(c.placa) ?? "veículo"} vencida`,
+          umaVezPorDia: true,
+        },
+        amb
+      )
+    }
+    if (equipe.length) {
+      enviados += await avisar(
+        equipe,
+        {
+          texto: `${rotulo} não voltou: a previsão de retorno era ${br(previsao)} (há ${atraso})${nome ? `, com ${nome}` : ""}${texto(m.destino) ? ` — destino: ${texto(m.destino)}` : ""}. Registre a devolução ou combine uma nova data.`,
+          link: `/painel/veiculos/${String(m.veiculo_id)}/movimentacao`,
+          evento: "veiculos_retorno_recepcao",
+          assunto: `Veículo ${texto(c.placa) ?? ""} não voltou na previsão`.replace("  ", " "),
+          chaveEntrega: `retorno:${String(m.id)}:${hoje}`,
+        },
+        amb
+      )
+    }
+  }
+  return { atrasados, enviados }
+}

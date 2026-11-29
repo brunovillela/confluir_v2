@@ -169,6 +169,19 @@ sem horário conhecido aparecem só com a data.
 
 <Print src="veiculos/movimentacao.png" alt="Tela de registrar saída de um veículo na garagem: no alto, a última devolução (48.350 km, dia e hora, sede e condutor); abaixo, o seletor de solicitação, o condutor, o hodômetro na saída já preenchido com 48.350, a sede, o destino e a previsão de retorno, com o botão Registrar saída." legenda="Registrar saída: a tela mostra a última devolução e já preenche o hodômetro com ela; condutor, hodômetro e sede são obrigatórios." />
 
+## Carro que não voltou na previsão
+
+Quando a saída tem **previsão de retorno** e o carro não volta, o sistema avisa
+sozinho, no 1º, no 3º e no 7º dia de atraso e depois uma vez por semana, até a
+devolução ser registrada:
+
+- o **condutor** recebe no sino (e no Telegram ou por e-mail, se escolheu
+  receber): se já devolveu, avise a recepção; se precisa de mais tempo,
+  combine uma nova data;
+- a **recepção** e a gestão da frota recebem a pendência, com quem está com o
+  carro e o destino, e o atalho para registrar a devolução.
+
+Saída sem previsão de retorno não gera aviso — por isso vale preenchê-la.
 ## Condutores e CNH
 
 <RequerPermissao>Gestão de veículos</RequerPermissao>

@@ -6,6 +6,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 29/11/2026 — Ponto: hora extra autorizada antes e justificativa do funcionário
 
+- Veículos: o carro que não voltou na previsão de retorno agora gera aviso — no 1º, 3º e 7º dia de atraso e depois toda semana, até a devolução ser registrada. O condutor recebe no sino (e no Telegram ou e-mail, se quiser) para avisar a recepção ou combinar uma nova data; a recepção e a gestão da frota recebem a pendência com quem está com o carro e o atalho para registrar a devolução.
 - Gestão → Linha do tempo (novo): numa lista só, o que mudou na Gestão, de quem foi e quando — permissões dadas e tiradas, perfis, revisão de acessos, chave e configuração da IA, controles e conta do e-mail, chaves de API — e os avisos que o sistema mandou sozinho. Filtra por área e período; cada linha abre a tela da mudança.
 - Gestão → IA e E-mail: a projeção do mês — no ritmo atual, quanto o mês deve fechar e, se passar do teto, o dia em que chega lá. A Saúde do sistema avisa quando a IA ou os e-mails vão chegar ao teto antes do dia 1º.
 - Veículos → Custos da frota (novo): o custo por km de cada carro em 3, 6 ou 12 meses — combustível, manutenção e, no carro de locação, a parte dele na mensalidade, divididos pelo km rodado. No alto, o custo por km da frota toda, dos carros próprios e dos de locação, para comparar e decidir entre manter o carro próprio e alugar. O km vem das leituras do hodômetro; leitura digitada errada fica de fora.

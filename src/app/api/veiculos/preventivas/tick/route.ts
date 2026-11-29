@@ -1,4 +1,10 @@
-import { avisarPreventivas, expirarSolicitacoesVencidas, tenantsComPreventivas } from "@/lib/db/veiculos-avisos"
+import {
+  avisarPreventivas,
+  avisarRetornosAtrasados,
+  expirarSolicitacoesVencidas,
+  tenantsComPreventivas,
+  tenantsComRetornoAtrasado,
+} from "@/lib/db/veiculos-avisos"
 import { pedirChecklistDedicados, tenantsComDedicados } from "@/lib/db/veiculos-dedicados"
 
 export const runtime = "nodejs"
@@ -14,6 +20,9 @@ export const runtime = "nodejs"
  * Depois, o CHECKLIST DOS CARROS DEDICADOS (27/11/2026): o condutor de cada
  * carro de locação de uso dedicado cujo checklist chegou ao prazo recebe o
  * pedido no Telegram, com o botão para fazer ali (lib/db/veiculos-dedicados.ts).
+ *
+ * Também o CARRO QUE NÃO VOLTOU na previsão de retorno: aviso ao condutor e à
+ * recepção (lib/db/veiculos-avisos.ts, avisarRetornosAtrasados).
  *
  * Por fim, as SOLICITAÇÕES DE VEÍCULO que passaram da data sem retirada viram
  * "expirada" (todas as entidades; não roda no disparo com `?tenant=`).
@@ -51,6 +60,18 @@ async function handler(req: Request): Promise<Response> {
       dedicados.push({ tenant: tenantId, carros: 0, pedidos: 0, erro: e instanceof Error ? e.message : String(e) })
     }
   }
+  // Carro que não voltou na previsão de retorno: condutor e recepção (1º,
+  // 3º e 7º dia de atraso, depois semanal).
+  const retornos: { tenant: string; atrasados: number; enviados: number; erro?: string }[] = []
+  for (const tenantId of (await tenantsComRetornoAtrasado()).filter((t) => !unico || t === unico)) {
+    try {
+      const r = await avisarRetornosAtrasados(tenantId)
+      if (r.atrasados > 0) retornos.push({ tenant: tenantId, ...r })
+    } catch (e) {
+      retornos.push({ tenant: tenantId, atrasados: 0, enviados: 0, erro: e instanceof Error ? e.message : String(e) })
+    }
+  }
+
   let expiradas: number | string = 0
   if (!unico) {
     try {
@@ -59,7 +80,7 @@ async function handler(req: Request): Promise<Response> {
       expiradas = e instanceof Error ? e.message : String(e)
     }
   }
-  return Response.json({ verificados: tenants.length, processados: resultados, dedicados, expiradas })
+  return Response.json({ verificados: tenants.length, processados: resultados, dedicados, retornos, expiradas })
 }
 
 export const GET = handler
