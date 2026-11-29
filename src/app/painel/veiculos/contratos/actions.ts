@@ -26,7 +26,7 @@ import {
 } from "@/lib/db/veiculos-locacao-ordens"
 import { CATEGORIAS_LOCACAO, type CategoriaLocacao } from "@/lib/locacao-periodo"
 import { validarCentroDoDepartamento } from "@/lib/db/contratos"
-import { parseValorBR } from "@/lib/valores"
+import { parseMoedaBR } from "@/lib/valores"
 
 function texto(formData: FormData, campo: string): string {
   return String(formData.get(campo) ?? "").trim()
@@ -66,6 +66,14 @@ export async function criarContratoAction(
   if (!numero) return { erro: "Informe o número do contrato na locadora." }
   if (!fornecedorId) return { erro: "Busque e selecione a locadora." }
   if (!inicio) return { erro: "Informe o início da vigência." }
+  const termino = dataISO(texto(formData, "vigencia_termino"))
+  if (termino && termino < inicio) {
+    return { erro: "O término da vigência não pode ser antes do início." }
+  }
+  const valorMensal = parseMoedaBR(texto(formData, "valor_mensal"))
+  if (valorMensal !== null && valorMensal < 0) {
+    return { erro: "O valor mensal não pode ser negativo." }
+  }
   const uso = lerUso(formData)
   const erroUso = validarUso(uso)
   if (erroUso) return { erro: erroUso }
@@ -88,8 +96,8 @@ export async function criarContratoAction(
     fornecedor_id: fornecedorId,
     responsavel_id: texto(formData, "responsavel_id") || sessao.usuario.id,
     vigencia_inicio: inicio,
-    vigencia_termino: dataISO(texto(formData, "vigencia_termino")),
-    valor_mensal: parseValorBR(texto(formData, "valor_mensal")),
+    vigencia_termino: termino,
+    valor_mensal: valorMensal,
     finalidade: texto(formData, "finalidade") || null,
     centro_custo_id: texto(formData, "centro_custo_id") || null,
     departamento_id: texto(formData, "departamento_id") || null,
@@ -126,7 +134,7 @@ export async function gerarOrdemAluguelAction(
   const id = texto(formData, "contrato_id")
   const de = dataISO(texto(formData, "periodo_inicio"))
   const ate = dataISO(texto(formData, "periodo_fim"))
-  const valor = parseValorBR(texto(formData, "valor"))
+  const valor = parseMoedaBR(texto(formData, "valor"))
   if (!id) return { erro: "Contrato inválido." }
   if (!de || !ate) return { erro: "Informe o período cobrado (de/até)." }
   if (ate < de) return { erro: "O fim do período é anterior ao início." }
@@ -169,7 +177,7 @@ export async function editarOrdemAluguelAction(
   const ordemId = texto(formData, "ordem_id")
   if (!contratoId || !ordemId) return { erro: "Ordem inválida." }
   const valorTexto = texto(formData, "valor")
-  const valor = valorTexto ? parseValorBR(valorTexto) : null
+  const valor = valorTexto ? parseMoedaBR(valorTexto) : null
   if (valorTexto && (valor === null || valor <= 0))
     return { erro: "Valor inválido." }
   const vencimento = texto(formData, "vencimento")
@@ -229,7 +237,7 @@ export async function editarContratoAction(
   const erroUso = uso.uso || formData.get("uso_obrigatorio") === "1" ? validarUso(uso) : null
   if (erroUso) return { erro: erroUso }
   const valorTexto = texto(formData, "valor_mensal")
-  const valorMensal = valorTexto ? parseValorBR(valorTexto) : null
+  const valorMensal = valorTexto ? parseMoedaBR(valorTexto) : null
   if (valorTexto && (valorMensal === null || valorMensal < 0))
     return { erro: "Valor mensal inválido." }
   // Centro × departamento só se confere quando um dos dois muda: contrato
@@ -293,7 +301,7 @@ export async function prorrogarContratoAction(
   if (!id) return { erro: "Contrato inválido." }
   if (!termino) return { erro: "Informe o novo término da vigência." }
   const valorTexto = texto(formData, "novo_valor_mensal")
-  const valorMensal = valorTexto ? parseValorBR(valorTexto) : null
+  const valorMensal = valorTexto ? parseMoedaBR(valorTexto) : null
   if (valorTexto && (valorMensal === null || valorMensal < 0))
     return { erro: "Valor mensal inválido." }
   const { erro } = await prorrogarContrato(

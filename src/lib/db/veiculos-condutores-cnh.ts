@@ -1,6 +1,7 @@
 import "server-only"
 
 import { esquemaAusente, hojeSP, nomesDosUsuarios, texto } from "@/lib/db/comum"
+import { cpfOculto } from "@/lib/cpf"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -220,7 +221,8 @@ export async function condutoresRepetidos(): Promise<GrupoRepetido[]> {
           usuarioId: id,
           nome: texto(u?.nome_completo) ?? texto(u?.nome_guerra) ?? "(sem nome)",
           email: texto(u?.email),
-          cpf: texto(u?.cpf),
+          // Só o miolo vai para a tela (LGPD): basta para ver que é a mesma pessoa.
+          cpf: texto(u?.cpf) ? cpfOculto(String(u?.cpf)) : null,
           inativo: u?.inativo === true || u?.deletado === true,
           cnhNumero: texto(c.cnh_numero),
           cnhValidade: texto(c.cnh_validade),

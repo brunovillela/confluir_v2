@@ -463,6 +463,8 @@ function CamposItem({ item }: { item?: ItemForm }) {
         />
       </div>
 
+      {/* Caixa desmarcada não vai no formulário: o marcador diz que ela estava lá. */}
+      <input type="hidden" name="ativo_enviado" value="1" />
       <label className="flex items-start gap-3 rounded-md border p-3">
         <input
           type="checkbox"

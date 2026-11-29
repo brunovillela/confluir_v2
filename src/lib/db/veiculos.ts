@@ -21,9 +21,10 @@ import {
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { origemAtual } from "@/lib/tenant-url"
 import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
-import { resumoLocacao, rotuloCategoria, type CategoriaLocacao } from "@/lib/locacao-periodo"
+import { periodoDaDescricao, resumoLocacao, rotuloCategoria, type CategoriaLocacao } from "@/lib/locacao-periodo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import {
+  chavePlaca,
   duracaoBR,
   quilometragemAnormal,
   TIPO_ORDEM_ALUGUEL,
@@ -804,6 +805,8 @@ export async function listarAgendamentos(filtros: {
   condutorId?: string
   veiculoId?: string
   limite?: number
+  /** Mais novas primeiro (histórico); sem isso, pela data de retirada (fila). */
+  recentes?: boolean
 }): Promise<{ disponivel: boolean; agendamentos: Agendamento[] }> {
   const admin = await createAdminClient()
   let q = admin
@@ -813,10 +816,12 @@ export async function listarAgendamentos(filtros: {
   if (filtros.situacoes?.length) q = q.in("situacao", filtros.situacoes)
   if (filtros.condutorId) q = q.eq("condutor_id", filtros.condutorId)
   if (filtros.veiculoId) q = q.eq("veiculo_id", filtros.veiculoId)
-  const { data, error } = await q
-    .order("data_retirada", { ascending: true, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .limit(filtros.limite ?? 200)
+  const ordenada = filtros.recentes
+    ? q.order("created_at", { ascending: false })
+    : q
+        .order("data_retirada", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: false })
+  const { data, error } = await ordenada.limit(filtros.limite ?? 200)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, agendamentos: [] }
     throw new Error(`Falha ao listar agendamentos: ${error.message}`)
@@ -1894,34 +1899,70 @@ export async function importarAbastecimentos(
   linhas: LinhaImportacao[],
   arquivoNome: string,
   importadorId: string
-): Promise<{ importados?: number; erro?: string }> {
+): Promise<{ importados?: number; repetidos?: number; erro?: string }> {
   if (linhas.length === 0) return { erro: "Nenhuma linha válida para importar." }
   const admin = await createAdminClient()
 
-  // Resolve as placas para veículos de uma vez.
-  const placas = [...new Set(linhas.map((l) => l.placa.toUpperCase()))]
+  // Resolve as placas de uma vez, pela chave da placa: "ABC-1234", "ABC1234"
+  // e a forma Mercosul "ABC1C34" são o mesmo carro.
   const { data: veiculos, error: erroVeiculos } = await admin
     .from("veiculos")
     .select("id, placa")
     .eq("emp_proprietaria_id", await tenantAtual())
-    .in("placa", placas)
+    .not("placa", "is", null)
   if (erroVeiculos) {
     return { erro: `Falha ao conferir as placas: ${erroVeiculos.message}` }
   }
   const veiculoPorPlaca = new Map(
-    (veiculos ?? []).map((v) => [String(v.placa).toUpperCase(), String(v.id)])
+    (veiculos ?? []).map((v) => [chavePlaca(String(v.placa)), String(v.id)])
   )
-  const desconhecidas = placas.filter((p) => !veiculoPorPlaca.has(p))
+  const placas = [...new Set(linhas.map((l) => l.placa.toUpperCase()))]
+  const desconhecidas = placas.filter((p) => !veiculoPorPlaca.has(chavePlaca(p)))
   if (desconhecidas.length > 0) {
     return {
       erro: `Placas não encontradas na frota: ${desconhecidas.join(", ")}. Cadastre os veículos ou corrija o arquivo.`,
     }
   }
-  return gravarLoteAbastecimentos(
-    linhas.map((l) => ({ ...l, veiculo_id: veiculoPorPlaca.get(l.placa.toUpperCase())! })),
-    arquivoNome,
-    importadorId
+  const resolvidas = linhas.map((l) => ({ ...l, veiculo_id: veiculoPorPlaca.get(chavePlaca(l.placa))! }))
+
+  // Importar o mesmo arquivo de novo não duplica: lançamento já gravado com o
+  // mesmo veículo, instante, valor e litros fica de fora. Dois abastecimentos
+  // iguais no mesmo dia, em horas diferentes, continuam entrando.
+  const chave = (veiculoId: string, instante: string, valor: number, litros: number) =>
+    `${veiculoId}|${Date.parse(instante)}|${Math.round(valor * 100)}|${Math.round(litros * 1000)}`
+  const instantes = resolvidas.map((l) => Date.parse(l.data_hora)).filter(Number.isFinite)
+  const jaGravados = new Set<string>()
+  if (instantes.length > 0) {
+    const existentes = await lerEmLotes((de, ate) =>
+      admin
+        .from("veiculos_abastecimentos")
+        .select("veiculo_id, data_hora_abastecimento, valor_abastecimento, volume_abastecido")
+        .in("veiculo_id", [...new Set(resolvidas.map((l) => l.veiculo_id))])
+        .gte("data_hora_abastecimento", new Date(Math.min(...instantes)).toISOString())
+        .lte("data_hora_abastecimento", new Date(Math.max(...instantes)).toISOString())
+        .order("id")
+        .range(de, ate)
+    )
+    for (const e of existentes) {
+      jaGravados.add(
+        chave(
+          String(e.veiculo_id),
+          String(e.data_hora_abastecimento),
+          Number(e.valor_abastecimento) || 0,
+          Number(e.volume_abastecido) || 0
+        )
+      )
+    }
+  }
+  const novas = resolvidas.filter(
+    (l) => !jaGravados.has(chave(l.veiculo_id, l.data_hora, l.valor, l.volume))
   )
+  const repetidos = resolvidas.length - novas.length
+  if (novas.length === 0) {
+    return { erro: "Todas as linhas deste arquivo já estavam lançadas — nada foi importado." }
+  }
+  const r = await gravarLoteAbastecimentos(novas, arquivoNome, importadorId)
+  return r.erro ? r : { ...r, repetidos }
 }
 
 /**
@@ -2147,18 +2188,23 @@ export async function consumoDoVeiculo(
     (s, l) => s + (numero(l.volume_abastecido) ?? 0),
     0
   )
-  const hodometros = linhas
-    .map((l) => numero(l.hodometro))
-    .filter((h): h is number => h !== null)
+  // km/l pelo método do tanque cheio: só lançamentos com hodômetro, em ordem
+  // de km; os litros do primeiro não contam (encheram o que rodou antes da
+  // janela). Resultado fora de 1 a 50 km/l é erro de digitação — não mostra.
+  const comKm = linhas
+    .map((l) => ({ km: numero(l.hodometro), litros: numero(l.volume_abastecido) ?? 0 }))
+    .filter((l): l is { km: number; litros: number } => l.km !== null && l.km > 0)
+    .sort((x, y) => x.km - y.km)
   const kmRodados =
-    hodometros.length >= 2
-      ? Math.max(...hodometros) - Math.min(...hodometros)
+    comKm.length >= 2 ? comKm[comKm.length - 1].km - comKm[0].km : null
+  const litrosDaJanela = comKm.slice(1).reduce((t, l) => t + l.litros, 0)
+  const kmLitroBruto =
+    kmRodados !== null && litrosDaJanela > 0 && kmRodados > 0
+      ? kmRodados / litrosDaJanela
       : null
-  // km/l só faz sentido com a janela de hodômetro conhecida; desconta o
-  // primeiro tanque (o volume que encheu antes do primeiro registro).
   const kmPorLitro =
-    kmRodados !== null && totalLitros > 0 && kmRodados > 0
-      ? Math.round((kmRodados / totalLitros) * 10) / 10
+    kmLitroBruto !== null && kmLitroBruto >= 1 && kmLitroBruto <= 50
+      ? Math.round(kmLitroBruto * 10) / 10
       : null
   return {
     totalGasto: Math.round(totalGasto * 100) / 100,
@@ -2275,7 +2321,7 @@ export async function indicadoresDoVeiculo(
       dias: 0,
     }
     c.usos++
-    c.km += km !== null && km > 0 ? km : 0
+    c.km += km !== null && km > 0 && km <= KM_MAX_POR_USO ? km : 0
     c.dias += dias
     porCondutor.set(condutorId, c)
   }
@@ -3906,17 +3952,31 @@ export async function gerarOrdemAluguel(
   // Categoria no meio da descrição: a mesma TAG e a mensalidade do mesmo
   // período são cobranças diferentes (a trava de repetição compara o texto).
   const descricao = `Locação de veículos — ${categoria === "locacao" ? "" : `${rotuloCategoria(categoria)} — `}contrato ${contrato.numero ?? ""} (${dados.periodo})`
-  // O mesmo período não pode ser cobrado duas vezes.
-  const { data: repetidas } = await admin
+  // O mesmo período não pode ser cobrado duas vezes. Locação, TAG e seguro
+  // não se sobrepõem (dois lançamentos do mesmo mês com datas diferentes são a
+  // mesma cobrança); infração e outras taxas podem repetir o período — aí só o
+  // texto idêntico é repetição. Cancelada e estornada não contam.
+  const periodoNovo = periodoDaDescricao(`(${dados.periodo})`)
+  const { data: existentes } = await admin
     .from("ordens_pagamento")
-    .select("id")
+    .select("descricao, categoria_locacao")
     .eq("contrato_aluguel_id", contratoId)
-    .eq("descricao", descricao)
-    .neq("situacao", "Cancelada")
+    .not("situacao", "in", '("Cancelada","Estornado")')
     .not("excluido", "is", true)
-    .limit(1)
-  if ((repetidas ?? []).length > 0) {
-    return { erro: `Já existe ordem deste contrato para o período ${dados.periodo}.` }
+  const semSobreposicao = categoria === "locacao" || categoria === "tag" || categoria === "seguro"
+  for (const o of existentes ?? []) {
+    const cat = (texto(o.categoria_locacao) ?? "locacao") as CategoriaLocacao
+    if (cat !== categoria) continue
+    if (o.descricao === descricao) {
+      return { erro: `Já existe ordem deste contrato para o período ${dados.periodo}.` }
+    }
+    if (!semSobreposicao || !periodoNovo) continue
+    const p = periodoDaDescricao(o.descricao)
+    if (p && p.de <= periodoNovo.ate && periodoNovo.de <= p.ate) {
+      return {
+        erro: `Este período encosta numa cobrança que já existe (${p.rotulo.replace(/^Período /, "")}) — o mesmo dia não pode ser cobrado duas vezes. Ajuste as datas.`,
+      }
+    }
   }
   // Fatura = documento fiscal da locação; boleto, quando houver, define a forma.
   // Ficam no bucket das ordens (compras), onde o Financeiro os abre. Boleto só
@@ -3944,8 +4004,14 @@ export async function gerarOrdemAluguel(
 
   // Mensalidade no valor do contrato é pagamento ordinário fixo, aprovado na
   // assinatura; valor diferente passa pela alçada.
+  // Só um mês cheio (28 a 31 dias) é a parcela ordinária: locação curta ou
+  // período quebrado pelo valor cheio passa pela alçada.
+  const diasPeriodo = periodoNovo
+    ? Math.round((Date.parse(`${periodoNovo.ate}T12:00:00Z`) - Date.parse(`${periodoNovo.de}T12:00:00Z`)) / 86_400_000) + 1
+    : 0
   const ordinariaFixa =
     categoria === "locacao" &&
+    diasPeriodo >= 28 && diasPeriodo <= 31 &&
     contrato.valor_mensal !== null && Math.abs(contrato.valor_mensal - dados.valor) < 0.005
   const { data: criada, error } = await inserirOrdemVerificada({
     codigo: gerarCodigoProcesso(),
@@ -4097,7 +4163,7 @@ export type ResumoVeiculos = {
 export async function resumoVeiculos(): Promise<ResumoVeiculos> {
   const admin = await createAdminClient()
   const hoje = hojeSP()
-  const em30dias = new Date(Date.now() + 30 * 24 * 3600 * 1000)
+  const em30dias = new Date(Date.parse(`${hoje}T12:00:00Z`) + 30 * 86_400_000)
     .toISOString()
     .slice(0, 10)
 
@@ -4197,15 +4263,17 @@ const TIPOS_ARQUIVO: Record<string, string> = {
   "application/pdf": "pdf",
   "image/jpeg": "jpg",
   "image/png": "png",
+  // A leitura da CNH por IA aceita foto WEBP; o arquivo tem de poder ser salvo.
+  "image/webp": "webp",
 }
 
-/** Sobe PDF/JPG/PNG no bucket 'veiculos' e devolve o caminho gravável. */
+/** Sobe PDF/JPG/PNG/WEBP no bucket 'veiculos' e devolve o caminho gravável. */
 export async function subirArquivoVeiculos(
   prefixo: string,
   arquivo: File
 ): Promise<{ caminho?: string; erro?: string }> {
   const extensao = TIPOS_ARQUIVO[arquivo.type]
-  if (!extensao) return { erro: "O arquivo deve ser PDF, JPG ou PNG." }
+  if (!extensao) return { erro: "O arquivo deve ser PDF, JPG, PNG ou WEBP." }
   if (arquivo.size > 5 * 1024 * 1024) {
     return { erro: "O arquivo deve ter no máximo 5 MB." }
   }

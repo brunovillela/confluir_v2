@@ -1,3 +1,4 @@
+import { hojeSP } from "@/lib/db/comum"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -56,7 +57,7 @@ export default async function ManutencaoPage({
     m.compra_id ? compraParaVinculo(m.compra_id) : Promise.resolve(null),
   ])
 
-  const hoje = new Date().toISOString().slice(0, 10)
+  const hoje = hojeSP()
   const garantiaPorData = m.garantia_ate !== null && m.garantia_ate >= hoje
   const garantiaPorKm =
     m.garantia_hodometro !== null &&

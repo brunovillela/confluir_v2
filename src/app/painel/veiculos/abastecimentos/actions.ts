@@ -131,15 +131,20 @@ export async function importarAbastecimentosAction(
     const placa = (l[iPlaca] ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "")
     const data = normalizarDataCsv(l[iData] ?? "")
     const horaBruta = iHora >= 0 ? (l[iHora] ?? "").trim() : ""
-    const hora = /^\d{1,2}:\d{2}/.test(horaBruta)
-      ? horaBruta.slice(0, 5).padStart(5, "0")
-      : "12:00"
+    // "9:30", "09:30" ou "09:30:00"; hora impossível vira meio-dia.
+    const hm = /^(\d{1,2}):(\d{2})/.exec(horaBruta)
+    const hora =
+      hm && Number(hm[1]) < 24 && Number(hm[2]) < 60
+        ? `${hm[1].padStart(2, "0")}:${hm[2]}`
+        : "12:00"
     const volume = parseValorBR(l[iVolume] ?? "")
     const valor = parseValorBR(l[iValor] ?? "")
     const hodometro = iHodometro >= 0 ? parseHodometro(l[iHodometro] ?? "") : null
 
     if (!placa) problemas.push(`${rotulo}: sem placa`)
-    else if (!data) problemas.push(`${rotulo}: data inválida`)
+    // 31/02 passa no formato, mas não existe.
+    else if (!data || new Date(`${data}T12:00:00Z`).toISOString().slice(0, 10) !== data)
+      problemas.push(`${rotulo}: data inválida`)
     else if (volume === null || volume <= 0) problemas.push(`${rotulo}: litros inválidos`)
     else if (valor === null || valor <= 0) problemas.push(`${rotulo}: valor inválido`)
     else {
@@ -164,12 +169,12 @@ export async function importarAbastecimentosAction(
     }
   }
 
-  const { importados, erro } = await importarAbastecimentos(
+  const { importados, repetidos, erro } = await importarAbastecimentos(
     importaveis,
     arquivo.name,
     sessao.usuario.id
   )
   if (erro) return { erro }
   revalidatePath("/painel/veiculos/abastecimentos")
-  redirect(`/painel/veiculos/abastecimentos?importados=${importados}`)
+  redirect(`/painel/veiculos/abastecimentos?importados=${importados}${repetidos ? `&repetidos=${repetidos}` : ""}`)
 }

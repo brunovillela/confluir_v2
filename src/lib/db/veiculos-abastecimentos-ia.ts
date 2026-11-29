@@ -255,6 +255,25 @@ export async function resolverAbastecimentos(
       ).catch(() => [])
     )
   }
+  // Sem placa e sem veículo (cupom de posto): casam pelo dia, valor e litros
+  // entre os lançados também sem placa — senão reler o arquivo duplica tudo.
+  const diasSemPlaca = base.filter((b) => !b.veiculo && !b.item.placa).map((b) => b.item.data).sort()
+  if (diasSemPlaca.length) {
+    registrarExistentes(
+      await lerEmLotes<Record<string, unknown>>((de, ate) =>
+        admin
+          .from("veiculos_abastecimentos")
+          .select("veiculo_id, placa_informada, data_hora_abastecimento, valor_abastecimento, volume_abastecido, hodometro")
+          .eq("emp_proprietaria_id", emp)
+          .is("veiculo_id", null)
+          .is("placa_informada", null)
+          .gte("data_hora_abastecimento", `${diasSemPlaca[0]}T00:00:00-03:00`)
+          .lte("data_hora_abastecimento", `${diasSemPlaca[diasSemPlaca.length - 1]}T23:59:59-03:00`)
+          .order("id")
+          .range(de, ate)
+      ).catch(() => [])
+    )
+  }
 
   const noArquivo = new Set<string>()
   return base.map(({ item, veiculo, condutor }) => {

@@ -1,5 +1,6 @@
 "use server"
 
+import { hojeSP } from "@/lib/db/comum"
 import { extractText, getDocumentProxy } from "unpdf"
 
 import { requirePermissao } from "@/lib/auth"
@@ -166,7 +167,7 @@ export async function lerCnh(formData: FormData): Promise<LeituraCnh> {
   if (numero && numero.length !== 11) {
     avisos.push(`O nº de registro lido tem ${numero.length} dígitos (a CNH tem 11) — confira na carteira.`)
   }
-  const hoje = new Date().toISOString().slice(0, 10)
+  const hoje = hojeSP()
   if (validade && validade < hoje) avisos.push(`Esta CNH venceu em ${formatarData(validade)}.`)
   if (!validade) avisos.push("Não deu para ler a validade — preencha à mão.")
 

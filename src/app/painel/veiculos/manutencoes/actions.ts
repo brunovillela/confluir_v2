@@ -1,5 +1,6 @@
 "use server"
 
+import { hojeSP } from "@/lib/db/comum"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
@@ -75,7 +76,7 @@ export async function salvarManutencao(
 
   const realizadaEm = txt(fd, "realizada_em")
   if (!realizadaEm) return { erro: "Informe a data da manutenção." }
-  if (realizadaEm > new Date().toISOString().slice(0, 10)) {
+  if (realizadaEm > hojeSP()) {
     return { erro: "A data da manutenção não pode estar no futuro." }
   }
 
@@ -260,7 +261,7 @@ export async function salvarPlano(
     base_hodometro: num(fd, "base_hodometro"),
     alerta_dias: Math.trunc(num(fd, "alerta_dias") ?? 15),
     alerta_km: Math.trunc(num(fd, "alerta_km") ?? 500),
-    ativo: fd.get("ativo") !== null ? fd.get("ativo") === "on" : true,
+    ativo: fd.get("ativo_enviado") !== null || fd.get("ativo") !== null ? fd.get("ativo") === "on" : true,
     updated_at: new Date().toISOString(),
   }
 

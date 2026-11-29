@@ -122,7 +122,11 @@ export async function situacaoDosDedicados(
     const p = pessoa.get(condutorId)
     const ultimoEm = ultimo.get(String(v.id)) ?? null
     const recorrencia = Number(v.checklist_recorrencia_dias) || recorrenciaFrota
-    const venceEm = ultimoEm ? somarDias(ultimoEm.slice(0, 10), recorrencia) : hoje
+    // O último checklist é um instante (UTC): o dia conta em Brasília.
+    const diaUltimo = ultimoEm
+      ? new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(ultimoEm))
+      : null
+    const venceEm = diaUltimo ? somarDias(diaUltimo, recorrencia) : hoje
     const diasRestantes = diasEntre(hoje, venceEm)
     return {
       veiculoId: String(v.id),

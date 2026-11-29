@@ -1,4 +1,4 @@
-import { avisarPreventivas, tenantsComPreventivas } from "@/lib/db/veiculos-avisos"
+import { avisarPreventivas, expirarSolicitacoesVencidas, tenantsComPreventivas } from "@/lib/db/veiculos-avisos"
 import { pedirChecklistDedicados, tenantsComDedicados } from "@/lib/db/veiculos-dedicados"
 
 export const runtime = "nodejs"
@@ -14,6 +14,9 @@ export const runtime = "nodejs"
  * Depois, o CHECKLIST DOS CARROS DEDICADOS (27/11/2026): o condutor de cada
  * carro de locação de uso dedicado cujo checklist chegou ao prazo recebe o
  * pedido no Telegram, com o botão para fazer ali (lib/db/veiculos-dedicados.ts).
+ *
+ * Por fim, as SOLICITAÇÕES DE VEÍCULO que passaram da data sem retirada viram
+ * "expirada" (todas as entidades; não roda no disparo com `?tenant=`).
  *
  * `?tenant=<uuid>` roda um tenant só (disparo manual e testes na demo).
  */
@@ -48,7 +51,15 @@ async function handler(req: Request): Promise<Response> {
       dedicados.push({ tenant: tenantId, carros: 0, pedidos: 0, erro: e instanceof Error ? e.message : String(e) })
     }
   }
-  return Response.json({ verificados: tenants.length, processados: resultados, dedicados })
+  let expiradas: number | string = 0
+  if (!unico) {
+    try {
+      expiradas = await expirarSolicitacoesVencidas()
+    } catch (e) {
+      expiradas = e instanceof Error ? e.message : String(e)
+    }
+  }
+  return Response.json({ verificados: tenants.length, processados: resultados, dedicados, expiradas })
 }
 
 export const GET = handler

@@ -165,7 +165,7 @@ export async function salvarItem(
     itens_verificar: txt(fd, "itens_verificar") || null,
     proposito: txt(fd, "proposito") || null,
     ordem: Number(txt(fd, "ordem") || 0) || 0,
-    ativo: fd.get("ativo") !== null ? fd.get("ativo") === "on" : true,
+    ativo: fd.get("ativo_enviado") !== null || fd.get("ativo") !== null ? fd.get("ativo") === "on" : true,
     updated_at: new Date().toISOString(),
   }
 

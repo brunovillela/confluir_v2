@@ -1,3 +1,4 @@
+import { hojeSP } from "@/lib/db/comum";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -94,7 +95,7 @@ export default async function VeiculosPage({
   const preventivasVencidas = preventivas.filter((p) => p.vencido).length;
   const preventivasProximas = preventivas.length - preventivasVencidas;
 
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeSP();
   const alertas: { chave: string; texto: string; href: string; grave?: boolean }[] = [
     // Locação já atrasada (contrato vencido, fatura que não chegou) vem primeiro.
     ...locacao.filter((a) => a.grave),

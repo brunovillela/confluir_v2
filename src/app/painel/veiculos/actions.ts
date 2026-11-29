@@ -5,7 +5,7 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
-import { atualizarVeiculo, criarVeiculo } from "@/lib/db/veiculos"
+import { atualizarVeiculo, buscarVeiculo, criarVeiculo } from "@/lib/db/veiculos"
 
 function texto(formData: FormData, campo: string): string {
   return String(formData.get(campo) ?? "").trim()
@@ -100,6 +100,14 @@ export async function alternarInatividadeAction(
   const id = texto(formData, "veiculo_id")
   const inativo = texto(formData, "inativo") === "1"
   if (!id) return { erro: "Veículo inválido." }
+  if (inativo) {
+    // Carro na rua não inativa: some de "Veículos na rua" e a portaria fica
+    // sem como registrar a devolução.
+    const v = await buscarVeiculo(id)
+    if (v?.movimentacaoAbertaId) {
+      return { erro: "O veículo está na rua. Registre a devolução antes de inativá-lo." }
+    }
+  }
   const { erro } = await atualizarVeiculo(id, { inativo })
   if (erro) return { erro }
   revalidatePath(`/painel/veiculos/${id}`)

@@ -20,6 +20,13 @@ export function mascararCpfParcial(valor: string): string {
 }
 
 /** Validação completa com dígitos verificadores. */
+/** CPF para conferência em tela, sem expor o número inteiro: ***.456.789-** (LGPD). */
+export function cpfOculto(valor: string): string {
+  const d = limparCpf(valor)
+  if (d.length !== 11) return "***"
+  return `***.${d.slice(3, 6)}.${d.slice(6, 9)}-**`
+}
+
 export function validarCpf(cpf: string): boolean {
   const limpo = limparCpf(cpf)
   if (limpo.length !== 11) return false

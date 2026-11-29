@@ -78,3 +78,23 @@ export async function avisarPreventivas(tenantId: string): Promise<{ alertas: nu
   }
   return { alertas: alertas.length, enviados }
 }
+
+/**
+ * Solicitações de veículo que passaram da data sem retirada viram "expirada"
+ * (29/11/2026). Antes ficavam para sempre na fila da recepção, no contador de
+ * pendentes e no seletor da saída. Vale a data de retorno (ou a de retirada,
+ * sem retorno) já ter passado inteira — no fuso de Brasília. Roda no tick
+ * diário, para todas as entidades de uma vez.
+ */
+export async function expirarSolicitacoesVencidas(): Promise<number> {
+  const svc = createServiceClient()
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date())
+  const { data, error } = await svc
+    .from("veiculos_agendamentos")
+    .update({ situacao: "expirada", updated_at: new Date().toISOString() })
+    .in("situacao", ["solicitada", "atendida"])
+    .or(`data_retorno.lt.${hoje},and(data_retorno.is.null,data_retirada.lt.${hoje})`)
+    .select("id")
+  if (error) throw new Error(`Falha ao expirar solicitações: ${error.message}`)
+  return (data ?? []).length
+}

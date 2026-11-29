@@ -81,7 +81,12 @@ function km(n: number): string {
   return `${n.toLocaleString("pt-BR")} km`
 }
 
+/** Data (ou instante) → dd/mm/aaaa no fuso de Brasília. */
 function dataBR(iso: string): string {
+  const t = Date.parse(iso)
+  if (iso.length > 10 && Number.isFinite(t)) {
+    return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(t))
+  }
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/)
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso
 }

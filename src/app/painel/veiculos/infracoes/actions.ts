@@ -14,7 +14,7 @@ import {
   subirArquivoVeiculos,
 } from "@/lib/db/veiculos"
 import { podeAcessar } from "@/lib/permissoes"
-import { parseValorBR } from "@/lib/valores"
+import { parseMoedaBR } from "@/lib/valores"
 import {
   FORMAS_COBRANCA,
   lerListaEmails,
@@ -82,7 +82,7 @@ export async function criarInfracaoAction(
     auto_de: texto(formData, "auto_de") || null,
     descricao,
     local: texto(formData, "local") || null,
-    custo: parseValorBR(texto(formData, "custo")),
+    custo: parseMoedaBR(texto(formData, "custo")),
     arquivo_notificacao_url: arquivoUrl,
     registrado_por_id: sessao.usuario.id,
     emails_copia: copia.validos,
@@ -156,7 +156,7 @@ export async function avaliarInfracaoAction(
     sindical: decisao === "sindical",
     cobranca_forma: decisao === "cobrar" ? forma : null,
     cobranca_valor:
-      decisao === "cobrar" ? parseValorBR(texto(formData, "cobranca_valor")) : null,
+      decisao === "cobrar" ? parseMoedaBR(texto(formData, "cobranca_valor")) : null,
     observacao: texto(formData, "observacao") || null,
   })
   if (erro) return { erro }

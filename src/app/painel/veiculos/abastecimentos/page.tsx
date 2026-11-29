@@ -175,6 +175,9 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
           <AlertDescription>
             Fatura importada: {brutos.importados} lançamento
             {Number(brutos.importados) === 1 ? "" : "s"}.
+            {brutos.repetidos
+              ? ` ${brutos.repetidos} linha${Number(brutos.repetidos) === 1 ? " já estava lançada e ficou" : "s já estavam lançadas e ficaram"} de fora.`
+              : ""}
           </AlertDescription>
         </Alert>
       )}

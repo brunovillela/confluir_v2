@@ -54,8 +54,9 @@ export default async function AgendamentosPage({
   const [fila, encerradas, movimentacoesAbertas, frota, condutoresRes, sedes] = await Promise.all([
     listarAgendamentos({ situacoes: ["solicitada", "atendida", "retirada"] }),
     listarAgendamentos({
-      situacoes: ["concluida", "cancelada", "negada"],
+      situacoes: ["concluida", "cancelada", "negada", "expirada"],
       limite: 20,
+      recentes: true,
     }),
     listarMovimentacoes({ emUsoAgora: true }),
     listarVeiculos({ situacao: "ativos" }),

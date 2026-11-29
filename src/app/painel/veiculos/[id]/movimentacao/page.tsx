@@ -135,7 +135,7 @@ export default async function MovimentacaoVeiculoPage({
 
       <Card>
         <CardContent className="grid gap-4">
-          {veiculo.inativo ? (
+          {veiculo.inativo && !(veiculo.emUso && movimentacaoAberta) ? (
             <p className="text-muted-foreground text-sm">
               Veículo inativo — não sai da garagem.
             </p>

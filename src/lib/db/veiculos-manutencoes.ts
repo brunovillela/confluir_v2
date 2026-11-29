@@ -2,7 +2,7 @@ import "server-only"
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 
-import { esquemaAusente, nomesDosUsuarios } from "@/lib/db/comum"
+import { esquemaAusente, hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -321,10 +321,12 @@ function situacaoDoPlano(
   let proximaData: string | null = null
   let diasRestantes: number | null = null
   if (plano.intervalo_dias && baseData) {
-    const d = new Date(`${baseData}T12:00:00`)
-    d.setDate(d.getDate() + plano.intervalo_dias)
+    // Datas de calendário (meio-dia UTC dos dois lados): vence no próprio dia,
+    // não na véspera, qualquer que seja a hora do servidor.
+    const d = new Date(`${baseData.slice(0, 10)}T12:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + plano.intervalo_dias)
     proximaData = d.toISOString().slice(0, 10)
-    diasRestantes = Math.floor((d.getTime() - Date.now()) / DIA_MS)
+    diasRestantes = Math.round((d.getTime() - Date.parse(`${hojeSP()}T12:00:00Z`)) / DIA_MS)
   }
 
   let proximoHodometro: number | null = null
@@ -739,7 +741,7 @@ export async function emGarantia(
   veiculoId: string
 ): Promise<Manutencao[]> {
   const { linhas } = await listarManutencoes({ veiculoId, limite: 200 })
-  const hoje = new Date().toISOString().slice(0, 10)
+  const hoje = hojeSP()
   const km = await hodometroAtual(veiculoId)
   return linhas.filter((m) => {
     const porData = m.garantia_ate !== null && m.garantia_ate >= hoje
