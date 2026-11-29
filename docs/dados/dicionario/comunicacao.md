@@ -2,7 +2,7 @@
 
 # Comunicação, eventos e avisos
 
-31 tabelas. Diagrama: [er/comunicacao.md](../er/comunicacao.md).
+32 tabelas. Diagrama: [er/comunicacao.md](../er/comunicacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -25,6 +25,7 @@
 | [comunicacao_textos](#comunicacao_textos) | identificação | Textos pedidos ao assistente de redação por IA: briefing (assunto, fatos, público, tom), texto gerado e final, e versões de ajuste. |
 | [eventos](#eventos) | — | Eventos da entidade com inscrição pública: datas, lotação, regras de aprovação, foto, RSVP e cota de convidados. |
 | [eventos_campos](#eventos_campos) | — | Campos extras do formulário de inscrição de um evento, definidos pela organização. |
+| [eventos_certificados](#eventos_certificados) | identificação | Certificados de participação em eventos: código conferível em /verificar, nome e dias de presença no momento da emissão. Revogar não apaga. |
 | [eventos_config](#eventos_config) | — | Configuração dos eventos por tenant: modo e retenção da foto do inscrito e integração com o controle de acesso (catraca). |
 | [eventos_dias](#eventos_dias) | — | Dias e horários de um evento de vários dias; a presença é registrada por dia. |
 | [eventos_inscricao_respostas](#eventos_inscricao_respostas) | identificação | Respostas do inscrito aos campos extras do formulário do evento. |
@@ -543,6 +544,7 @@ Eventos da entidade com inscrição pública: datas, lotação, regras de aprova
 | `inscricoes_encerradas_mensagem` | text | sim |  |  | nenhum | Mensagem opcional de quem fechou as inscrições à mão, exibida a quem tenta se inscrever (página pública e portal). Reabrir limpa. |
 | `projeto_id` | uuid | sim |  | → projeto (set null) | nenhum | Projeto a que o evento pertence (opcional). As viagens pedidas para o evento herdam o projeto. |
 | `lembrete_vespera` | boolean | não | `true` |  | nenhum | Manda aos confirmados, na véspera, o lembrete com data, local e o código de entrada. |
+| `certificado` | boolean | não | `false` |  | nenhum | O evento emite certificado de participação a quem teve presença registrada, depois do término. |
 
 Checks: `ck_eventos_cota_convidados` `CHECK (((cota_convidados IS NULL) OR (cota_convidados >= 0))) NOT VALID`; `ck_eventos_overbooking` `CHECK (((overbooking_percentual >= (0)::numeric) AND (overbooking_percentual <= (100)::numeric))) NOT VALID`; `ck_eventos_situacao` `CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'publicado'::text, 'encerrado'::text, 'cancelado'::text, 'adiado'::text]))) NOT VALID`
 
@@ -573,6 +575,33 @@ Campos extras do formulário de inscrição de um evento, definidos pela organiz
 Checks: `ck_eventos_campos_tipo` `CHECK ((tipo = ANY (ARRAY['texto'::text, 'numero'::text, 'data'::text, 'selecao'::text, 'sim_nao'::text]))) NOT VALID`
 
 Índices: `eventos_campos_pkey`, `idx_eventos_campos_evento`
+
+## eventos_certificados
+
+Certificados de participação em eventos: código conferível em /verificar, nome e dias de presença no momento da emissão. Revogar não apaga.
+
+- **LGPD:** identificação · titulares: filiados e convidados
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `evento_id` | uuid | não |  | → eventos (**cascade**) |  |  |
+| `inscricao_id` | uuid | não |  | → eventos_inscricoes (**cascade**) |  |  |
+| `codigo` | text | não |  |  | nenhum | Código público do certificado (QR e /verificar). |
+| `nome` | text | não |  |  | identificação | Nome como saiu no certificado. |
+| `dias_presente` | integer | não | `1` |  | nenhum | Em quantos dias do evento a pessoa teve presença registrada, na emissão. |
+| `total_dias` | integer | não | `1` |  | nenhum | Quantos dias o evento tinha, na emissão. |
+| `emitido_em` | timestamp with time zone | não | `now()` |  |  |  |
+| `emitido_por` | text | sim |  |  | identificação | Quem emitiu (nome) ou "Página da inscrição", quando a própria pessoa baixou. |
+| `revogado_em` | timestamp with time zone | sim |  |  |  |  |
+| `revogado_motivo` | text | sim |  |  | nenhum | Por que o certificado foi revogado. |
+
+Únicas: `UNIQUE (codigo)`
+
+Índices: `eventos_certificados_codigo_key`, `eventos_certificados_evento`, `eventos_certificados_pkey`, `eventos_certificados_um_valido`
 
 ## eventos_config
 

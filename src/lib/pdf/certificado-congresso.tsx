@@ -3,6 +3,9 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 /**
  * Certificado de participação em congresso: A4 deitado, um por página, com a
  * condição de participação, a frequência e o QR de /verificar.
+ *
+ * Também serve aos eventos (29/11/2026): com `descricao`, o texto depois do
+ * nome é o dela ("participou do evento …"), no lugar do texto do congresso.
  */
 
 export type DadosCertificadoPDF = {
@@ -12,6 +15,10 @@ export type DadosCertificadoPDF = {
   codigo: string
   verificarUrl: string
   qrDataUri: string
+  /** Texto depois do nome, sem o ponto final; substitui o texto do congresso. */
+  descricao?: string
+  /** Data da emissão deste certificado; sem ela, a do documento. */
+  emitidoEm?: string
 }
 
 export type DadosCertificadosPDF = {
@@ -51,15 +58,21 @@ export function CertificadosPDF({ d }: { d: DadosCertificadosPDF }) {
               {d.entidade && <Text style={s.entidade}>{d.entidade}</Text>}
               <Text style={s.titulo}>CERTIFICADO</Text>
             </View>
-            <Text style={s.texto}>
-              Certificamos que <Text style={s.nome}>{c.nome}</Text> participou do {d.congresso}
-              {d.periodo ? `, realizado ${d.periodo}` : ""}
-              {d.local ? `, em ${d.local}` : ""}, na condição de {c.condicao}
-              {c.frequencia !== null ? `, com frequência de ${String(c.frequencia).replace(".", ",")}% das sessões` : ""}.
-            </Text>
+            {c.descricao ? (
+              <Text style={s.texto}>
+                Certificamos que <Text style={s.nome}>{c.nome}</Text> {c.descricao}.
+              </Text>
+            ) : (
+              <Text style={s.texto}>
+                Certificamos que <Text style={s.nome}>{c.nome}</Text> participou do {d.congresso}
+                {d.periodo ? `, realizado ${d.periodo}` : ""}
+                {d.local ? `, em ${d.local}` : ""}, na condição de {c.condicao}
+                {c.frequencia !== null ? `, com frequência de ${String(c.frequencia).replace(".", ",")}% das sessões` : ""}.
+              </Text>
+            )}
             <View style={s.base}>
               <View>
-                <Text style={s.pe}>Emitido em {d.emitidoEm}</Text>
+                <Text style={s.pe}>Emitido em {c.emitidoEm ?? d.emitidoEm}</Text>
                 <Text style={s.pe}>Confira a autenticidade em {c.verificarUrl}</Text>
                 <Text style={s.codigo}>{c.codigo}</Text>
               </View>

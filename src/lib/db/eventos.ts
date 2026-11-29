@@ -89,6 +89,8 @@ export type Evento = {
   rsvp_enviado_lote_em: string | null
   /** Lembrete aos confirmados na véspera (29/11/2026; padrão ligado). */
   lembrete_vespera: boolean
+  /** Emite certificado de participação a quem teve presença (29/11/2026). */
+  certificado: boolean
   situacao: SituacaoEvento
   adiado_para: string | null
   motivo_situacao: string | null
@@ -194,7 +196,7 @@ export async function termosEmVigor(): Promise<Termo[]> {
 // ── Eventos ──────────────────────────────────────────────────────────────────
 
 const CAMPOS_EVENTO =
-  "id, slug, titulo, descricao, card_url, local, endereco, inicio, termino, lotacao_maxima, overbooking_percentual, inscricoes_abrem_em, inscricoes_fecham_em, inscricoes_encerradas_em, inscricoes_encerradas_por, inscricoes_encerradas_mensagem, limite_inscricoes, cota_convidados, exige_aprovacao, confirma_filiado_automatico, exige_foto, exige_rsvp, rsvp_abre_em, rsvp_enviado_lote_em, lembrete_vespera, situacao, adiado_para, motivo_situacao, agenda_id, criado_por, created_at"
+  "id, slug, titulo, descricao, card_url, local, endereco, inicio, termino, lotacao_maxima, overbooking_percentual, inscricoes_abrem_em, inscricoes_fecham_em, inscricoes_encerradas_em, inscricoes_encerradas_por, inscricoes_encerradas_mensagem, limite_inscricoes, cota_convidados, exige_aprovacao, confirma_filiado_automatico, exige_foto, exige_rsvp, rsvp_abre_em, rsvp_enviado_lote_em, lembrete_vespera, certificado, situacao, adiado_para, motivo_situacao, agenda_id, criado_por, created_at"
 
 function mapEvento(e: Record<string, unknown>, nome: string | null): Evento {
   return {
@@ -223,6 +225,7 @@ function mapEvento(e: Record<string, unknown>, nome: string | null): Evento {
     rsvp_abre_em: (e.rsvp_abre_em as string | null) ?? null,
     rsvp_enviado_lote_em: (e.rsvp_enviado_lote_em as string | null) ?? null,
     lembrete_vespera: e.lembrete_vespera !== false,
+    certificado: e.certificado === true,
     situacao: (e.situacao as SituacaoEvento) ?? "rascunho",
     adiado_para: (e.adiado_para as string | null) ?? null,
     motivo_situacao: (e.motivo_situacao as string | null) ?? null,

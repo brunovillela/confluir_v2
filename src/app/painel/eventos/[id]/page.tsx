@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
   ArrowLeft,
+  Award,
   BellRing,
   DoorOpen,
   ExternalLink,
@@ -405,13 +406,21 @@ export default async function EventoPage({
               presença é registrada em cada um.
             </CardDescription>
             {gestor && (
-              <CardAction>
+              <CardAction className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" size="sm">
                   <Link href={`/painel/eventos/${evento.id}/presencas`}>
                     <ListChecks />
                     Lançar presenças
                   </Link>
                 </Button>
+                {evento.certificado && (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/painel/eventos/${evento.id}/certificados`}>
+                      <Award />
+                      Certificados
+                    </Link>
+                  </Button>
+                )}
               </CardAction>
             )}
           </CardHeader>

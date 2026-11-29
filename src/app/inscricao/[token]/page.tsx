@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, Check, Circle } from "lucide-react"
+import { ArrowLeft, Award, Check, Circle } from "lucide-react"
 
 import QRCode from "qrcode"
 
@@ -15,6 +15,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { obterEvento } from "@/lib/db/eventos"
+import { inscricaoTemCertificado } from "@/lib/db/eventos-certificados"
 import { inscricaoEhDoFiliado } from "@/lib/db/eventos-portal"
 import { obterInscricaoPorToken } from "@/lib/db/eventos-publico"
 import { configDoPortal } from "@/lib/db/portal-partes"
@@ -122,6 +124,9 @@ export default async function InscricaoPage({
     (await inscricaoEhDoFiliado(insc.token, portal.filiado.cpf, tenantId).catch(() => false)) &&
     (await eventosNoPortal())
   const voltarAoPortal = doPortal ? `/portal/eventos#evento-${insc.eventoId}` : null
+  // Certificado (29/11/2026): o evento emite, já terminou e houve presença.
+  const evento = await obterEvento(insc.eventoId).catch(() => null)
+  const temCertificado = evento ? await inscricaoTemCertificado(evento, insc.id, tenantId).catch(() => false) : false
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-10">
@@ -292,6 +297,25 @@ export default async function InscricaoPage({
               Mostre este código na recepção. Se preferir, a equipe também
               encontra você pelo nome ou CPF.
             </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {temCertificado && (
+        <Card className="mt-4">
+          <CardHeader>
+            <CardTitle className="text-base">Seu certificado de participação</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            <p className="text-muted-foreground text-sm">
+              Em PDF, com um código que qualquer pessoa pode conferir no endereço impresso nele.
+            </p>
+            <Button asChild className="justify-self-start">
+              <a href={`/inscricao/${insc.token}/certificado`} target="_blank" rel="noopener noreferrer">
+                <Award />
+                Baixar certificado
+              </a>
+            </Button>
           </CardContent>
         </Card>
       )}

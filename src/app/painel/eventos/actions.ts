@@ -214,6 +214,7 @@ export async function salvarEvento(
     exige_foto: marcado(fd, "exige_foto"),
     exige_rsvp: marcado(fd, "exige_rsvp"),
     lembrete_vespera: marcado(fd, "lembrete_vespera"),
+    certificado: marcado(fd, "certificado"),
     rsvp_abre_em: deCampoDataHora(rsvpAbre),
     projeto_id: projetoEscolhido,
     updated_at: new Date().toISOString(),

@@ -102,6 +102,12 @@ erDiagram
     uuid emp_proprietaria_id FK
     uuid evento_id FK
   }
+  eventos_certificados {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid evento_id FK
+    uuid inscricao_id FK
+  }
   eventos_config {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -193,6 +199,8 @@ erDiagram
   eventos }o--o| projeto : "projeto_id"
   eventos }o--o| usuarios : "criado_por"
   eventos_campos }o--o| eventos : "evento_id"
+  eventos_certificados }o--|| eventos : "evento_id"
+  eventos_certificados }o--|| eventos_inscricoes : "inscricao_id"
   eventos_config }o--o| usuarios : "atualizada_por"
   eventos_dias }o--o| eventos : "evento_id"
   eventos_inscricao_respostas }o--o| eventos_campos : "campo_id"

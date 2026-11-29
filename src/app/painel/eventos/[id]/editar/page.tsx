@@ -70,6 +70,7 @@ export default async function EditarEventoPage({
               exige_foto: evento.exige_foto,
               exige_rsvp: evento.exige_rsvp,
               lembrete_vespera: evento.lembrete_vespera,
+              certificado: evento.certificado,
               rsvp_abre_em: evento.rsvp_abre_em,
               projeto_id: projetoAtual?.id ?? null,
             }}

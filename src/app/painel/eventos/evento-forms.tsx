@@ -50,6 +50,7 @@ export type EventoInicial = {
   exige_rsvp: boolean
   rsvp_abre_em: string | null
   lembrete_vespera?: boolean
+  certificado?: boolean
   /** Projeto do evento (Ferramentas → Projetos). */
   projeto_id?: string | null
 }
@@ -410,6 +411,23 @@ export function EventoForm({
                 Na manhã do dia anterior, um e-mail com data, horário, local e o
                 código de entrada — a filiados, convidados e quem se inscreveu
                 pelo link. Quem disse no RSVP que não vem fica de fora.
+              </span>
+            </span>
+          </label>
+
+          <label className="flex items-start gap-3 rounded-md border p-3">
+            <input
+              type="checkbox"
+              name="certificado"
+              className="mt-0.5 size-4"
+              defaultChecked={inicial?.certificado ?? false}
+            />
+            <span className="grid gap-1">
+              <span className="text-sm font-medium">Emitir certificado de participação</span>
+              <span className="text-muted-foreground text-xs">
+                Depois que o evento termina, quem teve presença registrada baixa o
+                certificado na página da inscrição, com código para conferir a
+                autenticidade. A gestão também emite e baixa os de todos.
               </span>
             </span>
           </label>

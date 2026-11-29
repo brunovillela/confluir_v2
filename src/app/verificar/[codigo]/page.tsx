@@ -11,6 +11,7 @@ import { verificarCertificadoOposicao } from "@/lib/db/oposicao-assinatura"
 import { formatarMomento, verificarCertificado } from "@/lib/db/oficios-assinatura"
 import { ROTULO_SITUACAO_MOCAO, verificarMocao, type VerificacaoMocao } from "@/lib/db/congressos-mocoes"
 import { verificarCertificado as verificarCertificadoCongresso, type VerificacaoCertificado } from "@/lib/db/congressos-encerramento"
+import { verificarCertificadoEvento, type VerificacaoCertificadoEvento } from "@/lib/db/eventos-certificados"
 import { formatarData } from "@/lib/formato"
 
 export const metadata: Metadata = {
@@ -33,6 +34,8 @@ export default async function VerificarCertificadoPage({
   if (mocao) return <VerificacaoDaMocao v={mocao} />
   const participacao = await verificarCertificadoCongresso(decodeURIComponent(codigo))
   if (participacao) return <VerificacaoDeParticipacao v={participacao} />
+  const doEvento = await verificarCertificadoEvento(decodeURIComponent(codigo))
+  if (doEvento) return <VerificacaoDeEvento v={doEvento} />
   const contrato = await verificarCertificadoMinuta(decodeURIComponent(codigo))
   if (contrato) return <VerificacaoContrato v={contrato} />
   const recibo = await verificarCertificadoRpa(decodeURIComponent(codigo))
@@ -357,6 +360,51 @@ function VerificacaoDeParticipacao({ v }: { v: VerificacaoCertificado }) {
             <p>
               Participou do {v.congresso}
               {v.frequencia !== null ? `, com frequência de ${String(v.frequencia).replace(".", ",")}% das sessões` : ""}.
+            </p>
+            <p className="text-muted-foreground text-xs">
+              Código {v.codigo} · emitido em {formatarData(v.emitidoEm)}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </main>
+  )
+}
+
+/** Certificado de participação em evento (29/11/2026). */
+function VerificacaoDeEvento({ v }: { v: VerificacaoCertificadoEvento }) {
+  return (
+    <main className="mx-auto w-full max-w-xl px-4 py-10">
+      <div className="mb-8 flex flex-col items-center text-center">
+        <Marca variante="completa" />
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight">Verificação de certificado</h1>
+      </div>
+      <div className="grid gap-4">
+        {v.revogado ? (
+          <Alert variant="destructive">
+            <Ban />
+            <AlertDescription>
+              Certificado <strong>revogado</strong>
+              {v.motivo ? `: ${v.motivo}` : "."}
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <Alert className="border-success/40 text-success-fg">
+            <BadgeCheck />
+            <AlertDescription>
+              Certificado <strong>autêntico</strong> de participação no evento “{v.evento}”.
+            </AlertDescription>
+          </Alert>
+        )}
+        <Card>
+          <CardHeader>
+            <CardTitle>{v.nome}</CardTitle>
+            <CardDescription>Participante</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-2 text-sm">
+            <p>
+              Participou do evento “{v.evento}”{v.periodo ? `, realizado ${v.periodo}` : ""}
+              {v.totalDias > 1 ? `, com presença em ${v.diasPresente} de ${v.totalDias} dias` : ""}.
             </p>
             <p className="text-muted-foreground text-xs">
               Código {v.codigo} · emitido em {formatarData(v.emitidoEm)}
