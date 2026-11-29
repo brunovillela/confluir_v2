@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import { ConsumoAbastecimento } from "@/components/veiculos-consumo"
+import { consumoDosAbastecimentos } from "@/lib/db/veiculos-consumo"
 import Link from "next/link"
 import { ArrowDown, ArrowLeft, ArrowUp, Fuel, Plus } from "lucide-react"
 
@@ -129,6 +131,7 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
     listarVeiculos({ situacao: "todos" }),
     listarCondutores(),
   ])
+  const consumo = await consumoDosAbastecimentos(lista.linhas.map((a) => a.veiculo_id))
   const fotos = await fotosDosUsuarios(lista.linhas.map((a) => a.usuario_id))
   const veiculos = frota.map((v) => ({
     id: v.id,
@@ -253,6 +256,7 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
                   <Ordenavel f={f} campo="litros" className="text-right">Litros</Ordenavel>
                   <Ordenavel f={f} campo="valor" className="text-right">Valor</Ordenavel>
                   <Ordenavel f={f} campo="hodometro" className="hidden text-right md:table-cell">Km</Ordenavel>
+                  <TableHead className="text-right">Km/l</TableHead>
                   <TableHead>Condutor</TableHead>
                 </TableRow>
               </TableHeader>
@@ -284,6 +288,9 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
                     <TableCell className="text-right whitespace-nowrap tabular-nums">{formatarMoeda(a.valor)}</TableCell>
                     <TableCell className="hidden text-right tabular-nums md:table-cell">
                       {a.hodometro?.toLocaleString("pt-BR") ?? "—"}
+                    </TableCell>
+                    <TableCell className="relative z-10 text-right whitespace-nowrap">
+                      <ConsumoAbastecimento consumo={consumo.get(a.id)} />
                     </TableCell>
                     <TableCell className="max-w-48">
                       {a.usuarioNome ? (

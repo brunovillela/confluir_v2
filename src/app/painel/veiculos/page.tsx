@@ -1,4 +1,5 @@
 import { hojeSP } from "@/lib/db/comum";
+import { consumoAltoRecente } from "@/lib/db/veiculos-consumo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -81,7 +82,7 @@ export default async function VeiculosPage({
       : "ativos";
   const busca = (brutos.busca ?? "").trim();
 
-  const [resumo, veiculos, checklistsVencidos, preventivas, locacao, apontamentos, indicacoes] =
+  const [resumo, veiculos, checklistsVencidos, preventivas, locacao, apontamentos, indicacoes, consumoAlto] =
     await Promise.all([
       resumoVeiculos(),
       listarVeiculos({ busca, situacao }),
@@ -91,6 +92,7 @@ export default async function VeiculosPage({
       gestor ? alertasLocacao() : Promise.resolve([]),
       gestor ? alertasApontamentos() : Promise.resolve([]),
       gestor ? indicacoesPendentes(7) : Promise.resolve([]),
+      gestor ? consumoAltoRecente(30) : Promise.resolve([]),
     ]);
   const fotos = await fotosDosUsuarios(veiculos.map((v) => v.condutorEmUsoId));
   const frotaPropria = veiculos.filter((v) => !v.usoLocacao);
@@ -146,6 +148,16 @@ export default async function VeiculosPage({
     })),
     ...locacao.filter((a) => !a.grave),
     ...apontamentos.filter((a) => !a.grave),
+    // Consumo alto num abastecimento (últimos 30 dias): erro de lançamento,
+    // tanque de outro carro, uso do cartão fora do carro ou problema mecânico.
+    ...consumoAlto.slice(0, 5).map((c) => ({
+      chave: `consumo-${c.id}`,
+      texto: `Consumo alto no abastecimento de ${formatarData(c.quando.slice(0, 10))} do ${c.placa ?? "veículo"}: ${c.consumo.kmL.toLocaleString("pt-BR")} km/l${c.consumo.padrao !== null ? ` (o normal é ${c.consumo.padrao.toLocaleString("pt-BR")})` : ""} — confira`,
+      href: `/painel/veiculos/${c.veiculoId}/abastecimentos`,
+    })),
+    ...(consumoAlto.length > 5
+      ? [{ chave: "consumo-mais", texto: `… e mais ${consumoAlto.length - 5} abastecimentos com consumo alto no último mês`, href: "/painel/veiculos/abastecimentos" }]
+      : []),
   ];
 
   const areasVeiculos = [

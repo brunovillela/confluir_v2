@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import { ConsumoAbastecimento } from "@/components/veiculos-consumo"
+import { consumoDosAbastecimentos } from "@/lib/db/veiculos-consumo"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Fuel } from "lucide-react"
@@ -38,9 +40,10 @@ export default async function AbastecimentosVeiculoPage({
   const veiculo = await buscarVeiculo(id)
   if (!veiculo) notFound()
 
-  const [abastecimentos, consumo] = await Promise.all([
+  const [abastecimentos, consumo, porAbastecimento] = await Promise.all([
     listarAbastecimentos({ veiculoId: id, pagina: Number(pagina) || 1 }),
     consumoDoVeiculo(id),
+    consumoDosAbastecimentos([id]),
   ])
 
   return (
@@ -93,6 +96,7 @@ export default async function AbastecimentosVeiculoPage({
                 <TableHead className="text-right">Litros</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
                 <TableHead className="text-right">Hodômetro</TableHead>
+                <TableHead className="text-right">Km/l</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -111,6 +115,9 @@ export default async function AbastecimentosVeiculoPage({
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {a.hodometro?.toLocaleString("pt-BR") ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <ConsumoAbastecimento consumo={porAbastecimento.get(a.id)} />
                   </TableCell>
                 </TableRow>
               ))}

@@ -16,6 +16,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-11-29",
     titulo: "Ponto: hora extra autorizada antes e justificativa do funcionário",
     itens: [
+      "Veículos → Abastecimentos: a coluna Km/l mostra o consumo de cada abastecimento, e o que foge do padrão do carro ganha um selo — consumo alto (rodou muito menos que o normal para os litros: erro de digitação, tanque de outro carro, uso do cartão fora do carro ou problema mecânico) ou rendeu demais. Os de consumo alto do último mês aparecem nos alertas do painel de Veículos. Completas a poucos km e hodômetro digitado errado não geram alerta falso.",
       "Veículos: o carro que não voltou na previsão de retorno agora gera aviso — no 1º, 3º e 7º dia de atraso e depois toda semana, até a devolução ser registrada. O condutor recebe no sino (e no Telegram ou e-mail, se quiser) para avisar a recepção ou combinar uma nova data; a recepção e a gestão da frota recebem a pendência com quem está com o carro e o atalho para registrar a devolução.",
       "Gestão → Linha do tempo (novo): numa lista só, o que mudou na Gestão, de quem foi e quando — permissões dadas e tiradas, perfis, revisão de acessos, chave e configuração da IA, controles e conta do e-mail, chaves de API — e os avisos que o sistema mandou sozinho. Filtra por área e período; cada linha abre a tela da mudança.",
       "Gestão → IA e E-mail: a projeção do mês — no ritmo atual, quanto o mês deve fechar e, se passar do teto, o dia em que chega lá. A Saúde do sistema avisa quando a IA ou os e-mails vão chegar ao teto antes do dia 1º.",
