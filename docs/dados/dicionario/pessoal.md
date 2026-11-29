@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-80 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+82 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -59,11 +59,13 @@
 | [pessoal_ponto_afd_arquivos](#pessoal_ponto_afd_arquivos) | trabalhista | AFD (Arquivo Fonte de Dados) importado do relógio de ponto: o relógio, o período, o hash e o original guardado. |
 | [pessoal_ponto_autorizacoes_he](#pessoal_ponto_autorizacoes_he) | trabalhista | Autorização prévia de hora extra: quem, em que período, até quantas horas por dia e por quê. Dispensa a justificativa do funcionário, salvo … |
 | [pessoal_ponto_batidas](#pessoal_ponto_batidas) | trabalhista | Batida do relógio como veio no AFD (imutável): a marcação original sobre a qual se justifica e se trata. |
+| [pessoal_ponto_ciencias](#pessoal_ponto_ciencias) | trabalhista | Ciência do funcionário no espelho de ponto liberado: concordo ou contesto, com o código do espelho naquele momento; a contestação recebe a r… |
 | [pessoal_ponto_identificadores](#pessoal_ponto_identificadores) | identificação | PIS (ou CPF) que o relógio usa → funcionário: ligado uma vez, reaproveitado nas importações. |
 | [pessoal_ponto_importacao_itens](#pessoal_ponto_importacao_itens) | identificação, trabalhista | Um funcionário de um relatório de ponto importado: as páginas dele, a leitura da IA, a apuração pelas batidas e a situação até virar o regis… |
 | [pessoal_ponto_importacoes](#pessoal_ponto_importacoes) | identificação, trabalhista | Relatório de ponto (PDF do relógio, um ou vários funcionários) enviado a uma remessa para apurar as horas pelas batidas (src/lib/db/ponto-im… |
 | [pessoal_ponto_isencoes](#pessoal_ponto_isencoes) | identificação, trabalhista | Isenções de registro de ponto: funcionário, período e justificativa; quem está isento no mês da remessa não aparece como pendente (src/lib/d… |
 | [pessoal_ponto_justificativas](#pessoal_ponto_justificativas) | trabalhista | Justificativa do funcionário para um dia do ponto com ocorrência (hora extra sem autorização, condição inaceitável, marcação ímpar, jornada … |
+| [pessoal_ponto_remessa_fechamentos](#pessoal_ponto_remessa_fechamentos) | identificação | Finalizar e reabrir a remessa de ponto: quem, quando, o motivo da reabertura e o que estava pendente ao finalizar. |
 | [pessoal_ponto_resenhas](#pessoal_ponto_resenhas) | trabalhista, identificação | Resenhas redigidas por IA sobre o controle de ponto (riscos trabalhistas, quem acompanhar), por remessa, ano ou departamento. |
 | [pessoal_reembolsos_act](#pessoal_reembolsos_act) | financeiro, **sensível: saúde** | Pedido de reembolso previsto no ACT feito por um funcionário (tipo, valores, comprovante, avaliação, pagamento). Parte migrada do Bubble; gr… |
 | [pessoal_reembolsos_act_tipos](#pessoal_reembolsos_act_tipos) | — | Tipos de reembolso previstos no ACT dos funcionários, com teto e proporção reembolsável. Cadastrados em Pessoal > Reembolsos. |
@@ -1516,6 +1518,36 @@ Checks: `pessoal_ponto_batidas_hora_check` `CHECK ((hora ~ '^([01][0-9]|2[0-3]):
 
 Índices: `pessoal_ponto_batidas_arquivo_idx`, `pessoal_ponto_batidas_func_idx`, `pessoal_ponto_batidas_id_idx`, `pessoal_ponto_batidas_pkey`
 
+## pessoal_ponto_ciencias
+
+Ciência do funcionário no espelho de ponto liberado: concordo ou contesto, com o código do espelho naquele momento; a contestação recebe a resposta do Pessoal. Só se acrescenta.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `registro_id` | uuid | não |  | → pessoal_registro_ponto (**cascade**) |  | Espelho (pessoal_registro_ponto) respondido. |
+| `remessa_id` | uuid | sim |  | → pessoal_registro_ponto_remessas (**cascade**) |  | Remessa do espelho. |
+| `funcionario_id` | uuid | não |  | → usuarios | identificação | Quem respondeu (o dono do espelho). |
+| `resposta` | text | não |  |  |  | concordo ou contesto. |
+| `motivo` | text | sim |  |  | trabalhista | Motivo da contestação (obrigatório ao contestar). |
+| `hash` | text | não |  |  |  | SHA-256 do espelho (marcações e horas realizadas) no momento da resposta: se o espelho muda, a ciência perde a validade. |
+| `ip` | text | sim |  |  | identificação | IP de onde respondeu. |
+| `navegador` | text | sim |  |  | identificação | Navegador (user agent) de onde respondeu. |
+| `respondido_em` | timestamp with time zone | não | `now()` |  |  | Quando respondeu. |
+| `decisao` | text | sim |  |  |  | Resposta do Pessoal à contestação: aceita (o espelho será corrigido e volta para nova ciência), mantida, ou substituida (o funcionário respondeu de novo). |
+| `resposta_gestao` | text | sim |  |  | trabalhista | O que o Pessoal respondeu ao funcionário. |
+| `decidido_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem respondeu pelo Pessoal. |
+| `decidido_em` | timestamp with time zone | sim |  |  |  | Quando o Pessoal respondeu. |
+
+Checks: `pessoal_ponto_ciencias_decisao_check` `CHECK (((decisao IS NULL) OR (decisao = ANY (ARRAY['aceita'::text, 'mantida'::text, 'substituida'::text]))))`; `pessoal_ponto_ciencias_motivo_check` `CHECK (((resposta = 'concordo'::text) OR (length(TRIM(BOTH FROM COALESCE(motivo, ''::text))) > 0)))`; `pessoal_ponto_ciencias_resposta_check` `CHECK ((resposta = ANY (ARRAY['concordo'::text, 'contesto'::text])))`
+
+Índices: `pessoal_ponto_ciencias_abertas_idx`, `pessoal_ponto_ciencias_pkey`, `pessoal_ponto_ciencias_registro_idx`
+
 ## pessoal_ponto_identificadores
 
 PIS (ou CPF) que o relógio usa → funcionário: ligado uma vez, reaproveitado nas importações.
@@ -1657,6 +1689,29 @@ Justificativa do funcionário para um dia do ponto com ocorrência (hora extra s
 Checks: `pessoal_ponto_justificativas_historico_check` `CHECK ((jsonb_typeof(historico) = 'array'::text))`; `pessoal_ponto_justificativas_ocorrencias_check` `CHECK ((jsonb_typeof(ocorrencias) = 'array'::text))`; `pessoal_ponto_justificativas_propostas_check` `CHECK (((marcacoes_propostas IS NULL) OR (jsonb_typeof(marcacoes_propostas) = 'array'::text)))`; `pessoal_ponto_justificativas_situacao_check` `CHECK ((situacao = ANY (ARRAY['enviada'::text, 'aprovada'::text, 'recusada'::text])))`
 
 Índices: `pessoal_ponto_justificativas_emp_idx`, `pessoal_ponto_justificativas_pkey`, `pessoal_ponto_justificativas_unica`
+
+## pessoal_ponto_remessa_fechamentos
+
+Finalizar e reabrir a remessa de ponto: quem, quando, o motivo da reabertura e o que estava pendente ao finalizar.
+
+- **LGPD:** identificação · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `remessa_id` | uuid | não |  | → pessoal_registro_ponto_remessas (**cascade**) |  |  |
+| `acao` | text | não |  |  |  | finalizada ou reaberta. |
+| `motivo` | text | sim |  |  |  | Motivo da reabertura (obrigatório ao reabrir). |
+| `pendencias` | jsonb | não | `'{}'::jsonb` |  |  | Ao finalizar: { liberados, comCiencia, semCiencia, contestacoesAbertas, justificativasADecidir }. |
+| `feito_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem finalizou ou reabriu. |
+| `feito_em` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `pessoal_ponto_remessa_fechamentos_acao_check` `CHECK ((acao = ANY (ARRAY['finalizada'::text, 'reaberta'::text])))`
+
+Índices: `pessoal_ponto_remessa_fechamentos_pkey`, `pessoal_ponto_remessa_fechamentos_remessa_idx`
 
 ## pessoal_ponto_resenhas
 

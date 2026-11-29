@@ -325,6 +325,14 @@ erDiagram
     uuid arquivo_id FK
     uuid funcionario_id FK
   }
+  pessoal_ponto_ciencias {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid registro_id FK
+    uuid remessa_id FK
+    uuid funcionario_id FK
+    uuid decidido_por FK
+  }
   pessoal_ponto_identificadores {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -359,6 +367,12 @@ erDiagram
     uuid registro_id FK
     uuid enviada_por FK
     uuid decidida_por FK
+  }
+  pessoal_ponto_remessa_fechamentos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid remessa_id FK
+    uuid feito_por FK
   }
   pessoal_ponto_resenhas {
     uuid id PK
@@ -592,6 +606,10 @@ erDiagram
   pessoal_ponto_autorizacoes_he }o--|| usuarios : "funcionario_id"
   pessoal_ponto_batidas }o--o| usuarios : "funcionario_id"
   pessoal_ponto_batidas }o--|| pessoal_ponto_afd_arquivos : "arquivo_id"
+  pessoal_ponto_ciencias }o--o| pessoal_registro_ponto_remessas : "remessa_id"
+  pessoal_ponto_ciencias }o--o| usuarios : "decidido_por"
+  pessoal_ponto_ciencias }o--|| pessoal_registro_ponto : "registro_id"
+  pessoal_ponto_ciencias }o--|| usuarios : "funcionario_id"
   pessoal_ponto_identificadores }o--o| usuarios : "criado_por"
   pessoal_ponto_identificadores }o--|| usuarios : "funcionario_id"
   pessoal_ponto_importacao_itens }o--o| pessoal_registro_ponto : "registro_id"
@@ -607,6 +625,8 @@ erDiagram
   pessoal_ponto_justificativas }o--o| usuarios : "decidida_por"
   pessoal_ponto_justificativas }o--o| usuarios : "enviada_por"
   pessoal_ponto_justificativas }o--|| usuarios : "funcionario_id"
+  pessoal_ponto_remessa_fechamentos }o--o| usuarios : "feito_por"
+  pessoal_ponto_remessa_fechamentos }o--|| pessoal_registro_ponto_remessas : "remessa_id"
   pessoal_ponto_resenhas }o--o| usuarios : "gerada_por"
   pessoal_reembolsos_act }o--o| usuarios : "avaliador_id"
   pessoal_reembolsos_act }o--|| pessoal_reembolsos_act_tipos : "tipo_id"

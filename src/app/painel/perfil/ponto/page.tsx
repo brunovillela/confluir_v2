@@ -41,6 +41,9 @@ import { ROTULO_SITUACAO_JUSTIFICATIVA, rotuloDia } from "@/lib/ponto-ocorrencia
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { JustificarDiaForm } from "./justificativas"
+import { CienciaEspelhoForm } from "./ciencia"
+import { cienciasDoFuncionario } from "@/lib/db/ponto-ciencia"
+import { ROTULO_CIENCIA, cienciaAFazer } from "@/lib/ponto-ciencia"
 import { periodoAutorizacao, situacaoAutorizacao, textoMinutosHE } from "@/lib/ponto-autorizacoes"
 import { JANELA_MOTIVO_DIAS, TOLERANCIA_DIARIA_MIN, podeInformarMotivo, textoMinutos } from "@/lib/uso-fora-expediente"
 
@@ -57,7 +60,7 @@ export default async function MeuPontoPage({
   const sessao = await requireSessaoPainel()
   // Área de funcionário: diretor e demais usuários sem vínculo com o sindicato voltam ao perfil.
   await exigirFuncionario(sessao.usuario.id as string)
-  const [{ pontos }, faixas, ajustes, acertos, minhasHE, limitesHE, meusDias, motivos] = await Promise.all([
+  const [{ pontos }, faixas, ajustes, acertos, minhasHE, limitesHE, meusDias, motivos, minhaCiencia] = await Promise.all([
     meusDocumentosPessoal(sessao.usuario.id),
     faixasHoraExtra(),
     meusAjustesDePonto(String(sessao.usuario.id)),
@@ -66,7 +69,11 @@ export default async function MeuPontoPage({
     limitesJornada(),
     diasParaJustificar([String(sessao.usuario.id)]).catch(() => ({ disponivel: false, dias: [], semJornada: [] })),
     motivosJustificativa().catch(() => []),
+    cienciasDoFuncionario(String(sessao.usuario.id)).catch(() => ({ disponivel: false, espelhos: [] })),
   ])
+  // Ciência do espelho (Onda 4, 29/11/2026): os que pedem resposta primeiro; os já respondidos, os 6 mais recentes.
+  const cienciaPendente = minhaCiencia.espelhos.filter((e) => cienciaAFazer(e.situacao))
+  const cienciaFeita = minhaCiencia.espelhos.filter((e) => !cienciaAFazer(e.situacao)).slice(0, 6)
   // Dias do ponto para justificar (Onda B, 29/11/2026): pendentes e recusados primeiro.
   const ordem = { recusada: 0, pendente: 1, enviada: 2, aprovada: 3 } as const
   const diasJust = [...meusDias.dias].sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || a.data.localeCompare(b.data))
@@ -130,6 +137,17 @@ export default async function MeuPontoPage({
         </Alert>
       )}
 
+      {cienciaPendente.length > 0 && (
+        <Alert variant="warning">
+          <AlertDescription>
+            {cienciaPendente.length === 1 ? `O espelho de ${cienciaPendente[0].remessaNome} espera` : `${cienciaPendente.length} espelhos esperam`} a sua ciência.{" "}
+            <a href="#ciencia" className="underline underline-offset-4">
+              Conferir e responder
+            </a>
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -150,6 +168,66 @@ export default async function MeuPontoPage({
           />
         </CardContent>
       </Card>
+
+      {(cienciaPendente.length > 0 || cienciaFeita.length > 0) && (
+        <Card id="ciencia" className={`scroll-mt-20 ${cienciaPendente.length ? "border-warning/50" : ""}`}>
+          <CardHeader>
+            <CardTitle className="text-base">Ciência do espelho{cienciaPendente.length ? ` · ${cienciaPendente.length} a responder` : ""}</CardTitle>
+            <CardDescription>
+              Confira o espelho do mês (na lista acima) e responda: de acordo, ou contestar com o motivo — a contestação vai ao Pessoal, e a
+              resposta chega aqui e no sino. Se o espelho for corrigido depois, a ciência é pedida de novo.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            {cienciaPendente.map((e) => (
+              <div key={e.registroId} className="grid gap-2 rounded-lg border p-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="font-medium">{e.remessaNome}</span>
+                  {e.situacao === "espelho_mudou" && <Badge variant="outline">o espelho mudou desde a sua resposta</Badge>}
+                </div>
+                {e.ultima?.respostaGestao && <p className="text-muted-foreground text-xs">Resposta do Pessoal à sua contestação: {e.ultima.respostaGestao}</p>}
+                <details className="text-sm" open={cienciaPendente.length === 1}>
+                  <summary className="cursor-pointer">
+                    Ver o espelho: {e.dias.length} dia(s) · horas extras {h(e.horasRealizadas.he70)} a {faixas["70"]} e {h(e.horasRealizadas.he100)} a {faixas["100"]}
+                  </summary>
+                  {e.dias.length === 0 ? (
+                    <p className="text-muted-foreground mt-2 text-xs">Sem as marcações dia a dia: confira pelo arquivo do espelho na lista acima.</p>
+                  ) : (
+                    <ul className="mt-2 grid gap-0.5 font-mono text-xs sm:grid-cols-2">
+                      {e.dias.map((d) => (
+                        <li key={d.data}>
+                          {rotuloDia(d.data)} — {d.marcacoes.length ? d.marcacoes.join(" ") : "sem marcação"}
+                          {d.ocorrencia && <span className="text-muted-foreground"> ({d.ocorrencia})</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </details>
+                <CienciaEspelhoForm registroId={e.registroId} remessaNome={e.remessaNome} />
+              </div>
+            ))}
+            {cienciaFeita.length > 0 && (
+              <ul className="grid gap-2 text-sm">
+                {cienciaFeita.map((e) => (
+                  <li key={e.registroId} className="border-b pb-2 last:border-0">
+                    <span className="font-medium">{e.remessaNome}</span> — {ROTULO_CIENCIA[e.situacao]}
+                    {e.ultima && (
+                      <span className="text-muted-foreground text-xs"> · {formatarDataHora(e.ultima.respondidoEm)}</span>
+                    )}
+                    {e.ultima?.motivo && <div className="text-muted-foreground text-xs whitespace-pre-wrap">Sua contestação: {e.ultima.motivo}</div>}
+                    {e.ultima?.respostaGestao && <div className="text-xs">Resposta do Pessoal: {e.ultima.respostaGestao}</div>}
+                    {e.situacao === "mantida" && (
+                      <div className="mt-1">
+                        <CienciaEspelhoForm registroId={e.registroId} remessaNome={e.remessaNome} />
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {diasJust.length > 0 && (
         <Card id="justificativas" className={aJustificar.length ? "border-warning/50" : ""}>

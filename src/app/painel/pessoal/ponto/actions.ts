@@ -15,6 +15,7 @@ import { lerCartaoPdf } from "@/lib/db/ponto-cartao-ia"
 import { apurarMes, type RegrasApuracao } from "@/lib/ponto-apuracao"
 import { lerEspelhoDoRegistro } from "@/lib/db/ponto-marcacoes"
 import { recalcularPosteriores } from "@/lib/db/ponto-cascata"
+import { registrarFechamento } from "@/lib/db/ponto-ciencia"
 import { hojeSP } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { duasCasas, lerHoras } from "@/lib/horas"
@@ -124,7 +125,7 @@ export async function atualizarRemessaPonto(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await exigirGestao()
+  const sessao = await requirePermissao("pessoal_gestao")
 
   const id = String(formData.get("id") ?? "")
   if (!id) return { erro: "Remessa inválida." }
@@ -133,12 +134,23 @@ export async function atualizarRemessaPonto(
   if ("erro" in dados) return dados
 
   const admin = await createAdminClient()
+  // Fechamento do mês (Onda 4, 29/11/2026): finalizar e reabrir deixam rastro;
+  // reabrir exige o motivo.
+  const { data: antes } = await admin.from("pessoal_registro_ponto_remessas").select("finalizada").eq("id", id).maybeSingle()
+  const estavaFinalizada = antes?.finalizada === true
+  const motivoReabertura = String(formData.get("motivo_reabertura") ?? "").trim()
+  if (estavaFinalizada && !dados.finalizada && motivoReabertura.length < 5) {
+    return { erro: "Para reabrir a remessa finalizada, informe o motivo (fica registrado)." }
+  }
   const { error, count } = await admin
     .from("pessoal_registro_ponto_remessas")
     .update(dados, { count: "exact" })
     .eq("id", id)
   if (error) return { erro: `Não foi possível salvar: ${error.message}` }
   if (count === 0) return { erro: "Remessa não encontrada." }
+  if (estavaFinalizada !== dados.finalizada) {
+    await registrarFechamento(id, dados.finalizada ? "finalizada" : "reaberta", dados.finalizada ? null : motivoReabertura, String(sessao.usuario.id)).catch(() => undefined)
+  }
 
   revalidar(id)
   redirect(`/painel/pessoal/ponto/${id}?salvo=1`)

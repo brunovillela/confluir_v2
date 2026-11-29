@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Fragment } from "react"
 import { notFound } from "next/navigation"
-import { ArrowLeft, BarChart3, Download, ExternalLink, FileUp, Pencil, Plus, ReceiptText } from "lucide-react"
+import { ArrowLeft, BarChart3, Download, ExternalLink, FileUp, Pencil, Plus, ReceiptText, ClipboardCheck } from "lucide-react"
 
 import { TileIndicador } from "@/components/graficos/tile"
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
@@ -50,10 +50,15 @@ import { LembrarLista } from "@/components/voltar-lista"
 import { LerEspelhosBotao } from "../analise/botoes"
 import { CartaoResenha, PainelIndicadores } from "../analise/componentes"
 import { RemessaPontoForm } from "../remessa-form"
+import { resumoFechamento } from "@/lib/db/ponto-ciencia"
+import { pendenciasDoFechamento, type ResumoFechamento } from "@/lib/ponto-ciencia"
+
 import { excluirRemessaPonto, liberacaoEmMassaPonto, transferirRegistroPonto } from "../actions"
 import { ExcluirRemessaVazia, TransferirParaRemessa } from "@/components/pessoal/remessa-acoes"
 import { DiasParaConferir } from "./dias-para-conferir"
 import { ExcluirRegistroBotao, RegistroPontoForm } from "./registro-itens"
+
+const VAZIO_FECHAMENTO: ResumoFechamento = { liberados: 0, comCiencia: 0, semCiencia: 0, contestacoesAbertas: 0, aguardandoCorrecao: 0, justificativasADecidir: 0 }
 
 export const metadata: Metadata = {
   title: "Remessa de controle de ponto — Confluir",
@@ -271,6 +276,14 @@ export default async function RemessaPontoPage({
                   </Link>
                 </Button>
               )}
+              {!naAnalise && itens.length > 0 && (
+                <Button variant="outline" asChild>
+                  <Link href={`/painel/pessoal/ponto/${id}/ciencia`}>
+                    <ClipboardCheck />
+                    Ciência dos espelhos
+                  </Link>
+                </Button>
+              )}
               <Button variant="outline" asChild>
                 <a href={`/painel/pessoal/ponto/${id}/csv`}>
                   <Download />
@@ -309,7 +322,11 @@ export default async function RemessaPontoPage({
       )}
 
       {editandoRemessa ? (
-        <RemessaPontoForm remessa={remessa} aConferir={remessa.finalizada === true ? undefined : await resumoAConferir(id)} />
+        <RemessaPontoForm
+          remessa={remessa}
+          aConferir={remessa.finalizada === true ? undefined : await resumoAConferir(id)}
+          pendenciasFechamento={remessa.finalizada === true ? [] : pendenciasDoFechamento((await resumoFechamento(id).catch(() => null)) ?? VAZIO_FECHAMENTO)}
+        />
       ) : naAnalise ? (
         <AnaliseDaRemessa remessaId={id} filtroConferir={paramsBusca.conferir} />
       ) : (

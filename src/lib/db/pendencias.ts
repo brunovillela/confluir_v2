@@ -331,6 +331,19 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       // A própria justificativa ninguém decide: não conta.
       montar: (q) => (amb.usuarioId ? head(q).eq("situacao", "enviada").neq("funcionario_id", amb.usuarioId) : head(q).eq("situacao", "enviada")),
     })
+    // Contestações do espelho sem resposta (Onda 4, 29/11/2026).
+    fontes.push({
+      chave: "ponto_contestacoes",
+      titulo: "Contestações do espelho de ponto",
+      descricao: "Funcionários que não concordaram com o espelho do mês",
+      href: "/painel/pessoal/ponto/ciencia",
+      tabela: "pessoal_ponto_ciencias",
+      // A própria contestação ninguém responde: não conta.
+      montar: (q) =>
+        amb.usuarioId
+          ? head(q).eq("resposta", "contesto").is("decisao", null).neq("funcionario_id", amb.usuarioId)
+          : head(q).eq("resposta", "contesto").is("decisao", null),
+    })
   }
   if (pode("pessoal_gestao", ["pessoal_faltas_justificadas"])) {
     fontes.push({
@@ -656,6 +669,24 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
           const { diasParaJustificar } = await import("@/lib/db/ponto-justificativas")
           const { dias } = await diasParaJustificar([usuarioId])
           return dias.filter((d) => d.situacao === "pendente" || d.situacao === "recusada").length
+        } catch {
+          return null
+        }
+      },
+    })
+    // Espelhos do meu ponto esperando a minha ciência (Onda 4, 29/11/2026).
+    fontes.push({
+      chave: "ponto_minha_ciencia",
+      titulo: "Espelho de ponto para dar ciência",
+      descricao: "Confira o mês e responda: de acordo ou contestar",
+      href: "/painel/perfil/ponto#ciencia",
+      tabela: "pessoal_ponto_ciencias",
+      montar: (q) => head(q),
+      contarCom: async () => {
+        try {
+          const [{ cienciasDoFuncionario }, { cienciaAFazer }] = await Promise.all([import("@/lib/db/ponto-ciencia"), import("@/lib/ponto-ciencia")])
+          const { disponivel, espelhos } = await cienciasDoFuncionario(usuarioId)
+          return disponivel ? espelhos.filter((e) => cienciaAFazer(e.situacao)).length : null
         } catch {
           return null
         }

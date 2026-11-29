@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
 import Link from "next/link"
 import { Loader2, Trash2 } from "lucide-react"
 
@@ -51,11 +51,16 @@ export type RemessaPontoFormDados = {
 export function RemessaPontoForm({
   remessa,
   aConferir,
+  pendenciasFechamento = [],
 }: {
   remessa?: RemessaPontoFormDados
   /** Fila "Dias para conferir" da remessa aberta: avisa antes de finalizar. */
   aConferir?: { dias: number; incompletos: number }
+  /** O que falta no fechamento (ciência, contestações, justificativas — Onda 4): avisa antes de finalizar. */
+  pendenciasFechamento?: string[]
 }) {
+  const [finalizada, setFinalizada] = useState(remessa?.finalizada === true)
+  const reabrindo = remessa?.finalizada === true && !finalizada
   const [estado, formAction, pendente] = useActionState(
     remessa ? atualizarRemessaPonto : criarRemessaPonto,
     {}
@@ -64,15 +69,22 @@ export function RemessaPontoForm({
     // Finalizar com dias por conferir: depois, as horas só mudam reabrindo a remessa.
     antes: (e) => {
       const finalizando = remessa?.finalizada !== true && new FormData(e.currentTarget).get("finalizada") === "on"
-      if (!finalizando || !aConferir?.dias) return
+      if (!finalizando) return
+      const faltas = [
+        ...(aConferir?.dias
+          ? [
+              `${aConferir.dias} dia(s) com alerta nas marcações sem ajuste nem conferência` +
+                (aConferir.incompletos ? ` (${aConferir.incompletos} com marcação incompleta)` : ""),
+            ]
+          : []),
+        ...pendenciasFechamento,
+      ]
+      if (!faltas.length) return
       confirmarEnvio(e, {
-        titulo: "Finalizar com dias por conferir?",
-        descricao:
-          `Há ${aConferir.dias} dia(s) com alerta nas marcações sem ajuste nem conferência` +
-          (aConferir.incompletos ? `, ${aConferir.incompletos} deles com marcação incompleta (que contam a menos se as horas forem recalculadas)` : "") +
-          ". Depois de finalizada, as horas só mudam reabrindo a remessa. Confira na aba Indicadores e resenha → Dias para conferir.",
+        titulo: "Finalizar com pendências?",
+        descricao: `Ainda falta: ${faltas.join("; ")}. Depois de finalizada, as horas só mudam reabrindo a remessa (com o motivo registrado). O que estava pendente fica no histórico do fechamento.`,
         confirmar: "Finalizar mesmo assim",
-        cancelar: "Voltar e conferir",
+        cancelar: "Voltar",
       })
     },
   })
@@ -136,13 +148,24 @@ export function RemessaPontoForm({
             <LiberarEmCampo remessa={remessa} itens="registros de ponto" />
             <div className="grid content-end pb-1">
               <label className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Checkbox
-                  name="finalizada"
-                  defaultChecked={remessa?.finalizada === true}
-                />
+                <Checkbox name="finalizada" checked={finalizada} onCheckedChange={(v) => setFinalizada(v === true)} />
                 Remessa finalizada
               </label>
             </div>
+            {reabrindo && (
+              <div className="grid gap-1.5 sm:col-span-2">
+                <Label htmlFor="motivo_reabertura">Motivo da reabertura *</Label>
+                <Input
+                  id="motivo_reabertura"
+                  name="motivo_reabertura"
+                  required
+                  minLength={5}
+                  maxLength={500}
+                  placeholder="Ex.: contestação aceita do espelho da Ana (dia 12)"
+                />
+                <span className="text-muted-foreground text-xs">Fica registrado no histórico do fechamento, com quem reabriu e quando.</span>
+              </div>
+            )}
           </CardContent>
         </Card>
 
