@@ -42,6 +42,7 @@ import {
   criarContratoAction,
   editarContratoAction,
   finalizarContratoAction,
+  franquiaAction,
   gerarOrdemAluguelAction,
   prorrogarContratoAction,
   trocarCondutorAction,
@@ -1087,6 +1088,13 @@ export function VincularVeiculoForm({
             </option>
           ))}
         </select>
+        <Input
+          name="km_franquia"
+          inputMode="numeric"
+          placeholder="Franquia km/mês"
+          aria-label="Franquia de km por mês (opcional)"
+          className="h-8 w-36 text-sm"
+        />
         <Button type="submit" size="sm" variant="outline" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Link2 />}
           Vincular
@@ -1294,5 +1302,39 @@ export function TrocarCondutorDialog({
       </Dialog>
       {estado.ok && <span className="text-success-fg text-xs">{estado.ok}</span>}
     </div>
+  )
+}
+
+/** Franquia de km por mês do carro no contrato — editável na linha do veículo. */
+export function FranquiaForm({
+  contratoId,
+  veiculoId,
+  atual,
+}: {
+  contratoId: string
+  veiculoId: string
+  atual: number | null
+}) {
+  const [estado, formAction, pendente] = useActionState(franquiaAction, {})
+  const envio = useEnvioFormulario(formAction, estado)
+  return (
+    <form action={formAction} {...envio} className="flex flex-wrap items-center gap-1.5">
+      <input type="hidden" name="contrato_id" value={contratoId} />
+      <input type="hidden" name="veiculo_id" value={veiculoId} />
+      <Input
+        name="km_franquia"
+        inputMode="numeric"
+        defaultValue={atual ? String(atual) : ""}
+        placeholder="sem franquia"
+        aria-label="Franquia de km por mês"
+        className="h-7 w-28 text-xs"
+      />
+      <span className="text-muted-foreground text-xs">km/mês</span>
+      <Button type="submit" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={pendente}>
+        {pendente ? <Loader2 className="animate-spin" /> : "Salvar"}
+      </Button>
+      {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
+      {estado.ok && <span className="text-success-fg text-xs">{estado.ok}</span>}
+    </form>
   )
 }

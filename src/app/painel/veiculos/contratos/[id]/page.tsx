@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { franquiasAtuais } from "@/lib/db/veiculos-franquia"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ExternalLink, History } from "lucide-react"
@@ -48,6 +49,7 @@ import {
   DocumentosCobranca,
   EditarContratoDialog,
   FinalizarContratoForm,
+  FranquiaForm,
   GerarOrdemAluguelForm,
   ProrrogarContratoDialog,
   ReabrirContratoDialog,
@@ -82,6 +84,7 @@ export default async function ContratoPage({
     departamentos,
     centros,
     condutoresRes,
+    franquias,
   ] = await Promise.all([
     urlArquivoVeiculos(contrato.arquivo_contrato_url),
     historicoDoContrato(id),
@@ -91,7 +94,9 @@ export default async function ContratoPage({
     listarDepartamentos(),
     listarCentrosCustoParaCompra(),
     listarCondutores(),
+    franquiasAtuais(id),
   ])
+  const franquiaDe = new Map(franquias.map((f) => [f.veiculoId, f.uso]))
   // Responsável que saiu da lista continua selecionado (lib/db/opcoes-pessoas).
   const responsaveis = await comPessoasAtuais(usuarios, [contrato.responsavel_id])
   const condutores = condutoresRes.condutores
@@ -374,8 +379,26 @@ export default async function ContratoPage({
                       {v.atual
                         ? `no contrato${v.inicio ? ` desde ${formatarData(v.inicio)}` : ""}`
                         : `${v.inicio ? formatarData(v.inicio) : "início não registrado"} a ${v.termino ? formatarData(v.termino) : "término não registrado"}${v.desvinculado ? " · desvinculado antes do fim" : ""}`}
-                      {v.kmFranquia ? ` · franquia de ${v.kmFranquia.toLocaleString("pt-BR")} km/mês` : ""}
+                      {!v.atual && v.kmFranquia ? ` · franquia de ${v.kmFranquia.toLocaleString("pt-BR")} km/mês` : ""}
                     </span>
+                    {v.atual && (() => {
+                      const u = franquiaDe.get(v.id)
+                      if (!u) return null
+                      const km = (n: number) => n.toLocaleString("pt-BR")
+                      return (
+                        <span
+                          className={`text-xs ${u.situacao === "passou" ? "text-destructive font-medium" : u.situacao === "vai_passar" ? "text-warning-fg font-medium" : "text-muted-foreground"}`}
+                          title={u.anteriores.map((a) => `${a.mes.split("-").reverse().join("/")}: ${km(a.km)} km`).join(" · ")}
+                        >
+                          Este mês: {km(u.kmMes)} km de {km(u.franquia)}
+                          {u.projecao !== null && u.situacao !== "passou" ? ` · projeção ${km(u.projecao)} km` : ""}
+                          {u.situacao === "passou" ? ` — passou ${km(u.kmMes - u.franquia)} km da franquia` : u.situacao === "vai_passar" ? " — vai passar da franquia" : ""}
+                        </span>
+                      )
+                    })()}
+                    {v.atual && !contrato.finalizado && (
+                      <FranquiaForm contratoId={contrato.id} veiculoId={v.id} atual={v.kmFranquia} />
+                    )}
                   </div>
                   {v.atual && !contrato.finalizado && (
                     <DesvincularVeiculoBotao

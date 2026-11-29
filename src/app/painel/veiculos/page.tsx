@@ -1,4 +1,5 @@
 import { hojeSP } from "@/lib/db/comum";
+import { franquiasAtuais } from "@/lib/db/veiculos-franquia";
 import { consumoAltoRecente } from "@/lib/db/veiculos-consumo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -82,7 +83,7 @@ export default async function VeiculosPage({
       : "ativos";
   const busca = (brutos.busca ?? "").trim();
 
-  const [resumo, veiculos, checklistsVencidos, preventivas, locacao, apontamentos, indicacoes, consumoAlto] =
+  const [resumo, veiculos, checklistsVencidos, preventivas, locacao, apontamentos, indicacoes, consumoAlto, franquias] =
     await Promise.all([
       resumoVeiculos(),
       listarVeiculos({ busca, situacao }),
@@ -93,6 +94,7 @@ export default async function VeiculosPage({
       gestor ? alertasApontamentos() : Promise.resolve([]),
       gestor ? indicacoesPendentes(7) : Promise.resolve([]),
       gestor ? consumoAltoRecente(30) : Promise.resolve([]),
+      gestor ? franquiasAtuais() : Promise.resolve([]),
     ]);
   const fotos = await fotosDosUsuarios(veiculos.map((v) => v.condutorEmUsoId));
   const frotaPropria = veiculos.filter((v) => !v.usoLocacao);
@@ -148,6 +150,18 @@ export default async function VeiculosPage({
     })),
     ...locacao.filter((a) => !a.grave),
     ...apontamentos.filter((a) => !a.grave),
+    // Franquia de km da locação: passou ou vai passar este mês (km extra é cobrado).
+    ...franquias
+      .filter((f) => f.uso.situacao)
+      .map((f) => ({
+        chave: `franquia-${f.veiculoId}`,
+        texto:
+          f.uso.situacao === "passou"
+            ? `${f.placa ?? "Carro de locação"} passou da franquia de km do mês: ${f.uso.kmMes.toLocaleString("pt-BR")} km de ${f.uso.franquia.toLocaleString("pt-BR")} — o excedente é cobrado pela locadora`
+            : `${f.placa ?? "Carro de locação"} deve passar da franquia de km este mês: projeção de ${(f.uso.projecao ?? 0).toLocaleString("pt-BR")} km para ${f.uso.franquia.toLocaleString("pt-BR")}`,
+        href: `/painel/veiculos/contratos/${f.contratoId}`,
+        grave: f.uso.situacao === "passou",
+      })),
     // Consumo alto num abastecimento (últimos 30 dias): erro de lançamento,
     // tanque de outro carro, uso do cartão fora do carro ou problema mecânico.
     ...consumoAlto.slice(0, 5).map((c) => ({

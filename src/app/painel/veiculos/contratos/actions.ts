@@ -25,6 +25,7 @@ import {
   excluirOrdemAluguel,
 } from "@/lib/db/veiculos-locacao-ordens"
 import { CATEGORIAS_LOCACAO, type CategoriaLocacao } from "@/lib/locacao-periodo"
+import { definirFranquia } from "@/lib/db/veiculos-franquia"
 import { validarCentroDoDepartamento } from "@/lib/db/contratos"
 import { parseMoedaBR } from "@/lib/valores"
 
@@ -371,11 +372,33 @@ export async function vincularVeiculoAction(
   const veiculoId = texto(formData, "veiculo_id")
   if (!id) return { erro: "Contrato inválido." }
   if (!veiculoId) return { erro: "Escolha o veículo." }
+  const franquiaTexto = texto(formData, "km_franquia").replace(/\D/g, "")
   const { erro } = await vincularVeiculoAoContrato(id, veiculoId)
   if (erro) return { erro }
+  if (franquiaTexto) {
+    const r = await definirFranquia(id, veiculoId, Number(franquiaTexto))
+    if (r.erro) return { erro: `Veículo vinculado, mas a franquia não foi salva: ${r.erro}` }
+  }
   revalidarContrato(id)
   revalidatePath(`/painel/veiculos/${veiculoId}`)
   return { ok: "Veículo vinculado." }
+}
+
+/** Franquia de km por mês do carro no contrato (vazio tira a franquia). */
+export async function franquiaAction(
+  _prev: EstadoForm,
+  formData: FormData,
+): Promise<EstadoForm> {
+  await requirePermissao("veiculos_gestao")
+  const id = texto(formData, "contrato_id")
+  const veiculoId = texto(formData, "veiculo_id")
+  if (!id || !veiculoId) return { erro: "Veículo inválido." }
+  const bruto = texto(formData, "km_franquia").replace(/\D/g, "")
+  const { erro } = await definirFranquia(id, veiculoId, bruto ? Number(bruto) : null)
+  if (erro) return { erro }
+  revalidarContrato(id)
+  revalidatePath("/painel/veiculos")
+  return { ok: bruto ? "Franquia salva." : "Franquia retirada." }
 }
 
 /** Tira um veículo do contrato pela tela do contrato. */
