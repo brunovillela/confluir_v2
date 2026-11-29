@@ -37,13 +37,14 @@ import { tenantAtual } from "@/lib/tenant"
 const VALIDADE_MS = 2 * 60 * 60_000
 const TABELA = "veiculos_telegram_checklists"
 
-type Conversa = EstadoChecklistBot & { veiculoId: string }
+/** `versao` = atualizado_em lido: a gravação só vale se ninguém mexeu antes. */
+type Conversa = EstadoChecklistBot & { veiculoId: string; versao?: string }
 
 async function lerConversa(chatId: string, u: UsuarioTelegram): Promise<Conversa | null> {
   const admin = await createAdminClient()
   const { data, error } = await admin
     .from(TABELA)
-    .select("usuario_id, emp_proprietaria_id, veiculo_id, passo, dados, expira_em")
+    .select("usuario_id, emp_proprietaria_id, veiculo_id, passo, dados, expira_em, atualizado_em")
     .eq("chat_id", chatId)
     .maybeSingle()
   if (error || !data) return null
@@ -56,7 +57,31 @@ async function lerConversa(chatId: string, u: UsuarioTelegram): Promise<Conversa
     veiculoId: String(data.veiculo_id),
     passo: data.passo as PassoChecklist,
     dados: data.dados as EstadoChecklistBot["dados"],
+    versao: String(data.atualizado_em ?? ""),
   }
+}
+
+/**
+ * Grava o passo seguinte só se a conversa ainda está na versão lida. Dois
+ * toques rápidos em itens diferentes chegam em dois webhooks ao mesmo tempo:
+ * sem isso, o segundo regravava o estado antigo e uma marcação se perdia.
+ * Devolve false quando outro toque gravou antes (aí relê e aplica de novo).
+ */
+async function gravarSeNaVersao(chatId: string, c: Conversa, versao: string): Promise<boolean> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from(TABELA)
+    .update({
+      passo: c.passo,
+      dados: c.dados,
+      atualizado_em: new Date().toISOString(),
+      expira_em: new Date(Date.now() + VALIDADE_MS).toISOString(),
+    })
+    .eq("chat_id", chatId)
+    .eq("atualizado_em", versao)
+    .select("chat_id")
+  if (error) console.error("Checklist no Telegram:", error.message)
+  return !error && (data ?? []).length > 0
 }
 
 async function gravarConversa(chatId: string, u: UsuarioTelegram, c: Conversa): Promise<boolean> {
@@ -203,7 +228,43 @@ async function aplicar(
     return
   }
   const ctx = await contexto(carro)
-  const r = responderChecklistBot(c, entrada, ctx)
+  // Até 3 tentativas: se outro toque gravou no meio, relê e responde de novo.
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    const r = responderChecklistBot(c, entrada, ctx)
+    if (!("estado" in r)) return responderSemGravar(chatId, u, c, r, ctx, mensagem)
+    const proximo: Conversa = { ...r.estado, veiculoId: c.veiculoId }
+    const gravou = c.versao
+      ? await gravarSeNaVersao(chatId, proximo, c.versao)
+      : await gravarConversa(chatId, u, proximo)
+    if (!gravou) {
+      const relida = await lerConversa(chatId, u)
+      if (!relida || relida.veiculoId !== c.veiculoId) return
+      c = relida
+      continue
+    }
+    if (r.editar && mensagem) {
+      // Marcar um item reescreve a própria lista (com os botões).
+      const p = perguntaDoPassoChecklist(proximo, ctx)
+      await editarMensagemTelegram(chatId, mensagem.id, p.texto, p.botoes)
+      return
+    }
+    // Tira os botões da pergunta respondida (não dá para tocar duas vezes).
+    if (mensagem) await editarMensagemTelegram(chatId, mensagem.id, escapar(mensagem.texto))
+    await perguntar(chatId, proximo, ctx)
+    return
+  }
+  await enviarTelegram({ chatId, texto: "Muitos toques ao mesmo tempo — toque de novo no item." })
+}
+
+/** Respostas que não mudam o passo: cancelar, erro ou salvar. */
+async function responderSemGravar(
+  chatId: string,
+  u: UsuarioTelegram,
+  c: Conversa,
+  r: Exclude<ReturnType<typeof responderChecklistBot>, { estado: unknown }>,
+  ctx: ContextoChecklist,
+  mensagem: { id: number; texto: string } | null
+): Promise<void> {
   if ("cancelar" in r) {
     await apagarConversa(chatId)
     if (mensagem) await editarMensagemTelegram(chatId, mensagem.id, escapar(mensagem.texto))
@@ -224,19 +285,7 @@ async function aplicar(
   if ("salvar" in r) {
     if (mensagem) await editarMensagemTelegram(chatId, mensagem.id, escapar(mensagem.texto))
     await concluir(chatId, u, c, ctx)
-    return
   }
-  const proximo: Conversa = { ...r.estado, veiculoId: c.veiculoId }
-  await gravarConversa(chatId, u, proximo)
-  if (r.editar && mensagem) {
-    // Marcar um item reescreve a própria lista (com os botões).
-    const p = perguntaDoPassoChecklist(proximo, ctx)
-    await editarMensagemTelegram(chatId, mensagem.id, p.texto, p.botoes)
-    return
-  }
-  // Tira os botões da pergunta respondida (não dá para tocar duas vezes).
-  if (mensagem) await editarMensagemTelegram(chatId, mensagem.id, escapar(mensagem.texto))
-  await perguntar(chatId, proximo, ctx)
 }
 
 async function concluir(chatId: string, u: UsuarioTelegram, c: Conversa, ctx: ContextoChecklist): Promise<void> {

@@ -170,18 +170,33 @@ export async function anexarDocumentosOrdemAluguel(
   }
 
   if (fatura && o.situacao === SITUACAO_AGUARDANDO_DOCUMENTO) {
-    if (caminhoBoleto) {
-      await admin
-        .from("ordens_pagamento")
-        .update({ arquivo_boleto: caminhoBoleto })
-        .eq("id", ordemId)
-    }
+    // A fatura primeiro: recusada, o boleto não fica trocado sem registro.
     const rf = await receberDocumentoFiscal(ordemId, {
       arquivo: fatura,
       valor: null,
       onde: "pela tela do contrato de locação",
     })
-    if (rf.erro) return { erro: rf.erro }
+    if (rf.erro) {
+      if (caminhoBoleto) await admin.storage.from("compras").remove([caminhoBoleto])
+      return { erro: rf.erro }
+    }
+    if (caminhoBoleto) {
+      const { error: erroBoleto } = await admin
+        .from("ordens_pagamento")
+        .update({ arquivo_boleto: caminhoBoleto })
+        .eq("id", ordemId)
+      if (erroBoleto) {
+        await admin.storage.from("compras").remove([caminhoBoleto])
+        return { erro: `A fatura foi recebida, mas o boleto não foi salvo: ${erroBoleto.message}` }
+      }
+      await registrarEvento(
+        ordemId,
+        "documento_fiscal",
+        await usuarioDaTrilha(),
+        `Pela tela do contrato de locação: boleto ${o.arquivo_boleto ? "substituído" : "anexado"}.`,
+        { arquivo_boleto: caminhoBoleto, boleto_anterior: o.arquivo_boleto },
+      )
+    }
     return {
       ok: `Fatura recebida — a ordem foi para "${rf.situacao ?? "autorização"}".`,
     }

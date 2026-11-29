@@ -2,7 +2,7 @@ import { hojeSP } from "@/lib/db/comum"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ExternalLink, ShoppingCart } from "lucide-react"
+import { ArrowLeft, ExternalLink, Pencil, ShoppingCart } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -96,7 +96,13 @@ export default async function ManutencaoPage({
           {m.registradaPorNome ? ` · registrada por ${m.registradaPorNome}` : ""}
         </p>
         {gestor && (
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-start gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/painel/veiculos/manutencoes/${m.id}/editar`}>
+                <Pencil />
+                Editar
+              </Link>
+            </Button>
             <ExcluirRegistro
               id={m.id}
               acao={excluirManutencao}

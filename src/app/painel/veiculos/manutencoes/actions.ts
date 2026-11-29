@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
+import { podeAcessar } from "@/lib/permissoes"
 import { vincularManutencao } from "@/lib/db/veiculos-apontamentos"
 import { compraParaVinculo, hodometroAtual } from "@/lib/db/veiculos-manutencoes"
 import { type EstadoForm } from "@/lib/contas"
@@ -61,6 +62,10 @@ export async function salvarManutencao(
   ])
 
   const id = txt(fd, "id")
+  // Corrigir um registro já lançado é da gestão da frota (como excluir).
+  if (id && !podeAcessar(sessao.permissoes, "veiculos_gestao")) {
+    return { erro: "Só a gestão da frota corrige uma manutenção já registrada." }
+  }
   const veiculoId = txt(fd, "veiculo_id")
   if (!veiculoId) return { erro: "Escolha o veículo." }
 

@@ -4097,27 +4097,38 @@ export async function gerarOrdemAluguel(
   // mesma cobrança); infração e outras taxas podem repetir o período — aí só o
   // texto idêntico é repetição. Cancelada e estornada não contam.
   const periodoNovo = periodoDaDescricao(`(${dados.periodo})`)
-  const { data: existentes } = await admin
-    .from("ordens_pagamento")
-    .select("descricao, categoria_locacao")
-    .eq("contrato_aluguel_id", contratoId)
-    .not("situacao", "in", '("Cancelada","Estornado")')
-    .not("excluido", "is", true)
   const semSobreposicao = categoria === "locacao" || categoria === "tag" || categoria === "seguro"
-  for (const o of existentes ?? []) {
-    const cat = (texto(o.categoria_locacao) ?? "locacao") as CategoriaLocacao
-    if (cat !== categoria) continue
-    if (o.descricao === descricao) {
-      return { erro: `Já existe ordem deste contrato para o período ${dados.periodo}.` }
-    }
-    if (!semSobreposicao || !periodoNovo) continue
-    const p = periodoDaDescricao(o.descricao)
-    if (p && p.de <= periodoNovo.ate && periodoNovo.de <= p.ate) {
-      return {
-        erro: `Este período encosta numa cobrança que já existe (${p.rotulo.replace(/^Período /, "")}) — o mesmo dia não pode ser cobrado duas vezes. Ajuste as datas.`,
+  /** Cobranças deste contrato que batem com a nova (exceto `ignorar`), com a mensagem. */
+  const conflitos = async (ignorar?: string) => {
+    const { data: existentes } = await admin
+      .from("ordens_pagamento")
+      .select("id, created_at, descricao, categoria_locacao")
+      .eq("contrato_aluguel_id", contratoId)
+      .not("situacao", "in", '("Cancelada","Estornado")')
+      .not("excluido", "is", true)
+    const achados: { id: string; criadaEm: string; erro: string }[] = []
+    for (const o of existentes ?? []) {
+      if (ignorar && String(o.id) === ignorar) continue
+      const cat = (texto(o.categoria_locacao) ?? "locacao") as CategoriaLocacao
+      if (cat !== categoria) continue
+      const base = { id: String(o.id), criadaEm: String(o.created_at ?? "") }
+      if (o.descricao === descricao) {
+        achados.push({ ...base, erro: `Já existe ordem deste contrato para o período ${dados.periodo}.` })
+        continue
+      }
+      if (!semSobreposicao || !periodoNovo) continue
+      const p = periodoDaDescricao(o.descricao)
+      if (p && p.de <= periodoNovo.ate && periodoNovo.de <= p.ate) {
+        achados.push({
+          ...base,
+          erro: `Este período encosta numa cobrança que já existe (${p.rotulo.replace(/^Período /, "")}) — o mesmo dia não pode ser cobrado duas vezes. Ajuste as datas.`,
+        })
       }
     }
+    return achados
   }
+  const antes = await conflitos()
+  if (antes.length > 0) return { erro: antes[0].erro }
   // Fatura = documento fiscal da locação; boleto, quando houver, define a forma.
   // Ficam no bucket das ordens (compras), onde o Financeiro os abre. Boleto só
   // em PDF, como em Documentos da ordem.
@@ -4178,6 +4189,22 @@ export async function gerarOrdemAluguel(
     await descartar()
     if (error && esquemaAusente(error)) return { erro: AVISO_SQL }
     return { erro: `Não foi possível gerar a ordem: ${error?.message ?? "sem retorno"}` }
+  }
+  // Clique duplo ou duas pessoas ao mesmo tempo passam juntas pela conferência
+  // acima. Conferida de novo depois de gravar: entre as que batem, fica a mais
+  // antiga (data de criação, depois o id) — as duas chamadas chegam à mesma
+  // conclusão, e a outra é excluída antes de alguém vê-la.
+  const minha = { id: String(criada.id), criadaEm: String((criada as Record<string, unknown>).created_at ?? "") }
+  if (!minha.criadaEm) {
+    const { data: lida } = await admin.from("ordens_pagamento").select("created_at").eq("id", minha.id).maybeSingle()
+    minha.criadaEm = String(lida?.created_at ?? "")
+  }
+  const depois = await conflitos(minha.id)
+  const anterior = depois.find((o) => o.criadaEm < minha.criadaEm || (o.criadaEm === minha.criadaEm && o.id < minha.id))
+  if (anterior) {
+    await admin.from("ordens_pagamento").update({ excluido: true }).eq("id", minha.id)
+    await descartar()
+    return { erro: "Esta cobrança acabou de ser gerada (clique duplo ou outra pessoa ao mesmo tempo) — ela já está na lista." }
   }
   await registrarEvento(String(criada.id), "criada", await usuarioDaTrilha(), `${rotuloCategoria(categoria)}: cobrança do período ${dados.periodo} do contrato de locação.`)
   return {}

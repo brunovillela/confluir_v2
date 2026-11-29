@@ -6,6 +6,7 @@ import { hojeSP, texto } from "@/lib/db/comum"
 import { createServiceClient } from "@/lib/supabase/admin"
 import { enviarTelegram } from "@/lib/telegram"
 import { PREFIXO_CALLBACK_CHECKLIST } from "@/lib/telegram-checklist-fluxo"
+import { escaparHtmlTelegram } from "@/lib/telegram-pendencias-fluxo"
 
 /**
  * Carros de locação de uso DEDICADO (27/11/2026): ficam com um condutor e não
@@ -99,20 +100,27 @@ export async function situacaoDosDedicados(
 
   const ids = carros.map((v) => String(v.id))
   const condutorIds = [...new Set(carros.map((v) => condutorDo.get(String(v.contrato_aluguel_id)) ?? ""))].filter(Boolean)
-  const [{ data: checklists }, { data: pessoas }] = await Promise.all([
-    svc
-      .from("veiculos_checklists")
-      .select("veiculo_id, realizado_em")
-      .eq("emp_proprietaria_id", tenantId)
-      .in("veiculo_id", ids)
-      .order("realizado_em", { ascending: false })
-      .limit(500),
+  // O último checklist de cada carro (uma consulta curta por carro dedicado —
+  // são poucos): uma lista única com teto deixava de fora o carro cujo último
+  // checklist ficasse além do teto, e ele era cobrado como "nunca feito".
+  const [ultimos, { data: pessoas }] = await Promise.all([
+    Promise.all(
+      ids.map((id) =>
+        svc
+          .from("veiculos_checklists")
+          .select("veiculo_id, realizado_em")
+          .eq("emp_proprietaria_id", tenantId)
+          .eq("veiculo_id", id)
+          .order("realizado_em", { ascending: false })
+          .limit(1)
+      )
+    ),
     svc.from("usuarios").select("id, nome_completo, nome_guerra, telegram_chat_id, telegram_telefone").in("id", condutorIds),
   ])
   const ultimo = new Map<string, string>()
-  for (const c of checklists ?? []) {
-    const v = String(c.veiculo_id)
-    if (!ultimo.has(v)) ultimo.set(v, String(c.realizado_em))
+  for (const r of ultimos) {
+    const c = (r.data ?? [])[0]
+    if (c) ultimo.set(String(c.veiculo_id), String(c.realizado_em))
   }
   const pessoa = new Map((pessoas ?? []).map((p) => [String(p.id), p]))
 
@@ -165,19 +173,33 @@ export async function pedirChecklistDedicados(tenantId: string): Promise<{ carro
           : s.diasRestantes === 0
             ? "O checklist vence hoje."
             : `O checklist vence em ${s.diasRestantes} dia${s.diasRestantes === 1 ? "" : "s"}.`
+    // Reserva o pedido antes de enviar: o cron e um disparo manual ao mesmo
+    // tempo não mandam duas mensagens (só quem trocar o valor lido envia).
+    const agora = new Date().toISOString()
+    let reserva = svc
+      .from("veiculos")
+      .update({ checklist_pedido_em: agora })
+      .eq("id", s.veiculoId)
+      .eq("emp_proprietaria_id", tenantId)
+    reserva = s.pedidoEm ? reserva.eq("checklist_pedido_em", s.pedidoEm) : reserva.is("checklist_pedido_em", null)
+    const { data: reservado } = await reserva.select("id")
+    if (!reservado?.length) continue
     const ok = await enviarTelegram({
       chatId: s.chatId!,
       texto:
-        `🚗 Hora do checklist do <b>${s.veiculoRotulo}</b>, o carro que está com você. ${quando}\n\n` +
+        `🚗 Hora do checklist do <b>${escaparHtmlTelegram(s.veiculoRotulo)}</b>, o carro que está com você. ${quando}\n\n` +
         "São poucos toques: o km do painel e a conferência dos itens. Se preferir, mande /checklist quando estiver junto do carro.",
       botoes: [[{ texto: "Fazer o checklist agora", dado: `${PREFIXO_CALLBACK_CHECKLIST}v:${s.veiculoId}` }]],
     })
-    if (!ok) continue
-    await svc
-      .from("veiculos")
-      .update({ checklist_pedido_em: new Date().toISOString() })
-      .eq("id", s.veiculoId)
-      .eq("emp_proprietaria_id", tenantId)
+    if (!ok) {
+      // Não saiu: devolve a marca, para tentar de novo amanhã.
+      await svc
+        .from("veiculos")
+        .update({ checklist_pedido_em: s.pedidoEm })
+        .eq("id", s.veiculoId)
+        .eq("checklist_pedido_em", agora)
+      continue
+    }
     pedidos++
   }
   return { carros: lista.length, pedidos }
