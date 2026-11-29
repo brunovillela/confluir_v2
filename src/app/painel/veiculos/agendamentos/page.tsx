@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, CalendarClock, KeyRound, LogIn } from "lucide-react"
+import { ArrowLeft, CalendarClock, CalendarDays, KeyRound, LogIn } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card, CardContent } from "@/components/ui/card"
@@ -106,6 +106,12 @@ export default async function AgendamentosPage({
           outra pessoa. A saída e a
           devolução do veículo se registram na página do veículo.
         </p>
+        <Button asChild variant="outline" size="sm" className="mt-3">
+          <Link href="/painel/veiculos/agenda">
+            <CalendarDays />
+            Agenda da semana
+          </Link>
+        </Button>
       </div>
 
       {salvo && (

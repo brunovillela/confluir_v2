@@ -410,6 +410,15 @@ export const MODULOS: Modulo[] = [
     oculto: true,
   },
   {
+    titulo: "Agenda da frota",
+    href: "/painel/veiculos/agenda",
+    icone: "Car",
+    descricao: "A semana de cada carro: quem está com ele e quem reservou",
+    chave: "veiculos_recepcao",
+    chavesAlternativas: ["veiculos_gestao"],
+    oculto: true,
+  },
+  {
     titulo: "Abastecimentos",
     href: "/painel/veiculos/abastecimentos",
     icone: "Car",

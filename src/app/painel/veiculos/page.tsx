@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   Car,
   CalendarClock,
+  CalendarDays,
   ClipboardCheck,
   FileWarning,
   Fuel,
@@ -158,6 +159,12 @@ export default async function VeiculosPage({
         (resumo.solicitacoesPendentes ?? 0) > 0
           ? `${resumo.solicitacoesPendentes} pendente${resumo.solicitacoesPendentes === 1 ? "" : "s"}`
           : undefined,
+    },
+    recepcao && {
+      titulo: "Agenda da frota",
+      descricao: "A semana de cada carro: quem está com ele e quem reservou",
+      href: "/painel/veiculos/agenda",
+      icone: CalendarDays,
     },
     gestor && {
       titulo: "Abastecimentos",
