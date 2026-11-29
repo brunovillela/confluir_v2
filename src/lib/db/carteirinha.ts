@@ -752,3 +752,41 @@ export async function extratoAnual(filiacaoId: string, ano: number): Promise<Ext
     total: linhas.reduce((s, l) => s + l.valor, 0),
   }
 }
+
+/**
+ * Os mesmos dados, a partir de um cadastro (a declaração emitida pela gestão
+ * na ficha do filiado, 29/11/2026). Cadastro excluído não tem declaração.
+ * Com CPF confiável, junta os registros da pessoa como o portal faz.
+ */
+export async function dadosCarteirinhaDoCadastro(filiacaoId: string): Promise<DadosCarteirinha | null> {
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("filiacoes")
+    .select("id, nome_completo, cpf, matricula_sindical, filiacao_condicao, filiacao_excluida, ativo_em")
+    .eq("id", filiacaoId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  if (!data || data.filiacao_excluida === true) return null
+  const id = String(data.id)
+  const cpf = cpfConfiavel(texto(data.cpf))
+  const ids = cpf ? await registrosDoCpf(cpf) : [id]
+  const [desde, fontes, entidade, codigo, origem] = await Promise.all([
+    desdeQuando(id, texto(data.ativo_em), ids),
+    fontesAbertas(ids.length ? ids : [id]).then((lista) => lista.map((f) => f.nome).filter((n): n is string => !!n)),
+    nomeEntidade(),
+    codigoCarteirinha(id),
+    origemAtual(),
+  ])
+  return {
+    filiacaoId: id,
+    nome: texto(data.nome_completo) ?? "(sem nome)",
+    cpf,
+    matricula: texto(data.matricula_sindical),
+    condicao: texto(data.filiacao_condicao),
+    ativo: data.filiacao_condicao === "Ativo",
+    desde,
+    fontes,
+    entidade,
+    urlVerificacao: codigo ? `${origem}/carteirinha/${codigo}` : null,
+  }
+}

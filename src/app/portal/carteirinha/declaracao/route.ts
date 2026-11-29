@@ -1,15 +1,8 @@
-import { createElement } from "react"
 import { NextResponse } from "next/server"
-import { renderToBuffer } from "@react-pdf/renderer"
-import QRCode from "qrcode"
 
 import { dadosCarteirinha } from "@/lib/db/carteirinha"
-import { hojeSP } from "@/lib/db/comum"
-import { logoDataUri } from "@/lib/db/oficios-assinatura"
-import { listarSedes, obterOrganizacao, urlLogo } from "@/lib/db/organizacao"
 import { bloqueioDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
-import { DeclaracaoFiliacaoPDF } from "@/lib/pdf/declaracao-filiacao"
-import { formatarCnpjCpf } from "@/lib/formato"
+import { pdfDeclaracaoFiliacao } from "@/lib/declaracao-filiacao"
 import { origemAtual } from "@/lib/tenant-url"
 import { getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
@@ -24,7 +17,8 @@ export const maxDuration = 30
  * associado (antes, com getSessaoPortal, o atendente que também é filiado
  * recebia a DELE dentro da tela de outra pessoa). Se a entidade quiser que
  * o atendimento emita a do visualizado, é este ramo que muda — e o botão
- * em carteirinha/page.tsx.
+ * em carteirinha/page.tsx. (A gestão emite a do filiado pela ficha no painel:
+ * /painel/filiados/[id]/declaracao.)
  *
  * Os desvios voltam a uma página do portal (o botão abre em aba nova),
  * nunca a uma frase solta. A origem vem da requisição (origemAtual, pelo
@@ -48,20 +42,8 @@ export async function GET(): Promise<Response> {
   // A carteirinha explica a falha ("fale com o sindicato").
   if (!lidos) return NextResponse.redirect(`${origem}/portal/carteirinha`)
   const dados = opcoes.mostrar_fontes ? lidos : { ...lidos, fontes: [] }
-  const [org, sedes] = await Promise.all([obterOrganizacao().catch(() => null), listarSedes().catch(() => ({ disponivel: false, sedes: [] }))])
-  const cidade = sedes.sedes.find((x) => x.cidade)?.cidade ?? null
-  const [logo, qr] = await Promise.all([
-    logoDataUri(urlLogo(org?.logomarca ?? null)),
-    dados.urlVerificacao ? QRCode.toDataURL(dados.urlVerificacao, { errorCorrectionLevel: "M", margin: 1, width: 256 }) : Promise.resolve(null),
-  ])
-  const elemento = createElement(DeclaracaoFiliacaoPDF, {
-    dados,
-    org: { nomeRazao: org?.nomeRazao ?? org?.nomeFantasia ?? null, cnpjCpf: org?.cnpjCpf ? formatarCnpjCpf(org.cnpjCpf) : null, cidade, logoDataUri: logo },
-    qrDataUri: qr,
-    emitidaEm: hojeSP(),
-  }) as Parameters<typeof renderToBuffer>[0]
-  const pdf = await renderToBuffer(elemento)
-  return new Response(new Uint8Array(pdf), {
+  const pdf = await pdfDeclaracaoFiliacao(dados, "filiado")
+  return new Response(pdf, {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="declaracao-filiacao.pdf"`,

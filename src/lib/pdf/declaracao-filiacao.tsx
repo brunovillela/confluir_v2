@@ -2,7 +2,10 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 
 import type { DadosCarteirinha } from "@/lib/db/carteirinha"
 
-/** Declaração de filiação (onda 4, F1): emitida pelo próprio filiado no portal. */
+/**
+ * Declaração de filiação (onda 4, F1): emitida pelo próprio filiado no portal
+ * ou pela entidade, na ficha do filiado no painel (29/11/2026).
+ */
 
 const CM = 28.35
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
@@ -36,11 +39,13 @@ export function DeclaracaoFiliacaoPDF({
   org,
   qrDataUri,
   emitidaEm,
+  emitidaPor = "filiado",
 }: {
   dados: DadosCarteirinha
   org: { nomeRazao: string | null; cnpjCpf: string | null; cidade: string | null; logoDataUri: string | null }
   qrDataUri: string | null
   emitidaEm: string
+  emitidaPor?: "filiado" | "entidade"
 }) {
   const entidade = org.nomeRazao ?? dados.entidade
   return (
@@ -70,7 +75,9 @@ export function DeclaracaoFiliacaoPDF({
           {dados.fontes.length ? `, com vínculo em ${dados.fontes.join(", ")}` : ""}.
         </Text>
         <Text style={s.corpo}>
-          Esta declaração foi emitida eletronicamente pelo(a) próprio(a) filiado(a) no portal da entidade e reflete a situação cadastral no
+          {emitidaPor === "entidade"
+            ? "Esta declaração foi emitida eletronicamente pela entidade e reflete"
+            : "Esta declaração foi emitida eletronicamente pelo(a) próprio(a) filiado(a) no portal da entidade e reflete"} a situação cadastral no
           momento da emissão. A autenticidade e a situação atual podem ser conferidas a qualquer tempo pelo código abaixo.
         </Text>
 

@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Eye,
+  FileText,
   MessageCircle,
   Pencil,
   Plus,
@@ -242,6 +243,15 @@ export default async function FiliadoPage({
                 Visualizar área
               </Button>
             </form>
+            {f.filiacao_excluida !== true && (
+              <Button variant="outline" size="sm" asChild>
+                {/* A mesma declaração da área do associado, emitida pela entidade. */}
+                <a href={`/painel/filiados/${f.id}/declaracao`} target="_blank" rel="noopener">
+                  <FileText />
+                  Declaração de filiação
+                </a>
+              </Button>
+            )}
             {podeEditar && (
               <Button variant="outline" size="sm" asChild>
                 <Link href={`/painel/filiados/${f.id}/editar`}>
