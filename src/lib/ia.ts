@@ -3,6 +3,7 @@ import OpenAI from "openai"
 
 import { avisarChaveRecusada, conferirCotaIA, conferirTetoIA } from "@/lib/db/ia-avisos"
 import { configIAParaChamada, custoDoMes, custoPorDepartamentoNoMes, precosDoModelo, type ConfigIAPublica } from "@/lib/db/ia-config"
+import { MODELO_IA_PADRAO, precoDeReferencia } from "@/lib/ia-precos-referencia"
 import { PROCESSO_NAO_IDENTIFICADO, processoIA } from "@/lib/ia-processos"
 import { departamentoDaPessoa } from "@/lib/db/departamento-principal"
 import { usuarioIdAtual } from "@/lib/sessao-atual"
@@ -28,7 +29,7 @@ import { comTenant, contextoFixado } from "@/lib/tenant-contexto"
  * processo, módulo, departamento, tokens, custo estimado) — nunca o conteúdo.
  * Cada chamada passa `processo` com uma chave de lib/ia-processos.ts.
  */
-export const MODELO_IA = process.env.MODELO_IA?.trim() || "gpt-5.5"
+export const MODELO_IA = process.env.MODELO_IA?.trim() || MODELO_IA_PADRAO
 
 // Teto de tokens de saída. Texto é curto; extração de JSON pode ser grande
 // (CAT com 50 campos, relatório de recebimento com muitas linhas).
@@ -213,10 +214,10 @@ export function modeloDaChamada(config: ConfigIAPublica | null, processo: string
   return config?.modelosProcesso?.[processo] || config?.modelo || MODELO_IA
 }
 
-/** Custo estimado em US$ pelos preços da Gestão para o modelo usado; null sem preços. */
+/** Custo estimado em US$ pelos preços da Gestão (ou os de referência) para o modelo usado; null sem preços. */
 function custoEstimado(config: ConfigIAPublica | null, modelo: string, entrada: number, cacheados: number, saida: number): number | null {
-  if (!config) return null
-  const p = precosDoModelo(config, modelo, config.modelo || MODELO_IA)
+  // Sem a configuração da entidade, vale o preço de referência da OpenAI.
+  const p = config ? precosDoModelo(config, modelo, config.modelo || MODELO_IA) : precoDeReferencia(modelo)
   if (!p || p.entrada === null || p.saida === null) return null
   const precoCache = p.cache ?? p.entrada
   return ((entrada - cacheados) * p.entrada + cacheados * precoCache + saida * p.saida) / 1_000_000

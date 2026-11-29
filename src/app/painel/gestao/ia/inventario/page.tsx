@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
-import { obterConfigIA } from "@/lib/db/ia-config"
+import { obterConfigIA, temPrecoIA } from "@/lib/db/ia-config"
 import { obterInventarioIA } from "@/lib/db/ia-inventario"
 import { formatarData } from "@/lib/formato"
+import { MODELO_IA } from "@/lib/ia"
 import { formatarTempo } from "@/lib/ia-inventario"
 import { MODULOS_IA, PROCESSOS_IA } from "@/lib/ia-processos"
 
@@ -52,7 +53,7 @@ export default async function InventarioIAPage({ searchParams }: { searchParams:
   const cot = config.cotacaoUsdBrl
   const t = inventario.total
   const temPrecos =
-    (config.precoEntrada !== null && config.precoSaida !== null) ||
+    temPrecoIA(config, config.modelo || MODELO_IA, config.modelo || MODELO_IA) ||
     Object.values(config.precosModelos).some((p) => p.entrada !== null && p.saida !== null)
   const custoHora = t.custo !== null && t.economiaMin > 0 ? t.custo / (t.economiaMin / 60) : null
 

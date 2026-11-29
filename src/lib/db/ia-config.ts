@@ -3,6 +3,7 @@ import "server-only"
 import { cache } from "react"
 
 import { esquemaAusente } from "@/lib/db/comum"
+import { MODELO_IA_PADRAO, precoDeReferencia } from "@/lib/ia-precos-referencia"
 import { cifrarSegredo, decifrarSegredo, decifrarSegredoDetalhado, segredosConfigurados } from "@/lib/segredos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -104,9 +105,10 @@ function lerPrecos(v: unknown): Record<string, PrecosModelo> {
 }
 
 /**
- * Preços que valem para um modelo: os próprios (precos_modelos) ou, se for o
- * modelo geral da entidade, os preços gerais. Sem preço de entrada e saída,
- * null (o custo daquela chamada fica sem estimativa).
+ * Preços que valem para um modelo: os próprios (precos_modelos); se for o
+ * modelo geral da entidade, os preços gerais; senão, o preço de referência da
+ * OpenAI (lib/ia-precos-referencia.ts, 29/11/2026). Sem nenhum deles, null (o
+ * custo daquela chamada fica sem estimativa).
  */
 export function precosDoModelo(config: ConfigIAPublica, modelo: string, modeloGeral: string): PrecosModelo | null {
   const proprio = config.precosModelos[modelo]
@@ -114,7 +116,12 @@ export function precosDoModelo(config: ConfigIAPublica, modelo: string, modeloGe
   if (modelo === modeloGeral && config.precoEntrada !== null && config.precoSaida !== null) {
     return { entrada: config.precoEntrada, cache: config.precoEntradaCache, saida: config.precoSaida }
   }
-  return null
+  return precoDeReferencia(modelo)
+}
+
+/** O modelo tem preço — da entidade ou de referência — e o custo sai estimado. */
+export function temPrecoIA(config: ConfigIAPublica, modelo: string, modeloGeral: string): boolean {
+  return precosDoModelo(config, modelo, modeloGeral) !== null
 }
 
 function publica(disponivel: boolean, l: Linha | null, emp: string): ConfigIAPublica {
@@ -280,8 +287,9 @@ export type PreferenciasIA = {
 export async function salvarPreferenciasIA(p: PreferenciasIA, usuarioId: string): Promise<{ erro?: string }> {
   if (p.modelo && !modeloValido(p.modelo)) return { erro: "Nome de modelo inválido." }
   if (p.limiteMensalUsd !== null && p.limiteMensalUsd <= 0) return { erro: "O teto mensal precisa ser maior que zero." }
-  if (p.limiteMensalUsd !== null && (p.precoEntrada === null || p.precoSaida === null)) {
-    return { erro: "Para usar o teto mensal, informe os preços de entrada e de saída (o custo é estimado por eles)." }
+  const modeloDoTeto = p.modelo || process.env.MODELO_IA?.trim() || MODELO_IA_PADRAO
+  if (p.limiteMensalUsd !== null && (p.precoEntrada === null || p.precoSaida === null) && !precoDeReferencia(modeloDoTeto)) {
+    return { erro: `Para usar o teto mensal, informe os preços de entrada e de saída de ${modeloDoTeto} (o custo é estimado por eles).` }
   }
   const antes = await obterConfigIA()
   const r = await gravar(

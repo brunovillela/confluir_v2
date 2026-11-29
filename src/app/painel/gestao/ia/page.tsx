@@ -11,7 +11,7 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
 import { nomesDosUsuarios } from "@/lib/db/comum"
-import { custoPorDepartamentoNoMes, mesAtual, obterConfigIA } from "@/lib/db/ia-config"
+import { custoPorDepartamentoNoMes, mesAtual, obterConfigIA, precosDoModelo, temPrecoIA } from "@/lib/db/ia-config"
 import { pessoasEmVariosDepartamentos } from "@/lib/db/departamento-principal"
 import { listarDepartamentosCompletos } from "@/lib/db/departamentos"
 import { tenantAtual } from "@/lib/tenant"
@@ -19,6 +19,7 @@ import { listarChamadasIA, listarEventosGestao, resumoUsoIA, rotuloAcaoGestao, r
 import { formatarDataHora } from "@/lib/formato"
 import { fraseProjecao, projetarMes } from "@/lib/gestao-projecao"
 import { MODELO_IA, modeloDaChamada } from "@/lib/ia"
+import { precoDeReferencia, PRECOS_REFERENCIA, PRECOS_REFERENCIA_CONFERIDOS_EM, PRECOS_REFERENCIA_FONTE } from "@/lib/ia-precos-referencia"
 import { MODULOS_IA, PROCESSOS_IA, processoIA, tituloModuloIA } from "@/lib/ia-processos"
 import { simplesComGasto, sugerirTrocasDeModelo, type Candidato, type UsoParaSugestao } from "@/lib/ia-sugestao-modelo"
 
@@ -97,15 +98,12 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
   ].filter(Boolean)
   const trocados = Object.keys(config.modelosProcesso).length
 
-  // Sugestão de troca de modelo: os processos simples refeitos com os preços de cada modelo cadastrado.
-  const candidatos: Candidato[] = [
-    ...(config.precoEntrada !== null && config.precoSaida !== null
-      ? [{ modelo: modeloGeral, precos: { entrada: config.precoEntrada, cache: config.precoEntradaCache, saida: config.precoSaida } }]
-      : []),
-    ...Object.entries(config.precosModelos)
-      .filter(([m, p]) => m !== modeloGeral && p.entrada !== null && p.saida !== null)
-      .map(([modelo, p]) => ({ modelo, precos: { entrada: p.entrada!, cache: p.cache, saida: p.saida! } })),
-  ]
+  // Sugestão de troca de modelo: os processos simples refeitos com os preços de cada modelo —
+  // os da entidade ou, sem eles, os de referência da OpenAI.
+  const candidatos: Candidato[] = [...new Set([modeloGeral, ...Object.keys(config.precosModelos), ...Object.keys(PRECOS_REFERENCIA)])].flatMap((modelo) => {
+    const p = precosDoModelo(config, modelo, modeloGeral)
+    return p && p.entrada !== null && p.saida !== null ? [{ modelo, precos: { entrada: p.entrada, cache: p.cache, saida: p.saida } }] : []
+  })
   const usosSugestao: UsoParaSugestao[] = processos30.map((l) => ({
     processo: l.chave,
     chamadas: l.chamadas,
@@ -132,7 +130,7 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
   const total = resumo.total
   const totalTokens = total ? total.tokensEntrada + total.tokensSaida : 0
   const temPrecos =
-    (config.precoEntrada !== null && config.precoSaida !== null) ||
+    temPrecoIA(config, modeloGeral, modeloGeral) ||
     Object.values(config.precosModelos).some((p) => p.entrada !== null && p.saida !== null)
   const custoMes = (periodo === "mes" ? resumo.total?.custo : resumoMes?.total?.custo) ?? 0
   const fracaoTeto = config.limiteMensalUsd ? Math.min(1, custoMes / config.limiteMensalUsd) : null
@@ -547,6 +545,9 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
               precoEntradaCache: config.precoEntradaCache,
               precoSaida: config.precoSaida,
               cotacaoUsdBrl: config.cotacaoUsdBrl,
+              referencia: precoDeReferencia(modeloGeral),
+              referenciaConferidaEm: PRECOS_REFERENCIA_CONFERIDOS_EM,
+              referenciaFonte: PRECOS_REFERENCIA_FONTE,
             }}
           />
         </CardContent>

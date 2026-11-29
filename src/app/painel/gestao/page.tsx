@@ -28,10 +28,11 @@ import { DIAS_ENTRE_REVISOES, saudeRevisaoPeriodica } from "@/lib/db/acessos-rev
 import { segundoFatorAtivo } from "@/lib/db/acessos-mfa"
 import { enviadosNoMes, obterControlesEmail } from "@/lib/db/email-controles"
 import { resumoEmails } from "@/lib/db/email-uso"
-import { mesAtual, obterConfigIA } from "@/lib/db/ia-config"
+import { mesAtual, obterConfigIA, temPrecoIA } from "@/lib/db/ia-config"
 import { resumoUsoIA } from "@/lib/db/ia-uso"
 import { listarWebhooks } from "@/lib/db/webhooks"
 import { projetarMes } from "@/lib/gestao-projecao"
+import { MODELO_IA } from "@/lib/ia"
 import { podeAcessar } from "@/lib/permissoes"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -245,7 +246,7 @@ async function sinais(podeUsuarios: boolean, podeConfig: boolean): Promise<Sinal
     lista.push({
       texto: !ia.iaAtiva
         ? "A IA está desligada na entidade"
-        : `IA no mês: ${n(t?.chamadas ?? 0, "chamada", "chamadas")}${custo !== null && ia.precoEntrada !== null ? `, US$ ${custo.toFixed(2).replace(".", ",")}` : ""}${pct !== null ? ` (${pct}% do teto)` : ""} · ${ia.temChave ? "conta da entidade" : "conta da plataforma"}`,
+        : `IA no mês: ${n(t?.chamadas ?? 0, "chamada", "chamadas")}${custo !== null && temPrecoIA(ia, ia.modelo || MODELO_IA, ia.modelo || MODELO_IA) ? `, US$ ${custo.toFixed(2).replace(".", ",")}` : ""}${pct !== null ? ` (${pct}% do teto)` : ""} · ${ia.temChave ? "conta da entidade" : "conta da plataforma"}`,
       href: "/painel/gestao/ia",
       alerta: !ia.iaAtiva || (pct !== null && pct >= 80) || Boolean(ia.temChave && (ia.chaveTesteErro || ia.chaveIlegivel)),
     })

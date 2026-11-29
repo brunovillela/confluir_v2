@@ -107,3 +107,20 @@ test("inventário: custo médio só das chamadas com preço; economia pelos suce
   expect(formatarTempo(200)).toBe("3 h 20 min")
   expect(formatarTempo(4800)).toBe("80 h (≈ 10 dias de 8 h)")
 })
+
+test("preços de referência: modelos conhecidos, nome com data e desconhecido", async () => {
+  const { precoDeReferencia, PRECOS_REFERENCIA, PRECOS_REFERENCIA_CONFERIDOS_EM, MODELO_IA_PADRAO } = await import("../../src/lib/ia-precos-referencia")
+  expect(precoDeReferencia("gpt-5.5")).toEqual({ entrada: 5, cache: 0.5, saida: 30 })
+  expect(precoDeReferencia(" GPT-5.4-mini ")).toEqual(PRECOS_REFERENCIA["gpt-5.4-mini"])
+  expect(precoDeReferencia("gpt-5.4-nano-2026-03-05")).toEqual(PRECOS_REFERENCIA["gpt-5.4-nano"])
+  expect(precoDeReferencia("modelo-que-nao-existe")).toBeNull()
+  expect(precoDeReferencia(null)).toBeNull()
+  // O modelo padrão da plataforma sempre tem preço de referência.
+  expect(precoDeReferencia(MODELO_IA_PADRAO)).not.toBeNull()
+  expect(PRECOS_REFERENCIA_CONFERIDOS_EM).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  // Cache sempre mais barato que a entrada, saída mais cara.
+  for (const p of Object.values(PRECOS_REFERENCIA)) {
+    expect(p.cache ?? 0).toBeLessThan(p.entrada)
+    expect(p.saida).toBeGreaterThan(p.entrada)
+  }
+})

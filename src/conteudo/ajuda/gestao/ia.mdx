@@ -81,8 +81,12 @@ entra no livro de exportações (Gestão → Auditoria).
   exemplo, Comunicação), mantendo as demais.
 - **Modelo geral**: em branco, vale o padrão da plataforma. Um modelo menor
   custa menos; a chave precisa ter acesso a ele.
-- **Preços do modelo geral**: copie da página de preços da OpenAI (US$ por 1 milhão
-  de tokens). Sem eles, o relatório mostra só os tokens.
+- **Preços do modelo geral** (US$ por 1 milhão de tokens): já vêm com os preços
+  oficiais da OpenAI para os modelos que o sistema conhece (gpt-5.5,
+  gpt-5.4-mini e gpt-5.4-nano) — aparecem apagados nos campos e valem com eles
+  em branco. Preencha só se a entidade paga outro valor; o preço informado
+  sempre vence. Para outro modelo, copie da página de preços da OpenAI; sem
+  preço, o relatório mostra só os tokens.
 - **Teto mensal**: o custo estimado máximo do mês. Com **Parar a IA ao atingir
   o teto**, a IA para até o dia 1º; sem isso, o teto só aparece como alerta
   (aqui e na Saúde do sistema, a partir de 80%).
@@ -124,9 +128,10 @@ processo**, os processos aparecem agrupados por módulo, cada um com o uso dos
   salvar**: se ele não responder (nome errado, sem acesso), nada é salvo.
 - Para ler PDF e imagem (CAT, contracheque, nota fiscal, cupom), o modelo
   precisa aceitar arquivos. Na dúvida, deixe esses no modelo geral.
-- **Preços dos outros modelos**: para cada modelo escolhido além do geral,
-  informe os preços (US$ por 1 milhão de tokens). Sem eles, as chamadas desse
-  modelo ficam sem custo estimado e não contam no teto mensal.
+- **Preços dos outros modelos**: os modelos que o sistema conhece já têm o
+  preço oficial da OpenAI. Para outro modelo, informe os preços (US$ por 1
+  milhão de tokens); sem eles, as chamadas desse modelo ficam sem custo
+  estimado e não contam no teto mensal.
 
 O histórico de chamadas e a planilha mostram o modelo usado em cada chamada.
 
@@ -139,9 +144,10 @@ barato — só aparece quando a economia passa de US$ 0,10 e de 20% do custo.
 - **Usar …** troca o modelo daquele processo (com a chave da entidade, o
   modelo é testado antes). Para voltar, apague o modelo do processo em Modelo
   por processo.
-- Para comparar, o modelo menor precisa ter preço: em **Preços dos modelos
-  para comparar**, informe o nome e os preços (US$ por 1 milhão de tokens, da
-  página de preços da OpenAI). Isso não troca o modelo de nenhum processo.
+- A comparação já usa os preços oficiais de gpt-5.4-mini e gpt-5.4-nano. Para
+  comparar com outro modelo, ou com o preço que a entidade paga, use **Preços
+  dos modelos para comparar** (US$ por 1 milhão de tokens). Isso não troca o
+  modelo de nenhum processo.
 - É uma estimativa pelos mesmos tokens. Depois de trocar, confira a qualidade
   das respostas daquele processo; se piorar, volte ao modelo geral.
 
@@ -195,7 +201,9 @@ a prática de quem faz, e o custo depende dos preços informados.
   Configuração.
 - **"O teto mensal de IA da entidade foi atingido."** Aumente o teto ou espere
   o dia 1º.
-- **O custo aparece como —.** Faltam os preços do modelo em Configuração.
+- **O custo aparece como —.** O modelo não tem preço de referência no sistema:
+  informe os preços dele em Configuração. Chamadas feitas antes de haver
+  preço ficam sem custo.
 - **"Chave ilegível."** O servidor trocou a chave de cifra: a IA volta a usar a
   conta da plataforma. Se a chave de cifra antiga ainda existe, quem cuida do
   servidor a põe em SEGREDOS_CHAVE_ANTERIOR e a chave volta a funcionar; senão,

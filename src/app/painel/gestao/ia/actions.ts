@@ -24,6 +24,7 @@ import { definirPrincipais } from "@/lib/db/departamento-principal"
 import { minutosAjustadosIA } from "@/lib/db/ia-inventario"
 import { listarDepartamentosCompletos } from "@/lib/db/departamentos"
 import { MODELO_IA, testarChaveIA } from "@/lib/ia"
+import { precoDeReferencia } from "@/lib/ia-precos-referencia"
 import { MODULOS_IA, PROCESSOS_IA } from "@/lib/ia-processos"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -175,7 +176,7 @@ export async function salvarModelosProcessoAction(_prev: EstadoForm, fd: FormDat
   if (r.erro) return { erro: r.erro }
   revalidatePath(ROTA)
   const n = Object.keys(modelos).length
-  const semPreco = [...usados].filter((m) => !precos[m])
+  const semPreco = [...usados].filter((m) => !precos[m] && !precoDeReferencia(m))
   return {
     ok:
       (n === 0 ? "Todos os processos usam o modelo geral." : `${n} ${n === 1 ? "processo usa" : "processos usam"} um modelo próprio.`) +

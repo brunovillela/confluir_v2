@@ -139,6 +139,10 @@ export type PreferenciasIniciais = {
   precoEntradaCache: number | null
   precoSaida: number | null
   cotacaoUsdBrl: number | null
+  /** Preço oficial do modelo geral (lib/ia-precos-referencia.ts): vale quando os campos ficam em branco. */
+  referencia: { entrada: number; cache: number | null; saida: number } | null
+  referenciaConferidaEm: string
+  referenciaFonte: string
 }
 
 function br(n: number | null): string {
@@ -199,20 +203,32 @@ export function PreferenciasForm({ inicial }: { inicial: PreferenciasIniciais })
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">Preços do modelo geral (US$ por 1 milhão de tokens)</legend>
         <p className="text-muted-foreground text-xs">
-          Copie da página de preços da OpenAI. Servem para estimar o custo no relatório e no teto; sem eles, o relatório mostra só os tokens.
+          Servem para estimar o custo no relatório, no teto e nas cotas.{" "}
+          {inicial.referencia ? (
+            <>
+              Em branco, vale o preço oficial da OpenAI para o modelo (o que aparece apagado nos campos, conferido em{" "}
+              {inicial.referenciaConferidaEm.split("-").reverse().join("/")} na{" "}
+              <a href={inicial.referenciaFonte} target="_blank" rel="noreferrer" className="underline">
+                página de preços
+              </a>
+              ). Preencha só se a entidade paga outro valor.
+            </>
+          ) : (
+            "Este modelo não tem preço de referência no sistema: copie da página de preços da OpenAI. Sem eles, o relatório mostra só os tokens."
+          )}
         </p>
         <div className="flex flex-wrap gap-3">
           <div className="grid gap-1.5">
             <Label htmlFor="preco_entrada">Entrada</Label>
-            <Input id="preco_entrada" name="preco_entrada" inputMode="decimal" defaultValue={br(inicial.precoEntrada)} className="w-32" />
+            <Input id="preco_entrada" name="preco_entrada" inputMode="decimal" defaultValue={br(inicial.precoEntrada)} placeholder={br(inicial.referencia?.entrada ?? null)} className="w-32" />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="preco_entrada_cache">Entrada em cache</Label>
-            <Input id="preco_entrada_cache" name="preco_entrada_cache" inputMode="decimal" defaultValue={br(inicial.precoEntradaCache)} className="w-32" />
+            <Input id="preco_entrada_cache" name="preco_entrada_cache" inputMode="decimal" defaultValue={br(inicial.precoEntradaCache)} placeholder={br(inicial.referencia?.cache ?? null)} className="w-32" />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="preco_saida">Saída</Label>
-            <Input id="preco_saida" name="preco_saida" inputMode="decimal" defaultValue={br(inicial.precoSaida)} className="w-32" />
+            <Input id="preco_saida" name="preco_saida" inputMode="decimal" defaultValue={br(inicial.precoSaida)} placeholder={br(inicial.referencia?.saida ?? null)} className="w-32" />
           </div>
         </div>
       </fieldset>
