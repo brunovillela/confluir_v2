@@ -1514,10 +1514,12 @@ Justificativa do funcionário para um dia do ponto com ocorrência (hora extra s
 | `historico` | jsonb | não | `'[]'::jsonb` |  | trabalhista | Tentativas anteriores (recusadas): motivo, texto, decisão. |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim |  |  |  |  |
+| `marcacoes_propostas` | jsonb | sim |  |  | trabalhista | Horários do dia propostos pelo funcionário (HH:MM, entrada e saída em pares). |
+| `tratamento` | jsonb | sim |  |  | trabalhista | O que a aprovação fez no dia: {tipo: correcao\|abono, marcacoes, ocorrencia, recalculado}. |
 
 Únicas: `UNIQUE (funcionario_id, data)`
 
-Checks: `pessoal_ponto_justificativas_historico_check` `CHECK ((jsonb_typeof(historico) = 'array'::text))`; `pessoal_ponto_justificativas_ocorrencias_check` `CHECK ((jsonb_typeof(ocorrencias) = 'array'::text))`; `pessoal_ponto_justificativas_situacao_check` `CHECK ((situacao = ANY (ARRAY['enviada'::text, 'aprovada'::text, 'recusada'::text])))`
+Checks: `pessoal_ponto_justificativas_historico_check` `CHECK ((jsonb_typeof(historico) = 'array'::text))`; `pessoal_ponto_justificativas_ocorrencias_check` `CHECK ((jsonb_typeof(ocorrencias) = 'array'::text))`; `pessoal_ponto_justificativas_propostas_check` `CHECK (((marcacoes_propostas IS NULL) OR (jsonb_typeof(marcacoes_propostas) = 'array'::text)))`; `pessoal_ponto_justificativas_situacao_check` `CHECK ((situacao = ANY (ARRAY['enviada'::text, 'aprovada'::text, 'recusada'::text])))`
 
 Índices: `pessoal_ponto_justificativas_emp_idx`, `pessoal_ponto_justificativas_pkey`, `pessoal_ponto_justificativas_unica`
 

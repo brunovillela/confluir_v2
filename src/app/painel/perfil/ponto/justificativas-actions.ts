@@ -14,6 +14,7 @@ export async function enviarJustificativaAction(_p: EstadoForm, f: FormData): Pr
     motivo: String(f.get("motivo") ?? ""),
     texto: String(f.get("texto") ?? ""),
     anexo: f.get("anexo"),
+    marcacoes: String(f.get("marcacoes") ?? ""),
   })
   if (r.erro) return { erro: r.erro, campo: r.campo }
   revalidatePath("/painel/perfil/ponto")

@@ -186,6 +186,17 @@ export default async function MeuPontoPage({
                     <div className="text-sm">
                       <span className="font-medium">Você justificou:</span> {rotuloMotivo(d.justificativa.motivo)}
                       {d.justificativa.texto ? ` — ${d.justificativa.texto}` : ""}
+                      {d.justificativa.marcacoesPropostas?.length ? (
+                        <div className="text-muted-foreground text-xs">Horários que você propôs: {d.justificativa.marcacoesPropostas.join(" ")}</div>
+                      ) : null}
+                      {d.justificativa.tratamento && (
+                        <div className="text-success-fg text-xs">
+                          {d.justificativa.tratamento.tipo === "abono"
+                            ? "Dia abonado na aprovação."
+                            : `Marcações corrigidas na aprovação para ${d.justificativa.tratamento.marcacoes.join(" ")}.`}{" "}
+                          A original continua no histórico de ajustes, abaixo.
+                        </div>
+                      )}
                       {d.justificativa.decisaoObs && (
                         <div className={d.situacao === "recusada" ? "text-destructive" : "text-muted-foreground"}>
                           {d.situacao === "recusada" ? "Recusada" : "Observação"}
@@ -202,12 +213,17 @@ export default async function MeuPontoPage({
                           <JustificarDiaForm
                             data={d.data}
                             motivos={motivos}
-                            inicial={d.justificativa ? { motivo: d.justificativa.motivo, texto: d.justificativa.texto, temAnexo: Boolean(d.justificativa.anexo) } : undefined}
+                            marcacoesAtuais={d.marcacoes}
+                            inicial={
+                              d.justificativa
+                                ? { motivo: d.justificativa.motivo, texto: d.justificativa.texto, temAnexo: Boolean(d.justificativa.anexo), propostas: d.justificativa.marcacoesPropostas }
+                                : undefined
+                            }
                           />
                         </div>
                       </details>
                     ) : (
-                      <JustificarDiaForm data={d.data} motivos={motivos} />
+                      <JustificarDiaForm data={d.data} motivos={motivos} marcacoesAtuais={d.marcacoes} />
                     ))}
                 </li>
               ))}

@@ -1204,6 +1204,8 @@ modulo,tabela,coluna,categoria,titulares,descricao
 "pessoal","pessoal_ponto_justificativas","decidida_por","identificacao","funcionarios","Quem decidiu (coordenador do departamento ou Pessoal)."
 "pessoal","pessoal_ponto_justificativas","decisao_obs","trabalhista","funcionarios","Observação da decisão (obrigatória na recusa)."
 "pessoal","pessoal_ponto_justificativas","historico","trabalhista","funcionarios","Tentativas anteriores (recusadas): motivo, texto, decisão."
+"pessoal","pessoal_ponto_justificativas","marcacoes_propostas","trabalhista","funcionarios","Horários do dia propostos pelo funcionário (HH:MM, entrada e saída em pares)."
+"pessoal","pessoal_ponto_justificativas","tratamento","trabalhista","funcionarios","O que a aprovação fez no dia: {tipo: correcao|abono, marcacoes, ocorrencia, recalculado}."
 "pessoal","pessoal_ponto_resenhas","","trabalhista;identificacao","funcionários","Resenhas redigidas por IA sobre o controle de ponto (riscos trabalhistas, quem acompanhar), por remessa, ano ou departamento."
 "pessoal","pessoal_ponto_resenhas","conteudo","trabalhista","funcionários","Texto da IA; cita funcionários a acompanhar e riscos trabalhistas."
 "pessoal","pessoal_ponto_resenhas","indicadores","trabalhista","funcionários","Indicadores enviados à IA, incluindo até 30 pessoas por nome com horas extras e ocorrências."

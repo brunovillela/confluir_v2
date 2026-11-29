@@ -20,7 +20,13 @@ import {
   type MotivoJustificativa,
   type OcorrenciaDia,
   type SituacaoJustificativa,
+  type TratamentoDia,
+  tratamentoDoDia,
 } from "@/lib/ponto-ocorrencias"
+import { jornadasVinculadas } from "@/lib/db/pessoal-sst"
+import { recalcularRegistroPelasMarcacoes } from "@/lib/db/ponto-recalculo-registro"
+import { aplicarAjuste, lerBatidas } from "@/lib/ponto-marcacoes-ajuste"
+import { escolherJornada } from "@/lib/ponto-recalculo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -74,6 +80,11 @@ export type Justificativa = {
   decididaEm: string | null
   decisaoObs: string | null
   historico: { motivo: string; texto: string | null; decisaoObs: string | null; decididaEm: string | null }[]
+  registroId: string | null
+  /** Horários do dia propostos pelo funcionário (Onda C). */
+  marcacoesPropostas: string[] | null
+  /** O que a aprovação fez no dia (Onda C). */
+  tratamento: (TratamentoDia & { recalculado: boolean; aviso?: string | null }) | null
 }
 
 export type DiaParaJustificar = OcorrenciaDia & {
@@ -87,6 +98,10 @@ export type DiaParaJustificar = OcorrenciaDia & {
   vencida: boolean
   situacao: SituacaoJustificativa
   justificativa: Justificativa | null
+  /** As marcações do dia hoje (com os ajustes). */
+  marcacoes: string[]
+  /** O dia não tem mais ocorrência (corrigido ou abonado): aparece pela justificativa. */
+  semOcorrenciaAgora?: boolean
 }
 
 function daLinha(l: Record<string, unknown>): Justificativa {
@@ -107,10 +122,13 @@ function daLinha(l: Record<string, unknown>): Justificativa {
     decididaEm: texto(l.decidida_em),
     decisaoObs: texto(l.decisao_obs),
     historico: Array.isArray(l.historico) ? (l.historico as Justificativa["historico"]) : [],
+    registroId: texto(l.registro_id),
+    marcacoesPropostas: Array.isArray(l.marcacoes_propostas) ? (l.marcacoes_propostas as string[]) : null,
+    tratamento: l.tratamento && typeof l.tratamento === "object" ? (l.tratamento as Justificativa["tratamento"]) : null,
   }
 }
 
-const COLUNAS_J = "id, funcionario_id, data, ocorrencias, motivo, texto, anexo, situacao, enviada_em, fora_do_prazo, decidida_por, decidida_em, decisao_obs, historico"
+const COLUNAS_J = "id, funcionario_id, data, ocorrencias, motivo, texto, anexo, situacao, enviada_em, fora_do_prazo, decidida_por, decidida_em, decisao_obs, historico, registro_id, marcacoes_propostas, tratamento"
 
 /**
  * Os dias com ocorrência nas remessas abertas, de cada pessoa (ou de todas),
@@ -135,12 +153,13 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
   const comMarcacoes = regs.filter((r) => texto(r.funcionario_id) && r.marcacoes && r.liberado === true && texto(r.liberado_em))
   if (!comMarcacoes.length) return { disponivel: true, dias: [], semJornada: [] }
   const pessoas = [...new Set(comMarcacoes.map((r) => String(r.funcionario_id)))]
-  const [regras, limites, auts, nomes, js] = await Promise.all([
+  const [regras, limites, auts, nomes, js, vinculadas] = await Promise.all([
     regrasApuracaoPonto(),
     limitesJornada(),
     listarAutorizacoes({ funcionarioIds: pessoas }).catch(() => ({ disponivel: false, autorizacoes: [] as AutorizacaoHE[] })),
     nomesDosUsuarios(pessoas),
     admin.from("pessoal_ponto_justificativas").select(COLUNAS_J).eq("emp_proprietaria_id", emp).in("funcionario_id", pessoas),
+    jornadasVinculadas(pessoas).catch(() => new Map()),
   ])
   if (js.error && esquemaAusente(js.error)) return { disponivel: false, dias: [], semJornada: [] }
   const justificativas = ((js.data ?? []) as Record<string, unknown>[]).map(daLinha)
@@ -151,8 +170,13 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
   const semJornada: string[] = []
   for (const r of comMarcacoes) {
     const f = String(r.funcionario_id)
-    const res = ocorrenciasDoMes(r.marcacoes as MarcacoesEspelho, f, regras, auts.autorizacoes, limites)
+    const m = r.marcacoes as MarcacoesEspelho
+    // A jornada prevista: o quadro do espelho, a jornada vinculada ou a carga (como o recálculo).
+    const vinc = vinculadas.get(f)
+    const jornada = escolherJornada(m, vinc ? { nome: vinc.nome, dias: vinc.dias } : null)
+    const res = ocorrenciasDoMes(m, f, regras, auts.autorizacoes, limites, jornada?.dias ?? null)
     if (res.semJornada) semJornada.push(f)
+    const marcDe = new Map((m.dias ?? []).map((d) => [d.data, d.marcacoes]))
     const liberadoEm = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(String(r.liberado_em)))
     const prazo = somarDiasUteis(liberadoEm, limites.prazoJustificativaDias)
     const rem = remDe.get(String(r.remessa_id))!
@@ -170,6 +194,31 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
         vencida: (situacao === "pendente" || situacao === "recusada") && hoje > prazo,
         situacao,
         justificativa: j,
+        marcacoes: marcDe.get(o.data) ?? [],
+      })
+    }
+    // Justificativas deste registro cujo dia já não tem ocorrência (corrigido,
+    // abonado): continuam visíveis, com as ocorrências de quando foram enviadas.
+    const jaListados = new Set(res.pendentes.map((o) => o.data))
+    for (const j of justificativas) {
+      if (j.funcionarioId !== f || jaListados.has(j.data) || (j.registroId ? j.registroId !== String(r.id) : !marcDe.has(j.data))) continue
+      const jj = jDe.get(`${f}|${j.data}`)!
+      dias.push({
+        data: j.data,
+        itens: j.ocorrencias,
+        heMin: 0,
+        autorizacaoId: null,
+        funcionarioId: f,
+        nome: nomes.get(f) ?? "(sem nome)",
+        registroId: String(r.id),
+        remessa: rem.nome,
+        competencia: rem.competencia,
+        prazo,
+        vencida: false,
+        situacao: jj.situacao,
+        justificativa: jj,
+        marcacoes: marcDe.get(j.data) ?? [],
+        semOcorrenciaAgora: true,
       })
     }
   }
@@ -191,7 +240,7 @@ const TIPOS_ANEXO: Record<string, string> = { "application/pdf": "pdf", "image/j
 
 export async function enviarJustificativa(
   sessao: SessaoPainel,
-  dados: { data: string; motivo: string; texto: string; anexo: FormDataEntryValue | null }
+  dados: { data: string; motivo: string; texto: string; anexo: FormDataEntryValue | null; marcacoes?: string }
 ): Promise<{ erro?: string; campo?: string }> {
   const uid = String(sessao.usuario.id)
   const { disponivel, dias } = await diasParaJustificar([uid])
@@ -204,6 +253,14 @@ export async function enviarJustificativa(
   if (!motivo) return { erro: "Escolha o motivo.", campo: "motivo" }
   const explicacao = dados.texto.trim().slice(0, 1000)
   if (motivo.texto && !explicacao) return { erro: "Explique o que aconteceu.", campo: "texto" }
+  // Horários certos do dia, se o funcionário propôs (Onda C).
+  let propostas: string[] | null = null
+  if (dados.marcacoes?.trim()) {
+    const lidas = lerBatidas(dados.marcacoes)
+    if ("erro" in lidas) return { erro: lidas.erro, campo: "marcacoes" }
+    if (lidas.batidas.length % 2 === 1) return { erro: "Informe os horários em pares: entrada e saída de cada período.", campo: "marcacoes" }
+    propostas = lidas.batidas
+  }
 
   let anexo: string | null = dia.justificativa?.anexo ?? null
   if (dados.anexo instanceof File && dados.anexo.size > 0) {
@@ -226,6 +283,7 @@ export async function enviarJustificativa(
     motivo: motivo.chave,
     texto: explicacao || null,
     anexo,
+    marcacoes_propostas: propostas,
     situacao: "enviada",
     enviada_em: agora,
     enviada_por: uid,
@@ -255,7 +313,28 @@ export async function enviarJustificativa(
 
 // ── Decisão ─────────────────────────────────────────────────────────────────
 
-export async function decidirJustificativa(sessao: SessaoPainel, id: string, aprovar: boolean, obs: string): Promise<{ erro?: string }> {
+export type OpcoesDecisao = {
+  /** Horários a aplicar no dia (texto "08:00 12:00 …"); vazio = não corrigir. */
+  marcacoes?: string
+  /** Abonar o dia sem batidas. */
+  abonar?: boolean
+  /** Recalcular as horas do mês depois de tratar o dia (e as remessas seguintes). */
+  recalcular?: boolean
+}
+
+/**
+ * Aprova ou recusa. Aprovar pode tratar o dia (Onda C): corrigir as
+ * marcações ou abonar o dia sem batidas — um ajuste rastreado nas marcações
+ * (a original fica no histórico) — e recalcular as horas do mês. Recusar não
+ * mexe nas horas: hora trabalhada é devida mesmo sem autorização.
+ */
+export async function decidirJustificativa(
+  sessao: SessaoPainel,
+  id: string,
+  aprovar: boolean,
+  obs: string,
+  opcoes: OpcoesDecisao = {}
+): Promise<{ erro?: string; aviso?: string }> {
   const uid = String(sessao.usuario.id)
   const { admin, emp } = await ctx()
   const { data } = await admin.from("pessoal_ponto_justificativas").select(COLUNAS_J).eq("emp_proprietaria_id", emp).eq("id", id).maybeSingle()
@@ -267,6 +346,55 @@ export async function decidirJustificativa(sessao: SessaoPainel, id: string, apr
   }
   if (j.situacao !== "enviada") return { erro: "Esta justificativa já foi decidida." }
   if (!aprovar && !obs.trim()) return { erro: "Diga por que a justificativa foi recusada: a pessoa vai ler e justificar de novo." }
+
+  // Tratamento do dia (só na aprovação).
+  let tratamento: Justificativa["tratamento"] = null
+  let aviso: string | undefined
+  if (aprovar && (opcoes.marcacoes?.trim() || opcoes.abonar)) {
+    if (!j.registroId) return { erro: "A justificativa não está ligada a um registro de ponto: trate o dia no registro." }
+    let horarios: string[] | null = null
+    if (opcoes.marcacoes?.trim()) {
+      const lidas = lerBatidas(opcoes.marcacoes)
+      if ("erro" in lidas) return { erro: lidas.erro }
+      horarios = lidas.batidas
+    }
+    const { data: reg } = await admin.from("pessoal_registro_ponto").select("id, remessa_id, marcacoes").eq("id", j.registroId).maybeSingle()
+    if (!reg) return { erro: "Registro de ponto não encontrado." }
+    const { data: rem } = await admin
+      .from("pessoal_registro_ponto_remessas")
+      .select("finalizada, emp_proprietaria_id")
+      .eq("id", String(reg.remessa_id))
+      .maybeSingle()
+    if (!rem || String(rem.emp_proprietaria_id) !== emp) return { erro: "Registro de ponto não encontrado." }
+    if (rem.finalizada === true) return { erro: "A remessa está finalizada: reabra para tratar o dia." }
+    const atual = (reg.marcacoes ?? null) as MarcacoesEspelho | null
+    const diaAtual = atual?.dias.find((d) => d.data === j.data) ?? null
+    const motivoRotulo = (await motivosJustificativa()).find((m) => m.chave === j.motivo)?.rotulo ?? j.motivo
+    const t = tratamentoDoDia(diaAtual ? { marcacoes: diaAtual.marcacoes, ocorrencia: diaAtual.ocorrencia } : null, {
+      marcacoes: horarios,
+      abonar: opcoes.abonar === true,
+      motivoRotulo,
+    })
+    if ("erro" in t) return { erro: t.erro }
+    if (t.tratamento) {
+      const nome = String(sessao.usuario.nome_completo ?? sessao.usuario.nome_guerra ?? "") || null
+      const novo = aplicarAjuste(
+        atual,
+        { data: j.data, marcacoes: t.tratamento.marcacoes, ocorrencia: t.tratamento.ocorrencia },
+        { id: uid, nome, motivo: `Justificativa aprovada: ${motivoRotulo}${obs.trim() ? ` — ${obs.trim()}` : ""}`.slice(0, 300), em: new Date().toISOString() }
+      )
+      const { error: eAj } = await admin.from("pessoal_registro_ponto").update({ marcacoes: novo }).eq("id", j.registroId)
+      if (eAj) return { erro: `Não foi possível tratar o dia: ${eAj.message}` }
+      let recalculado = false
+      if (opcoes.recalcular !== false) {
+        const r = await recalcularRegistroPelasMarcacoes(j.registroId, true)
+        if (r.erro) aviso = `O dia foi tratado, mas as horas não foram recalculadas: ${r.erro}`
+        else recalculado = true
+      }
+      tratamento = { ...t.tratamento, recalculado, aviso: aviso ?? null }
+    }
+  }
+
   const { error } = await admin
     .from("pessoal_ponto_justificativas")
     .update({
@@ -274,14 +402,20 @@ export async function decidirJustificativa(sessao: SessaoPainel, id: string, apr
       decidida_por: uid,
       decidida_em: new Date().toISOString(),
       decisao_obs: obs.trim() || null,
+      ...(tratamento ? { tratamento } : {}),
       updated_at: new Date().toISOString(),
     })
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
     .eq("situacao", "enviada")
   if (error) return { erro: `Não foi possível decidir: ${error.message}` }
+  const efeito = tratamento
+    ? tratamento.tipo === "abono"
+      ? " O dia foi abonado."
+      : " As marcações do dia foram corrigidas; veja o antes e o depois em Meu perfil → Ponto."
+    : ""
   const mensagem = aprovar
-    ? `Sua justificativa do ponto de ${rotuloDia(j.data)} foi aprovada.`
+    ? `Sua justificativa do ponto de ${rotuloDia(j.data)} foi aprovada.${efeito}`
     : `Sua justificativa do ponto de ${rotuloDia(j.data)} foi recusada: ${obs.trim().slice(0, 140)}. Justifique de novo em Meu perfil → Ponto.`
   try {
     await criarNotificacao({ usuarioId: j.funcionarioId, texto: mensagem, link: "/painel/perfil/ponto#justificativas" })
@@ -289,7 +423,7 @@ export async function decidirJustificativa(sessao: SessaoPainel, id: string, apr
     /* best-effort */
   }
   await enviarPushTelegram(j.funcionarioId, mensagem, "ponto_justificativa", undefined, undefined, "/painel/perfil/ponto#justificativas").catch(() => undefined)
-  return {}
+  return aviso ? { aviso } : {}
 }
 
 // ── Anexo (acesso restrito) ─────────────────────────────────────────────────

@@ -282,7 +282,9 @@ sino, no Telegram e na caixa de entrada):
 | Ausência | Dia de trabalho sem marcação nem ocorrência, ou com "Falta" no espelho. |
 
 O funcionário escolhe o **motivo**, explica o que aconteceu e, se o motivo
-pedir, anexa o **comprovante** (PDF ou foto). O prazo é de alguns **dias
+pedir, anexa o **comprovante** (PDF ou foto). Se a marcação estiver errada ou
+faltando, informa os **horários certos do dia** (todos, em pares de entrada e
+saída). O prazo é de alguns **dias
 úteis** contados da liberação (configurável em [Limites da
 jornada](#horas-extras-autorizadas)); depois dele ainda dá para justificar,
 mas o envio fica marcado como fora do prazo.
@@ -300,10 +302,27 @@ quem ainda não respondeu, com os prazos vencidos primeiro.
   o comprovante só a gestão do Pessoal abre; o coordenador vê apenas o motivo.
 </Aviso>
 
-<Aviso tipo="atencao" titulo="A decisão ainda não mexe nas horas">
-  Aprovar ou recusar registra a resposta e a decisão, com quem e quando — é a
-  prova do porquê de cada alteração. Ajustar a marcação continua sendo feito no
-  registro, como hoje.
+Ao **aprovar**, quem decide escolhe o que acontece com o dia:
+
+- **Corrigir as marcações** — já vêm os horários propostos pelo funcionário,
+  que dá para editar.
+- **Abonar o dia** — só para dia sem batidas (falta com atestado, por
+  exemplo); motivo marcado como "abona a falta" já vem com essa opção. Atraso
+  ou saída antecipada se trata corrigindo os horários: abonar um dia trabalhado
+  faria as horas dele virarem extra.
+- **Não mexer** — só registra a justificativa.
+
+A correção entra como **ajuste** nas marcações: a original fica no histórico,
+com quem aprovou e o motivo, e o funcionário vê o antes e o depois em **Meu
+perfil → Ponto**. Com **Recalcular as horas do mês** marcado (o padrão), as
+horas realizadas e o saldo saem das marcações tratadas, e o saldo das remessas
+seguintes é refeito. A justificativa decidida continua na lista mesmo depois
+que o dia deixa de ter ocorrência.
+
+<Aviso tipo="atencao" titulo="Recusar não apaga hora trabalhada">
+  Hora extra feita sem autorização é devida do mesmo jeito (CLT): recusar a
+  justificativa registra que ela não foi autorizada, com a observação, mas não
+  tira as horas do mês.
 </Aviso>
 
 ## Horas extras pagas pelo contracheque

@@ -14,7 +14,7 @@ import { normalizarMotivos } from "@/lib/ponto-ocorrencias"
  */
 function revalidar() {
   revalidatePath("/painel/pessoal/ponto/justificativas")
-  revalidatePath("/painel/pessoal/ponto")
+  revalidatePath("/painel/pessoal/ponto", "layout")
   revalidatePath("/painel/perfil/ponto")
   revalidatePath("/painel")
 }
@@ -22,9 +22,14 @@ function revalidar() {
 export async function decidirJustificativaAction(_p: EstadoForm, f: FormData): Promise<EstadoForm> {
   const sessao = await requireSessaoPainel()
   const aprovar = f.get("decisao") === "aprovar"
-  const r = await decidirJustificativa(sessao, String(f.get("id") ?? ""), aprovar, String(f.get("obs") ?? ""))
+  const r = await decidirJustificativa(sessao, String(f.get("id") ?? ""), aprovar, String(f.get("obs") ?? ""), {
+    marcacoes: f.get("tratar") === "corrigir" ? String(f.get("marcacoes") ?? "") : "",
+    abonar: f.get("tratar") === "abonar",
+    recalcular: f.get("recalcular") === "on",
+  })
   if (r.erro) return { erro: r.erro }
   revalidar()
+  if (r.aviso) return { ok: `Aprovada. ${r.aviso}` }
   return { ok: aprovar ? "Aprovada. A pessoa foi avisada." : "Recusada. A pessoa foi avisada e pode justificar de novo." }
 }
 

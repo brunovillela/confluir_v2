@@ -95,3 +95,27 @@ test.describe("ponto: ocorrências que pedem justificativa", () => {
     expect(m[1].anexo).toBe(true)
   })
 })
+
+test.describe("ponto: tratamento na decisão da justificativa", () => {
+  test("corrige com os horários propostos, abona só o dia sem batidas", async () => {
+    const { tratamentoDoDia } = await import("../../src/lib/ponto-ocorrencias")
+    expect(tratamentoDoDia({ marcacoes: ["08:00", "12:00", "13:00"], ocorrencia: null }, { marcacoes: ["08:00", "12:00", "13:00", "17:00"], abonar: false, motivoRotulo: "x" })).toEqual({
+      tratamento: { tipo: "correcao", marcacoes: ["08:00", "12:00", "13:00", "17:00"], ocorrencia: null },
+    })
+    expect(tratamentoDoDia(null, { marcacoes: ["08:00"], abonar: false, motivoRotulo: "x" })).toHaveProperty("erro")
+    expect(tratamentoDoDia({ marcacoes: [], ocorrencia: "Falta" }, { marcacoes: null, abonar: true, motivoRotulo: "Atestado médico" })).toEqual({
+      tratamento: { tipo: "abono", marcacoes: [], ocorrencia: "Abonado — Atestado médico" },
+    })
+    expect(tratamentoDoDia({ marcacoes: ["08:00", "15:00"], ocorrencia: null }, { marcacoes: null, abonar: true, motivoRotulo: "Consulta" })).toHaveProperty("erro")
+    expect(tratamentoDoDia({ marcacoes: ["08:00", "17:00"], ocorrencia: null }, { marcacoes: null, abonar: false, motivoRotulo: "x" })).toEqual({ tratamento: null })
+  })
+
+  test("dia abonado sai das ocorrências; a jornada vinculada entra quando o espelho não tem quadro", () => {
+    const abonado = ocorrenciasDoMes(espelho([dia("2026-12-09", [], "Abonado — Atestado médico")]), "ana", REGRAS_PADRAO, [], LIMITES_PADRAO)
+    expect(abonado.pendentes).toEqual([])
+    const semQuadro = { ...espelho([dia("2026-12-02", ["08:00", "12:00", "13:00", "18:00"])]), jornada: [] }
+    expect(ocorrenciasDoMes(semQuadro, "ana", REGRAS_PADRAO, [], LIMITES_PADRAO).semJornada).toBe(true)
+    const comVinculada = ocorrenciasDoMes(semQuadro, "ana", REGRAS_PADRAO, [], LIMITES_PADRAO, jornada)
+    expect(comVinculada.pendentes.map((p) => p.itens[0].chave)).toEqual(["he_sem_autorizacao"])
+  })
+})

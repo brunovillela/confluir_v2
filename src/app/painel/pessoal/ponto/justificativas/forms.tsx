@@ -22,14 +22,68 @@ function Retorno({ estado }: { estado: EstadoForm }) {
   return null
 }
 
-/** Aprovar ou recusar uma justificativa (a recusa pede a observação). */
-export function DecidirJustificativaForm({ id }: { id: string }) {
+/**
+ * Aprovar ou recusar uma justificativa (a recusa pede a observação). Na
+ * aprovação, o tratamento do dia (Onda C): corrigir os horários — já vêm os
+ * propostos pelo funcionário —, abonar o dia sem batidas ou não mexer.
+ */
+export function DecidirJustificativaForm({
+  id,
+  marcacoesAtuais,
+  propostas,
+  podeAbonar,
+  abonarPadrao,
+}: {
+  id: string
+  marcacoesAtuais: string[]
+  propostas: string[] | null
+  /** Dia sem batidas: dá para abonar. */
+  podeAbonar: boolean
+  /** O motivo abona (atestado, consulta). */
+  abonarPadrao: boolean
+}) {
   const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(decidirJustificativaAction, {})
+  const inicial = propostas?.length ? "corrigir" : podeAbonar && abonarPadrao ? "abonar" : "nada"
+  const [tratar, setTratar] = useState<"nada" | "corrigir" | "abonar">(inicial)
   if (estado.ok) return <Retorno estado={estado} />
   return (
     <form action={formAction} className="grid gap-2">
       <Retorno estado={estado} />
       <input type="hidden" name="id" value={id} />
+      <fieldset className="grid gap-1 rounded-md border p-2 text-sm">
+        <legend className="px-1 text-xs font-medium">Ao aprovar</legend>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="tratar" value="nada" checked={tratar === "nada"} onChange={() => setTratar("nada")} />
+          Não mexer no dia (só registrar a justificativa)
+        </label>
+        <label className="flex flex-wrap items-center gap-2">
+          <input type="radio" name="tratar" value="corrigir" checked={tratar === "corrigir"} onChange={() => setTratar("corrigir")} />
+          Corrigir as marcações para
+          <Input
+            name="marcacoes"
+            defaultValue={propostas?.join(" ") ?? marcacoesAtuais.join(" ")}
+            className="h-8 w-64 text-sm"
+            disabled={tratar !== "corrigir"}
+            aria-label="Horários corretos do dia"
+          />
+        </label>
+        {podeAbonar && (
+          <label className="flex items-center gap-2">
+            <input type="radio" name="tratar" value="abonar" checked={tratar === "abonar"} onChange={() => setTratar("abonar")} />
+            Abonar o dia (a ausência não conta)
+          </label>
+        )}
+        {tratar !== "nada" && (
+          <label className="text-muted-foreground flex items-center gap-2 text-xs">
+            <input type="checkbox" name="recalcular" defaultChecked />
+            Recalcular as horas do mês (e o saldo das remessas seguintes)
+          </label>
+        )}
+        <span className="text-muted-foreground text-xs">
+          Hoje constam: {marcacoesAtuais.length ? marcacoesAtuais.join(" ") : "nenhuma marcação"}. A marcação original fica no histórico de
+          ajustes. Recusar não apaga hora trabalhada (é devida mesmo sem autorização): fica registrado.
+        </span>
+      </fieldset>
       <Input name="obs" placeholder="Observação (obrigatória para recusar)" className="h-8 text-sm" maxLength={500} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" name="decisao" value="aprovar" size="sm" disabled={pendente}>
@@ -45,13 +99,13 @@ export function DecidirJustificativaForm({ id }: { id: string }) {
   )
 }
 
-type Linha = { chave: string; rotulo: string; anexo: boolean; saude: boolean; texto: boolean; ativo: boolean }
+type Linha = { chave: string; rotulo: string; anexo: boolean; saude: boolean; texto: boolean; abona: boolean; ativo: boolean }
 
 /** O catálogo de motivos da entidade. */
 export function MotivosForm({ motivos }: { motivos: MotivoJustificativa[] }) {
   const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(salvarMotivosAction, {})
   const [linhas, setLinhas] = useState<Linha[]>(() =>
-    motivos.map((m) => ({ chave: m.chave, rotulo: m.rotulo, anexo: m.anexo, saude: m.saude === true, texto: m.texto === true, ativo: m.ativo }))
+    motivos.map((m) => ({ chave: m.chave, rotulo: m.rotulo, anexo: m.anexo, saude: m.saude === true, texto: m.texto === true, abona: m.abona === true, ativo: m.ativo }))
   )
   const muda = (i: number, p: Partial<Linha>) => setLinhas((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l)))
   return (
@@ -75,6 +129,10 @@ export function MotivosForm({ motivos }: { motivos: MotivoJustificativa[] }) {
               pede explicação
             </label>
             <label className="flex items-center gap-1">
+              <input type="checkbox" checked={l.abona} onChange={(e) => muda(i, { abona: e.target.checked })} />
+              abona a falta
+            </label>
+            <label className="flex items-center gap-1">
               <input type="checkbox" checked={l.ativo} onChange={(e) => muda(i, { ativo: e.target.checked })} />
               ativo
             </label>
@@ -87,11 +145,11 @@ export function MotivosForm({ motivos }: { motivos: MotivoJustificativa[] }) {
         ))}
       </div>
       <p className="text-muted-foreground text-xs">
-        &quot;Saúde&quot;: o comprovante só a gestão do Pessoal abre; o coordenador vê apenas o motivo. Desativar esconde o motivo dos
-        novos envios sem apagar as justificativas antigas.
+        &quot;Saúde&quot;: o comprovante só a gestão do Pessoal abre; o coordenador vê apenas o motivo. &quot;Abona a falta&quot;: aprovada, a
+        decisão já vem sugerindo abonar o dia sem batidas. Desativar esconde o motivo dos novos envios sem apagar as justificativas antigas.
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={() => setLinhas((ls) => [...ls, { chave: "", rotulo: "", anexo: false, saude: false, texto: false, ativo: true }])}>
+        <Button type="button" variant="outline" size="sm" onClick={() => setLinhas((ls) => [...ls, { chave: "", rotulo: "", anexo: false, saude: false, texto: false, abona: false, ativo: true }])}>
           <Plus />
           Motivo
         </Button>

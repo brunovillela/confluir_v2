@@ -154,6 +154,7 @@ export default async function JustificativasPontoPage({ searchParams }: { search
                     <li key={i.chave}>{i.texto}</li>
                   ))}
                 </ul>
+                {d.semOcorrenciaAgora && <p className="text-muted-foreground text-xs">O dia já não tem ocorrência (corrigido ou abonado).</p>}
                 {j && (
                   <div className="grid gap-1 text-sm">
                     <div>
@@ -173,6 +174,19 @@ export default async function JustificativasPontoPage({ searchParams }: { search
                         ))}
                       {j.historico.length > 0 && <span>· {j.historico.length} tentativa(s) anterior(es) recusada(s)</span>}
                     </div>
+                    {j.marcacoesPropostas?.length ? (
+                      <div className="text-xs">
+                        Horários propostos: <span className="font-mono">{j.marcacoesPropostas.join(" ")}</span>{" "}
+                        <span className="text-muted-foreground">(hoje: {d.marcacoes.length ? d.marcacoes.join(" ") : "nenhuma marcação"})</span>
+                      </div>
+                    ) : null}
+                    {j.tratamento && (
+                      <div className="text-success-fg text-xs">
+                        {j.tratamento.tipo === "abono" ? "Dia abonado" : `Marcações corrigidas para ${j.tratamento.marcacoes.join(" ")}`}
+                        {j.tratamento.recalculado ? " · horas do mês recalculadas" : ""}
+                        {j.tratamento.aviso ? ` · ${j.tratamento.aviso}` : ""}
+                      </div>
+                    )}
                     {j.decididaEm && (
                       <div className="text-muted-foreground text-xs">
                         {d.situacao === "aprovada" ? "Aprovada" : "Recusada"} por {j.decididaPorNome ?? "—"} em {formatarData(j.decididaEm)}
@@ -181,7 +195,15 @@ export default async function JustificativasPontoPage({ searchParams }: { search
                     )}
                   </div>
                 )}
-                {d.situacao === "enviada" && j && j.funcionarioId !== String(sessao.usuario.id) && <DecidirJustificativaForm id={j.id} />}
+                {d.situacao === "enviada" && j && j.funcionarioId !== String(sessao.usuario.id) && (
+                  <DecidirJustificativaForm
+                    id={j.id}
+                    marcacoesAtuais={d.marcacoes}
+                    propostas={j.marcacoesPropostas}
+                    podeAbonar={d.marcacoes.length === 0}
+                    abonarPadrao={m?.abona === true}
+                  />
+                )}
               </li>
             )
           })}

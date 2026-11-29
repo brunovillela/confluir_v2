@@ -71,10 +71,15 @@ export function ocorrenciasDoMes(
   funcionarioId: string,
   regras: RegrasApuracao,
   autorizacoes: AutorizacaoHE[],
-  limites: LimitesJornada
+  limites: LimitesJornada,
+  /**
+   * Jornada prevista a usar (lib/ponto-recalculo → escolherJornada: o quadro do
+   * espelho, a jornada vinculada ao funcionário ou a carga). Sem ela, o quadro do espelho.
+   */
+  jornadaPrevista?: string[][] | null
 ): ResultadoOcorrencias {
   if (!marcacoes || !Array.isArray(marcacoes.dias) || !marcacoes.dias.length) return { pendentes: [], autorizadas: [], semJornada: false }
-  const jornada = marcacoes.jornada ?? []
+  const jornada = jornadaPrevista ?? marcacoes.jornada ?? []
   const semJornada = !jornada.some((j) => (j ?? []).length > 0)
   const ap = apurarMes(
     { nome: null, cpf: null, periodoInicio: null, periodoFim: null, departamento: null, jornada, dias: marcacoes.dias, totalRelatorio: null },
@@ -144,6 +149,8 @@ export type MotivoJustificativa = {
   saude?: boolean
   /** Pede o texto da explicação. */
   texto?: boolean
+  /** Aprovada, abona o dia (falta e atraso deixam de contar) — Onda C. */
+  abona?: boolean
   ativo: boolean
 }
 
@@ -154,8 +161,8 @@ export const MOTIVOS_PADRAO: MotivoJustificativa[] = [
   { chave: "demanda_chefia", rotulo: "Hora extra pedida pela chefia", anexo: false, texto: true, ativo: true },
   { chave: "compensacao", rotulo: "Compensação do banco de horas", anexo: false, ativo: true },
   { chave: "transporte", rotulo: "Atraso por transporte ou trânsito", anexo: false, ativo: true },
-  { chave: "consulta", rotulo: "Consulta ou exame médico", anexo: true, saude: true, ativo: true },
-  { chave: "atestado", rotulo: "Atestado médico", anexo: true, saude: true, ativo: true },
+  { chave: "consulta", rotulo: "Consulta ou exame médico", anexo: true, saude: true, abona: true, ativo: true },
+  { chave: "atestado", rotulo: "Atestado médico", anexo: true, saude: true, abona: true, ativo: true },
   { chave: "relogio", rotulo: "Problema no relógio de ponto", anexo: false, ativo: true },
   { chave: "outro", rotulo: "Outro motivo", anexo: false, texto: true, ativo: true },
 ]
@@ -182,7 +189,7 @@ export function normalizarMotivos(v: unknown): MotivoJustificativa[] {
     let chave = slug(String(o.chave ?? "") || rotulo) || "motivo"
     while (vistas.has(chave)) chave = `${chave}_2`
     vistas.add(chave)
-    saida.push({ chave, rotulo, anexo: o.anexo === true, saude: o.saude === true, texto: o.texto === true || chave === "outro", ativo: o.ativo !== false })
+    saida.push({ chave, rotulo, anexo: o.anexo === true, saude: o.saude === true, texto: o.texto === true || chave === "outro", abona: o.abona === true, ativo: o.ativo !== false })
   }
   if (!saida.length) return MOTIVOS_PADRAO
   if (!saida.some((m) => m.chave === "outro")) saida.push(MOTIVOS_PADRAO[MOTIVOS_PADRAO.length - 1])
@@ -201,3 +208,34 @@ export const ROTULO_SITUACAO_JUSTIFICATIVA: Record<SituacaoJustificativa, string
 const dataBR = (d: string) => d.split("-").reverse().join("/")
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"]
 export const rotuloDia = (d: string) => `${SEMANA[new Date(`${d}T12:00:00Z`).getUTCDay()]}, ${dataBR(d)}`
+
+// ── Tratamento na decisão (Onda C — 29/11/2026) ─────────────────────────────
+
+export type TratamentoDia = {
+  tipo: "correcao" | "abono"
+  /** Como o dia fica (as marcações e a ocorrência), aplicado como ajuste rastreado. */
+  marcacoes: string[]
+  ocorrencia: string | null
+}
+
+/**
+ * O que a aprovação faz no dia: corrige as marcações (as propostas pelo
+ * funcionário ou editadas por quem decide) ou abona o dia. Abonar só vale para
+ * dia SEM batidas — num dia trabalhado, a jornada prevista sumiria e o
+ * trabalhado viraria hora extra; atraso ou saída antecipada se trata corrigindo
+ * os horários. Null = aprovar sem mexer no dia.
+ */
+export function tratamentoDoDia(
+  atual: { marcacoes: string[]; ocorrencia: string | null } | null,
+  pedido: { marcacoes: string[] | null; abonar: boolean; motivoRotulo: string }
+): { tratamento: TratamentoDia | null } | { erro: string } {
+  if (pedido.marcacoes && pedido.marcacoes.length) {
+    if (pedido.marcacoes.length % 2 === 1) return { erro: "Os horários do dia precisam vir aos pares (entrada e saída)." }
+    return { tratamento: { tipo: "correcao", marcacoes: [...pedido.marcacoes], ocorrencia: atual?.ocorrencia && !/falta/i.test(atual.ocorrencia) ? atual.ocorrencia : null } }
+  }
+  if (pedido.abonar) {
+    if (atual && atual.marcacoes.length) return { erro: "Só dá para abonar o dia sem marcações. Para atraso ou saída antecipada, corrija os horários." }
+    return { tratamento: { tipo: "abono", marcacoes: [], ocorrencia: `Abonado — ${pedido.motivoRotulo}`.slice(0, 80) } }
+  }
+  return { tratamento: null }
+}
