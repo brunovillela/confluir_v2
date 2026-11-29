@@ -6,8 +6,8 @@ import { esquemaAusente, lerEmLotes, nomesDosUsuarios, texto } from "@/lib/db/co
 import { funcionariosDaArea } from "@/lib/db/pessoal-area"
 import { competenciaDaRemessa } from "@/lib/db/ponto-analise"
 import { recalcularRegistroPelasMarcacoes } from "@/lib/db/ponto-recalculo-registro"
+import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
-import { feriadosNacionais } from "@/lib/feriados"
 import { lerAfd, montarDias, repCurto } from "@/lib/ponto-afd"
 import { mesclarLeitura, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -20,7 +20,7 @@ import { tenantAtual } from "@/lib/tenant"
  *
  * O arquivo original fica na própria tabela (conteudo) e cada batida em pessoal_ponto_batidas,
  * imutável. Aplicar monta os dias do mês de cada pessoa (batidas, férias e
- * ausências cadastradas, feriados nacionais) e mescla com as marcações do
+ * ausências cadastradas, feriados nacionais e os locais da sede) e mescla com as marcações do
  * registro sem perder o que foi ajustado à mão; depois, se pedido, recalcula
  * as horas.
  */
@@ -319,11 +319,11 @@ export async function aplicarAfdNaRemessa(
   const ate = fins.length ? [fimMes, fins.sort().reverse()[0]].sort()[0] : fimMes
   const { doMes } = await batidasDaRemessa(situacao.arquivos.map((a) => a.id), remessa.competencia)
   const ids = situacao.pessoas.map((p) => p.funcionarioId)
-  const [afastamentos, { data: regs }] = await Promise.all([
+  const [afastamentos, feriados, { data: regs }] = await Promise.all([
     afastamentosDoPeriodo(ids, { de, ate }).catch(() => new Map<string, Map<string, string>>()),
+    feriadosPorPessoa(ids, de, ate),
     admin.from("pessoal_registro_ponto").select("id, funcionario_id, marcacoes").eq("remessa_id", remessaId).in("funcionario_id", ids),
   ])
-  const feriados = new Set([...feriadosNacionais(Number(de.slice(0, 4))), ...feriadosNacionais(Number(ate.slice(0, 4)))])
   const regDe = new Map((regs ?? []).map((r) => [String(r.funcionario_id), r]))
   const avisos: string[] = []
   let criados = 0
@@ -333,7 +333,7 @@ export async function aplicarAfdNaRemessa(
   for (const p of situacao.pessoas) {
     const horas = new Map<string, string[]>()
     for (const b of doMes) if (b.funcionario_id === p.funcionarioId) (horas.get(b.data) ?? horas.set(b.data, []).get(b.data)!).push(b.hora)
-    const dias = montarDias(horas, { de, ate }, afastamentos.get(p.funcionarioId), feriados)
+    const dias = montarDias(horas, { de, ate }, afastamentos.get(p.funcionarioId), feriados.get(p.funcionarioId) ?? new Map())
     const atual = regDe.get(p.funcionarioId)
     const anterior = (atual?.marcacoes ?? null) as MarcacoesEspelho | null
     const marcacoes = mesclarLeitura(

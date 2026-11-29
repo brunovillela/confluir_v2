@@ -195,6 +195,11 @@ erDiagram
     uuid id PK
     uuid emp_proprietaria_id FK
   }
+  pessoal_feriados {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid criado_por FK
+  }
   pessoal_ferias {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -229,6 +234,13 @@ erDiagram
     uuid id PK
     uuid emp_proprietaria_id FK
     uuid funcionario_id FK
+  }
+  pessoal_funcionario_sede {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid funcionario_id FK
+    uuid sede_id FK
+    uuid atualizado_por FK
   }
   pessoal_funcoes {
     uuid id PK
@@ -540,6 +552,7 @@ erDiagram
   pessoal_faltas_justificadas }o--o| usuarios : "cancelado_por"
   pessoal_faltas_justificadas }o--o| usuarios : "funcionario_id"
   pessoal_faltas_justificadas }o--o| usuarios : "solicitado_por_id"
+  pessoal_feriados }o--o| usuarios : "criado_por"
   pessoal_ferias }o--o| empresa : "empregador_id"
   pessoal_ferias }o--o| usuarios : "trabalhador_id"
   pessoal_ferias_gozo }o--o| empresa : "empregador_id"
@@ -553,6 +566,9 @@ erDiagram
   pessoal_funcionario_funcao }o--o| pessoal_funcoes : "funcao_id"
   pessoal_funcionario_funcao }o--o| usuarios : "funcionario_id"
   pessoal_funcionario_jornada }o--o| usuarios : "funcionario_id"
+  pessoal_funcionario_sede }o--o| usuarios : "atualizado_por"
+  pessoal_funcionario_sede }o--|| empresa_sede : "sede_id"
+  pessoal_funcionario_sede }o--|| usuarios : "funcionario_id"
   pessoal_ghe_membros }o--o| pessoal_ghe : "ghe_id"
   pessoal_ghe_membros }o--o| usuarios : "funcionario_id"
   pessoal_informes_rendimentos }o--o| pessoal_informes_rendimentos_remessas : "remessa_id"

@@ -2,6 +2,7 @@ import "server-only"
 
 import { esquemaAusente, lerEmLotes, lerEmLotesPorIds } from "@/lib/db/comum"
 import { jornadasVinculadas, type JornadaVinculada } from "@/lib/db/pessoal-sst"
+import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { feriadosNacionais } from "@/lib/feriados"
 import type { MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -144,8 +145,14 @@ export async function afastamentosDoPeriodo(ids: string[], p: Pick<Periodo, "de"
   return mapa
 }
 
-function feriadosDoPeriodo(p: Periodo): Set<string> {
-  return new Set([...feriadosNacionais(Number(p.de.slice(0, 4)))].filter((d) => d >= p.de && d <= p.ate))
+/** Feriados de cada pessoa no período: os nacionais e os locais da sede dela (lib/db/feriados). */
+async function feriadosDoPeriodo(ids: string[], p: Periodo): Promise<(id: string) => Set<string>> {
+  const nacionais = new Set([...feriadosNacionais(Number(p.de.slice(0, 4)))].filter((d) => d >= p.de && d <= p.ate))
+  const porPessoa = await feriadosPorPessoa(ids, p.de, p.ate).catch(() => null)
+  return (id) => {
+    const f = porPessoa?.get(id)
+    return f ? new Set(f.keys()) : nacionais
+  }
 }
 
 async function nomes(ids: string[]): Promise<Map<string, string>> {
@@ -207,13 +214,13 @@ export async function usoForaDoExpediente(competencia: string): Promise<UsoForaD
     registrandoDesde(),
     justificativasDoPeriodo(ids, p),
   ])
-  const feriados = feriadosDoPeriodo(p)
+  const feriados = await feriadosDoPeriodo(ids, p)
   const linhas = ids
     .filter((id) => jornadas.has(id))
     .map((id) => {
       const j = jornadas.get(id)!
       const dias = apurarUso(blocos.get(id) ?? [], j.dias, {
-        feriados,
+        feriados: feriados(id),
         afastamentos: afast.get(id) ?? new Map(),
       }).filter((d) => d.data >= p.de && d.data <= p.ate)
       const m = motivos.get(id)
@@ -263,17 +270,18 @@ export type UsoForaDoFuncionario = {
 /** O mês de uma pessoa, dia a dia, com os trechos de uso. */
 export async function usoForaDoFuncionario(usuarioId: string, competencia: string): Promise<UsoForaDoFuncionario> {
   const p = periodoDoMes(competencia)
-  const [blocos, jornadas, afast, nomesMap, motivos] = await Promise.all([
+  const [blocos, jornadas, afast, nomesMap, motivos, feriados] = await Promise.all([
     blocosDoPeriodo([usuarioId], p),
     jornadasVinculadas([usuarioId]),
     afastamentosDoPeriodo([usuarioId], p),
     nomes([usuarioId]),
     justificativasDoPeriodo([usuarioId], p),
+    feriadosDoPeriodo([usuarioId], p),
   ])
   const jornada = jornadas.get(usuarioId) ?? null
   const dias = jornada
     ? apurarUso(blocos?.get(usuarioId) ?? [], jornada.dias, {
-        feriados: feriadosDoPeriodo(p),
+        feriados: feriados(usuarioId),
         afastamentos: afast.get(usuarioId) ?? new Map(),
       }).filter((d) => d.data >= p.de && d.data <= p.ate)
     : []
@@ -318,10 +326,10 @@ export async function usoForaPorMeses(ids: string[], competencias: string[]): Pr
     const comUso = comJornada.filter((id) => blocos.has(id))
     if (comUso.length === 0) continue
     const [afast, motivos] = await Promise.all([afastamentosDoPeriodo(comUso, p), justificativasDoPeriodo(comUso, p)])
-    const feriados = feriadosDoPeriodo(p)
+    const feriados = await feriadosDoPeriodo(comUso, p)
     for (const id of comUso) {
       const dias = apurarUso(blocos.get(id)!, jornadas.get(id)!.dias, {
-        feriados,
+        feriados: feriados(id),
         afastamentos: afast.get(id) ?? new Map(),
       }).filter((d) => d.data >= p.de && d.data <= p.ate)
       if (!dias.some((d) => d.foraTotal > 0)) continue
@@ -481,13 +489,13 @@ export async function alertasDeUsoNasMarcacoes(
       afastamentosDoPeriodo(comUso, p),
       justificativasDoPeriodo(comUso, p),
     ])
-    const feriados = feriadosDoPeriodo(p)
+    const feriados = await feriadosDoPeriodo(comUso, p)
     for (const i of idx) {
       const { funcionarioId, marcacoes } = regs[i]
       const j = jornadas.get(funcionarioId!)
       if (!j || !blocos.has(funcionarioId!)) continue
       const dias = apurarUso(blocos.get(funcionarioId!)!, j.dias, {
-        feriados,
+        feriados: feriados(funcionarioId!),
         afastamentos: afast.get(funcionarioId!) ?? new Map(),
       })
       for (const d of dias) {

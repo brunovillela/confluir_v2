@@ -24,7 +24,7 @@
 | P07 | [Diretoria, mandatos e ofícios](#p07) | 8 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P08 | [Saúde do trabalhador (CAT, atendimentos, CIPA)](#p08) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, trabalhista | sim |
 | P09 | [Jurídico](#p09) | 4 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
-| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 55 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
+| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 56 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
 | P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 39 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 10 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
@@ -451,7 +451,7 @@
 
 **Observações.** Comprovantes mandados ao bot do Telegram (recibo de reembolso, atestado) passam pelo Telegram e pela IA por iniciativa do próprio funcionário; o chat mostra só o período do atestado. Pendências: a resenha do ponto envia à IA até 30 funcionários por nome (com os totais de uso do sistema fora do expediente, sem horários nem o texto do motivo); `pessoal_folha_competencias.snapshot` guarda cópia de dados pessoais; documentos ainda no CDN do Bubble.
 
-<details><summary>Tabelas (55) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (56) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -480,6 +480,7 @@
 | [pessoal_folha_config](../dados/dicionario/pessoal.md#pessoal_folha_config) | identificacao | `marco_definido_por` (identificacao) |
 | [pessoal_funcionario_funcao](../dados/dicionario/pessoal.md#pessoal_funcionario_funcao) | trabalhista | _pela existência do registro_ |
 | [pessoal_funcionario_jornada](../dados/dicionario/pessoal.md#pessoal_funcionario_jornada) | trabalhista | `dia_semana` (trabalhista), `hora_inicio` (trabalhista), `hora_fim` (trabalhista) |
+| [pessoal_funcionario_sede](../dados/dicionario/pessoal.md#pessoal_funcionario_sede) | trabalhista | `funcionario_id` (identificacao), `sede_id` (trabalhista), `atualizado_por` (identificacao) |
 | [pessoal_ghe_membros](../dados/dicionario/pessoal.md#pessoal_ghe_membros) | trabalhista | _pela existência do registro_ |
 | [pessoal_informes_rendimentos](../dados/dicionario/pessoal.md#pessoal_informes_rendimentos) | financeiro | `arquivo_url` (financeiro) |
 | [pessoal_jornada_funcionarios](../dados/dicionario/pessoal.md#pessoal_jornada_funcionarios) | trabalhista | `funcionario_id` (identificacao), `jornada_id` (trabalhista) |
@@ -932,4 +933,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 292 de 292 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 293 de 293 tabelas com dado pessoal atribuídas a 17 processos.

@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-78 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+80 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -36,12 +36,14 @@
 | [pessoal_faltas_config](#pessoal_faltas_config) | — | Regras por entidade das faltas justificadas: limites por ano/mês/semana, tipos de justificativa e exigência de comprovante. Gravada em lib/d… |
 | [pessoal_faltas_justificadas](#pessoal_faltas_justificadas) | trabalhista, **sensível: saúde** | Pedido de falta justificada de um funcionário (data, tipo, comprovante, autorização ou recusa). Migrado do Bubble; gravado em Meu perfil e a… |
 | [pessoal_faltas_justificadas_periodo](#pessoal_faltas_justificadas_periodo) | — | Espelho de "Pessoal - Faltas justificadas - período" do Bubble |
+| [pessoal_feriados](#pessoal_feriados) | — | Feriado estadual ou municipal da entidade (os nacionais o sistema já conhece), por sede: entra no ponto, no uso fora do expediente e no iníc… |
 | [pessoal_ferias](#pessoal_ferias) | trabalhista | Período aquisitivo/concessivo de férias de um funcionário, com dias disponíveis e abono. Espelho do Bubble; lido em Pessoal > Férias (lib/db… |
 | [pessoal_ferias_gozo](#pessoal_ferias_gozo) | trabalhista | Gozo de férias solicitado por um funcionário dentro de um período (datas, dias, abono, autorização, aviso). Espelho do Bubble; pedido em Meu… |
 | [pessoal_folha_competencias](#pessoal_folha_competencias) | identificação, financeiro, trabalhista | Competências do movimento da folha ENVIADAS à contabilidade, com a fotografia (snapshot) das linhas entregues. Competência sem linha aqui es… |
 | [pessoal_folha_config](#pessoal_folha_config) | identificação | Configuração do movimento da folha para a contabilidade, uma linha por entidade (src/lib/db/folha-movimento.ts). |
 | [pessoal_funcionario_funcao](#pessoal_funcionario_funcao) | trabalhista | Função (atribuição) exercida por um funcionário. Gravada em Pessoal > Atribuições; alterações entram no movimento da folha. |
 | [pessoal_funcionario_jornada](#pessoal_funcionario_jornada) | trabalhista | LEGADO (até 09/11/2026): jornada gravada em cada funcionário, por dia da semana. Substituída por pessoal_jornadas + pessoal_jornada_funciona… |
+| [pessoal_funcionario_sede](#pessoal_funcionario_sede) | trabalhista | Sede em que cada funcionário trabalha (uma por pessoa): decide os feriados locais que valem para ele. |
 | [pessoal_funcoes](#pessoal_funcoes) | — | Catálogo de funções da entidade (nome, descrição) atribuíveis aos funcionários. Gravado em Pessoal > Atribuições. |
 | [pessoal_ghe](#pessoal_ghe) | — | Grupo Homogêneo de Exposição (GHE) de SST: funcionários expostos aos mesmos riscos. Gravado em Pessoal > Atribuições. |
 | [pessoal_ghe_membros](#pessoal_ghe_membros) | trabalhista | Funcionário integrante de um GHE (grupo de exposição a riscos de SST). Gravado em Pessoal > Atribuições. |
@@ -923,6 +925,30 @@ Espelho de "Pessoal - Faltas justificadas - período" do Bubble
 
 Índices: `pessoal_faltas_justificadas_periodo_bubble_id_key`, `pessoal_faltas_justificadas_periodo_pkey`
 
+## pessoal_feriados
+
+Feriado estadual ou municipal da entidade (os nacionais o sistema já conhece), por sede: entra no ponto, no uso fora do expediente e no início das férias.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `data` | date | não |  |  |  | Dia do feriado (se recorrente, vale o dia e o mês em todo ano a partir deste). |
+| `nome` | text | não |  |  |  | Nome do feriado (ex.: Aniversário de Macaé). |
+| `abrangencia` | text | não | `'municipal'::text` |  |  | estadual ou municipal. |
+| `recorrente` | boolean | não | `true` |  |  | Repete todo ano no mesmo dia e mês. |
+| `sede_ids` | uuid[] | não | `'{}'::uuid[]` |  |  | Sedes (empresa_sede) em que vale; vazio = todas. |
+| `criado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem cadastrou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `pessoal_feriados_abrangencia_check` `CHECK ((abrangencia = ANY (ARRAY['estadual'::text, 'municipal'::text])))`; `pessoal_feriados_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`
+
+Índices: `pessoal_feriados_emp_idx`, `pessoal_feriados_pkey`
+
 ## pessoal_ferias
 
 Período aquisitivo/concessivo de férias de um funcionário, com dias disponíveis e abono. Espelho do Bubble; lido em Pessoal > Férias (lib/db/ferias).
@@ -1099,6 +1125,27 @@ LEGADO (até 09/11/2026): jornada gravada em cada funcionário, por dia da seman
 | `updated_at` | timestamp with time zone | sim |  |  |  |  |
 
 Índices: `idx_pessoal_jornada_func`, `pessoal_funcionario_jornada_pkey`, `ux_pessoal_jornada_dia`
+
+## pessoal_funcionario_sede
+
+Sede em que cada funcionário trabalha (uma por pessoa): decide os feriados locais que valem para ele.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `funcionario_id` | uuid | não |  | → usuarios (**cascade**) | identificação | Funcionário. |
+| `sede_id` | uuid | não |  | → empresa_sede (**cascade**) | trabalhista | Sede (empresa_sede) onde trabalha. |
+| `atualizado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem definiu. |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, funcionario_id)`
+
+Índices: `pessoal_funcionario_sede_pkey`, `pessoal_funcionario_sede_unico`
 
 ## pessoal_funcoes
 

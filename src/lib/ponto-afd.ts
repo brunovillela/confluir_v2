@@ -176,19 +176,26 @@ export type DiaMontado = { data: string; ocorrencia: string | null; marcacoes: s
 /**
  * Os dias do mês de uma pessoa, a partir das batidas: dia com batida leva as
  * batidas (em ordem, sem repetir); dia sem batida leva a ocorrência que o
- * sistema conhece — férias e ausências cadastradas, feriado nacional —, ou
+ * sistema conhece — férias e ausências cadastradas, feriados (os nacionais e
+ * os locais da sede da pessoa) —, ou
  * fica vazio (num dia de trabalho, vira falta para justificar).
  */
 export function montarDias(
   horasPorDia: Map<string, string[]>,
   periodo: { de: string; ate: string },
   afastamentos: Map<string, string> | undefined,
-  feriados: Set<string>
+  /** Dias de feriado (Set) ou dia → nome do feriado ("Feriado nacional" fica só "Feriado"). */
+  feriados: Set<string> | Map<string, string>
 ): DiaMontado[] {
+  const feriado = (data: string) => {
+    if (!feriados.has(data)) return null
+    const nome = feriados instanceof Map ? feriados.get(data) : null
+    return nome && nome !== "Feriado nacional" ? `Feriado (${nome})` : "Feriado"
+  }
   return diasEntre(periodo.de, periodo.ate).map((data) => {
     const horas = [...new Set(horasPorDia.get(data) ?? [])].sort()
     const afastamento = afastamentos?.get(data) ?? null
-    const ocorrencia = horas.length ? (feriados.has(data) ? "Feriado" : null) : (afastamento ?? (feriados.has(data) ? "Feriado" : null))
+    const ocorrencia = horas.length ? feriado(data) : (afastamento ?? feriado(data))
     return { data, ocorrencia, marcacoes: horas }
   })
 }

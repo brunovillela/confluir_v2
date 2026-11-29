@@ -166,8 +166,11 @@ export default async function AfdRemessaPage({ params }: { params: Promise<{ id:
             <CardTitle className="text-base">3. Conferir e aplicar</CardTitle>
             <CardDescription>
               Cada pessoa ganha os dias do mês: as batidas (as repetidas entre relógios contam uma vez), e nos dias sem batida as férias e
-              ausências cadastradas e os feriados nacionais. Dia de trabalho sem nada vira falta para justificar — feriado municipal ou
-              estadual também, por enquanto. Os dias ajustados à mão continuam como estão; registro novo nasce sem liberar.
+              ausências cadastradas e os feriados (nacionais e os{" "}
+              <Link href="/painel/pessoal/ponto/feriados" className="underline">
+                estaduais e municipais
+              </Link>{" "}
+              da sede de cada um). Dia de trabalho sem nada vira falta para justificar. Os dias ajustados à mão continuam como estão; registro novo nasce sem liberar.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">

@@ -16,6 +16,7 @@ import { SITE_URL } from "@/lib/env"
 import { formatarData } from "@/lib/formato"
 import { datasDoPeriodoFerias, somarAnosISO, somarDiasISO, ultimoDiaDoPeriodo } from "@/lib/periodo-dias"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { feriadosNacionais } from "@/lib/feriados"
 
 export { feriadosNacionais }
@@ -64,7 +65,7 @@ export function somarDias(iso: string, dias: number): string {
  * feriado ou DSR. DSR = domingo → sexta e sábado vetados; feriado → os 2
  * dias anteriores vetados. Retorna a descrição do impedimento ou null.
  */
-export function impedimentoInicioGozo(inicioISO: string): string | null {
+export function impedimentoInicioGozo(inicioISO: string, feriadosLocais: Map<string, string> = new Map()): string | null {
   const d = paraUTC(inicioISO)
   const diaSemana = d.getUTCDay() // 0=domingo … 6=sábado
   if (diaSemana === 5 || diaSemana === 6) {
@@ -79,6 +80,10 @@ export function impedimentoInicioGozo(inicioISO: string): string | null {
     const alvo = somarDias(inicioISO, desloc)
     if (feriados.has(alvo)) {
       return `as férias não podem iniciar nos 2 dias que antecedem um feriado (${formatarData(alvo)})`
+    }
+    const local = feriadosLocais.get(alvo)
+    if (local && local !== "Feriado nacional") {
+      return `as férias não podem iniciar nos 2 dias que antecedem um feriado (${formatarData(alvo)}, ${local})`
     }
   }
   return null
@@ -350,11 +355,19 @@ export type DadosGozo = {
   aviso: string | null
 }
 
+/** Feriados locais (estaduais e municipais da sede) nos 2 dias depois do início. */
+async function feriadosLocaisAposInicio(funcionarioId: string | null, inicio: string): Promise<Map<string, string>> {
+  if (!funcionarioId || !/^\d{4}-\d{2}-\d{2}$/.test(inicio)) return new Map()
+  const m = await feriadosPorPessoa([funcionarioId], somarDias(inicio, 1), somarDias(inicio, 2)).catch(() => null)
+  return m?.get(funcionarioId) ?? new Map()
+}
+
 /** Valida o CONJUNTO de gozos do período com o novo/editado incluído. */
 function validarGozos(
   periodo: PeriodoFerias,
   outros: GozoFerias[],
-  novo: { inicio: string; dias: number; divisaoAcordada: boolean }
+  novo: { inicio: string; dias: number; divisaoAcordada: boolean },
+  feriadosLocais: Map<string, string> = new Map()
 ): string | null {
   const { descanso } = resumoPeriodo({ ...periodo, gozos: [] })
   const ultimoDia = ultimoDiaDoPeriodo(novo.inicio, novo.dias)
@@ -374,7 +387,7 @@ function validarGozos(
     return `O gozo deve estar dentro do período concessivo (${formatarData(periodo.concessivo_inicio)} a ${formatarData(periodo.concessivo_termino)}).`
   }
 
-  const impedimento = impedimentoInicioGozo(novo.inicio)
+  const impedimento = impedimentoInicioGozo(novo.inicio, feriadosLocais)
   if (impedimento) return `Início inválido: ${impedimento}.`
 
   // Sobreposição com os demais gozos do período.
@@ -521,7 +534,7 @@ export async function criarGozo(
     return { erro: "Período finalizado não aceita novos gozos." }
   }
 
-  const invalido = validarGozos(periodo, periodo.gozos, dados)
+  const invalido = validarGozos(periodo, periodo.gozos, dados, await feriadosLocaisAposInicio(periodo.trabalhador_id, dados.inicio))
   if (invalido) return { erro: invalido }
 
   const admin = await createAdminClient()
@@ -578,7 +591,7 @@ export async function solicitarGozo(
   const periodoEfetivo = abono
     ? { ...periodo, abono_pecuniario: true }
     : periodo
-  const invalido = validarGozos(periodoEfetivo, periodoEfetivo.gozos, gozo)
+  const invalido = validarGozos(periodoEfetivo, periodoEfetivo.gozos, gozo, await feriadosLocaisAposInicio(periodo.trabalhador_id, gozo.inicio))
   if (invalido) return { erro: invalido }
 
   const admin = await createAdminClient()
@@ -783,7 +796,7 @@ export async function atualizarGozo(
   }
 
   const outros = periodo.gozos.filter((g) => g.id !== gozoId)
-  const invalido = validarGozos(periodo, outros, dados)
+  const invalido = validarGozos(periodo, outros, dados, await feriadosLocaisAposInicio(periodo.trabalhador_id, dados.inicio))
   if (invalido) return { erro: invalido }
 
   const admin = await createAdminClient()
