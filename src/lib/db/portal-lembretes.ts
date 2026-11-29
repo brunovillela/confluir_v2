@@ -3,7 +3,12 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { lembretesPixVencendo, type ResultadoLembretesPix } from "@/lib/db/contribuicao-avisos"
-import { lembretesVesperaEventos, type ResultadoVesperaEventos } from "@/lib/db/eventos-portal"
+import {
+  lembretesVesperaEventos,
+  lembretesVesperaInscritos,
+  type ResultadoVesperaEventos,
+  type ResultadoVesperaInscritos,
+} from "@/lib/db/eventos-portal"
 import { lembretesCartaOposicao, type ResultadoLembretesCarta } from "@/lib/db/oposicao"
 import { lembretesPrazoAtendimento, type ResultadoLembretesPrazo } from "@/lib/db/portal-atendimentos"
 import { lerConfigPortal } from "@/lib/db/portal-partes"
@@ -27,6 +32,9 @@ import { type ContextoEmail } from "@/lib/email"
  *  - votação: últimas 24 h para quem ainda não votou e reserva do aviso
  *    "Resultado publicado" (A49) — uma vez por pessoa e assembleia;
  *  - eventos: lembrete da véspera (A122) — uma vez por inscrição e data;
+ *    e, por e-mail, aos confirmados sem sino (convidados e público do link) —
+ *    esse roda sempre, mesmo com o portal fora do ar, e leva também os
+ *    filiados quando o lembrete do portal não roda (29/11/2026);
  *  - oposição: carta assinada ainda pendente perto do fim do prazo (A16) —
  *    uma vez por oposição;
  *  - atendimento: prazo de resposta estourado (A121), à equipe e ao associado.
@@ -47,6 +55,7 @@ export type ResultadoLembretesDoPortal = {
   votacaoUltimoDia?: ResultadoLembretesVotacao
   votacaoResultado?: ResultadoLembretesResultado
   eventosVespera?: ResultadoVesperaEventos
+  eventosVesperaInscritos?: ResultadoVesperaInscritos
   cartaOposicao?: ResultadoLembretesCarta
   prazoAtendimento?: ResultadoLembretesPrazo
   /** Etapas que não rodaram nesta entidade por escolha da Área do associado. */
@@ -90,6 +99,12 @@ export async function lembretesDoPortal(amb: Ambiente): Promise<ResultadoLembret
     ["votacaoUltimoDia", () => lembretesUltimoDiaVotacao(amb)],
     ["votacaoResultado", () => lembretesResultadoVotacao(amb)],
     ["eventosVespera", () => lembretesVesperaEventos(amb)],
+    // Não é do portal: vai a convidados e ao público do link, e aos filiados
+    // quando a véspera do portal está pulada. Por isso nunca entra em `pular`.
+    [
+      "eventosVesperaInscritos",
+      () => lembretesVesperaInscritos(amb, { incluirFiliados: pular.has("eventosVespera") }),
+    ],
     ["cartaOposicao", () => lembretesCartaOposicao(amb)],
     ["prazoAtendimento", () => lembretesPrazoAtendimento(amb)],
   ] as const

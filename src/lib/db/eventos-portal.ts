@@ -17,7 +17,7 @@ import {
 import { registrarInscricaoNoProntuario } from "@/lib/db/eventos-filiados"
 import { ZERAR_AO_REINSCREVER } from "@/lib/db/eventos-publico"
 import { avisarFiliado, type AvisoPortal } from "@/lib/db/portal-avisos"
-import { type ContextoEmail } from "@/lib/email"
+import { enviarEmail, type ContextoEmail } from "@/lib/email"
 import { botaoEmail, escaparHtml, paragrafo, textoSuave, tituloEmail } from "@/lib/email-layout"
 import { deCampoDataHora } from "@/lib/formato"
 import { somarDiasISO } from "@/lib/periodo-dias"
@@ -664,6 +664,8 @@ export async function lembretesVesperaEventos(amb: {
     .select("id, titulo, inicio, local, endereco")
     .eq("emp_proprietaria_id", tenantId)
     .eq("situacao", "publicado")
+    // Desligado no evento (29/11/2026): ninguém recebe, nem pelo portal.
+    .eq("lembrete_vespera", true)
     .gte("inicio", de)
     .lt("inicio", ate)
   if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem tabela de eventos" : error.message }
@@ -687,7 +689,7 @@ export async function lembretesVesperaEventos(amb: {
     inscricoes = await lerEmLotes((ini, fim) =>
       client
         .from("eventos_inscricoes")
-        .select("id, evento_id, cpf, nome, email, token, rsvp_confirmado")
+        .select("id, evento_id, cpf, nome, email, token, rsvp_confirmado, lembrete_vespera_para")
         .eq("emp_proprietaria_id", tenantId)
         .in("evento_id", [...eventos.keys()])
         .eq("situacao", "confirmada")
@@ -701,12 +703,17 @@ export async function lembretesVesperaEventos(amb: {
   }
 
   const resultado: ResultadoVesperaEventos = { ...vazio, eventos: eventos.size, inscricoes: inscricoes.length }
-  const lembretes: { cpf: string; aviso: AvisoPortal }[] = []
+  const lembretes: { cpf: string; aviso: AvisoPortal; inscricaoId: string; inicio: string }[] = []
   for (const i of inscricoes) {
     const ev = eventos.get(String(i.evento_id))
     const cpf = cpfConfiavel(i.cpf as string | null)
     if (!ev || !cpf || i.rsvp_confirmado === false) {
       resultado.pulados++
+      continue
+    }
+    // Já lembrada para esta data (marca na inscrição, 29/11/2026).
+    if (mesmoInstante(i.lembrete_vespera_para, ev.inicio)) {
+      resultado.jaAvisados++
       continue
     }
     const { dia, hora } = diaEHora(ev.inicio)
@@ -717,6 +724,8 @@ export async function lembretesVesperaEventos(amb: {
     const token = texto(i.token)
     lembretes.push({
       cpf,
+      inscricaoId: String(i.id),
+      inicio: ev.inicio,
       aviso: {
         cpf,
         nome,
@@ -761,14 +770,173 @@ export async function lembretesVesperaEventos(amb: {
 
   // Cinco por vez: sequencial demora num evento grande; tudo junto estoura o provedor.
   for (let i = 0; i < novos.length; i += 5) {
-    const saidas = await Promise.all(
-      novos.slice(i, i + 5).map((l) => avisarFiliado(l.aviso, { client, tenantId, contexto }))
-    )
-    for (const r of saidas) {
-      if (r) resultado.avisados++
-      else resultado.falhas++
+    const lote = novos.slice(i, i + 5)
+    const saidas = await Promise.all(lote.map((l) => avisarFiliado(l.aviso, { client, tenantId, contexto })))
+    const lembradas: { id: string; inicio: string }[] = []
+    saidas.forEach((r, k) => {
+      if (r) {
+        resultado.avisados++
+        lembradas.push({ id: lote[k].inscricaoId, inicio: lote[k].inicio })
+      } else resultado.falhas++
       if (r === "email") resultado.porEmail++
+    })
+    // A marca na inscrição: a página do evento conta quem foi lembrado, e o
+    // lembrete dos inscritos sem sino não repete quem já recebeu aqui.
+    await marcarLembradas(client, tenantId, lembradas)
+  }
+  return resultado
+}
+
+/** Dois instantes iguais, venham como texto do banco ou ISO. */
+function mesmoInstante(a: unknown, b: string | null): boolean {
+  if (!a || !b) return false
+  return new Date(String(a)).getTime() === new Date(b).getTime()
+}
+
+async function marcarLembradas(client: SupabaseClient, tenantId: string, lembradas: { id: string; inicio: string }[]) {
+  const porInicio = new Map<string, string[]>()
+  for (const l of lembradas) porInicio.set(l.inicio, [...(porInicio.get(l.inicio) ?? []), l.id])
+  for (const [inicio, ids] of porInicio) {
+    const { error } = await client
+      .from("eventos_inscricoes")
+      .update({ lembrete_vespera_para: inicio })
+      .eq("emp_proprietaria_id", tenantId)
+      .in("id", ids)
+    if (error) console.error("lembrete_vespera_para:", error.message)
+  }
+}
+
+export type ResultadoVesperaInscritos = {
+  eventos: number
+  /** Confirmadas que receberiam (sem as já lembradas e as de quem disse que não vem). */
+  inscricoes: number
+  enviados: number
+  semEmail: number
+  jaAvisados: number
+  falhas: number
+  erro?: string
+}
+
+/**
+ * Lembrete da VÉSPERA para quem não tem sino (29/11/2026): convidados e quem
+ * se inscreveu pelo link público — e, quando o lembrete do portal não roda
+ * nesta entidade (portal fora do ar ou opção desligada), também os filiados.
+ * Só e-mail, com data, local e o botão do código de entrada.
+ *
+ * Mesmas regras do lembrete do portal: evento publicado que começa AMANHÃ em
+ * São Paulo, com hora e local, e com o lembrete ligado no evento; só
+ * confirmadas, menos quem respondeu no RSVP que não vem. O "uma vez" é a
+ * marca `lembrete_vespera_para` (o início lembrado): se o evento mudar de
+ * data, o lembrete da data nova sai.
+ */
+export async function lembretesVesperaInscritos(
+  amb: { client: SupabaseClient; tenantId: string; contexto: ContextoEmail },
+  opcoes: { incluirFiliados: boolean }
+): Promise<ResultadoVesperaInscritos> {
+  const { client, tenantId, contexto } = amb
+  const vazio: ResultadoVesperaInscritos = { eventos: 0, inscricoes: 0, enviados: 0, semEmail: 0, jaAvisados: 0, falhas: 0 }
+  const amanha = somarDiasISO(hojeSP(), 1)
+  const de = deCampoDataHora(`${amanha}T00:00`)
+  const ate = deCampoDataHora(`${somarDiasISO(amanha, 1)}T00:00`)
+  if (!de || !ate) return vazio
+
+  const { data: brutos, error } = await client
+    .from("eventos")
+    .select("id, titulo, inicio, local, endereco")
+    .eq("emp_proprietaria_id", tenantId)
+    .eq("situacao", "publicado")
+    .eq("lembrete_vespera", true)
+    .gte("inicio", de)
+    .lt("inicio", ate)
+  if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem coluna lembrete_vespera" : error.message }
+  const eventos = new Map(
+    (brutos ?? [])
+      .filter((e) => texto(e.inicio) && (texto(e.local) ?? texto(e.endereco)))
+      .map((e) => [
+        String(e.id),
+        { titulo: texto(e.titulo), inicio: String(e.inicio), local: texto(e.local), endereco: texto(e.endereco) },
+      ])
+  )
+  if (eventos.size === 0) return vazio
+
+  let inscricoes: Record<string, unknown>[]
+  try {
+    inscricoes = await lerEmLotes((ini, fim) => {
+      let q = client
+        .from("eventos_inscricoes")
+        .select("id, evento_id, nome, email, token, rsvp_confirmado, lembrete_vespera_para")
+        .eq("emp_proprietaria_id", tenantId)
+        .in("evento_id", [...eventos.keys()])
+        .eq("situacao", "confirmada")
+        .is("anonimizada_em", null)
+      if (!opcoes.incluirFiliados) q = q.is("filiacao_id", null)
+      return q.order("id").range(ini, fim)
+    })
+  } catch (e) {
+    return { ...vazio, eventos: eventos.size, erro: (e as Error).message }
+  }
+
+  const resultado: ResultadoVesperaInscritos = { ...vazio, eventos: eventos.size }
+  const fila: { id: string; inicio: string; email: string; nome: string | null; assunto: string; html: string }[] = []
+  for (const i of inscricoes) {
+    const ev = eventos.get(String(i.evento_id))
+    if (!ev || i.rsvp_confirmado === false) continue
+    if (mesmoInstante(i.lembrete_vespera_para, ev.inicio)) {
+      resultado.jaAvisados++
+      continue
     }
+    resultado.inscricoes++
+    const email = texto(i.email)?.trim()
+    if (!email) {
+      resultado.semEmail++
+      continue
+    }
+    const titulo = ev.titulo ?? "evento"
+    const nome = texto(i.nome)
+    const primeiro = nome?.trim().split(/\s+/)[0]
+    const token = texto(i.token)
+    fila.push({
+      id: String(i.id),
+      inicio: ev.inicio,
+      email,
+      nome,
+      assunto: `Amanhã: ${titulo}`,
+      html:
+        tituloEmail(`Amanhã: ${escaparHtml(titulo)}`) +
+        paragrafo(`${primeiro ? `Olá, ${escaparHtml(primeiro)}!` : "Olá!"} Lembrete da sua inscrição confirmada:`) +
+        blocoDoEvento(ev) +
+        (token
+          ? botaoEmail(`${contexto.origem}/inscricao/${token}`, "Ver meu código de entrada") +
+            textoSuave("Mostre o código (QR) na entrada: é ele que agiliza a fila.")
+          : "") +
+        textoSuave("Se não puder ir, avise a organização para liberar a vaga para quem está na fila."),
+    })
+  }
+
+  // Cinco por vez: sequencial demora num evento grande; tudo junto estoura o provedor.
+  for (let i = 0; i < fila.length; i += 5) {
+    const lote = fila.slice(i, i + 5)
+    const saidas = await Promise.all(
+      lote.map((p) =>
+        enviarEmail({
+          processo: "eventos.comunicados",
+          detalhe: "véspera",
+          email: p.email,
+          nome: p.nome,
+          assunto: p.assunto,
+          html: p.html,
+          contexto,
+        }).catch(() => false)
+      )
+    )
+    const lembradas: { id: string; inicio: string }[] = []
+    saidas.forEach((ok, k) => {
+      if (ok) {
+        resultado.enviados++
+        lembradas.push({ id: lote[k].id, inicio: lote[k].inicio })
+      } else resultado.falhas++
+    })
+    await marcarLembradas(client, tenantId, lembradas)
   }
   return resultado
 }

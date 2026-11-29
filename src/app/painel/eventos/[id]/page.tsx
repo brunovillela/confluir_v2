@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
   ArrowLeft,
+  BellRing,
   DoorOpen,
   ExternalLink,
   ListChecks,
@@ -35,6 +36,8 @@ import { requirePermissao } from "@/lib/auth"
 import {
   indicadoresDoEvento,
   inscricoesAbertas,
+  eventoAindaVaiComecar,
+  lembradosNaVespera,
   listarFechamentosInscricoes,
   listarInscricoes,
   obterEvento,
@@ -101,14 +104,20 @@ export default async function EventoPage({
   const evento = await obterEvento(id)
   if (!evento) notFound()
 
-  const [indicadores, inscricoes, filiacao, nomes, projeto, fechamentos] = await Promise.all([
+  const [indicadores, inscricoes, filiacao, nomes, projeto, fechamentos, lembrados] = await Promise.all([
     indicadoresDoEvento(evento),
     listarInscricoes({ eventoId: id, situacao: "todas" }),
     contarFiliados(id),
     nomesDosUsuarios(evento.inscricoes_encerradas_por ? [evento.inscricoes_encerradas_por] : []),
     projetoDoEvento(id),
     listarFechamentosInscricoes(id),
+    lembradosNaVespera(evento),
   ])
+  // Véspera (29/11/2026): o dia anterior ao início, no calendário de São Paulo.
+  const vespera = evento.inicio
+    ? new Date(new Date(evento.inicio).getTime() - 86_400_000).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })
+    : null
+  const eventoFuturo = eventoAindaVaiComecar(evento)
   const { capacidade } = indicadores
   const abertura = inscricoesAbertas(evento, capacidade)
   const encerradasPor = evento.inscricoes_encerradas_por
@@ -371,6 +380,20 @@ export default async function EventoPage({
             </CardContent>
           )}
         </Card>
+      )}
+
+      {evento.situacao === "publicado" && (lembrados > 0 || eventoFuturo) && (
+        <p className="text-muted-foreground flex items-start gap-2 text-sm">
+          <BellRing className="mt-0.5 size-4 shrink-0" />
+          <span>
+            {lembrados > 0
+              ? `Lembrete da véspera enviado a ${lembrados} confirmado(s), com data, local e o código de entrada.`
+              : evento.lembrete_vespera
+                ? `Lembrete da véspera: sai por e-mail aos confirmados na manhã de ${vespera}, com data, local e o código de entrada.`
+                : "Lembrete da véspera desligado para este evento."}
+            {gestor && !evento.lembrete_vespera && lembrados === 0 && " Para ligar, use Editar."}
+          </span>
+        </p>
       )}
 
       {indicadores.presencasPorDia.length > 0 && (

@@ -69,6 +69,7 @@ export default async function EditarEventoPage({
               confirma_filiado_automatico: evento.confirma_filiado_automatico,
               exige_foto: evento.exige_foto,
               exige_rsvp: evento.exige_rsvp,
+              lembrete_vespera: evento.lembrete_vespera,
               rsvp_abre_em: evento.rsvp_abre_em,
               projeto_id: projetoAtual?.id ?? null,
             }}

@@ -542,6 +542,7 @@ Eventos da entidade com inscrição pública: datas, lotação, regras de aprova
 | `inscricoes_encerradas_por` | uuid | sim |  |  | nenhum | Usuário (usuarios.id) que fechou as inscrições à mão. |
 | `inscricoes_encerradas_mensagem` | text | sim |  |  | nenhum | Mensagem opcional de quem fechou as inscrições à mão, exibida a quem tenta se inscrever (página pública e portal). Reabrir limpa. |
 | `projeto_id` | uuid | sim |  | → projeto (set null) | nenhum | Projeto a que o evento pertence (opcional). As viagens pedidas para o evento herdam o projeto. |
+| `lembrete_vespera` | boolean | não | `true` |  | nenhum | Manda aos confirmados, na véspera, o lembrete com data, local e o código de entrada. |
 
 Checks: `ck_eventos_cota_convidados` `CHECK (((cota_convidados IS NULL) OR (cota_convidados >= 0))) NOT VALID`; `ck_eventos_overbooking` `CHECK (((overbooking_percentual >= (0)::numeric) AND (overbooking_percentual <= (100)::numeric))) NOT VALID`; `ck_eventos_situacao` `CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'publicado'::text, 'encerrado'::text, 'cancelado'::text, 'adiado'::text]))) NOT VALID`
 
@@ -691,6 +692,7 @@ Inscrições em eventos, de filiados ou convidados sem login: identificação, f
 | `prontuario_inscricao_em` | timestamp with time zone | sim |  |  |  | Quando a inscrição foi lançada no prontuário do filiado. |
 | `prontuario_rsvp_em` | timestamp with time zone | sim |  |  |  |  |
 | `prontuario_presenca_em` | timestamp with time zone | sim |  |  |  |  |
+| `lembrete_vespera_para` | timestamp with time zone | sim |  |  | nenhum | Início do evento para o qual esta inscrição já recebeu o lembrete da véspera (outra data = lembrar de novo). |
 
 Checks: `ck_eventos_insc_acesso` `CHECK ((acesso_situacao = ANY (ARRAY['nao_aplica'::text, 'pendente'::text, 'enviado'::text, 'erro'::text, 'removido'::text]))) NOT VALID`; `ck_eventos_insc_origem` `CHECK ((origem = ANY (ARRAY['publica'::text, 'portal'::text, 'painel'::text, 'planilha'::text]))) NOT VALID`; `ck_eventos_insc_situacao` `CHECK ((situacao = ANY (ARRAY['pendente'::text, 'confirmada'::text, 'recusada'::text, 'cancelada'::text, 'lista_espera'::text]))) NOT VALID`
 

@@ -87,6 +87,8 @@ export type Evento = {
   exige_rsvp: boolean
   rsvp_abre_em: string | null
   rsvp_enviado_lote_em: string | null
+  /** Lembrete aos confirmados na véspera (29/11/2026; padrão ligado). */
+  lembrete_vespera: boolean
   situacao: SituacaoEvento
   adiado_para: string | null
   motivo_situacao: string | null
@@ -192,7 +194,7 @@ export async function termosEmVigor(): Promise<Termo[]> {
 // ── Eventos ──────────────────────────────────────────────────────────────────
 
 const CAMPOS_EVENTO =
-  "id, slug, titulo, descricao, card_url, local, endereco, inicio, termino, lotacao_maxima, overbooking_percentual, inscricoes_abrem_em, inscricoes_fecham_em, inscricoes_encerradas_em, inscricoes_encerradas_por, inscricoes_encerradas_mensagem, limite_inscricoes, cota_convidados, exige_aprovacao, confirma_filiado_automatico, exige_foto, exige_rsvp, rsvp_abre_em, rsvp_enviado_lote_em, situacao, adiado_para, motivo_situacao, agenda_id, criado_por, created_at"
+  "id, slug, titulo, descricao, card_url, local, endereco, inicio, termino, lotacao_maxima, overbooking_percentual, inscricoes_abrem_em, inscricoes_fecham_em, inscricoes_encerradas_em, inscricoes_encerradas_por, inscricoes_encerradas_mensagem, limite_inscricoes, cota_convidados, exige_aprovacao, confirma_filiado_automatico, exige_foto, exige_rsvp, rsvp_abre_em, rsvp_enviado_lote_em, lembrete_vespera, situacao, adiado_para, motivo_situacao, agenda_id, criado_por, created_at"
 
 function mapEvento(e: Record<string, unknown>, nome: string | null): Evento {
   return {
@@ -220,6 +222,7 @@ function mapEvento(e: Record<string, unknown>, nome: string | null): Evento {
     exige_rsvp: e.exige_rsvp === true,
     rsvp_abre_em: (e.rsvp_abre_em as string | null) ?? null,
     rsvp_enviado_lote_em: (e.rsvp_enviado_lote_em as string | null) ?? null,
+    lembrete_vespera: e.lembrete_vespera !== false,
     situacao: (e.situacao as SituacaoEvento) ?? "rascunho",
     adiado_para: (e.adiado_para as string | null) ?? null,
     motivo_situacao: (e.motivo_situacao as string | null) ?? null,
@@ -873,4 +876,24 @@ export async function capacidadesDosEventos(
     mapa.set(evento.id, calcularCapacidade(evento, porEvento.get(evento.id) ?? []))
   }
   return mapa
+}
+
+/** Quantas inscrições já receberam o lembrete da véspera para a data atual do evento. */
+export async function lembradosNaVespera(evento: Pick<Evento, "id" | "inicio">): Promise<number> {
+  if (!evento.inicio) return 0
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { count, error } = await admin
+    .from("eventos_inscricoes")
+    .select("id", { count: "exact", head: true })
+    .eq("emp_proprietaria_id", emp)
+    .eq("evento_id", evento.id)
+    .eq("lembrete_vespera_para", evento.inicio)
+  if (error) return 0
+  return count ?? 0
+}
+
+/** O evento ainda não começou (o lembrete da véspera ainda pode sair). */
+export function eventoAindaVaiComecar(evento: Pick<Evento, "inicio">, agora = new Date()): boolean {
+  return !!evento.inicio && new Date(evento.inicio).getTime() > agora.getTime()
 }

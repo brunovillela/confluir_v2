@@ -49,6 +49,7 @@ export type EventoInicial = {
   exige_foto: boolean
   exige_rsvp: boolean
   rsvp_abre_em: string | null
+  lembrete_vespera?: boolean
   /** Projeto do evento (Ferramentas → Projetos). */
   projeto_id?: string | null
 }
@@ -395,6 +396,23 @@ export function EventoForm({
               </p>
             </div>
           )}
+
+          <label className="flex items-start gap-3 rounded-md border p-3">
+            <input
+              type="checkbox"
+              name="lembrete_vespera"
+              className="mt-0.5 size-4"
+              defaultChecked={inicial?.lembrete_vespera ?? true}
+            />
+            <span className="grid gap-1">
+              <span className="text-sm font-medium">Lembrar os confirmados na véspera</span>
+              <span className="text-muted-foreground text-xs">
+                Na manhã do dia anterior, um e-mail com data, horário, local e o
+                código de entrada — a filiados, convidados e quem se inscreveu
+                pelo link. Quem disse no RSVP que não vem fica de fora.
+              </span>
+            </span>
+          </label>
 
           {modoFoto === "nenhuma" ? (
             <Alert>
