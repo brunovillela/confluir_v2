@@ -13,6 +13,16 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-11-30",
+    titulo: "Pessoal: roteiro de admissão e de desligamento",
+    itens: [
+      "Pessoal → Admissões e desligamentos (novo): Admitir funcionário grava o vínculo (cargo, lotação, matrícula, admissão e o contrato de experiência) e abre o roteiro da admissão. O sistema confere sozinho o que está nos dados — cadastro, conta para o salário, departamento, sede, função, jornada, ASO admissional, treinamentos, relógio de ponto, plano de saúde e acesso ao Meu perfil — e você marca o resto (documentos, contrato assinado, escritório de contabilidade, crachá), ou dispensa com o motivo.",
+      "Pessoal → funcionário → Desligar: data, motivo e aviso prévio, e o roteiro do desligamento mostra o que ainda prende a pessoa à entidade — ASO demissional, banco de horas, férias em aberto, plano de saúde, reservas e autorização de veículo, patrimônio, diárias, reembolsos e caixa, departamento que coordena, contas de função e e-mail. Cortar o acesso tira as permissões, encerra as sessões e desliga o Telegram num clique; o cadastro e o histórico ficam.",
+      "Contrato de experiência: 10 dias antes do fim de cada período, o aviso aparece no painel do Pessoal, na caixa de entrada e em Admissões e desligamentos, com Prorrogar, Efetivar ou Desligar. Cada entidade pode acrescentar os seus itens aos roteiros.",
+      "Feriados: a sede de cada funcionário agora vem da lotação do vínculo quando ela é o nome de uma sede (ex.: Macaé, Campos dos Goytacazes) — não é preciso defini-la de novo. A tela de feriados mostra \"(pela lotação)\"; definir à mão continua valendo e vence a lotação.",
+    ],
+  },
+  {
     id: "2026-11-29",
     titulo: "Ponto: hora extra autorizada antes e justificativa do funcionário",
     itens: [

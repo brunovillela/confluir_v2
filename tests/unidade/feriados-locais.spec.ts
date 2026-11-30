@@ -1,6 +1,6 @@
 import { expect, test } from "playwright/test"
 
-import { diasDoFeriado, feriadosDaPessoa, rotuloDataFeriado, valeNaSede, type FeriadoLocal } from "../../src/lib/feriados-locais"
+import { diasDoFeriado, feriadosDaPessoa, rotuloDataFeriado, sedeDaLotacao, valeNaSede, type FeriadoLocal } from "../../src/lib/feriados-locais"
 import { montarDias } from "../../src/lib/ponto-afd"
 
 const MACAE = "sede-macae"
@@ -39,5 +39,19 @@ test.describe("feriados estaduais e municipais", () => {
     expect(dias.map((d) => d.ocorrencia)).toEqual([null, "Feriado (Aniversário de Macaé)"])
     const nacional = montarDias(new Map(), { de: "2026-04-21", ate: "2026-04-21" }, undefined, abril)
     expect(nacional[0].ocorrencia).toBe("Feriado")
+  })
+
+  test("sede pela lotação: nome ou cidade, sem acento; ambíguo ou vazio não vale", () => {
+    const sedes = [
+      { id: MACAE, nome: "Macaé", cidade: "Macaé" },
+      { id: CAMPOS, nome: "Campos dos Goytacazes", cidade: "Campos dos Goytacazes" },
+    ]
+    expect(sedeDaLotacao("Macaé", sedes)).toBe(MACAE)
+    expect(sedeDaLotacao("  MACAE ", sedes)).toBe(MACAE)
+    expect(sedeDaLotacao("Campos dos Goytacazes", sedes)).toBe(CAMPOS)
+    expect(sedeDaLotacao("Sede Macaé", sedes)).toBe(MACAE)
+    expect(sedeDaLotacao("Rio de Janeiro", sedes)).toBeNull()
+    expect(sedeDaLotacao(null, sedes)).toBeNull()
+    expect(sedeDaLotacao("Macaé", [...sedes, { id: "outra", nome: "Macaé II", cidade: "Macaé" }])).toBeNull()
   })
 })

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
-import { cadastroFeriados } from "@/lib/db/feriados"
+import { cadastroFeriados, sedeDoFuncionario } from "@/lib/db/feriados"
 import { funcionariosDaArea } from "@/lib/db/pessoal-area"
 import { feriadosNacionais } from "@/lib/feriados"
 import { rotuloDataFeriado } from "@/lib/feriados-locais"
@@ -43,7 +43,7 @@ export default async function FeriadosPage({ searchParams }: { searchParams: Pro
   const nomeSede = new Map(c.sedes.map((s) => [s.id, s.nome]))
   const ativos = funcs
     .filter((f) => f.ativo)
-    .map((f) => ({ id: f.usuarioId, nome: f.nome, departamento: f.departamento, sedeId: c.locais.get(f.usuarioId) ?? null }))
+    .map((f) => ({ id: f.usuarioId, nome: f.nome, departamento: f.departamento, ...sedeDoFuncionario(c, f.usuarioId) }))
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
   const variasSedes = c.sedes.length > 1
   const semSede = variasSedes ? ativos.filter((f) => !f.sedeId).length : 0
@@ -82,7 +82,7 @@ export default async function FeriadosPage({ searchParams }: { searchParams: Pro
       {c.disponivel && semSede > 0 && comSedeEspecifica && (
         <Alert variant="warning">
           <AlertDescription>
-            {semSede} funcionário(s) ativo(s) sem sede: para eles só valem os feriados de todas as sedes. Defina a sede no fim da página.
+            {semSede} funcionário(s) ativo(s) sem sede: para eles só valem os feriados de todas as sedes. A sede vem da lotação do vínculo (quando é o nome de uma sede) ou é definida no fim da página.
           </AlertDescription>
         </Alert>
       )}
@@ -156,7 +156,7 @@ export default async function FeriadosPage({ searchParams }: { searchParams: Pro
             <CardTitle className="text-base">Onde cada funcionário trabalha</CardTitle>
             <CardDescription>
               {variasSedes
-                ? "A sede decide os feriados municipais e estaduais de cada pessoa. Marque as pessoas e escolha a sede."
+                ? "A sede decide os feriados municipais e estaduais de cada pessoa. Ela vem da lotação do vínculo quando a lotação é o nome de uma sede; aqui você define outra (marque as pessoas e escolha a sede)."
                 : c.sedes.length === 1
                   ? `A entidade tem uma sede só (${c.sedes[0].nome}): os feriados valem para todos, sem precisar definir.`
                   : "Nenhuma sede cadastrada (Organização → Sedes): os feriados valem para todos."}

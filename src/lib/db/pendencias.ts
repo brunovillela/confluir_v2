@@ -12,6 +12,7 @@ import { contagemDiasParaConferir } from "@/lib/db/ponto-marcacoes"
 import { funcionariosSemJornada } from "@/lib/db/jornada-pendentes"
 import { avisosDeUsoDoMes } from "@/lib/db/uso-fora-expediente"
 import { avisosPlanoSaude } from "@/lib/db/plano-saude"
+import { avisosExperiencia } from "@/lib/db/pessoal-roteiro"
 import { LIMITE_AVISO_MES_MIN } from "@/lib/uso-fora-expediente"
 import { competenciasComAcerto, configAcerto } from "@/lib/db/ponto-acertos"
 import { acertosRecorrentesPendentes } from "@/lib/ponto-acertos"
@@ -389,6 +390,24 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
         amb.usuarioId
           ? head(q).eq("resposta", "contesto").is("decisao", null).neq("funcionario_id", amb.usuarioId)
           : head(q).eq("resposta", "contesto").is("decisao", null),
+    })
+    // Admissões e desligamentos (30/11/2026): roteiros abertos e experiência terminando.
+    fontes.push({
+      chave: "pessoal_roteiros",
+      titulo: "Roteiros de admissão e desligamento abertos",
+      descricao: "Entradas e saídas com itens a resolver",
+      href: "/painel/pessoal/roteiros",
+      tabela: "pessoal_roteiros",
+      montar: (q) => head(q).is("concluido_em", null),
+    })
+    fontes.push({
+      chave: "pessoal_experiencia",
+      titulo: "Contrato de experiência terminando",
+      descricao: "Prorrogar, efetivar ou desligar",
+      href: "/painel/pessoal/roteiros",
+      tabela: "pessoal_roteiros",
+      montar: (q) => head(q),
+      contarCom: async () => (await avisosExperiencia().catch(() => null))?.length ?? null,
     })
   }
   if (pode("pessoal_gestao", ["pessoal_faltas_justificadas"])) {

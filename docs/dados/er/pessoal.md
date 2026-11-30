@@ -400,6 +400,14 @@ erDiagram
     uuid emp_proprietaria_id FK
     uuid contracheques_remessa_id FK
   }
+  pessoal_roteiros {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid funcionario_id FK
+    uuid vinculo_id FK
+    uuid concluido_por FK
+    uuid criado_por FK
+  }
   pessoal_saude_beneficiarios {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -635,6 +643,10 @@ erDiagram
   pessoal_registro_ponto }o--o| pessoal_registro_ponto_remessas : "remessa_id"
   pessoal_registro_ponto }o--o| usuarios : "funcionario_id"
   pessoal_registro_ponto_remessas }o--o| pessoal_contracheques_remessas : "contracheques_remessa_id"
+  pessoal_roteiros }o--o| usuarios : "concluido_por"
+  pessoal_roteiros }o--o| usuarios : "criado_por"
+  pessoal_roteiros }o--|| usuarios : "funcionario_id"
+  pessoal_roteiros }o--|| vinculos_trabalhistas : "vinculo_id"
   pessoal_saude_beneficiarios }o--o| pessoal_dependentes : "dependente_id"
   pessoal_saude_beneficiarios }o--o| usuarios : "criado_por"
   pessoal_saude_beneficiarios }o--|| pessoal_saude_produtos : "produto_id"

@@ -72,3 +72,26 @@ export function rotuloDataFeriado(f: Pick<FeriadoLocal, "data" | "recorrente">):
   const [a, m, d] = f.data.split("-")
   return f.recorrente ? `${d}/${m} (todo ano)` : `${d}/${m}/${a}`
 }
+
+const chaveLocal = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+
+/**
+ * A sede pela lotação do vínculo (30/11/2026): a lotação costuma ser o nome
+ * da cidade ("Macaé", "Campos dos Goytacazes"). Vale quando bate (sem acento
+ * nem caixa) com o nome ou a cidade de UMA sede só; ambíguo ou vazio = null.
+ */
+export function sedeDaLotacao(lotacao: string | null, sedes: { id: string; nome: string; cidade: string | null }[]): string | null {
+  const l = lotacao ? chaveLocal(lotacao) : ""
+  if (!l) return null
+  const exatas = sedes.filter((s) => chaveLocal(s.nome) === l || (s.cidade && chaveLocal(s.cidade) === l))
+  if (exatas.length === 1) return exatas[0].id
+  if (exatas.length > 1) return null
+  const contem = sedes.filter((s) => s.cidade && ` ${l} `.includes(` ${chaveLocal(s.cidade)} `))
+  return contem.length === 1 ? contem[0].id : null
+}

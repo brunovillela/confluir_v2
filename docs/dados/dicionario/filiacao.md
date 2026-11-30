@@ -734,12 +734,13 @@ Comprovantes de repasse das contribuições pela fonte pagadora em cada remessa 
 | `remessa_id` | uuid | sim |  | → filiacao_recebe_remessa |  |  |
 | `remessa_raw` | text | sim |  |  |  |  |
 | `emp_proprietaria_id` | uuid | sim | `'c763cb99-edfd-4840-8453-ed3fcb66d4a1'::uuid` |  |  |  |
-| `created_at` | timestamp with time zone | sim |  |  |  |  |
+| `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `modified_at` | timestamp with time zone | sim |  |  |  |  |
+| `banco_lancamento_id` | uuid | sim |  | → banco_lancamentos (set null) | nenhum | Crédito do extrato bancário que criou este depósito na conciliação (null = registrado à mão). Desfazer a conciliação apaga o depósito. |
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `filiacao_recebe_comprovacao_bubble_id_key`, `filiacao_recebe_comprovacao_pkey`
+Índices: `filiacao_recebe_comprovacao_bubble_id_key`, `filiacao_recebe_comprovacao_pkey`, `filiacao_recebe_comprovacao_remessa_fonte_idx`
 
 ## filiacao_recebe_remessa
 
@@ -1857,7 +1858,13 @@ Vínculos empregatícios de pessoas (funcionários da entidade no módulo Pessoa
 | `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `emp_proprietaria_id` | uuid | sim | `'c763cb99-edfd-4840-8453-ed3fcb66d4a1'::uuid` | → empresa |  |  |
+| `desligamento_motivo` | text | sim |  |  | trabalhista | Motivo do desligamento: sem_justa_causa, pedido_demissao, justa_causa, fim_experiencia, antecipacao_experiencia, fim_contrato, acordo, aposentadoria, falecimento ou outro. |
+| `desligamento_aviso` | text | sim |  |  | trabalhista | Aviso prévio: trabalhado, indenizado, dispensado ou nao_se_aplica. |
+| `experiencia_dias_1` | smallint | sim |  |  | trabalhista | Contrato de experiência: dias do primeiro período a partir da admissão (nulo = sem experiência). |
+| `experiencia_dias_2` | smallint | sim |  |  | trabalhista | Contrato de experiência: dias da prorrogação (nulo = sem prorrogação); a soma não passa de 90. |
 
 Únicas: `UNIQUE (bubble_id)`
+
+Checks: `vinculos_trabalhistas_desligamento_aviso_check` `CHECK (((desligamento_aviso IS NULL) OR (desligamento_aviso = ANY (ARRAY['trabalhado'::text, 'indenizado'::text, 'dispensado'::text, 'nao_se_aplica'::text]))))`; `vinculos_trabalhistas_desligamento_motivo_check` `CHECK (((desligamento_motivo IS NULL) OR (desligamento_motivo = ANY (ARRAY['sem_justa_causa'::text, 'pedido_demissao'::text, 'justa_causa'::text, 'fim_experiencia'::text, 'antecipacao_experiencia'::text, 'fim_contrato'::text, 'acordo'::text, 'aposentadoria'::text, 'falecimento'::text, 'outro'::text]))))`; `vinculos_trabalhistas_experiencia_check` `CHECK ((((experiencia_dias_1 IS NULL) OR ((experiencia_dias_1 >= 1) AND (experiencia_dias_1 <= 90))) AND ((experiencia_dias_2 IS NULL) OR ((experiencia_dias_1 IS NOT NULL) AND ((experiencia_dias_1 + experiencia_dias_2) <= 90)))))`
 
 Índices: `idx_vinculos_empregador`, `idx_vinculos_trabalhador`, `vinculos_trabalhistas_bubble_id_key`, `vinculos_trabalhistas_empregador_idx`, `vinculos_trabalhistas_filiado_idx`, `vinculos_trabalhistas_pkey`

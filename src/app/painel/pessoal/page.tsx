@@ -19,6 +19,7 @@ import {
   TrendingUp,
   TriangleAlert,
   Users,
+  UserCheck,
 } from "lucide-react";
 
 import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area";
@@ -28,6 +29,7 @@ import { resumoSST } from "@/lib/db/pessoal-sst";
 import { hojeSP } from "@/lib/db/comum";
 import { avisosPlanoSaude } from "@/lib/db/plano-saude";
 import { funcionariosSemJornada } from "@/lib/db/jornada-pendentes";
+import { avisosExperiencia, contarRoteirosAbertos } from "@/lib/db/pessoal-roteiro";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tenantAtual } from "@/lib/tenant";
 
@@ -102,6 +104,10 @@ export default async function PessoalPage() {
     : null;
   // Plano de saúde (28/11/2026): os mesmos avisos da caixa de entrada.
   const saude = veGestao ? await avisosPlanoSaude(hojeSP()).catch(() => null) : null;
+  // Admissões e desligamentos (30/11/2026): roteiros abertos e experiência terminando.
+  const [roteirosAbertos, experiencia] = veGestao
+    ? await Promise.all([contarRoteirosAbertos().catch(() => null), avisosExperiencia().catch(() => [])])
+    : [null, []];
 
   const plural = (n: number, um: string, muitos: string) =>
     `${n} ${n === 1 ? um : muitos}`;
@@ -218,6 +224,20 @@ export default async function PessoalPage() {
       texto: `${plural(sst.treinamentosPendentes, "treinamento exigido pendente", "treinamentos exigidos pendentes")} na matriz de treinamento.`,
     });
   }
+  if (experiencia.length > 0) {
+    alertas.push({
+      href: "/painel/pessoal/roteiros",
+      icone: UserCheck,
+      texto: `${plural(experiencia.length, "contrato de experiência termina", "contratos de experiência terminam")} em breve: prorrogar, efetivar ou desligar.`,
+    });
+  }
+  if ((roteirosAbertos ?? 0) > 0) {
+    alertas.push({
+      href: "/painel/pessoal/roteiros",
+      icone: UserCheck,
+      texto: `${plural(roteirosAbertos ?? 0, "roteiro de admissão ou desligamento aberto", "roteiros de admissão ou desligamento abertos")}.`,
+    });
+  }
   if (sst?.ativo && sst.atividadesSemAvaliacao > 0) {
     alertas.push({
       href: "/painel/pessoal/atribuicoes/atividades",
@@ -242,6 +262,14 @@ export default async function PessoalPage() {
       indicador: plural(r.funcionariosAtivos, "ativo", "ativos"),
       descricao: "Cadastro, vínculos e perfil completo",
       icone: Users,
+    },
+    {
+      mostrar: veGestao,
+      href: "/painel/pessoal/roteiros",
+      titulo: "Admissões e desligamentos",
+      indicador: roteirosAbertos ? plural(roteirosAbertos, "roteiro aberto", "roteiros abertos") : "Admitir ou desligar",
+      descricao: "Roteiro de entrada e saída, experiência",
+      icone: UserCheck,
     },
     {
       mostrar: veGestao || ve("pessoal_contracheque"),

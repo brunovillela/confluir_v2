@@ -3,7 +3,7 @@ import "server-only"
 import { cache } from "react"
 
 import { esquemaAusente, texto } from "@/lib/db/comum"
-import { type FeriadoLocal, feriadosDaPessoa } from "@/lib/feriados-locais"
+import { type FeriadoLocal, feriadosDaPessoa, sedeDaLotacao } from "@/lib/feriados-locais"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -19,8 +19,18 @@ export type CadastroFeriados = {
   disponivel: boolean
   feriados: FeriadoLocal[]
   sedes: SedeFeriado[]
-  /** funcionarioId → sedeId */
+  /** funcionarioId → sedeId (definida à mão) */
   locais: Map<string, string>
+  /** funcionarioId → sedeId pela lotação do vínculo (o ativo; senão, o mais recente) — 30/11/2026 */
+  porLotacao: Map<string, string>
+}
+
+/** A sede da pessoa: a definida à mão; senão, a da lotação do vínculo. */
+export function sedeDoFuncionario(c: CadastroFeriados, funcionarioId: string): { sedeId: string | null; pelaLotacao: boolean } {
+  const definida = c.locais.get(funcionarioId)
+  if (definida) return { sedeId: definida, pelaLotacao: false }
+  const lot = c.porLotacao.get(funcionarioId)
+  return lot ? { sedeId: lot, pelaLotacao: true } : { sedeId: null, pelaLotacao: false }
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
@@ -39,14 +49,20 @@ function mapaFeriado(r: Record<string, unknown>): FeriadoLocal {
 export const cadastroFeriados = cache(async (): Promise<CadastroFeriados> => {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const [f, s, l] = await Promise.all([
+  const [f, s, l, v] = await Promise.all([
     admin.from("pessoal_feriados").select("id, data, nome, abrangencia, recorrente, sede_ids").eq("emp_proprietaria_id", emp).order("data"),
     admin.from("empresa_sede").select("id, nome, cidade, estado").eq("emp_proprietaria_id", emp).order("nome"),
     admin.from("pessoal_funcionario_sede").select("funcionario_id, sede_id").eq("emp_proprietaria_id", emp).range(0, 4999),
+    admin.from("vinculos_trabalhistas").select("trabalhador_id, lotacao").eq("empregador_id", emp).not("lotacao", "is", null).order("contrato_demissao", { ascending: false, nullsFirst: true }).range(0, 4999),
   ])
   const sedes = (s.data ?? []).map((r) => ({ id: String(r.id), nome: texto(r.nome) ?? "(sem nome)", cidade: texto(r.cidade), estado: texto(r.estado) }))
+  const porLotacao = new Map<string, string>()
+  for (const r of v.data ?? []) {
+    const sede = sedeDaLotacao(texto(r.lotacao), sedes)
+    if (sede && r.trabalhador_id && !porLotacao.has(String(r.trabalhador_id))) porLotacao.set(String(r.trabalhador_id), sede)
+  }
   if (f.error || l.error) {
-    if (esquemaAusente(f.error ?? l.error)) return { disponivel: false, feriados: [], sedes, locais: new Map() }
+    if (esquemaAusente(f.error ?? l.error)) return { disponivel: false, feriados: [], sedes, locais: new Map(), porLotacao }
     throw new Error(`Falha ao ler os feriados: ${(f.error ?? l.error)?.message}`)
   }
   return {
@@ -54,6 +70,7 @@ export const cadastroFeriados = cache(async (): Promise<CadastroFeriados> => {
     feriados: (f.data ?? []).map(mapaFeriado),
     sedes,
     locais: new Map((l.data ?? []).map((r) => [String(r.funcionario_id), String(r.sede_id)])),
+    porLotacao,
   }
 })
 
@@ -67,7 +84,7 @@ export async function feriadosPorPessoa(ids: string[], de: string, ate: string):
   const out = new Map<string, Map<string, string>>()
   const porSede = new Map<string, Map<string, string>>()
   for (const id of ids) {
-    const sede = c.locais.get(id) ?? null
+    const sede = sedeDoFuncionario(c, id).sedeId
     const chave = sede ?? "-"
     if (!porSede.has(chave)) porSede.set(chave, feriadosDaPessoa(c.feriados, sede, sedeUnica, de, ate))
     out.set(id, porSede.get(chave)!)

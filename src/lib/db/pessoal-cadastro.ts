@@ -4,6 +4,7 @@ import { colunasDoNascimento } from "@/lib/nascimento"
 
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { texto } from "@/lib/db/comum"
+import { garantirRoteiro } from "@/lib/db/pessoal-roteiro"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -32,7 +33,7 @@ async function vinculoDaEntidade(vinculoId: string) {
   const emp = await tenantAtual()
   const { data: v } = await admin
     .from("vinculos_trabalhistas")
-    .select("id, trabalhador_id, contrato_admissao")
+    .select("id, trabalhador_id, contrato_admissao, contrato_demissao")
     .eq("id", vinculoId)
     .eq("empregador_id", emp)
     .maybeSingle()
@@ -63,7 +64,11 @@ export async function atualizarVinculoFuncionario(
     .eq("id", vinculoId)
     .eq("empregador_id", emp)
   if (error) return { erro: `Não foi possível salvar o vínculo: ${error.message}` }
-  return { ok: demissao ? "Vínculo salvo — desligado." : "Vínculo salvo." }
+  // Desligado pela data (30/11/2026): abre o roteiro de desligamento.
+  if (demissao && v.trabalhador_id) {
+    await garantirRoteiro(vinculoId, String(v.trabalhador_id), "desligamento", demissao, null).catch(() => null)
+  }
+  return { ok: demissao ? "Vínculo salvo — desligado. O roteiro de desligamento foi aberto (Pessoal → Admissões e desligamentos)." : "Vínculo salvo." }
 }
 
 /**

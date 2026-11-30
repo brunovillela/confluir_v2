@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-82 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+83 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -71,6 +71,7 @@
 | [pessoal_reembolsos_act_tipos](#pessoal_reembolsos_act_tipos) | — | Tipos de reembolso previstos no ACT dos funcionários, com teto e proporção reembolsável. Cadastrados em Pessoal > Reembolsos. |
 | [pessoal_registro_ponto](#pessoal_registro_ponto) | trabalhista, financeiro | Espelho de ponto mensal (PDF) de um funcionário numa remessa, com saldos de horas extras 70% e 100% e as marcações diárias lidas por IA. Mig… |
 | [pessoal_registro_ponto_remessas](#pessoal_registro_ponto_remessas) | — | Remessa mensal de espelhos de ponto (mês de referência, finalizada). Migrada do Bubble; gerida em Pessoal > Ponto. |
+| [pessoal_roteiros](#pessoal_roteiros) | trabalhista | Roteiro de admissão ou de desligamento do funcionário: os itens feitos à mão ou dispensados (com quem e quando) e a conclusão; os itens que … |
 | [pessoal_saude_beneficiarios](#pessoal_saude_beneficiarios) | identificação, trabalhista | Adesão ao plano de saúde: o titular (funcionário ativo, ou demitido ou aposentado que manteve o plano), um dependente dele ou um agregado, c… |
 | [pessoal_saude_contratos](#pessoal_saude_contratos) | identificação | Contrato de plano de saúde dos funcionários com uma operadora: tipo de contratação, mês de aniversário (reajuste anual), quando muda a faixa… |
 | [pessoal_saude_coparticipacoes](#pessoal_saude_coparticipacoes) | financeiro, **sensível: saúde** | Valor da coparticipação do plano de saúde cobrado no mês por titular; só o total, nunca o procedimento. |
@@ -1084,6 +1085,8 @@ Configuração do movimento da folha para a contabilidade, uma linha por entidad
 | `ponto_jornada_max_min` | smallint | não | `600` |  |  | Jornada máxima no dia (minutos; padrão 600 = 10 h). |
 | `ponto_prazo_justificativa_dias` | smallint | não | `3` |  |  | Dias úteis para o funcionário justificar uma ocorrência do ponto. |
 | `ponto_motivos` | jsonb | sim |  |  |  | Catálogo de motivos de justificativa do ponto: [{chave, rotulo, anexo, ativo}]. Null = o padrão do sistema. |
+| `roteiro_itens_admissao` | text[] | sim |  |  |  | Itens próprios da entidade no roteiro de admissão, além da lista padrão. |
+| `roteiro_itens_desligamento` | text[] | sim |  |  |  | Itens próprios da entidade no roteiro de desligamento, além da lista padrão. |
 
 Checks: `ck_folha_config_ferias_pagamento_dias` `CHECK (((ferias_pagamento_dias IS NULL) OR ((ferias_pagamento_dias >= 0) AND (ferias_pagamento_dias <= 60))))`; `pessoal_folha_config_acerto_faixas_check` `CHECK ((acerto_faixas = ANY (ARRAY['ambas'::text, 'faixa1'::text, 'faixa2'::text])))`; `pessoal_folha_config_acerto_meses_check` `CHECK (((acerto_meses IS NULL) OR (acerto_meses <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint, (8)::smallint, (9)::smallint, (10)::smallint, (11)::smallint, (12)::smallint])))`; `pessoal_folha_config_acerto_motivo_check` `CHECK ((acerto_motivo = ANY (ARRAY['pago'::text, 'compensado'::text, 'vencido'::text, 'rescisao'::text, 'acordo'::text, 'outro'::text])))`; `pessoal_folha_config_he_mes_sem_batidas_check` `CHECK ((he_mes_sem_batidas = ANY (ARRAY['alertar'::text, 'lancar'::text])))`; `pessoal_folha_config_he_negativas_check` `CHECK ((he_negativas = ANY (ARRAY['faixa1'::text, 'faixa1_depois_faixa2'::text])))`; `pessoal_folha_config_he_tolerancia_check` `CHECK (((he_tolerancia_diaria_min >= 0) AND (he_tolerancia_diaria_min <= 60)))`; `pessoal_folha_config_ponto_limites_check` `CHECK ((((ponto_he_limite_diario_min >= 1) AND (ponto_he_limite_diario_min <= 720)) AND ((ponto_intervalo_min >= 0) AND (ponto_intervalo_min <= 240)) AND ((ponto_interjornada_min >= 0) AND (ponto_interjornada_min <= 1440)) AND ((ponto_jornada_max_min >= 60) AND (ponto_jornada_max_min <= 1440)) AND ((ponto_prazo_justificativa_dias >= 1) AND (ponto_prazo_justificativa_dias <= 60))))`; `pessoal_folha_config_ponto_motivos_check` `CHECK (((ponto_motivos IS NULL) OR (jsonb_typeof(ponto_motivos) = 'array'::text)))`; `pessoal_folha_config_reembolso_prazo_dias_check` `CHECK (((reembolso_prazo_dias IS NULL) OR ((reembolso_prazo_dias >= 1) AND (reembolso_prazo_dias <= 3650))))`
 
@@ -1863,6 +1866,35 @@ Remessa mensal de espelhos de ponto (mês de referência, finalizada). Migrada d
 Únicas: `UNIQUE (bubble_id)`
 
 Índices: `pessoal_registro_ponto_remessas_bubble_id_key`, `pessoal_registro_ponto_remessas_liberar_idx`, `pessoal_registro_ponto_remessas_pkey`
+
+## pessoal_roteiros
+
+Roteiro de admissão ou de desligamento do funcionário: os itens feitos à mão ou dispensados (com quem e quando) e a conclusão; os itens que o sistema confere saem dos dados.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `funcionario_id` | uuid | não |  | → usuarios | identificação | O funcionário admitido ou desligado. |
+| `vinculo_id` | uuid | não |  | → vinculos_trabalhistas (**cascade**) |  | O vínculo trabalhista do roteiro. |
+| `tipo` | text | não |  |  |  | admissao ou desligamento. |
+| `data_referencia` | date | não |  |  |  | Data da admissão ou do desligamento. |
+| `marcas` | jsonb | não | `'{}'::jsonb` |  | trabalhista | Por chave do item: { situacao: feito\|dispensado, por, em, obs }. |
+| `concluido_em` | timestamp with time zone | sim |  |  |  | Quando o roteiro foi concluído. |
+| `concluido_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem concluiu o roteiro. |
+| `criado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem abriu o roteiro. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (vinculo_id, tipo)`
+
+Checks: `pessoal_roteiros_tipo_check` `CHECK ((tipo = ANY (ARRAY['admissao'::text, 'desligamento'::text])))`
+
+Índices: `pessoal_roteiros_abertos_idx`, `pessoal_roteiros_funcionario_idx`, `pessoal_roteiros_pkey`, `pessoal_roteiros_unico`
 
 ## pessoal_saude_beneficiarios
 

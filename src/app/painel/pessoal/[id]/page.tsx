@@ -30,6 +30,8 @@ import {
 } from "@/lib/db/contracheques-ordens"
 import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { buscarPerfilFuncionario } from "@/lib/db/pessoal"
+import { roteirosDoFuncionario } from "@/lib/db/pessoal-roteiro"
+import { ROTULO_TIPO } from "@/lib/pessoal-roteiro"
 
 import { ResumoAreas } from "@/components/pessoal/resumo-areas"
 
@@ -100,6 +102,8 @@ export default async function FuncionarioPage({
   const { usuario, vinculos, dependentes } = perfil
   // O que impede excluir o funcionário (lançamentos no Pessoal) — só a gestão vê.
   const lancamentos = temGestao ? await lancamentosDoFuncionario(id) : []
+  // Roteiros de admissão e desligamento (30/11/2026).
+  const roteiros = temGestao ? await roteirosDoFuncionario(id) : []
 
   const vinculoAtual = vinculos.find((v) => !v.contrato_demissao) ?? vinculos[0]
   const ativo = Boolean(vinculoAtual && !vinculoAtual.contrato_demissao)
@@ -182,6 +186,23 @@ export default async function FuncionarioPage({
           {vinculos.map((v) => (
             <VinculoFuncionario key={v.id} usuarioId={id} vinculo={v} podeEditar={temGestao} />
           ))}
+          {temGestao && (ativo || roteiros.length > 0) && (
+            <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+              {roteiros.map((r) => (
+                <Button key={r.id} size="sm" variant="outline" asChild>
+                  <Link href={`/painel/pessoal/roteiros/${r.id}`}>
+                    Roteiro de {ROTULO_TIPO[r.tipo].toLowerCase()}
+                    {r.concluidoEm ? " (concluído)" : ""}
+                  </Link>
+                </Button>
+              ))}
+              {ativo && vinculoAtual && (
+                <Button size="sm" variant="ghost" className="text-destructive" asChild>
+                  <Link href={`/painel/pessoal/roteiros/desligar?vinculo=${vinculoAtual.id}`}>Desligar</Link>
+                </Button>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
 

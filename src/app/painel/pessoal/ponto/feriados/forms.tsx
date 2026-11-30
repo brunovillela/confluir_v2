@@ -117,7 +117,7 @@ export function SedesFuncionariosForm({
   funcionarios,
   sedes,
 }: {
-  funcionarios: { id: string; nome: string; departamento: string | null; sedeId: string | null }[]
+  funcionarios: { id: string; nome: string; departamento: string | null; sedeId: string | null; pelaLotacao: boolean }[]
   sedes: Sede[]
 }) {
   const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(definirSedesAction, {})
@@ -155,7 +155,10 @@ export function SedesFuncionariosForm({
               <span className="font-medium">{f.nome}</span>
               {f.departamento && <span className="text-muted-foreground text-xs"> · {f.departamento}</span>}
             </span>
-            <span className={f.sedeId ? "text-sm" : "text-warning-fg text-xs"}>{f.sedeId ? nomeSede.get(f.sedeId) ?? "—" : "sem sede"}</span>
+            <span className={f.sedeId ? "text-sm" : "text-warning-fg text-xs"}>
+              {f.sedeId ? (nomeSede.get(f.sedeId) ?? "—") : "sem sede"}
+              {f.pelaLotacao && <span className="text-muted-foreground text-xs"> (pela lotação)</span>}
+            </span>
           </label>
         ))}
       </div>
@@ -167,7 +170,7 @@ export function SedesFuncionariosForm({
               {rotuloSede(s)}
             </option>
           ))}
-          <option value="-">(tirar a sede)</option>
+          <option value="-">(voltar à da lotação)</option>
         </SelectNativo>
         <Button type="submit" disabled={pendente || marcados.size === 0}>
           {pendente ? <Loader2 className="animate-spin" /> : <MapPin />}

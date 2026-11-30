@@ -24,12 +24,12 @@
 | P07 | [Diretoria, mandatos e ofícios](#p07) | 8 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P08 | [Saúde do trabalhador (CAT, atendimentos, CIPA)](#p08) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, trabalhista | sim |
 | P09 | [Jurídico](#p09) | 4 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
-| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 58 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
+| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 59 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
 | P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 39 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 10 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
 | P14 | [Frota: veículos e condutores](#p14) | 17 | identificação, financeiro | sim |
-| P15 | [Comunicação, eventos e avisos](#p15) | 10 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
+| P15 | [Comunicação, eventos e avisos](#p15) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 37 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P17 | [Congressos e conferências](#p17) | 24 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde** | sim |
 
@@ -80,7 +80,7 @@
 | [filiacao_vinculos](../dados/dicionario/filiacao.md#filiacao_vinculos) | identificacao, sens. sindical, trabalhista | `cargo` (trabalhista), `lotacao` (trabalhista), `matricula` (trabalhista), `data_entrada_admissao` (trabalhista), `data_saida_demissao` (trabalhista), `data_filiacao` (sens. sindical), `data_desfiliacao` (sens. sindical), `ficha_filiacao` (sens. sindical), `ficha_filiacao_aceita` (sens. sindical), `carta_desfiliacao` (sens. sindical), `carta_desfiliacao_aceita` (sens. sindical), `filiacao_data_adesao` (sens. sindical), `filiacao_data_saida` (sens. sindical), `filiacao_desfiliacao_carta` (sens. sindical), `filiacao_desfiliacao_comprovante` (sens. sindical), `filiacao_ficha` (sens. sindical), `filiacao_coletiva` (sens. sindical), `fonte_pg_cargo` (trabalhista), `fonte_pg_matricula` (trabalhista), `fonte_pg_admissao` (trabalhista), `fonte_pg_demissao` (trabalhista), `fonte_pg_lotacao` (trabalhista), `fonte_pg_regime` (trabalhista), `regime_trabalho` (trabalhista), `lotacao_offshore` (trabalhista), `condicao_na_fonte` (trabalhista), `desfiliacao_motivo` (sens. sindical), `desfiliacao_motivo_detalhe` (sens. sindical) |
 | [filiacoes](../dados/dicionario/filiacao.md#filiacoes) | identificacao, sens. sindical, financeiro, trabalhista, credencial | `cpf` (identificacao), `nome_completo` (identificacao), `nome_social` (identificacao), `foto` (identificacao), `sexo` (identificacao), `nascimento_data` (identificacao), `nascimento_dia` (identificacao), `nascimento_mes` (identificacao), `telefone_1` (identificacao), `telefone_2` (identificacao), `email_pessoal` (identificacao), `email_corporativo` (identificacao), `endereco_cep` (identificacao), `endereco_logradouro` (identificacao), `endereco_numero` (identificacao), `endereco_complemento` (identificacao), `endereco_bairro` (identificacao), `endereco_cidade` (identificacao), `endereco_estado` (identificacao), `matricula_sindical` (sens. sindical), `matricula_sindical_numero` (sens. sindical), `filiacao_excluida` (sens. sindical), `valido` (sens. sindical), `filiacao_lotacao` (trabalhista), `filiacao_fonte_pg_admissao` (trabalhista), `outra_filiacao_entidade` (sens. sindical), `outra_filiacao_desfiliar` (sens. sindical), `tl_desconto_data` (sens. sindical), `codigo_verificacao` (credencial), `outra_filiacao_desfiliada` (sens. sindical), `outra_filiacao_solicitacao` (sens. sindical), `slug` (identificacao), `votoonline2026` (sens. sindical), `filiacao_condicao` (sens. sindical), `nome_completo_norm` (identificacao), `condicao_desde` (sens. sindical), `ficha_assinada_em` (sens. sindical), `filiacao_informada_fonte_em` (sens. sindical), `ativo_em` (sens. sindical), `desfiliacao_informada_fonte_em` (sens. sindical), `inativo_em` (sens. sindical), `filiacao_coletiva_prazo` (sens. sindical), `filiacao_coletiva_em` (sens. sindical), `condicao_na_fonte` (trabalhista), `fonte_pg_offshore` (trabalhista), `forma_recebimento` (financeiro), `forma_recebimento_ordem` (financeiro), `contribuicao_valor` (financeiro) |
 | [telefones](../dados/dicionario/filiacao.md#telefones) | identificacao | `numero` (identificacao) |
-| [vinculos_trabalhistas](../dados/dicionario/filiacao.md#vinculos_trabalhistas) | identificacao, trabalhista | `cbo_numero` (trabalhista), `cargo` (trabalhista), `lotacao` (trabalhista), `matricula` (trabalhista), `email_corporativo` (identificacao), `regime_trabalho` (trabalhista), `regime_trabalho_os` (trabalhista), `contrato_trabalho` (trabalhista), `contrato_admissao` (trabalhista), `contrato_demissao` (trabalhista), `cipa_ou_ciplat` (trabalhista) |
+| [vinculos_trabalhistas](../dados/dicionario/filiacao.md#vinculos_trabalhistas) | identificacao, trabalhista | `cbo_numero` (trabalhista), `cargo` (trabalhista), `lotacao` (trabalhista), `matricula` (trabalhista), `email_corporativo` (identificacao), `regime_trabalho` (trabalhista), `regime_trabalho_os` (trabalhista), `contrato_trabalho` (trabalhista), `contrato_admissao` (trabalhista), `contrato_demissao` (trabalhista), `cipa_ou_ciplat` (trabalhista), `desligamento_motivo` (trabalhista), `desligamento_aviso` (trabalhista), `experiencia_dias_1` (trabalhista), `experiencia_dias_2` (trabalhista) |
 
 </details>
 
@@ -451,7 +451,7 @@
 
 **Observações.** Comprovantes mandados ao bot do Telegram (recibo de reembolso, atestado) passam pelo Telegram e pela IA por iniciativa do próprio funcionário; o chat mostra só o período do atestado. Pendências: a resenha do ponto envia à IA até 30 funcionários por nome (com os totais de uso do sistema fora do expediente, sem horários nem o texto do motivo); `pessoal_folha_competencias.snapshot` guarda cópia de dados pessoais; documentos ainda no CDN do Bubble.
 
-<details><summary>Tabelas (58) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (59) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -500,6 +500,7 @@
 | [pessoal_ponto_resenhas](../dados/dicionario/pessoal.md#pessoal_ponto_resenhas) | identificacao, trabalhista | `conteudo` (trabalhista), `indicadores` (trabalhista) |
 | [pessoal_reembolsos_act](../dados/dicionario/pessoal.md#pessoal_reembolsos_act) | sens. saude, financeiro | `valor_solicitado` (financeiro), `valor_aprovado` (financeiro), `descricao` (sens. saude), `comprovante_url` (sens. saude), `avaliacao_observacao` (financeiro) |
 | [pessoal_registro_ponto](../dados/dicionario/pessoal.md#pessoal_registro_ponto) | financeiro, trabalhista | `horas_realizadas_70` (trabalhista), `horas_pagas_70` (financeiro), `saldo_remanescente_70` (trabalhista), `saldo_remessa_anterior_70` (trabalhista), `horas_realizadas_100` (trabalhista), `horas_pagas_100` (financeiro), `saldo_remanescente_100` (trabalhista), `saldo_remessa_anterior_100` (trabalhista), `arquivo` (trabalhista), `marcacoes` (trabalhista), `valor_pago_70` (financeiro), `valor_pago_100` (financeiro) |
+| [pessoal_roteiros](../dados/dicionario/pessoal.md#pessoal_roteiros) | trabalhista | `funcionario_id` (identificacao), `marcas` (trabalhista), `concluido_por` (identificacao), `criado_por` (identificacao) |
 | [pessoal_saude_beneficiarios](../dados/dicionario/pessoal.md#pessoal_saude_beneficiarios) | identificacao, trabalhista | `titular_id` (identificacao), `dependente_id` (identificacao), `nome` (identificacao), `nascimento` (identificacao), `cpf` (identificacao), `condicao` (trabalhista), `carteirinha` (identificacao), `motivo_exclusao` (trabalhista), `estudante_ate` (identificacao), `criado_por` (identificacao) |
 | [pessoal_saude_contratos](../dados/dicionario/pessoal.md#pessoal_saude_contratos) | identificacao | `criado_por` (identificacao) |
 | [pessoal_saude_coparticipacoes](../dados/dicionario/pessoal.md#pessoal_saude_coparticipacoes) | sens. saude, financeiro | `titular_id` (identificacao), `valor` (financeiro), `valor` (sens. saude), `criado_por` (identificacao) |
@@ -760,15 +761,16 @@
 
 **Observações.** `comunicacao_envios` copia nome, CPF, e-mail e telefone a cada envio.
 
-<details><summary>Tabelas (10) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (11) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
 | [comunicacao_aniversario_config](../dados/dicionario/comunicacao.md#comunicacao_aniversario_config) | identificacao | `aviso_equipe_emails` (identificacao) |
 | [comunicacao_envios](../dados/dicionario/comunicacao.md#comunicacao_envios) | identificacao, sens. sindical | `cpf` (identificacao), `nome` (identificacao), `email` (identificacao), `telefone` (identificacao), `assunto` (identificacao), `corpo` (identificacao), `texto_whatsapp` (identificacao) |
 | [comunicacao_textos](../dados/dicionario/comunicacao.md#comunicacao_textos) | identificacao | `fatos` (identificacao), `texto_gerado` (identificacao), `texto_final` (identificacao) |
+| [eventos_certificados](../dados/dicionario/comunicacao.md#eventos_certificados) | identificacao | `codigo` (nenhum), `nome` (identificacao), `dias_presente` (nenhum), `total_dias` (nenhum), `emitido_por` (identificacao), `revogado_motivo` (nenhum) |
 | [eventos_inscricao_respostas](../dados/dicionario/comunicacao.md#eventos_inscricao_respostas) | identificacao | `valor` (identificacao) |
-| [eventos_inscricoes](../dados/dicionario/comunicacao.md#eventos_inscricoes) | identificacao, sens. sindical, credencial | `nome` (identificacao), `cpf` (identificacao), `email` (identificacao), `telefone` (identificacao), `filiacao_id` (sens. sindical), `foto_url` (identificacao), `consentimento_ip` (identificacao), `rsvp_token` (credencial), `acesso_observacao` (identificacao), `token` (credencial), `codigo_hash` (credencial), `convidado_por` (identificacao) |
+| [eventos_inscricoes](../dados/dicionario/comunicacao.md#eventos_inscricoes) | identificacao, sens. sindical, credencial | `nome` (identificacao), `cpf` (identificacao), `email` (identificacao), `telefone` (identificacao), `filiacao_id` (sens. sindical), `foto_url` (identificacao), `consentimento_ip` (identificacao), `rsvp_token` (credencial), `acesso_observacao` (identificacao), `token` (credencial), `codigo_hash` (credencial), `convidado_por` (identificacao), `lembrete_vespera_para` (nenhum) |
 | [eventos_presencas](../dados/dicionario/comunicacao.md#eventos_presencas) | identificacao | `metodo` (nenhum) |
 | [eventos_presencas_ajustes](../dados/dicionario/comunicacao.md#eventos_presencas_ajustes) | identificacao | `inscricao_id` (identificacao), `acao` (nenhum), `usuario_id` (identificacao) |
 | [eventos_titular_sessao](../dados/dicionario/comunicacao.md#eventos_titular_sessao) | identificacao, credencial | `email` (identificacao), `codigo_hash` (credencial), `token` (credencial) |
@@ -935,4 +937,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 296 de 296 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 297 de 297 tabelas com dado pessoal atribuídas a 17 processos.
