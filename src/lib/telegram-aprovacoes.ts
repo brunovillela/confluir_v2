@@ -1,7 +1,7 @@
 import "server-only"
 
 import { alcadaDoUsuario, avaliarOrdemCompra, listarOrdensParaAvaliacao, permissoesEfetivasDoUsuario } from "@/lib/db/compras"
-import { permissoesPorUsuario, type UsuarioTelegram } from "@/lib/db/telegram"
+import { type UsuarioTelegram } from "@/lib/db/telegram"
 import { formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { editarMensagemTelegram, enviarTelegram, responderCallbackTelegram } from "@/lib/telegram"
@@ -32,12 +32,14 @@ function linhaOrdem(o: { codigo: string | null; tipo: string | null; favorecidoN
 
 async function contexto(u: UsuarioTelegram): Promise<{ alcada: number; permissoes?: Record<string, unknown>; erro?: string }> {
   if (u.emp && u.emp !== (await tenantAtual())) return { alcada: 0, erro: "Para aprovar pelo Telegram, use o endereço da sua entidade no painel (Aprovar)." }
-  const p = (await permissoesPorUsuario(u.id)) ?? {}
+  // Permissões EFETIVAS (diretas + perfis, com a alçada), como no painel
+  // (26/11/2026): antes o bot lia só o cadastro direto e recusava quem tem a
+  // alçada ou a permissão de avaliar por um perfil de acesso.
+  const p = await permissoesEfetivasDoUsuario(u.id)
   if (!podeAcessar(p, "aquisicoes_avaliacoes", ["financeiro_pagamento"])) return { alcada: 0, erro: "Sua conta não avalia ordens de pagamento." }
   const alcada = alcadaDoUsuario(p)
   if (alcada <= 0) return { alcada: 0, erro: "Sua conta não tem alçada de aprovação." }
-  // A permissão específica (custeio, contrato) pode vir de um perfil: lê as efetivas.
-  return { alcada, permissoes: await permissoesEfetivasDoUsuario(u.id) }
+  return { alcada, permissoes: p }
 }
 
 /** /aprovar — lista as ordens na alçada, cada uma com os botões. */

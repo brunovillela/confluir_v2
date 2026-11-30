@@ -7,7 +7,7 @@ import { vinculoComSindicato } from "@/lib/db/perfil"
 import { listarFuncionarios } from "@/lib/db/pessoal"
 import { criarAtestado } from "@/lib/db/pessoal-saude"
 import { criarReembolso, listarTiposReembolso, prazoReembolsoDias } from "@/lib/db/reembolsos"
-import { permissoesPorUsuario, type UsuarioTelegram } from "@/lib/db/telegram"
+import { permissoesEfetivasPorUsuario, type UsuarioTelegram } from "@/lib/db/telegram"
 import { criarAbastecimento, subirArquivoVeiculos } from "@/lib/db/veiculos"
 import { casarCondutor, resolverAbastecimentos } from "@/lib/db/veiculos-abastecimentos-ia"
 import { gerarJsonIADeImagem, gerarJsonIADePdf } from "@/lib/ia"
@@ -110,7 +110,7 @@ type Alcance = { permitidos: TipoArquivo[]; atestadoDeOutros: boolean }
 async function alcance(u: UsuarioTelegram): Promise<Alcance> {
   const [vinculo, perms, quadro] = await Promise.all([
     vinculoComSindicato(u.id).catch(() => ({ ativo: false })),
-    permissoesPorUsuario(u.id).catch(() => null),
+    permissoesEfetivasPorUsuario(u.id).catch(() => null),
     quadroParaDiaria(u.id).catch(() => null),
   ])
   const funcionario = vinculo.ativo

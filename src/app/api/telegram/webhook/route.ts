@@ -3,7 +3,7 @@ import {
   buscarFiliadoTelegram,
   diariasRecentesTelegram,
   informesTelegram,
-  permissoesPorUsuario,
+  permissoesEfetivasPorUsuario,
   resumoFeriasTelegram,
   ultimoContrachequeTelegram,
   usuarioPorChat,
@@ -608,7 +608,7 @@ async function responderCarros(chatId: string, u: UsuarioTelegram): Promise<void
     await enviarTelegram({ chatId, texto: "Não consegui identificar sua entidade. Refaça o vínculo em Meu perfil → Telegram." })
     return
   }
-  const perms = await permissoesPorUsuario(u.id)
+  const perms = await permissoesEfetivasPorUsuario(u.id)
   if (!podeAcessar(perms, "veiculos", ["veiculos_gestao", "veiculos_condutores"])) {
     await enviarTelegram({ chatId, texto: "Você não tem permissão para consultar a frota." })
     return
@@ -631,7 +631,7 @@ async function responderFiliado(
     await enviarTelegram({ chatId, texto: "Não consegui identificar sua entidade. Refaça o vínculo em Meu perfil → Telegram." })
     return
   }
-  const perms = await permissoesPorUsuario(u.id)
+  const perms = await permissoesEfetivasPorUsuario(u.id)
   if (!podeAcessar(perms, "filiacao_filiados", ["filiacao_gestao", "filiacao_receitas"])) {
     await enviarTelegram({ chatId, texto: "Você não tem permissão para consultar filiações." })
     return
