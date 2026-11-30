@@ -5,7 +5,7 @@ import { avisarQuemPodeOuCoordena, depoisDaResposta, querEmail } from "@/lib/db/
 import { botoesPendencia } from "@/lib/telegram-pendencias-fluxo"
 import { cancelarAvisoFerias, sincronizarAvisoDoGozo } from "@/lib/db/ferias-aviso"
 import { hojeSP, lerEmLotes, nomesDosUsuarios } from "@/lib/db/comum"
-import { podeCancelarSemGestao } from "@/lib/ferias-painel"
+import { abonoSoDesteGozo, podeCancelarSemGestao } from "@/lib/ferias-painel"
 import { tenantAtual } from "@/lib/tenant"
 
 import { referenciaDaData } from "@/lib/db/carreira"
@@ -308,6 +308,17 @@ export async function atualizarPeriodoFerias(
   id: string,
   dados: DadosPeriodoFerias
 ): Promise<{ erro?: string }> {
+  // 30/11/2026: mudar os dias de direito ou o abono não pode deixar os gozos
+  // já lançados maiores que o descanso (saldo negativo).
+  const atual = await buscarPeriodoFerias(id)
+  if (atual) {
+    const novo = { ...atual, ...completarPeriodo(dados) } as PeriodoFerias
+    const { descanso } = resumoPeriodo({ ...novo, gozos: [] })
+    const lancados = atual.gozos.filter((g) => !gozoRecusado(g)).reduce((s, g) => s + (g.dias ?? 0), 0)
+    if (lancados > descanso) {
+      return { erro: `Os gozos lançados somam ${lancados} dias e o descanso ficaria em ${descanso}${novo.abono_pecuniario ? " (com o abono)" : ""}: ajuste os gozos antes.` }
+    }
+  }
   const admin = await createAdminClient()
   const { error, count } = await admin
     .from("pessoal_ferias")
@@ -843,9 +854,21 @@ export async function definirAutorizacaoGozo(
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   // 30/11/2026: ninguém autoriza (nem desfaz) as próprias férias.
-  const { data: dono } = await admin.from("pessoal_ferias_gozo").select("funcionario_id").eq("id", gozoId).eq("emp_proprietaria_id", emp).maybeSingle()
+  const { data: dono } = await admin.from("pessoal_ferias_gozo").select("funcionario_id, ferias_periodo_id, abono_solicitado").eq("id", gozoId).eq("emp_proprietaria_id", emp).maybeSingle()
   if (!dono) return { erro: "Gozo não encontrado ou já cancelado." }
   if (String(dono.funcionario_id) === autorizadorId) return { erro: "Ninguém decide o próprio pedido: quem avalia é outra pessoa da gestão do Pessoal (ou o coordenador)." }
+  // 30/11/2026: o abono só entrava na validação do próprio pedido — autorizar
+  // um gozo com abono podia deixar o saldo negativo pelos outros gozos; e
+  // desfazer a autorização não devolvia o abono.
+  const periodoAntes = dono.ferias_periodo_id ? await buscarPeriodoFerias(String(dono.ferias_periodo_id)) : null
+  if (autorizado && dono.abono_solicitado === true && periodoAntes && periodoAntes.abono_pecuniario !== true) {
+    const { descanso } = resumoPeriodo({ ...periodoAntes, abono_pecuniario: true, gozos: [] })
+    const lancados = periodoAntes.gozos.filter((g) => !gozoRecusado(g)).reduce((s, g) => s + (g.dias ?? 0), 0)
+    if (lancados > descanso) {
+      return { erro: `Com o abono (venda de 1/3), o descanso cai para ${descanso} dias e os gozos do período somam ${lancados}: ajuste os gozos antes de autorizar.` }
+    }
+  }
+  const devolverAbono = !autorizado && periodoAntes ? abonoSoDesteGozo(periodoAntes, gozoId) : false
   const hoje = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
   }).format(new Date())
@@ -881,6 +904,14 @@ export async function definirAutorizacaoGozo(
       return { erro: `Gozo autorizado, mas falhou ao aplicar o abono: ${erroAbono.message}` }
     }
     abonoConfirmado = true
+  }
+  if (devolverAbono && g.ferias_periodo_id) {
+    const { error: erroDev } = await admin
+      .from("pessoal_ferias")
+      .update({ abono_pecuniario: false, updated_at: new Date().toISOString() })
+      .eq("id", g.ferias_periodo_id)
+      .eq("emp_proprietaria_id", emp)
+    if (erroDev) return { erro: `Autorização desfeita, mas falhou ao devolver o abono: ${erroDev.message}` }
   }
 
   // Autorizado: aviso de férias para o funcionário assinar — e é ESSE o e-mail

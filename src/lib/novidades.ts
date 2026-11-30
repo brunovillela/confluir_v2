@@ -16,6 +16,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-11-30",
     titulo: "Pessoal: roteiro de admissão e de desligamento",
     itens: [
+      "Férias: autorizar um gozo com abono (venda de 1/3) confere se os outros gozos do período ainda cabem no descanso; mudar os dias de direito ou o abono do período também; e desfazer a autorização devolve o abono quando só aquele gozo o pedia. Anuênios: a data de 29/02 passa a 28/02 no ano seguinte (antes o lançamento falhava).",
       "Férias vencidas: a gestão lança o gozo depois do fim do período concessivo marcando \"Fora do período concessivo\" — os dias depois do prazo ficam marcados em dobro (CLT art. 137), aparecem na lista de gozos e vão assim no movimento da folha. Antes, o sistema recusava o lançamento.",
       "Níveis salariais → Reajuste: só \"Gerar nova tabela\" (guarda a atual). O \"Ajustar a tabela atual\" saiu — repetido ou interrompido, reajustava em dobro e não guardava os valores anteriores.",
       "Plano de saúde: na troca de produto no mesmo mês, a pessoa conta uma vez só, pelo produto em vigor no fim do mês (antes, o mês saía cobrado duas vezes). A regra de custeio com faixa de idade passa a valer também para a coparticipação, e a coparticipação de quem já saiu do plano é lançada para o titular.",

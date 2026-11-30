@@ -443,12 +443,23 @@ async function completarAnuenio(dados: DadosAnuenio) {
       proximo_nivel_id: proximo?.id ?? null,
       proximo_nivel_data:
         proximo && dataProxima
-          ? `${Number(dataProxima[1]) + 1}${dataProxima[2]}`
+          ? umAnoDepois(`${dataProxima[1]}${dataProxima[2]}`)
           : null,
       mes,
       ano,
     },
   }
+}
+
+/**
+ * A mesma data no ano seguinte; 29/02 vira 28/02 (30/11/2026: antes gerava
+ * "2025-02-29", data que não existe, e o lançamento falhava).
+ */
+export function umAnoDepois(iso: string): string {
+  const ano = Number(iso.slice(0, 4)) + 1
+  const md = iso.slice(5, 10)
+  const bissexto = (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0
+  return `${ano}-${md === "02-29" && !bissexto ? "02-28" : md}`
 }
 
 /**
