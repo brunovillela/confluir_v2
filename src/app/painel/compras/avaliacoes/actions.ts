@@ -37,3 +37,27 @@ export async function avaliarOrdemAction(
   }
   redirect("/painel/compras/avaliacoes?salvo=1")
 }
+
+/**
+ * Gestão pede a um aprovador que ligue o aviso de ordens na alçada (30/11/2026):
+ * vai no sino dele, com o link para Meu perfil → Avisos.
+ */
+export async function pedirAvisoAprovacaoAction(formData: FormData): Promise<void> {
+  await requirePermissao("gestao_sistema")
+  const usuarioId = String(formData.get("usuario_id") ?? "")
+  if (usuarioId) {
+    const { aprovadoresEAvisos } = await import("@/lib/db/aprovadores-avisos")
+    const alvo = (await aprovadoresEAvisos()).find((a) => a.id === usuarioId)
+    if (alvo && alvo.canais.length === 0) {
+      const { criarNotificacao } = await import("@/lib/db/notificacoes")
+      await criarNotificacao({
+        usuarioId,
+        texto:
+          "Você aprova ordens de pagamento, mas não recebe o aviso quando uma ordem entra na sua alçada ou vence sem autorização. Ligue “Ordem de pagamento entrou na sua alçada” em Meu perfil → Avisos (Telegram, e-mail ou celular).",
+        link: "/painel/perfil/avisos",
+      })
+    }
+  }
+  revalidatePath("/painel/compras/avaliacoes")
+  redirect("/painel/compras/avaliacoes?pedido=1#avisos-aprovadores")
+}

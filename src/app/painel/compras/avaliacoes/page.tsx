@@ -19,9 +19,12 @@ import {
   type OrdemParaAvaliacao,
 } from "@/lib/db/compras"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { aprovadoresEAvisos } from "@/lib/db/aprovadores-avisos"
+import { podeAcessar } from "@/lib/permissoes"
 
 import { ApontamentosAuditoria } from "./apontamentos-auditoria"
 import { AvaliacaoOrdemForm } from "./avaliacao-ordem-form"
+import { pedirAvisoAprovacaoAction } from "./actions"
 
 export const metadata: Metadata = {
   title: "Avaliações de ordens — Confluir",
@@ -81,13 +84,20 @@ function DadosOrdem({ ordem }: { ordem: OrdemParaAvaliacao }) {
 export default async function AvaliacoesComprasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ salvo?: string }>
+  searchParams: Promise<{ salvo?: string; pedido?: string }>
 }) {
   const sessao = await requirePermissao("aquisicoes_avaliacoes")
-  const { salvo } = await searchParams
+  const { salvo, pedido } = await searchParams
   const alcada = alcadaDoUsuario(sessao.permissoes)
-  const { dentroDaAlcada, acimaDaAlcada } =
-    await listarOrdensParaAvaliacao(alcada, sessao.permissoes as Record<string, unknown>)
+  const ehGestao = podeAcessar(sessao.permissoes, "gestao_sistema")
+  const [{ dentroDaAlcada, acimaDaAlcada }, aprovadores] = await Promise.all([
+    listarOrdensParaAvaliacao(alcada, sessao.permissoes as Record<string, unknown>),
+    // Quem aprova e por onde recebe o aviso (30/11/2026): o próprio, sempre;
+    // a lista de todos, só para a gestão.
+    aprovadoresEAvisos().catch(() => []),
+  ])
+  const eu = aprovadores.find((a) => a.id === sessao.usuario.id)
+  const semAviso = aprovadores.filter((a) => a.canais.length === 0)
 
   return (
     <>
@@ -120,6 +130,18 @@ export default async function AvaliacoesComprasPage({
           <AlertDescription>
             Sua alçada de aprovação (campo <code>alcada_aprovacao</code> em
             permissões) está zerada — peça à gestão para definir um limite.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {eu && eu.canais.length === 0 && (
+        <Alert variant="warning">
+          <AlertDescription>
+            Você não recebe aviso quando uma ordem entra na sua alçada ou vence sem autorização.{" "}
+            <Link href="/painel/perfil/avisos" className="font-medium underline">
+              Ligar em Meu perfil → Avisos
+            </Link>{" "}
+            (&quot;Ordem de pagamento entrou na sua alçada&quot;, no Telegram, e-mail ou celular).
           </AlertDescription>
         </Alert>
       )}
@@ -191,6 +213,64 @@ export default async function AvaliacoesComprasPage({
                 </div>
                 <span className="text-sm font-semibold whitespace-nowrap tabular-nums">
                   {formatarMoeda(o.valor_inicial_cobranca)}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {ehGestao && aprovadores.length > 0 && (
+        <Card id="avisos-aprovadores">
+          <CardHeader>
+            <CardTitle className="text-base">
+              Aprovadores e avisos
+              {semAviso.length > 0 && (
+                <span className="text-warning-fg ml-2 text-sm font-normal">
+                  · {semAviso.length} sem aviso
+                </span>
+              )}
+            </CardTitle>
+            <CardDescription>
+              Quem tem alçada e por onde recebe o aviso de ordem na alçada e de ordem vencida sem autorização. Sem
+              nenhum canal, a pessoa só fica sabendo se abrir o painel. Cada um liga o seu em Meu perfil → Avisos.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-2">
+            {pedido === "1" && (
+              <p className="text-success-fg text-sm">Pedido enviado ao sino da pessoa.</p>
+            )}
+            {aprovadores.map((a) => (
+              <div key={a.id} className="border-border flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm">
+                <span className="min-w-0">
+                  <span className="font-medium">{a.nome}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {" "}
+                    · alçada {formatarMoeda(a.alcada)}
+                    {a.custeio ? " · custeio" : ""}
+                    {a.contratos ? " · contratos" : ""}
+                  </span>
+                </span>
+                <span className="flex flex-wrap items-center gap-2">
+                  {a.canais.length > 0 ? (
+                    a.canais.map((c) => (
+                      <Badge key={c} variant="outline">
+                        {c}
+                      </Badge>
+                    ))
+                  ) : (
+                    <>
+                      <Badge variant="outline" className="border-warning/50 text-warning-fg">
+                        Não recebe
+                      </Badge>
+                      <form action={pedirAvisoAprovacaoAction}>
+                        <input type="hidden" name="usuario_id" value={a.id} />
+                        <Button type="submit" size="sm" variant="outline" className="h-7 px-2 text-xs">
+                          Pedir para ligar
+                        </Button>
+                      </form>
+                    </>
+                  )}
                 </span>
               </div>
             ))}

@@ -9,6 +9,8 @@ import { DecisaoRemessaCompacta } from "@/components/remessa-avaliacao-form"
 import { agruparPorRemessa } from "@/lib/db/diarias"
 import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { paraAprovar } from "@/lib/db/diretor-home"
+import { aprovadoresEAvisos } from "@/lib/db/aprovadores-avisos"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { ApontamentosAuditoria } from "@/app/painel/compras/avaliacoes/apontamentos-auditoria"
 
@@ -23,7 +25,9 @@ export const metadata: Metadata = { title: "Aprovar — Confluir" }
  */
 export default async function AprovarPage() {
   const sessao = await requireSessaoPainel()
-  const a = await paraAprovar(sessao)
+  const [a, aprovadores] = await Promise.all([paraAprovar(sessao), aprovadoresEAvisos().catch(() => [])])
+  // Aprovador sem o aviso ligado (30/11/2026): só sabe da ordem abrindo esta tela.
+  const eu = aprovadores.find((x) => x.id === sessao.usuario.id)
   // 08/10: diária em remessa é decidida com a remessa inteira.
   const diarias = agruparPorRemessa(a.diarias)
   // Avatar de quem recebe: diretores entram também (têm usuário no sistema).
@@ -39,6 +43,18 @@ export default async function AprovarPage() {
           {a.ordensAcima > 0 ? ` Há ${a.ordensAcima} ${a.ordensAcima === 1 ? "ordem" : "ordens"} acima da sua alçada.` : ""}
         </p>
       </div>
+
+      {eu && eu.canais.length === 0 && (
+        <Alert variant="warning" className="mb-4">
+          <AlertDescription>
+            Você não recebe aviso quando uma ordem entra na sua alçada ou vence sem autorização.{" "}
+            <Link href="/painel/perfil/avisos" className="font-medium underline">
+              Ligar em Meu perfil → Avisos
+            </Link>
+            .
+          </AlertDescription>
+        </Alert>
+      )}
 
       {total === 0 && (
         <Card>
