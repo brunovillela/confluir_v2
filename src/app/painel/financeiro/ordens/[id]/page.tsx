@@ -38,7 +38,9 @@ import { nomeDoDepartamento, travaDaReclassificacao } from "@/lib/db/ordens-recl
 import { estornosDaOrdem, janelaDeEstorno, obterPrazoEstorno } from "@/lib/db/ordens-estorno"
 import { extratoDaOrdem } from "@/lib/db/ordens-extrato"
 import { contasDoFavorecido } from "@/lib/db/ordens-destino"
-import { JANELA_DIAS, ordensParecidas, type OrdemParecida } from "@/lib/db/ordens-duplicidade"
+import { JANELA_DIAS, conferenciasEmVigor, ordensParecidas, type OrdemParecida } from "@/lib/db/ordens-duplicidade"
+import { Input } from "@/components/ui/input"
+import { desfazerConferenciaDuplicidadeAction } from "../actions"
 import type { StatusAuditoria } from "@/lib/db/ordens-auditoria"
 import { TIPO_ORDEM_FOLHA } from "@/lib/contracheques-constantes"
 import { podeAcessar } from "@/lib/permissoes"
@@ -153,6 +155,7 @@ export default async function OrdemPage({
     estornada?: string
     documentos?: string
     situacao?: string
+    duplicidade?: string
   }>
 }) {
   const sessao = await requirePermissao("financeiro_pagamento", [
@@ -172,6 +175,7 @@ export default async function OrdemPage({
     estornada,
     documentos: documentosSalvos,
     situacao: situacaoTrocada,
+    duplicidade,
   } = await searchParams
   const x = await extratoDaOrdem(id)
   if (!x) notFound()
@@ -189,6 +193,8 @@ export default async function OrdemPage({
     ordem.arquivo_pagamento !== null ||
     situacao === "Paga"
   const aberta = !SITUACOES_ENCERRADAS.includes(situacao)
+  // "Não é a mesma cobrança" em vigor (29/11/2026): mostra e deixa desfazer.
+  const conferidas = conferenciasEmVigor(x.eventos)
   // Contas/chaves do favorecido para a correção (Pix/TED) — inclusive o filiado do custeio.
   const contasFavorecido = podeEditar && situacao !== "Paga" ? await contasDoFavorecido(ordem as Record<string, unknown>) : []
 
@@ -254,6 +260,7 @@ export default async function OrdemPage({
           chave="ordens"
           base="/painel/financeiro/ordens"
           rotulo="Ordens de pagamento"
+          alternativas={[{ base: "/painel/financeiro/ordens/devolvidas", rotulo: "Ordens devolvidas" }]}
         />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -312,6 +319,59 @@ export default async function OrdemPage({
               ))}
               . Confira se não é a mesma cobrança antes de pagar.
             </p>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {conferidas.length > 0 && (
+        <Alert>
+          <Copy />
+          <AlertDescription>
+            <p className="font-medium">Conferida: não é cobrança em duplicidade</p>
+            <ul className="mt-1 grid gap-2">
+              {conferidas.map((c) => (
+                <li key={c.outra}>
+                  <p>
+                    {c.descricao ?? "Não é a mesma cobrança de outra ordem"}{" "}
+                    <span className="text-muted-foreground text-xs">
+                      ({c.usuario ? `${c.usuario}, ` : ""}
+                      {formatarDataHora(c.quando)}) ·{" "}
+                      <Link href={`/painel/financeiro/ordens/${c.outra}`} className="underline">
+                        abrir a outra ordem
+                      </Link>
+                    </span>
+                  </p>
+                  {podeEditar && (
+                    <details className="mt-1">
+                      <summary className="text-primary cursor-pointer text-xs">Desfazer conferência</summary>
+                      <form action={desfazerConferenciaDuplicidadeAction} className="mt-2 flex flex-wrap items-center gap-2">
+                        <input type="hidden" name="ordem_a" value={id} />
+                        <input type="hidden" name="ordem_b" value={c.outra} />
+                        <Input name="motivo" required minLength={3} placeholder="Por que desfazer? (ex.: marcada por engano)" className="h-8 max-w-sm text-xs" />
+                        <Button type="submit" size="sm" variant="outline" className="h-8 text-xs">
+                          Voltar o par para a lista
+                        </Button>
+                      </form>
+                      <p className="text-muted-foreground mt-1 text-xs">
+                        O par volta ao quadro de possíveis duplicadas e ao aviso nas duas ordens.
+                      </p>
+                    </details>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+      {duplicidade === "desfeita" && (
+        <Alert className="border-success/40 text-success-fg">
+          <AlertDescription>Conferência desfeita — o par voltou para a lista de possíveis duplicadas.</AlertDescription>
+        </Alert>
+      )}
+      {(duplicidade === "motivo" || duplicidade === "erro") && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {duplicidade === "motivo" ? "Diga por que desfazer a conferência." : "Não foi possível desfazer a conferência."}
           </AlertDescription>
         </Alert>
       )}

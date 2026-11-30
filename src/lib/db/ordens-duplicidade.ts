@@ -107,11 +107,16 @@ export async function ordensParecidas(ordens: OrdemParaComparar[]): Promise<Map<
   for (let i = 0; i < alvo.length; i += 150) {
     const { data: evs } = await admin
       .from("ordens_pagamento_eventos")
-      .select("ordem_id, dados")
-      .eq("tipo", "duplicidade_descartada")
+      .select("ordem_id, tipo, dados, created_at")
+      .in("tipo", ["duplicidade_descartada", "duplicidade_restaurada"])
       .in("ordem_id", alvo.slice(i, i + 150).map((o) => o.id))
-    for (const e of (evs ?? []) as { ordem_id: string; dados: { outra?: string } | null }[]) {
-      if (e.dados?.outra) descartados.add(`${e.ordem_id}|${e.dados.outra}`)
+      .order("created_at", { ascending: true })
+    // Desfeita depois (29/11/2026): o par volta. Vale o último evento do par.
+    for (const e of (evs ?? []) as { ordem_id: string; tipo: string; dados: { outra?: string } | null }[]) {
+      if (!e.dados?.outra) continue
+      const k = `${e.ordem_id}|${e.dados.outra}`
+      if (e.tipo === "duplicidade_descartada") descartados.add(k)
+      else descartados.delete(k)
     }
   }
   for (const o of alvo) {
@@ -137,4 +142,24 @@ export async function ordensParecidas(ordens: OrdemParaComparar[]): Promise<Map<
 /** "2026.1020.1552.2301 (Paga), 2026.… (A pagar)". */
 export function descreverParecidas(lista: OrdemParecida[]): string {
   return lista.map((p) => `${p.codigo ?? "ordem"} (${p.situacao ?? "—"})`).join(", ")
+}
+
+/** Conferência em vigor ("não é a mesma cobrança") de uma ordem, pela trilha. */
+export type ConferenciaDuplicidade = { outra: string; descricao: string | null; quando: string; usuario: string | null }
+
+/**
+ * Pares conferidos que ainda valem: o último evento de cada "outra" é o
+ * descarte (o "Desfazer conferência" grava duplicidade_restaurada).
+ */
+export function conferenciasEmVigor(
+  eventos: { tipo: string; dados: Record<string, unknown> | null; descricao: string | null; quando: string; usuario: string | null }[]
+): ConferenciaDuplicidade[] {
+  const porOutra = new Map<string, ConferenciaDuplicidade | null>()
+  for (const e of eventos) {
+    const outra = typeof e.dados?.outra === "string" ? e.dados.outra : null
+    if (!outra) continue
+    if (e.tipo === "duplicidade_descartada") porOutra.set(outra, { outra, descricao: e.descricao, quando: e.quando, usuario: e.usuario })
+    else if (e.tipo === "duplicidade_restaurada") porOutra.set(outra, null)
+  }
+  return [...porOutra.values()].filter((c): c is ConferenciaDuplicidade => c !== null)
 }

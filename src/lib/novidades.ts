@@ -16,6 +16,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-11-29",
     titulo: "Ponto: hora extra autorizada antes e justificativa do funcionário",
     itens: [
+      "Financeiro → Ordens: a conferência \"não é a mesma cobrança\" aparece na página da ordem, com o motivo, quem conferiu e o link para a outra ordem. Marcada por engano, Desfazer conferência (com o motivo) devolve o par ao quadro de possíveis duplicadas e ao aviso nas duas ordens.",
       "Financeiro → Contas de caixa, Remessas e Tributos: busca e filtros na lista, e voltar de um registro reabre a lista com o filtro de antes.",
       "Caixa de entrada: novo item Ordens vencidas esperando sua autorização, para quem aprova — o vencimento já passou e a ordem ainda espera aprovação. A contagem das ordens a autorizar deixa de fora as de custeio para quem não autoriza custeio, como na tela de Avaliações.",
       "Financeiro → Ordens → Possíveis duplicadas: cada par tem agora Conferi: não é a mesma cobrança. Com o motivo, o par sai do quadro, da fila e do aviso dentro da ordem, e a conferência fica no histórico das duas ordens.",
