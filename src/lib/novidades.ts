@@ -16,6 +16,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-11-30",
     titulo: "Pessoal: roteiro de admissão e de desligamento",
     itens: [
+      "Financeiro → Ordens: possível segundo pagamento. Quando a outra ordem de um par de possível duplicidade já está paga ou em Processando, a ordem mostra um alerta vermelho com o que fazer, o par vem primeiro e em vermelho em Possíveis duplicadas, e quem paga vê o item na caixa de entrada. Marcar como Processando passa a pedir a conferência (Conferi: não é a mesma cobrança), como o registro do pagamento — e o Processando em lote deixa essas ordens de fora, para conferir uma a uma.",
       "Aquisição → Avaliações: novo quadro Aprovadores e avisos, para a Gestão — quem tem alçada e por onde recebe o aviso de ordem na alçada e de ordem vencida; quem não recebe por nenhum canal tem o botão Pedir para ligar, que manda o pedido ao sino da pessoa. E quem aprova sem o aviso ligado vê, em Avaliações e em Aprovar, o atalho para ligá-lo em Meu perfil → Avisos.",
       "Telegram: o bot passa a atender cada pessoa na entidade dela — aprovar e devolver ordens, comprovantes por foto, diárias, checklist, viagens e pendências funcionam para qualquer entidade que use o Confluir, sem o aviso para usar o endereço da entidade.",
       "Pessoal → Ponto: o coordenador de departamento abre as Justificativas e a Autorização de hora extra da equipe pelo aviso da caixa de entrada — antes, sem chave do Pessoal, caía em \"sem acesso\".",

@@ -28,10 +28,16 @@ export function SituacaoForm({
   situacao,
   temContrato,
   autorizada = false,
+  parecidas = [],
 }: {
   ordemId: string
   situacao: string
   temContrato: boolean
+  /**
+   * Possível duplicidade (30/11/2026): levar para Processando pede a
+   * conferência, como o registro do pagamento. `paga`: a outra já saiu.
+   */
+  parecidas?: { codigo: string; paga: boolean }[]
   /** Ordem paga: a volta é pela remoção do pagamento — para onde vai depende disto. */
   autorizada?: boolean
 }) {
@@ -50,6 +56,18 @@ export function SituacaoForm({
   const [nova, setNova] = useState(opcoes[0]?.valor ?? "")
   const destino = destinoDaSituacao(nova, situacao)
   const semMotivo = motivoOpcional(situacao, nova)
+  const algumaPaga = parecidas.some((p) => p.paga)
+  const conferencia = parecidas.length > 0 && (
+    <label
+      className={`flex items-start gap-2 rounded-md border p-2 text-xs ${algumaPaga ? "border-destructive/50 bg-destructive/10" : "border-warning/50 bg-warning/10"}`}
+    >
+      <input type="checkbox" name="nao_duplicada" value="1" required className="mt-0.5 size-4" />
+      <span>
+        Conferi: esta ordem não é a mesma cobrança de{" "}
+        {parecidas.map((p) => `${p.codigo}${p.paga ? " (já paga ou processando)" : ""}`).join(", ")}.
+      </span>
+    </label>
+  )
 
   // Paga: o único caminho é desfazer o registro de pagamento.
   if (situacao === "Paga") {
@@ -114,10 +132,11 @@ export function SituacaoForm({
         <div className="flex flex-wrap gap-2">
           {situacao === "A pagar" && (
             // Rotina do Financeiro (o pagamento foi feito no banco): um clique, sem motivo.
-            <form action={acao} ref={refRapido} onSubmit={enviarRapido}>
+            <form action={acao} ref={refRapido} onSubmit={enviarRapido} className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="id" value={ordemId} />
               <input type="hidden" name="situacao" value="Processando" />
               <input type="hidden" name="motivo" value="" />
+              {conferencia}
               <Button type="submit" size="sm" disabled={pendente}>
                 {pendente ? <Loader2 className="animate-spin" /> : <Hourglass />}
                 Marcar como Processando
@@ -179,6 +198,7 @@ export function SituacaoForm({
             <Label htmlFor="sit_motivo">{semMotivo ? "Observação (opcional)" : "Motivo *"}</Label>
             <textarea id="sit_motivo" name="motivo" rows={2} required={!semMotivo} className={TEXTAREA} />
           </div>
+          {nova === "Processando" && conferencia}
           <Button type="submit" size="sm" disabled={pendente} className="justify-self-start">
             {pendente ? <Loader2 className="animate-spin" /> : <ArrowRightLeft />}
             {rotuloBotao}

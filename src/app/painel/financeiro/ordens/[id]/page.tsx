@@ -38,7 +38,7 @@ import { nomeDoDepartamento, travaDaReclassificacao } from "@/lib/db/ordens-recl
 import { estornosDaOrdem, janelaDeEstorno, obterPrazoEstorno } from "@/lib/db/ordens-estorno"
 import { extratoDaOrdem } from "@/lib/db/ordens-extrato"
 import { contasDoFavorecido } from "@/lib/db/ordens-destino"
-import { JANELA_DIAS, conferenciasEmVigor, ordensParecidas, type OrdemParecida } from "@/lib/db/ordens-duplicidade"
+import { JANELA_DIAS, SITUACOES_JA_PAGAS, conferenciasEmVigor, jaPagas, ordensParecidas, type OrdemParecida } from "@/lib/db/ordens-duplicidade"
 import { Input } from "@/components/ui/input"
 import { desfazerConferenciaDuplicidadeAction } from "../actions"
 import type { StatusAuditoria } from "@/lib/db/ordens-auditoria"
@@ -246,6 +246,8 @@ export default async function OrdemPage({
           .catch(() => [] as OrdemParecida[])
       : Promise.resolve([] as OrdemParecida[]),
   ])
+  // A outra do par já paga ou em Processando (30/11/2026): alerta vermelho.
+  const parecidasPagas = SITUACOES_PAGAVEIS.includes(situacao) ? jaPagas(parecidas) : []
   const opcoesCentro = centros
     .filter((c) => c.usavel !== false)
     .map((c) => ({
@@ -300,14 +302,39 @@ export default async function OrdemPage({
           {texto(ordem.descricao)}
         </p>
       </div>
-      {parecidas.length > 0 && (
+      {parecidasPagas.length > 0 && (
+        <Alert variant="destructive" className="border-destructive/60 bg-destructive/10">
+          <Copy />
+          <AlertDescription>
+            <p className="font-semibold">Possível SEGUNDO PAGAMENTO da mesma cobrança</p>
+            <p>
+              {parecidasPagas.map((p, i) => (
+                <span key={p.id}>
+                  {i > 0 && ", "}A ordem{" "}
+                  <Link href={`/painel/financeiro/ordens/${p.id}`} className="font-mono font-medium underline">
+                    {p.codigo ?? "ordem"}
+                  </Link>{" "}
+                  — mesmo favorecido e mesmo valor{p.vencimento ? `, vence ${formatarData(p.vencimento)}` : ""} — já está{" "}
+                  <strong>{p.situacao === "Paga" ? "paga" : "em Processando (feita no banco)"}</strong>
+                </span>
+              ))}
+              . Antes de pagar esta, confira com o favorecido.{" "}
+              {situacao === "Processando"
+                ? "Se for a mesma cobrança, cancele o agendamento no banco e cancele esta ordem."
+                : "Se for a mesma cobrança, cancele esta ordem."}{" "}
+              Se não for, marque &quot;Conferi: não é a mesma cobrança&quot; no quadro de possíveis duplicadas.
+            </p>
+          </AlertDescription>
+        </Alert>
+      )}
+      {parecidas.length > parecidasPagas.length && (
         <Alert variant="warning">
           <Copy />
           <AlertDescription>
             <p className="font-medium">Possível cobrança em duplicidade</p>
             <p>
               Mesmo favorecido e mesmo valor, com vencimento a até {JANELA_DIAS} dias:{" "}
-              {parecidas.map((p, i) => (
+              {parecidas.filter((p) => !parecidasPagas.includes(p)).map((p, i) => (
                 <span key={p.id}>
                   {i > 0 && ", "}
                   <Link href={`/painel/financeiro/ordens/${p.id}`} className="font-mono font-medium underline">
@@ -747,6 +774,7 @@ export default async function OrdemPage({
                 key={situacao}
                 ordemId={id}
                 situacao={situacao}
+                parecidas={parecidas.map((p) => ({ codigo: p.codigo ?? "ordem", paga: SITUACOES_JA_PAGAS.includes(String(p.situacao)) }))}
                 temContrato={Boolean(ordem.contrato_id)}
                 autorizada={ordem.autorizacao_esta_autorizado === true || situacao === "A pagar"}
               />

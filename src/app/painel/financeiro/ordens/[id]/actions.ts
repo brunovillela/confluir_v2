@@ -342,11 +342,28 @@ export async function alterarSituacaoAction(
       return { erro: `Ordem de ${exigida.origem}: levar para "A pagar" exige a permissão "${exigida.rotulo}".` }
     }
   }
+  // Processando = o pagamento foi feito no banco (30/11/2026): com ordem
+  // parecida, só com a conferência marcada, como no registro do pagamento —
+  // o "um clique" deixou passar o par de R$ 500 com a outra já paga.
+  let motivo = texto(formData, "motivo")
+  if (texto(formData, "situacao") === "Processando") {
+    const { descreverParecidas, jaPagas, parecidasDaOrdem } = await import("@/lib/db/ordens-duplicidade")
+    const parecidas = await parecidasDaOrdem(id)
+    if (parecidas.length) {
+      const lista = descreverParecidas(parecidas)
+      if (texto(formData, "nao_duplicada") !== "1") {
+        return {
+          erro: `${jaPagas(parecidas).length ? "Possível SEGUNDO PAGAMENTO" : "Possível duplicidade"} com ${lista}. Confira e marque que não é a mesma cobrança antes de levar para Processando.`,
+        }
+      }
+      motivo = [motivo, `Conferido que não é duplicidade de ${lista}.`].filter(Boolean).join(" ")
+    }
+  }
   const { erro } = await alterarSituacaoOrdem(
     id,
     sessao.usuario.id,
     texto(formData, "situacao"),
-    texto(formData, "motivo")
+    motivo
   )
   if (erro) return { erro }
   revalidarOrdem(id)
@@ -476,12 +493,17 @@ export async function marcarProcessandoEmLoteAction(
   let marcadas = 0
   let jaEstavam = 0
   const recusas: string[] = []
+  // Com ordem parecida, o lote recusa (30/11/2026): confere-se na própria ordem.
+  const { descreverParecidas, jaPagas, parecidasDaOrdem } = await import("@/lib/db/ordens-duplicidade")
   for (const o of (data ?? []) as { id: string; codigo: string | null; situacao: string | null }[]) {
     if (o.situacao === "Processando") {
       jaEstavam += 1
       continue
     }
-    const r = o.situacao === "A pagar"
+    const parecidas = o.situacao === "A pagar" ? await parecidasDaOrdem(o.id) : []
+    const r = parecidas.length
+      ? { erro: `${jaPagas(parecidas).length ? "possível segundo pagamento" : "possível duplicidade"} com ${descreverParecidas(parecidas)} — confira e marque pela própria ordem` }
+      : o.situacao === "A pagar"
       ? await alterarSituacaoOrdem(o.id, sessao.usuario.id, "Processando", "")
       : { erro: `está "${o.situacao}"` }
     if (r.erro) recusas.push(`${o.codigo ?? "ordem"}: ${r.erro}`)

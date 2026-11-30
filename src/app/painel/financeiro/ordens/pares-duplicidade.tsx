@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { Copy } from "lucide-react"
 
-import { JANELA_DIAS } from "@/lib/db/ordens-duplicidade"
+import { JANELA_DIAS, SITUACOES_JA_PAGAS } from "@/lib/db/ordens-duplicidade"
 import type { OrdemDoPar, ParDuplicidade } from "@/lib/db/ordens-pendencias"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { Button } from "@/components/ui/button"
@@ -9,6 +9,11 @@ import { Input } from "@/components/ui/input"
 
 import { SituacaoBadge } from "../situacao-badge"
 import { descartarDuplicidadeAction } from "./actions"
+
+/** Uma das duas já saiu ou está saindo (Paga ou Processando): risco de pagar duas vezes. */
+export function segundoPagamento(p: ParDuplicidade): boolean {
+  return [p.a, p.b].some((o) => SITUACOES_JA_PAGAS.includes(String(o.situacao)))
+}
 
 function Ponta({ o }: { o: OrdemDoPar }) {
   return (
@@ -64,8 +69,13 @@ export function ParesDuplicidade({
         <p className="text-muted-foreground px-4 py-6 text-center text-sm">Nenhuma ordem a pagar parece duplicada.</p>
       ) : (
         <ul className="divide-y">
-          {pares.map((p) => (
-            <li key={`${p.a.id}|${p.b.id}`} className="grid gap-2 px-4 py-3">
+          {[...pares].sort((x, y) => Number(segundoPagamento(y)) - Number(segundoPagamento(x))).map((p) => (
+            <li key={`${p.a.id}|${p.b.id}`} className={`grid gap-2 px-4 py-3 ${segundoPagamento(p) ? "bg-destructive/5" : ""}`}>
+              {segundoPagamento(p) && (
+                <p className="text-destructive text-xs font-semibold">
+                  Possível segundo pagamento: uma das duas já está paga ou em Processando. Confira antes que a outra saia.
+                </p>
+              )}
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-sm font-medium">{p.favorecido ?? "Favorecido não identificado"}</span>
                 <span className="text-sm font-semibold tabular-nums">{formatarMoeda(p.a.valor)}</span>

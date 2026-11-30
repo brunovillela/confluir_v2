@@ -163,3 +163,28 @@ export function conferenciasEmVigor(
   }
   return [...porOutra.values()].filter((c): c is ConferenciaDuplicidade => c !== null)
 }
+
+/**
+ * SEGUNDO PAGAMENTO (30/11/2026): a outra ordem do par já saiu ou está saindo
+ * — Paga, ou Processando (feita no banco). É o caso em que o dinheiro pode
+ * sair duas vezes; o par de R$ 500 de 15/10 (uma Paga, a outra Processando)
+ * passou só com o aviso amarelo.
+ */
+export const SITUACOES_JA_PAGAS = ["Paga", "Processando"]
+
+export function jaPagas(lista: OrdemParecida[]): OrdemParecida[] {
+  return lista.filter((p) => SITUACOES_JA_PAGAS.includes(String(p.situacao)))
+}
+
+/** As parecidas de uma ordem, lidas pelo id (vazio se não houver ou der erro). */
+export async function parecidasDaOrdem(id: string): Promise<OrdemParecida[]> {
+  const admin = await createAdminClient()
+  const { data: o } = await admin
+    .from("ordens_pagamento")
+    .select("id, valor_inicial_cobranca, vencimento, beneficiario_fornecedor_id, fornecedor_id, beneficiario_usuario_id")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  if (!o) return []
+  return ((await ordensParecidas([o as OrdemParaComparar]).catch(() => new Map<string, OrdemParecida[]>())).get(id) ?? [])
+}

@@ -853,6 +853,34 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
     })
   }
 
+  // Possível SEGUNDO PAGAMENTO (30/11/2026): par de possível duplicidade em
+  // que uma das ordens já está paga ou em Processando — o dinheiro pode sair
+  // duas vezes. Conta na entidade do item (comTenant): o lembrete diário roda
+  // fora de uma requisição dela.
+  if (pode("financeiro_pagamento")) {
+    fontes.push({
+      chave: "ordens_segundo_pagamento",
+      titulo: "Possível segundo pagamento",
+      descricao: "Ordem a pagar parecida com outra já paga ou em Processando",
+      href: "/painel/financeiro/ordens?pendencia=duplicadas",
+      tabela: "ordens_pagamento",
+      montar: (q) => head(q),
+      contarCom: async () => {
+        try {
+          const [{ comTenant }, { paresDuplicadasAPagar }, { SITUACOES_JA_PAGAS }] = await Promise.all([
+            import("@/lib/tenant-contexto"),
+            import("@/lib/db/ordens-pendencias"),
+            import("@/lib/db/ordens-duplicidade"),
+          ])
+          const pares = await comTenant({ tenantId: emp, origem: "" }, () => paresDuplicadasAPagar())
+          return pares.filter((p) => [p.a, p.b].some((o) => SITUACOES_JA_PAGAS.includes(String(o.situacao)))).length
+        } catch {
+          return null
+        }
+      },
+    })
+  }
+
   // Contas bancárias que o funcionário/diretor incluiu, alterou ou excluiu no
   // Meu perfil: só valem depois que quem paga ordens confirma.
   if (pode("financeiro_pagamento")) {
