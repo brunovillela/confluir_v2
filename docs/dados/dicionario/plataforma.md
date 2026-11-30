@@ -2,13 +2,14 @@
 
 # Plataforma, acesso e auditoria
 
-43 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
+44 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
 | [acesso_agente_comandos](#acesso_agente_comandos) | — | Fila de comandos para o agente da sede: o painel pede, o agente busca no contato seguinte e devolve o resultado. Nesta etapa só "verificar". |
 | [acesso_agentes](#acesso_agentes) | **credencial (nunca exportar)** | Agente do controle de acesso instalado no computador da recepção de uma sede (lib/acesso-agente.ts): pareamento por código, token, último co… |
 | [acessos_revisao_ciclos](#acessos_revisao_ciclos) | identificação | Campanha de revisão periódica de acessos (Gestão › Usuários › Revisão de acessos, 20/11/2026): quando abriu, prazo e quando encerrou. |
+| [acessos_revisao_config](#acessos_revisao_config) | — | Revisão periódica de acessos automática (Gestão, 29/11/2026): se o ciclo abre sozinho a cada trimestre e o prazo de resposta. |
 | [acessos_revisao_itens](#acessos_revisao_itens) | identificação | Cada pessoa com acesso ao painel numa revisão periódica: quem revisa (coordenador do departamento ou a Gestão), o retrato do acesso, a decis… |
 | [analitica_atualizacoes](#analitica_atualizacoes) | — | Controle técnico da última atualização de cada visão materializada analítica (fato_filiacao_mensal, fato_frota_mensal etc.) e quanto tempo l… |
 | [api_chaves](#api_chaves) | **credencial (nunca exportar)** | Chave de acesso à API pública do tenant (lib/api-publica.ts): guarda só o prefixo e o hash, escopos permitidos, uso e revogação. |
@@ -130,6 +131,26 @@ Campanha de revisão periódica de acessos (Gestão › Usuários › Revisão d
 | `encerrado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem encerrou a revisão. |
 
 Índices: `acessos_revisao_ciclos_emp_idx`, `acessos_revisao_ciclos_pkey`, `acessos_revisao_ciclos_um_aberto`
+
+## acessos_revisao_config
+
+Revisão periódica de acessos automática (Gestão, 29/11/2026): se o ciclo abre sozinho a cada trimestre e o prazo de resposta.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `automatica` | boolean | não | `false` |  |  | true = o tick diário abre o ciclo do trimestre quando ainda não houve revisão nele (e não há outra aberta). |
+| `prazo_dias` | integer | não | `15` |  |  | Dias de prazo para responder, contados da abertura automática. |
+| `atualizado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem mudou a configuração por último. |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `acessos_revisao_config_prazo_valido` `CHECK (((prazo_dias >= 3) AND (prazo_dias <= 60)))`
+
+Índices: `acessos_revisao_config_pkey`
 
 ## acessos_revisao_itens
 

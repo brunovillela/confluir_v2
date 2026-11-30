@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { requirePermissao, requireSessaoPainel } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
-import { abrirCiclo, decidirItem, encerrarCiclo, tratarItem, type Decisao } from "@/lib/db/acessos-revisao-ciclo"
+import { abrirCiclo, decidirItem, encerrarCiclo, salvarConfigRevisao, tratarItem, type Decisao } from "@/lib/db/acessos-revisao-ciclo"
 import { podeAcessar } from "@/lib/permissoes"
 
 /**
@@ -36,6 +36,22 @@ export async function abrirRevisaoAction(_prev: EstadoForm, fd: FormData): Promi
   if (r.erro) return { erro: r.erro }
   revalidar()
   return { ok: `Revisão aberta com ${r.itens} ${r.itens === 1 ? "acesso" : "acessos"}. Os coordenadores foram avisados.` }
+}
+
+/** Revisão automática: abre sozinha a cada trimestre, com o prazo em dias. */
+export async function salvarRevisaoAutomaticaAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const sessao = await requirePermissao(CHAVE, ALT)
+  const automatica = fd.get("automatica") === "on"
+  const prazoDias = Number.parseInt(String(fd.get("prazo_dias") ?? ""), 10)
+  if (!Number.isFinite(prazoDias) || prazoDias < 3 || prazoDias > 60) return { erro: "O prazo precisa ser de 3 a 60 dias.", campo: "prazo_dias" }
+  const r = await salvarConfigRevisao(automatica, prazoDias, String(sessao.usuario.id))
+  if (r.erro) return { erro: r.erro }
+  revalidar()
+  return {
+    ok: automatica
+      ? `Revisão automática ligada: no início de cada trimestre a revisão abre sozinha, com ${prazoDias} dias de prazo, e quem não responder é lembrado.`
+      : "Revisão automática desligada: a revisão volta a ser aberta à mão.",
+  }
 }
 
 export async function encerrarRevisaoAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {

@@ -5,6 +5,7 @@ import { listarAcessos } from "@/lib/db/acessos"
 import { avisar, avisarQuemPode, type Destinatario } from "@/lib/db/avisos"
 import { principaisDoTenant } from "@/lib/db/departamento-principal"
 import { listarDepartamentosCompletos } from "@/lib/db/departamentos"
+import { deveAbrirRevisao, hojeBrasilia, lembreteDoDia, somarDiasData, textoLembrete, trimestreDe } from "@/lib/acessos-revisao-agenda"
 import { CHAVES_PERMISSAO, ROTULO_PERMISSAO } from "@/lib/permissoes-catalogo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -156,7 +157,12 @@ function dataBR(iso: string): string {
  * Abre um ciclo: um item por pessoa com acesso, com o revisor e o retrato do
  * acesso de agora. Avisa cada coordenador (e a Gestão, pelos que ficam com ela).
  */
-export async function abrirCiclo(titulo: string, prazo: string, usuarioId: string): Promise<{ erro?: string; itens?: number }> {
+export async function abrirCiclo(
+  titulo: string,
+  prazo: string,
+  /** Quem abriu; null quando foi a revisão automática (tick diário). */
+  usuarioId: string | null
+): Promise<{ erro?: string; itens?: number }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const { aberto, disponivel } = await situacaoCiclos()
@@ -231,7 +237,7 @@ export async function abrirCiclo(titulo: string, prazo: string, usuarioId: strin
   }
   if (daGestao) {
     await avisarQuemPode("gestao_sistema", [], {
-      texto: `Revisão de acessos (${titulo}) aberta: ${daGestao} ${daGestao === 1 ? "acesso fica" : "acessos ficam"} com a Gestão (sem coordenador, coordenadores e contas de função).`,
+      texto: `Revisão de acessos (${titulo}) aberta${usuarioId ? "" : " sozinha (revisão automática)"}: ${daGestao} ${daGestao === 1 ? "acesso fica" : "acessos ficam"} com a Gestão (sem coordenador, coordenadores e contas de função).`,
       link: "/painel/gestao/usuarios/revisao#periodica",
       evento: "revisao_acessos",
       assunto: "Revisão de acessos aberta",
@@ -403,4 +409,97 @@ export async function saudeRevisaoPeriodica(): Promise<{ disponivel: boolean; di
     pendentes = c.semResposta + c.paraResolver
   }
   return { disponivel: true, diasDesdeUltima, aberto: s.aberto, prazoVencido: Boolean(s.aberto && s.aberto.prazo < hojeBR()), pendentes }
+}
+
+// ── Revisão automática (29/11/2026) ─────────────────────────────────────────
+
+export type ConfigRevisao = { disponivel: boolean; automatica: boolean; prazoDias: number }
+
+export async function configRevisao(): Promise<ConfigRevisao> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("acessos_revisao_config")
+    .select("automatica, prazo_dias")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  if (error) return { disponivel: !esquemaAusente(error), automatica: false, prazoDias: 15 }
+  return { disponivel: true, automatica: data?.automatica === true, prazoDias: Number(data?.prazo_dias ?? 15) || 15 }
+}
+
+export async function salvarConfigRevisao(automatica: boolean, prazoDias: number, usuarioId: string): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const antes = await configRevisao()
+  const { error } = await admin
+    .from("acessos_revisao_config")
+    .upsert(
+      { emp_proprietaria_id: emp, automatica, prazo_dias: prazoDias, atualizado_por: usuarioId, updated_at: new Date().toISOString() },
+      { onConflict: "emp_proprietaria_id" }
+    )
+  if (error) return { erro: esquemaAusente(error) ? "Falta aplicar a migração da revisão automática." : `Falha ao salvar: ${error.message}` }
+  if (antes.automatica !== automatica || antes.prazoDias !== prazoDias) {
+    await admin.from("gestao_eventos").insert({
+      emp_proprietaria_id: emp,
+      usuario_id: usuarioId,
+      area: "revisao",
+      acao: "revisao_automatica",
+      detalhe: automatica ? `ligada, prazo de ${prazoDias} dias` : "desligada",
+    })
+  }
+  return {}
+}
+
+/**
+ * Tick diário (dentro da entidade): abre a revisão do trimestre se a
+ * automática está ligada e lembra os coordenadores que não responderam.
+ * Devolve o que fez, para o log do tick.
+ */
+export async function rodarRevisaoAutomatica(hoje = hojeBrasilia()): Promise<{ abriu?: string; lembrados: number; vencido?: number; erro?: string }> {
+  const [cfg, s] = await Promise.all([configRevisao(), situacaoCiclos()])
+  if (!cfg.disponivel || !s.disponivel) return { lembrados: 0 }
+  let aberto = s.aberto
+  let abriu: string | undefined
+  // A abertura mais recente (a aberta, ou a última encerrada), no dia de Brasília.
+  const maisRecente = s.aberto ?? s.anteriores[0] ?? null
+  const ultimaAbertura = maisRecente ? hojeBrasilia(new Date(maisRecente.abertoEm)) : null
+  if (deveAbrirRevisao({ automatica: cfg.automatica, haAberta: Boolean(aberto), ultimaAbertura, hoje })) {
+    const titulo = trimestreDe(hoje).titulo
+    const r = await abrirCiclo(titulo, somarDiasData(hoje, cfg.prazoDias), null)
+    if (r.erro) return { lembrados: 0, erro: r.erro }
+    abriu = `${titulo} (${r.itens} acessos)`
+    aberto = null // o aviso de abertura já saiu; lembretes a partir de amanhã
+  }
+  if (!aberto) return { abriu, lembrados: 0 }
+
+  const tipo = lembreteDoDia(hojeBrasilia(new Date(aberto.abertoEm)), aberto.prazo, hoje)
+  if (!tipo) return { lembrados: 0 }
+  const itens = await itensDoCiclo(aberto.id)
+  const semResposta = itens.filter((i) => !i.decisao && !i.tratadoEm)
+  if (!semResposta.length) return { lembrados: 0 }
+
+  if (tipo === "vencido") {
+    const nomes = [...new Set(semResposta.map((i) => i.revisor ?? "a própria Gestão"))]
+    await avisarQuemPode("gestao_sistema", [], {
+      texto: `A revisão de acessos (${aberto.titulo}) venceu ontem com ${semResposta.length} ${semResposta.length === 1 ? "acesso sem resposta" : "acessos sem resposta"} (de ${nomes.slice(0, 5).join(", ")}${nomes.length > 5 ? " e outros" : ""}). Cobre os coordenadores ou confirme pela Gestão antes de encerrar.`,
+      link: "/painel/gestao/usuarios/revisao#periodica",
+      evento: "revisao_acessos",
+      assunto: "Revisão de acessos vencida com pendências",
+      umaVezPorDia: true,
+    })
+    return { lembrados: 0, vencido: semResposta.length }
+  }
+
+  const porRevisor = new Map<string, number>()
+  for (const i of semResposta) if (i.revisorId) porRevisor.set(i.revisorId, (porRevisor.get(i.revisorId) ?? 0) + 1)
+  const coordenadores = await destinatariosPorId([...porRevisor.keys()])
+  for (const c of coordenadores) {
+    await avisar([c], {
+      texto: textoLembrete(tipo, aberto.titulo, porRevisor.get(c.id) ?? 0, aberto.prazo),
+      link: "/painel?aba=coordenacao#revisao-acessos",
+      evento: "revisao_acessos",
+      assunto: tipo === "prazo" ? "A revisão de acessos vence hoje" : "Lembrete: revisão de acessos da sua equipe",
+      umaVezPorDia: true,
+    })
+  }
+  return { lembrados: coordenadores.length }
 }

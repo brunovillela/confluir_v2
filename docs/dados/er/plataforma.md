@@ -20,6 +20,10 @@ erDiagram
     uuid aberto_por FK
     uuid encerrado_por FK
   }
+  acessos_revisao_config {
+    uuid emp_proprietaria_id PK,FK
+    uuid atualizado_por FK
+  }
   acessos_revisao_itens {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -225,6 +229,7 @@ erDiagram
   acesso_agentes }o--o| empresa_sede : "sede_id"
   acessos_revisao_ciclos }o--o| usuarios : "aberto_por"
   acessos_revisao_ciclos }o--o| usuarios : "encerrado_por"
+  acessos_revisao_config }o--o| usuarios : "atualizado_por"
   acessos_revisao_itens }o--o| empresa_departamentos : "departamento_id"
   acessos_revisao_itens }o--o| usuarios : "decidido_por"
   acessos_revisao_itens }o--o| usuarios : "revisor_id"

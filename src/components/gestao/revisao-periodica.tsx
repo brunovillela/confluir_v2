@@ -14,6 +14,7 @@ import {
   abrirRevisaoAction,
   decidirRevisaoAction,
   encerrarRevisaoAction,
+  salvarRevisaoAutomaticaAction,
   tratarItemAction,
 } from "@/app/painel/gestao/usuarios/revisao/periodica-actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
@@ -120,6 +121,40 @@ export function AbrirRevisao({ tituloSugerido, prazoSugerido }: { tituloSugerido
           Abrir revisão
         </Button>
       </div>
+      <Retorno estado={estado} />
+    </form>
+  )
+}
+
+export function RevisaoAutomatica({ automatica, prazoDias, proxima }: { automatica: boolean; prazoDias: number; proxima: string }) {
+  const [estado, action, pendente] = useActionState<EstadoForm, FormData>(salvarRevisaoAutomaticaAction, {})
+  const envio = useEnvioFormulario(action, estado, { manter: true })
+  return (
+    <form action={action} {...envio} className="grid gap-2 rounded-lg border p-3">
+      <ErroNoCampo estado={estado} />
+      <div className="flex flex-wrap items-end gap-4">
+        <label htmlFor="automatica" className="flex items-start gap-2 text-sm">
+          <input id="automatica" type="checkbox" name="automatica" defaultChecked={automatica} className="mt-0.5" />
+          <span>
+            <span className="font-medium">Abrir sozinha a cada trimestre</span>
+            <span className="text-muted-foreground block text-xs">{proxima}</span>
+          </span>
+        </label>
+        <div className="grid gap-1.5">
+          <Label htmlFor="prazo_dias" className="text-xs">
+            Prazo (dias)
+          </Label>
+          <Input id="prazo_dias" name="prazo_dias" inputMode="numeric" defaultValue={String(prazoDias)} className="w-24" />
+        </div>
+        <Button type="submit" size="sm" variant="outline" disabled={pendente}>
+          {pendente ? <Loader2 className="animate-spin" /> : <Check />}
+          Salvar
+        </Button>
+      </div>
+      <p className="text-muted-foreground text-xs">
+        Com a revisão aberta, quem ainda não respondeu é lembrado a cada 7 dias, dois dias antes do prazo e no dia do prazo; no dia seguinte, a Gestão fica
+        sabendo do que ficou sem resposta.
+      </p>
       <Retorno estado={estado} />
     </form>
   )

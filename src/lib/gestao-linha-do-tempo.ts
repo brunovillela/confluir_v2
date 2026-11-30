@@ -47,6 +47,8 @@ const ROTULO_ACAO: Record<string, string> = {
   email_conta_removida: "Voltou para a conta de e-mail da plataforma",
   email_remetente: "Alterou o remetente da conta própria",
   email_webhook: "Gerou o token do webhook de e-mail",
+  // Revisão de acessos
+  revisao_automatica: "Alterou a revisão automática de acessos",
 }
 
 export function rotuloAcaoGestao(acao: string): string {

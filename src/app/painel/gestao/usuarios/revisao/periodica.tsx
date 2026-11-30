@@ -1,13 +1,15 @@
 import Link from "next/link"
 import { CalendarCheck } from "lucide-react"
 
-import { AbrirRevisao, EncerrarRevisao, RespostaItem, TratarItem } from "@/components/gestao/revisao-periodica"
+import { AbrirRevisao, EncerrarRevisao, RespostaItem, RevisaoAutomatica, TratarItem } from "@/components/gestao/revisao-periodica"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import type { AcessoLinha } from "@/lib/db/acessos"
+import { hojeBrasilia, somarDiasData, trimestreDe } from "@/lib/acessos-revisao-agenda"
 import {
+  configRevisao,
   contarItens,
   DIAS_ENTRE_REVISOES,
   itensDoCiclo,
@@ -78,8 +80,20 @@ function Decisao({ item }: { item: ItemRevisaoCiclo }) {
  * acompanhar as respostas por departamento, resolver o que os coordenadores
  * marcaram e encerrar.
  */
+/** O que a revisão automática vai fazer, em uma frase. */
+function proximaAutomatica(ligada: boolean, haAberta: boolean, ultimaAbertura: string | null): string {
+  if (!ligada) return "Desligada: a revisão é aberta à mão, aqui embaixo."
+  const hoje = hojeBrasilia()
+  const tri = trimestreDe(hoje)
+  const seguinte = trimestreDe(somarDiasData(tri.inicio, 95)).inicio
+  if (haAberta) return `Ligada. A próxima abre em ${formatarData(seguinte)} (início do trimestre seguinte), se esta já estiver encerrada.`
+  const ultima = ultimaAbertura ? hojeBrasilia(new Date(ultimaAbertura)) : null
+  if (!ultima || ultima < tri.inicio) return "Ligada: ainda não houve revisão neste trimestre — ela abre amanhã de manhã."
+  return `Ligada: a próxima abre em ${formatarData(seguinte)}.`
+}
+
 export async function RevisaoPeriodica({ acessos, usuarioId }: { acessos: AcessoLinha[]; usuarioId: string }) {
-  const situacao = await situacaoCiclos()
+  const [situacao, automatica] = await Promise.all([situacaoCiclos(), configRevisao()])
   if (!situacao.disponivel) {
     return (
       <Alert>
@@ -115,6 +129,14 @@ export async function RevisaoPeriodica({ acessos, usuarioId }: { acessos: Acesso
             </p>
             <AbrirRevisao tituloSugerido={tituloSugerido()} prazoSugerido={somarDias(hojeBR(), 15)} />
           </div>
+        )}
+
+        {automatica.disponivel && (
+          <RevisaoAutomatica
+            automatica={automatica.automatica}
+            prazoDias={automatica.prazoDias}
+            proxima={proximaAutomatica(automatica.automatica, Boolean(aberto), [aberto, ...anteriores].filter(Boolean)[0]?.abertoEm ?? null)}
+          />
         )}
 
         {anteriores.length > 0 && (
