@@ -6,6 +6,7 @@ import { DIAS_PARADA as DIAS_FICHA_PARADA } from "@/lib/ficha-filiacao"
 
 import type { SessaoPainel } from "@/lib/auth"
 import { alcadaDoUsuario } from "@/lib/db/compras"
+import { hojeSP } from "@/lib/db/comum"
 import { contagemPendenciasDesconto, exclusoesNaoCumpridas } from "@/lib/db/desconto-comunicacoes"
 import { contagemDiasParaConferir } from "@/lib/db/ponto-marcacoes"
 import { funcionariosSemJornada } from "@/lib/db/jornada-pendentes"
@@ -124,6 +125,27 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
   // excluídas e com valor — sem valor não há como conferir a alçada).
   const alcada = alcadaDoUsuario(p)
   if (alcada > 0 && pode("aquisicoes_avaliacoes", ["financeiro_pagamento"])) {
+    // Mesmo recorte da tela (26/11/2026): ordem de custeio só conta para quem
+    // tem a permissão de autorizar custeio — as outras ficam "fora do alcance".
+    const naFila = (q: Consulta) => {
+      let c = head(q)
+        .eq("situacao", SITUACAO_EM_AUTORIZACAO)
+        .not("excluido", "is", true)
+        .not("valor_inicial_cobranca", "is", null)
+      if (alcada < ALCADA_SEM_TETO) c = c.lte("valor_inicial_cobranca", alcada)
+      if (p.custeio_institucional_autorizacao !== true) c = c.is("custeio_id", null)
+      return c
+    }
+    // Vencida e ainda sem autorização (26/11/2026): o custeio de 18/11 ficou
+    // parado sem ninguém ser avisado. Item próprio, à frente da fila comum.
+    fontes.push({
+      chave: "ordens_vencidas_autorizacao",
+      titulo: "Ordens vencidas esperando sua autorização",
+      descricao: "O vencimento já passou — aprove ou devolva",
+      href: pode("aquisicoes_avaliacoes") ? "/painel/compras/avaliacoes" : "/painel/aprovar",
+      tabela: "ordens_pagamento",
+      montar: (q) => naFila(q).lt("vencimento", hojeSP()),
+    })
     fontes.push({
       chave: "ordens",
       titulo: "Ordens aguardando sua autorização",
@@ -131,14 +153,7 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       // A tela de avaliações exige a chave de avaliação; "Aprovar" serve aos dois.
       href: pode("aquisicoes_avaliacoes") ? "/painel/compras/avaliacoes" : "/painel/aprovar",
       tabela: "ordens_pagamento",
-      montar: (q) => {
-        let c = head(q)
-          .eq("situacao", SITUACAO_EM_AUTORIZACAO)
-          .not("excluido", "is", true)
-          .not("valor_inicial_cobranca", "is", null)
-        if (alcada < ALCADA_SEM_TETO) c = c.lte("valor_inicial_cobranca", alcada)
-        return c
-      },
+      montar: (q) => naFila(q),
     })
   }
 

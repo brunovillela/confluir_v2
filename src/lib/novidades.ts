@@ -16,6 +16,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-11-29",
     titulo: "Ponto: hora extra autorizada antes e justificativa do funcionário",
     itens: [
+      "Caixa de entrada: novo item Ordens vencidas esperando sua autorização, para quem aprova — o vencimento já passou e a ordem ainda espera aprovação. A contagem das ordens a autorizar deixa de fora as de custeio para quem não autoriza custeio, como na tela de Avaliações.",
       "Financeiro → Ordens → Possíveis duplicadas: cada par tem agora Conferi: não é a mesma cobrança. Com o motivo, o par sai do quadro, da fila e do aviso dentro da ordem, e a conferência fica no histórico das duas ordens.",
       "Telegram: o /aprovar, a devolução, a consulta de frota e de filiados e o envio de arquivos passam a considerar as permissões dos perfis de acesso, como no painel — antes o bot recusava quem tinha a alçada ou a permissão por um perfil.",
       "Veículos → contrato de locação: a multa que chega cobrada pela locadora vira infração. Ao gerar a cobrança com a categoria Infração, marque Registrar também a infração — o condutor vem sozinho (quem estava com o carro naquele dia, pelo histórico de uso, ou o condutor dedicado), é avisado para justificar, e a infração já nasce ligada à ordem da cobrança, com o prazo de indicação, sem gerar uma segunda ordem para a mesma multa.",
