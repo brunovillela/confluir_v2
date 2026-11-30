@@ -24,6 +24,8 @@ export type Apontamento = {
   homologacaoId: string | null
   hospedagemId: string | null
   created_at: string | null
+  /** manual = escrita por alguém no formulário (edita e apaga); sistema/bubble = só leitura. */
+  origem: "manual" | "sistema" | "bubble"
 }
 
 export type ProntuarioFiliado = {
@@ -62,7 +64,7 @@ export async function listarProntuario(
   let q = admin
     .from("filiacao_prontuario")
     .select(
-      "id, data, tipo, descricao, diretor_funcionario_id, homologacao_id, hospedagem_id, created_at",
+      "id, data, tipo, descricao, diretor_funcionario_id, homologacao_id, hospedagem_id, created_at, origem",
       { count: "exact" }
     )
     .eq("filiacao_id", filiacaoId)
@@ -101,6 +103,7 @@ export async function listarProntuario(
       homologacaoId: a.homologacao_id,
       hospedagemId: a.hospedagem_id,
       created_at: a.created_at,
+      origem: (a.origem === "manual" || a.origem === "bubble" ? a.origem : "sistema") as Apontamento["origem"],
     })),
   }
 }
@@ -155,6 +158,7 @@ export async function listarTodosProntuarios(): Promise<{
     homologacao_id: string | null
     hospedagem_id: string | null
     created_at: string | null
+    origem: string | null
   }
   const brutos: Bruto[] = []
   const LOTE = 1000
@@ -162,7 +166,7 @@ export async function listarTodosProntuarios(): Promise<{
     const { data, error } = await admin
       .from("filiacao_prontuario")
       .select(
-        "id, filiacao_id, data, tipo, descricao, diretor_funcionario_id, homologacao_id, hospedagem_id, created_at"
+        "id, filiacao_id, data, tipo, descricao, diretor_funcionario_id, homologacao_id, hospedagem_id, created_at, origem"
       )
       .eq("emp_proprietaria_id", await tenantAtual())
       .order("id", { ascending: true })
@@ -205,6 +209,7 @@ export async function listarTodosProntuarios(): Promise<{
         homologacaoId: a.homologacao_id,
         hospedagemId: a.hospedagem_id,
         created_at: a.created_at,
+        origem: (a.origem === "manual" || a.origem === "bubble" ? a.origem : "sistema") as Apontamento["origem"],
         filiadoId: a.filiacao_id,
         filiadoNome: registro?.nome_completo ?? null,
         filiadoCondicao: registro?.filiacao_condicao ?? null,
@@ -236,4 +241,31 @@ export async function listarTodosProntuarios(): Promise<{
 export async function tiposDeProntuario(): Promise<string[]> {
   const geral = await listarTodosProntuarios()
   return geral.tipos
+}
+
+/**
+ * Nota automática no prontuário (origem "sistema": não se edita nem se apaga
+ * na tela). Não derruba a ação que a chamou: falha vira aviso no log.
+ */
+export async function anotarNoProntuario(p: {
+  filiacaoId: string
+  tipo: string
+  descricao: string
+  usuarioId: string | null
+}): Promise<void> {
+  const admin = await createAdminClient()
+  const agora = new Date().toISOString()
+  const { error } = await admin.from("filiacao_prontuario").insert({
+    filiacao_id: p.filiacaoId,
+    data: agora,
+    tipo: p.tipo,
+    descricao: p.descricao,
+    diretor_funcionario_id: p.usuarioId,
+    emp_proprietaria_id: await tenantAtual(),
+    origem: "sistema",
+    created_at: agora,
+    modified_at: agora,
+  })
+  if (error) console.warn(`prontuário: nota não gravada (${error.message})`)
+  else invalidarCacheProntuarios()
 }

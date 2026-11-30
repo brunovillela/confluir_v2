@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Banknote, CalendarCheck,ListChecks, Pencil, Plus, Receipt, TrendingUp } from "lucide-react"
+import { ArrowLeft, Banknote, CalendarCheck, History, ListChecks, Pencil, Plus, Receipt, TrendingUp } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -80,6 +80,12 @@ export default async function ReceitasPage({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" asChild>
+              <Link href="/painel/filiados/receitas/historico">
+                <History />
+                Histórico
+              </Link>
+            </Button>
             <Button variant="outline" asChild>
               <Link href="/painel/filiados/receitas/controle">
                 <CalendarCheck />

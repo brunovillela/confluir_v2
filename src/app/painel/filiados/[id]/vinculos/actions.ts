@@ -15,7 +15,9 @@ import {
 } from "@/lib/db/filiacao-documentos"
 import { invalidarCacheAtivos } from "@/lib/db/filiacao-ativos"
 import { invalidarCacheCadastrosPendentes } from "@/lib/db/filiacao-cadastros-pendentes"
-import { MOTIVOS_DESFILIACAO } from "@/lib/churn-constantes"
+import { MOTIVOS_DESFILIACAO, rotuloMotivoDesfiliacao } from "@/lib/churn-constantes"
+import { anotarNoProntuario } from "@/lib/db/prontuario"
+import { formatarData } from "@/lib/formato"
 import { invalidarCacheChurn } from "@/lib/db/churn"
 import { CONDICOES_NA_FONTE, REGIMES_TRABALHO } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -56,6 +58,81 @@ function lerCampos(formData: FormData) {
   }
 }
 
+// ── Nota no prontuário (revisão da Filiação, item 15) ────────────────────────
+// Criar, alterar ou excluir vínculo e anexar ou remover ficha/carta deixam o
+// que mudou no prontuário da pessoa: quem registrou a desfiliação numa fonte,
+// e quando, passa a ter resposta na própria ficha.
+
+type CamposVinculo = ReturnType<typeof lerCampos>
+const ROTULOS: [keyof CamposVinculo, string][] = [
+  ["fonte_pagadora_id", "fonte"],
+  ["matricula", "matrícula na fonte"],
+  ["cargo", "cargo"],
+  ["lotacao", "lotação"],
+  ["regime_trabalho", "regime"],
+  ["condicao_na_fonte", "condição na fonte"],
+  ["data_entrada_admissao", "admissão"],
+  ["data_saida_demissao", "saída da fonte"],
+  ["data_filiacao", "filiação"],
+  ["data_desfiliacao", "desfiliação"],
+  ["desfiliacao_motivo", "motivo da desfiliação"],
+]
+const SELECT_VINCULO = ROTULOS.map(([c]) => c).join(", ")
+
+async function nomeDaFonte(id: string | null | undefined): Promise<string> {
+  if (!id) return "sem fonte"
+  const { data } = await (await createAdminClient())
+    .from("empresa")
+    .select("empresa, nome_fantasia, nome_razao")
+    .eq("id", id)
+    .maybeSingle()
+  return String(data?.empresa || data?.nome_fantasia || data?.nome_razao || "fonte sem nome")
+}
+
+async function valorLegivel(campo: keyof CamposVinculo, v: unknown): Promise<string> {
+  if (v === null || v === undefined || v === "") return "—"
+  if (campo === "fonte_pagadora_id") return nomeDaFonte(String(v))
+  if (campo === "desfiliacao_motivo") return rotuloMotivoDesfiliacao(String(v))
+  if (String(campo).startsWith("data_")) return formatarData(String(v))
+  return String(v)
+}
+
+async function resumoDoVinculo(v: Record<string, unknown>): Promise<string> {
+  const partes: string[] = []
+  for (const [campo, rotulo] of ROTULOS) {
+    if (campo === "fonte_pagadora_id") continue
+    const val = v[campo]
+    if (val === null || val === undefined || val === "") continue
+    partes.push(`${rotulo} ${await valorLegivel(campo, val)}`)
+  }
+  return partes.join(", ")
+}
+
+async function anotarDocumento(
+  filiadoId: string,
+  vinculoId: string,
+  tipo: TipoDocumento,
+  acao: "anexada" | "removida",
+  usuarioId: string
+) {
+  if (!UUID.test(filiadoId)) return
+  const { data } = await (await createAdminClient())
+    .from("filiacao_vinculos")
+    .select("fonte_pagadora_id")
+    .eq("id", vinculoId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  const papel = tipo === "ficha" ? "Ficha de filiação" : "Carta de desfiliação"
+  await anotarNoProntuario({
+    filiacaoId: filiadoId,
+    tipo: tipo === "carta" ? "Desfiliação" : "Filiação",
+    descricao: `${papel} ${acao} ${acao === "anexada" ? "ao" : "do"} vínculo com ${await nomeDaFonte(
+      (data?.fonte_pagadora_id as string | null) ?? null
+    )}.`,
+    usuarioId,
+  })
+}
+
 function mensagemErro(acao: string, error: { code?: string; message: string }): string {
   if (error.code === "42703" || error.code === "PGRST204") {
     return "Condição na fonte ainda não configurada — rode supabase/vinculos-condicao-fonte-regime.sql no Supabase."
@@ -86,7 +163,7 @@ export async function criarVinculo(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
 
   const filiadoId = String(formData.get("filiado_id") ?? "")
   if (!UUID.test(filiadoId)) return { erro: "Filiado inválido." }
@@ -117,6 +194,14 @@ export async function criarVinculo(
   })
   if (error) return { erro: mensagemErro("criar", error) }
 
+  const resumo = await resumoDoVinculo(dados)
+  await anotarNoProntuario({
+    filiacaoId: filiadoId,
+    tipo: "Atualização cadastral",
+    descricao: `Vínculo criado: ${await nomeDaFonte(dados.fonte_pagadora_id)}${resumo ? ` (${resumo})` : ""}.`,
+    usuarioId: sessao.usuario.id as string,
+  })
+
   if (dados.desfiliacao_motivo) invalidarCacheChurn()
   revalidatePath(`/painel/filiados/${filiadoId}`)
   redirect(`/painel/filiados/${filiadoId}?salvo=1`)
@@ -126,7 +211,7 @@ export async function atualizarVinculo(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
 
   const filiadoId = String(formData.get("filiado_id") ?? "")
   const vinculoId = String(formData.get("vinculo_id") ?? "")
@@ -152,6 +237,12 @@ export async function atualizarVinculo(
       return { erro: "Informe a data de desfiliação para registrar o motivo." }
     }
   }
+  const { data: antes } = await admin
+    .from("filiacao_vinculos")
+    .select(SELECT_VINCULO)
+    .eq("id", vinculoId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
   const { error, count } = await admin
     .from("filiacao_vinculos")
     .update(dados, { count: "exact" })
@@ -159,6 +250,27 @@ export async function atualizarVinculo(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) return { erro: mensagemErro("salvar", error) }
   if (count === 0) return { erro: "Vínculo não encontrado." }
+
+  // Só o que mudou vai para o prontuário.
+  if (antes) {
+    const anterior = antes as unknown as Record<string, unknown>
+    const mudancas: string[] = []
+    for (const [campo, rotulo] of ROTULOS) {
+      const a = anterior[campo] ?? null
+      const d = dados[campo] ?? null
+      if (String(a ?? "") === String(d ?? "")) continue
+      mudancas.push(`${rotulo}: ${await valorLegivel(campo, a)} → ${await valorLegivel(campo, d)}`)
+    }
+    if (mudancas.length) {
+      const desfiliou = !anterior.data_desfiliacao && Boolean(dados.data_desfiliacao)
+      await anotarNoProntuario({
+        filiacaoId: filiadoId,
+        tipo: desfiliou ? "Desfiliação" : "Atualização cadastral",
+        descricao: `Vínculo com ${await nomeDaFonte(dados.fonte_pagadora_id)} alterado: ${mudancas.join("; ")}.`,
+        usuarioId: sessao.usuario.id as string,
+      })
+    }
+  }
 
   invalidarCacheChurn()
   revalidatePath(`/painel/filiados/${filiadoId}`)
@@ -169,7 +281,7 @@ export async function excluirVinculo(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
 
   const filiadoId = String(formData.get("filiado_id") ?? "")
   const vinculoId = String(formData.get("vinculo_id") ?? "")
@@ -179,6 +291,13 @@ export async function excluirVinculo(
 
   const admin = await createAdminClient()
   const emp = await tenantAtual()
+
+  const { data: antes } = await admin
+    .from("filiacao_vinculos")
+    .select(`${SELECT_VINCULO}, ficha_filiacao, carta_desfiliacao`)
+    .eq("id", vinculoId)
+    .eq("emp_proprietaria_id", emp)
+    .maybeSingle()
 
   // Os PDFs anexados saem com o vínculo: sem a linha, ninguém mais os alcança
   // e eles ficariam ocupando espaço para sempre.
@@ -193,6 +312,20 @@ export async function excluirVinculo(
     return {
       erro: "Não foi possível excluir este vínculo — há registros ligados a ele.",
     }
+  }
+
+  if (antes) {
+    const v = antes as unknown as Record<string, unknown>
+    const resumo = await resumoDoVinculo(v)
+    const papeis = [v.ficha_filiacao ? "ficha de filiação" : null, v.carta_desfiliacao ? "carta de desfiliação" : null].filter(Boolean)
+    await anotarNoProntuario({
+      filiacaoId: filiadoId,
+      tipo: "Atualização cadastral",
+      descricao: `Vínculo excluído: ${await nomeDaFonte((v.fonte_pagadora_id as string | null) ?? null)}${resumo ? ` (${resumo})` : ""}.${
+        papeis.length ? ` Saíram junto: ${papeis.join(" e ")}.` : ""
+      }`,
+      usuarioId: sessao.usuario.id as string,
+    })
   }
 
   // A lista de fichas pendentes deriva dos vínculos; sem isto ela mostraria
@@ -214,7 +347,7 @@ export async function enviarDocumentoAction(
   _prev: EstadoForm,
   fd: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
   const filiadoId = String(fd.get("filiadoId") ?? "")
   const vinculoId = String(fd.get("vinculoId") ?? "")
   const tipo = String(fd.get("tipo") ?? "") as TipoDocumento
@@ -227,6 +360,7 @@ export async function enviarDocumentoAction(
 
   const { erro } = await enviarDocumentoDoVinculo(vinculoId, tipo, arquivo)
   if (erro) return { erro }
+  await anotarDocumento(filiadoId, vinculoId, tipo, "anexada", sessao.usuario.id as string)
 
   invalidarCacheCadastrosPendentes()
   invalidarCacheAtivos()
@@ -245,7 +379,7 @@ export async function removerDocumentoAction(
   _prev: EstadoForm,
   fd: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
   const filiadoId = String(fd.get("filiadoId") ?? "")
   const vinculoId = String(fd.get("vinculoId") ?? "")
   const tipo = String(fd.get("tipo") ?? "") as TipoDocumento
@@ -255,6 +389,7 @@ export async function removerDocumentoAction(
 
   const { erro } = await removerDocumentoDoVinculo(vinculoId, tipo)
   if (erro) return { erro }
+  await anotarDocumento(filiadoId, vinculoId, tipo, "removida", sessao.usuario.id as string)
 
   invalidarCacheCadastrosPendentes()
   invalidarCacheAtivos()

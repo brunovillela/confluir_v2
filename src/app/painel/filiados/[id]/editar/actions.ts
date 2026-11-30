@@ -7,8 +7,12 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
+import { depoisDaResposta } from "@/lib/db/avisos"
+import { avisarMudancasDeCondicao } from "@/lib/db/filiacao-condicao-avisos"
 import { corrigirIdentidade } from "@/lib/db/filiacao-identidade"
-import { FILIACAO_CONDICOES, formaRecebimento } from "@/lib/filiacao"
+import { invalidarCacheFontes } from "@/lib/db/fontes"
+import { anotarNoProntuario } from "@/lib/db/prontuario"
+import { DATA_AO_ENTRAR, FILIACAO_CONDICOES, type FiliacaoCondicao, formaRecebimento, processoDaCondicao } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 /** Campos do cadastro editáveis pela tela. CPF e matrícula ficam de fora — são identidade. */
@@ -39,7 +43,7 @@ export async function atualizarCadastroFiliado(
   formData: FormData
 ): Promise<EstadoForm> {
   // Edição de cadastro exige o perfil de gestão da filiação.
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
 
   const id = String(formData.get("id") ?? "")
   if (!id) return { erro: "Registro inválido." }
@@ -91,6 +95,28 @@ export async function atualizarCadastroFiliado(
 
   const admin = await createAdminClient()
   const empId = await tenantAtual()
+
+  // Troca de condição (revisão da Filiação, item 14): carimba quando mudou e a
+  // data da etapa (só se ainda vazia: uma correção não apaga quando a pessoa
+  // ficou ativa de verdade, que conta para a carência), registra no
+  // prontuário e, se marcado, avisa o filiado como o Avançar etapa.
+  const { data: atual } = await admin
+    .from("filiacoes")
+    .select("filiacao_condicao, ficha_assinada_em, filiacao_coletiva_em, filiacao_informada_fonte_em, ativo_em, desfiliacao_informada_fonte_em, inativo_em")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", empId)
+    .maybeSingle()
+  if (!atual) return { erro: "Registro não encontrado." }
+  const anterior = (atual.filiacao_condicao as string | null) ?? null
+  const nova = (dados.filiacao_condicao as string | null) ?? null
+  const mudouCondicao = anterior !== nova
+  if (mudouCondicao) {
+    const agora = new Date().toISOString()
+    dados.condicao_desde = agora
+    const colData = nova ? DATA_AO_ENTRAR[nova as FiliacaoCondicao] : undefined
+    if (colData && !(atual as Record<string, unknown>)[colData]) dados[colData] = agora
+  }
+
   const gravar = (d: Record<string, unknown>) =>
     admin.from("filiacoes").update(d, { count: "exact" }).eq("id", id).eq("emp_proprietaria_id", empId)
 
@@ -109,6 +135,24 @@ export async function atualizarCadastroFiliado(
   }
   if (count === 0) {
     return { erro: "Registro não encontrado." }
+  }
+
+  if (mudouCondicao) {
+    const motivo = String(formData.get("motivo_condicao") ?? "").trim().slice(0, 300)
+    await anotarNoProntuario({
+      filiacaoId: id,
+      tipo: nova && processoDaCondicao(nova as FiliacaoCondicao) === "desfiliacao" ? "Desfiliação" : "Filiação",
+      descricao: `Condição alterada em Editar cadastro: ${anterior ?? "sem condição"} → ${nova ?? "sem condição"}.${
+        motivo ? ` Motivo: ${motivo}` : " Sem motivo informado."
+      }`,
+      usuarioId: sessao.usuario.id as string,
+    })
+    if (nova && formData.get("avisar_filiado") === "on") {
+      depoisDaResposta(() => avisarMudancasDeCondicao([{ id, anterior, nova }]))
+    }
+    invalidarCacheFontes()
+    revalidatePath("/painel/filiados/acompanhamento")
+    revalidatePath(`/painel/filiados/${id}/prontuario`)
   }
 
   revalidatePath(`/painel/filiados/${id}`)

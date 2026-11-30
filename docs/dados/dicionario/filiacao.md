@@ -2,7 +2,7 @@
 
 # Filiação e portal do associado
 
-62 tabelas. Diagrama: [er/filiacao.md](../er/filiacao.md).
+63 tabelas. Diagrama: [er/filiacao.md](../er/filiacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -30,6 +30,7 @@
 | [filiacao_prontuario](#filiacao_prontuario) | **sensível: sindical**, **sensível: saúde** | Prontuário do filiado: registro cronológico dos eventos da pessoa no sindicato (atendimentos, homologações, hospedagens, assembleias, atuali… |
 | [filiacao_recebe](#filiacao_recebe) | **sensível: sindical**, financeiro, identificação, trabalhista | Cada linha é a contribuição de um trabalhador numa remessa (relação de descontos de uma fonte pagadora, Pix ou boleto), importada em Receita… |
 | [filiacao_recebe_comprovacao](#filiacao_recebe_comprovacao) | — | Comprovantes de repasse das contribuições pela fonte pagadora em cada remessa (data, valor, arquivo), usados na conciliação de Receitas. Mig… |
+| [filiacao_recebe_historico](#filiacao_recebe_historico) | financeiro | Histórico das receitas da filiação: quem lançou, alterou, apagou ou moveu lançamentos e depósitos, e quem criou, fechou ou excluiu remessas … |
 | [filiacao_recebe_remessa](#filiacao_recebe_remessa) | — | Remessas de contribuições por fonte pagadora e competência (ano/mês), agrupando as linhas de filiacao_recebe. Migrado do Bubble. |
 | [filiacao_reembolsos](#filiacao_reembolsos) | financeiro, **sensível: sindical** | Reembolsos pagos ao filiado — desconto salarial de greve, cobrança indevida, despesa em atividade sindical —, com tipo, justificativa, proje… |
 | [filiacao_reembolsos_config](#filiacao_reembolsos_config) | — | Configuração dos reembolsos a filiados: valor padrão, centro de custo e orçamento mensal limite. |
@@ -650,7 +651,7 @@ Prontuário do filiado: registro cronológico dos eventos da pessoa no sindicato
 
 - **LGPD:** **sensível: sindical**, **sensível: saúde** · titulares: filiados
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -674,8 +675,11 @@ Prontuário do filiado: registro cronológico dos eventos da pessoa no sindicato
 | `created_at` | timestamp with time zone | sim |  |  |  |  |
 | `modified_at` | timestamp with time zone | sim |  |  |  |  |
 | `atendimento_id` | uuid | sim |  | → saude_atendimentos (**cascade**) |  | Atendimento de saúde que originou o apontamento. Garante um apontamento por atendimento e remove o rastro se o atendimento for excluído. O apontamento NUNCA contém conteúdo clínico. |
+| `origem` | text | não | `'sistema'::text` |  | nenhum | manual (escrita por alguém no formulário: edita e apaga na tela), sistema (escrita pelo sistema) ou bubble (veio do sistema antigo). Notas de sistema e do Bubble não se editam nem se apagam na tela. |
 
 Únicas: `UNIQUE (bubble_id)`
+
+Checks: `filiacao_prontuario_origem_check` `CHECK ((origem = ANY (ARRAY['manual'::text, 'sistema'::text, 'bubble'::text])))`
 
 Índices: `filiacao_prontuario_atendimento_uk`, `filiacao_prontuario_bubble_id_key`, `filiacao_prontuario_pkey`
 
@@ -685,7 +689,7 @@ Cada linha é a contribuição de um trabalhador numa remessa (relação de desc
 
 - **LGPD:** **sensível: sindical**, financeiro, identificação, trabalhista · titulares: filiados
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `filiacao_recebe_historico_del` → `filiacao_recebe_historico_recebe`, `filiacao_recebe_historico_ins` → `filiacao_recebe_historico_recebe`, `filiacao_recebe_historico_upd` → `filiacao_recebe_historico_recebe`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -720,7 +724,7 @@ Comprovantes de repasse das contribuições pela fonte pagadora em cada remessa 
 
 - **LGPD:** nenhum dado pessoal
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `filiacao_recebe_historico` → `filiacao_recebe_historico_deposito`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -742,13 +746,39 @@ Comprovantes de repasse das contribuições pela fonte pagadora em cada remessa 
 
 Índices: `filiacao_recebe_comprovacao_bubble_id_key`, `filiacao_recebe_comprovacao_pkey`, `filiacao_recebe_comprovacao_remessa_fonte_idx`
 
+## filiacao_recebe_historico
+
+Histórico das receitas da filiação: quem lançou, alterou, apagou ou moveu lançamentos e depósitos, e quem criou, fechou ou excluiu remessas (30/11/2026). Escrita só pelos gatilhos.
+
+- **LGPD:** financeiro · titulares: filiados
+- **RLS:** ligado · policies: `tenant_isolation`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | bigint | não | `nextval('filiacao_recebe_historico_id_seq'::regclass)` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `remessa_id` | uuid | sim |  |  |  | A remessa afetada (sem chave estrangeira: a linha sobrevive à exclusão da remessa). |
+| `fonte_pg_id` | uuid | sim |  |  |  | A fonte pagadora dos lançamentos ou do depósito (null = sem fonte). |
+| `grupo_empresarial_id` | uuid | sim |  |  |  | O grupo empresarial, quando a relação veio pelo grupo. |
+| `acao` | text | não |  |  |  | lancou, apagou, alterou_valor, moveu, registrou_deposito, alterou_deposito, moveu_deposito, excluiu_deposito, criou_remessa, alterou_remessa, fechou_remessa, reabriu_remessa ou excluiu_remessa. |
+| `qtd` | integer | não | `1` |  |  | Quantos lançamentos a ação alcançou (1 para remessa e depósito). |
+| `valor_antes` | numeric | sim |  |  | financeiro | Soma dos valores antes (apagados, movidos ou alterados). |
+| `valor_depois` | numeric | sim |  |  | financeiro | Soma dos valores depois (lançados ou alterados). |
+| `detalhe` | jsonb | sim |  |  |  | Detalhe da ação: até 50 linhas (nome, CPF, valor), a remessa de origem ou destino, os dados da remessa ou do depósito. [lgpd:identificacao\|financeiro] |
+| `usuario_id` | uuid | sim |  |  | identificação | Quem agiu (cabeçalho x-confluir-usuario; null = sistema ou rotina automática). |
+| `momento` | timestamp with time zone | não | `now()` |  |  | Quando. |
+
+Checks: `filiacao_recebe_historico_acao_check` `CHECK ((acao = ANY (ARRAY['lancou'::text, 'apagou'::text, 'alterou_valor'::text, 'moveu'::text, 'registrou_deposito'::text, 'alterou_deposito'::text, 'moveu_deposito'::text, 'excluiu_deposito'::text, 'criou_remessa'::text, 'alterou_remessa'::text, 'fechou_remessa'::text, 'reabriu_remessa'::text, 'excluiu_remessa'::text])))`
+
+Índices: `filiacao_recebe_historico_emp_idx`, `filiacao_recebe_historico_pkey`, `filiacao_recebe_historico_remessa_idx`
+
 ## filiacao_recebe_remessa
 
 Remessas de contribuições por fonte pagadora e competência (ano/mês), agrupando as linhas de filiacao_recebe. Migrado do Bubble.
 
 - **LGPD:** nenhum dado pessoal
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `filiacao_recebe_historico` → `filiacao_recebe_historico_remessa`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|

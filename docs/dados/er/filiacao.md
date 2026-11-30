@@ -149,6 +149,10 @@ erDiagram
     uuid remessa_id FK
     uuid banco_lancamento_id FK
   }
+  filiacao_recebe_historico {
+    bigint id PK
+    uuid emp_proprietaria_id FK
+  }
   filiacao_recebe_remessa {
     uuid id PK
     uuid emp_contratante_id FK

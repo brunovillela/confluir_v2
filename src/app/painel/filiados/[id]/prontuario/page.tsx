@@ -53,8 +53,9 @@ export default async function ProntuarioPage({
   ])
   if (!filiado) notFound()
 
+  // Só a nota escrita por alguém no formulário se edita (as do sistema são o rastro).
   const editando = sp.editar
-    ? prontuario.apontamentos.find((a) => a.id === sp.editar)
+    ? prontuario.apontamentos.find((a) => a.id === sp.editar && a.origem === "manual")
     : undefined
 
   return (
@@ -151,7 +152,15 @@ export default async function ProntuarioPage({
                         </span>
                       )}
                     </span>
-                    {podeEditar && (
+                    {podeEditar && a.origem !== "manual" && (
+                      <span
+                        className="text-muted-foreground text-xs"
+                        title="Registro automático: não se edita nem se apaga. Para corrigir, escreva um novo apontamento."
+                      >
+                        {a.origem === "bubble" ? "Sistema antigo" : "Registro do sistema"}
+                      </span>
+                    )}
+                    {podeEditar && a.origem === "manual" && (
                       <span className="flex items-center gap-1">
                         <Button
                           variant="ghost"

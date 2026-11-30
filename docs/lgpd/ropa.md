@@ -16,7 +16,7 @@
 | # | Processo | Tabelas | Categorias de dados | Transferência internacional |
 |---|---|---|---|---|
 | P01 | [Filiação e cadastro do associado](#p01) | 19 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
-| P02 | [Contribuições, receitas e cobranças](#p02) | 10 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
+| P02 | [Contribuições, receitas e cobranças](#p02) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
 | P03 | [Atendimento ao filiado no portal](#p03) | 6 | identificação, **sensível: filiação/posição sindical**, credencial (segredo de acesso, nunca exportar) | sim |
 | P04 | [Oposição à contribuição assistencial](#p04) | 6 | identificação, **sensível: filiação/posição sindical**, trabalhista | sim |
 | P05 | [Assembleias e votações](#p05) | 15 | identificação, **sensível: filiação/posição sindical**, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
@@ -71,7 +71,7 @@
 | [filiacao_contatos_emergencia](../dados/dicionario/filiacao.md#filiacao_contatos_emergencia) | identificacao, sens. sindical | `cpf` (identificacao), `nome` (identificacao), `telefone` (identificacao), `vinculo` (identificacao) |
 | [filiacao_duplicidades_ignoradas](../dados/dicionario/filiacao.md#filiacao_duplicidades_ignoradas) | identificacao | `chave` (identificacao), `motivo` (identificacao) |
 | [filiacao_matriculas_anteriores](../dados/dicionario/filiacao.md#filiacao_matriculas_anteriores) | sens. sindical | `matricula` (sens. sindical), `matricula_numero` (sens. sindical), `substituida_por` (sens. sindical), `motivo` (nenhum) |
-| [filiacao_prontuario](../dados/dicionario/filiacao.md#filiacao_prontuario) | sens. sindical, sens. saude | `descricao` (sens. saude), `tipo` (sens. sindical), `atendimento_raw` (sens. saude) |
+| [filiacao_prontuario](../dados/dicionario/filiacao.md#filiacao_prontuario) | sens. sindical, sens. saude | `descricao` (sens. saude), `tipo` (sens. sindical), `atendimento_raw` (sens. saude), `origem` (nenhum) |
 | [filiacao_registro](../dados/dicionario/filiacao.md#filiacao_registro) | identificacao, sens. sindical | `cpf` (identificacao), `nome` (identificacao), `nome_social` (identificacao), `sexo` (identificacao), `matricula_sindical` (sens. sindical), `matricula_sindical_n` (sens. sindical), `condicao_sindical` (sens. sindical) |
 | [filiacao_solicitacao_eventos](../dados/dicionario/filiacao.md#filiacao_solicitacao_eventos) | identificacao, sens. sindical | `evento` (sens. sindical), `detalhe` (sens. sindical), `ip` (identificacao), `user_agent` (identificacao) |
 | [filiacao_solicitacoes](../dados/dicionario/filiacao.md#filiacao_solicitacoes) | identificacao, sens. sindical, trabalhista, credencial | `token` (credencial), `nome_completo` (identificacao), `nome_completo_norm` (identificacao), `cpf` (identificacao), `nascimento_data` (identificacao), `sexo` (identificacao), `email` (identificacao), `telefone_1` (identificacao), `telefone_2` (identificacao), `endereco_cep` (identificacao), `endereco_logradouro` (identificacao), `endereco_numero` (identificacao), `endereco_complemento` (identificacao), `endereco_bairro` (identificacao), `endereco_cidade` (identificacao), `endereco_estado` (identificacao), `empregador_id` (trabalhista), `matricula` (trabalhista), `cargo` (trabalhista), `lotacao` (trabalhista), `aceite_lgpd_data` (sens. sindical), `aceite_desconto_data` (sens. sindical), `codigo_hash` (credencial), `situacao` (sens. sindical), `documento_assinado_url` (sens. sindical), `reprovacao_motivo` (sens. sindical), `ip` (identificacao), `user_agent` (identificacao), `nome_social` (identificacao), `assinatura_validacao` (identificacao), `caminho` (nenhum), `cadastro_existente_id` (identificacao), `mesma_fonte` (trabalhista), `passo` (nenhum), `link_expira_em` (nenhum) |
@@ -112,7 +112,7 @@
 
 **Observações.** A `filiacao_recebe` tem ~795 mil linhas com CPF, nome e valor: maior volume de dado sindical do sistema.
 
-<details><summary>Tabelas (10) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (11) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -121,6 +121,7 @@
 | [filiacao_desconto_comunicacoes](../dados/dicionario/filiacao.md#filiacao_desconto_comunicacoes) | identificacao | `destinatario` (identificacao), `usuario_id` (identificacao), `usuario_nome` (identificacao) |
 | [filiacao_desconto_confirmacoes](../dados/dicionario/filiacao.md#filiacao_desconto_confirmacoes) | identificacao | `confirmado_por` (identificacao), `confirmado_email` (identificacao) |
 | [filiacao_recebe](../dados/dicionario/filiacao.md#filiacao_recebe) | identificacao, sens. sindical, financeiro, trabalhista | `cpf` (identificacao), `valor` (financeiro), `matricula_sindical` (sens. sindical), `fonte_pg_matricula` (trabalhista), `filiado_raw` (sens. sindical), `forma_recebimento` (financeiro), `nome` (identificacao) |
+| [filiacao_recebe_historico](../dados/dicionario/filiacao.md#filiacao_recebe_historico) | financeiro | `valor_antes` (financeiro), `valor_depois` (financeiro), `usuario_id` (identificacao) |
 | [filiacao_reembolsos](../dados/dicionario/filiacao.md#filiacao_reembolsos) | sens. sindical, financeiro | `justificativa` (sens. sindical), `valor` (financeiro), `tipo` (sens. sindical) |
 | [filiacao_repasse_envios](../dados/dicionario/filiacao.md#filiacao_repasse_envios) | identificacao | `arquivo` (trabalhista), `nome_arquivo` (nenhum), `observacao` (nenhum), `enviado_por` (identificacao), `enviado_email` (identificacao), `arquivado_por` (identificacao) |
 | [filiacao_repasse_eventos](../dados/dicionario/filiacao.md#filiacao_repasse_eventos) | identificacao | `observacao` (nenhum), `usuario_id` (identificacao), `usuario_nome` (identificacao) |
@@ -937,4 +938,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 297 de 297 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 298 de 298 tabelas com dado pessoal atribuídas a 17 processos.

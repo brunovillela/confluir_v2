@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
 import Link from "next/link"
 import { Loader2 } from "lucide-react"
 
@@ -125,6 +125,8 @@ export function EditarForm({ filiacao }: { filiacao: Cadastro }) {
     {}
   )
   const envio = useEnvioFormulario(formAction, estado)
+  const condicaoOriginal = valor(filiacao, "filiacao_condicao") || "sem_condicao"
+  const [condicao, setCondicao] = useState(condicaoOriginal)
 
   return (
     <form action={formAction} {...envio} className="grid gap-4">
@@ -173,10 +175,7 @@ export function EditarForm({ filiacao }: { filiacao: Cadastro }) {
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="filiacao_condicao">Condição da filiação</Label>
-            <Select
-              name="filiacao_condicao"
-              defaultValue={valor(filiacao, "filiacao_condicao") || "sem_condicao"}
-            >
+            <Select name="filiacao_condicao" value={condicao} onValueChange={setCondicao}>
               <SelectTrigger id="filiacao_condicao" className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -190,6 +189,28 @@ export function EditarForm({ filiacao }: { filiacao: Cadastro }) {
               </SelectContent>
             </Select>
           </div>
+          {condicao !== condicaoOriginal && (
+            <div className="bg-muted/40 grid gap-3 rounded-md border p-3 sm:col-span-2">
+              <p className="text-muted-foreground text-xs">
+                A troca de condição fica no prontuário com a data de hoje e o seu nome. Para seguir o
+                processo normal (ficha, fonte, ativo, desfiliação), prefira <strong>Avançar etapa</strong>{" "}
+                no Acompanhamento.
+              </p>
+              <div className="grid gap-1.5">
+                <Label htmlFor="motivo_condicao">Por que mudou (vai para o prontuário)</Label>
+                <Input
+                  id="motivo_condicao"
+                  name="motivo_condicao"
+                  maxLength={300}
+                  placeholder="Ex.: estava Ativo por engano; a empresa confirmou a desfiliação em 10/11"
+                />
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox name="avisar_filiado" defaultChecked />
+                Avisar o filiado por e-mail quando a filiação ficar ativa ou a desfiliação for concluída
+              </label>
+            </div>
+          )}
         </CardContent>
       </Card>
 

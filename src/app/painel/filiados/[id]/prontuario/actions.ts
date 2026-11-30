@@ -57,6 +57,7 @@ export async function criarApontamento(
     descricao: campos.descricao,
     diretor_funcionario_id: sessao.usuario.id,
     emp_proprietaria_id: await tenantAtual(),
+    origem: "manual",
     created_at: agora,
     modified_at: agora,
   })
@@ -69,6 +70,28 @@ export async function criarApontamento(
 
   invalidarCacheProntuarios()
   voltar(filiacaoId, "salvo")
+}
+
+/**
+ * Só a nota escrita por alguém no formulário (origem manual) se edita ou
+ * apaga: as do sistema e as do Bubble são o rastro do que aconteceu — inclusive
+ * a cópia do vínculo guardada na mesclagem. A trilha de auditoria registra a
+ * alteração e a exclusão (Gestão › Auditoria).
+ */
+async function apontamentoEditavel(filiacaoId: string, apontamentoId: string): Promise<string | null> {
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("filiacao_prontuario")
+    .select("origem")
+    .eq("id", apontamentoId)
+    .eq("filiacao_id", filiacaoId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  if (!data) return "Apontamento não encontrado."
+  if (data.origem !== "manual") {
+    return "Este é um registro automático do sistema: não se edita nem se apaga. Para corrigir, escreva um novo apontamento."
+  }
+  return null
 }
 
 /** Edita um apontamento (data, tipo e descrição). */
@@ -86,6 +109,8 @@ export async function atualizarApontamento(
 
   const campos = lerCampos(formData)
   if ("erro" in campos) return campos
+  const bloqueio = await apontamentoEditavel(filiacaoId, apontamentoId)
+  if (bloqueio) return { erro: bloqueio }
 
   const admin = await createAdminClient()
   const { error, count } = await admin
@@ -101,6 +126,8 @@ export async function atualizarApontamento(
     )
     .eq("id", apontamentoId)
     .eq("filiacao_id", filiacaoId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("origem", "manual")
   if (error) return { erro: `Não foi possível salvar: ${error.message}` }
   if (count === 0) return { erro: "Apontamento não encontrado." }
 
@@ -121,12 +148,17 @@ export async function excluirApontamento(
     return { erro: "Apontamento inválido." }
   }
 
+  const bloqueio = await apontamentoEditavel(filiacaoId, apontamentoId)
+  if (bloqueio) return { erro: bloqueio }
+
   const admin = await createAdminClient()
   const { error } = await admin
     .from("filiacao_prontuario")
     .delete()
     .eq("id", apontamentoId)
     .eq("filiacao_id", filiacaoId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("origem", "manual")
   if (error) return { erro: `Não foi possível excluir: ${error.message}` }
 
   invalidarCacheProntuarios()

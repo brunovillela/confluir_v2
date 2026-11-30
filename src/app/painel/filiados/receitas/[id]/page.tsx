@@ -9,6 +9,7 @@ import {
   Building2,
   ChevronRight,
   CircleAlert,
+  History,
   ListChecks,
   Pencil,
   TrendingDown,
@@ -161,6 +162,12 @@ export default async function RemessaPage({
                 </Link>
               </Button>
             )}
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/painel/filiados/receitas/historico?remessa=${id}`}>
+                <History />
+                Histórico
+              </Link>
+            </Button>
             <Button variant="outline" size="sm" asChild>
               <Link href={`/painel/filiados/receitas/${id}/editar`}>
                 <Pencil />
