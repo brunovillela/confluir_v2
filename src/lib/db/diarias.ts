@@ -638,6 +638,8 @@ export async function avaliarSolicitacaoDiaria(
   if (solicitacao.situacao !== "aguardando") {
     return { erro: "Esta solicitação já foi avaliada ou cancelada." }
   }
+  // 30/11/2026: ninguém avalia a própria diária (a remessa já confere antes).
+  if (!opcoes.viaRemessa && solicitacao.funcionario_id && solicitacao.funcionario_id === avaliadorId) return { erro: "Ninguém decide o próprio pedido: quem avalia é outra pessoa da gestão do Pessoal (ou o coordenador)." }
   // 08/10: diária em remessa aberta é avaliada com a REMESSA inteira —
   // aprovar (gera a ordem) ou devolver com as não conformidades.
   if (!opcoes.viaRemessa && solicitacao.remessaId && !solicitacao.remessaEnviada && solicitacao.remessaSituacao) {

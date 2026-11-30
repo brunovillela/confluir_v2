@@ -30,11 +30,22 @@ async function registroDaEntidade(registroId: string) {
   if (!reg) return null
   const { data: rem } = await admin
     .from("pessoal_registro_ponto_remessas")
-    .select("id, emp_proprietaria_id")
+    .select("id, emp_proprietaria_id, finalizada")
     .eq("id", String(reg.remessa_id))
     .maybeSingle()
   if (!rem || String(rem.emp_proprietaria_id) !== (await tenantAtual())) return null
-  return { admin, reg }
+  return { admin, reg, finalizada: rem.finalizada === true }
+}
+
+/**
+ * 30/11/2026: o mês fechado não se mexe (reabra a remessa, com o motivo) e
+ * ninguém ajusta as próprias marcações — como ninguém decide a própria
+ * justificativa.
+ */
+function bloqueio(achado: { reg: { funcionario_id: unknown }; finalizada: boolean }, uid: string): string | null {
+  if (achado.finalizada) return "A remessa está finalizada: reabra-a (com o motivo) para ajustar as marcações."
+  if (String(achado.reg.funcionario_id) === uid) return "Ninguém ajusta o próprio ponto: peça a outra pessoa do Pessoal."
+  return null
 }
 
 /** Começo fixo do aviso: com `umaVezPorDia`, vários ajustes no mesmo dia viram um aviso só. */
@@ -97,6 +108,8 @@ export async function salvarDiaMarcacaoAction(_prev: EstadoForm, formData: FormD
 
   const achado = await registroDaEntidade(registroId)
   if (!achado) return { erro: "Registro não encontrado." }
+  const travaS = bloqueio(achado, String(sessao.usuario.id))
+  if (travaS) return { erro: travaS }
   const { admin, reg } = achado
   const atual = (reg.marcacoes ?? null) as MarcacoesEspelho | null
   if (retirar && !atual?.dias.some((d) => d.data === data)) return { erro: "Esse dia não está nas marcações." }
@@ -125,6 +138,8 @@ export async function desfazerAjusteDiaAction(_prev: EstadoForm, formData: FormD
   const data = texto(formData, "data")
   const achado = await registroDaEntidade(registroId)
   if (!achado) return { erro: "Registro não encontrado." }
+  const travaD = bloqueio(achado, String(sessao.usuario.id))
+  if (travaD) return { erro: travaD }
   const { admin, reg } = achado
   const atual = (reg.marcacoes ?? null) as MarcacoesEspelho | null
   if (!atual) return { erro: "Sem marcações." }
@@ -152,6 +167,8 @@ const quemE = (sessao: Sessao) => ({
 async function conferir(registroId: string, data: string, sessao: Sessao, motivo: string): Promise<EstadoForm> {
   const achado = await registroDaEntidade(registroId)
   if (!achado) return { erro: "Registro não encontrado." }
+  const travaC = bloqueio(achado, String(sessao.usuario.id))
+  if (travaC) return { erro: travaC }
   const { admin, reg } = achado
   const atual = (reg.marcacoes ?? null) as MarcacoesEspelho | null
   if (!atual) return { erro: "Esse registro não tem marcações." }
@@ -180,8 +197,12 @@ export async function previaRecalculoAction(_prev: EstadoRecalculo, formData: Fo
 
 /** Grava as realizadas que as marcações dão, refaz o saldo e, se pedido, as remessas seguintes. */
 export async function aplicarRecalculoAction(_prev: EstadoRecalculo, formData: FormData): Promise<EstadoRecalculo> {
-  await requirePermissao("pessoal_gestao")
+  const sessaoR = await requirePermissao("pessoal_gestao")
   const registroId = texto(formData, "registro_id")
+  const antes = await registroDaEntidade(registroId)
+  if (!antes) return { erro: "Registro não encontrado." }
+  const travaR = bloqueio(antes, String(sessaoR.usuario.id))
+  if (travaR) return { erro: travaR }
   const r = await recalcularRegistroPelasMarcacoes(registroId, texto(formData, "recalcular_posteriores") === "1")
   if (r.erro) return { erro: r.erro }
   const achado = await registroDaEntidade(registroId)

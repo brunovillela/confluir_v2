@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { parseMoedaBR } from "@/lib/valores"
 
 import { requireSessaoPainel } from "@/lib/auth"
 import { vinculoComSindicato } from "@/lib/db/perfil"
@@ -56,15 +57,13 @@ export async function solicitarReembolso(
   }
 
   const tipoId = String(formData.get("tipo_id") ?? "")
-  const valorBruto = String(formData.get("valor_solicitado") ?? "")
-    .trim()
-    .replace(/\./g, "")
-    .replace(",", ".")
+  // 30/11/2026: "350.50" é R$ 350,50 e "1.250" é R$ 1.250 (antes, 35.050).
+  const valorBruto = String(formData.get("valor_solicitado") ?? "").trim()
   const descricao = String(formData.get("descricao") ?? "").trim()
   const despesaPagaEm = String(formData.get("despesa_paga_em") ?? "").trim()
 
   if (!tipoId) return { erro: "Escolha o tipo de reembolso.", campo: "tipo_id" }
-  const valor = Number(valorBruto)
+  const valor = parseMoedaBR(valorBruto) ?? NaN
   if (!valorBruto || Number.isNaN(valor) || valor <= 0) {
     return { erro: "Informe o valor da despesa (ex.: 350,00).", campo: "valor_solicitado" }
   }

@@ -700,14 +700,40 @@ export async function registrosDaRemessaPonto(
 }
 
 /** Funcionários ativos para os selects (id em `usuarios` + nome). */
-export async function funcionariosParaSelecao(): Promise<
-  { usuarioId: string; nome: string }[]
-> {
+export async function funcionariosParaSelecao(
+  opcoes: { comDesligadosRecentes?: boolean } = {}
+): Promise<{ usuarioId: string; nome: string }[]> {
+  // 30/11/2026: contracheque de rescisão, 13º proporcional, informe do
+  // ano-base e conta bancária de quem saiu também precisam do desligado —
+  // os dos últimos 18 meses entram, marcados.
+  if (opcoes.comDesligadosRecentes) {
+    const desde = new Date(Date.now() - 548 * 86_400_000).toISOString().slice(0, 10)
+    const { linhas } = await listarFuncionarios({ situacao: "todos" })
+    return linhas
+      .filter((f) => !f.contrato_demissao || f.contrato_demissao >= desde)
+      .map((f) => ({
+        usuarioId: f.usuarioId,
+        nome: `${f.nome ?? "(sem nome)"}${f.contrato_demissao ? ` (desligado em ${f.contrato_demissao.slice(0, 10).split("-").reverse().join("/")})` : ""}`,
+      }))
+  }
   const { linhas } = await listarFuncionarios({ situacao: "ativos" })
   return linhas.map((f) => ({
     usuarioId: f.usuarioId,
     nome: f.nome ?? "(sem nome)",
   }))
+}
+
+/** Quem tem (ou teve) vínculo com a entidade — o funcionário, não qualquer usuário. */
+export async function ehFuncionarioDaEntidade(usuarioId: string): Promise<boolean> {
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("vinculos_trabalhistas")
+    .select("id")
+    .eq("empregador_id", await tenantAtual())
+    .eq("trabalhador_id", usuarioId)
+    .limit(1)
+    .maybeSingle()
+  return Boolean(data)
 }
 
 /** Próxima ordem sequencial de uma tabela de remessas. */

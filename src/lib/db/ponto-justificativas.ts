@@ -158,11 +158,18 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
     limitesJornada(),
     listarAutorizacoes({ funcionarioIds: pessoas }).catch(() => ({ disponivel: false, autorizacoes: [] as AutorizacaoHE[] })),
     nomesDosUsuarios(pessoas),
-    admin.from("pessoal_ponto_justificativas").select(COLUNAS_J).eq("emp_proprietaria_id", emp).in("funcionario_id", pessoas),
+    // Em lotes (30/11/2026): passado de 1.000, o PostgREST cortava e justificativas enviadas sumiam da fila.
+    lerEmLotesPorIds<Record<string, unknown>>(pessoas, (fatia, de, ate) =>
+      admin.from("pessoal_ponto_justificativas").select(COLUNAS_J).eq("emp_proprietaria_id", emp).in("funcionario_id", fatia).order("id").range(de, ate)
+    ).then(
+      (data) => ({ data, error: null as { code?: string; message: string } | null }),
+      (e: { code?: string; message: string }) => ({ data: [] as Record<string, unknown>[], error: e })
+    ),
     jornadasVinculadas(pessoas).catch(() => new Map()),
   ])
   if (js.error && esquemaAusente(js.error)) return { disponivel: false, dias: [], semJornada: [] }
-  const justificativas = ((js.data ?? []) as Record<string, unknown>[]).map(daLinha)
+  if (js.error) throw new Error(`Falha ao ler as justificativas: ${js.error.message}`)
+  const justificativas = (js.data as Record<string, unknown>[]).map(daLinha)
   const decisores = await nomesDosUsuarios([...new Set(justificativas.map((j) => j.decididaPor).filter((x): x is string => Boolean(x)))])
   const jDe = new Map(justificativas.map((j) => [`${j.funcionarioId}|${j.data}`, { ...j, decididaPorNome: j.decididaPor ? (decisores.get(j.decididaPor) ?? null) : null }]))
   const hoje = hojeSP()
@@ -262,7 +269,10 @@ export async function enviarJustificativa(
     propostas = lidas.batidas
   }
 
-  let anexo: string | null = dia.justificativa?.anexo ?? null
+  // O comprovante anterior só segue junto quando o motivo é o mesmo: trocar de
+  // "Atestado" para outro motivo não pode deixar o atestado à vista do
+  // coordenador (30/11/2026).
+  let anexo: string | null = dia.justificativa && dia.justificativa.motivo === motivo.chave ? (dia.justificativa.anexo ?? null) : null
   if (dados.anexo instanceof File && dados.anexo.size > 0) {
     const ext = TIPOS_ANEXO[dados.anexo.type]
     if (!ext) return { erro: "O comprovante deve ser PDF ou foto (JPG, PNG ou WebP).", campo: "anexo" }
@@ -432,10 +442,17 @@ export async function decidirJustificativa(
 export async function urlAnexoJustificativa(sessao: SessaoPainel, id: string): Promise<{ url?: string; erro?: string }> {
   const uid = String(sessao.usuario.id)
   const { admin, emp } = await ctx()
-  const { data } = await admin.from("pessoal_ponto_justificativas").select("funcionario_id, motivo, anexo").eq("emp_proprietaria_id", emp).eq("id", id).maybeSingle()
+  const { data } = await admin.from("pessoal_ponto_justificativas").select("funcionario_id, motivo, anexo, historico").eq("emp_proprietaria_id", emp).eq("id", id).maybeSingle()
   if (!data?.anexo) return { erro: "Sem comprovante." }
   const motivos = await motivosJustificativa()
-  const saude = motivos.find((m) => m.chave === data.motivo)?.saude === true
+  // Na dúvida, é de saúde (30/11/2026): motivo fora do catálogo, ou algum envio
+  // anterior desta justificativa com motivo de saúde.
+  const ehSaude = (c: unknown) => {
+    const m = motivos.find((x) => x.chave === c)
+    return !m || m.saude === true
+  }
+  const anteriores = Array.isArray(data.historico) ? (data.historico as { motivo?: string }[]) : []
+  const saude = ehSaude(data.motivo) || anteriores.some((h) => ehSaude(h.motivo))
   const proprio = data.funcionario_id === uid
   const gestao = podeAcessar(sessao.permissoes, "pessoal_gestao")
   const coord = !gestao && !proprio ? await coordenaFuncionario(uid, String(data.funcionario_id)) : false

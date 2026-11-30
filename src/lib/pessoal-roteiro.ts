@@ -96,24 +96,28 @@ export function prazosExperiencia(admissao: string | null, dias1: number | null,
 export type AvisoExperiencia = { fim: string; etapa: "primeiro" | "prorrogacao"; dias: number }
 
 /**
- * O próximo fim de experiência que pede decisão (prorrogar, efetivar ou
- * desligar) a até `antecedencia` dias de hoje — ou já passado há no máximo
- * 3 dias (para não sumir no fim de semana). Fora disso, null.
+ * O fim de experiência que pede decisão (prorrogar, efetivar ou desligar):
+ * a partir de `antecedencia` dias antes, e continua depois do fim enquanto
+ * não houver decisão (quem chama tira as etapas decididas). Passado o 1º
+ * período sem decisão, a prorrogação (se houver) só aparece depois que o 1º
+ * for decidido.
  */
 export function avisoExperiencia(
   admissao: string | null,
   dias1: number | null,
   dias2: number | null,
   hoje: string,
-  antecedencia = 10
+  antecedencia = 10,
+  decididas: Set<"primeiro" | "prorrogacao"> = new Set()
 ): AvisoExperiencia | null {
   const p = prazosExperiencia(admissao, dias1, dias2)
   if (!p) return null
   const etapas: [string, AvisoExperiencia["etapa"]][] = [[p.fim1, "primeiro"]]
   if (p.fim2) etapas.push([p.fim2, "prorrogacao"])
   for (const [fim, etapa] of etapas) {
+    if (decididas.has(etapa)) continue
     const dias = Math.round((Date.parse(`${fim}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / DIA)
-    if (dias >= -3 && dias <= antecedencia) return { fim, etapa, dias }
+    return dias <= antecedencia ? { fim, etapa, dias } : null
   }
   return null
 }

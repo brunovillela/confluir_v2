@@ -28,7 +28,7 @@ export default async function ImportacaoFolhaPage({ params }: { params: Promise<
     buscarRemessaContracheques(id),
     obterImportacaoCC(importacaoId),
     obterConfigContracheques(),
-    funcionariosParaSelecao(),
+    funcionariosParaSelecao({ comDesligadosRecentes: true }),
     comContrachequeNaRemessa(id),
   ])
   if (!remessa || !imp || imp.remessaId !== id) notFound()

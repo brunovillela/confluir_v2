@@ -1,6 +1,7 @@
 "use server"
 
 import { tenantAtual } from "@/lib/tenant"
+import { parseMoedaBR } from "@/lib/valores"
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
@@ -28,12 +29,8 @@ function revalidar(id?: string) {
   if (id) revalidatePath(`/painel/pessoal/reembolsos/${id}`)
 }
 
-function lerValorBR(bruto: string): number | null {
-  const limpo = bruto.trim().replace(/\./g, "").replace(",", ".")
-  if (!limpo) return null
-  const v = Number(limpo)
-  return Number.isNaN(v) ? null : v
-}
+// 30/11/2026: "350.50" é R$ 350,50 e "1.250" é R$ 1.250 (antes, 35.050).
+const lerValorBR = (bruto: string): number | null => parseMoedaBR(bruto)
 
 export async function avaliarReembolsoAction(
   _prev: EstadoForm,

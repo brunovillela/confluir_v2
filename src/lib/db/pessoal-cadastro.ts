@@ -60,15 +60,18 @@ export async function atualizarVinculoFuncionario(
       matricula: dados.matricula,
       contrato_admissao: admissao,
       contrato_demissao: demissao,
+      // O movimento da folha data a linha do desligamento por updated_at (30/11/2026).
+      updated_at: new Date().toISOString(),
     })
     .eq("id", vinculoId)
     .eq("empregador_id", emp)
   if (error) return { erro: `Não foi possível salvar o vínculo: ${error.message}` }
   // Desligado pela data (30/11/2026): abre o roteiro de desligamento.
-  if (demissao && v.trabalhador_id) {
+  const novaDemissao = Boolean(demissao) && demissao !== (v.contrato_demissao ? String(v.contrato_demissao).slice(0, 10) : null)
+  if (demissao && novaDemissao && v.trabalhador_id) {
     await garantirRoteiro(vinculoId, String(v.trabalhador_id), "desligamento", demissao, null).catch(() => null)
   }
-  return { ok: demissao ? "Vínculo salvo — desligado. O roteiro de desligamento foi aberto (Pessoal → Admissões e desligamentos)." : "Vínculo salvo." }
+  return { ok: novaDemissao ? "Vínculo salvo — desligado. O roteiro de desligamento foi aberto (Pessoal → Admissões e desligamentos)." : "Vínculo salvo." }
 }
 
 /**
@@ -261,6 +264,8 @@ export async function atualizarDadosCadastrais(
 ): Promise<{ erro?: string; ok?: string }> {
   const nome = dados.nomeCompleto.trim().replace(/\s+/g, " ")
   if (nome.split(" ").length < 2) return { erro: "Informe o nome completo." }
+  // 30/11/2026: data digitada e inválida não apaga a que já existe.
+  if (dados.dataNascimento && !data(dados.dataNascimento)) return { erro: "Data de nascimento inválida." }
   let cpf: string | null = null
   if (dados.cpf && dados.cpf.replace(/\D/g, "")) {
     cpf = cpfConfiavel(dados.cpf)

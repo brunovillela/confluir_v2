@@ -826,6 +826,11 @@ export async function definirAutorizacaoGozo(
   autorizado: boolean
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  // 30/11/2026: ninguém autoriza (nem desfaz) as próprias férias.
+  const { data: dono } = await admin.from("pessoal_ferias_gozo").select("funcionario_id").eq("id", gozoId).eq("emp_proprietaria_id", emp).maybeSingle()
+  if (!dono) return { erro: "Gozo não encontrado ou já cancelado." }
+  if (String(dono.funcionario_id) === autorizadorId) return { erro: "Ninguém decide o próprio pedido: quem avalia é outra pessoa da gestão do Pessoal (ou o coordenador)." }
   const hoje = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
   }).format(new Date())
@@ -838,6 +843,7 @@ export async function definirAutorizacaoGozo(
       updated_at: new Date().toISOString(),
     })
     .eq("id", gozoId)
+    .eq("emp_proprietaria_id", emp)
     .is("cancelado_em", null)
     .select(
       "funcionario_id, inicio, termino, dias, abono_solicitado, ferias_periodo_id"

@@ -501,6 +501,8 @@ async function recomputarUltimoAso(funcionarioId: string): Promise<void> {
     .from("aso")
     .select("id")
     .eq("funcionario_id", funcionarioId)
+    // 30/11/2026: só o realizado — um exame só agendado escondia o vencido nos alertas.
+    .not("realizado", "is", false)
     .order("data", { ascending: false, nullsFirst: false })
     .limit(1)
   const ultimoId = data?.[0]?.id ?? null

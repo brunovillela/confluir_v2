@@ -198,8 +198,11 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       href: "/painel/pessoal/ferias",
       tabela: "pessoal_ferias_gozo",
       // = gozoAguardandoAutorizacao (tela de Férias): sem decisão e com início.
-      montar: (q) =>
-        head(q).not("autorizado", "is", true).is("data_autorizacao", null).is("cancelado_em", null).not("inicio", "is", null),
+      // As próprias férias ninguém autoriza (30/11/2026): não contam.
+      montar: (q) => {
+        const b = head(q).not("autorizado", "is", true).is("data_autorizacao", null).is("cancelado_em", null).not("inicio", "is", null)
+        return amb.usuarioId ? b.neq("funcionario_id", amb.usuarioId) : b
+      },
     })
   }
   // Reembolsos do ACT: Gestão de Pessoal ou a chave dedicada (17/10).
@@ -210,7 +213,7 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       descricao: "Pedidos dos funcionários",
       href: "/painel/pessoal/reembolsos",
       tabela: "pessoal_reembolsos_act",
-      montar: (q) => head(q).eq("situacao", "aguardando"),
+      montar: (q) => (amb.usuarioId ? head(q).eq("situacao", "aguardando").neq("funcionario_id", amb.usuarioId) : head(q).eq("situacao", "aguardando")),
     })
   }
   // Diárias: cada porta conta só o seu quadro, com a permissão dela.
@@ -222,7 +225,10 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       href: "/painel/pessoal/diarias/remessas",
       tabela: "pessoal_diarias_remessas",
       // 08/10: a avaliação é da remessa (abertas e reenviadas, com valor).
-      montar: (q) => remessasAAvaliar(q).eq("beneficiario_tipo", "funcionario"),
+      montar: (q) =>
+        amb.usuarioId
+          ? remessasAAvaliar(q).eq("beneficiario_tipo", "funcionario").neq("beneficiario_id", amb.usuarioId)
+          : remessasAAvaliar(q).eq("beneficiario_tipo", "funcionario"),
     })
   }
   if (pode("diretoria_diarias", ["configuracoes"])) {
@@ -418,7 +424,10 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       href: "/painel/pessoal/faltas",
       tabela: "pessoal_faltas_justificadas",
       // Aguardando = nem autorizada nem recusada (falso conta como sem decisão).
-      montar: (q) => head(q).not("autorizado", "is", true).not("recusado", "is", true).is("cancelado_em", null),
+      montar: (q) => {
+        const b = head(q).not("autorizado", "is", true).not("recusado", "is", true).is("cancelado_em", null)
+        return amb.usuarioId ? b.neq("funcionario_id", amb.usuarioId) : b
+      },
     })
   }
 

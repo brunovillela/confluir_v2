@@ -7,7 +7,7 @@ import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { lerDadosBancariosForm } from "@/lib/dados-bancarios"
 import { salvarDadosBancariosFuncionario } from "@/lib/db/contracheques-ordens"
-import { funcionariosParaSelecao } from "@/lib/db/pessoal"
+import { ehFuncionarioDaEntidade, funcionariosParaSelecao } from "@/lib/db/pessoal"
 import {
   atualizarDadosCadastrais,
   atualizarVinculoFuncionario,
@@ -30,9 +30,9 @@ export async function salvarDadosBancariosAction(
   const usuarioId = String(formData.get("usuario_id") ?? "")
   if (!UUID.test(usuarioId)) return { erro: "Funcionário inválido." }
   // Só funcionário do sindicato (não qualquer usuário do tenant).
-  const funcionarios = await funcionariosParaSelecao()
+  const funcionarios = await funcionariosParaSelecao({ comDesligadosRecentes: true })
   if (!funcionarios.some((f) => f.usuarioId === usuarioId)) {
-    return { erro: "Funcionário não encontrado entre os ativos." }
+    return { erro: "Funcionário não encontrado (ativos e desligados nos últimos 18 meses)." }
   }
 
   const lido = lerDadosBancariosForm(formData)
@@ -58,6 +58,8 @@ export async function salvarDadosCadastraisAction(
   await requirePermissao("pessoal_gestao")
   const usuarioId = String(formData.get("usuario_id") ?? "")
   if (!UUID.test(usuarioId)) return { erro: "Funcionário inválido." }
+  // 30/11/2026: só o cadastro de quem é (ou foi) funcionário — não o de um filiado qualquer.
+  if (!(await ehFuncionarioDaEntidade(usuarioId))) return { erro: "Esta pessoa não é funcionária da entidade." }
   const r = await atualizarDadosCadastrais(usuarioId, {
     nomeCompleto: txtForm(formData, "nome_completo") ?? "",
     nomeGuerra: txtForm(formData, "nome_guerra"),

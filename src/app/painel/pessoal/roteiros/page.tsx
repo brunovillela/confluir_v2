@@ -27,7 +27,7 @@ function Linhas({ lista, abertos }: { lista: RoteiroResumo[]; abertos: boolean }
             <TableHead>Funcionário</TableHead>
             <TableHead>Roteiro</TableHead>
             <TableHead>Data</TableHead>
-            <TableHead className="text-right">{abertos ? "Andamento" : "Concluído em"}</TableHead>
+            <TableHead className="text-right">{abertos ? "Aberto em" : "Concluído em"}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -44,14 +44,7 @@ function Linhas({ lista, abertos }: { lista: RoteiroResumo[]; abertos: boolean }
               </TableCell>
               <TableCell className="text-sm">{br(r.dataReferencia)}</TableCell>
               <TableCell className="text-right text-sm tabular-nums">
-                {abertos ? (
-                  <span className={r.faltam ? "text-warning-fg" : "text-success-fg"}>
-                    {r.total - r.faltam} de {r.total}
-                    {r.faltam ? ` · ${r.faltam === 1 ? "falta 1" : `faltam ${r.faltam}`}` : " · pronto para concluir"}
-                  </span>
-                ) : (
-                  br(r.concluidoEm ?? "")
-                )}
+                {br(abertos ? r.criadoEm : (r.concluidoEm ?? ""))}
               </TableCell>
             </TableRow>
           ))}

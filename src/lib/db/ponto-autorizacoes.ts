@@ -78,7 +78,7 @@ export type PessoaAutorizavel = { usuarioId: string; nome: string; departamento:
 
 /**
  * As pessoas que a sessão pode autorizar e com que papel: a gestão do Pessoal,
- * todos os funcionários ativos; o coordenador, os funcionários ativos dos
+ * todos os funcionários ativos menos ela mesma; o coordenador, os funcionários ativos dos
  * departamentos que coordena (menos ele). Sem nenhum dos dois, null.
  */
 export async function quemPodeAutorizar(sessao: SessaoPainel): Promise<{ papel: PapelAutorizacao; pessoas: PessoaAutorizavel[] } | null> {
@@ -86,7 +86,8 @@ export async function quemPodeAutorizar(sessao: SessaoPainel): Promise<{ papel: 
   const ativos = (await funcionariosDaArea()).filter((f) => f.ativo)
   const pessoa = (f: (typeof ativos)[number]) => ({ usuarioId: f.usuarioId, nome: f.nome, departamento: f.departamento ?? "Sem departamento" })
   if (podeAcessar(sessao.permissoes, "pessoal_gestao")) {
-    return { papel: "pessoal", pessoas: ativos.map(pessoa).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")) }
+    // Nem a gestão autoriza a própria hora extra (30/11/2026).
+    return { papel: "pessoal", pessoas: ativos.filter((f) => f.usuarioId !== uid).map(pessoa).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")) }
   }
   const deptos = await departamentosCoordenados(uid)
   if (!deptos.length) return null

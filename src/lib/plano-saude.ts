@@ -396,11 +396,12 @@ export function moeda(v: number | null | undefined): string {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 }
 
-/** "123,45" ou "123.45" → número; vazio → null. */
+/** "123,45" ou "123.45" → número; "1.250" é mil duzentos e cinquenta (30/11/2026); vazio → null. */
 export function lerValor(s: string | null | undefined): number | null {
   const t = (s ?? "").trim().replace(/[R$\s]/g, "")
   if (!t) return null
-  const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t)
+  const milhar = /^[1-9]\d{0,2}(\.\d{3})+$/.test(t)
+  const n = Number(milhar ? t.replace(/\./g, "") : t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t)
   return Number.isFinite(n) ? n : null
 }
 

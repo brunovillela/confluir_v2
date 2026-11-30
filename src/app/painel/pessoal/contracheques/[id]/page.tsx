@@ -75,7 +75,7 @@ export default async function RemessaContrachequesPage({
   const [remessa, itens, funcionarios, config] = await Promise.all([
     buscarRemessaContracheques(id),
     contrachequesDaRemessa(id),
-    funcionariosParaSelecao(),
+    funcionariosParaSelecao({ comDesligadosRecentes: true }),
     obterConfigContracheques(),
   ])
   if (!remessa) notFound()

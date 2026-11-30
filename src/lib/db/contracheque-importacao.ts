@@ -5,7 +5,7 @@ import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { lerContrachequePdf } from "@/lib/db/contracheque-ia"
 import { gerarOrdemDoContracheque, obterConfigContracheques } from "@/lib/db/contracheques-ordens"
 import { guardarPartes, separarPorFuncionario, textoDasPaginas } from "@/lib/db/pdf-por-funcionario"
-import { naturezaRemessaContracheques } from "@/lib/db/pessoal"
+import { ehFuncionarioDaEntidade, naturezaRemessaContracheques } from "@/lib/db/pessoal"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -293,6 +293,8 @@ export function bloqueioDoItemCC(
 }
 
 export async function associarFuncionarioCC(itemId: string, funcionarioId: string | null): Promise<{ erro?: string }> {
+  // 30/11/2026: só quem tem (ou teve) vínculo — o contracheque gera ordem de pagamento.
+  if (funcionarioId && !(await ehFuncionarioDaEntidade(funcionarioId))) return { erro: "Esta pessoa não é funcionária da entidade." }
   const admin = await createAdminClient()
   const { error } = await admin
     .from(ITENS)

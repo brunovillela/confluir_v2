@@ -21,13 +21,16 @@ test.describe("roteiro de admissão e desligamento", () => {
     expect(prazosExperiencia(null, 45, 45)).toBeNull()
   })
 
-  test("aviso da experiência: até 10 dias antes, até 3 depois, e passa à prorrogação", () => {
+  test("aviso da experiência: a partir de 10 dias antes e até a decisão", () => {
     expect(avisoExperiencia("2026-12-01", 45, 45, "2027-01-03")).toBeNull()
     expect(avisoExperiencia("2026-12-01", 45, 45, "2027-01-04")).toEqual({ fim: "2027-01-14", etapa: "primeiro", dias: 10 })
-    expect(avisoExperiencia("2026-12-01", 45, 45, "2027-01-17")).toEqual({ fim: "2027-01-14", etapa: "primeiro", dias: -3 })
-    expect(avisoExperiencia("2026-12-01", 45, 45, "2027-01-18")).toBeNull()
-    expect(avisoExperiencia("2026-12-01", 45, 45, "2027-02-20")?.etapa).toBe("prorrogacao")
-    expect(avisoExperiencia("2026-12-01", 45, null, "2027-02-20")).toBeNull()
+    // passou do fim sem decisão: continua pedindo a decisão do 1º período
+    expect(avisoExperiencia("2026-12-01", 45, 45, "2027-01-30")).toEqual({ fim: "2027-01-14", etapa: "primeiro", dias: -16 })
+    // 1º decidido (prorrogado): o aviso passa à prorrogação, só perto do fim dela
+    const prim = new Set(["primeiro"] as const)
+    expect(avisoExperiencia("2026-12-01", 45, 45, "2027-01-30", 10, prim)).toBeNull()
+    expect(avisoExperiencia("2026-12-01", 45, 45, "2027-02-20", 10, prim)?.etapa).toBe("prorrogacao")
+    expect(avisoExperiencia("2026-12-01", 45, 45, "2027-03-20", 10, new Set(["primeiro", "prorrogacao"] as const))).toBeNull()
   })
 
   test("a marca vence a conferência; não se aplica fica fora da conta", () => {

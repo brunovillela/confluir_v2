@@ -65,7 +65,7 @@ export default async function RemessaInformesPage({
   const [remessa, itens, funcionarios] = await Promise.all([
     buscarRemessaInformes(id),
     informesDaRemessa(id),
-    funcionariosParaSelecao(),
+    funcionariosParaSelecao({ comDesligadosRecentes: true }),
   ])
   if (!remessa) notFound()
 

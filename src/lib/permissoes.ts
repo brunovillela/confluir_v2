@@ -1081,6 +1081,25 @@ export const MODULOS: Modulo[] = [
     oculto: true,
   },
   {
+    // Justificativas e autorização de hora extra do ponto (30/11/2026): o
+    // coordenador decide pela equipe sem ter chave do Pessoal. A página e as
+    // actions conferem quem pode (gestão do Pessoal ou coordenador da pessoa).
+    titulo: "Justificativas do ponto",
+    href: "/painel/pessoal/ponto/justificativas",
+    icone: "Users",
+    descricao: "Justificativas dos dias com ocorrência no ponto",
+    chave: null,
+    oculto: true,
+  },
+  {
+    titulo: "Autorização de hora extra",
+    href: "/painel/pessoal/ponto/autorizacoes",
+    icone: "Users",
+    descricao: "Autorização prévia de hora extra",
+    chave: null,
+    oculto: true,
+  },
+  {
     titulo: "Aprovar",
     href: "/painel/aprovar",
     icone: "CheckCheck",

@@ -293,11 +293,12 @@ async function conferirAdmissao(f: string, v: VinculoRoteiro): Promise<ItemRotei
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const head = { count: "exact" as const, head: true }
-  const [u, ends, banco, deps, func, jorn, jornDia, usaCarreira, nivel, asos, usaAfd, pis, contratos, plano, perm, matriz, feriados] = await Promise.all([
+  const [u, ends, banco, deps, dependentes, func, jorn, jornDia, usaCarreira, nivel, asos, usaAfd, pis, contratos, plano, perm, matriz, feriados] = await Promise.all([
     admin.from("usuarios").select("cpf, data_nascimento, email, whatsapp, auth_user_id, telegram_chat_id").eq("id", f).maybeSingle(),
     conta(admin.from("enderecos").select("id", head).eq("usuario_id", f)),
     conta(admin.from("dados_bancarios").select("id", head).eq("usuario_id", f)),
     admin.from("empresa_departamentos_integrantes").select("departamento_id").eq("usuario_id", f),
+    conta(admin.from("pessoal_dependentes").select("id", head).eq("funcionario_id", f).eq("emp_proprietaria_id", emp)),
     conta(admin.from("pessoal_funcionario_funcao").select("id", head).eq("funcionario_id", f).eq("emp_proprietaria_id", emp)),
     conta(admin.from("pessoal_jornada_funcionarios").select("id", head).eq("funcionario_id", f).eq("emp_proprietaria_id", emp)),
     conta(admin.from("pessoal_funcionario_jornada").select("id", head).eq("funcionario_id", f).eq("emp_proprietaria_id", emp)),
@@ -342,7 +343,7 @@ async function conferirAdmissao(f: string, v: VinculoRoteiro): Promise<ItemRotei
     chave: "dependentes",
     grupo: "Cadastro",
     titulo: "Dependentes conferidos",
-    detalhe: `${plural(deps.data?.length ?? 0, "dependente cadastrado", "dependentes cadastrados")}. Marque como feito depois de conferir (ou se não houver).`,
+    detalhe: `${plural(dependentes ?? 0, "dependente cadastrado", "dependentes cadastrados")}. Marque como feito depois de conferir (ou se não houver).`,
     modo: "manual",
     conferido: "falta",
     href: `${P}/${f}`,
@@ -758,13 +759,9 @@ export async function listarRoteiros(): Promise<{ disponivel: boolean; abertos: 
     ? await admin.from("vinculos_trabalhistas").select("id, cargo").in("id", [...new Set(linhas.map((l) => l.vinculoId))])
     : { data: [] }
   const cargo = new Map((vs ?? []).map((v) => [String(v.id), texto(v.cargo)]))
-  // Os abertos com a conta do que falta (poucos por vez).
-  const abertos = await Promise.all(
-    (ab.data ?? []).map(mapa).map(async (l) => {
-      const c = await roteiroCompleto(l.id).catch(() => null)
-      return { ...l, nome: nomes.get(l.funcionarioId) ?? "(sem nome)", cargo: cargo.get(l.vinculoId) ?? null, faltam: c?.resumo.faltam ?? 0, total: c?.resumo.total ?? 0 }
-    })
-  )
+  // A conta do que falta sai só na página de cada roteiro (cerca de 20 consultas
+  // por roteiro: na lista, viraria uma varredura pesada).
+  const abertos = (ab.data ?? []).map(mapa).map((l) => ({ ...l, nome: nomes.get(l.funcionarioId) ?? "(sem nome)", cargo: cargo.get(l.vinculoId) ?? null, faltam: 0, total: 0 }))
   const concluidos = (co.data ?? []).map(mapa).map((l) => ({ ...l, nome: nomes.get(l.funcionarioId) ?? "(sem nome)", cargo: cargo.get(l.vinculoId) ?? null, faltam: 0, total: 0 }))
   return { disponivel: true, abertos, concluidos }
 }
@@ -798,9 +795,16 @@ export async function avisosExperiencia(hoje = hojeSP()): Promise<AvisoExperienc
   const avisos = data
     .map((v) => ({
       v,
-      a: avisoExperiencia(texto(v.contrato_admissao), Number(v.experiencia_dias_1), v.experiencia_dias_2 === null ? null : Number(v.experiencia_dias_2), hoje),
+      a: avisoExperiencia(
+        texto(v.contrato_admissao),
+        Number(v.experiencia_dias_1),
+        v.experiencia_dias_2 === null ? null : Number(v.experiencia_dias_2),
+        hoje,
+        10,
+        new Set((["primeiro", "prorrogacao"] as const).filter((e) => decididas.get(String(v.id))?.[`experiencia:${e}`]))
+      ),
     }))
-    .filter((x) => x.a && x.v.trabalhador_id && !decididas.get(String(x.v.id))?.[`experiencia:${x.a.etapa}`])
+    .filter((x) => x.a && x.v.trabalhador_id)
   const nomes = await nomesDosUsuarios(avisos.map((x) => String(x.v.trabalhador_id)))
   return avisos
     .map((x) => ({ ...x.a!, funcionarioId: String(x.v.trabalhador_id), nome: nomes.get(String(x.v.trabalhador_id)) ?? "(sem nome)", vinculoId: String(x.v.id), dias1: Number(x.v.experiencia_dias_1) }))

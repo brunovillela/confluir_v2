@@ -374,6 +374,8 @@ export async function avaliarReembolso(
   if (reembolso.situacao !== "aguardando") {
     return { erro: "Esta solicitação já foi avaliada ou cancelada." }
   }
+  // 30/11/2026: como no Telegram, ninguém avalia o próprio pedido.
+  if (reembolso.funcionario_id && reembolso.funcionario_id === avaliadorId) return { erro: "Ninguém decide o próprio pedido: quem avalia é outra pessoa da gestão do Pessoal (ou o coordenador)." }
 
   if (avaliacao.aprovar) {
     if (!avaliacao.valor_aprovado || avaliacao.valor_aprovado <= 0) {

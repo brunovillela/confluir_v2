@@ -76,8 +76,13 @@ export async function resumoPessoal(): Promise<ResumoPessoal> {
   }
 
   const empId = await tenantAtual()
+  // 30/11/2026: os alertas (ASO, férias, carreira) contam só quem está ativo,
+  // como a caixa de entrada — antes, desligados inflavam os números.
+  const funcionarios = await listarFuncionarios({ situacao: "ativos" })
+  const ativos = [...new Set(funcionarios.linhas.map((f) => f.usuarioId))]
+  const soAtivos = ativos.length ? ativos : ["00000000-0000-0000-0000-000000000000"]
   const [
-    funcionarios,
+    , // (os funcionários ativos, lidos acima)
     remessasC,
     remessasP,
     remessasI,
@@ -99,7 +104,7 @@ export async function resumoPessoal(): Promise<ResumoPessoal> {
     reembolsosAPagar,
     diariasNoHistorico,
   ] = await Promise.all([
-    listarFuncionarios({ situacao: "ativos" }),
+    Promise.resolve(null),
     contar(() =>
       admin
         .from("pessoal_contracheques_remessas")
@@ -127,6 +132,7 @@ export async function resumoPessoal(): Promise<ResumoPessoal> {
       admin
         .from("pessoal_anuenio")
         .select("id", { count: "exact", head: true })
+        .in("funcionario_id", soAtivos)
         .gte("proximo_nivel_data", hoje)
         .lte("proximo_nivel_data", em30)
     ),
@@ -139,6 +145,7 @@ export async function resumoPessoal(): Promise<ResumoPessoal> {
       admin
         .from("pessoal_nivel_salarial")
         .select("id", { count: "exact", head: true })
+        .in("funcionario_id", soAtivos)
         .gte("proximo_nivel_data", hoje)
         .lte("proximo_nivel_data", em30)
     ),
@@ -146,6 +153,7 @@ export async function resumoPessoal(): Promise<ResumoPessoal> {
       admin
         .from("pessoal_ferias")
         .select("id", { count: "exact", head: true })
+        .in("trabalhador_id", soAtivos)
         .not("finalizado", "is", true)
         .lte("concessivo_termino", em120)
     ),
@@ -159,14 +167,17 @@ export async function resumoPessoal(): Promise<ResumoPessoal> {
       admin
         .from("pessoal_ferias_gozo")
         .select("id", { count: "exact", head: true })
+        // = caixa de entrada: sem decisão, com início (passado ou futuro).
         .not("autorizado", "is", true)
+        .is("data_autorizacao", null)
         .is("cancelado_em", null)
-        .gte("inicio", hoje)
+        .not("inicio", "is", null)
     ),
     contar(() =>
       admin
         .from("aso")
         .select("id", { count: "exact", head: true })
+        .in("funcionario_id", soAtivos)
         .is("ultimo", true)
         .lte("vencimento", em90)
     ),
@@ -250,7 +261,8 @@ export async function resumoPessoal(): Promise<ResumoPessoal> {
     .from("pessoal_faltas_justificadas")
     .select("id", { count: "exact", head: true })
     .eq("emp_proprietaria_id", empId)
-    .eq("autorizado", false)
+    // = caixa de entrada: sem decisão (falso ou vazio).
+    .not("autorizado", "is", true)
     .not("recusado", "is", true)
     .is("cancelado_em", null)
   const faltasAguardando = faltasRes.error ? null : (faltasRes.count ?? 0)

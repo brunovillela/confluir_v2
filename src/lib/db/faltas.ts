@@ -320,6 +320,7 @@ export async function registrarFalta(
   const { disponivel, config } = await lerConfigFaltas()
   if (!disponivel) return { erro: AVISO_SQL_FALTAS }
   if (!config.tipos.includes(dados.tipo)) return { erro: "Escolha o tipo de justificativa." }
+  if (opcoes.autorizarJa && opcoes.solicitanteId === dados.funcionarioId) return { erro: "Ninguém decide o próprio pedido: quem avalia é outra pessoa da gestão do Pessoal (ou o coordenador)." }
 
   // Regras de comprovação valem para o pedido do PRÓPRIO funcionário; o
   // departamento lança depois do fato e anexa quando tiver.
@@ -409,6 +410,8 @@ export async function decidirFalta(
     .maybeSingle()
   if (!f) return { erro: "Falta não encontrada (ou já cancelada)." }
   if (situacaoDaFalta(f) !== "aguardando") return { erro: "Esta falta já foi decidida." }
+  // 30/11/2026: ninguém decide a própria falta.
+  if (String(f.funcionario_id) === autorizadorId) return { erro: "Ninguém decide o próprio pedido: quem avalia é outra pessoa da gestão do Pessoal (ou o coordenador)." }
   if (!autorizar && (!motivo || motivo.trim().length < 5)) return { erro: "Diga o motivo da recusa." }
 
   const { error } = await admin

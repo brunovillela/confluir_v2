@@ -15,6 +15,7 @@ import {
   obterConfigContracheques,
 } from "@/lib/db/contracheques-ordens"
 import {
+  ehFuncionarioDaEntidade,
   naturezaRemessaContracheques,
   notificarLiberacaoPessoal,
   proximaOrdemRemessa,
@@ -213,6 +214,9 @@ export async function criarContracheque(
   const liberado = formData.get("liberado") === "on"
   if (!remessaId) return { erro: "Remessa inválida." }
   if (!funcionarioId) return { erro: "Escolha o funcionário." }
+  // 30/11/2026: só de quem tem (ou teve) vínculo com a entidade — o
+  // contracheque gera ordem de pagamento já autorizada.
+  if (!(await ehFuncionarioDaEntidade(funcionarioId))) return { erro: "Esta pessoa não é funcionária da entidade." }
 
   const remessa = await remessaAberta(remessaId)
   if ("erro" in remessa) return remessa
