@@ -17,6 +17,7 @@ import {
 import { nascimentoDe, type NascimentoUsuario } from "@/lib/nascimento"
 import { conferenciaDoMes } from "@/lib/db/plano-saude"
 import { moeda as moedaBR } from "@/lib/plano-saude"
+import { rotuloAviso, rotuloMotivo } from "@/lib/pessoal-roteiro"
 import { destinoDoZerado, type MotivoAcerto } from "@/lib/ponto-acertos"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -329,7 +330,7 @@ export async function calcularMovimento(
   // Funcionários: vínculos com a entidade (um por pessoa, o mais recente).
   const { data: vincs } = await admin
     .from("vinculos_trabalhistas")
-    .select("id, trabalhador_id, cargo, lotacao, matricula, contrato_admissao, contrato_demissao, created_at, updated_at")
+    .select("id, trabalhador_id, cargo, lotacao, matricula, contrato_admissao, contrato_demissao, desligamento_motivo, desligamento_aviso, created_at, updated_at")
     .eq("empregador_id", emp)
   const vinculos = (vincs ?? []) as Record<string, unknown>[]
   const ids = [...new Set(vinculos.map((v) => texto(v.trabalhador_id)).filter((v): v is string => Boolean(v)))]
@@ -407,7 +408,14 @@ export async function calcularMovimento(
         registradoEm: v.updated_at,
         secao: "desligamento",
         funcionarioId: f,
-        descricao: "Desligamento (último dia do contrato)",
+        // Motivo e aviso prévio do roteiro de desligamento (30/11/2026).
+        descricao: [
+          "Desligamento (último dia do contrato)",
+          rotuloMotivo(texto(v.desligamento_motivo)) && `motivo: ${rotuloMotivo(texto(v.desligamento_motivo))}`,
+          rotuloAviso(texto(v.desligamento_aviso)) && `aviso prévio: ${rotuloAviso(texto(v.desligamento_aviso))?.toLowerCase()}`,
+        ]
+          .filter(Boolean)
+          .join(" — "),
         inicio: texto(v.contrato_demissao)?.slice(0, 10) ?? null,
         fim: null,
         quantidade: null,
