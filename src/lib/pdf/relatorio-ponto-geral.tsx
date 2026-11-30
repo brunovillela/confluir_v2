@@ -3,6 +3,9 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import type { FaixasHE } from "@/lib/faixas-he"
 import { motivoAcerto } from "@/lib/ponto-acertos"
 import { custoMedioHora, hh, rotuloMesCurto, ROTULO_DIVERGENCIA, type RelatorioGeral, type TipoDivergencia } from "@/lib/ponto-relatorio-geral"
+import type { HeEmGrupos } from "@/lib/ponto-operacao"
+
+const hmMin = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`
 
 /**
  * Relatório consolidado do ponto e das horas extras em PDF (Ponto, Fase 3 —
@@ -63,7 +66,10 @@ export function RelatorioPontoGeralPDF({
   entidade,
   logoDataUri,
   geradoEm,
+  heGrupos,
 }: {
+  /** Hora extra autorizada antes, depois e não autorizada (Onda 5): por pessoa. */
+  heGrupos?: { total: HeEmGrupos; porPessoa: Record<string, HeEmGrupos>; comBase: number; registros: number }
   relatorio: RelatorioGeral
   faixas: FaixasHE
   /** "Todos os departamentos", o departamento ou a pessoa. */
@@ -177,6 +183,36 @@ export function RelatorioPontoGeralPDF({
             <Text style={s.num}>{p.divergencias || "—"}</Text>
           </View>
         ))}
+
+        {heGrupos && heGrupos.comBase > 0 && (
+          <>
+            <Text style={s.secao} minPresenceAhead={60}>Hora extra: autorizada antes, depois ou não autorizada</Text>
+            <Text style={s.nota}>
+              Antes: coberta por autorização prévia. Depois: sem autorização, com a justificativa aprovada. Não autorizada: o resto. Só
+              os espelhos com as marcações dia a dia ({heGrupos.comBase} de {heGrupos.registros}). Total: {hmMin(heGrupos.total.antesMin)} antes ·{" "}
+              {hmMin(heGrupos.total.depoisMin)} depois · {hmMin(heGrupos.total.naoMin)} não autorizada.
+            </Text>
+            <View style={s.cabeca} wrap={false}>
+              <Text style={s.rotulo}>Funcionário</Text>
+              <Text style={s.num}>Antes</Text>
+              <Text style={s.num}>Depois</Text>
+              <Text style={s.num}>Não autor.</Text>
+            </View>
+            {pessoas
+              .filter((p) => heGrupos.porPessoa[p.funcionarioId])
+              .map((p) => {
+                const g = heGrupos.porPessoa[p.funcionarioId]
+                return (
+                  <View key={`he-${p.funcionarioId}`} style={s.linha} wrap={false}>
+                    <Text style={s.rotulo}>{p.nome}</Text>
+                    <Text style={s.num}>{hmMin(g.antesMin)}</Text>
+                    <Text style={s.num}>{hmMin(g.depoisMin)}</Text>
+                    <Text style={s.num}>{hmMin(g.naoMin)}</Text>
+                  </View>
+                )
+              })}
+          </>
+        )}
 
         {comAcerto.length > 0 && (
           <>

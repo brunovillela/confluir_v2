@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, FileText } from "lucide-react"
 
 import { TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
@@ -60,7 +60,15 @@ export default async function CienciaRemessaPage({ params }: { params: Promise<{
             {nome}
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">Ciência dos espelhos</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Ciência dos espelhos</h1>
+          <Button variant="outline" asChild>
+            <a href={`/painel/pessoal/ponto/${id}/fiscalizacao`} target="_blank" rel="noopener">
+              <FileText />
+              Dossiê para fiscalização (PDF)
+            </a>
+          </Button>
+        </div>
         <p className="text-muted-foreground mt-1 text-sm">
           Cada funcionário responde ao espelho liberado no Meu perfil → Ponto: de acordo, ou contesta com o motivo. Se o espelho mudar depois, a
           ciência é pedida de novo. Só os espelhos liberados pelo sistema novo pedem ciência.
@@ -129,6 +137,7 @@ export default async function CienciaRemessaPage({ params }: { params: Promise<{
                     <TableHead>Funcionário</TableHead>
                     <TableHead>Situação</TableHead>
                     <TableHead>Última resposta</TableHead>
+                    <TableHead className="w-20" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -156,6 +165,16 @@ export default async function CienciaRemessaPage({ params }: { params: Promise<{
                         ) : (
                           "—"
                         )}
+                      </TableCell>
+                      <TableCell>
+                        <a
+                          href={`/painel/pessoal/ponto/${id}/fiscalizacao?funcionario=${e.funcionarioId}`}
+                          target="_blank"
+                          rel="noopener"
+                          className="text-xs underline underline-offset-4"
+                        >
+                          Dossiê
+                        </a>
                       </TableCell>
                     </TableRow>
                   ))}

@@ -2,6 +2,8 @@ import "server-only"
 
 import { esquemaAusente, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import { carregarBasePonto } from "@/lib/db/ponto-analise"
+import { heEmGruposDosRegistros } from "@/lib/db/ponto-operacao"
+import { HE_ZERO, somarHe, type HeEmGrupos } from "@/lib/ponto-operacao"
 import type { FaixasHE } from "@/lib/faixas-he"
 import type { FaixasAcerto, MotivoAcerto } from "@/lib/ponto-acertos"
 import { montarRelatorioGeral, type FiltroRelatorio, type ItemAcertoRelatorio, type RelatorioGeral } from "@/lib/ponto-relatorio-geral"
@@ -68,16 +70,50 @@ export type OpcoesRelatorio = {
   ultima: string | null
 }
 
+/**
+ * Hora extra em três grupos (Onda 5, 29/11/2026): autorizada antes, depois
+ * (justificativa aprovada) e não autorizada — por linha (pessoa|mês), pessoa
+ * e mês. Só entram os registros com as marcações dia a dia.
+ */
+export type HeGruposRelatorio = {
+  total: HeEmGrupos
+  porLinha: Record<string, HeEmGrupos>
+  porPessoa: Record<string, HeEmGrupos>
+  porMes: Record<string, HeEmGrupos>
+  comBase: number
+  registros: number
+}
+
 /** O relatório pelos parâmetros da URL (de, ate, departamento, funcionario). */
 export async function relatorioGeralPonto(
   sp: Record<string, string | undefined>
-): Promise<{ relatorio: RelatorioGeral; opcoes: OpcoesRelatorio; faixas: FaixasHE }> {
+): Promise<{ relatorio: RelatorioGeral; opcoes: OpcoesRelatorio; faixas: FaixasHE; heGrupos: HeGruposRelatorio }> {
   const [base, acertos] = await Promise.all([carregarBasePonto(), itensDeAcerto()])
   const funcionarios = new Map<string, string>()
   for (const r of base.registros) funcionarios.set(r.funcionarioId, r.nome)
   const comps = base.registros.map((r) => r.competencia).sort()
   const filtro = filtroDaUrl(sp, comps[comps.length - 1] ?? null)
+  const doFiltro = base.registros.filter(
+    (r) =>
+      r.competencia >= filtro.de &&
+      r.competencia <= filtro.ate &&
+      (!filtro.departamento || r.departamento.chave === filtro.departamento) &&
+      (!filtro.funcionario || r.funcionarioId === filtro.funcionario)
+  )
+  const grupos = await heEmGruposDosRegistros(doFiltro.map((r) => r.id)).catch(() => new Map<string, HeEmGrupos>())
+  const heGrupos: HeGruposRelatorio = { total: { ...HE_ZERO }, porLinha: {}, porPessoa: {}, porMes: {}, comBase: 0, registros: doFiltro.length }
+  for (const r of doFiltro) {
+    const g = grupos.get(r.id)
+    if (!g) continue
+    heGrupos.comBase++
+    const linha = `${r.funcionarioId}|${r.competencia}`
+    heGrupos.total = somarHe(heGrupos.total, g)
+    heGrupos.porLinha[linha] = somarHe(heGrupos.porLinha[linha] ?? HE_ZERO, g)
+    heGrupos.porPessoa[r.funcionarioId] = somarHe(heGrupos.porPessoa[r.funcionarioId] ?? HE_ZERO, g)
+    heGrupos.porMes[r.competencia] = somarHe(heGrupos.porMes[r.competencia] ?? HE_ZERO, g)
+  }
   return {
+    heGrupos,
     relatorio: montarRelatorioGeral(base.registros, acertos, filtro),
     faixas: base.faixas,
     opcoes: {

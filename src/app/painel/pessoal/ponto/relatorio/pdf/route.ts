@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const sessao = await getSessaoPainel()
   if (!sessao || !podeAcessar(sessao.permissoes, "pessoal_gestao")) return new Response("Sem acesso", { status: 403 })
   const sp = Object.fromEntries(new URL(request.url).searchParams) as Record<string, string>
-  const [{ relatorio, faixas, opcoes }, org] = await Promise.all([relatorioGeralPonto(sp), obterOrganizacao().catch(() => null)])
+  const [{ relatorio, faixas, opcoes, heGrupos }, org] = await Promise.all([relatorioGeralPonto(sp), obterOrganizacao().catch(() => null)])
   const { filtro } = relatorio
   const recorte = filtro.funcionario
     ? (opcoes.funcionarios.find((f) => f.id === filtro.funcionario)?.nome ?? "Funcionário")
@@ -28,6 +28,7 @@ export async function GET(request: Request) {
   const elemento = createElement(RelatorioPontoGeralPDF, {
     relatorio,
     faixas,
+    heGrupos,
     recorte,
     entidade: org?.nomeRazao ?? org?.nomeFantasia ?? "Organização",
     logoDataUri: logo,

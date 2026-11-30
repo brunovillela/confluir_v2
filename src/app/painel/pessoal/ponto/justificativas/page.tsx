@@ -14,6 +14,8 @@ import { formatarData } from "@/lib/formato"
 import { ROTULO_SITUACAO_JUSTIFICATIVA, rotuloDia } from "@/lib/ponto-ocorrencias"
 
 import { DecidirJustificativaForm, MotivosForm } from "./forms"
+import { previaDoMes } from "@/lib/db/ponto-operacao"
+import { textoMinutosHE } from "@/lib/ponto-autorizacoes"
 
 export const metadata: Metadata = { title: "Justificativas do ponto — Confluir" }
 
@@ -50,7 +52,13 @@ export default async function JustificativasPontoPage({ searchParams }: { search
     )
   }
   const ehGestao = quem.papel === "pessoal"
-  const [{ disponivel, dias, semJornada }, motivos] = await Promise.all([diasParaJustificar(quem.ids), motivosJustificativa()])
+  const [{ disponivel, dias, semJornada }, motivos, previa] = await Promise.all([
+    diasParaJustificar(quem.ids),
+    motivosJustificativa(),
+    previaDoMes(quem.ids).catch(() => ({ dias: [], registros: 0 })),
+  ])
+  // Prévia do mês aberto (Onda 5, 29/11/2026): só a gestão e o coordenador veem.
+  const naPrevia = sp.aba === "previa"
   const aba = ABAS.find((a) => a.chave === sp.aba)?.chave ?? "decidir"
   const grupos: Record<(typeof ABAS)[number]["chave"], DiaParaJustificar[]> = {
     decidir: dias.filter((d) => d.situacao === "enviada"),
@@ -122,9 +130,50 @@ export default async function JustificativasPontoPage({ searchParams }: { search
             <span className="text-muted-foreground ml-1.5 text-xs tabular-nums">{grupos[a.chave].length}</span>
           </Link>
         ))}
+        <Link
+          scroll={false}
+          href="?aba=previa"
+          className={`-mb-px border-b-2 px-3 py-2 ${naPrevia ? "border-primary font-medium" : "text-muted-foreground hover:text-foreground border-transparent"}`}
+        >
+          Prévia do mês
+          <span className="text-muted-foreground ml-1.5 text-xs tabular-nums">{previa.dias.length}</span>
+        </Link>
       </nav>
 
-      {grupos[aba].length === 0 ? (
+      {naPrevia ? (
+        <div className="grid gap-3">
+          <p className="text-muted-foreground text-sm">
+            Ocorrências dos espelhos ainda não liberados (por exemplo, o AFD importado no meio do mês). O funcionário não vê esta prévia: ele só é
+            cobrado quando o espelho é liberado. Dá para agir antes — autorizar a hora extra, conversar, corrigir uma marcação.
+          </p>
+          {previa.dias.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              {previa.registros ? "Nenhuma ocorrência nos espelhos ainda não liberados." : "Nenhum espelho não liberado com marcações nas remessas abertas."}
+            </p>
+          ) : (
+            <ul className="grid gap-2">
+              {previa.dias.map((d) => (
+                <li key={`${d.registroId}-${d.data}`} className="grid gap-1 rounded-lg border p-3 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span>
+                      <Link href={`/painel/pessoal/ponto/funcionario/${d.funcionarioId}/${d.registroId}`} className="font-medium hover:underline">
+                        {d.nome}
+                      </Link>{" "}
+                      <span className="text-muted-foreground">· {rotuloDia(d.data)} · {d.remessa}</span>
+                    </span>
+                    {d.heMin > 0 && <Badge variant={d.autorizacaoId ? "secondary" : "outline"}>{textoMinutosHE(d.heMin)} de hora extra{d.autorizacaoId ? " (autorizada)" : ""}</Badge>}
+                  </div>
+                  <ul className="text-muted-foreground list-disc pl-5 text-xs">
+                    {d.itens.map((i, k) => (
+                      <li key={k}>{i.texto}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : grupos[aba].length === 0 ? (
         <p className="text-muted-foreground text-sm">Nada aqui.</p>
       ) : (
         <ul className="grid gap-3">

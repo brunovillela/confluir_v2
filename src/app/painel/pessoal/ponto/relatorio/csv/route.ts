@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const sessao = await getSessaoPainel()
   if (!sessao || !podeAcessar(sessao.permissoes, "pessoal_gestao")) return new Response("Sem acesso", { status: 403 })
   const sp = Object.fromEntries(new URL(request.url).searchParams) as Record<string, string>
-  const { relatorio, faixas } = await relatorioGeralPonto(sp)
+  const { relatorio, faixas, heGrupos } = await relatorioGeralPonto(sp)
   const { filtro, linhas, divergencias } = relatorio
 
   const cel = (v: unknown) => {
@@ -33,7 +33,8 @@ export async function GET(request: Request) {
     }
     cab.push(`Valor pago ${faixas[pct]} (R$)`)
   }
-  cab.push("Horas pagas", "Divergências")
+  cab.push("Horas pagas", "HE autorizada antes (HH:MM)", "HE autorizada depois (HH:MM)", "HE não autorizada (HH:MM)", "Divergências")
+  const hmMin = (m: number | undefined) => (m === undefined ? "" : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`)
   const divDe = new Map<string, string[]>()
   for (const d of divergencias) {
     const k = `${d.funcionarioId}|${d.competencia}`
@@ -55,6 +56,9 @@ export async function GET(request: Request) {
       ...par(r.remanescente100),
       dinheiro(r.valor100),
       r.pagas70 + r.pagas100 > 0 ? (r.pagasDoContracheque ? "do contracheque" : "digitadas") : "",
+      hmMin(heGrupos.porLinha[`${r.funcionarioId}|${r.competencia}`]?.antesMin),
+      hmMin(heGrupos.porLinha[`${r.funcionarioId}|${r.competencia}`]?.depoisMin),
+      hmMin(heGrupos.porLinha[`${r.funcionarioId}|${r.competencia}`]?.naoMin),
       (divDe.get(`${r.funcionarioId}|${r.competencia}`) ?? []).join(" | "),
     ]
       .map(cel)

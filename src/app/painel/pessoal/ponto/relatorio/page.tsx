@@ -22,6 +22,7 @@ const SELECT =
   "border-input bg-background text-foreground h-9 rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 const h = (v: number) => hhmm(v)
 const r$ = (v: number) => formatarMoeda(v)
+const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`
 
 /**
  * Relatório consolidado do ponto e das horas extras (Ponto, Fase 3 —
@@ -32,7 +33,7 @@ const r$ = (v: number) => formatarMoeda(v)
 export default async function RelatorioPontoPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requirePermissao("pessoal_gestao")
   const sp = await searchParams
-  const { relatorio, opcoes, faixas } = await relatorioGeralPonto(sp)
+  const { relatorio, opcoes, faixas, heGrupos } = await relatorioGeralPonto(sp)
   const { filtro, totais, meses, pessoas, divergencias, usaValor } = relatorio
   const q = new URLSearchParams({ de: filtro.de, ate: filtro.ate })
   if (filtro.departamento) q.set("departamento", filtro.departamento)
@@ -260,6 +261,55 @@ export default async function RelatorioPontoPage({ searchParams }: { searchParam
           </p>
         </CardContent>
       </Card>
+
+      {heGrupos.comBase > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Hora extra: autorizada antes, depois ou não autorizada</CardTitle>
+            <CardDescription>
+              Antes: coberta por autorização prévia. Depois: sem autorização, com a justificativa aprovada. Não autorizada: o resto. Só os
+              espelhos com as marcações dia a dia ({heGrupos.comBase} de {heGrupos.registros}).{" "}
+              <Link href={`/painel/pessoal/ponto/operacao?${q}`} className="underline underline-offset-4">
+                Ver na Operação do ponto
+              </Link>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            <section className="grid gap-3 sm:grid-cols-3">
+              <TileIndicador rotulo="Autorizada antes" valor={hm(heGrupos.total.antesMin)} />
+              <TileIndicador rotulo="Autorizada depois" valor={hm(heGrupos.total.depoisMin)} />
+              <TileIndicador rotulo="Não autorizada" valor={hm(heGrupos.total.naoMin)} />
+            </section>
+            <div className="overflow-x-auto rounded-lg border">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50">
+                    <TableHead>Funcionário</TableHead>
+                    <TableHead className="text-right">Antes</TableHead>
+                    <TableHead className="text-right">Depois</TableHead>
+                    <TableHead className="text-right">Não autorizada</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pessoas
+                    .filter((p) => heGrupos.porPessoa[p.funcionarioId])
+                    .map((p) => {
+                      const g = heGrupos.porPessoa[p.funcionarioId]
+                      return (
+                        <TableRow key={p.funcionarioId}>
+                          <TableCell>{p.nome}</TableCell>
+                          <TableCell className="text-right tabular-nums">{hm(g.antesMin)}</TableCell>
+                          <TableCell className="text-right tabular-nums">{hm(g.depoisMin)}</TableCell>
+                          <TableCell className={`text-right tabular-nums ${g.naoMin ? "text-warning-fg" : ""}`}>{hm(g.naoMin)}</TableCell>
+                        </TableRow>
+                      )
+                    })}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <section id="divergencias" className="grid gap-2">
         <h2 className="text-base font-semibold">Divergências</h2>
