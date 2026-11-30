@@ -427,7 +427,7 @@ async function cascataSePedida(formData: FormData, remessaId: string, funcionari
   try {
     const r = await recalcularPosteriores(remessaId, funcionarioId)
     revalidatePath("/painel/pessoal/ponto", "layout")
-    return `&recalculadas=${encodeURIComponent(r.recalculadas.join("|"))}${r.paradaEm ? `&parada=${encodeURIComponent(r.paradaEm)}` : ""}`
+    return `&recalculadas=${encodeURIComponent(r.recalculadas.join("|"))}${r.paradaEm ? `&parada=${encodeURIComponent(r.paradaEm)}` : ""}${r.paradaNoAcerto ? `&parada_acerto=${r.paradaNoAcerto}` : ""}`
   } catch (e) {
     return `&erro_cascata=${encodeURIComponent((e as Error).message)}`
   }

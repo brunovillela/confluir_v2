@@ -85,7 +85,7 @@ export default async function NovoAcertoPage({ searchParams }: { searchParams: P
             {pessoas.length === 0 ? (
               <p className="text-muted-foreground text-sm">Ninguém com registro de ponto até este mês.</p>
             ) : (
-              <NovoAcertoForm competencia={competencia} pessoas={pessoas} faixas={config.faixas} motivo={config.motivo} rotulos={rotulos} />
+              <NovoAcertoForm key={competencia} competencia={competencia} pessoas={pessoas} faixas={config.faixas} motivo={config.motivo} rotulos={rotulos} />
             )}
           </CardContent>
         </Card>

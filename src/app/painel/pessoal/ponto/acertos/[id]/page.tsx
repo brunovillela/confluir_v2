@@ -34,6 +34,11 @@ export default async function AcertoPage({
   if (!det) notFound()
   const { acerto: a, itens } = det
   const destino = (v: number | null) => (v === null ? "nenhum" : destinoDoZerado(v, a.motivo))
+  // Ajuste feito depois do acerto num mês até ele: o zerado fica como foi registrado,
+  // mas o saldo do fechamento mudou (29/11/2026).
+  const difere = (registrado: number | null, agora: number | null | undefined) =>
+    registrado !== null && agora !== null && agora !== undefined && Math.abs(agora - registrado) >= 0.01
+  const divergentes = itens.filter((i) => difere(i.saldo70, i.agora70) || difere(i.saldo100, i.agora100))
 
   return (
     <>
@@ -62,6 +67,15 @@ export default async function AcertoPage({
           <AlertDescription>{sp.avisos}</AlertDescription>
         </Alert>
       )}
+      {divergentes.length > 0 && (
+        <Alert variant="warning">
+          <AlertDescription>
+            {divergentes.length} pessoa(s) tiveram o ponto ajustado depois deste acerto, num mês até ele: o saldo do fechamento mudou, mas o
+            valor zerado ficou como foi registrado (os meses depois do acerto não mudam). Veja a coluna &quot;Saldo hoje&quot;. Para refazer o
+            zerado, desfaça o acerto e lance de novo.
+          </AlertDescription>
+        </Alert>
+      )}
       {a.observacao && (
         <Alert>
           <AlertDescription>{a.observacao}</AlertDescription>
@@ -85,6 +99,7 @@ export default async function AcertoPage({
                 <th className="py-1.5 pr-3 font-medium">Na folha</th>
                 <th className="py-1.5 pr-3 text-right font-medium">Zerado {faixas["100"]}</th>
                 <th className="py-1.5 font-medium">Na folha</th>
+                {divergentes.length > 0 && <th className="py-1.5 pl-3 font-medium">Saldo hoje</th>}
               </tr>
             </thead>
             <tbody>
@@ -103,6 +118,13 @@ export default async function AcertoPage({
                   <td className="py-1.5">
                     {destino(i.saldo100) !== "nenhum" && <Badge variant="outline">{DESTINO[destino(i.saldo100)]}</Badge>}
                   </td>
+                  {divergentes.length > 0 && (
+                    <td className="text-warning-fg py-1.5 pl-3 text-xs">
+                      {difere(i.saldo70, i.agora70) || difere(i.saldo100, i.agora100)
+                        ? `${hhmm(i.agora70 ?? 0)} · ${hhmm(i.agora100 ?? 0)} (ajustado depois)`
+                        : ""}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

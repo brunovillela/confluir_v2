@@ -85,6 +85,8 @@ export default async function RemessaPontoPage({
     /** Remessas posteriores recalculadas ao salvar ou excluir (nomes separados por |). */
     recalculadas?: string
     parada?: string
+    /** Competência do acerto do banco em que o recálculo parou. */
+    parada_acerto?: string
     erro_cascata?: string
     /** Nome da remessa para onde um registro foi transferido. */
     transferido?: string
@@ -190,6 +192,8 @@ export default async function RemessaPontoPage({
                   ? ` Saldos recalculados nas remessas posteriores: ${recalculadas.split("|").join(", ")}.`
                   : " Nenhuma remessa posterior foi recalculada.")}
               {parada && ` ${parada} está finalizada: ela e as seguintes ficaram como estavam.`}
+              {paramsBusca.parada_acerto &&
+                ` O recálculo parou no acerto do banco de ${paramsBusca.parada_acerto.slice(5, 7)}/${paramsBusca.parada_acerto.slice(0, 4)}: os meses depois dele começam do zero e não mudam (o valor zerado fica como foi registrado).`}
             </AlertDescription>
           </Alert>
         )}

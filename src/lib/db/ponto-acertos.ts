@@ -46,7 +46,15 @@ export type AcertoResumo = {
   negativo: number
 }
 
-export type ItemAcerto = { funcionarioId: string; nome: string; saldo70: number | null; saldo100: number | null }
+export type ItemAcerto = {
+  funcionarioId: string
+  nome: string
+  saldo70: number | null
+  saldo100: number | null
+  /** Saldo no fechamento do mês HOJE (depois de ajustes feitos depois do acerto); null = não calculado. */
+  agora70?: number | null
+  agora100?: number | null
+}
 
 function resumoDe(a: Linha, itens: Linha[], nomes: Map<string, string>): AcertoResumo {
   let positivo = 0
@@ -102,6 +110,21 @@ export async function obterAcerto(id: string): Promise<{ acerto: AcertoResumo; i
   const { data: its } = await admin.from("pessoal_ponto_acerto_itens").select("funcionario_id, saldo_70, saldo_100").eq("acerto_id", id)
   const itens = (its ?? []) as Linha[]
   const nomes = await nomesDosUsuarios([...itens.map((i) => String(i.funcionario_id)), ...(a.criado_por ? [String(a.criado_por)] : [])])
+  // Ajuste depois do acerto num mês até ele (29/11/2026): o zerado fica como foi,
+  // mas o saldo no fechamento muda — a diferença aparece na página.
+  const competencia = String(a.competencia)
+  const base = await carregarBasePonto().catch(() => null)
+  const agoraDe = new Map<string, { s70: number; s100: number }>()
+  if (base) {
+    for (const i of itens) {
+      const f = String(i.funcionario_id)
+      const regs = base.registros
+        .filter((r) => r.funcionarioId === f)
+        .map((r) => ({ competencia: r.competencia, remessaId: r.remessaId, saldo70: r.saldo70, saldo100: r.saldo100 }))
+      const s = saldoNoFechamento(regs, (base.acertos?.get(f) ?? []).filter((x) => x.competencia !== competencia), competencia)
+      agoraDe.set(f, { s70: Math.round(s.saldo70 * 100) / 100, s100: Math.round(s.saldo100 * 100) / 100 })
+    }
+  }
   return {
     acerto: resumoDe(a, itens, nomes),
     itens: itens
@@ -110,6 +133,8 @@ export async function obterAcerto(id: string): Promise<{ acerto: AcertoResumo; i
         nome: nomes.get(String(i.funcionario_id)) ?? "(sem nome)",
         saldo70: n(i.saldo_70),
         saldo100: n(i.saldo_100),
+        agora70: agoraDe.get(String(i.funcionario_id))?.s70 ?? null,
+        agora100: agoraDe.get(String(i.funcionario_id))?.s100 ?? null,
       }))
       .sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR")),
   }
@@ -189,7 +214,8 @@ async function recalcularDoAcerto(
     .filter((r) => r.funcionarioId === funcionarioId && r.competencia <= competencia)
     .sort((a, b) => b.competencia.localeCompare(a.competencia))[0]
   if (!reg) return null
-  const r = await recalcularPosteriores(reg.remessaId, funcionarioId)
+  // Lançar ou desfazer o acerto muda os meses depois dele: atravessa.
+  const r = await recalcularPosteriores(reg.remessaId, funcionarioId, { atravessarAcertos: true })
   return r.paradaEm
 }
 

@@ -116,8 +116,9 @@ export function NovoAcertoForm({
       <Retorno estado={estado} />
       <input type="hidden" name="competencia" value={competencia} />
       <input type="hidden" name="elegiveis" value={elegiveis.length} />
-      {[...marcados].map((id) => (
-        <input key={id} type="hidden" name="funcionario" value={id} />
+      {/* Só quem pode entrar neste mês (a marcação de outro mês não vai junto). */}
+      {elegiveis.filter((p) => marcados.has(p.funcionarioId)).map((p) => (
+        <input key={p.funcionarioId} type="hidden" name="funcionario" value={p.funcionarioId} />
       ))}
 
       <div className="grid gap-2">

@@ -23,6 +23,13 @@ import { tenantAtual } from "@/lib/tenant"
  *
  * Marco de acerto (27/11/2026, lib/ponto-acertos): um acerto entre o registro
  * anterior e a remessa zera o saldo anterior dela nas faixas do acerto.
+ *
+ * O ajuste PARA no acerto (29/11/2026, pedido do usuário): o acerto zera o
+ * banco, então um ajuste num mês até o acerto não mexe nos meses depois dele
+ * (que começam do zero) — a cadeia para no primeiro acerto que zera as duas
+ * faixas. O valor zerado registrado fica como foi; a página do acerto mostra
+ * a diferença. Só lançar ou desfazer o próprio acerto atravessa
+ * (atravessarAcertos).
  */
 
 type RemessaCadeia = { id: string; competencia: string; nome: string; finalizada: boolean }
@@ -74,14 +81,23 @@ export async function posterioresPorFuncionario(remessaId: string): Promise<Reco
   )
 }
 
-export type ResultadoCascata = { recalculadas: string[]; paradaEm: string | null }
+export type ResultadoCascata = {
+  recalculadas: string[]
+  paradaEm: string | null
+  /** Competência do acerto em que a cadeia parou (o ajuste não passa do acerto). */
+  paradaNoAcerto?: string | null
+}
 
 /**
  * Refaz o saldo anterior e o remanescente do funcionário nas remessas depois
  * desta, em ordem, até a primeira finalizada. Serve à edição, à inclusão e à
  * exclusão do registro desta remessa.
  */
-export async function recalcularPosteriores(remessaId: string, funcionarioId: string): Promise<ResultadoCascata> {
+export async function recalcularPosteriores(
+  remessaId: string,
+  funcionarioId: string,
+  opcoes: { atravessarAcertos?: boolean } = {}
+): Promise<ResultadoCascata> {
   const remessas = await remessasDoTenant()
   const atual = remessas.find((r) => r.id === remessaId)
   if (!atual) return { recalculadas: [], paradaEm: null }
@@ -113,6 +129,10 @@ export async function recalcularPosteriores(remessaId: string, funcionarioId: st
     if (!reg) continue
     if (rem.finalizada) return { recalculadas, paradaEm: rem.nome }
     const zerado = zeradoEntre(acertos, anterior, rem.competencia)
+    // Acerto que zera as duas faixas: daqui em diante nada muda — o ajuste para nele.
+    if (zerado.faixa1 && zerado.faixa2 && !opcoes.atravessarAcertos) {
+      return { recalculadas, paradaEm: null, paradaNoAcerto: zerado.acerto?.competencia ?? null }
+    }
     if (zerado.faixa1) saldo70 = 0
     if (zerado.faixa2) saldo100 = 0
     anterior = rem.competencia

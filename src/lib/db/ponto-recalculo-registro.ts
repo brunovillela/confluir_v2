@@ -100,6 +100,7 @@ export async function recalcularRegistroPelasMarcacoes(registroId: string, casca
       const c = await recalcularPosteriores(remessaId, String(reg.funcionario_id))
       if (c.recalculadas.length) extra += ` Saldo refeito em ${c.recalculadas.join(", ")}.`
       if (c.paradaEm) extra += ` Parou em ${c.paradaEm}, que está finalizada.`
+      if (c.paradaNoAcerto) extra += ` Parou no acerto do banco de ${c.paradaNoAcerto.slice(5, 7)}/${c.paradaNoAcerto.slice(0, 4)}: os meses depois dele começam do zero e não mudam (o valor zerado fica como foi registrado).`
     } catch (e) {
       extra = ` As remessas seguintes não foram refeitas: ${(e as Error).message}`
     }
