@@ -63,6 +63,21 @@ async function mapaIdentificadores(): Promise<Map<string, string>> {
   return mapa
 }
 
+/** O arquivo tem período que cruza o mês da remessa? */
+async function arquivoCobreARemessa(arquivoId: string, competencia: string | null): Promise<boolean> {
+  if (!competencia) return false
+  const { admin, emp } = await ctx()
+  const { data } = await admin
+    .from("pessoal_ponto_afd_arquivos")
+    .select("id")
+    .eq("emp_proprietaria_id", emp)
+    .eq("id", arquivoId)
+    .lte("periodo_inicio", ultimoDia(competencia))
+    .gte("periodo_fim", `${competencia}-01`)
+    .maybeSingle()
+  return Boolean(data)
+}
+
 // ── Importar ────────────────────────────────────────────────────────────────
 
 export async function importarAfd(
@@ -89,7 +104,15 @@ export async function importarAfd(
   }
   const hash = createHash("sha256").update(bytes).digest("hex")
   const { data: ja } = await admin.from("pessoal_ponto_afd_arquivos").select("id, created_at, remessa_id").eq("emp_proprietaria_id", emp).eq("hash", hash).maybeSingle()
-  if (ja) return { erro: `Este arquivo já foi importado em ${new Date(String(ja.created_at)).toLocaleDateString("pt-BR")}.` }
+  if (ja) {
+    // Vários meses num arquivo (30/11/2026): o mesmo AFD serve a todas as
+    // remessas cujo mês ele cobre — não precisa (nem pode) entrar de novo.
+    const ok = await arquivoCobreARemessa(String(ja.id), remessa.competencia)
+    const quando = new Date(String(ja.created_at)).toLocaleDateString("pt-BR")
+    return ok
+      ? { ok: `Este arquivo já foi importado em ${quando} e cobre o mês desta remessa: as batidas do mês já estão aqui.` }
+      : { erro: `Este arquivo já foi importado em ${quando} e não cobre o mês desta remessa.` }
+  }
 
   const { data: arq, error } = await admin
     .from("pessoal_ponto_afd_arquivos")
@@ -154,6 +177,8 @@ export type ArquivoAfd = {
   semIdentificador: { data: string; hora: string }[]
   importadoEm: string
   aplicadoEm: string | null
+  /** Importado noutra remessa (arquivo de vários meses): o nome dela. */
+  importadoNaRemessa: string | null
 }
 
 export type PessoaAfd = {
@@ -182,32 +207,40 @@ export type SituacaoAfd = {
 
 type BatidaLinha = { identificador: string; tipo_identificador: string; funcionario_id: string | null; data: string; hora: string; rep: string | null }
 
-async function batidasDaRemessa(arquivoIds: string[], competencia: string): Promise<{ doMes: BatidaLinha[]; fora: number }> {
-  if (!arquivoIds.length) return { doMes: [], fora: 0 }
+/** Batidas dos arquivos entre de e ate (o arquivo pode cobrir vários meses: lê só o trecho). */
+async function batidasDoPeriodo(arquivoIds: string[], de: string, ate: string): Promise<BatidaLinha[]> {
+  if (!arquivoIds.length) return []
   const { admin, emp } = await ctx()
-  const todas = await lerEmLotes<BatidaLinha>((de, ate) =>
+  return lerEmLotes<BatidaLinha>((i, f) =>
     admin
       .from("pessoal_ponto_batidas")
       .select("id, identificador, tipo_identificador, funcionario_id, data, hora, rep")
       .eq("emp_proprietaria_id", emp)
       .in("arquivo_id", arquivoIds)
+      .gte("data", de)
+      .lte("data", ate)
       .order("id")
-      .range(de, ate)
+      .range(i, f)
   )
-  const doMes = todas.filter((b) => String(b.data).startsWith(competencia))
-  return { doMes, fora: todas.length - doMes.length }
 }
+
+const somarUmDia = (iso: string) => new Date(Date.parse(`${iso}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
 
 export async function situacaoAfdDaRemessa(remessaId: string): Promise<SituacaoAfd> {
   const remessa = await remessaDaEntidade(remessaId)
   const vazio: SituacaoAfd = { disponivel: true, remessa, arquivos: [], pessoas: [], desconhecidos: [], foraDoMes: 0 }
   if (!remessa) return vazio
   const { admin, emp } = await ctx()
+  // Os importados nesta remessa e os de outra que cobrem o mês dela (arquivo de vários meses).
+  const campos = "id, nome_arquivo, rep, layout, periodo_inicio, periodo_fim, gerado_em, total_batidas, sem_identificador, created_at, aplicado_em, remessa_id"
+  const filtro = remessa.competencia
+    ? `remessa_id.eq.${remessaId},and(periodo_inicio.lte.${ultimoDia(remessa.competencia)},periodo_fim.gte.${remessa.competencia}-01)`
+    : `remessa_id.eq.${remessaId}`
   const { data, error } = await admin
     .from("pessoal_ponto_afd_arquivos")
-    .select("id, nome_arquivo, rep, layout, periodo_inicio, periodo_fim, gerado_em, total_batidas, sem_identificador, created_at, aplicado_em")
+    .select(campos)
     .eq("emp_proprietaria_id", emp)
-    .eq("remessa_id", remessaId)
+    .or(filtro)
     .order("created_at")
   if (error) return { ...vazio, disponivel: !esquemaAusente(error) }
   const arquivos: ArquivoAfd[] = (data ?? []).map((a) => ({
@@ -221,10 +254,19 @@ export async function situacaoAfdDaRemessa(remessaId: string): Promise<SituacaoA
     totalBatidas: Number(a.total_batidas ?? 0),
     semIdentificador: Array.isArray(a.sem_identificador) ? (a.sem_identificador as { data: string; hora: string }[]) : [],
     importadoEm: String(a.created_at),
-    aplicadoEm: texto(a.aplicado_em),
+    // aplicado_em é do arquivo: noutra remessa, o "aplicado" seria o de lá.
+    aplicadoEm: String(a.remessa_id) === remessaId ? texto(a.aplicado_em) : null,
+    importadoNaRemessa: String(a.remessa_id) === remessaId ? null : String(a.remessa_id ?? ""),
   }))
+  const outras = [...new Set(arquivos.map((a) => a.importadoNaRemessa).filter((x): x is string => Boolean(x)))]
+  if (outras.length) {
+    const { data: rs } = await admin.from("pessoal_registro_ponto_remessas").select("id, nome_remessa").eq("emp_proprietaria_id", emp).in("id", outras)
+    const nomeDe = new Map((rs ?? []).map((r) => [String(r.id), texto(r.nome_remessa) ?? "outra remessa"]))
+    for (const a of arquivos) if (a.importadoNaRemessa) a.importadoNaRemessa = nomeDe.get(a.importadoNaRemessa) ?? "outra remessa"
+  }
   if (!remessa.competencia || !arquivos.length) return { ...vazio, arquivos }
-  const { doMes, fora } = await batidasDaRemessa(arquivos.map((a) => a.id), remessa.competencia)
+  const doMes = await batidasDoPeriodo(arquivos.map((a) => a.id), `${remessa.competencia}-01`, ultimoDia(remessa.competencia))
+  const fora = Math.max(0, arquivos.reduce((n, a) => n + a.totalBatidas, 0) - doMes.length)
 
   const porPessoa = new Map<string, BatidaLinha[]>()
   const desconhecidos = new Map<string, DesconhecidoAfd>()
@@ -317,7 +359,8 @@ export async function aplicarAfdNaRemessa(
   const fins = situacao.arquivos.map((a) => a.periodoFim).filter((x): x is string => Boolean(x))
   const de = inicios.length ? [inicioMes, inicios.sort()[0]].sort()[1] : inicioMes
   const ate = fins.length ? [fimMes, fins.sort().reverse()[0]].sort()[0] : fimMes
-  const { doMes } = await batidasDaRemessa(situacao.arquivos.map((a) => a.id), remessa.competencia)
+  // Até o dia seguinte: o turno que vira o último dia do mês fecha com a batida de lá.
+  const doMes = await batidasDoPeriodo(situacao.arquivos.map((a) => a.id), de, somarUmDia(ate))
   const ids = situacao.pessoas.map((p) => p.funcionarioId)
   const [afastamentos, feriados, { data: regs }] = await Promise.all([
     afastamentosDoPeriodo(ids, { de, ate }).catch(() => new Map<string, Map<string, string>>()),
@@ -371,7 +414,9 @@ export async function aplicarAfdNaRemessa(
       else recalculados++
     }
   }
-  await admin.from("pessoal_ponto_afd_arquivos").update({ aplicado_em: agora }).in("id", situacao.arquivos.map((a) => a.id))
+  // Só os importados nesta remessa: o de vários meses guarda o "aplicado" da remessa em que entrou.
+  const daqui = situacao.arquivos.filter((a) => !a.importadoNaRemessa).map((a) => a.id)
+  if (daqui.length) await admin.from("pessoal_ponto_afd_arquivos").update({ aplicado_em: agora }).in("id", daqui)
   const partes = [`${criados} registro(s) criado(s)`, `${atualizados} atualizado(s)`]
   if (recalcular) partes.push(`${recalculados} com as horas recalculadas`)
   return { ok: `Marcações de ${de.split("-").reverse().join("/")} a ${ate.split("-").reverse().join("/")} aplicadas: ${partes.join(", ")}.`, avisos }

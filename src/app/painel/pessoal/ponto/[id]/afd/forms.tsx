@@ -35,7 +35,7 @@ export function ImportarAfdForm({ remessaId }: { remessaId: string }) {
       <Retorno estado={estado} />
       <input type="hidden" name="remessa_id" value={remessaId} />
       <input type="file" name="arquivo" accept=".txt,text/plain" multiple required className="text-sm" />
-      <span className="text-muted-foreground text-xs">Um arquivo por relógio (dá para escolher vários de uma vez). O mesmo arquivo não entra duas vezes.</span>
+      <span className="text-muted-foreground text-xs">Um arquivo por relógio (dá para escolher vários de uma vez). O mesmo arquivo não entra duas vezes: o que cobre vários meses vale em cada remessa desses meses.</span>
       <div>
         <Button type="submit" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Upload />}

@@ -77,7 +77,8 @@ export default async function AfdRemessaPage({ params }: { params: Promise<{ id:
           <CardTitle className="text-base">1. Importar</CardTitle>
           <CardDescription>
             No Secullum: Manutenções → Exportação de Dados → Batidas no layout AFD, ou o AFD tirado pela porta fiscal do relógio
-            (com pendrive). O período deve cobrir o mês da remessa.
+            (com pendrive). O período deve cobrir o mês da remessa; se cobrir vários meses, o mesmo arquivo já aparece nas remessas
+            dos outros meses, sem importar de novo.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
@@ -110,7 +111,10 @@ export default async function AfdRemessaPage({ params }: { params: Promise<{ id:
                         {a.totalBatidas}
                         {a.semIdentificador.length > 0 && <div className="text-warning-fg text-xs">+{a.semIdentificador.length} sem PIS</div>}
                       </TableCell>
-                      <TableCell className="text-sm">{formatarData(a.importadoEm)}</TableCell>
+                      <TableCell className="text-sm">
+                        {formatarData(a.importadoEm)}
+                        {a.importadoNaRemessa && <div className="text-muted-foreground text-xs">na remessa {a.importadoNaRemessa}</div>}
+                      </TableCell>
                       <TableCell className="text-sm">{a.aplicadoEm ? formatarDataHora(a.aplicadoEm) : "—"}</TableCell>
                     </TableRow>
                   ))}
