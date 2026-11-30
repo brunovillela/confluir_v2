@@ -95,7 +95,11 @@ export async function desfazerAction(_prev: EstadoForm, fd: FormData): Promise<E
   const r = await desfazerConciliacao(campo(fd, "lancamento_id"))
   if (r.erro) return { erro: r.erro }
   revalidar()
-  return { ok: "Voltou para pendente." }
+  const desfeito = [
+    r.depositoApagado && "o depósito da fonte criado por ele foi apagado",
+    r.cobrancaReaberta && "a cobrança Pix que ele pagou voltou a aberta, sem o recebimento",
+  ].filter(Boolean)
+  return { ok: `Voltou para pendente${desfeito.length ? `; ${desfeito.join(" e ")}` : ""}.` }
 }
 
 export async function excluirExtratoAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {

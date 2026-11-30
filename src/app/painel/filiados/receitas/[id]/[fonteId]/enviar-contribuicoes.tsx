@@ -163,10 +163,14 @@ export function EnviarContribuicoes({
               </a>
             </Button>
           </div>
-          {massa.erro && (
-            <Alert variant="destructive">
-              <AlertDescription>{massa.erro}</AlertDescription>
-            </Alert>
+          {massa.jaLancado ? (
+            <EscolhaJaLancado texto={massa.erro ?? ""} pendente={massaPendente} />
+          ) : (
+            massa.erro && (
+              <Alert variant="destructive">
+                <AlertDescription>{massa.erro}</AlertDescription>
+              </Alert>
+            )
           )}
           {massa.resultado && (
             <div className="grid gap-2 rounded-lg border p-3 text-sm">
@@ -178,6 +182,9 @@ export function EnviarContribuicoes({
                 encontrado{massa.resultado.naoEncontrados === 1 ? "" : "s"} ·{" "}
                 {massa.resultado.erros.length} linha
                 {massa.resultado.erros.length === 1 ? "" : "s"} com erro
+                {massa.resultado.substituidos
+                  ? ` · ${massa.resultado.substituidos.toLocaleString("pt-BR")} lançamento(s) da relação anterior substituído(s)`
+                  : ""}
               </p>
               {massa.resultado.erros.length > 0 && (
                 <ul className="text-muted-foreground grid max-h-40 gap-0.5 overflow-y-auto text-xs">
@@ -299,5 +306,28 @@ export function EnviarContribuicoes({
       </>
       )}
     </div>
+  )
+}
+
+/**
+ * A fonte (ou o grupo) já tem lançamentos na remessa: o envio volta com a
+ * pergunta, e o arquivo continua escolhido — cada botão reenvia o formulário
+ * com a escolha (modo_existente).
+ */
+export function EscolhaJaLancado({ texto, pendente }: { texto: string; pendente: boolean }) {
+  return (
+    <Alert className="border-warning/40">
+      <AlertDescription className="grid gap-2">
+        <p>{texto}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" name="modo_existente" value="substituir" size="sm" disabled={pendente}>
+            Substituir a relação anterior
+          </Button>
+          <Button type="submit" name="modo_existente" value="somar" size="sm" variant="outline" disabled={pendente}>
+            Somar aos lançamentos
+          </Button>
+        </div>
+      </AlertDescription>
+    </Alert>
   )
 }

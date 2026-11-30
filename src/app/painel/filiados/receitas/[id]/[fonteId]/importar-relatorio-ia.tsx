@@ -47,24 +47,31 @@ export function ImportarRelatorioIa({
   const envio = useEnvioFormulario(extrairAction, estado)
   const [confirmando, setConfirmando] = useState(false)
   const [erroConfirm, setErroConfirm] = useState<string | null>(null)
+  // A fonte já tem lançamentos nesta remessa: a escolha (substituir ou somar).
+  const [jaLancado, setJaLancado] = useState(false)
   const [resultado, setResultado] = useState<{
     identificados: number
     naoEncontrados: number
+    repetidas?: number
+    substituidos?: number
   } | null>(null)
 
-  async function confirmar() {
+  async function confirmar(modo?: "substituir" | "somar") {
     if (!estado.itens) return
     setConfirmando(true)
     setErroConfirm(null)
-    const r = await registrarContribuicoesIa(remessaId, fonteId, estado.itens, forma, grupoId)
+    const r = await registrarContribuicoesIa(remessaId, fonteId, estado.itens, forma, grupoId, modo)
     setConfirmando(false)
     if (r.erro) {
       setErroConfirm(r.erro)
+      setJaLancado(Boolean(r.jaLancado))
       return
     }
     setResultado({
       identificados: r.identificados ?? 0,
       naoEncontrados: r.naoEncontrados ?? 0,
+      repetidas: r.repetidas,
+      substituidos: r.substituidos,
     })
   }
 
@@ -77,8 +84,10 @@ export function ImportarRelatorioIa({
             {resultado.identificados.toLocaleString("pt-BR")} identificada
             {resultado.identificados === 1 ? "" : "s"} ·{" "}
             {resultado.naoEncontrados.toLocaleString("pt-BR")} não encontrada
-            {resultado.naoEncontrados === 1 ? "" : "s"} no cadastro. Recarregue a
-            página para ver a relação atualizada.
+            {resultado.naoEncontrados === 1 ? "" : "s"} no cadastro
+            {resultado.repetidas ? ` · ${resultado.repetidas} linha(s) repetida(s) não lançada(s)` : ""}
+            {resultado.substituidos ? ` · ${resultado.substituidos} lançamento(s) da relação anterior substituído(s)` : ""}.
+            Recarregue a página para ver a relação atualizada.
           </p>
         </AlertDescription>
       </Alert>
@@ -181,14 +190,29 @@ export function ImportarRelatorioIa({
           )}
         </div>
 
-        {erroConfirm && (
-          <Alert variant="destructive">
-            <AlertDescription>{erroConfirm}</AlertDescription>
-          </Alert>
-        )}
+        {erroConfirm &&
+          (jaLancado ? (
+            <Alert className="border-warning/40">
+              <AlertDescription className="grid gap-2">
+                <p>{erroConfirm}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => confirmar("substituir")} disabled={confirmando}>
+                    Substituir a relação anterior
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => confirmar("somar")} disabled={confirmando}>
+                    Somar aos lançamentos
+                  </Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <Alert variant="destructive">
+              <AlertDescription>{erroConfirm}</AlertDescription>
+            </Alert>
+          ))}
 
         <div className="flex flex-wrap gap-2">
-          <Button onClick={confirmar} disabled={confirmando}>
+          <Button onClick={() => confirmar()} disabled={confirmando}>
             {confirmando ? <Loader2 className="animate-spin" /> : <Save />}
             {confirmando
               ? "Registrando…"

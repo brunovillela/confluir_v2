@@ -13,6 +13,7 @@ import { type ContextoEmail } from "@/lib/email"
 import { formatarMoeda } from "@/lib/formato"
 import { gerarBrCodePix, txidValido } from "@/lib/pix-brcode"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { invalidarCacheRemessa } from "@/lib/db/receitas"
 import { tenantAtual } from "@/lib/tenant"
 
 /**
@@ -393,26 +394,25 @@ export async function baixarCobranca(p: {
     .eq("id", String(c.filiacao_id))
     .eq("emp_proprietaria_id", tenantId)
     .maybeSingle()
-  const { data: lanc, error } = await client
-    .from("filiacao_recebe")
-    .insert({
-      emp_proprietaria_id: tenantId,
-      remessa_id: remessaId,
-      filiado_id: String(c.filiacao_id),
-      cpf: cpfConfiavel(texto(filiado?.cpf)) ?? texto(c.cpf),
-      matricula_sindical: texto(filiado?.matricula_sindical),
-      fonte_pg_id: null,
-      valor: p.valorPago,
-      forma_recebimento: "pix",
-    })
-    .select("id")
-    .single()
-  if (error || !lanc) return { erro: `Não foi possível lançar o recebimento: ${error?.message ?? "?"}` }
-  const { error: e2 } = await client
-    .from("filiacao_cobrancas")
-    .update({ situacao: "paga", pago_em: p.dataPagamento, valor_pago: p.valorPago, lancamento_id: lanc.id, banco_lancamento_id: p.bancoLancamentoId ?? null, updated_at: new Date().toISOString() })
-    .eq("id", p.cobrancaId)
-  if (e2) return { erro: e2.message }
+  // Baixa e recebimento juntos, numa transação, com a cobrança travada: dois
+  // cliques ou uma falha no meio não geram mais dois lançamentos (30/11/2026).
+  const { data: baixa, error } = await client.rpc("filiacao_cobranca_baixar", {
+    p_emp: tenantId,
+    p_cobranca: p.cobrancaId,
+    p_remessa: remessaId,
+    p_data: p.dataPagamento,
+    p_valor: p.valorPago,
+    p_banco_lancamento: p.bancoLancamentoId ?? null,
+    p_cpf: cpfConfiavel(texto(filiado?.cpf)) ?? texto(c.cpf),
+    p_matricula: texto(filiado?.matricula_sindical),
+  })
+  if (error) return { erro: `Não foi possível dar baixa: ${error.message}` }
+  const r = (baixa ?? {}) as { erro?: string; lancamento_id?: string | null; ja_paga?: boolean }
+  if (r.erro) return { erro: r.erro }
+  // Outra baixa chegou antes: devolve o lançamento dela, sem avisar de novo.
+  if (r.ja_paga) return { lancamentoId: r.lancamento_id ?? undefined }
+  const lanc = { id: String(r.lancamento_id) }
+  invalidarCacheRemessa(remessaId)
   invalidarCacheInadimplencia()
   const cpf = cpfConfiavel(texto(filiado?.cpf)) ?? cpfConfiavel(texto(c.cpf))
   let aviso: ResultadoAviso = false

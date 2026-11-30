@@ -30,6 +30,7 @@ import { nomesDeEmpresas } from "@/lib/db/fontes"
 import { regrasFiliacao } from "@/lib/db/organizacao"
 import {
   buscarRemessa,
+  depositosDaFonte,
   formasDosLancamentos,
   listarRemessas,
   recebimentosDaRemessa,
@@ -46,6 +47,7 @@ import {
   ListaAtivosNaoPagantes,
   ListaPagantesNaoAtivos,
 } from "./listas-conferencia"
+import { excluirDeposito } from "./actions"
 import { RecebimentoForm } from "./recebimento-form"
 import { TrocarRemessa } from "./trocar-remessa"
 
@@ -70,6 +72,9 @@ export default async function RelatorioFontePage({
     excluido?: string
     fonte_limpa?: string
     condicoes?: string
+    /** Depósito em correção no formulário. */
+    deposito?: string
+    erroDeposito?: string
   }>
 }) {
   const sessao = await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
@@ -98,6 +103,8 @@ export default async function RelatorioFontePage({
     listarRemessas(),
     regrasFiliacao(),
   ])
+  const depositos = semFonte ? [] : await depositosDaFonte(id, fonteId)
+  const emCorrecao = depositos.find((d) => d.id === sp.deposito && !d.conciliado && !d.doExtrato) ?? null
   if (!remessa) notFound()
 
   const opcoesRemessa = todasRemessas
@@ -109,18 +116,20 @@ export default async function RelatorioFontePage({
   // Com a regra "a filiação depende de fonte", nada novo entra sem fonte.
   const podeEnviar = !semFonte || !regras.exigeFonte
 
-  // Comprovante: caminho no Storage vira link assinado; URLs antigas passam direto
-  let urlComprovante: string | null = null
-  if (recebimento?.comprovante) {
-    if (/^https?:\/\//.test(recebimento.comprovante)) {
-      urlComprovante = recebimento.comprovante
-    } else {
-      const admin = await createAdminClient()
-      const { data } = await admin.storage
-        .from("comprovantes")
-        .createSignedUrl(recebimento.comprovante, 3600)
-      urlComprovante = data?.signedUrl ?? null
-    }
+  // Comprovantes: caminho no Storage vira link assinado; URLs antigas passam direto.
+  const urlsComprovante = new Map<string, string>()
+  const caminhos = depositos.flatMap((d) => (d.comprovante ? [d] : []))
+  if (caminhos.length) {
+    const admin = await createAdminClient()
+    await Promise.all(
+      caminhos.map(async (d) => {
+        if (/^https?:\/\//.test(d.comprovante!)) urlsComprovante.set(d.id, d.comprovante!)
+        else {
+          const { data } = await admin.storage.from("comprovantes").createSignedUrl(d.comprovante!, 3600)
+          if (data?.signedUrl) urlsComprovante.set(d.id, data.signedUrl)
+        }
+      })
+    )
   }
 
   const relatorio = cargaRelatorio.relatorio ?? {
@@ -255,23 +264,72 @@ export default async function RelatorioFontePage({
         }
       >
         <div className="grid gap-4">
-          {urlComprovante && (
-            <p className="text-sm">
-              <a
-                href={urlComprovante}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 underline underline-offset-2"
-              >
-                Ver comprovante do depósito
-                <ExternalLink className="size-3.5" />
-              </a>
-            </p>
+          {sp.erroDeposito && (
+            <Alert variant="destructive">
+              <AlertDescription>{sp.erroDeposito}</AlertDescription>
+            </Alert>
           )}
+          {depositos.length > 0 && (
+            <ul className="divide-y rounded-md border text-sm">
+              {depositos.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+                  <span className="tabular-nums">{formatarData(d.data)}</span>
+                  <span className="font-medium tabular-nums">{formatarMoeda(d.valor)}</span>
+                  {d.conciliado && (
+                    <Badge variant="outline" className="border-success/40 text-success-fg">
+                      Conciliado com o extrato
+                    </Badge>
+                  )}
+                  {urlsComprovante.get(d.id) && (
+                    <a
+                      href={urlsComprovante.get(d.id)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs underline underline-offset-2"
+                    >
+                      Comprovante
+                      <ExternalLink className="size-3" />
+                    </a>
+                  )}
+                  {!d.conciliado && !d.doExtrato && (
+                    <span className="ml-auto flex items-center gap-1">
+                      <Button asChild size="sm" variant="ghost">
+                        <Link href={`/painel/filiados/receitas/${id}/${fonteId}?deposito=${d.id}`}>Corrigir</Link>
+                      </Button>
+                      <form action={excluirDeposito}>
+                        <input type="hidden" name="remessa_id" value={id} />
+                        <input type="hidden" name="fonte_id" value={fonteId} />
+                        <input type="hidden" name="comprovacao_id" value={d.id} />
+                        <Button type="submit" size="sm" variant="ghost" className="text-destructive">
+                          Excluir
+                        </Button>
+                      </form>
+                    </span>
+                  )}
+                </li>
+              ))}
+              {depositos.length > 1 && (
+                <li className="text-muted-foreground flex gap-3 px-3 py-2 text-xs">
+                  <span>Total de {depositos.length} depósitos</span>
+                  <span className="text-foreground font-medium tabular-nums">
+                    {formatarMoeda(depositos.reduce((t, x) => t + (x.valor ?? 0), 0))}
+                  </span>
+                </li>
+              )}
+            </ul>
+          )}
+          <p className="text-muted-foreground text-xs">
+            {emCorrecao
+              ? "Corrigindo o depósito marcado. Depósito conciliado com o extrato não se corrige aqui."
+              : depositos.length
+                ? "A fonte pagou em mais de uma transferência? Registre cada depósito: o recebimento é a soma."
+                : "Registre o depósito da fonte nesta remessa — ou concilie o crédito pelo extrato em Financeiro › Conciliação."}
+          </p>
           <RecebimentoForm
+            key={emCorrecao?.id ?? "novo"}
             remessaId={id}
             fonteId={fonteId}
-            atual={recebimento}
+            atual={emCorrecao}
           />
         </div>
       </GrupoColapsavel>

@@ -63,7 +63,9 @@ export async function depositosNoExtrato(empresaId?: string): Promise<DepositosN
   const porFonte = new Map(fontes.map((f) => [f.id, f]))
   const unidade = new Map(unidades.map((u) => [u.id, u]))
 
-  // Relações lançadas sem depósito, em todos os tipos controlados.
+  // Relações lançadas sem depósito — ou com depósito MENOR que a relação (pagou
+  // em duas transferências: a segunda casa pelo que falta) —, em todos os
+  // tipos controlados.
   const relacoes: (RelacaoSemDeposito & { tipo: TipoContribuicao; remessaId: string })[] = []
   for (const tipo of tiposControlados(regras)) {
     const q = await quadroRepasse({ tipo, empresaId })
@@ -71,7 +73,9 @@ export async function depositosNoExtrato(empresaId?: string): Promise<DepositosN
       const u = unidade.get(l.id)
       const membros = (u?.fontes ?? [l.id]).map((id) => porFonte.get(id)).filter((f) => !!f)
       for (const c of l.celulas) {
-        if (c.lancamentos === 0 || c.deposito !== null || !c.remessaId) continue
+        if (c.lancamentos === 0 || !c.remessaId) continue
+        const falta = c.deposito === null ? c.valor : c.valor - c.deposito
+        if (falta < 0.005) continue
         relacoes.push({
           chave: `${l.id}|${c.competencia}|${tipo}`,
           empresaId: l.id,
@@ -79,7 +83,7 @@ export async function depositosNoExtrato(empresaId?: string): Promise<DepositosN
           cnpjs: membros.flatMap((f) => (f!.cnpj_cpf ? [f!.cnpj_cpf] : [])),
           nomes: membros.flatMap((f) => [f!.nome_fantasia, f!.nome_razao].filter((n): n is string => !!n)),
           competencia: c.competencia,
-          valorRelacao: c.valor,
+          valorRelacao: falta,
           // A folha da competência sai no fim do mês: depósito antes do dia 20 dela é improvável.
           inicio: `${Math.floor(c.competencia / 100)}-${String(c.competencia % 100).padStart(2, "0")}-20`,
           fim: somarDias(prazoDaCompetencia(c.competencia, l.regra.diaDeposito), DIAS_APOS_PRAZO),

@@ -18,7 +18,8 @@ export function RecebimentoForm({
 }: {
   remessaId: string
   fonteId: string
-  atual: { data: string | null; valor: number | null } | null
+  /** O depósito em correção; null = registrar um novo. */
+  atual: { id: string; data: string | null; valor: number | null } | null
 }) {
   const [estado, formAction, pendente] = useActionState(registrarRecebimento, {})
   const envio = useEnvioFormulario(formAction, estado)
@@ -32,6 +33,7 @@ export function RecebimentoForm({
       )}
       <input type="hidden" name="remessa_id" value={remessaId} />
       <input type="hidden" name="fonte_id" value={fonteId} />
+      {atual && <input type="hidden" name="comprovacao_id" value={atual.id} />}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor="data">Data do depósito *</Label>
@@ -76,7 +78,7 @@ export function RecebimentoForm({
       <div className="flex justify-end">
         <Button type="submit" disabled={pendente} size="sm">
           {pendente && <Loader2 className="animate-spin" />}
-          {atual ? "Atualizar recebimento" : "Registrar recebimento"}
+          {atual ? "Salvar correção" : "Registrar depósito"}
         </Button>
       </div>
     </form>

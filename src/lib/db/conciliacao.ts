@@ -6,7 +6,8 @@ import { esquemaAusente, hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import { registrarEvento } from "@/lib/db/ordens-ciclo"
 import { favorecidosDasOrdens } from "@/lib/db/ordens-favorecido"
 import { listarFontesPagadoras } from "@/lib/db/fontes"
-import { listarRemessas } from "@/lib/db/receitas"
+import { invalidarCacheRemessa, listarRemessas } from "@/lib/db/receitas"
+import { invalidarCacheInadimplencia } from "@/lib/db/filiacao-inadimplencia"
 import { lerExtratoCsv } from "@/lib/extrato-csv"
 import { baixarCobranca, cobrancasCandidatas, type Cobranca } from "@/lib/db/cobrancas"
 import { lerOfx, type ExtratoLido } from "@/lib/ofx"
@@ -572,15 +573,22 @@ export async function criarComprovacaoEConciliar(lancamentoId: string, remessaId
   if (l.valor <= 0) return { erro: "Só um crédito vira depósito de fonte pagadora." }
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const { data: existente } = await admin.from("filiacao_recebe_comprovacao").select("id").eq("remessa_id", remessaId).eq("fonte_pg_id", fonteId).eq("emp_proprietaria_id", emp).limit(1).maybeSingle()
-  if (existente) return { erro: "Esta fonte já tem comprovação nesta remessa — concilie com ela em vez de criar outra." }
+  // A fonte pode já ter depósito na remessa: este crédito vira OUTRO depósito
+  // (quem paga em duas transferências), que lembra de qual crédito nasceu —
+  // desfazer a conciliação o apaga (30/11/2026).
+  const { data: remessa } = await admin.from("filiacao_recebe_remessa").select("id").eq("id", remessaId).eq("emp_proprietaria_id", emp).maybeSingle()
+  if (!remessa) return { erro: "Remessa não encontrada." }
   const { data: criada, error } = await admin
     .from("filiacao_recebe_comprovacao")
-    .insert({ emp_proprietaria_id: emp, remessa_id: remessaId, fonte_pg_id: fonteId, data: l.data, valor: l.valor })
+    .insert({ emp_proprietaria_id: emp, remessa_id: remessaId, fonte_pg_id: fonteId, data: l.data, valor: l.valor, banco_lancamento_id: lancamentoId })
     .select("id")
     .single()
   if (error || !criada) return { erro: `Não foi possível criar a comprovação: ${error?.message ?? "?"}` }
-  return conciliarComComprovacao(lancamentoId, String(criada.id), usuarioId)
+  const r = await conciliarComComprovacao(lancamentoId, String(criada.id), usuarioId)
+  // Não conciliou: o depósito criado para isso não fica solto.
+  if (r.erro) await admin.from("filiacao_recebe_comprovacao").delete().eq("id", String(criada.id)).eq("emp_proprietaria_id", emp)
+  else invalidarCacheRemessa(remessaId)
+  return r
 }
 
 /** Crédito do extrato que paga uma cobrança Pix da contribuição: dá baixa na cobrança (recebimento na remessa) e concilia. */
@@ -611,18 +619,29 @@ export async function ignorarLancamento(lancamentoId: string, usuarioId: string,
   return error ? { erro: error.message } : {}
 }
 
-export async function desfazerConciliacao(lancamentoId: string): Promise<{ erro?: string }> {
+/**
+ * Desfaz a conciliação (ou o "ignorar") e, junto, o que ela criou: o depósito
+ * da fonte que nasceu deste crédito e a baixa da cobrança Pix que ele pagou
+ * (recebimento apagado, cobrança reaberta). Antes só o crédito voltava a
+ * pendente, e o mesmo dinheiro podia ser conciliado — e contado — de novo
+ * (30/11/2026). Depósito registrado à mão continua.
+ */
+export async function desfazerConciliacao(
+  lancamentoId: string
+): Promise<{ erro?: string; depositoApagado?: boolean; cobrancaReaberta?: boolean }> {
   const admin = await createAdminClient()
-  const { error } = await admin
-    .from("banco_lancamentos")
-    .update({ situacao: "pendente", ordem_id: null, comprovacao_id: null, cobranca_id: null, automatico: false, observacao: null, conciliado_em: null, conciliado_por: null })
-    .eq("id", lancamentoId)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .neq("situacao", "pendente")
+  const { data, error } = await admin.rpc("filiacao_desfazer_conciliacao_credito", {
+    p_emp: await tenantAtual(),
+    p_lancamento: lancamentoId,
+  })
   if (error) return { erro: error.message }
+  const r = (data ?? {}) as { erro?: string; deposito_apagado?: boolean; cobranca_reaberta?: boolean; remessa_id?: string | null }
+  if (r.erro) return { erro: r.erro }
+  if (r.remessa_id) invalidarCacheRemessa(r.remessa_id)
+  if (r.cobranca_reaberta) invalidarCacheInadimplencia()
   // Era a devolução de uma compra cancelada: ela volta a ser esperada.
   await (await import("@/lib/db/compras-cancelamento")).reabrirDevolucaoDoLancamento(lancamentoId).catch(() => {})
-  return {}
+  return { depositoApagado: Boolean(r.deposito_apagado), cobrancaReaberta: Boolean(r.cobranca_reaberta) }
 }
 
 export async function excluirExtrato(extratoId: string): Promise<{ erro?: string }> {

@@ -147,6 +147,7 @@ erDiagram
     uuid id PK
     uuid fonte_pg_id FK
     uuid remessa_id FK
+    uuid banco_lancamento_id FK
   }
   filiacao_recebe_remessa {
     uuid id PK
@@ -407,6 +408,7 @@ erDiagram
   filiacao_recebe }o--o| filiacao_recebe_remessa : "remessa_id"
   filiacao_recebe }o--o| filiacoes : "filiado_id"
   filiacao_recebe }o--o| grupos_empresariais : "grupo_empresarial_id"
+  filiacao_recebe_comprovacao }o--o| banco_lancamentos : "banco_lancamento_id"
   filiacao_recebe_comprovacao }o--o| empresa : "fonte_pg_id"
   filiacao_recebe_comprovacao }o--o| filiacao_recebe_remessa : "remessa_id"
   filiacao_recebe_remessa }o--o| empresa : "emp_contratante_id"

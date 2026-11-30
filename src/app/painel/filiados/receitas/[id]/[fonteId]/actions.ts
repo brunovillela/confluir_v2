@@ -27,6 +27,14 @@ import {
   type ResultadoCadastro,
 } from "@/lib/db/receitas-nao-encontrados"
 import { type FormaRecebimento, formaRecebimento } from "@/lib/filiacao"
+import {
+  gravarRelacao,
+  jaLancadoNaRemessa,
+  type JaLancado,
+  lerModoExistente,
+  separarRepetidas,
+  textoJaLancado,
+} from "@/lib/db/receitas-gravacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -114,7 +122,12 @@ function voltar(remessaId: string, fonteId: string, flag: string): never {
 
 // ── Recebimento (depósito) ─────────────────────────────────────────────────
 
-/** Registra (ou atualiza) o depósito, com comprovante no Supabase Storage. */
+/**
+ * Registra um depósito da fonte (pode haver mais de um: quem paga em duas
+ * transferências) ou corrige um já registrado (`comprovacao_id`), com
+ * comprovante no Supabase Storage. Depósito conciliado com o extrato não se
+ * corrige aqui — o valor tem de bater com o crédito do banco.
+ */
 export async function registrarRecebimento(
   _prev: EstadoForm,
   formData: FormData
@@ -157,29 +170,91 @@ export async function registrarRecebimento(
     comprovante = caminho
   }
 
-  const { data: existente } = await admin
-    .from("filiacao_recebe_comprovacao")
-    .select("id")
-    .eq("remessa_id", remessaId)
-    .eq("fonte_pg_id", fonteId)
-    .limit(1)
-    .maybeSingle()
-
-  const dados = { data, valor, ...(comprovante ? { comprovante } : {}) }
-  const { error } = existente
-    ? await admin
-        .from("filiacao_recebe_comprovacao")
-        .update(dados)
-        .eq("id", existente.id)
-    : await admin.from("filiacao_recebe_comprovacao").insert({
-        ...dados,
-        remessa_id: remessaId,
-        fonte_pg_id: fonteId,
-        emp_proprietaria_id: await tenantAtual(),
-      })
+  const emp = await tenantAtual()
+  const editarId = String(formData.get("comprovacao_id") ?? "")
+  const dados = { data, valor, modified_at: new Date().toISOString(), ...(comprovante ? { comprovante } : {}) }
+  let error: { message: string } | null = null
+  if (editarId) {
+    if (!UUID.test(editarId)) return { erro: "Depósito inválido." }
+    const trava = await travaDoDeposito(editarId, remessaId, fonteId, emp)
+    if (trava) return { erro: trava }
+    ;({ error } = await admin
+      .from("filiacao_recebe_comprovacao")
+      .update(dados)
+      .eq("id", editarId)
+      .eq("emp_proprietaria_id", emp))
+  } else {
+    ;({ error } = await admin.from("filiacao_recebe_comprovacao").insert({
+      ...dados,
+      remessa_id: remessaId,
+      fonte_pg_id: fonteId,
+      emp_proprietaria_id: emp,
+    }))
+  }
   if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  invalidarCacheRemessa(remessaId)
 
   voltar(remessaId, fonteId, "salvo")
+}
+
+/**
+ * Por que um depósito não pode ser corrigido ou excluído aqui (null = pode):
+ * precisa ser desta remessa, fonte e organização, e não estar conciliado com
+ * um crédito do extrato (nem ter nascido de um).
+ */
+async function travaDoDeposito(id: string, remessaId: string, fonteId: string, emp: string): Promise<string | null> {
+  const admin = await createAdminClient()
+  const [{ data: dep }, { data: usado }] = await Promise.all([
+    admin
+      .from("filiacao_recebe_comprovacao")
+      .select("id, banco_lancamento_id")
+      .eq("id", id)
+      .eq("remessa_id", remessaId)
+      .eq("fonte_pg_id", fonteId)
+      .eq("emp_proprietaria_id", emp)
+      .maybeSingle(),
+    admin
+      .from("banco_lancamentos")
+      .select("id")
+      .eq("comprovacao_id", id)
+      .eq("situacao", "conciliado")
+      .eq("emp_proprietaria_id", emp)
+      .limit(1),
+  ])
+  if (!dep) return "Depósito não encontrado nesta fonte."
+  if (dep.banco_lancamento_id || usado?.length) {
+    return "Este depósito está conciliado com o extrato bancário: para mudá-lo, desfaça a conciliação em Financeiro › Conciliação."
+  }
+  return null
+}
+
+/** Exclui um depósito registrado à mão (e o comprovante). */
+export async function excluirDeposito(formData: FormData): Promise<void> {
+  await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
+  const ids = idsDoForm(formData)
+  const id = String(formData.get("comprovacao_id") ?? "")
+  if (!ids?.fonteDb || !UUID.test(id)) return
+  const { remessaId, fonteId } = ids
+  const emp = await tenantAtual()
+  const trava = await travaDoDeposito(id, remessaId, fonteId, emp)
+  if (trava) {
+    revalidatePath(`/painel/filiados/receitas/${remessaId}/${fonteId}`)
+    redirect(`/painel/filiados/receitas/${remessaId}/${fonteId}?erroDeposito=${encodeURIComponent(trava)}`)
+  }
+  const admin = await createAdminClient()
+  const { data: apagado } = await admin
+    .from("filiacao_recebe_comprovacao")
+    .delete()
+    .eq("id", id)
+    .eq("emp_proprietaria_id", emp)
+    .select("comprovante")
+    .maybeSingle()
+  const arquivo = apagado?.comprovante as string | null | undefined
+  if (arquivo && !/^https?:\/\//.test(arquivo)) {
+    await admin.storage.from("comprovantes").remove([arquivo]).catch(() => undefined)
+  }
+  invalidarCacheRemessa(remessaId)
+  voltar(remessaId, fonteId, "depositoExcluido")
 }
 
 // ── Contribuições ──────────────────────────────────────────────────────────
@@ -193,7 +268,9 @@ export type ResultadoContribuicoes = {
 export type EstadoContribuicoes = {
   erro?: string
   ok?: string
-  resultado?: ResultadoContribuicoes
+  resultado?: ResultadoContribuicoes & { substituidos?: number }
+  /** A fonte (ou o grupo) já tem lançamentos na remessa: substituir ou somar? */
+  jaLancado?: JaLancado
 }
 
 const CABECALHOS: Record<string, string> = {
@@ -299,37 +376,48 @@ export async function importarContribuicoes(
     })
   }
 
-  const resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, itens)
+  // Linha repetida no próprio arquivo (mesma pessoa, mesmo valor) não entra.
+  const { unicos, repetidas } = separarRepetidas(itens)
+  for (const r of repetidas) {
+    erros.push({ linha: r.item.linha, motivo: `Repetida (igual à linha ${r.primeira.linha}) — não lançada` })
+  }
 
-  const admin = await createAdminClient()
+  // Nenhuma linha válida: nada a gravar nem a perguntar.
+  if (unicos.length === 0) {
+    return { resultado: { identificados: 0, naoEncontrados: 0, erros: erros.sort((x, y) => x.linha - y.linha) } }
+  }
+
+  // A fonte (ou o grupo) já tem lançamentos nesta remessa: pergunta antes.
+  const modo = lerModoExistente(formData.get("modo_existente"))
+  if (!modo) {
+    const ja = await jaLancadoNaRemessa(remessaId, fonteDb, grupo?.id)
+    if (ja.qtd > 0) return { erro: textoJaLancado(ja), jaLancado: ja }
+  }
+
+  const resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, unicos)
   let identificados = 0
   let naoEncontrados = 0
-  const empId = await tenantAtual()
-  for (let de = 0; de < itens.length; de += 300) {
-    const lote = itens.slice(de, de + 300)
-    const { error } = await admin.from("filiacao_recebe").insert(
-      lote.map((item, j) => {
-        const r = resolvidos[de + j]
-        if (r.filiadoId) identificados++
-        else naoEncontrados++
-        return {
-          remessa_id: remessaId,
-          fonte_pg_id: r.fonteId,
-          filiado_id: r.filiadoId,
-          cpf: item.cpf,
-          fonte_pg_matricula: item.matriculaFonte,
-          nome: item.nome,
-          valor: item.valor,
-          forma_recebimento: forma,
-          emp_proprietaria_id: empId,
-          ...(grupo ? { grupo_empresarial_id: grupo.id } : {}),
-        }
-      })
-    )
-    if (error) {
-      return { erro: `Falha ao gravar os lançamentos: ${error.message}` }
-    }
-  }
+  const gravacao = await gravarRelacao({
+    remessaId,
+    fonteDb,
+    grupoId: grupo?.id,
+    substituir: modo === "substituir",
+    linhas: unicos.map((item, j) => {
+      const r = resolvidos[j]
+      if (r.filiadoId) identificados++
+      else naoEncontrados++
+      return {
+        fonte_pg_id: r.fonteId,
+        filiado_id: r.filiadoId,
+        cpf: item.cpf,
+        fonte_pg_matricula: item.matriculaFonte,
+        nome: item.nome,
+        valor: item.valor,
+        forma_recebimento: forma,
+      }
+    }),
+  })
+  if (gravacao.erro) return { erro: gravacao.erro }
   await registrarFormaNoCadastro(
     remessaId,
     resolvidos.map((r) => r.filiadoId),
@@ -347,6 +435,7 @@ export async function importarContribuicoes(
       identificados,
       naoEncontrados,
       erros: erros.sort((a, b) => a.linha - b.linha),
+      ...(gravacao.removidos ? { substituidos: gravacao.removidos } : {}),
     },
   }
 }

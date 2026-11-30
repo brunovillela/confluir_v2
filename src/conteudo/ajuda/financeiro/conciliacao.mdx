@@ -30,8 +30,10 @@ isso que a tela mostra.
     com a **Ordem**, o **Depósito** ou a **Contribuição** (cobrança Pix em aberto;
     casar baixa a cobrança). **Registrar como depósito de fonte** transforma um
     crédito sem depósito registrado no depósito da fonte (escolha a remessa e a
-    fonte) — é o mesmo registro da tela de Receitas; a fonte que já tem
-    comprovação naquela remessa é recusada. Quando o crédito parece ser o depósito
+    fonte) — é o mesmo registro da tela de Receitas. Se a fonte já tem depósito
+    naquela remessa (pagou em duas transferências), o crédito entra como mais
+    um depósito, e o recebimento da fonte passa a ser a soma; a sugestão da
+    empresa também casa a segunda transferência pelo valor que ainda falta. Quando o crédito parece ser o depósito
     de uma relação de desconto lançada sem comprovante, a tela já sugere a empresa
     e o mês: o botão **Depósito (empresa) · (mês/ano)** registra e concilia com um
     clique, e ao lado aparecem o grau de certeza e o motivo (CNPJ ou nome da
@@ -124,9 +126,18 @@ daquele mês; a etiqueta **Lançamentos de MM/AAAA**, no topo, tira o filtro.
 
 ## Desfazer e excluir
 
-**Desfazer** devolve um lançamento conciliado ou ignorado para pendentes. Ele só
-solta o vínculo do lançamento: o depósito registrado e a baixa da contribuição
-continuam como estavam.
+**Desfazer** devolve um lançamento conciliado ou ignorado para pendentes e
+desfaz o que a conciliação criou, para o mesmo dinheiro não ser contado duas
+vezes:
+
+- o **depósito da fonte** criado a partir daquele crédito é apagado. Um depósito
+  registrado à mão na tela de Receitas continua, só deixa de estar conciliado;
+- a **contribuição (cobrança Pix)** que o crédito pagou volta a *aberta*, e o
+  recebimento que a baixa lançou na remessa é apagado.
+
+A mensagem depois do Desfazer diz o que foi desfeito. Depósitos conciliados
+antes de 30/11/2026 não guardam de qual crédito nasceram: nesses, o depósito
+continua, e é preciso conferir na tela de Receitas.
 
 **Excluir** um extrato apaga os lançamentos dele e desfaz as conciliações
 automáticas daquele arquivo. Se algum lançamento foi conciliado à mão, desfaça-o

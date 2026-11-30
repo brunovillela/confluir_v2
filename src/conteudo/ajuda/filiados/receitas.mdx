@@ -49,7 +49,13 @@ para você cobrar; clique numa delas para enviar a relação.
 Clique numa fonte, dentro da remessa, para abrir a página dela. Ali ficam o
 **Recebimento** (o depósito da fonte: **Data do depósito** e **Valor depositado**,
 obrigatórios, e o comprovante em PDF, JPG, PNG ou WebP, até 3 MB) e o quadro
-**Enviar relação de pagamentos**, em dois passos:
+**Enviar relação de pagamentos**, em dois passos.
+
+A fonte pode ter **mais de um depósito** na remessa (pagou em duas
+transferências): registre cada um, e o recebimento é a soma. Cada depósito tem
+**Corrigir** e **Excluir**. Os que estão conciliados com o extrato bancário
+mostram o selo *Conciliado com o extrato* e só mudam desfazendo a conciliação
+em Financeiro › Conciliação, porque o valor tem de bater com o crédito do banco.
 
 <PassoAPasso>
   <Passo titulo="1. Forma de recebimento desta lista">
@@ -67,6 +73,15 @@ obrigatórios, e o comprovante em PDF, JPG, PNG ou WebP, até 3 MB) e o quadro
     ativos da fonte ou pelo CPF ou pela matrícula.
   </Passo>
 </PassoAPasso>
+
+**Relação enviada de novo.** Se a fonte já tem lançamentos naquela remessa, o
+envio em massa e o pela IA param antes de gravar e mostram quantos lançamentos e
+quanto já há. Escolha **Substituir a relação anterior** (a nova toma o lugar da
+antiga) ou **Somar aos lançamentos** (quando a empresa mandou uma relação
+complementar). Reenviar o mesmo arquivo somando dobra a receita. Linhas
+repetidas no próprio arquivo (mesma pessoa, mesmo valor) entram uma vez só, e as
+outras aparecem como erro da linha. A gravação é inteira ou nada: se falhar no
+meio, nada fica gravado.
 
 <Aviso tipo="nota" titulo="Relações grandes pela IA">
   Relações com milhares de linhas (CSV, TXT, Excel ou PDF com texto) são lidas

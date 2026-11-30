@@ -54,9 +54,25 @@ export type FonteDaRemessa = {
 
 export type Recebimento = {
   id: string
+  /** Data do depósito mais recente da fonte. */
+  data: string | null
+  /** Soma dos depósitos da fonte na remessa (pode haver mais de um). */
+  valor: number | null
+  comprovante: string | null
+  /** Quantos depósitos somam o valor. */
+  qtd?: number
+}
+
+/** Um depósito (comprovação) da fonte na remessa. */
+export type Deposito = {
+  id: string
   data: string | null
   valor: number | null
   comprovante: string | null
+  /** Criado na conciliação a partir de um crédito do extrato. */
+  doExtrato: boolean
+  /** Conciliado com um crédito do extrato: não se edita nem exclui aqui. */
+  conciliado: boolean
 }
 
 export type DetalheRemessa = {
@@ -213,20 +229,59 @@ export async function recebimentosDaRemessa(
     .select("id, data, valor, comprovante, fonte_pg_id")
     .eq("remessa_id", remessaId)
     .eq("emp_proprietaria_id", await tenantAtual())
+  // Uma fonte pode ter mais de um depósito (pagou em duas transferências,
+  // 30/11/2026): o recebimento é a SOMA, com a data do mais recente.
   const porFonte = new Map<string, Recebimento>()
   for (const c of data ?? []) {
-    if (c.fonte_pg_id) {
-      porFonte.set(c.fonte_pg_id, {
-        id: c.id,
-        // A coluna é timestamptz, mas guarda o DIA do depósito (meia-noite
-        // UTC): lido como data pura, para não virar o dia anterior em São Paulo.
-        data: typeof c.data === "string" ? c.data.slice(0, 10) : c.data,
-        valor: c.valor,
-        comprovante: c.comprovante,
-      })
+    if (!c.fonte_pg_id) continue
+    // A coluna é timestamptz, mas guarda o DIA do depósito (meia-noite
+    // UTC): lido como data pura, para não virar o dia anterior em São Paulo.
+    const dia = typeof c.data === "string" ? c.data.slice(0, 10) : c.data
+    const atual = porFonte.get(c.fonte_pg_id)
+    if (!atual) {
+      porFonte.set(c.fonte_pg_id, { id: c.id, data: dia, valor: c.valor, comprovante: c.comprovante, qtd: 1 })
+      continue
     }
+    atual.valor = c.valor === null && atual.valor === null ? null : Number(atual.valor ?? 0) + Number(c.valor ?? 0)
+    if (dia && (!atual.data || dia > atual.data)) atual.data = dia
+    atual.comprovante ??= c.comprovante
+    atual.qtd = (atual.qtd ?? 1) + 1
   }
   return porFonte
+}
+
+/** Os depósitos da fonte na remessa, do mais antigo ao mais novo. */
+export async function depositosDaFonte(remessaId: string, fonteId: string): Promise<Deposito[]> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data } = await admin
+    .from("filiacao_recebe_comprovacao")
+    .select("id, data, valor, comprovante, banco_lancamento_id, created_at")
+    .eq("remessa_id", remessaId)
+    .eq("fonte_pg_id", fonteId)
+    .eq("emp_proprietaria_id", emp)
+    .order("data", { ascending: true, nullsFirst: true })
+    .order("created_at", { ascending: true, nullsFirst: true })
+  const lista = data ?? []
+  const ids = lista.map((c) => String(c.id))
+  const conciliados = new Set<string>()
+  if (ids.length) {
+    const { data: usados } = await admin
+      .from("banco_lancamentos")
+      .select("comprovacao_id")
+      .eq("emp_proprietaria_id", emp)
+      .eq("situacao", "conciliado")
+      .in("comprovacao_id", ids)
+    for (const u of usados ?? []) if (u.comprovacao_id) conciliados.add(String(u.comprovacao_id))
+  }
+  return lista.map((c) => ({
+    id: String(c.id),
+    data: typeof c.data === "string" ? c.data.slice(0, 10) : null,
+    valor: c.valor === null ? null : Number(c.valor),
+    comprovante: (c.comprovante as string | null) ?? null,
+    doExtrato: Boolean(c.banco_lancamento_id),
+    conciliado: conciliados.has(String(c.id)),
+  }))
 }
 
 export async function detalheRemessa(

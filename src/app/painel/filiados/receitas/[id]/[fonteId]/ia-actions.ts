@@ -16,8 +16,15 @@ import { formaRecebimento } from "@/lib/filiacao"
 import { gerarJsonIA, gerarJsonIADeImagem, gerarJsonIADePdf } from "@/lib/ia"
 import { imagemNaoSuportada, mimeDeImagem, textoDoArquivo } from "@/lib/ia-arquivo"
 import { emParalelo } from "@/lib/paralelo"
-import { createAdminClient } from "@/lib/supabase/admin"
-import { tenantAtual } from "@/lib/tenant"
+import {
+  gravarRelacao,
+  jaLancadoNaRemessa,
+  type JaLancado,
+  lerModoExistente,
+  type ModoExistente,
+  separarRepetidas,
+  textoJaLancado,
+} from "@/lib/db/receitas-gravacao"
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -295,8 +302,17 @@ export async function registrarContribuicoesIa(
   itens: ItemContribuicao[],
   formaEscolhida: string,
   /** Relação do grupo empresarial (contribuição centralizada). */
-  grupoId?: string
-): Promise<{ identificados?: number; naoEncontrados?: number; erro?: string }> {
+  grupoId?: string,
+  /** A fonte já tem lançamentos na remessa: "substituir" a relação anterior ou "somar". */
+  modoExistente?: ModoExistente
+): Promise<{
+  identificados?: number
+  naoEncontrados?: number
+  repetidas?: number
+  substituidos?: number
+  erro?: string
+  jaLancado?: JaLancado
+}> {
   await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
   const fonteDb = fonteDoSegmento(fonteId)
   if (!UUID.test(remessaId) || fonteDb === undefined) {
@@ -327,38 +343,41 @@ export async function registrarContribuicoesIa(
     limpos.push({ cpf, matriculaFonte, nome, valor })
   }
   if (limpos.length === 0) return { erro: "Nada válido para registrar." }
+  // Linha repetida na relação lida (mesma pessoa, mesmo valor) não entra.
+  const { unicos, repetidas } = separarRepetidas(limpos)
 
   const grupo = grupoId ? (UUID.test(grupoId) ? await grupoParaRecebimento(grupoId) : { erro: "Grupo inválido." }) : null
   if (grupo && "erro" in grupo) return { erro: grupo.erro }
-  const resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, limpos)
+  const modo = lerModoExistente(modoExistente)
+  if (!modo) {
+    const ja = await jaLancadoNaRemessa(remessaId, fonteDb, grupo?.id)
+    if (ja.qtd > 0) return { erro: textoJaLancado(ja), jaLancado: ja }
+  }
 
-  const admin = await createAdminClient()
-  const empId = await tenantAtual()
+  const resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, unicos)
   let identificados = 0
   let naoEncontrados = 0
-  for (let de = 0; de < limpos.length; de += 300) {
-    const lote = limpos.slice(de, de + 300)
-    const { error } = await admin.from("filiacao_recebe").insert(
-      lote.map((item, j) => {
-        const filiadoId = resolvidos[de + j]?.filiadoId ?? null
-        if (filiadoId) identificados++
-        else naoEncontrados++
-        return {
-          remessa_id: remessaId,
-          fonte_pg_id: resolvidos[de + j]?.fonteId ?? fonteDb,
-          ...(grupo ? { grupo_empresarial_id: grupo.id } : {}),
-          filiado_id: filiadoId,
-          cpf: item.cpf,
-          fonte_pg_matricula: item.matriculaFonte,
-          nome: item.nome,
-          valor: item.valor,
-          forma_recebimento: forma,
-          emp_proprietaria_id: empId,
-        }
-      })
-    )
-    if (error) return { erro: `Falha ao gravar os lançamentos: ${error.message}` }
-  }
+  const gravacao = await gravarRelacao({
+    remessaId,
+    fonteDb,
+    grupoId: grupo?.id,
+    substituir: modo === "substituir",
+    linhas: unicos.map((item, j) => {
+      const filiadoId = resolvidos[j]?.filiadoId ?? null
+      if (filiadoId) identificados++
+      else naoEncontrados++
+      return {
+        fonte_pg_id: resolvidos[j]?.fonteId ?? fonteDb,
+        filiado_id: filiadoId,
+        cpf: item.cpf,
+        fonte_pg_matricula: item.matriculaFonte,
+        nome: item.nome,
+        valor: item.valor,
+        forma_recebimento: forma,
+      }
+    }),
+  })
+  if (gravacao.erro) return { erro: gravacao.erro }
   await registrarFormaNoCadastro(
     remessaId,
     resolvidos.map((r) => r?.filiadoId ?? null),
@@ -372,5 +391,10 @@ export async function registrarContribuicoesIa(
     for (const f of grupo.fonteIds) revalidatePath(`/painel/filiados/receitas/${remessaId}/${f}`)
     revalidatePath(`/painel/filiados/receitas/${remessaId}/grupo/${grupo.id}`)
   }
-  return { identificados, naoEncontrados }
+  return {
+    identificados,
+    naoEncontrados,
+    ...(repetidas.length ? { repetidas: repetidas.length } : {}),
+    ...(gravacao.removidos ? { substituidos: gravacao.removidos } : {}),
+  }
 }
