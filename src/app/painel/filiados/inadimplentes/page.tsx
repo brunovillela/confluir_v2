@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Search, Settings, ShieldOff } from "lucide-react"
+import { ArrowLeft, Building2, Search, Settings, ShieldOff } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -34,10 +34,10 @@ const POR_PAGINA = 50
 export default async function InadimplentesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ busca?: string; tipo?: string; pagina?: string }>
+  searchParams: Promise<{ busca?: string; tipo?: string; pagina?: string; empresa?: string }>
 }) {
   await requirePermissao("filiacao_gestao")
-  const { busca = "", tipo = "", pagina: paginaTexto } = await searchParams
+  const { busca = "", tipo = "", pagina: paginaTexto, empresa = "" } = await searchParams
   const pagina = Math.max(1, Number(paginaTexto) || 1)
 
   const dados = await relatorioInadimplencia()
@@ -81,10 +81,26 @@ export default async function InadimplentesPage({
   const digitos = busca.replace(/\D/g, "")
   const filtrados = dados.lista.filter((i) => {
     if (tipo && i.tipo !== tipo) return false
+    if (empresa === "sem" && i.empresas.length > 0) return false
+    if (empresa && empresa !== "sem" && !i.empresas.some((e) => e.id === empresa)) return false
     if (!termo) return true
     if (digitos.length >= 3 && i.cpf.includes(digitos)) return true
     return semAcento(i.nome ?? "").includes(termo)
   })
+
+  // Empresas presentes na lista, para o filtro.
+  const empresasDaLista = new Map<string, { nome: string; qtd: number }>()
+  let semEmpresa = 0
+  for (const i of dados.lista) {
+    if (i.empresas.length === 0) semEmpresa++
+    for (const e of i.empresas) {
+      const atual = empresasDaLista.get(e.id) ?? { nome: e.nome, qtd: 0 }
+      atual.qtd++
+      empresasDaLista.set(e.id, atual)
+    }
+  }
+  const opcoesEmpresa = [...empresasDaLista.entries()].sort((a, b) => a[1].nome.localeCompare(b[1].nome, "pt-BR"))
+  const vazias = dados.porTipo.flatMap((t) => t.competenciasVazias)
 
   const total = filtrados.length
   const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA))
@@ -121,9 +137,10 @@ export default async function InadimplentesPage({
       <Alert variant="warning">
         <AlertDescription>
           Esta lista <strong>não muda a condição de ninguém</strong>. Ela
-          aponta. Uma remessa que o empregador atrasou põe aqui gente em dia —
-          por isso a decisão é de uma pessoa, caso a caso, e quem tem motivo
-          legítimo recebe{" "}
+          aponta. Mês em que a empresa do filiado não mandou a relação, mês
+          anterior à filiação e remessa ainda sem lançamentos não contam como
+          falta — mesmo assim, a decisão é de uma pessoa, caso a caso, e quem
+          tem motivo legítimo recebe{" "}
           <Link href="/painel/filiados/direitos" className="underline">
             efeito suspensivo
           </Link>
@@ -174,6 +191,54 @@ export default async function InadimplentesPage({
         ))}
       </div>
 
+      {vazias.length > 0 && (
+        <Alert variant="info">
+          <AlertDescription>
+            Ainda sem nenhum lançamento, fora da conta: <strong>{vazias.join(", ")}</strong>. A remessa
+            do mês nasce vazia e só entra na apuração quando a primeira relação é lançada — antes
+            disso, contá-la poria todos os filiados em falta.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {dados.empresasSemRelacao.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Building2 className="size-4" />
+              Empresas que não mandaram a relação
+            </CardTitle>
+            <CardDescription>
+              Nesses meses a falta é da empresa, não do filiado: quem tem vínculo nela e não aparece
+              na relação não conta falta por isso. Cobre a empresa no Controle de envio.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y text-sm">
+              {dados.empresasSemRelacao.slice(0, 15).map((e) => (
+                <li key={e.empresaId} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
+                  <Link
+                    href={`/painel/filiados/receitas/controle/${e.empresaId}`}
+                    className="font-medium underline-offset-2 hover:underline"
+                  >
+                    {e.nome}
+                  </Link>
+                  <span className="text-muted-foreground text-xs">{e.meses.join(", ")}</span>
+                  <span className="text-muted-foreground ml-auto text-xs tabular-nums">
+                    {e.pessoas.toLocaleString("pt-BR")} filiado{e.pessoas === 1 ? "" : "s"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {dados.empresasSemRelacao.length > 15 && (
+              <p className="text-muted-foreground mt-2 text-xs">
+                … e mais {dados.empresasSemRelacao.length - 15} empresa(s).
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {dados.suspensos > 0 && (
         <Alert variant="info">
           <ShieldOff />
@@ -198,6 +263,20 @@ export default async function InadimplentesPage({
             </div>
             <form className="flex flex-wrap gap-2">
               {tipo && <input type="hidden" name="tipo" value={tipo} />}
+              <select
+                name="empresa"
+                defaultValue={empresa}
+                aria-label="Empresa"
+                className="border-input bg-background h-9 max-w-56 rounded-md border px-2 text-sm"
+              >
+                <option value="">Todas as empresas</option>
+                {semEmpresa > 0 && <option value="sem">Sem vínculo em aberto ({semEmpresa})</option>}
+                {opcoesEmpresa.map(([id, e]) => (
+                  <option key={id} value={id}>
+                    {e.nome} ({e.qtd})
+                  </option>
+                ))}
+              </select>
               <Input
                 name="busca"
                 defaultValue={busca}
@@ -216,7 +295,7 @@ export default async function InadimplentesPage({
                 size="sm"
                 variant={tipo ? "outline" : "default"}
               >
-                <Link href="/painel/filiados/inadimplentes">Todos</Link>
+                <Link href={`/painel/filiados/inadimplentes${empresa ? `?empresa=${encodeURIComponent(empresa)}` : ""}`}>Todos</Link>
               </Button>
               {dados.porTipo.map((t) => (
                 <Button
@@ -226,7 +305,7 @@ export default async function InadimplentesPage({
                   variant={tipo === t.tipo ? "default" : "outline"}
                 >
                   <Link
-                    href={`/painel/filiados/inadimplentes?tipo=${encodeURIComponent(t.tipo)}`}
+                    href={`/painel/filiados/inadimplentes?tipo=${encodeURIComponent(t.tipo)}${empresa ? `&empresa=${encodeURIComponent(empresa)}` : ""}`}
                   >
                     {t.tipo}
                   </Link>
@@ -245,6 +324,7 @@ export default async function InadimplentesPage({
                       <TableHead>Nome</TableHead>
                       <TableHead>CPF</TableHead>
                       <TableHead>Contribuição</TableHead>
+                      <TableHead className="hidden md:table-cell">Empresa</TableHead>
                       <TableHead className="text-right">Faltas</TableHead>
                       <TableHead className="hidden lg:table-cell">
                         Remessas em falta
@@ -274,11 +354,19 @@ export default async function InadimplentesPage({
                         <TableCell className="text-muted-foreground">
                           {i.tipo}
                         </TableCell>
+                        <TableCell className="text-muted-foreground hidden max-w-48 truncate text-xs md:table-cell">
+                          {i.empresas.length ? i.empresas.map((e) => e.nome).join(", ") : "—"}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {i.faltas}
                         </TableCell>
                         <TableCell className="text-muted-foreground hidden max-w-72 truncate text-xs lg:table-cell">
                           {i.remessasEmFalta.join(", ")}
+                          {i.empresaSemRelacao.length > 0 && (
+                            <span className="block" title="Meses em que a empresa não mandou a relação: não contam como falta">
+                              sem relação da empresa: {i.empresaSemRelacao.join(", ")}
+                            </span>
+                          )}
                         </TableCell>
                         <TableCell className="text-muted-foreground hidden text-xs md:table-cell">
                           {i.ultimoPagamento ?? "nenhum na janela"}

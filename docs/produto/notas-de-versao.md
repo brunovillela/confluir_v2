@@ -6,6 +6,8 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 30/11/2026 — Pessoal: roteiro de admissão e de desligamento
 
+- Aquisição → Avaliações: novo quadro Aprovadores e avisos, para a Gestão — quem tem alçada e por onde recebe o aviso de ordem na alçada e de ordem vencida; quem não recebe por nenhum canal tem o botão Pedir para ligar, que manda o pedido ao sino da pessoa. E quem aprova sem o aviso ligado vê, em Avaliações e em Aprovar, o atalho para ligá-lo em Meu perfil → Avisos.
+- Telegram: o bot passa a atender cada pessoa na entidade dela — aprovar e devolver ordens, comprovantes por foto, diárias, checklist, viagens e pendências funcionam para qualquer entidade que use o Confluir, sem o aviso para usar o endereço da entidade.
 - Pessoal → Ponto: o coordenador de departamento abre as Justificativas e a Autorização de hora extra da equipe pelo aviso da caixa de entrada — antes, sem chave do Pessoal, caía em "sem acesso".
 - Pessoal: ninguém decide o próprio pedido — reembolso, diária, férias, falta justificada e autorização de hora extra recusam quem é o dono, como já faziam o Telegram e o coordenador, e o próprio pedido deixa de contar na caixa de entrada. Também não se ajusta o próprio ponto, nem o de um mês com a remessa finalizada (reabra-a com o motivo).
 - Contracheques, informes de rendimentos e conta bancária na ficha: quem foi desligado nos últimos 18 meses aparece na lista, marcado "(desligado em …)", para a rescisão, o 13º proporcional e o informe do ano-base. O contracheque só aceita quem é ou foi funcionário da entidade.
@@ -19,6 +21,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Filiados → Receitas: reenviar a relação de uma fonte que já tem lançamentos na remessa agora pergunta antes de gravar: substituir a relação anterior ou somar a ela. Antes, reenviar o arquivo dobrava a receita. Linhas repetidas no próprio arquivo entram uma vez só, e a gravação é inteira ou nada.
 - Filiados → Receitas: a fonte pode ter mais de um depósito na remessa, quando paga em duas transferências, e o recebimento é a soma. Cada depósito tem Corrigir e Excluir. Os conciliados com o extrato só mudam desfazendo a conciliação. Na Conciliação, a segunda transferência entra como mais um depósito e a sugestão casa pelo valor que falta.
 - Financeiro → Conciliação: Desfazer também desfaz o que a conciliação criou. O depósito da fonte criado a partir do crédito é apagado, e a contribuição Pix que ele pagou volta a aberta, sem o recebimento. Antes o mesmo dinheiro podia ser conciliado e contado de novo. A baixa da contribuição Pix também passou a ser feita de uma vez: dois cliques não geram mais dois recebimentos.
+- Filiados → Inadimplentes: três situações deixaram de contar como falta do filiado, com a mesma regra no relatório e na área do associado. São elas: o mês sem nenhum lançamento (a remessa criada vazia no dia 1), os meses até o início da filiação e o mês em que a empresa do vínculo não mandou a relação. A lista ganhou a coluna e o filtro de Empresa e mostra os meses sem relação da empresa. O novo quadro Empresas que não mandaram a relação abre cada uma no Controle de envio. A apuração também ficou mais rápida.
 
 ## 29/11/2026 — Ponto: hora extra autorizada antes e justificativa do funcionário
 

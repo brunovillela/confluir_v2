@@ -3,7 +3,7 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
-import { hojeSP, lerEmLotes } from "@/lib/db/comum"
+import { hojeSP, lerEmLotes, lerEmLotesPorIds } from "@/lib/db/comum"
 import { CONDICAO_ATIVO, filiadosAtivos } from "@/lib/db/filiacao-ativos"
 import { lerRegrasInadimplencia } from "@/lib/db/filiacao-direitos"
 import type { RegraInadimplencia } from "@/lib/filiacao-direitos-constantes"
@@ -13,16 +13,25 @@ import { tenantAtual } from "@/lib/tenant"
 /**
  * Quem está inadimplente, segundo as regras configuradas.
  *
- * O relatório APONTA — não muda a condição de ninguém. Uma remessa que o
- * empregador atrasou faria o sistema tirar direitos de gente em dia, e a
- * pessoa só descobriria ao ser barrada. Quem decide é uma pessoa, com a lista
- * na frente e o efeito suspensivo à mão.
+ * O relatório APONTA — não muda a condição de ninguém. Quem decide é uma
+ * pessoa, com a lista na frente e o efeito suspensivo à mão.
  *
  * Casa por CPF, e não por `filiado_id`: a mesma pessoa tem um registro de
  * filiação por vínculo, e o pagamento pode estar pendurado em qualquer um
  * deles. Casar por id daria falso inadimplente.
  *
- * SQL: supabase/filiacao-carencia-inadimplencia.sql
+ * O que NÃO é falta da pessoa (30/11/2026) — a mesma régua no painel e no
+ * portal, aplicada aqui uma vez só:
+ *  - competência sem nenhum lançamento: a remessa do mês nasce vazia no dia 1
+ *    e só ganha linhas quando as relações chegam; contá-la punha todo mundo em
+ *    falta. A janela da regra pula essas competências;
+ *  - competência igual ou anterior ao início da filiação (o recém-filiado não
+ *    estava nas relações de antes de se filiar) — `corteDoInicio`;
+ *  - competência em que a EMPRESA do vínculo da pessoa não mandou relação:
+ *    a falta é da empresa, não dela. Fica apontada à parte
+ *    (`empresaSemRelacao`) e não conta para a regra.
+ * Linha na relação conta como presente mesmo com valor zero: a empresa listar
+ * a pessoa sem desconto costuma ter motivo (afastamento, licença).
  */
 
 const VALIDADE_CACHE_MS = 10 * 60 * 1000
@@ -37,6 +46,19 @@ export type Inadimplente = {
   remessasEmFalta: string[]
   ultimoPagamento: string | null
   suspenso: boolean
+  /** Empresas (fontes) dos vínculos em aberto da pessoa. */
+  empresas: { id: string; nome: string }[]
+  /** Competências em que a empresa da pessoa não mandou relação (não contam como falta). */
+  empresaSemRelacao: string[]
+}
+
+export type EmpresaSemRelacao = {
+  empresaId: string
+  nome: string
+  /** Competências da janela sem relação da empresa. */
+  meses: string[]
+  /** Filiados ativos com vínculo nela, afetados nesses meses. */
+  pessoas: number
 }
 
 export type RelatorioInadimplencia = {
@@ -56,10 +78,14 @@ export type RelatorioInadimplencia = {
     exigirConsecutivas: boolean
     janelaRemessas: number
     remessasNaJanela: string[]
+    /** Competências recentes puladas por não terem nenhum lançamento ainda. */
+    competenciasVazias: string[]
     inadimplentes: number
   }[]
   lista: Inadimplente[]
   suspensos: number
+  /** Empresas que não mandaram a relação em competências da janela. */
+  empresasSemRelacao: EmpresaSemRelacao[]
   geradoEm: string
 }
 
@@ -97,26 +123,34 @@ async function lerLotes<T>(
   return linhas
 }
 
-/** Rótulo humano de uma remessa: "Associativa 05/2026". */
+/** Rótulo humano de uma competência: "Associativa 05/2026". */
 function rotuloRemessa(tipo: string, ordem: number): string {
   const texto = String(ordem)
   return `${tipo} ${texto.slice(4)}/${texto.slice(0, 4)}`
 }
 
-type RemessaDaJanela = { id: string; tipo: string | null; ordem: number }
+/** AAAAMM de um carimbo (timestamptz) no fuso de São Paulo. */
+function ordemDoCarimbo(valor: unknown): number | null {
+  if (typeof valor !== "string" || !valor) return null
+  const t = Date.parse(valor)
+  if (Number.isNaN(t)) return null
+  const dia = new Date(t).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" })
+  return Number(dia.slice(0, 4)) * 100 + Number(dia.slice(5, 7))
+}
+
+/** A competência anterior (AAAAMM). */
+function ordemAnterior(ordem: number): number {
+  return ordem % 100 === 1 ? (Math.floor(ordem / 100) - 1) * 100 + 12 : ordem - 1
+}
+
+type RemessaVencida = { id: string; tipo: string | null; ordem: number }
 
 /**
- * As remessas que entram na conta, da mais recente para trás. A competência
- * corrente e as futuras ficam FORA: o desconto do mês só chega depois da
- * folha, e a baixa de um Pix cria a remessa da competência adiantada
- * (cobrancas.ts) — contá-las punha quase todo mundo em falta no começo de
- * cada mês. O `id` desempata remessas da mesma competência (a do Pix e a das
- * fontes), para a janela não mudar de uma leitura para outra.
- *
- * Relatório e apuração por CPF usam esta MESMA lista — é o que garante que
- * os dois dão o mesmo veredito.
+ * As remessas vencidas, da mais recente para trás. A competência corrente e
+ * as futuras ficam FORA: o desconto do mês só chega depois da folha, e a
+ * baixa de um Pix cria a remessa da competência adiantada (cobrancas.ts).
  */
-async function remessasQueContam(admin: SupabaseClient, emp: string): Promise<RemessaDaJanela[]> {
+async function remessasVencidas(admin: SupabaseClient, emp: string): Promise<RemessaVencida[]> {
   const hoje = hojeSP()
   const ordemHoje = Number(hoje.slice(0, 4)) * 100 + Number(hoje.slice(5, 7))
   const linhas = await lerLotes<{ id: string; tipo: string | null; ordem: number }>((de, ate) =>
@@ -133,43 +167,116 @@ async function remessasQueContam(admin: SupabaseClient, emp: string): Promise<Re
   return linhas.map((r) => ({ id: String(r.id), tipo: r.tipo ?? null, ordem: Number(r.ordem) }))
 }
 
-type Apuracao = { faltas: number; remessas: string[]; ultimoPagamento: string | null }
+/** Uma competência da janela: as remessas do tipo naquele mês (a da fonte e a do Pix). */
+type Competencia = { ordem: number; remessaIds: string[] }
+type Janela = { regra: RegraInadimplencia; competencias: Competencia[]; vazias: number[] }
 
 /**
- * A regra aplicada às faltas de UMA pessoa (`faltou[i]` = não pagou
- * `daJanela[i]`, da mais recente para trás). Null = não entra na lista.
+ * As competências que cada regra olha, da mais recente para trás: as
+ * `janelaRemessas` mais recentes que JÁ TÊM lançamento. Competência vazia
+ * (a remessa do mês criada antes de as relações chegarem) é pulada e
+ * informada. Relatório e apuração por CPF usam esta MESMA janela.
  */
-function aplicarRegra(
-  regra: RegraInadimplencia,
-  daJanela: RemessaDaJanela[],
-  faltou: boolean[]
-): Apuracao | null {
-  const total = faltou.filter(Boolean).length
+async function janelasDasRegras(
+  admin: SupabaseClient,
+  emp: string,
+  regras: RegraInadimplencia[],
+  remessas: RemessaVencida[]
+): Promise<Janela[]> {
+  const temLancamento = new Map<string, Promise<boolean>>()
+  const checar = (ids: string[]) => {
+    const chave = ids.join(",")
+    let p = temLancamento.get(chave)
+    if (!p) {
+      p = Promise.resolve(admin.from("filiacao_recebe").select("id").in("remessa_id", ids).limit(1)).then(({ data, error }) => {
+        if (error) throw new Error(`Falha na apuração: ${error.message}`)
+        return (data?.length ?? 0) > 0
+      })
+      temLancamento.set(chave, p)
+    }
+    return p
+  }
+  return Promise.all(
+    regras.map(async (regra) => {
+      const porOrdem = new Map<number, string[]>()
+      for (const r of remessas) {
+        if (r.tipo !== regra.tipo) continue
+        porOrdem.set(r.ordem, [...(porOrdem.get(r.ordem) ?? []), r.id])
+      }
+      const competencias: Competencia[] = []
+      const vazias: number[] = []
+      for (const [ordem, ids] of porOrdem) {
+        if (competencias.length >= regra.janelaRemessas) break
+        if (await checar(ids)) competencias.push({ ordem, remessaIds: ids })
+        // Só as vazias MAIS RECENTES que as contadas interessam (o mês recém-criado).
+        else if (competencias.length === 0) vazias.push(ordem)
+      }
+      return { regra, competencias, vazias }
+    })
+  )
+}
 
+/** Como a competência fica para a pessoa. */
+type Estado = "pago" | "falta" | "empresa" | "antes"
+
+/** A pessoa como a apuração a vê. */
+type Pessoa = {
+  /** Fontes dos vínculos em aberto; vazio = paga direto (Pix, boleto) ou sem vínculo. */
+  fontes: Set<string>
+  /** Competência até a qual (inclusive) nada é falta, por tipo; null = sem corte. */
+  corte: (tipo: string) => number | null
+}
+
+function estadoDe(
+  pessoa: Pessoa,
+  tipo: string,
+  comp: Competencia,
+  pagou: boolean,
+  fontesComRelacao: Set<string>
+): Estado {
+  if (pagou) return "pago"
+  const corte = pessoa.corte(tipo)
+  if (corte !== null && comp.ordem <= corte) return "antes"
+  if (pessoa.fontes.size > 0 && ![...pessoa.fontes].some((f) => fontesComRelacao.has(f))) return "empresa"
+  return "falta"
+}
+
+type Apuracao = {
+  faltas: number
+  remessas: string[]
+  ultimoPagamento: string | null
+  empresaSemRelacao: string[]
+}
+
+/**
+ * A regra aplicada às competências de UMA pessoa (da mais recente para
+ * trás). Null = não entra na lista. Na regra de faltas SEGUIDAS, um mês sem
+ * relação da empresa não conta nem quebra a sequência (não se sabe se a
+ * pessoa pagaria); um mês pago ou anterior à filiação quebra.
+ */
+function aplicarRegra(regra: RegraInadimplencia, comps: Competencia[], estados: Estado[]): Apuracao | null {
+  const total = estados.filter((e) => e === "falta").length
   let atinge: boolean
   if (regra.exigirConsecutivas) {
-    // Seguidas A PARTIR DA MAIS RECENTE: quem voltou a pagar no mês
-    // passado não é inadimplente, mesmo com um buraco antigo.
     let seguidas = 0
-    for (const f of faltou) {
-      if (!f) break
-      seguidas++
+    for (const e of estados) {
+      if (e === "pago" || e === "antes") break
+      if (e === "falta") seguidas++
     }
     atinge = seguidas >= regra.quantidade
   } else {
     atinge = total >= regra.quantidade
   }
   if (!atinge) return null
-
-  const remessasEmFalta = daJanela
-    .filter((_, i) => faltou[i])
-    .map((r) => rotuloRemessa(regra.tipo, Number(r.ordem)))
-  const idxPago = faltou.findIndex((f) => !f)
+  const rotulos = (alvo: Estado) =>
+    comps.filter((_, i) => estados[i] === alvo).map((c) => rotuloRemessa(regra.tipo, c.ordem))
+  const remessasEmFalta = rotulos("falta")
+  const idxPago = estados.findIndex((e) => e === "pago")
   return {
     faltas: regra.exigirConsecutivas ? remessasEmFalta.length : total,
     remessas: remessasEmFalta,
-    ultimoPagamento:
-      idxPago >= 0 ? rotuloRemessa(regra.tipo, Number(daJanela[idxPago].ordem)) : null,
+    ultimoPagamento: idxPago >= 0 ? rotuloRemessa(regra.tipo, comps[idxPago].ordem) : null,
+    empresaSemRelacao: rotulos("empresa"),
   }
 }
 
@@ -196,6 +303,99 @@ function ordenarLista(lista: Inadimplente[]) {
   )
 }
 
+/** Cadastro ativo com o que a apuração precisa: marco do início e forma. */
+type CadastroAtivo = { id: string; cpf: string; marco: number | null; pix: boolean }
+
+/**
+ * Corte do início da filiação de uma pessoa, por tipo: o marco mais antigo
+ * entre os cadastros ativos dela (o mais recente entre "informada à fonte" e
+ * "ativada", por cadastro). Cadastro ativo sem marco (legado) = sem corte.
+ * O marco é recarimbado a cada volta para "Ativo": se a pessoa pagou o tipo
+ * nos 12 meses antes do marco, o corte recua para o mês anterior ao primeiro
+ * desses pagamentos (a mesma régua do portal, 11/10/2026).
+ */
+function fabricaDeCorte(
+  cadastros: CadastroAtivo[],
+  pagamentos: { tipo: string; ordem: number }[]
+): (tipo: string) => number | null {
+  if (cadastros.length === 0 || cadastros.some((c) => c.marco === null)) return () => null
+  const inicio = Math.min(...cadastros.map((c) => c.marco as number))
+  const memo = new Map<string, number>()
+  return (tipo) => {
+    const guardado = memo.get(tipo)
+    if (guardado !== undefined) return guardado
+    const recentes = pagamentos.filter((p) => p.tipo === tipo && p.ordem >= inicio - 100).map((p) => p.ordem)
+    const corte = recentes.length ? Math.min(inicio, ordemAnterior(Math.min(...recentes))) : inicio
+    memo.set(tipo, corte)
+    return corte
+  }
+}
+
+/** Fontes dos vínculos em aberto, por id de cadastro. */
+async function fontesAbertasDe(admin: SupabaseClient, emp: string, ids: string[]): Promise<Map<string, Set<string>>> {
+  const linhas = await lerEmLotesPorIds<{ filiado_id: string; fonte_pagadora_id: string | null }>(ids, (fatia, de, ate) =>
+    admin
+      .from("filiacao_vinculos")
+      .select("filiado_id, fonte_pagadora_id")
+      .eq("emp_proprietaria_id", emp)
+      .in("filiado_id", fatia)
+      .is("data_desfiliacao", null)
+      .is("filiacao_data_saida", null)
+      .order("id")
+      .range(de, ate)
+  )
+  const porId = new Map<string, Set<string>>()
+  for (const v of linhas) {
+    if (!v.fonte_pagadora_id) continue
+    const s = porId.get(v.filiado_id) ?? new Set<string>()
+    s.add(v.fonte_pagadora_id)
+    porId.set(v.filiado_id, s)
+  }
+  return porId
+}
+
+/** Nomes das empresas (fontes). */
+async function nomesEmpresas(admin: SupabaseClient, ids: string[]): Promise<Map<string, string>> {
+  const nomes = new Map<string, string>()
+  const linhas = await lerEmLotesPorIds<{ id: string; nome_fantasia: string | null; nome_razao: string | null }>(ids, (fatia, de, ate) =>
+    admin.from("empresa").select("id, nome_fantasia, nome_razao").in("id", fatia).order("id").range(de, ate)
+  ).catch(() => [])
+  for (const e of linhas) nomes.set(String(e.id), e.nome_fantasia || e.nome_razao || "(empresa sem nome)")
+  return nomes
+}
+
+/** Pagamentos (tipo e competência) de uma lista de cadastros, para o corte do início. */
+async function pagamentosDosCadastros(
+  admin: SupabaseClient,
+  ids: string[],
+  remessaPorId: Map<string, RemessaVencida>
+): Promise<Map<string, { tipo: string; ordem: number }[]>> {
+  const porId = new Map<string, { tipo: string; ordem: number }[]>()
+  if (ids.length === 0) return porId
+  const linhas = await lerEmLotesPorIds<{ filiado_id: string; remessa_id: string | null; valor: number | null }>(ids, (fatia, de, ate) =>
+    admin
+      .from("filiacao_recebe")
+      .select("filiado_id, remessa_id, valor")
+      .in("filiado_id", fatia)
+      .order("filiado_id")
+      .order("id")
+      .range(de, ate)
+  )
+  for (const l of linhas) {
+    const r = l.remessa_id ? remessaPorId.get(String(l.remessa_id)) : undefined
+    if (!r?.tipo) continue
+    porId.set(l.filiado_id, [...(porId.get(l.filiado_id) ?? []), { tipo: r.tipo, ordem: r.ordem }])
+  }
+  return porId
+}
+
+function marcoDe(c: { ativo_em: unknown; filiacao_informada_fonte_em: unknown }): number | null {
+  const marcos = [ordemDoCarimbo(c.ativo_em), ordemDoCarimbo(c.filiacao_informada_fonte_em)].filter(
+    (o): o is number => o !== null
+  )
+  return marcos.length ? Math.max(...marcos) : null
+}
+
 export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> {
   const emp = await tenantAtual()
   const guardado = cache.get(emp)
@@ -220,6 +420,7 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
     porTipo: [],
     lista: [],
     suspensos: 0,
+    empresasSemRelacao: [],
     geradoEm: new Date().toISOString(),
   }
   if (regras.length === 0) {
@@ -227,102 +428,166 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
     return vazio
   }
 
-  // ── Remessas e quem pagou cada uma ────────────────────────────────────────
-  const remessasBrutas = await remessasQueContam(admin, emp)
+  const remessas = await remessasVencidas(admin, emp)
+  const remessaPorId = new Map(remessas.map((r) => [r.id, r]))
+  const janelas = await janelasDasRegras(admin, emp, regras, remessas)
 
   // O CPF não vem nas linhas de recebimento do tenant real (a coluna está
   // nula nas 609.967) — quem identifica a pessoa ali é o `filiado_id`. Este
   // mapa cobre TODOS os cadastros, não só os ativos: uma linha de remessa
   // pode ser de quem já saiu, e ignorá-la mudaria a conta de faltas.
   const cpfPorId = new Map<string, string>()
-  for (let de = 0; ; de += 1000) {
-    const { data, error } = await admin
+  const idsPorCpf = new Map<string, string[]>()
+  for (const f of await lerLotes<{ id: string; cpf: string }>((de, ate) =>
+    admin
       .from("filiacoes")
       .select("id, cpf")
       .eq("emp_proprietaria_id", emp)
       .not("cpf", "is", null)
       .order("id", { ascending: true })
-      .range(de, de + 999)
-    if (error) throw new Error(`Falha ao ler cadastros: ${error.message}`)
-    for (const f of data ?? []) cpfPorId.set(f.id as string, f.cpf as string)
-    if (!data || data.length < 1000) break
+      .range(de, ate)
+  )) {
+    cpfPorId.set(String(f.id), f.cpf)
+    idsPorCpf.set(f.cpf, [...(idsPorCpf.get(f.cpf) ?? []), String(f.id)])
+  }
+
+  // Marco do início e forma dos cadastros ativos (a mesma régua de ativo).
+  const cadastrosPorCpf = new Map<string, CadastroAtivo[]>()
+  for (const c of await lerLotes<{
+    id: string
+    cpf: string | null
+    ativo_em: string | null
+    filiacao_informada_fonte_em: string | null
+    forma_recebimento: string | null
+  }>((de, ate) =>
+    admin
+      .from("filiacoes")
+      .select("id, cpf, ativo_em, filiacao_informada_fonte_em, forma_recebimento")
+      .eq("emp_proprietaria_id", emp)
+      .eq("filiacao_condicao", CONDICAO_ATIVO)
+      .not("filiacao_excluida", "is", true)
+      .is("anonimizada_em", null)
+      .not("cpf", "is", null)
+      .order("id", { ascending: true })
+      .range(de, ate)
+  )) {
+    if (!c.cpf) continue
+    const lista = cadastrosPorCpf.get(c.cpf) ?? []
+    lista.push({ id: String(c.id), cpf: c.cpf, marco: marcoDe(c), pix: c.forma_recebimento === "pix" })
+    cadastrosPorCpf.set(c.cpf, lista)
+  }
+
+  // Fontes dos vínculos em aberto de quem está ativo.
+  const idsAtivos = [...cadastrosPorCpf.values()].flat().map((c) => c.id)
+  const fontesPorId = await fontesAbertasDe(admin, emp, idsAtivos)
+
+  // Só quem começou dentro da janela precisa do histórico para o corte.
+  const maisAntiga = Math.min(
+    ...janelas.flatMap((j) => j.competencias.map((c) => c.ordem)),
+    Number.POSITIVE_INFINITY
+  )
+  const recentes = [...cadastrosPorCpf.entries()].filter(([, cads]) =>
+    cads.every((c) => c.marco !== null) && Math.min(...cads.map((c) => c.marco as number)) >= maisAntiga
+  )
+  const pagamentosPorId = await pagamentosDosCadastros(
+    admin,
+    recentes.flatMap(([cpf]) => idsPorCpf.get(cpf) ?? []),
+    remessaPorId
+  )
+
+  const pessoas = new Map<string, Pessoa>()
+  for (const cpf of cpfsAtivos) {
+    const cads = cadastrosPorCpf.get(cpf) ?? []
+    // Quem paga por Pix não depende da relação da empresa.
+    const fontes = new Set<string>()
+    if (!cads.some((c) => c.pix)) for (const c of cads) for (const f of fontesPorId.get(c.id) ?? []) fontes.add(f)
+    const pagamentos = (idsPorCpf.get(cpf) ?? []).flatMap((id) => pagamentosPorId.get(id) ?? [])
+    pessoas.set(cpf, { fontes, corte: fabricaDeCorte(cads, pagamentos) })
+  }
+
+  // ── Quem pagou cada competência e que empresas mandaram relação ───────────
+  const leituraCompetencia = new Map<string, Promise<{ pagantes: Set<string>; fontes: Set<string> }>>()
+  const lerCompetencia = (tipo: string, comp: Competencia) => {
+    const chave = `${tipo}|${comp.ordem}`
+    let p = leituraCompetencia.get(chave)
+    if (!p) {
+      p = (async () => {
+        const pagantes = new Set<string>()
+        const fontes = new Set<string>()
+        for (const remessaId of comp.remessaIds) {
+          const linhas = await lerLotes<{ cpf: string | null; filiado_id: string | null; fonte_pg_id: string | null; valor: number | null }>(
+            (de, ate) =>
+              admin
+                .from("filiacao_recebe")
+                .select("cpf, filiado_id, fonte_pg_id, valor")
+                .eq("remessa_id", remessaId)
+                // remessa_id antes de id: alinha com o índice de cobertura.
+                .order("remessa_id", { ascending: true })
+                .order("id", { ascending: true })
+                .range(de, ate)
+          )
+          for (const l of linhas) {
+            if (l.fonte_pg_id) fontes.add(l.fonte_pg_id)
+            // O vínculo pelo id do cadastro é o que o sistema mantém; o CPF
+            // gravado na linha é informativo e pode estar desatualizado.
+            const cpf = (l.filiado_id ? (cpfPorId.get(l.filiado_id) ?? null) : null) ?? l.cpf ?? null
+            if (cpf) pagantes.add(cpf)
+          }
+        }
+        return { pagantes, fontes }
+      })()
+      leituraCompetencia.set(chave, p)
+    }
+    return p
   }
 
   const porTipo: RelatorioInadimplencia["porTipo"] = []
-  const faltasPorCpf = new Map<
-    string,
-    { tipo: string; faltas: number; remessas: string[]; ultimoPagamento: string | null }[]
-  >()
+  const faltasPorCpf = new Map<string, ({ tipo: string } & Apuracao)[]>()
+  // Empresa → competências sem relação e pessoas afetadas.
+  const semRelacao = new Map<string, { meses: Set<string>; pessoas: Set<string> }>()
 
-  for (const regra of regras) {
-    const daJanela = remessasBrutas
-      .filter((r) => r.tipo === regra.tipo)
-      .slice(0, regra.janelaRemessas)
-    if (daJanela.length === 0) {
-      porTipo.push({
-        tipo: regra.tipo,
-        quantidade: regra.quantidade,
-        exigirConsecutivas: regra.exigirConsecutivas,
-        janelaRemessas: regra.janelaRemessas,
-        remessasNaJanela: [],
-        inadimplentes: 0,
-      })
-      continue
-    }
-
-    // Um conjunto de CPFs pagantes por remessa, da mais recente para trás.
-    const pagantes: Set<string>[] = []
-    for (const r of daJanela) {
-      const cpfs = new Set<string>()
-      const linhas = await lerLotes<{ cpf: string | null; filiado_id: string | null }>(
-        (de, ate) =>
-          admin
-            .from("filiacao_recebe")
-            .select("cpf, filiado_id")
-            .eq("remessa_id", r.id)
-            .order("id", { ascending: true })
-            .range(de, ate)
-      )
-      for (const l of linhas) {
-        // O vínculo pelo id do cadastro é o que o sistema mantém; o CPF
-        // gravado na linha é informativo e pode estar desatualizado ou errado
-        // (na demo, linhas com CPF diferente do cadastro faziam a pessoa
-        // constar como inadimplente mesmo pagando todo mês).
-        const cpf =
-          (l.filiado_id ? (cpfPorId.get(l.filiado_id) ?? null) : null) ?? l.cpf ?? null
-        if (cpf) cpfs.add(cpf)
-      }
-      pagantes.push(cpfs)
-    }
-
-    let inadimplentes = 0
-    for (const cpf of cpfsAtivos) {
-      // Faltas na ordem da mais recente para trás.
-      const faltou = pagantes.map((s) => !s.has(cpf))
-      const apurado = aplicarRegra(regra, daJanela, faltou)
-      if (!apurado) continue
-
-      inadimplentes++
-      const lista = faltasPorCpf.get(cpf) ?? []
-      lista.push({ tipo: regra.tipo, ...apurado })
-      faltasPorCpf.set(cpf, lista)
-    }
-
-    porTipo.push({
+  for (const { regra, competencias, vazias } of janelas) {
+    const base = {
       tipo: regra.tipo,
       quantidade: regra.quantidade,
       exigirConsecutivas: regra.exigirConsecutivas,
       janelaRemessas: regra.janelaRemessas,
-      remessasNaJanela: daJanela.map((r) =>
-        rotuloRemessa(regra.tipo, Number(r.ordem))
-      ),
+      competenciasVazias: vazias.map((o) => rotuloRemessa(regra.tipo, o)),
+    }
+    if (competencias.length === 0) {
+      porTipo.push({ ...base, remessasNaJanela: [], inadimplentes: 0 })
+      continue
+    }
+    const lidas: { pagantes: Set<string>; fontes: Set<string> }[] = []
+    for (const c of competencias) lidas.push(await lerCompetencia(regra.tipo, c))
+
+    let inadimplentes = 0
+    for (const [cpf, pessoa] of pessoas) {
+      const estados = competencias.map((c, i) => estadoDe(pessoa, regra.tipo, c, lidas[i].pagantes.has(cpf), lidas[i].fontes))
+      // Empresas sem relação: anota quem foi afetado, esteja ou não na lista.
+      estados.forEach((e, i) => {
+        if (e !== "empresa") return
+        for (const f of pessoa.fontes) {
+          const s = semRelacao.get(f) ?? { meses: new Set<string>(), pessoas: new Set<string>() }
+          s.meses.add(rotuloRemessa(regra.tipo, competencias[i].ordem))
+          s.pessoas.add(cpf)
+          semRelacao.set(f, s)
+        }
+      })
+      const apurado = aplicarRegra(regra, competencias, estados)
+      if (!apurado) continue
+      inadimplentes++
+      faltasPorCpf.set(cpf, [...(faltasPorCpf.get(cpf) ?? []), { tipo: regra.tipo, ...apurado }])
+    }
+
+    porTipo.push({
+      ...base,
+      remessasNaJanela: competencias.map((c) => rotuloRemessa(regra.tipo, c.ordem)),
       inadimplentes,
     })
   }
 
   // ── Efeito suspensivo ─────────────────────────────────────────────────────
-  // Todas as suspensões vigentes (paginado): com mais de 1.000, quem estava
-  // suspenso podia aparecer como inadimplente.
   const suspensoes = await lerEmLotes<{ cpf: string; alvo: string | null; vigencia_ate: string | null }>(
     (de, ate) =>
       admin
@@ -334,25 +599,27 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
         .order("id")
         .range(de, ate)
   ).catch(() => [])
-
   const suspensosPorCpf = suspensoesVigentes(suspensoes)
 
   // Nome e matrícula só de quem entra na lista.
   const nomePorCpf = new Map<string, { nome: string | null; matricula: string | null }>()
   for (const f of ativos.values()) {
     if (!f.cpf || !faltasPorCpf.has(f.cpf)) continue
-    if (!nomePorCpf.has(f.cpf) && f.nome) {
-      nomePorCpf.set(f.cpf, { nome: f.nome, matricula: f.matricula })
-    }
+    if (!nomePorCpf.has(f.cpf) && f.nome) nomePorCpf.set(f.cpf, { nome: f.nome, matricula: f.matricula })
   }
+
+  const idsEmpresas = new Set<string>(semRelacao.keys())
+  for (const cpf of faltasPorCpf.keys()) for (const f of pessoas.get(cpf)?.fontes ?? []) idsEmpresas.add(f)
+  const nomes = await nomesEmpresas(admin, [...idsEmpresas])
+  const empresasDe = (cpf: string) =>
+    [...(pessoas.get(cpf)?.fontes ?? [])]
+      .map((id) => ({ id, nome: nomes.get(id) ?? "(empresa)" }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
 
   const lista: Inadimplente[] = []
   for (const [cpf, entradas] of faltasPorCpf) {
     const alvos = suspensosPorCpf.get(cpf)
     for (const e of entradas) {
-      const suspenso = Boolean(
-        alvos && (alvos.has(null) || alvos.has(e.tipo))
-      )
       lista.push({
         cpf,
         nome: nomePorCpf.get(cpf)?.nome ?? null,
@@ -361,11 +628,22 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
         faltas: e.faltas,
         remessasEmFalta: e.remessas,
         ultimoPagamento: e.ultimoPagamento,
-        suspenso,
+        suspenso: Boolean(alvos && (alvos.has(null) || alvos.has(e.tipo))),
+        empresas: empresasDe(cpf),
+        empresaSemRelacao: e.empresaSemRelacao,
       })
     }
   }
   ordenarLista(lista)
+
+  const empresasSemRelacao: EmpresaSemRelacao[] = [...semRelacao.entries()]
+    .map(([empresaId, s]) => ({
+      empresaId,
+      nome: nomes.get(empresaId) ?? "(empresa)",
+      meses: [...s.meses],
+      pessoas: s.pessoas.size,
+    }))
+    .sort((a, b) => b.pessoas - a.pessoas || a.nome.localeCompare(b.nome, "pt-BR"))
 
   const dados: RelatorioInadimplencia = {
     configurado: true,
@@ -374,6 +652,7 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
     porTipo,
     lista,
     suspensos: lista.filter((l) => l.suspenso).length,
+    empresasSemRelacao,
     geradoEm: new Date().toISOString(),
   }
   cache.set(emp, { dados, expira: Date.now() + VALIDADE_CACHE_MS })
@@ -393,15 +672,14 @@ export type InadimplenciaDoCpf = {
 
 /**
  * A apuração do relatório para UMA pessoa. "Minha contribuição" precisa de
- * um sim/não sobre um CPF; varrer a entidade inteira (todos os cadastros e
- * todas as linhas de cada remessa da janela, ~100 consultas no tenant real)
- * a cada abertura do portal era caro — e dependia de um cache.
+ * um sim/não sobre um CPF; varrer a entidade inteira a cada abertura do
+ * portal era caro.
  *
  * O veredito é o mesmo de `relatorioInadimplencia().lista` filtrada pelas
- * grafias do CPF (o relatório casa pelo TEXTO do CPF gravado, e o legado tem
- * as duas grafias): mesma régua de ativo, as mesmas remessas na janela
- * (`remessasQueContam`), o mesmo casamento linha → CPF, a mesma regra
- * (`aplicarRegra`) e as mesmas suspensões. Só lê os registros da pessoa.
+ * grafias do CPF: mesma régua de ativo, a mesma janela (`janelasDasRegras`),
+ * o mesmo casamento linha → CPF, os mesmos cortes (início da filiação,
+ * empresa sem relação), a mesma regra (`aplicarRegra`) e as mesmas
+ * suspensões. Só lê os registros da pessoa.
  *
  * Erro de leitura LANÇA: quem chama não pode transformar "não deu para
  * apurar" em "em dia".
@@ -424,22 +702,31 @@ export async function inadimplenciaDoCpf(
   // linha ao CPF do cadastro do `filiado_id`, seja qual for a situação dele.
   const { data: cadastros, error: eCad } = await admin
     .from("filiacoes")
-    .select("id, cpf, nome_completo, matricula_sindical, filiacao_condicao, filiacao_excluida, anonimizada_em")
+    .select(
+      "id, cpf, nome_completo, matricula_sindical, filiacao_condicao, filiacao_excluida, anonimizada_em, ativo_em, filiacao_informada_fonte_em, forma_recebimento"
+    )
     .eq("emp_proprietaria_id", emp)
     .in("cpf", grafias)
     .order("id", { ascending: true })
   if (eCad) throw new Error(`Falha ao ler o cadastro: ${eCad.message}`)
 
   const cpfDoCadastro = new Map<string, string>()
+  const idsPorGrafia = new Map<string, string[]>()
   // Grafia → nome e matrícula, como o relatório: o primeiro ativo (por id) com nome.
   const ativos = new Map<string, { nome: string | null; matricula: string | null }>()
+  const ativosPorGrafia = new Map<string, CadastroAtivo[]>()
   for (const c of cadastros ?? []) {
     const grafia = c.cpf as string
     cpfDoCadastro.set(String(c.id), grafia)
+    idsPorGrafia.set(grafia, [...(idsPorGrafia.get(grafia) ?? []), String(c.id)])
     // A régua de filiacao-ativos.ts: condição Ativo, fora dos excluídos e dos anonimizados.
     const ativo =
       c.filiacao_condicao === CONDICAO_ATIVO && c.filiacao_excluida !== true && c.anonimizada_em === null
     if (!ativo) continue
+    ativosPorGrafia.set(grafia, [
+      ...(ativosPorGrafia.get(grafia) ?? []),
+      { id: String(c.id), cpf: grafia, marco: marcoDe(c), pix: c.forma_recebimento === "pix" },
+    ])
     const nome = (c.nome_completo as string | null) ?? null
     const atual = ativos.get(grafia)
     if (!atual) ativos.set(grafia, { nome: nome || null, matricula: nome ? ((c.matricula_sindical as string | null) ?? null) : null })
@@ -448,25 +735,19 @@ export async function inadimplenciaDoCpf(
   // Quem não é ativo não entra no relatório.
   if (ativos.size === 0) return { configurado: true, regras, itens: [] }
 
-  const remessas = await remessasQueContam(admin, emp)
-  const janelas = regras.map((regra) => ({
-    regra,
-    daJanela: remessas.filter((r) => r.tipo === regra.tipo).slice(0, regra.janelaRemessas),
-  }))
-  const idsJanela = [...new Set(janelas.flatMap((j) => j.daJanela.map((r) => r.id)))]
+  const remessas = await remessasVencidas(admin, emp)
+  const remessaPorId = new Map(remessas.map((r) => [r.id, r]))
+  const janelas = await janelasDasRegras(admin, emp, regras, remessas)
+  const idsJanela = [...new Set(janelas.flatMap((j) => j.competencias.flatMap((c) => c.remessaIds)))]
 
   // As linhas que podem ser desta pessoa: as dos cadastros dela e as que
-  // trazem o CPF dela (quando o `filiado_id` não aponta cadastro com CPF, o
-  // relatório usa o da linha).
-  // São poucas linhas (uma por remessa, se tanto): SEM `order` — com ele o
-  // planejador percorria a tabela inteira pela chave (no tenant real a busca
-  // pelo CPF, que não acha nada, levava 1 s e estourava o tempo sob carga).
-  type Linha = { id: string; remessa_id: string; cpf: string | null; filiado_id: string | null }
+  // trazem o CPF dela. São poucas: SEM `order` (com ele o planejador
+  // percorria a tabela inteira pela chave e estourava o tempo sob carga).
+  type Linha = { id: string; remessa_id: string; cpf: string | null; filiado_id: string | null; valor: number | null }
   const TETO = 1000
   const poucas = async (consulta: PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>) => {
     const { data, error } = await consulta
     if (error) throw new Error(`Falha na apuração: ${error.message}`)
-    // No teto do PostgREST não dá para garantir que veio tudo.
     if ((data?.length ?? 0) >= TETO) throw new Error("Falha na apuração: linhas demais para uma pessoa.")
     return (data ?? []) as Linha[]
   }
@@ -476,7 +757,7 @@ export async function inadimplenciaDoCpf(
         poucas(
           admin
             .from("filiacao_recebe")
-            .select("id, remessa_id, cpf, filiado_id")
+            .select("id, remessa_id, cpf, filiado_id, valor")
             .in("remessa_id", idsJanela)
             .in("filiado_id", idsCadastros)
             .limit(TETO)
@@ -484,7 +765,7 @@ export async function inadimplenciaDoCpf(
         poucas(
           admin
             .from("filiacao_recebe")
-            .select("id, remessa_id, cpf, filiado_id")
+            .select("id, remessa_id, cpf, filiado_id, valor")
             .in("remessa_id", idsJanela)
             .in("cpf", grafias)
             .limit(TETO)
@@ -515,7 +796,7 @@ export async function inadimplenciaDoCpf(
     for (const f of data ?? []) cpfAlheio.set(String(f.id), f.cpf as string)
   }
 
-  // Remessa → grafias que pagaram.
+  // Remessa → grafias que estão na relação (valor zero também: ver o cabeçalho).
   const pagantes = new Map<string, Set<string>>()
   for (const l of linhas.values()) {
     const doCadastro = l.filiado_id
@@ -527,6 +808,33 @@ export async function inadimplenciaDoCpf(
     s.add(cpfLinha)
     pagantes.set(String(l.remessa_id), s)
   }
+
+  // Empresas da pessoa e se mandaram relação em cada competência da janela.
+  const idsAtivos = [...ativosPorGrafia.values()].flat().map((c) => c.id)
+  const fontesPorId = await fontesAbertasDe(admin, emp, idsAtivos)
+  const todasFontes = [...new Set([...fontesPorId.values()].flatMap((s) => [...s]))]
+  const comRelacao = new Map<string, Set<string>>() // remessaId → fontes com relação
+  await Promise.all(
+    idsJanela.flatMap((remessaId) =>
+      todasFontes.map(async (fonte) => {
+        const { data, error } = await admin
+          .from("filiacao_recebe")
+          .select("id")
+          .eq("remessa_id", remessaId)
+          .eq("fonte_pg_id", fonte)
+          .limit(1)
+        if (error) throw new Error(`Falha na apuração: ${error.message}`)
+        if (data?.length) {
+          const s = comRelacao.get(remessaId) ?? new Set<string>()
+          s.add(fonte)
+          comRelacao.set(remessaId, s)
+        }
+      })
+    )
+  )
+
+  const pagamentosPorId = await pagamentosDosCadastros(admin, idsCadastros, remessaPorId)
+  const nomes = await nomesEmpresas(admin, todasFontes)
 
   const { data: suspensoes, error: eSus } = await admin
     .from("filiacao_suspensoes")
@@ -540,12 +848,21 @@ export async function inadimplenciaDoCpf(
 
   const itens: Inadimplente[] = []
   for (const [grafia, quem] of ativos) {
+    const cads = ativosPorGrafia.get(grafia) ?? []
+    const fontes = new Set<string>()
+    if (!cads.some((c) => c.pix)) for (const c of cads) for (const f of fontesPorId.get(c.id) ?? []) fontes.add(f)
+    const pagamentos = (idsPorGrafia.get(grafia) ?? []).flatMap((id) => pagamentosPorId.get(id) ?? [])
+    const pessoa: Pessoa = { fontes, corte: fabricaDeCorte(cads, pagamentos) }
     const alvos = suspensosPorCpf.get(grafia)
-    for (const { regra, daJanela } of janelas) {
-      // Sem remessa na janela, o relatório não aponta ninguém neste tipo.
-      if (daJanela.length === 0) continue
-      const faltou = daJanela.map((r) => !pagantes.get(r.id)?.has(grafia))
-      const apurado = aplicarRegra(regra, daJanela, faltou)
+    for (const { regra, competencias } of janelas) {
+      // Sem competência na janela, o relatório não aponta ninguém neste tipo.
+      if (competencias.length === 0) continue
+      const estados = competencias.map((c) => {
+        const pagou = c.remessaIds.some((id) => pagantes.get(id)?.has(grafia))
+        const fontesComRelacao = new Set(c.remessaIds.flatMap((id) => [...(comRelacao.get(id) ?? [])]))
+        return estadoDe(pessoa, regra.tipo, c, pagou, fontesComRelacao)
+      })
+      const apurado = aplicarRegra(regra, competencias, estados)
       if (!apurado) continue
       itens.push({
         cpf: grafia,
@@ -556,6 +873,8 @@ export async function inadimplenciaDoCpf(
         remessasEmFalta: apurado.remessas,
         ultimoPagamento: apurado.ultimoPagamento,
         suspenso: Boolean(alvos && (alvos.has(null) || alvos.has(regra.tipo))),
+        empresas: [...fontes].map((id) => ({ id, nome: nomes.get(id) ?? "(empresa)" })),
+        empresaSemRelacao: apurado.empresaSemRelacao,
       })
     }
   }
