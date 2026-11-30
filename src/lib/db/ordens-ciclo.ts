@@ -117,6 +117,7 @@ export type TipoEvento =
   | "comprovante_enviado"
   | "comprovante_anexado"
   | "projeto_transferido"
+  | "duplicidade_descartada"
 
 export const ROTULO_EVENTO: Record<TipoEvento, string> = {
   criada: "Criada",
@@ -145,6 +146,7 @@ export const ROTULO_EVENTO: Record<TipoEvento, string> = {
   comprovante_enviado: "Comprovante de pagamento enviado ao fornecedor",
   comprovante_anexado: "Comprovante de pagamento anexado (distribuição de comprovantes)",
   projeto_transferido: "Despesa transferida para outro projeto",
+  duplicidade_descartada: "Conferida: não é a mesma cobrança de outra ordem",
 }
 
 /**

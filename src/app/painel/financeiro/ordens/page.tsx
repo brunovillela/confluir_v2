@@ -14,6 +14,7 @@ import {
 import { EmpresaCombobox } from "@/components/empresa-combobox"
 import { Paginacao } from "@/components/paginacao"
 import { Badge } from "@/components/ui/badge"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -59,6 +60,8 @@ export const metadata: Metadata = {
 }
 
 type ParamsBusca = {
+  /** Retorno do "não é a mesma cobrança" (ok, motivo, erro). */
+  duplicidade?: string
   busca?: string
   situacao?: string
   tipo?: string
@@ -564,7 +567,19 @@ export default async function OrdensPage({
         )}
       </div>
 
-      {pares && <ParesDuplicidade pares={pares} />}
+      {params.duplicidade === "ok" && (
+        <Alert className="border-success/40 text-success-fg">
+          <AlertDescription>Par conferido: não é a mesma cobrança. O motivo ficou na trilha das duas ordens.</AlertDescription>
+        </Alert>
+      )}
+      {(params.duplicidade === "motivo" || params.duplicidade === "erro") && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {params.duplicidade === "motivo" ? "Escreva o motivo (pelo menos 3 letras)." : "Não foi possível marcar o par — atualize a página e tente de novo."}
+          </AlertDescription>
+        </Alert>
+      )}
+      {pares && <ParesDuplicidade pares={pares} podeDescartar={podePagar} voltar={montarUrl(filtros, {})} />}
 
       {extrato && (
         <ExtratoOrdensView

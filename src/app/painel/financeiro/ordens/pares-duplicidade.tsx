@@ -4,8 +4,11 @@ import { Copy } from "lucide-react"
 import { JANELA_DIAS } from "@/lib/db/ordens-duplicidade"
 import type { OrdemDoPar, ParDuplicidade } from "@/lib/db/ordens-pendencias"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 import { SituacaoBadge } from "../situacao-badge"
+import { descartarDuplicidadeAction } from "./actions"
 
 function Ponta({ o }: { o: OrdemDoPar }) {
   return (
@@ -32,7 +35,17 @@ function Ponta({ o }: { o: OrdemDoPar }) {
  * cobrança da ordem Y", com as duas lado a lado — a lista abaixo continua
  * com as ordens soltas.
  */
-export function ParesDuplicidade({ pares }: { pares: ParDuplicidade[] }) {
+export function ParesDuplicidade({
+  pares,
+  podeDescartar,
+  voltar,
+}: {
+  pares: ParDuplicidade[]
+  /** Quem paga pode marcar "não é a mesma cobrança". */
+  podeDescartar: boolean
+  /** A lista como está (para voltar a ela depois de descartar). */
+  voltar: string
+}) {
   return (
     <section className="bg-card border-warning/50 overflow-hidden rounded-xl border">
       <header className="flex items-start gap-2 border-b px-4 py-3">
@@ -62,6 +75,32 @@ export function ParesDuplicidade({ pares }: { pares: ParDuplicidade[] }) {
                 <span className="text-warning-fg shrink-0 text-xs font-medium">parece duplicada de</span>
                 <Ponta o={p.b} />
               </div>
+              {podeDescartar && (
+                <details className="group">
+                  <summary className="text-muted-foreground hover:text-foreground w-fit cursor-pointer text-xs select-none">
+                    Conferi: não é a mesma cobrança
+                  </summary>
+                  <form action={descartarDuplicidadeAction} className="mt-2 flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="ordem_a" value={p.a.id} />
+                    <input type="hidden" name="ordem_b" value={p.b.id} />
+                    <input type="hidden" name="voltar" value={voltar} />
+                    <Input
+                      name="motivo"
+                      required
+                      minLength={3}
+                      placeholder="Por quê? Ex.: parcelas diferentes do contrato"
+                      aria-label="Motivo"
+                      className="h-8 max-w-md flex-1 text-sm"
+                    />
+                    <Button type="submit" size="sm" variant="outline">
+                      Tirar da lista
+                    </Button>
+                  </form>
+                  <p className="text-muted-foreground mt-1 text-xs">
+                    O motivo fica na trilha das duas ordens, e o par deixa de ser apontado.
+                  </p>
+                </details>
+              )}
             </li>
           ))}
         </ul>

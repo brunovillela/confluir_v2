@@ -101,10 +101,25 @@ export async function ordensParecidas(ordens: OrdemParaComparar[]): Promise<Map<
     if (!k) continue
     porChave.set(k, [...(porChave.get(k) ?? []), c])
   }
+  // Pares já conferidos ("não é a mesma cobrança", 26/11/2026): o evento fica
+  // nas duas ordens, com a outra em dados.outra.
+  const descartados = new Set<string>()
+  for (let i = 0; i < alvo.length; i += 150) {
+    const { data: evs } = await admin
+      .from("ordens_pagamento_eventos")
+      .select("ordem_id, dados")
+      .eq("tipo", "duplicidade_descartada")
+      .in("ordem_id", alvo.slice(i, i + 150).map((o) => o.id))
+    for (const e of (evs ?? []) as { ordem_id: string; dados: { outra?: string } | null }[]) {
+      if (e.dados?.outra) descartados.add(`${e.ordem_id}|${e.dados.outra}`)
+    }
+  }
   for (const o of alvo) {
     const parecidas = (porChave.get(chave(o)!) ?? []).filter(
       (c) =>
         c.id !== o.id &&
+        !descartados.has(`${o.id}|${c.id}`) &&
+        !descartados.has(`${c.id}|${o.id}`) &&
         centavos(c.valor_inicial_cobranca) === centavos(o.valor_inicial_cobranca) &&
         c.vencimento &&
         diasEntre(c.vencimento, o.vencimento!) <= JANELA_DIAS
