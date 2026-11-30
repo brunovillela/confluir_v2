@@ -7,6 +7,7 @@ import { hojeSP, lerEmLotes, lerEmLotesPorIds } from "@/lib/db/comum"
 import { CONDICAO_ATIVO, filiadosAtivos } from "@/lib/db/filiacao-ativos"
 import { lerRegrasInadimplencia } from "@/lib/db/filiacao-direitos"
 import type { RegraInadimplencia } from "@/lib/filiacao-direitos-constantes"
+import { lerMotivoSemDesconto } from "@/lib/sem-desconto"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -61,6 +62,25 @@ export type EmpresaSemRelacao = {
   pessoas: number
 }
 
+/**
+ * Filiado na relação da empresa SEM desconto (valor zero) nos meses mais
+ * recentes. Não é falta — mas pede acompanhamento (afastamento, licença,
+ * desconto suspenso por engano).
+ */
+export type SemDesconto = {
+  cpf: string
+  nome: string | null
+  matricula: string | null
+  tipo: string
+  /** Meses seguidos, do mais recente para trás, na relação com valor zero. */
+  meses: string[]
+  /** Último mês da janela com desconto; null = nenhum na janela. */
+  ultimoComValor: string | null
+  empresas: { id: string; nome: string }[]
+  /** Acompanhamento registrado e em vigor (efeito suspensivo com o prefixo). */
+  acompanhamento: { id: string; motivo: string; ate: string | null } | null
+}
+
 export type RelatorioInadimplencia = {
   /** Nenhuma regra ligada: a tela precisa dizer isso em vez de "ninguém". */
   configurado: boolean
@@ -86,6 +106,8 @@ export type RelatorioInadimplencia = {
   suspensos: number
   /** Empresas que não mandaram a relação em competências da janela. */
   empresasSemRelacao: EmpresaSemRelacao[]
+  /** Na relação sem desconto nos meses mais recentes (aviso à parte). */
+  semDesconto: SemDesconto[]
   geradoEm: string
 }
 
@@ -421,6 +443,7 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
     lista: [],
     suspensos: 0,
     empresasSemRelacao: [],
+    semDesconto: [],
     geradoEm: new Date().toISOString(),
   }
   if (regras.length === 0) {
@@ -506,13 +529,15 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
   }
 
   // ── Quem pagou cada competência e que empresas mandaram relação ───────────
-  const leituraCompetencia = new Map<string, Promise<{ pagantes: Set<string>; fontes: Set<string> }>>()
+  type Lida = { pagantes: Set<string>; comValor: Set<string>; fontes: Set<string> }
+  const leituraCompetencia = new Map<string, Promise<Lida>>()
   const lerCompetencia = (tipo: string, comp: Competencia) => {
     const chave = `${tipo}|${comp.ordem}`
     let p = leituraCompetencia.get(chave)
     if (!p) {
       p = (async () => {
         const pagantes = new Set<string>()
+        const comValor = new Set<string>()
         const fontes = new Set<string>()
         for (const remessaId of comp.remessaIds) {
           const linhas = await lerLotes<{ cpf: string | null; filiado_id: string | null; fonte_pg_id: string | null; valor: number | null }>(
@@ -531,10 +556,12 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
             // O vínculo pelo id do cadastro é o que o sistema mantém; o CPF
             // gravado na linha é informativo e pode estar desatualizado.
             const cpf = (l.filiado_id ? (cpfPorId.get(l.filiado_id) ?? null) : null) ?? l.cpf ?? null
-            if (cpf) pagantes.add(cpf)
+            if (!cpf) continue
+            pagantes.add(cpf)
+            if (l.valor === null || Number(l.valor) > 0) comValor.add(cpf)
           }
         }
-        return { pagantes, fontes }
+        return { pagantes, comValor, fontes }
       })()
       leituraCompetencia.set(chave, p)
     }
@@ -545,6 +572,8 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
   const faltasPorCpf = new Map<string, ({ tipo: string } & Apuracao)[]>()
   // Empresa → competências sem relação e pessoas afetadas.
   const semRelacao = new Map<string, { meses: Set<string>; pessoas: Set<string> }>()
+  // Na relação sem desconto, do mais recente para trás (um por pessoa e tipo).
+  const zerados: { cpf: string; tipo: string; meses: string[]; ultimoComValor: string | null }[] = []
 
   for (const { regra, competencias, vazias } of janelas) {
     const base = {
@@ -558,7 +587,7 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
       porTipo.push({ ...base, remessasNaJanela: [], inadimplentes: 0 })
       continue
     }
-    const lidas: { pagantes: Set<string>; fontes: Set<string> }[] = []
+    const lidas: Lida[] = []
     for (const c of competencias) lidas.push(await lerCompetencia(regra.tipo, c))
 
     let inadimplentes = 0
@@ -574,6 +603,23 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
           semRelacao.set(f, s)
         }
       })
+      // Sem desconto: meses seguidos, a partir do mais recente, em que está na
+      // relação só com valor zero. Mês da empresa sem relação não quebra.
+      const meses: string[] = []
+      for (let i = 0; i < competencias.length; i++) {
+        if (estados[i] === "empresa") continue
+        if (!lidas[i].pagantes.has(cpf) || lidas[i].comValor.has(cpf)) break
+        meses.push(rotuloRemessa(regra.tipo, competencias[i].ordem))
+      }
+      if (meses.length) {
+        const iValor = competencias.findIndex((_, i) => lidas[i].comValor.has(cpf))
+        zerados.push({
+          cpf,
+          tipo: regra.tipo,
+          meses,
+          ultimoComValor: iValor >= 0 ? rotuloRemessa(regra.tipo, competencias[iValor].ordem) : null,
+        })
+      }
       const apurado = aplicarRegra(regra, competencias, estados)
       if (!apurado) continue
       inadimplentes++
@@ -588,11 +634,11 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
   }
 
   // ── Efeito suspensivo ─────────────────────────────────────────────────────
-  const suspensoes = await lerEmLotes<{ cpf: string; alvo: string | null; vigencia_ate: string | null }>(
+  const suspensoes = await lerEmLotes<{ id: string; cpf: string; alvo: string | null; vigencia_ate: string | null; motivo: string | null }>(
     (de, ate) =>
       admin
         .from("filiacao_suspensoes")
-        .select("id, cpf, alvo, vigencia_ate")
+        .select("id, cpf, alvo, vigencia_ate, motivo")
         .eq("emp_proprietaria_id", emp)
         .eq("escopo", "inadimplencia")
         .is("revogada_em", null)
@@ -600,16 +646,26 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
         .range(de, ate)
   ).catch(() => [])
   const suspensosPorCpf = suspensoesVigentes(suspensoes)
+  // Acompanhamento de "sem desconto" em vigor, por CPF.
+  const hojeDia = hojeSP()
+  const acompanhamentoPorCpf = new Map<string, { id: string; motivo: string; ate: string | null }>()
+  for (const s of suspensoes) {
+    const motivo = lerMotivoSemDesconto(s.motivo)
+    if (motivo === null || (s.vigencia_ate && s.vigencia_ate < hojeDia)) continue
+    acompanhamentoPorCpf.set(s.cpf, { id: String(s.id), motivo, ate: s.vigencia_ate })
+  }
+  const cpfsZerados = new Set(zerados.map((z) => z.cpf))
 
   // Nome e matrícula só de quem entra na lista.
   const nomePorCpf = new Map<string, { nome: string | null; matricula: string | null }>()
   for (const f of ativos.values()) {
-    if (!f.cpf || !faltasPorCpf.has(f.cpf)) continue
+    if (!f.cpf || (!faltasPorCpf.has(f.cpf) && !cpfsZerados.has(f.cpf))) continue
     if (!nomePorCpf.has(f.cpf) && f.nome) nomePorCpf.set(f.cpf, { nome: f.nome, matricula: f.matricula })
   }
 
   const idsEmpresas = new Set<string>(semRelacao.keys())
   for (const cpf of faltasPorCpf.keys()) for (const f of pessoas.get(cpf)?.fontes ?? []) idsEmpresas.add(f)
+  for (const cpf of cpfsZerados) for (const f of pessoas.get(cpf)?.fontes ?? []) idsEmpresas.add(f)
   const nomes = await nomesEmpresas(admin, [...idsEmpresas])
   const empresasDe = (cpf: string) =>
     [...(pessoas.get(cpf)?.fontes ?? [])]
@@ -645,6 +701,16 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
     }))
     .sort((a, b) => b.pessoas - a.pessoas || a.nome.localeCompare(b.nome, "pt-BR"))
 
+  const semDesconto: SemDesconto[] = zerados
+    .map((z) => ({
+      ...z,
+      nome: nomePorCpf.get(z.cpf)?.nome ?? null,
+      matricula: nomePorCpf.get(z.cpf)?.matricula ?? null,
+      empresas: empresasDe(z.cpf),
+      acompanhamento: acompanhamentoPorCpf.get(z.cpf) ?? null,
+    }))
+    .sort((a, b) => b.meses.length - a.meses.length || (a.nome ?? "").localeCompare(b.nome ?? "", "pt-BR"))
+
   const dados: RelatorioInadimplencia = {
     configurado: true,
     ativos: ativos.size,
@@ -653,6 +719,7 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
     lista,
     suspensos: lista.filter((l) => l.suspenso).length,
     empresasSemRelacao,
+    semDesconto,
     geradoEm: new Date().toISOString(),
   }
   cache.set(emp, { dados, expira: Date.now() + VALIDADE_CACHE_MS })

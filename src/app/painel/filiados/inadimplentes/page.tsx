@@ -27,6 +27,8 @@ import { relatorioInadimplencia } from "@/lib/db/filiacao-inadimplencia"
 import { formatarCnpjCpf, formatarDataHora } from "@/lib/formato"
 import { semAcento } from "@/lib/texto"
 
+import { SecaoSemDesconto } from "./sem-desconto"
+
 export const metadata: Metadata = { title: "Filiados inadimplentes — Confluir" }
 
 const POR_PAGINA = 50
@@ -34,10 +36,17 @@ const POR_PAGINA = 50
 export default async function InadimplentesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ busca?: string; tipo?: string; pagina?: string; empresa?: string }>
+  searchParams: Promise<{
+    busca?: string
+    tipo?: string
+    pagina?: string
+    empresa?: string
+    okSemDesconto?: string
+    erroSemDesconto?: string
+  }>
 }) {
   await requirePermissao("filiacao_gestao")
-  const { busca = "", tipo = "", pagina: paginaTexto, empresa = "" } = await searchParams
+  const { busca = "", tipo = "", pagina: paginaTexto, empresa = "", okSemDesconto, erroSemDesconto } = await searchParams
   const pagina = Math.max(1, Number(paginaTexto) || 1)
 
   const dados = await relatorioInadimplencia()
@@ -238,6 +247,16 @@ export default async function InadimplentesPage({
           </CardContent>
         </Card>
       )}
+
+      <SecaoSemDesconto
+        lista={dados.semDesconto.filter(
+          (s) =>
+            (!tipo || s.tipo === tipo) &&
+            (!empresa || (empresa === "sem" ? s.empresas.length === 0 : s.empresas.some((e) => e.id === empresa)))
+        )}
+        ok={okSemDesconto}
+        erro={erroSemDesconto}
+      />
 
       {dados.suspensos > 0 && (
         <Alert variant="info">
