@@ -6,6 +6,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { FiltrosLista, urlDoRecorte } from "@/components/filtros-lista"
+import { LembrarLista } from "@/components/voltar-lista"
 import { requirePermissao } from "@/lib/auth"
 import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
 import { listarDepartamentos, listarFornecedores } from "@/lib/db/compras"
@@ -14,30 +16,60 @@ import { AVISO_SQL_TRIBUTOS, garantirGuiasPrevistas, listarTributos } from "@/li
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { hojeSP } from "@/lib/db/comum"
-import { rotuloEsfera, rotuloPeriodicidade } from "@/lib/tributos-constantes"
+import { ESFERAS_TRIBUTO, PERIODICIDADES_TRIBUTO, rotuloEsfera, rotuloPeriodicidade } from "@/lib/tributos-constantes"
+import { semAcento } from "@/lib/texto"
 
 import { TributoDialog } from "./tributo-forms"
 
 export const metadata: Metadata = { title: "Tributos — Confluir" }
 
-export default async function TributosPage() {
+const BASE = "/painel/financeiro/tributos"
+const SITUACOES_ATIVO = [
+  { valor: "ativos", rotulo: "Ativos" },
+  { valor: "desativados", rotulo: "Desativados" },
+] as const
+
+export default async function TributosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ busca?: string; esfera?: string; periodicidade?: string; situacao?: string; vencidas?: string }>
+}) {
   const sessao = await requirePermissao("financeiro_tributos", ["financeiro_leitura"])
   const podeEditar = podeAcessar(sessao.permissoes, "financeiro_tributos")
   // As guias previstas dos tributos mensais se completam ao abrir a área.
   await garantirGuiasPrevistas().catch(() => 0)
-  const [{ disponivel, tributos }, orgaos, centros, departamentos] = await Promise.all([
+  const [{ disponivel, tributos: todos }, orgaos, centros, departamentos] = await Promise.all([
     listarTributos(),
     podeEditar ? listarFornecedores() : Promise.resolve([]),
     podeEditar ? listarCentrosCusto() : Promise.resolve([]),
     podeEditar ? listarDepartamentos() : Promise.resolve([]),
   ])
   const hoje = hojeSP()
-  const ativos = tributos.filter((t) => t.ativo)
+  const ativos = todos.filter((t) => t.ativo)
   const aVencer = ativos.filter((t) => t.proxima?.vencimento)
   const atrasadas = aVencer.filter((t) => (t.proxima!.vencimento as string) < hoje).length
 
+  // Filtros (26/11/2026); o tributo volta ao recorte (LembrarLista).
+  const sp = await searchParams
+  const busca = (sp.busca ?? "").trim()
+  const termo = semAcento(busca.toLowerCase())
+  const esfera = ESFERAS_TRIBUTO.some((e) => e.valor === sp.esfera) ? sp.esfera! : ""
+  const periodicidade = PERIODICIDADES_TRIBUTO.some((p) => p.valor === sp.periodicidade) ? sp.periodicidade! : ""
+  const situacao = sp.situacao === "ativos" || sp.situacao === "desativados" ? sp.situacao : ""
+  const soVencidas = sp.vencidas === "1"
+  const tributos = todos.filter((t) => {
+    if (esfera && t.esfera !== esfera) return false
+    if (periodicidade && t.periodicidade !== periodicidade) return false
+    if (situacao === "ativos" && !t.ativo) return false
+    if (situacao === "desativados" && t.ativo) return false
+    if (soVencidas && !(t.ativo && t.proxima?.vencimento && t.proxima.vencimento < hoje)) return false
+    return !termo || semAcento(`${t.nome} ${t.abreviacao ?? ""} ${t.beneficiario ?? ""}`.toLowerCase()).includes(termo)
+  })
+  const urlAtual = urlDoRecorte(BASE, { busca, esfera, periodicidade, situacao, vencidas: soVencidas })
+
   return (
     <>
+      <LembrarLista chave="tributos" url={urlAtual} />
       <div>
         <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
           <Link href="/painel/financeiro">
@@ -78,6 +110,23 @@ export default async function TributosPage() {
         </Alert>
       )}
 
+      {disponivel && todos.length > 0 && (
+        <FiltrosLista
+          base={BASE}
+          busca={busca}
+          placeholder="Nome, sigla ou órgão"
+          selects={[
+            { nome: "esfera", valor: esfera, rotulo: "Esfera", todos: "Todas as esferas", opcoes: ESFERAS_TRIBUTO },
+            { nome: "periodicidade", valor: periodicidade, rotulo: "Periodicidade", todos: "Todas as periodicidades", opcoes: PERIODICIDADES_TRIBUTO },
+            { nome: "situacao", valor: situacao, rotulo: "Situação", todos: "Ativos e desativados", opcoes: SITUACOES_ATIVO },
+          ]}
+          marcadores={[{ nome: "vencidas", rotulo: "Só com guia vencida", marcado: soVencidas }]}
+          mostrando={tributos.length}
+          total={todos.length}
+          rotuloTotal="tributos"
+        />
+      )}
+
       {disponivel && (
         <div className="overflow-hidden rounded-xl border">
           <Table>
@@ -94,7 +143,9 @@ export default async function TributosPage() {
               {tributos.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24">
-                    <p className="text-muted-foreground text-center text-sm">Nenhum tributo cadastrado.</p>
+                    <p className="text-muted-foreground text-center text-sm">
+                      {todos.length ? "Nenhum tributo com esses filtros." : "Nenhum tributo cadastrado."}
+                    </p>
                   </TableCell>
                 </TableRow>
               )}

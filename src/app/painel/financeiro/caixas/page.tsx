@@ -38,15 +38,27 @@ import { obterConfigFinanceiro } from "@/lib/db/ordens-ciclo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { semAcento } from "@/lib/texto"
+import { FiltrosLista, urlDoRecorte } from "@/components/filtros-lista"
+import { LembrarLista } from "@/components/voltar-lista"
 
 export const metadata: Metadata = { title: "Contas de caixa — Confluir" }
+
+const BASE = "/painel/financeiro/caixas"
+const SITUACOES = [
+  { valor: "aberta", rotulo: "Aberta" },
+  { valor: "prestacao_pendente", rotulo: "Prestação pendente" },
+  { valor: "fechada", rotulo: "Fechada" },
+  { valor: "desativada", rotulo: "Desativada" },
+] as const
 
 export default async function CaixasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ config?: string }>
+  searchParams: Promise<{ config?: string; busca?: string; situacao?: string; pendencias?: string }>
 }) {
-  const configRecemSalva = (await searchParams).config === "1"
+  const sp = await searchParams
+  const configRecemSalva = sp.config === "1"
   const sessao = await requirePermissao("financeiro_caixa", [
     "financeiro_caixa_admin",
     "financeiro_leitura",
@@ -75,6 +87,20 @@ export default async function CaixasPage({
   const textoCentroCaixa = centroCaixa
     ? [centroCaixa.acesso, centroCaixa.nome_da_conta].filter(Boolean).join(" — ")
     : null
+
+  // Filtros da tabela (26/11/2026) — os indicadores seguem com todas as contas;
+  // a conta volta ao recorte (LembrarLista).
+  const busca = (sp.busca ?? "").trim()
+  const termo = semAcento(busca.toLowerCase())
+  const situacao = SITUACOES.some((s) => s.valor === sp.situacao) ? sp.situacao! : ""
+  const soPendencias = sp.pendencias === "1"
+  const contasFiltradas = contas.filter((c) => {
+    if (situacao === "desativada" && c.ativa) return false
+    if (situacao && situacao !== "desativada" && (!c.ativa || c.situacao !== situacao)) return false
+    if (soPendencias && !(c.aportePendente > 0 || c.prestacaoAguardando || c.ocorrenciasAbertas > 0)) return false
+    return !termo || semAcento(`${c.nome} ${c.responsavel ?? ""}`.toLowerCase()).includes(termo)
+  })
+  const urlAtual = urlDoRecorte(BASE, { busca, situacao, pendencias: soPendencias })
 
   const fotos = await fotosDosUsuarios(contas.map((c) => c.responsavelId))
   const ativas = contas.filter((c) => c.ativa)
@@ -123,6 +149,7 @@ export default async function CaixasPage({
 
   return (
     <>
+      <LembrarLista chave="caixas" url={urlAtual} />
       <div>
         <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
           <Link href="/painel/financeiro">
@@ -222,8 +249,22 @@ export default async function CaixasPage({
             Clique numa conta para ver o extrato e as ações
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          {contas.length === 0 ? (
+        <CardContent className="grid gap-4">
+          {contas.length > 0 && (
+            <FiltrosLista
+              base={BASE}
+              busca={busca}
+              placeholder="Conta ou responsável"
+              selects={[{ nome: "situacao", valor: situacao, rotulo: "Situação", todos: "Todas as situações", opcoes: SITUACOES }]}
+              marcadores={[{ nome: "pendencias", rotulo: "Só com pendência", marcado: soPendencias }]}
+              mostrando={contasFiltradas.length}
+              total={contas.length}
+              rotuloTotal="contas"
+            />
+          )}
+          {contas.length > 0 && contasFiltradas.length === 0 ? (
+            <p className="text-muted-foreground py-6 text-center text-sm">Nenhuma conta com esses filtros.</p>
+          ) : contas.length === 0 ? (
             <p className="text-muted-foreground py-6 text-center text-sm">
               Nenhuma conta de caixa ainda — autorize a primeira pessoa em
               “Nova conta”.
@@ -242,7 +283,7 @@ export default async function CaixasPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {contas.map((c) => (
+                {contasFiltradas.map((c) => (
                   <TableRow key={c.id}>
                     <TableCell className="max-w-52 font-medium">
                       <Link

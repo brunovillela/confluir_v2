@@ -7,10 +7,13 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { FiltrosLista, urlDoRecorte } from "@/components/filtros-lista"
+import { LembrarLista } from "@/components/voltar-lista"
 import { requirePermissao } from "@/lib/auth"
 import { listarContasBancarias, listarRemessas } from "@/lib/db/remessas"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { semAcento } from "@/lib/texto"
 
 export const metadata: Metadata = { title: "Remessas bancárias — Confluir" }
 
@@ -18,14 +21,35 @@ const ROTULO: Record<string, string> = { gerada: "Gerada", enviada: "Enviada ao 
 const VARIANTE: Record<string, "secondary" | "warning" | "success" | "outline"> = { gerada: "secondary", enviada: "warning", retornada: "success", cancelada: "outline" }
 
 /** Arquivos de pagamento gerados das ordens "A pagar" e seus retornos (onda 5, A2). */
-export default async function RemessasPage() {
+const BASE = "/painel/financeiro/remessas"
+
+export default async function RemessasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ busca?: string; situacao?: string; conta?: string }>
+}) {
   const sessao = await requirePermissao("financeiro_pagamento", ["financeiro_leitura"])
   const podeEscrever = podeAcessar(sessao.permissoes, "financeiro_pagamento")
-  const [{ disponivel, remessas }, { contas }] = await Promise.all([listarRemessas(), listarContasBancarias()])
+  const [{ disponivel, remessas: todas }, { contas }] = await Promise.all([listarRemessas(), listarContasBancarias()])
   const contasAtivas = contas.filter((c) => c.ativa)
+
+  // Filtros (26/11/2026); a remessa volta ao recorte (LembrarLista).
+  const sp = await searchParams
+  const busca = (sp.busca ?? "").trim()
+  const termo = semAcento(busca.toLowerCase())
+  const situacao = sp.situacao && sp.situacao in ROTULO ? sp.situacao : ""
+  const contasDasRemessas = [...new Map(todas.map((r) => [r.contaId, r.contaApelido])).entries()].map(([valor, rotulo]) => ({ valor, rotulo }))
+  const conta = contasDasRemessas.some((c) => c.valor === sp.conta) ? sp.conta! : ""
+  const remessas = todas.filter((r) => {
+    if (situacao && r.situacao !== situacao) return false
+    if (conta && r.contaId !== conta) return false
+    return !termo || semAcento(`${r.numero} ${r.arquivoNome} ${r.contaApelido}`.toLowerCase()).includes(termo)
+  })
+  const urlAtual = urlDoRecorte(BASE, { busca, situacao, conta })
 
   return (
     <>
+      <LembrarLista chave="remessas" url={urlAtual} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
@@ -72,6 +96,23 @@ export default async function RemessasPage() {
         </Alert>
       ) : null}
 
+      {disponivel && todas.length > 0 && (
+        <FiltrosLista
+          base={BASE}
+          busca={busca}
+          placeholder="Número, arquivo ou conta"
+          selects={[
+            { nome: "situacao", valor: situacao, rotulo: "Situação", todos: "Todas as situações", opcoes: Object.entries(ROTULO).map(([valor, rotulo]) => ({ valor, rotulo })) },
+            ...(contasDasRemessas.length > 1
+              ? [{ nome: "conta", valor: conta, rotulo: "Conta", todos: "Todas as contas", opcoes: contasDasRemessas }]
+              : []),
+          ]}
+          mostrando={remessas.length}
+          total={todas.length}
+          rotuloTotal="remessas"
+        />
+      )}
+
       {disponivel && (
         <Card>
           <CardHeader>
@@ -80,7 +121,9 @@ export default async function RemessasPage() {
           </CardHeader>
           <CardContent>
             {remessas.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Nenhuma remessa gerada ainda.</p>
+              <p className="text-muted-foreground text-sm">
+                {todas.length ? "Nenhuma remessa com esses filtros." : "Nenhuma remessa gerada ainda."}
+              </p>
             ) : (
               <Table>
                 <TableHeader>

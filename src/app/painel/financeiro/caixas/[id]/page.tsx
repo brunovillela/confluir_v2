@@ -1,13 +1,11 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, BadgeDollarSign, CircleAlert, HandCoins } from "lucide-react"
+import { BadgeDollarSign, CircleAlert, HandCoins } from "lucide-react"
 
 import { ExtratoCaixa, SituacaoContaBadge } from "@/components/caixa"
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -15,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { VoltarLista } from "@/components/voltar-lista"
 import { requirePermissao } from "@/lib/auth"
 import { detalheContaCaixa } from "@/lib/db/caixa"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
@@ -60,12 +59,7 @@ export default async function ContaCaixaPage({
   return (
     <>
       <div>
-        <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
-          <Link href="/painel/financeiro/caixas">
-            <ArrowLeft />
-            Contas de caixa
-          </Link>
-        </Button>
+        <VoltarLista chave="caixas" base="/painel/financeiro/caixas" rotulo="Contas de caixa" />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">
             {conta.nome}

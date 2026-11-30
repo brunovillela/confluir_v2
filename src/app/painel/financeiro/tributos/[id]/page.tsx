@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, FileText, Landmark, X } from "lucide-react"
+import { FileText, Landmark, X } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { VoltarLista } from "@/components/voltar-lista"
 import { requirePermissao } from "@/lib/auth"
 import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
 import { hojeSP } from "@/lib/db/comum"
@@ -78,12 +79,7 @@ export default async function TributoPage({
   return (
     <>
       <div>
-        <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
-          <Link href="/painel/financeiro/tributos">
-            <ArrowLeft />
-            Tributos
-          </Link>
-        </Button>
+        <VoltarLista chave="tributos" base="/painel/financeiro/tributos" rotulo="Tributos" />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{t.abreviacao ?? t.nome}</h1>
           <Landmark className="text-muted-foreground size-5" />
