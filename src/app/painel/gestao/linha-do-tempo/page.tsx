@@ -138,7 +138,7 @@ export default async function LinhaDoTempoGestaoPage({ searchParams }: { searchP
                             <Bot className="size-3" /> Sistema
                           </>
                         ) : (
-                          (i.pessoa ?? "Sem autor registrado (script ou carga de dados)")
+                          (i.pessoa ?? "Feito direto no banco (migração ou script), não pela tela")
                         )}
                       </span>
                     </div>

@@ -151,6 +151,46 @@ export async function linhaDoTempoGestao(f: FiltroLinhaDoTempo): Promise<{ itens
       }
     }
   }
+  // Unificação de cadastros repetidos: a linha de permissões do repetido é
+  // apagada e a do cadastro que ficou recebe as permissões — duas linhas na
+  // trilha para um fato só. O par vira uma linha (usuarios.unificado_em_id).
+  const donoDe = (l: Linha) => {
+    const r = (l.depois ?? l.antes ?? {}) as Linha
+    return String(r.usuario_id ?? (l.registro_id ? (donos.get(String(l.registro_id)) ?? "") : ""))
+  }
+  const apagados = [
+    ...new Set(auditoria.filter((l) => l.tabela === "permissoes" && l.operacao === "DELETE").map(donoDe).filter(Boolean)),
+  ]
+  const unificadoEm = new Map<string, string>()
+  if (apagados.length) {
+    for (const u of await linhas(db.from("usuarios").select("id, unificado_em_id").in("id", apagados.slice(0, 500)))) {
+      if (u.unificado_em_id) {
+        unificadoEm.set(String(u.id), String(u.unificado_em_id))
+        add(u.unificado_em_id)
+      }
+    }
+  }
+  /** id da linha apagada → a mudança do cadastro que ficou (gravada no mesmo minuto). */
+  const parDaUnificacao = new Map<string, Linha | null>()
+  const consumidas = new Set<string>()
+  for (const l of auditoria) {
+    if (l.tabela !== "permissoes" || l.operacao !== "DELETE") continue
+    const ficou = unificadoEm.get(donoDe(l))
+    if (!ficou) continue
+    const t = new Date(String(l.momento)).getTime()
+    const par =
+      auditoria.find(
+        (x) =>
+          x !== l &&
+          x.tabela === "permissoes" &&
+          x.operacao !== "DELETE" &&
+          !consumidas.has(String(x.id)) &&
+          donoDe(x) === ficou &&
+          Math.abs(new Date(String(x.momento)).getTime() - t) < 120_000
+      ) ?? null
+    if (par) consumidas.add(String(par.id))
+    parDaUnificacao.set(String(l.id), par)
+  }
   for (const l of chaves) add(l.criada_por)
   for (const l of ciclos) {
     add(l.aberto_por)
@@ -212,6 +252,23 @@ export async function linhaDoTempoGestao(f: FiltroLinhaDoTempo): Promise<{ itens
     if (!r.usuario_id && l.registro_id) r.usuario_id = donos.get(String(l.registro_id)) ?? null
     // Sem autor na trilha: mudança por script ou migração (não é aviso automático).
     const base = { id: `au:${l.id}`, momento: iso(l.momento), area: "acessos" as const, pessoa: nome(l.usuario_id), automatico: false }
+    if (tabela === "permissoes" && consumidas.has(String(l.id))) continue
+    if (tabela === "permissoes" && parDaUnificacao.has(String(l.id))) {
+      const repetido = donoDe(l)
+      const ficou = unificadoEm.get(repetido)!
+      const par = parDaUnificacao.get(String(l.id))
+      const mudanca = par ? descreverMudancaPermissoes(String(par.operacao), (par.antes ?? null) as Linha | null, (par.depois ?? null) as Linha | null) : null
+      saida.push({
+        ...base,
+        titulo: `Unificou o cadastro repetido de ${nome(repetido) ?? "uma pessoa"} em ${nome(ficou) ?? "outro cadastro"}`,
+        detalhe:
+          mudanca && (mudanca.deu.length || mudanca.tirou.length)
+            ? `O acesso passou para o cadastro que ficou (${mudanca.texto}).`
+            : "O acesso passou para o cadastro que ficou.",
+        link: `/painel/gestao/usuarios/${ficou}`,
+      })
+      continue
+    }
     if (tabela === "permissoes") {
       const m = descreverMudancaPermissoes(op, antes, depois)
       if (op === "UPDATE" && !m.deu.length && !m.tirou.length) continue
