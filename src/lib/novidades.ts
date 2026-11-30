@@ -16,6 +16,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-11-30",
     titulo: "Pessoal: roteiro de admissão e de desligamento",
     itens: [
+      "Telegram: o bot passa a atender cada pessoa na entidade dela — aprovar e devolver ordens, comprovantes por foto, diárias, checklist, viagens e pendências funcionam para qualquer entidade que use o Confluir, sem o aviso para usar o endereço da entidade.",
       "Pessoal → Ponto: o coordenador de departamento abre as Justificativas e a Autorização de hora extra da equipe pelo aviso da caixa de entrada — antes, sem chave do Pessoal, caía em \"sem acesso\".",
       "Pessoal: ninguém decide o próprio pedido — reembolso, diária, férias, falta justificada e autorização de hora extra recusam quem é o dono, como já faziam o Telegram e o coordenador, e o próprio pedido deixa de contar na caixa de entrada. Também não se ajusta o próprio ponto, nem o de um mês com a remessa finalizada (reabra-a com o motivo).",
       "Contracheques, informes de rendimentos e conta bancária na ficha: quem foi desligado nos últimos 18 meses aparece na lista, marcado \"(desligado em …)\", para a rescisão, o 13º proporcional e o informe do ano-base. O contracheque só aceita quem é ou foi funcionário da entidade.",

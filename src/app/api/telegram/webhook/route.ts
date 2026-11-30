@@ -12,6 +12,10 @@ import {
   type UsuarioTelegram,
 } from "@/lib/db/telegram"
 import { gerarTextoIA } from "@/lib/ia"
+import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
+import { createServiceClient } from "@/lib/supabase/admin"
+import { tenantAtual } from "@/lib/tenant"
+import { comTenant } from "@/lib/tenant-contexto"
 import { podeAcessar } from "@/lib/permissoes"
 import { iniciarConfirmacaoPeloBot, PREFIXO_START, registrarContatoPeloBot } from "@/lib/db/votacao-telegram"
 import { enviarTelegram } from "@/lib/telegram"
@@ -48,6 +52,37 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ ok: true })
   }
 
+  // Várias entidades, um bot só (30/11/2026): o endereço do webhook é o de uma
+  // entidade, e as ações (aprovar, comprovante, diária, checklist, viagem,
+  // pendências) recusavam quem é de outra. Agora a conversa roda na entidade
+  // de quem escreveu, como a rodada diária faz com cada uma (comTenant).
+  try {
+    const emp = await entidadeDoChat(update)
+    if (emp && emp !== (await tenantAtual())) {
+      const { origem } = await contextoDoTenant(emp, createServiceClient())
+      return await comTenant({ tenantId: emp, origem }, () => processarUpdate(update))
+    }
+  } catch (e) {
+    console.error("Telegram: entidade do chat:", e)
+  }
+  return processarUpdate(update)
+}
+
+/** A entidade do usuário vinculado ao chat da mensagem ou do botão (null: não vinculado). */
+async function entidadeDoChat(update: Record<string, unknown>): Promise<string | null> {
+  const cb = update.callback_query as { message?: { chat?: { id?: number | string } } } | undefined
+  const msg = (update.message ?? update.edited_message) as { chat?: { id?: number | string } } | undefined
+  const chatId = cb?.message?.chat?.id ?? msg?.chat?.id
+  if (chatId === undefined) return null
+  const { data } = await createServiceClient()
+    .from("usuarios")
+    .select("emp_proprietaria_id")
+    .eq("telegram_chat_id", String(chatId))
+    .maybeSingle()
+  return typeof data?.emp_proprietaria_id === "string" ? data.emp_proprietaria_id : null
+}
+
+async function processarUpdate(update: Record<string, unknown>): Promise<Response> {
   // Botão inline tocado (aprovar/devolver ordem — onda 4, D3; pedido de viagem;
   // pendências de pessoal, viagens, dados bancários e caixa — 31/10).
   const cb = update.callback_query as Record<string, unknown> | undefined
