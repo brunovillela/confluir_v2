@@ -29,6 +29,7 @@ export type TipoReembolsoFormDados = {
   /** Porcentagem em texto pt-BR (ex.: '70'). */
   porcentagemTexto: string
   ativa: boolean
+  tetoPeriodo?: "pedido" | "mes" | "ano"
 }
 
 export function TipoReembolsoForm({
@@ -73,7 +74,7 @@ export function TipoReembolsoForm({
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="valor_limite">Teto do reembolso por solicitação (R$)</Label>
+              <Label htmlFor="valor_limite">Teto do reembolso (R$)</Label>
               <Input
                 id="valor_limite"
                 name="valor_limite"
@@ -81,6 +82,16 @@ export function TipoReembolsoForm({
                 placeholder="Em branco = sem teto"
                 defaultValue={tipo?.limiteTexto ?? ""}
               />
+              <select
+                name="teto_periodo"
+                defaultValue={tipo?.tetoPeriodo ?? "pedido"}
+                aria-label="A que o teto se aplica"
+                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+              >
+                <option value="pedido">por pedido</option>
+                <option value="mes">por mês (soma dos pedidos do funcionário)</option>
+                <option value="ano">por ano (soma dos pedidos do funcionário)</option>
+              </select>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="porcentagem">Porcentagem paga (%)</Label>

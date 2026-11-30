@@ -20,6 +20,8 @@ import { moeda as moedaBR } from "@/lib/plano-saude"
 import { rotuloAviso, rotuloMotivo } from "@/lib/pessoal-roteiro"
 import { destinoDoZerado, type MotivoAcerto } from "@/lib/ponto-acertos"
 import { tenantAtual } from "@/lib/tenant"
+import { vinculoAtivo } from "@/lib/vinculo-ativo"
+import { hojeSP } from "@/lib/db/comum"
 
 /**
  * MOVIMENTO DA FOLHA PARA A CONTABILIDADE (16/10/2026).
@@ -343,7 +345,7 @@ export async function calcularMovimento(
     const id = texto(v.trabalhador_id)
     if (!id) continue
     const atual = pessoa.get(id)
-    const ativo = !v.contrato_demissao
+    const ativo = vinculoAtivo(texto(v.contrato_demissao), hojeSP())
     if (atual && atual.ativo && !ativo) continue
     const u = usuario.get(id)
     pessoa.set(id, {
@@ -571,9 +573,9 @@ export async function calcularMovimento(
   const proximoMes = deslocarCompetencia(competencia, 1)
   const faixas = await faixasHoraExtra()
   const [gozos, atestados, ausencias, faltas, anuenios, niveis, reembolsos, infracoes, ponto] = await Promise.all([
-    admin.from("pessoal_ferias_gozo").select("id, funcionario_id, inicio, termino, dias, autorizado, abono_solicitado, data_autorizacao, created_at")
+    admin.from("pessoal_ferias_gozo").select("id, funcionario_id, inicio, termino, dias, dias_em_dobro, autorizado, abono_solicitado, data_autorizacao, created_at")
       .gte("inicio", desde).lte("inicio", `${proximoMes}-02`).eq("autorizado", true).is("cancelado_em", null),
-    admin.from("pes_atestados_medicos").select("id, funcionario_id, inicio, termino, quantidade_dias, cid10, created_at")
+    admin.from("pes_atestados_medicos").select("id, funcionario_id, inicio, termino, quantidade_dias, created_at")
       .lte("inicio", fimMes).gte("termino", desde),
     admin.from("pessoal_ausencias").select("id, funcionario_id, inicio, termino, motivo, observacao, created_at")
       .in("motivo", ["Falta injustificada", "Licença"]).lte("inicio", fimMes).gte("termino", desde),
@@ -606,6 +608,8 @@ export async function calcularMovimento(
       descricao: [
         `Férias — ${g.dias ?? "?"} dia(s)`,
         g.abono_solicitado ? "com abono pecuniário" : null,
+        // 30/11/2026: férias fora do período concessivo.
+        Number(g.dias_em_dobro ?? 0) > 0 ? `${g.dias_em_dobro} dia(s) fora do período concessivo: pagos em dobro (CLT art. 137)` : null,
         antecipada ? "início no mês seguinte: pagamento nesta competência" : null,
       ]
         .filter(Boolean)
@@ -630,8 +634,9 @@ export async function calcularMovimento(
       funcionarioId: f,
       descricao: [
         "Atestado médico",
-        texto(a.cid10) ? `CID ${a.cid10}` : null,
-        dias && dias > 15 ? "mais de 15 dias: afastamento a partir do 16º dia vai ao INSS (S-2230)" : null,
+        // 30/11/2026: o CID não vai ao escritório (dado de saúde): fica no
+        // atestado, que só a gestão do Pessoal e o funcionário abrem.
+        dias && dias > 15 ? "mais de 15 dias: afastamento a partir do 16º dia vai ao INSS (S-2230; o CID está no atestado, com o Pessoal)" : null,
       ]
         .filter(Boolean)
         .join(" · "),

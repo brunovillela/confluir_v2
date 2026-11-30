@@ -203,7 +203,7 @@ export default async function MeuPontoPage({
                     </ul>
                   )}
                 </details>
-                <CienciaEspelhoForm registroId={e.registroId} remessaNome={e.remessaNome} />
+                <CienciaEspelhoForm registroId={e.registroId} remessaNome={e.remessaNome} hash={e.hashAtual} />
               </div>
             ))}
             {cienciaFeita.length > 0 && (
@@ -218,7 +218,7 @@ export default async function MeuPontoPage({
                     {e.ultima?.respostaGestao && <div className="text-xs">Resposta do Pessoal: {e.ultima.respostaGestao}</div>}
                     {e.situacao === "mantida" && (
                       <div className="mt-1">
-                        <CienciaEspelhoForm registroId={e.registroId} remessaNome={e.remessaNome} />
+                        <CienciaEspelhoForm registroId={e.registroId} remessaNome={e.remessaNome} hash={e.hashAtual} />
                       </div>
                     )}
                   </li>

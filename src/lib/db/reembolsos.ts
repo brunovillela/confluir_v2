@@ -41,7 +41,11 @@ export type TipoReembolso = {
   /** Porcentagem da despesa que o ACT paga (0–1; 1 = 100%). */
   proporcao: number
   ativa: boolean
+  /** A que o teto se aplica (30/11/2026): cada pedido, ou a soma do mês/ano. */
+  teto_periodo: TetoPeriodo
 }
+
+export type TetoPeriodo = "pedido" | "mes" | "ano"
 
 export async function listarTiposReembolso(): Promise<{
   disponivel: boolean
@@ -65,6 +69,7 @@ export async function listarTiposReembolso(): Promise<{
       valor_limite: (t.valor_limite as number | null) ?? null,
       proporcao: t.proporcao_reembolsavel == null ? 1 : Number(t.proporcao_reembolsavel),
       ativa: t.ativa !== false,
+      teto_periodo: t.teto_periodo === "mes" || t.teto_periodo === "ano" ? t.teto_periodo : "pedido",
     })),
   }
 }
@@ -364,6 +369,40 @@ export type AvaliacaoReembolso = {
 }
 
 /** Aprova/reprova uma solicitação AGUARDANDO e avisa o funcionário. */
+/**
+ * O que o funcionário já teve aprovado no tipo, no mesmo mês ou ano da
+ * despesa (30/11/2026) — o teto por período vale para a soma. Sem teto ou
+ * teto por pedido: null.
+ */
+export async function usoDoTetoNoPeriodo(
+  reembolso: { id: string; funcionario_id: string | null; tipo_id: string | null; despesa_paga_em?: string | null; created_at?: string | null },
+  tipo: TipoReembolso | undefined
+): Promise<{ periodo: "mes" | "ano"; rotulo: string; usado: number; restante: number } | null> {
+  if (!tipo || tipo.valor_limite == null || tipo.teto_periodo === "pedido" || !reembolso.funcionario_id || !reembolso.tipo_id) return null
+  const ref = String(reembolso.despesa_paga_em ?? reembolso.created_at ?? new Date().toISOString()).slice(0, 10)
+  const ini = tipo.teto_periodo === "mes" ? `${ref.slice(0, 7)}-01` : `${ref.slice(0, 4)}-01-01`
+  const fimD = tipo.teto_periodo === "mes" ? new Date(Date.UTC(Number(ref.slice(0, 4)), Number(ref.slice(5, 7)), 0)) : new Date(Date.UTC(Number(ref.slice(0, 4)), 11, 31))
+  const fim = fimD.toISOString().slice(0, 10)
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("pessoal_reembolsos_act")
+    .select("id, valor_aprovado, despesa_paga_em, created_at")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("funcionario_id", reembolso.funcionario_id)
+    .eq("tipo_id", reembolso.tipo_id)
+    .in("situacao", ["aprovado", "pago"])
+    .neq("id", reembolso.id)
+    .range(0, 999)
+  const usado = (data ?? [])
+    .filter((r) => {
+      const d = String(r.despesa_paga_em ?? r.created_at ?? "").slice(0, 10)
+      return d >= ini && d <= fim
+    })
+    .reduce((s, r) => s + Number(r.valor_aprovado ?? 0), 0)
+  const rotulo = tipo.teto_periodo === "mes" ? `${ref.slice(5, 7)}/${ref.slice(0, 4)}` : ref.slice(0, 4)
+  return { periodo: tipo.teto_periodo, rotulo, usado: Math.round(usado * 100) / 100, restante: Math.max(0, Math.round((tipo.valor_limite - usado) * 100) / 100) }
+}
+
 export async function avaliarReembolso(
   id: string,
   avaliadorId: string,
@@ -390,7 +429,15 @@ export async function avaliarReembolso(
     const tipo = tipos.find((t) => t.id === reembolso.tipo_id)
     // O avaliador aprova o valor reembolsável (porcentagem do tipo sobre a
     // despesa, limitada ao teto) ou menos — glosa —, nunca mais.
-    const maximo = valorReembolsavel(reembolso.valor_solicitado, tipo)
+    let maximo = valorReembolsavel(reembolso.valor_solicitado, tipo)
+    // Teto por mês/ano (30/11/2026): o que sobra dele no período.
+    const uso = await usoDoTetoNoPeriodo(reembolso, tipo)
+    if (uso && maximo !== null && avaliacao.valor_aprovado > uso.restante + 0.001 && uso.restante < maximo) {
+      return {
+        erro: `O teto de ${tipo?.nome ?? "este tipo"} é por ${uso.periodo === "mes" ? "mês" : "ano"}: já foram aprovados ${formatarMoeda(uso.usado)} em ${uso.rotulo}, restam ${formatarMoeda(uso.restante)}.`,
+      }
+    }
+    if (uso && maximo !== null) maximo = Math.min(maximo, uso.restante)
     if (maximo !== null && avaliacao.valor_aprovado > maximo + 0.001) {
       return {
         erro: `O valor aprovado passa do reembolsável para ${tipo?.nome ?? "este tipo"} (${formatarMoeda(maximo)}${tipo ? ` — ${porcentagemTexto(tipo.proporcao)} da despesa${tipo.valor_limite != null ? `, teto ${formatarMoeda(tipo.valor_limite)}` : ""}` : ""}).`,

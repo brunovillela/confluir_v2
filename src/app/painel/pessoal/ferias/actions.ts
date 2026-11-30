@@ -172,6 +172,7 @@ function lerCamposGozo(formData: FormData) {
     inicio,
     dias,
     divisaoAcordada: formData.get("divisao_acordada") === "on",
+    foraDoPrazo: formData.get("fora_prazo") === "on",
     autorizador_observacoes:
       String(formData.get("autorizador_observacoes") ?? "").trim() || null,
   }

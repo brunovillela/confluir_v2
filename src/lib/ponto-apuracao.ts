@@ -132,8 +132,15 @@ export function apurarMes(leitura: LeituraCartao, regras: RegrasApuracao): Apura
     const trabalhadoMin = trabalhadoEm(marc)
     // Dia abonado (feriado, férias, atestado…): não há jornada a cumprir.
     const abonado = abona(d.ocorrencia)
-    const previstoMin = abonado || feriado ? 0 : previstoDo(dow)
+    // 30/11/2026: dia abonado (atestado de meio período, por exemplo) com
+    // horas trabalhadas não vira hora extra inteira — só o que passa da
+    // jornada do dia conta, e não há negativa. Feriado trabalhado conta todo.
+    // Vale para atestado/abono/declaração; folga, DSR, compensado e recesso
+    // trabalhados continuam contando inteiros.
+    const parcial = abonado && !feriado && trabalhadoMin > 0 && /atestad|abon|declara/i.test(sem(d.ocorrencia ?? ""))
+    const previstoMin = feriado ? 0 : parcial ? previstoDo(dow) : abonado ? 0 : previstoDo(dow)
     let saldo = trabalhadoMin - previstoMin
+    if (parcial && saldo < 0) saldo = 0
     // Tolerância só onde havia jornada: hora em dia de folga conta inteira.
     if (previstoMin > 0 && Math.abs(saldo) <= regras.toleranciaDiariaMin) saldo = 0
     const faixa2 =

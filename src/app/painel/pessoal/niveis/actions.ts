@@ -8,7 +8,6 @@ import { redirect } from "next/navigation"
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import {
-  aplicarReajusteSalarial,
   atualizarNivelSalarial,
   baseEmUso,
   criarNivelSalarial,
@@ -159,31 +158,14 @@ export async function lerPercentualReajuste(
   return pct
 }
 
-export async function aplicarReajuste(
-  _prev: EstadoForm,
-  formData: FormData
-): Promise<EstadoForm> {
-  // Mexe em TODOS os salários — só a gestão completa.
+/**
+ * 30/11/2026: o "Ajustar a tabela atual" saiu da tela — repetido ou
+ * interrompido no meio, reajustava em dobro e não guardava os valores
+ * anteriores. O reajuste é pela nova tabela (gerarTabelaComReajuste).
+ */
+export async function aplicarReajuste(): Promise<EstadoForm> {
   await requirePermissao("pessoal_gestao")
-
-  const pct = await lerPercentualReajuste(
-    String(formData.get("percentual") ?? "")
-  )
-  if (pct === null) {
-    return {
-      erro: "Informe um percentual válido (entre -50% e 100%, diferente de zero).",
-    }
-  }
-
-  const r = await aplicarReajusteSalarial(pct)
-  if (r.erro) return { erro: r.erro }
-
-  revalidar()
-  redirect(
-    `/painel/pessoal/niveis/tabela?reajustado=${encodeURIComponent(
-      pct.toLocaleString("pt-BR", { maximumFractionDigits: 2 })
-    )}`
-  )
+  return { erro: "O reajuste agora gera uma nova tabela (Gerar nova tabela) e guarda a atual." }
 }
 
 /** Reajuste que guarda a anterior: gera uma nova tabela, ainda não vigente. */

@@ -106,6 +106,8 @@ export type GozoFerias = {
   autorizador_observacoes: string | null
   /** O funcionário pediu vender 1/3 (abono); aplicado ao período na autorização. */
   abono_solicitado: boolean | null
+  /** Dias fora do período concessivo, pagos em dobro (30/11/2026). */
+  dias_em_dobro?: number | null
   aviso_ferias_url: string | null
   created_at: string | null
   /** Cancelado (14/11/2026): fica no histórico, fora do saldo e das partes. */
@@ -156,7 +158,7 @@ export function resumoPeriodo(p: PeriodoFerias): {
 type GozoBruto = Omit<GozoFerias, "autorizadorNome" | "canceladoPorNome">
 
 const SELECT_GOZO =
-  "id, funcionario_id, ferias_periodo_id, inicio, termino, dias, autorizado, data_autorizacao, autorizador_id, autorizador_observacoes, abono_solicitado, aviso_ferias_url, created_at, cancelado_em, cancelado_por"
+  "id, funcionario_id, ferias_periodo_id, inicio, termino, dias, autorizado, data_autorizacao, autorizador_id, autorizador_observacoes, abono_solicitado, aviso_ferias_url, created_at, cancelado_em, cancelado_por, dias_em_dobro"
 
 /** Liga gozo ao período: FK quando existe; senão funcionário + início no concessivo (legado). */
 function gozoDoPeriodo(
@@ -353,6 +355,20 @@ export type DadosGozo = {
   autorizador_observacoes: string | null
   /** Caminho do aviso no bucket 'pessoal'; null mantém o atual. */
   aviso: string | null
+  /**
+   * 30/11/2026: a gestão lança férias depois do fim do período concessivo
+   * (vencidas) — os dias fora do prazo ficam marcados em dobro.
+   */
+  foraDoPrazo?: boolean
+}
+
+/** Dias do gozo depois do fim do período concessivo (pagos em dobro, CLT art. 137). */
+export function diasForaDoConcessivo(inicio: string, dias: number, concessivoTermino: string | null): number {
+  if (!concessivoTermino || dias < 1) return 0
+  const fim = ultimoDiaDoPeriodo(inicio, dias)
+  if (fim <= concessivoTermino) return 0
+  const desde = inicio > concessivoTermino ? inicio : somarDias(concessivoTermino, 1)
+  return Math.round((Date.parse(`${fim}T12:00:00Z`) - Date.parse(`${desde}T12:00:00Z`)) / 86_400_000) + 1
 }
 
 /** Feriados locais (estaduais e municipais da sede) nos 2 dias depois do início. */
@@ -366,7 +382,7 @@ async function feriadosLocaisAposInicio(funcionarioId: string | null, inicio: st
 function validarGozos(
   periodo: PeriodoFerias,
   outros: GozoFerias[],
-  novo: { inicio: string; dias: number; divisaoAcordada: boolean },
+  novo: { inicio: string; dias: number; divisaoAcordada: boolean; foraDoPrazo?: boolean },
   feriadosLocais: Map<string, string> = new Map()
 ): string | null {
   const { descanso } = resumoPeriodo({ ...periodo, gozos: [] })
@@ -378,13 +394,11 @@ function validarGozos(
     return "Nenhum período de gozo pode ter menos de 5 dias corridos (CLT art. 134)."
   }
 
-  if (
-    periodo.concessivo_inicio &&
-    periodo.concessivo_termino &&
-    (novo.inicio < periodo.concessivo_inicio ||
-      ultimoDia > periodo.concessivo_termino)
-  ) {
-    return `O gozo deve estar dentro do período concessivo (${formatarData(periodo.concessivo_inicio)} a ${formatarData(periodo.concessivo_termino)}).`
+  if (periodo.concessivo_inicio && novo.inicio < periodo.concessivo_inicio) {
+    return `O gozo não pode começar antes do período concessivo (${formatarData(periodo.concessivo_inicio)} a ${formatarData(periodo.concessivo_termino)}).`
+  }
+  if (periodo.concessivo_termino && ultimoDia > periodo.concessivo_termino && !novo.foraDoPrazo) {
+    return `O gozo passa do fim do período concessivo (${formatarData(periodo.concessivo_termino)}). Para lançar as férias vencidas, a gestão do Pessoal marca "Fora do período concessivo": os dias depois do prazo são pagos em dobro (CLT art. 137).`
   }
 
   const impedimento = impedimentoInicioGozo(novo.inicio, feriadosLocais)
@@ -431,6 +445,7 @@ async function registroGozo(
     inicio: dados.inicio,
     termino,
     dias: dados.dias,
+    dias_em_dobro: diasForaDoConcessivo(dados.inicio, dados.dias, periodo.concessivo_termino) || null,
     mes,
     ano,
     autorizador_observacoes: dados.autorizador_observacoes,

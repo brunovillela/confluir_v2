@@ -1,6 +1,6 @@
 import { expect, test } from "playwright/test"
 
-import { diasEntre, juntarBatidas, lerAfd, montarDias } from "../../src/lib/ponto-afd"
+import { diasEntre, juntarBatidas, lerAfd, montarDias, juntarViradas } from "../../src/lib/ponto-afd"
 
 // AFD sintético (dados fictícios) no layout da Portaria 1510.
 const razao = "Entidade Teste".padEnd(150, " ")
@@ -63,5 +63,21 @@ test.describe("ponto: AFD do relógio", () => {
     expect(dias.find((d) => d.data === "2026-10-05")?.ocorrencia).toBe("Férias")
     expect(dias.find((d) => d.data === "2026-10-12")?.ocorrencia).toBe("Feriado")
     expect(dias.find((d) => d.data === "2026-10-02")).toEqual({ data: "2026-10-02", ocorrencia: null, marcacoes: [] })
+  })
+})
+
+test.describe("turno que vira o dia (30/11/2026)", () => {
+  test("22:00 → 06:00 fica no dia em que começou", () => {
+    const m = juntarViradas(new Map([["2026-11-10", ["22:00"]], ["2026-11-11", ["06:00", "22:00"]], ["2026-11-12", ["06:00"]]]))
+    expect(m.get("2026-11-10")).toEqual(["22:00", "06:00"])
+    expect(m.get("2026-11-11")).toEqual(["22:00", "06:00"])
+    expect(m.get("2026-11-12")).toEqual([])
+  })
+  test("dia diurno normal não mexe; batida esquecida não é puxada de longe", () => {
+    const m = juntarViradas(new Map([["2026-11-10", ["08:00", "12:00", "13:00"]], ["2026-11-11", ["08:00", "12:00", "13:00", "17:00"]]]))
+    expect(m.get("2026-11-10")).toEqual(["08:00", "12:00", "13:00"])
+    expect(m.get("2026-11-11")).toEqual(["08:00", "12:00", "13:00", "17:00"])
+    const longe = juntarViradas(new Map([["2026-11-10", ["08:00"]], ["2026-11-11", ["07:00", "12:00", "13:00"]]]))
+    expect(longe.get("2026-11-10")).toEqual(["08:00"])
   })
 })

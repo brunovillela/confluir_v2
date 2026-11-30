@@ -13,6 +13,7 @@ export async function responderCienciaAction(_p: EstadoForm, f: FormData): Promi
   const h = await headers()
   const r = await responderCiencia(sessao, {
     registroId: String(f.get("registro_id") ?? ""),
+    hashVisto: String(f.get("hash") ?? "") || null,
     resposta: String(f.get("resposta") ?? ""),
     motivo: String(f.get("motivo") ?? ""),
     ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null,

@@ -16,6 +16,7 @@
  */
 
 import { apurarMes, type RegrasApuracao } from "@/lib/ponto-apuracao"
+import { ehDiaUtil } from "@/lib/feriados"
 import { autorizacaoNoDia, avaliarHoraExtra, textoMinutosHE, type AutorizacaoHE, type ChaveInaceitavel, type LimitesJornada } from "@/lib/ponto-autorizacoes"
 import type { MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 
@@ -126,14 +127,18 @@ export function ocorrenciasDoMes(
   return { pendentes, autorizadas, semJornada }
 }
 
-/** Data (AAAA-MM-DD) somada de N dias úteis (segunda a sexta; feriados não entram). */
-export function somarDiasUteis(data: string, dias: number): string {
+/**
+ * Data (AAAA-MM-DD) somada de N dias úteis: segunda a sexta, sem os feriados
+ * nacionais nem os `extras` (feriados locais da pessoa) — 30/11/2026: antes
+ * o feriado contava como dia útil.
+ */
+export function somarDiasUteis(data: string, dias: number, extras?: Set<string> | Map<string, string>): string {
   const t = new Date(`${data}T12:00:00Z`)
   let faltam = dias
   while (faltam > 0) {
     t.setUTCDate(t.getUTCDate() + 1)
-    const dow = t.getUTCDay()
-    if (dow !== 0 && dow !== 6) faltam--
+    const iso = t.toISOString().slice(0, 10)
+    if (ehDiaUtil(iso) && !extras?.has(iso)) faltam--
   }
   return t.toISOString().slice(0, 10)
 }

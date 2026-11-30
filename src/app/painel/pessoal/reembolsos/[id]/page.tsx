@@ -19,7 +19,7 @@ import { SituacaoReembolsoBadge } from "@/components/reembolsos"
 import { requirePermissao } from "@/lib/auth"
 import { urlArquivoPessoal } from "@/lib/db/pessoal"
 import { funcionarioDaArea } from "@/lib/db/pessoal-area"
-import { buscarReembolso, listarTiposReembolso, listarReembolsos } from "@/lib/db/reembolsos"
+import { buscarReembolso, listarTiposReembolso, listarReembolsos, usoDoTetoNoPeriodo } from "@/lib/db/reembolsos"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { porcentagemTexto } from "@/lib/reembolsos-calculo"
 import { recorteDaLista, urlNaLista } from "@/lib/lista-estado"
@@ -76,6 +76,10 @@ export default async function ReembolsoPage({
 
   const { tipos } = await listarTiposReembolso()
   const tipo = tipos.find((t) => t.id === reembolso.tipo_id) ?? null
+  // Teto por mês/ano (30/11/2026): quanto dele já foi usado no período.
+  const usoTeto = reembolso.situacao === "aguardando" ? await usoDoTetoNoPeriodo(reembolso, tipo ?? undefined).catch(() => null) : null
+  const reembolsavel =
+    usoTeto && reembolso.valorReembolsavel !== null ? Math.min(reembolso.valorReembolsavel, usoTeto.restante) : reembolso.valorReembolsavel
   // A conta do ACT por extenso: porcentagem da despesa, limitada ao teto.
   const bruto = (reembolso.valor_solicitado ?? 0) * (tipo?.proporcao ?? 1)
   const calculo = [
@@ -199,8 +203,14 @@ export default async function ReembolsoPage({
               </span>
             </Campo>
             <Campo rotulo="Reembolsável pelo ACT">
-              <span className="font-medium">{formatarMoeda(reembolso.valorReembolsavel)}</span>
+              <span className="font-medium">{formatarMoeda(reembolsavel)}</span>
               <span className="text-muted-foreground text-xs"> · {calculo}</span>
+              {usoTeto && (
+                <span className="text-muted-foreground block text-xs">
+                  Teto por {usoTeto.periodo === "mes" ? "mês" : "ano"}: já aprovados {formatarMoeda(usoTeto.usado)} em {usoTeto.rotulo}; restam{" "}
+                  {formatarMoeda(usoTeto.restante)}.
+                </span>
+              )}
             </Campo>
             <Campo rotulo="Comprovante">
               {comprovante ? (
@@ -228,7 +238,7 @@ export default async function ReembolsoPage({
       {reembolso.situacao === "aguardando" ? (
         <AvaliacaoReembolsoForm
           reembolsoId={reembolso.id}
-          valorReembolsavelTexto={valorTexto(reembolso.valorReembolsavel)}
+          valorReembolsavelTexto={valorTexto(reembolsavel)}
           calculoTexto={calculo}
         />
       ) : (

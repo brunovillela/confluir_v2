@@ -3,6 +3,8 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { lerEmLotes } from "@/lib/db/comum"
+import { filtroVinculoAtivo } from "@/lib/vinculo-ativo"
+import { hojeSP } from "@/lib/db/comum"
 
 /**
  * Funcionários ativos (vínculo com a entidade sem desligamento, cadastro não
@@ -20,7 +22,7 @@ export async function funcionariosSemJornada(client: SupabaseClient, emp: string
         .from("vinculos_trabalhistas")
         .select("id, trabalhador_id")
         .eq("empregador_id", emp)
-        .is("contrato_demissao", null)
+        .or(filtroVinculoAtivo(hojeSP()))
         .order("id")
         .range(de, ate)
     )

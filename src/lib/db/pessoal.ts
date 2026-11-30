@@ -1,6 +1,7 @@
 import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
-import { nomesDosUsuarios } from "@/lib/db/comum"
+import { hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
+import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { tenantAtual } from "@/lib/tenant"
 
 import { querEmail } from "@/lib/db/avisos"
@@ -103,6 +104,7 @@ export async function listarFuncionarios(
   } = filtros
 
   const vinculos = await vinculosDoSindicato()
+  const hoje = hojeSP()
   const nomes = await nomesDosUsuarios([
     ...new Set(
       vinculos
@@ -118,8 +120,8 @@ export async function listarFuncionarios(
     const melhor =
       !atual ||
       // vínculo ativo ganha de encerrado; empate decide pela admissão mais recente
-      (!v.contrato_demissao && Boolean(atual.contrato_demissao)) ||
-      (Boolean(v.contrato_demissao) === Boolean(atual.contrato_demissao) &&
+      (vinculoAtivo(v.contrato_demissao, hoje) && !vinculoAtivo(atual.contrato_demissao, hoje)) ||
+      (vinculoAtivo(v.contrato_demissao, hoje) === vinculoAtivo(atual.contrato_demissao, hoje) &&
         (v.contrato_admissao ?? "") > (atual.contrato_admissao ?? ""))
     if (melhor) porPessoa.set(v.trabalhador_id, v as VinculoBruto & { trabalhador_id: string })
   }
@@ -136,12 +138,13 @@ export async function listarFuncionarios(
     contrato_demissao: v.contrato_demissao,
   }))
 
-  const ativos = todas.filter((f) => !f.contrato_demissao).length
+  // Ativo até o último dia do contrato, inclusive (aviso prévio trabalhado).
+  const ativos = todas.filter((f) => vinculoAtivo(f.contrato_demissao, hoje)).length
 
   let linhas = todas
-  if (situacao === "ativos") linhas = linhas.filter((f) => !f.contrato_demissao)
+  if (situacao === "ativos") linhas = linhas.filter((f) => vinculoAtivo(f.contrato_demissao, hoje))
   if (situacao === "desligados")
-    linhas = linhas.filter((f) => Boolean(f.contrato_demissao))
+    linhas = linhas.filter((f) => !vinculoAtivo(f.contrato_demissao, hoje))
 
   const termo = busca.trim().toLocaleLowerCase("pt-BR")
   if (termo) {

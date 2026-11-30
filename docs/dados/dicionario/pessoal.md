@@ -1013,8 +1013,11 @@ Gozo de férias solicitado por um funcionário dentro de um período (datas, dia
 | `abono_solicitado` | boolean | não | `false` |  | trabalhista |  |
 | `cancelado_em` | timestamp with time zone | sim |  |  |  | Quando o gozo foi cancelado (null = vigente). Cancelado não conta no saldo nem nas 3 partes do período; fica só como histórico. |
 | `cancelado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem cancelou: o próprio funcionário (até o início das férias) ou alguém da gestão de pessoal. |
+| `dias_em_dobro` | smallint | sim |  |  | trabalhista | Dias do gozo depois do fim do período concessivo: pagos em dobro (CLT art. 137). Nulo ou 0 = dentro do prazo. |
 
 Únicas: `UNIQUE (bubble_id)`
+
+Checks: `pessoal_ferias_gozo_dias_em_dobro_check` `CHECK (((dias_em_dobro IS NULL) OR (dias_em_dobro >= 0)))`
 
 Índices: `pessoal_ferias_gozo_bubble_id_key`, `pessoal_ferias_gozo_pkey`
 
@@ -1796,8 +1799,9 @@ Tipos de reembolso previstos no ACT dos funcionários, com teto e proporção re
 | `bubble_id` | text | sim |  |  |  |  |
 | `proporcao_reembolsavel` | numeric | sim |  |  |  | Parte da despesa que o ACT reembolsa (0,5 = 50%). O teto fica em valor_limite. |
 | `icone_url` | text | sim |  |  |  |  |
+| `teto_periodo` | text | não | `'pedido'::text` |  |  | A que o teto (valor_limite) se aplica: pedido (cada pedido), mes ou ano (a soma dos aprovados do funcionário no tipo, pelo mês ou ano da despesa). |
 
-Checks: `pessoal_reembolsos_act_tipos_proporcao_reembolsavel_check` `CHECK (((proporcao_reembolsavel IS NULL) OR ((proporcao_reembolsavel > (0)::numeric) AND (proporcao_reembolsavel <= (1)::numeric))))`; `pessoal_reembolsos_act_tipos_valor_limite_check` `CHECK (((valor_limite IS NULL) OR (valor_limite > (0)::numeric)))`
+Checks: `pessoal_reembolsos_act_tipos_proporcao_reembolsavel_check` `CHECK (((proporcao_reembolsavel IS NULL) OR ((proporcao_reembolsavel > (0)::numeric) AND (proporcao_reembolsavel <= (1)::numeric))))`; `pessoal_reembolsos_act_tipos_teto_periodo_check` `CHECK ((teto_periodo = ANY (ARRAY['pedido'::text, 'mes'::text, 'ano'::text])))`; `pessoal_reembolsos_act_tipos_valor_limite_check` `CHECK (((valor_limite IS NULL) OR (valor_limite > (0)::numeric)))`
 
 Índices: `pessoal_reembolsos_act_tipos_pkey`, `ux_reembolsos_act_tipos_bubble`
 

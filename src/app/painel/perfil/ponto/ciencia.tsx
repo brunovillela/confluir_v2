@@ -13,7 +13,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { responderCienciaAction } from "./ciencia-actions"
 
 /** Botões da ciência de um espelho: de acordo, ou contestar com o motivo. */
-export function CienciaEspelhoForm({ registroId, remessaNome }: { registroId: string; remessaNome: string }) {
+export function CienciaEspelhoForm({ registroId, remessaNome, hash }: { registroId: string; remessaNome: string; hash: string }) {
   const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(responderCienciaAction, {})
   const [contestando, setContestando] = useState(false)
   const envio = useEnvioFormulario(formAction, estado, {
@@ -41,6 +41,7 @@ export function CienciaEspelhoForm({ registroId, remessaNome }: { registroId: st
         </Alert>
       )}
       <input type="hidden" name="registro_id" value={registroId} />
+      <input type="hidden" name="hash" value={hash} />
       {contestando && (
         <Textarea
           name="motivo"

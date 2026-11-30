@@ -219,6 +219,7 @@ export default async function TiposReembolsoPage({
                   limiteTexto: limiteTexto(emEdicao.valor_limite),
                   porcentagemTexto: (Math.round(emEdicao.proporcao * 10000) / 100).toLocaleString("pt-BR"),
                   ativa: emEdicao.ativa,
+                  tetoPeriodo: emEdicao.teto_periodo,
                 }
               : undefined
           }

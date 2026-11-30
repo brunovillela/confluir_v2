@@ -2,6 +2,7 @@ import "server-only"
 
 import type { SessaoPainel } from "@/lib/auth"
 import { esquemaAusente, hojeSP, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
+import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { coordenaFuncionario } from "@/lib/db/coordenador"
 import { criarNotificacao } from "@/lib/db/notificacoes"
 import { limitesJornada, listarAutorizacoes, quemPodeAutorizar } from "@/lib/db/ponto-autorizacoes"
@@ -173,6 +174,10 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
   const decisores = await nomesDosUsuarios([...new Set(justificativas.map((j) => j.decididaPor).filter((x): x is string => Boolean(x)))])
   const jDe = new Map(justificativas.map((j) => [`${j.funcionarioId}|${j.data}`, { ...j, decididaPorNome: j.decididaPor ? (decisores.get(j.decididaPor) ?? null) : null }]))
   const hoje = hojeSP()
+  // Feriados locais de cada pessoa no período dos prazos (30/11/2026).
+  const libs = comMarcacoes.map((r) => String(r.liberado_em).slice(0, 10)).sort()
+  const ateFeriados = new Date(Date.parse(`${libs[libs.length - 1] ?? hoje}T12:00:00Z`) + 60 * 86_400_000).toISOString().slice(0, 10)
+  const feriadosDe = await feriadosPorPessoa(pessoas, libs[0] ?? hoje, ateFeriados).catch(() => new Map<string, Map<string, string>>())
   const dias: DiaParaJustificar[] = []
   const semJornada: string[] = []
   for (const r of comMarcacoes) {
@@ -185,7 +190,7 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
     if (res.semJornada) semJornada.push(f)
     const marcDe = new Map((m.dias ?? []).map((d) => [d.data, d.marcacoes]))
     const liberadoEm = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(String(r.liberado_em)))
-    const prazo = somarDiasUteis(liberadoEm, limites.prazoJustificativaDias)
+    const prazo = somarDiasUteis(liberadoEm, limites.prazoJustificativaDias, feriadosDe.get(f))
     const rem = remDe.get(String(r.remessa_id))!
     for (const o of res.pendentes) {
       const j = jDe.get(`${f}|${o.data}`) ?? null

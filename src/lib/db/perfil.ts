@@ -10,6 +10,8 @@ import { meusAsos } from "@/lib/db/pessoal-saude"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { redirect } from "next/navigation"
+import { vinculoAtivo } from "@/lib/vinculo-ativo"
+import { hojeSP } from "@/lib/db/comum"
 
 /**
  * Perfil do usuário logado (registro `usuarios`) + contatos (telefones,
@@ -66,7 +68,7 @@ export async function vinculoComSindicato(
     .eq("empregador_id", await tenantAtual())
     .order("contrato_admissao", { ascending: false, nullsFirst: false })
   const vinculos = data ?? []
-  const ativo = vinculos.find((v) => !v.contrato_demissao)
+  const ativo = vinculos.find((v) => vinculoAtivo(v.contrato_demissao as string | null, hojeSP()))
   return {
     tem: vinculos.length > 0,
     ativo: Boolean(ativo),

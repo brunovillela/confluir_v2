@@ -192,12 +192,39 @@ export function montarDias(
     const nome = feriados instanceof Map ? feriados.get(data) : null
     return nome && nome !== "Feriado nacional" ? `Feriado (${nome})` : "Feriado"
   }
+  const horasDe = juntarViradas(horasPorDia)
   return diasEntre(periodo.de, periodo.ate).map((data) => {
-    const horas = [...new Set(horasPorDia.get(data) ?? [])].sort()
+    const horas = horasDe.get(data) ?? []
     const afastamento = afastamentos?.get(data) ?? null
     const ocorrencia = horas.length ? feriado(data) : (afastamento ?? feriado(data))
     return { data, ocorrencia, marcacoes: horas }
   })
+}
+
+const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
+const diaSeguinte = (iso: string) => new Date(Date.parse(`${iso}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
+
+/**
+ * Turno que vira o dia (30/11/2026): 22:00 → 06:00 vinha como [22:00] num dia
+ * e [06:00, …] no outro — os dois ímpares, nada pareado. Quando um dia fecha
+ * ímpar e a primeira batida do seguinte vem até 12 h
+ * depois da última, ela volta para o dia em que o turno começou (no fim da
+ * lista: a apuração soma 24 h ao par que passa da meia-noite).
+ */
+export function juntarViradas(horasPorDia: Map<string, string[]>): Map<string, string[]> {
+  const out = new Map<string, string[]>()
+  for (const [d, hs] of horasPorDia) out.set(d, [...new Set(hs)].sort())
+  for (const d of [...out.keys()].sort()) {
+    const hoje = out.get(d)!
+    const amanha = out.get(diaSeguinte(d))
+    if (!amanha?.length || hoje.length % 2 === 0) continue
+    const ultima = hoje[hoje.length - 1]
+    const primeira = amanha[0]
+    if (minutos(primeira) >= minutos(ultima)) continue
+    if (24 * 60 - minutos(ultima) + minutos(primeira) > 12 * 60) continue
+    hoje.push(amanha.shift()!)
+  }
+  return out
 }
 
 /** "…176271" — o número do relógio abreviado para a tela. */

@@ -3,7 +3,9 @@ import "server-only"
 import { cache } from "react"
 
 import { departamentosPorUsuario } from "@/lib/db/departamentos"
+import { hojeSP } from "@/lib/db/comum"
 import { listarFuncionarios } from "@/lib/db/pessoal"
+import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import type { FuncionarioBasico } from "@/lib/pessoal-area"
 
 /**
@@ -20,6 +22,7 @@ export type FuncionarioArea = FuncionarioBasico & {
 
 export const funcionariosDaArea = cache(async (): Promise<FuncionarioArea[]> => {
   const { linhas } = await listarFuncionarios({ situacao: "todos" })
+  const hoje = hojeSP()
   const deps = await departamentosPorUsuario(linhas.map((l) => l.usuarioId))
   return linhas.map((l) => ({
     usuarioId: l.usuarioId,
@@ -28,7 +31,7 @@ export const funcionariosDaArea = cache(async (): Promise<FuncionarioArea[]> => 
     cargo: l.cargo,
     lotacao: l.lotacao,
     departamento: deps.get(l.usuarioId)?.[0] ?? l.lotacao ?? null,
-    ativo: !l.contrato_demissao,
+    ativo: vinculoAtivo(l.contrato_demissao, hoje),
     admissao: l.contrato_admissao,
     demissao: l.contrato_demissao,
   }))

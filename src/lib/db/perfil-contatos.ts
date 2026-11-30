@@ -4,6 +4,8 @@ import { texto } from "@/lib/db/comum"
 import { ramaisDoUsuario } from "@/lib/db/ramais"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { filtroVinculoAtivo } from "@/lib/vinculo-ativo"
+import { hojeSP } from "@/lib/db/comum"
 
 /**
  * Meu perfil (29/10/2026): os e-mails pessoais da pessoa (tabela `emails`,
@@ -88,7 +90,7 @@ export async function admissaoAtual(usuarioId: string): Promise<string | null> {
     .select("contrato_admissao, contrato_demissao")
     .eq("trabalhador_id", usuarioId)
     .eq("empregador_id", await tenantAtual())
-    .is("contrato_demissao", null)
+    .or(filtroVinculoAtivo(hojeSP()))
     .not("contrato_admissao", "is", null)
     .order("contrato_admissao", { ascending: true })
     .limit(1)

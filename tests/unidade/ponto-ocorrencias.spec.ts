@@ -119,3 +119,10 @@ test.describe("ponto: tratamento na decisão da justificativa", () => {
     expect(comVinculada.pendentes.map((p) => p.itens[0].chave)).toEqual(["he_sem_autorizacao"])
   })
 })
+
+test("prazo em dias úteis pula feriados nacionais e locais (30/11/2026)", () => {
+  // 24/12 (qui) + 3 úteis: 25/12 é Natal → 26/12 sáb, 27 dom → 28, 29, 30
+  expect(somarDiasUteis("2026-12-24", 3)).toBe("2026-12-30")
+  // feriado local na segunda 28/12 → 29, 30, 31
+  expect(somarDiasUteis("2026-12-24", 3, new Set(["2026-12-28"]))).toBe("2026-12-31")
+})

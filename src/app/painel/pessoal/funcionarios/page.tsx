@@ -28,6 +28,8 @@ import {
 import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { formatarData } from "@/lib/formato"
 import { cn } from "@/lib/utils"
+import { vinculoAtivo } from "@/lib/vinculo-ativo"
+import { hojeSP } from "@/lib/db/comum"
 
 export const metadata: Metadata = { title: "Funcionários — Confluir" }
 
@@ -115,6 +117,7 @@ export default async function FuncionariosPage({
   searchParams: Promise<ParamsBusca>
 }) {
   await requirePermissao("pessoal_gestao", ["pessoal_contracheque"])
+  const hoje = hojeSP()
 
   const params = await searchParams
   const filtros = normalizarFiltros(params)
@@ -255,9 +258,13 @@ export default async function FuncionariosPage({
                   {formatarData(f.contrato_admissao)}
                 </TableCell>
                 <TableCell>
-                  {f.contrato_demissao ? (
+                  {!vinculoAtivo(f.contrato_demissao, hoje) ? (
                     <Badge variant="outline" className="text-muted-foreground">
                       Desligado
+                    </Badge>
+                  ) : f.contrato_demissao ? (
+                    <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                      Desliga em {formatarData(f.contrato_demissao)}
                     </Badge>
                   ) : (
                     <Badge

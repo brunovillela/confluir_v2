@@ -80,6 +80,8 @@ export type CienciaEspelho = {
   ultima: RespostaCiencia | null
   historico: RespostaCiencia[]
   remessaFinalizada: boolean
+  /** Código (hash) do espelho como está agora — vai no formulário da ciência (30/11/2026). */
+  hashAtual: string
   /** O espelho que o funcionário confere: os dias do mês e as horas realizadas. */
   dias: { data: string; ocorrencia: string | null; marcacoes: string[] }[]
   horasRealizadas: { he70: number; he100: number }
@@ -109,6 +111,7 @@ async function montar(regs: Record<string, unknown>[]): Promise<CienciaEspelho[]
       nome: nomes.get(String(r.funcionario_id)) ?? "(sem nome)",
       liberadoEm: String(r.liberado_em),
       situacao: situacaoCiencia(ultima, hashEspelho(r as unknown as EspelhoParaHash)),
+      hashAtual: hashEspelho(r as unknown as EspelhoParaHash),
       ultima,
       historico: hist,
       remessaFinalizada: remessa?.finalizada === true,
@@ -185,7 +188,7 @@ export function contestacaoAberta(e: CienciaEspelho): RespostaCiencia | null {
 /** O funcionário responde ao próprio espelho liberado. */
 export async function responderCiencia(
   sessao: SessaoPainel,
-  dados: { registroId: string; resposta: string; motivo: string; ip: string | null; navegador: string | null }
+  dados: { registroId: string; resposta: string; motivo: string; ip: string | null; navegador: string | null; hashVisto?: string | null }
 ): Promise<{ erro?: string; ok?: string }> {
   const uid = String(sessao.usuario.id)
   if (dados.resposta !== "concordo" && dados.resposta !== "contesto") return { erro: "Resposta inválida." }
@@ -198,6 +201,11 @@ export async function responderCiencia(
   const { data: rem } = await admin.from("pessoal_registro_ponto_remessas").select("id, nome_remessa").eq("id", String(r.remessa_id)).eq("emp_proprietaria_id", emp).maybeSingle()
   if (!rem) return { erro: "Espelho não encontrado." }
   const hash = hashEspelho(r as unknown as EspelhoParaHash)
+  // 30/11/2026: a resposta vale para o espelho que a pessoa viu — se mudou
+  // enquanto a página estava aberta, ela confere de novo.
+  if (dados.hashVisto && dados.hashVisto !== hash) {
+    return { erro: "O espelho foi atualizado pelo Pessoal enquanto você conferia. Recarregue a página, confira de novo e responda." }
+  }
   // A contestação ainda aberta deste espelho é substituída pela nova resposta.
   await admin
     .from("pessoal_ponto_ciencias")

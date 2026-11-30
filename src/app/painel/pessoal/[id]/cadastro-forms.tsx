@@ -15,6 +15,7 @@ import { formatarData } from "@/lib/formato"
 import { excluirFuncionarioAction, excluirVinculoAction, salvarDadosCadastraisAction, salvarVinculoAction } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { vinculoAtivo } from "@/lib/vinculo-ativo"
 
 export type DadosCadastraisTela = {
   nomeCompleto: string
@@ -156,7 +157,10 @@ export function VinculoFuncionario({
     antes: (e) => {
       confirmarEnvio(e, "Excluir este vínculo? Use só para quem NUNCA fez parte da entidade (ex.: trabalhador de outra empresa cadastrado por engano). Para quem saiu, preencha a data de desligamento.")},
   })
-  const desligado = Boolean(vinculo.contrato_demissao)
+  // Ativo até o último dia do contrato, inclusive (30/11/2026).
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date())
+  const desligado = !vinculoAtivo(vinculo.contrato_demissao, hoje)
+  const desligaEm = !desligado && vinculo.contrato_demissao ? vinculo.contrato_demissao : null
   return (
     <div className="border-b py-3 last:border-b-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -169,7 +173,7 @@ export function VinculoFuncionario({
               </Badge>
             ) : (
               <Badge variant="outline" className="border-success/40 text-success-fg">
-                Ativo
+                {desligaEm ? `Ativo · desliga em ${formatarData(desligaEm)}` : "Ativo"}
               </Badge>
             )}
           </p>

@@ -23,6 +23,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { VINCULOS_INSTITUICAO } from "@/lib/vinculos-instituicao"
+import { filtroVinculoAtivo } from "@/lib/vinculo-ativo"
 
 /**
  * ROTEIRO DE ADMISSÃO E DE DESLIGAMENTO (30/11/2026): admitir (cria a
@@ -131,7 +132,7 @@ export async function admitirFuncionario(d: DadosAdmissao, usuarioId: string): P
     .select("id")
     .eq("empregador_id", emp)
     .eq("trabalhador_id", pessoa)
-    .is("contrato_demissao", null)
+    .or(filtroVinculoAtivo(hojeSP()))
     .limit(1)
     .maybeSingle()
   if (ativo) return { erro: `${r.existente?.nome ?? "Esta pessoa"} já tem um vínculo ativo com a entidade. Para mudar cargo ou lotação, edite o vínculo na ficha do funcionário.` }
@@ -781,7 +782,7 @@ export async function avisosExperiencia(hoje = hojeSP()): Promise<AvisoExperienc
     .from("vinculos_trabalhistas")
     .select("id, trabalhador_id, contrato_admissao, experiencia_dias_1, experiencia_dias_2")
     .eq("empregador_id", await tenantAtual())
-    .is("contrato_demissao", null)
+    .or(filtroVinculoAtivo(hojeSP()))
     .not("experiencia_dias_1", "is", null)
     .range(0, 999)
   if (error || !data?.length) return []

@@ -120,9 +120,18 @@ export type Comparacao = {
 const centavos = (v: number) => Math.round(v * 100) / 100
 
 /** Compara a fatura com os grupos da conferência do mês. */
-export function compararFatura(linhas: LinhaFatura[], grupos: GrupoTitular[], totalFatura: number | null): Comparacao {
+export function compararFatura(
+  linhas: LinhaFatura[],
+  grupos: GrupoTitular[],
+  totalFatura: number | null,
+  /** Todos os beneficiários do contrato (30/11/2026): a coparticipação de quem já saiu do plano acha o titular. */
+  todos: { id: string; titularId: string }[] = []
+): Comparacao {
   const doMes = new Map(grupos.flatMap((g) => g.linhas.map((l) => [l.beneficiario.id, l] as const)))
-  const titularDe = new Map(grupos.flatMap((g) => g.linhas.map((l) => [l.beneficiario.id, g.titular.id] as const)))
+  const titularDe = new Map([
+    ...todos.map((b) => [b.id, b.titularId] as const),
+    ...grupos.flatMap((g) => g.linhas.map((l) => [l.beneficiario.id, g.titular.id] as const)),
+  ])
   const itens: ItemComparacao[] = []
   const vistos = new Set<string>()
   const copartPorTitular = new Map<string, number>()

@@ -288,7 +288,16 @@ export function ativoNoMes(b: Beneficiario, competencia: string): boolean {
 export function calcularMes(d: DadosMes): GrupoTitular[] {
   const data = primeiroDia(d.competencia)
   const grupos = new Map<string, GrupoTitular>()
-  for (const b of d.beneficiarios.filter((x) => ativoNoMes(x, d.competencia))) {
+  // 30/11/2026: troca de produto no mês (sai de um, entra no outro) conta uma
+  // vez só — vale o registro em vigor no fim do mês, o de inclusão mais recente.
+  const doMes = d.beneficiarios.filter((x) => ativoNoMes(x, d.competencia))
+  const pessoa = (b: Beneficiario) => `${b.titularId}|${b.tipo}|${b.tipo === "titular" ? "" : b.nome.toLocaleLowerCase("pt-BR")}`
+  const vigente = new Map<string, Beneficiario>()
+  for (const b of doMes) {
+    const atual = vigente.get(pessoa(b))
+    if (!atual || b.inclusao > atual.inclusao) vigente.set(pessoa(b), b)
+  }
+  for (const b of [...vigente.values()]) {
     const titular = d.titulares.get(b.titularId) ?? { id: b.titularId, nome: "(sem nome)", cargo: null, departamento: null }
     const alertas: string[] = []
     const idade = b.nascimento ? idadeDaFaixa(b.nascimento, d.competencia, d.faixaMuda) : null
@@ -333,9 +342,11 @@ export function calcularMes(d: DadosMes): GrupoTitular[] {
     g.entidade = centavos(g.linhas.reduce((s, l) => s + (l.entidade ?? 0), 0))
     g.funcionario = centavos(g.linhas.reduce((s, l) => s + (l.funcionario ?? 0), 0))
     g.coparticipacao = centavos(d.coparticipacoes.get(g.titular.id) ?? 0)
-    const doTitular = g.linhas.find((l) => l.beneficiario.tipo === "titular")?.beneficiario
+    const linhaTitular = g.linhas.find((l) => l.beneficiario.tipo === "titular")
+    const doTitular = linhaTitular?.beneficiario
+    // 30/11/2026: com a idade do titular — regra com faixa de idade não casava.
     const regraTitular = doTitular
-      ? regraQueCasa(d.regras, { beneficiario: doTitular, titular: g.titular, idade: null, data })
+      ? regraQueCasa(d.regras, { beneficiario: doTitular, titular: g.titular, idade: linhaTitular?.idade ?? null, data })
       : null
     g.descontoCopart = descontoCoparticipacao(regraTitular, g.coparticipacao)
     g.entidadeCopart = centavos(g.coparticipacao - g.descontoCopart)

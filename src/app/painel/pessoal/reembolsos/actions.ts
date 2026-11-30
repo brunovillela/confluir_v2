@@ -105,6 +105,7 @@ function lerCamposTipo(formData: FormData) {
     valor_limite,
     proporcao_reembolsavel: Math.round(pct * 100) / 10000,
     ativa: formData.get("ativa") === "on",
+    teto_periodo: ["mes", "ano"].includes(String(formData.get("teto_periodo"))) ? String(formData.get("teto_periodo")) : "pedido",
   }
 }
 

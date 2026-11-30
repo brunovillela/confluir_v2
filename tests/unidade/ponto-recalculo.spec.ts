@@ -99,3 +99,33 @@ test.describe("jornada prevista para o recálculo", () => {
     expect(depois.realizadasFaixa1Min).toBe(240)
   })
 })
+
+test.describe("dia abonado com horas trabalhadas (30/11/2026)", () => {
+  const base = (ocorrencia: string, marcacoes: string[], data = "2026-11-25") => ({
+    nome: null,
+    cpf: null,
+    periodoInicio: "2026-11-01",
+    periodoFim: "2026-11-30",
+    departamento: null,
+    jornada: [[], ["08:00", "12:00", "13:00", "17:00"], ["08:00", "12:00", "13:00", "17:00"], ["08:00", "12:00", "13:00", "17:00"], ["08:00", "12:00", "13:00", "17:00"], ["08:00", "12:00", "13:00", "17:00"], []],
+    dias: [{ data, ocorrencia, marcacoes }],
+    totalRelatorio: null,
+  })
+  test("atestado de manhã e 4 h à tarde: sem hora extra e sem negativa", () => {
+    const a = apurarMes(base("Atestado", ["13:00", "17:00"]), REGRAS_PADRAO)
+    expect(a.dias[0].saldoMin).toBe(0)
+    expect(a.realizadasFaixa1Min).toBe(0)
+  })
+  test("atestado e jornada passada: só o que passa da jornada", () => {
+    const a = apurarMes(base("Atestado", ["08:00", "12:00", "13:00", "19:00"]), REGRAS_PADRAO)
+    expect(a.dias[0].saldoMin).toBe(120)
+  })
+  test("folga trabalhada continua contando inteira", () => {
+    const a = apurarMes(base("Folga", ["08:00", "12:00"]), REGRAS_PADRAO)
+    expect(a.dias[0].saldoMin).toBe(240)
+  })
+  test("atestado sem batidas: dia abonado, sem negativa", () => {
+    const a = apurarMes(base("Atestado", []), REGRAS_PADRAO)
+    expect(a.dias[0].saldoMin).toBe(0)
+  })
+})

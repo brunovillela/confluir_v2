@@ -224,3 +224,44 @@ test.describe("plano de saúde", () => {
     expect(h.alertas).toEqual([])
   })
 })
+
+test.describe("correções de 30/11/2026", () => {
+  test("troca de produto no mês conta uma vez (o produto em vigor no fim do mês)", () => {
+    const [g] = calcularMes({
+      competencia: "2026-12",
+      faixaMuda: "mes_seguinte",
+      beneficiarios: [
+        ben({ id: "a", nome: "Ana", nascimento: "1990-01-01", exclusao: "2026-12-14" }),
+        ben({ id: "b", nome: "Ana", nascimento: "1990-01-01", produtoId: "p2", inclusao: "2026-12-15" }),
+      ],
+      titulares: new Map([["t1", { id: "t1", nome: "Ana", cargo: null, departamento: null }]]),
+      tabelas: [
+        { produtoId: "p1", inicio: "2026-01-01", fim: null, precos },
+        { produtoId: "p2", inicio: "2026-01-01", fim: null, precos: precos.map((p) => p * 2) },
+      ],
+      regras: [regra({ nome: "titular", prioridade: 1, beneficiarios: ["titular"], entidadePercentual: 0 })],
+      regrasDependentes: [],
+      coparticipacoes: new Map(),
+    })
+    expect(g.linhas.map((l) => l.beneficiario.id)).toEqual(["b"])
+  })
+  test("coparticipação: regra do titular com faixa de idade casa", () => {
+    const [g] = calcularMes({
+      competencia: "2026-12",
+      faixaMuda: "mes_seguinte",
+      beneficiarios: [ben({ id: "t", nome: "Ana", nascimento: "1990-01-01" })],
+      titulares: new Map([["t1", { id: "t1", nome: "Ana", cargo: null, departamento: null }]]),
+      tabelas: [{ produtoId: "p1", inicio: "2026-01-01", fim: null, precos }],
+      regras: [regra({ nome: "até 58", prioridade: 1, beneficiarios: ["titular"], idadeMax: 58, entidadePercentual: 100, copartFuncionarioPercentual: 30 })],
+      regrasDependentes: [],
+      coparticipacoes: new Map([["t1", 100]]),
+    })
+    expect(g.descontoCopart).toBe(30)
+  })
+  test("lerValor: milhar com ponto", () => {
+    expect(lerValor("1.250")).toBe(1250)
+    expect(lerValor("1.250,50")).toBe(1250.5)
+    expect(lerValor("350.50")).toBe(350.5)
+    expect(lerValor("0.300")).toBe(0.3)
+  })
+})

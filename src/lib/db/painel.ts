@@ -5,6 +5,8 @@ import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { obterOrganizacao } from "@/lib/db/organizacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { VINCULOS_DO_QUADRO } from "@/lib/vinculos-instituicao"
+import { filtroVinculoAtivo } from "@/lib/vinculo-ativo"
+import { hojeSP } from "@/lib/db/comum"
 
 /**
  * Dados da home do painel: aniversariantes da equipe (funcionários e
@@ -142,7 +144,7 @@ export async function resumoPainel(usuarioId: string): Promise<ResumoPainel> {
       .from("vinculos_trabalhistas")
       .select("trabalhador_id, cargo, contrato_admissao")
       .eq("empregador_id", await tenantAtual())
-      .is("contrato_demissao", null)
+      .or(filtroVinculoAtivo(hojeSP()))
       .not("contrato_admissao", "is", null)
       .not("trabalhador_id", "is", null),
     admin

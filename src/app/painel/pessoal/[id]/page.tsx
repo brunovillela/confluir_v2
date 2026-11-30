@@ -43,6 +43,8 @@ import { DadosCadastrais, ExcluirFuncionario, VinculoFuncionario } from "./cadas
 import { descreverLancamentos, lancamentosDoFuncionario, obterDadosCadastrais } from "@/lib/db/pessoal-cadastro"
 import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { vinculoAtivo } from "@/lib/vinculo-ativo"
+import { hojeSP } from "@/lib/db/comum"
 
 export const metadata: Metadata = { title: "Funcionário — Confluir" }
 
@@ -105,8 +107,9 @@ export default async function FuncionarioPage({
   // Roteiros de admissão e desligamento (30/11/2026).
   const roteiros = temGestao ? await roteirosDoFuncionario(id) : []
 
-  const vinculoAtual = vinculos.find((v) => !v.contrato_demissao) ?? vinculos[0]
-  const ativo = Boolean(vinculoAtual && !vinculoAtual.contrato_demissao)
+  const hoje = hojeSP()
+  const vinculoAtual = vinculos.find((v) => vinculoAtivo(v.contrato_demissao, hoje)) ?? vinculos[0]
+  const ativo = Boolean(vinculoAtual && vinculoAtivo(vinculoAtual.contrato_demissao, hoje))
 
   return (
     <>

@@ -8,14 +8,16 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-import { aplicarReajuste, gerarTabelaComReajuste } from "../actions"
-import { confirmarEnvio } from "@/components/ui/confirmacao"
+import { gerarTabelaComReajuste } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
-/** As duas saídas do reajuste: ajustar a tabela vigente ou gerar uma nova. */
+/**
+ * O reajuste gera uma nova tabela e guarda a atual (30/11/2026: o "Ajustar a
+ * tabela atual" saiu — repetido ou interrompido, reajustava em dobro e não
+ * guardava os valores anteriores).
+ */
 export function ReajusteConfirmarForm({
   percentualTexto,
-  degraus,
   tabelaId,
 }: {
   /** Percentual como digitado (pt-BR), repassado à action. */
@@ -24,36 +26,11 @@ export function ReajusteConfirmarForm({
   /** Tabela vigente, copiada ao gerar uma nova. */
   tabelaId: string
 }) {
-  const [estado, formAction, pendente] = useActionState(aplicarReajuste, {})
-  const envio = useEnvioFormulario(formAction, estado, {
-    antes: (e) => {
-        confirmarEnvio(e, `Aplicar reajuste de ${percentualTexto}% em ${degraus} degraus da tabela vigente? Os valores atuais dela são substituídos, em todos os cargos, e os funcionários com nível lançado são avisados. Não tem desfazer automático.`)
-      },
-  })
   const [estadoNova, acaoNova, pendenteNova] = useActionState(gerarTabelaComReajuste, {})
   const envioNova = useEnvioFormulario(acaoNova, estadoNova)
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <form action={formAction} {...envio} className="grid content-between gap-3 rounded-lg border p-4">
-        <div className="grid gap-1">
-          <h3 className="text-sm font-medium">Ajustar a tabela atual</h3>
-          <p className="text-muted-foreground text-xs">
-            Substitui os valores da tabela vigente. Os salários mudam na hora, e os valores anteriores não ficam guardados.
-          </p>
-        </div>
-        {estado.erro && (
-          <Alert variant="destructive">
-            <AlertDescription>{estado.erro}</AlertDescription>
-          </Alert>
-        )}
-        <input type="hidden" name="percentual" value={percentualTexto} />
-        <Button type="submit" disabled={pendente || pendenteNova} variant="outline" className="justify-self-end">
-          {pendente && <Loader2 className="animate-spin" />}
-          Ajustar em {percentualTexto}%
-        </Button>
-      </form>
-
+    <div className="grid gap-4 md:max-w-xl">
       <form action={acaoNova} {...envioNova} className="grid content-between gap-3 rounded-lg border p-4">
         <div className="grid gap-1">
           <h3 className="text-sm font-medium">Gerar nova tabela</h3>
@@ -78,7 +55,7 @@ export function ReajusteConfirmarForm({
             <Input id="data_fim" name="data_fim" type="date" required className="[color-scheme:light] dark:[color-scheme:dark]" />
           </div>
         </div>
-        <Button type="submit" disabled={pendente || pendenteNova || !tabelaId} className="justify-self-end">
+        <Button type="submit" disabled={pendenteNova || !tabelaId} className="justify-self-end">
           {pendenteNova && <Loader2 className="animate-spin" />}
           Gerar tabela com {percentualTexto}%
         </Button>

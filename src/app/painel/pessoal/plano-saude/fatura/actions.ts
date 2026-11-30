@@ -65,7 +65,8 @@ export async function lancarCopartAction(_p: EstadoForm, f: FormData): Promise<E
   const [{ fatura }, { contratos }] = await Promise.all([obterFatura(a.contratoId, a.competencia), conferenciaDoMes(a.competencia)])
   if (!fatura) return { erro: "Leia a fatura antes." }
   const mes = contratos.find((c) => c.contrato.id === a.contratoId)
-  const comp = compararFatura(fatura.linhas, mes?.grupos ?? [], fatura.total)
+  const completo = await obterContratoSaude(a.contratoId)
+  const comp = compararFatura(fatura.linhas, mes?.grupos ?? [], fatura.total, completo?.beneficiarios ?? [])
   if (comp.copartPorTitular.size === 0) return { erro: "A fatura não tem coparticipação casada com titulares do mês." }
   const r = await lancarCopartDaFatura(a.contratoId, a.competencia, comp.copartPorTitular, String(sessao.usuario.id))
   if (r.erro) return { erro: r.erro }

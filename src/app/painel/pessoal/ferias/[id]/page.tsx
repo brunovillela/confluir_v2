@@ -27,7 +27,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
-import { buscarPeriodoFerias, listarPeriodosFerias, resumoPeriodo } from "@/lib/db/ferias"
+import { buscarPeriodoFerias, listarPeriodosFerias, resumoPeriodo, somarDias } from "@/lib/db/ferias"
 import { funcionariosParaSelecao, urlArquivoPessoal } from "@/lib/db/pessoal"
 import { funcionarioDaArea } from "@/lib/db/pessoal-area"
 import { situacaoDosAvisos } from "@/lib/db/ferias-aviso"
@@ -298,6 +298,9 @@ export default async function PeriodoFeriasPage({
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {g.dias ?? "—"}
+                          {Number(g.dias_em_dobro ?? 0) > 0 && (
+                            <div className="text-warning-fg text-xs whitespace-nowrap">{g.dias_em_dobro} em dobro</div>
+                          )}
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap items-center gap-1">
@@ -422,6 +425,9 @@ export default async function PeriodoFeriasPage({
               key={gozoEmEdicao?.id ?? "novo"}
               voltarHref={gozoEmEdicao ? naPagina({}, `registro-${gozoEmEdicao.id}`) : undefined}
               periodoId={id}
+              concessivoTermino={
+                periodo.concessivo_termino && periodo.concessivo_termino <= somarDias(hojeSP(), 60) ? periodo.concessivo_termino : null
+              }
               saldo={gozoEmEdicao ? r.saldo + (gozoEmEdicao.dias ?? 0) : r.saldo}
               jaTemGozos={
                 gozoEmEdicao

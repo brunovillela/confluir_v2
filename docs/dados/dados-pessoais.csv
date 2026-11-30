@@ -1153,6 +1153,7 @@ modulo,tabela,coluna,categoria,titulares,descricao
 "pessoal","pessoal_ferias_gozo","autorizador_observacoes","trabalhista","funcionários",""
 "pessoal","pessoal_ferias_gozo","abono_solicitado","trabalhista","funcionários",""
 "pessoal","pessoal_ferias_gozo","cancelado_por","identificacao","funcionários","Quem cancelou: o próprio funcionário (até o início das férias) ou alguém da gestão de pessoal."
+"pessoal","pessoal_ferias_gozo","dias_em_dobro","trabalhista","funcionários","Dias do gozo depois do fim do período concessivo: pagos em dobro (CLT art. 137). Nulo ou 0 = dentro do prazo."
 "pessoal","pessoal_folha_competencias","","identificacao;financeiro;trabalhista","funcionários; dependentes","Competências do movimento da folha ENVIADAS à contabilidade, com a fotografia (snapshot) das linhas entregues. Competência sem linha aqui está aberta."
 "pessoal","pessoal_folha_competencias","observacao","trabalhista","funcionários; dependentes",""
 "pessoal","pessoal_folha_competencias","snapshot","financeiro","funcionários; dependentes","Linhas do movimento enviadas à contabilidade, com nome, CPF, matrícula, descrição e valor por funcionário."

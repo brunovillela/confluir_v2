@@ -42,8 +42,11 @@ export function GozoForm({
   jaTemGozos,
   gozo,
   voltarHref,
+  concessivoTermino,
 }: {
   periodoId: string
+  /** Fim do período concessivo, quando está perto (ou passou): aparece "Fora do período concessivo" (30/11/2026). */
+  concessivoTermino?: string | null
   saldo: number
   jaTemGozos: boolean
   gozo?: GozoFormDados
@@ -103,6 +106,15 @@ export function GozoForm({
                 defaultValue={gozo?.autorizador_observacoes ?? ""}
               />
             </div>
+            {concessivoTermino && (
+              <div className="grid content-end pb-1 sm:col-span-2">
+                <label className="text-muted-foreground flex items-center gap-2 text-sm">
+                  <Checkbox name="fora_prazo" />
+                  Fora do período concessivo (termina em {concessivoTermino.split("-").reverse().join("/")}): lançar mesmo assim — os dias
+                  depois do prazo são pagos em dobro (CLT art. 137) e vão assim para a folha
+                </label>
+              </div>
+            )}
             {divisao && (
               <div className="grid content-end pb-1 sm:col-span-2">
                 <label className="text-muted-foreground flex items-center gap-2 text-sm">

@@ -64,7 +64,7 @@ export default async function FaturaPage({ searchParams }: { searchParams: Promi
   const [{ disponivel: temTabela, fatura }, completo] = atual
     ? await Promise.all([obterFatura(atual.contrato.id, mes), obterContratoSaude(atual.contrato.id)])
     : [{ disponivel: true, fatura: null }, null]
-  const comp = fatura && atual ? compararFatura(fatura.linhas, atual.grupos, fatura.total) : null
+  const comp = fatura && atual ? compararFatura(fatura.linhas, atual.grupos, fatura.total, completo?.beneficiarios ?? []) : null
   const nomes = new Map((completo?.beneficiarios ?? []).map((b) => [b.id, b.nome]))
   const titulares = new Map(atual?.grupos.map((g) => [g.titular.id, g.titular.nome]) ?? [])
   const opcoes = (completo?.beneficiarios ?? [])
