@@ -11,6 +11,9 @@ import { requirePermissao } from "@/lib/auth"
 import { DIAS_DEVOLVIDA_ESQUECIDA, listarDevolvidasParadas } from "@/lib/db/ordens-devolvidas-paradas"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { semAcento } from "@/lib/texto"
+import { FiltrosLista, urlDoRecorte } from "@/components/filtros-lista"
+import { LembrarLista } from "@/components/voltar-lista"
 
 import { CancelarDevolvida } from "./cancelar-devolvida"
 
@@ -22,15 +25,40 @@ export const metadata: Metadata = { title: "Ordens devolvidas — Confluir" }
  * motivo da devolução e quem lançou. Parada há mais de 30 dias: corrigir
  * (abrir a ordem ou a compra) ou cancelar com motivo.
  */
-export default async function DevolvidasPage({ searchParams }: { searchParams: Promise<{ cancelada?: string }> }) {
-  const { cancelada } = await searchParams
+const BASE = "/painel/financeiro/ordens/devolvidas"
+
+export default async function DevolvidasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cancelada?: string; busca?: string; tipo?: string; lancada?: string; paradas?: string }>
+}) {
+  const sp = await searchParams
+  const { cancelada } = sp
+  const busca = (sp.busca ?? "").trim()
+  const tipo = sp.tipo ?? ""
+  const lancada = sp.lancada ?? ""
+  const soParadas = sp.paradas === "1"
   const sessao = await requirePermissao("financeiro_pagamento", ["financeiro_leitura"])
   const podeCancelar = podeAcessar(sessao.permissoes, "financeiro_pagamento")
-  const linhas = await listarDevolvidasParadas()
-  const esquecidas = linhas.filter((l) => l.dias > DIAS_DEVOLVIDA_ESQUECIDA).length
+  const todas = await listarDevolvidasParadas()
+  const esquecidas = todas.filter((l) => l.dias > DIAS_DEVOLVIDA_ESQUECIDA).length
+  // Filtros (29/11/2026): busca no código, descrição e motivo; tipo; quem lançou; só as paradas.
+  const termo = semAcento(busca.toLowerCase())
+  const linhas = todas.filter(
+    (l) =>
+      (!termo || semAcento([l.codigo, l.descricao, l.motivo].filter(Boolean).join(" ").toLowerCase()).includes(termo)) &&
+      (!tipo || l.tipo === tipo) &&
+      (!lancada || l.lancadaPorNome === lancada) &&
+      (!soParadas || l.dias > DIAS_DEVOLVIDA_ESQUECIDA)
+  )
+  const opcoes = (xs: (string | null)[]) =>
+    [...new Set(xs.filter((x): x is string => Boolean(x)))].sort((a, b) => a.localeCompare(b, "pt-BR")).map((v) => ({ valor: v, rotulo: v }))
+  const tipos = opcoes(todas.map((l) => l.tipo))
+  const lancadores = opcoes(todas.map((l) => l.lancadaPorNome))
 
   return (
     <>
+      <LembrarLista chave="ordens" url={urlDoRecorte(BASE, { busca, tipo, lancada, paradas: soParadas })} />
       <div>
         <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
           <Link href="/painel/financeiro">
@@ -52,10 +80,28 @@ export default async function DevolvidasPage({ searchParams }: { searchParams: P
         </Alert>
       )}
 
+      {todas.length > 0 && (
+        <FiltrosLista
+          base={BASE}
+          busca={busca}
+          placeholder="Código, descrição ou motivo"
+          selects={[
+            ...(tipos.length > 1 ? [{ nome: "tipo", valor: tipo, rotulo: "Tipo", todos: "Todos os tipos", opcoes: tipos }] : []),
+            ...(lancadores.length > 1
+              ? [{ nome: "lancada", valor: lancada, rotulo: "Lançada por", todos: "Lançadas por todos", opcoes: lancadores }]
+              : []),
+          ]}
+          marcadores={[{ nome: "paradas", rotulo: `Paradas há mais de ${DIAS_DEVOLVIDA_ESQUECIDA} dias`, marcado: soParadas }]}
+          mostrando={linhas.length}
+          total={todas.length}
+          rotuloTotal="devolvidas"
+        />
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            {linhas.length} devolvida{linhas.length === 1 ? "" : "s"}
+            {todas.length} devolvida{todas.length === 1 ? "" : "s"}
             {esquecidas > 0 && (
               <span className="text-warning-fg ml-2 text-sm font-normal">
                 · {esquecidas} parada{esquecidas === 1 ? "" : "s"} há mais de {DIAS_DEVOLVIDA_ESQUECIDA} dias
@@ -65,11 +111,13 @@ export default async function DevolvidasPage({ searchParams }: { searchParams: P
           <CardDescription>Da mais antiga para a mais nova.</CardDescription>
         </CardHeader>
         <CardContent>
-          {linhas.length === 0 ? (
+          {todas.length === 0 ? (
             <p className="text-success-fg flex items-center justify-center gap-2 py-6 text-sm">
               <CheckCircle2 className="size-4" />
               Nenhuma ordem devolvida esperando correção.
             </p>
+          ) : linhas.length === 0 ? (
+            <p className="text-muted-foreground py-6 text-center text-sm">Nenhuma devolvida com esses filtros.</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>

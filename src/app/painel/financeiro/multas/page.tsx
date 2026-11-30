@@ -21,6 +21,8 @@ import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { listarCobrancasPendentes, listarInfracoes } from "@/lib/db/veiculos"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { ROTULOS_FORMA_COBRANCA } from "@/lib/veiculos-constantes"
+import { semAcento } from "@/lib/texto"
+import { FiltrosLista } from "@/components/filtros-lista"
 
 import { BaixaCobrancaForm } from "./baixa-form"
 
@@ -29,22 +31,35 @@ export const metadata: Metadata = { title: "Cobranças de multas — Confluir" }
 export default async function MultasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ salvo?: string }>
+  searchParams: Promise<{ salvo?: string; busca?: string; forma?: string }>
 }) {
   const sessao = await requirePermissao("financeiro_pagamento", [
     "financeiro_leitura",
   ])
   const podeEditar = podeAcessar(sessao.permissoes, "financeiro_pagamento")
-  const { salvo } = await searchParams
+  const sp = await searchParams
+  const { salvo } = sp
+  const busca = (sp.busca ?? "").trim()
+  const forma = sp.forma ?? ""
 
-  const [{ disponivel, cobrancas }, baixadas] = await Promise.all([
+  const [{ disponivel, cobrancas: todasPendentes }, todasBaixadas] = await Promise.all([
     listarCobrancasPendentes(),
     listarInfracoes({ cobranca: "baixada", limite: 100 }),
   ])
+  // Filtros (29/11/2026): busca no condutor, placa, descrição e observação; forma da cobrança.
+  const termo = semAcento(busca.toLowerCase())
+  const casa = (c: (typeof todasPendentes)[number] | (typeof todasBaixadas)[number]) =>
+    (!termo ||
+      semAcento(
+        [c.condutorNome, c.veiculoPlaca, c.descricao, "baixa_observacao" in c ? c.baixa_observacao : null].filter(Boolean).join(" ").toLowerCase()
+      ).includes(termo)) &&
+    (!forma || c.cobranca_forma === forma)
+  const cobrancas = todasPendentes.filter(casa)
+  const baixadas = todasBaixadas.filter(casa)
   const fotos = await fotosDosUsuarios([...cobrancas, ...baixadas].map((c) => c.condutor_id))
   const foto = (id: string | null) => (id ? (fotos.get(id) ?? null) : null)
 
-  const totalPendente = cobrancas.reduce(
+  const totalPendente = todasPendentes.reduce(
     (s, c) => s + (c.cobranca_valor ?? c.custo ?? 0),
     0
   )
@@ -86,7 +101,7 @@ export default async function MultasPage({
           <CardContent>
             <p className="text-muted-foreground text-xs">Cobranças pendentes</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {cobrancas.length}
+              {todasPendentes.length}
             </p>
           </CardContent>
         </Card>
@@ -100,13 +115,33 @@ export default async function MultasPage({
         </Card>
       </div>
 
+      {todasPendentes.length + todasBaixadas.length > 0 && (
+        <FiltrosLista
+          base="/painel/financeiro/multas"
+          busca={busca}
+          placeholder="Condutor, placa ou descrição"
+          selects={[
+            {
+              nome: "forma",
+              valor: forma,
+              rotulo: "Forma da cobrança",
+              todos: "Todas as formas",
+              opcoes: Object.entries(ROTULOS_FORMA_COBRANCA).map(([valor, rotulo]) => ({ valor, rotulo })),
+            },
+          ]}
+          mostrando={cobrancas.length + baixadas.length}
+          total={todasPendentes.length + todasBaixadas.length}
+          rotuloTotal="cobranças"
+        />
+      )}
+
       <Card>
         <CardContent>
           <p className="mb-3 text-sm font-medium">Pendentes de baixa</p>
           {cobrancas.length === 0 ? (
             <p className="text-muted-foreground py-6 text-center text-sm">
               <Receipt className="mx-auto mb-2 size-5" />
-              Nenhuma cobrança pendente.
+              {todasPendentes.length ? "Nenhuma cobrança pendente com esses filtros." : "Nenhuma cobrança pendente."}
             </p>
           ) : (
             <div className="grid gap-4">
@@ -153,7 +188,9 @@ export default async function MultasPage({
         }
       >
         {baixadas.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Nenhuma baixa registrada.</p>
+          <p className="text-muted-foreground text-sm">
+            {todasBaixadas.length ? "Nenhuma baixa com esses filtros." : "Nenhuma baixa registrada."}
+          </p>
         ) : (
           <Table>
             <TableHeader>

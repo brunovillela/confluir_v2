@@ -69,7 +69,10 @@ export function VoltarLista({
     },
     () => null
   )
-  const daLista = salvo ? listas.find((l) => salvo.startsWith(l.base)) : undefined
+  // Bases encaixadas (ordens e ordens/devolvidas): vale a mais específica.
+  const daLista = salvo
+    ? listas.filter((l) => salvo.startsWith(l.base)).sort((x, y) => y.base.length - x.base.length)[0]
+    : undefined
   const escolhido = salvo && daLista ? { href: salvo, rotulo: daLista.rotulo } : padrao
   const destino = ancora ? { ...escolhido, href: `${escolhido.href.split("#")[0]}#${ancora}` } : escolhido
   return (
