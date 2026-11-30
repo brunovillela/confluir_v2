@@ -8,6 +8,7 @@ import { lembretesDoPortal, type ResultadoLembretesDoPortal } from "@/lib/db/por
 import { lembrarAssinaturasRpa } from "@/lib/db/rpa-lembretes"
 import { lembrarPrazosDeTarefas } from "@/lib/db/tarefas-lembrete"
 import { lembrarOficiosParados } from "@/lib/db/oficios-lembrete"
+import { lembrarOrdensVencidasEmAutorizacao } from "@/lib/db/ordens-vencidas-lembrete"
 import { aplicarRegrasDeAtraso } from "@/lib/db/regras"
 import { gerarSugestoesDeAnomalia } from "@/lib/db/anomalias-sugestoes"
 import { createServiceClient } from "@/lib/supabase/admin"
@@ -67,6 +68,10 @@ export const maxDuration = 300
  * E os OFÍCIOS PARADOS EM ASSINATURA: quem enviou é lembrado aos 3, 7 e 14
  * dias de espera e depois a cada 14 (lib/db/oficios-lembrete.ts).
  * `?etapa=oficios` roda só esta parte.
+ *
+ * E as ORDENS VENCIDAS EM AUTORIZAÇÃO: quem pode aprovar é lembrado no dia do
+ * vencimento, 3 dias depois e a cada 7 dias (lib/db/ordens-vencidas-lembrete.ts).
+ * `?etapa=vencidas` roda só esta parte.
  */
 async function handler(req: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET
@@ -241,7 +246,23 @@ async function handler(req: Request): Promise<Response> {
     }
   }
 
-  return Response.json({ verificados: tenants.length, processados: resultados, portal, notas, rpa, cotacao, recebimentos, devolvidas, tarefas, anomalias, oficios })
+  const vencidas: { tenant: string; vencidas: number; avisos: number; erros: string[] }[] = []
+  if (!etapa || etapa === "vencidas") {
+    const svc = createServiceClient()
+    for (const t of tenants) {
+      try {
+        const contexto = await contextoDoTenant(t.id, svc)
+        vencidas.push({ tenant: t.id, ...(await lembrarOrdensVencidasEmAutorizacao(svc, t.id, contexto)) })
+      } catch (e) {
+        vencidas.push({ tenant: t.id, vencidas: 0, avisos: 0, erros: [e instanceof Error ? e.message : String(e)] })
+      }
+    }
+    for (const r of vencidas) {
+      if (r.erros.length) console.error(`[pendencias/tick] ordens vencidas em autorização (${r.tenant}):`, r.erros.join(" · "))
+    }
+  }
+
+  return Response.json({ verificados: tenants.length, processados: resultados, portal, notas, rpa, cotacao, recebimentos, devolvidas, tarefas, anomalias, oficios, vencidas })
 }
 
 export const GET = handler

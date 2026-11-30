@@ -11,6 +11,7 @@ import { botaoEmail, escaparHtml, paragrafo, textoSuave } from "@/lib/email-layo
 import { formatarMoeda } from "@/lib/formato"
 import { PERMISSOES_USUARIO_FK, podeAcessar, type Permissoes } from "@/lib/permissoes"
 import { resolverPermissoes } from "@/lib/permissoes-resolver"
+import { temExigenciaDaOrdem } from "@/lib/ordens-exigencia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { entraNoSino, type EventoTelegram, normalizarPreferencias, type PreferenciasTelegram } from "@/lib/telegram-eventos"
 import type { BotaoTelegram } from "@/lib/telegram"
@@ -436,9 +437,18 @@ export async function avisarOrdensEmAutorizacao(ordemIds: string[], amb: Ambient
     const { client } = await ambiente(amb)
     const { data } = await client
       .from("ordens_pagamento")
-      .select("id, codigo, tipo, descricao, valor_inicial_cobranca")
+      .select("id, codigo, tipo, descricao, valor_inicial_cobranca, custeio_id, contrato_id, processo_compra_id")
       .in("id", ordemIds)
+    // Custeio e contrato pedem permissão própria (30/11/2026): o aviso vai só a
+    // quem pode aprovar — o mesmo recorte da tela de Avaliações.
+    const contratoIds = [...new Set((data ?? []).map((o) => o.contrato_id).filter(Boolean).map(String))]
+    const apoio = new Set<string>()
+    if (contratoIds.length) {
+      const { data: cs } = await client.from("contratos").select("id").eq("apoio_institucional", true).in("id", contratoIds)
+      for (const c of cs ?? []) apoio.add(String(c.id))
+    }
     const ordens = (data ?? []).map((o) => ({
+      bruta: o as Record<string, unknown>,
       id: String(o.id),
       codigo: texto(o.codigo) ?? "",
       tipo: texto(o.tipo) ?? "Ordem",
@@ -451,7 +461,7 @@ export async function avisarOrdensEmAutorizacao(ordemIds: string[], amb: Ambient
     for (const a of avaliadores) {
       const alcada = alcadaDe(a.permissoes)
       if (alcada <= 0) continue
-      const minhas = ordens.filter((o) => o.valor <= alcada)
+      const minhas = ordens.filter((o) => o.valor <= alcada && temExigenciaDaOrdem(a.permissoes as Record<string, unknown>, o.bruta, apoio))
       if (minhas.length === 0) continue
       const total = minhas.reduce((s, o) => s + o.valor, 0)
       const textoAviso =

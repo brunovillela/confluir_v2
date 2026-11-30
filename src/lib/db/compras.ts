@@ -8,6 +8,7 @@ import {
 import type { Apontamento } from "@/lib/auditoria-confirmacao"
 import type { Confirmacao } from "@/lib/db/ordens-verificacao"
 import { avisar, avisarQuemPode, depoisDaResposta, usuariosComPermissao } from "@/lib/db/avisos"
+import { exigenciaDaOrdem } from "@/lib/ordens-exigencia"
 import { esquemaAusente, hojeSP, lerEmLotes, lerEmLotesPorIds, nomesDosUsuarios } from "@/lib/db/comum"
 import { tenantAtual } from "@/lib/tenant"
 import { filtroDoEscopo, type EscopoCompras } from "@/lib/db/compras-acesso"
@@ -2476,21 +2477,6 @@ export async function permissaoEspecificaDaOrdem(
     if (c?.apoio_institucional === true) apoio.add(String(o.contrato_id))
   }
   return exigenciaDaOrdem(o, apoio)
-}
-
-/** A regra em si (síncrona): usada na aprovação e na lista de avaliações. */
-function exigenciaDaOrdem(
-  o: Record<string, unknown>,
-  contratosDeApoio: Set<string>
-): { chave: string; rotulo: string; origem: string } | null {
-  if (o.custeio_id) {
-    return { chave: "custeio_institucional_autorizacao", rotulo: "Custeio institucional — autorizar", origem: "custeio" }
-  }
-  if (o.contrato_id && o.tipo === "Contrato" && !o.processo_compra_id) {
-    if (contratosDeApoio.has(String(o.contrato_id))) return null
-    return { chave: "aquisicoes_contratos_autorizacao", rotulo: "Contratos — autorizar", origem: "contrato" }
-  }
-  return null
 }
 
 /** Permissões efetivas (diretas + perfis, com a alçada) de alguém, lidas no banco. */

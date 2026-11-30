@@ -16,6 +16,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-11-29",
     titulo: "Ponto: hora extra autorizada antes e justificativa do funcionário",
     itens: [
+      "Ordens de pagamento: a ordem que chega ao vencimento ainda em autorização lembra quem pode aprová-la — no dia do vencimento, 3 dias depois e a cada 7 dias enquanto continuar parada, com os botões Aprovar e Devolver no Telegram. Chega pelo canal marcado em Meu perfil → Avisos para Ordem de pagamento entrou na sua alçada. E esse aviso, assim como o de entrada na alçada, vai só a quem pode aprovar a ordem: as de custeio e de contrato pedem a permissão própria.",
       "Caixa de entrada: as ordens a autorizar contam só as que você pode aprovar — as de contrato ficam de fora para quem não tem a permissão Contratos — autorizar (salvo contrato de apoio institucional), como na tela de Avaliações, onde aparecem em Fora do seu alcance.",
       "Financeiro → Ordens devolvidas e Cobranças de multas: busca e filtros na lista. Nas devolvidas, voltar de uma ordem reabre a lista com o filtro de antes.",
       "Financeiro → Ordens: a conferência \"não é a mesma cobrança\" aparece na página da ordem, com o motivo, quem conferiu e o link para a outra ordem. Marcada por engano, Desfazer conferência (com o motivo) devolve o par ao quadro de possíveis duplicadas e ao aviso nas duas ordens.",
