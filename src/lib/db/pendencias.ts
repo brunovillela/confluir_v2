@@ -127,6 +127,36 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
   if (alcada > 0 && pode("aquisicoes_avaliacoes", ["financeiro_pagamento"])) {
     // Mesmo recorte da tela (26/11/2026): ordem de custeio só conta para quem
     // tem a permissão de autorizar custeio — as outras ficam "fora do alcance".
+    // Idem a ordem de contrato (30/11/2026; = exigenciaDaOrdem): tipo Contrato,
+    // com contrato, sem compra e sem custeio exige "Contratos — autorizar",
+    // salvo contrato de apoio institucional. Separa essas ordens (poucas) e as
+    // tira da conta — a lista de contratos de apoio é grande demais para a URL.
+    let exigemContratos: string[] = []
+    if (p.aquisicoes_contratos_autorizacao !== true) {
+      const { data: os } = await client
+        .from("ordens_pagamento")
+        .select("id, contrato_id")
+        .eq("emp_proprietaria_id", emp)
+        .eq("situacao", SITUACAO_EM_AUTORIZACAO)
+        .eq("tipo", "Contrato")
+        .not("excluido", "is", true)
+        .not("contrato_id", "is", null)
+        .is("processo_compra_id", null)
+        .is("custeio_id", null)
+        .limit(500)
+      const lista = (os ?? []) as { id: string; contrato_id: string }[]
+      const contratos = [...new Set(lista.map((o) => String(o.contrato_id)))]
+      const apoio = new Set<string>()
+      for (let i = 0; i < contratos.length; i += 100) {
+        const { data: cs } = await client
+          .from("contratos")
+          .select("id")
+          .eq("apoio_institucional", true)
+          .in("id", contratos.slice(i, i + 100))
+        for (const c of (cs ?? []) as { id: string }[]) apoio.add(String(c.id))
+      }
+      exigemContratos = lista.filter((o) => !apoio.has(String(o.contrato_id))).map((o) => String(o.id))
+    }
     const naFila = (q: Consulta) => {
       let c = head(q)
         .eq("situacao", SITUACAO_EM_AUTORIZACAO)
@@ -134,6 +164,7 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
         .not("valor_inicial_cobranca", "is", null)
       if (alcada < ALCADA_SEM_TETO) c = c.lte("valor_inicial_cobranca", alcada)
       if (p.custeio_institucional_autorizacao !== true) c = c.is("custeio_id", null)
+      if (exigemContratos.length) c = c.filter("id", "not.in", `(${exigemContratos.join(",")})`)
       return c
     }
     // Vencida e ainda sem autorização (26/11/2026): o custeio de 18/11 ficou
