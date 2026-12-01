@@ -23,6 +23,7 @@ equipe dele), pela aba **Coordenação** do painel.
 | Aba **Justificativas** | O que os funcionários justificaram, para decidir, e a prévia do mês |
 | Aba **Relatório** | O relatório do ponto e das horas extras (tela, PDF e planilha) |
 | Botão **Regras de hora extra** (no topo) | Percentuais e regras de apuração |
+| Atalho **Emendas de feriado** | As emendas do ano e quantos minutos por dia cada um compensa |
 
 Dentro de uma remessa, os botões do alto são **Novo registro**, **Importar
 relatório**, **Importar AFD do relógio**, **Horas pagas pelo contracheque**,
@@ -312,6 +313,77 @@ O feriado da sede da pessoa entra no **AFD do relógio** (o dia sem batida vira
 "Feriado", não falta; com batida, a hora vai para a faixa de feriado), no
 **uso fora do expediente** (o dia conta como livre) e nas **férias** (não
 começam nos 2 dias antes dele).
+
+## Emendas de feriado
+
+<RequerPermissao>Gestão de Pessoal</RequerPermissao>
+
+A **emenda** é o dia útil entre um feriado (ou um abono) e o fim de semana —
+a sexta depois de uma quinta de feriado, a segunda antes de uma terça. A
+entidade libera o dia e cada funcionário compensa as horas dele trabalhando
+alguns minutos a mais por dia ao longo do período. Fica em **Controle de
+ponto → Emendas de feriado** (atalho ao lado das abas) ou pelo botão na
+página de Feriados.
+
+<PassoAPasso>
+  <Passo titulo="Criar o período">
+    Clique em **Novo período**. Em geral é o ano (o sistema sugere o próximo).
+    Escolha **como calcular** (linear por carga horária ou por funcionário),
+    **quais feriados** entram na conta (nacionais, estaduais, municipais) e
+    quantos **dias corridos de férias** descontar (padrão 30). Cada período
+    tem a sua escolha.
+  </Passo>
+  <Passo titulo="Apontar os abonos">
+    O **abono** é o dia que a entidade concede sem ser feriado e sem
+    compensação — 24/12, 31/12, Quarta-feira de Cinzas, o aniversário da
+    entidade. O quadro **Abonos de costume** lista véspera de Natal, de
+    Ano-Novo e a Cinzas quando caem em dia de semana: marque os que a entidade
+    concede e clique em **Conceder os marcados como abono**. Outro dia:
+    **Lançar abono**. No ponto o dia entra como Abono (não vira falta), e ele
+    pode criar emenda nos dias vizinhos — veja as sugestões de emenda de novo.
+  </Passo>
+  <Passo titulo="Escolher as emendas">
+    O quadro **Sugestões de emenda** lista as pontes de um dia pelos feriados
+    escolhidos no período (a ponte de um feriado de uma sede só vale nela). Desmarque o que a entidade não
+    vai liberar e clique em **Adotar as marcadas como emenda**.
+  </Passo>
+  <Passo titulo="Lançar outras emendas">
+    **Lançar emenda** inclui uma emenda que não foi sugerida.
+  </Passo>
+  <Passo titulo="Conferir a compensação">
+    No modo linear, o quadro **Compensação por carga horária** traz uma linha
+    por jornada (Seg–Sex 8 h, Seg–Qui 8 h e Sex 7 h…) com os dias de trabalho,
+    feriados, emendas, férias, dias úteis que sobram e os **minutos a mais por
+    dia**; embaixo, cada funcionário com a carga dele. No modo por funcionário,
+    o quadro **Compensação por funcionário** traz essa conta pessoa a pessoa.
+  </Passo>
+</PassoAPasso>
+
+A conta:
+
+- **Dias úteis líquidos** = dias de trabalho da jornada no período − feriados
+  − abonos − emendas − férias.
+- **Minutos por dia** = minutos das emendas (a carga da jornada em cada dia de
+  emenda) ÷ dias úteis líquidos, arredondado para cima.
+- **Férias**: os dias corridos convertidos em dias úteis pela proporção de
+  dias úteis do período.
+
+Os dois modos:
+
+| Modo | Como conta | Quando usar |
+|---|---|---|
+| **Linear por carga horária** (padrão) | Uma conta para cada jornada: todos com a mesma carga compensam os mesmos minutos. Período inteiro, férias cheias, os feriados escolhidos de todas as sedes juntas; admissão e sede não mudam a conta | A regra é igual para todos. Deixe os municipais de fora: valem só numa cidade e quebram a igualdade |
+| **Por funcionário** | A conta de cada pessoa: a jornada dela, os feriados da sede dela, só o tempo de vínculo no período e as férias proporcionais a ele (quem entrou em julho desconta metade) | A entidade decide pessoa a pessoa |
+
+Quem não tem jornada vinculada entra com segunda a sexta, 8 h — a página
+avisa quantos estão assim.
+
+No ponto, o dia de emenda entra como **Compensado** e o de abono como
+**Abono**: sem batida, não vira falta nem pede justificativa, e o prazo das
+justificativas não corre nele. Os minutos a mais de cada dia, se forem até a
+tolerância diária (10 min, nas Regras de hora extra), não aparecem como hora
+extra. Emenda lançada
+depois de aplicar o AFD chega à remessa quando você aplica o AFD de novo.
 
 ## Ausências cadastradas nos dias
 

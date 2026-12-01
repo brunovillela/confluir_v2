@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente, lerEmLotes, lerEmLotesPorIds } from "@/lib/db/comum"
 import { jornadasVinculadas, type JornadaVinculada } from "@/lib/db/pessoal-sst"
 import { feriadosPorPessoa } from "@/lib/db/feriados"
+import { emendasPorPessoa } from "@/lib/db/ponto-emendas"
 import { feriadosNacionais } from "@/lib/feriados"
 import type { MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -142,6 +143,9 @@ export async function afastamentosDoPeriodo(ids: string[], p: Pick<Periodo, "de"
   ])
   for (const f of ferias) if (f.autorizado !== false) marcar(f.funcionario_id, f.inicio, f.termino, "Férias")
   for (const a of ausencias) marcar(a.funcionario_id, a.inicio, a.termino, a.motivo?.trim() || "Ausência")
+  // Emendas de feriado e abonos concedidos (01/12/2026): folga do dia, depois das ausências da pessoa.
+  for (const [f, dias] of await emendasPorPessoa(ids, p.de, p.ate).catch(() => new Map<string, Map<string, string>>()))
+    for (const [d, oc] of dias) marcar(f, d, d, oc)
   return mapa
 }
 

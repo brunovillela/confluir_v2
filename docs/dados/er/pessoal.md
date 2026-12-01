@@ -333,6 +333,17 @@ erDiagram
     uuid funcionario_id FK
     uuid decidido_por FK
   }
+  pessoal_ponto_emendas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid criado_por FK
+  }
+  pessoal_ponto_emendas_dias {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid emenda_id FK
+    uuid criado_por FK
+  }
   pessoal_ponto_horas_historico {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -631,6 +642,9 @@ erDiagram
   pessoal_ponto_ciencias }o--o| usuarios : "decidido_por"
   pessoal_ponto_ciencias }o--|| pessoal_registro_ponto : "registro_id"
   pessoal_ponto_ciencias }o--|| usuarios : "funcionario_id"
+  pessoal_ponto_emendas }o--o| usuarios : "criado_por"
+  pessoal_ponto_emendas_dias }o--o| usuarios : "criado_por"
+  pessoal_ponto_emendas_dias }o--|| pessoal_ponto_emendas : "emenda_id"
   pessoal_ponto_horas_historico }o--o| usuarios : "feito_por"
   pessoal_ponto_horas_historico }o--o| usuarios : "funcionario_id"
   pessoal_ponto_horas_historico }o--|| pessoal_registro_ponto : "registro_id"

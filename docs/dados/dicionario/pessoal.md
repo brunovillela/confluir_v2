@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-85 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+87 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -60,6 +60,8 @@
 | [pessoal_ponto_autorizacoes_he](#pessoal_ponto_autorizacoes_he) | trabalhista | Autorização prévia de hora extra: quem, em que período, até quantas horas por dia e por quê. Dispensa a justificativa do funcionário, salvo … |
 | [pessoal_ponto_batidas](#pessoal_ponto_batidas) | trabalhista | Batida do relógio como veio no AFD (imutável): a marcação original sobre a qual se justifica e se trata. |
 | [pessoal_ponto_ciencias](#pessoal_ponto_ciencias) | trabalhista | Ciência do funcionário no espelho de ponto liberado: concordo ou contesto, com o código do espelho naquele momento; a contestação recebe a r… |
+| [pessoal_ponto_emendas](#pessoal_ponto_emendas) | — | Período de compensação das emendas de feriado (em geral o ano): os dias de emenda folgados e quantos dias de férias descontar no cálculo dos… |
+| [pessoal_ponto_emendas_dias](#pessoal_ponto_emendas_dias) | — | Dia do período de emendas: emenda (folga a compensar) ou abono (folga concedida, sem compensação). |
 | [pessoal_ponto_horas_historico](#pessoal_ponto_horas_historico) | trabalhista | Cada mudança nas horas de um registro de ponto (horas extras realizadas e pagas, saldo do banco): antes, depois, origem, motivo e quem. Só s… |
 | [pessoal_ponto_identificadores](#pessoal_ponto_identificadores) | identificação | PIS (ou CPF) que o relógio usa → funcionário: ligado uma vez, reaproveitado nas importações. |
 | [pessoal_ponto_importacao_itens](#pessoal_ponto_importacao_itens) | identificação, trabalhista | Um funcionário de um relatório de ponto importado: as páginas dele, a leitura da IA, a apuração pelas batidas e a situação até virar o regis… |
@@ -1555,6 +1557,59 @@ Ciência do funcionário no espelho de ponto liberado: concordo ou contesto, com
 Checks: `pessoal_ponto_ciencias_decisao_check` `CHECK (((decisao IS NULL) OR (decisao = ANY (ARRAY['aceita'::text, 'mantida'::text, 'substituida'::text]))))`; `pessoal_ponto_ciencias_motivo_check` `CHECK (((resposta = 'concordo'::text) OR (length(TRIM(BOTH FROM COALESCE(motivo, ''::text))) > 0)))`; `pessoal_ponto_ciencias_resposta_check` `CHECK ((resposta = ANY (ARRAY['concordo'::text, 'contesto'::text])))`
 
 Índices: `pessoal_ponto_ciencias_abertas_idx`, `pessoal_ponto_ciencias_pkey`, `pessoal_ponto_ciencias_registro_idx`
+
+## pessoal_ponto_emendas
+
+Período de compensação das emendas de feriado (em geral o ano): os dias de emenda folgados e quantos dias de férias descontar no cálculo dos minutos a compensar por dia.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `nome` | text | não |  |  |  | Nome do período (ex.: Emendas de 2027). |
+| `inicio` | date | não |  |  |  | Primeiro dia do período de compensação. |
+| `fim` | date | não |  |  |  | Último dia do período de compensação. |
+| `dias_ferias` | integer | não | `30` |  |  | Dias corridos de férias descontados (no modo por funcionário, proporcionais ao tempo de vínculo no período). |
+| `modo` | text | não | `'linear'::text` |  |  | linear (uma conta por carga horária, igual para todos da mesma jornada) ou funcionario (a conta de cada pessoa: jornada, sede, vínculo, férias proporcionais). |
+| `feriados` | text[] | não | `'{nacional,estadual}'::text[]` |  |  | Feriados que entram na conta e nas sugestões: nacional, estadual, municipal. |
+| `observacao` | text | sim |  |  |  | Observação livre (acordo, comunicado aos funcionários). |
+| `criado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem cadastrou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `pessoal_ponto_emendas_feriados_check` `CHECK ((feriados <@ ARRAY['nacional'::text, 'estadual'::text, 'municipal'::text]))`; `pessoal_ponto_emendas_ferias_check` `CHECK (((dias_ferias >= 0) AND (dias_ferias <= 60)))`; `pessoal_ponto_emendas_modo_check` `CHECK ((modo = ANY (ARRAY['linear'::text, 'funcionario'::text])))`; `pessoal_ponto_emendas_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `pessoal_ponto_emendas_periodo_check` `CHECK (((fim >= inicio) AND (fim <= (inicio + 731))))`
+
+Índices: `pessoal_ponto_emendas_emp_idx`, `pessoal_ponto_emendas_pkey`
+
+## pessoal_ponto_emendas_dias
+
+Dia do período de emendas: emenda (folga a compensar) ou abono (folga concedida, sem compensação).
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `emenda_id` | uuid | não |  | → pessoal_ponto_emendas (**cascade**) |  | Período de emendas (pessoal_ponto_emendas). |
+| `data` | date | não |  |  |  | O dia. |
+| `tipo` | text | não | `'emenda'::text` |  |  | emenda (compensada) ou abono (não compensado). |
+| `motivo` | text | sim |  |  |  | Motivo (ex.: Emenda de Corpus Christi). |
+| `sede_ids` | uuid[] | não | `'{}'::uuid[]` |  |  | Sedes (empresa_sede) em que vale; vazio = todas. |
+| `criado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem lançou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emenda_id, data)`
+
+Checks: `pessoal_ponto_emendas_dias_tipo_check` `CHECK ((tipo = ANY (ARRAY['emenda'::text, 'abono'::text])))`
+
+Índices: `pessoal_ponto_emendas_dias_emp_idx`, `pessoal_ponto_emendas_dias_pkey`, `pessoal_ponto_emendas_dias_unico`
 
 ## pessoal_ponto_horas_historico
 

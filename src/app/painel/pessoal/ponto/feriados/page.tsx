@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Pencil } from "lucide-react"
+import { ArrowLeft, CalendarRange, Pencil } from "lucide-react"
 
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -62,7 +62,15 @@ export default async function FeriadosPage({ searchParams }: { searchParams: Pro
             Controle de ponto
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">Feriados estaduais e municipais</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Feriados estaduais e municipais</h1>
+          <Button variant="outline" asChild>
+            <Link href="/painel/pessoal/ponto/emendas">
+              <CalendarRange />
+              Emendas de feriado
+            </Link>
+          </Button>
+        </div>
         <p className="text-muted-foreground mt-1 text-sm">
           Os nacionais o sistema já conhece. Cadastre aqui os do estado e das cidades onde a entidade tem sede: no AFD do relógio o dia vira
           feriado (e não falta), o uso fora do expediente conta o dia como livre e as férias não começam nos 2 dias antes dele.

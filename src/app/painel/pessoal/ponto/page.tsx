@@ -204,6 +204,7 @@ export default async function PontoPage({
           { href: "/painel/pessoal/ponto/justificativas", rotulo: "Justificativas", contador: justADecidir || null },
           { href: "/painel/pessoal/ponto/autorizacoes", rotulo: "Horas extras autorizadas", contador: heVigentes || null },
           { href: "/painel/pessoal/ponto/relatorio", rotulo: "Relatório" },
+          { href: "/painel/pessoal/ponto/emendas", rotulo: "Emendas de feriado" },
         ]}
       />
 

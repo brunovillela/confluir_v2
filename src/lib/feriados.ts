@@ -51,6 +51,26 @@ export function feriadosNacionais(ano: number): Set<string> {
   return feriados
 }
 
+/** Os feriados nacionais do ano com o nome (01/12/2026, para as emendas): data → nome. */
+export function nomesFeriadosNacionais(ano: number): Map<string, string> {
+  const p = pascoa(ano)
+  const mover = (dias: number) => paraISO(new Date(p.getTime() + dias * 86_400_000))
+  return new Map([
+    [`${ano}-01-01`, "Confraternização Universal"],
+    [mover(-47), "Carnaval"],
+    [mover(-2), "Sexta-feira Santa"],
+    [`${ano}-04-21`, "Tiradentes"],
+    [`${ano}-05-01`, "Dia do Trabalho"],
+    [mover(60), "Corpus Christi"],
+    [`${ano}-09-07`, "Independência"],
+    [`${ano}-10-12`, "Nossa Senhora Aparecida"],
+    [`${ano}-11-02`, "Finados"],
+    [`${ano}-11-15`, "Proclamação da República"],
+    [`${ano}-11-20`, "Consciência Negra"],
+    [`${ano}-12-25`, "Natal"],
+  ])
+}
+
 /** Dia útil: nem sábado, nem domingo, nem feriado nacional. */
 export function ehDiaUtil(iso: string): boolean {
   const d = new Date(`${iso}T00:00:00Z`)
