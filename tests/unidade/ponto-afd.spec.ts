@@ -45,6 +45,20 @@ test.describe("ponto: AFD do relógio", () => {
     expect(lerAfd("qualquer coisa").erros.length).toBeGreaterThan(0)
   })
 
+  test("REP-P (aplicativo): registro tipo 7 vira batida e conta no trailer do 671", () => {
+    const hash = "f".repeat(64)
+    const t7 = (nsr: number, iso: string, cpf: string) => `${String(nsr).padStart(9, "0")}7${iso}${cpf}2026-11-03T08:01:12-0300011${hash}`
+    const trailer671 = `999999999${"0".repeat(9)}${"0".repeat(9)}${"0".repeat(9)}${"0".repeat(9)}${"0".repeat(9)}${"2".padStart(9, "0")}9`
+    const r = lerAfd([cab1510, t7(1, "2026-11-03T08:00:00-0300", "098765432100"), t7(2, "2026-11-03T12:00:00-0300", "098765432100"), trailer671].join("\n"))
+    expect(r.layout).toBe("671")
+    expect(r.batidas.map((x) => [x.data, x.hora, x.identificador, x.tipoIdentificador])).toEqual([
+      ["2026-11-03", "08:00", "98765432100", "cpf"],
+      ["2026-11-03", "12:00", "98765432100", "cpf"],
+    ])
+    expect(r.totalDeclarado).toBe(2)
+    expect(r.erros).toEqual([])
+  })
+
   test("junta arquivos sem repetir e monta o mês com férias, feriado e falta", () => {
     const a = [{ identificador: "1", data: "2026-10-01", hora: "08:00" }]
     const c = [

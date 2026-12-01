@@ -21,6 +21,7 @@ export const NOVIDADES: Novidade[] = [
       "Veículos: depois de corrigir ou excluir um lançamento (histórico de uso, abastecimentos, manutenções, checklists), a lista volta com os mesmos filtros, na mesma página e na linha em que você clicou.",
       "Ofícios: depois de salvar, o assinante escolhido continua na tela. Antes, ao escolher o assinante e salvar, o campo voltava a \"(selecione)\", o aviso de alterações não salvas barrava o Enviar para assinatura e salvar de novo deixava o ofício sem assinante. Quem tiver um rascunho assim, confira o assinante antes de enviar.",
       "Viagens → Faturas → Nova fatura: escolha o PDF da fatura da agência e clique em Ler com IA. A IA preenche a agência, o número, a emissão, o vencimento, a forma de pagamento e a taxa de serviço, e marca os bilhetes e hospedagens reservados que conferem com a fatura (pela pessoa e pela data ou pelo localizador), já com o valor de cada um. Hospedagem de quarto coletivo é dividida entre os hóspedes. O que está na fatura sem item reservado, o que foi reservado com outro fornecedor e a soma que não bate com o total aparecem como aviso. Confira antes de lançar.",
+      "Controle de ponto → AFD: o arquivo do ponto por aplicativo ou navegador (REP-P, como o Secullum Ponto Web) passa a ser lido — antes as batidas dele eram ignoradas e quem bate pelo celular aparecia com falta. Suba-o na mesma remessa, junto com o AFD do relógio: as batidas se juntam por pessoa e dia, e a pessoa é reconhecida pelo CPF do cadastro.",
     ],
   },
   {

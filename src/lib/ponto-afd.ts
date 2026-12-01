@@ -8,7 +8,8 @@
  *     PIS (12).
  *   - Portaria 671/2021 (relógios novos): registro tipo 3 com 50 posições —
  *     NSR (9) · tipo (1) · data e hora AAAA-MM-DDThh:mm:00-0300 (24) · CPF
- *     (12) · CRC-16 (4).
+ *     (12) · CRC-16 (4). O REP-P (ponto por aplicativo ou navegador) grava as
+ *     batidas como registro tipo 7, no mesmo começo do tipo 3.
  * O cabeçalho (tipo 1) traz o CNPJ do empregador e o número de fabricação do
  * relógio (REP). Batida com identificador zerado (inclusão manual exportada
  * sem PIS) não dá para atribuir: vai à parte.
@@ -78,8 +79,9 @@ export function lerAfd(texto: string): LeituraAfd {
   for (const l of linhas) {
     const tipo = l[9]
     if (l.startsWith("999999999")) {
-      // Trailer: 999999999 · qtde tipo 2 (9) · qtde tipo 3 (9) · qtde tipo 4 (9) · qtde tipo 5 (9) · 9
-      const n = Number(l.slice(18, 27))
+      // Trailer: 999999999 · qtde tipo 2 (9) · qtde tipo 3 (9) · qtde tipo 4 (9) · qtde tipo 5 (9) · 9;
+      // no 671 seguem qtde tipo 6 (9) e qtde tipo 7 (9) — as batidas do REP-P também contam.
+      const n = Number(l.slice(18, 27)) + (l.length >= 64 && /^\d{9}$/.test(l.slice(54, 63)) ? Number(l.slice(54, 63)) : 0)
       r.totalDeclarado = Number.isFinite(n) ? n : null
       continue
     }
@@ -117,7 +119,10 @@ export function lerAfd(texto: string): LeituraAfd {
       else r.batidas.push({ nsr: Number(l.slice(0, 9)), data, hora, identificador: onze(id), tipoIdentificador: "pis" })
       continue
     }
-    if (tipo === "3" && l.length >= 46) {
+    // Tipo 7 (01/12/2026) — marcação do REP-P (aplicativo/web, ex.: Secullum Ponto
+    // Web): mesmo começo do tipo 3 do 671 (NSR · tipo · data e hora · CPF), seguido
+    // da hora da gravação, do coletor (01 app, 02 navegador…), on/offline e hash.
+    if ((tipo === "3" || tipo === "7") && l.length >= 46) {
       const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(l.slice(10, 34))
       if (m) {
         r.layout ??= "671"
@@ -132,7 +137,7 @@ export function lerAfd(texto: string): LeituraAfd {
         continue
       }
     }
-    // Tipos 2, 4, 5, 6 e 7 (empresa, ajuste do relógio, cadastro, eventos) não entram nas marcações.
+    // Tipos 2, 4, 5 e 6 (empresa, ajuste do relógio, cadastro, eventos) não entram nas marcações.
     if (/^\d{9}[2-7]/.test(l)) continue
     r.ignoradas++
   }
