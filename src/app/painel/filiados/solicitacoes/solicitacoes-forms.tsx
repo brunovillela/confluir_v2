@@ -11,7 +11,16 @@ import { Textarea } from "@/components/ui/textarea"
 import { avaliarSolicitacaoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
-export function AvaliarFichaForm({ id, refiliacao = false }: { id: string; refiliacao?: boolean }) {
+export function AvaliarFichaForm({
+  id,
+  refiliacao = false,
+  alertaAssinatura = null,
+}: {
+  id: string
+  refiliacao?: boolean
+  /** A assinatura não confere (item 33): aprovar pede confirmação. */
+  alertaAssinatura?: string | null
+}) {
   const [estado, formAction, pendente] = useActionState(
     avaliarSolicitacaoAction,
     {}
@@ -29,6 +38,15 @@ export function AvaliarFichaForm({ id, refiliacao = false }: { id: string; refil
         <Label htmlFor="motivo">Motivo (obrigatório para reprovar)</Label>
         <Textarea id="motivo" name="motivo" rows={2} />
       </div>
+      {alertaAssinatura && (
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="aceitar_sem_assinatura" className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <strong>{alertaAssinatura}</strong> Conferi a ficha por outro meio (assinatura à mão, presencial) e quero aprovar
+            mesmo assim.
+          </span>
+        </label>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" name="decisao" value="aprovar" disabled={pendente}>
           {pendente && <Loader2 className="animate-spin" />}

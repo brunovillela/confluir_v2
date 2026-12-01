@@ -171,12 +171,13 @@ com a orientação do primeiro acesso pelo código; na reprovação, o motivo. D
 de avaliar, a tela diz se o e-mail saiu. Se **não saiu** (ou a ficha não tem
 e-mail), um aviso em vermelho pede para avisar a pessoa por outro canal.
 
-<Aviso tipo="perigo" titulo="Reprovar depois não apaga o cadastro">
-  Uma ficha já avaliada pode ser avaliada de novo, porque os botões continuam na
-  tela. Mas reprovar uma ficha aprovada só muda a situação da ficha: o cadastro
-  criado continua lá, na condição em que ficou (Ativo, ou numa etapa da
-  filiação quando a ficha tem empresa). Ajuste-o pelo link <strong>Ver o
-  cadastro</strong>.
+<Aviso tipo="atencao" titulo="Ficha aprovada não volta à avaliação">
+  Depois de aprovada, a ficha não mostra mais os botões: a filiação já existe.
+  Para desfazer, abra o cadastro pelo link <strong>Ver o cadastro</strong> e
+  faça a desfiliação. Ficha <strong>reprovada</strong> pode ser reconsiderada:
+  os botões continuam, para aprovar ou reprovar com outro motivo. Se duas
+  pessoas avaliarem a mesma ficha ao mesmo tempo, vale a primeira; a outra vê
+  "Outra pessoa avaliou esta ficha agora".
 </Aviso>
 
 <Print src="filiados/solicitacao-avaliacao.png" alt="Tela de avaliação de uma ficha de filiação: os dados preenchidos, os requisitos conferidos, a ficha assinada e os botões Aprovar e criar filiação e Reprovar." legenda="Avaliação da ficha: os dados, o PDF assinado e a decisão." />
@@ -203,6 +204,13 @@ PDF e mostra um **selo** na avaliação:
   pessoa**. Não aprove sem esclarecer.
 - **Sem assinatura digital**: o PDF é só uma imagem ou foi "assinado" com
   figura. Peça a assinatura pelo gov.br.
+
+O próprio envio já barra o pior: PDF **sem assinatura digital**, com
+assinatura **inválida** ou assinado com o **CPF de outra pessoa** volta na
+hora para o trabalhador, com o que fazer, e não chega à avaliação. Se mesmo
+assim a ficha estiver sem selo válido (enviada antes dessa trava, ou o
+verificador falhou), **Aprovar** pede a confirmação **Conferi a ficha por outro
+meio** — por exemplo, a ficha assinada à mão e entregue na sede.
 
 "Verificar assinatura agora" repete a verificação no PDF guardado — útil
 para fichas enviadas antes do selo existir. A verificação não consulta

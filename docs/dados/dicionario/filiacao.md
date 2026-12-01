@@ -1173,7 +1173,7 @@ Versões do termo de autorização de desconto da contribuição em folha, exibi
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `filiacao_tl_desconto_bubble_id_key`, `filiacao_tl_desconto_pkey`, `idx_filiacao_tl_desconto_emp`
+Índices: `filiacao_tl_desconto_bubble_id_key`, `filiacao_tl_desconto_pkey`, `filiacao_tl_desconto_um_vigente`, `idx_filiacao_tl_desconto_emp`
 
 ## filiacao_tl_lgpd
 
@@ -1197,7 +1197,7 @@ Versões do termo de consentimento LGPD exibido na ficha de filiação pública.
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `filiacao_tl_lgpd_bubble_id_key`, `filiacao_tl_lgpd_pkey`, `idx_filiacao_tl_lgpd_emp`
+Índices: `filiacao_tl_lgpd_bubble_id_key`, `filiacao_tl_lgpd_pkey`, `filiacao_tl_lgpd_um_vigente`, `idx_filiacao_tl_lgpd_emp`
 
 ## filiacao_vinculos
 

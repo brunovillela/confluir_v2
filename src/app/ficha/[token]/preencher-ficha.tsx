@@ -73,14 +73,19 @@ export function PreencherFicha({
   fontes,
   termoDesconto,
   termoLgpd,
+  termosAtualizados = false,
   ajuda,
 }: {
   inicial: Inicial
   fontes: { id: string; nome: string }[]
-  termoDesconto: string | null
-  termoLgpd: string | null
+  /** A versão vigente que a pessoa lê e aceita (o id vai junto no envio). */
+  termoDesconto: { id: string; texto: string } | null
+  termoLgpd: { id: string; texto: string } | null
+  /** Os termos mudaram enquanto a pessoa preenchia: ler de novo. */
+  termosAtualizados?: boolean
   ajuda: ReactNode
 }) {
+  const semTermos = !termoDesconto || !termoLgpd
   const [passo, setPasso] = useState(Math.min(Math.max(inicial.passo + 1, 1), 4))
   const [valores, setValores] = useState<DadosFicha>(inicial.dados)
   const [mesmaFonte, setMesmaFonte] = useState<boolean | null>(inicial.mesmaFonte)
@@ -279,6 +284,23 @@ export function PreencherFicha({
           <CardContent>
             <form action={concluir} {...envioFim} className="grid gap-5">
               <input type="hidden" name="token" value={inicial.token} />
+              <input type="hidden" name="tl_desconto_id" value={termoDesconto?.id ?? ""} />
+              <input type="hidden" name="tl_lgpd_id" value={termoLgpd?.id ?? ""} />
+              {termosAtualizados && !estadoFim.erro && (
+                <Alert variant="warning">
+                  <AlertDescription>
+                    A entidade atualizou o texto das autorizações enquanto você preenchia. Leia a versão nova abaixo e marque de novo.
+                  </AlertDescription>
+                </Alert>
+              )}
+              {semTermos && (
+                <Alert variant="warning">
+                  <AlertDescription>
+                    A entidade ainda não publicou o texto das autorizações, e sem ele a ficha não pode ser concluída. O que você
+                    preencheu está salvo: volte por este mesmo link mais tarde ou fale com a entidade.
+                  </AlertDescription>
+                </Alert>
+              )}
               {estadoFim.erro && (
                 <Alert variant="destructive">
                   <AlertDescription>
@@ -292,23 +314,24 @@ export function PreencherFicha({
                 </Alert>
               )}
               <Resumo v={v} fontes={fontes} ultimoVinculo={mesmaFonte ? inicial.ultimoVinculo : null} email={inicial.email} irPara={setPasso} />
-              <label className="has-[:checked]:border-primary flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-base">
-                <input type="checkbox" name="aceite_desconto" required className="mt-1 size-5 shrink-0" />
-                <span>{termoDesconto ?? "Autorizo o desconto da mensalidade sindical em folha de pagamento."}</span>
-              </label>
-              <label className="has-[:checked]:border-primary flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-base">
-                <input type="checkbox" name="aceite_lgpd" required className="mt-1 size-5 shrink-0" />
-                <span>
-                  {termoLgpd ??
-                    "Autorizo o tratamento dos meus dados pessoais para os fins da filiação, conforme a Lei Geral de Proteção de Dados (LGPD)."}
-                </span>
-              </label>
+              {termoDesconto && (
+                <label className="has-[:checked]:border-primary flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-base">
+                  <input type="checkbox" name="aceite_desconto" required className="mt-1 size-5 shrink-0" />
+                  <span className="whitespace-pre-line">{termoDesconto.texto}</span>
+                </label>
+              )}
+              {termoLgpd && (
+                <label className="has-[:checked]:border-primary flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-base">
+                  <input type="checkbox" name="aceite_lgpd" required className="mt-1 size-5 shrink-0" />
+                  <span className="whitespace-pre-line">{termoLgpd.texto}</span>
+                </label>
+              )}
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
                 <Button type="button" variant="ghost" size="lg" onClick={() => setPasso(3)}>
                   <ArrowLeft />
                   Voltar
                 </Button>
-                <Button type="submit" size="lg" disabled={concluindo}>
+                <Button type="submit" size="lg" disabled={concluindo || semTermos}>
                   {concluindo ? <Loader2 className="animate-spin" /> : <Check />}
                   Concluir e ir para a assinatura
                 </Button>

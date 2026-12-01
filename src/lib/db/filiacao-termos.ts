@@ -114,13 +114,8 @@ export async function criarTermo(
   const empId = await tenantAtual()
   const admin = await createAdminClient()
 
-  await admin
-    .from(TABELA[tipo])
-    .update({ em_vigor: false })
-    .eq("emp_proprietaria_id", empId)
-    .eq("em_vigor", true)
-
-  const linha: Record<string, unknown> = { texto: t, codigo: codigoVersao(), em_vigor: true, emp_proprietaria_id: empId }
+  // Nasce fora de vigor; a troca da vigente é uma transação só (itens 29/30).
+  const linha: Record<string, unknown> = { texto: t, codigo: codigoVersao(), em_vigor: false, emp_proprietaria_id: empId }
   const resumo = limparOQueMudou(oQueMudou)
   const inserir = (comResumo: boolean) =>
     admin
@@ -137,6 +132,12 @@ export async function criarTermo(
   }
   if (error || !data) {
     return { erro: `Não foi possível salvar: ${error?.message ?? "?"}` }
+  }
+  const vigente = await tornarVigente(tipo, String(data.id))
+  if (vigente.erro) {
+    // Sem virar vigente, a versão nova não serve: sai, e a anterior segue valendo.
+    await admin.from(TABELA[tipo]).delete().eq("id", data.id).eq("emp_proprietaria_id", empId)
+    return { erro: `${vigente.erro} A versão anterior continua valendo.` }
   }
   return { id: String(data.id), ...(aviso ? { aviso } : {}) }
 }
@@ -198,20 +199,23 @@ export async function definirVigente(
   tipo: TipoTermo,
   id: string
 ): Promise<{ erro?: string }> {
-  const empId = await tenantAtual()
+  return tornarVigente(tipo, id)
+}
+
+/**
+ * Desmarca a vigente e marca a nova numa transação (RPC
+ * filiacao_termo_tornar_vigente, migração 20261201192455): nunca fica sem
+ * termo vigente nem com dois.
+ */
+async function tornarVigente(tipo: TipoTermo, id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
-  await admin
-    .from(TABELA[tipo])
-    .update({ em_vigor: false })
-    .eq("emp_proprietaria_id", empId)
-    .eq("em_vigor", true)
-  const { error, count } = await admin
-    .from(TABELA[tipo])
-    .update({ em_vigor: true }, { count: "exact" })
-    .eq("id", id)
-    .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
-  if (count === 0) return { erro: "Termo não encontrado." }
+  const { data, error } = await admin.rpc("filiacao_termo_tornar_vigente", {
+    p_emp: await tenantAtual(),
+    p_tipo: tipo,
+    p_id: id,
+  })
+  if (error) return { erro: `Não foi possível tornar a versão vigente: ${error.message}.` }
+  if (data !== true) return { erro: "Termo não encontrado." }
   return {}
 }
 
@@ -259,6 +263,16 @@ export async function excluirTermo(
 ): Promise<{ erro?: string }> {
   if (await versaoAceita(tipo, id)) return { erro: MOTIVO_EXCLUSAO_TERMO_ACEITO }
   const admin = await createAdminClient()
+  // A vigente não sai: sem ela, a ficha online não tem o que mostrar (item 29).
+  const { data: atual } = await admin
+    .from(TABELA[tipo])
+    .select("em_vigor")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  if (atual?.em_vigor === true) {
+    return { erro: "Esta é a versão vigente. Torne outra versão vigente (ou publique uma nova) antes de excluí-la." }
+  }
   const { error, count } = await admin
     .from(TABELA[tipo])
     .delete({ count: "exact" })

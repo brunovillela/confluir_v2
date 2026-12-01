@@ -82,7 +82,9 @@ export async function avaliarSolicitacaoAction(
   const aprovar = String(formData.get("decisao") ?? "") === "aprovar"
   const motivo = String(formData.get("motivo") ?? "").trim() || null
 
-  const res = await avaliarSolicitacao(id, aprovar, motivo, sessao.usuario.id)
+  const res = await avaliarSolicitacao(id, aprovar, motivo, sessao.usuario.id, {
+    aceitarSemAssinatura: formData.get("aceitar_sem_assinatura") === "on",
+  })
   if (res.erro) return { erro: res.erro }
 
   // Avisa o aspirante do resultado; a falha no envio aparece para quem avaliou.

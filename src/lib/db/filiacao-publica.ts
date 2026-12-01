@@ -315,6 +315,11 @@ export async function subirFichaAssinada(
   } catch (e) {
     console.error("validação da assinatura:", e)
   }
+  // Item 33: o arquivo sem assinatura digital (ou assinado por outro CPF) volta
+  // na hora, com o que fazer. Falha do próprio validador não barra: a
+  // avaliação decide.
+  const recusa = recusaDoArquivoAssinado(validacao)
+  if (recusa) return { erro: recusa }
 
   const caminho = `assinados/${randomUUID()}.pdf`
   const up = await admin.storage
@@ -608,7 +613,8 @@ export async function avaliarSolicitacao(
   id: string,
   aprovar: boolean,
   motivo: string | null,
-  avaliadorId: string
+  avaliadorId: string,
+  opcoes: { aceitarSemAssinatura?: boolean } = {}
 ): Promise<{
   erro?: string
   ok?: boolean
@@ -633,12 +639,19 @@ export async function avaliarSolicitacao(
     .eq("emp_proprietaria_id", empId)
     .maybeSingle()
   if (!s) return { erro: "Solicitação não encontrada." }
-  if (!["nao_avaliada", "aprovada", "reprovada"].includes(String(s.situacao))) {
+  // Item 27: aprovada não volta a ser avaliada — a filiação já existe e se
+  // desfaz pelo cadastro (desfiliação). Reprovada pode ser reconsiderada.
+  const situacaoAntes = String(s.situacao)
+  if (situacaoAntes === "aprovada") {
+    return { erro: "Esta ficha já foi aprovada e a filiação existe. Para desfazer, use a desfiliação no cadastro do filiado." }
+  }
+  if (!SITUACOES_AVALIAVEIS.includes(situacaoAntes)) {
     return { erro: "Esta solicitação ainda não está pronta para avaliação." }
   }
+  const OUTRA_PESSOA = "Outra pessoa avaliou esta ficha agora. Recarregue a página para ver o resultado."
 
   if (!aprovar) {
-    const { error } = await admin
+    const { data: reprovada, error } = await admin
       .from("filiacao_solicitacoes")
       .update({
         situacao: "reprovada",
@@ -650,9 +663,38 @@ export async function avaliarSolicitacao(
       })
       .eq("id", id)
       .eq("emp_proprietaria_id", empId)
+      .eq("situacao", situacaoAntes)
+      .select("id")
     if (error) return { erro: error.message }
+    if (!reprovada?.length) return { erro: OUTRA_PESSOA }
     await registrarEventoFicha(id, "reprovada", motivo?.trim() ?? null, null, null)
     return { ok: true, email: texto(s.email), nome: texto(s.nome_completo), aprovado: false }
+  }
+
+  // Item 33: ficha sem assinatura válida só passa com a confirmação de quem avalia.
+  const alerta = alertaDaAssinatura(s.assinatura_validacao as ValidacaoAssinatura | null)
+  if (alerta && !opcoes.aceitarSemAssinatura) {
+    return { erro: `${alerta} Para aprovar mesmo assim, marque a confirmação.` }
+  }
+
+  // Reserva a ficha antes de criar qualquer coisa: dois cliques (ou duas
+  // pessoas) não criam duas filiações. Se algo falhar, ela volta como estava.
+  const { data: reservada, error: erroReserva } = await admin
+    .from("filiacao_solicitacoes")
+    .update({ situacao: "aprovada", updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("emp_proprietaria_id", empId)
+    .eq("situacao", situacaoAntes)
+    .select("id")
+  if (erroReserva) return { erro: erroReserva.message }
+  if (!reservada?.length) return { erro: OUTRA_PESSOA }
+  const devolver = async (erro: string) => {
+    await admin
+      .from("filiacao_solicitacoes")
+      .update({ situacao: situacaoAntes, updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .eq("emp_proprietaria_id", empId)
+    return { erro }
   }
 
   // Aprovação: o cadastro do CPF é atualizado e ganha o vínculo novo.
@@ -660,7 +702,7 @@ export async function avaliarSolicitacao(
   const existente = filiacaoId ? null : await cadastroParaAprovar(admin, empId, texto(s.cadastro_existente_id), texto(s.cpf))
   if (!filiacaoId && existente) {
     const r = await atualizarCadastroNaAprovacao(admin, empId, existente, s, avaliadorId)
-    if (r.erro) return { erro: r.erro }
+    if (r.erro) return devolver(r.erro)
     filiacaoId = String(existente.id)
   }
   if (!filiacaoId) {
@@ -710,7 +752,7 @@ export async function avaliarSolicitacao(
       .select("id")
       .single()
     if (erroFil || !criada) {
-      return { erro: `Falha ao criar a filiação: ${erroFil?.message ?? "?"}` }
+      return devolver(`Falha ao criar a filiação: ${erroFil?.message ?? "?"}`)
     }
     filiacaoId = String(criada.id)
     await atribuirMatriculaSindical(filiacaoId)
@@ -741,7 +783,8 @@ export async function avaliarSolicitacao(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: error.message }
+  // A filiação já foi criada: a ficha fica aprovada (não volta, para não duplicar).
+  if (error) return { erro: `A filiação foi criada, mas a ficha não registrou o vínculo com ela: ${error.message}` }
   await registrarEventoFicha(id, "aprovada", `filiacao_id=${filiacaoId}`, null, null)
   const { data: final } = await admin
     .from("filiacoes")
@@ -780,6 +823,38 @@ export async function avaliarSolicitacao(
     condicao: condicaoFinal,
     empresa,
   }
+}
+
+/** Situações em que a ficha pode ser avaliada (aprovada fica de fora: item 27). */
+const SITUACOES_AVALIAVEIS = ["nao_avaliada", "reprovada"]
+
+/**
+ * O arquivo enviado como ficha assinada não serve (item 33): sem assinatura
+ * digital, assinatura inválida ou de outro CPF. Devolve a mensagem para a
+ * pessoa, ou null. Falha do validador ("erro") não recusa.
+ */
+export function recusaDoArquivoAssinado(v: ValidacaoAssinatura | null): string | null {
+  if (!v) return null
+  if (v.situacao === "sem_assinatura") {
+    return "Este PDF não tem assinatura digital. Assine a ficha no Assinador gov.br e envie o arquivo que ele devolve (o nome costuma terminar em _assinado.pdf)."
+  }
+  if (v.situacao === "invalida") {
+    return "A assinatura deste PDF não é válida: o arquivo pode ter sido alterado depois de assinado. Baixe a ficha de novo, assine no gov.br e envie sem editar."
+  }
+  if (v.cpfConfere === false) {
+    return "Este PDF foi assinado com o certificado de outra pessoa. A ficha precisa ser assinada com a conta gov.br do seu CPF."
+  }
+  return null
+}
+
+/** O que a avaliação precisa saber da assinatura antes de aprovar (item 33), ou null. */
+export function alertaDaAssinatura(v: ValidacaoAssinatura | null): string | null {
+  if (!v) return "A assinatura desta ficha não foi verificada."
+  if (v.situacao === "sem_assinatura") return "O PDF enviado não tem assinatura digital."
+  if (v.situacao === "invalida") return "A assinatura do PDF não é válida."
+  if (v.cpfConfere === false) return "O PDF foi assinado com o certificado de outro CPF."
+  if (v.situacao === "erro") return "Não foi possível verificar a assinatura do PDF."
+  return null
 }
 
 /**

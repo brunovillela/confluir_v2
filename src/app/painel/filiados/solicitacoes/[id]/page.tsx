@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 import {
+  alertaDaAssinatura,
   obterSolicitacaoDetalhe,
   ROTULO_SITUACAO_SOLICITACAO,
 } from "@/lib/db/filiacao-publica"
@@ -44,9 +45,8 @@ export default async function SolicitacaoDetalhePage({
   const s = await obterSolicitacaoDetalhe(id)
   if (!s) notFound()
 
-  const avaliavel = ["nao_avaliada", "aprovada", "reprovada"].includes(
-    s.situacao
-  )
+  // Aprovada não volta à avaliação (item 27): desfaz-se pelo cadastro.
+  const avaliavel = ["nao_avaliada", "reprovada"].includes(s.situacao)
   const endereco =
     [
       [s.endereco_logradouro, s.endereco_numero].filter(Boolean).join(", "),
@@ -275,7 +275,11 @@ export default async function SolicitacaoDetalhePage({
 
           {avaliavel && (
             <div className="border-t pt-4">
-              <AvaliarFichaForm id={s.id} refiliacao={Boolean(s.cadastroExistente)} />
+              <AvaliarFichaForm
+                id={s.id}
+                refiliacao={Boolean(s.cadastroExistente)}
+                alertaAssinatura={s.documentoAssinado ? alertaDaAssinatura(s.assinaturaValidacao) : null}
+              />
             </div>
           )}
         </CardContent>

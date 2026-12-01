@@ -515,6 +515,7 @@ export async function concluirFicha(
 ): Promise<{ erro?: string; passo?: number }> {
   const ficha = await fichaParaPreencher(token)
   if (!ficha) return { erro: "Ficha não encontrada." }
+  if (!termos.lgpdId || !termos.descontoId) return { erro: "Faltam os termos vigentes da entidade." }
   const incompleto = primeiroPassoIncompleto(ficha.dados)
   if (incompleto || ficha.passo < 3) return { erro: "Falta preencher um passo anterior.", passo: incompleto ?? ficha.passo + 1 }
   const admin = await createAdminClient()

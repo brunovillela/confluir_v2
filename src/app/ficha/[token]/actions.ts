@@ -66,10 +66,17 @@ export async function concluirFichaAction(_prev: EstadoPasso, fd: FormData): Pro
   if (fd.get("aceite_lgpd") !== "on") {
     return { erro: "Para se filiar, é preciso autorizar o uso dos seus dados (LGPD).", campo: "aceite_lgpd" }
   }
-  // A versão vigente dos termos é a do servidor, não a da tela.
+  // O aceite vale para a versão que a pessoa leu (o id veio com a tela) e só
+  // se ela ainda for a vigente; sem termo publicado, não conclui (item 29).
   const termos = await obterTermosVigentes()
+  if (!termos.lgpd || !termos.desconto) {
+    return { erro: "A entidade ainda não publicou o texto das autorizações. O que você preencheu está salvo: tente de novo mais tarde." }
+  }
+  if (String(fd.get("tl_lgpd_id") ?? "") !== termos.lgpd.id || String(fd.get("tl_desconto_id") ?? "") !== termos.desconto.id) {
+    redirect(`/ficha/${token}?termos=atualizados`)
+  }
   const { ip, ua } = await rastro()
-  const r = await concluirFicha(token, { lgpdId: termos.lgpd?.id ?? null, descontoId: termos.desconto?.id ?? null }, ip, ua)
+  const r = await concluirFicha(token, { lgpdId: termos.lgpd.id, descontoId: termos.desconto.id }, ip, ua)
   if (r.erro) return { erro: r.erro, passo: r.passo }
   redirect(`/ficha/${token}?preenchida=1`)
 }

@@ -63,10 +63,10 @@ export default async function FichaPublicaPage({
   searchParams,
 }: {
   params: Promise<{ token: string }>
-  searchParams: Promise<{ preenchida?: string; enviado?: string }>
+  searchParams: Promise<{ preenchida?: string; enviado?: string; termos?: string }>
 }) {
   const { token } = await params
-  const { preenchida, enviado } = await searchParams
+  const { preenchida, enviado, termos: termosParam } = await searchParams
   const valido = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)
 
   // Abrir o link do e-mail confirma o e-mail e libera a ficha.
@@ -105,8 +105,9 @@ export default async function FichaPublicaPage({
           <PreencherFicha
             inicial={ficha}
             fontes={fontes}
-            termoDesconto={termos.desconto?.texto ?? null}
-            termoLgpd={termos.lgpd?.texto ?? null}
+            termoDesconto={termos.desconto}
+            termoLgpd={termos.lgpd}
+            termosAtualizados={termosParam === "atualizados"}
             ajuda={ajuda}
           />
           <AvisoPrivacidade />
