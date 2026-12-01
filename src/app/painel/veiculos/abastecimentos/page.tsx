@@ -34,6 +34,8 @@ import { ancoraDaLinha, linkComVoltar } from "@/lib/voltar-lista"
 import { RolarParaLinha } from "@/components/rolar-para-linha"
 import { IconeTrajeto } from "@/components/veiculos-cruzamento"
 import { trajetosDosAbastecimentos } from "@/lib/db/veiculos-cruzamento"
+import { KmConferido } from "@/components/veiculos-cruzamento"
+import { kmAbaixoDoRegistrado, leiturasDosVeiculos, type LeituraComOrigem } from "@/lib/db/veiculos-manutencoes"
 
 export const metadata: Metadata = { title: "Abastecimentos — Confluir" }
 
@@ -140,6 +142,10 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
 
   // Uso do condutor no horário de cada abastecimento (ícone de trajeto).
   const trajetos = await trajetosDosAbastecimentos(lista.linhas)
+  // Km abaixo do último registrado do carro até a hora (aviso, não bloqueio).
+  const leiturasKm = await leiturasDosVeiculos(lista.linhas.map((a) => a.veiculo_id ?? "")).catch(
+    () => new Map<string, LeituraComOrigem[]>()
+  )
   const veiculos = frota.map((v) => ({
     id: v.id,
     rotulo: `${v.placa ?? "s/ placa"} — ${v.marca_modelo ?? ""}${v.inativo ? " (inativo)" : ""}`,
@@ -188,6 +194,9 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
             {Number(brutos.importados) === 1 ? "" : "s"}.
             {brutos.repetidos
               ? ` ${brutos.repetidos} linha${Number(brutos.repetidos) === 1 ? " já estava lançada e ficou" : "s já estavam lançadas e ficaram"} de fora.`
+              : ""}
+            {brutos.kmAbaixo
+              ? ` Atenção: ${brutos.kmAbaixo} com hodômetro abaixo do último registrado do carro até a hora do abastecimento — estão marcados com ⚠ na coluna Km; confira.`
               : ""}
           </AlertDescription>
         </Alert>
@@ -298,7 +307,10 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap tabular-nums">{formatarMoeda(a.valor)}</TableCell>
                     <TableCell className="hidden text-right tabular-nums md:table-cell">
-                      {a.hodometro?.toLocaleString("pt-BR") ?? "—"}
+                      <KmConferido
+                        km={a.hodometro}
+                        abaixo={a.veiculo_id ? kmAbaixoDoRegistrado(leiturasKm.get(a.veiculo_id), a.hodometro, a.data_hora, a.id) : null}
+                      />
                     </TableCell>
                     <TableCell className="relative z-10 text-right whitespace-nowrap">
                       <ConsumoAbastecimento consumo={consumo.get(a.id)} />

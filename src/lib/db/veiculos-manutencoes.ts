@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { esquemaAusente, hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
-import { leitura, leiturasDaMovimentacao, maisRecente, ultimaAte, type LeituraKm, type MomentoKm } from "@/lib/veiculos-hodometro"
+import { leitura, leiturasDaMovimentacao, maisRecente, momentoKm, ultimaAte, type LeituraKm, type MomentoKm } from "@/lib/veiculos-hodometro"
 
 /**
  * Veículos › Manutenções — prontuário e preventivas programadas.
@@ -257,6 +257,75 @@ export async function leituraAte(
     ],
     limite
   )
+}
+
+/** Leitura com a origem — para tirar o próprio lançamento ao conferi-lo. */
+export type LeituraComOrigem = LeituraKm & { origemId: string }
+
+/**
+ * Todas as leituras de km de alguns veículos (todas as origens) — para
+ * conferir em lote o km de abastecimentos importados ou listados contra o
+ * último registrado até cada um (`ultimaAte`).
+ */
+export async function leiturasDosVeiculos(veiculoIds: string[]): Promise<Map<string, LeituraComOrigem[]>> {
+  const ids = [...new Set(veiculoIds.filter(Boolean))]
+  const mapa = new Map<string, LeituraComOrigem[]>()
+  if (ids.length === 0) return mapa
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const por = (vid: unknown, l: LeituraKm | null, origemId: unknown) => {
+    if (typeof vid !== "string" || !l) return
+    if (!mapa.has(vid)) mapa.set(vid, [])
+    mapa.get(vid)!.push({ ...l, origemId: String(origemId) })
+  }
+  for (let i = 0; i < ids.length; i += 50) {
+    const bloco = ids.slice(i, i + 50)
+    const [ab, ck, mn, mv] = await Promise.all([
+      todasAsLinhas((de, ate) =>
+        admin.from("veiculos_abastecimentos").select("id, veiculo_id, hodometro, data_hora_abastecimento")
+          .eq("emp_proprietaria_id", emp).in("veiculo_id", bloco).not("hodometro", "is", null)
+          .order("id").range(de, ate)
+      ),
+      todasAsLinhas((de, ate) =>
+        admin.from("veiculos_checklists").select("id, veiculo_id, hodometro, realizado_em")
+          .eq("emp_proprietaria_id", emp).in("veiculo_id", bloco).not("hodometro", "is", null)
+          .order("id").range(de, ate)
+      ).catch(() => []),
+      todasAsLinhas((de, ate) =>
+        admin.from("veiculos_manutencoes").select("id, veiculo_id, hodometro, realizada_em")
+          .eq("emp_proprietaria_id", emp).in("veiculo_id", bloco).not("hodometro", "is", null)
+          .order("id").range(de, ate)
+      ).catch(() => []),
+      todasAsLinhas((de, ate) =>
+        admin.from("veiculos_disponibilidade")
+          .select("id, veiculo_id, hodometro_retirada, retirada_em, data_retirada, hodometro_devolucao, devolucao_em, data_devolucao")
+          .eq("emp_proprietaria_id", emp).in("veiculo_id", bloco)
+          .order("id").range(de, ate)
+      ),
+    ])
+    for (const l of ab) por(l.veiculo_id, leitura("abastecimento", l.hodometro, l.data_hora_abastecimento), l.id)
+    for (const l of ck) por(l.veiculo_id, leitura("checklist", l.hodometro, l.realizado_em), l.id)
+    for (const l of mn) por(l.veiculo_id, leitura("manutencao", l.hodometro, null, l.realizada_em), l.id)
+    for (const l of mv) for (const x of leiturasDaMovimentacao(l)) por(l.veiculo_id, x, l.id)
+  }
+  return mapa
+}
+
+/**
+ * Km abaixo do último registrado até o momento? Devolve a leitura que ele
+ * contraria (ou null). `proprioId` tira o próprio lançamento da conta.
+ */
+export function kmAbaixoDoRegistrado(
+  leituras: LeituraComOrigem[] | undefined,
+  km: number | null,
+  instante: string | null,
+  proprioId?: string
+): LeituraKm | null {
+  if (!leituras?.length || km === null || !instante) return null
+  const limite = momentoKm(instante)
+  if (!limite) return null
+  const antes = ultimaAte(leituras.filter((l) => l.origemId !== proprioId), limite)
+  return antes && km < antes.km ? antes : null
 }
 
 /** Hodômetro atual do veículo: o km da última leitura registrada. */

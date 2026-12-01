@@ -69,7 +69,9 @@ Todos se vinculam do mesmo jeito: abra a linha e escolha o **Veículo**.
     Cada linha mostra a situação — **Lançar**, **Lançar sem veículo** (placa
     fora da frota), **Já lançado** ou **Repetido no arquivo** — e os pontos a
     conferir: preço por litro fora do normal (sinal de litros e valor
-    trocados), hodômetro abaixo do último registrado, condutor não
+    trocados), hodômetro abaixo do último km registrado do carro até a hora do
+    abastecimento (de qualquer origem: saída, devolução, abastecimento, checklist
+    ou manutenção — só aviso, a linha é lançada), condutor não
     identificado. No topo, o total a lançar: confira com o total da fatura. A
     leitura descarta as linhas sem data, litros ou valor, e o topo informa
     quantas foram.
@@ -121,7 +123,9 @@ combustivel; litros; valor; hodometro` — datas em DD/MM/AAAA e valores com
 vírgula. O arquivo vai até 5 MB. Hora, cidade e hodômetro podem ficar vazios
 (sem hora, vale meio-dia); as demais colunas são obrigatórias. Todas as placas
 precisam existir na frota, senão nada é importado. Uma linha com problema também
-barra o arquivo inteiro: a mensagem diz qual linha corrigir.
+barra o arquivo inteiro: a mensagem diz qual linha corrigir. Hodômetro abaixo
+do último registrado do carro até a hora não barra: a mensagem de importação
+conta quantos vieram assim.
 
 ## Lançamento manual
 
@@ -161,6 +165,15 @@ bot pergunta o que faltar, como o veículo e o km, e mostra o lançamento com
 **Confirmar**, **Corrigir** e **Cancelar**. Quem mandou fica como condutor. O bot
 faz a mesma conferência da leitura de relatório e não deixa confirmar um
 abastecimento já lançado. Veja [Meu perfil](/painel/ajuda/introducao/meu-perfil).
+
+## Km abaixo do último registrado
+
+Nas listas de abastecimentos (a geral e a de cada carro), o km que está
+abaixo do último registrado do carro até a hora do abastecimento aparece com
+um **⚠** na coluna Km. Passe o mouse para ver qual leitura ele contraria (km,
+de onde veio e quando). É só aviso: confira o km deste lançamento ou o do
+anterior e corrija o que estiver errado. Vale também para o que chega pelo
+Telegram (o bot avisa antes de confirmar) e pelo relatório lido pela IA.
 
 ## Consumo fora do padrão
 

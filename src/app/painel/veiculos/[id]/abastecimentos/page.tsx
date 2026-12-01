@@ -23,7 +23,8 @@ import {
 } from "@/lib/db/veiculos"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 
-import { IconeTrajeto } from "@/components/veiculos-cruzamento"
+import { IconeTrajeto, KmConferido } from "@/components/veiculos-cruzamento"
+import { kmAbaixoDoRegistrado, leiturasDosVeiculos, type LeituraComOrigem } from "@/lib/db/veiculos-manutencoes"
 import { trajetosDosAbastecimentos } from "@/lib/db/veiculos-cruzamento"
 
 import { CabecalhoVeiculo } from "../cabecalho-veiculo"
@@ -50,6 +51,7 @@ export default async function AbastecimentosVeiculoPage({
   ])
   // Uso do condutor no horário de cada abastecimento (ícone de trajeto).
   const trajetos = await trajetosDosAbastecimentos(abastecimentos.linhas)
+  const leiturasKm = await leiturasDosVeiculos([id]).catch(() => new Map<string, LeituraComOrigem[]>())
 
   return (
     <>
@@ -127,7 +129,10 @@ export default async function AbastecimentosVeiculoPage({
                     {formatarMoeda(a.valor)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {a.hodometro?.toLocaleString("pt-BR") ?? "—"}
+                    <KmConferido
+                      km={a.hodometro}
+                      abaixo={kmAbaixoDoRegistrado(leiturasKm.get(id), a.hodometro, a.data_hora, a.id)}
+                    />
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap">
                     <ConsumoAbastecimento consumo={porAbastecimento.get(a.id)} />

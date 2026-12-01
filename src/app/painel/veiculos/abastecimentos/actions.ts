@@ -19,6 +19,7 @@ import {
 } from "@/lib/db/veiculos"
 import { parseValorBR } from "@/lib/valores"
 import { parseHodometro } from "@/lib/veiculos-constantes"
+import { resolverAbastecimentos } from "@/lib/db/veiculos-abastecimentos-ia"
 
 function texto(formData: FormData, campo: string): string {
   return String(formData.get(campo) ?? "").trim()
@@ -178,6 +179,27 @@ export async function importarAbastecimentosAction(
     }
   }
 
+  // Km abaixo do último registrado do carro até a hora: só aviso (a fatura
+  // pode trazer lançamentos antigos legítimos) — a mesma conferência da IA.
+  const conferidas = await resolverAbastecimentos(
+    importaveis.map((l) => ({
+      placa: l.placa,
+      data: l.data_hora.slice(0, 10),
+      hora: l.data_hora.slice(11, 16),
+      posto: l.posto,
+      cidade: l.cidade,
+      combustivel: l.combustivel,
+      litros: l.volume,
+      valor: l.valor,
+      hodometro: l.hodometro,
+      condutor: null,
+    })),
+    null
+  ).catch(() => [])
+  const kmAbaixo = conferidas.filter(
+    (c) => c.situacao !== "duplicado" && c.situacao !== "repetido" && c.alertas.some((a) => a.startsWith("hodômetro abaixo"))
+  ).length
+
   const { importados, repetidos, erro } = await importarAbastecimentos(
     importaveis,
     arquivo.name,
@@ -185,5 +207,5 @@ export async function importarAbastecimentosAction(
   )
   if (erro) return { erro }
   revalidatePath("/painel/veiculos/abastecimentos")
-  redirect(`/painel/veiculos/abastecimentos?importados=${importados}${repetidos ? `&repetidos=${repetidos}` : ""}`)
+  redirect(`/painel/veiculos/abastecimentos?importados=${importados}${repetidos ? `&repetidos=${repetidos}` : ""}${kmAbaixo ? `&kmAbaixo=${kmAbaixo}` : ""}`)
 }

@@ -2,6 +2,8 @@ import "server-only"
 
 import { lerEmLotes } from "@/lib/db/comum"
 import { listarCondutores } from "@/lib/db/veiculos"
+import { kmAbaixoDoRegistrado, leiturasDosVeiculos, type LeituraComOrigem } from "@/lib/db/veiculos-manutencoes"
+import { descreverLeitura } from "@/lib/veiculos-hodometro"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
@@ -206,9 +208,8 @@ export async function resolverAbastecimentos(
     base.push({ item: i, veiculo, condutor })
   }
 
-  // Já lançados e hodômetros dos veículos envolvidos.
+  // Já lançados dos veículos envolvidos.
   const existentes = new Set<string>()
-  const hodometros = new Map<string, { dia: string; km: number }[]>()
   const registrarExistentes = (linhas: Record<string, unknown>[]) => {
     for (const l of linhas) {
       if (!l.data_hora_abastecimento) continue
@@ -217,11 +218,6 @@ export async function resolverAbastecimentos(
       const valor = Number(l.valor_abastecimento)
       const litros = Number(l.volume_abastecido)
       if (valor > 0 && litros > 0) existentes.add(chaveDuplicidade(alvo, dia, valor, litros))
-      const km = l.hodometro === null || l.hodometro === undefined ? null : Number(l.hodometro)
-      if (km !== null && km > 0 && l.veiculo_id) {
-        if (!hodometros.has(alvo)) hodometros.set(alvo, [])
-        hodometros.get(alvo)!.push({ dia, km })
-      }
     }
   }
   const ids = [...new Set(base.map((b) => b.veiculo?.id).filter((v): v is string => !!v))]
@@ -275,6 +271,7 @@ export async function resolverAbastecimentos(
     )
   }
 
+  const leiturasKm = await leiturasDosVeiculos(ids).catch(() => new Map<string, LeituraComOrigem[]>())
   const noArquivo = new Set<string>()
   return base.map(({ item, veiculo, condutor }) => {
     const alertas: string[] = []
@@ -289,13 +286,14 @@ export async function resolverAbastecimentos(
       alertas.push(item.placa ? `placa ${item.placa} fora da frota — vincule o veículo depois` : "sem placa — vincule o veículo depois")
     } else {
       if (veiculo.inativo) alertas.push("veículo inativo")
-      if (item.hodometro !== null) {
-        const anteriores = (hodometros.get(veiculo.id) ?? []).filter((h) => h.dia < item.data)
-        const maior = anteriores.reduce((m, h) => Math.max(m, h.km), 0)
-        if (maior > 0 && item.hodometro < maior) {
-          alertas.push(`hodômetro abaixo do último registrado (${maior.toLocaleString("pt-BR")} km)`)
-        }
-      }
+      // Último km registrado do carro até a hora do abastecimento, de qualquer
+      // origem (saída, devolução, abastecimento, checklist, manutenção): só aviso.
+      const abaixo = kmAbaixoDoRegistrado(
+        leiturasKm.get(veiculo.id),
+        item.hodometro,
+        `${item.data}T${item.hora ?? "12:00"}:00-03:00`
+      )
+      if (abaixo) alertas.push(`hodômetro abaixo do último registrado até essa hora: ${descreverLeitura(abaixo)}`)
     }
     const precoLitro = item.valor / item.litros
     if (precoLitro < 3 || precoLitro > 15) {

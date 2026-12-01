@@ -246,3 +246,44 @@ export function IconeTrajeto({
     </Caixa>
   )
 }
+
+/**
+ * Km do abastecimento com aviso quando está abaixo do último registrado do
+ * carro até aquela hora (de qualquer origem). Só aviso: o lançamento vale.
+ */
+export function KmConferido({
+  km: valor,
+  abaixo,
+}: {
+  km: number | null
+  abaixo: { km: number; dia: string; hora: string | null; fonte: string } | null
+}) {
+  if (valor === null) return <>—</>
+  if (!abaixo) return <>{valor.toLocaleString("pt-BR")}</>
+  const ROTULO: Record<string, string> = {
+    saida: "saída",
+    devolucao: "devolução",
+    abastecimento: "abastecimento",
+    checklist: "checklist",
+    manutencao: "manutenção",
+  }
+  return (
+    <Caixa
+      largura="w-64"
+      gatilho={
+        <span tabIndex={0} className="text-warning-fg inline-flex items-center gap-1 tabular-nums">
+          <TriangleAlert className="size-3.5" aria-label="Km abaixo do último registrado" />
+          {valor.toLocaleString("pt-BR")}
+        </span>
+      }
+    >
+      <p>
+        Abaixo do último km registrado do carro até essa hora:{" "}
+        <strong className="tabular-nums">{km(abaixo.km)}</strong> ({ROTULO[abaixo.fonte] ?? abaixo.fonte} em{" "}
+        {abaixo.dia.split("-").reverse().join("/")}
+        {abaixo.hora ? ` às ${abaixo.hora}` : ""}).
+      </p>
+      <p className="text-muted-foreground">Confira o km deste lançamento ou o do anterior.</p>
+    </Caixa>
+  )
+}
