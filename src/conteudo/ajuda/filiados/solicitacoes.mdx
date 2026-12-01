@@ -105,7 +105,9 @@ o link para o cadastro, e o botão vira **Aprovar e atualizar o cadastro**. Apro
 - passa para o cadastro os dados conferidos na ficha e registra no prontuário o
   que mudou (de quê para quê);
 - troca o e-mail pessoal pelo da ficha e guarda o antigo em Outros contatos;
-- volta a condição para **Ativo**, com os termos aceitos na ficha;
+- leva a condição para **Filiação não informada à fonte** (com empresa na ficha) ou
+  **Ativo** (sem empresa), com os termos aceitos na ficha — quem já estava Ativo
+  continua Ativo;
 - abre um **vínculo novo** na empresa informada, ou mantém o vínculo que já estiver
   aberto na mesma empresa.
 
@@ -117,11 +119,32 @@ o link para o cadastro, e o botão vira **Aprovar e atualizar o cadastro**. Apro
 
 <Aviso tipo="atencao" titulo="Aprovar é o que cria a filiação">
   Antes da aprovação, a pessoa é apenas uma **solicitante**: não está no quadro.
-  Sem cadastro anterior, é a aprovação que cria o registro de filiado: o cadastro
-  nasce com a condição <strong>Ativo</strong>, a próxima matrícula sindical livre,
-  os termos aceitos na ficha e um vínculo com a empresa informada. Se algo estiver
-  errado, reprove em vez de aprovar.
+  Sem cadastro anterior, é a aprovação que cria o registro de filiado, com a
+  próxima matrícula sindical livre, os termos aceitos na ficha e um vínculo com a
+  empresa informada. Se algo estiver errado, reprove em vez de aprovar.
 </Aviso>
+
+### Depois de aprovar: as etapas com a empresa
+
+Com empresa na ficha, o cadastro aprovado entra em **Filiação não informada à
+fonte** (a ficha está assinada; falta informar a empresa) e segue as etapas do
+[Acompanhamento](/painel/ajuda/filiados/acompanhamento): a entidade informa a
+empresa, avança para **Filiação aguarda fonte** e, quando o primeiro desconto
+aparece (Avançar etapa ou a conferência da remessa), o cadastro fica **Ativo** e
+a pessoa recebe o e-mail de boas-vindas. Sem empresa na ficha não há fonte a
+informar, e a filiação fica Ativa na aprovação.
+
+Enquanto isso, a pessoa entra no portal com o CPF e vê a página de
+**acompanhamento**: a etapa em que está, o que falta e um espaço para falar com a
+entidade. O portal completo abre quando ela fica Ativa.
+
+### O e-mail ao trabalhador
+
+O e-mail sai em nome da entidade e diz o que vem a seguir: na aprovação, as etapas
+com a empresa (ou as boas-vindas, quando já fica Ativa) e o botão para o portal,
+com a orientação do primeiro acesso pelo código; na reprovação, o motivo. Depois
+de avaliar, a tela diz se o e-mail saiu. Se **não saiu** (ou a ficha não tem
+e-mail), um aviso em vermelho pede para avisar a pessoa por outro canal.
 
 <Aviso tipo="perigo" titulo="Reprovar depois não apaga o cadastro">
   Uma ficha já avaliada pode ser avaliada de novo, porque os botões continuam na
@@ -170,10 +193,10 @@ Verificador de Conformidade do ITI com o mesmo PDF.
   do trabalhador. Enquanto a situação é **Aguardando assinatura**, a ficha fica em
   Pararam no meio, sem os botões de decisão: fale com ele pelo WhatsApp ou
   reenvie o link.
-- **"Aprovei e o filiado já aparece Ativo, mas a fonte nem foi avisada."** A ficha
-  aprovada nasce Ativa, sem passar pelas etapas de informar a fonte. Se quiser
-  acompanhar o início dos descontos, troque a condição em Editar cadastro. Ver
-  [Acompanhamento](/painel/ajuda/filiados/acompanhamento).
+- **"Aprovei e o filiado não está Ativo."** É o esperado quando a ficha tem
+  empresa: ele entra em Filiação não informada à fonte. Informe a empresa e avance
+  a etapa no [Acompanhamento](/painel/ajuda/filiados/acompanhamento); ele fica
+  Ativo quando o desconto começar.
 - **"Recebi duas fichas da mesma pessoa."** Quando alguém usa **Não tenho mais
   acesso a este e-mail**, a ficha que ainda não tinha sido concluída vira
   **Desistência** e a nova segue. Duas fichas concluídas do mesmo CPF não

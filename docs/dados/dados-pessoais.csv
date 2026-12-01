@@ -556,6 +556,7 @@ modulo,tabela,coluna,categoria,titulares,descricao
 "filiacao","filiacao_coletiva_itens","condicao_anterior","sensivel_sindical","filiados, eleitores","Condição sindical antes do lote, para auditoria da reversão."
 "filiacao","filiacao_coletiva_itens","observacao","sensivel_sindical","filiados, eleitores",""
 "filiacao","filiacao_coletiva_itens","desistencia_em","sensivel_sindical","filiados, eleitores",""
+"filiacao","filiacao_coletiva_itens","aviso_desistencia_em","nenhum","filiados, eleitores","Quando saiu o e-mail com o link e o prazo de desistência para esta pessoa (null = ainda não saiu: sem e-mail, falha no envio ou lote anterior a 30/11/2026)."
 "filiacao","filiacao_contatos_emergencia","","identificacao;sensivel_sindical","filiados e terceiros indicados (familiares)","Contatos de emergência do filiado (nome, telefone, parentesco), informados pelo portal ou pela secretaria."
 "filiacao","filiacao_contatos_emergencia","cpf","identificacao","filiados e terceiros indicados (familiares)","CPF do filiado dono do contato."
 "filiacao","filiacao_contatos_emergencia","nome","identificacao","filiados e terceiros indicados (familiares)",""

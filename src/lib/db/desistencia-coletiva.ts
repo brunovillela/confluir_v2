@@ -5,6 +5,10 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { hojeSP, texto } from "@/lib/db/comum"
+import { avisarSetorFiliacao } from "@/lib/db/notificacoes"
+import { enviarEmail } from "@/lib/email"
+import { emailsDeEnvio } from "@/lib/email-cadastro"
+import { botaoEmail, caixaAviso, escaparHtml, linkReserva, paragrafo, textoSuave, tituloEmail } from "@/lib/email-layout"
 import { CONDICAO_COLETIVA, ORDEM_DESFILIACAO, ORDEM_FILIACAO_COLETIVA } from "@/lib/filiacao"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -141,14 +145,14 @@ export async function registrarDesistenciaColetiva(
   filiacaoId: string,
   origem: OrigemDesistencia,
   coletivaId?: string
-): Promise<{ erro?: string }> {
+): Promise<{ erro?: string; protocolo?: string; em?: string }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const hoje = hojeSP()
 
   const { data: f } = await admin
     .from("filiacoes")
-    .select("id, filiacao_condicao, filiacao_coletiva_prazo, filiacao_coletiva_id")
+    .select("id, filiacao_condicao, filiacao_coletiva_prazo, filiacao_coletiva_id, nome_completo, email_pessoal, email_corporativo")
     .eq("id", filiacaoId)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
@@ -184,7 +188,7 @@ export async function registrarDesistenciaColetiva(
     .from("filiacoes")
     .update({
       filiacao_condicao: NOVA_CONDICAO,
-      condicao_desde: hoje,
+      condicao_desde: agora,
       updated_at: agora,
     })
     .eq("id", filiacaoId)
@@ -225,7 +229,155 @@ export async function registrarDesistenciaColetiva(
   if (erroProntuario) {
     console.warn("[desistencia] prontuário não registrado:", erroProntuario.message)
   }
-  return {}
+
+  // Comprovante para o trabalhador e aviso para a equipe (item 28): sem eles,
+  // a desistência só aparecia para quem abrisse o cadastro.
+  const protocolo = protocoloDaDesistencia(filiacaoId, agora)
+  const nome = texto(f.nome_completo)
+  const quando = dataHoraBR(agora)
+  const emails = emailsDeEnvio([f.email_pessoal, f.email_corporativo])
+  if (emails[0]) {
+    await enviarEmail({
+      processo: "filiados.coletiva_desistencia_comprovante",
+      email: emails[0],
+      nome,
+      assunto: "Comprovante: desistência da filiação coletiva",
+      html:
+        tituloEmail("Desistência registrada") +
+        paragrafo(
+          `${nome ? `${escaparHtml(capitalizarNome(nome.split(" ")[0]))}, r` : "R"}ecebemos a sua desistência da filiação coletiva a {ENTIDADE} em <strong>${quando}</strong>.`
+        ) +
+        caixaAviso(`Protocolo: <strong>${protocolo}</strong> — guarde este e-mail como comprovante.`) +
+        paragrafo("O que acontece agora:") +
+        paragrafo(oQueAcontece("link").map((l) => `• ${escaparHtml(l)}`).join("<br>")),
+    }).catch(() => false)
+  }
+  await avisarSetorFiliacao(
+    `Desistência da filiação coletiva: ${nome ?? "trabalhador"} desistiu ${origem === "link" ? "pelo link do e-mail" : "pelo portal"} (protocolo ${protocolo}). Informe a empresa para não iniciar ou encerrar o desconto.`,
+    `/painel/filiados/${filiacaoId}`
+  )
+  return { protocolo, em: agora }
+}
+
+/** "DC-20261130-3F2A9C": dia da desistência + início do id do cadastro. */
+export function protocoloDaDesistencia(filiacaoId: string, em: string): string {
+  return `DC-${hojeSPde(em).replaceAll("-", "")}-${filiacaoId.replace(/-/g, "").slice(0, 6).toUpperCase()}`
+}
+
+function hojeSPde(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso))
+}
+
+function dataHoraBR(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso))
+}
+
+// ── E-mail com o caminho da desistência (item 28) ────────────────────────────
+
+/**
+ * Manda a quem entrou "Em processo de filiação coletiva" por este lote o
+ * e-mail com o prazo, o link de desistência (sem login) e o caminho do
+ * portal. Só quem ainda não recebeu (aviso_desistencia_em vazio), ainda está
+ * na condição coletiva e dentro do prazo. Cinco por vez.
+ */
+export async function enviarAvisosDeDesistencia(
+  coletivaId: string
+): Promise<{ enviados: number; semEmail: number; falhas: number; erro?: string }> {
+  const r = { enviados: 0, semEmail: 0, falhas: 0 }
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const hoje = hojeSP()
+  const { data: itens, error } = await admin
+    .from("filiacao_coletiva_itens")
+    .select("id, filiacao_id")
+    .eq("coletiva_id", coletivaId)
+    .eq("emp_proprietaria_id", emp)
+    .is("aviso_desistencia_em", null)
+    .is("desistencia_em", null)
+    .not("filiacao_id", "is", null)
+  if (error) return { ...r, erro: error.message }
+  const ids = [...new Set((itens ?? []).map((i) => String(i.filiacao_id)))]
+  if (ids.length === 0) return r
+
+  const pessoas: Record<string, unknown>[] = []
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data } = await admin
+      .from("filiacoes")
+      .select("id, nome_completo, email_pessoal, email_corporativo, filiacao_condicao, filiacao_coletiva_prazo, filiacao_coletiva_id")
+      .eq("emp_proprietaria_id", emp)
+      .in("id", ids.slice(i, i + 200))
+      .not("filiacao_excluida", "is", true)
+    pessoas.push(...((data ?? []) as Record<string, unknown>[]))
+  }
+  const empresa = await empresaDoLote(admin, emp, coletivaId)
+  const origem = await origemAtual()
+
+  const elegiveis = pessoas.filter(
+    (f) =>
+      f.filiacao_condicao === CONDICAO_COLETIVA &&
+      texto(f.filiacao_coletiva_id) === coletivaId &&
+      (texto(f.filiacao_coletiva_prazo)?.slice(0, 10) ?? "") >= hoje
+  )
+  for (let i = 0; i < elegiveis.length; i += 5) {
+    await Promise.all(
+      elegiveis.slice(i, i + 5).map(async (f) => {
+        const id = String(f.id)
+        const email = emailsDeEnvio([f.email_pessoal as string | null, f.email_corporativo as string | null])[0]
+        if (!email) {
+          r.semEmail++
+          return
+        }
+        const { link } = await linkDesistencia(id)
+        if (!link) {
+          r.falhas++
+          return
+        }
+        const prazo = formatarData(String(f.filiacao_coletiva_prazo).slice(0, 10))
+        const nome = texto(f.nome_completo)
+        const ok = await enviarEmail({
+          processo: "filiados.coletiva_desistencia",
+          email,
+          nome,
+          assunto: "Sua filiação coletiva a {ENTIDADE} — prazo para desistir",
+          html:
+            tituloEmail("Filiação coletiva") +
+            paragrafo(
+              `${nome ? `${escaparHtml(capitalizarNome(nome.split(" ")[0]))}, a` : "A"} assembleia${
+                empresa ? ` dos trabalhadores de <strong>${escaparHtml(empresa)}</strong>` : ""
+              } aprovou a filiação coletiva a {ENTIDADE}, e você foi incluído(a) nela.`
+            ) +
+            paragrafo(
+              `Se não quiser ser filiado(a), você pode desistir até <strong>${prazo}</strong>, sem precisar justificar. Depois desse dia, a filiação segue e a entidade informa a empresa para começar o desconto da mensalidade.`
+            ) +
+            botaoEmail(link, "Quero desistir") +
+            linkReserva(link) +
+            paragrafo(
+              `Para acompanhar a sua filiação ou falar com a entidade, entre no portal do associado com o seu CPF: <a href="${origem}/portal">${origem}/portal</a>.`
+            ) +
+            textoSuave("Se você quer continuar filiado(a), não precisa fazer nada."),
+        }).catch(() => false)
+        if (!ok) {
+          r.falhas++
+          return
+        }
+        r.enviados++
+        await admin
+          .from("filiacao_coletiva_itens")
+          .update({ aviso_desistencia_em: new Date().toISOString() })
+          .eq("coletiva_id", coletivaId)
+          .eq("filiacao_id", id)
+          .eq("emp_proprietaria_id", emp)
+      })
+    )
+  }
+  return r
 }
 
 // ── Link para a gestão enviar ────────────────────────────────────────────────
@@ -270,7 +422,7 @@ export async function linkDesistencia(
 
 export type SituacaoDoLink =
   | { estado: "invalido" }
-  | { estado: "registrado"; em: string | null }
+  | { estado: "registrado"; em: string | null; protocolo: string | null }
   | { estado: "vencido"; prazo: string }
   | { estado: "encerrado" }
   | {
@@ -360,7 +512,10 @@ export async function situacaoDoLink(token: string): Promise<SituacaoDoLink> {
   ])
 
   // Já desistiu por este lote: confirma, mesmo depois do prazo.
-  if (item) return { estado: "registrado", em: texto(item.desistencia_em) }
+  if (item) {
+    const em = texto(item.desistencia_em)
+    return { estado: "registrado", em, protocolo: em ? protocoloDaDesistencia(carga.filiacaoId, em) : null }
+  }
 
   const prazoBanco = texto(f?.filiacao_coletiva_prazo)?.slice(0, 10) ?? null
   // Vale o menor dos dois: o do link e o do banco (a gestão pode ter mudado).
@@ -371,7 +526,7 @@ export async function situacaoDoLink(token: string): Promise<SituacaoDoLink> {
   // Dentro do prazo, a filiação deste lote só sai para a desfiliação pela
   // desistência (o item do lote é acessório e pode não ter sido marcado).
   if (mesmoLote && EM_DESFILIACAO.has(String(f.filiacao_condicao))) {
-    return { estado: "registrado", em: null }
+    return { estado: "registrado", em: null, protocolo: null }
   }
   // A maturação diária (filiacao-coletiva.ts) avança quem tem prazo <= hoje:
   // no último dia, depois que ela roda, a filiação já seguiu a trilha. Para a

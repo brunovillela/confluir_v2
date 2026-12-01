@@ -611,6 +611,10 @@ export async function avaliarSolicitacao(
   email?: string | null
   nome?: string | null
   aprovado?: boolean
+  /** Condição em que o cadastro ficou (o e-mail diz o que vem a seguir). */
+  condicao?: string | null
+  /** A empresa informada na ficha (a fonte do desconto). */
+  empresa?: string | null
 }> {
   if (!aprovar && !motivo?.trim()) {
     return { erro: "Informe o motivo da reprovação." }
@@ -656,8 +660,13 @@ export async function avaliarSolicitacao(
     filiacaoId = String(existente.id)
   }
   if (!filiacaoId) {
-    // Aprovada = filiação Ativa (valor central de filiacao_condicao).
-    const condicao: FiliacaoCondicao = "Ativo"
+    // Aprovada (revisão da Filiação, item 25): com empresa na ficha, a
+    // filiação segue a trilha — a ficha está assinada e a entidade precisa
+    // informar a empresa ("Filiação não informada à fonte"); fica Ativa quando
+    // o desconto começa (Avançar etapa ou a conferência da remessa), e aí sai
+    // o e-mail de boas-vindas. Sem empresa, não há fonte a informar: Ativa já.
+    const condicao: FiliacaoCondicao = condicaoNaAprovacao(s)
+    const agoraAprov = new Date().toISOString()
     const nascimento = texto(s.nascimento_data)
     const { data: criada, error: erroFil } = await admin
       .from("filiacoes")
@@ -685,6 +694,8 @@ export async function avaliarSolicitacao(
         endereco_cidade: texto(s.endereco_cidade),
         endereco_estado: texto(s.endereco_estado),
         filiacao_condicao: condicao,
+        condicao_desde: agoraAprov,
+        ...(condicao === "Ativo" ? { ativo_em: agoraAprov } : { ficha_assinada_em: agoraAprov }),
         // Consentimentos registrados na ficha pública.
         tl_lgpd_data: texto(s.aceite_lgpd_data),
         tl_desconto_data: texto(s.aceite_desconto_data),
@@ -727,8 +738,52 @@ export async function avaliarSolicitacao(
     .eq("emp_proprietaria_id", empId)
   if (error) return { erro: error.message }
   await registrarEventoFicha(id, "aprovada", `filiacao_id=${filiacaoId}`, null, null)
+  const { data: final } = await admin
+    .from("filiacoes")
+    .select("filiacao_condicao")
+    .eq("id", filiacaoId)
+    .eq("emp_proprietaria_id", empId)
+    .maybeSingle()
+  const condicaoFinal = texto(final?.filiacao_condicao)
+  let empresa: string | null = null
+  if (texto(s.empregador_id)) {
+    const { data: e } = await admin
+      .from("empresa")
+      .select("empresa, nome_fantasia, nome_razao")
+      .eq("id", s.empregador_id)
+      .maybeSingle()
+    empresa = texto(e?.empresa) ?? texto(e?.nome_fantasia) ?? texto(e?.nome_razao)
+  }
+  await admin.from("filiacao_prontuario").insert({
+    filiacao_id: filiacaoId,
+    data: new Date().toISOString(),
+    tipo: "Filiação",
+    descricao: `Ficha online aprovada (protocolo ${s.protocolo ?? "—"})${
+      condicaoFinal === "Ativo" ? ": filiação ativa." : `: a filiação segue a trilha — ${condicaoFinal ?? "—"}${empresa ? ` (informar ${empresa})` : ""}.`
+    }`,
+    diretor_funcionario_id: avaliadorId,
+    emp_proprietaria_id: empId,
+    created_at: new Date().toISOString(),
+    modified_at: new Date().toISOString(),
+  })
   void emitirEvento("filiacao.aprovada", { solicitacaoId: id, filiacaoId, nome: texto(s.nome_completo), cpf: texto(s.cpf), protocolo: s.protocolo ?? null })
-  return { ok: true, email: texto(s.email), nome: texto(s.nome_completo), aprovado: true }
+  return {
+    ok: true,
+    email: texto(s.email),
+    nome: texto(s.nome_completo),
+    aprovado: true,
+    condicao: condicaoFinal,
+    empresa,
+  }
+}
+
+/**
+ * Onde a ficha aprovada entra (item 25): com empresa, na trilha da filiação
+ * ("Filiação não informada à fonte" — a ficha está assinada, falta informar a
+ * empresa); sem empresa, não há fonte a informar, então Ativa.
+ */
+function condicaoNaAprovacao(s: Record<string, unknown>): FiliacaoCondicao {
+  return texto(s.empregador_id) ? "Filiação não informada à fonte" : "Ativo"
 }
 
 /**
@@ -829,13 +884,21 @@ async function atualizarCadastroNaAprovacao(
       await admin.from("emails").insert({ email: emailAntigo.toLowerCase(), filiado_id: f.id, emp_proprietaria_id: empId })
     }
   }
+  // Já Ativo (vínculo novo noutra empresa): continua Ativo, sem mexer nas
+  // datas. Os demais seguem a regra da aprovação (item 25).
+  const jaAtivo = f.filiacao_condicao === "Ativo"
+  const condicao = jaAtivo ? "Ativo" : condicaoNaAprovacao(s)
+  const datas = jaAtivo
+    ? {}
+    : condicao === "Ativo"
+      ? { condicao_desde: agora, ativo_em: agora }
+      : { condicao_desde: agora, ficha_assinada_em: agora }
   const { error } = await admin
     .from("filiacoes")
     .update({
       ...patch,
-      filiacao_condicao: "Ativo",
-      condicao_desde: agora,
-      ativo_em: agora,
+      filiacao_condicao: condicao,
+      ...datas,
       tl_lgpd_data: texto(s.aceite_lgpd_data),
       tl_desconto_data: texto(s.aceite_desconto_data),
       tl_lgpd_id: texto(s.tl_lgpd_id),

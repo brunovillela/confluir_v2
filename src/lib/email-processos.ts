@@ -57,6 +57,9 @@ export const PROCESSOS_EMAIL: ProcessoEmail[] = [
   { chave: "filiados.meus_dados_codigo", titulo: "Código para atualizar os dados (Meus dados)", modulo: "filiados", essencial: true },
   { chave: "filiados.ficha_online_link", titulo: "Link para continuar a ficha de filiação", modulo: "filiados", essencial: true },
   { chave: "filiados.solicitacao_resposta", titulo: "Resposta ao pedido de filiação", modulo: "filiados" },
+  // Prazo legal de desistência: nunca barrado (revisão da Filiação, item 28).
+  { chave: "filiados.coletiva_desistencia", titulo: "Filiação coletiva: link e prazo de desistência", modulo: "filiados", essencial: true },
+  { chave: "filiados.coletiva_desistencia_comprovante", titulo: "Filiação coletiva: comprovante da desistência", modulo: "filiados", essencial: true },
   { chave: "filiados.portal_aviso", titulo: "Avisos ao filiado (área do associado)", modulo: "filiados" },
   { chave: "filiados.relacao_desconto", titulo: "Relação de desconto enviada à fonte pagadora", modulo: "filiados" },
   { chave: "filiados.relacao_cobranca", titulo: "Cobrança da relação de desconto à fonte pagadora", modulo: "filiados" },

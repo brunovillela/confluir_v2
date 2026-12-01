@@ -7,6 +7,7 @@ import { CanaisDaEntidade } from "@/components/portal/canais-da-entidade"
 import { tituloDaSecao } from "@/components/portal/navegacao-portal"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { getSessaoAcompanhamento } from "@/lib/auth"
 import { mensagemLinkRecusado } from "@/lib/auth-email-constantes"
 import { opcoesDaParte, situacaoDoPortal } from "@/lib/db/portal-partes"
 import { destinoAoEntrar } from "@/lib/db/portal-primeiro-acesso"
@@ -107,6 +108,9 @@ export default async function PortalPage({
   // Entrou pelo botão do e-mail, mas a filiação não está ativa (ex.: filiação
   // coletiva em andamento, A4): explica, em vez de mostrar a entrada muda.
   // Só aparece para a sessão do próprio dono do CPF.
+  // Em processo (filiação, coletiva ou desfiliação em andamento): a página de
+  // acompanhamento, com a etapa e o atendimento (item 24).
+  if (await getSessaoAcompanhamento()) redirect("/portal/acompanhamento")
   const avisoSessao = await avisoDaSessaoSemPortal()
 
   const secao = next ? tituloDaSecao(next.split("?")[0]) : null

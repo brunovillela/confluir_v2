@@ -81,7 +81,11 @@ const MAX_EMAILS_CODIGO = 3
  */
 async function emailsQueRecebemCodigo(filiado: Filiado | null, cpf: string): Promise<string[]> {
   if (!filiado || filiado.emails.length === 0) return []
-  if (filiado.ativo || (await emFiliacaoColetiva(cpf))) return filiado.emails.slice(0, MAX_EMAILS_CODIGO)
+  // Em processo (filiação, coletiva ou desfiliação em andamento) também recebe:
+  // entra na página de acompanhamento (item 24 da revisão da Filiação).
+  if (filiado.ativo || filiado.emProcesso || (await emFiliacaoColetiva(cpf))) {
+    return filiado.emails.slice(0, MAX_EMAILS_CODIGO)
+  }
   return []
 }
 
@@ -157,7 +161,7 @@ export async function loginFiliadoSenha(
   // Só informa o status da filiação a quem provou a senha (anti-enumeração).
   // As saídas encerram só a sessão deste navegador (o padrão global derrubava
   // a pessoa nos outros aparelhos).
-  if (!filiado.ativo) {
+  if (!filiado.ativo && !filiado.emProcesso) {
     await supabase.auth.signOut({ scope: "local" })
     return { erro: mensagemFiliacaoNaoAtiva(await emFiliacaoColetiva(cpf)) }
   }
@@ -176,6 +180,9 @@ export async function loginFiliadoSenha(
     await supabase.auth.signOut({ scope: "local" })
     return { erro: vinculo.erro }
   }
+
+  // Em processo: só a página de acompanhamento (o portal abre quando ficar Ativo).
+  if (!filiado.ativo) redirect("/portal/acompanhamento")
 
   // Volta ao item que trouxe a pessoa (A30). O campo oculto vem do cliente:
   // valida de novo aqui — só caminhos do portal, nunca outro endereço. Com o
@@ -319,9 +326,18 @@ export async function confirmarCodigoFiliado(
 
   // Só agora, com a identidade provada, o status da filiação aparece.
   const quem = identidade.cpf === cpf ? filiado : await buscarFiliadoPorCpf(identidade.cpf)
-  if (!quem?.ativo) {
+  if (!quem?.ativo && !quem?.emProcesso) {
     await supabase.auth.signOut()
     return { erro: mensagemFiliacaoNaoAtiva(await emFiliacaoColetiva(identidade.cpf)) }
+  }
+  // Em processo: só a página de acompanhamento (item 24). Criar senha passa
+  // antes pela tela de senha e volta para ela.
+  if (!quem.ativo) {
+    redirect(
+      formData.get("criar_senha") === "1"
+        ? `/definir-senha?destino=${encodeURIComponent("/portal/acompanhamento")}`
+        : "/portal/acompanhamento"
+    )
   }
 
   // "Esqueci minha senha / criar senha" (A66): entrou pelo código, segue para

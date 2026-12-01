@@ -149,7 +149,9 @@ async function destinoDoFiliado(cpf: string, destino: string): Promise<string> {
       import("@/lib/db/portal-primeiro-acesso"),
     ])
     const filiado = await buscarFiliadoPorCpf(cpf)
-    return filiado?.ativo ? await destinoAoEntrar(filiado, doPortal) : destino
+    if (filiado?.ativo) return await destinoAoEntrar(filiado, doPortal)
+    // Em processo (item 24): a página de acompanhamento, não a entrada muda.
+    return filiado?.emProcesso ? "/portal/acompanhamento" : destino
   } catch {
     return destino
   }

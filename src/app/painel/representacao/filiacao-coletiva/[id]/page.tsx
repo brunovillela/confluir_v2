@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, RotateCcw, TriangleAlert } from "lucide-react"
+import { ArrowLeft, Mail, RotateCcw, TriangleAlert } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -22,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
+import { hojeSP } from "@/lib/db/comum"
 import { buscarProcesso, conciliar } from "@/lib/db/filiacao-coletiva"
 import { formatarCnpjCpf, formatarData } from "@/lib/formato"
 
@@ -30,6 +31,7 @@ import {
   ExcluirProcesso,
   ReverterProcesso,
 } from "../coletiva-forms"
+import { enviarAvisosDesistenciaAction } from "../actions"
 import { SituacaoBadge } from "../page"
 
 export const metadata: Metadata = { title: "Filiação coletiva — Confluir" }
@@ -54,11 +56,14 @@ const ROTULO_RESULTADO: Record<string, string> = {
 
 export default async function ProcessoColetivoPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ avisos?: string }>
 }) {
   await requirePermissao("assembleias")
   const { id } = await params
+  const { avisos: msgAvisos } = await searchParams
   const dados = await buscarProcesso(id)
   if (!dados) notFound()
   const { processo, itens } = dados
@@ -66,6 +71,13 @@ export default async function ProcessoColetivoPage({
   // rascunho: mostra o PLANO (nada gravado ainda). aplicado: mostra o efeito.
   const rascunho = processo.situacao === "rascunho"
   const conciliacao = rascunho ? await conciliar(processo.rodadaId!) : null
+
+  // E-mail com o link e o prazo de desistência (item 28): quem está no
+  // processo coletivo e ainda não recebeu, dentro do prazo.
+  const noPrazo = Boolean(processo.prazo_ate && processo.prazo_ate.slice(0, 10) >= hojeSP())
+  const emProcessoColetivo = itens.filter((i) => i.condicaoAtual === "Em processo de filiação coletiva" && !i.desistencia_em)
+  const avisados = emProcessoColetivo.filter((i) => i.aviso_desistencia_em).length
+  const faltamAvisar = emProcessoColetivo.length - avisados
 
   return (
     <>
@@ -136,6 +148,46 @@ export default async function ProcessoColetivoPage({
           </>
         )}
       </div>
+
+      {processo.situacao === "processado" && emProcessoColetivo.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Mail className="size-4" />
+              E-mail de desistência
+            </CardTitle>
+            <CardDescription>
+              Cada pessoa no processo recebe o prazo, o link para desistir sem login e o caminho do
+              portal para acompanhar. Saiu para {avisados.toLocaleString("pt-BR")} de{" "}
+              {emProcessoColetivo.length.toLocaleString("pt-BR")}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            {msgAvisos && (
+              <Alert>
+                <AlertDescription>{msgAvisos}</AlertDescription>
+              </Alert>
+            )}
+            {noPrazo && faltamAvisar > 0 ? (
+              <form action={enviarAvisosDesistenciaAction}>
+                <input type="hidden" name="id" value={processo.id} />
+                <Button type="submit" size="sm" variant="outline">
+                  <Mail />
+                  Enviar aos que faltam ({faltamAvisar.toLocaleString("pt-BR")})
+                </Button>
+              </form>
+            ) : (
+              <p className="text-muted-foreground text-sm">
+                {noPrazo ? "Todos já receberam." : "O prazo de desistência terminou."}
+              </p>
+            )}
+            <p className="text-muted-foreground text-xs">
+              Quem não tem e-mail no cadastro fica de fora: avise por outro canal. Quem desiste
+              recebe o comprovante por e-mail, e a equipe de filiação é avisada no sino.
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {!rascunho && (processo.totais.desistiram > 0 || processo.totais.ativados > 0) && (
         <div className="grid gap-3 sm:grid-cols-2">

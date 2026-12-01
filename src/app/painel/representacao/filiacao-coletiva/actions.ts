@@ -5,6 +5,8 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao, requireSessaoPainel } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
+import { depoisDaResposta } from "@/lib/db/avisos"
+import { enviarAvisosDeDesistencia } from "@/lib/db/desistencia-coletiva"
 import {
   aplicarProcesso,
   maturarFiliacoesColetivas,
@@ -89,11 +91,27 @@ export async function aplicarProcessoAction(
   }
   const { erro, resumo } = await aplicarProcesso(id, decisoes)
   if (erro) return { erro }
+  // Cada pessoa em processo recebe o link e o prazo de desistência (item 28),
+  // depois da resposta: o lote pode ter centenas.
+  depoisDaResposta(() => enviarAvisosDeDesistencia(id).then(() => undefined))
   revalidatePath(`/painel/representacao/filiacao-coletiva/${id}`)
   revalidatePath("/painel/filiados/coletivas")
   return {
-    ok: `Processo aplicado: ${resumo?.criados ?? 0} filiação(ões) criada(s), ${resumo?.recarimbados ?? 0} atualizada(s), ${resumo?.mantidos ?? 0} mantida(s) como ativa(s)${resumo?.ignorados ? `, ${resumo.ignorados} ignorada(s)` : ""}.`,
+    ok: `Processo aplicado: ${resumo?.criados ?? 0} filiação(ões) criada(s), ${resumo?.recarimbados ?? 0} atualizada(s), ${resumo?.mantidos ?? 0} mantida(s) como ativa(s)${resumo?.ignorados ? `, ${resumo.ignorados} ignorada(s)` : ""}. O e-mail com o link e o prazo de desistência está saindo para quem entrou no processo — recarregue a página em alguns minutos para ver quem recebeu.`,
   }
+}
+
+/** Manda o e-mail de desistência a quem ainda não recebeu (item 28). */
+export async function enviarAvisosDesistenciaAction(fd: FormData): Promise<void> {
+  await exigir()
+  const id = txt(fd, "id")
+  if (!id) redirect("/painel/representacao/filiacao-coletiva")
+  const r = await enviarAvisosDeDesistencia(id)
+  revalidatePath(`/painel/representacao/filiacao-coletiva/${id}`)
+  const msg = r.erro
+    ? `Não foi possível enviar: ${r.erro}`
+    : `${r.enviados} e-mail(s) enviado(s)${r.semEmail ? `; ${r.semEmail} sem e-mail no cadastro` : ""}${r.falhas ? `; ${r.falhas} não saíram (tente de novo)` : ""}.`
+  redirect(`/painel/representacao/filiacao-coletiva/${id}?avisos=${encodeURIComponent(msg)}`)
 }
 
 /**

@@ -408,6 +408,8 @@ export type ItemDoProcesso = {
   condicaoAtual: string | null
   desistencia_em: string | null
   ativado_em: string | null
+  /** Quando saiu o e-mail com o link e o prazo de desistência (item 28). */
+  aviso_desistencia_em: string | null
 }
 
 export async function buscarProcesso(id: string): Promise<{
@@ -425,7 +427,7 @@ export async function buscarProcesso(id: string): Promise<{
       admin
         .from("filiacao_coletiva_itens")
         .select(
-          "id, cpf, nome_completo, matricula, email, chave_casamento, resultado, condicao_anterior, filiacao_id, desistencia_em, ativado_em"
+          "id, cpf, nome_completo, matricula, email, chave_casamento, resultado, condicao_anterior, filiacao_id, desistencia_em, ativado_em, aviso_desistencia_em"
         )
         .eq("coletiva_id", id)
         .order("nome_completo", { ascending: true, nullsFirst: false })
@@ -470,6 +472,7 @@ export async function buscarProcesso(id: string): Promise<{
         : null,
       desistencia_em: i.desistencia_em as string | null,
       ativado_em: i.ativado_em as string | null,
+      aviso_desistencia_em: (i.aviso_desistencia_em as string | null) ?? null,
     })),
   }
 }

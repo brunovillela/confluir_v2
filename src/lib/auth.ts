@@ -151,6 +151,27 @@ export const getSessaoPortal = cache(
   }
 )
 
+/**
+ * Sessão de quem está EM PROCESSO (filiação, coletiva ou desfiliação em
+ * andamento, sem cadastro Ativo — revisão da Filiação, item 24). Não abre o
+ * portal: só /portal/acompanhamento, com a etapa, a desistência da coletiva e
+ * o atendimento. A mesma prova de identidade do portal (auth_identidades).
+ */
+export const getSessaoAcompanhamento = cache(
+  async (): Promise<SessaoPortal | null> => {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) return null
+    const identidade = await identidadeDaConta(user.id)
+    if (!identidade || identidade.tipo !== "filiado") return null
+    const filiado = await buscarFiliadoPorCpf(identidade.cpf)
+    if (!filiado || filiado.ativo || !filiado.emProcesso) return null
+    return { user, filiado }
+  }
+)
+
 export async function requireSessaoPortal(): Promise<SessaoPortal> {
   const sessao = await getSessaoPortal()
   if (!sessao) redirect("/portal")

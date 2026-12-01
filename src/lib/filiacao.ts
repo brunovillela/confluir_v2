@@ -224,6 +224,18 @@ export const EM_ANDAMENTO_DESFILIACAO = ORDEM_DESFILIACAO.slice(0, -1)
 export const EM_ANDAMENTO_COLETIVA = ORDEM_FILIACAO_COLETIVA.slice(0, -1)
 
 /**
+ * Condições "em processo" (filiação, coletiva ou desfiliação em andamento): a
+ * pessoa ainda não é Ativa (ou está deixando de ser), mas tem um processo que
+ * quer acompanhar. O portal abre para ela só a página de acompanhamento
+ * (/portal/acompanhamento), com o atendimento — revisão da Filiação, item 24.
+ */
+export const CONDICOES_EM_PROCESSO: ReadonlySet<string> = new Set<string>([
+  ...EM_ANDAMENTO_FILIACAO,
+  ...EM_ANDAMENTO_COLETIVA,
+  ...EM_ANDAMENTO_DESFILIACAO,
+])
+
+/**
  * Coluna de data carimbada ao ENTRAR em cada condição (motor de etapas).
  * A entrada em "Filiação não informada à fonte" acontece porque a ficha foi
  * assinada, então grava `ficha_assinada_em`, e assim por diante.

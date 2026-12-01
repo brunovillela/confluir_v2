@@ -8,6 +8,68 @@ import { type EstadoForm } from "@/lib/contas"
 import { reenviarLinkPeloPainel } from "@/lib/db/filiacao-ficha-online"
 import { avaliarSolicitacao, marcarDesistenciaFicha, registrarContatoFicha } from "@/lib/db/filiacao-publica"
 import { enviarEmail } from "@/lib/email"
+import { botaoEmail, caixaAviso, escaparHtml, paragrafo, textoSuave, tituloEmail } from "@/lib/email-layout"
+import { origemAtual } from "@/lib/tenant-url"
+import { capitalizarNome } from "@/lib/texto"
+
+/**
+ * E-mail da avaliação (revisão da Filiação, item 26): no layout da entidade
+ * (não mais "Confluir" no texto), com nome e motivo escapados, o que vem a
+ * seguir conforme a etapa em que o cadastro ficou e o caminho do portal —
+ * a pessoa entra com o CPF e, na primeira vez, recebe o código por e-mail.
+ */
+function emailDaAvaliacao(r: {
+  aprovado?: boolean
+  nome?: string | null
+  condicao?: string | null
+  empresa?: string | null
+  motivo: string | null
+  origem: string
+}): { assunto: string; html: string } {
+  const primeiro = (r.nome ?? "").trim().split(/\s+/)[0]
+  const ola = paragrafo(primeiro ? `Olá, ${escaparHtml(capitalizarNome(primeiro))}!` : "Olá!")
+  const portal = `${r.origem}/portal`
+  const comoEntrar = textoSuave(
+    "Para entrar, use o seu CPF. Na primeira vez, escolha receber o código por e-mail — ele chega neste endereço — e, se quiser, crie uma senha depois."
+  )
+  if (!r.aprovado) {
+    return {
+      assunto: "Sobre o seu pedido de filiação a {ENTIDADE}",
+      html:
+        tituloEmail("Pedido de filiação não aprovado") +
+        ola +
+        paragrafo("O seu pedido de filiação a {ENTIDADE} não foi aprovado.") +
+        (r.motivo ? caixaAviso(`Motivo: ${escaparHtml(r.motivo)}`) : "") +
+        paragrafo("Se tiver dúvidas ou quiser corrigir alguma informação, responda a este e-mail ou procure a entidade."),
+    }
+  }
+  if (r.condicao === "Ativo") {
+    return {
+      assunto: "Boas-vindas: sua filiação a {ENTIDADE} está ativa",
+      html:
+        tituloEmail("Filiação aprovada") +
+        ola +
+        paragrafo("A sua filiação a {ENTIDADE} foi <strong>aprovada</strong> e já está ativa. Boas-vindas!") +
+        paragrafo("No portal do associado você acompanha a sua contribuição, vê a carteirinha e usa os serviços para associados.") +
+        botaoEmail(portal, "Entrar no portal") +
+        comoEntrar,
+    }
+  }
+  const empresa = r.empresa ? `a <strong>${escaparHtml(r.empresa)}</strong>` : "a sua empresa"
+  return {
+    assunto: "Sua ficha de filiação a {ENTIDADE} foi aprovada",
+    html:
+      tituloEmail("Ficha aprovada") +
+      ola +
+      paragrafo("A sua ficha de filiação a {ENTIDADE} foi <strong>aprovada</strong>.") +
+      paragrafo(
+        `Agora a entidade informa ${empresa} para começar o desconto da mensalidade. Quando o primeiro desconto aparecer, a sua filiação fica ativa e você recebe outro e-mail.`
+      ) +
+      paragrafo("Enquanto isso, você acompanha cada etapa e fala com a entidade pelo portal:") +
+      botaoEmail(portal, "Acompanhar a filiação") +
+      comoEntrar,
+  }
+}
 
 export async function avaliarSolicitacaoAction(
   _prev: EstadoForm,
@@ -23,23 +85,29 @@ export async function avaliarSolicitacaoAction(
   const res = await avaliarSolicitacao(id, aprovar, motivo, sessao.usuario.id)
   if (res.erro) return { erro: res.erro }
 
-  // Avisa o aspirante do resultado.
+  // Avisa o aspirante do resultado; a falha no envio aparece para quem avaliou.
+  let envio: "ok" | "falhou" | "sem" = "sem"
   if (res.email) {
-    const html = res.aprovado
-      ? `<p>Olá${res.nome ? `, ${res.nome.split(" ")[0]}` : ""}!</p><p>Sua filiação foi <strong>aprovada</strong>. Seja bem-vindo(a)!</p><p>Confluir</p>`
-      : `<p>Olá${res.nome ? `, ${res.nome.split(" ")[0]}` : ""}!</p><p>Sua solicitação de filiação não foi aprovada${motivo ? `: ${motivo}` : "."}</p><p>Em caso de dúvidas, procure o sindicato.</p><p>Confluir</p>`
-    await enviarEmail({
+    const { assunto, html } = emailDaAvaliacao({ ...res, motivo, origem: await origemAtual() })
+    const ok = await enviarEmail({
       processo: "filiados.solicitacao_resposta",
       email: res.email,
       nome: res.nome,
-      assunto: res.aprovado ? "Filiação aprovada" : "Sobre a sua filiação",
+      assunto,
       html,
-    })
+    }).catch(() => false)
+    envio = ok ? "ok" : "falhou"
   }
 
   revalidatePath("/painel/filiados/solicitacoes")
   revalidatePath(`/painel/filiados/solicitacoes/${id}`)
-  redirect(`/painel/filiados/solicitacoes/${id}?avaliado=1`)
+  redirect(
+    `/painel/filiados/solicitacoes/${id}?${new URLSearchParams({
+      avaliado: "1",
+      email: envio,
+      ...(res.aprovado && res.condicao ? { condicao: res.condicao } : {}),
+    })}`
+  )
 }
 
 const UUID_FICHA = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

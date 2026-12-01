@@ -1,6 +1,7 @@
 import "server-only"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { emailsDeEnvio } from "@/lib/email-cadastro"
+import { CONDICOES_EM_PROCESSO } from "@/lib/filiacao"
 import { tenantAtual } from "@/lib/tenant"
 
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -59,6 +60,11 @@ export type Filiado = {
    * votação exigem filiação ativa (regra do Bubble — Filiação Condição).
    */
   ativo: boolean
+  /**
+   * Sem cadastro Ativo, mas com filiação, filiação coletiva ou desfiliação em
+   * andamento: entra só na página de acompanhamento do portal (item 24).
+   */
+  emProcesso: boolean
 }
 
 /** Busca a pessoa filiada pelo CPF (sem máscara), agregando os registros. */
@@ -96,6 +102,9 @@ export async function buscarFiliadoPorCpf(
     filiacaoId: data[0].id,
     registros: data.length,
     ativo: data.some((f) => f.filiacao_condicao === "Ativo"),
+    emProcesso:
+      !data.some((f) => f.filiacao_condicao === "Ativo") &&
+      data.some((f) => CONDICOES_EM_PROCESSO.has(String(f.filiacao_condicao ?? ""))),
   }
 }
 

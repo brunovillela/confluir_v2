@@ -152,7 +152,7 @@ export default async function DesistirPage({
               <CardTitle className="text-base">Desistência registrada</CardTitle>
               <CardDescription>
                 {situacao.em
-                  ? `Pedido registrado em ${formatarDataHora(situacao.em)}.`
+                  ? `Pedido registrado em ${formatarDataHora(situacao.em)}${situacao.protocolo ? `, protocolo ${situacao.protocolo}` : ""}. O comprovante foi enviado para o seu e-mail.`
                   : "O seu pedido de desistência já está registrado."}
               </CardDescription>
             </CardHeader>

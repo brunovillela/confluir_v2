@@ -399,6 +399,7 @@ Um item por apto do lote de filiação coletiva, com os dados congelados na conc
 | `ativado_em` | timestamp with time zone | sim |  |  |  |  |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim |  |  |  |  |
+| `aviso_desistencia_em` | timestamp with time zone | sim |  |  | nenhum | Quando saiu o e-mail com o link e o prazo de desistência para esta pessoa (null = ainda não saiu: sem e-mail, falha no envio ou lote anterior a 30/11/2026). |
 
 Índices: `filiacao_coletiva_itens_pkey`, `idx_filiacao_coletiva_itens_filiacao`, `idx_filiacao_coletiva_itens_lote`
 

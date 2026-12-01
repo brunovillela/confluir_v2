@@ -35,12 +35,12 @@ export default async function SolicitacaoDetalhePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ avaliado?: string }>
+  searchParams: Promise<{ avaliado?: string; email?: string; condicao?: string }>
 }) {
   await requirePermissao("filiacao_gestao")
 
   const { id } = await params
-  const { avaliado } = await searchParams
+  const { avaliado, email: envioEmail, condicao: condicaoAprovada } = await searchParams
   const s = await obterSolicitacaoDetalhe(id)
   if (!s) notFound()
 
@@ -129,7 +129,26 @@ export default async function SolicitacaoDetalhePage({
 
       {avaliado === "1" && (
         <Alert className="border-success/40 text-success-fg">
-          <AlertDescription>Avaliação registrada.</AlertDescription>
+          <AlertDescription>
+            Avaliação registrada.
+            {condicaoAprovada && condicaoAprovada !== "Ativo"
+              ? ` O cadastro entrou em "${condicaoAprovada}": informe a empresa e avance a etapa no Acompanhamento (ou pela remessa); quando ficar Ativo, a pessoa recebe as boas-vindas.`
+              : ""}
+            {envioEmail === "ok" ? " O e-mail com o resultado foi enviado." : ""}
+          </AlertDescription>
+        </Alert>
+      )}
+      {avaliado === "1" && envioEmail === "falhou" && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            O e-mail com o resultado NÃO saiu. Avise a pessoa por outro canal (telefone ou WhatsApp da ficha) e
+            confira o envio em Gestão › E-mail.
+          </AlertDescription>
+        </Alert>
+      )}
+      {avaliado === "1" && envioEmail === "sem" && (
+        <Alert>
+          <AlertDescription>A ficha não tem e-mail: avise a pessoa do resultado por outro canal.</AlertDescription>
         </Alert>
       )}
 
