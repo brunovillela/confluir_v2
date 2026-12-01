@@ -1,41 +1,96 @@
-Um **recinto** é um local onde os bens ficam (uma sala, um depósito, uma sede).
+Um **recinto** é um local onde os bens ficam (uma sala, um depósito, um auditório).
 Cada recinto tem um **responsável** atual, que responde pelos itens guardados ali,
 e guarda o histórico dos anteriores.
 
 <RequerPermissao>Patrimônio</RequerPermissao> para editar; <RequerPermissao>Patrimônio — somente leitura</RequerPermissao> para consultar
 
-## Cadastrar e responsabilizar
+## Onde fica
+
+**Patrimônio → Recintos**. A lista mostra **Recinto**, **Código**, **Sede** e
+quantos **Itens** estão em cada um. Não há busca nem filtro: a lista vem em
+ordem alfabética. Clique no nome para abrir a página do recinto.
+
+## Cadastrar um recinto
 
 <PassoAPasso>
-  <Passo titulo="Novo recinto">
-    Em **Patrimônio → Recintos**, use **Novo recinto**. Informe o **Nome do
-    recinto** (obrigatório), o **Código**, a **Sede** e a **Descrição física**
-    (localização, andar, características). Clique em **Cadastrar recinto**.
+  <Passo titulo="Abra o formulário">
+    Em **Recintos**, clique em **Novo recinto**.
   </Passo>
-  <Passo titulo="Responsável">
-    Na página do recinto, no grupo **Responsáveis**, escolha o **Novo responsável**
-    e o **Início** e clique em **Definir responsável**. O anterior é encerrado
-    sozinho, com a mesma data, e fica no histórico.
+  <Passo titulo="Preencha os campos">
+    Veja a tabela abaixo. Só o **Nome do recinto** é obrigatório, mas preencha
+    também **Sede** e **Descrição física** se o local puder ser cedido (auditório,
+    salão, área de convivência).
   </Passo>
-  <Passo titulo="Itens do recinto">
-    O grupo **Itens no recinto** lista os bens alocados ali, ativos e inativos.
-    Para colocar um bem no recinto, defina o recinto na ficha do item.
+  <Passo titulo="Salve">
+    Clique em **Cadastrar recinto**. A página do recinto abre com o aviso
+    **Alterações salvas.**
   </Passo>
 </PassoAPasso>
+
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Nome do recinto** | sim | Nome que identifica o local. Ex.: "Sala da diretoria — Sede Campos". |
+| **Código** | não | Código interno do local, se a entidade usa. |
+| **Sede** | não | Macaé, Campos, Rio das Ostras, Quissamã, Carapebus ou Outro. **(não informada)** deixa em branco. |
+| **Descrição física** | não | Localização, andar, características do espaço. |
+
+<Aviso tipo="dica" titulo="Recinto que vai ser cedido precisa de sede e descrição">
+  A **Cessão de espaços** só deixa usar um recinto com **nome**, **sede** e
+  **descrição física** preenchidos. Recinto incompleto aparece apagado no
+  cadastro do espaço, com o que falta e o atalho **completar cadastro**, que
+  traz para esta página. Veja [Cadastrar um espaço](/painel/ajuda/espacos).
+</Aviso>
+
+## Corrigir os dados
+
+Na página do recinto, abra o grupo **Editar recinto**, ajuste e clique em
+**Salvar alterações**.
+
+## Definir o responsável
+
+<PassoAPasso>
+  <Passo titulo="Abra o grupo Responsáveis">
+    Na página do recinto.
+  </Passo>
+  <Passo titulo="Escolha a pessoa e a data">
+    Em **Novo responsável**, escolha a pessoa (a lista traz quem tem acesso ao
+    painel e não está inativo). **Início** é a data em que ela assume.
+  </Passo>
+  <Passo titulo="Confirme">
+    Clique em **Definir responsável**. O responsável anterior é encerrado
+    sozinho, com a mesma data de início do novo, e passa a **Encerrado** no
+    histórico. O novo aparece como **Atual**.
+  </Passo>
+</PassoAPasso>
+
+A tabela do grupo mostra **Responsável**, **Início**, **Término** e **Situação**
+de todos os que já responderam pelo recinto.
+
+## Itens do recinto
+
+O grupo **Itens no recinto** lista os bens alocados ali, ativos e inativos, com
+o número de patrimônio e a situação. Para colocar ou tirar um bem do recinto,
+mude o campo **Recinto** na ficha do item, em **Editar cadastro**.
 
 <Print src="patrimonio/recintos.png" alt="Lista de recintos com o nome, o código, a sede e a quantidade de itens em cada um." legenda="Recintos: os locais e os itens guardados em cada um." />
 
 ## Erros comuns
 
+- **"Informe o nome do recinto."** O nome é obrigatório.
+- **"Escolha o responsável."** O campo **Novo responsável** ficou vazio.
 - **"Um item está no recinto errado."** Corrija o **Recinto** na ficha do item, em
   **Editar cadastro**.
 - **"O responsável saiu e continua no recinto."** Defina o **Novo responsável**: o
-  anterior passa a *Encerrado*. Não há como deixar o recinto sem responsável pela
-  tela.
-- **"Nenhum usuário disponível para designar."** A lista traz só pessoas ativas
-  com acesso ao painel.
+  anterior passa a **Encerrado**. Não há como deixar o recinto sem responsável
+  pela tela.
+- **"Nenhum usuário disponível para designar."** Ninguém ativo tem acesso ao
+  painel; a pessoa precisa receber acesso em Gestão → Usuários.
+- **"A sede que eu preciso não está na lista."** As sedes do recinto são fixas.
+  Use **Outro** e detalhe na **Descrição física**.
 - **"Quero apagar um recinto."** Não há exclusão de recinto pela tela. Se ele
   deixou de existir, mova os itens para outro recinto.
+- **"O recinto não aparece para montar um espaço cedível."** Faltam sede ou
+  descrição física. Complete em **Editar recinto**.
 
 <VejaTambem
   links={[
@@ -45,9 +100,9 @@ e guarda o histórico dos anteriores.
       descricao: "Os bens que ficam no recinto",
     },
     {
-      titulo: "Visão geral do Patrimônio",
-      href: "/painel/ajuda/patrimonio",
-      descricao: "Como itens, recintos e notas se ligam",
+      titulo: "Cadastrar um espaço",
+      href: "/painel/ajuda/espacos",
+      descricao: "Como o recinto entra na cessão de espaços",
     },
   ]}
 />

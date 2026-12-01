@@ -5,6 +5,20 @@ adesão de cada um.
 
 <RequerPermissao>Votações e assembleias</RequerPermissao>
 
+## Onde fica
+
+Em **Representação → Filiação coletiva**. A página lista os processos
+(**Processo**, **Rodada**, **Situação**, **Aptos**, **Prazo até**, **Criado
+por**) e, embaixo, o quadro **Novo processo**. Clique no título para abrir.
+
+### Situações do processo
+
+| Situação | O que significa | Como sai dela |
+| --- | --- | --- |
+| **Rascunho** | Conciliação calculada na hora, nada gravado | **Aplicar processo** (vira Aplicado) ou **Excluir rascunho** |
+| **Aplicado** | Filiações criadas e alteradas; o prazo de desistência corre | **Reverter processo** (vira Revertido) |
+| **Revertido** | Lote desfeito | Não sai. A rodada continua presa a este processo |
+
 ## Como funciona, do começo ao fim
 
 <PassoAPasso>
@@ -16,10 +30,8 @@ adesão de cada um.
     faz a rodada aparecer na área de filiação coletiva.
   </Passo>
   <Passo titulo="Crie o processo">
-    Em Representação → Filiação coletiva, no quadro **Novo processo**, escolha
-    a rodada (só aparecem as que têm a cláusula e ainda não viraram processo),
-    dê um título e confirme o prazo, sugerido pela rodada. O acordo coletivo e
-    as observações são opcionais. **Criar e conciliar** abre o processo como
+    Em Representação → Filiação coletiva, no quadro **Novo processo**, preencha
+    os campos da tabela abaixo. **Criar e conciliar** abre o processo como
     *Rascunho*.
   </Passo>
   <Passo titulo="Revise a conciliação">
@@ -36,12 +48,33 @@ adesão de cada um.
   </Passo>
 </PassoAPasso>
 
+| Campo | O que é | Regras |
+| --- | --- | --- |
+| **Rodada de assembleia** | A rodada que aprovou o ACT com a cláusula | Obrigatório. Só aparecem as marcadas com a cláusula e sem processo ("Esta rodada já tem um processo de filiação coletiva.") |
+| **Título do processo** | Nome do processo, ex.: "Filiação coletiva — ACT 2026/2027" | Obrigatório ("Dê um título ao processo.") |
+| **Prazo de desistência (dias corridos)** | Quantos dias cada pessoa tem para desistir, contados da aplicação | Obrigatório. Vem sugerido pela rodada; ajuste se o ACT previr outro |
+| **Acordo coletivo (opcional)** | O acordo cadastrado em Acordos | "— não vincular —" é aceito |
+| **Observações** | Texto livre para a equipe | Opcional |
+
 <Aviso tipo="nota" titulo="Onde acompanhar">
   A página do processo mostra o que aconteceu com cada pessoa: **Já era ativo**,
   **Cadastro criado**, **Condição alterada**, **Ignorado** ou **Desistiu no
   prazo**. O acompanhamento de todos os processos, e de quem está no prazo, fica
   em **Filiados → Filiações coletivas**.
 </Aviso>
+
+### Como ler a página do processo
+
+No rascunho, os quadros mostram o **plano**: **Aptos na rodada**, **Já ativos
+(nada muda)**, **Serão cadastrados** e **Mudam de condição**, com a tabela
+**Conciliação — revise antes de aplicar** (a coluna **Casou por** diz se foi
+CPF, matrícula, e-mail, nome ou escolha do gestor). Depois de aplicado, os
+quadros mostram o **efeito**: **Aptos processados**, **Cadastros criados**,
+**Condições alteradas** e **Já ativos**. Quando há alguém nessa situação,
+aparecem também **Desistiram no prazo** e **Já ativados** (os que passaram a
+Ativo depois do prazo). A tabela **Pessoas do processo** mostra, para cada
+pessoa, o **Resultado**, a **Condição anterior** e a **Condição atual**; o nome
+abre a ficha do filiado.
 
 ## O que acontece com cada apto
 
@@ -175,6 +208,28 @@ lote inteiro. Por ser uma ação de massa e sem volta, ela exige digitar REVERTE
   do quadro associativo**, para preservar o histórico.
 - **Cadastro que já existia:** volta à condição que tinha antes do lote, e o
   vínculo que o lote acrescentou é apagado.
+- **Quem desistiu no prazo** e **quem já era ativo:** nada muda.
+
+<PassoAPasso>
+  <Passo titulo="Abra a reversão">
+    Na página do processo aplicado, no cartão **Reverter o processo**, clique
+    em **Reverter processo**.
+  </Passo>
+  <Passo titulo="Confirme">
+    Digite REVERTER e a sua senha em **Sua senha de acesso**. Senha errada
+    recusa com "Senha incorreta — a reversão não foi feita."; várias tentativas
+    erradas bloqueiam por um tempo, como no login.
+  </Passo>
+  <Passo titulo="Confira">
+    A tela diz quantos registros foram desfeitos, e o processo passa a
+    **Revertido**. Cada ficha recebe no prontuário a nota de que a filiação
+    coletiva foi revertida.
+  </Passo>
+</PassoAPasso>
+
+A faixa vermelha do processo revertido diz que "as filiações criadas foram
+excluídas": na prática, elas ficam na condição **Excluído(a) do quadro
+associativo**, como descrito acima.
 
 <Aviso tipo="perigo" titulo="Reverter vale mesmo depois do prazo">
   O sistema não impede a reversão depois do fim do prazo de oposição, quando parte

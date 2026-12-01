@@ -1,63 +1,98 @@
-<Aviso tipo="nota" titulo="Por funcionário">
-  A primeira aba da área é **Funcionários**: clique no nome para ver a página da
-  pessoa nesta área e, dela, cada registro. Veja [como cada área se organiza](/painel/ajuda/pessoal) (seção "Como cada área se organiza").
-</Aviso>
-
-<Print src="pessoal/niveis-area.png" alt="Área de Níveis salariais: o alerta de avanço previsto que já passou, os indicadores (ativos com nível, avançam em 30 dias, soma do salário básico e lançamentos) e a aba Funcionários." legenda="Níveis: indicadores, o alerta de avanço atrasado e a lista por funcionário." />
-
-<Print src="pessoal/anuenios-area.png" alt="Área de Anuênios: os indicadores (ativos com anuênio, avançam em 30 dias, não informados à contabilidade e lançamentos) e a aba Funcionários." legenda="Anuênios: indicadores e a lista por funcionário." />
-
-<Print src="pessoal/padrao-funcionario.png" alt="Página Carreira da funcionária: nível salarial atual, próxima progressão, anuênio e o histórico das duas trilhas." legenda="Nível 2: a Carreira junta níveis e anuênios da pessoa." />
-
-<Print src="pessoal/niveis-registro.png" alt="Edição de um lançamento de nível salarial, com o cabeçalho da funcionária e o atalho Carreira marcado: funcionário, tipo de avanço, nível, vale desde, próximo nível e previsão, com Salvar alterações e Excluir lançamento." legenda="Nível 3: o lançamento de nível, aberto a partir da Carreira." />
-
-<Print src="pessoal/anuenios-registro.png" alt="Edição de um lançamento de anuênio, com o cabeçalho da funcionária e o atalho Carreira marcado: nível do anuênio, vale desde e a marcação Informado à contabilidade, com Salvar alterações e Excluir lançamento." legenda="Nível 3: o lançamento de anuênio." />
-
-<Print src="pessoal/perfil-carreira.png" alt="Minha carreira, com o anuênio atual, o próximo anuênio, o nível salarial e a próxima progressão acima dos históricos." legenda="O que o funcionário vê: Meu perfil → Carreira." />
-
 A carreira do funcionário tem duas trilhas no Confluir: o **nível salarial** (o
 degrau na tabela do cargo) e o **anuênio** (o adicional por tempo de casa). As
 duas seguem a mesma lógica: uma **tabela** define os degraus, e cada funcionário
-tem um **lançamento** apontando o degrau atual e o próximo.
+tem **lançamentos** que dizem em que degrau ele está desde quando.
+
+## Onde fica e quem vê
+
+| Tela | Caminho | Quem vê |
+| --- | --- | --- |
+| Níveis salariais | Pessoal → **Níveis salariais** | **Gestão de pessoal** ou **Níveis salariais** |
+| Tabela salarial (degraus) | Níveis salariais → **Tabela salarial** | **Gestão de pessoal** ou **Níveis salariais** |
+| Tabelas e vigências | Tabela salarial → **Tabelas e vigências** | **Gestão de pessoal** ou **Níveis salariais** |
+| Reajuste salarial | Níveis salariais → **Reajuste salarial** | Só **Gestão de pessoal** |
+| Tornar uma tabela vigente | Tabelas e vigências → abrir a tabela | Só **Gestão de pessoal** |
+| Anuênios | Pessoal → **Anuênios** | **Gestão de pessoal** ou **Anuênios** |
+| Tabela de alíquotas | Anuênios → **Tabela de alíquotas** | **Gestão de pessoal** ou **Anuênios** |
+| Carreira do funcionário | Clique no nome da pessoa, em Níveis ou em Anuênios | Quem vê uma das duas áreas |
+
+<RequerPermissao>Gestão de pessoal, Níveis salariais ou Anuênios</RequerPermissao>
+
+<Aviso tipo="nota" titulo="Por funcionário">
+  A primeira aba das duas áreas é **Funcionários**: clique no nome para abrir a
+  **Carreira** da pessoa, com o nível, o anuênio e o histórico das duas trilhas.
+  De lá, **Editar** abre cada lançamento. Veja [como cada área se organiza](/painel/ajuda/pessoal).
+</Aviso>
+
+<Print src="pessoal/padrao-funcionario.png" alt="Página Carreira da funcionária: nível salarial atual, próxima progressão, anuênio e o histórico das duas trilhas." legenda="A Carreira junta níveis e anuênios da pessoa." />
+
+<Aviso tipo="atencao" titulo="Nada avança sozinho">
+  O sistema não muda o degrau de ninguém na data prevista. A data do **próximo**
+  avanço é só uma previsão, para lembrar a equipe. Quando o avanço acontece,
+  alguém precisa registrar um **Novo lançamento** com o degrau novo. Enquanto
+  isso não é feito, a área mostra "Avanço previsto já passou, sem novo
+  lançamento" e a lista marca a pessoa como **Atrasado**. O adicional na folha
+  continua o do degrau antigo.
+</Aviso>
 
 ## Níveis salariais
 
+<Print src="pessoal/niveis-area.png" alt="Área de Níveis salariais: o alerta de avanço previsto que já passou, os indicadores (ativos com nível, avançam em 30 dias, soma do salário básico e lançamentos) e a aba Funcionários." legenda="Níveis: indicadores, o alerta de avanço atrasado e a lista por funcionário." />
+
+A área mostra no alto:
+
+- **Ativos com nível**: quantos funcionários ativos têm lançamento, do total;
+- **Avançam em 30 dias**: quem tem avanço previsto no próximo mês (o clique
+  ordena a lista pelo próximo avanço);
+- **Salário básico (soma)**, com a média;
+- **Lançamentos**: o total no histórico.
+
+A aba **Funcionários** lista todos, com filtros de busca e departamento, e
+colunas que ordenam ao clicar. A aba **Lançamentos** lista cada lançamento, com
+busca por **Nome do funcionário** e o filtro **Todos os tipos de avanço**.
+
+### A tabela salarial e a vigência
+
+Cada tabela salarial vale por um período (ex.: 01/09/2025 a 31/08/2026). Só
+**uma** é a **vigente**: os lançamentos e o reajuste trabalham com ela. As
+outras ficam guardadas, para consulta ou para entrar em vigor depois.
+
 <PassoAPasso>
-  <Passo titulo="Tabela salarial">
-    Em **Tabela salarial → Tabelas e vigências**, registre a tabela com o
-    **início** e o **término** da vigência: o nome sai deles (ex.: “2025 - 2026”).
-    Depois, em **Adicionar degrau**, cadastre os degraus por cargo, cada um com o
-    código (vertical/horizontal), a carreira e o salário básico, ou copie os
-    degraus de outra tabela ao criá-la. Para alterar um degrau, use **Editar** na
-    linha dele.
+  <Passo titulo="Registrar a tabela">
+    Em **Níveis salariais → Tabela salarial → Tabelas e vigências**, clique em **Nova tabela**. Informe **Início da vigência \*** e **Término da vigência \***: o nome sai deles (ex.: "2025 - 2026"). Em **Degraus**, escolha copiar os degraus de outra tabela ou **Começar em branco**. Clique em **Criar tabela**.
   </Passo>
-  <Passo titulo="Tabela vigente">
-    Só uma tabela é a **vigente**: os lançamentos e o reajuste trabalham com ela,
-    e as outras ficam guardadas para consulta. Ao abrir uma tabela guardada,
-    **Tornar vigente** mostra uma prévia de quem muda de degrau e de quanto fica o
-    salário. Ao confirmar, cada funcionário ativo vai para o degrau equivalente
-    (mesmo cargo, vertical, horizontal e carreira) e é avisado no sino. Quem não
-    tiver equivalente continua na tabela anterior até você trocar no lançamento.
+  <Passo titulo="Cadastrar os degraus">
+    Em **Tabela salarial**, escolha a tabela no seletor do alto e clique em **Adicionar degrau**. Preencha os campos (tabela abaixo) e clique em **Adicionar degrau**. Para mudar um degrau, use **Editar** na linha dele e depois **Salvar degrau**.
   </Passo>
-  <Passo titulo="Lançamento do funcionário">
-    Em **Novo lançamento**, registre o nível atual do funcionário, o próximo e o
-    **tipo de avanço** (Inicial, Automático, Por mérito ou Ajuste salarial). Quem
-    ainda não tem nível aparece na aba **Funcionários** com o botão **Lançar**.
-  </Passo>
-  <Passo titulo="Corrigir o nível de um funcionário">
-    Clique em **Editar** ao lado da pessoa, na aba **Funcionários** ou na página
-    de **Carreira** dela, troque o nível e salve. O salário básico passa a ser o
-    do novo degrau e o funcionário é avisado. Para registrar um avanço, sem
-    alterar o histórico, use **Novo lançamento**.
-  </Passo>
-  <Passo titulo="Reajuste linear">
-    O botão **Reajuste salarial** calcula um percentual sobre todos os degraus da
-    tabela vigente, com prévia, e oferece duas saídas: **Ajustar a tabela atual**
-    substitui os valores dela, e os salários mudam na hora; **Gerar nova tabela**
-    guarda a atual e cria outra com os valores reajustados e as datas que você
-    informar, que só vale depois de **Tornar vigente**.
+  <Passo titulo="Tornar vigente">
+    Abra a tabela em **Tabelas e vigências** (link **Ver degraus** ou o nome). A página mostra a prévia de quem muda de degrau, com **Salário atual** e **Salário novo**. Clique em **Tornar vigente** e confirme.
   </Passo>
 </PassoAPasso>
+
+| Campo do degrau | O que é |
+| --- | --- |
+| **Cargo \*** | O cargo a que o degrau pertence. |
+| **Carreira** | Opcional. |
+| **Nível vertical \*** | O código do nível. Ex.: 428. |
+| **Nível horizontal** | Opcional. Ex.: A. |
+| **Salário básico (R$) \*** | Aceita milhar e vírgula. Ex.: 3.000,12. |
+| **Ordem** | Número inteiro que ordena a tabela. Ex.: 4281. |
+
+Ao **Tornar vigente**, cada funcionário ativo vai para o degrau equivalente da
+tabela nova (mesmo cargo, vertical, horizontal e carreira) e é avisado no sino.
+Quem não tiver equivalente continua na tabela anterior até você trocar no
+lançamento dele. A tabela anterior fica guardada.
+
+Ao mexer nos degraus de uma tabela que não é a vigente, a tela avisa: "Esta
+tabela não é a vigente: mudar os degraus dela não altera o salário de ninguém."
+Na vigente, mudar o salário de um degrau muda o salário de quem está nele.
+
+<Aviso tipo="perigo" titulo="Excluir tabela ou degrau">
+  **Excluir tabela** apaga a tabela com todos os degraus, sem volta. A tabela
+  vigente não pode ser excluída. Um degrau usado por algum lançamento também
+  não: a tela responde "Este degrau é usado por N lançamentos — não pode ser
+  excluído."
+</Aviso>
 
 <Print src="pessoal/tabelas-salariais.png" alt="Tabelas salariais: lista com a tabela 2026 - 2027 (início 01/09/2026, término 31/08/2027, 4 degraus, Guardada) e a tabela 2025 - 2026 (início 01/09/2025, término 31/08/2026, 4 degraus, Vigente), o link Ver degraus em cada uma e o botão Nova tabela." legenda="Tabelas e vigências: cada período guardado, com a vigente marcada." />
 
@@ -67,47 +102,156 @@ tem um **lançamento** apontando o degrau atual e o próximo.
 
 <Print src="pessoal/tabela-salarial-tornar-vigente.png" alt="Tabela 2026 - 2027, guardada: o quadro Registro e vigência e, abaixo, Tornar vigente com a prévia dos funcionários, cada um com o degrau, o salário atual e o salário novo, o botão Tornar vigente e, no fim da página, Excluir tabela." legenda="Tornar vigente: a prévia mostra quem muda de degrau e de quanto fica o salário antes de confirmar." />
 
-<Print src="pessoal/tabela-salarial-reajuste.png" alt="Reajuste salarial de 5%: a prévia de salário atual e reajustado por nível e, abaixo, duas opções: Ajustar a tabela atual, com o botão Ajustar em 5%, e Gerar nova tabela, com início e término da vigência e o botão Gerar tabela com 5%." legenda="Reajuste: ajuste a tabela atual ou gere uma nova, guardando a anterior." />
+### Reajuste salarial
+
+O reajuste do acordo coletivo **gera uma tabela nova** com os valores
+reajustados e guarda a atual. Nenhum salário muda até a tabela nova ser
+tornada vigente.
+
+<PassoAPasso>
+  <Passo titulo="Calcular a prévia">
+    Em **Níveis salariais → Reajuste salarial**, digite o **Reajuste (%)** (ex.: 4,5) e clique em **Calcular prévia**. Aceita negativo, para corrigir um reajuste aplicado a mais. O valor precisa estar entre -50 e 100 e ser diferente de zero.
+  </Passo>
+  <Passo titulo="Conferir">
+    A prévia mostra uma amostra dos degraus com **Salário atual** e **Salário reajustado**.
+  </Passo>
+  <Passo titulo="Gerar a tabela nova">
+    Em **Gerar nova tabela**, informe **Início da vigência \*** e **Término da vigência \*** e clique em **Gerar tabela com N%**. A tela abre a tabela nova, ainda guardada.
+  </Passo>
+  <Passo titulo="Tornar vigente">
+    Confira os degraus da tabela nova e, na data certa, clique em **Tornar vigente**. Só aí os salários mudam e os funcionários são avisados.
+  </Passo>
+</PassoAPasso>
+
+### Lançar o nível de um funcionário
+
+<PassoAPasso>
+  <Passo titulo="Abrir o lançamento">
+    Clique em **Novo lançamento** no alto da área, ou em **Lançar** ao lado de quem ainda não tem nível, na aba **Funcionários**.
+  </Passo>
+  <Passo titulo="Preencher">
+    Escolha o funcionário, o tipo de avanço e o nível, informe desde quando vale e, se já souber, o próximo nível e a previsão. Clique em **Criar lançamento**.
+  </Passo>
+</PassoAPasso>
+
+| Campo | O que é |
+| --- | --- |
+| **Funcionário \*** | Não muda depois de gravado. |
+| **Tipo de avanço \*** | **Inicial** (o primeiro registro da pessoa), **Automático** (o avanço previsto no acordo), **Por mérito** ou **Ajuste salarial**. |
+| **Nível salarial \*** | O degrau da tabela vigente. O salário básico vem dele. |
+| **Vale desde \*** | A data em que o nível passou a valer. |
+| **Próximo nível (opcional)** | O degrau seguinte previsto. Em branco, "Sem previsão". |
+| **Previsão do próximo nível (opcional)** | A data prevista do avanço. Ela alimenta o indicador "Avançam em 30 dias" e o alerta de atraso. |
+
+Ao salvar, o funcionário recebe aviso no sino e por e-mail: "Seu nível salarial
+foi atualizado: … — salário básico R$ …, válido desde …".
+
+**Corrigir x registrar avanço.** Para corrigir um lançamento errado, clique em
+**Editar** (na aba Funcionários, em Lançamentos ou na Carreira), troque o que
+precisar e clique em **Salvar alterações**. Para registrar um avanço de verdade,
+use **Novo lançamento**: assim o histórico guarda o degrau anterior.
+
+<Print src="pessoal/niveis-registro.png" alt="Edição de um lançamento de nível salarial, com o cabeçalho da funcionária e o atalho Carreira marcado: funcionário, tipo de avanço, nível, vale desde, próximo nível e previsão, com Salvar alterações e Excluir lançamento." legenda="O lançamento de nível, aberto a partir da Carreira." />
 
 <Print src="pessoal/niveis.png" alt="Níveis salariais na aba Lançamentos: funcionário, nível, cargo, salário básico, tipo de avanço, vale desde, próximo nível e Editar." legenda="A aba Lançamentos: cada degrau registrado na tabela salarial." />
 
 ## Anuênios
 
+<Print src="pessoal/anuenios-area.png" alt="Área de Anuênios: os indicadores (ativos com anuênio, avançam em 30 dias, não informados à contabilidade e lançamentos) e a aba Funcionários." legenda="Anuênios: indicadores e a lista por funcionário." />
+
+O anuênio é uma alíquota sobre o salário básico, que sobe um degrau por ano de
+casa. A área mostra **Ativos com anuênio**, **Avançam em 30 dias**, **Não
+informados à contabilidade** (no lançamento mais recente de cada um; o clique
+ordena a lista por isso) e **Lançamentos**. A aba **Funcionários** mostra o
+**Anuênio atual**, **Desde**, **Próximo avanço** (com **Atrasado** quando a data
+passou) e **Contabilidade** (**Informado** ou **Pendente**).
+
+### A tabela de alíquotas
+
+Em **Anuênios → Tabela de alíquotas**, clique em **Adicionar degrau** e
+informe:
+
+| Campo | O que é |
+| --- | --- |
+| **Nível (anos de casa) \*** | Número inteiro. Ex.: 5. Cada nível só pode existir uma vez. |
+| **Alíquota (%) \*** | Aceita vírgula. Ex.: 6,2. |
+
+Clique em **Adicionar degrau**. **Editar** e **Salvar degrau** mudam um degrau.
+Um degrau usado por algum lançamento não pode ser excluído.
+
+### Lançar o anuênio de um funcionário
+
 <PassoAPasso>
-  <Passo titulo="Tabela de alíquotas">
-    Em **Tabela de alíquotas**, defina os degraus do anuênio (nível → alíquota,
-    ex.: 2%, 4%…).
+  <Passo titulo="Abrir o lançamento">
+    Em **Anuênios**, clique em **Novo lançamento**.
   </Passo>
-  <Passo titulo="Lançamento e progressão">
-    Cada funcionário tem um lançamento com o degrau atual e a data do próximo. A
-    progressão é automática para o degrau seguinte.
+  <Passo titulo="Preencher">
+    Escolha o **Funcionário \***, o **Nível do anuênio \*** (a lista mostra nível e alíquota, ex.: "Nível 4 — 4,6%") e a data em **Vale desde \***.
   </Passo>
   <Passo titulo="Contabilidade">
-    Cada lançamento fica marcado como **Informado** ou **Pendente** para a
-    contabilidade.
+    Se a contabilidade já foi avisada, marque **Informado à contabilidade**. Senão, deixe desmarcado: o lançamento fica **Pendente** e entra no indicador.
+  </Passo>
+  <Passo titulo="Salvar">
+    Clique em **Criar lançamento**. O funcionário recebe aviso no sino e por e-mail com o nível, a alíquota e a data.
   </Passo>
 </PassoAPasso>
 
-<Aviso tipo="nota" titulo="O painel avisa quando vira">
-  Anuênios que avançam nos próximos 30 dias aparecem como alerta no painel do
-  Pessoal, para a equipe se antecipar.
-</Aviso>
+Ao salvar, o sistema calcula o **próximo** avanço: o degrau seguinte da tabela,
+um ano depois da data de **Vale desde**. Quem entrou num 29 de fevereiro tem o
+próximo avanço em 28 de fevereiro nos anos que não são bissextos. Se não houver
+degrau seguinte na tabela, não há próximo.
+
+Esse cálculo é só a **previsão**. Quando a data chegar, registre um **Novo
+lançamento** com o degrau seguinte e a data do avanço.
+
+### Marcar como informado à contabilidade
+
+Abra o lançamento (**Editar**, ou o anuênio atual na aba Funcionários), marque
+**Informado à contabilidade** e clique em **Salvar alterações**. Na aba
+**Lançamentos**, o filtro **Contabilidade — todos** / **Informados** /
+**Pendentes** mostra o que falta avisar. Há também busca por nome e filtro
+**Todos os anos**.
+
+<Print src="pessoal/anuenios-registro.png" alt="Edição de um lançamento de anuênio, com o cabeçalho da funcionária e o atalho Carreira marcado: nível do anuênio, vale desde e a marcação Informado à contabilidade, com Salvar alterações e Excluir lançamento." legenda="O lançamento de anuênio." />
 
 <Print src="pessoal/anuenios.png" alt="Anuênios na aba Lançamentos: funcionário, referência, nível, alíquota e a situação na contabilidade." legenda="A aba Lançamentos: cada anuênio e o aviso à contabilidade." />
 
+<Aviso tipo="atencao" titulo="Excluir lançamento">
+  **Excluir lançamento** (no fim da edição, com confirmação) apaga o registro do
+  histórico, sem volta. Se a pessoa tinha lançamentos anteriores, o mais recente
+  que sobrar passa a ser o atual.
+</Aviso>
+
+## O que o funcionário vê
+
+Em **Meu perfil → Carreira**, o funcionário vê o anuênio atual, o próximo, o
+nível salarial e a próxima progressão, com o histórico das duas trilhas.
+
+<Print src="pessoal/perfil-carreira.png" alt="Minha carreira, com o anuênio atual, o próximo anuênio, o nível salarial e a próxima progressão acima dos históricos." legenda="O que o funcionário vê: Meu perfil → Carreira." />
+
+<Aviso tipo="nota" titulo="O painel avisa antes">
+  Anuênios e níveis que avançam nos próximos 30 dias aparecem como alerta no
+  painel do Pessoal, para a equipe se antecipar.
+</Aviso>
+
 ## Erros comuns
 
-- **"O anuênio não avançou sozinho."** A progressão vai para o degrau seguinte
-  **na data do próximo**; confira a data e o lançamento do funcionário.
-- **"O reajuste mudou o salário que eu não queria."** O **Reajuste salarial**
-  aplica o percentual a **todos** os degraus da tabela vigente de uma vez —
-  confira a **prévia** antes de confirmar. Para não perder os valores atuais, use
-  **Gerar nova tabela**.
+- **"O anuênio não avançou sozinho."** Nenhum degrau avança sozinho. Na data do
+  próximo avanço, registre um **Novo lançamento** com o degrau seguinte. A
+  pessoa aparece como **Atrasado** até isso ser feito.
+- **"Fiz o reajuste e nenhum salário mudou."** O reajuste gera uma tabela nova,
+  guardada. Abra-a em **Tabelas e vigências** e clique em **Tornar vigente**.
+- **"Tornei a tabela vigente e alguém ficou na tabela antiga."** Não havia
+  degrau equivalente (mesmo cargo, vertical, horizontal e carreira) na nova.
+  Edite o lançamento da pessoa e escolha o degrau.
 - **"A contabilidade não foi avisada do anuênio."** O lançamento fica
-  **Pendente** até ser marcado como **Informado**.
+  **Pendente** até alguém marcar **Informado à contabilidade**.
 - **"O funcionário está no nível errado."** O nível vem do **lançamento** dele,
-  não da tabela. Use **Editar** na aba Funcionários ou na Carreira dele para
-  corrigir o nível atual, o próximo e o tipo de avanço.
+  não da tabela. Use **Editar** para corrigir.
+- **"Informe a alíquota em % (ex.: 4,6)."** ou **"Já existe um degrau para o
+  nível N."** Cada nível de anuênio só existe uma vez na tabela.
+- **"Informe a vigência da tabela antes de torná-la vigente."** ou **"A tabela
+  não tem degraus."** Complete a tabela antes de torná-la vigente.
 
 <VejaTambem
   links={[
@@ -115,6 +259,11 @@ tem um **lançamento** apontando o degrau atual e o próximo.
       titulo: "Contracheques",
       href: "/painel/ajuda/pessoal/contracheques",
       descricao: "Onde o reajuste e os adicionais entram no pagamento",
+    },
+    {
+      titulo: "Movimento da folha",
+      href: "/painel/ajuda/pessoal/movimento-folha",
+      descricao: "O que vai à contabilidade a cada mês",
     },
   ]}
 />

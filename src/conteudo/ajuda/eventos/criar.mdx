@@ -1,56 +1,94 @@
-Criar um evento é rápido; o que exige atenção são as **travas de inscrição** e
-a **conta da lotação**. Este artigo passa campo a campo.
+Criar um evento é rápido. O que pede atenção são as **travas de inscrição** e a
+**conta da lotação**. Este artigo passa campo a campo, do rascunho à publicação.
 
 <RequerPermissao>Gestão de eventos</RequerPermissao>
 
-## Identificação
+## Onde fica
+
+**Eventos → Novo evento** (botão no alto da lista). Para mudar um evento que já
+existe: **Eventos** → clique no nome do evento → **Editar**.
+
+A lista **Todos os eventos** mostra cada evento com **Situação**, **Início**,
+**Local** e **Lotação**, do mais recente ao mais antigo. Não há filtro nem busca.
+Sem *Gestão de eventos*, a pessoa só consulta. Os botões **Novo evento**,
+**Configuração**, **Pedidos de LGPD** e **Editar** não aparecem.
+
+## Criar passo a passo
 
 <PassoAPasso>
-  <Passo titulo="Título">
-    Obrigatório. Vira o endereço público. &quot;Congresso dos Petroleiros 2026&quot;
-    gera <strong>/evento/congresso-dos-petroleiros-2026</strong>. Se já existir um
-    igual, o sistema acrescenta um número. O endereço **não muda depois**, mesmo que o
-    título mude: escolha com cuidado.
+  <Passo titulo="Abra o formulário">
+    Em <strong>Eventos</strong>, clique em <strong>Novo evento</strong>.
   </Passo>
-  <Passo titulo="Descrição">
-    O que é, para quem é e o que a pessoa precisa levar.
+  <Passo titulo="Preencha a identificação">
+    Título, descrição, imagem do card, início, término, local e endereço. Os campos
+    estão explicados na tabela abaixo.
   </Passo>
-  <Passo titulo="Imagem do card">
-    Imagem que aparece no topo da página pública, até 5 MB, em JPG, PNG ou WebP.
-    É o que a pessoa vê antes de ler qualquer coisa.
+  <Passo titulo="Defina a capacidade">
+    Lotação máxima, overbooking e vagas guardadas para convidados. A tela mostra a
+    conta pronta enquanto você digita.
   </Passo>
-  <Passo titulo="Início e término">
-    Data e hora, obrigatórios. Se o evento dura mais de um dia, cada dia vira uma
-    lista de presença própria. Ao mudar o período, o dia que sai do intervalo só é
-    removido se não tiver presença registrada.
+  <Passo titulo="Abra o grupo Travas e regras de inscrição">
+    Ele vem fechado. Clique no título <strong>Travas e regras de inscrição</strong>
+    para abrir: é ali que ficam a janela de datas, o teto, a aprovação, o RSVP, o
+    lembrete da véspera, o certificado e a foto.
   </Passo>
-  <Passo titulo="Local e endereço">
-    Vão no card e nos e-mails de aviso.
+  <Passo titulo="Clique em Criar evento">
+    O evento nasce como <strong>Rascunho</strong> e a tela vai para a página dele,
+    com o aviso <strong>Evento salvo.</strong> O link público ainda não existe.
   </Passo>
-  <Passo titulo="Projeto (se houver)">
-    Se o evento é de um projeto (Ferramentas → Projetos), escolha-o aqui. As viagens
-    pedidas para o evento entram sozinhas no projeto e no gasto dele, e o projeto
-    mostra o evento com as inscrições confirmadas. Trocar o projeto do evento leva
-    junto as viagens que estavam no projeto anterior.
+  <Passo titulo="Acrescente o que faltar">
+    Na página do evento: <strong>Campos</strong> (perguntas extras),
+    <strong> Convidados</strong> (lista da diretoria). Depois publique no cartão
+    <strong> Situação do evento</strong>, no fim da página.
   </Passo>
 </PassoAPasso>
+
+## Identificação
+
+| Campo | Obrigatório | O que é |
+| --- | --- | --- |
+| **Título** | sim (3 letras ou mais) | Vira o endereço público: &quot;Congresso dos Petroleiros 2026&quot; gera **/evento/congresso-dos-petroleiros-2026**. Se já existir um igual, o sistema acrescenta um número (-2, -3…). O endereço **não muda depois**, mesmo que o título mude. |
+| **Descrição** | não | O que é, para quem é e o que a pessoa precisa levar. Aparece na página pública. |
+| **Imagem do card** | não | JPG, PNG ou WebP, até 5 MB. Aparece no topo da página pública e nas redes. Na edição, enviar uma nova substitui a atual. |
+| **Início** e **Término** | sim | Data e hora. Cada dia do período vira uma lista de presença própria. |
+| **Local** e **Endereço** | não | Vão no card e nos e-mails. Sem local, o lembrete da véspera não sai. |
+| **Projeto (se houver)** | não | Só aparece se houver projeto em andamento (Ferramentas → Projetos). |
+
+Sobre o período:
+
+- O dia do evento é contado no horário de Brasília. Uma reunião das 20h às 22h é um
+  dia só.
+- O período tem teto de 60 dias. Mais que isso, o sistema entende como erro de
+  digitação e para no 60º dia.
+- Ao encurtar o período, o dia que sai do intervalo só é removido se não tiver
+  presença registrada.
+
+Sobre o projeto: as viagens pedidas para o evento entram sozinhas no projeto e no
+gasto dele, e o projeto mostra o evento com as inscrições confirmadas. Trocar o
+projeto do evento leva junto as viagens que estavam no projeto anterior.
 
 ## Capacidade
 
 Três campos que conversam entre si.
 
-- **Lotação máxima** — quantas pessoas cabem no local.
-- **Overbooking (%)** — quanto aceitar acima disso, contando com quem falta.
-- **Vagas guardadas para convidados** — a reserva que o link público não pode
-  ocupar.
+| Campo | O que é |
+| --- | --- |
+| **Lotação máxima** | quantas pessoas cabem no local (1 ou mais) |
+| **Overbooking (%)** | de 0 a 100. Quanto aceitar acima da lotação, contando com quem falta. Exige lotação. |
+| **Vagas guardadas para convidados** | a reserva que o link público não pode ocupar. Exige lotação. |
 
 A tela mostra a conta pronta enquanto você digita: *"Serão oferecidas 110 vagas
-para uma lotação de 100 — 80 no link público e 30 guardadas para convidados."*
+para uma lotação de 100 — 80 no link público e 30 guardadas para convidados."* O
+overbooking é arredondado para baixo.
+
+Se a cota de convidados passar das vagas ofertadas, aparece em vermelho: *"A cota
+de convidados (…) é maior que as vagas ofertadas (…): o link público não teria vaga
+alguma."* O sistema deixa salvar, mas o público fica sem vaga.
 
 <Aviso tipo="atencao" titulo="Overbooking tem preço">
   Vagas acima da lotação significam risco de fila na recepção e de convidado sem
   acomodação. A lotação do local é limitada pelas normas de prevenção e combate
-  a incêndio e pânico, e não pode ser ultrapassada no dia — quem sobrar fica de
+  a incêndio e pânico, e não pode ser ultrapassada no dia: quem sobrar fica de
   fora.
 </Aviso>
 
@@ -61,126 +99,195 @@ diretoria manda a lista de convidados na semana seguinte, não há mais lugar. A
 cota resolve isso: o público só enxerga o que sobra depois da reserva.
 
 A conta é dinâmica. Se a cota é 30 e a diretoria já lançou 12 convidados,
-restam 18 guardadas — e as outras 12 já viraram gente confirmada. Convidado
+restam 18 guardadas, e as outras 12 já viraram gente confirmada. Convidado
 lançado além da cota não é bloqueado: ele ocupa vaga do público, e a mensagem
 avisa que isso aconteceu.
 
 ## Travas e regras de inscrição
 
-<PassoAPasso>
-  <Passo titulo="Inscrições abrem e fecham em">
-    Janela de datas. Fora dela, a página pública mostra o motivo em vez do
-    formulário.
-  </Passo>
-  <Passo titulo="Teto de inscrições">
-    Trava por quantidade, independente da lotação. Vale sempre o menor entre os
-    dois.
-  </Passo>
-  <Passo titulo="Cada inscrição passa por aprovação">
-    Marcado, toda inscrição nasce <strong>pendente</strong> e alguém precisa
-    avaliar. Desmarcado, a pessoa fica confirmada assim que valida o e-mail.
-  </Passo>
-  <Passo titulo="Filiado se inscreve direto">
-    Vem marcado. Quem se inscreve **pela área do filiado, no portal,** é confirmado na
-    hora, mesmo com aprovação ligada. O filiado que usa o link público segue a regra de
-    aprovação como qualquer pessoa.
-  </Passo>
-  <Passo titulo="Exigir foto para concluir a inscrição">
-    Só aparece se a entidade permitir foto em <strong>Configuração</strong>. O
-    evento pode pedir menos que a entidade permite, nunca mais.
-  </Passo>
-  <Passo titulo="Pedir RSVP por e-mail">
-    Libera o botão &quot;Perguntar quem vem&quot; e pede
-    <strong>A confirmação abre em</strong> — data obrigatória, porque é ela
-    que separa a pergunta da inscrição. Escolha depois do fim das inscrições, e nunca
-    depois do fim do evento.
-  </Passo>
-  <Passo titulo="Emitir certificado de participação">
-    Vem desmarcado. Marcado, depois que o evento termina, quem teve presença
-    registrada baixa o certificado na página da inscrição, e a gestão emite e baixa
-    os de todos em <strong>Certificados</strong>. Veja
-    [Recepção no dia](/painel/ajuda/eventos/recepcao).
-  </Passo>
-  <Passo titulo="Lembrar os confirmados na véspera">
-    Vem marcado. Na manhã do dia anterior ao início, cada confirmado recebe um
-    e-mail com data, horário, local e o botão do <strong>código de entrada</strong>
-    (o QR da porta) — filiados, convidados e quem se inscreveu pelo link. Quem
-    respondeu no RSVP que não vem fica de fora. Desmarque quando o lembrete não
-    fizer sentido (uma reunião interna, por exemplo).
-  </Passo>
-</PassoAPasso>
+Tudo isto fica dentro do grupo **Travas e regras de inscrição**, que vem fechado.
+
+| Campo | Padrão | O que faz |
+| --- | --- | --- |
+| **Inscrições abrem em** / **Inscrições fecham em** | vazio | Janela de datas. Fora dela, a página pública mostra o motivo no lugar do formulário. Vazio = sem limite daquele lado. |
+| **Teto de inscrições** | vazio | Trava por quantidade, independente da lotação. Vale sempre o menor entre os dois. |
+| **Cada inscrição passa por aprovação** | desmarcado | Marcado, toda inscrição nasce **pendente** e alguém precisa avaliar. Desmarcado, a pessoa fica confirmada assim que valida o e-mail. |
+| **Filiado se inscreve direto** | marcado | Quem se inscreve **pela área do filiado, no portal,** é confirmado na hora, mesmo com aprovação ligada. O filiado que usa o link público segue a regra de aprovação como qualquer pessoa. |
+| **Pedir RSVP por e-mail** | desmarcado | Libera o botão **Perguntar quem vem** e pede **A confirmação abre em**. |
+| **Lembrar os confirmados na véspera** | marcado | Na manhã do dia anterior, e-mail com data, horário, local e o código de entrada. |
+| **Emitir certificado de participação** | desmarcado | Depois do evento, quem teve presença baixa o certificado. |
+| **Exigir foto para concluir a inscrição** | desmarcado | Só aparece se a entidade permitir foto em **Configuração**. |
+
+Detalhes que costumam gerar dúvida:
+
+- **A confirmação abre em** é obrigatória quando o RSVP está ligado. É ela que separa a
+  pergunta da inscrição. Escolha depois do fim das inscrições, e nunca depois do
+  fim do evento.
+- **Lembrar os confirmados na véspera** alcança filiados, convidados e quem se
+  inscreveu pelo link. Quem respondeu no RSVP que não vem fica de fora. Desmarque
+  quando o lembrete não fizer sentido (uma reunião interna, por exemplo).
+- **Emitir certificado de participação**: marcado, a gestão emite e baixa os de
+  todos em **Certificados**. Veja [Recepção no dia](/painel/ajuda/eventos/recepcao).
+- **Exigir foto**: com a entidade em &quot;Não pedir foto&quot;, aparece no lugar um
+  aviso de que a entidade não pede foto. O evento pode pedir menos que a entidade
+  permite, nunca mais. No modo biométrico, quem recusar a foto **não consegue se
+  inscrever**.
 
 ## Fechar e reabrir as inscrições
 
-Para fechar antes do prazo — a lista já serve, o espaço mudou —, use **Fechar
+Para fechar antes do prazo (a lista já serve, o espaço mudou), use **Fechar
 inscrições**, no alto da página do evento publicado. Uma caixa pergunta antes,
 porque as pessoas **não conseguem mais se inscrever**, nem pelo link público nem
 pelo portal do associado.
 
-Na mesma caixa cabe um **recado opcional** (até 300 caracteres), que aparece logo
-depois de &quot;As inscrições foram encerradas.&quot; para quem tentar se inscrever —
-por exemplo, &quot;Vagas esgotadas. Haverá nova turma em março; fale com a
-secretaria.&quot; Ele evita o telefonema de quem chegou tarde.
+Na mesma caixa cabe um **recado opcional** (até 300 caracteres). Ele aparece logo
+depois de &quot;As inscrições foram encerradas.&quot; para quem tentar se inscrever,
+por exemplo: &quot;Vagas esgotadas. Haverá nova turma em março; fale com a
+secretaria.&quot; O recado evita o telefonema de quem chegou tarde.
 
 - Quem já se inscreveu **continua inscrito**, e ninguém recebe e-mail.
 - A equipe continua podendo lançar **convidados**.
 - A página do evento mostra quem fechou e quando. Cada fechamento e cada reabertura,
-  com o recado e quem fez, ficam em **Histórico das inscrições**, logo abaixo do aviso.
+  com o recado e quem fez, ficam em **Histórico das inscrições**, logo abaixo do
+  aviso.
 
 Enquanto o prazo configurado em **Inscrições fecham em** não terminar, aparece
-**Reabrir inscrições**. Depois do prazo, para reabrir, mude a data em **Editar** —
-o prazo é o limite, e o fechamento à mão não o apaga.
+**Reabrir inscrições**. Depois do prazo, para reabrir, mude a data em **Editar**: o
+prazo é o limite, e o fechamento à mão não o apaga.
+
+Mensagens que podem aparecer:
+
+- *"Só dá para fechar as inscrições de evento publicado e com o prazo de inscrição
+  em aberto."*
+- *"A mensagem passa de 300 caracteres — encurte para caber no aviso."*
+- *"O prazo de inscrição configurado já terminou. Para reabrir, mude o prazo em
+  Editar."*
 
 ## Campos próprios da inscrição
 
-Em **Eventos → *evento* → Campos** você acrescenta perguntas ao formulário
-público: restrição alimentar, tamanho de camisa, se precisa de transporte.
+Na página do evento, botão **Campos**. A tela **Campos da inscrição** acrescenta
+perguntas ao formulário público além de nome, CPF, e-mail e telefone: restrição
+alimentar, tamanho de camisa, se precisa de transporte.
 
-Cinco tipos de resposta: texto, número, data, escolha entre opções e sim/não.
+<PassoAPasso>
+  <Passo titulo="Clique em Novo campo">
+    Abre o formulário da pergunta.
+  </Passo>
+  <Passo titulo="Escreva a Pergunta">
+    É o rótulo que a pessoa lê. Precisa de pelo menos 2 letras.
+  </Passo>
+  <Passo titulo="Escolha o Tipo de resposta">
+    <strong>Texto</strong>, <strong>Número</strong>, <strong>Data</strong>,
+    <strong> Escolha entre opções</strong> ou <strong>Sim ou não</strong>. Na escolha
+    entre opções, escreva as <strong>Opções, uma por linha</strong>: são precisas
+    pelo menos duas.
+  </Passo>
+  <Passo titulo="Texto de ajuda e obrigatoriedade">
+    O <strong>Texto de ajuda (opcional)</strong> aparece embaixo do campo, em letra
+    menor. Marque <strong>Resposta obrigatória</strong> só se for indispensável.
+  </Passo>
+  <Passo titulo="Clique em Adicionar campo">
+    A pergunta entra em <strong>Perguntas ativas</strong>. Para mudar depois,
+    clique no título dela, altere e clique em <strong>Salvar</strong>.
+  </Passo>
+</PassoAPasso>
 
 <Aviso tipo="dica" titulo="Menos campo obrigatório, mais inscrição">
   Cada pergunta obrigatória é uma pessoa a menos concluindo a inscrição. Marque
   como obrigatório só o que você realmente vai usar para organizar o evento.
 </Aviso>
 
-Pergunta que **já tem resposta** não é apagada, só **desativada**: ela some do
-formulário, mas o que as pessoas responderam continua na ficha delas. Uma
-pergunta desativada pode ser reativada depois.
+- Com o evento já publicado, a tela avisa: mudar as perguntas vale para quem se
+  inscrever daqui em diante. Quem já se inscreveu não volta para responder.
+- Pergunta **sem resposta** tem o botão **Remover** e some de vez.
+- Pergunta **com resposta** tem o botão **Desativar**: ela sai do formulário e vai
+  para **Perguntas desativadas**, mas as respostas ficam guardadas. **Reativar**
+  a devolve ao formulário.
+
+**Onde ver as respostas:** no Excel de **Baixar confirmados…** (ou **Baixar
+relação…**), na página do evento. Cada pergunta vira uma coluna. Pendentes e
+recusados não entram nesse arquivo, e não há outra tela que mostre as respostas.
 
 <Print src="eventos/campos.png" alt="Tela de campos próprios da inscrição, com dois campos criados — restrição alimentar (lista) e transporte (opcional) — e o formulário para acrescentar outro." legenda="Campos próprios: só o que a organização vai usar de verdade." />
 
 ## Publicar, adiar, cancelar
 
-A situação do evento fica no fim da página dele, no cartão **Situação do evento**:
-escolha a nova situação e clique em **Aplicar**. Com o evento publicado, a página
-ganha os botões **Abrir recepção** e **Ver página pública**.
+A situação do evento fica no fim da página dele, no cartão **Situação do evento**.
+Escolha a nova situação em **Situação** e clique em **Aplicar**. O botão fica
+desligado enquanto a escolha for a situação atual.
 
-- **Rascunho** — o link público não existe.
-- **Publicado** — o link está no ar. Exige título e período preenchidos.
-- **Encerrado** — acabou; serve para tirar da lista corrente.
-- **Adiado** — pede motivo. A nova data é opcional: adiar sem data é caso
-  previsto, e o aviso diz exatamente isso.
-- **Cancelado** — pede motivo.
+| Situação | O que significa | Página pública |
+| --- | --- | --- |
+| **Rascunho** | em preparação | não existe (&quot;não encontrado&quot;) |
+| **Publicado** | no ar. Exige título e início preenchidos. | formulário aberto, conforme as travas |
+| **Encerrado** | acabou; serve para tirar da lista corrente | continua no ar, sem formulário |
+| **Adiado** | pede **Motivo**; **Nova data (se já houver)** é opcional | mostra o adiamento e o motivo, sem formulário |
+| **Cancelado** | pede **Motivo** | mostra o cancelamento e o motivo, sem formulário |
+
+Com o evento publicado, a página ganha os botões **Abrir recepção** e **Ver página
+pública**. A situação também vai para a **Agenda** da entidade.
 
 <Aviso tipo="atencao" titulo="Adiar e cancelar disparam e-mail">
-  O aviso vai para quem está confirmado, pendente <em>e</em> na lista de espera
-  — quem esperava vaga também organizou o dia em torno daquilo. Depois de
-  salvar, a mensagem na tela diz quantos foram avisados, quantos não têm e-mail
-  cadastrado e quantos falharam.
+  O aviso vai para quem está confirmado, pendente <em>e</em> na lista de espera: quem
+  esperava vaga também organizou o dia em torno daquilo. Depois de aplicar, a
+  mensagem na tela diz quantos foram avisados, quantos não têm e-mail cadastrado e
+  quantos falharam. O e-mail já enviado não volta.
 </Aviso>
 
-### Erros comuns
+### Remarcar um evento adiado
 
-- **&quot;Complete título e período antes de publicar&quot;** — falta título ou
-  as datas.
-- **&quot;Overbooking só faz sentido com lotação máxima definida&quot;** — o
+A **Nova data (se já houver)** só vai no aviso e na página pública. Ela **não muda**
+o **Início** e o **Término** do evento, e as inscrições não reabrem sozinhas. Para
+retomar:
+
+<PassoAPasso>
+  <Passo titulo="Corrija o período em Editar">
+    Ponha o novo <strong>Início</strong> e <strong>Término</strong> e, se for o caso,
+    a nova janela de inscrições. Clique em <strong>Salvar alterações</strong>.
+  </Passo>
+  <Passo titulo="Publique de novo">
+    Em <strong>Situação do evento</strong>, escolha <strong>Publicado</strong> e
+    clique em <strong>Aplicar</strong>.
+  </Passo>
+  <Passo titulo="Avise os inscritos">
+    Republicar <strong>não manda e-mail</strong> a ninguém. Avise a nova data por
+    outro canal (mensagem aos filiados, telefone). Com o lembrete da véspera
+    ligado, ele sai de novo na véspera da data nova.
+  </Passo>
+</PassoAPasso>
+
+As inscrições continuam como estavam: ninguém perde a vaga ao adiar.
+
+## Erros comuns
+
+- **&quot;Informe o título do evento.&quot;**: o título precisa de 3 letras ou mais.
+- **&quot;Informe o início e o término do evento.&quot;** e **&quot;O término não
+  pode ser anterior ao início.&quot;**: confira as datas.
+- **&quot;A lotação máxima deve ser maior que zero.&quot;** e **&quot;O overbooking
+  deve ficar entre 0 e 100%.&quot;**: corrija o número.
+- **&quot;Overbooking só faz sentido com lotação máxima definida…&quot;**: o
   percentual incide sobre a lotação; sem ela não há sobre o que incidir.
-- **&quot;Guardar vagas para convidados exige lotação máxima definida&quot;** —
-  mesma lógica: a reserva sai da lotação.
-- **&quot;O término não pode ser anterior ao início&quot;** e **&quot;O fim das
-  inscrições não pode ser antes da abertura&quot;** — confira as datas.
-- **&quot;Descreva o motivo&quot;** ao adiar ou cancelar — o motivo vai no
-  e-mail. Sem ele, a pessoa recebe um aviso que gera mais dúvida que informação.
+- **&quot;Guardar vagas para convidados exige lotação máxima definida…&quot;**:
+  mesma lógica, porque a reserva sai da lotação.
+- **&quot;Informe quando a confirmação de presença abre…&quot;**: o RSVP está ligado
+  sem a data de **A confirmação abre em**.
+- **&quot;A confirmação de presença abriria depois do fim do evento.&quot;**:
+  antecipe a data do RSVP.
+- **&quot;O fim das inscrições não pode ser antes da abertura.&quot;**: inverta as
+  datas da janela.
+- **&quot;A imagem do card deve ter no máximo 5 MB.&quot;** e **&quot;O card deve
+  ser JPG, PNG ou WebP.&quot;**: reduza ou converta a imagem.
+- **&quot;Complete título e período antes de publicar.&quot;**: falta o título ou o
+  início.
+- **&quot;Descreva o motivo — ele vai no aviso enviado a quem se
+  inscreveu.&quot;**: adiar e cancelar exigem o motivo. Sem ele, a pessoa recebe um
+  aviso que gera mais dúvida que informação.
+- **&quot;Uma escolha entre opções precisa de pelo menos duas.&quot;**: escreva
+  pelo menos duas linhas em Opções.
+- **&quot;Mudei o título e o link continua o antigo.&quot;**: é assim mesmo; o
+  endereço é fixado na criação.
+- **&quot;Remarquei o adiado e o evento continua com a data velha.&quot;**: a nova
+  data do adiamento não mexe no período. Corrija em **Editar**.
 
 <VejaTambem
   links={[

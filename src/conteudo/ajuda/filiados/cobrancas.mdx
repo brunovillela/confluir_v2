@@ -32,15 +32,76 @@ com a chave em uso.
   </Passo>
 </PassoAPasso>
 
-Ao gerar, a tela conta quantas cobranças saíram, quantas já existiam, quantos
-filiados ficaram **sem valor definido** e quantos foram avisados por e-mail ou só
-pelo portal (sem e-mail no cadastro, aviso por e-mail desligado ou envio recusado).
+Clique em **Salvar** no quadro Configuração; aparece "Configuração salva.". A tela
+recusa valor zero ou negativo ("O valor mensal precisa ser maior que zero.") e dia
+fora de 1 a 28.
+
+### Gerar as cobranças de um mês à mão
+
+<PassoAPasso>
+  <Passo titulo="Escolha a competência">
+    No quadro **Gerar competência**, em **Competência**, escolha o mês (vem o mês
+    atual).
+  </Passo>
+  <Passo titulo="Gere">
+    Clique em **Gerar cobranças** e confirme: "Gerar as cobranças Pix desta
+    competência para todos os filiados ativos que pagam por Pix e avisá-los?".
+  </Passo>
+  <Passo titulo="Leia o resultado">
+    A tela diz, por exemplo, "12 cobrança(s) gerada(s), 3 já existia(m), 1 sem valor
+    definido; 10 avisado(s) por e-mail e 2 só pelo portal".
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="atencao" titulo="Gerar avisa os filiados">
+  Cada cobrança nova manda um aviso no sino do portal e, para quem não desligou,
+  um e-mail. Quem já tinha cobrança daquele mês não é avisado de novo, mas não
+  gere uma competência antiga só para testar.
+</Aviso>
 
 ## A lista
 
 Os botões **Abertas**, **Vencidas**, **Pagas**, **Canceladas** e **Todas** filtram
-por situação, e a caixa ao lado filtra por competência. **Cancelar** tira a cobrança
-do portal: o filiado não a vê mais. Só cobrança aberta tem esses botões.
+por situação, e a caixa ao lado filtra por competência (**Todas as competências**).
+A tabela mostra **Competência**, **Filiado**, **Vencimento**, **Valor**, **txid**
+(o identificador que vai no Pix) e **Situação**.
+
+| Situação | Quer dizer |
+|---|---|
+| **aberta** | Gerada, no prazo, sem pagamento |
+| **vencida** | Aberta com o vencimento passado (a data fica em vermelho); ainda aceita baixa |
+| **paga em (data)** | Teve baixa (pelo extrato ou à mão) e virou recebimento na remessa |
+| **cancelada** | Tirada do portal; não recebe baixa |
+
+### Dar baixa à mão
+
+<PassoAPasso>
+  <Passo titulo="Abra a baixa">
+    Na linha da cobrança, clique em **Dar baixa**. Aparecem o valor (vem o da
+    cobrança) e a data (vem a de hoje).
+  </Passo>
+  <Passo titulo="Confira e confirme">
+    Ajuste o **valor recebido** e a **data** do pagamento conforme o comprovante e
+    clique em **Confirmar**.
+  </Passo>
+</PassoAPasso>
+
+A tela diz "Baixa registrada; filiado avisado por e-mail." (ou que o aviso ficou só
+no portal). O recebimento entra na remessa Associativa do mês, como descrito
+abaixo.
+
+<Aviso tipo="atencao" titulo="Confira o comprovante antes">
+  A tela não tem botão para desfazer a baixa: ela já gerou o recebimento na
+  remessa e avisou o filiado. Se errar, corrija o lançamento na remessa de
+  [Receitas](/painel/ajuda/filiados/receitas).
+</Aviso>
+
+### Cancelar
+
+**Cancelar** pergunta "Cancelar esta cobrança? O filiado não a verá mais no
+portal." e mostra "Cobrança cancelada.". Use para cobrança gerada por engano (pessoa
+que deixou de pagar por Pix, valor errado). Só cobrança aberta ou vencida tem
+**Dar baixa** e **Cancelar**.
 
 ## Como a baixa acontece
 
@@ -74,6 +135,18 @@ filiado recebe a confirmação no portal.
   de recebimento **Pix** no [perfil](/painel/ajuda/filiados/perfil).
 - **"O dia de vencimento vai de 1 a 28."** Os dias 29, 30 e 31 não existem em todo
   mês.
+- **"Informe o valor recebido." / "Data inválida."** Na baixa, o valor precisa ser
+  maior que zero e a data, completa.
+- **"Cobrança cancelada."** (ao dar baixa) A cobrança foi cancelada antes: não
+  recebe baixa. Se o filiado pagou mesmo assim, lance o pagamento na remessa de
+  Receitas.
+- **"Não foi possível localizar ou criar a remessa da competência."** Tente de
+  novo; se persistir, crie a remessa Associativa do mês em Receitas e repita a
+  baixa.
+- **Gerei e vieram duas cobranças para a mesma pessoa.** Não deve acontecer: gerar
+  de novo não duplica. Se a pessoa tem dois cadastros (duplicidade), cada um gera a
+  sua; junte os cadastros em
+  [Possíveis duplicidades](/painel/ajuda/filiados/duplicidades).
 
 <VejaTambem
   links={[

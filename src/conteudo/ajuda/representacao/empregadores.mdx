@@ -15,7 +15,20 @@ para inverter. Por padrão vêm primeiro as fontes com mais filiados ativos. A
 paginação fica no rodapé (10, 30, 50 ou 100 por página), e ao voltar
 de um empregador a lista reabre com a busca e os filtros de antes.
 
-## Cadastrar pelo CNPJ
+## Cadastrar uma fonte
+
+**Representação → Empregadores → Nova fonte**.
+
+| Campo | Obrigatório | O que é |
+| --- | --- | --- |
+| **CNPJ / CPF** | não | somente números. Aceita CPF, para a fonte que é pessoa física. |
+| **Nome \*** | sim | o nome pelo qual a empresa é conhecida |
+| **Razão social** | não | o nome oficial |
+| **Categoria \*** | sim | Empregador, Fundo de pensão ou uma criada pela entidade. Já vem em Empregador. |
+
+Sem nome, a tela diz *"O nome da fonte é obrigatório."*
+
+### Preencher pelo CNPJ
 
 Em **Nova fonte**, comece pelo CNPJ e clique em **Preencher pelo CNPJ**: o
 sistema consulta o cadastro público da Receita Federal e preenche o nome e a
@@ -32,7 +45,7 @@ atividade, o contato e a atividade da empresa, para conferir antes de salvar.
 
 ## A página do empregador
 
-No topo ficam o nome, o CNPJ, a categoria (empregador, fundo de pensão ou uma
+Clique no nome do empregador na lista. No topo ficam o nome, o CNPJ, a categoria (empregador, fundo de pensão ou uma
 criada pela entidade — veja abaixo), a
 situação e os botões **Editar** e **Ver filiados da fonte**. Logo abaixo, os
 indicadores:
@@ -41,6 +54,25 @@ indicadores:
   **contribuições** ligadas à fonte;
 - o **acordo vigente**, as **reuniões com a empresa** e as **setoriais** dos
   últimos 12 meses, e a **próxima agenda**.
+
+Os indicadores de filiados e vínculos são clicáveis: abrem a lista de **Filiados**
+já filtrada por esta fonte.
+
+## Inativar ou excluir uma fonte
+
+Em **Editar**, a caixa **Fonte inativa** tira a empresa do uso corrente sem apagar
+nada: ela passa a aparecer só no filtro **Condição** de inativas, com o selo de
+inativa. Desmarque para reativar.
+
+**Excluir fonte**, no rodapé do Editar, pergunta antes: *"Excluir esta fonte da
+lista de fontes pagadoras? O cadastro da empresa é mantido; fontes com vínculos
+de filiação não podem ser excluídas."*
+
+- Fonte com vínculos de filiação **não se exclui**: *"Esta fonte tem vínculos de
+  filiação ligados a ela e não pode ser excluída — marque como inativa."* O
+  caminho é a caixa **Fonte inativa**.
+- Sem vínculos, ela sai da lista de fontes pagadoras, mas o cadastro da empresa
+  continua no sistema.
 
 <Print src="representacao/empregador.png" alt="Página do empregador Refinaria Modelo: o nome com o CNPJ e os selos de categoria e situação, os botões Editar e Ver filiados da fonte, os indicadores de filiados ativos, vínculos em aberto, vínculos no histórico e contribuições, os cartões de acordo vigente, reuniões com a empresa, setoriais e próxima agenda, e as abas Visão geral, Acordos, Votações, Oposições, Reuniões, Setoriais e Arrecadação." legenda="O empregador: indicadores no alto e as abas com tudo o que a entidade tem com a empresa." />
 
@@ -97,7 +129,8 @@ registrado na empresa pagadora.
 
 ## Categorias de fonte
 
-Toda fonte tem uma **categoria**, escolhida em **Editar**. Empregador e Fundo
+Toda fonte tem uma **categoria**, escolhida já em **Nova fonte** e
+trocada em **Editar**. Empregador e Fundo
 de pensão vêm do sistema; em **Empregadores → Categorias** a entidade cria as
 suas (ex.: *Órgão público*, *Cooperativa*), renomeia e exclui.
 
@@ -120,7 +153,7 @@ A lista de empregadores filtra e mostra a categoria de cada fonte.
 ## As abas
 
 - **Visão geral** — os dados da fonte e a **documentação legal**: cartas,
-  atas, editais e demais documentos da representação.
+  atas, editais e demais documentos da representação (veja abaixo).
 - **Acordos** — os acordos coletivos ligados a este empregador em Acordos
   coletivos, com vigência e quantidade de cláusulas. Por padrão aparecem os
   **fechados** (vigentes e arquivados); o filtro mostra também os em
@@ -138,9 +171,41 @@ A lista de empregadores filtra e mostra a categoria de cada fonte.
   não desconta algum tipo) e os **contatos da folha**, que recebem as cobranças e
   as inclusões e exclusões. Ver
   [Controle de envio das relações](/painel/ajuda/filiados/controle-envio).
+  Ali mesmo se editam o prazo e os contatos; o botão **Enviar** da linha
+  &quot;A comunicar ao RH&quot; é um atalho para o envio. Se a empresa é de um grupo
+  com contribuição centralizada e não é a pagadora, o quadro só diz que tudo fica
+  na empresa pagadora, com o link para ela.
+  <RequerPermissao>Receitas e contribuições</RequerPermissao>
 
 Cada aba tem os próprios filtros, colunas que ordenam com um clique e
 paginação. Quem não tem a permissão de uma área não vê a aba dela.
+
+## Documentação legal
+
+Na aba **Visão geral**, quadro **Documentação legal**. Quem tem a permissão de
+empregadores inclui e remove; os demais só veem e abrem os PDFs.
+
+<PassoAPasso>
+  <Passo titulo="Preencha o documento">
+    <strong>Título</strong> (obrigatório), <strong>Tipo</strong>, <strong>Nº</strong>,
+    <strong> Data do documento</strong>, <strong>Vigência até (opcional)</strong> e
+    <strong> Observações</strong>.
+  </Passo>
+  <Passo titulo="Anexe o Arquivo (PDF)">
+    Só PDF. Outro formato dá &quot;O documento deve ser um PDF.&quot;
+  </Passo>
+  <Passo titulo="Clique em Adicionar documento">
+    O documento entra na lista com o tipo, a data, a vigência e o link do PDF.
+  </Passo>
+</PassoAPasso>
+
+Os tipos são **Carta sindical**, **Ata**, **Edital**, **Procuração**, **Acordo /
+Convenção** e **Outro**. Sem título, a tela diz *"Informe o título do documento."*
+
+<Aviso tipo="atencao" titulo="Remover documento não pergunta">
+  A lixeira ao lado do documento (&quot;Remover documento&quot;) apaga na hora,
+  sem caixa de confirmação. Para recuperar, é preciso anexar de novo.
+</Aviso>
 
 ## Reuniões e setoriais
 
@@ -178,9 +243,14 @@ Dois tipos de encontro, registrados do mesmo jeito:
 
 <Aviso tipo="nota" titulo="A ata fica guardada">
   A ata anexada abre pela página da reunião (**Abrir a ata**). Para trocar,
-  edite a reunião e anexe outra — ou use **remover ata**. O PDF pode ter até
-  25 MB.
+  edite a reunião (**Editar**, na página dela) e anexe outra — ou use **remover
+  ata**. O PDF pode ter até 25 MB. A leitura pela IA de uma ata **escaneada**
+  (sem texto) vai até 20 MB; acima disso, preencha à mão.
 </Aviso>
+
+Para apagar um encontro, use a lixeira na página dele. A tela pergunta antes:
+*"Excluir esta reunião, com a ata e os participantes?"* A exclusão leva a ata e a
+lista de participantes, sem volta.
 
 <Print src="representacao/reuniao-nova.png" alt="Formulário Nova reunião com o empregador: o campo Ata em PDF com a explicação de que a IA lê a ata e preenche os campos; título, situação, data, início e término, modalidade e local; pauta, resumo e encaminhamentos; e os participantes pelo sindicato, com a busca de diretores e funcionários, e pela empresa." legenda="Registrar uma reunião: a ata em PDF preenche o formulário." />
 
@@ -190,6 +260,15 @@ Dois tipos de encontro, registrados do mesmo jeito:
   empresas corretas.
 </Aviso>
 
+### Grupo: pagadora, retirar e excluir
+
+- **Empresa pagadora (faz o repasse)** aparece na edição do grupo, quando a
+  contribuição é centralizada.
+- **Retirar … do grupo**, na linha da empresa, pergunta antes e tira só o
+  agrupamento.
+- **Excluir** o grupo pergunta antes: *"As empresas continuam cadastradas em
+  Empregadores; só o agrupamento some."*
+
 ## Erros comuns
 
 - **"O desconto de um filiado saiu na empresa errada."** Corrija o **vínculo** do
@@ -197,13 +276,18 @@ Dois tipos de encontro, registrados do mesmo jeito:
   desconto e os ofícios.
 - **"O ofício foi para o endereço/empresa errado."** Confira os **dados do
   empregador** aqui; os ofícios usam esse cadastro.
-- **"Não vejo a aba Acordos (ou Votações, ou Oposições)."** Cada uma depende da
-  permissão da área correspondente.
+- **"Não vejo a aba Acordos (ou Votações, Oposições, Arrecadação)."** Cada uma
+  depende da permissão da área: Acordos coletivos, Votações e assembleias, Oposição
+  à contribuição assistencial e, para Arrecadação, Receitas e contribuições.
 - **"A aba Acordos está vazia."** O acordo precisa ter este empregador entre as
   **fontes pagadoras**, em Acordos coletivos — e, por padrão, a aba mostra só os
   vigentes e arquivados.
 - **"A IA não leu a ata."** O PDF pode estar ilegível ou não ser uma ata. Preencha
   os campos à mão — a ata continua anexada.
+- **"PDF escaneado grande demais para a leitura por IA (máximo 20 MB)."** Reduza o
+  arquivo ou preencha à mão.
+- **"Não consigo excluir a fonte."** Ela tem vínculos de filiação. Marque **Fonte
+  inativa**.
 
 <VejaTambem
   links={[

@@ -39,6 +39,18 @@ fica registrada no livro de exportações da entidade.
 
 ## Lançar um reembolso
 
+| Campo | O que preencher |
+|---|---|
+| **Filiado *** | Busca por nome, CPF ou matrícula (já vem escolhido quando se parte da ficha) |
+| **Data de referência *** | O dia do desconto, da cobrança ou da atividade |
+| **Valor *** | Quanto devolver, com vírgula (150,00) |
+| **Tipo *** | Desconto de greve, Despesa em atividade sindical, Cobrança indevida, Equipamento ou material para a entidade, Assistência (serviço social) ou Outro |
+| **Justificativa *** | O motivo, como vai aparecer na ordem e no prontuário |
+| **Projeto** | Opcional: a campanha ou o ato |
+| Comprovante | Opcional: PDF ou imagem, até 4 MB |
+
+Clique em **Lançar reembolso** para gravar.
+
 <PassoAPasso>
   <Passo titulo="Escolha o filiado">
     Pelo botão **Lançar reembolso** (busca por nome, CPF ou matrícula) ou,
@@ -142,9 +154,18 @@ o campo **Trocar o comprovante** do formulário substitui a nota fiscal da
 ordem. A troca fica na trilha da ordem e a auditoria a reavalia. Salvar sem
 escolher arquivo mantém o comprovante que já estava.
 
-**Desfazer** apaga o lançamento, o apontamento do prontuário e marca a ordem
-como excluída no Financeiro. Ordem paga não se desfaz — um pagamento
-indevido se trata no Financeiro.
+Na tela do lançamento, **Salvar alterações** grava a edição. **Desfazer este
+lançamento** pede confirmação: "O registro some do perfil do filiado e do
+prontuário, e a ordem … é marcada como excluída no Financeiro." Clique em
+**Desfazer** (ou **Cancelar**). Ordem paga não se desfaz — o botão nem aparece, e
+um pagamento indevido se trata no Financeiro.
+
+<Aviso tipo="atencao" titulo="Desfazer tira a ordem do Financeiro">
+  Se a ordem já foi autorizada (**A pagar** ou **Processando**), ela também é
+  excluída. Avise o Financeiro antes, para ninguém pagar no banco uma ordem que
+  sumiu do sistema; em **Processando**, a ordem pode já estar numa remessa ou
+  agendada no banco, e o agendamento precisa ser cancelado lá.
+</Aviso>
 
 ## Configuração
 
@@ -171,6 +192,13 @@ guardava — e aparecem com **sem ordem** na situação.
 - **"Este reembolso não tem ordem de pagamento ativa para receber o comprovante."**
   É o caso dos que aparecem com **sem ordem**, ou de ordem excluída.
 - **"O arquivo deve ter no máximo 4 MB."** Reduza o comprovante.
+- **"Selecione o filiado." / "Informe a data de referência." / "Informe o valor
+  do reembolso." / "Escolha o tipo do reembolso." / "Diga o motivo do
+  reembolso."** Campos obrigatórios do lançamento.
+- **"A ordem deste reembolso já foi paga. Um pagamento indevido se trata no
+  Financeiro, não apagando o registro."** O dinheiro já saiu: peça ao Financeiro o
+  estorno ou a devolução.
+- **"São N linhas; o lote aceita até 1.000. Divida em partes."** Divida a lista.
 - **"Nenhuma linha com CPF e valor."** No lote, cada linha precisa do CPF e do valor.
 - **"Nenhum filiado com este CPF."** Quem não tem cadastro não entra no lote: faça o
   cadastro antes e confira de novo.

@@ -1,211 +1,507 @@
-A **Diretoria** organiza os mandatos e os integrantes da entidade — e é dela
-que saem os signatários dos ofícios. Ela tem as abas **Mandatos** e **Instâncias**,
-mais **Diárias** para quem tem essa permissão.
+A **Diretoria** guarda os mandatos, os integrantes de cada um, as instâncias em
+que a entidade tem assento, as liberações sindicais, as atas com as
+deliberações e as diárias dos diretores. É do mandato vigente que saem os
+signatários dos ofícios.
 
 <RequerPermissao>Mandatos e integrantes</RequerPermissao>
 
-As atas, as deliberações e as diárias têm permissões próprias, explicadas nas seções
-abaixo. Quem tem **Organização (identidade e sedes)** também abre a Diretoria.
+O caminho é **Institucional → Diretoria**. A tela tem as abas **Mandatos** e
+**Instâncias**, e a aba **Diárias** só para quem tem a permissão dela. Quem tem
+**Organização (identidade e sedes)** também abre a Diretoria. As atas, as
+deliberações e as diárias têm permissões próprias:
 
-## Mandatos e integrantes
+| Permissão (Gestão → Usuários) | O que abre |
+| --- | --- |
+| Mandatos e integrantes | Mandatos, integrantes, fichas, grupos, instâncias e liberações |
+| Atas de reunião — consultar | Lista de atas, a página de cada ata e o PDF, sem criar, editar nem excluir |
+| Atas de reunião — criar e editar | Tudo das atas: Nova ata, Editar, Excluir, deliberações |
+| Deliberações — sigilo livre / até reservado / até restrito (todas) | O nível de sigilo: quais deliberações (e quais textos das atas) a pessoa lê |
+| Diárias da diretoria | A aba Diárias: lançar, avaliar remessas, ver os valores na ficha |
+
+## Mandatos
+
+Um mandato é um período de gestão. A aba **Mandatos** lista todos, com o
+período, o número de integrantes e o selo **Vigente** no que está valendo hoje.
 
 <PassoAPasso>
-  <Passo titulo="Mandato">
-    Um período de gestão, criado em **Novo mandato**, com o nome, o início e o término. A página do mandato mostra os dados
-    (lápis para editar), três cartões — **Instâncias**, **Liberações sindicais** e
-    **Atas de reunião**, cada um com o total e a própria página — e os
-    **integrantes por grupo**.
+  <Passo titulo="Crie o mandato">
+    Clique em **Novo mandato**, preencha **Mandato** (o nome, por exemplo
+    2026–2029; é o único campo obrigatório), **Início** e **Término**, e clique
+    em **Criar mandato**. A tela abre a página do mandato.
   </Passo>
-  <Passo titulo="Grupos e integrantes">
-    Os **grupos** (Diretoria Executiva, Conselho Fiscal e outros) são configuráveis
-    por mandato, em **Grupos de membros**. Em **Adicionar integrante**, busque a pessoa
-    nos filiados ou informe o nome de quem não é filiado, e preencha o **Cargo**, o
-    **Grupo** e, se ela assinar, **Assina ofícios**.
+  <Passo titulo="Crie os grupos">
+    Na página do mandato, abra **Grupos de membros**, digite o nome em **Novo
+    grupo** (Diretoria Executiva, Conselho Fiscal, Suplentes…) e clique em
+    **Adicionar grupo**. Repita para cada grupo. Os grupos são de cada mandato:
+    um mandato novo começa sem nenhum.
   </Passo>
-  <Passo titulo="A linha de cada integrante">
-    Mostra o cargo, o **departamento** da pessoa em Organização (ou *sem
-    departamento*), as **instâncias** em que representa a entidade, o selo
-    **Liberado** quando há liberação vigente e a **situação**: licenciado ou
-    excluído, com a data e o motivo.
+  <Passo titulo="Adicione os integrantes">
+    Abra **Adicionar integrante** e cadastre cada pessoa (veja abaixo).
   </Passo>
-  <Passo titulo="Ficha do integrante">
-    Cada integrante tem uma ficha: dados pessoais, endereço, vínculo, dados
-    bancários, acessibilidade, contato de emergência e CNH — o que já está na
-    filiação ou em Condutores aparece de lá.
+  <Passo titulo="Confira as datas">
+    O mandato só fica **Vigente** com pelo menos uma data preenchida e com
+    hoje entre o início e o término (data em branco conta como aberta). Para
+    corrigir nome ou datas, use o lápis do cartão do mandato e clique em
+    **Salvar**.
   </Passo>
 </PassoAPasso>
 
-## Licenciado ou excluído
+<Aviso tipo="atencao" titulo="Só um mandato vale por vez">
+  Os assinantes dos ofícios e os diretores do formulário de diária saem do
+  mandato vigente. Se dois mandatos ficarem com datas sobrepostas, o sistema
+  usa só um deles. Ao começar uma gestão, preencha o **Término** da anterior
+  (o dia antes do início da nova). Não há botão para apagar um mandato.
+</Aviso>
 
-No lápis do integrante, **Situação no mandato**: *Em exercício* (o padrão),
-*Licenciado* ou *Excluído*, com **desde** e **motivo**. A pessoa continua na
-lista do mandato, marcada — o excluído aparece riscado. **Licenciado e excluído
-não assinam ofícios**: saem da lista de assinantes, mesmo com *Assina ofícios*
-marcado.
+A página do mandato mostra os dados (com o lápis), três cartões com os totais,
+cada um com a página própria: **Instâncias** (vínculos vigentes),
+**Liberações sindicais** (vigentes e total) e **Atas de reunião** (este último
+só para quem tem uma das permissões de atas). Abaixo vêm os **integrantes por
+grupo**, com quantos estão licenciados ou excluídos em cada grupo; quem não tem
+grupo aparece em **Sem grupo**.
 
-## A ficha reflete os outros cadastros
+<Print src="institucional/diretoria.png" alt="Página de um mandato: dados do mandato com o lápis, os cartões Instâncias, Liberações sindicais e Atas de reunião com os totais, e os integrantes por grupo, cada linha com o cargo, o departamento, a instância, os selos (Licenciado, Assina, Filiado, Usuário, Acesso) e a data e o motivo da licença." legenda="O mandato: cartões para instâncias, liberações e atas, e cada integrante com departamento, instâncias e situação." />
 
-O que já existe em outro cadastro **aparece** na ficha — não se digita de novo.
+## Integrantes
+
+### Adicionar integrante
+
+<PassoAPasso>
+  <Passo titulo="Busque a pessoa">
+    Em **Pessoa (busque nos filiados)**, digite pelo menos 3 letras do nome,
+    o CPF ou a matrícula e escolha na lista. O sistema guarda o **CPF** da
+    pessoa e, com ele, cruza com o cadastro de filiação e com a conta de
+    usuário.
+  </Passo>
+  <Passo titulo="Ou digite o nome">
+    Para quem não está na base (convidado, dirigente de outra entidade), deixe
+    a busca vazia e preencha **Nome (se não vincular filiado)**. Esse
+    integrante fica sem CPF: não aparece em diárias, departamentos nem nos
+    seletores que dependem de conta de usuário.
+  </Passo>
+  <Passo titulo="Cargo e grupo">
+    Preencha **Cargo** (por exemplo, Coordenador do Depto. Administrativo) e
+    escolha o **Grupo**. O cargo também ajuda a achar o departamento do diretor
+    nas diárias, quando ele não está em nenhum departamento.
+  </Passo>
+  <Passo titulo="Assina ofícios">
+    A caixa **Assina ofícios** já vem marcada. Desmarque para quem não assina
+    (conselheiro fiscal, suplente). Clique em **Adicionar integrante**.
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="atencao" titulo="Assina ofícios vem marcado">
+  Todo integrante novo entra como assinante se ninguém desmarcar a caixa. Um
+  assinante a mais aparece como opção ao emitir ofícios. Confira a caixa a cada
+  integrante.
+</Aviso>
+
+Se a tela mostrar **"Vincule um filiado ou informe o nome."**, você não
+escolheu ninguém na busca nem digitou o nome.
+
+### O que cada linha mostra
+
+Cada integrante aparece com a foto (ou as iniciais), o nome, o cargo e:
+
+| Na linha | O que significa |
+| --- | --- |
+| Departamento (ou *sem departamento*) | O departamento da pessoa em Institucional → Organização. Só aparece para quem tem conta de usuário |
+| Etiqueta com o nome de uma instância | Vínculo vigente a essa instância |
+| Ícone e selo **Liberado** | Liberação sindical vigente hoje |
+| **Licenciado** / **Excluído** | Situação no mandato, com a data e o motivo; o excluído aparece riscado |
+| **Assina** | Assina ofícios (só para quem está em exercício) |
+| **Filiado** | Há cadastro de filiação com o mesmo CPF |
+| **Usuário** | Há conta de usuário com o mesmo CPF |
+| **Acesso** | Essa conta entra no painel |
+
+Selo apagado quer dizer *não*. Os botões da linha são **Ficha**, o lápis
+(editar) e a lixeira (remover).
+
+### Ligar o diretor à conta de usuário
+
+Não existe campo de usuário no integrante. A ligação é sempre **pelo CPF**:
+quando você escolhe o filiado na busca, o sistema procura uma conta de usuário
+com o mesmo CPF. Se houver duas, fica a que tem login.
+
+Para o diretor aparecer no formulário de diária, como responsável de linha,
+e-mail institucional ou ramal, num departamento, ou para ver as diárias e as
+viagens dele na ficha, ele precisa de **conta de usuário com o mesmo CPF**.
+
+<PassoAPasso>
+  <Passo titulo="Crie a conta, se não houver">
+    Em **Gestão → Usuários → Nova pessoa**, com o CPF do diretor. A pessoa não
+    precisa ter acesso ao painel.
+  </Passo>
+  <Passo titulo="Refaça a ligação no mandato">
+    A conta criada depois do integrante não é ligada sozinha. Abra o lápis do
+    integrante, confira que a pessoa está escolhida em **Pessoa (busque nos
+    filiados para vincular)** e clique em **Salvar integrante**. O selo
+    **Usuário** acende.
+  </Passo>
+</PassoAPasso>
+
+### Editar, licenciar ou tirar alguém
+
+No lápis do integrante você troca a pessoa, o **Nome**, o **Cargo**, o
+**Grupo**, a **Situação no mandato** e **Assina ofícios**, e clica em
+**Salvar integrante**.
+
+| Situação no mandato | Quando usar | O que acontece |
+| --- | --- | --- |
+| Em exercício | O padrão | Assina ofícios, se marcado |
+| Licenciado | Afastamento temporário (licença de saúde, candidatura) | Pede **Desde** e **Motivo**; deixa de assinar ofícios; continua na lista, marcado; continua aparecendo no formulário de diária |
+| Excluído | Saiu da diretoria antes do fim do mandato (renúncia, destituição, falecimento) | Pede **Desde** e **Motivo**; deixa de assinar; fica na lista, riscado; sai do formulário de diária |
+
+Ao voltar para **Em exercício**, a data e o motivo são apagados.
+
+Para tirar alguém do mandato, prefira a situação **Excluído**: o histórico
+fica. Não existe botão para "encerrar o vínculo" de um integrante. Os três
+caminhos reais são a situação (Licenciado ou Excluído), o **Término** do
+mandato inteiro ou a lixeira.
+
+<Aviso tipo="perigo" titulo="A lixeira apaga o integrante">
+  A lixeira pergunta "Remover este integrante do mandato?" e, confirmada,
+  apaga o integrante. Vão junto a ficha institucional dele (camisa, tipo
+  sanguíneo, acessibilidade) e as **liberações sindicais** dele. Os vínculos a
+  instâncias ficam sem o nome do diretor, e os ofícios que ele assinou perdem a
+  ligação com o integrante. Não há como desfazer. Use a lixeira só para
+  lançamento errado (pessoa trocada, cadastro em dobro). Integrante que é
+  beneficiário de algum custeio institucional não pode ser removido: a tela
+  recusa com "Falha ao remover integrante"; mude a situação dele em vez disso.
+</Aviso>
+
+Se o integrante é o diretor de algum custeio institucional, a remoção é
+recusada com "Falha ao remover integrante: …". Use a situação Excluído.
+
+### Grupos
+
+Em **Grupos de membros**, a lixeira ao lado de cada grupo pergunta "Remover
+este grupo? Os integrantes ficam sem grupo (não são apagados)." Os integrantes
+desse grupo passam para **Sem grupo**; dê a eles outro grupo pelo lápis. Não há
+como renomear um grupo: crie o novo, passe os integrantes e remova o antigo.
+
+## A ficha do integrante
+
+Clique em **Ficha** na linha do integrante. No alto ficam o nome, o cargo, os
+selos **Filiado** e **Acesso ao painel**, o mandato e o CPF. Se a pessoa tem
+outro cadastro no sistema, aparece o aviso de cadastros repetidos (veja
+[Usuários](/painel/ajuda/gestao/usuarios)).
+
+O que já existe em outro cadastro **aparece** na ficha e não se digita de novo.
 O que só o institucional tem continua nele.
 
 | Na ficha | De onde vem |
-|---|---|
+| --- | --- |
 | Nascimento, e-mail, telefone, endereço, dados bancários, contato de emergência | **Cadastro de filiação** (selo *Da filiação*) |
 | Vínculos empregatícios (empresa, matrícula, lotação) | **Cadastro de filiação**, só para consulta |
-| CNH (número, categoria, validade, arquivo) | **Veículos › Condutores**, só para consulta |
-| Tamanho de camisa, tipo sanguíneo, acessibilidade | Só do institucional |
+| CNH (número, categoria, validade, autorização, arquivo) | **Veículos → Condutores**, só para consulta |
+| Tamanho de camisa (PP a XGG), tipo sanguíneo, acessibilidade | Só do institucional |
 
 <Print src="institucional/ficha-integrante.png" alt="Ficha de uma integrante filiada: aviso de que os dados vêm do cadastro de filiação com o link Abrir filiação; cartões de dados pessoais, endereço, vínculo empregatício (só consulta) e dados bancários com o selo Da filiação; camisa e tipo sanguíneo do institucional; contato de emergência; e o cartão CNH do cadastro de condutores, com número, categoria, validade e autorização." legenda="A ficha de uma integrante filiada: o que vem da filiação tem selo, a CNH vem de Condutores." />
 
+<PassoAPasso>
+  <Passo titulo="Preencha os cartões">
+    Dados pessoais, **Endereço** (CEP, Logradouro, Número, Complemento,
+    Bairro, Cidade, Estado), **Vínculo empregatício** (para quem não é
+    filiado: Tipo de vínculo, Empregador ou fundo de pensão, Matrícula no
+    empregador, Base operacional), **Dados bancários** (Banco, Agência, Conta
+    corrente, CPF/CNPJ do titular da conta, Chave Pix) e **Acessibilidade e
+    emergência**.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Salvar ficha**. Para filiado, a mensagem diz o que foi gravado
+    também na filiação: "Ficha salva. Atualizado também no cadastro da
+    filiação: …".
+  </Passo>
+</PassoAPasso>
+
 <Aviso tipo="atencao" titulo="Alterar na ficha altera a filiação">
-  Para quem é filiado, mudar telefone, endereço, dados bancários ou o contato de
-  emergência na ficha **grava no cadastro de filiação** — o mesmo dado passa a
-  valer no perfil do filiado, nos reembolsos e no portal. A alteração fica
-  registrada no **prontuário** da filiação. O contato de emergência editável é o
-  primeiro da filiação; os demais continuam lá.
+  Para quem é filiado, mudar telefone, endereço, dados bancários ou o contato
+  de emergência na ficha **grava no cadastro de filiação**. O mesmo dado passa
+  a valer no perfil do filiado, nos reembolsos e no portal. A alteração fica
+  registrada no **prontuário** da filiação. O contato de emergência editável é
+  o primeiro da filiação; os demais continuam lá.
 </Aviso>
 
-A filiação é a vinculada ao integrante ou, sem vínculo, a do mesmo CPF. Um
-integrante **sem filiação** (convidado, dirigente de outra base) tem a ficha
-completa guardada no institucional, como antes. A CNH aparece para quem está no
-cadastro de condutores — é lá que ela é cadastrada e atualizada.
+A filiação é a ligada ao integrante ou, sem ligação, a do mesmo CPF. Um
+integrante **sem filiação** tem a ficha completa guardada no institucional.
+Mais abaixo, a ficha mostra:
+
+- **Diárias** do diretor, com o total aprovado no ano (só para quem tem
+  Diárias da diretoria, e só se o diretor tem conta de usuário).
+- **Viagens e hospedagens** da pessoa (os valores só para quem tem Diárias da
+  diretoria ou atende as viagens).
+- **CNH**, com o link **Abrir condutores**.
+- **Liberações sindicais** do integrante, com o selo **Vigente** e o
+  documento.
+- **Empregadores vinculados**, deduzidos dos vínculos da filiação pelo CPF.
+
+Se ao salvar aparecer "CPF/CNPJ do titular da conta inválido.", confira os
+dígitos do documento do titular.
 
 ## Instâncias
 
-**Instâncias** são as entidades em que o sindicato tem assento — conselhos,
+**Instâncias** são as entidades em que o sindicato tem assento: conselhos,
 comissões, fóruns. Elas são cadastradas **fora** do mandato, na aba
-**Instâncias**; os diretores são vinculados a elas **dentro** do mandato.
+**Instâncias**. Os diretores são vinculados a elas **dentro** do mandato.
 
 <PassoAPasso>
   <Passo titulo="Cadastre a instância">
-    Na aba **Instâncias**, em *Nova instância*: nome e descrição.
+    Na aba **Instâncias**, abra **Nova instância**, preencha **Nome da
+    instância** (obrigatório, por exemplo Conselho Municipal de Saúde) e
+    **Descrição**, e clique em **Criar instância**. A página dela abre.
   </Passo>
   <Passo titulo="Vincule o diretor no mandato">
-    Abra o mandato e, no cartão **Instâncias**, use *Vincular diretor a uma
-    instância*: a instância, o diretor, o cargo nela, o período e o documento
-    de posse.
+    Abra o mandato e clique no cartão **Instâncias**. Em **Vincular diretor a
+    uma instância**, escolha a **Instância** e o **Diretor representante**
+    (obrigatórios), preencha **Cargo na instância** (Conselheiro titular,
+    suplente…), **Início do mandato**, **Fim do mandato** e, se houver, o
+    **Documento que oficializa o cargo (PDF/imagem)**. Clique em **Vincular à
+    instância**.
   </Passo>
-  <Passo titulo="Veja a tag">
-    Na lista de integrantes do mandato, quem tem vínculo em andamento ganha uma
-    **tag com o nome da instância**. A página da instância lista todos os
-    vínculos, de todos os mandatos, só para consulta.
+  <Passo titulo="Veja a etiqueta">
+    Na lista de integrantes do mandato, quem tem vínculo sem fim ou com o fim
+    ainda por vir ganha uma **etiqueta com o nome da instância**.
   </Passo>
 </PassoAPasso>
+
+O documento aceita PDF, JPG ou PNG de até 5 MB. Para tirar um vínculo, use a
+lixeira na tabela do cartão Instâncias do mandato ("Remover o vínculo a esta
+instância?"). Para registrar o fim de um vínculo e manter o histórico, não há
+edição: remova e lance de novo com o **Fim do mandato**.
+
+A página da instância tem o cartão **Dados da instância**, com o lápis para
+corrigir o nome e a descrição (**Salvar**), e a tabela **Diretores
+vinculados**, com os vínculos de todos os mandatos. Essa tabela é só consulta:
+o vínculo é lançado e removido dentro do mandato. Não há botão para excluir
+uma instância.
 
 <Print src="institucional/diretoria-instancias.png" alt="Aba Instâncias da Diretoria, com as abas Mandatos e Instâncias no alto, o cartão Nova instância e a lista das instâncias cadastradas com o número de vínculos." legenda="Aba Instâncias: aqui se cadastra a instância; o vínculo do diretor é lançado no mandato." />
 
 ## Liberações sindicais
 
-No mandato, abra o cartão **Liberações sindicais**. Em **Registrar liberação**,
-uma chave escolhe o jeito de lançar:
+No mandato, clique no cartão **Liberações sindicais**. A tabela mostra a
+pessoa (com a marca *base* para quem não é diretor e *vigente* para a
+liberação em curso), o empregador, o tipo, a vigência e o documento. Em
+**Registrar liberação**, uma chave escolhe o jeito de lançar.
 
-- **Individual** — um diretor, o empregador, o tipo (permanente ou pontual), a
-  vigência e o documento que oficializou.
-- **Várias liberações** — para quando **um ofício libera várias pessoas**, o
-  caso mais comum.
+### Individual
+
+| Campo | O que preencher |
+| --- | --- |
+| Diretor * | Um integrante do mandato |
+| Tipo | **Permanente** ou **Pontual** |
+| Empregador (fonte pagadora que libera) | Os empregadores dos vínculos ativos do diretor. Só abre depois de escolher o diretor. Se aparecer "Nenhum vínculo ativo", o integrante não está ligado a um filiado com vínculo |
+| Início da vigência / Fim (vazio = permanente) | As datas da liberação |
+| Documento que oficializou (PDF/imagem) | PDF, JPG ou PNG, até 5 MB |
+| Observação | Livre |
+
+Clique em **Registrar liberação**.
+
+### Várias liberações
+
+Para quando **um ofício libera várias pessoas**, o caso mais comum.
 
 <PassoAPasso>
   <Passo titulo="Escolha o ofício">
-    O ofício é o da **área de Ofícios** — emita-o lá primeiro. O empregador vem
-    preenchido com o destinatário do ofício, quando ele é uma fonte pagadora.
+    Em **Ofício que libera**, escolha o ofício. Só aparecem ofícios
+    **emitidos** na área de Ofícios, e só os que você enxerga lá (os do seu
+    departamento, ou todos com a permissão Ofícios — todos os departamentos).
+    O **Empregador** vem preenchido com o destinatário do ofício, quando ele é
+    uma fonte pagadora.
   </Passo>
   <Passo titulo="Adicione as pessoas">
-    Para cada pessoa, a **data de saída** e a **data de retorno**. A pessoa pode
-    ser um diretor do mandato ou um **trabalhador da base** — escolha
-    *Trabalhador da base* e busque o filiado; ele não precisa ser diretor. Sem
-    data de retorno, a liberação fica permanente.
+    Em cada **Pessoa**, escolha um diretor do mandato ou **Trabalhador da base
+    (não é diretor)…** e busque o filiado. Preencha **Saída** (obrigatória) e
+    **Retorno**. Sem retorno, a liberação fica permanente. Use **Adicionar
+    pessoa** para mais uma linha e o X para tirar uma.
   </Passo>
   <Passo titulo="Registre">
-    Uma liberação por pessoa é criada de uma vez, todas ligadas ao mesmo
-    ofício. Na tabela, o trabalhador da base aparece com a marca *base*, e a
-    coluna Documento leva ao ofício — que, por sua vez, lista as liberações
-    registradas com ele.
+    Preencha **Observação (vale para todas)**, se quiser, e clique em
+    **Registrar N liberações**. Nasce uma liberação por pessoa, todas ligadas
+    ao mesmo ofício. A coluna Documento leva ao ofício, que passa a listar as
+    liberações registradas com ele.
   </Passo>
 </PassoAPasso>
 
-<Print src="institucional/liberacoes-lote.png" alt="Registrar liberação com a chave em Várias liberações: ofício escolhido da área de Ofícios, empregador Petro Fictícia, duas pessoas com saída e retorno — um diretor e um trabalhador da base buscado entre os filiados —, observação e o botão Registrar 2 liberações; abaixo, a tabela de liberações com a marca base e o link do ofício." legenda="Várias liberações pelo mesmo ofício, inclusive de trabalhadores da base." />
+<Print src="institucional/liberacoes-lote.png" alt="Registrar liberação com a chave em Várias liberações: ofício escolhido da área de Ofícios, empregador Petro Fictícia, duas pessoas com saída e retorno, um diretor e um trabalhador da base buscado entre os filiados, observação e o botão Registrar 2 liberações; abaixo, a tabela de liberações com a marca base e o link do ofício." legenda="Várias liberações pelo mesmo ofício, inclusive de trabalhadores da base." />
 
-No **Meu perfil** do diretor, a liberação aparece como *em vigor*, *prevista*
-(ainda não começou) ou *encerrada*.
+Mensagens que a tela pode mostrar:
+
+| Mensagem | O que fazer |
+| --- | --- |
+| Escolha o ofício que oficializou as liberações. | Escolha o ofício; se a lista está vazia, emita-o antes na área de Ofícios |
+| Adicione ao menos uma pessoa. | Escolha a pessoa da linha |
+| Informe a data de saída de cada pessoa. | Preencha **Saída** em todas as linhas |
+| A data de retorno não pode ser anterior à de saída. | Corrija as datas da linha |
+| Algum diretor escolhido não é deste mandato. | Recarregue a página e escolha de novo |
+
+Para apagar uma liberação, use a lixeira da linha ("Remover esta liberação?").
+Não há edição: para mudar datas, remova e lance de novo. No **Meu perfil** do
+diretor, a liberação aparece como *em vigor*, *prevista* (ainda não começou) ou
+*encerrada*.
 
 ## Signatários dos ofícios
 
-Os integrantes vigentes de um mandato são as pessoas oferecidas como
-**assinantes** ao emitir um ofício — por isso manter a diretoria em dia reflete
-direto nos documentos.
+Ao emitir um ofício, os assinantes oferecidos são os integrantes do **mandato
+vigente** com **Assina ofícios** marcado e a situação **Em exercício**.
+Licenciado e excluído saem da lista mesmo com a caixa marcada.
 
 ## Atas de reunião
 
-As atas ficam ancoradas no mandato — no cartão **Atas de reunião** — com tipo,
-pauta, um **breve resumo da reunião**, presentes e o PDF da ata. As decisões
-não vão no resumo: cada uma é uma **deliberação** própria (abaixo). Há também uma visão geral das
-atas na área própria.
+As atas ficam em **Institucional → Atas de reunião** (todas) e no cartão
+**Atas de reunião** de cada mandato (as daquele mandato).
+
+<RequerPermissao>Atas de reunião — criar e editar</RequerPermissao>
+
+A permissão **Atas de reunião — consultar** abre as listas, as atas e o PDF,
+sem os botões **Nova ata**, **Editar** e **Excluir**. Sem nenhuma das duas, a
+página do mandato não mostra o cartão das atas.
+
+### A lista de atas
+
+A lista mostra Data, Título (com o número), Tipo e Mandato. No alto há:
+
+- **Título ou órgão**: busca no título e no órgão (ata sob sigilo acima do
+  seu nível não é achada pelo título).
+- **Todos os tipos**: Diretoria, Conselho fiscal, Assembleia ou Outra.
+- **Todos os mandatos**: um mandato só.
+- **Filtrar** aplica os três. **Exportar XLSX** baixa as atas **do filtro**
+  (veja Planilha, abaixo).
+
+O cartão do mandato abre a mesma lista já presa àquele mandato, com o botão
+**Nova ata**, que já vem com o mandato escolhido.
+
+### Registrar uma ata
+
+<PassoAPasso>
+  <Passo titulo="Abra o formulário">
+    Clique em **Nova ata** (na lista geral ou no mandato).
+  </Passo>
+  <Passo titulo="Suba o PDF e deixe a IA ler">
+    Em **Ata em PDF**, escolha o arquivo (só PDF). A IA lê a ata, digitada ou
+    escaneada, mostra "Lendo a ata com IA…" e preenche os campos. Ela também
+    separa as **deliberações**: a lista aparece no formulário. Se não quiser
+    que elas sejam criadas, clique em **Não registrar estas deliberações**.
+  </Passo>
+  <Passo titulo="Escolha o sigilo da ata">
+    Em **Sigilo da ata**: Livre, Reservado ou Restrito. O padrão é
+    *restrito*. Você só escolhe até o seu próprio nível.
+  </Passo>
+  <Passo titulo="Confira os campos">
+    **Mandato**, **Tipo de reunião**, **Órgão (quando o tipo for outra)**,
+    **Data**, **Título**, **Hora**, **Local**, **Pauta**, **Resumo da
+    reunião** (em poucas frases, o que se discutiu), **Presentes** (um nome
+    por linha) e **Observações**.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Criar ata**. A ata abre com o aviso "Ata salva.". As
+    deliberações lidas pela IA entram como *a cumprir* e *reservado*.
+  </Passo>
+</PassoAPasso>
+
+<Print src="institucional/ata-ia.png" alt="Nova ata com o arquivo ata-teste.pdf escolhido: a IA preencheu 8 campos e encontrou 3 deliberações (reajuste do convênio odontológico, campanha de sindicalização, reforma da subsede), com o botão Não registrar estas deliberações; abaixo, tipo Diretoria, data 10/09/2026, título, hora, local, pauta, o resumo da reunião e os presentes preenchidos." legenda="A IA leu o PDF: preencheu a ata com um resumo e separou as deliberações, que viram itens ao salvar." />
+
+Para mudar uma ata, abra-a e clique em **Editar**, depois em **Salvar ata**.
+Na edição, deixar o campo do PDF vazio mantém o arquivo atual. Um PDF novo é
+lido pela IA, mas ela só preenche os campos vazios, e as deliberações lidas só
+entram se a ata ainda não tiver nenhuma.
+
+| Mensagem | O que fazer |
+| --- | --- |
+| A ata precisa ser um PDF. | Converta a imagem para PDF antes |
+| PDF escaneado grande demais para a leitura por IA (máximo 20 MB). | Preencha à mão, ou reduza o PDF; o arquivo pode ser salvo mesmo assim |
+| A IA não encontrou os dados da reunião neste PDF. | Preencha os campos à mão |
+| Escolha um sigilo do PDF dentro do seu acesso às deliberações. | Escolha um grau igual ou abaixo do seu nível |
 
 **Numeração.** Cada ata recebe um número no ano, como *Ata nº 03/2026*. A
 numeração recomeça em 01 a cada ano e é separada por tipo de reunião
 (diretoria, conselho fiscal, assembleia; em *outra*, por órgão). A ordem é a
-da data e da hora da reunião, não a do lançamento: se uma ata antiga for
-lançada depois de uma mais recente, ela entra no lugar dela e as seguintes
-são renumeradas sozinhas. Ata sem data fica sem número. O número aparece nas
-listas, na página da ata, na tela Deliberações e nas planilhas.
+da data e da hora da reunião, não a do lançamento: uma ata antiga lançada
+depois entra no lugar dela, e as seguintes são renumeradas sozinhas. Ata sem
+data fica sem número.
 
-Duas permissões separam quem lê de quem escreve: **Atas de reunião —
-consultar** abre a lista, as atas e o PDF, sem os botões de Nova ata, Editar e
-Excluir; **Atas de reunião — criar e editar** faz tudo, inclusive consultar.
-Sem nenhuma das duas, a página do mandato não mostra o cartão **Atas de
-reunião** nem a lista das atas dele.
+### O sigilo da ata
 
-### Deliberações
+O PDF traz todas as decisões, e o título, a pauta, o resumo, os presentes e as
+observações contam o que se discutiu. Por isso esses textos só aparecem para
+quem tem acesso às deliberações até o grau do **Sigilo da ata**, mostrado ao
+lado do título. Para os demais, a ata diz que eles existem e estão acima do
+acesso, e nas listas o título vira *(título sob sigilo)*. Data, hora, local e
+tipo continuam visíveis a quem consulta atas.
 
-Cada decisão da reunião é registrada como um item próprio, no cartão
-**Deliberações** da página da ata (**Nova deliberação**): assunto, teor da
-decisão, votação, **responsável**, prazo, **situação** (a cumprir, em execução,
-cumprida ou cancelada) e **sigilo** (livre, reservado ou restrito). O lápis
-ao lado de cada item edita — é assim que se atualiza a situação quando a
-decisão é cumprida.
+Quem edita uma ata cujo sigilo está acima do próprio nível não vê nem altera
+esses textos ("Acima do seu acesso — fica como está.") e não troca o PDF.
+
+### Excluir uma ata
+
+O botão **Excluir** fica ao lado de **Editar** e só aparece para quem alcança
+o sigilo da ata **e** o de todas as deliberações dela.
+
+<Aviso tipo="perigo" titulo="Excluir a ata não pede confirmação">
+  Um clique em **Excluir** apaga a ata, o PDF e todas as deliberações dela, sem
+  pergunta. A lista abre com "Ata excluída." e não há como desfazer. Confira
+  antes de clicar.
+</Aviso>
+
+## Deliberações
+
+Cada decisão de uma reunião é um item próprio, no cartão **Deliberações** da
+página da ata. As decisões não vão no resumo.
+
+<PassoAPasso>
+  <Passo titulo="Abra a ata">
+    Clique em **Nova deliberação** no cartão Deliberações.
+  </Passo>
+  <Passo titulo="Preencha">
+    Veja os campos na tabela abaixo.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Registrar deliberação**; a ata mostra "Deliberação salva.". Na
+    edição o botão é **Salvar deliberação**. Para mudar depois
+    (marcar como cumprida, trocar o prazo), use o lápis **Editar
+    deliberação** ao lado do item.
+  </Passo>
+</PassoAPasso>
+
+| Campo | O que significa |
+| --- | --- |
+| Assunto | Obrigatório, até 200 caracteres (o detalhe vai no teor). A caixa sugere assuntos já usados |
+| Teor da decisão | O que foi decidido, como consta da ata |
+| Votação | Ex.: aprovada por unanimidade |
+| Responsável no sistema | Um usuário com acesso às deliberações; ele é avisado |
+| Ou responsável fora do sistema | Texto livre (Secretaria-geral, assessoria jurídica). Os dois podem ser preenchidos |
+| Prazo | Data para cumprir |
+| Situação | **A cumprir**, **Em execução**, **Cumprida** ou **Cancelada** |
+| Sigilo | **Livre**, **Reservado** ou **Restrito**, até o seu nível |
+
+A situação muda só à mão, no lápis: uma deliberação nasce *a cumprir*, passa a
+*em execução* quando começa e a *cumprida* quando termina; *cancelada* é a
+decisão que não vai mais ser executada.
+
+| Mensagem | O que fazer |
+| --- | --- |
+| Informe o assunto da deliberação. | Preencha o assunto |
+| O assunto passa de 200 caracteres — o detalhe vai no teor. | Encurte o assunto |
+| Esse grau de sigilo está acima do seu acesso às deliberações. | Escolha um grau igual ou abaixo do seu |
+| O responsável escolhido não tem acesso a deliberações de sigilo … | Escolha outra pessoa, baixe o sigilo ou peça que deem a ela o nível |
+| Seu acesso às deliberações é nenhum — peça à administração um nível de sigilo. | Peça uma das permissões Deliberações |
+
+A lixeira do item pergunta "Excluir esta deliberação? A ata continua como
+está.". A deliberação excluída vai para **Deliberações excluídas desta ata**,
+com quem excluiu.
 
 **Histórico.** Cada deliberação guarda quem a registrou e, a cada alteração,
-quem mudou o quê e quando — campo a campo, com o valor de antes e o de depois
-(situação, prazo, responsável, sigilo, teor…). Fica em **Histórico**, logo
-abaixo do item; as excluídas aparecem em **Deliberações excluídas desta ata**,
-com quem excluiu. O histórico segue o sigilo: só vê quem alcança o grau da
-deliberação (numa mudança de sigilo, vale o mais restrito dos dois). Quando o
-sigilo de uma deliberação sobe, todo o histórico anterior sobe junto: quem tinha
-o nível antigo deixa de ler também o teor de antes, inclusive depois de a
-deliberação ser excluída. Baixar o sigilo não libera o histórico do tempo em que
-ele era maior. Ninguém edita nem apaga o histórico pela tela.
+quem mudou o quê e quando, campo a campo, com o valor de antes e o de depois.
+Fica em **Histórico**, logo abaixo do item. O histórico segue o sigilo: quando
+o sigilo de uma deliberação sobe, todo o histórico anterior sobe junto, e
+baixar o sigilo não libera o histórico do tempo em que ele era maior. Ninguém
+edita nem apaga o histórico pela tela.
 
-Em **Institucional → Deliberações** ficam todas elas, da reunião mais recente
-para a mais antiga, com filtros por período (a data da reunião), assunto
-(busca no assunto e no teor), situação, sigilo e tipo de reunião. Os
-quadros no alto contam quantas estão em cada situação e filtram com um
-clique; prazo vencido de decisão ainda não cumprida aparece em vermelho. Os
-quadros **Vence em até 3 dias** e **Prazo vencido** filtram só essas.
+### Quem vê o quê
 
-**Aviso de prazo vencido.** Deliberação *a cumprir* ou *em execução* com o
-prazo passado entra na **caixa de entrada** de quem registra as atas (e no
-lembrete diário, por sino, e-mail ou Telegram, conforme a preferência de
-cada um) — só a contagem, nunca o assunto, e só das que o nível de sigilo da
-pessoa alcança. Marque a deliberação como *cumprida* (ou ajuste o prazo) e
-ela sai do aviso.
-
-**Responsável no sistema.** Escolha um usuário como responsável e ele é
-avisado na hora, no sino (*Uma deliberação de ata foi atribuída a você*, com
-o prazo — nunca o assunto); por e-mail, Telegram ou celular, se ligar o aviso
-*Deliberação de ata atribuída a você* em Meu perfil → Avisos. Trocar o
-responsável avisa o novo; salvar outros campos não repete o aviso. Três dias
-antes do prazo, a deliberação entra na caixa de entrada e no lembrete diário
-dele (*Deliberações sob sua responsabilidade que vencem em até 3 dias*); se o
-prazo vence, passa a *Deliberações sob sua responsabilidade vencidas*; na tela Deliberações, o
-botão **Sob minha responsabilidade** mostra só as dele. Só aparecem na lista
-usuários com acesso às deliberações, e o sistema recusa quem não alcança o
-sigilo da deliberação — ele receberia um aviso que não consegue abrir. Para
-quem não é usuário (a Secretaria-geral, uma assessoria), use o campo **Ou
-responsável fora do sistema**; os dois podem ser preenchidos.
-
-**Quem vê o quê.** Cada usuário tem um **nível de sigilo** para as
-deliberações, marcado nas permissões do grupo Diretoria (ou no perfil de
-acesso):
+Cada usuário tem um **nível de sigilo**, marcado nas permissões do grupo
+Diretoria (ou no perfil de acesso):
 
 | Nível | Permissão marcada | Vê |
 | --- | --- | --- |
@@ -214,161 +510,286 @@ acesso):
 | Reservado | Deliberações — até reservado | livres e reservadas |
 | Restrito | Deliberações — até restrito (todas) | todas |
 
-As três são cumulativas: vale a mais alta marcada. O nível vale em todo
-lugar — na tela Deliberações, no cartão da ata e ao registrar: quem é
-*reservado* só escolhe livre ou reservado e não vê nem edita as restritas
-(a ata avisa quantas ficaram de fora). Para a tela Deliberações basta o
-nível; o link para a ata só aparece a quem também pode consultar atas. Na
-virada, quem registrava atas ficou com *restrito*.
+Vale a mais alta marcada. O nível vale em todo lugar: na tela Deliberações, no
+cartão da ata (que avisa quantas ficaram de fora) e ao registrar.
 
-**A ata também tem sigilo.** O PDF traz todas as decisões; o título, a pauta,
-o resumo e as observações contam o que se discutiu, e a lista de presentes diz
-quem estava lá — por isso cada ata tem o campo **Sigilo da ata** (junto do
-arquivo, no formulário), mostrado também ao lado do título da ata. Título, PDF,
-pauta, resumo, presentes e observações só aparecem para quem tem acesso às
-deliberações até aquele grau; para os demais, a ata mostra que eles existem e
-estão acima do acesso, e nas listas o título dá lugar a *(título sob sigilo)* —
-a busca também não acha a ata pelo título. Data, hora, local e tipo continuam
-visíveis a quem consulta atas. O padrão é *restrito*, e as atas
-antigas ficaram restritas; quem registra a ata pode baixar o sigilo quando
-não houver nada sensível (só até o próprio nível). Quem edita uma ata cujo
-sigilo está acima do próprio nível não vê nem altera esses textos, nem troca o
-PDF (o campo do arquivo dá lugar a um aviso) ou exclui a ata. Excluir leva o PDF
-e todas as deliberações, por isso o botão **Excluir** só aparece para quem
-alcança o sigilo da ata **e** o de todas as deliberações dela.
+### A tela Deliberações
 
-**Planilha.** O botão **Exportar XLSX** da lista de atas baixa as atas do
-filtro, com uma aba para as atas e outra para as deliberações delas; o da tela
-Deliberações baixa as deliberações do filtro. A planilha segue o seu nível:
-o que está acima dele sai como *(sob sigilo)* ou *(título sob sigilo)*, e as
-deliberações acima do nível não entram. Cada exportação fica registrada em
-Gestão › Auditoria.
+Em **Institucional → Deliberações** ficam as deliberações de todas as atas, da
+reunião mais recente para a mais antiga, 100 por página (**Anterior** e
+**Próxima**). Basta o nível de sigilo para abrir; o link para a ata só aparece
+a quem também pode consultar atas.
+
+- **Quadros no alto**: quantas estão em cada situação; um clique filtra.
+  **Vence em até 3 dias** e **Prazo vencido** filtram só essas.
+- **Sob minha responsabilidade**: só as que têm você como responsável.
+- **Filtros**: **Assunto** (busca no assunto e no teor), **De** e **Até**
+  (a data da reunião), **Situação**, **Sigilo** e **Reunião** (o tipo).
+  **Limpar** tira todos.
+- **Exportar XLSX**: baixa as deliberações do filtro.
+
+Prazo vencido de decisão ainda não cumprida aparece em vermelho.
 
 <Print src="institucional/deliberacoes.png" alt="Tela Deliberações: quadros com quantas estão a cumprir, em execução, cumpridas e canceladas; filtros por assunto, período, situação, sigilo e reunião; e a tabela com data, deliberação, reunião, responsável e prazo (um vencido em vermelho), situação e sigilo." legenda="As deliberações de todas as atas, com a situação e o sigilo de cada uma." />
 
-As decisões que estavam no texto das atas antigas viraram itens — um por
-linha, como *a cumprir* e *reservado* —, e aquele texto passou a ser o
-resumo da ata. Confira a situação e o sigilo de cada item e, se quiser,
-reescreva o resumo.
+### Avisos
 
-<Aviso tipo="dica" titulo="Suba o PDF e a IA preenche a ata">
-  Em *Nova ata*, o campo **Ata em PDF** fica no alto. Ao escolher o arquivo, a
-  IA lê a ata — digitada ou escaneada — e preenche tipo, data, título, hora,
-  local, pauta, resumo, presentes e observações, e **separa as
-  deliberações**: a lista aparece no formulário e, ao salvar, cada uma vira
-  um item *a cumprir* e *reservado* (o botão *Não registrar estas
-  deliberações* descarta a lista). **Confira antes de salvar.** Numa ata já
-  registrada, só os campos vazios são preenchidos, e as deliberações lidas só
-  entram se a ata ainda não tiver nenhuma.
-</Aviso>
+- **Responsável no sistema** é avisado na hora, no sino (*Uma deliberação de
+  ata foi atribuída a você*, com o prazo, nunca o assunto). Por e-mail,
+  Telegram ou celular, se ligar o aviso *Deliberação de ata atribuída a você*
+  em Meu perfil → Avisos. Trocar o responsável avisa o novo; salvar outros
+  campos não repete o aviso.
+- **Três dias antes do prazo**, a deliberação entra na caixa de entrada e no
+  lembrete diário do responsável; vencido o prazo, passa a *Deliberações sob
+  sua responsabilidade vencidas*.
+- **Prazo vencido** de deliberação *a cumprir* ou *em execução* entra também
+  na caixa de entrada de quem registra as atas, só com a contagem e só das que
+  o nível da pessoa alcança. Marque como *cumprida* ou ajuste o prazo, e ela
+  sai do aviso.
 
-<Print src="institucional/ata-ia.png" alt="Nova ata com o arquivo ata-teste.pdf escolhido: a IA preencheu 8 campos e encontrou 3 deliberações (reajuste do convênio odontológico, campanha de sindicalização, reforma da subsede), com o botão Não registrar estas deliberações; abaixo, tipo Diretoria, data 10/09/2026, título, hora, local, pauta, o resumo da reunião e os presentes preenchidos." legenda="A IA leu o PDF: preencheu a ata com um resumo e separou as deliberações, que viram itens ao salvar." />
+### Planilha
 
-<Print src="institucional/diretoria.png" alt="Página de um mandato: dados do mandato com o lápis, os cartões Instâncias, Liberações sindicais e Atas de reunião com os totais, e os integrantes por grupo — cada linha com o cargo, o departamento, a instância, os selos (Licenciado, Assina, Filiado, Usuário, Acesso) e a data e o motivo da licença." legenda="O mandato: cartões para instâncias, liberações e atas, e cada integrante com departamento, instâncias e situação." />
+O **Exportar XLSX** da lista de atas baixa as atas do filtro, com uma aba para
+as atas e outra para as deliberações delas. O da tela Deliberações baixa as
+deliberações do filtro. A planilha segue o seu nível: o que está acima dele sai
+como *(sob sigilo)* ou *(título sob sigilo)*, e as deliberações acima do nível
+não entram. Cada exportação fica registrada em Gestão → Auditoria.
 
 ## Diárias da diretoria
 
-Diretor também recebe diária, e ela mora aqui — na aba **Diárias**, não em
-Pessoal. O motor é o mesmo das diárias de funcionário, mas a porta é outra: só
-entra quem tem a permissão **Diárias da diretoria**, então quem cuida de folha e
-ponto não vê nem avalia a diretoria (e vice-versa).
+<RequerPermissao>Diárias da diretoria</RequerPermissao>
+
+Diretor também recebe diária, e ela mora aqui, na aba **Diárias**, não em
+Pessoal. O motor é o mesmo das diárias de funcionário, mas a porta é outra:
+quem cuida de folha e ponto não vê nem avalia a diretoria, e vice-versa.
 
 As diárias de cada diretor entram na **remessa** dele, e a avaliação é da
-remessa inteira — o mesmo fluxo de Pessoal, com aprovar, devolver com
-observação e reenviar (veja [Diárias](/painel/ajuda/pessoal/diarias)). As
-remessas da diretoria ficam no botão **Remessas** desta aba.
+remessa inteira: aprovada, vira **uma ordem de pagamento** rateada pelos
+centros de custo dos departamentos.
 
-No alto ficam os números do ano: quantas aguardam avaliação, quantas foram
-aprovadas, o valor das diárias e o das despesas extras — e, logo abaixo, **o
-aprovado por departamento**, que é como a contabilidade enxerga.
+<Print src="institucional/diretoria-diarias.png" alt="Aba Diárias da Diretoria: os quatro números do ano (aguardando avaliação, aprovadas, valor das diárias e das despesas extras), o aprovado por departamento, o botão Lançar diária, os filtros por diretor, situação e departamento, e a tabela com diretor, departamento, tipo, valor com o acréscimo em despesas, período e situação." legenda="Diárias da diretoria: os números do ano, o gasto por departamento e a lista." />
+
+A aba mostra os números do ano (aguardando avaliação, aprovadas, valor das
+diárias e das despesas extras), o cartão **Aprovado por departamento** (diária
+mais despesas), os botões **Remessas** (com quantas há a avaliar) e **Centros
+de custo**, e a lista. Os filtros são **Nome do diretor**, **Todas as
+situações** (Aguardando avaliação, Aprovadas, Reprovadas, Canceladas) e
+**Todos os departamentos**. Na lista, cada diária tem só **Ver**: aprovar e
+devolver é na remessa.
+
+### Quem aparece no formulário
+
+O formulário oferece os integrantes do **mandato vigente** que têm **conta de
+usuário com o mesmo CPF** e que não estão **Excluídos** (licenciado aparece).
+Quase nenhum diretor entra no painel, por isso quem lança costuma ser a
+secretaria; o sistema guarda quem digitou. Se a lista está vazia, o botão
+**Lançar diária** fica apagado. Veja "Ligar o diretor à conta de usuário",
+acima.
+
+### Lançar a diária
 
 <PassoAPasso>
-  <Passo titulo="Lançar">
-    **Lançar diária** abre o formulário (com **Salvar e lançar outra** ou
-    **Salvar e enviar a remessa**): o diretor, o departamento que banca a
-    atividade, o tipo, a quantidade, o período e a atividade. Quase nenhum
-    diretor tem conta no sistema, então quem costuma lançar é a secretaria — o
-    sistema guarda quem digitou. Quem tem conta pede a própria em
-    *Meu perfil → Minhas diárias*.
+  <Passo titulo="Abra o formulário">
+    Clique em **Lançar diária**. Abre **Lançar diária de diretor(a)**.
   </Passo>
-  <Passo titulo="Acrescentar as despesas">
-    Na tela da diária, enquanto ela aguarda avaliação, entram as **despesas
-    extras** — hospedagem, alimentação, passagem — com valor e comprovante.
+  <Passo titulo="Preencha">
+    Veja os campos na tabela abaixo.
   </Passo>
-  <Passo titulo="Avaliar a remessa">
-    Em **Remessas**, abra a remessa do diretor e **aprove** — nasce **uma ordem
-    de pagamento** com o valor da remessa, rateada pelas contas dos
-    departamentos — ou **devolva com observação**. Como quase nenhum diretor
-    tem conta, quem corrige e **reenvia** é a própria secretaria, na tela da
-    remessa (o botão **Retirar** tira uma diária com problema).
+  <Passo titulo="Salve e continue juntando">
+    **Salvar e lançar outra** grava a diária na remessa do diretor, que fica
+    **Em preparação**, e abre a tela da diária.
+  </Passo>
+  <Passo titulo="Ou salve e envie">
+    **Salvar e enviar a remessa** pergunta "Salvar esta diária e enviar a
+    remessa do diretor — com todas as diárias dela — para avaliação?" e, com
+    o OK, manda a remessa inteira para a fila de avaliação.
   </Passo>
 </PassoAPasso>
+
+| Campo | O que preencher |
+| --- | --- |
+| Diretor(a) | Obrigatório |
+| Departamento que banca | Vem como "Do diretor — …". Troque quando a atividade é de outra área. Sem departamento, o financeiro classifica |
+| Tipo de diária | Obrigatório. Só os tipos ativos liberados para a diretoria, com o valor de cada um |
+| Quantidade | Obrigatória, de meia em meia (1, 1,5, 2…) |
+| Início / Término | Datas da atividade; o término não pode ser antes do início |
+| Projeto (se houver) | A diária entra no gasto do projeto em andamento |
+| Atividade | Obrigatória. Ex.: reunião com a categoria na refinaria, com pernoite |
 
 <Print src="institucional/diretoria-lancar-diaria.png" alt="Formulário Lançar diária de diretor(a) com a diretora, o departamento que banca, o tipo de diária, a quantidade, o período e a atividade preenchidos, e os botões Salvar e lançar outra e Salvar e enviar a remessa." legenda="Lançar: salve e continue juntando, ou salve e já envie a remessa para avaliação." />
 
 <Aviso tipo="dica" titulo="O departamento decide a conta contábil">
-  O departamento do diretor vem do cadastro dele (Organização → Departamentos)
-  ou do próprio cargo, e pode ser trocado no lançamento quando a atividade é de
-  outra área. É ele que escolhe a conta — no plano de contas, "Deslocamento
-  Diretores" existe repetido em cada departamento.
+  O departamento do diretor vem do cadastro dele em Organização →
+  Departamentos ou, sem isso, do próprio cargo. É ele que escolhe a conta: no
+  plano de contas, "Deslocamento Diretores" existe repetido em cada
+  departamento. O de-para fica em **Centros de custo**.
 </Aviso>
 
-<Print src="institucional/diretoria-diarias.png" alt="Aba Diárias da Diretoria: os quatro números do ano (aguardando avaliação, aprovadas, valor das diárias e das despesas extras), o aprovado por departamento, o botão Lançar diária, os filtros por diretor, situação e departamento, e a tabela com diretor, departamento, tipo, valor com o acréscimo em despesas, período e situação." legenda="Diárias da diretoria: os números do ano, o gasto por departamento e a lista." />
+### Despesas extras
+
+Na tela da diária, enquanto ela aguarda avaliação, o cartão **Despesas
+extras** recebe hospedagem, alimentação, passagem. Clique em **Lançar
+despesa**, escolha o **Tipo**, informe o **Valor**, anexe o **Comprovante**
+(PDF, JPG, PNG ou WebP, até 3 MB) e, se quiser, a **Descrição (opcional)**.
+Cada despesa vai para a conta contábil dela, dentro da mesma ordem. A lixeira
+exclui a despesa sem perguntar.
+
+Depois de aprovada, a diária ganha o cartão **Despesas depois da viagem**:
+por até **30 dias após o fim** da atividade, dá para lançar as despesas pagas
+na viagem com o comprovante. Elas entram numa remessa em preparação e são
+pagas quando essa remessa for aprovada.
+
+Na tela da diária também se troca o **Projeto** (**Salvar projeto**). Trocar o
+projeto não mexe na ordem da remessa.
 
 <Print src="institucional/diretoria-diaria.png" alt="Tela de uma diária aguardando avaliação: dados da solicitação com diretor, departamento, tipo, quantidade, valor, período, motivo e a remessa de diárias em que entrou; as despesas extras com a alimentação lançada; e o cartão Avaliação explicando que a diária é avaliada junto com a remessa, com o link dela." legenda="Dentro da diária: as despesas extras e o link da remessa em que ela é avaliada." />
 
-As diárias de cada diretor também aparecem **na ficha dele**, com o total
-aprovado no ano.
+### Remessas e avaliação
+
+Clique em **Remessas** na aba Diárias. As remessas ficam em quatro cartões:
+
+| Cartão | O que significa | Próximo passo |
+| --- | --- | --- |
+| Em avaliação | Enviadas ou reenviadas depois de corrigidas | Aprovar ou devolver |
+| Em preparação | Quem lançou ainda está juntando as diárias | Enviar para avaliação. Depois de 7 dias da primeira diária, o sistema lembra quem lançou toda semana |
+| Devolvidas | Aguardando a correção | Corrigir e reenviar |
+| Aprovadas | Com a ordem de pagamento gerada | Acompanhar a ordem no Financeiro |
+
+<Print src="institucional/diretoria-remessas.png" alt="Remessas de diárias da diretoria, com os cartões Em avaliação, Em preparação, Devolvidas e Aprovadas e, em cada um, a remessa, o beneficiário, o período, as diárias, o valor e a situação." legenda="As remessas da diretoria, por situação." />
+
+<PassoAPasso>
+  <Passo titulo="Envie a remessa em preparação">
+    Na remessa, **Enviar para avaliação** pergunta "Enviar a remessa para
+    avaliação (…)?". Depois de enviada, ela não recebe mais diárias: uma
+    diária nova abre outra remessa. Só envia o diretor ou quem lançou alguma
+    diária dela.
+  </Passo>
+  <Passo titulo="Aprove">
+    **Aprovar a remessa** confirma o valor e gera **uma ordem de pagamento**
+    rateada pelos centros de custo. Se o diretor tem infrações de trânsito
+    pendentes, escolha antes entre **Descontar as infrações das diárias (até o
+    limite de cada uma)** e **Pagar as diárias cheias (não descontar)**. A
+    mensagem diz se a ordem nasceu autorizada ("está A pagar no Financeiro")
+    ou foi para a fila de autorização, porque passou da sua alçada.
+  </Passo>
+  <Passo titulo="Ou devolva">
+    **Devolver com observação** abre o campo **O que não está de acordo
+    (obrigatório)** e a lista das diárias: marque as que têm problema e diga
+    o que corrigir em cada uma. Clique em **Devolver a remessa** e confirme.
+  </Passo>
+  <Passo titulo="Corrija e reenvie">
+    Na remessa devolvida, a secretaria corrige: **Retirar** tira uma diária
+    com problema ("Retirar esta diária da remessa? Ela fica cancelada."), as
+    despesas se ajustam na tela de cada diária. Depois, escreva **O que foi
+    corrigido (opcional)** e clique em **Reenviar para avaliação**.
+  </Passo>
+</PassoAPasso>
+
+Ninguém avalia a própria remessa ("Você não avalia esta remessa (e ninguém
+avalia a própria)."). Quem lança pode avaliar a remessa de outro diretor. Na
+remessa devolvida, quem avalia pode usar **Avaliar de novo sem esperar o
+reenvio**. O cartão **Histórico da avaliação** mostra cada envio, devolução,
+reenvio e aprovação, com data, pessoa e observação.
+
+<Aviso tipo="atencao" titulo="Aprovar gera a ordem de pagamento">
+  A aprovação cria a ordem no Financeiro com o valor da remessa e não se
+  desfaz pela tela da remessa. Diária lançada enquanto a remessa estava em
+  avaliação passa para a próxima remessa.
+</Aviso>
+
+### Pelo Telegram
+
+O diretor que tem conta de usuário, está no mandato vigente e ligou o Telegram
+em Meu perfil pode pedir a própria diária no bot:
+
+- **/diaria** (ou /diária) abre uma conversa guiada: tipo de diária, início
+  (**Hoje**, **Ontem**, **Sem data** ou a data digitada), término, quantidade
+  (aceita 1,5), motivo, projeto e o resumo para conferir. Os botões finais são
+  **Salvar na remessa** e **Salvar e enviar a remessa**. Com a remessa
+  devolvida, só há **Salvar na remessa**: o reenvio é pelo painel.
+  **Cancelar pedido** desiste sem salvar.
+- **/diarias** lista os pedidos recentes.
+- **/pendencias** mostra, a quem tem Diárias da diretoria, as remessas da
+  diretoria em avaliação, com botões para aprovar ou devolver.
+
+Se o bot responder "Só funcionários com vínculo em vigor ou diretores em
+exercício pedem diária. Diária para outra pessoa é pelo painel.", o diretor
+não tem conta ligada pelo CPF, não está no mandato vigente ou está excluído. Se
+for também funcionário da entidade, a diária entra como de funcionário, em
+Pessoal. As despesas extras com comprovante são lançadas pelo painel, em Meu
+perfil → Minhas diárias.
 
 ## Erros comuns
 
-- **"O signatário não aparece ao emitir um ofício."** Só os integrantes
-  **vigentes** do mandato são oferecidos como assinantes — confira o período do
-  mandato e o cargo do integrante.
-- **"A ata não aparece."** As atas ficam **ancoradas no mandato**; abra o
-  cartão **Atas de reunião** do mandato (há também a visão geral na área própria).
-- **"O integrante aparece sem departamento."** Vincule a pessoa em
-  Institucional → Organização → Departamentos (ela precisa ter conta de usuário).
+- **"O signatário não aparece ao emitir um ofício."** Só os integrantes do
+  **mandato vigente**, em exercício e com **Assina ofícios** marcado são
+  oferecidos. Confira as datas do mandato e o lápis do integrante.
 - **"Uma diretora licenciada ainda aparece como assinante."** Confira a
-  **Situação no mandato** no lápis dela — licenciado e excluído saem dos assinantes.
-- **"Mudei o telefone na ficha e mudou no filiado."** É o esperado: para quem
-  é filiado, a ficha e a filiação são o mesmo cadastro.
-- **"A CNH não aparece na ficha."** A pessoa não está em Veículos › Condutores
-  (ou não tem conta de usuário com o mesmo CPF). Cadastre lá.
-- **"Não acho o ofício para vincular as liberações."** Só aparecem ofícios
-  **emitidos** na área de Ofícios. Emita-o lá e volte.
-- **"Não consigo vincular o diretor à instância na página dela."** O vínculo
-  é lançado **dentro do mandato**, no cartão Instâncias; a página da instância é
-  só consulta.
-- **"O integrante saiu da diretoria mas continua aparecendo."** Encerre o
-  **mandato** ou o vínculo do integrante para tirá-lo dos vigentes.
-- **"A aba Diárias não aparece."** Ela só aparece para quem tem a permissão
-  **Diárias da diretoria** — peça a quem administra os acessos.
-- **"O diretor não aparece no formulário de diária."** Só entram integrantes
-  **em exercício do mandato vigente** que tenham cadastro de usuário. Ligue a
-  pessoa a um usuário no lápis dela, no mandato.
+  **Situação no mandato** dela e clique em **Salvar integrante**.
+- **"O integrante saiu da diretoria mas continua aparecendo."** É de
+  propósito: marque **Excluído** no lápis, com a data e o motivo. Ele fica
+  riscado e sai dos assinantes e das diárias. A lixeira apaga de vez.
+- **"O integrante aparece sem departamento."** Ele precisa de conta de
+  usuário com o mesmo CPF e de estar num departamento em Institucional →
+  Organização → Departamentos.
+- **"O diretor não aparece no formulário de diária."** Ele não tem conta de
+  usuário com o mesmo CPF, ou a conta foi criada depois de ele entrar no
+  mandato. Crie a conta em Gestão → Usuários → Nova pessoa, abra o lápis do
+  integrante e clique em **Salvar integrante**. Excluído também não aparece.
+- **"O botão Lançar diária está apagado."** Nenhum integrante do mandato
+  vigente tem conta de usuário. Mesma solução.
 - **"Não há tipo de diária para escolher."** Os tipos ficam em Pessoal →
   Diárias → Tipos de diária, e cada um diz se vale para funcionários, para a
   diretoria ou para os dois.
-- **"A diária do diretor apareceu na conta errada."** Confira o departamento da
-  solicitação e o de-para em Diárias → Centros de custo.
+- **"A diária do diretor apareceu na conta errada."** Confira o
+  **Departamento que banca** da diária e o de-para em **Centros de custo**.
 - **"Não acho onde aprovar a diária do diretor."** A avaliação é da remessa:
-  botão **Remessas**, nesta aba, ou **Abrir a remessa para avaliar** na tela da
-  diária. Na lista, as diárias têm só **Ver**.
+  botão **Remessas**, nesta aba, ou o link da remessa na tela da diária.
+- **"A aba Diárias não aparece."** Ela só aparece para quem tem a permissão
+  **Diárias da diretoria**.
+- **"A CNH não aparece na ficha."** A pessoa não está em Veículos →
+  Condutores. Cadastre lá.
+- **"Mudei o telefone na ficha e mudou no filiado."** É o esperado: para quem
+  é filiado, a ficha e a filiação são o mesmo cadastro.
+- **"Não acho o ofício para vincular as liberações."** Só aparecem ofícios
+  **emitidos** e do seu alcance na área de Ofícios. Emita-o lá e volte.
+- **"O empregador está travado na liberação individual."** Escolha o diretor
+  primeiro. Se aparecer "Nenhum vínculo ativo", ligue o integrante a um
+  filiado com vínculo ativo.
+- **"Não consigo vincular o diretor à instância na página dela."** O vínculo
+  é lançado **dentro do mandato**, no cartão Instâncias; na página da
+  instância só se editam o nome e a descrição.
+- **"A ata não aparece."** Confira os filtros da lista e o mandato. Se o
+  título está como *(título sob sigilo)*, a ata está acima do seu nível.
+- **"Não vejo o botão Nova ata."** Você tem só **Atas de reunião —
+  consultar**.
 - **"Esta ata tem conteúdo acima do seu acesso às deliberações."** A ata ou
   alguma deliberação dela tem sigilo acima do seu nível: só quem alcança esse
   sigilo pode excluí-la.
-- **"O PDF desta ata está acima do seu acesso às deliberações."** Quem não lê o
-  PDF não pode trocá-lo. Peça a quem tem o nível do sigilo da ata.
+- **"O PDF desta ata está acima do seu acesso às deliberações."** Quem não lê
+  o PDF não pode trocá-lo. Peça a quem tem o nível do sigilo da ata.
 - **"O número da ata mudou."** Foi lançada uma ata mais antiga do mesmo tipo no
-  mesmo ano: a numeração segue a data da reunião e se ajusta sozinha.
+  mesmo ano: a numeração segue a data da reunião.
+- **"O responsável não aparece na lista da deliberação."** Só aparecem
+  usuários com acesso às deliberações. Para quem não é usuário, use **Ou
+  responsável fora do sistema**.
 
 <VejaTambem
   links={[
     {
       titulo: "Ofícios",
       href: "/painel/ajuda/ferramentas/oficios",
-      descricao: "Onde os integrantes assinam",
+      descricao: "Onde os integrantes assinam e as liberações são oficializadas",
+    },
+    {
+      titulo: "Diárias (Pessoal)",
+      href: "/painel/ajuda/pessoal/diarias",
+      descricao: "Tipos de diária, centros de custo e o mesmo fluxo de remessas",
+    },
+    {
+      titulo: "Usuários",
+      href: "/painel/ajuda/gestao/usuarios",
+      descricao: "Nova pessoa, cadastros repetidos e permissões",
     },
   ]}
 />

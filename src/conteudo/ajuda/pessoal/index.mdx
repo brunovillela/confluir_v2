@@ -1,7 +1,8 @@
 O módulo **Pessoal** concentra a rotina do departamento de recursos humanos:
-cadastro de funcionários, contracheques, controle de ponto, férias, carreira
+cadastro de funcionários, admissões e desligamentos, contracheques, controle de ponto, férias, carreira
 (anuênios e níveis), diárias, atestados, ASOs, treinamentos, reembolsos,
-informes de rendimentos e o movimento da folha enviado à contabilidade.
+plano de saúde, informes de rendimentos e o movimento da folha enviado à
+contabilidade.
 
 <RequerPermissao>Gestão de Pessoal</RequerPermissao>
 
@@ -11,7 +12,7 @@ só **Contracheques** enxerga Funcionários e Contracheques, mas não Férias):
 | Área | Abre para |
 |---|---|
 | Funcionários e Contracheques | Gestão de pessoal ou Contracheques (a configuração dos contracheques, os dados bancários e a carreira na ficha são só da Gestão) |
-| Controle de ponto, Férias, Atestados e ausências, Treinamentos, Atribuições e SST | Só Gestão de pessoal |
+| Admissões e desligamentos, Controle de ponto, Férias, Atestados e ausências, Treinamentos, Atribuições e SST, Plano de saúde | Só Gestão de pessoal |
 | Anuênios | Gestão de pessoal ou Anuênios |
 | Níveis salariais | Gestão de pessoal ou Níveis salariais (o reajuste é só da Gestão) |
 | Diárias | Gestão de pessoal ou Diárias |
@@ -19,28 +20,44 @@ só **Contracheques** enxerga Funcionários e Contracheques, mas não Férias):
 | ASO | Gestão de pessoal ou ASO |
 | Faltas justificadas | Gestão de pessoal ou Faltas justificadas |
 | Informes de rendimentos | Gestão de pessoal ou Informes de rendimentos |
-| Movimento da folha | Só as duas permissões de Movimento da folha: Gestão de pessoal sozinha não abre |
+| Movimento da folha | Só as duas permissões de Movimento da folha (consultar ou conferir e enviar): Gestão de pessoal sozinha não abre a tela |
 
 ## A tela inicial do Pessoal
 
-Ao entrar em **Pessoal**, você vê duas seções:
+Ao entrar em **Pessoal**, você vê duas seções: **Precisa de atenção** (só
+quando há pendência) e **Áreas**.
 
 <PassoAPasso>
+  <Passo titulo="Precisa de atenção">
+    Os alertas de pendência. Cada alerta leva direto à área correspondente e só
+    aparece quando há pendência **e** você tem permissão naquela área (tabela
+    abaixo).
+  </Passo>
   <Passo titulo="Áreas">
     Um cartão por área do departamento, cada um com o indicador mais útil (ex.:
     remessas abertas, funcionários ativos). Clique para entrar.
   </Passo>
-  <Passo titulo="Precisa de atenção">
-    Abaixo dos cartões, os alertas acionáveis: remessas de diárias e reembolsos
-    aguardando avaliação, reembolsos a lançar no contracheque, gozos de férias a
-    autorizar, períodos de férias perto do fim do concessivo, anuênios e níveis
-    que avançam em 30 dias, ASOs a vencer, certificados vencidos, ausências do
-    dia, treinamentos exigidos pendentes, atividades sem avaliação SST e
-    funcionários ativos sem jornada vinculada. Cada
-    alerta leva direto à área correspondente. Só aparece quando há pendência
-    **e** você tem permissão naquela área.
-  </Passo>
 </PassoAPasso>
+
+| Alerta | Leva a |
+|---|---|
+| Remessas de diárias aguardando avaliação | Diárias → Remessas |
+| Reembolsos do ACT aguardando avaliação; reembolsos aprovados a lançar no contracheque | Reembolsos do ACT |
+| Gozos de férias aguardando autorização | Férias |
+| Períodos de férias em aberto a 120 dias ou menos do fim do concessivo | Férias, aba Períodos filtrada |
+| Anuênios que avançam e níveis com avanço previsto nos próximos 30 dias | Anuênios; Níveis salariais |
+| ASOs vigentes vencidos ou vencendo em 90 dias | ASOs |
+| Certificados de treinamento vencidos | Treinamentos |
+| Funcionários ausentes hoje | Atestados e ausências, aba Ausências |
+| Funcionários ativos sem jornada vinculada | Atribuições → Jornadas |
+| Plano de saúde: reajuste anual sem a tabela nova; beneficiários com alerta no mês; beneficiários que mudam de faixa etária no mês que vem | Plano de saúde → conferência do mês |
+| Treinamentos exigidos pendentes na matriz | Atribuições → Matriz |
+| Contratos de experiência terminando; roteiros de admissão ou desligamento abertos | Admissões e desligamentos |
+| Atividades sem avaliação SST ou com avaliação vencida | Atribuições → Atividades |
+
+Os alertas de ASO, férias e carreira contam só funcionários **ativos**. Pedidos de faltas justificadas
+aguardando aparecem no indicador do cartão **Faltas justificadas** e na caixa
+de entrada, não nesta lista.
 
 <Print src="pessoal/painel-visao-geral.png" alt="Tela inicial do módulo Pessoal, com a grade de cartões de áreas no topo e, abaixo, a seção 'Precisa de atenção' com os alertas." legenda="Painel do Pessoal: as áreas do departamento e as pendências em destaque." />
 
@@ -118,6 +135,11 @@ o manual do [Controle de ponto](/painel/ajuda/pessoal/ponto), em Uso fora do exp
       titulo: "Funcionários",
       href: "/painel/ajuda/pessoal/funcionarios",
       descricao: "Cadastro, vínculos e perfil completo",
+    },
+    {
+      titulo: "Admissões e desligamentos",
+      href: "/painel/ajuda/pessoal/roteiros",
+      descricao: "Admitir, desligar e o roteiro de cada um",
     },
     {
       titulo: "Contracheques",

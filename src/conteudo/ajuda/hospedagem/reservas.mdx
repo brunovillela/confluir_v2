@@ -5,101 +5,232 @@ hóspede. Este artigo trata do convênio de **pagamento por uso**; no outro tipo
 
 <RequerPermissao>Hospedagens</RequerPermissao>
 
+## Quem faz o quê
+
+| Permissão (Gestão → Usuários) | Cupons | Reservas (serviços) |
+|---|---|---|
+| **Hospedagens** | Consulta | Consulta |
+| **Hospedagens — editar** | Emite e cancela | Cria, vincula, desvincula, marca comparecimento, finaliza |
+| **Hospedagens — gestão** | Emite e cancela | Tudo, mais remanejar e cancelar reservas garantidas no Mapa |
+| **Filiados** (área Filiação) | Consulta | — |
+| **Gestão da filiação** (área Filiação) | Emite e cancela | — |
+
+Quem chega pela Filiação, sem permissão de Hospedagem, abre **Cupons de
+hospedagem** direto (o botão de voltar leva a **Filiados**) e não vê o resto do
+módulo.
+
 ## Do cupom à hospedagem
 
 <PassoAPasso>
   <Passo titulo="Cupom">
     O filiado solicita o cupom pelo portal (ou o sindicato emite), escolhendo o
-    hotel e a data. O cupom fica **aguardando** reserva.
+    hotel e a data. O cupom fica **Aguardando reserva**.
   </Passo>
   <Passo titulo="Reserva">
-    O hotel vê o cupom em "aguardando reserva", informa check-in e check-out e
-    **efetiva a reserva** — o cupom passa a **Reservado** e a **tarifa** aparece.
-    Quem tem **Hospedagens — editar** também pode fazer isso no painel.
+    O hotel vê o cupom na fila dele, informa check-in e check-out e **efetiva a
+    reserva**: o cupom passa a **Reservado**, recebe a tarifa e o filiado é
+    avisado. Quem tem **Hospedagens — editar** também pode fazer isso no painel.
   </Passo>
   <Passo titulo="Comparecimento">
     Na chegada, marca-se **Compareceu** para cada hóspede. Só então a reserva fica
     **faturável**.
   </Passo>
   <Passo titulo="Encerramento">
-    O hotel anexa o relatório (quando pedido) e **finaliza** a reserva.
+    O hotel anexa o relatório (quando pedido), **finaliza** a reserva e emite a
+    fatura.
   </Passo>
 </PassoAPasso>
+
+## Situações do cupom
+
+| Situação | Quando |
+|---|---|
+| **Aguardando reserva** | Emitido, ainda sem reserva. É o único momento em que o filiado cancela pelo portal. |
+| **Reservado** | Vinculado a uma reserva (serviço). Volta a Aguardando se for desvinculado. |
+| **Cancelado** | Cancelado pela equipe, pelo filiado ou, na garantida, pela reserva cancelada. Não volta. |
+
+O selo **Emergencial (hotel)** marca o cupom feito pelo próprio hotel; passe o
+mouse sobre ele para ler o motivo.
 
 ## Emitir um cupom pelo painel
 
 <RequerPermissao>Hospedagens — editar</RequerPermissao>
 
-Em Hospedagem → **Cupons → Novo cupom**, escolha o **filiado**, o **Hotel** e o
-**Check-in previsto**. **Sexo** e **Aceita quarto coletivo** são opcionais. O filiado
-precisa estar com a condição **Ativo**, o hotel precisa estar ativo e com contrato
-vigente, o check-in precisa caber na vigência, e valem as condições da hospedagem.
+<PassoAPasso>
+  <Passo titulo="Abrir o formulário">
+    Em **Hospedagem → Cupons**, clique em **Novo cupom**.
+  </Passo>
+  <Passo titulo="Escolher o filiado">
+    No cartão **Filiado**, busque por nome ou CPF e escolha a pessoa. O subsídio
+    é só para filiados com condição **Ativo**.
+  </Passo>
+  <Passo titulo="Dados do cupom">
+    Escolha o **Hotel** e o **Check-in previsto**. Os hotéis de demanda garantida
+    aparecem com "— demanda garantida" no nome; com um deles, o formulário muda
+    (veja abaixo).
+  </Passo>
+  <Passo titulo="Emitir cupom">
+    Clique em **Emitir cupom**. A tela volta para a lista com "Cupom emitido com
+    sucesso." e o cupom aparece em **Aguardando reserva** para o hotel.
+  </Passo>
+</PassoAPasso>
 
-A lista de Cupons filtra por nome ou CPF, hotel e situação (**Aguardando reserva**,
-**Reservados** e **Cancelados**). O selo **Emergencial (hotel)** marca os cupons feitos
-pelo próprio hotel.
+| Campo | Obrigatório | Para que serve |
+|---|---|---|
+| **Hotel** | Sim | Hotel ativo e com contrato vigente. |
+| **Check-in previsto** | Sim | Precisa caber na vigência do contrato do hotel. |
+| **Sexo (para composição dos quartos)** | Não | Usado para montar quarto coletivo: Masculino, Feminino, Outro ou Não informado. |
+| **Aceita quarto coletivo** | Não | Marque se a pessoa aceita dividir o quarto. Sem a marcação, ela só entra em quarto individual. |
 
-**Cancelar** um cupom pede confirmação e não pode ser desfeito. Se o check-in ainda não
-passou, o filiado é avisado.
+Com hotel de **demanda garantida**, o campo vira **Check-in**, aparece o
+**Check-out**, o sexo usado é o do cadastro e o botão passa a ser **Reservar**: a
+emissão já é a reserva, e a tela abre o **Mapa de hóspedes** na noite do
+check-in. Veja [Demanda garantida](/painel/ajuda/hospedagem/demanda-garantida).
 
-<Aviso tipo="atencao" titulo="Cupom já reservado: desvincule antes de cancelar">
-  No pagamento por uso, cancelar um cupom que já está numa reserva só o marca como
-  cancelado: ele continua na reserva, conta como hóspede e entra na fatura. Abra a
-  reserva, use **Desvincular** e só então cancele o cupom.
+### Mensagens que barram a emissão
+
+| Mensagem | O que fazer |
+|---|---|
+| "O subsídio de hospedagem é para filiados com condição “Ativo” — confira a situação do cadastro." | Regularize a filiação antes. |
+| "Este hotel está inativo e não recebe novos cupons." | Escolha outro hotel ou reative o hotel. |
+| "Este hotel não tem contrato vinculado — vincule um contrato antes de emitir cupons." | Edite o hotel e escolha o contrato. |
+| "O contrato deste hotel não está vigente — cupons indisponíveis." | Renove a vigência do contrato em Aquisição → Contratos. |
+| "O check-in deve ser até o fim da vigência do contrato (…)." | Escolha data dentro da vigência. |
+| "Este filiado não atende às condições da hospedagem: …" | O resto da frase diz qual condição falhou (fonte pagadora, regime, lista, limite de cupons). |
+
+## Lista de Cupons
+
+A lista mostra **Filiado**, **CPF**, **Hotel**, **Check-in**, **Compareceu** e
+**Situação**, 30 por página. Filtre por **Nome ou CPF do filiado**, por hotel e
+por situação (**Aguardando reserva**, **Reservados**, **Cancelados**) e clique em
+**Filtrar**. A lista traz também as reservas de demanda garantida, com
+**Reenviar e-mail** e **Copiar link**.
+
+## Cancelar um cupom
+
+Na linha do cupom, clique em **Cancelar** e confirme ("Cancelar este cupom? A
+ação não pode ser desfeita."). Se o check-in ainda não passou, o filiado recebe
+aviso no sino e por e-mail de que o cupom foi cancelado pelo sindicato.
+
+<Aviso tipo="perigo" titulo="Cupom já reservado: desvincule antes de cancelar">
+  No pagamento por uso, cancelar um cupom que já está numa reserva **só o marca
+  como cancelado**: ele continua na reserva, conta como hóspede, aparece como
+  comparecido se foi marcado e **entra na fatura**. Primeiro abra a reserva e use
+  **Desvincular**; só então cancele o cupom.
 </Aviso>
 
 ## A reserva pelo painel
 
 <RequerPermissao>Hospedagens — editar</RequerPermissao>
 
-Em Hospedagem → **Reservas (serviços) → Nova reserva**, escolha o **Hotel**, o
-**Check-in**, o **Check-out** e os cupons dos hóspedes. A lista filtra por hotel e por
-**Abertas** ou **Finalizadas**. Na página da reserva, dá para:
+Normalmente quem efetiva a reserva é o hotel. Faça pelo painel só quando o hotel
+pedir ajuda.
 
-- marcar **Compareceu** em cada hóspede, ou **Desfazer comparecimento**;
-- **Desvincular** um cupom, que volta a aguardar reserva, ou **Vincular cupom**;
-- finalizar a reserva, com confirmação. A reserva finalizada não recebe cupons até ser
-  reaberta.
+<PassoAPasso>
+  <Passo titulo="Nova reserva">
+    Em **Hospedagem → Reservas (serviços)**, clique em **Nova reserva**.
+  </Passo>
+  <Passo titulo="Dados da reserva">
+    Escolha o **Hotel**, o **Check-in** e o **Check-out** (depois do check-in).
+    Marque **Quarto coletivo** se dois ou mais hóspedes vão dividir o quarto.
+  </Passo>
+  <Passo titulo="Hóspedes (cupons da reserva)">
+    Marque os cupons do hotel que estão aguardando. Com **Quarto coletivo**
+    marcado, ficam bloqueados os cupons de quem não aceitou dividir. O rodapé
+    mostra as tarifas do hotel e a tarifa que será aplicada para a quantidade
+    escolhida.
+  </Passo>
+  <Passo titulo="Efetivar reserva">
+    Clique em **Efetivar reserva**. O botão fica desligado se não há tarifa para
+    aquela quantidade de pessoas. A reserva ganha um código e abre com "Reserva
+    criada com sucesso.".
+  </Passo>
+</PassoAPasso>
 
-<Aviso tipo="atencao" titulo="Reserva já faturada: não mexa">
-  **Desfazer comparecimento**, **Desvincular** e **Reabrir** continuam disponíveis
-  depois que a reserva entra numa fatura, e mudam o valor de uma reserva já
-  cobrada (desvincular recalcula a tarifa). Antes de alterar, confira em
-  [Faturamento](/painel/ajuda/hospedagem/faturamento) se a reserva já foi faturada.
+### A página da reserva
+
+O topo mostra **Hóspedes (cupons)**, **Compareceram**, **Quarto** (Individual ou
+Coletivo), **Tarifa aplicada** e **Criada em**. Em **Hóspedes da reserva**, cada
+linha tem:
+
+- **Compareceu** / **Desfazer comparecimento**: alterna o comparecimento.
+- **Desvincular** (pede confirmação): o cupom volta a **Aguardando reserva**, a
+  tarifa da reserva é recalculada para a nova quantidade e o filiado é avisado de
+  que a reserva foi desfeita (se o check-in não passou).
+- **Vincular cupom**: escolha um cupom aguardando do mesmo hotel e clique em
+  **Vincular**.
+
+**Finalizar reserva** pede confirmação ("Finalizar esta reserva? Cupons não
+poderão mais ser vinculados."). **Reabrir reserva** desfaz.
+
+<Aviso tipo="atencao" titulo="Desvincular pode zerar o custo">
+  A tarifa é sempre a da quantidade **efetiva** de hóspedes. Se você desvincular
+  e não houver tarifa cadastrada para a nova quantidade, a reserva fica **sem
+  custo** e sai da lista de faturáveis. Cadastre a tarifa na ficha do hotel.
+</Aviso>
+
+<Aviso tipo="perigo" titulo="Reserva já faturada: não mexa">
+  **Desfazer comparecimento**, **Desvincular** e **Reabrir reserva** continuam
+  disponíveis depois que a reserva entra numa fatura. Eles mudam a reserva, mas
+  não mudam a fatura nem a ordem já geradas. Confira a coluna **Fatura** na lista
+  de reservas antes de alterar.
+</Aviso>
+
+### Lista de reservas
+
+Mostra **Código**, **Hotel**, **Check-in**, **Check-out**, **Hóspedes**,
+**Fatura** (código ou "Não faturado") e **Situação**. Filtre por hotel e por
+**Abertas** ou **Finalizadas**. O triângulo ⚠ ao lado do código indica reserva
+com check-out passado e **sem relatório** do hotel.
+
+<Aviso tipo="nota" titulo="O relatório do hotel não aparece no painel">
+  A página da reserva no painel não mostra o relatório/extrato enviado pelo
+  hotel. Para conferi-lo, abra a ficha do hotel, clique em **Visualizar área** e
+  abra a reserva do lado do hotel.
 </Aviso>
 
 ## Tarifa e quarto coletivo
 
-A **tarifa** vem do acordo com o hotel, por quantidade de pessoas no quarto: o custo
-por filiado e o custo da entidade. Sem tarifa para aquela quantidade de pessoas, a
-reserva é recusada. O **quarto coletivo** vale quando dois ou mais hóspedes aceitam
-dividir o quarto. Um quarto dividido só recebe pessoas do mesmo sexo que aceitaram
-dividir.
+A **tarifa** vem da ficha do hotel, por quantidade de pessoas no quarto: o
+**Custo por filiado** (a parte que o hóspede paga ao hotel na entrada) e o
+**Custo da entidade** (o que o hotel fatura ao sindicato pela reserva). Sem tarifa
+para aquela quantidade, a reserva é recusada. Num quarto dividido só entram
+pessoas do mesmo sexo que aceitaram dividir, e quem já está no quarto também
+precisa ter aceitado.
 
 <Print src="hospedagem/reserva.png" alt="Reserva de hospedagem com hotel, período, hóspede, cupom e a tarifa aplicada." legenda="Uma reserva de hospedagem, com tarifa e cupom." />
 
 ## Reserva garantida: reenviar a confirmação
 
 Nos hotéis de **demanda garantida**, a reserva já nasce confirmada e o filiado
-recebe o e-mail **Reserva confirmada**, com o link direto da reserva — abre sem
-senha e mostra o **QR Code** que o hotel lê na recepção. Em **Hospedagem →
-Cupons**, cada reserva garantida ativa tem **Reenviar e-mail** e **Copiar link**,
-para mandar de novo ou por WhatsApp quando o e-mail não chegou.
+recebe o e-mail **Reserva confirmada**, com o link direto da reserva. Em
+**Hospedagem → Cupons**, cada reserva garantida ativa tem **Reenviar e-mail** (a
+tela mostra "E-mail reenviado para …") e **Copiar link**, para mandar por
+WhatsApp. Sem e-mail no cadastro, a tela avisa: "O filiado não tem e-mail no
+cadastro — copie o link e envie por outro meio."
 
 ## Erros comuns
 
 - **"O cupom está aguardando há dias."** Falta efetivar a reserva. Contate o hotel
-  ou, se for o caso, efetive em **Reservas (serviços)**.
+  ou efetive em **Reservas (serviços)**.
 - **"A reserva não vai para o faturamento."** Falta o **comparecimento**, a reserva
-  **não tem custo** definido ou o hotel exige relatório e ele não foi anexado.
+  **não tem custo** (sem tarifa para aquela quantidade) ou o hotel exige relatório
+  e ele não foi anexado.
 - **"O filiado quer cancelar depois de reservado."** Pelo portal, o filiado só
-  cancela enquanto o cupom está **aguardando**; depois de reservado, o ajuste é
-  feito com a entidade ou o hotel.
-- **"Não há tarifa acordada para N pessoas por quarto."** Cadastre a tarifa dessa
-  quantidade na ficha do hotel.
-- **"O cupom não aparece para vincular."** O cupom precisa ser daquele hotel e estar
-  aguardando. Num quarto ocupado, só entra quem aceitou dividir, do mesmo sexo, e o
-  hóspede que já está no quarto também precisa ter aceitado.
+  cancela enquanto o cupom está **aguardando**. Depois, desvincule na reserva e
+  cancele o cupom.
+- **"Não há tarifa acordada para N pessoas por quarto neste hotel — confira as
+  tarifas cadastradas."** Cadastre a tarifa dessa quantidade na ficha do hotel.
+- **"Um ou mais cupons selecionados já foram reservados, cancelados ou são de
+  outro hotel — recarregue a página e tente de novo."** O hotel efetivou ao mesmo
+  tempo. Recarregue.
+- **"A reserva está finalizada — reabra antes de vincular cupons."** Clique em
+  **Reabrir reserva**.
+- **"Este cupom não aceitou quarto coletivo — só entra num quarto sozinho."** ou
+  **"Quarto dividido só com hóspedes do mesmo sexo."** O cupom não combina com
+  quem já está no quarto.
+- **"Quarto coletivo precisa de pelo menos dois hóspedes."** Desmarque **Quarto
+  coletivo** ou escolha mais cupons.
 
 <VejaTambem
   links={[

@@ -6,6 +6,15 @@ em planilha (CSV).
 
 <RequerPermissao>Etiquetas para os Correios (ou Gestão da filiação)</RequerPermissao>
 
+**Onde fica:** há dois caminhos para a mesma tela.
+
+- **Comunicação → Etiquetas para os Correios**, para quem tem a permissão
+  **Etiquetas para os Correios**.
+- **Filiados → Relatórios → Etiquetas para os Correios**, para quem tem só
+  **Gestão da filiação**. Essa permissão abre as etiquetas, mas não abre o
+  módulo Comunicação: por isso o cartão fica também nos relatórios de
+  filiados.
+
 ## Como funciona
 
 - Os endereços vêm do **cadastro do filiado** — corrigir um endereço é no
@@ -67,9 +76,18 @@ comportam um endereço e não estão na lista.
     escolha CEP, nome ou UF e cidade. Clique em <strong>Aplicar</strong>.
   </Passo>
   <Passo titulo="Escolha o modelo">
-    Selecione o código da caixa da Pimaco. Opcionais: tudo em maiúsculas,
-    matrícula sindical no canto da etiqueta e começar numa posição que não seja
-    a primeira (para aproveitar uma folha já usada).
+    No cartão <strong>Etiqueta</strong>, selecione em <strong>Modelo
+    Pimaco</strong> o código da caixa. Opcionais: <strong>Tudo em
+    maiúsculas</strong>, <strong>Matrícula sindical no canto</strong> e
+    <strong> Começar na etiqueta nº</strong> (para aproveitar uma folha já
+    usada: conta da esquerda para a direita, de cima para baixo). Clique em
+    <strong> Aplicar</strong> de novo depois de mudar.
+  </Passo>
+  <Passo titulo="Confira o resumo e a prévia">
+    O cartão de resultado mostra "N etiqueta(s) · N folha(s) da Pimaco",
+    quantos cadastros estão no recorte, quantos CPFs repetidos viraram uma
+    etiqueta só e quantos ficaram de fora sem endereço completo. A prévia
+    mostra a folha como vai sair.
   </Passo>
   <Passo titulo="Faça a folha de teste">
     Na primeira vez com cada impressora, baixe a <strong>folha de teste</strong>
@@ -77,7 +95,9 @@ comportam um endereço e não estão na lista.
     etiquetas contra a luz.
   </Passo>
   <Passo titulo="Baixe e imprima">
-    Baixe o PDF e imprima com o papel certo (Carta ou A4), escala
+    Em <strong>Baixar o PDF</strong>, clique no botão <strong>PDF — N
+    folha(s)</strong> (ou nos botões <strong>Lote 1</strong>,
+    <strong> Lote 2</strong>… quando o recorte é grande) e imprima com o papel certo (Carta ou A4), escala
     <strong>100% / tamanho real</strong> e &quot;ajustar à página&quot;
     desmarcado. Acima de 2.000 etiquetas, o PDF vem em <strong>lotes</strong> de
     folhas inteiras — um lote continua de onde o anterior parou.
@@ -96,10 +116,12 @@ comportam um endereço e não estão na lista.
 - **Ajuste → e ↓ (mm):** se na folha de teste o contorno cair deslocado por
   igual, meça quanto e informe — positivo move para a direita e para baixo. O
   ajuste vale para a folha de teste, as etiquetas e o remetente.
-- **Imprimir o contorno:** desenha a borda de cada etiqueta, útil para testar
+- **Limpar:** aparece depois de aplicar um filtro e volta ao recorte padrão.
+- **Imprimir o contorno das etiquetas:** desenha a borda de cada etiqueta, útil para testar
   em papel comum. Na folha de etiquetas, deixe desmarcado.
 - **Etiquetas de remetente:** folhas inteiras com o nome da entidade e o
-  endereço de uma sede, no mesmo modelo escolhido.
+  endereço de uma sede, no mesmo modelo escolhido. Escolha a **Sede**, o
+  número de **Folhas** (de 1 a 20) e clique em **PDF**.
 - **Lista em CSV:** o mesmo recorte e a mesma ordem, em planilha — para a lista
   de postagem dos Correios ou para uma gráfica que imprime direto no envelope.
 - **Nome ou CPF:** para reimprimir a etiqueta de uma pessoa só.
@@ -115,7 +137,10 @@ comportam um endereço e não estão na lista.
   CEP, logradouro, cidade ou UF no cadastro. Confira também a condição
   sindical marcada.
 - **"Não vejo a área."** Ela exige a permissão **Etiquetas para os Correios**
-  (ou Gestão da filiação) — peça em Gestão → Usuários e permissões.
+  (ou Gestão da filiação). Peça em Gestão → Usuários e permissões.
+- **"Tenho Gestão da filiação e não acho o módulo Comunicação."** Essa
+  permissão não abre a Comunicação. Entre por **Filiados → Relatórios →
+  Etiquetas para os Correios**.
 - **"Comprei a Avery 5160 / 5161."** A 5160 tem praticamente as medidas da
   6180, mas a 5161 e as seguintes **não** batem com as Pimaco equivalentes —
   prefira a Pimaco ou faça a folha de teste antes.

@@ -78,6 +78,35 @@ com o valor anterior, o novo, a fonte e quem mudou. Sem mudar a ficha, basta
 dizer o que foi feito (ex.: a lista da empresa é que está errada). O caso vai
 para **Tratadas**, e volta à fila se o mesmo eleitor tiver nova divergência.
 
+### Tratar um caso
+
+<PassoAPasso>
+  <Passo titulo="Escolha a ficha">
+    Se o CPF tem mais de uma ficha, escolha em **Ficha a atualizar**. Com uma só,
+    ela já vem escolhida.
+  </Passo>
+  <Passo titulo="Diga o que muda">
+    Marque **Usar na ficha o nome informado** e/ou **Usar na ficha o nascimento
+    informado**. Quando a fila sugere a correção, a caixa já vem marcada.
+    Deixe as duas desmarcadas para não mexer na ficha.
+  </Passo>
+  <Passo titulo="Diga de onde veio">
+    Em **Fonte (obrigatória para mudar a ficha)**, escolha a origem do dado. No
+    campo de observação, conte o que foi feito (ex.: "liguei para o filiado e
+    conferi").
+  </Passo>
+  <Passo titulo="Grave">
+    Clique em **Registrar tratamento**. Aparece "Divergência tratada." e o caso vai para
+    **Tratadas**.
+  </Passo>
+</PassoAPasso>
+
+A tela recusa: "Diga de onde veio o dado (a fonte) para mudar a ficha.", "A lista
+da empresa não traz nascimento: escolha outra fonte para o nascimento.", "O nome
+declarado não confere com o da lista da empresa: escolha outra fonte.", "Escolha a
+ficha a atualizar.", "A ficha escolhida não é deste CPF." e "Esta divergência já
+foi tratada." (outra pessoa da equipe tratou antes: recarregue).
+
 ## O que conta como pendência
 
 **Filiados → Cadastros pendentes** mostra os filiados **ativos** (condição do
@@ -162,7 +191,7 @@ aberto (ou com vínculo sem fonte), vale a de Empregador. O padrão é tudo como
 pendência, exceto cargo e lotação em fundo de pensão, que ficam como normal, e
 vínculo encerrado sem motivo, que é apontamento em todas as categorias;
 uma categoria criada parte do padrão da categoria cujas regras ela segue.
-**Restaurar padrão** volta a aba aberta para esse padrão. Ao salvar, a saúde
+**Restaurar padrão de (categoria)** volta a aba aberta para esse padrão. Clique em **Salvar configuração** para gravar ("Configuração salva — a saúde dos cadastros já foi recalculada."); a saúde
 e a lista são recalculadas na hora.
 
 <Print src="filiados/saude-config.png" alt="Tela Configurar saúde dos cadastros: as abas Empregador, Fundo de pensão e Órgão público, cada uma com o número de pendências, e o botão Categorias de fonte; na aba Empregador, os cartões Cadastro do filiado e Vínculo em aberto com cada informação e os botões Pendência, Apontamento e Normal — Vínculo encerrado sem motivo marcado como Apontamento —, a legenda dos três níveis e os botões Salvar configuração e Restaurar padrão de Empregador." legenda="A configuração: uma aba por categoria de fonte e, em cada informação, pendência, apontamento ou normal." />
@@ -175,7 +204,18 @@ e a lista são recalculadas na hora.
 
 ## Como resolver
 
+**Onde fica:** Filiados → cartão **Saúde dos cadastros** → **Cadastros pendentes**.
+No alto, os botões **Possíveis duplicidades**, **Atualizar por lista** e
+**Configurar** (os três pedem Gestão da filiação). O campo **Nome ou CPF** busca na
+lista; o X (**Limpar**) volta à lista completa. A tabela mostra **Nome**, CPF,
+**Matrícula** e **Pendências**, 50 por página.
+
 <PassoAPasso>
+  <Passo titulo="Escolha o tipo">
+    Clique no cartão da pendência que quer resolver (por exemplo, **Vínculo
+    incompleto**): a lista fica só com ela. Resolver por tipo rende mais do que
+    pessoa por pessoa.
+  </Passo>
   <Passo titulo="Abra o cadastro ou o vínculo">
     Quando a única pendência é o vínculo, o botão **Abrir vínculo** vai direto à
     edição dele; nos demais casos, **Abrir cadastro** abre a ficha, onde o histórico de filiação marca com

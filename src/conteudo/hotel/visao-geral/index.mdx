@@ -2,11 +2,29 @@ A **área do hotel** é onde o hotel parceiro registra as hospedagens dos filiad
 acompanha as reservas e emite as faturas para o sindicato. Você só enxerga os
 dados do **seu** hotel.
 
-<Aviso tipo="nota" titulo="O acesso é criado pelo sindicato">
-  A conta do hotel é criada pelo sindicato, que envia um convite por e-mail.
-  Você entra com e-mail e senha; se esquecer a senha, use "Recuperar senha" na
-  tela de entrada.
-</Aviso>
+## Como entrar
+
+A área fica no endereço do sistema do sindicato seguido de **/hotel**. A conta é
+criada pelo sindicato, que envia um convite por e-mail para você criar a senha.
+
+<PassoAPasso>
+  <Passo titulo="Entrar">
+    Na tela **Área do hotel parceiro**, aba **Entrar**, informe **Email** e
+    **Senha** e clique em **Entrar**.
+  </Passo>
+  <Passo titulo="Esqueceu a senha ou não criou ainda">
+    Abra a aba **Recuperar senha**, informe o **Email** e clique em **Enviar link
+    de redefinição**. A tela responde "Se o email estiver cadastrado, você
+    receberá um link para redefinir a senha." Abra o link do e-mail e crie a
+    senha. Se não chegar, peça ao sindicato para reenviar o convite ou mandar o
+    link por WhatsApp.
+  </Passo>
+</PassoAPasso>
+
+Mensagens da entrada: "Email ou senha incorretos…" (confira a senha ou use
+**Recuperar senha**; a mensagem fala em "Esqueci minha senha", que é a mesma
+aba) e "Esta conta não está vinculada a um hotel parceiro. Fale com o
+sindicato." (o acesso foi desativado ou o e-mail é outro).
 
 ## Como se orientar
 
@@ -17,58 +35,61 @@ vem distribuído pelo sindicato (veja
 [Hóspedes por quarto e Recepção](/hotel/ajuda/recepcao)). As demais abas valem
 para os dois:
 
-<PassoAPasso>
-  <Passo titulo="Início">
-    Os números do dia e o que precisa da sua atenção — sem listas longas.
-  </Passo>
-  <Passo titulo="Cupons e Reservas">
-    As duas filas do convênio por uso, cada uma com busca, filtro por data,
-    ordenação e a quantidade de linhas por página.
-  </Passo>
-  <Passo titulo="Cupom emergencial">
-    Reserva na hora, só para hoje, para o hóspede que chegou sem cupom e não
-    conseguiu pedir pelo portal.
-  </Passo>
-  <Passo titulo="Avaliações">
-    O que os hóspedes acharam da estadia — notas anônimas, etiquetas,
-    comentários e indicadores.
-  </Passo>
-  <Passo titulo="Faturamento">
-    Emitir e acompanhar as faturas das hospedagens.
-  </Passo>
-  <Passo titulo="Dados bancários">
-    As contas em que você recebe os pagamentos.
-  </Passo>
-  <Passo titulo="Acordo e orientações">
-    A vigência do acordo, **as tarifas acordadas** e as dúvidas frequentes.
-  </Passo>
-</PassoAPasso>
+| Aba | Para que serve |
+|---|---|
+| **Início** | Os números do dia e o que precisa da sua atenção. |
+| **Cupons** (por uso) | A fila de cupons aguardando reserva. |
+| **Reservas** (por uso) | Registrar reservas, comparecimento e relatório. |
+| **Hóspedes por quarto** (garantida) | A lista da noite e o número do quarto. |
+| **Recepção** (garantida) | Leitura do QR Code e entrada do hóspede. |
+| **Cupom emergencial** | Reserva na hora, só para hoje, para quem chegou sem cupom. |
+| **Avaliações** | Notas anônimas, etiquetas, comentários e indicadores. |
+| **Faturamento** | Emitir e acompanhar as faturas. |
+| **Dados bancários** | As contas em que você recebe. |
+| **Acordo e orientações** | A vigência, as tarifas acordadas e as dúvidas frequentes. |
+| **Ajuda** | Este manual. |
+
+<Aviso tipo="nota" titulo="Cada pessoa vê as áreas liberadas para ela">
+  O sindicato define, por pessoa, que áreas ela acessa e se pode só consultar
+  (**Ver**) ou também registrar (**Editar**). A área sem acesso some do menu; se
+  você abrir o endereço dela, volta ao Início com o aviso "Você não tem acesso a
+  …". Com só consulta, ao tentar gravar aparece "Seu acesso a … não permite esta
+  ação. Peça ao sindicato para ajustar suas permissões.".
+</Aviso>
 
 ## A tela inicial
 
-O **Início** é curto de propósito: os grandes números (cupons aguardando,
-reservas abertas, hóspedes de hoje e chegadas de hoje) e o cartão **Precisa da
-sua atenção**, que junta o que está entre a hospedagem e o pagamento — reservas
-encerradas sem o relatório assinado e reservas com comparecimento ainda não
-faturadas. Cada número leva à aba correspondente. No convênio por uso, o botão
-**Registrar reserva** também fica aqui.
+O **Início** é curto de propósito. No **pagamento por uso**, mostra:
+
+| Número | O que conta | Ao clicar |
+|---|---|---|
+| **Cupons aguardando reserva** | Cupons à espera da sua confirmação | Abre Cupons |
+| **Reservas abertas** | Reservas com check-out de hoje em diante | Abre Reservas |
+| **Hóspedes hoje** | Hóspedes hospedados pelo convênio nesta data | (sem link) |
+| **Chegadas de hoje** | Reservas com check-in hoje | Abre Reservas |
+
+O botão **Registrar reserva** também fica aqui. O cartão **Precisa da sua
+atenção** aparece quando há reservas encerradas sem o relatório assinado (com o
+link de cada uma e "ver todas") ou reservas com comparecimento e sem fatura (com
+o botão **Emitir fatura**).
+
+<Aviso tipo="nota" titulo="Demanda garantida: os números ficam em zero">
+  No convênio de **demanda garantida**, os números **Reservas abertas**,
+  **Hóspedes hoje** e **Chegadas de hoje** do Início não contam as suas reservas
+  e ficam em zero. Use **Hóspedes por quarto** para ver a noite e **Recepção**
+  para as chegadas.
+</Aviso>
 
 <Print src="hotel/inicio.png" alt="Tela inicial da área do hotel: quatro indicadores (cupons aguardando, reservas abertas, hóspedes hoje e chegadas de hoje) e o cartão Precisa da sua atenção com as reservas sem relatório e as prontas para faturar." legenda="Início: os números do dia e as pendências que travam o pagamento." />
-
-<Aviso tipo="nota" titulo="Cada pessoa vê as áreas liberadas para ela">
-  O sindicato define, por pessoa, que áreas do hotel ela acessa e se pode só
-  consultar ou também registrar. Se faltar uma área no seu menu, ou aparecer o
-  aviso de "acesso de consulta", peça ao sindicato.
-</Aviso>
 
 ## Cupons e Reservas
 
 Nas duas abas a mecânica é a mesma: **busca** (nome do hóspede nos cupons,
-código nas reservas), **período de check-in**, **ordenação clicando no título da
-coluna** — clicar de novo inverte — e a **quantidade de linhas por página** no
-rodapé. As reservas têm ainda o filtro de situação: abertas, finalizadas, sem
-relatório e não faturadas. Um triângulo de alerta ⚠ ao lado de uma reserva
-significa que o check-out já passou e falta enviar o relatório.
+código nas reservas), **Check-in de** … **até**, **ordenação clicando no título
+da coluna** (clicar de novo inverte) e a **quantidade de linhas por página** no
+rodapé. As reservas têm ainda o filtro de situação: **Abertas**,
+**Finalizadas**, **Sem relatório** e **Não faturadas**. O triângulo ⚠ ao lado de
+uma reserva significa que o check-out já passou e falta enviar o relatório.
 
 <Print src="hotel/cupons.png" alt="Aba Cupons com o filtro por hóspede e período, e a tabela com hóspede, check-in previsto, sexo, quarto coletivo e data de emissão." legenda="Cupons: a fila de quem espera reserva, com filtro e ordenação." />
 
@@ -77,7 +98,7 @@ significa que o check-out já passou e falta enviar o relatório.
 ## Quando o sindicato ajuda pelo telefone
 
 Para orientar melhor, o pessoal do sindicato consegue **abrir esta área do jeito
-que você a vê**, em modo de **somente leitura** — nada é salvo por ele, e todo
+que você a vê**, em modo de **somente leitura**: nada é salvo por ele, e todo
 lançamento continua sendo seu. Enquanto isso, a tela dele mostra uma tarja
 avisando que é visualização.
 

@@ -1,120 +1,257 @@
-A **Mala direta** manda uma mensagem por **e-mail** a um recorte de filiados —
-um convite, um aviso, uma campanha —, com os mesmos filtros dos relatórios de
-filiados. A mensagem pode sair na hora ou ser **agendada**, e a lista de
-destinatários ganha o botão do **WhatsApp** com o texto pronto. Todo e-mail
-leva o link para a pessoa **se descadastrar**, e quem se descadastrou não
-recebe.
+A **Mala direta** manda uma mensagem por **e-mail** a um recorte de filiados (um
+convite, um aviso, uma campanha), com os mesmos filtros dos relatórios de
+filiados. A mensagem sai na hora ou é **agendada**, e a lista de destinatários
+ganha o botão do **WhatsApp** com o texto pronto. Todo e-mail leva o link para a
+pessoa **se descadastrar**, e quem se descadastrou não recebe.
 
 <RequerPermissao>Mensagens aos filiados (aniversariantes e mala direta)</RequerPermissao>
+
+**Onde fica:** **Comunicação → Mala direta**. A lista mostra cada mensagem com o
+**nome interno** e o assunto, a **Situação** (com a data do agendamento ou do
+envio), os **E-mails enviados** ("120 de 135", com as falhas e o que ainda está
+na fila) e quem criou. Clique no nome para abrir.
 
 ## Escrever a mensagem
 
 <PassoAPasso>
   <Passo titulo="Nova mensagem">
-    Em **Comunicação › Mala direta**, clique em **Nova mensagem**. Ela nasce
-    como **rascunho** — nada sai antes de você mandar.
+    Clique em **Nova mensagem**. A mensagem nasce como **Rascunho** e abre o
+    formulário. Nada sai antes de você clicar em **Enviar agora** ou
+    **Agendar**.
   </Passo>
   <Passo titulo="O texto">
-    Dê um **nome interno** (só a equipe vê), o **assunto** e o **texto do
-    e-mail**. O editor é o mesmo dos ofícios: negrito, itálico, listas,
-    alinhamento, títulos e links. Use `{primeiro_nome}`, `{nome}` e
-    `{entidade}` — cada pessoa recebe com o próprio nome.
+    Preencha o cartão **Mensagem**: o **Nome interno**, o **Assunto do e-mail**
+    e o **Texto do e-mail**. O editor é o mesmo dos ofícios, com negrito,
+    itálico, listas, alinhamento, títulos e links. Use as variáveis da tabela
+    abaixo para cada pessoa receber com o próprio nome.
   </Passo>
   <Passo titulo="O WhatsApp (opcional)">
-    Com um **texto do WhatsApp**, a lista de destinatários mostra, ao lado de
-    cada nome com celular, o botão que abre a conversa com a mensagem pronta.
-    Sem texto, a mala direta é só por e-mail.
+    Escreva o **Texto do WhatsApp (opcional)** se quiser mandar também pelo
+    WhatsApp. Com ele, a lista de destinatários mostra, ao lado de cada nome com
+    celular, o botão que abre a conversa com a mensagem pronta. Sem ele, a mala
+    direta é só por e-mail.
   </Passo>
   <Passo titulo="Quem recebe">
-    Marque as **condições sindicais** e, se quiser, estreite por **fonte
-    pagadora**, **condição na fonte**, **forma de recebimento**,
-    **inadimplência**, **UF**, **cidade**, **lotação** e **idade**. Clique em
-    **Conferir destinatários** para ver quantas pessoas estão no recorte,
-    quantos e-mails vão sair e alguns nomes de exemplo.
+    No cartão **Quem recebe**, marque as **Condição sindical** desejadas e, se
+    quiser, estreite pelos outros filtros (tabela abaixo). Clique em
+    **Conferir destinatários**: o sistema grava o rascunho e mostra quantas
+    pessoas estão no recorte, quantos e-mails vão sair, quantos estão sem
+    e-mail, descadastrados ou repetidos, quantos têm celular para o WhatsApp e
+    alguns nomes de exemplo.
   </Passo>
   <Passo titulo="Teste">
-    **Enviar teste para mim** manda o e-mail, como está na tela, para o seu
-    próprio e-mail, com "[Teste]" no assunto. Confira o texto, a formatação e
-    os links antes de mandar para todos.
+    Clique em **Enviar teste para mim**. O e-mail sai, como está na tela, para o
+    e-mail do seu usuário, com "[Teste]" no início do assunto. Confira o texto,
+    a formatação e os links antes de mandar a todos. O link de descadastro do
+    teste é só ilustrativo.
+  </Passo>
+  <Passo titulo="Enviar ou agendar">
+    No cartão **Envio**, clique em **Enviar agora** (e depois em **Confirmar
+    envio**) ou escolha o dia e a hora e clique em **Agendar**. Veja a seção
+    seguinte.
   </Passo>
 </PassoAPasso>
 
-Todo botão grava o rascunho antes de fazer o que promete; **Salvar
-rascunho** só grava. Um rascunho que não vai mais sair pode ser apagado em
-**Excluir rascunho**.
+Todo botão do formulário grava o rascunho antes de fazer o que promete. **Salvar
+rascunho** só grava. Mexer em qualquer filtro depois de conferir apaga o
+resultado da conferência: clique em **Conferir destinatários** de novo.
+
+### Os campos do texto
+
+| Campo | Obrigatório | Para que serve |
+|---|---|---|
+| **Nome interno** | Não | Só a equipe vê. É como a mensagem aparece na lista (sem ele, "Sem título"). Ex.: "Convite para a assembleia de outubro". |
+| **Assunto do e-mail** | Sim, para testar e enviar | O assunto que o filiado vê na caixa de entrada. Aceita as variáveis. |
+| **Texto do e-mail** | Sim, para testar e enviar | O corpo. Sai com a identidade da entidade e, no fim, o link de descadastro. |
+| **Texto do WhatsApp (opcional)** | Não | Texto simples, sem formatação. Liga o botão do WhatsApp na lista. |
+
+As variáveis que funcionam no assunto, no texto do e-mail e no do WhatsApp:
+
+| Variável | Vira |
+|---|---|
+| `{primeiro_nome}` | o primeiro nome da pessoa ("Maria") |
+| `{nome}` | o nome completo, com as iniciais em maiúscula ("Maria da Silva") |
+| `{entidade}` | o nome da entidade |
+
+### Os filtros de "Quem recebe"
+
+| Filtro | Como funciona |
+|---|---|
+| **Condição sindical** | Caixas de marcar: Ativo, Inativo, Aguarda ficha assinada, Em processo de filiação coletiva, Filiação aguarda fonte, Filiação não informada à fonte, Desfiliação aguarda fonte, Desfiliação não informada à fonte e **Sem condição informada** (cadastros antigos sem a condição). Falecido e Excluído(a) do quadro associativo não aparecem: nunca recebem. Sem nenhuma marcada, vale só **Ativo**. |
+| **Fonte pagadora** | Uma fonte, ou **Todas**. |
+| **Condição na fonte** | Trabalhador(a) da ativa, Beneficiário(a) aposentado(a) ou Beneficiário(a) pensionista. |
+| **Forma de recebimento** | Consignado (desconto em folha), Pix, Boleto ou **Não informada**. |
+| **Inadimplência** | **Só inadimplentes** ou **Sem inadimplentes**. |
+| **UF** | Um estado do endereço. |
+| **Cidade contém** e **Lotação contém** | Texto livre; basta um pedaço do nome. |
+| **Idade de** / **até** | Números inteiros de 0 a 120. Preencha um só para "a partir de" ou "até". |
+
+Os filtros se somam: a pessoa precisa atender a todos os preenchidos.
+
+<Aviso tipo="nota" titulo="Mensagem preparada pela campanha de oposição">
+Na campanha de oposição, o botão **Preparar a mensagem aos filiados** cria a mala
+direta já pronta, como rascunho. Nesse caso, o cartão **Quem recebe** ganha o
+grupo **Fontes pagadoras (qualquer uma)**, com as fontes da campanha marcadas:
+recebe quem tem vínculo em qualquer uma delas. Desmarque uma fonte para tirá-la;
+desmarcar todas tira esse filtro (e vale de novo só o que estiver nos outros
+campos). Confira o recorte e o texto antes de enviar, como em qualquer mala
+direta.
+</Aviso>
+
+<Aviso tipo="atencao" titulo="Uma mensagem por pessoa">
+Cadastros repetidos do mesmo CPF viram um destinatário só. O e-mail é o pessoal
+da ficha; sem ele, o corporativo ou o e-mail favorito da conta. Quem não tem
+nenhum aparece como **Sem e-mail**: dá para mandar pelo WhatsApp. Duas pessoas
+diferentes com o mesmo e-mail recebem uma vez só (**E-mail repetido**).
+</Aviso>
 
 ## Enviar ou agendar
 
-- **Enviar agora** pede confirmação em **Confirmar envio** e começa na hora. O envio corre em lotes,
-  com o andamento na tela. Pode fechar a página: o que faltar continua
-  sozinho em até 15 minutos — ou clique em **Continuar** ao voltar. Ninguém
-  recebe duas vezes, mesmo com a tela e o envio automático trabalhando
-  juntos.
-- **Agendar** escolhe o **dia e a hora** (hora de Brasília): a mensagem
-  começa a sair em até 15 minutos depois dela.
-  A lista de destinatários é **fechada na hora de agendar**. Para mudar o
-  texto ou o recorte, use **Desfazer agendamento e editar** — a lista é
-  refeita quando você agendar de novo.
-- **Interromper envio** para uma mensagem que está saindo: os que ainda
-  estavam na fila não recebem. Não dá para desfazer o que já saiu.
-
-A mensagem passa pelas situações **Rascunho**, **Agendada**, **Enviando**,
-**Enviada** e **Cancelada**.
-
-Depois de enviada, a mensagem mostra cada destinatário com a situação do
-e-mail — **Enviado**, **Na fila**, **Falhou**, **Sem e-mail**,
-**Descadastrado** ou **E-mail repetido** (duas pessoas com o mesmo e-mail
-recebem uma vez só) — e os botões para filtrar por situação. Falhas voltam à
-fila em **Tentar de novo as falhas**.
-
-<Aviso tipo="atencao" titulo="Uma mensagem por pessoa">
-Cadastros repetidos do mesmo CPF viram um destinatário só. O e-mail é o
-pessoal da ficha; sem ele, o corporativo ou o e-mail favorito da conta.
-Quem não tem nenhum aparece como **Sem e-mail** — dá para mandar pelo
-WhatsApp.
+<Aviso tipo="perigo" titulo="E-mail em massa não se desfaz">
+Depois de começar, o envio pode ser interrompido, mas o que já saiu não volta.
+Mande o teste antes e confira o número de e-mails em **Conferir
+destinatários**.
 </Aviso>
+
+- **Enviar agora** abre a confirmação "Enviar agora para N e-mail(s)?". Clique
+  em **Confirmar envio** (ou em **Voltar** para desistir). A mensagem passa a
+  **Enviando** e os e-mails saem em lotes, com o andamento na tela ("120
+  enviado(s) · faltam 15"). Pode fechar a página: o que faltar continua sozinho
+  em até 15 minutos. Ao voltar, o botão **Continuar: N e-mail(s) na fila**
+  retoma na hora. Ninguém recebe duas vezes, mesmo com a tela e o envio
+  automático trabalhando juntos.
+- **Agendar** usa os campos **Agendar para** (o dia, de hoje em diante) e
+  **às** (só **horas cheias**, de 0h a 23h; o padrão é 9h). A hora é a de
+  Brasília, e a mensagem começa a sair em até 15 minutos depois dela. A
+  mensagem passa a **Agendada** e a lista de destinatários é **fechada na hora
+  de agendar**: quem entrar no recorte depois não recebe, e quem se
+  descadastrar até lá fica de fora.
+- Se no recorte **ninguém tem e-mail** (todos sem e-mail ou descadastrados), o
+  **Enviar agora** já deixa a mensagem como **Enviada**, e a lista serve só para
+  o WhatsApp.
+
+### Mudar uma mensagem agendada
+
+Abra a mensagem e clique em **Desfazer agendamento e editar**. Ela volta a
+**Rascunho**, a lista de destinatários é apagada e será montada de novo quando
+você agendar ou enviar outra vez. Uma mensagem que já está **Enviando** ou
+**Enviada** não se edita mais.
+
+### Interromper um envio
+
+Enquanto a mensagem está **Enviando**, aparece o botão **Interromper envio**.
+
+<Aviso tipo="perigo" titulo="Interromper envio é na hora e não tem volta">
+O botão **não pede confirmação**: um clique e a mensagem passa a **Cancelada**
+(o cartão mostra "Envio interrompido"). Quem já recebeu, recebeu. Quem estava
+na fila **não recebe mais**, e não há como retomar nem reenviar a esses: os
+botões **Continuar** e **Tentar de novo as falhas** somem. Para mandar a quem
+ficou de fora, crie uma **Nova mensagem**, copie o texto e monte o recorte de
+novo (as pessoas que já receberam vão receber outra vez se estiverem no novo
+recorte).
+</Aviso>
+
+### Excluir um rascunho
+
+No pé do rascunho, **Excluir rascunho** apaga a mensagem **sem pedir
+confirmação** e volta para a lista. Só rascunhos podem ser excluídos; uma
+mensagem agendada precisa antes de **Desfazer agendamento e editar**. Mensagens
+enviadas ou canceladas ficam na lista como registro.
+
+## Situações da mensagem
+
+| Situação | O que significa | Para onde vai |
+|---|---|---|
+| **Rascunho** | Em edição. Nada saiu. | **Enviar agora** → Enviando; **Agendar** → Agendada; **Excluir rascunho** apaga. |
+| **Agendada** | Lista fechada, esperando o dia e a hora. | Na hora → Enviando; **Desfazer agendamento e editar** → Rascunho. |
+| **Enviando** | Os e-mails estão saindo em lotes. | Acabou a fila → Enviada; **Interromper envio** → Cancelada. |
+| **Enviada** | Todos os e-mails da fila foram tentados. | **Tentar de novo as falhas** → Enviando de novo, só para as falhas. |
+| **Cancelada** | O envio foi interrompido ("Envio interrompido"). | Fim. Não volta. |
+
+## Acompanhar quem recebeu
+
+Depois de liberada, a mensagem mostra o cartão do envio (com a contagem de
+destinatários, enviados, na fila, falhas, sem e-mail, descadastrados e e-mails
+repetidos), o **Recorte** usado, a **Mensagem** como uma pessoa recebe e a lista
+**Destinatários**, com 100 nomes por página. Os botões acima da lista filtram
+por situação do e-mail:
+
+| Situação do e-mail | O que significa |
+|---|---|
+| **Na fila** | Ainda não saiu. |
+| **Enviando** | Está saindo neste momento. |
+| **Enviado** | O provedor aceitou, com data e hora ao lado. Se a pessoa não achou, peça para olhar o spam. |
+| **Falhou** | O provedor recusou ou não respondeu. |
+| **Sem e-mail** | A pessoa não tem e-mail em nenhum cadastro. |
+| **Descadastrado** | A pessoa pediu para não receber comunicados. |
+| **E-mail repetido** | Outra pessoa do recorte tem o mesmo e-mail; ele recebeu uma vez só. |
+
+O nome do filiado leva à ficha dele. Com texto de WhatsApp, a coluna
+**WhatsApp** mostra o celular e o botão: ao clicar, abre a conversa com o texto
+pronto, e a tela registra "aberto em ... por ...", para ninguém mandar duas
+vezes. Sem celular aparece "Sem celular no cadastro"; para quem se descadastrou,
+"Pediu para não receber".
+
+### Falhas
+
+Numa mensagem **Enviada** com falhas, clique em **Tentar de novo as falhas**. Os
+e-mails que falharam voltam para a fila e a mensagem volta a **Enviando**: use
+**Continuar** para mandar na hora ou espere o envio automático (até 15 minutos).
+Se a falha se repete, o endereço provavelmente está errado: corrija na ficha do
+filiado.
 
 ## Descadastro
 
-Quem não quer mais receber a mala direta tem três caminhos, e todos valem
-para **todos os cadastros do CPF**:
+Quem não quer mais receber a mala direta tem três caminhos, e todos valem para
+**todos os cadastros do CPF**:
 
 - **O link do e-mail.** Todo e-mail da mala direta termina com "Não quer mais
-  receber estes comunicados? Descadastre-se". O link abre a página **Comunicados por
-  e-mail**, sem precisar entrar no sistema: a pessoa confirma em **Não quero mais
-  receber** e pode desfazer em **Voltar a receber**. O Gmail, o Outlook e a Apple
-  mostram também o botão próprio de "Cancelar inscrição", que funciona com um
-  clique.
-- **O portal do filiado**, em **Privacidade e dados**, no cartão **Comunicados por
-  e-mail**.
-- **A secretaria**, na ficha do filiado, no cartão **Consentimentos** —
-  **Parar de enviar** / **Voltar a enviar** (por exemplo, quando o pedido vem
-  por telefone). A ficha mostra quando e por onde a pessoa pediu.
+  receber estes comunicados? Descadastre-se". O link abre a página **Comunicados
+  por e-mail**, sem precisar entrar no sistema: a pessoa confirma em **Não quero
+  mais receber** e pode desfazer em **Voltar a receber**. O Gmail, o Outlook e a
+  Apple mostram também o botão próprio de "Cancelar inscrição", que funciona com
+  um clique.
+- **O portal do filiado**, em **Privacidade e dados**, no cartão **Comunicados
+  por e-mail**.
+- **A secretaria**, na ficha do filiado, no cartão **Consentimentos**: **Parar
+  de enviar** / **Voltar a enviar** (por exemplo, quando o pedido vem por
+  telefone). A ficha mostra quando e por onde a pessoa pediu.
 
-Quem se descadastrou sai da contagem, aparece como **Descadastrado** na lista
-e fica sem o botão do WhatsApp. Se o pedido chega depois de a lista ser
-fechada (numa mensagem agendada ou no meio do envio), a pessoa também não
-recebe.
+Quem se descadastrou sai da contagem, aparece como **Descadastrado** na lista e
+fica sem o botão do WhatsApp. Se o pedido chega depois de a lista ser fechada
+(numa mensagem agendada ou no meio do envio), a pessoa também não recebe.
 
 <Aviso tipo="nota" titulo="O que o descadastro não bloqueia">
 Só a mala direta. O [parabéns de aniversário](/painel/ajuda/noticias/aniversariantes)
-e os avisos do que a pessoa usa — votações, reservas, recuperação de senha —
+e os avisos do que a pessoa usa (votações, reservas, recuperação de senha)
 continuam saindo.
 </Aviso>
 
 ## Erros comuns
 
-- **"Só dá para editar um rascunho"**: a mensagem está agendada. Use
-  **Desfazer agendamento e editar**.
-- **"Ninguém está no recorte escolhido"**: os filtros não deixaram ninguém.
-  Confira as condições marcadas — sem nenhuma, vale só **Ativo**.
-- **"Escolha um dia e hora que ainda não passaram"**: para agora, use
-  **Enviar agora**.
-- **"A conexão caiu no meio do envio."** Clique em **Continuar**: o envio segue de
-  onde parou, e ninguém recebe duas vezes.
-- **A pessoa diz que abriu o link de descadastro e deu erro.** A página diz "Este
-  link não é válido" quando o endereço foi cortado. Peça para usar o link inteiro
-  do rodapé do e-mail, ou registre o pedido na ficha do filiado.
+- **"Só dá para editar um rascunho. Desfaça o agendamento antes."** A mensagem
+  está agendada. Clique em **Desfazer agendamento e editar**.
+- **"Ninguém está no recorte escolhido."** Os filtros não deixaram ninguém.
+  Confira as condições marcadas (sem nenhuma, vale só **Ativo**) e os campos de
+  texto, que precisam bater com o cadastro.
+- **"Escolha um dia e hora que ainda não passaram. Para agora, use Enviar
+  agora."** A hora escolhida já passou hoje. Escolha a próxima hora cheia ou
+  use **Enviar agora**.
+- **"Escreva o assunto do e-mail."** / **"Escreva o texto do e-mail."** O teste
+  e o envio pedem os dois.
+- **"Seu usuário não tem e-mail cadastrado para receber o teste."** Peça a quem
+  administra os usuários para completar o seu e-mail.
+- **"O provedor de e-mail não aceitou o envio. Tente de novo em instantes."** O
+  teste não saiu. Espere um pouco e repita.
+- **"A conexão caiu no meio do envio. Clique em Continuar: o envio segue de onde
+  parou."** Clique em **Continuar**; ninguém recebe duas vezes.
+- **"Interrompi sem querer. Como retomo?"** Não dá. Crie uma **Nova mensagem**
+  com o mesmo texto e um recorte para quem faltou.
+- **"Agendei para as 9h30."** O agendamento só aceita horas cheias. Escolha 9h
+  ou 10h.
+- **A pessoa diz que abriu o link de descadastro e deu erro.** A página diz
+  "Este link não é válido" quando o endereço foi cortado. Peça para usar o link
+  inteiro do rodapé do e-mail, ou registre o pedido na ficha do filiado.
 
 <VejaTambem
   links={[

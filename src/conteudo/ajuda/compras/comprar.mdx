@@ -245,6 +245,10 @@ compra foi paga. Ao escolher a forma, aparece o campo correspondente:
   CNPJ lido não fecha nos dígitos verificadores, o sistema avisa.
 </Aviso>
 
+Mudou de ideia antes de ler a nota? Abaixo do campo do arquivo, **Preferir
+preencher à mão** volta para o modo **Manual** (o link some depois que a nota
+foi lida; aí use **Ler de novo** para trocar o arquivo).
+
 ## Solicitar via Aquisição
 
 <PassoAPasso>
@@ -282,11 +286,41 @@ Com vários fornecimentos ou ordens, a etapa diz quantos já passaram (ex.: *1 d
 
 <Print src="compras/processo-linha-do-tempo.png" alt="Topo do processo 2026.1006.0738.1180, direto e recebido: a faixa de etapas com Solicitação (06/10/2026), Compra (06/10/2026) e Documento fiscal (RPA assinado) feitas, Autorização destacada como a etapa atual, Pagamento ainda por fazer e Recebimento feito." legenda="A linha do tempo: as etapas feitas com o visto e a atual destacada." />
 
+### Processos migrados do sistema anterior
+
+As compras trazidas do Bubble mostram o selo **Migrado do Bubble** no topo do
+processo. Desde 01/10 elas se operam como as demais, com duas diferenças:
+
+- **Repetir compra** não aparece nelas;
+- na lista, a que veio sem descrição aparece como *(migração parcial — sem
+  descrição)*.
+
+Se o processo migrado está comprado mas veio **sem o fornecedor**, a página
+diz: *"Processo migrado do Bubble sem o fornecedor da compra — sem ele não há
+onde lançar pagamentos."* Não há como gerar ordem por ele: lance o pagamento
+que falta por outra compra (direta, com o fornecedor certo) e, se for o caso,
+cite o código do processo antigo na observação.
+
+O quadro **Cobranças do processo**, abaixo dos fornecimentos, mostra as ordens
+de pagamento ligadas ao processo sem estarem num fornecimento — em geral,
+cobranças vindas do sistema anterior. Elas se abrem e se ajustam como as
+outras ordens do processo.
+
 ## O ciclo de um processo via Aquisição
 
-Depois de solicitado, o processo é operado pelo **comprador**, na **Área do
+Depois de solicitado, o processo é operado por quem compra: pela **Área do
 comprador** (que reúne tudo que aguarda ação) ou abrindo o processo pela lista.
-Cada etapa é uma ação no próprio processo:
+Cada etapa é uma ação no próprio processo.
+
+<Aviso tipo="atencao" titulo="Para cotar e comprar é preciso Aquisição — editar">
+  Os botões das etapas abaixo (**Iniciar cotação**, propostas, **Escolher**,
+  **Encerrar cotação**, **Efetivar compra**, **Gerar ordem de pagamento**) só
+  aparecem para quem tem **Aquisição — editar**. A permissão **Comprador
+  (operar processos)** sozinha abre a Área do comprador, mas hoje não abre a
+  página do processo. Quem cota e compra precisa das duas: **Comprador**, para
+  ver os processos de todos os departamentos, e **Aquisição — editar**, para
+  operar.
+</Aviso>
 
 <Aviso tipo="dica" titulo="Cotação rápida: tudo de uma vez">
   Já consultou os fornecedores? No quadro **Cotação**, enquanto não há proposta
@@ -371,8 +405,14 @@ Cada etapa é uma ação no próprio processo:
   prazo aparece no topo da página (padrão: 3 dias úteis; fins de semana e
   feriados nacionais não contam) e o comprador muda em **Alterar** — em branco,
   sem prazo. Clique num item para operar.
-  <RequerPermissao>Comprador</RequerPermissao>
+  <RequerPermissao>Comprador (operar processos) ou Aquisição — editar</RequerPermissao>
 </Aviso>
+
+Para achar um processo na fila, use os filtros do topo da Área do comprador: a
+busca (*Código ou produto/serviço*), **Todas as etapas**, **Todos os
+departamentos** e a caixinha **Prazo vencido** (só os que passaram do prazo).
+Clique em **Filtrar**; **Limpar** volta à fila inteira. A página também mostra
+as compras em marketplace esperando a nota fiscal.
 
 <Aviso tipo="dica" titulo="Como o comprador fica sabendo">
   - **Na hora:** cada solicitação nova Via Aquisição gera o aviso **Nova
@@ -396,7 +436,17 @@ Cada etapa é uma ação no próprio processo:
 
 ## Minhas solicitações
 
-<RequerPermissao>Aquisição — editar</RequerPermissao>
+<RequerPermissao>Aquisição, Aquisição — editar, Aquisição — registrar aquisição direta ou Comprador</RequerPermissao>
+
+**Onde fica:** Aquisição → cartão **Minhas solicitações** (aparece para quem
+já pediu alguma compra ou pode criar compras). A página lista só as compras
+**Via Aquisição** que você pediu. A aquisição direta que você registrou fica em
+**Processos de compra** (filtro **Criadas por mim**).
+
+A página tem três quadros: **Compras devolvidas para você** (quando há ordem
+de compra sua devolvida pelo avaliador), **Em andamento** e **Recebidas e
+canceladas**. Para achar um pedido, use a busca (*Código ou produto/serviço*) e
+o filtro **Todas as etapas**; **Limpar** volta à lista inteira.
 
 <Aviso tipo="dica" titulo="Repetir compra">
   Compra que se repete (lanche da reunião, transporte, segurança de evento) não
@@ -406,7 +456,9 @@ Cada etapa é uma ação no próprio processo:
   fornecedor e a forma de pagamento. Valor, data, nota e o complemento do
   pagamento (cartão, chave, boleto) são sempre novos. Em Minhas solicitações,
   cada pedido tem o mesmo atalho, **Repetir**. Confira tudo antes de registrar:
-  a compra nova é auditada como qualquer outra.
+  a compra nova é auditada como qualquer outra. O botão exige **Aquisição —
+  editar** ou **Aquisição — registrar aquisição direta** e não aparece em
+  processo migrado do Bubble.
 </Aviso>
 
 Em **Aquisição → Minhas solicitações**, quem pediu compras Via Aquisição vê cada
@@ -803,7 +855,8 @@ para o fornecedor** não aparece nesses fornecimentos.
 <RequerPermissao>Avaliação de ordens (alçada)</RequerPermissao>
 
 Toda ordem gerada por uma compra — direta ou via Aquisição — passa por
-**Aquisição → Avaliações de ordens**. A tela reúne as ordens em autorização de
+**Aquisição → Avaliações** (o mesmo cartão aparece no painel do Financeiro como
+**Avaliações de ordens**). A tela reúne as ordens em autorização de
 **todas as origens** (compras, contratos, diárias, custeios, hotel, multas…),
 porque a alçada é pelo **valor**, não pela origem. Cada avaliador vê as ordens
 **dentro da sua alçada** (o teto de valor que pode autorizar) e as **acima da
@@ -846,14 +899,29 @@ informações*. Ver [Ordens de pagamento](/painel/ajuda/financeiro/ordens).
 <Print src="compras/avaliacoes.png" alt="Avaliações de ordens: a lista Na sua alçada com ordens de várias origens — RPA, diária, custeio, hospedagem e compras —, cada uma com código, favorecido, a etiqueta da origem, vencimento, forma de pagamento, o link Extrato (PDF), o valor e os botões para aprovar ou devolver." legenda="A fila de avaliação reúne ordens de todas as origens, com o extrato de cada uma." />
 
 <Aviso tipo="nota" titulo="O que é alçada">
-  Alçada é o valor máximo que uma pessoa pode autorizar sozinha. É definida no
-  perfil de acesso, em **Usuários e permissões**. Uma ordem acima da sua alçada
-  precisa de quem tenha alçada maior.
+  Alçada é o valor máximo que uma pessoa pode autorizar sozinha. A Gestão a
+  define em **Gestão → Usuários**, no campo **Alçada de aprovação em compras
+  (R$)** da pessoa, ou no perfil de acesso (**Alçada de aprovação (R$)**). Uma
+  ordem acima da sua alçada precisa de quem tenha alçada maior.
+</Aviso>
+
+Com a permissão de avaliar mas a alçada em zero, a tela avisa que a alçada
+está zerada e pede para a gestão definir um limite: até lá, todas as ordens
+aparecem em **Fora do seu alcance** e nenhuma pode ser aprovada por você.
+
+**Aprovar** pede confirmação ("Aprovar esta ordem de R$ … para
+pagamento?"). Para **Devolver**, escreva antes a *Observação (obrigatória
+para devolver)*.
+
+<Aviso tipo="atencao" titulo="Aprovar libera o pagamento">
+  A ordem aprovada vai para *A pagar* e pode ser paga pelo Financeiro no mesmo
+  dia. Abra o extrato e confira os apontamentos antes de aprovar.
 </Aviso>
 
 Em **Fora do seu alcance**, cada ordem diz por que você não a aprova: acima da
-sua alçada, ou falta a permissão da origem (**Contratos — autorizar** ou
-**Custeio institucional — autorizar**). A caixa de entrada conta só as ordens
+sua alçada, ou *Precisa da permissão "…"* da origem (**Contratos — autorizar**
+ou **Custeio institucional — autorizar**), com ", além de alçada maior" quando
+faltam as duas coisas. A caixa de entrada conta só as ordens
 que você pode aprovar, no mesmo recorte.
 
 <Aviso tipo="atencao" titulo="Ligue o aviso de ordens na alçada">
@@ -898,6 +966,12 @@ Avisos). Se o item já chegou, registre a chegada; se não, cobre o fornecedor. 
 chegada**, confere e registra: **Recebido em** (obrigatório), a chave **Fornecimento adequado
 à solicitação** (já vem ligada; desligue se veio diferente) e a **Observação**.
 <RequerPermissao>Recebimentos ou Aquisição — editar</RequerPermissao>
+
+Para achar um item, use a busca (*Código, produto ou fornecedor*), **Todos os
+departamentos** e a caixinha **Só atrasados**; **Limpar** volta à lista
+inteira. Em **Notas a receber** (compras em marketplace sem a nota do
+vendedor), a busca é por *Código, produto, fornecedor ou comprador*, com o
+filtro **Todos os departamentos**.
 
 ## Compras em dinheiro: pagas no ato
 

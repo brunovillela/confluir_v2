@@ -3,43 +3,81 @@ As **notas fiscais** documentam a **entrada** (compra, doação) e a **saída**
 
 <RequerPermissao>Patrimônio</RequerPermissao> para editar; <RequerPermissao>Patrimônio — somente leitura</RequerPermissao> para consultar
 
+## Onde fica
+
+**Patrimônio → Notas fiscais**. A lista mostra **Número**, **Tipo** (Entrada ou
+Saída), **Emissão**, **Fornecedor** e quantos **Itens** estão ligados à nota. A
+ordem é da emissão mais recente para a mais antiga; não há busca nem filtro.
+
+## Antes de começar: o fornecedor
+
+O campo **Fornecedor** usa o mesmo cadastro de **Compras → Fornecedores**.
+Fornecedor inativo não aparece. Se a empresa da nota não está na lista, peça a
+quem tem acesso a Compras para cadastrá-la antes (veja
+[Fornecedores](/painel/ajuda/compras/fornecedores)). Doação de pessoa física
+também precisa estar cadastrada lá para aparecer.
+
 ## Registrar uma nota
 
 <PassoAPasso>
-  <Passo titulo="Nova nota">
-    Em **Patrimônio → Notas fiscais**, use **Nova nota**. Informe o **Número da
-    nota** (obrigatório), o **Tipo** (Entrada ou Saída), a **Data da emissão** e o
-    **Fornecedor**.
+  <Passo titulo="Abra o formulário">
+    Em **Notas fiscais**, clique em **Nova nota**.
   </Passo>
-  <Passo titulo="Anexar o arquivo">
-    Em **Arquivo da nota**, suba o PDF ou a imagem, com até 4 MB. Ele fica em
-    armazenamento **privado** e abre por link temporário. Clique em **Cadastrar
-    nota fiscal**.
+  <Passo titulo="Preencha os campos">
+    Veja a tabela abaixo. Só o **Número da nota** é obrigatório.
   </Passo>
-  <Passo titulo="Corrigir depois">
-    Na página da nota, **Editar nota** altera os dados. Enviar um arquivo novo
-    substitui o atual. Não há exclusão de nota pela tela.
+  <Passo titulo="Anexe o arquivo">
+    Em **Arquivo da nota (PDF)**, escolha o PDF ou a foto da nota, com até 4 MB.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Cadastrar nota fiscal**. A página da nota abre com o aviso
+    **Alterações salvas.**
   </Passo>
 </PassoAPasso>
 
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Número da nota** | sim | O número impresso na nota. |
+| **Tipo** | já vem **Entrada** | **Entrada** para compra ou doação recebida; **Saída** para baixa, venda ou doação feita. |
+| **Data da emissão** | não | A data impressa na nota. |
+| **Fornecedor** | não | Digite parte do nome para achar na lista. Vem de Compras → Fornecedores. |
+| **Arquivo da nota (PDF)** | não | PDF ou imagem, até 4 MB. Fica guardado de forma privada. |
+
 <Print src="patrimonio/notas.png" alt="Lista de notas fiscais do patrimônio com número, tipo (entrada ou saída), emissão, fornecedor e quantidade de itens." legenda="Notas fiscais de entrada e saída dos bens." />
+
+## Consultar e corrigir
+
+Na página da nota, o cartão **Arquivo** traz o link **Abrir PDF da nota**. O link
+é temporário (vale por uma hora); se expirar, recarregue a página.
+
+Para corrigir, abra o grupo **Editar nota**, ajuste e clique em **Salvar
+alterações**. O campo do arquivo passa a se chamar **Arquivo da nota (PDF) —
+substituir**: enviar um arquivo novo **troca** o anterior: a nota passa a abrir só o arquivo novo.
+Deixe o campo vazio para manter o arquivo atual.
+
+Não há exclusão de nota pela tela.
 
 ## Itens da nota
 
-O grupo **Itens da nota** lista os bens ligados à nota e mostra se o vínculo é de
-entrada ou de saída. Esse vínculo não é feito pelas telas de item nem de nota: os
-dois são cadastrados separadamente.
+O grupo **Itens da nota** lista os bens ligados à nota, com o número de
+patrimônio e o **Vínculo** (entrada ou saída). Esses vínculos vieram da migração
+do sistema antigo: pelas telas atuais não se liga item a nota. Para registrar a
+relação, cite o número da nota na **Descrição** do item.
 
 ## Erros comuns
 
-- **"O arquivo da nota não abre."** O link é **temporário** e vale por uma hora.
-  Recarregue a página da nota para gerar um novo.
 - **"Informe o número da nota."** O número é o único campo obrigatório.
 - **"O arquivo deve ter no máximo 4 MB."** Reduza o PDF ou a imagem.
+- **"O arquivo da nota não abre."** O link vale por uma hora. Recarregue a
+  página da nota para gerar um novo.
+- **"O fornecedor não aparece na lista."** Ele não está cadastrado (ou está
+  inativo) em Compras → Fornecedores. Cadastre lá e volte.
+- **"Troquei o arquivo e a nota abre o errado."** Enviar um arquivo na edição
+  substitui o atual. Envie de novo o arquivo certo pelo mesmo campo.
 - **"Não consigo cadastrar ou editar a nota."** Editar exige a permissão
   **Patrimônio**; a de somente leitura apenas consulta.
 - **"Entrada ou saída?"** **Entrada** documenta a chegada do bem (compra ou
-  doação); **saída** documenta a baixa.
+  doação recebida); **Saída** documenta a baixa.
 
 <VejaTambem
   links={[
@@ -49,9 +87,9 @@ dois são cadastrados separadamente.
       descricao: "Os bens que a nota documenta",
     },
     {
-      titulo: "Visão geral do Patrimônio",
-      href: "/painel/ajuda/patrimonio",
-      descricao: "Como as peças do patrimônio se ligam",
+      titulo: "Fornecedores",
+      href: "/painel/ajuda/compras/fornecedores",
+      descricao: "Onde se cadastra o fornecedor da nota",
     },
   ]}
 />

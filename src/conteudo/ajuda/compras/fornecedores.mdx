@@ -74,6 +74,45 @@ use **Mesclar os cadastros com este CPF/CNPJ** (no aviso da página do
 fornecedor) ou **Cadastros duplicados**: os registros dos demais passam para o
 cadastro escolhido.
 
+### A página Cadastros duplicados
+
+**Onde fica:** Aquisição → **Fornecedores** → atalho **Mesclar duplicados** (ou
+**Ver duplicados**, para quem só consulta), no painel. Na lista completa
+filtrada por documento duplicado, o aviso traz o link **Mesclar os
+duplicados**. Abre para quem tem
+**Fornecedores**, **Fornecedores — cadastrar, editar e mesclar** ou **Aquisição
+— editar**; mesclar exige **Fornecedores — cadastrar, editar e mesclar**.
+
+A página tem duas abas: **Mesmo CPF/CNPJ (N)** e **Mesmo nome, documento
+faltando ou inválido (N)**. A busca (*Nome, razão social ou CPF/CNPJ*) filtra
+os grupos; **Limpar** volta a todos.
+
+<PassoAPasso>
+  <Passo titulo="1. Escolha o cadastro que fica">
+    Em cada grupo, o sistema já sugere o cadastro que fica, marcado como
+    **Fica**: o que tem CPF/CNPJ válido e, depois, o que tem mais ordens. Troque,
+    se quiser, marcando **Fica** em outro.
+  </Passo>
+  <Passo titulo="2. Confira quem entra">
+    Os demais vêm marcados em **Incorporar**. Desmarque o que não é a mesma
+    empresa. A linha de baixo diz quantos cadastros serão incorporados e em
+    qual.
+  </Passo>
+  <Passo titulo="3. Mesclar">
+    Clique em **Mesclar** e confirme. Ordens de pagamento, contratos,
+    propostas, contas bancárias, endereços e demais registros dos incorporados
+    passam para o cadastro que fica, que herda o CPF/CNPJ válido do grupo (se
+    não tiver um) e os dados que lhe faltarem. Os incorporados ficam inativos,
+    apontando para ele.
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="perigo" titulo="A mescla não se desfaz">
+  Depois de mesclados, os cadastros não se separam pela tela. Confira o CNPJ,
+  a razão social e as contas bancárias antes de confirmar: uma mescla errada
+  junta as ordens de duas empresas diferentes.
+</Aviso>
+
 ### Mesclar cadastros sem o mesmo documento (legado)
 
 No legado é comum a mesma empresa aparecer duas vezes, uma com CNPJ e outra
@@ -188,6 +227,14 @@ No topo do cadastro ficam os indicadores do fornecedor: pago em 12 meses (e
 neste ano), pago no total, ticket médio por ordem paga, valor em aberto, data
 da última ordem e do último pagamento, e contratos vigentes. Se houver algum
 alerta, um aviso lista cada um com o detalhe e o link **Corrigir o cadastro**.
+
+Abaixo dos dados, contatos, endereços e contas, a ficha mostra:
+
+- **Contratos** — quantos vigentes e quantos encerrados, com o link de cada um.
+- **Ordens de pagamento** — as ordens em que o fornecedor é o favorecido, com
+  código, situação e valor (só para quem vê o lado financeiro dos
+  fornecedores). As ordens migradas do Bubble vieram sem esse vínculo: a lista
+  mostra as geradas pelo Confluir.
 
 ## Excluir × inativar
 

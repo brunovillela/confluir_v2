@@ -3,7 +3,13 @@ Em vez de digitar cada pagamento no internet banking, o Financeiro gera um
 arquivo ao banco e importa o **retorno**: o que o banco pagou vira ordem
 paga; o que ele rejeitou volta para a fila com o motivo.
 
-<RequerPermissao>Financeiro — pagamento</RequerPermissao>
+<RequerPermissao>Ordens de pagamento</RequerPermissao>
+
+**Onde fica:** Financeiro → cartão **Remessas bancárias** (enquanto a entidade
+não usou remessas, o cartão fica em **Mais ferramentas**, recolhido embaixo dos
+cartões). Quem tem só **Financeiro — somente leitura** abre a lista e a página
+de cada remessa para consultar, mas não vê **Contas bancárias**, **Nova
+remessa**, nem os botões de enviar, cancelar ou importar o retorno.
 
 ## Antes da primeira remessa
 
@@ -14,80 +20,186 @@ paga; o que ele rejeitou volta para a fila com o motivo.
     de lote. Sem esse contrato o banco recusa o arquivo.
   </Passo>
   <Passo titulo="2. Cadastre a conta">
-    Em **Financeiro → Remessas bancárias → Contas bancárias**: **Nome da conta**,
-    **Banco**, **Agência** e **Conta** (obrigatórios), tipo, **Convênio de
-    pagamentos**, as versões do layout e, se quiser, o **Centro de custo do
-    débito** (gravado na ordem quando o retorno confirma) — só contas de pagamento
-    (caixa, bancos). O titular sai do cadastro da entidade; sem nome e CNPJ lá,
-    preencha **Titular** na conta, ou a remessa não é gerada.
+    Em **Remessas bancárias**, clique em **Contas bancárias** e preencha o
+    formulário (os campos estão na tabela abaixo). Clique em **Salvar conta**.
+  </Passo>
+  <Passo titulo="3. Confira o titular">
+    O titular sai do cadastro da entidade (nome e CNPJ). Se o cadastro da
+    entidade não tem os dois, preencha **Titular (nome)** e **Titular (CNPJ)**
+    na conta, ou a remessa não é gerada.
   </Passo>
 </PassoAPasso>
+
+### Os campos da conta bancária
+
+| Campo | Obrigatório | O que é |
+|---|---|---|
+| **Nome da conta** | Sim | Como a conta aparece nas listas (ex.: "BB corrente"). Até 60 caracteres. |
+| **Banco** | Sim | Escolha na lista (código e nome). Banco fora da lista: escolha o mais próximo e ajuste as versões do layout com o que o banco informar. |
+| **Agência** e **DV** | Agência, sim | Só números; o dígito vai no campo **DV**, de um caractere. |
+| **Conta** e **DV** | Conta, sim | Só números; o dígito em **DV**. |
+| **Tipo** | Não | **Conta corrente** (padrão) ou **Poupança**. |
+| **Convênio de pagamentos** | Não para salvar, mas o banco exige | O número que o banco deu para a remessa. |
+| **Titular (nome)** e **Titular (CNPJ)** | Só se o cadastro da entidade não tem | Em branco, valem o nome e o CNPJ da entidade (aparecem como exemplo no campo). |
+| **Chave Pix da entidade** | Não | Não é usada na remessa: é a chave que vai na cobrança da contribuição dos filiados (dia 3). Ver [Cobranças](/painel/ajuda/filiados/cobrancas). |
+| **Centro de custo do débito** | Não | A conta contábil de onde o dinheiro sai. Fica gravada na ordem quando o retorno confirma o pagamento. Só aparecem contas de pagamento (caixa, bancos). **— sem padrão —** deixa a ordem sem o débito; aí é preciso informá-lo depois. |
+| **Versão do layout (arquivo)** e **(lote)** | Não | Até 3 dígitos. Em branco, vale o padrão do banco. Preencha só se o banco pedir. |
+| **Conta ativa (aparece na geração de remessa)** | — | Desmarque para tirar a conta da Nova remessa sem apagá-la. |
+
+Mensagens que a gravação pode mostrar: *"Dê um nome à conta (ex.: BB
+corrente)."*, *"Informe o código do banco com 3 dígitos."*, *"Informe a
+agência."*, *"Informe a conta."*
 
 ## Gerar, enviar e dar baixa
 
 <PassoAPasso>
-  <Passo titulo="1. Nova remessa">
-    A tela lista as ordens "A pagar" prontas (favorecido com CPF/CNPJ e
-    chave Pix, conta bancária ou boleto). O que falta aparece em vermelho:
-    resolva no cadastro do fornecedor ou na ordem. Boleto exige a **linha
-    digitável** (47 dígitos, ou os 44 do código de barras), que pode ser gravada
-    ali mesmo. Ordem em dinheiro ou no cartão não entra, nem a de **possível
-    duplicidade** (outra ordem do mesmo favorecido e valor, vencimento próximo),
-    até o par ser conferido em Ordens → Possíveis duplicadas. A conta de outro titular
-    aparece como aviso em amarelo, sem travar. A data de pagamento do arquivo é o
-    vencimento, ou hoje se ele já passou.
+  <Passo titulo="1. Abra a Nova remessa">
+    Em **Remessas bancárias**, clique em **Nova remessa**. Ou, no extrato das
+    ordens, marque as ordens e clique em **Gerar remessa** na barra de baixo:
+    a Nova remessa já abre com elas marcadas (e avisa quantas das marcadas
+    não estão prontas).
   </Passo>
-  <Passo titulo="2. Baixe e envie">
-    Escolha a conta, marque as ordens, clique em **Gerar remessa** (pede
-    confirmação com o total), baixe o arquivo `.rem` e envie pelo internet
-    banking. **Marcar como enviada** registra o passo. Enquanto a remessa
-    está ativa, as ordens não entram em outra. As ordens que vêm do botão **Gerar
-    remessa**, no extrato, já chegam marcadas.
+  <Passo titulo="2. Escolha a conta e confira as ordens">
+    A tela lista todas as ordens *A pagar*, com quantas estão prontas. Cada
+    ordem mostra o destino (Pix com a chave, banco/agência/conta ou boleto). O
+    que impede a ordem de entrar aparece em vermelho (lista abaixo): resolva na
+    ordem ou no cadastro do favorecido e volte à tela. Para boleto sem a linha
+    digitável, cole a **Linha digitável do boleto (47 dígitos)** no campo da
+    própria ordem e clique em **Gravar**.
   </Passo>
-  <Passo titulo="3. Importe o retorno">
-    Quando o banco devolver o arquivo de retorno (CNAB 240, até 4 MB), importe-o
-    na página da remessa. Pago → ordem **Paga** com a data e o valor do banco;
-    rejeitado → a ordem continua a pagar e o motivo fica no histórico dela e no
-    item. A mensagem diz quantas foram pagas, rejeitadas e sem correspondência. Se
-    a data de um pagamento cai num mês fechado, o item fica sem baixa, com um
-    aviso: reabra o mês e importe o retorno de novo.
+  <Passo titulo="3. Gere o arquivo">
+    Marque as ordens e clique em **Gerar remessa (N · R$ total)**. A tela pede
+    confirmação com a quantidade e o total. A remessa é criada como **Gerada** e
+    abre a página dela.
+  </Passo>
+  <Passo titulo="4. Baixe e envie ao banco">
+    Clique em **Baixar arquivo** (o `.rem`) e envie pelo internet banking. De
+    volta ao Confluir, clique em **Marcar como enviada ao banco**: a remessa
+    passa a **Enviada ao banco**.
+  </Passo>
+  <Passo titulo="5. Importe o retorno">
+    Quando o banco devolver o arquivo de retorno, abra a remessa, escolha o
+    arquivo em **Arquivo de retorno (CNAB 240)** (até 4 MB) e clique em
+    **Processar retorno**. Cada item é achado pelo "Seu número", que é o código
+    da ordem.
   </Passo>
 </PassoAPasso>
 
-<Aviso tipo="atencao" titulo="Pix por QR Code não entra na remessa">
-  Ordens pagas por QR Code (código copia e cola) são pagas no app do banco; a
-  remessa cobre Pix por **chave**, crédito em conta, TED e boleto.
+### O que acontece no retorno
+
+- **Pago:** a ordem vira **Paga**, com a data e o valor que o banco informou, e
+  o centro de custo do débito da conta (se a conta tem um). O histórico da ordem
+  registra "Paga pelo banco (retorno da remessa N)".
+- **Rejeitado:** a ordem continua *A pagar*, com o motivo do banco no histórico
+  dela e no item da remessa. Corrija o que o banco apontou (conta, chave) e
+  ponha a ordem numa remessa nova.
+- **Sem correspondência:** linha do arquivo que não casa com nenhum item da
+  remessa. A mensagem final diz quantas foram pagas, rejeitadas e sem
+  correspondência.
+- **Mês fechado:** se a data de um pagamento cai num mês já fechado para a
+  contabilidade, o item fica sem baixa, com um aviso. Reabra o mês em
+  [Financeiro gerencial](/painel/ajuda/financeiro/gerencial) e processe o mesmo
+  retorno de novo.
+
+A remessa passa a **Com retorno**, e a lista mostra "N paga(s) · N
+rejeitada(s)".
+
+<Aviso tipo="atencao" titulo="Enviar o arquivo é pagar">
+  O arquivo enviado ao banco movimenta dinheiro de verdade. Confira o total na
+  confirmação antes de gerar, e não envie ao banco o arquivo de uma remessa que
+  você cancelou aqui.
 </Aviso>
 
-<Aviso tipo="nota" titulo="Ordem de RPA com outros RPAs no mês">
-  A ordem de um **RPA** mostra um aviso em amarelo quando o prestador tem
-  outros RPAs pagos ou previstos para o mesmo mês do pagamento, ou quando o
-  IRRF do recibo foi apurado para outro mês. O aviso não impede a remessa:
-  a ordem pode ser marcada. Ver
-  [IRRF apurado pelo mês do pagamento](/painel/ajuda/compras/contratos).
-</Aviso>
+## O que impede uma ordem de entrar
+
+A ordem aparece em vermelho, com o motivo, e não pode ser marcada:
+
+| Motivo na tela | O que fazer |
+|---|---|
+| *sem valor* | Corrija o valor em **Corrigir ordem**. |
+| *paga pelo caixa (dinheiro)* / *paga com cartão* | Não é paga por banco. Registre o pagamento na própria ordem ou pela fatura do cartão. |
+| *sem favorecido* / *favorecido sem CPF/CNPJ* | Complete o cadastro do favorecido (fornecedor, filiado, Pessoal). Na TED, vale o CPF/CNPJ do titular da conta, quando a conta o tem. |
+| *falta a linha digitável do boleto* / *linha digitável do boleto inválida* | Cole a linha (47 dígitos, ou os 44 do código de barras) e clique em **Gravar**. |
+| *favorecido sem chave Pix nem conta bancária cadastrada* | Cadastre o dado bancário ou use **Pedir dados bancários** (ver [Ordens de pagamento](/painel/ajuda/financeiro/ordens)). |
+| *Pix por QR Code não entra na remessa — pague pelo app do banco* | Pague no app do banco e registre o pagamento na ordem. |
+| *banco "…" sem código conhecido* | O banco da conta do favorecido foi digitado de um jeito que o sistema não reconhece. Edite a conta e escolha o banco na lista. |
+| *possível duplicidade com …* / *possível SEGUNDO PAGAMENTO com …* | Confira o par em **Ordens → Possíveis duplicadas**. Só depois de conferido a ordem entra. |
+| *já na remessa N* | A ordem está numa remessa ativa (Gerada ou Enviada ao banco). Ela só volta a ficar livre se aquela remessa for cancelada. |
+
+A conta de outro titular (o documento do titular é diferente do favorecido)
+aparece como **aviso em amarelo** e não trava. A ordem de **RPA** com outros
+RPAs do prestador no mesmo mês também mostra um aviso em amarelo, sem travar
+(ver [IRRF apurado pelo mês do pagamento](/painel/ajuda/compras/contratos)).
+
+Qual destino vai no arquivo: o **boleto**, se a ordem é boleto; senão, a chave
+Pix gravada na própria ordem, a conta escolhida na origem e, por fim, o
+cadastro do favorecido. Na forma **Depósito bancário (TED)**, a conta vem antes
+da chave Pix; nas outras, a chave Pix vem antes. A **data de pagamento** do
+arquivo é o vencimento da ordem, ou hoje se o vencimento já passou.
 
 <Print src="financeiro/remessa-limite-rpa.png" alt="Nova remessa: a conta BB corrente (demo) e o botão Gerar remessa com 7 ordens; na lista de ordens a pagar, a do RPA nº 2 de João Batista Ramos (R$ 800,00) marcada, com o aviso em amarelo outros RPAs do prestador em 10/2026 (nº 1 previsto), entre ordens prontas e outras com pendências em vermelho, como falta a linha digitável do boleto." legenda="A ordem do RPA com outros RPAs do prestador no mês mostra o aviso, mas entra na remessa." />
 
-<Aviso tipo="nota" titulo="Cancelar uma remessa">
-  Enquanto não há retorno, a remessa pode ser cancelada: as ordens voltam a
-  ficar disponíveis. Se o arquivo já foi enviado ao banco, cancele lá também.
-  Depois do retorno, não dá mais para cancelar, e remessa cancelada não recebe
-  retorno.
+<Aviso tipo="atencao" titulo="Pix por QR Code não entra na remessa">
+  Ordens pagas por QR Code (código copia e cola) são pagas no app do banco; a
+  remessa cobre Pix por **chave**, crédito em conta, TED e boleto. Ordens
+  *Processando* também não entram: só as *A pagar*.
 </Aviso>
+
+## As situações da remessa
+
+| Situação | O que significa | Próximo passo |
+|---|---|---|
+| **Gerada** | O arquivo existe, mas ninguém registrou o envio. As ordens já estão presas a ela. | **Baixar arquivo**, enviar ao banco, **Marcar como enviada ao banco**. |
+| **Enviada ao banco** | O arquivo foi para o banco. | Esperar o retorno e **Processar retorno**. |
+| **Com retorno** | O retorno foi processado. Não dá mais para cancelar. | Tratar as rejeitadas numa remessa nova. |
+| **Cancelada** | As ordens voltaram a ficar livres. Não recebe retorno. | — |
+
+## Cancelar uma remessa
+
+Na página da remessa, **Cancelar remessa** pede confirmação: *"Cancelar a
+remessa N? Se o arquivo já foi enviado ao banco, cancele lá também — as ordens
+voltam a ficar disponíveis aqui."* O histórico de cada ordem registra o
+cancelamento.
+
+<Aviso tipo="perigo" titulo="Cancelar aqui não cancela no banco">
+  Se o arquivo já foi enviado, cancele o agendamento também no internet banking.
+  Senão o banco paga e as ordens, livres de novo, podem ser pagas uma segunda
+  vez. Depois do retorno, a remessa não pode ser cancelada (*"Esta remessa já
+  teve retorno — não dá para cancelar."*).
+</Aviso>
+
+## Encontrar uma remessa
+
+A lista mostra as remessas mais recentes primeiro, com **Nº**, **Conta**,
+**Arquivo**, **Itens**, **Valor**, **Gerada em** e **Situação**. A busca acha
+pelo número, pelo nome do arquivo ou pela conta; o filtro **Situação** mostra
+uma situação só, e o filtro **Conta** aparece quando há remessas de mais de uma
+conta. Abrir uma remessa e voltar mantém o filtro.
 
 ## Erros comuns
 
-- **"Informe o nome e o CNPJ do titular."** Complete o cadastro da entidade, ou o
-  **Titular** da conta bancária.
-- **"Linha digitável inválida."** Precisa ter 47 dígitos, ou os 44 do código de
-  barras. Confira o boleto.
-- **"O arquivo não tem registros de detalhe."** O arquivo não é o retorno CNAB 240
+- **"Informe o nome e o CNPJ do titular na conta bancária (ou no cadastro da
+  entidade)."** Complete o cadastro da entidade, ou o **Titular** da conta
+  bancária.
+- **"Esta conta está desativada."** Marque **Conta ativa** na conta, em
+  **Contas bancárias**.
+- **"Marque ao menos uma ordem."** Nenhuma ordem estava marcada ao gerar.
+- **"N ordem(ns) não pode(m) entrar: …"** Uma ordem marcada mudou enquanto a
+  tela estava aberta (foi paga, entrou em outra remessa). Recarregue a página.
+- **"Linha digitável inválida: precisa ter 47 dígitos (ou 44 do código de
+  barras)."** Confira o boleto.
+- **"O arquivo não tem registros de detalhe (segmentos A/J) de 240 colunas.
+  Confira se é o retorno CNAB 240 de pagamentos."** O arquivo não é o retorno
   de pagamentos. Peça ao banco o arquivo certo.
+- **"Escolha o arquivo de retorno (até 4 MB)."** Nenhum arquivo escolhido, ou
+  arquivo grande demais.
 - **"A ordem não aparece na nova remessa."** Só entram ordens *A pagar*. Ordem
-  *Processando*, em autorização ou já em outra remessa ativa fica de fora.
+  *Processando*, em autorização ou devolvida fica de fora.
 - **"O banco pagou, mas a ordem continua A pagar."** O retorno ainda não foi
-  importado, ou o mês do pagamento está fechado.
+  processado, ou o mês do pagamento está fechado.
+- **"Não vejo o botão Nova remessa."** Você tem só **Financeiro — somente
+  leitura**, ou ainda não há conta bancária ativa (a tela mostra o link para
+  cadastrar).
 
 <VejaTambem
   links={[

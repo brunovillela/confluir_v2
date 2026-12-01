@@ -5,30 +5,104 @@ o carro item a item, com prazo definido, e o sistema avisa quando o prazo vence.
 
 ## Quem faz o quê
 
-- **Realizar o checklist** exige a permissão *Checklist da frota*. A ideia é que
-  a verificação seja feita por um **funcionário dedicado**, não por quem vai
-  dirigir — a gestão de veículos também consegue, como retaguarda para férias e
-  faltas.
-- **Configurar** a recorrência e a lista de itens exige *Gestão de veículos*.
-- **Ver** a situação da frota e o histórico: qualquer pessoa com acesso a
-  Veículos. O alerta na página do carro aparece para todos; só o botão de
-  registrar some para quem não tem a permissão.
+| O que | Onde | Permissão |
+|---|---|---|
+| Ver a situação da frota, o histórico e os apontamentos | **Veículos → Checklist da frota** | **Veículos** ou **Gestão de veículos** |
+| Realizar o checklist | Botão **Realizar checklist** | **Checklist da frota** ou **Gestão de veículos** |
+| Configurar o prazo e os itens, dar prazo próprio a um carro, excluir um checklist | **Configuração** e página do checklist | **Gestão de veículos** |
+| Vincular a manutenção que tratou um apontamento | Bloco de apontamentos | **Manutenções** ou **Gestão de veículos** |
+
+A ideia é que a verificação seja feita por um **funcionário dedicado**, não por
+quem vai dirigir. A gestão de veículos também consegue, como retaguarda para
+férias e faltas.
+
+<Aviso tipo="atencao" titulo="Checklist da frota sozinha não abre a área">
+  A permissão **Checklist da frota** libera o registro, mas a lista da área e a
+  página do veículo exigem também **Veículos**. Quem vai fazer os checklists
+  precisa das duas: **Veículos** para chegar à tela e **Checklist da frota**
+  para ver o botão **Realizar checklist**.
+</Aviso>
 
 ## Como o prazo funciona
 
-A frota inteira tem uma recorrência padrão — de fábrica, 30 dias. Cada veículo
-pode ter **prazo próprio**, definido na página dele: a van que roda todo dia
-precisa de verificação mais frequente que o carro que sai uma vez por mês.
+A frota inteira tem uma recorrência padrão (de fábrica, 30 dias). Cada veículo
+pode ter **prazo próprio**: a van que roda todo dia precisa de verificação mais
+frequente que o carro que sai uma vez por mês.
 
 O sistema conta a partir do **último checklist realizado**. Veículo que nunca
-passou por um conta como pendente desde o primeiro dia — é por isso que, ao
-ligar a área, todos aparecem em vermelho.
+passou por um conta como pendente desde o primeiro dia. Por isso, ao ligar a
+área, todos aparecem em vermelho.
+
+| Selo | O que significa |
+|---|---|
+| **nunca realizado** | O carro nunca teve checklist |
+| **vencido há N dias** | O prazo passou |
+| **vence em N dias** | Está dentro da antecedência do aviso |
+| **em dia** | Nada a fazer por enquanto |
 
 <Aviso tipo="nota" titulo="O aviso vem antes do vencimento">
   Em <strong>Configuração</strong> você define com quantos dias de antecedência
   o alerta começa a aparecer (padrão: 3). Antes disso, o veículo fica como
-  &quot;em dia&quot; e nada é exibido — alerta que aparece sempre vira paisagem.
+  &quot;em dia&quot; e nada é exibido.
 </Aviso>
+
+## Realizar a verificação
+
+<PassoAPasso>
+  <Passo titulo="Abra o formulário">
+    Em **Veículos → Checklist da frota**, clique em **Realizar checklist**. Pela
+    página do veículo, o botão **Checklist** abre a tela do carro, que também
+    tem **Realizar checklist**, e aí o veículo já vem escolhido.
+  </Passo>
+  <Passo titulo="Escolha o veículo">
+    Em **Veículo**, escolha o carro. Se ele tem apontamentos em aberto, eles
+    aparecem no formulário.
+  </Passo>
+  <Passo titulo="Informe o hodômetro">
+    **Hodômetro (km)** é opcional, mas vale sempre: o km passa a ser o do carro
+    e alimenta a manutenção preventiva por km. Não pode ser menor que o último
+    km registrado do carro.
+  </Passo>
+  <Passo titulo="Responda os apontamentos em aberto">
+    Cada problema que ficou de um checklist anterior aparece com o quadro
+    **Apontamento em aberto** e a pergunta **O problema permanece?**. Responda
+    **Permanece** (e, se quiser, **Como está agora (opcional)**) ou **Foi
+    sanado**.
+  </Passo>
+  <Passo titulo="Responda todos os itens">
+    Cada sistema tem três respostas: <strong>Conforme</strong>,
+    <strong>Não conforme</strong> e <strong>Não se aplica</strong>. Nenhum item
+    pode ficar em branco.
+  </Passo>
+  <Passo titulo="Descreva o que estiver errado">
+    Ao marcar <strong>Não conforme</strong>, abre o campo obrigatório
+    <strong>O que foi encontrado</strong>. Escreva o que encontrou: é esse
+    texto que a oficina vai ler.
+  </Passo>
+  <Passo titulo="Registre">
+    Se quiser, preencha <strong>Observações gerais</strong>. Clique em
+    <strong>Registrar checklist</strong>. A tela abre o checklist salvo.
+  </Passo>
+</PassoAPasso>
+
+Depois de registrar:
+
+- o prazo do carro volta a contar do zero;
+- cada item **Não conforme** vira um apontamento aberto;
+- cada apontamento respondido **Foi sanado** é encerrado;
+- o km informado vira o km atual do carro.
+
+### Por que existe o "não se aplica"
+
+Nem todo veículo tem todos os sistemas. Sem essa terceira opção, a saída fácil
+seria marcar "conforme" no que nem existe, e aí o registro deixa de valer como
+prova de que a verificação aconteceu.
+
+### O propósito de cada item aparece na tela
+
+Abaixo do que verificar, o formulário mostra o que aquilo previne. Quem lê
+"previne fundição do motor, superaquecimento e perda de eficiência na frenagem"
+olha o nível de óleo de um jeito diferente de quem só vê "verificar fluidos".
 
 ## Carro de uso dedicado: pelo Telegram
 
@@ -42,51 +116,16 @@ do Telegram, com o mesmo prazo e os mesmos itens da frota:
   mandar **/checklist** quando estiver junto do carro;
 - o bot pede o **km** do painel (não aceita menos que o último registrado e
   confirma um salto acima de 5.000 km), pergunta se cada **apontamento** em
-  aberto continua ou foi resolvido, mostra os **itens** — um toque alterna ✅
-  em ordem, ⚠️ com problema e ➖ não se aplica — e pede a descrição de cada
+  aberto continua ou foi resolvido, mostra os **itens** (um toque alterna ✅
+  em ordem, ⚠️ com problema e ➖ não se aplica) e pede a descrição de cada
   problema; no fim, **Salvar**;
 - o checklist entra no histórico como qualquer outro, com o condutor como quem
-  fez: zera o prazo, abre e encerra apontamentos, e o km passa a ser o do carro
-  (vale para a preventiva por quilometragem).
+  fez: zera o prazo, abre e encerra apontamentos, e o km passa a ser o do carro.
 
 Para a gestão, o **resumo diário de vencimentos** mostra o carro dedicado com o
-checklist vencido, a quem foi pedido e desde quando — ou que o condutor não tem
+checklist vencido, a quem foi pedido e desde quando, ou que o condutor não tem
 o Telegram vinculado e é preciso procurá-lo. Quer o checklist semanal? Defina
 o prazo próprio do carro (7 dias) na página dele.
-
-## Realizar a verificação
-
-<PassoAPasso>
-  <Passo titulo="Abra o formulário">
-    Em Veículos → Checklist da frota → <strong>Realizar checklist</strong>. Se
-    você entrar pelo alerta da página de um veículo, ele já vem escolhido.
-  </Passo>
-  <Passo titulo="Informe o hodômetro">
-    Opcional, mas vale sempre: essa quilometragem também alimenta o alerta de
-    manutenção preventiva por km.
-  </Passo>
-  <Passo titulo="Responda todos os itens">
-    Cada sistema tem três respostas: <strong>Conforme</strong>,
-    <strong>Não conforme</strong> e <strong>Não se aplica</strong>. Nenhum item
-    pode ficar em branco.
-  </Passo>
-  <Passo titulo="Descreva o que estiver errado">
-    Ao marcar <strong>Não conforme</strong>, abre um campo obrigatório. Escreva
-    o que encontrou — é esse texto que a oficina vai ler.
-  </Passo>
-</PassoAPasso>
-
-### Por que existe o "não se aplica"
-
-Nem todo veículo tem todos os sistemas. Sem essa terceira opção, a saída fácil
-seria marcar "conforme" no que nem existe — e aí o registro deixa de valer como
-prova de que a verificação aconteceu.
-
-### O propósito de cada item aparece na tela
-
-Abaixo do que verificar, o formulário mostra o que aquilo previne. Quem lê
-"previne fundição do motor, superaquecimento e perda de eficiência na frenagem"
-olha o nível de óleo de um jeito diferente de quem só vê "verificar fluidos".
 
 ## Apontamentos: o problema não some sozinho
 
@@ -94,62 +133,134 @@ Todo item marcado **Não conforme** vira um **apontamento** do veículo, com dat
 de abertura. Ele não fica preso ao checklist em que foi marcado:
 
 - **No checklist seguinte**, o item aparece com o quadro *Apontamento em
-  aberto*, há quanto tempo e quantas vezes já foi confirmado. A primeira
-  pergunta é **"O problema permanece?"**. *Permanece* deixa o item não conforme
-  (e você pode contar como está agora); *Foi sanado* encerra o apontamento e
-  libera a verificação normal do item.
+  aberto*, há quanto tempo e quantas vezes já foi confirmado.
 - **Só um checklist que diga que foi sanado encerra o apontamento.** Registrar
-  a manutenção não encerra — quem conserta não é quem confere.
+  a manutenção não encerra: quem conserta não é quem confere.
 - **Na saída**, a tela de registrar saída mostra os apontamentos em aberto do
   veículo, para a portaria avisar o condutor.
-- **No painel de Veículos**, os Alertas pedem a **manutenção corretiva** de
-  cada veículo com apontamento sem manutenção; quando a manutenção já está
-  vinculada, o alerta lembra que falta o checklist confirmar.
+- **No painel de Veículos**, os Alertas (só para a gestão) pedem a
+  **manutenção corretiva** de cada veículo com apontamento sem manutenção;
+  quando a manutenção já está vinculada, o alerta lembra que falta o
+  checklist confirmar.
 
 ### Vincular a manutenção
 
-Na página do veículo (seção *Apontamentos do checklist*) ou no painel do
-checklist, quem registra manutenções escolhe a manutenção que tratou o
-problema e clica em **Salvar vínculo**. **Registrar corretiva** abre o
-cadastro de manutenção já como corretiva e, ao salvar, vincula sozinho.
+Na página do veículo (seção *Apontamentos do checklist*) ou no bloco
+**Apontamentos em aberto** do Checklist da frota:
 
-## A lista de itens é sua
+<PassoAPasso>
+  <Passo titulo="Já existe a manutenção">
+    Escolha-a em **Vincular a uma manutenção…** e clique em **Salvar
+    vínculo**. Aparece "Manutenção vinculada. O apontamento se encerra quando o
+    próximo checklist o der como sanado.".
+  </Passo>
+  <Passo titulo="Ainda não existe">
+    Clique em **Registrar corretiva**. Abre o cadastro de manutenção já como
+    corretiva daquele carro; ao salvar, o vínculo é feito sozinho.
+  </Passo>
+</PassoAPasso>
+
+Para desfazer um vínculo errado, escolha **(desvincular)** e clique em
+**Salvar vínculo**: "Vínculo desfeito.".
+
+## Configuração (gestão)
+
+Em **Veículos → Checklist da frota → Configuração**.
+
+### Recorrência
+
+| Campo | Regra |
+|---|---|
+| **A cada quantos dias** | Obrigatório, de 1 a 365. É o prazo padrão da frota |
+| **Avisar com antecedência** | Dias antes do vencimento em que o alerta começa. Tem de ser menor que a recorrência |
+| **Exigir checklist periódico** | Desmarcado, suspende a cobrança: os alertas param e o histórico fica |
+
+Clique em **Salvar**. A tela confirma "Configuração salva.".
+
+<Aviso tipo="nota" titulo="Suspender também esconde o botão Checklist">
+  Com **Exigir checklist periódico** desmarcado, o botão **Checklist** some da
+  página dos veículos e o alerta de prazo deixa de aparecer. A lista da área e
+  o botão **Realizar checklist** continuam disponíveis.
+</Aviso>
+
+### A lista de itens é sua
 
 Vêm oito sistemas cadastrados: Fluidos e Motor, Vazamentos, Pneus e Rodas,
 Iluminação, Painel de Instrumentos, Visibilidade, Segurança e Emergência, e
-Comandos e Cabine.
+Comandos e Cabine. O título do bloco mostra quantos estão ativos.
 
-Em **Configuração** você edita o texto de cada um, muda a ordem, desativa o que
-não usa e acrescenta o que a sua frota exige — quinta roda, baú refrigerado,
-sirene.
+| Campo do item | O que pôr |
+|---|---|
+| **Sistema ou categoria** | Obrigatório e único: "Freios" |
+| **Ordem** | Número que define a posição no formulário (menor primeiro) |
+| **O que verificar** | O que a pessoa deve olhar, na ordem em que vai olhar |
+| **O que isso previne** | Aparece na tela de quem confere |
+| **Ativo** | Desmarcado, tira o item do formulário |
+
+Para criar, preencha **Novo item de verificação** e clique em **Adicionar
+item**. Para mudar um existente, abra o item, ajuste e clique em **Salvar**.
 
 <Aviso tipo="atencao" titulo="Desative em vez de excluir">
-  Checklists já realizados apontam para os itens. Desativar tira o item do
-  formulário e preserva o histórico; excluir só funciona em item que nunca foi
-  usado.
+  Checklists já realizados apontam para os itens. Desmarcar **Ativo** tira o
+  item do formulário e preserva o histórico. **Excluir item** apaga na hora,
+  sem pedir confirmação, e só funciona em item que nunca foi usado.
 </Aviso>
+
+### Prazo próprio de um veículo
+
+Na página do veículo, clique em **Checklist**. O bloco **Prazo deste veículo**
+(só para a gestão) tem o campo **Checklist a cada quantos dias**: informe de 1
+a 365 e clique em **Salvar prazo**. Deixe vazio para voltar ao padrão da frota.
+A tela confirma "Este veículo passa a exigir checklist a cada N dias." ou "Este
+veículo volta a seguir a recorrência padrão da frota.".
+
+## Acompanhar
+
+A tela inicial da área mostra:
+
+- o aviso de quantos veículos estão com o checklist vencido (ou vencem nos
+  próximos dias);
+- **Situação da frota**: veículo, situação, último checklist, vencimento e
+  pendências. Vencidos primeiro, depois os que vencem antes;
+- **Apontamentos em aberto**, de todos os carros;
+- **Checklists realizados**: quando, veículo, quem verificou, hodômetro e
+  pendências. Clique para abrir.
+
+A coluna *Pendências* conta os itens que ficaram não conformes no último
+checklist.
+
+O botão **Checklist** da página de cada veículo abre **Checklist deste
+veículo**: o prazo que ele segue, o alerta e todas as verificações já feitas
+nele. Na página do veículo, o alerta aparece logo abaixo do cabeçalho:
+nunca realizado, vencido há N dias, ou vence em N dias. Mesmo com o prazo em
+dia, se o último checklist apontou pendências, elas continuam aparecendo.
 
 ## Excluir um checklist lançado errado
 
-Na página do checklist, a gestão da frota tem o botão **Excluir** — para o
-lançamento feito no carro errado ou com o km errado. O prazo volta a contar do
-checklist anterior, e o problema que ele tinha dado como resolvido volta a
-ficar aberto. O km informado precisa ser igual ou maior que o último registrado
-do carro: um número menor é recusado na hora, na tela e no Telegram.
+Na página do checklist, a gestão da frota tem o botão **Excluir**, para o
+lançamento feito no carro errado ou com o km errado. Ele pede confirmação.
 
-<Aviso tipo="atencao">
-  Excluir não se desfaz.
+<Aviso tipo="perigo" titulo="Excluir não se desfaz">
+  O checklist sai do histórico e o prazo volta a contar do checklist anterior.
+  O problema que ele tinha dado como sanado volta a ficar aberto. Os
+  apontamentos que ele abriu continuam abertos: só um checklist novo os
+  encerra.
 </Aviso>
-## Acompanhar
 
-A tela inicial da área mostra a **situação da frota** — vencidos primeiro,
-depois os que vencem antes — e o **histórico** das verificações. A coluna
-*Pendências* conta os itens que ficaram não conformes no último checklist.
+## Mensagens que a tela mostra
 
-Na página de cada veículo, o alerta aparece logo abaixo do cabeçalho com três
-textos diferentes: nunca realizado, vencido há N dias, ou vence em N dias. E
-mesmo com o prazo em dia, se o último checklist apontou pendências, elas
-continuam sendo mostradas — o carro foi verificado e algo estava errado.
+| Mensagem | O que fazer |
+|---|---|
+| "Escolha o veículo." | Selecione o carro no campo **Veículo** |
+| "Responda a verificação de …" | Marque uma das três respostas daquele item |
+| "Descreva o problema encontrado em … — um item não conforme sem descrição não ajuda a oficina." | Preencha **O que foi encontrado** |
+| "Diga se o apontamento de … permanece ou foi sanado." | Responda **O problema permanece?** |
+| "O hodômetro informado (… km) é menor que o último registrado do carro (… km). Confira o painel." | Corrija o km. Se o último km é que está errado, peça à gestão para corrigir o lançamento de origem |
+| "Nenhum item de verificação cadastrado. Fale com a gestão da frota." | A gestão precisa criar ou ativar itens em Configuração |
+| "A recorrência deve ficar entre 1 e 365 dias." | Ajuste o número |
+| "A antecedência do aviso deve ser menor que a recorrência." | Diminua a antecedência |
+| "Já existe um item com esse nome de sistema/categoria." | Use outro nome ou edite o item existente |
+| "Este item já foi usado em checklists. Desative-o em vez de excluir." | Desmarque **Ativo** e salve |
 
 ## Erros comuns
 
@@ -157,16 +268,18 @@ continuam sendo mostradas — o carro foi verificado e algo estava errado.
   ligar a área: nenhum tinha checklist ainda. Some conforme as verificações vão
   sendo feitas.
 - **"Não vejo o botão Realizar checklist."** Falta a permissão *Checklist da
-  frota* — peça em Gestão → Usuários e permissões.
-- **"Não consigo salvar."** Algum item ficou sem resposta, ou um item marcado
-  como não conforme está sem descrição.
+  frota*. Peça em Gestão → Usuários e permissões.
+- **"Tenho Checklist da frota e não entro na área."** Falta também a permissão
+  **Veículos**.
+- **"O botão Checklist sumiu da página do veículo."** A cobrança periódica foi
+  suspensa em Configuração (**Exigir checklist periódico** desmarcado).
+- **"Não consigo salvar."** Algum item ficou sem resposta, um item não conforme
+  está sem descrição, um apontamento em aberto ficou sem resposta ou o km é
+  menor que o último do carro.
+- **"A manutenção foi feita e o apontamento continua aberto."** É o esperado:
+  só o próximo checklist, respondendo **Foi sanado**, encerra.
 - **"Quero suspender a cobrança por um tempo."** Em Configuração, desmarque
   *Exigir checklist periódico*. Os alertas param e o histórico fica.
-- **"Um veículo precisa de prazo diferente."** Abra a página dele e clique no
-  botão **Checklist**: a tela mostra o prazo próprio, o alerta e todas as
-  verificações já feitas naquele veículo. Quem tem *Gestão de veículos* ajusta o
-  prazo e clica em **Salvar prazo**. Deixar o campo vazio faz voltar ao padrão da
-  frota.
 
 <VejaTambem
   links={[
@@ -179,6 +292,11 @@ continuam sendo mostradas — o carro foi verificado e algo estava errado.
       titulo: "Agendamentos",
       href: "/painel/ajuda/veiculos/agendamentos",
       descricao: "Retirada e devolução, que também registram hodômetro",
+    },
+    {
+      titulo: "Visão geral dos Veículos",
+      href: "/painel/ajuda/veiculos",
+      descricao: "A frota, a página do veículo e os alertas",
     },
   ]}
 />

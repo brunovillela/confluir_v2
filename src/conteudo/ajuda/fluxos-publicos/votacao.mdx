@@ -19,10 +19,40 @@ o **link único** `/votar`. O filiado também vota pela área do filiado, em Vot
     data de nascimento. Se a lista **já** tem o CPF, ela só digita o próprio CPF
     para conferir. Nas próximas vezes, nada disso reaparece.
   </Passo>
-  <Passo titulo="Vota">
-    Marca as respostas, confirma, e recebe o comprovante por e-mail.
+  <Passo titulo="Marca as respostas e revisa">
+    Escolhe uma opção em **cada** pergunta — todas são obrigatórias, e a tela
+    avisa "Escolha uma opção nesta pergunta para continuar." na que faltar. Não há
+    voto em branco pela internet: se a consulta prevê abstenção, ela vem como uma
+    das opções. Depois clica em **Revisar e votar**.
+  </Passo>
+  <Passo titulo="Confirma o voto">
+    Abre o quadro **Confirmar seu voto**, com cada pergunta e a opção escolhida.
+    **Voltar e alterar** fecha o quadro para mudar alguma resposta; **Confirmar
+    voto** registra. Depois de confirmado, o voto não pode ser mudado nem dado de
+    novo. O comprovante chega por e-mail.
   </Passo>
 </PassoAPasso>
+
+### O que a página da cédula pode mostrar
+
+| Mensagem | O que significa | O que fazer |
+|---|---|---|
+| "Você não está apto a votar nesta assembleia, ou a votação não está aberta." | O link é de quem não está na lista, ou a votação já terminou. | Conferir a data de término; se ainda está aberta, pedir à secretaria para conferir a lista de aptos. |
+| "Esta assembleia é só presencial — o voto é na urna (na reunião), não há cédula online." | A assembleia não tem voto pela internet. | Votar no local. |
+| "A votação ainda não começou. Ela abre em…" | Antes da hora de abertura. | Voltar no dia e na hora indicados, pelo mesmo link. |
+| "Você já votou nesta assembleia. Obrigado por participar." | O voto já foi registrado (por aqui, na urna ou na área do filiado). | Nada: o voto é único na rodada. |
+| "Você ainda não pode votar nesta assembleia." + o motivo | Pleito só de filiados e a pessoa está em **carência**; a tela diz até quando. | Esperar a data informada. |
+| "A cédula desta assembleia ainda não tem perguntas." | Erro de montagem da votação. | Avisar o sindicato. |
+
+No rodapé, "O acesso é temporário e expira ao final da votação." e **Ver todas
+as votações**, que leva ao link único `/votar`.
+
+<Aviso tipo="atencao" titulo="Confira o CPF antes de votar">
+  Quando a lista já traz um CPF, a tela pede para digitar o próprio CPF e clicar
+  em **Confirmar e ir para a cédula**. Se o CPF da lista não é o seu ("Não é o
+  seu CPF que está nesta lista?"), o e-mail pode ter sido cadastrado errado pela
+  empresa: **não vote** e avise o sindicato.
+</Aviso>
 
 <Print src="fluxos-publicos/aviso-email.png" alt="E-mail de aviso com o botão Ir para a votação, o passo a passo e o alerta de que o link é pessoal." legenda="O aviso com o link pessoal de voto." />
 
@@ -95,7 +125,42 @@ escolhido na abertura.
     virtual, **Entrar na sala** aparece no cartão. Votação **Somente filiados**
     manda para a área do filiado.
   </Passo>
+  <Passo titulo="Falta alguma votação?">
+    Quem já foi achado numa votação e é apto também em outra vê o cartão **Falta
+    alguma votação?**: preenche os dados de novo e clica em **Confirmar meus
+    dados** para ligar a outra.
+  </Passo>
+  <Passo titulo="Sair">
+    No alto, ao lado do e-mail (ou do telefone do Telegram) com que entrou,
+    **Sair** encerra a sessão. Use em computador compartilhado.
+  </Passo>
 </PassoAPasso>
+
+### O que cada cartão de votação pode dizer
+
+| Mensagem no cartão | O que significa | O que fazer |
+|---|---|---|
+| "Confirme o seu e-mail (ou o Telegram) acima para votar." | A pessoa ainda não entrou. | Fazer o primeiro passo. |
+| "Cadastre-se acima para receber o seu link pessoal de voto na abertura." | A votação ainda vai abrir. | Entrar e confirmar os dados; o link chega na abertura. |
+| "Seu nome ainda não foi encontrado na lista desta votação." | Os dados confirmados não ligaram a pessoa a essa votação. | Usar **Falta alguma votação?** com o e-mail da empresa certo; se persistir, procurar o sindicato. |
+| "Você não está habilitado a votar nesta votação." | Achada na lista, mas o sistema não libera o voto dela nessa votação. | Procurar o sindicato. |
+| "Você está na lista. Na abertura, o seu link pessoal chega…" | Tudo certo, votação agendada. | Esperar a abertura. |
+| "Você já votou. Obrigado por participar." | Voto registrado. | Nada. |
+| "Votação só para filiados — vote pela área do filiado." | Pleito interno. | Entrar na área do filiado. |
+| "Votação só para filiados — vote pelo link pessoal enviado ao seu e-mail." | Pleito interno, com a área do filiado desligada. | Usar o link do e-mail; não recebeu, falar com o sindicato. |
+
+Mensagens da identificação no link único:
+
+- "Não encontramos você na lista de aptos das votações abertas…" — o e-mail da
+  empresa digitado não está em nenhuma lista. **Conta como tentativa** para a
+  trava de 5.
+- "Este cadastro está bloqueado para conferência. Procure o sindicato." — alguém
+  disse **Não sou eu** para esse cadastro; só a secretaria libera.
+- No Telegram, "Conversa aberta — falta compartilhar o número." quer dizer que
+  falta tocar em **📱 Compartilhar meu número**; "A confirmação expirou. Toque de
+  novo para gerar outra." pede para recomeçar.
+- Na sugestão de domínio ("Você quis dizer …?"), **Sim, usar …** troca para o
+  endereço sugerido; **Não, está certo** manda para o que foi digitado.
 
 <Aviso tipo="dica" titulo="Quando o código não chega">
   - **E-mail da empresa é barrado** no primeiro passo: o filtro corporativo
@@ -129,7 +194,9 @@ Antes da votação, o sindicato pode mandar um e-mail de teste ao endereço da e
 O botão dele abre uma página com **Recebi o e-mail**: um clique avisa o sindicato de
 que o e-mail chega até a pessoa. **Não é o voto** e não pede nenhum dado. A página
 de agradecimento oferece **Cadastrar Telegram ou e-mail pessoal**, para receber o
-link também no celular.
+link também no celular. Se a página disser "O endereço veio incompleto. Abra de
+novo o botão do e-mail.", o link foi cortado (comum ao copiar e colar): clique
+no botão do próprio e-mail.
 
 ## A conferência de identidade
 

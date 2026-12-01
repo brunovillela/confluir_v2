@@ -1,127 +1,297 @@
-A equipe de viagens trabalha em **Institucional → Viagens**. A área tem três
-partes: **Solicitações** (a lista de todos os pedidos, o lançamento em nome de
-outra pessoa e a reserva de cada item), **Faturas** e **Configurações**.
+A equipe de viagens trabalha em **Institucional → Viagens**: recebe os pedidos,
+lança viagens em nome de outras pessoas, registra a reserva de cada item, avisa
+quem viaja e lança as faturas das agências.
 
 <RequerPermissao>Passagens e hospedagens — atender e lançar</RequerPermissao>
 
-## A lista
+## A entrada da área
 
-Em **Solicitações**, cada linha é uma viagem: o número, quem viaja (e em que
-condição), os itens com as datas, o departamento que banca e a situação. Pedido
-aberto feito com menos antecedência que a recomendada nas Configurações ganha a
-marca *em cima da hora*. Os filtros combinam entre si:
+Institucional → **Viagens** mostra três cartões:
 
-- **Pessoa** — parte do nome de quem viaja, sem se preocupar com acento.
-- **Serviço** — só passagens ou só hospedagens.
-- **Situação** — *Aguardando atendimento* junta as solicitadas e as em
-  atendimento.
-- **Quem viaja** — diretores, funcionários ou convidados.
-- **Evento**, **agência** e o **período** da viagem.
+| Cartão | O que mostra | Para que serve |
+|---|---|---|
+| **Solicitações** | O total de viagens e o selo *N aguardando* (solicitadas e em atendimento). | A lista de pedidos, o lançamento por outra pessoa e o atendimento. |
+| **Faturas** | Quantas faturas foram lançadas, quantas estão em autorização e o selo *N a faturar* (itens reservados sem fatura). | Ver [Faturas](/painel/ajuda/viagens/faturas). |
+| **Configurações** | Se há e-mail cadastrado para o aviso de pedidos novos. | Contas, aviso, antecedência, orientações e quem atende. |
 
-O botão **CSV** baixa o que está filtrado, **uma linha por item** — bilhete ou
-estadia —, com agência, localizador, valor e se já foi faturado. Nas
-hospedagens, traz também o **Quarto pedido** (Individual ou Coletivo) e com quem
-a pessoa **prefere dividir**. É o arquivo para conferir com a agência e para
-montar os quartos coletivos.
+## A lista de solicitações
+
+Em **Solicitações**, cada linha é uma viagem: o **Nº** (link para a viagem),
+**Quem viaja** (com o quadro: Diretor(a), Funcionário(a) ou Convidado(a)), os
+**Itens** com as datas, o **Departamento** que banca, a data em que foi
+**Pedida** e a **Situação**. Pedido aberto feito com menos antecedência que a
+recomendada ganha a marca *em cima da hora* abaixo da situação. O alto do
+cartão diz quantas estão no filtro e quantas aguardam atendimento. O botão
+**Faturas**, no topo, mostra quantos itens esperam fatura.
+
+### Filtros
+
+Preencha e clique em **Filtrar**. Os filtros combinam entre si, e **Limpar**
+volta à lista inteira.
+
+| Filtro | Como funciona |
+|---|---|
+| **Pessoa** | Parte do nome de quem viaja, sem se preocupar com acento. |
+| **Serviço** | **Passagens** ou **Hospedagens**: viagens que têm ao menos um item daquele tipo. |
+| **Situação** | Uma situação, ou **Aguardando atendimento**, que junta as solicitadas e as em atendimento. |
+| **Quem viaja** | **Diretores**, **Funcionários** ou **Convidados**. |
+| **Evento** | Só os eventos que aparecem em alguma viagem. |
+| **Agência** | Só as agências que já têm reserva registrada. |
+| **Viagem de … até** | Pela primeira data da viagem (ida ou check-in). |
+
+### Exportar (CSV)
+
+O botão **CSV** baixa o que está filtrado, **uma linha por item** (bilhete ou
+estadia), separado por ponto e vírgula. As colunas: Viagem nº, Situação, Quem
+viaja, Quadro, Departamento, Evento, Motivo, Pedida em, Serviço, Tipo de
+passagem, Trecho / cidade, Data / check-in, Check-out, **Quarto pedido**,
+**Prefere dividir com**, Agência, Localizador, Valor (R$) e Faturado. É o
+arquivo para conferir com a agência e para montar os quartos coletivos. A
+exportação fica registrada na auditoria.
 
 <Print src="viagens/lista.png" alt="Passagens e hospedagens: o botão Faturas com três itens a faturar, o botão Lançar viagem, os filtros de pessoa, serviço, situação, quem viaja, evento, agência e período, os botões Limpar, CSV e Filtrar, e a lista com seis viagens em situações diferentes." legenda="A lista da equipe, com os filtros e a exportação." />
 
 ## Lançar em nome de outra pessoa
 
-**Lançar viagem** abre o mesmo formulário do pedido, com uma parte a mais:
-**quem vai viajar**. Escolha diretor, funcionário ou **convidado**. Para o
-convidado, informe o nome como está no documento, CPF, nascimento, telefone e o
-**e-mail** — obrigatório, porque é por ele que vão as reservas.
-
-Ao escolher um diretor, o departamento que banca vem do cadastro dele.
-
-Quando quem vai viajar tem conta no sistema, ele é avisado na hora de que a
-equipe pediu a viagem por ele: no sino, no Telegram (se ligado) e, se ligou o
-e-mail de Viagens em *Meu perfil → Avisos*, por e-mail, com os itens para
-conferir datas e horários. Convidado sem conta só recebe o e-mail da reserva.
-
-<Print src="viagens/lancar.png" alt="Formulário Lançar viagem com Convidado(a) escolhido: nome completo, CPF, data de nascimento, e-mail com a nota Recebe o aviso com as reservas, telefone, motivo, departamento, evento e o primeiro item de passagem." legenda="Lançar por um convidado: os dados que a companhia aérea pede." />
-
-## Atender
-
-Abra a viagem pela lista. No alto ficam as ações; abaixo, os dados de quem viaja
-e os itens.
+Use para o diretor sem conta, para o funcionário que pediu por fora e para o
+convidado de evento.
 
 <PassoAPasso>
-  <Passo titulo="Iniciar atendimento">
-    Marca que a equipe começou a cotar. A partir daí, quem pediu não cancela
-    mais sozinho — a reserva pode já ter custo.
+  <Passo titulo="Abrir o formulário">
+    Em Solicitações, clique em **Lançar viagem**. Abre o mesmo formulário do
+    pedido (ver [Viagens](/painel/ajuda/viagens)), com as orientações da
+    entidade no topo e uma parte a mais: **Quem vai viajar**.
   </Passo>
-  <Passo titulo="Registrar a reserva de cada item">
-    Na hospedagem, o item mostra o **Quarto pedido** e, no coletivo, com quem a
-    pessoa **prefere dividir** (ou *Sem preferência*). É só uma indicação: quem
-    monta os quartos é a equipe.
-    No item, **Registrar reserva** abre o formulário com o pedido à vista:
-    agência ou operadora, **localizador**, **detalhes da reserva** (voo,
-    horários, hotel, endereço), valor e o PDF do bilhete ou voucher. O
-    localizador ou os detalhes bastam; o que estiver aqui vai no e-mail.
+  <Passo titulo="Escolher quem viaja">
+    Toque em **Diretor(a)**, **Funcionário(a)** ou **Convidado(a)**. Diretor e
+    funcionário se escolhem na lista (diretores em exercício; funcionários com
+    vínculo em vigor). Para o convidado, preencha **Nome completo (como no
+    documento) \***, **CPF**, **Data de nascimento**, **E-mail \*** e
+    **Telefone**.
   </Passo>
-  <Passo titulo="Concluir e avisar">
-    Só libera quando **todos** os itens têm reserva. Marca a viagem como
-    atendida e manda o aviso.
+  <Passo titulo="Motivo, departamento, evento, projeto e itens">
+    Como no pedido comum. Em branco, o **Departamento que banca** do diretor
+    vem do cadastro dele. As datas não podem ter passado.
+  </Passo>
+  <Passo titulo="Enviar">
+    **Enviar solicitação** grava a viagem como **Solicitada** e abre a página
+    dela com "Viagem lançada.".
   </Passo>
 </PassoAPasso>
 
+Quando quem vai viajar tem conta, ele é avisado na hora de que a equipe pediu a
+viagem por ele: no sino, no Telegram (se ligou essa opção) e, se ligou o e-mail
+de viagens em *Meu perfil → Avisos*, por e-mail, com os itens para conferir
+datas e horários. Convidado sem conta só recebe o e-mail da reserva. Os colegas
+da equipe recebem o aviso de pedido novo no sino, como em qualquer pedido; já o
+e-mail de *Avisar pedidos novos para* não sai quando é a equipe que lança.
+
+<Print src="viagens/lancar.png" alt="Formulário Lançar viagem com Convidado(a) escolhido: nome completo, CPF, data de nascimento, e-mail com a nota Recebe o aviso com as reservas, telefone, motivo, departamento, evento e o primeiro item de passagem." legenda="Lançar por um convidado: os dados que a companhia aérea pede." />
+
+## Atender uma viagem
+
+Abra a viagem pela lista (pelo número ou pelo nome). No alto ficam o número, a
+situação, quem pediu e quando, quem está atendendo e as ações. Abaixo, o cartão
+**Quem viaja** (para o convidado, também CPF, nascimento, e-mail e telefone;
+mais motivo, departamento, evento e projeto) e o cartão **Passagens e
+hospedagens**, com o **Total reservado**.
+
+<PassoAPasso>
+  <Passo titulo="Iniciar atendimento">
+    Clique em **Iniciar atendimento** para marcar que a equipe começou a cotar.
+    A viagem passa a **Em atendimento** e o seu nome aparece como quem atende.
+    A partir daí, quem pediu não cancela mais sozinho, porque a reserva pode já
+    ter custo. Esse passo é opcional: a primeira reserva gravada já faz a
+    mesma mudança.
+  </Passo>
+  <Passo titulo="Registrar a reserva de cada item">
+    Cada item sem reserva tem o selo **Falta reservar**. Clique em
+    **Registrar reserva** (ou no lápis, para corrigir). O pedido continua à
+    vista enquanto você preenche, para copiar os dados. Na hospedagem, o item
+    mostra o **Quarto pedido** e, no coletivo, com quem a pessoa **prefere
+    dividir** (ou *Sem preferência*). Preencha os campos da tabela abaixo e
+    clique em **Gravar reserva**.
+  </Passo>
+  <Passo titulo="Concluir e avisar">
+    O botão **Concluir e avisar** só libera quando **todos** os itens têm
+    reserva; enquanto falta, a tela diz "Para concluir, registre a reserva de N
+    itens (lápis de cada item).". Clique, confirme "Concluir o atendimento e
+    enviar o aviso por e-mail?" e a viagem passa a **Atendida**. A tela diz
+    quantos e-mails saíram.
+  </Passo>
+</PassoAPasso>
+
+### Os campos da reserva
+
+| Campo | O que pôr |
+|---|---|
+| **Agência ou operadora** | A empresa que emitiu, buscada nos fornecedores. É por ela que o item aparece na fatura. Sem agência, o item aparece na fatura de qualquer agência. |
+| **Localizador** | O código da reserva (ex.: XPTO12) ou o número da reserva do hotel. |
+| **Valor (R$)** | Quanto custou. Aceita "1.234,56" ou "1234.56". Não aceita valor negativo. Sugere o valor na hora da fatura. |
+| **Detalhes da reserva** | Voo, horários, bagagem; ou hotel, endereço, café, horário do check-in. Vai no e-mail. |
+| **Bilhete (PDF)** ou **Voucher (PDF)** | Só PDF, até 4 MB. Para tirar o arquivo, marque **Remover o arquivo atual**. |
+
+O **localizador** ou os **detalhes da reserva** bastam: um dos dois é
+obrigatório. O que estiver aqui vai no e-mail a quem viaja.
+
 <Print src="viagens/atendimento.png" alt="Viagem em atendimento: os botões Concluir e avisar (ainda bloqueado), Recusar e Cancelar viagem com o aviso de que falta a reserva de um item; a passagem rodoviária já reservada, com localizador, empresa, detalhes e valor; e a hospedagem marcada Falta reservar, com o formulário da reserva aberto." legenda="O atendimento: um item reservado, o outro sendo preenchido." />
 
+### Ligar a viagem a um projeto
+
+Se a viagem não tem projeto e há projetos em andamento, o cartão **Quem viaja**
+mostra **Vincular a um projeto — as passagens e hospedagens entram no gasto
+dele**. Escolha o projeto e clique em **Vincular**. Não há botão para desligar
+pela tela.
+
 <Aviso tipo="atencao" titulo="Item faturado não muda">
-  Depois que um item entra numa fatura, a reserva dele fica travada (o valor já
-  foi cobrado). Para corrigir, desfaça a fatura enquanto a ordem ainda está em
-  autorização.
+  Depois que um item entra numa fatura, ele ganha o selo **Faturado** (link
+  para a fatura) e a reserva fica travada: o valor já foi cobrado. Para
+  corrigir, desfaça a fatura enquanto a ordem ainda está em autorização.
 </Aviso>
 
-## O aviso por e-mail
+### Remarcar depois de atendida
 
-Ao concluir, saem e-mails para **quem viaja** e para **quem pediu**, se for
-outra pessoa. Cada um traz os itens com o que foi pedido e o que foi reservado,
-e o link do bilhete ou voucher, que vale por 7 dias. Quem tem acesso ao sistema
-recebe também a notificação no sino e no Telegram, e o e-mail leva um botão para
-a viagem. O convidado recebe só o e-mail.
+Viagem **Atendida** continua aceitando correção da reserva pelo lápis do item
+(remarcação), enquanto o item não foi faturado. Gravar a correção **não** manda
+aviso novo: avise quem viaja por conta própria.
+
+## Os avisos ao concluir
+
+Ao concluir, o sistema avisa **quem viaja** e, se for outra pessoa, **quem
+pediu**:
+
+- **Sino** do painel, para quem tem conta: "Sua viagem nº … está reservada.".
+- **Telegram**, para quem tem conta vinculada e ligou a opção **Viagem
+  reservada, recusada ou cancelada** em *Meu perfil → Avisos*.
+- **E-mail**, com cada item (o que foi pedido e o que foi reservado: localizador,
+  reserva, quem emitiu) e o link **Baixar o bilhete (PDF)**, que vale por 7
+  dias, mais o botão **Ver a viagem no Confluir**. O convidado sempre recebe.
+  Quem tem conta só recebe se ligou o e-mail de viagens em *Meu perfil →
+  Avisos*.
+
+<Aviso tipo="atencao" titulo="E-mail só para quem ligou">
+  O e-mail de viagens vem desligado para quem tem conta. Se a tela disser
+  "Nenhum e-mail saiu", pode ser que quem viaja não tenha e-mail cadastrado
+  **ou** não tenha ligado o e-mail de viagens. A reserva fica visível em Meu
+  perfil → Minhas viagens; se precisar, mande o bilhete por fora.
+</Aviso>
 
 ## Recusar ou cancelar
 
-**Recusar** é para o pedido que não será atendido e só vale antes de a viagem ser
-atendida; **Cancelar viagem** vale também depois de atendida, quando a viagem não
-vai mais acontecer. Os dois pedem o **motivo**, que vai no e-mail. Uma viagem cancelada com reserva ainda pode ser
-faturada — a agência pode cobrar a multa.
+| Ação | Quando usar | Situação depois |
+|---|---|---|
+| **Recusar** | O pedido não será atendido. Só antes de a viagem ser atendida. | **Recusada**. Os itens não vão para fatura. |
+| **Cancelar viagem** | A viagem não vai mais acontecer. Vale também depois de atendida. | **Cancelada**. Itens com reserva ainda podem ser faturados: a agência pode cobrar a multa. |
+
+<PassoAPasso>
+  <Passo titulo="Escolher a ação">
+    Clique em **Recusar** ou em **Cancelar viagem**. Abre o campo **Motivo da
+    recusa \*** ou **Motivo do cancelamento \***.
+  </Passo>
+  <Passo titulo="Escrever o motivo">
+    O motivo vai no aviso para quem viaja e para quem pediu (sino, Telegram e
+    e-mail, pelas mesmas regras da conclusão).
+  </Passo>
+  <Passo titulo="Confirmar">
+    Clique em **Recusar e avisar** ou **Cancelar e avisar**. **Voltar** desiste.
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="perigo" titulo="Recusa e cancelamento não têm volta">
+  Viagem recusada ou cancelada não volta a ficar aberta, não recebe reservas
+  novas e some das ações. O aviso sai na hora. Se foi engano, lance uma viagem
+  nova.
+</Aviso>
+
+## Como a equipe fica sabendo de um pedido
+
+- **Sino**: todo pedido novo (do painel, do bot ou lançado por um colega) avisa
+  quem tem a permissão de atender, menos quem o fez: "Novo pedido de viagem
+  para …", com o link para a viagem.
+- **Telegram e e-mail**: o mesmo aviso, para quem ligou a opção **Pedido de
+  viagem a atender** em *Meu perfil → Avisos*.
+- **E-mail das Configurações**: os endereços de *Avisar pedidos novos para*
+  recebem os pedidos feitos pelo painel e pelo bot, com os itens.
+
+## Pelo Telegram
+
+No bot, o aviso do pedido novo chega com botões, e os pedidos ainda
+**Solicitados** aparecem também em **/pendencias**. Os botões:
+
+- **Abrir atendimento**: faz o mesmo que **Iniciar atendimento**. A reserva
+  continua no painel.
+- **Recusar**: o bot pede o motivo numa resposta à mensagem; ele vai para quem
+  pediu.
+
+## Situações
+
+| Situação | Como chega lá |
+|---|---|
+| **Solicitada** | Pedido feito pelo painel, pelo bot ou lançado pela equipe. |
+| **Em atendimento** | **Iniciar atendimento**, a primeira reserva gravada ou **Abrir atendimento** no Telegram. |
+| **Atendida** | **Concluir e avisar**, com todos os itens reservados. |
+| **Recusada** | **Recusar** (antes de atendida). |
+| **Cancelada** | **Cancelar viagem** pela equipe, ou **Cancelar** por quem viaja ou pediu enquanto está Solicitada. |
 
 ## Configurações
 
-Em **Institucional → Viagens → Configurações** ficam as regras da entidade:
+Em **Institucional → Viagens → Configurações** ficam as regras da entidade.
 
-- **Centros de custo** — o retrato das contas de passagem e hospedagem de
-  diretores, funcionários e convidados, com o atalho **Configurar** para o
-  de-para das diárias, onde elas moram. Ver [Faturas](/painel/ajuda/viagens/faturas).
-- **Avisar pedidos novos para** — e-mails, separados por vírgula, que recebem
-  cada pedido feito por um diretor ou funcionário, com os itens e o link para
-  atender. Em branco, ninguém é avisado e o pedido fica só na lista.
-- **Antecedência recomendada** — em dias. Quem pede com menos antecedência vê um
-  alerta no formulário, e o pedido fica marcado *em cima da hora* na lista e na
-  página da viagem. Não bloqueia o envio.
-- **Orientações no formulário** — a política de viagens da entidade (classe do
-  voo, teto da diária do hotel). Aparece no topo do formulário, para quem pede
-  e para a equipe que lança.
-- **Quem atende** — quem tem a permissão de Viagens, direto ou por perfil, com o
-  atalho para Usuários e permissões.
+### Centros de custo
+
+Um quadro com a **conta padrão** de **Passagem** e de **Hospedagem** para cada
+quadro (Diretores, Funcionários, Convidados), e quantos departamentos têm conta
+própria. "Sem conta padrão" em amarelo quer dizer que não há conta nenhuma: a
+fatura vai pedir a conta linha por linha. As contas não se editam aqui: o botão
+**Configurar** de cada linha abre o de-para das diárias (*Pessoal → Diárias →
+Centros de custo*), onde elas moram. Ver
+[Faturas](/painel/ajuda/viagens/faturas).
+
+Se aparecer o aviso de que os tipos de despesa "Passagem" e "Hospedagem" não
+foram achados, confira os nomes em Diárias → Centros de custo: as contas são
+achadas por esses nomes.
+
+### Pedidos e orientações
+
+| Campo | O que faz |
+|---|---|
+| **Avisar pedidos novos para** | E-mails separados por vírgula. Cada pedido feito pelo painel (Minhas viagens) ou pelo bot manda um e-mail com os itens e o botão **Atender no Confluir**. Em branco, ninguém é avisado e o pedido fica só na lista. Um e-mail inválido recusa a gravação ("E-mail inválido: …"). |
+| **Antecedência recomendada (dias)** | De 0 a 365. Quem pede com menos antecedência vê um alerta no formulário, e o pedido fica marcado *em cima da hora* na lista, na página da viagem e no e-mail à equipe. Não bloqueia. Em branco, sem alerta. |
+| **Orientações no formulário de pedido** | A política de viagens (classe do voo, bagagem, teto da diária do hotel). Aparece no topo do formulário, para quem pede e para a equipe que lança. |
+
+Clique em **Salvar configurações**.
+
+### Quem atende
+
+A lista de quem tem a permissão **Passagens e hospedagens — atender e lançar**,
+direto ou por perfil, com o e-mail. Administradores também atendem, mesmo fora
+da lista. O botão **Usuários e permissões** leva a Gestão → Usuários.
 
 ## Erros comuns
 
-- **"Concluir e avisar está bloqueado."** Falta a reserva de algum item. O sistema
+- **"Concluir e avisar está bloqueado."** Falta a reserva de algum item. A tela
   diz quantos faltam.
-- **"A reserva não grava."** Informe o **localizador** ou os **detalhes da
-  reserva**: um dos dois é obrigatório.
-- **"Não consigo alterar a reserva."** O item já está numa fatura, ou a viagem foi
-  recusada ou cancelada. Com fatura, desfaça a fatura enquanto a ordem está em
-  autorização.
-- **"Lançar para convidado foi recusado."** Nome e e-mail são obrigatórios. O CPF,
-  se informado, precisa ter 11 dígitos.
-- **"A viagem foi atendida, mas nenhum e-mail saiu."** Quem viaja não tem e-mail
-  cadastrado. A tela avisa ao concluir.
+- **"Informe o localizador ou descreva a reserva."** Um dos dois é obrigatório.
+- **"O arquivo deve ser um PDF."** / **"O arquivo deve ter no máximo 4 MB."**
+  O bilhete e o voucher só aceitam PDF de até 4 MB.
+- **"Este item já está numa fatura — desfaça a fatura para alterar a
+  reserva."** Desfaça a fatura enquanto a ordem está em autorização.
+- **"Esta viagem foi encerrada — não recebe mais reservas."** Ela foi recusada
+  ou cancelada.
+- **"A viagem já foi atendida — use Cancelar."** Recusar só vale antes de
+  atender.
+- **"Esta viagem já não está aguardando atendimento."** Outra pessoa iniciou o
+  atendimento antes. Recarregue.
+- **"Outra pessoa acabou de mudar esta viagem — recarregue."** Duas pessoas
+  agiram ao mesmo tempo. Recarregue e confira.
+- **"Informe o e-mail do convidado — é por ele que vai o aviso das
+  reservas."** / **"O CPF do convidado deve ter 11 dígitos."** Complete os
+  dados do convidado.
+- **"Esta pessoa não é diretor(a) em exercício."** / **"Esta pessoa não é
+  funcionário(a) com vínculo em vigor."** O mandato ou o vínculo dela não está
+  em vigor. Confira na Diretoria ou no Pessoal, ou lance como convidado.
+- **"A viagem foi atendida, mas nenhum e-mail saiu."** Quem viaja não tem
+  e-mail cadastrado ou não ligou o e-mail de viagens. Mande o bilhete por fora.
 
 <VejaTambem links={[
   { titulo: "Visão geral de Viagens", href: "/painel/ajuda/viagens", descricao: "O pedido e o acompanhamento" },

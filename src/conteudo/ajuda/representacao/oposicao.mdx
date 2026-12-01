@@ -1,129 +1,474 @@
 A **oposição** é o fluxo pelo qual o trabalhador manifesta oposição à
 contribuição assistencial. Tem uma parte **pública** (o próprio trabalhador
-registra, com código no e-mail) e uma parte **interna** (a configuração da
-campanha e a avaliação pela equipe).
+registra, com código no e-mail) e uma parte **interna**: a configuração da
+campanha, a avaliação pela equipe e a relação enviada às empresas.
 
 <RequerPermissao>Oposição à contribuição assistencial</RequerPermissao>
+
+## Onde fica e quem pode o quê
+
+Tudo fica em **Representação → Oposição à contribuição assistencial**. No topo
+da lista de campanhas estão os botões **Divulgação geral**, **Atendimento**,
+**Carta de oposição**, **Decisões jurídicas** e **Nova campanha**. Cada
+campanha aparece num cartão com a situação, o prazo e o total de opositores;
+clique no cartão para abrir.
+
+As permissões dependem da decisão jurídica **Permissões no painel**:
+
+| Decisão | Quem tem só “Oposição à contribuição assistencial” | “Oposição — configurar campanhas” | “Oposição — avaliar oposições” |
+| --- | --- | --- | --- |
+| **Uma permissão só** | Configura, avalia e consulta | — | — |
+| **Separadas** | Só consulta (vê listas, funil, relação) | Cria e edita campanhas, carta, decisões, aviso, questionário e **Registrar envio** ao RH | Aprova, reprova, pede nova carta, avalia em lote, **Encerrar as N sem carta**, **Completar matrícula**, **Reverificar assinatura** |
+
+Com permissões separadas, o botão **Nova campanha** e o **Editar** só aparecem
+para quem configura, e o quadro de avaliação só para quem avalia.
 
 ## Antes de abrir uma campanha
 
 <PassoAPasso>
-  <Passo titulo="Decisões jurídicas">
-    Em **Oposição → Decisões jurídicas**, o padrão da entidade: carta depois do
-    prazo, vídeo com tempo mínimo, assinaturas aceitas (só pelo Confluir,
-    Confluir ou carta do gov.br/e-CPF, só gov.br, ou gov.br e e-CPF), prova
-    do não filiado, filiado sem e-mail no cadastro (o que fazer quando a ficha
-    não tem nascimento para conferir) e permissões. Pelo Confluir, o trabalhador assina a carta
-    no próprio comprovante, sem baixar nem enviar PDF, e a carta chega ao
-    painel já com o certificado da assinatura. Cada campanha pode decidir
-    diferente. Sem todas decididas, a campanha não abre. Com a campanha já
-    recebendo oposições, vídeo, assinaturas e prova do não filiado ainda
-    podem mudar, para exigir mais ou menos: ao salvar, o sistema mostra o que
-    passa a valer e pede confirmação. A nova regra vale para quem registrar
-    dali em diante; quem já se opôs continua com as regras de quando se opôs,
-    e a mudança fica na trilha da campanha.
+  <Passo titulo="1. Decisões jurídicas da entidade">
+    Em **Decisões jurídicas**, o cartão **Padrão da entidade** mostra cada
+    decisão com as opções e o efeito de cada uma. Marque e clique em
+    **Salvar decisões**. Enquanto alguma ficar em branco, a lista de campanhas
+    mostra o aviso "A entidade ainda não definiu as decisões jurídicas
+    padrão" e nenhuma campanha que siga o padrão abre. Mudar o padrão depois
+    vale só para as campanhas que o seguem e **ainda não foram abertas**: a
+    campanha aberta guarda as decisões com que abriu.
   </Passo>
-  <Passo titulo="Aviso de privacidade">
-    Na mesma página, o aviso que o trabalhador lê antes de se opor. Começa no
-    texto padrão do sistema — revise com o jurídico.
+  <Passo titulo="2. Aviso de privacidade">
+    Na mesma página, o cartão **Aviso de privacidade da oposição** traz o texto
+    que o trabalhador lê antes de se opor, junto das instruções. Começa no texto
+    padrão do sistema: revise com o jurídico e clique em **Salvar aviso**.
+    **Voltar ao padrão** apaga o texto da entidade e volta ao do sistema. Quem
+    já se opôs guarda o texto que leu.
   </Passo>
-  <Passo titulo="Carta de oposição">
-    Em **Oposição → Carta de oposição**, o texto que o trabalhador assina. As
-    referências entre colchetes viram os dados de cada pessoa:
-    `[NOME_COMPLETO]`, `[CPF]`, `[MATRICULA]`, `[EMPRESA]`, `[CAMPANHA]`,
-    `[DESCONTO]`, `[DECLARACAO]`, `[PROTOCOLO]`, `[DATA]` e outras. Um
-    trecho entre chaves (ex.: `{, matrícula [MATRICULA]}`) some quando falta o
-    dado, e `**texto**` sai em negrito. A prévia mostra a carta com dados de
-    exemplo enquanto se edita, e há um PDF de exemplo. Altere só com a
-    recomendação do jurídico: cada mudança fica registrada com autor e data.
-    O **título** da carta também se edita, num campo próprio, e aceita as
-    referências. Cada campanha pode ter texto próprio (na campanha → **Carta**). Quem já se
-    opôs mantém a carta que registrou, e a carta já assinada não muda.
-    Em **Versões e comparação** ficam todos os textos salvos, com autor e
-    data: compare duas (o que entrou em verde, o que saiu riscado) e, se
-    preciso, abra uma versão antiga no editor para voltar a ela.
+  <Passo titulo="3. Carta de oposição">
+    Em **Carta de oposição**, o texto que o trabalhador assina (detalhes em
+    “A carta”, mais abaixo).
   </Passo>
-  <Passo titulo="A campanha">
-    Prazo, fontes pagadoras, modo de formalização, declaração, vídeos,
-    questionário e as **perguntas frequentes da campanha** (o que é próprio
-    dela: valor e meses do desconto, empresas, quando a lista vai ao RH).
-    Nos vídeos, o tempo mínimo vai em minutos e segundos (3:20), e **Usar a
-    duração do vídeo** lê a duração no YouTube. Com a decisão "Exigir o
-    tempo mínimo", o tempo só conta com o vídeo tocando, o sistema confere
-    na confirmação e grava na trilha da oposição quanto a pessoa assistiu.
+  <Passo titulo="4. Crie a campanha">
+    Clique em **Nova campanha**, preencha os campos (tabela abaixo) e clique
+    em **Criar campanha**. Ela nasce como **Rascunho**, a não ser que você
+    escolha outra situação.
   </Passo>
-  <Passo titulo="Pronta para abrir?">
-    O cartão da campanha mostra o que impede abrir e o que costuma virar
-    reclamação. Em **Ver como o trabalhador**, o texto exato que o filiado e o
-    não filiado vão ler e aceitar — também com a campanha em rascunho.
+  <Passo titulo="5. Questionário">
+    Na página da campanha, no cartão **Questionário**, escreva em
+    **Nova pergunta** e clique em **Adicionar**. A pergunta entra na hora, sem
+    passar pelo **Editar**. A lixeira (**Remover pergunta**) tira uma pergunta
+    que ninguém respondeu; se já tem respostas, a tela recusa: "Esta pergunta
+    já tem N resposta(s) e não pode ser excluída."
+  </Passo>
+  <Passo titulo="6. Confira e abra">
+    O cartão **Pronta para abrir?** lista o que impede e o que merece
+    atenção. Leia a campanha em **Ver como o trabalhador**. Quando tudo estiver
+    certo, clique em **Editar**, mude a **Situação** para **Aberta** e
+    **Salvar campanha**.
   </Passo>
 </PassoAPasso>
+
+### Os campos da campanha
+
+| Campo | O que é | Observações |
+| --- | --- | --- |
+| **Nome da campanha** | Como a campanha aparece no painel e para o trabalhador | Obrigatório ("Informe o nome da campanha.") |
+| **Contribuição / detalhe do desconto** | O que será descontado (valor, percentual, meses) | Aparece nas instruções e nos textos de divulgação |
+| **Prazo — início** e **Prazo — término** | A janela em que o portal recebe oposições | Obrigatórios para abrir. O fim não pode vir antes do início |
+| **Situação** | **Rascunho**, **Aberta** ou **Encerrada** | Ver “Situações da campanha” |
+| **Formalização** | O que o trabalhador precisa fazer para a oposição valer | Ver tabela abaixo. Não muda depois da primeira oposição |
+| **Decisões jurídicas** | Uma lista por decisão; a primeira opção é "Padrão da entidade (…)" | Escolha outra só quando esta campanha deve decidir diferente |
+| **Fontes pagadoras** | As empresas cujos trabalhadores podem se opor | Sem nenhuma marcada, o aviso vai a todos os filiados e cada pessoa escolhe a empresa numa lista geral |
+| **Texto da declaração** | O que o trabalhador aceita ao confirmar | Vazio, vale "Confirmo a minha oposição à contribuição." Não muda depois da primeira oposição |
+| **Perguntas frequentes da campanha** | Pares de pergunta e resposta, além das gerais do sistema | **Adicionar pergunta**/**Remover**. Pergunta sem resposta é descartada ao salvar |
+| **Vídeo — filiado** e **Vídeo — não filiado** (URL/ID) | Vídeo de sensibilização mostrado antes do formulário | O tempo mínimo vai em minutos e segundos (3:20); **Usar a duração do vídeo** lê a duração no YouTube |
+| **Vídeo — agradecimento (desistência)** | Vídeo mostrado no comprovante, depois do registro | Opcional |
+
+### Formalização
+
+| Opção | O filiado | O não filiado |
+| --- | --- | --- |
+| **Só confirmação na tela** | Confirma na tela | Confirma na tela |
+| **Confirmação + carta assinada** | Confirma e assina a carta | Confirma e assina a carta |
+| **Híbrido (filiado só confirma; não filiado assina a carta)** | Confirma na tela | Confirma e assina a carta |
+
+A decisão **Prova exigida do não filiado** soma-se ao modo: com **Carta
+assinada**, o não filiado precisa da carta **em qualquer modo**; com
+**Matrícula na fonte pagadora**, o campo da matrícula passa a ser obrigatório
+para ele.
+
+### As decisões jurídicas
+
+| Decisão | Opções | O que muda |
+| --- | --- | --- |
+| **Carta assinada depois do prazo** | **Aceitar e marcar no checklist** / **Recusar** | Aceitar: a carta é recebida e a avaliação mostra que chegou fora do prazo. Recusar: depois do prazo, o portal não recebe mais a carta |
+| **Vídeo da campanha** | **Exigir o tempo mínimo** / **Mostrar sem exigir** | Exigir: o botão de prosseguir só libera depois do tempo cadastrado, contado com o vídeo tocando, e a trilha grava quanto a pessoa assistiu |
+| **Assinaturas aceitas na carta** | **Só pelo Confluir** / **Confluir ou carta assinada no gov.br/e-CPF** / **Só gov.br** / **gov.br ou e-CPF (ICP-Brasil)** | Pelo Confluir, a pessoa assina na própria página, sem baixar nem enviar PDF, e fica um certificado com QR code. Em "Só gov.br", carta com e-CPF vira pendência na avaliação |
+| **Prova exigida do não filiado** | **Nenhuma além do e-mail confirmado** / **Matrícula na fonte pagadora** / **Carta assinada** | Ver “Formalização” |
+| **Filiado sem e-mail no cadastro** | **Conferir nome e nascimento** (padrão) / **…sem nascimento na ficha, basta o nome** / **Sempre pelo sindicato** | Como entra o filiado ativo que não tem e-mail na ficha |
+| **Permissões no painel** | **Uma permissão só** / **Separadas** | Ver “Onde fica e quem pode o quê” |
+
+Todas, menos **Filiado sem e-mail no cadastro** (que tem padrão), precisam
+estar decididas, na campanha ou no padrão da entidade, para a campanha abrir.
+Ao abrir, as decisões que valem ficam gravadas na campanha.
+
+<Aviso tipo="atencao" titulo="Mudar as regras com a campanha recebendo oposições">
+  **Vídeo da campanha**, **Assinaturas aceitas na carta** e **Prova exigida do
+  não filiado** ainda podem mudar com oposições registradas. Ao salvar, aparece
+  **Confirmar a mudança das regras**, dizendo o que passa a valer: clique em
+  **Sim, prosseguir** ou **Não, revisar**. A nova exigência vale para quem
+  registrar dali em diante; quem já se opôs continua com as regras de quando se
+  opôs. A **declaração** e a **formalização** não mudam mais depois da primeira
+  oposição: "a declaração e o modo de formalização não podem mais mudar".
+</Aviso>
+
+### Pronta para abrir?
+
+O cartão aparece na campanha em rascunho e, com outro título
+(**Conferência da campanha aberta**), na campanha aberta. Cada item tem um nível:
+verde (ok), amarelo (atenção: não impede, mas costuma virar dúvida) ou vermelho
+(impede).
+
+| Item | Quando impede ou pede atenção |
+| --- | --- |
+| **Decisões jurídicas** | Impede quando falta alguma |
+| **Prazo** | Impede sem início ou fim, ou com o fim antes do início. Atenção quando o prazo já terminou |
+| **Fontes pagadoras** | Atenção sem nenhuma: o aviso vai a todos os filiados |
+| **Vídeo** | Atenção quando há tempo mínimo exigido sem o endereço do vídeo: a pessoa espera olhando uma tela vazia |
+| **Declaração de oposição** | Atenção sem texto próprio |
+| **Aviso de privacidade** | Atenção enquanto for o texto padrão do sistema |
+| **Perguntas frequentes da campanha** | Atenção quando só há as gerais |
+| **Teste completo** | Atenção enquanto a campanha não recebeu nenhuma oposição |
+
+Só **Decisões jurídicas** e **Prazo** impedem.
+
+### Ver como o trabalhador
+
+**Ver como o trabalhador** mostra as instruções, o aviso e a declaração que a
+pessoa vai ler, também com a campanha em rascunho. Os botões **Sou filiado** e
+**Não sou filiado** alternam entre os dois perfis, porque o texto e as
+exigências mudam conforme o perfil.
 
 <Aviso tipo="atencao" titulo="Oposição registrada não se apaga">
   A trilha da oposição é só de acréscimo. Para testar o fluxo inteiro (código,
-  dados, carta, comprovante), use a demo com as mesmas decisões — não a
+  dados, carta, comprovante), use a demo com as mesmas decisões, e não a
   campanha real.
 </Aviso>
 
-## Durante a campanha
+## Situações da campanha
+
+| Situação | O que significa | Como chega |
+| --- | --- | --- |
+| **Rascunho** | Em montagem. O portal não mostra | Ao criar |
+| **Aberta** | Recebe oposições, dentro do prazo | **Editar** → Situação **Aberta**. Exige início, fim e as decisões ("Para abrir a campanha, informe o início e o fim do prazo.") |
+| **Encerrada** | Não recebe mais. As oposições continuam visíveis para a equipe e para quem se opôs | **Editar** → Situação **Encerrada** |
+
+<Aviso tipo="atencao" titulo="A campanha não encerra sozinha">
+  No fim do prazo, o portal para de receber oposições, mas a situação continua
+  **Aberta**. Mude para **Encerrada** em **Editar** quando a avaliação terminar.
+  Uma campanha encerrada pode voltar a **Aberta** (prorrogação); a mudança
+  fica na trilha da campanha, com o seu nome.
+</Aviso>
+
+## A carta
+
+Em **Carta de oposição** (padrão da entidade) ou, dentro da campanha, no botão
+**Carta** (texto próprio da campanha):
+
+- As referências entre colchetes viram os dados de cada pessoa:
+  `[NOME_COMPLETO]`, `[CPF]`, `[MATRICULA]`, `[EMPRESA]`, `[CAMPANHA]`,
+  `[DESCONTO]`, `[DECLARACAO]`, `[PROTOCOLO]`, `[DATA]` e outras. Um trecho
+  entre chaves, como `{, matrícula [MATRICULA]}`, some quando falta o dado, e
+  `**texto**` sai em negrito.
+- O **título** da carta se edita num campo próprio e aceita as referências.
+- A prévia mostra a carta com dados de exemplo enquanto você edita, e há um
+  PDF de exemplo.
+- Ao salvar, a tela diz quais campanhas seguem aquele texto e quantas estão
+  abertas. Quem já registrou oposição mantém a carta com o texto anterior, e a
+  carta já assinada não muda.
+- Em **Versões e comparação** ficam todos os textos salvos, com autor e data.
+  Compare dois (o que entrou em verde, o que saiu riscado) e, se preciso, abra
+  uma versão antiga no editor para voltar a ela.
+- Para desfazer a personalização: na carta da entidade, **Voltar ao texto
+  padrão do sistema**; na carta da campanha, **Voltar a usar o texto da
+  entidade**.
+
+Altere só com a recomendação do jurídico: cada mudança fica registrada.
+
+## Divulgação
+
+Há dois links:
+
+- **Da campanha** (na campanha → **Divulgação**): abre direto aquela campanha,
+  depois do código por e-mail. Quem já se opôs cai no comprovante; com a
+  campanha encerrada, o link leva às oposições da pessoa.
+- **Geral** (na lista → **Divulgação geral**): não muda de uma campanha para
+  outra. Serve para site, rodapé de boletim e cartaz fixo: leva cada
+  trabalhador às oposições dele e às campanhas em que ainda pode se opor.
+
+Os dois têm **Link** para copiar, QR code (**Baixar o QR code (PNG)**) e
+**Textos prontos** para **WhatsApp** e **Boletim e site**, montados com o prazo e
+as decisões da campanha. Edite à vontade antes de copiar: nada ali é salvo.
+Cada canal leva a sua marca no link, e o **Funil** mostra de onde veio cada
+pessoa.
+
+Enquanto a campanha não está aberta, ou faltam decisões, a página avisa "A
+campanha ainda não está recebendo oposições": quem abrir o link não vai
+encontrá-la.
+
+**Avisar os filiados pelo sistema**: os filiados alcançados (das empresas
+marcadas, ou todos) já veem o aviso com contagem regressiva na área do
+associado. Para mandar também por e-mail, **Preparar a mensagem aos filiados**
+abre na Mala direta um rascunho com o texto do boletim, o do WhatsApp e o
+recorte (filiados ativos das fontes da campanha). Nada sai antes de você
+revisar e liberar. Esse botão pede também a permissão de **Mensagens aos
+filiados**; sem ela, a tela avisa.
+
+## Avaliação
+
+### Situações da oposição
+
+| Situação | O que significa | Para onde vai |
+| --- | --- | --- |
+| **Aguardando documento** | Registrada, falta a carta assinada (ou foi pedida carta nova) | **Não avaliada** quando a carta chega; **Reprovada** por **Encerrar as N sem carta** |
+| **Não avaliada** | Pronta para a equipe decidir | **Aprovada** ou **Reprovada**; com carta, também volta a **Aguardando documento** por **Pedir nova carta** |
+| **Aprovada** | Vale: entra na relação ao empregador | Pode ser decidida de novo (vira **Reprovada**) |
+| **Reprovada** | Não vale. O motivo vai ao trabalhador | Pode ser decidida de novo; com carta, aceita **Pedir nova carta** |
+| **Desistente** | A pessoa clicou em **Não quero me opor** no portal | Pode registrar a oposição depois, dentro do prazo |
+
+Os cartões com os números de cada situação, na página da campanha, abrem a
+lista já filtrada. O filtro **Todas (sem desistentes)** é o padrão da lista.
+
+### Achar uma oposição
+
+Na lista **Opositores**, a busca aceita **Nome, CPF, matrícula, e-mail ou
+protocolo**. Filtre também pela situação e pela fonte (**Sem fonte informada**
+mostra quem não escolheu empresa). A lista mostra o CPF em parte; a página da
+oposição mostra inteiro. O botão de planilha exporta a lista **com os filtros
+aplicados**, com protocolo, situação, formalização, carta, assinatura,
+avaliador e motivo.
+
+### Avaliar uma a uma
 
 <PassoAPasso>
-  <Passo titulo="Divulgação">
-    Há dois links. O da **campanha** (na página dela › **Divulgação**) abre
-    direto aquela campanha, depois do código por e-mail; os textos prontos
-    citam o prazo e o que ela pede. O **geral** (na lista › **Divulgação
-    geral**) não muda de uma campanha para outra: leva cada trabalhador às
-    oposições dele. Os dois têm QR code e textos para WhatsApp e boletim.
-    Cada canal leva a sua marca no link (QR code, WhatsApp, boletim, e-mail,
-    link copiado, aviso na área do associado), e o **Funil** da campanha mostra,
-    em **De onde vieram**, quantos leram e quantos registraram por canal.
-    **Preparar a mensagem aos filiados** abre na Mala direta um rascunho com o
-    texto do boletim, o do WhatsApp e o recorte (filiados ativos das fontes da
-    campanha, ou todos); nada sai antes de você revisar e liberar.
+  <Passo titulo="Abra a oposição">
+    Clique no nome. A página mostra **Dados do opositor**, as respostas do
+    **Questionário**, a **Carta registrada** (o texto como ficou no registro,
+    mesmo que a campanha tenha mudado depois), a **Carta assinada** e a
+    **Trilha de auditoria**. **Dossiê em PDF** reúne tudo isso num arquivo.
   </Passo>
-  <Passo titulo="Avaliação">
-    Na lista da campanha, abra a oposição para ver o checklist, a carta e a
-    conferência da assinatura, e aprove ou reprove com o motivo. Dá para
-    avaliar em lote (as marcadas ou todas do filtro) e seguir para a próxima.
-    Se a pessoa registrou sem a matrícula, **Completar matrícula** (nos dados
-    do opositor) grava o número obtido com ela ou com a empresa, dizendo de
-    onde veio; fica na trilha da oposição com o seu nome.
+  <Passo titulo="Confira os requisitos">
+    Em **Avaliação da Filiação**, cada item aparece com um sinal verde (cumpre),
+    um X vermelho (não cumpre) ou uma interrogação (sem como saber, em
+    registros antigos). Ver a tabela de requisitos abaixo. Com algum vermelho,
+    a tela pede: "Há requisito não cumprido acima. Confira antes de decidir".
   </Passo>
-  <Passo titulo="Carta não enviada">
-    Depois do prazo, o cartão **Carta não enviada no prazo** encerra de uma vez as que não
-    mandaram a carta.
-
-    <Aviso tipo="atencao" titulo="Encerrar sem carta reprova todas de uma vez">
-      **Encerrar as N sem carta** deixa todas como **reprovadas**, com o motivo
-      "carta não enviada", e **cada trabalhador recebe o aviso** na hora. Antes de
-      clicar, confira se nenhuma carta está chegando por outro meio (e-mail,
-      balcão) e lance as que chegaram. A campanha também **não encerra sozinha**
-      no fim do prazo: mude a situação para **Encerrada** em **Editar**.
-    </Aviso>
+  <Passo titulo="Confira a carta assinada">
+    Clique em **Abrir o PDF assinado** e compare com a **Carta registrada**.
+    Carta assinada pelo Confluir tem o botão **Conferir o certificado …**, que
+    abre a verificação pública. Carta do gov.br ou com e-CPF tem
+    **Reverificar assinatura**, que passa o PDF pelo validador de novo (use
+    quando o selo diz que não foi possível verificar, ou em cartas antigas).
   </Passo>
-  <Passo titulo="Empresas">
-    Em **Relação por empregador**, a lista das oposições por empresa (PDF ou planilha)
-    e o registro de cada envio ao RH, com o que mudou desde o último.
-  </Passo>
-  <Passo titulo="Exportar e dossiê">
-    A exportação em planilha segue os filtros da lista; o dossiê de cada
-    oposição reúne o registro, a trilha e a carta.
+  <Passo titulo="Decida">
+    Escreva o motivo, ou escolha em **Escolher um motivo pronto…** (o texto
+    preenchido continua editável e é ele que vai ao trabalhador). Clique em
+    **Aprovar (procedente)**, **Reprovar (improcedente)** ou, havendo carta,
+    **Pedir nova carta**. Com **Depois de salvar, abrir a próxima não
+    avaliada** marcado (já vem marcado nas não avaliadas), a tela segue para a
+    próxima da fila; quando acaba, volta à lista com "Não há mais oposições não
+    avaliadas nesta campanha."
   </Passo>
 </PassoAPasso>
 
-<Print src="representacao/oposicao-fila.png" alt="Fila interna de avaliação de oposições de uma campanha, com a situação de cada manifestação." legenda="Avaliação das manifestações de oposição." />
+| Requisito | O que confere |
+| --- | --- |
+| **Registrada no prazo** | Se a oposição foi confirmada até o fim do prazo |
+| **Carta assinada recebida no prazo** | Aparece quando há carta. Fora do prazo, só chega se a decisão for "Aceitar e marcar no checklist" |
+| **Vinculada à fonte** | Se a empresa escolhida está entre as fontes da campanha |
+| **CPF único nesta campanha** | Se o mesmo CPF não tem outra oposição na campanha |
+| **Assinatura da carta conferida** | Se a assinatura é válida e o CPF do certificado confere |
+| **Identificação** | CPF válido e nome preenchido |
+| **Identidade conferida só pelo nome** | Aparece quando o filiado sem e-mail entrou sem nascimento na ficha. Confira antes de aprovar |
+
+Para aprovar com a assinatura problemática (sem assinatura digital, inválida,
+CPF que não confere, e-CPF numa campanha só gov.br), a tela recusa da primeira
+vez e mostra a caixa **Conferi o documento assinado e aprovo mesmo assim**.
+Marque só depois de abrir o PDF: a conferência fica registrada na trilha.
+
+**Pedir nova carta** × **Reprovar**:
+
+| | **Pedir nova carta** | **Reprovar (improcedente)** |
+| --- | --- | --- |
+| Quando usar | O trabalhador consegue corrigir: assinatura inválida, conta gov.br de outra pessoa, arquivo errado, e-CPF não aceito | A oposição não vale: fora do prazo, empresa fora da campanha, duplicada, identidade não confirmada |
+| Situação | Volta a **Aguardando documento** | **Reprovada** |
+| O trabalhador | Recebe o motivo por e-mail e pode mandar outra carta | Recebe o aviso com o motivo |
+| Trava | Recusada quando o prazo da carta terminou e a campanha não aceita carta depois dele: "Reprove com o motivo." | Motivo obrigatório ("Informe o motivo da reprovação.") |
+
+Uma oposição já decidida pode ser decidida de novo: os botões continuam na
+página. O trabalhador recebe o novo aviso sempre que a decisão ou o motivo
+mudam, e a trilha registra "re-decisão". Se ela já tinha ido à empresa como
+aprovada, a relação por empregador passa a mostrar o selo "enviada(s) que
+deixaram de estar aprovadas".
+
+**Completar matrícula**: na oposição registrada sem matrícula, informe a
+**Matrícula na fonte pagadora** e **De onde veio** (**Informada pelo
+trabalhador**, **Informada pelo RH da empresa**, **Cadastro da entidade** ou
+**Outra fonte**) e clique em **Registrar matrícula**. A oposição não muda de
+situação; a matrícula fica na trilha com a origem e o seu nome.
+
+### Avaliar em lote
+
+Acima da lista, o quadro **Avaliar em lote**:
+
+<PassoAPasso>
+  <Passo titulo="Escolha o alcance">
+    **marcadas nesta página**: marque as caixas, que só aparecem nas não
+    avaliadas (a caixa do cabeçalho marca todas da página). **todas as não
+    avaliadas deste filtro**: todas as que a busca e os filtros atuais trazem,
+    em todas as páginas.
+  </Passo>
+  <Passo titulo="Motivo">
+    Obrigatório para reprovar, e o mesmo para todas.
+  </Passo>
+  <Passo titulo="Aprove ou reprove">
+    Clique em **Aprovar** ou **Reprovar** e confirme a pergunta.
+  </Passo>
+</PassoAPasso>
+
+Só as **não avaliadas** mudam. Para aprovar, cada uma passa pelo mesmo checklist
+da página da oposição: a que tiver pendência fica de fora e aparece em
+**Ficaram de fora por pendência**, com o link e o motivo, para ser vista uma a
+uma. Os avisos aos trabalhadores saem aos poucos, nos minutos seguintes.
+
+### Carta não enviada no prazo
+
+Depois do fim do prazo, se ainda houver oposições aguardando a carta, aparece o
+cartão **Carta não enviada no prazo** com o botão **Encerrar as N sem carta**.
+Antes do fim do prazo, o cartão não aparece.
+
+<Aviso tipo="atencao" titulo="Encerrar sem carta reprova todas de uma vez">
+  **Encerrar as N sem carta** deixa todas como **Reprovadas**, com o motivo
+  "Carta assinada não enviada até o fim do prazo", e **cada trabalhador recebe
+  o aviso**. Antes de clicar, confira se nenhuma carta está chegando por outro
+  meio (e-mail, balcão). Uma que chegue depois só volta abrindo a oposição e
+  decidindo de novo, uma a uma.
+</Aviso>
+
+## Relação por empregador
+
+Na lista **Opositores**, botão **Relação por empregador**. Só entram as
+oposições **aprovadas**, separadas por fonte pagadora; o topo avisa quantas
+ainda estão não avaliadas ou aguardando a carta.
+
+<PassoAPasso>
+  <Passo titulo="Gere a relação">
+    Em cada empresa, **PDF da relação** ou **Planilha** (nome, CPF, matrícula,
+    protocolo, data do registro e lotação).
+  </Passo>
+  <Passo titulo="Mande ao RH">
+    Pelo meio combinado com a empresa.
+  </Passo>
+  <Passo titulo="Registre o envio">
+    **Registrar envio** → **Meio** (**E-mail**, **Ofício**, **Entregue em
+    mãos**, **Sistema do RH** ou **Outro**, obrigatório), **Referência** (nº do
+    ofício, protocolo do RH) e **Observação** → **Registrar**. O sistema guarda
+    quem constava naquele momento. Pede a permissão de configurar.
+  </Passo>
+</PassoAPasso>
+
+Os selos de cada empresa:
+
+| Selo | Significado |
+| --- | --- |
+| **Nunca enviada** | Nenhum envio registrado |
+| **N nova(s) desde o último envio** | Aprovadas depois do último envio: mande a relação de novo |
+| **Relação enviada em dia** | Nada mudou desde o último envio |
+| **N enviada(s) que deixaram de estar aprovadas** | Alguém que foi na relação foi reprovado depois. Avise a empresa |
+
+Abaixo, **Envios registrados** lista cada envio com data, meio, referência,
+quantidade e quem registrou.
+
+## Funil
+
+Na campanha, botão **Funil**:
+
+- **Do começo à decisão**: **Leram as instruções**, **Conferiram os dados
+  (filiados)**, **Registraram a oposição**, **Aguardando a carta** (com as de
+  nova carta pedida), **Em análise** (com as de assinatura a conferir),
+  **Aprovadas** e **Reprovadas**. As etapas com link abrem a lista filtrada. As
+  duas primeiras contam cada pessoa uma vez, desde 07/11/2026.
+- O subtítulo diz quantos **optaram por não se opor** (desistentes).
+- **De onde vieram**: por canal de divulgação, quantos leram e quantos
+  registraram. "Sem origem marcada" é quem chegou por link sem marca.
+- **Por empresa**: registradas, aguardando carta, em análise, aprovadas e
+  reprovadas por fonte.
+
+## Atendimento
+
+Para o chamado mais comum ("o código não chegou", "registrei e não aparece"),
+use **Atendimento**, na lista de campanhas.
+
+<PassoAPasso>
+  <Passo titulo="Busque">
+    Digite o **CPF ou e-mail** e clique em **Consultar**. A consulta fica
+    registrada na trilha.
+  </Passo>
+  <Passo titulo="Leia a pessoa">
+    O cartão mostra o nome e os selos **Filiado ativo**, **Desfiliado** ou
+    **Cadastro de não filiado**, a **Conta de acesso** com o último acesso (ou
+    "nunca entrou"). Se o filiado não tem e-mail no cadastro, a tela avisa:
+    atualize o e-mail na ficha e peça para ele tentar de novo.
+  </Passo>
+  <Passo titulo="Leia cada e-mail">
+    Um cartão por endereço, com a origem (**cadastro de filiado**, **cadastro
+    de não filiado**, **informado na busca**), a orientação pronta, o
+    **Código pendente (não usado)**, o **Pedido pela oposição, ainda não
+    conferido** e os e-mails enviados a esse endereço nos últimos 30 dias.
+  </Passo>
+  <Passo titulo="Veja as oposições">
+    **Oposições deste CPF** lista cada uma com a campanha, a situação e o
+    protocolo; o nome da campanha abre a oposição.
+  </Passo>
+</PassoAPasso>
+
+As orientações que a tela dá:
+
+| O que aconteceu com o e-mail | O que fazer |
+| --- | --- |
+| O endereço não existe | Não filiado: use outro e-mail. Filiado: corrija o e-mail no cadastro e peça o código de novo |
+| Bloqueado pelo serviço de envio | Use outro e-mail, ou desbloqueie o contato no painel do serviço de envio |
+| Marcado como spam | Peça para procurar no Spam e marcar como "não é spam" |
+| Entregue | Está na caixa da pessoa: Spam, Lixo eletrônico, Promoções ou Atualizações. E-mail de empresa pode reter em quarentena |
+| Recusado por enquanto | Caixa cheia ou filtro: o envio é tentado de novo. Se persistir, use outro e-mail |
+| Pedido de código sem envio registrado | Confira o endereço e peça de novo |
+
+Quando o serviço de envio não responde, a tela avisa e mostra o resto.
 
 ## Erros comuns
 
 - **"A campanha não abre."** Falta alguma decisão jurídica (na campanha ou no
-  padrão da entidade) — o cartão "Pronta para abrir?" diz qual.
-- **"O trabalhador diz que registrou e não aparece."** Confira a campanha e a
-  situação: "Aguardando documento" é quem ainda não mandou a carta.
-- **"O código não chegou."** Spam e Promoções primeiro; e-mail de empresa
-  costuma barrar. O filiado sem acesso ao e-mail do cadastro precisa que a
-  secretaria o atualize.
+  padrão da entidade) ou o prazo. O cartão **Pronta para abrir?** diz qual.
+- **"O prazo acabou e a campanha continua Aberta."** É assim: ela não encerra
+  sozinha. Mude para **Encerrada** em **Editar**.
+- **"Não consigo mudar a declaração (ou a formalização)."** Depois da primeira
+  oposição, elas não mudam mais, porque quem se opôs aceitou o texto de então.
+- **"Mudei o padrão da entidade e a campanha aberta não mudou."** A campanha
+  aberta guarda as decisões com que abriu. Para mudar vídeo, assinaturas ou
+  prova, edite a própria campanha.
+- **"O trabalhador diz que registrou e não aparece."** Busque em
+  **Atendimento**. "Aguardando documento" é quem ainda não mandou a carta; o
+  filtro padrão esconde os desistentes.
+- **"O código não chegou."** Use **Atendimento**. O filiado sem acesso ao
+  e-mail do cadastro precisa que a secretaria o atualize.
+- **"Aprovei em lote e algumas não mudaram."** Tinham pendência no checklist:
+  estão em **Ficaram de fora por pendência**.
+- **"A carta nova não chegou depois de Pedir nova carta."** Confira o prazo:
+  se a campanha recusa carta depois do prazo, a tela não deixa pedir.
+- **"Não vejo o botão Registrar envio."** Ele pede a permissão de configurar.
 - **"Preciso avaliar mas não vejo a fila."** Com as permissões separadas,
-  avaliar exige **Oposição — avaliar**; configurar, **Oposição — configurar**.
+  avaliar exige **Oposição — avaliar oposições**; configurar, **Oposição —
+  configurar campanhas**.
+
+<Print src="representacao/oposicao-fila.png" alt="Fila interna de avaliação de oposições de uma campanha, com a situação de cada manifestação." legenda="Avaliação das manifestações de oposição." />
 
 <VejaTambem
   links={[
@@ -131,6 +476,11 @@ campanha e a avaliação pela equipe).
       titulo: "Oposição à contribuição (fluxo público)",
       href: "/painel/ajuda/fluxos-publicos/oposicao",
       descricao: "A tela que o trabalhador usa",
+    },
+    {
+      titulo: "Empregadores",
+      href: "/painel/ajuda/representacao/empregadores",
+      descricao: "As fontes pagadoras da campanha",
     },
     {
       titulo: "Votações",

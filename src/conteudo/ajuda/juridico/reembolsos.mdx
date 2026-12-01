@@ -1,83 +1,199 @@
-Os **reembolsos** cobrem o caminho em que o escritório de advocacia gasta com um
-processo e o sindicato reembolsa.
+Os **reembolsos** cobrem as despesas que o escritório de advocacia tem com um
+processo e que o sindicato devolve: a despesa é lançada no processo, avaliada
+pela gestão jurídica e vira uma ordem de pagamento.
 
 <RequerPermissao>Jurídico geral</RequerPermissao> ou <RequerPermissao>Gestão jurídica</RequerPermissao> para aprovar; <RequerPermissao>Homologações</RequerPermissao> só registra a despesa
 
-## Do lançamento ao pagamento
+## Onde fica
+
+- **Registrar a despesa:** Jurídico → **Processos** → abra o processo →
+  cartão **Reembolsos ao escritório** → **Registrar despesa**.
+- **Avaliar:** na própria página do processo ou na fila **Reembolsos
+  jurídicos**, que se abre pelo link **Ver a fila** (página do módulo, quando
+  há despesa à espera) ou pelo item **Reembolsos jurídicos a avaliar** da
+  caixa de entrada.
+
+## As situações
+
+| Situação | O que significa | Como chega aqui |
+|---|---|---|
+| **Aguardando aprovação** | Despesa registrada, sem avaliação | Ao clicar em **Registrar despesa** |
+| **Aprovado — aguardando pagamento** | A ordem de pagamento foi gerada e ainda não foi paga | Ao clicar em **Aprovar e gerar ordem** |
+| **Pago** | A ordem de pagamento foi paga no Financeiro | Sozinha, quando o Financeiro registra o pagamento |
+| **Reprovado** | Recusado, com o motivo na observação | Ao clicar em **Reprovar** |
+
+Aprovado e Reprovado não voltam para Aguardando: uma despesa avaliada não pode
+ser avaliada de novo.
+
+## Registrar a despesa
 
 <PassoAPasso>
-  <Passo titulo="Registrar a despesa">
-    Na página do processo, no cartão **Reembolsos ao escritório**, abra
-    **Registrar despesa**: **Valor da despesa**, **Descrição da despesa** e
-    **Comprovante** (PDF ou imagem) são obrigatórios; a **Data da despesa** é
-    opcional. A despesa entra como *Aguardando aprovação*, e quem pode aprovar é
-    avisado.
+  <Passo titulo="Abra o processo">
+    Em **Jurídico → Processos**, clique no número do processo.
   </Passo>
-  <Passo titulo="Aprovar ou reprovar">
-    Na fila **Reembolsos jurídicos**, abra **Avaliar reembolso** (ou avalie na
-    página do processo). **Aprovar e gerar ordem** cria uma ordem de pagamento
-    *Em autorização*, tendo o escritório como favorecido. **Reprovar** exige o
-    motivo em **Observação**. Quem lançou a despesa é notificado.
+  <Passo titulo="Abra o formulário">
+    No cartão **Reembolsos ao escritório**, clique em **Registrar despesa**.
   </Passo>
-  <Passo titulo="Autorização no Financeiro">
-    A ordem ainda passa pela alçada do Financeiro: ela nunca nasce autorizada.
-    Quando a ordem é paga, o reembolso aparece como *Pago*.
+  <Passo titulo="Preencha">
+    **Valor da despesa**, **Data da despesa**, **Descrição da despesa** e
+    **Comprovante** (ver a tabela abaixo).
+  </Passo>
+  <Passo titulo="Envie">
+    Clique em **Registrar despesa**. A mensagem "Despesa registrada — aguardando
+    aprovação." confirma, e a despesa aparece no cartão.
   </Passo>
 </PassoAPasso>
 
-| Situação | O que significa |
-|---|---|
-| Aguardando aprovação | Despesa registrada, ainda sem avaliação |
-| Aprovado — aguardando pagamento | Ordem gerada, ainda não paga |
-| Pago | A ordem de pagamento foi paga |
-| Reprovado | Recusado, com o motivo na observação |
+| Campo | Obrigatório | Formato |
+|---|---|---|
+| **Valor da despesa** | Sim | Em reais, com vírgula nos centavos (ex.: 1.250,00). Precisa ser maior que zero |
+| **Data da despesa** | Não | Dia em que o escritório pagou |
+| **Descrição da despesa** | Sim | O que foi pago: custas, perícia, deslocamento à audiência… |
+| **Comprovante** | Sim | PDF ou imagem (foto da nota ou do recibo) |
 
-<Aviso tipo="atencao" titulo="Escritório é por processo">
-  O favorecido do reembolso é o **escritório responsável pelo processo**. Sem ele,
-  a aprovação é recusada. Uma despesa já avaliada não pode ser avaliada de novo.
+**O que acontece depois:** quem tem Jurídico geral ou Gestão jurídica recebe o
+aviso no sino (menos quem registrou) e, se ligou essa opção nas preferências,
+também por Telegram, e-mail ou celular. A despesa entra na caixa de entrada
+dessas pessoas como **Reembolsos jurídicos a avaliar**.
+
+Não há como editar nem apagar uma despesa registrada. Se você errou o valor ou
+o arquivo, peça a quem aprova para **Reprovar** com o motivo e registre de
+novo, certo.
+
+<Aviso tipo="atencao" titulo="Se o envio do comprovante falhar">
+  O sistema grava a despesa primeiro e envia o arquivo depois. Se aparecer
+  "Falha no upload: …", a despesa **já foi registrada sem o comprovante**, e
+  quem aprova já foi avisado. Não registre de novo: veja o cartão do processo e
+  peça a quem aprova para reprovar a despesa sem comprovante antes de lançar
+  outra.
+</Aviso>
+
+## Avaliar a despesa
+
+<PassoAPasso>
+  <Passo titulo="Abra a despesa">
+    Na fila **Reembolsos jurídicos**, clique em **Avaliar reembolso** sob a
+    despesa. Ou abra o processo: a avaliação aparece sob cada despesa à espera.
+  </Passo>
+  <Passo titulo="Confira">
+    Abra o **Comprovante** pelo link e compare com o valor e a descrição.
+  </Passo>
+  <Passo titulo="Decida">
+    Para aprovar, clique em **Aprovar e gerar ordem** (a **Observação** é
+    opcional). Para recusar, escreva o motivo em **Observação** e clique em
+    **Reprovar**.
+  </Passo>
+</PassoAPasso>
+
+**O que acontece ao aprovar:**
+
+- Nasce uma **ordem de pagamento** do tipo Reembolso, na situação **Em
+  autorização**, com o valor da despesa, o **escritório responsável** do
+  processo como favorecido, o comprovante anexado e o **centro de custo dos
+  reembolsos** (se definido).
+- A ordem passa pelas mesmas conferências de qualquer ordem
+  ([Auditoria das ordens](/painel/ajuda/financeiro/auditoria)) e ainda depende
+  da autorização no Financeiro, pela alçada. Ela nunca nasce autorizada.
+- Quem registrou recebe no sino: "Reembolso jurídico aprovado", com o valor e o
+  código da ordem.
+- O código da ordem aparece na linha da despesa ("ordem …"). Quando o
+  Financeiro paga, a situação muda sozinha para **Pago**.
+
+**O que acontece ao reprovar:** a despesa fica **Reprovado**, com o motivo
+visível como "Obs.:" na linha, e quem registrou recebe o aviso no sino com o
+motivo.
+
+<Aviso tipo="perigo" titulo="Aprovar gera pagamento e não se desfaz aqui">
+  **Aprovar e gerar ordem** cria na hora uma ordem de pagamento ao escritório e
+  não pede confirmação. Não há como desaprovar pelo Jurídico. Se aprovou por
+  engano, peça ao Financeiro para cancelar a ordem antes de ela ser autorizada.
+  Mesmo com a ordem cancelada, o reembolso continua aparecendo como
+  **Aprovado — aguardando pagamento**.
 </Aviso>
 
 <Print src="juridico/reembolsos.png" alt="Fila de reembolsos de processo com situação, valor e link ao processo." legenda="Fila de reembolsos com aprovação da gestão jurídica." />
 
 ## A fila de reembolsos
 
-A fila abre em **Aguardando aprovação**. Dá para buscar por processo, escritório,
-despesa ou solicitante e trocar a situação: Aprovados (a pagar), Pagos,
-Reprovados ou todas. Cada linha mostra o valor, o processo, o escritório, o código
-da ordem e o link do comprovante.
+A fila abre mostrando só o que está **Aguardando aprovação**. Para ver o
+resto:
+
+| Filtro | Opções |
+|---|---|
+| Busca | Número do processo, escritório, descrição da despesa ou nome de quem registrou |
+| Situação | **Todas as situações**, **Aguardando aprovação**, **Aprovados (a pagar)**, **Pagos** ou **Reprovados** |
+
+Clique em **Filtrar** para aplicar e em **Limpar** para voltar ao padrão. Cada
+cartão mostra o valor, a descrição, o processo (com link), o escritório, quem
+registrou, quando, a data da despesa, o código da ordem, a situação, o link do
+**Comprovante** e a observação da avaliação.
+
+O link do comprovante vale por uma hora. Se não abrir, recarregue a página.
 
 ## Centro de custo dos reembolsos
 
-No alto da fila, quem pode aprovar define em **Centro de custo dos reembolsos** a
-conta das ordens geradas ao aprovar. Sem conta definida, as ordens saem sem centro
-de custo, e a tela avisa.
+Quem pode aprovar vê, no alto da fila, o bloco **Centro de custo dos
+reembolsos**, com a conta atual (ou "Não definido").
+
+<PassoAPasso>
+  <Passo titulo="Abra o bloco">
+    Na fila, clique em **Centro de custo dos reembolsos**.
+  </Passo>
+  <Passo titulo="Escolha a conta">
+    Escolha a conta na lista. **Nenhum (ordens sem centro de custo)** tira a
+    conta.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Salvar**. A mensagem "Centro de custo dos reembolsos
+    atualizado." confirma.
+  </Passo>
+</PassoAPasso>
+
+A conta vale para as ordens geradas **a partir daí**. As ordens já geradas
+continuam como estavam; para corrigi-las, fale com o Financeiro. Sem conta
+definida, a tela avisa em amarelo que as ordens sairão sem centro de custo.
 
 ## Erros comuns
 
-- **"Defina o escritório responsável no processo antes de aprovar o reembolso."**
-  Abra o processo, escolha o **Escritório responsável** em **Editar processo** e
-  aprove de novo.
-- **"Aprovei mas o pagamento não saiu."** A ordem nasce **Em autorização** e ainda
-  passa pela **alçada do Financeiro**.
-- **"Anexe o comprovante da despesa."** O **comprovante é obrigatório** ao
-  registrar.
-- **"Informe o motivo da reprovação."** Ao reprovar, preencha a **Observação**.
+- **"Defina o escritório responsável no processo antes de aprovar o
+  reembolso."** Abra o processo, escolha o **Escritório responsável** em
+  **Editar processo**, salve e aprove de novo.
+- **"Informe o valor da despesa."** O valor está vazio, é zero ou não é um
+  número. Use vírgula nos centavos.
+- **"Descreva a despesa reembolsada."** Preencha a **Descrição da despesa**.
+- **"Anexe o comprovante da despesa."** O comprovante é obrigatório.
+- **"Informe o motivo da reprovação."** Ao reprovar, preencha a
+  **Observação**.
+- **"Este reembolso já foi avaliado."** ou **"Este reembolso já foi avaliado
+  por outra pessoa."** Alguém avaliou antes de você. Recarregue a página para
+  ver a decisão.
+- **"Não foi possível gerar a ordem de pagamento: …"** A conferência das ordens
+  barrou a ordem (por exemplo, por uma regra da Auditoria das ordens). A
+  despesa continua **Aguardando aprovação**. Leia o motivo e fale com o
+  Financeiro.
+- **"Aprovei mas o pagamento não saiu."** A ordem nasce **Em autorização** e
+  ainda passa pela alçada do Financeiro.
 - **"Só registro, não aprovo."** Aprovar exige **Jurídico geral** ou **Gestão
   jurídica**.
-- **"A ordem saiu sem centro de custo."** Defina a conta em **Centro de custo dos
-  reembolsos**. As próximas ordens já saem com ela.
+- **"A ordem saiu sem centro de custo."** Defina a conta em **Centro de custo
+  dos reembolsos**. As próximas ordens já saem com ela.
 
 <VejaTambem
   links={[
     {
       titulo: "Processos",
       href: "/painel/ajuda/juridico/processos",
-      descricao: "Onde a despesa se origina",
+      descricao: "Onde a despesa é lançada e o escritório é definido",
     },
     {
       titulo: "Ordens de pagamento",
       href: "/painel/ajuda/financeiro/ordens",
-      descricao: "A autorização por alçada",
+      descricao: "A autorização por alçada e o pagamento",
+    },
+    {
+      titulo: "Auditoria das ordens",
+      href: "/painel/ajuda/financeiro/auditoria",
+      descricao: "O que o sistema confere antes de criar a ordem",
     },
   ]}
 />

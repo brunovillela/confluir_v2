@@ -1,0 +1,273 @@
+**Admissões e desligamentos** é onde o funcionário entra no quadro e sai dele.
+Cada entrada e cada saída abre um **roteiro**: a lista do que precisa ser
+feito, que o sistema confere sozinho quando a informação já está nos dados e
+que você completa à mão no resto.
+
+<RequerPermissao>Gestão de pessoal</RequerPermissao>
+
+## Onde fica
+
+**Pessoal → Admissões e desligamentos** (o cartão mostra quantos roteiros estão
+abertos). A tela tem:
+
+- o botão **Admitir funcionário**, no alto;
+- o cartão **Contrato de experiência terminando**, quando alguém está a 10 dias
+  ou menos do fim de um período de experiência;
+- **Em andamento** — os roteiros abertos, com funcionário, tipo (Admissão ou
+  Desligamento), data e quando foi aberto;
+- **Concluídos recentemente**;
+- **Itens da entidade** — os itens próprios daqui, que se somam à lista padrão.
+
+Na tela inicial do Pessoal, em **Precisa de atenção**, aparecem dois avisos que
+levam para cá: "N contratos de experiência terminam em breve" e "N roteiros de
+admissão ou desligamento abertos".
+
+Na ficha do funcionário (Pessoal → Funcionários → nome), abaixo dos vínculos,
+ficam os botões **Roteiro de admissão** / **Roteiro de desligamento** (com
+"(concluído)" quando for o caso) e, para quem está ativo, **Desligar**.
+
+## Admitir um funcionário
+
+<PassoAPasso>
+  <Passo titulo="Abra o formulário">
+    Em **Pessoal → Admissões e desligamentos**, clique em **Admitir funcionário**.
+  </Passo>
+  <Passo titulo="Quem">
+    Preencha **CPF** e **Nome completo** (obrigatórios) e, se tiver, o **E-mail
+    pessoal (opcional)**. Se o CPF já tem cadastro no sistema (um filiado, por
+    exemplo), o sistema usa esse cadastro e não cria outro. O e-mail é o login
+    do Meu perfil.
+  </Passo>
+  <Passo titulo="Vínculo">
+    Escolha o **Tipo** (Funcionário(a), Jovem aprendiz ou Estagiário(a)) e
+    preencha **Admissão** (vem com a data de hoje) e **Cargo**, obrigatórios.
+    **Lotação** sugere o nome das sedes cadastradas; **Regime** (ex.: CLT) e
+    **Matrícula** são opcionais.
+  </Passo>
+  <Passo titulo="Contrato de experiência">
+    **Admitido em experiência** vem marcado. Informe o **Primeiro período
+    (dias)** (padrão 45) e a **Prorrogação (dias)** (padrão 45; 0 ou vazio se
+    não houver). O total não passa de 90 dias. Desmarque se a admissão não é em
+    experiência.
+  </Passo>
+  <Passo titulo="Grave">
+    Clique em **Admitir e abrir o roteiro**. A pessoa entra na lista de
+    funcionários e você vai direto ao roteiro da admissão, com o aviso
+    "Admissão gravada".
+  </Passo>
+</PassoAPasso>
+
+| Campo | Obrigatório | O que pôr |
+|---|---|---|
+| **CPF** | sim | Com ou sem pontos. Os dígitos são conferidos. |
+| **Nome completo** | sim | Nome e sobrenome. |
+| **E-mail pessoal (opcional)** | não | O login do Meu perfil. Não pode ser o e-mail de outra pessoa nem de uma conta de função (ex.: recepção). |
+| **Tipo** | sim | Funcionário(a), Jovem aprendiz ou Estagiário(a). |
+| **Admissão** | sim | O primeiro dia do contrato. |
+| **Cargo** | sim | Como consta no contrato. |
+| **Lotação** | não | O nome da sede define os feriados municipais do ponto. |
+| **Regime**, **Matrícula** | não | Ex.: CLT; a matrícula da folha. |
+| **Primeiro período (dias)** / **Prorrogação (dias)** | com experiência | 1 a 90 no primeiro; os dois juntos até 90. |
+
+<Aviso tipo="nota" titulo="Mesmo nome, outro CPF">
+  Se já existe cadastro com o mesmo nome e sem este CPF, o sistema para e
+  mostra **Cadastros com o mesmo nome**. Se for a mesma pessoa, corrija o CPF
+  no cadastro dela (a admissão com o CPF certo usa esse cadastro). Se for outra
+  pessoa, marque **É outra pessoa: cadastrar mesmo assim** e envie de novo.
+</Aviso>
+
+Admitir **não dá acesso ao sistema**. O acesso ao Meu perfil (contracheque,
+ponto, férias) se concede em Gestão → Usuários e permissões; o roteiro lembra
+disso no item **Acesso ao painel (Meu perfil)**.
+
+Quem já era filiado ou ex-prestador passa a ser do quadro com o tipo
+escolhido. Quem é **Diretor(a)** continua diretor.
+
+## Desligar um funcionário
+
+<PassoAPasso>
+  <Passo titulo="Abra a ficha">
+    Pessoal → **Funcionários** → clique no nome. Abaixo dos vínculos, clique em
+    **Desligar**.
+  </Passo>
+  <Passo titulo="Preencha">
+    **Último dia do contrato** (vem com hoje), **Motivo** (obrigatório) e
+    **Aviso prévio** (opcional).
+  </Passo>
+  <Passo titulo="Confirme">
+    Clique em **Desligar e abrir o roteiro** e confirme em **Desligar**. Você
+    vai ao roteiro do desligamento, com o aviso "Desligamento gravado".
+  </Passo>
+</PassoAPasso>
+
+**Motivo**: Dispensa sem justa causa; Pedido de demissão; Dispensa por justa
+causa; Fim do contrato de experiência; Fim antecipado da experiência; Fim do
+contrato por prazo determinado (estágio, aprendiz…); Acordo entre as partes;
+Aposentadoria; Falecimento; Outro.
+
+**Aviso prévio**: Trabalhado, Indenizado, Dispensado ou Não se aplica.
+
+<Aviso tipo="atencao" titulo="A pessoa fica ativa até o último dia">
+  A data é o **último dia do contrato**. Com aviso prévio trabalhado, ela pode
+  estar no futuro: a pessoa continua **ativa** até esse dia, inclusive (na
+  ficha, o vínculo mostra "Ativo · desliga em …"), e só sai dos ativos no dia
+  seguinte. O desligamento vai para o movimento da folha do mês, com o motivo e
+  o aviso prévio.
+</Aviso>
+
+Se o vínculo já tem data de desligamento, a tela avisa: enviar de novo
+**corrige** a data e o motivo.
+
+Desligar pelo lápis do vínculo (preenchendo **Desligamento (demissão)**) também
+abre o roteiro, mas sem motivo: informe-o no cartão **Motivo do desligamento**
+do roteiro e clique em **Gravar**.
+
+## O roteiro
+
+O título mostra o tipo, o nome e quantos itens já estão resolvidos (ex.:
+"7 de 12"). Os itens vêm em grupos (Cadastro, Trabalho, Saúde e segurança,
+Ponto, Benefícios, Acesso ao sistema, Documentos, Folha e contabilidade,
+Devoluções, Da entidade). Cada item tem um ícone:
+
+| Ícone / texto | Significa |
+|---|---|
+| visto verde | conferido pelo sistema ou marcado como feito |
+| círculo tracejado amarelo | falta fazer |
+| círculo cortado | dispensado (com o motivo) |
+| traço cinza | não se aplica nesta entidade ou pessoa; não conta no total |
+
+Os itens marcados **conferido pelo sistema** se resolvem sozinhos quando o dado
+aparece (ex.: o ASO admissional lançado). Neles, **Abrir onde se resolve**
+leva à tela certa. Os outros são feitos fora do sistema e marcados à mão.
+
+### Marcar um item
+
+- **Feito** — com uma **Observação (opcional)** (ex.: o que foi entregue).
+- **Dispensar** — pede **Por que dispensar?** (obrigatório) e confirma em
+  **Dispensar**. Use quando o item não cabe (ex.: não aderiu ao plano).
+- **Desfazer** — tira a marca.
+
+A marca vence a conferência do sistema e fica registrada com data, hora e quem
+marcou.
+
+### Concluir
+
+**Concluir o roteiro** só fica disponível quando nada falta (ao lado aparece
+"Faltam N itens"). Concluído, o roteiro sai de **Em andamento**, não aceita
+mais marcas e mostra quem concluiu e quando. **Reabrir o roteiro** volta a
+liberar as marcas.
+
+### O que o sistema confere na admissão
+
+| Item | Resolve quando |
+|---|---|
+| Dados pessoais e endereço | CPF, nascimento, e-mail ou WhatsApp e endereço estão no cadastro |
+| Conta para o salário | há conta bancária na ficha |
+| Dependentes conferidos | você marca como feito (mostra quantos estão cadastrados) |
+| Departamento | a pessoa é integrante de um departamento (Institucional → Organização → Departamentos) |
+| Sede (feriados municipais) | a lotação é o nome de uma sede (só aparece com mais de uma sede) |
+| Função (SST) | há função definida em Atribuições e SST |
+| Jornada de trabalho | há jornada vinculada |
+| Nível salarial | há nível lançado (só quando a entidade usa níveis) |
+| ASO admissional | há ASO admissional lançado |
+| Treinamentos exigidos pela função | nenhum pendente na matriz |
+| Ligado no relógio de ponto | o PIS está ligado (só quando a entidade usa o AFD) |
+| Plano de saúde | está no plano, ou você dispensa (só com contrato de plano) |
+| Acesso ao painel (Meu perfil) | tem acesso e já criou o login |
+| Telegram ligado (avisos) | opcional; não conta se não estiver ligado |
+
+Mais a lista padrão à mão: documentos pessoais entregues e conferidos,
+contrato de trabalho assinado, admissão passada ao escritório de
+contabilidade, recebido no primeiro dia, crachá, chaves e equipamentos
+entregues.
+
+### O que o sistema confere no desligamento
+
+| Item | Resolve quando |
+|---|---|
+| Motivo e aviso prévio | o motivo está informado |
+| ASO demissional | há ASO demissional de até 120 dias antes do desligamento (ou você dispensa, se o último exame dispensa) |
+| Banco de horas acertado | o saldo do último espelho está zerado ou há acerto lançado depois dele (o link abre **Novo acerto** na competência do desligamento) |
+| Férias em aberto informadas na rescisão | não há período em aberto; se houver, marque como feito ao passar ao escritório |
+| Plano de saúde | a pessoa não está mais no plano como funcionário ativo (excluída ou mantida como demitida) |
+| Veículos | sem reserva em aberto e sem autorização para dirigir |
+| Patrimônio sob a responsabilidade dele | nenhum bem em cautela nem sala sob responsabilidade |
+| Diárias, reembolsos e caixa | nada em aberto (remessa de diárias, diária aguardando, reembolso não pago, conta de caixa ativa) |
+| Departamentos | não coordena nem integra departamento |
+| Contas de função | não ocupa conta de função |
+| E-mail institucional | à mão: desative ou redirecione no provedor |
+| Acesso ao sistema cortado | sem acesso ao painel e sem Telegram |
+
+Mais a lista padrão à mão: desligamento comunicado por escrito, rescisão
+passada ao escritório de contabilidade, verbas rescisórias pagas (em até 10
+dias), termo de rescisão e guias entregues, crachá, chaves e equipamentos
+devolvidos.
+
+<Aviso tipo="perigo" titulo="Cortar o acesso">
+  No item **Acesso ao sistema cortado**, o botão **Cortar o acesso** tira as
+  permissões e os perfis, encerra as sessões abertas e desliga o Telegram, de
+  uma vez. O cadastro e o histórico ficam. Para devolver o acesso, é preciso
+  concedê-lo de novo em Gestão → Usuários e permissões.
+</Aviso>
+
+## Contrato de experiência
+
+A data de fim de cada período conta a admissão como primeiro dia (45 dias a
+partir de 01/03 terminam em 14/04). Dez dias antes do fim, o aviso aparece em
+**Contrato de experiência terminando** e na caixa de entrada, e fica até
+alguém decidir, mesmo depois do fim:
+
+- **Prorrogar** — só no fim do primeiro período, com os dias da prorrogação no
+  campo ao lado (o total não passa de 90). Mostra "Experiência prorrogada.".
+- **Efetivar** — a experiência acaba ali. Mostra "Efetivação registrada.".
+- **Desligar** — leva ao formulário de desligamento já com o motivo **Fim do
+  contrato de experiência**.
+
+A decisão fica no cartão **Contrato de experiência** do roteiro de admissão,
+com quem decidiu e quando.
+
+## Itens da entidade
+
+No fim da tela, escreva um item por linha em **Na admissão (um por linha)** e
+**No desligamento (um por linha)** (ex.: "Cartão do estacionamento") e clique
+em **Gravar**. Os itens entram no grupo **Da entidade** de todos os roteiros,
+inclusive dos abertos.
+
+## Erros comuns
+
+- **"Já há cadastro com este nome, sem este CPF."** Veja o aviso "Mesmo nome,
+  outro CPF" acima.
+- **"… já tem um vínculo ativo com a entidade."** A pessoa já está no quadro.
+  Para mudar cargo ou lotação, edite o vínculo na ficha.
+- **"Este e-mail já é do cadastro de …, com outro CPF."** O e-mail é o login:
+  use um e-mail só desta pessoa, ou deixe em branco.
+- **"A experiência, com a prorrogação, não passa de 90 dias."** Reduza um dos
+  dois períodos.
+- **"O desligamento não pode ser antes da admissão."** Confira a data.
+- **"Ainda faltam N itens: resolva, marque como feito ou dispense."** Algum item
+  continua amarelo.
+- **"O roteiro já foi concluído. Reabra para mudar."** Clique em **Reabrir o
+  roteiro**.
+- **"Diga por que o item foi dispensado."** A dispensa exige o motivo.
+- **"O roteiro ainda não está ligado nesta entidade."** Falta uma atualização
+  de implantação; fale com o suporte.
+
+<VejaTambem
+  links={[
+    {
+      titulo: "Funcionários",
+      href: "/painel/ajuda/pessoal/funcionarios",
+      descricao: "A ficha, os vínculos e o desligamento pela data",
+    },
+    {
+      titulo: "Usuários e permissões",
+      href: "/painel/ajuda/gestao/usuarios",
+      descricao: "Conceder o acesso ao Meu perfil",
+    },
+    {
+      titulo: "Movimento da folha",
+      href: "/painel/ajuda/pessoal/movimento-folha",
+      descricao: "Admissões e desligamentos enviados à contabilidade",
+    },
+  ]}
+/>

@@ -1,56 +1,55 @@
 O módulo **Hospedagem** administra os hotéis conveniados, suas **tarifas** e
-**cupons**, e as **reservas** dos filiados — até o **faturamento** do hotel.
+**cupons**, e as **reservas** dos filiados, até o **faturamento** do hotel.
 
 <RequerPermissao>Hospedagens</RequerPermissao>
 
-São três níveis de acesso:
+São três níveis de acesso, em Gestão → Usuários, área Filiação:
 
 - **Hospedagens**: consulta o módulo, os cupons, as reservas e o mapa de hóspedes.
 - **Hospedagens — editar**: também emite e cancela cupons e cuida das reservas.
-- **Hospedagens — gestão**: também cadastra hotéis, vê as faturas, as avaliações e
-  os não comparecimentos, remaneja hóspedes e abre a área do hotel.
+- **Hospedagens — gestão**: também cadastra hotéis, tarifas e acessos do hotel,
+  vê as faturas, as avaliações e os não comparecimentos, remaneja e cancela
+  hóspedes no mapa e abre a área do hotel.
+
+Quem tem **Filiados** ou **Gestão da filiação** também abre a lista de cupons, e a
+gestão da filiação emite cupons, sem ver o resto do módulo.
 
 ## Dois tipos de convênio
 
 - **Pagamento por uso**: o cupom é uma autorização, e a reserva é montada depois,
-  juntando os cupons. É o caminho descrito abaixo e em
-  [Reservas](/painel/ajuda/hospedagem/reservas).
+  juntando os cupons. Veja [Reservas](/painel/ajuda/hospedagem/reservas).
 - **Demanda garantida**: o hotel dedica quartos à entidade, e o pedido já é a
   reserva. Veja [Demanda garantida](/painel/ajuda/hospedagem/demanda-garantida).
 
 ## Três lados da mesma hospedagem
 
-A hospedagem passa por **três ambientes** diferentes. Saber quem faz o quê em
-cada um evita a maior parte das dúvidas:
-
-- **Painel do sindicato (aqui)** — cadastra hotéis, tarifas e cupons, emite o
+- **Painel do sindicato (aqui)**: cadastra hotéis, tarifas e cupons, emite o
   cupom para o filiado e acompanha reservas e faturamento.
-- **Área do hotel** — o hotel parceiro tem um acesso **próprio** (login
-  separado) para efetivar as reservas a partir dos cupons, registrar o
-  comparecimento e emitir as faturas. Ele só enxerga o **próprio** hotel.
-- **Portal do filiado** — o filiado **pede o cupom** e acompanha a situação pela
-  área de Hospedagem do portal.
+- **Área do hotel**: o hotel parceiro tem um acesso **próprio** (login separado,
+  no endereço do sistema seguido de **/hotel**) para efetivar as reservas,
+  registrar o comparecimento e emitir as faturas. Ele só enxerga o **próprio**
+  hotel.
+- **Portal do filiado**: o filiado **pede o cupom** (ou reserva, na garantida) e
+  acompanha a situação pela área de Hospedagem do portal.
 
 <Aviso tipo="dica" titulo="O cupom é o fio que costura tudo">
   O filiado pede (ou o sindicato emite) um **cupom**; o hotel transforma o cupom
-  em **reserva** confirmada; o comparecimento libera a reserva para
-  **faturamento**; a fatura vira uma **ordem de pagamento** no Financeiro. Tudo
-  gira em torno do cupom.
+  em **reserva**; o comparecimento libera a reserva para **faturamento**; a
+  fatura vira uma **ordem de pagamento** no Financeiro.
 </Aviso>
 
-## O caminho de ponta a ponta
+## O caminho de ponta a ponta (pagamento por uso)
 
 <PassoAPasso>
   <Passo titulo="Cupom">
     O filiado solicita pelo portal (ou o sindicato emite). O cupom nasce
-    **aguardando** reserva.
+    **Aguardando reserva**.
   </Passo>
   <Passo titulo="Reserva (hotel)">
-    O hotel vê o cupom em "aguardando reserva" e confirma a hospedagem, com a
-    tarifa acordada.
+    O hotel vê o cupom na fila e efetiva a hospedagem, com a tarifa acordada.
   </Passo>
   <Passo titulo="Comparecimento (hotel)">
-    O hotel marca quem **compareceu** — é isso que torna a reserva **faturável**.
+    O hotel marca quem **compareceu**: é isso que torna a reserva **faturável**.
   </Passo>
   <Passo titulo="Faturamento (hotel)">
     O hotel reúne as reservas com comparecimento numa **fatura** (com DANFE) e
@@ -64,34 +63,21 @@ cada um evita a maior parte das dúvidas:
 
 ## As áreas no painel do sindicato
 
-<PassoAPasso>
-  <Passo titulo="Cupons">
-    As autorizações de subsídio emitidas aos filiados, acompanhadas até virarem
-    reserva. A retirada do cupom não garante a reserva.
-  </Passo>
-  <Passo titulo="Reservas (serviços)">
-    As reservas efetivadas nos hotéis, agrupando os cupons dos hóspedes.
-  </Passo>
-  <Passo titulo="Mapa de hóspedes">
-    Na demanda garantida, quem está em cada quarto, noite a noite.
-  </Passo>
-  <Passo titulo="Não comparecimentos">
-    Reservas de demanda garantida sem entrada no hotel, com abono de faltas e
-    liberação de punição. Só para a gestão.
-  </Passo>
-  <Passo titulo="Avaliações">
-    As notas dos filiados às estadias e o ranking dos hotéis. Só para a gestão.
-  </Passo>
-  <Passo titulo="Hotéis parceiros">
-    O cadastro dos hotéis, as tarifas, as faturas e os acessos de cada um. Só para
-    a gestão. O faturamento não tem tela própria: fica na ficha do hotel.
-  </Passo>
-</PassoAPasso>
+Em **Hospedagem**, os cartões levam a:
 
-Abaixo dos cartões, o painel mostra os hotéis parceiros ativos, os cupons aguardando
-reserva, as reservas abertas e o comparecimento, além dos últimos cupons emitidos.
-Cupons aguardando e reservas abertas contam só o pagamento por uso. A lista de cupons
-traz também as reservas de demanda garantida.
+| Cartão | O que tem | Quem vê |
+|---|---|---|
+| **Cupons** | As autorizações emitidas aos filiados e as reservas garantidas | Todos os níveis |
+| **Reservas (serviços)** | As reservas efetivadas, agrupando os cupons | Todos os níveis |
+| **Mapa de hóspedes** | Demanda garantida: quem está em cada quarto, noite a noite | Todos (remanejar e cancelar: gestão) |
+| **Não comparecimentos** | Faltas na garantida, abono e liberação de punição | Gestão |
+| **Avaliações** | Notas dos filiados, ranking e notas baixas | Gestão |
+| **Hotéis parceiros** | Cadastro, tarifas, faturas e acessos de cada hotel | Gestão |
+
+Abaixo dos cartões ficam os números **Hotéis parceiros ativos**, **Cupons
+aguardando reserva**, **Reservas abertas** e **Comparecimento**, e a tabela
+**Últimos cupons emitidos**. Cupons aguardando e reservas abertas contam só o
+pagamento por uso.
 
 <Print src="hospedagem/painel.png" alt="Painel do módulo Hospedagem com os cartões Cupons, Reservas (serviços), Mapa de hóspedes, Não comparecimentos, Avaliações e Hotéis parceiros, os indicadores e os últimos cupons emitidos." legenda="As áreas da Hospedagem no painel do sindicato." />
 
@@ -99,36 +85,125 @@ traz também as reservas de demanda garantida.
 
 <RequerPermissao>Hospedagens — gestão</RequerPermissao>
 
-Em **Hotéis parceiros**, são obrigatórios o **Nome** e o **Contrato do convênio**,
-que precisa existir antes em Aquisição → Contratos. A **vigência** do contrato limita
-a retirada de cupons, e o **centro de custo** dele vai para a ordem do faturamento.
-O **Telefone da recepção** aparece para o filiado no portal.
+Antes, crie o **contrato do convênio** em Aquisição → Contratos: sem contrato não
+há hotel.
 
-Duas opções mudam o funcionamento: **Hotel ativo** (hotel inativo não recebe cupons
-novos) e **Exigir relatório/extrato assinado da reserva para o serviço ser
-faturável**.
+<PassoAPasso>
+  <Passo titulo="Novo hotel">
+    Em **Hospedagem → Hotéis parceiros**, clique em **Novo hotel**.
+  </Passo>
+  <Passo titulo="Dados do hotel">
+    Preencha os campos da tabela abaixo.
+  </Passo>
+  <Passo titulo="Tipo de convênio">
+    Escolha **Pagamento por uso** ou **Demanda garantida**. Na garantida aparecem
+    os campos de quartos, distribuição e prazos, explicados em
+    [Demanda garantida](/painel/ajuda/hospedagem/demanda-garantida).
+  </Passo>
+  <Passo titulo="Criar hotel">
+    Clique em **Criar hotel**. Depois, abra o hotel para cadastrar as tarifas e
+    os usuários.
+  </Passo>
+</PassoAPasso>
 
-Depois de criar, abra o hotel para lançar:
+| Campo | Obrigatório | O que é |
+|---|---|---|
+| **Nome** | Sim | Como o hotel aparece para a equipe, o filiado e o próprio hotel. |
+| **Telefone da recepção** | Não | Aparece para o filiado no portal. Com DDD, sem o zero: (22) 2772-1234 ou (22) 99999-9999. |
+| **Quartos dedicados** | Só na garantida | Quantos quartos o hotel reserva ao convênio por noite. No pagamento por uso é só informativo. |
+| **Máx. hóspedes por quarto** | Só na garantida | As vagas de cada quarto. No pagamento por uso é só informativo. |
+| **Máx. hóspedes por dia** | Não | Só informativo: aparece na ficha e não entra em nenhuma regra. |
+| **Contrato do convênio** | Sim | A **vigência** dele limita os cupons e o **centro de custo** dele vai para a ordem do faturamento. |
+| **Hotel ativo (disponível para novos cupons)** | — | Desmarcado, a equipe não emite cupom nem reserva para ele e o hotel não faz cupom emergencial. O que já existe continua. |
+| **Exigir relatório/extrato assinado da reserva para o serviço ser faturável** | — | Marcado, a reserva só entra na fatura com o relatório enviado pelo hotel. |
 
-- as **Tarifas por acomodação**: **Pessoas por quarto**, **Custo por filiado** e
-  **Custo da entidade**;
-- os **Usuários do hotel**: informe o e-mail e clique em **Convidar**. A pessoa
-  recebe o convite para criar a senha.
+Para mudar depois, abra o hotel e clique em **Editar**; salve com **Salvar
+alterações**. Não há exclusão de hotel: desmarque **Hotel ativo**.
+
+### Mensagens do cadastro
+
+- "O nome do hotel é obrigatório."
+- "Vincule um contrato ao hotel (obrigatório)."
+- "Telefone da recepção: informe o DDD (sem o zero) e o número, ex.: (22)
+  2772-1234 ou (22) 99999-9999."
+- "Na demanda garantida, informe os quartos dedicados." e "Na demanda garantida,
+  informe o máximo de hóspedes por quarto (as vagas de cada quarto)."
+
+## Tarifas por acomodação
+
+Na ficha do hotel, o cartão **Tarifas por acomodação** define quanto custa cada
+reserva conforme a quantidade de pessoas no quarto.
+
+| Campo | O que é |
+|---|---|
+| **Pessoas por quarto** (obrigatório) | Número inteiro: 1, 2, 3… Uma linha para cada quantidade aceita. |
+| **Custo por filiado (R$)** | A parte que cada hóspede paga ao hotel na entrada. |
+| **Custo da entidade (R$)** | O que o hotel fatura ao sindicato pela reserva. É este valor que entra na fatura. |
+
+Informe pelo menos um dos dois custos e clique em **Adicionar**. A tarifa não se
+edita: para mudar o preço, exclua a linha (lixeira, com confirmação "Excluir esta
+tarifa?") e adicione de novo.
+
+<Aviso tipo="atencao" titulo="Sem tarifa, sem reserva">
+  Toda reserva procura a tarifa da quantidade **efetiva** de hóspedes. Se não
+  houver linha para essa quantidade, a reserva é recusada ("Não há tarifa
+  acordada para N pessoas por quarto neste hotel…"). Mudar a tarifa não altera as
+  reservas já feitas; ela só é reaplicada quando alguém vincula ou desvincula um
+  cupom da reserva.
+</Aviso>
+
+## Usuários do hotel
+
+O hotel não cria a própria conta: o sindicato convida.
+
+<PassoAPasso>
+  <Passo titulo="Convidar">
+    Na ficha do hotel, em **Usuários do hotel**, preencha **Nome** (ex.:
+    "Recepção / gerente") e **Email** e clique em **Convidar**. A pessoa recebe o
+    e-mail para criar a senha.
+  </Passo>
+  <Passo titulo="Permissões">
+    Clique no botão da coluna **Permissões** (mostra "Acesso completo" ou "N
+    áreas") para abrir a grade: para cada área, **Sem acesso**, **Ver** ou
+    **Editar**. Os atalhos **Acesso completo** (gerência), **Recepção** (cupons,
+    emergencial, reservas, hóspedes e recepção) e **Financeiro** (faturamento e
+    dados bancários; consulta as reservas) preenchem a grade. Ajuste e clique em
+    **Salvar permissões**. Áreas de outro convênio aparecem esmaecidas.
+  </Passo>
+  <Passo titulo="Reenviar ou copiar o link">
+    Se o convite não chegou ou a pessoa esqueceu a senha, use **Reenviar e-mail**
+    ou **Copiar link** (para mandar por WhatsApp). Cada um gera um link **novo**,
+    de uso único e prazo limitado, e invalida o anterior.
+  </Passo>
+  <Passo titulo="Tirar o acesso">
+    Quando a pessoa sai do hotel, clique em **Desativar**: ela não entra mais. A
+    situação passa a **Desativado**. **Reativar** devolve o acesso. Acesso
+    desativado não tem **Reenviar e-mail** nem **Copiar link**.
+  </Passo>
+</PassoAPasso>
+
+Quem ainda não teve a grade salva tem **acesso completo**. Início e Ajuda ficam
+sempre liberados. Na área do hotel, a área sem acesso some do menu; com **Ver**,
+a pessoa consulta mas não registra nada.
+
+Erros: "Informe um email válido.", "Este email já tem acesso de hotel
+cadastrado." e "Este acesso está desativado — reative antes de reenviar.".
 
 ## Condições de uso
 
 A entidade define quem pode pedir hospedagem em Filiação → **Configurações de
-filiação**, no quadro **Condições da hospedagem**: restringir por **fonte pagadora**,
-por **regime de trabalho** ou a uma **lista de beneficiários** e limitar a **quantidade
-de cupons** por mês ou por ano, além de um texto livre. Sem condição ligada, não há
-restrição. As condições valem no portal e na emissão pela equipe, e o filiado as vê
-em **Regras de utilização**.
+filiação**, no quadro **Condições da hospedagem**: restringir por **fonte
+pagadora**, por **regime de trabalho** ou a uma **lista de beneficiários** e
+limitar a **quantidade de cupons** por mês ou por ano, além de um texto livre.
+Sem condição ligada, não há restrição. As condições valem no portal, na emissão
+pela equipe e no cupom emergencial, e o filiado as vê em **Regras de
+utilização**.
 
 ## Atender o hotel vendo a tela dele
 
-Quando o hotel liga com dúvida, dá para abrir a área dele **do jeito que ele a
-vê**: na ficha do hotel, o botão **Visualizar área**. A visualização é de
-**somente leitura** e dura 30 minutos.
+Quando o hotel liga com dúvida, abra a área dele **do jeito que ele a vê**: na
+ficha do hotel, clique em **Visualizar área**. A visualização é de **somente
+leitura** e dura 30 minutos.
 
 <Print src="hospedagem/hotel-ficha.png" alt="Ficha do hotel parceiro no painel, com o botão Visualizar área no alto, o cadastro do hotel, as tarifas por acomodação, as faturas em aberto e fechadas e os acessos do hotel." legenda="A ficha do hotel: cadastro, tarifas, faturas e o botão para ver a área dele." />
 
@@ -136,35 +211,19 @@ Uma tarja no topo lembra o tempo todo que é visualização, e o botão **Sair d
 visualização** devolve à ficha do hotel.
 
 <Aviso tipo="dica" titulo="Os botões continuam à vista, desligados">
-  O que **grava** — cadastrar conta, anotar quarto, registrar entrada, emitir
-  fatura, efetivar reserva, enviar relatório — aparece em cinza, com o aviso de
-  que a ação é do hotel. É de propósito: para orientar por telefone você precisa
-  enxergar o mesmo botão que ele enxerga. Campo, busca, filtro, impressão e
-  navegação seguem funcionando.
+  O que **grava** (cadastrar conta, anotar quarto, registrar entrada, emitir
+  fatura, efetivar reserva, enviar relatório) aparece em cinza, com o aviso de que
+  a ação é do hotel. Assim você enxerga o mesmo botão que ele. Campo, busca,
+  filtro, impressão e navegação seguem funcionando. A visualização também serve
+  para ler o relatório que o hotel anexou a uma reserva.
 </Aviso>
 
 <Print src="hospedagem/ver-como-hotel-botao.png" alt="Área do hotel em visualização: tarja no topo, a tabela de contas cadastradas e o formulário de nova conta com os campos livres e o botão Cadastrar conta em cinza, com a nota de que só o pessoal do hotel cadastra a conta." legenda="Na visualização, o botão que grava fica na tela, desligado." />
 
-Mesmo que alguém force o envio, **nada é gravado**: a área do hotel só aceita
-escrita de quem tem vínculo com aquele hotel, e a gestão não tem.
-
-## Permissões dos usuários do hotel
-
-Na página do hotel, em **Usuários do hotel**, a coluna **Permissões** abre a
-grade de áreas da interface do hotel — Cupons, Cupom emergencial, Reservas,
-Hóspedes por quarto, Recepção, Avaliações, Faturamento, Dados bancários e Acordo
-— com **Sem acesso**, **Ver** ou **Editar**, como no painel administrativo. Os
-atalhos **Acesso completo**, **Recepção** e **Financeiro** preenchem a grade de
-uma vez; ajuste e clique em **Salvar permissões**. Início e Ajuda ficam sempre
-liberados. Quem ainda não foi configurado tem **acesso completo**.
-
-Na interface do hotel, a área sem acesso some do menu; com **Ver**, a pessoa
-consulta mas não registra nada (um aviso explica).
-
 ## Cupom emergencial (feito pelo hotel)
 
 Quando o hóspede chega sem cupom e não consegue pedir pelo portal, o próprio
-hotel faz a reserva na hora, em **Cupom emergencial** na área do hotel — só para
+hotel faz a reserva na hora, em **Cupom emergencial** na área do hotel: só para
 **hoje** e só para **aquele hotel**, com as mesmas regras do cupom (filiação
 ativa, convênio vigente, condições; na demanda garantida, também o não
 comparecimento). O cupom fica marcado **Emergencial (hotel)** na lista de
@@ -172,26 +231,17 @@ Cupons, com o motivo, e a gestão é avisada no sino.
 
 ## Erros comuns
 
-- **"O hotel não vê o acesso dele."** A conta do hotel é criada **pelo
-  sindicato**, que envia um convite por e-mail. Sem esse convite, o hotel não
-  entra.
-- **"O convite não chegou" ou "o link venceu".** Na página do hotel, em
-  **Usuários do hotel**, use **Reenviar e-mail** ou **Copiar link** (para mandar
-  por WhatsApp). Cada um gera um link **novo** para criar a senha — vale por
-  tempo limitado, funciona uma vez só e invalida o anterior. Serve também para
-  quem esqueceu a senha.
+- **"O hotel não vê o acesso dele."** A conta é criada pelo sindicato, com o
+  convite. Confira em **Usuários do hotel** se o e-mail está certo e **Ativo**.
+- **"O convite não chegou" ou "o link venceu".** Use **Reenviar e-mail** ou
+  **Copiar link**.
+- **"Um funcionário saiu do hotel."** Clique em **Desativar** na linha dele.
 - **"Entrei para ver a área do hotel e não consigo salvar nada."** É o esperado:
-  a visualização é somente leitura. Para mudar algo, use as telas do painel — ou
-  peça ao hotel que faça pela conta dele.
-- **"O filiado pediu, mas não há reserva."** No pagamento por uso, o cupom fica
-  **aguardando** até a reserva ser efetivada. Normalmente é o hotel quem faz isso;
-  quem tem **Hospedagens — editar** também pode, em **Reservas (serviços)**.
-- **"A reserva não entra no faturamento."** Só entram reservas com
-  **comparecimento** registrado e com **custo** definido. Se o hotel exige
-  relatório, ele também precisa estar anexado.
-- **"Não consigo emitir o cupom."** O filiado precisa estar com a condição **Ativo**,
-  o hotel ativo, com contrato vigente, e as condições da hospedagem atendidas. A
-  mensagem da tela diz qual falhou.
+  a visualização é somente leitura.
+- **"Quero mudar o preço da tarifa."** Exclua a linha e adicione de novo. Reservas
+  já feitas mantêm o preço antigo.
+- **"Não consigo emitir o cupom."** A mensagem da tela diz qual regra falhou; veja
+  a tabela em [Reservas](/painel/ajuda/hospedagem/reservas).
 - **"Não aparece nenhum contrato para vincular ao hotel."** Crie o contrato em
   Aquisição → Contratos primeiro.
 

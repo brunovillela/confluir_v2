@@ -1,50 +1,105 @@
-As **notícias** publicadas pela entidade aparecem no painel (widget “Últimas
-notícias”), na área do filiado, no portal, e na faixa dos
+As **notícias** publicadas pela entidade aparecem no painel (widget "Últimas
+notícias"), na área do filiado, no portal, e na faixa dos
 [Slides para TV](/painel/ajuda/noticias/slides-tv) que usam as manchetes.
 
 <RequerPermissao>Notícias</RequerPermissao>
 
+**Onde fica:** **Comunicação → Notícias**. A tela tem o bloco **Nova notícia**
+(recolhido, clique para abrir), a busca por manchete e a lista das notícias,
+cada uma com a imagem (quando houver), a manchete e a data. Clique numa notícia
+para abrir.
+
 ## Publicar
 
 <PassoAPasso>
-  <Passo titulo="Nova notícia">
-    Em Comunicação → Notícias, abra **Nova notícia** e preencha a **Manchete**
-    (obrigatória), o **Conteúdo** e, se quiser, a **Imagem** (até 5 MB). Clique em
-    **Publicar notícia**: ela entra no ar na hora, sem etapa de rascunho.
+  <Passo titulo="Abra o formulário">
+    Clique em **Nova notícia** para abrir o bloco.
   </Passo>
-  <Passo titulo="Encontrar uma notícia">
-    A lista tem a busca por manchete: digite e clique em **Filtrar**.
+  <Passo titulo="Preencha">
+    Preencha a **Manchete** (obrigatória), o **Conteúdo** e, se quiser, a
+    **Imagem (opcional)**. Veja os campos na tabela abaixo.
   </Passo>
-  <Passo titulo="Editar e excluir">
-    Abra a notícia. Ao editar, deixe a imagem vazia para manter a atual. A leitura
-    de uma notícia é aberta a qualquer pessoa logada; a lista em Comunicação,
-    editar e excluir exigem a permissão de Notícias.
+  <Passo titulo="Publique">
+    Clique em **Publicar notícia**. Ela entra no ar na hora: não existe
+    rascunho nem agendamento.
   </Passo>
 </PassoAPasso>
 
-<Aviso tipo="nota" titulo="O portal também é avisado">
-  Notícia publicada gera um aviso no sino do portal, a não ser que a entidade tenha
-  desligado essa opção em Filiados › Área do associado. Com a parte Notícias
-  desabilitada lá, ela também não aparece no portal.
+| Campo | Obrigatório | Como preencher |
+|---|---|---|
+| **Manchete** | Sim | O título. É o que aparece na lista, no painel, no sino do portal e na faixa das TVs. |
+| **Conteúdo** | Não | O texto da notícia, em texto simples. |
+| **Imagem** | Não | Um arquivo de imagem (JPG, PNG, WebP…), até 5 MB. |
+
+<Aviso tipo="atencao" titulo="Publicar avisa os filiados">
+  Ao publicar, a notícia aparece no portal do associado e vai para o sino dos
+  filiados ativos, como "Notícia nova: (manchete)", e para o celular de quem
+  ligou os avisos de notícias. Não sai e-mail: para isso, use a
+  [mala direta](/painel/ajuda/noticias/mala-direta). O aviso não sai se a
+  entidade desligou essa opção em Filiados › Área do associado; com a parte
+  Notícias desabilitada lá, a notícia também não aparece no portal. Confira a
+  manchete antes de clicar: corrigir depois não muda o texto do aviso que já
+  saiu (excluir a notícia tira o aviso do sino).
 </Aviso>
+
+## Encontrar uma notícia
+
+Digite parte da manchete na busca e clique em **Filtrar**. Para ver todas de
+novo, apague o texto e clique em **Filtrar**.
+
+## Editar e excluir
+
+<PassoAPasso>
+  <Passo titulo="Editar">
+    Abra a notícia e clique em **Editar**. Mude a manchete, o conteúdo ou a
+    imagem e clique em **Salvar** (ou **Cancelar** para sair sem mudar). A
+    tela mostra "Notícia salva.".
+  </Passo>
+  <Passo titulo="Trocar a imagem">
+    No campo **Imagem (deixe vazio para manter a atual)**, escolha o arquivo
+    novo. Vazio, a imagem atual fica. Não há como só tirar a imagem de uma
+    notícia: para isso, exclua e publique de novo sem imagem.
+  </Passo>
+  <Passo titulo="Excluir">
+    Abra a notícia e clique em **Excluir**. A tela pergunta "Excluir esta
+    notícia?". Confirmada, ela some do painel, do portal e das TVs, o aviso
+    dela sai do sino dos filiados, e não volta.
+  </Passo>
+</PassoAPasso>
+
+A leitura de uma notícia é aberta a qualquer pessoa logada. A lista em
+Comunicação, editar e excluir exigem a permissão de Notícias.
 
 <Print src="noticias/noticias.png" alt="Lista de notícias publicadas com o formulário de nova notícia." legenda="Publicação de notícias." />
 
 ## Erros comuns
 
 - **"Publiquei e não aparece no painel."** O widget "Últimas notícias" mostra as
-  mais recentes — confira se a notícia foi **salva** e recarregue a página.
+  mais recentes. Confira se a notícia está na lista e recarregue a página.
 - **"Não consigo editar/excluir."** A **leitura** é aberta a qualquer pessoa
-  logada, mas editar e excluir exige a permissão **Notícias**.
-- **"A imagem deve ter no máximo 5 MB."** Reduza a imagem e envie de novo. O
-  arquivo precisa ser uma imagem.
+  logada, mas editar e excluir exigem a permissão **Notícias**.
+- **"A imagem deve ter no máximo 5 MB."** Reduza a imagem e envie de novo.
+- **"O arquivo precisa ser uma imagem."** PDF e documentos não entram como
+  imagem da notícia.
 - **"Informe a manchete."** A manchete é o único campo obrigatório.
+- **"Publiquei com erro de digitação."** Abra, **Editar**, corrija e **Salvar**.
+  O aviso que já foi para o sino dos filiados continua com o texto antigo.
 - **"O filiado não vê a notícia."** Ela aparece na área do filiado no **portal**;
-  confira se foi publicada e se a parte Notícias está habilitada em Filiados › Área
-  do associado.
+  confira se foi publicada e se a parte Notícias está habilitada em Filiados ›
+  Área do associado.
 
 <VejaTambem
   links={[
+    {
+      titulo: "Slides para TV",
+      href: "/painel/ajuda/noticias/slides-tv",
+      descricao: "As manchetes na faixa das TVs",
+    },
+    {
+      titulo: "Assistente de redação",
+      href: "/painel/ajuda/noticias/assistente-redacao",
+      descricao: "A IA escreve o texto no tom da entidade",
+    },
     {
       titulo: "Resumo de notícias por IA",
       href: "/painel/ajuda/noticias/resumo-ia",

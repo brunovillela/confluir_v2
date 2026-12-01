@@ -1,60 +1,128 @@
 A **Gestão** reúne o que os administradores da entidade usam para cuidar do
-próprio sistema: a inteligência artificial, quem acessa o painel, as
-integrações com outros sistemas e a auditoria. Fica no menu lateral, em
+próprio sistema: a inteligência artificial, os e-mails, quem acessa o painel,
+as integrações com outros sistemas e a auditoria. Fica no menu lateral, em
 **Gestão**.
 
-<RequerPermissao>Gestão do sistema, Gerenciar usuários e permissões ou Auditoria</RequerPermissao>
+<RequerPermissao>Gestão do sistema (IA, integrações e revisão de acessos), Gerenciar usuários e permissões ou Auditoria (quem alterou o quê)</RequerPermissao>
+
+Qualquer uma das três permissões abre a página. O que aparece nela depende de
+qual você tem: cada cartão só é mostrado a quem pode abrir a área dele (veja a
+tabela abaixo).
 
 ## Saúde do sistema
 
-No alto da página, uma lista curta diz o que merece atenção, com o mais urgente
-primeiro (ícone de alerta) e o que está em ordem depois. Cada linha leva à tela
-onde se resolve:
+No alto da página, o cartão **Saúde do sistema** diz o que merece atenção. As
+linhas com o triângulo amarelo (alerta) vêm primeiro; as com o sinal verde
+estão em ordem e vêm depois. Cada linha é um link para a tela onde se resolve.
 
-- quem ainda tem acesso e talvez não deva: **desligados no Pessoal** e
-  **diretores fora do mandato** (alerta), quem não entra há 90 dias e logins
-  nunca usados — cada linha abre a [Revisão de acessos](/painel/ajuda/gestao/usuarios);
-- quantas pessoas têm acesso ao painel e quantas ainda não criaram o login;
-- **administradores sem verificação em duas etapas**, pelo nome — quem pode
-  mudar permissões deve ter o segundo fator;
-- o uso da IA no mês, a conta que paga (da entidade ou da plataforma) e quanto
-  do teto já foi;
-- quando, no ritmo do mês, a IA ou os e-mails vão **chegar ao teto antes do
-  dia 1º** (alerta, com o dia previsto);
-- chamadas de IA que falharam;
-- e-mails que não saíram ou foram rejeitados nos últimos 7 dias;
-- chaves de API **sem uso há 90 dias** — candidatas a revogar;
-- webhooks com falhas seguidas;
-- agentes das catracas sem contato.
+**Acessos** (aparecem para quem tem Gerenciar usuários e permissões ou Gestão
+do sistema):
+
+| Linha | Alerta? | Onde resolve |
+|---|---|---|
+| **Desligado no Pessoal e ainda com acesso** | Sim | Revisão de acessos, já filtrada |
+| **Diretor fora do mandato em exercício e ainda com acesso** | Sim | Revisão de acessos, já filtrada |
+| Sem entrar há mais de 90 dias, ainda com acesso | Não (lembrete) | Revisão de acessos |
+| Login criado e nunca usado, ainda com acesso | Não (lembrete) | Revisão de acessos |
+| **Revisão periódica de acessos em andamento**, com os itens pendentes | Sim, quando o prazo venceu com itens sem resposta | Revisão de acessos → Revisão periódica |
+| "Nenhuma revisão periódica… foi feita ainda" ou "Última revisão periódica… há N dias: está na hora de uma nova" | Não | Revisão de acessos → Revisão periódica |
+| Quantas pessoas têm acesso ao painel e quantas ainda estão sem login | Não | Usuários e permissões |
+| **Administradores sem verificação em duas etapas**, com os nomes | Sim | Usuários e permissões |
+
+**Sistema** (aparecem só para quem tem Gestão do sistema):
+
+| Linha | Alerta? | Onde resolve |
+|---|---|---|
+| "A IA está desligada na entidade" ou o uso do mês (chamadas, custo, % do teto, conta da entidade ou da plataforma) | Sim, se desligada, a partir de 80% do teto ou com a chave recusada | Inteligência Artificial |
+| "A chave de IA está guardada com uma chave de cifra antiga: recifre com a atual" | Não | Inteligência Artificial (botão **Recifrar com a chave atual**) |
+| Chamadas de IA que falharam no mês | Sim, a partir de 5 | Inteligência Artificial, histórico só das falhas |
+| "No ritmo atual, a IA chega ao teto mensal por volta de…" | Sim | Inteligência Artificial |
+| "No ritmo atual, os e-mails chegam ao teto mensal por volta de…" | Sim | E-mail |
+| E-mails que não saíram nos últimos 7 dias | Sim | E-mail, histórico filtrado |
+| E-mails rejeitados nos últimos 7 dias, com a taxa | Sim, a partir de 5% dos enviados | E-mail, histórico filtrado |
+| Chaves de API ativas e quantas estão **sem uso há 90 dias (revogar?)** | Sim, se há chave parada | API e webhooks |
+| Webhooks com falhas seguidas | Sim | API e webhooks |
+| Agentes das catracas conectados, ou **sem contato**, com os nomes | Sim, se algum está sem contato | Controle de acesso |
+
+Linhas sem nada a mostrar somem: sem chave de API ativa, por exemplo, a linha
+das chaves não aparece. Quem tem só a permissão de Auditoria não vê o cartão.
 
 ## As áreas
 
-| Grupo | Área | Para quê |
-|---|---|---|
-| Inteligência Artificial | [Inteligência Artificial](/painel/ajuda/gestao/ia) | Chave de API própria, modelo, teto e o uso da IA |
-| E-mail | [E-mail](/painel/ajuda/gestao/email) | Os e-mails que o sistema envia e se chegaram |
-| Acesso e usuários | [Usuários e permissões](/painel/ajuda/gestao/usuarios) | Quem acessa, o perfil e as exceções |
-| Acesso e usuários | Perfis de acesso e Quadro da entidade | Pacotes de permissões e quem pode receber acesso |
-| Acesso e usuários | [Auditoria](/painel/ajuda/gestao/auditoria) | Quem alterou o quê, exportações e chamadas à API |
-| Acesso e usuários | [Linha do tempo](/painel/ajuda/gestao/linha-do-tempo) | O que mudou na Gestão e quem mudou, numa lista só |
-| Integrações | [API e webhooks](/painel/ajuda/gestao/api) | Chaves de leitura e avisos a outros sistemas |
-| Integrações | [Controle de acesso](/painel/ajuda/gestao/controle-acesso) | Agente que liga o Confluir às catracas |
+| Grupo | Área | Para quê | Quem vê o cartão |
+|---|---|---|---|
+| Inteligência Artificial | [Inteligência Artificial](/painel/ajuda/gestao/ia) | Chave de API própria, modelo, teto mensal e o uso da IA | Gestão do sistema |
+| E-mail | [E-mail](/painel/ajuda/gestao/email) | Os e-mails que o sistema envia e se chegaram | Gestão do sistema |
+| Acesso e usuários | [Usuários e permissões](/painel/ajuda/gestao/usuarios) | Quem acessa, o perfil e as exceções | Gerenciar usuários e permissões ou Gestão do sistema |
+| Acesso e usuários | [Revisão de acessos](/painel/ajuda/gestao/usuarios) | Desligados, diretores fora do mandato e contas paradas que ainda têm acesso; a revisão periódica pelos coordenadores | Gestão do sistema ou Gerenciar usuários e permissões |
+| Acesso e usuários | [Perfis de acesso](/painel/ajuda/gestao/usuarios) | Pacotes de permissões por função, com a alçada de aprovação | Gerenciar usuários e permissões ou Gestão do sistema |
+| Acesso e usuários | [Quadro da entidade](/painel/ajuda/gestao/usuarios) | Funcionários, diretores e prestadores: quem pode receber acesso | Gerenciar usuários e permissões ou Gestão do sistema |
+| Acesso e usuários | [Auditoria](/painel/ajuda/gestao/auditoria) | Quem alterou o quê, exportações e chamadas à API | Auditoria, Gestão do sistema ou Gerenciar usuários e permissões |
+| Acesso e usuários | [Linha do tempo](/painel/ajuda/gestao/linha-do-tempo) | O que mudou na Gestão e quem mudou, numa lista só | Gestão do sistema |
+| Integrações | [API e webhooks](/painel/ajuda/gestao/api) | Chaves de leitura e avisos a outros sistemas | Gestão do sistema |
+| Integrações | [Controle de acesso](/painel/ajuda/gestao/controle-acesso) | Agente da recepção que liga o Confluir às catracas | Gestão do sistema |
 
-A Gestão tem permissão própria, **Gestão do sistema**, separada de
-Organização (identidade e sedes). Estas áreas ficavam no **Institucional** até 19/11/2026. Os endereços antigos
-continuam funcionando e levam para cá.
+A Gestão tem permissão própria, **Gestão do sistema (IA, integrações e revisão
+de acessos)**, separada de **Organização** (identidade e sedes, que ficam no
+Institucional). Estas áreas ficavam no **Institucional** até 19/11/2026. Os
+endereços antigos continuam funcionando e levam para cá.
+
+## Primeiros passos de quem administra
+
+<PassoAPasso>
+  <Passo titulo="Confira os perfis de acesso">
+    Em **Usuários e permissões → Perfis de acesso**, revise os perfis de
+    fábrica e a **Alçada de aprovação (R$)** de cada um. Perfil com a alçada em
+    branco não tem teto: só os de comando (Diretoria, Coordenação) devem ficar
+    assim.
+  </Passo>
+  <Passo titulo="Dê acesso às pessoas">
+    Em **Usuários e permissões**, conceda o acesso pessoa a pessoa ou convide os
+    funcionários do quadro em lote. Cada pessoa recebe um ou mais perfis e,
+    depois, o login.
+  </Passo>
+  <Passo titulo="Ligue a verificação em duas etapas dos administradores">
+    Peça a quem pode mudar permissões que cadastre o aplicativo autenticador em
+    Meu perfil → Segurança da conta. A Saúde do sistema lista quem ainda não fez.
+  </Passo>
+  <Passo titulo="Decida de que conta sai a IA">
+    Em **Inteligência Artificial**, cadastre a chave da entidade (ou deixe na
+    conta da plataforma), defina o teto mensal e os módulos com IA.
+  </Passo>
+  <Passo titulo="Volte à Saúde do sistema de tempos em tempos">
+    Resolva primeiro as linhas com alerta. Uma vez por trimestre, abra a
+    revisão periódica de acessos (ou deixe-a abrir sozinha).
+  </Passo>
+</PassoAPasso>
+
+## Erros comuns
+
+- **"Entro na Gestão, mas só vejo a Auditoria."** Você tem só a permissão de
+  Auditoria. Os demais cartões pedem Gestão do sistema ou Gerenciar usuários e
+  permissões.
+- **"Não aparece o cartão Saúde do sistema."** Ele só aparece quando há algo a
+  mostrar para as suas permissões. Quem tem só Auditoria não o vê.
+- **"Tenho Gerenciar usuários, mas não vejo o uso da IA nem os e-mails na
+  Saúde do sistema."** Essas linhas são só de quem tem Gestão do sistema.
+- **"Procurei Usuários no Institucional e não achei."** Desde 19/11/2026,
+  Usuários, Auditoria, API e Controle de acesso ficam aqui, na Gestão.
 
 <VejaTambem
   links={[
+    {
+      titulo: "Usuários e permissões",
+      href: "/painel/ajuda/gestao/usuarios",
+      descricao: "Conceder acesso, perfis, alçada, revisão e cadastros repetidos",
+    },
     {
       titulo: "Inteligência Artificial",
       href: "/painel/ajuda/gestao/ia",
       descricao: "Chave própria, teto mensal e relatório de uso",
     },
     {
-      titulo: "Usuários e permissões",
-      href: "/painel/ajuda/gestao/usuarios",
-      descricao: "Conceder acesso, perfis e ajustes finos",
+      titulo: "Linha do tempo",
+      href: "/painel/ajuda/gestao/linha-do-tempo",
+      descricao: "O que mudou na Gestão e quem mudou",
     },
   ]}
 />

@@ -1,69 +1,128 @@
-A reserva nasce de um **cupom**: o sindicato emite o cupom para o filiado, e o
-hotel o transforma em uma **reserva** confirmada.
+No convênio de **pagamento por uso**, a reserva nasce de um **cupom**: o
+sindicato autoriza o filiado, e o hotel transforma o cupom em **reserva**,
+registra quem compareceu e envia o relatório.
 
 <Aviso tipo="nota" titulo="O cupom vem antes">
-  Você não cria o cupom — ele é emitido pelo sindicato e aparece na lista
-  **Cupons aguardando reserva**. O hotel apenas confirma a hospedagem.
+  Você não cria o cupom: ele é emitido pelo sindicato ou pedido pelo filiado no
+  portal, e aparece em **Cupons**. Se o hóspede chegou sem cupom, veja
+  [Cupom emergencial](/hotel/ajuda/emergencial).
 </Aviso>
+
+## Cupons: a fila de espera
+
+Em **Cupons** ficam os cupons do seu hotel que aguardam reserva, com
+**Hóspede**, **Check-in previsto**, sexo, **Quarto coletivo** (se a pessoa aceita
+dividir) e **Emitido em**. Busque pelo nome do hóspede, filtre o **Check-in de**
+… **até** e clique em **Filtrar** (**Limpar** volta ao normal). Clique no título
+de uma coluna para ordenar; de novo, inverte.
 
 ## Registrar uma reserva
 
+Precisa de permissão para **editar** Reservas.
+
 <PassoAPasso>
   <Passo titulo="Abrir o formulário">
-    No Início, clique em **Registrar reserva**.
+    No **Início**, clique em **Registrar reserva**.
   </Passo>
-  <Passo titulo="Período e hóspedes">
-    Informe check-in e check-out e marque os cupons dos hóspedes. Para quarto
-    coletivo, marque a opção — ela vale para hóspedes do **mesmo sexo** que
-    aceitaram dividir o quarto no cupom (mínimo de dois). Com a opção marcada, os
-    cupons de quem não aceitou ficam bloqueados.
+  <Passo titulo="Dados da reserva">
+    Informe **Check-in** e **Check-out** (depois do check-in). Marque **Quarto
+    coletivo** se dois ou mais hóspedes do **mesmo sexo**, que aceitaram dividir
+    no cupom, vão ficar no mesmo quarto. Com a opção marcada, os cupons de quem
+    não aceitou ficam bloqueados.
   </Passo>
-  <Passo titulo="Conferir a tarifa e efetivar">
-    O rodapé mostra a tarifa prevista para a quantidade de hóspedes. Clique em
-    **Efetivar reserva** — os cupons ficam vinculados a ela com a tarifa.
+  <Passo titulo="Hóspedes (cupons da reserva)">
+    Marque o cupom de cada hóspede. O rodapé mostra as tarifas do acordo e a
+    tarifa aplicada para a quantidade escolhida.
+  </Passo>
+  <Passo titulo="Efetivar reserva">
+    Clique em **Efetivar reserva**. O botão fica desligado se o acordo não tem
+    tarifa para aquela quantidade de pessoas. A reserva ganha um código e o
+    filiado é avisado de que o cupom foi reservado.
   </Passo>
 </PassoAPasso>
 
-## Acompanhar a reserva
+## A lista de reservas
 
-Abrindo uma reserva você vê os hóspedes e pode:
+Em **Reservas** estão todas as suas reservas, com **Código**, **Check-in**,
+**Check-out**, **Hóspedes**, **Fatura** e **Situação**. Filtre por **Código**,
+**Check-in de** … **até** e **Situação**:
+
+| Situação | O que mostra |
+|---|---|
+| **Abertas** | Ainda não finalizadas. |
+| **Finalizadas** | Encerradas com Finalizar reserva. |
+| **Sem relatório** | Check-out já passou e falta o relatório assinado. |
+| **Não faturadas** | Ainda sem fatura. |
+
+O triângulo ⚠ ao lado do código também indica check-out passado sem relatório.
+
+## Dentro da reserva
+
+O topo mostra o código, **Aberta** ou **Finalizada**, **Coletivo** quando for o
+caso, e três números:
+
+- **Hóspedes**: quantos cupons estão vinculados.
+- **Tarifa por hóspede**: a parte que cada hóspede paga ao hotel na entrada,
+  pela quantidade de pessoas no quarto.
+- **Custo da entidade**: o valor da reserva que você fatura ao sindicato.
 
 <PassoAPasso>
   <Passo titulo="Registrar o comparecimento">
-    Marque **Compareceu** para cada hóspede que se hospedou — é isso que libera
-    a reserva para faturamento. Marcou errado? Use **Desfazer comparecimento**.
+    Em **Hóspedes da reserva**, clique em **Compareceu** para cada hóspede que se
+    hospedou. É isso que libera a reserva para o faturamento. Marcou errado? Use
+    **Desfazer comparecimento**.
   </Passo>
   <Passo titulo="Vincular ou desvincular cupom">
-    Enquanto a reserva não é finalizada, dá para incluir outro cupom em **Vincular
-    cupom** ou remover um hóspede em **Desvincular**: o cupom volta a aguardar
-    reserva. Em quarto coletivo, só aparecem cupons de quem também aceitou dividir
-    e é do mesmo sexo de quem já está no quarto.
+    Enquanto a reserva está aberta, inclua outro hóspede em **Vincular cupom**
+    (escolha e clique em **Vincular**) ou retire um em **Desvincular** (pede
+    confirmação). O cupom desvinculado volta a aguardar reserva, o filiado é
+    avisado de que a reserva foi desfeita e a tarifa é recalculada para a nova
+    quantidade de hóspedes. Em quarto dividido, só aparecem cupons de quem
+    também aceitou dividir e é do mesmo sexo de quem já está no quarto.
   </Passo>
-  <Passo titulo="Relatório e finalizar">
-    O relatório é o documento emitido pelo hotel e assinado pelos hóspedes. Envie
-    em PDF, JPG, PNG ou WebP, com até 5 MB. **Se o seu hotel exige o relatório,
-    a reserva sem ele não entra na fatura.** Use **Finalizar reserva** para
-    encerrar: depois disso, nenhum cupom pode ser vinculado. **Reabrir reserva**
-    desfaz, se precisar.
+  <Passo titulo="Enviar o relatório">
+    Em **Relatório / extrato da reserva**, escolha o arquivo (o documento do hotel
+    assinado pelos hóspedes) em PDF, JPG, PNG ou WebP, com até 5 MB, e clique em
+    **Enviar relatório**. Para trocar, escolha outro arquivo e clique em
+    **Substituir relatório**. **Abrir relatório enviado** mostra o que está lá.
+    Se o seu hotel exige o relatório, a reserva sem ele não entra na fatura.
+  </Passo>
+  <Passo titulo="Finalizar">
+    Clique em **Finalizar reserva** e confirme. Depois disso, nenhum cupom pode
+    ser vinculado. **Reabrir reserva** desfaz.
   </Passo>
 </PassoAPasso>
+
+<Aviso tipo="perigo" titulo="Não mexa em reserva já faturada">
+  Os botões **Desfazer comparecimento**, **Desvincular** e **Reabrir reserva**
+  continuam ativos depois que a reserva entra numa fatura, mas a fatura já
+  emitida não muda. Desvincular depois de faturar deixa o valor da reserva
+  diferente do que você cobrou. Confira a coluna **Fatura** na lista antes de
+  alterar e, se precisar corrigir, fale com o sindicato.
+</Aviso>
 
 <Print src="hotel/reserva.png" alt="Detalhe de uma reserva com os hóspedes, o comparecimento e as ações." legenda="Detalhe da reserva: hóspedes, comparecimento e relatório." />
 
 ## Erros comuns
 
-- **"Não aparece nenhum cupom para reservar."** Os cupons são emitidos pelo
-  **sindicato**; se a lista **Cupons aguardando reserva** está vazia, ainda não
-  há cupom para o seu hotel.
+- **"Nenhum cupom aguardando reserva no momento."** Ainda não há cupom para o seu
+  hotel. Os cupons vêm do sindicato ou do portal do filiado.
 - **"A reserva não fica pronta para faturar."** Marque **Compareceu** para os
-  hóspedes — é o comparecimento que libera a reserva para o faturamento.
-- **"Quarto coletivo precisa de pelo menos dois hóspedes."** O quarto coletivo
-  vale para **dois ou mais** hóspedes do mesmo sexo que aceitaram dividir; com um
-  só, desmarque a opção.
-- **"Nenhum cupom compatível."** Em quarto coletivo, quem entra precisa aceitar
-  dividir o quarto e ser do mesmo sexo de quem já está nele.
-- **"Preciso corrigir uma reserva já finalizada."** **Reabra** a reserva para
-  incluir/remover hóspede ou ajustar, e finalize de novo.
+  hóspedes e, se exigido, envie o relatório.
+- **"Quarto coletivo precisa de pelo menos dois hóspedes."** Com um só hóspede,
+  desmarque a opção.
+- **"Nenhum cupom compatível…"** Em quarto dividido, quem entra precisa aceitar
+  dividir e ser do mesmo sexo de quem já está nele.
+- **"Não há tarifa acordada para N pessoas por quarto neste hotel…"** O acordo
+  não tem preço para essa ocupação. Fale com o sindicato.
+- **"Um ou mais cupons selecionados já foram reservados, cancelados ou são de
+  outro hotel…"** O cupom mudou enquanto você preenchia. Recarregue a página.
+- **"A reserva está finalizada — reabra antes de vincular cupons."** Clique em
+  **Reabrir reserva**.
+- **"O relatório deve ser PDF, JPG, PNG ou WebP."** ou **"O arquivo deve ter no
+  máximo 5 MB."** Troque o formato ou reduza o arquivo.
+- **"Seu acesso a "Reservas" não permite esta ação…"** Você tem só consulta. Peça
+  ao sindicato.
 
 <VejaTambem
   links={[
@@ -71,6 +130,11 @@ Abrindo uma reserva você vê os hóspedes e pode:
       titulo: "Faturamento",
       href: "/hotel/ajuda/faturamento",
       descricao: "Faturar as reservas com comparecimento",
+    },
+    {
+      titulo: "Cupom emergencial",
+      href: "/hotel/ajuda/emergencial",
+      descricao: "O hóspede chegou sem cupom",
     },
   ]}
 />

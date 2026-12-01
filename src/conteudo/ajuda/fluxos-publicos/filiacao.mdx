@@ -37,10 +37,41 @@ para avaliar.
     envia o arquivo assinado (PDF de até 10 MB).
   </Passo>
   <Passo titulo="Avaliação">
-    A ficha entra em **Filiados → Fichas de filiação**, onde a equipe aprova ou
-    recusa.
+    A ficha entra em **Filiados → Fichas de filiação**, onde a equipe usa
+    **Aprovar e criar filiação** (ou **Aprovar e atualizar o cadastro**, para quem
+    já tinha cadastro) ou **Reprovar**. Ver
+    [Solicitações de filiação](/painel/ajuda/filiados/solicitacoes).
   </Passo>
 </PassoAPasso>
+
+## Os campos de cada passo
+
+Os campos sem "se tiver" ou "se souber" no rótulo são obrigatórios: o
+**Continuar** não avança sem eles e diz qual falta. Útil para a equipe que atende
+quem liga com dúvida no meio da ficha.
+
+| Passo | Campo | Regra ou mensagem |
+|---|---|---|
+| 1 · Seus dados | **Nome completo** | Pelo menos dois nomes: "Informe o seu nome completo." |
+| 1 · Seus dados | **Nome social (se tiver)** | Opcional |
+| 1 · Seus dados | **Data de nascimento** | "Informe a data de nascimento." |
+| 1 · Seus dados | **Sexo** | Feminino, Masculino, Outro ou Prefiro não informar |
+| 2 · Contato e endereço | **Celular com DDD** | 10 ou 11 dígitos: "Informe um telefone com DDD." |
+| 2 · Contato e endereço | **Outro telefone (se tiver)** | Opcional |
+| 2 · Contato e endereço | **CEP** | Oito dígitos; preenche rua, bairro, cidade e UF. Se não achar: "CEP não encontrado: preencha o endereço abaixo." |
+| 2 · Contato e endereço | **Rua**, **Número**, **Bairro**, **Cidade**, **UF** | Obrigatórios; sem número, escreva "s/n"; UF com duas letras |
+| 2 · Contato e endereço | **Complemento** | Opcional |
+| 3 · Seu trabalho | **Empresa onde você trabalha** | Lista das empresas da entidade: "Escolha a empresa onde você trabalha." |
+| 3 · Seu trabalho | **Matrícula na empresa** | "Informe a sua matrícula na empresa." |
+| 3 · Seu trabalho | **Cargo (se souber)**, **Lotação ou setor (se souber)** | Opcionais |
+| 3 · Seu trabalho | **Data de admissão na empresa (se souber)** | Não pode ser no futuro nem antes do nascimento |
+| 4 · Autorizações | As duas caixas: o termo de **desconto em folha** e o de **proteção de dados (LGPD)** | As duas são obrigatórias; o texto é o termo vigente da entidade |
+| 5 · Assinar no gov.br | O arquivo assinado | Só PDF, de até 10 MB |
+
+No passo 4, a pessoa confere um resumo de tudo e pode voltar a qualquer passo
+para corrigir. O botão **Concluir e ir para a assinatura** fecha a ficha; se algo
+ficou para trás, aparece "Falta preencher um passo anterior." com o link **Ir ao
+passo N**.
 
 <Print src="fluxos-publicos/ficha-passos.png" alt="Ficha de filiação no passo 2 de 5, Contato e endereço: a barra de progresso, o celular com DDD, a caixa Este número tem WhatsApp e os campos de endereço, com o CEP que preenche o resto." legenda="A ficha em passos curtos, com o progresso no alto." />
 

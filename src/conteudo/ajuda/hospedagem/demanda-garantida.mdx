@@ -7,120 +7,192 @@ autorização e o hotel monta a reserva depois.
 
 ## Configurar o hotel
 
-Em Hospedagem → **Hotéis parceiros**, abra o hotel, clique em **Editar** e, em **Tipo de convênio**,
-escolha **Demanda garantida**.
+Em **Hospedagem → Hotéis parceiros**, abra o hotel, clique em **Editar** e, em
+**Tipo de convênio**, escolha **Demanda garantida**. Os campos abaixo aparecem;
+clique em **Salvar alterações**.
 
-<PassoAPasso>
-  <Passo titulo="Quartos e vagas">
-    Em **Dados do hotel**, informe **Quartos dedicados** e **Máx. hóspedes por
-    quarto**, que são as vagas de cada quarto. Os dois são obrigatórios nesse
-    convênio. Em **Quartos dedicados por dia da semana**, preencha só os dias
-    diferentes do padrão; em branco, vale o número geral.
-  </Passo>
-  <Passo titulo="Distribuição dos hóspedes">
-    **Lotação por quarto** completa um quarto antes de abrir o próximo.
-    **Distribuição pelos quartos** põe uma pessoa por quarto enquanto houver quarto
-    vazio. Nas duas, cada quarto recebe só pessoas do mesmo sexo, e o hóspede fica
-    no mesmo quarto a estadia toda.
-  </Passo>
-  <Passo titulo="Guardar o último quarto">
-    Com **Guardar o último quarto para o outro sexo** marcado, quando todos os
-    outros quartos da noite estão com pessoas do mesmo sexo, o último quarto vazio
-    só abre para esse sexo depois do prazo: **Dias antes da noite** e **Até a
-    hora** (de fábrica, 3 dias, às 12:00).
-  </Passo>
-  <Passo titulo="Prazos">
-    **Máximo de noites** (de fábrica, 7), **Horário do check-in** (14:00),
-    **Cancelar até (horas antes)** (24) e **Confirmar vaga da espera (horas)** (12).
-  </Passo>
-</PassoAPasso>
+| Campo | De fábrica | O que faz |
+|---|---|---|
+| **Quartos dedicados** (em Dados do hotel) | — | Quartos do convênio em cada noite. Obrigatório, a menos que preencha os dias da semana. |
+| **Máx. hóspedes por quarto** (em Dados do hotel) | — | As vagas de cada quarto. Obrigatório. |
+| **Quartos dedicados por dia da semana** | em branco | Preencha só os dias diferentes do padrão (0 a 500). Em branco vale o número geral; 0 fecha aquele dia. |
+| **Distribuição dos hóspedes** | Lotação por quarto | **Lotação por quarto** completa um quarto antes de abrir o próximo. **Distribuição pelos quartos** põe uma pessoa por quarto enquanto houver quarto vazio. Nas duas, cada quarto recebe só pessoas do mesmo sexo, e o hóspede fica no mesmo quarto a estadia toda. |
+| **Guardar o último quarto para o outro sexo** | marcado | Quando todos os outros quartos da noite estão com pessoas do mesmo sexo, o último quarto vazio só abre para esse sexo depois do prazo. |
+| **Dias antes da noite** e **Até a hora** | 3 dias, 12:00 | O prazo da trava acima (0 a 60 dias). |
+| **Máximo de noites** | 7 | Tamanho máximo da estadia (1 a 60). |
+| **Horário do check-in** | 14:00 | Horário informado ao filiado. |
+| **Cancelar até (horas antes)** | 24 | Até quando o filiado cancela pelo portal (0 a 720). |
+| **Confirmar vaga da espera (horas)** | 12 | Prazo para quem está na fila confirmar a vaga oferecida (1 a 168). |
+
+Erros do cadastro: "Na demanda garantida, informe os quartos dedicados.", "Na
+demanda garantida, informe o máximo de hóspedes por quarto (as vagas de cada
+quarto).", "Quartos por dia da semana: use números inteiros de 0 a 500 ou deixe
+em branco." e "Confira os números da demanda garantida: dias da trava (0 a 60),
+noites (1 a 60), cancelamento (0 a 720 horas) e confirmação da espera (1 a 168
+horas).".
+
+As tarifas e os usuários do hotel são cadastrados como em qualquer hotel; veja a
+[visão geral](/painel/ajuda/hospedagem).
 
 ## Como a reserva acontece
 
-O filiado reserva pelo portal, e a equipe reserva em nome dele em Hospedagem →
-**Cupons → Novo cupom**. Ao escolher um hotel de demanda garantida, o formulário
-pede também o **Check-out** e o botão passa a ser **Reservar**.
+O filiado reserva pelo portal. A equipe reserva em nome dele em **Hospedagem →
+Cupons → Novo cupom** (permissão **Hospedagens — editar**):
+
+<PassoAPasso>
+  <Passo titulo="Filiado e hotel">
+    Escolha o filiado e um hotel marcado "— demanda garantida". O formulário passa
+    a pedir **Check-in** e **Check-out**, e o botão vira **Reservar**.
+  </Passo>
+  <Passo titulo="Datas">
+    O check-in precisa ser de hoje em diante, o check-out depois do check-in, e a
+    estadia não passa do **Máximo de noites**.
+  </Passo>
+  <Passo titulo="Reservar">
+    O Confluir confere as regras, escolhe o quarto pelo sexo do **cadastro** do
+    filiado e grava a reserva. A tela abre o **Mapa de hóspedes** na noite do
+    check-in, com "Reserva criada e quarto definido.", e o filiado recebe o
+    e-mail **Reserva confirmada**.
+  </Passo>
+</PassoAPasso>
 
 Valem as mesmas conferências nas duas pontas: filiação ativa, condições da
-hospedagem, regra de não comparecimento, vigência do convênio e o sexo no cadastro
-do filiado. O check-in precisa ser de hoje em diante, e a estadia não passa do
-máximo de noites do hotel.
+hospedagem, regra de não comparecimento, vigência do convênio e o sexo no
+cadastro. As recusas aparecem como "Este filiado não pode reservar: …" ou com a
+mensagem da tabela de erros abaixo.
 
-Com a reserva feita, o filiado recebe o e-mail **Reserva confirmada**, com o link
-da reserva. Esse link abre **sem senha** e mostra o **QR Code**, o quarto e as
-datas. Na chegada, ele apresenta o QR Code na recepção do hotel com um documento
-oficial com foto.
-
-Em **Cupons**, cada reserva ativa tem **Reenviar e-mail** e **Copiar link**, para
-quando o e-mail não chegou. Se o filiado não tem e-mail no cadastro, copie o link e
-envie por outro meio.
+O link do e-mail abre **sem senha** e mostra o **QR Code**, o quarto e as datas.
+Na chegada, o filiado apresenta o QR Code na recepção do hotel com um documento
+oficial com foto. Em **Cupons**, cada reserva ativa tem **Reenviar e-mail** e
+**Copiar link**, para quando o e-mail não chegou.
 
 ## Mapa de hóspedes
 
-Em Hospedagem → **Mapa de hóspedes**, escolha o hotel e a noite, ou use **Anterior**
-e **Próxima**. Cada quarto mostra o sexo, as vagas ocupadas e os hóspedes, com a
-situação: **aguardando chegada**, **vaga oferecida, sem confirmação** ou **entrou**.
+Em **Hospedagem → Mapa de hóspedes**, escolha o hotel e a noite e clique em
+**Ver**, ou use **Anterior** e **Próxima**. O topo diz o dia, quantos quartos
+dedicados e quantos hóspedes há na noite. Cada quarto mostra o sexo, as vagas
+ocupadas e os hóspedes, com a situação:
 
-Quem tem a gestão pode **remanejar** um hóspede para outro quarto ou **cancelar** a
-reserva, enquanto a entrada não foi registrada. Ao cancelar, a vaga vai para a lista
-de espera.
+| Selo | Significado |
+|---|---|
+| **aguardando chegada** | Reserva confirmada, a pessoa ainda não entrou. |
+| **vaga oferecida, sem confirmação** | A vaga veio da lista de espera e a pessoa ainda não confirmou. |
+| **entrou** | O hotel registrou a entrada. |
+
+Quem tem **Hospedagens — gestão** tem, em cada hóspede que ainda não entrou:
+
+- **Remanejar**: escolha o quarto de destino e clique. A **estadia inteira** muda
+  de quarto ("Movido para o quarto N."). É recusado com "O quarto N não comporta
+  esta estadia: está lotado, tem pessoa do outro sexo ou não existe em alguma das
+  noites." Não pede confirmação.
+- **Cancelar reserva**: pede confirmação ("Cancelar esta reserva? A vaga vai para
+  a lista de espera.").
+
+Depois da entrada registrada, os dois botões somem.
 
 <Aviso tipo="atencao" titulo="Hóspedes além dos quartos do dia">
-  Se os quartos do dia diminuíram depois da reserva, o mapa avisa quem ficou em
-  quarto além dos dedicados. Remaneje essas pessoas.
+  Se os quartos do dia diminuíram depois da reserva, o mapa lista quem ficou em
+  quarto além dos dedicados. Remaneje essas pessoas para um quarto que exista
+  naquela noite.
+</Aviso>
+
+## Cancelamento
+
+O filiado cancela pelo portal até o prazo do hotel (**Cancelar até**). Depois
+disso, a tela dele diz "O prazo para cancelar pelo portal terminou em … Fale com
+o sindicato.", e só a equipe cancela, no Mapa de hóspedes ou em Cupons, sem
+prazo. Depois da entrada registrada, ninguém cancela ("A entrada no hotel já foi
+registrada.").
+
+<Aviso tipo="atencao" titulo="O que o cancelamento pela equipe dispara">
+  O cancelamento não tem volta. Se o check-in ainda não passou, o filiado recebe
+  aviso no sino e por e-mail de que a reserva "foi cancelada pelo sindicato". Se
+  era uma vaga oferecida da lista de espera, a oferta se encerra. O quarto liberado
+  é oferecido na hora à próxima pessoa da fila.
 </Aviso>
 
 ## Lista de espera
 
-Sem vaga nas datas, o filiado pode entrar na **lista de espera** pelo portal. Quando
-abre vaga, a primeira pessoa da fila recebe um e-mail com o botão de confirmação, e
-a vaga fica guardada pelo prazo configurado no hotel. Esse botão abre sem senha a
-página **Vaga na hospedagem**. Sem confirmação no prazo, a vaga passa para a próxima
-pessoa.
+Sem vaga nas datas, o filiado pode entrar na **lista de espera** pelo portal.
+Quando abre vaga, a primeira pessoa da fila recebe um e-mail com o botão de
+confirmação, e a vaga fica guardada pelo prazo **Confirmar vaga da espera**. Esse
+botão abre sem senha a página **Vaga na hospedagem**. Sem confirmação no prazo, a
+vaga passa para a próxima pessoa.
 
 Com a Hospedagem suspensa ou desabilitada na Área do associado, a página da oferta
 mostra um aviso no lugar do botão, e a fila não oferece novas vagas.
 
-## Cancelamento
-
-O filiado cancela pelo portal até o prazo do hotel. Depois disso, só a equipe
-cancela, no Mapa de hóspedes ou em Cupons. Depois da entrada registrada no hotel,
-ninguém cancela.
-
 ## Não comparecimentos
 
 Falta é a reserva não cancelada e sem entrada registrada até o fim do dia do
-check-in. A tela Hospedagem → **Não comparecimentos** lista as faltas e diz qual
-punição está em vigor. A regra é configurada em Filiação → **Configurações de
-filiação**, no quadro **Não comparecimento na hospedagem**:
+check-in. A regra é configurada em Filiação → **Configurações de filiação**, no
+quadro **Não comparecimento na hospedagem**:
 
-- **Consumir a hospedagem do período**: a falta conta como hospedagem usada, e a
-  pessoa não reserva outra estadia com check-in no mesmo mês ou ano da falta.
-- **Suspender por um tempo**: a pessoa fica sem reservar por alguns dias, contados da
-  data da falta.
-- **Desabilitar o direito**: a pessoa perde o direito até a equipe liberar.
+| Punição | Efeito |
+|---|---|
+| **Consumir a hospedagem do período** | A falta conta como hospedagem usada: a pessoa não reserva outra estadia com check-in no mesmo mês ou ano da falta. |
+| **Suspender por um tempo** | Fica sem reservar por alguns dias, contados da data da falta. |
+| **Desabilitar o direito** | Perde o direito até a equipe liberar. |
+
+Sem punição ligada, as faltas ficam registradas mas não bloqueiam ninguém.
+
+Em **Hospedagem → Não comparecimentos** (só gestão), o topo diz a **Punição em
+vigor**. O cartão **Reservas sem comparecimento** lista **Filiado**, **Hotel**,
+**Estadia** e **Abono**.
 
 <PassoAPasso>
   <Passo titulo="Abonar uma falta">
-    Na linha da falta, escreva a justificativa e abone. A falta deixa de contar para
-    a punição.
+    Na linha da falta, escreva a justificativa (ex.: "internado no dia") e clique
+    em **Abonar**. A falta deixa de contar e a linha mostra "abonada em" com a
+    data e o motivo.
   </Passo>
   <Passo titulo="Liberar uma punição">
-    Em **Liberar punição**, informe o **CPF do filiado** e a **Justificativa**. A
-    partir da liberação, as faltas anteriores da pessoa deixam de contar.
+    No cartão **Liberar punição**, informe o **CPF do filiado** e a
+    **Justificativa** e clique em **Liberar**. A partir daí, as faltas anteriores
+    da pessoa deixam de contar ("Punição liberada. As faltas anteriores deixam de
+    contar."). A liberação fica listada abaixo, com o CPF, a data e o motivo.
   </Passo>
 </PassoAPasso>
+
+<Aviso tipo="atencao" titulo="Abono e liberação não se desfazem">
+  Nenhum dos dois tem desfazer, e **Liberar** não pede confirmação: ele apaga o
+  efeito de **todas** as faltas anteriores da pessoa. Confira o CPF antes. A
+  justificativa fica registrada com o seu nome.
+</Aviso>
+
+Erros: "Escreva a justificativa do abono — ela fica registrada com o seu nome.",
+"Informe um CPF válido." e "Escreva a justificativa da liberação — ela fica
+registrada com o seu nome.".
+
+## Faturamento na demanda garantida
+
+<Aviso tipo="atencao" titulo="A Nova fatura do hotel fica vazia">
+  As reservas garantidas não passam por **Reservas (serviços)**, que é de onde a
+  **Nova fatura** do hotel tira as reservas. Por isso o hotel de demanda garantida
+  não consegue faturar pela área dele. Combine com o hotel e lance a cobrança pelo
+  Financeiro, com base no contrato. Veja
+  [Faturamento](/painel/ajuda/hospedagem/faturamento).
+</Aviso>
 
 ## Erros comuns
 
 - **"Na demanda garantida, informe os quartos dedicados."** Preencha os quartos
   dedicados ou ao menos um dia da semana, e o máximo de hóspedes por quarto.
-- **"O filiado não consegue reservar por causa do sexo."** A escolha do quarto usa o
-  sexo do cadastro. Regularize o cadastro do filiado.
-- **"Este hotel não tem quartos dedicados para todas as noites escolhidas."** Algum
-  dia da semana da estadia está com zero quartos. Confira no cadastro do hotel.
-- **"O filiado não recebeu a confirmação."** Em Cupons, use **Reenviar e-mail** ou
-  **Copiar link**. Reserva cancelada não tem link válido.
+- **"O filiado não consegue reservar por causa do sexo."** A escolha do quarto usa
+  o sexo do cadastro. Regularize o cadastro do filiado.
+- **"Este hotel não tem quartos dedicados para todas as noites escolhidas."**
+  Algum dia da semana da estadia está com zero quartos.
+- **"Neste hotel a estadia é de até N noites."** Encurte a estadia ou aumente o
+  **Máximo de noites**.
+- **"Não há vaga em todas as noites escolhidas."** Ofereça outra data ou a lista
+  de espera. Se a mensagem cita "O último quarto está guardado para…", é a trava
+  do outro sexo: ela se abre na data e hora mostradas.
+- **"Já existe uma reserva sua que coincide com essas datas."** A pessoa já tem
+  reserva nesse período.
+- **"Este hotel está fora do período de convênio no momento."** Confira a
+  vigência do contrato.
+- **"O filiado não recebeu a confirmação."** Em Cupons, use **Reenviar e-mail**
+  ou **Copiar link**. Reserva cancelada não tem link válido.
 - **"O mapa diz que não há hotel de demanda garantida."** Confira o **Tipo de
   convênio** no cadastro do hotel.
 
@@ -129,7 +201,7 @@ filiação**, no quadro **Não comparecimento na hospedagem**:
     {
       titulo: "Visão geral da Hospedagem",
       href: "/painel/ajuda/hospedagem",
-      descricao: "Os três ambientes e o caminho de ponta a ponta",
+      descricao: "Os três ambientes e o cadastro do hotel",
     },
     {
       titulo: "Reservas",

@@ -18,10 +18,30 @@ A tela de Convidados mostra quatro números:
 | Vagas do público | o que o link público enxerga |
 | Total confirmado | todo mundo, convidado ou não |
 
+## Onde fica
+
+**Eventos** → clique no nome do evento → botão **Convidados**, no alto da página.
+A reserva de vagas se define em **Editar › Capacidade**.
+
 ## Lançar um convidado
 
-Para uma pessoa só, o formulário **Lançar um convidado**: nome completo, CPF,
-e-mail, telefone e *A convite de*.
+<PassoAPasso>
+  <Passo titulo="Preencha o formulário Lançar um convidado">
+    Os campos estão na tabela abaixo.
+  </Passo>
+  <Passo titulo="Clique em Lançar convidado">
+    A pessoa entra na <strong>Lista</strong> já <strong>confirmada</strong>. A
+    mensagem diz &quot;… entrou na lista.&quot;
+  </Passo>
+</PassoAPasso>
+
+| Campo | Obrigatório | Formato |
+| --- | --- | --- |
+| **Nome completo** | sim | nome e sobrenome (5 letras ou mais, com espaço) |
+| **CPF** | não | com ou sem pontos; precisa ser um CPF válido |
+| **E-mail** | não | um e-mail válido |
+| **Telefone** | não | com DDD; o sistema guarda só os números |
+| **A convite de** | não | o anfitrião: diretor, departamento, entidade parceira |
 
 <Aviso tipo="nota" titulo="&quot;A convite de&quot; não é quem digitou">
   Quem digita costuma ser a secretaria; quem convida é o diretor. Na porta e na
@@ -90,18 +110,55 @@ já está no evento aparece como &quot;já está inscrito&quot;.
 
 <Print src="eventos/convidados-planilha.png" alt="Cartão de importar planilha aberto, com o campo de arquivo .xlsx e a opção de importar as linhas certas mesmo com erro em alguma." legenda="A importação confere tudo antes de gravar — e você decide se aceita as linhas certas." />
 
-## Depois de importar
+A planilha deve ser **.xlsx** com no máximo 5 MB.
 
-Convidado entra **confirmado** — a vaga foi reservada pela entidade, não há o
-que aprovar — e **não confirma e-mail**, porque não foi ele quem se inscreveu.
+## Depois de lançar ou importar
+
+Convidado entra **confirmado** (a vaga foi reservada pela entidade, não há o que
+aprovar) e **não confirma e-mail**, porque não foi ele quem se inscreveu.
 
 Se a importação passar da cota ou da lotação, a mensagem diz. Não bloqueia: a
 decisão é sua.
 
+O que o convidado recebe:
+
+- **No lançamento, nada.** Ele não recebe e-mail, link nem QR Code. Se precisa
+  saber do evento, avise por outro canal.
+- **Com e-mail cadastrado**, ele entra nos envios aos confirmados: a pergunta do
+  RSVP (quando a equipe clica em **Perguntar quem vem**) e o lembrete da véspera,
+  que traz o botão do código de entrada. Por esses e-mails ele chega à própria
+  página de inscrição.
+- **Sem e-mail**, ele só é achado na porta por **nome ou CPF**. Sem CPF, só pelo
+  nome.
+
+A tabela **Lista** mostra **Nome**, **CPF**, **A convite de**, **Origem** (painel ou
+planilha), **Presenças** e **Lançado em**.
+
 ## Remover
 
-O ícone de lixeira só aparece **antes de haver presença registrada**. Depois que
-a pessoa entrou no evento, aquilo virou histórico e não some.
+O ícone de lixeira (&quot;Remover …&quot;) só aparece **antes de haver presença
+registrada**. Depois que a pessoa entrou no evento, aquilo virou histórico e não
+some (&quot;Esta pessoa já teve presença registrada e não pode ser removida.&quot;).
+
+<Aviso tipo="atencao" titulo="Remover não pede confirmação">
+  Um clique na lixeira apaga o convidado da lista na hora, sem caixa de
+  confirmação e sem desfazer. Se errar, lance a pessoa de novo.
+</Aviso>
+
+## Erros comuns
+
+- **&quot;Informe o nome completo do convidado.&quot;** — falta o sobrenome.
+- **&quot;CPF inválido.&quot;** / **&quot;E-mail inválido.&quot;** — corrija ou
+  deixe o campo vazio.
+- **&quot;Esta pessoa já está inscrita neste evento.&quot;** — o CPF já tem
+  inscrição (pelo link, pelo portal ou como convidado). Ache-a na página do evento.
+- **&quot;Escolha a planilha preenchida.&quot;** / **&quot;A planilha deve ter no
+  máximo 5 MB.&quot;** — escolha o arquivo certo.
+- **&quot;Não encontrei nenhum convidado preenchido na planilha.&quot;** — a aba
+  está vazia, ou só tem a linha de exemplo.
+- **&quot;Nenhuma linha nova para importar.&quot;** — todos já estavam no evento.
+- **&quot;Esta inscrição não é de convidado — use Avaliar.&quot;** — quem se
+  inscreveu pelo link ou pelo portal sai pela coluna Avaliar da página do evento.
 
 <VejaTambem
   links={[

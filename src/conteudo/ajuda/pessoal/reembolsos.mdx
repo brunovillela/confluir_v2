@@ -26,13 +26,23 @@ título) e é paginada (10 por página, ou 30, 50 e 100).
 
 ## Tipos do ACT
 
-Em **Tipos do ACT**, cadastre cada tipo de reembolso com o nome, uma descrição, a
-**porcentagem paga** e, se houver, o **teto**. Mantenha ativos os que estão em vigor.
-Tipos usados em solicitações não podem ser excluídos: desative-os para tirar do
-formulário.
+Em **Reembolsos do ACT → Tipos do ACT**, cada tipo de reembolso tem os campos:
 
-O valor que o ACT reembolsa sai dos dois juntos: a porcentagem aplicada sobre a
-despesa, **limitada ao teto**.
+| Campo | O que é |
+| --- | --- |
+| **Nome (como está no ACT) *** | Ex.: "Auxílio creche". É o que o funcionário escolhe no pedido. |
+| **Teto do reembolso (R$)** | Em branco, sem teto. Aceita milhar e vírgula (ex.: 1.957,00). |
+| **A que o teto se aplica** | **por pedido** (padrão), **por mês (soma dos pedidos do funcionário)** ou **por ano (soma dos pedidos do funcionário)**. |
+| **Porcentagem paga (%)** | De 1 a 100. Em branco, 100%. |
+| **Descrição / regra do ACT** | A cláusula e as condições. Ex.: "cláusula 12ª — filhos de até 6 anos, mediante nota fiscal". |
+| **Disponível para solicitação** | Vem marcado. Desmarque para tirar o tipo do formulário sem perder o histórico. |
+
+Clique em **Adicionar tipo** (ou **Salvar tipo**, na edição). Tipos usados em
+solicitações não podem ser excluídos: a tela responde "Este tipo é usado por N
+solicitações — desative-o em vez de excluir."
+
+O valor que o ACT reembolsa sai da porcentagem aplicada sobre a despesa,
+**limitada ao teto**.
 
 | Tipo (exemplo) | Paga | Teto | Despesa | Reembolsável |
 |---|---|---|---|---|
@@ -41,7 +51,16 @@ despesa, **limitada ao teto**.
 | Odontológica | 70% | sem teto | R$ 500,00 | R$ 350,00 |
 
 Porcentagem em branco é 100%; teto em branco é sem teto. O teto vale sobre o que
-se **reembolsa**, não sobre a despesa — a despesa pode passar dele.
+se **reembolsa**, não sobre a despesa: a despesa pode passar dele.
+
+### Teto por mês ou por ano
+
+Com o teto **por mês** ou **por ano**, ele vale para a **soma** dos reembolsos
+aprovados (e pagos) do mesmo funcionário, no mesmo tipo, no mês ou no ano da
+**data da despesa**. Na avaliação, o campo **Reembolsável pelo ACT** já desconta
+o que foi usado e mostra, por exemplo: "Teto por mês: já aprovados R$ 300,00 em
+03/2026; restam R$ 200,00." Se o valor aprovado passar do que resta, a tela
+recusa: "O teto de … é por mês: já foram aprovados R$ … em …, restam R$ …".
 
 ## Prazo para pedir
 
@@ -67,8 +86,10 @@ feitos no Meu perfil e pelo Telegram.
   <Passo titulo="Avaliar">
     Enquanto está **aguardando**, a ação **Avaliar** mostra a conta do ACT
     (ex.: "70% de R$ 750,00") e já traz o **reembolsável** como valor aprovado.
-    Quem avalia pode **reduzir** o valor (glosa), nunca aumentar — ou reprova, com
-    a **Observação** obrigatória. O funcionário é avisado da decisão. Quem recebe o
+    Quem avalia pode **reduzir** o valor (glosa), nunca aumentar, ou reprova, com
+    a **Observação** obrigatória. O funcionário é avisado da decisão. Ninguém
+    avalia o próprio pedido: o pedido de quem avalia fica para outra pessoa da
+    gestão do Pessoal (ou para o coordenador). Quem recebe o
     aviso pelo Telegram também decide por lá: aprovar pelo bot usa o valor
     reembolsável e o mês sugerido. Veja [Avisos](/painel/ajuda/introducao/avisos).
   </Passo>
@@ -103,7 +124,14 @@ feitos no Meu perfil e pelo Telegram.
   movimento da folha do mês de pagamento é enviado à contabilidade. Os aprovados
   antes de 20/10/2026 podem estar sem mês/ano de pagamento e não entram no
   movimento: marque à mão com **Marcar como pago**.
-- **"O tipo de reembolso não aparece."** Confira se está **ativo** em Tipos do ACT.
+- **"Ninguém decide o próprio pedido…"** O pedido é seu: peça a outra pessoa
+  com a permissão para avaliar.
+- **"O teto de … é por mês (ou ano): já foram aprovados…"** O funcionário já
+  usou parte do teto do período com outros pedidos do mesmo tipo. Aprove até o
+  valor que resta.
+- **"Esta solicitação já foi avaliada ou cancelada."** Outra pessoa avaliou
+  antes (pela tela ou pelo Telegram). Recarregue a página.
+- **"O tipo de reembolso não aparece."** Confira se está marcado **Disponível para solicitação** em Tipos do ACT.
 - **"A despesa passou do prazo."** A data da despesa é mais antiga que o prazo
   definido em Tipos do ACT → Prazo para pedir reembolso. A mensagem diz a data mais
   antiga aceita hoje.

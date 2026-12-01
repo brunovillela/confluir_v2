@@ -1,72 +1,176 @@
-Os **processos** são um registro simples das ações judiciais, sem andamentos e
-prazos: o foco é o cadastro e o acompanhamento macro.
+Os **processos** são o cadastro das ações judiciais que o sindicato acompanha:
+número, área, status, partes, filiados envolvidos, responsável e escritório. Não
+há andamentos nem prazos; o foco é saber o que existe e em que pé está.
 
 <RequerPermissao>Jurídico geral</RequerPermissao>, <RequerPermissao>Gestão jurídica</RequerPermissao> ou <RequerPermissao>Homologações</RequerPermissao>
 
+## Onde fica
+
+**Jurídico → Processos** (cartão **Processos**). Os indicadores **Em
+andamento**, **Finalizados** e **Coletivos** da página do módulo abrem a lista
+já filtrada.
+
+## Antes de começar
+
+- **O escritório precisa estar cadastrado como fornecedor.** O campo
+  **Escritório responsável** busca na lista de
+  [Fornecedores](/painel/ajuda/compras/fornecedores). É ele quem recebe os
+  reembolsos do processo.
+- **O responsável precisa ter conta no sistema.** A lista **Responsável pelo
+  acompanhamento** mostra as pessoas com conta ativa.
+- **Busque o número antes de cadastrar.** O sistema não avisa se o número já
+  existe.
+
 ## Cadastrar um processo
 
-Em **Jurídico → Processos**, abra **Novo processo**. Só o número é obrigatório.
-
 <PassoAPasso>
+  <Passo titulo="Abra o formulário">
+    Na lista, clique em **Novo processo** (o bloco abre logo abaixo do título).
+  </Passo>
   <Passo titulo="Dados da ação">
-    **Número do processo**, **Data de abertura**, **Área do direito** (Trabalhista,
-    Cível, Previdenciário, Criminal, Administrativo, Tributário ou Outro),
-    **Status** e **Natureza** (Individual ou Coletivo).
+    Preencha **Número do processo** (o único campo obrigatório), **Data de
+    abertura**, **Área do direito**, **Status** e **Natureza**.
   </Passo>
   <Passo titulo="Responsáveis">
-    **Responsável pelo acompanhamento**: uma pessoa da equipe. **Escritório
-    responsável**: o escritório de advocacia do caso, escolhido entre os
-    fornecedores. É ele o favorecido dos reembolsos. Fornecedor bloqueado aparece
-    sinalizado e não pode ser escolhido.
+    Escolha o **Responsável pelo acompanhamento**, da equipe. Em **Escritório
+    responsável**, busque o escritório pelo nome fantasia, razão social ou
+    CNPJ e clique nele.
   </Passo>
   <Passo titulo="Filiados envolvidos">
-    Busque por nome, CPF ou matrícula, com pelo menos três caracteres, e adicione
-    um ou vários filiados. O **X** tira um filiado da lista.
+    No campo "Adicionar filiado por nome, CPF ou matrícula", digite pelo menos
+    três caracteres e clique no nome sugerido. Repita para cada filiado. O
+    **X** ao lado do nome tira o filiado da lista.
   </Passo>
   <Passo titulo="Partes e observações">
-    **Parte assessorada** (em ação coletiva, a categoria ou o grupo), **Parte(s)
-    contrária(s)**, uma por linha, e **Observações**. Clique em **Salvar
-    processo**.
+    Preencha **Parte assessorada**, **Parte(s) contrária(s)** (uma por linha) e
+    **Observações**. Clique em **Salvar processo**.
   </Passo>
 </PassoAPasso>
 
-Para alterar depois, abra o processo e clique no lápis do cartão **Editar
-processo**. Não há exclusão de processo pela tela.
+Depois de salvar, a tela abre a página do processo com a mensagem "Processo
+salvo com sucesso.".
 
-<Aviso tipo="nota" titulo="Status que finalizam">
-  Os status são Em andamento, Suspenso, Em grau de recurso, Acordo, Arquivado,
-  Encerrado com êxito e Encerrado sem êxito. Os **três últimos** marcam o
-  processo como finalizado. Voltar a qualquer outro status o devolve ao
-  andamento. **Acordo** não finaliza.
-</Aviso>
+### Os campos
+
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Número do processo** | Sim | O número da ação, de preferência no formato do tribunal (0000000-00.0000.0.00.0000). O sistema não confere o formato |
+| **Data de abertura** | Não | Data em que a ação começou |
+| **Área do direito** | Não | Trabalhista, Cível, Previdenciário, Criminal, Administrativo, Tributário ou Outro. Sem escolha, fica **Não informada** |
+| **Status** | Não | Ver a tabela de status abaixo. Sem escolha, fica **Não informado** |
+| **Natureza** | Sim (já vem **Individual**) | **Individual** ou **Coletivo** |
+| **Responsável pelo acompanhamento** | Não | Uma pessoa da equipe, ou **Não atribuído** |
+| **Escritório responsável** | Não para salvar, sim para aprovar reembolso | O escritório de advocacia que conduz o caso. Fornecedor bloqueado aparece sinalizado e não pode ser escolhido |
+| **Filiados envolvidos** | Não | Um ou vários filiados. Cada nome vira link para a ficha na página do processo |
+| **Parte assessorada** | Não | Em ação coletiva, a categoria ou o grupo; em ação individual, quem o sindicato assessora |
+| **Parte(s) contrária(s)** | Não | Uma por linha |
+| **Observações** | Não | Objeto do processo, andamento resumido, anotações internas |
+
+## Os status
+
+| Status | Situação do processo |
+|---|---|
+| Em andamento | Em andamento |
+| Suspenso | Em andamento |
+| Em grau de recurso | Em andamento |
+| Acordo | Em andamento |
+| Arquivado | **Finalizado** |
+| Encerrado com êxito | **Finalizado** |
+| Encerrado sem êxito | **Finalizado** |
+
+Escolher um dos três últimos marca o processo como **Finalizado**. Voltar a
+qualquer outro status o devolve para **Em andamento**. **Acordo** não
+finaliza: quando o acordo estiver cumprido, escolha **Encerrado com êxito** ou
+**Arquivado**.
+
+## A página de um processo
+
+Clique no número, na lista. A página mostra:
+
+- **no alto**, o número e os selos **Coletivo** ou **Individual** e o status
+  (ou **Finalizado**/**Em andamento**, quando não há status);
+- **os dados**: Número, Data de abertura, Área do direito, Natureza, Status,
+  Responsável, Escritório responsável, Parte assessorada, Parte(s)
+  contrária(s) e Observações;
+- **Filiados envolvidos**, com link para a ficha de cada um;
+- **Editar processo**, com o lápis;
+- **Reembolsos ao escritório**, com as despesas lançadas, o **Total aprovado**
+  e o botão **Registrar despesa** (ver
+  [Reembolsos](/painel/ajuda/juridico/reembolsos)).
 
 <Print src="juridico/processos.png" alt="Detalhe de um processo com número, tipo, partes, status, filiados vinculados e o escritório responsável." legenda="Registro de um processo judicial." />
 
+## Atualizar um processo
+
+<PassoAPasso>
+  <Passo titulo="Abra a edição">
+    Na página do processo, clique no lápis do cartão **Editar processo**.
+  </Passo>
+  <Passo titulo="Altere">
+    Mude o status, o responsável, o escritório, os filiados ou qualquer outro
+    campo. Os filiados da lista substituem os anteriores: quem você tirar com o
+    **X** deixa de estar ligado ao processo.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Salvar alterações**.
+  </Passo>
+</PassoAPasso>
+
+Não há exclusão de processo pela tela. Para um processo que acabou, escolha um
+status que finaliza. Para apagar um cadastro feito por engano, peça a quem
+administra o sistema.
+
 ## Encontrar e exportar
 
-A lista tem **busca** (número, filiado, parte ou responsável) e filtros por área,
-status, andamento (Em andamento ou Finalizados) e natureza. Clique no título de
-uma coluna para ordenar. **Exportar CSV** baixa a lista com os filtros atuais, e
-a exportação fica registrada na
+| Filtro | Opções |
+|---|---|
+| Busca | Número, nome de filiado, parte (assessorada ou contrária) ou responsável |
+| Área | **Todas as áreas** ou uma das sete áreas |
+| Status | **Todos os status** ou um dos sete status |
+| Andamento | **Todos os processos**, **Em andamento** ou **Finalizados** |
+| Natureza | **Individuais e coletivos**, **Somente individuais** ou **Somente coletivos** |
+
+Clique em **Filtrar** para aplicar e em **Limpar** para voltar à lista
+completa. A lista mostra 30 por página, com as colunas Número, Data de
+abertura, Área, Natureza, Filiados, Responsável e Status. Clique no título de
+Número, Data, Área ou Status para ordenar.
+
+**Exportar CSV** baixa um arquivo que abre direto no Excel, com os filtros da
+tela. As colunas são: Número, Data de abertura, Área, Natureza, Status,
+Situação (Finalizado ou Em andamento), Responsável, Filiados envolvidos,
+Parte assessorada, Parte(s) contrária(s) e Observações. Quando há vários
+filiados ou partes, eles vêm na mesma célula, separados por "|". O escritório
+não vai no arquivo. A exportação fica registrada na
 [Auditoria](/painel/ajuda/gestao/auditoria).
 
 ## Erros comuns
 
 - **"Informe o número do processo."** O número é o único campo obrigatório.
-- **"O processo continua em andamento mesmo encerrado."** Escolha um dos status
-  que finalizam: Arquivado, Encerrado com êxito ou Encerrado sem êxito.
-- **"Não consigo aprovar o reembolso do processo."** Falta o **escritório
-  responsável** no processo: é ele o favorecido. A despesa pode ser registrada
-  antes; a aprovação, não.
+- **"O processo continua em andamento mesmo encerrado."** Escolha um dos
+  status que finalizam: Arquivado, Encerrado com êxito ou Encerrado sem êxito.
+  **Acordo** não finaliza.
+- **"O escritório não aparece na busca."** Ele precisa estar cadastrado em
+  Fornecedores. Se aparece riscado ou sinalizado, está bloqueado e não pode ser
+  escolhido: fale com quem cuida dos fornecedores.
+- **"Não consigo aprovar o reembolso do processo."** Falta o **Escritório
+  responsável**. A despesa pode ser registrada antes; a aprovação, não.
 - **"Um filiado não aparece ligado ao processo."** Adicione-o em **Filiados
-  envolvidos**, no lápis de **Editar processo**.
+  envolvidos**, no lápis de **Editar processo**. Digitar o nome não basta:
+  clique na sugestão.
+- **"Cadastrei o mesmo processo duas vezes."** O sistema não barra números
+  repetidos. Peça a exclusão do cadastro sobrando a quem administra o sistema.
 
 <VejaTambem
   links={[
     {
       titulo: "Reembolsos",
       href: "/painel/ajuda/juridico/reembolsos",
-      descricao: "Despesas ligadas ao processo",
+      descricao: "Despesas do escritório ligadas ao processo",
+    },
+    {
+      titulo: "Fornecedores",
+      href: "/painel/ajuda/compras/fornecedores",
+      descricao: "Onde se cadastra o escritório",
     },
   ]}
 />

@@ -16,49 +16,96 @@ certificados — com controle de validade.
 
 <RequerPermissao>Gestão de Pessoal</RequerPermissao>
 
-## Catálogo e participantes
+## Onde fica
+
+Em **Pessoal → Treinamentos**. No alto, os quadros **Treinamentos no
+catálogo**, **Matrículas**, **Ativos com certificado vencido** e, quando a
+entidade usa a matriz de treinamento, **Exigidos pendentes** (o clique ordena a
+lista por quem tem mais pendências). Há duas abas: **Funcionários** (a trilha
+de cada pessoa) e **Catálogo** (os cursos).
+
+## Cadastrar um treinamento no catálogo
 
 <PassoAPasso>
-  <Passo titulo="Catálogo">
-    Cadastre cada treinamento com o **nome** (obrigatório), a carga horária e a
-    **validade** em meses; em branco, não expira. A lista mostra quantos alunos cada
-    um teve. Treinamento com alunos não pode ser excluído.
+  <Passo titulo="Abrir o catálogo">
+    Clique na aba **Catálogo**. O formulário de cadastro fica abaixo da lista.
   </Passo>
-  <Passo titulo="Alunos e certificados">
-    Ao abrir um treinamento, registre os participantes com o **início**
-    (obrigatório) e o término, e anexe o certificado de cada um (PDF, JPG, PNG ou
-    WebP, até 5 MB). Cada funcionário entra uma vez por treinamento.
-  </Passo>
-  <Passo titulo="Exigidos pelas atividades">
-    Na página do funcionário, **Exigidos pelas atividades** cruza o que as atividades
-    dele pedem em [Atribuições e SST](/painel/ajuda/pessoal/atribuicoes-sst) com o
-    que ele já fez: **Em dia**, **Vencido**, **Falta fazer** ou **Sem treinamento no
-    catálogo**.
+  <Passo titulo="Preencher e salvar">
+    Informe os campos (tabela abaixo) e clique em **Adicionar treinamento**. Para mudar um curso, clique em **Editar** na linha dele e depois em **Salvar treinamento**.
   </Passo>
 </PassoAPasso>
 
-<Aviso tipo="nota" titulo="Certificado com prazo">
-  Quando o treinamento tem validade, o certificado vence após esse prazo a
-  partir do término. Certificados vencidos viram alerta no painel do Pessoal.
+| Campo | O que é |
+| --- | --- |
+| **Nome do treinamento *** | Ex.: "NR-05 CIPAA". |
+| **Carga horária (h)** | Número de horas. Ex.: 8. |
+| **Validade (meses)** | Número inteiro. Em branco, o certificado **não expira**. |
+
+A lista do catálogo mostra **Treinamento**, **Carga**, a validade e quantos
+**Alunos** cada um teve.
+
+## Registrar quem fez
+
+<PassoAPasso>
+  <Passo titulo="Abrir o treinamento">
+    No **Catálogo**, clique no nome do treinamento.
+  </Passo>
+  <Passo titulo="Adicionar o aluno">
+    Abra **Adicionar aluno** e preencha **Funcionário ***, **Início *** e **Término**. Em **Certificado (PDF/JPG/PNG, opcional)**, anexe o certificado (PDF, JPG, PNG ou WebP, até 5 MB). Clique em **Adicionar aluno**.
+  </Passo>
+  <Passo titulo="Conferir a validade">
+    A lista de **Alunos** mostra **Funcionário**, **Período**, **Válido até** e **Certificado**.
+  </Passo>
+</PassoAPasso>
+
+Cada funcionário entra uma vez por treinamento. Para uma reciclagem, edite a
+linha do aluno com as datas novas e o certificado novo: o anexo **substitui o
+atual**.
+
+<Aviso tipo="nota" titulo="Como a validade é contada">
+  **Válido até** é o **término** mais a validade do catálogo, em meses. Sem
+  término ou sem validade, não há vencimento. Certificados vencidos de
+  funcionários ativos viram alerta no painel do Pessoal e entram no quadro
+  **Ativos com certificado vencido**.
 </Aviso>
+
+## A trilha de cada funcionário
+
+Na aba **Funcionários**, clique no nome da pessoa. A página dela mostra os
+treinamentos feitos e a validade de cada certificado. O bloco **Exigidos pelas
+atividades** cruza o que as atividades dela pedem em
+[Atribuições e SST](/painel/ajuda/pessoal/atribuicoes-sst) com o que ela já fez:
+
+| Situação | O que quer dizer |
+| --- | --- |
+| **Em dia** | Fez o treinamento e o certificado vale. |
+| **Vencido** | Fez, mas a validade passou. Registre a reciclagem. |
+| **Falta fazer** | A atividade exige e não há registro. |
+| **Sem treinamento no catálogo** | A atividade exige um treinamento que não foi cadastrado no catálogo. Cadastre-o. |
 
 <Print src="pessoal/treinamentos.png" alt="Treinamentos na aba Catálogo: nome, carga horária, validade e número de alunos." legenda="A aba Catálogo: os cursos e a contagem de alunos." />
 
+## Excluir
+
+- **Excluir este aluno do treinamento?**: a lixeira na linha do aluno apaga o
+  registro do aluno, sem volta.
+- **Excluir** o treinamento só funciona sem alunos. A tela pergunta "Excluir
+  este treinamento? Só é possível excluir treinamentos sem alunos."
+
 ## Erros comuns
 
-- **"O certificado nunca vence."** O treinamento está cadastrado como **"não
-  expira"** — defina a **validade** (em meses) no catálogo para passar a
-  controlar o vencimento.
-- **"O aluno não aparece no treinamento."** Ele precisa ser **adicionado como
-  participante** dentro do treinamento, com início e término.
-- **"O certificado vencido não gerou alerta."** Só há alerta quando o
-  treinamento **tem validade**; a partir do término mais o prazo, o certificado
-  vence e entra no painel.
-- **"Não consigo anexar o certificado."** Adicione o participante primeiro; o
-  anexo do certificado é por aluno.
-- **"Este funcionário já está neste treinamento."** Edite a linha dele, em vez de
+- **"O certificado nunca vence."** O treinamento está sem **Validade (meses)** no
+  catálogo, ou o aluno está sem **Término**.
+- **"O aluno não aparece no treinamento."** Ele precisa ser adicionado dentro do
+  treinamento, em **Adicionar aluno**.
+- **"Este funcionário já está neste treinamento."** Edite a linha dele em vez de
   adicionar de novo.
-- **"Não consigo excluir o treinamento."** Ele tem alunos: exclua os alunos antes.
+- **"O término não pode ser antes do início."** Confira as datas.
+- **"O treinamento tem N alunos — exclua os alunos antes."** Exclua os alunos ou
+  mantenha o treinamento no catálogo.
+- **"Validade em meses deve ser um inteiro (em branco = não expira)."** Use só
+  números inteiros, como 12 ou 24.
+- **"Envie PDF, JPG, PNG ou WebP."** ou **"O arquivo deve ter no máximo 5 MB."**
 
 <VejaTambem
   links={[

@@ -19,6 +19,18 @@ público** — abra-o no navegador da TV e ela passa os slides sozinha.
 - A **faixa** passa as mensagens fixas que você escrever e as últimas manchetes
   de **Notícias**, com a hora ao lado.
 
+## A lista de conjuntos
+
+Em **Comunicação → Slides para TV**, cada conjunto aparece com:
+
+| Coluna | O que mostra |
+|---|---|
+| **Conjunto** | O nome (clique para abrir) e o endereço `/tv/...` do link. |
+| **Orientação** | Horizontal ou vertical. |
+| **Slides no ar** | Quantos passam agora, do total ("3 / 5"): ocultos, agendados e encerrados não contam. |
+| **Situação** | **Publicado** ou **Fora do ar** (o conjunto com **Publicado** desmarcado: as TVs mostram só o logo). |
+| **TV** | O último acesso de uma TV ao link: "Uma TV está exibindo agora" (acesso nos últimos 3 minutos), "Última conexão de TV há 20 min", "há 5 h", "há 3 dias", ou "Nenhuma TV abriu este link ainda". Aparece em telas largas. |
+
 ## Montar um conjunto
 
 <PassoAPasso>
@@ -35,14 +47,39 @@ público** — abra-o no navegador da TV e ela passa os slides sozinha.
     marca. Use as setas para ordenar.
   </Passo>
   <Passo titulo="Ajuste a configuração">
-    Tempo de cada slide, logo e opacidade, faixa de notícias (quantas manchetes e
-    mensagens fixas) e a hora. A <strong>Prévia</strong> mostra o resultado.
+    No cartão <strong>Configuração</strong>, ajuste os campos da tabela abaixo e
+    clique em <strong>Salvar conjunto</strong>. A <strong>Prévia</strong>
+    mostra o resultado.
   </Passo>
   <Passo titulo="Abra o link na TV">
-    Copie o link e abra no navegador da TV (ou emita um QR e leia com a TV ou o
-    celular ligado a ela). Um clique ou OK no controle coloca em tela cheia.
+    No cartão <strong>Link da TV</strong>, use o botão de copiar, ou
+    <strong> Abrir</strong> para ver numa aba, ou <strong>Emitir QR</strong>
+    para criar um QR Code com o link. Abra o link no navegador da TV. Um clique
+    ou OK no controle coloca em tela cheia.
   </Passo>
 </PassoAPasso>
+
+### Os campos da Configuração
+
+| Campo | O que faz |
+|---|---|
+| **Nome** | Obrigatório, até 120 caracteres. Só a equipe vê. |
+| **Orientação** | Horizontal (TV deitada, 16:9, 1920 × 1080) ou Vertical (TV em pé, 9:16, 1080 × 1920). |
+| **Rotação na TV** | Não girar, Girar 90° no sentido horário ou Girar 90° no sentido anti-horário. Veja "TV em pé". |
+| **Tempo de cada slide (segundos)** | O tempo padrão, de 4 a 300 segundos. Cada slide pode ter o seu. |
+| **Logo da entidade no canto superior direito** e **Opacidade** | O logo vem de Institucional → Organização; a opacidade vai de 10% a 100%. Sem logo cadastrado, a tela avisa. |
+| **Faixa de rodapé com as últimas notícias** | Liga a faixa. Dentro dela: **Passar as N últimas manchetes de Notícias** (de 1 a 20) e **Mensagens fixas (uma por linha, opcional)**, que passam antes das notícias. |
+| **Mostrar a hora (horário de Brasília)** | O relógio na tela. |
+| **Publicado** | Desmarcado, as TVs mostram só o logo, e a lista mostra **Fora do ar**. |
+
+<Aviso tipo="dica" titulo="Trocar a orientação ou duplicar?">
+Se a TV mudou de posição (era deitada e agora está em pé), troque a
+**Orientação** no próprio conjunto e salve: o link continua o mesmo. Se você
+quer a mesma programação em duas TVs, uma deitada e outra em pé, use
+**Duplicar** em **Outras ações**, escolhendo "Cópia vertical" ou "Cópia
+horizontal": nasce um segundo conjunto, com link próprio. Ao trocar a
+orientação, confira as imagens, que foram feitas para o formato antigo.
+</Aviso>
 
 ## Imagens
 
@@ -107,12 +144,16 @@ horário ou anti-horário (teste os dois) e a tela passa a ocupar a TV inteira.
 ## Tirar do ar
 
 - **Ocultar um slide** (olho): some da TV e continua na lista.
-- **Publicado** desmarcado: as TVs mostram só o logo da entidade, até você
-  publicar de novo.
-- **Excluir conjunto**: apaga o conjunto e todos os slides, e as TVs passam a
-  mostrar o aviso de link inexistente. Para só tirar do ar, desmarque **Publicado**.
-- **Gerar novo link**: o link atual para de funcionar na hora. Use quando o
-  link vazou; depois, abra o novo nas TVs.
+- **Excluir slide** (lixeira do slide): pede confirmação e apaga o slide e a
+  mídia dele.
+- **Publicado** desmarcado (e **Salvar conjunto**): as TVs mostram só o logo da
+  entidade, até você publicar de novo. Na lista, o conjunto aparece como
+  **Fora do ar**.
+- **Excluir conjunto** (em **Outras ações**): pede confirmação, apaga o conjunto
+  e todos os slides, e as TVs passam a mostrar o aviso de link inexistente. Não
+  tem volta. Para só tirar do ar, desmarque **Publicado**.
+- **Gerar novo link**: pede confirmação, e o link atual para de funcionar na
+  hora. Use quando o link vazou; depois, abra o novo nas TVs.
 
 ## Erros comuns
 
@@ -124,6 +165,11 @@ horário ou anti-horário (teste os dois) e a tela passa a ocupar a TV inteira.
 - **"Sobram faixas pretas nas laterais."** A orientação do conjunto não é a da
   TV (um conjunto vertical numa TV deitada, por exemplo). Duplique na outra
   orientação.
+- **"Para ligar a faixa, marque as notícias ou escreva ao menos uma
+  mensagem."** A faixa está ligada sem conteúdo. Marque **Passar as N últimas
+  manchetes** ou escreva uma mensagem fixa.
+- **"O vídeo passa de 50 MB. Encurte ou exporte em resolução menor (1080p
+  basta)."** Reexporte o vídeo menor e envie de novo.
 - **"A faixa não aparece."** Ela só aparece quando há o que passar: marque as
   notícias (e tenha notícias publicadas) ou escreva uma mensagem fixa.
 - **"A TV mostra 'Este link de TV não existe mais'."** O link foi trocado em

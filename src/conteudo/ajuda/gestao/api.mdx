@@ -33,6 +33,22 @@ está no botão **Documentação** dessa tela.
   </Passo>
 </PassoAPasso>
 
+### O que cada escopo libera
+
+| Escopo | O que o outro sistema lê |
+|---|---|
+| **Filiados** | Nome, matrícula, lotação e condição (sem CPF) |
+| **CPF dos filiados** | Inclui o CPF na lista de filiados. Só marque se o sistema de destino precisa dele |
+| **Arrecadação** | Totais mensais por tipo e fonte pagadora |
+| **Despesas** | Ordens pagas, com favorecido e CNPJ/CPF |
+| **Agenda** | Compromissos futuros |
+| **Eventos** | Eventos e inscrições (sem os inscritos) |
+
+A tabela **Chaves de API** mostra **Nome**, **Prefixo** (o começo da chave, para
+reconhecê-la), **Pode ler**, **Criada em**, **Último uso** e **Situação**
+(**ativa** ou **revogada**). **Revogar** pede confirmação ("Quem a usa deixa de
+acessar na hora.") e não tem volta: a chave revogada não volta a valer.
+
 Tudo é só leitura, em JSON. Uma chamada a um recurso fora dos escopos da chave é
 recusada. Cada chamada fica registrada na
 [Auditoria](/painel/ajuda/gestao/auditoria), aba **API**.
@@ -61,11 +77,41 @@ recusada. Cada chamada fica registrada na
   </Passo>
 </PassoAPasso>
 
+### Os eventos
+
+| Evento | Quando é enviado |
+|---|---|
+| **Ordem de pagamento autorizada** | A ordem foi aprovada e liberada para pagamento |
+| **Ordem de pagamento paga** | O pagamento foi registrado (manual, pelo caixa ou pelo retorno do banco) |
+| **Ordem devolvida** | O avaliador devolveu a ordem com motivo |
+| **Filiação aprovada** | A ficha pública foi aprovada e o cadastro do filiado criado ou atualizado |
+| **Cupom de hospedagem reservado** | O hotel vinculou o cupom a uma reserva |
+| **Contribuição Pix paga** | A cobrança da contribuição foi baixada (extrato ou manual) |
+| **Retorno bancário processado** | Um retorno do banco foi importado, com pagas e rejeitadas |
+| **Teste** | Só pelo botão **Enviar evento de teste** |
+
+### Entregas e falhas
+
 Se a URL não responder 2xx em 10 segundos, o sistema reenvia em 1 min, 10 min, 1 h e
 6 h. Depois, a entrega fica como "falhou". Em **Entregas recentes** (as 50 últimas),
 **Reenviar** tenta de novo à mão. Na lista, o webhook aparece como *ativo*, *com
 falhas* ou *inativo*, e **Editar** permite desmarcar **Ativo** para pausá-lo.
-**Excluir** apaga o webhook e o histórico de entregas dele.
+**Excluir** apaga o webhook e o histórico de entregas dele, depois de confirmar.
+A tabela **Entregas recentes** mostra **Quando**, **Evento**, **Webhook**,
+**Situação** e **Tentativas**.
+
+<Aviso tipo="atencao" titulo="Os webhooks mandam dados para fora">
+  Cada evento leva dados ao endereço cadastrado. Cadastre só URLs de sistemas
+  da entidade ou de quem trata os dados por contrato, e marque só os eventos
+  necessários.
+</Aviso>
+
+## Documentação
+
+O botão **Documentação**, no alto da tela, abre a página **Documentação da
+API**, para quem vai integrar (contador, Power BI, site da entidade): como
+chamar, os endereços de cada recurso e o formato dos webhooks. Entregue o link
+dela, junto com a chave, a quem faz a integração.
 
 ## Erros comuns
 
@@ -78,6 +124,13 @@ falhas* ou *inativo*, e **Editar** permite desmarcar **Ativo** para pausá-lo.
   chamadas.
 - **"Nenhum webhook ativo inscrito no evento teste."** O evento **Teste** vem
   desmarcado. Edite o webhook, marque-o e tente de novo.
+- **"Dê um nome à chave (ex.: Contador, Power BI)."** O nome precisa de pelo
+  menos dois caracteres.
+- **"Informe a URL completa (https://…)."** ou **"O webhook precisa ser
+  HTTPS."** A URL do webhook tem de começar com https://.
+- **"Marque ao menos um evento."** Todo webhook precisa de pelo menos um evento.
+- **"Chave não encontrada ou já revogada."** Alguém já revogou a chave (recarregue
+  a página).
 - **"Perdi a chave ou o segredo."** Eles não são mostrados de novo. Crie outra chave
   e revogue a antiga.
 

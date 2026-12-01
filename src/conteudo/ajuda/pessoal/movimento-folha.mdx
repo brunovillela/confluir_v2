@@ -28,11 +28,11 @@ As linhas vêm dos próprios cadastros do sistema, organizadas pelos eventos do 
 
 | Seção | Evento | De onde vem |
 | --- | --- | --- |
-| Admissões e desligamentos | S-2200 / S-2299 | Datas de admissão e demissão do vínculo |
+| Admissões e desligamentos | S-2200 / S-2299 | Datas de admissão e demissão do vínculo. No desligamento, a linha traz também o **motivo** e o **aviso prévio** informados no roteiro de desligamento |
 | Alterações contratuais | S-2206 | Cargo, lotação, matrícula, regime, jornada, função, progressões e reajuste da tabela salarial |
 | Alterações cadastrais | S-2205 | Nome, CPF, estado civil, conta bancária e Pix, endereço, dependentes |
-| Férias | S-2230 | Gozos autorizados que começam no mês (ou até o dia 2 do mês seguinte, cujo pagamento sai antes) |
-| Afastamentos e licenças | S-2230 | Atestados, com o CID quando informado (e alerta acima de 15 dias, que vão ao INSS), e ausências do tipo Licença |
+| Férias | S-2230 | Gozos autorizados que começam no mês (ou até o dia 2 do mês seguinte, cujo pagamento sai antes). Gozo fora do período concessivo traz "N dia(s) fora do período concessivo: pagos em dobro (CLT art. 137)" |
+| Afastamentos e licenças | S-2230 | Atestados (com alerta acima de 15 dias, que vão ao INSS) e ausências do tipo Licença. O **CID não vai** ao escritório: é dado de saúde e fica no atestado, que só a gestão do Pessoal e o funcionário abrem |
 | Faltas | S-1200 | Faltas justificadas autorizadas e ausências do tipo **Falta injustificada** (a descontar) |
 | Variáveis da remuneração | S-1200 | Horas extras pagas nas duas faixas, com o percentual da entidade (remessa de ponto do mês), anuênios, reembolsos do ACT com pagamento no mês e horas do banco zeradas num acerto com pagamento em folha |
 | Descontos | S-1200 | Multas de trânsito a descontar em contracheque e horas negativas do banco zeradas num acerto |
@@ -65,6 +65,13 @@ As linhas vêm dos próprios cadastros do sistema, organizadas pelos eventos do 
 </PassoAPasso>
 
 <Print src="pessoal/movimento-folha-competencia.png" alt="Competência Outubro/2026 recebida, com a observação de quem enviou, os totais por seção e as tabelas de alterações contratuais, afastamentos e faltas." legenda="A competência enviada: totais por seção e, em cada uma, funcionário, descrição, vigência, quantidade e valor." />
+
+<Aviso tipo="atencao" titulo="Enviar não tem volta">
+  **Enviar à contabilidade** congela a competência, avisa o escritório e marca
+  como pagos os reembolsos do mês. Não há botão para desfazer o envio: o que
+  ficou faltando ou errado entra na competência seguinte, como retroativo.
+  Confira as linhas antes.
+</Aviso>
 
 <Aviso tipo="nota" titulo="Reembolsos do ACT passam a pagos">
   Ao enviar a competência, os reembolsos do ACT **aprovados** que estão nela passam

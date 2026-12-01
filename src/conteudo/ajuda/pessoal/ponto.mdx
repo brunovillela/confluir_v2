@@ -2,7 +2,34 @@ O controle de ponto segue a mesma lógica dos contracheques: os espelhos de
 ponto são organizados em **remessas** por período, e liberados ao funcionário
 a partir de cada remessa.
 
-<RequerPermissao>Gestão de Pessoal</RequerPermissao>
+<RequerPermissao>Gestão de pessoal</RequerPermissao>
+
+## Onde fica cada coisa
+
+Entre em **Pessoal → Controle de ponto**. Quase tudo exige a permissão
+**Gestão de pessoal**. As exceções são **Horas extras autorizadas** e
+**Justificativas**, que o **coordenador do departamento** também abre (só a
+equipe dele), pela aba **Coordenação** do painel.
+
+| Onde | O que se faz ali |
+| --- | --- |
+| Botões no alto: **Indicadores e resenhas**, **Operação**, **Feriados**, **Uso fora do expediente**, **Nova remessa** | Análise do ano, a hora extra por grupo, o cadastro de feriados, o uso do sistema fora do horário e a criação da remessa do mês |
+| Cartão **… — aberta** com **Continuar** | Atalho para a remessa aberta, com quantos funcionários ativos já foram lançados |
+| Aba **Funcionários** | Um funcionário por linha, com as horas do ano escolhido; o nome abre a página da pessoa no ponto |
+| Aba **Remessas** | A lista das remessas, com busca por nome, **Todos os anos** e **Todas as situações** (Abertas, Finalizadas) |
+| Aba **Isenções** | Quem não registra ponto num período |
+| Aba **Acertos do banco** | O zeramento do banco de horas |
+| Aba **Horas extras autorizadas** | A autorização prévia de hora extra e os limites da jornada |
+| Aba **Justificativas** | O que os funcionários justificaram, para decidir, e a prévia do mês |
+| Aba **Relatório** | O relatório do ponto e das horas extras (tela, PDF e planilha) |
+| **Regras de hora extra** (no fim da página) | Percentuais e regras de apuração |
+
+Dentro de uma remessa, os botões do alto são **Novo registro**, **Importar
+relatório**, **Importar AFD do relógio**, **Horas pagas pelo contracheque**,
+**Ciência dos espelhos**, **Correções para o Secullum**, **Exportar planilha**
+e **Editar remessa**. Os três primeiros somem com a remessa finalizada; os
+de horas pagas, ciência e Secullum só aparecem quando a remessa já tem
+registros. Abaixo, as abas **Registros** e **Indicadores e resenha**.
 
 <Aviso tipo="nota" titulo="Por funcionário">
   A primeira aba da área é **Funcionários**: clique no nome para ver a página da
@@ -24,8 +51,9 @@ funcionário.
 
 <PassoAPasso>
   <Passo titulo="Nova remessa">
-    Em **Pessoal → Controle de ponto**, clique em **Nova remessa** e informe o
-    período de referência.
+    Em **Pessoal → Controle de ponto**, clique em **Nova remessa**, escolha o
+    **Mês de referência** e digite o **Ano de referência** (quatro dígitos).
+    Clique em **Criar remessa**. O nome é gerado sozinho (ex.: Março/2026).
   </Passo>
   <Passo titulo="Adicione os espelhos">
     Abra a remessa e clique em **Novo registro**, no topo (o formulário fica
@@ -65,6 +93,26 @@ funcionário.
     Com tudo conferido, finalize a remessa para travá-la.
   </Passo>
 </PassoAPasso>
+
+### Os campos da remessa e do registro
+
+| Campo | O que é |
+| --- | --- |
+| **Mês de referência \*** | O mês das horas. Escolha na lista |
+| **Ano de referência \*** | Quatro dígitos (AAAA) |
+| **Liberar automaticamente em** | Data opcional: nesse dia, de manhã, os registros ainda bloqueados são liberados e cada funcionário é avisado. Vazio = só liberação manual |
+| **Remessa finalizada** | Trava a remessa. Desmarcar uma remessa finalizada pede o **Motivo da reabertura \*** (5 a 500 caracteres), que fica no histórico do fechamento |
+| **Funcionário \*** | Só no registro novo. Cada pessoa tem um registro por remessa |
+| **Espelho de ponto (PDF, opcional)** | O cartão do mês, em PDF, até 5 MB. Na edição, um arquivo novo substitui o atual |
+| **Liberado para o funcionário** | No registro **novo** vem **marcado**: ao salvar, o funcionário já recebe o aviso e vê o espelho. Desmarque se ainda vai conferir |
+| **Saldo da remessa anterior**, **Realizadas no mês**, **Pagas no mês** | Em cada faixa, em horas e minutos: 10:30, 10h30 ou só 10. Aceita sinal de menos (-2:00) e, por compatibilidade, decimal (10,5). Minutos acima de 59 dão erro. O decimal das pagas aparece embaixo |
+| **Saldo remanescente** | Calculado: anterior + realizadas − pagas. Se o gravado for diferente, a tela mostra "Gravado: … — ao salvar, passa à conta" |
+
+<Aviso tipo="atencao" titulo="Registro novo já sai liberado">
+  A caixa **Liberado para o funcionário** vem marcada no registro novo. Se
+  você ainda vai conferir as horas, desmarque antes de salvar: liberar avisa o
+  funcionário e abre o prazo das justificativas dos dias com ocorrência.
+</Aviso>
 
 <Print src="pessoal/ponto-registro-form.png" alt="Formulário de registro aberto no alto da remessa: o espelho de ponto com o botão Apurar pelas batidas e, em horas e minutos, saldo da remessa anterior, realizadas e pagas no mês em cada faixa, as pagas também em decimal e o saldo remanescente calculado." legenda="O registro em horas e minutos: Apurar pelas batidas preenche as realizadas pelo espelho; o saldo anterior vem da remessa anterior (quando houver) e o remanescente é calculado." />
 
@@ -174,24 +222,62 @@ O **AFD** (Arquivo Fonte de Dados, Portarias 1510 e 671) traz as batidas como
 o relógio registrou — sem IA, e com a marcação original guardada, imutável.
 Na remessa do mês, **Importar AFD do relógio**:
 
-1. **Importar** — envie o arquivo `.txt` de cada relógio (dá para escolher
-   vários de uma vez). No Secullum: *Manutenções → Exportação de Dados →
-   Batidas* no layout AFD, ou o AFD tirado pela porta fiscal do relógio, com
-   pendrive. O sistema confere o CNPJ, recusa o mesmo arquivo duas vezes e
-   guarda o original.
-2. **Quem é cada PIS** — o relógio identifica a pessoa pelo PIS (ou pelo CPF,
-   nos relógios novos). Na primeira vez, ligue cada PIS desconhecido ao
-   funcionário (o Secullum mostra o PIS no cadastro); a ligação vale para as
-   próximas importações. Batidas sem PIS (incluídas à mão no programa do
-   relógio) aparecem à parte: não dá para saber de quem são.
-3. **Conferir e aplicar** — cada pessoa ganha os dias do mês: as batidas (a
-   mesma batida em dois relógios conta uma vez) e, nos dias sem batida, as
-   férias e ausências cadastradas e os feriados nacionais. **Aplicar nas
-   marcações** grava, cria o registro de quem não tinha (sem liberar) e, com a
-   caixa marcada, recalcula as horas do mês.
+<PassoAPasso>
+  <Passo titulo="1. Importar">
+    Escolha o arquivo `.txt` de cada relógio (dá para escolher vários de uma
+    vez) e clique em **Importar**. No Secullum: *Manutenções → Exportação de
+    Dados → Batidas* no layout AFD, ou o AFD tirado pela porta fiscal do
+    relógio, com pendrive. O arquivo pode ter até 20 MB. O sistema confere o
+    CNPJ, guarda o original e mostra, para cada arquivo, o **Relógio**, o
+    **Período**, as **Batidas**, quando foi **Importado** (e em que remessa) e
+    se já foi **Aplicado**.
+  </Passo>
+  <Passo titulo="2. Quem é cada PIS">
+    O relógio identifica a pessoa pelo PIS (ou pelo CPF, nos relógios novos).
+    Na primeira vez, escolha em **De quem é?** o funcionário de cada PIS
+    desconhecido e clique em **Ligar** (o Secullum mostra o PIS no cadastro).
+    A ligação vale para as próximas importações. Batidas sem PIS (incluídas à
+    mão no programa do relógio) aparecem à parte, como "sem PIS": não dá para
+    saber de quem são.
+  </Passo>
+  <Passo titulo="3. Conferir e aplicar">
+    A tabela mostra, por funcionário, o relógio, os **Dias com batida**, as
+    **Batidas**, os **Dias ímpares** (marcação incompleta) e se o registro é
+    **novo** ou **atualiza**. Deixe marcada a caixa **Recalcular as horas do
+    mês pelas batidas (e o saldo das remessas seguintes)** e clique em
+    **Aplicar nas marcações (N)**. Confirme.
+  </Passo>
+</PassoAPasso>
 
-Os dias ajustados à mão continuam como estão. Dia de trabalho sem batida nem
-ocorrência vira **falta para justificar** quando o espelho é liberado.
+Ao aplicar, cada pessoa ganha os dias do mês: as batidas (a mesma batida em
+dois relógios conta uma vez) e, nos dias sem batida, as férias e ausências
+cadastradas e os feriados. Quem não tinha registro na remessa ganha um,
+**bloqueado**. Com a caixa marcada, as horas realizadas e o saldo são
+recalculados. A leitura vai até o dia seguinte ao fim do mês, para fechar o
+turno que vira a noite do último dia.
+
+- Os dias **ajustados à mão** continuam como estão ("N dia(s) ajustado(s)
+  mantido(s)").
+- Dia de trabalho sem batida nem ocorrência vira **falta para justificar**
+  quando o espelho é liberado.
+- Batidas do arquivo fora do mês da remessa não entram nela; a tela diz
+  quantas são.
+
+**Um arquivo com vários meses.** O AFD que cobre mais de um mês vale em cada
+remessa desses meses, sem importar de novo: ele já aparece na lista das
+outras remessas, cada uma com as batidas do seu mês, com a nota "na remessa
+…" de onde foi importado. Se você enviar o mesmo arquivo de novo numa
+remessa coberta, o sistema avisa que as batidas do mês já estão lá. Basta
+**Aplicar** em cada remessa.
+
+| Mensagem | O que fazer |
+| --- | --- |
+| "O arquivo passa de 20 MB: gere o AFD só do período da remessa." | Exporte do Secullum só o período do mês |
+| "O AFD é de outro empregador (CNPJ …), não desta entidade." | Arquivo do relógio de outra empresa: confira de onde saiu |
+| "Este arquivo já foi importado em … e não cobre o mês desta remessa." | Gere o AFD do período certo |
+| "Importe o AFD antes." | Faça o passo 1 |
+| "Nenhuma batida ligada a funcionário: ligue os PIS antes." | Faça o passo 2 |
+| "A remessa está finalizada: reabra para importar." (ou "para aplicar") | Reabra em **Editar remessa** |
 
 <Aviso tipo="dica" titulo="Feriado municipal e estadual">
   Os nacionais entram sozinhos; os do estado e das cidades das sedes entram
@@ -204,18 +290,57 @@ ocorrência vira **falta para justificar** quando o espelho é liberado.
 Em **Controle de ponto → Feriados**, cadastre os feriados do estado e das
 cidades onde a entidade tem sede (os nacionais o sistema já conhece):
 
-1. **Novo feriado** — o dia, o nome, se é estadual ou municipal e se repete
-   todo ano no mesmo dia. Com mais de uma sede, marque em quais ele vale
-   (nenhuma marcada = todas). Feriado que muda de data a cada ano é
-   cadastrado ano a ano.
-2. **Onde cada funcionário trabalha** — com mais de uma sede, marque as
-   pessoas e escolha a sede. Quem fica sem sede só ganha os feriados de todas
-   as sedes. Com uma sede só, não precisa definir.
+1. **Cadastrar feriado** — preencha **Dia**, **Nome** (ex.: Aniversário da
+   cidade), **Abrangência** (**Municipal** ou **Estadual**) e deixe marcado
+   **Repete todo ano neste dia e mês** se for o caso. Com mais de uma sede,
+   marque **Em quais sedes vale** (nenhuma marcada = todas). Feriado que muda
+   de data a cada ano é cadastrado ano a ano. Clique em **Cadastrar
+   feriado**. Na lista, dá para editar (**Salvar alterações**) ou excluir.
+2. **Onde cada funcionário trabalha** — a sede vem sozinha da **lotação do
+   vínculo**, quando a lotação tem o nome de uma sede (aparece "(pela
+   lotação)"). Para definir outra, marque as pessoas (ou **Marcar os sem
+   sede**), escolha em **Trabalham em…** e clique em **Definir para N
+   marcado(s)**. A opção **(voltar à da lotação)** desfaz. Quem fica sem sede
+   só ganha os feriados que valem para todas as sedes; a página avisa quantos
+   estão assim. Com uma sede só, não precisa definir.
+
+Se aparecer "Já há um feriado nesse dia para essa sede", o dia já está
+cadastrado: edite o existente. Feriado cadastrado depois de aplicar o AFD só
+chega à remessa quando você aplica o AFD de novo.
 
 O feriado da sede da pessoa entra no **AFD do relógio** (o dia sem batida vira
 "Feriado", não falta; com batida, a hora vai para a faixa de feriado), no
 **uso fora do expediente** (o dia conta como livre) e nas **férias** (não
 começam nos 2 dias antes dele).
+
+## Ausências cadastradas nos dias
+
+O que o Pessoal já cadastrou em outras áreas vale nos dias do ponto, mesmo
+quando foi lançado **depois** do AFD: atestado (que gera a ausência de
+afastamento médico), falta justificada autorizada, férias autorizadas,
+licença, trabalho externo e compensação do banco. Isso entra ao aplicar o
+AFD, nas justificativas, no recálculo pelas marcações e no dossiê.
+
+| Ausência cadastrada | Como o dia fica no ponto |
+| --- | --- |
+| Afastamento médico, licença médica, acompanhamento | **Atestado — …**: o dia é abonado |
+| Falta justificada, trabalho externo, declaração | **Abono — …**: o dia é abonado |
+| Férias, licença, compensação | Ficam com o próprio nome. A compensação desconta do banco de propósito |
+
+- Dia **sem batidas** ganha a ausência sempre. Dia **com batidas** só ganha
+  atestado e abono (meio período: uma consulta, uma saída justificada).
+- O dia **ajustado à mão** e a ocorrência que já veio no dia valem sobre o
+  cadastro.
+- O dia coberto por uma ausência **não pede justificativa** ao funcionário.
+- O prazo para justificar **não corre** nos dias de férias, atestado ou
+  licença da pessoa (trabalho externo conta, porque ela está trabalhando).
+
+<Aviso tipo="dica" titulo="Abono precisa estar nas ocorrências que abonam">
+  O abono funciona porque **Atestado** e **Abono** fazem parte das
+  **Ocorrências que abonam** nas **Regras de hora extra** (veja a seção acima).
+  Se você tirou essas palavras da lista, o dia volta a contar como horas a
+  menos.
+</Aviso>
 
 ## Isenção de registro de ponto
 
@@ -249,11 +374,19 @@ folga, vencido o prazo de compensação, rescisão ou acordo coletivo), registre
 acerto na aba **Acertos do banco**, em **Novo acerto**:
 
 1. Escolha o **mês** e clique em **Ver os saldos**: aparece o saldo de cada
-   pessoa no fechamento do mês, nas duas faixas.
+   pessoa no fechamento do mês, nas duas faixas, com a **Origem do saldo** (a
+   remessa de onde ele vem). Trocar o mês recomeça a lista e as marcações.
 2. Marque **quem** é zerado: uma pessoa, **Todos**, **Só ativos** ou **Só um
-   departamento** (ou um a um).
-3. Diga **o que zera** (as duas faixas ou uma só) e o **motivo**, com uma
-   observação se precisar (a cláusula do ACT, por exemplo).
+   departamento…** (ou um a um). Desligados aparecem com "(desligado)". A
+   linha que não pode entrar vem com a caixa apagada e o motivo:
+   "Já tem acerto neste mês.", "Sem registro de ponto até este mês." ou "A
+   remessa seguinte (…) está finalizada: reabra-a para lançar o acerto."
+3. Em **O que zera**, escolha **As duas faixas**, **Só a faixa de …** (a
+   primeira) ou **Só a faixa de …** (a segunda). Em **Motivo (das horas a
+   favor do funcionário)**, escolha **Pago em folha**, **Compensado em
+   folga**, **Vencido o prazo de compensação**, **Rescisão**, **Acordo
+   coletivo (ACT)** ou **Outro**. A **Observação** é livre (a cláusula do
+   ACT, por exemplo) e obrigatória com **Outro**.
 4. **Lançar o acerto**.
 
 A remessa seguinte de cada pessoa começa com **saldo anterior zero**, e as
@@ -267,6 +400,12 @@ registrado no acerto, na página do funcionário e no **Meu perfil → Ponto**.
   movimento como desconto.
 - Errou? Abra o acerto e use **Desfazer o acerto**: os saldos voltam e as
   remessas seguintes são recalculadas.
+- **Ajuste depois do acerto.** Se você mexe no ponto de um mês até o do
+  acerto (uma justificativa aprovada, um recálculo), os saldos são refeitos
+  só até o acerto: os meses depois dele continuam começando do zero. O valor
+  zerado fica como foi registrado. A página do acerto avisa quantas pessoas
+  mudaram e mostra a coluna **Saldo hoje** "(ajustado depois)". Para refazer o
+  zerado com o saldo novo, desfaça o acerto e lance de novo.
 
 <Aviso tipo="nota" titulo="Acerto recorrente">
   Se o acordo coletivo fixa os meses de zeramento (por exemplo, junho e
@@ -288,14 +427,16 @@ ou o **coordenador do departamento** (a equipe dele, nunca a si mesmo). No
 Controle de ponto, aba **Horas extras autorizadas**; na aba **Coordenação**
 do painel, o cartão de mesmo nome.
 
-1. Em **Nova autorização**, marque quem (um a um, **Todos** ou um
-   departamento).
-2. Informe o **primeiro e o último dia** (iguais para um dia só) e **até
-   quantas horas extras por dia** (vazio = o limite da entidade, que é o
-   máximo).
-3. Marque se vale também em **domingo, folga e feriado** e diga o **motivo**.
-4. **Autorizar**: cada pessoa é avisada no sino e no Telegram, e vê a
-   autorização em **Meu perfil → Ponto**.
+1. Em **Nova autorização**, marque quem: um a um, **Todos (N)** ou **Marcar
+   um departamento…**; **Nenhum** limpa. O coordenador só vê a equipe dele.
+2. Informe o **Primeiro dia** e o **Último dia** (iguais para um dia só) e
+   **Até quantas horas extras por dia**, em horas (2) ou horas e minutos
+   (1:30). Vazio = o limite da entidade, que é o máximo.
+3. Marque **Vale também em domingo, folga e feriado** se for o caso (sem
+   marcar, trabalho nesses dias continua pedindo justificativa) e escreva o
+   **Motivo** (obrigatório; ex.: assembleia geral, plantão de fim de ano).
+4. Clique em **Autorizar (N)**: cada pessoa é avisada no sino e no Telegram,
+   e vê a autorização em **Meu perfil → Ponto**.
 
 A hora extra coberta **não pede justificativa** ao funcionário. Continuam
 pedindo justificativa, mesmo autorizadas, as **condições inaceitáveis**:
@@ -304,9 +445,18 @@ abaixo do mínimo, hora extra acima do limite diário, jornada acima do máximo,
 trabalho em domingo ou feriado sem a autorização prever e horas além das
 autorizadas.
 
-Para desfazer, abra **Cancelar** ao lado da pessoa (dá para cancelar também
-para o resto do grupo). A autorização deixa de valer, a pessoa é avisada e o
-histórico fica em **Canceladas**.
+Para desfazer, abra **Cancelar** ao lado da pessoa, escreva o **Motivo do
+cancelamento** (obrigatório) e clique em **Cancelar autorização**. Marque
+**Cancelar também para as outras N pessoa(s) desta autorização** para
+desfazer o grupo inteiro. A autorização deixa de valer, a pessoa é avisada e
+o histórico fica em **Canceladas**.
+
+| Mensagem | O que quer dizer |
+| --- | --- |
+| "Limite diário inválido: use horas (2) ou horas e minutos (1:30)." | O limite foi digitado em outro formato |
+| "Há pessoas fora da sua equipe na seleção." | O coordenador só autoriza os departamentos que coordena |
+| "Você não autoriza hora extra: é preciso cuidar do Pessoal ou coordenar o departamento da pessoa." | Falta o papel; peça ao Pessoal |
+| "Prazo da justificativa: de 1 a 60 dias úteis." | Nos limites da jornada, o prazo vai de 1 a 60 |
 
 <Aviso tipo="nota" titulo="Limites da jornada">
   No fim da página, a gestão do Pessoal define os limites da entidade: hora
@@ -324,49 +474,103 @@ sino, no Telegram e na caixa de entrada):
 
 | Ocorrência | Quando aparece |
 | --- | --- |
-| Hora extra sem autorização prévia | Trabalhou além da jornada (passada a tolerância) num dia sem [hora extra autorizada](#horas-extras-autorizadas). |
+| Hora extra sem autorização prévia | Trabalhou além da jornada (passada a tolerância) num dia sem hora extra autorizada (seção "Horas extras autorizadas"). |
 | Condição inaceitável | Intervalo ou descanso entre jornadas abaixo do mínimo, hora extra acima do limite do dia, jornada acima do máximo, domingo ou feriado não previsto, horas além das autorizadas — mesmo com autorização. |
 | Marcação faltando | Número ímpar de batidas no dia. |
 | Jornada a menos | Atraso ou saída antecipada além da tolerância. |
 | Ausência | Dia de trabalho sem marcação nem ocorrência, ou com "Falta" no espelho. |
 
-O funcionário escolhe o **motivo**, explica o que aconteceu e, se o motivo
-pedir, anexa o **comprovante** (PDF ou foto). Se a marcação estiver errada ou
-faltando, informa os **horários certos do dia** (todos, em pares de entrada e
-saída). O prazo é de alguns **dias
-úteis** contados da liberação (configurável em [Limites da
-jornada](#horas-extras-autorizadas)); depois dele ainda dá para justificar,
-mas o envio fica marcado como fora do prazo.
+### O que o funcionário preenche
+
+Em cada dia, o funcionário escolhe o **Motivo**, conta **O que aconteceu**
+(obrigatório quando o motivo pede explicação) e, se o motivo pedir, anexa o
+**Comprovante (PDF ou foto)**: PDF, JPG, PNG ou WebP, até 3,5 MB. Se a
+marcação estiver errada ou faltando, informa os **Horários certos do dia**,
+todos, em pares de entrada e saída (ex.: 08:00 12:00 13:00 17:00). Depois,
+**Enviar justificativa**.
+
+**Vários dias de uma vez.** Com mais de um dia a justificar, aparece **Justificar
+vários dias de uma vez** (já aberto a partir de quatro dias). Ele marca os
+dias (ou **Marcar todos**), escolhe um motivo só, a explicação e, se pedido,
+um comprovante que vale para todos os dias marcados, e clica em **Justificar
+N dia(s)**. Todos os dias são conferidos antes de gravar; no máximo 62 de uma
+vez. Horários corrigidos só se informam dia a dia.
+
+O prazo é de alguns **dias úteis** contados da liberação (configurável em
+**Limites da jornada**, na aba Horas extras autorizadas). Feriados e dias de férias,
+atestado ou licença da pessoa não contam. Depois do prazo ainda dá para
+justificar, mas o envio fica marcado como **enviada fora do prazo**.
+
+| Mensagem ao funcionário | O que fazer |
+| --- | --- |
+| "Escolha o motivo." / "Explique o que aconteceu." | Preencha o campo indicado |
+| "\"…\" pede o comprovante." | O motivo escolhido exige o anexo |
+| "O comprovante deve ter no máximo 3,5 MB (tire a foto em resolução menor)." | Reduza a foto ou use PDF |
+| "Informe os horários em pares: entrada e saída de cada período." | Falta uma batida na lista de horários |
+| "Este dia não tem ocorrência para justificar (ou a remessa já foi fechada)." | O dia já foi corrigido ou a remessa foi finalizada |
+| "A justificativa deste dia já foi aprovada." | Nada a fazer |
+
+### Decidir
 
 Quem decide é o **coordenador do departamento** da pessoa ou a **gestão do
 Pessoal**, no Controle de ponto, aba **Justificativas** (ou pelo cartão da aba
-**Coordenação**): **Aprovar** ou **Recusar** — a recusa pede a observação, que
-o funcionário lê para justificar de novo. A aba **Sem justificativa** mostra
-quem ainda não respondeu, com os prazos vencidos primeiro.
+**Coordenação**). Ninguém decide a própria justificativa. A página tem os
+indicadores **A decidir**, **Sem justificativa** (com os prazos vencidos) e
+**Aprovadas** (nas remessas abertas), e as abas:
+
+| Aba | O que mostra |
+| --- | --- |
+| **A decidir** | Justificativas enviadas, esperando decisão |
+| **Sem justificativa** | Quem ainda não respondeu ou teve a justificativa recusada, com os prazos vencidos primeiro |
+| **Decididas** | As aprovadas, que continuam na lista mesmo depois que o dia deixa de ter ocorrência |
+| **Prévia do mês** | As ocorrências dos espelhos ainda não liberados (veja a seção "Gestão contínua", abaixo) |
+
+Em cada dia, **Aprovar** ou **Recusar**. A **Observação** é obrigatória para
+recusar: o funcionário a lê e justifica de novo. Cada decisão avisa a pessoa.
+
+**Várias de uma vez.** No alto da aba **A decidir**, quando há mais de uma
+para decidir assim, o quadro **Decidir várias de uma vez** lista as justificativas que só pedem o sim ou o não. Marque
+(ou **Marcar todas**), escreva a observação se for recusar (ela vai para
+todas as marcadas) e clique em **Aprovar N** ou **Recusar N**. Cada pessoa
+recebe um aviso só. As que trazem **horários propostos** ou pedem **abono**
+de dia sem batidas ficam fora do lote: decida-as uma a uma, abaixo, porque
+pedem a escolha do que fazer com o dia. No máximo 300 por vez. A aprovação em
+lote só registra a decisão: não mexe nas marcações. Se alguma não puder ser
+decidida, a mensagem diz quantas foram e por que as outras não.
 
 <Aviso tipo="nota" titulo="Motivos e comprovantes de saúde">
-  A lista de motivos é da entidade: no fim da aba **Justificativas**, a gestão
-  do Pessoal acrescenta, renomeia ou desativa motivos e diz quais pedem
-  comprovante ou explicação. Motivo marcado como **saúde** (atestado, consulta):
+  A lista de motivos é da entidade: no fim da aba **Justificativas**, em
+  **Motivos da justificativa**, a gestão do Pessoal acrescenta (**Motivo**),
+  renomeia, remove ou desativa motivos e marca em cada um **pede
+  comprovante**, **saúde**, **pede explicação**, **abona a falta** e
+  **ativo**; depois, **Salvar motivos** (no máximo 30). Desativar esconde o
+  motivo dos novos envios sem apagar as justificativas antigas. O motivo
+  "Outro" não se remove. Motivo marcado como **saúde** (atestado, consulta):
   o comprovante só a gestão do Pessoal abre; o coordenador vê apenas o motivo.
 </Aviso>
 
-Ao **aprovar**, quem decide escolhe o que acontece com o dia:
+Ao **aprovar** uma a uma, quem decide escolhe em **Ao aprovar** o que
+acontece com o dia (a tela mostra "Hoje constam: …" com as batidas atuais):
 
-- **Corrigir as marcações** — já vêm os horários propostos pelo funcionário,
-  que dá para editar.
-- **Abonar o dia** — só para dia sem batidas (falta com atestado, por
-  exemplo); motivo marcado como "abona a falta" já vem com essa opção. Atraso
-  ou saída antecipada se trata corrigindo os horários: abonar um dia trabalhado
-  faria as horas dele virarem extra.
-- **Não mexer** — só registra a justificativa.
+- **Corrigir as marcações para** — já vêm os horários propostos pelo
+  funcionário (ou os atuais), que dá para editar.
+- **Abonar o dia (a ausência não conta)** — só aparece para dia sem batidas
+  (falta com atestado, por exemplo); motivo marcado como "abona a falta" já
+  vem com essa opção. Atraso ou saída antecipada se trata corrigindo os
+  horários: abonar um dia trabalhado faria as horas dele virarem extra.
+- **Não mexer no dia (só registrar a justificativa)**.
+
+Para corrigir ou abonar, a remessa precisa estar aberta ("A remessa está
+finalizada: reabra para tratar o dia.").
 
 A correção entra como **ajuste** nas marcações: a original fica no histórico,
 com quem aprovou e o motivo, e o funcionário vê o antes e o depois em **Meu
 perfil → Ponto**. Com **Recalcular as horas do mês** marcado (o padrão), as
 horas realizadas e o saldo saem das marcações tratadas, e o saldo das remessas
-seguintes é refeito. A justificativa decidida continua na lista mesmo depois
-que o dia deixa de ter ocorrência.
+seguintes é refeito; a mudança fica no **Histórico das horas** do registro. O
+dia corrigido ou abonado entra na lista de **Correções para o Secullum** da
+remessa. A justificativa decidida continua na lista mesmo depois que o dia
+deixa de ter ocorrência.
 
 <Aviso tipo="atencao" titulo="Recusar não apaga hora trabalhada">
   Hora extra feita sem autorização é devida do mesmo jeito (CLT): recusar a
@@ -383,13 +587,21 @@ espelho naquele momento — se o espelho mudar depois (uma correção), a ciênc
 pedida de novo. Enquanto não responde, o aviso continua no Meu perfil e na caixa
 de entrada.
 
-A contestação vai ao **Pessoal** (caixa de entrada → Contestações do espelho de
-ponto, ou na remessa → **Ciência dos espelhos**):
+A contestação vai ao **Pessoal** (caixa de entrada → página **Contestações do
+espelho**, ou na remessa → **Ciência dos espelhos**). Escreva a resposta ao
+funcionário (obrigatória; ele a recebe no sino e no Meu perfil) e escolha:
 
-- **Aceitar** — você corrige o espelho (marcações dia a dia) e ele volta sozinho
-  para nova ciência do funcionário.
+- **Aceitar (vou corrigir o espelho)** — depois, corrija as marcações dia a
+  dia na página do funcionário no mês; o espelho volta sozinho para nova
+  ciência dele.
 - **Manter o espelho** — o funcionário recebe a sua resposta; a contestação fica
   registrada.
+
+Se o espelho já mudou depois da contestação, a tela avisa: ao responder, ele
+volta para nova ciência. A página **Ciência dos espelhos** da remessa tem os
+indicadores **De acordo ou respondidos**, **Sem ciência**, **Contestações sem
+resposta** e **Aceitas, aguardando correção**, a tabela por funcionário e o
+quadro **Fechamento**.
 
 Na remessa → **Ciência dos espelhos** está a situação de cada funcionário (de
 acordo, sem ciência, contestado, aguardando correção) e o histórico do
@@ -403,6 +615,61 @@ quando.
   Só os espelhos liberados pelo sistema novo pedem ciência; os migrados do
   Bubble não.
 </Aviso>
+
+## Histórico das horas
+
+Na página do funcionário no mês (**Controle de ponto → funcionário → o mês**,
+ou o nome dele na remessa), o quadro **Histórico das horas** guarda cada
+mudança nas horas daquele registro, da mais recente para a mais antiga. Para
+cada uma: de onde veio, o motivo, o antes e o depois de cada número que mudou
+(realizadas e pagas em cada faixa, banco anterior e banco ao fim do mês),
+quando e quem fez. "automático" quer dizer que ninguém clicou: foi efeito de
+outra mudança.
+
+| Origem | Quando aparece |
+| --- | --- |
+| **Recálculo pelas marcações** | Alguém usou **Aplicar no registro** em **Recalcular pelas marcações** |
+| **Saldo refeito (mudança numa remessa anterior)** | O saldo veio em cascata de um mês anterior |
+| **Horas digitadas** | O registro foi editado à mão |
+| **Aplicação do AFD do relógio** | O AFD foi aplicado com o recálculo marcado |
+| **Justificativa aprovada (dia corrigido)** | Uma justificativa aprovada corrigiu ou abonou o dia, com **Recalcular as horas do mês** marcado |
+
+O quadro só aparece quando há alguma mudança registrada, e só guarda as
+mudanças feitas a partir de dezembro de 2026. As horas pagas gravadas por
+**Horas pagas pelo contracheque** e a aplicação da importação do relatório
+não entram nele. Serve para
+responder "por que o banco dele mudou?" sem depender da memória de ninguém.
+
+## Correções para o Secullum
+
+Enquanto o espelho oficial continua no Secullum (o programa do relógio), o
+que o Confluir muda nos dias precisa ser lançado lá também. Na remessa, clique
+em **Correções para o Secullum**.
+
+A página lista os dias que o Confluir mudou na remessa: horários corrigidos,
+dia incluído ou retirado, abono. Para cada um: o **Funcionário**, o **Dia**,
+**O relógio trouxe** (ou "(sem o dia)"), **Lançar no Secullum** (como o dia
+ficou, ou "retirar o dia"), **Por quê** (o motivo, quem fez e quando) e a
+**Situação**. Justificativa que não mexeu no dia (hora extra explicada,
+atraso explicado) não aparece: no Secullum não há o que lançar.
+
+<PassoAPasso>
+  <Passo titulo="Lance no Secullum">
+    Abra o dia no Secullum e deixe-o como na coluna **Lançar no Secullum**.
+  </Passo>
+  <Passo titulo="Marque">
+    Volte e clique em **Lancei no Secullum**. O dia passa de **a lançar** para
+    **lançado**, com o seu nome e a hora. Marcou errado? **Desfazer**.
+  </Passo>
+  <Passo titulo="Confira os que mudaram">
+    Se o dia muda de novo no Confluir depois de lançado, a situação vira
+    **mudou depois de lançado** e um aviso no alto diz quantos são: lance de
+    novo e marque outra vez.
+  </Passo>
+</PassoAPasso>
+
+Os indicadores no alto mostram quantos dias estão **A lançar**, quantos
+**Lançados** e quantas **Pessoas** têm dia corrigido.
 
 ## Gestão contínua: prévia, operação e dossiê
 
@@ -507,7 +774,7 @@ problema. Há três recortes, cada um com os seus indicadores e a sua resenha:
     novo** refaz com os números atuais.
 
     A resenha também considera o **uso do sistema fora do expediente** de quem
-    tem jornada vinculada (veja [Uso fora do expediente](#uso-fora-do-expediente)):
+    tem jornada vinculada (veja a seção "Uso fora do expediente", abaixo):
     horas antes ou depois do horário, no intervalo, em dia livre e em férias ou
     afastamento, dias acima da tolerância e meses acima do limite. No ano e no
     departamento entram todos os meses do ano, inclusive os que ainda não têm
@@ -816,6 +1083,13 @@ registrado. Até 10 minutos no dia não geram alerta.
 - Os filtros de **ano** e **situação** (abertas/finalizadas) ajudam a achar
   remessas antigas rapidamente.
 
+<Aviso tipo="perigo" titulo="Excluir é para sempre">
+  Excluir um registro ou uma remessa apaga as horas, os PDFs dos espelhos e,
+  na remessa, a resenha da IA. Os espelhos liberados somem do Meu perfil dos
+  funcionários. Não há lixeira nem desfazer. Se o problema é a remessa
+  errada, prefira **Transferir**.
+</Aviso>
+
 <Print src="pessoal/ponto-transferir.png" alt="Registros de ponto da remessa: na linha de Ana Beatriz Nogueira, abaixo de Editar e excluir, a lista de destino com Dezembro/2026 escolhida e os botões Transferir e cancelar; na linha de Igor Marques Fontes, o botão Transferir ainda fechado." legenda="Transferir um registro de ponto: horas e saldos vão como estão, sem recálculo." />
 
 ## Erros comuns
@@ -832,7 +1106,31 @@ registrado. Até 10 minutos no dia não geram alerta.
 - **Quem aparece pendente mesmo isento.** A isenção só tira dos pendentes quando
   cobre o mês inteiro.
 - **O saldo das remessas seguintes não mudou.** Ao salvar uma remessa antiga, escolha
-  **Recalcular**. O recálculo para na primeira remessa finalizada.
+  **Recalcular**. O recálculo para na primeira remessa finalizada. Depois de
+  um acerto do banco, os meses seguintes ao acerto também não mudam: começam do zero.
+- **“Este funcionário já tem registro de ponto nesta remessa.”** Cada pessoa tem
+  um registro por remessa: abra o existente e use **Editar**.
+- **“A remessa está finalizada — reabra a remessa para mexer nos registros.”**
+  Em **Editar remessa**, desmarque **Remessa finalizada** e informe o motivo da reabertura.
+- **“Para reabrir a remessa finalizada, informe o motivo (fica registrado).”**
+  O motivo da reabertura precisa de pelo menos 5 caracteres.
+- **“Valor inválido em "…" — use horas e minutos (ex.: 10:30).”** Os minutos
+  passam de 59 ou há letras no campo.
+- **“O arquivo deve ter no máximo 5 MB.”** O espelho anexado ao registro passa do
+  limite. Gere o PDF só do mês da pessoa.
+- **“O espelho não tem batidas no mês: informe as horas à mão, se houver.”**
+  **Apurar pelas batidas** não achou batidas no PDF (escaneado ou mês sem trabalho).
+- **“Alguém da lista já tem acerto neste mês.”** Desmarque a pessoa ou desfaça o
+  acerto anterior.
+- **“A remessa de destino está finalizada ou não existe — escolha uma remessa aberta.”**
+  Ao transferir, o destino precisa estar aberto.
+- **“O funcionário ainda vê falta num dia de atestado.”** Confira se a ausência
+  está cadastrada (atestado ou falta justificada) e se a remessa está aberta. Se o AFD foi
+  aplicado antes do cadastro, aplique de novo ou use **Recalcular pelas marcações**.
+- **“Corrigi o dia no Confluir, mas o Secullum está diferente.”** O Confluir não
+  escreve no Secullum: lance em **Correções para o Secullum** e marque **Lancei no Secullum**.
+- **“Não consigo aprovar várias justificativas de uma vez: algumas não aparecem no lote.”**
+  As que trazem horários propostos ou pedem abono são decididas uma a uma.
 
 <VejaTambem
   links={[
@@ -840,6 +1138,26 @@ registrado. Até 10 minutos no dia não geram alerta.
       titulo: "Contracheques",
       href: "/painel/ajuda/pessoal/contracheques",
       descricao: "Mesma lógica de remessas e liberação",
+    },
+    {
+      titulo: "Movimento da folha",
+      href: "/painel/ajuda/pessoal/movimento-folha",
+      descricao: "As horas pagas e os acertos que vão à contabilidade",
+    },
+    {
+      titulo: "Atestados e ASO",
+      href: "/painel/ajuda/pessoal/atestados-aso",
+      descricao: "O atestado que vira ausência e abona o dia no ponto",
+    },
+    {
+      titulo: "Faltas justificadas",
+      href: "/painel/ajuda/pessoal/faltas",
+      descricao: "A falta autorizada que abona o dia",
+    },
+    {
+      titulo: "Atribuições e SST",
+      href: "/painel/ajuda/pessoal/atribuicoes-sst",
+      descricao: "As jornadas de trabalho vinculadas a cada funcionário",
     },
   ]}
 />

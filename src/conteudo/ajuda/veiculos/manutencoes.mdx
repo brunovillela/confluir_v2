@@ -1,179 +1,226 @@
-A área de **Manutenções** guarda o prontuário de cada veículo — tudo que já foi
-feito nele — e as **preventivas programadas**, que geram os alertas de
+A área de **Manutenções** guarda o prontuário de cada veículo (tudo que já foi
+feito nele) e as **preventivas programadas**, que geram os avisos de
 manutenção próxima ou vencida.
 
-<RequerPermissao>Manutenções</RequerPermissao>
+<RequerPermissao>Veículos (ver) · Manutenções (registrar) · Gestão de veículos (programar, corrigir, excluir)</RequerPermissao>
+
+## Onde fica e quem faz o quê
+
+Veículos → cartão **Manutenções** (`/painel/veiculos/manutencoes`). Na página
+de cada veículo, o botão **Manutenções** abre o prontuário daquele carro.
+
+| Ação | Permissão em Gestão → Usuários |
+|---|---|
+| Ver a área, o prontuário e os avisos | **Veículos** (ou **Gestão de veículos**) |
+| **Registrar manutenção** | **Manutenções** (ou **Gestão de veículos**) |
+| **Preventivas programadas**: criar, editar, desativar, excluir | **Gestão de veículos** |
+| **Editar** e **Excluir** uma manutenção já registrada | **Gestão de veículos** |
+| **Enviar para manutenção** / **Concluir manutenção** | **Gestão de veículos** |
+
+<Aviso tipo="atencao" titulo="Quem lança manutenção precisa de duas permissões">
+  A caixa **Manutenções** libera o registro, mas não abre a área: a lista e a
+  página do veículo exigem **Veículos**. Dê as duas a quem só registra
+  serviços. O convite "Programar preventiva", que aparece para quem registra,
+  leva a uma tela que só a **Gestão de veículos** abre.
+</Aviso>
 
 ## Duas coisas diferentes
 
 - **O prontuário** é o que **aconteceu**: cada serviço executado, com local,
   valor, garantia e nota fiscal.
 - **As preventivas programadas** são o que **deve acontecer**: troca de óleo a
-  cada 10.000 km, revisão anual, correia dentada aos 60.000.
+  cada 10.000 km, revisão anual, correia dentada aos 60.000 km.
 
-Sem programações cadastradas, o sistema registra histórico mas **não avisa
-nada**. É a programação que produz o alerta.
+Sem programações cadastradas, o sistema guarda o histórico mas **não avisa
+nada**. É a programação que produz o aviso.
 
-## Onde o aviso aparece
+## A tela de Manutenções
 
-- **Página do veículo** — a mais aberta da frota. Preventiva **vencida** (em
-  vermelho) e **se aproximando** (em amarelo) aparecem juntas no alto, com o
-  motivo: quantos dias ou km faltam ou passaram. Fora da janela de aviso, uma
-  linha discreta mostra a **próxima preventiva** (data e/ou km). Veículo sem
-  programação mostra, para quem registra manutenções, o convite para programar.
-- **Tela inicial de Veículos** — cada preventiva vencida ou próxima entra na
-  lista de alertas, e o cartão Manutenções mostra "N vencidas · N próximas".
-- **Sino e Telegram da gestão da frota** — todo dia, às 8h, quem tem *Gestão de
-  veículos* recebe um aviso quando a preventiva **entra na janela** (se
-  aproximando) e outro quando **vence**. Cada aviso chega uma vez só; registrada
-  a manutenção, o ciclo recomeça. No Telegram, o aviso pode ser desligado em Meu
-  perfil → Avisos e Telegram ("Revisão preventiva da frota").
-
-<Print src="veiculos/veiculo-preventiva.png" alt="Página de um veículo na garagem com o aviso amarelo Manutenção preventiva se aproximando — Troca de óleo e filtros, em 10 dias — e o botão Registrar, abaixo dos avisos de seguro e de checklist." legenda="Na página do veículo: a preventiva que se aproxima, com o prazo e o atalho para registrar." />
+- No alto, **Registrar manutenção** e **Preventivas programadas** (só a gestão).
+- Um aviso vermelho lista as **preventivas vencidas**; sem nenhuma vencida, um
+  amarelo lista as que **vencem em breve**.
+- **Preventivas programadas**: a tabela com Manutenção, Veículo, Situação,
+  Próxima em (data), próximo hodômetro e Última. A situação é **vencida há N
+  dias/km**, **em N dias/km** (dentro da janela de aviso), **em dia** ou **sem
+  referência** (sem data nem km para comparar).
+- **Prontuário da frota**: as **40 manutenções mais recentes** de todos os
+  carros (Data, Veículo, Tipo, Serviço, Local, Valor). Clique para abrir. Para
+  ver todas de um carro, use o botão **Manutenções** da página do veículo.
 
 <Print src="veiculos/manutencoes.png" alt="Tela de Manutenções com o aviso de uma preventiva vencida e a tabela de preventivas programadas: Revisão dos freios vencida há 15 dias, Troca de óleo e filtros faltando 10 dias e Alinhamento e balanceamento em dia, com próxima data, próximo hodômetro e última execução." legenda="Manutenções: as preventivas da frota, vencidas primeiro, depois as mais próximas." />
 
-## Quem faz o quê
+## Onde o aviso aparece
 
-- **Registrar manutenção** exige a permissão *Manutenções* (ou *Gestão de
-  veículos*).
-- **Programar preventivas** exige *Gestão de veículos*.
-- **Ver** o prontuário e os alertas: qualquer pessoa com acesso a Veículos.
+- **Página do veículo**: preventiva **vencida** (em vermelho) e **se
+  aproximando** (em amarelo) aparecem no alto, com o motivo (quantos dias ou km
+  faltam ou passaram) e o botão **Registrar**, que já abre o formulário com a
+  programação escolhida. Fora da janela de aviso, uma linha mostra a **Próxima
+  preventiva**. Carro sem programação mostra, para quem registra manutenções, o
+  convite **Programar preventiva**.
+- **Tela inicial de Veículos**: cada preventiva vencida ou próxima entra nos
+  alertas, e o cartão Manutenções mostra "N vencidas · N próximas".
+- **Sino e Telegram da gestão da frota**: todo dia, às 8h, quem tem **Gestão de
+  veículos** recebe um aviso quando a preventiva **entra na janela** e outro
+  quando **vence**. Cada aviso chega uma vez; registrada a manutenção, o ciclo
+  recomeça. No Telegram, o aviso pode ser desligado em Meu perfil → Avisos e
+  Telegram ("Revisão preventiva da frota").
+
+<Print src="veiculos/veiculo-preventiva.png" alt="Página de um veículo na garagem com o aviso amarelo Manutenção preventiva se aproximando — Troca de óleo e filtros, em 10 dias — e o botão Registrar, abaixo dos avisos de seguro e de checklist." legenda="Na página do veículo: a preventiva que se aproxima, com o prazo e o atalho para registrar." />
 
 ## Programar uma preventiva
 
-Em Manutenções → **Preventivas programadas** → *Nova programação*.
+Em Manutenções → **Preventivas programadas** → bloco **Nova programação**.
 
-<PassoAPasso>
-  <Passo titulo="Escolha o veículo e descreva">
-    Uma programação por veículo — cada carro tem sua quilometragem e seu
-    histórico. Ex.: &quot;Troca de óleo e filtro&quot;.
-  </Passo>
-  <Passo titulo="Defina o intervalo">
-    Em <strong>dias</strong>, em <strong>quilômetros</strong>, ou nos dois. Com
-    os dois preenchidos vale <strong>o que vencer primeiro</strong> — é como o
-    manual do fabricante fala: &quot;a cada 10.000 km ou 12 meses&quot;.
-  </Passo>
-  <Passo titulo="Informe o ponto de partida">
-    <strong>Última feita em</strong> e <strong>hodômetro na última</strong>
-    servem para o primeiro ciclo. Depois que houver uma manutenção registrada
-    apontando para esta programação, o cálculo passa a usar ela.
-  </Passo>
-  <Passo titulo="Ajuste a antecedência do aviso">
-    Padrão: 15 dias e 500 km antes do vencimento.
-  </Passo>
-</PassoAPasso>
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Veículo** | Sim | Uma programação por carro: cada um tem sua quilometragem e seu histórico. |
+| **Manutenção** | Sim | Ao menos 3 caracteres. Ex.: "Troca de óleo e filtro". |
+| **A cada quantos dias** | Um dos dois | Ex.: 365. |
+| **A cada quantos km** | Um dos dois | Ex.: 10000. Com os dois, vale **o que vencer primeiro**, como no manual do fabricante. |
+| **Última feita em** | Não | Ponto de partida do primeiro ciclo. Vazio, conta a partir de hoje. |
+| **Hodômetro na última** | Não | Vazio, vale o hodômetro atual do carro. Se o carro ainda não tem km registrado, é obrigatório. |
+| **Avisar com (dias)** | Não | Antecedência do aviso. Padrão: 15. |
+| **Avisar com (km)** | Não | Padrão: 500. |
+| **Ativa** | — | Já vem marcada. |
 
-<Aviso tipo="atencao" titulo="Sem intervalo, o plano nunca vence">
-  O sistema recusa uma programação sem intervalo de dias nem de km — ela ficaria
-  para sempre &quot;em dia&quot; e viraria ruído na lista.
+Clique em **Programar**. A tela confirma "Programação criada.". Depois que
+houver uma manutenção registrada apontando para a programação, o cálculo passa
+a contar a partir dela.
+
+### Mudar, desativar ou excluir
+
+Cada programação aparece como um cartão na mesma tela ("Troca de óleo — placa",
+com o intervalo). Abra o cartão:
+
+- Mude os campos e clique em **Salvar** ("Programação atualizada.").
+- Desmarque **Ativa** e salve para **parar os avisos** sem perder nada: a
+  programação continua listada como "inativa" e o histórico fica.
+- **Excluir programação** apaga na hora, **sem pedir confirmação**. As
+  manutenções que a cumpriram continuam no prontuário, mas deixam de apontar
+  para ela.
+
+<Aviso tipo="atencao" titulo="Prefira desativar a excluir">
+  A exclusão não pede confirmação e não tem volta. Se a ideia é só parar os
+  avisos (carro vendido, serviço que não se faz mais), desmarque **Ativa**.
 </Aviso>
 
 ### De onde vem a quilometragem atual
 
-O hodômetro atual do veículo é o da **última movimentação** — a mesma que
-aparece no topo do **Histórico de uso**:
+O hodômetro atual do veículo é a **leitura mais recente** registrada para
+ele, venha de onde vier: saída, devolução, abastecimento, checklist ou
+manutenção. Vale a de dia mais novo; no mesmo dia, a de hora mais tarde. A
+lista de veículos mostra esse número na coluna **Último hodômetro**, com a
+origem e o dia.
 
-- se o veículo **voltou**, vale o km registrado na **devolução**;
-- se o veículo está **fora**, vale o km registrado na **saída**.
-
-Um km digitado errado numa movimentação antiga, num abastecimento ou num
-checklist não vale para sempre: a próxima movimentação corrige o indicador.
-Para consertar a última, a gestão da frota corrige o lançamento no Histórico
-de uso.
-
-Só o veículo que **nunca teve movimentação** usa outra regra: o maior km entre
-**abastecimentos**, **checklists** e **manutenções**. Se nada disso tem
-hodômetro, o alerta por km não tem como funcionar — só o de data.
+Um km digitado errado em qualquer desses lançamentos passa a ser o hodômetro
+atual até que outro mais recente o substitua. Para consertar, corrija o
+lançamento de origem (no Histórico de uso, no abastecimento, no checklist ou
+na manutenção). Se nenhum lançamento tem hodômetro, o aviso por km não tem
+como funcionar; só o de data.
 
 ## Registrar uma manutenção
 
-Em Manutenções → **Registrar manutenção**.
+Em Manutenções → **Registrar manutenção**, ou na página aberta pelo botão **Manutenções** do
+veículo (o carro já vem escolhido), ou no **Registrar** do aviso de preventiva
+(carro, tipo e programação já vêm escolhidos). Um apontamento do checklist
+também abre este formulário, e a manutenção sai ligada a ele.
 
-<PassoAPasso>
-  <Passo titulo="Tipo">
-    <strong>Preventiva</strong> é a programada, que evita a quebra.
-    <strong>Corretiva</strong> é o conserto, quando o problema já aconteceu.
-  </Passo>
-  <Passo titulo="Cumpre qual programação?">
-    Só aparece nas preventivas. Apontar a programação <strong>zera o contador
-    dela</strong> — é assim que o próximo vencimento é recalculado. Manutenção
-    avulsa é só deixar em branco.
-  </Passo>
-  <Passo titulo="Compra do serviço">
-    Se o serviço foi pago por uma compra em Aquisição, escolha-a primeiro: a
-    <strong>oficina</strong> (o fornecedor da compra), o <strong>valor</strong>
-    e a <strong>nota fiscal</strong> vêm de lá, e o formulário deixa de pedi-los.
-    A data e o que foi feito chegam preenchidos com os da compra — complemente o
-    que for do veículo (a data do serviço pode ser outra). Se a compra cobre
-    mais de um veículo ou serviço, informe em "Parte deste veículo" só o valor
-    deste; vazio vale o da compra. A nota se anexa na própria compra.
-  </Passo>
-  <Passo titulo="Sem compra: local, valor e nota">
-    O <strong>local</strong> é um fornecedor já cadastrado em Aquisição. Se a
-    oficina ainda não estiver lá, cadastre primeiro em Aquisição → Fornecedores.
-    Anexe o arquivo da nota (PDF ou imagem, até 5 MB) e o número.
-  </Passo>
-  <Passo titulo="Garantia">
-    Em meses, em quilômetros, ou nos dois. Contam a partir desta manutenção.
-  </Passo>
-</PassoAPasso>
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Veículo** | Sim | Só a frota ativa. |
+| **Tipo** | Sim | **Preventiva** (programada, evita a quebra) ou **Corretiva** (conserto, o problema já aconteceu). |
+| **Compra do serviço** | Não | Uma compra de Aquisição. Aparecem as 60 compras mais recentes já feitas. "Nenhuma — registrar oficina, valor e nota aqui" deixa os campos abaixo. |
+| **Cumpre qual programação?** | Não | Só nas preventivas de carro com programação. Apontar **zera o contador** dela. "Nenhuma / avulsa" deixa o contador como está. |
+| **O que foi feito** | Sim | Ao menos 5 caracteres. |
+| **Data** | Sim | Não pode estar no futuro. |
+| **Hodômetro (km)** | Às vezes | Obrigatório quando a programação apontada conta por km. Sem ele, a garantia em km não é calculada. |
+| **Valor (R$)** | Não | Com compra, o campo vira **Parte deste veículo (R$)**: vazio vale o que sobrou da compra. |
+| **Local (oficina)** | Não | Um fornecedor de Aquisição. Some quando há compra. |
+| **Nota fiscal (número)** e **Arquivo da nota fiscal** | Não | PDF, JPG, PNG ou WebP, até 5 MB. Somem quando há compra: a nota fica na compra. |
+| **Garantia (meses)** e **Garantia (km)** | Não | Contam a partir desta manutenção. |
+| **Observações** | Não | |
+
+Clique em **Registrar manutenção**. A tela abre a página da manutenção.
+
+**Com compra.** A oficina (o fornecedor da compra), o valor e a nota vêm de lá,
+e o cartão "Da compra …" mostra os três, com o link **Abrir a compra**. A data
+e o que foi feito chegam preenchidos com os da compra; ajuste o que for do
+veículo. Se a compra cobre vários carros ou serviços, informe em **Parte deste
+veículo (R$)** só o valor deste: as partes somadas não podem passar do valor da
+compra.
 
 ### Por que a garantia importa
 
-É o campo que responde a uma pergunta que costuma ficar sem resposta: *esse
-conserto já não tinha sido feito?*
-
-Preenchida a garantia, o sistema marca o serviço como **em garantia** enquanto
-ela vale, e mostra isso na página da manutenção. Quando o mesmo problema volta,
-dá para conferir em segundos se a oficina ainda deve cobrir — antes de pagar de
-novo.
+Com a garantia preenchida, a página da manutenção mostra "Serviço **ainda em
+garantia** até…" enquanto ela vale, e o cartão **Garantia** diz se está
+"Vigente." ou "Já expirou.". Quando o mesmo problema volta, dá para conferir em
+segundos se a oficina ainda deve cobrir, antes de pagar de novo.
 
 ## Corrigir ou excluir
 
-Manutenção lançada errado — km, valor, data, plano ou compra — se corrige na
-página dela: a gestão da frota tem os botões **Editar** e **Excluir**. Se a
-manutenção cumpre uma preventiva programada, a contagem é refeita com os dados
-novos; excluída, a preventiva volta a contar da realização anterior.
+Na página da manutenção, a gestão da frota tem os botões **Editar** e
+**Excluir**.
 
-<Aviso tipo="atencao">
-  Excluir não se desfaz. Para acertar um número, prefira **Editar**.
+- **Editar** abre o mesmo formulário, com **Salvar alterações**. Se a manutenção
+  cumpre uma preventiva, a contagem é refeita com os dados novos. Enviar outro
+  arquivo de nota substitui o anterior.
+- **Excluir** pede confirmação e tira a manutenção do prontuário. Se ela cumpria
+  uma preventiva, a contagem volta à realização anterior.
+
+<Aviso tipo="perigo" titulo="Excluir não se desfaz">
+  Para acertar um número (km, valor, data), prefira **Editar**.
 </Aviso>
-## O prontuário do veículo
 
-Na página de cada veículo, o botão **Manutenções** abre o **prontuário** dele,
-com o histórico completo — data, tipo, serviço, local, hodômetro e valor —, as
-preventivas programadas e o alerta do que está vencendo. É a ficha de vida
-daquele carro. É nessa tela que o gestor **envia o veículo para manutenção**
-(ele deixa de sair da garagem) e depois **conclui a manutenção**.
+## O prontuário do veículo e "Em manutenção"
 
-Logo acima, o **alerta** aparece quando há preventiva vencida ou se
-aproximando. Ele diz **por qual critério** está vencendo — data ou
-quilometragem —, porque a ação é diferente: prazo se resolve agendando,
-quilometragem depende de quanto o carro ainda vai rodar até lá.
+Na página aberta pelo botão **Manutenções** do veículo ficam o histórico completo (data, tipo,
+serviço, local, hodômetro e valor), as preventivas daquele carro e o aviso do
+que está vencendo, dizendo **por qual critério** vence: prazo se resolve
+agendando; quilometragem depende de quanto o carro ainda vai rodar.
+
+É ali que a gestão usa **Enviar para manutenção**: o carro passa a "em
+manutenção" e não sai da garagem. Quando ele voltar, clique em **Concluir
+manutenção**.
+
+<Aviso tipo="atencao" titulo="Registrar o serviço não libera o carro">
+  Os dois botões não pedem confirmação e são independentes do prontuário:
+  registrar a manutenção **não** tira o carro de "em manutenção". Depois do
+  conserto, clique em **Concluir manutenção**, senão o carro continua preso na
+  garagem.
+</Aviso>
 
 ## Erros comuns
 
-- **"Cadastrei a programação mas nenhum alerta apareceu."** Falta o ponto de
-  partida: sem *última feita em* nem *hodômetro na última*, e sem nenhuma
-  manutenção apontando para ela, o sistema não tem de onde contar.
-- **"O alerta por quilometragem não dispara."** Confira o km da última
-  movimentação no Histórico de uso — é ele que conta. Veículo sem nenhuma
-  movimentação precisa de hodômetro nos abastecimentos, nos checklists ou na
-  própria manutenção.
-- **"O hodômetro do veículo está errado."** O valor vem da última movimentação:
-  a gestão da frota corrige esse lançamento no **Histórico de uso** (lápis na
-  linha).
+- **"Não vejo a área Manutenções, mas tenho a permissão Manutenções."** Falta
+  também **Veículos**.
+- **"Não vejo o botão Registrar manutenção."** Falta **Manutenções** (ou
+  **Gestão de veículos**).
+- **"Só a gestão da frota corrige uma manutenção já registrada."** Editar e
+  excluir são da **Gestão de veículos**.
+- **"Informe o intervalo em dias, em quilômetros, ou os dois — sem intervalo o
+  plano nunca vence."** Preencha pelo menos um intervalo.
+- **"Informe o hodômetro na última realização: o carro ainda não tem km
+  registrado para servir de partida."** O carro não tem nenhum km no sistema:
+  digite o **Hodômetro na última**.
+- **"Informe o hodômetro: a programação conta a próxima revisão a partir do km
+  desta."** A programação apontada é por km: preencha o **Hodômetro (km)**.
+- **"A data da manutenção não pode estar no futuro."** Registre depois do
+  serviço feito.
+- **"Esta compra já foi lançada por inteiro em outras manutenções (…). Informe
+  a parte deste veículo."** ou **"A parte deste veículo passa do que sobrou da
+  compra: …"** A compra já foi dividida entre outros carros: confira as partes.
+- **"A nota fiscal deve ter no máximo 5 MB."** / **"A nota fiscal deve ser PDF,
+  JPG, PNG ou WebP."** Reduza ou converta o arquivo.
+- **"O aviso por quilometragem não dispara."** Confira o km da última
+  movimentação no Histórico de uso. Carro sem movimentação precisa de
+  hodômetro nos abastecimentos, nos checklists ou na própria manutenção.
+- **"Registrei a preventiva e ela continua vencida."** Você deixou **Cumpre qual
+  programação?** em "Nenhuma / avulsa". Use **Editar** e aponte a programação.
 - **"A oficina não aparece na busca do local."** Ela precisa estar cadastrada
-  como fornecedor, em Aquisição → Fornecedores.
-- **"Registrei a preventiva e ela continua vencida."** Você deixou o campo
-  *Cumpre qual programação?* em branco. Sem apontar, o contador da programação
-  não é zerado.
-- **"Não vejo o botão Registrar manutenção."** Falta a permissão *Manutenções*.
+  em Aquisição → Fornecedores.
 - **"Quero que a manutenção gere a compra."** O vínculo é no sentido inverso:
-  você aponta uma compra já existente. Criar a compra a partir da
-  manutenção duplicaria o fluxo de aquisição, que tem alçada e cotação
-  próprias.
+  você aponta uma compra já existente. A compra tem alçada e cotação próprias,
+  em Aquisição.
 
 <VejaTambem
   links={[

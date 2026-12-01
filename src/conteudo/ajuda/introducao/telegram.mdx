@@ -26,7 +26,21 @@ mensagens do bot chamam esse lugar de "Meu perfil → Telegram": é o mesmo cart
   </Passo>
 </PassoAPasso>
 
-O mesmo cartão tem **Trocar telefone** e **Desvincular**.
+O mesmo cartão tem **Trocar telefone** e **Desvincular**. **Desvincular** corta
+a ligação na hora ("Telegram desvinculado."): o bot para de responder e de
+mandar avisos, mas as suas escolhas de avisos ficam guardadas para quando você
+vincular de novo.
+
+Mensagens que podem aparecer ao confirmar o telefone:
+
+| Mensagem | O que fazer |
+|---|---|
+| "Telefone inválido. Informe com DDD (ex.: 21 99999-9999)." | Digite o número com o DDD |
+| "Vincule o Telegram antes de confirmar o telefone." | Faça o passo 1 primeiro |
+| "Não consegui enviar o código pelo Telegram. Confira o vínculo e tente de novo." | Abra a conversa com o bot; se ela foi apagada ou bloqueada, desvincule e vincule de novo |
+| "Código incorreto." | Confira o código na conversa com o bot |
+| "Código expirado. Solicite um novo." | Passaram os 10 minutos: clique em **Enviar código** de novo |
+| "Nenhuma confirmação pendente. Solicite um novo código." | Clique em **Enviar código** antes de **Confirmar** |
 
 Vincular não liga os avisos. Para recebê-los no Telegram, marque cada tipo na
 coluna **Telegram** da mesma página e clique em **Salvar preferências**. Veja

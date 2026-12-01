@@ -1,104 +1,287 @@
-As **ajudas institucionais** são apoios da entidade a organizações apoiadas —
-uma relação com a mesma estrutura de um contrato (valor, vigência, ordens de
-pagamento), mas que é ajuda, não compra.
+As **ajudas institucionais** são apoios da entidade a outras organizações. Cada
+ajuda tem objeto, valor, vigência e gera ordens de pagamento, como um contrato,
+mas é apoio, não compra.
 
-<RequerPermissao>Ajudas institucionais</RequerPermissao> para consultar; <RequerPermissao>Ajudas institucionais — editar</RequerPermissao> para cadastrar e gerar ordens
+<RequerPermissao>Ajudas institucionais</RequerPermissao> para consultar; <RequerPermissao>Ajudas institucionais — editar</RequerPermissao> para cadastrar, editar, gerar ordens, anexar notas e mexer nas entidades apoiadas
 
-## Ajuda não é compra
+## Onde fica
+
+- **Institucional → Ajudas institucionais**: a lista das ajudas, com os botões
+  **Entidades apoiadas** e **Nova ajuda**.
+- **Institucional → Ajudas institucionais → Entidades apoiadas**: o cadastro das
+  organizações que recebem ajuda.
+- Clique no **código** de uma ajuda para abrir a página dela: dados, aditivos,
+  geração de ordens e a lista de ordens.
+
+Quem só tem **Ajudas institucionais** vê tudo, mas não vê os botões **Nova ajuda**,
+**Editar**, **Excluir**, **Adicionar aditivo**, **Gerar ordens de pagamento** nem
+**Anexar nota**.
 
 <Aviso tipo="nota" titulo="Por que fica no Institucional">
-  Como se trata de apoio, e não de aquisição, as ajudas ficam aqui — não no
+  Como se trata de apoio, e não de aquisição, as ajudas ficam aqui, e não no
   módulo Aquisição. O tipo “apoio institucional” não é um campo que se marca: ele
-  é definido pelo lugar onde a ajuda é criada.
+  é definido pelo lugar onde a ajuda é criada. Uma ajuda nunca aparece na lista de
+  contratos, e um contrato nunca aparece aqui.
 </Aviso>
 
-## Entidades apoiadas
-
-A organização beneficiária vem do cadastro de **entidades apoiadas**, com a mesma
-lógica dos fornecedores (dados, endereços e dados bancários). A busca da ajuda
-também mostra os **fornecedores comuns**, com a etiqueta *Fornecedor*. Ao salvar a
-ajuda, o fornecedor escolhido passa a constar também como entidade apoiada.
-
-A busca ignora acentos e espaços repetidos e aceita as palavras em qualquer ordem
-("samba santo antônio" acha "SAMBA PRAÇA SANTO ANTONIO"). Em **Nova entidade**,
-se o CNPJ/CPF já tem cadastro no Confluir (de fornecedor ou de entidade), nenhum
-outro é criado: o cadastro existente passa a valer como entidade apoiada e é ele
-que se abre, com o aviso.
-
-As contas bancárias da entidade apoiada funcionam como as do fornecedor (ver
-[Fornecedores](/painel/ajuda/compras/fornecedores)):
-
-- a chave Pix vai com o **Tipo da chave Pix** (CNPJ / CPF, Telefone, E-mail ou
-  Chave aleatória), conferido ao salvar;
-- conta já usada em ordens de pagamento não pode ser excluída (a mensagem lista
-  as ordens), a não ser que seja **duplicada** de outra conta da mesma entidade
-  (mesma chave Pix, ou mesma agência e conta): nesse caso as ordens passam para
-  a outra conta e a duplicada sai;
-- conta que não se usa mais pode ser **arquivada**: sai das escolhas de
-  pagamento, as ordens que já a usam continuam com ela, e as arquivadas ficam em
-  **Contas arquivadas**, com **Desarquivar**.
+## O roteiro completo
 
 <PassoAPasso>
-  <Passo titulo="Cadastre a entidade">
-    Em **Entidades apoiadas**, use **Nova entidade**. Se a organização já é
-    fornecedora, este passo não é necessário.
+  <Passo titulo="Cadastre a entidade apoiada (se ainda não existe)">
+    Em **Entidades apoiadas**, clique em **Nova entidade**, preencha os dados
+    básicos e clique em **Cadastrar entidade apoiada**. Depois, na página dela,
+    acrescente a conta bancária ou a chave Pix. Se a organização já é fornecedora
+    da entidade, pule este passo: ela aparece na busca da ajuda.
   </Passo>
   <Passo titulo="Registre a ajuda">
-    Em **Nova ajuda**, informe o **Objeto** (obrigatório), a **Entidade apoiada**, o
-    **Valor**, a vigência, o **Departamento**, o **Centro de custo**, o **Responsável
-    (gestor)** e o arquivo (PDF, até 5 MB). O **centro de custo** só se habilita
-    depois do **departamento** e mostra apenas os centros desse departamento. Clique
-    em **Cadastrar ajuda**.
+    Em **Nova ajuda**, preencha o formulário (veja os campos abaixo) e clique em
+    **Cadastrar ajuda**. A página da ajuda abre com o aviso “Alteração salva.”.
   </Passo>
-  <Passo titulo="Gere as ordens">
+  <Passo titulo="Gere as ordens de pagamento">
     As ordens não saem sozinhas. Na página da ajuda, abra **Gerar ordens de
-    pagamento** e informe a **Periodicidade** (mensal, anual ou única), o **Valor por
-    parcela**, o **Primeiro vencimento**, as **Parcelas** e a **Forma de pagamento**
-    (obrigatória). As ordens nascem **Em autorização** e passam pela alçada do
-    Financeiro. Vencimentos que já têm ordem são pulados: dá para gerar de novo sem
-    duplicar (a ordem cancelada não conta). O primeiro vencimento vem sugerido a
-    partir da última parcela lançada, nunca no passado.
+    pagamento**, informe periodicidade, valor, vencimentos e forma, e clique em
+    **Gerar ordens**.
   </Passo>
-  <Passo titulo="Anexe as notas">
-    Na lista de ordens da ajuda, a coluna **Nota** mostra **Anexada** quando a
-    ordem já tem a nota (o link abre a ordem). Quando falta, **Anexar nota** recebe
-    o arquivo (PDF ou imagem), também para a ordem já paga. A nota vai para a ordem
-    no Financeiro, o envio entra no histórico dela e a situação não muda. Para
-    trocar uma nota já anexada, use a tela da ordem no Financeiro.
+  <Passo titulo="Anexe as notas ou recibos">
+    Conforme a entidade manda o comprovante de cada parcela, use **Anexar nota**
+    na linha da ordem.
+  </Passo>
+  <Passo titulo="Acompanhe">
+    O Financeiro autoriza (quando é o caso) e paga. A página da ajuda mostra o
+    **Previsto**, o **Pago** e o **Em aberto**.
   </Passo>
 </PassoAPasso>
 
-<Print src="institucional/ajuda-nova.png" alt="Formulário Nova ajuda institucional: objeto, entidade apoiada, valor, vigência, o departamento Administrativo escolhido e o centro de custo 1.1 - Despesas Administrativas, o único desse departamento." legenda="O centro de custo só lista os do departamento escolhido." />
+## Entidades apoiadas
 
-<Aviso tipo="atencao" titulo="Excluir entidade apoiada">
-  Uma entidade só pode ser excluída se **não houver ajuda cadastrada** para ela.
-  Com ajuda registrada, o cadastro fica.
+A organização beneficiária vem do cadastro de **entidades apoiadas**. É o mesmo
+cadastro de empresas usado pelos fornecedores (dados, endereços e dados
+bancários), com uma marca de “entidade apoiada”.
+
+### A lista
+
+A lista mostra **Nome**, **Razão social**, **CNPJ/CPF**, **Tipo** (Pessoa jurídica
+ou Pessoa física) e **Situação** (**Ativa** ou **Bloqueada**). A busca aceita
+**Nome, razão social ou CNPJ/CPF**. Ela ignora acentos e espaços repetidos e aceita
+as palavras em qualquer ordem: "samba santo antônio" acha "SAMBA PRAÇA SANTO
+ANTONIO". Pelo CNPJ/CPF, bastam 3 dígitos seguidos. A lista não mostra as entidades
+**inativas**.
+
+### Cadastrar uma entidade
+
+| Campo | O que é | Obrigatório |
+|---|---|---|
+| **Nome fantasia** | Como a entidade é conhecida | Um dos dois nomes |
+| **Razão social** | Razão social ou nome completo | Um dos dois nomes |
+| **CNPJ/CPF (só números)** | 14 dígitos (CNPJ) ou 11 (CPF). Pode ficar em branco | Não |
+| **Pessoa jurídica** | Ligado para CNPJ; desligado para pessoa física | Não |
+| **Bloqueada para ajuda** | Impede que a entidade seja escolhida numa ajuda | Não |
+
+Ao salvar, a página da entidade abre. Endereços e dados bancários se acrescentam
+nela, nos cartões **Endereços** e **Dados bancários** (botão **Adicionar** de cada
+cartão).
+
+<Aviso tipo="nota" titulo="CNPJ/CPF que já existe não duplica">
+  Se o CNPJ/CPF já tem cadastro no Confluir, de fornecedor ou de entidade, nenhum
+  outro é criado. O cadastro existente passa a valer como entidade apoiada, e é ele
+  que se abre, com o aviso “Este CNPJ/CPF já tinha cadastro no Confluir — é este.”.
+  Os dados que você digitou não substituem os do cadastro antigo: confira e use
+  **Editar** se precisar.
 </Aviso>
 
-## Acompanhar e alterar
+### Endereços
+
+Em **Endereços → Adicionar**, preencha **Identificação** (ex.: Matriz), **CEP** (só
+números; o endereço é buscado sozinho), **Número**, **Logradouro**, **Complemento**,
+**Bairro**, **Cidade** e **UF**, e clique em **Adicionar endereço**. Cada endereço
+tem **Editar** e **Excluir** (pede confirmação).
+
+### Dados bancários
+
+Em **Dados bancários → Adicionar**, informe **Banco**, **Código**, **Agência**,
+**Conta**, **Tipo de conta** (Conta corrente, Conta poupança ou Conta salário),
+**Chave Pix** com o **Tipo da chave Pix** (CNPJ / CPF, Telefone, E-mail ou Chave
+aleatória), **Favorecido** e **CPF/CNPJ do titular**. Clique em **Adicionar conta**.
+É preciso informar uma chave Pix ou banco e conta: sem nenhum dos dois, a tela
+responde “Informe uma chave Pix ou banco + conta.”. As contas funcionam como as do
+fornecedor (ver [Fornecedores](/painel/ajuda/compras/fornecedores)):
+
+- conta já usada em ordens de pagamento não pode ser excluída (a mensagem lista
+  as ordens), a não ser que seja **duplicada** de outra conta da mesma entidade
+  (mesma chave Pix, ou mesma agência e conta). Nesse caso, as ordens passam para a
+  outra conta, a duplicada sai, e o aviso diz quantas ordens mudaram;
+- conta que não se usa mais pode ser **arquivada** (pede confirmação): sai das
+  escolhas de pagamento, e as ordens que já a usam continuam com ela. As arquivadas
+  ficam em **Contas arquivadas**, com **Desarquivar**.
+
+### Bloquear, inativar e excluir
+
+| Ação | Onde | O que faz | Volta? |
+|---|---|---|---|
+| **Bloqueada para ajuda** | **Editar** nos Dados básicos | A entidade continua na lista, com o selo **Bloqueada para ajuda**, e aparece na busca da ajuda marcada “Bloqueado”, sem poder ser escolhida | Sim: desligue a chave e salve |
+| **Inativar** | Botão no topo da página da entidade (pede confirmação) | A entidade some da lista de entidades e da busca da ajuda. Ganha o selo **Inativa**, com a data. As ajudas e ordens que já existem não mudam | Sim: **Reativar**, no mesmo lugar |
+| **Excluir** | Botão no topo (pede confirmação) | Apaga o cadastro, com endereços e contas | Não |
+
+<Aviso tipo="atencao" titulo="O bloqueio vale também em Compras">
+  A entidade apoiada e o fornecedor são o mesmo cadastro. Se a organização também
+  é fornecedora, a chave **Bloqueada para ajuda** é a mesma que o módulo Aquisição
+  chama de **Bloqueado para fornecimento**: bloquear aqui bloqueia lá também.
+</Aviso>
+
+<Aviso tipo="perigo" titulo="Excluir entidade apoiada">
+  Só é possível excluir uma entidade **sem ajuda cadastrada** e sem nenhum outro
+  registro ligado (ordens de pagamento, compras, contratos). Com histórico, use
+  **Inativar**. A exclusão apaga junto os endereços e as contas e não tem volta.
+</Aviso>
+
+Na página da entidade ficam também os cartões **Ajudas** (todas as ajudas dela,
+com o selo **Vigente** ou **Encerrada**) e **Ordens de pagamento** (todas as ordens
+em que ela é a favorecida, de qualquer origem).
+
+## Registrar a ajuda
+
+Em **Ajudas institucionais → Nova ajuda**:
+
+| Campo | O que é | Obrigatório |
+|---|---|---|
+| **Objeto do contrato** | O que é a ajuda (ex.: “Apoio ao torneio de futebol da associação”) | Sim |
+| **Entidade apoiada** | Quem recebe. A busca mostra primeiro as entidades apoiadas e depois os fornecedores comuns, com a etiqueta *Fornecedor* | Não para salvar; sim para gerar ordens |
+| **Valor (R$)** | Valor da ajuda, no formato 3.500,00. Veja abaixo como ele influi na autorização | Não |
+| **Início da vigência** / **Término da vigência** | Datas da ajuda. Sem término, ela fica “sem termo” | Não |
+| **Departamento** | Departamento que responde pela ajuda | Não |
+| **Centro de custo** | Só se habilita depois do departamento e lista só os centros dele. As ordens herdam esse centro | Não |
+| **Responsável (gestor)** | Vem preenchido com você | Não |
+| **Tipo (pode combinar)** | **Aditivo** (complementa outra ajuda) e **Sob demanda** (valor variável) | Não |
+| **Arquivo do contrato (PDF, até 3,8 MB)** | O termo da ajuda, só em PDF | Não |
+
+Clique em **Cadastrar ajuda**. A ajuda ganha um **código** automático.
+
+<Print src="institucional/ajuda-nova.png" alt="Formulário Nova ajuda institucional: objeto, entidade apoiada, valor, vigência, o departamento Administrativo escolhido e o centro de custo 1.1 - Despesas Administrativas, o único desse departamento." legenda="O centro de custo só lista os do departamento escolhido." />
+
+Ao salvar uma ajuda em favor de um **fornecedor comum**, ele passa a constar também
+em **Entidades apoiadas**.
+
+### Aditivos
+
+Na página da ajuda, **Adicionar aditivo** abre o mesmo formulário (“Novo aditivo de
+ajuda”), já ligado à ajuda principal e com **Aditivo** marcado. O aditivo é uma
+ajuda própria, com código, valor, vigência e ordens próprias. Ele aparece no cartão
+**Aditivos** da principal, e a página dele mostra “Aditivo da ajuda …” com o link de
+volta.
+
+## Gerar as ordens de pagamento
+
+Na página da ajuda, abra **Gerar ordens de pagamento**. Se a ajuda não tem entidade,
+o cartão mostra “Defina o entidade apoiada para gerar ordens de pagamento”: use
+**Editar** primeiro.
+
+| Campo | O que é |
+|---|---|
+| **Periodicidade** | **Mensal**, **Anual** ou **Única** (um pagamento só) |
+| **Valor por parcela** | Vem com o valor da ajuda. Troque se a ajuda é paga em parcelas |
+| **Primeiro vencimento** | Sugerido a partir da última parcela lançada, nunca no passado. A tela avisa quando a data fica no passado ou cai antes da última parcela |
+| **Parcelas** | Sugerida para cobrir a vigência. De 1 a 120. Em **Única**, fica 1 |
+| **Forma de pagamento \*** | **Boleto**, **Pix (chave do fornecedor)**, **Pix — código copia e cola / QR Code**, **TED (conta do fornecedor)** ou **Dinheiro (caixa)** |
+
+Cada forma pede o “para onde”:
+
+- **Pix** ou **TED**: escolha uma chave ou conta da entidade, ou **Informar outra
+  chave…** / **Informar outra conta…**;
+- **Pix — código copia e cola**: cole o código (começa com 000201);
+- **Dinheiro**: escolha a **conta de caixa** aberta de onde sairá o dinheiro;
+- **Boleto**: anexe um arquivo por parcela (PDF ou imagem). Eles vão na ordem dos
+  vencimentos, pelo nome do arquivo: o 1º arquivo para a 1ª parcela. Juntos, não
+  podem passar de 3,8 MB.
+
+Clique em **Gerar ordens**. O aviso diz quantas ordens foram geradas e quantos
+vencimentos foram pulados.
+
+<Aviso tipo="nota" titulo="Em que situação as ordens nascem">
+  A ordem passa pela autorização do Financeiro (**Em autorização**), com uma
+  exceção: quando o **Valor por parcela** é igual ao **Valor** da ajuda e a ajuda
+  não está marcada **Sob demanda**, a parcela é tida como já aprovada no termo e
+  nasce **A pagar**, com a autorização dispensada e o motivo registrado na ordem.
+  Para que cada parcela passe pela alçada, deixe o **Valor** da ajuda como o total
+  (diferente da parcela) ou marque **Sob demanda**.
+</Aviso>
+
+Rodar de novo não duplica: nas periodicidades mensal e anual, os vencimentos que já
+têm ordem são pulados (a ordem cancelada não conta, e o vencimento dela pode ser
+gerado outra vez). A periodicidade **Única** sempre cria uma ordem nova.
+
+<Aviso tipo="atencao" titulo="Gerar ordens cria despesa no Financeiro">
+  As ordens vão direto para a lista de ordens de pagamento. Confira valor,
+  vencimento e forma antes de clicar. Para desfazer, a ordem é cancelada no
+  Financeiro ([Ordens de pagamento](/painel/ajuda/financeiro/ordens)): não há
+  exclusão de ordem pela página da ajuda.
+</Aviso>
+
+## Anexar as notas
+
+Na lista **Ordens de pagamento** da ajuda, a coluna **Nota** mostra:
+
+- **Anexada**: a ordem já tem a nota (o link abre a ordem);
+- **Anexar nota**: falta a nota. Escolha o arquivo (PDF ou imagem) e envie. Vale
+  também para a ordem já paga;
+- **—**: a ordem não aceita nota por aqui (cancelada, por exemplo).
+
+A nota vai para a ordem no Financeiro, o envio entra no histórico dela e a situação
+não muda. Para **trocar** uma nota já anexada, use a tela da ordem no Financeiro.
+
+## Acompanhar, editar e excluir
 
 A lista tem os quadros **Vigentes**, **Vencendo (≤30 dias)**, **Vencidas** e **Sem
-termo definido**, que filtram com um clique. Na página da ajuda ficam as ordens
-geradas e o botão **Adicionar aditivo**, que cria um aditivo ligado à ajuda
-principal. O botão de excluir tira a ajuda das listagens, depois de uma confirmação.
+termo definido**, que filtram com um clique. A busca aceita **Código, objeto ou
+entidade**, e o filtro de situação tem também **Finalizados** e **Todos**. A coluna
+**PDF** mostra se o termo foi anexado.
+
+| Situação | Quando |
+|---|---|
+| Vigente | Término depois dos próximos 30 dias |
+| Vencendo | Término nos próximos 30 dias |
+| Vencida | Término já passou |
+| Sem termo | Sem data de término |
+
+Na página da ajuda:
+
+- **Editar** (no cartão Dados da ajuda) reabre o formulário. Enviar um PDF novo
+  substitui o atual. A edição **não mexe nas ordens já geradas**: valor, vencimento,
+  centro de custo e favorecido delas ficam como estavam. Para corrigir uma ordem,
+  use a tela dela no Financeiro;
+- **Excluir** (no topo, pede confirmação: “Excluir esta ajuda? Ela sai das
+  listagens.”) tira a ajuda das listas. As ordens já geradas continuam no
+  Financeiro. Não há como desfazer pela tela.
 
 <Print src="institucional/ajudas.png" alt="Lista de ajudas institucionais com resumo por situação e o botão de entidades apoiadas." legenda="Ajudas institucionais e o cadastro de entidades apoiadas." />
 
 ## Erros comuns
 
-- **"Esta entidade tem N ajuda(s) cadastrada(s), não pode ser excluída."** O cadastro
-  permanece enquanto houver ajuda.
+- **"Esta entidade tem N ajuda(s) cadastrada(s) — não pode ser excluída."** O
+  cadastro fica enquanto houver ajuda. Use **Inativar**.
+- **"Este fornecedor tem registros vinculados — inative o cadastro em vez de
+  excluir."** A entidade tem ordens, compras ou contratos. Use **Inativar**.
 - **"A ajuda não gerou as parcelas."** As ordens não nascem com a ajuda: use **Gerar
   ordens de pagamento**, na página dela.
+- **"Não acho a entidade na busca da ajuda."** Ela pode estar **inativa** (some da
+  busca e da lista) ou **bloqueada para ajuda** (aparece marcada “Bloqueado” e não
+  se escolhe). Se não tem cadastro, crie em **Nova entidade**.
 - **"Um fornecedor virou entidade apoiada."** É o esperado: acontece ao salvar uma
   ajuda em favor dele.
+- **"As ordens nasceram A pagar, sem passar pela autorização."** O valor da parcela
+  é igual ao valor da ajuda e ela não é **Sob demanda**. Veja o aviso “Em que
+  situação as ordens nascem”.
+- **"Escolha o departamento antes do centro de custo."** / **"O centro de custo
+  escolhido não é do departamento informado."** Escolha antes o **departamento**: a
+  lista mostra só os centros dele. Se aparecer “Nenhum centro neste departamento”,
+  o departamento ainda não tem centro de custo vinculado.
+- **"O PDF deve ter no máximo 3,8 MB."** Reduza o arquivo (por exemplo, imprimindo
+  em PDF de novo) e envie outra vez.
+- **"Anexe N boletos, um por parcela — vieram M."** Com boleto, cada parcela nova
+  precisa do seu arquivo. Gere menos parcelas agora e o resto depois.
 - **"Não aparece o botão Nova ajuda."** Cadastrar exige **Ajudas institucionais —
   editar**.
-- **"O centro de custo está desabilitado."** Escolha antes o **departamento**:
-  a lista mostra só os centros dele. Se aparecer "Nenhum centro neste
-  departamento", o departamento ainda não tem centro de custo vinculado.
 - **"Registrei um apoio em Aquisição por engano."** Apoio a organização é **ajuda
-  institucional**, não compra — registre por aqui.
+  institucional**, não compra: registre por aqui.
 
 <VejaTambem
   links={[
@@ -106,6 +289,11 @@ principal. O botão de excluir tira a ajuda das listagens, depois de uma confirm
       titulo: "Contratos",
       href: "/painel/ajuda/compras/contratos",
       descricao: "Mesma estrutura, no contexto de compras",
+    },
+    {
+      titulo: "Fornecedores",
+      href: "/painel/ajuda/compras/fornecedores",
+      descricao: "O mesmo cadastro de empresas, com contas e Pix",
     },
     {
       titulo: "Ordens de pagamento",

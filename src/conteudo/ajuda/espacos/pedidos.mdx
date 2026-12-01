@@ -1,128 +1,230 @@
-Depois que o pedido chega, a equipe assume e leva pela esteira. Cada pedido
-passa só pelos passos que o **seu espaço** exige.
+Depois que o pedido chega, a equipe assume e leva pela esteira: visita técnica,
+autorização, custeio, termo e confirmação. Cada pedido passa só pelos passos
+que o **seu espaço** exige.
 
 <RequerPermissao>Cessão de espaços</RequerPermissao>
 
-A permissão **Cessão de espaços** vê os pedidos e registra um novo. Para operar a
-esteira é preciso **Cessão — cadastrar espaço e agenda**, e para autorizar, **Cessão —
-autorizar (avaliação política)**.
+## Onde fica e quem faz o quê
 
-Em **Pedidos de uso** fica a fila, que filtra por situação e por espaço. Cada pedido
-passa só pelos passos que o **seu espaço** exige: espaço com visita dispensada não abre
-o passo de visita, espaço sem autorização vai direto ao custeio.
+**Cessão de espaços → Pedidos de uso**. A caixa de entrada do painel também
+mostra o item **Pedidos de espaço em análise** (pedidos na fila ou em análise),
+que leva à mesma lista. Cada pedido novo que chega avisa no sino quem tem
+**Cessão de espaços** ou **Cessão — cadastrar espaço e agenda**.
+
+| Permissão | O que faz no pedido |
+|---|---|
+| **Cessão de espaços** | vê a fila e o pedido e usa **Registrar pedido**. Não opera a esteira. |
+| **Cessão — cadastrar espaço e agenda** | assume, agenda e registra a visita, lança o custeio, gera e envia o termo, confirma, recusa e cancela. |
+| **Cessão — autorizar (avaliação política)** | **Autorizar** ou **Negar**. Precisa **também** de **Cessão de espaços** para abrir a fila e o pedido. |
+
+<Aviso tipo="atencao" titulo="Quem autoriza precisa de duas permissões">
+  O menu mostra a fila a quem tem só **Cessão — autorizar**, mas a página
+  recusa o acesso. Dê a quem autoriza também **Cessão de espaços**, em
+  Gestão → Usuários.
+</Aviso>
+
+## A fila
+
+A lista mostra **Nº**, **Solicitante** (com a entidade embaixo), **Espaço**,
+**Quando**, **Público**, **Situação** e **Com quem** (quem assumiu). A ordem é
+pela data do evento, a mais próxima primeiro. No alto, um aviso soma quantos
+pedidos estão **na fila** e **em análise**.
+
+Os filtros são a situação (**Todas as situações** ou uma delas) e o espaço
+(**Todos os espaços** ou um). Clique em **Filtrar**.
+
+| Situação | O que significa | Como chega aqui |
+|---|---|---|
+| **Aguardando confirmação do e-mail** | o solicitante enviou, mas não digitou o código | pedido pelo link público. Não aparece em "Todas as situações" nem no filtro. |
+| **Na fila** | pedido confirmado, ninguém assumiu | código digitado, ou pedido registrado pela equipe |
+| **Em análise** | alguém assumiu e está tocando a esteira | **Assumir o pedido** |
+| **Confirmada** | a cessão vale | **Confirmar a cessão** |
+| **Recusada** | não aprovado | **Recusar pedido**, ou **Negar** na autorização |
+| **Cancelada** | encerrado sem decisão de mérito | **Cancelar pedido** |
+
+Confirmada, Recusada e Cancelada são finais: o pedido não volta para a fila.
 
 ## Registrar um pedido que chegou por outro caminho
 
 Nem todo pedido chega pelo link público. Quando ele vem por **telefone,
-WhatsApp, e-mail, ofício ou no balcão** — ou quando é uma **cessão interna** —,
-quem atende registra no painel: **Pedidos de uso → Registrar pedido**.
+WhatsApp, e-mail, ofício ou no balcão**, ou quando é uma **cessão interna**,
+quem atende registra no painel.
 
 <PassoAPasso>
+  <Passo titulo="Abra o formulário">
+    Em **Pedidos de uso**, clique em **Registrar pedido**.
+  </Passo>
   <Passo titulo="O pedido">
-    Escolha o **espaço** e diga **por onde o pedido chegou**. O canal fica no
-    histórico do pedido, junto com o seu nome.
+    Escolha o **Espaço** e **Por onde o pedido chegou**: Telefone, WhatsApp,
+    E-mail, Ofício, Balcão (presencial), Cessão interna ou Outro. O canal fica no
+    histórico, junto com o seu nome.
   </Passo>
   <Passo titulo="Quem está pedindo">
-    **Filiado** (busca por nome, CPF ou matrícula; nome, CPF, e-mail e telefone
-    saem do cadastro), **entidade ou empresa** (escolhida do cadastro, mais a
-    pessoa de contato) ou **outra pessoa** (tudo digitado). Espaço cedido só a
-    filiados aceita apenas filiado com filiação ativa.
+    Escolha **Filiado** (busca por nome, CPF ou matrícula; nome, CPF, e-mail e
+    telefone saem do cadastro), **Entidade ou empresa** (escolhida do cadastro,
+    mais a **Pessoa de contato**) ou **Outra pessoa** (tudo digitado, com CPF
+    opcional). Espaço cedido só a filiados aceita apenas filiado com filiação
+    ativa.
   </Passo>
   <Passo titulo="Quando e o evento">
-    Os mesmos campos do link público. As **exigências** (bombeiro civil,
-    segurança) são calculadas na hora pelas mesmas regras do espaço e ficam
-    congeladas no pedido. Lotação, data passada e **choque de agenda** —
-    inclusive com espaços que dividem ambiente — são conferidos igual.
+    Os mesmos campos do link público: início, término, montagem, desmontagem,
+    finalidade, público e as perguntas sobre o evento. As exigências de
+    segurança são calculadas pelas regras do espaço e ficam congeladas no pedido.
+    Lotação, data passada e choque de agenda são conferidos igual.
+  </Passo>
+  <Passo titulo="Aviso ao solicitante">
+    Com e-mail informado e a caixa "Mandar ao solicitante um e-mail com o número
+    do pedido" marcada (já vem marcada), ele recebe um recibo. Sem e-mail, não
+    recebe nenhum aviso da esteira.
+  </Passo>
+  <Passo titulo="Registre">
+    Clique em **Registrar pedido**. O pedido entra **Na fila**, já numerado, sem
+    código de e-mail. O cartão **Contato** mostra "Registrado pela equipe
+    (canal) por …".
   </Passo>
 </PassoAPasso>
 
-O pedido entra **direto na fila, já numerado**, sem código de e-mail: quem
-registra está logado e responde pelo registro. No cartão de contato aparece
-"Registrado pela equipe (canal) por …". O e-mail do solicitante é opcional; com
-ele, dá para mandar um recibo com o número do pedido, e o solicitante recebe os
-avisos da esteira.
+## A esteira, cartão por cartão
 
-## A esteira
+A página do pedido tem os passos à esquerda e, à direita, os cartões **O
+pedido**, **Contato**, **Exigências acordadas** (congeladas no momento do pedido)
+e **Histórico**, que registra cada passo com quem fez e quando.
 
 <PassoAPasso>
-  <Passo titulo="Assumir">
-    Marca seu nome no pedido e o leva para análise. É como a equipe sabe quem
-    está cuidando de quê.
+  <Passo titulo="Análise: assumir">
+    No cartão **Análise**, clique em **Assumir o pedido**. Seu nome aparece em
+    **Com quem** e a situação passa a **Em análise**. É como a equipe sabe quem
+    cuida de quê.
   </Passo>
-  <Passo titulo="Visita técnica">
-    A visita é **obrigação de quem recebe o espaço**: é ele que vem, vê o lugar
-    e acerta o que for preciso. Agende a data e escolha quem **acompanha** pela
-    entidade; o solicitante recebe um e-mail dizendo que a presença dele é
-    necessária.
-
-    Depois da visita, registre **quem compareceu** pelo solicitante e **o que
-    ficou acertado** — acessos, energia, som, limpeza, o que couber. É esse
-    registro que evita discussão no dia do evento. Visita facultativa pode ser
-    dispensada.
+  <Passo titulo="Visita técnica: agendar">
+    O selo diz se é **obrigatória** ou **facultativa**. Preencha **Data e hora** e
+    escolha o **Responsável** (quem acompanha pela entidade; **A definir** deixa
+    em aberto). Clique em **Agendar e avisar**: o solicitante recebe e-mail com a
+    data, dizendo que a presença dele é necessária.
+  </Passo>
+  <Passo titulo="Visita técnica: registrar">
+    Depois da visita, preencha **Quem compareceu pelo solicitante** (obrigatório)
+    e **O que ficou acertado** (acessos, energia, som, limpeza) e clique em
+    **Registrar visita realizada**. É esse registro que evita discussão no dia
+    do evento. Visita facultativa ainda não agendada pode ser dispensada em
+    **Dispensar a visita**.
   </Passo>
   <Passo titulo="Autorização">
-    A avaliação política, com **permissão própria** — quem organiza a agenda não
-    é necessariamente quem decide se a entidade cede o espaço. Negar **exige
-    motivo**, e o motivo vai para o solicitante.
+    Só aparece se o espaço exige. Quem tem a permissão escreve o **Parecer** e
+    clica em **Autorizar** ou **Negar**. Negar exige parecer, que vai para o
+    solicitante, e **encerra o pedido como Recusada**. Quem não tem a permissão
+    vê "Aguardando a avaliação de quem tem a permissão de autorizar."
   </Passo>
   <Passo titulo="Custeio">
-    Os itens que o solicitante paga (limpeza, som, segurança), somados
-    automaticamente. **Marcar como pago** libera o passo.
+    Os itens que o solicitante paga. Em cada linha, **Item** e **Valor (R$)**;
+    a linha **Novo item** acrescenta mais um. **Observação** guarda prazo e forma
+    de pagamento. Clique em **Salvar custeio**: o total é somado sozinho. Salvar
+    de novo substitui a lista inteira; linhas em branco são ignoradas. Quando o
+    dinheiro entrar, clique em **Marcar como pago**.
   </Passo>
-  <Passo titulo="Confirmar">
-    **Confirmar a cessão** só aparece quando não falta nada. Enquanto faltar, a tela
-    diz exatamente o quê. O termo não entra nessa conta, mas **gere e envie o termo
-    antes de confirmar**: depois da confirmação, o cartão **Termo de cessão** fica
-    só para leitura e não dá mais para gerar nem mandar para assinatura.
+  <Passo titulo="Termo de cessão">
+    Só aparece se o espaço exige. **Gere e envie o termo antes de confirmar.**
+    Veja [O termo de cessão](/painel/ajuda/espacos/termo).
   </Passo>
-  <Passo titulo="Recusar ou cancelar">
-    No cartão **Fechamento**, **Recusar pedido** exige motivo, e **Cancelar pedido**
-    aceita motivo opcional. Os dois encerram o pedido e avisam o solicitante.
+  <Passo titulo="Fechamento: confirmar">
+    **Confirmar a cessão** só aparece quando não falta nada. Enquanto faltar, o
+    cartão diz "Para confirmar a cessão, falta: …". Confirmar avisa o
+    solicitante por e-mail.
   </Passo>
 </PassoAPasso>
-
-<Aviso tipo="atencao" titulo="Cessão confirmada não se cancela pela tela">
-  Depois de **Confirmar a cessão**, o cartão **Fechamento** some: não há como
-  cancelar nem recusar o pedido, e a data continua ocupada na agenda. Confirme só
-  com tudo acertado, inclusive o termo. Se o solicitante desistir depois, procure
-  quem administra o sistema.
-</Aviso>
 
 <Print src="espacos/pedido.png" alt="Página de um pedido de uso com os cartões de visita técnica, autorização, custeio e fechamento, e ao lado o pedido, o contato, as exigências acordadas e o histórico." legenda="O pedido: os passos à esquerda, o que foi pedido e a trilha à direita." />
 
-<Aviso tipo="nota" titulo="Todo passo que muda a vida de quem pediu, avisa quem pediu">
-  Visita agendada, cessão confirmada, pedido recusado ou cancelado disparam
-  e-mail para o solicitante. Recusa silenciosa vira telefonema.
+### O que trava a confirmação
+
+| Pendência mostrada | Como resolver |
+|---|---|
+| "a visita técnica ainda não foi realizada" | registre a visita (só trava quando a visita é **obrigatória**) |
+| "falta a autorização" | quem tem a permissão precisa **Autorizar** |
+| "o custeio ainda não foi pago" | **Marcar como pago** (só trava com total maior que zero) |
+
+O termo **não** entra nessa conta: dá para confirmar sem termo gerado nem
+assinado. Por isso a ordem importa.
+
+<Aviso tipo="perigo" titulo="Depois de confirmar, não há volta pela tela">
+  Confirmada a cessão, todos os cartões ficam só para leitura e o
+  **Fechamento** some. Isso quer dizer que:
+
+  - **não se gera mais o termo**: quem confirma antes de gerar fica sem termo
+    nessa cessão;
+  - **não se cancela nem se recusa** o pedido, e o período continua ocupado na
+    agenda, mesmo que o solicitante desista.
+
+  Confirme só com tudo acertado: visita, autorização, custeio e o termo gerado e
+  enviado. Se o solicitante desistir de uma cessão confirmada, procure quem
+  administra o sistema.
 </Aviso>
 
-<Aviso tipo="nota" titulo="O histórico responde “por quê”">
-  Cada passo fica registrado com quem fez e quando, incluindo os pareceres. É o
-  que responde, meses depois, por que um pedido foi recusado.
-</Aviso>
+O envio para assinatura de um termo **já gerado** continua disponível depois da
+confirmação.
 
+## Recusar ou cancelar antes de confirmar
+
+No cartão **Fechamento**, embaixo:
+
+- **Recusar pedido**: preencha **Recusar — motivo** (obrigatório). O pedido
+  passa a **Recusada** e o solicitante recebe "Pedido não aprovado", com o motivo.
+- **Cancelar pedido**: **Cancelar — motivo** é opcional. O pedido passa a
+  **Cancelada** e o solicitante recebe "Pedido cancelado", com o motivo, se houver.
+
+Os dois liberam o período na agenda e não têm desfazer. O motivo aparece no alto
+da página do pedido.
+
+## O que o custeio faz e o que não faz
+
+**Marcar como pago** só grava a data do pagamento e libera a confirmação. Ele não
+pede confirmação, não tem desfazer e **não lança nada no Financeiro**: nenhuma
+receita, cobrança ou recibo. Registre o dinheiro recebido pelo caminho normal
+do Financeiro.
+
+## O que não dá para fazer pela tela
+
+- **Remarcar a visita**: depois de agendada, o cartão só oferece registrar a
+  visita realizada. Se a data mudou, combine com o solicitante e registre no
+  **O que ficou acertado** quando ela acontecer.
+- **Desfazer** assumir, dispensar a visita, autorizar, negar, marcar como pago,
+  recusar, cancelar ou confirmar.
+- **Editar** os dados do pedido (datas, público, contato).
 
 ## Erros comuns
 
-- **&quot;Não consigo confirmar a cessão.&quot;** O cartão de fechamento lista o
-  que falta — visita não realizada, autorização pendente ou custeio não pago.
-- **&quot;Não aparece o botão de autorizar.&quot;** É uma permissão à parte
-  (<RequerPermissao>Cessão — autorizar</RequerPermissao>), pedida em
-  Gestão → Usuários e permissões. Ela sozinha não abre a fila nem o pedido:
-  quem autoriza precisa também de **Cessão de espaços**.
-- **&quot;Recusei sem querer.&quot;** Recusa e cancelamento encerram o pedido e
-  avisam o solicitante. Se foi engano, peça um pedido novo pelo link público
-  ou registre-o você mesmo em **Registrar pedido**.
-- **&quot;Registrei e deu ‘O espaço está bloqueado nesse período’.&quot;** Há um
-  bloqueio vigente no espaço (manutenção, agenda prioritária). Bloqueio sem
-  término ocupa o espaço até ser encerrado na página do espaço.
-- **&quot;O solicitante do pedido registrado não recebe e-mail.&quot;** O e-mail
-  ficou em branco no registro. Sem ele não há avisos da esteira; o e-mail de
-  quem assina o termo pode ser informado no envio do termo.
-- **&quot;O solicitante não soube da visita.&quot;** Agendar dispara e-mail. Se
-  ele não recebeu, confira o endereço no cartão de contato.
-- **&quot;Não consigo registrar a visita.&quot;** É preciso informar **quem
-  compareceu** pelo solicitante: a visita é obrigação de quem recebe o espaço,
-  e o nome de quem veio fica no registro.
+- **"Ainda não dá para confirmar: …"** A mensagem lista o que falta. Veja a
+  tabela acima.
+- **"Não aparece o botão de autorizar."** É uma permissão à parte,
+  **Cessão — autorizar (avaliação política)**. Sozinha ela não abre a fila nem o
+  pedido: quem autoriza precisa também de **Cessão de espaços**.
+- **"Negar exige um motivo — ele vai para o solicitante."** Escreva o parecer
+  antes de clicar em **Negar**.
+- **"Diga o motivo — ele vai para o solicitante."** A recusa exige motivo.
+- **"Informe quem compareceu pelo solicitante."** O nome de quem veio à visita é
+  obrigatório.
+- **"Informe a data e a hora da visita."** Preencha **Data e hora**.
+- **"Valor não pode ser negativo."** Corrija o valor do item do custeio.
+- **"Confirmei sem gerar o termo."** O termo não se gera mais nesse pedido.
+  Procure quem administra o sistema.
+- **"O solicitante desistiu depois da confirmação."** Não há cancelamento pela
+  tela; procure quem administra o sistema.
+- **"Recusei sem querer."** Recusa e cancelamento encerram o pedido e avisam o
+  solicitante. Registre um pedido novo em **Registrar pedido**, ou peça que ele
+  peça de novo pelo link.
+- **"Registrei e deu ‘O espaço está bloqueado nesse período’."** Há um bloqueio
+  em vigor no espaço. Bloqueio sem término ocupa o espaço até ser encerrado na
+  página do espaço.
+- **"Registrei e deu ‘Já há um pedido para o espaço nesse período’."** Outro
+  pedido na fila, em análise ou confirmado ocupa o horário (contando montagem,
+  desmontagem e os espaços que dividem ambiente).
+- **"O solicitante do pedido registrado não recebe e-mail."** O e-mail ficou em
+  branco no registro. O e-mail de quem assina o termo pode ser informado no envio
+  do termo.
+- **"O solicitante não soube da visita."** Agendar dispara e-mail. Confira o
+  endereço no cartão **Contato**.
+- **"Marquei como pago e o dinheiro não aparece no Financeiro."** É o esperado:
+  o custeio do pedido não gera lançamento. Registre o recebimento no Financeiro.
 
 <VejaTambem
   links={[
@@ -135,6 +237,11 @@ avisos da esteira.
       titulo: "O pedido pelo link público",
       href: "/painel/ajuda/espacos/publico",
       descricao: "O que o solicitante vê e informa",
+    },
+    {
+      titulo: "Cadastrar um espaço",
+      href: "/painel/ajuda/espacos",
+      descricao: "As regras que definem os passos de cada pedido",
     },
   ]}
 />

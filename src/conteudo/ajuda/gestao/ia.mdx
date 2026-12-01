@@ -14,9 +14,11 @@ entidade**, o consumo passa a ser cobrado na conta OpenAI da própria entidade.
     Confluir e confira se a conta tem saldo.
   </Passo>
   <Passo titulo="Cole e teste">
-    No cartão **Chave de API**, cole a chave e clique em **Testar e salvar**. O
-    Confluir faz uma chamada mínima com ela: se a OpenAI recusar, a chave não
-    é salva e a anterior continua valendo.
+    No cartão **Chave de API**, cole a chave no campo **Chave de API da OpenAI**
+    e clique em **Testar e salvar** (com uma chave já cadastrada, o campo se
+    chama **Trocar pela chave** e o botão, **Testar e trocar**). O Confluir faz
+    uma chamada mínima com ela: se a OpenAI recusar, a chave não é salva e a
+    anterior continua valendo.
   </Passo>
   <Passo titulo="Pronto">
     O cartão passa a mostrar **Conta da entidade**, o final da chave (sk-…1234),
@@ -193,10 +195,33 @@ prestação de contas.
 São estimativas: o tempo de uma pessoa varia com o tamanho do documento e com
 a prática de quem faz, e o custo depende dos preços informados.
 
+## Os botões de salvar
+
+Cada cartão salva só o que é dele: **Salvar configuração** (Configuração),
+**Salvar cotas** e **Salvar departamentos principais** (Cotas por departamento),
+**Salvar modelos** (Modelo por processo) e **Salvar tempos** (no Inventário).
+Mudar um campo e sair da página sem clicar no botão do cartão não grava nada.
+
+<Aviso tipo="atencao" titulo="Remover a chave muda quem paga">
+  **Remover chave** pede confirmação ("A IA volta a usar a conta da
+  plataforma.") e apaga a chave guardada. Para voltar a usar a conta da
+  entidade, cole a chave de novo.
+</Aviso>
+
 ## Erros comuns
 
+- **"Isso não parece uma chave da OpenAI (começa com sk- e não tem
+  espaços)."** Copie a chave de novo, inteira, sem espaços antes ou depois.
 - **"A chave não passou no teste e não foi salva."** A OpenAI recusou: confira
   se a chave foi copiada inteira, se está ativa e se a conta tem saldo.
+- **"Use um número (ex.: 1,25)."** Preços, teto e cotação aceitam só números,
+  com vírgula ou ponto.
+- **"Informe os preços de entrada e de saída do … (ou deixe os dois em
+  branco)."** Os dois preços andam juntos: preencha ambos ou nenhum.
+- **"O modelo … não respondeu com a chave da entidade, e nada foi salvo."** O
+  nome está errado ou a conta da OpenAI não tem acesso a esse modelo.
+- **"Use minutos entre 0 e 1.440 (ex.: 15)."** No Inventário, o tempo de uma
+  pessoa vai de 0 a 1.440 minutos (um dia).
 - **"A IA está desligada neste módulo."** O módulo foi desmarcado em
   Configuração.
 - **"O teto mensal de IA da entidade foi atingido."** Aumente o teto ou espere

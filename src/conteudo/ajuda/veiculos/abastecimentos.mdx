@@ -6,14 +6,39 @@ sistema e o **lançamento manual**.
 
 <RequerPermissao>Gestão de veículos</RequerPermissao>
 
+## Onde fica
+
+Veículos → cartão **Abastecimentos** (`/painel/veiculos/abastecimentos`). A
+área inteira (lista, inclusão, edição e o botão **Abastecimentos** da página do
+veículo) é só de quem tem **Gestão de veículos**. O condutor sem essa
+permissão lança o próprio abastecimento pelo Telegram (veja abaixo).
+
 ## A lista
 
-Filtre por busca (posto, cidade, combustível, placa ou nome do motorista que
-veio no relatório), **veículo**, **condutor** e **período**. Nos filtros de
-veículo e condutor há as opções **Sem veículo identificado** e **Sem
-condutor** — o ponto de partida para vincular o que a leitura não reconheceu.
-Clique no título de uma coluna para ordenar (data, posto, litros, valor, km),
-escolha quantas linhas por página e clique numa linha para **editar**.
+O topo diz quantos lançamentos há (e "no filtro", quando filtrado). Os filtros:
+
+| Filtro | O que faz |
+|---|---|
+| Busca ("Posto, cidade, combustível ou placa") | Procura no posto, na cidade, no combustível, no nome do motorista que veio no relatório e na placa **como veio no relatório** (a partir de 3 caracteres). Para ver os de um carro da frota, use o filtro Veículo. |
+| **Veículo** | Todos os veículos, **Sem veículo identificado** ou um carro. |
+| **Condutor** | Todos os condutores, **Sem condutor** ou uma pessoa. |
+| **De** / **Até** | O período. |
+
+Clique em **Filtrar**; **Limpar** volta à lista completa. As opções **Sem
+veículo identificado** e **Sem condutor** são o ponto de partida para vincular
+o que a leitura não reconheceu. Clique no título de uma coluna para ordenar
+(Data, Posto, Litros, Valor, Km), escolha quantas linhas por página (30 de
+saída) e clique numa linha para **editar**.
+
+Na coluna **Veículo**, o lançamento sem carro aparece com um selo amarelo:
+
+- **ABC1D23 · não identificado**: a placa veio no relatório, mas não é da
+  frota (ou saiu diferente).
+- **Legado s/ veículo**: lançamento antigo, trazido do Bubble, que já veio sem
+  carro. Não entra no consumo de nenhum veículo até ser vinculado.
+- **Sem veículo**: lançamento sem placa nenhuma.
+
+Todos se vinculam do mesmo jeito: abra a linha e escolha o **Veículo**.
 
 <Print src="veiculos/abastecimentos-lista.png" alt="Lista de abastecimentos com o botão Incluir abastecimentos, filtros de busca, veículo, condutor e período, e uma linha com placa não identificada e condutor não identificado." legenda="A lista, com um lançamento de placa fora da frota." />
 
@@ -68,17 +93,23 @@ escolha quantas linhas por página e clique numa linha para **editar**.
 
 ## Editar, vincular e excluir
 
-Clique na linha para abrir o lançamento. Dá para corrigir **veículo**,
-**condutor**, data e hora, hodômetro, posto, cidade, combustível, litros e
-valor. Abaixo do veículo e do condutor aparece o que **veio no relatório**. O
+Clique na linha para abrir o lançamento. Dá para corrigir **Veículo**,
+**Condutor**, **Data e hora**, **Hodômetro (km)**, **Posto**, **Cidade**,
+**Combustível**, **Litros** e **Valor (R$)**, e clicar em **Salvar
+alterações**. Na edição, o hodômetro pode ficar vazio (o lançamento antigo nem
+sempre tem). Abaixo do veículo e do condutor aparece o que **veio no relatório**. O
 lançamento feito pelo Telegram mostra o link **Ver o cupom** no alto.
 
 Ao escolher o veículo de um lançamento **sem veículo identificado**, se houver
 outros com a mesma placa, a opção **Vincular também os outros** já vem marcada
 — um único ajuste resolve todos. O mesmo vale para o condutor não identificado.
 
-**Excluir lançamento** pede confirmação: o abastecimento sai do consumo e dos
-gastos do veículo e não pode ser recuperado.
+**Excluir lançamento** pede confirmação em **Confirmar exclusão**.
+
+<Aviso tipo="perigo" titulo="Exclusão sem volta">
+  O abastecimento excluído sai do consumo e dos gastos do veículo e não pode
+  ser recuperado. Para corrigir um número, edite em vez de excluir.
+</Aviso>
 
 <Print src="veiculos/abastecimento-editar.png" alt="Edição de um abastecimento sem veículo e sem condutor identificados, com a placa e o motorista que vieram no relatório abaixo dos campos, e os botões Salvar alterações e Excluir lançamento." legenda="Vinculando o veículo de uma placa fora da frota." />
 
@@ -94,8 +125,32 @@ barra o arquivo inteiro: a mensagem diz qual linha corrigir.
 
 ## Lançamento manual
 
-Um abastecimento por vez, com veículo, condutor, data e hora, hodômetro,
-posto, combustível, litros e valor, todos obrigatórios. Só a cidade é opcional.
+Em **Incluir abastecimentos** → **Lançamento manual**, um abastecimento por
+vez:
+
+| Campo | Obrigatório | Observação |
+|---|---|---|
+| **Veículo** | Sim | |
+| **Condutor** | Sim | |
+| **Data e hora** | Sim | |
+| **Hodômetro (km)** | Sim | Não pode ser zero nem menor que o do abastecimento anterior do carro. |
+| **Posto** | Sim | |
+| **Cidade** | Não | |
+| **Combustível** | Sim | Texto livre, como no cupom: GASOLINA COMUM. |
+| **Litros** | Sim | Com vírgula: 42,5. |
+| **Valor (R$)** | Sim | |
+
+Clique em **Lançar abastecimento**. O sistema recusa o lançamento repetido
+(mesmo carro, data, hora e valor).
+
+## A página de abastecimentos do veículo
+
+Na página do veículo, o botão **Abastecimentos** abre só os lançamentos
+daquele carro, 50 por página (**Anterior** / **Próxima**), com o resumo no
+alto: gasto, litros, km na janela medida e média de km/l. O botão **Lançar
+abastecimento** dessa página leva à lista geral, de onde se vai a **Incluir
+abastecimentos**. Os lançamentos sem veículo, como o legado do Bubble, não
+aparecem ali até serem vinculados.
 
 ## Pelo Telegram
 
@@ -144,6 +199,27 @@ destino; clique para abrir o histórico de uso do carro já na linha.
 O mesmo cruzamento aparece no **Histórico de uso** de cada carro, com o ícone
 de **abastecimento** na linha da saída.
 ## Erros comuns
+
+- **"Arquivo grande demais — máximo de 20 MB."** Divida o relatório ou mande
+  as páginas em fotos menores.
+- **"A IA não encontrou abastecimentos neste arquivo."** ou **"O arquivo está
+  vazio ou não tem dados legíveis."** O arquivo não é o relatório certo ou está
+  ilegível; tente o PDF original em vez de foto.
+- **"Nenhum abastecimento válido (linhas sem data, litros ou valor)."** A IA leu
+  as linhas, mas faltou algum dos três em todas.
+- **"Nenhuma linha para lançar — todas já estão lançadas."** O relatório já foi
+  importado.
+- **"Informe o hodômetro — obrigatório nos lançamentos novos."** No lançamento
+  manual, o km é obrigatório.
+- **"O hodômetro (… km) é menor que o do abastecimento anterior deste carro
+  (…). Confira o painel."** Corrija o km digitado ou, se o anterior estiver
+  errado, edite o anterior.
+- **"Este abastecimento já foi lançado (mesmo carro, data, hora e valor)."**
+  Procure o lançamento na lista antes de lançar de novo.
+- **"Cabeçalhos não encontrados no CSV: …"** A primeira linha da planilha não
+  tem as colunas do modelo.
+- **"Corrija o arquivo antes de importar (N problemas): …"** A mensagem lista
+  as linhas com placa vazia, data, litros ou valor inválidos.
 
 - **"Um lançamento ficou sem veículo."** A placa do relatório não está na
   frota (ou saiu diferente). Cadastre o veículo, se for o caso, e vincule

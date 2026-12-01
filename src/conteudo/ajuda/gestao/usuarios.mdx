@@ -1,7 +1,7 @@
 A área de **Usuários e permissões** define quem acessa o painel e o que cada
-pessoa pode ver e editar.
+pessoa pode ver e editar. Fica em **Gestão → Usuários e permissões**.
 
-<RequerPermissao>Gerenciar usuários e permissões</RequerPermissao>
+<RequerPermissao>Gerenciar usuários e permissões ou Gestão do sistema (IA, integrações e revisão de acessos)</RequerPermissao>
 
 ## Usuário do sistema × filiado
 
@@ -11,98 +11,251 @@ pessoa pode ver e editar.
   a área dele pelo portal, com regras próprias.
 </Aviso>
 
+Dar acesso tem **duas etapas**, e é comum esquecer a segunda:
+
+1. **Acesso** (o perfil de permissões): diz o que a pessoa poderá fazer.
+2. **Login** (a conta de entrada): o convite por e-mail, com o qual ela cria a
+   senha. Sem ele, a pessoa aparece como **Sem login** e não consegue entrar.
+
+## A tela principal
+
+No alto ficam os botões **Revisão de acessos**, **Quadro da entidade** e
+**Perfis de acesso**. Abaixo, dois blocos que se abrem com um clique —
+**Conceder acesso a uma pessoa** e **Convidar funcionários em lote** — e a
+lista de quem tem acesso.
+
+| Coluna | O que mostra |
+|---|---|
+| **Pessoa** | O nome (link para a página dela). O selo **admin** marca quem tem, nos ajustes finos, Gerenciar usuários e permissões, Organização ou Gestão do sistema; **conta de função** marca o login de um posto, com "No posto:" e quem o ocupa hoje |
+| **E-mail** | O e-mail de login |
+| **Permissões** | Quantas permissões estão marcadas nos ajustes finos da pessoa. As que vêm dos perfis não entram nesta conta: quem tem só perfis aparece com 0 |
+| **Login** | **Ativo** (já pode entrar) ou **Sem login** (acesso definido, login ainda não criado) |
+
 ## Dar acesso a uma pessoa
 
 <PassoAPasso>
-  <Passo titulo="Encontre a pessoa">
-    Em **Conceder acesso a uma pessoa**, busque por nome ou CPF. A busca procura
-    no cadastro de **usuários** — funcionários, diretores e quem já tem conta.
+  <Passo titulo="Abra o bloco de concessão">
+    Clique em **Conceder acesso a uma pessoa**. No campo **Pessoa (busque nos
+    usuários por nome ou CPF)**, digite parte do nome ou o CPF. A busca procura
+    no cadastro de **usuários** — funcionários, diretores e quem já tem conta —,
+    não no de filiados.
   </Passo>
-  <Passo titulo="Não encontrou? Nova pessoa">
-    Clique em **Nova pessoa** e informe **nome completo**, **CPF**, **e-mail** e,
-    se houver, o **vínculo com a entidade** (funcionário, diretor, prestador de
-    serviço, jovem aprendiz ou estagiário). Clique em **Cadastrar e conceder acesso**.
+  <Passo titulo="Achou: Conceder acesso">
+    Escolha a pessoa na lista e clique em **Conceder acesso**. A página dela abre
+    em seguida. Se ela já tinha acesso, a tela só abre a página existente (não
+    cria outro). Se o cadastro estava inativo, ele volta a valer.
   </Passo>
-  <Passo titulo="Perfis e convite">
-    A página da pessoa abre em seguida: marque os **perfis de acesso**, clique em
-    **Salvar perfis** e depois em **Conceder login (criar acesso)**. O convite vai
-    para o e-mail informado, e ela define a própria senha. A tela também mostra o
-    link, que funciona uma única vez e tem validade: se o e-mail não chegar, copie e
-    entregue à pessoa.
+  <Passo titulo="Não achou: Nova pessoa">
+    Clique em **Nova pessoa**, preencha os campos (tabela abaixo) e clique em
+    **Cadastrar e conceder acesso**. Para voltar sem cadastrar, **Voltar à
+    busca**.
+  </Passo>
+  <Passo titulo="Funcionário novo? Comece no Pessoal">
+    Para um funcionário recém-contratado, não use **Nova pessoa**: ela cria só o
+    cadastro e o acesso, sem o vínculo de trabalho (cargo, lotação, admissão).
+    Faça antes a admissão em **Pessoal → Admissões e desligamentos → Admitir
+    funcionário** e depois volte aqui para dar os perfis e o login.
+  </Passo>
+  <Passo titulo="Escolha os perfis">
+    Na página da pessoa, no cartão **Perfis de acesso**, marque um ou mais
+    perfis e clique em **Salvar perfis**. A tela confirma "Perfis atualizados."
+  </Passo>
+  <Passo titulo="Crie o login">
+    No cartão **Acesso ao painel (login)**, clique em **Conceder login (criar
+    acesso)**. O convite vai para o e-mail da pessoa, e ela define a própria
+    senha. A tela mostra também o **Link para definir a senha**, com o botão
+    **Copiar**: ele funciona uma única vez e tem validade. Se o e-mail não
+    chegar, copie o link e entregue à pessoa por um canal seguro.
   </Passo>
 </PassoAPasso>
 
-<Print src="institucional/usuarios-nova-pessoa.png" alt="Tela de Usuários e permissões com o formulário Nova pessoa aberto e a opção Vai usar uma conta de função marcada: nome completo, CPF, vínculo Prestador(a) de serviço, e-mail marcado como opcional e o botão Cadastrar; abaixo, a lista de acessos com a conta de função Recepção." legenda="Nova pessoa: sem a opção, cadastra e concede o acesso; com ela, só cadastra quem vai usar o login de um posto." />
+### Os campos da Nova pessoa
 
-<Aviso tipo="nota" titulo="A Nova pessoa não duplica cadastros">
-  Se o **CPF** já está no cadastro de usuários, a tela mostra quem é e oferece
-  **Conceder acesso** a esse cadastro, em vez de criar outro. O mesmo vale para
-  um cadastro antigo, sem CPF, com o **mesmo e-mail**. Um e-mail que já é de
-  **outra pessoa** é recusado: o login é pelo e-mail, e duas pessoas não podem
-  dividi-lo.
-</Aviso>
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Nome completo** | Sim | Nome e sobrenome (com uma palavra só, a tela recusa) |
+| **CPF** | Sim | Com ou sem pontos (000.000.000-00); os dígitos são conferidos |
+| **Vínculo com a entidade** | Não | **Nenhum (só o acesso)** ou a classificação: Funcionário(a), Diretor(a), Prestador(a) de serviço, Jovem aprendiz, Estagiário(a) |
+| **E-mail** | Sim (opcional só para quem vai usar conta de função) | O convite vai para ele, e é com ele que a pessoa entra. Use um e-mail só desta pessoa |
+| **Vai usar uma conta de função, como recepcao@ (sem acesso próprio)** | Não | Marque só para quem vai entrar pelo login de um posto (veja Contas de função) |
 
 Com **vínculo**, a pessoa passa a contar no quadro da entidade (aniversários do
 painel, convite em lote). **Sem vínculo** — um consultor, um contador externo
-—, ela tem só o acesso que você der.
+—, ela tem só o acesso que você der. O Pessoal não depende desta escolha: ele
+segue o vínculo trabalhista registrado lá.
 
-<Aviso tipo="dica" titulo="Quem só vai usar uma conta de função">
-  Para quem vai entrar pelo login de um posto, como **recepcao@**, marque **Vai
-  usar uma conta de função (sem acesso próprio)**. O e-mail fica opcional, o
-  botão passa a ser **Cadastrar** e a pessoa é só cadastrada: nada entra na
-  lista de acessos e nenhum login é criado. Depois, registre-a no posto (veja
-  abaixo). Também dá para cadastrá-la direto na página da conta de função.
+<Print src="institucional/usuarios-nova-pessoa.png" alt="Tela de Usuários e permissões com o formulário Nova pessoa aberto e a opção Vai usar uma conta de função marcada: nome completo, CPF, vínculo Prestador(a) de serviço, e-mail marcado como opcional e o botão Cadastrar; abaixo, a lista de acessos com a conta de função Recepção." legenda="Nova pessoa: sem a opção, cadastra e concede o acesso; com ela, só cadastra quem vai usar o login de um posto." />
+
+### Quando a pessoa já está cadastrada
+
+A Nova pessoa confere três coisas antes de criar um cadastro, para não
+duplicar a pessoa:
+
+| O que a tela encontra | O que mostra | O que fazer |
+|---|---|---|
+| O **mesmo CPF** | "Este CPF já está no cadastro de …" e o botão **Conceder acesso a** (primeiro nome) | Clique no botão: o acesso vai para o cadastro que já existe |
+| Um cadastro antigo, sem CPF, com o **mesmo e-mail** | "Este e-mail já está no cadastro de …" e o mesmo botão | Idem |
+| Um ou mais cadastros com o **mesmo nome**, sem este CPF | "Já há um cadastro com o nome …, sem este CPF", a lista (e-mail, com ou sem login) e dois botões | Veja abaixo |
+
+No terceiro caso, cada cadastro parecido tem o botão **É esta pessoa: conceder
+acesso**: ele grava no cadastro antigo o CPF que você digitou (se ele não
+tinha) e dá o acesso a esse cadastro. Se nenhum é a pessoa, clique em **É outra
+pessoa: cadastrar mesmo assim**, que cria o cadastro novo com o que você
+digitou.
+
+<Aviso tipo="atencao" titulo="Confira antes de escolher">
+  Escolher **É outra pessoa** para quem já estava cadastrado cria um cadastro
+  repetido — a pessoa fica com o acesso num e a diretoria ou os pedidos no
+  outro. Escolher **É esta pessoa** para um homônimo dá o acesso e grava o CPF
+  no cadastro de outra pessoa. Na dúvida, compare o e-mail mostrado e pergunte
+  a ela.
 </Aviso>
 
-## A lista e a página da pessoa
+**Mensagens que barram a Nova pessoa:**
 
-A lista mostra a pessoa, o e-mail, quantas permissões ela tem e a situação do login:
-**Ativo** ou **Sem login**. *Sem login* quer dizer que o acesso está definido, mas
-que a pessoa ainda não consegue entrar. Na página da pessoa ficam os cartões **Acesso
-ao painel (login)**, **Perfis de acesso**, **Aquisição: departamentos**, **Verificação
-em duas etapas** e **Ajustes finos (exceções)**.
+- **"Informe o nome completo."** — digite nome e sobrenome.
+- **"CPF inválido. Confira os dígitos."**
+- **"Informe o e-mail."** / **"E-mail inválido."**
+- **"Este e-mail já é do cadastro de …, com outro CPF. O login é pelo e-mail:
+  use um e-mail só desta pessoa."** — duas pessoas não podem dividir o login.
+- **"Este e-mail é da conta de função …"** — o e-mail é de um posto (recepcao@).
+  Para quem ocupa o posto, registre-a na página da conta; para acesso pessoal,
+  use outro e-mail.
+- **"Este CPF pertence a um cadastro excluído do sistema. Fale com o suporte
+  para reativá-lo."**
 
-- **Gerar link de redefinição de senha**: aparece para quem já tem login. O link
-  funciona uma única vez; se vencer, gere outro.
-- **Revogar acesso**: remove as permissões e os perfis da pessoa, depois de uma
-  confirmação, e a desconecta em todos os aparelhos. O cadastro de usuário e o
-  histórico permanecem. Se o acesso for concedido de novo, os perfis precisam ser
-  escolhidos outra vez.
-- **Encerrar sessões** (no cartão **Verificação em duas etapas**): tira a pessoa
-  do Confluir em todos os aparelhos, sem mexer nas permissões — para celular
-  perdido ou computador compartilhado. Ela entra de novo com a senha. Quem usa a
-  mesma conta na área do filiado também sai de lá.
+## A página da pessoa
 
-### Pessoa com dois cadastros: Unificar
+O título mostra o nome, o selo **Login ativo** ou **Sem login** e, se for o
+caso, **Conta de função**. Os cartões, de cima para baixo:
 
-Quando a mesma pessoa tem mais de um cadastro de usuário (mesmo CPF ou mesmo
-nome), a página dela mostra o aviso **"Esta pessoa tem outro cadastro no
-sistema"**, com a lista dos outros. Com cadastros separados, o acesso, a
-diretoria e os pedidos podem cair em lugares diferentes, e a pessoa não consegue,
-por exemplo, pedir viagem ou diária.
+| Cartão | Para quê |
+|---|---|
+| Aviso **"Esta pessoa tem outro cadastro no sistema"** | Só aparece quando há cadastro repetido (veja Unificar) |
+| **Quem ocupa o posto** | Só em conta de função |
+| **Acesso ao painel (login)** | **Conceder login (criar acesso)** ou, para quem já tem login, **Gerar link de redefinição de senha** |
+| **Perfis de acesso** | Os pacotes de permissões da pessoa, com **Salvar perfis** |
+| **Aquisição: departamentos** | Por quais departamentos ela registra e vê compras |
+| **Verificação em duas etapas** | Situação do segundo fator (**Ativa**, **Não cadastrada** ou **Sem conta de acesso**), **Redefinir verificação em duas etapas** e **Encerrar sessões** |
+| **Ajustes finos (exceções)** | A alçada individual e permissões marcadas caso a caso, com **Salvar permissões** |
 
-Em cada linha, **Unificar** junta os dois. A confirmação diz qual cadastro fica e
-qual sai: fica o que tem **login**. O que estava no outro (diretoria, permissões,
-vínculos, pedidos) passa para ele, e o outro fica **inativo**, marcado como
-unificado. Se os dois têm login, a tela pede para revogar o login de um antes.
+O botão **Revogar acesso** fica no alto, à direita.
+
+### Login e senha
+
+- **Conceder login (criar acesso)** cria a conta e manda o convite "Seu acesso
+  foi liberado". A tela diz "Acesso criado e convite enviado por e-mail." ou,
+  quando o e-mail não sai, "Acesso criado. Compartilhe o link abaixo com a
+  pessoa."
+- **Gerar link de redefinição de senha** aparece para quem já tem login. O
+  link funciona uma única vez; se vencer, gere outro.
+- Sem e-mail no cadastro, o cartão diz **"O usuário não tem e-mail cadastrado —
+  necessário para o login."** e o botão não aparece.
+- **"Já existe uma conta com este e-mail. Use 'gerar link de redefinição'."** —
+  o e-mail já tem conta de entrada (por exemplo, da área do filiado).
+
+### Revogar acesso
+
+**Revogar acesso** pede confirmação e então: tira as permissões e os perfis da
+pessoa, desconecta-a em todos os aparelhos e marca como resolvido o item dela
+numa revisão periódica aberta. O cadastro e o histórico ficam. A conta de
+entrada não é apagada, mas não abre mais o painel.
+
+<Aviso tipo="atencao" titulo="Revogar apaga os perfis escolhidos">
+  Se o acesso for concedido de novo, a pessoa volta sem perfis: escolha-os outra
+  vez e salve.
+</Aviso>
+
+### Encerrar sessões e verificação em duas etapas
+
+- **Encerrar sessões** tira a pessoa do Confluir em todos os aparelhos, sem
+  mexer nas permissões — para celular perdido, computador compartilhado ou
+  desligamento. Ela entra de novo com a senha. Quem usa a mesma conta na área
+  do filiado também sai de lá.
+- **Redefinir verificação em duas etapas** apaga o aplicativo autenticador
+  cadastrado (só aparece quando ele está **Ativa**). A pessoa entra só com a
+  senha e cadastra um aplicativo novo em Meu perfil → Segurança da conta.
+
+<Aviso tipo="perigo" titulo="Confirme quem está pedindo">
+  Antes de redefinir a verificação, confirme por telefone ou pessoalmente que o
+  pedido é da própria pessoa. É exatamente o que um invasor pediria por e-mail.
+</Aviso>
+
+## Cadastros repetidos da mesma pessoa: Unificar
+
+Quando a mesma pessoa tem mais de um cadastro de usuário (**mesmo CPF** ou
+**mesmo nome**), a página dela mostra o aviso amarelo **"Esta pessoa tem outro
+cadastro no sistema"**. Com cadastros separados, o acesso, a diretoria e os
+pedidos podem cair em lugares diferentes, e a pessoa não consegue, por exemplo,
+pedir viagem ou diária. O mesmo aviso aparece na ficha do diretor; lá, quem não
+administra usuários lê "Quem administra os usuários (Gestão › Usuários) pode
+unificar."
+
+Cada cadastro repetido aparece numa linha com o nome, o e-mail, o CPF, se tem
+login, se tem acesso e o motivo (**mesmo CPF** ou **mesmo nome**).
+
+<PassoAPasso>
+  <Passo titulo="Confira se é mesmo a mesma pessoa">
+    Compare o CPF e o e-mail das duas linhas. O motivo **mesmo nome** pega
+    também homônimos.
+  </Passo>
+  <Passo titulo="Clique em Unificar">
+    A confirmação **"Unificar os cadastros?"** diz qual cadastro fica e qual
+    sai.
+  </Passo>
+  <Passo titulo="Confirme">
+    Clique em **Unificar**. A tela diz "Cadastros unificados." Se o cadastro que
+    saiu era o da página aberta, você é levado à página do que ficou.
+  </Passo>
+</PassoAPasso>
+
+**Qual fica:**
+
+| Situação | Fica |
+|---|---|
+| Só um tem login | O que tem login |
+| Nenhum tem login | O da página onde você clicou em Unificar |
+| Os dois têm login | Nenhum: a linha mostra "Os dois cadastros têm login. Decida antes qual login fica…" e não há botão |
+
+Tudo o que estava no cadastro que sai (diretoria, permissões, vínculos,
+pedidos…) passa para o que fica. O que sai fica **inativo**, marcado como
+unificado. A unificação aparece na [Linha do tempo](/painel/ajuda/gestao/linha-do-tempo).
 
 <Aviso tipo="perigo" titulo="Unificar não se desfaz pela tela">
-  Antes de unificar, confira pelo CPF e pelo e-mail que os dois cadastros são
-  mesmo da mesma pessoa: homônimos também aparecem no aviso.
+  Não há botão para separar os cadastros de novo. Se unificou duas pessoas
+  diferentes, fale com o suporte.
 </Aviso>
-
-<RequerPermissao>Gerenciar usuários e permissões</RequerPermissao>
 
 ## Convidar funcionários em lote
 
-Em **Convidar funcionários em lote**, a tela mostra os funcionários do quadro que
-ainda não têm login e os que estão sem e-mail, que não serão convidados. **Disparar
-convites** cria o login e envia o convite de primeiro acesso a todos os aptos.
+O bloco **Convidar funcionários em lote** mostra três números: **Aptos a
+convite** (funcionários do quadro, por vínculo com a entidade, ainda sem login
+e com e-mail), **Já com login** e **Sem e-mail**. A lista de quem está sem
+e-mail se abre em "… sem e-mail cadastrado (não serão convidados)".
 
-Cada um recebe o perfil marcado como **Perfil padrão no convite (onboarding)**. Sem
-perfil marcado, recebe só o autosserviço (contracheques, ponto, férias). Os demais
-acessos entram depois, por perfil. Sem e-mail configurado no sistema, o disparo fica
-bloqueado, para ninguém receber conta sem o convite chegar.
+<PassoAPasso>
+  <Passo titulo="Escolha o perfil do convite">
+    Em **Perfis de acesso**, marque num perfil **Perfil padrão no convite
+    (onboarding)**. Sem nenhum marcado, os convidados recebem só o autosserviço
+    (contracheques, ponto, férias).
+  </Passo>
+  <Passo titulo="Complete os e-mails que faltam">
+    Quem está sem e-mail fica de fora. Complete o e-mail antes, se quiser
+    incluí-lo.
+  </Passo>
+  <Passo titulo="Dispare">
+    Clique em **Disparar convites (N)** e confirme "Criar login e enviar convite
+    para N pessoa(s)?". O resultado diz quantos convites foram criados, quantos
+    e-mails saíram, quantos já tinham login e as falhas.
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="atencao" titulo="O convite sai para fora">
+  Cada apto recebe um e-mail e passa a ter conta. Confira a lista antes. Sem
+  e-mail configurado no sistema, o botão fica bloqueado ("Configure o e-mail…
+  antes de disparar o onboarding em lote."), para ninguém receber conta sem o
+  convite chegar.
+</Aviso>
 
 ## Contas de função (e-mails coletivos)
 
@@ -114,20 +267,22 @@ guarda **quem ocupou o posto em cada período**.
 <PassoAPasso>
   <Passo titulo="Crie a conta do posto">
     Em **Conceder acesso a uma pessoa**, clique em **Nova conta de função** e
-    informe o **nome do posto** (Recepção) e o **e-mail do posto**. A conta não
+    informe o **Nome do posto** (Recepção) e o **E-mail do posto**. A conta não
     tem CPF e não entra no quadro da entidade.
   </Passo>
   <Passo titulo="Registre quem ocupa o posto">
-    Na página da conta, em **Quem ocupa o posto**, escolha a pessoa, o motivo e o
-    período. Se a pessoa não aparecer na busca, clique em **Cadastrar pessoa**
-    logo abaixo: informe nome, CPF e vínculo (já vem *Prestador(a) de serviço*).
-    Não pede e-mail nem cria acesso — ela entra com o login do posto — e já volta
-    escolhida no campo. Se o CPF já estiver cadastrado, o sistema escolhe o
-    cadastro existente em vez de criar outro.
+    Na página da conta, em **Registrar quem entra no posto**, escolha a
+    **Pessoa**, o **Motivo**, o **Início** e, se já souber, o **Fim**
+    (obrigatório em cobertura: o **Último dia**). Se a pessoa não aparecer na
+    busca, clique em **Cadastrar pessoa** logo abaixo: informe nome, CPF e
+    vínculo (já vem *Prestador(a) de serviço*). Não pede e-mail nem cria acesso
+    — ela entra com o login do posto — e já volta escolhida no campo. Se o CPF
+    já estiver cadastrado, o sistema escolhe o cadastro existente.
   </Passo>
   <Passo titulo="Dê os perfis e o login">
     Marque os **perfis de acesso** do posto (recepção de veículos, hospedagem,
-    eventos…) e clique em **Conceder login**: o convite vai para o e-mail do posto.
+    eventos…), salve e clique em **Conceder login**: o convite vai para o e-mail
+    do posto.
   </Passo>
 </PassoAPasso>
 
@@ -138,6 +293,10 @@ afastamento** e **Substituição temporária**. Uma cobertura vale **sobre o
 titular** nos dias dela e precisa do último dia. Um **titular novo** encerra
 sozinho, na véspera, o titular que estava em aberto — é a substituição
 definitiva.
+
+Na tabela de quem ocupou o posto, cada período em aberto tem **Encerrar** (pede
+o último dia). **Excluir** apaga o período, depois de confirmar: use só para
+lançamento errado; para quem saiu, encerre.
 
 <Aviso tipo="atencao" titulo="Na troca de quem ocupa o posto">
   **1)** Troque a senha da caixa de e-mail no **provedor** (Google, Microsoft…),
@@ -151,6 +310,11 @@ Cada ação feita com a conta é atribuída a quem ocupava o posto no dia: no
 histórico de uso de um veículo, por exemplo, a entrada aparece como *por
 Recepção (nome da pessoa)*. Na barra lateral, quem entra com a conta vê **No
 posto:** e o nome registrado — se não for o seu, avise quem cuida dos usuários.
+
+**Mensagens que barram:** "Dê um nome à conta (ex.: Recepção).", "Escolha o
+motivo.", "Informe a data de início.", "O fim não pode ser antes do início.",
+"Uma cobertura precisa da data de fim (o último dia de quem cobre).", "Escolha
+uma pessoa, não outra conta de função."
 
 <Print src="institucional/conta-funcao.png" alt="Página da conta de função Recepção: o selo Conta de função, o cartão Quem ocupa o posto com a titular desde agosto e a cobertura de férias de setembro marcada como no posto, o formulário Registrar quem entra no posto e, abaixo, o passo a passo da troca de senha no cartão de login." legenda="A conta do posto e o histórico de quem o ocupou." />
 
@@ -166,7 +330,8 @@ entidade, e a tela mostra as duas lado a lado:
 - o **vínculo trabalhista com a entidade** — decide quem aparece no **Pessoal**.
 
 A tela abre em **A conferir**: quem tem alguma coisa que não bate, com o motivo
-e uma **sugestão** (clique nela para escolher):
+e uma **sugestão** (clique nela para escolher). Para mudar, escolha no seletor
+**Classificação** do cartão da pessoa.
 
 | Alerta | O que costuma ser |
 |---|---|
@@ -191,40 +356,69 @@ alerta, e a tela nunca sugere tirá-los do quadro.
 **Sem data de nascimento.** O filtro mostra quem está sem a data no cadastro e
 também na ficha de filiação. Essas pessoas ficam fora dos aniversariantes do dia
 e do mês. O cartão traz a marca e o campo **Data de nascimento** para preencher
-ali mesmo — útil para prestadores, que não têm ficha no Pessoal.
+ali mesmo, com **Salvar** — útil para prestadores, que não têm ficha no
+Pessoal. Data no futuro ou antes de 1900 é recusada ("Data de nascimento
+inválida.").
 
 <Print src="institucional/quadro-nascimento.png" alt="Quadro da entidade no filtro Sem data de nascimento, com a contagem no botão; cada cartão traz a marca Sem data de nascimento e, ao lado do seletor de classificação, o campo Data de nascimento com Salvar." legenda="Sem data de nascimento: a marca e o campo para completar." />
 
 ## Perfis de acesso (o caminho recomendado)
 
 Em vez de marcar dezenas de permissões pessoa por pessoa, você define **perfis**
-— pacotes de permissões — e atribui um perfil a cada pessoa.
+— pacotes de permissões — e atribui um perfil a cada pessoa. Editar um perfil
+repercute em **todos** que o têm: dar acesso vira "escolher um perfil", e mudar
+a política de uma área é um ajuste só.
 
-<Aviso tipo="nota" titulo="Por que perfis">
-  Editar um perfil repercute em **todos** que o têm. Assim, dar acesso vira
-  “escolher um perfil” (ex.: Financeiro / Tesouraria), e mudar a política de uma
-  área é um ajuste só, não um por usuário.
-</Aviso>
+Em **Usuários e permissões → Perfis de acesso**, a lista mostra:
+
+| Coluna | O que mostra |
+|---|---|
+| **Perfil** | O nome, a descrição e os selos **de fábrica** (veio pronto com o sistema) e **padrão no convite** |
+| **Alçada** | O valor máximo que o perfil aprova, **Sem teto** (alçada em branco) ou **Todas** (perfil de administrador, que concede tudo) |
+| **Situação** | **Ativo** ou **Inativo** |
+
+<Print src="institucional/perfis.png" alt="Lista de perfis de acesso, cada um com sua alçada e situação." legenda="Os perfis de fábrica — pacotes de permissões prontos para atribuir." />
+
+### Criar ou editar um perfil
 
 <PassoAPasso>
-  <Passo titulo="Escolha o perfil da pessoa">
-    Ao editar um usuário, marque um ou mais perfis. As permissões do perfil
-    passam a valer para ela.
+  <Passo titulo="Novo perfil">
+    Clique em **Novo perfil**. Preencha **Nome do perfil** (obrigatório, ex.:
+    Financeiro / Tesouraria), **Descrição** (para quem é e o que abrange) e
+    **Alçada de aprovação (R$)**. Clique em **Criar perfil**.
   </Passo>
-  <Passo titulo="Atalhos do perfil">
-    **Perfil ativo** deixa o perfil disponível para atribuição. **Perfil padrão no
-    convite (onboarding)** define o que o convite em lote concede: só um por
-    organização, e marcar um desmarca o anterior. **Excluir perfil** tira essas
-    permissões de quem o tiver, depois de uma confirmação.
+  <Passo titulo="Marque as permissões">
+    A página do perfil abre. Em **Permissões concedidas**, marque o que ele
+    libera, área por área, e clique em **Salvar permissões do perfil**.
   </Passo>
-  <Passo titulo="Gerencie os perfis">
-    Em **Perfis de acesso** você cria perfis (**Nome do perfil**, **Descrição**,
-    **Alçada de aprovação** e as permissões por área) e define o que cada um libera.
-    Os perfis “de fábrica” já vêm prontos e podem ser ajustados.
+  <Passo titulo="Atribua às pessoas">
+    Na página de cada pessoa, marque o perfil em **Perfis de acesso** e salve.
   </Passo>
 </PassoAPasso>
 
-<Print src="institucional/perfis.png" alt="Lista de perfis de acesso, cada um com sua alçada e situação." legenda="Os perfis de fábrica — pacotes de permissões prontos para atribuir." />
+Os campos dos dados do perfil (botão **Salvar dados** num perfil que já
+existe):
+
+| Campo | O que faz |
+|---|---|
+| **Alçada de aprovação (R$)** | Teto que o perfil pode aprovar. **Vazio = sem teto** (perfis de comando) |
+| **Perfil ativo (disponível para atribuição)** | Desmarcado, o perfil deixa de conceder qualquer permissão a quem o tem, e aparece "(inativo)" na escolha |
+| **Perfil padrão no convite (onboarding)** | O perfil que o convite em lote dá. Só um por organização: marcar aqui desmarca o anterior |
+
+**Excluir perfil** (no alto da página do perfil) tira essas permissões de
+todos que o têm, depois de confirmar "Excluir este perfil? Quem o tiver perde
+essas permissões." Os perfis **de fábrica** não têm esse botão: ajuste-os ou
+desmarque **Perfil ativo**. Um perfil de administrador (que concede tudo) não
+mostra a lista de permissões: "Este perfil concede todas as permissões".
+
+<Aviso tipo="perigo" titulo="Alçada em branco é aprovação sem limite">
+  Ao criar um perfil, a alçada vem vazia — e vazio quer dizer **sem teto**.
+  Todos que receberem esse perfil e puderem avaliar ordens aprovam qualquer
+  valor, por cima de qualquer outro perfil ou ajuste. Em perfil operacional,
+  preencha sempre a alçada (pode ser 0).
+</Aviso>
+
+<Print src="institucional/perfil-detalhe.png" alt="Edição de um perfil, com as permissões que ele concede agrupadas por área." legenda="Um perfil e as permissões que concede, por área." />
 
 <Aviso tipo="atencao" titulo="Separe quem lança de quem autoriza">
   Os perfis já trazem essa separação: perfis operacionais (Financeiro, Aquisição)
@@ -232,48 +426,69 @@ Em vez de marcar dezenas de permissões pessoa por pessoa, você define **perfis
   o controle interno.
 </Aviso>
 
-<Print src="institucional/perfil-detalhe.png" alt="Edição de um perfil, com as permissões que ele concede agrupadas por área." legenda="Um perfil e as permissões que concede, por área." />
-
 ### Só leitura, quando faz sentido
 
 Alguns papéis só precisam **ver** — o Conselho Fiscal é o caso clássico, com o
-perfil **Conselho Fiscal (leitura)**. Um perfil de leitura mostra os dados sem nenhum botão de escrita, e a navegação já
-entra restrita ao que ele libera.
+perfil **Conselho Fiscal (leitura)**. Um perfil de leitura mostra os dados sem
+nenhum botão de escrita, e a navegação já entra restrita ao que ele libera.
 
 <Print src="institucional/conselho-fiscal-painel.png" alt="Painel de um usuário do Conselho Fiscal, com a navegação restrita a poucos módulos." legenda="A navegação já entra restrita ao que o perfil concede." />
 
 <Print src="institucional/conselho-fiscal-ordem.png" alt="Detalhe de uma ordem de pagamento vista por um perfil de leitura, sem botões de edição." legenda="Somente leitura: os dados aparecem, os controles de escrita não." />
 
+## Alçada de aprovação: como o valor é calculado
+
+A alçada é o valor máximo de ordem de pagamento que a pessoa pode aprovar. Ela
+pode vir de dois lugares:
+
+- de cada **perfil** da pessoa (campo **Alçada de aprovação (R$)**);
+- do **ajuste individual**, no cartão Ajustes finos, onde o campo se chama
+  **Alçada de aprovação em compras (R$)**. Apesar do nome, é a mesma alçada: o
+  valor entra na mesma conta e vale para as ordens.
+
+Vale **a maior** entre todas. Exemplos:
+
+| Perfis da pessoa | Ajuste individual | Alçada que vale |
+|---|---|---|
+| Perfil com R$ 5.000 | em branco | R$ 5.000 |
+| Perfil com R$ 5.000 | R$ 20.000 | R$ 20.000 |
+| Perfil com R$ 5.000 | R$ 1.000 | R$ 5.000 (o ajuste não reduz) |
+| Um perfil com R$ 5.000 e outro com a alçada em branco | qualquer | Sem teto |
+
+Perfis inativos não contam. Para **baixar** a alçada de alguém, troque o perfil
+dele ou o valor no perfil, e confira que o ajuste individual não está mais
+alto. Ter alçada não basta: a pessoa também precisa da permissão de avaliar
+ordens.
+
+## Ajustes finos (exceções)
+
+Quando uma pessoa precisa de algo **além** do seu perfil, use o cartão
+**Ajustes finos (exceções)** da página dela: as mesmas permissões por área,
+marcadas caso a caso, e o campo de alçada individual. Clique em **Salvar
+permissões** (a barra com o botão acompanha a rolagem). É a exceção; o normal é
+resolver pelo perfil.
+
+As permissões valem somadas: o que o perfil dá e o que está marcado aqui.
+Desmarcar uma permissão aqui **não tira** o que o perfil concede.
+
+<Print src="institucional/usuarios.png" alt="Página de uma pessoa em Usuários e permissões, no cartão Ajustes finos (exceções): as permissões individuais agrupadas por área — em Ferramentas administrativas, Ofícios e a nova Ofícios — todos os departamentos." legenda="Ajustes finos: permissões individuais, para exceções ao perfil." />
+
 ## Aquisição: departamentos
 
 Na página da pessoa, o cartão **Aquisição: departamentos** define por quais
 departamentos ela registra compras e vê as compras em Aquisição (além das que
-ela mesma registrou). Marque os departamentos e salve; **nenhum marcado =
-todos**. Quem pode registrar **aquisição direta** é a permissão *Aquisição —
-registrar aquisição direta*, nos perfis ou nos ajustes finos.
-
-## Ajustes finos (exceções)
-
-Quando uma pessoa precisa de algo **além** do seu perfil, use os ajustes
-individuais na edição do usuário — as mesmas permissões por área, marcadas caso
-a caso. É a exceção; o normal é resolver pelo perfil.
-
-<Aviso tipo="atencao" titulo="Alçada de aprovação">
-  Para quem autoriza ordens de pagamento, além da permissão há a **alçada** — o
-  valor máximo que a pessoa pode aprovar. Ela pode vir do perfil e do ajuste
-  individual, e vale **a maior** entre todas: o ajuste individual só **aumenta**
-  a alçada, nunca reduz. Um perfil com a alçada **em branco** não tem teto: quem
-  o recebe aprova qualquer valor, por cima de tudo. Para baixar a alçada de
-  alguém, troque o perfil dele (ou o valor no perfil) e confira que o ajuste
-  individual não está mais alto.
-</Aviso>
-
-<Print src="institucional/usuarios.png" alt="Página de uma pessoa em Usuários e permissões, no cartão Ajustes finos (exceções): as permissões individuais agrupadas por área — em Ferramentas administrativas, Ofícios e a nova Ofícios — todos os departamentos." legenda="Ajustes finos: permissões individuais, para exceções ao perfil." />
+ela mesma registrou). Marque os departamentos e clique em **Salvar
+departamentos**; **nenhum marcado = todos** ("Sem restrição: a pessoa alcança
+todos os departamentos em Aquisição."). O comprador (setor central) continua
+operando todos os processos. Quem pode registrar **aquisição direta** é a
+permissão *Aquisição — registrar aquisição direta*, nos perfis ou nos ajustes
+finos.
 
 ## Revisão de acessos
 
-Em **Revisão de acessos** (botão no alto desta página) ficam as pessoas que
-continuam com acesso ao painel e talvez não precisem mais:
+Em **Revisão de acessos** (botão no alto da tela principal, ou o cartão na
+página da Gestão) ficam, em **Sinais automáticos**, as pessoas que continuam
+com acesso ao painel e talvez não precisem mais:
 
 - **Desligado no Pessoal** — todos os vínculos trabalhistas com a entidade
   estão encerrados;
@@ -283,10 +498,13 @@ continuam com acesso ao painel e talvez não precisem mais:
 - **Sem entrar há mais de 90 dias**;
 - **Login criado e nunca usado** — há mais de 30 dias.
 
-Os quadros no alto contam cada caso e filtram a lista. Confira cada pessoa (o
-nome leva à página dela) e use **Revogar acesso** quando for o caso: o perfil
-de permissões sai, o cadastro e o histórico ficam. Nada é revogado sozinho. A
-Saúde do sistema, na página da Gestão, mostra as mesmas contagens.
+Os quadros no alto contam cada caso e filtram a lista (colunas **Pessoa** e
+**Por que aparece**). Confira cada pessoa (o nome leva à página dela) e use
+**Revogar acesso** quando for o caso: o perfil de permissões sai, o cadastro e o
+histórico ficam, e você volta para a revisão. Nada é revogado sozinho. A Saúde
+do sistema, na página da Gestão, mostra as mesmas contagens.
+
+<RequerPermissao>Gestão do sistema ou Gerenciar usuários e permissões</RequerPermissao>
 
 ### Revisão periódica pelos coordenadores
 
@@ -295,28 +513,44 @@ resto com quem conhece a equipe: de tempos em tempos (sugerimos a cada 90
 dias), cada coordenador diz se cada pessoa do departamento ainda precisa do
 acesso. É o registro de controle que auditorias e a LGPD pedem.
 
-1. Em **Revisão de acessos → Revisão periódica**, dê um nome (o trimestre vem
-   sugerido) e um prazo, e clique em **Abrir revisão**.
-2. Cada pessoa com acesso vira um item. Quem revisa é o **coordenador do
-   departamento** dela (para quem está em mais de um, o **principal**, marcado
-   em Gestão → Inteligência Artificial → Cotas por departamento); o acesso do
-   próprio coordenador, de quem não está num
-   departamento com coordenador e das contas de função fica com a **Gestão**.
-   Ninguém confirma o próprio acesso.
-3. Os coordenadores são avisados e respondem na aba **Coordenação** do painel:
-   **Ainda precisa**, **Precisa ajustar** (dizendo o quê) ou **Pode retirar**.
-   Cada item mostra os perfis e as permissões diretas da pessoa no dia em que a
-   revisão abriu.
-4. Aqui você acompanha as respostas por coordenador e resolve o que veio
-   marcado: **Revogar acesso**, ou abrir o acesso para ajustar e clicar em
-   **Resolvido** dizendo o que foi feito. Revogar por qualquer tela também
-   resolve o item. Com o prazo vencido, a Gestão pode responder no lugar de
-   quem não respondeu.
-5. **Encerrar revisão** fecha o ciclo. Ele fica em **Revisões anteriores**:
-   quem confirmou o quê, quando, e o que a Gestão fez.
+<PassoAPasso>
+  <Passo titulo="Abra a revisão">
+    Em **Revisão de acessos → Revisão periódica**, dê um nome (o trimestre vem
+    sugerido) e o **Prazo para os coordenadores**, e clique em **Abrir
+    revisão**. Confirme "Abrir a revisão? Cada coordenador recebe a lista da
+    equipe para confirmar."
+  </Passo>
+  <Passo titulo="Cada acesso vira um item">
+    Quem revisa é o **coordenador do departamento** da pessoa (para quem está em
+    mais de um, o **principal**, marcado em Gestão → Inteligência Artificial →
+    Cotas por departamento). Ficam **Com a Gestão** o acesso dos próprios
+    coordenadores, de quem não está num departamento com coordenador e das
+    contas de função. Ninguém confirma o próprio acesso ("É o seu acesso:
+    outra pessoa da Gestão confirma.").
+  </Passo>
+  <Passo titulo="Os coordenadores respondem">
+    Eles são avisados e respondem na aba **Coordenação** do painel: **Ainda
+    precisa**, **Precisa ajustar** (a observação é obrigatória: o que tirar ou mudar) ou **Pode retirar**. Cada
+    item mostra os perfis e as permissões diretas da pessoa no dia em que a
+    revisão abriu.
+  </Passo>
+  <Passo titulo="Acompanhe e resolva">
+    Os quadros contam **Acessos na revisão**, **Respondidos**, **Para a Gestão
+    resolver** e **Sem resposta**; abaixo, o andamento **Por quem revisa**. Em
+    **Para resolver**, use **Revogar acesso**, ou abra o acesso para ajustar e
+    clique em **Resolvido** dizendo o que foi feito (por exemplo, "Ajustado
+    conforme pedido" ou "Mantido após conversa"). Revogar por qualquer tela
+    também resolve o item. Com o prazo vencido, a Gestão pode responder no
+    lugar de quem não respondeu.
+  </Passo>
+  <Passo titulo="Encerre">
+    **Encerrar revisão** fecha o ciclo. Ele fica em **Revisões anteriores**:
+    quem confirmou o quê, quando, e o que a Gestão fez.
+  </Passo>
+</PassoAPasso>
 
 **Revisão automática.** Com **Abrir sozinha a cada trimestre** marcado (no
-mesmo cartão), a revisão abre sozinha no começo de janeiro, abril, julho e
+mesmo cartão, com o prazo em dias e o botão **Salvar**), a revisão abre sozinha no começo de janeiro, abril, julho e
 outubro — com o nome do trimestre e o prazo escolhido (15 dias, se não mudar)
 — e os coordenadores são avisados como se a Gestão tivesse aberto. Se já houve
 uma revisão no trimestre, ou se há outra aberta, ela não abre. Encerrar
@@ -329,39 +563,44 @@ seguinte ao prazo, a Gestão recebe a lista do que ficou sem resposta.
 A Saúde do sistema lembra quando a última revisão passou de 90 dias e avisa
 quando o prazo de uma revisão aberta vence com itens pendentes.
 
-<RequerPermissao>Gestão do sistema ou Gerenciar usuários e permissões</RequerPermissao>
-
 ## Erros comuns
 
 - **"A pessoa não aparece na busca."** Ela ainda não está no cadastro de
-  usuários: use **Nova pessoa**. Ser filiado não basta — o cadastro de filiação é
+  usuários: use **Nova pessoa** (ou, se for funcionário recém-contratado, a
+  admissão no Pessoal). Ser filiado não basta — o cadastro de filiação é
   outro; se ela já tiver conta no portal, a Nova pessoa a encontra pelo CPF.
-- **"O usuário não tem e-mail cadastrado."** O login é pelo e-mail: sem ele, o botão
-  de conceder login não aparece.
-- **"Alguém não entrou no convite em lote."** Está sem e-mail ou já tem login. Quem
-  não é funcionário do quadro recebe o acesso um a um, em **Conceder acesso a uma
-  pessoa**.
+- **"O usuário não tem e-mail cadastrado."** O login é pelo e-mail: sem ele, o
+  botão de conceder login não aparece.
+- **"Alguém não entrou no convite em lote."** Está sem e-mail ou já tem login.
+  Quem não é funcionário do quadro recebe o acesso um a um, em **Conceder acesso
+  a uma pessoa**.
 - **"Quero passar o recepcao@ para outra pessoa."** Não transfira o e-mail de
   uma pessoa: crie uma **conta de função** para o posto e registre quem o ocupa
   a cada troca.
 - **"Dei o perfil, mas a pessoa não consegue entrar."** Ter permissões não é o
-  mesmo que ter **login**. Na lista ela aparece como **Sem login**: abra a página
-  dela e clique em **Conceder login (criar acesso)**. Ver [Introdução](/painel/ajuda/introducao).
+  mesmo que ter **login**. Na lista ela aparece como **Sem login**: abra a
+  página dela e clique em **Conceder login (criar acesso)**. Ver
+  [Introdução](/painel/ajuda/introducao).
 - **"Mudei um perfil e afetou várias pessoas."** É esperado — editar um perfil
   repercute em **todos** que o têm. Para uma exceção de uma pessoa só, use o
   **ajuste individual**.
+- **"Desmarquei uma permissão nos ajustes finos e a pessoa continua com
+  ela."** A permissão vem de um perfil. Tire o perfil ou ajuste o perfil.
 - **"A pessoa autoriza acima do que devia."** Vale a maior alçada entre os
   perfis dela e o ajuste individual. Confira se algum perfil está com a alçada
-  em branco (sem teto) e baixe o valor no perfil ou troque o perfil; reduzir só
-  o ajuste individual não adianta.
-- **"O Conselho Fiscal está editando dados."** Use um **perfil de leitura** — ele
-  mostra os dados sem botões de escrita.
-- **"A pessoa perdeu o celular e não consegue o código."** Na ficha dela, o
-  cartão **Verificação em duas etapas** tem o botão **Redefinir verificação em duas etapas**. Confirme
-  antes, por telefone ou pessoalmente, que é ela mesma — é o que um invasor
-  pediria por e-mail. Depois ela entra só com a senha e cadastra o aplicativo
-  novo em Meu perfil → Segurança da conta. Se o celular perdido estava
-  conectado, use também **Encerrar sessões**. Ver [Segurança da conta](/painel/ajuda/introducao/seguranca).
+  em branco (**Sem teto** na lista de perfis) e baixe o valor no perfil ou
+  troque o perfil; reduzir só o ajuste individual não adianta.
+- **"Não consigo unificar: os dois cadastros têm login."** O sistema só unifica
+  quando no máximo um tem login. Fale com o suporte para decidir qual login fica.
+- **"A pessoa não consegue pedir viagem ou diária."** Veja se a página dela
+  mostra o aviso de outro cadastro e unifique.
+- **"O Conselho Fiscal está editando dados."** Use um **perfil de leitura** —
+  ele mostra os dados sem botões de escrita.
+- **"A pessoa perdeu o celular e não consegue o código."** Na página dela, o
+  cartão **Verificação em duas etapas** tem o botão **Redefinir verificação em
+  duas etapas**. Confirme antes, por telefone ou pessoalmente, que é ela mesma.
+  Se o celular perdido estava conectado, use também **Encerrar sessões**. Ver
+  [Segurança da conta](/painel/ajuda/introducao/seguranca).
 
 <VejaTambem
   links={[
@@ -374,6 +613,11 @@ quando o prazo de uma revisão aberta vence com itens pendentes.
       titulo: "Auditoria",
       href: "/painel/ajuda/gestao/auditoria",
       descricao: "Quem alterou permissões e perfis",
+    },
+    {
+      titulo: "Linha do tempo",
+      href: "/painel/ajuda/gestao/linha-do-tempo",
+      descricao: "Acessos dados e tirados, perfis e unificações, numa lista só",
     },
   ]}
 />

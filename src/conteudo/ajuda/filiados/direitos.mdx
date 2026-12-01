@@ -212,26 +212,31 @@ tirada de uma das duas regras, com justificativa:
 
 <PassoAPasso>
   <Passo titulo="Abra Conceder efeito suspensivo e informe o CPF">
-    A suspensão vale para a pessoa, não para um registro de filiação — quem tem
+    Em **CPF do filiado**, digite o CPF. A suspensão vale para a pessoa, não para um registro de filiação — quem tem
     vários vínculos é a mesma pessoa.
   </Passo>
   <Passo titulo="Escolha o que suspender">
-    Carência ou inadimplência, e se vale para tudo ou só para um benefício /
-    tipo de contribuição.
+    Em **Suspende o quê**, carência ou inadimplência; em **Vale para**, **Tudo** ou
+    só um benefício / tipo de contribuição.
   </Passo>
   <Passo titulo="Escreva a justificativa">
     Obrigatória. Fica registrada com o seu nome e a data — é o que explica a
     exceção quando alguém perguntar, dois anos depois.
   </Passo>
   <Passo titulo="Defina até quando (opcional)">
-    Sem prazo, vale até ser revogada.
+    Em **Até quando (opcional)**. Sem prazo, vale até ser revogada.
+  </Passo>
+  <Passo titulo="Conceda">
+    Clique em **Conceder efeito suspensivo**. A exceção passa a valer e aparece no
+    quadro Efeitos suspensivos em vigor.
   </Passo>
 </PassoAPasso>
 
 Quem tem efeito suspensivo aparece **esmaecido e marcado** no relatório — some
 da conta, não da vista. O quadro **Efeitos suspensivos em vigor**, no fim da tela,
-lista cada um com a justificativa, quem concedeu e quando, e tem o botão para
-revogar.
+lista cada um com a justificativa, quem concedeu e quando, e tem o botão
+**Revogar**. A revogação vale na hora e não pede confirmação: a regra volta a
+valer para a pessoa.
 
 ### Erros comuns
 
@@ -248,6 +253,14 @@ revogar.
   ligar Somente a lista de beneficiários.
 - **&quot;Marque ao menos uma fonte pagadora&quot;** — ou desligue a restrição por
   fonte. O mesmo vale para o regime de trabalho.
+- **&quot;A carência deve ficar entre 0 e 3650 dias.&quot; / &quot;A janela deve
+  ficar entre 1 e 120 remessas.&quot; / &quot;A quantidade de faltas deve ser pelo
+  menos 1.&quot;** Ajuste o número ao limite.
+- **&quot;A quantidade de cupons deve ser um número inteiro entre 1 e 365.&quot;**
+  Na hospedagem, a cota de cupons é um número inteiro.
+- **&quot;Confira os números: faltas de 1 a 50, período de 1 a 60 meses e
+  suspensão de 1 a 730 dias.&quot;** Na regra de não comparecimento, cada número
+  tem seu limite.
 - **&quot;Informe um CPF válido&quot;** — o efeito suspensivo e a lista de
   beneficiários só aceitam CPF válido.
 

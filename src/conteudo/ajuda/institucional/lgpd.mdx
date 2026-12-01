@@ -6,93 +6,169 @@ também explica o **encarregado** e a **política de privacidade** da entidade.
 
 ## Como o descarte funciona
 
-Todo mês, no **dia 2**, o sistema confere cada regra:
+Todo mês, no **dia 2**, de manhã, o sistema confere cada regra:
 
-- **Regra desligada** (selo *Só simulação*): só simula e mostra na tela o que
+- **Regra desligada** (selo **Só simulação**): só simula e mostra na tela o que
   sairia. Nada é apagado.
-- **Regra ligada** (selo *Execução real*): apaga de fato o que venceu.
+- **Regra ligada** (selo **Execução real**): apaga ou anonimiza de fato o que
+  venceu.
 
-Toda regra começa desligada. Pessoas com **bloqueio por litígio** ficam fora de
-todas as regras.
+Toda regra começa desligada. Pessoas com **bloqueio por litígio** vigente ficam
+fora de todas as regras.
+
+As regras fazem uma de duas coisas:
+
+- **Eliminar**: o registro (e o arquivo, quando há) sai do sistema.
+- **Anonimizar**: o registro fica, mas sem a pessoa. Os números e as
+  estatísticas continuam; só não dá mais para saber quem foi.
 
 ## As regras
 
-| Regra | O que sai | Prazo |
-|---|---|---|
-| **RT30**: foto do inscrito em evento | A foto enviada na inscrição. A inscrição continua | Definido em Eventos › Configuração (padrão de 30 dias) |
-| **RT31**: registros de tentativas de acesso | As contagens de senha errada e os códigos pedidos | 183 dias, sem poder reduzir (Marco Civil) |
-| **RT02**: fichas públicas não concluídas | A ficha de filiação que parou antes da avaliação, com o histórico de etapas e o PDF | 365 dias, com mínimo de 90 |
-| **RT36**: registro de uso da IA | Quem pediu cada chamada de IA (e a mensagem de erro). Processo, departamento, tokens e custo ficam | 730 dias (2 anos), com mínimo de 365 |
-| **RT37**: uso do sistema fora do expediente | Os blocos de uso do painel de quem tem jornada e os motivos que o funcionário informou | 1.826 dias (5 anos), sem poder reduzir (prova em pedido de hora extra) |
+A tela tem seis regras, uma por cartão. Cada cartão mostra o código, o título, o
+que sai, o fundamento legal e o prazo em vigor ("padrão N, mínimo M").
 
-## Ligar uma regra
+| Regra | O que faz | Prazo padrão | Mínimo |
+|---|---|---|---|
+| **RT30 · Foto do inscrito em evento** | Elimina a foto enviada na inscrição (conferência ou biometria). A inscrição continua, marcada como foto expurgada | 30 dias, definido em Eventos › Configuração | 1 dia |
+| **RT31 · Registros de tentativas de acesso** | Elimina as contagens de senha errada, os códigos pedidos e o registro dos códigos enviados por e-mail | 183 dias | 183 dias (Marco Civil): não dá para reduzir |
+| **RT02 · Fichas públicas não concluídas** | Elimina a ficha de filiação pública que parou antes da avaliação (e-mail não confirmado, ficha assinada não enviada ou desistência), com o histórico de etapas e o PDF | 365 dias | 90 dias |
+| **RT36 · Registro de uso da IA** | Anonimiza: tira quem pediu cada chamada de IA e a mensagem de erro. Ficam processo, módulo, departamento, tokens e custo | 730 dias (2 anos) | 365 dias |
+| **RT37 · Uso do sistema fora do expediente** | Elimina os blocos de uso do painel de quem tem jornada e os motivos que o funcionário informou | 1.826 dias (5 anos) | 1.826 dias: não dá para reduzir (prova em pedido de hora extra) |
+| **RT38 · Registro dos e-mails enviados** | Anonimiza: tira o destinatário e quem disparou dos e-mails antigos. Ficam processo, módulo, departamento, domínio do destinatário e o resultado da entrega | 365 dias | 180 dias |
+
+O prazo conta da data de cada registro: a captura da foto (RT30), a última falha
+de acesso (RT31), a última mudança na ficha (RT02), a data da chamada de IA
+(RT36), o fim do bloco de uso (RT37) e a data do envio do e-mail (RT38).
+
+<Aviso tipo="nota" titulo="O que a RT38 muda em Gestão › E-mail">
+  Ligada a RT38, os envios mais antigos que o prazo deixam de mostrar o
+  destinatário e quem disparou. As contagens por processo, módulo, departamento
+  e situação continuam, mas não dá mais para responder "o e-mail chegou para
+  fulano?" nesses envios antigos. Escolha o prazo pensando em quanto tempo o
+  suporte precisa dessa resposta.
+</Aviso>
+
+## Simular e ligar uma regra
 
 <PassoAPasso>
   <Passo titulo="Simule">
-    Clique em **Simular** na regra ou em **Simular todas as regras agora**. A tela
-    mostra quantos registros e arquivos sairiam e quantos foram poupados por
-    bloqueio. Nada é apagado.
+    No cartão da regra, clique em **Simular RT…** (por exemplo, **Simular
+    RT02**), ou em **Simular todas as regras agora**, no topo. A tela mostra
+    "Simulação concluída: N registros sairiam hoje. Nada foi apagado." e, em
+    **Última simulação**, quando foi, o prazo usado, quantos registros e
+    arquivos sairiam e quantos foram poupados por bloqueio.
   </Passo>
-  <Passo titulo="Ajuste o prazo, se puder">
-    Em **Prazo (dias)**, informe um valor igual ou maior que o mínimo. Em branco,
-    vale o padrão. A RT30 não tem esse campo: o prazo dela é o de Eventos ›
-    Configuração, com o link no próprio cartão.
+  <Passo titulo="Ajuste o prazo, se quiser">
+    Em **Prazo (dias)**, informe um número inteiro igual ou maior que o mínimo.
+    Em branco, vale o padrão (mostrado no próprio campo). A RT30 não tem esse
+    campo: o prazo dela é o de Eventos › Configuração, com o link no cartão.
+    Depois de mudar o prazo, simule de novo para ver o efeito.
   </Passo>
   <Passo titulo="Ligue a execução real">
-    Marque **Execução real ligada** e clique em **Salvar**. A caixa só libera se
-    houver simulação dos últimos **45 dias**.
+    Marque **Execução real ligada** e clique em **Salvar**. A tela pede
+    confirmação: "Ligar a execução real da RT…? No próximo cron mensal os
+    registros vencidos serão apagados de verdade, sem volta.". A caixa só fica
+    disponível se a regra foi simulada nos últimos **45 dias**.
+  </Passo>
+  <Passo titulo="Confira depois do dia 2">
+    O cartão passa a ter o selo **Execução real** e a linha "Ligada em …".
+    Depois da primeira rodada, aparece também o quadro **Última execução real**,
+    com as quantidades que saíram de verdade.
   </Passo>
 </PassoAPasso>
 
 <Print src="institucional/lgpd-regra.png" alt="Cartão da regra RT02 em Só simulação: a última simulação com a contagem do que sairia, o botão Simular RT02, o campo Prazo (dias), a caixa Execução real ligada, desmarcada, e o botão Salvar." />
 
 <Aviso tipo="perigo" titulo="A execução real não tem volta">
-  Ligada a regra, no próximo dia 2 os registros vencidos são apagados de verdade. O
-  sistema pede confirmação ao ligar. Antes, confira a simulação e crie os bloqueios
-  necessários.
+  Ligada a regra, no próximo dia 2 os registros vencidos são apagados ou
+  anonimizados de verdade, e não há como recuperar. Antes, confira a simulação e
+  crie os bloqueios das pessoas em processo.
 </Aviso>
 
-Cada rodada tem um teto de 20 mil registros. O que passar disso sai na rodada
-seguinte, e a tela avisa.
+Para **desligar** uma regra, desmarque **Execução real ligada** e clique em
+**Salvar**. Ela volta a **Só simulação**. O que já saiu nas rodadas anteriores
+não volta.
+
+Cada rodada tem um teto de 20 mil registros por regra. O que passar disso sai na
+rodada seguinte, e o resumo avisa: "Passou do teto de 20.000 por rodada; o resto
+sai na seguinte.".
 
 ## Bloqueios por litígio
 
-Para uma pessoa em processo judicial ou administrativo, abra um bloqueio: enquanto
-ele estiver vigente, nenhum dado ligado ao CPF ou ao e-mail dela é apagado por
-estas regras.
+Para uma pessoa em processo judicial ou administrativo, abra um bloqueio:
+enquanto ele estiver vigente, nenhum dado ligado ao CPF ou ao e-mail dela sai por
+estas regras, nem na simulação nem na execução real (aparece como "poupado por
+bloqueio").
 
 <PassoAPasso>
-  <Passo titulo="Crie o bloqueio">
-    Clique em **Novo bloqueio** para abrir o formulário. Informe o **CPF** ou o
-    **e-mail**, o **Motivo** (obrigatório) e, se houver, o
-    **Processo**. Clique em **Bloquear descarte**.
+  <Passo titulo="Abra o formulário">
+    No cartão **Bloqueios por litígio**, clique em **Novo bloqueio**.
+  </Passo>
+  <Passo titulo="Identifique a pessoa">
+    Preencha o **CPF** (com ou sem pontos; precisa ter 11 dígitos), o campo
+    **ou e-mail**, ou os dois. Se souber os dois, preencha ambos: alguns dados,
+    como os e-mails enviados, são conferidos só pelo e-mail.
+  </Passo>
+  <Passo titulo="Diga o motivo">
+    Preencha o **Motivo** (obrigatório, até 300 caracteres; por exemplo,
+    "reclamação trabalhista em curso") e, se houver, o **Processo (opcional)**,
+    com o número.
+  </Passo>
+  <Passo titulo="Bloqueie">
+    Clique em **Bloquear descarte**. A mensagem "Bloqueio criado. A pessoa fica
+    fora de todas as regras até o bloqueio ser encerrado." confirma.
   </Passo>
   <Passo titulo="Encerre quando o processo terminar">
-    Na tabela, **Encerrar** devolve os dados da pessoa aos prazos normais. O
-    bloqueio continua listado, com a data do encerramento.
+    Na tabela, clique em **Encerrar** e confirme "Encerrar o bloqueio? Os dados
+    desta pessoa voltam a seguir os prazos de retenção.". Os dados vencidos dela
+    saem na próxima rodada das regras ligadas.
   </Passo>
 </PassoAPasso>
 
+A tabela de bloqueios mostra **Pessoa**, **Motivo**, **Processo**, **Desde** e
+**Situação**: **Vigente** ou **Encerrado em** (data). O bloqueio encerrado
+continua listado, como histórico.
+
 ## Livro de execuções
 
-O **Livro de execuções** lista as últimas rodadas, simuladas e reais: quando, qual
-regra, se veio do agendamento mensal ou da tela e as quantidades de registros,
-arquivos e poupados. Só há contagens: nenhum dado das pessoas fica ali.
+O **Livro de execuções** lista as últimas rodadas, uma por linha:
+
+| Coluna | O que mostra |
+|---|---|
+| **Quando** | Data e hora da rodada |
+| **Regra** | O código (RT02, RT38…) |
+| **Modo** | **Simulação**, **Real** ou **Erro** (a rodada falhou; o erro aparece no resumo do cartão) |
+| **Origem** | **Cron** (rodada mensal automática) ou **Tela** (pedida em Simular) |
+| **Registros**, **Arquivos**, **Poupados** | Quantos registros e arquivos saíram (ou sairiam) e quantos foram poupados por bloqueio |
+
+Só há contagens: nenhum dado das pessoas fica no livro.
 
 ## Encarregado e política de privacidade
 
-A **Política de privacidade** é uma página pública, no endereço da entidade. O link
-está no grupo **Privacidade (LGPD)**, abaixo. O nome, o CNPJ e o endereço saem do
-cadastro da organização, e o texto é o mesmo para todas as entidades.
+A **Política de privacidade** é uma página pública, no endereço da entidade. O
+link está no grupo **Privacidade (LGPD)** do formulário da organização. O nome, o
+CNPJ e o endereço saem do cadastro da organização, e o texto é o mesmo para todas
+as entidades.
 
-Para indicar o encarregado, vá a **Institucional → Organização**, clique em
-**Editar organização** e preencha o grupo **Privacidade (LGPD)**:
+Para indicar o encarregado:
 
-- **Encarregado (DPO)** e **E-mail do encarregado**: aparecem na política, como
-  pede a LGPD. Sem nome indicado, a política mostra o e-mail do encarregado ou o
-  **E-mail de contato** da organização. Sem nenhum deles, orienta procurar a
-  secretaria.
-- **Política revisada em**: a data mostrada no topo da política.
+<PassoAPasso>
+  <Passo titulo="Abra a organização">
+    Vá a **Institucional → Organização** e clique em **Editar organização**.
+  </Passo>
+  <Passo titulo="Preencha o grupo Privacidade (LGPD)">
+    **Encarregado (DPO)**: nome completo de quem responde aos titulares e à ANPD.
+    **E-mail do encarregado**: o endereço para os pedidos. **Política revisada
+    em**: a data mostrada no topo da política.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Salvar organização**. A política pública já mostra os dados
+    novos.
+  </Passo>
+</PassoAPasso>
+
+Sem nome indicado, a política mostra o e-mail do encarregado ou o **E-mail de
+contato** da organização. Sem nenhum deles, orienta procurar a secretaria.
 
 ## Onde mais a LGPD aparece
 
@@ -106,14 +182,22 @@ Para indicar o encarregado, vá a **Institucional → Organização**, clique em
 
 ## Erros comuns
 
-- **"A caixa Execução real ligada está desabilitada."** Não há simulação válida:
-  simule a regra (ela vale 45 dias) e tente de novo.
+- **"A caixa Execução real ligada está cinza."** Não há simulação válida. Simule a
+  regra (a simulação vale 45 dias) e tente de novo. A tela avisa "Para ligar a
+  execução real, simule antes (a simulação vale 45 dias).".
+- **"Simule a regra antes de ligar a execução real (a simulação vale 45
+  dias)."** A última simulação ficou velha entre abrir a tela e salvar. Simule e
+  salve de novo.
 - **"O prazo mínimo desta regra é de N dias."** O prazo não pode ficar abaixo do
-  mínimo da regra.
-- **"Informe o CPF ou o e-mail da pessoa."** O bloqueio precisa de um dos dois. O
-  CPF tem 11 dígitos.
-- **"A simulação mostrou zero, mas ainda há dados antigos."** Só as três regras
-  acima são executadas por esta tela. Outros prazos não saem por aqui.
+  mínimo da regra (veja a tabela).
+- **"Prazo em dias inteiros."** O campo aceita só números inteiros, sem vírgula.
+- **"Informe o CPF ou o e-mail da pessoa."** O bloqueio precisa de um dos dois.
+- **"CPF com 11 dígitos."** Falta ou sobra dígito no CPF.
+- **"Diga o motivo do bloqueio."** O **Motivo** é obrigatório.
+- **"A simulação mostrou zero, mas ainda há dados antigos."** Esta tela executa só
+  as seis regras da tabela (RT30, RT31, RT02, RT36, RT37 e RT38). Outros prazos
+  de guarda não saem por aqui. Confira também se a pessoa não tem bloqueio
+  vigente.
 - **"Não vejo a área de LGPD."** Ela exige a permissão **Organização (identidade e
   sedes)**.
 

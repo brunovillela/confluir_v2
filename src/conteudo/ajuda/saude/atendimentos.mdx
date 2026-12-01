@@ -3,6 +3,18 @@ clínico** é sigiloso, cifrado e com acesso restrito por regra própria.
 
 <RequerPermissao>Atendimentos</RequerPermissao> ou <RequerPermissao>Gestão de saúde</RequerPermissao>
 
+## Onde fica cada coisa
+
+| Tela | Caminho | Quem vê |
+| --- | --- | --- |
+| Atendimentos | Saúde → **Atendimentos** | **Atendimentos** ou **Gestão de saúde** |
+| Assistidos | Saúde → **Assistidos** | **Atendimentos** ou **Gestão de saúde** |
+| Agenda | Saúde → **Agenda** | **Atendimentos** ou **Gestão de saúde** |
+| Profissionais e tipos | Saúde → **Profissionais e tipos** | Só **Gestão de saúde** |
+
+Ver a tela não é o mesmo que ler o relatório clínico: o relatório tem regra
+própria, explicada abaixo.
+
 ## O que é sigiloso e o que não é
 
 <PassoAPasso>
@@ -78,6 +90,23 @@ Antes do primeiro atendimento, cadastre os **tipos** e os **profissionais**
 
 <Print src="saude/atendimentos.png" alt="Tela de um atendimento com o assistido, o tipo, o profissional e o vínculo, a observação aberta, o cartão Relatório clínico com o botão Salvar relatório e a trilha Quem acessou este relatório." legenda="Atendimento: observação aberta, relatório e a trilha de acessos." />
 
+| Campo | O que é |
+| --- | --- |
+| **Assistido \*** | A pessoa atendida. Cadastre antes em **Assistidos**. |
+| **Data \*** | O dia do atendimento. |
+| **Tipo de atendimento** | A especialidade. Decide quais profissionais leem o relatório. Em branco ("— não informado —"), só o autor e a coordenação clínica leem. |
+| **Profissional** | Quem atendeu. Ele passa a ser autor e lê e grava o relatório. |
+| **Observação aberta** | Visível ao assistido no portal. Ex.: "Comparecimento, encaminhamento, retorno agendado". Não escreva conteúdo clínico aqui. |
+
+Para mudar os dados do atendimento, clique em **Editar** na página dele.
+
+### A lista de atendimentos
+
+Em **Saúde → Atendimentos**, a lista mostra **Data**, **Assistido**, **Tipo**,
+**Profissional**, **Observação aberta** e se há **Relatório** (só a marca, nunca o
+conteúdo). A busca procura por **Assistido, profissional ou observação**. O
+filtro **Todos os tipos** recorta pela especialidade. **Limpar** tira os filtros.
+
 <Aviso tipo="atencao" titulo="Salvar o relatório em branco apaga o relatório">
   Se você limpar o texto e salvar, o relatório é removido. Fica só o registro da
   gravação na trilha.
@@ -104,6 +133,22 @@ Em **Saúde → Profissionais e tipos** (só **Gestão de saúde**):
   **Coordenação clínica**: sem um dos dois, o sistema recusa, porque o cadastro
   não leria nenhum relatório.
 - **Inativo** — tira o acesso pelo cadastro de imediato (veja o aviso acima).
+- **Excluir tipo** (a lixeira na linha do tipo) — só apaga tipo sem
+  profissional e sem atendimento. Com uso, a tela recusa: "Tipo em uso (N
+  profissional(is), N atendimento(s)). Renomeie em vez de excluir."
+
+| Campo do profissional | O que é |
+| --- | --- |
+| **Pessoa \*** | Quem tem login no sistema. |
+| **Tipo de atendimento** | A especialidade cujos relatórios a pessoa lê. "— nenhum —" só vale com **Coordenação clínica**. |
+| **Profissão \*** | Ex.: Médica do trabalho. |
+| **Conselho** | Ex.: CRM. |
+| **Registro** | O número no conselho. |
+| **Coordenação clínica** | Lê os relatórios de todos os tipos. |
+
+A coluna **Lê relatórios de** mostra o alcance de cada cadastro: o tipo, **Todos
+os tipos** (coordenação clínica) ou **nada** (inativo). Sem nenhum profissional,
+a tela avisa: "Enquanto não houver, ninguém lê relatório algum".
 
 <Print src="saude/profissionais-tipos.png" alt="Tela Profissionais e tipos: a tabela de tipos de atendimento, a de profissionais com a coluna Lê relatórios de e o formulário de edição, com Tipo de atendimento, Coordenação clínica e Inativo." />
 
@@ -134,15 +179,40 @@ previdenciário) tira o assistido desse alerta. O selo **Cadastro anonimizado**
 indica que o cadastro administrativo foi anonimizado a pedido da pessoa e o
 acervo de saúde segue retido por obrigação legal.
 
+A lista de **Assistidos** mostra **Nome**, **CPF**, **Vínculo** (Filiado ou não),
+**Atendimentos** e **Guarda até**, com busca por **Nome ou CPF**. A página do
+assistido traz o **Histórico de atendimentos**, com a marca **Há relatório**
+quando existe relatório (o conteúdo só abre na página do atendimento, para quem
+tem acesso).
+
 ## Agenda
 
-Em **Saúde → Agenda**, a lista abre de hoje em diante; **Todos os períodos**
-mostra o resto. Para agendar, informe **Assistido** e **Data** (obrigatórios),
-**Término**, **Profissional** e **Atendimento online**, e clique em **Agendar**.
+<PassoAPasso>
+  <Passo titulo="Agendar">
+    Em **Saúde → Agenda**, preencha **Assistido \*** e **Data \*** (só o dia, sem hora) e, se quiser, **Término** (só para acompanhamento de vários dias), **Profissional** e **Atendimento online**. Clique em **Agendar**.
+  </Passo>
+  <Passo titulo="No dia, registrar">
+    Na linha do agendamento, **Registrar** abre o novo atendimento com o assistido já escolhido. O agendamento passa a **Atendido** quando existe atendimento do mesmo assistido **na data do agendamento**.
+  </Passo>
+</PassoAPasso>
 
-A situação é **Agendado**, **Atendido** ou **Sem registro** (a data passou e não
-há atendimento). **Registrar** abre o novo atendimento com o assistido já
-escolhido.
+**Editar**, na linha, abre o agendamento no formulário para mudar a data ou o
+profissional; **Salvar alterações** grava e **Cancelar** fecha.
+
+A lista abre de hoje em diante; **Todos os períodos** mostra também os
+passados. Colunas: **Data**, **Assistido**, **Profissional**, **Modalidade**
+(Online ou presencial) e **Situação**:
+
+| Situação | O que quer dizer |
+| --- | --- |
+| **Agendado** | A data ainda não chegou. |
+| **Atendido** | Há atendimento registrado para o agendamento. |
+| **Sem registro** | A data passou e ninguém registrou o atendimento. Registre ou exclua. |
+
+<Aviso tipo="atencao" titulo="Excluir agendamento">
+  A lixeira (**Excluir agendamento**) apaga o agendamento na hora, **sem pedir
+  confirmação** e sem volta. Para remarcar, edite a data em vez de excluir.
+</Aviso>
 
 ## O que o filiado vê no portal
 

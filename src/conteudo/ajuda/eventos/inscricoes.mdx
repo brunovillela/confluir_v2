@@ -49,18 +49,80 @@ assim que o e-mail é validado. Se exige, fica *pendente* até alguém avaliar.
   confirma na coluna **Avaliar**.
 </Aviso>
 
+## A lista de inscrições
+
+Fica em **Eventos** → clique no nome do evento → quadro **Inscrições**. O topo do
+quadro diz quantas há no total. Não há filtro nem busca: a lista traz todas, em
+qualquer situação.
+
+| Coluna | O que mostra |
+| --- | --- |
+| **Nome** | o nome, com os selos **convidado** (lançado pela equipe) e **filiado** (ligado a uma filiação pelo CPF). Quem pediu exclusão dos dados aparece como **(participante anonimizado)**. |
+| **Situação** | Pendente, Confirmada, Lista de espera, Recusada ou Cancelada |
+| **Origem** | por onde a inscrição veio: **publica** (link do evento), **portal** (área do filiado), **painel** (convidado lançado um a um) ou **planilha** (convidado importado) |
+| **Presenças** | em quantos dias a pessoa passou pela porta |
+| **Inscrita em** | a data da inscrição |
+| **Avaliar** | só para quem tem *Gestão de eventos* |
+
+Os indicadores no alto da página resumem a lista: **Confirmados** (com as vagas),
+**Aguardando** (pendentes, e quantos na lista de espera), **Convidados**,
+**Filiados** e **Comparecimento**.
+
 ## Avaliar
 
-Na página do evento, coluna **Avaliar** da tabela de inscrições. Escolha **Confirmar**,
-**Lista de espera** ou **Recusar** e clique em **Aplicar**.
+<PassoAPasso>
+  <Passo titulo="Ache a pessoa na lista">
+    No quadro <strong>Inscrições</strong> da página do evento.
+  </Passo>
+  <Passo titulo="Escolha a decisão">
+    Na coluna <strong>Avaliar</strong>, a caixa começa em &quot;Situação atual:
+    …&quot;. Escolha <strong>Confirmar</strong>, <strong>Lista de espera</strong> ou
+    <strong> Recusar</strong>.
+  </Passo>
+  <Passo titulo="Se for recusa, escreva o motivo">
+    Aparece o campo &quot;Motivo da recusa (vai no e-mail)&quot;. É obrigatório.
+  </Passo>
+  <Passo titulo="Clique em Aplicar">
+    A situação muda na hora e a pessoa recebe o e-mail da decisão. A mensagem na
+    tela diz se o e-mail saiu.
+  </Passo>
+</PassoAPasso>
 
-<Aviso tipo="atencao" titulo="Recusa exige motivo">
+<Aviso tipo="atencao" titulo="Recusa exige motivo e tem efeito duradouro">
   O motivo vai no e-mail à pessoa. Negar sem dizer por quê é o que gera o
-  telefonema no dia seguinte.
+  telefonema no dia seguinte. Quem foi recusado e tenta se inscrever de novo pelo
+  link recebe &quot;Sua inscrição anterior neste evento não foi aprovada. Se tiver
+  dúvidas, fale com a entidade.&quot; Para voltar atrás, a equipe escolhe
+  <strong> Confirmar</strong> na mesma linha, e a pessoa recebe o e-mail de
+  confirmação.
 </Aviso>
 
-Reavaliar para a **mesma** situação não reenvia e-mail — apertar o botão duas
-vezes não manda duas mensagens iguais.
+<Aviso tipo="atencao" titulo="Confirmar à mão não confere as vagas">
+  O <strong>Confirmar</strong> da coluna Avaliar não olha lotação, vagas do público
+  nem teto de inscrições: ele confirma sempre, inclusive quem está na lista de
+  espera. Só depois aparece, no alto da página, o alerta vermelho de que os
+  confirmados passaram da lotação do local. Antes de confirmar, olhe o indicador
+  <strong> Confirmados</strong> (&quot;de N vagas&quot;).
+</Aviso>
+
+Reavaliar para a **mesma** situação não reenvia e-mail: apertar o botão duas
+vezes não manda duas mensagens iguais. Inscrição anonimizada não tem Avaliar.
+
+### Quando alguém desiste
+
+A equipe **não tem** a opção &quot;Cancelar&quot;: as decisões são só Confirmar,
+Lista de espera e Recusar.
+
+- O **filiado** cancela sozinho pelo portal do associado, em Eventos e agenda, se a
+  Área do associado permitir cancelar. A inscrição fica **Cancelada**.
+- Quem se inscreveu **pelo link público** não tem botão de cancelar na página da
+  inscrição. Pode responder **Não vou poder ir** no RSVP, quando o evento pede RSVP.
+  Se não houver RSVP, a equipe só consegue tirar a pessoa com **Recusar**, e
+  **Recusar manda o e-mail de recusa** com o motivo. Escreva um motivo que deixe
+  claro que foi a pedido (&quot;Cancelada a seu pedido&quot;).
+
+Nos dois casos a vaga volta a ficar livre, mas ninguém da lista de espera é
+chamado sozinho.
 
 ## Filiados e prontuário
 
@@ -177,9 +239,21 @@ e ficou em silêncio. Sem marcar, vai só para quem nunca foi perguntado.
 Os três números do RSVP (vêm, não vêm, sem resposta) são sobre os confirmados, e
 servem para dimensionar espaço e alimentação.
 
-### Erros comuns
+## Erros comuns
 
+- **&quot;Descreva o motivo da recusa — ele vai no e-mail à pessoa.&quot;** —
+  escreva o motivo antes de Aplicar.
+- **&quot;Confirmei e passou da lotação.&quot;** — o Confirmar à mão não trava.
+  Volte a pessoa para **Lista de espera** (ela recebe o e-mail da lista de espera)
+  ou aceite o excedente sabendo do limite do local.
+- **&quot;A pessoa diz que não consegue se inscrever de novo.&quot;** — se ela foi
+  recusada antes, o link a barra. Confirme pela coluna Avaliar.
+- **&quot;Conciliei e nada mudou.&quot;** — a mensagem &quot;Todos os inscritos com
+  CPF já estão ligados à filiação.&quot; quer dizer que não havia o que ligar. Quem
+  se inscreveu sem CPF (convidado lançado sem documento) não tem como ser ligado.
 - **&quot;Este evento não pede RSVP&quot;** — ligue a opção em Editar.
+- **&quot;A confirmação de presença só abre em …&quot;** — antecipe a data em
+  **A confirmação abre em**, no Editar, se quiser perguntar agora.
 - **&quot;Ninguém para perguntar&quot;** — ou todos já responderam, ou ainda não
   há inscrição confirmada.
 - **Muita gente &quot;sem e-mail cadastrado&quot;** — costumam ser convidados

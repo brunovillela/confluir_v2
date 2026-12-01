@@ -6,6 +6,9 @@ multa…
 
 <RequerPermissao>Auditoria das ordens — configurar regras</RequerPermissao>
 
+**Onde fica:** Financeiro → **Mais ferramentas** (recolhido embaixo dos
+cartões) → **Auditoria das ordens**.
+
 ## Como funciona
 
 <PassoAPasso>
@@ -114,6 +117,62 @@ veículos, Tributos. Cada regra aparece como uma **pergunta**, com a resposta e,
 houver, os **parâmetros** (valores, dias, critérios). Ajuste e clique em
 **Salvar regras desta origem**. A etiqueta *padrão do sistema* indica o que
 ainda não foi personalizado.
+
+<PassoAPasso>
+  <Passo titulo="1. Escolha a origem">
+    Clique na aba da origem que quer ajustar (por exemplo, **Aquisição**).
+    Cada aba tem só as regras que fazem sentido para ela.
+  </Passo>
+  <Passo titulo="2. Escolha a resposta de cada regra">
+    Em cada cartão, marque **Aceitar** (não verifica), **Aceitar com alerta**
+    (cria a ordem e registra o alerta para quem autoriza) ou **Bloquear** (não
+    deixa criar a ordem).
+  </Passo>
+  <Passo titulo="3. Ajuste os parâmetros">
+    Valores em R$ e dias, os critérios da descrição para a IA e a opção
+    **Exigir justificativa para registrar mesmo assim**.
+  </Passo>
+  <Passo titulo="4. Salve">
+    Clique em **Salvar regras desta origem**. Vale para as ordens criadas (ou
+    alteradas) a partir de agora. As outras abas não mudam.
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="atencao" titulo="Bloquear para quem registra">
+  Uma regra em **Bloquear** impede a criação da ordem em todo o sistema para
+  aquela origem: diárias, folha, faturas de hotel… podem ficar paradas. Prefira
+  **Aceitar com alerta** quando quem autoriza pode julgar caso a caso.
+</Aviso>
+
+### As regras por origem e o padrão
+
+| Regra | Origens | Padrão do sistema | Parâmetros (padrão) |
+|---|---|---|---|
+| CPF/CNPJ do favorecido | Todas | Alerta | — |
+| Chave Pix de outro titular | Todas | Alerta | Exigir que a chave seja o próprio CPF/CNPJ (não) |
+| Conta de outro titular | Todas | Alerta | — |
+| Despesa sem centro de custo | Todas | Alerta | — |
+| Cobrança em duplicidade | Todas | Alerta | Janela: 7 dias |
+| Vencimento já passado | Todas | Alerta | Tolerância: 3 dias |
+| Vencimento distante demais | Todas | Alerta (Aceitar em contratos, custeio e locação) | 120 dias à frente |
+| Vencimento com o ano errado | Todas | Bloquear | Mais de 180 dias atrás |
+| Fornecedor bloqueado | Aquisição, contratos, RPA, hospedagem, locação, reembolsos | Bloquear | — |
+| Fornecedor recém-cadastrado | Aquisição, contratos, RPA, hospedagem, locação | Alerta | Menos de 30 dias; a partir de R$ 1.000 |
+| Qualidade da descrição (IA) | Aquisição, contratos, RPA, custeio, reembolsos | Alerta em Aquisição; Aceitar nas outras | Critérios mínimos; a partir de R$ 0 |
+| Compra com uma só proposta | Aquisição | Alerta | Até R$ 5.000 |
+| Aquisição direta acima do limite | Aquisição | Alerta | Até R$ 10.000 |
+| Compras fracionadas | Aquisição | Alerta | Soma até o limite da aquisição direta; janela de 30 dias |
+| Sem nota fiscal | Aquisição, hospedagem, tributos | Alerta | — |
+| Contrato fora da vigência | Contratos, RPA, hospedagem, locação | Bloquear | Tolerância: 0 dia |
+| Contrato sem documento assinado | Contratos, RPA, hospedagem, locação | Alerta | — |
+| Valor diferente do contratado | Contratos, locação | Alerta | — |
+| Teto mensal por autônomo | RPA | Alerta | R$ 5.000 no mês |
+| Funcionário sem conta para pagamento | Folha | Alerta | — |
+| Diária retroativa | Diárias | Alerta | Período iniciado há mais de 30 dias |
+| Multa sem condutor identificado | Multas | Alerta | — |
+| Reembolso sem comprovante | Reembolsos | Alerta | — |
+| Guia fora do valor esperado | Tributos | Alerta | — |
+| Guia repetida na competência | Tributos | Alerta | — |
 
 <Print src="financeiro/auditoria-regras.png" alt="Tela Auditoria das ordens com as abas das origens e a aba Aquisição aberta: cada regra num cartão com a pergunta, a explicação e as opções Aceitar, Aceitar com alerta e Bloquear; algumas com parâmetros, como o número de dias, os critérios mínimos da descrição para a IA e os valores-limite de uma só proposta e da aquisição direta." legenda="As regras de Aquisição: a pergunta, a resposta e os parâmetros de cada uma." />
 

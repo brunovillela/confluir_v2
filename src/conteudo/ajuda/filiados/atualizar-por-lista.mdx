@@ -98,12 +98,27 @@ arquivo, ao lado da engrenagem da configuração. Também se chega por **Filiado
 ## Desfazer um lote
 
 A lista estava errada? Abra o lote em **Listas enviadas**, que mostra as 30 mais
-recentes, e clique em **Desfazer o lote**. Cada campo volta ao valor que tinha antes — menos os que
+recentes, e clique em **Desfazer o lote**. A confirmação **Desfazer este lote?**
+diz quantos campos voltam; clique em **Desfazer**. Cada campo volta ao valor que tinha antes — menos os que
 alguém alterou depois do lote, que ficam como estão. O prontuário registra o
 desfazer. Cadastros criados a partir da lista **não** são apagados.
 
-Uma prévia que você não quer aplicar pode ser descartada em **Descartar a prévia**:
-nada foi gravado.
+Uma prévia que você não quer aplicar pode ser descartada em **Descartar a prévia**
+(confirmação: "Descartar esta lista? Nada foi gravado nos cadastros."): nada foi
+gravado.
+
+| Situação do lote | Quer dizer | O que dá para fazer |
+|---|---|---|
+| **Lendo** | A IA está lendo o arquivo | Esperar; pode sair da tela |
+| **Falhou** | A leitura não terminou, com o motivo | **Descartar** e enviar de novo |
+| **Prévia** | Lido, nada gravado | Conferir e **Aplicar os marcados**, ou **Descartar a prévia** |
+| **Aplicado** | Os campos marcados foram gravados | Cadastrar os não encontrados; **Desfazer o lote** |
+| **Desfeito** | Os campos voltaram ao valor anterior | Nada: envie a lista de novo, se precisar |
+
+<Aviso tipo="atencao" titulo="Desfazer não apaga os cadastros novos">
+  Quem foi cadastrado a partir da lista continua no quadro, com o vínculo aberto.
+  Se o cadastro foi um engano, ajuste a condição de cada um na ficha.
+</Aviso>
 
 ## Erros comuns
 
@@ -122,6 +137,14 @@ nada foi gravado.
 - **"Para cadastrar quem não foi encontrado, envie a lista com a fonte pagadora
   escolhida."** A lista foi enviada sem fonte: não há onde abrir o vínculo. Envie de
   novo, com a fonte.
+- **"Nenhum campo marcado." / "Nenhuma linha marcada."** Marque pelo menos um
+  campo (ou uma pessoa) antes de aplicar ou cadastrar.
+- **"No máximo 500 por vez."** Cadastre os não encontrados em partes.
+- **"Este lote já foi aplicado." / "Este lote já foi desfeito."** Outra pessoa
+  mexeu no lote antes. Recarregue a página.
+- **"Parte não foi gravada: …" / "Parte não foi desfeita: …"** Alguns campos
+  passaram e outros não. Recarregue o lote para ver o que ficou e, se preciso,
+  corrija à mão na ficha.
 - **Os não encontrados aparecem, mas sem a opção de cadastrar.** Ela só aparece depois
   de aplicar. Em lista onde ninguém tem algo a atualizar, a tela não oferece o
   **Aplicar os marcados**: cadastre essas pessoas em **Nova filiação**.

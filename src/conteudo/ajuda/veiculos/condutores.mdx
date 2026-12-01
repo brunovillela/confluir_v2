@@ -4,75 +4,165 @@ indicadores e todo o histórico de uso.
 
 <RequerPermissao>Gestão de veículos</RequerPermissao>
 
-<Aviso tipo="nota" titulo="Só retira veículo quem está apto">
-  Um condutor está **apto** quando está autorizado e a CNH não está vencida. CNH
-  vencida ou autorização retirada impedem a solicitação e a saída na recepção.
-  Sem validade preenchida, o sistema não bloqueia: por isso, informe sempre a
-  validade.
+<Aviso tipo="nota" titulo="A permissão Condutores não abre esta tela">
+  Em Gestão → Usuários existe a permissão **Condutores**, mas a tela de
+  condutores e a página de cada condutor exigem **Gestão de veículos**. A
+  permissão Condutores sozinha só libera o comando /carros do Telegram.
 </Aviso>
 
-## Cadastrar e autorizar
+## Quem está apto a dirigir
 
-**Cadastrar condutor** vincula um **usuário do painel** — o condutor é sempre
-uma pessoa com conta — e registra a CNH: número, categoria, validade e o
-arquivo digitalizado (PDF ou imagem), além de uma observação. Só o usuário é
-obrigatório. A lista oferece apenas quem ainda não é condutor.
+Um condutor está **apto** quando está **autorizado** e a CNH **não está
+vencida**. Só o apto consegue solicitar veículo, ser escolhido para uma
+reserva e sair com um carro pela portaria.
 
-**Comece pela CNH.** Ao escolher o arquivo da carteira (PDF da CNH Digital, foto
-ou digitalização), a IA lê o documento e preenche o **número de registro**, a
-**categoria**, a **validade** e as observações impressas (EAR, uso de lentes) —
-e, no cadastro novo, já escolhe o **usuário** dono do CPF da carteira. Embaixo
-do campo aparece o que foi lido (nome, CPF, 1ª habilitação) e os avisos: CNH
-vencida, campo ilegível, nenhum usuário com aquele CPF ou, na atualização, CPF
-da carteira diferente do cadastro da pessoa. Confira antes de salvar; o arquivo
-fica anexado ao cadastro como antes.
+| Situação na lista | O que significa | O que fazer |
+|---|---|---|
+| **Apto** | Autorizado e com CNH na validade | Nada |
+| **CNH vencida** | Autorizado, mas a validade já passou | Lance a CNH renovada em **Atualizar cadastro de um condutor** |
+| **Não autorizado** | Cadastro feito, sem autorização (ou autorização retirada) | Clique em **Autorizar** |
+
+<Aviso tipo="atencao" titulo="Sem validade, o sistema não bloqueia">
+  Se a **Validade da CNH** ficar em branco, a pessoa nunca aparece como CNH
+  vencida. Informe sempre a validade.
+</Aviso>
+
+O painel de **Veículos** alerta, para a gestão, as CNHs vencidas ou que vencem
+nos próximos 30 dias. O alerta leva a esta tela.
+
+## Cadastrar um condutor
+
+O condutor é sempre uma pessoa com **conta no painel**. Quem ainda não tem
+usuário precisa ser cadastrado antes em Gestão → Usuários.
+
+<PassoAPasso>
+  <Passo titulo="Abra o cadastro">
+    Em **Veículos → Condutores**, abra o bloco **Cadastrar condutor**.
+  </Passo>
+  <Passo titulo="Comece pela CNH">
+    Em **CNH digitalizada (PDF ou foto)**, escolha o arquivo da carteira (PDF
+    da CNH Digital, foto ou digitalização). Aparece "Lendo a CNH…": a IA lê o
+    documento e preenche o número, a categoria, a validade e as observações
+    impressas (EAR, uso de lentes). Também escolhe o **Usuário** dono do CPF da
+    carteira.
+  </Passo>
+  <Passo titulo="Confira o que foi lido">
+    Embaixo do campo aparece o que a IA leu (nome, CPF, 1ª habilitação) e os
+    avisos. Corrija à mão o que estiver errado.
+  </Passo>
+  <Passo titulo="Salve">
+    Confira o **Usuário** e clique em **Cadastrar condutor**. A tela volta com
+    "Cadastro salvo.".
+  </Passo>
+  <Passo titulo="Autorize">
+    Na lista, clique em **Autorizar** na linha da pessoa e confirme ("Autorizar
+    … a dirigir os veículos do sindicato?"). Só então ela fica **Apto**.
+  </Passo>
+</PassoAPasso>
+
+| Campo | Obrigatório | O que pôr |
+|---|---|---|
+| **CNH digitalizada (PDF ou foto)** | Não | PDF, JPG, PNG ou WEBP. A leitura pela IA aceita até 4 MB; o arquivo guardado, até 5 MB |
+| **Usuário** | Sim | Escolha o funcionário ou diretor. A lista mostra só quem ainda não é condutor |
+| **Nº da CNH** | Não | O **nº de registro** (11 dígitos), não o número do espelho nem o RENACH |
+| **Categoria** | Não | A, B, AB, C, D, E, AC, AD ou AE |
+| **Validade da CNH** | Não, mas sem ela não há bloqueio | A data impressa na carteira |
+| **Observação** | Não | EAR, lentes, restrições |
+
+Os avisos da leitura que você pode ver:
+
+- "Esta CNH venceu em …." Salve assim mesmo, mas a pessoa fica **CNH
+  vencida** até lançar a nova;
+- "Não deu para ler a validade — preencha à mão.";
+- "O nº de registro lido tem N dígitos (a CNH tem 11) — confira na carteira.";
+- "A categoria lida (…) não está na lista — escolha à mão.";
+- "Nenhum usuário com o CPF … — escolha o usuário na lista." ou "Há mais de um
+  usuário com o CPF … — escolha o usuário na lista.";
+- na atualização, "O CPF da carteira (…) não é o do cadastro de … — é a CNH
+  certa?" ou "O nome da carteira (…) difere do cadastro (…)".
 
 <Aviso tipo="atencao" titulo="Cadastrar não autoriza">
-  O cadastro novo fica como **Não autorizado**. Depois de salvar, clique em
-  **Autorizar** na linha da pessoa e confirme. Só então ela pode solicitar e
-  retirar veículo.
+  O cadastro novo fica como **Não autorizado**. Sem clicar em **Autorizar**, a
+  pessoa vê no painel "Seu cadastro de condutor ainda não está autorizado a
+  dirigir os veículos do sindicato." e não consegue pedir carro.
 </Aviso>
 
-A coluna **Situação** mostra **Apto**, **CNH vencida** ou **Não autorizado**, e a
-última coluna traz o botão **Autorizar** ou **Desautorizar**, com confirmação. A
-tela registra quem autorizou e quando.
+### Autorizar e desautorizar
+
+A última coluna da lista traz **Autorizar** ou **Desautorizar**, sempre com
+confirmação. A tela guarda quem autorizou e quando (aparece na página do
+condutor).
+
+**Desautorizar** ("Retirar a autorização de … para dirigir?") vale na hora:
+a pessoa não consegue mais pedir carro, nem editar uma solicitação aberta, e a
+portaria não consegue registrar saída com ela. As reservas que já estavam
+abertas não são canceladas sozinhas: confira **Veículos → Agendamentos** e
+cancele o que não vale mais.
 
 <Print src="veiculos/condutores.png" alt="Condutores: o quadro Cadastrar condutor, a lista com condutor, CNH, categoria, validade, a situação Apto e o botão Desautorizar, e o quadro Atualizar cadastro de um condutor." legenda="A lista de condutores; o nome abre a página do condutor." />
 
+A lista tem as colunas **Condutor**, **CNH** (com o ícone que abre a CNH
+digitalizada), **Categoria**, **Validade**, **Situação** e **Autorização**.
+
 ## Renovar a CNH e o histórico
 
-Quando a CNH é renovada, abra **Atualizar cadastro de um condutor** (ou
-**Atualizar CNH**, na página do condutor) e lance o número, a categoria e a
-validade novos. A carteira anterior não se perde: ela vai para o **Histórico de
-CNH** do condutor, marcada *substituída na renovação*, com a data e quem fez a
-troca.
+<PassoAPasso>
+  <Passo titulo="Abra o cadastro da pessoa">
+    Em **Veículos → Condutores**, abra **Atualizar cadastro de um condutor** e
+    encontre o nome da pessoa. Pela página do condutor, o botão **Atualizar
+    CNH** traz você de volta a esta lista.
+  </Passo>
+  <Passo titulo="Lance a carteira nova">
+    Escolha o arquivo novo (a IA confere se o CPF é o da pessoa) ou digite o
+    número, a categoria e a validade novos. O **Usuário** não muda.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Atualizar cadastro**.
+  </Passo>
+</PassoAPasso>
+
+A carteira anterior não se perde. Se o número, a categoria ou a validade
+mudaram, ela vai para o **Histórico de CNH** do condutor, marcada *substituída
+na renovação*, com a data e quem fez a troca. Mudar só a observação não gera
+histórico. Sem escolher arquivo novo, o arquivo anterior continua anexado.
 
 <Aviso tipo="atencao" titulo="Renovação é no mesmo cadastro">
-  Não cadastre de novo quem renovou a carteira — nem numa outra conta de
-  usuário da mesma pessoa. É isso que gera os cadastros repetidos (abaixo).
+  Não cadastre de novo quem renovou a carteira, nem numa outra conta de usuário
+  da mesma pessoa. É isso que gera os cadastros repetidos (abaixo).
 </Aviso>
+
+Não há como excluir um condutor. Para impedir que alguém dirija, use
+**Desautorizar**.
 
 ## Cadastros repetidos
 
-Às vezes a mesma pessoa tem **dois usuários** — o e-mail institucional e o
-pessoal, por exemplo — e cada um virou um condutor, com uma CNH e parte dos
+Às vezes a mesma pessoa tem **dois usuários** (o e-mail institucional e o
+pessoal, por exemplo) e cada um virou um condutor, com uma CNH e parte dos
 lançamentos. Quando isso acontece, a lista ganha o quadro **Cadastros
-repetidos**, que junta os cadastros com o mesmo CPF (ou o mesmo nome, quando não
-há CPFs diferentes).
+repetidos (N)**, que junta os cadastros com o mesmo CPF (ou o mesmo nome,
+quando não há CPFs diferentes).
 
 <PassoAPasso>
   <Passo titulo="Confira o grupo">
-    Cada grupo mostra os cadastros lado a lado, com a CNH, a validade e o uso, e
-    já vem com um marcado como **Sugerido** — o ativo, com a CNH mais nova e o
-    mais usado.
+    Cada grupo mostra os cadastros lado a lado, com a CNH, a validade e o uso.
+    Um já vem marcado como **Sugerido**: o ativo, com a CNH mais nova e o mais
+    usado. O selo **Autorizado** mostra quem tem autorização.
   </Passo>
-  <Passo titulo="Unificar no marcado">
-    O cadastro marcado fica. Os outros saem da lista de condutores, a CNH deles
-    vai para o histórico (*veio da unificação*, com o e-mail da outra conta), a
-    autorização é somada e **todos os lançamentos** — saídas, reservas,
-    abastecimentos, infrações e checklists — passam para o que fica.
+  <Passo titulo="Escolha o que fica">
+    Marque o cadastro que deve ficar, se não for o sugerido.
+  </Passo>
+  <Passo titulo="Unifique">
+    Clique em **Unificar no marcado** e confirme. A tela abre a página do
+    condutor que ficou.
   </Passo>
 </PassoAPasso>
+
+<Aviso tipo="perigo" titulo="Unificar não se desfaz">
+  Os outros cadastros saem da lista de condutores. A CNH deles vai para o
+  histórico (*veio da unificação*, com o e-mail da outra conta), a autorização
+  é somada e **todos os lançamentos** (saídas, reservas, abastecimentos,
+  infrações e checklists) passam para o que fica. Confira o grupo antes.
+</Aviso>
 
 <Aviso tipo="nota" titulo="A outra conta de usuário continua existindo">
   Unificar os condutores não apaga o usuário que sai. Juntar as duas contas de
@@ -81,29 +171,29 @@ há CPFs diferentes).
 
 ## A página do condutor
 
-Clique no nome do condutor — na lista, ou nos rankings da página de um veículo
-— para ver tudo o que ele fez com a frota. No topo ficam a situação (*Apto*,
-*Com veículo agora*), a CNH, quem autorizou e quando, e o **Histórico de CNH**,
-quando houver carteiras anteriores.
+Clique no nome do condutor (na lista, ou nos rankings da página de um
+veículo, para quem tem gestão) para ver tudo o que ele fez com a frota. No
+topo ficam a situação (*Apto*, *Com veículo agora*), a CNH, quem autorizou e
+quando, o e-mail e o **Histórico de CNH**, quando houver carteiras anteriores.
 
 ### Os indicadores
 
 - **Usos de veículo** e a data do último;
 - **Km rodados**, no total e nos últimos 12 meses;
-- **Dias com veículo** — a soma dos dias fora da garagem;
-- **Devoluções atrasadas** — comparadas com a previsão de devolução;
-- **Km fora do normal** — devoluções em que a recepção confirmou uma
+- **Dias com veículo**: a soma dos dias fora da garagem;
+- **Devoluções atrasadas**: comparadas com a previsão de devolução;
+- **Km fora do normal**: devoluções em que a recepção confirmou uma
   quilometragem acima do esperado;
-- **Abastecimentos** — quantidade, valor e litros;
-- **Infrações** — valor e cobranças pendentes;
-- **Reservas** — quantas, com as negadas e as canceladas;
+- **Abastecimentos**: quantidade, valor e litros;
+- **Infrações**: valor e cobranças pendentes;
+- **Reservas**: quantas, com as negadas e as canceladas;
 - **Veículos mais usados**, com os usos, o km e os dias em cada um.
 
 <Print src="veiculos/condutor.png" alt="Página do condutor Eduardo Prado Martins: os selos Apto e Com veículo agora, a CNH e quem autorizou, o Histórico de CNH aberto com a carteira anterior substituída na renovação, os oito indicadores, os veículos mais usados e as abas das listas." legenda="O topo da página do condutor: CNH, histórico, indicadores e os veículos mais usados." />
 
 <Aviso tipo="nota" titulo="As mesmas regras da página do veículo">
   Saídas antigas que nunca foram fechadas contam um dia cada, e um uso com mais
-  de 10.000 km numa saída só — erro de digitação de hodômetro — fica fora das
+  de 10.000 km numa saída só (erro de digitação de hodômetro) fica fora das
   somas.
 </Aviso>
 
@@ -111,24 +201,39 @@ quando houver carteiras anteriores.
 
 Abaixo dos indicadores, cinco abas: **Movimentações**, **Reservas**,
 **Abastecimentos**, **Infrações** e **Checklists** (os que ele fez como
-inspetor). Cada aba tem os próprios filtros — veículo, período e o que for da
-lista, como *Só devoluções com km fora do normal* nas movimentações —, colunas
+inspetor). Cada aba tem os próprios filtros (veículo, período e o que for da
+lista, como *Só devoluções com km fora do normal* nas movimentações), colunas
 que ordenam com um clique e paginação. **Limpar filtros** volta ao padrão: o
 mais recente primeiro.
 
 <Print src="veiculos/condutor-listas.png" alt="Aba Movimentações da página do condutor: os filtros de veículo, período e situação e Só devoluções com km fora do normal; a tabela com saída, devolução, veículo, destino e motivo e km, com uma devolução que atrasou em relação à previsão, uma marcada fora do normal e uma sem devolução." legenda="As movimentações do condutor, com atrasos e km fora do normal em destaque." />
 
+## Mensagens que a tela mostra
+
+| Mensagem | O que fazer |
+|---|---|
+| "Escolha o usuário." | Escolha a pessoa no campo **Usuário** |
+| "Envie a CNH em PDF ou imagem (JPG, PNG ou WEBP)." | Converta o arquivo para um desses formatos |
+| "O arquivo deve ter no máximo 4 MB." | Na leitura pela IA. Reduza a foto ou digitalize em resolução menor |
+| "O arquivo deve ter no máximo 5 MB." / "O arquivo deve ser PDF, JPG, PNG ou WEBP." | Ao salvar. Troque o arquivo |
+| "A IA não conseguiu ler a CNH." | Preencha os campos à mão. O arquivo é anexado mesmo assim ao salvar |
+| "Escolha qual cadastro fica." | Na unificação, marque um dos cadastros do grupo |
+
 ## Erros comuns
 
 - **"O condutor não aparece para retirar o veículo."** Confira na lista se ele
-  está **apto**: autorizado e com a CNH na validade.
+  está **Apto**: autorizado e com a CNH na validade.
 - **"Cadastrei a pessoa e ela não consegue solicitar veículo."** Falta clicar em
   **Autorizar** na lista.
+- **"A pessoa não aparece no campo Usuário."** Ela já é condutor (procure na
+  lista) ou não tem conta ativa no painel.
 - **"Renovei a CNH e sumiu a antiga."** Ela está no **Histórico de CNH**, na
   página do condutor.
 - **"A página do condutor mostra poucos usos."** Pode haver outro cadastro da
-  mesma pessoa com o resto dos lançamentos — veja se a lista mostra **Cadastros
+  mesma pessoa com o resto dos lançamentos. Veja se a lista mostra **Cadastros
   repetidos**.
+- **"Tenho a permissão Condutores e não entro na tela."** A tela exige
+  **Gestão de veículos**.
 
 <VejaTambem
   links={[

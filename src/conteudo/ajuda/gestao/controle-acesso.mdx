@@ -67,7 +67,8 @@ itens, cada um com um sinal de conferido, de falha ou de aguardando:
 | **Permissão** | O usuário pode criar e remover visitantes | Peça ao técnico a permissão de cadastrar visitantes |
 | **Teste completo** | Cadastra um visitante fictício com foto e o apaga | O sistema de catracas recusou o cadastro de teste |
 
-Verde em tudo quer dizer que a sede está pronta para receber visitantes do
+A lista se atualiza sozinha enquanto a aba do navegador está à vista: não é
+preciso recarregar. Verde em tudo quer dizer que a sede está pronta para receber visitantes do
 totem. **Testar de novo** pede ao agente que rode as verificações outra vez; o
 botão mostra **Verificando…** até a resposta chegar.
 
@@ -78,8 +79,13 @@ botão mostra **Verificando…** até a resposta chegar.
 - **Trocar o computador desta recepção**: no cartão de um computador já
   pareado, abra esse item, gere um **Novo código** e digite-o no agente instalado
   no computador novo. O antigo para de funcionar assim que o novo parear.
-- **Desligar**: o agente deixa de valer na hora, depois de confirmar. Não tem
-  volta: para religar, cadastre o computador de novo.
+- **Desligar**: o agente deixa de valer na hora, depois de confirmar.
+
+<Aviso tipo="perigo" titulo="Desligar não tem volta">
+  A confirmação diz "O token dele deixa de valer na hora; para voltar,
+  cadastre o computador de novo." A recepção daquela sede fica sem ligação com
+  as catracas até um computador novo ser cadastrado e pareado.
+</Aviso>
 
 ## Erros comuns
 
@@ -88,6 +94,10 @@ botão mostra **Verificando…** até a resposta chegar.
 - **"Código vencido."** O código vale 15 minutos. Gere outro na tela.
 - **O computador aparece Offline.** Confira se ele está ligado, com internet e
   com o agente rodando. O agente inicia com o Windows.
+- **"O agente ainda não foi pareado."** Aparece em **Testar de novo** antes de o
+  agente usar o código. Termine a instalação e digite o código no assistente.
+- **O cartão diz "O código venceu. Gere outro e digite no assistente do
+  agente."** Use **Novo código** no cartão.
 - **"Dê um nome ao computador"** ou **"Escolha a sede."** Os dois são
   obrigatórios no cadastro. Sem sede cadastrada, a lista fica vazia: cadastre a
   sede antes em **Institucional → Organização**.

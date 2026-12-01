@@ -1,16 +1,14 @@
 O termo de cessão tem **dois níveis**: um modelo padrão da entidade,
-versionado, e a cópia gerada para cada cessão — que é a que se assina.
+versionado, e a cópia gerada para cada cessão, que é a que se assina.
 
 <RequerPermissao>Cessão — cadastrar espaço e agenda</RequerPermissao>
 
-## O termo de cessão
-
-O termo tem **dois níveis**, e entender essa separação evita retrabalho:
+## Os dois níveis
 
 <PassoAPasso>
   <Passo titulo="O modelo, que é da entidade">
-    Um texto só, em **Cessão de espaços › Termo**, que vale para todas as
-    cessões. O que muda de uma para outra entra por **marcador** —
+    Um texto só, em **Cessão de espaços → Termo**, que vale para todas as
+    cessões. O que muda de uma para outra entra por **marcador**:
     `{{inicio}}`, `{{montagem}}`, `{{exigencias}}`, `{{custeio}}` e outros.
   </Passo>
   <Passo titulo="O termo de cada cessão">
@@ -19,70 +17,172 @@ O termo tem **dois níveis**, e entender essa separação evita retrabalho:
   </Passo>
 </PassoAPasso>
 
+## Escrever ou revisar o modelo
+
+<PassoAPasso>
+  <Passo titulo="Abra a tela do modelo">
+    Em **Cessão de espaços**, clique em **Termo**. O selo no alto mostra a
+    **versão** em vigor.
+  </Passo>
+  <Passo titulo="Peça ajuda à IA, se quiser">
+    No cartão **Escrever com ajuda da IA**, descreva em **O que você quer mudar
+    ou incluir** (ex.: "incluir cláusula sobre uso de som após as 22h") e clique
+    em **Pedir sugestão**. O texto sugerido cai no editor; nada é salvo sozinho.
+  </Passo>
+  <Passo titulo="Edite o texto">
+    No cartão **Modelo do termo**, ajuste o texto. Use os marcadores da lista
+    **Marcadores disponíveis**, escritos entre chaves duplas.
+  </Passo>
+  <Passo titulo="Confira a prévia">
+    **Ver prévia com exemplo** mostra o texto preenchido com valores fictícios.
+    **Voltar a editar** retorna ao editor.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Salvar nova versão**. Aparece "Nova versão em vigor. As cessões
+    novas passam a usar este texto." Se algum marcador não existe, um aviso
+    amarelo lista quais vão sair em branco: corrija e salve de novo.
+  </Passo>
+</PassoAPasso>
+
+| Marcador | O que entra no lugar |
+|---|---|
+| `{{entidade}}` | Nome da entidade (cedente) |
+| `{{concessionario}}` | Quem recebe o espaço |
+| `{{espaco}}` | Nome do espaço |
+| `{{sede}}` | Sede onde fica o espaço |
+| `{{finalidade}}` | Para que será usado |
+| `{{publico}}` | Público estimado |
+| `{{inicio}}` e `{{termino}}` | Início e término da cessão |
+| `{{montagem}}` e `{{desmontagem}}` | Liberação para montagem e prazo de desmontagem |
+| `{{representante}}` | Responsável do concessionário no dia |
+| `{{responsavel_visita}}` | Responsável pela visita técnica |
+| `{{exigencias}}` | Bombeiros, seguranças e demais exigências |
+| `{{custeio}}` | Valor e itens do custeio |
+| `{{local_data}}` | Local e data da assinatura |
+
 <Aviso tipo="nota" titulo="A IA escreve o modelo, não o termo de cada cessão">
   Pedir para a IA redigir o termo inteiro a cada cessão seria pedir variação
   justamente onde não pode haver: obrigação de parte, responsabilidade por
   dano, prazo de cancelamento. Ela ajuda a escrever o **padrão**, uma vez; os
-  dados vêm do registro. A sugestão cai no editor para você ler e ajustar — nada
-  é publicado sozinho.
+  dados vêm do registro. Peça revisão do jurídico antes da primeira cessão.
 </Aviso>
 
 <Aviso tipo="nota" titulo="Salvar cria uma versão nova">
   Não se edita um texto que já pode ter sido usado numa cessão. As versões
-  antigas ficam guardadas, com a data, e dá para voltar a usá-las.
+  antigas ficam no cartão **Versões anteriores**, com o código e a data; **Voltar
+  a usar esta** põe uma delas em vigor de novo.
 </Aviso>
-
-O botão **Ver prévia com exemplo** mostra como o texto fica preenchido, com
-valores fictícios — serve para conferir se algum marcador ficou fora do lugar.
-Marcador que não existe é avisado ao salvar, porque sairia em branco.
 
 <Print src="espacos/termo.png" alt="Tela do modelo do termo, com o cartão de escrever com ajuda da IA, o editor do texto com os marcadores e a lista de marcadores disponíveis." legenda="A tela do modelo: a IA sugere, você ajusta, e salvar cria uma versão." />
 
-O **PDF** sai com a logomarca da entidade, as cláusulas destacadas e as duas
-linhas de assinatura — há cessão que se resolve no papel, na recepção.
-
-## A assinatura do termo
-
-São **duas** assinaturas, em ordem: o **cedente** (a entidade) assina primeiro
-e só então o link vai para o **concessionário**. Assinar um documento que a
-outra parte ainda pode mudar não seria assinatura.
+## Gerar o termo de uma cessão
 
 <PassoAPasso>
-  <Passo titulo="Enviar">
-    Informe quem assina por cada parte e o e-mail de cada um. O primeiro
-    recebe um link pessoal; o segundo é avisado quando chegar a vez dele.
+  <Passo titulo="Deixe o pedido pronto antes">
+    O termo copia os dados do pedido **no momento em que é gerado**: período,
+    montagem, responsáveis, exigências e custeio. Lance o custeio e registre a
+    visita antes, para o termo sair completo.
   </Passo>
-  <Passo titulo="Assinar">
-    Quem recebe o link lê o termo inteiro na tela, pede um código de 6 dígitos
-    por e-mail e confirma. Ficam registrados data, hora e IP, e cada parte
-    ganha um **certificado**.
+  <Passo titulo="Gere">
+    No pedido, cartão **Termo de cessão**, clique em **Gerar o termo**. Aparece
+    "Termo gerado a partir da versão …" e o texto congelado, com o selo da
+    versão do modelo usada.
   </Passo>
-  <Passo titulo="Recusar">
-    Quem não concordar recusa pelo mesmo link, com motivo. A entidade ajusta o
-    que for preciso, gera o termo de novo e envia outra vez.
+  <Passo titulo="Baixe, se precisar do papel">
+    **Baixar PDF** gera o termo com a logomarca da entidade, as cláusulas
+    destacadas e as duas linhas de assinatura. Há cessão que se resolve no
+    papel, na recepção.
+  </Passo>
+  <Passo titulo="Gere de novo, se algo mudou">
+    **Gerar de novo** refaz o texto com o modelo em vigor e os dados atuais do
+    pedido. Se o termo já foi enviado para assinatura, envie de novo depois.
   </Passo>
 </PassoAPasso>
 
+<Aviso tipo="atencao" titulo="Gere o termo antes de confirmar a cessão">
+  O cartão **Termo de cessão** só aceita gerar enquanto o pedido está aberto.
+  Depois de **Confirmar a cessão** (ou de recusar ou cancelar), o cartão fica só
+  para leitura: se o termo não foi gerado, essa cessão fica sem termo.
+</Aviso>
+
+## A assinatura do termo
+
+O cartão **Assinatura do termo** aparece no pedido assim que o termo é gerado.
+São **duas** assinaturas, em ordem: o **cedente** (a entidade) assina primeiro e
+só então o link vai para o **concessionário**. Assinar um documento que a outra
+parte ainda pode mudar não seria assinatura.
+
+<PassoAPasso>
+  <Passo titulo="Informe quem assina">
+    **Quem assina pela entidade** e o **E-mail**; **Quem assina pelo
+    solicitante** e o **E-mail** (vêm sugeridos com o responsável no dia, ou o
+    solicitante, e o e-mail do pedido). Todos são obrigatórios.
+  </Passo>
+  <Passo titulo="Envie">
+    Clique em **Enviar para assinatura**. O cedente recebe um link pessoal; o
+    concessionário é avisado quando chegar a vez dele. Cada um aparece na lista
+    com a situação **pendente**, **assinado** ou **recusado**.
+  </Passo>
+  <Passo titulo="Assinatura pelo link">
+    Quem recebe o link lê o termo inteiro na tela, pede um código de 6 dígitos
+    por e-mail (vale 10 minutos, até 5 tentativas) e confirma. Ficam registrados
+    data, hora e IP, e cada parte ganha um **certificado**.
+  </Passo>
+  <Passo titulo="Fim">
+    Com as duas assinaturas, o cartão mostra **assinado pelas duas partes** e o
+    solicitante recebe "Termo de cessão assinado".
+  </Passo>
+</PassoAPasso>
+
+Quem não concordar recusa pelo mesmo link, com motivo. O cartão mostra "Uma das
+partes recusou. Ajuste o que for preciso, gere o termo de novo e envie outra
+vez."
+
+### Reenviar e cancelar
+
+- **Enviar de novo** (o mesmo botão, depois do primeiro envio) **cancela os links
+  anteriores** e manda links novos. Só funciona enquanto ninguém assinou.
+- **Cancelar a assinatura pendente** invalida os links que ainda não foram
+  usados. Use quando o envio foi para o e-mail errado ou o termo vai mudar.
+
+<Aviso tipo="atencao" titulo="Depois da primeira assinatura, não dá para reenviar">
+  Assim que uma das partes assina, **Enviar de novo** é recusado ("Este termo já
+  tem assinatura — cancele antes de reenviar."), e cancelar não apaga a
+  assinatura já feita. Confira nomes e e-mails antes do primeiro envio.
+</Aviso>
+
 <Aviso tipo="nota" titulo="Se o termo mudar no meio, a assinatura é recusada">
   O conteúdo é preso a um resumo criptográfico no momento do envio. Se alguém
-  gerar o termo de novo depois disso, quem tentar assinar recebe um aviso e
-  nada é registrado — o envio precisa ser refeito.
+  gerar o termo de novo depois disso, quem tentar assinar recebe "O termo mudou
+  depois do envio. Peça à entidade para enviar de novo." e nada é registrado.
 </Aviso>
 
 <Print src="espacos/assinatura.png" alt="A página que o assinante abre pelo link do e-mail, com o termo inteiro na tela e o aviso de que já assinou, com data e certificado." legenda="O que o assinante vê pelo link — aqui, já assinado." />
 
-
 ## Erros comuns
 
-- **&quot;Mudei o modelo e o termo do pedido continua igual.&quot;** É assim de
-  propósito: o termo é congelado quando gerado. Use **Gerar de novo** no pedido
-  para trazer a versão nova.
-- **&quot;Quem recebeu o link diz que não é a vez dele.&quot;** É o segundo
-  assinante: o cedente assina primeiro, e o aviso sai automaticamente depois.
-- **&quot;A assinatura foi recusada dizendo que o termo mudou.&quot;** Alguém
-  gerou o termo de novo depois do envio. Envie para assinatura outra vez.
-- **&quot;Não há modelo em vigor.&quot;** Escreva o texto em Cessão de espaços
-  › Termo. O sistema não gera termo sem modelo.
+- **"Não há modelo de termo em vigor. Escreva o modelo em Cessão de espaços ›
+  Termo."** O sistema não gera termo sem modelo. Escreva e salve o modelo.
+- **"O texto do termo não pode ficar vazio."** Escreva o modelo antes de salvar.
+- **"Gere o termo antes de enviar para assinatura."** Clique em **Gerar o
+  termo** primeiro.
+- **"Informe e-mails válidos para as duas partes."** Confira os dois e-mails.
+- **"Informe o nome de quem assina pelas duas partes."** Os dois nomes são
+  obrigatórios.
+- **"Este termo já tem assinatura — cancele antes de reenviar."** Alguém já
+  assinou. Veja o aviso acima.
+- **"Mudei o modelo e o termo do pedido continua igual."** É assim de
+  propósito: o termo é congelado quando gerado. Use **Gerar de novo** no pedido.
+- **"Não aparece o botão Gerar o termo."** O pedido já está confirmado, recusado
+  ou cancelado, ou você não tem **Cessão — cadastrar espaço e agenda**.
+- **"Quem recebeu o link diz que não é a vez dele."** É o segundo assinante:
+  vê "A outra parte ainda não assinou. Você será avisado quando for sua vez."
+- **"O assinante diz que o código expirou."** O código vale 10 minutos. Ele pede
+  outro na mesma página.
+- **"A assinatura foi recusada dizendo que o termo mudou."** Alguém gerou o termo
+  de novo depois do envio. Envie para assinatura outra vez.
+- **"O cartão de assinatura não aparece."** O espaço não exige termo, ou o termo
+  ainda não foi gerado.
 
 <VejaTambem
   links={[

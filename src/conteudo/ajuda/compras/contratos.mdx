@@ -33,9 +33,55 @@ vencidos e sem termo definido, os filtros e, no alto, os atalhos **Todas as
 minutas**, **Todos os RPAs** e **Categorias**, para ver tudo de uma vez, além do
 botão de exportar em XLSX.
 
-No cadastro, **Tipo** marca o que o contrato é, e os tipos podem ser combinados:
-**Sob demanda** (valor variável) muda o que passa pela alçada, e **Aditivo** o liga
-a um principal. O arquivo do contrato é PDF, até 3,8 MB: um arquivo maior é recusado assim que é escolhido.
+**Onde fica:** Aquisição → cartão **Contratos** (para quem tem **Contratos** ou
+**Contratos — editar**). Quem tem só **Contratos** consulta; cadastrar, editar,
+excluir, finalizar e gerar ordens exigem **Contratos — editar**.
+
+### Encontrar um contrato
+
+A busca acha pelo **código, objeto ou fornecedor**. Os filtros são a situação
+(**Vigentes**, **Vencendo (≤30 dias)**, **Vencidos**, **Sem termo definido**,
+**Finalizados** e **Todos**), **Todos os tipos** (Aditivo, Sob demanda) e
+**Todas as categorias**. A coluna **PDF** abre o
+arquivo do contrato, quando há um. Abrir um contrato e voltar mantém os filtros.
+
+## Cadastrar um contrato
+
+<RequerPermissao>Contratos — editar</RequerPermissao>
+
+<PassoAPasso>
+  <Passo titulo="1. Novo contrato">
+    Na lista de contratos, clique em **Novo contrato**.
+  </Passo>
+  <Passo titulo="2. Preencha os dados">
+    Só o **Objeto do contrato** é obrigatório, mas quanto mais completo,
+    melhor a auditoria e a geração das ordens (veja a tabela).
+  </Passo>
+  <Passo titulo="3. Cadastrar contrato">
+    Clique em **Cadastrar contrato**. A página do contrato abre, pronta para a
+    autorização, a minuta e os pagamentos. **Cancelar** volta sem gravar.
+  </Passo>
+</PassoAPasso>
+
+| Campo | Obrigatório | O que pôr |
+|---|---|---|
+| **Objeto do contrato** | Sim | O que é contratado (*Descrição do que é contratado*). Vai para a descrição das ordens. |
+| **Fornecedor** | Não para salvar, mas sem ele não há para quem gerar ordens | Busque pelo nome ou CNPJ/CPF. Com fornecedor pessoa física (CPF), o contrato paga por RPA. |
+| **Valor (R$)** | Não | O valor da parcela, como 3.500,00. A parcela nesse valor já nasce autorizada pelo contrato, sem passar pela alçada. Em branco num contrato que não é sob demanda e já tem parcelas, a página avisa *Contrato sem valor* e oferece **Usar R$ …** com o valor que mais se repete nas parcelas. |
+| **Início da vigência** / **Término da vigência** | Não | As datas definem a situação (vigente, vencendo, vencido). Término em branco = **sem termo definido**. |
+| **Departamento** | Não (*Não informado*) | Quem responde pelo contrato. É preciso escolher antes do centro de custo. |
+| **Centro de custo** | Não | Só se habilita depois do departamento e mostra apenas os centros dele. Centro de outro departamento é recusado: *"O centro de custo escolhido não é do departamento informado."* |
+| **Responsável (gestor)** | Não (*Não informado*) | A pessoa que acompanha o contrato na entidade. |
+| **Categoria** | Não (*Sem categoria*) | Organiza a lista. Categoria sigilosa esconde o contrato de quem não edita. |
+| **Tipo (pode combinar)** | Não | **Aditivo** (liga a um contrato principal) e **Sob demanda** (valor variável: muda o que passa pela alçada). |
+| **Arquivo do contrato (PDF, até 3,8 MB)** | Não | Só PDF. Um arquivo maior é recusado assim que é escolhido: *"O PDF deve ter no máximo 3,8 MB…"* |
+
+### Editar o cadastro e trocar o arquivo
+
+Na página do contrato, no cartão **Dados do contrato**, clique em **Editar**. O
+formulário é o mesmo do cadastro; clique em **Salvar alterações**. Para trocar
+o arquivo, escolha outro PDF: a tela avisa "Já existe um arquivo — enviar outro
+substitui o atual." Mudar os dados não muda as ordens já geradas.
 
 ## Autorizar o contrato
 
@@ -298,8 +344,35 @@ fornecedor.
 
 ## Categorias
 
+<RequerPermissao>Contratos — editar</RequerPermissao>
+
 Contratos podem ser organizados por **categoria**. Uma categoria marcada como
 **sigilosa** esconde seus contratos de quem não tem permissão de edição.
+
+**Onde fica:** na lista de contratos, o atalho **Categorias**, no alto.
+
+<PassoAPasso>
+  <Passo titulo="Criar">
+    Preencha **Nome da categoria** (ex.: Jurídico), marque **Sigilosa — oculta
+    os contratos de quem não edita** se for o caso e clique em **Adicionar
+    categoria**.
+  </Passo>
+  <Passo titulo="Renomear ou mudar o sigilo">
+    Na linha da categoria, clique em **Editar**, mude o nome ou a marca de
+    sigilo e clique em **Salvar** (**Cancelar** desiste). As categorias
+    sigilosas levam o selo **Sigilosa**.
+  </Passo>
+  <Passo titulo="Excluir">
+    **Excluir** pede confirmação. Categoria usada por algum contrato não sai:
+    *"Categoria em uso por N contrato(s). Reatribua-os antes de excluir."* Edite
+    os contratos, troque a categoria e tente de novo.
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="atencao" titulo="Sigilo vale para a lista inteira">
+  Marcar uma categoria como sigilosa esconde na hora todos os contratos dela de
+  quem tem só **Contratos** (consulta). Desmarcar mostra todos de novo.
+</Aviso>
 
 <Aviso tipo="dica" titulo="Resumo financeiro">
   No detalhe do contrato, acima da lista de ordens, aparecem os totais
@@ -456,6 +529,41 @@ da validação aparece no RPA.
   fiscal** (*RPA nº X assinado*). Enquanto não há assinatura, o extrato traz o
   *RPA sem assinatura (PDF)* — uma vez só. Ver
   [Ordens de pagamento](/painel/ajuda/financeiro/ordens).
+
+### A lista de RPAs
+
+**Onde fica:** Aquisição → cartão **RPA** (ou, na lista de contratos, o atalho
+**Todos os RPAs**). Quem tem **Contratos** ou **Contratos — editar** vê todos os
+recibos; quem só opera compras (**Aquisição — editar**, **Comprador** ou
+**Aquisição — registrar aquisição direta**) também entra, mas não vê os RPAs de
+contrato.
+
+A busca acha pelo *Nº, prestador, contrato ou compra*. Os filtros são o recibo
+(**Assinados e a assinar**, **Assinados**, **A assinar**) e a origem:
+
+| Origem (filtro) | Como aparece na linha | O que é |
+|---|---|---|
+| **De contrato** | O código e o objeto do contrato | RPA emitido pelo contrato do autônomo. |
+| **De compra de serviço** | *Compra* e o código | RPA de uma compra de serviço pontual. |
+| **Avulso (sem compra ainda)** | *Avulso — sem compra ainda* | RPA emitido antes da compra; ainda não tem ordem. Use-o na Nova compra (*Usar um RPA já emitido*). |
+| **Sem contrato (anterior)** | *Sem contrato (anterior)* | RPA com ordem, mas sem contrato nem compra ligados — em geral, do sistema anterior. |
+
+As colunas mostram **Nº**, **Prestador e contrato**, **Serviço em**, **Bruto**,
+as retenções, **Líquido**, **Emitido por** (quem emitiu o recibo) e **Recibo**
+(*Assinado* ou *A assinar*).
+
+**Tabelas de retenção (INSS, IRRF e ISS).** Ficam no fim da lista, recolhidas.
+Alteram as alíquotas, o teto do INSS, a tabela do IRRF e o **INSS patronal da
+entidade (%)** quem tem **Contratos — editar**, **Aquisição — editar**,
+**Comprador** ou **Aquisição — registrar aquisição direta**. O campo **Avisar a
+partir de quantos RPAs por prestador por mês** só o **Comprador** muda.
+
+<Aviso tipo="perigo" titulo="As tabelas valem para todos os RPAs seguintes">
+  Mudar uma alíquota ou o INSS patronal muda o cálculo de todos os recibos
+  emitidos depois, de qualquer contrato ou compra, e as guias de tributo que
+  nascem deles. Os recibos já emitidos não mudam. Altere só com a
+  contabilidade.
+</Aviso>
 
 <Print src="compras/rpa-lista.png" alt="Aquisição → RPA: a lista com busca e filtros de recibo e de origem e dois recibos de João Batista Ramos — o nº 2, da compra 2026.1006.0738.1180, Assinado, com o link Ver; e o nº 1, do contrato de manutenção elétrica, A assinar, com a lixeira; abaixo, as Tabelas de retenção abertas: alíquota e teto do INSS, dedução por dependente do IRRF, alíquota padrão do ISS, o INSS patronal da entidade (20%), o campo Avisar a partir de quantos RPAs por prestador por mês (1, bloqueado para quem não é Comprador) e a tabela progressiva do IRRF." legenda="A área RPA: a origem de cada recibo e as tabelas de retenção, com o INSS patronal e o aviso de RPAs por mês." />
 

@@ -54,8 +54,11 @@ votações** e **Nova campanha**. Abaixo:
   <Passo titulo="Fonte pagadora">
     A empresa (ou as empresas) da negociação. A página da fonte mostra todas as
     campanhas dela — inclusive as compartilhadas com outras fontes —, com filtros
-    (Todas, Abertas, Finalizadas e ano), os indicadores, a **participação rodada
-    a rodada** e os atalhos **Ficha do empregador** e **Acordos coletivos**.
+    (Todas, Abertas, Finalizadas e ano), a **Ordem** (**Recentes** ou **Tema**),
+    os indicadores, a **participação rodada a rodada** e os atalhos **Ficha do
+    empregador** e **Acordos coletivos**. Quando há, o cartão **Rodadas sem
+    campanha** lista as "Rodadas antigas que não foram ligadas a nenhuma
+    campanha" (em geral, histórico migrado).
   </Passo>
   <Passo titulo="Campanha">
     O tema geral (ex.: uma pauta de negociação). A página mostra a **linha do
@@ -97,7 +100,11 @@ votações** e **Nova campanha**. Abaixo:
   <Passo titulo="Perguntas">
     Na aba **Perguntas**, **Nova pergunta** pede o texto, a ordem e as **opções
     de resposta, uma por linha**. Sem ao menos uma pergunta com opções, o sistema
-    não deixa criar assembleia.
+    não deixa criar assembleia ("Cadastre pelo menos uma pergunta com opções de
+    resposta antes de criar assembleias."). Depois de criada, o lápis da pergunta
+    muda o texto e a ordem; o campo **Texto da opção de resposta** com
+    **Adicionar** inclui uma opção por vez; o X ao lado da opção a exclui (pede
+    confirmação: "Excluir esta opção de resposta?").
   </Passo>
   <Passo titulo="Aptos">
     Na aba **Aptos**, importe a planilha ou cadastre um a um (veja abaixo).
@@ -113,9 +120,64 @@ votações** e **Nova campanha**. Abaixo:
   </Passo>
 </PassoAPasso>
 
+<Aviso tipo="atencao" titulo="Toda pergunta é obrigatória: não há branco nem nulo pela internet">
+  Na cédula online e no terminal da urna digital, o eleitor só confirma o voto
+  respondendo **todas** as perguntas ("Escolha uma opção nesta pergunta para
+  continuar." / "Responda todas as perguntas para confirmar o voto."). Branco e
+  nulo só existem na contagem da urna física. Se a consulta precisa permitir
+  abstenção, cadastre uma opção para isso (ex.: "Abstenção") em cada pergunta.
+</Aviso>
+
 Em **Dados da rodada**, na aba **Divulgação**, **Editar** muda nome, período e
-descrição, anexa o **edital** (PDF), o **card gráfico** (imagem ou PDF) e o
-**vídeo indicativo** e marca a cláusula de filiação coletiva.
+descrição, anexa o **edital** (PDF) e o **card gráfico** (imagem PNG, JPG, WebP
+ou PDF), guarda o **Vídeo indicativo (URL)** — é um link (começando com
+`https://`), não um arquivo enviado — e marca a cláusula de filiação coletiva.
+
+A **assembleia** também tem os seus arquivos: ao editá-la (lápis na linha, antes
+de ela começar), os campos **Edital (PDF)** e **Ata (PDF)** anexam um edital
+próprio daquela assembleia e a ata. Depois que ela começa, a ata entra pelo botão
+**Anexar ata** da linha (veja "O que trava, e quando").
+
+### O que cada campo da estrutura significa
+
+| Nível | Campo | Obrigatório | Para que serve |
+|---|---|---|---|
+| Campanha | **Tema** | Sim | Nome da negociação ou consulta (ex.: "Acordo Coletivo 2026/2028"). |
+| Campanha | **Fontes pagadoras** | Sim, ao menos uma | Empresas cujos trabalhadores votam. A campanha aparece dentro de cada fonte. |
+| Campanha | **Campanha finalizada** | Não (só na edição) | Muda o selo da campanha e o filtro em que ela aparece. Não trava rodada, assembleia nem voto. |
+| Rodada | **Nome da rodada** | Sim | "1ª rodada", "Proposta final"… |
+| Rodada | Início e término | Recomendado | O período do edital. Toda assembleia precisa caber nele. |
+| Rodada | Cláusula de filiação coletiva | Não | Liga o processo de [filiação coletiva](/painel/ajuda/representacao/filiacao-coletiva). |
+| Assembleia | Nome, início, término e horas | Sim (horas opcionais) | A janela em que se vota. Hora em branco vale o dia inteiro. |
+| Assembleia | Modalidade | Sim | Reunião, Online, Presencial com urnas ou Híbrida. |
+| Assembleia | **Voto em separado** | Não | Só aparece com urnas. |
+| Assembleia | **Somente filiados** | Não | Pleito interno (veja abaixo). |
+
+### Criei por engano: não há excluir campanha nem rodada
+
+A tela não tem botão para excluir campanha nem rodada. Se criou uma a mais:
+renomeie (ex.: "NÃO USAR — criada por engano"), não cadastre assembleia nela e,
+na campanha, marque **Campanha finalizada**. A assembleia sem votos, essa sim, se
+exclui pela lixeira da linha enquanto não começou.
+
+### Os selos da rodada
+
+Na campanha e na fonte, cada rodada tem um selo calculado pelas assembleias dela:
+
+| Selo | Quando aparece |
+|---|---|
+| **Sem assembleia** | A rodada ainda não tem nenhuma assembleia. |
+| **Agendada** | Tem assembleias, e nenhuma começou. |
+| **Em votação** | Alguma assembleia está com a janela aberta. |
+| **A apurar** | Alguma assembleia já terminou e a apuração dela não foi encerrada. |
+| **Apurada** | Todas as assembleias têm a apuração encerrada. |
+
+<Aviso tipo="atencao" titulo="Rodada terminada não aceita assembleia">
+  Depois do término da rodada, a tela recusa criar ou editar assembleia: "O
+  período da rodada já terminou — assembleias não podem mais ser alteradas." Se
+  precisa de mais uma assembleia, estenda primeiro o **término** em **Dados da
+  rodada → Editar**.
+</Aviso>
 
 <Aviso tipo="nota" titulo="A apuração se encerra por assembleia">
   **Dados da rodada** não encerra apuração. O encerramento fica na aba **Apuração**
@@ -184,8 +246,10 @@ filtros **Todos**, **Já votou** e **Não votou**.
     lê nome, CPF, matrícula, e-mail e telefone, e a tela mostra a prévia (quantos
     entram, os descartados com o motivo, como um CPF inválido, e as primeiras
     linhas, para conferir se as colunas foram lidas certo). Nada entra antes de
-    **Incluir**, e as regras de repetidos são as mesmas do CSV. Até 25 MB e
-    3.000 trabalhadores por arquivo; o arquivo é apagado depois da leitura.
+    **Incluir**, e as regras de repetidos são as mesmas do CSV. Até 25 MB por
+    arquivo (foto: até 20 MB, "Imagem grande demais para a leitura — até 20
+    MB.") e 3.000 trabalhadores por arquivo; o arquivo é apagado depois da
+    leitura. Lista maior: divida em partes.
   </Passo>
   <Passo titulo="Cadastre ou corrija um a um">
     **Novo eleitor** cadastra uma pessoa só: basta o e-mail, a matrícula, o nome
@@ -195,10 +259,15 @@ filtros **Todos**, **Já votou** e **Não votou**.
   <Passo titulo="Confira os conflitos">
     O aviso **CPF em conflito** aparece quando alguém que entrou pelo e-mail
     informou um CPF que não confere (de filiado com outro nome ou nascimento, ou
-    de outro apto da rodada). Passe o mouse para ver o motivo e resolva com o
-    eleitor.
+    de outro apto da rodada). Passe o mouse para ver o motivo. A divergência
+    também abre um caso em **Filiados → Cadastros pendentes → Divergências das
+    votações**, onde a secretaria resolve (veja "Quando o cadastro não confere").
   </Passo>
 </PassoAPasso>
+
+Para tirar **um** apto da lista, use a lixeira da linha: ela pede confirmação
+("Remover este apto da lista?"). Em quem já votou, a lixeira fica apagada, com a
+dica "Já votou — não pode ser removido".
 
 ### Aptos repetidos
 
@@ -447,7 +516,16 @@ precisa olhar":
 Passe o mouse no selo para ver o motivo e, quando houver, o que a pessoa
 declarou. Corrija no lápis da linha: feito isso, quem avisou nome errado volta
 pelo mesmo link e vota. No caso do "Não sou eu", o link antigo fica desativado —
-corrija o endereço e mande o aviso de novo.
+corrija o endereço e mande o aviso de novo. Enquanto isso, quem tentar entrar
+pelo link único com esse cadastro vê "Este cadastro está bloqueado para
+conferência. Procure o sindicato."
+
+Quando o voto é liberado com o cadastro em desacordo, o setor de filiação recebe
+o aviso **Possível divergência de cadastro** no sino, que abre o caso em
+**Filiados → Cadastros pendentes → Divergências das votações**. Lá a ficha só
+muda com uma **fonte** escolhida (lista da empresa com a declaração do eleitor,
+confirmação com o filiado, atendimento presencial, relação de desconto ou
+contracheque). A lista de aptos da rodada se corrige à parte, no lápis. Veja [Cadastros pendentes](/painel/ajuda/filiados/cadastros-pendentes).
 
 ### Ver como o eleitor
 
@@ -579,13 +657,17 @@ nas modalidades com urna.
     **Nova urna**: dê um nome, escolha o **tipo** (física ou digital) e defina o
     **horário** (abertura e fechamento). Fora dessa janela, o mesário não consegue
     operar a urna. Sem horário, a urna fica sempre aberta. Na edição há **Urna
-    ativa**.
+    ativa**: desligada, a urna fica fechada para o mesário e para o terminal,
+    mesmo dentro do horário.
   </Passo>
   <Passo titulo="Cadastre os mesários">
     **Cadastrar mesário**: **nome completo e e-mail** (obrigatórios) e CPF
     (opcional). O mesário é da **rodada** e acessa o ambiente dele em `/mesario`
     entrando com esse e-mail (recebe um código por e-mail). Em **Operar urna**, ele
-    trabalha na urna escolhida.
+    trabalha na urna escolhida. O mesário vê **todas** as urnas das rodadas em que
+    está cadastrado (não há atribuição por urna, como no apurador). Na edição há
+    **Mesário ativo** (e **Apurador ativo**, no apurador): desligado, o selo
+    **Inativo** aparece no cartão e a pessoa não entra mais pelo e-mail.
   </Passo>
   <Passo titulo="O mesário registra a PRESENÇA">
     No dia, o mesário busca o eleitor pela lista e registra a **presença** — ele
@@ -598,6 +680,17 @@ nas modalidades com urna.
     eleitor vota.
   </Passo>
 </PassoAPasso>
+
+<Aviso tipo="perigo" titulo="Não mexa em urna, mesário ou apurador com a votação em curso">
+  A lixeira da urna ("Excluir esta urna?"), do mesário ("Excluir este mesário?")
+  e do apurador ("Excluir este apurador?"), e a edição do tipo e do horário da
+  urna, continuam disponíveis depois que a votação começa: o sistema não trava.
+  Trocar o tipo ou o horário no meio do dia muda o que o mesário consegue fazer
+  na hora. Para tirar alguém de cena, prefira desligar **Mesário ativo** ou
+  **Apurador ativo**; para parar uma urna, **Urna ativa**. Excluir urna com
+  presenças ou votos pode ser recusado com uma mensagem técnica ("Não foi
+  possível excluir: …").
+</Aviso>
 
 <Aviso tipo="nota" titulo="Como parear o terminal de votação (urna digital)">
   Abra `/urna` no computador de votação e clique em **Iniciar terminal de
@@ -707,7 +800,10 @@ também só contam os votos válidos.
   servem para entregar o link e o comprovante. Quando a apuração de **todas** as
   assembleias da rodada estiver encerrada, eles são apagados sozinhos depois do
   prazo escolhido na rodada, aba **Divulgação**, card **Guarda dos contatos dos
-  aptos** (padrão: 90 dias). Nome, CPF, participação e comprovante ficam.
+  aptos**: "Apagar **30, 60, 90, 180 ou 365 dias** depois do encerramento da
+  apuração" (padrão: 90). Com tudo apurado, o card mostra a data prevista;
+  depois, "Contatos apagados em…", e a escolha some. Nome, CPF, participação e
+  comprovante ficam.
 </Aviso>
 
 ## Entrega da votação pela internet
@@ -771,7 +867,9 @@ apurador e clique em **Atribuir**. Cada urna tem um apurador. O apurador acessa
   </Passo>
   <Passo titulo="Conta os votos">
     Lança a contagem **por opção** cadastrada na rodada, mais **branco** e
-    **nulo**, e clica em **Salvar contagem**.
+    **nulo**, e clica em **Salvar contagem**. Só a contagem de urna **física**
+    entra no resultado: na urna **digital** os votos já são contados pelo sistema,
+    e números lançados à mão nela são ignorados na aba Apuração.
   </Passo>
   <Passo titulo="Conclui">
     **Concluir apuração da urna** trava a urna com a **última contagem salva** —
@@ -816,7 +914,32 @@ resultado parcial.
 **Encerrar apuração**, no cartão **Resultado e fechamento**, congela o resultado,
 libera-o ao filiado em **Minhas votações**, avisa quem votou, calcula o hash e roda
 a conferência da votação. O sistema recusa o encerramento se houver voto em
-separado sem decisão.
+separado sem decisão. O botão fica apagado até o término da assembleia ("A
+apuração só pode ser encerrada após o término da assembleia.") e **não abre
+diálogo de confirmação**: o primeiro clique já encerra e agenda o e-mail do
+resultado.
+
+<PassoAPasso>
+  <Passo titulo="Confira as urnas">
+    Com urnas físicas, ligue ou escreva para cada apurador e confirme que a urna
+    dele foi contada, salva e **concluída**. A tela não mostra a situação de cada
+    urna na apuração.
+  </Passo>
+  <Passo titulo="Decida os votos em separado">
+    No cartão dos votos em separado, **Deferir** ou **Indeferir** cada um. Quem
+    aparece como "cadastrado, não chegou a votar" foi cadastrado pelo mesário, mas
+    o sistema não registrou voto ligado a ele. Confira com o mesário (ata e
+    anomalias) e decida assim mesmo: sem decisão, a apuração não encerra.
+  </Passo>
+  <Passo titulo="Confira os números">
+    Veja o total por opção, branco e nulo. Ele soma online, urnas digitais e as
+    contagens salvas das urnas físicas.
+  </Passo>
+  <Passo titulo="Encerre">
+    Clique em **Encerrar apuração** uma vez e aguarde. Depois aparece o cartão
+    **Integridade do resultado**.
+  </Passo>
+</PassoAPasso>
 
 <Aviso tipo="perigo" titulo="Confira as urnas físicas antes de encerrar">
   O total da aba Apuração soma **toda contagem salva** pelos apuradores, inclusive
@@ -889,8 +1012,10 @@ provisório. Encerrada, o PDF traz o hash do resultado.
 - **"A mesma pessoa aparece podendo votar em duas assembleias."** É esperado —
   ela pode comparecer a qualquer encontro da rodada, mas o **voto** é único.
 - **"O mesário não consegue abrir a urna."** Confira o **horário** da urna: o
-  acesso é limitado à janela de abertura/fechamento. Confira também se o e-mail
-  dele está cadastrado e **ativo**.
+  acesso é limitado à janela de abertura/fechamento. Confira também **Urna
+  ativa** e, no cartão do mesário, **Mesário ativo**. No login, "Este e-mail não
+  está cadastrado como mesário. Fale com a organização." quer dizer e-mail
+  diferente do cadastrado, ou mesário inativo.
 - **"A cédula não abre no terminal."** O terminal precisa estar **pareado** à
   urna (código de `/urna` digitado no ambiente do mesário) e a presença do
   eleitor precisa ter sido registrada.
@@ -912,7 +1037,22 @@ provisório. Encerrada, o PDF traz o hash do resultado.
 - **"O mesário não registra presença na urna física."** Falta a **Abertura do
   dia** — faça-a com o primeiro eleitor antes.
 - **"O apurador não vê a urna."** Confira se a urna foi **atribuída** a ele e se
-  o e-mail está cadastrado e **ativo**.
+  o e-mail está cadastrado e com **Apurador ativo** ligado (no cartão dele, em
+  **Urnas e mesários**). A tela dele diz "não está cadastrada como apurador em
+  nenhuma rodada ativa" quando nada confere.
+- **"Cadastrei uma campanha ou rodada a mais."** Não há exclusão: renomeie, não
+  cadastre assembleia nela e marque a campanha como finalizada.
+- **"Não consigo criar assembleia na rodada."** Falta pergunta com opções, ou o
+  período da rodada já terminou: estenda o término em **Dados da rodada**.
+- **"O eleitor vê 'A cédula desta assembleia ainda não tem perguntas.'"** Erro
+  de montagem: cadastre as perguntas na aba **Perguntas** da rodada.
+- **"O eleitor quer votar em branco pela internet."** Não existe: todas as
+  perguntas são obrigatórias. Cadastre uma opção "Abstenção" antes de a votação
+  começar.
+- **"Lancei números na urna digital e não somaram."** É esperado: a urna digital
+  é contada pelo sistema; só a contagem da urna física entra.
+- **"Encerrei a apuração sem querer."** Use **Reabrir apuração**, com o motivo.
+  Quem votou já foi avisado do resultado; a reabertura fica no livro.
 
 <VejaTambem
   links={[

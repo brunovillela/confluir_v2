@@ -1,46 +1,65 @@
-O módulo **Ferramentas** reúne apoios ao dia a dia da entidade: **projetos**,
-**demandas e tarefas**, **anomalias**, **documentos**, **agenda** e **ofícios**.
-Cada pessoa vê só os cartões das permissões que tem.
+O módulo **Ferramentas** reúne os apoios ao dia a dia da entidade: projetos,
+demandas e tarefas, anomalias, documentos, agenda, ofícios, automações, modelos e
+pedidos, e painéis por departamento. Cada pessoa vê só os cartões das permissões
+que tem.
 
-<RequerPermissao>Projetos</RequerPermissao>, <RequerPermissao>Documentos</RequerPermissao>, <RequerPermissao>Ofícios</RequerPermissao> ou outra permissão de Ferramentas
+<RequerPermissao>Projetos</RequerPermissao>, <RequerPermissao>Demandas</RequerPermissao>, <RequerPermissao>Tarefas</RequerPermissao>, <RequerPermissao>Anomalias</RequerPermissao>, <RequerPermissao>Documentos</RequerPermissao>, <RequerPermissao>Agenda</RequerPermissao> ou <RequerPermissao>Ofícios</RequerPermissao>
+
+**Onde fica:** no menu lateral, **Ferramentas**. A tela mostra um cartão por área;
+clique no cartão para entrar.
 
 ## As áreas do módulo
 
+| Cartão | Para que serve | Quem vê o cartão | Artigo |
+|---|---|---|---|
+| **Projetos** | Projetos da entidade, orçamento, marcos e o que foi gasto em compras, custeios, viagens e diárias | **Projetos** ou **Projetos — editar** | [Projetos e demandas](/painel/ajuda/ferramentas/projetos) |
+| **Demandas e tarefas** | Frentes de atuação e tarefas com responsável, prazo e prioridade | **Demandas** ou **Tarefas** | [Projetos e demandas](/painel/ajuda/ferramentas/projetos) |
+| **Anomalias** | Não conformidades, causa raiz e providências | **Anomalias** | [Projetos e demandas](/painel/ajuda/ferramentas/projetos) |
+| **Documentos** | Repositório de documentos por categoria, com versões e vigência | **Documentos** | [Documentos](/painel/ajuda/ferramentas/documentos) |
+| **Agenda** | Compromissos, reuniões, atividades e os eventos publicados | **Agenda** | [Agenda](/painel/ajuda/ferramentas/agenda) |
+| **Ofícios** | Emissão de ofícios numerados por ano, com assinatura eletrônica e PDF | **Ofícios** | [Ofícios](/painel/ajuda/ferramentas/oficios) |
+| **Automações** | Regras "quando… então…" para as tarefas: atribuir, etiquetar, avisar, mudar a prioridade e fechar a demanda | **Demandas** | [Projetos e demandas](/painel/ajuda/ferramentas/projetos) |
+| **Modelos e pedidos** | Modelos de demanda e de projeto com as tarefas prontas, e formulários de pedido que viram demanda | **Demandas** | [Projetos e demandas](/painel/ajuda/ferramentas/projetos) |
+| **Painéis** | O trabalho de cada departamento: vazão, tempo até concluir, atrasadas por pessoa e projetos | **Tarefas** ou **Demandas** | [Projetos e demandas](/painel/ajuda/ferramentas/projetos) |
+
 <PassoAPasso>
-  <Passo titulo="Projetos">
-    Os projetos da entidade, o orçamento e o que foi solicitado em Aquisição.
-    <RequerPermissao>Projetos</RequerPermissao>
+  <Passo titulo="Peça o acesso certo">
+    Cada área é uma permissão separada, dada em **Gestão → Usuários**. As
+    permissões de edição (**Projetos — editar**, **Agenda — criar e editar
+    compromissos**) liberam os botões de criar e editar; a permissão simples só
+    deixa consultar.
   </Passo>
-  <Passo titulo="Demandas e tarefas">
-    O acompanhamento das frentes de atuação e das tarefas do time. No painel inicial,
-    o bloco **Tarefas pendentes** mostra só as demandas em que a pessoa é demandante
-    ou demandada. <RequerPermissao>Demandas</RequerPermissao> ou <RequerPermissao>Tarefas</RequerPermissao>
+  <Passo titulo="Abra a área">
+    Em **Ferramentas**, clique no cartão. Dentro das áreas, botões no alto levam às
+    telas vizinhas: em **Demandas**, por exemplo, ficam **Tarefas** e
+    **Anomalias**.
   </Passo>
-  <Passo titulo="Anomalias">
-    As não conformidades, a causa raiz e as providências.
-    <RequerPermissao>Anomalias</RequerPermissao>
-  </Passo>
-  <Passo titulo="Documentos">
-    O repositório de documentos da entidade, por categoria e com versões.
-    <RequerPermissao>Documentos</RequerPermissao>
-  </Passo>
-  <Passo titulo="Agenda">
-    Os compromissos e eventos, inclusive o compromisso avulso. Ver
-    [Agenda](/painel/ajuda/ferramentas/agenda). <RequerPermissao>Agenda</RequerPermissao>
-  </Passo>
-  <Passo titulo="Ofícios">
-    A emissão de ofícios, com numeração por ano, assinatura eletrônica e PDF.
-    <RequerPermissao>Ofícios</RequerPermissao>
+  <Passo titulo="Acompanhe pelo painel">
+    O que é seu aparece também fora do módulo: no painel inicial, o bloco
+    **Tarefas pendentes** mostra só as demandas em que você é demandante ou
+    demandado; a caixa de entrada lista tarefas atrasadas, ofícios esperando
+    assinatura e sugestões de anomalia; e **Meu perfil → Minhas tarefas** reúne as
+    suas tarefas, mesmo sem a permissão **Tarefas**.
   </Passo>
 </PassoAPasso>
 
-<Print src="ferramentas/painel.png" alt="Hub do módulo Ferramentas com os cartões Projetos, Demandas e tarefas, Anomalias, Documentos, Agenda e Ofícios." legenda="As áreas do módulo Ferramentas." />
+<Aviso tipo="atencao" titulo="Só a permissão de criar compromissos não abre o módulo">
+  Quem tem só **Agenda — criar e editar compromissos** vê **Ferramentas** no menu,
+  mas a tela do módulo recusa a entrada e o cartão **Agenda** não aparece. Dê
+  também a permissão **Agenda**. O mesmo vale para quem tem só **E-mails
+  institucionais**: os e-mails ficam em **Institucional**, não aqui.
+</Aviso>
 
 ## Erros comuns
 
 - **"Vejo uma ferramenta e não as outras."** Cada uma é uma **permissão separada**
-  (Projetos, Documentos, Agenda, Ofícios…). Peça o acesso em Gestão → Usuários
-  e permissões.
+  (Projetos, Documentos, Agenda, Ofícios…). Peça o acesso em **Gestão →
+  Usuários**.
+- **"Clico em Ferramentas e não abre."** Você tem só **Agenda — criar e editar
+  compromissos** ou só **E-mails institucionais**. Peça também **Agenda**, ou
+  procure os e-mails em **Institucional → E-mails institucionais**.
+- **"Não acho Automações nem Modelos e pedidos."** Os dois cartões pedem a
+  permissão **Demandas**; só **Tarefas** não basta.
 - **"Não acho os e-mails institucionais."** Eles ficam em **Institucional → E-mails
   institucionais**. Ver [Institucional](/painel/ajuda/institucional).
 - **"Ferramentas é o mesmo que Institucional?"** Não: aqui é o apoio operacional
@@ -52,7 +71,7 @@ Cada pessoa vê só os cartões das permissões que tem.
     {
       titulo: "Projetos e demandas",
       href: "/painel/ajuda/ferramentas/projetos",
-      descricao: "Projetos, demandas, tarefas e anomalias",
+      descricao: "Projetos, demandas, tarefas, anomalias, automações, modelos e painéis",
     },
     {
       titulo: "Documentos",

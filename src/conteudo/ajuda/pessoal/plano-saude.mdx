@@ -2,59 +2,171 @@ O **plano de saúde** dos funcionários fica em **Pessoal → Plano de saúde**:
 contrato com a operadora, a tabela de preço de cada produto nas faixas etárias
 da ANS, quanto a entidade paga e quanto é descontado de cada um, quem pode ser
 dependente e quem está no plano. Com isso, o sistema faz a **conferência do
-mês** que antes era feita à mão.
+mês** e confere a **fatura da operadora**, que antes eram feitas à mão.
 
-<RequerPermissao>Gestão de Pessoal</RequerPermissao>
+<RequerPermissao>Gestão de pessoal</RequerPermissao>
 
-## Passo a passo
+## Onde fica cada coisa
+
+| Tela | Como chegar | Para quê |
+| --- | --- | --- |
+| Lista de contratos | Pessoal → cartão **Plano de saúde** | Ver os contratos e cadastrar um **Novo contrato** |
+| Página do contrato | Clique no cartão do contrato | Contrato, Produtos, Tabelas de preço, Custeio, Dependentes e Quem está no plano (os atalhos no alto levam a cada seção) |
+| Conferência do mês | Botão **Conferência do mês** (na lista ou no contrato) | Mensalidade, parte da entidade e desconto de cada um no mês |
+| Fatura da operadora | Botão **Fatura da operadora** na lista | Ler a fatura e comparar com o calculado |
+
+O cartão e as telas só aparecem para quem tem **Gestão de pessoal**. Os botões
+**Fatura da operadora** e **Conferência do mês** só aparecem depois que existe
+ao menos um contrato.
+
+## Montar o plano, na ordem
 
 <PassoAPasso>
-  <Passo titulo="O contrato">
-    Em **Novo contrato**, informe o nome, a operadora, o tipo de contratação e o
-    **mês de aniversário** (o mês do reajuste anual). Diga também quando o preço
-    da nova faixa etária passa a valer: no mês seguinte ao aniversário (o mais
-    comum) ou já no mês do aniversário. Se o contrato cobra coparticipação, marque.
-    Se ele já está em **Contratos**, ligue-o para reunir fornecedor, vigência e
-    arquivo. Pode haver mais de um contrato.
+  <Passo titulo="1. Cadastrar o contrato">
+    Na lista, preencha o cartão **Novo contrato** e clique em **Cadastrar contrato**. Um contrato por operadora (ou por contrato, se houver mais de um com a mesma operadora).
   </Passo>
-  <Passo titulo="Os produtos">
-    Cada plano do contrato (Básico, Executivo…), com o registro na ANS e a
-    acomodação.
+  <Passo titulo="2. Adicionar os produtos">
+    Abra o contrato. Em **Produtos**, abra **+ Adicionar produto**, informe o nome (Básico enfermaria, Executivo…) e clique em **Adicionar produto**. Cada produto tem a sua própria tabela de preço.
   </Passo>
-  <Passo titulo="A tabela de preço">
-    Para cada produto, o preço das **10 faixas etárias da ANS** (0 a 18, 19 a 23
-    … 59 ou mais) e a data a partir da qual vale. No reajuste, use **Nova tabela
-    (reajuste)**: informe o percentual e clique em **Aplicar sobre a tabela
-    atual** para preencher os valores, confira com a carta da operadora e grave.
-    A tabela anterior fica guardada, então os meses passados continuam certos.
+  <Passo titulo="3. Cadastrar a tabela de preço">
+    Em **Tabelas de preço por faixa etária**, abra **+ Cadastrar a tabela** embaixo do produto, informe a data de início e o preço das 10 faixas e clique em **Gravar tabela**.
   </Passo>
-  <Passo titulo="As regras de custeio">
-    Quanto a entidade paga: um **percentual da mensalidade** (100%, 50%…) ou um
-    **valor fixo**, com teto opcional. O resto vira desconto do funcionário.
-    Cada regra pode valer só para alguns beneficiários (titular, cônjuge,
-    filhos, agregados), condições do titular (ativo, demitido ou aposentado que
-    manteve o plano), produtos, cargos, departamentos, pessoas, idades ou um
-    período. Com coparticipação, diga quanto dela é descontado do funcionário
-    e o limite por mês.
+  <Passo titulo="4. Criar as regras de custeio">
+    Em **Regras de custeio**, abra **+ Adicionar regra**. Sem nenhuma regra, a conferência do mês não sabe quanto descontar de ninguém.
   </Passo>
-  <Passo titulo="Os dependentes">
-    Quais graus podem entrar no plano e até que idade, com uma idade maior
-    para quem comprova ser estudante.
+  <Passo titulo="5. Dizer quem pode ser dependente">
+    Em **Dependentes**, abra **+ Adicionar grau** para cada grau aceito (cônjuge, filho…), com a idade em que perde o direito.
   </Passo>
-  <Passo titulo="Quem está no plano">
-    Em **Incluir no plano**, escolha o titular e o produto e informe se é o
-    próprio funcionário, um dependente dele ou um agregado. O dependente vem do
-    cadastro do funcionário; se ainda não estiver lá, **Cadastrar dependente
-    novo** cria o registro também no Pessoal. Para tirar alguém do plano,
-    **edite** e informe a data de exclusão: o histórico fica.
+  <Passo titulo="6. Incluir as pessoas">
+    Em **Quem está no plano**, abra **+ Incluir no plano** para cada titular e cada dependente. Se a operadora já manda a fatura, é mais rápido incluir pela fatura (veja "Incluir no plano quem está na fatura").
+  </Passo>
+  <Passo titulo="7. Conferir todo mês">
+    Abra a **Conferência do mês** e a **Fatura da operadora**, resolva as diferenças e marque a fatura como conferida.
   </Passo>
 </PassoAPasso>
 
-## A regra que vale
+## O contrato
+
+| Campo | O que é |
+| --- | --- |
+| **Nome do contrato \*** | Como o contrato aparece nas telas. Ex.: "Unimed — empresarial". |
+| **Operadora \*** | O nome da operadora. |
+| **Registro da operadora na ANS** | Opcional. |
+| **Tipo de contratação** | **Coletivo empresarial** (padrão), **Coletivo por adesão** ou **Individual ou familiar**. |
+| **Mês de aniversário (reajuste anual)** | O mês do reajuste. Com ele preenchido, o sistema avisa quando o reajuste chega e a tabela nova não foi cadastrada. |
+| **Mudança de faixa etária vale** | **No mês seguinte ao aniversário** (o mais comum) ou **Já no mês do aniversário** da pessoa. Siga o que diz o contrato. |
+| **Início do contrato** / **Fim do contrato** | Opcionais. O fim não pode vir antes do início. |
+| **Contrato em Contratos** | Liga ao contrato já cadastrado em Contratos, com fornecedor, vigência e arquivo. |
+| **O contrato cobra coparticipação** | Marque se a operadora cobra coparticipação. Só com ela marcada aparecem os campos de coparticipação nas regras e na conferência. |
+| **Contrato ativo** | Só na edição. Desmarque para encerrar o contrato sem apagar o histórico. |
+| **Observações** | Texto livre. |
+
+Para mudar, clique em **Editar contrato** e depois em **Salvar contrato**.
+O botão **Apagar contrato** só aparece enquanto ninguém foi incluído no plano.
+Com beneficiários, a tela recusa: "O contrato tem beneficiários registrados:
+desative-o em vez de apagar."
+
+<Aviso tipo="atencao" titulo="Apagar o contrato leva tudo junto">
+  **Apagar contrato** apaga também os produtos, as tabelas e as regras, sem
+  volta. Se o contrato só acabou, desmarque **Contrato ativo**.
+</Aviso>
+
+## Os produtos
+
+| Campo | O que é |
+| --- | --- |
+| **Nome do produto \*** | Ex.: "Básico enfermaria". |
+| **Registro do produto na ANS** | Opcional. |
+| **Acomodação** | **Não informada**, **Enfermaria** ou **Apartamento**. |
+| **Abrangência** | Texto livre. Ex.: "estadual". |
+| **Produto ativo** | Só na edição. Produto inativo não aparece mais para incluir pessoas. |
+
+O lápis edita e a lixeira apaga, com a pergunta "Apagar o produto … e as
+tabelas dele?". Produto que ainda tem gente no plano não deve ser apagado:
+desmarque **Produto ativo**.
+
+## As tabelas de preço
+
+Cada produto tem uma tabela com o preço das **10 faixas etárias da ANS**: 0 a
+18, 19 a 23, 24 a 28, 29 a 33, 34 a 38, 39 a 43, 44 a 48, 49 a 53, 54 a 58 e 59
+ou mais. Cada reajuste é uma **tabela nova**, a partir da data em que vale. As
+antigas ficam guardadas, então os meses passados continuam calculados com o
+preço da época. A tabela que vale hoje tem o selo **Vigente**.
+
+| Campo | O que é |
+| --- | --- |
+| **Vigência a partir de \*** | O dia em que os preços passam a valer. No reajuste, use o mês de aniversário. |
+| **Até (opcional)** | Em branco, vale até a próxima tabela. |
+| **Motivo** | **Tabela inicial**, **Reajuste anual**, **Reajuste autorizado pela ANS**, **Renegociação** ou **Correção**. |
+| **Percentual de reajuste (%)** | Para registro e para o botão **Aplicar sobre a tabela atual**. Aceita vírgula (9,63). |
+| **0 a 18 anos (R$)** … **59 ou mais anos (R$)** | Os 10 preços, todos obrigatórios. Aceita vírgula. |
+| **Observação** | Texto livre. |
+
+### Cadastrar o reajuste anual
+
+<PassoAPasso>
+  <Passo titulo="Abrir a tabela nova">
+    No contrato, em **Tabelas de preço por faixa etária**, abra **+ Nova tabela (reajuste)** embaixo do produto. Os campos já vêm com os preços da tabela mais recente.
+  </Passo>
+  <Passo titulo="Aplicar o percentual">
+    Informe a **Vigência a partir de** (o mês do aniversário), deixe o **Motivo** em **Reajuste anual**, digite o **Percentual de reajuste (%)** e clique em **Aplicar sobre a tabela atual**. Cada faixa é recalculada e arredondada em centavos.
+  </Passo>
+  <Passo titulo="Conferir com a carta da operadora">
+    Compare cada faixa com a carta de reajuste. Se a operadora arredondou diferente, corrija o valor à mão.
+  </Passo>
+  <Passo titulo="Gravar">
+    Clique em **Gravar tabela**. Repita para cada produto do contrato.
+  </Passo>
+</PassoAPasso>
+
+Enquanto o reajuste não é cadastrado, o contrato mostra no alto e na seção das
+tabelas: "Reajuste anual de MM/AAAA sem a tabela nova em …: os meses a partir do
+aniversário estão sendo calculados pela tabela anterior." O mesmo aviso aparece
+no painel do Pessoal e na caixa de entrada.
+
+<Aviso tipo="nota" titulo="Tabela fora da regra da ANS">
+  Ao gravar, o sistema confere a Resolução Normativa nº 63 da ANS: a última
+  faixa não pode custar mais de 6 vezes a primeira, a variação da 7ª para a
+  10ª faixa não pode passar a da 1ª para a 7ª, e uma faixa não deveria custar
+  menos que a anterior. Se a tabela quebrar uma regra, o aviso aparece e é
+  preciso marcar **Gravar mesmo assim**. Confira antes: quase sempre é um valor
+  digitado errado.
+</Aviso>
+
+## As regras de custeio
+
+A regra diz quanto a **entidade** paga. O resto da mensalidade vira **desconto
+do funcionário** em folha.
+
+| Campo | O que é |
+| --- | --- |
+| **Nome da regra \*** | Ex.: "Titular 100%". |
+| **Prioridade** | Número. Padrão 100. Menor é conferida primeiro. |
+| **A entidade paga** | **Um percentual da mensalidade** ou **Um valor fixo**. |
+| **Percentual pago pela entidade (%) \*** | De 0 a 100, no modo percentual. |
+| **Valor pago pela entidade (R$) \*** | No modo valor fixo. |
+| **Teto da entidade por pessoa (R$)** | Em branco, sem teto. |
+| **Cláusula do acordo coletivo** | Para registro. Ex.: "ACT 2025/26, cl. 18". |
+| **Coparticipação descontada do funcionário (%)** | Só em contrato com coparticipação. Em branco, 100%. |
+| **Limite mensal do desconto de coparticipação (R$)** | Só em contrato com coparticipação. |
+| **Regra ativa** | Só na edição. Regra inativa não é usada. |
+
+Depois vem **A quem a regra se aplica (em branco = a todos)**. Marque só o que
+restringe:
+
+- **Beneficiários**: Titular, os graus de dependente (Cônjuge, Companheiro(a)
+  com união estável, Filho ou enteado…) e Agregado;
+- **Condição do titular**: Funcionário ativo, Demitido que manteve o plano (art.
+  30 da Lei 9.656) ou Aposentado que manteve o plano (art. 31 da Lei 9.656);
+- **Produtos**, **Cargos do titular**, **Departamentos do titular**;
+- **Titulares específicos**, para exceções de uma pessoa;
+- **Idade mínima**, **Idade máxima**, **Vale a partir de** e **Vale até**.
+
+### A regra que vale
 
 As regras são conferidas pela **prioridade**, da menor para a maior, e vale a
-**primeira que casa** com o beneficiário. Ponha as exceções antes da regra
-geral. Exemplo:
+**primeira que casa** com o beneficiário. Ponha as exceções com prioridade
+menor que a regra geral. Exemplo:
 
 | Prioridade | Regra | Para |
 | --- | --- | --- |
@@ -66,76 +178,247 @@ geral. Exemplo:
 Os **aposentados e demitidos que mantêm o plano** (arts. 30 e 31 da Lei 9.656)
 entram como titulares com essa condição, e a regra deles diz quanto pagam.
 
+## Quem pode ser dependente
+
+Em **Dependentes**, cada grau tem uma regra:
+
+| Campo | O que é |
+| --- | --- |
+| **Grau \*** | Só aparecem os graus que ainda não têm regra. |
+| **Perde o direito aos (anos)** | Em branco, sem limite. |
+| **Se estudante, aos (anos)** | A idade-limite de quem comprova ser estudante. |
+| **Observação** | Texto livre. |
+| **Pode entrar no plano (o benefício se estende a este grau)** | Desmarque para registrar que o grau não pode entrar. |
+
+Quem chega à idade-limite aparece com alerta na conferência do mês ("Perdeu o
+direito: completou N anos"). Dependente de grau sem regra também gera alerta.
+
+## Incluir alguém no plano
+
+<PassoAPasso>
+  <Passo titulo="Abrir o formulário">
+    No contrato, em **Quem está no plano**, abra **+ Incluir no plano**.
+  </Passo>
+  <Passo titulo="Dizer quem é">
+    Em **Quem**, escolha **Titular (o funcionário)**, **Dependente do titular** ou **Agregado**. Em **Titular**, escolha o funcionário (os desligados aparecem com "(desligado)"). Em **Produto**, escolha o plano.
+  </Passo>
+  <Passo titulo="Completar conforme o tipo">
+    Titular: escolha a **Condição do titular**. Dependente: escolha em **Dependente** alguém do cadastro do funcionário, ou **+ Cadastrar dependente novo** (veja abaixo). Agregado: informe nome, nascimento, CPF e parentesco.
+  </Passo>
+  <Passo titulo="Datas e carteirinha">
+    Informe a **Inclusão** (obrigatória) e, se tiver, a **Carteirinha**. Clique em **Incluir no plano**.
+  </Passo>
+</PassoAPasso>
+
+| Campo | Quando aparece | O que é |
+| --- | --- | --- |
+| **Quem \*** | Sempre | Não muda depois de gravado. |
+| **Titular \*** | Sempre | O funcionário. No dependente e no agregado, é quem responde por ele. |
+| **Produto \*** | Sempre | Só produtos ativos. |
+| **Condição do titular** | Titular | Funcionário ativo (padrão), Demitido que manteve o plano ou Aposentado que manteve o plano. |
+| **Dependente \*** | Dependente | Os dependentes do cadastro do titular. Escolha o titular primeiro. |
+| **Nome completo \***, **Grau \***, **Nascimento \***, **CPF** | Dependente novo | O dependente também entra no cadastro do funcionário em Pessoal. |
+| **Comprovante de estudante válido até** | Dependente | Até essa data vale a idade-limite de estudante. Depois, vira alerta "Comprovante de estudante vencido". |
+| **Nome do agregado \***, **Nascimento \***, **CPF**, **Parentesco** | Agregado | O agregado fica só no plano, não no cadastro do funcionário. |
+| **Carteirinha** | Sempre | O número da operadora. Ajuda a casar a fatura. |
+| **Inclusão \*** | Sempre | O dia em que entrou no plano. |
+| **Exclusão** / **Motivo da exclusão** | Sempre | Preencha para tirar do plano. A exclusão não pode vir antes da inclusão. |
+| **Observação** | Sempre | Texto livre. |
+
+Os dependentes que aparecem na **ficha do funcionário** em Pessoal são esses
+mesmos: eles se cadastram por aqui, com **+ Cadastrar dependente novo**.
+
+### Tirar do plano ou trocar de produto
+
+Clique no lápis da pessoa, informe a **Exclusão** e o **Motivo da exclusão** e
+clique em **Salvar**. A pessoa vai para **Excluídos do plano**, e o histórico
+fica: os meses anteriores continuam com ela.
+
+Para **trocar de produto**, registre a exclusão no produto atual num dia e
+inclua a pessoa no produto novo a partir do mesmo dia. A mesma pessoa não pode
+estar duas vezes no contrato ao mesmo tempo. Se tentar, a tela recusa: "Este
+funcionário já está no plano (produto, desde dd/mm/aaaa). Para trocar de
+produto, registre a exclusão do atual e inclua no novo a partir da mesma data."
+O agregado não passa por essa conferência.
+
+<Aviso tipo="atencao" titulo="Apagar não é excluir do plano">
+  A lixeira apaga o registro da pessoa e todo o histórico dela no plano. Os
+  meses passados deixam de mostrá-la. Para alguém que saiu, edite e informe a
+  data de exclusão.
+</Aviso>
+
 ## A conferência do mês
 
-Em **Conferência do mês**, cada contrato mostra, titular por titular:
+Em **Conferência do mês**, escolha o mês com as setas. Cada contrato mostra, no
+alto, os totais: **Mensalidades** (pela tabela vigente), **Parte da entidade**,
+**Descontos dos funcionários** e, com coparticipação, **Coparticipação**
+lançada no mês. Abaixo, titular por titular:
 
-- cada beneficiário com a **idade e a faixa do mês**, a mensalidade da tabela
-  vigente, a parte da entidade e a do funcionário, e a regra usada;
-- o total do titular e, com coparticipação, o campo para lançar o valor do mês
-  (só o total; o procedimento nunca é registrado);
-- **o que mudou** em relação ao mês anterior: mudança de faixa, tabela nova,
-  entrada, saída e o desconto anterior → novo;
-- os **alertas**: dependente que perdeu o direito pela idade, comprovante de
-  estudante vencido, beneficiário sem data de nascimento, produto sem tabela
-  vigente ou sem regra de custeio.
+- cada beneficiário com **Idade · faixa** do mês, **Mensalidade**, **Entidade**,
+  **Funcionário** e a **Regra** usada;
+- o total do titular e, com coparticipação, o campo da coparticipação do mês,
+  com o botão **Gravar** (só o total; o procedimento nunca é registrado);
+- **Mudou**: o que mudou em relação ao mês anterior (entrou no plano, saiu do
+  plano, mudou de faixa, mensalidade mudou com tabela nova, desconto anterior →
+  novo). Sem mudança, aparece "Sem mudança em relação ao mês anterior";
+- os **alertas**.
 
-Os quadros do topo somam as mensalidades, a parte da entidade e os descontos,
-para comparar com a fatura da operadora. Com coparticipação, a parte que não é
-descontada do funcionário entra na parte da entidade: a entidade mais os
+| Alerta | O que fazer |
+| --- | --- |
+| Sem data de nascimento: não há como saber a faixa. | Informe o nascimento no cadastro do dependente ou do agregado. |
+| Sem tabela de preço vigente para o produto neste mês. | Cadastre a tabela do produto com vigência que cubra o mês. |
+| Nenhuma regra de custeio casa com este beneficiário. | Crie uma regra geral ou ajuste a que deveria valer. |
+| Sem regra para o grau "…" no contrato. | Cadastre o grau em **Dependentes**. |
+| Perdeu o direito: completou N anos. | Registre a exclusão, ou o comprovante de estudante, se for o caso. |
+| Comprovante de estudante vencido. | Atualize **Comprovante de estudante válido até** ou exclua. |
+| Desligado em dd/mm/aaaa e ainda no plano como funcionário ativo… | Registre a exclusão, ou edite o titular para **Demitido que manteve o plano**. |
+| Dependente desativado no cadastro do Pessoal e ainda no plano. | Registre a exclusão do dependente. |
+| Dependentes no plano sem o titular. | Inclua o titular ou confira se o dependente está no titular certo. |
+
+Os totais servem para comparar com a fatura. Com coparticipação, a parte que
+não é descontada do funcionário entra na parte da entidade: a entidade mais os
 descontos dá as mensalidades mais a coparticipação, como na fatura.
 
 ## A fatura da operadora
 
-Em **Fatura da operadora** (ou **Conferir com a fatura**, na conferência do
-mês), envie a fatura do mês: PDF, planilha, CSV ou foto, até 4 MB. A IA lê o
-valor de cada beneficiário (mensalidade, coparticipação e outros valores, como
-pró-rata e taxas) e o sistema casa cada linha com quem está no plano, pela
-carteirinha, pelo CPF ou pelo nome.
+Em **Fatura da operadora** (ou pelo link na conferência do mês), escolha o mês
+com as setas e, se houver mais de um contrato, o contrato nos botões ao lado.
 
-A tela compara, beneficiário por beneficiário, o **calculado** com o
-**cobrado**:
+<PassoAPasso>
+  <Passo titulo="Ler a fatura">
+    Em **Arquivo da fatura (PDF, planilha, CSV ou foto; até 4 MB)**, escolha o arquivo e clique em **Ler a fatura**. A leitura usa IA e pode levar um minuto. No fim aparece "Fatura lida: N linhas, M casadas com beneficiários."
+  </Passo>
+  <Passo titulo="Olhar os quadros">
+    Os quadros mostram **Mensalidades calculadas**, **Mensalidades cobradas**, **Coparticipação**, **Outros valores** (taxas, pró-rata, ajustes) e **Total da fatura**. Se o total não fecha com a soma das linhas, o quadro avisa.
+  </Passo>
+  <Passo titulo="Ver as diferenças">
+    Em **Beneficiário por beneficiário**, cada pessoa tem uma situação (veja a tabela abaixo) e a diferença entre o **Calculado** e o **Cobrado**.
+  </Passo>
+  <Passo titulo="Casar o que não casou">
+    Em **Linhas da fatura**, as linhas sem ninguém ficam destacadas. Escolha a pessoa na lista da linha e clique em **Casar**. Para dizer que a linha não é de ninguém do plano, escolha **Ninguém (não é do plano)**.
+  </Passo>
+  <Passo titulo="Incluir quem falta">
+    Se a fatura cobra alguém que ainda não foi incluído no sistema, use o cartão **Incluir no plano quem está na fatura** (veja abaixo).
+  </Passo>
+  <Passo titulo="Lançar a coparticipação">
+    Com coparticipação, confira o total de cada titular no cartão **Coparticipação da fatura** e clique em **Lançar a coparticipação da fatura**.
+  </Passo>
+  <Passo titulo="Marcar como conferida">
+    Em **Conferência da fatura**, explique as diferenças que ficaram na **Observação (opcional)** e clique em **Marcar como conferida**.
+  </Passo>
+</PassoAPasso>
 
-- **Cobrado sem estar no plano**: a operadora cobrou alguém que o sistema não
-  tem no mês (ou a linha não casou com ninguém);
-- **No plano, sem cobrança**: o sistema tem a pessoa, a fatura não;
-- **Valor diferente**: a mensalidade cobrada não é a da tabela e da faixa;
-- **Confere**.
+O sistema casa cada linha com quem está no plano, nesta ordem: **pela
+carteirinha**, **pelo CPF**, **pelo nome**, **pelo primeiro e último nome**.
+Embaixo do nome aparece como casou ("casou pela carteirinha", "casou à mão"…).
+Casamento só pelo nome merece uma olhada.
 
-Em **Linhas da fatura**, a linha que não casou (ou casou errado) se casa à mão.
-Com coparticipação, **Lançar a coparticipação da fatura** grava o total de cada
-titular no mês, para o desconto. Explicadas as diferenças, **Marque como
-conferida**, com uma observação.
+| Situação | O que quer dizer |
+| --- | --- |
+| **Cobrado sem estar no plano** | A operadora cobrou alguém que o sistema não tem no mês, ou a linha não casou com ninguém. |
+| **No plano, sem cobrança** | O sistema tem a pessoa no mês e a fatura não a cobra. |
+| **Valor diferente** | A mensalidade cobrada não é a da tabela e da faixa. |
+| **Confere** | Calculado e cobrado batem. |
+| **Valor da entidade** | Linha de taxa da própria entidade, sem mensalidade. Não entra na conta das diferenças. |
+
+Diferença comum que não é erro: pró-rata de quem entrou ou saiu no meio do mês,
+inclusão ou exclusão que a operadora só processou no mês seguinte, reajuste ou
+mudança de faixa aplicados em mês diferente. Explique na observação.
+
+### Incluir no plano quem está na fatura
+
+Quando há linhas sem ninguém do plano, aparece o cartão **Incluir no plano quem
+está na fatura**. Serve para a carga inicial: em vez de incluir uma pessoa por
+vez no contrato, inclua a partir da fatura. A carteirinha vem da fatura, e a
+linha já fica casada.
+
+- Em cada linha, a lista **Quem é?** mostra os funcionários ativos e os
+  dependentes cadastrados que **ainda não estão no contrato**. Quando há uma
+  única pessoa com o mesmo nome (ou o mesmo primeiro e último nome), ela já vem
+  escolhida e a linha mostra "sugerido pelo nome". Sem isso, "sem sugestão".
+- Escolha o produto (só se houver mais de um) e a data de inclusão (vem com o
+  dia 1º do mês da fatura) e clique em **Incluir**.
+- **Incluir os N sugeridos** inclui de uma vez todas as linhas com sugestão,
+  com o mesmo produto e a mesma data. As linhas sem sugestão ficam para escolher
+  uma a uma.
+
+O titular incluído pela fatura entra como **Funcionário ativo**. Agregados e
+quem não está no cadastro do Pessoal não aparecem na lista: inclua-os pela
+página do contrato.
+
+<Aviso tipo="atencao" titulo="A sugestão é só pelo nome">
+  Antes de **Incluir os N sugeridos**, confira a pessoa escolhida em cada
+  linha. Homônimos acontecem, e quem for incluído por engano passa a ter
+  desconto em folha. Se errar, edite a pessoa no contrato e informe a exclusão,
+  ou apague o registro se a inclusão foi um engano.
+</Aviso>
+
+### Ler de novo, desfazer e apagar
+
+- **Ler de novo**: enquanto a fatura não foi conferida, o botão de leitura
+  muda para **Ler de novo**. Ele substitui a leitura do mês e desfaz as linhas
+  casadas à mão. A tela pergunta antes.
+- **Desfazer a conferência**: na fatura conferida, reabre a fatura para ler de
+  novo ou casar uma linha.
+- **Apagar a leitura**: só antes de conferida. Apaga a leitura do mês, para
+  começar de novo. A tela pergunta antes.
+
+<Aviso tipo="atencao" titulo="Lançar a coparticipação substitui o valor do mês">
+  **Lançar a coparticipação da fatura** grava o total de cada titular no mês e
+  **substitui** o valor já lançado na conferência do mês. Esse valor vai para o
+  desconto em folha. Ao lado de cada titular aparece "já lançado", "lançado hoje
+  R$ …" ou "não lançado", para conferir antes.
+</Aviso>
 
 <Aviso tipo="nota" titulo="O que fica guardado">
-  O arquivo da fatura não é guardado. Ficam o nome, a carteirinha e os valores
-  de cada linha e com quem ela casou. O CPF só serve para casar, e da
+  O arquivo da fatura não é guardado. Ficam o nome do arquivo, a carteirinha e
+  os valores de cada linha e com quem ela casou. O CPF só serve para casar, e da
   coparticipação só entra o valor: o procedimento nunca é lido.
 </Aviso>
 
 ## Avisos, folha e Meu perfil
 
-- **Caixa de entrada**: o item **Plano de saúde para conferir** conta os
-  beneficiários com alerta no mês e os que **mudam de faixa no mês que vem**, e
-  leva à conferência do mês certo.
-- **Movimento da folha**: a seção **Plano de saúde** leva à contabilidade, todo
-  mês, o desconto de cada funcionário titular (mensalidades e coparticipação),
-  com o que mudou e o aviso de dependente que perdeu o direito. Ver
-  [Movimento da folha](/painel/ajuda/pessoal/movimento-folha).
+- **Painel do Pessoal**: avisos do reajuste anual sem tabela nova, dos
+  beneficiários com alerta no mês e dos que mudam de faixa no mês que vem. O
+  cartão **Plano de saúde** mostra quantos avisos há na conferência do mês.
+- **Caixa de entrada**: o item **Plano de saúde para conferir** traz os mesmos
+  avisos e leva à conferência do mês certo.
+- **Movimento da folha**: a seção **Plano de saúde** leva à contabilidade,
+  todo mês, o desconto de cada funcionário titular (mensalidades e
+  coparticipação), com o que mudou e o aviso de dependente que perdeu o
+  direito. Ver [Movimento da folha](/painel/ajuda/pessoal/movimento-folha).
 - **Meu perfil**: quem está no plano vê **Meu plano de saúde**, com os
   beneficiários, a mensalidade de cada um, o que a entidade paga, o desconto no
   contracheque e o que muda no mês que vem.
 
-<Aviso tipo="nota" titulo="Tabela fora da regra da ANS">
-  Ao gravar uma tabela, o sistema confere a Resolução Normativa nº 63 da ANS:
-  a última faixa não pode custar mais de 6 vezes a primeira, e a variação da
-  7ª para a 10ª faixa não pode passar a da 1ª para a 7ª. Se a tabela quebrar
-  uma regra, o aviso aparece e é preciso marcar **Gravar mesmo assim**.
-</Aviso>
+## Erros comuns
+
+- **"O desconto de alguém saiu zerado ou não aparece."** Veja o alerta da
+  pessoa na conferência: quase sempre falta regra de custeio, tabela vigente ou
+  data de nascimento.
+- **"Cadastrei o reajuste e o mês passado mudou."** A **Vigência a partir de**
+  ficou antes do aniversário. Edite a tabela nova e corrija a data.
+- **"Informe o preço das 10 faixas."** Todas as faixas são obrigatórias, mesmo
+  as que hoje não têm ninguém.
+- **"Escolha um dependente do cadastro ou informe nome, grau e nascimento do
+  novo."** No dependente novo, nome, grau e nascimento são obrigatórios.
+- **"Este dependente já está no plano (…)."** A pessoa já tem inclusão aberta no
+  contrato. Para trocar de produto, registre a exclusão e inclua no novo a
+  partir da mesma data.
+- **"Arquivo grande demais: até 4 MB."** Reduza o PDF ou envie a planilha da
+  operadora.
+- **"Não achei linhas de beneficiários na fatura. Confira o arquivo."** O
+  arquivo não é a fatura por beneficiário (por exemplo, só o boleto). Peça à
+  operadora o demonstrativo analítico.
+- **"A fatura não tem coparticipação casada com titulares do mês."** Case
+  primeiro as linhas com coparticipação.
+- **"Não consigo ler de novo a fatura."** Ela está conferida: clique em
+  **Desfazer a conferência** antes.
 
 <VejaTambem
   links={[
     { href: "/painel/ajuda/pessoal/funcionarios", titulo: "Funcionários" },
     { href: "/painel/ajuda/pessoal/movimento-folha", titulo: "Movimento da folha" },
+    { href: "/painel/ajuda/pessoal/contracheques", titulo: "Contracheques" },
   ]}
 />

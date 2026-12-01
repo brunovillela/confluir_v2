@@ -1,260 +1,412 @@
-As **infrações** registram as multas dos veículos e permitem **cobrar o
-infrator**, com baixa no Financeiro e histórico para a prestação de contas.
+As **infrações** registram as multas da frota, avisam o condutor, recebem a
+justificativa dele e decidem quem paga: o sindicato (atividade sindical) ou o
+condutor (desconto em contracheque ou em diárias). Este artigo cobre também os
+**contratos de aluguel** de veículos e as cobranças das locadoras.
 
-<RequerPermissao>Veículos ou Gestão de veículos</RequerPermissao>
+<RequerPermissao>Veículos (o condutor) · Gestão de veículos (registrar, avaliar, gerar ordens e contratos)</RequerPermissao>
 
-## Quem faz o quê
+## Onde fica e quem faz o quê
 
-- **Condutor** (com a permissão Veículos): vê só as próprias infrações, recebe o
-  aviso e apresenta a justificativa.
-- **Gestão de veículos**: vê todas, registra, registra a justificativa em nome do
-  condutor, avalia e gera a ordem de pagamento da multa.
-- **Financeiro**: dá a baixa da cobrança em **Cobranças de multas**.
-  <RequerPermissao>Ordens de pagamento</RequerPermissao>
+Veículos → cartão **Infrações de trânsito** (`/painel/veiculos/infracoes`). Na
+página de cada veículo, o botão **Infrações** lista as multas daquele carro.
 
-## Registrar e cobrar
+| Quem | Permissão em Gestão → Usuários | O que faz |
+|---|---|---|
+| Condutor | **Veículos** | Vê só as próprias infrações, recebe o aviso e apresenta a justificativa. |
+| Gestão da frota | **Gestão de veículos** | Vê todas, registra, registra a justificativa em nome do condutor, indica o condutor ao órgão, avalia e gera a ordem de pagamento da multa. Também é quem abre os **Contratos de aluguel**. |
+| Financeiro | **Ordens de pagamento** | Dá a baixa da cobrança em Financeiro → **Cobranças de multas**. |
+
+<Aviso tipo="atencao" titulo="As permissões &quot;Infrações&quot; e &quot;Contratos de aluguel&quot; sozinhas não bastam">
+  Em Gestão → Usuários existem as caixas **Infrações** e **Contratos de
+  aluguel**, mas registrar infração e abrir contratos exige **Gestão de
+  veículos**. Quem tem só **Infrações** vê o botão **Registrar infração** na
+  página **Infrações** do veículo, mas a página para onde ele leva não mostra o formulário.
+</Aviso>
+
+## A lista de infrações
+
+A gestão vê todas as infrações; o condutor vê só as dele ("Suas infrações —
+apresente a justificativa quando notificado"). A lista mostra as **1.000 mais
+recentes**; acima disso, um aviso diz que as antigas não aparecem. Clique na
+**data** para abrir a infração.
+
+| Coluna | O que mostra |
+|---|---|
+| Data, Veículo, Condutor (só a gestão), Gravidade, Descrição, Valor | Os dados da autuação. |
+| Justificativa | **Pendente** (o condutor ainda não justificou), **Aguardando avaliação**, **Aceita (sindical)** ou **Não sindical**. |
+| Cobrança | **Cobrança pendente**, **Baixada (recebida)**, **Isenta (atividade sindical)** ou "—" (ainda não avaliada). |
+
+## Registrar uma infração
+
+Na lista, abra o bloco **Registrar infração**. Ele só aparece para quem tem
+**Gestão de veículos**. Pela botão **Infrações** da página do veículo, o botão **Registrar
+infração** leva à mesma lista.
+
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Veículo** | Sim | O carro da notificação. Aparece a frota toda, inclusive inativos. |
+| **Condutor infrator** | Sim | Quem dirigia. Na dúvida, veja o **Histórico de uso** do carro naquela data. |
+| **Data da infração** | Sim | A data impressa na notificação. |
+| **Gravidade** | Sim | Leve, Média, Grave ou Gravíssima. |
+| **Órgão autuador** | Sim | DER-RJ, DETRAN, PRF… |
+| **Nº do auto** | Não | O número do auto de infração. Ele vai na descrição da ordem de pagamento. |
+| **Descrição da infração** | Sim | O texto da notificação. |
+| **Local** | Não | Rodovia, km, cidade/UF. |
+| **Valor da multa (R$)** | Não, mas… | Sem ele não dá para gerar a ordem de pagamento nem cobrar sem digitar o valor. Use vírgula: 130,00. |
+| **Indicar o condutor ao órgão até** | Sim, ou a caixa abaixo | A data limite da notificação de autuação. |
+| **Não se aplica** | — | Marque quando o condutor foi identificado na abordagem ou a infração é do proprietário. |
+| **Notificação da autuação** | Não | PDF, JPG ou PNG, até 5 MB. |
+| **Enviar cópia do aviso para** | Não | Já vem com a lista padrão. Separe por vírgula; vale só para esta infração. Vazio: só o infrator recebe. Até 10 endereços. |
+
+Clique em **Registrar infração**. A tela abre a página da infração com
+"Registro salvo.".
+
+<Aviso tipo="perigo" titulo="Confira antes de registrar: não há editar nem excluir">
+  A infração registrada **não se edita nem se exclui** pela tela, e o aviso ao
+  condutor (sino e e-mail, com as cópias) sai na hora. Confira veículo,
+  condutor, data e valor com a notificação antes de clicar. Se errar, peça ao
+  suporte do Confluir a correção; não registre uma segunda infração para a
+  mesma multa, porque o condutor seria avisado duas vezes.
+</Aviso>
+
+### O que acontece ao registrar
+
+- O **condutor infrator** recebe o aviso no sino e por **e-mail**, com veículo,
+  data, gravidade, descrição, local, órgão, nº do auto e valor, e o botão para
+  abrir a infração e justificar.
+- Os endereços da **cópia** recebem o mesmo aviso, com o nome do condutor.
+- O **Histórico (auditoria)** anota o registro, se o e-mail do infrator saiu
+  (ou que ele está "sem e-mail cadastrado") e para quem foi a cópia.
+- Com prazo de indicação, o alerta entra no painel de Veículos nos 7 dias
+  antes, e no resumo diário de vencimentos nos 10 dias antes.
+
+### A cópia padrão do aviso
+
+No bloco **Configurar a cópia do aviso**, escreva os e-mails que recebem cópia
+de todo aviso de infração (financeiro, jurídico, coordenação da frota…): até
+10, um por linha ou separados por vírgula. Clique em **Salvar**. A tela
+confirma "Cópia configurada para N endereço(s)." Deixar vazio desliga a cópia:
+"Cópia desligada: só o infrator recebe o aviso."
+
+## A página da infração
+
+No alto: data, gravidade, situação da cobrança, placa, condutor e código. O
+cartão **Autuação** traz os dados da notificação, "Condutor notificado em", a
+situação da indicação e os links **Notificação da autuação**, **Boleto** e
+**Indicação do condutor**. O cartão **Justificativa e cobrança** mostra a
+justificativa, quem avaliou, a forma e o valor cobrados, a baixa e a **Ordem da
+multa** com a situação.
+
+Abaixo vêm os blocos de ação, cada um só quando cabe. Eles aparecem na ordem
+em que se trabalha:
 
 <PassoAPasso>
-  <Passo titulo="Registre a infração">
-    Em Veículos → Infrações, abra **Registrar infração**. São obrigatórios o
-    **Veículo**, o **Condutor infrator**, a **Data da infração**, a **Gravidade**
-    (Leve, Média, Grave ou Gravíssima), o **Órgão autuador** e a **Descrição da
-    infração**. São opcionais o nº do auto, o local, o valor da multa e o arquivo
-    da notificação (PDF, JPG ou PNG). Ao registrar, o condutor é avisado.
-
-    Informe também **Indicar o condutor ao órgão até**: a data limite impressa
-    na notificação de autuação. Se o condutor foi identificado na abordagem, ou
-    a infração é do proprietário, marque **Não se aplica**.
-
-    <Aviso tipo="atencao" titulo="Confira antes de registrar">
-      A infração registrada não se edita nem se exclui, e o aviso ao condutor sai
-      na hora. Confira veículo, condutor e data com a notificação antes de clicar.
-    </Aviso>
-  </Passo>
   <Passo titulo="Indicação do condutor ao órgão">
-    A notificação chega em nome do proprietário; até a data limite, a entidade
-    indica ao órgão quem dirigia — com o formulário de identificação assinado
-    pelo condutor e cópia da CNH. Nos 7 dias antes, o alerta aparece no painel
-    de Veículos e, nos 10 dias antes, no resumo diário de vencimentos; a página
-    da infração mostra quanto falta, e o condutor vê que vão pedir a assinatura
-    dele. Feita a indicação, abra **Indicação do condutor ao órgão** na página
-    da infração, marque **Condutor indicado ao órgão**, a data e, se quiser, o
-    formulário ou o protocolo. Lá também se corrige o prazo.
-
-    <Aviso tipo="perigo" titulo="Perder o prazo custa caro">
-      Sem a indicação no prazo, a pontuação e a multa ficam com a entidade — e,
-      sendo pessoa jurídica, vem a multa por não indicação: uma nova multa, no
-      valor da original multiplicado pelo número de infrações iguais nos últimos
-      12 meses.
-    </Aviso>
+    A notificação chega em nome do proprietário. Até a data limite, a entidade
+    indica ao órgão quem dirigia, com o formulário de identificação assinado
+    pelo condutor e a cópia da CNH. Enquanto está pendente, o alto da página
+    mostra o prazo e quanto falta (em vermelho depois de vencido). Feita a
+    indicação, abra <strong>Indicação do condutor ao órgão</strong>, escolha
+    <strong>Condutor indicado ao órgão</strong>, informe <strong>Indicado
+    em</strong> (não pode ser no futuro) e, se quiser, o <strong>Formulário ou
+    protocolo (opcional)</strong>. Clique em <strong>Salvar</strong>. Use
+    <strong>Não se aplica</strong> quando não há o que indicar, e
+    <strong>Corrigir o prazo</strong> (ou <strong>Informar o prazo</strong>)
+    para mudar a data limite ou reabrir a pendência.
   </Passo>
-  <Passo titulo="Justificativa do condutor">
-    O condutor abre a infração e, em **Apresentar justificativa**, explica as
-    circunstâncias e clica em **Enviar justificativa**. A gestão também pode
-    registrar a justificativa recebida dele.
+  <Passo titulo="Justificativa">
+    O condutor abre a infração e, em <strong>Apresentar justificativa</strong>,
+    descreve as circunstâncias. Se estava em atividade sindical, deve dizer
+    qual. Clique em <strong>Enviar justificativa</strong>. A gestão vê o mesmo
+    bloco como "Registrar a justificativa recebida do condutor" e pode lançá-la
+    em nome dele. O bloco some depois de enviado: a justificativa não se edita.
   </Passo>
-  <Passo titulo="Avaliação da gestão">
-    Com a justificativa apresentada, a gestão decide em **Avaliar justificativa**:
-    **Atividade sindical** (o sindicato assume a multa e não há cobrança) ou **Não
-    sindical** (cobrar do condutor). Na cobrança, escolha a **Forma de cobrança**
-    (**Desconto em contracheque** ou **Desconto em diárias**) e confira o valor,
-    que já vem com o da multa. O condutor é avisado do resultado.
-
-    <Aviso tipo="perigo" titulo="A avaliação já vem marcada a favor do condutor">
-      O formulário abre com **Atividade sindical — o sindicato assume a multa**
-      marcada. Salvar sem trocar isenta o condutor. A avaliação não pede
-      confirmação e **não pode ser refeita**: escolha a opção com atenção antes de
-      clicar em **Salvar avaliação**.
-    </Aviso>
+  <Passo titulo="Avaliação">
+    Com a justificativa apresentada, a gestão abre <strong>Avaliar
+    justificativa</strong> e escolhe:
+    <strong>Atividade sindical — o sindicato assume a multa</strong> (sem
+    cobrança ao condutor) ou <strong>Não sindical — cobrar do condutor</strong>.
+    Na cobrança, escolha a <strong>Forma de cobrança</strong> (Desconto em
+    contracheque ou Desconto em diárias) e confira o <strong>Valor da cobrança
+    (R$)</strong>, que vem com o valor da multa. A
+    <strong>Observação</strong> é opcional e vai para o histórico. Clique em
+    <strong>Salvar avaliação</strong>. O condutor recebe no sino o resultado.
   </Passo>
   <Passo titulo="Ordem de pagamento da multa">
-    Quem paga o órgão autuador é a entidade. Em **Ordem de pagamento da multa**,
-    informe o vencimento e o boleto, se tiver, e clique em **Gerar ordem de
-    pagamento**. A ordem nasce **Em autorização**, na forma Boleto. A infração
-    precisa ter o valor da multa preenchido, e cada uma só gera uma ordem.
+    Quem paga o órgão autuador é a entidade, seja qual for a avaliação. Em
+    <strong>Ordem de pagamento da multa</strong>, informe o
+    <strong>Vencimento do boleto</strong> e anexe o <strong>Boleto
+    (PDF/JPG/PNG)</strong>, se tiver. Clique em <strong>Gerar ordem de
+    pagamento</strong> e confirme. A ordem nasce <strong>Em autorização</strong>,
+    na forma Boleto, e segue a alçada no Financeiro. O bloco some depois de
+    gerada: cada infração tem uma ordem só.
   </Passo>
   <Passo titulo="Baixa da cobrança">
-    A cobrança fica **pendente** até a baixa. A de **contracheque** entra no
-    movimento da folha enquanto pendente, e o Financeiro dá a baixa em Financeiro
-    → **Cobranças de multas**, descrevendo como o valor foi recebido. A de
-    **diárias** é baixada sozinha quando uma diária do infrator é aprovada com o
-    desconto aplicado e o valor cabe nela. A baixa fica no **Histórico (auditoria)** da infração, o que
-    serve à prestação de contas ao **Conselho Fiscal**.
+    Com a avaliação "Não sindical", a cobrança fica <strong>pendente</strong> e a
+    página mostra o aviso com o link para <strong>Cobranças de multas</strong>.
+    A de <strong>contracheque</strong> entra no movimento da folha enquanto
+    pendente, e o Financeiro dá a baixa descrevendo como recebeu. A de
+    <strong>diárias</strong> é baixada sozinha quando uma diária do infrator é
+    aprovada com o desconto e o valor cabe nela. A baixa fica no
+    <strong>Histórico (auditoria)</strong>, que serve à prestação de contas ao
+    Conselho Fiscal.
   </Passo>
 </PassoAPasso>
 
-## O aviso por e-mail
+<Aviso tipo="perigo" titulo="A avaliação já vem marcada a favor do condutor e não se refaz">
+  O formulário abre com **Atividade sindical — o sindicato assume a multa**
+  marcada. Salvar sem trocar isenta o condutor. Não há confirmação, e o bloco
+  **Avaliar justificativa** some depois de salvo: a avaliação **não pode ser
+  refeita** pela tela. Escolha a opção com atenção antes de clicar em **Salvar
+  avaliação**.
+</Aviso>
 
-Toda infração registrada avisa o **condutor infrator** no sino do Confluir e
-por **e-mail**, com os dados da autuação — veículo, data, gravidade,
-descrição, local, órgão autuador, nº do auto e valor — e o botão para abrir a
-infração e apresentar a justificativa.
-
-- **Cópia para outros endereços:** em **Configurar a cópia do aviso**, na
-  página de infrações, informe os e-mails que recebem cópia de todo aviso
-  (financeiro, jurídico, coordenação da frota…), até 10. A cópia leva os
-  mesmos dados e o nome do condutor.
-- **Só nesta infração:** o formulário de registro já vem com a lista padrão
-  no campo **Enviar cópia do aviso para** — tire ou acrescente endereços ali
-  e a mudança vale só para aquele registro.
-- **Quem recebeu:** o histórico da infração anota se o e-mail do infrator saiu
-  (ou se ele não tem e-mail cadastrado) e para quem foi a cópia.
+<Aviso tipo="perigo" titulo="Perder o prazo de indicação custa caro">
+  Sem a indicação no prazo, a pontuação e a multa ficam com a entidade. Sendo
+  pessoa jurídica, vem ainda a multa por não indicação: uma nova multa, no
+  valor da original multiplicado pelo número de infrações iguais nos últimos 12
+  meses.
+</Aviso>
 
 <Print src="veiculos/infracao.png" alt="Registro de uma infração com o veículo, o condutor infrator, o valor e a forma de cobrança." legenda="Infração com cobrança do infrator e baixa no Financeiro." />
 
 <Aviso tipo="nota" titulo="A cobrança segue o infrator, não o veículo">
   A multa é vinculada ao **condutor** que cometeu a infração; é dele o desconto.
-  Por isso o agendamento (quem estava com o veículo) ajuda a identificar o
+  Por isso o histórico de uso (quem estava com o carro) ajuda a identificar o
   responsável.
 </Aviso>
+
+### Infrações antigas, do Bubble
+
+As infrações migradas do sistema anterior aparecem com "Sem eventos registrados
+(infração legada do Bubble)" no histórico. Nelas não aparecem os blocos de
+indicação, avaliação e ordem de pagamento.
 
 ## Contratos de aluguel
 
 <RequerPermissao>Gestão de veículos</RequerPermissao>
 
-Quando a frota inclui veículos alugados, o **contrato de aluguel** registra o
-período (vigência), o fornecedor e as **cobranças**. Em Veículos → Contratos de
-aluguel, a lista filtra por **Vigentes**, **Finalizados** ou **Todos**.
+Quando a frota inclui carros alugados, o **contrato de aluguel** guarda a
+vigência, a locadora, os veículos e as **cobranças**, que viram ordens de
+pagamento no Financeiro. Fica em Veículos → **Contratos de aluguel**
+(`/painel/veiculos/contratos`). A lista filtra por **Vigentes**,
+**Finalizados** ou **Todos** e mostra contrato, locadora, uso, finalidade,
+vigência, mensalidade, número de veículos e situação.
 
-Em **Novo contrato**, são obrigatórios o **Nº do contrato na locadora**, a
-**Locadora** (do cadastro de fornecedores de Aquisição), o **Início da vigência**
-e o **Uso do carro** com a justificativa. Os demais campos são término, valor
-mensal, responsável, departamento, centro de custo, finalidade e o contrato
-assinado (PDF, JPG ou PNG).
+### Cadastrar o contrato
+
+Abra **Novo contrato** e preencha:
+
+| Campo | Obrigatório | Observação |
+|---|---|---|
+| **Nº do contrato na locadora** | Sim | Vai na descrição de todas as ordens. |
+| **Locadora (fornecedor)** | Sim | Busque no cadastro de fornecedores de Aquisição. Se não estiver lá, cadastre primeiro em Aquisição → Fornecedores. |
+| **Início da vigência** | Sim | |
+| **Término da vigência** | Não | Não pode ser antes do início. |
+| **Valor mensal (R$)** | Não | A mensalidade. Define a cobrança que dispensa autorização (veja abaixo). |
+| **Responsável** | Não | Vazio fica quem cadastrou. |
+| **Departamento** | Não | Vai em **todas** as ordens de cobrança do contrato. |
+| **Centro de custo** | Não | Só abre depois de escolher o departamento e lista só os centros dele. Também vai em todas as ordens. |
+| **Finalidade do aluguel** | Não | Ex.: transporte da diretoria. |
+| **Uso do carro** | Sim | **Dedicado** (fica com um condutor) ou **Coletivo** (sem condutor fixo). |
+| **Condutor dedicado** | No uso dedicado | Quem fica com o carro. |
+| **Justificativa da necessidade** | Sim | Ao menos 10 caracteres: o porquê do uso. |
+| **Contrato assinado** | Não | PDF, JPG ou PNG, até 5 MB. |
+
+Clique em **Registrar contrato**.
+
+<Aviso tipo="atencao" titulo="Departamento e centro de custo vão para todas as cobranças">
+  Embora não sejam obrigatórios no cadastro, os dois são copiados para cada
+  ordem de pagamento gerada pelo contrato. Preencha-os já no cadastro para não
+  ter de reclassificar ordem por ordem no Financeiro.
+</Aviso>
+
+**Dedicado × coletivo.** O carro **dedicado** não é oferecido a quem pede carro
+na recepção nem aparece como disponível no Telegram; o checklist e o km são
+pedidos ao condutor pelo Telegram (veja
+[Checklist da frota](/painel/ajuda/veiculos/checklist)). Para passar o carro a
+outra pessoa, use **Trocar condutor** no contrato: pede o **Novo condutor** e o
+**Motivo**, e fica no histórico. O carro **coletivo** entra na escala da
+recepção e aparece na página de Veículos em *Locados — uso coletivo*; os
+dedicados ficam em *Locados — uso dedicado*.
+
+Os contratos antigos, do Bubble, aparecem com uso "não informado". Contrato
+vigente sem uso gera aviso na lista ("Até definir, o carro é oferecido na
+recepção como coletivo") e mostra **Definir** na coluna Uso, que já abre o
+**Editar**.
+
+### Os botões do contrato
+
+- **Editar** corrige número, locadora, vigência, valor mensal, responsável,
+  departamento, centro de custo, finalidade, uso e o arquivo assinado. Pede o
+  **Motivo da alteração**. Sem mudança, a tela recusa: "Nada foi alterado."
+- **Prorrogar** (só no vigente) pede o **Novo término** (depois do atual), o
+  **Novo valor mensal (R$)** se mudou, o **Aditivo assinado (PDF/JPG/PNG)** e uma
+  **Observação**. As cobranças do novo período passam a caber na vigência.
+- **Finalizar contrato** pede confirmação. Os veículos ficam registrados no
+  contrato, com o período em que estiveram, e livres para outro contrato. O
+  formulário de cobrança some.
+- **Reabrir contrato** (no finalizado) pede o motivo e volta o contrato a
+  vigente com os mesmos veículos, menos os que já foram para outro contrato.
+
+Edições, prorrogações e trocas ficam no **Histórico do contrato**, com quem fez,
+quando, o antes e o depois e o link do aditivo.
+
+### Veículos do contrato e franquia
+
+No cartão **Veículos do contrato**, escolha o carro em **Vincular veículo…**,
+informe, se houver, a **Franquia km/mês** e clique em **Vincular**. Um carro que
+estava em outro contrato aparece com "(sai do outro contrato)" e sai de lá. O botão da linha com a dica "Desvincular do contrato" tira o carro, com confirmação. Contrato finalizado não aceita
+vínculo: "O contrato está finalizado — reabra antes de vincular."
+
+A lista de contratos avisa quando "Há contrato vigente sem veículo vinculado
+agora". Vincule por qualquer um dos dois caminhos: **Vincular**, na página do
+contrato, ou a ficha do veículo.
+
+Com a franquia, a linha do carro mostra o km do mês até hoje e a projeção para
+o mês inteiro: em amarelo quando vai passar, em vermelho quando já passou
+(passe o mouse para ver os três meses anteriores). O mesmo aviso aparece nos
+**Alertas** do painel de Veículos. O km vem das leituras do hodômetro: saídas e
+devoluções, abastecimentos e checklists.
+
+### Gerar uma cobrança
+
+Cada fatura da locadora vira uma cobrança, no cartão **Mensalidade contratada**
+(só no contrato vigente).
+
+<PassoAPasso>
+  <Passo titulo="Escolha o que está sendo cobrado">
+    Em <strong>O que está sendo cobrado</strong>: <strong>Locação</strong>
+    (mensalidade ou diárias), <strong>TAG</strong> (pedágio e estacionamento),
+    <strong>Infração</strong> (multa que chega pela locadora),
+    <strong>Seguro</strong> ou <strong>Outras taxas</strong> (avaria, reparo,
+    taxa administrativa). Trocar a categoria limpa o que foi sugerido.
+  </Passo>
+  <Passo titulo="Anexe a fatura">
+    Em <strong>Fatura da locadora (PDF ou foto) — a IA preenche o resto</strong>,
+    envie o arquivo. A IA lê o período cobrado, o valor, o vencimento e a linha
+    digitável, e avisa o que não bate com o contrato (CNPJ de outra locadora,
+    período fora da vigência, placa que não é do contrato). Em <strong>Boleto em
+    PDF, se houver</strong>, anexe o boleto: a IA lê a linha digitável dele.
+  </Passo>
+  <Passo titulo="Confira os campos">
+    <strong>Período cobrado — de *</strong> e <strong>até *</strong>,
+    <strong>Valor (R$) *</strong>, <strong>Vencimento</strong> e <strong>Linha
+    digitável do boleto</strong>. Com boleto ou linha digitável, a forma de
+    pagamento vira Boleto e a ordem fica pronta para a remessa bancária.
+  </Passo>
+  <Passo titulo="Gere">
+    Clique em <strong>Gerar cobrança</strong>. A ordem aparece em
+    <strong>Ordens de pagamento do contrato</strong>.
+  </Passo>
+</PassoAPasso>
+
+**A sugestão.** Na Locação, o formulário já abre com a próxima cobrança: o
+período começa no dia seguinte à última cobrança (sem nenhuma, no início da
+vigência) e vai até a véspera do mesmo dia do mês seguinte, parando no término.
+O valor é a mensalidade; com período mais curto que o mês, vem o
+**proporcional** aos dias, e a tela mostra a conta. O vencimento repete a
+distância que a última cobrança teve entre o fim do período e o vencimento. A
+fatura lida pela IA substitui esses campos. Dias sem cobrança mais antigos não
+entram na sugestão: aparecem no aviso de dias sem cobrança.
+
+<Aviso tipo="atencao" titulo="Quando a cobrança dispensa autorização">
+  A cobrança de **Locação** de um **mês cheio** (de 28 a 31 dias) no **valor
+  exato** do "Valor mensal" do contrato nasce **A pagar**, com a autorização
+  dispensada ("parcela ordinária de valor fixo prevista no contrato, aprovado
+  na assinatura"). Ela vai direto para pagamento, sem passar pela alçada.
+  Valor diferente, período quebrado ou as categorias TAG, Infração, Seguro e
+  Outras taxas nascem **Em autorização**. Confira valor e período antes de
+  gerar.
+</Aviso>
+
+**Multa que chega pela locadora.** Com a categoria **Infração**, marque
+**Registrar também a infração** e informe veículo, data, gravidade, órgão,
+descrição e o prazo de indicação (ou "Não se aplica (a locadora já indicou, ou
+a multa é do proprietário)"). O **Condutor** vem sozinho ("Quem estava com o
+carro no dia", pelo histórico de uso, ou o condutor dedicado). Sem saída
+registrada no dia, escolha-o na lista. A infração nasce ligada à ordem da
+cobrança (sem gerar outra ordem para a mesma multa), o condutor é avisado e a
+tela abre na infração.
+
+### Corrigir, anexar e excluir cobranças
+
+Na tabela **Ordens de pagamento do contrato** (código, categoria, período,
+descrição, valor, vencimento, situação e documentos):
+
+- **Documentos** abre a fatura e o boleto. O **clipe** anexa ou troca os dois
+  enquanto a ordem não foi paga nem entrou em processamento. O arquivo anterior
+  fica no histórico da ordem.
+- O **lápis** muda descrição, valor e vencimento, com motivo. Ordem já
+  autorizada ("A pagar") pode mudar, mas trocar o valor a devolve para
+  autorização: "Ordem alterada. Como o valor mudou, ela voltou para
+  autorização."
+- A **lixeira** exclui a cobrança enquanto ela não foi paga nem entrou em
+  processamento.
+- Ordem paga ou em processamento bancário não muda aqui: ajuste pelo
+  Financeiro. O código da ordem abre a ordem no Financeiro.
+
+### O resumo e os alertas
+
+Logo abaixo do cabeçalho, o **resumo** mostra o cobrado, o pago, o em aberto e
+o previsto pela vigência (valor mensal × dias ÷ 30), além de **Cobrado por
+categoria** e dos **dias da vigência sem cobrança** até hoje. Só a Locação conta
+para os dias sem cobrança. O histórico do Bubble já veio classificado.
 
 Os **Alertas** do painel de Veículos avisam, para cada contrato vigente:
 
-- que ele termina nos próximos 30 dias — o link já abre o **Prorrogar**;
-- que ele **já terminou** e não foi prorrogado nem finalizado (em destaque);
-- trecho da vigência **sem cobrança há mais de 30 dias** — a fatura chegou?
-  (em destaque);
-- cobranças ainda não pagas **sem a fatura** anexada.
-
-Todo contrato novo diz o **uso** do carro, com a **justificativa** da
-necessidade (ao menos 10 caracteres):
-
-- **Dedicado** — o carro fica com um condutor (escolhido no contrato). Ele não
-  é oferecido a quem pede carro na recepção, nem aparece como disponível no
-  Telegram. Para passar o carro a outra pessoa, use **Trocar condutor** no
-  contrato: pede o motivo e fica no histórico. Como não passa pela recepção, o
-  **checklist e o km** são pedidos ao condutor pelo Telegram (ver
-  [Checklist da frota](/painel/ajuda/veiculos/checklist)).
-- **Coletivo** — sem condutor fixo. O carro entra na escala da recepção como os
-  da frota, e aparece na página de Veículos em lista própria, *Locados — uso
-  coletivo*. Os dedicados ficam em *Locados — uso dedicado*.
-
-Os contratos antigos, que vieram do Bubble, aparecem com uso "não informado".
-Se um contrato **vigente** fica sem uso (reaberto, por exemplo), os Alertas do
-painel avisam e a lista de contratos mostra **Definir** na coluna Uso: o link
-já abre o Editar. Até definir, o carro é oferecido na recepção como coletivo.
-
-No alto do contrato ficam três botões:
-
-- **Editar** corrige os dados do contrato (número, locadora, vigência, valor
-  mensal, responsável, departamento, centro de custo, finalidade e o arquivo
-  assinado). Pede o motivo.
-- **Prorrogar** estende a vigência de um contrato vigente: novo término, novo
-  valor mensal (se mudou) e o aditivo assinado. Use quando a locação passa do
-  prazo — as cobranças dos dias extras passam a caber na vigência.
-- **Finalizar** encerra o contrato. Os veículos **ficam registrados nele**,
-  com o período em que estiveram (o cartão "Veículos do contrato" mostra de
-  quando a quando), e ficam livres para ir a outro contrato. Finalizou por
-  engano? **Reabrir contrato**, com motivo, volta-o a vigente com os mesmos
-  veículos — menos os que já foram para outro contrato.
-
-Os **veículos do contrato** se vinculam e desvinculam no cartão "Veículos
-vinculados": escolha o veículo e clique em Vincular. Um veículo que estava em
-outro contrato sai de lá.
-
-**Franquia de km.** Ao vincular, informe a **franquia de km por mês** do carro
-(o que passa dela a locadora cobra à parte); ela também se altera na linha do
-veículo. Com a franquia, a linha mostra o km do mês até hoje e a projeção para
-o mês inteiro, no ritmo atual — em amarelo quando vai passar, em vermelho
-quando já passou (passe o mouse para ver os três meses anteriores). O mesmo
-aviso aparece nos **Alertas** do painel de Veículos. O km vem das leituras do
-hodômetro: saídas e devoluções, abastecimentos e checklists — no carro de uso
-dedicado, o checklist pelo Telegram.
-Logo abaixo, o **resumo** mostra quanto foi cobrado, pago e está em aberto, e
-o previsto pela vigência (valor mensal × dias ÷ 30). Mostra também os **dias
-da vigência sem cobrança** até hoje: um trecho que terminou há mais de 30
-dias aparece em destaque — é fatura que provavelmente já devia ter chegado.
-
-Edições e prorrogações ficam no **Histórico do contrato**, com quem fez,
-quando, o antes e o depois e o link do aditivo.
-
-Cada cobrança tem uma **categoria**: *Locação* (mensalidade ou diárias),
-*TAG* (pedágio e estacionamento automáticos), *Infração* (multa de trânsito),
-*Seguro* ou *Outras taxas* (avaria, reparo, taxa administrativa). Só a Locação
-conta para os "dias sem cobrança" e se compara com o valor mensal; as outras
-aparecem à parte no resumo do contrato ("Cobrado por categoria"). O histórico
-que veio do Bubble já está classificado pelo tipo que a ordem tinha lá.
-
-**Multa que chega pela locadora.** Ao gerar a cobrança com a categoria
-*Infração*, o formulário oferece **Registrar também a infração**: informe o
-veículo, a data, a gravidade, o órgão, a descrição e o prazo de indicação (ou
-que não se aplica). O condutor vem sozinho — quem estava com o carro naquele
-dia, pelo histórico de uso, ou o condutor dedicado do contrato; sem saída
-registrada no dia, escolha-o na lista. A infração nasce ligada à ordem da
-cobrança (sem gerar outra para a mesma multa), o condutor é avisado para
-justificar e a tela abre na infração.
-Cada fatura da locadora vira uma cobrança. Comece pela **fatura** (PDF ou
-foto): a IA lê o arquivo e preenche o **período cobrado** (de/até), o valor, o
-vencimento e a linha digitável do boleto. Confira antes de gerar — a IA avisa
-o que não bate com o contrato (CNPJ de outra locadora, período fora da
-vigência, placa que não é do contrato). Anexando o boleto, ela lê também a
-linha digitável dele. Com boleto ou linha digitável, a forma de pagamento vira
-Boleto e a ordem já segue pronta para a remessa bancária. O
-período não precisa ser o mês — uma locação de alguns dias e a prorrogação no
-mesmo mês saem em cobranças separadas. O vencimento pode cair depois do
-término do contrato. O boleto vai em PDF.
-
-O formulário já abre com a **próxima cobrança de locação sugerida**: o período
-começa no dia seguinte à última cobrança (sem nenhuma, no início da vigência) e
-vai por um mês — até a véspera do mesmo dia do mês seguinte —, parando no
-término da vigência. O valor é a mensalidade; quando o período sai mais curto
-que o mês, vem o **proporcional** aos dias, e a tela diz a conta. O vencimento
-repete a distância que a última cobrança teve entre o fim do período e o
-vencimento. É só ponto de partida: a fatura lida pela IA substitui os campos,
-e trocar a categoria para TAG, infração ou taxas limpa o que foi sugerido.
-Dias sem cobrança mais antigos não entram na sugestão — eles aparecem no aviso
-de dias sem cobrança, logo acima.
-Na tabela de cobranças, a coluna **Documentos** abre a fatura e o boleto de cada
-ordem. Se a fatura chegou depois, ou o arquivo veio errado, use o **clipe** da
-linha para anexar ou trocar — enquanto a ordem não foi paga nem entrou em
-processamento. O arquivo anterior fica no histórico da ordem.
-
-Para corrigir uma cobrança já lançada, use o **lápis** na linha da ordem, na
-própria tela do contrato: muda descrição, valor e vencimento, com motivo (o
-antes e o depois ficam no histórico). As travas são as mesmas dos contratos de
-Compras:
-
-- ordem **paga** ou **em processamento** bancário não muda — ajuste só pelo
-  Financeiro;
-- ordem já **autorizada** ("A pagar") pode mudar, mas trocar o valor a devolve
-  para autorização;
-- a lixeira exclui a cobrança enquanto ela não foi paga nem entrou em
-  processamento.
-
-O código da ordem abre a ordem no Financeiro.
+- término nos próximos 30 dias (o link já abre o **Prorrogar**);
+- contrato que **já terminou** e não foi prorrogado nem finalizado;
+- trecho da vigência **sem cobrança há mais de 30 dias** (a fatura chegou?);
+- cobranças não pagas **sem a fatura** anexada.
 
 ## Erros comuns
 
+- **"Registrei a infração errada."** Não há editar nem excluir. Peça a correção
+  ao suporte do Confluir e avise o condutor; não registre outra igual.
+- **"Avaliei como sindical por engano."** A avaliação não se refaz pela tela.
+  Peça a correção ao suporte, com o código da infração.
 - **"O condutor diz que não recebeu o e-mail."** Veja o histórico da infração:
-  se aparecer "sem e-mail cadastrado", atualize o e-mail em Meu perfil (dele)
-  ou no cadastro de usuários. O aviso no sino chega de qualquer forma.
-
-- **"Registrei a multa mas não há cobrança."** A cobrança só nasce na **avaliação**,
-  depois da justificativa, e só quando ela é **Não sindical**. Confira a coluna
-  **Justificativa** na lista: *Pendente*, *Aguardando avaliação*, *Aceita
-  (sindical)* ou *Não sindical*.
-- **"Não aparece Gerar ordem de pagamento."** A área é só da gestão e some depois
-  que a ordem é gerada. Sem o valor da multa, o sistema recusa.
+  se aparecer "sem e-mail cadastrado", atualize o e-mail no cadastro dele. O
+  aviso no sino chega de qualquer forma.
+- **"Informe até quando o condutor precisa ser indicado ao órgão (está na
+  notificação de autuação) — ou marque que não se aplica."** Preencha **Indicar
+  o condutor ao órgão até** ou marque **Não se aplica**.
+- **"E-mail inválido na cópia do aviso: …"** Corrija ou apague o endereço
+  citado.
+- **"Registrei a multa mas não há cobrança."** A cobrança só nasce na
+  **avaliação**, depois da justificativa, e só quando ela é **Não sindical**.
+- **"Informe o valor da cobrança (a infração não tem custo registrado)."** A
+  infração foi registrada sem valor: digite o valor na avaliação.
+- **"Registre o valor da multa antes de gerar a ordem."** A infração não tem
+  valor, e ele não se edita. Peça a correção ao suporte.
+- **"Não aparece Gerar ordem de pagamento."** O bloco é só da gestão, não existe
+  nas infrações do Bubble e some depois que a ordem é gerada ("Esta infração já
+  tem ordem de pagamento.").
 - **"O desconto em diárias não saiu."** A cobrança só é abatida quando cabe no
   valor da diária aprovada. Se não couber, fica pendente.
-- **"A baixa não aparece para o Conselho Fiscal."** Confira no **Histórico
-  (auditoria)** da infração se houve a baixa, não apenas o registro.
-- **"O contrato de aluguel venceu sem aviso."** O alerta cobre os próximos **30
-  dias** — contratos com término mais distante ainda não aparecem no painel.
+- **"Já existe ordem deste contrato para o período …"** ou **"Este período
+  encosta numa cobrança que já existe (…) — o mesmo dia não pode ser cobrado
+  duas vezes. Ajuste as datas."** Locação, TAG e Seguro não podem se sobrepor
+  na mesma categoria. Infração e Outras taxas podem repetir o período, mas não
+  com a mesma descrição. Ordens canceladas ou estornadas não contam.
+- **"O contrato está finalizado."** Reabra o contrato para cobrar ou vincular.
+- **"O contrato não tem fornecedor definido."** Contrato antigo sem locadora:
+  use **Editar** e escolha a **Locadora (fornecedor)**.
+- **"Escolha o departamento antes do centro de custo."** ou **"O centro de
+  custo escolhido não é do departamento informado."** Escolha o departamento e
+  depois um centro dele.
+- **"Justifique a necessidade do carro (o porquê do uso dedicado ou
+  coletivo)."** A justificativa precisa de ao menos 10 caracteres.
+- **"Infração: ninguém registrou saída com este carro em … Escolha o
+  condutor — ou desmarque "registrar também a infração"."** Escolha o condutor
+  na lista.
+- **"A cobrança foi gerada, mas a infração não foi registrada: …"** A ordem
+  ficou; registre a infração em Veículos → Infrações.
+- **"Esta cobrança acabou de ser gerada (clique duplo ou outra pessoa ao mesmo
+  tempo) — ela já está na lista."** Nada a fazer: a cobrança já existe.
+- **"O contrato de aluguel venceu sem aviso."** O alerta cobre os próximos 30
+  dias; depois do término, o aviso de contrato vencido aparece em destaque.
 
 <VejaTambem
   links={[
@@ -264,9 +416,14 @@ O código da ordem abre a ordem no Financeiro.
       descricao: "O uso e o condutor que geraram a multa",
     },
     {
+      titulo: "Condutores",
+      href: "/painel/ajuda/veiculos/condutores",
+      descricao: "As infrações de cada motorista",
+    },
+    {
       titulo: "Ordens de pagamento",
       href: "/painel/ajuda/financeiro/ordens",
-      descricao: "Onde a baixa no Financeiro é registrada",
+      descricao: "Onde a ordem da multa e as cobranças da locadora são pagas",
     },
   ]}
 />

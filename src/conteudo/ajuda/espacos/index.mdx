@@ -5,15 +5,28 @@ análise e o termo têm artigos próprios.
 
 <RequerPermissao>Cessão — cadastrar espaço e agenda</RequerPermissao>
 
-Quem tem só a permissão **Cessão de espaços** consulta os espaços e os pedidos e pode
-registrar um pedido, mas não altera o cadastro.
+## Onde fica e quem faz o quê
+
+Abra **Cessão de espaços** no menu lateral. A página lista os espaços com
+**Espaço**, **Sede**, **Lotação**, **Ambientes**, **Agenda**, **Quem pode
+solicitar** e **Visita técnica**. Espaço desligado aparece apagado, com o selo
+**Indisponível**. No alto ficam os botões **Pedidos de uso**, **Termo** e **Novo
+espaço**.
+
+As três permissões ficam em Gestão → Usuários, na área **Cessão de espaços**:
+
+| Permissão | O que libera |
+|---|---|
+| **Cessão de espaços** | ver os espaços e a fila de pedidos, abrir um pedido e **Registrar pedido** que chegou por telefone, balcão etc. Não altera o cadastro nem opera a esteira. |
+| **Cessão — cadastrar espaço e agenda** | tudo acima, mais cadastrar e editar espaços, faixas de horário, bloqueios e regras de segurança, editar o modelo do **Termo** e operar a esteira do pedido (assumir, visita, custeio, termo, confirmar, recusar, cancelar). |
+| **Cessão — autorizar (avaliação política)** | o botão **Autorizar** / **Negar** no pedido. Sozinha, **não abre** a fila nem o pedido: quem autoriza precisa também de **Cessão de espaços**. |
 
 ## Espaço não é o mesmo que ambiente
 
-Os ambientes da entidade já estão cadastrados em **Patrimônio › Recintos**:
-auditório, pátio, teatro, cozinha, hall. O **espaço cedível** é outra coisa —
-é o que a pessoa pede, e quase nunca é um ambiente só. Quem pega o teatro leva
-junto o hall e a sala de projeção; a área gourmet vem com a cozinha.
+Os ambientes da entidade já estão cadastrados em **Patrimônio → Recintos**:
+auditório, pátio, teatro, cozinha, hall. O **espaço cedível** é outra coisa: é o
+que a pessoa pede, e quase nunca é um ambiente só. Quem pega o teatro leva junto
+o hall e a sala de projeção; a área gourmet vem com a cozinha.
 
 <PassoAPasso>
   <Passo titulo="Um espaço, vários ambientes">
@@ -23,148 +36,242 @@ junto o hall e a sala de projeção; a área gourmet vem com a cozinha.
   <Passo titulo="Um ambiente, vários espaços">
     O mesmo teatro pode ser oferecido como &quot;Teatro — plateia&quot; e
     &quot;Teatro — mesas&quot;, com lotações diferentes. São dois espaços que
-    dividem o mesmo ambiente, e a página avisa quais vão conflitar.
+    dividem o mesmo ambiente, e a página de cada um avisa quais vão conflitar.
   </Passo>
 </PassoAPasso>
 
 <Aviso tipo="nota" titulo="A lotação é do espaço">
   Teatro + hall não comporta a soma das partes, e a mesma sala muda de lotação
-  conforme o arranjo — plateia, mesas ou de pé. Por isso a lotação é informada
-  no espaço, e não herdada do ambiente. É ela que vai definir quantos bombeiros
-  civis e seguranças a cessão exige.
+  conforme o arranjo (plateia, mesas ou de pé). Por isso a lotação é informada
+  no espaço, e não herdada do ambiente. Ela limita o público que se pode pedir.
 </Aviso>
 
-## Quando um ambiente não pode ser escolhido
-
-Só entram no espaço os ambientes com o cadastro completo: **nome, sede e
-descrição física**. Os incompletos aparecem numa lista à parte, apagados,
-dizendo o que falta e com o atalho para completar em Patrimônio.
-
-<Aviso tipo="nota" titulo="Por que não some da lista">
-  Esconder faria você procurar o Teatro, não achar e abrir um chamado. Ele
-  aparece — com o motivo à vista.
-</Aviso>
-
-## Os dados do espaço
-
-**Nome** e **Sede** são obrigatórios. A **Lotação (pessoas)** é a deste arranjo, e a
-**Descrição** aparece na página pública. A opção **Disponível para cessão** controla
-se o espaço tem página pública e pode receber pedidos.
-
-## As regras da cessão
-
-Cada espaço decide o que exige, e isso comanda a esteira da solicitação:
+## Cadastrar um espaço
 
 <PassoAPasso>
-  <Passo titulo="Quem pode solicitar">
-    **Qualquer pessoa**, **público interno** (funcionários e diretores) ou
-    **somente filiados**.
+  <Passo titulo="Abra o formulário">
+    Em **Cessão de espaços**, clique em **Novo espaço**.
   </Passo>
-  <Passo titulo="Visita técnica">
-    **Obrigatória**, **facultativa** ou **dispensada**. O responsável vem
-    sugerido do ambiente principal, e pode ser trocado por qualquer funcionário
-    ou diretor — inclusive em cada cessão.
+  <Passo titulo="Cartão O espaço">
+    **Nome**, **Sede**, **Lotação (pessoas)** e **Descrição**. Veja a tabela
+    abaixo.
   </Passo>
-  <Passo titulo="Termo e autorização">
-    Se o espaço exige **termo de cessão** e se passa por **autorização**
-    (a avaliação política) antes de confirmar.
+  <Passo titulo="Cartão Ambientes que o espaço ocupa">
+    Marque os ambientes. Com mais de um marcado, aparece **Ambiente principal**:
+    ele dá nome ao conjunto e é dele que sai a sugestão de responsável pela
+    visita.
   </Passo>
-  <Passo titulo="Agenda no link público">
-    Ligada, quem acessa o link do espaço vê a ocupação. Desligue quando a
-    agenda daquele espaço não deve ficar à vista.
+  <Passo titulo="Cartão Regras da cessão">
+    Quem pode solicitar, visita técnica, responsável e os quatro marcadores.
+    Veja a seção **As regras da cessão**, abaixo.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Cadastrar espaço**. A página do espaço abre com o aviso "Espaço
+    cadastrado. Agora defina os dias e horários em que ele pode ser cedido."
+    Sem faixa de horário ninguém consegue pedir.
   </Passo>
 </PassoAPasso>
 
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Nome** | sim | Nome que o solicitante vai ver. Ex.: "Auditório — plateia". Não pode repetir o de outro espaço. O endereço do link público sai do nome dado no cadastro e não muda se o nome for trocado depois. |
+| **Sede** | sim | A sede onde fica o espaço, da lista de sedes da entidade. |
+| **Lotação (pessoas)** | não | Lotação neste arranjo. Número maior que zero. O pedido não aceita público acima dela. |
+| **Descrição** | não | O que o espaço tem: palco, som, ar-condicionado, acesso, estacionamento. Aparece na página pública. |
+
+Para mudar depois, abra o espaço e clique em **Editar**; ao final, **Salvar
+espaço**. **Cancelar** volta sem gravar.
+
+### Quando um ambiente não pode ser escolhido
+
+Só entram no espaço os ambientes com o cadastro completo: **nome, sede e
+descrição física**. Os incompletos aparecem numa lista à parte, que abre ao
+clicar em "N ambientes ainda não podem ser usados", com o que falta ("falta
+descrição", "faltam sede e descrição") e o atalho **completar cadastro**, que
+leva ao recinto em Patrimônio. Complete lá e volte.
+
+Dá para cadastrar o espaço sem ambiente nenhum, mas aí o sistema não detecta
+choque com outro espaço do mesmo lugar. A página do espaço avisa isso no cartão
+**Ambientes**.
+
+## As regras da cessão
+
+Cada espaço decide o que exige, e isso comanda a esteira do pedido:
+
+| Campo | Opções | Efeito |
+|---|---|---|
+| **Quem pode solicitar** | **Qualquer pessoa**; **Público interno (funcionários e diretores)**; **Somente filiados** | Qualquer pessoa preenche direto no link. Público interno precisa estar logado no sistema. Somente filiados pede o CPF e só deixa passar filiação ativa. |
+| **Visita técnica** | **Obrigatória**; **Facultativa**; **Dispensada** | Obrigatória trava a confirmação até a visita ser registrada. Facultativa pode ser feita ou dispensada. Dispensada não abre o passo. |
+| **Responsável pela visita técnica** | um funcionário ou diretor, ou **Definir na hora da cessão** | Vem sugerido pelo responsável do ambiente principal. Cada pedido pode trocar. |
+| **Exige termo de cessão** | marcado por padrão | Abre no pedido o cartão do termo e a assinatura eletrônica. |
+| **Exige autorização** | marcado por padrão | Abre no pedido o passo de avaliação política, que trava a confirmação. |
+| **Mostrar a agenda no link público** | marcado por padrão | Mostra no link os próximos 21 dias com o que já está ocupado riscado. |
+| **Disponível para cessão** | marcado por padrão | Desmarcado, o link público responde "página não encontrada" e o espaço sai de circulação sem apagar o cadastro. |
+
+Mudar as regras vale para os pedidos **novos**. As exigências de segurança de
+um pedido já feito ficam congeladas nele.
+
 ## A agenda: faixas por dia da semana
 
-Cada faixa diz um dia, um horário e a **forma de cessão**:
+O cartão **Quando pode ser cedido** guarda as faixas de horário. Cada faixa diz
+um dia, um horário e a **forma de cessão**.
 
-- **Horário livre** — quem solicita escolhe início e fim dentro da faixa.
-- **Blocos fixos** — a faixa é dividida em blocos de duração igual (dois blocos
-  de 2 h entre 8 h e 12 h, por exemplo), e a pessoa escolhe um bloco.
+<PassoAPasso>
+  <Passo titulo="Escolha os dias">
+    Em **Dias da semana**, marque um ou mais. Marcando terça e quinta, nascem
+    duas faixas iguais.
+  </Passo>
+  <Passo titulo="Informe o horário">
+    **Das** e **Até** (hora e minuto). O término tem de ser depois do início.
+  </Passo>
+  <Passo titulo="Escolha a forma de cessão">
+    **Horário livre**: quem pede escolhe início e fim dentro da faixa.
+    **Blocos de horário fixos**: a faixa é dividida em blocos de duração igual, e
+    a pessoa escolhe um bloco. Nesse caso preencha **Bloco (min)**, no mínimo 15
+    (por exemplo, 120 para dois blocos de 2 h entre 8 h e 12 h).
+  </Passo>
+  <Passo titulo="Dê um nome, se quiser, e adicione">
+    **Nome da faixa** é opcional ("Manhã", "Noite"). Clique em **Adicionar
+    faixa**.
+  </Passo>
+</PassoAPasso>
 
-Dá para marcar vários dias de uma vez: marcando terça e quinta, nascem duas
-faixas iguais. Terça de manhã pode ser por bloco e terça à noite livre — são
-duas faixas.
+Faixas não se editam. Para mudar uma, clique na lixeira (**Excluir faixa**) e
+cadastre de novo. A exclusão é imediata, sem pedir confirmação.
 
 <Aviso tipo="nota" titulo="Horário livre não se sobrepõe">
   Em **horário livre** quem pede já escolhe o intervalo, então &quot;sábado
   inteiro, das 9 h às 22 h&quot; já cobre &quot;sábado à tarde&quot;. Por isso
-  uma faixa de horário livre **não pode cruzar outra faixa do mesmo dia** — o
+  uma faixa de horário livre **não pode cruzar outra faixa do mesmo dia**: o
   sistema recusa e diz com qual ela conflita. Encostar pode: 8 h às 13 h e 13 h
   às 18 h convivem.
 
   Turnos fixos para escolher (manhã, tarde, noite) se cadastram como **blocos
-  fixos**; entre faixas por blocos a sobreposição continua permitida, porque
-  cada uma é um cardápio diferente. Quem impede a dupla-marcação, em qualquer
-  caso, é a **agenda**: ceder um período risca tudo o que se cruza com ele.
+  fixos**; entre faixas por blocos a sobreposição continua permitida. Quem
+  impede a dupla marcação, em qualquer caso, é a **agenda**: um pedido em
+  andamento ou confirmado ocupa o período.
 
-  Faixas antigas que já se cruzavam **não são apagadas**: aparecem com aviso e
-  destaque na página do espaço, para quem cuida dele decidir como juntar.
+  Faixas antigas que já se cruzavam **não são apagadas**: aparecem com fundo
+  amarelo e um aviso no alto do cartão, para quem cuida do espaço manter a
+  mais larga e excluir as que ficam dentro dela.
 </Aviso>
 
 ## O link para divulgar
 
-Cada espaço tem um endereço público próprio, e ele fica no cartão **Link para
-divulgar**, na página do espaço: o endereço inteiro, um botão para copiar e uma
-mensagem pronta para colar no WhatsApp ou responder a quem pergunta.
+Cada espaço tem um endereço público próprio, no cartão **Link para divulgar**, na
+página do espaço:
+
+- **Copiar link** copia o endereço inteiro.
+- **Copiar mensagem** copia um texto pronto para colar no WhatsApp ou responder
+  a quem pergunta.
+- **Abrir** mostra a página como o solicitante vê.
 
 <Aviso tipo="nota" titulo="Enquanto você monta o cadastro">
-  Espaço **indisponível** não tem página pública — o link responde &quot;não
-  encontrado&quot;. É assim que se prepara um espaço com calma antes de
-  divulgar. O cartão avisa quando é esse o caso, e também quando falta horário.
+  Espaço **indisponível** não tem página pública: o link responde &quot;página
+  não encontrada&quot;. Espaço **sem faixa de horário** abre, mas mostra "Este
+  espaço ainda não tem horários definidos para cessão. Procure a entidade." e
+  não tem formulário. O cartão do link avisa quando é um desses casos.
 </Aviso>
 
 <Print src="espacos/detalhe.png" alt="Página de um espaço cedível com os dados, os ambientes vinculados, o aviso de conflito com outro espaço, as faixas de horário por dia da semana e os bloqueios de agenda." legenda="A página do espaço: regras, ambientes, agenda e bloqueios." />
 
 ## Bloqueios de agenda
 
-Um bloqueio tira o espaço de circulação num período — manutenção, agenda
-prioritária ou outro motivo.
-
-<Aviso tipo="nota" titulo="Bloqueio sem data para acabar">
-  Deixe o **término em branco** quando não se sabe quando acaba: a obra que
-  ainda não tem prazo, o espaço reservado para uma pauta em aberto. O bloqueio
-  vale até alguém clicar em **Encerrar** — e fica no histórico, com a data em
-  que terminou.
-</Aviso>
-
-## Bombeiros civis e seguranças
-
-Cada espaço tem suas regras, e elas **somam**: 200 pessoas pedem dois bombeiros
-e bebida alcoólica pede mais um segurança — o evento precisa dos dois.
+Um bloqueio tira o espaço de circulação num período: nenhum pedido novo é
+aceito nesse intervalo, e a agenda pública mostra o horário riscado.
 
 <PassoAPasso>
-  <Passo titulo="Por quantidade de pessoas">
-    Faixas — de 1 a 50, de 51 a 200, a partir de 201 — cada uma com quantos
-    bombeiros e seguranças exige. As faixas **não podem se cruzar**: o sistema
-    recusa cadastrar 30–80 quando já existe 1–50.
+  <Passo titulo="Preencha o período">
+    No cartão **Bloqueios de agenda**: **Começa em** (data e hora, obrigatório) e
+    **Termina em** (opcional).
   </Passo>
-  <Passo titulo="Por condição do evento">
-    Público infantil, idoso ou com mobilidade reduzida, bebida alcoólica e
-    evento de possível estresse emocional (assembleia, debate). Cada uma
-    acrescenta ao que a faixa já pediu.
+  <Passo titulo="Diga o motivo">
+    **Motivo**: **Manutenção**, **Agenda prioritária** ou **Outro**. Em
+    **Descrição**, o detalhe ("troca do piso do palco").
   </Passo>
-  <Passo titulo="Exigência que não é gente">
-    O campo **Outra exigência** entra na conta como texto: ambulância de
-    plantão, rampa, brinquedoteca sinalizada.
+  <Passo titulo="Bloqueie">
+    Clique em **Bloquear período**. O bloqueio aparece com os selos **em vigor**
+    (se já começou) e **prazo indefinido** (se não tem término).
   </Passo>
 </PassoAPasso>
 
+Cada bloqueio aberto tem dois botões:
+
+- **Encerrar** termina o bloqueio agora e o guarda na lista "N bloqueios
+  encerrados", com a data em que terminou. Use quando o bloqueio existiu de
+  verdade.
+- A lixeira (**Excluir bloqueio**) apaga sem deixar rastro e sem pedir
+  confirmação. Use só para bloqueio lançado por engano.
+
+<Aviso tipo="nota" titulo="Bloqueio sem data para acabar">
+  Deixe o **Termina em** em branco quando não se sabe quando acaba: a obra sem
+  prazo, o espaço reservado para uma pauta em aberto. O bloqueio vale até alguém
+  clicar em **Encerrar**.
+</Aviso>
+
+Bloquear não cancela pedidos que já existem no período. Se houver pedido em
+andamento nessas datas, trate-o na fila.
+
+## Bombeiros civis e seguranças
+
+O cartão de exigências guarda as regras de segurança. Elas **somam**: 200
+pessoas pedem dois bombeiros e bebida alcoólica pede mais um segurança; o
+evento precisa dos dois. Sem regra cadastrada, nenhuma exigência é apresentada a
+quem pede.
+
+<PassoAPasso>
+  <Passo titulo="Escolha o que dispara">
+    Em **O que dispara**: **Quantidade de pessoas**, **Público infantil**,
+    **Público idoso**, **Mobilidade reduzida**, **Bebida alcoólica** ou
+    **Possível estresse emocional**.
+  </Passo>
+  <Passo titulo="Para quantidade de pessoas, a faixa">
+    **De (pessoas)** é obrigatório; **Até (pessoas)** vazio quer dizer sem teto.
+    As faixas não podem se cruzar: o sistema recusa 30 a 80 quando já existe 1 a
+    50. Nas condições, esses dois campos ficam desligados.
+  </Passo>
+  <Passo titulo="Diga o que a regra exige">
+    **Bombeiros civis**, **Seguranças** e **Outra exigência** (texto livre:
+    ambulância de plantão, rampa, brinquedoteca sinalizada). Pelo menos um dos
+    três tem de ser preenchido.
+  </Passo>
+  <Passo titulo="Adicione">
+    Clique em **Adicionar regra**. Cada condição só pode ter uma regra.
+  </Passo>
+</PassoAPasso>
+
+As regras também não se editam: exclua pela lixeira (**Excluir regra**, sem
+confirmação) e cadastre de novo. Pedidos já feitos não mudam.
 
 ## Erros comuns
 
-- **&quot;O espaço não aparece para solicitar.&quot;** Confira se ele está
-  **disponível** e se tem ao menos uma **faixa de horário** — sem faixa, não há
-  quando ceder.
-- **&quot;Marquei um ambiente e outro espaço parou de aceitar pedido.&quot;** É
-  o esperado: dois espaços que dividem ambiente não podem ser cedidos ao mesmo
+- **"Já existe um espaço com esse nome."** Os nomes não podem repetir. Use o
+  arranjo para diferenciar ("Teatro — plateia", "Teatro — mesas").
+- **"Escolha a sede."** A **Sede** é obrigatória.
+- **"A lotação tem de ser um número maior que zero."** Deixe vazio ou informe
+  um número positivo.
+- **"O espaço foi criado, mas os ambientes não foram gravados."** Abra **Editar**
+  e marque os ambientes de novo.
+- **"Esta faixa se sobrepõe a …"** Há outra faixa no mesmo dia que se cruza com
+  a nova em horário livre. Exclua ou ajuste a outra antes.
+- **"Essa faixa já existe nesse dia."** A mesma faixa já foi cadastrada.
+- **"Informe a duração do bloco, em minutos."** Em blocos fixos, o campo **Bloco
+  (min)** é obrigatório.
+- **"Escolha ao menos um dia da semana."** Marque um dia em **Dias da semana**.
+- **"Esta faixa se cruza com a de … a … pessoas."** Faixas de público não podem
+  se cruzar. Ajuste os números.
+- **"Já existe uma regra para essa condição."** Exclua a regra atual e cadastre
+  a nova.
+- **"A regra precisa exigir alguma coisa: bombeiro, segurança ou uma
+  observação."** Preencha pelo menos um dos três.
+- **"O espaço não aparece para solicitar."** Confira se ele está **Disponível
+  para cessão** e se tem ao menos uma faixa de horário.
+- **"Marquei um ambiente e outro espaço parou de aceitar pedido."** É o
+  esperado: dois espaços que dividem ambiente não podem ser cedidos ao mesmo
   tempo. A página lista quais são.
-- **&quot;O Teatro não está na lista de ambientes.&quot;** Falta dado no
-  cadastro dele — abra a lista de ambientes bloqueados, veja o que falta e
-  complete em Patrimônio › Recintos.
-- **&quot;Bloqueei por engano.&quot;** Encerrar guarda o histórico; excluir
-  apaga. Use encerrar quando o bloqueio existiu de verdade.
+- **"O Teatro não está na lista de ambientes."** Falta dado no cadastro dele:
+  abra a lista de ambientes que ainda não podem ser usados, veja o que falta e
+  complete em Patrimônio → Recintos.
 
 <VejaTambem
   links={[

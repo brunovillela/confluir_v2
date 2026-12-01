@@ -6,6 +6,12 @@ sem pagamento e as fontes pagadoras que atrasaram a remessa. Abre pelo cartão
 
 <RequerPermissao>Financeiro — somente leitura ou Ordens de pagamento</RequerPermissao>
 
+**Onde fica:** Financeiro → cartão **Financeiro gerencial** (os números e o
+orçamento) e Financeiro → cartão **Exportação contábil** (a planilha para a
+contabilidade e o fechamento do mês). Quem só lê vê tudo; definir orçamento,
+fechar e reabrir meses e salvar o e-mail da contabilidade exigem **Ordens de
+pagamento**.
+
 ## Fluxo projetado
 
 Os cartões e o gráfico somam as ordens abertas (a pagar, processando, em
@@ -22,8 +28,8 @@ aparece logo abaixo dele (*Depois de …: R$ … em … ordens*).
 
 ## Despesa paga nos últimos 12 meses
 
-Tabela por **centro de custo**, **departamento** ou **tipo de ordem**, mês a
-mês, só com ordens pagas e pelo mês do pagamento. Quando a ordem tem rateio,
+Tabela por **centro de custo**, **departamento** ou **tipo de ordem** (os
+botões acima da tabela trocam o agrupamento), mês a mês, só com ordens pagas e pelo mês do pagamento. Quando a ordem tem rateio,
 cada parte vai para o seu centro de custo. As quinze maiores linhas aparecem
 por nome; o resto fica em "Outros".
 
@@ -36,8 +42,25 @@ mostra a parcela do orçamento proporcional aos meses decorridos, e o
 percentual fica amarelo quando o gasto passa 10% disso e vermelho quando
 passa o orçamento inteiro.
 
-Para orçar um centro que ainda não aparece na tabela, clique em **Orçar outro
-centro** abaixo dela, escolha o centro e informe o valor.
+Os botões ao lado do título trocam o **ano** da tabela.
+
+<PassoAPasso>
+  <Passo titulo="1. Escolha o ano">
+    Clique no ano acima da tabela **Orçado × realizado por centro de custo**.
+  </Passo>
+  <Passo titulo="2. Informe o valor">
+    Na linha do centro, digite o orçamento do ano inteiro (0,00) e clique em
+    **Salvar**. Aparece **Salvo.** Para apagar o orçamento, deixe o campo
+    vazio e salve.
+  </Passo>
+  <Passo titulo="3. Centro que não está na tabela">
+    Clique em **Orçar outro centro** abaixo dela, escolha o **Centro de custo**,
+    informe o valor e clique em **Adicionar**.
+  </Passo>
+</PassoAPasso>
+
+Mensagens: *"Escolha o centro de custo."*, *"Informe o valor anual (ex.:
+120.000,00)."*
 
 ## Ordens vencidas e fontes em atraso
 
@@ -56,9 +79,25 @@ Os números mensais vêm da camada analítica, recalculada toda madrugada
 
 ## Exportação contábil
 
-Em **Financeiro → Exportação contábil** você escolhe o período (o mês
-anterior vem preenchido), confere os totais por centro de custo e baixa um
-XLSX com duas abas: **Despesas**, com cada ordem paga pela data do pagamento
+<PassoAPasso>
+  <Passo titulo="1. Escolha o período">
+    Em **Financeiro → Exportação contábil**, preencha **De** e **Até** (o mês
+    anterior vem preenchido) e clique em **Conferir período**.
+  </Passo>
+  <Passo titulo="2. Confira na tela">
+    Os cartões mostram as **Despesas** por centro de custo, as **Receitas**, os
+    **RPAs pagos no período** e os **Créditos e devoluções em aberto**. Ordem
+    sem centro de custo aparece em vermelho: reclassifique-a antes.
+  </Passo>
+  <Passo titulo="3. Baixar XLSX">
+    Clique em **Baixar XLSX** e mande a planilha à contabilidade.
+  </Passo>
+  <Passo titulo="4. Feche o mês">
+    Quando a contabilidade receber, feche o mês (veja *Fechamento do mês*).
+  </Passo>
+</PassoAPasso>
+
+A planilha (XLSX) tem estas abas: **Despesas**, com cada ordem paga pela data do pagamento
 (código, tipo, favorecido, CNPJ/CPF, descrição, classificador e centro de
 custo, departamento, forma, valor pago e se há nota fiscal), e **Receitas**,
 com a arrecadação por competência, tipo e fonte pagadora. Ordem com **rateio**
@@ -119,8 +158,9 @@ retenções e a cota patronal são as mesmas que formam as guias do mês em
 
 No fim da página, o cartão **Fechamento do mês** lista os últimos doze meses e os
 fechados mais antigos. Mês que ainda não começou não pode ser fechado.
-Quando a contabilidade receber a planilha, clique em **Fechar** no mês (com uma
-observação, se quiser — *enviado em 05/11*). Mês fechado trava, pela data do
+Quando a contabilidade receber a planilha, escreva, se quiser, a
+**Observação (opcional)** na linha do mês (*enviado em 05/11*) e clique em
+**Fechar**. Mês fechado trava, pela data do
 pagamento, tudo o que mudaria a planilha daquele mês — o que o sistema mostra
 continua igual ao que foi escriturado:
 
@@ -168,7 +208,9 @@ as pendências que não são filas do dia (sem centro de custo, sem conta de
 débito, créditos com fornecedor vencidos); as demais já estão contadas nas filas logo acima. A lista completa do
 mês continua aqui, na Exportação contábil.
 
-Precisou corrigir depois? **Reabrir**, com o motivo (obrigatório), libera o mês de novo; o
+Precisou corrigir depois? Clique em **Reabrir** na linha do mês, escreva o
+**Motivo da reabertura** (obrigatório) e clique em **Reabrir** de novo
+(**Voltar** desiste). O mês fica liberado; o
 fechamento anterior e a reabertura ficam registrados. Feche outra vez depois de
 reenviar à contabilidade.
 
@@ -196,6 +238,8 @@ Sem e-mail informado, nada é enviado.
   em mês fechado. Reabra o mês aqui, faça o ajuste e feche de novo.
 - **"Não aparece o botão Fechar."** Fechar e reabrir exigem **Ordens de pagamento**;
   quem só lê o Financeiro vê a situação dos meses.
+- **"Fechei o mês errado."** Reabra-o com o motivo; nada se perde, e a
+  reabertura fica registrada.
 - **"A aba Receitas saiu vazia."** Os números da arrecadação vêm da camada
   analítica; a página avisa quando ela não está disponível.
 - **"Há ordens em vermelho na conferência."** Estão sem centro de custo.

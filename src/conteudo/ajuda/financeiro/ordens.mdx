@@ -6,6 +6,26 @@ ela.
 
 <RequerPermissao>Ordens de pagamento</RequerPermissao> ou <RequerPermissao>Financeiro — somente leitura</RequerPermissao>
 
+**Onde fica:** Financeiro → cartão **Ordens de pagamento**. No topo da tela
+ficam os botões **Extrato** e **Lista** (as duas formas de ver), **Distribuir
+comprovantes** e o de exportar em XLSX. Clique no código de uma ordem para
+abrir a tela dela. Quem tem só **Financeiro — somente leitura** vê tudo, mas
+sem os botões que gravam.
+
+## As situações da ordem
+
+| Situação | O que significa | Como sai dela |
+|---|---|---|
+| **Aguardando documento fiscal** | Parcela de contrato esperando a nota. | Anexar a nota: vai para *A pagar* (no valor autorizado) ou *Em autorização*. |
+| **Em autorização** | Esperando quem tem alçada. | Aprovada → *A pagar*; devolvida → *Aguardando informações*. |
+| **Aguardando informações** | Devolvida a quem lançou, para corrigir. | Quem lançou corrige e reenvia → *Em autorização*; ou o Financeiro cancela. |
+| **A pagar** | Autorizada, na fila de pagamento. | **Registrar pagamento** → *Paga*; **Marcar como Processando** → *Processando*. |
+| **Processando** | O pagamento foi feito ou agendado no banco, falta registrar. | **Registrar pagamento** → *Paga*; **Trocar situação → A pagar** se o pagamento não saiu. |
+| **Na fatura** | Compra no cartão de crédito; é paga pela ordem da fatura do cartão. | Fica assim; a fatura é que é paga. |
+| **Paga** | O pagamento foi registrado. | **Remover pagamento** (volta a *A pagar*) ou **Registrar estorno**, se o banco devolveu. |
+| **Cancelada** | Não será paga. | **Desfazer cancelamento**. |
+| **Estornado** | Legado do sistema anterior. | — |
+
 ## De onde vêm as ordens
 
 Não se digita ordem no Financeiro: ela **nasce nos módulos**, já com
@@ -70,6 +90,93 @@ favorecido, valor, vencimento e centro de custo. As origens são:
   [Contratos](/painel/ajuda/compras/contratos).
 </Aviso>
 
+## Aprovar pelo painel Aprovar
+
+A tela **Aprovar** junta numa lista só, em cartões grandes feitos para o
+celular, tudo o que espera a sua decisão: as ordens de pagamento na sua alçada,
+os documentos para você assinar e as diárias. Ela faz o mesmo que
+**Aquisição → Avaliações**, com menos informação na tela e botões maiores.
+
+**Quem vê as ordens:** quem tem alçada maior que zero e **Avaliação de ordens
+(alçada)** — ou **Ordens de pagamento** com alçada. As diárias aparecem para quem
+aprova diárias (Pessoal ou Diretoria).
+
+**Onde fica:** não há item no menu. Chega-se a ela:
+
+- pela aba **Gestão** do painel inicial: os quadros **Ordens na sua alçada**,
+  **Documentos para assinar** e **Remessas de diárias** e o botão **Aprovar (N)**;
+- pelo aviso **Ordem de pagamento aguardando sua autorização** (sino, e-mail,
+  Telegram ou celular, se você ligou em Meu perfil → Avisos), que abre a tela;
+- pelo lembrete da ordem que venceu ainda em autorização;
+- pela caixa de entrada, para quem não tem Avaliação de ordens;
+- pelo endereço /painel/aprovar.
+
+### O que cada cartão de ordem mostra
+
+- o **valor**, em destaque;
+- o tipo (origem), o favorecido, o departamento e o vencimento;
+- a descrição da compra ou da ordem;
+- os **apontamentos da auditoria** (as regras que acusaram algo e se quem
+  lançou confirmou sem ajustar, com a justificativa);
+- a linha **Reenviada após estorno: motivo — correção**, quando o pagamento
+  anterior voltou do banco: confira se o novo destino (chave, conta, boleto) é
+  mesmo do favorecido, porque o dinheiro vai sair por outro caminho;
+- **Ver detalhes** — abre o **extrato em PDF** da ordem; se a ordem é de uma
+  compra, abre a página do processo de compra.
+
+No topo, a tela diz quantos itens esperam você e quantas ordens estão **acima
+da sua alçada** (essas não aparecem para decidir: precisam de quem tem alçada
+maior). Se você não recebe nenhum aviso, um alerta oferece **Ligar em Meu perfil
+→ Avisos**. Sem nada pendente: "Tudo em dia."
+
+### Aprovar ou devolver
+
+<PassoAPasso>
+  <Passo titulo="1. Abra Ver detalhes">
+    Leia o extrato (ou o processo): o documento fiscal, o favorecido, a forma
+    de pagamento e os apontamentos.
+  </Passo>
+  <Passo titulo="2a. Aprovar">
+    Clique em **Aprovar** e confirme ("Aprovar a ordem de R$ …?"). A ordem vai
+    para *A pagar* e sai da lista: "Ordem aprovada."
+  </Passo>
+  <Passo titulo="2b. Devolver">
+    Clique em **Devolver**, escreva o motivo no campo *Motivo (obrigatório para
+    devolver)* e clique em **Confirmar devolver**. A ordem vai para *Aguardando
+    informações*: "Ordem devolvida."
+  </Passo>
+</PassoAPasso>
+
+**O que acontece depois de aprovar:** a ordem entra na fila de pagamento do
+Financeiro. Se é uma compra paga em dinheiro, ela já fecha como **paga pelo
+caixa** (nada sai do banco). Se você é o responsável pelo caixa onde a compra
+foi debitada, a aprovação já reconhece a despesa no seu caixa.
+
+**O que acontece depois de devolver:** quem lançou recebe o aviso com o seu
+motivo e um lembrete por semana enquanto a ordem continuar devolvida. Ele
+corrige e reenvia, e a ordem volta para a fila de quem tem alçada. Ver *Ordens
+devolvidas* na [visão geral do Financeiro](/painel/ajuda/financeiro).
+
+<Aviso tipo="atencao" titulo="Aprovar libera o dinheiro">
+  Depois de aprovada, a ordem pode ser paga no mesmo dia e a aprovação não se
+  desfaz pela tela (o Financeiro só consegue voltar a ordem para *Em
+  autorização* com **Trocar situação**, se ainda não foi paga). Na dúvida,
+  devolva com a pergunta.
+</Aviso>
+
+Mensagens que podem aparecer: *"O valor desta ordem está acima da sua alçada de
+aprovação."*, *"A ordem já foi avaliada por outra pessoa."*, *"A ordem não está
+em autorização."*, *"Esta ordem não tem valor definido — corrija o valor no
+Financeiro antes de aprovar."*, *"Informe o motivo da devolução."* e
+*"Pagamento extraordinário de …: além da alçada, aprovar exige a permissão
+"…"."* (ordem de contrato pede **Contratos — autorizar**; de custeio, **Custeio
+institucional — autorizar**).
+
+As diárias avulsas se decidem do mesmo jeito (**Aprovar** ou **Reprovar**, com
+o motivo); a remessa de diárias, com **Aprovar remessa** (nasce a ordem
+rateada) ou **Devolver**. Cada documento tem o botão **Assinar**, que abre a
+assinatura eletrônica.
+
 <Aviso tipo="atencao" titulo="Só se paga ordem autorizada">
   O botão **Registrar pagamento** só aparece em ordens *A pagar* ou
   *Processando*. Uma ordem em autorização ou devolvida não pode ser paga. O
@@ -100,7 +207,8 @@ Abaixo:
 
 As ordens **A pagar** (e Processando) têm uma caixa para marcar; a caixa do
 cabeçalho do dia marca todas daquele dia. Com ordens marcadas, aparece uma
-barra embaixo com o total e duas ações:
+barra embaixo com a quantidade, o total, três ações e o **x** (*Desmarcar
+todas*), que limpa a seleção:
 
 - **Marcar como Processando** — as marcadas que estão *A pagar* passam a
   *Processando* de uma vez, sem motivo (para quando o pagamento já foi feito no
@@ -109,11 +217,20 @@ barra embaixo com o total e duas ações:
 - **Gerar remessa** — abre a nova remessa começando só com as marcadas (as que
   ainda não estão prontas para a remessa aparecem com o que falta). A remessa só
   lista ordens *A pagar*: as *Processando* não entram nela.
-- **Registrar pagamento** — paga todas de uma vez (até 200), pelo valor cobrado,
-  na data e com a conta de débito escolhidas. Cada ordem passa pelas mesmas travas do
-  pagamento individual (mês fechado, saldo do caixa, conta de débito); a que
-  for recusada aparece na mensagem com o motivo, e as outras são pagas. O
-  comprovante, se houver, entra depois em cada ordem.
+- **Registrar pagamento** — abre, na própria barra, os campos **Data do
+  pagamento** (vem com hoje) e **Conta de onde o dinheiro saiu** (*Escolha a
+  conta de débito…*), e o botão **Pagar N · R$ total**. Paga todas de uma vez
+  (até 200), cada uma pelo valor cobrado. Cada ordem passa pelas mesmas travas
+  do pagamento individual (mês fechado, saldo do caixa, conta de débito); a que
+  for recusada aparece na mensagem "Não pagas (N): …" com o motivo (por
+  exemplo, *está "Em autorização"*), e as outras são pagas. O comprovante, se
+  houver, entra depois em cada ordem (ou pela **Distribuir comprovantes**).
+
+<Aviso tipo="atencao" titulo="Pagamento em lote é registro de dinheiro">
+  O lote marca as ordens como **Paga** na data escolhida. Ele não paga no
+  banco: use-o depois que o dinheiro saiu. Para desfazer, é preciso abrir cada
+  ordem e usar **Remover pagamento**.
+</Aviso>
 
 ### Possível duplicidade
 
@@ -144,12 +261,31 @@ a até **7 dias**. Quando acha:
   pagamento** na caixa de entrada.
 </Aviso>
 
-Em **Ordens → Possíveis duplicadas**, as ordens aparecem **em pares** ("a ordem
-X parece duplicada de Y"), lado a lado. Conferido que não é a mesma cobrança
-(por exemplo, a água entregue toda semana), use **Conferi: não é a mesma
-cobrança** no par, escreva o motivo e clique em **Tirar da lista**: o par sai do
-quadro, da fila e do aviso nas duas ordens, e a conferência fica no histórico
-das duas. Marcou por engano? Na página da ordem, o quadro **Conferida: não é
+Em **Ordens → Possíveis duplicadas** (pela fila *possíveis duplicadas a pagar*
+do **O que fazer hoje**), o painel mostra **N pares de possível duplicidade**,
+lado a lado ("X **parece duplicada de** Y").
+
+<PassoAPasso>
+  <Passo titulo="1. Abra as duas ordens">
+    Confira favorecido, valor, vencimento e a nota de cada uma. Na dúvida,
+    pergunte ao favorecido se são duas cobranças.
+  </Passo>
+  <Passo titulo="2. Conferi: não é a mesma cobrança">
+    No par, clique em **Conferi: não é a mesma cobrança** e escreva o motivo
+    (por exemplo, "água entregue toda semana").
+  </Passo>
+  <Passo titulo="3. Tirar da lista">
+    Clique em **Tirar da lista**. O par sai do quadro, da fila e do aviso nas
+    duas ordens, e a conferência fica no histórico das duas.
+  </Passo>
+</PassoAPasso>
+
+Depois disso, o par **deixa de ser apontado**: as duas ordens passam a entrar
+no pagamento em lote, no Processando em lote e na remessa sem a caixinha
+**Conferi**. Por isso, tire da lista só depois de ter certeza.
+
+Se for **a mesma cobrança**, não tire o par da lista: cancele uma das ordens
+(**Cancelar ordem**, com o motivo). Marcou por engano? Na página da ordem, o quadro **Conferida: não é
 cobrança em duplicidade** tem **Desfazer conferência** (também com o motivo), e
 o par volta para a lista.
 
@@ -319,6 +455,31 @@ Nas seções **Titular de outra pessoa** e **Sem documento do titular** há tamb
 botão **Pedir dados bancários**: o próprio favorecido informa a conta certa pelo
 link, sem precisar abrir a ficha dele.
 
+**Onde fica:** Financeiro → cartão **Contas bancárias** (com um selo quando há
+o que resolver). No topo, o botão **Pedidos de funcionários e diretores** abre
+os pedidos de conta (abaixo).
+
+O que fazer em cada seção:
+
+| Seção | Ação | Como |
+|---|---|---|
+| **Ordens esperando conta** | Pedir a conta ao favorecido | **Pedir dados bancários** no grupo dele; ou cadastre a conta na ficha (fornecedor, filiado, Pessoal). |
+| **Repetidas** | Juntar as cópias | **Juntar**: fica a conta sugerida e as ordens das cópias passam para ela. |
+| **Mesma conta em pessoas diferentes** | Conferir | Abra as fichas: pode ser um casal, um escritório que recebe por vários, ou erro de cadastro. |
+| **Titular de outra pessoa** | Corrigir o documento ou aceitar | Digite o certo em *CPF/CNPJ do titular* e clique em **Gravar**; ou **Está certa** (veja abaixo). |
+| **Sem documento do titular** | Gravar o documento | *CPF/CNPJ do titular* → **Gravar**. |
+
+**Está certa, passo a passo:** clique em **Está certa**, escreva o motivo no
+campo *Por quê? Ex.: conta do cônjuge, autorizada por e-mail* e clique em
+**Marcar conferida** (**Cancelar** desiste). Sem o motivo: *"Diga por que a
+conta está certa (ex.: conta do cônjuge)."*
+
+<Aviso tipo="perigo" titulo="Conta de outro titular é o golpe mais comum">
+  Antes de marcar **Está certa**, confirme com o favorecido por um canal que
+  você já conhecia (telefone do cadastro, não o do e-mail que pediu a troca). A
+  conta conferida deixa de alertar na auditoria e na remessa.
+</Aviso>
+
 Quando a conta está certa como está (conta do cônjuge, do MEI, de um terceiro
 autorizado), use **Está certa** e diga o motivo. A conta sai da lista, a regra
 "Conta de outro titular" da auditoria deixa de alertar e a remessa não avisa
@@ -349,8 +510,10 @@ em **Financeiro › Contas bancárias › Pedidos de funcionários e diretores**
     esperavam conta da pessoa a recebem.
   </Passo>
   <Passo titulo="Ou recusar">
-    **Recusar** pede o motivo, que a pessoa vê no histórico dela. Nada muda na
-    conta. Nos dois casos ela é avisada.
+    **Recusar** abre o campo do motivo (*titular diferente, conta não
+    confere…*, pelo menos 5 caracteres), que a pessoa vê no histórico dela.
+    Clique em **Recusar pedido** (**Voltar** desiste). Nada muda na conta. Nos
+    dois casos ela é avisada.
   </Passo>
 </PassoAPasso>
 
@@ -426,13 +589,35 @@ Cada ordem é conferida na hora, com o resultado **OK**, **Alerta**, **Falha**,
 
 <RequerPermissao>Ordens de pagamento</RequerPermissao>
 
-Numa ordem *A pagar* ou *Processando*, o botão **Registrar pagamento**, no cartão
-**Detalhes do pagamento**, abre o formulário:
+<PassoAPasso>
+  <Passo titulo="1. Abra a ordem">
+    Pelo extrato ou pela lista, clique no código da ordem. Ela precisa estar
+    *A pagar* ou *Processando*.
+  </Passo>
+  <Passo titulo="2. Registrar pagamento">
+    No cartão **Detalhes do pagamento**, clique em **Registrar pagamento**. Se
+    a ordem tem aviso de possível duplicidade, marque antes a caixinha
+    **Conferi: esta ordem não é a mesma cobrança de …**.
+  </Passo>
+  <Passo titulo="3. Preencha e salve">
+    Preencha os campos da tabela abaixo e salve. Para desistir, clique em
+    **Cancelar** (nada é gravado).
+  </Passo>
+</PassoAPasso>
 
-- **Valor do pagamento** e **Data do pagamento** (obrigatórios);
-- **Centro de custo do débito** — a conta de onde o dinheiro saiu (obrigatório);
-- **Comprovante de pagamento** — PDF de até 3 MB. É opcional para gravar, mas a
-  auditoria automática confere se ele foi anexado.
+| Campo | Obrigatório | O que pôr |
+|---|---|---|
+| **Valor do pagamento (R$)** | Sim | O que saiu de fato, no formato 0,00. Diferente do cobrado, a auditoria automática aponta. |
+| **Data do pagamento** | Sim | O dia em que o dinheiro saiu. Não aceita mais de 400 dias para trás nem mais de 31 dias à frente, nem data em mês fechado. |
+| **Comprovante de pagamento (PDF)** | Não | PDF de até 3 MB. Opcional para gravar, mas a auditoria automática confere se foi anexado. Na edição, o novo substitui o atual. |
+| **Centro de custo do débito (de onde saiu)** | Sim | A conta de onde o dinheiro saiu (banco, caixa…). |
+
+Se a ordem está sem forma de pagamento, o formulário avisa: informe a forma em
+**Corrigir ordem** antes.
+
+Mensagens que o formulário pode mostrar: *"Informe o valor do pagamento."*,
+*"Informe a data do pagamento."*, *"Informe o centro de custo do débito — a
+conta de onde o dinheiro saiu."*
 
 Ao salvar, a ordem passa a **Paga** e o registro entra no histórico. Se o
 fornecedor tem o envio automático ligado, o comprovante anexado sai sozinho para
@@ -499,6 +684,13 @@ o botão **Distribuir comprovantes** abre a tela:
    para você escolher na lista. A lupa busca outra ordem pelo código.
 4. **Confirme**: **Confirmar marcados** faz todos de uma vez; **Confirmar este**
    faz só aquele.
+
+Se a mesma ordem foi escolhida para dois comprovantes, os dois mostram, em
+vermelho, *"Esta ordem foi escolhida para outro comprovante também."* Nenhum
+dos dois é confirmado (nem pelo **Confirmar marcados**, nem pelo **Confirmar
+este**) até você trocar a ordem de um deles pela lupa. Ordem *A pagar* também
+só confirma depois de escolhida, no alto da tela, a conta de onde o dinheiro
+saiu.
 
 O que acontece ao confirmar:
 
@@ -593,7 +785,31 @@ No cartão **Procedência** de uma ordem ainda não paga:
   débito de caixa cancelado junto **não** volta: se a ordem for paga em
   dinheiro, o pagamento debita o caixa de novo.
 - **Reenviar para autorização** — para uma ordem **devolvida**, dizendo o que
-  foi complementado.
+  foi complementado (campo **O que foi complementado ou corrigido?**,
+  obrigatório) e clicando em **Reenviar**.
+
+### Os campos do Corrigir ordem
+
+Clique em **Corrigir ordem**, mude só o que precisa e clique em **Salvar
+correção**. Campo deixado como está não muda.
+
+| Campo | O que muda |
+|---|---|
+| **Descrição** | O texto da despesa. |
+| **Valor da cobrança** | O valor a pagar. Maior que o aprovado, a ordem volta para autorização. Não muda em ordem de RPA nem em compra em dinheiro. |
+| **Vencimento** | A data. O ano precisa estar entre o ano passado e cinco anos à frente. |
+| **Forma de pagamento** | Pix, TED, boleto, Pix (QR Code)… Não pode ficar vazia. |
+| **Conta do favorecido** / **Chave Pix do favorecido** | Aparece com Pix ou TED: escolha entre as contas cadastradas da pessoa. |
+| **Motivo da correção** | Obrigatório. Vai para o histórico. |
+
+No **Cancelar ordem**, o campo **Motivo do cancelamento** é obrigatório, e o
+botão **Confirmar cancelamento** faz a ordem sair da fila de pagamento.
+
+<Aviso tipo="atencao" titulo="Cancelar tira a ordem do pagamento">
+  A ordem cancelada some da fila e do extrato. Numa compra em dinheiro, o
+  débito do caixa é cancelado junto e não volta se você desfizer o
+  cancelamento. Avise quem lançou a despesa.
+</Aviso>
 
 ## Reclassificar o centro de custo
 
@@ -628,8 +844,14 @@ dados e a reencaminha para autorização. Veja
 
 ## Extrato em PDF
 
-O botão **Extrato (PDF)** gera o documento de auditoria da ordem, com a
-logomarca do sindicato e, em seções: **procedência**, **despesa**,
+No topo da tela da ordem há dois botões, que abrem o PDF numa aba nova:
+
+- **Extrato simplificado** — o documento da ordem **sem** as verificações e a
+  auditoria automática. Serve para mandar a quem só precisa dos dados da
+  despesa e do pagamento.
+- **Extrato completo (PDF)** — o documento de auditoria inteiro.
+
+O extrato completo traz a logomarca do sindicato e, em seções: **procedência**, **despesa**,
 **favorecido** (com CPF/CNPJ e natureza), **classificação contábil** (crédito da
 despesa, débito e rateio), **autorização**, **recebimento**, **pagamento**,
 **documentos** (links clicáveis por 1 hora), a **auditoria automática** e o

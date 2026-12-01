@@ -2,16 +2,21 @@ Em **Dados bancários** você cadastra as contas em que o hotel recebe os
 pagamentos do sindicato. São essas contas que aparecem na hora de emitir a
 fatura.
 
+## As contas cadastradas
+
+O cartão **Contas cadastradas** mostra **Tipo**, **Dados**, **Titular** e
+**Situação** (ativa ou desativada) de cada conta. Cadastrar, desativar e
+reativar exigem permissão para **editar** Dados bancários.
+
 ## Cadastrar uma conta
 
 <PassoAPasso>
   <Passo titulo="Escolher o tipo">
-    Em **Tipo**, escolha **Pix** ou **Depósito bancário (TED)**. O Pix exige o
-    **Tipo da chave Pix** (CNPJ / CPF, Telefone, E-mail ou Chave aleatória) e a
-    **Chave Pix**, conferida pelo tipo: telefone com DDD, e-mail válido, CNPJ ou
-    CPF com os dígitos certos. O depósito exige
-    **Banco** e **Conta**; informe também a agência e o CNPJ/CPF do titular. O
-    campo **Titular** vale para os dois.
+    No cartão **Nova conta**, em **Tipo**, escolha **Pix** ou **Depósito bancário
+    (TED)**. Os campos mudam conforme o tipo.
+  </Passo>
+  <Passo titulo="Preencher os dados">
+    Preencha os campos da tabela abaixo. O **Titular** vale para os dois tipos.
   </Passo>
   <Passo titulo="Salvar">
     Clique em **Cadastrar conta**. Ela fica disponível para escolher no
@@ -19,27 +24,43 @@ fatura.
   </Passo>
 </PassoAPasso>
 
+| Tipo | Campo | Obrigatório | Formato |
+|---|---|---|---|
+| Ambos | **Titular** | Não | Nome de quem recebe. |
+| Pix | **Tipo da chave Pix** | Sim | CNPJ / CPF, Telefone, E-mail ou Chave aleatória. |
+| Pix | **Chave Pix** | Sim | Conferida pelo tipo: telefone com DDD, e-mail válido, CNPJ ou CPF com os dígitos certos. |
+| Depósito | **CNPJ/CPF do titular** | Não | Recomendado, para o pagamento sair certo. |
+| Depósito | **Banco** | Sim | Nome ou código do banco. |
+| Depósito | **Agência** | Não | Recomendado. |
+| Depósito | **Conta** | Sim | Com o dígito. |
+
 ## Ativar e desativar
 
-Você pode **desativar** uma conta que não usa mais e **reativar** quando
-precisar — sem apagar o histórico. Contas desativadas não aparecem como opção na
-fatura.
+Na linha da conta, clique em **Desativar** para tirá-la das opções da fatura, ou
+em **Reativar** para voltar a usá-la. A conta não é apagada e as faturas antigas
+continuam com ela. Não há como editar uma conta: para corrigir, desative a errada
+e cadastre a certa.
 
 <Aviso tipo="dica" titulo="Cadastre antes de faturar">
-  Se ao emitir uma fatura por Pix ou Depósito a lista de contas estiver vazia, é
-  porque não há conta ativa daquele tipo — cadastre aqui primeiro.
+  Se ao emitir uma fatura por Pix ou Depósito a tela disser "Nenhuma conta …
+  ativa", não há conta ativa daquele tipo. Cadastre aqui primeiro.
 </Aviso>
 
 <Print src="hotel/contas.png" alt="Página de Dados bancários com as contas cadastradas e o formulário de nova conta." legenda="Dados bancários: contas de recebimento do hotel." />
 
 ## Erros comuns
 
+- **"Escolha o tipo da conta (Pix ou depósito)."** Escolha o **Tipo**.
+- **"Informe a chave Pix."** ou **"Escolha o tipo da chave Pix."** Os dois são
+  obrigatórios no Pix. Se a chave não bater com o tipo, a mensagem diz o que
+  corrigir.
+- **"Informe pelo menos banco e conta para depósito."** Preencha **Banco** e
+  **Conta**.
 - **"Cadastrei a conta mas ela não aparece na fatura."** Confira se ela está
   **ativa** e se é do **tipo** que você escolheu na fatura (Pix ou Depósito).
-- **"Errei um dado da conta."** **Desative** a conta errada e cadastre a
-  correta — o histórico é preservado.
-- **"A lista de contas está vazia ao faturar."** Não há conta **ativa** daquele
-  tipo; cadastre uma aqui antes de emitir a fatura.
+- **"Errei um dado da conta."** **Desative** a conta errada e cadastre a correta.
+- **"Seu acesso a "Dados bancários" não permite esta ação…"** Você tem só
+  consulta. Peça ao sindicato.
 
 <VejaTambem
   links={[

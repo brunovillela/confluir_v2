@@ -12,7 +12,10 @@ direto aquela campanha; se ela já encerrou, a pessoa cai na sua lista.
 ## Quem entra por onde
 
 A pessoa começa pelo **CPF**, sem precisar saber se é filiada: o sistema
-confere no cadastro e mostra o caminho.
+confere no cadastro e mostra o caminho. Se digitou o CPF errado, **Trocar CPF**
+volta ao início. O código chega com o assunto "Confluir | Seu código de
+acesso", traz só o código (sem link) e é digitado em **Código recebido por
+e-mail**; **Reenviar código** pede outro.
 
 <PassoAPasso>
   <Passo titulo="Filiado ativo com e-mail">
@@ -43,6 +46,13 @@ confere no cadastro e mostra o caminho.
     Ao abrir a campanha, lê as instruções (montadas pelas decisões jurídicas da
     campanha), o aviso de privacidade e as perguntas frequentes, e clica em
     **Li e quero prosseguir**. O texto lido e a hora ficam gravados na oposição.
+  </Passo>
+  <Passo titulo="Vídeo (quando a campanha tem)">
+    Com a decisão de exigir o tempo mínimo, **Prosseguir com a oposição** só
+    libera depois do tempo de vídeo tocando; a tela mostra quanto falta. Ali
+    também está **Não quero me opor**: a pessoa confirma em "Seguir sem
+    registrar oposição?" e fica como **Desistente**. Nenhuma oposição é
+    registrada, e ela pode voltar e se opor enquanto o prazo estiver aberto.
   </Passo>
   <Passo titulo="Dados (só o filiado)">
     Aceita o termo de privacidade da entidade, se faltar, e completa e-mail,
@@ -85,6 +95,22 @@ confere no cadastro e mostra o caminho.
   do prazo**.
 - **"Registrou, mas dizem que falta algo."** A carta assinada: o comprovante
   mostra o que falta e até quando.
+- **"Você já registrou uma oposição nesta campanha."** Vale uma por CPF em
+  cada campanha: a pessoa encontra a dela na lista, com o comprovante.
+- **"Fora do prazo desta campanha."** O prazo terminou (ou ainda não começou):
+  a campanha não recebe mais o registro.
+- **"As instruções da campanha foram atualizadas."** A equipe mudou o texto
+  enquanto a pessoa lia: recarregar a página e ler a versão nova.
+- **"Selecione uma fonte pagadora desta campanha."** A empresa escolhida não
+  está entre as da campanha. Quem trabalha em outra empresa não é alcançado por
+  ela.
+- **"Informe a sua matrícula na fonte pagadora."** A campanha exige a matrícula
+  do não filiado.
+- **"Recebi o aviso de que preciso mandar uma nova carta."** A equipe usou
+  **Pedir nova carta**: o motivo vem no e-mail e no comprovante. Assinar de
+  novo e enviar pelo comprovante, dentro do prazo.
+- **"O arquivo tem N MB; o limite é 3,8 MB."** A carta assinada pode ter até
+  3,8 MB e precisa ser PDF.
 - **"Assinatura não confere."** Foto ou PDF escaneado perdem a assinatura
   digital: assinar de novo o PDF original da carta e enviar o arquivo que o
   Assinador devolveu.

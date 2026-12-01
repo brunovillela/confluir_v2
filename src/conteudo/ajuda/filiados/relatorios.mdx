@@ -5,6 +5,8 @@ mais faz: quem ainda está em carência, quem já é pleno, quem está inadimple
 
 <RequerPermissao>Gestão da filiação</RequerPermissao>
 
+**Onde fica:** Filiados → cartão **Relatórios**. Cada cartão abre um relatório.
+
 ## Os relatórios fixos
 
 Em **Filiados → Relatórios**, três recortes prontos sobre os filiados ativos:
@@ -34,6 +36,31 @@ desligada ou nenhuma regra de inadimplência está ligada, um aviso no alto diz 
   voto → Sem data para contar</strong> no personalizado para ver quem são.
 </Aviso>
 
+## Usar um relatório fixo
+
+<PassoAPasso>
+  <Passo titulo="Abra o relatório">
+    Clique no cartão (por exemplo, **Filiados em carência**). O recorte já vem
+    aplicado e não se muda.
+  </Passo>
+  <Passo titulo="Busque e ordene">
+    Em **Nome ou CPF**, digite parte do nome ou o CPF. Em **Ordenar por**, escolha
+    Nome, Data de filiação, Data de desfiliação, Idade, Matrícula sindical, Dias
+    restantes de carência ou Contribuições em falta, e em **Direção**, **Crescente** ou
+    **Decrescente**). Clique em **Aplicar**.
+  </Passo>
+  <Passo titulo="Exporte ou imprima">
+    **Exportar CSV** baixa todas as linhas do recorte; **Imprimir** sai com a página
+    da tabela que está na tela (50 linhas por padrão).
+  </Passo>
+</PassoAPasso>
+
+| Relatório | Colunas padrão |
+|---|---|
+| Filiados em carência | Nome, CPF, Matrícula sindical, Fonte pagadora, Filiação (mais recente), Carência libera em, Dias restantes |
+| Filiados plenos | Nome, CPF, Matrícula sindical, Fonte pagadora, Filiação (mais recente), Condição na fonte, Regime de trabalho |
+| Filiados inadimplentes | Nome, CPF, Matrícula sindical, Inadimplência, Contribuições em falta, Remessas em falta, Último pagamento, Efeito suspensivo |
+
 ## O relatório personalizado
 
 Um painel de filtros e uma lista de colunas à escolha:
@@ -51,6 +78,33 @@ Um painel de filtros e uma lista de colunas à escolha:
 Marque as **colunas** que quer ver (nome, CPF, matrícula, fonte, forma de
 recebimento, datas de filiação e de desfiliação, carência, inadimplência, contatos, endereço…) e clique em
 **Aplicar**. A ordenação vale para a tela e para o CSV.
+
+| Filtro | Valores |
+|---|---|
+| **Situação do cadastro** | Cadastros não excluídos (o padrão), Só excluídos do quadro, Todos os cadastros |
+| Condição sindical | Todas, os grupos Filiação em andamento e Desfiliação em andamento, cada condição ou Sem condição |
+| Sexo | Todos, Masculino, Feminino, Outro, Não informado |
+| **Idade de** / até | Faixa em anos |
+| Fonte pagadora, Condição na fonte, Regime de trabalho | Do vínculo corrente |
+| **Vínculo** | Todos, Com vínculo em aberto, Sem vínculo em aberto |
+| **Lotação contém**, **Cidade contém** | Parte do texto |
+| **Filiação de** / até, **Desfiliação de** / até | Período |
+| UF | As UFs presentes nos cadastros |
+| Forma de recebimento | Todas, Consignado (desconto em folha), Pix, Boleto, Não informada |
+| Carência de voto | Todos, Carência cumprida (plenos), Em carência, Sem data para contar |
+| Inadimplência | Todos, Inadimplentes, Em dia |
+| Ficha | Todos, Com ficha no vínculo corrente, Sem ficha |
+| Termo LGPD, Termo de desconto | Todos, Aceito (versão em vigor), Não aceito |
+
+As colunas disponíveis são: Nome, CPF, Matrícula sindical, Condição sindical,
+Sexo, Idade, Nascimento, Fonte pagadora, Condição na fonte, Regime de trabalho,
+Lotação, Cargo, Matrícula na fonte, Filiação (mais recente), Primeira filiação,
+Desfiliação, Carência de voto, Carência libera em, Dias restantes, Inadimplência,
+Contribuições em falta, Remessas em falta, Último pagamento, Efeito suspensivo,
+Ficha de filiação, Termo LGPD, Termo de desconto, Forma de recebimento, Cidade, UF,
+E-mail, Telefone e Cadastro em. Sem nenhuma marcada, valem Nome, CPF, Matrícula
+sindical, Condição sindical, Fonte pagadora, Filiação (mais recente), Carência de
+voto e Inadimplência.
 
 <PassoAPasso>
   <Passo titulo="Monte o recorte">
@@ -76,6 +130,11 @@ recebimento, datas de filiação e de desfiliação, carência, inadimplência, 
   zero dias em Configurações de filiação.
 - **"O relatório de inadimplentes está vazio."** Nenhuma regra de inadimplência
   está ligada.
+- **"Veio gente desfiliada no personalizado."** O filtro **Situação do cadastro**
+  fala de cadastro excluído ou não. Para só filiados em dia, escolha a condição
+  **Ativo**.
+- **"O CSV não tem e-mail."** Marque a coluna **E-mail** (e **Telefone**) e clique
+  em **Aplicar** antes de exportar.
 - **"O número não bate com o que acabei de mudar."** A apuração fica guardada
   por 10 minutos; a hora da última está no rodapé.
 

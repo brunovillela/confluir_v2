@@ -17,45 +17,76 @@ cada funcionário.
 
 <RequerPermissao>Gestão de Pessoal</RequerPermissao> ou <RequerPermissao>Informes de rendimentos</RequerPermissao>
 
-## Remessas por ano-base
+## Onde fica
+
+Em **Pessoal → Informes de rendimentos**. No alto, os quadros do último
+ano-base: **Informes do ano-base**, **Bloqueados** (ainda não visíveis ao
+funcionário), **Ativos sem informe** (com os nomes de quem falta) e
+**Anos-base**. A aba **Funcionários** mostra cada pessoa com o último ano-base;
+a aba **Remessas**, as remessas com **Ano-base**, **Criada em**, **Informes** e
+**Situação**.
+
+## Lançar os informes de um ano
 
 <PassoAPasso>
-  <Passo titulo="Nova remessa">
-    Clique em **Nova remessa** e informe o **ano-base** com 4 dígitos (ex.: 2025).
-    Cada ano tem uma remessa só: o sistema recusa a segunda.
+  <Passo titulo="Criar a remessa do ano">
+    Clique em **Nova remessa**, informe o **Ano-base *** com 4 dígitos (o ano dos rendimentos, ex.: 2025) e salve. Cada ano tem uma remessa só: a segunda é recusada com "Já existe remessa para o ano-base 2025."
   </Passo>
-  <Passo titulo="Itens por funcionário">
-    Abra a remessa e, em **Adicionar informe**, escolha o funcionário e envie o
-    **PDF** (até 5 MB). Só aparecem na lista os que ainda não têm informe nesta
-    remessa.
+  <Passo titulo="Adicionar o informe de cada funcionário">
+    Abra a remessa e, em **Adicionar informe**, escolha o **Funcionário *** e o arquivo em **Informe de rendimentos (PDF) *** (só PDF, até 5 MB). A lista traz os ativos e os desligados dos últimos 18 meses (marcados "desligado em …"), menos quem já tem informe nesta remessa.
   </Passo>
-  <Passo titulo="Liberar">
-    Marque **Liberado para o funcionário** ao adicionar, ou libere depois na linha.
-    Liberar avisa por notificação e e-mail. Cada item fica **Liberado** ou
-    **Bloqueado**.
+  <Passo titulo="Liberar ou deixar bloqueado">
+    A caixa **Liberado para o funcionário (avisa por notificação e email)** vem marcada. Desmarque se quiser conferir antes. Depois, na linha do informe, **Liberar** e **Bloquear** mudam a situação.
+  </Passo>
+  <Passo titulo="Fechar a remessa">
+    Quando todos estiverem lançados, clique em **Editar remessa**, marque **Remessa fechada** e salve. Fechada, a remessa não aceita inclusão, liberação nem exclusão de informes.
   </Passo>
 </PassoAPasso>
 
+| Situação do informe | O que quer dizer |
+| --- | --- |
+| **Liberado** | O funcionário vê o informe em **Meu perfil → Informes** e pode baixar o PDF. |
+| **Bloqueado** | Só a equipe vê. Entra no quadro **Bloqueados**. |
+
+<Aviso tipo="atencao" titulo="Liberar avisa o funcionário">
+  Ao liberar (ao adicionar ou pelo botão **Liberar**), o funcionário recebe
+  a notificação no sistema (e no Telegram, se vinculado) e, se ligou o e-mail
+  desse aviso em Meu perfil → Avisos, também o e-mail. Confira se o PDF é o da pessoa certa antes:
+  o informe tem CPF e rendimentos.
+</Aviso>
+
 <Aviso tipo="nota" titulo="Aberta ou fechada">
   A remessa fica **Aberta** enquanto você organiza os informes e **Fechada**
-  quando conclui, em **Editar remessa**. Fechada, não aceita inclusão, liberação nem
-  exclusão de informes. O funcionário acessa o que foi liberado na área "Meu
-  perfil".
+  quando conclui. Para corrigir depois, abra **Editar remessa** e desmarque
+  **Remessa fechada**.
 </Aviso>
 
 <Print src="pessoal/informes.png" alt="Área de Informes na aba Remessas: a lista de remessas com ano-base, data, quantidade de informes e situação." legenda="A aba Remessas: uma remessa por ano-base." />
 
+## Trocar ou excluir
+
+- Para trocar o PDF de alguém, exclua o informe (lixeira na linha, com a
+  pergunta "Excluir este informe de rendimentos?") e adicione de novo.
+- **Excluir** a remessa só funciona com ela aberta e sem informes. A tela
+  pergunta "Excluir esta remessa? Só é possível excluir remessas sem
+  informes."
+
 ## Erros comuns
 
-- **"O funcionário não vê o informe."** Confira se o item está **liberado** —
-  informe não liberado não aparece em "Meu perfil".
-- **"Preciso corrigir depois de fechar a remessa."** **Reabra** a remessa em
-  **Editar remessa** para destravar os informes.
-- **"Já existe remessa para o ano-base."** Cada ano-base tem **uma** remessa: abra a
-  existente e adicione os informes nela.
-- **"Não consigo excluir a remessa."** Remessa fechada precisa ser reaberta, e os
-  informes dela precisam ser excluídos antes.
-- **"O informe foi recusado."** Só PDF, até 5 MB.
+- **"O funcionário não vê o informe."** Confira se o item está **Liberado**:
+  informe bloqueado não aparece em Meu perfil.
+- **"A remessa está fechada — reabra a remessa para mexer nos informes."**
+  Desmarque **Remessa fechada** em **Editar remessa**.
+- **"Já existe remessa para o ano-base …"** Cada ano-base tem **uma** remessa:
+  abra a existente e adicione os informes nela.
+- **"Este funcionário já tem informe nesta remessa."** Exclua o informe atual
+  antes de enviar outro.
+- **"A remessa tem N informes — exclua os informes antes."** ou **"Remessa
+  fechada não pode ser excluída — reabra antes."**
+- **"O informe deve ser um arquivo PDF."** ou **"O arquivo deve ter no máximo 5
+  MB."** Só PDF, até 5 MB.
+- **"Esta pessoa não aparece na lista."** Ela foi desligada há mais de 18
+  meses, não é funcionária ou já tem informe na remessa.
 
 <VejaTambem
   links={[

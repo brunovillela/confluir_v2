@@ -1,18 +1,28 @@
-O **custeio institucional** é onde a entidade registra despesas que ela banca
-**em favor de pessoas** por razão de missão sindical — não como compra, folha de
-pagamento ou reembolso de filiado.
+O **custeio institucional** registra despesas que a entidade banca **em favor de
+pessoas** por razão de missão sindical. Não é compra, folha de pagamento nem
+reembolso de filiado.
 
-<RequerPermissao>Custeio institucional</RequerPermissao>
+<RequerPermissao>Custeio institucional</RequerPermissao> para consultar; <RequerPermissao>Custeio institucional — editar</RequerPermissao> para cadastrar, submeter, cancelar, anexar documentos e gerar ordens; <RequerPermissao>Custeio institucional — autorizar (custeio e pagamentos extraordinários)</RequerPermissao> para autorizar, reprovar e cancelar custeio já autorizado
+
+## Onde fica
+
+- **Institucional → Custeio institucional**: a lista, com os botões **Finalidades**,
+  **Convidados**, **CSV** e **Novo custeio**.
+- Clique no **código** de um custeio para abrir a página dele: dados, autorização,
+  formalização, geração de ordens e a lista de ordens.
 
 ## Quando usar (e quando não)
 
-<Aviso tipo="nota" titulo="Quatro tipos de beneficiário">
-  O custeio atende **Diretor** (em atividade sindical), **Filiado (demitido
-  político)**, **Convidado externo** (especialistas de eventos, filiados ou não) e
-  **Assessoria**, escolhida no cadastro de fornecedores.
-</Aviso>
+O custeio atende quatro tipos de beneficiário:
 
-Use o Custeio — e não outros módulos — quando:
+| Tipo | Quem é | De onde vem |
+|---|---|---|
+| **Diretor** | Diretor em atividade sindical | Integrantes da Diretoria (a lista mostra nome e cargo) |
+| **Filiado (demitido político)** | Filiado que a entidade sustenta | Busca nos filiados, por nome ou CPF |
+| **Convidado externo** | Especialista ou palestrante de evento, filiado ou não | Cadastro de **Convidados** do próprio custeio |
+| **Assessoria** | Empresa ou profissional de assessoria | Cadastro de fornecedores |
+
+Use o Custeio, e não outros módulos, quando:
 
 - **Convidado de evento**: em vez de cadastrá-lo como fornecedor e pagar como
   prestador de serviço (o que não reflete a realidade), registre um custeio com
@@ -23,18 +33,160 @@ Use o Custeio — e não outros módulos — quando:
 
 <Print src="institucional/custeios.png" alt="Lista de custeios institucionais com beneficiário, finalidade, valor e a situação de cada um." legenda="A lista de custeios, com a situação de cada concessão." />
 
-## Finalidades e centro de custo
+## As situações
 
-Cada custeio tem uma **finalidade**, e cada finalidade define o **centro de custo
-padrão**. Ao criar o custeio, esse centro é herdado automaticamente — a ordem de
-pagamento já nasce classificada.
+| Situação | O que significa | Como sai dela |
+|---|---|---|
+| **Rascunho** | Criado, ainda editável. Nenhuma ordem existe | **Submeter para autorização** ou **Cancelar custeio** |
+| **Aguardando autorização** | Esperando quem pode autorizar | **Autorizar e gerar ordens**, **Reprovar** ou **Cancelar custeio** |
+| **Autorizado** | As ordens foram geradas no Financeiro | Vira **Concluído** sozinho, ou **Cancelar custeio** |
+| **Concluído** | Todas as ordens estão pagas ou canceladas, e ao menos uma foi paga | Gerar uma ordem nova (ou desfazer o cancelamento de uma) o devolve a **Autorizado** |
+| **Reprovado** | Recusado, com o motivo | **Reabrir para correção** (volta a Rascunho) |
+| **Cancelado** | Encerrado, com quem cancelou, quando e por quê | Não volta. Crie um novo se precisar |
 
-<Aviso tipo="nota" titulo="Finalidades são suas">
-  As finalidades são cadastradas por organização. Além das três iniciais, você
-  pode criar outras (ex.: “ex-diretor”, “homenagem”) em **Finalidades**.
+## Do cadastro ao pagamento
+
+<PassoAPasso>
+  <Passo titulo="Cadastre o custeio">
+    Clique em **Novo custeio**, preencha o formulário (veja os campos abaixo) e
+    clique em **Criar custeio (rascunho)**. A página dele abre com “Custeio salvo.”.
+  </Passo>
+  <Passo titulo="Submeta para autorização">
+    No cartão **Autorização**, clique em **Submeter para autorização**. O custeio
+    vai para **Aguardando autorização** (“Enviado para autorização.”) e não se
+    edita mais.
+  </Passo>
+  <Passo titulo="Autorize ou reprove">
+    Quem tem a permissão de autorizar vê **Autorizar e gerar ordens** e
+    **Reprovar**. Autorizar gera as ordens de pagamento na hora. Reprovar pede o
+    motivo e **Confirmar reprovação**. Quem não autoriza vê “Aguardando autorização
+    de quem tem a permissão de autorizar.”.
+  </Passo>
+  <Passo titulo="Mande o documento fiscal das parcelas">
+    No custeio **recorrente** sem formalização, cada parcela espera o seu documento
+    fiscal (veja “Documento fiscal por parcela”).
+  </Passo>
+  <Passo titulo="O Financeiro paga">
+    As ordens seguem como qualquer despesa. No Financeiro, o filtro **Custeio**
+    mostra só essas ordens. Quando todas estão pagas ou canceladas, o custeio fica
+    **Concluído**.
+  </Passo>
+</PassoAPasso>
+
+## Os campos do Novo custeio
+
+| Campo | O que é | Obrigatório |
+|---|---|---|
+| **Finalidade** | Para que é o custeio. Traz o centro de custo padrão e pode pré-escolher o tipo de beneficiário | Sim |
+| **Tipo de beneficiário** | Diretor, Filiado (demitido político), Convidado externo ou Assessoria. Trocar o tipo limpa o beneficiário escolhido | Sim |
+| **Diretor** / **Filiado** / **Convidado** / **Assessoria** | O beneficiário. Filiado: digite ao menos 2 letras do **Nome ou CPF do filiado** e escolha. Convidado que não está na lista: link **Cadastrar convidado**. Assessoria: link **Cadastrar fornecedor** | Sim |
+| **Descrição / motivo** | Por que o custeio existe. Vira a descrição das ordens | Não, mas preencha |
+| **Evento (opcional)** | Nome do evento, quando houver. Só informativo: aparece nos dados do custeio | Não |
+| **Centro de custo (opcional — padrão da finalidade)** | Deixe em **Usar o padrão da finalidade** ou escolha outro centro só para este custeio | Não |
+| **Projeto (opcional)** | As ordens entram no gasto do projeto (veja “Custeio de um projeto”) | Não |
+| **Valor da parcela (R$)** | Valor de cada ordem, no formato 1.500,00 | Sim, maior que zero |
+| **Cadência** | **Pontual (uma parcela)** ou **Recorrente (várias parcelas)** | Sim |
+| **Vencimento (opcional)** / **1º vencimento** | No pontual, sem data a ordem vence no dia da autorização. No recorrente, é obrigatório | Só no recorrente |
+| **Periodicidade** e **Nº de parcelas** | Só no recorrente: Mensal ou Anual, e quantas parcelas (até 120) | Só no recorrente |
+| **Forma \*** | Boleto, Pix (chave do beneficiário), Pix — código copia e cola / QR Code, TED (conta do beneficiário) ou Dinheiro (caixa), com o “para onde” de cada uma | Sim |
+| **Formalização do custeio (PDF ou foto)** | Convite, ofício, ata ou termo que justifica o custeio. Pode ir já no cadastro | Não |
+
+Sobre a **Forma**:
+
+- **Pix** ou **TED**: escolha uma chave ou conta do beneficiário, ou informe outra.
+  Conta nova pede banco, agência, conta, tipo, favorecido e CPF/CNPJ do titular.
+- **Pix — código copia e cola**: cole o código (começa com 000201).
+- **Dinheiro**: escolha uma conta de caixa aberta.
+- **Boleto** no pontual: anexe o arquivo do boleto. No **recorrente**, não se anexa
+  boleto no cadastro: a tela avisa que o boleto de cada parcela chega com o documento
+  fiscal da competência.
+
+<Aviso tipo="dica" titulo="Se a formalização não subir">
+  O custeio é salvo mesmo assim, com o aviso “O custeio foi salvo, mas a
+  formalização não subiu — anexe de novo no cartão abaixo.”. Use o cartão
+  **Formalização** da página.
 </Aviso>
 
-<Print src="institucional/custeio-finalidades.png" alt="Tela de finalidades do custeio, cada uma com o centro de custo padrão vinculado." legenda="Cada finalidade define o centro de custo herdado pelo lançamento." />
+### Editar, reabrir e cancelar
+
+- **Editar** aparece só em **Rascunho**, no cartão **Dados do custeio**. O botão
+  final vira **Salvar custeio**. Depois de submetido, o custeio não muda mais.
+- **Reprovado** mostra **Reabrir para correção**: volta a rascunho, já no modo de
+  edição, com o motivo da reprovação à vista. Corrija e submeta de novo.
+- **Cancelar custeio** pede o **Motivo do cancelamento** e **Confirmar
+  cancelamento**. Vale em rascunho, aguardando autorização ou autorizado.
+- **Não há exclusão**: o custeio cancelado ou reprovado fica no histórico.
+
+<Aviso tipo="perigo" titulo="Cancelar um custeio autorizado">
+  Exige **Custeio institucional — editar** e também a permissão de autorizar. As
+  ordens **ainda não pagas** são canceladas junto no Financeiro (a tela confirma
+  quantas), e as pagas continuam como estão. Não há como desfazer o cancelamento pela
+  tela do custeio; se o Financeiro tirar de Cancelada uma das ordens canceladas
+  junto, o custeio volta sozinho a autorizado. Se alguma ordem já estiver **em pagamento** (*Processando* ou numa remessa
+  enviada ao banco), o cancelamento é recusado até o Financeiro resolvê-la.
+</Aviso>
+
+Se o **Financeiro** cancelar **todas** as ordens de um custeio, ele passa a
+**Cancelado** sozinho, com o motivo da última ordem. Se o Financeiro **desfizer** o
+cancelamento de uma ordem, o custeio volta a **Autorizado**. Com parte das ordens
+canceladas, a página avisa quantas, e a lista mostra o motivo de cada uma.
+
+## O que a autorização gera
+
+| Cadência | Ordens | Situação em que nascem |
+|---|---|---|
+| **Pontual** | Uma ordem, com o vencimento informado (ou o dia da autorização) | **Em autorização**: passa pela autorização pontual e pela alçada do Financeiro |
+| **Recorrente**, sem formalização | Uma ordem por parcela, numeradas (“parcela 1/6”) | Já autorizadas, em **Aguardando documento fiscal** |
+| **Recorrente**, com formalização | Uma ordem por parcela | **A pagar**: a formalização vale como documento fiscal |
+
+As ordens herdam o centro de custo, o projeto e a forma do custeio. O favorecido é
+o fornecedor (Assessoria) ou a pessoa, achada pelo CPF entre os cadastros do
+sistema. Sem cadastro, a ordem leva o nome e o CPF do beneficiário. Autorizar de
+novo não duplica: vencimentos que já têm ordem são pulados.
+
+<Aviso tipo="dica" titulo="A formalização é o documento fiscal">
+  O arquivo de **formalização** vale como **documento fiscal** das ordens do
+  custeio: aparece como nota na ordem e no extrato. Com ela anexada antes da
+  autorização, as parcelas recorrentes já nascem **A pagar**. Anexada depois (cartão
+  **Formalização**, botão **Anexar** ou **Trocar**), ela entra nas ordens em aberto
+  sem nota própria: as parcelas já autorizadas que aguardavam o documento seguem
+  para pagamento, e as não autorizadas seguem para autorização.
+</Aviso>
+
+<Print src="institucional/custeio-detalhe.png" alt="Detalhe de um custeio autorizado: dados do custeio, autorização com o botão Cancelar custeio, formalização, o cartão Gerar ordens de pagamento e a lista de ordens com previsto, pago e em aberto, caixas de seleção e as ações de editar e excluir." legenda="Um custeio autorizado, o gerador de novas ordens e as ordens que ele já gerou no Financeiro." />
+
+## Documento fiscal por parcela
+
+Quando o custeio recorrente não tem formalização, cada parcela fica em **Aguardando
+documento fiscal** até receber a nota, o cupom ou o recibo da competência. O envio é
+feito na própria página do custeio:
+
+<PassoAPasso>
+  <Passo titulo="Ache a parcela">
+    Na lista **Ordens de pagamento**, a parcela em **Aguardando documento fiscal**
+    mostra, na coluna **Situação**, um campo de arquivo, um campo de valor e o botão
+    **Enviar**.
+  </Passo>
+  <Passo titulo="Escolha o arquivo">
+    PDF ou foto do documento fiscal.
+  </Passo>
+  <Passo titulo="Confira o valor">
+    O campo **Valor do documento** vem com o valor da parcela. Altere só se o
+    documento veio com valor diferente.
+  </Passo>
+  <Passo titulo="Envie">
+    Clique em **Enviar**. A auditoria analisa a ordem; havendo apontamento, abre a
+    tela de confirmação, e um bloqueio impede o envio.
+  </Passo>
+</PassoAPasso>
+
+O resultado depende do valor:
+
+- **mesmo valor** da parcela: “Documento recebido — a parcela já estava autorizada
+  e seguiu para pagamento.” A ordem vai para **A pagar**;
+- **valor diferente**: “Documento recebido — a ordem seguiu para autorização.” A
+  autorização da parcela é desfeita, e a ordem volta para **Em autorização** com o
+  valor novo.
 
 ## Custeio de um projeto
 
@@ -43,129 +195,145 @@ Quando o custeio é de um projeto (um evento, uma campanha), escolha o **Projeto
 dele, em **Despesas do projeto** (Ferramentas → Projetos), e o filtro **Projeto** das
 ordens no Financeiro as encontra.
 
-O custeio já autorizado não se edita, mas, sem projeto, a página dele mostra
-**Vincular a um projeto** para quem tem **Custeio institucional — editar**. Para
-trocar de projeto depois, transfira o custeio na página do projeto, com o motivo: ele
-vai com todas as ordens.
+O custeio já autorizado não se edita, mas, sem projeto, a página dele mostra o campo
+**Vincular a um projeto** (só projetos em andamento) e o botão **Vincular**, para
+quem tem **Custeio institucional — editar**. Para trocar de projeto depois, transfira
+o custeio na página do projeto, com o motivo: ele vai com todas as ordens.
 
-## Do cadastro ao pagamento
+## Gerar novas ordens
 
-<PassoAPasso>
-  <Passo titulo="Cadastre o custeio">
-    Em **Novo custeio**, escolha a **Finalidade**, o **Tipo de beneficiário** e o
-    beneficiário, e descreva o motivo. Informe o **Valor da parcela**, a **Cadência**
-    (*Pontual*, uma parcela, ou *Recorrente*, várias parcelas), o primeiro vencimento
-    e a **Forma** de pagamento (obrigatória). Ele nasce como **rascunho**.
-  </Passo>
-  <Passo titulo="Submeta para autorização">
-    O custeio vai para **aguardando autorização** — o portão interno da
-    entidade, antes do Financeiro.
-  </Passo>
-  <Passo titulo="Autorize">
-    Quem tem a permissão de autorizar libera. Nesse momento, as **ordens de
-    pagamento** são geradas em “Em autorização”.
-  </Passo>
-  <Passo titulo="Financeiro paga">
-    As ordens seguem pela alçada do Financeiro como qualquer despesa. No
-    Financeiro, o filtro **Custeio** mostra só essas ordens.
-  </Passo>
-  <Passo titulo="Concluído">
-    Quando todas as ordens estão **pagas ou canceladas** (e ao menos uma foi
-    paga), o custeio aparece como **Concluído** — na lista, no filtro e no
-    resumo. Gerar uma ordem nova (ou desfazer o cancelamento de uma) o devolve
-    a **Autorizado**.
-  </Passo>
-</PassoAPasso>
+Depois de autorizado, o custeio pode ganhar **novas ordens de pagamento**, como um
+contrato: abra **Gerar ordens de pagamento** na página do custeio.
 
-<Aviso tipo="dica" titulo="A formalização é o documento fiscal">
-  O arquivo de **formalização** do custeio vale como **documento fiscal** das
-  ordens que ele gera — aparece como nota na ordem e no extrato. Com ela
-  anexada, as parcelas recorrentes já nascem *A pagar*, sem esperar nota uma a
-  uma. Anexada depois, ela entra nas ordens em aberto sem nota própria, e as
-  parcelas que aguardavam o documento seguem para pagamento.
+| Campo | O que é |
+|---|---|
+| **Periodicidade** | Mensal, Anual ou Única (um pagamento avulso) |
+| **Valor por ordem \*** | Vem com o valor da parcela do custeio |
+| **Primeiro vencimento \*** (ou **Vencimento \***) | Sugerido no mês seguinte à última ordem |
+| **Quantidade** | Quantas ordens. Em Única, 1 |
+| **Motivo \*** | Por que o custeio precisa de mais ordens. Entra na descrição e na trilha de cada ordem |
+| **Forma de pagamento \*** | Vem com a do custeio (a chave Pix ou a conta já validadas aparecem selecionadas). A troca vale só para as novas ordens. Em **Boleto**, anexe um arquivo por ordem |
+
+Clique em **Gerar ordens**. Como as novas ordens nascem:
+
+- **Em autorização**, passando pela alçada do Financeiro. É a regra.
+- Exceção: parcela **recorrente** (mensal ou anual) gerada por quem tem a permissão
+  de autorizar custeio nasce autorizada, como as originais, e espera só o documento
+  fiscal (com a formalização anexada, já **A pagar**). O texto do formulário diz qual
+  regra vale para você.
+
+Antes de gravar, a **auditoria** analisa; havendo apontamento, abre a tela de
+confirmação. Vencimentos que já têm ordem do custeio são pulados, e rodar de novo
+não duplica. O vencimento de uma ordem **cancelada** pode ser gerado de novo.
+
+## A lista de ordens do custeio
+
+No topo ficam o **Previsto**, o **Pago** e o **Em aberto** (sem as canceladas).
+
+- As ordens ainda **não autorizadas** ganham uma caixa de seleção: marque e clique em
+  **Excluir marcadas** (pede confirmação). Elas saem do custeio e do Financeiro.
+- Cada ordem ainda **não paga** nem em processamento tem, na coluna **Ações**,
+  **Editar** (descrição, valor e vencimento, com motivo) e **Excluir**. A edição é a
+  mesma correção do Financeiro: o antes e o depois ficam no histórico. Numa ordem já
+  autorizada, valor menor ou igual ao aprovado mantém a autorização; valor maior a
+  devolve para autorização (“Ordem alterada. Como o valor mudou, ela voltou para
+  autorização.”).
+- Excluir uma ordem autorizada desfaz a autorização, e o histórico registra isso. As
+  ordens pagas não se excluem: cancelamento e estorno são feitos no Financeiro.
+
+<Aviso tipo="atencao" titulo="Excluir ordem não tem volta pela tela">
+  A ordem excluída sai do custeio e do Financeiro. Para repor, gere uma ordem nova.
 </Aviso>
 
-<Print src="institucional/custeio-detalhe.png" alt="Detalhe de um custeio autorizado: dados do custeio, autorização com o botão Cancelar custeio, formalização, o cartão Gerar ordens de pagamento e a lista de ordens com previsto, pago e em aberto, caixas de seleção e as ações de editar e excluir." legenda="Um custeio autorizado, o gerador de novas ordens e as ordens que ele já gerou no Financeiro." />
+## Finalidades
+
+Cada custeio tem uma **finalidade**, e cada finalidade define o **centro de custo
+padrão** que a ordem herda. A tela **Finalidades** lista **Nome**, **Beneficiário
+sugerido**, **Centro de custo padrão** e **Situação** (**Ativa** ou **Inativa**).
+
+Para criar, abra **Nova finalidade**; para alterar, clique em **Editar** na linha.
+
+| Campo | O que faz |
+|---|---|
+| **Nome** | Obrigatório (“Informe o nome da finalidade.”) |
+| **Tipo de beneficiário sugerido** | Ao escolher a finalidade no Novo custeio, o tipo de beneficiário já vem marcado. **Livre (o usuário escolhe)** não pré-escolhe nada |
+| **Descrição (opcional)** | Para orientar quem cadastra |
+| **Centro de custo padrão** | O centro que o custeio herda, salvo se quem cadastra escolher outro. **Sem padrão** deixa a ordem sem centro, a menos que o custeio informe um |
+| **Ordem de exibição** | Posição da finalidade na lista de escolha (número menor vem antes) |
+| **Finalidade ativa (aparece ao criar custeios)** | Desmarcada, a finalidade sai das escolhas do Novo custeio. Os custeios antigos continuam com ela |
+
+<Aviso tipo="nota" titulo="Finalidades são suas">
+  As finalidades são cadastradas por organização. Além das iniciais, você pode criar
+  outras (ex.: “ex-diretor”, “homenagem”). Não há exclusão: desmarque **Finalidade
+  ativa**.
+</Aviso>
+
+<Print src="institucional/custeio-finalidades.png" alt="Tela de finalidades do custeio, cada uma com o centro de custo padrão vinculado." legenda="Cada finalidade define o centro de custo herdado pelo lançamento." />
+
+## Convidados
+
+O convidado externo tem um cadastro leve próprio, no botão **Convidados** da lista.
+A tela tem busca por **Nome ou CPF**, e cada linha mostra **Nome**, **CPF** e
+**Contato**, com **Editar**. Para incluir, clique em **Novo convidado**:
+
+| Campo | Observação |
+|---|---|
+| **Nome** | Obrigatório (“Informe o nome do convidado.”) |
+| **CPF** | É por ele que a ordem acha o cadastro da pessoa, se ela tiver um |
+| **E-mail** e **Telefone** | Contato |
+| **Banco**, **Agência**, **Conta**, **Tipo de conta** | Conta para TED |
+| **Tipo da chave Pix** e **Chave Pix** | Para pagar por Pix |
+| **Observações** | Livre |
+
+Clique em **Cadastrar convidado** (ou **Salvar convidado**). Não há exclusão de
+convidado.
 
 <Aviso tipo="atencao" titulo="Convidado não é fornecedor">
-  O convidado externo tem um cadastro leve próprio, no botão **Convidados** da lista:
-  nome, CPF, contato e dados bancários. Ele **não** entra na lista de fornecedores
-  nem na esteira de Aquisição. Já a **Assessoria** sai do cadastro de fornecedores, e
-  as ordens têm o fornecedor como favorecido.
+  O convidado **não** entra na lista de fornecedores nem na esteira de Aquisição. Já
+  a **Assessoria** sai do cadastro de fornecedores, e as ordens têm o fornecedor como
+  favorecido.
 </Aviso>
 
 ## Encontrar e exportar
 
-A lista tem os quadros de resumo (aguardando autorização, autorizados, concluídos e
-total), busca e filtros por situação e finalidade. O botão **CSV** baixa a lista
-com os filtros atuais, e a exportação fica registrada na
-[Auditoria](/painel/ajuda/gestao/auditoria).
+A lista tem os quadros **Aguardando autorização**, **Autorizados**, **Concluídos** e
+**Total**. A busca aceita **Código, beneficiário ou descrição**, com os filtros de
+situação (**Todas as situações** ou uma delas) e de finalidade (**Todas as
+finalidades** ou uma). As colunas são Código, Beneficiário, Finalidade, Valor,
+Cadência e Situação.
 
-## Gerar novas ordens
-
-Depois de autorizado, o custeio pode ganhar **novas ordens de pagamento**, como
-um contrato: abra **Gerar ordens de pagamento** na página do custeio.
-
-- **Periodicidade** mensal, anual ou **única** (um pagamento avulso), com o
-  **valor**, o **primeiro vencimento** (sugerido no mês seguinte à última
-  ordem) e a **quantidade**.
-- **Motivo** obrigatório: ele entra na descrição e na trilha de cada ordem.
-- **Forma de pagamento**: vem preenchida com a do custeio (a chave Pix ou a
-  conta já validadas aparecem selecionadas). Dá para trocar — a troca vale só
-  para as novas ordens; as anteriores seguem com a forma do custeio. Em
-  **boleto**, anexe um arquivo por ordem.
-- **Autorização**: as novas ordens estendem o que foi autorizado, então nascem
-  **Em autorização** e passam pela alçada. Exceção: parcela **recorrente**
-  gerada por quem tem a permissão **Custeio institucional — autorizar** nasce
-  autorizada, como as originais, e espera só o documento fiscal (com a
-  formalização anexada, já *A pagar*).
-- Antes de gravar, a **auditoria** analisa; havendo apontamento, abre a tela de
-  confirmação.
-- Vencimentos que já têm ordem do custeio são pulados — rodar de novo não
-  duplica. O vencimento de uma ordem **cancelada** pode ser gerado de novo.
-
-Na lista **Ordens de pagamento** do custeio ficam o **previsto**, o **pago** e o
-**em aberto** (sem as canceladas). As ordens ainda **não autorizadas** ganham
-uma caixa de seleção: marque e clique em **Excluir marcadas**. As autorizadas se
-cancelam no Financeiro.
-
-Cada ordem ainda **não paga** nem em processamento tem, na coluna **Ações**,
-**Editar** (descrição, valor e vencimento, com motivo) e **Excluir**. A edição é
-a mesma correção do Financeiro: o antes e o depois ficam no histórico. Numa ordem
-já autorizada, **valor** menor ou igual ao aprovado mantém a autorização; valor
-maior a devolve para autorização. Excluir uma
-ordem autorizada desfaz a autorização — o histórico registra isso.
-
-## Editar e cancelar
-
-- **Editar** só em **rascunho**. Depois de submetido, o custeio não muda mais.
-- **Reprovado** pode ser **reaberto para correção**: volta a rascunho (o motivo
-  da reprovação continua visível), é corrigido e submetido de novo.
-- **Cancelar** pede um **motivo** e vale em rascunho, aguardando autorização ou
-  autorizado. O custeio guarda quem cancelou, quando e por quê.
-- **Cancelar um custeio autorizado** exige a permissão **Custeio institucional —
-  autorizar**. As ordens **ainda não pagas** são canceladas junto no
-  Financeiro; as pagas continuam como estão. Se alguma ordem já estiver **em
-  pagamento** (*Processando* ou numa remessa enviada ao banco), o cancelamento
-  é recusado até o Financeiro resolvê-la.
-- **Não há exclusão**: o custeio cancelado ou reprovado fica no histórico.
-- **Cancelamento pelo Financeiro**: se o Financeiro cancelar **todas** as ordens
-  de um custeio, ele passa a **cancelado** sozinho, com o motivo da última
-  ordem. Se o Financeiro **desfizer** o cancelamento de uma ordem, o custeio
-  volta a **autorizado**. Ordens canceladas aparecem na lista do custeio com o
-  motivo.
+O botão **CSV** baixa a lista com os filtros atuais (Código, Beneficiário, Tipo,
+Finalidade, Valor da parcela, Cadência, Nº de parcelas, 1º vencimento e Situação). A
+exportação fica registrada na [Auditoria](/painel/ajuda/gestao/auditoria).
 
 ## Erros comuns
 
 - **"O custeio não gerou a ordem de pagamento."** As ordens saem na
-  **autorização** — um custeio em **rascunho** ou apenas submetido ainda não
-  gerou nada.
-- **"Vou pagar um convidado — cadastro como fornecedor?"** Não. Use **Custeio**
-  com beneficiário *Convidado externo*; ele não entra em Fornecedores nem em Aquisição.
-- **"Não aparece a finalidade que preciso."** Cadastre-a em **Finalidades**, já
-  com o **centro de custo padrão** — é ele que a ordem herda.
+  **autorização**. Um custeio em rascunho ou só submetido ainda não gerou nada.
+- **"Escolha a finalidade." / "Escolha o beneficiário."** Os dois são obrigatórios.
+  No filiado, clique no nome na lista de resultados: só digitar não escolhe.
+- **"Informe a data do primeiro vencimento." / "Informe o número de parcelas."** O
+  custeio recorrente precisa dos dois.
+- **"Escolha a forma de pagamento."** A forma é obrigatória, com o “para onde”
+  (chave, conta, código Pix, caixa ou boleto).
+- **"Cole o código Pix copia e cola (começa com 000201)."** O que foi colado não é
+  um código Pix completo.
+- **"Só é possível editar custeios em rascunho."** Depois de submetido, o custeio
+  não muda. Se foi reprovado, use **Reabrir para correção**.
+- **"Diga por que o custeio precisa de novas ordens."** O **Motivo** é obrigatório
+  em Gerar ordens.
+- **"Anexe N boleto(s), um por ordem — vieram M."** Em boleto, cada ordem nova
+  precisa do seu arquivo.
+- **"Esta ordem já está … — o documento fiscal já foi recebido."** Alguém já mandou
+  o documento dessa parcela. Recarregue a página.
+- **"Cancelar um custeio já autorizado exige a permissão de autorizar custeios."**
+  Peça a quem autoriza.
+- **"Vou pagar um convidado — cadastro como fornecedor?"** Não. Use **Custeio** com
+  beneficiário *Convidado externo*.
+- **"Não aparece a finalidade que preciso."** Cadastre-a em **Finalidades**, já com
+  o **centro de custo padrão**, ou confira se ela não está inativa.
 - **"Só registro, não autorizo."** Autorizar exige **Custeio institucional —
-  autorizar**; registrar abre para a permissão de edição.
+  autorizar**; registrar exige a permissão de edição.
 
 <VejaTambem
   links={[

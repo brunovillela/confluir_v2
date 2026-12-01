@@ -4,6 +4,10 @@ trabalho do time da entidade. Em **Ferramentas**, os cartões são **Projetos**,
 
 <RequerPermissao>Projetos</RequerPermissao>, <RequerPermissao>Demandas</RequerPermissao>, <RequerPermissao>Tarefas</RequerPermissao> ou <RequerPermissao>Anomalias</RequerPermissao>
 
+**Onde fica:** em **Ferramentas**, os cartões **Projetos**, **Demandas e tarefas**,
+**Anomalias**, **Automações**, **Modelos e pedidos** e **Painéis**. A tela de
+**Tarefas** abre pelo botão **Tarefas**, no alto de Demandas.
+
 ## Projetos
 
 Um projeto agrupa um conjunto de trabalho com um objetivo comum. É o mesmo cadastro
@@ -41,6 +45,28 @@ e a finalização.
     finalizadas junto. **Reabrir projeto** o traz de volta, mas não reabre as tarefas.
   </Passo>
 </PassoAPasso>
+
+| Campo do projeto | Obrigatório | O que preencher |
+|---|---|---|
+| **Título do projeto** | Sim | O nome, como "Festa Julina do NF" |
+| **Tipo** | Sim | Atividades sindicais, Eventos culturais ou Obras e reformas |
+| **Orçamento (R$)** | Não | O teto de gasto. Sem ele, não há saldo nem alerta de estouro |
+| **Início** e **Término previsto** | Não | O término passado sem finalizar deixa o projeto **Atrasado** |
+| **Centro de custo** | Não, mas recomendado | É o centro que as compras e ordens do projeto herdam |
+| **Detalhamento** | Não | Descrição, objetivos e observações |
+| **Projeto estratégico** | Não | Marca o projeto para o filtro **Só estratégicos** e o quadro do topo |
+
+A página do projeto mostra também **Departamentos**. Esse dado não tem campo para
+preencher: vem dos projetos antigos, importados do sistema anterior, e aparece com
+"—" nos novos.
+
+Projeto **não se exclui**. O que não vai mais adiante se **finaliza**; o lançado
+por engano pode ser finalizado e, se teve gasto, as despesas transferidas para o
+projeto certo (abaixo).
+
+Erros que a tela mostra: "Informe o título do projeto.", "Selecione o tipo do
+projeto.", "Diga o que deve estar pronto no marco." e "Informe a data prevista do
+marco."
 
 ### Quanto o projeto gastou
 
@@ -282,6 +308,56 @@ Mexe nas tarefas do projeto quem tem **Projetos — editar**, **Tarefas** ou **D
   </Passo>
 </PassoAPasso>
 
+### Os campos da demanda
+
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Nome da demanda** | Sim | A frente de atuação, como "Atuação no Conselho Nacional de Saúde" |
+| **Situação** | — | **A fazer**, **Fazendo** ou **Feito** |
+| **Responsável** | Não | Quem conduz. "(não definido)" deixa sem dono |
+| **Prazo** | Não | A demanda com prazo vencido e não Feito entra em **Atrasadas (prazo vencido)** |
+| **Orçamento (R$)** | Não | Só informativo |
+| **Descrição** | Não | Objetivo, contexto e encaminhamentos |
+
+Sem o nome, a tela mostra "Informe o nome da demanda."
+
+### A lista e o quadro de demandas
+
+**Onde fica:** **Ferramentas → Demandas e tarefas**. A busca e os filtros de
+situação (**Em aberto**, **Atrasadas (prazo vencido)**, A fazer, Fazendo, Feito),
+**responsável** e **departamento** valem para a lista. Na aba **Quadro**, o filtro
+de situação é ignorado (o quadro já mostra as três colunas), e a coluna **Feito**
+traz só as **30** demandas concluídas mais recentes; as demais continuam na lista.
+
+Os **relatos do sistema** (problemas e sugestões que as pessoas mandam pelo menu de
+ajuda) também viram demandas, do tipo "Feedback do sistema". O item **Relatos do
+sistema a tratar**, na caixa de entrada, abre a lista filtrada, com "Mostrando só:
+Feedback do sistema (em aberto)" no alto e o link **ver todas** para tirar o
+filtro.
+
+### Excluir uma demanda
+
+O cartão **Excluir esta demanda** fica no **pé da página** da demanda e aparece só
+para quem **criou** a demanda e tem **Demandas**. Na demanda antiga, sem criador
+registrado, aparece para o **responsável**.
+
+<PassoAPasso>
+  <Passo titulo="Confira o que vai junto">
+    O texto do cartão diz o que acontece: as **tarefas** não são apagadas, só
+    deixam de pertencer à demanda e ficam avulsas; os **checklists** e os
+    **comentários** da demanda são apagados.
+  </Passo>
+  <Passo titulo="Confirme">
+    Clique em **Excluir demanda** e confirme na janela. A lista abre com o aviso
+    "Demanda excluída."
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="perigo" titulo="Excluir a demanda não tem volta">
+  Não há lixeira nem como recuperar a demanda pela tela. Se a demanda só perdeu o
+  sentido, prefira passá-la para **Feito**: o histórico fica guardado.
+</Aviso>
+
 <Aviso tipo="atencao" titulo="Demanda que veio do portal">
   Quando a demanda nasce de uma solicitação do filiado pelo portal, ela não vai para
   **Feito** direto. Para concluir, use **Responder e concluir** no bloco **Conversa
@@ -300,29 +376,74 @@ trabalho repetido. Cada regra é uma frase montada em três escolhas:
 | uma tarefa for concluída | passar a demanda para Feito, se todas as tarefas dela estiverem concluídas · avisar uma pessoa |
 | uma tarefa atrasar | mudar a prioridade para Alta · pôr uma etiqueta · avisar uma pessoa |
 
-**Em** limita a regra a uma demanda; sem isso, vale para todas as tarefas. A regra de
-atraso roda uma vez por dia, de manhã, para as tarefas que venceram nos últimos 7 dias.
-Cada regra age uma vez por tarefa e ocasião, e **uma regra não dispara outra**. A lista
-mostra quantas vezes cada regra agiu e a última; o botão liga e desliga a regra sem
-apagá-la. A demanda vinda do portal do filiado não vai para Feito por regra: ela se
-conclui respondendo ao filiado.
+<PassoAPasso>
+  <Passo titulo="Monte a frase">
+    Em **Quando**, escolha o gatilho. Em **Em**, deixe **Qualquer demanda ou
+    avulsa** ou escolha **Só na demanda: …**. Em **Então**, escolha a ação (a
+    lista muda conforme o gatilho).
+  </Passo>
+  <Passo titulo="Complete a ação">
+    Ações com pessoa (atribuir, avisar) pedem a **Pessoa**; pôr etiqueta pede a
+    **Etiqueta**. Se ainda não há etiquetas, a tela mostra "Crie a etiqueta antes,
+    em Tarefas → Etiquetas."
+  </Passo>
+  <Passo titulo="Crie">
+    Clique em **Criar automação**. A regra entra na lista já ligada, escrita como
+    frase.
+  </Passo>
+</PassoAPasso>
+
+A regra de atraso roda uma vez por dia, de manhã, para as tarefas que venceram nos
+últimos 7 dias. Cada regra age uma vez por tarefa e ocasião, e **uma regra não
+dispara outra**. A lista mostra quantas vezes cada regra agiu e a última.
+
+- **Ligar e desligar**: a chave da linha para a regra sem apagá-la.
+- **Excluir**: a lixeira da linha pede confirmação ("Excluir a automação?") e apaga
+  a regra. O que ela já fez nas tarefas continua.
+- Não há edição: para mudar uma regra, crie a nova e exclua a antiga.
+
+A demanda vinda do portal do filiado não vai para Feito por regra: ela se conclui
+respondendo ao filiado.
 
 ## Modelos e pedidos
 
 Em **Ferramentas → Modelos e pedidos**, quem tem **Demandas** monta:
 
 <PassoAPasso>
-  <Passo titulo="Modelos de demanda e de projeto">
-    Um modelo guarda as tarefas de um trabalho que se repete (um congresso, uma campanha
-    salarial, um evento cultural), cada uma com o prazo em dias **antes** ou **depois** de
-    uma data de referência, a prioridade, o procedimento e o checklist. O modelo de
-    projeto também guarda os **marcos**.
+  <Passo titulo="Crie o modelo">
+    No cartão **Modelos**, escreva o nome (por exemplo, "Congresso regional"),
+    escolha **De demanda** ou **De projeto** e clique em **Criar modelo**. A
+    página do modelo abre. Um modelo guarda as tarefas de um trabalho que se
+    repete (um congresso, uma campanha salarial, um evento cultural); o de
+    projeto guarda também os **marcos**.
+  </Passo>
+  <Passo titulo="Adicione as tarefas e os marcos">
+    Em **Adicionar ao modelo**: no modelo de projeto, escolha **Tarefa** ou
+    **Marco**; escreva o título ("Contratar o espaço"); diga quando, em número de
+    dias e **dias antes**, **dias depois** ou **no dia** (até 730 dias); escolha a
+    **Prioridade** e, se houver, o **Procedimento** (um documento de Documentos).
+    No campo de checklist, escreva um passo por linha. Clique em **Adicionar ao
+    modelo**. Repita para cada item.
+  </Passo>
+  <Passo titulo="Corrija o que precisar">
+    Os itens não se editam: a lixeira da linha (**Excluir do modelo**) tira o item
+    na hora, sem confirmação, e você o adiciona de novo do jeito certo. O nome e a
+    descrição do modelo mudam no cartão **Sobre o modelo**, com **Salvar**.
   </Passo>
   <Passo titulo="Use o modelo">
-    Em **Demandas**, **Nova a partir de modelo** cria a demanda já com as tarefas; na
-    página da demanda, **Aplicar modelo** acrescenta as tarefas; na página do projeto,
-    **Aplicar modelo** cria os marcos e as tarefas. Informe a **data de referência** (o dia
-    do evento ou da entrega): os prazos são contados a partir dela.
+    Em **Demandas**, **Nova a partir de modelo** cria a demanda já com as tarefas
+    (pede **Modelo**, **Nome da demanda** e **Data de referência**). Na página da
+    demanda, **Aplicar modelo** acrescenta as tarefas; na página do projeto,
+    **Aplicar modelo** cria os marcos e as tarefas. A **Data de referência** é o
+    dia do evento ou da entrega: os prazos são contados a partir dela. Em demanda,
+    **Responsável pelas tarefas** põe uma pessoa em todas as tarefas de uma vez;
+    **Ninguém por enquanto** deixa sem responsável. Confirme em **Criar demanda**
+    ou **Aplicar**.
+  </Passo>
+  <Passo titulo="Excluir o modelo">
+    **Excluir modelo**, no cartão **Sobre o modelo**, pede confirmação. As
+    demandas e os projetos criados com ele continuam; os formulários de pedido que
+    o usavam ficam **sem modelo** (passam a criar só a demanda).
   </Passo>
   <Passo titulo="Salve uma demanda como modelo">
     Na página da demanda, **Salvar como modelo** transforma as tarefas dela num modelo,
@@ -330,13 +451,28 @@ Em **Ferramentas → Modelos e pedidos**, quem tem **Demandas** monta:
     procedimento.
   </Passo>
   <Passo titulo="Formulários de pedido">
-    Um formulário (por exemplo, "Pedido à Comunicação") tem quem recebe os pedidos e,
-    se quiser, um modelo de demanda. Ele aparece em **Pedidos** (também em Meu perfil →
-    Pedidos a outros setores) para qualquer pessoa do painel. O pedido vira uma demanda de
-    quem recebe, com as tarefas do modelo, e quem recebe é avisado. Quem pediu acompanha em
-    **Meus pedidos** e é avisado quando a demanda vai para **Feito**.
+    No cartão **Formulários de pedido**, em **Novo formulário**, preencha o nome
+    (por exemplo, "Pedido à Comunicação"), **Quem recebe os pedidos…**
+    (obrigatório), o modelo de demanda (ou **Sem modelo (só a demanda)**) e a
+    orientação para quem pede (o que informar, prazo mínimo). Deixe marcado
+    **Recebendo pedidos** e clique em **Criar formulário**. Ele aparece em
+    **Pedidos** (também em Meu perfil → Pedidos a outros setores) para qualquer
+    pessoa do painel. O pedido vira uma demanda de quem recebe, com as tarefas do
+    modelo, e quem recebe é avisado. Quem pediu acompanha em **Meus pedidos** e é
+    avisado quando a demanda vai para **Feito**.
+  </Passo>
+  <Passo titulo="Editar, pausar ou excluir o formulário">
+    Cada formulário existente aparece no mesmo cartão, já preenchido: mude os
+    campos e clique em **Salvar**. Desmarcar **Recebendo pedidos** pausa o
+    formulário sem apagá-lo. **Excluir** pede confirmação: o formulário deixa de
+    receber pedidos, e as demandas já criadas continuam.
   </Passo>
 </PassoAPasso>
+
+Erros que a tela mostra: "Dê um nome ao modelo.", "Descreva a tarefa ou o marco.",
+"Escolha o modelo.", "Dê um nome à demanda.", "Informe a data de referência (o dia
+do evento ou da entrega).", "Dê um nome ao formulário (ex.: Pedido à
+Comunicação)." e "Escolha quem recebe os pedidos."
 
 ## Painéis por departamento
 
@@ -424,7 +560,8 @@ tratado. Ela tem cartão próprio em Ferramentas.
     **Responsável pela apuração** e a **Descrição detalhada**.
   </Passo>
   <Passo titulo="Investigue">
-    Preencha até cinco **Por quê?** e a **Causa raiz**.
+    Em **Investigação (5 porquês)**, preencha **Por quê 1?** a **Por quê 5?** e a
+    **Causa raiz**.
   </Passo>
   <Passo titulo="Trate">
     As **Providências** são tarefas ligadas à anomalia, adicionadas na página dela.
@@ -432,15 +569,32 @@ tratado. Ela tem cartão próprio em Ferramentas.
   <Passo titulo="Marque as etapas">
     Em **Editar**, marque **Investigada**, **Tratada (providências tomadas)** e
     **Eficácia verificada**. A lista filtra por **Em aberto**, **Verificadas** e
-    **Todas**.
+    **Todas**, e busca pelo **Fato**.
   </Passo>
 </PassoAPasso>
+
+"Em aberto" é toda anomalia **sem Eficácia verificada**, mesmo que já esteja
+investigada e tratada. Ela só sai de Em aberto quando alguém confere que as
+providências resolveram e marca **Eficácia verificada**. Os quadros do topo contam
+**Anomalias**, **Em aberto** e **Eficácia verificada**.
+
+| Campo da anomalia | Obrigatório | O que preencher |
+|---|---|---|
+| **Fato — o que aconteceu** | Sim | O problema, objetivo, como "Desfiliação sem a solicitação do filiado" |
+| **Conformidade — o que era esperado** | Não | O comportamento ou resultado correto |
+| **Data da ocorrência** | Não | Quando aconteceu |
+| **Responsável pela apuração** | Não | Quem investiga |
+| **Descrição detalhada** | Não | O contexto |
+| **Investigação (5 porquês)**: **Por quê 1?** a **Por quê 5?**, e **Causa raiz** | Não | Cada porquê responde ao anterior, até chegar à causa |
+
+Anomalia **não se exclui**: registrada, ela segue as etapas até a eficácia
+verificada. A sugestão do sistema que não é anomalia se **Descarta** antes de abrir.
 
 ### Quem vê o quê
 
 | Permissão | O que libera |
 |---|---|
-| **Demandas** | Criar, editar, mudar a situação e excluir demandas; e tudo o que Tarefas libera |
+| **Demandas** | Criar, editar e mudar a situação das demandas; excluir só as que a própria pessoa criou; Automações e Modelos e pedidos; e tudo o que Tarefas libera |
 | **Tarefas** | Ver as demandas (sem editá-las) e trabalhar nas tarefas: criar, editar, concluir, excluir, vincular e desvincular, avulsas, de demandas ou de projetos |
 | **Projetos — editar** | Além do projeto, as tarefas dele: criar, editar, concluir, excluir, vincular e desvincular |
 | **Anomalias** | Ver, registrar e tratar anomalias: o fato, a causa raiz e as providências, que são tarefas (criar, editar, concluir e excluir) |
@@ -474,6 +628,21 @@ Quem só tem Anomalias não vê as demandas.
   Telegram e celular dependem de **Meu perfil → Avisos → Tarefa atribuída a você**.
 - **"Descreva o fato (o que aconteceu)."** O fato é o único campo obrigatório da
   anomalia.
+- **"Não vejo o botão Excluir demanda."** Ele fica no pé da página e aparece só
+  para quem criou a demanda (ou, na demanda antiga, para o responsável) e tem a
+  permissão **Demandas**.
+- **"Descreva a tarefa."** O título da tarefa é obrigatório.
+- **"O início não pode ser depois do prazo."** Ajuste o **Início** ou o **Prazo** no
+  lápis da tarefa.
+- **"Você não pode mexer no checklist desta tarefa."** O checklist é do responsável,
+  de quem pediu a tarefa e de quem tem **Tarefas**; os demais só veem.
+- **"A coluna Feito do quadro de demandas não mostra uma demanda antiga."** O
+  quadro traz só as 30 concluídas mais recentes; use a aba de lista com a
+  situação **Feito**.
+- **"Quero apagar um projeto ou uma anomalia."** Não há exclusão: finalize o
+  projeto; a anomalia segue as etapas até **Eficácia verificada**.
+- **"Crie a etiqueta antes, em Tarefas → Etiquetas."** A automação de etiqueta
+  precisa de uma etiqueta já criada: abra **Tarefas → Etiquetas**, crie e volte.
 
 <VejaTambem
   links={[

@@ -1,12 +1,24 @@
-O perfil reúne tudo o que o sistema sabe sobre um associado, numa página só.
-Você chega a ele clicando em qualquer linha da lista de filiados.
+O perfil reúne tudo o que o sistema sabe sobre um associado, numa página só, e é
+dele que saem a edição do cadastro, os vínculos, os documentos e o prontuário.
+
+**Onde fica:** Filiados → **Todos os filiados** → clique no nome da pessoa. Também
+se chega pela **Busca rápida** do painel de Filiados: digite três letras ou mais e
+clique na sugestão. Ler a ficha pede uma das permissões abaixo; mudar qualquer
+coisa nela (cadastro, vínculo, documento, etapa, prontuário) pede **Gestão da
+filiação**.
+
+<RequerPermissao>Filiados, Gestão da filiação ou Receitas e contribuições</RequerPermissao>
 
 ## O topo: identidade e situação
 
-Mostra o **nome**, o **CPF**, a **matrícula** e o selo da **condição** atual da
-filiação. Se a matrícula sindical já foi trocada (no arranjo da numeração ou
+Mostra o **nome**, o **CPF**, a **matrícula** sindical e o selo da **condição**
+atual da filiação. Se a pessoa tem **nome social**, ele aparece ao lado
+("Nome social: …"). Cadastro sem condição gravada mostra o selo **Ativo** quando
+ainda tem vínculo em aberto e **Desfiliado** quando todos os vínculos estão
+encerrados. Se a matrícula sindical já foi trocada (no arranjo da numeração ou
 numa mesclagem), os números antigos aparecem ao lado, entre parênteses ("antes
-100084"); passe o mouse para ver até quando valeram e por quê. Acima, à direita, os botões:
+100084"); passe o mouse para ver até quando valeram e por quê. Acima, à direita,
+os botões:
 
 - **Visualizar área** — abre o portal como o filiado o vê, em somente leitura
   (bom para dar suporte). Precisa de CPF válido no cadastro: sem ele, a tela avisa
@@ -17,27 +29,15 @@ numa mesclagem), os números antigos aparecem ao lado, entre parênteses ("antes
   QR de verificação. A diferença é a frase final, que diz que a declaração foi
   emitida pela entidade. Funciona mesmo com a área do associado desabilitada, e
   cada emissão fica no prontuário. Cadastro excluído não tem o botão.
-- **Editar cadastro** — abre o formulário de edição (dados pessoais, contato,
-  endereço, a condição da filiação e a forma de recebimento) e, à parte, o cartão
-  **CPF e matrícula sindical**, que confere repetição e registra a correção no
-  prontuário.
+- **Editar cadastro** — abre o formulário de edição e, à parte, o cartão **CPF e
+  matrícula sindical**. Ver [Editar o cadastro](#editar), mais abaixo.
   <RequerPermissao>Gestão da filiação</RequerPermissao>
-
-<Aviso tipo="atencao" titulo="Condição em Editar cadastro é para acerto">
-  Ao trocar a **Condição da filiação** em Editar cadastro, aparece o campo **Por que
-  mudou** e a caixa **Avisar o filiado**. Ao salvar, a troca fica no prontuário com
-  a data, o seu nome e o motivo; o tempo na etapa recomeça; a data da etapa (por
-  exemplo, quando ficou Ativo) só é preenchida se estiver vazia, para uma correção
-  não mexer na carência. Com a caixa marcada, quem passa a Ativo ou conclui a
-  desfiliação recebe o mesmo e-mail do Avançar etapa. Para seguir o processo normal
-  (ficha, fonte, ativo, desfiliação), prefira **Avançar etapa** ou a remessa.
-</Aviso>
 - **LGPD** — abre o pedido de eliminação dos dados. Ver
   [LGPD: direito ao esquecimento](#lgpd), mais abaixo.
 
 O selo **Filiação excluída** marca cadastro excluído, que na lista só aparece nos
-filtros Excluídas e Todas. Se o cadastro foi incorporado a outro numa mesclagem, um aviso no topo traz o link **Abrir o cadastro
-que ficou**.
+filtros Excluídas e Todas. Se o cadastro foi incorporado a outro numa mesclagem,
+um aviso no topo traz o link **Abrir o cadastro que ficou**.
 
 <Aviso tipo="nota" titulo="O CPF é a identidade da pessoa">
   Registros antigos da mesma pessoa (mesmo CPF válido) aparecem no cartão
@@ -50,15 +50,28 @@ que ficou**.
 ## Andamento da filiação
 
 Quando o cadastro está com uma filiação (ou desfiliação) **em andamento**,
-aparece o **gráfico de etapas** — a linha com marcos preenchidos por data — e o
-botão **Avançar etapa**. Ele some quando o processo chega a Ativo ou Inativo.
-Ver [Acompanhamento](/painel/ajuda/filiados/acompanhamento).
+aparece o cartão **Processo de filiação** (ou **Processo de desfiliação**), com a
+**Etapa atual**, o **gráfico de etapas** — a linha com marcos preenchidos por
+data — e o botão **Avançar etapa**. Ele some quando o processo chega a Ativo ou
+Inativo. Ver [Acompanhamento](/painel/ajuda/filiados/acompanhamento).
+
+<Aviso tipo="atencao" titulo="Avançar até Ativo ou Inativo manda e-mail ao filiado">
+  O avanço é imediato, sem confirmação. Quando ele leva a **Ativo** (vindo da
+  filiação) ou a **Inativo** (vindo da desfiliação), o filiado recebe um aviso no
+  sino do portal e um e-mail: as boas-vindas ou a desfiliação concluída. Não
+  avance etapa para testar nem para corrigir cadastro: para acerto, troque a
+  condição em Editar cadastro com a caixa de aviso desmarcada.
+</Aviso>
 
 ## Identificação, contato e endereço
 
-Três cartões com os dados cadastrais: nascimento, sexo e a **forma de
-recebimento** da contribuição; e-mails e telefones (com o selo de WhatsApp
-quando marcado); e o endereço completo.
+Três cartões com os dados cadastrais:
+
+- **Identificação**: **Nascimento**, **Sexo**, **Primeira filiação em** (a data
+  de filiação mais antiga entre os vínculos), **Atualizado em** (a última gravação
+  no cadastro) e a **Forma de recebimento**.
+- **Contato**: e-mails e telefones, com o selo de WhatsApp quando marcado.
+- **Endereço**: o endereço completo.
 
 A **forma de recebimento** — *Consignado*, *Pix*, *Boleto* ou *Não informada*
 — é atualizada sozinha pela remessa mais nova que traz o filiado (ver
@@ -66,6 +79,92 @@ A **forma de recebimento** — *Consignado*, *Pix*, *Boleto* ou *Não informada*
 cadastro**: a forma aparece em cartões, cada um com a explicação.
 
 <Print src="filiados/perfil.png" alt="Perfil do filiado com o topo (nome, CPF, condição, botões Visualizar área e Editar), o gráfico de etapas, os cartões de identificação, contato e endereço e o histórico de filiação com as etiquetas de documentos e o triângulo de advertência nas linhas incompletas." legenda="Perfil completo: topo com a condição, etapas, dados cadastrais e o histórico de filiação com as pendências marcadas." />
+
+<span id="editar" className="block scroll-mt-20" />
+
+## Editar o cadastro
+
+<RequerPermissao>Gestão da filiação</RequerPermissao>
+
+<PassoAPasso>
+  <Passo titulo="Abra a edição">
+    No topo da ficha, clique em **Editar cadastro**. A tela **Editar cadastro**
+    mostra, abaixo do título, o nome, o CPF e a matrícula atuais.
+  </Passo>
+  <Passo titulo="Corrija o que precisa">
+    Os dados ficam em quatro cartões: **Identificação**, **Forma de recebimento**,
+    **Contato** e **Endereço**. Veja a tabela abaixo.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Salvar alterações**. A tela volta à ficha com "Cadastro atualizado
+    com sucesso." **Cancelar** volta sem gravar.
+  </Passo>
+</PassoAPasso>
+
+| Campo | O que é | Regras |
+|---|---|---|
+| **Nome completo** | Nome de registro | Obrigatório |
+| **Nome social** | Como a pessoa prefere ser chamada | Opcional; aparece no topo da ficha |
+| **Sexo** | Não informado, Masculino, Feminino ou Outro | Alimenta os gráficos do painel |
+| **Data de nascimento** | Dia, mês e ano | Usada nos aniversariantes e na ficha pública |
+| **Condição da filiação** | A etapa do cadastro (Ativo, Inativo, etapas de filiação e desfiliação, Falecido, Excluído(a) do quadro associativo) ou **Sem condição** | Ver o aviso abaixo antes de trocar |
+| **Forma de recebimento** | **Não informado**, **Consignado (desconto em folha)**, **Pix** ou **Boleto** | A remessa mais nova sobrescreve |
+| **Email pessoal** / **Email corporativo** | Os dois e-mails do cadastro | Formato de e-mail; senão, "Email inválido em …" |
+| **Telefone 1** / **Telefone 2** | Com DDD | A caixa **É WhatsApp** marca o selo verde |
+| **CEP** | Oito dígitos | Ao sair do campo, preenche **Logradouro**, **Bairro**, **Cidade** e **UF** |
+| **Número**, **Complemento** | Do endereço | Opcionais |
+| **UF** | Duas letras | — |
+
+<Aviso tipo="atencao" titulo="Condição em Editar cadastro é para acerto">
+  Ao trocar a **Condição da filiação**, aparecem o campo **Por que mudou (vai para
+  o prontuário)** e a caixa **Avisar o filiado por e-mail quando a filiação ficar
+  ativa ou a desfiliação for concluída**, que já vem marcada. Ao salvar, a troca
+  fica no prontuário com a data, o seu nome e o motivo; o tempo na etapa recomeça;
+  a data da etapa (por exemplo, quando ficou Ativo) só é preenchida se estiver
+  vazia, para uma correção não mexer na carência. Com a caixa marcada, quem passa
+  de uma etapa da filiação a Ativo, ou de uma etapa da desfiliação a Inativo,
+  recebe o mesmo e-mail do Avançar etapa. **Desmarque a caixa** quando for só um
+  acerto de dado. Para seguir o processo normal (ficha, fonte, ativo,
+  desfiliação), prefira **Avançar etapa** ou a remessa.
+</Aviso>
+
+<Aviso tipo="nota" titulo="Aceita receber mensagens do sindicato">
+  Essa caixa, no cartão Contato, só fica gravada no cadastro. Quem decide se a
+  pessoa recebe a mala direta são os botões **Parar de enviar** e **Voltar a
+  enviar**, no cartão Consentimentos da ficha.
+</Aviso>
+
+### CPF e matrícula sindical
+
+CPF e matrícula são a identidade do cadastro, por isso ficam num cartão à parte,
+abaixo do formulário, com botão próprio.
+
+<PassoAPasso>
+  <Passo titulo="Digite o número certo">
+    No cartão **CPF e matrícula sindical**, corrija o **CPF** ou a **Matrícula
+    sindical**. O link **Usar a próxima livre (N)** põe no campo a menor matrícula
+    vaga. Se o CPF gravado não é válido, o cartão avisa "O CPF gravado (…) não é
+    válido" e deixa o campo vazio: informe o certo ou deixe em branco até confirmar
+    com o filiado.
+  </Passo>
+  <Passo titulo="Grave">
+    Clique em **Corrigir identidade**. Dando certo, aparece "CPF e matrícula
+    atualizados — a mudança ficou registrada no prontuário.", com o antes e o
+    depois.
+  </Passo>
+</PassoAPasso>
+
+O botão recusa, com a mensagem na tela:
+
+- CPF com dígitos errados: "CPF … inválido — confira os dígitos."
+- CPF de outro cadastro: "O CPF … já está no cadastro de …". Abra esse cadastro:
+  se for a mesma pessoa, junte os dois em
+  [Possíveis duplicidades](/painel/ajuda/filiados/duplicidades).
+- Matrícula de outro cadastro: "A matrícula sindical … já é de …".
+- Matrícula longa demais: "… tem dígitos demais — parece um CPF ou outro número."
+- Apagar a matrícula: "A matrícula sindical não pode ficar em branco depois de
+  atribuída."
+- Nada diferente do que estava: "Nada mudou."
 
 ### Contatos de emergência
 
@@ -159,30 +258,82 @@ antigo.
 
 ## Consentimentos
 
-Mostra qual **versão** dos termos legais (LGPD e autorização de desconto) o
-associado aceitou, e quando. Como os termos são versionados, fica registrado
-exatamente o texto vigente no momento do aceite — uma mudança futura não
-reescreve o passado. Ver [Termos legais](/painel/ajuda/filiados/termos).
+Mostra qual **versão** dos termos legais o associado aceitou, e quando, em dois
+quadros: **Proteção de dados (LGPD)** e **Desconto em folha**. Cada um diz
+"Aceito em (data) · versão (código)". Clique em **Ver texto aceito** para ler o
+texto exato daquela versão. Aceite antigo, de antes do versionamento, aparece como
+**versão não identificada**; quem nunca aceitou mostra **Sem aceite registrado**.
+Como os termos são versionados, uma mudança futura não reescreve o passado. Ver
+[Termos legais](/painel/ajuda/filiados/termos).
 
-O mesmo cartão mostra se o filiado **recebe a mala direta** e, se pediu para
-não receber, quando e por onde (link do e-mail, portal ou secretaria). Com
-**Parar de enviar** / **Voltar a enviar**, a secretaria registra o pedido feito
-por telefone ou no balcão — vale para todos os cadastros do CPF. Os botões exigem
-Gestão da filiação ou a permissão de mensagens da Comunicação. Ver
-[Mala direta](/painel/ajuda/noticias/mala-direta).
+O terceiro quadro, **Comunicados por e-mail**, mostra se o filiado **recebe a
+mala direta** e, se pediu para não receber, quando e por onde (link do e-mail,
+portal ou secretaria). Com **Parar de enviar** / **Voltar a enviar**, a secretaria
+registra o pedido feito por telefone ou no balcão — vale para todos os cadastros
+do CPF. Os botões exigem Gestão da filiação ou a permissão de mensagens da
+Comunicação. Ver [Mala direta](/painel/ajuda/noticias/mala-direta).
 
 ## Histórico de filiação
 
 A tabela reúne, num só lugar, os vínculos do associado: **fonte pagadora**,
 cargo, lotação, **matrícula**, datas de **admissão** e **saída na fonte** (coluna
-Demissão), e as datas de **filiação** e **desfiliação**. Em fundo de pensão, cargo
-e lotação vazios aparecem como **não aplicável**. O botão **Adicionar vínculo** e
-o lápis de cada linha exigem Gestão da filiação. Na edição do vínculo há ainda a
-**condição na fonte pagadora** (trabalhador da ativa, beneficiário aposentado
-ou pensionista — diferente da condição sindical, que é junto ao sindicato; o
-padrão segue o tipo da fonte: empresa → ativa, fundo de pensão → aposentado) e
-o **regime de trabalho** (administrativo, ininterrupto de revezamento, idem
-offshore ou misto).
+Demissão), as datas de **filiação** e **desfiliação** e a coluna **Documentos**.
+O título mostra quantos registros há. Em fundo de pensão, cargo e lotação vazios
+aparecem como **não aplicável**. O botão **Adicionar vínculo** e o lápis de cada
+linha exigem Gestão da filiação.
+
+<Aviso tipo="nota" titulo="Vínculo empregatício e de filiação juntos">
+  Antes havia duas tabelas separadas com a mesma informação. Agora é uma só:
+  tudo o que era "vínculos empregatícios" (cargo, lotação, matrícula, admissão,
+  demissão) está no **Histórico de filiação**.
+</Aviso>
+
+### Adicionar um vínculo
+
+Use quando a pessoa entra numa fonte pagadora nova: outra empresa, o fundo de
+pensão depois da aposentadoria, uma volta à mesma empresa depois de ter saído.
+
+<RequerPermissao>Gestão da filiação</RequerPermissao>
+
+<PassoAPasso>
+  <Passo titulo="Abra o formulário">
+    No cartão **Histórico de filiação**, clique em **Adicionar vínculo**. Abre a
+    tela **Novo vínculo de filiação**.
+  </Passo>
+  <Passo titulo="Escolha a fonte e preencha">
+    **Fonte pagadora** é o único campo obrigatório. Ao escolher a fonte, a
+    **Condição na fonte pagadora** se preenche sozinha (empresa → Trabalhador(a)
+    da ativa; fundo de pensão → Beneficiário(a) aposentado(a)); troque se não for
+    o caso. Preencha o resto da tabela abaixo.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Adicionar vínculo**. A tela volta à ficha, e a criação fica no
+    prontuário, com os dados informados.
+  </Passo>
+  <Passo titulo="Anexe a ficha">
+    A tela de criação não tem documentos. Para anexar a ficha de filiação, clique
+    no **lápis** da linha nova; a seção **Documentos deste vínculo** fica lá.
+  </Passo>
+</PassoAPasso>
+
+| Campo | O que é | Valores e regras |
+|---|---|---|
+| **Fonte pagadora** \* | A empresa ou o fundo de pensão que desconta | Lista das fontes cadastradas |
+| **Matrícula na fonte** | O número da pessoa na empresa (contracheque, crachá) | Livre; não é a matrícula sindical |
+| **Cargo**, **Lotação** | Função e setor | Em fundo de pensão não se aplicam |
+| **Condição na fonte pagadora** | A situação **nesta fonte**, diferente da condição sindical | Trabalhador(a) da ativa, Beneficiário(a) aposentado(a), Beneficiário(a) pensionista |
+| **Regime de trabalho (turno)** | O turno do trabalhador da ativa | Administrativo, Ininterrupto de revezamento, Ininterrupto de revezamento offshore, Misto |
+| **Admissão na fonte** / **Saída na fonte** | Entrada e saída na empresa | A saída não pode ser antes da admissão |
+| **Filiação** / **Desfiliação** | Início e fim da filiação por esta fonte | A desfiliação não pode ser antes da filiação |
+| **Motivo da desfiliação** | Por que o vínculo foi encerrado | Só se liga com a data de desfiliação preenchida |
+
+### Editar um vínculo
+
+Clique no **lápis** da linha. A tela **Editar vínculo de filiação** tem o mesmo
+formulário e, abaixo, os **Documentos deste vínculo** e o botão **Excluir este
+registro do histórico**. Se falta algo, um aviso no topo diz "Vínculo incompleto.
+Faltam: …". Clique em **Salvar alterações** para gravar. Só o que mudou vai para o
+prontuário, com o antes e o depois ("lotação: X → Y").
 
 ### Motivo da desfiliação
 
@@ -194,13 +345,13 @@ diferentes. Sem motivo, a linha mostra **Motivo não informado**.
 <Print src="filiados/perfil-motivo-desfiliacao.png" alt="Histórico de filiação com dois vínculos na mesma fonte: o encerrado mostra a data de desfiliação 30/09/2022 e, abaixo dela, o motivo Aposentadoria; o vínculo aberto não tem data nem motivo." legenda="O motivo fica no vínculo encerrado, logo abaixo da data de desfiliação." />
 
 Para registrar ou trocar, abra o vínculo pelo lápis da linha e escolha o
-**Motivo da desfiliação** (lista fechada: aposentadoria, desligamento,
-transferência, custo da contribuição, insatisfação, oposição, falecimento ou
-outro). O campo só se liga com a data de desfiliação preenchida — vínculo
-aberto não tem motivo. Para vários de uma vez, use o registro em lote em
-**Cadastros pendentes** (filtro Vínculo encerrado sem motivo) ou na lista
-"Saíram sem motivo registrado" do churn. O motivo alimenta o
-[churn](/painel/ajuda/introducao/indicadores).
+**Motivo da desfiliação**: Aposentadoria, Desligamento da empresa, Transferência
+de base ou categoria, Custo da contribuição, Insatisfação com o sindicato,
+Oposição à contribuição, Falecimento ou Outro motivo. O campo só se liga com a
+data de desfiliação preenchida — vínculo aberto não tem motivo. Para vários de
+uma vez, use o registro em lote em **Cadastros pendentes** (filtro Vínculo
+encerrado sem motivo) ou na lista "Saíram sem motivo registrado" do churn. O
+motivo alimenta o [churn](/painel/ajuda/introducao/indicadores).
 
 <Aviso tipo="nota" titulo="Uma condição sindical só">
   A condição sindical mora no <strong>cadastro</strong> e move a esteira de
@@ -218,29 +369,32 @@ aberto não tem motivo. Para vários de uma vez, use o registro em lote em
     última saída.
   - **Iniciar a desfiliação**: a empresa ainda precisa ser avisada; entra em
     Desfiliação não informada à fonte.
-  - **Continua filiado sem empresa** (aposentado, por exemplo): a forma de
-    recebimento passa a Pix ou boleto, e o cartão some.
+  - **Continua filiado sem empresa** (aposentado, por exemplo): clique em **Pix**
+    ou **Boleto**; a forma de recebimento muda e o cartão some.
 
   A escolha fica no prontuário. Quem paga por Pix ou boleto não recebe o cartão.
+  Se ainda há outro vínculo aberto, nada aparece: para desfiliar mesmo assim,
+  use **Avançar etapa** ou a remessa.
 </Aviso>
 
 ### O que o vínculo precisa ter
 
-Um vínculo completo tem fonte pagadora, matrícula, cargo, lotação, admissão na
-fonte, data de filiação, condição na fonte, regime de trabalho (só para
-trabalhador da ativa) e a **ficha de filiação** anexada. Saída na fonte, carta
-de desligamento e data de desfiliação só existem quando o vínculo termina, e
-por isso não contam como falta.
+Um vínculo completo tem fonte pagadora, matrícula na fonte, cargo, lotação,
+admissão na fonte, data de filiação, condição na fonte, regime de trabalho (só
+para trabalhador da ativa) e a **ficha de filiação** anexada. Em fundo de pensão,
+cargo e lotação não são cobrados. Saída na fonte, carta de desligamento e data de
+desfiliação só existem quando o vínculo termina, e por isso não contam como falta.
 
 Linha incompleta ganha um **triângulo de advertência** na coluna de documentos,
 com a quantidade do que falta; passe o mouse para ver a lista. Ao abrir o
 vínculo, um aviso no topo repete o que falta. É a mesma régua da tela
 [Cadastros pendentes](/painel/ajuda/filiados/cadastros-pendentes).
 
-<Aviso tipo="nota" titulo="Vínculo empregatício e de filiação juntos">
-  Antes havia duas tabelas separadas com a mesma informação. Agora é uma só:
-  tudo o que era "vínculos empregatícios" (cargo, lotação, matrícula, admissão,
-  demissão) está no **Histórico de filiação**.
+<Aviso tipo="dica" titulo="Vínculo criado pela Nova filiação ou pela planilha">
+  A Nova filiação e a Inclusão em massa criam o vínculo sem condição na fonte,
+  sem regime e sem ficha: ele já nasce com o triângulo. Logo depois de cadastrar,
+  abra o lápis do vínculo, complete esses campos e use **Baixar ficha
+  preenchida** para colher a assinatura.
 </Aviso>
 
 ### A etiqueta "reconstruído"
@@ -275,14 +429,34 @@ nelas abre o documento** numa nova aba. Documento que falta não ganha etiqueta
 — a falta aparece pelo triângulo de advertência descrito acima. A etiqueta
 **no Bubble** marca arquivo ainda hospedado no sistema antigo.
 
-Clique no lápis do vínculo para gerenciar os documentos. Ali dá para anexar,
-substituir, abrir e remover cada um deles, em PDF.
+Cada vínculo guarda dois documentos: a **Ficha de filiação** (o pedido de
+filiação assinado) e a **Carta de desfiliação** (o pedido de saída assinado, que
+prova a desfiliação).
+
+<PassoAPasso>
+  <Passo titulo="Abra o vínculo">
+    Clique no **lápis** da linha e desça até **Documentos deste vínculo**.
+  </Passo>
+  <Passo titulo="Escolha o arquivo">
+    No quadro do documento, em **Anexar o documento assinado (PDF, JPG ou PNG)**,
+    escolha o arquivo. Aceita PDF, JPG ou PNG, de até 10 MB. Se já houver um
+    arquivo, o campo se chama **Substituir por outro arquivo**.
+  </Passo>
+  <Passo titulo="Envie">
+    Clique em **Enviar**. Aparece "Ficha de filiação anexada." (ou "Carta de
+    desfiliação anexada."), a etiqueta verde passa a aparecer na ficha, a pendência
+    some de Cadastros pendentes e o anexo fica no prontuário.
+  </Passo>
+</PassoAPasso>
+
+**Abrir documento** abre o arquivo numa nova aba. Arquivo errado: "Envie em PDF,
+JPG ou PNG."; grande demais: "O arquivo deve ter no máximo 10 MB."
 
 <Aviso tipo="perigo" titulo="Remover apaga o arquivo na hora">
   O botão **Remover** não pede confirmação: a ficha ou a carta assinada é apagada
   do armazenamento no clique e não volta. Se for trocar o documento, use
-  **substituir**; se for mesmo remover, clique em **Abrir documento** e guarde uma
-  cópia antes.
+  **Substituir por outro arquivo**; se for mesmo remover, clique em **Abrir
+  documento** e guarde uma cópia antes.
 </Aviso>
 
 <Aviso tipo="dica" titulo="Precisa colher a assinatura?">
@@ -303,22 +477,42 @@ substituir, abrir e remover cada um deles, em PDF.
 
 ### Excluir um registro do histórico
 
-Na tela do vínculo, o botão **Excluir este registro do histórico** abre uma
-confirmação que mostra o que vai embora: a fonte pagadora, o período e — em
-vermelho — se há ficha ou carta anexadas, que somem junto.
+Use só para vínculo lançado por engano (fonte errada, linha repetida). Vínculo
+que terminou se **encerra** com a data de desfiliação, não se exclui.
+
+<PassoAPasso>
+  <Passo titulo="Abra o vínculo">
+    Clique no lápis da linha e desça até o fim da tela.
+  </Passo>
+  <Passo titulo="Confira o que vai embora">
+    Clique em **Excluir este registro do histórico**. A confirmação mostra a
+    **Fonte pagadora**, a **Filiação** e a **Desfiliação** e, em vermelho, se há
+    ficha ou carta anexadas, que somem junto.
+  </Passo>
+  <Passo titulo="Confirme">
+    Clique em **Sim, excluir o registro**, ou em **Cancelar**. A exclusão fica no
+    prontuário, com os dados do vínculo. Se aparecer "Não foi possível excluir este
+    vínculo — há registros ligados a ele.", o vínculo está em uso (por exemplo, em
+    contribuições): encerre-o com a data de desfiliação em vez de excluir.
+  </Passo>
+</PassoAPasso>
 
 <Aviso tipo="perigo" titulo="Não tem volta">
   O histórico de filiação é a memória do vínculo da pessoa com a entidade, e os
   PDFs anexados são apagados junto. Se o documento ainda for necessário, baixe
-  antes de excluir.
+  antes de excluir — inclusive porque os arquivos são apagados antes da linha:
+  mesmo quando a exclusão é recusada, a ficha e a carta podem já ter ido embora.
 </Aviso>
 
 ## Contribuições, reembolsos e prontuário
 
 Mais abaixo, o perfil traz:
 
-- **Contribuições** — as últimas contribuições recebidas do associado, com link
-  para ver todas.
+- **Contribuições** — o total de contribuições do associado e as últimas
+  recebidas (competência, fonte, tipo e valor). **Ver todas** abre o **Histórico
+  por competência**: todas as contribuições, da mais recente para a mais antiga,
+  100 por página, com o total em R$ no alto. É só leitura: um valor errado se
+  corrige na remessa de [Receitas](/painel/ajuda/filiados/receitas) que o trouxe.
 - **Reembolsos** — o que a entidade devolveu à pessoa (desconto de greve,
   cobrança indevida, despesas), com a data, a justificativa e a situação do
   pagamento. O total pago aparece no título. O botão **Lançar reembolso**
@@ -327,8 +521,8 @@ Mais abaixo, o perfil traz:
 - **Ordens de pagamento em favor do filiado** — os pagamentos do Financeiro
   em que a pessoa é a favorecida; alcança quem tem login no sistema.
 - **Prontuário** — os últimos apontamentos da linha do tempo, com o botão **Ver
-  todos / registrar** para o [prontuário](/painel/ajuda/filiados/prontuarios)
-  completo.
+  todos / registrar** (ou só **Ver todos**, sem Gestão da filiação) para o
+  [prontuário](/painel/ajuda/filiados/prontuarios) completo.
 
 <Print src="filiados/perfil-reembolsos.png" alt="Cartões Contribuições e Reembolsos lado a lado; o de reembolsos lista data, justificativa com o projeto, valor e a situação da ordem de pagamento." legenda="Reembolsos ao lado das contribuições, cada um com a situação do pagamento." />
 
@@ -336,23 +530,26 @@ Mais abaixo, o perfil traz:
 
 ## LGPD: direito ao esquecimento
 
-Quem tem a permissão **LGPD — anonimizar cadastro** ou a de **Organização
-(identidade e sedes)** vê, no topo da ficha, o botão **LGPD**. Ele abre a página
-que executa o pedido de eliminação do titular: os identificadores do cadastro
-(nome, CPF, nascimento, sexo, contatos, endereço, dados bancários, contatos de
-emergência) são destruídos em todos os registros da pessoa, a conta de acesso ao
-portal e a identidade de votação são apagadas, e o cadastro passa a constar como
-"Titular anonimizado". Não há como reverter.
+Quem tem a permissão **LGPD — anonimizar cadastro (direito ao esquecimento)** ou a
+de **Organização (identidade e sedes)** vê, no topo da ficha, o botão **LGPD**. Ele
+abre a página **LGPD: direito ao esquecimento**, que executa o pedido de
+eliminação do titular. O quadro **O que a anonimização faz** lista:
 
-Ficam retidos, com base legal: a linha da filiação sem identificadores
-(matrícula e estatística), os vínculos e o histórico de contribuições, o
-prontuário administrativo e o acervo de saúde ocupacional, que recebe uma
-cópia cifrada do nome e do CPF e é desvinculado do cadastro (NR-07: guarda de
-20 ou 40 anos).
+| É destruído, sem volta | Fica retido, com base legal |
+|---|---|
+| Nome, CPF, nascimento, sexo, e-mails, telefones e endereço, em todos os registros da pessoa | A linha da filiação sem identificadores (matrícula e estatística) |
+| Telefones, endereços, dados bancários e contatos de emergência cadastrados à parte | Vínculos e histórico de contribuições, sem como ligar à pessoa |
+| A conta de acesso ao portal e a identidade de votação | O acervo de saúde ocupacional, com nome e CPF cifrados e desvinculados (NR-07: guarda de 20 ou 40 anos) |
+| IP e navegador registrados nos aceites de termos | O registro do pedido no livro de solicitações, sem dados pessoais |
 
-Só execute com o pedido do titular documentado e depois de conferir que não
-há cobrança, ação judicial ou prestação em aberto. O livro de solicitações,
-na mesma página, registra o que foi feito sem guardar dados pessoais.
+O cadastro passa a constar como "Titular anonimizado" e deixa de constar como
+filiado. O prontuário administrativo também fica.
+
+<Aviso tipo="perigo" titulo="Não há como reverter">
+  Só execute com o pedido do titular documentado (e-mail, formulário ou protocolo)
+  e depois de conferir que não há cobrança, ação judicial ou prestação em aberto
+  que exija a identificação.
+</Aviso>
 
 <PassoAPasso>
   <Passo titulo="Descreva o pedido">
@@ -365,16 +562,19 @@ na mesma página, registra o que foi feito sem guardar dados pessoais.
     então o botão **Anonimizar este cadastro** é liberado.
   </Passo>
   <Passo titulo="Anonimize">
-    Clique em **Anonimizar este cadastro**. A página passa a mostrar a data em que
-    o cadastro foi anonimizado, e a pessoa deixa de constar como filiada.
+    Clique em **Anonimizar este cadastro**. A página passa a mostrar "Este cadastro
+    foi anonimizado em (data e hora)", e o quadro **Livro de solicitações desta
+    pessoa** registra o pedido.
   </Passo>
 </PassoAPasso>
 
 ## Exportação
 
 A **lista** de filiados exporta em **XLSX** ou **CSV** respeitando os filtros
-aplicados — útil para conferências e planilhas. A exportação fica registrada no
-livro de exportações da entidade.
+aplicados. Saem as colunas Nome, CPF, Matrícula, Lotação, Condição, Situação e
+Cadastro; para e-mail, telefone ou fonte, use o
+[relatório personalizado](/painel/ajuda/filiados/relatorios). A exportação fica
+registrada no livro de exportações da entidade.
 
 ## Erros comuns
 
@@ -393,6 +593,18 @@ livro de exportações da entidade.
   filiação ou a permissão Reembolsos.
 - **"Informe a data de desfiliação para registrar o motivo."**
   O motivo só existe em vínculo encerrado. Preencha a data de desfiliação primeiro.
+- **"Selecione a fonte pagadora."** O vínculo precisa de fonte. Se a empresa não
+  está na lista, ela precisa ser cadastrada antes em Empregadores.
+- **"A desfiliação não pode ser anterior à filiação." / "A saída na fonte não
+  pode ser anterior à admissão."** Confira as datas: provavelmente o dia e o mês
+  estão trocados.
+- **"Fechei o vínculo e a pessoa continua Ativa."** É o esperado: a data no
+  vínculo não muda a condição. Use o cartão **Ativo sem nenhum vínculo em
+  aberto**, o **Avançar etapa** ou a remessa.
+- **"Não acho onde anexar a ficha no vínculo novo."** Ela se anexa depois de
+  salvar: abra o lápis da linha.
+- **"Nada mudou."** No cartão CPF e matrícula sindical, os números digitados são
+  os mesmos que já estavam.
 
 <VejaTambem
   links={[
@@ -410,6 +622,11 @@ livro de exportações da entidade.
       titulo: "Prontuários",
       href: "/painel/ajuda/filiados/prontuarios",
       descricao: "A linha do tempo do associado",
+    },
+    {
+      titulo: "Cadastros pendentes",
+      href: "/painel/ajuda/filiados/cadastros-pendentes",
+      descricao: "O que falta em cada cadastro e vínculo",
     },
   ]}
 />

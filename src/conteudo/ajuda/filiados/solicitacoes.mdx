@@ -94,8 +94,32 @@ Ao abrir uma solicitação, você confere:
 - o **selo da assinatura** e o botão **Abrir ficha assinada**;
 - a **Trilha de auditoria**, com os registros do processo, a data e o IP.
 
-Decida com **Aprovar e criar filiação** ou **Reprovar**. O **Motivo** é obrigatório para reprovar e
-vai no e-mail ao trabalhador.
+<PassoAPasso>
+  <Passo titulo="Abra a ficha">
+    Na lista, filtre por **Em avaliação** e clique na linha.
+  </Passo>
+  <Passo titulo="Confira os dados e o documento">
+    Leia os **Dados da ficha**, abra a ficha assinada e confira o **selo da
+    assinatura** (veja abaixo). Os três requisitos de **Avaliação da filiação**
+    precisam estar cumpridos.
+  </Passo>
+  <Passo titulo="Confira se a pessoa já existe">
+    Se aparecer o aviso **Refiliação**, abra o cadastro existente pelo link e
+    confirme que é a mesma pessoa.
+  </Passo>
+  <Passo titulo="Decida">
+    Para aprovar, clique em **Aprovar e criar filiação** (ou **Aprovar e
+    atualizar o cadastro**). Para reprovar, escreva em **Motivo (obrigatório para
+    reprovar)** o que está errado e o que a pessoa deve fazer, e clique em
+    **Reprovar**.
+  </Passo>
+  <Passo titulo="Veja se o e-mail saiu">
+    A tela volta dizendo se o e-mail ao trabalhador saiu. Se não saiu, avise a
+    pessoa por telefone ou WhatsApp.
+  </Passo>
+</PassoAPasso>
+
+O motivo da reprovação vai no e-mail ao trabalhador: escreva para ele ler.
 
 ### Refiliação: o CPF já tem cadastro
 
@@ -150,7 +174,8 @@ e-mail), um aviso em vermelho pede para avisar a pessoa por outro canal.
 <Aviso tipo="perigo" titulo="Reprovar depois não apaga o cadastro">
   Uma ficha já avaliada pode ser avaliada de novo, porque os botões continuam na
   tela. Mas reprovar uma ficha aprovada só muda a situação da ficha: o cadastro
-  criado continua lá, Ativo. Ajuste-o pelo link <strong>Ver o
+  criado continua lá, na condição em que ficou (Ativo, ou numa etapa da
+  filiação quando a ficha tem empresa). Ajuste-o pelo link <strong>Ver o
   cadastro</strong>.
 </Aviso>
 
@@ -184,6 +209,24 @@ para fichas enviadas antes do selo existir. A verificação não consulta
 revogação de certificado nem carimbo de tempo; para um laudo oficial, use o
 Verificador de Conformidade do ITI com o mesmo PDF.
 
+## Buscar e filtrar a lista
+
+O campo **Nome, CPF ou matrícula** busca na lista, e a caixa ao lado filtra pela
+situação (**Todas as situações** ou uma delas). A situação **Link enviado, não
+aberto** só aparece quando você a escolhe no filtro.
+
+## As ações em Pararam no meio
+
+**Registrar contato** e **Desistiu** abrem um campo de texto antes de gravar: em
+Registrar contato, **O que foi conversado (ex.: vai assinar amanhã)**; em Desistiu,
+**Motivo (opcional)**.
+
+<Aviso tipo="atencao" titulo="Desistiu encerra a ficha">
+  A ficha passa a **Desistência** e sai da fila. Se a pessoa mudar de ideia, ela
+  começa de novo em /filiar pelo CPF.
+</Aviso>
+
+
 ## Erros comuns
 
 - **"O trabalhador diz que o link não abre."** O link vale 7 dias enquanto a
@@ -204,6 +247,12 @@ Verificador de Conformidade do ITI com o mesmo PDF.
   convivem: a tela pública não deixa começar outra.
 - **"Informe o motivo da reprovação."** Escreva o motivo antes de clicar em
   **Reprovar**.
+- **"Esta solicitação ainda não está pronta para avaliação."** A ficha ainda não
+  tem o PDF assinado (ela está em Pararam no meio) ou a pessoa desistiu.
+- **"Falha ao criar a filiação: …" / "Falha ao atualizar o cadastro: …"** A
+  aprovação não terminou. Recarregue a página: se a ficha ainda estiver Em
+  avaliação, tente de novo; se o erro falar de CPF ou matrícula já usados,
+  procure o cadastro pela busca antes.
 
 <VejaTambem
   links={[

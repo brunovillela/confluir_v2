@@ -40,9 +40,26 @@ destino. Isso muda tudo para peças impressas:
   </Passo>
 </PassoAPasso>
 
+## A lista e a página do QR
+
+A lista tem as colunas **QR Code** (o título, que abre a página), **Finalidade**,
+**Situação** (**Ativo** ou **Inativo**), **Leituras**, **Última leitura**,
+**Criado por** e **Criado em**. Em telas estreitas, algumas colunas somem.
+
+A página de cada QR tem os cartões:
+
+| Cartão | O que tem |
+|---|---|
+| **Imagem e downloads** | A imagem, os botões de PNG e SVG e o link curto, com **Copiar link**. |
+| **Dados do QR Code** | **Título \***, **Finalidade \*** e **URL de destino \***, com **Salvar**. Trocar o destino não muda a imagem. |
+| **Ativo / inativo** | **Desativar QR Code** ou **Ativar QR Code**, na hora e sem confirmação; dá para voltar a qualquer momento. |
+| Área de exclusão | **Excluir QR Code**, que pede confirmação. |
+
+O topo da página mostra o total de leituras e a data da última.
+
 <Aviso tipo="atencao" titulo="Excluir ≠ desativar">
   Excluir apaga o link curto para sempre — peças já impressas com aquele QR
-  deixam de funcionar, sem volta. Para tirar do ar temporariamente (ou
+  deixam de funcionar e o histórico de leituras se perde, sem volta. Para tirar do ar temporariamente (ou
   permanentemente, mas com opção de arrependimento), use <strong>Desativar</strong>.
 </Aviso>
 
@@ -66,6 +83,9 @@ destino. Isso muda tudo para peças impressas:
   (ela aponta para o link curto). Só o redirecionamento muda.
 - **"Imprimi e quero trocar o conteúdo."** É exatamente o caso do QR dinâmico:
   edite a **URL de destino** e a peça impressa passa a levar ao novo endereço.
+- **"Dê um título ao QR Code."** / **"Informe a finalidade (onde será
+  aplicado)."** / **"Informe uma URL de destino válida (ex.: https://…)."** Os
+  três campos são obrigatórios; a URL precisa ser um endereço de site.
 - **"Excluí sem querer."** Não há recuperação — emita um novo QR e refaça a
   peça. Por isso, prefira **desativar**.
 

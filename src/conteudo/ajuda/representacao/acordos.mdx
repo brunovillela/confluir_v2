@@ -9,7 +9,10 @@ acordos de empresas diferentes.
 ## A lista
 
 Cada linha é um acordo: título, tipo (ACT ou CCT), as fontes pagadoras, a
-vigência e a situação — *Em negociação*, *Vigente* ou *Arquivado*. Acordos
+vigência e a situação — *Em negociação*, *Vigente* ou *Arquivado*. Ao lado da
+situação de um acordo vigente aparece o selo **Vencido** (vermelho), se o término
+da vigência já passou, ou **Vencendo** (amarelo), se ele vence nos próximos 90
+dias. Acordos
 vigentes que vencem nos próximos 90 dias, ou que já venceram, aparecem num aviso
 no alto da página. A busca procura no título e na abrangência.
 
@@ -23,6 +26,24 @@ No topo ficam os três caminhos: **Novo acordo**, **Comparar acordos** e
 **Novo acordo** pede os dados do instrumento: tipo, situação, número de
 registro no MTE, data-base, título, vigência, abrangência, as **fontes
 pagadoras** abrangidas (a CCT da categoria pode ficar sem nenhuma) e o PDF.
+
+| Campo | O que é |
+| --- | --- |
+| **Tipo** | ACT (com uma empresa) ou CCT (da categoria) |
+| **Situação** | Em negociação, Vigente ou Arquivado. Só os fechados aparecem por padrão na aba Acordos do empregador. |
+| **Nº de registro (MTE)** | o número do registro no Mediador, se houver |
+| **Data-base (mês)** | o mês da data-base da categoria |
+| **Título** | como o acordo será chamado nas listas e comparações |
+| **Vigência — início** e **Vigência — término** | o término é o que dispara os selos Vencendo e Vencido |
+| **Abrangência** | a quem o acordo se aplica, em texto livre (a busca procura aqui) |
+| **Observações** | anotações internas |
+| **Documento do acordo (PDF)** | o PDF assinado. Na edição, deixar vazio mantém o atual. |
+
+<Aviso tipo="nota" titulo="Trocar o PDF em Editar não mexe nas cláusulas">
+  Enviar outro PDF pela edição do acordo só troca o arquivo guardado: as
+  cláusulas continuam as que já estavam. Para separar as cláusulas do PDF novo, use
+  **Trocar o PDF ou extrair de novo**, no quadro Cláusulas (veja abaixo).
+</Aviso>
 
 ### Começar pelo PDF
 
@@ -102,8 +123,15 @@ Os botões de tema no alto da lista filtram as cláusulas: *Benefícios (10)*,
 <Aviso tipo="nota" titulo="PDF escaneado">
   O PDF precisa ter texto selecionável. Se for uma imagem escaneada, o sistema
   avisa e não extrai; envie a versão digital do acordo. Sem PDF, as cláusulas
-  podem ser digitadas uma a uma em **Adicionar cláusula**.
+    podem ser digitadas uma a uma em **Adicionar cláusula**.
 </Aviso>
+
+### Cláusula à mão
+
+No fim do quadro Cláusulas, preencha **Nº**, **Título da cláusula**, **Categoria**
+(é o mesmo tema que, em **Editar cláusula**, aparece como Tema) e **Texto**, e
+clique em **Adicionar cláusula**. A lixeira da cláusula (&quot;Remover
+cláusula&quot;) apaga aquela cláusula.
 
 ## Comparar dois acordos
 
@@ -162,6 +190,16 @@ analisado de novo.
 avaliação. **PDF** gera o relatório da comparação, sem os textos integrais,
 para levar à reunião.
 
+### Excluir uma comparação
+
+**Excluir comparação**, no fim da página da comparação, apaga a comparação e as
+avaliações conferidas à mão. Os acordos e as cláusulas ficam intactos.
+
+<Aviso tipo="atencao" titulo="Excluir comparação não pergunta">
+  O botão apaga na hora, sem caixa de confirmação, e as avaliações que você
+  conferiu se perdem. Exporte a **Planilha** antes, se quiser guardar.
+</Aviso>
+
 ## Comparar por tema
 
 **Comparar por tema** responde à pergunta *como as outras empresas tratam
@@ -173,7 +211,7 @@ e os **valores citados** (percentuais, R$, prazos) em destaque. Os botões
 **Só o que mais de um acordo tem** e **Só o que um acordo tem** mostram o que é
 comum e o que é exclusivo de uma empresa. **Planilha** exporta o quadro.
 
-<Print src="representacao/acordos-tema.png" alt="Comparar por tema com as palavras hora extra em três acordos: 18 assuntos, cada linha com a cláusula da Petrobras, da Transpetro e da Halliburton lado a lado, os valores citados em destaque (100%, 4 horas, 30 dias) e Não tem onde o acordo não trata do assunto." legenda="O mesmo assunto em três empresas, com os valores em destaque." />
+<Print src="representacao/acordos-tema.png" alt="Comparar por tema com as palavras hora extra em três acordos: 18 assuntos, cada linha com a cláusula de três empresas lado a lado, os valores citados em destaque (100%, 4 horas, 30 dias) e Não tem onde o acordo não trata do assunto." legenda="O mesmo assunto em três empresas, com os valores em destaque." />
 
 <Aviso tipo="nota" titulo="Nomes diferentes, linhas diferentes">
   O alinhamento é automático, pelo título e pelo texto parecidos. Uma empresa

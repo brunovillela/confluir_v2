@@ -14,12 +14,15 @@ lista. Duas telas cuidam disso: **Hóspedes por quarto**, para preparar a noite,
 <PassoAPasso>
   <Passo titulo="Escolha a noite">
     A tela abre na noite de hoje. Use **Noite anterior**, **Próxima noite** ou
-    escolha a data e toque em **Ver**. O topo mostra quantos quartos estão
-    dedicados ao convênio e quantos hóspedes há na noite.
+    escolha a data e toque em **Ver**. O topo mostra o dia da semana, quantos
+    quartos estão dedicados ao convênio e quantos hóspedes há na noite.
   </Passo>
   <Passo titulo="Anote o quarto do hotel">
-    Cada cartão é um quarto do convênio. Digite o número do quarto do hotel usado
-    para ele e toque em **Anotar**.
+    Cada cartão é um quarto do convênio (Quarto 1, Quarto 2…), com o sexo de quem
+    está nele. No campo "Nº do quarto no hotel", digite o número real do quarto e
+    toque em **Anotar**. A anotação vale para aquela noite e ajuda a recepção a
+    mandar a pessoa ao quarto certo. Para trocar, digite outro número e anote de
+    novo.
   </Passo>
   <Passo titulo="Confira cada hóspede">
     O cartão traz o nome, o CPF parcial, o período da estadia e a situação.
@@ -29,34 +32,43 @@ lista. Duas telas cuidam disso: **Hóspedes por quarto**, para preparar a noite,
   </Passo>
 </PassoAPasso>
 
-A situação de cada hóspede pode ser:
-
-- **aguardando chegada**: a reserva está confirmada e a pessoa ainda não entrou.
-- **vaga não confirmada**: a vaga veio da lista de espera e a pessoa ainda não
-  confirmou.
-- **entrou às** e a hora: a entrada já foi registrada na Recepção.
+| Situação do hóspede | Significado |
+|---|---|
+| **aguardando chegada** | A reserva está confirmada e a pessoa ainda não entrou. |
+| **vaga não confirmada** | A vaga veio da lista de espera e a pessoa ainda não confirmou. Ela só entra depois de confirmar. |
+| **entrou às** e a hora | A entrada já foi registrada na Recepção. |
 
 ## Recepção
 
+Precisa de permissão para **editar** a Recepção.
+
 <PassoAPasso>
   <Passo titulo="Encontre a reserva">
-    Toque em **Ler QR** e aponte a câmera para o QR Code do hóspede. Sem o QR
-    Code, digite o nome ou o CPF no campo de busca.
+    Toque em **Ler QR** e aponte a câmera para o QR Code do hóspede (fica na
+    página da reserva, que ele abre pelo link do e-mail de confirmação). Para desligar a câmera, toque em **Fechar
+    câmera**. Sem o QR Code, digite o nome ou o CPF em "Nome ou CPF do hóspede" e
+    toque na lupa.
   </Passo>
   <Passo titulo="Confira o documento">
     Peça um documento oficial com foto e marque **Conferi o documento oficial com
-    foto**. Sem essa marcação, a entrada não é registrada.
+    foto**. Sem essa marcação, o botão de entrada não é liberado.
   </Passo>
   <Passo titulo="Registre a entrada">
-    Toque em **Registrar entrada**. A tela confirma, e a hora passa a aparecer em
-    **Hóspedes por quarto**.
+    Toque em **Registrar entrada**. A tela confirma "Entrada de … registrada.", e
+    a hora passa a aparecer em **Hóspedes por quarto**.
   </Passo>
 </PassoAPasso>
 
-<Aviso tipo="atencao" titulo="A entrada registrada não se desfaz">
+Na busca, cada reserva encontrada mostra o nome, o CPF parcial, a estadia e o
+quarto do convênio. Quando não é possível registrar, aparece um selo no lugar do
+botão: **já entrou**, **fora da data**, **cancelada** ou **vaga não confirmada**.
+
+<Aviso tipo="perigo" titulo="A entrada registrada não se desfaz">
   Registrar a entrada vale como comparecimento: a reserva não pode mais ser
-  cancelada e o hóspede recebe o pedido de avaliação. Nem o hotel nem o sindicato
-  desfazem isso pela tela. Confira o nome e o documento antes de tocar no botão.
+  cancelada, nem pelo hóspede nem pelo sindicato, não conta como falta, e o
+  hóspede recebe o pedido de avaliação depois do check-out. Nem o hotel nem o
+  sindicato desfazem isso pela tela. Confira o nome e o documento antes de tocar
+  no botão. Se errar, avise o sindicato.
 </Aviso>
 
 ## Erros comuns
@@ -64,16 +76,20 @@ A situação de cada hóspede pode ser:
 - **"Nenhuma reserva encontrada com esse dado."** Confira o nome ou o CPF
   digitado. Se a pessoa não tem reserva e não conseguiu pedir pelo portal, veja
   [Cupom emergencial](/hotel/ajuda/emergencial).
-- **"A reserva é de ... a ... — fora da data de hoje."** A entrada só é registrada
+- **"… já tinha entrada registrada."** A entrada já tinha sido feita antes (por
+  você ou por um colega). Nada a fazer.
+- **"A reserva é de … a … — fora da data de hoje."** A entrada só é registrada
   dentro do período da reserva.
 - **"A pessoa ainda não confirmou a vaga oferecida pela lista de espera."** Quem
-  confirma é o hóspede, pelo portal ou pelo e-mail que recebeu.
+  confirma é o hóspede, pelo e-mail que recebeu ou pelo portal.
 - **"Esta reserva está cancelada."** A entrada não pode ser registrada. Em caso de
   dúvida, fale com o sindicato.
-- **"Não foi possível abrir a câmera."** Confira a permissão de câmera do navegador
-  e use a busca por nome ou CPF.
-- **Aviso de hóspedes em quartos além dos dedicados.** A quantidade de quartos mudou
-  depois da reserva. A tela mostra quem está nessa situação: fale com o sindicato.
+- **"Não foi possível abrir a câmera…"** Confira a permissão de câmera do
+  navegador e use a busca por nome ou CPF. **"A câmera abriu mas o vídeo não
+  iniciou. Toque em Ler QR de novo."** Faça o que a mensagem diz.
+- **Aviso "N hóspede(s) estão em quartos além dos dedicados".** A quantidade de
+  quartos mudou depois da reserva. Fale com o sindicato, que remaneja essas
+  pessoas.
 - **"Nenhum quarto dedicado ao convênio nesta noite."** Não há quartos do convênio
   para a data escolhida. Se achar que há engano, fale com o sindicato.
 

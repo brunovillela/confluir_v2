@@ -3,74 +3,140 @@ patrimônio, a **situação**, o **recinto** onde está e o histórico de **caut
 
 <RequerPermissao>Patrimônio</RequerPermissao> para editar; <RequerPermissao>Patrimônio — somente leitura</RequerPermissao> para consultar
 
-## Cadastrar e encontrar itens
+## Onde fica
+
+**Patrimônio → Itens patrimoniais**. A lista mostra **Nome**, **Nº patrimônio**,
+**Recinto**, **Situação** (Ativo ou Inativo) e **Cautela** (o nome de quem está
+com o bem, ou um traço). Clique no nome para abrir a ficha do item.
+
+## Cadastrar um item
 
 <PassoAPasso>
-  <Passo titulo="Novo item">
-    Em **Patrimônio → Itens patrimoniais**, use **Novo item**. Só o **Nome** é
-    obrigatório. Os demais campos são **Número de patrimônio**, **Recinto**,
-    **Número de patrimônio antigo**, **Número único** e **Descrição**. Clique em
-    **Cadastrar item**. O item nasce **Ativo**.
+  <Passo titulo="Abra o formulário">
+    Em **Itens patrimoniais**, clique em **Novo item** (no alto, à direita). O botão
+    só aparece com a permissão **Patrimônio**.
   </Passo>
-  <Passo titulo="Buscar e filtrar">
-    A busca aceita nome, número de patrimônio ou descrição. O filtro de situação
-    começa em **Ativos** e também oferece **Inativos** e **Todos**. Abra um item
-    pelo nome para ver a ficha completa.
+  <Passo titulo="Preencha os campos">
+    Só o **Nome** é obrigatório. Veja a tabela abaixo.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Cadastrar item**. A ficha do item abre com o aviso **Alterações
+    salvas.** O item nasce **Ativo** e sem cautela.
+  </Passo>
+</PassoAPasso>
+
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Nome** | sim | O que o bem é, de forma que se ache na busca. Ex.: "Notebook Dell Latitude 5420". |
+| **Número de patrimônio** | não | A plaqueta atual. Entra na busca e no CSV. |
+| **Recinto** | não | O local onde o bem fica. A lista traz os recintos cadastrados; **(sem recinto)** deixa em branco. Cadastre o recinto antes, se ele não estiver na lista. |
+| **Número de patrimônio antigo** | não | A plaqueta de um sistema ou inventário anterior, para quem procura pelo número velho. |
+| **Número único** | não | Número de série ou outro identificador do fabricante. |
+| **Descrição** | não | Especificações, estado de conservação, observações. Entra na busca. |
+
+Não há trava contra número de patrimônio repetido. Confira na busca antes de
+cadastrar.
+
+## Buscar, filtrar e exportar
+
+<PassoAPasso>
+  <Passo titulo="Buscar">
+    O campo **Nome, nº de patrimônio ou descrição** procura um pedaço do texto em
+    qualquer um dos três. Clique em **Filtrar**.
+  </Passo>
+  <Passo titulo="Filtrar pela situação">
+    A lista abre só com **Ativos**. Troque para **Inativos** ou **Todos** e clique
+    em **Filtrar**.
   </Passo>
   <Passo titulo="Exportar">
-    **Exportar CSV** baixa os itens com os filtros atuais, para conferências e
-    inventário fora do sistema. A exportação fica registrada na
-    [Auditoria](/painel/ajuda/gestao/auditoria).
+    **Exportar CSV** baixa os itens com a busca e a situação atuais, no arquivo
+    `patrimonio-AAAA-MM-DD.csv` (separado por ponto e vírgula, abre no Excel).
+    As colunas são Nome, Nº de patrimônio, Descrição, Recinto, Situação, Em
+    cautela e Responsável (cautela). Cada exportação fica registrada na
+    [Auditoria](/painel/ajuda/gestao/auditoria), com quem exportou e quantas
+    linhas.
   </Passo>
 </PassoAPasso>
 
 <Print src="patrimonio/itens.png" alt="Lista de itens patrimoniais com a situação, o recinto e a marcação de itens em cautela." legenda="Itens patrimoniais, com situação, recinto e cautela." />
 
-## Corrigir ou inativar
+## Corrigir, inativar e reativar
 
-Na ficha do item, **Editar cadastro** altera os dados. **Inativar item**, no topo,
-tira o bem da lista de ativos, depois de uma confirmação. **Reativar item** o traz
-de volta. Não há exclusão de item pela tela.
+- **Corrigir dados**: na ficha do item, abra o grupo **Editar cadastro**, ajuste e
+  clique em **Salvar alterações**. É aqui que se muda o **Recinto** quando o bem
+  troca de lugar.
+- **Inativar**: o botão **Inativar item**, no alto da ficha, pede confirmação
+  ("Inativar este item? Ele sai da lista de itens ativos do patrimônio.") e
+  tira o bem da lista de ativos. Use para bem baixado, perdido ou doado. O
+  histórico continua na ficha.
+- **Reativar**: no item inativo, o mesmo botão vira **Reativar item** e não pede
+  confirmação.
+
+Não há exclusão de item pela tela.
+
+<Aviso tipo="atencao" titulo="Encerre a cautela antes de inativar">
+  O sistema deixa inativar um item que está **Em cautela**. Se o bem foi
+  devolvido, encerre a cautela primeiro; senão ele continua aparecendo com a
+  pessoa como responsável.
+</Aviso>
 
 ## Cautela: entregar e devolver um bem
 
 A **cautela** registra que um item está sob a responsabilidade de uma pessoa (uso
-ou empréstimo). Na ficha do item, no grupo **Cautelas**:
+ou empréstimo). Fica na ficha do item, no grupo **Cautelas**, que já vem aberto.
 
 <PassoAPasso>
-  <Passo titulo="Registrar a cautela">
-    Escolha o **Responsável** (obrigatório) e a data de **Início**, que vem com o
-    dia de hoje. Clique em **Registrar cautela**. O item passa a aparecer como
-    **Em cautela**, com o nome de quem está.
+  <Passo titulo="Escolha o responsável">
+    Em **Responsável**, escolha a pessoa. A lista traz quem tem acesso ao painel
+    e não está inativo (funcionários e diretores). Quem não tem acesso ao painel
+    não aparece.
   </Passo>
-  <Passo titulo="Termo de cautela">
-    O **Termo de cautela** (PDF ou imagem, até 4 MB) é anexado **nesse mesmo
-    formulário**. Ele é opcional, mas não há campo para anexá-lo depois.
+  <Passo titulo="Confira a data e anexe o termo">
+    **Início** vem com a data de hoje; troque se a entrega foi em outro dia. Em
+    **Termo de cautela (PDF)**, anexe o termo assinado (PDF ou imagem, até
+    4 MB). O termo é opcional, mas **só pode ser anexado agora**: não há campo
+    para anexá-lo depois.
   </Passo>
-  <Passo titulo="Encerrar (devolução)">
-    Na devolução, informe a data em **Devolução** e clique em **Encerrar
-    cautela**. O item deixa de estar em cautela e o histórico guarda o período, a
-    situação e o termo.
+  <Passo titulo="Registre">
+    Clique em **Registrar cautela**. O item ganha o selo **Em cautela**, a ficha
+    mostra "Item sob cautela de …" e a lista de itens passa a mostrar o nome da
+    pessoa na coluna **Cautela**.
+  </Passo>
+  <Passo titulo="Na devolução, encerre">
+    Com a cautela aberta, o grupo mostra "Sob cautela de … desde …" e o campo
+    **Devolução** (vem com a data de hoje). Clique em **Encerrar cautela** e
+    confirme. O item deixa de estar em cautela.
   </Passo>
 </PassoAPasso>
 
+O histórico de cautelas fica na tabela do mesmo grupo, com **Responsável**,
+**Início**, **Término**, **Situação** (**Em aberto** ou **Encerrada**) e o link
+**PDF** do termo, quando houver.
+
 <Aviso tipo="nota" titulo="Uma cautela aberta por vez">
-  Um item só tem **uma cautela aberta** de cada vez. Para passar a outra pessoa,
-  **encerre** a atual e registre uma nova.
+  Um item só tem **uma cautela aberta** de cada vez. Para passar o bem a outra
+  pessoa, **encerre** a atual e registre uma nova. A cautela encerrada não se
+  reabre nem se edita: se encerrou por engano, registre uma nova cautela para a
+  mesma pessoa.
 </Aviso>
 
 ## Erros comuns
 
-- **"Este item já está sob cautela."** Ele está com alguém: **encerre** a cautela
-  atual antes de registrar outra.
-- **"Nenhum usuário disponível para receber a cautela."** A lista traz só pessoas
-  ativas com acesso ao painel. Quem não tem acesso precisa recebê-lo antes, em
-  Gestão → Usuários e permissões.
-- **"O arquivo deve ter no máximo 4 MB."** Reduza o PDF ou a imagem.
+- **"Este item já está sob cautela. Encerre a cautela atual antes de registrar
+  outra."** O bem está com alguém. Encerre a cautela atual e registre a nova.
+- **"Escolha o responsável pela cautela."** O campo **Responsável** ficou vazio.
+- **"Nenhum usuário disponível para receber a cautela."** Ninguém ativo tem
+  acesso ao painel. A pessoa precisa receber acesso antes, em Gestão → Usuários.
+- **"O arquivo deve ter no máximo 4 MB."** Reduza o PDF ou a imagem (digitalize
+  em preto e branco ou em resolução menor).
+- **"Esqueci de anexar o termo de cautela."** Não há como anexar depois. Se o
+  termo é indispensável, encerre a cautela com a mesma data e registre de novo
+  com o arquivo; o histórico mostrará as duas.
+- **"Informe o nome do item."** O **Nome** é obrigatório.
 - **"Não consigo editar o item."** Editar exige a permissão **Patrimônio**; a de
   somente leitura apenas consulta.
 - **"Não acho um item."** A lista abre só com os **Ativos**: troque o filtro para
-  **Inativos** ou **Todos**.
+  **Inativos** ou **Todos**. A busca não olha o número antigo nem o número único.
 - **"O item não aparece em nenhum recinto."** Defina o **Recinto** em **Editar
   cadastro**.
 

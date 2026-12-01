@@ -5,6 +5,9 @@ Fiscal.
 
 <RequerPermissao>Ordens de pagamento ou Caixa</RequerPermissao> (com **Financeiro — somente leitura**, só consulta)
 
+**Onde fica:** Financeiro → cartão **Centros de custo**. A tela mostra o plano
+de contas da entidade, com o botão **Nova conta** para quem pode editar.
+
 ## Para que serve
 
 <PassoAPasso>
@@ -18,21 +21,80 @@ Fiscal.
   </Passo>
 </PassoAPasso>
 
-## O cadastro de um centro
+Toda ordem tem dois centros: o da **despesa** (em que foi gasto) e o do
+**débito** (de onde o dinheiro saiu: o banco ou o caixa). O primeiro vem da
+origem; o segundo é escolhido no pagamento.
 
-Cada centro tem um **Nome da conta** (obrigatório), um **Código de acesso**, um
-**Classificador** e um **Tipo da conta**, e pode estar ligado a um **departamento**
-(é isso que permite filtrar os centros pelo departamento nas telas de compra e de
-ordens). **Indicações** e **Contraindicações** dizem quando usar e quando não usar
-a conta. Desmarcar **Conta usável** tira o centro das listas de escolha sem apagar
-o histórico que já aponta para ele.
+## Encontrar um centro
 
-O tipo da conta tem efeito no pagamento: só as contas de pagamento (*Ativo -
-Pagamento*) aparecem como conta de débito das ordens.
+A lista tem as colunas **Conta**, **Código**, **Classificador**, **Tipo** e
+**Situação** (**Usável** ou **Não usável**). Para filtrar:
 
-Nas listas de escolha do sistema (compra, ordem, contrato, configurações), o
-centro aparece como **código - conta** — por exemplo, *1.5 - Custeio
-Institucional*.
+- a busca acha pelo **nome, código ou classificador**, sem precisar de acento;
+- **Todos os tipos** filtra pelo tipo da conta;
+- o filtro de situação tem **Todas**, **Usáveis** e **Não usáveis**.
+
+Clique em **Buscar** para aplicar. Clique no nome de um centro para abrir a
+ficha: os dados da conta, quantas ordens de pagamento e contratos o usam e, mais
+abaixo, a lista **Ordens de pagamento** com os lançamentos dele (despesa ou
+receita) — clique numa ordem para abri-la.
+
+## Criar ou editar um centro
+
+<PassoAPasso>
+  <Passo titulo="1. Abra o formulário">
+    Para um centro novo, clique em **Nova conta**. Para mudar um existente,
+    abra a ficha dele e clique em **Editar**.
+  </Passo>
+  <Passo titulo="2. Preencha os dados">
+    Veja os campos na tabela abaixo. Só o nome é obrigatório.
+  </Passo>
+  <Passo titulo="3. Salve">
+    Clique em **Criar centro de custo** (no novo) ou **Salvar alterações** (na
+    edição). **Cancelar** volta sem gravar.
+  </Passo>
+</PassoAPasso>
+
+| Campo | Obrigatório | O que é |
+|---|---|---|
+| **Nome da conta** | Sim | Como a conta aparece nas listas. Sem ele: *"O nome da conta é obrigatório."* |
+| **Código de acesso** | Não | O código curto do plano de contas (ex.: 13203). Nas listas de escolha o centro aparece como **código - conta** — por exemplo, *1.5 - Custeio Institucional*. |
+| **Classificador** | Não | A posição na árvore do plano de contas (ex.: 1.3.02.03.00.00), como a contabilidade usa. |
+| **Tipo da conta** | Não | Despesa, Receita, Ativo… O campo sugere os tipos já usados. Um tipo com a palavra **pagamento** (por exemplo, *Ativo - Pagamento*) marca as contas de onde o dinheiro sai (caixa, bancos): só elas, mais as contas ligadas às contas bancárias de remessa e ao caixa, aparecem como conta de débito no pagamento das ordens. |
+| **Conta usável (aparece nas opções de lançamento)** | — | Vem marcada. Desmarcada, o centro some das listas de escolha, mas o histórico que já aponta para ele continua. |
+| **Indicações** | Não | Quando usar a conta (*Quando usar esta conta…*). Ajuda quem lança a escolher certo. |
+| **Contraindicações** | Não | Quando **não** usar (*Quando NÃO usar…*). |
+
+<Aviso tipo="atencao" titulo="A palavra pagamento no tipo decide o débito">
+  O tipo é texto livre. Tirar a palavra "pagamento" do tipo de uma conta de
+  banco faz ela sumir da lista de débito do pagamento; pôr a palavra numa conta
+  de despesa faz ela aparecer ali. Escolha o tipo pela sugestão do campo.
+</Aviso>
+
+### O departamento do centro
+
+Cada centro pode pertencer a um **departamento**: é isso que filtra os centros
+pelo departamento nas telas de compra, contrato, ajuda institucional e ordens
+(e que faz o contrato recusar *"O centro de custo escolhido não é do
+departamento informado."*). O departamento do centro **não aparece** neste
+formulário: ele vem do cadastro original do plano de contas. Se um centro está
+no departamento errado, fale com o suporte do sistema.
+
+## Excluir um centro
+
+Na ficha, em modo de edição, **Excluir centro de custo** pede confirmação:
+*"Excluir este centro de custo? Contas usadas em ordens ou contratos não podem
+ser excluídas."*
+
+O centro usado em alguma ordem ou contrato não sai. A tela responde: *"Este
+centro de custo está em N ordem(ns) de pagamento e N contrato(s) — desmarque
+"usável" em vez de excluir."* Nesse caso, edite e desmarque **Conta usável**.
+
+<Aviso tipo="perigo" titulo="Excluir não tem volta">
+  O centro excluído some do plano de contas. Para um centro que só deixou de
+  ser usado, prefira desmarcar **Conta usável**: ele continua nos relatórios
+  antigos.
+</Aviso>
 
 <Print src="financeiro/centros-custo.png" alt="Lista de centros de custo cadastrados, com código, classificador, nome e tipo." legenda="Os centros de custo da entidade." />
 
@@ -43,14 +105,26 @@ Institucional*.
   redigitar.
 </Aviso>
 
+## Trocar o centro de uma ordem
+
+O centro da despesa de uma ordem se troca pelo botão **Reclassificar**, na tela
+da ordem — inclusive depois de paga, até o mês ser fechado para a
+contabilidade. Ver
+[Ordens de pagamento](/painel/ajuda/financeiro/ordens).
+
 ## Erros comuns
 
 - **"O centro que preciso não aparece na hora de lançar."** Ele pode estar
   marcado como **não usável**, ou pertencer a **outro departamento** (nas telas
   com filtro por departamento). Ajuste o cadastro ou o departamento escolhido.
+- **"A conta do banco não aparece como conta de débito no pagamento."** O
+  **Tipo da conta** dela não tem a palavra *pagamento* (como em *Ativo -
+  Pagamento*), ou a conta está como não usável. Edite o centro e corrija.
 - **"Quero apagar um centro antigo."** Centro usado em ordens de pagamento ou
   contratos não pode ser excluído: o sistema recusa e diz em quantos está.
   Desmarque **Conta usável**.
+- **"Não vejo o botão Nova conta."** Você tem só **Financeiro — somente
+  leitura**. Criar e editar exige **Ordens de pagamento** ou **Caixa**.
 - **"Os relatórios não somam certo por área."** Verifique se as ordens estão com
   o centro **correto**; a consolidação é tão boa quanto a classificação de cada
   lançamento.
@@ -60,7 +134,7 @@ Institucional*.
     {
       titulo: "Ordens de pagamento",
       href: "/painel/ajuda/financeiro/ordens",
-      descricao: "Onde o centro de custo é aplicado",
+      descricao: "Onde o centro de custo é aplicado e reclassificado",
     },
     {
       titulo: "Comprar",

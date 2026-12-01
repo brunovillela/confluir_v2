@@ -3,20 +3,47 @@ sua senha: além dela, o sistema pede um código de 6 dígitos gerado pelo
 aplicativo autenticador no seu celular. O código muda a cada 30 segundos e só
 o seu celular o produz.
 
+## Onde fica
+
+**Meu perfil** (no topo do menu lateral) → cartão **Segurança da conta**, em
+Conexões e atalhos. É aberto a todos. O topo da página diz a situação:
+**Verificação em duas etapas ativa** ou **Verificação em duas etapas
+desativada**. Com ela ativa, a lista mostra o aplicativo cadastrado e desde
+quando. **Voltar** leva de volta ao perfil.
+
 ## Ativar
 
-1. Instale um aplicativo autenticador no celular, se ainda não tiver: Google
-   Authenticator, Microsoft Authenticator, Authy ou outro compatível.
-2. No Confluir, abra **Meu perfil** (no topo do menu lateral) e clique em
-   **Segurança da conta**.
-3. Clique em **Ativar com aplicativo autenticador**. Aparece um código QR.
-4. No aplicativo do celular, escolha "adicionar conta" e aponte a câmera para
-   o QR. Se a câmera não funcionar, digite a chave mostrada abaixo do QR.
-5. Digite no Confluir o código de 6 dígitos que o aplicativo mostrar e clique
-   em **Confirmar e ativar**.
+<PassoAPasso>
+  <Passo titulo="Instalar o aplicativo">
+    Instale um aplicativo autenticador no celular, se ainda não tiver: Google
+    Authenticator, Microsoft Authenticator, Authy ou outro compatível.
+  </Passo>
+  <Passo titulo="Começar o cadastro">
+    Em **Segurança da conta**, clique em **Ativar com aplicativo autenticador**.
+    Aparece o bloco **Cadastrar o aplicativo autenticador**, com um código QR.
+  </Passo>
+  <Passo titulo="Ler o QR no celular">
+    No aplicativo, escolha "adicionar conta" e aponte a câmera para o código.
+    Se a câmera não funcionar, digite a chave mostrada abaixo do QR.
+  </Passo>
+  <Passo titulo="Confirmar">
+    Em **Código do aplicativo**, digite os 6 dígitos que o aplicativo mostrar e
+    clique em **Confirmar e ativar**.
+  </Passo>
+</PassoAPasso>
 
-Pronto. A partir do próximo login, depois da senha, o sistema pede o código do
-aplicativo.
+A tela confirma: "Verificação em duas etapas ativada. A partir do próximo
+login, o sistema pedirá o código do aplicativo." A sessão atual continua aberta.
+
+Mensagens que podem aparecer:
+
+- **"Digite o código de 6 dígitos."** — o campo ficou vazio ou incompleto.
+- **"Código inválido. Confira se a hora do celular está certa e tente de
+  novo."** — o código venceu (ele muda a cada 30 segundos) ou o relógio do
+  celular está errado. Acerte a hora automática do celular e use o código
+  seguinte.
+- **"Não foi possível iniciar o cadastro. Tente de novo em instantes."** —
+  falha passageira: recarregue a página e clique de novo.
 
 ## Entrar com a verificação ativa
 
@@ -55,8 +82,10 @@ um invasor faria.
 
 A entidade pode exigir a verificação para quem aprova pagamentos, tem alçada,
 administra usuários e permissões ou configurações. Nesse caso, ao entrar no
-painel, a pessoa é levada direto para a tela de cadastro e só segue depois de
-ativar.
+painel, a pessoa é levada direto para a tela de cadastro, com o aviso "O seu
+perfil de acesso aprova pagamentos, administra usuários ou configurações. Por
+isso a verificação em duas etapas é obrigatória: cadastre o aplicativo abaixo
+para continuar usando o sistema.", e só segue depois de ativar.
 
 ## Trocar ou recuperar a senha
 

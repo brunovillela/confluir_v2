@@ -30,13 +30,41 @@ que mostram os atalhos do app, segure o ícone e escolha **Aprovar**.
 
 | Bloco | O que aparece | Como decidir |
 |---|---|---|
-| **Ordens de pagamento na sua alçada** | Valor, tipo, favorecido, departamento, vencimento e os apontamentos da auditoria. **Ver detalhes** abre a ordem | **Aprovar** pede confirmação com o valor. **Devolver** abre o campo de motivo, obrigatório, e **Confirmar devolver** envia |
+| **Ordens de pagamento na sua alçada** | Valor, tipo, favorecido, departamento, vencimento e os apontamentos da auditoria. **Ver detalhes** abre o extrato da ordem em PDF (ou o processo, se for compra). Ordem com o selo **Reenviada após estorno** voltou depois de um pagamento estornado, e a linha mostra o motivo do estorno | **Aprovar** pede confirmação com o valor. **Devolver** abre o campo de motivo, obrigatório, e **Confirmar devolver** envia |
 | **Documentos para assinar** | Contrato, termo ou ofício, com o papel e a data de envio | **Assinar** abre a página de assinatura do documento |
 | **Remessas de diárias** | Uma por pessoa, com as diárias dela e o total. O link abre a remessa, as despesas e os comprovantes | A remessa é aprovada ou devolvida inteira |
 | **Diárias aguardando** | Diária avulsa, com o período, o motivo e o valor | **Aprovar** ou **Reprovar**, com motivo obrigatório |
 
-O topo avisa quantas ordens estão acima da sua alçada: elas não entram nos cards.
-A verificação em duas etapas vale aqui como em qualquer tela sensível.
+O topo diz quantos itens esperam você ("3 itens esperando você." ou "Nada
+espera a sua decisão agora.") e quantas ordens estão acima da sua alçada: elas
+não entram nos cards. Se você não marcou nenhum canal para o aviso de ordens,
+uma faixa avisa "Você não recebe aviso quando uma ordem entra na sua alçada ou
+vence sem autorização." com o link **Ligar em Meu perfil → Avisos**. A
+verificação em duas etapas vale aqui como em qualquer tela sensível.
+
+### Aprovar ou devolver uma ordem
+
+<PassoAPasso>
+  <Passo titulo="Conferir">
+    Leia o valor, o favorecido e os apontamentos da auditoria. Na dúvida, abra
+    **Ver detalhes**: abre o extrato da ordem em PDF ou, se a ordem é de uma
+    compra, o processo de compra.
+  </Passo>
+  <Passo titulo="Aprovar">
+    Toque em **Aprovar**. A tela pergunta, com o valor ("Aprovar a ordem de R$
+    1.200,00?"). Confirmado, aparece "Ordem aprovada." e o card some: a ordem
+    segue para pagamento.
+  </Passo>
+  <Passo titulo="Ou devolver">
+    Toque em **Devolver**, escreva o motivo em **Motivo (obrigatório para
+    devolver)** e toque em **Confirmar devolver**. Quem lançou a ordem recebe o
+    motivo. Sem motivo, a tela avisa "Informe o motivo da devolução.".
+  </Passo>
+</PassoAPasso>
+
+A diária avulsa funciona igual, com **Aprovar** e **Reprovar** ("Informe o
+motivo da reprovação."). A remessa de diárias abre em **Ver detalhes e
+despesas**, onde é aprovada ou devolvida inteira.
 
 <Aviso tipo="atencao" titulo="Confira antes de aprovar">
   Abra **Ver detalhes** quando a ordem trouxer apontamentos da auditoria. A
@@ -96,6 +124,13 @@ Quem coordena mais de um departamento troca entre eles pelo topo da tela.
 - **"Notificações bloqueadas neste navegador."** Abra as configurações do site (o
   cadeado ao lado do endereço, ou as configurações do navegador), permita as
   notificações e volte à tela.
+- **"Este aparelho ainda não recebe notificações de sites: atualize o sistema
+  (iOS 16.4 ou mais novo)."** O iPhone está desatualizado. Atualize o iOS.
+- **"Este navegador não recebe notificações. Use o Chrome, o Edge, o Firefox ou
+  o Safari atualizado."** Troque de navegador.
+- **"Não foi possível ligar neste aparelho. Tente de novo; se continuar, use
+  outro navegador."** ou **"O serviço de notificações do navegador não
+  respondeu."** Falha do navegador: espere um pouco e tente de novo.
 - **"Liguei e nada chega."** Ligar o aparelho não basta: marque a coluna
   **Celular** nos tipos de aviso e clique em **Salvar preferências**.
 - **"Não acho o menu do meu nome no celular."** No celular, as outras interfaces e

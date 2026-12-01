@@ -3,65 +3,116 @@ acompanha o pagamento pelo sindicato.
 
 ## As faturas
 
-A lista separa **Faturas em aberto** (ainda não pagas) das **Faturas fechadas**
-(já pagas). Cada linha traz o código, a data de emissão, o vencimento, quantas
-reservas, o valor, a situação e o link da DANFE.
+No menu, clique em **Faturamento**. A tela separa:
+
+- **Faturas em aberto**: aguardando autorização ou pagamento pelo sindicato.
+- **Faturas fechadas**: a ordem de pagamento foi paga.
+
+Cada linha traz **Código**, **Emitida em**, **Vencimento**, quantas **Reservas**
+entraram, o **Valor**, a **Situação** e o link **Abrir** da DANFE.
+
+| Situação | O que significa |
+|---|---|
+| **Em autorização** (ou outra etapa) | O sindicato ainda vai autorizar e pagar. |
+| **Paga** | Pago. A fatura vai para Faturas fechadas. |
+| **Cancelada** | O sindicato cancelou a ordem de pagamento. Fale com ele. |
+| **Sem ordem** | A emissão não terminou. Fale com o sindicato. |
+
+Todos os valores já contêm os impostos, conforme o acordo: a parte que o hóspede
+paga na entrada e o valor faturado ao sindicato.
 
 ## Emitir uma nova fatura
 
+Precisa de permissão para **editar** o Faturamento.
+
 <PassoAPasso>
-  <Passo titulo="Escolher os serviços">
-    Clique em **Nova fatura**. Aparecem as reservas **faturáveis** — as que têm
-    hóspede vinculado por cupom, comparecimento registrado e ainda não foram
-    faturadas. Marque as que quer incluir; o total do subsídio é somado
-    automaticamente.
+  <Passo titulo="Nova fatura">
+    Clique em **Nova fatura** (ou em **Emitir fatura**, no cartão Precisa da sua
+    atenção do Início).
+  </Passo>
+  <Passo titulo="Serviços a faturar">
+    Aparecem as reservas **faturáveis**: com hóspede vinculado por cupom,
+    **comparecimento** registrado e ainda sem fatura. Cada linha mostra o
+    código, as datas, quantos hóspedes compareceram, "· sem relatório" quando
+    falta o relatório (só aparece se o seu hotel não o exige) e o valor. Marque
+    as que vai cobrar; o total do subsídio aparece embaixo.
   </Passo>
   <Passo titulo="DANFE e vencimento">
-    Anexe a DANFE (nota fiscal) em PDF, com até 5 MB, emitida **no valor total do
-    subsídio**. Informe o vencimento, que precisa ter **pelo menos 4 dias** de
-    carência: a mensagem diz a primeira data aceita.
+    Em **DANFE (PDF)**, anexe a nota fiscal em PDF, com até 5 MB, emitida **no
+    valor total do subsídio** mostrado. Em **Vencimento**, escolha uma data com
+    **pelo menos 4 dias** a partir de hoje.
   </Passo>
   <Passo titulo="Forma de recebimento">
-    Escolha como quer receber — Pix, Pix (QR Code), Depósito (TED) ou Boleto. As
-    opções de Pix e Depósito usam as contas cadastradas em **Dados bancários**. No
-    Pix (QR Code), cole o código copia e cola. No Boleto, anexe o PDF, com até 3 MB:
-    ele fica junto da ordem de pagamento.
+    Escolha **Pix**, **Pix (QR Code)**, **Depósito bancário (TED)** ou **Boleto**
+    e preencha o que a forma pede (tabela abaixo).
   </Passo>
   <Passo titulo="Emitir">
-    Clique em **Emitir fatura e gerar ordem**.
+    Clique em **Emitir fatura e gerar ordem**. A tela volta com "Fatura emitida —
+    a ordem de pagamento foi gerada e está em autorização no sindicato.".
   </Passo>
 </PassoAPasso>
 
-<Aviso tipo="atencao" titulo="Só entra o que tem comparecimento">
-  Uma reserva só fica faturável depois que você marca **Compareceu** para os
-  hóspedes. Se a lista aparecer vazia, confira o comparecimento na reserva. Quando
-  o hotel exige o relatório assinado para faturar, a tela avisa, e as reservas sem
-  ele não aparecem na lista.
+| Forma | O que preencher |
+|---|---|
+| **Pix** | **Conta de recebimento (Pix)**: uma conta Pix ativa de Dados bancários. |
+| **Pix (QR Code)** | **Código Pix (copia e cola)**: cole o código do QR Code. |
+| **Depósito bancário (TED)** | **Conta de recebimento (depósito)**: uma conta de depósito ativa. |
+| **Boleto** | **Boleto (PDF)**: o arquivo, com até 3 MB. Ele fica anexado à ordem de pagamento. |
+
+Se não houver conta do tipo escolhido, a tela mostra "Nenhuma conta … ativa —
+cadastre em Dados bancários".
+
+<Aviso tipo="atencao" titulo="Confira antes de emitir: a fatura não se refaz">
+  Depois de emitida, a fatura não se edita, não se cancela e não se exclui pela
+  sua área, e as reservas dela saem da lista de faturáveis. Confira as reservas
+  marcadas, o valor da DANFE e a conta antes de clicar. Se algo sair errado, fale
+  com o sindicato informando o código da fatura.
 </Aviso>
 
-Ao emitir, a fatura gera uma ordem de pagamento no sindicato com a situação
-**Em autorização** — quando o sindicato paga, ela passa para **Faturas
-fechadas**.
+<Aviso tipo="atencao" titulo="Ordem cancelada não devolve as reservas">
+  Se o sindicato cancelar a ordem de pagamento, a fatura fica em **Faturas em
+  aberto** com a situação **Cancelada**, e as reservas dela não voltam para a
+  Nova fatura. Não emita outra fatura por conta própria: combine com o
+  sindicato como refazer a cobrança.
+</Aviso>
+
+<Aviso tipo="nota" titulo="Só entra o que tem comparecimento">
+  Uma reserva só fica faturável depois que você marca **Compareceu** para os
+  hóspedes. Quando o seu hotel exige o relatório assinado para faturar, a tela
+  avisa no topo, e as reservas sem ele não aparecem na lista.
+</Aviso>
+
+<Aviso tipo="nota" titulo="Convênio de demanda garantida">
+  No convênio de demanda garantida, as reservas não aparecem na **Nova fatura**:
+  a tela mostra "Nenhum serviço faturável no momento". Combine a cobrança
+  diretamente com o sindicato.
+</Aviso>
 
 <Print src="hotel/faturamento.png" alt="Página de Faturamento com as faturas em aberto e fechadas." legenda="Faturamento: faturas em aberto e fechadas." />
 
 ## Erros comuns
 
-- **"A Nova fatura não mostra nenhuma reserva."** Só entram as reservas com
+- **"Nenhum serviço faturável no momento."** Só entram as reservas com
   **comparecimento** marcado e que **ainda não** foram faturadas. Confira o
-  comparecimento na reserva e, se o seu hotel exige, o relatório assinado.
-- **"O vencimento tem carência mínima de 4 dias."** Escolha a data indicada na
-  mensagem ou uma posterior.
-- **"A DANFE deve ter no máximo 5 MB" ou "O boleto deve ter no máximo 3 MB".**
-  Reduza o PDF e envie de novo.
-- **"Não aparece minha conta na hora de escolher como receber."** Cadastre ou
-  **reative** uma conta do tipo escolhido (Pix ou Depósito) em **Dados
-  bancários**.
-- **"Emiti a fatura e ainda não recebi."** A fatura vira uma ordem no sindicato
-  que passa por **autorização** antes do pagamento — ela fica em **Faturas em
-  aberto** até ser paga, e então vai para **Faturas fechadas**.
-- **"Faturei a reserva errada."** Verifique quais reservas marcou antes de
-  emitir; uma vez faturada, a reserva sai da lista de faturáveis.
+  comparecimento e, se o seu hotel exige, o relatório. Reserva sem tarifa também
+  não entra: fale com o sindicato.
+- **"O vencimento tem carência mínima de 4 dias — a partir de …"** Escolha a data
+  indicada ou uma posterior.
+- **"A DANFE deve ter no máximo 5 MB"** ou **"O boleto deve ter no máximo 3
+  MB."** Reduza o PDF e envie de novo. **"A DANFE deve ser um arquivo PDF."** Só
+  PDF é aceito.
+- **"Escolha a conta de recebimento."** ou **"Conta de recebimento inválida para
+  a forma escolhida."** Escolha uma conta ativa do mesmo tipo da forma, ou
+  cadastre/**reative** uma em **Dados bancários**.
+- **"Cole o código Pix (copia e cola) do QR Code."** Na forma Pix (QR Code), o
+  código é obrigatório.
+- **"Um ou mais serviços selecionados não estão mais faturáveis…"** Alguém mexeu
+  na reserva ou já a faturou. Recarregue a página.
+- **"Este hotel não tem contrato vinculado…"** Fale com o sindicato.
+- **"Seu acesso a "Faturamento" não permite esta ação…"** Você tem só consulta.
+  Peça ao sindicato para ajustar.
+- **"Emiti a fatura e ainda não recebi."** A ordem passa por **autorização** antes
+  do pagamento. Ela fica em **Faturas em aberto** até ser paga.
 
 <VejaTambem
   links={[
@@ -69,6 +120,11 @@ fechadas**.
       titulo: "Dados bancários",
       href: "/hotel/ajuda/contas",
       descricao: "As contas usadas no recebimento",
+    },
+    {
+      titulo: "Cupons e reservas",
+      href: "/hotel/ajuda/reservas",
+      descricao: "O comparecimento e o relatório que liberam a fatura",
     },
   ]}
 />

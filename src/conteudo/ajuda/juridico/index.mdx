@@ -1,69 +1,106 @@
-O módulo **Jurídico** cobre as **homologações** de rescisão, o registro dos
-**processos** judiciais e os **reembolsos** de despesas do escritório de
-advocacia.
+O módulo **Jurídico** guarda as **homologações** de rescisão feitas pelo
+sindicato, o cadastro dos **processos** judiciais e os **reembolsos** das
+despesas do escritório de advocacia.
 
 <RequerPermissao>Jurídico geral</RequerPermissao>, <RequerPermissao>Gestão jurídica</RequerPermissao> ou <RequerPermissao>Homologações</RequerPermissao>
 
+## Onde fica
+
+No menu lateral, clique em **Jurídico**. O módulo só aparece para quem tem uma
+das três permissões acima, dadas em Gestão → Usuários (grupo **Jurídico**).
+
 ## As áreas do módulo
 
-<PassoAPasso>
-  <Passo titulo="Homologações">
-    As rescisões homologadas pelo sindicato, de filiado **ou** não-filiado, com
-    data, motivo, empregador e o parecer.
-  </Passo>
-  <Passo titulo="Processos">
-    Um registro **macro** das ações judiciais: número, área do direito, partes,
-    status, filiados envolvidos e o escritório responsável.
-  </Passo>
-  <Passo titulo="Reembolsos">
-    As despesas do escritório que o sindicato reembolsa. Elas são lançadas na
-    página do processo e avaliadas na fila **Reembolsos jurídicos**.
-  </Passo>
-</PassoAPasso>
+| Área | O que guarda | Como chegar |
+|---|---|---|
+| **Homologações** | As rescisões homologadas pelo sindicato, de filiado ou de não-filiado, com datas, motivo, empregador e o parecer em PDF | Cartão **Homologações** ou botão **Ver homologações**, no alto da página |
+| **Processos** | O cadastro das ações judiciais: número, área do direito, status, partes, filiados envolvidos, responsável e escritório | Cartão **Processos** |
+| **Reembolsos** | As despesas do escritório que o sindicato reembolsa, da entrada à ordem de pagamento | Na página de cada processo (cartão **Reembolsos ao escritório**) ou na fila, pelo link **Ver a fila** |
 
 <Print src="juridico/painel.png" alt="Painel do Jurídico: os cartões Homologações e Processos, os indicadores de homologações e de processos, o alerta de reembolso aguardando aprovação com o link Ver a fila e o quadro Homologações por motivo." legenda="As áreas do Jurídico." />
 
-## O que o painel do módulo mostra
+## O que a página de entrada mostra
 
-A página de entrada tem os cartões **Homologações** e **Processos**, os
-indicadores e o quadro **Homologações por motivo**. Clicar em um indicador ou em
-um motivo abre a lista já filtrada.
-
-Os reembolsos não têm cartão próprio. Quando há despesa à espera, aparece um
-alerta com a quantidade e o link **Ver a fila**. Quem pode aprovar também recebe
-o aviso e vê **Reembolsos jurídicos a avaliar** na caixa de entrada.
+<PassoAPasso>
+  <Passo titulo="Cartões das áreas">
+    **Homologações** mostra quantos registros existem. **Processos** mostra
+    quantos processos estão cadastrados.
+  </Passo>
+  <Passo titulo="Indicadores de homologações">
+    Quatro números: **Homologações** (o total), **Em** o ano corrente, **De
+    não-filiados** e **De filiados**, os dois últimos com a porcentagem do
+    total. Clique em um número para abrir a lista já filtrada.
+  </Passo>
+  <Passo titulo="Indicadores de processos">
+    Aparecem quando há pelo menos um processo: **Processos**, **Em andamento**,
+    **Finalizados** e **Coletivos**. Cada um abre a lista de processos com o
+    filtro correspondente.
+  </Passo>
+  <Passo titulo="Alerta de reembolsos">
+    Quando há despesa esperando avaliação, aparece a faixa amarela com a
+    quantidade (por exemplo, "2 reembolsos aguardando aprovação") e o link
+    **Ver a fila**. Sem despesa à espera, a faixa não aparece.
+  </Passo>
+  <Passo titulo="Homologações por motivo">
+    Um quadro com uma barra por motivo de rescisão. Clique no nome do motivo
+    para ver só as homologações daquele motivo.
+  </Passo>
+</PassoAPasso>
 
 ## O que cada permissão libera
 
 | Ação | Homologações | Jurídico geral | Gestão jurídica |
 |---|---|---|---|
-| Ver e editar homologações e processos | Sim | Sim | Sim |
+| Ver, cadastrar e editar homologações | Sim | Sim | Sim |
+| Ver, cadastrar e editar processos | Sim | Sim | Sim |
+| Exportar as listas em CSV | Sim | Sim | Sim |
 | Registrar despesa para reembolso e ver a fila | Sim | Sim | Sim |
 | Aprovar ou reprovar reembolso | Não | Sim | Sim |
 | Definir o centro de custo dos reembolsos | Não | Sim | Sim |
+| Receber o aviso de reembolso a avaliar | Não | Sim | Sim |
+
+Ninguém exclui homologação nem processo pela tela, qualquer que seja a
+permissão.
+
+## Avisos que o módulo manda
+
+- **Despesa registrada:** quem pode aprovar (Jurídico geral ou Gestão jurídica)
+  recebe o aviso no sino, menos quem registrou. Pelo Telegram, e-mail ou
+  celular, o aviso chega para quem ligou a opção **Solicitação de filiação ou
+  reembolso jurídico a avaliar** em Meu perfil → **Avisos e Telegram**. A
+  despesa também entra na caixa de entrada como **Reembolsos jurídicos a
+  avaliar**.
+- **Despesa avaliada:** quem registrou recebe no sino se foi aprovada (com o
+  código da ordem gerada) ou reprovada (com o motivo).
 
 ## Erros comuns
 
 - **"Não vejo o módulo Jurídico."** Ele abre para **Jurídico geral**, **Gestão
-  jurídica** ou **Homologações**. Peça o acesso em Gestão → Usuários e
-  permissões.
+  jurídica** ou **Homologações**. Peça o acesso a quem administra os usuários
+  (Gestão → Usuários).
 - **"Não aparece o botão para aprovar o reembolso."** Aprovar exige **Jurídico
-  geral** ou **Gestão jurídica**; só **Homologações** não basta.
-- **"Não acho a fila de reembolsos."** Sem despesa à espera, o alerta **Ver a
-  fila** não aparece no painel do módulo. As despesas continuam na página de
-  cada processo.
+  geral** ou **Gestão jurídica**. Só **Homologações** permite registrar a
+  despesa, não aprovar.
+- **"Não acho a fila de reembolsos."** O link **Ver a fila** só aparece quando
+  há despesa à espera. Sem ele, abra um processo e veja o cartão **Reembolsos
+  ao escritório**.
+- **"Os indicadores de processos sumiram."** Eles só aparecem quando há pelo
+  menos um processo cadastrado.
+- **"Preciso apagar um registro feito por engano."** Não há exclusão pela tela.
+  Corrija os dados pelo lápis do registro ou peça a exclusão a quem administra
+  o sistema.
 
 <VejaTambem
   links={[
     {
       titulo: "Homologações",
       href: "/painel/ajuda/juridico/homologacoes",
-      descricao: "Rescisões homologadas, filiado × não-filiado e parecer",
+      descricao: "Rescisões homologadas, filiado ou não-filiado, e o parecer",
     },
     {
       titulo: "Processos",
       href: "/painel/ajuda/juridico/processos",
-      descricao: "Registro das ações judiciais",
+      descricao: "Cadastro das ações judiciais",
     },
     {
       titulo: "Reembolsos",

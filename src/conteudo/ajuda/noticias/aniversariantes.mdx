@@ -7,6 +7,11 @@ quem é filiado há 20 anos — e escrever ou melhorar os textos com **IA**.
 
 <RequerPermissao>Mensagens aos filiados (aniversariantes e mala direta)</RequerPermissao>
 
+**Onde fica:** **Comunicação → Aniversariantes**. A tela abre na lista do dia. No
+alto ficam os botões **Do mês (filiados e equipe)** e **Configurar recorrência e
+mensagens**, e uma faixa diz se o envio automático está ligado ("O parabéns por
+e-mail sai sozinho todo dia às 9h...") ou desligado.
+
 ## Quem recebe
 
 - Só os **filiados ativos** (condição do cadastro "Ativo"). Cadastros
@@ -21,11 +26,33 @@ quem é filiado há 20 anos — e escrever ou melhorar os textos com **IA**.
 
 ## A lista do dia
 
-A tela abre no dia de hoje, com cada aniversariante, a situação do e-mail
-(**Na fila**, **Enviado**, **Falhou**, **Sem e-mail**), a mensagem específica
-que a pessoa recebe (quando houver) e o botão do WhatsApp. As setas passam para o dia anterior ou o próximo: nos dias que já
-passaram, aparece o que foi enviado; nos próximos, a prévia de quem faz
-aniversário.
+A tela abre no dia de hoje ("hoje", "amanhã", "ontem" ou o dia da semana, ao
+lado da data). O resumo do cartão conta os aniversariantes, os e-mails enviados
+ou na fila, as falhas, os sem e-mail, quantos recebem mensagem específica e
+quantos têm WhatsApp (e quantos já foram abertos). Cada linha traz:
+
+- o **nome** (leva à ficha do filiado) e, embaixo, "Mensagem: ..." quando a
+  pessoa recebe uma mensagem específica;
+- o **e-mail** e o selo da situação dele;
+- o **celular** e o botão **WhatsApp**, ou "Sem celular no cadastro".
+
+As setas **Dia anterior** e **Próximo dia** mudam o dia; **Hoje** volta. Nos
+dias que já passaram, aparece o que foi enviado (ou "Nenhum parabéns foi
+registrado neste dia", com a lista de quem fez aniversário). Nos próximos, a
+prévia de quem faz aniversário.
+
+| Selo do e-mail | O que significa |
+|---|---|
+| **Com e-mail** | Prévia de um dia que ainda não foi preparado: a pessoa tem e-mail e vai entrar na fila no dia do envio. |
+| **Na fila** | O parabéns foi preparado e o e-mail ainda não saiu. |
+| **Enviando** | Está saindo neste momento. |
+| **Enviado** | O provedor aceitou, com a data e a hora ao lado. |
+| **Falhou** | O provedor recusou ou não respondeu. |
+| **Sem e-mail** | Nenhum e-mail nos cadastros: só dá para mandar pelo WhatsApp. |
+
+O parabéns do dia é **preparado** (a lista vira fila de e-mails) quando alguém
+abre a lista do dia do envio (hoje; ou amanhã, com o parabéns na véspera) ou
+quando o envio automático roda.
 
 <PassoAPasso>
   <Passo titulo="Mandar pelo WhatsApp">
@@ -35,9 +62,10 @@ aniversário.
     novo**, para ninguém da equipe mandar duas vezes.
   </Passo>
   <Passo titulo="Enviar os e-mails agora">
-    Com o envio automático desligado — ou para não esperar a hora marcada — use
-    **Enviar os e-mails agora**. Ele aparece na lista de hoje e, com o
-    parabéns na véspera, também na de amanhã. O envio corre em lotes, com o andamento na
+    Com o envio automático desligado, ou para não esperar a hora marcada,
+    clique em **Enviar os N e-mails agora** (N é o número na fila). Ele aparece
+    na lista de hoje e, com o parabéns na véspera, também na de amanhã. Sem
+    nada na fila, o botão diz "Nenhum e-mail na fila". O envio corre em lotes, com o andamento na
     tela; se a conexão cair, clique de novo que ele continua de onde parou.
     Ninguém recebe duas vezes.
   </Passo>
@@ -97,6 +125,15 @@ a configuração em três partes: **Recorrência**, **Mensagem padrão** e
   tela. O aviso funciona mesmo com o e-mail automático desligado: é o jeito
   de a equipe mandar tudo pelo celular.
 
+Clique em **Salvar** no fim do cartão **Recorrência**.
+
+### Mensagem padrão
+
+É a que recebe quem não se encaixa em nenhuma mensagem específica. O cartão
+mostra quando e por quem foi alterada. Os três textos (**Assunto do e-mail**,
+**Mensagem do e-mail** e **Texto do WhatsApp**) são obrigatórios. Clique em
+**Salvar** no fim do cartão.
+
 ### Mensagens específicas
 
 Uma mensagem específica vai para quem atende **critérios**, no lugar da
@@ -110,11 +147,35 @@ padrão:
   pagadora**, do vínculo corrente;
 - **UF** e **cidade**.
 
+<PassoAPasso>
+  <Passo titulo="Criar">
+    Em **Configurar recorrência e mensagens**, no cartão **Mensagens
+    específicas**, clique em **Nova mensagem específica**. A nova já começa com
+    o texto da padrão, para adaptar.
+  </Passo>
+  <Passo titulo="Nome e critérios">
+    Dê um **Nome** (ex.: "Aposentados", "60 anos"); é como ela aparece na lista
+    e na linha do aniversariante. Em **Quem recebe esta mensagem**, preencha os
+    critérios. Pelo menos um é obrigatório.
+  </Passo>
+  <Passo titulo="Textos e salvar">
+    Ajuste o assunto, a mensagem e o texto do WhatsApp, confira a prévia e
+    clique em **Salvar**. A tela mostra "Mensagem criada.".
+  </Passo>
+</PassoAPasso>
+
 Preencha só o que importa: o que estiver preenchido precisa valer ao mesmo
-tempo. Quando a pessoa atende mais de uma, vale **a primeira da lista** — use
+tempo. Na condição na fonte e na fonte pagadora, marque uma ou mais: vale
+qualquer uma das marcadas. A cidade aceita um pedaço do nome, sem acento. Quando a pessoa atende mais de uma, vale **a primeira da lista** — use
 as setas para mudar a ordem (a mais específica em cima). **Em uso**
-desmarcado tira a mensagem do ar sem apagá-la. A nova já começa com o texto
-da padrão, para adaptar.
+desmarcado tira a mensagem do ar sem apagá-la: na lista ela aparece com o selo
+**Fora de uso**. Para mudar uma mensagem, clique em **Editar** ao lado dela.
+
+<Aviso tipo="atencao" titulo="Excluir esta mensagem não pede confirmação">
+No pé da página da mensagem específica, **Excluir esta mensagem** apaga na hora,
+sem perguntar. Quem a recebia passa a receber a próxima que atender, ou a
+padrão. Na dúvida, desmarque **Em uso** em vez de excluir.
+</Aviso>
 
 ### Escrever e melhorar com IA
 
@@ -138,6 +199,21 @@ próprio e-mail, com "[Teste]" no assunto. Ao salvar, quem ainda está na fila
 hoje passa a receber o texto novo.
 
 ## Erros comuns
+
+- **"Dê um nome à mensagem (ex.: Aposentados, 60 anos)."** O campo **Nome** da
+  mensagem específica está vazio.
+- **"Escolha pelo menos um critério — sem critério, vale a mensagem padrão."**
+  Uma mensagem específica precisa de ao menos um critério.
+- **Na idade (ou no tempo de filiação), o "de" não pode ser maior que o
+  "até".** Inverta os números.
+- **"E-mail inválido no aviso à equipe: ..."** Um dos endereços do **Aviso à
+  equipe** está errado. Separe os e-mails só por vírgula.
+- **"Escreva o assunto e a mensagem antes do teste."** O teste precisa dos
+  dois.
+- **"Só dá para enviar o parabéns de hoje ou de amanhã."** Dias passados não se
+  reenviam pela tela.
+- **"A conexão caiu no meio do envio. Clique de novo: o envio continua de onde
+  parou."** Clique de novo no botão de envio; ninguém recebe duas vezes.
 
 - **"Ninguém faz aniversário neste dia"**, mas a pessoa faz: confira a data
   de nascimento e a condição no cadastro — só entram os ativos.

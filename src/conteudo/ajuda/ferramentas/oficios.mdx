@@ -4,6 +4,29 @@ ano**, **signatário** da diretoria, **assinatura eletrônica** e geração de
 
 <RequerPermissao>Ofícios</RequerPermissao>
 
+**Onde fica:** **Ferramentas → Ofícios**. A lista abre com os totais (**Ofícios**,
+**Rascunhos** e **Emitidos em** no ano corrente), a busca e os filtros.
+
+## Situações do ofício
+
+| Situação | O que significa | Como chega aqui | O que ainda dá para fazer |
+|---|---|---|---|
+| **Rascunho** | Em redação, sem número (ou com número reservado, se já foi enviado e voltou) | Ao clicar em **Criar ofício**; ou depois de **Cancelar envio** ou de uma recusa | Editar tudo, mexer na lista de pessoas, enviar para assinatura, emitir sem assinatura, cancelar |
+| **Aguardando assinatura** | Numerado e travado, esperando os assinantes | **Enviar para assinatura** | Reenviar convite, cancelar envio, finalizar com PDF assinado fora do link, cancelar o ofício |
+| **Emitido** | Documento oficial, travado | Quando o último assinante assina; **Emitir** (sem assinatura eletrônica); **Finalizar ofício** com o PDF | Baixar, imprimir, anexar o PDF assinado (se emitido sem assinatura eletrônica), cancelar |
+| **Cancelado** | Encerrado de vez, com motivo | **Cancelar ofício** | Só consultar. Não volta |
+
+## Encontrar um ofício
+
+- **Assunto**: a busca procura no assunto.
+- **Departamento**: aparece para quem vê mais de um departamento. Quem tem
+  **Ofícios — todos os departamentos** vê também a opção **Sem departamento**.
+- **Situação**: **Todas as situações** ou uma das quatro da tabela acima.
+
+Clique em **Filtrar** para aplicar. A coluna **Número** mostra "— (rascunho)" no
+rascunho sem número e "s/nº" no ofício antigo que ficou sem número. O número leva
+à página do ofício.
+
 ## Quem vê cada ofício
 
 Cada ofício pertence a um **departamento**, e cada pessoa vê só os ofícios dos
@@ -44,14 +67,20 @@ filtro por departamento.
     e **Fecho** (abaixo) vêm com "Prezados," e "Cordialmente," e podem ser
     trocados, por exemplo por "Prezado Senhor Diretor-Geral," e
     "Atenciosamente,". **Ver como fica (PDF)** abre o ofício como vai sair, com
-    a tarja "PRÉVIA", mesmo antes de salvar.
+    a tarja "PRÉVIA", mesmo antes de salvar. Clique em **Criar ofício** (no
+    ofício novo) ou **Salvar alterações** (no rascunho).
   </Passo>
   <Passo titulo="Enviar para assinatura">
-    No cartão **Enviar para assinatura eletrônica**, escolha **por onde** vai o
-    convite de cada assinante — e-mail ou **Telegram** — confira o endereço (o sistema sugere o
-    último usado, o do usuário do painel ou o da filiação) e o **número** (o
-    próximo do ano é sugerido). Ao enviar, o ofício recebe o número, fica
-    **travado** em "Aguardando assinatura" e o assinante recebe o convite.
+    O cartão **Enviar para assinatura eletrônica** só mostra o botão de envio
+    depois que o assinante está escolhido **e salvo**. Antes disso ele diz
+    "Escolha o assinante (diretoria) acima e salve para poder enviar." Escolha
+    **por onde** vai o convite de cada assinante — e-mail ou **Telegram** — e
+    confira o endereço (o sistema sugere o último usado, o do usuário do painel ou
+    o da filiação). O **Número** aparece só para leitura, com "(previsto)": é o
+    maior número já usado no ano da **Data do documento**, mais um. Clique em
+    **Enviar para assinatura** (com vários assinantes, **Enviar aos N
+    assinantes**). O ofício recebe o número, fica **travado** em "Aguardando
+    assinatura" e cada assinante recebe o convite.
   </Passo>
   <Passo titulo="O assinante assina">
     Pelo botão **Revisar e assinar** do convite, o assinante lê o ofício
@@ -67,14 +96,63 @@ filtro por departamento.
   </Passo>
 </PassoAPasso>
 
+### Os campos do ofício
+
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Tipo de ofício** | Sim | **Filiação**, **Desfiliação** ou **Manual**. Escolha antes do resto |
+| **Data do documento** | — | A data que sai no ofício. O **ano** dela define a numeração |
+| **Departamento** | Sim (opcional só para quem vê todos os departamentos) | Só quem é do departamento vê o ofício |
+| **Empresa (fonte pagadora)** | Sim, em Filiação e Desfiliação | A empresa que vai descontar ou parar de descontar |
+| **Destinatário** | Sim, no Manual | **Empresa cadastrada** (escolha na lista) ou **Outro destinatário** (texto livre, como "Superintendência Regional do Trabalho") |
+| **Aos cuidados (A/C) — opcional** | Não | Nome numa linha, cargo na outra |
+| **Sede (cidade do cabeçalho)** | Não | A sede cuja cidade e endereço saem no cabeçalho |
+| **Assunto** | Sim | Uma linha, como sai no documento |
+| **Corpo** | — | O texto, com a barra de formatação |
+| **Saudação** e **Fecho** | — | Vêm com "Prezados," e "Cordialmente,"; troque se quiser |
+| **Assinante (diretoria)** | Sim, para enviar ou emitir | Integrantes **vigentes** da diretoria; até seis com **Adicionar assinante** |
+
 <Print src="ferramentas/oficio-novo.png" alt="Novo ofício: a escolha do tipo em três cartões — Filiação, Desfiliação e Manual —, cada um com a explicação do que faz, e o aviso de que o restante do ofício abre depois da escolha." legenda="O ofício novo começa pelo tipo." />
 
 ### Ofícios de filiação e desfiliação
 
-Nos tipos **Filiação** e **Desfiliação**, o destinatário é a **empresa (fonte
-pagadora)** — é dela que sai a lista de nomes. Depois de salvar, o sistema
-mostra os filiados (ou desfiliados) dessa empresa que **ainda não foram
-oficiados**, e você marca quem entra. Não é preciso digitar nome a nome.
+Nos tipos **Filiação** e **Desfiliação**, o destinatário é a **Empresa (fonte
+pagadora)**, que é obrigatória: é dela que sai a lista de nomes. É essa lista que
+manda a empresa **começar a descontar** (filiação) ou **parar de descontar**
+(desfiliação) a contribuição de cada pessoa, por isso confira nome a nome.
+
+<PassoAPasso>
+  <Passo titulo="Escolha a empresa e salve">
+    Escolha a **Empresa (fonte pagadora)** e clique em **Criar ofício** ou
+    **Salvar alterações**. Enquanto a empresa não está salva, o cartão
+    **Pessoas** mostra "Defina a empresa destinatária acima e salve para carregar
+    a lista."
+  </Passo>
+  <Passo titulo="Carregar da fonte pagadora">
+    No cartão **Pessoas**, a parte **Carregar da fonte pagadora** lista os
+    vínculos dessa empresa com data de filiação (ou de desfiliação) que **ainda
+    não estão em nenhum ofício** não cancelado, do mais recente para o mais
+    antigo, com nome, matrícula e data. A tela mostra até 500 de uma vez. Marque
+    quem entra e clique em **Adicionar selecionados**. Se não há ninguém, aparece
+    "Nenhum filiado pendente nesta fonte pagadora." (ou "Nenhum desfiliado…"):
+    todos já foram oficiados, ou a ficha de filiação não tem esta empresa como
+    fonte pagadora.
+  </Passo>
+  <Passo titulo="Adicionar manualmente">
+    Para incluir quem não está na lista (por exemplo, um vínculo com a fonte
+    pagadora errada na ficha), use **Adicionar manualmente**: **Nome**
+    (obrigatório) e **Matrícula**, e clique em **Adicionar**. A pessoa incluída à
+    mão não fica ligada à ficha e não volta à lista de pendentes se o ofício for
+    cancelado.
+  </Passo>
+  <Passo titulo="Remover">
+    A lixeira da linha tira a pessoa do ofício. Ela só aparece no **rascunho**:
+    depois do envio, a lista fica travada.
+  </Passo>
+</PassoAPasso>
+
+O ofício **Manual** também tem o cartão **Pessoas**, quando alguém é incluído pela
+inclusão manual, mas não carrega nomes da fonte pagadora.
 
 ## Formatar o texto
 
@@ -154,7 +232,8 @@ recusa e cancelamento, com endereço IP. Enquanto aguarda:
 - **Assinado à mão ou pelo gov.br** — se o ofício foi assinado fora do link (no papel e
   digitalizado, ou no Assinador do gov.br), anexe o PDF assinado e clique em **Finalizar
   ofício**. O ofício passa a **Emitido** com o mesmo número, o PDF abre pelo botão **PDF
-  assinado**, no topo, e o link de assinatura deixa de valer. As assinaturas digitais do PDF
+  assinado**, no topo, e o link de assinatura deixa de valer. Só PDF, até 4 MB, e o sistema
+  pede confirmação antes ("Finalizar o ofício com este PDF?"). As assinaturas digitais do PDF
   (gov.br, ICP-Brasil) são conferidas, e o resultado fica na trilha. Assinatura já feita pelo
   link, com vários assinantes, continua registrada.
 
@@ -192,8 +271,21 @@ ofício*, abaixo).
 ### Emitir sem assinatura eletrônica
 
 Para ofício assinado à mão, abra **Emitir sem assinatura eletrônica** no fim do
-cartão de envio: o número é atribuído e o documento fica travado, sem QR Code
-nem certificado.
+cartão de envio e clique em **Emitir**. O número é atribuído e o documento fica
+travado, sem QR Code nem certificado.
+
+O **Número** aparece com "(previsto)" e **não se edita**: é o maior número já
+usado no ano da **Data do documento**, mais um (ou o número que já estava
+reservado). O texto da tela fala em "ajuste" o número, mas não há como ajustá-lo.
+Se a numeração precisa continuar de outra série, fale com o suporte antes de
+emitir.
+
+A emissão é recusada quando falta algo:
+
+- "Selecione o assinante (diretoria) antes de emitir." — escolha e salve o assinante.
+- "Informe o destinatário antes de emitir." — escolha a empresa ou escreva o destinatário, e salve.
+- "A mesma pessoa aparece mais de uma vez entre os assinantes." — tire a repetida.
+- "Assinante não encontrado na diretoria." — o integrante saiu do cadastro da diretoria; escolha outro.
 
 Emitido assim, aparece no ofício o cartão **Documento assinado à mão ou pelo gov.br**:
 anexe ali o **PDF assinado** (até 4 MB). Ele passa a abrir pelo botão
@@ -305,8 +397,23 @@ anterior.
 - **"Enviei e saiu o texto antigo."** O envio e a emissão usam a versão
   **salva**. Com alteração não salva, o sistema segura o envio e oferece
   **Salvar alterações**; depois, clique de novo.
-- **"O número saiu fora de sequência."** O sistema **sugere** o próximo do ano,
-  mas confira antes de emitir — a numeração é por ano.
+- **"O número saiu fora de sequência."** O número não é digitado: é o maior do ano
+  da **Data do documento** mais um, atribuído no envio ou na emissão. Confira a
+  **Data do documento** antes: um ofício com data de outro ano entra na
+  numeração daquele ano. Número de ofício cancelado não volta a ser usado.
+- **"Não aparece o botão Enviar para assinatura."** O assinante não está salvo.
+  Escolha em **Assinante (diretoria)** e clique em **Salvar alterações**.
+- **"Escolha a empresa (fonte pagadora) — é dela que sai a lista de nomes."**
+  Filiação e Desfiliação exigem a empresa. Para outro destinatário, use o tipo
+  **Manual**.
+- **"Informe o assunto."** O **Assunto** é obrigatório em todos os tipos.
+- **"O arquivo deve ter no máximo 4 MB."** Vale para o PDF assinado à mão e para o
+  **Finalizar ofício**. Digitalize em preto e branco ou com resolução menor.
+- **"Este ofício está em assinatura eletrônica — cancele o envio antes de anexar
+  um documento assinado à mão."** Enquanto aguarda assinatura, use o cartão
+  **Assinado à mão ou pelo gov.br** e **Finalizar ofício**, que não exige cancelar.
+- **"Escreva o corpo do ofício antes de usar a IA."** **Melhorar com IA** precisa
+  de um corpo com pelo menos 10 caracteres.
 
 <VejaTambem
   links={[

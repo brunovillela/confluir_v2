@@ -4,6 +4,34 @@ além dos **contratos** com fornecedores e do **cadastro** de quem fornece.
 
 <RequerPermissao>Aquisição</RequerPermissao>
 
+**Onde fica:** menu lateral → **Aquisição**. Também entra no módulo quem tem
+**Aquisição — editar**, **Aquisição — registrar aquisição direta**,
+**Avaliação de ordens (alçada)**, **Recebimentos**, **Fornecedores** ou
+**Contratos**; cada um vê os cartões da sua permissão (tabela abaixo). No topo
+fica o botão **Nova compra**.
+
+### Quem vê cada cartão
+
+| Cartão | Aparece para quem tem |
+|---|---|
+| **Nova compra** (botão) | Aquisição — editar ou Aquisição — registrar aquisição direta |
+| **Minhas solicitações** | Quem já pediu alguma compra ou pode criar compras |
+| **Processos de compra** | Todos que entram no módulo |
+| **Área do comprador** | Comprador (operar processos) ou Aquisição — editar |
+| **Avaliações** | Avaliação de ordens (alçada) |
+| **Recebimentos pendentes** | Recebimentos ou Aquisição — editar |
+| **Notas a receber** | Quem vê compras (aparece quando há compras em marketplace) |
+| **Fornecedores** | Fornecedores ou Aquisição — editar |
+| **RPA** | Contratos, Contratos — editar, Aquisição — editar, Comprador ou Aquisição — registrar aquisição direta |
+| **Contratos** | Contratos ou Contratos — editar |
+
+<Aviso tipo="atencao" titulo="Comprador sozinho não basta">
+  A permissão **Comprador (operar processos)**, sozinha, hoje não abre o
+  módulo pelo menu nem a página do processo. Quem cota e compra precisa também
+  de **Aquisição — editar**: é ela que mostra os botões de cotar, escolher,
+  efetivar e gerar as ordens.
+</Aviso>
+
 ## Dois caminhos para toda compra
 
 Toda aquisição começa em **Nova compra** e segue por um de dois caminhos. Saber
@@ -35,13 +63,15 @@ qual usar evita metade das dúvidas:
     alcança em Aquisição e as que você registrou. Ordene clicando no título da
     coluna (código, produto, valor, data da compra, registro), filtre por
     situação, modalidade, **fornecedor** e **Criadas por mim**, escolha quantas
-    linhas por página e **exporte** o resultado filtrado em XLSX. O botão
+    linhas por página e **exporte** o resultado filtrado em XLSX. A busca acha
+    pelo **código ou produto/serviço**. A coluna **Aquisição** diz se é direta
+    ou via Aquisição, e **Registro**, quando a compra foi lançada. O botão
     **Nova compra** também fica lá.
   </Passo>
   <Passo titulo="Área do comprador">
     A fila de trabalho de quem cota e compra: os processos **via Aquisição** que
     aguardam ação, agrupados por etapa (solicitados, em cotação, cotados a
-    comprar). <RequerPermissao>Comprador</RequerPermissao>
+    comprar). <RequerPermissao>Comprador (operar processos) ou Aquisição — editar</RequerPermissao>
   </Passo>
   <Passo titulo="Avaliações">
     A fila de ordens aguardando **aprovação por alçada**, de todas as origens —
@@ -75,9 +105,22 @@ qual usar evita metade das dúvidas:
 
 <Print src="compras/painel.png" alt="Painel do módulo Aquisição com os cartões das áreas: nova compra, área do comprador, avaliações, recebimentos pendentes, contratos e fornecedores, além dos indicadores no topo." legenda="O painel de Aquisição: cartões das áreas e indicadores de quanto há em cada etapa." />
 
+## Os quadros do topo
+
+Abaixo dos cartões, cinco números mostram onde as compras estão paradas.
+Clique num deles para abrir a lista correspondente:
+
+| Quadro | O que conta | Abre |
+|---|---|---|
+| **A cotar** | Solicitações via Aquisição esperando a cotação começar | A Área do comprador (ou os processos *Solicitada*) |
+| **Em cotação** | Processos com a cotação aberta | Processos de compra, situação *Em cotação* |
+| **Cotadas (aguardando compra)** | Cotação encerrada, compra ainda não efetivada | Processos de compra, situação *Cotada* |
+| **Ordens em autorização** | Ordens de compra esperando a alçada | Avaliações (para quem avalia) |
+| **Fornecimentos a receber** | Itens comprados que ainda não chegaram | Recebimentos pendentes (para quem recebe) |
+
 ## Indicadores de compras
 
-Abaixo dos cartões, a página de Aquisição mostra o que foi comprado no período
+Abaixo dos quadros, a página de Aquisição mostra o que foi comprado no período
 (**últimos 12 meses**, **este ano** ou **ano passado**): total comprado,
 quantidade de compras, ticket médio e fornecedores distintos; o valor por mês;
 a divisão por **tipo** (bem/produto × serviço) e por **modalidade** (direta ×
@@ -87,6 +130,10 @@ via Aquisição); e os rankings por **fornecedor**, **comprador** e
 Os números seguem o seu alcance: quem compra por alguns departamentos vê só
 as compras deles (e as que registrou); quem alcança todos vê a entidade
 inteira. Entram só compras efetivadas e não canceladas, pela data da compra.
+
+Os indicadores são guardados por 10 minutos (a linha embaixo deles diz quando
+foram calculados — "renovados a cada 10 min ou quando há compra nova"). Para
+ver o número de agora, clique em **Atualizar agora**.
 
 **Valor fora da escala.** Uma compra registrada com a vírgula no lugar errado
 (R$ 72.500.000,00 em vez de R$ 72.500,00) sozinha distorce todos os gráficos.
@@ -101,7 +148,8 @@ no histórico da ordem.
 - **O departamento solicitante** abre a solicitação (via Aquisição) ou registra a
   compra direta que fez.
 - **O comprador** opera os processos via Aquisição: abre a cotação, lança as
-  propostas, escolhe e compra. Trabalha pela **Área do comprador**.
+  propostas, escolhe e compra. Trabalha pela **Área do comprador**, com as
+  permissões **Comprador (operar processos)** e **Aquisição — editar**.
 - **Quem tem alçada** autoriza as ordens em **Avaliações**, dentro do seu limite
   de valor.
 - **A recepção** dá baixa nas entregas em **Recebimentos pendentes**.
@@ -122,8 +170,18 @@ no histórico da ordem.
 
 - **"Não aparece Nova compra."** Exige **Aquisição — editar** ou **Aquisição —
   registrar aquisição direta**.
-- **"Não vejo a compra de outro departamento."** Quem está restrito a alguns
-  departamentos só vê as compras deles e as que registrou.
+- **"Não vejo a compra de outro departamento."** / **"Essa compra é de um
+  departamento fora do seu alcance em Aquisição."** Quem está restrito a alguns
+  departamentos só vê as compras deles e as que registrou; ao abrir o link de
+  outra, volta ao painel com esse aviso. Peça à gestão para incluir o
+  departamento no seu alcance, ou a permissão **Comprador**, que vê os
+  processos de todos os departamentos. Quem
+  tem alçada abre a compra de qualquer departamento enquanto ela tem ordem
+  esperando aprovação.
+- **"Tenho Comprador e não acho Aquisição no menu."** Peça também **Aquisição
+  — editar** (veja o aviso acima).
+- **"O número do quadro não mudou depois da compra."** Os indicadores podem ter
+  até 10 minutos; clique em **Atualizar agora**.
 - **"Os indicadores não batem com a lista."** Os indicadores só contam compras
   efetivadas e não canceladas, pela data da compra; a lista mostra todas as
   situações.

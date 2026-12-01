@@ -7,6 +7,10 @@ numa ordem só.
 
 <RequerPermissao>Ordens de pagamento ou Caixa</RequerPermissao> (com **Financeiro — somente leitura**, só consulta)
 
+**Onde fica:** Financeiro → cartão **Cartões** (enquanto a entidade não
+cadastrou nenhum cartão, ele fica em **Mais ferramentas**, embaixo dos
+cartões). As faturas ficam na mesma área.
+
 ## Cadastrar um cartão
 
 <PassoAPasso>
@@ -73,6 +77,61 @@ dinheiro não sai a cada compra, e sim quando a fatura é paga.
     mesma hora.
   </Passo>
 </PassoAPasso>
+
+### Onde ficam as faturas
+
+Em **Financeiro → Cartões**, clique no nome de um cartão de crédito: a página
+dele lista as faturas, com **Fatura**, **Período**, **Compras**, **Valor da
+fatura** e **Ordem** (a ordem de pagamento gerada no fechamento). Clique numa
+fatura para abri-la. Ou clique direto no valor da coluna **Fatura aberta**, na
+lista de cartões.
+
+A página da fatura mostra a situação (**Aberta** ou **Fechada**), três números
+(**Compras**, a soma das compras; **Valor da fatura**; e a **Ordem de
+pagamento**, com a situação dela), a lista de compras com o centro de custo e a
+situação de cada uma, o **Rateio previsto** (na aberta) ou o **Rateio da
+ordem** (na fechada) e, na aberta, o quadro **Fechar a fatura**.
+
+### Fechar a fatura, passo a passo
+
+<RequerPermissao>Ordens de pagamento ou Caixa</RequerPermissao>
+
+<PassoAPasso>
+  <Passo titulo="1. Confira as compras">
+    Compare a lista da fatura aberta com a fatura que o banco mandou. Compra
+    que falta foi registrada em outro cartão ou não foi registrada; compra a
+    mais pode ter sido lançada no cartão errado.
+  </Passo>
+  <Passo titulo="2. Preencha o quadro Fechar a fatura">
+    Os campos estão na tabela abaixo.
+  </Passo>
+  <Passo titulo="3. Fechar a fatura e gerar a ordem">
+    Clique no botão e confirme. A ordem nasce rateada e a próxima fatura do
+    cartão abre na mesma hora.
+  </Passo>
+  <Passo titulo="4. Pague a ordem">
+    A ordem da fatura (tipo *Fatura de cartão*) segue o rito normal: alçada, se
+    for o caso, e pagamento em **Ordens de pagamento** — pela própria ordem, em
+    lote, ou na remessa bancária (boleto com a linha digitável). Pix (QR Code)
+    se paga no app do banco.
+  </Passo>
+</PassoAPasso>
+
+| Campo | Obrigatório | O que pôr |
+|---|---|---|
+| **Valor da fatura** | Sim | O total que o banco cobra. O campo sugere a soma das compras. |
+| **Vencimento** | Sim | O vencimento da fatura do banco. |
+| **Forma de pagamento** | Sim | **Boleto (a própria fatura)** ou **Pix (QR Code)**. |
+| **Fatura (PDF ou foto)** | Sim | O arquivo da fatura do banco. Vira o documento fiscal da ordem. |
+| **Linha digitável (opcional)** | Não | Aparece com Boleto. Sem ela, a ordem não entra na remessa bancária. |
+| **Código Pix copia e cola** | Sim, com Pix (QR Code) | O código para pagar no app do banco. |
+| **Centro de custo da diferença** | Sim, se o valor difere da soma | Onde lançar juros, IOF, anuidade ou estorno. |
+| **O que explica a diferença** | Não | Texto livre para quem audita. |
+
+Mensagens: *"Informe o valor da fatura."*, *"Informe o vencimento da
+fatura."*, *"Anexe a fatura (PDF ou foto)."*, *"A fatura difere da soma das
+compras em R$ … — escolha o centro de custo da diferença."*, *"Esta fatura já
+foi fechada por outra pessoa."*
 
 <Print src="financeiro/fatura-fechamento.png" alt="Formulário Fechar a fatura com valor diferente da soma das compras: a diferença destacada, o Centro de custo da diferença escolhido, a explicação da diferença, o aviso de compras ainda não autorizadas e o botão Fechar a fatura e gerar a ordem." />
 

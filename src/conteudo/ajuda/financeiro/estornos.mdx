@@ -5,15 +5,31 @@ volta para quem a lançou conferir os dados e reencaminhar.
 
 <RequerPermissao>Estorno de pagamento — registrar e configurar prazo</RequerPermissao>
 
+**Onde fica:** o registro é feito na própria ordem paga (Financeiro → **Ordens
+de pagamento** → abrir a ordem → cartão **Detalhes do pagamento** → **Registrar
+estorno**). A lista de todos os estornos fica em Financeiro → cartão **Estornos
+de pagamento**. Quem lançou a ordem chega à tela do estorno pelo aviso no sino e
+vê os seus em **Meus estornos** (/painel/estornos), sem precisar de acesso ao
+Financeiro.
+
+| Quem | O que faz |
+|---|---|
+| **Estorno de pagamento — registrar e configurar prazo** | Registra o estorno na ordem, corrige qualquer estorno e muda o prazo. |
+| **Ordens de pagamento** | Vê a lista e corrige qualquer estorno, mas não registra nem muda o prazo. |
+| **Financeiro — somente leitura** | Só vê. |
+| Quem lançou a ordem | Vê e corrige o estorno das suas ordens. |
+
 ## Como funciona
 
 <PassoAPasso>
   <Passo titulo="O Financeiro registra o comunicado">
     Na ordem **Paga**, o botão **Registrar estorno** fica disponível por um
-    prazo depois do pagamento (15 dias, se ninguém mudou). Informe a **data do
-    estorno** (não pode ser antes do pagamento nem futura), o **motivo** dado pelo
-    banco (ao menos 10 caracteres) e, se tiver, o **comunicado do banco** (PDF ou
-    imagem, até 3 MB).
+    prazo depois do pagamento (15 dias, se ninguém mudou). Preencha **Data do
+    estorno** (não pode ser antes do pagamento nem futura), **Motivo informado
+    pelo banco** (ao menos 10 caracteres; ex.: conta de destino encerrada, chave
+    Pix inexistente, boleto vencido) e, se tiver, **Comunicado do banco (PDF ou
+    imagem)** — PDF, JPG, PNG ou WEBP, até 3 MB. Clique em **Registrar
+    estorno**; **Desistir** fecha sem gravar.
   </Passo>
   <Passo titulo="A ordem regride">
     Ela volta para *Aguardando informações*, perde o registro de pagamento e a
@@ -29,8 +45,8 @@ volta para quem a lançou conferir os dados e reencaminhar.
     corretos — chave Pix ou conta do fornecedor (uma nova vai para o cadastro
     dele), código Pix copia e cola ou um **novo boleto** — e, se preciso, um
     novo vencimento (não pode ser passado; em branco, mantém o atual). Diz o que
-    foi conferido (ao menos 10 caracteres) e clica **Reencaminhar para
-    autorização**. O Financeiro também pode fazer essa correção.
+    foi conferido no campo **O que foi conferido ou corrigido?** (ao menos 10
+    caracteres) e clica **Reencaminhar para autorização**. O Financeiro também pode fazer essa correção.
   </Passo>
   <Passo titulo="Nova autorização e novo pagamento">
     A ordem volta para a fila de avaliação com a etiqueta **Reenviada após
@@ -39,6 +55,13 @@ volta para quem a lançou conferir os dados e reencaminhar.
     Aprovada, segue para o pagamento normal.
   </Passo>
 </PassoAPasso>
+
+<Aviso tipo="atencao" titulo="O estorno desfaz o pagamento">
+  Registrado o estorno, a ordem deixa de constar como paga e, depois da
+  correção e da nova autorização, o favorecido recebe de novo. Registre só com
+  o comunicado do banco em mãos e confira se o dinheiro voltou mesmo à conta da
+  entidade.
+</Aviso>
 
 <Print src="financeiro/estorno-registrar.png" alt="Cartão Detalhes do pagamento de uma ordem paga com o formulário Comunicado de estorno aberto: data do estorno, comunicado do banco e motivo." legenda="O comunicado de estorno, na ordem paga." />
 

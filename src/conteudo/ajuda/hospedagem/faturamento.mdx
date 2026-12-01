@@ -1,53 +1,128 @@
 O **faturamento** transforma as hospedagens do hotel em cobrança: a nota
-(**DANFE**), a **fatura** e a **ordem de pagamento** no Financeiro.
+(**DANFE**), a **fatura** e a **ordem de pagamento** no Financeiro. Quem emite é
+o hotel; o sindicato acompanha na ficha do hotel e paga pela ordem.
 
 <RequerPermissao>Hospedagens — gestão</RequerPermissao>
 
-Quem emite a fatura é o **hotel**, na área dele. No painel, o faturamento não tem tela
-própria: em Hospedagem → **Hotéis parceiros**, abra o hotel e veja **Faturas em aberto**
-(aguardando autorização ou pagamento) e **Faturas fechadas** (com a ordem paga).
+## Onde fica
+
+O faturamento não tem tela própria no painel. Vá a **Hospedagem → Hotéis
+parceiros**, clique no nome do hotel e role até os cartões:
+
+- **Faturas em aberto**: a ordem ainda não está **Paga** (está em autorização,
+  autorizada, cancelada ou sem ordem).
+- **Faturas fechadas**: a ordem de pagamento foi paga.
+
+Cada linha mostra **Código**, **Emitida em**, **Vencimento**, quantas
+**Reservas** entraram, o **Valor** (soma do custo da entidade das reservas), a
+**Situação da ordem** e os **Links**: **Ordem** abre a ordem de pagamento no
+Financeiro e **DANFE** abre a nota enviada pelo hotel.
+
+Para saber se uma reserva específica já foi faturada, use **Hospedagem →
+Reservas (serviços)**: a coluna **Fatura** mostra o código da fatura ou **Não
+faturado**.
 
 ## Como o hotel fatura
 
+O hotel faz tudo na área dele, em **Faturamento → Nova fatura**. O passo a passo
+completo, do lado do hotel, está no artigo de faturamento da área do hotel.
+
 <PassoAPasso>
   <Passo titulo="Reservas faturáveis">
-    O hotel só vê como faturáveis as reservas com **comparecimento** registrado
-    e com **custo** definido, que ainda não foram faturadas. Se o cadastro do hotel
-    exige relatório, a reserva também precisa do relatório anexado.
+    Aparecem para faturar só as reservas do hotel que têm, ao mesmo tempo:
+    pelo menos um hóspede com **Compareceu** marcado, **custo da entidade**
+    definido (a tarifa foi aplicada) e nenhuma fatura ainda. Se o cadastro do
+    hotel tem **Exigir relatório/extrato assinado da reserva para o serviço ser
+    faturável**, a reserva também precisa do relatório enviado.
   </Passo>
-  <Passo titulo="Nota e fatura">
-    O hotel anexa o **DANFE** (PDF), informa o vencimento e escolhe **como
-    receber** (Pix, Pix QR, Depósito/TED ou Boleto) — usando as contas bancárias
-    que ele cadastrou.
+  <Passo titulo="DANFE, vencimento e forma de recebimento">
+    O hotel marca as reservas, anexa a **DANFE (PDF)** de até 5 MB no valor
+    total do subsídio, escolhe o **Vencimento** (no mínimo 4 dias depois de
+    hoje) e a forma: **Pix**, **Pix (QR Code)**, **Depósito bancário (TED)** ou
+    **Boleto** (PDF de até 3 MB). Pix e Depósito usam as contas que o hotel
+    cadastrou em **Dados bancários**.
   </Passo>
-  <Passo titulo="Ordem de pagamento">
-    Ao emitir, a fatura gera uma ordem **Em autorização** no sindicato, tendo o
-    hotel como favorecido e o centro de custo do contrato do hotel. Hotel sem
-    contrato vinculado não fatura.
+  <Passo titulo="Emitir fatura e gerar ordem">
+    Ao emitir, o sistema cria a **ordem de pagamento** do tipo Hospedagem, na
+    situação **Em autorização**, com o hotel como favorecido, o valor somado, o
+    vencimento e a forma escolhidos. A ordem entra no **contrato do hotel** e usa
+    o **centro de custo** desse contrato. A descrição cita o período das
+    reservas, o contrato e a conta de recebimento. Hotel sem contrato vinculado
+    não fatura.
   </Passo>
-  <Passo titulo="Pagamento e baixa">
-    A ordem segue pela **alçada** do Financeiro; quando paga, a fatura do hotel
-    passa a **fechada**.
+  <Passo titulo="Autorização e pagamento">
+    A ordem segue a **alçada** do Financeiro como qualquer outra. Quando ela é
+    paga, a fatura passa para **Faturas fechadas**, no painel e na área do hotel.
   </Passo>
 </PassoAPasso>
 
-<Aviso tipo="atencao" titulo="Reservas sem custo não faturam">
-  Reservas migradas **sem custo** definido são tratadas como **não faturáveis** —
-  não entram na fatura. Confira o custo da reserva se ela deveria ser cobrada.
+<Print src="hospedagem/faturamento.png" alt="Faturamento do hotel com as faturas em aberto e fechadas, o DANFE e a ordem gerada." legenda="Faturamento do hotel: da nota à ordem de pagamento." />
+
+## Situações da fatura
+
+A fatura não tem situação própria: mostra a situação da **ordem de pagamento**.
+
+| Na tela | O que significa | Em qual cartão |
+|---|---|---|
+| **Em autorização** (ou outra etapa da alçada) | Ordem aguardando autorização ou pagamento | Faturas em aberto |
+| **Paga** | O sindicato pagou | Faturas fechadas |
+| **Cancelada** | A ordem foi cancelada no Financeiro | Faturas em aberto |
+| **Sem ordem** | A fatura não tem ordem ligada (falha na emissão) | Faturas em aberto |
+
+<Aviso tipo="perigo" titulo="Ordem cancelada não libera as reservas">
+  Não há como cancelar, refazer ou excluir uma fatura pela tela. Se a ordem for
+  **cancelada** ou devolvida no Financeiro, a fatura continua em **Faturas em
+  aberto** para sempre, e as reservas dela **continuam presas** a essa fatura:
+  não voltam para a lista de faturáveis do hotel. Antes de cancelar uma ordem de
+  hospedagem, combine com o hotel. Se precisar refaturar, peça ajuda ao suporte
+  do sistema, informando o código da fatura.
 </Aviso>
 
-<Print src="hospedagem/faturamento.png" alt="Faturamento do hotel com as faturas em aberto e fechadas, o DANFE e a ordem gerada." legenda="Faturamento do hotel: da nota à ordem de pagamento." />
+## Mexer numa reserva depois de faturada
+
+Na reserva já faturada, **Desfazer comparecimento**, **Desvincular** e
+**Reabrir reserva** continuam disponíveis, no painel e na área do hotel. Nenhum
+deles mexe na ordem já gerada, mas desvincular um hóspede **recalcula** a tarifa
+da reserva, e o valor dela deixa de bater com a fatura. Não altere reserva
+faturada; se for indispensável, ajuste a ordem no Financeiro em conjunto.
+
+## Demanda garantida
+
+<Aviso tipo="atencao" titulo="O hotel de demanda garantida não fatura por aqui">
+  No convênio de **demanda garantida**, as reservas não viram "reservas
+  (serviços)" e, por isso, **nunca aparecem** na **Nova fatura** do hotel. A tela
+  abre com "Nenhum serviço faturável no momento". A cobrança desse hotel precisa
+  ser lançada pelo Financeiro, como ordem de pagamento comum, com base no
+  contrato. Avise o hotel para não esperar a lista.
+</Aviso>
+
+## Erros que o hotel vê ao emitir
+
+| Mensagem | O que fazer |
+|---|---|
+| "Selecione pelo menos um serviço para faturar." | Marque ao menos uma reserva. |
+| "O vencimento tem carência mínima de 4 dias — a partir de …" | Escolha a data indicada ou posterior. |
+| "Envie a DANFE em PDF." / "A DANFE deve ser um arquivo PDF." / "A DANFE deve ter no máximo 5 MB." | Anexe a nota em PDF de até 5 MB. |
+| "Envie o boleto em PDF." / "O boleto deve ter no máximo 3 MB." | Anexe o boleto em PDF de até 3 MB. |
+| "Cole o código Pix (copia e cola) do QR Code." | Na forma Pix (QR Code), o código é obrigatório. |
+| "Escolha a conta de recebimento." / "Conta de recebimento inválida para a forma escolhida." | Escolha uma conta **ativa** do mesmo tipo da forma. |
+| "Um ou mais serviços selecionados não estão mais faturáveis…" | Outra pessoa faturou ou mexeu na reserva: recarregue a página. |
+| "Este hotel não tem contrato vinculado. Vincule um contrato ao hotel antes de faturar." | Edite o hotel e escolha o **Contrato do convênio**. |
 
 ## Erros comuns
 
-- **"A lista de reservas para faturar está vazia."** Só entram as com
-  **comparecimento** marcado; sem isso, a reserva não aparece.
-- **"Não acho o Faturamento no menu da Hospedagem."** Ele fica na ficha do hotel, em
-  **Hotéis parceiros**.
-- **"A fatura foi emitida mas não foi paga."** A ordem nasce **Em autorização** e
-  passa pela **alçada** do Financeiro — não nasce autorizada.
-- **"Não aparece a conta para receber por Pix/Depósito."** O hotel precisa ter
-  uma **conta ativa** daquele tipo em Dados bancários, na interface dele.
+- **"Não acho o Faturamento no menu da Hospedagem."** Ele fica na ficha do hotel,
+  em **Hotéis parceiros**.
+- **"O hotel diz que a lista para faturar está vazia."** Falta o
+  **comparecimento**, a reserva está sem custo (não há tarifa para aquela
+  quantidade de hóspedes), falta o relatório exigido ou o hotel é de demanda
+  garantida.
+- **"A fatura foi emitida mas não foi paga."** A ordem nasce **Em autorização**
+  e passa pela alçada do Financeiro. Use o link **Ordem** para ver onde ela está.
+- **"Cancelamos a ordem e o hotel quer faturar de novo."** As reservas ficaram
+  presas à fatura antiga; veja o aviso acima.
+- **"Não aparece a conta para receber por Pix/Depósito."** O hotel precisa de uma
+  **conta ativa** daquele tipo em **Dados bancários**, na área dele.
 
 <VejaTambem
   links={[
@@ -55,6 +130,11 @@ própria: em Hospedagem → **Hotéis parceiros**, abra o hotel e veja **Faturas
       titulo: "Reservas",
       href: "/painel/ajuda/hospedagem/reservas",
       descricao: "O comparecimento que libera o faturamento",
+    },
+    {
+      titulo: "Visão geral da Hospedagem",
+      href: "/painel/ajuda/hospedagem",
+      descricao: "Cadastro do hotel, contrato e tarifas",
     },
     {
       titulo: "Ordens de pagamento",

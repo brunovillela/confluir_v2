@@ -4,6 +4,10 @@ para o que estiver marcado, na agenda do portal do filiado.
 
 <RequerPermissao>Agenda</RequerPermissao>
 
+**Onde fica:** **Ferramentas → Agenda**. Ver a Agenda pede a permissão **Agenda**;
+criar, editar, arrastar e excluir pedem também **Agenda — criar e editar
+compromissos**.
+
 ## De onde vêm os compromissos
 
 - **Eventos** — todo evento publicado entra sozinho (tipo *Evento*) e acompanha
@@ -64,19 +68,36 @@ celular, use **Editar**.
     Em **Ferramentas → Agenda**, clique em **Novo compromisso**.
   </Passo>
   <Passo titulo="Preencha">
-    Título, tipo (Atividade sindical, Reunião, Assembleia, Curso, Evento, Evento
-    social, Equipamento ou Outro) e quando: com **Dia todo**, só as datas (de/até); sem ele, data
-    e hora de início e, se quiser, de término — sempre no horário de Brasília.
-    Local, sede, departamento e as **informações gerais** (pauta, quem participa)
-    são opcionais.
+    **Título** e **Tipo** são obrigatórios. Depois, diga quando: com **Dia todo**,
+    só as datas (**Data** e **Até (opcional)**); sem ele, **Início** (data e hora)
+    e, se quiser, **Término (opcional)**, sempre no horário de Brasília.
   </Passo>
   <Passo titulo="Escolha quem vê">
     **Mostrar na agenda do portal do filiado** publica o compromisso para os
     filiados; **Compromisso interno da equipe** sinaliza o que é só da casa.
   </Passo>
+  <Passo titulo="Salve">
+    Clique em **Criar compromisso** (na edição, **Salvar alterações**). Ele já
+    aparece na lista e no calendário.
+  </Passo>
 </PassoAPasso>
 
-Na página do compromisso, **Editar** e **Excluir** ficam no topo.
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Título** | Sim | Até 200 caracteres, como "Reunião com a base do Edise" |
+| **Tipo** | Sim | Atividade sindical, Reunião, Assembleia, Curso, Evento social, Equipamento ou Outro. "Evento" não aparece: é reservado aos eventos que vêm do módulo Eventos |
+| **Dia todo** | — | Marcado, pede só datas; desmarcado, pede data e hora |
+| **Data** / **Até (opcional)** | Data, sim | Com **Dia todo**. O fim não pode ser antes do início |
+| **Início** / **Término (opcional)** | Início, sim | Sem **Dia todo**. O término precisa ser depois do início |
+| **Local** | Não | O endereço, a sala ou o link da reunião on-line |
+| **Sede** e **Departamento** | Não | A sede e o departamento responsáveis |
+| **Informações gerais** | Não | Pauta, quem participa, o que levar |
+| **Mostrar na agenda do portal do filiado** | Não | Publica para os filiados |
+| **Compromisso interno da equipe** | Não | Marca como só da casa |
+
+Na página do compromisso, **Editar** e **Excluir** ficam no topo. **Excluir** pede
+confirmação ("Excluir este compromisso da Agenda?") e não tem volta. Se o
+compromisso estava no portal do filiado, sai de lá também.
 
 ## Erros comuns
 
@@ -84,6 +105,17 @@ Na página do compromisso, **Editar** e **Excluir** ficam no topo.
   editar compromissos*, separada da que só deixa ver a Agenda.
 - **"Não consigo editar o compromisso do evento."** Ele pertence a Eventos (ou a
   Votações): altere lá, senão a próxima atualização do evento desfaria a mudança.
+  A tela responde "Este compromisso é de um evento — edite-o em Eventos." (ou "…de
+  uma votação — edite-o em Votações.").
+- **"O tipo Evento sumiu da lista."** No compromisso avulso ele não é oferecido:
+  "Evento" é o tipo dos compromissos que vêm do módulo Eventos. Use **Evento
+  social** ou **Outro**, ou cadastre o evento em Eventos.
+- **"O término deve ser depois do início."** / **"O término não pode ser antes do
+  início."** Confira a hora (ou a data de **Até**).
+- **"Informe a data e a hora de início."** Sem **Dia todo**, o **Início** é
+  obrigatório.
+- **"Tenho só Agenda — criar e editar compromissos e o cartão não aparece em
+  Ferramentas."** Peça também a permissão **Agenda**.
 
 <VejaTambem
   links={[

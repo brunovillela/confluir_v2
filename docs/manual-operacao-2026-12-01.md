@@ -1,0 +1,139 @@
+# Manual: aprofundamento da operação (01/12/2026)
+
+## O pedido
+
+Usuários relataram que o manual não dava informação suficiente para operar o sistema.
+
+## O que foi feito
+
+Sete redatores, um por área, leram as telas no código: páginas, componentes, ações e regras. Com isso, reescreveram os artigos do manual para quem nunca usou o sistema. Cada artigo passou a ter:
+- onde fica cada tarefa;
+- o passo a passo com os rótulos exatos;
+- a tabela de campos;
+- as situações e como se passa de uma para outra;
+- o que acontece depois de cada ação (quem é avisado, o que nasce em outra área);
+- as mensagens de bloqueio copiadas do código;
+- avisos nas ações sem volta;
+- uma seção de erros comuns.
+
+## Resultado
+
+- **Artigos:** cerca de 150 artigos alterados (painel, portal do associado e portal do hotel), +14,7 mil linhas, e um artigo novo: `pessoal/roteiros` (Admissões e desligamentos).
+- **Revisão independente:** 78 dos 237 avisos de atenção ou de perigo foram conferidos no código. Seis estavam imprecisos e foram corrigidos (solicitações, informes, diretoria, custeios, reembolsos a filiado, acompanhamento).
+- **Ajuda desta tela:** as subpáginas de Meu perfil agora abrem a seção do funcionário no artigo Meu perfil (ponto, férias, faltas, reembolsos, diárias, caixa, dados bancários, veículos), e não o artigo da equipe. Também entraram `pessoal/roteiros` e a retirada do artigo fantasma `institucional/auditoria` do índice.
+- **Escopo:** a documentação segue o código commitado; o trabalho não commitado de outras sessões ficou de fora.
+- **Sem mudança:**
+  - `noticias/resumo-ia.mdx` e `gestao/email.mdx` estavam em edição em outra sessão.
+  - Em `veiculos/index.mdx`, a busca "Placa, modelo ou código" e o botão Checklist não foram revistos.
+
+## Possíveis defeitos vistos pelos redatores (a decidir)
+
+Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
+
+### Ações que apagam ou não têm volta, sem confirmação
+- Filiados:
+  - **Remover** documento do vínculo apaga o arquivo: `app/painel/filiados/[id]/vinculos/documentos.tsx:87-101`.
+  - **Revogar** efeito suspensivo: `app/painel/filiados/direitos/formularios.tsx:344-365`.
+- Votações: **Encerrar apuração**: `app/painel/representacao/votacoes/apuracao/[id]/apuracao-form.tsx:110-116`.
+- Institucional:
+  - Excluir ata, que leva o PDF e as deliberações: `app/painel/institucional/atas/ata-form.tsx:322-350`.
+  - Lixeira do e-mail institucional: `emails-forms.tsx:155-185`.
+  - Excluir do Registro MTE: `registro-form.tsx:170-195`.
+  - Despesa extra da diária: `components/diaria-despesas-form.tsx:85-97`.
+- Comunicação:
+  - Interromper envio e excluir rascunho da mala direta: `comunicacao/mensagens/[id]/page.tsx:101-107,166-173`.
+  - Excluir mensagem de aniversário.
+  - X do link, que apaga os cliques: `links-forms.tsx:228-236`.
+  - Excluir canal.
+- Eventos e representação:
+  - Remover convidado.
+  - Remover documento do empregador.
+  - Excluir comparação de acordos.
+- Saúde: excluir reunião da CIPA e excluir agendamento: `saude/cipa/cipa-forms.tsx:387-400`, `saude/agenda/agenda-forms.tsx:125-140`.
+- Veículos:
+  - Excluir programação: `manutencao-forms.tsx:630-641`.
+  - Excluir item do checklist: `checklist-forms.tsx:557-568`.
+  - Enviar/Concluir manutenção: `[id]/veiculo-acoes.tsx:22-36`.
+- Ferramentas: Excluir do modelo: `modelos-forms.tsx:143-157`.
+- Espaços: exclusões de faixa, bloqueio e regra: `[id]/agenda.tsx`, `[id]/exigencias.tsx`.
+- Hospedagem: Liberar e Remanejar no mapa: `mapa/formularios.tsx:30`.
+
+### Permissões que não abrem o que prometem
+- **Comprador (operar processos)** sozinha não abre Compras: `lib/permissoes.ts:341-349`, `compras/page.tsx:57-64`, `compras/[id]/page.tsx:241-245`.
+- **Caixa — administração** sozinha não entra no Financeiro: `financeiro/page.tsx:36-42`.
+- A tela **Aprovar** aceita quem tem "Ordens de pagamento" com alçada, mesmo sem "Avaliação de ordens (alçada)": `app/painel/aprovar/actions.ts:25`, `lib/db/diretor-home.ts:107`.
+- Institucional: Atas, Registro MTE e E-mails levam a "sem acesso" para quem tem só Organização: `institucional/page.tsx:57,73,81`.
+- Veículos:
+  - "Condutores" não abre a tela de condutores: `condutores/page.tsx:39`.
+  - "Contratos de aluguel" não é usada.
+  - "Registrar infração" aparece, mas o formulário exige Gestão.
+- Ferramentas: o menu mostra o módulo a quem tem só Agenda-editar ou E-mails, e a página recusa: `lib/permissoes.ts:819-829`.
+- Espaços: quem só autoriza fica sem acesso: `espacos/pedidos/[id]/page.tsx:45`.
+- Pessoal: o cartão Movimento da folha aparece para quem tem só Gestão de pessoal, e a tela dá sem acesso: `pessoal/page.tsx:455`.
+- Tabelas de retenção do RPA: quem só registra aquisição direta altera as alíquotas de todos: `compras/rpa/actions.ts:63-67,751-755`.
+
+### Regras que a tela promete e o código não aplica (ou o contrário)
+- **Encerrar apuração** soma contagens de urnas físicas não concluídas, e a contagem manual de urna digital é ignorada: `lib/db/assembleias.ts:2507-2545`.
+- Oposição:
+  - A campanha continua Aberta depois do prazo: `lib/db/oposicao.ts:522-534`.
+  - "Não quero me opor" só existe em campanha com vídeo: `portal/oposicao/[id]/oposicao-flow.tsx:306-317`.
+- Filiação coletiva:
+  - Reverter não tem trava de prazo e não avisa a empresa: `lib/db/filiacao-coletiva.ts:818-870`.
+  - A faixa diz "excluídas": `filiacao-coletiva/[id]/page.tsx:104-111`.
+- Eventos:
+  - Confirmar à mão não confere vagas: `eventos/actions.ts:422-476`.
+  - A tela de campos diz que as respostas ficam "na ficha", mas só saem no Excel.
+  - Sem termo de inscrição, o botão de inscrever fica desligado e a tela não explica.
+- Anuênios: a tela diz "O próximo nível é calculado automaticamente", mas nada avança sozinho: `pessoal/anuenios/lancamento-form.tsx:150-153`. O reajuste de níveis ainda menciona "ajustando a própria tabela".
+- **Exige comprovante** do tipo de despesa da diária não é aplicado: `components/diaria-despesas-form.tsx`.
+- "Aceita receber mensagens do sindicato" grava um campo que ninguém lê: `filiados/[id]/editar/editar-form.tsx:294-300`.
+- Ponto:
+  - O registro novo já nasce "Liberado para o funcionário", e o prazo das justificativas começa antes da conferência: `pessoal/ponto/[id]/registro-itens.tsx:232-235`.
+  - Dá para criar duas remessas do mesmo mês: `pessoal/ponto/actions.ts:98-121`.
+- Caixa: a prestação aprovada usa o saldo calculado, e a diferença em relação ao valor declarado não fica registrada: `financeiro/caixas/actions.ts:155-177`.
+- Ajudas:
+  - O aviso diz sempre "Em autorização", mesmo para ordem nascida A pagar: `ajudas/[id]/page.tsx:175`.
+  - O filtro "Finalizados" existe sem jeito de finalizar.
+  - O custeio promete o boleto da parcela e não tem o campo.
+- Viagens:
+  - "Nenhum e-mail saiu" culpa o cadastro quando o motivo pode ser a preferência desligada: `viagens/actions.ts:116`.
+  - A fatura não se desfaz depois de a ordem ser cancelada.
+- Jurídico:
+  - O registro é gravado antes do arquivo; se o envio falha, um novo envio duplica: `homologacoes/actions.ts:97-104`.
+  - O reembolso fica preso quando a ordem é cancelada: `lib/db/juridico.ts:911-916`.
+  - O número do processo não é conferido contra repetição.
+- Hospedagem:
+  - A fatura com ordem cancelada fica presa, e o hotel garantido não fatura: `lib/db/hospedagem.ts:1252,1273-1282`.
+  - A reserva muda depois de faturada.
+  - A saída do cupom emergencial aceita "hoje" na tela, e o servidor recusa.
+- Espaços:
+  - O horário do pedido não é conferido contra as faixas: `lib/db/espacos-solicitacao.ts:410-470`.
+  - "Gerar de novo" continua disponível com o termo já assinado.
+- Patrimônio: o item em cautela pode ser inativado: `patrimonio/actions.ts:254-267`.
+- Diretoria: o integrante beneficiário de custeio não se remove e a mensagem é técnica: `lib/db/diretoria.ts:552-561`.
+- Excluir vínculo do filiado apaga os arquivos antes da linha: `filiados/[id]/vinculos/actions.ts:327-344`.
+
+### Mensagens técnicas na tela ("rode supabase/….sql", nomes de variáveis)
+Áreas afetadas:
+- Filiados: vínculos, editar, cobranças e termos.
+- Financeiro: remessas, caixas e multas.
+- Compras.
+- Institucional: organização, LGPD, diretoria e diárias.
+- Gestão: API, auditoria, perfis, usuários e `BREVO_API_KEY`.
+- Comunicação: slides e canais.
+- Viagens.
+- Jurídico.
+- Veículos: painel, condutores, checklists, infrações e manutenções.
+- Ferramentas: ofícios e tarefas.
+- Patrimônio.
+- Espaços.
+- Hospedagem e hotel.
+
+Os caminhos estão nos relatórios dos redatores (transcrição da sessão de 01/12).
+
+### Ajuda por IA lê só o começo do manual (anterior a este trabalho)
+- `src/lib/db/ajuda-ia.ts:27-31`: a pergunta à IA recebe o manual inteiro cortado em 120 mil caracteres. A base (`base-conhecimento.ts`) tinha cerca de 1,2 milhão e agora tem 1,6 milhão. A IA só vê as primeiras áreas e responde mal sobre o resto. O caminho é escolher os artigos relevantes à pergunta (área de quem pergunta e palavras da pergunta) antes de montar o contexto.
+
+### Prints desatualizados
+- `public/ajuda/financeiro/ordem-detalhe.png`: botão antigo "Extrato (PDF)".
+- `public/ajuda/institucional/painel.png`: cartões que saíram do Institucional (o print foi retirado do artigo).

@@ -52,8 +52,9 @@ CLT.
     não é sobrescrita se o início mudar depois.
   </Passo>
   <Passo titulo="Registre os gozos">
-    Abra o período e informe, para cada gozo, o **início** e a **quantidade de
-    dias**. O último dia é calculado pelo sistema.
+    Abra o período e, no cartão **Adicionar gozo**, informe o **início** e os
+    **Dias corridos ***. O último dia é calculado pelo sistema. Clique em
+    **Adicionar gozo**. O cartão mostra o saldo de descanso que ainda cabe.
   </Passo>
   <Passo titulo="Autorize">
     Um gozo entra aguardando autorização. Autorize-o para confirmá-lo — o alerta
@@ -63,6 +64,34 @@ CLT.
     [Avisos](/painel/ajuda/introducao/avisos).
   </Passo>
 </PassoAPasso>
+
+### Os campos do período
+
+| Campo | Obrigatório | O que pôr |
+|---|---|---|
+| **Funcionário *** | sim | Vem escolhido quando você parte da página da pessoa. |
+| **Dias de direito *** | sim | Inteiro de 1 a 30. 30 é o padrão; menos quando há faltas injustificadas no aquisitivo (CLT art. 130). |
+| **Aquisitivo — início *** | sim | O primeiro dia dos 12 meses que dão o direito. |
+| **Término** (aquisitivo) | não | Sugerido: 1 ano menos 1 dia. |
+| **Concessivo — início** e **Término** | não | Sugeridos: os 12 meses seguintes ao aquisitivo. O gozo precisa caber aqui. |
+| **Abono pecuniário (vende 1/3 — o descanso cai para 2/3)** | não | Marque quando o funcionário vende 10 dias. Normalmente se confirma sozinho ao autorizar um gozo com a venda pedida. |
+| **Período finalizado** | não | Fecha o período: ele não aceita gozos novos. Desmarque para reabrir. |
+
+Ao salvar, a tela mostra "Período salvo.". Ao mudar os dias de direito ou o
+abono de um período que já tem gozos, o sistema confere se os gozos ainda
+cabem; se não, recusa com "Os gozos lançados somam N dias e o descanso ficaria
+em M: ajuste os gozos antes.".
+
+### Os campos do gozo
+
+| Campo | Obrigatório | O que pôr |
+|---|---|---|
+| Início | sim | O primeiro dia de férias (conta como dia de férias). |
+| **Dias corridos *** | sim | Inteiro, no mínimo 5. |
+| **Aviso de férias (PDF, opcional)** | não | Só PDF, até 5 MB. Em geral não é preciso: autorizar gera o aviso eletrônico. Na edição, um PDF novo substitui o atual. |
+| **Observações** | não | Ex.: "primeira parcela das férias". |
+| **O funcionário concordou com a divisão das férias (formalizada por escrito) *** | quando o período já tem outro gozo | Confirma o acordo para dividir. |
+| **Fora do período concessivo…** | só para férias vencidas | Veja "Férias vencidas: pagas em dobro" abaixo. |
 
 <Print src="pessoal/ferias-periodo-form.png" alt="Formulário Novo período de férias da funcionária Ana Beatriz Nogueira com 30 dias de direito: aquisitivo de 01/03/2025 a 28/02/2026 e concessivo de 01/03/2026 a 28/02/2027, sugeridos a partir do início, com a nota de que as datas podem ser ajustadas, e as opções de abono pecuniário e período finalizado." legenda="Novo período: informado o início do aquisitivo, as outras datas vêm sugeridas." />
 
@@ -98,8 +127,51 @@ gozo não autorizado também deixa de ocupar uma das **3 partes** permitidas ao
 fracionar as férias.
 
 Não há botão de recusar um gozo. **Desfazer** volta um gozo autorizado para
-*Aguardando autorização*. Para não conceder um pedido, combine com o funcionário e
-**cancele** o gozo.
+*Aguardando autorização*, cancela o link do aviso de férias e tira a ausência.
+Se a venda de 1/3 do período foi confirmada só por esse gozo, o abono é
+devolvido junto (o período volta a ter os 30 dias de descanso). Para não
+conceder um pedido, combine com o funcionário e **cancele** o gozo.
+
+<Aviso tipo="nota" titulo="Ninguém autoriza as próprias férias">
+  Quem é da gestão do Pessoal não autoriza nem desfaz o próprio gozo. A tela
+  recusa com "Ninguém decide o próprio pedido: quem avalia é outra pessoa da
+  gestão do Pessoal (ou o coordenador).".
+</Aviso>
+
+Ao autorizar um gozo com a venda de 1/3 pedida, o sistema confere se todos os
+gozos do período cabem no descanso que sobra com o abono (20 dias, com 30 de
+direito). Se não cabem, recusa com "Com o abono (venda de 1/3), o descanso cai
+para N dias e os gozos do período somam M: ajuste os gozos antes de
+autorizar.".
+
+## Férias vencidas: pagas em dobro
+
+Quando o período concessivo termina em até 60 dias (ou já terminou), o
+formulário do gozo mostra a caixa **Fora do período concessivo (termina em
+…): lançar mesmo assim**. Só a gestão do Pessoal vê essa opção; o funcionário
+não pede férias fora do prazo pelo Meu perfil.
+
+<PassoAPasso>
+  <Passo titulo="Abra o período vencido">
+    Pela aba **Períodos** (filtro **Concessivo terminando ou vencido**) ou pela
+    página do funcionário.
+  </Passo>
+  <Passo titulo="Lance o gozo marcando a caixa">
+    Informe início e dias e marque **Fora do período concessivo**. Sem a marca, o
+    sistema recusa com "O gozo passa do fim do período concessivo (…)".
+  </Passo>
+  <Passo titulo="Confira os dias em dobro">
+    Na tabela de gozos, a coluna **Dias** mostra "N em dobro": são os dias que
+    caem depois do fim do concessivo. Esses dias vão ao movimento da folha
+    como "pagos em dobro (CLT art. 137)".
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="atencao" titulo="Efeito na folha">
+  Os dias em dobro são informados à contabilidade no movimento da folha. Marque
+  a caixa só para férias realmente vencidas; para corrigir, edite o gozo ou
+  cancele-o.
+</Aviso>
 
 ## Cancelar um gozo
 
@@ -203,9 +275,10 @@ quando o aviso não pode ser enviado (cadastro sem e-mail ou sem CPF).
   - cada gozo tem no mínimo **5 dias**, e até **3 gozos** por período;
   - um deles precisa ter no mínimo **14 dias** (a conferência vem quando há 3 gozos
     ou quando a soma fecha o descanso disponível);
-  - o gozo fica **dentro do concessivo** e não sobrepõe outro do período;
+  - o gozo não começa antes do concessivo, termina dentro dele (salvo férias
+    vencidas, marcadas como fora do prazo) e não sobrepõe outro do período;
   - não pode **começar** na sexta, no sábado nem nos 2 dias antes de um feriado
-    nacional (art. 134, § 3º);
+    nacional, estadual ou municipal da sede do funcionário (art. 134, § 3º);
   - a soma não passa do **descanso disponível** (com abono, já descontado 1/3);
   - dividir as férias exige marcar **O funcionário concordou com a divisão**.
 - **Dias de direito** é 30 por padrão: reduza no período conforme as faltas
@@ -219,7 +292,7 @@ quando o aviso não pode ser enviado (cadastro sem e-mail ou sem CPF).
 - Gozos aguardando autorização aparecem como pendência na tela inicial do
   Pessoal.
 - **Excluir período** só aparece quando o período **não tem nenhum gozo**
-  em vigor (na página do período, na do funcionário e em Todos os períodos).
+  em vigor (senão: "O período tem N gozos — exclua os gozos antes.") (na página do período, na do funcionário e em Todos os períodos).
   Com gozo, cancele os gozos antes. Os gozos cancelados não impedem a
   exclusão: o histórico deles sai junto com o período.
 - Gozo cancelado não se edita nem se autoriza: para refazer, registre um gozo
@@ -243,9 +316,18 @@ quando o aviso não pode ser enviado (cadastro sem e-mail ou sem CPF).
 - **Não acho o período de alguém.** Ajuste o filtro de situação (um período já
   concluído aparece em **Finalizados**).
 - **“Início inválido.”** As férias não podem começar na sexta, no sábado nem nos 2
-  dias antes de um feriado nacional. Escolha outra data.
-- **“O gozo deve estar dentro do período concessivo.”** Confira as datas do período
-  em **Editar período** e o último dia do gozo.
+  dias antes de um feriado (nacional ou da sede do funcionário). A mensagem
+  diz qual feriado. Escolha outra data.
+- **“O gozo passa do fim do período concessivo.”** São férias vencidas: marque
+  **Fora do período concessivo** (só a gestão do Pessoal) e os dias depois do
+  prazo saem em dobro.
+- **“Ninguém decide o próprio pedido.”** Peça a outra pessoa da gestão do
+  Pessoal que autorize as suas férias.
+- **“O aviso de férias deve ser um PDF.” / “O arquivo deve ter no máximo 5 MB.”**
+  Anexe um PDF menor, ou deixe em branco: o aviso eletrônico sai sozinho ao
+  autorizar.
+- **“O gozo não pode começar antes do período concessivo.”** Confira as datas do
+  período em **Editar período**.
 - **“Um dos períodos deve ter no mínimo 14 dias.”** Reorganize as partes: nenhuma
   delas chegou a 14 dias.
 - **“A divisão das férias exige a concordância do funcionário.”** Marque a

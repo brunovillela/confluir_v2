@@ -260,7 +260,12 @@ excluir contracheques.
 ## Erros comuns
 
 - **Funcionário não aparece na lista de adicionar.** Ele já tem um contracheque
-  nesta remessa — cada funcionário entra uma vez por remessa.
+  nesta remessa (cada funcionário entra uma vez por remessa) ou foi desligado
+  há mais de 18 meses. A lista traz os ativos e os desligados dos últimos 18
+  meses, marcados "(desligado em …)", para a rescisão e o 13º proporcional.
+- **“Esta pessoa não é funcionária da entidade.”** O contracheque gera ordem de
+  pagamento, por isso só aceita quem tem ou teve vínculo de trabalho. Na
+  importação do PDF, case a linha com o funcionário certo.
 - **“Não consigo mexer nos itens.”** A remessa está **Finalizada**. Reabra em
   **Editar remessa**.
 - **“Informe o valor líquido.”** Com a geração de ordens ligada, o valor é

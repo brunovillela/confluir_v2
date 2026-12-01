@@ -5,8 +5,29 @@ conciliação com o extrato.
 
 <RequerPermissao>Ordens de pagamento</RequerPermissao> ou <RequerPermissao>Financeiro — somente leitura</RequerPermissao>
 
-Quem tem só **Caixa**, **Tributos**, **Auditoria das ordens** ou **Estorno de
-pagamento** também entra no módulo e vê os cartões da sua permissão.
+Quem tem só **Caixa**, **Tributos**, **Auditoria das ordens — configurar
+regras** ou **Estorno de pagamento — registrar e configurar prazo** também entra
+no módulo e vê os cartões da sua permissão.
+
+**Onde fica:** menu lateral → **Financeiro**. A tela abre no painel do módulo:
+primeiro **O que fazer hoje**, depois os cartões das áreas, os indicadores e o
+gráfico.
+
+### Quem vê cada cartão
+
+| Cartão | Aparece para quem tem |
+|---|---|
+| **Avaliações de ordens** | Avaliação de ordens (alçada) |
+| **Ordens de pagamento**, **Financeiro gerencial**, **Centros de custo**, **Contas bancárias**, **Conciliação bancária** | Ordens de pagamento ou Financeiro — somente leitura |
+| **Cartões** e **Remessas bancárias** | Ordens de pagamento ou Financeiro — somente leitura (ficam em **Mais ferramentas** enquanto a entidade não os usou) |
+| **Estornos de pagamento** | Estorno de pagamento, Ordens de pagamento ou Financeiro — somente leitura |
+| **Auditoria das ordens** | Auditoria das ordens — configurar regras (sempre em **Mais ferramentas**) |
+| **Tributos** | Tributos ou Financeiro — somente leitura |
+| **Contas de caixa** | Caixa, Caixa — administração ou Financeiro — somente leitura |
+| **Exportação contábil** | Todos que entram no módulo (a página exige Ordens de pagamento ou Financeiro — somente leitura) |
+
+Quem só tem **Financeiro — somente leitura** abre as mesmas telas, mas sem os
+botões que gravam (pagar, corrigir, gerar remessa, conciliar).
 
 ## As áreas do módulo
 
@@ -71,24 +92,42 @@ pagamento** também entra no módulo e vê os cartões da sua permissão.
 
 ## O painel de entrada
 
-Ao abrir o Financeiro, primeiro vem **O que fazer hoje**: as filas de trabalho,
-cada uma com a quantidade e o atalho para resolver — *a pagar vencidas* (só as A pagar), *vencem
-hoje*, *possíveis duplicadas a pagar*, *estornos para corrigir*, *Processando
-(vencida)* (o débito já saiu: registre o pagamento), *aguardando informações há 15 dias ou mais* (contados da
-última devolução — abre a página **Ordens devolvidas**, abaixo) e *devoluções de compras canceladas paradas há 30 dias* (em
-destaque, porque pedem ação já), além de *em autorização*, *aguardando
-informações*, *pagas sem comprovante* nos últimos 30 dias, *devoluções de
-compras canceladas a receber*, *lançamentos do extrato a conciliar* e *Processando (agendadas até o vencimento)* — o boleto
-ou a transferência agendada no banco não é pendência até a data vencer. Fila vazia não aparece; sem
-nenhuma, a faixa diz que não há nada pendente. No mesmo quadro, a partir do
-dia 5, aparece **Fechar &lt;mês&gt; para a contabilidade** quando o mês anterior
-segue aberto. Ali só entra o que as filas não mostram — pagas sem centro de
-custo e pagas sem a conta de débito —, com o atalho para o fechamento;
-Processando, a pagar vencidas, sem comprovante e extrato já estão nas filas.
-Quando há meses ainda mais antigos abertos (nos últimos 12), a linha avisa
-quantos. O botão **Ir para o fechamento** abre o cartão Fechamento do mês, na
-Exportação contábil — ver
+Ao abrir o Financeiro, primeiro vem **O que fazer hoje**: as filas de
+trabalho, cada uma com a quantidade e o atalho para resolver. As urgentes
+(vencido, parado, possível erro) vêm primeiro e em destaque. Fila vazia não
+aparece; sem nenhuma, a faixa diz "Nenhuma fila pendente: nada vencido, parado
+ou para conferir."
+
+| Fila | O que é | Abre | O que fazer |
+|---|---|---|---|
+| *a pagar vencidas* (destaque) | Ordens *A pagar* com vencimento passado | Lista de ordens filtrada | Pagar hoje ou negociar com o favorecido. |
+| *vencem hoje* (destaque) | Ordens que vencem hoje | Lista filtrada | Pagar ou marcar como Processando. |
+| *possíveis duplicadas a pagar* (destaque) | Pares do mesmo favorecido e valor | Os pares de duplicidade | Conferir e tirar da lista, ou cancelar a cópia. |
+| *estornos para corrigir* (destaque) | Pagamentos devolvidos pelo banco | Estornos pendentes | Cobrar a correção de quem lançou. |
+| *Processando (vencida) — registrar o pagamento* (destaque) | O débito já saiu e falta registrar | Lista filtrada | **Registrar pagamento** (ou voltar para *A pagar*). |
+| *aguardando informações há 15 dias ou mais* (destaque) | Devolvidas paradas, contadas da última devolução | Ordens devolvidas | Cobrar quem lançou ou cancelar. |
+| *devoluções de compras canceladas paradas há 30 dias — cobrar o fornecedor* (destaque) | Dinheiro a receber de fornecedor | Conciliação, quadro das devoluções | Cobrar o fornecedor. |
+| *em autorização* | Esperando a alçada (só para quem tem Avaliação de ordens) | Lista filtrada | Aprovar em Avaliações ou Aprovar. |
+| *aguardando informações* | Devolvidas há menos de 15 dias | Lista filtrada | Acompanhar. |
+| *pagas sem comprovante (30 dias)* | Pagas sem o comprovante anexado | Distribuir comprovantes | Enviar os comprovantes do banco. |
+| *devoluções de compras canceladas a receber* | Devoluções ainda dentro do prazo | Conciliação | Casar com o extrato quando entrar. |
+| *Processando (agendadas até o vencimento)* | Boleto ou transferência agendada | Lista filtrada | Nada até vencer. |
+| *lançamentos do extrato a conciliar* | Linhas do extrato importado sem par | Conciliação | Conciliar. |
+
+No mesmo quadro, a partir do dia 5, aparece **Fechar &lt;mês&gt; para a
+contabilidade** quando o mês anterior segue aberto. Ali só entra o que as filas
+não mostram — pagas sem centro de custo e pagas sem a conta de débito —, com o
+atalho para o fechamento; Processando, a pagar vencidas, sem comprovante e
+extrato já estão nas filas. Quando há meses ainda mais antigos abertos (nos
+últimos 12), a linha avisa quantos. O botão **Ir para o fechamento** abre o
+cartão Fechamento do mês, na Exportação contábil — ver
 [Financeiro gerencial](/painel/ajuda/financeiro/gerencial).
+
+<Aviso tipo="dica" titulo="Uma rotina diária">
+  Comece pelas filas em destaque, de cima para baixo: elas são dinheiro
+  vencido ou em risco. Depois, as demais. Quando o quadro disser que não há
+  nada pendente, o dia do Financeiro está em dia.
+</Aviso>
 
 Quem vê o quê: as filas aparecem para quem tem **Ordens de pagamento** ou
 **Financeiro — somente leitura**; a fila *em autorização* só para quem também
@@ -99,9 +138,11 @@ Clicar num número abre a lista só com aquelas ordens (ou lançamentos), com o
 filtro aparecendo como etiqueta no topo — a lista tem exatamente a quantidade
 que o indicador mostrava. Tire a etiqueta para voltar à lista inteira.
 
-Depois vêm os cartões das áreas. **Centros de custo**, **Auditoria das ordens**
-e os módulos que a entidade ainda não usou (remessas bancárias, cartões) ficam
-em **Mais ferramentas**, recolhido embaixo dos cartões — clique para abrir.
+Depois vêm os cartões das áreas. **Auditoria das ordens** e os módulos que a
+entidade ainda não usou (remessas bancárias, cartões) ficam em **Mais
+ferramentas**, recolhido embaixo dos cartões — clique para abrir. O cartão
+**Estornos de pagamento** mostra quantos estornos aguardam correção, e o de
+**Contas bancárias** traz um selo com o que pede atenção.
 Abaixo deles, três
 indicadores — **ordens em aberto** (o valor **pendente**, somando o que ainda
 será pago), **pagas neste mês** e **saldo em contas de caixa** (só para quem
@@ -142,6 +183,59 @@ onde se corrige. Parada há mais de 30 dias, as duas telas avisam para corrigir 
 reenviar ou pedir o cancelamento. Ordem do sistema anterior sem quem a lançou só
 aparece aqui, na triagem do Financeiro.
 
+## Cobranças de multas
+
+Quando um condutor comete uma infração de trânsito com o carro da entidade, o
+Veículos decide se a multa é cobrada dele (desconto em contracheque ou em
+diárias). O Financeiro dá a **baixa** quando o valor é recebido.
+
+<RequerPermissao>Ordens de pagamento</RequerPermissao>
+
+Quem tem **Financeiro — somente leitura** vê a tela, sem o botão **Dar baixa**.
+
+**Onde fica:** a tela **Cobranças de multas** não tem cartão no painel do
+Financeiro. Chega-se a ela pela página da infração (Veículos → Infrações → abrir
+a infração → aviso *Cobrança pendente* → link **Cobranças de multas**) ou pelo
+endereço /painel/financeiro/multas.
+
+No topo, dois números: **Cobranças pendentes** e **Valor a receber**. Abaixo, a
+busca (*Condutor, placa ou descrição*) e o filtro **Forma da cobrança**
+(**Desconto em contracheque** ou **Desconto em diárias**). O quadro **Pendentes
+de baixa** mostra, para cada cobrança, o condutor, o valor, a forma, a placa e o
+link **Ver infração de dd/mm/aaaa**.
+
+<PassoAPasso>
+  <Passo titulo="1. Descreva como foi recebido">
+    No campo *Como foi recebido (contracheque 08/2026, depósito…)*, escreva a
+    referência do recebimento. É obrigatório.
+  </Passo>
+  <Passo titulo="2. Anexe o comprovante (opcional)">
+    Escolha o arquivo no campo ao lado: PDF, JPG ou PNG.
+  </Passo>
+  <Passo titulo="3. Dê baixa">
+    Clique em **Dar baixa** e confirme: "Dar baixa nesta cobrança de R$ …? O
+    registro fica no histórico de auditoria."
+  </Passo>
+</PassoAPasso>
+
+Depois da baixa, a cobrança sai de **Pendentes de baixa** e vai para o
+**Histórico de baixas** (recolhido embaixo), com a data, quem registrou e a
+observação. O histórico da infração registra a baixa, e o condutor recebe o
+aviso *Cobrança de multa quitada*. A cobrança na forma **Desconto em diárias**
+é baixada sozinha quando uma diária do condutor é aprovada com os descontos e o
+valor cabe nela.
+
+<Aviso tipo="atencao" titulo="A baixa não se desfaz na tela">
+  Não há botão para desfazer a baixa: ela fica no histórico para o Conselho
+  Fiscal. Dê baixa só depois de confirmar que o valor entrou.
+</Aviso>
+
+Mensagens: *"Descreva como o valor foi recebido (referência do contracheque,
+diária, depósito…)."* quando a observação está vazia; *"Cobrança não
+encontrada ou já baixada."* quando outra pessoa deu a baixa antes. O lado do
+Veículos (quem decide cobrar e como) está em
+[Infrações de trânsito](/painel/ajuda/veiculos/infracoes).
+
 ## Erros comuns
 
 - **"O valor de 'ordens em aberto' não bate com a soma das ordens."** O
@@ -149,7 +243,12 @@ aparece aqui, na triagem do Financeiro.
   histórico. Use os filtros da lista para conferir por situação.
 - **"Não vejo o caixa."** A área exige **Caixa**, **Caixa — administração** ou
   **Financeiro — somente leitura** (esta só consulta). São separadas de "Ordens
-  de pagamento".
+  de pagamento". Quem tem só **Caixa — administração**, sem nenhuma outra
+  permissão do Financeiro, hoje não entra no módulo: peça também **Caixa**.
+- **"Onde fica Cobranças de multas?"** Não há cartão no painel: entre pela
+  página da infração, no Veículos (veja acima).
+- **"Não vejo Remessas bancárias nem Cartões."** Enquanto a entidade não os
+  usou, ficam em **Mais ferramentas**, embaixo dos cartões.
 - **"Cliquei em Exportação contábil e não tenho acesso."** O cartão aparece para
   todos que entram no Financeiro, mas a página exige **Ordens de pagamento** ou
   **Financeiro — somente leitura**.

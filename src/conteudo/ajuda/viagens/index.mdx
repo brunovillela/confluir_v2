@@ -1,6 +1,8 @@
 **Viagens** cuida das passagens e hospedagens que o sindicato contrata e paga
 para **diretores**, **funcionários** e **convidados de eventos**: o pedido, a
-reserva com a agência, o aviso por e-mail e a fatura que vai para pagamento.
+reserva com a agência, o aviso e a fatura que vai para pagamento. Este artigo
+mostra o lado de quem pede; a equipe que atende tem o artigo
+[Atendimento](/painel/ajuda/viagens/atendimento).
 
 <Aviso tipo="nota" titulo="Não confunda com Hospedagem">
   O módulo **Hospedagem** é o convênio de hotéis dos **filiados** (cupons e
@@ -12,19 +14,18 @@ reserva com a agência, o aviso por e-mail e a fatura que vai para pagamento.
 
 <PassoAPasso>
   <Passo titulo="Pedir">
-    O diretor ou o funcionário pede a viagem pelo painel. Para convidados — que
-    não têm acesso ao sistema — e para diretores sem conta, o pedido é feito em
-    nome da pessoa: pela equipe de viagens ou por quem tem a permissão de
-    solicitar para terceiros.
+    O diretor ou o funcionário pede a viagem em Meu perfil → Minhas viagens (ou
+    pelo bot do Telegram). Para convidados, que não têm acesso ao sistema, e
+    para diretores sem conta, o pedido é feito em nome da pessoa: pela equipe de
+    viagens ou por quem tem a permissão de solicitar para terceiros.
   </Passo>
   <Passo titulo="Atender">
-    A equipe cota com as agências e registra a reserva de cada item: localizador,
-    detalhes, valor e o bilhete ou voucher. Ver
-    [Atendimento](/painel/ajuda/viagens/atendimento).
+    A equipe cota com as agências e registra a reserva de cada item:
+    localizador, detalhes, valor e o bilhete ou voucher.
   </Passo>
   <Passo titulo="Avisar">
-    Com tudo reservado, **Concluir e avisar** manda um e-mail a quem viaja e a
-    quem pediu, com as reservas e o link do bilhete.
+    Com tudo reservado, a equipe conclui o atendimento. Quem viaja e quem pediu
+    recebem o aviso, com as reservas e o link do bilhete.
   </Passo>
   <Passo titulo="Pagar">
     A fatura da agência entra em **Faturas**: vira uma compra direta e uma ordem
@@ -33,128 +34,276 @@ reserva com a agência, o aviso por e-mail e a fatura que vai para pagamento.
   </Passo>
 </PassoAPasso>
 
+## Quem pode pedir
+
+São três permissões, no grupo *Viagens* de Gestão → Usuários:
+
+| Permissão | O que libera |
+|---|---|
+| **Solicitar viagem para si** | Pedir a própria viagem. Só vale para **diretor em exercício** ou **funcionário com vínculo em vigor**. |
+| **Solicitar viagem para terceiros** | Pedir para outro diretor, funcionário ou para um convidado. |
+| **Passagens e hospedagens — atender e lançar** | A área da equipe, em Institucional → Viagens. Ver [Atendimento](/painel/ajuda/viagens/atendimento). |
+
+Quem entra no quadro já recebe a **Solicitar viagem para si**: o funcionário
+quando o vínculo é registrado, e o diretor quando é cadastrado com conta de
+acesso ou quando a conta é ligada a ele depois. Quem teve a permissão retirada
+não a recebe de volta numa alteração qualquer do cadastro: marque-a de novo à
+mão.
+
+## Onde fica
+
+- No painel inicial, o botão **Solicitar viagem**, ao lado da saudação. Ele
+  aparece para quem pode pedir para si (permissão e quadro) ou para terceiros,
+  e abre *Minhas viagens* com o formulário já aberto.
+- Em **Meu perfil → Minhas viagens** ("Pedidos de passagem e hospedagem e o
+  histórico"), o botão **Solicitar viagem** abre o formulário.
+
+Quem não pode pedir vê, em Minhas viagens, um aviso no lugar do formulário:
+"Sua conta não tem permissão para pedir viagem…" (está no quadro, falta a
+permissão) ou "Pedidos de viagem são de diretores em exercício e de
+funcionários com vínculo em vigor…" (não está no quadro).
+
 ## Pedir uma viagem
 
-Quem tem permissão para solicitar vê o botão **Solicitar viagem** no topo do
-painel inicial. Ele abre *Meu perfil → Minhas viagens* com o formulário aberto.
-São duas permissões, em *Viagens*:
+Uma solicitação é a **viagem inteira**: ida, volta e hotel juntos, como a
+agência cota. Até 20 itens por viagem.
 
-- **Solicitar viagem para si**: vale para diretores em exercício e funcionários
-  com vínculo em vigor. Quem entra no quadro já recebe essa permissão: o
-  funcionário ao ter o vínculo registrado, e o diretor ao ser cadastrado com
-  conta de acesso, ou quando a conta é ligada a ele depois.
-- **Solicitar viagem para terceiros**: pede para outro diretor, funcionário ou
-  convidado. O pedido fica em *Pedidas para outras pessoas*, em Minhas viagens,
-  e quem pediu recebe os avisos junto com quem viaja. Quem viaja e tem conta
-  fica sabendo na hora: recebe um aviso no sino (e no Telegram, se ligado) e, se
-  ligou o e-mail de Viagens em *Meu perfil → Avisos*, um e-mail com os itens
-  pedidos, para conferir datas e horários. O mesmo vale
-  quando a equipe lança a viagem pela gestão. Convidado sem conta só recebe o
-  e-mail da reserva.
+<PassoAPasso>
+  <Passo titulo="Abrir o formulário">
+    Clique em **Solicitar viagem**. Se a entidade tiver uma política de viagens
+    (classe do voo, teto da diária), ela aparece numa caixa azul no topo. Leia
+    antes de preencher.
+  </Passo>
+  <Passo titulo="Dizer para quem é">
+    Quem tem as duas permissões escolhe em **Para quem é a viagem**: **Para
+    mim** ou **Para outra pessoa**. Para outra pessoa, aparece **Quem vai
+    viajar**, com os botões **Diretor(a)**, **Funcionário(a)** e
+    **Convidado(a)**. Veja a seção "Pedir para outra pessoa", abaixo.
+  </Passo>
+  <Passo titulo="Motivo, departamento, evento e projeto">
+    Preencha o **Motivo da viagem** (obrigatório; ex.: "reunião da federação em
+    Brasília"). Em **Departamento que banca**, o seu já vem escolhido; troque se
+    outro departamento paga, ou escolha **Não sei / a equipe define**. Em
+    **Evento (se houver)**, escolha um evento do sindicato que ainda não
+    terminou, ou **Evento externo (de outra entidade)…** e digite o **Nome do
+    evento externo**. Se a viagem é de um projeto em andamento (Ferramentas →
+    Projetos), escolha-o em **Projeto (se houver)**: as passagens e hospedagens
+    entram no gasto dele. Um evento ligado a projeto já preenche o projeto.
+  </Passo>
+  <Passo titulo="Dizer o que precisa">
+    Em **O que precisa**, toque em **Passagem**, **Passagem e hospedagem** ou
+    **Só hospedagem**. O formulário põe e tira os itens conforme a escolha, sem
+    apagar o que já foi digitado nos itens que continuam. Use **Acrescentar
+    passagem** e **Acrescentar hospedagem** para mais trechos, e **Remover**
+    para tirar um item.
+  </Passo>
+  <Passo titulo="Preencher cada item">
+    Veja as tabelas abaixo. Os campos com * são obrigatórios.
+  </Passo>
+  <Passo titulo="Enviar">
+    Clique em **Enviar solicitação**. A tela abre a página da viagem com a
+    confirmação. **Fechar** recolhe o formulário sem enviar (o que foi digitado
+    se perde).
+  </Passo>
+</PassoAPasso>
 
-Quem tem as duas responde no alto do formulário **para quem é a viagem**: *Para
-mim* ou *Para outra pessoa*.
+### Os campos de uma passagem
 
-Uma solicitação é a **viagem inteira** — ida, volta e hotel juntos, como a
-agência cota. Comece pelo motivo, o departamento que banca (já vem o seu) e,
-se for o caso, o evento. O evento pode ser um dos cadastrados pelo sindicato ou
-um **evento externo** — o congresso da federação, uma audiência em Brasília:
-escolha *Evento externo* e digite o nome. Se a viagem é de um **projeto** em
-andamento (Ferramentas → Projetos), escolha-o em **Projeto (se houver)**: as
-passagens e hospedagens entram no gasto do projeto. Escolhido um evento que é de
-um projeto, o campo já vem preenchido. Depois acrescente os itens:
+| Campo | O que pôr |
+|---|---|
+| **Tipo \*** | **Aérea** ou **Rodoviária**. |
+| **Origem \*** e **Destino \*** | Cidade ou aeroporto. |
+| **Data \*** | O dia do trecho. Não aceita data que já passou. |
+| **Saída** e **Chegada** | Opcionais. Escolha **até** ou **a partir de** e a hora: "saída a partir de 17:00", "chegada até 12:00". Em branco, sem preferência. |
+| **Precisa de bagagem extra** | Marque e diga o quê (ex.: "1 mala de 23 kg despachada"). |
+| **Necessidades especiais** | Cadeira de rodas no embarque, assento especial. |
+| **Observações importantes** | Voo direto, preferência de companhia. |
 
-- **Passagem** — aérea ou rodoviária, origem, destino e data. Em **Saída** e
-  **Chegada** diga o horário que serve: *até* 12:00 ou *a partir de* 17:00.
-  Marque **bagagem extra** e diga o quê.
-- **Hospedagem** — cidade, check-in e check-out, e o **Quarto**: *Individual*
-  ou *Coletivo* (duplo, triplo…). No coletivo, diga se quiser com quem prefere
-  dividir. É só uma indicação: quem monta os quartos é a equipe de viagens,
-  que pode juntar ou separar as pessoas.
+### Os campos de uma hospedagem
 
-Em **O que precisa**, no alto dos itens, escolha *Passagem*, *Passagem e
-hospedagem* ou *Só hospedagem*. O formulário põe e tira os itens conforme a
-escolha, sem apagar o que já foi digitado nos itens que continuam. Qualquer
-item também pode ser removido um a um.
-
-Cada item tem **necessidades especiais** (cadeira de rodas no embarque, quarto
-acessível) e **observações importantes** (voo direto, perto do evento).
+| Campo | O que pôr |
+|---|---|
+| **Cidade \*** | Onde fica o hotel. |
+| **Check-in \*** e **Check-out \*** | O check-in não pode ter passado; o check-out precisa ser depois do check-in. |
+| **Quarto** | **Individual** (padrão) ou **Coletivo** (duplo, triplo…). |
+| **Prefere dividir com** | Só no coletivo, opcional, até 200 caracteres. É uma indicação: quem monta os quartos é a equipe de viagens, que pode juntar ou separar as pessoas. |
+| **Necessidades especiais** | Quarto acessível, por exemplo. |
+| **Observações importantes** | Perto do local do evento, café incluso. |
 
 <Aviso tipo="dica" titulo="O formulário adianta">
-  Ao acrescentar a segunda passagem, ela já vem com origem e destino invertidos
-  — é a volta. A hospedagem já vem com a cidade do destino e as datas da ida e
-  da volta. Confira e ajuste.
+  Ao acrescentar a segunda passagem, ela já vem com origem e destino invertidos:
+  é a volta. A hospedagem já vem com a cidade do destino e as datas da ida e da
+  volta. Confira e ajuste.
 </Aviso>
 
-Se a entidade tiver uma política de viagens, ela aparece no topo do formulário.
-E se a viagem começar antes da antecedência recomendada, o formulário avisa:
-dá para enviar, mas o preço e a disponibilidade podem não ser os melhores.
+<Aviso tipo="atencao" titulo="Em cima da hora">
+  Se a entidade definiu uma antecedência recomendada e a primeira data da
+  viagem cai antes dela, o formulário mostra o alerta amarelo "A viagem começa
+  em menos de N dias…". Dá para enviar, mas o preço e a disponibilidade podem
+  não ser os melhores, e o pedido chega à equipe marcado *em cima da hora*.
+</Aviso>
 
 <Print src="viagens/solicitar.png" alt="Minhas viagens com o formulário Solicitar viagem aberto: no alto, Para quem é a viagem, com Para mim marcado e Para outra pessoa ao lado; motivo, departamento que banca, evento, dois itens de passagem com tipo, origem, destino, data, saída a partir de e chegada até, bagagem extra, necessidades especiais e observações, um item de hospedagem com cidade, check-in e check-out, os botões para acrescentar passagem e hospedagem e, abaixo, as listas Em andamento, Histórico e Pedidas para outras pessoas, com quem viaja em cada uma." legenda="O pedido: a viagem inteira, item por item." />
 
-### Pelo Telegram
+## Pedir para outra pessoa
 
-Quem tem a permissão **Solicitar viagem para si**, é funcionário com vínculo em
-vigor ou diretor em exercício e tem o Telegram vinculado em *Meu perfil → Avisos e Telegram*
-(com o telefone confirmado) pode pedir pelo bot: mande **/viagem** e responda às
-perguntas, uma por vez, tocando nos botões ou digitando.
+Com a permissão **Solicitar viagem para terceiros**, escolha **Para outra
+pessoa** e, em **Quem vai viajar**:
 
-1. **O que precisa** — passagem aérea, rodoviária ou só hospedagem.
-2. **Origem e destino** — o nome das cidades.
-3. **Ida e volta** — a data (*12/11*, *12/11/2026*, *amanhã*); na volta, o
-   botão *Só ida* dispensa.
-4. **Horário** — *até 10h*, *depois das 14h* ou *Sem preferência*, na ida e na
-   volta.
-5. **Hospedagem** — *Sim* põe o hotel no destino, da ida à volta; só ida, o bot
-   pergunta o check-out. Depois, quarto *Individual* ou *Coletivo*.
-6. **Motivo** e **departamento que banca** — para o diretor, o departamento
-   dele já vem sugerido; quem não souber toca em *a equipe define*.
+- **Diretor(a)**: a lista traz os diretores em exercício, com o cargo. O
+  departamento que banca vem do cadastro do diretor, se você não escolher outro.
+- **Funcionário(a)**: a lista traz os funcionários com vínculo em vigor.
+- **Convidado(a)**: preencha **Nome completo (como no documento) \***,
+  **CPF** (11 dígitos), **Data de nascimento**, **E-mail \*** e **Telefone**.
+  O e-mail é obrigatório porque é por ele que vão as reservas. Nome, CPF e
+  nascimento são o que a companhia aérea pede.
 
-No fim o bot mostra o resumo, com o alerta de *em cima da hora* quando for o
-caso, e só envia depois do **Confirmar pedido**. O pedido entra igual ao do
-painel: aparece em *Minhas viagens*, a equipe de viagens é avisada e o resto
-segue o mesmo caminho. **/cancelar** desiste a qualquer momento, e a conversa
-expira em 30 minutos sem resposta. **/viagens** lista os seus últimos pedidos.
+Você não pode escolher a si mesmo por esse caminho: para viajar você, use **Para
+mim**.
 
-<Aviso tipo="nota" titulo="O que continua pelo painel">
-  O bot pede só ida e volta, com ou sem hotel. Mais trechos, bagagem extra,
-  necessidades especiais, horário de chegada e o evento ficam no formulário do
-  painel — ou nas observações, que a equipe lê ao atender. Pedido para outra
-  pessoa, só pelo painel.
-</Aviso>
+O pedido fica em **Pedidas para outras pessoas**, na sua página de Minhas
+viagens, e você recebe os avisos junto com quem viaja.
 
-## Acompanhar
+## O que acontece depois de enviar
 
-Em **Minhas viagens** ficam as viagens **em andamento** e o **histórico**,
-inclusive as que a equipe lançou por você (a coluna *Pedida por* mostra quem).
-Enquanto ninguém começou a atender, dá para **cancelar**; depois disso, peça
-à equipe de viagens.
+- A viagem nasce **Solicitada**, com um número.
+- A equipe de viagens recebe o aviso no sino (e no Telegram ou por e-mail,
+  conforme a preferência de cada um).
+- Os e-mails que a equipe cadastrou em *Avisar pedidos novos para* recebem o
+  pedido com os itens e o botão **Atender no Confluir**. Se ninguém foi
+  cadastrado, o pedido fica só na lista da equipe.
+- Pedido feito por outra pessoa: quem vai viajar, se tem conta, recebe um aviso
+  no sino ("… pediu a viagem … para você"), no Telegram se ligou essa opção, e
+  um e-mail com os itens para conferir datas e horários, se ligou o e-mail de
+  viagens em *Meu perfil → Avisos*. Convidado sem conta só recebe o e-mail da
+  reserva, no fim.
+
+## Situações da viagem
+
+| Situação | O que quer dizer | O que você pode fazer |
+|---|---|---|
+| **Solicitada** | Ninguém começou a atender. | **Cancelar** na lista. |
+| **Em atendimento** | A equipe começou a cotar ou já registrou alguma reserva. | Pedir o cancelamento à equipe. |
+| **Atendida** | Todos os itens têm reserva; o aviso saiu. | Conferir as reservas; pedir remarcação à equipe. |
+| **Recusada** | A equipe não vai atender o pedido. O motivo aparece na página. | Fazer outro pedido, se for o caso. |
+| **Cancelada** | A viagem não vai acontecer: cancelada por você (motivo "Cancelada por quem pediu.") ou pela equipe, com o motivo. | — |
+
+## Acompanhar e cancelar
+
+Em **Minhas viagens** ficam três listas:
+
+- **Em andamento**: as solicitadas e em atendimento.
+- **Histórico**: atendidas, recusadas e canceladas.
+- **Pedidas para outras pessoas**: só para quem tem a permissão de terceiros,
+  com a coluna *Quem viaja*.
+
+Nas duas primeiras, a coluna *Pedida por* mostra "Você" ou quem lançou por
+você, inclusive a equipe. Se você já tem viagem atendida, o cartão **Viagens e
+hospedagens** resume, por ano, quantas viagens, passagens e noites de hotel a
+entidade adquiriu para você, sem valores.
+
+Para **cancelar**, clique em **Cancelar** na linha de uma viagem
+**Solicitada** e confirme "Cancelar esta solicitação de viagem?". Podem cancelar
+quem viaja e quem pediu. Depois que a equipe começou a atender, o botão some:
+a reserva pode já ter custo, e o cancelamento é com a equipe.
 
 <Print src="viagens/minhas.png" alt="Minhas viagens: o botão Solicitar viagem, a lista Em andamento com uma viagem solicitada a Brasília e a ação Cancelar, e o Histórico com uma viagem atendida a Macaé." legenda="Minhas viagens: o que está em andamento e o que já passou." />
 
-Quando a viagem é atendida, a página dela mostra cada reserva — localizador,
-detalhes, quem emitiu e o link do bilhete ou voucher. O valor pago fica só com
-a equipe.
+Clique na viagem para abrir a página dela: **Dados da viagem** (motivo,
+departamento, evento, data do atendimento) e **Passagens e hospedagens**, com o
+que foi pedido e, em cada item atendido, o bloco **Reservado**: localizador,
+quem emitiu, os detalhes da reserva e o link **Abrir PDF** do bilhete ou
+voucher. O valor pago fica só com a equipe.
 
 <Print src="viagens/minha-viagem.png" alt="Viagem atendida vista por quem viaja: os dados da viagem e, em cada item, o bloco Reservado com o localizador, a empresa que emitiu e os detalhes da reserva." legenda="A viagem atendida, do jeito que quem viaja vê." />
+
+## Os avisos que você recebe
+
+Quando a equipe conclui, recusa ou cancela a viagem, quem viaja e quem pediu
+(se for outra pessoa) recebem:
+
+- o aviso no **sino** do painel, sempre;
+- a mensagem no **Telegram**, se a conta está vinculada e a opção **Viagem
+  reservada, recusada ou cancelada** está ligada em *Meu perfil → Avisos*;
+- o **e-mail**, se o e-mail dessa mesma opção está ligado em *Meu perfil →
+  Avisos*. O e-mail da reserva traz cada item com o pedido e a reserva, e o
+  link do bilhete ou voucher, que vale por 7 dias.
+
+<Aviso tipo="atencao" titulo="Ligue o e-mail de viagens">
+  O e-mail não vem ligado. Quem tem conta e não ligou o e-mail de viagens em
+  *Meu perfil → Avisos* não recebe a reserva por e-mail: confira o bilhete na
+  página da viagem, em Minhas viagens. O convidado sem conta sempre recebe o
+  e-mail.
+</Aviso>
+
+## Pelo Telegram
+
+Quem tem a permissão **Solicitar viagem para si**, é funcionário com vínculo em
+vigor ou diretor em exercício e tem o Telegram vinculado em *Meu perfil →
+Avisos e Telegram* (com o telefone confirmado) pode pedir pelo bot: mande
+**/viagem** (ou **/passagem**, ou **/hospedagem**) e responda às perguntas, uma
+por vez, tocando nos botões ou digitando.
+
+1. **O que precisa**: **Passagem aérea**, **Rodoviária** ou **Só hospedagem**.
+2. **Origem e destino**: o nome das cidades.
+3. **Ida e volta**: a data (*12/11*, *12/11/2026*, *amanhã*). Na volta, o botão
+   **Só ida** dispensa.
+4. **Horário**: *até 10h*, *depois das 14h* ou **Sem preferência**, na ida e
+   na volta. Vale para o horário de saída.
+5. **Hospedagem**: **Sim** põe o hotel no destino, da ida à volta; se for só
+   ida, o bot pergunta o check-out. Em **Só hospedagem**, o bot pergunta a
+   cidade, o check-in e o check-out. Depois, **Individual** ou **Coletivo**.
+6. **Motivo** e **departamento que banca**: o seu departamento vem sugerido;
+   **Outro departamento** mostra a lista, e **Não sei — a equipe define**
+   deixa em branco.
+
+No fim o bot mostra o resumo, com o alerta de *em cima da hora* quando for o
+caso, e só envia depois de **Confirmar pedido**. O pedido entra igual ao do
+painel, com a observação "Pedido pelo Telegram.": aparece em *Minhas viagens*,
+a equipe de viagens é avisada e o resto segue o mesmo caminho. **/cancelar** ou
+**Cancelar pedido** desiste a qualquer momento, e a conversa expira em 30
+minutos sem resposta. **/viagens** lista os seus cinco últimos pedidos, com a
+situação de cada um.
+
+<Aviso tipo="nota" titulo="O que continua pelo painel">
+  O bot pede só ida e volta, com ou sem hotel. Mais trechos, bagagem extra,
+  necessidades especiais, horário de chegada, o evento e o projeto ficam no
+  formulário do painel. Pedido para outra pessoa e cancelamento, só pelo
+  painel.
+</Aviso>
 
 ## Erros comuns
 
 - **"Não vejo o botão Solicitar viagem."** Falta a permissão **Solicitar viagem
-  para si** ou **para terceiros**, em Gestão → Usuários e permissões. O funcionário
-  recebe essa permissão sozinho quando o vínculo com a entidade é registrado, e o
-  diretor quando é cadastrado com conta de acesso ou ganha a conta depois. Quem
-  teve a permissão retirada não a recebe de volta numa alteração qualquer do
-  cadastro: marque-a de novo à mão.
-- **"Tenho a permissão e o pedido para mim é recusado."** Para si, só pede quem é
-  funcionário com vínculo em vigor ou diretor em exercício.
-- **"Não consigo cancelar."** O atendimento já começou. Peça o cancelamento à
-  equipe de viagens.
-- **"O envio foi recusado."** O **motivo** e ao menos uma passagem ou hospedagem
-  são obrigatórios. Em evento externo, informe o nome do evento.
-- **"O bot diz que minha conta não pede viagem."** Vale a mesma regra do painel:
-  permissão para si e vínculo em vigor ou exercício. Pedido para outra pessoa é só
-  pelo painel.
+  para si** ou **para terceiros**, ou, para si, você não é funcionário com
+  vínculo em vigor nem diretor em exercício. Peça a quem administra Gestão →
+  Usuários.
+- **"Só funcionários com vínculo em vigor ou diretores em exercício pedem viagem
+  para si."** Você tem a permissão, mas não está no quadro. Peça à equipe de
+  viagens que lance por você.
+- **"Sua conta não tem permissão para pedir viagem para outra pessoa."** Falta
+  a permissão **Solicitar viagem para terceiros**.
+- **"Para viajar você mesmo, escolha “Para mim”."** Você escolheu o próprio nome
+  em *Para outra pessoa*.
+- **"Descreva o motivo da viagem."** O motivo é obrigatório.
+- **"Acrescente pelo menos uma passagem ou hospedagem."** Você removeu todos os
+  itens.
+- **"Item 2: a data da viagem já passou."** / **"o check-in já passou"** /
+  **"o check-out precisa ser depois do check-in"** / **"informe a origem e o
+  destino"**. A mensagem diz qual item corrigir, pela ordem em que aparecem no
+  formulário.
+- **"Informe o nome do evento externo."** Você escolheu *Evento externo* e não
+  digitou o nome.
+- **"Informe o e-mail do convidado — é por ele que vai o aviso das reservas."**
+  ou **"O CPF do convidado deve ter 11 dígitos."** Complete os dados do
+  convidado.
+- **"O atendimento já começou — peça o cancelamento à equipe de viagens."** A
+  equipe já pegou o pedido. Fale com ela.
+- **"A viagem foi reservada e não recebi e-mail."** Ligue o e-mail de viagens em
+  *Meu perfil → Avisos*. Até lá, o bilhete está na página da viagem.
+- **"O bot diz que minha conta não pede viagem."** Vale a mesma regra do
+  painel: permissão para si e vínculo em vigor ou exercício. Pedido para outra
+  pessoa é só pelo painel.
 
 <VejaTambem links={[
   { titulo: "Atendimento", href: "/painel/ajuda/viagens/atendimento", descricao: "Lista, filtros, reservas e o aviso" },

@@ -29,11 +29,42 @@ uma tela gravar sem deixar rastro, e o rastro não pode ser editado pelo painel.
 Campos sigilosos (relatórios clínicos cifrados, chaves) aparecem como "[oculto]".
 Mudanças só em carimbos de data (atualizado em) não são registradas.
 
+O tipo aparece num selo: **Criação**, **Alteração** ou **Exclusão** (este em
+vermelho). O identificador do registro aparece encurtado (os 8 primeiros
+caracteres e reticências); passe o mouse para ver "Ver todo o histórico deste
+registro".
+
 ### Filtros
 
-Tabela, quem alterou, ID do registro e período (De e Até). A combinação tabela + ID
-é a mais útil: ela conta a vida de um registro, por exemplo todas as mudanças de
-permissão de uma pessoa.
+| Filtro | Como usar |
+|---|---|
+| **Tabela** | **Todas** ou uma área registrada (permissões, perfis, usuários, filiações, ordens…) |
+| **Quem alterou** | **Qualquer pessoa** ou uma pessoa do painel |
+| **ID do registro** | O identificador completo do registro (o mesmo do link encurtado) |
+| **De** e **Até** | O período |
+
+Clique em **Filtrar** para aplicar e em **Limpar** para voltar a tudo. A lista
+vem da mais recente para a mais antiga, 30 por página, com a navegação de
+páginas no pé. A combinação tabela + ID é a mais útil: ela conta a vida de um
+registro, por exemplo todas as mudanças de permissão de uma pessoa.
+
+<PassoAPasso>
+  <Passo titulo="Descubra quem deu um acesso">
+    Em **Tabela**, escolha **Permissões individuais** (ajustes finos) ou
+    **Perfis por usuário** (perfis dados e tirados) e clique em **Filtrar**.
+  </Passo>
+  <Passo titulo="Ache a pessoa">
+    Procure a linha da pessoa e clique no identificador encurtado. A lista passa
+    a mostrar só a vida daquele registro.
+  </Passo>
+  <Passo titulo="Leia os campos">
+    Abra os campos de cada linha: a permissão que mudou aparece com o valor de
+    antes e o de depois, e o **por** diz quem fez.
+  </Passo>
+</PassoAPasso>
+
+Para uma visão mais curta do que mudou na Gestão (sem campo a campo), use a
+[Linha do tempo](/painel/ajuda/gestao/linha-do-tempo).
 
 ## Exportações
 
@@ -51,14 +82,20 @@ Cada linha traz:
   saúde, financeiro, trabalhista, votação). CPF, saúde e votação vêm destacados.
 - **O recorte**: os filtros usados na hora de exportar.
 
-Filtre por **O que foi exportado**, **Quem exportou** e período.
+Filtre por **O que foi exportado** (ou **Tudo**), **Quem exportou** (ou
+**Qualquer pessoa**) e período (**De** e **Até**), e clique em **Filtrar**.
+**Limpar** volta a tudo. Sem resultado, a tela diz "Nenhuma exportação
+registrada com esses filtros."
 
 ## API
 
 Mostra cada chamada à [API pública](/painel/ajuda/gestao/api): quando, qual
 chave, a rota com os parâmetros, o status, quantas linhas levou e o endereço de
-origem. O status em verde indica chamada aceita. Uma chave errada aparece como
-*chave inválida*.
+origem (colunas **Quando**, **Chave**, **Rota**, **Status**, **Linhas** e
+**Origem**). O status em verde indica chamada aceita; em amarelo, excesso de
+chamadas (limite por minuto) ou falha do servidor; em vermelho, recusa (chave
+sem o escopo, rota inexistente). Uma chave errada aparece como *chave
+inválida*.
 
 Filtre por **Chave**, **Só as recusadas** e período. É o lugar para responder "o que
 esse sistema externo leu?" antes de revogar uma chave.

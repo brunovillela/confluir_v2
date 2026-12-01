@@ -4,18 +4,39 @@ saída, e a **cautela** (quando um bem fica sob a responsabilidade de alguém).
 
 <RequerPermissao>Patrimônio</RequerPermissao> ou <RequerPermissao>Patrimônio — somente leitura</RequerPermissao>
 
+## Onde fica e quem vê
+
+Abra o módulo pelo menu lateral, em **Patrimônio**. A página inicial mostra três
+cartões, cada um com um número:
+
+| Cartão | O número mostra | Leva a |
+|---|---|---|
+| **Itens patrimoniais** | total de itens e quantos estão em cautela | a lista de bens |
+| **Recintos** | quantos locais estão cadastrados | a lista de locais |
+| **Notas fiscais** | quantas notas estão cadastradas | a lista de notas |
+
+As duas permissões ficam em Gestão → Usuários, na área **Patrimônio**:
+
+| Permissão | O que libera |
+|---|---|
+| **Patrimônio** | ver tudo, cadastrar e editar itens, recintos e notas, registrar e encerrar cautelas, inativar e reativar itens, exportar |
+| **Patrimônio — somente leitura** | ver tudo e exportar o CSV dos itens. Nenhum botão de cadastro ou edição aparece. Útil ao Conselho Fiscal. |
+
 ## As áreas do módulo
 
 <PassoAPasso>
   <Passo titulo="Itens patrimoniais">
     Cada bem do patrimônio, com a **situação** (Ativo ou Inativo), o **recinto**
-    onde está e a **cautela** (se está com alguém).
+    onde está e a **cautela** (se está com alguém). Veja
+    [Itens patrimoniais](/painel/ajuda/patrimonio/itens).
   </Passo>
   <Passo titulo="Recintos">
-    Os **locais** onde os bens ficam e o **responsável** por cada um.
+    Os **locais** onde os bens ficam e o **responsável** por cada um. Veja
+    [Recintos](/painel/ajuda/patrimonio/recintos).
   </Passo>
   <Passo titulo="Notas fiscais">
-    As notas de **entrada** e **saída** dos bens, com o arquivo anexado.
+    As notas de **entrada** e **saída** dos bens, com o arquivo anexado. Veja
+    [Notas fiscais](/painel/ajuda/patrimonio/notas).
   </Passo>
 </PassoAPasso>
 
@@ -29,19 +50,50 @@ empréstimo), registra-se uma **cautela**, e ele passa a aparecer como **Em
 cautela** até ser devolvido. A **nota fiscal** documenta a entrada (compra ou
 doação) ou a saída (baixa) do bem.
 
-## Somente leitura
+Os recintos também servem à **Cessão de espaços**: um auditório ou salão só pode
+compor um espaço cedível se o recinto tiver **nome**, **sede** e **descrição
+física** preenchidos. Veja [Cadastrar um espaço](/painel/ajuda/espacos).
 
-A permissão **Patrimônio — somente leitura** (útil ao Conselho Fiscal) mostra o
-acervo, as situações e as cautelas **sem** nenhum botão de escrita. A exportação
-em CSV continua disponível.
+## Ordem sugerida para começar
+
+<PassoAPasso>
+  <Passo titulo="1. Cadastre os recintos">
+    Os locais vêm primeiro, porque o item escolhe o recinto numa lista.
+  </Passo>
+  <Passo titulo="2. Defina o responsável de cada recinto">
+    Na página do recinto, grupo **Responsáveis**.
+  </Passo>
+  <Passo titulo="3. Cadastre os itens">
+    Já escolhendo o **Recinto** de cada um.
+  </Passo>
+  <Passo titulo="4. Registre as notas fiscais">
+    Com o arquivo anexado. O fornecedor precisa existir em Compras → Fornecedores.
+  </Passo>
+  <Passo titulo="5. Registre as cautelas">
+    Quando um bem sai com alguém.
+  </Passo>
+</PassoAPasso>
+
+## O que não existe pela tela
+
+Para não procurar o que não há:
+
+- **Excluir** item, recinto ou nota. Item que saiu de uso se **inativa**; recinto
+  e nota ficam no cadastro.
+- **Ligar um item a uma nota fiscal.** O grupo **Itens da nota** mostra os
+  vínculos que já existem (vindos da migração), mas não há campo para criar um
+  novo.
+- **Anexar o termo de cautela depois** de registrada a cautela.
 
 ## Erros comuns
 
 - **"Não vejo o módulo Patrimônio."** Ele exige a permissão **Patrimônio** (ou a
-  de somente leitura). Peça o acesso em Gestão → Usuários e permissões.
-- **"Aparece um aviso para configurar."** O módulo depende da configuração
-  inicial no banco; enquanto ela não roda, os dados não carregam. Fale com quem
-  administra o sistema.
+  de somente leitura). Peça o acesso em Gestão → Usuários.
+- **"Vejo os dados, mas não há botão de Novo item nem Editar."** Você tem só
+  **Patrimônio — somente leitura**.
+- **"Aparece um aviso amarelo dizendo que o Patrimônio não está configurado."**
+  O módulo depende de uma configuração inicial que ainda não rodou; enquanto
+  isso, os dados não carregam. Fale com quem administra o sistema.
 
 <VejaTambem
   links={[

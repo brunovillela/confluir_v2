@@ -5,67 +5,167 @@ rodou.
 
 ## Quem faz o quê
 
-- **Condutor**: solicita o veículo pelo botão **Solicitar veículo**, no topo do
-  **painel inicial**, sem precisar de acesso ao módulo. No mesmo painel acompanha,
-  edita e cancela as solicitações em aberto.
-- **Recepção**: gerencia as solicitações em **Veículos → Agendamentos**,
-  **reserva em nome de outra pessoa** e registra a saída e a devolução na
-  **página do veículo**.
-  <RequerPermissao>Recepção (saída/devolução e agendamentos)</RequerPermissao>
+| Quem | O que faz | Onde | Permissão |
+|---|---|---|---|
+| Condutor | Solicita, acompanha, edita e cancela as próprias solicitações | Botão **Solicitar veículo**, no topo do painel inicial | Nenhuma do módulo: basta ter **cadastro de condutor** |
+| Recepção | Reserva para outra pessoa, atende, nega, cancela, transfere | **Veículos → Agendamentos** e **Veículos → Agenda da frota** | <RequerPermissao>Recepção (saída/devolução e agendamentos)</RequerPermissao> |
+| Recepção | Registra a saída e a devolução | Página do veículo → **Registrar saída** / **Registrar devolução** | Recepção ou Gestão de veículos |
+| Gestão da frota | Corrige ou exclui uma saída ou devolução já lançada | Página do veículo → **Histórico de uso** → lápis | <RequerPermissao>Gestão de veículos</RequerPermissao> |
+
+A **Gestão de veículos** faz tudo o que a recepção faz.
+
+## As situações de uma solicitação
+
+| Situação na tela | O que significa | Como chega aqui |
+|---|---|---|
+| **Solicitada** | Pedido na fila, ainda sem veículo | O condutor envia, ou a recepção registra sem escolher veículo |
+| **Atendida (aguardando retirada)** | Já há um veículo reservado | A recepção clica em **Atender** ou registra a reserva já com o veículo |
+| **Veículo retirado** | O carro saiu pela portaria | A recepção registra a saída vinculada à solicitação |
+| **Concluída** | O carro voltou | A recepção registra a devolução |
+| **Negada** | A recepção recusou, com motivo | **Negar** na fila |
+| **Cancelada** | Desistência do condutor ou da recepção. Fica registrada, não é apagada | **Cancelar** no painel inicial ou em Agendamentos |
+| **Expirada** | Passou a data sem que o carro saísse | Automático, todo dia: vale a data de retorno (ou a de retirada, se não há retorno) já ter passado |
+
+Só **Solicitada** e **Atendida** ainda podem ser editadas, atendidas,
+transferidas ou canceladas. **Negar** só vale para a **Solicitada** (ainda sem
+veículo).
 
 ## Solicitar um veículo (condutor)
 
 <PassoAPasso>
-  <Passo titulo="Solicitar">
-    No topo do painel inicial, clique em **Solicitar veículo**: abre a página do
-    formulário. **Motivo**, **Destino**, **Data de retirada** e **Sede de
-    retirada** são obrigatórios; **Retorno previsto** é opcional. A data de
-    retirada não pode estar no passado, nem o retorno antes da retirada. A
-    solicitação entra como **Solicitada**. O botão aparece para quem tem cadastro
-    de condutor; só quem está autorizado e com a CNH em dia consegue enviar. Para
-    os demais, a página explica o motivo no lugar do formulário.
+  <Passo titulo="Abra o formulário">
+    No topo do painel inicial, clique em **Solicitar veículo**. O botão só
+    aparece para quem tem cadastro de condutor. Se você estiver cadastrado mas
+    não autorizado, ou com a CNH vencida, a página abre com uma mensagem no
+    lugar do formulário.
   </Passo>
-  <Passo titulo="Acompanhar">
-    As solicitações em aberto ficam no painel inicial, na coluna da esquerda
-    (**Minhas solicitações de veículo**), com a situação: **Solicitada**,
-    **Atendida** (já há veículo reservado) ou **Veículo retirado**. Sem nada em
-    aberto, o quadro não aparece. Você recebe um aviso quando o veículo é
-    reservado ou trocado e quando a solicitação é negada ou cancelada pela
-    recepção.
+  <Passo titulo="Preencha os campos">
+    Informe **Motivo**, **Destino**, **Data de retirada** e **Sede de
+    retirada**. O **Retorno previsto** é opcional, mas ajuda a recepção a ver
+    o carro livre nos dias seguintes.
   </Passo>
-  <Passo titulo="Editar ou cancelar">
-    Enquanto o veículo não sai, dá para **editar** os dados (abre a página da
-    solicitação) ou **cancelar**. Se já havia veículo reservado, a edição o
-    mantém: a recepção transfere, se a mudança de datas exigir.
-    Cancelar não apaga: a solicitação fica registrada como **Cancelada**.
+  <Passo titulo="Envie">
+    Clique em **Solicitar veículo**. A solicitação entra como **Solicitada** e
+    aparece no painel inicial, no quadro **Minhas solicitações de veículo**.
   </Passo>
 </PassoAPasso>
 
+| Campo | Obrigatório | O que pôr |
+|---|---|---|
+| **Motivo** | Sim | Para que é o carro: "Reunião setorial, ato, panfletagem…" |
+| **Destino** | Sim | Cidade ou local |
+| **Data de retirada** | Sim | Hoje ou uma data futura |
+| **Retorno previsto** | Não | Não pode ser antes da retirada |
+| **Sede de retirada** | Sim | Onde você vai pegar o carro |
+
+Você é avisado (no sino, e no Telegram ou por e-mail, se escolheu receber)
+quando o veículo é reservado, quando a reserva passa para outro carro e quando
+a solicitação é negada ou cancelada pela recepção.
+
+### Editar ou cancelar
+
+No quadro **Minhas solicitações de veículo** do painel inicial, enquanto a
+solicitação está **Solicitada** ou **Atendida**:
+
+- **Editar** abre a página da solicitação com os mesmos campos. Clique em
+  **Salvar alterações**. Se já havia veículo reservado, ele continua
+  reservado: se a mudança de datas exigir outro carro, a recepção faz a
+  transferência.
+- **Cancelar** pede confirmação ("Cancelar esta solicitação? Ela fica
+  registrada como cancelada.") e não tem volta: para retomar, faça uma nova
+  solicitação.
+
+O quadro só aparece enquanto houver solicitação em aberto. Depois que o carro
+sai, a linha mostra **Veículo retirado** e não se edita mais.
+
+<Aviso tipo="nota" titulo="CNH vencida também trava a edição">
+  Se a sua CNH venceu ou a autorização foi retirada, a página de edição mostra
+  o aviso da CNH no lugar do formulário, mesmo para uma solicitação já aberta.
+  Cancelar continua disponível no painel inicial.
+</Aviso>
+
 ## Gerenciar as solicitações (recepção)
 
-Em **Veículos → Agendamentos**:
+Em **Veículos → Agendamentos** a tela tem cinco blocos, nesta ordem.
 
-- **Reservar para outra pessoa**: quando um diretor ou funcionário pede à
-  recepção que reserve um veículo para ele. Escolha **para quem é a reserva**
-  (quem vai dirigir — só aparecem condutores autorizados e com a CNH em dia),
-  preencha motivo, destino, datas e sede e, se já souber, o **veículo**: com
-  ele, a solicitação já sai reservada; sem ele, entra na fila. A pessoa é
-  avisada e vê a solicitação no painel inicial dela, podendo editar ou
-  cancelar. Na fila, a solicitação mostra quem a registrou.
-- **Fila de solicitações**: atenda vinculando um veículo disponível, negue com
-  motivo (obrigatório) ou cancele. O condutor é avisado. Só uma solicitação ainda
-  sem veículo pode ser negada.
-- **Aguardando saída**: solicitações já com veículo. Dá para **transferir** a
-  reserva para outro veículo, cancelar ou ir direto para a tela de **Registrar
-  saída**.
-- **Veículos na rua**: quem está fora, desde quando, destino e previsão de
+### Reservar para outra pessoa
+
+Use quando um diretor ou funcionário pede à recepção que reserve um carro para
+ele.
+
+<PassoAPasso>
+  <Passo titulo="Escolha quem vai dirigir">
+    Em **Para quem é a reserva**, escolha a pessoa. Só aparecem condutores
+    autorizados e com a CNH em dia.
+  </Passo>
+  <Passo titulo="Preencha o pedido">
+    Os mesmos campos do condutor: **Motivo**, **Destino**, **Data de
+    retirada**, **Retorno previsto** e **Sede de retirada**.
+  </Passo>
+  <Passo titulo="Escolha o veículo, se já souber">
+    Em **Veículo**, escolha um carro para a solicitação já sair reservada
+    (**Atendida**). Com **Escolher depois (vai para a fila)**, ela entra como
+    **Solicitada**.
+  </Passo>
+  <Passo titulo="Registre">
+    Clique em **Registrar reserva**. A tela confirma "Reserva registrada com o
+    veículo — a pessoa foi avisada." ou "Solicitação registrada na fila — a
+    pessoa foi avisada.". A pessoa vê a solicitação no painel inicial dela e
+    pode editar ou cancelar.
+  </Passo>
+</PassoAPasso>
+
+Se o veículo escolhido não puder ser reservado (já reservado nas mesmas datas,
+por exemplo), a solicitação fica registrada mesmo assim, e a tela avisa: "A
+solicitação foi registrada, mas o veículo não foi reservado: …". Atenda pela
+fila com outro carro.
+
+### Fila de solicitações
+
+Cada pedido **Solicitada** tem três ações:
+
+- **Atender**: escolha o carro em **Escolher veículo disponível** e clique em
+  **Atender**. A solicitação passa a **Atendida** e o condutor recebe "Veículo
+  reservado".
+- **Negar**: escreva o **Motivo da negativa** (obrigatório) e clique em
+  **Negar**. O condutor recebe o motivo. Não tem volta.
+- **Cancelar**: pede confirmação. O condutor é avisado de que a solicitação
+  "foi cancelada pela recepção".
+
+Na fila, a solicitação mostra quem a registrou quando foi a recepção.
+
+### Aguardando saída
+
+As solicitações já com veículo. Aqui você pode:
+
+- **Transferir** a reserva para outro carro (escolha em **Transferir para
+  outro veículo**). O condutor recebe "Veículo da sua reserva foi trocado".
+- **Cancelar** a reserva.
+- Ir direto para a tela de **Registrar saída** do carro reservado.
+
+### Veículos na rua e encerradas
+
+- **Veículos na rua**: veículo, condutor, saída, destino e previsão de
   retorno, com atalho para registrar a devolução.
-- **Encerradas recentes**: as 20 mais recentes entre concluídas, canceladas e
-  negadas, com o motivo da negativa.
+- **Encerradas recentes**: as 20 mais recentes entre concluídas, canceladas,
+  negadas e expiradas, com o motivo da negativa.
 
-Nas listas de veículo só entram os ativos, na garagem e fora de manutenção. O
-carro de locação de **uso dedicado** fica de fora: ele não atende pedido de outra
-pessoa.
+### Quais carros aparecem para reservar
+
+As listas de veículo (no **Atender**, no **Transferir** e na reserva para outra
+pessoa) só trazem carros **ativos**, **na garagem agora** e **fora de
+manutenção**. O carro de locação de **uso dedicado** fica de fora: ele não
+atende pedido de outra pessoa.
+
+<Aviso tipo="atencao" titulo="Carro na rua hoje não aparece para reservar">
+  Um carro que está fora agora não aparece na lista, mesmo que volte antes da
+  data pedida. Consulte a **Agenda da frota** para ver quando ele fica livre e
+  atenda o pedido depois que ele voltar.
+</Aviso>
+
+O sistema também recusa reservar o mesmo carro para duas pessoas em dias que
+se cruzam: "Este veículo já está reservado para … em …. Escolha outro carro ou
+ajuste a outra reserva."
 
 <Print src="veiculos/agendamentos.png" alt="Tela de agendamentos de veículos para a recepção, com o bloco Reservar para outra pessoa, a fila de solicitações, as reservas aguardando saída, os veículos na rua e as encerradas recentes." legenda="A gestão dos agendamentos pela recepção: reserva para outra pessoa, fila, aguardando saída, veículos na rua e encerradas." />
 
@@ -75,14 +175,15 @@ pessoa.
 
 **Veículos → Agenda da frota** (ou o botão *Agenda da semana*, em
 Agendamentos) mostra a semana inteira, de segunda a domingo: um carro por
-linha, um dia por coluna. Use as setas para ver a semana anterior ou a próxima.
+linha, um dia por coluna. Use as setas para ver a semana anterior ou a próxima,
+e **Esta semana** para voltar. Exige a mesma permissão da recepção.
 
-- **Barra cheia**: o carro está (ou esteve) com aquela pessoa — é o uso
+- **Barra cheia**: o carro está (ou esteve) com aquela pessoa. É o uso
   registrado na saída. Na rua agora, a barra vai até hoje ou até a previsão de
   retorno.
 - **Barra tracejada**: reserva atendida, que ainda não saiu.
 - **Barra vermelha**: na rua com a previsão de retorno vencida.
-- **Fundo vermelho no dia**: dois compromissos no mesmo carro — confira a
+- **Fundo vermelho no dia**: dois compromissos no mesmo carro. Confira a
   reserva.
 
 Embaixo, **Pedidos esperando um carro** lista as solicitações da semana ainda
@@ -92,82 +193,169 @@ dele.
 
 <Aviso tipo="dica" titulo="Qual carro está livre na quinta?">
   É a pergunta que a agenda responde: a coluna do dia sem barra é carro livre.
-  O carro de uso dedicado aparece marcado com o nome do condutor — ele não
+  O carro de uso dedicado aparece marcado com o nome do condutor. Ele não
   atende pedido de outra pessoa.
 </Aviso>
 
-## Registrar saída e devolução (recepção)
+## Registrar a saída (recepção)
 
-Na **página do veículo**, o botão do topo muda conforme a situação — **Registrar
-saída** com o veículo na garagem, **Registrar devolução** com ele fora — e abre a
-tela de registro. As demais áreas do veículo (manutenções, checklist,
-abastecimentos, infrações) também ficam em botões no topo; a página em si
-mostra os avisos (seguro, contrato, checklist, preventivas, veículo fora) e os
-indicadores de uso: km rodado, usos, média por uso, consumo, condutores que mais
-rodaram e que mais ficam com o veículo. O botão **Histórico de uso** abre todas as
-saídas e devoluções do veículo, com filtros por período, condutor e situação. O
-botão **Enviar para manutenção** fica na tela de Manutenções. Quem tem
-**Gestão de veículos** vê, no histórico, um lápis em cada linha para **corrigir um
-lançamento** errado (hodômetro, datas e horários, condutor, sedes, destino): a
-quilometragem rodada e a situação do veículo são recalculadas. Na tela de
-correção, a gestão também pode **excluir** uma movimentação lançada por engano
-(com confirmação digitando EXCLUIR; a solicitação que ela baixou volta a
-*Atendida*).
-
-### Pelo Telegram
-
-O comando **/carros** do bot mostra a frota na hora da consulta: os veículos
-**disponíveis agrupados por sede** (a sede da última devolução, onde o carro
-está) e os **em uso**, com o condutor, desde quando e de onde saiu, o destino e
-a previsão de volta. Os em manutenção aparecem no fim. Precisa da permissão de
-Veículos no painel.
-
-Saídas e devoluções guardam **data e hora** do registro — é o horário mostrado no
-histórico, na página do veículo e em Veículos na rua. As movimentações antigas
-sem horário conhecido aparecem só com a data.
+A saída é registrada pela portaria, na hora em que o carro sai. O condutor não
+registra a própria saída: assim o hodômetro e o horário são os reais.
 
 <PassoAPasso>
-  <Passo titulo="Veículo na garagem → Registrar saída">
-    Escolha o condutor (só aparecem os aptos) ou, em **Vincular a uma
-    solicitação**, escolha a reserva deste veículo ou uma solicitação ainda sem
-    veículo. Ela já traz condutor, destino e previsão e recebe **baixa**, passando
-    a *Veículo retirado*; se não tinha veículo, a saída vale como atendimento.
-    Informe o **hodômetro** e a sede. **Destino** e **previsão de retorno** são
-    facultativos. A tela mostra a **última devolução** do veículo (km, dia e hora,
-    sede e condutor) e já preenche o hodômetro com esse valor: confira no painel e
-    ajuste. Um valor menor que o da última devolução ganha um aviso, mas não
-    impede o registro. A última devolução é a da **última movimentação** do
-    histórico (a ordem é pela saída), mesmo que alguém tenha lançado a devolução
-    com a data errada. Se o veículo tem **apontamentos do checklist** em aberto,
-    a tela os lista no alto: avise o condutor antes de liberar.
+  <Passo titulo="Abra o veículo">
+    Em **Veículos**, clique na placa. Com o carro na garagem, o botão do topo é
+    **Registrar saída**. Pela fila, o atalho de **Aguardando saída** leva à
+    mesma tela.
   </Passo>
-  <Passo titulo="Veículo fora → Registrar devolução">
-    O bloco mostra desde quando o veículo está fora, com quem, o destino, a
-    previsão e o km de saída. Informe o **hodômetro na devolução**, a sede e uma
-    observação (avarias, pendências). O hodômetro não pode ser menor que o da
-    saída: o sistema recusa. A diferença dos hodômetros é a **quilometragem
-    rodada**, a solicitação vinculada passa a concluída e o veículo volta a ficar
-    **Disponível**.
+  <Passo titulo="Confira os avisos do alto">
+    A tela mostra a **Última devolução** (km, dia e hora, sede e condutor). Se o
+    carro tem apontamentos do checklist em aberto, aparece "Este veículo tem N
+    apontamentos em aberto no checklist — avise o condutor antes de liberar."
+  </Passo>
+  <Passo titulo="Vincule a solicitação, se houver">
+    Em **Vincular a uma solicitação**, escolha a reserva deste carro ("Reservado
+    para…") ou um pedido ainda sem veículo ("Solicitado (sem veículo) por…").
+    Ela já preenche condutor, destino e previsão. Para uma saída sem pedido,
+    deixe **Saída avulsa (sem solicitação)**.
+  </Passo>
+  <Passo titulo="Preencha e registre">
+    Confira **Condutor**, **Hodômetro na saída** e **Sede de saída** e clique em
+    **Registrar saída**. A tela volta à página do veículo com "Alterações
+    salvas." e o carro passa a **Em uso**.
   </Passo>
 </PassoAPasso>
 
+| Campo | Obrigatório | Regra |
+|---|---|---|
+| **Vincular a uma solicitação** | Não | Dá baixa no pedido: ele passa a **Veículo retirado**. Um pedido sem veículo vale como atendido por este carro |
+| **Condutor** | Sim | Só aparecem os **aptos** (autorizados e com CNH em dia). Com solicitação vinculada, tem de ser o condutor dela |
+| **Hodômetro na saída** | Sim | Vem preenchido com o **último hodômetro registrado** do carro. Aceita "48.350" ou "48350" |
+| **Sede de saída** | Sim | Vem com a lotação do carro |
+| **Destino** | Não | Vem da solicitação, se houver |
+| **Previsão de retorno** | Não | Sem ela o sistema não avisa o atraso |
+
+<Aviso tipo="atencao" titulo="Km menor que o último registrado">
+  Se o hodômetro digitado for menor que o último registrado do carro, aparece
+  "Menor que o último registrado (… km) — confira o painel." e a caixa
+  **Conferi o painel: o km está certo (hodômetro trocado ou zerado).**. Sem
+  marcar a caixa, o registro é recusado com "O hodômetro da saída (… km) é
+  menor que o último registrado deste carro (… km). Confira o painel; se
+  estiver certo, marque a conferência abaixo do campo.". Quase sempre é um
+  dígito a menos (4.835 em vez de 48.350): corrija o número em vez de marcar.
+</Aviso>
+
+O último hodômetro registrado aparece no alto do formulário, com a origem e o
+dia (por exemplo, "48.350 km · abastecimento em 28/11/2026"). É a leitura
+**mais recente** do carro, venha de onde vier: saída, devolução,
+abastecimento, checklist ou manutenção. Se esse número estiver errado, peça à
+gestão da frota para corrigir o lançamento de onde ele veio.
+
+## Registrar a devolução (recepção)
+
+<PassoAPasso>
+  <Passo titulo="Abra o veículo">
+    Com o carro fora, o botão do topo da página dele é **Registrar
+    devolução**. **Veículos na rua**, em Agendamentos, tem o mesmo atalho.
+  </Passo>
+  <Passo titulo="Confira a saída">
+    A tela mostra desde quando o carro está fora, com quem, o destino, a
+    previsão de retorno e o km com que saiu.
+  </Passo>
+  <Passo titulo="Preencha e registre">
+    Informe **Hodômetro na devolução** e **Sede de devolução** e, se houver,
+    uma **Observação** (avarias, pendências, combustível). Clique em
+    **Registrar devolução**.
+  </Passo>
+</PassoAPasso>
+
+Depois de registrar:
+
+- a **quilometragem rodada** é a diferença entre os dois hodômetros;
+- a solicitação vinculada passa a **Concluída**;
+- o veículo volta a **Disponível**, e a coluna **Onde está** passa a mostrar a
+  sede da devolução.
+
+O hodômetro da devolução não pode ser menor que o da saída: o sistema recusa
+com "O hodômetro da devolução (…) não pode ser menor que o da retirada (…)".
+
 <Aviso tipo="atencao" titulo="Quilometragem fora do normal pede confirmação">
   Se o hodômetro digitado der **mais de 100 km por hora** com o veículo (por
-  exemplo, 500 km em 2 horas), a tela mostra os km, o tempo e a média e pede
-  para **confirmar**. Confira o painel do carro: um dígito a mais costuma ser a
-  causa. Se o valor estiver certo, marque a confirmação e registre — ela fica
-  anotada na observação da devolução, para a gestão conferir depois. Menos de uma
-  hora fora conta como uma hora.
+  exemplo, 500 km em 2 horas), a tela mostra os km, o tempo e a média e exige a
+  caixa de confirmação. Confira o painel do carro: um dígito a mais costuma ser
+  a causa. Se o valor estiver certo, marque e registre. A confirmação fica
+  anotada na observação da devolução, para a gestão conferir depois. Menos de
+  uma hora fora conta como uma hora.
 </Aviso>
 
 <Print src="veiculos/devolucao-km-anormal.png" alt="Tela de registrar devolução de um veículo fora desde 07:16 que saiu com 10.000 km: hodômetro na devolução 10.500, sede e observação, e o aviso Quilometragem fora do normal — 500 km em 2 h com o veículo, média de 250 km/h — com a caixa de confirmação e o botão Registrar devolução." legenda="Km fora do normal: a devolução mostra km, tempo e média e só registra com a confirmação." />
 
-<Aviso tipo="dica" titulo="O condutor não registra a saída">
-  Quem registra é o controle de acesso, na hora em que o veículo passa pela
-  portaria. Assim o hodômetro e o horário refletem a saída real.
+<Print src="veiculos/movimentacao.png" alt="Tela de registrar saída de um veículo na garagem: no alto, o último hodômetro registrado (48.350 km, origem, dia e hora); abaixo, o seletor de solicitação, o condutor, o hodômetro na saída já preenchido com 48.350, a sede, o destino e a previsão de retorno, com o botão Registrar saída." legenda="Registrar saída: a tela mostra o último km registrado e já preenche o hodômetro com ele; condutor, hodômetro e sede são obrigatórios." />
+
+Saídas e devoluções guardam **data e hora** do registro: é o horário mostrado
+no histórico, na página do veículo e em Veículos na rua. As movimentações
+antigas sem horário conhecido aparecem só com a data.
+
+## Corrigir ou excluir uma saída ou devolução (gestão)
+
+Lançamento errado não se refaz pela portaria: a **Gestão de veículos** corrige.
+
+<PassoAPasso>
+  <Passo titulo="Encontre o lançamento">
+    Na página do veículo, clique em **Histórico de uso**. Filtre por **Saída
+    de**, **Saída até**, **Condutor** e **Situação** (**Todas**, **Em aberto
+    (fora)** ou **Encerradas**) e clique em **Filtrar**.
+  </Passo>
+  <Passo titulo="Abra a correção">
+    Clique no lápis (**Corrigir lançamento**) da linha. A tela **Corrigir
+    movimentação** mostra quem registrou a saída e a devolução.
+  </Passo>
+  <Passo titulo="Corrija e salve">
+    Ajuste os campos dos blocos **Saída** e **Devolução** e clique em **Salvar
+    correção**. O histórico reabre com "Movimentação corrigida.".
+  </Passo>
+</PassoAPasso>
+
+| Bloco | Campos | Regras |
+|---|---|---|
+| **Saída** | **Condutor**, **Data da saída** (obrigatória), **Hora da saída**, **Hodômetro na saída**, **Sede de saída**, **Destino**, **Previsão de retorno** | O condutor precisa ter cadastro de condutor. **Sem condutor** é aceito |
+| **Devolução** | **Data da devolução**, **Hora da devolução**, **Hodômetro na devolução**, **Sede de devolução**, **Observação da devolução** | Data e hodômetro da devolução andam juntos: preencha os dois ou nenhum |
+
+A correção recalcula a quilometragem rodada e a situação do veículo. O valor
+antigo não fica guardado.
+
+<Aviso tipo="atencao" titulo="Apagar a devolução reabre a saída">
+  Deixar **Data da devolução** e **Hodômetro na devolução** em branco torna a
+  movimentação **em aberto**: o veículo volta a **Em uso** com aquele
+  condutor. Isso é recusado se o carro já tiver outra saída em aberto.
 </Aviso>
 
-<Print src="veiculos/movimentacao.png" alt="Tela de registrar saída de um veículo na garagem: no alto, a última devolução (48.350 km, dia e hora, sede e condutor); abaixo, o seletor de solicitação, o condutor, o hodômetro na saída já preenchido com 48.350, a sede, o destino e a previsão de retorno, com o botão Registrar saída." legenda="Registrar saída: a tela mostra a última devolução e já preenche o hodômetro com ela; condutor, hodômetro e sede são obrigatórios." />
+### Excluir uma movimentação lançada por engano
+
+No pé da tela de correção, **Excluir movimentação** serve para a saída
+duplicada ou lançada no carro errado.
+
+<PassoAPasso>
+  <Passo titulo="Peça a exclusão">
+    Clique em **Excluir movimentação**. A tela mostra o que vai sumir.
+  </Passo>
+  <Passo titulo="Confirme">
+    Digite **EXCLUIR** no campo **Digite EXCLUIR para confirmar** e clique em
+    **Excluir definitivamente**. **Cancelar** desiste.
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="perigo" titulo="Excluir não tem volta">
+  A saída, a devolução, o hodômetro e a quilometragem somem do histórico. A
+  situação do veículo passa a vir da movimentação anterior. Se a saída tinha
+  dado baixa numa solicitação, ela volta para **Atendida (aguardando
+  retirada)**: cancele-a em Agendamentos se não vale mais. Prefira **Salvar
+  correção** quando só um dado está errado.
+</Aviso>
+
+Movimentações antigas, do sistema anterior, às vezes não podem ser excluídas:
+"Outro registro depende desta movimentação — ela não pode ser excluída.
+Corrija os dados em vez de excluir."
 
 ## Carro que não voltou na previsão
 
@@ -181,49 +369,79 @@ devolução ser registrada:
 - a **recepção** e a gestão da frota recebem a pendência, com quem está com o
   carro e o destino, e o atalho para registrar a devolução.
 
-Saída sem previsão de retorno não gera aviso — por isso vale preenchê-la.
-## Condutores e CNH
+Saída sem previsão de retorno não gera aviso. Por isso vale preenchê-la.
 
-<RequerPermissao>Gestão de veículos</RequerPermissao>
+## Pelo Telegram
 
-Cada condutor tem o registro da **CNH** com a validade. O painel de Veículos
-alerta as CNHs vencidas ou a vencer nos próximos 30 dias — mantenha-as em dia
-para não agendar com um condutor irregular. O cadastro e a autorização estão em
-[Condutores](/painel/ajuda/veiculos/condutores).
+O comando **/carros** do bot mostra a frota na hora da consulta: os veículos
+**disponíveis agrupados por sede** (a sede da última devolução, onde o carro
+está) e os **em uso**, com o condutor, desde quando e de onde saiu, o destino e
+a previsão de volta. Os em manutenção aparecem no fim. Funciona para quem tem,
+no painel, **Veículos**, **Gestão de veículos** ou **Condutores**.
 
-## Abastecimentos
+## Mensagens que a tela mostra
 
-Os abastecimentos têm área própria, com leitura do relatório pela IA, planilha,
-lançamento manual e cupom pelo Telegram. Veja
-[Abastecimentos](/painel/ajuda/veiculos/abastecimentos).
+| Mensagem | O que fazer |
+|---|---|
+| "Você não tem cadastro de condutor — procure a gestão da frota." | Leve a CNH à gestão da frota, que cadastra e autoriza |
+| "Seu cadastro de condutor não está autorizado a dirigir." | Peça à gestão que clique em **Autorizar** |
+| "Sua CNH está vencida — atualize o cadastro para solicitar." | Leve a CNH renovada à gestão da frota |
+| "A data de retirada não pode estar no passado." | Escolha hoje ou uma data futura |
+| "O retorno previsto não pode ser antes da retirada." | Corrija as datas |
+| "Solicitação não encontrada ou já em andamento." | Ela já foi retirada, concluída, cancelada, negada ou expirou. Recarregue a página |
+| "Este veículo está inativo." / "Este veículo está em manutenção." | Escolha outro carro, ou peça à gestão que libere este |
+| "Este veículo está fora: registre a devolução antes de uma nova saída." | Registre a devolução primeiro |
+| "O condutor não está autorizado a dirigir." / "A CNH do condutor está vencida." | Escolha outro condutor ou regularize o cadastro em Condutores |
+| "O condutor é diferente do da solicitação escolhida. …" | Escolha a solicitação certa ou deixe **Saída avulsa** |
+| "A solicitação escolhida não está mais aberta. Recarregue a página." | Alguém a cancelou ou já registrou a saída. Recarregue |
+| "Este carro é de uso dedicado (…) — não sai com outro condutor." | O carro dedicado só sai com o condutor do contrato |
+| "Esta movimentação já foi devolvida." | Outra pessoa já registrou a devolução. Recarregue |
+| "O veículo já tem outra movimentação em aberto — não dá para reabrir esta." | Feche a outra saída antes de apagar esta devolução |
 
 ## Erros comuns
 
 - **"Não vejo o botão Solicitar veículo no painel inicial."** Você não tem
-  cadastro de condutor — peça à gestão da frota em Condutores.
+  cadastro de condutor. Peça à gestão da frota em Condutores.
+- **"O botão Solicitar veículo de dentro de Veículos não abre o formulário."**
+  Ele leva ao painel inicial, ao quadro das suas solicitações. Use o botão
+  **Solicitar veículo** do topo do painel inicial.
 - **"O quadro Minhas solicitações sumiu."** Ele só aparece com solicitação em
   aberto. A solicitação encerrada não volta ao painel.
+- **"Minha solicitação sumiu da fila."** Se a data passou sem retirada, ela
+  virou **Expirada** e está em **Encerradas recentes**. Faça uma nova.
 - **"O veículo aparece Em uso e não consigo registrar a saída."** Ele está com
-  movimentação aberta — a recepção registra a **devolução** na página do veículo
-  para liberá-lo.
-- **"A quilometragem rodada saiu errada."** Confira os hodômetros de **saída**
-  e **devolução**; a rodagem é a diferença entre eles.
+  saída aberta. A recepção registra a **devolução** na página do veículo.
 - **"A saída veio com o km errado."** O km sugerido é o da devolução da última
   movimentação. Se ela foi digitada errado, a gestão da frota a corrige no
-  **Histórico de uso** — isso também acerta o hodômetro mostrado na página do
-  veículo.
-- **"O hodômetro da devolução foi recusado."** Ele é menor que o da saída. Confira
-  o painel do carro; se a saída é que foi digitada errado, a gestão a corrige no
-  **Histórico de uso** antes da devolução.
+  **Histórico de uso**.
+- **"O hodômetro da devolução foi recusado."** Ele é menor que o da saída.
+  Confira o painel do carro; se a saída é que foi digitada errado, a gestão a
+  corrige no **Histórico de uso** antes da devolução.
 - **"Não deixa escolher um condutor."** Só aparecem os **aptos**: autorizados e
   sem a CNH vencida. Confira em Condutores.
-- **"O veículo não aparece para reservar."** Ele está fora, inativo, em
+- **"O veículo não aparece para reservar."** Ele está fora agora, inativo, em
   manutenção ou é de uso dedicado.
-- **"A tela não oferece o registro de saída."** Veículo inativo ou em manutenção
-  não sai da garagem até a gestão liberar.
+- **"A tela não oferece o registro de saída."** Veículo inativo ("Veículo
+  inativo — não sai da garagem.") ou em manutenção ("Veículo em manutenção —
+  não sai da garagem até a gestão liberar.").
 
 <VejaTambem
   links={[
+    {
+      titulo: "Condutores",
+      href: "/painel/ajuda/veiculos/condutores",
+      descricao: "Cadastro, CNH e autorização de quem dirige",
+    },
+    {
+      titulo: "Checklist da frota",
+      href: "/painel/ajuda/veiculos/checklist",
+      descricao: "Os apontamentos que a portaria vê na saída",
+    },
+    {
+      titulo: "Abastecimentos",
+      href: "/painel/ajuda/veiculos/abastecimentos",
+      descricao: "Relatório lido pela IA, planilha e cupom pelo Telegram",
+    },
     {
       titulo: "Infrações",
       href: "/painel/ajuda/veiculos/infracoes",

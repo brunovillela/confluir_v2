@@ -29,18 +29,51 @@ anexado, o link **contrato** abre o arquivo.
 
 ## Cadastrar e editar
 
-O botão **Novo convênio** pede o **Conveniador** (obrigatório: a empresa que dá o
-desconto, escolhida entre as empresas cadastradas), a categoria, o **Término da
-vigência**, o resumo e as vantagens. Criado o convênio, a mesma tela ganha dois
-blocos:
+<PassoAPasso>
+  <Passo titulo="Crie o convênio">
+    Clique em **Novo convênio** e preencha os campos da tabela abaixo. A caixa
+    **Ativo (aparece no portal enquanto vigente)** já vem marcada. Clique em
+    **Criar convênio**.
+  </Passo>
+  <Passo titulo="Cadastre as unidades">
+    Na tela do convênio, no bloco **Unidades de atendimento**, preencha **Nome da
+    unidade *** (Loja Centro, Matriz, Atendimento online…), **Site**,
+    **Telefones** e **E-mails** (um por linha), o endereço (**CEP**, **Logradouro**,
+    **Número**, **Compl.**, **Bairro**, **Cidade**, **UF**) e as chaves **Atende no
+    balcão** e **Atende online**. Clique em **Adicionar unidade**. Repita para cada
+    unidade.
+  </Passo>
+  <Passo titulo="Anexe os arquivos">
+    No bloco **Arquivos**, envie o **Contrato ou regulamento** (PDF, JPG ou PNG;
+    vira o link "Regras do convênio" no portal) e a **Foto principal** (JPG, PNG ou
+    WebP), até 10 MB cada.
+  </Passo>
+  <Passo titulo="Confira no portal">
+    Com **Ativo** marcado e o término no futuro (ou em branco), o convênio já aparece
+    para os filiados.
+  </Passo>
+</PassoAPasso>
 
-- **Unidades de atendimento** — cada unidade tem nome (obrigatório), endereço,
-  telefones e e-mails (um por linha), site e as chaves **Atende no balcão** e
-  **Atende online**. É o que o filiado vê para saber aonde ir.
-- **Arquivos** — o **Contrato ou regulamento** em PDF, JPG ou PNG (vira o link
-  "Regras do convênio" no portal) e a **Foto principal** em JPG, PNG ou WebP.
+| Campo | O que preencher |
+|---|---|
+| **Conveniador *** | A empresa que dá o desconto, escolhida entre as empresas cadastradas |
+| **Categoria** | Ótica, saúde, cursos… (as do botão **Categorias**) |
+| **Término da vigência** | Até quando vale; vazio quer dizer sem prazo |
+| **Resumo** | Uma frase sobre o convênio (ex.: desconto em armações, lentes e exames de vista) |
+| **Vantagens** | Os descontos e condições, em texto livre |
+| **Ativo (aparece no portal enquanto vigente)** | Desmarque para tirar do portal |
 
-Para editar, abra o convênio (clique no conveniador na lista ou no lápis da linha) e use **Editar** no quadro Dados do convênio.
+Para editar, abra o convênio (clique no conveniador na lista ou no lápis da linha),
+use **Editar** no quadro Dados do convênio e **Salvar alterações**. Numa unidade,
+o lápis abre a edição (**Salvar unidade**) e a lixeira pergunta "Excluir a unidade
+…?". Num arquivo, a lixeira (Remover arquivo) pergunta "Remover contrato ou regulamento?" (ou a
+foto).
+
+### Excluir um convênio
+
+No fim da tela do convênio, **Excluir este convênio** abre a confirmação **Excluir
+o convênio com …?**, que lembra que o melhor é desmarcar Ativo. **Excluir mesmo
+assim** apaga o convênio com as unidades e os arquivos.
 
 <Print src="filiados/convenio-editar.png" alt="Tela de um convênio: o quadro Dados do convênio com conveniador, categoria, término, situação, resumo e vantagens e o botão Editar; abaixo, as unidades de atendimento com endereço e telefone e os campos de contrato e foto." legenda="Um convênio aberto: dados, unidades de atendimento e arquivos numa tela só." />
 
@@ -49,8 +82,10 @@ Para editar, abra o convênio (clique no conveniador na lista ou no lápis da li
   Excluir leva junto as unidades e os arquivos — é para cadastro errado.
 </Aviso>
 
-**Categorias** são geridas no botão de mesmo nome: renomear vale para todos
-os convênios da categoria, e só se exclui categoria vazia. A empresa
+**Categorias** são geridas no botão de mesmo nome: digite o nome e clique em
+**Criar**; para renomear, troque o nome e clique em **Salvar** (vale para todos os
+convênios da categoria); a lixeira só exclui categoria vazia ("Há N convênio(s)
+nesta categoria. Mova-os antes de excluir."). A empresa
 escolhida como conveniadora fica marcada como tal no cadastro de empresas.
 
 ## De onde vieram
@@ -69,6 +104,8 @@ sistema antigo: a tela avisa, e basta baixar e reenviar o arquivo.
   convênio. A empresa precisa estar no cadastro de empresas.
 - **"Dê um nome à unidade."** Toda unidade precisa de um nome, como Loja Centro,
   Matriz ou Atendimento online.
+- **"Data de término inválida."** Use a data completa no campo.
+- **"O arquivo deve ter no máximo 10 MB."** Reduza o PDF ou a foto.
 - **Não consigo editar.** Sua permissão é só de consulta. Editar exige **Convênios**
   ou **Gestão da filiação**.
 

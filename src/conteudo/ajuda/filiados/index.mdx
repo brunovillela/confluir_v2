@@ -7,27 +7,20 @@ termos legais que o associado aceita.
 
 ## As áreas do módulo
 
+O painel de Filiados (menu lateral → **Filiados**) abre com a **Busca rápida**, os
+cartões das áreas, os indicadores e os gráficos. Cada cartão leva a uma área:
+
 <PassoAPasso>
   <Passo titulo="Todos os filiados">
-    A lista de associados, com busca por nome, CPF ou matrícula (sindical ou na
-    fonte), filtros por condição, fonte pagadora e grupo, os botões **Ativas**,
-    **Excluídas** e **Todas**, e exportação em **XLSX** ou **CSV**. Cada linha abre
-    o [perfil completo](/painel/ajuda/filiados/perfil).
+    A lista de associados, com busca, filtros e exportação. Ver
+    [A lista de filiados](#lista), abaixo. Cada linha abre o
+    [perfil completo](/painel/ajuda/filiados/perfil).
   </Passo>
   <Passo titulo="Nova filiação">
     O botão no alto da tela. Cadastro de um filiado pela secretaria, com dois modos
-    no topo:
-    **Inclusão individual** (formulário) e **Inclusão em massa** (planilha —
-    ver [Importar](/painel/ajuda/filiados/importar)). A **matrícula sindical** é
-    a próxima livre, automática: a **menor** que estiver vaga (de um cadastro
-    unido, por exemplo), para a numeração seguir sem buracos. Só preencha para
-    manter um número já usado no papel. CPF ou matrícula que já estão em outro cadastro são recusados, e
-    mesmo nome com a mesma data de nascimento pede confirmação — é assim que se
-    evita cadastrar de novo quem volta a se filiar. A **condição** já vem como
-    Ativo: troque se o processo ainda está em andamento. O formulário pede também
-    a **forma de recebimento** e o primeiro vínculo com a **fonte pagadora** —
-    obrigatório quando a regra da entidade diz que a filiação depende de fonte
-    (Institucional → Organização → Regras de filiação).
+    no topo: **Inclusão individual** (formulário — ver
+    [Cadastrar um filiado](#nova-filiacao), abaixo) e **Inclusão em massa**
+    (planilha — ver [Importar](/painel/ajuda/filiados/importar)).
     <RequerPermissao>Gestão da filiação</RequerPermissao>
   </Passo>
   <Passo titulo="Acompanhamento">
@@ -56,15 +49,18 @@ termos legais que o associado aceita.
     envio** mostra, empresa por empresa e mês a mês, quem mandou a relação de
     descontos e depositou, e as inclusões e exclusões a comunicar ao RH. Ver
     [Controle de envio](/painel/ajuda/filiados/controle-envio).
+    <RequerPermissao>Receitas e contribuições ou Gestão da filiação</RequerPermissao>
   </Passo>
   <Passo titulo="Prontuários">
     A linha do tempo de cada associado — atendimentos, homologações, mudanças de
-    etapa e apontamentos manuais.
+    etapa e apontamentos manuais. Ver
+    [Prontuários](/painel/ajuda/filiados/prontuarios).
   </Passo>
   <Passo titulo="Configurações de filiação">
     Carência por direito, regra de inadimplência e os termos legais (LGPD e
     desconto, versionados). Ver
     [Configurações de filiação](/painel/ajuda/filiados/direitos).
+    <RequerPermissao>Gestão da filiação</RequerPermissao>
   </Passo>
   <Passo titulo="Área do associado">
     O que o associado vê no portal: cada parte habilitada, suspensa ou
@@ -83,6 +79,7 @@ termos legais que o associado aceita.
   <Passo titulo="Inadimplentes">
     Quem está na condição definida pelas regras da entidade. Ver
     [Configurações de filiação](/painel/ajuda/filiados/direitos).
+    <RequerPermissao>Gestão da filiação</RequerPermissao>
   </Passo>
   <Passo titulo="Convênios">
     Os descontos e serviços negociados para o filiado, com as unidades de
@@ -91,6 +88,7 @@ termos legais que o associado aceita.
   <Passo titulo="Reembolsos">
     Valores devolvidos ao filiado, com a ordem de pagamento. Ver
     [Reembolsos a filiados](/painel/ajuda/filiados/reembolsos).
+    <RequerPermissao>Reembolsos ou Gestão da filiação</RequerPermissao>
   </Passo>
   <Passo titulo="Relatórios">
     Em carência, plenos, inadimplentes e o personalizado. Ver
@@ -101,6 +99,158 @@ termos legais que o associado aceita.
 
 <Print src="filiados/lista.png" alt="Tela inicial do módulo Filiados com a busca rápida, os cartões das áreas, os indicadores, o medidor de saúde dos cadastros em 54,5% (Regular) com o link para cadastros pendentes, a engrenagem que abre a configuração, a contagem de pendências e apontamentos e o aviso de 1 possível duplicidade para conferir, os gráficos de sexo, regime, condição na fonte, filiações × desfiliações, fonte pagadora e condição de filiação, e os aniversariantes no fim." legenda="O painel de Filiados: busca rápida, áreas, indicadores, o medidor de saúde dos cadastros (com o aviso de possíveis duplicidades) e os gráficos; os aniversariantes ficam no fim." />
 
+## A busca rápida
+
+O campo **Busca rápida: nome, CPF ou matrícula (sindical ou na fonte)**, no alto
+do painel, sugere cadastros a partir da terceira letra. Cada sugestão mostra o
+CPF, a matrícula sindical e a condição; quando o que casou foi outra coisa, ela
+diz: "na fonte …" (a matrícula na empresa) ou "antiga …" (uma matrícula sindical
+que a pessoa já teve). Clique na sugestão para abrir a ficha. Para ver todos os
+resultados na lista completa, tecle **Enter** ou clique em **Ver todos os
+resultados para "…"**.
+
+<Aviso tipo="dica" titulo="Busca sem acento">
+  A busca por nome ignora acentos e maiúsculas — procurar por "jose" encontra
+  "José". CPF e matrícula podem ser digitados com ou sem pontuação. Na busca
+  rápida do painel, quem tem a matrícula sindical ou o CPF <strong>exatamente
+  igual</strong> ao termo vem primeiro — "850" traz a matrícula 850 antes de
+  8504, 8505 e dos CPFs que começam com 850.
+</Aviso>
+
+<span id="lista" className="block scroll-mt-20" />
+
+## A lista de filiados
+
+**Onde fica:** Filiados → **Todos os filiados**. A tabela mostra **Nome**, **CPF**,
+**Matrícula**, **Lotação**, **Condição** e **Cadastro** (data em que o registro foi
+criado), 50 por página, com **Anterior** e **Próxima** no rodapé e a contagem
+"Exibindo 1–50 de N".
+
+<PassoAPasso>
+  <Passo titulo="Busque">
+    No campo **Nome, CPF ou matrícula (sindical ou na fonte)**, digite o termo.
+  </Passo>
+  <Passo titulo="Filtre">
+    Escolha a condição, a fonte pagadora e, se a entidade usa grupos
+    empresariais, o grupo. Clique em **Buscar** para aplicar busca e filtros juntos.
+  </Passo>
+  <Passo titulo="Ordene">
+    Clique no título **Nome**, **Matrícula** ou **Cadastro** para ordenar; clique de
+    novo para inverter.
+  </Passo>
+  <Passo titulo="Abra ou exporte">
+    Clique no nome para abrir a ficha, ou exporte o que está filtrado em **Exportar
+    XLSX** ou **CSV**.
+  </Passo>
+</PassoAPasso>
+
+| Filtro | Valores |
+|---|---|
+| Condição | **Todas as condições**, cada condição da lista, **Sem condição** (cadastro sem condição gravada) e, no grupo **Grupos**, **Filiação em andamento** (Filiação aguarda fonte e Filiação não informada à fonte) e **Desfiliação em andamento** (as duas etapas da desfiliação) |
+| Fonte pagadora | **Todas as fontes pagadoras** ou uma fonte |
+| Grupo empresarial | **Todos os grupos** ou um grupo (todas as fontes dele) |
+| Situação (botões) | **Ativas**, **Excluídas**, **Todas** |
+
+<Aviso tipo="atencao" titulo="Ativas não quer dizer condição Ativo">
+  Os botões **Ativas**, **Excluídas** e **Todas** falam do <strong>cadastro</strong>:
+  **Excluídas** são os cadastros excluídos (em geral, incorporados a outro numa
+  mesclagem). **Ativas**, o padrão, mostra todos os não excluídos, inclusive
+  Inativo, Falecido e quem está em processo. Para ver só quem está filiado e em dia,
+  escolha a condição **Ativo**.
+</Aviso>
+
+Com uma fonte escolhida, o título ganha um link para a ficha do empregador (ou do
+grupo). Quando a lista chega filtrada por sexo, pelo gráfico do painel, o filtro
+aparece no texto abaixo do título.
+
+### Exportar
+
+**Exportar XLSX** baixa uma planilha do Excel; **CSV** baixa um arquivo separado
+por ponto e vírgula. Os dois levam exatamente o que está filtrado na tela (todas
+as páginas) e as colunas Nome, CPF, Matrícula, Lotação, Condição, Situação (Ativa
+ou Excluída) e Cadastro. E-mail, telefone e fonte não saem aqui: para isso, use o
+[relatório personalizado](/painel/ajuda/filiados/relatorios). Cada exportação fica
+registrada no livro de exportações da entidade.
+
+<span id="nova-filiacao" className="block scroll-mt-20" />
+
+## Cadastrar um filiado (Nova filiação)
+
+Use para quem se filia pela secretaria, com a ficha em papel. Quem se filia pelo
+site entra por [Fichas de filiação](/painel/ajuda/filiados/solicitacoes), e não
+precisa ser cadastrado aqui.
+
+<RequerPermissao>Gestão da filiação</RequerPermissao>
+
+<PassoAPasso>
+  <Passo titulo="Abra o formulário">
+    No painel de Filiados, clique em **Nova filiação**. A aba **Inclusão
+    individual** já vem escolhida.
+  </Passo>
+  <Passo titulo="Confira se a pessoa já existe">
+    Digite o **CPF** e saia do campo. Se ele já está na base, aparece logo abaixo
+    "Já existe um registro de filiação com este CPF (nome)". Nesse caso, não
+    cadastre de novo: abra a ficha existente pela busca e use **Adicionar
+    vínculo** (ou avance a etapa, se a pessoa está voltando).
+  </Passo>
+  <Passo titulo="Preencha a Identificação">
+    Nome, CPF, sexo, nascimento, condição, forma de recebimento, e-mail e telefone
+    (ver a tabela abaixo).
+  </Passo>
+  <Passo titulo="Preencha o Vínculo com fonte pagadora">
+    A empresa ou o fundo de pensão que vai descontar, com cargo, matrícula na
+    fonte, lotação, admissão e data de filiação. É opcional, a não ser quando a
+    regra da entidade diz que a filiação depende de fonte: aí o cartão avisa
+    "Obrigatório pela regra da entidade" e a fonte ganha asterisco.
+  </Passo>
+  <Passo titulo="Registre">
+    Clique em **Registrar filiação**. Dando certo, abre a ficha da pessoa, com
+    "Cadastro atualizado com sucesso.".
+  </Passo>
+  <Passo titulo="Complete o vínculo">
+    O vínculo criado aqui não tem condição na fonte, regime nem ficha anexada, e
+    por isso já aparece com o triângulo de pendência. Na ficha, clique no lápis do
+    vínculo, complete os campos, use **Baixar ficha preenchida** para colher a
+    assinatura e anexe o documento. Ver
+    [Perfil do filiado](/painel/ajuda/filiados/perfil).
+  </Passo>
+</PassoAPasso>
+
+| Campo | O que preencher |
+|---|---|
+| **Nome completo** \* | O nome de registro |
+| **CPF** \* | Com ou sem pontuação. É a identidade: não pode repetir |
+| **Matrícula sindical** | Deixe em branco: o sistema dá a menor matrícula vaga (o número aparece no campo, "Automática: N"). Só preencha para manter um número já usado no papel |
+| **Sexo** | Não informado, Masculino, Feminino ou Outro |
+| **Data de nascimento** | Serve também para achar cadastros repetidos |
+| **Condição da filiação** | Vem **Ativo**. Se a pessoa ainda não está sendo descontada, escolha a etapa em que está (por exemplo, **Aguarda ficha assinada**) |
+| **Forma de recebimento** | Não informado, Consignado (desconto em folha), Pix ou Boleto |
+| **Email**, **Telefone** | O e-mail precisa ter formato válido |
+| **Fonte pagadora** | A empresa ou o fundo de pensão. Só aparecem as fontes ativas |
+| **Cargo**, **Matrícula na fonte**, **Lotação** | Da empresa |
+| **Admissão na fonte**, **Data de filiação** | Datas do vínculo |
+
+### Cadastros parecidos
+
+Se já existe um cadastro com o **mesmo nome e a mesma data de nascimento**, o
+formulário não grava e mostra "Já existe cadastro com o mesmo nome e a mesma data
+de nascimento. Se for a mesma pessoa, abra o cadastro existente e adicione o
+vínculo por lá; se for outra pessoa, confirme abaixo." Acima do formulário aparece
+o cartão **Cadastros parecidos**, com o nome, a matrícula e a condição de cada um.
+
+- Clique no nome para abrir o cadastro parecido numa aba nova e comparar.
+- **É a mesma pessoa:** feche o formulário, abra o cadastro existente e use
+  **Adicionar vínculo**.
+- **É outra pessoa:** marque **Conferi: é outra pessoa, pode registrar.** e clique
+  de novo em **Registrar filiação**.
+
+<Aviso tipo="atencao" titulo="Cadastrar de novo quem volta a se filiar cria duplicidade">
+  É assim que nasce o segundo cadastro da mesma pessoa, com outra matrícula. Antes
+  de marcar a caixa, compare CPF, nascimento, contato e vínculos na ficha parecida. Se
+  já duplicou, junte os dois em
+  [Possíveis duplicidades](/painel/ajuda/filiados/duplicidades).
+</Aviso>
+
 ## A situação (condição) da filiação
 
 A **condição** é o dado central do módulo: ela controla o acesso do associado ao
@@ -108,14 +258,24 @@ portal e o direito a voto em assembleias, e define em que etapa do processo o
 cadastro está. Aparece como um selo colorido na lista e no topo do perfil. Os
 valores:
 
-- **Ativo** / **Inativo** — filiado em dia / desfiliado (objetivos finais).
-- **Aguarda ficha assinada**, **Filiação não informada à fonte**, **Filiação
-  aguarda fonte** — filiação **em andamento**.
-- **Em processo de filiação coletiva** — no prazo de desistência de uma filiação
-  coletiva.
-- **Desfiliação não informada à fonte**, **Desfiliação aguarda fonte** —
-  desfiliação **em andamento**.
-- **Falecido**, **Excluído(a) do quadro associativo** — situações especiais.
+| Condição | Quer dizer |
+|---|---|
+| **Ativo** | Filiado em dia: portal completo, voto e cobrança |
+| **Inativo** | Desfiliado |
+| **Aguarda ficha assinada** | Filiação em andamento: falta a ficha assinada |
+| **Filiação não informada à fonte** | Filiação em andamento: a ficha chegou, falta avisar a empresa |
+| **Filiação aguarda fonte** | Filiação em andamento: a empresa foi avisada, falta começar o desconto |
+| **Em processo de filiação coletiva** | No prazo de desistência de uma filiação coletiva |
+| **Desfiliação não informada à fonte** | Desfiliação em andamento: falta avisar a empresa |
+| **Desfiliação aguarda fonte** | Desfiliação em andamento: falta parar o desconto |
+| **Falecido** | Situação especial |
+| **Excluído(a) do quadro associativo** | Situação especial |
+
+A condição muda pelo **Avançar etapa** (ver
+[Acompanhamento](/painel/ajuda/filiados/acompanhamento)), pela conferência da
+remessa (ver [Receitas](/painel/ajuda/filiados/receitas)), pela aprovação da ficha
+online e, para acerto, em Editar cadastro (ver
+[Perfil do filiado](/painel/ajuda/filiados/perfil)).
 
 <Aviso tipo="dica" titulo="Os cartões do topo são atalhos">
   Os indicadores <strong>Trabalhadores registrados</strong>, <strong>Filiações
@@ -134,14 +294,6 @@ você") sem risco de alterar nada: as ações de escrita usam a sessão real, en
 a gestão apenas visualiza. O cadastro precisa de CPF válido: é por ele que o portal
 acha a pessoa.
 
-<Aviso tipo="dica" titulo="Busca sem acento">
-  A busca por nome ignora acentos e maiúsculas — procurar por "jose" encontra
-  "José". CPF e matrícula podem ser digitados com ou sem pontuação. Na busca
-  rápida do painel, quem tem a matrícula sindical ou o CPF <strong>exatamente
-  igual</strong> ao termo vem primeiro — "850" traz a matrícula 850 antes de
-  8504, 8505 e dos CPFs que começam com 850.
-</Aviso>
-
 ## Os gráficos do painel
 
 Abaixo dos cartões e dos indicadores, o painel mostra o quadro de filiados
@@ -150,32 +302,19 @@ ativos em gráficos, todos na paleta da entidade:
 - **Divisão por sexo** — duas rosquinhas: preenchimento do campo sexo e, entre
   os que têm sexo informado, a divisão entre masculino, feminino e outro. Cada
   fatia da legenda abre a lista filtrada.
-- **Filiados por fonte pagadora** — as dez maiores fontes.
+- **Filiados por fonte pagadora** — as dez maiores fontes. Clique numa barra para
+  abrir a lista dos filiados Ativos daquela fonte.
 - **Regime de trabalho** e **Condição na fonte pagadora** — sobre os vínculos
   em aberto dos filiados ativos.
 - **Filiações × desfiliações** — quantos vínculos foram filiados e desfiliados
   no período (nesta semana, neste mês ou neste ano), com o saldo. Conta pela
   data de filiação e de desfiliação gravada no vínculo, o que deixa de fora um
   acerto lançado com data antiga.
-- **Registros por condição de filiação** — todos os cadastros, por condição.
+- **Registros por condição de filiação** — todos os cadastros, por condição. Cada
+  barra abre a lista filtrada por aquela condição.
 
-Os **aniversariantes de hoje** ficam no fim da página, depois dos gráficos.
-
-## Erros comuns
-
-- **"O associado não consegue entrar no portal / votar."** Confira a
-  **condição** — só quem está Ativo tem acesso pleno. Veja em que etapa está pelo
-  [Acompanhamento](/painel/ajuda/filiados/acompanhamento).
-- **"Achei a mesma pessoa duas vezes na lista."** Um mesmo CPF pode ter mais de
-  um registro (troca de empregador, por exemplo). O
-  [perfil](/painel/ajuda/filiados/perfil) agrega e mostra os "outros registros
-  deste CPF".
-- **"A exportação veio incompleta."** O XLSX e o CSV respeitam os **filtros
-  aplicados** — limpe os filtros para exportar a base inteira.
-- **"Cliquei num cartão e caí em sem acesso."** Alguns cartões aparecem para toda a
-  equipe do módulo, mas a tela pede outra permissão: Configurações de filiação e
-  Inadimplentes pedem Gestão da filiação; Cobranças Pix pede Receitas e
-  contribuições ou Gestão; Convênios pede Convênios, Consulta de convênios ou Gestão.
+Os **aniversariantes de hoje** ficam no fim da página, depois dos gráficos. O
+nome abre a ficha; quando são muitos, a lista termina em "e mais …".
 
 ## Carência, inadimplência e documentos
 
@@ -199,6 +338,39 @@ Três áreas que nasceram do dia a dia da secretaria:
   filtros e colunas à escolha, exportação e impressão. Ver
   [Relatórios](/painel/ajuda/filiados/relatorios).
 
+## Erros comuns
+
+- **"O associado não consegue entrar no portal / votar."** Confira a
+  **condição** — só quem está Ativo tem acesso pleno. Veja em que etapa está pelo
+  [Acompanhamento](/painel/ajuda/filiados/acompanhamento).
+- **"Achei a mesma pessoa duas vezes na lista."** Um mesmo CPF pode ter mais de
+  um registro (troca de empregador, por exemplo). O
+  [perfil](/painel/ajuda/filiados/perfil) agrega e mostra os "outros registros
+  deste CPF"; junte-os em [Possíveis duplicidades](/painel/ajuda/filiados/duplicidades).
+- **"A exportação veio incompleta."** O XLSX e o CSV respeitam os **filtros
+  aplicados** — limpe os filtros para exportar a base inteira.
+- **"Filtrei por Ativas e veio gente desfiliada."** Ativas quer dizer cadastro não
+  excluído. Use a condição **Ativo**.
+- **"Cliquei num cartão e caí em sem acesso."** Alguns cartões aparecem para toda a
+  equipe do módulo, mas a tela pede outra permissão: Configurações de filiação e
+  Inadimplentes pedem Gestão da filiação; Receitas pede Receitas e contribuições ou
+  Gestão; Cobranças Pix pede Receitas e contribuições ou Gestão; Convênios pede
+  Convênios, Consulta de convênios ou Gestão; Atendimentos pede a permissão
+  Filiados (ou a da equipe de atendimento).
+- **"Informe o CPF." / "CPF … inválido — confira os dígitos."** Na Nova
+  filiação o CPF é obrigatório e precisa ser válido. Sem o CPF certo, não cadastre:
+  confirme com a pessoa.
+- **"O CPF … já está no cadastro de …"** A pessoa já existe. Abra esse cadastro e
+  adicione o vínculo por lá; se o CPF de um dos dois estiver errado, corrija-o no
+  cartão CPF e matrícula sindical.
+- **"A matrícula sindical … já é de …"** Deixe o campo em branco para usar a
+  próxima livre.
+- **"Pela regra da entidade, a filiação depende de uma fonte pagadora — escolha a
+  fonte do vínculo."** Escolha a fonte no cartão Vínculo com fonte pagadora.
+- **"Cadastro criado, mas o vínculo falhou: … Adicione o vínculo pelo perfil."** O
+  cadastro já existe: **não** envie o formulário de novo (o CPF seria recusado).
+  Abra a pessoa pela busca e use **Adicionar vínculo**.
+
 <VejaTambem
   links={[
     {
@@ -217,9 +389,9 @@ Três áreas que nasceram do dia a dia da secretaria:
       descricao: "A ficha pública e a aprovação",
     },
     {
-      titulo: "Termos legais",
-      href: "/painel/ajuda/filiados/termos",
-      descricao: "LGPD e autorização de desconto",
+      titulo: "Importar filiados",
+      href: "/painel/ajuda/filiados/importar",
+      descricao: "Inclusão em massa por planilha",
     },
   ]}
 />

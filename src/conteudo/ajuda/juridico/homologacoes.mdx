@@ -1,74 +1,171 @@
 As **homologações** registram as rescisões de contrato de trabalho homologadas
-pelo sindicato, de **filiado** ou de **não-filiado**.
+pelo sindicato, de **filiado** ou de **não-filiado**, com o parecer jurídico em
+PDF.
 
 <RequerPermissao>Jurídico geral</RequerPermissao>, <RequerPermissao>Gestão jurídica</RequerPermissao> ou <RequerPermissao>Homologações</RequerPermissao>
 
-## O que cada homologação guarda
+## Onde fica
 
-Data da homologação, data da demissão, **motivo** da rescisão, **empregador**
-(fonte pagadora), observações e, quando há, o **parecer** em PDF. O trabalhador
-pode ser um **filiado** (ligado ao cadastro) ou um **não-filiado** (nome e CPF
-informados no próprio registro).
+**Jurídico → Homologações** (cartão **Homologações** ou botão **Ver
+homologações**, no alto da página do módulo). Os indicadores e o quadro
+**Homologações por motivo** da página do módulo também abrem esta lista, já
+filtrada.
 
 ## Registrar uma homologação
 
-Em **Jurídico → Homologações**, abra **Nova homologação**.
-
 <PassoAPasso>
-  <Passo titulo="Datas">
-    **Data da homologação** (obrigatória) e **Data da demissão** (opcional).
+  <Passo titulo="Abra o formulário">
+    Na lista, clique em **Nova homologação** (o bloco abre logo abaixo do
+    título).
   </Passo>
-  <Passo titulo="Motivo e empregador">
-    **Motivo da rescisão**: A pedido do empregado, Despedida sem justa causa,
-    Acordo empregado e empregador, Extinção antecipada de contrato por prazo
-    determinado ou Extinção de contrato por prazo determinado. **Empregador**: a
-    fonte pagadora. Os dois podem ficar como *Não informado*.
+  <Passo titulo="Preencha as datas">
+    **Data da homologação** é obrigatória. **Data da demissão** é opcional.
+    Use o calendário do campo ou digite a data completa.
   </Passo>
-  <Passo titulo="Trabalhador">
-    Escolha **Filiado** e busque o cadastro: nome e CPF vêm dele. Ou escolha
-    **Não-filiado** e informe o **Nome** (obrigatório) e o **CPF** (opcional, mas
-    conferido quando preenchido).
+  <Passo titulo="Escolha o motivo e o empregador">
+    Em **Motivo da rescisão** e **Empregador**, escolha na lista. Os dois podem
+    ficar em **Não informado** quando você não tiver o dado.
   </Passo>
-  <Passo titulo="Observações e parecer">
-    Anote pendências do acerto rescisório, se houver, e anexe o **Parecer
-    jurídico (PDF)**. Depois clique em **Salvar homologação**.
+  <Passo titulo="Identifique o trabalhador">
+    No quadro **Trabalhador**, marque **Filiado** e busque o cadastro (pelo
+    menos três letras ou números do nome, CPF ou matrícula). Nome e CPF vêm da
+    ficha. Para quem não é filiado, marque **Não-filiado** e preencha **Nome**
+    (obrigatório) e **CPF** (opcional, só números).
+  </Passo>
+  <Passo titulo="Anote e anexe o parecer">
+    Use **Observações** para pendências do acerto rescisório. Em **Parecer
+    jurídico (PDF)**, escolha o arquivo. Clique em **Salvar homologação**.
   </Passo>
 </PassoAPasso>
 
+Depois de salvar, a tela abre a página da homologação com a mensagem
+"Homologação salva com sucesso.".
+
+### Os campos
+
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Data da homologação** | Sim | Dia em que o sindicato homologou a rescisão |
+| **Data da demissão** | Não | Último dia do contrato, se você souber |
+| **Motivo da rescisão** | Não | Uma das cinco opções da tabela abaixo, ou **Não informado** |
+| **Empregador** | Não | A fonte pagadora, da lista de empregadores cadastrados, ou **Não informado** |
+| **Trabalhador → Filiado** | Um dos dois | O filiado escolhido na busca |
+| **Trabalhador → Não-filiado: Nome** | Um dos dois | Nome completo de quem não é filiado |
+| **Trabalhador → Não-filiado: CPF** | Não | Só números. Quando preenchido, o sistema confere os dígitos |
+| **Observações** | Não | Anotações sobre o acerto, pendências etc. |
+| **Parecer jurídico (PDF)** | Não | Só arquivo PDF |
+
+Os motivos de rescisão são:
+
+| Motivo |
+|---|
+| A pedido do empregado |
+| Despedida sem justa causa |
+| Acordo empregado e empregador |
+| Extinção antecipada de contrato por prazo determinado |
+| Extinção de contrato por prazo determinado |
+
+O empregador precisa estar cadastrado como fonte pagadora. Se ele não aparece
+na lista, peça o cadastro a quem cuida de
+[Empregadores](/painel/ajuda/representacao/empregadores).
+
+<Aviso tipo="atencao" titulo="Se o envio do PDF falhar">
+  O sistema grava a homologação primeiro e envia o PDF depois. Se aparecer
+  "Falha no upload: …", a homologação **já foi gravada sem o parecer**. Não
+  clique em **Salvar homologação** de novo, senão ela fica repetida. Procure-a
+  na lista e envie o PDF pela edição.
+</Aviso>
+
+## A página de uma homologação
+
+Clique na data, na primeira coluna da lista. A página mostra:
+
+- **no alto**, o nome do trabalhador e o selo **Filiado** ou **Não-filiado**;
+- **os dados**: Data da homologação, Data da demissão, Motivo da rescisão,
+  Empregador, CPF do trabalhador, Vínculo e Observações;
+- **o cartão Parecer jurídico**: o botão **Abrir parecer** ou, sem arquivo, o
+  texto "Nenhum parecer anexado". Abaixo, quem registrou e as datas de cadastro
+  e de atualização;
+- **o cartão Editar homologação**, com o lápis.
+
 ## Corrigir uma homologação
 
-Abra o registro na lista. No cartão **Editar homologação**, clique no lápis,
-altere o que precisar e use **Salvar alterações**. Enviar um novo PDF substitui
-o parecer atual. A página mostra quem registrou e quando. Não há exclusão de
-homologação pela tela.
+<PassoAPasso>
+  <Passo titulo="Abra a edição">
+    Na página da homologação, clique no lápis do cartão **Editar homologação**.
+  </Passo>
+  <Passo titulo="Altere o que precisar">
+    Todos os campos do cadastro podem mudar, inclusive trocar **Filiado** por
+    **Não-filiado** (e o contrário). Para trocar o parecer, escolha outro PDF:
+    o novo **substitui** o atual.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Salvar alterações**.
+  </Passo>
+</PassoAPasso>
 
-<Print src="juridico/homologacoes.png" alt="Lista de homologações com a busca, os filtros por ano, motivo e vínculo (filiado/não-filiado), a ordenação por coluna e a exportação em CSV." legenda="Homologações: busca, filtros, ordenação e exportação." />
+Não dá para tirar o parecer sem pôr outro no lugar, nem excluir uma
+homologação pela tela. Para apagar um registro feito por engano, peça a quem
+administra o sistema.
 
 ## Encontrar e exportar
 
-A lista tem **busca** (trabalhador, CPF, empregador ou motivo) e **filtros** por
-ano, motivo e vínculo. Clique no título de uma coluna para ordenar por data,
-trabalhador, empregador ou motivo.
+| Filtro | Opções |
+|---|---|
+| Busca | Nome do trabalhador, empregador, motivo ou parte do CPF (pelo menos três dígitos) |
+| Ano | **Todos os anos** ou um dos anos que têm homologação |
+| Motivo | **Todos os motivos** ou um dos cinco motivos |
+| Vínculo | **Filiados e não-filiados**, **Somente filiados** ou **Somente não-filiados** |
 
-**Exportar CSV** baixa a lista com os filtros e a ordem atuais. Cada exportação
-fica registrada na [Auditoria](/painel/ajuda/gestao/auditoria).
+Clique em **Filtrar** para aplicar e em **Limpar** para voltar à lista
+completa. O número abaixo do título diz quantas homologações casam com os
+filtros. A lista mostra 30 por página.
 
-<Aviso tipo="nota" titulo="Registros históricos anônimos">
-  Parte das homologações migradas de não-filiados veio **sem nome/CPF** (a base
-  anterior não guardava esses campos): elas têm data, motivo e empregador, mas
-  não a identificação. O formulário exige o nome do não-filiado.
+As colunas são Data, Trabalhador, CPF, Empregador, Motivo, Vínculo e Parecer
+("Sim" quando há PDF). Clique no título de Data, Trabalhador, Empregador ou
+Motivo para ordenar; um segundo clique inverte a ordem.
+
+**Exportar CSV** baixa um arquivo que abre direto no Excel, com os filtros e a
+ordem da tela. As colunas são: Data da homologação, Data da demissão,
+Trabalhador, CPF, Vínculo, Empregador, Motivo, Parecer (Sim ou Não) e
+Observações. Cada exportação fica registrada na
+[Auditoria](/painel/ajuda/gestao/auditoria).
+
+<Aviso tipo="nota" titulo="Até 1.000 registros por consulta">
+  A lista e a exportação trazem as **1.000 homologações mais recentes** que
+  casam com o ano, o motivo e o vínculo escolhidos. A busca por nome procura
+  dentro delas. Para achar um registro antigo, escolha o **ano** antes de
+  buscar.
 </Aviso>
+
+<Aviso tipo="nota" titulo="Registros históricos sem nome">
+  Parte das homologações de não-filiados trazidas do sistema anterior veio
+  **sem nome e CPF**: a base antiga não guardava esses campos. Elas têm data,
+  motivo e empregador, e aparecem como "não informado" na coluna Trabalhador.
+  Ao editar uma delas como **Não-filiado**, o formulário exige o nome.
+</Aviso>
+
+<Print src="juridico/homologacoes.png" alt="Lista de homologações com a busca, os filtros por ano, motivo e vínculo (filiado/não-filiado), a ordenação por coluna e a exportação em CSV." legenda="Homologações: busca, filtros, ordenação e exportação." />
 
 ## Erros comuns
 
-- **"Escolha um filiado ou informe o nome do trabalhador não-filiado."** Um dos
-  dois é obrigatório: selecione o filiado na busca ou preencha o nome.
-- **"CPF do trabalhador inválido."** O CPF do não-filiado é validado; confira os
-  dígitos ou deixe em branco.
-- **"Uma homologação antiga aparece sem nome."** É um registro migrado anônimo:
-  a base anterior não trouxe o nome do não-filiado.
-- **"O parecer não abre."** O link do PDF é **temporário** e vale por uma hora.
-  Recarregue a página da homologação para gerar um link novo.
+- **"Informe a data da homologação."** A **Data da homologação** está vazia ou
+  incompleta. Preencha dia, mês e ano.
+- **"Escolha um filiado ou informe o nome do trabalhador não-filiado."** Com
+  **Filiado** marcado, escolha um nome na lista de sugestões (digitar não
+  basta, é preciso clicar no nome). Com **Não-filiado**, preencha o **Nome**.
+- **"CPF do trabalhador inválido."** O CPF do não-filiado não confere. Revise
+  os dígitos ou deixe o campo em branco.
+- **"Nenhum filiado encontrado."** Confira a grafia ou busque pelo CPF. Se a
+  pessoa não é filiada, use **Não-filiado**.
+- **"Falha no upload: …"** O PDF não subiu, mas a homologação foi gravada. Veja
+  o aviso "Se o envio do PDF falhar", acima.
+- **"Uma homologação antiga aparece sem nome."** É um registro histórico
+  trazido sem identificação. Se você souber quem é, corrija pelo lápis.
+- **"O parecer não abre."** O link do PDF vale por uma hora. Recarregue a
+  página da homologação para gerar um link novo.
+- **"Não acho uma homologação de anos atrás."** Escolha o **ano** no filtro: a
+  lista traz no máximo as 1.000 mais recentes.
 
 <VejaTambem
   links={[

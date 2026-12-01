@@ -2,8 +2,8 @@ A **importação em massa** cadastra vários filiados de uma vez a partir de uma
 planilha — útil na virada de sistema ou ao trazer uma nova base de uma fonte
 pagadora.
 
-Ela fica em **Filiados → Nova filiação → Inclusão em massa** — o mesmo lugar
-da inclusão individual, com um seletor no topo para trocar de modo.
+**Onde fica:** Filiados → **Nova filiação** → aba **Inclusão em massa**, no alto da
+tela — o mesmo lugar da inclusão individual.
 
 <RequerPermissao>Gestão da filiação</RequerPermissao>
 
@@ -11,66 +11,135 @@ da inclusão individual, com um seletor no topo para trocar de modo.
 
 <PassoAPasso>
   <Passo titulo="Baixar o modelo">
-    Use **Baixar modelo da planilha** para começar do formato certo. As colunas
-    obrigatórias são **nome_completo** e **cpf**. As demais são opcionais e
-    preenchem o cadastro quando presentes: **matricula_sindical**, **sexo**,
-    **nascimento**, **email**, **telefone**, **cargo**, **lotacao**,
-    **matricula_fonte**, **admissao**, **filiacao** e **condicao**. Datas em
-    DD/MM/AAAA.
+    Clique em **Baixar modelo da planilha** para começar do formato certo. Abra no
+    Excel (ou outro editor de planilhas) e preencha uma pessoa por linha, sem
+    mudar a primeira linha (os nomes das colunas).
+  </Passo>
+  <Passo titulo="Salvar como CSV">
+    Salve como **CSV**. Serve o "CSV (separado por vírgulas)" do Excel brasileiro,
+    que usa ponto e vírgula; vírgula ou tabulação também são aceitas, e o arquivo
+    pode estar em UTF-8 ou no formato padrão do Excel (ANSI): os acentos chegam
+    certos nos dois. Arquivo .xlsx não é aceito.
   </Passo>
   <Passo titulo="Escolher a fonte pagadora">
-    Selecione a **fonte pagadora** à qual esses trabalhadores estão vinculados —
-    é o vínculo que a importação cria.
+    Em **Fonte pagadora**, selecione a empresa ou o fundo de pensão a que esses
+    trabalhadores estão vinculados — é o vínculo que a importação cria para
+    todas as linhas.
   </Passo>
   <Passo titulo="Enviar o arquivo">
-    Selecione o **CSV** preenchido e clique em **Importar filiados** (até 10.000
-    linhas por envio).
+    Em **Planilha CSV**, escolha o arquivo e clique em **Importar filiados** (até
+    10.000 linhas por envio). O botão vira **Importando…** até terminar; não feche
+    a tela.
   </Passo>
   <Passo titulo="Ler o resumo">
-    Ao final, um resumo mostra quantos foram **criados** (filiados novos),
-    **vinculados** (já tinham cadastro e ganharam o vínculo), **ignorados** (o
-    vínculo aberto naquela fonte já existia) e a lista de **erros**, linha a linha.
+    Ao final, aparece **Importação concluída — N linhas processadas**, com quatro
+    números: **filiados novos criados**, **já cadastrados — vínculo adicionado**,
+    **ignorados (vínculo aberto já existia)** e **linhas com erro**. Abaixo, a
+    lista de possíveis duplicados e a de erros, linha a linha.
+  </Passo>
+  <Passo titulo="Completar os vínculos">
+    O vínculo criado pela planilha não tem condição na fonte, regime de trabalho
+    nem ficha anexada, então já nasce com o triângulo de pendência e entra em
+    [Cadastros pendentes](/painel/ajuda/filiados/cadastros-pendentes). Complete por
+    lá ou pelo lápis do vínculo na ficha de cada pessoa.
   </Passo>
 </PassoAPasso>
+
+## As colunas
+
+As colunas podem vir em qualquer ordem. Maiúsculas, acentos, espaços e traços no
+nome da coluna não importam ("Data de Nascimento" vale como "datanascimento").
+Coluna com nome desconhecido é ignorada.
+
+| Coluna do modelo | Também aceita | O que vai | Formato |
+|---|---|---|---|
+| **nome_completo** \* | nome | Nome do cadastro | Obrigatório |
+| **cpf** \* | — | Identidade | Obrigatório e válido; com ou sem pontuação |
+| **matricula_sindical** | — | Matrícula no sindicato | Só para CPF novo; em branco, a próxima livre |
+| **sexo** | — | Sexo | Masculino, Feminino ou Outro; outro texto fica em branco, sem erro |
+| **nascimento** | data_nascimento, nascimento_data | Nascimento | DD/MM/AAAA |
+| **email** | email_pessoal | E-mail pessoal | — |
+| **telefone** | telefone_1, celular | Telefone 1 | Só os dígitos são guardados |
+| **cargo** | — | Cargo no vínculo | — |
+| **lotacao** | — | Lotação no vínculo | — |
+| **matricula_fonte** | matricula, matricula_na_fonte | Matrícula na empresa | — |
+| **admissao** | data_admissao, data_entrada_admissao | Admissão na fonte | DD/MM/AAAA |
+| **filiacao** | data_filiacao, data_de_filiacao | Data de filiação do vínculo | DD/MM/AAAA |
+| **condicao** | condicao_filiacao, filiacao_condicao | Condição do cadastro novo | O nome exato de uma condição (Ativo, Aguarda ficha assinada…) |
+
+<Aviso tipo="atencao" titulo="A coluna matricula sozinha é a da empresa">
+  Uma coluna chamada só **matricula** vira a **matrícula na fonte**, não a
+  sindical. Quem exporta do sistema antigo com "matricula" querendo dizer o número
+  no sindicato precisa renomear a coluna para **matricula_sindical** antes de
+  importar, senão o número sindical vai parar no vínculo.
+</Aviso>
+
+## O que a importação faz com cada linha
 
 <Aviso tipo="atencao" titulo="CPF novo cria; CPF existente vincula">
   Se o CPF **já existe** — em qualquer grafia, com ou sem pontos e o zero à
   esquerda —, a planilha cria apenas o **vínculo** com a fonte (não duplica a
-  pessoa). Cadastro excluído não recebe vínculo; se ele foi unido a outro numa
-  mesclagem, o vínculo vai para o cadastro que ficou. Se é um CPF **novo**, cria
-  um filiado com a condição da coluna **condicao** ou, com ela em branco,
-  **Ativo**.
+  pessoa e não sobrescreve nada do cadastro, nem a matrícula sindical da planilha).
+  Cadastro excluído não recebe vínculo; se ele foi unido a outro numa mesclagem, o
+  vínculo vai para o cadastro que ficou, e o resumo avisa quantos foram assim. Se
+  é um CPF **novo**, cria um filiado com a condição da coluna **condicao** ou,
+  com ela em branco, **Ativo**.
 </Aviso>
+
+- **Já tem vínculo aberto nessa fonte:** a linha é **ignorada**: nada muda nela,
+  nem o cadastro.
+- **CPF repetido na própria planilha:** a segunda linha vira erro ("CPF repetido
+  na planilha (mesmo da linha N)") e só a primeira é usada.
+- **Matrícula sindical informada e já em uso**, ou com mais de 7 dígitos: a linha
+  vira erro e a pessoa não é criada. Deixe a coluna em branco.
 
 <Aviso tipo="nota" titulo="Possíveis duplicados ficam de fora">
   CPF novo cujo **nome** bate com outro cadastro — com a mesma data de nascimento,
   ou um cadastro sem CPF válido — não é criado: aparece no resumo como **possível
-  duplicado**, com o link para o cadastro parecido. Se for a mesma pessoa, corrija
-  o CPF do cadastro existente e importe de novo. Se forem pessoas diferentes,
-  importe marcando **Criar mesmo assim os possíveis duplicados**.
+  duplicado**, com o link para o cadastro parecido (CPF, matrícula e condição). Se
+  for a mesma pessoa, corrija o CPF do cadastro existente e importe de novo. Se
+  forem pessoas diferentes, importe de novo marcando **Criar mesmo assim os
+  possíveis duplicados**.
+</Aviso>
+
+<Aviso tipo="atencao" titulo="Importar de novo a mesma planilha">
+  Reenviar a planilha inteira é seguro: quem já foi criado e vinculado na primeira
+  vez cai em **ignorados**. Mas a caixa **Criar mesmo assim os possíveis
+  duplicados** vale para todas as linhas suspeitas do arquivo: marque só depois de
+  conferir cada uma, ou monte uma planilha só com as que você conferiu.
 </Aviso>
 
 <Print src="filiados/importar.png" alt="Tela de importação de filiados com o select de fonte pagadora, o botão de baixar o modelo e o envio da planilha CSV." legenda="Importar filiados: a fonte pagadora e a planilha em CSV." />
 
 ## Erros comuns
 
-- **"A importação recusou o arquivo."** Comece do **modelo** — os nomes das
-  colunas precisam bater, e **nome_completo** e **cpf** não podem faltar. Salve
-  como **CSV** (não .xlsx).
+- **"A planilha precisa das colunas “nome_completo” e “cpf”."** Comece do
+  **modelo** — os nomes das colunas precisam bater (ou ser um dos sinônimos da
+  tabela).
+- **"A planilha está vazia (só o cabeçalho ou nada)."** O arquivo não tem linhas de
+  dados, ou foi salvo vazio.
+- **"Selecione um arquivo CSV." / "Selecione a fonte pagadora."** Falta o arquivo
+  ou a fonte.
+- **"A planilha tem N linhas — o limite por importação é 10.000."** Divida em mais
+  de um arquivo.
 - **"Muitas linhas ignoradas."** São pessoas que já têm vínculo aberto nessa
   fonte: nada mudou nelas, nem mesmo o cadastro.
-- **"Linhas com erro."** A lista diz o motivo de cada uma: nome vazio, CPF
-  inválido, condição desconhecida ou data fora do formato DD/MM/AAAA. As demais
-  linhas entram normalmente; corrija só as erradas e envie de novo.
+- **"Linhas com erro."** A lista diz o motivo de cada uma: "Nome vazio", "CPF
+  inválido", "Condição desconhecida", data inválida ("use DD/MM/AAAA"), CPF
+  repetido na planilha ou matrícula sindical em uso. As demais linhas entram
+  normalmente; corrija só as erradas e envie de novo. A tela mostra os 50
+  primeiros erros e "… e mais N erros"; com muitos, corrija os mostrados e reenvie
+  para ver os seguintes.
 - **"Importei todo mundo como Ativo, mas eles ainda estão em processo."** A
   importação cria como Ativo quando a coluna **condicao** está em branco. Preencha
-  a coluna com o nome exato da condição ou ajuste depois em Editar cadastro. Ver
+  a coluna com o nome exato da condição ou ajuste depois em Editar cadastro, com a
+  caixa de aviso ao filiado desmarcada. Ver
   [Acompanhamento](/painel/ajuda/filiados/acompanhamento).
 - **"Uma linha deu erro de matrícula sindical."** A matrícula da planilha já é
   de outro cadastro (ou tem dígitos demais). Deixe a coluna em branco: quem é
   novo recebe a próxima matrícula livre, em sequência.
-- **"Passei de 10.000 linhas."** Divida em mais de um arquivo — o limite é por
-  envio.
+- **"Os acentos vieram trocados."** Salve de novo como CSV pelo Excel; se ainda
+  vier errado, use "CSV UTF-8".
 
 <VejaTambem
   links={[
@@ -83,6 +152,11 @@ da inclusão individual, com um seletor no topo para trocar de modo.
       titulo: "Perfil do filiado",
       href: "/painel/ajuda/filiados/perfil",
       descricao: "O cadastro que a importação cria",
+    },
+    {
+      titulo: "Cadastros pendentes",
+      href: "/painel/ajuda/filiados/cadastros-pendentes",
+      descricao: "Onde completar os vínculos importados",
     },
   ]}
 />

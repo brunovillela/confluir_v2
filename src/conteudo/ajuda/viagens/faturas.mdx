@@ -1,89 +1,176 @@
 A agência manda **uma fatura** cobrindo vários bilhetes e hotéis, de viagens
-diferentes. Em **Institucional → Viagens → Faturas** a equipe lança essa fatura, e ela segue o
-mesmo caminho de qualquer compra: aquisição direta no módulo Aquisição, ordem de
-pagamento em autorização, avaliação por alçada e pagamento pelo Financeiro.
+diferentes. Em **Institucional → Viagens → Faturas** a equipe lança essa
+fatura, e ela segue o mesmo caminho de qualquer compra: aquisição direta no
+módulo Aquisição, ordem de pagamento em autorização, avaliação por alçada e
+pagamento pelo Financeiro.
 
 <RequerPermissao>Passagens e hospedagens — atender e lançar</RequerPermissao>
+
+## Antes de começar
+
+- Cada item que vai na fatura precisa estar **reservado** (com localizador ou
+  detalhes da reserva) e, de preferência, com a **agência** e o **valor**
+  preenchidos no atendimento. Ver
+  [Atendimento](/painel/ajuda/viagens/atendimento).
+- Entram itens de viagens atendidas, em atendimento e **canceladas** (a agência
+  pode cobrar a multa). Itens de viagens **recusadas** não entram.
+- Tenha à mão o PDF da fatura ou da nota fiscal, em PDF de até 4 MB.
+
+## A lista de faturas
+
+**Faturas** mostra as faturas lançadas: **Fatura** (o número, link para a
+página dela), **Agência**, **Emissão**, **Vencimento**, **Total** e
+**Pagamento**, que é a situação da ordem de pagamento, com link para ela no
+Financeiro. O botão **Nova fatura** traz o selo *N a faturar*, com os itens
+reservados que ainda não entraram em fatura.
 
 ## Lançar a fatura
 
 <PassoAPasso>
-  <Passo titulo="Escolher a agência">
-    Em **Faturas → Nova fatura**, escolha a agência. Aparecem os itens
-    **reservados com ela** que ainda não foram faturados (e os reservados sem
-    agência informada).
+  <Passo titulo="Abrir a fatura nova">
+    Em Faturas, clique em **Nova fatura**. O alto da tela diz quantos itens
+    aguardam fatura e, se houver itens sem conta no de-para, um aviso com o
+    link **configurar as contas**.
   </Passo>
-  <Passo titulo="Preencher os dados">
-    **Número da fatura**, **PDF da fatura** (ou da nota fiscal) e **Emissão** são
-    obrigatórios; vencimento e forma de pagamento completam. O departamento da
-    compra pode ficar automático — é o que mais pesa nos itens. Se nenhum item
-    tiver departamento, o sistema pede para escolher.
+  <Passo titulo="Escolher a agência">
+    Em **Agência ou operadora \***, busque a agência. Aparecem os itens
+    **reservados com ela** que ainda não foram faturados, e os reservados sem
+    agência informada (marcados "reserva sem agência informada"). Trocar de
+    agência desmarca tudo.
+  </Passo>
+  <Passo titulo="Preencher os dados da fatura">
+    Veja a tabela de campos abaixo. **Número da fatura**, **PDF da fatura** e
+    **Emissão** são obrigatórios.
   </Passo>
   <Passo titulo="Marcar os itens">
-    Marque os itens que a fatura cobra. Cada linha traz o **valor** da reserva e
-    a **conta** sugerida; os dois podem ser trocados se a fatura vier diferente.
+    Em **Itens que a fatura cobra**, marque os itens. Cada linha mostra o
+    trecho ou o hotel, a viagem, quem viaja, o localizador e o departamento.
+    O **valor** vem da reserva e a **conta** vem do de-para; troque os dois se
+    a fatura vier diferente.
   </Passo>
   <Passo titulo="Para onde pagar">
-    Em **Pix** ou **TED**, escolha a chave Pix ou a conta da agência — uma já
-    cadastrada ou uma nova, que vai para o cadastro dela. Em **Pix (QR Code)**,
-    cole o código. Sem o destino, a fatura não é lançada.
+    Em **Pix** ou **Depósito bancário (TED)**, escolha a chave Pix ou a conta
+    da agência: uma já cadastrada ou uma nova, que vai para o cadastro dela. Em
+    **Pix (QR Code)**, cole o código. Sem o destino, a fatura não é lançada.
   </Passo>
-  <Passo titulo="Taxa da agência">
-    A taxa de emissão ou de serviço vai à parte e é **rateada na proporção dos
-    itens**. O total aparece embaixo enquanto você preenche.
+  <Passo titulo="Taxa e observação">
+    Em **Taxa da agência (R$)**, a taxa de emissão ou de serviço. Ela é
+    **rateada na proporção dos itens**. Em **Observação**, o que o Financeiro
+    precisa saber.
   </Passo>
-  <Passo titulo="Lançar e enviar para pagamento">
-    O sistema registra a compra direta, gera a ordem de pagamento em
-    autorização e divide a despesa entre as contas.
+  <Passo titulo="Conferir o total e lançar">
+    O rodapé mostra quantos itens e o total (itens + taxa) enquanto você
+    preenche. Clique em **Lançar e enviar para pagamento**. O botão só libera
+    com ao menos um item marcado.
   </Passo>
 </PassoAPasso>
 
+### Os campos
+
+| Campo | O que pôr |
+|---|---|
+| **Agência ou operadora \*** | A empresa que emitiu a fatura, do cadastro de fornecedores. |
+| **Número da fatura \*** | Como está no documento. Não pode repetir para a mesma agência. |
+| **PDF da fatura \*** | A fatura ou a nota fiscal, só PDF, até 4 MB. Fica anexado à compra e à ordem. |
+| **Emissão \*** | A data do documento. Vira a data da compra. |
+| **Vencimento (pagar em)** | Quando o Financeiro deve pagar. |
+| **Forma de pagamento** | **Pix**, **Pix (QR Code)**, **Boleto** (padrão), **Depósito bancário (TED)**, **Cartão** ou **Dinheiro**. Pix, Pix (QR Code) e TED pedem o destino. |
+| **Departamento da compra** | **O dos itens (automático)** escolhe o departamento que mais pesa no valor dos itens marcados. Se nenhum item tiver departamento, escolha um. |
+| **Valor** (na linha) | O valor que a fatura cobra pelo item, maior que zero. |
+| **Conta** (na linha) | A conta contábil do item. "Sem conta no de-para — escolha" quando o de-para não tem. |
+| **Taxa da agência (R$)** | Opcional. Rateada na proporção dos itens. |
+| **Observação** | Opcional. Vai para a compra junto com os números das viagens. |
+
 <Print src="viagens/fatura-nova.png" alt="Nova fatura com a agência escolhida: número, PDF, emissão, vencimento, forma de pagamento Depósito bancário (TED) com o select Conta do fornecedor (TED) para escolher a conta da agência, e departamento da compra; dois itens marcados, cada um com o valor e o select de conta mostrando Sem conta no de-para — escolha; a taxa da agência, a observação e o total de dois itens." legenda="A fatura sendo lançada: a conta da agência para a TED e os itens, com valor e conta." />
+
+## O que acontece ao lançar
+
+- Nasce uma **aquisição direta** no módulo Aquisição, com o nome
+  "Passagens e hospedagens — fatura &lt;número&gt;", a observação com os números
+  das viagens e a taxa, e o PDF como nota. É um serviço: não passa por
+  recebimentos pendentes.
+- Nasce a **ordem de pagamento** em **Em autorização**, com o total. Ela entra
+  na fila da alçada em Aquisição → Avaliações, como qualquer compra, e depois
+  vai ao Financeiro.
+- O valor da ordem é **dividido por conta** (o rateio): cada conta recebe a soma
+  dos seus itens mais a parte da taxa.
+- Cada item ganha o selo **Faturado** na viagem, e a reserva dele fica travada.
+- A tela abre a página da fatura com "Fatura lançada — a ordem de pagamento …
+  está em autorização.".
 
 ## De onde vem a conta
 
-A conta de cada item sai do **mesmo de-para das diárias**, em *Pessoal → Diárias
-→ Centros de custo*: o **quadro** de quem viaja, o **departamento** que banca e
-o **tipo de gasto** — os tipos *Passagem* e *Hospedagem*. Convidados têm a aba
-própria, **Convidados**, com a divisão por departamento.
+A conta de cada item sai do **mesmo de-para das diárias**, em *Pessoal →
+Diárias → Centros de custo*: o **quadro** de quem viaja (diretor, funcionário
+ou convidado), o **departamento** que banca e o **tipo de gasto** (os tipos
+*Passagem* e *Hospedagem*). Convidados têm a aba própria, **Convidados**, com a
+divisão por departamento. O retrato dessas contas está em Viagens →
+Configurações → Centros de custo.
 
 <Print src="viagens/contas-convidados.png" alt="Centros de custo das diárias com a aba Convidados escolhida: os botões Padrão, Administrativo e Operacional e as contas de Hospedagem e Passagem." legenda="As contas dos convidados: passagem e hospedagem, por departamento." />
 
 <Aviso tipo="atencao" titulo="Sem conta, escolha na linha">
-  Item sem conta no de-para aparece com o aviso *Sem conta no de-para — escolha*,
-  e a fatura não é lançada enquanto ele não tiver conta. Vale configurar as
-  contas de passagem e hospedagem de diretores e convidados uma vez só. As
-  contas são achadas pelo nome dos tipos de despesa *Passagem* e *Hospedagem* —
-  não os renomeie.
+  Item sem conta no de-para aparece com *Sem conta no de-para — escolha*, e a
+  fatura não é lançada enquanto ele não tiver conta. Vale configurar as contas
+  de passagem e hospedagem de cada quadro uma vez só. As contas são achadas pelo
+  nome dos tipos de despesa *Passagem* e *Hospedagem*: não os renomeie.
 </Aviso>
 
 ## A fatura lançada
 
-A página da fatura mostra o resumo, os itens cobrados com a conta de cada um, o
-**rateio da ordem** e os links para o PDF, a **ordem de pagamento** e a
-**compra**. No Financeiro, a ordem aparece com o rateio no bloco de centro de
-custo; em Aquisição → Avaliações, entra na fila da alçada como qualquer compra.
+A página da fatura mostra:
+
+- **Resumo**: Itens, Taxa da agência, Total, Vencimento, Forma de pagamento,
+  Departamento da compra e Observação, com os botões **PDF da fatura**, **Ordem
+  … — situação** (abre a ordem no Financeiro) e **Compra …** (abre a compra).
+- **Itens cobrados**: cada item, a viagem, a conta e o valor.
+- **Rateio da ordem**: quanto foi para cada conta, com o departamento. A taxa
+  entra em cada conta na proporção dos itens.
 
 <Print src="viagens/fatura.png" alt="Fatura lançada: resumo com itens, taxa, total, vencimento, forma de pagamento e departamento; os links PDF da fatura, Ordem em autorização e Compra; a tabela de itens cobrados com viagem, conta e valor; e o rateio da ordem em três contas." legenda="A fatura: itens, contas e o rateio que foi para o Financeiro." />
 
-Na viagem, o item faturado ganha o selo **Faturado**, que leva à fatura.
-
 ## Desfazer
 
-Lançou errado? Enquanto a ordem está **em autorização**, **Desfazer fatura**
-apaga a ordem e a compra e devolve os itens para *a faturar*. Depois de
-autorizada, peça ao Financeiro para cancelar a ordem antes.
+Lançou errado? Enquanto a ordem está **Em autorização**, o rodapé da fatura
+mostra **Desfazer fatura**. Clique e confirme "Desfazer esta fatura? A ordem de
+pagamento e a compra são apagadas e os itens voltam para “a faturar”.".
+
+<Aviso tipo="perigo" titulo="Desfazer apaga a ordem e a compra">
+  A ordem de pagamento, a compra e o PDF da fatura são apagados, e os itens
+  voltam para *a faturar*, prontos para uma fatura nova. Não há como recuperar a
+  fatura desfeita: lance de novo, com o PDF.
+</Aviso>
+
+Depois que a ordem sai de *Em autorização* (autorizada, paga, devolvida ou
+cancelada), o botão some e a fatura não se desfaz pela tela. Fale com o
+Financeiro sobre a ordem e com quem administra o sistema para liberar os itens.
 
 ## Erros comuns
 
-- **"O item não aparece na fatura."** Ele precisa estar reservado com a agência
-  escolhida, ou sem agência informada, e ainda não ter sido faturado.
-- **"Todo item marcado precisa de valor ou conta."** Preencha o valor, maior que
-  zero, e a conta na linha, ou configure o de-para.
-- **"Esta fatura desta agência já foi lançada."** O número já existe para a agência.
-  Confira em Faturas antes de lançar de novo.
-- **"Não consigo desfazer."** A ordem já saiu de *Em autorização*. Peça ao
-  Financeiro para cancelá-la antes.
+- **"O item não aparece na fatura."** Ele precisa estar reservado (com
+  localizador ou detalhes) com a agência escolhida, ou sem agência informada,
+  e ainda não ter sido faturado. Itens de viagens recusadas não aparecem.
+- **"Anexe o PDF da fatura (ou da nota fiscal)."** O PDF é obrigatório.
+- **"O arquivo deve ser um PDF."** / **"O arquivo deve ter no máximo 4 MB."**
+  Converta ou reduza o arquivo.
+- **"Informe o número da fatura."** / **"Informe a data de emissão."** Campos
+  obrigatórios.
+- **"Marque os itens que a fatura cobre."** Nenhum item marcado.
+- **"Todo item marcado precisa de valor maior que zero."** Preencha o valor na
+  linha.
+- **"Todo item marcado precisa de conta — defina no de-para ou escolha na
+  linha."** Escolha a conta na linha, ou configure o de-para.
+- **"Escolha o departamento da compra — nenhum item tem departamento."**
+  Escolha o departamento em **Departamento da compra**.
+- **"Esta fatura desta agência já foi lançada."** O número já existe para a
+  agência. Confira em Faturas antes de lançar de novo.
+- **"Algum item marcado já foi faturado ou deixou de estar reservado —
+  recarregue."** Outra pessoa lançou o item ou mexeu na reserva. Recarregue a
+  tela.
+- **"Informe para onde pagar."** Em Pix ou TED, escolha a chave ou a conta da
+  agência; em Pix (QR Code), cole o código.
+- **"A ordem já está "…" — peça ao financeiro para cancelá-la antes."** A ordem
+  já saiu de *Em autorização* e a fatura não se desfaz mais pela tela.
 
 <VejaTambem links={[
   { titulo: "Atendimento", href: "/painel/ajuda/viagens/atendimento", descricao: "Reservas e o aviso por e-mail" },

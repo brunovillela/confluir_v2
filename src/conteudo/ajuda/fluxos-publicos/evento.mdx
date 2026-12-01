@@ -21,8 +21,17 @@ Abaixo, quantas vagas restam e o formulário.
 </Aviso>
 
 Quando as inscrições estão fechadas, o formulário some e no lugar dele aparece o
-motivo: ainda não começaram, o prazo terminou, as vagas se esgotaram, o evento
-foi adiado ou cancelado.
+motivo:
+
+| Mensagem | Por quê |
+| --- | --- |
+| As inscrições ainda não começaram. | a data de abertura não chegou |
+| O prazo de inscrição terminou. | a data de fechamento passou |
+| As inscrições foram encerradas. (+ recado da equipe) | a equipe fechou à mão |
+| As vagas se esgotaram. | as vagas do público acabaram |
+| Este evento foi adiado e ainda não tem nova data. / Este evento foi adiado. As inscrições reabrem para a nova data. | evento adiado; reabre quando a equipe publicar de novo |
+| Este evento foi cancelado. | evento cancelado |
+| As inscrições ainda não estão abertas. | o evento não está publicado (por exemplo, já encerrado) |
 
 Evento em rascunho **não tem página**: quem tiver o link recebe "não
 encontrado".
@@ -121,6 +130,23 @@ remoção lá é pendência da equipe, feita fora do Confluir.
   dados que identificam a pessoa. Tem de passar pela secretaria.
 - **&quot;Me inscrevi e não está confirmado&quot;** — ou o e-mail não foi
   validado, ou o evento exige aprovação e a inscrição está na fila.
+- **&quot;Quero cancelar minha inscrição&quot;** — a página da inscrição não tem
+  botão de cancelar. O filiado cancela pelo portal do associado. Quem se inscreveu
+  pelo link responde **Não vou poder ir** no RSVP, se o evento pedir, ou avisa a
+  entidade, que tira a inscrição pela página do evento (a pessoa recebe um e-mail
+  de recusa com o motivo).
+- **&quot;Sua inscrição anterior neste evento não foi aprovada…&quot;** — a equipe
+  recusou a inscrição. Só ela pode rever, pela página do evento.
+- **&quot;Código incorreto.&quot;**, **&quot;O código expirou. Peça um
+  novo.&quot;**, **&quot;Muitas tentativas. Peça um novo código para
+  continuar.&quot;** — use **Não recebi — enviar outro código**.
+- **&quot;CPF inválido.&quot;**, **&quot;Informe um telefone com DDD.&quot;**,
+  **&quot;Informe seu nome completo.&quot;** — confira o campo indicado.
+- **&quot;Preencha &quot;…&quot;.&quot;** — uma pergunta própria do evento é
+  obrigatória.
+- **&quot;Convidado da diretoria não recebeu nada.&quot;** — convidado lançado pela
+  equipe não recebe e-mail no lançamento; com e-mail cadastrado, recebe o RSVP e o
+  lembrete da véspera, que levam à página dele.
 
 <VejaTambem
   links={[

@@ -5,6 +5,10 @@ três coisas que você registra uma vez e usa sempre.
 
 <RequerPermissao>Notícias</RequerPermissao>
 
+**Onde fica:** **Comunicação → Assistente de redação**. A página inicial lista os
+textos já pedidos e tem três botões no alto: **Novo texto**, **Política
+editorial** e **Locais de distribuição**.
+
 ## Como ele pensa
 
 A IA recebe três camadas a cada texto, e a qualidade do resultado depende de
@@ -49,6 +53,10 @@ antes.
     exemplo, "colaborador" no lugar de "trabalhador").
     <strong>Assinatura</strong> é o fecho padrão.
   </Passo>
+  <Passo titulo="Salve">
+    Clique em <strong>Salvar política</strong>. Nada do que a IA deduziu ou
+    melhorou fica gravado antes disso.
+  </Passo>
 </PassoAPasso>
 
 O botão **Melhorar com IA** faz outra coisa: pega o que você já escreveu e o
@@ -66,15 +74,21 @@ Em **Assistente de redação → Locais de distribuição**. Já vêm oito
 cadastrados: site, Instagram, LinkedIn, Facebook, WhatsApp, e-mail, folder e
 cartaz. Cada um guarda:
 
-- **Tamanho sugerido** — preenche sozinho o campo de tamanho quando você
-  escolhe o canal no pedido.
-- **Convenções deste meio** — o texto que a IA lê para saber como se escreve
-  ali. É o campo que mais muda o resultado.
-- **Tem busca** — marque para site, blog e redes sociais; deixe desmarcado
-  para folder, cartaz e WhatsApp, onde ninguém procura por palavra-chave.
+| Campo | O que é |
+|---|---|
+| **Nome** | Obrigatório. Não pode repetir o nome de outro canal. |
+| **Tamanho sugerido** | Em caracteres, de 50 a 20.000. Preenche sozinho o campo de tamanho quando você escolhe o canal no pedido. |
+| **Convenções deste meio** | O texto que a IA lê para saber como se escreve ali. É o campo que mais muda o resultado. |
+| **Tem busca** | Marque para site, blog e redes sociais; deixe desmarcado para folder, cartaz e WhatsApp, onde ninguém procura por palavra-chave. |
+| **Ativo** | Desmarcado, o canal some do formulário de pedido, mas os textos antigos continuam apontando para ele. |
+| **Ordem** | Um número: a posição do canal na lista do formulário de pedido (menor primeiro). |
 
-Você renomeia, desativa e cria os seus. Vale para meios que não são digitais:
-"carro de som", "mural da refinaria", "boletim impresso da base".
+Para **criar** um canal, abra **Novo canal** no alto da página, preencha os
+campos e clique em **Adicionar canal**. Vale para meios que não são digitais:
+"carro de som", "mural da refinaria", "boletim impresso da base". Para
+**mudar** um canal, abra o cartão dele, altere e clique em **Salvar**. Para
+**apagar**, use **Excluir canal**, no mesmo cartão: ele apaga no clique, sem
+pedir confirmação, e só funciona para canal que nunca foi usado.
 
 <Aviso tipo="atencao" titulo="Desative em vez de excluir">
   Textos já produzidos apontam para o canal. Se ele foi usado, o sistema
@@ -113,6 +127,10 @@ Em **Assistente de redação → Novo texto**.
     Abra o bloco <strong>Refinar o texto</strong> e preencha o que fizer
     sentido: público, tom, chamada para ação, o que não mencionar e
     palavras-chave. Cada campo aqui reduz a chance de o texto sair genérico.
+  </Passo>
+  <Passo titulo="Gerar">
+    Clique em <strong>Gerar texto</strong>. O botão mostra "Escrevendo…"
+    enquanto a IA trabalha, e o resultado abre na página do texto.
   </Passo>
 </PassoAPasso>
 
@@ -153,17 +171,22 @@ Ela se comporta de forma diferente conforme o canal:
 
 O resultado abre numa página própria com:
 
-- **O título sugerido**, com botão de copiar.
+- **O título sugerido**, com o botão **Copiar título**.
 - **O texto, editável.** Mexa à vontade — ninguém publica sem ajustar. Ao lado
   do botão de copiar, o sistema mostra **quantos caracteres o texto tem** e a
   distância do alvo que você pediu.
 - **Salvar como versão final** guarda o texto do jeito que você publicou. O que
   a IA gerou continua guardado em separado.
 - **Copiar texto** joga tudo na área de transferência, pronto para colar.
+- Com a otimização para busca ligada, o cartão **Otimização para busca** traz
+  as hashtags (botão **Copiar hashtags**), a meta descrição com o número de
+  caracteres (botão **Copiar meta descrição**) e o **Endereço sugerido da
+  página**, conforme o canal.
 
 ### Quando não ficar bom
 
-Não recomece. Use **Gerar nova versão** e escreva só o que deve mudar:
+Não recomece. Use **Gerar nova versão** (o campo do ajuste é obrigatório) e
+escreva só o que deve mudar:
 "ficou longo demais, corta pela metade", "menos formal", "puxa mais para a
 convocação". A IA recebe a solicitação inteira e a versão anterior, com ordem
 de ajustar em vez de começar do zero.
@@ -187,8 +210,22 @@ número de caracteres, quem solicitou e quando**. Clicar leva ao texto.
 - **"Saiu com um tamanho bem diferente do que pedi."** O alvo tem tolerância de
   10%, e gêneros muito curtos variam mais. Use *Gerar nova versão* pedindo para
   encurtar ou alongar — o contador ao lado do texto mostra onde você está.
-- **"Não consigo gerar: ele reclama dos fatos."** O campo exige um mínimo de
-  conteúdo. Descreva o acontecimento em algumas linhas, com datas e números.
+- **"Descreva os fatos com um pouco mais de detalhe — é o que impede a IA de
+  inventar."** O campo de fatos tem menos de 20 caracteres. Descreva o
+  acontecimento em algumas linhas, com datas e números.
+- **"Escolha o objetivo do texto."** / **"Escolha o local de distribuição."**
+  Os dois são obrigatórios no pedido.
+- **"O tamanho deve ficar entre 50 e 20.000 caracteres."** Ajuste o tamanho.
+- **"Diga o que deve mudar nesta versão."** O **Gerar nova versão** precisa do
+  ajuste escrito.
+- **"Escreva ao menos algumas linhas da política antes de pedir ajuda à IA."**
+  O **Melhorar com IA** precisa de um rascunho da política.
+- **"Informe ao menos um endereço de texto já publicado."** O **Deduzir a
+  política destes textos** precisa dos endereços.
+- **"Já existe um canal com esse nome."** Use outro nome ou edite o canal que
+  já existe.
+- **"Este canal já foi usado em textos. Desative-o em vez de excluir."**
+  Desmarque **Ativo** no canal e salve.
 - **"O canal que eu quero não está na lista."** Ou ele está inativo, ou ainda
   não foi cadastrado — veja em *Locais de distribuição*.
 - **"A IA não respondeu."** Pode ser falta de créditos ou instabilidade do

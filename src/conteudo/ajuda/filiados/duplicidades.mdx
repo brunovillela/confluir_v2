@@ -62,9 +62,17 @@ coluna, **Como fica**, que mostra o resultado enquanto você decide.
     abaixo.
   </Passo>
   <Passo titulo="Confirme">
-    Marque que conferiu que é a mesma pessoa e clique em **Mesclar cadastros**.
+    Marque **Conferi que os N cadastros são da mesma pessoa.** e clique em
+    **Mesclar cadastros**. A tela abre o cadastro que ficou, com o aviso de quantos
+    cadastros foram incorporados e quantos vínculos repetidos foram unidos.
   </Passo>
 </PassoAPasso>
+
+<Aviso tipo="perigo" titulo="A mesclagem não se desfaz pela tela">
+  Os outros cadastros ficam excluídos e tudo deles passa para o que fica. Antes de
+  confirmar, compare CPF, nascimento, contatos e vínculos. Nomes iguais com CPFs
+  diferentes quase sempre são homônimos: nesse caso, use **Não é duplicidade**.
+</Aviso>
 
 ### O que dá para unir
 
@@ -111,8 +119,9 @@ mesclagem é registrada no prontuário.
 
 ## Não é duplicidade
 
-Para homônimos, clique em **Não é duplicidade** e diga o motivo. O grupo some da
-lista — e volta se um cadastro novo entrar nele.
+Para homônimos, clique em **Não é duplicidade**, escreva o motivo no campo **Por
+quê? (ex.: homônimos)** e clique em **Confirmar** (**Voltar** desiste). O grupo
+some da lista — e volta se um cadastro novo entrar nele.
 
 ## Corrigir CPF ou matrícula de um cadastro
 
@@ -133,6 +142,16 @@ quando duas pessoas diferentes têm a mesma matrícula.
   com quem administra o sistema, que tem o registro exato do que foi movido.
 - **"Confirme que conferiu que é a mesma pessoa."** Marque a caixa antes de clicar
   em **Mesclar cadastros**.
+- **"Algum destes cadastros já foi excluído ou mesclado. Volte à lista e abra de
+  novo."** Outra pessoa mesclou antes, ou o grupo mudou. Volte à lista: o grupo
+  pode já ter sumido.
+- **"O CPF escolhido não é válido. Escolha outro ou deixe em branco."** Clique no
+  CPF válido do outro cadastro.
+- **"A matrícula sindical escolhida não é válida."** A matrícula do grupo tem
+  letras ou dígitos demais; corrija-a em Editar cadastro antes de mesclar.
+- **"Não foi possível ler as escolhas. Recarregue a página e tente de novo."**
+  A página ficou aberta por muito tempo ou foi alterada; recarregue e refaça as
+  escolhas.
 
 <VejaTambem
   links={[

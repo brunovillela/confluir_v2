@@ -1,223 +1,452 @@
-O módulo **Institucional** cuida da entidade em si: a organização (identidade e
-sedes), a diretoria, as atas e as deliberações, o registro sindical no MTE, os
-e-mails e as linhas institucionais, os ramais e telefones diretos, as ajudas e o
-custeio, as viagens, os usuários do painel, a LGPD, a auditoria e a API. Cada pessoa
-vê só os cartões das permissões que tem.
+O módulo **Institucional** cuida da entidade em si: a organização (identidade,
+sedes e departamentos), a diretoria, as atas e deliberações, o registro sindical
+no MTE, os e-mails, as linhas e os ramais da entidade, as ajudas, o custeio, as
+viagens e a LGPD. Cada pessoa vê só os cartões das permissões que tem.
 
-<RequerPermissao>Organização (identidade e sedes)</RequerPermissao> para a Organização; as demais áreas têm permissão própria
+<RequerPermissao>Organização (identidade e sedes)</RequerPermissao> para a Organização e a LGPD; as demais áreas têm permissão própria
 
 ## As áreas do módulo
 
-<PassoAPasso>
-  <Passo titulo="Organização">
-    Os **dados da organização** (razão social, CNPJ, logo, site) aparecem para
-    leitura, com o botão **Editar organização**. As **sedes** e os
-    **departamentos** ficam em cartões; cada cartão abre a própria página, com o
-    botão de editar. Esses dados aparecem em ofícios, fichas e rodapés.
-  </Passo>
-  <Passo titulo="Diretoria e Atas">
-    Os mandatos e integrantes da diretoria (base dos signatários de ofícios), as
-    atas das reuniões da entidade e as **deliberações**, com situação e sigilo. Ver
-    [Diretoria](/painel/ajuda/institucional/diretoria).
-  </Passo>
-  <Passo titulo="Registro sindical (MTE), E-mails e Linhas">
-    Os registros no Ministério do Trabalho, os endereços institucionais e os
-    celulares da entidade, com o responsável por cada um.
-  </Passo>
-  <Passo titulo="Ajudas, Custeio e Viagens">
-    Os apoios da entidade a organizações, as despesas bancadas em favor de pessoas e
-    as passagens e hospedagens. Ver [Ajudas](/painel/ajuda/institucional/ajudas),
-    [Custeio](/painel/ajuda/institucional/custeios) e
-    [Viagens](/painel/ajuda/viagens).
-  </Passo>
-  <Passo titulo="Usuários, LGPD, Auditoria e API">
-    Quem acessa o painel e o que cada um pode ver e editar; os prazos de guarda dos
-    dados; quem alterou ou exportou o quê; e as chaves para outros sistemas. Ver
-    [Usuários](/painel/ajuda/gestao/usuarios),
-    [LGPD](/painel/ajuda/institucional/lgpd),
-    [Auditoria](/painel/ajuda/gestao/auditoria) e
-    [API](/painel/ajuda/gestao/api).
-  </Passo>
-  <Passo titulo="Controle de acesso">
-    O computador da recepção de cada sede, com o agente que liga o Confluir às
-    catracas, e a lista de verificação da conexão. Exige a permissão de
-    Organização. Ver [Controle de acesso](/painel/ajuda/gestao/controle-acesso).
-  </Passo>
-</PassoAPasso>
+Abra **Institucional** no menu lateral. A tela mostra um cartão por área, e só
+aparecem os cartões das permissões que você tem. Quem não tem nenhuma delas
+nem abre o módulo.
 
-<Print src="institucional/painel.png" alt="Hub do módulo Institucional com os cartões de cada área, entre eles Atas de reunião, Deliberações, Usuários e permissões, LGPD: retenção e descarte e Auditoria." legenda="As áreas do Institucional." />
+| Cartão | O que tem | Permissão que abre |
+|---|---|---|
+| **Organização** | Razão social, CNPJ, logo, regras de filiação, sedes e departamentos | Organização (identidade e sedes) |
+| **Diretoria** | Mandatos, integrantes, instâncias, liberações e diárias da diretoria | Mandatos e integrantes, ou Organização |
+| **Atas de reunião** | Atas da diretoria, do conselho e das assembleias, com PDF | Atas de reunião — consultar, ou Atas de reunião — criar e editar |
+| **Deliberações** | As decisões tiradas das atas, com situação e sigilo | Deliberações — sigilo livre, até reservado ou até restrito |
+| **Registro sindical (MTE)** | Os registros da entidade no Ministério do Trabalho | Registro sindical (MTE) |
+| **E-mails institucionais** | Os endereços da entidade e quem responde por cada um | E-mails institucionais |
+| **Linhas institucionais** | Os celulares da entidade e com quem está cada um | Linhas institucionais, ou Organização |
+| **Ramais e telefones diretos** | As linhas fixas, o local e quem atende | Linhas institucionais, ou Organização |
+| **Ajudas institucionais** | Os apoios a outras organizações | Ajudas institucionais (ou a de editar) |
+| **Custeio institucional** | Despesas pagas pela entidade em favor de pessoas | Custeio institucional (ou a de editar ou autorizar) |
+| **Viagens** | Passagens, hospedagens e faturas das agências | Passagens e hospedagens — atender e lançar |
+| **LGPD: retenção e descarte** | Prazos de guarda, simulação do descarte e bloqueios | Organização (identidade e sedes) |
 
-## Dados da organização
+Desde 19/11, **Usuários e permissões**, **API e webhooks**, **Auditoria**,
+**Controle de acesso** e a **IA** ficam no módulo **Gestão**, não mais aqui. Ver
+[Usuários](/painel/ajuda/gestao/usuarios), [API](/painel/ajuda/gestao/api),
+[Auditoria](/painel/ajuda/gestao/auditoria) e
+[Controle de acesso](/painel/ajuda/gestao/controle-acesso).
 
-**Editar organização** abre a **Razão social** (obrigatória), o **Nome fantasia**, o
-**CNPJ**, o **Site institucional**, o **E-mail de contato**, a **Página de notícias**,
-o **Feed RSS de notícias**, o **Logo** e o grupo **Privacidade (LGPD)**, com o
-encarregado. Ver [LGPD](/painel/ajuda/institucional/lgpd). O endereço e os telefones
-de cada **sede** compõem o rodapé dos ofícios.
+Os artigos de cada área:
+[Diretoria, atas e deliberações](/painel/ajuda/institucional/diretoria),
+[Ajudas](/painel/ajuda/institucional/ajudas),
+[Custeio](/painel/ajuda/institucional/custeios),
+[Viagens](/painel/ajuda/viagens) e
+[LGPD](/painel/ajuda/institucional/lgpd). Organização, Registro MTE, E-mails,
+Linhas e Ramais estão explicados nesta página.
 
-## Regras de filiação
+## Organização
 
-Em **Organização**, o cartão **Regras de filiação** responde a uma pergunta:
-**a filiação depende de uma fonte pagadora?**
+**Institucional → Organização** mostra, de cima para baixo: os **Dados da
+organização**, as **Regras de filiação**, as **Sedes** e os **Departamentos**.
 
-- **Sim, sempre ligada a uma fonte pagadora** — todo recebimento fica
-  vinculado a uma empresa ou fundo de pensão, qualquer que seja a forma:
-  consignado, Pix ou boleto. Quem paga por Pix continua ligado à fonte. O novo
-  cadastro exige a fonte.
-- **Não, pode existir sem fonte pagadora** — o filiado pode contribuir direto à
-  entidade, por Pix ou boleto. As remessas ganham **Recebimentos sem fonte**, e
-  o novo cadastro pode ficar sem vínculo.
-
-**Editar regras** muda a resposta. Ver
-[Receitas](/painel/ajuda/filiados/receitas).
-
-<Print src="institucional/regras-filiacao.png" alt="Cartão Regras de filiação em Organização: a pergunta A filiação depende de uma fonte pagadora?, a resposta atual e a explicação, com o botão Editar regras." legenda="A regra da entidade sobre a fonte pagadora." />
-
-## Departamentos
-
-Em **Organização**, os departamentos aparecem em cartões, com a coordenação e o
-número de pessoas. **Novo departamento** abre o formulário; ao criar, você cai
-na página do departamento. Clicando no cartão, a página mostra as **pessoas
-vinculadas** — a coordenação primeiro — e o botão **Editar departamento**.
-
-Cada departamento tem as **pessoas vinculadas** (funcionários ativos e
-diretores do mandato vigente com conta de usuário) e o **coordenador(a)**, que é
-**uma dessas pessoas**: marque as pessoas primeiro — só as marcadas aparecem
-como opção de coordenador.
-
-Aquisição, Demandas e **Ofícios** usam essa lista. Em Ofícios, cada pessoa vê os
-ofícios dos **seus** departamentos (como integrante ou coordenadora) — por isso
-mantenha as pessoas vinculadas em dia.
+<RequerPermissao>Organização (identidade e sedes)</RequerPermissao>
 
 <Print src="institucional/organizacao.png" alt="Tela Organização: Dados da organização para leitura com o botão Editar organização; as sedes em cartões; os departamentos em cartões com a coordenação e o número de pessoas, e o botão Novo departamento." legenda="Organização: dados com Editar organização, e sedes e departamentos em cartões." />
 
+### Dados da organização
+
+<PassoAPasso>
+  <Passo titulo="Abra o formulário">
+    No cartão **Dados da organização**, clique em **Editar organização**. Os
+    dados aparecem em campos editáveis.
+  </Passo>
+  <Passo titulo="Preencha e salve">
+    Altere o que precisar e clique em **Salvar organização**. A mensagem
+    "Organização salva." confirma.
+  </Passo>
+</PassoAPasso>
+
+| Campo | O que é | Obrigatório | Formato |
+|---|---|---|---|
+| **Razão social** | Nome jurídico da entidade, usado em ofícios, fichas e documentos | Sim | Texto |
+| **Nome fantasia** | Nome curto (a sigla, por exemplo) | Não | Texto |
+| **CNPJ** | Pode digitar com ou sem pontos; o sistema guarda só os números | Não | 14 dígitos |
+| **Site institucional** | Endereço do site da entidade | Não | Começa com https:// |
+| **E-mail de contato** | Aparece na política de privacidade quando não há encarregado indicado | Não | E-mail |
+| **Página de notícias** | Página de notícias do site da entidade | Não | Começa com https:// |
+| **Feed RSS de notícias** | Endereço do feed (em geral termina em /feed/) | Não | Começa com https:// |
+| **Encarregado (DPO)**, **E-mail do encarregado**, **Política revisada em** | Grupo **Privacidade (LGPD)**. Ver [LGPD](/painel/ajuda/institucional/lgpd) | Não | Nome, e-mail, data |
+| **Logo** | Imagem do cabeçalho dos ofícios | Não | PNG, JPG ou WEBP, até 3 MB |
+
+A **Página de notícias** e o **Feed RSS** alimentam o quadro de notícias do
+painel inicial quando a entidade não tem notícias internas cadastradas em
+Comunicação. Os dois são opcionais: sem eles, o quadro só mostra as notícias
+internas.
+
+O **Logo** só é trocado se você escolher um arquivo. Deixar o campo vazio mantém
+o logo atual. Arquivo de outro tipo dá "O logo deve ser PNG, JPG ou WEBP.", e
+arquivo maior dá "O logo deve ter no máximo 3 MB.".
+
+### Regras de filiação
+
+O cartão **Regras de filiação** responde a uma pergunta:
+**A filiação depende de uma fonte pagadora?**
+
+- **Sim, sempre ligada a uma fonte pagadora**: todo recebimento fica vinculado
+  a uma empresa ou fundo de pensão, qualquer que seja a forma (consignado, Pix
+  ou boleto). Quem paga por Pix continua ligado à fonte. O novo cadastro de
+  filiado exige a fonte.
+- **Não, pode existir sem fonte pagadora**: o filiado pode contribuir direto à
+  entidade, por Pix ou boleto. As remessas ganham **Recebimentos sem fonte**, e
+  o novo cadastro pode ficar sem vínculo.
+
+Para mudar, clique em **Editar regras**, escolha a opção e clique em **Salvar
+regra**. A mudança vale para os cadastros e recebimentos lançados daqui em
+diante. Ver [Receitas](/painel/ajuda/filiados/receitas).
+
+<Print src="institucional/regras-filiacao.png" alt="Cartão Regras de filiação em Organização: a pergunta A filiação depende de uma fonte pagadora?, a resposta atual e a explicação, com o botão Editar regras." legenda="A regra da entidade sobre a fonte pagadora." />
+
+### Sedes
+
+Cada sede aparece num cartão, com o endereço e os telefones. O endereço e os
+telefones compõem o **rodapé dos ofícios**.
+
+<PassoAPasso>
+  <Passo titulo="Abra a sede">
+    Clique no cartão da sede. A página mostra Logradouro, Complemento, Bairro,
+    Cidade, CEP e Telefones.
+  </Passo>
+  <Passo titulo="Edite">
+    Clique em **Editar sede** e preencha **Logradouro**, **Número**,
+    **Complemento**, **Bairro**, **Cidade**, **UF** (duas letras), **CEP** e
+    **Telefones**. Nenhum campo é obrigatório.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Salvar sede**. A mensagem "Sede salva." confirma, e o próximo
+    ofício já sai com o rodapé novo.
+  </Passo>
+</PassoAPasso>
+
+No campo **Telefones**, escreva os números do jeito que devem sair no rodapé,
+separados por barra: por exemplo, "(22) 2765-9550 / (22) 99742-3547". O CEP pode
+ir com ou sem traço.
+
+<Aviso tipo="nota" titulo="Sede nova, nome ou exclusão">
+  A tela só edita o endereço e os telefones das sedes que já existem. Ela não
+  cria sede, não muda o nome da sede e não exclui sede. Para cadastrar uma
+  subsede nova ou mudar o nome de uma, peça a quem administra o sistema.
+</Aviso>
+
+### Departamentos
+
+Os departamentos aparecem em cartões, com a coordenação e o número de pessoas.
+Aquisição, Demandas e **Ofícios** usam essa lista. Em Ofícios, cada pessoa vê os
+ofícios dos **seus** departamentos (como integrante ou coordenadora). Por isso,
+mantenha as pessoas vinculadas em dia.
+
+Cada departamento tem um **Nome** (obrigatório), as **pessoas vinculadas** e o
+**Coordenador(a)**, que é **uma dessas pessoas**. Podem ser vinculados:
+
+- **Funcionários** ativos com conta de usuário;
+- **Diretores (mandato vigente)** com conta de usuário, exceto os que estão com a
+  situação **Excluído** no mandato.
+
+Quem não tem conta de usuário aparece numa linha abaixo das caixas: "Sem conta
+de usuário, por isso não vinculáveis". Para vincular essa pessoa, crie antes a
+conta em **Gestão → Usuários → Nova pessoa**.
+
+<PassoAPasso>
+  <Passo titulo="Crie o departamento">
+    Em **Organização**, clique em **Novo departamento**. Informe o **Nome** (por
+    exemplo, "Comunicação").
+  </Passo>
+  <Passo titulo="Marque as pessoas">
+    Em **Pessoas do departamento**, marque as caixas dos funcionários e dos
+    diretores que fazem parte dele.
+  </Passo>
+  <Passo titulo="Escolha a coordenação">
+    Em **Coordenador(a)**, escolha uma das pessoas marcadas. Só as marcadas
+    aparecem na lista. Se ninguém coordena, deixe **Sem coordenador**.
+  </Passo>
+  <Passo titulo="Crie">
+    Clique em **Criar departamento**. Você cai na página do departamento.
+  </Passo>
+  <Passo titulo="Altere depois">
+    Para mudar o nome, as pessoas ou a coordenação, abra o cartão do
+    departamento, clique em **Editar departamento**, faça as mudanças e clique
+    em **Salvar departamento**.
+  </Passo>
+</PassoAPasso>
+
+A página do departamento mostra as pessoas vinculadas em cartões, com a
+coordenação primeiro (selo **coordenação**) e, embaixo do nome, se a pessoa é
+Diretor(a) ou Funcionário(a) e o cargo. Quem saiu do quadro aparece como "fora
+do quadro atual".
+
+No formulário de edição, dois avisos podem aparecer:
+
+- "**… coordena o departamento mas não estava entre as pessoas — já vem
+  marcado; salve para confirmar.**" É um dado antigo. Salve para que o
+  coordenador passe a ser uma das pessoas.
+- O grupo **Vinculados, fora da lista de funcionários e da diretoria vigente**,
+  com a nota "saiu do quadro ou tem outro cadastro com o mesmo CPF". Essas
+  pessoas continuam marcadas. Desmarque e salve para tirá-las do departamento.
+
 <Print src="institucional/departamento.png" alt="Página do departamento Administrativo: coordenação de Ana Beatriz Nogueira e as pessoas vinculadas em cartões, cada uma com o cargo, a coordenadora com o selo coordenação, e o botão Editar departamento." legenda="A página do departamento: as pessoas vinculadas e o botão de editar." />
 
-<Aviso tipo="atencao" titulo="Excluir é tornar legado">
-  Um departamento não é apagado: compras, ofícios e contas continuam apontando
-  para ele. Para excluir, **desmarque todas as pessoas, deixe sem coordenador e
-  salve** (em **Editar departamento**); depois use **Excluir (tornar legado)**. O legado sai das listas de
-  escolha (nova compra, ofício, contratos…), continua nos registros antigos e
-  fica em **Departamentos legados**, onde pode ser **reativado**.
-</Aviso>
+#### Excluir (tornar legado) e reativar
+
+Um departamento não é apagado, porque compras, ofícios e contas continuam
+apontando para ele. "Excluir" quer dizer **tornar legado**: ele sai das listas
+de escolha (nova compra, ofício, contratos…) e continua nos registros antigos.
+
+<PassoAPasso>
+  <Passo titulo="Esvazie o departamento">
+    Abra o departamento, clique em **Editar departamento**, desmarque todas as
+    pessoas, deixe **Sem coordenador** e clique em **Salvar departamento**.
+  </Passo>
+  <Passo titulo="Torne legado">
+    No fim do formulário, clique em **Excluir (tornar legado)** e confirme. O
+    botão fica cinza enquanto houver pessoas ou coordenador.
+  </Passo>
+</PassoAPasso>
+
+Os legados não aparecem mais nos cartões. Eles ficam listados numa linha abaixo
+dos cartões: "Legados (fora das listas de escolha):", com o nome de cada um como
+link. Para trazer um de volta, clique no nome dele e, na página do departamento,
+clique em **Reativar**. Ele volta às listas de escolha, sem pessoas: marque-as de
+novo.
 
 ## Linhas institucionais
 
 Os celulares da entidade: **número** (com DDD), **operadora**, **chip** (o
-ICCID impresso no chip) e **com quem a linha está**. A lista de responsáveis
-vem em grupos: **Diretoria** (mandato vigente), **Funcionários**, **Prestadores**
-(classificados no Quadro da entidade) e **Outros com acesso ao painel**. Sem
-responsável, a linha fica "na entidade" e aparece como **Disponível**.
+ICCID impresso no chip) e **com quem a linha está**. Sem responsável, a linha
+fica "na entidade" e aparece como **Disponível**.
 
 <RequerPermissao>Linhas institucionais</RequerPermissao>
 
+| Campo | O que preencher | Obrigatório |
+|---|---|---|
+| **Número (com DDD)** | O número do celular, com ou sem pontuação. Precisa ter 10 ou 11 dígitos | Sim |
+| **Operadora** | Escolha na sugestão (Vivo, Claro, TIM, Oi, Algar) ou digite outra | Não |
+| **Chip (ICCID)** | O número longo impresso no chip | Não |
+| **Com quem está** | A pessoa que usa a linha, ou **Sem responsável (na entidade)** | Não |
+| **Observação** | Por exemplo: "aparelho da recepção, plano corporativo" | Não |
+
+A lista **Com quem está** vem em grupos: **Diretoria** (mandato vigente),
+**Funcionários**, **Prestadores** (classificados no Quadro da entidade) e
+**Outros com acesso ao painel**. Quem saiu do quadro mas ainda está com uma linha
+aparece no grupo **Fora do quadro atual**.
+
 <PassoAPasso>
-  <Passo titulo="Cadastrar">
+  <Passo titulo="Cadastre">
     Em **Institucional → Linhas institucionais**, abra **Adicionar linha**,
-    informe o número e, se tiver, a operadora, o chip, com quem está e uma
-    observação. O mesmo número não entra duas vezes.
+    preencha os campos e clique em **Cadastrar linha**. O mesmo número não entra
+    duas vezes: a tela avisa "Essa linha já está cadastrada.".
   </Passo>
-  <Passo titulo="Trocar de mãos">
-    As linhas ficam em cartões, cinco por fileira, com o número, com quem está (ou
-    o selo **Disponível**) e a operadora. Clique no cartão: a página da linha
-    mostra os dados e o botão **Editar linha** — escolha a nova pessoa em **Com
-    quem está** e salve. Na mesma página, **Remover linha** tira do cadastro uma
-    linha cancelada ou devolvida à operadora. Quem
-    saiu do quadro continua aparecendo na lista enquanto estiver com a linha,
-    em "Fora do quadro atual" — escolha outra pessoa ou "Sem responsável" para
-    devolvê-la à entidade.
+  <Passo titulo="Troque de mãos">
+    Clique no cartão da linha. Na página dela, clique em **Editar linha**,
+    escolha a nova pessoa em **Com quem está** e clique em **Salvar**. Para
+    devolver a linha à entidade, escolha **Sem responsável (na entidade)**.
   </Passo>
-  <Passo titulo="Encontrar">
-    A busca aceita parte do número, do chip, a operadora ou o nome da pessoa.
-    Os botões **Todas**, **Disponíveis** e **Em uso** filtram pela
-    disponibilidade — cada um mostra quantas linhas tem — e valem junto com a
-    busca. Para entregar uma linha a alguém, comece por **Disponíveis**.
+  <Passo titulo="Remova uma linha cancelada">
+    Na página da linha, clique em **Remover linha** e confirme. Use para a linha
+    cancelada ou devolvida à operadora.
   </Passo>
 </PassoAPasso>
+
+<Aviso tipo="atencao" titulo="Remover linha não tem volta">
+  A linha sai do cadastro. Se ela foi só entregue a outra pessoa, não remova:
+  troque o **Com quem está**.
+</Aviso>
+
+### Encontrar uma linha
+
+As linhas ficam em cartões, com o número, a pessoa (ou o selo **Disponível**) e a
+operadora. A busca aceita parte do número, do chip, a operadora ou o nome da
+pessoa; clique em **Filtrar**. Os botões **Todas**, **Disponíveis** e **Em uso**
+filtram pela disponibilidade, mostram quantas linhas há em cada um e valem junto
+com a busca. Para entregar uma linha a alguém, comece por **Disponíveis**.
 
 <Print src="institucional/linhas.png" alt="Tela Linhas institucionais: contagem de linhas e quantas estão disponíveis, o grupo Adicionar linha, a busca por número, chip, operadora ou pessoa, os botões Todas, Disponíveis e Em uso com a contagem de cada um e as linhas em cartões na grade de cinco por fileira, com o número, com quem está (ou o selo Disponível) e a operadora." legenda="Linhas institucionais: os celulares em cartões, com o filtro de disponibilidade." />
 
 <Print src="institucional/linha.png" alt="Página de uma linha: o número no título com o selo Em uso, a frase Com Ana Beatriz Nogueira, os dados (número, operadora, chip, com quem está e observação) com o botão Editar linha e, abaixo, Remover linha." legenda="A página da linha: os dados, Editar linha e Remover linha." />
 
-As linhas que existiam no sistema anterior vieram com número, operadora e chip,
-mas **sem responsável** — lá não havia esse campo. Parte delas ganhou o
+As linhas que vieram do sistema anterior trouxeram número, operadora e chip, mas
+**sem responsável**, porque lá não havia esse campo. Parte delas ganhou o
 responsável deduzido pelo telefone: quando o número da linha estava no cadastro
 de uma pessoa (telefone, WhatsApp ou ficha de filiação), a linha foi atribuída a
 ela. Confira essas e preencha **Com quem está** nas demais.
 
-## Registro sindical (MTE)
-
-<RequerPermissao>Registro sindical (MTE)</RequerPermissao>
-
-Os registros da entidade no Ministério do Trabalho e Emprego. **Novo registro** pede
-o **Tipo** (Registro sindical, CNES ou Carta sindical), a **Situação** (Ativo, Em
-análise ou Cancelado), o **Nº do processo / registro**, a **Categoria representada**,
-a **Data do registro**, a **Data de publicação (DOU)**, a **Base territorial /
-abrangência**, as **Observações** e o **Documento** em PDF. Na página do registro
-ficam **Editar** e **Excluir**. Ao editar, deixar o documento vazio mantém o atual.
-
-## E-mails institucionais
-
-<RequerPermissao>E-mails institucionais</RequerPermissao>
-
-Os endereços da entidade e o responsável por cada um. Em **Adicionar e-mail
-institucional**, informe o **Endereço** e o **Responsável**, escolhido nos
-mesmos grupos das linhas: diretoria, funcionários, prestadores e outros com acesso
-ao painel. A lista tem busca por
-endereço ou responsável, e cada item pode ser editado ou removido. O e-mail aparece
-no **Meu perfil** do responsável, em **Contatos corporativos**. O cadastro aqui é só
-um registro: criar ou apagar a caixa de e-mail continua sendo no provedor.
+A linha que está com uma pessoa aparece no **Meu perfil** dela, em **Contatos
+corporativos**.
 
 ## Ramais e telefones diretos
 
-As linhas **fixas** da entidade: o **ramal**, o **telefone direto** (com DDD) ou
-os dois, o **local** (sala, setor) e **quem atende**, escolhido nos mesmos grupos
-das linhas: diretoria, funcionários, prestadores e outros com acesso ao painel;
-sem pessoa, o ramal é de **uso geral** (recepção, sala de reunião).
+As linhas **fixas** da entidade: o **ramal**, o **telefone direto** ou os dois, o
+**local** e **quem atende**. Sem pessoa, o ramal é de **uso geral** (recepção,
+sala de reunião).
 
 <RequerPermissao>Linhas institucionais</RequerPermissao>
 
+| Campo | O que preencher | Regra |
+|---|---|---|
+| **Ramal** | O número curto do ramal, por exemplo 2104 | De 2 a 6 dígitos. Não pode repetir |
+| **Telefone direto (com DDD)** | O número que liga direto para a mesa | 10 ou 11 dígitos |
+| **Local** | Sala ou setor, por exemplo "Sala da secretaria" | Opcional |
+| **Quem atende** | A pessoa, nos mesmos grupos das linhas, ou **Uso geral (sem pessoa)** | Opcional |
+| **Observação** | Qualquer anotação | Opcional |
+
+É preciso informar o ramal, o telefone direto ou os dois. Sem nenhum, a tela
+avisa "Informe o ramal, o telefone direto ou os dois.".
+
 <PassoAPasso>
-  <Passo titulo="Cadastrar">
-    Em **Institucional → Ramais e telefones diretos**, abra **Adicionar ramal**
-    e preencha o ramal e/ou o telefone direto, o local e quem atende. O mesmo
-    ramal não entra duas vezes.
+  <Passo titulo="Cadastre">
+    Em **Institucional → Ramais e telefones diretos**, abra **Adicionar ramal**,
+    preencha os campos e clique em **Cadastrar ramal**.
   </Passo>
-  <Passo titulo="Alterar ou remover">
-    Na lista, o **lápis** troca a linha pelo formulário de edição; a
-    **lixeira** remove o ramal do cadastro.
+  <Passo titulo="Altere">
+    Na lista, clique no **lápis** do ramal. A linha vira formulário: altere e
+    clique em **Salvar**.
+  </Passo>
+  <Passo titulo="Remova">
+    Clique na **lixeira** e confirme "Remover este ramal do cadastro?". Não tem
+    volta.
   </Passo>
 </PassoAPasso>
 
 <Print src="institucional/ramais.png" alt="Ramais e telefones diretos: a contagem de ramais, o grupo Adicionar ramal e a lista com o ramal, o telefone direto, quem atende e o local de cada um, com o lápis e a lixeira." legenda="Ramais e telefones diretos: quem atende em cada linha fixa." />
 
 O ramal e o telefone direto de cada pessoa aparecem no **Meu perfil** dela, em
-**Contatos corporativos**, junto com o e-mail institucional e a linha celular
-que estão com ela. O perfil só espelha: a correção é feita aqui.
+**Contatos corporativos**, junto com o e-mail institucional e a linha celular que
+estão com ela. O perfil só espelha: a correção é feita aqui.
+
+## E-mails institucionais
+
+Os endereços da entidade (secretaria@, financeiro@…) e quem responde por cada um.
+
+<RequerPermissao>E-mails institucionais</RequerPermissao>
+
+<PassoAPasso>
+  <Passo titulo="Cadastre">
+    Em **Institucional → E-mails institucionais**, abra **Adicionar e-mail
+    institucional**. Preencha o **Endereço** (obrigatório, no formato
+    setor@organizacao.org.br) e escolha o **Responsável**, nos mesmos grupos das
+    linhas, ou **Sem responsável**. Clique em **Cadastrar e-mail**.
+  </Passo>
+  <Passo titulo="Encontre">
+    Digite parte do endereço ou o nome do responsável na busca e clique em
+    **Filtrar**. Cada e-mail aparece num cartão com o responsável e a data em
+    que foi cadastrado ("desde …").
+  </Passo>
+  <Passo titulo="Altere">
+    Clique no cartão para abrir a edição, troque o **Endereço** ou o
+    **Responsável** e clique em **Salvar**.
+  </Passo>
+  <Passo titulo="Remova">
+    Clique na **lixeira** do cartão.
+  </Passo>
+</PassoAPasso>
+
+<Aviso tipo="atencao" titulo="A lixeira remove na hora">
+  A lixeira dos e-mails não pede confirmação: o registro sai assim que você
+  clica. Se clicou por engano, cadastre o endereço de novo.
+</Aviso>
+
+O e-mail aparece no **Meu perfil** do responsável, em **Contatos corporativos**.
+O cadastro aqui é só um registro: criar, apagar ou trocar a senha da caixa de
+e-mail continua sendo no provedor de e-mail da entidade.
+
+## Registro sindical (MTE)
+
+Os registros da entidade no Ministério do Trabalho e Emprego, com o documento em
+PDF.
+
+<RequerPermissao>Registro sindical (MTE)</RequerPermissao>
+
+A lista mostra **Nº / registro**, **Tipo**, **Categoria**, **Data** e
+**Situação** de cada registro. Clique no número para abrir o registro.
+
+<PassoAPasso>
+  <Passo titulo="Crie">
+    Em **Institucional → Registro sindical (MTE)**, clique em **Novo registro**.
+  </Passo>
+  <Passo titulo="Preencha">
+    Preencha os campos da tabela abaixo e anexe o **Documento** em PDF, se tiver.
+  </Passo>
+  <Passo titulo="Salve">
+    Clique em **Criar registro**. Você cai na página do registro, com a mensagem
+    "Registro salvo.". **Cancelar** volta sem gravar.
+  </Passo>
+  <Passo titulo="Altere ou exclua">
+    Na página do registro, **Editar** abre o mesmo formulário (o botão final
+    passa a ser **Salvar registro**). **Excluir** apaga o registro e volta para a
+    lista.
+  </Passo>
+</PassoAPasso>
+
+| Campo | Valores e formato |
+|---|---|
+| **Tipo** | Registro sindical (padrão), CNES ou Carta sindical |
+| **Situação** | **Ativo** (padrão): registro em vigor. **Em análise**: pedido ainda no Ministério. **Cancelado**: perdeu a validade |
+| **Nº do processo / registro** | O número que o MTE deu. Sem ele, a lista mostra "(sem número)" |
+| **Categoria representada** | Por exemplo, "trabalhadores na indústria do petróleo" |
+| **Data do registro** e **Data de publicação (DOU)** | Datas no calendário |
+| **Base territorial / abrangência** | Municípios e categorias cobertos pelo registro |
+| **Observações** | Texto livre |
+| **Documento** | Só PDF. Outro tipo dá "O documento deve ser um PDF." |
+
+Nenhum campo é obrigatório. Ao editar, deixar o **Documento** vazio mantém o PDF
+atual; escolher outro arquivo substitui. Na página do registro, **Abrir PDF**
+mostra o documento guardado.
+
+<Aviso tipo="atencao" titulo="Excluir não pede confirmação">
+  O botão **Excluir** do registro apaga na hora, sem perguntar. Se o registro só
+  perdeu a validade, prefira mudar a **Situação** para **Cancelado**: ele fica no
+  histórico.
+</Aviso>
 
 ## Erros comuns
 
-- **"Vejo uma área e não as outras."** Cada uma tem **permissão própria**
-  (Organização, Mandatos e integrantes, Atas, Deliberações, Ajudas, Custeio, Usuários,
-  Auditoria). **API e webhooks** e **LGPD** exigem a de Organização.
+- **"Vejo uma área e não as outras."** Cada cartão tem permissão própria (veja a
+  tabela no início). Organização e LGPD exigem **Organização (identidade e
+  sedes)**; Linhas e Ramais, **Linhas institucionais**; E-mails, **E-mails
+  institucionais**; Registro MTE, **Registro sindical (MTE)**. Usuários, API,
+  Auditoria e Controle de acesso estão no módulo Gestão.
+- **"Cliquei no cartão e caí em Sem acesso."** Quem tem só a permissão de
+  Organização vê os cartões **Atas de reunião**, **Registro sindical (MTE)** e
+  **E-mails institucionais**, mas essas telas pedem a permissão própria de cada
+  uma. Peça a permissão específica em Gestão → Usuários.
 - **"O diretor não aparece entre os responsáveis (linha, e-mail, ramal) ou entre
-  as pessoas do departamento."** O diretor entra pela conta de usuário ligada a
-  ele no mandato (o lápis do integrante, em Diretoria) ou, sem essa ligação, pela
-  conta com o mesmo CPF. Diretor sem conta de usuário não pode ser escolhido.
+  as pessoas do departamento."** O diretor entra pela **conta de usuário com o
+  mesmo CPF**. Não há campo de usuário no integrante: ao buscar o filiado no
+  lápis do integrante (Diretoria → mandato → lápis → **Pessoa**), o sistema cruza
+  o CPF dele com as contas de usuário. Se o diretor não tem conta, crie em
+  **Gestão → Usuários → Nova pessoa** com o mesmo CPF. Diretor com a situação
+  **Excluído** no mandato também não aparece.
 - **"O coordenador que quero não aparece."** Ele precisa estar entre as
-  **pessoas marcadas** do departamento — marque-o na lista primeiro.
-- **"Excluir (tornar legado) está bloqueado."** Ainda há pessoas ou coordenador
-  no departamento: desmarque todos, deixe sem coordenador e salve.
-- **"Mudei o logo/razão e não refletiu no ofício."** Os dados da **Organização**
-  (logo, razão social, sedes) alimentam ofícios, fichas e rodapés — confira o
-  cadastro em Organização.
+  **pessoas marcadas** do departamento: marque-o primeiro. Se mesmo assim der
+  "O coordenador precisa ser uma das pessoas vinculadas ao departamento — marque-o
+  na lista.", marque a caixa dele e salve de novo.
+- **"Excluir (tornar legado) está cinza."** Ainda há pessoas ou coordenador no
+  departamento: desmarque todos, deixe sem coordenador e salve. A mensagem
+  "Antes de tornar legado, retire as pessoas vinculadas e o coordenador e salve o
+  departamento." diz o mesmo.
+- **"Não acho o departamento antigo."** Ele virou legado. Procure na linha
+  "Legados (fora das listas de escolha)" abaixo dos cartões e clique em
+  **Reativar** na página dele.
+- **"Preciso cadastrar uma sede nova."** A tela não cria sedes: peça a quem
+  administra o sistema.
+- **"Informe o número com DDD (10 ou 11 dígitos)."** O número da linha está
+  incompleto. Inclua o DDD.
+- **"O ramal tem de 2 a 6 dígitos."** Ramais com 1 dígito ou mais de 6 não são
+  aceitos. Para um número longo, use o campo **Telefone direto**.
+- **"Mudei o logo ou a razão social e não refletiu no ofício."** Confira se
+  clicou em **Salvar organização** e se a mensagem "Organização salva." apareceu.
+  O logo só muda quando você escolhe um arquivo.
 
 <VejaTambem
   links={[
     {
       titulo: "Diretoria",
       href: "/painel/ajuda/institucional/diretoria",
-      descricao: "Mandatos, integrantes e signatários",
+      descricao: "Mandatos, integrantes, atas e deliberações",
     },
     {
       titulo: "Ajudas institucionais",
@@ -227,7 +456,7 @@ que estão com ela. O perfil só espelha: a correção é feita aqui.
     {
       titulo: "Usuários e permissões",
       href: "/painel/ajuda/gestao/usuarios",
-      descricao: "Acesso ao painel por área",
+      descricao: "Contas de usuário e acesso ao painel por área",
     },
     {
       titulo: "LGPD: retenção e descarte",

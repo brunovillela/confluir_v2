@@ -4,8 +4,18 @@ os PDFs que teve ao longo do tempo.
 
 <RequerPermissao>Documentos</RequerPermissao>
 
-Quem tem essa permissão consulta, cadastra, edita e exclui. Quem não a tem não vê
-a área.
+**Onde fica:** **Ferramentas → Documentos**. Quem tem essa permissão consulta,
+cadastra, edita e exclui. Quem não a tem não vê a área (a exceção é o procedimento
+de uma tarefa, abaixo).
+
+| Campo | Obrigatório | O que preencher |
+|---|---|---|
+| **Título do documento** | Sim | O nome pelo qual será procurado, como "Alvará da Sede Macaé" |
+| **Categorias** | Não | Uma, várias ou nenhuma |
+| **Nome da versão** | Não | O que distingue esta versão, como "Emissão 2024" ou "Renovação 2026" |
+| **Arquivo (PDF, até 20 MB)** | Só na nova versão | Só PDF. No cadastro do documento, a primeira versão é opcional |
+| **Início da vigência** / **Término da vigência** | Não | O término é o que gera o aviso de vencimento |
+| **Sem vigência definida (validade indeterminada)** | Não | Para o que não vence, como o estatuto. Fica fora dos avisos |
 
 ## Cadastrar um documento
 
@@ -23,12 +33,17 @@ a área.
     o **Início da vigência** e o **Término da vigência**, ou marque **Sem vigência
     definida (validade indeterminada)**.
   </Passo>
+  <Passo titulo="Crie">
+    Clique em **Criar documento**. A página do documento abre. Se o PDF não subiu,
+    o cadastro fica salvo e a página avisa: suba o arquivo em **Adicionar nova
+    versão**.
+  </Passo>
 </PassoAPasso>
 
 ## Novas versões
 
-Na página do documento, abra **Adicionar nova versão** e suba o PDF, com o nome e
-a vigência. As versões ficam listadas com a data, a vigência e o botão **Abrir
+Na página do documento, abra **Adicionar nova versão**, suba o PDF, informe o nome e
+a vigência e clique em **Adicionar versão**. As versões ficam listadas com a data, a vigência e o botão **Abrir
 PDF**. Uma versão antiga não é substituída: as duas continuam lá, até que alguém
 exclua a que não serve mais pela lixeira da linha.
 
@@ -41,20 +56,33 @@ como **Sem vigência** não entra. O mesmo aparece no painel, em **Vencido nas �
 você cuida**, e no resumo semanal. Para receber o resumo por e-mail, Telegram ou
 celular, ligue **Resumo diário de vencimentos** em **Meu perfil → Avisos**.
 
-**Editar** muda o título e as categorias. **Excluir** apaga o documento, com todas
-as versões e arquivos, depois de uma confirmação. A exclusão não tem como ser
-desfeita pela tela.
+**Editar** muda o título e as categorias. Para trocar o arquivo ou a vigência, inclua
+uma nova versão.
+
+A lixeira da linha de uma **versão** apaga a versão e o arquivo dela, depois da
+confirmação "Excluir esta versão e o arquivo?". **Excluir** o documento apaga tudo,
+com todas as versões e arquivos, depois de "Excluir este documento? Todas as versões
+e arquivos serão apagados."
+
+<Aviso tipo="perigo" titulo="Exclusão sem volta">
+  Versão ou documento excluído não se recupera pela tela. Se o arquivo antigo pode
+  ser pedido numa fiscalização, mantenha a versão: a mais recente é a que vale para
+  os avisos e para os procedimentos.
+</Aviso>
 
 ## Encontrar um documento
 
-A lista tem busca pelo nome e filtro por categoria, e mostra as categorias, o
-número de versões e a data da última atualização.
+A lista tem a busca **Nome do documento** e o filtro de categoria (**Todas as
+categorias** ou uma delas), e mostra as categorias, o número de versões e a data da
+última atualização.
 
 ## Categorias
 
-O botão **Categorias** abre o cadastro: **Nova categoria** e a lista das existentes,
-que podem ser renomeadas. Uma categoria em uso não pode ser excluída: tire-a dos
-documentos antes.
+O botão **Categorias** abre o cadastro: escreva em **Nova categoria** (por exemplo,
+"Alvarás") e clique em **Adicionar**. Na lista das existentes, **Editar** abre o campo **Nome** para
+renomear, e a lixeira exclui, com confirmação. Uma categoria em uso não pode ser
+excluída: a tela diz "Categoria em uso por N documento(s) — remova o vínculo antes de
+excluir." Abra cada documento, desmarque a categoria em **Editar** e tente de novo.
 
 ## Procedimentos ligados a tarefas
 
@@ -70,9 +98,16 @@ achá-los.
 
 - **"Não acho um documento."** Limpe o filtro de **categoria**: um documento em
   outra categoria não aparece com o filtro ligado.
-- **"O arquivo deve ser um PDF."** Só PDF é aceito, com até 20 MB.
-- **"Categoria em uso."** Tire a categoria dos documentos que a usam e tente de
-  novo.
+- **"O arquivo deve ser um PDF."** Só PDF é aceito. Salve a imagem ou o Word como
+  PDF antes.
+- **"O arquivo deve ter no máximo 20 MB."** Reduza o PDF (digitalização em
+  resolução menor) e envie de novo.
+- **"Escolha o PDF da nova versão."** Em **Adicionar nova versão**, o arquivo é
+  obrigatório.
+- **"Informe o título do documento."** O título é o único campo obrigatório do
+  cadastro.
+- **"Categoria em uso por N documento(s)…"** Tire a categoria dos documentos que a
+  usam e tente de novo.
 - **"O documento foi criado, mas o arquivo não pôde ser enviado."** O cadastro
   ficou salvo: suba o arquivo em **Adicionar nova versão**.
 - **"Um documento antigo não abre."** Alguns arquivos migrados podem ter endereço

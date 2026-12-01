@@ -122,6 +122,12 @@ export const AREAS_AJUDA: AreaAjuda[] = [
         resumo: "Cadastro, vínculos e o perfil completo do funcionário",
       },
       {
+        slug: "roteiros",
+        titulo: "Admissões e desligamentos",
+        resumo:
+          "Admitir e desligar funcionários, o roteiro de cada entrada e saída e o contrato de experiência",
+      },
+      {
         slug: "contracheques",
         titulo: "Contracheques",
         resumo: "Remessas mensais, 13º, férias e liberação ao funcionário",
@@ -768,11 +774,6 @@ export const AREAS_AJUDA: AreaAjuda[] = [
         titulo: "Custeio institucional",
         resumo:
           "Custeios a diretores, demitidos políticos e convidados, com autorização",
-      },
-      {
-        slug: "auditoria",
-        titulo: "Auditoria",
-        resumo: "Alterações, exportações e chamadas à API: filtros e leitura das linhas",
       },
       {
         slug: "lgpd",

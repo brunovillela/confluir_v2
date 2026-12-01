@@ -1,68 +1,146 @@
-Cada espaço tem um endereço próprio que a entidade divulga — o trabalhador,
-a entidade parceira ou o terceiro pede por ali, sem login e sem conta.
+Cada espaço tem um endereço próprio que a entidade divulga. O trabalhador, a
+entidade parceira ou o terceiro pede por ali, sem login e sem conta. Este
+artigo mostra o que a pessoa vê e faz, para a equipe saber orientar quem liga.
 
 Quem solicita não precisa de permissão. Na equipe, quem acompanha os pedidos precisa de
 <RequerPermissao>Cessão de espaços</RequerPermissao>.
 
 ## O link público
 
-Cada espaço tem um endereço próprio — **/espaco/&lt;nome-do-espaço&gt;** —, que a
-entidade divulga. Ele mostra a descrição, os horários de cessão e, quando o
-espaço permite, a **agenda dos próximos 21 dias**, com o que já está ocupado
-riscado.
+O endereço é **/espaco/&lt;nome-do-espaço&gt;**, e fica no cartão **Link para
+divulgar**, na página do espaço (veja [Cadastrar um espaço](/painel/ajuda/espacos)).
+A página mostra:
 
-Quem solicita responde sobre o público e o evento, e **vê na hora** o que aquilo
-vai exigir, com a conta aberta: de onde veio cada bombeiro e cada segurança.
-Exigência sem explicação vira discussão no dia do evento.
+- o nome, a sede, a lotação e se a visita técnica é obrigatória ou facultativa;
+- a **descrição** do espaço;
+- **Horários em que o espaço é cedido**, dia a dia;
+- quando o espaço permite, a agenda dos **Próximos 21 dias**, com os horários
+  livres em verde e os ocupados ou bloqueados riscados;
+- o aviso de que a cessão é formalizada por termo, quando o espaço exige;
+- o formulário do pedido.
+
+A agenda é só informativa: "a confirmação vem depois da análise do pedido".
 
 <Print src="espacos/publico.png" alt="Página pública de um espaço com a descrição, os horários, a agenda dos próximos 21 dias, o formulário do pedido e o cartão que calcula bombeiros e seguranças pelas respostas." legenda="O link público: agenda, pedido e as exigências calculadas ao vivo." />
 
+## Quem pode pedir
+
+| Regra do espaço | O que a pessoa vê |
+|---|---|
+| **Qualquer pessoa** | O formulário direto. |
+| **Somente filiados** | Primeiro o cartão **Identifique-se**: informa o **CPF** e clica em **Continuar**. Com filiação ativa, o pedido sai em nome dela, com os dados do cadastro, e o código vai para o e-mail do cadastro (a tela mostra o e-mail mascarado). |
+| **Público interno** | Precisa estar logado no sistema; sem login, o envio é recusado. |
+
+## O formulário, passo a passo
+
 <PassoAPasso>
-  <Passo titulo="Quem pode pedir">
-    **Qualquer pessoa** preenche direto. **Somente filiados** pede o CPF antes,
-    conferido na base — quem não está com a filiação ativa não passa. **Público
-    interno** exige estar logado no sistema.
+  <Passo titulo="Quem está pedindo">
+    **Nome completo** e **E-mail** (obrigatórios, exceto para filiado, que já vem
+    do cadastro), **Telefone**, **Entidade ou empresa que representa**,
+    **Responsável no dia do evento** e **Telefone do responsável**.
   </Passo>
-  <Passo titulo="O código por e-mail">
-    Depois de enviar, chega um código de 6 dígitos. Enquanto ele não for
-    digitado, o pedido fica em rascunho e **não aparece para a equipe** — um
-    e-mail digitado errado não vira trabalho nem cessão para a pessoa errada.
+  <Passo titulo="Quando">
+    **Início** e **Término** (data e hora, obrigatórios). **Liberação para
+    montagem** (quando precisa entrar para montar) e **Fim da desmontagem** (até
+    quando vai ocupar para desmontar) são opcionais.
   </Passo>
-  <Passo titulo="O número do pedido">
-    Confirmado o código, o pedido ganha número sequencial e entra na fila.
+  <Passo titulo="O evento">
+    **Para que o espaço será usado?** (obrigatório), **Público estimado** (não
+    passa da lotação, que a tela mostra embaixo), as perguntas de **Sobre o
+    público e o evento** (crianças, pessoas idosas, mobilidade reduzida, bebida
+    alcoólica, possível estresse emocional) e **Outras informações**.
+  </Passo>
+  <Passo titulo="Confere as exigências">
+    O cartão de exigências mostra **na hora** quantos bombeiros civis e
+    seguranças o evento vai exigir, e de onde veio cada um. Exigência sem
+    explicação vira discussão no dia do evento.
+  </Passo>
+  <Passo titulo="Envia">
+    Clica em **Enviar pedido**.
+  </Passo>
+  <Passo titulo="Confirma o e-mail">
+    Aparece o cartão **Confirme seu e-mail**. Chega um código de 6 dígitos;
+    a pessoa digita em **Código** e clica em **Confirmar**. Se não chegou, **Não
+    recebi o código** manda outro para o mesmo e-mail.
+  </Passo>
+  <Passo titulo="Recebe o número">
+    A tela mostra **Pedido nº N registrado.** O pedido entra na fila da equipe,
+    e quem cuida de espaços recebe um aviso no sino (e por e-mail ou Telegram,
+    conforme a preferência de cada um).
   </Passo>
 </PassoAPasso>
+
+<Aviso tipo="atencao" titulo="Sem o código, o pedido não chega à equipe">
+  Enquanto o código não é digitado, o pedido fica em **Aguardando confirmação do
+  e-mail** e não aparece na fila. Um e-mail digitado errado não vira trabalho
+  nem cessão para a pessoa errada. O código **vale 20 minutos** e aceita até
+  **5 tentativas**; depois disso, é preciso pedir outro em **Não recebi o
+  código**.
+</Aviso>
 
 <Aviso tipo="nota" titulo="O que já foi pedido não muda quando a regra muda">
   As exigências são **copiadas** para o pedido no momento em que ele é feito. A
   entidade pode rever as faixas amanhã: quem pediu hoje continua com o que foi
-  combinado. Num documento que fala de segurança de pessoas, isso não pode
-  mudar sozinho.
+  combinado.
 </Aviso>
 
 <Aviso tipo="nota" titulo="Montagem e desmontagem ocupam o espaço">
-  Quem pede informa quando precisa entrar para montar e até quando vai ocupar
-  para desmontar. É esse período inteiro que conta para o choque com outro
-  pedido — e o choque considera também os espaços que **dividem ambiente**.
+  É o período inteiro, da liberação para montagem ao fim da desmontagem, que
+  conta para o choque com outro pedido, e o choque considera também os espaços
+  que **dividem ambiente**. Pedidos na fila, em análise e confirmados ocupam a
+  agenda; recusados e cancelados liberam.
 </Aviso>
+
+O sistema não confere se o horário pedido cabe nas faixas oferecidas. Se alguém
+pedir fora delas, a equipe trata na análise (recusa ou combina outro horário).
 
 Depois disso, o pedido segue pela esteira da equipe. Veja
 [Analisar um pedido](/painel/ajuda/espacos/pedidos).
 
+## Os e-mails que o solicitante recebe
+
+| Quando | Assunto |
+|---|---|
+| Ao enviar o pedido | o código de confirmação |
+| Visita agendada | "Visita técnica agendada — espaço", dizendo que a presença dele é necessária |
+| Cessão confirmada | "Cessão confirmada — espaço" |
+| Pedido negado na autorização ou recusado | "Pedido não aprovado — espaço", com o motivo |
+| Pedido cancelado | "Pedido cancelado — espaço", com o motivo, se houver |
+| Termo enviado para assinatura | o link pessoal para assinar, quando chegar a vez dele |
+| Termo assinado pelas duas partes | "Termo de cessão assinado — espaço" |
+
 ## Erros comuns
 
-- **&quot;A pessoa diz que enviou o pedido, mas ele não aparece.&quot;** Falta
-  ela digitar o **código** que foi para o e-mail. Sem isso o pedido fica em
-  rascunho. Confira o endereço que ela informou.
-- **&quot;O público estimado não aceita o número.&quot;** O campo é limitado
-  pela **lotação** do espaço. Se o evento é maior, o espaço é outro.
-- **&quot;Onde fica o link para divulgar?&quot;** No cartão **Link para
-  divulgar**, na página do espaço, com botão de copiar e mensagem pronta.
-- **&quot;O link do espaço não abre.&quot;** Espaço **indisponível** ou sem
-  faixa de horário não tem página pública — é assim que se prepara um cadastro
-  sem divulgá-lo antes da hora.
-- **&quot;Um filiado não consegue passar do CPF.&quot;** O espaço cedido só a
-  filiados exige filiação **ativa**. Confira a condição em Filiados.
+Mensagens que a pessoa vê na página, e o que dizer a ela:
+
+- **"Não foi possível confirmar uma filiação ativa com este CPF. Procure a
+  secretaria."** O espaço é só para filiados, e o CPF não tem filiação ativa.
+  Confira a condição em Filiados.
+- **"O seu cadastro não tem e-mail para receber o código. Procure a
+  secretaria."** O filiado não tem e-mail na ficha. Inclua o e-mail ou registre
+  o pedido pela equipe, em **Registrar pedido**.
+- **"Este espaço é reservado ao público interno. Entre no sistema para
+  solicitar."** A pessoa precisa entrar com login de funcionário ou diretor.
+- **"O código expirou. Peça um novo."** Passaram os 20 minutos. Clique em **Não
+  recebi o código**.
+- **"Muitas tentativas. Peça um novo código."** Foram 5 tentativas erradas.
+  Peça outro código.
+- **"Código errado."** Confira os 6 dígitos do e-mail mais recente.
+- **"A data já passou."** O início escolhido é no passado.
+- **"O término tem de ser depois do início."** Confira as datas e horas.
+- **"A lotação deste espaço é de N pessoas."** O público estimado passou da
+  lotação. Se o evento é maior, o espaço é outro.
+- **"Já há um pedido para o espaço nesse período."** Outro pedido, na fila, em
+  análise ou confirmado, ocupa o horário, contando montagem e desmontagem e os
+  espaços que dividem ambiente.
+- **"O espaço está bloqueado nesse período."** Há um bloqueio (manutenção, agenda
+  prioritária) nesse intervalo.
+- **"Diga para que o espaço será usado."** O campo da finalidade é obrigatório.
+- **"A pessoa diz que enviou o pedido, mas ele não aparece."** Falta ela
+  digitar o **código**. Peça que abra o e-mail (e a caixa de spam) ou use **Não
+  recebi o código**.
+- **"O link do espaço dá página não encontrada."** O espaço está
+  **indisponível**. Se o link abre sem formulário, falta faixa de horário.
 
 <VejaTambem
   links={[
