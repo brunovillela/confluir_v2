@@ -20,7 +20,7 @@ import {
 import { Paginacao } from "@/components/paginacao"
 import { requirePermissao } from "@/lib/auth"
 import { buscarVeiculo, listarMovimentacoes } from "@/lib/db/veiculos"
-import { formatarData } from "@/lib/formato"
+import { formatarData, formatarDataHora } from "@/lib/formato"
 import { momentoBR } from "@/lib/veiculos-constantes"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
@@ -29,6 +29,9 @@ import { ancoraDaLinha, enderecoDaLista, linkComVoltar } from "@/lib/voltar-list
 
 import { CabecalhoVeiculo } from "../cabecalho-veiculo"
 import { RolarParaLinha } from "@/components/rolar-para-linha"
+import { IconeAbastecimentos } from "@/components/veiculos-cruzamento"
+import { abastecimentosDosCondutores } from "@/lib/db/veiculos-cruzamento"
+import { cruzarUsoEAbastecimentos, instanteAtual, kmNoTrajeto, periodoDoUso } from "@/lib/veiculos-cruzamento"
 
 export const metadata: Metadata = { title: "Histórico de uso do veículo — Confluir" }
 
@@ -108,6 +111,25 @@ export default async function HistoricoVeiculoPage({
 
   const pag = lerPaginacao(brutos, POR_PAGINA)
   const pagina = paginar(filtradas, pag)
+
+  // Abastecimentos do condutor durante cada saída da página (só a gestão vê
+  // abastecimentos): pelo condutor e pelo horário, seja qual for o veículo
+  // lançado no abastecimento — o relatório do posto às vezes erra o carro.
+  const agora = instanteAtual()
+  const ultimas = new Set(todas[0] ? [todas[0].id] : [])
+  const periodos = pagina.linhas
+    .map((m) => periodoDoUso(m, { ultimaDoVeiculo: ultimas.has(m.id), agora }))
+    .filter((p): p is { ini: number; fim: number } => p !== null)
+  const abastecimentosDoUso =
+    gestor && periodos.length
+      ? await abastecimentosDosCondutores(
+          pagina.linhas.map((m) => m.condutor_id ?? ""),
+          new Date(Math.min(...periodos.map((p) => p.ini))).toISOString(),
+          new Date(Math.max(...periodos.map((p) => p.fim))).toISOString()
+        )
+      : []
+  const { porMovimentacao } = cruzarUsoEAbastecimentos(pagina.linhas, abastecimentosDoUso, { ultimas, agora })
+  const diaSP = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(t))
 
   return (
     <>
@@ -261,6 +283,11 @@ export default async function HistoricoVeiculoPage({
                 <TableHead>Previsão</TableHead>
                 <TableHead className="text-right">Hodômetro</TableHead>
                 <TableHead className="text-right">Km</TableHead>
+                {gestor && (
+                  <TableHead className="w-10" title="Abastecimentos do condutor durante o uso">
+                    <span className="sr-only">Abastecimentos</span>
+                  </TableHead>
+                )}
                 <TableHead>Observação</TableHead>
                 {gestor && <TableHead className="w-20" />}
               </TableRow>
@@ -320,6 +347,35 @@ export default async function HistoricoVeiculoPage({
                   <TableCell className="text-right tabular-nums">
                     {m.km_rodado?.toLocaleString("pt-BR") ?? "—"}
                   </TableCell>
+                  {gestor && (
+                    <TableCell className="text-center">
+                      {(() => {
+                        const abs = porMovimentacao.get(m.id)
+                        const p = periodoDoUso(m, { ultimaDoVeiculo: ultimas.has(m.id), agora })
+                        if (!abs?.length || !p || !m.condutor_id) return null
+                        return (
+                          <IconeAbastecimentos
+                            href={`/painel/veiculos/abastecimentos?condutor=${m.condutor_id}&de=${diaSP(p.ini)}&ate=${diaSP(p.fim)}`}
+                            itens={abs.map((a) => ({
+                              id: a.id,
+                              quando: formatarDataHora(a.data_hora),
+                              posto: a.posto,
+                              cidade: a.cidade,
+                              combustivel: a.combustivel,
+                              litros: a.litros,
+                              valor: a.valor,
+                              hodometro: a.hodometro,
+                              veiculo: {
+                                situacao: a.veiculo_id === veiculo.id ? "este" : a.veiculo_id ? "outro" : "sem",
+                                placa: a.veiculo_id ? a.veiculoPlaca : a.placaInformada,
+                              },
+                              kmConfere: kmNoTrajeto(a.hodometro, m.hodometro_retirada, m.hodometro_devolucao),
+                            }))}
+                          />
+                        )
+                      })()}
+                    </TableCell>
+                  )}
                   <TableCell className="text-muted-foreground max-w-64">
                     <span className="line-clamp-1">{m.observacao_retorno ?? "—"}</span>
                     {problemas.map((p) => (

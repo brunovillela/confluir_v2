@@ -16,6 +16,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-01",
     titulo: "Ofícios: enviar para assinatura depois de salvar",
     itens: [
+      "Veículos: cruzamento do uso com os abastecimentos, pelo condutor e pelo horário — o relatório do posto às vezes traz o carro errado. No Histórico de uso, a saída em que o condutor abasteceu ganha o ícone de abastecimento (passe o mouse para ver posto, litros, valor e km, com aviso se foi lançado em outro carro ou se o km não cabe no trajeto). Na lista de Abastecimentos, a nova coluna Uso mostra o ícone de trajeto com o carro, a saída e a volta do condutor naquela hora; clique para abrir o histórico de uso na linha.",
       "Veículos: o hodômetro atual de cada carro passa a ser o último km registrado, venha de onde vier (saída, devolução, abastecimento, checklist ou manutenção). É ele que serve de referência para a saída, o checklist, as manutenções e as preventivas por km, e a lista de veículos ganha a coluna Último hodômetro, com a data e de onde veio.",
       "Veículos → Histórico de uso: anomalias marcadas em cada movimentação — km da volta menor que o da saída, volta antes da saída e saída com km diferente da volta anterior —, com aviso no topo e o filtro Só com anomalia. A gestão também exclui o lançamento direto pela lixeira da linha.",
       "Veículos: depois de corrigir ou excluir um lançamento (histórico de uso, abastecimentos, manutenções, checklists), a lista volta com os mesmos filtros, na mesma página e na linha em que você clicou.",

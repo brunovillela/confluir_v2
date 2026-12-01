@@ -32,6 +32,10 @@ import { lerPaginacao } from "@/lib/paginacao"
 import { cn } from "@/lib/utils"
 import { ancoraDaLinha, linkComVoltar } from "@/lib/voltar-lista"
 import { RolarParaLinha } from "@/components/rolar-para-linha"
+import { IconeTrajeto } from "@/components/veiculos-cruzamento"
+import { usosDosCondutores } from "@/lib/db/veiculos-cruzamento"
+import { cruzarUsoEAbastecimentos, instanteAtual, kmNoTrajeto } from "@/lib/veiculos-cruzamento"
+import { momentoBR } from "@/lib/veiculos-constantes"
 
 export const metadata: Metadata = { title: "Abastecimentos — Confluir" }
 
@@ -135,6 +139,20 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
   ])
   const consumo = await consumoDosAbastecimentos(lista.linhas.map((a) => a.veiculo_id))
   const fotos = await fotosDosUsuarios(lista.linhas.map((a) => a.usuario_id))
+
+  // Uso do condutor que cobre o horário de cada abastecimento — de qualquer
+  // veículo: o relatório do posto às vezes traz o carro errado.
+  const diaSP = (iso: string) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso))
+  const dias = lista.linhas.filter((a) => a.data_hora).map((a) => diaSP(a.data_hora as string)).sort()
+  const { usos, ultimas } = dias.length
+    ? await usosDosCondutores(
+        lista.linhas.map((a) => a.usuario_id ?? ""),
+        dias[0],
+        dias[dias.length - 1]
+      )
+    : { usos: [], ultimas: new Set<string>() }
+  const { porAbastecimento } = cruzarUsoEAbastecimentos(usos, lista.linhas, { ultimas, agora: instanteAtual() })
   const veiculos = frota.map((v) => ({
     id: v.id,
     rotulo: `${v.placa ?? "s/ placa"} — ${v.marca_modelo ?? ""}${v.inativo ? " (inativo)" : ""}`,
@@ -260,6 +278,9 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
                   <Ordenavel f={f} campo="valor" className="text-right">Valor</Ordenavel>
                   <Ordenavel f={f} campo="hodometro" className="hidden text-right md:table-cell">Km</Ordenavel>
                   <TableHead className="text-right">Km/l</TableHead>
+                  <TableHead className="w-10 text-center" title="Uso do veículo pelo condutor no horário do abastecimento">
+                    Uso
+                  </TableHead>
                   <TableHead>Condutor</TableHead>
                 </TableRow>
               </TableHeader>
@@ -294,6 +315,31 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
                     </TableCell>
                     <TableCell className="relative z-10 text-right whitespace-nowrap">
                       <ConsumoAbastecimento consumo={consumo.get(a.id)} />
+                    </TableCell>
+                    <TableCell className="relative z-10 text-center">
+                      <IconeTrajeto
+                        usos={(porAbastecimento.get(a.id) ?? []).map((u) => ({
+                          id: u.id,
+                          placa: u.veiculoPlaca,
+                          modelo: u.veiculoModelo,
+                          condutorNome: u.condutorNome,
+                          saida: momentoBR(u.data_retirada, u.retirada_em),
+                          volta: u.data_devolucao || u.devolucao_em ? momentoBR(u.data_devolucao, u.devolucao_em) : null,
+                          kmSaida: u.hodometro_retirada,
+                          kmVolta: u.hodometro_devolucao,
+                          destino: u.destino,
+                          outroVeiculo: Boolean(a.veiculo_id) && u.veiculo_id !== a.veiculo_id,
+                          semVeiculoLancado: !a.veiculo_id,
+                          kmConfere: kmNoTrajeto(a.hodometro, u.hodometro_retirada, u.hodometro_devolucao),
+                          href: `/painel/veiculos/${u.veiculo_id}/historico?condutor=${u.condutor_id}&de=${u.data_retirada ?? ""}&ate=${u.data_retirada ?? ""}#${ancoraDaLinha(u.id)}`,
+                        }))}
+                        semUso={
+                          a.usuario_id
+                            ? `Nenhuma saída registrada de ${a.usuarioNome ?? "este condutor"} cobre o horário deste abastecimento — pode ser carro de uso dedicado, saída não lançada na recepção ou condutor trocado no relatório.`
+                            : "Condutor não identificado no relatório: sem ele não dá para cruzar com o uso dos veículos."
+                        }
+                        hrefSemUso={a.veiculo_id ? `/painel/veiculos/${a.veiculo_id}/historico` : null}
+                      />
                     </TableCell>
                     <TableCell className="max-w-48">
                       {a.usuarioNome ? (

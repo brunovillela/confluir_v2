@@ -124,6 +124,25 @@ O cálculo só funciona com o **hodômetro** informado. Abastecimento a menos de
 150 km do anterior (uma completa) soma os litros no seguinte; leitura de
 hodômetro errada é descartada; e o carro precisa de pelo menos 5
 abastecimentos com km para ganhar um padrão — antes disso, só o km/l aparece.
+
+## Quem estava com o carro (coluna Uso)
+
+O relatório do posto nem sempre traz o carro certo. Por isso a coluna **Uso**
+cruza o abastecimento com o **histórico de uso** pelo **condutor** e pelo
+**horário**: se o condutor estava com algum carro (entre a saída e a volta
+registradas na recepção) na hora do abastecimento, aparece o ícone de
+**trajeto**. Passe o mouse para ver o carro, a saída e a volta, o km e o
+destino; clique para abrir o histórico de uso do carro já na linha.
+
+- Em **amarelo**, quando o carro do uso não é o lançado no abastecimento, ou
+  quando o km do abastecimento não cabe entre o km da saída e o da volta —
+  confira qual carro foi abastecido.
+- **Apagado**, quando nenhuma saída do condutor cobre o horário (carro de uso
+  dedicado, saída não lançada na recepção ou condutor trocado no relatório) ou
+  o condutor não foi identificado.
+
+O mesmo cruzamento aparece no **Histórico de uso** de cada carro, com o ícone
+de **abastecimento** na linha da saída.
 ## Erros comuns
 
 - **"Um lançamento ficou sem veículo."** A placa do relatório não está na
