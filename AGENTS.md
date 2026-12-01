@@ -18,6 +18,11 @@ O schema é versionado com a CLI do Supabase (ver `supabase/LEIA-ME.md`).
 # O que há de novo
 
 - Deploy com mudança que o usuário vê ganha um item em `src/lib/novidades.ts`, em linguagem de usuário, no mesmo commit: na entrada do dia, ou numa entrada nova no topo com a data (o `id` novo é o que dispara o aviso). Depois, `npm run produto:notas` regenera `docs/produto/notas-de-versao.md` (ADR 0024).
+- Cada item é `{ modulo, texto }`. O `modulo` é um de `MODULOS_NOVIDADE` (os módulos do menu, mais Geral, Meu perfil, Portal do associado, Viagens e Manual): onde a mudança aparece para quem usa. A tela e as notas agrupam por ele.
+  - O texto não repete o módulo no começo. Ele começa pela área ou tela: `{ modulo: "Veículos", texto: "Abastecimentos: …" }`, nunca `"Veículos → Abastecimentos: …"`.
+  - Mudança em vários módulos vira um item por módulo.
+  - O que vale para o sistema todo (login, busca, menu, celular, Telegram em geral) vai em "Geral".
+  - `tests/unidade/novidades.spec.ts` confere.
 
 # Dados pessoais e fornecedores
 
