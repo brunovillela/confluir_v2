@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { requirePermissao, requireSessaoPainel } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
-import { decidirJustificativa, salvarMotivosJustificativa } from "@/lib/db/ponto-justificativas"
+import { decidirJustificativa, decidirJustificativasEmLote, salvarMotivosJustificativa } from "@/lib/db/ponto-justificativas"
 import { normalizarMotivos } from "@/lib/ponto-ocorrencias"
 
 /**
@@ -47,4 +47,19 @@ export async function salvarMotivosAction(_p: EstadoForm, f: FormData): Promise<
   if (r.erro) return { erro: r.erro }
   revalidar()
   return { ok: `Motivos salvos (${motivos.filter((m) => m.ativo).length} ativos).` }
+}
+
+/** Aprovar ou recusar várias de uma vez, sem mexer nos dias (30/11/2026). */
+export async function decidirJustificativasEmLoteAction(_p: EstadoForm, f: FormData): Promise<EstadoForm> {
+  const sessao = await requireSessaoPainel()
+  const aprovar = f.get("decisao") === "aprovar"
+  const r = await decidirJustificativasEmLote(sessao, f.getAll("ids").map(String), aprovar, String(f.get("obs") ?? ""))
+  if (r.erro) return { erro: r.erro }
+  if (r.decididas) revalidar()
+  const feitas = `${r.decididas} ${aprovar ? "aprovada(s)" : "recusada(s)"}; cada pessoa recebeu um aviso com os dias.`
+  if (r.falhas.length) {
+    const unicas = [...new Set(r.falhas)]
+    return r.decididas ? { ok: `${feitas} ${r.falhas.length} não: ${unicas.join(" ")}` } : { erro: unicas.join(" ") }
+  }
+  return { ok: feitas }
 }

@@ -289,13 +289,24 @@ export async function enviarJustificativa(
     anexo = caminho
   }
   if (motivo.anexo && !anexo) return { erro: `"${motivo.rotulo}" pede o comprovante.`, campo: "anexo" }
+  return gravarJustificativa(uid, dia, motivo.chave, explicacao, anexo, propostas)
+}
 
+/** Grava (ou reenvia) a justificativa de um dia já conferido. */
+async function gravarJustificativa(
+  uid: string,
+  dia: DiaParaJustificar,
+  motivoChave: string,
+  explicacao: string,
+  anexo: string | null,
+  propostas: string[] | null
+): Promise<{ erro?: string; campo?: string }> {
   const { admin, emp } = await ctx()
   const agora = new Date().toISOString()
   const campos = {
     registro_id: dia.registroId,
     ocorrencias: dia.itens,
-    motivo: motivo.chave,
+    motivo: motivoChave,
     texto: explicacao || null,
     anexo,
     marcacoes_propostas: propostas,
@@ -321,9 +332,62 @@ export async function enviarJustificativa(
         })
         .eq("emp_proprietaria_id", emp)
         .eq("id", j.id)
-    : await admin.from("pessoal_ponto_justificativas").insert({ ...campos, emp_proprietaria_id: emp, funcionario_id: uid, data: dados.data })
+    : await admin.from("pessoal_ponto_justificativas").insert({ ...campos, emp_proprietaria_id: emp, funcionario_id: uid, data: dia.data })
   if (error) return { erro: `Não foi possível enviar: ${error.message}` }
   return {}
+}
+
+/**
+ * Vários dias de uma vez (30/11/2026): o mesmo motivo, a mesma explicação e,
+ * se houver, o mesmo comprovante (um atestado de vários dias) para os dias
+ * escolhidos. Os horários certos de um dia continuam no formulário do dia.
+ * Confere todos antes de gravar: dia inválido não deixa metade enviada.
+ */
+export async function enviarJustificativasEmLote(
+  sessao: SessaoPainel,
+  dados: { datas: string[]; motivo: string; texto: string; anexo: FormDataEntryValue | null }
+): Promise<{ erro?: string; campo?: string; enviadas?: number }> {
+  const uid = String(sessao.usuario.id)
+  const datas = [...new Set(dados.datas.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort()
+  if (!datas.length) return { erro: "Marque os dias que quer justificar.", campo: "datas" }
+  if (datas.length > 62) return { erro: "Marque no máximo 62 dias de uma vez." }
+  const { disponivel, dias } = await diasParaJustificar([uid])
+  if (!disponivel) return { erro: "A justificativa do ponto ainda não está ligada nesta entidade (falta aplicar a atualização do banco de dados)." }
+  const escolhidos: DiaParaJustificar[] = []
+  for (const data of datas) {
+    const dia = dias.find((d) => d.data === data)
+    if (!dia) return { erro: `${rotuloDia(data)} não tem ocorrência para justificar (ou a remessa já foi fechada).` }
+    if (dia.situacao === "aprovada") return { erro: `A justificativa de ${rotuloDia(data)} já foi aprovada.` }
+    escolhidos.push(dia)
+  }
+  const motivos = await motivosJustificativa()
+  const motivo = motivos.find((m) => m.chave === dados.motivo && m.ativo)
+  if (!motivo) return { erro: "Escolha o motivo.", campo: "motivo" }
+  const explicacao = dados.texto.trim().slice(0, 1000)
+  if (motivo.texto && !explicacao) return { erro: "Explique o que aconteceu.", campo: "texto" }
+  let anexo: string | null = null
+  if (dados.anexo instanceof File && dados.anexo.size > 0) {
+    const ext = TIPOS_ANEXO[dados.anexo.type]
+    if (!ext) return { erro: "O comprovante deve ser PDF ou foto (JPG, PNG ou WebP).", campo: "anexo" }
+    if (dados.anexo.size > 3.8 * 1024 * 1024) return { erro: "O comprovante deve ter no máximo 3,5 MB (tire a foto em resolução menor).", campo: "anexo" }
+    // Um arquivo só, para todos os dias do lote.
+    const caminho = `ponto-justificativas/${uid}/lote-${datas[0]}-${Date.now()}.${ext}`
+    const { admin } = await ctx()
+    const up = await admin.storage.from("pessoal").upload(caminho, dados.anexo, { contentType: dados.anexo.type })
+    if (up.error) return { erro: `Falha ao enviar o comprovante: ${up.error.message}` }
+    anexo = caminho
+  }
+  // Sem arquivo novo: cada dia mantém o comprovante que já tinha, se o motivo é o mesmo.
+  const anexoDe = (d: DiaParaJustificar) => anexo ?? (d.justificativa && d.justificativa.motivo === motivo.chave ? (d.justificativa.anexo ?? null) : null)
+  if (motivo.anexo && escolhidos.some((d) => !anexoDe(d))) return { erro: `"${motivo.rotulo}" pede o comprovante.`, campo: "anexo" }
+  let enviadas = 0
+  for (const d of escolhidos) {
+    // Mantém os horários que a pessoa já tinha proposto no dia.
+    const r = await gravarJustificativa(uid, d, motivo.chave, explicacao, anexoDe(d), d.justificativa?.marcacoesPropostas ?? null)
+    if (r.erro) return { erro: enviadas ? `${enviadas} enviada(s); ${rotuloDia(d.data)}: ${r.erro}` : r.erro, enviadas }
+    enviadas++
+  }
+  return { enviadas }
 }
 
 // ── Decisão ─────────────────────────────────────────────────────────────────
@@ -335,6 +399,8 @@ export type OpcoesDecisao = {
   abonar?: boolean
   /** Recalcular as horas do mês depois de tratar o dia (e as remessas seguintes). */
   recalcular?: boolean
+  /** Avisar a pessoa (o lote avisa uma vez só, no fim). Padrão: sim. */
+  avisar?: boolean
 }
 
 /**
@@ -349,7 +415,7 @@ export async function decidirJustificativa(
   aprovar: boolean,
   obs: string,
   opcoes: OpcoesDecisao = {}
-): Promise<{ erro?: string; aviso?: string }> {
+): Promise<{ erro?: string; aviso?: string; funcionarioId?: string; data?: string }> {
   const uid = String(sessao.usuario.id)
   const { admin, emp } = await ctx()
   const { data } = await admin.from("pessoal_ponto_justificativas").select(COLUNAS_J).eq("emp_proprietaria_id", emp).eq("id", id).maybeSingle()
@@ -424,6 +490,7 @@ export async function decidirJustificativa(
     .eq("id", id)
     .eq("situacao", "enviada")
   if (error) return { erro: `Não foi possível decidir: ${error.message}` }
+  if (opcoes.avisar === false) return { ...(aviso ? { aviso } : {}), funcionarioId: j.funcionarioId, data: j.data }
   const efeito = tratamento
     ? tratamento.tipo === "abono"
       ? " O dia foi abonado."
@@ -439,6 +506,47 @@ export async function decidirJustificativa(
   }
   await enviarPushTelegram(j.funcionarioId, mensagem, "ponto_justificativa", undefined, undefined, "/painel/perfil/ponto#justificativas").catch(() => undefined)
   return aviso ? { aviso } : {}
+}
+
+/**
+ * Decidir várias de uma vez (30/11/2026), sem mexer nos dias: o lote é para
+ * as justificativas que só pedem o sim ou o não. Cada uma passa pelas mesmas
+ * conferências da decisão individual; a pessoa recebe um aviso só, com os dias.
+ */
+export async function decidirJustificativasEmLote(
+  sessao: SessaoPainel,
+  ids: string[],
+  aprovar: boolean,
+  obs: string
+): Promise<{ erro?: string; decididas: number; falhas: string[] }> {
+  const unicos = [...new Set(ids.filter(Boolean))]
+  if (!unicos.length) return { erro: "Marque as justificativas.", decididas: 0, falhas: [] }
+  if (unicos.length > 300) return { erro: "Marque no máximo 300 de uma vez.", decididas: 0, falhas: [] }
+  if (!aprovar && !obs.trim()) return { erro: "Diga por que as justificativas foram recusadas: as pessoas vão ler e justificar de novo.", decididas: 0, falhas: [] }
+  const porPessoa = new Map<string, string[]>()
+  const falhas: string[] = []
+  for (const id of unicos) {
+    const r = await decidirJustificativa(sessao, id, aprovar, obs, { avisar: false })
+    if (r.erro) falhas.push(r.erro)
+    else if (r.funcionarioId && r.data) (porPessoa.get(r.funcionarioId) ?? porPessoa.set(r.funcionarioId, []).get(r.funcionarioId)!).push(r.data)
+  }
+  for (const [f, datas] of porPessoa) {
+    const lista = datas
+      .sort()
+      .map((d) => d.split("-").reverse().slice(0, 2).join("/"))
+      .join(", ")
+    const varias = datas.length > 1
+    const mensagem = aprovar
+      ? `${varias ? `${datas.length} justificativas do seu ponto foram aprovadas` : "Sua justificativa do ponto foi aprovada"}: ${lista}.`
+      : `${varias ? `${datas.length} justificativas do seu ponto foram recusadas` : "Sua justificativa do ponto foi recusada"} (${lista}): ${obs.trim().slice(0, 140)}. Justifique de novo em Meu perfil → Ponto.`
+    try {
+      await criarNotificacao({ usuarioId: f, texto: mensagem, link: "/painel/perfil/ponto#justificativas" })
+    } catch {
+      /* best-effort */
+    }
+    await enviarPushTelegram(f, mensagem, "ponto_justificativa", undefined, undefined, "/painel/perfil/ponto#justificativas").catch(() => undefined)
+  }
+  return { decididas: [...porPessoa.values()].reduce((n, d) => n + d.length, 0), falhas }
 }
 
 // ── Anexo (acesso restrito) ─────────────────────────────────────────────────

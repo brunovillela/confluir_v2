@@ -13,7 +13,7 @@ import { diasParaJustificar, motivosJustificativa, quemDecideJustificativas, typ
 import { formatarData } from "@/lib/formato"
 import { ROTULO_SITUACAO_JUSTIFICATIVA, rotuloDia } from "@/lib/ponto-ocorrencias"
 
-import { DecidirJustificativaForm, MotivosForm } from "./forms"
+import { DecidirEmLoteForm, DecidirJustificativaForm, MotivosForm } from "./forms"
 import { previaDoMes } from "@/lib/db/ponto-operacao"
 import { textoMinutosHE } from "@/lib/ponto-autorizacoes"
 
@@ -67,6 +67,11 @@ export default async function JustificativasPontoPage({ searchParams }: { search
   }
   const vencidas = grupos.justificar.filter((d) => d.vencida).length
   const motivo = (c: string) => motivos.find((m) => m.chave === c)
+  // Decisão em lote (30/11/2026): só as que pedem o sim ou o não (sem horários propostos nem abono).
+  const decidiveis = grupos.decidir.filter((d) => d.justificativa && d.justificativa.funcionarioId !== String(sessao.usuario.id))
+  const pedeTratamento = (d: DiaParaJustificar) =>
+    Boolean(d.justificativa?.marcacoesPropostas?.length) || (motivo(d.justificativa?.motivo ?? "")?.abona === true && d.marcacoes.length === 0)
+  const doLote = decidiveis.filter((d) => !pedeTratamento(d))
   const voltar = ehGestao ? { href: "/painel/pessoal/ponto", rotulo: "Controle de ponto" } : { href: "/painel?aba=coordenacao", rotulo: "Coordenação" }
 
   return (
@@ -176,6 +181,21 @@ export default async function JustificativasPontoPage({ searchParams }: { search
       ) : grupos[aba].length === 0 ? (
         <p className="text-muted-foreground text-sm">Nada aqui.</p>
       ) : (
+        <>
+        {aba === "decidir" && doLote.length > 1 && (
+          <DecidirEmLoteForm
+            deFora={decidiveis.length - doLote.length}
+            itens={doLote.map((d) => ({
+              id: d.justificativa!.id,
+              nome: d.nome,
+              rotulo: rotuloDia(d.data),
+              motivo: motivo(d.justificativa!.motivo)?.rotulo ?? d.justificativa!.motivo,
+              texto: d.justificativa!.texto,
+              itens: d.itens.map((i) => i.texto),
+              foraDoPrazo: d.justificativa!.foraDoPrazo,
+            }))}
+          />
+        )}
         <ul className="grid gap-3">
           {grupos[aba].map((d) => {
             const j = d.justificativa
@@ -257,6 +277,7 @@ export default async function JustificativasPontoPage({ searchParams }: { search
             )
           })}
         </ul>
+        </>
       )}
 
       {ehGestao && disponivel && (

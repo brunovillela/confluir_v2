@@ -40,7 +40,7 @@ import { diasParaJustificar, motivosJustificativa } from "@/lib/db/ponto-justifi
 import { ROTULO_SITUACAO_JUSTIFICATIVA, rotuloDia } from "@/lib/ponto-ocorrencias"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { JustificarDiaForm } from "./justificativas"
+import { JustificarDiaForm, JustificarVariosDiasForm } from "./justificativas"
 import { CienciaEspelhoForm } from "./ciencia"
 import { cienciasDoFuncionario } from "@/lib/db/ponto-ciencia"
 import { ROTULO_CIENCIA, cienciaAFazer } from "@/lib/ponto-ciencia"
@@ -240,7 +240,25 @@ export default async function MeuPontoPage({
               menos ou ausência. Diga o que aconteceu até o prazo; o coordenador do seu departamento ou o Pessoal decide.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="grid gap-4">
+            {aJustificar.length > 1 && (
+              <details open={aJustificar.length >= 4}>
+                <summary className="cursor-pointer text-sm font-medium">Justificar vários dias de uma vez ({aJustificar.length} a justificar)</summary>
+                <div className="mt-2">
+                  <JustificarVariosDiasForm
+                    motivos={motivos}
+                    dias={aJustificar.map((d) => ({
+                      data: d.data,
+                      rotulo: rotuloDia(d.data),
+                      itens: d.itens.map((i) => i.texto),
+                      recusada: d.situacao === "recusada",
+                      prazo: d.prazo,
+                      vencida: d.vencida,
+                    }))}
+                  />
+                </div>
+              </details>
+            )}
             <ul className="grid gap-3">
               {diasJust.map((d) => (
                 <li key={`${d.registroId}-${d.data}`} className="grid gap-2 border-b pb-3 last:border-0 last:pb-0">
