@@ -7,6 +7,7 @@ import { funcionariosDaArea } from "@/lib/db/pessoal-area"
 import { competenciaDaRemessa } from "@/lib/db/ponto-analise"
 import { recalcularRegistroPelasMarcacoes } from "@/lib/db/ponto-recalculo-registro"
 import { feriadosPorPessoa } from "@/lib/db/feriados"
+import { isentosNaCompetencia } from "@/lib/db/ponto-isencoes"
 import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
 import { lerAfd, montarDias, repCurto } from "@/lib/ponto-afd"
 import { comAfastamentos, ocorrenciaDoAfastamento } from "@/lib/ponto-afastamentos"
@@ -196,11 +197,23 @@ export type PessoaAfd = {
 
 export type DesconhecidoAfd = { identificador: string; tipo: string; batidas: number; primeiro: string; ultimo: string; reps: string[] }
 
+/** Funcionário ativo no mês sem nenhuma batida nos arquivos (quem só pediu inclusão no Secullum, por exemplo). */
+export type SemBatidaAfd = {
+  funcionarioId: string
+  nome: string
+  /** Já tem registro nesta remessa (criado à mão ou por "Criar o espelho"). */
+  temRegistro: boolean
+  /** Isento em parte do mês. */
+  isencaoParcial: boolean
+}
+
 export type SituacaoAfd = {
   disponivel: boolean
   remessa: { id: string; nome: string; competencia: string | null; finalizada: boolean } | null
   arquivos: ArquivoAfd[]
   pessoas: PessoaAfd[]
+  /** Ativos no mês, não isentos no mês inteiro, sem batida nos arquivos (01/12/2026). */
+  semBatidas: SemBatidaAfd[]
   desconhecidos: DesconhecidoAfd[]
   /** Batidas dos arquivos fora do mês da remessa (não entram). */
   foraDoMes: number
@@ -229,7 +242,7 @@ const somarUmDia = (iso: string) => new Date(Date.parse(`${iso}T12:00:00Z`) + 86
 
 export async function situacaoAfdDaRemessa(remessaId: string): Promise<SituacaoAfd> {
   const remessa = await remessaDaEntidade(remessaId)
-  const vazio: SituacaoAfd = { disponivel: true, remessa, arquivos: [], pessoas: [], desconhecidos: [], foraDoMes: 0 }
+  const vazio: SituacaoAfd = { disponivel: true, remessa, arquivos: [], pessoas: [], semBatidas: [], desconhecidos: [], foraDoMes: 0 }
   if (!remessa) return vazio
   const { admin, emp } = await ctx()
   // Os importados nesta remessa e os de outra que cobrem o mês dela (arquivo de vários meses).
@@ -313,8 +326,85 @@ export async function situacaoAfdDaRemessa(remessaId: string): Promise<SituacaoA
     remessa,
     arquivos,
     pessoas,
+    semBatidas: await semBatidasNoMes(remessaId, remessa.competencia, new Set(ids)),
     desconhecidos: [...desconhecidos.values()].sort((a, b) => b.batidas - a.batidas),
     foraDoMes: fora,
+  }
+}
+
+/** Vínculo ativo em algum dia do mês (pela admissão e demissão, não pelo "ativo hoje"). */
+const ativoNoMes = (f: { admissao: string | null; demissao: string | null }, competencia: string) =>
+  (!f.admissao || f.admissao <= ultimoDia(competencia)) && (!f.demissao || f.demissao >= `${competencia}-01`)
+
+async function semBatidasNoMes(remessaId: string, competencia: string, comBatida: Set<string>): Promise<SemBatidaAfd[]> {
+  const { admin } = await ctx()
+  const [funcs, isencoes] = await Promise.all([funcionariosDaArea(), isentosNaCompetencia(competencia)])
+  const alvo = funcs.filter((f) => ativoNoMes(f, competencia) && !comBatida.has(f.usuarioId) && !isencoes.inteiro.has(f.usuarioId))
+  if (!alvo.length) return []
+  const { data: regs } = await admin
+    .from("pessoal_registro_ponto")
+    .select("funcionario_id")
+    .eq("remessa_id", remessaId)
+    .in("funcionario_id", alvo.map((f) => f.usuarioId))
+  const com = new Set((regs ?? []).map((r) => String(r.funcionario_id)))
+  return alvo
+    .map((f) => ({ funcionarioId: f.usuarioId, nome: f.nome, temRegistro: com.has(f.usuarioId), isencaoParcial: isencoes.parcial.has(f.usuarioId) }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+}
+
+/** O período aplicado: o mês da remessa, cortado ao que os arquivos cobrem. */
+function periodoDosArquivos(competencia: string, arquivos: ArquivoAfd[]): { de: string; ate: string } {
+  const inicioMes = `${competencia}-01`
+  const fimMes = ultimoDia(competencia)
+  const inicios = arquivos.map((a) => a.periodoInicio).filter((x): x is string => Boolean(x))
+  const fins = arquivos.map((a) => a.periodoFim).filter((x): x is string => Boolean(x))
+  return {
+    de: inicios.length ? [inicioMes, inicios.sort()[0]].sort()[1] : inicioMes,
+    ate: fins.length ? [fimMes, fins.sort().reverse()[0]].sort()[0] : fimMes,
+  }
+}
+
+/**
+ * ESPELHO SEM BATIDAS (01/12/2026): quem não bateu nenhuma vez no mês (no
+ * Secullum, só "Solicitado pelo funcionário" — inclusão, que não vai ao AFD)
+ * não ganhava espelho e não tinha onde justificar. Cria o registro com os dias
+ * do mês: feriados, férias e ausências cadastradas; o dia de trabalho fica em
+ * branco (falta) e a pessoa justifica informando os horários, com aprovação.
+ */
+export async function criarEspelhoSemBatidas(remessaId: string, funcionarioId: string): Promise<{ erro?: string; ok?: string }> {
+  const s = await situacaoAfdDaRemessa(remessaId)
+  const remessa = s.remessa ? await remessaDaEntidade(remessaId) : null
+  if (!remessa) return { erro: "Remessa não encontrada." }
+  if (remessa.finalizada) return { erro: "A remessa está finalizada: reabra para criar o espelho." }
+  if (!remessa.competencia) return { erro: "A remessa não tem mês de referência." }
+  if (!s.arquivos.length) return { erro: "Importe o AFD antes." }
+  const p = s.semBatidas.find((x) => x.funcionarioId === funcionarioId)
+  if (!p) return { erro: "Esta pessoa tem batida no mês (aplique o AFD) ou não está ativa nele." }
+  if (p.temRegistro) return { erro: `${p.nome} já tem registro nesta remessa.` }
+  const f = (await funcionariosDaArea()).find((x) => x.usuarioId === funcionarioId)
+  // Antes da admissão e depois da demissão não há dia a justificar.
+  const per = periodoDosArquivos(remessa.competencia, s.arquivos)
+  const de = f?.admissao && f.admissao > per.de ? f.admissao : per.de
+  const ate = f?.demissao && f.demissao < per.ate ? f.demissao : per.ate
+  if (de > ate) return { erro: "O vínculo não cobre o período dos arquivos." }
+  const [afastamentos, feriados] = await Promise.all([
+    afastamentosDoPeriodo([funcionarioId], { de, ate }).catch(() => new Map<string, Map<string, string>>()),
+    feriadosPorPessoa([funcionarioId], de, ate),
+  ])
+  const afast = new Map([...(afastamentos.get(funcionarioId) ?? new Map<string, string>())].map(([d, m]) => [d, ocorrenciaDoAfastamento(m)]))
+  const dias = comAfastamentos(
+    { departamento: null, carga_diaria: null, dias: montarDias(new Map(), { de, ate }, afast, feriados.get(funcionarioId) ?? new Map()) },
+    afast
+  ).dias
+  const marcacoes = mesclarLeitura({ departamento: null, carga_diaria: null, jornada: [], dias }, null)
+  const { admin } = await ctx()
+  const { error } = await admin
+    .from("pessoal_registro_ponto")
+    .insert({ remessa_id: remessaId, funcionario_id: funcionarioId, ordem: remessa.ordem, liberado: false, marcacoes, marcacoes_lidas_em: new Date().toISOString() })
+  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  const brancos = dias.filter((d) => !d.ocorrencia && !d.marcacoes.length).length
+  return {
+    ok: `Espelho de ${p.nome} criado (${de.split("-").reverse().join("/")} a ${ate.split("-").reverse().join("/")}), ainda não liberado: ${brancos} dia(s) sem ocorrência — os de trabalho a pessoa justifica informando os horários.`,
   }
 }
 
@@ -353,13 +443,7 @@ export async function aplicarAfdNaRemessa(
   if (!situacao.arquivos.length) return { erro: "Importe o AFD antes." }
   if (!situacao.pessoas.length) return { erro: "Nenhuma batida ligada a funcionário: ligue os PIS antes." }
   const { admin } = await ctx()
-  // O período: o mês da remessa, cortado ao que os arquivos cobrem.
-  const inicioMes = `${remessa.competencia}-01`
-  const fimMes = ultimoDia(remessa.competencia)
-  const inicios = situacao.arquivos.map((a) => a.periodoInicio).filter((x): x is string => Boolean(x))
-  const fins = situacao.arquivos.map((a) => a.periodoFim).filter((x): x is string => Boolean(x))
-  const de = inicios.length ? [inicioMes, inicios.sort()[0]].sort()[1] : inicioMes
-  const ate = fins.length ? [fimMes, fins.sort().reverse()[0]].sort()[0] : fimMes
+  const { de, ate } = periodoDosArquivos(remessa.competencia, situacao.arquivos)
   // Até o dia seguinte: o turno que vira o último dia do mês fecha com a batida de lá.
   const doMes = await batidasDoPeriodo(situacao.arquivos.map((a) => a.id), de, somarUmDia(ate))
   const ids = situacao.pessoas.map((p) => p.funcionarioId)

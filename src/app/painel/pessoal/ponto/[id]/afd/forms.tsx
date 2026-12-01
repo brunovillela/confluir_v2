@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
-import { Link2, Loader2, Upload, Wand2 } from "lucide-react"
+import { FilePlus2, Link2, Loader2, Upload, Wand2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,7 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { type EstadoForm } from "@/lib/contas"
 
-import { aplicarAfdAction, importarAfdAction, ligarIdentificadorAction } from "./actions"
+import { aplicarAfdAction, criarEspelhoSemBatidasAction, importarAfdAction, ligarIdentificadorAction } from "./actions"
 
 function Retorno({ estado }: { estado: EstadoForm }) {
   if (estado.erro)
@@ -75,6 +75,30 @@ export function LigarIdentificadorForm({
       <Button type="submit" size="sm" variant="outline" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Link2 />}
         Ligar
+      </Button>
+      {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
+    </form>
+  )
+}
+
+/** "Criar o espelho" de quem não tem batida no mês: dias em branco para justificar. */
+export function CriarEspelhoSemBatidasForm({ remessaId, funcionarioId, nome }: { remessaId: string; funcionarioId: string; nome: string }) {
+  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(criarEspelhoSemBatidasAction, {})
+  const envio = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        `Criar o espelho de ${nome} sem batidas? Os dias de trabalho ficam em branco (falta) e a pessoa justifica cada um informando os horários, com aprovação. Nasce sem liberar.`
+      ),
+  })
+  if (estado.ok) return <p className="text-success-fg max-w-md text-xs">{estado.ok}</p>
+  return (
+    <form action={formAction} {...envio} className="flex flex-col items-end gap-1">
+      <input type="hidden" name="remessa_id" value={remessaId} />
+      <input type="hidden" name="funcionario_id" value={funcionarioId} />
+      <Button type="submit" size="sm" variant="outline" disabled={pendente}>
+        {pendente ? <Loader2 className="animate-spin" /> : <FilePlus2 />}
+        Criar o espelho
       </Button>
       {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
     </form>

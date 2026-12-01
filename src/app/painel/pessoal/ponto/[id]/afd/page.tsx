@@ -15,7 +15,7 @@ import { situacaoAfdDaRemessa } from "@/lib/db/ponto-afd"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { repCurto } from "@/lib/ponto-afd"
 
-import { AplicarAfdForm, ImportarAfdForm, LigarIdentificadorForm } from "./forms"
+import { AplicarAfdForm, CriarEspelhoSemBatidasForm, ImportarAfdForm, LigarIdentificadorForm } from "./forms"
 
 export const metadata: Metadata = { title: "AFD do relógio — Confluir" }
 export const maxDuration = 300
@@ -62,6 +62,13 @@ export default async function AfdRemessaPage({ params }: { params: Promise<{ id:
       {remessa.finalizada && (
         <Alert variant="warning">
           <AlertDescription>A remessa está finalizada: reabra para importar ou aplicar.</AlertDescription>
+        </Alert>
+      )}
+      {s.semBatidas.some((p) => !p.temRegistro) && (
+        <Alert variant="warning">
+          <AlertDescription>
+            {s.semBatidas.filter((p) => !p.temRegistro).length} funcionário(s) ativo(s) sem nenhuma batida no mês e sem espelho: veja o item 4.
+          </AlertDescription>
         </Alert>
       )}
       {s.desconhecidos.length > 0 && (
@@ -208,6 +215,39 @@ export default async function AfdRemessaPage({ params }: { params: Promise<{ id:
               </Table>
             </div>
             {!remessa.finalizada && <AplicarAfdForm remessaId={id} pessoas={s.pessoas.length} novos={novos} />}
+          </CardContent>
+        </Card>
+      )}
+
+      {s.semBatidas.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">4. Ativos sem nenhuma batida no mês</CardTitle>
+            <CardDescription>
+              Ninguém destes aparece nos arquivos: nem no relógio nem no aplicativo. Marcação incluída no Secullum a pedido (&quot;Solicitado pelo
+              funcionário&quot;) não vai para o AFD. Se a pessoa deveria bater ponto, crie o espelho: os dias de trabalho ficam em branco e ela
+              justifica cada um informando os horários, com aprovação. Quem está de férias ou afastado o mês todo, com a ausência cadastrada, não
+              precisa; quem é dispensado do controle ganha uma{" "}
+              <Link href="/painel/pessoal/ponto?aba=isencoes" className="underline">
+                isenção
+              </Link>
+              .
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            {s.semBatidas.map((p) => (
+              <div key={p.funcionarioId} className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 last:border-0 last:pb-0">
+                <div className="text-sm">
+                  <span className="font-medium">{p.nome}</span>
+                  {p.isencaoParcial && <div className="text-muted-foreground text-xs">isento em parte do mês</div>}
+                </div>
+                {p.temRegistro ? (
+                  <span className="text-muted-foreground text-xs">já tem registro nesta remessa</span>
+                ) : (
+                  !remessa.finalizada && <CriarEspelhoSemBatidasForm remessaId={id} funcionarioId={p.funcionarioId} nome={p.nome} />
+                )}
+              </div>
+            ))}
           </CardContent>
         </Card>
       )}
