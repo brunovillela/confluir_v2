@@ -96,6 +96,7 @@ export const PROCESSOS_IA: ProcessoIA[] = [
   { chave: "veiculos.cnh", titulo: "Leitura da CNH do condutor", modulo: "veiculos", minutos: 3, semIA: "Digitar os dados da CNH" },
   // Institucional
   { chave: "institucional.atas_leitura", titulo: "Leitura das atas de reunião", modulo: "institucional", minutos: 30, semIA: "Ler a ata e registrar deliberações e presentes" },
+  { chave: "institucional.viagens_fatura", titulo: "Leitura da fatura de passagens e hospedagens", modulo: "institucional", minutos: 20, semIA: "Conferir a fatura da agência linha a linha, achar cada bilhete e hospedagem e digitar os valores" },
   { chave: "institucional.relatorio_diretoria", titulo: "Relatório mensal da diretoria", modulo: "institucional", minutos: 120, semIA: "Levantar os números do mês e escrever o relatório" },
   // Ferramentas
   { chave: "ferramentas.oficios", titulo: "Redação de ofícios", modulo: "ferramentas", minutos: 30, semIA: "Redigir o ofício" },

@@ -1,7 +1,7 @@
 "use client"
 
-import { startTransition, useActionState, useMemo, useState } from "react"
-import { BedDouble, Loader2, Send } from "lucide-react"
+import { startTransition, useActionState, useMemo, useRef, useState } from "react"
+import { BedDouble, Loader2, Send, Sparkles } from "lucide-react"
 
 import { EmpresaCombobox, type EmpresaOpcao } from "@/components/empresa-combobox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -15,7 +15,9 @@ import { formatarMoeda } from "@/lib/formato"
 
 import { DetalhePagamento } from "../../../../compras/nova/detalhe-pagamento"
 
-import { meiosDaAgencia, registrarFaturaAction } from "../actions"
+import type { LeituraFaturaViagens } from "@/lib/db/viagens-fatura-ia"
+
+import { lerFaturaAction, meiosDaAgencia, registrarFaturaAction } from "../actions"
 
 const SELECT =
   "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
@@ -71,6 +73,49 @@ export function FaturaForm({
   )
   const [taxas, setTaxas] = useState("")
   const [forma, setForma] = useState("Boleto")
+  const [numero, setNumero] = useState("")
+  const [emissao, setEmissao] = useState("")
+  const [vencimento, setVencimento] = useState("")
+  // Leitura da fatura pela IA: preenche o formulário para conferir.
+  const arquivoRef = useRef<HTMLInputElement>(null)
+  const [arquivoNome, setArquivoNome] = useState("")
+  const [lendo, setLendo] = useState(false)
+  const [leitura, setLeitura] = useState<LeituraFaturaViagens | null>(null)
+  // A agência escolhida pela IA remonta o seletor já com ela.
+  const [agenciaInicial, setAgenciaInicial] = useState<{ id?: string; chave: number }>({ chave: 0 })
+  const lidoPorItem = useMemo(
+    () => new Map((leitura?.itens ?? []).map((i) => [i.itemId, i])),
+    [leitura]
+  )
+
+  async function lerComIA() {
+    const arquivo = arquivoRef.current?.files?.[0]
+    if (!arquivo) return
+    setLendo(true)
+    const fd = new FormData()
+    fd.set("arquivo", arquivo)
+    let r: LeituraFaturaViagens
+    try {
+      r = await lerFaturaAction(fd)
+    } catch {
+      r = { erro: "Não foi possível ler a fatura agora. Tente de novo." }
+    }
+    setLendo(false)
+    setLeitura(r)
+    if (r.erro) return
+    if (r.fornecedor?.id) {
+      setFornecedorId(r.fornecedor.id)
+      setAgenciaInicial((a) => ({ id: r.fornecedor!.id, chave: a.chave + 1 }))
+    }
+    if (r.numero) setNumero(r.numero)
+    if (r.emissao) setEmissao(r.emissao)
+    if (r.vencimento) setVencimento(r.vencimento)
+    if (r.forma) setForma(r.forma)
+    if (r.taxas !== undefined) setTaxas(r.taxas)
+    const lidos = r.itens ?? []
+    setMarcados(new Set(lidos.map((i) => i.itemId)))
+    setValores((v) => ({ ...v, ...Object.fromEntries(lidos.filter((i) => i.valor).map((i) => [i.itemId, i.valor])) }))
+  }
   // Pix e TED pagam na chave/conta da agência (cadastrada ou nova, que vai
   // para o cadastro dela); Pix por QR Code, no código. As demais formas
   // seguem como antes.
@@ -115,10 +160,80 @@ export function FaturaForm({
         </Alert>
       )}
 
+      <div className="grid gap-3 rounded-lg border border-dashed p-4">
+        <div className="grid gap-1.5">
+          <Label htmlFor="arquivo">PDF da fatura *</Label>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              ref={arquivoRef}
+              id="arquivo"
+              name="arquivo"
+              type="file"
+              accept="application/pdf"
+              required
+              className="max-w-md"
+              onChange={(e) => {
+                setArquivoNome(e.target.files?.[0]?.name ?? "")
+                setLeitura(null)
+              }}
+            />
+            <Button type="button" variant="outline" onClick={lerComIA} disabled={lendo || !arquivoNome}>
+              {lendo ? <Loader2 className="animate-spin" /> : <Sparkles />}
+              {lendo ? "Lendo a fatura…" : leitura && !leitura.erro ? "Ler de novo" : "Ler com IA"}
+            </Button>
+          </div>
+          <p className="text-muted-foreground text-xs">
+            A IA lê a agência, o número, as datas, a taxa de serviço e cada bilhete ou hospedagem, e marca os
+            itens reservados que conferem (pela pessoa e pela data ou pelo localizador), com o valor da fatura.
+            Confira antes de lançar.
+          </p>
+        </div>
+        {leitura?.erro && (
+          <Alert variant="destructive">
+            <AlertDescription>{leitura.erro}</AlertDescription>
+          </Alert>
+        )}
+        {leitura && !leitura.erro && (
+          <Alert variant={(leitura.avisos?.length ?? 0) + (leitura.semItem?.length ?? 0) > 0 ? "warning" : "success"}>
+            <AlertDescription className="grid gap-2">
+              <span>
+                A IA marcou <strong>{leitura.itens?.length ?? 0}</strong>{" "}
+                {(leitura.itens?.length ?? 0) === 1 ? "item" : "itens"} com o valor da fatura
+                {leitura.valorTotal != null && <> · total da fatura {formatarMoeda(leitura.valorTotal)}</>}.
+                {!leitura.fornecedor && " A agência não foi achada no cadastro: escolha-a abaixo."}
+              </span>
+              {(leitura.semItem?.length ?? 0) > 0 && (
+                <span className="grid gap-1">
+                  <span>Na fatura, sem item reservado que confira (reserve o item na viagem ou marque à mão):</span>
+                  <ul className="list-disc pl-5 text-xs">
+                    {leitura.semItem!.map((s, n) => (
+                      <li key={n}>
+                        {/* O texto da linha costuma já trazer o nome; sem texto, vale a pessoa. */}
+                        {s.texto || s.pessoa}
+                        {s.valor && !s.texto ? ` — R$ ${s.valor}` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </span>
+              )}
+              {(leitura.avisos?.length ?? 0) > 0 && (
+                <ul className="list-disc pl-5 text-xs">
+                  {leitura.avisos!.map((a) => (
+                    <li key={a}>{a}</li>
+                  ))}
+                </ul>
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5 sm:col-span-2">
           <Label>Agência ou operadora *</Label>
           <EmpresaCombobox
+            key={agenciaInicial.chave}
+            defaultId={agenciaInicial.id}
             empresas={fornecedores}
             name="fornecedor_id"
             onChange={(id) => {
@@ -129,19 +244,15 @@ export function FaturaForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="numero">Número da fatura *</Label>
-          <Input id="numero" name="numero" required />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="arquivo">PDF da fatura *</Label>
-          <Input id="arquivo" name="arquivo" type="file" accept="application/pdf" required />
+          <Input id="numero" name="numero" required value={numero} onChange={(e) => setNumero(e.target.value)} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="emissao">Emissão *</Label>
-          <Input id="emissao" name="emissao" type="date" required />
+          <Input id="emissao" name="emissao" type="date" required value={emissao} onChange={(e) => setEmissao(e.target.value)} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="vencimento">Vencimento (pagar em)</Label>
-          <Input id="vencimento" name="vencimento" type="date" />
+          <Input id="vencimento" name="vencimento" type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="forma_pagamento">Forma de pagamento</Label>
@@ -223,6 +334,14 @@ export function FaturaForm({
                       {i.departamentoNome ? ` · ${i.departamentoNome}` : ""}
                       {!i.fornecedorId ? " · reserva sem agência informada" : ""}
                     </p>
+                    {lidoPorItem.has(i.itemId) && (
+                      <p className="text-primary mt-0.5 flex items-start gap-1 text-xs">
+                        <Sparkles className="mt-0.5 size-3 shrink-0" />
+                        <span>
+                          Na fatura: {lidoPorItem.get(i.itemId)!.linha || lidoPorItem.get(i.itemId)!.pessoa}
+                        </span>
+                      </p>
+                    )}
                   </div>
                   <Input
                     name={`valor_${i.itemId}`}

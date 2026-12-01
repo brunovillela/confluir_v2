@@ -9,6 +9,7 @@ import { DETALHE_DA_FORMA, type FormaPagamentoCompras } from "@/lib/compras-cons
 import { meiosPagamentoFornecedor, type DetalhePagamento } from "@/lib/db/compras-pagamento"
 import { lerDetalhePagamento } from "@/lib/db/compras-pagamento-form"
 import { desfazerFatura, registrarFatura } from "@/lib/db/viagens-faturas"
+import { lerFaturaViagens, type LeituraFaturaViagens } from "@/lib/db/viagens-fatura-ia"
 
 const CHAVE = "viagens_gestao"
 
@@ -94,6 +95,14 @@ export async function desfazerFaturaAction(
   if (erro) return { erro }
   revalidar()
   redirect("/painel/institucional/viagens/faturas?desfeita=1")
+}
+
+/** "Ler com IA": lê o PDF da fatura e devolve o formulário pré-preenchido (nada é gravado). */
+export async function lerFaturaAction(formData: FormData): Promise<LeituraFaturaViagens> {
+  const sessao = await requirePermissao(CHAVE)
+  const arquivo = formData.get("arquivo")
+  if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: "Escolha o PDF da fatura." }
+  return lerFaturaViagens(arquivo, sessao.usuario.id as string)
 }
 
 /** Chaves Pix e contas da agência, para o seletor do "para onde pagar". */

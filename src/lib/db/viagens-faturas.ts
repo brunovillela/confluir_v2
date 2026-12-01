@@ -40,9 +40,18 @@ export type ItemFaturavel = {
   /** "Rio → Brasília · 05/10/2026" ou "Brasília · 05/10 a 07/10/2026". */
   descricao: string
   fornecedorId: string | null
+  /** Agência ou hotel da reserva (para avisos da leitura da fatura). */
+  fornecedorNome: string | null
   localizador: string | null
   valor: number | null
   contaSugerida: string | null
+  /** Dados do item para a leitura da fatura pela IA (casar linha × item). */
+  origem: string | null
+  destino: string | null
+  dataViagem: string | null
+  cidade: string | null
+  checkin: string | null
+  checkout: string | null
 }
 
 function descreverItem(i: {
@@ -92,11 +101,18 @@ export async function itensFaturaveis(): Promise<{
         modal: i.modal,
         descricao: descreverItem(i),
         fornecedorId: i.fornecedorId,
+        fornecedorNome: i.fornecedorNome,
         localizador: i.localizador,
         valor: i.valor,
         contaSugerida: tipoId
           ? contaDoGasto(contas, v.beneficiarioTipo, v.departamentoId, tipoId)
           : null,
+        origem: i.origem,
+        destino: i.destino,
+        dataViagem: i.dataViagem,
+        cidade: i.cidade,
+        checkin: i.checkin,
+        checkout: i.checkout,
       })
     }
   }

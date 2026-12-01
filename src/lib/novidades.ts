@@ -14,6 +14,15 @@ export type Novidade = {
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-01",
+    titulo: "Viagens: fatura da agência lida pela IA",
+    itens: [
+      "Veículos: o hodômetro atual de cada carro passa a ser o último km registrado, venha de onde vier (saída, devolução, abastecimento, checklist ou manutenção). É ele que serve de referência para a saída, o checklist, as manutenções e as preventivas por km, e a lista de veículos ganha a coluna Último hodômetro, com a data e de onde veio.",
+      "Veículos → Histórico de uso: anomalias marcadas em cada movimentação — km da volta menor que o da saída, volta antes da saída e saída com km diferente da volta anterior —, com aviso no topo e o filtro Só com anomalia. A gestão também exclui o lançamento direto pela lixeira da linha.",
+      "Veículos: depois de corrigir ou excluir um lançamento (histórico de uso, abastecimentos, manutenções, checklists), a lista volta com os mesmos filtros, na mesma página e na linha em que você clicou.",
+      "Viagens → Faturas → Nova fatura: escolha o PDF da fatura da agência e clique em Ler com IA. A IA preenche a agência, o número, a emissão, o vencimento, a forma de pagamento e a taxa de serviço, e marca os bilhetes e hospedagens reservados que conferem com a fatura (pela pessoa e pela data ou pelo localizador), já com o valor de cada um. Hospedagem de quarto coletivo é dividida entre os hóspedes. O que está na fatura sem item reservado, o que foi reservado com outro fornecedor e a soma que não bate com o total aparecem como aviso. Confira antes de lançar.",
+    ],
+  },  {
+    id: "2026-12-01",
     titulo: "Ofícios: enviar para assinatura depois de salvar",
     itens: [
       "Veículos: o hodômetro atual de cada carro passa a ser o último km registrado, venha de onde vier (saída, devolução, abastecimento, checklist ou manutenção). É ele que serve de referência para a saída, o checklist, as manutenções e as preventivas por km, e a lista de veículos ganha a coluna Último hodômetro, com a data e de onde veio.",
