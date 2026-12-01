@@ -66,7 +66,7 @@ export default async function ContratoPage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ salvo?: string; prorrogar?: string; uso?: string }>
 }) {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const { id } = await params
   const { salvo, prorrogar, uso } = await searchParams
 

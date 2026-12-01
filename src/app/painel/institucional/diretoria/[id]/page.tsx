@@ -48,6 +48,9 @@ export default async function MandatoPage({
   const sessao = await requirePermissao("diretoria_mandatos", ["configuracoes"])
   // Quem não tem acesso às atas não vê nem os títulos (nem o cartão).
   const podeVerAtas = podeAcessar(sessao.permissoes, "diretoria_reunioes", ["diretoria_atas_consulta"])
+  // A ficha (dados bancários, tipo sanguíneo, contatos pessoais) é só de
+  // "Mandatos e integrantes"; "Organização" sozinha não a abre.
+  const podeVerFicha = podeAcessar(sessao.permissoes, "diretoria_mandatos")
   const { id } = await params
 
   const mandato = await obterMandato(id)
@@ -231,6 +234,7 @@ export default async function MandatoPage({
                     grupos={mandato.grupos}
                     departamentos={departamentos}
                     fotos={fotos}
+                    podeVerFicha={podeVerFicha}
                   />
                 ))
             )}
@@ -248,6 +252,7 @@ function GrupoMembros({
   grupos,
   departamentos,
   fotos,
+  podeVerFicha,
 }: {
   titulo: string
   membros: Integrante[]
@@ -255,6 +260,7 @@ function GrupoMembros({
   grupos: { id: string; nome: string }[]
   departamentos: Map<string, string[]>
   fotos: Map<string, string>
+  podeVerFicha: boolean
 }) {
   const afastados = membros.filter((m) => m.situacao !== "exercicio").length
   return (
@@ -276,6 +282,7 @@ function GrupoMembros({
               grupos={grupos}
               departamentos={i.usuarioId ? (departamentos.get(i.usuarioId) ?? []) : []}
               fotoUrl={i.usuarioId ? (fotos.get(i.usuarioId) ?? null) : null}
+              podeVerFicha={podeVerFicha}
             />
           ))}
         </div>

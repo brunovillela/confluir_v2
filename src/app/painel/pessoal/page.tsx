@@ -452,7 +452,11 @@ export default async function PessoalPage() {
       icone: FileBadge,
     },
     {
-      mostrar: ve("pessoal_contabilidade") || ve("pessoal_contabilidade_envio"),
+      // Só as permissões próprias (envolve salário): "Gestão de pessoal"
+      // sozinha não abre a tela, então não mostra o cartão.
+      mostrar:
+        sessao.permissoes["pessoal_contabilidade"] === true ||
+        sessao.permissoes["pessoal_contabilidade_envio"] === true,
       href: "/painel/pessoal/contabilidade",
       titulo: "Movimento da folha",
       indicador: "Por competência",

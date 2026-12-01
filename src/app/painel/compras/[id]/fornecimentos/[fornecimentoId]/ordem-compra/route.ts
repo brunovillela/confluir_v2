@@ -21,6 +21,7 @@ export async function GET(
   if (
     !podeAcessar(sessao.permissoes, "aquisicoes_compras", [
       "aquisicoes_compras_edicao",
+      "aquisicoes_comprador",
       "aquisicoes_avaliacoes",
       "aquisicoes_recebimentos",
     ])

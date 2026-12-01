@@ -54,7 +54,9 @@ const AREAS: Area[] = [
     href: "/painel/institucional/atas",
     icone: ScrollText,
     chave: "diretoria_reunioes",
-    chavesAlternativas: ["diretoria_atas_consulta", "configuracoes"],
+    // Sem "configuracoes": atas podem ter deliberações sigilosas, e
+    // "Organização" não promete atas (a página também a recusa).
+    chavesAlternativas: ["diretoria_atas_consulta"],
   },
   {
     titulo: "Deliberações",
@@ -69,16 +71,16 @@ const AREAS: Area[] = [
     descricao: "Registros da entidade no Ministério do Trabalho e Emprego",
     href: "/painel/institucional/registro-mte",
     icone: Landmark,
+    // Só a permissão própria: a página e as actions exigem registro_mte.
     chave: "registro_mte",
-    chavesAlternativas: ["configuracoes"],
   },
   {
     titulo: "E-mails institucionais",
     descricao: "Endereços institucionais da entidade e o responsável por cada um",
     href: "/painel/institucional/emails",
     icone: Mail,
+    // Só a permissão própria: a página e as actions exigem ferramentas_emails_internos.
     chave: "ferramentas_emails_internos",
-    chavesAlternativas: ["configuracoes"],
   },
   {
     titulo: "Linhas institucionais",

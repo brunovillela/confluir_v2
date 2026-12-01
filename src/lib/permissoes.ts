@@ -123,7 +123,7 @@ export const MODULOS: Modulo[] = [
     icone: "Landmark",
     descricao: "Ordens de pagamento, caixa, receitas e despesas",
     chave: "financeiro_caixa",
-    chavesAlternativas: ["financeiro_pagamento", "financeiro_leitura", "financeiro_auditoria", "financeiro_estorno", "financeiro_tributos"],
+    chavesAlternativas: ["financeiro_caixa_admin", "financeiro_pagamento", "financeiro_leitura", "financeiro_auditoria", "financeiro_estorno", "financeiro_tributos"],
   },
   {
     titulo: "Tributos",
@@ -341,6 +341,7 @@ export const MODULOS: Modulo[] = [
     chavesAlternativas: [
       "aquisicoes_compras_edicao",
       "aquisicoes_compra_direta",
+      "aquisicoes_comprador",
       "aquisicoes_avaliacoes",
       "aquisicoes_recebimentos",
       "aquisicoes_fornecedores",
@@ -440,7 +441,7 @@ export const MODULOS: Modulo[] = [
     icone: "Car",
     descricao: "Multas, justificativas e cobranças aos condutores",
     chave: "veiculos",
-    chavesAlternativas: ["veiculos_gestao"],
+    chavesAlternativas: ["veiculos_gestao", "veiculos_infracoes"],
     oculto: true,
   },
   {
@@ -466,7 +467,8 @@ export const MODULOS: Modulo[] = [
     href: "/painel/veiculos/condutores",
     icone: "Car",
     descricao: "Cadastro de CNH e autorização para dirigir",
-    chave: "veiculos_gestao",
+    chave: "veiculos_condutores",
+    chavesAlternativas: ["veiculos_gestao"],
     oculto: true,
   },
   {
@@ -474,7 +476,8 @@ export const MODULOS: Modulo[] = [
     href: "/painel/veiculos/contratos",
     icone: "Car",
     descricao: "Contratos de locação da frota e mensalidades",
-    chave: "veiculos_gestao",
+    chave: "veiculos_contratos",
+    chavesAlternativas: ["veiculos_gestao"],
     oculto: true,
   },
   {

@@ -55,6 +55,7 @@ export function IntegranteLinha({
   grupos,
   departamentos,
   fotoUrl,
+  podeVerFicha,
 }: {
   integrante: Integrante
   mandatoId: string
@@ -63,6 +64,8 @@ export function IntegranteLinha({
   departamentos: string[]
   /** Foto de quem tem usuário no sistema; sem ela, as iniciais. */
   fotoUrl: string | null
+  /** Só quem tem "Mandatos e integrantes" abre a ficha (dados pessoais e bancários). */
+  podeVerFicha: boolean
 }) {
   const [editando, setEditando] = useState(false)
   const [situacao, setSituacao] = useState(integrante.situacao)
@@ -139,13 +142,15 @@ export function IntegranteLinha({
           <Selo rotulo="Filiado" ativo={integrante.ehFiliado} />
           <Selo rotulo="Usuário" ativo={integrante.temUsuario} />
           <Selo rotulo="Acesso" ativo={integrante.temAcesso} />
-          <Button variant="outline" size="sm" asChild>
-            <Link
-              href={`/painel/institucional/diretoria/${mandatoId}/${integrante.id}`}
-            >
-              Ficha
-            </Link>
-          </Button>
+          {podeVerFicha && (
+            <Button variant="outline" size="sm" asChild>
+              <Link
+                href={`/painel/institucional/diretoria/${mandatoId}/${integrante.id}`}
+              >
+                Ficha
+              </Link>
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"

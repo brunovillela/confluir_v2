@@ -25,7 +25,7 @@ export async function salvarCondutorAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_condutores", ["veiculos_gestao"])
   const usuarioId = texto(formData, "usuario_id")
   if (!usuarioId) return { erro: "Escolha o usuário." }
   const categoriaBruta = texto(formData, "cnh_categoria")
@@ -64,7 +64,7 @@ export async function definirAutorizacaoAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_condutores", ["veiculos_gestao"])
   const condutorId = texto(formData, "condutor_id")
   const autorizado = texto(formData, "autorizado") === "1"
   if (!condutorId) return { erro: "Condutor inválido." }
@@ -89,7 +89,7 @@ export async function unificarCondutoresAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_condutores", ["veiculos_gestao"])
   const principal = texto(formData, "principal")
   const membros = formData.getAll("membro").map(String).filter((id) => UUID.test(id))
   if (!UUID.test(principal) || !membros.includes(principal) || membros.length < 2) {

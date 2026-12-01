@@ -4,6 +4,7 @@ import {
   FileText,
   FolderKanban,
   ListChecks,
+  Mail,
   ScrollText,
   TriangleAlert,
   Wrench,
@@ -71,6 +72,7 @@ const AREAS: Area[] = [
     href: "/painel/ferramentas/agenda",
     icone: CalendarDays,
     chave: "ferramentas_agendas",
+    chavesAlternativas: ["ferramentas_agendas_edicao"],
   },
   {
     titulo: "Ofícios",
@@ -78,6 +80,15 @@ const AREAS: Area[] = [
     href: "/painel/ferramentas/oficios",
     icone: ScrollText,
     chave: "ferramentas_oficios",
+  },
+  {
+    // A tela mora em Institucional, mas o menu traz a Ferramentas quem tem
+    // só esta permissão: o cartão leva até lá.
+    titulo: "E-mails institucionais",
+    descricao: "Endereços institucionais da entidade e o responsável por cada um",
+    href: "/painel/institucional/emails",
+    icone: Mail,
+    chave: "ferramentas_emails_internos",
   },
   {
     titulo: "Automações",
@@ -111,7 +122,11 @@ export default async function FerramentasPage() {
     "ferramentas_anomalias",
     "ferramentas_documentos",
     "ferramentas_agendas",
+    // As mesmas do menu (lib/permissoes.ts › Ferramentas): quem o menu traz
+    // até aqui entra e vê só os cartões que pode abrir.
+    "ferramentas_agendas_edicao",
     "ferramentas_oficios",
+    "ferramentas_emails_internos",
   ])
 
   const visiveis = AREAS.filter((a) =>

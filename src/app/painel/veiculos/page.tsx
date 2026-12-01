@@ -76,6 +76,12 @@ export default async function VeiculosPage({
   const recepcao = podeAcessar(sessao.permissoes, "veiculos_recepcao", [
     "veiculos_gestao",
   ]);
+  const podeCondutores = podeAcessar(sessao.permissoes, "veiculos_condutores", [
+    "veiculos_gestao",
+  ]);
+  const podeContratos = podeAcessar(sessao.permissoes, "veiculos_contratos", [
+    "veiculos_gestao",
+  ]);
 
   const brutos = await searchParams;
   const situacao =
@@ -238,13 +244,13 @@ export default async function VeiculosPage({
           ? `${resumo.cobrancasPendentes} a cobrar`
           : undefined,
     },
-    gestor && {
+    podeCondutores && {
       titulo: "Condutores",
       descricao: "CNH e habilitação dos motoristas",
       href: "/painel/veiculos/condutores",
       icone: IdCard,
     },
-    gestor && {
+    podeContratos && {
       titulo: "Contratos de aluguel",
       descricao: "Locações e mensalidades da frota",
       href: "/painel/veiculos/contratos",

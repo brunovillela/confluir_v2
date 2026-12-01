@@ -29,7 +29,7 @@ export default async function ContratosPage({
 }: {
   searchParams: Promise<{ situacao?: string }>
 }) {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const brutos = await searchParams
   const situacao =
     brutos.situacao === "finalizados" || brutos.situacao === "todos"

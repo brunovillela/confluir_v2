@@ -113,7 +113,7 @@ function nomeNormal(s: string): string {
  * da carteira não são os dele; sem, procura o usuário pelo CPF.
  */
 export async function lerCnh(formData: FormData): Promise<LeituraCnh> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_condutores", ["veiculos_gestao"])
   const arquivo = formData.get("arquivo")
   const usuarioId = str(formData.get("usuario_id"))
   if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: "Selecione o arquivo da CNH." }

@@ -25,7 +25,7 @@ export default async function CondutorPage({
   params: Promise<{ usuarioId: string }>
   searchParams: Promise<Params>
 }) {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_condutores", ["veiculos_gestao"])
   const { usuarioId } = await params
   if (!UUID.test(usuarioId)) notFound()
   const sp = await searchParams

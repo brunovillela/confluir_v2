@@ -66,6 +66,7 @@ export default async function ProcessosDeCompraPage({
   const sessao = await requirePermissao("aquisicoes_compras", [
     "aquisicoes_compras_edicao",
     "aquisicoes_compra_direta",
+    "aquisicoes_comprador",
     "aquisicoes_avaliacoes",
     "aquisicoes_recebimentos",
     "aquisicoes_fornecedores",

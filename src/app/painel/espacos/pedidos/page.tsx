@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
+import { podeAcessar } from "@/lib/permissoes"
 import { listarEspacos } from "@/lib/db/espacos"
 import {
   ROTULO_SITUACAO,
@@ -42,7 +43,10 @@ export default async function PedidosPage({
 }: {
   searchParams: Promise<{ situacao?: string; espaco?: string }>
 }) {
-  await requirePermissao("espacos", ["espacos_gestao"])
+  // Quem só autoriza (espacos_autorizacao) vê a fila para achar o que autorizar,
+  // sem registrar pedido nem abrir a área de espaços.
+  const sessao = await requirePermissao("espacos", ["espacos_gestao", "espacos_autorizacao"])
+  const operaCessao = podeAcessar(sessao.permissoes, "espacos", ["espacos_gestao"])
   const { situacao = "todas", espaco = "" } = await searchParams
 
   const [{ linhas, esquemaPronto }, espacos] = await Promise.all([
@@ -57,7 +61,10 @@ export default async function PedidosPage({
     <>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/painel/espacos" aria-label="Voltar para cessão de espaços">
+          <Link
+            href={operaCessao ? "/painel/espacos" : "/painel"}
+            aria-label={operaCessao ? "Voltar para cessão de espaços" : "Voltar ao painel"}
+          >
             <ArrowLeft />
           </Link>
         </Button>
@@ -67,7 +74,7 @@ export default async function PedidosPage({
             A fila da cessão: visita técnica, autorização e custeio
           </p>
         </div>
-        {esquemaPronto && (
+        {esquemaPronto && operaCessao && (
           <Button asChild className="ml-auto">
             <Link
               href={`/painel/espacos/pedidos/novo${espaco ? `?espaco=${espaco}` : ""}`}

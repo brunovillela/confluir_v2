@@ -119,7 +119,7 @@ function dataIso(v: unknown): string {
 export async function lerFaturaLocacao(
   formData: FormData,
 ): Promise<LeituraFaturaLocacao> {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const arquivo = formData.get("arquivo")
   const contratoId = str(formData.get("contrato_id"))
   const papel = str(formData.get("papel")) === "boleto" ? "boleto" : "fatura"

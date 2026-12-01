@@ -61,6 +61,22 @@ Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
 - Hospedagem: Liberar e Remanejar no mapa: `mapa/formularios.tsx:30`.
 
 ### Permissões que não abrem o que prometem
+**Corrigido em 01/12**, sem mudança no banco:
+- **Comprador (operar processos)** abre Compras, os processos, os PDFs e os botões de operar. Não ganha Nova compra nem alçada.
+- **Caixa — administração** entra no Financeiro.
+- **Condutores** e **Contratos de aluguel** abrem as suas telas, com Gestão de veículos como alternativa.
+- **Infrações** vê todas as infrações e registra infração nova. Avaliar e cobrar continuam com Gestão.
+- O **autorizador de espaços** abre a fila e o pedido, só para ler e autorizar.
+- O hub de **Ferramentas** abre para quem o menu leva até lá (Agenda — editar e E-mails).
+- Ficaram **escondidos**, porque a permissão não promete a tela:
+  - os cartões Atas, Registro MTE e E-mails do Institucional, para quem tem só Organização;
+  - o botão Ficha da diretoria;
+  - o cartão Movimento da folha, para quem tem só Gestão de pessoal.
+
+**Decisões pendentes**, levantadas e não alteradas:
+- **Aprovar:** aceita "Ordens de pagamento" com alçada sem "Avaliação de ordens (alçada)". Não parece intencional, porque o par veio copiado da caixa de pendências em 562304c4. A correção seria tirar `financeiro_pagamento` de `aprovar/actions.ts:25`, `diretor-home.ts:107`, `pendencias.ts`, `avisos.ts:460`, `aprovadores-avisos.ts:31`, `ordens-vencidas-lembrete.ts:64` e `caixa-reconhecimento.ts:324`. Antes, conferir quem aprova hoje só com essa permissão.
+- **Tabelas de retenção do RPA:** quatro permissões de Aquisição editam as alíquotas de todos os RPAs (`compras/rpa/actions.ts:63-67,751`). Sugestão: dar a configuração só a "Tributos" ou a "Contratos — editar".
+
 - **Comprador (operar processos)** sozinha não abre Compras: `lib/permissoes.ts:341-349`, `compras/page.tsx:57-64`, `compras/[id]/page.tsx:241-245`.
 - **Caixa — administração** sozinha não entra no Financeiro: `financeiro/page.tsx:36-42`.
 - A tela **Aprovar** aceita quem tem "Ordens de pagamento" com alçada, mesmo sem "Avaliação de ordens (alçada)": `app/painel/aprovar/actions.ts:25`, `lib/db/diretor-home.ts:107`.

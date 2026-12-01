@@ -240,6 +240,7 @@ export default async function ProcessoCompraPage({
 }) {
   const sessao = await requirePermissao("aquisicoes_compras", [
     "aquisicoes_compras_edicao",
+    "aquisicoes_comprador",
     "aquisicoes_avaliacoes",
     "aquisicoes_recebimentos",
   ])
@@ -268,7 +269,8 @@ export default async function ProcessoCompraPage({
     }
   }
 
-  const podeOperar = podeAcessar(sessao.permissoes, "aquisicoes_compras_edicao")
+  // O comprador (setor central) opera qualquer processo, como em requireOperacao.
+  const podeOperar = podeAcessar(sessao.permissoes, "aquisicoes_compras_edicao", ["aquisicoes_comprador"])
   const podeReceber = podeAcessar(sessao.permissoes, "aquisicoes_recebimentos", [
     "aquisicoes_compras_edicao",
   ])

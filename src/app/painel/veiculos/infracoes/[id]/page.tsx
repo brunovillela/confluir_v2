@@ -54,15 +54,17 @@ export default async function InfracaoPage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ salvo?: string }>
 }) {
-  const sessao = await requirePermissao("veiculos", ["veiculos_gestao"])
+  const sessao = await requirePermissao("veiculos", ["veiculos_gestao", "veiculos_infracoes"])
   const gestor = podeAcessar(sessao.permissoes, "veiculos_gestao")
+  // "Infrações" vê todas (só leitura aqui); as ações continuam com a Gestão.
+  const verTodas = podeAcessar(sessao.permissoes, "veiculos_infracoes", ["veiculos_gestao"])
   const { id } = await params
   const { salvo } = await searchParams
 
   const infracao = await buscarInfracao(id)
   if (!infracao) notFound()
-  // Sem gestão, o condutor só vê as próprias infrações.
-  if (!gestor && infracao.condutor_id !== sessao.usuario.id) {
+  // Sem Gestão nem Infrações, o condutor só vê as próprias infrações.
+  if (!verTodas && infracao.condutor_id !== sessao.usuario.id) {
     redirect("/painel/veiculos/infracoes")
   }
 

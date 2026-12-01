@@ -36,7 +36,7 @@ export default async function CondutoresPage({
 }: {
   searchParams: Promise<{ salvo?: string }>
 }) {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_condutores", ["veiculos_gestao"])
   const { salvo } = await searchParams
 
   const [{ disponivel, condutores }, usuarios, repetidos] = await Promise.all([

@@ -34,6 +34,7 @@ const CORES_SITUACAO = [
 
 export default async function FinanceiroPage() {
   const sessao = await requirePermissao("financeiro_caixa", [
+    "financeiro_caixa_admin",
     "financeiro_pagamento",
     "financeiro_leitura",
     "financeiro_auditoria",

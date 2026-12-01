@@ -35,19 +35,22 @@ export const metadata: Metadata = { title: "Infrações de trânsito — Conflui
 const LIMITE = 1000
 
 export default async function InfracoesPage() {
-  const sessao = await requirePermissao("veiculos", ["veiculos_gestao"])
+  const sessao = await requirePermissao("veiculos", ["veiculos_gestao", "veiculos_infracoes"])
   const gestor = podeAcessar(sessao.permissoes, "veiculos_gestao")
+  // "Infrações" vê todas e registra; a cópia do aviso, a avaliação e as
+  // ordens continuam com a Gestão de veículos.
+  const verTodas = podeAcessar(sessao.permissoes, "veiculos_infracoes", ["veiculos_gestao"])
 
   const [infracoes, frota, usuarios, copia] = await Promise.all([
-    gestor
+    verTodas
       ? listarInfracoes({ limite: LIMITE })
       : listarInfracoes({ condutorId: sessao.usuario.id, limite: LIMITE }),
-    gestor ? listarVeiculos({ situacao: "todos" }) : Promise.resolve([]),
-    gestor ? listarUsuariosAtivos() : Promise.resolve([]),
-    gestor ? obterEmailsCopiaInfracoes() : Promise.resolve({ disponivel: false, emails: [] }),
+    verTodas ? listarVeiculos({ situacao: "todos" }) : Promise.resolve([]),
+    verTodas ? listarUsuariosAtivos() : Promise.resolve([]),
+    verTodas ? obterEmailsCopiaInfracoes() : Promise.resolve({ disponivel: false, emails: [] }),
   ])
-  // Só a gestão vê a coluna do condutor.
-  const fotos = gestor ? await fotosDosUsuarios(infracoes.map((i) => i.condutor_id)) : new Map<string, string>()
+  // Só quem vê todas (Infrações ou Gestão) vê a coluna do condutor.
+  const fotos = verTodas ? await fotosDosUsuarios(infracoes.map((i) => i.condutor_id)) : new Map<string, string>()
 
   return (
     <>
@@ -62,13 +65,13 @@ export default async function InfracoesPage() {
           Infrações de trânsito
         </h1>
         <p className="text-muted-foreground mt-1 text-xs">
-          {gestor
+          {verTodas
             ? "Multas da frota: notificação, justificativa, avaliação e cobrança"
             : "Suas infrações — apresente a justificativa quando notificado"}
         </p>
       </div>
 
-      {gestor && (
+      {verTodas && (
         <GrupoColapsavel
           titulo="Registrar infração"
           descricao="O aviso chega ao condutor por sino e e-mail, com cópia para os endereços configurados"
@@ -120,7 +123,7 @@ export default async function InfracoesPage() {
           {infracoes.length === 0 ? (
             <p className="text-muted-foreground py-8 text-center text-sm">
               <FileWarning className="mx-auto mb-2 size-5" />
-              {gestor
+              {verTodas
                 ? "Nenhuma infração registrada."
                 : "Você não tem infrações registradas."}
             </p>
@@ -130,7 +133,7 @@ export default async function InfracoesPage() {
                 <TableRow>
                   <TableHead>Data</TableHead>
                   <TableHead>Veículo</TableHead>
-                  {gestor && <TableHead>Condutor</TableHead>}
+                  {verTodas && <TableHead>Condutor</TableHead>}
                   <TableHead>Gravidade</TableHead>
                   <TableHead>Descrição</TableHead>
                   <TableHead className="text-right">Valor</TableHead>
@@ -152,7 +155,7 @@ export default async function InfracoesPage() {
                     <TableCell className="whitespace-nowrap">
                       {i.veiculoPlaca ?? "—"}
                     </TableCell>
-                    {gestor && (
+                    {verTodas && (
                       <TableCell>
                         {i.condutorNome ? (
                           <PessoaNome nome={i.condutorNome} fotoUrl={i.condutor_id ? fotos.get(i.condutor_id) : null} />
@@ -188,7 +191,7 @@ export default async function InfracoesPage() {
         </CardContent>
       </Card>
 
-      {!gestor && (
+      {!verTodas && (
         <Alert variant="info">
           <AlertDescription>
             Infrações em atividade sindical são assumidas pelo sindicato; nas

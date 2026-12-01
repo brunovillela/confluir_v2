@@ -25,11 +25,12 @@ fica o botão **Nova compra**.
 | **RPA** | Contratos, Contratos — editar, Aquisição — editar, Comprador ou Aquisição — registrar aquisição direta |
 | **Contratos** | Contratos ou Contratos — editar |
 
-<Aviso tipo="atencao" titulo="Comprador sozinho não basta">
-  A permissão **Comprador (operar processos)**, sozinha, hoje não abre o
-  módulo pelo menu nem a página do processo. Quem cota e compra precisa também
-  de **Aquisição — editar**: é ela que mostra os botões de cotar, escolher,
-  efetivar e gerar as ordens.
+<Aviso tipo="nota" titulo="Comprador basta para cotar e comprar">
+  A permissão **Comprador (operar processos)**, sozinha, abre o módulo, a
+  **Área do comprador** e a página de qualquer processo, com os botões de
+  cotar, escolher, efetivar e gerar as ordens. Ela não dá **Nova compra** nem
+  aprovação por alçada: essas são **Aquisição — editar** (ou aquisição direta)
+  e **Avaliação de ordens (alçada)**.
 </Aviso>
 
 ## Dois caminhos para toda compra
@@ -148,8 +149,8 @@ no histórico da ordem.
 - **O departamento solicitante** abre a solicitação (via Aquisição) ou registra a
   compra direta que fez.
 - **O comprador** opera os processos via Aquisição: abre a cotação, lança as
-  propostas, escolhe e compra. Trabalha pela **Área do comprador**, com as
-  permissões **Comprador (operar processos)** e **Aquisição — editar**.
+  propostas, escolhe e compra. Trabalha pela **Área do comprador**, com a
+  permissão **Comprador (operar processos)**.
 - **Quem tem alçada** autoriza as ordens em **Avaliações**, dentro do seu limite
   de valor.
 - **A recepção** dá baixa nas entregas em **Recebimentos pendentes**.
@@ -178,8 +179,6 @@ no histórico da ordem.
   processos de todos os departamentos. Quem
   tem alçada abre a compra de qualquer departamento enquanto ela tem ordem
   esperando aprovação.
-- **"Tenho Comprador e não acho Aquisição no menu."** Peça também **Aquisição
-  — editar** (veja o aviso acima).
 - **"O número do quadro não mudou depois da compra."** Os indicadores podem ter
   até 10 minutos; clique em **Atualizar agora**.
 - **"Os indicadores não batem com a lista."** Os indicadores só contam compras

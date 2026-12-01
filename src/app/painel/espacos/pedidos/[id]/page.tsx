@@ -42,7 +42,8 @@ export default async function PedidoPage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ registrado?: string }>
 }) {
-  const sessao = await requirePermissao("espacos", ["espacos_gestao"])
+  // Quem só autoriza abre o pedido para ler e autorizar; o resto fica com a gestão.
+  const sessao = await requirePermissao("espacos", ["espacos_gestao", "espacos_autorizacao"])
   const podeGerir = sessao.permissoes?.espacos_gestao === true
   const podeAutorizar = sessao.permissoes?.espacos_autorizacao === true
   const { id } = await params

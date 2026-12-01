@@ -3,7 +3,7 @@ justificativa dele e decidem quem paga: o sindicato (atividade sindical) ou o
 condutor (desconto em contracheque ou em diárias). Este artigo cobre também os
 **contratos de aluguel** de veículos e as cobranças das locadoras.
 
-<RequerPermissao>Veículos (o condutor) · Gestão de veículos (registrar, avaliar, gerar ordens e contratos)</RequerPermissao>
+<RequerPermissao>Veículos (o condutor) · Infrações (ver todas e registrar) · Gestão de veículos (avaliar e gerar ordens) · Contratos de aluguel (contratos)</RequerPermissao>
 
 ## Onde fica e quem faz o quê
 
@@ -13,14 +13,14 @@ página de cada veículo, o botão **Infrações** lista as multas daquele carro
 | Quem | Permissão em Gestão → Usuários | O que faz |
 |---|---|---|
 | Condutor | **Veículos** | Vê só as próprias infrações, recebe o aviso e apresenta a justificativa. |
-| Gestão da frota | **Gestão de veículos** | Vê todas, registra, registra a justificativa em nome do condutor, indica o condutor ao órgão, avalia e gera a ordem de pagamento da multa. Também é quem abre os **Contratos de aluguel**. |
+| Quem registra as multas | **Infrações** | Vê todas as infrações e o detalhe de cada uma e registra infração nova. Não avalia, não indica o condutor nem gera ordem. |
+| Gestão da frota | **Gestão de veículos** | Vê todas, registra, registra a justificativa em nome do condutor, indica o condutor ao órgão, avalia e gera a ordem de pagamento da multa. Também opera os **Contratos de aluguel**. |
+| Contratos | **Contratos de aluguel** | Opera os **Contratos de aluguel**: cadastra, edita, prorroga e gera as cobranças. |
 | Financeiro | **Ordens de pagamento** | Dá a baixa da cobrança em Financeiro → **Cobranças de multas**. |
 
-<Aviso tipo="atencao" titulo="As permissões &quot;Infrações&quot; e &quot;Contratos de aluguel&quot; sozinhas não bastam">
-  Em Gestão → Usuários existem as caixas **Infrações** e **Contratos de
-  aluguel**, mas registrar infração e abrir contratos exige **Gestão de
-  veículos**. Quem tem só **Infrações** vê o botão **Registrar infração** na
-  página **Infrações** do veículo, mas a página para onde ele leva não mostra o formulário.
+<Aviso tipo="nota" titulo="Infrações e Contratos de aluguel">
+  As permissões **Infrações** e **Contratos de aluguel** abrem cada uma a sua
+  tela. Os cartões ficam no painel de **Veículos**, que pede **Veículos**.
 </Aviso>
 
 ## A lista de infrações
@@ -39,7 +39,7 @@ recentes**; acima disso, um aviso diz que as antigas não aparecem. Clique na
 ## Registrar uma infração
 
 Na lista, abra o bloco **Registrar infração**. Ele só aparece para quem tem
-**Gestão de veículos**. Pela botão **Infrações** da página do veículo, o botão **Registrar
+**Infrações** ou **Gestão de veículos**. Pela botão **Infrações** da página do veículo, o botão **Registrar
 infração** leva à mesma lista.
 
 | Campo | Obrigatório | O que preencher |
@@ -184,7 +184,7 @@ indicação, avaliação e ordem de pagamento.
 
 ## Contratos de aluguel
 
-<RequerPermissao>Gestão de veículos</RequerPermissao>
+<RequerPermissao>Contratos de aluguel ou Gestão de veículos</RequerPermissao>
 
 Quando a frota inclui carros alugados, o **contrato de aluguel** guarda a
 vigência, a locadora, os veículos e as **cobranças**, que viram ordens de

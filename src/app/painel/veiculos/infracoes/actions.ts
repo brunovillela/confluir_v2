@@ -47,7 +47,7 @@ export async function criarInfracaoAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_infracoes", ["veiculos_gestao"])
   const veiculoId = texto(formData, "veiculo_id")
   const condutorId = texto(formData, "condutor_usuario_id")
   const data = dataISO(texto(formData, "infracao_data"))

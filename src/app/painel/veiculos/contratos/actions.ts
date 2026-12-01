@@ -63,7 +63,7 @@ export async function criarContratoAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const numero = texto(formData, "numero")
   const fornecedorId = texto(formData, "fornecedor_id")
   const inicio = dataISO(texto(formData, "vigencia_inicio"))
@@ -119,7 +119,7 @@ export async function finalizarContratoAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const id = texto(formData, "contrato_id")
   if (!id) return { erro: "Contrato inválido." }
   const { erro } = await finalizarContrato(id, sessao.usuario.id)
@@ -134,7 +134,7 @@ export async function gerarOrdemAluguelAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const id = texto(formData, "contrato_id")
   const de = dataISO(texto(formData, "periodo_inicio"))
   const ate = dataISO(texto(formData, "periodo_fim"))
@@ -237,7 +237,7 @@ export async function editarOrdemAluguelAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const contratoId = texto(formData, "contrato_id")
   const ordemId = texto(formData, "ordem_id")
   if (!contratoId || !ordemId) return { erro: "Ordem inválida." }
@@ -272,7 +272,7 @@ export async function excluirOrdemAluguelAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const contratoId = texto(formData, "contrato_id")
   const ordemId = texto(formData, "ordem_id")
   if (!contratoId || !ordemId) return { erro: "Ordem inválida." }
@@ -287,7 +287,7 @@ export async function editarContratoAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const id = texto(formData, "contrato_id")
   const numero = texto(formData, "numero")
   const fornecedorId = texto(formData, "fornecedor_id")
@@ -360,7 +360,7 @@ export async function prorrogarContratoAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const id = texto(formData, "contrato_id")
   const termino = dataISO(texto(formData, "novo_termino"))
   if (!id) return { erro: "Contrato inválido." }
@@ -387,7 +387,7 @@ export async function anexarDocumentosOrdemAluguelAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const contratoId = texto(formData, "contrato_id")
   const ordemId = texto(formData, "ordem_id")
   if (!contratoId || !ordemId) return { erro: "Ordem inválida." }
@@ -411,7 +411,7 @@ export async function reabrirContratoAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const id = texto(formData, "contrato_id")
   if (!id) return { erro: "Contrato inválido." }
   const { erro } = await reabrirContrato(
@@ -431,7 +431,7 @@ export async function vincularVeiculoAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const id = texto(formData, "contrato_id")
   const veiculoId = texto(formData, "veiculo_id")
   if (!id) return { erro: "Contrato inválido." }
@@ -453,7 +453,7 @@ export async function franquiaAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const id = texto(formData, "contrato_id")
   const veiculoId = texto(formData, "veiculo_id")
   if (!id || !veiculoId) return { erro: "Veículo inválido." }
@@ -470,7 +470,7 @@ export async function desvincularVeiculoAction(
   _prev: EstadoForm,
   formData: FormData,
 ): Promise<EstadoForm> {
-  await requirePermissao("veiculos_gestao")
+  await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const id = texto(formData, "contrato_id")
   const veiculoId = texto(formData, "veiculo_id")
   if (!id || !veiculoId) return { erro: "Veículo inválido." }
@@ -486,7 +486,7 @@ export async function trocarCondutorAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("veiculos_gestao")
+  const sessao = await requirePermissao("veiculos_contratos", ["veiculos_gestao"])
   const id = texto(formData, "contrato_id")
   const condutorId = texto(formData, "condutor_dedicado_id")
   if (!id) return { erro: "Contrato inválido." }
