@@ -103,7 +103,14 @@ test.describe("situação da célula", () => {
     const lancada = { ...base, lancamentos: 10, valor: 500 }
     expect(situacaoEnvio({ ...lancada, deposito: 500 })).toBe("paga")
     expect(situacaoEnvio({ ...lancada, deposito: 500.004 })).toBe("paga")
-    expect(situacaoEnvio({ ...lancada, deposito: 480 })).toBe("divergente")
+    expect(situacaoEnvio({ ...lancada, deposito: 520 })).toBe("divergente")
+  })
+
+  test("depósito a menor: no prazo segue recebida; vencido, cobra a diferença", () => {
+    const lancada = { ...base, lancamentos: 10, valor: 500 }
+    expect(situacaoEnvio({ ...lancada, deposito: 480 })).toBe("recebida")
+    expect(situacaoEnvio({ ...lancada, deposito: 480, hoje: "2026-11-20" })).toBe("deposito_menor")
+    expect(situacaoEnvio({ ...lancada, deposito: 480, hoje: "2026-11-20", antesDoControle: true })).toBe("divergente")
   })
 
   test("relação sem depósito: recebida no prazo, falta o depósito depois", () => {

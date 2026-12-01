@@ -35,6 +35,7 @@ import {
   listarRemessas,
   recebimentosDaRemessa,
   relatorioFonteRemessa,
+  valoresAtipicos,
 } from "@/lib/db/receitas"
 import { ROTULO_CURTO_FORMA_RECEBIMENTO } from "@/lib/filiacao"
 import { formatarData, formatarMoeda } from "@/lib/formato"
@@ -103,7 +104,9 @@ export default async function RelatorioFontePage({
     listarRemessas(),
     regrasFiliacao(),
   ])
-  const depositos = semFonte ? [] : await depositosDaFonte(id, fonteId)
+  const [depositos, atipicos] = semFonte
+    ? [[], []]
+    : await Promise.all([depositosDaFonte(id, fonteId), valoresAtipicos(id, fonteId)])
   const emCorrecao = depositos.find((d) => d.id === sp.deposito && !d.conciliado && !d.doExtrato) ?? null
   if (!remessa) notFound()
 
@@ -234,6 +237,14 @@ export default async function RelatorioFontePage({
         <Alert className="border-success/40 text-success-fg">
           <AlertDescription>
             Condição dos cadastros marcados atualizada.
+          </AlertDescription>
+        </Alert>
+      )}
+      {remessa.aberto === false && (
+        <Alert variant="warning">
+          <AlertDescription>
+            Remessa fechada: a relação não aceita lançamento, exclusão nem troca de valor. Para corrigir, reabra a remessa em{" "}
+            <Link href={`/painel/filiados/receitas/${id}/editar`} className="font-medium underline">Editar</Link>. Depósitos e pagamentos por Pix continuam entrando.
           </AlertDescription>
         </Alert>
       )}
@@ -407,6 +418,54 @@ export default async function RelatorioFontePage({
           linhas={ativosNaoPagantes}
         />
       </GrupoColapsavel>
+      )}
+
+      {!semFonte && (atipicos === null || atipicos.length > 0) && (
+        <GrupoColapsavel
+          titulo="Valores para conferir"
+          descricao="Negativos (estorno) e valores acima do dobro ou abaixo da metade do que a pessoa costuma pagar nesta fonte"
+          resumo={
+            <Badge variant="outline" className="border-warning/40 text-warning-fg tabular-nums">
+              {atipicos === null ? "!" : atipicos.length.toLocaleString("pt-BR")}
+            </Badge>
+          }
+        >
+          {atipicos === null ? (
+            <p className="text-muted-foreground text-sm">Não foi possível conferir os valores agora. Recarregue a página.</p>
+          ) : (
+            <div className="grid gap-2">
+              <p className="text-muted-foreground text-xs">
+                {(["negativo", "acima", "abaixo"] as const)
+                  .map((m) => [m, atipicos.filter((a) => a.motivo === m).length] as const)
+                  .filter(([, n]) => n > 0)
+                  .map(([m, n]) => `${n.toLocaleString("pt-BR")} ${m === "negativo" ? "negativo(s)" : m === "acima" ? "acima do usual" : "abaixo do usual"}`)
+                  .join(" · ")}
+                . O usual é a mediana do que a pessoa pagou nas 6 remessas anteriores do mesmo tipo. Muitos valores acima
+                do usual no mesmo mês costumam ser retroativo ou reajuste; confira com a empresa se não for o caso.
+              </p>
+              <ul className="divide-y text-sm">
+                {atipicos.map((a) => (
+                  <li key={a.lancamentoId} className="flex flex-wrap items-baseline justify-between gap-2 py-1.5">
+                    <span className="min-w-0 truncate">
+                      {a.filiadoId ? (
+                        <Link href={`/painel/filiados/${a.filiadoId}`} className="hover:underline">
+                          {a.nome ?? a.cpf ?? "(sem nome)"}
+                        </Link>
+                      ) : (
+                        (a.nome ?? a.cpf ?? "(sem nome)")
+                      )}
+                    </span>
+                    <span className="text-muted-foreground tabular-nums">
+                      <strong className={a.valor < 0 ? "text-destructive" : "text-foreground"}>{formatarMoeda(a.valor)}</strong>
+                      {a.usual !== null && <> · usual {formatarMoeda(a.usual)}</>}
+                      {a.motivo === "negativo" && " · estorno?"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </GrupoColapsavel>
       )}
 
       <GrupoColapsavel

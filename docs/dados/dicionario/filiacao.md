@@ -690,7 +690,7 @@ Cada linha é a contribuição de um trabalhador numa remessa (relação de desc
 
 - **LGPD:** **sensível: sindical**, financeiro, identificação, trabalhista · titulares: filiados
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `filiacao_recebe_historico_del` → `filiacao_recebe_historico_recebe`, `filiacao_recebe_historico_ins` → `filiacao_recebe_historico_recebe`, `filiacao_recebe_historico_upd` → `filiacao_recebe_historico_recebe`, `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `filiacao_recebe_historico_del` → `filiacao_recebe_historico_recebe`, `filiacao_recebe_historico_ins` → `filiacao_recebe_historico_recebe`, `filiacao_recebe_historico_upd` → `filiacao_recebe_historico_recebe`, `filiacao_recebe_remessa_fechada` → `filiacao_recebe_remessa_fechada`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|

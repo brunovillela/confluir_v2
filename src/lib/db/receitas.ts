@@ -822,3 +822,42 @@ export async function registrarFormaNoCadastro(
     if (error) throw new Error(`Falha ao atualizar a forma no cadastro: ${error.message}`)
   }
 }
+
+export type ValorAtipico = {
+  lancamentoId: string
+  nome: string | null
+  cpf: string | null
+  filiadoId: string | null
+  valor: number
+  /** Mediana do que a pessoa pagou nas 6 remessas anteriores do mesmo tipo. */
+  usual: number | null
+  motivo: "negativo" | "acima" | "abaixo"
+}
+
+/**
+ * Valores para conferir na relação de uma fonte (revisão da Filiação, item
+ * 11): negativos e os que passam do dobro ou ficam abaixo da metade do usual
+ * da pessoa. Consulta no banco (RPC filiacao_recebe_valores_atipicos). Falha
+ * não derruba a página: devolve null e a tela avisa.
+ */
+export async function valoresAtipicos(remessaId: string, fonteId: string): Promise<ValorAtipico[] | null> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin.rpc("filiacao_recebe_valores_atipicos", {
+    p_emp: await tenantAtual(),
+    p_remessa: remessaId,
+    p_fonte: fonteId,
+  })
+  if (error) {
+    console.error("[receitas] valores atípicos:", error.message)
+    return null
+  }
+  return ((data ?? []) as Record<string, unknown>[]).map((l) => ({
+    lancamentoId: String(l.lancamento_id),
+    nome: (l.nome as string | null) ?? null,
+    cpf: (l.cpf as string | null) ?? null,
+    filiadoId: (l.filiado_id as string | null) ?? null,
+    valor: Number(l.valor),
+    usual: l.usual === null || l.usual === undefined ? null : Number(l.usual),
+    motivo: l.motivo as ValorAtipico["motivo"],
+  }))
+}

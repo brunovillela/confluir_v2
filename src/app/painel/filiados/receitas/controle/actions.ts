@@ -208,25 +208,33 @@ export async function cobrarPorEmailAction(_: EstadoForm, f: FormData): Promise<
   if (contatos.length === 0) return { erro: "Marque ao menos um contato da folha com e-mail." }
   const [unidade, regras, linkRh] = await Promise.all([unidadeRepasse(empresaId), regrasRepasse(), linkDaEmpresa(empresaId)])
   const regra = regraEfetiva(tipo, regras.geral[tipo], regras.porEmpresa.get(empresaId)?.[tipo])
-  const falta = texto(f, "falta") === "deposito" ? "deposito" : "relacao"
-  const prazo = prazoDaCompetencia(competencia, falta === "deposito" ? regra.diaDeposito : regra.diaEnvio)
+  const faltaLida = texto(f, "falta")
+  const falta = faltaLida === "deposito" || faltaLida === "diferenca" ? faltaLida : "relacao"
+  const depositado = Number(texto(f, "deposito") ?? 0)
+  const prazo = prazoDaCompetencia(competencia, falta === "relacao" ? regra.diaEnvio : regra.diaDeposito)
   const valor = Number(texto(f, "valor") ?? 0)
   const extra = texto(f, "mensagem")
   const rot = rotuloCompetencia(competencia)
   const assunto =
-    falta === "deposito"
+    falta === "diferenca"
+      ? `Diferença no depósito da contribuição ${tipo.toLowerCase()} de ${rot} — {ENTIDADE}`
+      : falta === "deposito"
       ? `Depósito da contribuição ${tipo.toLowerCase()} de ${rot} — {ENTIDADE}`
       : `Relação de descontos da contribuição ${tipo.toLowerCase()} de ${rot} — {ENTIDADE}`
   const corpo =
-    tituloEmail(falta === "deposito" ? `Depósito de ${rot}` : `Relação de descontos de ${rot}`) +
+    tituloEmail(falta === "diferenca" ? `Diferença no depósito de ${rot}` : falta === "deposito" ? `Depósito de ${rot}` : `Relação de descontos de ${rot}`) +
     paragrafo(`Prezados(as) da ${escaparHtml(unidade?.nome ?? "empresa")},`) +
     paragrafo(
-      falta === "deposito"
+      falta === "diferenca"
+        ? `A relação de descontos da contribuição ${escaparHtml(tipo.toLowerCase())} da competência <strong>${rot}</strong> soma <strong>${formatarMoeda(valor)}</strong>, mas o depósito identificado foi de <strong>${formatarMoeda(depositado)}</strong>: <strong>faltam ${formatarMoeda(valor - depositado)}</strong>. O prazo do depósito era <strong>${dataBr(prazo)}</strong>.`
+        : falta === "deposito"
         ? `Recebemos a relação de descontos da contribuição ${escaparHtml(tipo.toLowerCase())} da competência <strong>${rot}</strong>${valor > 0 ? `, no total de <strong>${formatarMoeda(valor)}</strong>` : ""}, mas ainda não identificamos o depósito, que estava previsto até <strong>${dataBr(prazo)}</strong>.`
         : `Ainda não recebemos a relação dos descontos da contribuição ${escaparHtml(tipo.toLowerCase())} da competência <strong>${rot}</strong>, que estava prevista até <strong>${dataBr(prazo)}</strong>.`
     ) +
     paragrafo(
-      falta === "deposito"
+      falta === "diferenca"
+        ? "Pedimos, por gentileza, que depositem a diferença e nos enviem o comprovante, respondendo a este e-mail — ou, se a relação estiver errada, que nos mandem a relação corrigida."
+        : falta === "deposito"
         ? "Pedimos, por gentileza, que nos enviem o comprovante do depósito, respondendo a este e-mail."
         : "Pedimos, por gentileza, que nos enviem a relação (nome, CPF ou matrícula e valor descontado de cada trabalhador), respondendo a este e-mail. Se não houve desconto nesta competência, basta nos avisar."
     ) +
@@ -250,7 +258,7 @@ export async function cobrarPorEmailAction(_: EstadoForm, f: FormData): Promise<
     evento: "cobranca",
     meio: "email",
     data: hojeSP(),
-    observacao: `${falta === "deposito" ? "Cobrança do depósito" : "Cobrança da relação"} enviada para ${enviados.join(", ")}.${extra ? ` ${extra}` : ""}`,
+    observacao: `${falta === "diferenca" ? "Cobrança da diferença do depósito" : falta === "deposito" ? "Cobrança do depósito" : "Cobrança da relação"} enviada para ${enviados.join(", ")}.${extra ? ` ${extra}` : ""}`,
     usuarioId: quem.id,
     usuarioNome: quem.nome,
   })

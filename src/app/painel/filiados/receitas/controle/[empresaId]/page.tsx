@@ -254,7 +254,7 @@ export default async function ControleEmpresaPage({
                       {diasDeAtraso(quadro.hoje, selecionada.prazoDeposito)} dia(s) de atraso no depósito.
                     </p>
                   )}
-                  {selecionada.situacao === "divergente" && selecionada.deposito !== null && (
+                  {(selecionada.situacao === "divergente" || selecionada.situacao === "deposito_menor") && selecionada.deposito !== null && (
                     <p className="text-warning-fg text-sm font-medium">
                       Diferença de {formatarMoeda(selecionada.deposito - selecionada.valor)} entre o depósito e a relação.
                     </p>
@@ -296,6 +296,7 @@ export default async function ControleEmpresaPage({
                       competencia={selecionada.competencia}
                       situacao={selecionada.situacao}
                       valor={selecionada.valor}
+                      deposito={selecionada.deposito}
                       contatos={contatosCliente}
                     />
                   )}

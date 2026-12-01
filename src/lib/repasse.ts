@@ -126,6 +126,7 @@ export function competenciaAplica(regra: Pick<RegraEfetiva, "controla" | "meses"
 export const SITUACOES_ENVIO = [
   "atrasada",
   "falta_deposito",
+  "deposito_menor",
   "divergente",
   "deposito_sem_relacao",
   "aguardando",
@@ -144,7 +145,8 @@ export type Tom = "perigo" | "alerta" | "sucesso" | "neutro" | "info"
 export const ROTULO_SITUACAO: Record<SituacaoEnvio, { rotulo: string; curto: string; tom: Tom; explicacao: string }> = {
   atrasada: { rotulo: "Relação atrasada", curto: "Atrasada", tom: "perigo", explicacao: "O prazo de envio passou e a relação não chegou." },
   falta_deposito: { rotulo: "Falta o depósito", curto: "Sem depósito", tom: "perigo", explicacao: "A relação chegou, mas o prazo do depósito passou sem comprovante." },
-  divergente: { rotulo: "Valor diferente", curto: "Diferente", tom: "alerta", explicacao: "O depósito não bate com o total da relação." },
+  deposito_menor: { rotulo: "Depósito a menor", curto: "A menor", tom: "perigo", explicacao: "O prazo do depósito passou e o depositado ficou abaixo do total da relação: falta a diferença." },
+  divergente: { rotulo: "Valor diferente", curto: "Diferente", tom: "alerta", explicacao: "O depósito não bate com o total da relação (acima dela, ou abaixo antes do início do controle)." },
   deposito_sem_relacao: { rotulo: "Depósito sem relação", curto: "Sem relação", tom: "alerta", explicacao: "Há comprovante de depósito, mas a relação não foi lançada." },
   aguardando: { rotulo: "Aguardando", curto: "No prazo", tom: "neutro", explicacao: "Ainda dentro do prazo de envio." },
   recebida_fora: { rotulo: "Recebida, falta lançar", curto: "Falta lançar", tom: "info", explicacao: "A relação chegou e foi registrada aqui, mas ainda não foi importada em Receitas." },
@@ -157,7 +159,12 @@ export const ROTULO_SITUACAO: Record<SituacaoEnvio, { rotulo: string; curto: str
 }
 
 /** Situações que pedem uma ação da equipe (cobrar a empresa ou conferir). */
-export const SITUACOES_COBRAR: readonly SituacaoEnvio[] = ["atrasada", "falta_deposito"]
+export const SITUACOES_COBRAR: readonly SituacaoEnvio[] = ["atrasada", "falta_deposito", "deposito_menor"]
+
+/** O que cobrar da empresa nesta situação, ou null (não se cobra). */
+export function faltaACobrar(s: SituacaoEnvio): "relacao" | "deposito" | "diferenca" | null {
+  return s === "atrasada" ? "relacao" : s === "falta_deposito" ? "deposito" : s === "deposito_menor" ? "diferenca" : null
+}
 export const SITUACOES_CONFERIR: readonly SituacaoEnvio[] = ["divergente", "deposito_sem_relacao", "recebida_fora"]
 
 export type DadosCelula = {
@@ -182,7 +189,16 @@ const TOLERANCIA = 0.009
 
 export function situacaoEnvio(d: DadosCelula): SituacaoEnvio {
   if (d.lancamentos > 0) {
-    if (d.deposito !== null) return Math.abs(d.deposito - d.valor) > TOLERANCIA ? "divergente" : "paga"
+    if (d.deposito !== null) {
+      if (Math.abs(d.deposito - d.valor) <= TOLERANCIA) return "paga"
+      // A menor (revisão da Filiação, item 4): no prazo, pode ser um depósito
+      // em duas partes; vencido, falta a diferença — e se cobra.
+      if (d.deposito < d.valor) {
+        if (d.antesDoControle) return "divergente"
+        return d.hoje > d.prazoDeposito ? "deposito_menor" : "recebida"
+      }
+      return "divergente"
+    }
     return d.hoje > d.prazoDeposito && !d.antesDoControle ? "falta_deposito" : "recebida"
   }
   if (d.deposito !== null) return "deposito_sem_relacao"

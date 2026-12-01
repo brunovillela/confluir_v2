@@ -15,7 +15,7 @@ import {
 import { enviarEmail } from "@/lib/email"
 import { escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
 import { formatarMoeda } from "@/lib/formato"
-import { rotuloCompetencia, type TipoContribuicao } from "@/lib/repasse"
+import { faltaACobrar, rotuloCompetencia, type TipoContribuicao } from "@/lib/repasse"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { origemAtual } from "@/lib/tenant-url"
 import { tenantAtual } from "@/lib/tenant"
@@ -30,9 +30,11 @@ import { tenantAtual } from "@/lib/tenant"
 export type ItemCobranca = {
   competencia: number
   tipo: TipoContribuicao
-  falta: "relacao" | "deposito"
+  falta: "relacao" | "deposito" | "diferenca"
   prazo: string
   valor: number
+  /** Soma dos depósitos registrados (só na diferença). */
+  depositado?: number | null
 }
 
 export type EmpresaACobrar = {
@@ -94,16 +96,18 @@ export async function empresasACobrar(): Promise<{ ativo: boolean; empresas: Emp
     const q = await quadroRepasse({ tipo, meses: 12 })
     for (const l of q.linhas) {
       for (const c of l.celulas) {
-        if (c.situacao !== "atrasada" && c.situacao !== "falta_deposito") continue
+        const falta = faltaACobrar(c.situacao)
+        if (!falta) continue
         const e =
           porEmpresa.get(l.id) ??
           ({ empresaId: l.id, nome: l.nome, itens: [], contatos: [], ultimaCobranca: null, recente: false, temLink: false } as EmpresaACobrar)
         e.itens.push({
           competencia: c.competencia,
           tipo,
-          falta: c.situacao === "atrasada" ? "relacao" : "deposito",
-          prazo: c.situacao === "atrasada" ? c.prazoEnvio : c.prazoDeposito,
+          falta,
+          prazo: falta === "relacao" ? c.prazoEnvio : c.prazoDeposito,
           valor: c.valor,
+          depositado: c.deposito,
         })
         if (c.ultimoEvento && (c.ultimoEvento.evento === "cobranca" || c.ultimoEvento.evento === "contato")) {
           if (!e.ultimaCobranca || c.ultimoEvento.data > e.ultimaCobranca) e.ultimaCobranca = c.ultimoEvento.data
@@ -129,15 +133,18 @@ export async function empresasACobrar(): Promise<{ ativo: boolean; empresas: Emp
 export function emailDeCobranca(dados: { empresa: string; itens: ItemCobranca[]; link: string | null; extra: string | null }) {
   const relacoes = dados.itens.filter((i) => i.falta === "relacao")
   const depositos = dados.itens.filter((i) => i.falta === "deposito")
+  const diferencas = dados.itens.filter((i) => i.falta === "diferenca")
+  const linhaDiferenca = (i: ItemCobranca) =>
+    `<li>Contribuição ${escaparHtml(i.tipo.toLowerCase())} de <strong>${rotuloCompetencia(i.competencia)}</strong> — relação de ${formatarMoeda(i.valor)}, depositado ${formatarMoeda(i.depositado ?? 0)}: <strong>faltam ${formatarMoeda(i.valor - (i.depositado ?? 0))}</strong></li>`
   const linha = (i: ItemCobranca) =>
     `<li>Contribuição ${escaparHtml(i.tipo.toLowerCase())} de <strong>${rotuloCompetencia(i.competencia)}</strong> — prazo ${dataBr(i.prazo)}${i.falta === "deposito" && i.valor > 0 ? ` (relação de ${formatarMoeda(i.valor)})` : ""}</li>`
   const lista = (itens: ItemCobranca[]) => `<ul style="margin:8px 0 16px;padding-left:20px">${itens.map(linha).join("")}</ul>`
   const assunto =
     dados.itens.length === 1
-      ? `${relacoes.length ? "Relação de descontos" : "Depósito"} de ${rotuloCompetencia(dados.itens[0].competencia)} — {ENTIDADE}`
+      ? `${relacoes.length ? "Relação de descontos" : diferencas.length ? "Diferença no depósito" : "Depósito"} de ${rotuloCompetencia(dados.itens[0].competencia)} — {ENTIDADE}`
       : `Relações e depósitos pendentes — {ENTIDADE}`
   const html =
-    tituloEmail(dados.itens.length === 1 ? (relacoes.length ? "Relação de descontos pendente" : "Depósito pendente") : "Pendências de repasse") +
+    tituloEmail(dados.itens.length === 1 ? (relacoes.length ? "Relação de descontos pendente" : diferencas.length ? "Depósito abaixo da relação" : "Depósito pendente") : "Pendências de repasse") +
     paragrafo(`Prezados(as) da ${escaparHtml(dados.empresa)},`) +
     (relacoes.length
       ? paragrafo("Ainda não recebemos a relação dos descontos das contribuições destas competências:") +
@@ -148,6 +155,11 @@ export function emailDeCobranca(dados: { empresa: string; itens: ItemCobranca[];
       ? paragrafo("Recebemos a relação, mas ainda não identificamos o depósito destas competências:") +
         lista(depositos) +
         paragrafo("Pedimos, por gentileza, que nos enviem o comprovante do depósito.")
+      : "") +
+    (diferencas.length
+      ? paragrafo("O depósito destas competências ficou abaixo do total da relação de descontos:") +
+        `<ul style="margin:8px 0 16px;padding-left:20px">${diferencas.map(linhaDiferenca).join("")}</ul>` +
+        paragrafo("Pedimos, por gentileza, que depositem a diferença e nos enviem o comprovante — ou, se a relação estiver errada, que nos mandem a relação corrigida.")
       : "") +
     (dados.extra ? paragrafo(escaparHtml(dados.extra).replaceAll("\n", "<br>")) : "") +
     (dados.link

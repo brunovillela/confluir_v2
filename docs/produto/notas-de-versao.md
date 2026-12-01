@@ -23,6 +23,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Filiados → Fichas de filiação: ficha aprovada não volta mais à avaliação (a filiação se desfaz pela desfiliação no cadastro), e duas pessoas avaliando ao mesmo tempo não criam duas filiações. Ficha sem assinatura digital válida só é aprovada com a confirmação de que foi conferida por outro meio.
 - Ficha de filiação online: o PDF sem assinatura digital, com assinatura inválida ou assinado com outro CPF volta na hora, com o que fazer. O aceite das autorizações fica registrado com a versão que a pessoa leu, e sem termo publicado a ficha não conclui.
 - Filiados → Termos legais: trocar a versão vigente acontece de uma vez (nunca fica sem termo vigente nem com dois), e a vigente não pode ser excluída.
+- Filiados → Controle de envio: depósito abaixo do total da relação, com o prazo vencido, vira Depósito a menor e entra na cobrança (lote, automática e avulsa), com o total, o depositado e quanto falta no e-mail.
+- Filiados → Receitas: remessa fechada trava a relação (lançar, excluir, mudar valor, trocar de remessa); Pix e depósitos continuam entrando. Trocar de remessa não soma mais com os lançamentos que o destino já tinha da fonte.
+- Filiados → Receitas, página da fonte: o quadro Valores para conferir lista estornos (negativos) e valores muito acima ou abaixo do que a pessoa costuma pagar. A leitura por IA passa a trazer os valores zerados e negativos, como a planilha.
 
 ## 30/11/2026 — Pessoal: roteiro de admissão e de desligamento
 

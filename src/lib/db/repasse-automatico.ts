@@ -14,7 +14,7 @@ import {
 } from "@/lib/db/repasse"
 import { enviarEmail } from "@/lib/email"
 import { escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
-import { rotuloCompetencia, somarMeses, type TipoContribuicao } from "@/lib/repasse"
+import { faltaACobrar, rotuloCompetencia, somarMeses, type TipoContribuicao } from "@/lib/repasse"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { origemAtual } from "@/lib/tenant-url"
 import { tenantAtual } from "@/lib/tenant"
@@ -150,7 +150,7 @@ export async function rodarRepasseAutomatico(opcoes: { simular?: boolean } = {})
         if (c.situacao === "aguardando" && config.lembreteDias > 0 && !lembrados.has(k) && c.prazoEnvio <= somarDias(hoje, config.lembreteDias)) {
           situacao = "lembrete"
         } else if (
-          (c.situacao === "atrasada" || c.situacao === "falta_deposito") &&
+          faltaACobrar(c.situacao) !== null &&
           (automaticas.get(k) ?? 0) < MAX_AUTOMATICAS &&
           !((ultimaCobranca.get(k) ?? "") > limiteRepeticao)
         ) {
@@ -161,9 +161,10 @@ export async function rodarRepasseAutomatico(opcoes: { simular?: boolean } = {})
         e.itens.push({
           competencia: c.competencia,
           tipo,
-          falta: c.situacao === "falta_deposito" ? "deposito" : "relacao",
-          prazo: c.situacao === "falta_deposito" ? c.prazoDeposito : c.prazoEnvio,
+          falta: faltaACobrar(c.situacao) ?? "relacao",
+          prazo: c.situacao === "atrasada" ? c.prazoEnvio : c.prazoDeposito,
           valor: c.valor,
+          depositado: c.deposito,
           situacao,
         })
         porEmpresa.set(l.id, e)

@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { type EstadoForm } from "@/lib/contas"
 import { linkWhatsapp } from "@/lib/ficha-filiacao"
-import { formatarCnpjCpf, formatarData, formatarTelefone } from "@/lib/formato"
+import { formatarCnpjCpf, formatarData, formatarMoeda, formatarTelefone } from "@/lib/formato"
 import { MEIOS_COMUNICACAO, MEIOS_REPASSE, rotuloCompetencia, type RegraEfetiva, type TipoContribuicao } from "@/lib/repasse"
 
 import {
@@ -52,6 +52,7 @@ export function AcoesCompetencia({
   competencia,
   situacao,
   valor,
+  deposito = null,
   contatos,
 }: {
   empresaId: string
@@ -60,6 +61,8 @@ export function AcoesCompetencia({
   competencia: number
   situacao: string
   valor: number
+  /** Soma dos depósitos (null = nenhum); habilita cobrar a diferença. */
+  deposito?: number | null
   contatos: ContatoFolhaCliente[]
 }) {
   const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(registrarEventoAction, {})
@@ -75,14 +78,17 @@ export function AcoesCompetencia({
   }
   const rot = rotuloCompetencia(competencia)
   const faltaDeposito = situacao === "falta_deposito"
+  const diferenca = situacao === "deposito_menor"
   const comEmail = contatos.filter((c) => c.email)
   const comZap = contatos.find((c) => linkWhatsapp(c.telefone))
   const mensagemZap = encodeURIComponent(
-    faltaDeposito
+    diferenca
+      ? `Olá! Aqui é do sindicato. O depósito de ${rot} da ${empresaNome} ficou abaixo do total da relação de descontos (faltam ${formatarMoeda(valor - (deposito ?? 0))}). Podem verificar e depositar a diferença?`
+      : faltaDeposito
       ? `Olá! Aqui é do sindicato. Recebemos a relação de descontos de ${rot} da ${empresaNome}, mas ainda não identificamos o depósito. Podem nos enviar o comprovante?`
       : `Olá! Aqui é do sindicato. Ainda não recebemos a relação de descontos da contribuição ${tipo.toLowerCase()} de ${rot} da ${empresaNome}. Podem nos enviar?`
   )
-  const jaTemRelacao = ["recebida", "paga", "divergente", "falta_deposito", "recebida_fora", "sem_desconto"].includes(situacao)
+  const jaTemRelacao = ["recebida", "paga", "divergente", "falta_deposito", "deposito_menor", "recebida_fora", "sem_desconto"].includes(situacao)
 
   return (
     <div className="grid gap-3">
@@ -169,16 +175,23 @@ export function AcoesCompetencia({
           <input type="hidden" name="tipo" value={tipo} />
           <input type="hidden" name="competencia" value={competencia} />
           <input type="hidden" name="valor" value={valor} />
+          <input type="hidden" name="deposito" value={deposito ?? 0} />
           <fieldset className="grid gap-1.5">
             <legend className="mb-1 text-sm font-medium">Cobrar</legend>
             <label className="flex items-center gap-2 text-sm">
-              <input type="radio" name="falta" value="relacao" defaultChecked={!faltaDeposito} className="accent-primary" />
+              <input type="radio" name="falta" value="relacao" defaultChecked={!faltaDeposito && !diferenca} className="accent-primary" />
               A relação de {rot}
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="radio" name="falta" value="deposito" defaultChecked={faltaDeposito} className="accent-primary" />
               O depósito de {rot}
             </label>
+            {deposito !== null && deposito < valor && (
+              <label className="flex items-center gap-2 text-sm">
+                <input type="radio" name="falta" value="diferenca" defaultChecked={diferenca} className="accent-primary" />
+                A diferença do depósito de {rot} (faltam {formatarMoeda(valor - deposito)})
+              </label>
+            )}
           </fieldset>
           <fieldset className="grid gap-1.5">
             <legend className="mb-1 text-sm font-medium">Para</legend>

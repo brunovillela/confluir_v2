@@ -15,3 +15,12 @@ test("dinheiro com ponto de milhar e sem vírgula é real inteiro", () => {
 test("litros seguem decimais: 42.123 de bomba não vira 42 mil", () => {
   expect(parseValorBR("42.123")).toBe(42.123)
 })
+
+test("negativo de relatório e texto sem número (revisão da Filiação, item 11)", () => {
+  expect(parseValorBR("12,34-")).toBe(-12.34)
+  expect(parseValorBR("(12,34)")).toBe(-12.34)
+  expect(parseValorBR("-1.234,56")).toBe(-1234.56)
+  expect(parseValorBR("0,00")).toBe(0)
+  expect(parseValorBR("abc")).toBeNull()
+  expect(parseValorBR("-")).toBeNull()
+})

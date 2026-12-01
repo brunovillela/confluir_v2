@@ -16,6 +16,7 @@ import { formaRecebimento } from "@/lib/filiacao"
 import { gerarJsonIA, gerarJsonIADeImagem, gerarJsonIADePdf } from "@/lib/ia"
 import { imagemNaoSuportada, mimeDeImagem, textoDoArquivo } from "@/lib/ia-arquivo"
 import { emParalelo } from "@/lib/paralelo"
+import { parseValorBR } from "@/lib/valores"
 import {
   gravarRelacao,
   jaLancadoNaRemessa,
@@ -49,16 +50,8 @@ const BLOCOS_EM_PARALELO = 8
 /** Linha que parece de pagamento: tem um valor com centavos. */
 const COM_VALOR = /\d[.,]\d{2}(?!\d)/
 
-/** '1.234,56' | '1234,56' | '1234.56' → número (ou null). */
-function parseValor(bruto: string): number | null {
-  const v = bruto.trim()
-  if (!v) return null
-  const normalizado = v.includes(",")
-    ? v.replace(/\./g, "").replace(",", ".")
-    : v
-  const n = Number(normalizado.replace(/[^\d.-]/g, ""))
-  return Number.isFinite(n) ? n : null
-}
+/** A mesma leitura da planilha, com negativo de relatório ("12,34-"). */
+const parseValor = parseValorBR
 
 export type ItemContribuicao = {
   cpf: string | null
@@ -93,7 +86,7 @@ Regras:
 - "nome": nome do empregado como aparece no relatório ("" se não houver).
 - "cpf": apenas os dígitos do CPF do empregado ("" se não houver).
 - "matricula": matrícula do empregado na empresa/fonte ("" se não houver).
-- "valor": o valor da contribuição como número (ponto decimal). NÃO invente valores.
+- "valor": o valor da contribuição como número (ponto decimal). NÃO invente valores. Valor zerado vem como 0; valor negativo (estorno ou devolução, escrito "-12,34", "12,34-" ou "(12,34)") vem com o sinal: -12.34.
 - Inclua a linha se ela tiver ao menos NOME, CPF ou matrícula. Ignore apenas cabeçalho, total, subtotal e rodapé.
 - Extraia TODAS as linhas de empregado do relatório.
 - Responda APENAS com o objeto JSON.`
@@ -256,7 +249,8 @@ async function montarPreview(
     const valor =
       typeof c.valor === "number" ? c.valor : parseValor(String(c.valor ?? ""))
 
-    if ((!cpf && !matricula && !nome) || valor === null || !(valor > 0)) {
+    // Zero e negativo (estorno) entram, como na planilha (revisão da Filiação, item 11).
+    if ((!cpf && !matricula && !nome) || valor === null || !Number.isFinite(valor)) {
       descartadas++
       continue
     }
@@ -339,7 +333,7 @@ export async function registrarContribuicoesIa(
     const nome =
       typeof i.nome === "string" && i.nome.trim() ? i.nome.trim() : null
     const valor = typeof i.valor === "number" ? i.valor : NaN
-    if ((!cpf && !matriculaFonte && !nome) || !(valor > 0)) continue
+    if ((!cpf && !matriculaFonte && !nome) || !Number.isFinite(valor)) continue
     limpos.push({ cpf, matriculaFonte, nome, valor })
   }
   if (limpos.length === 0) return { erro: "Nada válido para registrar." }

@@ -186,6 +186,7 @@ const SITUACAO_LINK: Partial<Record<SituacaoEnvio, MesNoLink["situacao"]>> = {
   paga: "lancada",
   divergente: "lancada",
   falta_deposito: "lancada",
+  deposito_menor: "lancada",
   recebida_fora: "enviada",
   sem_desconto: "sem_desconto",
   sem_repasse: "sem_valores",

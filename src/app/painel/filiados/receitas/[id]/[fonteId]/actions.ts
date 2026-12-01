@@ -36,6 +36,7 @@ import {
   textoJaLancado,
 } from "@/lib/db/receitas-gravacao"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { parseValorBR } from "@/lib/valores"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_COMPROVANTE = 3 * 1024 * 1024 // 3mb
@@ -46,16 +47,8 @@ const TIPOS_COMPROVANTE: Record<string, string> = {
   "image/webp": "webp",
 }
 
-/** '1.234,56' | '1234,56' | '1234.56' → número (ou null). */
-function parseValor(bruto: string): number | null {
-  const v = bruto.trim()
-  if (!v) return null
-  const normalizado = v.includes(",")
-    ? v.replace(/\./g, "").replace(",", ".")
-    : v
-  const n = Number(normalizado.replace(/[^\d.-]/g, ""))
-  return Number.isFinite(n) ? n : null
-}
+/** A mesma leitura da IA, com negativo de relatório ("12,34-"). */
+const parseValor = parseValorBR
 
 /** Segmento da URL (e valor de `fonte_id` nos forms) dos lançamentos sem fonte. */
 const SEM_FONTE = "sem-fonte"
@@ -577,27 +570,18 @@ export async function trocarRemessa(
 
   const admin = await createAdminClient()
 
-  const { data: remessaDestino } = await admin
-    .from("filiacao_recebe_remessa")
-    .select("id")
-    .eq("id", destino)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .maybeSingle()
-  if (!remessaDestino) return { erro: "Remessa de destino não encontrada." }
-
-  const { error } = await admin
-    .from("filiacao_recebe")
-    .update({ remessa_id: destino })
-    .eq("remessa_id", ids.remessaId)
-    .eq("fonte_pg_id", ids.fonteId)
+  // Lançamentos e depósitos juntos, numa transação; recusa se o destino já
+  // tem lançamentos desta fonte (somaria) ou se uma remessa está fechada
+  // (revisão da Filiação, item 10).
+  const { data: movido, error } = await admin.rpc("filiacao_recebe_mover_fonte", {
+    p_emp: await tenantAtual(),
+    p_origem: ids.remessaId,
+    p_destino: destino,
+    p_fonte: ids.fonteId,
+  })
   if (error) return { erro: `Não foi possível mover: ${error.message}` }
-
-  // O registro de depósito acompanha os lançamentos
-  await admin
-    .from("filiacao_recebe_comprovacao")
-    .update({ remessa_id: destino })
-    .eq("remessa_id", ids.remessaId)
-    .eq("fonte_pg_id", ids.fonteId)
+  const r = (movido ?? {}) as { erro?: string }
+  if (r.erro) return { erro: r.erro }
 
   invalidarCacheRemessa(ids.remessaId)
   invalidarCacheRemessa(destino)

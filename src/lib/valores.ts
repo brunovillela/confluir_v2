@@ -1,11 +1,17 @@
 /** '1.234,56' | '1234,56' | '1234.56' → número (ou null se inválido). */
 export function parseValorBR(bruto: string): number | null {
-  const v = bruto.trim()
+  let v = bruto.trim()
   if (!v) return null
+  // Negativo de relatório contábil: "12,34-" ou "(12,34)".
+  if (/^\(.*\)$/.test(v)) v = `-${v.slice(1, -1)}`
+  else if (/^[^-]*\d-$/.test(v)) v = `-${v.slice(0, -1)}`
   const normalizado = v.includes(",")
     ? v.replace(/\./g, "").replace(",", ".")
     : v
-  const n = Number(normalizado.replace(/[^\d.-]/g, ""))
+  const limpo = normalizado.replace(/[^\d.-]/g, "")
+  // Sem dígito ("abc", "-") não é valor: antes virava 0 e passava como R$ 0,00.
+  if (!/\d/.test(limpo)) return null
+  const n = Number(limpo)
   return Number.isFinite(n) ? n : null
 }
 

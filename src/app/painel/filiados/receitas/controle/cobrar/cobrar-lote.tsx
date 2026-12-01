@@ -16,7 +16,7 @@ import { cobrarEmLoteAction } from "../actions"
 export type EmpresaCobrarCliente = {
   empresaId: string
   nome: string
-  itens: { competencia: number; tipo: string; falta: "relacao" | "deposito"; prazo: string; valor: number }[]
+  itens: { competencia: number; tipo: string; falta: "relacao" | "deposito" | "diferenca"; prazo: string; valor: number; depositado?: number | null }[]
   contatos: { id: string; nome: string; email: string | null }[]
   ultimaCobranca: string | null
   recente: boolean
@@ -78,7 +78,7 @@ export function CobrarLote({ empresas, mostrarTipo }: { empresas: EmpresaCobrarC
                   {e.itens
                     .map(
                       (i) =>
-                        `${i.falta === "relacao" ? "relação" : "depósito"} ${rotuloCompetencia(i.competencia)}${mostrarTipo ? ` (${i.tipo})` : ""}${i.falta === "deposito" && i.valor > 0 ? ` de ${formatarMoeda(i.valor)}` : ""}`
+                        `${i.falta === "relacao" ? "relação" : i.falta === "diferenca" ? "diferença do depósito" : "depósito"} ${rotuloCompetencia(i.competencia)}${mostrarTipo ? ` (${i.tipo})` : ""}${i.falta === "deposito" && i.valor > 0 ? ` de ${formatarMoeda(i.valor)}` : ""}${i.falta === "diferenca" ? ` (faltam ${formatarMoeda(i.valor - (i.depositado ?? 0))})` : ""}`
                     )
                     .join(" · ")}
                 </span>

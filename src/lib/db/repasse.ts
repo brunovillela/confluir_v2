@@ -14,6 +14,7 @@ import {
   quedaNaRelacao,
   regraEfetiva,
   situacaoEnvio,
+  SITUACOES_COBRAR,
   somarMeses,
   TIPOS_CONTRIBUICAO,
   type RegraEfetiva,
@@ -643,7 +644,7 @@ async function avisosRepasse(): Promise<{ atrasadas: number; doRh: number } | nu
       if (regras.desde === null) continue
       const cobrar = l.celulas.slice(-3).some(
         (cel) =>
-          (cel.situacao === "atrasada" || cel.situacao === "falta_deposito") &&
+          SITUACOES_COBRAR.includes(cel.situacao) &&
           !(cel.ultimoEvento && (cel.ultimoEvento.evento === "cobranca" || cel.ultimoEvento.evento === "contato") && cel.ultimoEvento.data >= limite)
       )
       if (cobrar) empresas.add(l.id)

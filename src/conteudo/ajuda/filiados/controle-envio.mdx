@@ -55,7 +55,8 @@ Cada célula é uma empresa num mês. As situações são:
 | --- | --- |
 | **Relação atrasada** | O prazo de envio passou e a relação não chegou. |
 | **Falta o depósito** | A relação foi lançada, mas o prazo do depósito passou sem comprovante. |
-| **Valor diferente** | O depósito não bate com o total da relação. |
+| **Depósito a menor** | O prazo do depósito passou e o depositado ficou abaixo do total da relação: falta a diferença. Entra na cobrança, como o depósito que não veio. Antes do prazo, um depósito parcial segue como Relação recebida (a empresa pode pagar em duas vezes). |
+| **Valor diferente** | O depósito passou do total da relação (ou ficou abaixo numa competência anterior ao início do controle). Pede conferência, não cobrança. |
 | **Depósito sem relação** | Há comprovante de depósito, mas a relação não foi lançada. |
 | **Recebida, falta lançar** | A relação chegou e foi registrada, mas ainda não foi importada em Receitas. |
 | **Aguardando** | Ainda dentro do prazo. |
@@ -117,8 +118,11 @@ Chegar não basta: a relação precisa estar certa.
 ## Cobrar em lote
 
 No alto do controle, **Cobrar atrasadas** abre a lista das empresas com relação
-ou depósito atrasado nos últimos 12 meses, com o que falta de cada uma e para
-quem vai o e-mail.
+ou depósito atrasado — ou com **depósito a menor** — nos últimos 12 meses, com o
+que falta de cada uma e para quem vai o e-mail. No depósito a menor, o e-mail
+traz o total da relação, o depositado e quanto falta, e pede a diferença ou a
+relação corrigida. A cobrança automática e a de uma competência só (na página
+da empresa, opção **A diferença do depósito**) fazem o mesmo.
 
 - Cada empresa recebe **um e-mail só**, com todas as competências pendentes dela
   (relações e depósitos separados), em nome da entidade, e com o link do RH,
@@ -330,9 +334,9 @@ Os avisos só aparecem com o controle ativado.
   ignorado), cair entre o dia 20 do mês da competência e alguns meses depois do
   prazo, e trazer a empresa no histórico ou o mesmo valor da relação. Fora disso,
   registre o depósito em Receitas ou na Conciliação.
-- **"Valor diferente."** Confira em Receitas o total da relação e o comprovante
-  do depósito: um lançamento a mais ou a menos, ou um depósito de outra
-  competência, explica a diferença.
+- **"Valor diferente."** O depósito passou da relação. Confira em Receitas o
+  total da relação e o comprovante: um lançamento a menos na relação, ou um
+  depósito que paga outra competência junto, explica a diferença.
 - **"Nenhuma inclusão ou exclusão aparece."** O controle precisa estar ativado,
   e a filiação ou desfiliação precisa ser do mês de início em diante.
 - **"Informe o mês de início no formato mês/ano." / "O dia precisa ser um número

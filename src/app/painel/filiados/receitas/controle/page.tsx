@@ -88,9 +88,11 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
     },
     {
       rotulo: "Falta o depósito",
-      valor: contagem.get("falta_deposito") ?? 0,
+      valor: (contagem.get("falta_deposito") ?? 0) + (contagem.get("deposito_menor") ?? 0),
       tom: "perigo",
-      detalhe: "relação lançada, sem comprovante",
+      detalhe: contagem.get("deposito_menor")
+        ? `sem comprovante ou a menor (${contagem.get("deposito_menor")} a menor)`
+        : "relação lançada, sem comprovante",
     },
     {
       rotulo: "Para conferir",
@@ -126,7 +128,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {quadro.desde !== null && (contagem.get("atrasada") ?? 0) + (contagem.get("falta_deposito") ?? 0) > 0 && (
+            {quadro.desde !== null && SITUACOES_COBRAR.reduce((s, x) => s + (contagem.get(x) ?? 0), 0) > 0 && (
               <Button asChild>
                 <Link href="/painel/filiados/receitas/controle/cobrar">
                   <Send />
@@ -350,7 +352,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
                 </div>
               )}
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-                {(["atrasada", "falta_deposito", "divergente", "recebida_fora", "aguardando", "recebida", "paga", "sem_desconto", "sem_repasse"] as const).map((s) => (
+                {(["atrasada", "falta_deposito", "deposito_menor", "divergente", "recebida_fora", "aguardando", "recebida", "paga", "sem_desconto", "sem_repasse"] as const).map((s) => (
                   <span key={s} className="text-muted-foreground inline-flex items-center gap-1.5 text-xs" title={ROTULO_SITUACAO[s].explicacao}>
                     <span className={cn("size-3 rounded-sm border", CLASSE_TOM[ROTULO_SITUACAO[s].tom])} />
                     {ROTULO_SITUACAO[s].rotulo}

@@ -163,6 +163,12 @@ Na mesma página, três listas ajudam a fechar a conta:
   avisado**. Depois, abra cada vínculo na ficha e registre a **Desfiliação** e o
   **Motivo da desfiliação** — sem isso, a saída entra no churn sem motivo. A troca
   também não deixa apontamento no prontuário de cada pessoa.
+- **Valores para conferir** — aparece quando há lançamento **negativo** (estorno
+  na folha) ou valor **acima do dobro** ou **abaixo da metade** do que a pessoa
+  costuma pagar nesta fonte (a mediana das 6 remessas anteriores do mesmo tipo,
+  com ao menos dois pagamentos e diferença de R$ 20). Mostra o valor e o usual de
+  cada um. Muitos "acima" no mesmo mês costumam ser retroativo ou reajuste.
+  Valores zerados ficam no quadro de quem está na relação sem desconto.
 - **Pagantes não ativos** — pagamentos sem cadastro encontrado ou de quem não
   está com a condição *Ativo*. **Tornar ativos os marcados** fecha a filiação de
   quem começou a ser descontado. A caixa **Avisar quem concluiu a filiação
@@ -196,7 +202,10 @@ A lixeira de um lançamento pede "Excluir este lançamento da remessa?".
 
 - **Trocar remessa**: escolha a **Remessa de destino** e clique em **Mover para a
   remessa escolhida**. A confirmação pergunta "Mover TODOS os lançamentos e o
-  recebimento desta fonte para a remessa …?". Lançamentos e depósito vão juntos.
+  recebimento desta fonte para a remessa …?". Lançamentos e depósito vão juntos,
+  de uma vez. Se a remessa de destino já tiver lançamentos desta fonte, nada se
+  move — antes, os dois somavam e a receita dobrava: exclua os de lá ou importe a
+  relação lá com **Substituir**. Remessa fechada (origem ou destino) também barra.
 - **Excluir todos os lançamentos desta fonte**: marque **Entendo que os N
   lançamentos serão apagados.** e clique em **Excluir os N lançamentos**. O
   depósito e as outras fontes não mudam.
@@ -282,10 +291,12 @@ e que não constam nela nem em outra remessa associativa do mesmo mês.
 aberta (ainda recebe lançamentos)**. Quando a conferência termina, desmarque a caixa
 para deixar a remessa **Fechada**; marque de novo para reabrir.
 
-<Aviso tipo="atencao" titulo="Fechada é um sinal, não uma trava">
-  O selo mostra à equipe que a conferência acabou, mas a página da fonte continua
-  aceitando relação e lançamentos numa remessa fechada. Confira o selo antes de
-  enviar.
+<Aviso tipo="atencao" titulo="Fechada trava a relação">
+  Numa remessa fechada, a relação não aceita lançamento, exclusão, troca de valor
+  nem troca de remessa — a página da fonte avisa no alto, e quem tentar recebe
+  "Remessa fechada: para mudar os lançamentos, reabra a remessa em Editar.".
+  Continuam entrando os depósitos e os pagamentos por Pix (a baixa das cobranças),
+  que chegam quando chegam.
 </Aviso>
 
 **Excluir remessa**, na mesma tela, só funciona com a remessa vazia: a que tem
