@@ -36,7 +36,7 @@ async function contexto(u: UsuarioTelegram): Promise<{ alcada: number; permissoe
   // (26/11/2026): antes o bot lia só o cadastro direto e recusava quem tem a
   // alçada ou a permissão de avaliar por um perfil de acesso.
   const p = await permissoesEfetivasDoUsuario(u.id)
-  if (!podeAcessar(p, "aquisicoes_avaliacoes", ["financeiro_pagamento"])) return { alcada: 0, erro: "Sua conta não avalia ordens de pagamento." }
+  if (!podeAcessar(p, "aquisicoes_avaliacoes")) return { alcada: 0, erro: "Sua conta não avalia ordens de pagamento." }
   const alcada = alcadaDoUsuario(p)
   if (alcada <= 0) return { alcada: 0, erro: "Sua conta não tem alçada de aprovação." }
   return { alcada, permissoes: p }

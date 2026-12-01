@@ -321,7 +321,7 @@ async function aprovarOrdemDoReconhecimento(ordemId: string, usuarioId: string):
   const { alcadaDoUsuario, avaliarOrdemCompra, permissoesEfetivasDoUsuario } = await import("@/lib/db/compras")
   const perms = await permissoesEfetivasDoUsuario(usuarioId)
   // A mesma porta das telas de aprovação (Avaliações e /painel/aprovar).
-  if (!podeAcessar(perms, "aquisicoes_avaliacoes", ["financeiro_pagamento"])) return false
+  if (!podeAcessar(perms, "aquisicoes_avaliacoes")) return false
   const { erro } = await avaliarOrdemCompra(ordemId, usuarioId, alcadaDoUsuario(perms), true, null)
   return !erro
 }

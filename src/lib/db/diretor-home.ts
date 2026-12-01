@@ -104,7 +104,7 @@ async function assinaturasPendentes(email: string | null): Promise<AssinaturaPen
 export async function paraAprovar(sessao: SessaoPainel): Promise<ParaAprovar> {
   const p = sessao.permissoes as Record<string, unknown>
   const alcada = alcadaDoUsuario(p)
-  const podeOrdens = alcada > 0 && podeAcessar(sessao.permissoes, "aquisicoes_avaliacoes", ["financeiro_pagamento"])
+  const podeOrdens = alcada > 0 && podeAcessar(sessao.permissoes, "aquisicoes_avaliacoes")
   const podeDiariasDiretoria = podeAcessar(sessao.permissoes, "diretoria_diarias", ["configuracoes"])
   const podeDiariasQuadro = podeAcessar(sessao.permissoes, "pessoal_gestao", ["pessoal_diarias"])
 

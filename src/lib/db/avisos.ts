@@ -457,7 +457,7 @@ export async function avisarOrdensEmAutorizacao(ordemIds: string[], amb: Ambient
     }))
     if (ordens.length === 0) return
 
-    const avaliadores = await usuariosComPermissao("aquisicoes_avaliacoes", ["financeiro_pagamento"], amb)
+    const avaliadores = await usuariosComPermissao("aquisicoes_avaliacoes", [], amb)
     for (const a of avaliadores) {
       const alcada = alcadaDe(a.permissoes)
       if (alcada <= 0) continue

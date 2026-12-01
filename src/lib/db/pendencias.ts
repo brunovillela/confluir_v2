@@ -125,7 +125,7 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
   // Ordens de pagamento dentro da minha alçada (= fila de avaliação: não
   // excluídas e com valor — sem valor não há como conferir a alçada).
   const alcada = alcadaDoUsuario(p)
-  if (alcada > 0 && pode("aquisicoes_avaliacoes", ["financeiro_pagamento"])) {
+  if (alcada > 0 && pode("aquisicoes_avaliacoes")) {
     // Mesmo recorte da tela (26/11/2026): ordem de custeio só conta para quem
     // tem a permissão de autorizar custeio — as outras ficam "fora do alcance".
     // Idem a ordem de contrato (30/11/2026; = exigenciaDaOrdem): tipo Contrato,

@@ -73,7 +73,7 @@ Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
   - o botão Ficha da diretoria;
   - o cartão Movimento da folha, para quem tem só Gestão de pessoal.
 
-**Decisões pendentes**, levantadas e não alteradas:
+**Decisões tomadas e corrigidas em 01/12**, abaixo: o Aprovar exige Avaliação de ordens (alçada); as tabelas do RPA só se alteram com Tributos ou Contratos — editar (o Comprador segue com o limite de RPAs por mês). Levantamento original:
 - **Aprovar:** aceita "Ordens de pagamento" com alçada sem "Avaliação de ordens (alçada)". Não parece intencional, porque o par veio copiado da caixa de pendências em 562304c4. A correção seria tirar `financeiro_pagamento` de `aprovar/actions.ts:25`, `diretor-home.ts:107`, `pendencias.ts`, `avisos.ts:460`, `aprovadores-avisos.ts:31`, `ordens-vencidas-lembrete.ts:64` e `caixa-reconhecimento.ts:324`. Antes, conferir quem aprova hoje só com essa permissão.
 - **Tabelas de retenção do RPA:** quatro permissões de Aquisição editam as alíquotas de todos os RPAs (`compras/rpa/actions.ts:63-67,751`). Sugestão: dar a configuração só a "Tributos" ou a "Contratos — editar".
 

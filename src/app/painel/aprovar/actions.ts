@@ -22,7 +22,7 @@ function revalidar() {
 
 /** Mesma regra da tela de Avaliações; aqui sem redirecionar, para ficar na lista enxuta. */
 export async function aprovarOrdemCelularAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
-  const sessao = await requirePermissao("aquisicoes_avaliacoes", ["financeiro_pagamento"])
+  const sessao = await requirePermissao("aquisicoes_avaliacoes")
   const ordemId = campo(fd, "ordem_id")
   if (!ordemId) return { erro: "Ordem inválida." }
   const aprovar = campo(fd, "decisao") === "aprovar"

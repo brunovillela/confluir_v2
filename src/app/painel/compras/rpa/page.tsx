@@ -348,6 +348,7 @@ export default async function RpaPage({
                 inssPatronal={patronal}
                 limiteMes={limiteMes}
                 podeAjustarLimite={podeAcessar(sessao.permissoes, "aquisicoes_comprador")}
+                podeAjustarTabelas={podeAcessar(sessao.permissoes, "financeiro_tributos", ["aquisicoes_contratos_edicao"])}
               />
             </CardContent>
           </Card>

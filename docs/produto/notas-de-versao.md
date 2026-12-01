@@ -25,6 +25,14 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Todos os filiados: a coluna Lotação (também na exportação e na API) vem do vínculo atual, e não mais de um campo antigo que ficava vazio para os cadastros novos.
 - Corrigir CPF, unir cadastros, mexer em vínculos ou na condição atualiza na hora as outras telas (duplicidades, pendentes, lista por fonte, relatórios), sem esperar até 10 minutos.
 
+### Financeiro
+
+- Aprovar ordens (painel Aprovar, caixa de entrada, Telegram e avisos de ordem na alçada) passa a exigir a permissão Avaliação de ordens (alçada), como a tela Avaliações. Só Ordens de pagamento, mesmo com alçada, não aprova mais.
+
+### Aquisição
+
+- RPA → Tabelas de retenção: as alíquotas do INSS, do IRRF, do ISS e o INSS patronal só se alteram com Contratos — editar ou Tributos; para quem só emite RPA pela compra, os campos aparecem travados. O Comprador continua ajustando o limite de RPAs por mês.
+
 ### Pessoal
 
 - Controle de ponto → AFD: o arquivo do ponto por aplicativo ou navegador (REP-P, como o Secullum Ponto Web) passa a ser lido — antes as batidas dele eram ignoradas e quem bate pelo celular aparecia com falta. Suba-o na mesma remessa, junto com o AFD do relógio: as batidas se juntam por pessoa e dia, e a pessoa é reconhecida pelo CPF do cadastro.

@@ -753,45 +753,59 @@ export async function salvarConfigRpa(
   fd: FormData
 ): Promise<EstadoForm> {
   const sessao = await exigirEdicao()
-  const faixas: { ate: number | null; aliquota: number; deduzir: number }[] = []
-  for (let i = 0; i < 5; i++) {
-    const aliquota = numSolto(fd, `faixa_aliquota_${i}`)
-    if (aliquota === null) continue
-    const ate = i === 4 ? null : numSolto(fd, `faixa_ate_${i}`)
-    if (i < 4 && ate === null) continue
-    faixas.push({
-      ate,
-      aliquota,
-      deduzir: numSolto(fd, `faixa_deduzir_${i}`) ?? 0,
-    })
+  // As tabelas (INSS, IRRF, ISS, INSS patronal) valem para todos os RPAs
+  // seguintes: só Tributos ou Contratos — editar. Quem emite RPA pela compra
+  // consulta; o Comprador ajusta só o limite de RPAs por mês (abaixo).
+  const podeTabelas = podeAcessar(sessao.permissoes, "financeiro_tributos", ["aquisicoes_contratos_edicao"])
+  const podeLimite = podeAcessar(sessao.permissoes, "aquisicoes_comprador")
+  const mandouTabelas = fd.get("tabelas_enviadas") === "1"
+  if (mandouTabelas && !podeTabelas) {
+    return { erro: "Só quem tem Tributos ou Contratos — editar altera as tabelas de retenção." }
   }
-  if (faixas.length === 0) return { erro: "Informe a tabela do IRRF." }
+  if (!podeTabelas && !podeLimite) {
+    return { erro: "Sua conta não altera a configuração dos RPAs." }
+  }
   const admin = await createAdminClient()
-  const { error } = await admin.from("compras_rpa_config").upsert(
-    {
-      emp_proprietaria_id: await tenantAtual(),
-      inss_aliquota: numSolto(fd, "inss_aliquota") ?? 11,
-      inss_teto: numSolto(fd, "inss_teto") ?? 0,
-      irrf_faixas: faixas,
-      irrf_deducao_dependente: numSolto(fd, "irrf_deducao_dependente") ?? 0,
-      iss_aliquota_padrao: numSolto(fd, "iss_aliquota_padrao") ?? 0,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "emp_proprietaria_id" }
-  )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
-  // Cota patronal: coluna da migração 20261028231154 (à parte, para o resto
-  // salvar mesmo antes dela).
-  const patronal = numSolto(fd, "inss_patronal_aliquota")
-  if (patronal !== null) {
-    await admin
-      .from("compras_rpa_config")
-      .update({ inss_patronal_aliquota: patronal })
-      .eq("emp_proprietaria_id", await tenantAtual())
+  if (mandouTabelas) {
+    const faixas: { ate: number | null; aliquota: number; deduzir: number }[] = []
+    for (let i = 0; i < 5; i++) {
+      const aliquota = numSolto(fd, `faixa_aliquota_${i}`)
+      if (aliquota === null) continue
+      const ate = i === 4 ? null : numSolto(fd, `faixa_ate_${i}`)
+      if (i < 4 && ate === null) continue
+      faixas.push({
+        ate,
+        aliquota,
+        deduzir: numSolto(fd, `faixa_deduzir_${i}`) ?? 0,
+      })
+    }
+    if (faixas.length === 0) return { erro: "Informe a tabela do IRRF." }
+    const { error } = await admin.from("compras_rpa_config").upsert(
+      {
+        emp_proprietaria_id: await tenantAtual(),
+        inss_aliquota: numSolto(fd, "inss_aliquota") ?? 11,
+        inss_teto: numSolto(fd, "inss_teto") ?? 0,
+        irrf_faixas: faixas,
+        irrf_deducao_dependente: numSolto(fd, "irrf_deducao_dependente") ?? 0,
+        iss_aliquota_padrao: numSolto(fd, "iss_aliquota_padrao") ?? 0,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "emp_proprietaria_id" }
+    )
+    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    // Cota patronal: coluna da migração 20261028231154 (à parte, para o resto
+    // salvar mesmo antes dela).
+    const patronal = numSolto(fd, "inss_patronal_aliquota")
+    if (patronal !== null) {
+      await admin
+        .from("compras_rpa_config")
+        .update({ inss_patronal_aliquota: patronal })
+        .eq("emp_proprietaria_id", await tenantAtual())
+    }
   }
   // Limite de RPAs por prestador por mês: só o Comprador (gestor de compras).
   // Coluna da migração 20261030150054; em branco = sem limite.
-  if (fd.get("limite_rpas_mes_enviado") === "1" && podeAcessar(sessao.permissoes, "aquisicoes_comprador")) {
+  if (fd.get("limite_rpas_mes_enviado") === "1" && podeLimite) {
     const bruto = String(fd.get("limite_rpas_mes") ?? "").trim()
     const limite = bruto === "" ? null : Number(bruto)
     if (limite !== null && (!Number.isInteger(limite) || limite < 1)) {
@@ -806,5 +820,9 @@ export async function salvarConfigRpa(
     }
   }
   revalidatePath("/painel/compras/rpa")
-  return { ok: "Tabelas de retenção salvas — valem para os próximos RPAs." }
+  return {
+    ok: mandouTabelas
+      ? "Tabelas de retenção salvas — valem para os próximos RPAs."
+      : "Limite de RPAs por mês salvo.",
+  }
 }

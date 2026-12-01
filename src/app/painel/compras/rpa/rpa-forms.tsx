@@ -571,6 +571,7 @@ export function ConfigRpaForm({
   inssPatronal = null,
   limiteMes = null,
   podeAjustarLimite = false,
+  podeAjustarTabelas = false,
 }: {
   config: ConfigRpa
   inssPatronal?: number | null
@@ -578,6 +579,8 @@ export function ConfigRpaForm({
   limiteMes?: number | null
   /** Só o Comprador (gestor de compras) muda o limite. */
   podeAjustarLimite?: boolean
+  /** INSS, IRRF e ISS valem para todos os RPAs: só Tributos ou Contratos — editar. */
+  podeAjustarTabelas?: boolean
 }) {
   const [estado, action, pend] = useActionState(salvarConfigRpa, {})
   const envio8 = useEnvioFormulario(action, estado)
@@ -593,7 +596,15 @@ export function ConfigRpaForm({
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {podeAjustarTabelas ? (
+        <input type="hidden" name="tabelas_enviadas" value="1" />
+      ) : (
+        <p className="text-muted-foreground text-xs">
+          As alíquotas e tabelas valem para todos os próximos RPAs: só quem tem Tributos ou
+          Contratos — editar as altera. Aqui você só consulta.
+        </p>
+      )}
+      <fieldset disabled={!podeAjustarTabelas} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5">
           <Label htmlFor="inss_aliquota">INSS — alíquota (%)</Label>
           <Input
@@ -646,7 +657,7 @@ export function ConfigRpaForm({
             </p>
           </div>
         )}
-      </div>
+      </fieldset>
 
       <div className="bg-muted/40 grid gap-2 rounded-md border p-3">
         <div className="grid max-w-xs gap-1.5">
@@ -671,7 +682,7 @@ export function ConfigRpaForm({
         </p>
       </div>
 
-      <div className="grid gap-2">
+      <fieldset disabled={!podeAjustarTabelas} className="grid gap-2">
         <p className="text-sm font-medium">Tabela progressiva do IRRF (mensal)</p>
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">
@@ -730,12 +741,12 @@ export function ConfigRpaForm({
           confira com a contabilidade e atualize aqui. Alterações valem só para
           os próximos RPAs; os já emitidos não mudam.
         </p>
-      </div>
+      </fieldset>
 
       <div className="flex justify-end">
-        <Button type="submit" variant="secondary" disabled={pend}>
+        <Button type="submit" variant="secondary" disabled={pend || (!podeAjustarTabelas && !podeAjustarLimite)}>
           {pend && <Loader2 className="animate-spin" />}
-          Salvar tabelas
+          {podeAjustarTabelas ? "Salvar tabelas" : "Salvar limite"}
         </Button>
       </div>
     </form>

@@ -61,7 +61,7 @@ export async function lembrarOrdensVencidasEmAutorizacao(
     const { data: cs } = await client.from("contratos").select("id").eq("apoio_institucional", true).in("id", contratoIds.slice(i, i + 100))
     for (const c of (cs ?? []) as Linha[]) apoio.add(String(c.id))
   }
-  const avaliadores = await usuariosComPermissao("aquisicoes_avaliacoes", ["financeiro_pagamento"], amb)
+  const avaliadores = await usuariosComPermissao("aquisicoes_avaliacoes", [], amb)
 
   let avisos = 0
   for (const o of ordens) {

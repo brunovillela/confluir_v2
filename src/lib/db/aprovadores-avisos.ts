@@ -28,7 +28,7 @@ const EVENTO = "pendencia_aprovacao" as const
 export async function aprovadoresEAvisos(): Promise<AprovadorAviso[]> {
   const tenantId = await tenantAtual()
   const client = await createAdminClient()
-  const avaliadores = (await usuariosComPermissao("aquisicoes_avaliacoes", ["financeiro_pagamento"], { client, tenantId })).filter(
+  const avaliadores = (await usuariosComPermissao("aquisicoes_avaliacoes", [], { client, tenantId })).filter(
     (a) => alcadaDe(a.permissoes) > 0
   )
   if (!avaliadores.length) return []
