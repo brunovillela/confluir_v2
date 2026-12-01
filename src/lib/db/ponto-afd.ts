@@ -9,6 +9,7 @@ import { recalcularRegistroPelasMarcacoes } from "@/lib/db/ponto-recalculo-regis
 import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
 import { lerAfd, montarDias, repCurto } from "@/lib/ponto-afd"
+import { comAfastamentos, ocorrenciaDoAfastamento } from "@/lib/ponto-afastamentos"
 import { mesclarLeitura, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -376,7 +377,13 @@ export async function aplicarAfdNaRemessa(
   for (const p of situacao.pessoas) {
     const horas = new Map<string, string[]>()
     for (const b of doMes) if (b.funcionario_id === p.funcionarioId) (horas.get(b.data) ?? horas.set(b.data, []).get(b.data)!).push(b.hora)
-    const dias = montarDias(horas, { de, ate }, afastamentos.get(p.funcionarioId), feriados.get(p.funcionarioId) ?? new Map())
+    // Ausências cadastradas (atestado, falta justificada, férias…) no texto que a apuração entende (01/12/2026);
+    // atestado e abono também no dia com batidas (meio período).
+    const afast = new Map([...(afastamentos.get(p.funcionarioId) ?? new Map<string, string>())].map(([d, m]) => [d, ocorrenciaDoAfastamento(m)]))
+    const dias = comAfastamentos(
+      { departamento: null, carga_diaria: null, dias: montarDias(horas, { de, ate }, afast, feriados.get(p.funcionarioId) ?? new Map()) },
+      afast
+    ).dias
     const atual = regDe.get(p.funcionarioId)
     const anterior = (atual?.marcacoes ?? null) as MarcacoesEspelho | null
     const marcacoes = mesclarLeitura(
@@ -409,7 +416,7 @@ export async function aplicarAfdNaRemessa(
       criados++
     }
     if (recalcular) {
-      const r = await recalcularRegistroPelasMarcacoes(registroId, true)
+      const r = await recalcularRegistroPelasMarcacoes(registroId, true, { origem: "afd", motivo: `AFD aplicado na remessa ${remessa.nome}` })
       if (r.erro) avisos.push(`${p.nome}: horas não recalculadas — ${r.erro}`)
       else recalculados++
     }

@@ -8,6 +8,8 @@ import { motivosJustificativa } from "@/lib/db/ponto-justificativas"
 import { heEmGruposDosRegistros } from "@/lib/db/ponto-operacao"
 import { ROTULO_CIENCIA, type RespostaCiencia, type SituacaoCiencia } from "@/lib/ponto-ciencia"
 import type { AjusteMarcacao, MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
+import { comAfastamentos } from "@/lib/ponto-afastamentos"
+import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
 import type { HeEmGrupos } from "@/lib/ponto-operacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -109,13 +111,18 @@ export async function dossiesDaRemessa(remessaId: string, funcionarioId?: string
       ).catch(() => [])
     : []
   const decisores = await nomesDosUsuarios([...new Set(js.map((j) => texto(j.decidida_por)).filter((x): x is string => Boolean(x)))])
+  // Ausências cadastradas nos dias (01/12/2026), como na apuração e nas justificativas.
+  const afastamentos = competencia
+    ? await afastamentosDoPeriodo(pessoas, { de: `${competencia}-01`, ate: ultimoDia(competencia) }).catch(() => new Map<string, Map<string, string>>())
+    : new Map<string, Map<string, string>>()
   const funcDe = new Map(funcs.map((f) => [f.usuarioId, f]))
   const cienciaDe = new Map(ciencias.espelhos.map((e) => [e.registroId, e]))
   const rotuloMotivo = (c: string) => motivos.find((m) => m.chave === c)?.rotulo ?? c
 
   const dossies = registros.map((r): DossiePonto => {
     const f = String(r.funcionario_id)
-    const m = (r.marcacoes ?? null) as MarcacoesEspelho | null
+    const lido = (r.marcacoes ?? null) as MarcacoesEspelho | null
+    const m = lido ? comAfastamentos(lido, afastamentos.get(f)) : null
     const fc = funcDe.get(f)
     const c = cienciaDe.get(String(r.id))
     const unicas = new Map<string, { data: string; hora: string; nsr: number | null; rep: string | null }>()

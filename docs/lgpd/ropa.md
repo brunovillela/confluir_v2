@@ -24,7 +24,7 @@
 | P07 | [Diretoria, mandatos e ofícios](#p07) | 8 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P08 | [Saúde do trabalhador (CAT, atendimentos, CIPA)](#p08) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, trabalhista | sim |
 | P09 | [Jurídico](#p09) | 4 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
-| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 59 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
+| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 61 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
 | P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 39 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 10 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
@@ -452,7 +452,7 @@
 
 **Observações.** Comprovantes mandados ao bot do Telegram (recibo de reembolso, atestado) passam pelo Telegram e pela IA por iniciativa do próprio funcionário; o chat mostra só o período do atestado. Pendências: a resenha do ponto envia à IA até 30 funcionários por nome (com os totais de uso do sistema fora do expediente, sem horários nem o texto do motivo); `pessoal_folha_competencias.snapshot` guarda cópia de dados pessoais; documentos ainda no CDN do Bubble.
 
-<details><summary>Tabelas (59) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (61) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -492,11 +492,13 @@
 | [pessoal_ponto_autorizacoes_he](../dados/dicionario/pessoal.md#pessoal_ponto_autorizacoes_he) | trabalhista | `funcionario_id` (identificacao), `limite_diario_min` (trabalhista), `motivo` (trabalhista), `autorizado_por` (identificacao), `cancelada_por` (identificacao) |
 | [pessoal_ponto_batidas](../dados/dicionario/pessoal.md#pessoal_ponto_batidas) | trabalhista | `identificador` (identificacao), `funcionario_id` (identificacao), `data` (trabalhista), `hora` (trabalhista) |
 | [pessoal_ponto_ciencias](../dados/dicionario/pessoal.md#pessoal_ponto_ciencias) | trabalhista | `funcionario_id` (identificacao), `motivo` (trabalhista), `ip` (identificacao), `navegador` (identificacao), `resposta_gestao` (trabalhista), `decidido_por` (identificacao) |
+| [pessoal_ponto_horas_historico](../dados/dicionario/pessoal.md#pessoal_ponto_horas_historico) | trabalhista | `funcionario_id` (identificacao), `motivo` (trabalhista), `antes` (trabalhista), `depois` (trabalhista), `feito_por` (identificacao) |
 | [pessoal_ponto_identificadores](../dados/dicionario/pessoal.md#pessoal_ponto_identificadores) | identificacao | `identificador` (identificacao), `funcionario_id` (identificacao), `criado_por` (identificacao) |
 | [pessoal_ponto_importacao_itens](../dados/dicionario/pessoal.md#pessoal_ponto_importacao_itens) | identificacao, trabalhista | `nome_lido` (identificacao), `cpf_lido` (identificacao), `funcionario_id` (identificacao), `arquivo` (trabalhista), `leitura` (trabalhista), `apuracao` (trabalhista), `aplicado_por` (identificacao) |
 | [pessoal_ponto_importacoes](../dados/dicionario/pessoal.md#pessoal_ponto_importacoes) | identificacao, trabalhista | `arquivo` (trabalhista), `criado_por` (identificacao) |
 | [pessoal_ponto_isencoes](../dados/dicionario/pessoal.md#pessoal_ponto_isencoes) | identificacao, trabalhista | `funcionario_id` (identificacao), `justificativa` (trabalhista), `registrado_por` (identificacao), `encerrado_por` (identificacao) |
 | [pessoal_ponto_justificativas](../dados/dicionario/pessoal.md#pessoal_ponto_justificativas) | trabalhista | `funcionario_id` (identificacao), `ocorrencias` (trabalhista), `texto` (trabalhista), `anexo` (sens. saude), `enviada_por` (identificacao), `decidida_por` (identificacao), `decisao_obs` (trabalhista), `historico` (trabalhista), `marcacoes_propostas` (trabalhista), `tratamento` (trabalhista) |
+| [pessoal_ponto_lancamentos_externos](../dados/dicionario/pessoal.md#pessoal_ponto_lancamentos_externos) | trabalhista | `dia` (trabalhista), `lancado_por` (identificacao) |
 | [pessoal_ponto_remessa_fechamentos](../dados/dicionario/pessoal.md#pessoal_ponto_remessa_fechamentos) | identificacao | `feito_por` (identificacao) |
 | [pessoal_ponto_resenhas](../dados/dicionario/pessoal.md#pessoal_ponto_resenhas) | identificacao, trabalhista | `conteudo` (trabalhista), `indicadores` (trabalhista) |
 | [pessoal_reembolsos_act](../dados/dicionario/pessoal.md#pessoal_reembolsos_act) | sens. saude, financeiro | `valor_solicitado` (financeiro), `valor_aprovado` (financeiro), `descricao` (sens. saude), `comprovante_url` (sens. saude), `avaliacao_observacao` (financeiro) |
@@ -938,4 +940,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 298 de 298 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 300 de 300 tabelas com dado pessoal atribuídas a 17 processos.

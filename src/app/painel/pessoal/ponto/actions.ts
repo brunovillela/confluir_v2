@@ -15,6 +15,7 @@ import { lerCartaoPdf } from "@/lib/db/ponto-cartao-ia"
 import { apurarMes, type RegrasApuracao } from "@/lib/ponto-apuracao"
 import { lerEspelhoDoRegistro } from "@/lib/db/ponto-marcacoes"
 import { recalcularPosteriores } from "@/lib/db/ponto-cascata"
+import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
 import { registrarFechamento } from "@/lib/db/ponto-ciencia"
 import { hojeSP } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -368,7 +369,7 @@ export async function atualizarRegistroPonto(
   const admin = await createAdminClient()
   const { data: anterior } = await admin
     .from("pessoal_registro_ponto")
-    .select("liberado, funcionario_id, horas_pagas_70, horas_pagas_100")
+    .select("liberado, funcionario_id, horas_realizadas_70, horas_realizadas_100, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70, saldo_remessa_anterior_100, saldo_remanescente_70, saldo_remanescente_100")
     .eq("id", id)
     .eq("remessa_id", remessaId)
     .maybeSingle()
@@ -399,6 +400,14 @@ export async function atualizarRegistroPonto(
     .eq("remessa_id", remessaId)
   if (error) return { erro: `Não foi possível salvar: ${error.message}` }
   if (count === 0) return { erro: "Registro não encontrado." }
+  await registrarMudancaHoras({
+    registroId: id,
+    funcionarioId: anterior.funcionario_id ? String(anterior.funcionario_id) : null,
+    origem: "edicao",
+    motivo: null,
+    antes: horasDaLinha(anterior as Record<string, unknown>),
+    depois: horasDaLinha(horas),
+  })
 
   if (upload.caminho) depoisDaResposta(() => lerEspelhoDoRegistro(id))
 

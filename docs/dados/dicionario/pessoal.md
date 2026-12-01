@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-83 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+85 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -60,11 +60,13 @@
 | [pessoal_ponto_autorizacoes_he](#pessoal_ponto_autorizacoes_he) | trabalhista | Autorização prévia de hora extra: quem, em que período, até quantas horas por dia e por quê. Dispensa a justificativa do funcionário, salvo … |
 | [pessoal_ponto_batidas](#pessoal_ponto_batidas) | trabalhista | Batida do relógio como veio no AFD (imutável): a marcação original sobre a qual se justifica e se trata. |
 | [pessoal_ponto_ciencias](#pessoal_ponto_ciencias) | trabalhista | Ciência do funcionário no espelho de ponto liberado: concordo ou contesto, com o código do espelho naquele momento; a contestação recebe a r… |
+| [pessoal_ponto_horas_historico](#pessoal_ponto_horas_historico) | trabalhista | Cada mudança nas horas de um registro de ponto (horas extras realizadas e pagas, saldo do banco): antes, depois, origem, motivo e quem. Só s… |
 | [pessoal_ponto_identificadores](#pessoal_ponto_identificadores) | identificação | PIS (ou CPF) que o relógio usa → funcionário: ligado uma vez, reaproveitado nas importações. |
 | [pessoal_ponto_importacao_itens](#pessoal_ponto_importacao_itens) | identificação, trabalhista | Um funcionário de um relatório de ponto importado: as páginas dele, a leitura da IA, a apuração pelas batidas e a situação até virar o regis… |
 | [pessoal_ponto_importacoes](#pessoal_ponto_importacoes) | identificação, trabalhista | Relatório de ponto (PDF do relógio, um ou vários funcionários) enviado a uma remessa para apurar as horas pelas batidas (src/lib/db/ponto-im… |
 | [pessoal_ponto_isencoes](#pessoal_ponto_isencoes) | identificação, trabalhista | Isenções de registro de ponto: funcionário, período e justificativa; quem está isento no mês da remessa não aparece como pendente (src/lib/d… |
 | [pessoal_ponto_justificativas](#pessoal_ponto_justificativas) | trabalhista | Justificativa do funcionário para um dia do ponto com ocorrência (hora extra sem autorização, condição inaceitável, marcação ímpar, jornada … |
+| [pessoal_ponto_lancamentos_externos](#pessoal_ponto_lancamentos_externos) | trabalhista | Dia do ponto corrigido no Confluir que o Pessoal lançou no sistema do relógio (Secullum), para o espelho oficial: como o dia estava ao ser l… |
 | [pessoal_ponto_remessa_fechamentos](#pessoal_ponto_remessa_fechamentos) | identificação | Finalizar e reabrir a remessa de ponto: quem, quando, o motivo da reabertura e o que estava pendente ao finalizar. |
 | [pessoal_ponto_resenhas](#pessoal_ponto_resenhas) | trabalhista, identificação | Resenhas redigidas por IA sobre o controle de ponto (riscos trabalhistas, quem acompanhar), por remessa, ano ou departamento. |
 | [pessoal_reembolsos_act](#pessoal_reembolsos_act) | financeiro, **sensível: saúde** | Pedido de reembolso previsto no ACT feito por um funcionário (tipo, valores, comprovante, avaliação, pagamento). Parte migrada do Bubble; gr… |
@@ -1554,6 +1556,31 @@ Checks: `pessoal_ponto_ciencias_decisao_check` `CHECK (((decisao IS NULL) OR (de
 
 Índices: `pessoal_ponto_ciencias_abertas_idx`, `pessoal_ponto_ciencias_pkey`, `pessoal_ponto_ciencias_registro_idx`
 
+## pessoal_ponto_horas_historico
+
+Cada mudança nas horas de um registro de ponto (horas extras realizadas e pagas, saldo do banco): antes, depois, origem, motivo e quem. Só se acrescenta.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `registro_id` | uuid | não |  | → pessoal_registro_ponto (**cascade**) |  | Registro de ponto (pessoal_registro_ponto) cujas horas mudaram. |
+| `funcionario_id` | uuid | sim |  | → usuarios (set null) | identificação | Dono do registro. |
+| `origem` | text | não |  |  |  | recalculo (pelas marcações, a pedido), cascata (saldo refeito por mudança numa remessa anterior), edicao (horas digitadas), afd (aplicar o AFD) ou justificativa (aprovação que corrigiu o dia). |
+| `motivo` | text | sim |  |  | trabalhista | O que levou à mudança (ex.: a remessa de origem da cascata). |
+| `antes` | jsonb | não | `'{}'::jsonb` |  | trabalhista | Horas antes: { horas_realizadas_70, horas_realizadas_100, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70/100, saldo_remanescente_70/100 }. |
+| `depois` | jsonb | não | `'{}'::jsonb` |  | trabalhista | Horas depois, nos mesmos campos. |
+| `feito_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem fez a mudança (nulo quando automática, sem sessão). |
+| `feito_em` | timestamp with time zone | não | `now()` |  |  | Quando. |
+
+Checks: `pessoal_ponto_horas_historico_origem_check` `CHECK ((origem = ANY (ARRAY['recalculo'::text, 'cascata'::text, 'edicao'::text, 'afd'::text, 'justificativa'::text])))`
+
+Índices: `pessoal_ponto_horas_historico_pkey`, `pessoal_ponto_horas_historico_registro_idx`
+
 ## pessoal_ponto_identificadores
 
 PIS (ou CPF) que o relógio usa → funcionário: ligado uma vez, reaproveitado nas importações.
@@ -1695,6 +1722,29 @@ Justificativa do funcionário para um dia do ponto com ocorrência (hora extra s
 Checks: `pessoal_ponto_justificativas_historico_check` `CHECK ((jsonb_typeof(historico) = 'array'::text))`; `pessoal_ponto_justificativas_ocorrencias_check` `CHECK ((jsonb_typeof(ocorrencias) = 'array'::text))`; `pessoal_ponto_justificativas_propostas_check` `CHECK (((marcacoes_propostas IS NULL) OR (jsonb_typeof(marcacoes_propostas) = 'array'::text)))`; `pessoal_ponto_justificativas_situacao_check` `CHECK ((situacao = ANY (ARRAY['enviada'::text, 'aprovada'::text, 'recusada'::text])))`
 
 Índices: `pessoal_ponto_justificativas_emp_idx`, `pessoal_ponto_justificativas_pkey`, `pessoal_ponto_justificativas_unica`
+
+## pessoal_ponto_lancamentos_externos
+
+Dia do ponto corrigido no Confluir que o Pessoal lançou no sistema do relógio (Secullum), para o espelho oficial: como o dia estava ao ser lançado, quem e quando.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `registro_id` | uuid | não |  | → pessoal_registro_ponto (**cascade**) |  | Registro de ponto do dia. |
+| `data` | date | não |  |  |  | Dia lançado. |
+| `sistema` | text | não | `'secullum'::text` |  |  | Sistema em que foi lançado (secullum). |
+| `dia` | jsonb | não |  |  | trabalhista | O dia no momento do lançamento: { marcacoes, ocorrencia }. Se o dia mudar depois, o lançamento fica desatualizado. |
+| `lancado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem lançou. |
+| `lancado_em` | timestamp with time zone | não | `now()` |  |  | Quando marcou como lançado. |
+
+Únicas: `UNIQUE (registro_id, data, sistema)`
+
+Índices: `pessoal_ponto_lancamentos_externos_pkey`, `pessoal_ponto_lancamentos_externos_unico`
 
 ## pessoal_ponto_remessa_fechamentos
 

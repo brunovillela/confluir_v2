@@ -5,6 +5,7 @@ import { competenciaDaRemessa } from "@/lib/db/ponto-analise"
 import { acertosPorFuncionario } from "@/lib/db/ponto-acertos-leitura"
 import { zeradoEntre } from "@/lib/ponto-acertos"
 import { duasCasas } from "@/lib/horas"
+import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -107,7 +108,7 @@ export async function recalcularPosteriores(
   const admin = await createAdminClient()
   const { data: regs } = await admin
     .from("pessoal_registro_ponto")
-    .select("id, remessa_id, horas_realizadas_70, horas_pagas_70, saldo_remanescente_70, horas_realizadas_100, horas_pagas_100, saldo_remanescente_100")
+    .select("id, remessa_id, horas_realizadas_70, horas_pagas_70, saldo_remanescente_70, horas_realizadas_100, horas_pagas_100, saldo_remanescente_100, saldo_remessa_anterior_70, saldo_remessa_anterior_100")
     .eq("funcionario_id", funcionarioId)
     .in("remessa_id", remessas.map((r) => r.id))
   const porRemessa = new Map(((regs ?? []) as Record<string, unknown>[]).map((r) => [String(r.remessa_id), r]))
@@ -142,16 +143,22 @@ export async function recalcularPosteriores(
     }
     const rem70 = conta(saldo70, reg.horas_realizadas_70, reg.horas_pagas_70)
     const rem100 = conta(saldo100, reg.horas_realizadas_100, reg.horas_pagas_100)
-    const { error } = await admin
-      .from("pessoal_registro_ponto")
-      .update({
-        saldo_remessa_anterior_70: saldo70,
-        saldo_remessa_anterior_100: saldo100,
-        saldo_remanescente_70: rem70,
-        saldo_remanescente_100: rem100,
-      })
-      .eq("id", String(reg.id))
+    const novas = {
+      saldo_remessa_anterior_70: saldo70,
+      saldo_remessa_anterior_100: saldo100,
+      saldo_remanescente_70: rem70,
+      saldo_remanescente_100: rem100,
+    }
+    const { error } = await admin.from("pessoal_registro_ponto").update(novas).eq("id", String(reg.id))
     if (error) throw new Error(`Falha ao recalcular ${rem.nome}: ${error.message}`)
+    await registrarMudancaHoras({
+      registroId: String(reg.id),
+      funcionarioId,
+      origem: "cascata",
+      motivo: `Saldo refeito a partir de ${atual.nome}`,
+      antes: horasDaLinha(reg),
+      depois: novas,
+    })
     recalculadas.push(rem.nome)
     saldo70 = rem70
     saldo100 = rem100

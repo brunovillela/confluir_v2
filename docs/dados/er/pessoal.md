@@ -333,6 +333,13 @@ erDiagram
     uuid funcionario_id FK
     uuid decidido_por FK
   }
+  pessoal_ponto_horas_historico {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid registro_id FK
+    uuid funcionario_id FK
+    uuid feito_por FK
+  }
   pessoal_ponto_identificadores {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -367,6 +374,12 @@ erDiagram
     uuid registro_id FK
     uuid enviada_por FK
     uuid decidida_por FK
+  }
+  pessoal_ponto_lancamentos_externos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid registro_id FK
+    uuid lancado_por FK
   }
   pessoal_ponto_remessa_fechamentos {
     uuid id PK
@@ -618,6 +631,9 @@ erDiagram
   pessoal_ponto_ciencias }o--o| usuarios : "decidido_por"
   pessoal_ponto_ciencias }o--|| pessoal_registro_ponto : "registro_id"
   pessoal_ponto_ciencias }o--|| usuarios : "funcionario_id"
+  pessoal_ponto_horas_historico }o--o| usuarios : "feito_por"
+  pessoal_ponto_horas_historico }o--o| usuarios : "funcionario_id"
+  pessoal_ponto_horas_historico }o--|| pessoal_registro_ponto : "registro_id"
   pessoal_ponto_identificadores }o--o| usuarios : "criado_por"
   pessoal_ponto_identificadores }o--|| usuarios : "funcionario_id"
   pessoal_ponto_importacao_itens }o--o| pessoal_registro_ponto : "registro_id"
@@ -633,6 +649,8 @@ erDiagram
   pessoal_ponto_justificativas }o--o| usuarios : "decidida_por"
   pessoal_ponto_justificativas }o--o| usuarios : "enviada_por"
   pessoal_ponto_justificativas }o--|| usuarios : "funcionario_id"
+  pessoal_ponto_lancamentos_externos }o--o| usuarios : "lancado_por"
+  pessoal_ponto_lancamentos_externos }o--|| pessoal_registro_ponto : "registro_id"
   pessoal_ponto_remessa_fechamentos }o--o| usuarios : "feito_por"
   pessoal_ponto_remessa_fechamentos }o--|| pessoal_registro_ponto_remessas : "remessa_id"
   pessoal_ponto_resenhas }o--o| usuarios : "gerada_por"

@@ -3,6 +3,8 @@ import "server-only"
 import type { SessaoPainel } from "@/lib/auth"
 import { esquemaAusente, hojeSP, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { feriadosPorPessoa } from "@/lib/db/feriados"
+import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
+import { comAfastamentos } from "@/lib/ponto-afastamentos"
 import { coordenaFuncionario } from "@/lib/db/coordenador"
 import { criarNotificacao } from "@/lib/db/notificacoes"
 import { limitesJornada, listarAutorizacoes, quemPodeAutorizar } from "@/lib/db/ponto-autorizacoes"
@@ -178,11 +180,25 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
   const libs = comMarcacoes.map((r) => String(r.liberado_em).slice(0, 10)).sort()
   const ateFeriados = new Date(Date.parse(`${libs[libs.length - 1] ?? hoje}T12:00:00Z`) + 60 * 86_400_000).toISOString().slice(0, 10)
   const feriadosDe = await feriadosPorPessoa(pessoas, libs[0] ?? hoje, ateFeriados).catch(() => new Map<string, Map<string, string>>())
+  // Ausências cadastradas hoje (01/12/2026): atestado, falta justificada, férias… lançados depois do
+  // AFD também valem — o dia coberto não pede justificativa.
+  const datasDias = comMarcacoes.flatMap((r) => ((r.marcacoes as MarcacoesEspelho).dias ?? []).map((d) => d.data)).sort()
+  // O mesmo período cobre o prazo: quem está de férias, atestado ou licença depois da liberação
+  // não perde o prazo — esses dias não contam (01/12/2026).
+  const deAfast = [datasDias[0], libs[0]].filter(Boolean).sort()[0] ?? hoje
+  const ateAfast = [datasDias[datasDias.length - 1], ateFeriados].filter(Boolean).sort().reverse()[0] ?? ateFeriados
+  const afastamentos = await afastamentosDoPeriodo(pessoas, { de: deAfast, ate: ateAfast }).catch(() => new Map<string, Map<string, string>>())
+  /** Dias que não contam no prazo da pessoa: feriados e ausências (menos trabalho externo, em que ela trabalha). */
+  const foraDoPrazo = (f: string) => {
+    const s = new Set<string>(feriadosDe.get(f)?.keys() ?? [])
+    for (const [d, motivo] of afastamentos.get(f) ?? []) if (!/trabalho externo/i.test(motivo)) s.add(d)
+    return s
+  }
   const dias: DiaParaJustificar[] = []
   const semJornada: string[] = []
   for (const r of comMarcacoes) {
     const f = String(r.funcionario_id)
-    const m = r.marcacoes as MarcacoesEspelho
+    const m = comAfastamentos(r.marcacoes as MarcacoesEspelho, afastamentos.get(f))
     // A jornada prevista: o quadro do espelho, a jornada vinculada ou a carga (como o recálculo).
     const vinc = vinculadas.get(f)
     const jornada = escolherJornada(m, vinc ? { nome: vinc.nome, dias: vinc.dias } : null)
@@ -190,7 +206,7 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
     if (res.semJornada) semJornada.push(f)
     const marcDe = new Map((m.dias ?? []).map((d) => [d.data, d.marcacoes]))
     const liberadoEm = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(String(r.liberado_em)))
-    const prazo = somarDiasUteis(liberadoEm, limites.prazoJustificativaDias, feriadosDe.get(f))
+    const prazo = somarDiasUteis(liberadoEm, limites.prazoJustificativaDias, foraDoPrazo(f))
     const rem = remDe.get(String(r.remessa_id))!
     for (const o of res.pendentes) {
       const j = jDe.get(`${f}|${o.data}`) ?? null
@@ -468,7 +484,7 @@ export async function decidirJustificativa(
       if (eAj) return { erro: `Não foi possível tratar o dia: ${eAj.message}` }
       let recalculado = false
       if (opcoes.recalcular !== false) {
-        const r = await recalcularRegistroPelasMarcacoes(j.registroId, true)
+        const r = await recalcularRegistroPelasMarcacoes(j.registroId, true, { origem: "justificativa", motivo: `Justificativa de ${rotuloDia(j.data)} aprovada: ${motivoRotulo}` })
         if (r.erro) aviso = `O dia foi tratado, mas as horas não foram recalculadas: ${r.erro}`
         else recalculado = true
       }

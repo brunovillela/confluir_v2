@@ -2,9 +2,12 @@ import "server-only"
 
 import { posterioresPorFuncionario, recalcularPosteriores } from "@/lib/db/ponto-cascata"
 import { regrasApuracaoPonto } from "@/lib/db/ponto-config"
+import { horasDaLinha, registrarMudancaHoras, type OrigemHoras } from "@/lib/db/ponto-horas-historico"
 import { jornadaDoFuncionario } from "@/lib/db/pessoal-sst"
 import { duasCasas } from "@/lib/horas"
 import { apurarMes } from "@/lib/ponto-apuracao"
+import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
+import { comAfastamentos } from "@/lib/ponto-afastamentos"
 import type { MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { escolherJornada, leituraDasMarcacoes } from "@/lib/ponto-recalculo"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -37,16 +40,20 @@ export async function apurarRegistroPelasMarcacoes(
   const { data: reg } = await admin
     .from("pessoal_registro_ponto")
     .select(
-      "id, funcionario_id, remessa_id, marcacoes, horas_realizadas_70, horas_realizadas_100, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70, saldo_remessa_anterior_100"
+      "id, funcionario_id, remessa_id, marcacoes, horas_realizadas_70, horas_realizadas_100, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70, saldo_remessa_anterior_100, saldo_remanescente_70, saldo_remanescente_100"
     )
     .eq("id", registroId)
     .maybeSingle()
   if (!reg) return { erro: "Registro não encontrado." }
   const { data: rem } = await admin.from("pessoal_registro_ponto_remessas").select("emp_proprietaria_id").eq("id", String(reg.remessa_id)).maybeSingle()
   if (!rem || String(rem.emp_proprietaria_id) !== (await tenantAtual())) return { erro: "Registro não encontrado." }
-  const m = (reg.marcacoes ?? null) as MarcacoesEspelho | null
-  if (!m?.dias.length) return { erro: "O registro não tem marcações: inclua os dias ou leia o espelho antes." }
+  const lido = (reg.marcacoes ?? null) as MarcacoesEspelho | null
+  if (!lido?.dias.length) return { erro: "O registro não tem marcações: inclua os dias ou leia o espelho antes." }
   const funcionarioId = String(reg.funcionario_id)
+  // Ausências cadastradas (atestado, falta justificada, férias…), inclusive as lançadas depois das marcações (01/12/2026).
+  const datas = lido.dias.map((d) => d.data).sort()
+  const afast = await afastamentosDoPeriodo([funcionarioId], { de: datas[0], ate: datas[datas.length - 1] }).catch(() => new Map<string, Map<string, string>>())
+  const m = comAfastamentos(lido, afast.get(funcionarioId))
   const [regras, vinculada, posteriores] = await Promise.all([
     regrasApuracaoPonto(),
     jornadaDoFuncionario(funcionarioId),
@@ -74,7 +81,12 @@ export async function apurarRegistroPelasMarcacoes(
 }
 
 /** Grava as realizadas que as marcações dão, refaz o saldo e, se pedido, as remessas seguintes. */
-export async function recalcularRegistroPelasMarcacoes(registroId: string, cascata: boolean): Promise<{ erro?: string; ok?: string }> {
+export async function recalcularRegistroPelasMarcacoes(
+  registroId: string,
+  cascata: boolean,
+  /** De onde veio o recálculo e por quê (vai ao histórico das horas). */
+  historico: { origem: OrigemHoras; motivo?: string | null } = { origem: "recalculo" }
+): Promise<{ erro?: string; ok?: string }> {
   const r = await apurarRegistroPelasMarcacoes(registroId)
   if ("erro" in r) return { erro: r.erro }
   const { reg, previa } = r
@@ -83,17 +95,22 @@ export async function recalcularRegistroPelasMarcacoes(registroId: string, casca
   const { data: rem } = await admin.from("pessoal_registro_ponto_remessas").select("finalizada").eq("id", remessaId).maybeSingle()
   if (rem?.finalizada === true) return { erro: "A remessa está finalizada — reabra a remessa para mexer nas horas." }
   const num = (v: unknown) => Number(v ?? 0)
-  const { error } = await admin
-    .from("pessoal_registro_ponto")
-    .update({
-      horas_realizadas_70: previa.faixa1,
-      horas_realizadas_100: previa.faixa2,
-      saldo_remanescente_70: duasCasas(num(reg.saldo_remessa_anterior_70) + previa.faixa1 - num(reg.horas_pagas_70)),
-      saldo_remanescente_100: duasCasas(num(reg.saldo_remessa_anterior_100) + previa.faixa2 - num(reg.horas_pagas_100)),
-    })
-    .eq("id", registroId)
-    .eq("remessa_id", remessaId)
+  const novas = {
+    horas_realizadas_70: previa.faixa1,
+    horas_realizadas_100: previa.faixa2,
+    saldo_remanescente_70: duasCasas(num(reg.saldo_remessa_anterior_70) + previa.faixa1 - num(reg.horas_pagas_70)),
+    saldo_remanescente_100: duasCasas(num(reg.saldo_remessa_anterior_100) + previa.faixa2 - num(reg.horas_pagas_100)),
+  }
+  const { error } = await admin.from("pessoal_registro_ponto").update(novas).eq("id", registroId).eq("remessa_id", remessaId)
   if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  await registrarMudancaHoras({
+    registroId,
+    funcionarioId: String(reg.funcionario_id),
+    origem: historico.origem,
+    motivo: historico.motivo ?? null,
+    antes: horasDaLinha(reg),
+    depois: novas,
+  })
   let extra = ""
   if (cascata && previa.posteriores.length) {
     try {

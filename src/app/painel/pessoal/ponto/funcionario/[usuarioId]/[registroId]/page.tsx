@@ -15,6 +15,7 @@ import { urlArquivoPessoal } from "@/lib/db/pessoal"
 import { funcionarioDaArea } from "@/lib/db/pessoal-area"
 import { carregarBasePonto, rotuloCompetenciaPonto } from "@/lib/db/ponto-analise"
 import { detalharDias, type MarcacoesEspelho } from "@/lib/db/ponto-marcacoes"
+import { CAMPOS_HORAS, ROTULO_ORIGEM_HORAS, historicoDasHoras } from "@/lib/db/ponto-horas-historico"
 import { alertasDeUsoNasMarcacoes } from "@/lib/db/uso-fora-expediente"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { descreverAjuste, lidoOriginal, textoDiaMarcado } from "@/lib/ponto-marcacoes-ajuste"
@@ -106,6 +107,15 @@ export default async function RegistroPontoPage({
     if (!ultimoDoDia.has(a.data)) ultimoDoDia.set(a.data, i)
   })
   const comAlerta = dias.filter((d) => d.alertas.length).length
+  // Histórico das horas (01/12/2026): recálculos, cascata e horas digitadas, com o antes e o depois.
+  const historicoHoras = await historicoDasHoras(registroId).catch(() => ({ disponivel: false, mudancas: [] }))
+  const rotuloCampo = (c: (typeof CAMPOS_HORAS)[number]) => {
+    const f = c.endsWith("_100") ? base.faixas["100"] : base.faixas["70"]
+    if (c.startsWith("horas_realizadas")) return `Realizadas a ${f}`
+    if (c.startsWith("horas_pagas")) return `Pagas a ${f}`
+    if (c.startsWith("saldo_remessa_anterior")) return `Banco anterior a ${f}`
+    return `Banco ao fim do mês a ${f}`
+  }
 
   // Navegação: na remessa (por nome) e na pessoa (por mês).
   const sufixo = deRemessa ? "?de=remessa" : ""
@@ -289,6 +299,36 @@ export default async function RegistroPontoPage({
                   <span className="text-muted-foreground block text-xs">
                     {formatarDataHora(a.em)}
                     {a.porNome ? ` · ${a.porNome}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {historicoHoras.mudancas.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Histórico das horas</CardTitle>
+            <CardDescription>Cada mudança nas horas deste mês: antes e depois, de onde veio e quem. Mais recente primeiro.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="grid gap-2 text-sm">
+              {historicoHoras.mudancas.map((m) => (
+                <li key={m.id} className="rounded-md border px-3 py-2">
+                  <span className="font-medium">{ROTULO_ORIGEM_HORAS[m.origem] ?? m.origem}</span>
+                  {m.motivo && <span className="text-muted-foreground"> · {m.motivo}</span>}
+                  <ul className="mt-1 grid gap-0.5 text-xs">
+                    {CAMPOS_HORAS.filter((c) => c in m.depois && (m.antes[c] ?? null) !== (m.depois[c] ?? null)).map((c) => (
+                      <li key={c} className="tabular-nums">
+                        {rotuloCampo(c)}: {m.antes[c] == null ? "—" : horas(Number(m.antes[c]))} → {m.depois[c] == null ? "—" : horas(Number(m.depois[c]))}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="text-muted-foreground block text-xs">
+                    {formatarDataHora(m.feitoEm)}
+                    {m.feitoPor ? ` · ${m.feitoPor}` : " · automático"}
                   </span>
                 </li>
               ))}
