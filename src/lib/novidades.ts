@@ -13,6 +13,13 @@ export type Novidade = {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-01",
+    titulo: "Ofícios: enviar para assinatura depois de salvar",
+    itens: [
+      "Ofícios: depois de salvar, o assinante escolhido continua na tela. Antes, ao escolher o assinante e salvar, o campo voltava a \"(selecione)\", o aviso de alterações não salvas barrava o Enviar para assinatura e salvar de novo deixava o ofício sem assinante. Quem tiver um rascunho assim, confira o assinante antes de enviar.",
+    ],
+  },
+  {
     id: "2026-11-30",
     titulo: "Pessoal: roteiro de admissão e de desligamento",
     itens: [

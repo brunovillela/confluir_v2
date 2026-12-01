@@ -190,6 +190,14 @@ export function OficioForm({
   const enviando = useRef<string | null>(null)
   const envio = useEnvioFormulario(formAction, estado, {
     ref: formRef,
+    // Na edição, o formulário continua na tela depois de salvar. Reiniciá-lo
+    // devolvia os campos controlados (assinantes, tipo, saudação) ao valor que
+    // tinham ao abrir a página, só no DOM: escolhido o assinante e salvo, a
+    // tela voltava a "(selecione)", o aviso de "alterações não salvas" barrava
+    // o envio e um novo Salvar gravava o ofício sem assinante (ofícios de
+    // 01/12/2026 para a Wellbore).
+    // O ofício novo redireciona ao salvar, então não importa.
+    manter: true,
     antes: () => {
       enviando.current = retrato(formRef.current)
     },
