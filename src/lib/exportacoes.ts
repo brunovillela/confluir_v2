@@ -26,6 +26,7 @@ export const RECURSOS_EXPORTACAO = {
   ponto_remessa: { rotulo: "Remessa de controle de ponto", categorias: ["identificacao", "cpf", "trabalhista"] },
   ponto_relatorio: { rotulo: "Relatório do ponto e das horas extras", categorias: ["identificacao", "trabalhista", "financeiro"] },
   ponto_fiscalizacao: { rotulo: "Dossiê do ponto para fiscalização", categorias: ["identificacao", "trabalhista", "saude"] },
+  ponto_espelho: { rotulo: "Espelho de ponto (o próprio funcionário)", categorias: ["identificacao", "trabalhista", "saude"] },
   ponto_uso_fora: { rotulo: "Uso fora do expediente", categorias: ["identificacao", "trabalhista"] },
   remessa_cnab: { rotulo: "Remessa/retorno bancário (CNAB)", categorias: ["identificacao", "cpf", "financeiro"] },
   ordens: { rotulo: "Ordens de pagamento", categorias: ["identificacao", "financeiro"] },

@@ -165,6 +165,7 @@ export default async function MeuPontoPage({
             paginacao={paginacao}
             prefixo=""
             faixas={faixas}
+            pdfGerado="/painel/perfil/ponto/espelho"
           />
         </CardContent>
       </Card>

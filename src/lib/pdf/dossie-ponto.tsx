@@ -179,7 +179,10 @@ export function DossiePontoPDF({
   geradoEm,
   geradoPor,
   faixas,
+  titulo = "Controle de ponto — dossiê do mês",
 }: {
+  /** O espelho do próprio funcionário (Meu perfil) usa outro título. */
+  titulo?: string
   dossies: DossiePonto[]
   remessa: string
   entidade: string
@@ -190,7 +193,7 @@ export function DossiePontoPDF({
 }) {
   const gerado = dataHora(geradoEm)
   return (
-    <Document title={`Dossiê do ponto — ${remessa}`}>
+    <Document title={`${titulo} — ${remessa}`}>
       {dossies.map((d) => (
         <Page key={d.registroId} size="A4" style={s.page}>
           {logoDataUri ? (
@@ -200,7 +203,7 @@ export function DossiePontoPDF({
             </View>
           ) : null}
           <Text style={s.org}>{entidade}</Text>
-          <Text style={s.titulo}>Controle de ponto — dossiê do mês</Text>
+          <Text style={s.titulo}>{titulo}</Text>
           <Text style={s.subtitulo}>
             {d.nome} · {remessa}
           </Text>

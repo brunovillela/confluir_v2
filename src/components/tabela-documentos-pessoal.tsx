@@ -29,6 +29,7 @@ export async function TabelaDocumentosPessoal({
   paginacao,
   prefixo,
   faixas,
+  pdfGerado,
 }: {
   documentos: MeuDocumentoPessoal[]
   vazio: string
@@ -36,6 +37,11 @@ export async function TabelaDocumentosPessoal({
   prefixo: string
   /** Só no ponto: o percentual de cada faixa de hora extra na entidade. */
   faixas?: FaixasHE
+  /**
+   * Só no ponto (30/11/2026): sem arquivo guardado (espelho vindo do AFD), o
+   * PDF gerado na hora pelas marcações — a rota recebe o id do registro.
+   */
+  pdfGerado?: string
 }) {
   const paginaAtual = paginar(documentos, paginacao)
   // Espelhos de ponto: horas extras realizadas e saldo do mês, em HH:MM.
@@ -96,6 +102,15 @@ export async function TabelaDocumentosPessoal({
                     className="text-foreground inline-flex items-center gap-1 text-xs underline-offset-4 hover:underline"
                   >
                     Abrir <ExternalLink className="size-3" />
+                  </a>
+                ) : pdfGerado ? (
+                  <a
+                    href={`${pdfGerado}/${d.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-foreground inline-flex items-center gap-1 text-xs underline-offset-4 hover:underline"
+                  >
+                    PDF <ExternalLink className="size-3" />
                   </a>
                 ) : (
                   <span className="text-muted-foreground text-xs">—</span>
