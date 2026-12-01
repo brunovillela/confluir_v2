@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
+import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { type EstadoForm } from "@/lib/contas"
 import {
   enviarDocumentoDoVinculo,
@@ -274,6 +275,34 @@ export async function atualizarVinculo(
 
   invalidarCacheChurn()
   revalidatePath(`/painel/filiados/${filiadoId}`)
+  // Fechou o último vínculo em aberto (item 20): a ficha pede a decisão.
+  if (dados.data_desfiliacao && !(antes as unknown as Record<string, unknown> | null)?.data_desfiliacao) {
+    // Os vínculos da pessoa (todos os cadastros vivos do CPF), como a ficha mostra.
+    const { data: cad } = await admin
+      .from("filiacoes")
+      .select("cpf")
+      .eq("id", filiadoId)
+      .eq("emp_proprietaria_id", await tenantAtual())
+      .maybeSingle()
+    const cpfPessoa = cpfConfiavel(cad?.cpf ?? "")
+    const { data: irmaos } = cpfPessoa
+      ? await admin
+          .from("filiacoes")
+          .select("id")
+          .eq("emp_proprietaria_id", await tenantAtual())
+          .in("cpf", grafiasDoCpf(cpfPessoa))
+          .not("filiacao_excluida", "is", true)
+      : { data: [] as { id: string }[] }
+    const { data: abertos } = await admin
+      .from("filiacao_vinculos")
+      .select("id")
+      .in("filiado_id", [...new Set([filiadoId, ...(irmaos ?? []).map((i) => String(i.id))])])
+      .eq("emp_proprietaria_id", await tenantAtual())
+      .is("data_desfiliacao", null)
+      .is("filiacao_data_saida", null)
+      .limit(1)
+    if (!abertos?.length) redirect(`/painel/filiados/${filiadoId}?salvo=1&ultimoVinculo=1#sem-vinculo`)
+  }
   redirect(`/painel/filiados/${filiadoId}?salvo=1`)
 }
 

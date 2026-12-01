@@ -34,10 +34,20 @@ da inclusão individual, com um seletor no topo para trocar de modo.
 </PassoAPasso>
 
 <Aviso tipo="atencao" titulo="CPF novo cria; CPF existente vincula">
-  Se o CPF **já existe**, a planilha cria apenas o **vínculo** com a fonte
-  (não duplica a pessoa). Se é um CPF **novo**, cria um filiado com a condição da
-  coluna **condicao** ou, com ela em branco, **Ativo**. É o comportamento que evita
-  cadastros repetidos.
+  Se o CPF **já existe** — em qualquer grafia, com ou sem pontos e o zero à
+  esquerda —, a planilha cria apenas o **vínculo** com a fonte (não duplica a
+  pessoa). Cadastro excluído não recebe vínculo; se ele foi unido a outro numa
+  mesclagem, o vínculo vai para o cadastro que ficou. Se é um CPF **novo**, cria
+  um filiado com a condição da coluna **condicao** ou, com ela em branco,
+  **Ativo**.
+</Aviso>
+
+<Aviso tipo="nota" titulo="Possíveis duplicados ficam de fora">
+  CPF novo cujo **nome** bate com outro cadastro — com a mesma data de nascimento,
+  ou um cadastro sem CPF válido — não é criado: aparece no resumo como **possível
+  duplicado**, com o link para o cadastro parecido. Se for a mesma pessoa, corrija
+  o CPF do cadastro existente e importe de novo. Se forem pessoas diferentes,
+  importe marcando **Criar mesmo assim os possíveis duplicados**.
 </Aviso>
 
 <Print src="filiados/importar.png" alt="Tela de importação de filiados com o select de fonte pagadora, o botão de baixar o modelo e o envio da planilha CSV." legenda="Importar filiados: a fonte pagadora e a planilha em CSV." />

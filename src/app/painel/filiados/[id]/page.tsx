@@ -62,6 +62,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { ROTULO_ORIGEM_DESCADASTRO, type OrigemDescadastro } from "@/lib/db/comunicacao-descadastro"
 
 import { alterarComunicadosFichaAction } from "./comunicados-actions"
+import { SemVinculoAberto } from "./sem-vinculo"
 import { DadosBancariosFiliado } from "./dados-bancarios"
 import { ContasOutrosCadastros } from "@/components/contas-outros-cadastros"
 import { PedirDadosBancarios } from "@/components/pedir-dados-bancarios"
@@ -147,7 +148,7 @@ export default async function FiliadoPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ salvo?: string; etapa?: string; mesclado?: string; vinculos?: string; naoUnidos?: string; pendentes?: string; visualizar?: string }>
+  searchParams: Promise<{ salvo?: string; etapa?: string; mesclado?: string; vinculos?: string; naoUnidos?: string; pendentes?: string; visualizar?: string; semVinculo?: string; ultimoVinculo?: string }>
 }) {
   const sessao = await requirePermissao("filiacao_filiados", [
     "filiacao_gestao",
@@ -159,7 +160,7 @@ export default async function FiliadoPage({
   const podeLgpd = podeAcessar(sessao.permissoes, "filiacao_lgpd", ["configuracoes"])
 
   const { id } = await params
-  const { salvo, etapa, mesclado, vinculos: vinculosUnificados, naoUnidos, pendentes, visualizar } = await searchParams
+  const { salvo, etapa, mesclado, vinculos: vinculosUnificados, naoUnidos, pendentes, visualizar, semVinculo, ultimoVinculo } = await searchParams
   const [perfil, prontuario, matriculasAnteriores] = await Promise.all([
     buscarPerfilFiliado(id),
     listarProntuario(id, 5),
@@ -225,6 +226,22 @@ export default async function FiliadoPage({
   })
   const proximaEtapa = proximaCondicao(condicaoAtual)
 
+  // Ativo com todos os vínculos encerrados e contribuição por desconto (item
+  // 20): o cartão pede a decisão. Quem paga por Pix ou boleto não depende de
+  // vínculo aberto.
+  const formaAtual = formaRecebimento(f.forma_recebimento)
+  const semVinculoAberto =
+    podeEditar &&
+    condicaoAtual === "Ativo" &&
+    f.filiacao_excluida !== true &&
+    vinculos.length > 0 &&
+    !filiacaoAberta &&
+    formaAtual !== "pix" &&
+    formaAtual !== "boleto"
+  const ultimoEncerrado = [...vinculos].sort((a, b) =>
+    String(b.data_desfiliacao ?? b.filiacao_data_saida ?? "").localeCompare(String(a.data_desfiliacao ?? a.filiacao_data_saida ?? ""))
+  )[0]
+
   return (
     <>
       <div>
@@ -281,8 +298,42 @@ export default async function FiliadoPage({
         )}
         {salvo === "1" && (
           <Alert className="mb-4 border-success/40 text-success-fg">
-            <AlertDescription>Cadastro atualizado com sucesso.</AlertDescription>
+            <AlertDescription>
+              {ultimoVinculo === "1" && semVinculoAberto
+                ? "Vínculo salvo. Era o último vínculo em aberto — decida abaixo o que acontece com a filiação."
+                : "Cadastro atualizado com sucesso."}
+            </AlertDescription>
           </Alert>
+        )}
+        {semVinculo && (
+          <Alert
+            variant={semVinculo === "erro" ? "destructive" : undefined}
+            className={semVinculo === "erro" ? "mb-4" : "mb-4 border-success/40 text-success-fg"}
+          >
+            <AlertDescription>
+              {semVinculo === "inativo"
+                ? "Desfiliação concluída: o cadastro está Inativo. Ficou no prontuário."
+                : semVinculo === "desfiliacao"
+                  ? "Desfiliação iniciada: informe a empresa e avance a etapa no Acompanhamento."
+                  : semVinculo === "continua"
+                    ? "Registrado: continua filiado, pagando direto. Ficou no prontuário."
+                    : "Não foi possível gravar. Tente de novo."}
+            </AlertDescription>
+          </Alert>
+        )}
+        {semVinculoAberto && (
+          <SemVinculoAberto
+            filiadoId={String(f.id)}
+            ultimo={
+              ultimoEncerrado
+                ? {
+                    fonte: ultimoEncerrado.fontePagadora ?? null,
+                    saida: (ultimoEncerrado.data_desfiliacao ?? ultimoEncerrado.filiacao_data_saida ?? null) as string | null,
+                    motivo: (ultimoEncerrado.desfiliacao_motivo ?? null) as string | null,
+                  }
+                : null
+            }
+          />
         )}
         {mesclado && (
           <Alert className="mb-4 border-success/40 text-success-fg">

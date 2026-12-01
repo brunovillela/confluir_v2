@@ -50,6 +50,8 @@ export const NOVIDADES: Novidade[] = [
       "Portal do associado: quem está com a filiação, a filiação coletiva ou a desfiliação em andamento agora entra com o CPF e vê uma página de acompanhamento, com a etapa em que está, o que falta e um espaço para falar com a entidade (chega no Atendimento). O portal completo abre quando a filiação fica ativa.",
       "Filiados → Fichas de filiação: a ficha aprovada com empresa agora entra em Filiação não informada à fonte e segue as etapas com a empresa até ficar Ativa, quando sai o e-mail de boas-vindas. O e-mail da aprovação foi refeito: sai em nome da entidade, diz o que vem a seguir e leva ao portal; se não sair, a tela avisa.",
       "Filiação coletiva: ao aplicar o processo, cada pessoa recebe por e-mail o prazo e o link para desistir, e a tela do processo mostra para quantos saiu, com o botão Enviar aos que faltam. Quem desiste recebe o comprovante com protocolo, e a equipe de filiação é avisada no sino.",
+      "Filiados → Nova filiação em massa: a planilha agora acha o CPF já cadastrado em qualquer grafia, não pendura vínculo em cadastro excluído (o unido a outro leva o vínculo ao que ficou) e segura como possível duplicado o CPF novo com o nome e o nascimento de outro cadastro, com o link para conferir. Para criar mesmo assim, marque a opção na tela.",
+      "Filiados → ficha do filiado: quem está Ativo com desconto em folha e todos os vínculos encerrados ganha o cartão Ativo sem nenhum vínculo em aberto, com três saídas: concluir a desfiliação, iniciar a desfiliação para avisar a empresa ou registrar que continua filiado pagando por Pix ou boleto. O cartão aparece logo depois de fechar o último vínculo.",
     ],
   },
   {

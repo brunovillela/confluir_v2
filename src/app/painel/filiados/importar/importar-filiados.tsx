@@ -1,10 +1,12 @@
 "use client"
 
 import { useActionState } from "react"
+import Link from "next/link"
 import { Download, FileUp, Loader2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
@@ -49,12 +51,23 @@ export function ImportarFiliados({ fontes }: { fontes: OpcaoFonte[] }) {
             className="max-w-md"
           />
           <p className="text-muted-foreground text-xs">
-            Colunas obrigatórias: nome_completo e cpf. CPF já cadastrado ganha um
-            vínculo com a fonte escolhida (nada do cadastro é sobrescrito); CPF
-            novo cria o filiado com condição “Ativo” (ou a da coluna “condicao”).
+            Colunas obrigatórias: nome_completo e cpf. CPF já cadastrado (em qualquer
+            grafia) ganha um vínculo com a fonte escolhida (nada do cadastro é
+            sobrescrito; cadastro unido a outro leva o vínculo ao que ficou); CPF novo
+            cria o filiado com condição “Ativo” (ou a da coluna “condicao”). CPF novo
+            com o nome e o nascimento de outro cadastro fica de fora para conferir.
             Limite de 10.000 linhas.
           </p>
         </div>
+        <label className="flex max-w-md items-start gap-2 text-sm">
+          <Checkbox name="criar_duplicados" className="mt-0.5" />
+          <span>
+            Criar mesmo assim os possíveis duplicados{" "}
+            <span className="text-muted-foreground">
+              (use depois de conferir que são pessoas diferentes)
+            </span>
+          </span>
+        </label>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" disabled={pendente}>
             {pendente ? <Loader2 className="animate-spin" /> : <FileUp />}
@@ -118,6 +131,44 @@ export function ImportarFiliados({ fontes }: { fontes: OpcaoFonte[] }) {
               </span>
             </li>
           </ul>
+          {r.pelaMesclagem > 0 && (
+            <p className="text-muted-foreground text-xs">
+              {r.pelaMesclagem.toLocaleString("pt-BR")} CPF(s) estavam num cadastro unido a outro: o
+              vínculo foi para o cadastro que ficou.
+            </p>
+          )}
+          {r.possiveisDuplicados.length > 0 && (
+            <div className="grid gap-1 border-t pt-3">
+              <p className="text-sm font-medium">
+                {r.possiveisDuplicados.length.toLocaleString("pt-BR")} possível(is) duplicado(s) — não
+                criados
+              </p>
+              <p className="text-muted-foreground text-xs">
+                O CPF é novo, mas o nome bate com outro cadastro (com o mesmo nascimento, ou um
+                cadastro sem CPF). Se for a mesma pessoa, corrija o CPF do cadastro existente e
+                importe de novo; se forem pessoas diferentes, importe marcando “Criar mesmo assim”.
+              </p>
+              <ul className="grid max-h-64 gap-1 overflow-y-auto text-xs">
+                {r.possiveisDuplicados.slice(0, 100).map((d) => (
+                  <li key={d.linha}>
+                    <span className="tabular-nums">linha {d.linha}</span> · {d.nome} ({d.cpf}) →{" "}
+                    {d.cadastros.map((c, i) => (
+                      <span key={c.id}>
+                        {i > 0 && ", "}
+                        <Link href={`/painel/filiados/${c.id}`} className="text-primary hover:underline" target="_blank">
+                          {c.nome ?? "(sem nome)"}
+                        </Link>
+                        <span className="text-muted-foreground">
+                          {" "}
+                          (CPF {c.cpf || "—"}, matrícula {c.matricula || "—"}, {c.condicao ?? "sem condição"})
+                        </span>
+                      </span>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {r.erros.length > 0 && (
             <div className="grid gap-1 border-t pt-3">
               <p className="text-muted-foreground text-xs font-medium">

@@ -1,4 +1,6 @@
 import "server-only"
+import { chaveNome } from "@/lib/casamento"
+import { cpfConfiavel, grafiasDoCpf, validarCpf } from "@/lib/cpf"
 import { esquemaAusente, lerEmLotes, lerEmLotesPorIds } from "@/lib/db/comum"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -358,6 +360,19 @@ export type ResultadoImportacao = {
   vinculados: number
   ignorados: number
   erros: { linha: number; motivo: string }[]
+  /**
+   * CPF novo, mas o nome (e o nascimento, quando os dois têm) bate com outro
+   * cadastro — possivelmente a mesma pessoa com o CPF errado ou sem CPF.
+   * Não foram criados; com "criar mesmo assim", são (item 13 da revisão).
+   */
+  possiveisDuplicados: {
+    linha: number
+    nome: string
+    cpf: string
+    cadastros: { id: string; nome: string | null; cpf: string | null; matricula: string | null; condicao: string | null }[]
+  }[]
+  /** CPFs que casaram com um cadastro unido a outro: o vínculo foi para o que ficou. */
+  pelaMesclagem: number
 }
 
 /**
@@ -370,7 +385,8 @@ export type ResultadoImportacao = {
 export async function importarFiliadosDaFonte(
   fonteId: string,
   linhas: LinhaImportacao[],
-  errosPrevios: { linha: number; motivo: string }[]
+  errosPrevios: { linha: number; motivo: string }[],
+  opcoes: { criarPossiveisDuplicados?: boolean } = {}
 ): Promise<ResultadoImportacao> {
   const admin = await createAdminClient()
   const empId = await tenantAtual()
@@ -392,18 +408,69 @@ export async function importarFiliadosDaFonte(
     validas.push(l)
   }
 
-  // Registros já existentes por CPF
-  const existentesPorCpf = new Map<string, string>()
-  const cpfs = validas.map((l) => l.cpf)
-  for (let de = 0; de < cpfs.length; de += 200) {
+  // Registros já existentes por CPF (revisão da Filiação, item 13): em
+  // QUALQUER grafia do CPF (com máscara, sem o zero à esquerda), como o resto
+  // do sistema; cadastro excluído não recebe vínculo — o unido a outro numa
+  // mesclagem leva ao que ficou; havendo mais de um vivo, o Ativo, senão o
+  // mais recente.
+  type Achado = {
+    id: string
+    cpf: string | null
+    filiacao_condicao: string | null
+    filiacao_excluida: boolean | null
+    mesclado_em_id: string | null
+    created_at: string | null
+  }
+  const chaveCpf = (c: string | null | undefined) => cpfConfiavel(c ?? "") ?? (c ?? "").replace(/\D/g, "")
+  const achadosPorCpf = new Map<string, Achado[]>()
+  const grafias = [...new Set(validas.flatMap((l) => grafiasDoCpf(l.cpf)))]
+  for (let de = 0; de < grafias.length; de += 300) {
     const { data, error } = await admin
       .from("filiacoes")
-      .select("id, cpf")
-      .eq("emp_proprietaria_id", await tenantAtual())
-      .in("cpf", cpfs.slice(de, de + 200))
+      .select("id, cpf, filiacao_condicao, filiacao_excluida, mesclado_em_id, created_at")
+      .eq("emp_proprietaria_id", empId)
+      .in("cpf", grafias.slice(de, de + 300))
     if (error) throw new Error(`Falha ao conferir CPFs: ${error.message}`)
-    for (const f of data ?? []) {
-      if (f.cpf && !existentesPorCpf.has(f.cpf)) existentesPorCpf.set(f.cpf, f.id)
+    for (const f of (data ?? []) as Achado[]) {
+      const k = chaveCpf(f.cpf)
+      achadosPorCpf.set(k, [...(achadosPorCpf.get(k) ?? []), f])
+    }
+  }
+  // Destino de mesclagem dos excluídos (um salto; a mesclagem aponta o que ficou).
+  const destinos = [
+    ...new Set(
+      [...achadosPorCpf.values()].flat().filter((f) => f.filiacao_excluida && f.mesclado_em_id).map((f) => f.mesclado_em_id!)
+    ),
+  ]
+  const vivoPorId = new Map<string, string>()
+  for (let de = 0; de < destinos.length; de += 200) {
+    const { data } = await admin
+      .from("filiacoes")
+      .select("id")
+      .eq("emp_proprietaria_id", empId)
+      .in("id", destinos.slice(de, de + 200))
+      .not("filiacao_excluida", "is", true)
+    for (const f of data ?? []) vivoPorId.set(String(f.id), String(f.id))
+  }
+  const existentesPorCpf = new Map<string, string>()
+  let pelaMesclagem = 0
+  for (const l of validas) {
+    const achados = achadosPorCpf.get(chaveCpf(l.cpf)) ?? []
+    const vivos = achados
+      .filter((f) => !f.filiacao_excluida)
+      .sort(
+        (a, b) =>
+          Number(b.filiacao_condicao === "Ativo") - Number(a.filiacao_condicao === "Ativo") ||
+          String(b.created_at ?? "").localeCompare(String(a.created_at ?? ""))
+      )
+    if (vivos[0]) {
+      existentesPorCpf.set(l.cpf, vivos[0].id)
+      continue
+    }
+    const destino = achados.map((f) => (f.mesclado_em_id ? vivoPorId.get(f.mesclado_em_id) : undefined)).find(Boolean)
+    if (destino) {
+      existentesPorCpf.set(l.cpf, destino)
+      pelaMesclagem++
     }
   }
 
@@ -422,9 +489,54 @@ export async function importarFiliadosDaFonte(
     for (const v of data ?? []) jaVinculados.add(v.filiado_id)
   }
 
+  // CPF novo cujo NOME bate com outro cadastro vivo — com o mesmo nascimento
+  // (quando os dois têm) ou com um cadastro sem CPF válido: possivelmente a
+  // mesma pessoa. Não cria; a tela lista para conferir (ou criar mesmo assim).
+  const semCadastro = validas.filter((l) => !existentesPorCpf.has(l.cpf))
+  const possiveisDuplicados: ResultadoImportacao["possiveisDuplicados"] = []
+  const segurar = new Set<number>()
+  if (semCadastro.length > 0 && !opcoes.criarPossiveisDuplicados) {
+    type Vivo = { id: string; nome_completo: string | null; cpf: string | null; nascimento_data: string | null; matricula_sindical: string | null; filiacao_condicao: string | null }
+    const todos = await lerEmLotes<Vivo>((de, ate) =>
+      admin
+        .from("filiacoes")
+        .select("id, nome_completo, cpf, nascimento_data, matricula_sindical, filiacao_condicao")
+        .eq("emp_proprietaria_id", empId)
+        .not("filiacao_excluida", "is", true)
+        .order("id")
+        .range(de, ate)
+    )
+    const porNome = new Map<string, Vivo[]>()
+    for (const f of todos) {
+      const k = chaveNome(f.nome_completo)
+      if (k.includes(" ")) porNome.set(k, [...(porNome.get(k) ?? []), f])
+    }
+    for (const l of semCadastro) {
+      const candidatos = (porNome.get(chaveNome(l.nome_completo)) ?? []).filter((f) => {
+        const cpfDele = (f.cpf ?? "").replace(/\D/g, "")
+        if (!cpfDele || !validarCpf(cpfDele)) return true
+        return Boolean(l.nascimento_data && f.nascimento_data && f.nascimento_data.slice(0, 10) === l.nascimento_data)
+      })
+      if (candidatos.length === 0) continue
+      segurar.add(l.linha)
+      possiveisDuplicados.push({
+        linha: l.linha,
+        nome: l.nome_completo,
+        cpf: l.cpf,
+        cadastros: candidatos.slice(0, 3).map((f) => ({
+          id: f.id,
+          nome: f.nome_completo,
+          cpf: f.cpf,
+          matricula: f.matricula_sindical,
+          condicao: f.filiacao_condicao,
+        })),
+      })
+    }
+  }
+
   // Matrícula sindical dos registros novos: a da planilha, se ninguém usa;
   // em branco, a próxima livre. Repetida (no banco ou na planilha) é erro da linha.
-  const novasBrutas = validas.filter((l) => !existentesPorCpf.has(l.cpf))
+  const novasBrutas = semCadastro.filter((l) => !segurar.has(l.linha))
   const usadas = novasBrutas.length ? await matriculasEmUso() : new Set<string>()
   // As menores livres, uma por cadastro novo (a numeração é sequencial).
   const livres = novasBrutas.length ? await matriculasLivres(novasBrutas.length + 50) : []
@@ -487,6 +599,8 @@ export async function importarFiliadosDaFonte(
   const paraVincular: LinhaImportacao[] = []
   for (const l of validas) {
     const existenteId = existentesPorCpf.get(l.cpf)
+    // Linha segurada (possível duplicado) ou que falhou na matrícula: sem cadastro, sem vínculo.
+    if (!existenteId && !idPorCpf.has(l.cpf)) continue
     if (existenteId && jaVinculados.has(existenteId)) {
       ignorados++
       continue
@@ -520,6 +634,8 @@ export async function importarFiliadosDaFonte(
     vinculados,
     ignorados,
     erros: erros.sort((a, b) => a.linha - b.linha),
+    possiveisDuplicados,
+    pelaMesclagem,
   }
 }
 

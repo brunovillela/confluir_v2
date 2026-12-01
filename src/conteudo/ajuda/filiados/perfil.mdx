@@ -208,12 +208,20 @@ aberto não tem motivo. Para vários de uma vez, use o registro em lote em
   <em>naquela fonte pagadora</em>.
 </Aviso>
 
-<Aviso tipo="atencao" titulo="A data de desfiliação no vínculo não desfilia a pessoa">
-  Preencher **Desfiliação** e o motivo no vínculo só registra a saída daquela
-  fonte. A condição do cadastro continua a mesma (por exemplo, *Ativo*), com
-  acesso ao portal, direito a voto e cobrança. Para desfiliar, mude também a
-  condição do cadastro: **Avançar etapa** na desfiliação em andamento ou a
-  remessa da fonte.
+<Aviso tipo="atencao" titulo="A data de desfiliação no vínculo não desfilia a pessoa sozinha">
+  Preencher **Desfiliação** e o motivo no vínculo registra a saída daquela fonte;
+  a condição do cadastro não muda por si. Quando era o **último vínculo em
+  aberto** e o cadastro está Ativo com desconto em folha, a ficha mostra o cartão
+  **Ativo sem nenhum vínculo em aberto** — logo depois de salvar e enquanto a
+  situação durar — com três saídas:
+  - **Concluir a desfiliação**: a saída já está acertada; fica Inativo na data da
+    última saída.
+  - **Iniciar a desfiliação**: a empresa ainda precisa ser avisada; entra em
+    Desfiliação não informada à fonte.
+  - **Continua filiado sem empresa** (aposentado, por exemplo): a forma de
+    recebimento passa a Pix ou boleto, e o cartão some.
+
+  A escolha fica no prontuário. Quem paga por Pix ou boleto não recebe o cartão.
 </Aviso>
 
 ### O que o vínculo precisa ter

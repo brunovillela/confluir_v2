@@ -184,7 +184,9 @@ export async function importarFiliadosCsv(
   }
 
   try {
-    const resultado = await importarFiliadosDaFonte(fonteId, linhas, erros)
+    const resultado = await importarFiliadosDaFonte(fonteId, linhas, erros, {
+      criarPossiveisDuplicados: formData.get("criar_duplicados") === "on",
+    })
     revalidatePath(`/painel/representacao/empregadores/${fonteId}`)
     revalidatePath("/painel/filiados/lista")
     revalidatePath("/painel/filiados")
