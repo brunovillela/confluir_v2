@@ -4,16 +4,15 @@ import { tenantAtual } from "@/lib/tenant"
 
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
-import { invalidarCacheCadastrosPendentes } from "@/lib/db/filiacao-cadastros-pendentes"
 import {
   atribuirMatriculaSindical,
   conferirIdentidade,
   type CadastroParecido,
 } from "@/lib/db/filiacao-identidade"
-import { invalidarCacheFontes } from "@/lib/db/fontes"
 import { regrasFiliacao } from "@/lib/db/organizacao"
 import { carimbosAoCriar, FILIACAO_CONDICOES, formaRecebimento } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -146,8 +145,7 @@ export async function registrarFiliacao(
     }
   }
 
-  invalidarCacheFontes()
-  invalidarCacheCadastrosPendentes()
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados")
   revalidatePath("/painel/filiados/lista")
   redirect(`/painel/filiados/${criada.id}?salvo=1`)

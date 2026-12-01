@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { getSessaoPainel } from "@/lib/auth"
@@ -35,6 +36,7 @@ export async function desistirFiliacaoColetiva(
   const { erro } = await registrarDesistenciaColetiva(filiado.filiacaoId, "portal")
   if (erro) return { erro }
 
+  invalidarCachesDaFiliacao()
   revalidatePath("/portal/desfiliacao")
   revalidatePath("/portal/cadastro")
   revalidatePath("/painel/filiados/coletivas")

@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 
 import { requirePermissao } from "@/lib/auth"
 import { limparCpf, validarCpf } from "@/lib/cpf"
@@ -187,6 +188,7 @@ export async function importarFiliadosCsv(
     const resultado = await importarFiliadosDaFonte(fonteId, linhas, erros, {
       criarPossiveisDuplicados: formData.get("criar_duplicados") === "on",
     })
+    invalidarCachesDaFiliacao()
     revalidatePath(`/painel/representacao/empregadores/${fonteId}`)
     revalidatePath("/painel/filiados/lista")
     revalidatePath("/painel/filiados")

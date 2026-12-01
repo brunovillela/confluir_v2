@@ -383,7 +383,19 @@ export { dataBr }
 
 // ── Exclusões não cumpridas (aviso do painel e do quadro) ───────────────────
 
-export type ExclusaoNaoCumprida = { empresaId: string; empresa: string; nome: string; desde: number; ultima: number }
+export type ExclusaoNaoCumprida = {
+  empresaId: string
+  empresa: string
+  nome: string
+  /** Cadastro da pessoa (para gerar o reembolso). */
+  filiadoId: string
+  desde: number
+  ultima: number
+  /** Competências descontadas DEPOIS do mês do envio, com o valor de cada (item 12). */
+  indevidos: { competencia: number; valor: number }[]
+  /** Soma do que foi descontado depois da exclusão comunicada: a devolver. */
+  valorIndevido: number
+}
 
 const cacheExclusoes = new Map<string, { expira: number; valor: ExclusaoNaoCumprida[] }>()
 
@@ -442,12 +454,12 @@ export async function exclusoesNaoCumpridas(): Promise<ExclusaoNaoCumprida[]> {
     if (r.ordem > (ultimaDa.get(u) ?? 0)) ultimaDa.set(u, r.ordem)
   }
   const remessas = new Map((await listarRemessas()).map((r) => [r.id, r]))
-  const linhas = await lerEmLotesPorIds<{ id: string; filiado_id: string; remessa_id: string; fonte_pg_id: string | null }>(
+  const linhas = await lerEmLotesPorIds<{ id: string; filiado_id: string; remessa_id: string; fonte_pg_id: string | null; valor: number | null }>(
     filiados,
     (fatia, a, b) =>
       admin
         .from("filiacao_recebe")
-        .select("id, filiado_id, remessa_id, fonte_pg_id")
+        .select("id, filiado_id, remessa_id, fonte_pg_id, valor")
         .eq("emp_proprietaria_id", emp)
         .in("filiado_id", fatia)
         .order("filiado_id")
@@ -455,11 +467,15 @@ export async function exclusoesNaoCumpridas(): Promise<ExclusaoNaoCumprida[]> {
         .range(a, b)
   )
   const descontos = new Map<string, number[]>()
+  const valores = new Map<string, Map<number, number>>()
   for (const l of linhas) {
     const r = remessas.get(l.remessa_id)
     if (!r?.ordem || (r.tipo ?? "Associativa") !== "Associativa" || !l.fonte_pg_id) continue
     const chave = `${unidadeDaFonte.get(l.fonte_pg_id) ?? l.fonte_pg_id}|${l.filiado_id}`
     descontos.set(chave, [...(descontos.get(chave) ?? []), r.ordem])
+    const porMes = valores.get(chave) ?? new Map<number, number>()
+    porMes.set(r.ordem, (porMes.get(r.ordem) ?? 0) + Number(l.valor ?? 0))
+    valores.set(chave, porMes)
   }
   const cab = new Map(cabs.map((x) => [x.id, x]))
   const saida: ExclusaoNaoCumprida[] = []
@@ -470,7 +486,22 @@ export async function exclusoesNaoCumpridas(): Promise<ExclusaoNaoCumprida[]> {
     const ultima = ultimaDa.get(cabeca.empresa_id) ?? 0
     const r = conferirComunicado("exclusao", descontos.get(`${cabeca.empresa_id}|${i.filiado_id}`) ?? [], ultima, mesEnvio)
     if (r && !r.ok) {
-      saida.push({ empresaId: cabeca.empresa_id, empresa: nomeUnidade.get(cabeca.empresa_id) ?? "(empresa)", nome: i.nome ?? "(sem nome)", desde: mesEnvio, ultima })
+      // A exclusão vale a partir da relação do mês seguinte ao envio: o que
+      // veio descontado depois disso é dinheiro de quem saiu — a devolver.
+      const indevidos = [...(valores.get(`${cabeca.empresa_id}|${i.filiado_id}`) ?? new Map<number, number>()).entries()]
+        .filter(([c, v]) => c > mesEnvio && v > 0)
+        .sort((a, b) => a[0] - b[0])
+        .map(([competencia, valor]) => ({ competencia, valor: Math.round(valor * 100) / 100 }))
+      saida.push({
+        empresaId: cabeca.empresa_id,
+        empresa: nomeUnidade.get(cabeca.empresa_id) ?? "(empresa)",
+        nome: i.nome ?? "(sem nome)",
+        filiadoId: i.filiado_id,
+        desde: mesEnvio,
+        ultima,
+        indevidos,
+        valorIndevido: Math.round(indevidos.reduce((s, x) => s + x.valor, 0) * 100) / 100,
+      })
     }
   }
   cacheExclusoes.set(emp, { expira: Date.now() + 10 * 60_000, valor: saida })

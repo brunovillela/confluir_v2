@@ -356,6 +356,56 @@ async function filtrarPorFonteEmMemoria(
   return linhas
 }
 
+/**
+ * Lotação de cada linha pelo vínculo atual (revisão da Filiação, item 19): a
+ * coluna `filiacao_lotacao` vinha do sistema antigo e nada mais a grava, então
+ * todo filiado novo aparecia com "—" na lista, na exportação e na API. Vale o
+ * vínculo aberto mais recente; sem aberto, o último vínculo; sem vínculo com
+ * lotação, o campo antigo.
+ */
+async function comLotacaoAtual(linhas: FiliadoLinha[]): Promise<FiliadoLinha[]> {
+  if (linhas.length === 0) return linhas
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  type V = {
+    filiado_id: string
+    lotacao: string | null
+    fonte_pg_lotacao: string | null
+    data_filiacao: string | null
+    data_desfiliacao: string | null
+    filiacao_data_saida: string | null
+  }
+  const COLUNAS = "filiado_id, lotacao, fonte_pg_lotacao, data_filiacao, data_desfiliacao, filiacao_data_saida"
+  let vinculos: V[] = []
+  if (linhas.length > 1000) {
+    // Exportação grande: todos os vínculos da entidade, em lotes.
+    vinculos = await lerLotes<V>((de, ate) =>
+      admin.from("filiacao_vinculos").select(COLUNAS).eq("emp_proprietaria_id", emp).order("id", { ascending: true }).range(de, ate)
+    )
+  } else {
+    const ids = linhas.map((l) => String(l.id))
+    for (let i = 0; i < ids.length; i += 200) {
+      const { data } = await admin
+        .from("filiacao_vinculos")
+        .select(COLUNAS)
+        .eq("emp_proprietaria_id", emp)
+        .in("filiado_id", ids.slice(i, i + 200))
+      vinculos.push(...((data ?? []) as V[]))
+    }
+  }
+  const melhor = new Map<string, { aberto: boolean; data: string; lotacao: string }>()
+  for (const v of vinculos) {
+    const lotacao = (v.lotacao ?? v.fonte_pg_lotacao ?? "").trim()
+    if (!lotacao) continue
+    const candidato = { aberto: !v.data_desfiliacao && !v.filiacao_data_saida, data: String(v.data_filiacao ?? ""), lotacao }
+    const atual = melhor.get(v.filiado_id)
+    if (!atual || (candidato.aberto && !atual.aberto) || (candidato.aberto === atual.aberto && candidato.data > atual.data)) {
+      melhor.set(v.filiado_id, candidato)
+    }
+  }
+  return linhas.map((l) => ({ ...l, filiacao_lotacao: melhor.get(String(l.id))?.lotacao ?? l.filiacao_lotacao }))
+}
+
 export async function listarFiliados(
   filtros: FiltrosFiliados
 ): Promise<ListaFiliados> {
@@ -365,7 +415,7 @@ export async function listarFiliados(
     const linhas = await filtrarPorFonteEmMemoria(filtros)
     const de = (pagina - 1) * FILIADOS_POR_PAGINA
     return {
-      linhas: linhas.slice(de, de + FILIADOS_POR_PAGINA),
+      linhas: await comLotacaoAtual(linhas.slice(de, de + FILIADOS_POR_PAGINA)),
       total: linhas.length,
       pagina,
       totalPaginas: Math.max(1, Math.ceil(linhas.length / FILIADOS_POR_PAGINA)),
@@ -394,7 +444,7 @@ export async function listarFiliados(
 
   const total = count ?? 0
   return {
-    linhas: (data ?? []) as unknown as FiliadoLinha[],
+    linhas: await comLotacaoAtual((data ?? []) as unknown as FiliadoLinha[]),
     total,
     pagina,
     totalPaginas: Math.max(1, Math.ceil(total / FILIADOS_POR_PAGINA)),
@@ -405,7 +455,7 @@ export async function listarFiliados(
 export async function listarFiliadosParaExportar(
   filtros: FiltrosFiliados
 ): Promise<FiliadoLinha[]> {
-  if (filtros.fonte || filtros.fontes?.length) return filtrarPorFonteEmMemoria(filtros)
+  if (filtros.fonte || filtros.fontes?.length) return comLotacaoAtual(await filtrarPorFonteEmMemoria(filtros))
 
   const admin = await createAdminClient()
   const linhas: FiliadoLinha[] = []
@@ -424,7 +474,7 @@ export async function listarFiliadosParaExportar(
     linhas.push(...((data ?? []) as unknown as FiliadoLinha[]))
     if (!data || data.length < LOTE) break
   }
-  return linhas
+  return comLotacaoAtual(linhas)
 }
 
 export type SugestaoFiliado = {

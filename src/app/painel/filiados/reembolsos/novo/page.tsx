@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react"
 import type { SugestaoFiliado } from "@/components/filiado-picker"
 import { Button } from "@/components/ui/button"
 import { requirePermissao } from "@/lib/auth"
+import { ehTipoReembolso } from "@/lib/reembolsos-tipos"
 import { listarProjetos } from "@/lib/db/projetos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -18,10 +19,18 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export default async function NovoReembolsoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filiado?: string }>
+  searchParams: Promise<{ filiado?: string; tipo?: string; valor?: string; justificativa?: string }>
 }) {
   await requirePermissao("filiacao_reembolsos", ["filiacao_gestao"])
-  const { filiado } = await searchParams
+  const { filiado, tipo, valor, justificativa } = await searchParams
+  // Pré-preenchimento vindo de outra tela (ex.: descontos depois da exclusão,
+  // no Controle de envio). Tudo segue editável no formulário.
+  const valorInicial = valor && /^\d+(\.\d{1,2})?$/.test(valor) ? Number(valor) : null
+  const preenchido = {
+    tipo: ehTipoReembolso(tipo) ? tipo : null,
+    valor: valorInicial,
+    justificativa: justificativa ? justificativa.slice(0, 1000) : null,
+  }
 
   const [projetos, inicial] = await Promise.all([
     listarProjetos({ situacao: "andamento" }),
@@ -50,6 +59,7 @@ export default async function NovoReembolsoPage({
           .map((p) => ({ id: p.id, titulo: p.titulo ?? "(sem título)" }))
           .sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"))}
         filiadoInicial={inicial}
+        preenchido={preenchido}
         voltarPara={voltar}
       />
     </>

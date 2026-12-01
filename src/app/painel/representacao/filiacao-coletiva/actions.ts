@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { requirePermissao, requireSessaoPainel } from "@/lib/auth"
@@ -94,6 +95,7 @@ export async function aplicarProcessoAction(
   // Cada pessoa em processo recebe o link e o prazo de desistência (item 28),
   // depois da resposta: o lote pode ter centenas.
   depoisDaResposta(() => enviarAvisosDeDesistencia(id).then(() => undefined))
+  invalidarCachesDaFiliacao()
   revalidatePath(`/painel/representacao/filiacao-coletiva/${id}`)
   revalidatePath("/painel/filiados/coletivas")
   return {
@@ -156,6 +158,7 @@ export async function reverterProcessoAction(
 
   const { erro, revertidos } = await reverterProcesso(id, sessao.usuario.id)
   if (erro) return { erro }
+  invalidarCachesDaFiliacao()
   revalidatePath(`/painel/representacao/filiacao-coletiva/${id}`)
   revalidatePath("/painel/filiados/coletivas")
   return { ok: `Processo revertido: ${revertidos ?? 0} registro(s) desfeito(s).` }
@@ -196,6 +199,7 @@ export async function maturarAgoraAction(
 ): Promise<EstadoForm> {
   await exigir()
   const { avancados, ativados } = await maturarFiliacoesColetivas()
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados/coletivas")
   revalidatePath("/painel/representacao/filiacao-coletiva")
   if (avancados === 0 && ativados === 0) {

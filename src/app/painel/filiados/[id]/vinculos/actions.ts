@@ -3,6 +3,7 @@
 import { tenantAtual } from "@/lib/tenant"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
@@ -14,8 +15,6 @@ import {
   removerDocumentoDoVinculo,
   type TipoDocumento,
 } from "@/lib/db/filiacao-documentos"
-import { invalidarCacheAtivos } from "@/lib/db/filiacao-ativos"
-import { invalidarCacheCadastrosPendentes } from "@/lib/db/filiacao-cadastros-pendentes"
 import { MOTIVOS_DESFILIACAO, rotuloMotivoDesfiliacao } from "@/lib/churn-constantes"
 import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { formatarData } from "@/lib/formato"
@@ -204,6 +203,7 @@ export async function criarVinculo(
   })
 
   if (dados.desfiliacao_motivo) invalidarCacheChurn()
+  invalidarCachesDaFiliacao()
   revalidatePath(`/painel/filiados/${filiadoId}`)
   redirect(`/painel/filiados/${filiadoId}?salvo=1`)
 }
@@ -273,7 +273,7 @@ export async function atualizarVinculo(
     }
   }
 
-  invalidarCacheChurn()
+  invalidarCachesDaFiliacao()
   revalidatePath(`/painel/filiados/${filiadoId}`)
   // Fechou o último vínculo em aberto (item 20): a ficha pede a decisão.
   if (dados.data_desfiliacao && !(antes as unknown as Record<string, unknown> | null)?.data_desfiliacao) {
@@ -326,6 +326,7 @@ export async function excluirVinculo(
     .select(`${SELECT_VINCULO}, ficha_filiacao, carta_desfiliacao`)
     .eq("id", vinculoId)
     .eq("emp_proprietaria_id", emp)
+    .eq("filiado_id", filiadoId)
     .maybeSingle()
 
   const { error } = await admin
@@ -333,6 +334,7 @@ export async function excluirVinculo(
     .delete()
     .eq("id", vinculoId)
     .eq("emp_proprietaria_id", emp)
+    .eq("filiado_id", filiadoId)
   if (error) {
     return {
       erro: "Não foi possível excluir este vínculo — há registros ligados a ele.",
@@ -362,8 +364,7 @@ export async function excluirVinculo(
 
   // A lista de fichas pendentes deriva dos vínculos; sem isto ela mostraria
   // por até 10 minutos alguém que não existe mais.
-  invalidarCacheCadastrosPendentes()
-  invalidarCacheAtivos()
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados/cadastros-pendentes")
   revalidatePath(`/painel/filiados/${filiadoId}`)
   redirect(`/painel/filiados/${filiadoId}?salvo=1`)
@@ -394,8 +395,7 @@ export async function enviarDocumentoAction(
   if (erro) return { erro }
   await anotarDocumento(filiadoId, vinculoId, tipo, "anexada", sessao.usuario.id as string)
 
-  invalidarCacheCadastrosPendentes()
-  invalidarCacheAtivos()
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados/cadastros-pendentes")
   revalidatePath(`/painel/filiados/${filiadoId}`)
   revalidatePath(`/painel/filiados/${filiadoId}/vinculos/${vinculoId}`)
@@ -423,8 +423,7 @@ export async function removerDocumentoAction(
   if (erro) return { erro }
   await anotarDocumento(filiadoId, vinculoId, tipo, "removida", sessao.usuario.id as string)
 
-  invalidarCacheCadastrosPendentes()
-  invalidarCacheAtivos()
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados/cadastros-pendentes")
   revalidatePath(`/painel/filiados/${filiadoId}`)
   revalidatePath(`/painel/filiados/${filiadoId}/vinculos/${vinculoId}`)

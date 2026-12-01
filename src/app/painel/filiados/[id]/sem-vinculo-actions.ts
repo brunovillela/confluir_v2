@@ -1,14 +1,11 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
-import { invalidarCacheChurn } from "@/lib/db/churn"
-import { invalidarCacheAtivos } from "@/lib/db/filiacao-ativos"
-import { invalidarCacheCadastrosPendentes } from "@/lib/db/filiacao-cadastros-pendentes"
-import { invalidarCacheFontes } from "@/lib/db/fontes"
 import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -69,10 +66,7 @@ async function conferir(fd: FormData) {
 }
 
 function concluir(id: string, flag: string): never {
-  invalidarCacheAtivos()
-  invalidarCacheCadastrosPendentes()
-  invalidarCacheFontes()
-  invalidarCacheChurn()
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados")
   revalidatePath("/painel/filiados/lista")
   revalidatePath("/painel/filiados/cadastros-pendentes")

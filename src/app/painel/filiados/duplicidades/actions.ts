@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
@@ -37,6 +38,7 @@ export async function mesclarAction(_prev: EstadoForm, formData: FormData): Prom
   })
   if (r.erro) return { erro: r.erro }
 
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados")
   revalidatePath("/painel/filiados/duplicidades")
   revalidatePath("/painel/filiados/cadastros-pendentes")
@@ -60,6 +62,7 @@ export async function ignorarAction(_prev: EstadoForm, formData: FormData): Prom
     usuarioId: sessao.usuario.id as string,
   })
   if (erro) return { erro }
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados/duplicidades")
   return { ok: "Grupo marcado como não duplicado." }
 }

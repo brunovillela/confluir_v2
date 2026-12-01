@@ -3,6 +3,7 @@
 import { tenantAtual } from "@/lib/tenant"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
@@ -11,7 +12,6 @@ import { limparCpf, validarCpf } from "@/lib/cpf"
 import { decodificarCsv, normalizarCabecalho, parseCsv } from "@/lib/csv"
 import { depoisDaResposta } from "@/lib/db/avisos"
 import { avisarMudancasDeCondicao } from "@/lib/db/filiacao-condicao-avisos"
-import { invalidarCacheFontes } from "@/lib/db/fontes"
 import { grupoParaRecebimento, type GrupoRecebimento } from "@/lib/db/grupos-empresariais"
 import { regrasFiliacao } from "@/lib/db/organizacao"
 import {
@@ -659,7 +659,7 @@ export async function definirCondicaoMarcados(
   }
 
   // A condição vive no snapshot de fontes — invalida para refletir já
-  invalidarCacheFontes()
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados")
   revalidatePath("/painel/filiados/lista")
   voltar(ids.remessaId, ids.fonteId, "condicoes")
@@ -785,6 +785,7 @@ export async function cadastrarNaoEncontradosAction(
 
   const r = await cadastrarNaoEncontrados(ids.remessaId, ids.fonteDb, itens, sessao.usuario.id)
   if (r.erro) return { erro: r.erro }
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados")
   revalidatePath("/painel/filiados/lista")
   revalidatePath(`/painel/filiados/receitas/${ids.remessaId}`)

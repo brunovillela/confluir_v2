@@ -9,7 +9,7 @@ import { requirePermissao } from "@/lib/auth"
 import { contagemPendenciasDesconto, exclusoesNaoCumpridas } from "@/lib/db/desconto-comunicacoes"
 import { depositosNoExtrato, sugestoesParaTela } from "@/lib/db/repasse-extrato"
 import { competenciaCorrente, garantirRemessas, quadroRepasse, regrasRepasse, tiposControlados, AVISO_SQL_REPASSE } from "@/lib/db/repasse"
-import { formatarData } from "@/lib/formato"
+import { formatarData, formatarMoeda } from "@/lib/formato"
 import {
   competenciaValida,
   ehTipoContribuicao,
@@ -194,15 +194,46 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
                 {[...new Map(naoCumpridas.map((n) => [n.empresaId, n.empresa])).entries()].map(([id, nome]) => {
                   const daEmpresa = naoCumpridas.filter((n) => n.empresaId === id)
                   return (
-                    <span key={id} className="text-sm">
-                      <Link href={`/painel/filiados/receitas/controle/${id}#inclusoes`} className="font-medium underline">
-                        {nome}
-                      </Link>
-                      : {daEmpresa.map((n) => n.nome).slice(0, 5).join(", ")}
-                      {daEmpresa.length > 5 && ` e mais ${daEmpresa.length - 5}`} (na relação de {rotuloCompetencia(daEmpresa[0].ultima)})
-                    </span>
+                    <div key={id} className="grid gap-0.5 text-sm">
+                      <span>
+                        <Link href={`/painel/filiados/receitas/controle/${id}#inclusoes`} className="font-medium underline">
+                          {nome}
+                        </Link>{" "}
+                        (na relação de {rotuloCompetencia(daEmpresa[0].ultima)}):
+                      </span>
+                      <ul className="grid gap-0.5 pl-4">
+                        {daEmpresa.map((n) => (
+                          <li key={`${n.filiadoId}-${n.desde}`} className="flex flex-wrap items-baseline gap-x-2">
+                            <span>{n.nome}</span>
+                            {n.valorIndevido > 0 && (
+                              <>
+                                <span className="text-muted-foreground tabular-nums">
+                                  {formatarMoeda(n.valorIndevido)} descontado(s) depois da exclusão (
+                                  {n.indevidos.map((x) => rotuloCompetencia(x.competencia)).join(", ")})
+                                </span>
+                                <Link
+                                  href={`/painel/filiados/reembolsos/novo?${new URLSearchParams({
+                                    filiado: n.filiadoId,
+                                    tipo: "cobranca_indevida",
+                                    valor: n.valorIndevido.toFixed(2),
+                                    justificativa: `Devolução da contribuição associativa descontada por ${nome} depois da exclusão comunicada em ${rotuloCompetencia(n.desde)}: ${n.indevidos.map((x) => `${rotuloCompetencia(x.competencia)} (${formatarMoeda(x.valor)})`).join(", ")}.`,
+                                  })}`}
+                                  className="font-medium underline"
+                                >
+                                  Gerar reembolso
+                                </Link>
+                              </>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )
                 })}
+                <span className="text-muted-foreground text-xs">
+                  O que foi descontado depois da exclusão é de quem saiu: cobre a empresa para parar o desconto e devolva o valor
+                  pelo reembolso (tipo Cobrança indevida), já preenchido pelo link.
+                </span>
               </AlertDescription>
             </Alert>
           )}

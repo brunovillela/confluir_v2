@@ -40,9 +40,12 @@ export function ReembolsoForm({
   filiadoInicial,
   reembolso,
   comprovanteUrl,
+  preenchido,
   voltarPara,
 }: {
   projetos: OpcaoProjeto[]
+  /** Valores iniciais de um lançamento novo (vindos da URL). */
+  preenchido?: { tipo: string | null; valor: number | null; justificativa: string | null }
   /** Pré-seleção vinda do perfil do filiado. */
   filiadoInicial?: SugestaoFiliado | null
   reembolso?: ReembolsoLinha
@@ -121,7 +124,13 @@ export function ReembolsoForm({
               id="valor"
               name="valor"
               inputMode="decimal"
-              defaultValue={reembolso?.valor != null ? reembolso.valor.toFixed(2).replace(".", ",") : ""}
+              defaultValue={
+                reembolso?.valor != null
+                  ? reembolso.valor.toFixed(2).replace(".", ",")
+                  : preenchido?.valor != null
+                    ? preenchido.valor.toFixed(2).replace(".", ",")
+                    : ""
+              }
               placeholder="0,00"
               required
               disabled={paga}
@@ -137,7 +146,7 @@ export function ReembolsoForm({
               id="tipo"
               name="tipo"
               required
-              defaultValue={reembolso?.tipo ?? ""}
+              defaultValue={reembolso?.tipo ?? preenchido?.tipo ?? ""}
               ref={tipoRef}
               onChange={aoEscolherTipo}
             >
@@ -161,7 +170,7 @@ export function ReembolsoForm({
               id="justificativa"
               name="justificativa"
               rows={2}
-              defaultValue={reembolso?.justificativa ?? ""}
+              defaultValue={reembolso?.justificativa ?? preenchido?.justificativa ?? ""}
               placeholder="Ex.: 25% do desconto salarial da greve de março"
               required
               onChange={(e) => aoDigitarJustificativa(e.target.value)}

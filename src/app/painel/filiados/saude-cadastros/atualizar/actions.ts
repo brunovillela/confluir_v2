@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 import { after } from "next/server"
 
@@ -69,6 +70,7 @@ export async function aplicarLoteAction(_prev: EstadoForm, formData: FormData): 
     return { erro: "Seleção inválida." }
   }
   const { erro } = await aplicarLote(loteId, seqs, sessao.usuario.id)
+  invalidarCachesDaFiliacao()
   revalidatePath(`${BASE}/${loteId}`)
   revalidatePath("/painel/filiados")
   if (erro && !/Parte não/.test(erro)) return { erro }
@@ -80,6 +82,7 @@ export async function desfazerLoteAction(_prev: EstadoForm, formData: FormData):
   const loteId = String(formData.get("lote_id") ?? "")
   if (!UUID.test(loteId)) return { erro: "Lote inválido." }
   const { erro } = await desfazerLote(loteId, sessao.usuario.id)
+  invalidarCachesDaFiliacao()
   revalidatePath(`${BASE}/${loteId}`)
   revalidatePath(BASE)
   revalidatePath("/painel/filiados")
@@ -111,6 +114,7 @@ export async function cadastrarNaoEncontradosAction(
   const condicao = String(formData.get("condicao") ?? "Ativo")
   const r = await cadastrarNaoEncontrados(loteId, linhas, condicao, sessao.usuario.id)
   if (r.erro) return { erro: r.erro }
+  invalidarCachesDaFiliacao()
   revalidatePath(`${BASE}/${loteId}`)
   revalidatePath("/painel/filiados")
   return {

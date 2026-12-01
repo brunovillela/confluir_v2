@@ -3,6 +3,7 @@
 import { tenantAtual } from "@/lib/tenant"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
@@ -10,7 +11,6 @@ import { type EstadoForm } from "@/lib/contas"
 import { depoisDaResposta } from "@/lib/db/avisos"
 import { avisarMudancasDeCondicao } from "@/lib/db/filiacao-condicao-avisos"
 import { corrigirIdentidade } from "@/lib/db/filiacao-identidade"
-import { invalidarCacheFontes } from "@/lib/db/fontes"
 import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { DATA_AO_ENTRAR, FILIACAO_CONDICOES, type FiliacaoCondicao, formaRecebimento, processoDaCondicao } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -150,11 +150,12 @@ export async function atualizarCadastroFiliado(
     if (nova && formData.get("avisar_filiado") === "on") {
       depoisDaResposta(() => avisarMudancasDeCondicao([{ id, anterior, nova }]))
     }
-    invalidarCacheFontes()
+    invalidarCachesDaFiliacao()
     revalidatePath("/painel/filiados/acompanhamento")
     revalidatePath(`/painel/filiados/${id}/prontuario`)
   }
 
+  invalidarCachesDaFiliacao()
   revalidatePath(`/painel/filiados/${id}`)
   revalidatePath("/painel/filiados/lista")
   if (semFormaRecebimento) {
@@ -186,6 +187,7 @@ export async function corrigirIdentidadeAction(
     sessao.usuario.id as string
   )
   if (erro) return { erro }
+  invalidarCachesDaFiliacao()
   revalidatePath(`/painel/filiados/${id}`)
   revalidatePath(`/painel/filiados/${id}/editar`)
   revalidatePath("/painel/filiados/lista")

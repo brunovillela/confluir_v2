@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
@@ -21,6 +22,7 @@ export async function anonimizarFiliacaoAction(
   }
   const r = await anonimizarFiliacao({ filiacaoId, executadoPor: sessao.usuario.id, motivo })
   if (r.erro) return { erro: r.erro }
+  invalidarCachesDaFiliacao()
   revalidatePath(`/painel/filiados/${filiacaoId}`)
   revalidatePath("/painel/filiados/lista")
   redirect(`/painel/filiados/${filiacaoId}/lgpd`)

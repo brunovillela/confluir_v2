@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
@@ -101,6 +102,7 @@ export async function avaliarSolicitacaoAction(
     envio = ok ? "ok" : "falhou"
   }
 
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados/solicitacoes")
   revalidatePath(`/painel/filiados/solicitacoes/${id}`)
   redirect(
@@ -136,6 +138,7 @@ export async function acaoFichaParadaAction(_prev: EstadoForm, formData: FormDat
     return { erro: "Ação inválida." }
   }
   if (r.erro) return { erro: r.erro }
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados/solicitacoes")
   revalidatePath(`/painel/filiados/solicitacoes/${id}`)
   return { ok }

@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
@@ -11,7 +12,6 @@ import {
 } from "@/lib/filiacao"
 import { depoisDaResposta } from "@/lib/db/avisos"
 import { avisarMudancasDeCondicao } from "@/lib/db/filiacao-condicao-avisos"
-import { invalidarCacheFontes } from "@/lib/db/fontes"
 import { invalidarCacheProntuarios } from "@/lib/db/prontuario"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -86,8 +86,9 @@ export async function avancarEtapa(formData: FormData): Promise<void> {
     modified_at: agora,
   })
 
-  invalidarCacheFontes()
+  invalidarCachesDaFiliacao()
   invalidarCacheProntuarios()
+  invalidarCachesDaFiliacao()
   revalidatePath("/painel/filiados")
   revalidatePath("/painel/filiados/acompanhamento")
   revalidatePath("/painel/filiados/lista")

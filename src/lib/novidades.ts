@@ -39,6 +39,9 @@ export const NOVIDADES: Novidade[] = [
       "Filiados → Receitas, página da fonte: o quadro Valores para conferir lista estornos (negativos) e valores muito acima ou abaixo do que a pessoa costuma pagar. A leitura por IA passa a trazer os valores zerados e negativos, como a planilha.",
       "Filiados: o número de ativos é o mesmo em todas as telas — painel, Saúde dos cadastros, Acompanhamento e as bases de votação e cobrança contam só cadastros vivos (sem excluídos, unidos a outro ou anonimizados). Cadastro novo já nasce com a data da condição, e não vai mais para o fim do Acompanhamento como sem data.",
       "Filiados → relatórios: cadastros com CPF inválido (como \"0\") não se misturam mais, e o mesmo CPF com e sem máscara conta como uma pessoa só. Excluir um vínculo só apaga a ficha e a carta anexadas depois de o vínculo sair.",
+      "Filiados → Controle de envio: no aviso de quem continua sendo descontado depois da exclusão, cada pessoa mostra quanto foi descontado depois e em quais meses, com o link Gerar reembolso, que abre o reembolso já preenchido.",
+      "Filiados → Todos os filiados: a coluna Lotação (também na exportação e na API) vem do vínculo atual, e não mais de um campo antigo que ficava vazio para os cadastros novos.",
+      "Filiados: corrigir CPF, unir cadastros, mexer em vínculos ou na condição atualiza na hora as outras telas (duplicidades, pendentes, lista por fonte, relatórios), sem esperar até 10 minutos.",
     ],
   },
   {
