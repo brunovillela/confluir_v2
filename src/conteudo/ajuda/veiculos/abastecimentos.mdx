@@ -133,7 +133,7 @@ vez:
 | **Veículo** | Sim | |
 | **Condutor** | Sim | |
 | **Data e hora** | Sim | |
-| **Hodômetro (km)** | Sim | Não pode ser zero nem menor que o do abastecimento anterior do carro. |
+| **Hodômetro (km)** | Sim | Não pode ser zero nem menor que o último km registrado do carro até a data e hora do abastecimento (saída, devolução, outro abastecimento, checklist ou manutenção). Se estiver certo (hodômetro trocado, ou o lançamento anterior é que está errado), marque a conferência que aparece abaixo do campo e lance de novo. |
 | **Posto** | Sim | |
 | **Cidade** | Não | |
 | **Combustível** | Sim | Texto livre, como no cupom: GASOLINA COMUM. |
@@ -146,7 +146,8 @@ Clique em **Lançar abastecimento**. O sistema recusa o lançamento repetido
 ## A página de abastecimentos do veículo
 
 Na página do veículo, o botão **Abastecimentos** abre só os lançamentos
-daquele carro, 50 por página (**Anterior** / **Próxima**), com o resumo no
+daquele carro, 50 por página (**Anterior** / **Próxima**), com quem abasteceu,
+a coluna **Uso** (o mesmo ícone de trajeto da lista geral) e o resumo no
 alto: gasto, litros, km na janela medida e média de km/l. O botão **Lançar
 abastecimento** dessa página leva à lista geral, de onde se vai a **Incluir
 abastecimentos**. Os lançamentos sem veículo, como o legado do Bubble, não

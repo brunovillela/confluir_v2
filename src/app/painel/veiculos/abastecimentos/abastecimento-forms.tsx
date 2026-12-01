@@ -122,6 +122,12 @@ export function NovoAbastecimentoForm({
             inputMode="numeric"
             className="tabular-nums"
           />
+          {estado.campo === "confirmar_km" && (
+            <label className="flex items-start gap-2 text-xs">
+              <input type="checkbox" name="confirmar_km" className="mt-0.5 size-4" />
+              <span>Conferi o painel: o km está certo (hodômetro trocado, zerado ou o lançamento anterior é que está errado).</span>
+            </label>
+          )}
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="posto">Posto *</Label>

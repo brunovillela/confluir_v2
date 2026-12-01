@@ -7,7 +7,8 @@ import { tenantAtual } from "@/lib/tenant"
 import { gerarCodigoProcesso, subirComprovanteCompras, subirPdfCompras, urlArquivoCompras } from "@/lib/db/compras"
 import { rotuladorDeAutores } from "@/lib/db/contas-funcao"
 import { guardarCnhAnterior } from "@/lib/db/veiculos-condutores-cnh"
-import { hodometroAtual } from "@/lib/db/veiculos-manutencoes"
+import { hodometroAtual, leituraAte } from "@/lib/db/veiculos-manutencoes"
+import { descreverLeitura, momentoKm } from "@/lib/veiculos-hodometro"
 import { criarNotificacao } from "@/lib/db/notificacoes"
 import { enviarEmail } from "@/lib/email"
 import {
@@ -1952,15 +1953,19 @@ export type NovoAbastecimento = {
 /** Lançamento novo — sempre com veículo + hodômetro (decisão 2026-07-19). */
 /**
  * Conferência do lançamento manual: o veículo é da frota, o km não é zero nem
- * menor que o do abastecimento anterior do mesmo carro, e o mesmo
- * abastecimento (carro, instante e valor) não entra duas vezes.
+ * menor que o último km registrado do carro ATÉ aquele momento (saída,
+ * devolução, abastecimento, checklist ou manutenção — o lançamento pode ser
+ * de dias atrás), e o mesmo abastecimento (carro, instante e valor) não entra
+ * duas vezes. Km menor só passa com a conferência marcada (`campo` avisa o
+ * formulário para mostrá-la).
  */
 export async function conferirAbastecimentoManual(
   veiculoId: string,
   hodometro: number,
   dataHora: string,
-  valor: number
-): Promise<string | null> {
+  valor: number,
+  kmConfirmado = false
+): Promise<{ erro: string; campo?: string } | null> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const { data: veiculo } = await admin
@@ -1969,20 +1974,16 @@ export async function conferirAbastecimentoManual(
     .eq("id", veiculoId)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
-  if (!veiculo) return "Veículo não encontrado na frota."
-  if (hodometro <= 0) return "Informe o hodômetro do painel (não pode ser zero)."
+  if (!veiculo) return { erro: "Veículo não encontrado na frota." }
+  if (hodometro <= 0) return { erro: "Informe o hodômetro do painel (não pode ser zero).", campo: "hodometro" }
   const instante = new Date(dataHora).toISOString()
-  const { data: antes } = await admin
-    .from("veiculos_abastecimentos")
-    .select("hodometro, data_hora_abastecimento")
-    .eq("veiculo_id", veiculoId)
-    .not("hodometro", "is", null)
-    .lt("data_hora_abastecimento", instante)
-    .order("data_hora_abastecimento", { ascending: false })
-    .limit(1)
-  const maior = Number(antes?.[0]?.hodometro ?? NaN)
-  if (Number.isFinite(maior) && hodometro < maior) {
-    return `O hodômetro (${hodometro.toLocaleString("pt-BR")} km) é menor que o do abastecimento anterior deste carro (${maior.toLocaleString("pt-BR")} km em ${formatarData(String(antes?.[0]?.data_hora_abastecimento).slice(0, 10))}). Confira o painel.`
+  const limite = momentoKm(instante)
+  const antes = limite ? await leituraAte(veiculoId, limite).catch(() => null) : null
+  if (antes && hodometro < antes.km && !kmConfirmado) {
+    return {
+      erro: `O hodômetro (${hodometro.toLocaleString("pt-BR")} km) é menor que o último registrado deste carro até essa hora: ${descreverLeitura(antes)}. Confira o painel; se estiver certo, marque a conferência abaixo do campo.`,
+      campo: "confirmar_km",
+    }
   }
   const { data: igual } = await admin
     .from("veiculos_abastecimentos")
@@ -1991,7 +1992,7 @@ export async function conferirAbastecimentoManual(
     .eq("data_hora_abastecimento", instante)
     .eq("valor_abastecimento", valor)
     .limit(1)
-  if ((igual ?? []).length > 0) return "Este abastecimento já foi lançado (mesmo carro, data, hora e valor)."
+  if ((igual ?? []).length > 0) return { erro: "Este abastecimento já foi lançado (mesmo carro, data, hora e valor)." }
   return null
 }
 

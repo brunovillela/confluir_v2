@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { esquemaAusente, hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
-import { leitura, leiturasDaMovimentacao, maisRecente, type LeituraKm } from "@/lib/veiculos-hodometro"
+import { leitura, leiturasDaMovimentacao, maisRecente, ultimaAte, type LeituraKm, type MomentoKm } from "@/lib/veiculos-hodometro"
 
 /**
  * Veículos › Manutenções — prontuário e preventivas programadas.
@@ -192,6 +192,71 @@ async function leiturasRecentes(veiculoId: string, ctx?: ContextoFrota): Promise
  */
 export async function leituraAtual(veiculoId: string, ctx?: ContextoFrota): Promise<LeituraKm | null> {
   return maisRecente(await leiturasRecentes(veiculoId, ctx))
+}
+
+/**
+ * A última leitura do veículo registrada ATÉ um momento — referência para um
+ * lançamento retroativo (abastecimento ou manutenção de dias atrás): o km não
+ * pode ser menor que o já registrado antes dele. `ignorar` tira o próprio
+ * registro, na edição.
+ */
+export async function leituraAte(
+  veiculoId: string,
+  limite: MomentoKm,
+  ignorar?: { fonte: "abastecimento" | "manutencao"; id: string }
+): Promise<LeituraKm | null> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const N = 5
+  const fimDoDia = `${limite.dia}T23:59:59.999-03:00`
+  const seguro = <T,>(p: PromiseLike<{ data: T[] | null }>) =>
+    Promise.resolve(p).catch(() => ({ data: null as T[] | null }))
+  const MOV = "hodometro_retirada, retirada_em, data_retirada, hodometro_devolucao, devolucao_em, data_devolucao"
+  const [porSaida, porDevolucao, ab, ck, mn] = await Promise.all([
+    seguro(
+      admin.from("veiculos_disponibilidade").select(MOV)
+        .eq("emp_proprietaria_id", emp).eq("veiculo_id", veiculoId)
+        .lte("data_retirada", limite.dia)
+        .order("data_retirada", { ascending: false }).order("retirada_em", { ascending: false, nullsFirst: false })
+        .limit(N)
+    ),
+    seguro(
+      admin.from("veiculos_disponibilidade").select(MOV)
+        .eq("emp_proprietaria_id", emp).eq("veiculo_id", veiculoId)
+        .lte("data_devolucao", limite.dia)
+        .order("data_devolucao", { ascending: false }).order("devolucao_em", { ascending: false, nullsFirst: false })
+        .limit(N)
+    ),
+    seguro(
+      admin.from("veiculos_abastecimentos").select("id, hodometro, data_hora_abastecimento")
+        .eq("emp_proprietaria_id", emp).eq("veiculo_id", veiculoId)
+        .not("hodometro", "is", null).lte("data_hora_abastecimento", fimDoDia)
+        .order("data_hora_abastecimento", { ascending: false }).limit(N + 1)
+    ),
+    seguro(
+      admin.from("veiculos_checklists").select("hodometro, realizado_em")
+        .eq("emp_proprietaria_id", emp).eq("veiculo_id", veiculoId)
+        .not("hodometro", "is", null).lte("realizado_em", fimDoDia)
+        .order("realizado_em", { ascending: false }).limit(N)
+    ),
+    seguro(
+      admin.from("veiculos_manutencoes").select("id, hodometro, realizada_em")
+        .eq("emp_proprietaria_id", emp).eq("veiculo_id", veiculoId)
+        .not("hodometro", "is", null).lte("realizada_em", limite.dia)
+        .order("realizada_em", { ascending: false }).limit(N + 1)
+    ),
+  ])
+  const linhas = (r: { data: unknown[] | null }) => (r.data ?? []) as Record<string, unknown>[]
+  const fora = (fonte: string, l: Record<string, unknown>) => ignorar?.fonte === fonte && String(l.id) === ignorar.id
+  return ultimaAte(
+    [
+      ...[...linhas(porSaida), ...linhas(porDevolucao)].flatMap(leiturasDaMovimentacao),
+      ...linhas(ab).filter((l) => !fora("abastecimento", l)).map((l) => leitura("abastecimento", l.hodometro, l.data_hora_abastecimento)),
+      ...linhas(ck).map((l) => leitura("checklist", l.hodometro, l.realizado_em)),
+      ...linhas(mn).filter((l) => !fora("manutencao", l)).map((l) => leitura("manutencao", l.hodometro, null, l.realizada_em)),
+    ],
+    limite
+  )
 }
 
 /** Hodômetro atual do veículo: o km da última leitura registrada. */

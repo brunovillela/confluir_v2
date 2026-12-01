@@ -282,6 +282,12 @@ export function ManutencaoForm({
             min={0}
             defaultValue={inicial?.hodometro ?? ""}
           />
+          {estado.campo === "confirmar_km" && (
+            <label className="flex items-start gap-2 text-xs">
+              <input type="checkbox" name="confirmar_km" className="mt-0.5 size-4" />
+              <span>Conferi: o km está certo (hodômetro trocado ou o lançamento anterior é que está errado).</span>
+            </label>
+          )}
         </div>
         <div className="grid gap-2">
           <Label htmlFor="valor">

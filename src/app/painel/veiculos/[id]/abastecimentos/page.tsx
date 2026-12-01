@@ -23,6 +23,9 @@ import {
 } from "@/lib/db/veiculos"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 
+import { IconeTrajeto } from "@/components/veiculos-cruzamento"
+import { trajetosDosAbastecimentos } from "@/lib/db/veiculos-cruzamento"
+
 import { CabecalhoVeiculo } from "../cabecalho-veiculo"
 
 export const metadata: Metadata = { title: "Abastecimentos do veículo — Confluir" }
@@ -45,6 +48,8 @@ export default async function AbastecimentosVeiculoPage({
     consumoDoVeiculo(id),
     consumoDosAbastecimentos([id]),
   ])
+  // Uso do condutor no horário de cada abastecimento (ícone de trajeto).
+  const trajetos = await trajetosDosAbastecimentos(abastecimentos.linhas)
 
   return (
     <>
@@ -97,13 +102,21 @@ export default async function AbastecimentosVeiculoPage({
                 <TableHead className="text-right">Valor</TableHead>
                 <TableHead className="text-right">Hodômetro</TableHead>
                 <TableHead className="text-right">Km/l</TableHead>
+                <TableHead className="w-10 text-center" title="Uso do veículo pelo condutor no horário do abastecimento">
+                  Uso
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {abastecimentos.linhas.map((a) => (
                 <TableRow key={a.id}>
                   <TableCell className="whitespace-nowrap">
-                    {formatarDataHora(a.data_hora)}
+                    <Link href={`/painel/veiculos/abastecimentos/${a.id}`} className="text-primary hover:underline">
+                      {formatarDataHora(a.data_hora)}
+                    </Link>
+                    {a.usuarioNome && (
+                      <span className="text-muted-foreground block text-xs">{a.usuarioNome}</span>
+                    )}
                   </TableCell>
                   <TableCell>{a.posto ?? "—"}</TableCell>
                   <TableCell>{a.combustivel ?? "—"}</TableCell>
@@ -118,6 +131,9 @@ export default async function AbastecimentosVeiculoPage({
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap">
                     <ConsumoAbastecimento consumo={porAbastecimento.get(a.id)} />
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {trajetos.get(a.id) && <IconeTrajeto {...trajetos.get(a.id)!} />}
                   </TableCell>
                 </TableRow>
               ))}

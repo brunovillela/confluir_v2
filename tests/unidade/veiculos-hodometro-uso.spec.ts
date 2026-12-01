@@ -144,3 +144,21 @@ test("aviso entra antes da âncora; excluir larga a âncora", () => {
   expect(comParametro("/l", "excluida")).toBe("/l?excluida=1")
   expect(semAncora("/l?x=1#reg-1")).toBe("/l?x=1")
 })
+
+// ── Última leitura até um momento (lançamento retroativo) ───────────────────
+
+test("até o momento: ignora o que veio depois; mesmo dia sem hora conta", async () => {
+  const { ultimaAte, momentoKm, descreverLeitura } = await import("@/lib/veiculos-hodometro")
+  const leituras = [
+    leitura("devolucao", 1000, "2026-11-10T18:00:00-03:00"),
+    leitura("abastecimento", 1200, "2026-11-15T09:00:00-03:00"),
+    leitura("manutencao", 1100, null, "2026-11-12"),
+  ]
+  const ate12 = momentoKm("2026-11-12")!
+  expect(ate12).toEqual({ dia: "2026-11-12", hora: null })
+  expect(ultimaAte(leituras, ate12)?.km).toBe(1100)
+  expect(ultimaAte(leituras, momentoKm("2026-11-15T08:00:00-03:00")!)?.km).toBe(1100)
+  expect(ultimaAte(leituras, momentoKm("2026-11-15T10:00:00-03:00")!)?.km).toBe(1200)
+  expect(ultimaAte(leituras, momentoKm("2026-11-01")!)).toBeNull()
+  expect(descreverLeitura(leituras[0]!)).toBe("1.000 km (devolução em 10/11/2026 às 18:00)")
+})

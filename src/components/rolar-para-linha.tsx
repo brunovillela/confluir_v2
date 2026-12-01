@@ -14,6 +14,12 @@ export function RolarParaLinha({ chave }: { chave: string }) {
     const alvo = document.getElementById(id)
     if (alvo) {
       alvo.scrollIntoView({ block: "center" })
+      // :target não vale quando a volta é navegação do próprio app: destaca à mão.
+      alvo.style.backgroundColor = "color-mix(in oklab, var(--primary) 12%, transparent)"
+      const t = window.setTimeout(() => {
+        alvo.style.backgroundColor = ""
+      }, 4000)
+      return () => window.clearTimeout(t)
     }
   }, [chave])
   return null

@@ -7,7 +7,8 @@ import { redirect } from "next/navigation"
 import { requirePermissao } from "@/lib/auth"
 import { podeAcessar } from "@/lib/permissoes"
 import { vincularManutencao } from "@/lib/db/veiculos-apontamentos"
-import { compraParaVinculo, hodometroAtual } from "@/lib/db/veiculos-manutencoes"
+import { compraParaVinculo, hodometroAtual, leituraAte } from "@/lib/db/veiculos-manutencoes"
+import { descreverLeitura } from "@/lib/veiculos-hodometro"
 import { type EstadoForm } from "@/lib/contas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -89,6 +90,18 @@ export async function salvarManutencao(
   const hodometro = num(fd, "hodometro")
   if (hodometro !== null && hodometro < 0) {
     return { erro: "Hodômetro inválido." }
+  }
+  // O km não pode ser menor que o último registrado do carro até a data do
+  // serviço (saída, devolução, abastecimento, checklist ou outra manutenção) —
+  // só passa com a conferência marcada.
+  if (hodometro !== null && fd.get("confirmar_km") !== "on") {
+    const antes = await leituraAte(veiculoId, { dia: realizadaEm, hora: null }, id ? { fonte: "manutencao", id } : undefined).catch(() => null)
+    if (antes && hodometro < antes.km) {
+      return {
+        erro: `O hodômetro (${hodometro.toLocaleString("pt-BR")} km) é menor que o último registrado deste carro até essa data: ${descreverLeitura(antes)}. Confira; se estiver certo, marque a conferência abaixo do campo.`,
+        campo: "confirmar_km",
+      }
+    }
   }
   const valorInformado = num(fd, "valor")
   if (valorInformado !== null && valorInformado < 0) return { erro: "Valor inválido." }

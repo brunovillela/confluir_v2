@@ -86,3 +86,32 @@ export function leiturasDaMovimentacao(m: Record<string, unknown>): LeituraKm[] 
       : null,
   ].filter((l): l is LeituraKm => l !== null)
 }
+
+/** Momento-limite (Brasília); hora nula = qualquer hora do dia. */
+export type MomentoKm = { dia: string; hora: string | null }
+
+/**
+ * A leitura foi registrada até o momento? No mesmo dia, sem hora de um dos
+ * lados, conta como anterior (na dúvida, quem lança confere o km).
+ */
+export function registradaAte(l: LeituraKm, limite: MomentoKm): boolean {
+  if (l.dia !== limite.dia) return l.dia < limite.dia
+  if (!l.hora || !limite.hora) return true
+  return l.hora <= limite.hora
+}
+
+/** A última leitura registrada até o momento — a referência de um lançamento retroativo. */
+export function ultimaAte(leituras: (LeituraKm | null | undefined)[], limite: MomentoKm): LeituraKm | null {
+  return maisRecente(leituras.filter((l): l is LeituraKm => Boolean(l) && registradaAte(l as LeituraKm, limite)))
+}
+
+/** Momento (Brasília) de um instante ISO ou de uma data pura. */
+export function momentoKm(instanteOuDia: string): MomentoKm | null {
+  const l = leitura("checklist", 1, /T/.test(instanteOuDia) ? instanteOuDia : null, instanteOuDia)
+  return l ? { dia: l.dia, hora: l.hora } : null
+}
+
+/** Texto curto da leitura: "48.350 km (devolução em 20/11/2026)". */
+export function descreverLeitura(l: LeituraKm): string {
+  return `${l.km.toLocaleString("pt-BR")} km (${ROTULO_FONTE_KM[l.fonte]} em ${l.dia.split("-").reverse().join("/")}${l.hora ? ` às ${l.hora}` : ""})`
+}

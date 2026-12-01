@@ -3,6 +3,10 @@ import "server-only"
 import { nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import type { UsoNoAbastecimento } from "@/components/veiculos-cruzamento"
+import { momentoBR } from "@/lib/veiculos-constantes"
+import { cruzarUsoEAbastecimentos, instanteAtual, kmNoTrajeto } from "@/lib/veiculos-cruzamento"
+import { ancoraDaLinha } from "@/lib/voltar-lista"
 
 /**
  * Leituras para o cruzamento uso × abastecimento (ver lib/veiculos-cruzamento.ts):
@@ -172,4 +176,59 @@ export async function usosDosCondutores(
     }
   })
   return { usos, ultimas }
+}
+
+/** O que o ícone de trajeto precisa para cada abastecimento de uma lista. */
+export type TrajetoDoAbastecimento = {
+  usos: UsoNoAbastecimento[]
+  semUso: string
+  hrefSemUso: string | null
+}
+
+/**
+ * Para uma página de abastecimentos: o uso do condutor que cobre o horário de
+ * cada um, de qualquer veículo (o relatório do posto às vezes traz o carro
+ * errado), já no formato do ícone de trajeto.
+ */
+export async function trajetosDosAbastecimentos(
+  linhas: {
+    id: string
+    usuario_id: string | null
+    usuarioNome: string | null
+    data_hora: string | null
+    veiculo_id: string | null
+    hodometro: number | null
+  }[]
+): Promise<Map<string, TrajetoDoAbastecimento>> {
+  const diaSP = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso))
+  const dias = linhas.filter((a) => a.data_hora).map((a) => diaSP(a.data_hora as string)).sort()
+  const { usos, ultimas } = dias.length
+    ? await usosDosCondutores(linhas.map((a) => a.usuario_id ?? ""), dias[0], dias[dias.length - 1])
+    : { usos: [] as UsoCruzado[], ultimas: new Set<string>() }
+  const { porAbastecimento } = cruzarUsoEAbastecimentos(usos, linhas, { ultimas, agora: instanteAtual() })
+  const mapa = new Map<string, TrajetoDoAbastecimento>()
+  for (const a of linhas) {
+    mapa.set(a.id, {
+      usos: (porAbastecimento.get(a.id) ?? []).map((u) => ({
+        id: u.id,
+        placa: u.veiculoPlaca,
+        modelo: u.veiculoModelo,
+        condutorNome: u.condutorNome,
+        saida: momentoBR(u.data_retirada, u.retirada_em),
+        volta: u.data_devolucao || u.devolucao_em ? momentoBR(u.data_devolucao, u.devolucao_em) : null,
+        kmSaida: u.hodometro_retirada,
+        kmVolta: u.hodometro_devolucao,
+        destino: u.destino,
+        outroVeiculo: Boolean(a.veiculo_id) && u.veiculo_id !== a.veiculo_id,
+        semVeiculoLancado: !a.veiculo_id,
+        kmConfere: kmNoTrajeto(a.hodometro, u.hodometro_retirada, u.hodometro_devolucao),
+        href: `/painel/veiculos/${u.veiculo_id}/historico?condutor=${u.condutor_id}&de=${u.data_retirada ?? ""}&ate=${u.data_retirada ?? ""}#${ancoraDaLinha(u.id)}`,
+      })),
+      semUso: a.usuario_id
+        ? `Nenhuma saída registrada de ${a.usuarioNome ?? "este condutor"} cobre o horário deste abastecimento — pode ser carro de uso dedicado, saída não lançada na recepção ou condutor trocado no relatório.`
+        : "Condutor não identificado no relatório: sem ele não dá para cruzar com o uso dos veículos.",
+      hrefSemUso: a.veiculo_id ? `/painel/veiculos/${a.veiculo_id}/historico` : null,
+    })
+  }
+  return mapa
 }
