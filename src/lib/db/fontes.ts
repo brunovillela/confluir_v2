@@ -6,6 +6,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 import { normalizarMatricula, matriculasEmUso, matriculasLivres } from "@/lib/db/filiacao-matricula"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { carimbosAoCriar } from "@/lib/filiacao"
 
 /**
  * Fontes pagadoras = empresas que pagam os filiados (empregadores ou fundos
@@ -582,6 +583,7 @@ export async function importarFiliadosDaFonte(
             email_pessoal: l.email_pessoal,
             telefone_1: l.telefone_1,
             filiacao_condicao: l.condicao ?? "Ativo",
+            ...carimbosAoCriar(l.condicao ?? "Ativo", { dataFiliacao: l.data_filiacao }),
             emp_proprietaria_id: empId,
           }
         })

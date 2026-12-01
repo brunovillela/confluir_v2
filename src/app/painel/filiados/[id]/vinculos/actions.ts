@@ -10,7 +10,7 @@ import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { type EstadoForm } from "@/lib/contas"
 import {
   enviarDocumentoDoVinculo,
-  removerArquivosDoVinculo,
+  removerArquivos,
   removerDocumentoDoVinculo,
   type TipoDocumento,
 } from "@/lib/db/filiacao-documentos"
@@ -328,10 +328,6 @@ export async function excluirVinculo(
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
 
-  // Os PDFs anexados saem com o vínculo: sem a linha, ninguém mais os alcança
-  // e eles ficariam ocupando espaço para sempre.
-  await removerArquivosDoVinculo(vinculoId)
-
   const { error } = await admin
     .from("filiacao_vinculos")
     .delete()
@@ -341,6 +337,13 @@ export async function excluirVinculo(
     return {
       erro: "Não foi possível excluir este vínculo — há registros ligados a ele.",
     }
+  }
+
+  // Os PDFs anexados saem com o vínculo — só DEPOIS de a linha sair (item 21):
+  // antes, uma exclusão recusada deixava o vínculo sem os arquivos.
+  if (antes) {
+    const v = antes as unknown as Record<string, unknown>
+    await removerArquivos([v.ficha_filiacao as string | null, v.carta_desfiliacao as string | null])
   }
 
   if (antes) {

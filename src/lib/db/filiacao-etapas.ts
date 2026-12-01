@@ -6,6 +6,7 @@ import {
   type FiliacaoCondicao,
 } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { soCadastrosVivos } from "@/lib/db/filiacao-vivos"
 import { tenantAtual } from "@/lib/tenant"
 
 export type FiliadoNaEtapa = {
@@ -39,10 +40,10 @@ async function carregarEtapa(
   const admin = await createAdminClient()
   const emp = await tenantAtual()
 
-  const { data, count } = await admin
-    .from("filiacoes")
-    .select(SELECT_FILIADO, { count: "exact" })
-    .eq("emp_proprietaria_id", emp)
+  // Excluído, unido a outro ou anonimizado não está em processo (item 17).
+  const { data, count } = await soCadastrosVivos(
+    admin.from("filiacoes").select(SELECT_FILIADO, { count: "exact" }).eq("emp_proprietaria_id", emp)
+  )
     .eq("filiacao_condicao", condicao)
     // Mais tempo parado primeiro; sem carimbo (legado) vai ao fim.
     .order("condicao_desde", { ascending: true, nullsFirst: false })

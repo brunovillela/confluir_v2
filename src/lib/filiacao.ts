@@ -249,6 +249,29 @@ export const DATA_AO_ENTRAR: Partial<Record<FiliacaoCondicao, string>> = {
   Inativo: "inativo_em",
 }
 
+/**
+ * Carimbos de um cadastro que NASCE numa condição (revisão da Filiação, item
+ * 18): condicao_desde = agora (sem ele, o Acompanhamento põe quem acabou de
+ * entrar no fim, como "sem data"). A data da etapa vai junto só nas etapas de
+ * processo; Ativo recebe ativo_em = a data de filiação informada (é o "filiado
+ * desde" da carteirinha e do churn — hoje seria falso para quem entra com
+ * histórico), e Inativo fica sem inativo_em (o dia da saída é desconhecido).
+ */
+export function carimbosAoCriar(
+  condicao: string,
+  opcoes: { agora?: string; dataFiliacao?: string | null } = {}
+): Record<string, string> {
+  const agora = opcoes.agora ?? new Date().toISOString()
+  const carimbos: Record<string, string> = { condicao_desde: agora }
+  const coluna = DATA_AO_ENTRAR[condicao as FiliacaoCondicao]
+  if (condicao === "Ativo") {
+    if (opcoes.dataFiliacao) carimbos.ativo_em = `${opcoes.dataFiliacao.slice(0, 10)}T12:00:00-03:00`
+  } else if (coluna && condicao !== "Inativo") {
+    carimbos[coluna] = agora
+  }
+  return carimbos
+}
+
 export type ProcessoFiliacao = "filiacao" | "filiacao_coletiva" | "desfiliacao"
 
 /**

@@ -48,7 +48,7 @@ async function retratoDoTenant(tenantId: string): Promise<Retrato> {
   const em7 = somarDias(hoje, 7)
 
   const [ativos, entradas7d, saidas7d, aFazer, fazendo, anomalias, vencimentos] = await Promise.all([
-    contar(svc.from("filiacoes").select("id", { count: "exact", head: true }).eq("emp_proprietaria_id", tenantId).eq("filiacao_condicao", "Ativo").not("filiacao_excluida", "is", true)),
+    contar(svc.from("filiacoes").select("id", { count: "exact", head: true }).eq("emp_proprietaria_id", tenantId).eq("filiacao_condicao", "Ativo").not("filiacao_excluida", "is", true).is("anonimizada_em", null)),
     contar(svc.from("filiacoes").select("id", { count: "exact", head: true }).eq("emp_proprietaria_id", tenantId).gte("ativo_em", ha7)),
     contar(svc.from("filiacoes").select("id", { count: "exact", head: true }).eq("emp_proprietaria_id", tenantId).gte("inativo_em", ha7)),
     contar(svc.from("demandas").select("id", { count: "exact", head: true }).eq("emp_proprietaria_id", tenantId).eq("situacao", "A fazer")),

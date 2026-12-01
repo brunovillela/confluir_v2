@@ -116,9 +116,14 @@ como colunas. Cada coluna mostra quantos estão parados ali e há quanto tempo
 - **"O gráfico não aparece no cadastro."** Ele só é mostrado nas condições
   **intermediárias**. Quem já está Ativo, Inativo, Falecido ou Excluído não tem
   processo em andamento — por isso não aparece.
-- **"O tempo parado aparece como sem data."** O carimbo de data começa a valer a
-  partir da primeira mudança feita neste sistema. Cadastros que já vieram numa
-  etapa não têm a data de quando entraram nela.
+- **"O tempo parado aparece como sem data."** Desde 01/12/2026, todo cadastro
+  criado no sistema (Novo cadastro, ficha online, importação pela fonte) já nasce
+  com a data da condição. Ficam sem data só os cadastros que vieram do sistema
+  antigo numa etapa e não mudaram desde então: aparecem no fim da coluna.
+- **"O total não bate com a lista de filiados."** As colunas, como o número de
+  ativos do painel, a Saúde dos cadastros e as bases de votação e cobrança, contam
+  só cadastros vivos: ficam de fora os excluídos, os unidos a outro numa mesclagem
+  e os anonimizados.
 - **"Avancei sem querer."** Não há um "desfazer" do avanço, mas a condição pode
   ser corrigida em **Editar cadastro** (campo **Condição da filiação**), com o
   motivo em **Por que mudou** e a caixa de aviso ao filiado desmarcada. A mudança

@@ -15,7 +15,7 @@ import {
 } from "@/lib/db/filiacao-identidade"
 import { invalidarCacheFontes } from "@/lib/db/fontes"
 import { regrasFiliacao } from "@/lib/db/organizacao"
-import { FILIACAO_CONDICOES, formaRecebimento } from "@/lib/filiacao"
+import { carimbosAoCriar, FILIACAO_CONDICOES, formaRecebimento } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -106,6 +106,7 @@ export async function registrarFiliacao(
     email_pessoal: email,
     telefone_1: telefone ? telefone.replace(/\D/g, "") : null,
     filiacao_condicao: condicao,
+    ...carimbosAoCriar(condicao, { dataFiliacao: data("data_filiacao") }),
     emp_proprietaria_id: await tenantAtual(),
     // Só vai quando escolhida: sem o SQL da coluna, o cadastro segue funcionando.
     ...(forma ? { forma_recebimento: forma } : {}),

@@ -21,7 +21,7 @@ import {
   type ModeloRelatorio,
   type OrdemRelatorio,
 } from "@/lib/filiacao-relatorios-constantes"
-import { formatarCpf } from "@/lib/cpf"
+import { cpfConfiavel, formatarCpf } from "@/lib/cpf"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -234,14 +234,17 @@ export async function baseRelatorios(): Promise<BaseRelatorios> {
         : (dataVinculo(v) ?? "") > (dataVinculo(atual) ?? "")
     if (melhor) correntePorFiliado.set(fid, v)
   }
-  // Datas por CPF (a pessoa pode ter mais de um registro de filiação).
+  // Datas por CPF (a pessoa pode ter mais de um registro de filiação). Só CPF
+  // confiável junta cadastros (revisão da Filiação, item 23): um CPF "0" ou em
+  // branco juntaria as datas de centenas de pessoas, e grafias com e sem
+  // máscara do mesmo CPF ficariam separadas.
   const idsPorCpf = new Map<string, string[]>()
   for (const c of cadastros) {
-    const cpf = texto(c.cpf)
+    const cpf = cpfConfiavel(texto(c.cpf))
     if (cpf) idsPorCpf.set(cpf, [...(idsPorCpf.get(cpf) ?? []), String(c.id)])
   }
   const datasDoCadastro = (c: Cadastro): string[] => {
-    const cpf = texto(c.cpf)
+    const cpf = cpfConfiavel(texto(c.cpf))
     const ids = cpf ? (idsPorCpf.get(cpf) ?? [String(c.id)]) : [String(c.id)]
     return ids.flatMap((id) => datasPorFiliado.get(id) ?? []).sort()
   }
@@ -282,14 +285,19 @@ export async function baseRelatorios(): Promise<BaseRelatorios> {
   }
 
   const suspensosCarencia = new Set(
-    suspensoes.filter((s) => !s.alvo || s.alvo === "votacao").map((s) => s.cpf)
+    suspensoes
+      .filter((s) => !s.alvo || s.alvo === "votacao")
+      .map((s) => cpfConfiavel(s.cpf))
+      .filter((c): c is string => c !== null)
   )
   const inadimplentePorCpf = new Map<
     string,
     { tipos: string[]; faltas: number; remessas: string[]; ultimo: string | null; suspenso: boolean }
   >()
   for (const i of inadimplencia.lista) {
-    const atual = inadimplentePorCpf.get(i.cpf) ?? {
+    const chave = cpfConfiavel(i.cpf)
+    if (!chave) continue
+    const atual = inadimplentePorCpf.get(chave) ?? {
       tipos: [],
       faltas: 0,
       remessas: [],
@@ -303,7 +311,7 @@ export async function baseRelatorios(): Promise<BaseRelatorios> {
       atual.ultimo = i.ultimoPagamento
     }
     atual.suspenso = atual.suspenso || i.suspenso
-    inadimplentePorCpf.set(i.cpf, atual)
+    inadimplentePorCpf.set(chave, atual)
   }
 
   // Nomes das fontes
@@ -334,7 +342,8 @@ export async function baseRelatorios(): Promise<BaseRelatorios> {
     const piso = pisoPorFiliado.get(id) ?? null
     const primeira = datas[0] ?? piso
     const maisRecente = datas[datas.length - 1] ?? piso
-    const suspenso = cpf ? suspensosCarencia.has(cpf) : false
+    const chaveCpf = cpfConfiavel(texto(c.cpf))
+    const suspenso = chaveCpf ? suspensosCarencia.has(chaveCpf) : false
     let direito: Direito = { liberado: true }
     let carencia: LinhaRelatorio["carencia"] = "cumprida"
     if (!maisRecente) {
@@ -344,7 +353,7 @@ export async function baseRelatorios(): Promise<BaseRelatorios> {
       direito = conferirCarencia(carenciaVoto, { maisRecente, primeira }, suspenso, agora)
       carencia = direito.liberado ? "cumprida" : "em_carencia"
     }
-    const inad = cpf ? inadimplentePorCpf.get(cpf) : undefined
+    const inad = chaveCpf ? inadimplentePorCpf.get(chaveCpf) : undefined
     const nascimento = texto(c.nascimento_data)?.slice(0, 10) ?? null
     return {
       id,

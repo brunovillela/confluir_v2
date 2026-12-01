@@ -17,6 +17,7 @@ import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { hojeSP } from "@/lib/db/comum"
 import { reembolsosDoFiliado, type ReembolsoFiliado } from "@/lib/db/filiacao-reembolsos"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { soCadastrosVivos } from "@/lib/db/filiacao-vivos"
 import { semAcento } from "@/lib/texto"
 
 export const FILIADOS_POR_PAGINA = 50
@@ -992,11 +993,14 @@ export async function resumoFiliados(
   const empId = await tenantAtual()
   const limites = limitesDoPeriodo(periodo)
 
+  // Só cadastros vivos, como a votação e a cobrança (item 17).
   const base = () =>
-    admin
-      .from("filiacoes")
-      .select("id", { count: "exact", head: true })
-      .eq("emp_proprietaria_id", empId)
+    soCadastrosVivos(
+      admin
+        .from("filiacoes")
+        .select("id", { count: "exact", head: true })
+        .eq("emp_proprietaria_id", empId)
+    )
 
   const ativos = () => base().eq("filiacao_condicao", "Ativo")
 
@@ -1008,15 +1012,17 @@ export async function resumoFiliados(
     [filiacoesNoPeriodo, desfiliacoesNoPeriodo],
   ] = await Promise.all([
     Promise.all([
-      base().not("filiacao_excluida", "is", true),
+      base(),
       ativos().eq("sexo", "Masculino"),
       ativos().eq("sexo", "Feminino"),
       ativos().eq("sexo", "Outro"),
       ativos().is("sexo", null),
-      admin
-        .from("filiacoes")
-        .select("id, nome_completo", { count: "exact" })
-        .eq("emp_proprietaria_id", await tenantAtual())
+      soCadastrosVivos(
+        admin
+          .from("filiacoes")
+          .select("id, nome_completo", { count: "exact" })
+          .eq("emp_proprietaria_id", await tenantAtual())
+      )
         .eq("filiacao_condicao", "Ativo")
         .eq("nascimento_dia", hoje.dia)
         .eq("nascimento_mes", hoje.mes)

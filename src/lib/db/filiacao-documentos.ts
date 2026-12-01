@@ -194,16 +194,18 @@ export async function removerDocumentoDoVinculo(
   const valor = (tipo === "ficha"
     ? vinculo.ficha_filiacao
     : vinculo.carta_desfiliacao) as string | null
-  if (valor && !ehDoBubble(valor)) {
-    await admin.storage.from(BUCKET).remove([valor])
-  }
 
+  // Primeiro o vínculo larga o arquivo, depois o arquivo sai (revisão da
+  // Filiação, item 21): na ordem inversa, uma falha deixava o vínculo
+  // apontando para um PDF que não existe mais.
   const { error } = await admin
     .from("filiacao_vinculos")
     .update({ [COLUNA[tipo]]: null })
     .eq("emp_proprietaria_id", emp)
     .eq("id", vinculoId)
-  return error ? { erro: error.message } : {}
+  if (error) return { erro: error.message }
+  await removerArquivos([valor])
+  return {}
 }
 
 /**
@@ -240,22 +242,18 @@ export async function documentosNoBubble(): Promise<{
  * fica órfão no armazenamento, invisível e sem dono. O que veio do Bubble não
  * é nosso e fica onde está.
  */
-export async function removerArquivosDoVinculo(
-  vinculoId: string
-): Promise<void> {
-  const admin = await createAdminClient()
-  const { data } = await admin
-    .from("filiacao_vinculos")
-    .select("ficha_filiacao, carta_desfiliacao")
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .eq("id", vinculoId)
-    .maybeSingle()
-  if (!data) return
-
-  const nossos = [data.ficha_filiacao, data.carta_desfiliacao].filter(
+/**
+ * Apaga do armazenamento os PDFs nossos (os do Bubble ficam onde estão). Chamar
+ * DEPOIS de o vínculo deixar de apontar para eles.
+ */
+export async function removerArquivos(caminhos: (string | null | undefined)[]): Promise<void> {
+  const nossos = caminhos.filter(
     (v): v is string => typeof v === "string" && ehArquivo(v) && !ehDoBubble(v)
   )
-  if (nossos.length > 0) {
-    await admin.storage.from(BUCKET).remove(nossos)
-  }
+  if (nossos.length === 0) return
+  const admin = await createAdminClient()
+  const { error } = await admin.storage.from(BUCKET).remove(nossos)
+  // Arquivo que ficou é só espaço ocupado; o registro já está certo.
+  if (error) console.error("[filiacao-documentos] arquivo não removido:", error.message)
 }
+

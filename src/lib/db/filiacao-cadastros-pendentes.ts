@@ -207,6 +207,7 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
         .eq("emp_proprietaria_id", emp)
         .eq("filiacao_condicao", "Ativo")
         .not("filiacao_excluida", "is", true)
+        .is("anonimizada_em", null)
         .order("id", { ascending: true })
         .range(de, ate)
     ),

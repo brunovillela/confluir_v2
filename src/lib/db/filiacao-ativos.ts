@@ -71,6 +71,7 @@ export async function filiadosAtivos(): Promise<Map<string, FiliadoAtivo>> {
       .select("id, cpf, nome_completo, matricula_sindical")
       .eq("emp_proprietaria_id", emp)
       .eq("filiacao_condicao", CONDICAO_ATIVO)
+      // Mesmo filtro de soCadastrosVivos (filiacao-vivos.ts), escrito aqui por causa do .order/.range.
       .not("filiacao_excluida", "is", true)
       .is("anonimizada_em", null)
       // Sem uma ordem estável, linhas repetem ou somem entre um lote e outro.

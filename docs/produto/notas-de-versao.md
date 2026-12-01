@@ -27,6 +27,8 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Filiados → Controle de envio: depósito abaixo do total da relação, com o prazo vencido, vira Depósito a menor e entra na cobrança (lote, automática e avulsa), com o total, o depositado e quanto falta no e-mail.
 - Filiados → Receitas: remessa fechada trava a relação (lançar, excluir, mudar valor, trocar de remessa); Pix e depósitos continuam entrando. Trocar de remessa não soma mais com os lançamentos que o destino já tinha da fonte.
 - Filiados → Receitas, página da fonte: o quadro Valores para conferir lista estornos (negativos) e valores muito acima ou abaixo do que a pessoa costuma pagar. A leitura por IA passa a trazer os valores zerados e negativos, como a planilha.
+- Filiados: o número de ativos é o mesmo em todas as telas — painel, Saúde dos cadastros, Acompanhamento e as bases de votação e cobrança contam só cadastros vivos (sem excluídos, unidos a outro ou anonimizados). Cadastro novo já nasce com a data da condição, e não vai mais para o fim do Acompanhamento como sem data.
+- Filiados → relatórios: cadastros com CPF inválido (como "0") não se misturam mais, e o mesmo CPF com e sem máscara conta como uma pessoa só. Excluir um vínculo só apaga a ficha e a carta anexadas depois de o vínculo sair.
 
 ## 30/11/2026 — Pessoal: roteiro de admissão e de desligamento
 
