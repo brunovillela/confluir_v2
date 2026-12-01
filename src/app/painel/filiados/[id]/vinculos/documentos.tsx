@@ -5,6 +5,7 @@ import { Download, FileCheck2, Loader2, Trash2, Upload } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
@@ -46,7 +47,13 @@ export function DocumentoDoVinculo({
     removerDocumentoAction,
     {}
   )
-  const envio2 = useEnvioFormulario(removerAction, remocao)
+  const envio2 = useEnvioFormulario(removerAction, remocao, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        `Remover a ${TITULO[doc.tipo].toLowerCase()} deste vínculo? O arquivo é apagado do armazenamento e não dá para desfazer.`
+      ),
+  })
   const estado = envio.erro || envio.ok ? envio : remocao
 
   return (

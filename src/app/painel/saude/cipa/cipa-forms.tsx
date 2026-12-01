@@ -6,6 +6,7 @@ import { Check, Loader2, Save, Trash2, Upload, UserPlus, X } from "lucide-react"
 import { EmpresaCombobox, type EmpresaOpcao } from "@/components/empresa-combobox"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SITUACOES_CIPA, type ReuniaoCipa } from "@/lib/cipa-constantes"
@@ -386,7 +387,13 @@ export function AtaForm({ reuniaoId }: { reuniaoId: string }) {
 
 export function ExcluirReuniaoBotao({ id }: { id: string }) {
   const [estado, formAction, pendente] = useActionState(excluirReuniaoAction, {})
-  const envio4 = useEnvioFormulario(formAction, estado)
+  const envio4 = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Excluir esta reunião da CIPA? Os representantes e a ata anexada saem junto. Não dá para desfazer."
+      ),
+  })
   return (
     <form action={formAction} {...envio4}>
       <input type="hidden" name="id" value={id} />

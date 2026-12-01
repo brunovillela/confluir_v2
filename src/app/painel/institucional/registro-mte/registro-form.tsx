@@ -5,6 +5,7 @@ import { Loader2, Trash2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -173,7 +174,13 @@ export function BotaoExcluirRegistro({ registroId }: { registroId: string }) {
     excluirRegistroAction,
     {}
   )
-  const envio2 = useEnvioFormulario(formAction, estado)
+  const envio2 = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Excluir este registro do MTE? O documento anexado vai junto. Não dá para desfazer."
+      ),
+  })
   return (
     <form action={formAction} {...envio2}>
       <input type="hidden" name="registro_id" value={registroId} />

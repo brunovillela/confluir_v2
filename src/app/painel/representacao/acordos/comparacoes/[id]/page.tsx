@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, FileSpreadsheet, FileText, Trash2 } from "lucide-react"
 
+import { BotaoConfirmar } from "@/components/botao-confirmar"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -245,10 +246,15 @@ export default async function ComparacaoPage({
 
       <form action={excluirComparacaoAction} className="flex justify-end">
         <input type="hidden" name="comparacao_id" value={id} />
-        <Button type="submit" variant="ghost" size="sm" className="text-destructive">
+        <BotaoConfirmar
+          variant="ghost"
+          size="sm"
+          className="text-destructive"
+          mensagem="Excluir esta comparação? Os pares e as análises dela vão junto; os acordos em si não mudam. Não dá para desfazer."
+        >
           <Trash2 />
           Excluir comparação
-        </Button>
+        </BotaoConfirmar>
       </form>
     </>
   )

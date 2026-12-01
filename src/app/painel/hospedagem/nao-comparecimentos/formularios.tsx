@@ -5,6 +5,7 @@ import { Loader2, ShieldCheck, Undo2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { mascaraCpf } from "@/lib/mascaras"
@@ -38,8 +39,16 @@ export function AbonarForm({ cupomId }: { cupomId: string }) {
 
 export function LiberarForm() {
   const [estado, formAction, pendente] = useActionState(liberarAction, {})
-  const envio2 = useEnvioFormulario(formAction, estado)
   const [cpf, setCpf] = useState("")
+  const envio2 = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(e, {
+        titulo: `Liberar a punição do CPF ${cpf}?`,
+        descricao:
+          "A partir de agora, todas as faltas anteriores dessa pessoa deixam de contar para a suspensão ou o direito desabilitado. Não dá para desfazer.",
+        confirmar: "Liberar",
+      }),
+  })
 
   return (
     <form action={formAction} {...envio2} className="grid gap-3">

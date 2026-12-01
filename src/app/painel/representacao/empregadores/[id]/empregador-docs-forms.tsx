@@ -5,6 +5,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -97,7 +98,15 @@ export function BotaoExcluirDocumento({
 }) {
   const [, formAction, pendente] = useActionState(excluirDocumentoAction, {})
   return (
-    <form action={formAction}>
+    <form
+      action={formAction}
+      onSubmit={(e) =>
+        confirmarEnvio(
+          e,
+          "Remover este documento do empregador? O registro e o arquivo anexado são apagados. Não dá para desfazer."
+        )
+      }
+    >
       <input type="hidden" name="documento_id" value={documentoId} />
       <input type="hidden" name="empresa_id" value={empresaId} />
       <Button

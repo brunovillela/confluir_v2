@@ -13,6 +13,7 @@ import {
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -127,16 +128,19 @@ function BotaoIcone({
   title,
   children,
   destrutivo,
+  confirmacao,
 }: {
   action: ActionForm
   hidden: Record<string, string>
   title: string
   children: React.ReactNode
   destrutivo?: boolean
+  /** Pergunta antes de enviar (ações que apagam). */
+  confirmacao?: string
 }) {
   const [, act, pend] = useActionState(action, {})
   return (
-    <form action={act}>
+    <form action={act} onSubmit={confirmacao ? (e) => confirmarEnvio(e, confirmacao) : undefined}>
       {Object.entries(hidden).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
@@ -231,6 +235,7 @@ export function LinhaLink({
           hidden={{ id: link.id }}
           title="Excluir link"
           destrutivo
+          confirmacao="Excluir este link? Ele sai da página e a contagem de cliques registrada é apagada. Não dá para desfazer."
         >
           <X className="size-3.5" />
         </BotaoIcone>

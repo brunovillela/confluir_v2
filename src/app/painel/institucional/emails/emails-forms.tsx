@@ -5,6 +5,7 @@ import { Loader2, Trash2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { EmailInstitucional } from "@/lib/db/emails-institucionais"
@@ -152,7 +153,13 @@ export function EditarEmail({
 
 export function BotaoExcluirEmail({ id }: { id: string }) {
   const [estado, formAction, pendente] = useActionState(excluirEmailAction, {})
-  const envio3 = useEnvioFormulario(formAction, estado)
+  const envio3 = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Remover este e-mail institucional da lista? O endereço e o responsável saem do cadastro. Não dá para desfazer."
+      ),
+  })
 
   return (
     <form action={formAction} {...envio3}>

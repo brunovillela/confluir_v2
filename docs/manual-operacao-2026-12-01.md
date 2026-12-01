@@ -31,6 +31,8 @@ Sete redatores, um por área, leram as telas no código: páginas, componentes, 
 Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
 
 ### Ações que apagam ou não têm volta, sem confirmação
+**Corrigido em 01/12:** todas as ações abaixo pedem confirmação no diálogo padrão (`components/ui/confirmacao.tsx`). A pergunta diz o que se perde e se dá para desfazer. Também entraram **Liberar** punição (hospedagem) e **Aprovar e gerar ordem** (Jurídico). Para formulário em página de servidor, foi criado o `components/botao-confirmar.tsx`. **Liberar** não existia no Mapa de hóspedes: ele fica em Não comparecimentos.
+
 - Filiados:
   - **Remover** documento do vínculo apaga o arquivo: `app/painel/filiados/[id]/vinculos/documentos.tsx:87-101`.
   - **Revogar** efeito suspensivo: `app/painel/filiados/direitos/formularios.tsx:344-365`.

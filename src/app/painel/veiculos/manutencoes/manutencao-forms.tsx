@@ -12,6 +12,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -592,7 +593,13 @@ export function PlanoEditavel({
   const [estado, formAction, pendente] = useActionState(salvarPlano, {})
   const envio3 = useEnvioFormulario(formAction, estado)
   const [estadoRem, removerAction, removendo] = useActionState(removerPlano, {})
-  const envio4 = useEnvioFormulario(removerAction, estadoRem)
+  const envio4 = useEnvioFormulario(removerAction, estadoRem, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Excluir esta programação de preventiva? O veículo deixa de ter esse lembrete; as manutenções já feitas continuam no prontuário. Não dá para desfazer."
+      ),
+  })
 
   const intervalo = [
     plano.intervalo_dias ? `${plano.intervalo_dias} dias` : null,

@@ -7,6 +7,7 @@ import { CartaoEditavel } from "@/components/cartao-editavel"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -514,7 +515,13 @@ export function ItemEditavel({ item }: { item: ItemForm }) {
   const [estado, formAction, pendente] = useActionState(salvarItem, {})
   const envio4 = useEnvioFormulario(formAction, estado)
   const [estadoRem, removerAction, removendo] = useActionState(removerItem, {})
-  const envio5 = useEnvioFormulario(removerAction, estadoRem)
+  const envio5 = useEnvioFormulario(removerAction, estadoRem, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Excluir este item do checklist? Ele some dos próximos checklists. Não dá para desfazer; se já foi usado, desative-o em vez de excluir."
+      ),
+  })
 
   return (
     <CartaoEditavel

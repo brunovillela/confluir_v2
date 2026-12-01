@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -141,7 +142,15 @@ export function Janelas({
                               : "horário livre"}
                           </Badge>
                           {podeGerir && (
-                            <form action={excluirJanelaAction}>
+                            <form
+                              action={excluirJanelaAction}
+                              onSubmit={(e) =>
+                                confirmarEnvio(
+                                  e,
+                                  "Excluir esta faixa de horário? O espaço deixa de oferecer esse horário neste dia da semana. Não dá para desfazer."
+                                )
+                              }
+                            >
                               <input type="hidden" name="id" value={j.id} />
                               <input type="hidden" name="espaco_id" value={espacoId} />
                               <Button
@@ -327,7 +336,15 @@ export function Bloqueios({
                         Encerrar
                       </Button>
                     </form>
-                    <form action={excluirBloqueioAction}>
+                    <form
+                      action={excluirBloqueioAction}
+                      onSubmit={(e) =>
+                        confirmarEnvio(
+                          e,
+                          "Excluir este bloqueio? Ele sai do histórico do espaço. Para só terminá-lo e manter o registro, use Encerrar. Não dá para desfazer."
+                        )
+                      }
+                    >
                       <input type="hidden" name="id" value={b.id} />
                       <input type="hidden" name="espaco_id" value={espacoId} />
                       <Button

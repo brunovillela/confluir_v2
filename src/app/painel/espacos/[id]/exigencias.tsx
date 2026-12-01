@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { GATILHOS, rotuloGatilho, type Gatilho } from "@/lib/espacos-constantes"
@@ -219,7 +220,15 @@ function LinhaRegra({
         </Badge>
       </span>
       {podeGerir && (
-        <form action={excluirRegraAction}>
+        <form
+          action={excluirRegraAction}
+          onSubmit={(e) =>
+            confirmarEnvio(
+              e,
+              "Excluir esta regra? O espaço deixa de exigir o que ela pede (bombeiros, seguranças). Não dá para desfazer."
+            )
+          }
+        >
           <input type="hidden" name="id" value={regra.id} />
           <input type="hidden" name="espaco_id" value={espacoId} />
           <Button

@@ -5,6 +5,7 @@ import { Loader2, Sparkles, Trash2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -328,7 +329,13 @@ export function BotaoExcluirAta({
   mandatoId: string | null
 }) {
   const [estado, formAction, pendente] = useActionState(excluirAtaAction, {})
-  const envio = useEnvioFormulario(formAction, estado)
+  const envio = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Excluir esta ata? O PDF e as deliberações vão junto. Não dá para desfazer."
+      ),
+  })
   return (
     <form action={formAction} {...envio}>
       <input type="hidden" name="ata_id" value={ataId} />

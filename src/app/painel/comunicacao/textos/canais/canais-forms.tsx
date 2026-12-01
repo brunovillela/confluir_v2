@@ -6,6 +6,7 @@ import { Loader2, Plus, Save, Trash2 } from "lucide-react"
 import { CartaoEditavel } from "@/components/cartao-editavel"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -147,7 +148,13 @@ export function CanalEditavel({ canal }: { canal: CanalLinha }) {
   const [estado, formAction, pendente] = useActionState(salvarCanal, {})
   const envio2 = useEnvioFormulario(formAction, estado)
   const [estadoRem, removerAction, removendo] = useActionState(removerCanal, {})
-  const envio3 = useEnvioFormulario(removerAction, estadoRem)
+  const envio3 = useEnvioFormulario(removerAction, estadoRem, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Excluir este canal? Ele deixa de aparecer na redação dos textos (canal já usado em textos não pode ser excluído; desative-o). Não dá para desfazer."
+      ),
+  })
 
   return (
     <CartaoEditavel

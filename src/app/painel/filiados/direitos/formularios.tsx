@@ -5,6 +5,7 @@ import { Loader2, Save, ShieldOff, Undo2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -346,7 +347,13 @@ export function RevogarSuspensao({ id }: { id: string }) {
     revogarSuspensaoAction,
     {}
   )
-  const envio4 = useEnvioFormulario(formAction, estado)
+  const envio4 = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Revogar o efeito suspensivo? Vale na hora: a inadimplência volta a contar contra o filiado. Para restabelecer, é preciso conceder de novo."
+      ),
+  })
 
   if (estado.ok) {
     return <span className="text-muted-foreground text-xs">{estado.ok}</span>

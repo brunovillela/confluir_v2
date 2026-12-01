@@ -150,7 +150,10 @@ export function ExcluirItemModelo({ id }: { id: string }) {
       className="text-destructive hover:text-destructive size-8"
       aria-label="Excluir do modelo"
       disabled={pendente}
-      onClick={() => iniciar(async () => void (await excluirItemModeloAction(id)))}
+      onClick={async () => {
+        if (!(await confirmar("Excluir este item do modelo? As próximas demandas criadas pelo modelo não terão mais ele; as já criadas não mudam. Não dá para desfazer."))) return
+        iniciar(async () => void (await excluirItemModeloAction(id)))
+      }}
     >
       {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
     </Button>

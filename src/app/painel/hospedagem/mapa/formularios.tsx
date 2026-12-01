@@ -22,7 +22,15 @@ export function RemanejarForm({
   totalQuartos: number
 }) {
   const [estado, formAction, pendente] = useActionState(remanejarAction, {})
-  const envio = useEnvioFormulario(formAction, estado)
+  const envio = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(e, {
+        titulo: `Remanejar para o quarto ${new FormData(e.currentTarget).get("quarto")}?`,
+        descricao:
+          "A reserva muda de quarto em todas as noites da estadia, mesmo com a alocação travada. Ninguém é avisado. Dá para desfazer remanejando de volta.",
+        confirmar: "Remanejar",
+      }),
+  })
   const outros = Array.from({ length: totalQuartos }, (_, i) => i + 1).filter(
     (q) => q !== quartoAtual
   )

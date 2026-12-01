@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Trash2 } from "lucide-react"
 
+import { BotaoConfirmar } from "@/components/botao-confirmar"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -82,10 +83,15 @@ export default async function MensagemEspecificaPage({
       {modelo && (
         <form action={excluirModeloAction} className="flex justify-end">
           <input type="hidden" name="id" value={modelo.id} />
-          <Button type="submit" variant="ghost" size="sm" className="text-destructive">
+          <BotaoConfirmar
+            variant="ghost"
+            size="sm"
+            className="text-destructive"
+            mensagem="Excluir esta mensagem de aniversário? O texto e os critérios são apagados, e quem a recebia passa a receber outra mensagem que atenda ou a padrão. Não dá para desfazer."
+          >
             <Trash2 />
             Excluir esta mensagem
-          </Button>
+          </BotaoConfirmar>
         </form>
       )}
     </>

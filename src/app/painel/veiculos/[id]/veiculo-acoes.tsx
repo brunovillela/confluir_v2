@@ -27,7 +27,15 @@ export function ManutencaoVeiculoBotao({
     alternarManutencaoAction,
     {}
   )
-  const envio = useEnvioFormulario(formAction, estado)
+  const envio = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        manutencao
+          ? "Concluir a manutenção deste veículo? Ele volta a ficar disponível para retiradas e reservas."
+          : "Enviar este veículo para manutenção? Ele fica bloqueado para retiradas e reservas até alguém concluir a manutenção."
+      ),
+  })
   return (
     <form action={formAction} {...envio} className="grid gap-1">
       <input type="hidden" name="veiculo_id" value={veiculoId} />

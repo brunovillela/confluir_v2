@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, Lock, Unlock } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 
@@ -21,7 +22,13 @@ export function ApuracaoForm({
   disponivel?: boolean
 }) {
   const [estEnc, actEnc, pendEnc] = useActionState(encerrarApuracaoAction, {})
-  const envio1 = useEnvioFormulario(actEnc, estEnc)
+  const envio1 = useEnvioFormulario(actEnc, estEnc, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Encerrar a apuração? O resultado é congelado e liberado ao filiado na hora. Dá para reabrir depois, mas a reabertura exige um motivo e fica no livro da apuração."
+      ),
+  })
   const [estReab, actReab, pendReab] = useActionState(reabrirApuracaoAction, {})
   const envio2 = useEnvioFormulario(actReab, estReab)
   const [reabrindo, setReabrindo] = useState(false)

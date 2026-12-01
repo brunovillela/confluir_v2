@@ -5,6 +5,7 @@ import { Check, Loader2, Save, X } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -156,7 +157,18 @@ export function AvaliarReembolsoForm({
     avaliarReembolsoAction,
     {}
   )
-  const envio3 = useEnvioFormulario(formAction, estado)
+  const envio3 = useEnvioFormulario(formAction, estado, {
+    antes: (e) => {
+      const botao = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+      if (botao?.value !== "aprovar") return
+      confirmarEnvio(e, {
+        titulo: "Aprovar e gerar a ordem de pagamento?",
+        descricao:
+          "A ordem ao escritório é criada na hora e segue para autorização no Financeiro. Não há como desaprovar pelo Jurídico.",
+        confirmar: "Aprovar e gerar ordem",
+      })
+    },
+  })
   return (
     <form action={formAction} {...envio3} className="grid gap-3">
       <input type="hidden" name="reembolso_id" value={reembolsoId} />

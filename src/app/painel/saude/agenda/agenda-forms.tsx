@@ -4,6 +4,7 @@ import { useActionState } from "react"
 import { Loader2, Save, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { AgendamentoSaude, Profissional } from "@/lib/db/atendimentos"
@@ -127,7 +128,13 @@ export function ExcluirAgendamentoForm({ id }: { id: string }) {
     excluirAgendamentoAction,
     {}
   )
-  const envio2 = useEnvioFormulario(formAction, estado)
+  const envio2 = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Excluir este agendamento? O horário sai da agenda de atendimentos. Não dá para desfazer."
+      ),
+  })
   return (
     <form action={formAction} {...envio2}>
       <input type="hidden" name="id" value={id} />

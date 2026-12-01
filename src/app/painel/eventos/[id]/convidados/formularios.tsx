@@ -5,6 +5,7 @@ import { Loader2, Trash2, Upload, UserPlus } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { mascaraCpf, mascaraTelefone } from "@/lib/mascaras"
@@ -191,7 +192,13 @@ export function RemoverConvidado({
     excluirConvidadoAction,
     {}
   )
-  const envio3 = useEnvioFormulario(formAction, estado)
+  const envio3 = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        `Remover ${nome} da lista de convidados? A inscrição é apagada e a vaga fica livre. Para voltar, é preciso convidar de novo.`
+      ),
+  })
 
   return (
     <form action={formAction} {...envio3} className="flex items-center gap-2">

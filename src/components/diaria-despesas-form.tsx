@@ -6,6 +6,7 @@ import { Loader2, Paperclip, Plus, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { type EstadoForm } from "@/lib/contas"
@@ -83,7 +84,15 @@ export function DespesasDaDiaria({
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="tabular-nums">{formatarMoeda(d.valor)}</span>
-                  <form action={remover}>
+                  <form
+                    action={remover}
+                    onSubmit={(e) =>
+                      confirmarEnvio(
+                        e,
+                        "Excluir esta despesa? Ela sai do total da diária e o comprovante anexado é apagado. Não dá para desfazer."
+                      )
+                    }
+                  >
                     <input type="hidden" name="id" value={d.id} />
                     <input type="hidden" name="solicitacao_id" value={solicitacaoId} />
                     <Button

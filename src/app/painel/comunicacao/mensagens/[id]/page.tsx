@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, CalendarX, OctagonX, RotateCcw, Trash2 } from "lucide-react"
 
+import { BotaoConfirmar } from "@/components/botao-confirmar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -100,10 +101,15 @@ export default async function MalaDiretaPage({
         />
         <form action={excluirRascunhoAction} className="flex justify-end">
           <input type="hidden" name="id" value={m.id} />
-          <Button type="submit" variant="ghost" size="sm" className="text-destructive">
+          <BotaoConfirmar
+            variant="ghost"
+            size="sm"
+            className="text-destructive"
+            mensagem="Excluir este rascunho? O texto e o recorte da mensagem são apagados. Não dá para desfazer."
+          >
             <Trash2 />
             Excluir rascunho
-          </Button>
+          </BotaoConfirmar>
         </form>
       </>
     )
@@ -166,10 +172,20 @@ export default async function MalaDiretaPage({
                 <EnviarMalaDireta id={m.id} pendentes={conta("pendente")} autoIniciar={q.enviar === "1"} />
                 <form action={interromperEnvioAction}>
                   <input type="hidden" name="id" value={m.id} />
-                  <Button type="submit" variant="outline" className="text-destructive">
+                  <BotaoConfirmar
+                    variant="outline"
+                    className="text-destructive"
+                    mensagem={{
+                      titulo: "Interromper o envio?",
+                      descricao:
+                        "Os e-mails que ainda estão na fila não serão enviados, e a mensagem não pode ser retomada. Não dá para desfazer.",
+                      confirmar: "Interromper",
+                      destrutivo: true,
+                    }}
+                  >
                     <OctagonX />
                     Interromper envio
-                  </Button>
+                  </BotaoConfirmar>
                 </form>
               </>
             )}
