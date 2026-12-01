@@ -133,6 +133,11 @@ Os caminhos estão nos relatórios dos redatores (transcrição da sessão de 01
 
 ### Ajuda por IA lê só o começo do manual (anterior a este trabalho)
 - `src/lib/db/ajuda-ia.ts:27-31`: a pergunta à IA recebe o manual inteiro cortado em 120 mil caracteres. A base (`base-conhecimento.ts`) tinha cerca de 1,2 milhão e agora tem 1,6 milhão. A IA só vê as primeiras áreas e responde mal sobre o resto. O caminho é escolher os artigos relevantes à pergunta (área de quem pergunta e palavras da pergunta) antes de montar o contexto.
+- **Corrigido em 01/12** (`src/lib/ajuda/selecao.ts`):
+  - Cada artigo é dividido em trechos de cerca de 2.500 caracteres.
+  - Os trechos ganham nota pelas palavras da pergunta (sem acento, pela raiz, com mais peso para palavra rara e para o título do artigo).
+  - Entram os de maior nota até 100 mil caracteres, com o começo de cada artigo escolhido. Segue junto a lista dos outros artigos.
+  - Teste em `tests/unidade/ajuda-selecao.spec.ts`.
 
 ### Prints desatualizados
 - `public/ajuda/financeiro/ordem-detalhe.png`: botão antigo "Extrato (PDF)".

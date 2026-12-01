@@ -1,6 +1,8 @@
 import "server-only"
 
 import { BASE_AJUDA } from "@/lib/ajuda/base-conhecimento"
+import { AREAS_AJUDA } from "@/lib/ajuda/manifesto"
+import { selecionarArtigos, type ArtigoSelecionavel } from "@/lib/ajuda/selecao"
 import { pessoasComAcesso } from "@/lib/db/acessos"
 import { gerarTextoIA } from "@/lib/ia"
 
@@ -9,9 +11,40 @@ const SYSTEM = `Você é o assistente do Manual do Confluir, um sistema de gest�
 Regras:
 - Responda em português, de forma direta e prática. Quando fizer sentido, dê o passo a passo e diga em qual ÁREA/tela a ação acontece.
 - Se a ação pertencer a uma ÁREA a que QUEM PERGUNTA não tem acesso, avise isso e indique QUEM ela pode procurar — escolhendo, entre as PESSOAS listadas, alguém que tenha acesso à área relevante (cite o nome). Se não houver ninguém, oriente a procurar a administração/coordenação.
+- O MANUAL vem em trechos escolhidos pelas palavras da pergunta, cada um com o título e o endereço do artigo. Quando a resposta vier de um artigo, cite o título dele para a pessoa ler o resto. Se os trechos não respondem mas um dos OUTROS ARTIGOS parece tratar do assunto, indique esse artigo pelo título.
 - Se a pergunta não estiver coberta pelo manual, seja honesto ("isso não está no manual") e, se possível, indique quem pode ajudar.
 - NUNCA invente funcionalidades, telas ou dados. NÃO exponha e-mails, CPFs ou dados pessoais — indique pessoas apenas pelo nome.
 - Use texto simples (sem markdown pesado): parágrafos curtos e hífens "- " para listas. Seja conciso (até ~10 linhas).`
+
+let artigosCache: ArtigoSelecionavel[] | null = null
+
+/** A base gerada do manual, com o título de cada artigo vindo do índice. */
+function artigosDoManual(): ArtigoSelecionavel[] {
+  if (!artigosCache) {
+    const titulos = new Map<string, string>()
+    for (const area of AREAS_AJUDA)
+      for (const art of area.artigos) titulos.set(`${area.slug}/${art.slug}`, art.titulo)
+    artigosCache = BASE_AJUDA.map((a) => ({
+      ...a,
+      titulo: titulos.get(`${a.area}/${a.slug}`),
+    }))
+  }
+  return artigosCache
+}
+
+function tituloDaArea(slug: string): string {
+  return AREAS_AJUDA.find((a) => a.slug === slug)?.titulo ?? slug
+}
+
+function indiceDoManual(incluidos: { area: string; slug: string }[]): string {
+  const ja = new Set(incluidos.map((a) => `${a.area}/${a.slug}`))
+  return AREAS_AJUDA.map((area) => {
+    const resto = area.artigos.filter((a) => !ja.has(`${area.slug}/${a.slug}`))
+    return resto.length ? `- ${area.titulo}: ${resto.map((a) => a.titulo).join("; ")}` : ""
+  })
+    .filter(Boolean)
+    .join("\n")
+}
 
 export async function responderPerguntaAjuda(
   pergunta: string,
@@ -23,12 +56,23 @@ export async function responderPerguntaAjuda(
 
   const pessoas = await pessoasComAcesso()
 
-  // O manual inteiro cabe no contexto do modelo; corta por segurança.
-  const manual = BASE_AJUDA.map(
-    (a) => `## ${a.area} / ${a.slug}\n${a.texto}`
-  )
-    .join("\n\n")
-    .slice(0, 120000)
+  // O manual inteiro não cabe no contexto: vão os trechos ligados à pergunta.
+  const { artigos, semCasamento } = selecionarArtigos(p, artigosDoManual(), {
+    orcamento: 100000,
+    reserva: (a) => a.area === "introducao",
+  })
+  const manual =
+    (semCasamento
+      ? "(Nenhum trecho do manual tem as palavras da pergunta; seguem os artigos da Introdução.)\n\n"
+      : "") +
+    artigos
+      .map((a) => {
+        const endereco = `/painel/ajuda/${a.area}${a.slug === "index" ? "" : `/${a.slug}`}`
+        const cabeca = `## ${a.titulo ?? a.slug} (${tituloDaArea(a.area)} — ${endereco})${a.parcial ? " [só os trechos ligados à pergunta]" : ""}`
+        return `${cabeca}\n${a.trechos.join("\n[…]\n")}`
+      })
+      .join("\n\n") +
+    `\n\n---\nOUTROS ARTIGOS DO MANUAL (não incluídos acima; se a resposta puder estar num deles, indique-o pelo título):\n${indiceDoManual(artigos)}`
 
   const listaPessoas =
     pessoas
