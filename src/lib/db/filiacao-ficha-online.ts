@@ -13,6 +13,7 @@ import {
   faltaNoPasso,
   mesmoNascimento,
   primeiroPassoIncompleto,
+  problemaNaAdmissao,
   type DadosFicha,
 } from "@/lib/ficha-filiacao"
 import { bloqueioAtivo, limparFalhasLogin, registrarFalhaLogin } from "@/lib/login-bloqueio"
@@ -324,7 +325,7 @@ export async function abrirPeloLink(token: string, ip: string | null, ua: string
   return { expirado: false, situacao }
 }
 
-export type UltimoVinculo = { fonteId: string; fonte: string | null; matricula: string | null; cargo: string | null; lotacao: string | null }
+export type UltimoVinculo = { fonteId: string; fonte: string | null; matricula: string | null; cargo: string | null; lotacao: string | null; admissao: string | null }
 
 export type FichaParaPreencher = {
   id: string
@@ -356,6 +357,7 @@ const COLUNAS_FICHA = [
   "matricula",
   "cargo",
   "lotacao",
+  "admissao",
 ] as const
 
 /**
@@ -389,7 +391,7 @@ export async function fichaParaPreencher(token: string): Promise<FichaParaPreenc
       admin.from("filiacoes").select("*").eq("id", cadastroId).eq("emp_proprietaria_id", emp).maybeSingle(),
       admin
         .from("filiacao_vinculos")
-        .select("fonte_pagadora_id, matricula, cargo, lotacao, fonte_pg_cargo, fonte_pg_lotacao, data_filiacao, created_at")
+        .select("fonte_pagadora_id, matricula, cargo, lotacao, fonte_pg_cargo, fonte_pg_lotacao, data_entrada_admissao, fonte_pg_admissao, data_filiacao, created_at")
         .eq("filiado_id", cadastroId)
         .eq("emp_proprietaria_id", emp)
         .not("fonte_pagadora_id", "is", null)
@@ -406,6 +408,7 @@ export async function fichaParaPreencher(token: string): Promise<FichaParaPreenc
         matricula: texto(v.matricula),
         cargo: texto(v.cargo) ?? texto(v.fonte_pg_cargo),
         lotacao: texto(v.lotacao) ?? texto(v.fonte_pg_lotacao),
+        admissao: (texto(v.data_entrada_admissao) ?? texto(v.fonte_pg_admissao))?.slice(0, 10) ?? null,
       }
     }
     if (f && passo === 0) {
@@ -457,6 +460,10 @@ export async function salvarPassoDaFicha(
   if (passo === 3 && dados.mesma_fonte === true && ficha.ultimoVinculo) dados.empregador_id = ficha.ultimoVinculo.fonteId
   const falta = faltaNoPasso(passo, dados)
   if (falta) return { erro: falta.erro, campo: falta.campo }
+  if (passo === 3) {
+    const admissao = problemaNaAdmissao({ ...dados, nascimento: ficha.dados.nascimento })
+    if (admissao) return { erro: admissao, campo: "admissao" }
+  }
 
   const so = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null)
   const digitos = (v: string | null | undefined) => (so(v) ? so(v)!.replace(/\D/g, "") : null)
@@ -486,6 +493,7 @@ export async function salvarPassoDaFicha(
             matricula: so(dados.matricula),
             cargo: so(dados.cargo),
             lotacao: so(dados.lotacao),
+            admissao: so(dados.admissao),
             mesma_fonte: ficha.ultimoVinculo ? dados.mesma_fonte === true : null,
           }
   // Quem salva o passo 1 já respondeu o sexo, mesmo com "Prefiro não informar".

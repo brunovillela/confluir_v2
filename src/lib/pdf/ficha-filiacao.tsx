@@ -205,6 +205,7 @@ export function FichaFiliacaoPDF({
           <Campo rotulo="Matrícula" valor={dados.matricula} />
           <Campo rotulo="Cargo" valor={dados.cargo} />
           <Campo rotulo="Lotação" valor={dados.lotacao} largo />
+          <Campo rotulo="Admissão" valor={dados.admissao ? formatarData(dados.admissao) : null} />
         </View>
 
         <Text style={s.secao}>Declarações</Text>

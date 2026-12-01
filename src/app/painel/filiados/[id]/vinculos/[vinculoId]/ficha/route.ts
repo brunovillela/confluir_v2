@@ -65,7 +65,7 @@ export async function GET(
       .maybeSingle(),
     admin
       .from("filiacao_vinculos")
-      .select("id, filiado_id, cargo, lotacao, matricula, fonte_pagadora_id, fonte_pg_cargo, fonte_pg_lotacao, fonte_pg_matricula, data_filiacao")
+      .select("id, filiado_id, cargo, lotacao, matricula, fonte_pagadora_id, fonte_pg_cargo, fonte_pg_lotacao, fonte_pg_matricula, data_filiacao, data_entrada_admissao, fonte_pg_admissao")
       .eq("emp_proprietaria_id", emp)
       .eq("id", vinculoId)
       .maybeSingle(),
@@ -126,6 +126,7 @@ export async function GET(
     matricula: texto(vinculo.matricula) ?? texto(vinculo.fonte_pg_matricula),
     cargo: texto(vinculo.cargo) ?? texto(vinculo.fonte_pg_cargo),
     lotacao: texto(vinculo.lotacao) ?? texto(vinculo.fonte_pg_lotacao),
+    admissao: texto(vinculo.data_entrada_admissao) ?? texto(vinculo.fonte_pg_admissao),
     emailVerificado: false,
     documentoAssinado: false,
     reprovacao_motivo: null,

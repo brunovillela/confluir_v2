@@ -40,6 +40,8 @@ export type DadosFicha = {
   matricula?: string | null
   cargo?: string | null
   lotacao?: string | null
+  /** Data de admissão na empresa (AAAA-MM-DD), opcional. */
+  admissao?: string | null
 }
 
 type Exigencia = { campo: keyof DadosFicha; mensagem: string; valido?: (v: string) => boolean }
@@ -65,6 +67,15 @@ const EXIGIDOS: Record<1 | 2 | 3, Exigencia[]> = {
     { campo: "empregador_id", mensagem: "Escolha a empresa onde você trabalha." },
     { campo: "matricula", mensagem: "Informe a sua matrícula na empresa." },
   ],
+}
+
+/** Admissão é opcional; se veio, precisa ser uma data real, depois do nascimento. */
+export function problemaNaAdmissao(d: DadosFicha): string | null {
+  const a = (d.admissao ?? "").trim()
+  if (!a) return null
+  if (!dataValida(a)) return "Confira a data de admissão: ela não pode ser no futuro."
+  if (d.nascimento && a <= d.nascimento.slice(0, 10)) return "Confira a data de admissão: ela está antes do seu nascimento."
+  return null
 }
 
 /** O que falta para concluir um passo (o primeiro problema), ou null. */

@@ -48,6 +48,7 @@ export async function salvarPassoAction(_prev: EstadoPasso, fd: FormData): Promi
     matricula: t("matricula"),
     cargo: t("cargo"),
     lotacao: t("lotacao"),
+    admissao: t("admissao"),
     mesma_fonte: mesma === "sim" ? true : mesma === "nao" ? false : null,
   }
   const r = await salvarPassoDaFicha(token, passo, dados)

@@ -8,6 +8,7 @@ import {
   linkWhatsapp,
   mesmoNascimento,
   primeiroPassoIncompleto,
+  problemaNaAdmissao,
   type DadosFicha,
 } from "@/lib/ficha-filiacao"
 
@@ -81,5 +82,17 @@ test.describe("avisos para a gestão", () => {
   test("link do WhatsApp só com DDD", () => {
     expect(linkWhatsapp("(22) 99888-7766")).toBe("https://wa.me/5522998887766")
     expect(linkWhatsapp("99888-7766")).toBeNull()
+  })
+})
+
+test.describe("admissão na empresa", () => {
+  test("é opcional", () => {
+    expect(problemaNaAdmissao({ nascimento: "1986-11-04" })).toBeNull()
+    expect(problemaNaAdmissao({ nascimento: "1986-11-04", admissao: "  " })).toBeNull()
+  })
+  test("data real, não futura, depois do nascimento", () => {
+    expect(problemaNaAdmissao({ nascimento: "1986-11-04", admissao: "2008-03-17" })).toBeNull()
+    expect(problemaNaAdmissao({ nascimento: "1986-11-04", admissao: "2999-01-01" })).toMatch(/futuro/)
+    expect(problemaNaAdmissao({ nascimento: "1986-11-04", admissao: "1980-01-01" })).toMatch(/nascimento/)
   })
 })

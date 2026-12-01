@@ -672,6 +672,7 @@ modulo,tabela,coluna,categoria,titulares,descricao
 "filiacao","filiacao_solicitacoes","mesma_fonte","trabalhista","público externo (candidatos à filiação)","A pessoa continua na fonte pagadora do último vínculo."
 "filiacao","filiacao_solicitacoes","passo","nenhum","público externo (candidatos à filiação)","Até que passo a ficha foi preenchida (o link retoma dali)."
 "filiacao","filiacao_solicitacoes","link_expira_em","nenhum","público externo (candidatos à filiação)","Validade do link do e-mail enquanto a ficha não é concluída."
+"filiacao","filiacao_solicitacoes","admissao","trabalhista","público externo (candidatos à filiação)","Data de admissão na empresa informada na ficha online."
 "filiacao","filiacao_suspensoes","","sensivel_sindical;financeiro;identificacao","filiados","Dispensas concedidas a um filiado (por CPF) da regra de carência ou de inadimplência, total ou para um benefício, com vigência, motivo e revogação."
 "filiacao","filiacao_suspensoes","cpf","identificacao","filiados",""
 "filiacao","filiacao_suspensoes","escopo","financeiro","filiados","carencia ou inadimplencia."

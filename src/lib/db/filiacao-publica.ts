@@ -13,6 +13,7 @@ import { origemAtual, origemDoTenant } from "@/lib/tenant-url"
 import { atribuirMatriculaSindical } from "@/lib/db/filiacao-identidade"
 import { listarFontesPagadoras } from "@/lib/db/fontes"
 import { type FiliacaoCondicao } from "@/lib/filiacao"
+import { formatarData } from "@/lib/formato"
 import { semAcento } from "@/lib/texto"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { DIAS_PARADA } from "@/lib/ficha-filiacao"
@@ -186,6 +187,7 @@ export type SolicitacaoPublica = {
   matricula: string | null
   cargo: string | null
   lotacao: string | null
+  admissao: string | null
   emailVerificado: boolean
   documentoAssinado: boolean
   reprovacao_motivo: string | null
@@ -248,6 +250,7 @@ export async function obterSolicitacaoPorToken(
     matricula: texto(s.matricula),
     cargo: texto(s.cargo),
     lotacao: texto(s.lotacao),
+    admissao: texto(s.admissao),
     emailVerificado: Boolean(s.email_verificado_em),
     documentoAssinado: Boolean(s.documento_assinado_url),
     reprovacao_motivo: texto(s.reprovacao_motivo),
@@ -563,6 +566,7 @@ export async function obterSolicitacaoDetalhe(
     matricula: texto(s.matricula),
     cargo: texto(s.cargo),
     lotacao: texto(s.lotacao),
+    admissao: texto(s.admissao),
     emailVerificado: Boolean(s.email_verificado_em),
     documentoAssinado: Boolean(s.documento_assinado_url),
     reprovacao_motivo: texto(s.reprovacao_motivo),
@@ -718,6 +722,7 @@ export async function avaliarSolicitacao(
         cargo: texto(s.cargo),
         lotacao: texto(s.lotacao),
         matricula: texto(s.matricula),
+        data_entrada_admissao: texto(s.admissao),
         emp_proprietaria_id: empId,
       })
     }
@@ -913,7 +918,7 @@ async function atualizarCadastroNaAprovacao(
   if (texto(s.empregador_id)) {
     const { data: aberto } = await admin
       .from("filiacao_vinculos")
-      .select("id")
+      .select("id, data_entrada_admissao")
       .eq("filiado_id", f.id)
       .eq("fonte_pagadora_id", s.empregador_id)
       .is("data_desfiliacao", null)
@@ -921,6 +926,15 @@ async function atualizarCadastroNaAprovacao(
       .limit(1)
     if (aberto?.length) {
       vinculo = "já havia um vínculo aberto na mesma empresa, mantido"
+      // A admissão informada completa o vínculo que não tinha a data.
+      if (texto(s.admissao) && !aberto[0].data_entrada_admissao) {
+        await admin
+          .from("filiacao_vinculos")
+          .update({ data_entrada_admissao: texto(s.admissao) })
+          .eq("id", aberto[0].id)
+          .eq("emp_proprietaria_id", empId)
+        vinculo += `, com a admissão (${formatarData(texto(s.admissao))}) preenchida`
+      }
     } else {
       const { error: ev } = await admin.from("filiacao_vinculos").insert({
         filiado_id: f.id,
@@ -928,6 +942,7 @@ async function atualizarCadastroNaAprovacao(
         matricula: texto(s.matricula),
         cargo: texto(s.cargo),
         lotacao: texto(s.lotacao),
+        data_entrada_admissao: texto(s.admissao),
         emp_proprietaria_id: empId,
       })
       vinculo = ev ? `o vínculo não pôde ser criado (${ev.message})` : s.mesma_fonte === true ? "vínculo novo na mesma empresa" : "vínculo novo"

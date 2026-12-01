@@ -1095,6 +1095,7 @@ Solicitações de filiação feitas pela ficha pública (/filiar) sem login: dad
 | `mesma_fonte` | boolean | sim |  |  | trabalhista | A pessoa continua na fonte pagadora do último vínculo. |
 | `passo` | smallint | não | `0` |  | nenhum | Até que passo a ficha foi preenchida (o link retoma dali). |
 | `link_expira_em` | timestamp with time zone | sim |  |  | nenhum | Validade do link do e-mail enquanto a ficha não é concluída. |
+| `admissao` | date | sim |  |  | trabalhista | Data de admissão na empresa informada na ficha online. |
 
 Checks: `filiacao_solicitacoes_caminho_check` `CHECK (((caminho IS NULL) OR (caminho = ANY (ARRAY['cadastro'::text, 'outro_email'::text, 'novo'::text]))))`; `filiacao_solicitacoes_situacao_check` `CHECK ((situacao = ANY (ARRAY['aguardando_verificacao'::text, 'em_preenchimento'::text, 'aguardando_assinatura'::text, 'nao_avaliada'::text, 'aprovada'::text, 'reprovada'::text, 'desistente'::text])))`
 

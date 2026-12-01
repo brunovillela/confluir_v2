@@ -6,6 +6,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 30/11/2026 — Pessoal: roteiro de admissão e de desligamento
 
+- Possível duplicidade de pagamento: agora a conferência é exigida também ao pagar pelo caixa (Meu caixa → Vincular ordem) e a remessa bancária deixa de fora a ordem parecida com outra até o par ser conferido. A Ajuda foi atualizada (ordens, aprovação por alçada, caixa e remessas).
 - Ponto: as ausências cadastradas valem nos dias do espelho, mesmo lançadas depois do AFD — atestado (afastamento médico), falta justificada autorizada, férias, licença, trabalho externo. O dia coberto não pede justificativa e não conta como horas a menos (antes, afastamento médico e falta justificada descontavam das horas extras); atestado de meio período vale no dia com batidas.
 - Ponto → Justificativas: o prazo não corre nos dias de férias, atestado, licença ou falta justificada da pessoa — quem estava fora quando o espelho foi liberado tem o prazo inteiro ao voltar.
 - Ponto → registro do funcionário: Histórico das horas — cada recálculo, saldo refeito em cascata, horas digitadas, AFD aplicado ou justificativa aprovada guarda as horas de antes e de depois, de onde veio e quem fez.
@@ -47,6 +48,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Filiação coletiva: ao aplicar o processo, cada pessoa recebe por e-mail o prazo e o link para desistir, e a tela do processo mostra para quantos saiu, com o botão Enviar aos que faltam. Quem desiste recebe o comprovante com protocolo, e a equipe de filiação é avisada no sino.
 - Filiados → Nova filiação em massa: a planilha agora acha o CPF já cadastrado em qualquer grafia, não pendura vínculo em cadastro excluído (o unido a outro leva o vínculo ao que ficou) e segura como possível duplicado o CPF novo com o nome e o nascimento de outro cadastro, com o link para conferir. Para criar mesmo assim, marque a opção na tela.
 - Filiados → ficha do filiado: quem está Ativo com desconto em folha e todos os vínculos encerrados ganha o cartão Ativo sem nenhum vínculo em aberto, com três saídas: concluir a desfiliação, iniciar a desfiliação para avisar a empresa ou registrar que continua filiado pagando por Pix ou boleto. O cartão aparece logo depois de fechar o último vínculo.
+- Ficha de filiação online: o passo Seu trabalho agora pede também a data de admissão na empresa (opcional). Ela aparece no resumo da ficha, no PDF e em Fichas de filiação, e a aprovação a leva para o vínculo. Na refiliação, vem preenchida do último vínculo.
 
 ## 29/11/2026 — Ponto: hora extra autorizada antes e justificativa do funcionário
 

@@ -27,7 +27,7 @@ type Inicial = {
   cpf: string
   email: string
   dados: DadosFicha
-  ultimoVinculo: { fonteId: string; fonte: string | null; matricula: string | null; cargo: string | null; lotacao: string | null } | null
+  ultimoVinculo: { fonteId: string; fonte: string | null; matricula: string | null; cargo: string | null; lotacao: string | null; admissao: string | null } | null
   mesmaFonte: boolean | null
 }
 
@@ -250,6 +250,17 @@ export function PreencherFicha({
                   </Campo>
                   <Campo id="lotacao" rotulo="Lotação ou setor (se souber)">
                     <Input id="lotacao" name="lotacao" key={`lot-${mesmaFonte}`} defaultValue={(mesmaFonte === false ? null : (v.lotacao ?? inicial.ultimoVinculo?.lotacao)) ?? ""} className={CAMPO} />
+                  </Campo>
+                  <Campo id="admissao" rotulo="Data de admissão na empresa (se souber)" ajuda="Está na carteira de trabalho ou no contracheque.">
+                    <Input
+                      id="admissao"
+                      name="admissao"
+                      type="date"
+                      key={`adm-${mesmaFonte}`}
+                      defaultValue={(mesmaFonte === false ? null : (v.admissao ?? inicial.ultimoVinculo?.admissao)) ?? ""}
+                      className={CAMPO}
+                      aria-invalid={estado.campo === "admissao"}
+                    />
                   </Campo>
                 </>
               )}

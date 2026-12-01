@@ -187,6 +187,7 @@ export default async function SolicitacaoDetalhePage({
             <Campo rotulo="Matrícula" valor={s.matricula} />
             <Campo rotulo="Cargo" valor={s.cargo} />
             <Campo rotulo="Lotação" valor={s.lotacao} />
+            <Campo rotulo="Admissão" valor={s.admissao ? formatarData(s.admissao) : null} />
             <div className="sm:col-span-2 lg:col-span-3">
               <Campo rotulo="Endereço" valor={endereco} />
             </div>
