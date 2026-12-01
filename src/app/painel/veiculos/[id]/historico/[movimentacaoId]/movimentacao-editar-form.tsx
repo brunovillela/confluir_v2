@@ -31,12 +31,15 @@ export type ValoresMovimentacao = {
 export function MovimentacaoEditarForm({
   movimentacaoId,
   veiculoId,
+  voltar,
   valores,
   condutores,
   sedes,
 }: {
   movimentacaoId: string
   veiculoId: string
+  /** Lista (com filtros e a linha) para onde voltar depois de salvar. */
+  voltar?: string
   valores: ValoresMovimentacao
   condutores: OpcaoCondutor[]
   sedes: string[]
@@ -54,7 +57,7 @@ export function MovimentacaoEditarForm({
     <form action={formAction} {...envio} className="grid gap-6">
       <input type="hidden" name="movimentacao_id" value={movimentacaoId} />
       <input type="hidden" name="veiculo_id" value={veiculoId} />
-      <input type="hidden" name="voltar" value={`/painel/veiculos/${veiculoId}/historico`} />
+      <input type="hidden" name="voltar" value={voltar ?? `/painel/veiculos/${veiculoId}/historico`} />
 
       <fieldset className="grid gap-4">
         <legend className="mb-2 text-sm font-medium">Saída</legend>

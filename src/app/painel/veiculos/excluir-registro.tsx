@@ -16,8 +16,11 @@ export function ExcluirRegistro({
   id,
   acao,
   pergunta,
+  voltar,
 }: {
   id: string
+  /** Lista para onde voltar depois de excluir. */
+  voltar?: string
   acao: (prev: EstadoForm, fd: FormData) => Promise<EstadoForm>
   pergunta: string
 }) {
@@ -29,6 +32,7 @@ export function ExcluirRegistro({
       className="grid justify-items-start gap-2"
     >
       <input type="hidden" name="id" value={id} />
+      {voltar && <input type="hidden" name="voltar" value={voltar} />}
       <Button type="submit" variant="outline" size="sm" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
         Excluir

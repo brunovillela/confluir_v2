@@ -19,6 +19,7 @@ import { ExcluirRegistro } from "../../excluir-registro"
 import { excluirChecklist } from "../actions"
 import { obterChecklist, SITUACOES } from "@/lib/db/veiculos-checklist"
 import { formatarDataHora } from "@/lib/formato"
+import { ancoraDaLinha, voltarSeguro } from "@/lib/voltar-lista"
 
 export const metadata: Metadata = { title: "Checklist — Confluir" }
 
@@ -26,12 +27,16 @@ const ROTULO = new Map(SITUACOES.map((s) => [s.valor, s.rotulo]))
 
 export default async function ChecklistPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ voltar?: string }>
 }) {
   const sessao = await requirePermissao("veiculos", ["veiculos_gestao"])
   const gestor = podeAcessar(sessao.permissoes, "veiculos_gestao")
   const { id } = await params
+  // Volta à lista de onde se veio, na linha em que se clicou.
+  const voltar = voltarSeguro((await searchParams).voltar, "/painel/veiculos", `/painel/veiculos/checklists#${ancoraDaLinha(id)}`)
   const achado = await obterChecklist(id)
   if (!achado) notFound()
 
@@ -42,7 +47,7 @@ export default async function ChecklistPage({
     <>
       <div>
         <Button asChild variant="ghost" size="sm" className="-ml-2 mb-3">
-          <Link href="/painel/veiculos/checklists">
+          <Link href={voltar}>
             <ArrowLeft />
             Checklist da frota
           </Link>
@@ -69,6 +74,7 @@ export default async function ChecklistPage({
         {gestor && (
           <div className="mt-3">
             <ExcluirRegistro
+              voltar={voltar}
               id={c.id}
               acao={excluirChecklist}
               pergunta="Excluir este checklist? Sai do histórico, o prazo volta a contar do checklist anterior e o problema que ele deu como resolvido volta a ficar aberto. Não dá para desfazer."

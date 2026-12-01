@@ -1,10 +1,12 @@
 import "server-only"
 
+import { cache } from "react"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { esquemaAusente, hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { leitura, leiturasDaMovimentacao, maisRecente, type LeituraKm } from "@/lib/veiculos-hodometro"
 
 /**
  * Veículos › Manutenções — prontuário e preventivas programadas.
@@ -112,227 +114,162 @@ async function todasAsLinhas(
 // ── Hodômetro atual ──────────────────────────────────────────────────────────
 
 /**
- * Km da última movimentação: a devolução, se o veículo voltou; a saída, se está
- * fora. A última é a da view `veiculos_ultima_movimentacao` — pela data e hora
- * da SAÍDA, a mesma ordem do histórico.
+ * Leituras recentes de UM veículo em todas as fontes — as poucas mais novas de
+ * cada uma bastam para achar a última (empate no dia decide pelo km).
  */
-function kmDaMovimentacao(l: Record<string, unknown>): number | null {
-  const valor = l.data_devolucao ? (l.hodometro_devolucao ?? l.hodometro_retirada) : l.hodometro_retirada
-  const v = Number(valor ?? NaN)
-  return valor !== null && Number.isFinite(v) ? v : null
-}
-
-/** Dia (Brasília) da movimentação: devolução, se houve; senão a saída. */
-function diaDaMovimentacao(l: Record<string, unknown>): string {
-  return String(l.data_devolucao ?? l.data_retirada ?? "").slice(0, 10)
-}
-
-const diaSP = (instante: unknown): string => {
-  const t = Date.parse(String(instante ?? ""))
-  return Number.isFinite(t)
-    ? new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(t))
-    : ""
-}
-
-/**
- * Km registrado DEPOIS da última movimentação (checklist ou abastecimento) e
- * maior que ela vale: o carro de uso dedicado não passa pela recepção, e o km
- * que o condutor informa no checklist do Telegram não pode ser engolido por
- * uma saída antiga.
- */
-function kmMaisNovo(
-  movKm: number,
-  movDia: string,
-  posteriores: { dia: string; km: number }[]
-): number {
-  let km = movKm
-  for (const p of posteriores) if (p.dia >= movDia && p.km > km) km = p.km
-  return km
-}
-
-/**
- * O hodômetro do veículo é o da ÚLTIMA MOVIMENTAÇÃO (saída ou devolução) — ou
- * o de um checklist/abastecimento posterior a ela com km maior. O maior
- * valor entre as fontes deixava um km digitado errado valendo para sempre.
- * Veículo sem movimentação cai no maior valor entre abastecimentos, checklists,
- * devoluções e manutenções.
- */
-export async function hodometroAtual(
-  veiculoId: string
-): Promise<number | null> {
-  const admin = await createAdminClient()
-  const emp = await tenantAtual()
-
-  const { data: ultima } = await admin
-    .from("veiculos_ultima_movimentacao")
-    .select("data_retirada, data_devolucao, hodometro_retirada, hodometro_devolucao")
-    .eq("emp_proprietaria_id", emp)
-    .eq("veiculo_id", veiculoId)
-    .maybeSingle()
-  const daMovimentacao = ultima ? kmDaMovimentacao(ultima) : null
-  if (daMovimentacao !== null && ultima) {
-    const [ck, ab] = await Promise.all([
+async function leiturasRecentes(veiculoId: string, ctx?: ContextoFrota): Promise<LeituraKm[]> {
+  const { admin, emp } = await contextoFrota(ctx)
+  const N = 5
+  // Tabela ausente (SQL não rodado) não pode derrubar a leitura das outras.
+  const seguro = <T,>(p: PromiseLike<{ data: T[] | null }>) =>
+    Promise.resolve(p).catch(() => ({ data: null as T[] | null }))
+  const [porSaida, porDevolucao, ab, ck, mn] = await Promise.all([
+    seguro(
       admin
-        .from("veiculos_checklists")
-        .select("hodometro, realizado_em")
+        .from("veiculos_disponibilidade")
+        .select("hodometro_retirada, retirada_em, data_retirada, hodometro_devolucao, devolucao_em, data_devolucao")
         .eq("emp_proprietaria_id", emp)
         .eq("veiculo_id", veiculoId)
-        .not("hodometro", "is", null)
-        .order("realizado_em", { ascending: false })
-        .limit(1),
+        .order("data_retirada", { ascending: false, nullsFirst: false })
+        .order("retirada_em", { ascending: false, nullsFirst: false })
+        .limit(N)
+    ),
+    seguro(
+      admin
+        .from("veiculos_disponibilidade")
+        .select("hodometro_retirada, retirada_em, data_retirada, hodometro_devolucao, devolucao_em, data_devolucao")
+        .eq("emp_proprietaria_id", emp)
+        .eq("veiculo_id", veiculoId)
+        .not("data_devolucao", "is", null)
+        .order("data_devolucao", { ascending: false })
+        .order("devolucao_em", { ascending: false, nullsFirst: false })
+        .limit(N)
+    ),
+    seguro(
       admin
         .from("veiculos_abastecimentos")
         .select("hodometro, data_hora_abastecimento")
         .eq("emp_proprietaria_id", emp)
         .eq("veiculo_id", veiculoId)
         .not("hodometro", "is", null)
-        .order("data_hora_abastecimento", { ascending: false })
-        .limit(1),
-    ])
-    const posteriores = [
-      ...(ck.data ?? []).map((l) => ({ dia: diaSP(l.realizado_em), km: Number(l.hodometro) })),
-      ...(ab.data ?? []).map((l) => ({ dia: diaSP(l.data_hora_abastecimento), km: Number(l.hodometro) })),
-    ].filter((p) => p.dia && Number.isFinite(p.km))
-    return kmMaisNovo(daMovimentacao, diaDaMovimentacao(ultima), posteriores)
-  }
-
-  const consultas: PromiseLike<{ data: unknown[] | null }>[] = [
-    admin
-      .from("veiculos_abastecimentos")
-      .select("hodometro")
-      .eq("emp_proprietaria_id", emp)
-      .eq("veiculo_id", veiculoId)
-      .order("hodometro", { ascending: false, nullsFirst: false })
-      .limit(1),
-    admin
-      .from("veiculos_checklists")
-      .select("hodometro")
-      .eq("emp_proprietaria_id", emp)
-      .eq("veiculo_id", veiculoId)
-      .order("hodometro", { ascending: false, nullsFirst: false })
-      .limit(1),
-    admin
-      .from("veiculos_disponibilidade")
-      .select("hodometro_devolucao")
-      .eq("emp_proprietaria_id", emp)
-      .eq("veiculo_id", veiculoId)
-      .order("hodometro_devolucao", { ascending: false, nullsFirst: false })
-      .limit(1),
-    admin
-      .from("veiculos_manutencoes")
-      .select("hodometro")
-      .eq("emp_proprietaria_id", emp)
-      .eq("veiculo_id", veiculoId)
-      .order("hodometro", { ascending: false, nullsFirst: false })
-      .limit(1),
-  ]
-
-  // Tabela ausente (SQL não rodado) não pode derrubar a leitura das outras.
-  const resultados = await Promise.all(
-    consultas.map((c) => Promise.resolve(c).catch(() => ({ data: null })))
-  )
-
-  let maior: number | null = null
-  for (const r of resultados) {
-    for (const linha of (r.data ?? []) as Record<string, unknown>[]) {
-      const v = Number(linha.hodometro ?? linha.hodometro_devolucao ?? NaN)
-      if (Number.isFinite(v) && (maior === null || v > maior)) maior = v
-    }
-  }
-  return maior
+        .order("data_hora_abastecimento", { ascending: false, nullsFirst: false })
+        .limit(N)
+    ),
+    seguro(
+      admin
+        .from("veiculos_checklists")
+        .select("hodometro, realizado_em")
+        .eq("emp_proprietaria_id", emp)
+        .eq("veiculo_id", veiculoId)
+        .not("hodometro", "is", null)
+        .order("realizado_em", { ascending: false, nullsFirst: false })
+        .limit(N)
+    ),
+    seguro(
+      admin
+        .from("veiculos_manutencoes")
+        .select("hodometro, realizada_em")
+        .eq("emp_proprietaria_id", emp)
+        .eq("veiculo_id", veiculoId)
+        .not("hodometro", "is", null)
+        .order("realizada_em", { ascending: false, nullsFirst: false })
+        .limit(N)
+    ),
+  ])
+  const linhas = (r: { data: unknown[] | null }) => (r.data ?? []) as Record<string, unknown>[]
+  return [
+    ...[...linhas(porSaida), ...linhas(porDevolucao)].flatMap(leiturasDaMovimentacao),
+    ...linhas(ab).map((l) => leitura("abastecimento", l.hodometro, l.data_hora_abastecimento)),
+    ...linhas(ck).map((l) => leitura("checklist", l.hodometro, l.realizado_em)),
+    ...linhas(mn).map((l) => leitura("manutencao", l.hodometro, null, l.realizada_em)),
+  ].filter((l): l is LeituraKm => l !== null)
 }
 
 /**
- * Hodômetro atual de VÁRIOS veículos — uma consulta por fonte, não por carro.
- * Mesma regra de `hodometroAtual`: a última movimentação vale (ou o km maior de um
- * checklist ou abastecimento posterior); sem ela, o maior valor das outras fontes.
+ * Última leitura de hodômetro do veículo (km, dia e de onde veio). Regra da
+ * gestão (01/12/2026): o hodômetro atual é o ÚLTIMO registrado — saída,
+ * devolução, abastecimento, checklist ou manutenção, o que for mais recente.
  */
-async function hodometrosDaFrota(ctx?: ContextoFrota): Promise<Map<string, number>> {
-  const { admin, emp } = await contextoFrota(ctx)
-  const mapa = new Map<string, number>()
+export async function leituraAtual(veiculoId: string, ctx?: ContextoFrota): Promise<LeituraKm | null> {
+  return maisRecente(await leiturasRecentes(veiculoId, ctx))
+}
 
-  const guardar = (id: unknown, valor: unknown) => {
-    const vid = typeof id === "string" ? id : null
-    const v = Number(valor ?? NaN)
-    if (!vid || !Number.isFinite(v)) return
-    const atual = mapa.get(vid)
-    if (atual === undefined || v > atual) mapa.set(vid, v)
+/** Hodômetro atual do veículo: o km da última leitura registrada. */
+export async function hodometroAtual(veiculoId: string, ctx?: ContextoFrota): Promise<number | null> {
+  return (await leituraAtual(veiculoId, ctx))?.km ?? null
+}
+
+/**
+ * Última leitura de VÁRIOS veículos — uma varredura por fonte, não por carro.
+ * Mesma regra de `leituraAtual`.
+ */
+export async function leiturasAtuaisDaFrota(ctx?: ContextoFrota): Promise<Map<string, LeituraKm>> {
+  // Na tela, a varredura sai uma vez por requisição (lista + preventivas).
+  return ctx ? varrerLeituras(ctx) : leiturasDaRequisicao()
+}
+
+const leiturasDaRequisicao = cache(async () => varrerLeituras(await contextoFrota()))
+
+async function varrerLeituras(ctx: ContextoFrota): Promise<Map<string, LeituraKm>> {
+  const { admin, emp } = ctx
+  const mapa = new Map<string, LeituraKm>()
+  const guardar = (id: unknown, l: LeituraKm | null) => {
+    if (typeof id !== "string" || !l) return
+    const atual = mapa.get(id)
+    const melhor = maisRecente([atual, l])
+    if (melhor) mapa.set(id, melhor)
   }
 
   // Escritas uma a uma (e não num laço com `select` montado por template):
   // o tipador do supabase-js precisa da string literal para analisar a consulta.
-  const abastecimentos = await todasAsLinhas((de, ate) =>
-    admin
-      .from("veiculos_abastecimentos")
-      .select("veiculo_id, hodometro, data_hora_abastecimento")
-      .eq("emp_proprietaria_id", emp)
-      .order("id")
-      .range(de, ate)
-  )
-  // Km com data, por veículo — para o registrado depois da última movimentação.
-  const posteriores = new Map<string, { dia: string; km: number }[]>()
-  const anotar = (id: unknown, km: unknown, instante: unknown) => {
-    const v = Number(km ?? NaN)
-    if (typeof id !== "string" || km === null || !Number.isFinite(v)) return
-    const dia = diaSP(instante)
-    if (!dia) return
-    if (!posteriores.has(id)) posteriores.set(id, [])
-    posteriores.get(id)!.push({ dia, km: v })
-  }
-  for (const l of abastecimentos) {
-    guardar(l.veiculo_id, l.hodometro)
-    anotar(l.veiculo_id, l.hodometro, l.data_hora_abastecimento)
-  }
-
-  const checklists = await todasAsLinhas((de, ate) =>
-    admin
-      .from("veiculos_checklists")
-      .select("veiculo_id, hodometro, realizado_em")
-      .eq("emp_proprietaria_id", emp)
-      .order("id")
-      .range(de, ate)
-  )
-  for (const l of checklists) {
-    guardar(l.veiculo_id, l.hodometro)
-    anotar(l.veiculo_id, l.hodometro, l.realizado_em)
-  }
-
-  const devolucoes = await todasAsLinhas((de, ate) =>
-    admin
-      .from("veiculos_disponibilidade")
-      .select("veiculo_id, hodometro_devolucao")
-      .eq("emp_proprietaria_id", emp)
-      .order("id")
-      .range(de, ate)
-  )
-  for (const l of devolucoes) guardar(l.veiculo_id, l.hodometro_devolucao)
-
-  const manutencoes = await todasAsLinhas((de, ate) =>
-    admin
-      .from("veiculos_manutencoes")
-      .select("veiculo_id, hodometro")
-      .eq("emp_proprietaria_id", emp)
-      .order("id")
-      .range(de, ate)
-  )
-  for (const l of manutencoes) guardar(l.veiculo_id, l.hodometro)
-
-  const ultimas = await todasAsLinhas((de, ate) =>
-    admin
-      .from("veiculos_ultima_movimentacao")
-      .select("veiculo_id, data_retirada, data_devolucao, hodometro_retirada, hodometro_devolucao")
-      .eq("emp_proprietaria_id", emp)
-      .order("veiculo_id")
-      .range(de, ate)
-  )
-  for (const l of ultimas) {
-    const km = kmDaMovimentacao(l)
-    if (typeof l.veiculo_id === "string" && km !== null) {
-      mapa.set(l.veiculo_id, kmMaisNovo(km, diaDaMovimentacao(l), posteriores.get(l.veiculo_id) ?? []))
-    }
-  }
-
+  const [abastecimentos, checklists, movimentacoes, manutencoes] = await Promise.all([
+    todasAsLinhas((de, ate) =>
+      admin
+        .from("veiculos_abastecimentos")
+        .select("id, veiculo_id, hodometro, data_hora_abastecimento")
+        .eq("emp_proprietaria_id", emp)
+        .not("hodometro", "is", null)
+        .order("id")
+        .range(de, ate)
+    ),
+    todasAsLinhas((de, ate) =>
+      admin
+        .from("veiculos_checklists")
+        .select("id, veiculo_id, hodometro, realizado_em")
+        .eq("emp_proprietaria_id", emp)
+        .not("hodometro", "is", null)
+        .order("id")
+        .range(de, ate)
+    ).catch(() => []),
+    todasAsLinhas((de, ate) =>
+      admin
+        .from("veiculos_disponibilidade")
+        .select("id, veiculo_id, hodometro_retirada, retirada_em, data_retirada, hodometro_devolucao, devolucao_em, data_devolucao")
+        .eq("emp_proprietaria_id", emp)
+        .order("id")
+        .range(de, ate)
+    ),
+    todasAsLinhas((de, ate) =>
+      admin
+        .from("veiculos_manutencoes")
+        .select("id, veiculo_id, hodometro, realizada_em")
+        .eq("emp_proprietaria_id", emp)
+        .not("hodometro", "is", null)
+        .order("id")
+        .range(de, ate)
+    ).catch(() => []),
+  ])
+  for (const l of abastecimentos) guardar(l.veiculo_id, leitura("abastecimento", l.hodometro, l.data_hora_abastecimento))
+  for (const l of checklists) guardar(l.veiculo_id, leitura("checklist", l.hodometro, l.realizado_em))
+  for (const l of manutencoes) guardar(l.veiculo_id, leitura("manutencao", l.hodometro, null, l.realizada_em))
+  for (const l of movimentacoes) for (const x of leiturasDaMovimentacao(l)) guardar(l.veiculo_id, x)
   return mapa
+}
+
+/** Hodômetro atual de vários veículos (só o km). */
+async function hodometrosDaFrota(ctx?: ContextoFrota): Promise<Map<string, number>> {
+  const leituras = await leiturasAtuaisDaFrota(ctx)
+  return new Map([...leituras].map(([id, l]) => [id, l.km]))
 }
 
 // ── Planos ───────────────────────────────────────────────────────────────────

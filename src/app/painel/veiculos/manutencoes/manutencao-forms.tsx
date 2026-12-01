@@ -67,6 +67,7 @@ export function ManutencaoForm({
   tipoInicial,
   apontamentoId,
   planoInicial,
+  voltar,
 }: {
   veiculos: VeiculoOpcao[]
   fornecedores: EmpresaOpcao[]
@@ -79,6 +80,8 @@ export function ManutencaoForm({
   apontamentoId?: string
   /** Programação que a manutenção cumpre (vindo do aviso da preventiva). */
   planoInicial?: string
+  /** Lista de onde se veio — o detalhe a leva de volta depois de salvar. */
+  voltar?: string
 }) {
   const [estado, formAction, pendente] = useActionState(salvarManutencao, {})
   const envio1 = useEnvioFormulario(formAction, estado)
@@ -109,6 +112,7 @@ export function ManutencaoForm({
   return (
     <form action={formAction} {...envio1} className="grid gap-4">
       {inicial && <input type="hidden" name="id" value={inicial.id} />}
+      {voltar && <input type="hidden" name="voltar" value={voltar} />}
       {apontamentoId && (
         <input type="hidden" name="apontamento_id" value={apontamentoId} />
       )}

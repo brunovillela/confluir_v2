@@ -14,6 +14,7 @@ import {
 } from "@/lib/db/veiculos-checklist-gravar"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { comParametro, semAncora, voltarSeguro } from "@/lib/voltar-lista"
 
 /**
  * Veículos › Checklist — escrita.
@@ -114,7 +115,7 @@ export async function excluirChecklist(
   revalidatePath(BASE)
   revalidatePath(`/painel/veiculos/${apagado.veiculo_id as string}`)
   revalidatePath("/painel/veiculos")
-  redirect(BASE)
+  redirect(comParametro(semAncora(voltarSeguro(String(fd.get("voltar") ?? ""), "/painel/veiculos", BASE)), "excluido"))
 }
 
 // ── Configuração (gestão) ────────────────────────────────────────────────────

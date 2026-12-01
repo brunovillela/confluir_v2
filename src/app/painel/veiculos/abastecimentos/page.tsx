@@ -30,6 +30,8 @@ import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { lerPaginacao } from "@/lib/paginacao"
 import { cn } from "@/lib/utils"
+import { ancoraDaLinha, linkComVoltar } from "@/lib/voltar-lista"
+import { RolarParaLinha } from "@/components/rolar-para-linha"
 
 export const metadata: Metadata = { title: "Abastecimentos — Confluir" }
 
@@ -144,6 +146,7 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
 
   return (
     <>
+      <RolarParaLinha chave={url(f, { pagina: paginacao.pagina })} />
       <div>
         <Button variant="ghost" size="sm" asChild className="-ml-2 mb-2">
           <Link href="/painel/veiculos">
@@ -262,9 +265,9 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
               </TableHeader>
               <TableBody>
                 {lista.linhas.map((a) => (
-                  <TableRow key={a.id} className="relative">
+                  <TableRow key={a.id} id={ancoraDaLinha(a.id)} className="relative scroll-mt-24 target:bg-primary/10">
                     <TableCell className="whitespace-nowrap">
-                      <Link href={`${BASE}/${a.id}`} className="text-primary hover:underline after:absolute after:inset-0">
+                      <Link href={linkComVoltar(`${BASE}/${a.id}`, url(f, { pagina: paginacao.pagina }), a.id)} className="text-primary hover:underline after:absolute after:inset-0">
                         {formatarDataHora(a.data_hora)}
                       </Link>
                     </TableCell>

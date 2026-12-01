@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useRef, useState } from "react"
 import { Loader2, Trash2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -19,14 +19,27 @@ export function ExcluirMovimentacao({
   movimentacaoId,
   resumo,
   temAgendamento,
+  voltar,
+  abrir = false,
 }: {
   movimentacaoId: string
   resumo: string
   temAgendamento: boolean
+  /** Lista para onde voltar depois de excluir. */
+  voltar?: string
+  /** Já abre na confirmação (veio do botão Excluir da lista). */
+  abrir?: boolean
 }) {
   const [estado, formAction, pendente] = useActionState(excluirMovimentacaoAction, {})
   const envio = useEnvioFormulario(formAction, estado)
-  const [confirmando, setConfirmando] = useState(false)
+  const [confirmando, setConfirmando] = useState(abrir)
+  const campo = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (abrir) {
+      campo.current?.scrollIntoView({ block: "center" })
+      campo.current?.focus()
+    }
+  }, [abrir])
   const [palavra, setPalavra] = useState("")
 
   if (!confirmando) {
@@ -46,6 +59,7 @@ export function ExcluirMovimentacao({
   return (
     <form action={formAction} {...envio} className="grid gap-3">
       <input type="hidden" name="movimentacao_id" value={movimentacaoId} />
+      {voltar && <input type="hidden" name="voltar" value={voltar} />}
       {estado.erro && (
         <Alert variant="destructive">
           <AlertDescription>{estado.erro}</AlertDescription>
@@ -70,6 +84,7 @@ export function ExcluirMovimentacao({
         <Input
           id="confirmacao"
           name="confirmacao"
+          ref={campo}
           autoComplete="off"
           value={palavra}
           onChange={(e) => setPalavra(e.target.value.toUpperCase())}

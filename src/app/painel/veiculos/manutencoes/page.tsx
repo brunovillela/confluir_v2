@@ -29,6 +29,8 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 
 import { SeloPreventiva } from "./manutencao-forms"
+import { ancoraDaLinha, linkComVoltar } from "@/lib/voltar-lista"
+import { RolarParaLinha } from "@/components/rolar-para-linha"
 
 export const metadata: Metadata = { title: "Manutenções — Confluir" }
 
@@ -49,6 +51,7 @@ export default async function ManutencoesPage() {
 
   return (
     <>
+      <RolarParaLinha chave="manutencoes" />
       <div>
         <Button asChild variant="ghost" size="sm" className="-ml-2 mb-3">
           <Link href="/painel/veiculos">
@@ -225,10 +228,10 @@ export default async function ManutencoesPage() {
                   </TableHeader>
                   <TableBody>
                     {historico.linhas.map((m) => (
-                      <TableRow key={m.id}>
+                      <TableRow key={m.id} id={ancoraDaLinha(m.id)} className="scroll-mt-24 target:bg-primary/10">
                         <TableCell className="whitespace-nowrap">
                           <Link
-                            href={`/painel/veiculos/manutencoes/${m.id}`}
+                            href={linkComVoltar(`/painel/veiculos/manutencoes/${m.id}`, "/painel/veiculos/manutencoes", m.id)}
                             className="font-medium hover:underline"
                           >
                             {formatarData(m.realizada_em)}

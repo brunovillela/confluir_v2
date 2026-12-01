@@ -23,8 +23,11 @@ export function EdicaoAbastecimentoForm({
   condutores,
   informado,
   pendentes,
+  voltar,
 }: {
   id: string
+  /** Lista (com filtros e a linha) para onde voltar. */
+  voltar?: string
   atual: {
     veiculoId: string
     condutorId: string
@@ -56,6 +59,7 @@ export function EdicaoAbastecimentoForm({
     <div className="grid gap-6">
       <form action={acao} {...envio1} className="grid max-w-3xl gap-4">
         <input type="hidden" name="id" value={id} />
+        {voltar && <input type="hidden" name="voltar" value={voltar} />}
         {estado.erro && (
           <Alert variant="destructive">
             <AlertDescription>{estado.erro}</AlertDescription>
@@ -180,6 +184,7 @@ export function EdicaoAbastecimentoForm({
         ) : (
           <form action={acaoExcluir} {...envio2} className="border-destructive/40 grid max-w-xl gap-3 rounded-md border p-3">
             <input type="hidden" name="id" value={id} />
+            {voltar && <input type="hidden" name="voltar" value={voltar} />}
             <p className="text-sm">
               Excluir este abastecimento? Ele sai do consumo e dos gastos do veículo e não pode
               ser recuperado.

@@ -27,6 +27,8 @@ import { podeAcessar } from "@/lib/permissoes"
 
 import { RecorrenciaVeiculoForm } from "../../checklists/checklist-forms"
 import { CabecalhoVeiculo } from "../cabecalho-veiculo"
+import { ancoraDaLinha, linkComVoltar } from "@/lib/voltar-lista"
+import { RolarParaLinha } from "@/components/rolar-para-linha"
 
 export const metadata: Metadata = { title: "Checklist do veículo — Confluir" }
 
@@ -56,6 +58,7 @@ export default async function ChecklistVeiculoPage({
 
   return (
     <>
+      <RolarParaLinha chave="checklist-veiculo" />
       <CabecalhoVeiculo
         veiculo={veiculo}
         titulo="Checklist deste veículo"
@@ -120,10 +123,10 @@ export default async function ChecklistVeiculoPage({
           </TableHeader>
           <TableBody>
             {historico.linhas.map((c) => (
-              <TableRow key={c.id}>
+              <TableRow key={c.id} id={ancoraDaLinha(c.id)} className="scroll-mt-24 target:bg-primary/10">
                 <TableCell className="whitespace-nowrap">
                   <Link
-                    href={`/painel/veiculos/checklists/${c.id}`}
+                    href={linkComVoltar(`/painel/veiculos/checklists/${c.id}`, `/painel/veiculos/${veiculo.id}/checklist`, c.id)}
                     className="font-medium hover:underline"
                   >
                     {formatarData(c.realizado_em)}

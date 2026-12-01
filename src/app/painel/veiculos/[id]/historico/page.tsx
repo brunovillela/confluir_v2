@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Pencil, Search, X } from "lucide-react"
+import { Pencil, Search, Trash2, TriangleAlert, X } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -24,8 +24,11 @@ import { formatarData } from "@/lib/formato"
 import { momentoBR } from "@/lib/veiculos-constantes"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
+import { anomaliasDoUso } from "@/lib/veiculos-uso-anomalias"
+import { ancoraDaLinha, enderecoDaLista, linkComVoltar } from "@/lib/voltar-lista"
 
 import { CabecalhoVeiculo } from "../cabecalho-veiculo"
+import { RolarParaLinha } from "@/components/rolar-para-linha"
 
 export const metadata: Metadata = { title: "Histórico de uso do veículo — Confluir" }
 
@@ -38,6 +41,7 @@ type Params = {
   ate?: string
   condutor?: string
   situacao?: string
+  anomalia?: string
   pagina?: string
   porPagina?: string
   salvo?: string
@@ -74,6 +78,10 @@ export default async function HistoricoVeiculoPage({
       : "todas"
 
   const todas = await listarMovimentacoes({ veiculoId: id, limite: 5000 })
+  // Sobre o histórico inteiro (e não só o filtrado): a "volta anterior" de uma
+  // saída pode estar fora do filtro.
+  const anomalias = anomaliasDoUso(todas)
+  const soAnomalias = brutos.anomalia === "com"
 
   // Condutores para o filtro: quem já saiu com este veículo.
   const condutores = [
@@ -90,10 +98,13 @@ export default async function HistoricoVeiculoPage({
     if (condutor && m.condutor_id !== condutor) return false
     if (situacao === "abertas" && !m.aberta) return false
     if (situacao === "encerradas" && m.aberta) return false
+    if (soAnomalias && !anomalias.has(m.id)) return false
     return true
   })
   const kmTotal = filtradas.reduce((s, m) => s + (m.km_rodado ?? 0), 0)
-  const filtroAtivo = Boolean(de || ate || condutor || situacao !== "todas")
+  const filtroAtivo = Boolean(de || ate || condutor || situacao !== "todas" || soAnomalias)
+  const totalAnomalias = todas.filter((m) => anomalias.has(m.id)).length
+  const lista = enderecoDaLista(`/painel/veiculos/${veiculo.id}/historico`, brutos)
 
   const pag = lerPaginacao(brutos, POR_PAGINA)
   const pagina = paginar(filtradas, pag)
@@ -126,7 +137,7 @@ export default async function HistoricoVeiculoPage({
         <CardContent>
           <form
             method="get"
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
+            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end"
           >
             <div className="grid gap-1.5">
               <Label htmlFor="de">Saída de</Label>
@@ -177,6 +188,18 @@ export default async function HistoricoVeiculoPage({
                 <option value="encerradas">Encerradas</option>
               </select>
             </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="anomalia">Anomalias</Label>
+              <select
+                id="anomalia"
+                name="anomalia"
+                defaultValue={soAnomalias ? "com" : ""}
+                className={SELECT}
+              >
+                <option value="">Todas as movimentações</option>
+                <option value="com">Só com anomalia</option>
+              </select>
+            </div>
             <div className="flex gap-2">
               <Button type="submit" variant="outline">
                 <Search />
@@ -195,6 +218,27 @@ export default async function HistoricoVeiculoPage({
         </CardContent>
       </Card>
 
+      {totalAnomalias > 0 && !soAnomalias && (
+        <Alert variant="warning">
+          <TriangleAlert />
+          <AlertDescription>
+            <p>
+              {totalAnomalias === 1
+                ? "1 movimentação tem anomalia"
+                : `${totalAnomalias.toLocaleString("pt-BR")} movimentações têm anomalia`}{" "}
+              — km da volta menor que o da saída, volta antes da saída ou saída diferente da volta
+              anterior. Confira e corrija.{" "}
+              <Link
+                href={`/painel/veiculos/${veiculo.id}/historico?anomalia=com`}
+                className="font-medium underline"
+              >
+                Ver só essas
+              </Link>
+            </p>
+          </AlertDescription>
+        </Alert>
+      )}
+
       <p className="text-muted-foreground text-sm tabular-nums">
         {pagina.total.toLocaleString("pt-BR")}{" "}
         {pagina.total === 1 ? "movimentação" : "movimentações"}
@@ -206,6 +250,7 @@ export default async function HistoricoVeiculoPage({
         <p className="text-muted-foreground text-sm">Nenhuma movimentação.</p>
       ) : (
         <>
+          <RolarParaLinha chave={lista} />
           <Table>
             <TableHeader>
               <TableRow>
@@ -217,12 +262,20 @@ export default async function HistoricoVeiculoPage({
                 <TableHead className="text-right">Hodômetro</TableHead>
                 <TableHead className="text-right">Km</TableHead>
                 <TableHead>Observação</TableHead>
-                {gestor && <TableHead className="w-10" />}
+                {gestor && <TableHead className="w-20" />}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {pagina.linhas.map((m) => (
-                <TableRow key={m.id}>
+              {pagina.linhas.map((m, i) => {
+                const problemas = anomalias.get(m.id) ?? []
+                // Depois de excluir, volta para a linha vizinha (esta some).
+                const vizinha = pagina.linhas[i + 1] ?? pagina.linhas[i - 1]
+                return (
+                <TableRow
+                  key={m.id}
+                  id={ancoraDaLinha(m.id)}
+                  className={`scroll-mt-24 target:bg-primary/10 ${problemas.length ? "bg-warning/5" : ""}`}
+                >
                   <TableCell className="whitespace-nowrap">
                     {momentoBR(m.data_retirada, m.retirada_em)}
                     {m.sede_retirada ? ` · ${m.sede_retirada}` : ""}
@@ -267,21 +320,34 @@ export default async function HistoricoVeiculoPage({
                   <TableCell className="text-right tabular-nums">
                     {m.km_rodado?.toLocaleString("pt-BR") ?? "—"}
                   </TableCell>
-                  <TableCell className="text-muted-foreground max-w-56">
+                  <TableCell className="text-muted-foreground max-w-64">
                     <span className="line-clamp-1">{m.observacao_retorno ?? "—"}</span>
+                    {problemas.map((p) => (
+                      <span key={p.tipo} className="text-warning-fg mt-1 flex items-start gap-1 text-xs">
+                        <TriangleAlert className="mt-0.5 size-3 shrink-0" />
+                        {p.texto}
+                      </span>
+                    ))}
                   </TableCell>
                   {gestor && (
-                    <TableCell className="text-right">
+                    <TableCell className="text-right whitespace-nowrap">
                       <Button size="sm" variant="ghost" asChild title="Corrigir lançamento">
-                        <Link href={`/painel/veiculos/${veiculo.id}/historico/${m.id}`}>
+                        <Link href={linkComVoltar(`/painel/veiculos/${veiculo.id}/historico/${m.id}`, lista, m.id)}>
                           <Pencil />
                           <span className="sr-only">Corrigir</span>
+                        </Link>
+                      </Button>
+                      <Button size="sm" variant="ghost" asChild title="Excluir lançamento" className="text-destructive hover:text-destructive">
+                        <Link href={linkComVoltar(`/painel/veiculos/${veiculo.id}/historico/${m.id}?excluir=1`, lista, vizinha?.id ?? m.id)}>
+                          <Trash2 />
+                          <span className="sr-only">Excluir</span>
                         </Link>
                       </Button>
                     </TableCell>
                   )}
                 </TableRow>
-              ))}
+                )
+              })}
             </TableBody>
           </Table>
           <Paginacao

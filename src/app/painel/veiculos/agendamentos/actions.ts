@@ -1,5 +1,6 @@
 "use server"
 
+import { comParametro, voltarSeguro } from "@/lib/voltar-lista"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
@@ -47,7 +48,8 @@ function destino(formData: FormData, padrao: string): string {
 }
 
 function comSalvo(caminho: string): string {
-  return `${caminho}${caminho.includes("?") ? "&" : "?"}salvo=1`
+  // Antes da âncora: "?salvo=1#reg-…" volta à linha em que se clicou.
+  return comParametro(caminho, "salvo")
 }
 
 function revalidar(veiculoId?: string) {
@@ -332,8 +334,11 @@ export async function excluirMovimentacaoAction(
   if (erro) return { erro }
   revalidar(veiculoId)
   if (veiculoId) revalidatePath(`/painel/veiculos/${veiculoId}/historico`)
-  const aviso = agendamentoReaberto ? "&agendamento=1" : ""
-  redirect(veiculoId ? `/painel/veiculos/${veiculoId}/historico?excluida=1${aviso}` : "/painel/veiculos")
+  if (!veiculoId) redirect("/painel/veiculos")
+  const lista = `/painel/veiculos/${veiculoId}/historico`
+  let volta = comParametro(voltarSeguro(texto(formData, "voltar"), lista, lista), "excluida")
+  if (agendamentoReaberto) volta = comParametro(volta, "agendamento")
+  redirect(volta)
 }
 
 /** DEVOLUÇÃO do veículo — registrada pela recepção. */

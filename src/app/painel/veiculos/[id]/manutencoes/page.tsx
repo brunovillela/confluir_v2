@@ -27,6 +27,8 @@ import { podeAcessar } from "@/lib/permissoes"
 
 import { CabecalhoVeiculo } from "../cabecalho-veiculo"
 import { ManutencaoVeiculoBotao } from "../veiculo-acoes"
+import { ancoraDaLinha, linkComVoltar } from "@/lib/voltar-lista"
+import { RolarParaLinha } from "@/components/rolar-para-linha"
 
 export const metadata: Metadata = { title: "Manutenções do veículo — Confluir" }
 
@@ -58,6 +60,7 @@ export default async function ManutencoesVeiculoPage({
 
   return (
     <>
+      <RolarParaLinha chave="manutencoes-veiculo" />
       <CabecalhoVeiculo
         veiculo={veiculo}
         titulo="Prontuário de manutenções"
@@ -155,10 +158,10 @@ export default async function ManutencoesVeiculoPage({
             </TableHeader>
             <TableBody>
               {manutencoes.linhas.map((m) => (
-                <TableRow key={m.id}>
+                <TableRow key={m.id} id={ancoraDaLinha(m.id)} className="scroll-mt-24 target:bg-primary/10">
                   <TableCell className="whitespace-nowrap">
                     <Link
-                      href={`/painel/veiculos/manutencoes/${m.id}`}
+                      href={linkComVoltar(`/painel/veiculos/manutencoes/${m.id}`, `/painel/veiculos/${veiculo.id}/manutencoes`, m.id)}
                       className="font-medium hover:underline"
                     >
                       {formatarData(m.realizada_em)}

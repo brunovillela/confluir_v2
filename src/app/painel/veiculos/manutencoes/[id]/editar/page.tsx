@@ -22,6 +22,7 @@ import {
 } from "@/lib/db/veiculos-manutencoes"
 
 import { ManutencaoForm } from "../../manutencao-forms"
+import { voltarSeguro } from "@/lib/voltar-lista"
 
 export const metadata: Metadata = { title: "Editar manutenção — Confluir" }
 
@@ -31,11 +32,15 @@ export const metadata: Metadata = { title: "Editar manutenção — Confluir" }
  */
 export default async function EditarManutencaoPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ voltar?: string }>
 }) {
   await requirePermissao("veiculos_gestao")
   const { id } = await params
+  const voltar = voltarSeguro((await searchParams).voltar, "/painel/veiculos", "")
+  const detalhe = `/painel/veiculos/manutencoes/${id}${voltar ? `?voltar=${encodeURIComponent(voltar)}` : ""}`
   const m = await obterManutencao(id)
   if (!m) notFound()
 
@@ -63,7 +68,7 @@ export default async function EditarManutencaoPage({
     <>
       <div>
         <Button asChild variant="ghost" size="sm" className="-ml-2 mb-3">
-          <Link href={`/painel/veiculos/manutencoes/${m.id}`}>
+          <Link href={detalhe}>
             <ArrowLeft />
             Manutenção
           </Link>
@@ -88,6 +93,7 @@ export default async function EditarManutencaoPage({
         </CardHeader>
         <CardContent>
           <ManutencaoForm
+            voltar={voltar || undefined}
             veiculos={veiculos}
             fornecedores={fornecedores.map((f) => ({
               id: f.id,

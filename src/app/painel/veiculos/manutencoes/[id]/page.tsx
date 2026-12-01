@@ -25,6 +25,7 @@ import {
   obterManutencao,
 } from "@/lib/db/veiculos-manutencoes"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { ancoraDaLinha, voltarSeguro } from "@/lib/voltar-lista"
 
 export const metadata: Metadata = { title: "Manutenção — Confluir" }
 
@@ -46,12 +47,16 @@ function Linha({
 
 export default async function ManutencaoPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ voltar?: string }>
 }) {
   const sessao = await requirePermissao("veiculos", ["veiculos_gestao"])
   const gestor = podeAcessar(sessao.permissoes, "veiculos_gestao")
   const { id } = await params
+  // Volta à lista de onde se veio, na linha em que se clicou.
+  const voltar = voltarSeguro((await searchParams).voltar, "/painel/veiculos", `/painel/veiculos/manutencoes#${ancoraDaLinha(id)}`)
   const m = await obterManutencao(id)
   if (!m) notFound()
 
@@ -74,7 +79,7 @@ export default async function ManutencaoPage({
     <>
       <div>
         <Button asChild variant="ghost" size="sm" className="-ml-2 mb-3">
-          <Link href="/painel/veiculos/manutencoes">
+          <Link href={voltar}>
             <ArrowLeft />
             Manutenções
           </Link>
@@ -98,12 +103,13 @@ export default async function ManutencaoPage({
         {gestor && (
           <div className="mt-3 flex flex-wrap items-start gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link href={`/painel/veiculos/manutencoes/${m.id}/editar`}>
+              <Link href={`/painel/veiculos/manutencoes/${m.id}/editar?voltar=${encodeURIComponent(voltar)}`}>
                 <Pencil />
                 Editar
               </Link>
             </Button>
             <ExcluirRegistro
+              voltar={voltar}
               id={m.id}
               acao={excluirManutencao}
               pergunta="Excluir esta manutenção? Ela sai do prontuário do veículo e, se cumpria uma preventiva programada, a contagem volta à realização anterior. Não dá para desfazer."

@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
+import { ArrowLeft } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 import { nomesDasSedes } from "@/lib/db/organizacao"
@@ -11,6 +14,7 @@ import {
   listarMovimentacoes,
 } from "@/lib/db/veiculos"
 import { horaSP, momentoBR } from "@/lib/veiculos-constantes"
+import { voltarSeguro } from "@/lib/voltar-lista"
 
 import { CabecalhoVeiculo } from "../../cabecalho-veiculo"
 import { ExcluirMovimentacao } from "./excluir-movimentacao"
@@ -21,11 +25,17 @@ export const metadata: Metadata = { title: "Corrigir movimentação — Confluir
 /** Gestão da frota corrige um lançamento de saída/devolução. */
 export default async function EditarMovimentacaoPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; movimentacaoId: string }>
+  searchParams: Promise<{ voltar?: string; excluir?: string }>
 }) {
   await requirePermissao("veiculos_gestao")
   const { id, movimentacaoId } = await params
+  const sp = await searchParams
+  // Volta à lista com os filtros, a página e a linha em que se clicou.
+  const lista = `/painel/veiculos/${id}/historico`
+  const voltar = voltarSeguro(sp.voltar, lista, `${lista}#reg-${movimentacaoId}`)
   const veiculo = await buscarVeiculo(id)
   if (!veiculo) notFound()
 
@@ -45,6 +55,15 @@ export default async function EditarMovimentacaoPage({
         descricao={`Saída em ${momentoBR(m.data_retirada, m.retirada_em)}${m.condutorNome ? ` com ${m.condutorNome}` : ""}${m.saidaRegistradaPor ? ` (registrada por ${m.saidaRegistradaPor})` : ""}${m.aberta ? " · em aberto" : ` · devolução em ${momentoBR(m.data_devolucao, m.devolucao_em)}${m.entradaRegistradaPor ? ` (registrada por ${m.entradaRegistradaPor})` : ""}`}`}
       />
 
+      <div>
+        <Button variant="ghost" size="sm" asChild>
+          <Link href={voltar}>
+            <ArrowLeft />
+            Voltar ao histórico
+          </Link>
+        </Button>
+      </div>
+
       <Alert variant="info">
         <AlertDescription>
           A correção recalcula a quilometragem rodada e a situação do veículo.
@@ -58,6 +77,7 @@ export default async function EditarMovimentacaoPage({
           <MovimentacaoEditarForm
             movimentacaoId={m.id}
             veiculoId={veiculo.id}
+            voltar={voltar}
             valores={{
               condutor_id: m.condutor_id,
               data_retirada: m.data_retirada,
@@ -81,10 +101,12 @@ export default async function EditarMovimentacaoPage({
         </CardContent>
       </Card>
 
-      <Card className="border-destructive/30">
+      <Card className="border-destructive/30" id="excluir">
         <CardContent>
           <ExcluirMovimentacao
             movimentacaoId={m.id}
+            voltar={voltar}
+            abrir={sp.excluir === "1"}
             resumo={`saída em ${momentoBR(m.data_retirada, m.retirada_em)}${m.condutorNome ? ` com ${m.condutorNome}` : ""}${m.aberta ? " (em aberto)" : `, devolução em ${momentoBR(m.data_devolucao, m.devolucao_em)}`}`}
             temAgendamento={Boolean(m.agendamento_id)}
           />

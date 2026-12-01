@@ -12,6 +12,7 @@ import {
   parseHodometro,
   quilometragemAnormal,
 } from "@/lib/veiculos-constantes"
+import { ROTULO_FONTE_KM, type LeituraKm } from "@/lib/veiculos-hodometro"
 
 import {
   registrarEntradaAction,
@@ -63,6 +64,7 @@ export function SaidaVeiculoForm({
   condutores,
   reservas,
   ultimaEntrada,
+  ultimoKm = null,
 }: {
   veiculoId: string
   sedes: string[]
@@ -71,11 +73,14 @@ export function SaidaVeiculoForm({
   reservas: ReservaVinculavel[]
   /** Km e momento da última devolução — ponto de partida do hodômetro. */
   ultimaEntrada: UltimaEntrada | null
+  /** Último hodômetro registrado do carro, de qualquer lançamento — a referência da saída. */
+  ultimoKm?: LeituraKm | null
 }) {
   const [estado, formAction, pendente] = useActionState(registrarSaidaAction, {})
   const envio1 = useEnvioFormulario(formAction, estado)
+  const referencia = ultimoKm?.km ?? ultimaEntrada?.hodometro ?? null
   const [hodometro, setHodometro] = useState(
-    ultimaEntrada ? ultimaEntrada.hodometro.toLocaleString("pt-BR") : ""
+    referencia !== null ? referencia.toLocaleString("pt-BR") : ""
   )
   const [reservaId, setReservaId] = useState("")
   const [condutorId, setCondutorId] = useState("")
@@ -102,7 +107,19 @@ export function SaidaVeiculoForm({
       <input type="hidden" name="voltar" value={`/painel/veiculos/${veiculoId}`} />
       {reservaId && <input type="hidden" name="agendamento_id" value={reservaId} />}
 
-      {ultimaEntrada ? (
+      {ultimoKm && (
+        <div className="bg-muted/50 rounded-md border px-3 py-2 text-sm">
+          <span className="text-muted-foreground">Último hodômetro registrado: </span>
+          <strong className="tabular-nums">{ultimoKm.km.toLocaleString("pt-BR")} km</strong>
+          {" · "}
+          {ROTULO_FONTE_KM[ultimoKm.fonte]} em {ultimoKm.dia.split("-").reverse().join("/")}
+          {ultimoKm.hora ? ` às ${ultimoKm.hora}` : ""}
+          <span className="text-muted-foreground block text-xs">
+            O hodômetro abaixo já vem com esse valor: confira no painel e ajuste se mudou.
+          </span>
+        </div>
+      )}
+      {ultimoKm ? null : ultimaEntrada ? (
         <div className="bg-muted/50 rounded-md border px-3 py-2 text-sm">
           <span className="text-muted-foreground">Última devolução: </span>
           <strong className="tabular-nums">{ultimaEntrada.hodometro.toLocaleString("pt-BR")} km</strong>
@@ -186,11 +203,11 @@ export function SaidaVeiculoForm({
           />
           <AvisoHodometro
             digitado={hodometro}
-            referencia={ultimaEntrada?.hodometro ?? null}
-            rotulo="o da última devolução"
+            referencia={referencia}
+            rotulo={ultimoKm ? "o último registrado" : "o da última devolução"}
           />
-          {ultimaEntrada &&
-            (parseHodometro(hodometro) ?? Infinity) < ultimaEntrada.hodometro && (
+          {referencia !== null &&
+            (parseHodometro(hodometro) ?? Infinity) < referencia && (
               <label className="flex items-start gap-2 text-xs">
                 <input type="checkbox" name="confirmar_km" className="mt-0.5 size-4" />
                 <span>Conferi o painel: o km está certo (hodômetro trocado ou zerado).</span>

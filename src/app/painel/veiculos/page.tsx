@@ -50,7 +50,8 @@ import {
 import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios";
 import { alertasApontamentos } from "@/lib/db/veiculos-apontamentos";
 import { totalVencidos } from "@/lib/db/veiculos-checklist";
-import { preventivasEmAlerta, vencimentoDoPlano } from "@/lib/db/veiculos-manutencoes";
+import { leiturasAtuaisDaFrota, preventivasEmAlerta, vencimentoDoPlano } from "@/lib/db/veiculos-manutencoes";
+import { ROTULO_FONTE_KM, type LeituraKm } from "@/lib/veiculos-hodometro";
 import { formatarData } from "@/lib/formato";
 import { podeAcessar } from "@/lib/permissoes";
 import { momentoBR } from "@/lib/veiculos-constantes";
@@ -83,7 +84,7 @@ export default async function VeiculosPage({
       : "ativos";
   const busca = (brutos.busca ?? "").trim();
 
-  const [resumo, veiculos, checklistsVencidos, preventivas, locacao, apontamentos, indicacoes, consumoAlto, franquias] =
+  const [resumo, veiculos, checklistsVencidos, preventivas, locacao, apontamentos, indicacoes, consumoAlto, franquias, kms] =
     await Promise.all([
       resumoVeiculos(),
       listarVeiculos({ busca, situacao }),
@@ -95,6 +96,7 @@ export default async function VeiculosPage({
       gestor ? indicacoesPendentes(7) : Promise.resolve([]),
       gestor ? consumoAltoRecente(30) : Promise.resolve([]),
       gestor ? franquiasAtuais() : Promise.resolve([]),
+      leiturasAtuaisDaFrota().catch(() => new Map<string, LeituraKm>()),
     ]);
   const fotos = await fotosDosUsuarios(veiculos.map((v) => v.condutorEmUsoId));
   const frotaPropria = veiculos.filter((v) => !v.usoLocacao);
@@ -370,7 +372,7 @@ export default async function VeiculosPage({
               Nenhum veículo encontrado com estes filtros.
             </p>
           ) : (
-            <TabelaFrota veiculos={frotaPropria} fotos={fotos} />
+            <TabelaFrota veiculos={frotaPropria} fotos={fotos} kms={kms} />
           )}
         </CardContent>
       </Card>
@@ -386,7 +388,7 @@ export default async function VeiculosPage({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <TabelaFrota veiculos={coletivos} fotos={fotos} />
+            <TabelaFrota veiculos={coletivos} fotos={fotos} kms={kms} />
           </CardContent>
         </Card>
       )}
@@ -399,7 +401,7 @@ export default async function VeiculosPage({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <TabelaFrota veiculos={dedicados} fotos={fotos} />
+            <TabelaFrota veiculos={dedicados} fotos={fotos} kms={kms} />
           </CardContent>
         </Card>
       )}
@@ -410,9 +412,12 @@ export default async function VeiculosPage({
 function TabelaFrota({
   veiculos,
   fotos,
+  kms,
 }: {
   veiculos: VeiculoLinha[];
   fotos: Map<string, string | null>;
+  /** Último hodômetro registrado de cada carro. */
+  kms: Map<string, LeituraKm>;
 }) {
   return (
       <Table>
@@ -425,6 +430,7 @@ function TabelaFrota({
             <TableHead>Situação</TableHead>
             <TableHead>Onde está</TableHead>
             <TableHead>Condutor atual</TableHead>
+            <TableHead className="text-right">Último hodômetro</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -502,10 +508,26 @@ function TabelaFrota({
                   "—"
                 )}
               </TableCell>
+              <TableCell className="text-right whitespace-nowrap">
+                <UltimoKm leitura={kms.get(v.id)} />
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+  );
+}
+
+/** Último hodômetro registrado, com o dia e de onde veio. */
+function UltimoKm({ leitura }: { leitura?: LeituraKm }) {
+  if (!leitura) return <span className="text-muted-foreground">—</span>;
+  return (
+    <>
+      <span className="tabular-nums">{leitura.km.toLocaleString("pt-BR")} km</span>
+      <span className="text-muted-foreground block text-xs">
+        {ROTULO_FONTE_KM[leitura.fonte]} · {formatarData(leitura.dia)}
+      </span>
+    </>
   );
 }
 

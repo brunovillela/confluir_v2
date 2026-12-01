@@ -36,6 +36,8 @@ import {
   apontamentosAbertos,
   manutencoesParaVincular,
 } from "@/lib/db/veiculos-apontamentos"
+import { ancoraDaLinha, linkComVoltar } from "@/lib/voltar-lista"
+import { RolarParaLinha } from "@/components/rolar-para-linha"
 
 export const metadata: Metadata = { title: "Checklist da frota — Confluir" }
 
@@ -71,6 +73,7 @@ export default async function ChecklistsPage() {
 
   return (
     <>
+      <RolarParaLinha chave="checklists" />
       <div>
         <Button asChild variant="ghost" size="sm" className="-ml-2 mb-3">
           <Link href="/painel/veiculos">
@@ -260,10 +263,10 @@ export default async function ChecklistsPage() {
                   </TableHeader>
                   <TableBody>
                     {historico.linhas.map((c) => (
-                      <TableRow key={c.id}>
+                      <TableRow key={c.id} id={ancoraDaLinha(c.id)} className="scroll-mt-24 target:bg-primary/10">
                         <TableCell className="whitespace-nowrap">
                           <Link
-                            href={`/painel/veiculos/checklists/${c.id}`}
+                            href={linkComVoltar(`/painel/veiculos/checklists/${c.id}`, "/painel/veiculos/checklists", c.id)}
                             className="font-medium hover:underline"
                           >
                             {formatarDataHora(c.realizado_em)}

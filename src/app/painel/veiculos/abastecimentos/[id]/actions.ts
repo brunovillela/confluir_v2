@@ -8,6 +8,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { atualizarAbastecimento, excluirAbastecimento } from "@/lib/db/veiculos"
 import { parseValorBR } from "@/lib/valores"
 import { parseHodometro } from "@/lib/veiculos-constantes"
+import { comParametro, semAncora, voltarSeguro } from "@/lib/voltar-lista"
 
 const BASE = "/painel/veiculos/abastecimentos"
 
@@ -71,6 +72,8 @@ export async function atualizarAbastecimentoAction(
   const q = new URLSearchParams({ salvo: "1" })
   if (outrosVeiculo) q.set("outrosVeiculo", String(outrosVeiculo))
   if (outrosCondutor) q.set("outrosCondutor", String(outrosCondutor))
+  const voltar = voltarSeguro(texto(formData, "voltar"), BASE, "")
+  if (voltar) q.set("voltar", voltar)
   redirect(`${BASE}/${id}?${q}`)
 }
 
@@ -84,5 +87,6 @@ export async function excluirAbastecimentoAction(
   const { erro } = await excluirAbastecimento(id)
   if (erro) return { erro }
   revalidar(id)
-  redirect(`${BASE}?excluido=1`)
+  // Volta à lista com os filtros e a página de onde se veio.
+  redirect(comParametro(semAncora(voltarSeguro(texto(formData, "voltar"), BASE, BASE)), "excluido"))
 }

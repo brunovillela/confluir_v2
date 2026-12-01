@@ -7,6 +7,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { gerarCodigoProcesso, subirComprovanteCompras, subirPdfCompras, urlArquivoCompras } from "@/lib/db/compras"
 import { rotuladorDeAutores } from "@/lib/db/contas-funcao"
 import { guardarCnhAnterior } from "@/lib/db/veiculos-condutores-cnh"
+import { hodometroAtual } from "@/lib/db/veiculos-manutencoes"
 import { criarNotificacao } from "@/lib/db/notificacoes"
 import { enviarEmail } from "@/lib/email"
 import {
@@ -1617,10 +1618,12 @@ export async function registrarRetirada(
   }
   // Km menor que o da última devolução é quase sempre um dígito a menos
   // (4.835 por 48.350): só passa com a conferência marcada.
-  const kmUltimaDevolucao = await ultimaEntradaDoVeiculo(nova.veiculo_id).catch(() => null)
-  if (kmUltimaDevolucao && nova.hodometro < kmUltimaDevolucao.hodometro && !nova.kmConfirmado) {
+  // A referência é o último hodômetro registrado do carro (saída, devolução,
+  // abastecimento, checklist ou manutenção — o mais recente).
+  const kmAtual = await hodometroAtual(nova.veiculo_id).catch(() => null)
+  if (kmAtual !== null && nova.hodometro < kmAtual && !nova.kmConfirmado) {
     return {
-      erro: `O hodômetro da saída (${nova.hodometro.toLocaleString("pt-BR")} km) é menor que o da última devolução (${kmUltimaDevolucao.hodometro.toLocaleString("pt-BR")} km). Confira o painel; se estiver certo, marque a conferência abaixo do campo.`,
+      erro: `O hodômetro da saída (${nova.hodometro.toLocaleString("pt-BR")} km) é menor que o último registrado deste carro (${kmAtual.toLocaleString("pt-BR")} km). Confira o painel; se estiver certo, marque a conferência abaixo do campo.`,
     }
   }
 

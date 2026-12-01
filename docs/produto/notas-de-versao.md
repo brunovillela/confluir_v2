@@ -6,6 +6,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 01/12/2026 — Ofícios: enviar para assinatura depois de salvar
 
+- Veículos: o hodômetro atual de cada carro passa a ser o último km registrado, venha de onde vier (saída, devolução, abastecimento, checklist ou manutenção). É ele que serve de referência para a saída, o checklist, as manutenções e as preventivas por km, e a lista de veículos ganha a coluna Último hodômetro, com a data e de onde veio.
+- Veículos → Histórico de uso: anomalias marcadas em cada movimentação — km da volta menor que o da saída, volta antes da saída e saída com km diferente da volta anterior —, com aviso no topo e o filtro Só com anomalia. A gestão também exclui o lançamento direto pela lixeira da linha.
+- Veículos: depois de corrigir ou excluir um lançamento (histórico de uso, abastecimentos, manutenções, checklists), a lista volta com os mesmos filtros, na mesma página e na linha em que você clicou.
 - Ofícios: depois de salvar, o assinante escolhido continua na tela. Antes, ao escolher o assinante e salvar, o campo voltava a "(selecione)", o aviso de alterações não salvas barrava o Enviar para assinatura e salvar de novo deixava o ofício sem assinante. Quem tiver um rascunho assim, confira o assinante antes de enviar.
 
 ## 30/11/2026 — Pessoal: roteiro de admissão e de desligamento

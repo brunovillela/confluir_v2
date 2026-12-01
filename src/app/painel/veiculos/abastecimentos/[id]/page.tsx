@@ -18,6 +18,7 @@ import {
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 
 import { EdicaoAbastecimentoForm } from "./edicao-form"
+import { ancoraDaLinha, voltarSeguro } from "@/lib/voltar-lista"
 
 export const metadata: Metadata = { title: "Abastecimento — Confluir" }
 
@@ -44,13 +45,16 @@ export default async function AbastecimentoPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ salvo?: string; outrosVeiculo?: string; outrosCondutor?: string }>
+  searchParams: Promise<{ salvo?: string; outrosVeiculo?: string; outrosCondutor?: string; voltar?: string }>
 }) {
   await requirePermissao("veiculos_gestao")
   const { id } = await params
   const brutos = await searchParams
   const a = await obterAbastecimento(id)
   if (!a) notFound()
+  // Volta à lista com os filtros, a página e a linha em que se clicou.
+  const BASE = "/painel/veiculos/abastecimentos"
+  const voltar = voltarSeguro(brutos.voltar, BASE, `${BASE}#${ancoraDaLinha(id)}`)
 
   const [frota, condutoresRes, pendentes, cupom] = await Promise.all([
     listarVeiculos({ situacao: "todos" }),
@@ -74,7 +78,7 @@ export default async function AbastecimentoPage({
     <>
       <div>
         <Button variant="ghost" size="sm" asChild className="-ml-2 mb-2">
-          <Link href="/painel/veiculos/abastecimentos">
+          <Link href={voltar}>
             <ArrowLeft />
             Abastecimentos
           </Link>
@@ -141,6 +145,7 @@ export default async function AbastecimentoPage({
             condutores={condutores}
             informado={{ placa: a.placaInformada, condutor: a.condutorInformado }}
             pendentes={pendentes}
+            voltar={voltar}
           />
         </CardContent>
       </Card>

@@ -14,6 +14,7 @@ import {
   ultimaEntradaDoVeiculo,
 } from "@/lib/db/veiculos"
 import { apontamentosAbertos, tempoEmAberto } from "@/lib/db/veiculos-apontamentos"
+import { leituraAtual } from "@/lib/db/veiculos-manutencoes"
 import { formatarData } from "@/lib/formato"
 import { momentoBR } from "@/lib/veiculos-constantes"
 
@@ -41,7 +42,7 @@ export default async function MovimentacaoVeiculoPage({
   if (!veiculo) notFound()
 
   const podeSair = !veiculo.inativo && !veiculo.manutencao && !veiculo.emUso
-  const [movimentacoes, sedes, condutoresRes, reservadas, solicitadas, ultimaEntrada, apontamentos] =
+  const [movimentacoes, sedes, condutoresRes, reservadas, solicitadas, ultimaEntrada, apontamentos, ultimoKm] =
     await Promise.all([
       veiculo.movimentacaoAbertaId
         ? listarMovimentacoes({ veiculoId: id, abertas: true, limite: 5 })
@@ -58,6 +59,7 @@ export default async function MovimentacaoVeiculoPage({
         : Promise.resolve({ disponivel: true, agendamentos: [] }),
       podeSair ? ultimaEntradaDoVeiculo(id) : Promise.resolve(null),
       apontamentosAbertos(id),
+      podeSair ? leituraAtual(id).catch(() => null) : Promise.resolve(null),
     ])
 
   const movimentacaoAberta =
@@ -191,6 +193,7 @@ export default async function MovimentacaoVeiculoPage({
               condutores={condutoresAptos}
               reservas={reservas}
               ultimaEntrada={ultimaEntrada}
+              ultimoKm={ultimoKm}
             />
           )}
         </CardContent>

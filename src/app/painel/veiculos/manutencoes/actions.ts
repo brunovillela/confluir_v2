@@ -11,6 +11,7 @@ import { compraParaVinculo, hodometroAtual } from "@/lib/db/veiculos-manutencoes
 import { type EstadoForm } from "@/lib/contas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { comParametro, semAncora, voltarSeguro } from "@/lib/voltar-lista"
 
 /**
  * Veículos › Manutenções — escrita.
@@ -246,7 +247,8 @@ export async function salvarManutencao(
   revalidatePath(BASE)
   revalidatePath(`/painel/veiculos/${veiculoId}`)
   revalidatePath("/painel/veiculos/checklists")
-  redirect(`${BASE}/${gravado.id as string}`)
+  const voltar = voltarSeguro(txt(fd, "voltar"), "/painel/veiculos", "")
+  redirect(`${BASE}/${gravado.id as string}${voltar ? `?voltar=${encodeURIComponent(voltar)}` : ""}`)
 }
 
 export async function excluirManutencao(
@@ -272,7 +274,7 @@ export async function excluirManutencao(
   revalidatePath(BASE)
   revalidatePath(`/painel/veiculos/${apagada.veiculo_id as string}`)
   revalidatePath("/painel/veiculos")
-  redirect(BASE)
+  redirect(comParametro(semAncora(voltarSeguro(txt(fd, "voltar"), "/painel/veiculos", BASE)), "excluido"))
 }
 
 // ── Preventivas programadas (gestão) ─────────────────────────────────────────
