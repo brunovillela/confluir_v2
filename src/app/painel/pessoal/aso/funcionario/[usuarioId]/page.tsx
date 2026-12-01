@@ -1,11 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Plus } from "lucide-react"
 
 import { TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { CabecalhoFuncionario } from "@/components/pessoal/cabecalho-funcionario"
+import { SemRegistros } from "@/components/pessoal/sem-registros"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { VoltarLista } from "@/components/voltar-lista"
@@ -30,6 +33,15 @@ export default async function AsoFuncionarioPage({ params }: { params: Promise<{
   const ultimo = asos.find((a) => a.realizado !== false)
   const sit = situacaoAso(ultimo, hoje)
 
+  const lancar = (
+    <Button size="sm" variant="outline" asChild>
+      <Link href="/painel/pessoal/aso?aba=registros&novo=1#formulario-aso">
+        <Plus />
+        Lançar ASO
+      </Link>
+    </Button>
+  )
+
   return (
     <>
       <RotuloTrilha valores={{ funcionario: "Funcionários", [usuarioId]: funcionario.nome }} />
@@ -43,17 +55,17 @@ export default async function AsoFuncionarioPage({ params }: { params: Promise<{
         <TileIndicador rotulo="Exames registrados" valor={String(asos.length)} />
       </section>
 
+      {asos.length === 0 ? (
+        <SemRegistros acao={lancar}>Nenhum ASO registrado.</SemRegistros>
+      ) : (
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Histórico de ASOs</CardTitle>
-          <CardDescription>
-            Do mais recente ao mais antigo.{" "}
-            <Link href="/painel/pessoal/aso?aba=registros" className="text-primary hover:underline">
-              Lançar ASO
-            </Link>
-          </CardDescription>
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
+          <div className="grid gap-1.5">
+            <CardTitle className="text-base">Histórico de ASOs</CardTitle>
+            <CardDescription>Do mais recente ao mais antigo.</CardDescription>
+          </div>
+          {lancar}
         </CardHeader>
-        {asos.length > 0 && (
           <CardContent>
             <div className="overflow-x-auto">
               <Table>
@@ -93,8 +105,8 @@ export default async function AsoFuncionarioPage({ params }: { params: Promise<{
               </Table>
             </div>
           </CardContent>
-        )}
       </Card>
+      )}
     </>
   )
 }

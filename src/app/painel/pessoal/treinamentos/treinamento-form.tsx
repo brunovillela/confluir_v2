@@ -105,7 +105,7 @@ export function TreinamentoForm({
           </div>
 
           <div className="flex items-center justify-end gap-2">
-            {treinamento && (
+            {(treinamento || voltarHref) && (
               <Button variant="ghost" asChild>
                 <Link href={voltarHref ?? "/painel/pessoal/treinamentos?aba=catalogo"}>Cancelar</Link>
               </Button>

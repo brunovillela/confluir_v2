@@ -7,6 +7,7 @@ import { GraficoColunas } from "@/components/graficos/colunas"
 import { TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { CabecalhoFuncionario } from "@/components/pessoal/cabecalho-funcionario"
+import { SemRegistros } from "@/components/pessoal/sem-registros"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -62,16 +63,16 @@ export default async function PontoFuncionarioPage({
       <CabecalhoFuncionario funcionario={funcionario} area="ponto" permissoes={sessao.permissoes} />
 
       {registros.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Nenhum registro de ponto deste funcionário.</p>
+        <SemRegistros>Nenhum registro de ponto deste funcionário.</SemRegistros>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav className="flex flex-wrap gap-2 text-sm" aria-label="Ano">
+          <nav className="bg-muted flex w-fit max-w-full flex-wrap gap-1 rounded-lg p-1 text-sm" aria-label="Ano">
             {anos.map((a) => (
               <Link
                 key={a}
                 href={`/painel/pessoal/ponto/funcionario/${usuarioId}?ano=${a}`}
-                className={`rounded-md border px-3 py-1 ${a === ano ? "border-primary bg-primary/10 font-medium" : "hover:bg-muted"}`}
+                className={`rounded-md px-3 py-1 tabular-nums transition-colors ${a === ano ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"}`}
               >
                 {a}
               </Link>
@@ -216,6 +217,20 @@ export default async function PontoFuncionarioPage({
 
       <AcertosBancoCard acertos={acertos} faixas={faixas} comLink />
 
+      {isencoes.length === 0 && sp.nova !== "1" ? (
+        <SemRegistros
+          acao={
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/painel/pessoal/ponto/funcionario/${usuarioId}?${ano ? `ano=${ano}&` : ""}nova=1#isencoes`}>
+                <UserX />
+                Nova isenção
+              </Link>
+            </Button>
+          }
+        >
+          Sem isenção de registro de ponto.
+        </SemRegistros>
+      ) : (
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
           <div>
@@ -242,9 +257,10 @@ export default async function PontoFuncionarioPage({
               voltar={`/painel/pessoal/ponto/funcionario/${usuarioId}${ano ? `?ano=${ano}` : ""}`}
             />
           )}
-          <TabelaIsencoes isencoes={isencoes} comFuncionario={false} />
+          {isencoes.length > 0 && <TabelaIsencoes isencoes={isencoes} comFuncionario={false} />}
         </CardContent>
       </Card>
+      )}
     </>
   )
 }

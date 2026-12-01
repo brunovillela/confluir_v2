@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import { TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { CabecalhoFuncionario } from "@/components/pessoal/cabecalho-funcionario"
+import { SemRegistros } from "@/components/pessoal/sem-registros"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -99,6 +100,9 @@ export default async function TreinamentosFuncionarioPage({ params }: { params: 
         </Card>
       )}
 
+      {daPessoa.length === 0 ? (
+        <SemRegistros>Nenhum treinamento feito.</SemRegistros>
+      ) : (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Treinamentos feitos</CardTitle>
@@ -154,6 +158,7 @@ export default async function TreinamentosFuncionarioPage({ params }: { params: 
           </CardContent>
         )}
       </Card>
+      )}
     </>
   )
 }

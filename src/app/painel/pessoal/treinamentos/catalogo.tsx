@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { GraduationCap } from "lucide-react"
+import { GraduationCap, Plus } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -42,6 +42,8 @@ export async function CatalogoTreinamentos({ brutos }: { brutos: Record<string, 
   const naLista = (extras: Record<string, string> = {}, ancora?: string) =>
     urlNaLista("/painel/pessoal/treinamentos", recorte, extras, ancora)
 
+  const formAberto = Boolean(emEdicao) || brutos.novo === "1"
+
   return (
     <>
       <LembrarLista chave="treinamentos-turma" url={naLista()} />
@@ -56,13 +58,21 @@ export async function CatalogoTreinamentos({ brutos }: { brutos: Record<string, 
         </Alert>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className={`grid items-start gap-4 ${formAberto ? "lg:grid-cols-2" : ""}`}>
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Catálogo</CardTitle>
-            <CardDescription>
-              Treinamentos com alunos não podem ser excluídos.
-            </CardDescription>
+          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
+            <div className="grid gap-1.5">
+              <CardTitle className="text-base">Catálogo</CardTitle>
+              <CardDescription>Treinamentos com alunos não podem ser excluídos.</CardDescription>
+            </div>
+            {!formAberto && (
+              <Button size="sm" asChild>
+                <Link href={naLista({ novo: "1" }, "formulario-treinamento")}>
+                  <Plus />
+                  Novo treinamento
+                </Link>
+              </Button>
+            )}
           </CardHeader>
           <CardContent>
             <div className="overflow-hidden rounded-lg border">
@@ -140,10 +150,11 @@ export async function CatalogoTreinamentos({ brutos }: { brutos: Record<string, 
           </CardContent>
         </Card>
 
-        {/* key força remontagem ao alternar criar/editar (defaultValue). */}
+        {/* Fechado até "Novo treinamento" (?novo=1) ou o "Editar" da linha; key força remontagem ao alternar criar/editar. */}
+        {formAberto && (
         <TreinamentoForm
           key={emEdicao?.id ?? "novo"}
-          voltarHref={emEdicao ? naLista({}, `registro-${emEdicao.id}`) : undefined}
+          voltarHref={emEdicao ? naLista({}, `registro-${emEdicao.id}`) : naLista()}
           treinamento={
             emEdicao
               ? {
@@ -156,6 +167,7 @@ export async function CatalogoTreinamentos({ brutos }: { brutos: Record<string, 
               : undefined
           }
         />
+        )}
       </div>
     </>
   )

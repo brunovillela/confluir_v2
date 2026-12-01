@@ -1,10 +1,13 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Plus } from "lucide-react"
 
 import { TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { CabecalhoFuncionario } from "@/components/pessoal/cabecalho-funcionario"
+import { SemRegistros } from "@/components/pessoal/sem-registros"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { VoltarLista } from "@/components/voltar-lista"
@@ -51,12 +54,12 @@ export default async function FaltasFuncionarioPage({
       <VoltarLista chave="faltas-funcionarios" base="/painel/pessoal/faltas" rotulo="Faltas justificadas" />
       <CabecalhoFuncionario funcionario={funcionario} area="faltas" permissoes={sessao.permissoes} />
 
-      <nav className="flex flex-wrap gap-2 text-sm" aria-label="Ano">
+      <nav className="bg-muted flex w-fit max-w-full flex-wrap gap-1 rounded-lg p-1 text-sm" aria-label="Ano">
         {anos.map((a) => (
           <Link
             key={a}
             href={`/painel/pessoal/faltas/funcionario/${usuarioId}?ano=${a}`}
-            className={`rounded-md border px-3 py-1 ${a === ano ? "border-primary bg-primary/10 font-medium" : "hover:bg-muted"}`}
+            className={`rounded-md px-3 py-1 tabular-nums transition-colors ${a === ano ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"}`}
           >
             {a}
           </Link>
@@ -81,6 +84,20 @@ export default async function FaltasFuncionarioPage({
         <TileIndicador rotulo="Recusadas no ano" valor={String(doAno.filter((f) => f.situacao === "recusada").length)} />
       </section>
 
+      {doAno.length === 0 && canceladas.length === 0 ? (
+        <SemRegistros
+          acao={
+            <Button size="sm" variant="outline" asChild>
+              <Link href="/painel/pessoal/faltas?registrar=1">
+                <Plus />
+                Registrar falta
+              </Link>
+            </Button>
+          }
+        >
+          Nenhuma falta em {ano}.
+        </SemRegistros>
+      ) : (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Faltas de {ano}</CardTitle>
@@ -127,6 +144,7 @@ export default async function FaltasFuncionarioPage({
         )}
         <FaltasCanceladas canceladas={canceladas} funcionarioId={usuarioId} className="px-6 pb-4" />
       </Card>
+      )}
     </>
   )
 }

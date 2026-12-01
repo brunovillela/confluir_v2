@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ExternalLink, Stethoscope } from "lucide-react"
+import { ExternalLink, Plus, Stethoscope } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -173,7 +173,61 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
         <Button type="submit" variant="secondary" size="sm">
           Filtrar
         </Button>
+        {!atestadoEmEdicao && !ausenciaEmEdicao && brutos.novo !== "1" && (
+          <Button size="sm" asChild className="ml-auto">
+            <Link href={naLista({ novo: "1" }, aba === "atestados" ? "formulario-atestado" : "formulario-ausencia")}>
+              <Plus />
+              {aba === "atestados" ? "Novo atestado" : "Nova ausência"}
+            </Link>
+          </Button>
+        )}
       </form>
+
+      {/* Fechados até o botão Novo (?novo=1) ou o Editar da linha. */}
+      {aba === "atestados" && (atestadoEmEdicao || brutos.novo === "1") && (
+      <AtestadoForm
+        key={atestadoEmEdicao?.id ?? "novo"}
+        voltarHref={atestadoEmEdicao ? naLista({}, `registro-${atestadoEmEdicao.id}`) : naLista()}
+        funcionarios={funcionarios}
+        atestado={
+          atestadoEmEdicao
+            ? {
+                id: atestadoEmEdicao.id,
+                funcionario_id: atestadoEmEdicao.funcionario_id,
+                inicio: atestadoEmEdicao.inicio,
+                termino: atestadoEmEdicao.termino,
+                quantidade_dias: atestadoEmEdicao.quantidade_dias,
+                cid10: atestadoEmEdicao.cid10,
+                consideracao: atestadoEmEdicao.consideracao,
+                atestado_acompanhamento:
+                  atestadoEmEdicao.atestado_acompanhamento,
+                nome_acompanhado: atestadoEmEdicao.nome_acompanhado,
+                filho_menor_6_anos: atestadoEmEdicao.filho_menor_6_anos,
+                temArquivo: Boolean(atestadoEmEdicao.atestado),
+              }
+            : undefined
+        }
+      />
+      )}
+      {aba === "ausencias" && (ausenciaEmEdicao || brutos.novo === "1") && (
+      <AusenciaForm
+        key={ausenciaEmEdicao?.id ?? "nova"}
+        voltarHref={ausenciaEmEdicao ? naLista({}, `registro-${ausenciaEmEdicao.id}`) : naLista()}
+        funcionarios={funcionarios}
+        ausencia={
+          ausenciaEmEdicao
+            ? {
+                id: ausenciaEmEdicao.id,
+                funcionario_id: ausenciaEmEdicao.funcionario_id,
+                inicio: ausenciaEmEdicao.inicio,
+                termino: ausenciaEmEdicao.termino,
+                motivo: ausenciaEmEdicao.motivo,
+                observacao: ausenciaEmEdicao.observacao ?? null,
+              }
+            : undefined
+        }
+      />
+      )}
 
       {avisoSalvo}
 
@@ -292,30 +346,6 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
             padrao={30}
           />
 
-          {/* key força remontagem ao alternar criar/editar (defaultValue). */}
-          <AtestadoForm
-            key={atestadoEmEdicao?.id ?? "novo"}
-            voltarHref={atestadoEmEdicao ? naLista({}, `registro-${atestadoEmEdicao.id}`) : undefined}
-            funcionarios={funcionarios}
-            atestado={
-              atestadoEmEdicao
-                ? {
-                    id: atestadoEmEdicao.id,
-                    funcionario_id: atestadoEmEdicao.funcionario_id,
-                    inicio: atestadoEmEdicao.inicio,
-                    termino: atestadoEmEdicao.termino,
-                    quantidade_dias: atestadoEmEdicao.quantidade_dias,
-                    cid10: atestadoEmEdicao.cid10,
-                    consideracao: atestadoEmEdicao.consideracao,
-                    atestado_acompanhamento:
-                      atestadoEmEdicao.atestado_acompanhamento,
-                    nome_acompanhado: atestadoEmEdicao.nome_acompanhado,
-                    filho_menor_6_anos: atestadoEmEdicao.filho_menor_6_anos,
-                    temArquivo: Boolean(atestadoEmEdicao.atestado),
-                  }
-                : undefined
-            }
-          />
         </>
       ) : (
         <>
@@ -428,23 +458,6 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
             padrao={30}
           />
 
-          <AusenciaForm
-            key={ausenciaEmEdicao?.id ?? "nova"}
-            voltarHref={ausenciaEmEdicao ? naLista({}, `registro-${ausenciaEmEdicao.id}`) : undefined}
-            funcionarios={funcionarios}
-            ausencia={
-              ausenciaEmEdicao
-                ? {
-                    id: ausenciaEmEdicao.id,
-                    funcionario_id: ausenciaEmEdicao.funcionario_id,
-                    inicio: ausenciaEmEdicao.inicio,
-                    termino: ausenciaEmEdicao.termino,
-                    motivo: ausenciaEmEdicao.motivo,
-                    observacao: ausenciaEmEdicao.observacao ?? null,
-                  }
-                : undefined
-            }
-          />
         </>
       )}
     </>

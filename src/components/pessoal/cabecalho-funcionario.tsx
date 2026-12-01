@@ -74,14 +74,15 @@ export async function CabecalhoFuncionario({
         </Button>
       </div>
       {areas.length > 1 && (
-        <nav className="flex flex-wrap gap-1.5 text-xs" aria-label="Áreas do funcionário">
+        // Mesmo visual das abas das áreas (AbasLink): segmento, a área atual em destaque.
+        <nav className="bg-muted flex w-fit max-w-full flex-wrap gap-1 rounded-lg p-1 text-sm" aria-label="Áreas do funcionário">
           {areas.map((a) => (
             <Link scroll={false}
               key={a.chave}
               href={a.href(f.usuarioId)}
               aria-current={a.chave === area ? "page" : undefined}
-              className={`rounded-full border px-3 py-1 ${
-                a.chave === area ? "border-primary bg-primary/10 font-medium" : "hover:bg-muted"
+              className={`rounded-md px-3 py-1.5 transition-colors ${
+                a.chave === area ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"
               }`}
             >
               {a.rotulo}

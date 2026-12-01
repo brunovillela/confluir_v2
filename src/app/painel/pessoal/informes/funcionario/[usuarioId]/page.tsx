@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { CabecalhoFuncionario } from "@/components/pessoal/cabecalho-funcionario"
+import { SemRegistros } from "@/components/pessoal/sem-registros"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -38,6 +39,9 @@ export default async function InformesFuncionarioPage({ params }: { params: Prom
       <VoltarLista chave="informes-funcionarios" base="/painel/pessoal/informes" rotulo="Informes de rendimentos" />
       <CabecalhoFuncionario funcionario={funcionario} area="informes" permissoes={sessao.permissoes} />
 
+      {daPessoa.length === 0 ? (
+        <SemRegistros>Nenhum informe de rendimentos{faltando.length > 0 && ` — falta ${faltando.join(", ")}`}.</SemRegistros>
+      ) : (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Informes de rendimentos</CardTitle>
@@ -77,6 +81,7 @@ export default async function InformesFuncionarioPage({ params }: { params: Prom
           </CardContent>
         )}
       </Card>
+      )}
     </>
   )
 }

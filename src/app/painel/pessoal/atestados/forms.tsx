@@ -198,7 +198,7 @@ export function AtestadoForm({
           </div>
 
           <div className="flex items-center justify-end gap-2">
-            {atestado && (
+            {(atestado || voltarHref) && (
               <Button variant="ghost" asChild>
                 <Link href={voltarHref ?? "/painel/pessoal/atestados?aba=atestados"}>Cancelar</Link>
               </Button>
@@ -342,7 +342,7 @@ export function AusenciaForm({
           </div>
 
           <div className="flex items-center justify-end gap-2">
-            {ausencia && (
+            {(ausencia || voltarHref) && (
               <Button variant="ghost" asChild>
                 <Link href={voltarHref ?? "/painel/pessoal/atestados?aba=ausencias"}>
                   Cancelar

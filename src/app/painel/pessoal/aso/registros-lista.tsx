@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ExternalLink, HeartPulse } from "lucide-react"
+import { ExternalLink, HeartPulse, Plus } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -148,7 +148,39 @@ export async function ListaRegistrosAso({ brutos }: { brutos: ParamsLista & Reco
         <Button type="submit" variant="secondary" size="sm">
           Filtrar
         </Button>
+        {!emEdicao && brutos.novo !== "1" && (
+          <Button size="sm" asChild className="ml-auto">
+            <Link href={naLista({ novo: "1" }, "formulario-aso")}>
+              <Plus />
+              Novo ASO
+            </Link>
+          </Button>
+        )}
       </form>
+
+      {/* Fechado até "Novo ASO" (?novo=1) ou o "Editar" da linha. key força remontagem ao alternar criar/editar (defaultValue). */}
+      {(emEdicao || brutos.novo === "1") && (
+      <AsoForm
+        key={emEdicao?.id ?? "novo"}
+        voltarHref={emEdicao ? naLista({}, `registro-${emEdicao.id}`) : naLista()}
+        funcionarios={funcionarios}
+        tipos={TIPOS_ASO}
+        aso={
+          emEdicao
+            ? {
+                id: emEdicao.id,
+                funcionario_id: emEdicao.funcionario_id,
+                data: emEdicao.data,
+                tipo: emEdicao.tipo,
+                vencimento: emEdicao.vencimento,
+                realizado: emEdicao.realizado,
+                enviado: emEdicao.enviado,
+                temArquivo: Boolean(emEdicao.arquivo),
+              }
+            : undefined
+        }
+      />
+      )}
 
       {brutos.salvo === "1" && brutos.linha && (
         <Alert className="border-success/40 text-success-fg">
@@ -301,27 +333,6 @@ export async function ListaRegistrosAso({ brutos }: { brutos: ParamsLista & Reco
         padrao={30}
       />
 
-      {/* key força remontagem ao alternar criar/editar (defaultValue). */}
-      <AsoForm
-        key={emEdicao?.id ?? "novo"}
-        voltarHref={emEdicao ? naLista({}, `registro-${emEdicao.id}`) : undefined}
-        funcionarios={funcionarios}
-        tipos={TIPOS_ASO}
-        aso={
-          emEdicao
-            ? {
-                id: emEdicao.id,
-                funcionario_id: emEdicao.funcionario_id,
-                data: emEdicao.data,
-                tipo: emEdicao.tipo,
-                vencimento: emEdicao.vencimento,
-                realizado: emEdicao.realizado,
-                enviado: emEdicao.enviado,
-                temArquivo: Boolean(emEdicao.arquivo),
-              }
-            : undefined
-        }
-      />
     </>
   )
 }

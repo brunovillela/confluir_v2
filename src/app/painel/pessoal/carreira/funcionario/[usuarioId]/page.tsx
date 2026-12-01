@@ -6,6 +6,7 @@ import { Award, TrendingUp } from "lucide-react"
 import { TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { CabecalhoFuncionario } from "@/components/pessoal/cabecalho-funcionario"
+import { BotaoLancar, SemRegistros } from "@/components/pessoal/sem-registros"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -124,7 +125,10 @@ export default async function CarreiraFuncionarioPage({
         )}
       </section>
 
-      {mostrarAnu && (
+      {mostrarAnu && carreira.anuenios.length === 0 && (
+        <SemRegistros acao={<BotaoLancar href="/painel/pessoal/anuenios/novo" rotulo="Novo anuênio" />}>Nenhum anuênio lançado.</SemRegistros>
+      )}
+      {mostrarAnu && carreira.anuenios.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -186,7 +190,12 @@ export default async function CarreiraFuncionarioPage({
         </Card>
       )}
 
-      {mostrarNiv && (
+      {mostrarNiv && carreira.niveis.length === 0 && (
+        <SemRegistros acao={<BotaoLancar href={`/painel/pessoal/niveis/novo?funcionario=${usuarioId}&de=carreira`} rotulo="Novo nível" />}>
+          Nenhum nível salarial lançado.
+        </SemRegistros>
+      )}
+      {mostrarNiv && carreira.niveis.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">

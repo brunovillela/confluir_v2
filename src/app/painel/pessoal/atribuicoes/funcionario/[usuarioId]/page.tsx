@@ -6,6 +6,7 @@ import { FileText } from "lucide-react"
 import { TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { CabecalhoFuncionario } from "@/components/pessoal/cabecalho-funcionario"
+import { SemRegistros } from "@/components/pessoal/sem-registros"
 import { RiscoBadge } from "@/components/pessoal/risco-badge"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -41,6 +42,13 @@ export default async function SstFuncionarioPage({ params }: { params: Promise<{
   const jornada = jornadaVinculada?.dias ?? []
   const exigidos = matriz.find((m) => m.funcionarioId === usuarioId)
   const riscos = [...(r?.riscos ?? [])].sort((a, b) => ((b.piorResidual ?? b.pior)?.valor ?? 0) - ((a.piorResidual ?? a.pior)?.valor ?? 0))
+
+  // Os quadros vazios somem; o que falta fica numa linha só (01/12/2026).
+  const faltam = [
+    riscos.length === 0 && "Nenhum risco avaliado",
+    jornada.length === 0 && "Sem jornada cadastrada",
+    (!r || r.atividades.length === 0) && "Nenhuma atividade atribuída",
+  ].filter((x): x is string => Boolean(x))
 
   return (
     <>
@@ -82,7 +90,11 @@ export default async function SstFuncionarioPage({ params }: { params: Promise<{
         />
       </section>
 
+      {faltam.length > 0 && <SemRegistros>{faltam.join(" · ")}</SemRegistros>}
+
+      {(riscos.length > 0 || jornada.length > 0) && (
       <div className="grid gap-4 lg:grid-cols-2">
+        {riscos.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Riscos avaliados para a pessoa</CardTitle>
@@ -119,7 +131,9 @@ export default async function SstFuncionarioPage({ params }: { params: Promise<{
             )}
           </CardContent>
         </Card>
+        )}
 
+        {jornada.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Jornada contratada</CardTitle>
@@ -144,8 +158,11 @@ export default async function SstFuncionarioPage({ params }: { params: Promise<{
             )}
           </CardContent>
         </Card>
+        )}
       </div>
+      )}
 
+      {r && r.atividades.length > 0 && (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Atividades que executa</CardTitle>
@@ -185,6 +202,7 @@ export default async function SstFuncionarioPage({ params }: { params: Promise<{
           )}
         </CardContent>
       </Card>
+      )}
     </>
   )
 }

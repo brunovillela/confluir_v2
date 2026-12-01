@@ -1,7 +1,7 @@
 import Link from "next/link"
-import { Plus } from "lucide-react"
+import { CalendarClock, Plus } from "lucide-react"
 
-import { GrupoColapsavel } from "@/components/grupo-colapsavel"
+import { FormularioDaPagina, urlSem } from "@/components/pessoal/formulario-da-pagina"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -62,13 +62,34 @@ export async function AbaAcertos({
         <p className="text-muted-foreground text-sm">
           Meses em que o banco de horas foi zerado, de uma pessoa, de algumas ou de todas. A remessa seguinte começa do zero.
         </p>
-        <Button asChild>
-          <Link href="/painel/pessoal/ponto/acertos/novo">
-            <Plus />
-            Novo acerto
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/painel/pessoal/ponto?aba=acertos&recorrente=1" scroll={false}>
+              <CalendarClock />
+              Acerto recorrente
+              <span className="text-muted-foreground text-xs font-normal">
+                {config.meses.length ? config.meses.map((m) => MESES[m - 1]).join(", ") : "nenhum"}
+              </span>
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/painel/pessoal/ponto/acertos/novo">
+              <Plus />
+              Novo acerto
+            </Link>
+          </Button>
+        </div>
       </div>
+
+      {sp.recorrente === "1" && (
+        <FormularioDaPagina
+          titulo="Acerto recorrente"
+          descricao="Se o acordo coletivo fixa meses de zeramento do banco, marque-os: a caixa de entrada lembra de lançar."
+          fecharHref={urlSem("/painel/pessoal/ponto", sp, "recorrente")}
+        >
+          <ConfigAcertoForm meses={config.meses} faixas={config.faixas} motivo={config.motivo} rotulos={rotulos} />
+        </FormularioDaPagina>
+      )}
 
       {lista.acertos.length === 0 ? (
         <p className="text-muted-foreground text-sm">Nenhum acerto lançado.</p>
@@ -109,18 +130,6 @@ export async function AbaAcertos({
         </Card>
       )}
 
-      <GrupoColapsavel
-        titulo="Acerto recorrente"
-        descricao="Se o acordo coletivo fixa meses de zeramento do banco, marque-os: a caixa de entrada lembra de lançar."
-        resumo={
-          <span className="text-muted-foreground text-sm">
-            {config.meses.length ? config.meses.map((m) => MESES[m - 1]).join(", ") : "nenhum"}
-          </span>
-        }
-        aberto={sp.recorrente === "1"}
-      >
-        <ConfigAcertoForm meses={config.meses} faixas={config.faixas} motivo={config.motivo} rotulos={rotulos} />
-      </GrupoColapsavel>
     </div>
   )
 }

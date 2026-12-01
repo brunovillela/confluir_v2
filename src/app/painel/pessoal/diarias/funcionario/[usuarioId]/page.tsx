@@ -7,6 +7,7 @@ import { SituacaoRemessaBadge } from "@/components/diarias-remessas"
 import { TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { CabecalhoFuncionario } from "@/components/pessoal/cabecalho-funcionario"
+import { SemRegistros } from "@/components/pessoal/sem-registros"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { VoltarLista } from "@/components/voltar-lista"
@@ -78,15 +79,15 @@ export default async function DiariasFuncionarioPage({
       )}
 
       {solicitacoes.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Nenhuma diária deste funcionário.</p>
+        <SemRegistros>Nenhuma diária deste funcionário.</SemRegistros>
       ) : (
         <>
-          <nav className="flex flex-wrap gap-2 text-sm" aria-label="Ano">
+          <nav className="bg-muted flex w-fit max-w-full flex-wrap gap-1 rounded-lg p-1 text-sm" aria-label="Ano">
             {anos.map((a) => (
               <Link
                 key={a}
                 href={`/painel/pessoal/diarias/funcionario/${usuarioId}?ano=${a}`}
-                className={`rounded-md border px-3 py-1 ${a === ano ? "border-primary bg-primary/10 font-medium" : "hover:bg-muted"}`}
+                className={`rounded-md px-3 py-1 tabular-nums transition-colors ${a === ano ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"}`}
               >
                 {a}
               </Link>

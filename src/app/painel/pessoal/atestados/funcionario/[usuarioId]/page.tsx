@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import { TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { CabecalhoFuncionario } from "@/components/pessoal/cabecalho-funcionario"
+import { BotaoLancar, SemRegistros } from "@/components/pessoal/sem-registros"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -51,12 +52,12 @@ export default async function AtestadosFuncionarioPage({
       <VoltarLista chave="atestados-funcionarios" base="/painel/pessoal/atestados" rotulo="Atestados e ausências" />
       <CabecalhoFuncionario funcionario={funcionario} area="atestados" permissoes={sessao.permissoes} />
 
-      <nav className="flex flex-wrap gap-2 text-sm" aria-label="Ano">
+      <nav className="bg-muted flex w-fit max-w-full flex-wrap gap-1 rounded-lg p-1 text-sm" aria-label="Ano">
         {anos.map((a) => (
           <Link
             key={a}
             href={`/painel/pessoal/atestados/funcionario/${usuarioId}?ano=${a}`}
-            className={`rounded-md border px-3 py-1 ${a === ano ? "border-primary bg-primary/10 font-medium" : "hover:bg-muted"}`}
+            className={`rounded-md px-3 py-1 tabular-nums transition-colors ${a === ano ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"}`}
           >
             {a}
           </Link>
@@ -70,12 +71,17 @@ export default async function AtestadosFuncionarioPage({
         <TileIndicador rotulo={`Ausências em ${ano}`} valor={String(auAno.length)} />
       </section>
 
+      {atAno.length === 0 ? (
+        <SemRegistros acao={<BotaoLancar href="/painel/pessoal/atestados?aba=atestados&novo=1#formulario-atestado" rotulo="Lançar atestado" />}>
+          Nenhum atestado médico em {ano}.
+        </SemRegistros>
+      ) : (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Atestados médicos de {ano}</CardTitle>
           <CardDescription>
             Clique no período para abrir o atestado.{" "}
-            <Link href="/painel/pessoal/atestados?aba=atestados" className="text-primary hover:underline">
+            <Link href="/painel/pessoal/atestados?aba=atestados&novo=1#formulario-atestado" className="text-primary hover:underline">
               Lançar atestado
             </Link>
           </CardDescription>
@@ -118,14 +124,20 @@ export default async function AtestadosFuncionarioPage({
           </CardContent>
         )}
       </Card>
+      )}
 
+      {auAno.length === 0 ? (
+        <SemRegistros acao={<BotaoLancar href="/painel/pessoal/atestados?aba=ausencias&novo=1#formulario-ausencia" rotulo="Lançar ausência" />}>
+          Nenhuma ausência em {ano}.
+        </SemRegistros>
+      ) : (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Ausências de {ano}</CardTitle>
           <CardDescription>
             Cada atestado entra aqui como afastamento médico; as demais (falta, licença, trabalho externo…) são
             lançadas à parte.{" "}
-            <Link href="/painel/pessoal/atestados?aba=ausencias" className="text-primary hover:underline">
+            <Link href="/painel/pessoal/atestados?aba=ausencias&novo=1#formulario-ausencia" className="text-primary hover:underline">
               Lançar ausência
             </Link>
           </CardDescription>
@@ -173,6 +185,7 @@ export default async function AtestadosFuncionarioPage({
           </CardContent>
         )}
       </Card>
+      )}
     </>
   )
 }

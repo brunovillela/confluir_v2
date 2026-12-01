@@ -1,10 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Settings } from "lucide-react"
+import { ArrowLeft, Plus, Settings } from "lucide-react"
 
 import { linkDeOrdem } from "@/components/coluna-ordenavel"
 import { TileIndicador } from "@/components/graficos/tile"
-import { GrupoColapsavel } from "@/components/grupo-colapsavel"
+import { FormularioDaPagina, urlSem } from "@/components/pessoal/formulario-da-pagina"
 import { AbasLink } from "@/components/pessoal/abas-link"
 import { FiltrosFuncionarios } from "@/components/pessoal/filtros-funcionarios"
 import { TabelaFuncionarios } from "@/components/pessoal/tabela-funcionarios"
@@ -87,14 +87,32 @@ export default async function FaltasPage({
               Pedidos dos funcionários e registros do departamento — limites: {resumoLimites(config)}
             </p>
           </div>
-          <Button variant="outline" asChild>
-            <Link href="/painel/pessoal/faltas/configuracoes">
-              <Settings />
-              Configurações
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" asChild>
+              <Link href="/painel/pessoal/faltas/configuracoes">
+                <Settings />
+                Configurações
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href={`/painel/pessoal/faltas?${new URLSearchParams({ ...(sp.aba ? { aba: sp.aba } : {}), ...(sp.ano ? { ano: sp.ano } : {}), registrar: "1" })}`} scroll={false}>
+                <Plus />
+                Registrar falta
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
+
+      {sp.registrar === "1" && (
+        <FormularioDaPagina
+          titulo="Registrar falta"
+          descricao="Lançamento pelo departamento — já entra autorizada."
+          fecharHref={urlSem("/painel/pessoal/faltas", sp, "registrar")}
+        >
+          <RegistrarFaltaForm funcionarios={paraSelecao} tipos={config.tipos} hoje={hoje} />
+        </FormularioDaPagina>
+      )}
 
       {(!disponivel || !configOk) && (
         <Alert>
@@ -176,10 +194,6 @@ export default async function FaltasPage({
           </CardContent>
         </Card>
       )}
-
-      <GrupoColapsavel titulo="Registrar falta" descricao="Lançamento pelo departamento — já autorizada">
-        <RegistrarFaltaForm funcionarios={paraSelecao} tipos={config.tipos} hoje={hoje} />
-      </GrupoColapsavel>
 
       <AbasLink
         rotulo="Visões das faltas"

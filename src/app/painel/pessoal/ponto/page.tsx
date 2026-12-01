@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Activity, ArrowLeft, ArrowRight, BarChart3, CalendarDays, MoonStar, Plus, UserX } from "lucide-react"
+import { Activity, ArrowLeft, ArrowRight, BarChart3, CalendarDays, MoonStar, Plus, Settings2, UserX } from "lucide-react"
 
 import { TileIndicador } from "@/components/graficos/tile"
 import { AbasLink } from "@/components/pessoal/abas-link"
@@ -19,7 +19,7 @@ import { anosDaBase, carregarBasePonto, indicadoresDe, rotuloCompetenciaPonto } 
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { filtrarFuncionarios, lerFiltrosArea, ordenarPor, paramsDosFiltros } from "@/lib/pessoal-area"
 
-import { GrupoColapsavel } from "@/components/grupo-colapsavel"
+import { FormularioDaPagina, urlSem } from "@/components/pessoal/formulario-da-pagina"
 import { percentuaisHoraExtra, regrasApuracaoPonto } from "@/lib/db/ponto-config"
 import { isentosNaCompetencia, listarIsencoesPonto, situacaoIsencao } from "@/lib/db/ponto-isencoes"
 
@@ -120,6 +120,12 @@ export default async function PontoPage({
                 Uso fora do expediente
               </Link>
             </Button>
+            <Button variant="outline" asChild>
+              <Link href="/painel/pessoal/ponto?regras=1" scroll={false}>
+                <Settings2 />
+                Regras de hora extra
+              </Link>
+            </Button>
             <Button asChild>
               <Link href="/painel/pessoal/ponto/nova">
                 <Plus />
@@ -134,6 +140,18 @@ export default async function PontoPage({
         <Alert className="border-success/40 text-success-fg">
           <AlertDescription>Remessa excluída.</AlertDescription>
         </Alert>
+      )}
+
+      {/* ?regras=1 (botão do cabeçalho e links da importação). */}
+      {sp.regras === "1" && (
+        <FormularioDaPagina
+          id="regras-hora-extra"
+          titulo="Regras de hora extra"
+          descricao={`Percentual de cada faixa (hoje ${faixas["70"]} e ${faixas["100"]}) e como as horas do mês são apuradas pelas batidas.`}
+          fecharHref={urlSem("/painel/pessoal/ponto", sp, "regras")}
+        >
+          <RegrasHoraExtraForm faixa1={percentuais.faixa1} faixa2={percentuais.faixa2} regras={regras} />
+        </FormularioDaPagina>
       )}
 
       {ind && (
@@ -181,9 +199,11 @@ export default async function PontoPage({
           { href: "/painel/pessoal/ponto?aba=remessas", rotulo: "Remessas", ativo: aba === "remessas", contador: remessas.length },
           { href: "/painel/pessoal/ponto?aba=isencoes", rotulo: "Isenções", ativo: aba === "isencoes", contador: vigentes },
           { href: "/painel/pessoal/ponto?aba=acertos", rotulo: "Acertos do banco", ativo: aba === "acertos", contador: acertos.acertos.length },
-          { href: "/painel/pessoal/ponto/autorizacoes", rotulo: "Horas extras autorizadas", ativo: false, contador: heVigentes || null },
-          { href: "/painel/pessoal/ponto/justificativas", rotulo: "Justificativas", ativo: false, contador: justADecidir || null },
-          { href: "/painel/pessoal/ponto/relatorio", rotulo: "Relatório", ativo: false },
+        ]}
+        atalhos={[
+          { href: "/painel/pessoal/ponto/justificativas", rotulo: "Justificativas", contador: justADecidir || null },
+          { href: "/painel/pessoal/ponto/autorizacoes", rotulo: "Horas extras autorizadas", contador: heVigentes || null },
+          { href: "/painel/pessoal/ponto/relatorio", rotulo: "Relatório" },
         ]}
       />
 
@@ -196,18 +216,6 @@ export default async function PontoPage({
       ) : (
         <AbaFuncionarios sp={sp} ano={ano} anos={anos} ind={ind} funcionarios={funcionarios} />
       )}
-
-      {/* ?regras=1 (links da importação) abre o grupo já expandido. */}
-      <div id="regras-hora-extra" className="scroll-mt-20">
-        <GrupoColapsavel
-          titulo="Regras de hora extra"
-          descricao="Percentual de cada faixa e como as horas do mês são apuradas pelas batidas na importação do relatório de ponto."
-          resumo={<span className="text-muted-foreground text-sm">{faixas["70"]} e {faixas["100"]}</span>}
-          aberto={sp.regras === "1"}
-        >
-          <RegrasHoraExtraForm faixa1={percentuais.faixa1} faixa2={percentuais.faixa2} regras={regras} />
-        </GrupoColapsavel>
-      </div>
     </>
   )
 }

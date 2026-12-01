@@ -66,12 +66,12 @@ export default async function AnalisePontoPage({
         </p>
       </div>
 
-      <nav className="flex flex-wrap gap-2 text-sm" aria-label="Ano">
+      <nav className="bg-muted flex w-fit max-w-full flex-wrap gap-1 rounded-lg p-1 text-sm" aria-label="Ano">
         {anos.map((a) => (
           <Link
             key={a}
             href={href(a, departamento)}
-            className={`rounded-md border px-3 py-1 ${a === ano ? "border-primary bg-primary/10 font-medium" : "hover:bg-muted"}`}
+            className={`rounded-md px-3 py-1 tabular-nums transition-colors ${a === ano ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"}`}
           >
             {a}
           </Link>
