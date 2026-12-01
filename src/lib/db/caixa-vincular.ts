@@ -28,6 +28,13 @@ export type OrdemVinculavel = {
   situacao: string
   forma: string | null
   data: string | null
+  /**
+   * Possível duplicidade (30/11/2026): ordens parecidas, com a situação — pagar
+   * pelo caixa pede a conferência, como o registro do pagamento.
+   */
+  parecidas: string[]
+  /** Uma das parecidas já está paga ou em Processando. */
+  segundoPagamento: boolean
 }
 
 function txt(v: unknown): string | null {
@@ -64,7 +71,7 @@ export async function buscarOrdensParaVincular(termo: string): Promise<OrdemVinc
 
   const { data } = await admin
     .from("ordens_pagamento")
-    .select("id, codigo, descricao, valor_inicial_cobranca, valor_pago, situacao, forma_pagamento, data_pagamento, vencimento, processo_compra_id")
+    .select("id, codigo, descricao, valor_inicial_cobranca, valor_pago, situacao, forma_pagamento, data_pagamento, vencimento, processo_compra_id, beneficiario_fornecedor_id, fornecedor_id, beneficiario_usuario_id")
     .eq("emp_proprietaria_id", emp)
     .not("excluido", "is", true)
     .is("caixa_conta_id", null)
@@ -84,7 +91,8 @@ export async function buscarOrdensParaVincular(termo: string): Promise<OrdemVinc
   const usadas = new Set((noCaixa ?? []).map((m) => String(m.ordem_pagamento_id)))
   const livres = ordens.filter((o) => !usadas.has(String(o.id))).slice(0, 20)
 
-  const [benef, produtos] = await Promise.all([
+  const { descreverParecidas, jaPagas, ordensParecidas } = await import("@/lib/db/ordens-duplicidade")
+  const [benef, produtos, parecidas] = await Promise.all([
     beneficiariosDasOrdens(livres.map((o) => String(o.id))),
     (async () => {
       const ids = livres.map((o) => txt(o.processo_compra_id)).filter((v): v is string => Boolean(v))
@@ -92,6 +100,8 @@ export async function buscarOrdensParaVincular(termo: string): Promise<OrdemVinc
       const { data: sol } = await admin.from("compras_solicitacoes").select("id, solicitacao_produto").in("id", ids)
       return new Map((sol ?? []).map((s) => [String(s.id), txt(s.solicitacao_produto) ?? ""]))
     })(),
+    // Só as que o caixa vai pagar agora (a Paga já saiu).
+    ordensParecidas(livres.filter((o) => o.situacao !== "Paga") as never[]).catch(() => new Map()),
   ])
 
   return livres.map((o) => ({
@@ -103,12 +113,16 @@ export async function buscarOrdensParaVincular(termo: string): Promise<OrdemVinc
     situacao: String(o.situacao ?? ""),
     forma: txt(o.forma_pagamento),
     data: txt(o.data_pagamento) ?? txt(o.vencimento),
+    parecidas: (parecidas.get(String(o.id)) ?? []).length ? [descreverParecidas(parecidas.get(String(o.id)) ?? [])] : [],
+    segundoPagamento: jaPagas(parecidas.get(String(o.id)) ?? []).length > 0,
   }))
 }
 
 export async function vincularOrdemAoCaixa(
   usuarioId: string,
-  ordemId: string
+  ordemId: string,
+  /** Quem paga marcou que conferiu as ordens parecidas (30/11/2026). */
+  conferiuDuplicidade = false
 ): Promise<{ erro?: string; codigo?: string | null }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
@@ -168,6 +182,20 @@ export async function vincularOrdemAoCaixa(
   const agora = new Date().toISOString()
   const descricao = `Ordem ${o.codigo ?? ""} — ${produto ?? benef ?? txt(o.descricao) ?? "pagamento"}`.slice(0, 200)
 
+  // Pagar pelo caixa com ordem parecida: só com a conferência (30/11/2026).
+  let notaDuplicidade: string | null = null
+  if (situacao !== "Paga") {
+    const { descreverParecidas, jaPagas, parecidasDaOrdem } = await import("@/lib/db/ordens-duplicidade")
+    const parecidas = await parecidasDaOrdem(ordemId)
+    if (parecidas.length) {
+      const lista = descreverParecidas(parecidas)
+      if (!conferiuDuplicidade) {
+        return { erro: `${jaPagas(parecidas).length ? "Possível SEGUNDO PAGAMENTO" : "Possível duplicidade"} com ${lista}. Confira e marque que não é a mesma cobrança antes de pagar pelo caixa.` }
+      }
+      notaDuplicidade = `Conferido que não é duplicidade de ${lista}.`
+    }
+  }
+
   let avisoRpa: string | null = null
   if (situacao !== "Paga") {
     const travaMes = await travaDoMesFechado([hojeSP()], "pagar pelo caixa")
@@ -222,7 +250,7 @@ export async function vincularOrdemAoCaixa(
     { caixa_conta_id: conta.id, valor }
   )
   if (pagarAgora) {
-    await registrarEvento(ordemId, "paga", usuarioId, `Paga em dinheiro pelo caixa “${conta.nome}”.${avisoRpa ? ` ${avisoRpa}` : ""}`, {
+    await registrarEvento(ordemId, "paga", usuarioId, `Paga em dinheiro pelo caixa “${conta.nome}”.${notaDuplicidade ? ` ${notaDuplicidade}` : ""}${avisoRpa ? ` ${avisoRpa}` : ""}`, {
       caixa_conta_id: conta.id,
       valor_pago: valor,
     })

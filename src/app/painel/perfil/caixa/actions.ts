@@ -117,7 +117,7 @@ export async function vincularOrdemCaixa(
   if (!UUID.test(ordemId)) return { erro: "Escolha a ordem de pagamento." }
   const conta = await contaDoResponsavel(sessao.usuario.id)
   if (!conta) return { erro: "Você não tem uma conta de caixa ativa." }
-  const { erro } = await vincularOrdemAoCaixa(sessao.usuario.id, ordemId)
+  const { erro } = await vincularOrdemAoCaixa(sessao.usuario.id, ordemId, formData.get("nao_duplicada") === "1")
   if (erro) return { erro }
   revalidatePath("/painel/financeiro/ordens")
   revalidatePath(`/painel/financeiro/ordens/${ordemId}`)

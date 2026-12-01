@@ -275,6 +275,12 @@ export async function ordensParaRemessa(): Promise<{ disponivel: boolean; ordens
     meiosPorDono.set(dono, [...(meiosPorDono.get(dono) ?? []), m])
   }
 
+  // Possível duplicidade (30/11/2026): o arquivo vai ao banco e paga — a ordem
+  // parecida fica fora da remessa, como no pagamento em lote. Sai da trava
+  // quando o par é conferido ("não é a mesma cobrança", em Possíveis duplicadas).
+  const { descreverParecidas, jaPagas, ordensParecidas } = await import("@/lib/db/ordens-duplicidade")
+  const parecidas = await ordensParecidas(lista as never[]).catch(() => new Map<string, never[]>())
+
   const ordens: OrdemParaRemessa[] = lista.map((o) => {
     const id = String(o.id)
     const codigo = texto(o.codigo)
@@ -289,6 +295,12 @@ export async function ordensParaRemessa(): Promise<{ disponivel: boolean; ordens
     if (o.cartao_id) pendencias.push("paga com cartão")
     if (!favorecidoNome) pendencias.push("sem favorecido")
     if (!favorecidoDocumento) pendencias.push("favorecido sem CPF/CNPJ")
+    const dupl = parecidas.get(id) ?? []
+    if (dupl.length) {
+      pendencias.push(
+        `${jaPagas(dupl).length ? "possível SEGUNDO PAGAMENTO" : "possível duplicidade"} com ${descreverParecidas(dupl)} — confira em Possíveis duplicadas`
+      )
+    }
 
     // Meio: boleto > chave Pix da ordem > conta/Pix escolhido na ordem > cadastro do favorecido.
     let meio: OrdemParaRemessa["meio"] = null

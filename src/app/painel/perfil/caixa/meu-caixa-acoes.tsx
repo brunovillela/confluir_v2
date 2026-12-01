@@ -333,6 +333,11 @@ export function VincularOrdem() {
                   {o.data ? ` · ${formatarData(o.data)}` : ""}
                 </span>
                 {o.descricao && <span className="text-muted-foreground truncate text-xs">{o.descricao}</span>}
+                {o.parecidas.length > 0 && (
+                  <span className={cn("text-xs font-medium", o.segundoPagamento ? "text-destructive" : "text-warning-fg")}>
+                    {o.segundoPagamento ? "Possível segundo pagamento" : "Possível duplicidade"}: {o.parecidas.join(", ")}
+                  </span>
+                )}
               </button>
             </li>
           ))}
@@ -346,9 +351,20 @@ export function VincularOrdem() {
       )}
       <form
         action={formAction} {...envio6}
-        className="flex justify-end"
+        className="flex flex-wrap items-center justify-end gap-2"
       >
         <input type="hidden" name="ordem_id" value={escolhida?.id ?? ""} />
+        {escolhida && escolhida.parecidas.length > 0 && (
+          <label
+            className={cn(
+              "mr-auto flex items-start gap-2 rounded-md border p-2 text-xs",
+              escolhida.segundoPagamento ? "border-destructive/50 bg-destructive/10" : "border-warning/50 bg-warning/10"
+            )}
+          >
+            <input key={escolhida.id} type="checkbox" name="nao_duplicada" value="1" required className="mt-0.5 size-4" />
+            <span>Conferi: esta ordem não é a mesma cobrança de {escolhida.parecidas.join(", ")}.</span>
+          </label>
+        )}
         <Button type="submit" size="sm" disabled={!escolhida || pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Link2 />}
           Vincular ao meu caixa

@@ -125,10 +125,33 @@ a até **7 dias**. Quando acha:
   com quais ordens ela se parece;
 - na tela da ordem aparece o aviso **Possível cobrança em duplicidade**, com o
   link de cada ordem parecida;
-- para registrar o pagamento é preciso marcar **"Conferi: esta ordem não é a
+- para registrar o pagamento, **Marcar como Processando** ou pagar pelo caixa
+  (Meu caixa → Vincular ordem) é preciso marcar **"Conferi: esta ordem não é a
   mesma cobrança de …"**. A conferência fica anotada no histórico da ordem;
-- o pagamento em lote **não paga** essas ordens: elas aparecem na mensagem com
-  o motivo e devem ser pagas pela própria ordem, depois da conferência.
+- o pagamento em lote e o Processando em lote **não levam** essas ordens: elas
+  aparecem na mensagem com o motivo e são tratadas na própria ordem, depois da
+  conferência;
+- a **remessa bancária** não aceita essas ordens: aparecem em vermelho na Nova
+  remessa até o par ser conferido.
+
+<Aviso tipo="perigo" titulo="Possível segundo pagamento">
+  Quando a outra ordem do par **já está paga ou em Processando**, o aviso fica
+  vermelho: **Possível SEGUNDO PAGAMENTO da mesma cobrança**. O dinheiro pode
+  sair duas vezes. Confira com o favorecido antes de pagar. Se for a mesma
+  cobrança, cancele esta ordem (e, se ela já estava em Processando, o
+  agendamento no banco). Esses pares aparecem primeiro, em vermelho, em
+  Possíveis duplicadas, e quem paga ordens vê o item **Possível segundo
+  pagamento** na caixa de entrada.
+</Aviso>
+
+Em **Ordens → Possíveis duplicadas**, as ordens aparecem **em pares** ("a ordem
+X parece duplicada de Y"), lado a lado. Conferido que não é a mesma cobrança
+(por exemplo, a água entregue toda semana), use **Conferi: não é a mesma
+cobrança** no par, escreva o motivo e clique em **Tirar da lista**: o par sai do
+quadro, da fila e do aviso nas duas ordens, e a conferência fica no histórico
+das duas. Marcou por engano? Na página da ordem, o quadro **Conferida: não é
+cobrança em duplicidade** tem **Desfazer conferência** (também com o motivo), e
+o par volta para a lista.
 
 Compras que se repetem de verdade (por exemplo, a água entregue toda semana
 pelo mesmo valor) também caem no aviso: basta conferir e marcar.
@@ -505,6 +528,9 @@ disso, envie de novo.
 
 Numa ordem *A pagar*, o botão **Marcar como Processando** faz a troca mais comum
 num clique, sem motivo e sem confirmação (para voltar, troque para *A pagar*).
+Com **possível duplicidade**, o botão pede antes a caixinha **"Conferi: esta
+ordem não é a mesma cobrança de …"** — Processando quer dizer que o pagamento
+foi feito no banco. No extrato, o Processando em lote deixa essas ordens de fora.
 
 No extrato, a ordem *Processando* mostra **há quantos dias** está assim; a partir
 de 5 dias o aviso fica em destaque — é a hora de registrar o pagamento (ou o
