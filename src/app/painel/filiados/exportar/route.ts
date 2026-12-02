@@ -4,6 +4,7 @@ import { getSessaoPainel } from "@/lib/auth"
 import { fontesDoGrupo } from "@/lib/db/grupos-empresariais"
 import { formatarCpf } from "@/lib/cpf"
 import {
+  comContatoEVinculos,
   listarFiliadosParaExportar,
   type FiltrosFiliados,
 } from "@/lib/db/filiados"
@@ -13,7 +14,9 @@ import { registrarExportacao } from "@/lib/exportacoes"
 import { podeAcessar } from "@/lib/permissoes"
 import { dataXlsx, planilhaXlsx, respostaXlsx } from "@/lib/xlsx"
 
-/** Exporta a listagem de filiados (com os filtros atuais) em CSV. */
+export const maxDuration = 120
+
+/** Exporta a listagem de filiados (com os filtros atuais) em CSV ou XLSX. */
 export async function GET(request: NextRequest) {
   const sessao = await getSessaoPainel()
   if (
@@ -56,7 +59,7 @@ export async function GET(request: NextRequest) {
     filtros.fontes = ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]
   }
 
-  const linhas = await listarFiliadosParaExportar(filtros)
+  const linhas = await comContatoEVinculos(await listarFiliadosParaExportar(filtros))
   await registrarExportacao(request, {
     usuarioId: sessao.usuario.id,
     recurso: "filiados",
@@ -76,6 +79,14 @@ export async function GET(request: NextRequest) {
         { titulo: "Condição", valor: (f) => f.filiacao_condicao },
         { titulo: "Situação", valor: (f) => (f.filiacao_excluida === true ? "Excluída" : "Ativa") },
         { titulo: "Cadastro", valor: (f) => dataXlsx(f.created_at) },
+        { titulo: "E-mail pessoal", valor: (f) => f.emailPessoal, largura: 30 },
+        { titulo: "E-mail corporativo", valor: (f) => f.emailCorporativo, largura: 30 },
+        { titulo: "Telefones", valor: (f) => f.telefones, largura: 32 },
+        { titulo: "Fonte pagadora", valor: (f) => f.fontes, largura: 36 },
+        { titulo: "Matrícula na fonte", valor: (f) => f.matriculasFonte },
+        { titulo: "Cargo", valor: (f) => f.cargos, largura: 28 },
+        { titulo: "Forma de recebimento", valor: (f) => f.forma },
+        { titulo: "Filiado desde", valor: (f) => dataXlsx(f.ativoEm) },
       ], linhas)
     )
   }
@@ -83,7 +94,8 @@ export async function GET(request: NextRequest) {
   const escapar = (v: string) =>
     /[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
   const csv = [
-    ["Nome", "CPF", "Matrícula", "Lotação", "Condição", "Situação", "Cadastro"].join(";"),
+    ["Nome", "CPF", "Matrícula", "Lotação", "Condição", "Situação", "Cadastro",
+      "E-mail pessoal", "E-mail corporativo", "Telefones", "Fonte pagadora", "Matrícula na fonte", "Cargo", "Forma de recebimento", "Filiado desde"].join(";"),
     ...linhas.map((f) =>
       [
         f.nome_completo ?? "",
@@ -93,6 +105,14 @@ export async function GET(request: NextRequest) {
         f.filiacao_condicao ?? "",
         f.filiacao_excluida === true ? "Excluída" : "Ativa",
         formatarData(f.created_at),
+        f.emailPessoal ?? "",
+        f.emailCorporativo ?? "",
+        f.telefones ?? "",
+        f.fontes ?? "",
+        f.matriculasFonte ?? "",
+        f.cargos ?? "",
+        f.forma ?? "",
+        f.ativoEm ? formatarData(f.ativoEm) : "",
       ]
         .map(escapar)
         .join(";")

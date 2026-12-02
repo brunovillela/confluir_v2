@@ -9,6 +9,7 @@ import {
   Building2,
   ChevronRight,
   CircleAlert,
+  FileSpreadsheet,
   History,
   ListChecks,
   Pencil,
@@ -162,6 +163,12 @@ export default async function RemessaPage({
                 </Link>
               </Button>
             )}
+            <Button variant="outline" size="sm" asChild>
+              <a href={`/painel/filiados/receitas/${id}/exportar`} download>
+                <FileSpreadsheet />
+                Exportar XLSX
+              </a>
+            </Button>
             <Button variant="outline" size="sm" asChild>
               <Link href={`/painel/filiados/receitas/historico?remessa=${id}`}>
                 <History />

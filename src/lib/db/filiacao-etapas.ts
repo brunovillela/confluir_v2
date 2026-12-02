@@ -6,6 +6,7 @@ import {
   type FiliacaoCondicao,
 } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { nomesDeEmpresas } from "@/lib/db/fontes"
 import { soCadastrosVivos } from "@/lib/db/filiacao-vivos"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -55,6 +56,45 @@ async function carregarEtapa(
     condicao,
     total: count ?? 0,
     filiados: (data ?? []) as FiliadoNaEtapa[],
+  }
+}
+
+export const LIMITE_ETAPA_COMPLETA = 500
+
+export type EtapaCompleta = { condicao: FiliacaoCondicao; total: number; filiados: (FiliadoNaEtapa & { fontes: string[] })[] }
+
+/**
+ * Uma etapa inteira (até LIMITE_ETAPA_COMPLETA, os mais parados primeiro), com as
+ * fontes dos vínculos em aberto — para avançar em lote (item 36).
+ */
+export async function carregarEtapaCompleta(condicao: FiliacaoCondicao): Promise<EtapaCompleta> {
+  const etapa = await carregarEtapa(condicao, LIMITE_ETAPA_COMPLETA)
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const fontesDe = new Map<string, Set<string>>()
+  const ids = etapa.filiados.map((f) => f.id)
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await admin
+      .from("filiacao_vinculos")
+      .select("filiado_id, fonte_pagadora_id")
+      .eq("emp_proprietaria_id", emp)
+      .in("filiado_id", ids.slice(i, i + 200))
+      .is("data_desfiliacao", null)
+      .is("filiacao_data_saida", null)
+      .not("fonte_pagadora_id", "is", null)
+    if (error) throw new Error(`Falha ao ler as fontes da etapa: ${mensagemErro(error)}`)
+    for (const v of data ?? []) {
+      const id = String(v.filiado_id)
+      fontesDe.set(id, (fontesDe.get(id) ?? new Set()).add(String(v.fonte_pagadora_id)))
+    }
+  }
+  const nomes = await nomesDeEmpresas([...new Set([...fontesDe.values()].flatMap((s) => [...s]))])
+  return {
+    ...etapa,
+    filiados: etapa.filiados.map((f) => ({
+      ...f,
+      fontes: [...(fontesDe.get(f.id) ?? [])].map((id) => nomes.get(id) ?? "(sem nome)"),
+    })),
   }
 }
 

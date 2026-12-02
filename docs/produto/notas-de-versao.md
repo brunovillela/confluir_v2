@@ -24,6 +24,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Receitas: os números do ano e de Todos os anos são somados no banco e abrem bem mais rápido. Se alguma remessa não puder ser somada, a página avisa em vez de mostrar um total menor.
 - Controle de envio: quando a cobrança automática se esgota (3 cobranças sem resposta) ou a empresa em atraso não tem contato da folha com e-mail, um alerta e a pendência Cobrança automática parada avisam a equipe.
 - Telas de filiação e receitas: quando algo não carrega, a página diz o que faltou em vez de mostrar uma lista vazia.
+- Exportar XLSX em mais telas: Cadastros pendentes, Inadimplentes, Cobranças, Controle de envio (o quadro e o mês a mês), a remessa por fonte e a relação de cada fonte, sempre com os filtros da tela.
+- Lista de filiados: a planilha ganhou e-mails, telefones, fonte pagadora, matrícula na fonte, cargo, forma de recebimento e filiado desde.
+- Acompanhamento: Ver todos e avançar em lote abre a etapa inteira, com filtro por fonte, para avançar várias pessoas de uma vez.
+- Prontuário: o que o filiado muda no portal (contato, endereço e contato de emergência) aparece na linha do tempo, com o antes e o depois.
 
 ### Representação Sindical
 

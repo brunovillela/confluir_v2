@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, CopyCheck, FileWarning, FileUp, Search, Settings, Vote, X } from "lucide-react"
 
+import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -31,8 +32,9 @@ import {
 import { vinculosSemMotivo } from "@/lib/db/filiacao-motivos"
 import { formatarCnpjCpf, formatarDataHora } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
-import { semAcento } from "@/lib/texto"
 import { MotivoEmLote } from "@/app/painel/indicadores/churn/motivo-em-lote"
+
+import { filtrarPendentes, lerTipoPendente } from "./filtro"
 
 export const metadata: Metadata = { title: "Cadastros pendentes — Confluir" }
 
@@ -48,27 +50,11 @@ export default async function CadastrosPendentesPage({
   const podeConfigurar = podeAcessar(sessao.permissoes, "filiacao_gestao")
   const { busca = "", pagina: paginaTexto, tipo: tipoBruto } = await searchParams
   const pagina = Math.max(1, Number(paginaTexto) || 1)
-  const tipo: TipoPendencia | "apontamento" | null =
-    tipoBruto === "apontamento" ||
-    (TIPOS_PENDENCIA as readonly string[]).includes(tipoBruto ?? "")
-      ? (tipoBruto as TipoPendencia | "apontamento")
-      : null
+  const tipo = lerTipoPendente(tipoBruto)
 
   const dados = await cadastrosPendentes()
 
-  const termo = semAcento(busca.trim())
-  const digitos = busca.replace(/\D/g, "")
-  const filtrados = dados.linhas.filter((f) => {
-    // Sem filtro: só quem tem pendência (apontamento não derruba a saúde).
-    if (tipo === "apontamento") {
-      if (f.apontamentos.length === 0) return false
-    } else if (
-      tipo ? !f.tipos.includes(tipo) && !f.tiposApontamento.includes(tipo) : f.tipos.length === 0
-    ) return false
-    if (!termo) return true
-    if (digitos.length >= 3 && (f.cpf ?? "").includes(digitos)) return true
-    return semAcento(f.nome ?? "").includes(termo)
-  })
+  const filtrados = filtrarPendentes(dados.linhas, busca, tipo)
   // Filtro "vínculo encerrado sem motivo": os vínculos dessas pessoas, para registrar em lote.
   const semMotivo =
     tipo === "motivo_saida" ? await vinculosSemMotivo({ filiadoIds: filtrados.map((f) => f.filiadoId) }) : null
@@ -99,6 +85,7 @@ export default async function CadastrosPendentesPage({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Cadastros pendentes</h1>
           <div className="flex flex-wrap gap-2">
+            <ExportarXlsx href="/painel/filiados/cadastros-pendentes/exportar" />
             <Button asChild variant="outline" size="sm">
               <Link href="/painel/filiados/duplicidades">
                 <CopyCheck />

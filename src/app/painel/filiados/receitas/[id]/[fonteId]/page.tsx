@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, BadgeCheck, ExternalLink, Search } from "lucide-react"
+import { ArrowLeft, BadgeCheck, ExternalLink, FileSpreadsheet, Search } from "lucide-react"
 
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
@@ -216,6 +216,12 @@ export default async function RelatorioFontePage({
           menor {formatarMoeda(stats.menor)} · informado{" "}
           {formatarMoeda(stats.total)}
         </p>
+        <Button variant="outline" size="sm" asChild className="mt-3">
+          <a href={`/painel/filiados/receitas/${id}/${fonteId}/exportar`} download>
+            <FileSpreadsheet />
+            Exportar XLSX
+          </a>
+        </Button>
       </div>
 
       {sp.salvo === "1" && (

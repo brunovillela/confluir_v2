@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, ChevronLeft, ChevronRight, Contact, Send, Settings2, UserMinus, UserPlus } from "lucide-react"
 
+import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { FalhaDeLeitura } from "@/components/falha-de-leitura"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -14,8 +15,6 @@ import { competenciaCorrente, garantirRemessas, quadroRepasse, regrasRepasse, ti
 import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import {
-  competenciaValida,
-  ehTipoContribuicao,
   MAX_COBRANCAS_AUTOMATICAS,
   ROTULO_SITUACAO,
   rotuloCompetencia,
@@ -25,16 +24,16 @@ import {
   SITUACOES_CONFERIR,
   somarMeses,
   type SituacaoEnvio,
-  type TipoContribuicao,
 } from "@/lib/repasse"
 import { cn } from "@/lib/utils"
 
 import { DepositosExtrato } from "./depositos-extrato"
+import { lerFiltroControle, linhasDoQuadro, type BuscaControle } from "./filtro"
 import { CelulaSituacao, CLASSE_TOM } from "./situacao"
 
 export const metadata: Metadata = { title: "Controle de envio — Confluir" }
 
-type Busca = { tipo?: string; ate?: string; ver?: string }
+type Busca = BuscaControle
 
 export default async function ControleEnvioPage({ searchParams }: { searchParams: Promise<Busca> }) {
   await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
@@ -43,11 +42,8 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
   await leituras.ler("a criação automática da remessa do mês", garantirRemessas(), 0)
   const regras = await regrasRepasse()
   const tipos = regras.disponivel ? tiposControlados(regras) : []
-  const tipo: TipoContribuicao = ehTipoContribuicao(p.tipo) && tipos.includes(p.tipo) ? p.tipo : (tipos[0] ?? "Associativa")
   const corrente = competenciaCorrente()
-  const ateLido = Number(p.ate)
-  const ate = competenciaValida(ateLido) && ateLido <= somarMeses(corrente, 1) ? ateLido : corrente
-  const ver = p.ver === "todas" ? "todas" : "pendentes"
+  const { tipo, ate, ver } = lerFiltroControle(p, tipos, corrente)
 
   const [quadro, pendencias, extrato, naoCumpridas, paradas] = await Promise.all([
     quadroRepasse({ tipo, ate, meses: 12 }),
@@ -70,7 +66,6 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
   }
 
   // Resumo: em cada empresa, a pior situação entre as competências da janela.
-  const pede = (s: SituacaoEnvio) => SITUACOES_COBRAR.includes(s) || SITUACOES_CONFERIR.includes(s)
   const contagem = new Map<SituacaoEnvio, number>()
   for (const l of quadro.linhas) for (const c of l.celulas) contagem.set(c.situacao, (contagem.get(c.situacao) ?? 0) + 1)
   const ultima = quadro.competencias.at(-1)!
@@ -80,10 +75,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
     ultimaPorSituacao.set(c.situacao, (ultimaPorSituacao.get(c.situacao) ?? 0) + 1)
   }
   const comAlerta = quadro.linhas.reduce((s, l) => s + l.celulas.filter((c) => c.alerta).length, 0)
-  const linhas =
-    ver === "todas"
-      ? quadro.linhas
-      : quadro.linhas.filter((l) => l.celulas.some((c) => pede(c.situacao) || c.alerta) || pendencias.has(l.id))
+  const linhas = linhasDoQuadro(quadro.linhas, ver, pendencias)
   const totalInc = [...pendencias.values()].reduce((s, c) => s + c.inclusoes, 0)
   const totalExc = [...pendencias.values()].reduce((s, c) => s + c.exclusoes, 0)
 
@@ -144,6 +136,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
                 </Link>
               </Button>
             )}
+            {quadro.disponivel && <ExportarXlsx href="/painel/filiados/receitas/controle/exportar" />}
             <Button variant="outline" asChild>
               <Link href="/painel/filiados/receitas/controle/contatos">
                 <Contact />

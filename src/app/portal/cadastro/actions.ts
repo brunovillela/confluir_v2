@@ -22,6 +22,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { bloqueioDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
 import { getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
+import { descreverMudancas } from "./mudancas"
 import {
   CAMPOS_TEXTO,
   camposEditaveis,
@@ -219,6 +220,20 @@ export async function atualizarMeuCadastro(
     }).catch(() => null)
   }
 
+  // O que a pessoa mudou sozinha aparece no prontuário (revisão, item 34). A
+  // troca do e-mail de acesso já tem a nota dela, acima.
+  if (antes) {
+    const mudancas = descreverMudancas(antes as unknown as Record<string, unknown>, dados, trocaConfirmada?.para ?? null)
+    if (mudancas.length > 0) {
+      await anotarNoProntuario({
+        filiacaoId: filiado.filiacaoId,
+        tipo: "Atualização cadastral",
+        descricao: `Cadastro atualizado pelo próprio filiado no portal: ${mudancas.join("; ")}.`,
+        usuarioId: null,
+      }).catch(() => null)
+    }
+  }
+
   revalidatePath("/portal/cadastro")
   revalidarPrimeiroAcesso()
   // Do primeiro acesso, volta para lá (que segue ao próximo passo ou ao destino).
@@ -250,6 +265,13 @@ export async function salvarMeuContatoEmergencia(
     origem: "portal",
   })
   if (erro) return { erro }
+  // Sem o nome nem o telefone do contato: é dado de outra pessoa.
+  await anotarNoProntuario({
+    filiacaoId: filiado.filiacaoId,
+    tipo: "Atualização cadastral",
+    descricao: `Contato de emergência ${UUID.test(id) ? "alterado" : "incluído"} pelo próprio filiado no portal.`,
+    usuarioId: null,
+  }).catch(() => null)
   revalidatePath("/portal/cadastro")
   revalidarPrimeiroAcesso()
   const voltar = voltarAoPrimeiroAcesso(formData.get("voltar"))
@@ -272,6 +294,12 @@ export async function excluirMeuContatoEmergencia(
     id
   )
   if (erro) return { erro }
+  await anotarNoProntuario({
+    filiacaoId: filiado.filiacaoId,
+    tipo: "Atualização cadastral",
+    descricao: "Contato de emergência excluído pelo próprio filiado no portal.",
+    usuarioId: null,
+  }).catch(() => null)
   revalidatePath("/portal/cadastro")
   // Excluir o último contato pode reabrir o primeiro acesso (contato obrigatório).
   revalidarPrimeiroAcesso()

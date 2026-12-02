@@ -7,6 +7,7 @@ import {
   GRUPOS_CONDICAO,
   pendenciasDoVinculo,
 } from "@/lib/filiacao"
+import { formaRecebimento, ROTULO_CURTO_FORMA_RECEBIMENTO } from "@/lib/filiacao"
 import { contatosDoFiliado, type ContatosDoFiliado } from "@/lib/db/filiacao-contatos"
 import {
   ehArquivo,
@@ -477,6 +478,114 @@ export async function listarFiliadosParaExportar(
     if (!data || data.length < LOTE) break
   }
   return comLotacaoAtual(linhas)
+}
+
+export type FiliadoExportado = FiliadoLinha & {
+  emailPessoal: string | null
+  emailCorporativo: string | null
+  telefones: string | null
+  fontes: string | null
+  matriculasFonte: string | null
+  cargos: string | null
+  forma: string | null
+  ativoEm: string | null
+}
+
+/**
+ * Contato e vínculos em aberto de quem vai na exportação da lista (revisão da
+ * Filiação, item 36). Endereço e nascimento ficam de fora: a lista é de
+ * contato e de vínculo, e quem precisa do resto tem a ficha.
+ */
+export async function comContatoEVinculos(linhas: FiliadoLinha[]): Promise<FiliadoExportado[]> {
+  if (linhas.length === 0) return []
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  type C = {
+    id: string
+    email_pessoal: string | null
+    email_corporativo: string | null
+    telefone_1: string | null
+    telefone_1_whatsapp: boolean | null
+    telefone_2: string | null
+    telefone_2_whatsapp: boolean | null
+    forma_recebimento: string | null
+    ativo_em: string | null
+  }
+  type V = {
+    filiado_id: string
+    fonte_pagadora_id: string | null
+    matricula: string | null
+    fonte_pg_matricula: string | null
+    cargo: string | null
+    fonte_pg_cargo: string | null
+  }
+  const COL_C = "id, email_pessoal, email_corporativo, telefone_1, telefone_1_whatsapp, telefone_2, telefone_2_whatsapp, forma_recebimento, ativo_em"
+  const COL_V = "filiado_id, fonte_pagadora_id, matricula, fonte_pg_matricula, cargo, fonte_pg_cargo"
+  const contatos: C[] = []
+  const vinculos: V[] = []
+  if (linhas.length > 1000) {
+    // Exportação grande: a entidade inteira, em lotes.
+    contatos.push(
+      ...(await lerLotes<C>((de, ate) =>
+        admin.from("filiacoes").select(COL_C).eq("emp_proprietaria_id", emp).order("id", { ascending: true }).range(de, ate)
+      ))
+    )
+    vinculos.push(
+      ...(await lerLotes<V>((de, ate) =>
+        admin
+          .from("filiacao_vinculos")
+          .select(COL_V)
+          .eq("emp_proprietaria_id", emp)
+          .is("data_desfiliacao", null)
+          .is("filiacao_data_saida", null)
+          .order("id", { ascending: true })
+          .range(de, ate)
+      ))
+    )
+  } else {
+    const ids = linhas.map((l) => String(l.id))
+    for (let i = 0; i < ids.length; i += 200) {
+      const lote = ids.slice(i, i + 200)
+      const [c, v] = await Promise.all([
+        admin.from("filiacoes").select(COL_C).eq("emp_proprietaria_id", emp).in("id", lote),
+        admin
+          .from("filiacao_vinculos")
+          .select(COL_V)
+          .eq("emp_proprietaria_id", emp)
+          .in("filiado_id", lote)
+          .is("data_desfiliacao", null)
+          .is("filiacao_data_saida", null),
+      ])
+      const erro = c.error ?? v.error
+      if (erro) throw new Error(`Falha na exportação: ${mensagemErro(erro)}`)
+      contatos.push(...((c.data ?? []) as C[]))
+      vinculos.push(...((v.data ?? []) as V[]))
+    }
+  }
+  const contatoDe = new Map(contatos.map((c) => [String(c.id), c]))
+  const vinculosDe = new Map<string, V[]>()
+  for (const v of vinculos) vinculosDe.set(String(v.filiado_id), [...(vinculosDe.get(String(v.filiado_id)) ?? []), v])
+  const nomes = await nomesDeEmpresas([...new Set(vinculos.map((v) => v.fonte_pagadora_id).filter((x): x is string => !!x))])
+  const juntar = (valores: (string | null | undefined)[]) =>
+    [...new Set(valores.map((v) => (v ?? "").trim()).filter(Boolean))].join("; ") || null
+  return linhas.map((l) => {
+    const c = contatoDe.get(String(l.id))
+    const vs = vinculosDe.get(String(l.id)) ?? []
+    const forma = formaRecebimento(c?.forma_recebimento)
+    const telefone = (numero: string | null | undefined, whatsapp: boolean | null | undefined) =>
+      numero ? `${numero}${whatsapp ? " (WhatsApp)" : ""}` : null
+    return {
+      ...l,
+      emailPessoal: c?.email_pessoal ?? null,
+      emailCorporativo: c?.email_corporativo ?? null,
+      telefones: juntar([telefone(c?.telefone_1, c?.telefone_1_whatsapp), telefone(c?.telefone_2, c?.telefone_2_whatsapp)]),
+      fontes: juntar(vs.map((v) => (v.fonte_pagadora_id ? nomes.get(v.fonte_pagadora_id) : null))),
+      matriculasFonte: juntar(vs.map((v) => v.matricula ?? v.fonte_pg_matricula)),
+      cargos: juntar(vs.map((v) => v.cargo ?? v.fonte_pg_cargo)),
+      forma: forma ? ROTULO_CURTO_FORMA_RECEBIMENTO[forma] : null,
+      ativoEm: c?.ativo_em ?? null,
+    }
+  })
 }
 
 export type SugestaoFiliado = {

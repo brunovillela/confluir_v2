@@ -21,12 +21,24 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { requirePermissao } from "@/lib/auth"
 import {
   carregarAcompanhamento,
+  carregarEtapaCompleta,
   type EtapaAcompanhamento,
 } from "@/lib/db/filiacao-etapas"
-import { avancoAvisaFiliado, proximaCondicao } from "@/lib/filiacao"
+import {
+  avancoAvisaFiliado,
+  EM_ANDAMENTO_DESFILIACAO,
+  EM_ANDAMENTO_FILIACAO,
+  processoDaCondicao,
+  proximaCondicao,
+  type FiliacaoCondicao,
+} from "@/lib/filiacao"
 import { formatarCpf } from "@/lib/cpf"
 
 import { avancarEtapa } from "./actions"
+import { AvancarLote } from "./avancar-lote"
+
+/** Avançar centenas de cadastros em lote (a action usa o limite da página). */
+export const maxDuration = 300
 
 export const metadata: Metadata = {
   title: "Acompanhamento de filiações — Confluir",
@@ -58,7 +70,6 @@ function tempoParado(iso: string | null): string {
 function ColunaEtapa({ etapa }: { etapa: EtapaAcompanhamento }) {
   const proxima = proximaCondicao(etapa.condicao)
   const rotuloProxima = proxima ? (ROTULO_CURTO[proxima] ?? proxima) : null
-  const restante = etapa.total - etapa.filiados.length
 
   return (
     <Card className="min-w-0">
@@ -132,14 +143,10 @@ function ColunaEtapa({ etapa }: { etapa: EtapaAcompanhamento }) {
             </div>
           ))
         )}
-        {restante > 0 && (
+        {etapa.total > 1 && (
           <Button variant="ghost" size="sm" asChild className="justify-center">
-            <Link
-              href={`/painel/filiados/lista?condicao=${encodeURIComponent(
-                etapa.condicao
-              )}&situacao=todas`}
-            >
-              Ver todos ({etapa.total.toLocaleString("pt-BR")})
+            <Link href={`/painel/filiados/acompanhamento?ver=${encodeURIComponent(etapa.condicao)}`}>
+              Ver todos e avançar em lote ({etapa.total.toLocaleString("pt-BR")})
             </Link>
           </Button>
         )}
@@ -181,13 +188,53 @@ function Faixa({
   )
 }
 
+/** Uma etapa inteira, para marcar e avançar em lote. */
+async function EtapaInteira({ condicao }: { condicao: FiliacaoCondicao }) {
+  const etapa = await carregarEtapaCompleta(condicao)
+  const proxima = proximaCondicao(condicao)
+  return (
+    <>
+      <div>
+        <Button variant="ghost" size="sm" asChild className="-ml-2 mb-2">
+          <Link href="/painel/filiados/acompanhamento">
+            <ArrowLeft />
+            Acompanhamento
+          </Link>
+        </Button>
+        <h1 className="text-2xl font-semibold tracking-tight">{condicao}</h1>
+        <p className="text-muted-foreground mt-1 text-xs">
+          Processo de {processoDaCondicao(condicao) === "desfiliacao" ? "desfiliação" : "filiação"} ·{" "}
+          {etapa.total.toLocaleString("pt-BR")} nesta etapa, os parados há mais tempo primeiro.
+          {etapa.total > etapa.filiados.length && ` Aqui aparecem os primeiros ${etapa.filiados.length}; os demais entram conforme estes avançam.`}
+        </p>
+      </div>
+      {proxima && (
+        <AvancarLote
+          condicao={condicao}
+          proxima={proxima}
+          avisa={avancoAvisaFiliado(condicao, proxima)}
+          itens={etapa.filiados.map((f) => ({
+            id: f.id,
+            nome: f.nome_completo ?? "(sem nome)",
+            identificacao: f.cpf ? formatarCpf(f.cpf) : f.matricula_sindical ? `mat. ${f.matricula_sindical}` : "sem CPF",
+            fontes: f.fontes,
+            parado: tempoParado(f.condicao_desde),
+          }))}
+        />
+      )}
+    </>
+  )
+}
+
 export default async function AcompanhamentoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ etapa?: string }>
+  searchParams: Promise<{ etapa?: string; ver?: string }>
 }) {
   await requirePermissao("filiacao_gestao")
-  const { etapa } = await searchParams
+  const { etapa, ver } = await searchParams
+  const inteira = [...EM_ANDAMENTO_FILIACAO, ...EM_ANDAMENTO_DESFILIACAO].find((c) => c === ver)
+  if (inteira) return <EtapaInteira condicao={inteira} />
   const dados = await carregarAcompanhamento()
 
   return (

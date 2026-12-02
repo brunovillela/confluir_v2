@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, Building2, Search, Settings, ShieldOff } from "lucide-react"
 
+import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -25,8 +26,8 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { relatorioInadimplencia } from "@/lib/db/filiacao-inadimplencia"
 import { formatarCnpjCpf, formatarDataHora } from "@/lib/formato"
-import { semAcento } from "@/lib/texto"
 
+import { filtrarInadimplentes } from "./filtro"
 import { SecaoSemDesconto } from "./sem-desconto"
 
 export const metadata: Metadata = { title: "Filiados inadimplentes — Confluir" }
@@ -86,16 +87,7 @@ export default async function InadimplentesPage({
     )
   }
 
-  const termo = semAcento(busca.trim())
-  const digitos = busca.replace(/\D/g, "")
-  const filtrados = dados.lista.filter((i) => {
-    if (tipo && i.tipo !== tipo) return false
-    if (empresa === "sem" && i.empresas.length > 0) return false
-    if (empresa && empresa !== "sem" && !i.empresas.some((e) => e.id === empresa)) return false
-    if (!termo) return true
-    if (digitos.length >= 3 && i.cpf.includes(digitos)) return true
-    return semAcento(i.nome ?? "").includes(termo)
-  })
+  const filtrados = filtrarInadimplentes(dados.lista, { busca, tipo, empresa })
 
   // Empresas presentes na lista, para o filtro.
   const empresasDaLista = new Map<string, { nome: string; qtd: number }>()
@@ -135,12 +127,15 @@ export default async function InadimplentesPage({
             Quem está na condição definida pelas regras da entidade.
           </p>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/painel/filiados/direitos">
-            <Settings />
-            Regras
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <ExportarXlsx href="/painel/filiados/inadimplentes/exportar" />
+          <Button asChild variant="outline" size="sm">
+            <Link href="/painel/filiados/direitos">
+              <Settings />
+              Regras
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <Alert variant="warning">

@@ -4,6 +4,7 @@ import { ArrowLeft, QrCode } from "lucide-react"
 
 import { TileIndicador } from "@/components/graficos/tile"
 import { moeda } from "@/components/graficos/base"
+import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { FalhaDeLeitura } from "@/components/falha-de-leitura"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -16,23 +17,16 @@ import { hojeSP } from "@/lib/db/comum"
 import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 
+import { lerSituacaoCobranca, SITUACOES_COBRANCA } from "./filtro"
 import { BaixaCobrancaBotoes, ConfigCobrancaForm, DesfazerBaixaCobranca, GerarCobrancasForm } from "./forms"
 
 export const metadata: Metadata = { title: "Cobranças da contribuição — Confluir" }
-
-const SITUACOES = [
-  { valor: "aberta", rotulo: "Abertas" },
-  { valor: "vencidas", rotulo: "Vencidas" },
-  { valor: "paga", rotulo: "Pagas" },
-  { valor: "cancelada", rotulo: "Canceladas" },
-  { valor: "todas", rotulo: "Todas" },
-] as const
 
 /** Contribuição de quem paga por Pix: configuração, geração por competência e baixa (onda 5, A3). */
 export default async function CobrancasPage({ searchParams }: { searchParams: Promise<{ competencia?: string; situacao?: string }> }) {
   await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
   const sp = await searchParams
-  const situacao = SITUACOES.find((s) => s.valor === sp.situacao)?.valor ?? "aberta"
+  const situacao = lerSituacaoCobranca(sp.situacao)
   const leituras = leiturasDaPagina("cobranças")
   const [config, recebedor, ind, lista] = await Promise.all([
     obterConfigCobranca(),
@@ -103,7 +97,8 @@ export default async function CobrancasPage({ searchParams }: { searchParams: Pr
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {SITUACOES.map((s) => (
+            <ExportarXlsx href="/painel/filiados/cobrancas/exportar" />
+            {SITUACOES_COBRANCA.map((s) => (
               <Button key={s.valor} variant={s.valor === situacao ? "default" : "outline"} size="sm" asChild>
                 <Link href={`/painel/filiados/cobrancas?situacao=${s.valor}${sp.competencia ? `&competencia=${sp.competencia}` : ""}`}>{s.rotulo}</Link>
               </Button>

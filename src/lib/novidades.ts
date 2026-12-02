@@ -112,6 +112,10 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Filiados", texto: "Controle de envio: quando a cobrança automática se esgota (3 cobranças sem resposta) ou a empresa em atraso não tem contato da folha com e-mail, um alerta e a pendência Cobrança automática parada avisam a equipe." },
       { modulo: "Filiados", texto: "Telas de filiação e receitas: quando algo não carrega, a página diz o que faltou em vez de mostrar uma lista vazia." },
       { modulo: "Portal do associado", texto: "Contribuição: se as cobranças Pix não carregarem, a página avisa em vez de dizer que não há cobrança." },
+      { modulo: "Filiados", texto: "Exportar XLSX em mais telas: Cadastros pendentes, Inadimplentes, Cobranças, Controle de envio (o quadro e o mês a mês), a remessa por fonte e a relação de cada fonte, sempre com os filtros da tela." },
+      { modulo: "Filiados", texto: "Lista de filiados: a planilha ganhou e-mails, telefones, fonte pagadora, matrícula na fonte, cargo, forma de recebimento e filiado desde." },
+      { modulo: "Filiados", texto: "Acompanhamento: Ver todos e avançar em lote abre a etapa inteira, com filtro por fonte, para avançar várias pessoas de uma vez." },
+      { modulo: "Filiados", texto: "Prontuário: o que o filiado muda no portal (contato, endereço e contato de emergência) aparece na linha do tempo, com o antes e o depois." },
     ],
   },
   {
