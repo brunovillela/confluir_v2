@@ -11,12 +11,14 @@ import {
 } from "@/lib/db/diarias-config"
 import { rateioDaOrdem, type LinhaRateio } from "@/lib/db/ordens-rateio"
 import { listarViagens, nomeDoEvento } from "@/lib/db/viagens"
+import { resumoDosQuartos } from "@/lib/db/viagens-quartos"
 import { descricaoDaFatura } from "@/lib/viagens-relatorio"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import type { BeneficiarioViagem, ModalPassagem, TipoItemViagem } from "@/lib/viagens-constantes"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { conferirQuartosDaFatura, type DivisaoQuarto, type QuartoFaturado } from "@/lib/viagens-quartos"
 import type { Apontamento } from "@/lib/auditoria-confirmacao"
 import type { Confirmacao } from "@/lib/db/ordens-verificacao"
 import { marcarSubstituida, ordemSegueCancelada, SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
@@ -52,6 +54,8 @@ export type ItemFaturavel = {
   localizador: string | null
   valor: number | null
   contaSugerida: string | null
+  /** Quarto dividido: entra inteiro numa fatura só. */
+  quartoId: string | null
   /** Dados do item para a leitura da fatura pela IA (casar linha × item). */
   origem: string | null
   destino: string | null
@@ -115,6 +119,7 @@ export async function itensFaturaveis(): Promise<{
         contaSugerida: tipoId
           ? contaDoGasto(contas, v.beneficiarioTipo, v.departamentoId, tipoId)
           : null,
+        quartoId: i.quartoId,
         origem: i.origem,
         destino: i.destino,
         dataViagem: i.dataViagem,
@@ -125,6 +130,15 @@ export async function itensFaturaveis(): Promise<{
     }
   }
   return { disponivel, itens }
+}
+
+/** Os quartos dos itens a faturar, com o total e a divisão registrados. */
+export async function quartosFaturaveis(
+  itens: ItemFaturavel[]
+): Promise<{ id: string; valorTotal: number | null; divisao: DivisaoQuarto }[]> {
+  const ids = [...new Set(itens.map((i) => i.quartoId).filter((v): v is string => !!v))]
+  const resumo = await resumoDosQuartos(ids)
+  return ids.map((id) => ({ id, ...(resumo.get(id) ?? { valorTotal: null, divisao: "igual" as const }) }))
 }
 
 // ── Registrar ───────────────────────────────────────────────────────────────
@@ -142,6 +156,8 @@ export type NovaFatura = {
   observacao: string | null
   arquivo: File
   linhas: { itemId: string; valor: number; centroCustoId: string }[]
+  /** Quartos divididos marcados: o total cobrado e como foi dividido. */
+  quartos: QuartoFaturado[]
   /** Alertas da auditoria da ordem que quem lança confirmou (e por quê). */
   confirmacao?: Confirmacao
 }
@@ -174,9 +190,7 @@ export async function registrarFatura(
   if (nova.linhas.length === 0) return { erro: "Marque os itens que a fatura cobre." }
   if (!Number.isFinite(nova.taxas) || nova.taxas < 0) return { erro: "Taxa inválida." }
   for (const l of nova.linhas) {
-    if (!Number.isFinite(l.valor) || l.valor <= 0) {
-      return { erro: "Todo item marcado precisa de valor maior que zero." }
-    }
+    if (!Number.isFinite(l.valor) || l.valor < 0) return { erro: "Todo item marcado precisa de valor maior que zero." }
     if (!l.centroCustoId) {
       return { erro: "Todo item marcado precisa de conta — defina no de-para ou escolha na linha." }
     }
@@ -188,6 +202,12 @@ export async function registrarFatura(
   if (fora.length) {
     return { erro: "Algum item marcado já foi faturado ou deixou de estar reservado — recarregue." }
   }
+  // No quarto dividido à mão, a parte de alguém pode ser zero.
+  if (nova.linhas.some((l) => l.valor === 0 && !porId.get(l.itemId)!.quartoId)) {
+    return { erro: "Todo item marcado precisa de valor maior que zero." }
+  }
+  const erroQuarto = conferirQuartosDaFatura(itens, nova.linhas, nova.quartos)
+  if (erroQuarto) return { erro: erroQuarto }
   // Item reservado com OUTRA agência não entra na fatura desta (01/12/2026).
   const deOutra = nova.linhas
     .map((l) => porId.get(l.itemId)!)
@@ -228,7 +248,7 @@ export async function registrarFatura(
     if (item.departamentoId) g.deptos.add(item.departamentoId)
     grupos.set(l.centroCustoId, g)
   })
-  const ordenados = [...grupos].sort((a, b) => b[1].valorC - a[1].valorC)
+  const ordenados = [...grupos].filter(([, g]) => g.valorC > 0).sort((a, b) => b[1].valorC - a[1].valorC)
   const contaPrincipal = ordenados[0][0]
 
   const { caminho, erro: erroArquivo } = await subirPdfCompras("viagens/faturas", nova.arquivo)
@@ -270,17 +290,22 @@ export async function registrarFatura(
   const faturaId = String(fatura.id)
 
   const desfazerItensEFatura = async () => {
-    await admin
-      .from("viagens_itens")
-      .update({ fatura_id: null, centro_custo_id: null })
-      .eq("fatura_id", faturaId)
+    // O valor volta ao da reserva: nada fica gravado.
+    for (const l of nova.linhas) {
+      await admin
+        .from("viagens_itens")
+        .update({ fatura_id: null, centro_custo_id: null, valor: porId.get(l.itemId)!.valor })
+        .eq("id", l.itemId)
+        .eq("fatura_id", faturaId)
+    }
     await admin.from("viagens_faturas").delete().eq("id", faturaId)
     await apagarArquivo()
   }
 
   // 2. Os itens: presos à fatura só se ainda estiverem livres (corrida).
   for (const l of nova.linhas) {
-    const { data, error } = await admin
+    const { quartoId } = porId.get(l.itemId)!
+    const vinculo = admin
       .from("viagens_itens")
       .update({
         fatura_id: faturaId,
@@ -290,13 +315,14 @@ export async function registrarFatura(
       })
       .eq("id", l.itemId)
       .is("fatura_id", null)
-      .select("id")
+    // Mudou de quarto entre a conferência e agora: não vale mais.
+    const { data, error } = await (quartoId ? vinculo.eq("quarto_id", quartoId) : vinculo.is("quarto_id", null)).select("id")
     if (error || !data?.length) {
       await desfazerItensEFatura()
       return {
         erro: error
           ? `Não foi possível vincular os itens: ${mensagemErro(error)}`
-          : "Outra pessoa faturou um destes itens agora — recarregue.",
+          : "Outra pessoa faturou ou mudou um destes itens agora — recarregue.",
       }
     }
   }
@@ -386,6 +412,16 @@ export async function registrarFatura(
     return { erro: `Não foi possível concluir o lançamento: ${mensagemErro(erroVinculo)}. Nada foi gravado.` }
   }
 
+  // O quarto fica com o total e a divisão cobrados (as partes já estão nos itens).
+  for (const q of nova.quartos) {
+    const { error } = await admin
+      .from("viagens_quartos")
+      .update({ valor_total: q.total, divisao: q.divisao, updated_at: new Date().toISOString() })
+      .eq("emp_proprietaria_id", emp)
+      .eq("id", q.quartoId)
+    if (error) console.error("registrarFatura: total do quarto:", error.message)
+  }
+
   return { id: faturaId }
 }
 
@@ -471,6 +507,7 @@ export type ItemDaFatura = {
   localizador: string | null
   valor: number | null
   centroCustoNome: string | null
+  quartoId: string | null
 }
 
 export async function buscarFatura(id: string): Promise<{
@@ -517,7 +554,10 @@ export async function buscarFatura(id: string): Promise<{
     localizador: i.localizador,
     valor: i.valor,
     centroCustoNome: conta.get(i.id) ?? null,
+    quartoId: i.quartoId,
   }))
+  // Quem divide o quarto aparece junto, no fim.
+  itens.sort((a, b) => (a.quartoId ?? "").localeCompare(b.quartoId ?? ""))
   const rateio = fatura.ordemId ? await rateioDaOrdem(fatura.ordemId) : []
   return { fatura, itens, rateio }
 }

@@ -9,7 +9,7 @@ import { requirePermissao } from "@/lib/auth"
 import { FORMAS_PAGAMENTO_COMPRAS } from "@/lib/compras-constantes"
 import { listarDepartamentos, listarFornecedores } from "@/lib/db/compras"
 import { centrosDeCustoDespesa } from "@/lib/db/diarias-config"
-import { itensFaturaveis } from "@/lib/db/viagens-faturas"
+import { itensFaturaveis, quartosFaturaveis } from "@/lib/db/viagens-faturas"
 
 import { FaturaForm } from "./fatura-form"
 
@@ -23,6 +23,7 @@ export default async function NovaFaturaPage() {
     centrosDeCustoDespesa(),
     listarDepartamentos(),
   ])
+  const quartos = await quartosFaturaveis(itens)
   const nomeDepto = new Map(departamentos.map((d) => [d.id, d.nome]))
   const semConta = itens.filter((i) => !i.contaSugerida).length
 
@@ -81,7 +82,11 @@ export default async function NovaFaturaPage() {
               valor: i.valor,
               contaSugerida: i.contaSugerida,
               departamentoNome: i.departamentoNome,
+              quartoId: i.quartoId,
+              checkin: i.checkin,
+              checkout: i.checkout,
             }))}
+            quartos={quartos}
             contas={centros.map((c) => ({
               id: c.id,
               nome: c.nome,

@@ -202,6 +202,15 @@ export async function quartosDaViagem(viagem: Viagem): Promise<PainelQuartos> {
   }
 }
 
+/** Valor total e divisão de cada quarto (a fatura parte deles). */
+export async function resumoDosQuartos(
+  ids: string[]
+): Promise<Map<string, { valorTotal: number | null; divisao: DivisaoQuarto }>> {
+  if (ids.length === 0) return new Map()
+  const { quartos } = await lerQuartos(ids)
+  return new Map([...quartos].map(([id, q]) => [id, { valorTotal: q.valorTotal, divisao: q.divisao }]))
+}
+
 /** Com quem cada hospedagem divide o quarto (só depois de reservado), por id do item. */
 export async function colegasDeQuarto(itens: ItemViagem[]): Promise<Map<string, string[]>> {
   const comQuarto = itens.filter((i) => i.quartoId && i.reservado)

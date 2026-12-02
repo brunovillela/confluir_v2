@@ -2,6 +2,7 @@ import { expect, test } from "playwright/test"
 
 import {
   citado,
+  conferirQuartosDaFatura,
   dividirCentavos,
   estadiasSeCruzam,
   noitesDe,
@@ -52,5 +53,28 @@ test.describe("quartos divididos em Viagens", () => {
     const dora = { nome: "Dora Reis", cidade: "Macaé", quartoPedido: "coletivo", dividirCom: "Ana Lima" }
     const ordem = [dora, carla, bia].sort((x, y) => pesoDaSugestao(eu, y) - pesoDaSugestao(eu, x))
     expect(ordem.map((o) => o.nome)).toEqual(["Bia Costa", "Carla Dias", "Dora Reis"])
+  })
+})
+
+test.describe("quarto na fatura", () => {
+  const faturaveis = [
+    { itemId: "a", quartoId: "q", beneficiarioNome: "Ana" },
+    { itemId: "b", quartoId: "q", beneficiarioNome: "Bia" },
+    { itemId: "c", quartoId: null, beneficiarioNome: "Caio" },
+  ]
+  const q = (total: number) => [{ quartoId: "q", total, divisao: "igual" as const }]
+
+  test("entra inteiro, e as partes somam o total", () => {
+    const ambos = [{ itemId: "a", valor: 100.5 }, { itemId: "b", valor: 0 }]
+    expect(conferirQuartosDaFatura(faturaveis, ambos, q(100.5))).toBeNull()
+    expect(conferirQuartosDaFatura(faturaveis, [{ itemId: "a", valor: 10 }], q(10))).toContain("falta Bia")
+    expect(conferirQuartosDaFatura(faturaveis, ambos, q(90))).toContain("somam R$ 100,50")
+    expect(conferirQuartosDaFatura(faturaveis, ambos, q(0))).toContain("valor total")
+  })
+
+  test("quarto que mudou, e item avulso", () => {
+    expect(conferirQuartosDaFatura(faturaveis, [{ itemId: "c", valor: 10 }], [])).toBeNull()
+    expect(conferirQuartosDaFatura(faturaveis, [{ itemId: "c", valor: 10 }], q(10))).toContain("recarregue")
+    expect(conferirQuartosDaFatura(faturaveis, [{ itemId: "a", valor: 5 }, { itemId: "b", valor: 5 }], [])).toContain("recarregue")
   })
 })

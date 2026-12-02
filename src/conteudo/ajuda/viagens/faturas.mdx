@@ -46,7 +46,8 @@ reservados que ainda não entraram em fatura.
     Em **Itens que a fatura cobra**, marque os itens. Cada linha mostra o
     trecho ou o hotel, a viagem, quem viaja, o localizador e o departamento.
     O **valor** vem da reserva e a **conta** vem do de-para; troque os dois se
-    a fatura vier diferente.
+    a fatura vier diferente. Quarto dividido aparece como um **bloco**: veja
+    [abaixo](#quarto-dividido).
   </Passo>
   <Passo titulo="Para onde pagar">
     Em **Pix** ou **Depósito bancário (TED)**, escolha a chave Pix ou a conta
@@ -64,6 +65,23 @@ reservados que ainda não entraram em fatura.
     com ao menos um item marcado.
   </Passo>
 </PassoAPasso>
+
+### Quarto dividido
+
+As hospedagens que dividem um quarto (montado no
+[Atendimento](/painel/ajuda/viagens/atendimento)) aparecem juntas, num bloco
+com o tamanho do quarto:
+
+- A marca vale para o quarto: ele **entra inteiro numa fatura só**.
+- O **valor total do quarto** é digitado uma vez. Vem da reserva; troque se a
+  fatura vier diferente.
+- **Igual para todos**, **Por noites** ou **Definir à mão** dizem como o total se
+  divide. A parte de cada pessoa aparece ao lado do nome. À mão, as partes
+  precisam somar o total, e a parte de alguém pode ser zero.
+- Cada parte vai para a **conta da sua pessoa**.
+
+Ao lançar, o quarto guarda o total e a divisão da fatura. Com **Ler com IA**, o
+total do quarto vem da fatura, mesmo que ela traga só um dos hóspedes.
 
 ### Os campos
 
@@ -123,7 +141,8 @@ A página da fatura mostra:
 - **Resumo**: Itens, Taxa da agência, Total, Vencimento, Forma de pagamento,
   Departamento da compra e Observação, com os botões **PDF da fatura**, **Ordem
   … — situação** (abre a ordem no Financeiro) e **Compra …** (abre a compra).
-- **Itens cobrados**: cada item, a viagem, a conta e o valor.
+- **Itens cobrados**: cada item, a viagem, a conta e o valor. Quem divide um
+  quarto aparece junto, com o total do quarto.
 - **Rateio da ordem**: quanto foi para cada conta, com o departamento. A taxa
   entra em cada conta na proporção dos itens.
 
@@ -172,6 +191,11 @@ Financeiro para usar **Desfazer cancelamento** na ordem.
 - **"Marque os itens que a fatura cobre."** Nenhum item marcado.
 - **"Todo item marcado precisa de valor maior que zero."** Preencha o valor na
   linha.
+- **"As partes do quarto de … somam R$ …, e o total é R$ …."** Na divisão à mão,
+  ajuste as partes ou o total.
+- **"Informe o valor total do quarto."** Preencha o total do bloco.
+- **"O quarto entra inteiro na fatura, e falta …"** ou **"Um dos quartos mudou —
+  recarregue a página."** Alguém mexeu no quarto enquanto você lançava.
 - **"Todo item marcado precisa de conta — defina no de-para ou escolha na
   linha."** Escolha a conta na linha, ou configure o de-para.
 - **"Escolha o departamento da compra — nenhum item tem departamento."**

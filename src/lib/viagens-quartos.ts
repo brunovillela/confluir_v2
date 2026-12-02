@@ -40,6 +40,39 @@ export function dividirCentavos(totalC: number, pesos: number[]): number[] {
   return partes
 }
 
+export type QuartoFaturado = { quartoId: string; total: number; divisao: DivisaoQuarto }
+
+/**
+ * O quarto entra inteiro numa fatura só, e as partes somam o total dele.
+ * Devolve a primeira mensagem de erro; nulo se está tudo certo. `faturaveis`
+ * são todas as hospedagens que aguardam fatura; `linhas`, as marcadas.
+ */
+export function conferirQuartosDaFatura(
+  faturaveis: { itemId: string; quartoId: string | null; beneficiarioNome: string }[],
+  linhas: { itemId: string; valor: number }[],
+  quartos: QuartoFaturado[]
+): string | null {
+  const valor = new Map(linhas.map((l) => [l.itemId, l.valor]))
+  const ids = new Set(faturaveis.filter((i) => i.quartoId && valor.has(i.itemId)).map((i) => i.quartoId!))
+  for (const id of ids) {
+    const ocupantes = faturaveis.filter((i) => i.quartoId === id)
+    const falta = ocupantes.filter((i) => !valor.has(i.itemId)).map((i) => i.beneficiarioNome)
+    if (falta.length) {
+      return `O quarto entra inteiro na fatura, e falta ${falta.join(", ")}. O quarto mudou: recarregue a página.`
+    }
+    const quarto = quartos.find((q) => q.quartoId === id)
+    if (!quarto) return "Este item passou a dividir um quarto — recarregue a página."
+    if (!Number.isFinite(quarto.total) || quarto.total <= 0) return "Informe o valor total do quarto."
+    const soma = ocupantes.reduce((s, i) => s + Math.round((valor.get(i.itemId) ?? 0) * 100), 0)
+    if (soma !== Math.round(quarto.total * 100)) {
+      const reais = (c: number) => (c / 100).toFixed(2).replace(".", ",")
+      return `As partes do quarto de ${ocupantes.map((i) => i.beneficiarioNome).join(", ")} somam R$ ${reais(soma)}, e o total é R$ ${reais(Math.round(quarto.total * 100))}.`
+    }
+  }
+  if (quartos.some((q) => !ids.has(q.quartoId))) return "Um dos quartos mudou — recarregue a página."
+  return null
+}
+
 /** Duas estadias se cruzam: há ao menos uma noite em comum. */
 export function estadiasSeCruzam(
   a: { checkin: string; checkout: string },

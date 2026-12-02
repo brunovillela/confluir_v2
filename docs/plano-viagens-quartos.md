@@ -43,6 +43,8 @@ Assim, fatura, rateio por conta, taxa da agência, ordem de pagamento e relatór
 
 ## Fase 3: a fatura
 
+> Feita em 02/12/2026. Sem migração: o total e a divisão cobrados voltam para `viagens_quartos`.
+
 - Em Nova fatura, o quarto vira um bloco: valor total uma vez, a parte de cada ocupante embaixo, pelo critério escolhido.
 - O quarto entra inteiro numa fatura só.
 - Cada parte vai para a conta da sua pessoa, como hoje.

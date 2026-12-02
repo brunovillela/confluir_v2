@@ -9,7 +9,7 @@ import { itensFaturaveis } from "@/lib/db/viagens-faturas"
 import { gerarJsonIA, gerarJsonIADePdf, type EsquemaJsonIA } from "@/lib/ia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
-import { casarLinhasComItens, type ItemCandidato, type LinhaLida } from "@/lib/viagens-fatura-leitura"
+import { casarLinhasComItens, quartosNaFatura, type ItemCandidato, type LinhaLida } from "@/lib/viagens-fatura-leitura"
 
 /**
  * Leitura da fatura da agência (passagens e hospedagens) pela IA (01/12/2026):
@@ -112,6 +112,8 @@ export type LeituraFaturaViagens = {
   taxas?: string
   valorTotal?: number | null
   itens?: ItemLido[]
+  /** Quartos divididos achados na fatura: o total de cada um (entram inteiros). */
+  quartos?: { quartoId: string; valor: string; linha: string }[]
   /** Linhas (ou pessoas de uma linha) que não acharam item reservado. */
   semItem?: { texto: string; pessoa: string; valor: string }[]
   avisos?: string[]
@@ -298,7 +300,12 @@ export async function lerFaturaViagens(arquivo: File, usuarioId: string): Promis
       `${linhas[s.linha].texto || s.pessoa}: está reservado com ${item.fornecedorNome ?? "outro fornecedor"} (viagem nº ${item.viagemNumero ?? "—"}). Para lançar nesta fatura, troque o fornecedor na reserva do item.`
     )
   }
-  const semItem = semItemAgencia.filter((_, n) => !comOutro.has(n))
+  // Quarto dividido: a linha vale para o quarto inteiro, e o formulário divide.
+  const quartoDoItem = new Map(itens.flatMap((i) => (i.quartoId ? [[i.itemId, i.quartoId] as const] : [])))
+  const { quartos, linhasInteiras } = quartosNaFatura(casamentos, linhas, quartoDoItem)
+
+  // Hóspede que não casou, numa linha que já entrou inteira no quarto, não fica "sem item".
+  const semItem = semItemAgencia.filter((s, n) => !comOutro.has(n) && !linhasInteiras.has(s.linha))
 
   if (achada?.bloqueado) avisos.push(`A agência ${achada.nome} está bloqueada no cadastro de fornecedores.`)
 
@@ -308,10 +315,13 @@ export async function lerFaturaViagens(arquivo: File, usuarioId: string): Promis
     linha: linhas[c.linha].texto,
     pessoa: c.pessoa,
   }))
-  if (casamentos.some((c) => c.valor === null)) {
+  if (
+    casamentos.some((c) => c.valor === null && !quartoDoItem.has(c.itemId)) ||
+    [...quartos.values()].some((q) => q.valor === null)
+  ) {
     avisos.push("Algum item marcado ficou sem valor na fatura (em vermelho na lista): preencha à mão.")
   }
-  if (linhas.some((l) => l.tipo === "hospedagem" && l.pessoas.length > 1)) {
+  if (linhas.some((l, n) => l.tipo === "hospedagem" && l.pessoas.length > 1 && !linhasInteiras.has(n))) {
     avisos.push("Hospedagem com mais de um hóspede na mesma linha: o valor foi dividido em partes iguais — confira.")
   }
 
@@ -381,6 +391,11 @@ export async function lerFaturaViagens(arquivo: File, usuarioId: string): Promis
     taxas: taxa > 0 ? campoValor(taxa) : "",
     valorTotal: total,
     itens: lidos,
+    quartos: [...quartos].map(([quartoId, q]) => ({
+      quartoId,
+      valor: campoValor(q.valor),
+      linha: q.linhas.map((n) => linhas[n].texto).filter(Boolean).join(" · "),
+    })),
     semItem: semItem.map((s) => ({
       texto: linhas[s.linha].texto,
       pessoa: s.pessoa,

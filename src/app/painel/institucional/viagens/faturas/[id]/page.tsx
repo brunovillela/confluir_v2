@@ -19,6 +19,7 @@ import { requirePermissao } from "@/lib/auth"
 import { urlArquivoCompras } from "@/lib/db/compras"
 import { buscarFatura } from "@/lib/db/viagens-faturas"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { nomeDoQuarto } from "@/lib/viagens-quartos"
 
 import { DesfazerFatura } from "./desfazer"
 import { SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
@@ -39,6 +40,11 @@ export default async function FaturaViagensPage({
   const { fatura, itens, rateio } = achada
   const urlPdf = await urlArquivoCompras(fatura.arquivo)
   const ordemCancelada = fatura.ordemSituacao === SITUACAO_CANCELADA
+  const quartoDaLinha = (id: string) => {
+    const juntos = itens.filter((x) => x.quartoId === id)
+    const total = juntos.reduce((s, x) => s + Math.round((x.valor ?? 0) * 100), 0) / 100
+    return `${nomeDoQuarto(juntos.length)}, ${formatarMoeda(total)} no total`
+  }
   const podeDesfazer = !fatura.ordemSituacao || fatura.ordemSituacao === "Em autorização" || ordemCancelada
 
   return (
@@ -138,6 +144,11 @@ export default async function FaturaViagensPage({
                         )}
                         {i.descricao}
                       </span>
+                      {i.quartoId && (
+                        <span className="text-muted-foreground block text-xs first-letter:uppercase">
+                          {quartoDaLinha(i.quartoId)}
+                        </span>
+                      )}
                       {i.localizador && (
                         <span className="text-muted-foreground text-xs">loc. {i.localizador}</span>
                       )}

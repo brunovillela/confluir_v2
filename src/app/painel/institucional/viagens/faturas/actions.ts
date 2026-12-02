@@ -13,6 +13,7 @@ import { lerFaturaViagens, type LeituraFaturaViagens } from "@/lib/db/viagens-fa
 import { lerConfirmacao } from "@/lib/db/ordens-verificacao"
 import type { EstadoComApontamentos } from "@/lib/auditoria-confirmacao"
 import { parseMoedaBR } from "@/lib/valores"
+import type { DivisaoQuarto } from "@/lib/viagens-quartos"
 
 const CHAVE = "viagens_gestao"
 
@@ -58,6 +59,16 @@ export async function registrarFaturaAction(
       }
     })
 
+  // Quarto dividido: `quarto_<id>` traz o total e `divisao_<id>`, o critério.
+  const quartos = [...formData.keys()]
+    .filter((k) => k.startsWith("quarto_"))
+    .map((k) => {
+      const quartoId = k.slice("quarto_".length)
+      const d = String(formData.get(`divisao_${quartoId}`) ?? "")
+      const divisao: DivisaoQuarto = d === "noites" || d === "manual" ? d : "igual"
+      return { quartoId, total: lerValor(formData.get(k)), divisao }
+    })
+
   // Pix/TED: a chave ou conta da agência (cadastrada ou nova); Pix por QR
   // Code: o código. Sem o destino, a ordem não nasce (ordens-destino.ts).
   const fornecedorId = String(formData.get("fornecedor_id") ?? "").trim()
@@ -83,6 +94,7 @@ export async function registrarFaturaAction(
       observacao: String(formData.get("observacao") ?? "").trim() || null,
       arquivo,
       linhas,
+      quartos,
       confirmacao: lerConfirmacao(formData),
     },
     sessao.usuario.id as string

@@ -162,6 +162,42 @@ export function pontuar(
   return pontos
 }
 
+/**
+ * Total de cada quarto dividido na fatura. A linha que só casou com ocupantes
+ * de um quarto vale inteira para ele (mesmo que a fatura traga só um dos
+ * hóspedes); a que casou com mais de um quarto, ou com hospedagem avulsa, entra
+ * pelas partes de cada pessoa. Valor nulo: a fatura não trouxe.
+ */
+export function quartosNaFatura(
+  casamentos: Casamento[],
+  linhas: LinhaLida[],
+  quartoDoItem: ReadonlyMap<string, string>
+): { quartos: Map<string, { valor: number | null; linhas: number[] }>; linhasInteiras: Set<number> } {
+  const quartos = new Map<string, { valor: number | null; linhas: number[] }>()
+  const linhasInteiras = new Set<number>()
+  const somar = (id: string, linha: number, v: number | null) => {
+    const q = quartos.get(id) ?? { valor: null, linhas: [] }
+    if (!q.linhas.includes(linha)) q.linhas.push(linha)
+    if (v !== null) q.valor = Math.round(((q.valor ?? 0) + v) * 100) / 100
+    quartos.set(id, q)
+  }
+  for (const linha of new Set(casamentos.map((c) => c.linha))) {
+    const daLinha = casamentos.filter((c) => c.linha === linha)
+    const destinos = new Set(daLinha.map((c) => quartoDoItem.get(c.itemId) ?? null))
+    const [unico] = destinos
+    if (destinos.size === 1 && unico) {
+      linhasInteiras.add(linha)
+      somar(unico, linha, linhas[linha].valor)
+      continue
+    }
+    for (const c of daLinha) {
+      const id = quartoDoItem.get(c.itemId)
+      if (id) somar(id, linha, c.valor)
+    }
+  }
+  return { quartos, linhasInteiras }
+}
+
 /** Abaixo disto, o par não é confiável. */
 export const PONTOS_MINIMOS = 50
 

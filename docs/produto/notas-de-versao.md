@@ -64,6 +64,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Viagens
 
 - Faturas: depois que uma fatura com a ordem cancelada é desfeita, a ordem antiga não pode mais ser reaberta, para a agência não ser paga duas vezes. O manual explica como refazer a fatura.
+- Nova fatura: o quarto dividido aparece como um bloco e entra inteiro numa fatura só. O valor total é digitado uma vez e se divide igual, por noites ou à mão; a parte de cada pessoa vai para a conta dela. Ler com IA preenche o total do quarto, mesmo que a fatura traga só um dos hóspedes. Se o lançamento não se completa, o valor de cada item volta ao da reserva.
 - Atendimento: quando nenhum e-mail sai ao concluir, a mensagem diz os motivos possíveis (sem e-mail cadastrado, e-mail de viagens não ligado ou falha no envio), em vez de culpar o cadastro.
 
 ### Hospedagem

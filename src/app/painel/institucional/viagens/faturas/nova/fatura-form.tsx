@@ -1,7 +1,7 @@
 "use client"
 
 import { startTransition, useActionState, useMemo, useRef, useState } from "react"
-import { BedDouble, Loader2, Send, Sparkles } from "lucide-react"
+import { BedDouble, Loader2, Send, Sparkles, Users } from "lucide-react"
 
 import { EmpresaCombobox, type EmpresaOpcao } from "@/components/empresa-combobox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -17,6 +17,8 @@ import { DETALHE_DA_FORMA, type FormaPagamentoCompras } from "@/lib/compras-cons
 import { formatarMoeda } from "@/lib/formato"
 
 import { DetalhePagamento } from "../../../../compras/nova/detalhe-pagamento"
+
+import { dividirCentavos, noitesDe, nomeDoQuarto, ROTULO_DIVISAO, type DivisaoQuarto } from "@/lib/viagens-quartos"
 
 import type { LeituraFaturaViagens } from "@/lib/db/viagens-fatura-ia"
 
@@ -37,7 +39,14 @@ export type ItemParaFatura = {
   valor: number | null
   contaSugerida: string | null
   departamentoNome: string | null
+  quartoId: string | null
+  checkin: string | null
+  checkout: string | null
 }
+
+export type QuartoParaFatura = { id: string; valorTotal: number | null; divisao: DivisaoQuarto }
+
+type EstadoQuarto = { total: string; divisao: DivisaoQuarto }
 
 export type ContaOpcao = { id: string; nome: string; codigo: string | null; grupo: string }
 
@@ -61,12 +70,14 @@ const paraCampo = (v: number | null) => (v === null ? "" : v.toFixed(2).replace(
 export function FaturaForm({
   fornecedores,
   itens,
+  quartos,
   contas,
   departamentos,
   formas,
 }: {
   fornecedores: EmpresaOpcao[]
   itens: ItemParaFatura[]
+  quartos: QuartoParaFatura[]
   contas: ContaOpcao[]
   departamentos: { id: string; nome: string }[]
   formas: readonly string[]
@@ -78,6 +89,23 @@ export function FaturaForm({
     [itens]
   )
   const itemPorId = useMemo(() => new Map(itens.map((i) => [i.itemId, i])), [itens])
+  // O total do quarto é o das partes ainda por faturar; sem elas, o registrado.
+  const quartosDaReserva = useMemo(
+    () =>
+      Object.fromEntries(
+        quartos.map((q): [string, EstadoQuarto] => {
+          const partes = itens.filter((i) => i.quartoId === q.id).map((i) => i.valor)
+          const total = partes.some((v) => v === null)
+            ? q.valorTotal
+            : partes.reduce<number>((s, v) => s + Math.round(v! * 100), 0) / 100
+          return [q.id, { total: paraCampo(total), divisao: q.divisao }]
+        })
+      ),
+    [quartos, itens]
+  )
+  const [estadoQuartos, setEstadoQuartos] = useState<Record<string, EstadoQuarto>>(() => quartosDaReserva)
+  const mudarQuarto = (id: string, m: Partial<EstadoQuarto>) =>
+    setEstadoQuartos((q) => ({ ...q, [id]: { ...q[id], ...m } }))
   const [fornecedorId, setFornecedorId] = useState<string | null>(null)
   const [marcados, setMarcados] = useState<Set<string>>(new Set())
   const [valores, setValores] = useState<Record<string, string>>(() => valoresDaReserva)
@@ -103,10 +131,17 @@ export function FaturaForm({
     setLeitura(null)
     setMarcados(new Set())
     setValores(valoresDaReserva)
+    setEstadoQuartos(quartosDaReserva)
     setNumero("")
     setEmissao("")
     setVencimento("")
     setTaxas("")
+  }
+
+  /** O quarto entra inteiro: marcar um ocupante marca todos. */
+  function comColegas(ids: string[]): Set<string> {
+    const noQuarto = new Set(ids.map((id) => itemPorId.get(id)?.quartoId).filter(Boolean))
+    return new Set([...ids, ...itens.filter((i) => i.quartoId && noQuarto.has(i.quartoId)).map((i) => i.itemId)])
   }
 
   async function lerComIA() {
@@ -139,15 +174,32 @@ export function FaturaForm({
     if (r.forma) setForma(r.forma)
     setTaxas(r.taxas ?? "")
     const lidos = r.itens ?? []
-    setMarcados(new Set(lidos.map((i) => i.itemId)))
+    setMarcados(comColegas(lidos.map((i) => i.itemId)))
+    setEstadoQuartos({
+      ...quartosDaReserva,
+      ...Object.fromEntries(
+        (r.quartos ?? []).flatMap((q) =>
+          quartosDaReserva[q.quartoId]
+            ? [[q.quartoId, {
+                total: q.valor,
+                // À mão, as partes da reserva não somariam o total da fatura.
+                divisao: quartosDaReserva[q.quartoId].divisao === "manual" ? "igual" : quartosDaReserva[q.quartoId].divisao,
+              } satisfies EstadoQuarto]]
+            : []
+        )
+      ),
+    })
     // Item casado sem valor na fatura fica EM BRANCO (destacado): com o valor
     // da reserva no campo, a ida e volta numa linha só era somada em dobro.
-    setValores({ ...valoresDaReserva, ...Object.fromEntries(lidos.map((i) => [i.itemId, i.valor])) })
+    setValores({
+      ...valoresDaReserva,
+      ...Object.fromEntries(lidos.filter((i) => !itemPorId.get(i.itemId)?.quartoId).map((i) => [i.itemId, i.valor])),
+    })
   }
 
   /** Itens que a IA marcou e que aparecem para esta agência. */
   function marcadosDaLeitura(agencia: string | null): Set<string> {
-    return new Set(
+    return comColegas(
       (leitura?.itens ?? [])
         .map((l) => itemPorId.get(l.itemId))
         .filter((i): i is ItemParaFatura => !!i && !!agencia && (!i.fornecedorId || i.fornecedorId === agencia))
@@ -170,7 +222,30 @@ export function FaturaForm({
   )
   // Só contam os marcados que estão na tela (os da agência escolhida): são os que vão no envio.
   const marcadosVisiveis = visiveis.filter((i) => marcados.has(i.itemId))
-  const soma = marcadosVisiveis.reduce((s, i) => s + lerValor(valores[i.itemId] ?? ""), 0)
+  const avulsos = visiveis.filter((i) => !i.quartoId)
+  const blocos = quartos
+    .map((q) => {
+      const ocupantes = visiveis.filter((i) => i.quartoId === q.id)
+      const { total, divisao } = estadoQuartos[q.id] ?? { total: "", divisao: q.divisao }
+      const totalC = Math.round(lerValor(total) * 100)
+      const partesC =
+        divisao === "manual"
+          ? ocupantes.map((i) => Math.round(lerValor(valores[i.itemId] ?? "") * 100))
+          : dividirCentavos(
+              totalC,
+              ocupantes.map((i) => (divisao === "noites" ? noitesDe(i.checkin ?? "", i.checkout ?? "") : 1))
+            )
+      return { id: q.id, ocupantes, total, divisao, totalC, partesC, marcado: ocupantes.some((i) => marcados.has(i.itemId)) }
+    })
+    .filter((b) => b.ocupantes.length > 0)
+  const blocosMarcados = blocos.filter((b) => b.marcado)
+  const somaC =
+    avulsos
+      .filter((i) => marcados.has(i.itemId))
+      .reduce((s, i) => s + Math.round(lerValor(valores[i.itemId] ?? "") * 100), 0) +
+    blocosMarcados.reduce((s, b) => s + b.totalC, 0)
+  const soma = somaC / 100
+  const quartoNaoFecha = blocosMarcados.some((b) => b.partesC.reduce((s, c) => s + c, 0) !== b.totalC)
   const total = soma + lerValor(taxas)
   const diferencaDoTotal =
     leitura?.valorTotal != null && marcadosVisiveis.length > 0
@@ -355,7 +430,29 @@ export function FaturaForm({
           </p>
         ) : (
           <div className="grid gap-2">
-            {visiveis.map((i) => {
+            {blocos.map((b) => (
+              <BlocoQuarto
+                key={b.id}
+                bloco={b}
+                linhaLida={leitura?.quartos?.find((q) => q.quartoId === b.id)?.linha ?? null}
+                valores={valores}
+                contas={contas}
+                grupos={grupos}
+                aoMarcar={(ligado) =>
+                  setMarcados((atual) => {
+                    const novo = new Set(atual)
+                    for (const i of b.ocupantes) {
+                      if (ligado) novo.add(i.itemId)
+                      else novo.delete(i.itemId)
+                    }
+                    return novo
+                  })
+                }
+                aoMudar={(m) => mudarQuarto(b.id, m)}
+                aoMudarPartes={(p) => setValores((v) => ({ ...v, ...p }))}
+              />
+            ))}
+            {avulsos.map((i) => {
               const marcado = marcados.has(i.itemId)
               return (
                 <div
@@ -405,29 +502,7 @@ export function FaturaForm({
                     className={marcado && !(valores[i.itemId] ?? "").trim() ? "border-destructive" : undefined}
                     onChange={(e) => setValores((v) => ({ ...v, [i.itemId]: e.target.value }))}
                   />
-                  <select
-                    name={`conta_${i.itemId}`}
-                    aria-label={`Conta contábil — viagem nº ${i.viagemNumero ?? ""}, ${i.beneficiarioNome}`}
-                    defaultValue={i.contaSugerida ?? ""}
-                    disabled={!marcado}
-                    className={`${SELECT} ${marcado && !i.contaSugerida ? "border-warning" : ""}`}
-                  >
-                    <option value="">
-                      {i.contaSugerida ? "Escolha a conta" : "Sem conta no de-para — escolha"}
-                    </option>
-                    {grupos.map((g) => (
-                      <optgroup key={g} label={g}>
-                        {contas
-                          .filter((c) => c.grupo === g)
-                          .map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.codigo ? `${c.codigo} - ` : ""}
-                              {c.nome}
-                            </option>
-                          ))}
-                      </optgroup>
-                    ))}
-                  </select>
+                  <SeletorConta item={i} marcado={marcado} contas={contas} grupos={grupos} />
                 </div>
               )
             })}
@@ -472,7 +547,7 @@ export function FaturaForm({
             </p>
           )}
         </div>
-        <Button type="submit" disabled={pendente || marcadosVisiveis.length === 0}>
+        <Button type="submit" disabled={pendente || marcadosVisiveis.length === 0 || quartoNaoFecha}>
           {pendente ? <Loader2 className="animate-spin" /> : <Send />}
           Lançar e enviar para pagamento
         </Button>
@@ -482,5 +557,181 @@ export function FaturaForm({
         alçada antes do financeiro pagar.
       </p>
     </form>
+  )
+}
+
+function SeletorConta({
+  item: i,
+  marcado,
+  contas,
+  grupos,
+}: {
+  item: ItemParaFatura
+  marcado: boolean
+  contas: ContaOpcao[]
+  grupos: string[]
+}) {
+  return (
+    <select
+      name={`conta_${i.itemId}`}
+      aria-label={`Conta contábil — viagem nº ${i.viagemNumero ?? ""}, ${i.beneficiarioNome}`}
+      defaultValue={i.contaSugerida ?? ""}
+      disabled={!marcado}
+      className={`${SELECT} ${marcado && !i.contaSugerida ? "border-warning" : ""}`}
+    >
+      <option value="">{i.contaSugerida ? "Escolha a conta" : "Sem conta no de-para — escolha"}</option>
+      {grupos.map((g) => (
+        <optgroup key={g} label={g}>
+          {contas
+            .filter((c) => c.grupo === g)
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.codigo ? `${c.codigo} - ` : ""}
+                {c.nome}
+              </option>
+            ))}
+        </optgroup>
+      ))}
+    </select>
+  )
+}
+
+/**
+ * Quarto dividido na fatura: o total uma vez e a parte de cada ocupante
+ * embaixo. Entra inteiro (a marca vale para todos); cada parte vai para a
+ * conta da sua pessoa.
+ */
+function BlocoQuarto({
+  bloco: b,
+  linhaLida,
+  valores,
+  contas,
+  grupos,
+  aoMarcar,
+  aoMudar,
+  aoMudarPartes,
+}: {
+  bloco: {
+    id: string
+    ocupantes: ItemParaFatura[]
+    total: string
+    divisao: DivisaoQuarto
+    totalC: number
+    partesC: number[]
+    marcado: boolean
+  }
+  linhaLida: string | null
+  valores: Record<string, string>
+  contas: ContaOpcao[]
+  grupos: string[]
+  aoMarcar: (ligado: boolean) => void
+  aoMudar: (m: Partial<EstadoQuarto>) => void
+  aoMudarPartes: (partes: Record<string, string>) => void
+}) {
+  const somaC = b.partesC.reduce((s, c) => s + c, 0)
+  const semTotal = b.marcado && b.totalC === 0
+  const nome = nomeDoQuarto(b.ocupantes.length)
+  const pessoas = b.ocupantes.map((i) => i.beneficiarioNome).join(", ")
+  const localizador = b.ocupantes[0].localizador
+  return (
+    <div className={`grid gap-3 rounded-lg border p-3 text-sm ${b.marcado ? "border-primary/50 bg-primary/5" : ""}`}>
+      <div className="grid gap-3 lg:grid-cols-[auto_1fr_9rem] lg:items-center">
+        <input
+          type="checkbox"
+          checked={b.marcado}
+          onChange={(e) => aoMarcar(e.target.checked)}
+          aria-label={`Incluir o ${nome} de ${pessoas}`}
+          className="size-4"
+        />
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 font-medium">
+            <Users className="text-muted-foreground size-3.5 shrink-0" />
+            <span className="inline-block first-letter:uppercase">{nome}</span>
+          </p>
+          <p className="text-muted-foreground text-xs">
+            Entra inteiro na fatura{localizador ? ` · loc. ${localizador}` : ""}
+            {!b.ocupantes[0].fornecedorId ? " · reserva sem agência informada" : ""}
+          </p>
+          {linhaLida && (
+            <p className="text-primary mt-0.5 flex items-start gap-1 text-xs">
+              <Sparkles className="mt-0.5 size-3 shrink-0" />
+              <span>Na fatura: {linhaLida}</span>
+            </p>
+          )}
+        </div>
+        <Input
+          name={`quarto_${b.id}`}
+          inputMode="decimal"
+          placeholder="0,00"
+          aria-label={`Valor total do ${nome} de ${pessoas}`}
+          value={b.total}
+          disabled={!b.marcado}
+          aria-invalid={semTotal ? true : undefined}
+          className={semTotal ? "border-destructive" : undefined}
+          onChange={(e) => aoMudar({ total: e.target.value })}
+        />
+      </div>
+
+      <div className="flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label="Divisão do valor">
+        {(Object.keys(ROTULO_DIVISAO) as DivisaoQuarto[]).map((d) => (
+          <label key={d} className="flex items-center gap-2">
+            <input
+              type="radio"
+              name={`divisao_${b.id}`}
+              value={d}
+              checked={b.divisao === d}
+              disabled={!b.marcado}
+              onChange={() => {
+                // À mão parte do que estava calculado.
+                if (d === "manual") {
+                  aoMudarPartes(
+                    Object.fromEntries(b.ocupantes.map((i, n) => [i.itemId, paraCampo((b.partesC[n] ?? 0) / 100)]))
+                  )
+                }
+                aoMudar({ divisao: d })
+              }}
+            />
+            {ROTULO_DIVISAO[d]}
+          </label>
+        ))}
+      </div>
+
+      <ul className="grid gap-3 border-t pt-3">
+        {b.ocupantes.map((i, n) => (
+          <li key={i.itemId} className="grid gap-2 lg:grid-cols-[1fr_9rem_18rem] lg:items-center">
+            <div className="min-w-0">
+              <p>{i.beneficiarioNome}</p>
+              <p className="text-muted-foreground text-xs">
+                Viagem nº {i.viagemNumero ?? "—"} · {i.descricao}
+                {i.departamentoNome ? ` · ${i.departamentoNome}` : ""}
+              </p>
+            </div>
+            {b.marcado && <input type="hidden" name={`item_${i.itemId}`} value="on" />}
+            {b.divisao === "manual" ? (
+              <Input
+                name={`valor_${i.itemId}`}
+                inputMode="decimal"
+                placeholder="0,00"
+                aria-label={`Parte de ${i.beneficiarioNome} (R$)`}
+                value={valores[i.itemId] ?? ""}
+                disabled={!b.marcado}
+                onChange={(e) => aoMudarPartes({ [i.itemId]: e.target.value })}
+              />
+            ) : (
+              <>
+                <input type="hidden" name={`valor_${i.itemId}`} value={paraCampo((b.partesC[n] ?? 0) / 100)} />
+                <span className="tabular-nums lg:text-right">{formatarMoeda((b.partesC[n] ?? 0) / 100)}</span>
+              </>
+            )}
+            <SeletorConta item={i} marcado={b.marcado} contas={contas} grupos={grupos} />
+          </li>
+        ))}
+      </ul>
+      {b.marcado && somaC !== b.totalC && (
+        <p className="text-destructive text-xs">
+          As partes somam {formatarMoeda(somaC / 100)} de {formatarMoeda(b.totalC / 100)}.
+        </p>
+      )}
+    </div>
   )
 }

@@ -3,6 +3,7 @@ import { expect, test } from "playwright/test"
 import {
   casarLinhasComItens,
   palavrasDoNome,
+  quartosNaFatura,
   semelhancaNome,
   type ItemCandidato,
   type LinhaLida,
@@ -149,5 +150,32 @@ test.describe("leitura da fatura de viagens: casamento das linhas", () => {
       [item({ itemId: "p", tipo: "passagem", beneficiarioNome: "Mariana Souza Ribeiro", data: "2026-10-27" })]
     )
     expect(casamentos).toHaveLength(0)
+  })
+})
+
+test.describe("leitura da fatura de viagens: quarto dividido", () => {
+  const quarto = new Map([["a", "q1"], ["b", "q1"], ["c", "q2"]])
+  const casa = (itemId: string, n: number, valor: number | null) => ({ itemId, linha: n, pessoa: itemId, valor, pontos: 90 })
+
+  test("a linha de um quarto vale inteira, mesmo com hóspede que não casou", () => {
+    const linhas = [linha({ tipo: "hospedagem", pessoas: ["A", "B", "X"], valor: 900 })]
+    const r = quartosNaFatura([casa("a", 0, 300), casa("b", 0, 300)], linhas, quarto)
+    expect(r.quartos.get("q1")).toEqual({ valor: 900, linhas: [0] })
+    expect(r.linhasInteiras.has(0)).toBe(true)
+  })
+
+  test("uma linha por hóspede soma; sem valor na fatura fica nulo", () => {
+    const linhas = [linha({ valor: 300.1 }), linha({ valor: 300.2 }), linha({ valor: null })]
+    const r = quartosNaFatura([casa("a", 0, 300.1), casa("b", 1, 300.2), casa("c", 2, null)], linhas, quarto)
+    expect(r.quartos.get("q1")?.valor).toBe(600.3)
+    expect(r.quartos.get("q2")?.valor).toBeNull()
+  })
+
+  test("linha com dois quartos, ou quarto e avulsa, entra pelas partes", () => {
+    const linhas = [linha({ valor: 900 })]
+    const r = quartosNaFatura([casa("a", 0, 300), casa("c", 0, 300), casa("solto", 0, 300)], linhas, quarto)
+    expect(r.quartos.get("q1")?.valor).toBe(300)
+    expect(r.quartos.get("q2")?.valor).toBe(300)
+    expect(r.linhasInteiras.size).toBe(0)
   })
 })
