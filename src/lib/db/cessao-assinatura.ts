@@ -177,7 +177,8 @@ export async function enviarTermoParaAssinatura(
   if (error) {
     if (esquemaAusente(error)) {
       return {
-        erro: "Assinatura ainda não configurada — rode supabase/assinatura-generalizada.sql.",
+        // SQL: supabase/assinatura-generalizada.sql.
+        erro: "A assinatura eletrônica ainda não está ativada nesta instalação. Avise o suporte do Confluir.",
       }
     }
     return { erro: `Não foi possível enviar: ${error.message}` }

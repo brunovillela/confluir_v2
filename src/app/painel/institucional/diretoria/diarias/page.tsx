@@ -164,9 +164,8 @@ export default async function DiariasDiretoriaPage({
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            As diárias ainda não estão configuradas no banco — rode{" "}
-            <code>supabase/diarias.sql</code> e{" "}
-            <code>supabase/diarias-diretoria.sql</code> no SQL Editor do Supabase.
+            {/* Falta rodar supabase/diarias.sql e supabase/diarias-diretoria.sql. */}
+            As diárias ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

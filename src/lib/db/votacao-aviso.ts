@@ -296,7 +296,8 @@ export async function enviarLoteAviso(
     .limit(limite)
   if (error) {
     if (esquemaAusente(error) || error.code === "42703") {
-      return { erro: "Falta rodar o SQL supabase/aptos-aviso-email.sql." }
+      // Falta aplicar supabase/aptos-aviso-email.sql.
+      return { erro: "O aviso por e-mail aos aptos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao ler os aptos: ${error.message}` }
   }

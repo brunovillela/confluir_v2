@@ -59,8 +59,9 @@ export default async function PerfisPage() {
           {perfis.length === 0 ? (
             <p className="text-muted-foreground py-8 text-center text-sm">
               <ShieldCheck className="mx-auto mb-2 size-5" />
-              Nenhum perfil ainda. Rode supabase/perfis-acesso.sql para os perfis
-              de fábrica, ou crie um novo.
+              {/* Os perfis de fábrica vêm de supabase/perfis-acesso.sql. */}
+              Nenhum perfil ainda. Crie um novo ou peça ao suporte do Confluir os
+              perfis de fábrica.
             </p>
           ) : (
             <Table>

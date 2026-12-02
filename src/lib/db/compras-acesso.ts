@@ -84,7 +84,8 @@ export async function definirDepartamentosCompras(
     .eq("usuario_id", usuarioId)
   if (erroApagar) {
     if (esquemaAusente(erroApagar)) {
-      return { erro: "Rode supabase/compras-restricao-departamento.sql no Supabase." }
+      // SQL: supabase/compras-restricao-departamento.sql.
+      return { erro: "A restrição de compras por departamento ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao salvar os departamentos: ${erroApagar.message}` }
   }

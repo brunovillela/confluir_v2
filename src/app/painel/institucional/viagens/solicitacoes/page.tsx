@@ -106,7 +106,8 @@ export default async function ViagensPage({
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            As tabelas de viagens ainda não existem — rode supabase/viagens.sql.
+            {/* Falta rodar supabase/viagens.sql. */}
+            As viagens ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

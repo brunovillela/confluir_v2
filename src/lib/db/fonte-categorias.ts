@@ -74,7 +74,8 @@ export async function listarCategoriasFonte(): Promise<CategoriaFonte[]> {
 }
 
 function erroDeGravacao(error: { message: string; code?: string }): string {
-  if (esquemaAusente(error)) return "Rode supabase/fonte-categorias.sql para habilitar as categorias."
+  // SQL: supabase/fonte-categorias.sql.
+  if (esquemaAusente(error)) return "As categorias de fonte ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
   if (error.code === "23505") return "Já existe uma categoria com esse nome."
   return `Falha ao salvar a categoria: ${error.message}`
 }

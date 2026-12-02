@@ -284,9 +284,8 @@ export default async function ComprasPage({
       {resumo.aReceber === null && (
         <Alert variant="warning">
           <AlertDescription>
-            Aquisição ainda não configurada por completo — rode{" "}
-            <code>supabase/compras.sql</code> no SQL Editor do Supabase para
-            habilitar cotações, fornecimentos e recebimentos.
+            {/* Falta supabase/compras.sql. */}
+            As cotações, os fornecimentos e os recebimentos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}
@@ -359,7 +358,8 @@ export default async function ComprasPage({
         {!ind ? (
           <Alert variant="warning">
             <AlertDescription>
-              Indicadores indisponíveis — rode <code>supabase/compras.sql</code>.
+              {/* Falta supabase/compras.sql. */}
+              Os indicadores ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
             </AlertDescription>
           </Alert>
         ) : (

@@ -216,7 +216,8 @@ export async function criarNoticia(
     .single()
   if (error) {
     if (["PGRST204", "42703"].includes(error.code ?? "")) {
-      return { erro: "Rode supabase/noticias.sql antes de publicar notícias." }
+      // Falta aplicar supabase/noticias.sql.
+      return { erro: "A publicação de notícias ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao publicar a notícia: ${error.message}` }
   }

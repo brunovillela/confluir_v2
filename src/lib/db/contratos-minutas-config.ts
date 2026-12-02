@@ -10,8 +10,9 @@ import { tenantAtual } from "@/lib/tenant"
  * fixas. Ver supabase/contratos-minutas-config.sql.
  */
 
+// SQL: supabase/contratos-minutas-config.sql.
 export const AVISO_SQL_CONFIG =
-  "Tipos e cláusulas fixas usam tabelas novas — rode supabase/contratos-minutas-config.sql no Supabase."
+  "Os tipos de minuta e as cláusulas fixas ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 const txt = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null)
 

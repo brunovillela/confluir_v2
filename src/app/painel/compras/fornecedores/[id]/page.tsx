@@ -478,7 +478,8 @@ export default async function FornecedorPage({
           {contatos === null ? (
             <Alert variant="warning">
               <AlertDescription>
-                Rode <code>supabase/fornecedores-contatos.sql</code> para habilitar os contatos.
+                {/* Falta supabase/fornecedores-contatos.sql. */}
+                Os contatos do fornecedor ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
               </AlertDescription>
             </Alert>
           ) : contatos.length === 0 && contatoParam !== "novo" ? (
@@ -574,8 +575,8 @@ export default async function FornecedorPage({
             {enderecos === null ? (
               <Alert variant="warning">
                 <AlertDescription>
-                  Rode <code>supabase/fornecedores.sql</code> para habilitar os
-                  endereços.
+                  {/* Falta supabase/fornecedores.sql. */}
+                  Os endereços do fornecedor ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
                 </AlertDescription>
               </Alert>
             ) : enderecos.length === 0 && enderecoParam !== "novo" ? (

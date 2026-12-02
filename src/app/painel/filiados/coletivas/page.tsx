@@ -117,10 +117,9 @@ export default async function FiliacoesColetivasPage() {
 
       {!ativo && (
         <Alert variant="destructive">
+          {/* Falta aplicar supabase/filiacao-coletiva.sql. */}
           <AlertDescription>
-            O schema ainda não foi criado — rode{" "}
-            <code>supabase/filiacao-coletiva.sql</code> no SQL Editor do
-            Supabase.
+            A filiação coletiva ainda não está ativada nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

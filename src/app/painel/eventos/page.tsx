@@ -77,9 +77,8 @@ export default async function EventosPage() {
       {!ativo && (
         <Alert variant="destructive">
           <AlertDescription>
-            As tabelas do módulo ainda não existem no banco. Rode
-            <code className="mx-1">supabase/eventos.sql</code>
-            no SQL Editor do Supabase.
+            {/* Falta supabase/eventos.sql. */}
+            O módulo de eventos ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

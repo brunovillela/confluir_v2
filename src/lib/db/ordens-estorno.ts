@@ -60,7 +60,8 @@ export async function salvarPrazoEstorno(dias: number): Promise<{ erro?: string 
     { onConflict: "emp_proprietaria_id" }
   )
   if (error) {
-    if (esquemaAusente(error)) return { erro: "Rode supabase/ordens-estorno.sql antes de configurar." }
+    // Falta aplicar supabase/ordens-estorno.sql.
+    if (esquemaAusente(error)) return { erro: "O estorno de pagamentos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     return { erro: `Não foi possível salvar: ${error.message}` }
   }
   return {}
@@ -202,7 +203,8 @@ export async function registrarEstorno(
     .single()
   if (erroEstorno || !estorno) {
     if (erroEstorno && esquemaAusente(erroEstorno)) {
-      return { erro: "Rode supabase/ordens-estorno.sql antes de registrar estornos." }
+      // Falta aplicar supabase/ordens-estorno.sql.
+      return { erro: "O estorno de pagamentos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     if (erroEstorno?.code === "23505") return { erro: "Esta ordem já tem um estorno pendente." }
     return { erro: `Não foi possível registrar o estorno: ${erroEstorno?.message}` }

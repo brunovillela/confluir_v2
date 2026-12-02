@@ -214,9 +214,8 @@ export default async function TarefasPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            As tarefas usam colunas novas — rode{" "}
-            <code>supabase/nucleo-ferramentas.sql</code> no SQL Editor do Supabase
-            para habilitá-las.
+            {/* Falta supabase/nucleo-ferramentas.sql (colunas novas das tarefas). */}
+            As tarefas ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

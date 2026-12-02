@@ -286,8 +286,8 @@ export default async function EntidadeApoiadaPage({
             {enderecos === null ? (
               <Alert variant="warning">
                 <AlertDescription>
-                  Rode <code>supabase/fornecedores.sql</code> para habilitar os
-                  endereços.
+                  {/* Falta rodar supabase/fornecedores.sql. */}
+                  Os endereços ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
                 </AlertDescription>
               </Alert>
             ) : enderecos.length === 0 && enderecoParam !== "novo" ? (

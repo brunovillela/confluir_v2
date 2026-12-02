@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 import {
   DESCRICAO_MAX,
   DURACAO_MAXIMA,
@@ -76,7 +77,8 @@ async function inserirConjunto(
     if (criado) return { id: String(criado.id) }
     ultimoErro = error?.message ?? ""
     if (error && ["PGRST205", "42P01"].includes(error.code ?? "")) {
-      return { erro: "Rode supabase/comunicacao-slides-tv.sql no Supabase antes de criar conjuntos." }
+      // Falta rodar supabase/comunicacao-slides-tv.sql.
+      return { erro: avisoIndisponivel("A área de slides para TV") }
     }
   }
   return { erro: `Não foi possível criar o conjunto: ${ultimoErro}` }

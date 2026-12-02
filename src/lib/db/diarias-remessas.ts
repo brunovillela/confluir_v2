@@ -324,7 +324,8 @@ type Admin = Awaited<ReturnType<typeof createAdminClient>>
 
 function erroSql(e: { message: string; code?: string }): string {
   if (e.code === "42703" || e.code === "PGRST204" || /situacao|historico|devolu|reenviada|pendencia/i.test(e.message)) {
-    return "A avaliação por remessa ainda não está no banco — rode supabase/diarias-remessa-avaliacao.sql no SQL Editor."
+    // SQL: supabase/diarias-remessa-avaliacao.sql.
+    return "A avaliação por remessa ainda não está ativada nesta instalação. Avise o suporte do Confluir."
   }
   return e.message
 }

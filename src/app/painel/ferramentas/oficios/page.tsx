@@ -89,8 +89,8 @@ export default async function OficiosPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Ofícios ainda não configurados — rode{" "}
-            <code>supabase/oficios.sql</code> no SQL Editor do Supabase.
+            {/* Falta supabase/oficios.sql. */}
+            Os ofícios ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

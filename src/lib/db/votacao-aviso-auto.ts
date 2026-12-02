@@ -71,7 +71,8 @@ export async function configurarAvisoAuto(rodadaId: string, horas: number | null
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (error.code === "42703" || error.code === "PGRST204") {
-      return { erro: "Falta rodar o SQL supabase/votacao-aviso-fase2.sql." }
+      // Falta aplicar supabase/votacao-aviso-fase2.sql.
+      return { erro: "O aviso automático da votação ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível salvar: ${error.message}` }
   }

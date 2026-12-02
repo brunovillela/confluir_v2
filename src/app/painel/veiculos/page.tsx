@@ -338,9 +338,9 @@ export default async function VeiculosPage({
       {!resumo.disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Veículos ainda não configurados por completo — rode{" "}
-            <code>supabase/veiculos.sql</code> no SQL Editor do Supabase para
-            habilitar condutores, agendamentos e cobranças.
+            {/* Falta rodar supabase/veiculos.sql. */}
+            Condutores, agendamentos e cobranças de veículos ainda não estão
+            ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

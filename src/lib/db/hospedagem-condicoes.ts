@@ -27,8 +27,9 @@ function faltaTabela(e: ErroSupabase): boolean {
   return e.code === "PGRST205" || e.code === "42P01"
 }
 
+// Falta aplicar supabase/hospedagem-condicoes.sql.
 const AVISO_SQL =
-  "As tabelas das condições da hospedagem ainda não existem — rode supabase/hospedagem-condicoes.sql no SQL Editor."
+  "As condições da hospedagem ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 // ── Configuração ─────────────────────────────────────────────────────────────
 

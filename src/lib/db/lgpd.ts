@@ -112,7 +112,8 @@ export async function anonimizarFiliacao(dados: {
   })
   if (error) {
     if (esquemaAusente(error) || /anonimizar_filiacao/.test(error.message)) {
-      return { erro: "A rotina de anonimização ainda não está instalada no banco. Rode supabase/lgpd-execucao.sql." }
+      // Falta aplicar supabase/lgpd-execucao.sql.
+      return { erro: "A anonimização de dados ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: error.message }
   }

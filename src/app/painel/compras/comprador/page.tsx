@@ -29,6 +29,7 @@ import { semAcento } from "@/lib/texto"
 
 import { PrazoCotacaoForm } from "./prazo-cotacao"
 import { podeAcessar } from "@/lib/permissoes"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Área do comprador — Confluir" }
 
@@ -227,8 +228,8 @@ export default async function CompradorPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Rode <code>supabase/compras.sql</code> no Supabase para habilitar os
-            processos de compra.
+            {/* Falta supabase/compras.sql. */}
+            {avisoIndisponivel("A área do comprador")}
           </AlertDescription>
         </Alert>
       )}

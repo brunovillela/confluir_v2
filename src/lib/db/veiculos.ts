@@ -54,8 +54,9 @@ import {
  * `disponivel: false` até o SQL rodar. Legado do Bubble: somente leitura.
  */
 
+// Falta aplicar supabase/veiculos.sql.
 const AVISO_SQL =
-  "Veículos ainda não configurados — rode supabase/veiculos.sql no Supabase."
+  "O módulo Veículos ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 // ── Auxiliares ─────────────────────────────────────────────────────────────
 
@@ -2799,7 +2800,8 @@ export async function salvarEmailsCopiaInfracoes(
   )
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/veiculos-infracoes-aviso.sql no Supabase para configurar a cópia." }
+      // Falta aplicar supabase/veiculos-infracoes-aviso.sql.
+      return { erro: "A cópia do aviso de infrações ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao salvar: ${error.message}` }
   }

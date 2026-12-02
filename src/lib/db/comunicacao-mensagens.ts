@@ -48,8 +48,9 @@ import { origemAtual, origemDoTenant } from "@/lib/tenant-url"
  * no agendador (sem requisição). SQL: supabase/comunicacao-mensagens.sql.
  */
 
+// SQL: supabase/comunicacao-mensagens.sql.
 export const AVISO_SQL_MENSAGENS =
-  "Rode supabase/comunicacao-mensagens.sql no Supabase para ativar as mensagens aos filiados."
+  "As mensagens aos filiados ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 /** Envios simultâneos ao provedor de e-mail (ele limita a taxa). */
 const PARALELO = 6
@@ -264,11 +265,13 @@ export async function aniversariantesDoDia(dataISO: string, opcoes: { tenantId?:
 
 // ── Configuração do parabéns ───────────────────────────────────────────────
 
+// SQL: supabase/comunicacao-aniversario-modelos.sql.
 export const AVISO_SQL_MODELOS =
-  "Rode supabase/comunicacao-aniversario-modelos.sql no Supabase para ativar as mensagens específicas e o horário do envio."
+  "As mensagens específicas de aniversário e o horário do envio ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
+// SQL: supabase/comunicacao-aniversario-vespera.sql.
 export const AVISO_SQL_VESPERA =
-  "Rode supabase/comunicacao-aniversario-vespera.sql no Supabase para escolher entre o dia e a véspera."
+  "A escolha entre o dia e a véspera do aniversário ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 export type ConfigAniversario = {
   disponivel: boolean

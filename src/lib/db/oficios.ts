@@ -18,7 +18,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
  * • Nome/matrícula/assinante ficam em SNAPSHOT: ofício emitido é imutável.
  */
 
-const AVISO_SQL = "Ofícios ainda não configurados — rode supabase/oficios.sql no Supabase."
+// Falta aplicar supabase/oficios.sql.
+const AVISO_SQL = "Os ofícios ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 /**
  * Departamentos a que a consulta se restringe: `null` = todos (sem filtro);
@@ -635,7 +636,8 @@ export async function cancelarOficio(
     // emitido não se cancela assim. Rascunho e envio pendente seguem como antes.
     if (anterior === "Emitido") {
       return {
-        erro: "Cancelamento de ofício emitido ainda não configurado — rode supabase/oficios-cancelamento.sql no Supabase.",
+        // Falta aplicar supabase/oficios-cancelamento.sql.
+        erro: "O cancelamento de ofício emitido ainda não está ativado nesta instalação. Avise o suporte do Confluir.",
       }
     }
     ;({ data: gravado, error } = await gravar({}))

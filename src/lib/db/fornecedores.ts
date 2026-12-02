@@ -29,8 +29,9 @@ import { TIPOS_CHAVE_PIX } from "@/lib/contracheques-constantes"
  *   SEM esse vínculo — a lista cobre as novas até a re-migração).
  */
 
+// SQL: supabase/fornecedores.sql.
 const AVISO_SQL =
-  "Cadastro de fornecedores incompleto — rode supabase/fornecedores.sql no Supabase."
+  "O cadastro de fornecedores ainda não está completo nesta instalação. Avise o suporte do Confluir."
 
 export type Fornecedor = {
   id: string
@@ -562,7 +563,8 @@ export async function criarEntidadeApoiada(
   if (error) {
     if (esquemaAusente(error)) {
       return {
-        erro: "Rode supabase/institucional-ajudas.sql antes de cadastrar entidades apoiadas.",
+        // SQL: supabase/institucional-ajudas.sql.
+        erro: "O cadastro de entidades apoiadas ainda não está ativado nesta instalação. Avise o suporte do Confluir.",
       }
     }
     return { erro: `Não foi possível cadastrar: ${error.message}` }
@@ -838,9 +840,11 @@ export async function salvarContato(
     : await admin.from("empresa_contatos").insert({ ...linha, empresa_id: fornecedorId, emp_proprietaria_id: emp })
   if (error) {
     if (error.code === "42703" || error.code === "PGRST204") {
-      return { erro: "Rode supabase/fornecedores-contatos-ordem-compra.sql para marcar quem recebe a ordem de compra." }
+      // SQL: supabase/fornecedores-contatos-ordem-compra.sql.
+      return { erro: "A marcação de quem recebe a ordem de compra ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    if (esquemaAusente(error)) return { erro: "Rode supabase/fornecedores-contatos.sql para habilitar os contatos." }
+    // SQL: supabase/fornecedores-contatos.sql.
+    if (esquemaAusente(error)) return { erro: "Os contatos de fornecedores ainda não estão ativados nesta instalação. Avise o suporte do Confluir." }
     return { erro: `Não foi possível salvar o contato: ${error.message}` }
   }
   return {}
@@ -1152,7 +1156,8 @@ export async function mesclarFornecedores(dados: {
   })
   if (erroRpc) {
     if (/could not find the function/i.test(erroRpc.message)) {
-      return { erro: "Mescla ainda não configurada — rode supabase/fornecedores-edicao-mescla.sql." }
+      // SQL: supabase/fornecedores-edicao-mescla.sql.
+      return { erro: "A mescla de fornecedores ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: erroRpc.message }
   }

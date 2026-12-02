@@ -15,6 +15,7 @@ import {
 import { categoriaDiariaValida } from "@/lib/diarias-constantes"
 import { voltarNaLista } from "@/lib/lista-estado-servidor"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 async function exigirAcesso() {
   // Chave dedicada do Bubble libera a avaliação sem a gestão completa.
@@ -102,18 +103,21 @@ function lerCamposTipo(formData: FormData) {
 
 function erroTipo(mensagem: string): EstadoForm {
   if (/quadro/i.test(mensagem)) {
+    // Falta aplicar supabase/diarias-diretoria.sql.
     return {
-      erro: "O campo “Vale para” ainda não existe no banco — rode supabase/diarias-diretoria.sql no SQL Editor.",
+      erro: "O campo “Vale para” ainda não está ativado nesta instalação. Avise o suporte do Confluir.",
     }
   }
   if (/descricao/i.test(mensagem)) {
+    // Falta aplicar supabase/historicos-oficios-diarias.sql.
     return {
-      erro: "Descrição ainda não disponível — rode supabase/historicos-oficios-diarias.sql no SQL Editor.",
+      erro: avisoIndisponivel("A descrição do tipo de diária"),
     }
   }
   if (/nome|ativa|column|schema/i.test(mensagem)) {
+    // Falta aplicar supabase/diarias.sql.
     return {
-      erro: "Tabela de tipos ainda não preparada — rode supabase/diarias.sql no SQL Editor.",
+      erro: "Os tipos de diária ainda não estão ativados nesta instalação. Avise o suporte do Confluir.",
     }
   }
   return { erro: mensagem }

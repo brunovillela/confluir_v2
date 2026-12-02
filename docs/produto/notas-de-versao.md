@@ -8,6 +8,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Geral
 
+- Avisos de parte do sistema ainda não ativada não falam mais em arquivos .sql, migrações, SQL Editor ou chaves de configuração: dizem o que não está disponível e pedem para avisar o suporte do Confluir.
 - O que há de novo: as mudanças vêm separadas por módulo, e os botões no alto filtram um módulo para ver só o que mudou nele, entrega por entrega.
 - Ações que apagam ou não têm volta agora perguntam antes, dizendo o que se perde: remover documento do filiado, revogar efeito suspensivo, encerrar a apuração, excluir ata, registro do MTE e e-mail institucional, interromper a mala direta, excluir rascunho, mensagem de aniversário, link e canal, remover convidado e documento do empregador, excluir comparação de acordos, reunião da CIPA, agendamento da saúde, despesa da diária, programação de preventiva e item do checklist, enviar e concluir manutenção, excluir faixa, bloqueio e regra do espaço, item do modelo, remanejar hóspede, liberar punição da hospedagem e aprovar reembolso do Jurídico.
 

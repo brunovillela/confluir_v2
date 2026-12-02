@@ -32,8 +32,8 @@ export default async function ContasHotelPage() {
       {!disponivel ? (
         <Alert>
           <AlertDescription>
-            O cadastro de contas ainda não está habilitado — o sindicato precisa
-            rodar a atualização do banco (supabase/hospedagem-faturamento.sql).
+            {/* Falta supabase/hospedagem-faturamento.sql. */}
+            O cadastro de contas ainda não está ativado. Avise o sindicato.
           </AlertDescription>
         </Alert>
       ) : (

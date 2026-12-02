@@ -136,8 +136,8 @@ export default async function ManutencoesVeiculoPage({
 
       {!manutencoes.ativo ? (
         <p className="text-muted-foreground text-sm">
-          Manutenções ainda não configuradas — rode{" "}
-          <code>supabase/veiculos-manutencoes.sql</code>.
+          {/* Falta rodar supabase/veiculos-manutencoes.sql. */}
+          As manutenções ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
         </p>
       ) : manutencoes.linhas.length === 0 ? (
         <p className="text-muted-foreground text-sm">

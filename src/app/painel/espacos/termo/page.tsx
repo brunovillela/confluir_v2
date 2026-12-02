@@ -45,8 +45,8 @@ export default async function TermoPage() {
       {!esquemaPronto ? (
         <Alert variant="warning">
           <AlertDescription>
-            Termo ainda não configurado — rode{" "}
-            <code>supabase/cessao-termo.sql</code> no SQL Editor do Supabase.
+            {/* Falta supabase/cessao-termo.sql. */}
+            O termo de cessão ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       ) : (

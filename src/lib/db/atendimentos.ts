@@ -28,8 +28,9 @@ import { createAdminClient } from "@/lib/supabase/admin"
  * supabase/saude-atendimentos.sql para o esquema.
  */
 
+// SQL: supabase/saude-atendimentos.sql.
 const AVISO_SQL =
-  "Atendimentos ainda não configurados — rode supabase/saude-atendimentos.sql no SQL Editor do Supabase."
+  "Os atendimentos ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 // ---------------------------------------------------------------------------
 // Perfil clínico do usuário logado
@@ -415,7 +416,8 @@ export async function gravarRelatorio(
   if (!sigiloConfigurado()) {
     return {
       erro:
-        "SAUDE_RELATORIO_CHAVE não configurada — o relatório não pode ser gravado com sigilo.",
+        // Falta a variável de ambiente SAUDE_RELATORIO_CHAVE.
+        "O sigilo dos relatórios de saúde não está configurado nesta instalação, então o relatório não pode ser gravado. Avise o suporte do Confluir.",
     }
   }
 

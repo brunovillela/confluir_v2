@@ -40,9 +40,9 @@ export default async function MeuCaixaPage({
       <>
         <h1 className="text-2xl font-semibold tracking-tight">Meu caixa</h1>
         <Alert variant="destructive">
+          {/* Falta aplicar supabase/caixa.sql. */}
           <AlertDescription>
-            As tabelas do caixa ainda não existem — peça ao Financeiro para
-            rodar <code>supabase/caixa.sql</code> no SQL Editor do Supabase.
+            O caixa ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       </>

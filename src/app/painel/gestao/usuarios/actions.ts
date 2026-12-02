@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
+import { avisoServicoNaoConfigurado } from "@/lib/mensagens-sistema"
 import { type EstadoForm } from "@/lib/contas"
 import {
   atualizarAcesso,
@@ -367,7 +368,8 @@ export async function onboardingEmLoteAction(): Promise<EstadoForm> {
   // convites só geraria links perdidos. Configure o BREVO antes de disparar.
   if (!emailConfigurado()) {
     return {
-      erro: "Configure o e-mail (BREVO_API_KEY + EMAIL_REMETENTE) antes de disparar o onboarding em lote.",
+      // Faltam BREVO_API_KEY + EMAIL_REMETENTE.
+      erro: `${avisoServicoNaoConfigurado("O envio de e-mail")} Sem ele, o onboarding em lote não pode ser disparado.`,
     }
   }
   const r = await onboardingEmLote()

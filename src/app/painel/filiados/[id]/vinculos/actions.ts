@@ -21,6 +21,7 @@ import { formatarData } from "@/lib/formato"
 import { invalidarCacheChurn } from "@/lib/db/churn"
 import { CONDICOES_NA_FONTE, REGIMES_TRABALHO } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATA = /^\d{4}-\d{2}-\d{2}$/
@@ -135,7 +136,8 @@ async function anotarDocumento(
 
 function mensagemErro(acao: string, error: { code?: string; message: string }): string {
   if (error.code === "42703" || error.code === "PGRST204") {
-    return "Condição na fonte ainda não configurada — rode supabase/vinculos-condicao-fonte-regime.sql no Supabase."
+    // Falta aplicar supabase/vinculos-condicao-fonte-regime.sql.
+    return avisoIndisponivel("A condição na fonte")
   }
   return `Não foi possível ${acao}: ${error.message}`
 }

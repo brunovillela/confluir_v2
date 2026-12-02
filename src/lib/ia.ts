@@ -73,7 +73,8 @@ function erroIA(e: unknown, origem: OrigemChave, modelo: string): string {
   if (e instanceof OpenAI.AuthenticationError) {
     return origem === "entidade"
       ? "A chave de IA da entidade foi recusada — confira em Gestão › Inteligência Artificial."
-      : "Chave de IA inválida — confira a OPENAI_API_KEY."
+      // Chave da plataforma = OPENAI_API_KEY.
+      : "A chave de IA da plataforma foi recusada. Avise o suporte do Confluir."
   }
   if (e instanceof OpenAI.PermissionDeniedError) {
     return "A chave de IA não tem permissão para este modelo."
@@ -124,7 +125,8 @@ function cortada(r: Resposta): boolean {
   )
 }
 
-const SEM_CHAVE = "IA não configurada — falta a OPENAI_API_KEY no servidor."
+// Falta OPENAI_API_KEY no servidor.
+const SEM_CHAVE = "A inteligência artificial não está configurada nesta instalação. Avise o suporte do Confluir."
 
 type RegistroBase = {
   emp: string

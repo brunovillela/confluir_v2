@@ -93,8 +93,9 @@ export default async function ConfiguracoesViagensPage() {
       {!config.disponivel && (
         <Alert>
           <AlertDescription>
-            Rode supabase/viagens-config.sql para liberar o aviso, a antecedência e as
-            orientações.
+            {/* Falta rodar supabase/viagens-config.sql. */}
+            O aviso, a antecedência e as orientações ainda não estão ativados nesta
+            instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

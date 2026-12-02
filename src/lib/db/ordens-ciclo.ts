@@ -290,7 +290,8 @@ export async function salvarConfigFinanceiro(
   )
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/ordens-auditoria.sql antes de configurar." }
+      // Falta aplicar supabase/ordens-auditoria.sql.
+      return { erro: "A configuração da auditoria das ordens ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível salvar: ${error.message}` }
   }
@@ -551,7 +552,8 @@ export async function cancelarOrdem(
     .eq("id", ordemId)
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/ordens-auditoria.sql antes de cancelar ordens." }
+      // Falta aplicar supabase/ordens-auditoria.sql.
+      return { erro: "O cancelamento de ordens ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível cancelar: ${error.message}` }
   }

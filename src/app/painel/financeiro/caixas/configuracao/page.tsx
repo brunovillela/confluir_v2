@@ -16,6 +16,7 @@ import { listarCentrosDeDebito } from "@/lib/db/financeiro"
 import { obterConfigFinanceiro } from "@/lib/db/ordens-ciclo"
 
 import { ConfigCaixaForm } from "../config-caixa-form"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Configuração do caixa — Confluir" }
 
@@ -44,8 +45,8 @@ export default async function ConfiguracaoCaixaPage() {
       {!config.disponivel ? (
         <Alert variant="destructive">
           <AlertDescription>
-            Rode <code>supabase/ordens-auditoria.sql</code> no Supabase para habilitar
-            esta configuração.
+            {/* Falta supabase/ordens-auditoria.sql. */}
+            {avisoIndisponivel("Esta configuração")}
           </AlertDescription>
         </Alert>
       ) : (

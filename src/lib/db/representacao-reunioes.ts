@@ -21,8 +21,9 @@ import { tenantAtual } from "@/lib/tenant"
  * `representacao`, em reunioes/…
  */
 
+// Falta aplicar supabase/representacao-reunioes.sql.
 export const AVISO_SQL_REUNIOES =
-  "Reuniões e setoriais usam tabelas novas — rode supabase/representacao-reunioes.sql no Supabase."
+  "As reuniões e setoriais ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 const BUCKET = "representacao"
 

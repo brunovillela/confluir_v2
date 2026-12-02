@@ -18,8 +18,9 @@ import { createAdminClient } from "@/lib/supabase/admin"
  * Ver supabase/saude-cipa.sql.
  */
 
+// SQL: supabase/saude-cipa.sql.
 const AVISO_SQL =
-  "CIPA ainda não configurada — rode supabase/saude-cipa.sql no SQL Editor do Supabase."
+  "A CIPA ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 // Constantes e tipos vivem em lib/cipa-constantes.ts (client-safe) — este
 // arquivo tem server-only e não pode ser importado por componente client.

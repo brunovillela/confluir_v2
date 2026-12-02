@@ -31,8 +31,9 @@ import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
  * SQL: supabase/pessoal-contracheques-ordens.sql.
  */
 
+// SQL: supabase/pessoal-contracheques-ordens.sql.
 export const AVISO_SQL_FOLHA =
-  "Rode supabase/pessoal-contracheques-ordens.sql no Supabase para gerar ordens a partir dos contracheques."
+  "A geração de ordens a partir dos contracheques ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 // ── Configuração ────────────────────────────────────────────────────────────
 

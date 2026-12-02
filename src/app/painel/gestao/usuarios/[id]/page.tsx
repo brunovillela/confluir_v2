@@ -305,8 +305,9 @@ export default async function AcessoPage({
               />
             ) : (
               <p className="text-muted-foreground text-sm">
-                Rode <code>supabase/compras-restricao-departamento.sql</code> no Supabase para
-                restringir compras por departamento.
+                {/* Falta rodar supabase/compras-restricao-departamento.sql. */}
+                A restrição de compras por departamento ainda não está ativada nesta
+                instalação. Avise o suporte do Confluir.
               </p>
             )}
           </CardContent>

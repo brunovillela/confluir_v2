@@ -191,7 +191,8 @@ export function DespesasDaDiaria({
             </Button>
             {tipos.length === 0 && (
               <p className="text-muted-foreground mt-2 text-xs">
-                Nenhum tipo de despesa cadastrado — rode supabase/diarias-diretoria.sql.
+                {/* Se a lista vem vazia por falta de supabase/diarias-diretoria.sql. */}
+                Nenhum tipo de despesa cadastrado. Avise o suporte do Confluir.
               </p>
             )}
           </div>

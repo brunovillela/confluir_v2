@@ -90,8 +90,8 @@ export default async function MultasPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Cobranças ainda não configuradas — rode{" "}
-            <code>supabase/veiculos.sql</code> no SQL Editor do Supabase.
+            {/* Falta supabase/veiculos.sql. */}
+            As cobranças ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

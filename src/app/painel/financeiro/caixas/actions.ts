@@ -62,7 +62,8 @@ export async function criarContaCaixa(
   if (error || !criada) {
     if (error?.code === "PGRST205" || error?.code === "42P01") {
       return {
-        erro: "As tabelas do caixa ainda não existem — rode supabase/caixa.sql no SQL Editor.",
+        // Falta supabase/caixa.sql.
+        erro: "O caixa ainda não está ativado nesta instalação. Avise o suporte do Confluir.",
       }
     }
     return { erro: `Não foi possível criar: ${error?.message ?? "?"}` }

@@ -76,8 +76,8 @@ export default async function ReembolsosPage({
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            Os reembolsos ainda não estão configurados no banco — rode <code>supabase/reembolsos-act.sql</code> no SQL
-            Editor do Supabase.
+            {/* Falta aplicar supabase/reembolsos-act.sql. */}
+            Os reembolsos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

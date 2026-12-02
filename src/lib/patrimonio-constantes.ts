@@ -3,8 +3,9 @@
  * `db/patrimonio.ts` é server-only e importa daqui.
  */
 
+// Falta aplicar supabase/patrimonio.sql.
 export const AVISO_SQL_PATRIMONIO =
-  "Patrimônio ainda não configurado — rode supabase/patrimonio.sql no SQL Editor do Supabase."
+  "O módulo Patrimônio ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 export type SituacaoItem = "ativos" | "inativos" | "todos"
 

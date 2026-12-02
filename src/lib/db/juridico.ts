@@ -41,8 +41,9 @@ import {
  * trazer URL absoluta, tratada em `urlParecer`.
  */
 
+// Falta aplicar supabase/juridico.sql.
 const AVISO_SQL =
-  "Jurídico ainda não configurado — rode supabase/juridico.sql no Supabase."
+  "O módulo Jurídico ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 const COLUNAS =
   "id, data, data_demissao, motivo, fonte_pg_id, filiado_id, " +
@@ -429,8 +430,9 @@ export async function urlParecer(caminho: string | null): Promise<string | null>
 // PROCESSOS (registro simples)
 // ===========================================================================
 
+// Falta aplicar supabase/juridico-processos.sql.
 const AVISO_SQL_PROCESSOS =
-  "Processos ainda não configurados — rode supabase/juridico-processos.sql no Supabase."
+  "Os processos do Jurídico ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 const COLUNAS_PROCESSO =
   "id, numero_processo, tipo, coletivo, status_processo, finalizado, " +
@@ -851,8 +853,9 @@ export async function atualizarProcesso(
 // escritório), que ainda passa pela alçada do Financeiro. Nunca se gera ordem
 // já autorizada. Colunas novas vêm de supabase/juridico-reembolsos.sql.
 
+// Falta aplicar supabase/juridico-reembolsos.sql.
 const AVISO_SQL_REEMBOLSOS =
-  "Reembolsos ainda não configurados — rode supabase/juridico-reembolsos.sql no Supabase."
+  "Os reembolsos do Jurídico ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 const COLUNAS_REEMBOLSO =
   "id, processo_id, valor, descricao_despesa, comprovante_despesa, " +

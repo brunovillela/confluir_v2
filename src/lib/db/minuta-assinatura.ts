@@ -55,8 +55,9 @@ import { origemAtual } from "@/lib/tenant-url"
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+// Falta aplicar supabase/minutas-assinatura.sql.
 export const AVISO_SQL_ASSINATURA_MINUTA =
-  "Assinatura de minutas ainda não configurada — rode supabase/minutas-assinatura.sql."
+  "A assinatura de minutas ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 export type PapelMinuta = "contratante" | "contratada" | "testemunha"
 

@@ -81,8 +81,8 @@ export default async function HistoricoDiariasPage({
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            O histórico ainda não está no banco — rode <code>supabase/historicos-oficios-diarias.sql</code> e{" "}
-            <code>scripts/migrar-historicos-bubble.mjs</code>.
+            {/* Falta aplicar supabase/historicos-oficios-diarias.sql e rodar scripts/migrar-historicos-bubble.mjs. */}
+            O histórico de diárias ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

@@ -13,7 +13,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
  */
 
 const CHAVES_VALIDAS = new Set(CHAVES_PERMISSAO)
-const AVISO_SCHEMA = "Rode supabase/perfis-acesso.sql antes de usar os perfis."
+// Falta aplicar supabase/perfis-acesso.sql.
+const AVISO_SCHEMA = "Os perfis de acesso ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 export type ResultadoAcao = { ok: true; id?: string } | { erro: string }
 

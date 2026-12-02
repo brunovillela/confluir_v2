@@ -74,11 +74,13 @@ export type RpaDetalhe = RpaLinha & {
   irrfMemoria: MemoriaMes | null
 }
 
+// SQL: supabase/rpa-avulso.sql.
 export const AVISO_SQL_RPA_ASSINATURA =
-  "Rode supabase/rpa-avulso.sql no Supabase para anexar o recibo assinado."
+  "O anexo do recibo assinado do RPA ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
+// SQL: supabase/contratos-rpa.sql.
 export const AVISO_SQL_RPA_CONTRATO =
-  "Rode supabase/contratos-rpa.sql no Supabase: o RPA passa a pertencer a um contrato e a gerar a ordem de pagamento."
+  "O RPA ligado a contrato, que gera a ordem de pagamento, ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 type Vinculos = {
   contratos: Map<string, { codigo: string | null; objeto: string | null }>
@@ -415,8 +417,9 @@ export async function contratosParaRpa(): Promise<ContratoDoRpa[]> {
 
 // ── A compra de serviço do RPA ───────────────────────────────────────────────
 
+// SQL: supabase/rpa-compra-servico.sql.
 export const AVISO_SQL_RPA_COMPRA =
-  "Rode supabase/rpa-compra-servico.sql no Supabase para emitir RPA de compra de serviço."
+  "O RPA de compra de serviço ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 const temCpf = (doc: string | null) => (doc ?? "").replace(/\D/g, "").length === 11
 

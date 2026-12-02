@@ -64,8 +64,9 @@ const LEMBRAR_SEM_COLUNA_MS = 5 * 60_000
 let semOQueMudouAte = 0
 const leOQueMudou = (tipo: TipoTermo) => tipo === "lgpd" && Date.now() >= semOQueMudouAte
 /** Aviso a quem publicou quando o resumo não coube no banco. */
+// Falta aplicar a migração com a coluna do resumo "O que mudou".
 export const AVISO_SEM_O_QUE_MUDOU =
-  "O resumo \"O que mudou\" não foi salvo: o banco ainda não tem esse campo (falta aplicar a migração). O termo foi salvo."
+  "O termo foi salvo, mas o resumo \"O que mudou\" não: esse campo ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 function colunaOQueMudouAusente(error: { code?: string; message?: string } | null): boolean {
   return !!error && (error.code === "42703" || error.code === "PGRST204" || (error.message ?? "").includes("o_que_mudou"))
 }

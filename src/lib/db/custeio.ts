@@ -56,7 +56,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
  * nasce classificada.
  */
 
-const AVISO_SCHEMA = "Rode supabase/custeio-institucional.sql antes de usar o Custeio."
+// SQL: supabase/custeio-institucional.sql.
+const AVISO_SCHEMA = "O Custeio Institucional ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -1361,7 +1362,8 @@ export async function salvarFormalizacaoCusteio(
   if (error) {
     await admin.storage.from("compras").remove([up.caminho])
     if (esquemaAusente(error) || error.code === "PGRST204") {
-      return { erro: "Rode supabase/diarias-remessas-autorizacao-custeio.sql antes de anexar a formalização." }
+      // SQL: supabase/diarias-remessas-autorizacao-custeio.sql.
+      return { erro: "O anexo da formalização ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao salvar a formalização: ${error.message}` }
   }

@@ -114,7 +114,8 @@ export async function adicionarDespesaDiaria(dados: {
     .eq("id", dados.solicitacaoId)
     .maybeSingle()
   if (erroBusca && esquemaAusente(erroBusca)) {
-    return { erro: "Rode supabase/diarias-diretoria.sql antes de lançar despesas." }
+    // SQL: supabase/diarias-diretoria.sql.
+    return { erro: "O lançamento de despesas das diárias ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
   }
   if (!solicitacao) return { erro: "Solicitação não encontrada." }
   if (solicitacao.situacao !== "aguardando") {
@@ -152,7 +153,8 @@ export async function adicionarDespesaDiaria(dados: {
   })
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/diarias-diretoria.sql antes de lançar despesas." }
+      // SQL: supabase/diarias-diretoria.sql.
+      return { erro: "O lançamento de despesas das diárias ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível lançar a despesa: ${error.message}` }
   }

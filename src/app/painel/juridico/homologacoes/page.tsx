@@ -151,9 +151,8 @@ export default async function HomologacoesPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            As colunas do módulo Jurídico ainda não estão disponíveis — rode{" "}
-            <code>supabase/juridico.sql</code> no SQL Editor do Supabase para
-            liberar a listagem, a inclusão e o parecer.
+            {/* Falta supabase/juridico.sql. */}
+            As homologações ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

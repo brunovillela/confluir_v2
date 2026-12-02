@@ -96,7 +96,8 @@ export async function lancarDespesaPosterior(dados: {
   let complemento = await complementoAberto(origem.id)
   if (!complemento) {
     const remessaId = await garantirRemessaAberta(origem.funcionario_id, origem.beneficiarioTipo, origem.departamentoId)
-    if (!remessaId) return { erro: "Não foi possível abrir a remessa — rode supabase/diarias-remessa-preparacao.sql." }
+    // Pode faltar o SQL supabase/diarias-remessa-preparacao.sql.
+    if (!remessaId) return { erro: "Não foi possível abrir a remessa. Avise o suporte do Confluir." }
     const admin = await createAdminClient()
     const { data, error } = await admin
       .from("pessoal_diarias_solicitacoes")
@@ -121,7 +122,8 @@ export async function lancarDespesaPosterior(dados: {
       .single()
     if (error) {
       if (esquemaAusente(error) || error.code === "PGRST204" || /complemento_de/.test(error.message)) {
-        return { erro: "Rode supabase/diarias-despesa-posterior.sql antes de lançar despesa depois da viagem." }
+        // SQL: supabase/diarias-despesa-posterior.sql.
+        return { erro: "O lançamento de despesa depois da viagem ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
       }
       return { erro: `Não foi possível lançar: ${error.message}` }
     }

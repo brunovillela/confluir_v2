@@ -42,7 +42,8 @@ export default async function RemessasDiariasPage() {
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Remessas ainda não configuradas — rode supabase/diarias-remessas-autorizacao-custeio.sql.
+            {/* Falta aplicar supabase/diarias-remessas-autorizacao-custeio.sql. */}
+            As remessas de diárias ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

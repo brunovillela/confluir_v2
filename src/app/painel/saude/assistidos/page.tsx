@@ -67,8 +67,8 @@ export default async function AssistidosPage({
         <Alert variant="warning">
           <TriangleAlert />
           <AlertDescription>
-            Atendimentos ainda não configurados — rode{" "}
-            <code>supabase/saude-atendimentos.sql</code>.
+            {/* Falta aplicar supabase/saude-atendimentos.sql. */}
+            Os atendimentos de saúde ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

@@ -23,6 +23,7 @@ import {
   type SituacaoSolicitacao,
 } from "@/lib/db/espacos-esteira"
 import { formatarDataHora } from "@/lib/formato"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Pedidos de uso de espaço — Confluir" }
 
@@ -89,8 +90,8 @@ export default async function PedidosPage({
       {!esquemaPronto && (
         <Alert variant="warning">
           <AlertDescription>
-            Esteira ainda não configurada — rode{" "}
-            <code>supabase/cessao-esteira.sql</code> no SQL Editor do Supabase.
+            {/* Falta supabase/cessao-esteira.sql. */}
+            {avisoIndisponivel("A esteira de pedidos")}
           </AlertDescription>
         </Alert>
       )}

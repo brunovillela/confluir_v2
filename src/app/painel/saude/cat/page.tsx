@@ -217,8 +217,8 @@ export default async function CatsPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            A tabela de CATs ainda não está disponível — rode{" "}
-            <code>supabase/saude-cat-schema.sql</code> no SQL Editor do Supabase.
+            {/* Falta aplicar supabase/saude-cat-schema.sql. */}
+            O registro de CATs ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}
@@ -436,7 +436,7 @@ export default async function CatsPage({
                               <Badge
                                 variant="outline"
                                 className="text-muted-foreground whitespace-nowrap"
-                                title="Descrição truncada na migração, sem código oficial"
+                                title="Descrição truncada na importação do sistema anterior, sem código oficial"
                               >
                                 Revisar
                               </Badge>

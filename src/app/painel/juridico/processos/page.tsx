@@ -161,9 +161,8 @@ export default async function ProcessosPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            As colunas de Processos ainda não estão disponíveis — rode{" "}
-            <code>supabase/juridico-processos.sql</code> no SQL Editor do
-            Supabase para liberar a listagem e o cadastro.
+            {/* Falta supabase/juridico-processos.sql. */}
+            Os processos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

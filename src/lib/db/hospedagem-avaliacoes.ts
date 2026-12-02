@@ -25,8 +25,9 @@ import { tenantAtual } from "@/lib/tenant"
  * senha) e ao tick diário, que roda sem host de tenant.
  */
 
+// Falta aplicar supabase/hospedagem-avaliacoes.sql.
 export const AVISO_SQL_AVALIACOES =
-  "Rode supabase/hospedagem-avaliacoes.sql no Supabase para ativar a avaliação da hospedagem."
+  "A avaliação da hospedagem ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

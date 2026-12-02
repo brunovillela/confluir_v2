@@ -59,7 +59,8 @@ export async function criarContaHotel(
   if (error) {
     if (error.code === "PGRST205" || error.code === "42P01") {
       return {
-        erro: "O cadastro de contas ainda não existe no banco — o sindicato precisa rodar supabase/hospedagem-faturamento.sql.",
+        // Falta supabase/hospedagem-faturamento.sql.
+        erro: "O cadastro de contas ainda não está ativado. Avise o sindicato.",
       }
     }
     return { erro: `Não foi possível salvar a conta: ${error.message}` }

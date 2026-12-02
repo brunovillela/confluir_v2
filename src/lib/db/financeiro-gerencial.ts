@@ -18,7 +18,8 @@ import { tenantAtual } from "@/lib/tenant"
  * analítica (lib/db/analitica.ts); o que é "de hoje" é lido na hora.
  */
 
-export const AVISO_SQL_ORCAMENTOS = "Orçamentos ainda não configurados — rode supabase/orcamentos.sql."
+// SQL: supabase/orcamentos.sql.
+export const AVISO_SQL_ORCAMENTOS = "Os orçamentos ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 function mesDe(iso: string): string {
   return `${iso.slice(0, 7)}-01`

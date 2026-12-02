@@ -66,7 +66,8 @@ export function AvisoAptos({
     return (
       <Alert variant="warning">
         <AlertDescription>
-          Para avisar os aptos por e-mail, rode o SQL <code>supabase/aptos-aviso-email.sql</code>.
+          {/* Falta rodar supabase/aptos-aviso-email.sql. */}
+          O aviso aos aptos por e-mail ainda não está ativado nesta instalação. Avise o suporte do Confluir.
         </AlertDescription>
       </Alert>
     )
@@ -362,7 +363,8 @@ function EnvioAutomatico({
   if (!auto.disponivel) {
     return (
       <p className="text-muted-foreground text-xs">
-        Envio automático: rode o SQL <code>supabase/votacao-aviso-fase2.sql</code> para ligar.
+        {/* Falta rodar supabase/votacao-aviso-fase2.sql. */}
+        O envio automático ainda não está ativado nesta instalação. Avise o suporte do Confluir.
       </p>
     )
   }

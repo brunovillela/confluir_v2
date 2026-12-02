@@ -521,7 +521,8 @@ export async function criarViagem(nova: NovaViagem): Promise<{ erro?: string; id
     .single()
   if (error || !criada) {
     if (error && esquemaAusente(error)) {
-      return { erro: "Viagens ainda não configuradas — rode supabase/viagens.sql." }
+      // Falta aplicar supabase/viagens.sql.
+      return { erro: "O módulo Viagens ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível registrar a viagem: ${error?.message ?? "sem retorno"}` }
   }
@@ -691,7 +692,8 @@ export async function salvarConfigViagens(
   )
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/viagens-config.sql antes de configurar." }
+      // Falta aplicar supabase/viagens-config.sql.
+      return { erro: "A configuração de viagens ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível salvar: ${error.message}` }
   }

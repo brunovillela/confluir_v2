@@ -45,8 +45,9 @@ export default async function ConfigSaudeCadastrosPage() {
       {!disponivel && (
         <Alert className="border-warning/40">
           <AlertDescription>
-            Rode <code>supabase/empresa-filiacao-saude-config.sql</code> para
-            poder salvar. Até lá vale o padrão do sistema.
+            {/* Falta aplicar supabase/empresa-filiacao-saude-config.sql. */}
+            Salvar esta configuração ainda não está ativado nesta instalação —
+            até lá vale o padrão do sistema. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

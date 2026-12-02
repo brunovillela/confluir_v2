@@ -19,8 +19,9 @@ import { tenantAtual } from "@/lib/tenant"
  * `contratos_minutas_versoes`. Ver supabase/contratos-minutas.sql.
  */
 
+// SQL: supabase/contratos-minutas.sql.
 export const AVISO_SQL_MINUTAS =
-  "O assistente de minutas usa tabelas novas — rode supabase/contratos-minutas.sql no Supabase."
+  "O assistente de minutas ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 export type MinutaLista = {
   id: string

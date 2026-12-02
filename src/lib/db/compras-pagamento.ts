@@ -13,8 +13,9 @@ import { tenantAtual } from "@/lib/tenant"
  * Sem o SQL, as leituras degradam para listas vazias e `disponivel: false`.
  */
 
+// SQL: supabase/compras-pagamento.sql.
 export const AVISO_SQL_PAGAMENTO =
-  "Detalhe de pagamento indisponível — rode supabase/compras-pagamento.sql no Supabase."
+  "O detalhe de pagamento ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 // ── Cartões da entidade ─────────────────────────────────────────────────────
 

@@ -75,6 +75,7 @@ import {
   ClassificarOrdem,
   ReceberDocumentoForm,
 } from "./ordens-contrato"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Contrato — Confluir" }
 
@@ -582,7 +583,8 @@ export default async function ContratoPage({
           <CardContent>
             {!rpaAtivo ? (
               <p className="text-warning-fg text-sm">
-                Rode supabase/contratos-rpa.sql para ligar os RPAs aos contratos.
+                {/* Falta supabase/contratos-rpa.sql. */}
+                {avisoIndisponivel("A ligação dos RPAs aos contratos")}
               </p>
             ) : rpas.length === 0 ? (
               <p className="text-muted-foreground text-sm">Nenhum RPA emitido para este contrato.</p>

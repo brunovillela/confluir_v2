@@ -430,7 +430,8 @@ export async function criarSolicitacaoDiaria(
 ): Promise<{ erro?: string; id?: string; remessaId?: string | null }> {
   const { disponivel, tipos } = await listarTiposDiaria()
   if (!disponivel) {
-    return { erro: "Diárias ainda não configuradas — rode supabase/diarias.sql." }
+    // SQL: supabase/diarias.sql.
+    return { erro: "As diárias ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
   }
   const quadro: QuadroDiaria = nova.beneficiario_tipo ?? "funcionario"
   const tipo = tipos.find((t) => t.id === nova.diaria_id)
@@ -478,7 +479,8 @@ export async function criarSolicitacaoDiaria(
   }
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Diárias ainda não configuradas — rode supabase/diarias.sql." }
+      // SQL: supabase/diarias.sql.
+      return { erro: "As diárias ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível solicitar: ${error.message}` }
   }

@@ -5,6 +5,7 @@ import type { ClassificacaoCat } from "@/lib/cat-classificacao"
 import { classificarCat } from "@/lib/db/cat-duplicidades"
 import { buscarCat } from "@/lib/db/saude"
 import { CAMPOS_CAT, CAMPOS_DO_ACIDENTE, nomeCampo, valoresDoRegistro } from "@/lib/saude-campos"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export type EstadoVerificacaoNumero = {
   numero?: string
@@ -32,7 +33,8 @@ export async function verificarNumeroCatAction(
   }
 
   const { disponivel, ...classificacao } = await classificarCat({ numero_cat: numero }, { soNumero: true })
-  if (!disponivel) return { erro: "A verificação ainda não está disponível — rode supabase/saude-cat-duplicidades.sql." }
+  // Falta aplicar supabase/saude-cat-duplicidades.sql.
+  if (!disponivel) return { erro: avisoIndisponivel("A verificação do número da CAT") }
 
   const valores: Record<string, string> = { [CAMPO_NUMERO]: numero }
   if (classificacao.classe === "atualizacao" && classificacao.origemId) {

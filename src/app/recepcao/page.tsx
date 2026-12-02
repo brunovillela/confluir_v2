@@ -47,8 +47,8 @@ export default async function RecepcaoPage({
       {!ativo && (
         <Alert variant="destructive">
           <AlertDescription>
-            As tabelas do módulo ainda não existem no banco. Rode
-            <code className="mx-1">supabase/eventos.sql</code> no Supabase.
+            {/* Falta aplicar supabase/eventos.sql. */}
+            A recepção ainda não está ativada nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

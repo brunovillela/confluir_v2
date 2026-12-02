@@ -24,6 +24,10 @@ O schema é versionado com a CLI do Supabase (ver `supabase/LEIA-ME.md`).
   - O que vale para o sistema todo (login, busca, menu, celular, Telegram em geral) vai em "Geral".
   - `tests/unidade/novidades.spec.ts` confere.
 
+# Texto de tela
+
+- Mensagem que o usuário vê nunca cita arquivo `.sql`, migração, "SQL Editor", Supabase, nome de tabela/coluna nem variável de ambiente. Use as mensagens de `src/lib/mensagens-sistema.ts` (`AVISO_INDISPONIVEL`, `avisoIndisponivel`, `avisoServicoNaoConfigurado`) e deixe o detalhe técnico num comentário acima ou no `console.error`.
+
 # Dados pessoais e fornecedores
 
 - Integração nova que receba dado pessoal (API, SDK, webhook, IA, e-mail, analytics) entra em `docs/lgpd/suboperadores.md` e em `SUBOPERADORES` de `docs/lgpd/processos.mjs` antes de ir ao ar.

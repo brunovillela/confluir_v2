@@ -105,9 +105,8 @@ export default async function ReembolsosPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Reembolsos ainda não configurados — rode{" "}
-            <code>supabase/juridico-reembolsos.sql</code> no SQL Editor do
-            Supabase.
+            {/* Falta supabase/juridico-reembolsos.sql. */}
+            Os reembolsos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

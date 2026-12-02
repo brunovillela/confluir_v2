@@ -27,8 +27,9 @@ import { VINCULOS_DO_QUADRO } from "@/lib/vinculos-instituicao"
  * supabase/cessao-espacos.sql.
  */
 
+// SQL: supabase/cessao-espacos.sql.
 export const AVISO_SQL_ESPACOS =
-  "Cessão de espaços ainda não configurada — rode supabase/cessao-espacos.sql no SQL Editor do Supabase."
+  "A cessão de espaços ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 // ── Ambientes elegíveis ──────────────────────────────────────────────────────
 

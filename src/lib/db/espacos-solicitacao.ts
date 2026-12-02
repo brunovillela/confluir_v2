@@ -156,8 +156,9 @@ export async function excluirRegra(id: string): Promise<{ erro?: string }> {
   return error ? { erro: `Não foi possível excluir: ${error.message}` } : {}
 }
 
+// SQL: supabase/cessao-solicitacoes.sql.
 export const AVISO_SQL_SOLICITACOES =
-  "Solicitações de cessão ainda não configuradas — rode supabase/cessao-solicitacoes.sql no SQL Editor do Supabase."
+  "As solicitações de cessão ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 // ── O espaço pelo link público ───────────────────────────────────────────────
 

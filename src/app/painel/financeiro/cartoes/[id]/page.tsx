@@ -71,7 +71,8 @@ export default async function CartaoPage({ params }: { params: Promise<{ id: str
 
       {!disponivel && (
         <Alert variant="warning">
-          <AlertDescription>Faturas indisponíveis — falta aplicar a migração cartao_faturas no banco.</AlertDescription>
+          {/* Falta a migração cartao_faturas. */}
+          <AlertDescription>As faturas do cartão ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       )}
       {disponivel && cartao.tipo !== "credito" && (

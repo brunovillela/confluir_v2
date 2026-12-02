@@ -49,8 +49,8 @@ export default async function CongressosPage() {
       {!ativo && (
         <Alert variant="destructive">
           <AlertDescription>
-            As tabelas do módulo ainda não existem no banco: falta aplicar a migração
-            <code className="mx-1">congressos_base</code>.
+            {/* Falta aplicar a migração congressos_base. */}
+            Os congressos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

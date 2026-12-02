@@ -90,8 +90,9 @@ const COLUNAS_SLIDE =
 /** Colunas de supabase/comunicacao-slides-video.sql — podem ainda não existir. */
 const COLUNAS_VIDEO = "video_caminho, video_url, video_duracao_segundos, video_som"
 
+// SQL: supabase/comunicacao-slides-video.sql.
 export const AVISO_SQL_VIDEO =
-  "O slide de vídeo usa colunas novas — rode supabase/comunicacao-slides-video.sql no Supabase."
+  "O slide de vídeo ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 function paraSlide(l: Record<string, unknown>): SlideTv {
   const duracao = Number(l.duracao_segundos)
@@ -254,7 +255,8 @@ export async function subirImagemSlide(
   })
   if (error) {
     if (/bucket not found/i.test(error.message)) {
-      return { erro: "Rode supabase/comunicacao-slides-tv.sql no Supabase: falta o bucket das imagens." }
+      // SQL: supabase/comunicacao-slides-tv.sql (falta o bucket das imagens).
+      return { erro: "O envio de imagens dos slides ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao subir a imagem: ${error.message}` }
   }
@@ -280,7 +282,8 @@ export async function prepararEnvioVideo(
   const { data, error } = await admin.storage.from(BUCKET_SLIDES).createSignedUploadUrl(caminho)
   if (error || !data) {
     if (error && /bucket not found/i.test(error.message)) {
-      return { erro: "Rode supabase/comunicacao-slides-tv.sql no Supabase: falta o bucket dos slides." }
+      // SQL: supabase/comunicacao-slides-tv.sql (falta o bucket dos slides).
+      return { erro: "O envio de arquivos dos slides ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível preparar o envio: ${error?.message ?? "?"}` }
   }

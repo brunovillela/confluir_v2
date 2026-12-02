@@ -706,7 +706,8 @@ async function sincronizarFontes(
     .eq("campanha_id", campanhaId)
   if (error) {
     return esquemaAusente(error)
-      ? "Campanha salva, mas o vínculo com fontes precisa de supabase/assembleias.sql — rode o script no SQL Editor."
+      // SQL: supabase/assembleias.sql.
+      ? "Campanha salva, mas o vínculo com as fontes ainda não está ativado nesta instalação. Avise o suporte do Confluir."
       : `Falha ao ler fontes vinculadas: ${error.message}`
   }
 
@@ -1434,7 +1435,8 @@ export async function criarAssembleia(dados: {
     .single()
   if (error && esquemaAusente(error)) {
     return {
-      erro: "Rode supabase/assembleias.sql no SQL Editor do Supabase antes de criar assembleias (coluna de vínculo com a rodada).",
+      // SQL: supabase/assembleias.sql (coluna de vínculo com a rodada).
+      erro: "A criação de assembleias ainda não está ativada nesta instalação. Avise o suporte do Confluir.",
     }
   }
   if (error || !data) {

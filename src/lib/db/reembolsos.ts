@@ -257,7 +257,8 @@ export async function criarReembolso(
   const { disponivel, tipos } = await listarTiposReembolso()
   if (!disponivel) {
     return {
-      erro: "Reembolsos ainda não configurados — rode supabase/reembolsos-act.sql.",
+      // Falta aplicar supabase/reembolsos-act.sql.
+      erro: "Os reembolsos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.",
     }
   }
   const tipo = tipos.find((t) => t.id === novo.tipo_id)
@@ -285,7 +286,8 @@ export async function criarReembolso(
   if (error) {
     if (esquemaAusente(error)) {
       return {
-        erro: "Reembolsos ainda não configurados — rode supabase/reembolsos-act.sql.",
+        // Falta aplicar supabase/reembolsos-act.sql.
+        erro: "Os reembolsos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.",
       }
     }
     return { erro: `Não foi possível solicitar: ${error.message}` }

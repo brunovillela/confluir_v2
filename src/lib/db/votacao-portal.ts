@@ -142,7 +142,8 @@ export async function solicitarVerificacaoEmail(
   )
   if (error) {
     if (/schema|does not exist|relation/i.test(error.message)) {
-      return { erro: "Rode supabase/assembleias-portal.sql no Supabase." }
+      // Falta aplicar supabase/assembleias-portal.sql.
+      return { erro: "Esta parte do sistema ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: "Não foi possível iniciar a verificação." }
   }

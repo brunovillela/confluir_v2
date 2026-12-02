@@ -125,8 +125,9 @@ export default async function ContasDiariaPage({
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            Rode <code>supabase/diarias-diretoria.sql</code> no SQL Editor do Supabase para
-            liberar as despesas extras e o de-para das contas.
+            {/* Falta aplicar supabase/diarias-diretoria.sql. */}
+            As despesas extras e o de-para das contas ainda não estão ativados nesta instalação.
+            Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}
@@ -143,8 +144,9 @@ export default async function ContasDiariaPage({
           {!autorizacao.disponivel && (
             <Alert>
               <AlertDescription>
-                Rode <code>supabase/diarias-autorizacao-ordem.sql</code> no SQL Editor para poder mudar
-                esta regra. Até lá vale a primeira opção.
+                {/* Falta aplicar supabase/diarias-autorizacao-ordem.sql. */}
+                Mudar esta regra ainda não está ativado nesta instalação — até lá vale a primeira
+                opção. Avise o suporte do Confluir.
               </AlertDescription>
             </Alert>
           )}

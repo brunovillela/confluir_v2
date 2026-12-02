@@ -125,8 +125,9 @@ export default async function JuridicoPage() {
       {ind.total === 0 && (
         <Alert variant="warning">
           <AlertDescription>
-            Nenhuma homologação encontrada — se a listagem também estiver vazia,
-            rode <code>supabase/juridico.sql</code> no SQL Editor do Supabase.
+            {/* Se a listagem também estiver vazia, pode faltar supabase/juridico.sql. */}
+            Nenhuma homologação encontrada. Se a listagem também estiver vazia,
+            avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

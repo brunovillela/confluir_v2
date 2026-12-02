@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-01",
     titulo: "Ofícios: enviar para assinatura depois de salvar",
     itens: [
+      { modulo: "Geral", texto: "Avisos de parte do sistema ainda não ativada não falam mais em arquivos .sql, migrações, SQL Editor ou chaves de configuração: dizem o que não está disponível e pedem para avisar o suporte do Confluir." },
       { modulo: "Financeiro", texto: "Aprovar ordens (painel Aprovar, caixa de entrada, Telegram e avisos de ordem na alçada) passa a exigir a permissão Avaliação de ordens (alçada), como a tela Avaliações. Só Ordens de pagamento, mesmo com alçada, não aprova mais." },
       { modulo: "Aquisição", texto: "RPA → Tabelas de retenção: as alíquotas do INSS, do IRRF, do ISS e o INSS patronal só se alteram com Contratos — editar ou Tributos; para quem só emite RPA pela compra, os campos aparecem travados. O Comprador continua ajustando o limite de RPAs por mês." },
       { modulo: "Geral", texto: "O que há de novo: as mudanças vêm separadas por módulo, e os botões no alto filtram um módulo para ver só o que mudou nele, entrega por entrega." },

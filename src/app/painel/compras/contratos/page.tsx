@@ -222,9 +222,8 @@ export default async function ContratosPage({
       {!resumo.esquemaCompleto && (
         <Alert variant="warning">
           <AlertDescription>
-            Módulo de contratos ainda não configurado por completo — rode{" "}
-            <code>supabase/contratos.sql</code> no SQL Editor do Supabase para
-            habilitar o valor do contrato e os índices.
+            {/* Falta supabase/contratos.sql. */}
+            O valor do contrato e os índices ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

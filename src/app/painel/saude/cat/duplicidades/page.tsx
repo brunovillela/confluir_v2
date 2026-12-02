@@ -17,6 +17,7 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { semAcento } from "@/lib/texto"
 
 import { GrupoCatAcoes } from "./grupo-cat"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "CAT: duplicidades e atualizações — Confluir" }
 
@@ -79,7 +80,8 @@ export default async function DuplicidadesCatPage({
       {!dados.disponivel && (
         <Alert>
           <AlertDescription>
-            A área ainda não está configurada — rode <code>supabase/saude-cat-duplicidades.sql</code>.
+            {/* Falta aplicar supabase/saude-cat-duplicidades.sql. */}
+            {avisoIndisponivel("A área de duplicidades de CAT")}
           </AlertDescription>
         </Alert>
       )}

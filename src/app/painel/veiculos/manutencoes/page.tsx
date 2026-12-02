@@ -93,9 +93,8 @@ export default async function ManutencoesPage() {
       {!ativo && (
         <Alert variant="destructive">
           <AlertDescription>
-            As tabelas de manutenção ainda não existem no banco. Rode
-            <code className="mx-1">supabase/veiculos-manutencoes.sql</code>
-            no SQL Editor do Supabase.
+            {/* Falta rodar supabase/veiculos-manutencoes.sql. */}
+            As manutenções ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

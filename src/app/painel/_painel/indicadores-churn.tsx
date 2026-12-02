@@ -33,7 +33,8 @@ export async function IndicadoresChurn() {
 
       {!c.motivoDisponivel && (
         <Alert>
-          <AlertDescription>Falta rodar o SQL supabase/filiacao-motivo-desfiliacao.sql para registrar os motivos de desfiliação.</AlertDescription>
+          {/* Falta aplicar supabase/filiacao-motivo-desfiliacao.sql. */}
+          <AlertDescription>O registro dos motivos de desfiliação ainda não está ativado nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       )}
 

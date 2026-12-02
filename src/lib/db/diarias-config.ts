@@ -108,7 +108,8 @@ export async function salvarTipoDespesaDiaria(dados: {
         .insert({ ...campos, emp_proprietaria_id: await tenantAtual() })
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/diarias-diretoria.sql antes de configurar as despesas." }
+      // SQL: supabase/diarias-diretoria.sql.
+      return { erro: "A configuração das despesas das diárias ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     if (error.code === "23505") return { erro: "Já existe um tipo de despesa com esse nome." }
     return { erro: `Não foi possível salvar: ${error.message}` }
@@ -189,7 +190,8 @@ export async function definirContaDiaria(dados: {
       })
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/diarias-diretoria.sql antes de configurar as contas." }
+      // SQL: supabase/diarias-diretoria.sql.
+      return { erro: "A configuração das contas das diárias ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível salvar a conta: ${error.message}` }
   }
@@ -292,7 +294,8 @@ export async function salvarAutorizacaoDiarias(modo: AutorizacaoDiarias): Promis
   )
   if (error) {
     if (esquemaAusente(error) || error.code === "42703" || error.code === "PGRST204") {
-      return { erro: "Rode supabase/diarias-autorizacao-ordem.sql no SQL Editor antes de configurar." }
+      // SQL: supabase/diarias-autorizacao-ordem.sql.
+      return { erro: "A autorização das ordens de diárias ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível salvar: ${error.message}` }
   }

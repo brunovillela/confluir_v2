@@ -39,8 +39,9 @@ import {
  * para trazer em memória a cada request).
  */
 
+// Falta aplicar supabase/saude-cat-schema.sql.
 const AVISO_SQL =
-  "A tabela de CATs ainda não está disponível — rode supabase/saude-cat-schema.sql no SQL Editor do Supabase."
+  "O registro de CATs ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 /**
  * O PostgREST corta a resposta em 1.000 linhas (db-max-rows do Supabase) e

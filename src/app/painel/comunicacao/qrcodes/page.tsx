@@ -58,9 +58,8 @@ export default async function QrCodesPage({
       {!ativo && (
         <Alert variant="destructive">
           <AlertDescription>
-            O schema desta área ainda não foi criado — rode{" "}
-            <code>supabase/comunicacao-qrcodes.sql</code> no SQL Editor do
-            Supabase para ativar.
+            {/* Falta rodar supabase/comunicacao-qrcodes.sql. */}
+            Esta área ainda não está ativada nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

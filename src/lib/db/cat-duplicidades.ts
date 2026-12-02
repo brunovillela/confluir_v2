@@ -453,7 +453,8 @@ export async function ignorarGrupoCat(dados: {
     },
     { onConflict: "emp_proprietaria_id,tipo,chave" }
   )
-  if (error) return { erro: esquemaAusente(error) ? "Rode supabase/saude-cat-duplicidades.sql." : error.message }
+  // SQL: supabase/saude-cat-duplicidades.sql.
+  if (error) return { erro: esquemaAusente(error) ? "A conferência de duplicidades de CAT ainda não está ativada nesta instalação. Avise o suporte do Confluir." : error.message }
   return {}
 }
 

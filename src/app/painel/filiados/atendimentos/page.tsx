@@ -54,7 +54,8 @@ export default async function AtendimentosPage({
       {!disponivel ? (
         <Alert>
           <Info />
-          <AlertDescription>Falta rodar o SQL supabase/portal-atendimentos.sql para ligar o atendimento pelo portal.</AlertDescription>
+          {/* Falta aplicar supabase/portal-atendimentos.sql. */}
+          <AlertDescription>O atendimento pelo portal ainda não está ativado nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       ) : (
         <>

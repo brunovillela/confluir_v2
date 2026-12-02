@@ -28,6 +28,7 @@ import { obterLimiarRotina, resumoSST } from "@/lib/db/pessoal-sst"
 import { ROTULO_FREQUENCIA } from "@/lib/pessoal-sst-constantes"
 
 import { LimiarForm } from "./limiar-form"
+import { AVISO_INDISPONIVEL } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Atribuições e SST — Confluir" }
 
@@ -178,10 +179,9 @@ export default async function AtribuicoesPage() {
 
       {!r.ativo && (
         <Alert variant="destructive">
+          {/* Falta aplicar supabase/pessoal-atribuicoes-sst.sql. */}
           <AlertDescription>
-            O schema desta área ainda não foi criado — rode{" "}
-            <code>supabase/pessoal-atribuicoes-sst.sql</code> no SQL Editor do
-            Supabase para ativar.
+            {AVISO_INDISPONIVEL}
           </AlertDescription>
         </Alert>
       )}

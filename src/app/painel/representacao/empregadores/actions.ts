@@ -50,7 +50,8 @@ async function gravarCategoria(id: string, categoriaId: string | null): Promise<
     .eq("id", id)
   if (!error || (esquemaAusente(error) && !categoriaId)) return null
   return esquemaAusente(error)
-    ? "Rode supabase/fonte-categorias.sql para usar categorias criadas."
+    ? // Falta rodar supabase/fonte-categorias.sql.
+      "As categorias criadas ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
     : `Não foi possível gravar a categoria: ${error.message}`
 }
 

@@ -91,8 +91,8 @@ export default async function RecebimentosComprasPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Rode <code>supabase/compras.sql</code> no Supabase para habilitar
-            os fornecimentos.
+            {/* Falta supabase/compras.sql. */}
+            Os fornecimentos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

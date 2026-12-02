@@ -133,7 +133,8 @@ export default async function InstanciasDoMandatoPage({
       ) : (
         <Alert variant="warning">
           <AlertDescription>
-            As instâncias usam tabelas novas — rode <code>supabase/diretoria-liberacoes-instancias.sql</code> no Supabase.
+            {/* Falta rodar supabase/diretoria-liberacoes-instancias.sql. */}
+            As instâncias ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

@@ -14,8 +14,9 @@ import { tenantAtual } from "@/lib/tenant"
  * cessão (renderizado e congelado). Ver supabase/cessao-termo.sql.
  */
 
+// SQL: supabase/cessao-termo.sql.
 export const AVISO_SQL_TERMO =
-  "Termo de cessão ainda não configurado — rode supabase/cessao-termo.sql no SQL Editor do Supabase."
+  "O termo de cessão ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 export type VersaoTermo = {
   id: string

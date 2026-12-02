@@ -24,6 +24,7 @@ import {
 import { podeAcessar } from "@/lib/permissoes"
 
 import { CancelarReservaEquipe, RemanejarForm } from "./formularios"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Mapa de hóspedes — Confluir" }
 
@@ -137,7 +138,8 @@ export default async function MapaHospedesPage({
       {!mapa.instalado && (
         <Alert variant="destructive">
           <AlertDescription>
-            Rode supabase/hospedagem-demanda-garantida.sql no Supabase.
+            {/* Falta supabase/hospedagem-demanda-garantida.sql. */}
+            {avisoIndisponivel("A demanda garantida")}
           </AlertDescription>
         </Alert>
       )}

@@ -126,7 +126,8 @@ export async function criarTipoReembolso(
   if (error) {
     return {
       erro: /relation|schema|does not exist/i.test(error.message)
-        ? "Tabelas ainda não criadas — rode supabase/reembolsos-act.sql no SQL Editor."
+        ? // Falta aplicar supabase/reembolsos-act.sql.
+          "Os reembolsos do ACT ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
         : `Não foi possível criar: ${error.message}`,
     }
   }

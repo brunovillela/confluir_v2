@@ -85,8 +85,8 @@ export default async function CondutoresPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Condutores ainda não configurados — rode{" "}
-            <code>supabase/veiculos.sql</code> no SQL Editor do Supabase.
+            {/* Falta rodar supabase/veiculos.sql. */}
+            Os condutores ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

@@ -57,6 +57,7 @@ import { excluirRemessaPonto, liberacaoEmMassaPonto, transferirRegistroPonto } f
 import { ExcluirRemessaVazia, TransferirParaRemessa } from "@/components/pessoal/remessa-acoes"
 import { DiasParaConferir } from "./dias-para-conferir"
 import { ExcluirRegistroBotao, RegistroPontoForm } from "./registro-itens"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 const VAZIO_FECHAMENTO: ResumoFechamento = { liberados: 0, comCiencia: 0, semCiencia: 0, contestacoesAbertas: 0, aguardandoCorrecao: 0, justificativasADecidir: 0 }
 
@@ -678,7 +679,8 @@ async function AnaliseDaRemessa({ remessaId, filtroConferir }: { remessaId: stri
         ) : (
           <span className="text-muted-foreground text-xs">
             {pendentes === null
-              ? "Rode supabase/ponto-analise.sql para ler as marcações dos espelhos."
+              ? // Falta aplicar supabase/ponto-analise.sql.
+                avisoIndisponivel("A leitura das marcações dos espelhos")
               : "Espelhos desta remessa já processados."}
           </span>
         )}

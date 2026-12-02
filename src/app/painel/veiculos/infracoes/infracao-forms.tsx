@@ -196,7 +196,8 @@ export function NovaInfracaoForm({
           />
           <p className="text-muted-foreground text-xs">
             {emailsCopia === null
-              ? "Cópia indisponível até rodar supabase/veiculos-infracoes-aviso.sql."
+              ? // Falta rodar supabase/veiculos-infracoes-aviso.sql.
+                "A cópia do aviso ainda não está ativada nesta instalação."
               : "Vem com a lista padrão (Configurar a cópia do aviso, abaixo). Separe por vírgula; vale só para esta infração. Vazio: só o infrator recebe."}
           </p>
         </div>

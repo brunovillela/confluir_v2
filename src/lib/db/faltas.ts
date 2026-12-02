@@ -32,7 +32,8 @@ import { tenantAtual } from "@/lib/tenant"
  * em "ausentes hoje" e na ficha); recusada ou excluída, a ausência sai.
  */
 
-export const AVISO_SQL_FALTAS = "Rode supabase/faltas-justificadas.sql no Supabase para ativar as faltas justificadas."
+// SQL: supabase/faltas-justificadas.sql.
+export const AVISO_SQL_FALTAS = "As faltas justificadas ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 // ── Configuração ─────────────────────────────────────────────────────────────
 
@@ -89,7 +90,8 @@ export async function salvarConfigFaltas(
   if (error) {
     return {
       erro: esquemaAusente(error)
-        ? "Rode supabase/faltas-comprovacao.sql no Supabase para salvar as regras de comprovação."
+        // SQL: supabase/faltas-comprovacao.sql.
+        ? "As regras de comprovação ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
         : `Não foi possível salvar a configuração: ${error.message}`,
     }
   }

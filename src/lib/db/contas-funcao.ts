@@ -17,8 +17,9 @@ import { tenantAtual } from "@/lib/tenant"
  * dias dela. SQL: supabase/contas-funcao.sql.
  */
 
+// SQL: supabase/contas-funcao.sql.
 export const AVISO_SQL_CONTAS =
-  "Rode supabase/contas-funcao.sql no Supabase para usar contas de função."
+  "As contas de função ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const RE_DATA = /^\d{4}-\d{2}-\d{2}$/

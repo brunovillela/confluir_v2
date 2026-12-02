@@ -60,7 +60,8 @@ export default async function EstornosPage({
 
       {!disponivel && (
         <Alert variant="warning">
-          <AlertDescription>Rode supabase/ordens-estorno.sql para usar os estornos.</AlertDescription>
+          {/* Falta supabase/ordens-estorno.sql. */}
+          <AlertDescription>Os estornos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       )}
       {brutos.prazo === "1" && (

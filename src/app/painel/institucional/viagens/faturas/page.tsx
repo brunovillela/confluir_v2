@@ -73,7 +73,8 @@ export default async function FaturasViagensPage({
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            As faturas ainda não existem no banco — rode supabase/viagens-faturas.sql.
+            {/* Falta rodar supabase/viagens-faturas.sql. */}
+            As faturas ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

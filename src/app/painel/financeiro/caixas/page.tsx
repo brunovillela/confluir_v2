@@ -181,9 +181,8 @@ export default async function CaixasPage({
       {!disponivel && (
         <Alert variant="destructive">
           <AlertDescription>
-            As tabelas do caixa ainda não existem — rode{" "}
-            <code>supabase/caixa.sql</code> no SQL Editor do Supabase (uma
-            vez) para habilitar o módulo.
+            {/* Falta supabase/caixa.sql. */}
+            O caixa ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

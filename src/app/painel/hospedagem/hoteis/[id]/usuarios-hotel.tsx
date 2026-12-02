@@ -37,6 +37,7 @@ import {
   reenviarAcessoHotelAction,
 } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 /**
  * Reenviar o e-mail de acesso ou copiar o link (WhatsApp etc.). Cada um gera
@@ -121,9 +122,8 @@ export function UsuariosHotel({
         {!disponivel && (
           <Alert>
             <AlertDescription>
-              A tabela de usuários de hotel ainda não existe no banco — rode{" "}
-              <code>supabase/hospedagem-hotel.sql</code> no SQL Editor do
-              Supabase para habilitar a interface do hotel.
+              {/* Falta supabase/hospedagem-hotel.sql. */}
+              {avisoIndisponivel("A área do hotel")}
             </AlertDescription>
           </Alert>
         )}

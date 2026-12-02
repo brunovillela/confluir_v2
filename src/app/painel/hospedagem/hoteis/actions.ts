@@ -9,6 +9,7 @@ import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { SITE_URL } from "@/lib/env"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 function lerCampos(formData: FormData) {
   const texto = (campo: string) => {
@@ -129,10 +130,12 @@ function camposDaModalidade(
 /** Coluna ausente = SQL da demanda garantida ainda não rodado. */
 function mensagemDeErroHotel(error: { code?: string; message: string }): string {
   if ((error.code === "PGRST204" || error.code === "42703") && /telefone/.test(error.message)) {
-    return "o campo do telefone ainda não está instalado no banco — rode supabase/hospedagem-hotel-telefone.sql."
+    // Falta supabase/hospedagem-hotel-telefone.sql.
+    return "o telefone da recepção ainda não está ativado nesta instalação. Avise o suporte do Confluir."
   }
   if (error.code === "PGRST204" || error.code === "42703") {
-    return "a demanda garantida ainda não está instalada no banco — rode supabase/hospedagem-demanda-garantida.sql."
+    // Falta supabase/hospedagem-demanda-garantida.sql.
+    return "a demanda garantida ainda não está ativada nesta instalação. Avise o suporte do Confluir."
   }
   return error.message
 }
@@ -296,7 +299,8 @@ export async function criarUsuarioHotel(
   if (error) {
     if (error.code === "PGRST205" || error.code === "42P01") {
       return {
-        erro: "A tabela de usuários de hotel ainda não existe — rode supabase/hospedagem-hotel.sql no SQL Editor.",
+        // Falta supabase/hospedagem-hotel.sql.
+        erro: avisoIndisponivel("A área do hotel"),
       }
     }
     if (error.code === "23505") {
@@ -450,7 +454,8 @@ export async function salvarPermissoesUsuarioHotel(
   if (error) {
     return {
       erro: /permissoes/.test(error.message)
-        ? "Rode supabase/hotel-permissoes.sql no Supabase para salvar as permissões."
+        ? // Falta supabase/hotel-permissoes.sql.
+          "As permissões por usuário do hotel ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
         : `Não foi possível salvar: ${error.message}`,
     }
   }

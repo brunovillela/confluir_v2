@@ -112,7 +112,8 @@ export async function salvarWebhook(id: string | null, d: { url: string; eventos
   }
   const segredo = `whsec_${randomBytes(24).toString("hex")}`
   const { data, error } = await admin.from("webhooks").insert({ emp_proprietaria_id: emp, url: url.toString(), segredo, eventos, descricao: d.descricao, ativo: d.ativo, criado_por: usuarioId }).select("id").single()
-  if (error || !data) return { erro: error && esquemaAusente(error) ? "Falta rodar o SQL supabase/api-webhooks.sql." : (error?.message ?? "?") }
+  // Falta aplicar supabase/api-webhooks.sql.
+  if (error || !data) return { erro: error && esquemaAusente(error) ? "Os webhooks ainda não estão ativados nesta instalação. Avise o suporte do Confluir." : (error?.message ?? "?") }
   return { id: String(data.id), segredo }
 }
 

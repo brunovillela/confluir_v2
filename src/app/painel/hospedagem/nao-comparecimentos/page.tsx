@@ -34,6 +34,7 @@ import {
 } from "@/lib/hospedagem-garantida-constantes"
 
 import { AbonarForm, LiberarForm } from "./formularios"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Não comparecimentos — Confluir" }
 
@@ -84,7 +85,8 @@ export default async function NaoComparecimentosPage() {
       {!instalado && (
         <Alert variant="destructive">
           <AlertDescription>
-            Rode supabase/hospedagem-demanda-garantida.sql no Supabase.
+            {/* Falta supabase/hospedagem-demanda-garantida.sql. */}
+            {avisoIndisponivel("A demanda garantida")}
           </AlertDescription>
         </Alert>
       )}

@@ -21,6 +21,7 @@ import { ImportarExtratoForm } from "./importar-form"
 import { PagarDoExtrato } from "./pagar-do-extrato"
 import { DevolucoesAReceber } from "./devolucoes-a-receber"
 import { DIAS_COBRAR_DEVOLUCAO, devolucoesAReceber } from "@/lib/db/compras-cancelamento"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Conciliação bancária — Confluir" }
 
@@ -88,7 +89,8 @@ export default async function ConciliacaoPage({ searchParams }: { searchParams: 
       {!resumo.disponivel ? (
         <Alert>
           <Info />
-          <AlertDescription>Falta rodar o SQL supabase/banco-conciliacao.sql para ligar a conciliação.</AlertDescription>
+          {/* Falta supabase/banco-conciliacao.sql. */}
+          <AlertDescription>{avisoIndisponivel("A conciliação bancária")}</AlertDescription>
         </Alert>
       ) : (
         <>

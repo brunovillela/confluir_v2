@@ -11,8 +11,9 @@ import { tenantAtual } from "@/lib/tenant"
  * Ver supabase/veiculos-condutores-cnh.sql.
  */
 
+// Falta aplicar supabase/veiculos-condutores-cnh.sql.
 export const AVISO_SQL_CNH =
-  "Histórico de CNH e unificação usam tabelas novas — rode supabase/veiculos-condutores-cnh.sql no Supabase."
+  "O histórico de CNH e a unificação de condutores ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 type DadosCnh = {
   cnh_numero: string | null

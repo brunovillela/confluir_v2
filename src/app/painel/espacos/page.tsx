@@ -17,6 +17,7 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { listarEspacos } from "@/lib/db/espacos"
 import { rotuloPublico, rotuloVisita } from "@/lib/espacos-constantes"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Cessão de espaços — Confluir" }
 
@@ -71,10 +72,8 @@ export default async function EspacosPage() {
       {!esquemaPronto && (
         <Alert variant="warning">
           <AlertDescription>
-            Cessão de espaços ainda não configurada — rode{" "}
-            <code>supabase/cessao-espacos.sql</code> no SQL Editor do Supabase
-            para criar as tabelas do espaço, dos ambientes, das janelas de
-            agenda e dos bloqueios.
+            {/* Falta supabase/cessao-espacos.sql (espaço, ambientes, janelas de agenda, bloqueios). */}
+            {avisoIndisponivel("A cessão de espaços")}
           </AlertDescription>
         </Alert>
       )}

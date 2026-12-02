@@ -199,9 +199,8 @@ export default async function SaudePage() {
       {!resumo.disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            A tabela de CATs ainda não está disponível — rode{" "}
-            <code>supabase/saude-cat-schema.sql</code> no SQL Editor do
-            Supabase.
+            {/* Falta aplicar supabase/saude-cat-schema.sql. */}
+            O registro de CATs ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

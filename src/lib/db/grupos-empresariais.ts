@@ -16,8 +16,9 @@ import { tenantAtual } from "@/lib/tenant"
  * contribuições de forma centralizada: uma relação só em Receitas.
  */
 
+// Falta aplicar supabase/grupos-empresariais.sql.
 export const AVISO_SQL_GRUPOS =
-  "Grupos empresariais precisam do SQL supabase/grupos-empresariais.sql — rode no Supabase."
+  "Os grupos empresariais ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 export type MembroGrupo = {
   id: string

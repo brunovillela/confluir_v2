@@ -395,7 +395,8 @@ export async function mesclarCadastros(dados: {
   })
   if (error) {
     if (/could not find the function/i.test(error.message)) {
-      return { erro: "Mesclagem ainda não configurada — falta aplicar a migração." }
+      // Falta aplicar a migração com a função de mesclagem.
+      return { erro: "A mesclagem de cadastros ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: error.message }
   }
@@ -438,7 +439,8 @@ export async function ignorarDuplicidade(dados: {
   if (error) {
     return {
       erro: esquemaAusente(error)
-        ? "Rode supabase/filiacao-duplicidades.sql antes de marcar grupos."
+        // SQL: supabase/filiacao-duplicidades.sql.
+        ? "A marcação de grupos de duplicidade ainda não está ativada nesta instalação. Avise o suporte do Confluir."
         : error.message,
     }
   }

@@ -1111,7 +1111,8 @@ export async function enviarCompetencia(
   if (!competenciaValida(competencia)) return { erro: "Competência inválida." }
   const marco = await marcoInicial()
   const { disponivel, linhas: enviadas, desconsideradas } = await competenciasEnviadas(marco)
-  if (!disponivel) return { erro: "Rode supabase/folha-movimento-contabilidade.sql no SQL Editor antes de enviar." }
+  // SQL: supabase/folha-movimento-contabilidade.sql.
+  if (!disponivel) return { erro: "O envio do movimento da folha à contabilidade ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
   if (enviadas.some((l) => String(l.competencia) === competencia)) return { erro: "Esta competência já foi enviada." }
   const inicial = competenciaDoMarco(marco)
   if (inicial && competencia < inicial) return { erro: "Competência anterior ao marco inicial do movimento." }

@@ -78,8 +78,8 @@ export default async function TiposReembolsoPage({
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            As tabelas ainda não foram criadas — rode{" "}
-            <code>supabase/reembolsos-act.sql</code> no SQL Editor do Supabase.
+            {/* Falta aplicar supabase/reembolsos-act.sql. */}
+            Os tipos de reembolso ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

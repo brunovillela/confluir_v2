@@ -15,6 +15,7 @@ import { DarCreditoComoPerdido, MarcarCreditoUsado } from "../[id]/cancelamento-
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { semAcento } from "@/lib/texto"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "Notas a receber — Confluir" }
 
@@ -95,8 +96,8 @@ export default async function NotasAReceberPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Rode <code>supabase/compras-marketplace.sql</code> no Supabase para habilitar as compras em
-            marketplace.
+            {/* Falta supabase/compras-marketplace.sql. */}
+            {avisoIndisponivel("A compra em marketplace")}
           </AlertDescription>
         </Alert>
       )}

@@ -103,8 +103,8 @@ export default async function ChecklistVeiculoPage({
 
       {!historico.ativo ? (
         <p className="text-muted-foreground text-sm">
-          Checklist ainda não configurado — rode{" "}
-          <code>supabase/veiculos-checklist.sql</code>.
+          {/* Falta rodar supabase/veiculos-checklist.sql. */}
+          O checklist ainda não está ativado nesta instalação. Avise o suporte do Confluir.
         </p>
       ) : historico.linhas.length === 0 ? (
         <p className="text-muted-foreground text-sm">

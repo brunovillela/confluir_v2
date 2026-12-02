@@ -61,8 +61,9 @@ import { origemAtual } from "@/lib/tenant-url"
  * registrarRpaAssinado). SQL: supabase/rpa-assinatura-eletronica.sql.
  */
 
+// Falta aplicar supabase/rpa-assinatura-eletronica.sql.
 export const AVISO_SQL_ASSINATURA_RPA =
-  "Assinatura do RPA por e-mail ainda não configurada — rode supabase/rpa-assinatura-eletronica.sql no Supabase."
+  "A assinatura do RPA por e-mail ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -373,7 +374,8 @@ export async function registrarRpaAssinado(
     // Sem supabase/rpa-assinatura-eletronica.sql: grava só o arquivo, como antes.
     ;({ error } = await admin.from("compras_rpa").update(base).eq("id", rpa.id).eq("emp_proprietaria_id", emp))
   }
-  if (error) return { erro: esquemaAusente(error) ? "Rode supabase/rpa-avulso.sql no Supabase para anexar o recibo assinado." : `Não foi possível gravar o recibo: ${error.message}` }
+  // Falta aplicar supabase/rpa-avulso.sql.
+  if (error) return { erro: esquemaAusente(error) ? "O anexo do recibo assinado ainda não está ativado nesta instalação. Avise o suporte do Confluir." : `Não foi possível gravar o recibo: ${error.message}` }
 
   // O anterior (substituído) sai do bucket.
   if (rpa.arquivoAssinado && rpa.arquivoAssinado !== caminho && !/^(https?:)?\/\//.test(rpa.arquivoAssinado)) {

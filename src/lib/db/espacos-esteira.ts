@@ -24,8 +24,9 @@ import { tenantAtual } from "@/lib/tenant"
  * continua curta e o andamento mora nas colunas de cada passo.
  */
 
+// SQL: supabase/cessao-esteira.sql.
 export const AVISO_SQL_ESTEIRA =
-  "Esteira da cessão ainda não configurada — rode supabase/cessao-esteira.sql no SQL Editor do Supabase."
+  "A esteira da cessão ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 export type SituacaoSolicitacao =
   | "rascunho"

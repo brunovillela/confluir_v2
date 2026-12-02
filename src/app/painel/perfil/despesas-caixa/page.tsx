@@ -47,7 +47,8 @@ export default async function DespesasCaixaPage() {
       {!disponivel && (
         <Alert variant="destructive">
           <AlertDescription>
-            Falta rodar <code>supabase/caixa-reconhecimento.sql</code> no Supabase.
+            {/* Falta aplicar supabase/caixa-reconhecimento.sql. */}
+            O reconhecimento das despesas de caixa ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

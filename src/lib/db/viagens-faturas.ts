@@ -242,7 +242,8 @@ export async function registrarFatura(
     await apagarArquivo()
     if (erroFatura?.code === "23505") return { erro: "Esta fatura desta agência já foi lançada." }
     if (erroFatura && esquemaAusente(erroFatura)) {
-      return { erro: "Faturas ainda não configuradas — rode supabase/viagens-faturas.sql." }
+      // Falta aplicar supabase/viagens-faturas.sql.
+      return { erro: "As faturas de viagens ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível registrar a fatura: ${erroFatura?.message}` }
   }

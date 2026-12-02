@@ -58,7 +58,8 @@ export async function registrarAssinaturaPush(
     { onConflict: "endpoint" }
   )
   if (error) {
-    if (esquemaAusente(error)) return { erro: "Falta rodar o SQL supabase/push-assinaturas.sql." }
+    // Falta aplicar supabase/push-assinaturas.sql.
+    if (esquemaAusente(error)) return { erro: "As notificações no aparelho ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
     return { erro: error.message }
   }
   return {}

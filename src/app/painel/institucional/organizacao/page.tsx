@@ -122,8 +122,8 @@ export default async function OrganizacaoPage() {
           {!regras.disponivel ? (
             <Alert variant="warning">
               <AlertDescription>
-                Esta regra usa uma coluna nova — rode{" "}
-                <code>supabase/empresa-filiacao-exige-fonte.sql</code> no Supabase. Até lá,
+                {/* Falta rodar supabase/empresa-filiacao-exige-fonte.sql. */}
+                Esta regra ainda não está ativada nesta instalação (avise o suporte do Confluir). Até lá,
                 vale o funcionamento de sempre: todo recebimento entra por uma fonte pagadora.
               </AlertDescription>
             </Alert>
@@ -160,8 +160,8 @@ export default async function OrganizacaoPage() {
         {!disponivel ? (
           <Alert variant="warning">
             <AlertDescription>
-              O campo de telefones das sedes usa uma coluna nova — rode{" "}
-              <code>supabase/organizacao-diretoria.sql</code> no Supabase.
+              {/* Falta rodar supabase/organizacao-diretoria.sql. */}
+              O campo de telefones das sedes ainda não está ativado nesta instalação. Avise o suporte do Confluir.
             </AlertDescription>
           </Alert>
         ) : (

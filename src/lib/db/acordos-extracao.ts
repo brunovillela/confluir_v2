@@ -21,8 +21,9 @@ import { tenantAtual } from "@/lib/tenant"
  * Ver supabase/acordos-texto-clausulas.sql.
  */
 
+// SQL: supabase/acordos-texto-clausulas.sql.
 export const AVISO_SQL_TEXTO =
-  "A extração de cláusulas usa colunas novas — rode supabase/acordos-texto-clausulas.sql no Supabase."
+  "A extração de cláusulas ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

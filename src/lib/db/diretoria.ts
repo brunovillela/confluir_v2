@@ -18,11 +18,13 @@ import { createAdminClient } from "@/lib/supabase/admin"
  * integrado ao painel, são identificados por nome + cargo.
  */
 
+// SQL: supabase/organizacao-diretoria.sql.
 const AVISO_SQL =
-  "Diretoria ainda não configurada — rode supabase/organizacao-diretoria.sql no Supabase."
+  "A diretoria ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
+// SQL: supabase/diretoria-liberacoes-lote.sql.
 const AVISO_SQL_LOTE =
-  "Liberações em lote e instâncias no mandato ainda não configuradas — rode supabase/diretoria-liberacoes-lote.sql no Supabase."
+  "As liberações em lote e as instâncias no mandato ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 function hojeISO(): string {
   return new Date().toISOString().slice(0, 10)
@@ -542,7 +544,8 @@ export async function atualizarIntegrante(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (esquemaAusente(error) && dados.situacao) {
-      return { erro: "A situação do membro usa colunas novas — rode supabase/diretoria-situacao.sql no Supabase." }
+      // SQL: supabase/diretoria-situacao.sql.
+      return { erro: "A situação do membro ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao salvar integrante: ${error.message}` }
   }

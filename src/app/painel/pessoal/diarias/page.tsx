@@ -116,8 +116,8 @@ export default async function DiariasPage({
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            As solicitações de diária ainda não estão configuradas no banco — rode <code>supabase/diarias.sql</code> no SQL
-            Editor do Supabase.
+            {/* Falta aplicar supabase/diarias.sql. */}
+            As solicitações de diária ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

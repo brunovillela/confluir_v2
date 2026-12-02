@@ -162,8 +162,8 @@ export default async function MandatoPage({
         {!mandato.integrantesDisponiveis && (
           <Alert variant="warning">
             <AlertDescription>
-              A tabela de integrantes ainda não existe — rode{" "}
-              <code>supabase/organizacao-diretoria.sql</code> no Supabase.
+              {/* Falta rodar supabase/organizacao-diretoria.sql. */}
+              Os integrantes da diretoria ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
             </AlertDescription>
           </Alert>
         )}
@@ -173,8 +173,8 @@ export default async function MandatoPage({
             {!mandato.gruposDisponiveis && (
               <Alert variant="warning">
                 <AlertDescription>
-                  Grupos e o cruzamento por CPF usam colunas novas — rode{" "}
-                  <code>supabase/diretoria-grupos.sql</code> no Supabase.
+                  {/* Falta rodar supabase/diretoria-grupos.sql. */}
+                  Os grupos e o cruzamento por CPF ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
                 </AlertDescription>
               </Alert>
             )}

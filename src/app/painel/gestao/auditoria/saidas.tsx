@@ -61,7 +61,8 @@ export async function AuditoriaExportacoes({ params }: { params: Params }) {
     <>
       {!disponivel && (
         <Alert variant="warning">
-          <AlertDescription>O livro de exportações ainda não está no banco (falta aplicar a migração).</AlertDescription>
+          {/* Falta aplicar a migração do livro de exportações. */}
+          <AlertDescription>O livro de exportações ainda não está ativado nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       )}
 
@@ -164,7 +165,8 @@ export async function AuditoriaApi({ params }: { params: Params }) {
     <>
       {!disponivel && (
         <Alert variant="warning">
-          <AlertDescription>O log da API ainda não está no banco (falta aplicar a migração).</AlertDescription>
+          {/* Falta aplicar a migração do log da API. */}
+          <AlertDescription>O registro de uso da API ainda não está ativado nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       )}
 

@@ -184,7 +184,8 @@ export async function salvarContaBancaria(id: string | null, d: DadosConta): Pro
     ? await admin.from("financeiro_contas_bancarias").update(linha).eq("id", id).eq("emp_proprietaria_id", emp).select("id").single()
     : await admin.from("financeiro_contas_bancarias").insert(linha).select("id").single()
   if (r.error) {
-    if (esquemaAusente(r.error)) return { erro: "Falta rodar o SQL supabase/financeiro-remessas.sql." }
+    // Falta aplicar supabase/financeiro-remessas.sql.
+    if (esquemaAusente(r.error)) return { erro: "As contas bancárias para remessas ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
     return { erro: `Não foi possível salvar: ${r.error.message}` }
   }
   return { id: String(r.data.id) }

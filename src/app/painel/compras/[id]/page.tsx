@@ -658,7 +658,7 @@ export default async function ProcessoCompraPage({
               <span className="whitespace-pre-wrap">
                 {processo.produto ?? (
                   <span className="text-muted-foreground">
-                    (migração parcial — sem descrição)
+                    (veio do sistema anterior sem descrição)
                   </span>
                 )}
               </span>
@@ -931,8 +931,8 @@ export default async function ProcessoCompraPage({
           {processo.fornecimentos === null && (
             <Alert variant="warning">
               <AlertDescription>
-                Rode <code>supabase/compras.sql</code> para habilitar os
-                desdobramentos de fornecimento.
+                {/* Falta supabase/compras.sql. */}
+                Os desdobramentos de fornecimento ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
               </AlertDescription>
             </Alert>
           )}

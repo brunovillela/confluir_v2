@@ -60,7 +60,8 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
 
       {!disponivel ? (
         <Alert>
-          <AlertDescription>Falta rodar o SQL supabase/api-webhooks.sql.</AlertDescription>
+          {/* Falta rodar supabase/api-webhooks.sql. */}
+          <AlertDescription>A integração por API e webhooks ainda não está ativada nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       ) : (
         <>

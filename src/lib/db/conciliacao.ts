@@ -205,7 +205,8 @@ export async function importarExtrato(p: {
     .select("id")
     .single()
   if (error || !extrato) {
-    if (error && esquemaAusente(error)) return { erro: "Falta rodar o SQL supabase/banco-conciliacao.sql." }
+    // SQL: supabase/banco-conciliacao.sql.
+    if (error && esquemaAusente(error)) return { erro: "A conciliação bancária ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     return { erro: `Não foi possível registrar o extrato: ${error?.message ?? "?"}` }
   }
   const extratoId = String(extrato.id)

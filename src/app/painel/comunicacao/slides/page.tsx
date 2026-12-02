@@ -60,9 +60,8 @@ export default async function SlidesTvPage({
       {!ativo && (
         <Alert variant="destructive">
           <AlertDescription>
-            O schema desta área ainda não foi criado — rode{" "}
-            <code>supabase/comunicacao-slides-tv.sql</code> no SQL Editor do
-            Supabase para ativar.
+            {/* Falta rodar supabase/comunicacao-slides-tv.sql. */}
+            Esta área ainda não está ativada nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

@@ -76,7 +76,8 @@ export function RegistrarLiberacoes({
         <LiberacoesEmLote mandatoId={mandatoId} integrantes={integrantes} oficios={oficios} empresas={empresas} />
       ) : (
         <p className="text-warning-fg text-sm">
-          Para lançar várias liberações, rode <code>supabase/diretoria-liberacoes-lote.sql</code> no Supabase.
+          {/* Falta rodar supabase/diretoria-liberacoes-lote.sql. */}
+          O lançamento de várias liberações ainda não está ativado nesta instalação. Avise o suporte do Confluir.
         </p>
       )}
     </div>

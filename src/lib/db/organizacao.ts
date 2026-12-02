@@ -161,7 +161,8 @@ export async function atualizarOrganizacao(
   if (error) {
     if (esquemaAusente(error)) {
       return {
-        erro: "Rode supabase/organizacao-contato.sql para habilitar os campos de site e contato.",
+        // Falta aplicar supabase/organizacao-contato.sql.
+        erro: "Os campos de site e contato ainda não estão ativados nesta instalação. Avise o suporte do Confluir.",
       }
     }
     return { erro: `Falha ao salvar organização: ${error.message}` }
@@ -200,7 +201,8 @@ export async function salvarRegrasFiliacao(regras: {
     .eq("id", await tenantAtual())
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/empresa-filiacao-exige-fonte.sql para habilitar esta regra." }
+      // Falta aplicar supabase/empresa-filiacao-exige-fonte.sql.
+      return { erro: "Esta regra ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao salvar a regra: ${error.message}` }
   }
@@ -245,7 +247,8 @@ export async function salvarConfigSaudeCadastros(
     .eq("id", await tenantAtual())
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/empresa-filiacao-saude-config.sql para habilitar a configuração." }
+      // Falta aplicar supabase/empresa-filiacao-saude-config.sql.
+      return { erro: "Esta configuração ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao salvar a configuração: ${error.message}` }
   }

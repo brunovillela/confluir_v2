@@ -7,6 +7,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { carregarBasePonto, indicadoresDe } from "@/lib/db/ponto-analise"
 import { lerEspelhosDaRemessa } from "@/lib/db/ponto-marcacoes"
 import { gerarResenha } from "@/lib/db/ponto-resenha"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 /** Gera (ou refaz) a resenha da IA de uma remessa, de um ano ou de um departamento no ano. */
 export async function gerarResenhaPontoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
@@ -45,7 +46,8 @@ export async function lerEspelhosPontoAction(
   await requirePermissao("pessoal_gestao")
   if (!remessaId) return { erro: "Remessa inválida." }
   const r = await lerEspelhosDaRemessa(remessaId)
-  if (r.indisponivel) return { erro: "Rode supabase/ponto-analise.sql no SQL Editor para ler os espelhos." }
+  // Falta aplicar supabase/ponto-analise.sql.
+  if (r.indisponivel) return { erro: avisoIndisponivel("A leitura dos espelhos de ponto") }
   revalidatePath(`/painel/pessoal/ponto/${remessaId}`)
   return r
 }

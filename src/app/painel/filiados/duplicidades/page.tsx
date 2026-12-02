@@ -81,7 +81,8 @@ export default async function DuplicidadesPage({
       {!dados.disponivel && (
         <Alert>
           <AlertDescription>
-            A mesclagem ainda não está configurada — rode <code>supabase/filiacao-duplicidades.sql</code>.
+            {/* Falta aplicar supabase/filiacao-duplicidades.sql. */}
+            A mesclagem de cadastros ainda não está ativada nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

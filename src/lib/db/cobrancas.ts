@@ -128,7 +128,8 @@ export async function salvarConfigCobranca(c: { valorMensal: number | null; diaV
     { emp_proprietaria_id: await tenantAtual(), valor_mensal: c.valorMensal, dia_vencimento: c.diaVencimento, gerar_automatico: c.gerarAutomatico, mensagem: c.mensagem, updated_at: new Date().toISOString() },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: esquemaAusente(error) ? "Falta rodar o SQL supabase/filiacao-cobrancas.sql." : error.message }
+  // SQL: supabase/filiacao-cobrancas.sql.
+  if (error) return { erro: esquemaAusente(error) ? "A cobrança Pix ainda não está ativada nesta instalação. Avise o suporte do Confluir." : error.message }
   return {}
 }
 
@@ -173,7 +174,8 @@ export async function gerarCobrancas(competencia: string, amb: Ambiente = {}): P
   const vazio = { geradas: 0, semValor: 0, jaExistiam: 0, avisadas: 0, soNoSino: 0 }
   if (!/^\d{4}-\d{2}$/.test(competencia)) return { ...vazio, erro: "Competência inválida (AAAA-MM)." }
   const config = await obterConfigCobranca({ client, tenantId })
-  if (!config.disponivel) return { ...vazio, erro: "Falta rodar o SQL supabase/filiacao-cobrancas.sql." }
+  // SQL: supabase/filiacao-cobrancas.sql.
+  if (!config.disponivel) return { ...vazio, erro: "A cobrança Pix ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
   const recebedor = await recebedorPix({ client, tenantId })
   if ("erro" in recebedor) return { ...vazio, erro: recebedor.erro }
 
@@ -198,7 +200,8 @@ export async function gerarCobrancas(competencia: string, amb: Ambiente = {}): P
     )
   } catch (e) {
     const error = e as { code?: string; message: string }
-    return { ...vazio, erro: error.code === "42703" ? "Falta rodar o SQL supabase/filiacao-cobrancas.sql (coluna contribuicao_valor)." : error.message }
+    // SQL: supabase/filiacao-cobrancas.sql (coluna contribuicao_valor).
+    return { ...vazio, erro: error.code === "42703" ? "A cobrança Pix ainda não está ativada nesta instalação. Avise o suporte do Confluir." : error.message }
   }
   if (lista.length === 0) return vazio
 

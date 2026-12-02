@@ -57,7 +57,8 @@ export function TesteEntregaCard({ rodadaId, teste }: { rodadaId: string; teste:
   if (!teste.disponivel) {
     return (
       <Alert variant="warning">
-        <AlertDescription>Teste de entrega: falta aplicar a migração da fase 3.</AlertDescription>
+        {/* Falta aplicar a migração da fase 3 (teste de entrega). */}
+        <AlertDescription>O teste de entrega ainda não está ativado nesta instalação. Avise o suporte do Confluir.</AlertDescription>
       </Alert>
     )
   }

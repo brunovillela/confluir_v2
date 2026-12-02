@@ -297,7 +297,8 @@ export async function detalheRemessa(
         linhas: [] as LancamentoBruto[],
         erro:
           e instanceof Error && e.message.includes("timeout")
-            ? "A consulta dos lançamentos excedeu o tempo limite do banco — rode supabase/indices-filiacao.sql no SQL Editor do Supabase para criar o índice de remessas e recarregue."
+            // Timeout: provavelmente falta o índice de remessas de supabase/indices-filiacao.sql.
+            ? "A consulta dos lançamentos demorou demais e foi interrompida. Recarregue a página; se continuar, avise o suporte do Confluir."
             : e instanceof Error
               ? e.message
               : "Falha ao carregar os lançamentos.",

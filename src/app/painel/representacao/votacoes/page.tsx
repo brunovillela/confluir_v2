@@ -114,8 +114,8 @@ export default async function VotacoesPage({ searchParams }: { searchParams: Pro
       {!resumo.esquemaPronto && (
         <Alert variant="warning">
           <AlertDescription>
-            Votações ainda não configuradas por completo — rode <code>supabase/assembleias.sql</code> no SQL Editor do
-            Supabase.
+            {/* Falta rodar supabase/assembleias.sql. */}
+            As votações ainda não estão totalmente ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

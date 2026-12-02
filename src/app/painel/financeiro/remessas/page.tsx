@@ -86,7 +86,8 @@ export default async function RemessasPage({
 
       {!disponivel ? (
         <Alert>
-          <AlertDescription>Falta rodar o SQL supabase/financeiro-remessas.sql para ligar as remessas.</AlertDescription>
+          {/* Falta supabase/financeiro-remessas.sql. */}
+          <AlertDescription>As remessas ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       ) : contasAtivas.length === 0 ? (
         <Alert>

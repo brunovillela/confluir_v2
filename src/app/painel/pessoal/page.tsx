@@ -339,7 +339,8 @@ export default async function PessoalPage() {
           : plural(r.diariasAguardando, "remessa a avaliar", "remessas a avaliar"),
       descricao:
         r.diariasAguardando === null
-          ? "Rode supabase/diarias.sql para ativar"
+          ? // Falta aplicar supabase/diarias.sql.
+            "Ainda não ativado nesta instalação"
           : (r.diariasNoHistorico ?? 0) > 0
             ? `Solicitações pagas por ordem direta · ${r.diariasNoHistorico!.toLocaleString("pt-BR")} no histórico`
             : "Solicitações pagas por ordem direta",
@@ -355,7 +356,8 @@ export default async function PessoalPage() {
           : plural(r.reembolsosAguardando, "aguardando", "aguardando"),
       descricao:
         r.reembolsosAguardando === null
-          ? "Rode supabase/reembolsos-act.sql para ativar"
+          ? // Falta aplicar supabase/reembolsos-act.sql.
+            "Ainda não ativado nesta instalação"
           : "Benefícios do acordo pagos no contracheque",
       icone: ReceiptText,
     },
@@ -386,7 +388,8 @@ export default async function PessoalPage() {
       titulo: "Faltas justificadas",
       indicador:
         r.faltasAguardando === null
-          ? "Rode supabase/faltas-justificadas.sql para ativar"
+          ? // Falta aplicar supabase/faltas-justificadas.sql.
+            "Ainda não ativado nesta instalação"
           : r.faltasAguardando > 0
             ? plural(r.faltasAguardando, "pedido aguardando", "pedidos aguardando")
             : "Nenhum pedido aguardando",
@@ -436,7 +439,8 @@ export default async function PessoalPage() {
       descricao:
         sst && sst.ativo
           ? "Atividades, perigos, riscos, matriz de treinamento e revalidação"
-          : "Rode supabase/pessoal-atribuicoes-sst.sql para ativar",
+          : // Falta aplicar supabase/pessoal-atribuicoes-sst.sql.
+            "Ainda não ativado nesta instalação",
       icone: ShieldAlert,
     },
     {

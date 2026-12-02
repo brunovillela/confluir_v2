@@ -455,7 +455,8 @@ export async function salvarFichaDiretor(
     { onConflict: "integrante_id" }
   )
   if (error) {
-    if (esquemaAusente(error)) return { erro: "Ficha ainda não configurada — rode supabase/diretoria-ficha.sql." }
+    // SQL: supabase/diretoria-ficha.sql.
+    if (esquemaAusente(error)) return { erro: "A ficha do diretor ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     return { erro: `Falha ao salvar a ficha: ${error.message}` }
   }
   return { filiacaoAtualizada: filiacao ? mudancas : undefined }

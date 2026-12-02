@@ -160,7 +160,8 @@ export async function atualizarCadastroFiliado(
   revalidatePath("/painel/filiados/lista")
   if (semFormaRecebimento) {
     return {
-      erro: "O cadastro foi salvo, mas a forma de recebimento não: falta rodar supabase/filiacao-forma-recebimento.sql.",
+      // Falta aplicar supabase/filiacao-forma-recebimento.sql.
+      erro: "O cadastro foi salvo, mas a forma de recebimento não: ela ainda não está ativada nesta instalação. Avise o suporte do Confluir.",
     }
   }
   redirect(`/painel/filiados/${id}?salvo=1`)

@@ -71,7 +71,8 @@ export async function salvarRegras(
     .from("auditoria_regras")
     .upsert(linhas, { onConflict: "emp_proprietaria_id,origem,codigo" })
   if (error) {
-    if (esquemaAusente(error)) return { erro: "Rode supabase/ordens-regras.sql antes de configurar." }
+    // SQL: supabase/ordens-regras.sql.
+    if (esquemaAusente(error)) return { erro: "As regras de auditoria das ordens ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
     return { erro: `Não foi possível salvar: ${error.message}` }
   }
   return {}

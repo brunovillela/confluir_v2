@@ -72,8 +72,8 @@ export default async function LiberacoesDoMandatoPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            As liberações usam tabelas novas — rode{" "}
-            <code>supabase/diretoria-liberacoes-instancias.sql</code> no Supabase.
+            {/* Falta rodar supabase/diretoria-liberacoes-instancias.sql. */}
+            As liberações ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

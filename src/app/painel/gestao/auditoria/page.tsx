@@ -71,8 +71,8 @@ export default async function AuditoriaPage({
       {!disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            A trilha ainda não está instalada no banco. Rode <code>supabase/auditoria.sql</code> no
-            SQL Editor do Supabase.
+            {/* Falta rodar supabase/auditoria.sql. */}
+            A trilha de auditoria ainda não está ativada nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

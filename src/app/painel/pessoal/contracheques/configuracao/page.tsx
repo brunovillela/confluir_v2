@@ -79,8 +79,9 @@ export default async function ConfiguracaoContrachequesPage({ searchParams }: { 
       {!config.disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Rode <code>supabase/pessoal-contracheques-ordens.sql</code> no Supabase para ativar a
-            geração de ordens a partir dos contracheques.
+            {/* Falta aplicar supabase/pessoal-contracheques-ordens.sql. */}
+            A geração de ordens a partir dos contracheques ainda não está ativada nesta instalação.
+            Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}
@@ -120,7 +121,8 @@ export default async function ConfiguracaoContrachequesPage({ searchParams }: { 
         <CardContent className="grid gap-4">
           {!he.disponivel ? (
             <Alert variant="warning">
-              <AlertDescription>A migração das horas pagas ainda não foi aplicada neste banco.</AlertDescription>
+              {/* Falta aplicar a migração das horas pagas. */}
+              <AlertDescription>As horas pagas pelo contracheque ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.</AlertDescription>
             </Alert>
           ) : (
             <>

@@ -315,7 +315,8 @@ export async function enviarLoteAvisoPrevio(
     .order("id")
     .limit(limite)
   if (error) {
-    return { erro: error.code === "42703" ? "Falta aplicar a migração do teste de entrega." : `Falha ao ler os aptos: ${error.message}` }
+    // Falta a migração das colunas do teste de entrega (erro 42703).
+    return { erro: error.code === "42703" ? "O teste de entrega ainda não está ativado nesta instalação. Avise o suporte do Confluir." : `Falha ao ler os aptos: ${error.message}` }
   }
   const aptos = (data ?? []) as { id: string; cpf: string | null; nome_completo: string | null; email_corporativo: string | null }[]
 

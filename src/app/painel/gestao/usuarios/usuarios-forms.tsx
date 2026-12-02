@@ -78,7 +78,8 @@ export function PerfisUsuarioForm({
       {perfis.length === 0 ? (
         <Alert variant="warning">
           <AlertDescription>
-            Nenhum perfil cadastrado. Rode o script dos perfis e crie-os em{" "}
+            {/* Os perfis de fábrica vêm de supabase/perfis-acesso.sql. */}
+            Nenhum perfil cadastrado. Crie-os em{" "}
             <strong>Perfis de acesso</strong>.
           </AlertDescription>
         </Alert>
@@ -175,9 +176,10 @@ export function OnboardingLote({
         <Alert variant="warning">
           <MailWarning />
           <AlertDescription>
-            O e-mail (BREVO) ainda não está configurado. O disparo fica
-            bloqueado até configurar — assim ninguém recebe conta sem o convite
-            chegar.
+            {/* Faltam BREVO_API_KEY + EMAIL_REMETENTE. */}
+            O envio de e-mail ainda não está configurado nesta instalação (avise
+            o suporte do Confluir). O disparo fica bloqueado até lá — assim
+            ninguém recebe conta sem o convite chegar.
           </AlertDescription>
         </Alert>
       )}

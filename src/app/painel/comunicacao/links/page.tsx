@@ -68,9 +68,8 @@ export default async function PaginaLinksAdminPage() {
       {!ativo && (
         <Alert variant="destructive">
           <AlertDescription>
-            O schema desta área ainda não foi criado — rode{" "}
-            <code>supabase/comunicacao-pagina-links.sql</code> no SQL Editor do
-            Supabase para ativar.
+            {/* Falta rodar supabase/comunicacao-pagina-links.sql. */}
+            Esta área ainda não está ativada nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

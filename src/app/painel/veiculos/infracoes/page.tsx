@@ -92,7 +92,8 @@ export default async function InfracoesPage() {
           titulo="Configurar a cópia do aviso"
           descricao={
             !copia.disponivel
-              ? "Rode supabase/veiculos-infracoes-aviso.sql no Supabase para ativar"
+              ? // Falta rodar supabase/veiculos-infracoes-aviso.sql.
+                "Ainda não ativada nesta instalação"
               : copia.emails.length
                 ? `Cópia para ${copia.emails.join(", ")}`
                 : "Sem cópia: só o infrator recebe o aviso"
@@ -102,9 +103,10 @@ export default async function InfracoesPage() {
             <CopiaAvisoForm emails={copia.emails} />
           ) : (
             <p className="text-muted-foreground text-sm">
-              A cópia do aviso fica disponível depois de rodar{" "}
-              <code>supabase/veiculos-infracoes-aviso.sql</code>. Até lá, o
-              infrator continua recebendo o aviso normalmente.
+              {/* Falta rodar supabase/veiculos-infracoes-aviso.sql. */}
+              A cópia do aviso ainda não está ativada nesta instalação (avise o
+              suporte do Confluir). Até lá, o infrator continua recebendo o aviso
+              normalmente.
             </p>
           )}
         </GrupoColapsavel>

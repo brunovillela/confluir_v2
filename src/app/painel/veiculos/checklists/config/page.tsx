@@ -49,9 +49,8 @@ export default async function ConfigChecklistPage() {
       {!ativo ? (
         <Alert variant="destructive">
           <AlertDescription>
-            As tabelas do checklist ainda não existem no banco. Rode
-            <code className="mx-1">supabase/veiculos-checklist.sql</code>
-            no SQL Editor do Supabase.
+            {/* Falta rodar supabase/veiculos-checklist.sql. */}
+            O checklist ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       ) : (

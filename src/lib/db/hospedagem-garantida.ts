@@ -87,8 +87,9 @@ function faltaTabela(e: { code?: string } | null): boolean {
   return e?.code === "PGRST205" || e?.code === "42P01" || e?.code === "42703"
 }
 
+// Falta aplicar supabase/hospedagem-demanda-garantida.sql.
 const AVISO_SQL =
-  "A demanda garantida ainda não está instalada no banco — rode supabase/hospedagem-demanda-garantida.sql."
+  "A demanda garantida ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATA = /^\d{4}-\d{2}-\d{2}$/

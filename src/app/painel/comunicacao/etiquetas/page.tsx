@@ -145,9 +145,8 @@ export default async function EtiquetasPage({
       {!emissoes.ativo && (
         <Alert variant="warning">
           <AlertDescription>
-            As emissões ainda não ficam registradas — rode{" "}
-            <code>supabase/comunicacao-etiquetas.sql</code> no SQL Editor do
-            Supabase.
+            {/* Falta rodar supabase/comunicacao-etiquetas.sql. */}
+            As emissões ainda não ficam registradas: o registro não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

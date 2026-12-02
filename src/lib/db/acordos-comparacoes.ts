@@ -22,8 +22,9 @@ import { tenantAtual } from "@/lib/tenant"
  * entidade corrige. Ver supabase/acordos-comparacoes.sql.
  */
 
+// SQL: supabase/acordos-comparacoes.sql.
 export const AVISO_SQL_COMPARACOES =
-  "O comparador usa tabelas novas — rode supabase/acordos-comparacoes.sql no Supabase."
+  "O comparador de acordos ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 export type Avaliacao = "favoravel" | "desfavoravel" | "neutra"
 const AVALIACOES: Avaliacao[] = ["favoravel", "desfavoravel", "neutra"]

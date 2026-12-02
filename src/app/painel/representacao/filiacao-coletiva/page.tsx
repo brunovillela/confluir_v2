@@ -89,9 +89,8 @@ export default async function FiliacaoColetivaPage({
       {!ativo && (
         <Alert variant="destructive">
           <AlertDescription>
-            O schema desta área ainda não foi criado — rode{" "}
-            <code>supabase/filiacao-coletiva.sql</code> no SQL Editor do
-            Supabase para ativar.
+            {/* Falta rodar supabase/filiacao-coletiva.sql. */}
+            Esta área ainda não está ativada nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

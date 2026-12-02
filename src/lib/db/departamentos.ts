@@ -321,7 +321,8 @@ export async function tornarLegado(id: string): Promise<{ erro?: string }> {
   if (error) {
     return {
       erro: esquemaAusente(error)
-        ? "Rode supabase/departamentos-ajustes.sql no Supabase para tornar departamentos legados."
+        // SQL: supabase/departamentos-ajustes.sql.
+        ? "A opção de tornar departamentos legados ainda não está ativada nesta instalação. Avise o suporte do Confluir."
         : `Não foi possível tornar legado: ${error.message}`,
     }
   }

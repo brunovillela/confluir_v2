@@ -25,8 +25,9 @@ export type ContatoEmergencia = {
 export type PessoaFiliada = { cpf: string | null; filiadoId: string }
 
 const TABELA = "filiacao_contatos_emergencia"
+// SQL: supabase/filiacao-contatos-emergencia.sql.
 export const AVISO_SQL_EMERGENCIA =
-  "Contatos de emergência indisponíveis — rode supabase/filiacao-contatos-emergencia.sql no Supabase."
+  "Os contatos de emergência ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 const digitos = (v: string | null | undefined) => (v ?? "").replace(/\D/g, "")
 

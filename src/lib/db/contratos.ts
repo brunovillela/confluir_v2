@@ -800,7 +800,8 @@ export async function criarContrato(
     .single()
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/contratos.sql antes de cadastrar contratos." }
+      // SQL: supabase/contratos.sql.
+      return { erro: "O cadastro de contratos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao cadastrar o contrato: ${error.message}` }
   }
@@ -819,7 +820,8 @@ export async function atualizarContrato(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/contratos.sql para habilitar o valor do contrato." }
+      // SQL: supabase/contratos.sql.
+      return { erro: "O valor do contrato ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao salvar o contrato: ${error.message}` }
   }
@@ -890,7 +892,8 @@ export async function gerarOrdensContrato(
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) {
-      return { erro: "Rode supabase/contratos.sql antes de gerar ordens." }
+      // SQL: supabase/contratos.sql.
+      return { erro: "A geração de ordens pelos contratos ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao carregar o contrato: ${error.message}` }
   }
@@ -945,7 +948,8 @@ export async function gerarOrdensContrato(
     .or(`tipo.is.null,tipo.neq.${TIPO_ORDEM_RPA}`)
   if (erroExist) {
     if (esquemaAusente(erroExist)) {
-      return { erro: "Rode supabase/contratos-ordens.sql antes de gerar ordens." }
+      // SQL: supabase/contratos-ordens.sql.
+      return { erro: "A geração de ordens pelos contratos ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao checar ordens existentes: ${erroExist.message}` }
   }
@@ -1067,7 +1071,8 @@ export async function gerarOrdensContrato(
     if (caminhosBoletos.length) await admin.storage.from("compras").remove(caminhosBoletos)
     if (erroIns.apontamentos) return { apontamentos: erroIns.apontamentos }
     if (esquemaAusente(erroIns)) {
-      return { erro: "Rode supabase/contratos-ordens.sql antes de gerar ordens." }
+      // SQL: supabase/contratos-ordens.sql.
+      return { erro: "A geração de ordens pelos contratos ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Falha ao gerar as ordens: ${erroIns.message}` }
   }
@@ -1294,7 +1299,8 @@ export async function criarCategoriaContrato(
   if (error) {
     if (esquemaAusente(error)) {
       return {
-        erro: "Rode supabase/contratos-categorias.sql antes de criar categorias.",
+        // SQL: supabase/contratos-categorias.sql.
+        erro: "As categorias de contrato ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.",
       }
     }
     return { erro: `Falha ao criar a categoria: ${error.message}` }

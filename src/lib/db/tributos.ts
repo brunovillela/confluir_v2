@@ -31,7 +31,8 @@ import {
  *   nasce "A pagar", com a dispensa registrada; fora disso, alçada.
  */
 
-export const AVISO_SQL_TRIBUTOS = "Tributos indisponíveis — falta aplicar a migração 20261020003556_tributos."
+// Falta aplicar a migração 20261020003556_tributos.
+export const AVISO_SQL_TRIBUTOS = "Os tributos ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
 
 /** Até onde se prevê: guias com vencimento nos próximos 40 dias. */
 const DIAS_PREVISAO = 40

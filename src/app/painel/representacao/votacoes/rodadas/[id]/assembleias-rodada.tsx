@@ -111,8 +111,8 @@ export function AssembleiasDaRodada({
         {!esquemaPronto && (
           <Alert variant="warning">
             <AlertDescription>
-              Rode <code>supabase/assembleias.sql</code> no SQL Editor do
-              Supabase para habilitar o vínculo assembleia→rodada.
+              {/* Falta rodar supabase/assembleias.sql. */}
+              O vínculo assembleia→rodada ainda não está ativado nesta instalação. Avise o suporte do Confluir.
             </AlertDescription>
           </Alert>
         )}

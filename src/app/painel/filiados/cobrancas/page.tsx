@@ -59,7 +59,8 @@ export default async function CobrancasPage({ searchParams }: { searchParams: Pr
 
       {!config.disponivel ? (
         <Alert>
-          <AlertDescription>Falta rodar o SQL supabase/filiacao-cobrancas.sql.</AlertDescription>
+          {/* Falta aplicar supabase/filiacao-cobrancas.sql. */}
+          <AlertDescription>A cobrança da filiação ainda não está ativada nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       ) : (
         <>

@@ -73,8 +73,8 @@ export default async function TiposDiariaPage({
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            A tabela de tipos ainda não está preparada — rode{" "}
-            <code>supabase/diarias.sql</code> no SQL Editor do Supabase.
+            {/* Falta aplicar supabase/diarias.sql. */}
+            Os tipos de diária ainda não estão ativados nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

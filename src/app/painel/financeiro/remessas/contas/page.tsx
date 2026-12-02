@@ -46,7 +46,8 @@ export default async function ContasBancariasPage({ searchParams }: { searchPara
       )}
       {!disponivel && (
         <Alert>
-          <AlertDescription>Falta rodar o SQL supabase/financeiro-remessas.sql.</AlertDescription>
+          {/* Falta supabase/financeiro-remessas.sql. */}
+          <AlertDescription>As remessas ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.</AlertDescription>
         </Alert>
       )}
 

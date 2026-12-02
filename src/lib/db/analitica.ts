@@ -32,7 +32,8 @@ export type Atualizacao = { fato: string; atualizadoEm: string; duracaoMs: numbe
 
 export type Serie<T> = { disponivel: boolean; linhas: T[] }
 
-const AVISO_SQL = "Camada analítica ainda não configurada — rode supabase/analitica.sql."
+// SQL: supabase/analitica.sql.
+const AVISO_SQL = "A camada analítica ainda não está ativada nesta instalação. Avise o suporte do Confluir."
 
 function num(v: unknown): number {
   const n = typeof v === "string" ? Number(v) : Number(v ?? 0)

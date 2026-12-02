@@ -37,8 +37,9 @@ import { createAdminClient } from "@/lib/supabase/admin"
  * não roda, as funções de Tarefa degradam com `disponivel: false`.
  */
 
+// Falta aplicar supabase/nucleo-ferramentas.sql.
 const AVISO_SQL =
-  "Núcleo ainda não configurado — rode supabase/nucleo-ferramentas.sql no Supabase."
+  "As ferramentas do Núcleo ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 function numero(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null

@@ -31,8 +31,9 @@ import { tenantAtual } from "@/lib/tenant"
  * garantida, o "Reserva confirmada"). SQL: supabase/hospedagem-cupom-emergencial.sql.
  */
 
+// Falta aplicar supabase/hospedagem-cupom-emergencial.sql.
 export const AVISO_SQL_EMERGENCIAL =
-  "Rode supabase/hospedagem-cupom-emergencial.sql no Supabase para liberar o cupom emergencial."
+  "O cupom emergencial ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 
 export type FiliadoEmergencial = {
   /** Só o primeiro nome e a inicial do último — o hotel não precisa de mais. */

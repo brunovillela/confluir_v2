@@ -28,8 +28,8 @@ export default async function PatrimonioPage() {
       {!resumo.disponivel && (
         <Alert variant="warning">
           <AlertDescription>
-            Patrimônio ainda não configurado — rode{" "}
-            <code>supabase/patrimonio.sql</code> no SQL Editor do Supabase.
+            {/* Falta supabase/patrimonio.sql. */}
+            O patrimônio ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

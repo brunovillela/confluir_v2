@@ -272,7 +272,8 @@ export async function salvarParte(p: {
   const mensagem = habilitada ? null : p.mensagem?.trim().slice(0, 600) || null
 
   const atual = await lerConfigPortal()
-  if (!atual.disponivel) return { erro: "O banco ainda não tem a tabela da Área do associado (portal_partes): falta aplicar a migração." }
+  // Falta a migração da tabela portal_partes.
+  if (!atual.disponivel) return { erro: "A Área do associado ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
   // Leitura que falhou devolve o padrão: gravar por cima religaria, sem aviso,
   // uma parte desligada, e as regras abaixo seriam conferidas contra o padrão.
   if (!atual.lida) {
@@ -315,7 +316,8 @@ export async function salvarParte(p: {
     { onConflict: "emp_proprietaria_id,parte" }
   )
   if (error) {
-    return { erro: esquemaAusente(error) ? "O banco ainda não tem a tabela da Área do associado (portal_partes): falta aplicar a migração." : error.message }
+    // Falta a migração da tabela portal_partes.
+    return { erro: esquemaAusente(error) ? "A Área do associado ainda não está ativada nesta instalação. Avise o suporte do Confluir." : error.message }
   }
   return {}
 }

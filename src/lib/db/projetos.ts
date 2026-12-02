@@ -1195,7 +1195,8 @@ export async function transferirDespesa(params: {
       .eq("emp_proprietaria_id", emp)
       .eq("id", itemId)
       .maybeSingle()
-    if (erroC && esquemaAusente(erroC)) return { erro: "Os custeios ainda não têm projeto: falta aplicar a migração 20261126023552." }
+    // Falta aplicar a migração 20261126023552.
+    if (erroC && esquemaAusente(erroC)) return { erro: "O vínculo de custeios a projetos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     if (!c || c.projeto_id !== origemId) return { erro: "Este custeio não está mais neste projeto — recarregue a página." }
     custeioId = String(c.id)
     descricao = texto(c.codigo) ? `Custeio ${c.codigo}` : "Custeio"
@@ -1213,7 +1214,8 @@ export async function transferirDespesa(params: {
       .eq("emp_proprietaria_id", emp)
       .eq("id", itemId)
       .maybeSingle()
-    if (erroV && esquemaAusente(erroV)) return { erro: "As viagens ainda não têm projeto: falta aplicar a migração 20261126171742." }
+    // Falta aplicar a migração 20261126171742.
+    if (erroV && esquemaAusente(erroV)) return { erro: "O vínculo de viagens a projetos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     if (!v || v.projeto_id !== origemId) return { erro: "Esta viagem não está mais neste projeto — recarregue a página." }
     viagemId = String(v.id)
     descricao = v.numero != null ? `Viagem nº ${v.numero}` : "Viagem"
@@ -1341,7 +1343,8 @@ export async function vincularCusteioAoProjeto(custeioId: string, projetoId: str
     admin.from("institucional_custeios").select("id, situacao, projeto_id").eq("emp_proprietaria_id", emp).eq("id", custeioId).maybeSingle(),
     admin.from("projeto").select("id, descricao_sumaria, finalizado").eq("emp_proprietaria_id", emp).eq("id", projetoId).maybeSingle(),
   ])
-  if (error && esquemaAusente(error)) return { erro: "Os custeios ainda não têm projeto: falta aplicar a migração 20261126023552." }
+  // Falta aplicar a migração 20261126023552.
+  if (error && esquemaAusente(error)) return { erro: "O vínculo de custeios a projetos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
   if (!c) return { erro: "Custeio não encontrado." }
   if (!p) return { erro: "Projeto não encontrado." }
   if (p.finalizado === true) return { erro: "O projeto está finalizado: reabra-o para vincular o custeio." }
@@ -1391,7 +1394,8 @@ export async function vincularViagemAoProjeto(viagemId: string, projetoId: strin
     admin.from("viagens_solicitacoes").select("id, projeto_id").eq("emp_proprietaria_id", emp).eq("id", viagemId).maybeSingle(),
     admin.from("projeto").select("id, descricao_sumaria, finalizado").eq("emp_proprietaria_id", emp).eq("id", projetoId).maybeSingle(),
   ])
-  if (error && esquemaAusente(error)) return { erro: "As viagens ainda não têm projeto: falta aplicar a migração 20261126171742." }
+  // Falta aplicar a migração 20261126171742.
+  if (error && esquemaAusente(error)) return { erro: "O vínculo de viagens a projetos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
   if (!v) return { erro: "Viagem não encontrada." }
   if (!p) return { erro: "Projeto não encontrado." }
   if (p.finalizado === true) return { erro: "O projeto está finalizado: reabra-o para vincular a viagem." }
@@ -1422,7 +1426,8 @@ export async function definirProjetoDaDiaria(diariaId: string, projetoId: string
     .eq("emp_proprietaria_id", emp)
     .eq("id", diariaId)
     .maybeSingle()
-  if (error && esquemaAusente(error)) return { erro: "As diárias ainda não têm projeto: falta aplicar a migração 20261126171742." }
+  // Falta aplicar a migração 20261126171742.
+  if (error && esquemaAusente(error)) return { erro: "O vínculo de diárias a projetos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
   if (!d) return { erro: "Diária não encontrada." }
   if ((texto(d.projeto_id) ?? null) === projetoId) return { ok: "Nada mudou." }
   let titulo: string | null = null

@@ -58,8 +58,9 @@ import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
  * (materializarFornecimentoLegado) no primeiro pagamento, nota ou recebimento.
  */
 
+// SQL: supabase/compras.sql.
 const AVISO_SQL =
-  "Compras ainda não configuradas — rode supabase/compras.sql no Supabase."
+  "As compras ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 // ── Situação derivada ──────────────────────────────────────────────────────
 

@@ -19,6 +19,7 @@ import { requirePermissao } from "@/lib/auth"
 import { listarReunioesCipa, resumoCipa, SITUACOES_CIPA } from "@/lib/db/cipa"
 import { formatarData } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 
 export const metadata: Metadata = { title: "CIPA — Confluir" }
 
@@ -85,8 +86,8 @@ export default async function CipaPage({
         <Alert variant="warning">
           <TriangleAlert />
           <AlertDescription>
-            CIPA ainda não configurada — rode{" "}
-            <code>supabase/saude-cipa.sql</code>.
+            {/* Falta aplicar supabase/saude-cipa.sql. */}
+            {avisoIndisponivel("A área da CIPA")}
           </AlertDescription>
         </Alert>
       )}

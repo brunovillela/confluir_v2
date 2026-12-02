@@ -79,7 +79,8 @@ export async function gerarCodigoTelegram(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (["PGRST204", "42703"].includes(error.code ?? "")) {
-      return { erro: "Rode supabase/telegram.sql antes de usar o Telegram." }
+      // Falta aplicar supabase/telegram.sql.
+      return { erro: "O Telegram ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: `Não foi possível gerar o código: ${error.message}` }
   }
@@ -154,7 +155,8 @@ export async function solicitarCodigoTelefone(
     .eq("emp_proprietaria_id", emp)
   if (error) {
     if (["PGRST204", "42703"].includes(error.code ?? "")) {
-      return { erro: "Rode supabase/telegram-telefone.sql antes de confirmar o telefone." }
+      // Falta aplicar supabase/telegram-telefone.sql.
+      return { erro: "A confirmação do telefone pelo Telegram ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: error.message }
   }
@@ -299,7 +301,8 @@ export async function definirPreferenciasTelegram(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (["PGRST204", "42703"].includes(error.code ?? "")) {
-      return { erro: "Rode supabase/telegram-prefs.sql antes de usar as preferências." }
+      // Falta aplicar supabase/telegram-prefs.sql.
+      return { erro: "As preferências do Telegram ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
     }
     return { erro: error.message }
   }

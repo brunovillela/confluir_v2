@@ -59,7 +59,8 @@ export default async function MovimentoFolhaPage() {
       {!disponivel && (
         <Alert>
           <AlertDescription>
-            Rode <code>supabase/folha-movimento-contabilidade.sql</code> no SQL Editor para ativar o envio.
+            {/* Falta aplicar supabase/folha-movimento-contabilidade.sql. */}
+            O envio do movimento à contabilidade ainda não está ativado nesta instalação. Avise o suporte do Confluir.
           </AlertDescription>
         </Alert>
       )}

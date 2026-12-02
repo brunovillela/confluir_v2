@@ -256,7 +256,8 @@ export function CartaoResenha({
         {!disponivel && (
           <Alert>
             <AlertDescription>
-              Rode <code>supabase/ponto-analise.sql</code> no SQL Editor para guardar as resenhas.
+              {/* Falta aplicar supabase/ponto-analise.sql. */}
+              Guardar as resenhas ainda não está ativado nesta instalação. Avise o suporte do Confluir.
             </AlertDescription>
           </Alert>
         )}

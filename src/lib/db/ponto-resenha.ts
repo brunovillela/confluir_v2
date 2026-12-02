@@ -275,7 +275,8 @@ export async function gerarResenha(
     { onConflict: "emp_proprietaria_id,escopo,chave" }
   )
   if (error) {
-    if (esquemaAusente(error)) return { erro: "Rode supabase/ponto-analise.sql no SQL Editor para guardar as resenhas." }
+    // Falta aplicar supabase/ponto-analise.sql.
+    if (esquemaAusente(error)) return { erro: "A gravação das resenhas do ponto ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     return { erro: `Não foi possível guardar a resenha: ${error.message}` }
   }
   return {}

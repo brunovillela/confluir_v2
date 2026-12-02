@@ -23,8 +23,9 @@ import { tenantAtual } from "@/lib/tenant"
  * Ver supabase/negociacoes.sql.
  */
 
+// Falta aplicar supabase/negociacoes.sql.
 export const AVISO_SQL_NEGOCIACOES =
-  "Negociações sindicais usam tabelas novas — rode supabase/negociacoes.sql no Supabase."
+  "As negociações sindicais ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
 
 type Admin = Awaited<ReturnType<typeof createAdminClient>>
 
