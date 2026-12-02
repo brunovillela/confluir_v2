@@ -19,7 +19,7 @@ import type { BeneficiarioViagem, ModalPassagem, TipoItemViagem } from "@/lib/vi
 import { mensagemErro } from "@/lib/erro-amigavel"
 import type { Apontamento } from "@/lib/auditoria-confirmacao"
 import type { Confirmacao } from "@/lib/db/ordens-verificacao"
-import { SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
+import { marcarSubstituida, ordemSegueCancelada, SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
 
 /**
  * Faturas das agências. Uma fatura cobre vários itens (bilhetes, diárias de
@@ -526,12 +526,13 @@ export async function buscarFatura(id: string): Promise<{
  * Desfaz a fatura e devolve os itens para "a faturar":
  * - ordem "Em autorização" (lançou errado): apaga ordem, fornecimento e processo;
  * - ordem cancelada pelo financeiro (01/12/2026): ordem e processo ficam como
- *   histórico (cancelados, com o PDF), e só a fatura sai, para a agência poder
- *   ser faturada de novo — antes os itens ficavam presos para sempre.
+ *   histórico (com o PDF), e só a fatura sai, para a agência poder ser faturada
+ *   de novo — antes os itens ficavam presos para sempre. A ordem antiga leva o
+ *   evento "substituida" e não reabre mais (ordens-ciclo.ts, bloqueioDaSubstituida).
  * Apagar a ordem é condicional à situação: se alguém autorizou no meio do
  * caminho, nada é apagado.
  */
-export async function desfazerFatura(id: string): Promise<{ erro?: string }> {
+export async function desfazerFatura(id: string, usuarioId: string): Promise<{ erro?: string }> {
   const achada = await buscarFatura(id)
   if (!achada) return { erro: "Fatura não encontrada." }
   const { fatura } = achada
@@ -582,6 +583,54 @@ export async function desfazerFatura(id: string): Promise<{ erro?: string }> {
       await admin.from("compras_solicitacoes").delete().eq("id", fatura.processoId)
     }
   }
+  if (!fatura.ordemId && fatura.processoId) {
+    // Desfeita que parou no meio (ou em andamento noutra aba): só segue se
+    // nenhuma ordem da compra está valendo.
+    const { data: vivas, error: erroVivas } = await admin
+      .from("ordens_pagamento")
+      .select("id")
+      .eq("processo_compra_id", fatura.processoId)
+      .neq("situacao", SITUACAO_CANCELADA)
+      .not("excluido", "is", true)
+      .limit(1)
+    if (erroVivas) return { erro: `Não foi possível desfazer: ${mensagemErro(erroVivas)}` }
+    if (vivas?.length) {
+      return { erro: "A compra desta fatura tem ordem de pagamento valendo. Peça ao financeiro para cancelar a ordem." }
+    }
+  }
+  if (fatura.ordemId && cancelada) {
+    const ordemId = fatura.ordemId
+    const marca = await marcarSubstituida(
+      ordemId,
+      usuarioId,
+      `Fatura de viagens ${fatura.numero} desfeita: os itens voltaram para "a faturar".`,
+      { viagens_fatura_id: id }
+    )
+    if (marca.erro) return { erro: `Não foi possível desfazer: ${marca.erro}` }
+    const { data: solta, error: erroSolta } = await admin
+      .from("viagens_faturas")
+      .update({ ordem_pagamento_id: null })
+      .eq("id", id)
+      .eq("ordem_pagamento_id", ordemId)
+      .select("id")
+    if (erroSolta) return { erro: `Não foi possível desfazer: ${mensagemErro(erroSolta)}` }
+    if (!solta?.length) return { erro: "Outra pessoa acabou de mexer nesta fatura. Recarregue a página." }
+    // Reaberta no meio: confere depois de gravar (quem reabre também confere) e
+    // devolve o vínculo.
+    const trava = await ordemSegueCancelada(ordemId, "A ordem desta fatura não está mais cancelada. Recarregue a página.")
+    if (trava) {
+      const { error: erroVolta } = await admin
+        .from("viagens_faturas")
+        .update({ ordem_pagamento_id: ordemId })
+        .eq("id", id)
+        .is("ordem_pagamento_id", null)
+      if (erroVolta) {
+        console.error("desfazerFatura: vínculo não voltou à ordem", id, erroVolta)
+        return { erro: `${trava} A fatura perdeu o vínculo com a ordem ${fatura.ordemCodigo ?? ""}: avise o suporte do Confluir.` }
+      }
+      return { erro: trava }
+    }
+  }
   const { error: erroItens } = await admin
     .from("viagens_itens")
     .update({ fatura_id: null, centro_custo_id: null })
@@ -589,7 +638,8 @@ export async function desfazerFatura(id: string): Promise<{ erro?: string }> {
   if (erroItens) return { erro: `Não foi possível liberar os itens: ${mensagemErro(erroItens)}` }
   const { error } = await admin.from("viagens_faturas").delete().eq("id", id)
   if (error) return { erro: `Não foi possível apagar a fatura: ${mensagemErro(error)}` }
-  // Com a ordem cancelada, o PDF continua sendo a nota dela no histórico.
-  if (!cancelada) await admin.storage.from("compras").remove([fatura.arquivo])
+  // Com a ordem cancelada, o PDF continua sendo a nota dela no histórico. Sem
+  // ordem e com compra: cancelada que parou no meio e foi desfeita de novo.
+  if (!cancelada && (fatura.ordemId || !fatura.processoId)) await admin.storage.from("compras").remove([fatura.arquivo])
   return {}
 }

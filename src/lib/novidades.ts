@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [
+      { modulo: "Viagens", texto: "Faturas: depois que uma fatura com a ordem cancelada é desfeita, a ordem antiga não pode mais ser reaberta, para a agência não ser paga duas vezes. O manual explica como refazer a fatura." },
       { modulo: "Geral", texto: "Mais mensagens de erro em linguagem comum: avisos, congressos, patrimônio, perfis de acesso, ponto, plano de saúde, remessas e contas de saúde não mostram mais o texto técnico do banco." },
       { modulo: "Viagens", texto: "Atendimento: quando nenhum e-mail sai ao concluir, a mensagem diz os motivos possíveis (sem e-mail cadastrado, e-mail de viagens não ligado ou falha no envio), em vez de culpar o cadastro." },
       { modulo: "Jurídico", texto: "Reembolsos: quando a ordem de pagamento é cancelada, a despesa aparece como Ordem cancelada e pode ser aprovada de novo, com uma ordem nova. A ordem antiga não pode mais ser reaberta, para não pagar duas vezes." },

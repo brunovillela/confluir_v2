@@ -142,7 +142,7 @@ export const ROTULO_EVENTO: Record<TipoEvento, string> = {
   documento_fiscal: "Documento fiscal recebido",
   situacao_alterada: "Situação alterada pelo Financeiro",
   cancelamento_desfeito: "Cancelamento desfeito pelo Financeiro",
-  substituida: "Substituída por outra ordem",
+  substituida: "Substituída — não reabre mais",
   excluida: "Excluída",
   caixa_reconhecimento: "Despesa no caixa avaliada pelo responsável da conta",
   caixa_transferida: "Despesa transferida para outra conta de caixa",
@@ -817,11 +817,13 @@ async function bloqueioDaHospedagem(ordemId: string): Promise<string | null> {
 }
 
 /**
- * Ordem cancelada de reembolso jurídico aprovado de novo não volta a valer: o
- * reembolso já tem outra ordem. Só o evento liga a ordem antiga ao reembolso
- * (aprovar de novo troca o vínculo), e ele só vale se o vínculo mudou mesmo.
+ * Ordem cancelada que já foi substituída não volta a valer (pagaria duas
+ * vezes): reembolso jurídico aprovado de novo, ou fatura de viagens desfeita,
+ * com os itens livres para outra fatura. Só o evento liga a ordem antiga à
+ * origem (a substituição troca ou apaga o vínculo), e ele só vale se o
+ * vínculo mudou mesmo.
  */
-async function bloqueioDoReembolsoJuridico(ordemId: string): Promise<string | null> {
+async function bloqueioDaSubstituida(ordemId: string): Promise<string | null> {
   const admin = await createAdminClient()
   const { data: eventos, error } = await admin
     .from("ordens_pagamento_eventos")
@@ -829,18 +831,70 @@ async function bloqueioDoReembolsoJuridico(ordemId: string): Promise<string | nu
     .eq("ordem_id", ordemId)
     .eq("tipo", "substituida")
   if (error) return esquemaAusente(error) ? null : mensagemErro(error)
-  const ids = (eventos ?? [])
-    .map((e) => (e.dados as Record<string, unknown> | null)?.juridico_reembolso_id)
-    .filter((v): v is string => typeof v === "string")
-  if (ids.length === 0) return null
-  const { data: reembolsos, error: erroReembolsos } = await admin
-    .from("juridico_reembolsos")
-    .select("id, ordem_pagamento_id")
-    .in("id", ids)
-  if (erroReembolsos) return mensagemErro(erroReembolsos)
-  return (reembolsos ?? []).some((r) => r.ordem_pagamento_id !== ordemId)
-    ? "Este reembolso jurídico foi aprovado de novo e já tem outra ordem: reabrir esta pagaria duas vezes. Use a ordem nova."
-    : null
+  const idsDe = (campo: string) =>
+    (eventos ?? [])
+      .map((e) => (e.dados as Record<string, unknown> | null)?.[campo])
+      .filter((v): v is string => typeof v === "string")
+  const reembolsoIds = idsDe("juridico_reembolso_id")
+  if (reembolsoIds.length) {
+    const { data: reembolsos, error: erroReembolsos } = await admin
+      .from("juridico_reembolsos")
+      .select("id, ordem_pagamento_id")
+      .in("id", reembolsoIds)
+    if (erroReembolsos) return mensagemErro(erroReembolsos)
+    if ((reembolsos ?? []).some((r) => r.ordem_pagamento_id !== ordemId)) {
+      return "Este reembolso jurídico foi aprovado de novo e já tem outra ordem: reabrir esta pagaria duas vezes. Use a ordem nova."
+    }
+  }
+  if (idsDe("viagens_fatura_id").length) {
+    // Desfeita, a fatura perde a ordem e some; desistiu no meio, o vínculo volta.
+    const { data: fatura, error: erroFatura } = await admin
+      .from("viagens_faturas")
+      .select("id")
+      .eq("ordem_pagamento_id", ordemId)
+      .limit(1)
+    if (erroFatura) return mensagemErro(erroFatura)
+    if (!fatura?.length) {
+      return "A fatura de viagens desta ordem foi desfeita e os itens foram liberados: reabrir esta ordem pagaria duas vezes. Lance a fatura de novo em Viagens."
+    }
+  }
+  return null
+}
+
+/** null quando a ordem segue cancelada e não paga; senão, o motivo para recusar. */
+export async function ordemSegueCancelada(ordemId: string, recusa: string): Promise<string | null> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("ordens_pagamento")
+    .select("situacao, pago")
+    .eq("id", ordemId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  if (error) return mensagemErro(error)
+  return data && data.situacao === SITUACAO_CANCELADA && data.pago !== true ? null : recusa
+}
+
+/**
+ * Marca, na trilha da ordem cancelada, o que a substituiu: é o que impede que
+ * ela reabra (bloqueioDaSubstituida). Grava ANTES da troca do vínculo, e falha
+ * aqui interrompe a substituição — por isso não usa registrarEvento.
+ */
+export async function marcarSubstituida(
+  ordemId: string,
+  usuarioId: string | null,
+  descricao: string,
+  dados: Record<string, unknown>
+): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const { error } = await admin.from("ordens_pagamento_eventos").insert({
+    emp_proprietaria_id: await tenantAtual(),
+    ordem_id: ordemId,
+    tipo: "substituida",
+    usuario_id: usuarioId,
+    descricao,
+    dados,
+  })
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /**
@@ -895,8 +949,8 @@ export async function alterarSituacaoOrdem(
   if (reabrindo) {
     const travaHospedagem = await bloqueioDaHospedagem(ordemId)
     if (travaHospedagem) return { erro: travaHospedagem }
-    const travaReembolso = await bloqueioDoReembolsoJuridico(ordemId)
-    if (travaReembolso) return { erro: travaReembolso }
+    const travaSubstituida = await bloqueioDaSubstituida(ordemId)
+    if (travaSubstituida) return { erro: travaSubstituida }
   }
   if (destino.exigeContrato && !o.contrato_id) {
     return { erro: "Só ordens geradas por contrato podem voltar a aguardar o documento fiscal." }
@@ -964,17 +1018,17 @@ export async function alterarSituacaoOrdem(
     return { erro: "A ordem mudou de situação enquanto você editava — recarregue a página." }
   }
   if (reabrindo) {
-    // Aprovado de novo enquanto esta reabria: confere depois de gravar (quem
-    // aprova também confere) e devolve a ordem como estava.
-    const travaReembolso = await bloqueioDoReembolsoJuridico(ordemId)
-    if (travaReembolso) {
+    // Substituída enquanto reabria: confere depois de gravar (quem substitui
+    // também confere) e devolve a ordem como estava.
+    const travaSubstituida = await bloqueioDaSubstituida(ordemId)
+    if (travaSubstituida) {
       const { error: erroVolta } = await admin
         .from("ordens_pagamento")
         .update(Object.fromEntries(Object.keys(campos).map((c) => [c, o[c] ?? null])))
         .eq("id", ordemId)
         .eq("situacao", nova)
       if (erroVolta) console.error("alterarSituacaoOrdem: ordem reaberta não voltou a Cancelada", ordemId, erroVolta)
-      return { erro: erroVolta ? `${travaReembolso} Esta ordem ficou reaberta: cancele-a.` : travaReembolso }
+      return { erro: erroVolta ? `${travaSubstituida} Esta ordem ficou reaberta: cancele-a.` : travaSubstituida }
     }
   }
   await registrarEvento(

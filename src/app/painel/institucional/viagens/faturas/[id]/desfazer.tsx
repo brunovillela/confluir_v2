@@ -22,7 +22,7 @@ export function DesfazerFatura({ id, ordemCancelada = false }: { id: string; ord
       confirmarEnvio(
         e,
         ordemCancelada
-          ? "Desfazer esta fatura? A ordem cancelada e a compra continuam no histórico; os itens voltam para “a faturar” e a fatura pode ser lançada de novo."
+          ? "Desfazer esta fatura? A ordem cancelada e a compra continuam no histórico; os itens voltam para “a faturar” e a fatura pode ser lançada de novo. Depois disso, a ordem cancelada não pode mais ser reaberta."
           : "Desfazer esta fatura? A ordem de pagamento e a compra são apagadas e os itens voltam para “a faturar”."
       )
     },

@@ -44,6 +44,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Viagens
 
+- Faturas: depois que uma fatura com a ordem cancelada é desfeita, a ordem antiga não pode mais ser reaberta, para a agência não ser paga duas vezes. O manual explica como refazer a fatura.
 - Atendimento: quando nenhum e-mail sai ao concluir, a mensagem diz os motivos possíveis (sem e-mail cadastrado, e-mail de viagens não ligado ou falha no envio), em vez de culpar o cadastro.
 
 ### Hospedagem

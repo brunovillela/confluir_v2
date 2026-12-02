@@ -141,9 +141,23 @@ pagamento e a compra são apagadas e os itens voltam para “a faturar”.".
   fatura desfeita: lance de novo, com o PDF.
 </Aviso>
 
-Depois que a ordem sai de *Em autorização* (autorizada, paga, devolvida ou
-cancelada), o botão some e a fatura não se desfaz pela tela. Fale com o
-Financeiro sobre a ordem e com quem administra o sistema para liberar os itens.
+Depois que a ordem sai de *Em autorização* (autorizada, paga ou devolvida), o
+botão some. Para refazer a fatura, peça ao Financeiro para **cancelar a ordem**;
+ordem paga precisa ter o pagamento removido antes.
+
+### A ordem foi cancelada
+
+Com a ordem **Cancelada**, o botão **Desfazer fatura** volta ao rodapé. Clique e
+confirme:
+
+- os itens voltam para *a faturar*, e a fatura pode ser lançada de novo, com o
+  mesmo número e o PDF;
+- a ordem cancelada e a compra **continuam no histórico**, com o PDF da fatura;
+- a ordem cancelada ganha, no histórico dela, a linha **Substituída — não
+  reabre mais** e **não pode mais ser reaberta**: assim a agência não é paga duas vezes.
+
+Se a ordem foi cancelada por engano e a fatura está certa, não desfaça: peça ao
+Financeiro para usar **Desfazer cancelamento** na ordem.
 
 ## Erros comuns
 
@@ -169,8 +183,12 @@ Financeiro sobre a ordem e com quem administra o sistema para liberar os itens.
   tela.
 - **"Informe para onde pagar."** Em Pix ou TED, escolha a chave ou a conta da
   agência; em Pix (QR Code), cole o código.
-- **"A ordem já está "…" — peça ao financeiro para cancelá-la antes."** A ordem
-  já saiu de *Em autorização* e a fatura não se desfaz mais pela tela.
+- **"A ordem já está "…". Para refazer a fatura, peça ao financeiro para cancelar
+  a ordem."** A ordem já saiu de *Em autorização*. Cancelada, a fatura pode ser
+  desfeita.
+- **"A ordem desta fatura não está mais cancelada."** ou **"Outra pessoa acabou de
+  mexer nesta fatura."** O Financeiro reabriu a ordem, ou alguém desfez a fatura
+  antes de você. Recarregue a página.
 
 <VejaTambem links={[
   { titulo: "Atendimento", href: "/painel/ajuda/viagens/atendimento", descricao: "Reservas e o aviso por e-mail" },

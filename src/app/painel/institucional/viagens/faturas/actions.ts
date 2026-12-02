@@ -98,8 +98,8 @@ export async function desfazerFaturaAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao(CHAVE)
-  const { erro } = await desfazerFatura(String(formData.get("id") ?? ""))
+  const sessao = await requirePermissao(CHAVE)
+  const { erro } = await desfazerFatura(String(formData.get("id") ?? ""), sessao.usuario.id as string)
   if (erro) return { erro }
   revalidar()
   redirect("/painel/institucional/viagens/faturas?desfeita=1")

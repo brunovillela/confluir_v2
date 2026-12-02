@@ -115,7 +115,7 @@ Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
   - O custeio promete o boleto da parcela e não tem o campo.
 - Viagens:
   - (corrigido em 02/12) "Nenhum e-mail saiu" culpava o cadastro quando o motivo podia ser a preferência desligada: `viagens/actions.ts:116`.
-  - A fatura não se desfaz depois de a ordem ser cancelada.
+  - (corrigido em 01 e 02/12) A fatura não se desfazia depois de a ordem ser cancelada. Desfeita, a ordem antiga não reabre.
 - Jurídico:
   - O registro é gravado antes do arquivo; se o envio falha, um novo envio duplica: `homologacoes/actions.ts:97-104`.
   - (corrigido em 02/12) O reembolso ficava preso quando a ordem era cancelada: `lib/db/juridico.ts:911-916`.

@@ -1,5 +1,5 @@
 import "server-only"
-import { registrarEvento, SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
+import { marcarSubstituida, ordemSegueCancelada, registrarEvento, SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
 import { inserirOrdemVerificada } from "@/lib/db/ordens-verificacao"
 import { avisarQuemPode, depoisDaResposta } from "@/lib/db/avisos"
 import { esquemaAusente } from "@/lib/db/comum"
@@ -1191,7 +1191,7 @@ export async function urlComprovanteReembolso(
  * `ordemCanceladaId` (a ordem que a tela mostrava cancelada) aprova DE NOVO um
  * reembolso aprovado: gera outra ordem e troca o vínculo, condicionado à ordem
  * antiga. O evento "substituida" na antiga impede que ela reabra
- * (ordens-ciclo.ts, bloqueioDoReembolsoJuridico).
+ * (ordens-ciclo.ts, bloqueioDaSubstituida).
  */
 export async function avaliarReembolso(
   id: string,
@@ -1216,7 +1216,7 @@ export async function avaliarReembolso(
     if (reemb.situacao !== "aprovado" || reemb.ordem_pagamento_id !== antigaId) {
       return { erro: "Este reembolso já foi avaliado de novo. Recarregue a página." }
     }
-    const trava = await ordemAindaCancelada(antigaId)
+    const trava = await ordemSegueCancelada(antigaId, ORDEM_NAO_CANCELADA)
     if (trava) return { erro: trava }
   } else if (reemb.situacao !== "aguardando") {
     return { erro: "Este reembolso já foi avaliado." }
@@ -1266,16 +1266,14 @@ export async function avaliarReembolso(
 
     if (antigaId) {
       // Antes da troca do vínculo: sem esta marca a ordem antiga poderia reabrir.
-      const { error: erroMarca } = await admin.from("ordens_pagamento_eventos").insert({
-        emp_proprietaria_id: await tenantAtual(),
-        ordem_id: antigaId,
-        tipo: "substituida",
-        usuario_id: avaliadorId,
-        descricao: `Reembolso jurídico aprovado de novo: ordem ${ordemCodigo}.`,
-        dados: { juridico_reembolso_id: id, ordem_nova_id: ordemId },
-      })
-      if (erroMarca) {
-        return { erro: `Não foi possível aprovar de novo: ${mensagemErro(erroMarca)}${await descartarOrdem(ordemId, ordemCodigo, avaliadorId)}` }
+      const marca = await marcarSubstituida(
+        antigaId,
+        avaliadorId,
+        `Reembolso jurídico aprovado de novo: ordem ${ordemCodigo}.`,
+        { juridico_reembolso_id: id, ordem_nova_id: ordemId }
+      )
+      if (marca.erro) {
+        return { erro: `Não foi possível aprovar de novo: ${marca.erro}${await descartarOrdem(ordemId, ordemCodigo, avaliadorId)}` }
       }
     }
   }
@@ -1308,7 +1306,7 @@ export async function avaliarReembolso(
   if (antigaId && ordemId) {
     // A antiga pode ter sido reaberta no meio: confere depois de gravar (quem
     // reabre também confere) e, se for o caso, volta tudo como estava.
-    const trava = await ordemAindaCancelada(antigaId)
+    const trava = await ordemSegueCancelada(antigaId, ORDEM_NAO_CANCELADA)
     if (trava) {
       const { data: voltou, error: erroVolta } = await admin
         .from("juridico_reembolsos")
@@ -1345,20 +1343,7 @@ export async function avaliarReembolso(
   return {}
 }
 
-/** null quando a ordem segue cancelada e não paga; senão, o motivo para recusar. */
-async function ordemAindaCancelada(ordemId: string): Promise<string | null> {
-  const admin = await createAdminClient()
-  const { data, error } = await admin
-    .from("ordens_pagamento")
-    .select("situacao, pago")
-    .eq("id", ordemId)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .maybeSingle()
-  if (error) return mensagemErro(error)
-  return data && data.situacao === SITUACAO_CANCELADA && data.pago !== true
-    ? null
-    : "A ordem deste reembolso não está mais cancelada. Recarregue a página."
-}
+const ORDEM_NAO_CANCELADA = "A ordem deste reembolso não está mais cancelada. Recarregue a página."
 
 /**
  * Desfaz a ordem recém-criada de uma avaliação que não valeu: apaga e, se não
