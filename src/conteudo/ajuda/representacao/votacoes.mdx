@@ -1031,10 +1031,9 @@ provisório. Encerrada, o PDF traz o hash do resultado.
 - **"O apurador não consegue abrir a urna."** A votação nessa urna ainda não
   terminou, ou ele não marcou o atestado e não escreveu a ressalva.
 - **"A presença foi recusada na urna digital."** Falta parear o terminal, ou o
-  terminal ainda está com a cédula de outro eleitor. A cédula só se fecha com o
-  voto: nenhuma tela a cancela. Por isso, registre a presença só com o eleitor
-  diante do terminal; se ele saiu sem votar, lance uma **anomalia** e chame quem
-  administra a votação.
+  terminal ainda está com a cédula de outro eleitor. Registre a presença só com
+  o eleitor diante do terminal; se ele saiu sem votar, use **Cancelar a cédula
+  aberta**: o terminal volta a aguardar e a presença dele é desfeita.
 - **"Registrei a presença da pessoa errada."** A presença não se desfaz e gasta
   o voto único da pessoa na rodada. Lance uma **anomalia** com o caso.
 - **"O mesário não registra presença na urna física."** Falta a **Abertura do

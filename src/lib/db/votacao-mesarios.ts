@@ -272,6 +272,40 @@ export async function atualizarUrna(
   }
 ): Promise<{ erro?: string; ok?: boolean }> {
   const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  // Trocar física ↔ digital depois que a urna já operou mistura os dois
+  // rituais (lacres e atas × terminal) na mesma urna: recusa.
+  const { data: atual } = await admin
+    .from("voto_urnas")
+    .select("tipo")
+    .eq("id", urnaId)
+    .eq("emp_proprietaria_id", emp)
+    .maybeSingle()
+  if (atual && atual.tipo !== dados.tipo) {
+    const [{ count: eventos }, { count: presencas }, { count: terminais }] =
+      await Promise.all([
+        admin
+          .from("voto_urna_eventos")
+          .select("id", { count: "exact", head: true })
+          .eq("emp_proprietaria_id", emp)
+          .eq("urna_id", urnaId),
+        admin
+          .from("voto_assembleias_aptos")
+          .select("id", { count: "exact", head: true })
+          .eq("emp_proprietaria_id", emp)
+          .eq("presenca_urna_id", urnaId),
+        admin
+          .from("voto_urna_terminais")
+          .select("id", { count: "exact", head: true })
+          .eq("emp_proprietaria_id", emp)
+          .eq("urna_id", urnaId),
+      ])
+    if ((eventos ?? 0) + (presencas ?? 0) + (terminais ?? 0) > 0) {
+      return {
+        erro: "Esta urna já foi usada na votação: o tipo (física ou digital) não muda mais. Para outro tipo, crie uma urna nova.",
+      }
+    }
+  }
   const { error } = await admin
     .from("voto_urnas")
     .update({
@@ -583,10 +617,17 @@ export type OperacaoUrna = {
   totalAptos: number
   compareceram: number
   terminalPareado: boolean
+  /** O terminal pareado está com uma cédula aberta à espera do voto. */
+  cedulaLiberada: boolean
   estadoDia: EstadoDiaUrna
   eventos: EventoLinha[]
+  /** A busca achou mais nomes que os mostrados (a lista foi cortada). */
+  maisAptos: boolean
   aptos: AptoUrna[]
 }
+
+/** Quantos eleitores a lista do mesário mostra por busca. */
+export const LIMITE_LISTA_MESARIO = 50
 
 /** Tela de operação de uma urna pelo mesário (busca de eleitores + status). */
 export async function operacaoUrna(
@@ -621,7 +662,8 @@ export async function operacaoUrna(
       )
     )
     .order("nome_completo", { ascending: true })
-    .limit(50)
+    // Um a mais que o mostrado: só para saber se a lista foi cortada.
+    .limit(LIMITE_LISTA_MESARIO + 1)
 
   // Totais por contagem no banco: ler as linhas parava em 1.000 (teto do
   // PostgREST) e a rodada pode ter dezenas de milhares de aptos.
@@ -651,7 +693,7 @@ export async function operacaoUrna(
       ),
     admin
       .from("voto_urna_terminais")
-      .select("id")
+      .select("id, apto_liberado_id, em_separado_liberado_id")
       .eq("emp_proprietaria_id", emp)
       .eq("urna_id", urnaId)
       .eq("pareada", true)
@@ -681,9 +723,13 @@ export async function operacaoUrna(
     totalAptos: totalAptos ?? 0,
     compareceram: compareceram ?? 0,
     terminalPareado: (term ?? []).length > 0,
+    cedulaLiberada: (term ?? []).some(
+      (t) => Boolean(txt(t.apto_liberado_id) || txt(t.em_separado_liberado_id))
+    ),
     estadoDia,
     eventos,
-    aptos: (aptos ?? []).map((a) => ({
+    maisAptos: (aptos ?? []).length > LIMITE_LISTA_MESARIO,
+    aptos: (aptos ?? []).slice(0, LIMITE_LISTA_MESARIO).map((a) => ({
       id: String(a.id),
       nome: txt(a.nome_completo),
       cpf: txt(a.cpf),
@@ -731,6 +777,153 @@ export async function parearTerminalMesario(
   return { ok: true }
 }
 
+/**
+ * Cancela a cédula aberta no terminal (o eleitor foi embora sem votar). Sem
+ * isto o terminal ficava travado: a próxima presença era recusada até alguém
+ * votar. O cancelamento disputa com o voto que pode estar chegando:
+ *  - a presença só é desfeita se hora_voto ainda for nula, e o voto só é
+ *    aceito se a presença ainda existir (registrarVotoTerminal) — as duas
+ *    gravações são na mesma linha do apto, então só uma vence;
+ *  - o terminal só é liberado se a cédula ainda for a que estava na tela.
+ * O pedido fica registrado nos eventos da urna ANTES de qualquer mudança.
+ */
+export async function cancelarCedulaTerminal(
+  urnaId: string
+): Promise<{ erro?: string; ok?: boolean }> {
+  const auth = await urnaAutorizada(urnaId)
+  if (!auth) return { erro: "Urna não autorizada." }
+  const { emp, urna } = auth
+  if (urna.tipo !== "digital") {
+    return { erro: "Só urnas digitais usam terminal de votação." }
+  }
+  const admin = await createAdminClient()
+  const { data: term } = await admin
+    .from("voto_urna_terminais")
+    .select("id, apto_liberado_id, em_separado_liberado_id, liberado_em")
+    .eq("emp_proprietaria_id", emp)
+    .eq("urna_id", urnaId)
+    .eq("pareada", true)
+    .eq("encerrada", false)
+    .limit(1)
+    .maybeSingle()
+  if (!term) return { erro: "Não há terminal pareado nesta urna." }
+  const aptoId = txt(term.apto_liberado_id)
+  const emSepId = txt(term.em_separado_liberado_id)
+  if (!aptoId && !emSepId) return { erro: "Não há cédula aberta no terminal." }
+
+  const { data: quem } = emSepId
+    ? await admin
+        .from("voto_em_separado")
+        .select("nome_completo")
+        .eq("id", emSepId)
+        .eq("emp_proprietaria_id", emp)
+        .maybeSingle()
+    : await admin
+        .from("voto_assembleias_aptos")
+        .select("nome_completo")
+        .eq("id", aptoId as string)
+        .eq("emp_proprietaria_id", emp)
+        .maybeSingle()
+  const registro = await registrarAnomalia(
+    urnaId,
+    `Cancelamento da cédula aberta no terminal pedido pelo mesário: ${txt(quem?.nome_completo) ?? "eleitor"}${emSepId ? " (voto em separado)" : ""} saiu sem votar. A presença só é desfeita se o voto ainda não tinha sido confirmado.`
+  )
+  if (registro.erro) return registro
+
+  let jaVotou = false
+  if (emSepId) {
+    // O cadastro em separado fica como está (é documento); só o terminal libera.
+    const { data: reg } = await admin
+      .from("voto_em_separado")
+      .select("votou_em")
+      .eq("id", emSepId)
+      .eq("emp_proprietaria_id", emp)
+      .maybeSingle()
+    jaVotou = Boolean(txt(reg?.votou_em))
+  } else {
+    const { data: desfeita, error: erroPresenca } = await admin
+      .from("voto_assembleias_aptos")
+      .update({
+        presenca_em: null,
+        presenca_mesario_id: null,
+        presenca_urna_id: null,
+      })
+      .eq("id", aptoId as string)
+      .eq("emp_proprietaria_id", emp)
+      .eq("presenca_urna_id", urnaId)
+      .is("hora_voto", null)
+      .select("id")
+    if (erroPresenca) {
+      return { erro: `Não foi possível cancelar: ${mensagemErro(erroPresenca)}` }
+    }
+    if (!desfeita?.length) {
+      const { data: apto } = await admin
+        .from("voto_assembleias_aptos")
+        .select("hora_voto")
+        .eq("id", aptoId as string)
+        .eq("emp_proprietaria_id", emp)
+        .maybeSingle()
+      jaVotou = Boolean(txt(apto?.hora_voto))
+    }
+  }
+  const { error } = await limparLiberacao(emp, String(term.id), { aptoId, emSepId })
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
+  if (jaVotou) {
+    return {
+      erro: "O eleitor confirmou o voto antes do cancelamento: o voto e a presença valem. O terminal já está livre.",
+    }
+  }
+  return { ok: true }
+}
+
+/**
+ * Desfaz o pareamento do terminal da urna (computador trocado, navegador
+ * limpo, janela anônima): o terminal antigo fica encerrado e o quadro de
+ * pareamento volta para o mesário parear outro. Recusa com cédula aberta —
+ * cancele a cédula antes.
+ */
+export async function desparearTerminalMesario(
+  urnaId: string
+): Promise<{ erro?: string; ok?: boolean }> {
+  const auth = await urnaAutorizada(urnaId)
+  if (!auth) return { erro: "Urna não autorizada." }
+  const { emp, urna } = auth
+  if (urna.tipo !== "digital") {
+    return { erro: "Só urnas digitais usam terminal de votação." }
+  }
+  const admin = await createAdminClient()
+  const { data: terms } = await admin
+    .from("voto_urna_terminais")
+    .select("id, apto_liberado_id, em_separado_liberado_id")
+    .eq("emp_proprietaria_id", emp)
+    .eq("urna_id", urnaId)
+    .eq("pareada", true)
+    .eq("encerrada", false)
+  if (!terms?.length) return { erro: "Não há terminal pareado nesta urna." }
+  if (terms.some((t) => txt(t.apto_liberado_id) || txt(t.em_separado_liberado_id))) {
+    return { erro: "O terminal está com uma cédula aberta. Cancele a cédula antes de trocar o terminal." }
+  }
+  const registro = await registrarAnomalia(urnaId, "Troca do terminal de votação pedida pelo mesário.")
+  if (registro.erro) return registro
+  // Só encerra se continua sem cédula: uma presença pode ter acabado de liberar.
+  const { data: encerrados, error } = await admin
+    .from("voto_urna_terminais")
+    .update({ encerrada: true, atualizado_em: new Date().toISOString() })
+    .in(
+      "id",
+      terms.map((t) => t.id)
+    )
+    .eq("emp_proprietaria_id", emp)
+    .is("apto_liberado_id", null)
+    .is("em_separado_liberado_id", null)
+    .select("id")
+  if (error) return { erro: `Não foi possível desfazer o pareamento: ${mensagemErro(error)}` }
+  if (!encerrados?.length) {
+    return { erro: "Uma cédula acabou de ser liberada no terminal. Cancele a cédula antes de trocar." }
+  }
+  return { ok: true }
+}
+
 // ── Eventos/atas e ritual de abertura da urna ───────────────────────────────
 // A urna fica FECHADA (mesmo no horário) até a Abertura do dia, feita com o 1º
 // eleitor que atesta o rompimento do lacre da boca. Eventos: instalacao (1ª),
@@ -748,6 +941,12 @@ export type EstadoDiaUrna = {
   jaInstalada: boolean
   encerrada: boolean
   abertaHoje: boolean
+  /**
+   * A última abertura é de um dia anterior e ficou sem fechamento (a abertura
+   * só vale no dia). O fechamento desse dia vem antes de abrir de novo, para
+   * nenhum dia ficar sem ata de fechamento.
+   */
+  fechamentoPendente: boolean
   ultimoTipo: EventoTipo | null
   ultimoData: string | null
 }
@@ -775,10 +974,15 @@ export async function estadoDiaUrna(urnaId: string): Promise<EstadoDiaUrna> {
     !encerrada &&
     (ultimoTipo === "instalacao" || ultimoTipo === "abertura") &&
     diaLocal(txt(ultimo?.data)) === hojeLocalISO()
+  const fechamentoPendente =
+    !encerrada &&
+    !abertaHoje &&
+    (ultimoTipo === "instalacao" || ultimoTipo === "abertura")
   return {
     jaInstalada,
     encerrada,
     abertaHoje,
+    fechamentoPendente,
     ultimoTipo,
     ultimoData: txt(ultimo?.data),
   }
@@ -801,6 +1005,11 @@ export async function abrirUrnaDia(
   const estado = await estadoDiaUrna(urnaId)
   if (estado.encerrada) return { erro: "Esta urna já foi encerrada." }
   if (estado.abertaHoje) return { erro: "A urna já foi aberta hoje." }
+  if (estado.fechamentoPendente) {
+    return {
+      erro: "A abertura anterior ficou sem fechamento. Faça o fechamento desse dia antes de abrir a urna de novo.",
+    }
+  }
   if (!dados.primeiroEleitorNome.trim()) {
     return { erro: "Informe o nome do primeiro eleitor." }
   }
@@ -853,7 +1062,9 @@ export async function fecharUrnaDia(
   const { emp } = auth
   const estado = await estadoDiaUrna(urnaId)
   if (estado.encerrada) return { erro: "Esta urna já foi encerrada." }
-  if (!estado.abertaHoje) return { erro: "A urna não está aberta." }
+  if (!estado.abertaHoje && !estado.fechamentoPendente) {
+    return { erro: "A urna não está aberta." }
+  }
   const admin = await createAdminClient()
   const mesarios = await mesariosDaSessao()
   const mesarioId =
@@ -1075,12 +1286,17 @@ export async function registrarPresenca(
       })
       .eq("id", aptoId)
       .eq("emp_proprietaria_id", emp)
-    const { error } = await admin
+    const { data: liberado, error } = await admin
       .from("voto_urna_terminais")
       .update({ apto_liberado_id: aptoId, liberado_em: agora })
       .eq("id", term.id)
       .eq("emp_proprietaria_id", emp)
+      .eq("encerrada", false)
+      .select("id")
     if (error) return { erro: `Não foi possível liberar: ${mensagemErro(error)}` }
+    if (!liberado?.length) {
+      return { erro: "O terminal acabou de ser trocado. Pareie o novo e registre a presença de novo." }
+    }
     return { ok: true, liberado: true }
   }
 
@@ -1148,6 +1364,8 @@ export type EstadoTerminal = {
   aptoNome: string | null
   /** A cédula liberada é de um eleitor em separado (fora da lista de aptos). */
   emSeparado: boolean
+  /** Identifica ESTA liberação: o voto volta com ela e só vale se for a mesma. */
+  liberacao?: string | null
   perguntas: PerguntaVoto[]
 }
 
@@ -1183,7 +1401,7 @@ export async function estadoTerminal(
   const { data: term } = await admin
     .from("voto_urna_terminais")
     .select(
-      "id, codigo, urna_id, pareada, apto_liberado_id, em_separado_liberado_id, encerrada"
+      "id, codigo, urna_id, pareada, apto_liberado_id, em_separado_liberado_id, liberado_em, encerrada"
     )
     .eq("emp_proprietaria_id", emp)
     .eq("sessao_token", sessaoToken)
@@ -1252,6 +1470,7 @@ export async function estadoTerminal(
       assembleiaId,
       aptoNome: txt(reg.nome_completo),
       emSeparado: true,
+      liberacao: txt(term.liberado_em),
       perguntas,
     }
   }
@@ -1273,6 +1492,7 @@ export async function estadoTerminal(
     assembleiaId,
     aptoNome: txt(apto?.nome_completo),
     emSeparado: false,
+    liberacao: txt(term.liberado_em),
     perguntas,
   }
 }
@@ -1284,7 +1504,8 @@ export async function estadoTerminal(
  */
 export async function registrarVotoTerminal(
   sessaoToken: string,
-  escolhas: { perguntaId: string; opcaoId: string }[]
+  escolhas: { perguntaId: string; opcaoId: string }[],
+  liberacao: string
 ): Promise<{ erro?: string; ok?: boolean }> {
   if (!sessaoToken) return { erro: "Terminal não identificado." }
   const admin = await createAdminClient()
@@ -1292,7 +1513,7 @@ export async function registrarVotoTerminal(
   const { data: term } = await admin
     .from("voto_urna_terminais")
     .select(
-      "id, urna_id, pareada, apto_liberado_id, em_separado_liberado_id, encerrada"
+      "id, urna_id, pareada, apto_liberado_id, em_separado_liberado_id, liberado_em, encerrada"
     )
     .eq("emp_proprietaria_id", emp)
     .eq("sessao_token", sessaoToken)
@@ -1305,6 +1526,11 @@ export async function registrarVotoTerminal(
   const emSepId = txt(term.em_separado_liberado_id)
   if (!aptoId && !emSepId) {
     return { erro: "Nenhuma cédula liberada. Chame o mesário." }
+  }
+  // A cédula na tela tem de ser a que está liberada AGORA: depois de um
+  // cancelamento, o terminal pode já estar com outro eleitor.
+  if (!liberacao || liberacao !== txt(term.liberado_em)) {
+    return { erro: "Esta cédula foi cancelada ou trocada. Seu voto não foi registrado: chame o mesário." }
   }
 
   const { data: urna } = await admin
@@ -1351,7 +1577,7 @@ export async function registrarVotoTerminal(
       .is("votou_em", null)
       .select("id")
     if (!reservado || reservado.length === 0) {
-      await limparLiberacao(emp, String(term.id))
+      await limparLiberacao(emp, String(term.id), { aptoId, emSepId })
       return { erro: "Este eleitor já votou." }
     }
     const linhas = perguntas.map((p) => ({
@@ -1377,7 +1603,7 @@ export async function registrarVotoTerminal(
         .eq("emp_proprietaria_id", emp)
       return { erro: `Não foi possível registrar o voto: ${mensagemErro(erroVoto)}` }
     }
-    await limparLiberacao(emp, String(term.id))
+    await limparLiberacao(emp, String(term.id), { aptoId, emSepId })
     return { ok: true }
   }
 
@@ -1391,17 +1617,30 @@ export async function registrarVotoTerminal(
     .maybeSingle()
   if (!apto) return { erro: "Eleitor não encontrado." }
   // Reserva a participação ANTES de gravar o voto: só vira se hora_voto
-  // ainda for nula (fecha o voto duplo por envios simultâneos — achado S4).
+  // ainda for nula (fecha o voto duplo por envios simultâneos — achado S4) e
+  // se a presença ainda existir (o mesário pode estar cancelando a cédula).
   const { data: reservado } = await admin
     .from("voto_assembleias_aptos")
     .update({ hora_voto: agora })
     .eq("id", aptoId as string)
     .eq("emp_proprietaria_id", emp)
     .is("hora_voto", null)
+    .not("presenca_em", "is", null)
     .select("id")
   if (!reservado || reservado.length === 0) {
-    await limparLiberacao(emp, String(term.id))
-    return { erro: "Este eleitor já votou." }
+    await limparLiberacao(emp, String(term.id), { aptoId, emSepId })
+    const { data: atual } = await admin
+      .from("voto_assembleias_aptos")
+      .select("hora_voto, presenca_em")
+      .eq("id", aptoId as string)
+      .eq("emp_proprietaria_id", emp)
+      .maybeSingle()
+    return {
+      erro:
+        atual && !atual.hora_voto && !atual.presenca_em
+          ? "Esta cédula foi cancelada. Seu voto não foi registrado: chame o mesário."
+          : "Este eleitor já votou.",
+    }
   }
 
   const linhas = perguntas.map((p) => ({
@@ -1427,7 +1666,7 @@ export async function registrarVotoTerminal(
   }
 
   await comprovarVotoUrna([aptoId as string], assembleiaId, "urna_digital", agora)
-  await limparLiberacao(emp, String(term.id))
+  await limparLiberacao(emp, String(term.id), { aptoId, emSepId })
   await lancarProntuario(emp, apto.cpf ? String(apto.cpf) : null, assembleiaId)
   return { ok: true }
 }
@@ -1451,9 +1690,14 @@ async function comprovarVotoUrna(
   }
 }
 
-async function limparLiberacao(emp: string, termId: string): Promise<void> {
+/** Fecha a cédula no terminal — só a desta pessoa, nunca a do próximo eleitor. */
+async function limparLiberacao(
+  emp: string,
+  termId: string,
+  de: { aptoId: string | null; emSepId: string | null }
+) {
   const admin = await createAdminClient()
-  await admin
+  let q = admin
     .from("voto_urna_terminais")
     .update({
       apto_liberado_id: null,
@@ -1462,6 +1706,10 @@ async function limparLiberacao(emp: string, termId: string): Promise<void> {
     })
     .eq("id", termId)
     .eq("emp_proprietaria_id", emp)
+  q = de.emSepId
+    ? q.eq("em_separado_liberado_id", de.emSepId)
+    : q.eq("apto_liberado_id", de.aptoId as string)
+  return q
 }
 
 // ── Cédula (dados para o PDF) ───────────────────────────────────────────────

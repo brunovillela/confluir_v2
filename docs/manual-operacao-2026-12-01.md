@@ -165,11 +165,11 @@ Os caminhos estão nos relatórios dos redatores (transcrição da sessão de 01
 
 Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os detalhes estão no commit. Ficaram de fora, por precisarem de decisão (C) ou de mudança no banco (B). A recomendação vai entre parênteses.
 
-**Corrigidos pelos assistentes e retirados do lote na revisão** (mexem em prova ou em dinheiro)
-- Votação presencial, "Cancelar a cédula aberta" e "Trocar terminal": se o voto é confirmado no mesmo instante, ele é gravado e a presença do eleitor é apagada; e desfazer presença não deixa registro. Precisa de gravação condicionada (só se a cédula ainda é daquele eleitor e ninguém votou) e de evento na ata. Saíram junto o fechamento pendente, a trava do tipo da urna e o aviso dos 50 nomes, que estão nos mesmos arquivos.
-- Cessão de espaço, reenviar o termo depois de uma assinatura e uma recusa: o reenvio apaga a assinatura já feita e a trilha. Precisa guardar a rodada anterior (provável B).
-- Filiados, **Substituir** documento apagar o arquivo antigo: apaga de vez a ficha ou carta assinada, sem confirmação. Opções: pedir confirmação, ou manter o antigo guardado.
-- Hospedagem, ordem cancelada liberar as reservas para nova fatura: se o cancelamento da ordem for desfeito, a mesma reserva é paga duas vezes. Precisa travar a ordem antiga quando a reserva for refaturada.
+**Retirados do primeiro lote e refeitos com proteção em 02/12**
+- Votação presencial: cancelar a cédula aberta e trocar o terminal. A presença só é desfeita se o voto ainda não foi confirmado, o voto só é aceito se a presença ainda existe e se a cédula é a liberada naquele momento, e os dois pedidos ficam como anomalia da urna. Entraram junto o fechamento pendente, a trava do tipo da urna e o aviso dos 50 nomes.
+- Cessão de espaço: reenviar depois de recusa ou cancelamento guarda a rodada que teve assinatura ou recusa, e o termo só conclui com todas as partes assinadas.
+- Filiados: substituir documento pede confirmação e só apaga o arquivo enviado por aquele vínculo que nenhum outro usa.
+- Hospedagem: a ordem cancelada cujas reservas já foram refaturadas não volta a valer.
 
 **Representação e eventos**
 - C — Encerrar apuração com urna física sem contagem concluída: barrar o encerramento e listar as urnas, e tirar a contagem manual da urna digital do apurador (recomendado), ou somar só as concluídas e avisar.

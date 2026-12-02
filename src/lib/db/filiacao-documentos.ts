@@ -143,11 +143,16 @@ export async function enviarDocumentoDoVinculo(
 
   const { data: vinculo } = await admin
     .from("filiacao_vinculos")
-    .select("id")
+    .select("id, ficha_filiacao, carta_desfiliacao")
     .eq("emp_proprietaria_id", emp)
     .eq("id", vinculoId)
     .maybeSingle()
   if (!vinculo) return { erro: "Vínculo não encontrado." }
+  // "Substituir" troca o arquivo: o anterior sai do bucket depois que o
+  // vínculo passar a apontar para o novo, senão fica órfão ocupando espaço.
+  const anterior = (tipo === "ficha"
+    ? vinculo.ficha_filiacao
+    : vinculo.carta_desfiliacao) as string | null
 
   const caminho = `vinculos/${vinculoId}/${tipo}-${randomUUID()}.${extensao}`
   const { error: erroUpload } = await admin.storage
@@ -164,6 +169,9 @@ export async function enviarDocumentoDoVinculo(
     // Não deixa arquivo órfão ocupando espaço se o vínculo não aceitou.
     await admin.storage.from(BUCKET).remove([caminho])
     return { erro: `Falha ao registrar: ${mensagemErro(error)}` }
+  }
+  if (anterior && anterior !== caminho && (await soDesteVinculo(anterior, vinculoId))) {
+    await removerArquivos([anterior])
   }
 
   return {}
@@ -258,3 +266,22 @@ export async function removerArquivos(caminhos: (string | null | undefined)[]): 
   if (error) console.error("[filiacao-documentos] arquivo não removido:", error.message)
 }
 
+/**
+ * O arquivo só sai do armazenamento se foi enviado por ESTE vínculo e nada mais
+ * aponta para ele (a ficha da solicitação pública e os cadastros mesclados
+ * dividem arquivo). Na dúvida, fica guardado.
+ */
+async function soDesteVinculo(caminho: string, vinculoId: string): Promise<boolean> {
+  if (!caminho.startsWith(`vinculos/${vinculoId}/`)) return false
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const contar = (coluna: "ficha_filiacao" | "carta_desfiliacao") =>
+    admin
+      .from("filiacao_vinculos")
+      .select("id", { count: "exact", head: true })
+      .eq("emp_proprietaria_id", emp)
+      .eq(coluna, caminho)
+  const [fichas, cartas] = await Promise.all([contar("ficha_filiacao"), contar("carta_desfiliacao")])
+  if (fichas.error || cartas.error) return false
+  return (fichas.count ?? 0) + (cartas.count ?? 0) === 0
+}

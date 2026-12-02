@@ -20,6 +20,7 @@ import {
   ListaPresenca,
   PareamentoTerminal,
   RitualUrna,
+  TerminalPareado,
   VotoEmSeparado,
 } from "./operacao"
 
@@ -103,12 +104,10 @@ export default async function OperarUrnaPage({
         <PareamentoTerminal urnaId={dados.urnaId} />
       )}
       {dados.tipo === "digital" && dados.terminalPareado && (
-        <Alert className="border-success/40 text-success-fg">
-          <AlertDescription>
-            Terminal de votação pareado. Ao registrar a presença, a cédula abre
-            no terminal para o eleitor votar.
-          </AlertDescription>
-        </Alert>
+        <TerminalPareado
+          urnaId={dados.urnaId}
+          cedulaLiberada={dados.cedulaLiberada}
+        />
       )}
 
       {/* Ritual de abertura/fechamento + lacres/anomalias (urna física) */}
@@ -150,6 +149,7 @@ export default async function OperarUrnaPage({
               (dados.tipo !== "fisica" || dados.estadoDia.abertaHoje)
             }
             aptos={dados.aptos}
+            maisAptos={dados.maisAptos}
           />
           {/* Só com a chave "Voto em separado" ligada na assembleia. */}
           {dados.votoEmSeparado && (

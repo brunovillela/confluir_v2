@@ -27,6 +27,8 @@ import { formatarCpf } from "@/lib/cpf"
 
 import {
   abrirUrnaDiaAction,
+  cancelarCedulaAction,
+  desparearTerminalAction,
   fecharUrnaDiaAction,
   parearTerminalAction,
   registrarAnomaliaAction,
@@ -94,14 +96,26 @@ export function RitualUrna({
             Urna <strong>encerrada</strong>. Aguarda a apuração.
           </AlertDescription>
         </Alert>
-      ) : estadoDia.abertaHoje ? (
+      ) : estadoDia.abertaHoje || estadoDia.fechamentoPendente ? (
         <>
-          <Alert className="border-success/40 text-success-fg">
-            <AlertDescription>
-              Urna <strong>aberta</strong> hoje. Ao final do dia, faça o
-              fechamento (ou o encerramento, se for o último).
-            </AlertDescription>
-          </Alert>
+          {estadoDia.fechamentoPendente ? (
+            <Alert variant="warning">
+              <AlertDescription>
+                A abertura de {fmtHora(estadoDia.ultimoData)} ficou{" "}
+                <strong>sem fechamento</strong>. A abertura vale só no dia, então
+                a urna não recebe presenças agora. Faça o fechamento desse dia
+                (ou o encerramento, se foi o último) antes de abrir de novo; a
+                ata sai com a data e a hora de agora.
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <Alert className="border-success/40 text-success-fg">
+              <AlertDescription>
+                Urna <strong>aberta</strong> hoje. Ao final do dia, faça o
+                fechamento (ou o encerramento, se for o último).
+              </AlertDescription>
+            </Alert>
+          )}
           {(estFechar.erro || estFechar.ok) && (
             <Alert
               variant={estFechar.erro ? "destructive" : "default"}
@@ -313,6 +327,84 @@ export function PareamentoTerminal({ urnaId }: { urnaId: string }) {
   )
 }
 
+/**
+ * Terminal já pareado: cancelar a cédula aberta (o eleitor foi embora sem
+ * votar) e trocar o terminal (navegador limpo, outro computador).
+ */
+export function TerminalPareado({
+  urnaId,
+  cedulaLiberada,
+}: {
+  urnaId: string
+  cedulaLiberada: boolean
+}) {
+  const [estCancelar, actCancelar, pendCancelar] = useActionState(cancelarCedulaAction, {})
+  const envioCancelar = useEnvioFormulario(actCancelar, estCancelar)
+  const [estTrocar, actTrocar, pendTrocar] = useActionState(desparearTerminalAction, {})
+  const envioTrocar = useEnvioFormulario(actTrocar, estTrocar)
+  const resultado = estCancelar.erro || estCancelar.ok ? estCancelar : estTrocar
+  return (
+    <div className="grid gap-3">
+      <Alert className="border-success/40 text-success-fg">
+        <AlertDescription>
+          {cedulaLiberada
+            ? "Terminal de votação pareado, com uma cédula aberta à espera do voto."
+            : "Terminal de votação pareado. Ao registrar a presença, a cédula abre no terminal para o eleitor votar."}
+        </AlertDescription>
+      </Alert>
+      {(resultado.erro || resultado.ok) && (
+        <Alert
+          variant={resultado.erro ? "destructive" : "default"}
+          className={resultado.ok ? "border-success/40 text-success-fg" : ""}
+        >
+          <AlertDescription>{resultado.erro ?? resultado.ok}</AlertDescription>
+        </Alert>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {cedulaLiberada && (
+          <form action={actCancelar} {...envioCancelar}>
+            <input type="hidden" name="urna_id" value={urnaId} />
+            <Button
+              type="submit"
+              variant="outline"
+              size="sm"
+              disabled={pendCancelar}
+              onClick={(e) => {
+                confirmarEnvio(
+                  e,
+                  "Cancelar a cédula aberta? Use só se o eleitor saiu sem votar. A presença dele é desfeita e ele pode voltar e votar depois."
+                )
+              }}
+            >
+              {pendCancelar && <Loader2 className="animate-spin" />}
+              Cancelar a cédula aberta
+            </Button>
+          </form>
+        )}
+        <form action={actTrocar} {...envioTrocar}>
+          <input type="hidden" name="urna_id" value={urnaId} />
+          <Button
+            type="submit"
+            variant="ghost"
+            size="sm"
+            disabled={pendTrocar || cedulaLiberada}
+            title={cedulaLiberada ? "Cancele a cédula aberta antes de trocar o terminal." : undefined}
+            onClick={(e) => {
+              confirmarEnvio(
+                e,
+                "Trocar o terminal de votação? O terminal atual deixa de receber cédulas e você pareia outro pelo código."
+              )
+            }}
+          >
+            {pendTrocar ? <Loader2 className="animate-spin" /> : <Link2 />}
+            Trocar terminal
+          </Button>
+        </form>
+      </div>
+    </div>
+  )
+}
+
 export function VotoEmSeparado({
   urnaId,
   aberta,
@@ -440,10 +532,13 @@ export function ListaPresenca({
   urnaId,
   aberta,
   aptos,
+  maisAptos = false,
 }: {
   urnaId: string
   aberta: boolean
   aptos: AptoUrna[]
+  /** A busca achou mais nomes que os mostrados. */
+  maisAptos?: boolean
 }) {
   const [estado, formAction, pendente] = useActionState(
     registrarPresencaAction,
@@ -461,6 +556,15 @@ export function ListaPresenca({
         <Alert className="border-success/40 text-success-fg">
           <CheckCircle2 className="size-4" />
           <AlertDescription>{estado.ok}</AlertDescription>
+        </Alert>
+      )}
+      {maisAptos && (
+        <Alert variant="info">
+          <AlertDescription>
+            Mostrando os {aptos.length} primeiros nomes em ordem alfabética. Há
+            mais eleitores: busque pelo nome, CPF ou matrícula para achar quem
+            não aparece.
+          </AlertDescription>
         </Alert>
       )}
       {aptos.length === 0 ? (

@@ -1187,7 +1187,7 @@ export type FaturaLinha = {
   ordemSituacao: string | null
   ordemVencimento: string | null
   ordemForma: string | null
-  /** Fechada quando a ordem foi paga. */
+  /** Fechada quando a ordem foi paga ou cancelada. */
   aberta: boolean
 }
 
@@ -1294,7 +1294,7 @@ export async function listarFaturas(hotelId?: string): Promise<FaturaLinha[]> {
       ordemSituacao: ordem?.situacao ?? null,
       ordemVencimento: ordem?.vencimento ?? null,
       ordemForma: ordem?.forma ?? null,
-      aberta: ordem?.situacao !== "Paga",
+      aberta: ordem?.situacao !== "Paga" && ordem?.situacao !== "Cancelada",
     }
   })
 }
@@ -1314,13 +1314,20 @@ export function vencimentoMinimoFatura(): string {
  * registrado (preenchido pelo hotel), tarifa aplicada (custo_entidade) e
  * ainda sem fatura. Se o hotel exige o relatório/extrato assinado
  * (configuração), só entra serviço com relatório enviado.
+ *
+ * Serviço de fatura cuja ordem foi CANCELADA volta a ser faturável: a ordem
+ * não será paga, e sem isso o serviço ficava preso numa fatura morta. Ao
+ * faturar de novo, o vínculo passa para a fatura nova.
  */
 export async function servicosFaturaveis(hotel: Hotel): Promise<ServicoLinha[]> {
-  const todos = await listarServicos()
+  const [todos, faturas] = await Promise.all([listarServicos(), listarFaturas(hotel.id)])
+  const faturasCanceladas = new Set(
+    faturas.filter((f) => f.ordemSituacao === "Cancelada").map((f) => f.id)
+  )
   return todos.filter(
     (s) =>
       s.hotel_id === hotel.id &&
-      !s.fatura_id &&
+      (!s.fatura_id || faturasCanceladas.has(s.fatura_id)) &&
       s.custo_entidade !== null &&
       s.comparecidos > 0 &&
       (hotel.exige_relatorio_para_faturar !== true || !!s.relatorio)
@@ -1485,6 +1492,7 @@ export async function faturarServicos(
     return { erro: `Ordem criada, mas a fatura falhou: ${mensagemErro(erroFatura)}` }
   }
 
+  const faturasMortas = [...new Set(servicos.map((s) => s.fatura_id).filter((v): v is string => !!v))]
   const { error: erroVinculo } = await admin
     .from("hospedagem_servico")
     .update({ fatura_id: fatura.id })
@@ -1492,6 +1500,28 @@ export async function faturarServicos(
   if (erroVinculo) {
     return {
       erro: `Fatura criada, mas falhou o vínculo dos serviços: ${mensagemErro(erroVinculo)}`,
+    }
+  }
+  // Refaturou reserva de fatura cancelada: a fatura antiga fica SEM reservas
+  // (as que sobraram voltam a ficar livres). É o que impede a ordem antiga de
+  // voltar a valer e a mesma reserva ser paga duas vezes (ordens-ciclo).
+  if (faturasMortas.length > 0) {
+    const { error: erroSolta } = await admin
+      .from("hospedagem_servico")
+      .update({ fatura_id: null })
+      .in("fatura_id", faturasMortas)
+    const { data: antigas } = await admin
+      .from("hospedagem_fatura")
+      .select("ordem_pagamento_id")
+      .in("id", faturasMortas)
+    const idsOrdens = (antigas ?? []).map((f) => String(f.ordem_pagamento_id ?? "")).filter(Boolean)
+    const { data: ordensAntigas, error: erroAntigas } = idsOrdens.length
+      ? await admin.from("ordens_pagamento").select("situacao").in("id", idsOrdens)
+      : { data: [], error: null }
+    if (erroSolta || erroAntigas || (ordensAntigas ?? []).some((o) => o.situacao !== "Cancelada")) {
+      return {
+        erro: `A fatura ${codigo} foi criada, mas a ordem anterior destas reservas pode ter voltado a valer. Avise o Financeiro antes de qualquer pagamento, para cancelar uma das duas.`,
+      }
     }
   }
 

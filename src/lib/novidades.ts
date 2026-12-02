@@ -67,6 +67,10 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [
+      { modulo: "Representação Sindical", texto: "Votação presencial: o mesário pode cancelar uma cédula aberta (o eleitor que saiu sem votar pode voltar) e trocar o terminal; as duas ações ficam registradas como anomalia da urna. O dia que passou da meia-noite sem fechamento pede o fechamento antes de abrir outro, o tipo da urna já usada não muda mais, e a lista avisa quando há mais de 50 nomes." },
+      { modulo: "Cessão de espaços", texto: "Termo: depois de uma recusa ou de cancelar o envio, dá para enviar de novo, e a rodada anterior fica guardada. O termo só conclui com as duas partes assinadas." },
+      { modulo: "Filiados", texto: "Substituir a ficha ou a carta do vínculo pede confirmação e apaga o arquivo anterior quando nenhum outro cadastro o usa." },
+      { modulo: "Hospedagem", texto: "Fatura com a ordem cancelada libera as reservas para uma fatura nova. Depois disso, a ordem antiga não pode ser reaberta." },
       { modulo: "Representação Sindical", texto: "Votações: a rodada não pode mais ter o período encurtado deixando assembleias já cadastradas de fora. Filiação coletiva: a faixa da reversão diz em que condição as pessoas ficaram." },
       { modulo: "Eventos", texto: "Confirmar à mão respeita as vagas; evento encerrado e adiado explicam por que as inscrições estão fechadas; e, sem o termo de inscrição cadastrado, a página diz por que o botão está desligado." },
       { modulo: "Filiados", texto: "A troca de condição em massa pela remessa deixa nota no prontuário de cada um e não muda mais as datas de ativação já registradas; e a caixa \"Aceita receber mensagens\", que não fazia nada, saiu — a mala direta se decide em Consentimentos." },

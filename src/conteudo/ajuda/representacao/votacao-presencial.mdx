@@ -35,7 +35,9 @@ com urnas** — do cadastro no sistema à apuração —, incluindo como prepara
     Na aba **Urnas e mesários** da assembleia, crie cada **urna** (física ou
     digital), com nome (ex.: "Urna 1 — Portaria") e a **janela de horário**
     (abertura e fechamento). Fora dessa janela, a urna não opera. O tipo vem
-    marcado como **Digital**: confira.
+    marcado como **Digital**: confira. Depois que a urna é usada (presença,
+    abertura ou terminal pareado), o tipo não muda mais: "Esta urna já foi usada
+    na votação: o tipo (física ou digital) não muda mais."
   </Passo>
   <Passo titulo="Mesários e apuradores">
     Cadastre os **mesários** e os **apuradores** (nome e e-mail obrigatórios, CPF
@@ -131,19 +133,23 @@ terminal já está pareado a outra urna." (use um computador para cada urna).
 <Aviso tipo="atencao" titulo="Depois de pareado, não limpe o navegador do terminal">
   O pareamento fica guardado no navegador do computador de votação. Recarregar a
   página mantém o pareamento. Já **janela anônima, limpeza de dados do navegador
-  ou outro computador** perdem o pareamento, e o quadro **Parear terminal de
-  votação** some do `/mesario` assim que a urna tem um terminal pareado: não há,
-  na tela, como trocar de terminal. Se isso acontecer, registre uma **anomalia**
-  e chame quem administra a votação; enquanto isso, se a urna for híbrida, oriente
-  os eleitores a votar pela internet.
+  ou outro computador** perdem o pareamento. Se isso acontecer, clique em
+  **Trocar terminal** no `/mesario`: o terminal antigo deixa de receber cédulas e
+  o quadro **Parear terminal de votação** volta, para parear o novo pelo código.
+  A troca fica registrada como **anomalia** da urna. No mesmo computador, use
+  **Iniciar novo terminal**.
+  Com uma cédula aberta, cancele a cédula antes.
 </Aviso>
 
 <Aviso tipo="atencao" titulo="Só registre a presença com o eleitor diante do terminal">
-  A cédula fica aberta no terminal até o eleitor votar, e nenhuma tela a cancela.
-  Enquanto ela estiver aberta, a próxima presença é recusada ("O terminal ainda
-  está com outra cédula liberada. Aguarde o voto."). Se o eleitor sair sem votar,
-  a urna para: oriente quem ficar a votar só depois que ele concluir, registre uma
-  **anomalia** e chame quem administra a votação.
+  A cédula fica aberta no terminal até o eleitor votar. Enquanto ela estiver
+  aberta, a próxima presença é recusada ("O terminal ainda está com outra cédula
+  liberada. Aguarde o voto."). Se o eleitor sair sem votar, clique em **Cancelar
+  a cédula aberta** no `/mesario` e confirme: o terminal volta a aguardar o
+  próximo eleitor, e a presença de quem saiu é desfeita, para ele poder voltar e
+  votar depois. Se ele confirmar o voto antes do cancelamento, o voto e a
+  presença valem, e a tela avisa. O pedido fica registrado como **anomalia** da
+  urna, com o nome e a hora.
 </Aviso>
 
 ## 4. O dia da votação (urna física)
@@ -169,7 +175,8 @@ terminal já está pareado a outra urna." (use um computador para cada urna).
     Para cada eleitor apto: o mesário **busca na lista** e clica **Registrar
     presença**; o eleitor recebe a **cédula**, vota na cabine e **deposita na
     boca** da urna. A lista mostra só os **50 primeiros nomes** em ordem
-    alfabética: use sempre a busca (nome, CPF ou matrícula). O alto da tela mostra
+    alfabética e avisa quando há mais: use sempre a busca (nome, CPF ou
+    matrícula). O alto da tela mostra
     quantos compareceram do total de aptos.
 
     <Aviso tipo="atencao" titulo="Registrar presença não pede confirmação nem se desfaz">
@@ -222,9 +229,11 @@ terminal já está pareado a outra urna." (use um computador para cada urna).
 
 <Aviso tipo="atencao" titulo="A abertura do dia vale até a meia-noite">
   A urna conta como aberta só no dia em que foi feita a abertura. Na virada da
-  meia-noite, ela volta a **fechada** sozinha, sem ata de fechamento. Faça
-  sempre **Fechar o dia** antes de ir embora; se a votação atravessar a
-  meia-noite, registre uma **anomalia** e faça nova Abertura do dia.
+  meia-noite, ela deixa de receber presenças. Faça sempre **Fechar o dia** antes
+  de ir embora. Se esquecer, a tela avisa que a abertura ficou **sem
+  fechamento** e só libera nova Abertura do dia depois de **Fechar o dia** (ou
+  **Encerrar**, se foi o último); a ata desse fechamento sai com a data e a hora
+  em que ele foi feito.
 </Aviso>
 
 <Aviso tipo="atencao" titulo="Rotina dos lacres (decore)">
@@ -377,13 +386,14 @@ internet**. Se o local **não** tem conexão confiável, rode a votação toda n
   registrando as presenças.
 - **"A urna está fora do horário de votação."** Confira o horário da urna (e se
   está com **Urna ativa**) no painel.
-- **"Não acho o eleitor na lista."** A lista mostra só 50 nomes: busque por nome,
-  CPF ou matrícula. Se não estiver mesmo, é caso de **Voto em separado** (se a
-  chave estiver ligada).
-- **"O terminal perdeu o pareamento."** Não há como parear de novo pela tela:
-  registre uma **anomalia** e chame quem administra a votação.
-- **"Passou da meia-noite e a urna fechou."** A abertura vale só para o dia.
-  Registre uma anomalia e faça nova **Abertura do dia**.
+- **"Não acho o eleitor na lista."** A lista mostra só 50 nomes (e avisa quando
+  há mais): busque por nome, CPF ou matrícula. Se não estiver mesmo, é caso de
+  **Voto em separado** (se a chave estiver ligada).
+- **"O terminal perdeu o pareamento."** Clique em **Trocar terminal** e pareie
+  o novo computador pelo código.
+- **"A abertura anterior ficou sem fechamento."** A abertura vale só para o
+  dia. Faça **Fechar o dia** (ou **Encerrar**) e depois a nova **Abertura do
+  dia**.
 - **"Fechei o dia e agora não acho Encerrar."** Encerrar só aparece com a urna
   aberta hoje. Faça nova Abertura do dia para encerrar, ou deixe a urna fechada:
   terminada a votação da assembleia, o apurador já consegue começar.

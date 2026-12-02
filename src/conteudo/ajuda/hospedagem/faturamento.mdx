@@ -10,8 +10,8 @@ O faturamento não tem tela própria no painel. Vá a **Hospedagem → Hotéis
 parceiros**, clique no nome do hotel e role até os cartões:
 
 - **Faturas em aberto**: a ordem ainda não está **Paga** (está em autorização,
-  autorizada, cancelada ou sem ordem).
-- **Faturas fechadas**: a ordem de pagamento foi paga.
+  autorizada ou sem ordem).
+- **Faturas fechadas**: a ordem de pagamento foi paga ou cancelada.
 
 Cada linha mostra **Código**, **Emitida em**, **Vencimento**, quantas
 **Reservas** entraram, o **Valor** (soma do custo da entidade das reservas), a
@@ -66,16 +66,17 @@ A fatura não tem situação própria: mostra a situação da **ordem de pagamen
 |---|---|---|
 | **Em autorização** (ou outra etapa da alçada) | Ordem aguardando autorização ou pagamento | Faturas em aberto |
 | **Paga** | O sindicato pagou | Faturas fechadas |
-| **Cancelada** | A ordem foi cancelada no Financeiro | Faturas em aberto |
+| **Cancelada** | A ordem foi cancelada no Financeiro | Faturas fechadas |
 | **Sem ordem** | A fatura não tem ordem ligada (falha na emissão) | Faturas em aberto |
 
-<Aviso tipo="perigo" titulo="Ordem cancelada não libera as reservas">
-  Não há como cancelar, refazer ou excluir uma fatura pela tela. Se a ordem for
-  **cancelada** ou devolvida no Financeiro, a fatura continua em **Faturas em
-  aberto** para sempre, e as reservas dela **continuam presas** a essa fatura:
-  não voltam para a lista de faturáveis do hotel. Antes de cancelar uma ordem de
-  hospedagem, combine com o hotel. Se precisar refaturar, peça ajuda ao suporte
-  do sistema, informando o código da fatura.
+<Aviso tipo="atencao" titulo="Ordem cancelada libera as reservas">
+  Não há como excluir uma fatura pela tela. Se a ordem for **cancelada** no
+  Financeiro, a fatura vai para **Faturas fechadas** e as reservas dela **voltam
+  para a lista de faturáveis** do hotel, que pode emitir uma fatura nova. Quando
+  isso acontece, a ordem antiga não pode mais ser reaberta. O sistema não sabe de
+  ordem lançada à mão: se o Financeiro trocou a ordem por outra manual, combine com
+  o hotel para **não** faturar de novo. Ordem **devolvida** não libera nada:
+  corrija e reenvie a ordem no Financeiro.
 </Aviso>
 
 ## Mexer numa reserva depois de faturada
@@ -83,8 +84,9 @@ A fatura não tem situação própria: mostra a situação da **ordem de pagamen
 Na reserva faturada (com a ordem não cancelada), o sistema recusa **Vincular** e
 **Desvincular** hóspede, **Desfazer comparecimento**, **Reabrir reserva** e o
 cancelamento de um cupom dela, no painel e na área do hotel: "Esta reserva já foi
-faturada e não pode mais ser alterada.". Se a fatura estiver errada, combine com o
-Financeiro e com o hotel antes de cancelar a ordem: veja o aviso acima.
+faturada e não pode mais ser alterada.". Se a fatura
+estiver errada, o Financeiro cancela a ordem; as reservas voltam a ficar livres
+para corrigir e faturar de novo.
 
 ## Demanda garantida
 
@@ -119,8 +121,11 @@ Financeiro e com o hotel antes de cancelar a ordem: veja o aviso acima.
   garantida.
 - **"A fatura foi emitida mas não foi paga."** A ordem nasce **Em autorização**
   e passa pela alçada do Financeiro. Use o link **Ordem** para ver onde ela está.
-- **"Cancelamos a ordem e o hotel quer faturar de novo."** As reservas ficaram
-  presas à fatura antiga; veja o aviso acima.
+- **"Cancelamos a ordem e o hotel quer faturar de novo."** As reservas voltam
+  para a lista de faturáveis do hotel; ele emite uma fatura nova.
+- **"As reservas desta fatura de hospedagem foram liberadas e faturadas de
+  novo…"** A ordem cancelada não volta a valer, porque pagaria as mesmas reservas
+  duas vezes. Use a ordem da fatura nova.
 - **"Não aparece a conta para receber por Pix/Depósito."** O hotel precisa de uma
   **conta ativa** daquele tipo em **Dados bancários**, na área dele.
 

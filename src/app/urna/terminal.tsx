@@ -125,7 +125,7 @@ export function TerminalVotacao() {
   // Cédula liberada para um eleitor.
   if (estado?.status === "votando" && estado.perguntas.length > 0) {
     return (
-      <Card key={`ced:${estado.aptoNome ?? ""}`}>
+      <Card key={`ced:${estado.liberacao ?? estado.aptoNome ?? ""}`}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Vote className="text-primary size-5" />
@@ -150,7 +150,7 @@ export function TerminalVotacao() {
             assembleiaId={estado.assembleiaId ?? ""}
             perguntas={estado.perguntas}
             acao={votarNoTerminalAction}
-            camposOcultos={{ sessao_token: token }}
+            camposOcultos={{ sessao_token: token, liberacao: estado.liberacao ?? "" }}
           />
         </CardContent>
       </Card>
@@ -159,11 +159,24 @@ export function TerminalVotacao() {
 
   if (estado?.status === "encerrado") {
     return (
-      <Estado
-        icone={<Lock className="text-muted-foreground size-10" />}
-        titulo="Terminal encerrado"
-        texto="Este terminal foi encerrado. Fale com o mesário para iniciar um novo."
-      />
+      <div className="grid justify-items-center gap-4">
+        <Estado
+          icone={<Lock className="text-muted-foreground size-10" />}
+          titulo="Terminal encerrado"
+          texto="Este terminal foi encerrado. Para votar neste computador de novo, inicie um novo terminal e informe o código ao mesário."
+        />
+        <Button
+          variant="outline"
+          disabled={iniciando}
+          onClick={() => {
+            setEstado(null)
+            void iniciar()
+          }}
+        >
+          {iniciando && <Loader2 className="animate-spin" />}
+          Iniciar novo terminal
+        </Button>
+      </div>
     )
   }
 

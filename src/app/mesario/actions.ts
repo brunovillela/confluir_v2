@@ -7,6 +7,8 @@ import { mascararEmail, type EstadoForm } from "@/lib/contas"
 import { limparCpf, validarCpf } from "@/lib/cpf"
 import {
   abrirUrnaDia,
+  cancelarCedulaTerminal,
+  desparearTerminalMesario,
   emailEhMesario,
   fecharUrnaDia,
   parearTerminalMesario,
@@ -86,6 +88,30 @@ export async function parearTerminalAction(
   if (r.erro) return { erro: r.erro }
   revalidatePath(`/mesario/urna/${urnaId}`)
   return { ok: "Terminal pareado. Já pode liberar as cédulas." }
+}
+
+export async function cancelarCedulaAction(
+  _prev: EstadoForm,
+  formData: FormData
+): Promise<EstadoForm> {
+  const urnaId = String(formData.get("urna_id") ?? "")
+  if (!urnaId) return { erro: "Dados inválidos." }
+  const r = await cancelarCedulaTerminal(urnaId)
+  if (r.erro) return { erro: r.erro }
+  revalidatePath(`/mesario/urna/${urnaId}`)
+  return { ok: "Cédula cancelada. O terminal voltou a aguardar o próximo eleitor." }
+}
+
+export async function desparearTerminalAction(
+  _prev: EstadoForm,
+  formData: FormData
+): Promise<EstadoForm> {
+  const urnaId = String(formData.get("urna_id") ?? "")
+  if (!urnaId) return { erro: "Dados inválidos." }
+  const r = await desparearTerminalMesario(urnaId)
+  if (r.erro) return { erro: r.erro }
+  revalidatePath(`/mesario/urna/${urnaId}`)
+  return { ok: "Pareamento desfeito. Pareie o novo terminal." }
 }
 
 export async function registrarPresencaAction(

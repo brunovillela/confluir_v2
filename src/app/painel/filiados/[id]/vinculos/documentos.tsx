@@ -42,7 +42,20 @@ export function DocumentoDoVinculo({
     enviarDocumentoAction,
     {}
   )
-  const envio1 = useEnvioFormulario(enviarAction, envio)
+  const envio1 = useEnvioFormulario(enviarAction, envio, {
+    // Só pergunta quando já há arquivo: enviar outro apaga o anterior.
+    antes: (e) => {
+      if (!doc.url) return
+      confirmarEnvio(e, {
+        titulo: `Substituir a ${TITULO[doc.tipo].toLowerCase()}?`,
+        descricao: doc.noBubble
+          ? "O vínculo passa a apontar para o arquivo novo."
+          : "O arquivo atual é apagado do armazenamento e não dá para desfazer. Se precisar dele, abra o documento e guarde uma cópia antes.",
+        confirmar: "Substituir",
+        destrutivo: true,
+      })
+    },
+  })
   const [remocao, removerAction, removendo] = useActionState(
     removerDocumentoAction,
     {}

@@ -12,10 +12,12 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Filiados
 
+- Substituir a ficha ou a carta do vínculo pede confirmação e apaga o arquivo anterior quando nenhum outro cadastro o usa.
 - A troca de condição em massa pela remessa deixa nota no prontuário de cada um e não muda mais as datas de ativação já registradas; e a caixa "Aceita receber mensagens", que não fazia nada, saiu — a mala direta se decide em Consentimentos.
 
 ### Representação Sindical
 
+- Votação presencial: o mesário pode cancelar uma cédula aberta (o eleitor que saiu sem votar pode voltar) e trocar o terminal; as duas ações ficam registradas como anomalia da urna. O dia que passou da meia-noite sem fechamento pede o fechamento antes de abrir outro, o tipo da urna já usada não muda mais, e a lista avisa quando há mais de 50 nomes.
 - Votações: a rodada não pode mais ter o período encurtado deixando assembleias já cadastradas de fora. Filiação coletiva: a faixa da reversão diz em que condição as pessoas ficaram.
 
 ### Financeiro
@@ -36,6 +38,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Hospedagem
 
+- Fatura com a ordem cancelada libera as reservas para uma fatura nova. Depois disso, a ordem antiga não pode ser reaberta.
 - Reserva já faturada não muda mais; cancelar um cupom reservado tira o cupom da reserva; e a página da reserva mostra o relatório enviado pelo hotel.
 
 ### Jurídico
@@ -48,6 +51,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Cessão de espaços
 
+- Termo: depois de uma recusa ou de cancelar o envio, dá para enviar de novo, e a rodada anterior fica guardada. O termo só conclui com as duas partes assinadas.
 - Gerar de novo some quando o termo já está assinado pelas duas partes.
 
 ### Eventos

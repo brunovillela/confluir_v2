@@ -32,7 +32,11 @@ export async function votarNoTerminalAction(
       escolhas.push({ perguntaId: chave.slice(2), opcaoId: valor })
     }
   }
-  const r = await registrarVotoTerminal(token, escolhas)
+  const r = await registrarVotoTerminal(
+    token,
+    escolhas,
+    String(formData.get("liberacao") ?? "")
+  )
   if (r.erro) return { erro: r.erro }
   return { ok: "Voto registrado. Obrigado! Chame o próximo eleitor." }
 }

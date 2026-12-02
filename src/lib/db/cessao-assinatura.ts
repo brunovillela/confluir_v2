@@ -67,6 +67,17 @@ export type AssinaturaCessao = {
   recusadoEm: string | null
   motivoRecusa: string | null
   hashDocumento: string | null
+  /** Os dois envelopes de um envio nascem juntos: é o que separa as rodadas. */
+  rodada: string | null
+}
+
+/** Só os envelopes do último envio (rodadas anteriores ficam guardadas). */
+export function rodadaAtual<T extends { rodada: string | null }>(lista: T[]): T[] {
+  const ultima = lista.reduce<string | null>(
+    (m, a) => (a.rodada !== null && (m === null || a.rodada > m) ? a.rodada : m),
+    null
+  )
+  return lista.filter((a) => a.rodada === ultima)
 }
 
 function normalizar(l: Record<string, unknown>): AssinaturaCessao {
@@ -85,6 +96,7 @@ function normalizar(l: Record<string, unknown>): AssinaturaCessao {
     recusadoEm: texto(l.recusado_em),
     motivoRecusa: texto(l.motivo_recusa),
     hashDocumento: texto(l.hash_documento),
+    rodada: texto(l.created_at),
   }
 }
 
@@ -99,7 +111,7 @@ export async function assinaturasDaCessao(
     .eq("documento_id", solicitacaoId)
     .order("ordem", { ascending: true })
   if (error) return []
-  return (data ?? []).map((l) => normalizar(l as Record<string, unknown>))
+  return rodadaAtual((data ?? []).map((l) => normalizar(l as Record<string, unknown>)))
 }
 
 /**
@@ -131,7 +143,13 @@ export async function enviarTermoParaAssinatura(
   }
 
   const jaExiste = await assinaturasDaCessao(solicitacaoId)
-  if (jaExiste.some((a) => a.situacao === "assinado")) {
+  // Rodada encerrada por recusa ou cancelamento não vale mais, mesmo com uma
+  // das partes já assinada: pode ser reenviada. A rodada viva com assinatura
+  // (ou concluída) é que trava.
+  const rodadaEncerrada = jaExiste.some(
+    (a) => a.situacao === "recusado" || a.situacao === "cancelado"
+  )
+  if (!rodadaEncerrada && jaExiste.some((a) => a.situacao === "assinado")) {
     return { erro: "Este termo já tem assinatura — cancele antes de reenviar." }
   }
 
@@ -139,12 +157,26 @@ export async function enviarTermoParaAssinatura(
   const emp = await tenantAtual()
   const hash = hashTexto(termo.texto)
 
-  // Reenvio limpa o que estava pendente, para não deixar link velho valendo.
-  await admin
-    .from("documento_assinaturas")
-    .delete()
-    .eq("documento_tipo", "cessao")
-    .eq("documento_id", solicitacaoId)
+  // Reenvio invalida o que estava pendente, para não deixar link velho valendo.
+  // Rodada que teve assinatura ou recusa é prova: fica guardada (só os links
+  // pendentes são cancelados). As que ninguém usou são apagadas, como sempre.
+  const { error: erroLimpeza } = jaExiste.some(
+    (a) => a.situacao === "assinado" || a.situacao === "recusado"
+  )
+    ? await admin
+        .from("documento_assinaturas")
+        .update({ situacao: "cancelado", updated_at: new Date().toISOString() })
+        .eq("documento_tipo", "cessao")
+        .eq("documento_id", solicitacaoId)
+        .eq("situacao", "pendente")
+    : jaExiste.length > 0
+      ? await admin
+          .from("documento_assinaturas")
+          .delete()
+          .in("id", jaExiste.map((a) => a.id))
+          .in("situacao", ["pendente", "cancelado"])
+      : { error: null }
+  if (erroLimpeza) return { erro: `Não foi possível enviar: ${mensagemErro(erroLimpeza)}` }
 
   const { error } = await admin.from("documento_assinaturas").insert([
     {
@@ -287,7 +319,9 @@ export async function envelopeCessaoPorToken(
     obterOrganizacao(),
   ])
 
-  const lista = (todas ?? []).map((l) => normalizar(l as Record<string, unknown>))
+  const lista = (todas ?? [])
+    .map((l) => normalizar(l as Record<string, unknown>))
+    .filter((x) => x.rodada === a.rodada)
   const anteriores = lista.filter((x) => x.ordem < a.ordem)
   const outra = lista.find((x) => x.id !== a.id) ?? null
 
@@ -411,7 +445,8 @@ export async function assinarCessao(
   }
 
   const agora = new Date().toISOString()
-  await db
+  // Só assina o que ainda está pendente: o envio pode ter sido cancelado agora.
+  const { data: assinou, error: erroAssinar } = await db
     .from("documento_assinaturas")
     .update({
       situacao: "assinado",
@@ -422,6 +457,10 @@ export async function assinarCessao(
       updated_at: agora,
     })
     .eq("id", a.id)
+    .eq("situacao", "pendente")
+    .select("id")
+  if (erroAssinar) return { erro: `Não foi possível assinar: ${mensagemErro(erroAssinar)}` }
+  if (!assinou?.length) return { erro: "Este termo não está mais aguardando sua assinatura." }
   await db.from("documento_assinatura_eventos").insert({
     assinatura_id: a.id,
     tipo: "assinatura",
@@ -437,7 +476,9 @@ export async function assinarCessao(
     .eq("documento_tipo", "cessao")
     .eq("documento_id", envelope.solicitacaoId)
     .order("ordem", { ascending: true })
-  const lista = (restantes ?? []).map((l) => normalizar(l as Record<string, unknown>))
+  const lista = (restantes ?? [])
+    .map((l) => normalizar(l as Record<string, unknown>))
+    .filter((x) => x.rodada === a.rodada)
   const proximo = lista.find((x) => x.situacao === "pendente")
 
   if (proximo) {
@@ -448,6 +489,8 @@ export async function assinarCessao(
     await convidar(proximo, envelope.espaco, envelope.numero)
     return { concluido: false }
   }
+  // "Sem pendente" não basta: uma parte pode ter recusado ou o envio, cancelado.
+  if (!lista.every((x) => x.situacao === "assinado")) return { concluido: false }
 
   await db
     .from("cessao_solicitacoes")

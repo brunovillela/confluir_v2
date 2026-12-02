@@ -792,6 +792,29 @@ export async function corrigirOrdem(
 }
 
 /**
+ * Ordem cancelada de fatura de hospedagem cujas reservas já entraram noutra
+ * fatura não volta a valer: pagaria as mesmas reservas duas vezes. Refaturar
+ * deixa a fatura antiga sem reservas (faturarServicos).
+ */
+async function bloqueioDaHospedagem(ordemId: string): Promise<string | null> {
+  const admin = await createAdminClient()
+  const { data: faturas, error } = await admin
+    .from("hospedagem_fatura")
+    .select("id")
+    .eq("ordem_pagamento_id", ordemId)
+  if (error) return esquemaAusente(error) ? null : mensagemErro(error)
+  if (!faturas?.length) return null
+  const { count, error: erroServicos } = await admin
+    .from("hospedagem_servico")
+    .select("id", { count: "exact", head: true })
+    .in("fatura_id", faturas.map((f) => f.id))
+  if (erroServicos) return mensagemErro(erroServicos)
+  return (count ?? 0) > 0
+    ? null
+    : "As reservas desta fatura de hospedagem foram liberadas e faturadas de novo: reabrir esta ordem pagaria duas vezes. Use a ordem da fatura nova."
+}
+
+/**
  * Troca MANUAL de situação de uma ordem ainda não paga, pelo Financeiro, com
  * motivo (opcional de "A pagar" para "Processando" — ver motivoOpcional). Cada destino ajusta os campos de autorização do jeito que a
  * transição normal faria (ver DESTINOS_SITUACAO): "A pagar" vale como
@@ -835,6 +858,10 @@ export async function alterarSituacaoOrdem(
   if (atual === SITUACAO_NA_FATURA) {
     const travaFatura = await bloqueioDaFatura(ordemId)
     if (travaFatura) return { erro: travaFatura }
+  }
+  if (reabrindo) {
+    const travaHospedagem = await bloqueioDaHospedagem(ordemId)
+    if (travaHospedagem) return { erro: travaHospedagem }
   }
   if (destino.exigeContrato && !o.contrato_id) {
     return { erro: "Só ordens geradas por contrato podem voltar a aguardar o documento fiscal." }
