@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card"
 import { VoltarLista } from "@/components/voltar-lista"
 import { requirePermissao } from "@/lib/auth"
+import { registroDaDiferenca, rotuloDaDiferenca } from "@/lib/caixa-diferenca"
 import { detalheContaCaixa } from "@/lib/db/caixa"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
@@ -145,7 +146,10 @@ export default async function ContaCaixaPage({
                 <>
                   {" "}
                   · saldo declarado pelo responsável:{" "}
-                  {formatarMoeda(prestacaoAguardando.saldo_declarado)}
+                  {formatarMoeda(prestacaoAguardando.saldo_declarado)} (
+                  {rotuloDaDiferenca(prestacaoAguardando.saldo_declarado, conta.saldo) ??
+                    "bate com o saldo do sistema"}
+                  )
                 </>
               )}
               {prestacaoAguardando.observacao && (
@@ -157,6 +161,7 @@ export default async function ContaCaixaPage({
             <DecisaoPrestacao
               contaId={conta.id}
               prestacaoId={prestacaoAguardando.id}
+              diferenca={registroDaDiferenca(prestacaoAguardando.saldo_declarado, conta.saldo)}
             />
           </CardContent>
         </Card>
@@ -271,6 +276,9 @@ export default async function ContaCaixaPage({
                     Pedida em {formatarDataHora(p.created_at)}
                     {p.decidida_em && (
                       <> · decidida em {formatarDataHora(p.decidida_em)}</>
+                    )}
+                    {p.saldo_declarado !== null && (
+                      <> · declarado {formatarMoeda(p.saldo_declarado)}</>
                     )}
                   </span>
                   {(p.observacao || p.observacao_financeiro) && (

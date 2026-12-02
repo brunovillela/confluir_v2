@@ -120,12 +120,13 @@ conta desativada: *"A conta está desativada."*
 ### Decidir a prestação de contas
 
 A página da conta mostra o cartão da prestação aguardando aprovação, com o
-**saldo declarado** (o dinheiro em mãos que o responsável informou) e a
-observação dele. Confira o dinheiro e as notas e compare o declarado com o
-saldo do sistema.
+**saldo declarado** (o dinheiro em mãos que o responsável informou), a
+observação dele e se o declarado **bate com o saldo do sistema** ou quanto falta
+ou sobra. Confira o dinheiro e as notas.
 
-- **Aprovar e fechar a conta** — preencha, se quiser, a **Observação da
-  conferência** (*Dinheiro e notas conferidos…*) e confirme: "Aprovar a
+- **Aprovar e fechar a conta** — preencha a **Observação da conferência**
+  (*Dinheiro e notas conferidos…*), obrigatória quando há diferença ou quando o
+  dinheiro em mãos não foi declarado, e confirme: "Aprovar a
   prestação de contas? O saldo remanescente vira acerto e a conta FECHA até o
   próximo aporte." O sistema lança o saldo do sistema como **Acerto de
   fechamento da prestação de contas**, zera a conta e a fecha.
@@ -133,11 +134,13 @@ saldo do sistema.
   comprovante da compra X…*). A conta volta a ficar **Aberta**, e o responsável
   corrige e presta contas de novo.
 
-<Aviso tipo="atencao" titulo="O acerto usa o saldo do sistema">
-  O acerto zera o saldo **calculado** pelo sistema, não o valor declarado. Se o
-  dinheiro em mãos é diferente do saldo, apure antes: peça ao responsável para
-  relatar o problema e registre a **Perda apurada** na ocorrência, ou rejeite a
-  prestação com o motivo. Depois de aprovada, a prestação não se desfaz.
+<Aviso tipo="atencao" titulo="Aprovar com diferença">
+  O acerto zera o saldo **calculado** pelo sistema, não o valor declarado. Se não
+  batem, apure antes: peça ao responsável para relatar o problema e registre a
+  **Perda apurada** na ocorrência, ou rejeite a prestação com o motivo. Se aprovar
+  assim mesmo, quanto falta ou sobra e a sua explicação ficam escritos na descrição
+  do **acerto** (no extrato) e no **histórico de prestações**. A diferença fica
+  registrada, mas o valor do acerto não muda, e a prestação aprovada não se desfaz.
 </Aviso>
 
 A aprovação é recusada enquanto houver despesa a reconhecer: *"A conta tem N
@@ -237,8 +240,10 @@ Processando) ou já pagas."*, *"A ordem (R$ …) é maior que o saldo disponíve
     Some o que está em mãos e separe as notas das compras.
   </Passo>
   <Passo titulo="2. Prestar contas">
-    Clique em **Prestar contas**, preencha **Dinheiro em mãos** (0,00) e, se
-    quiser, **Observações** (*Notas fiscais entregues ao financeiro…*).
+    Clique em **Prestar contas** e preencha **Dinheiro em mãos** (obrigatório; 0,00
+    se não sobrou nada) e **Observações** (*Notas fiscais entregues ao
+    financeiro…*). Se o valor for diferente do saldo, o sistema diz quanto falta ou
+    sobra e pede a explicação em Observações.
   </Passo>
   <Passo titulo="3. Confirme">
     "Prestar contas agora? A conta fica travada para novas compras até a
@@ -337,7 +342,8 @@ quem lançou.
 - **"O saldo não bate com o dinheiro em mãos."** O caixa reflete o que foi
   **lançado** no sistema: aportes confirmados, menos compras, perdas e acertos.
   Aporte pendente ou recusado não conta. Se houve perda ou extravio, use
-  **Relatar problema**.
+  **Relatar problema**. Para prestar contas assim mesmo, explique em
+  **Observações**.
 - **"Lancei o aporte e o saldo não mudou."** O aporte só entra quando o
   responsável confirma em Meu caixa.
 - **"Esta pessoa já tem uma conta de caixa ativa."** Cada pessoa tem uma só:

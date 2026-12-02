@@ -7,10 +7,12 @@ import { redirect } from "next/navigation"
 
 import { requireSessaoPainel } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
+import { registroDaDiferenca } from "@/lib/caixa-diferenca"
+import { saldoDaConta } from "@/lib/db/caixa"
 import { bloqueioPrestacao, reconhecimentosEmAberto, recusarAporteCaixa } from "@/lib/db/caixa-reconhecimento"
 import { buscarOrdensParaVincular, vincularOrdemAoCaixa, type OrdemVinculavel } from "@/lib/db/caixa-vincular"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { parseValorBR } from "@/lib/valores"
+import { parseMoedaBR, parseValorBR } from "@/lib/valores"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -142,9 +144,27 @@ export async function prestarContas(
   if (bloqueio) return { erro: bloqueio }
 
   const observacao = String(formData.get("observacao") ?? "").trim() || null
-  const saldoDeclarado = parseValorBR(
+  // parseMoedaBR: "2.450" é R$ 2.450,00 (o outro leria R$ 2,45).
+  const saldoDeclarado = parseMoedaBR(
     String(formData.get("saldo_declarado") ?? "")
   )
+  if (saldoDeclarado === null || saldoDeclarado < 0) {
+    return {
+      erro: "Conte e informe o dinheiro em mãos (0,00 se não sobrou nada).",
+      campo: "saldo_declarado",
+    }
+  }
+  const saldo = await saldoDaConta(conta.id).catch(() => null)
+  if (saldo === null) {
+    return { erro: "Não foi possível calcular o saldo da conta. Tente de novo." }
+  }
+  const diferenca = registroDaDiferenca(saldoDeclarado, saldo)
+  if (diferenca && !observacao) {
+    return {
+      erro: `${diferenca}. Confira a contagem e explique em Observações. Se houve perda ou extravio, use Relatar problema.`,
+      campo: "observacao",
+    }
+  }
 
   const agora = new Date().toISOString()
   const admin = await createAdminClient()

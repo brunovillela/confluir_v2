@@ -144,10 +144,11 @@ export function PrestarContas({ bloqueio = null }: { bloqueio?: string | null })
       )}
       <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
         <div className="grid gap-1.5">
-          <Label htmlFor="saldo_declarado">Dinheiro em mãos</Label>
+          <Label htmlFor="saldo_declarado">Dinheiro em mãos *</Label>
           <Input
             id="saldo_declarado"
             name="saldo_declarado"
+            required
             inputMode="decimal"
             placeholder="0,00"
           />
@@ -159,6 +160,9 @@ export function PrestarContas({ bloqueio = null }: { bloqueio?: string | null })
             name="observacao"
             placeholder="Notas fiscais entregues ao financeiro…"
           />
+          <p className="text-muted-foreground text-xs">
+            Obrigatória se o dinheiro contado for diferente do saldo.
+          </p>
         </div>
       </div>
       <div className="flex justify-end">

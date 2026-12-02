@@ -131,9 +131,12 @@ export function AporteForm({ contaId }: { contaId: string }) {
 export function DecisaoPrestacao({
   contaId,
   prestacaoId,
+  diferenca = null,
 }: {
   contaId: string
   prestacaoId: string
+  /** Declarado × saldo do sistema; null quando bate. */
+  diferenca?: string | null
 }) {
   const [aprovar, aprovarAction, aprovando] = useActionState(
     aprovarPrestacao,
@@ -141,7 +144,10 @@ export function DecisaoPrestacao({
   )
   const envio4 = useEnvioFormulario(aprovarAction, aprovar, {
     antes: (e) => {
-        confirmarEnvio(e, "Aprovar a prestação de contas? O saldo remanescente vira acerto e a conta FECHA até o próximo aporte.")
+        confirmarEnvio(
+          e,
+          `Aprovar a prestação de contas? ${diferenca ? `${diferenca}. Fica registrada no acerto. ` : ""}O saldo remanescente vira acerto e a conta FECHA até o próximo aporte.`
+        )
       },
   })
   const [rejeitar, rejeitarAction, rejeitando] = useActionState(
@@ -162,6 +168,15 @@ export function DecisaoPrestacao({
           <AlertDescription>{erro}</AlertDescription>
         </Alert>
       )}
+      {diferenca && (
+        <Alert variant="warning">
+          <AlertDescription>
+            {diferenca}. Para aprovar assim, explique na observação: a diferença
+            e a explicação ficam no acerto e no histórico. Se for perda, registre
+            antes na ocorrência; se for erro, rejeite a prestação.
+          </AlertDescription>
+        </Alert>
+      )}
       <form
         action={aprovarAction} {...envio4}
         className="grid gap-2"
@@ -170,11 +185,12 @@ export function DecisaoPrestacao({
         <input type="hidden" name="prestacao_id" value={prestacaoId} />
         <div className="grid gap-1.5">
           <Label htmlFor="observacao_financeiro">
-            Observação da conferência
+            Observação da conferência{diferenca ? " *" : ""}
           </Label>
           <Input
             id="observacao_financeiro"
             name="observacao_financeiro"
+            required={Boolean(diferenca)}
             placeholder="Dinheiro e notas conferidos…"
           />
         </div>

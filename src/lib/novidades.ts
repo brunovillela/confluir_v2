@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [
+      { modulo: "Financeiro", texto: "Caixa: na prestação de contas, o dinheiro em mãos é obrigatório. Se ele não bate com o saldo, o responsável explica ao enviar e o Financeiro explica ao aprovar; quanto falta ou sobra fica escrito no acerto e no histórico de prestações." },
       { modulo: "Representação Sindical", texto: "Apuração: Encerrar só segue com todas as urnas físicas concluídas, e a tela lista as que faltam, com a situação e o apurador. Urna que não foi usada sai da conta ao desligar Urna ativa. Concluir a urna pede a contagem salva e os envelopes em separado decididos, e a urna digital não tem mais contagem à mão (o sistema já soma os votos dela)." },
       { modulo: "Representação Sindical", texto: "Votação presencial: o mesário pode cancelar uma cédula aberta (o eleitor que saiu sem votar pode voltar) e trocar o terminal; as duas ações ficam registradas como anomalia da urna. O dia que passou da meia-noite sem fechamento pede o fechamento antes de abrir outro, o tipo da urna já usada não muda mais, e a lista avisa quando há mais de 50 nomes." },
       { modulo: "Cessão de espaços", texto: "Termo: depois de uma recusa ou de cancelar o envio, dá para enviar de novo, e a rodada anterior fica guardada. O termo só conclui com as duas partes assinadas." },

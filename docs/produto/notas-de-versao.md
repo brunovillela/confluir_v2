@@ -23,6 +23,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Financeiro
 
+- Caixa: na prestação de contas, o dinheiro em mãos é obrigatório. Se ele não bate com o saldo, o responsável explica ao enviar e o Financeiro explica ao aprovar; quanto falta ou sobra fica escrito no acerto e no histórico de prestações.
 - Centros de custo: o departamento pode ser editado. O painel ganhou o cartão Cobranças de multas.
 
 ### Aquisição

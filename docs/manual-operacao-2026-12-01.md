@@ -108,7 +108,7 @@ Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
 - Ponto:
   - O registro novo já nasce "Liberado para o funcionário", e o prazo das justificativas começa antes da conferência: `pessoal/ponto/[id]/registro-itens.tsx:232-235`.
   - Dá para criar duas remessas do mesmo mês: `pessoal/ponto/actions.ts:98-121`.
-- Caixa: a prestação aprovada usa o saldo calculado, e a diferença em relação ao valor declarado não fica registrada: `financeiro/caixas/actions.ts:155-177`.
+- (corrigido em 02/12) Caixa: a prestação aprovada usava o saldo calculado sem registrar a diferença em relação ao declarado: `financeiro/caixas/actions.ts:155-177`.
 - Ajudas:
   - O aviso diz sempre "Em autorização", mesmo para ordem nascida A pagar: `ajudas/[id]/page.tsx:175`.
   - O filtro "Finalizados" existe sem jeito de finalizar.
@@ -188,7 +188,7 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - C — Ajuda do portal sem login, só "Como entrar" (recomendado).
 
 **Financeiro, compras e jurídico**
-- C — Prestação de caixa com saldo declarado diferente do calculado: exigir observação e gravar a diferença no acerto (recomendado).
+- **Corrigido em 02/12** — Prestação de caixa: dinheiro em mãos obrigatório; com diferença para o saldo, responsável e Financeiro precisam explicar, e a diferença fica no acerto e no histórico. O valor do acerto continua sendo o saldo calculado (lançar a diferença como movimentação própria segue como opção).
 - C — Desfazer a baixa de multa, com motivo, só com Ordens de pagamento (recomendado).
 - C — Lista geral de faturas de cartão (recomendado), ou tirar "Faturas" do caminho.
 - C — "Finalizar ajuda" reaproveitando a finalização do contrato (recomendado).

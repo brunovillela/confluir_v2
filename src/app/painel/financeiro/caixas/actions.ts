@@ -7,6 +7,7 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
+import { registroDaDiferenca } from "@/lib/caixa-diferenca"
 import { saldoDaConta } from "@/lib/db/caixa"
 import { reconhecimentosEmAberto } from "@/lib/db/caixa-reconhecimento"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -117,7 +118,11 @@ export async function lancarAporte(
   redirect(`/painel/financeiro/caixas/${contaId}?salvo=1`)
 }
 
-/** Aprova a prestação: acerto zera o saldo e a conta FECHA. */
+/**
+ * Aprova a prestação: acerto zera o saldo e a conta FECHA. Se o dinheiro
+ * declarado não bate com o saldo, a observação é obrigatória e a diferença
+ * fica escrita no acerto e na prestação.
+ */
 export async function aprovarPrestacao(
   _prev: EstadoForm,
   formData: FormData
@@ -145,9 +150,10 @@ export async function aprovarPrestacao(
   const admin = await createAdminClient()
   const { data: prestacao } = await admin
     .from("caixa_prestacoes")
-    .select("id, situacao")
+    .select("id, situacao, saldo_declarado")
     .eq("id", prestacaoId)
     .eq("conta_id", contaId)
+    .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
   if (!prestacao || prestacao.situacao !== "aguardando") {
     return { erro: "Prestação não encontrada ou já decidida." }
@@ -159,7 +165,34 @@ export async function aprovarPrestacao(
     return { erro: "Não foi possível calcular o saldo da conta. Tente de novo." }
   }
 
+  const diferenca = registroDaDiferenca(
+    prestacao.saldo_declarado === null ? null : Number(prestacao.saldo_declarado),
+    saldo
+  )
+  if (diferenca && !observacao) {
+    return {
+      erro: `${diferenca}. Explique na observação da conferência antes de aprovar, ou rejeite a prestação.`,
+      campo: "observacao_financeiro",
+    }
+  }
+
   const agora = new Date().toISOString()
+
+  // Toma a prestação ANTES do acerto: dois cliques, ou o responsável desfazendo
+  // o envio na mesma hora, não geram dois acertos nem fecham conta reaberta.
+  const { data: tomada, error: erroTomar } = await admin
+    .from("caixa_prestacoes")
+    .update({
+      situacao: "aprovada",
+      observacao_financeiro: [diferenca, observacao].filter(Boolean).join(". ") || null,
+      decidida_por_usuario_id: sessao.usuario.id,
+      decidida_em: agora,
+    })
+    .eq("id", prestacaoId)
+    .eq("situacao", "aguardando")
+    .select("id")
+  if (erroTomar) return { erro: `Não foi possível aprovar: ${mensagemErro(erroTomar)}` }
+  if (!tomada?.length) return { erro: "Prestação não encontrada ou já decidida." }
 
   // Acerto de fechamento: devolve o saldo remanescente ao financeiro
   if (saldo !== 0) {
@@ -170,29 +203,36 @@ export async function aprovarPrestacao(
         tipo: "acerto",
         situacao: "confirmada",
         valor: saldo,
-        descricao: "Acerto de fechamento da prestação de contas",
+        descricao: diferenca
+          ? `Acerto de fechamento da prestação de contas. ${diferenca}. ${observacao}`
+          : "Acerto de fechamento da prestação de contas",
         criada_por_usuario_id: sessao.usuario.id,
         confirmada_em: agora,
         emp_proprietaria_id: await tenantAtual(),
       })
     if (erroAcerto) {
+      // Sem o acerto a conta não fecha: a prestação volta para a fila.
+      await admin
+        .from("caixa_prestacoes")
+        .update({
+          situacao: "aguardando",
+          observacao_financeiro: null,
+          decidida_por_usuario_id: null,
+          decidida_em: null,
+        })
+        .eq("id", prestacaoId)
+        .eq("situacao", "aprovada")
       return { erro: `Não foi possível lançar o acerto: ${mensagemErro(erroAcerto)}` }
     }
   }
 
-  await admin
-    .from("caixa_prestacoes")
-    .update({
-      situacao: "aprovada",
-      observacao_financeiro: observacao,
-      decidida_por_usuario_id: sessao.usuario.id,
-      decidida_em: agora,
-    })
-    .eq("id", prestacaoId)
-  await admin
+  const { error: erroConta } = await admin
     .from("caixa_contas")
     .update({ situacao: "fechada", updated_at: agora })
     .eq("id", contaId)
+  if (erroConta) {
+    return { erro: `A prestação foi aprovada, mas a conta não fechou: ${mensagemErro(erroConta)}` }
+  }
 
   revalidarCaixa(contaId)
   redirect(`/painel/financeiro/caixas/${contaId}?salvo=1`)
