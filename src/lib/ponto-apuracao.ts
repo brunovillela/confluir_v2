@@ -109,9 +109,21 @@ export function trabalhadoEm(marcacoes: string[]): number {
 
 const sem = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim()
 
+/**
+ * A ocorrência abona o dia? (01/12/2026) O espelho do Secullum corta a coluna
+ * da justificativa ("ATESTAD", "COMPE", "Fer"): vale o nome inteiro contido na
+ * ocorrência ou a abreviação (3+ letras) que começa um nome da lista. Várias
+ * no mesmo dia ("CAPACIT; BANCO H"): basta uma. `abonam` já sem acento.
+ */
+export function ocorrenciaAbona(oc: string | null, abonam: string[]): boolean {
+  if (!oc) return false
+  const partes = [sem(oc), ...oc.split(/[;/]/).map(sem)].filter(Boolean)
+  return partes.some((p) => abonam.some((a) => p.includes(a) || (p.length >= 3 && a.startsWith(p))))
+}
+
 export function apurarMes(leitura: LeituraCartao, regras: RegrasApuracao): Apuracao {
   const abonam = regras.ocorrenciasAbonam.map(sem).filter(Boolean)
-  const abona = (oc: string | null) => Boolean(oc) && abonam.some((a) => sem(oc!).includes(a))
+  const abona = (oc: string | null) => ocorrenciaAbona(oc, abonam)
   // Jornada prevista do dia: os horários (pares) ou, quando o cartão traz só
   // a carga do dia (um valor, ex.: "05:14"), essa duração.
   const previstoDo = (dow: number) => {
