@@ -13,6 +13,8 @@ const PODEM_USAR_SERVICE_ROLE = [
   "src/lib/auth-diagnostico.ts",
   "src/lib/db/comunicacao.ts",
   "src/lib/db/comunicacao-mensagens.ts",
+  // Envio do resumo de notícias a quem ligou o aviso: roda no tick da Comunicação.
+  "src/lib/db/comunicacao-resumo-aviso.ts",
   // Registro dos e-mails (Gestão › E-mail): grava com a entidade explícita,
   // também no agendador, onde o cliente do tenant não serve.
   "src/lib/db/email-envios.ts",

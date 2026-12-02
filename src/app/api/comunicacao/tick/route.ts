@@ -4,6 +4,7 @@ import {
   gerarResumo,
 } from "@/lib/db/comunicacao"
 import { executarAniversarios, executarMalasDiretas } from "@/lib/db/comunicacao-mensagens"
+import { enviarResumoNoticias } from "@/lib/db/comunicacao-resumo-aviso"
 import { rodarFilasDeEspera, type ResultadoFilasDeEspera } from "@/lib/db/hospedagem-garantida"
 import { createServiceClient } from "@/lib/supabase/admin"
 
@@ -16,7 +17,8 @@ export const maxDuration = 300
  * `x-cron-secret` ou `Authorization: Bearer`). Faz quatro coisas:
  *
  * 1. Resumo de notícias — percorre os tenants com config ativa e, para os que
- *    estão na hora, gera o resumo.
+ *    estão na hora, gera o resumo e o envia a quem ligou "Resumo de notícias
+ *    do dia" em Meu perfil → Avisos (lib/db/comunicacao-resumo-aviso.ts).
  * 2. Aniversariantes — a partir da hora configurada de cada tenant, prepara o
  *    parabéns do dia (mensagem padrão ou específica por pessoa), envia os
  *    e-mails quando automático e manda o aviso à equipe
@@ -48,11 +50,19 @@ async function handler(req: Request): Promise<Response> {
   const unico = new URL(req.url).searchParams.get("tenant")
   const agora = new Date()
   const configs = (await configsAtivasParaTick()).filter((c) => !unico || c.tenantId === unico)
-  const resultados: { tenant: string; id?: string; erro?: string }[] = []
+  const resultados: { tenant: string; id?: string; erro?: string; enviados?: number }[] = []
   for (const c of configs) {
     if (!estaNaHoraDeGerar(c, agora)) continue
     const r = await gerarResumo(c.tenantId, "agendador")
-    resultados.push({ tenant: c.tenantId, id: r.id, erro: r.erro })
+    // Quem ligou "Resumo de notícias do dia" em Meu perfil → Avisos recebe já (uma vez por dia).
+    let enviados: number | undefined
+    if (r.id && r.resumo) {
+      enviados = await enviarResumoNoticias(c.tenantId, r.resumo).catch((e) => {
+        console.error("[comunicacao/tick] envio do resumo:", e)
+        return 0
+      })
+    }
+    resultados.push({ tenant: c.tenantId, id: r.id, erro: r.erro, enviados })
   }
 
   // Aniversários primeiro (poucos e-mails por dia); a mala direta usa o resto do tempo.

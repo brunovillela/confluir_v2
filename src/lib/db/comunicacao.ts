@@ -287,7 +287,7 @@ async function configDoTenant(
 export async function gerarResumo(
   tenantId: string,
   origem: "manual" | "agendador"
-): Promise<{ erro?: string; id?: string }> {
+): Promise<{ erro?: string; id?: string; resumo?: { titulo: string | null; resumo: string } }> {
   const service = createServiceClient()
   const dados = await configDoTenant(service, tenantId)
   if (!dados || dados.fontes.length === 0) {
@@ -339,7 +339,7 @@ Responda SOMENTE com um objeto JSON no formato {"titulo": "...", "resumo": "..."
     .update({ ultima_geracao: new Date().toISOString() })
     .eq("emp_proprietaria_id", tenantId)
 
-  return { id: String(criado.id) }
+  return { id: String(criado.id), resumo: { titulo, resumo } }
 }
 
 // ── Agendamento ──────────────────────────────────────────────────────────────

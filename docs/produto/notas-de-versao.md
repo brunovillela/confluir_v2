@@ -12,6 +12,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Meu perfil
 
+- Avisos: novo Resumo de notícias do dia (o mesmo do painel), para receber todo dia no Telegram, no e-mail ou no celular. Fica desligado até você ligar.
 - O cartão Minhas tarefas aparece também para quem só segue tarefas, e o E-mail principal avisa que não muda o e-mail de entrada.
 
 ### Filiados
@@ -75,6 +76,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Comunicação
 
+- Resumo por IA do painel: o botão Copiar leva o título e o texto, prontos para colar no WhatsApp.
 - Notícias: dá para tirar só a imagem, e mudar a manchete atualiza o aviso do sino.
 
 ### Institucional

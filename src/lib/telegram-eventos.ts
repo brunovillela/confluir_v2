@@ -136,6 +136,8 @@ export const EVENTOS_TELEGRAM = [
   { chave: "lembrete_pendencias", rotulo: "Lembrete diário do que está esperando você", grupo: "resumo" },
   { chave: "resumo_vencimentos", rotulo: "Resumo diário de vencimentos das áreas que você cuida", grupo: "resumo", acesso: { permissoes: PERMISSOES_VENCIMENTOS } },
   { chave: "resumo_semanal", rotulo: "Resumo semanal de gestão (segunda-feira)", grupo: "resumo" },
+  // O mesmo resumo por IA do painel (Comunicação), uma vez por dia, quando é gerado.
+  { chave: "resumo_noticias", rotulo: "Resumo de notícias do dia (o mesmo do painel)", grupo: "resumo" },
 ] as const satisfies readonly { chave: string; rotulo: string; grupo: GrupoEvento; acesso?: Acesso }[]
 
 export type EventoTelegram = (typeof EVENTOS_TELEGRAM)[number]["chave"]
