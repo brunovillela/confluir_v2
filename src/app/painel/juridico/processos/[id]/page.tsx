@@ -301,6 +301,16 @@ export default async function ProcessoPage({
                   <AvaliarReembolsoForm reembolsoId={r.id} processoId={pr.id} />
                 </div>
               )}
+              {podeAprovar && r.situacaoExibida === "ordem_cancelada" && (
+                <GrupoColapsavel titulo="Aprovar de novo">
+                  <AvaliarReembolsoForm
+                    key={r.ordem_pagamento_id}
+                    reembolsoId={r.id}
+                    processoId={pr.id}
+                    ordemCanceladaId={r.ordem_pagamento_id}
+                  />
+                </GrupoColapsavel>
+              )}
             </div>
           ))}
 

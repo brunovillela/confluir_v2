@@ -1,4 +1,5 @@
 import "server-only"
+import { registrarEvento, SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
 import { inserirOrdemVerificada } from "@/lib/db/ordens-verificacao"
 import { avisarQuemPode, depoisDaResposta } from "@/lib/db/avisos"
 import { esquemaAusente } from "@/lib/db/comum"
@@ -13,6 +14,7 @@ import {
   lerDirecao,
   lerOrdem,
   lerOrdemProcesso,
+  situacaoExibidaReembolso,
   statusFinaliza,
   type Direcao,
   type FiltroAndamento,
@@ -934,31 +936,22 @@ export type FiltrosReembolso = {
   situacao?: FiltroSituacaoReembolso
 }
 
-/** Resolve código/pago das ordens de pagamento vinculadas. */
+/** Resolve código/pago/situação das ordens de pagamento vinculadas. */
 async function ordensDosReembolsos(
   ids: string[]
-): Promise<Map<string, { codigo: string | null; pago: boolean }>> {
-  const mapa = new Map<string, { codigo: string | null; pago: boolean }>()
+): Promise<Map<string, { codigo: string | null; pago: boolean; situacao: string | null }>> {
+  const mapa = new Map<string, { codigo: string | null; pago: boolean; situacao: string | null }>()
   const unicos = [...new Set(ids.filter(Boolean))]
   if (unicos.length === 0) return mapa
   const admin = await createAdminClient()
   const { data } = await admin
     .from("ordens_pagamento")
-    .select("id, codigo, pago")
+    .select("id, codigo, pago, situacao")
     .in("id", unicos)
   for (const o of data ?? []) {
-    mapa.set(o.id, { codigo: o.codigo ?? null, pago: o.pago === true })
+    mapa.set(o.id, { codigo: o.codigo ?? null, pago: o.pago === true, situacao: o.situacao ?? null })
   }
   return mapa
-}
-
-function situacaoExibidaReembolso(
-  situacao: string | null,
-  pago: boolean
-): SituacaoReembolsoExibida {
-  if (situacao === "reprovado") return "reprovado"
-  if (situacao === "aprovado") return pago ? "pago" : "aprovado"
-  return "aguardando"
 }
 
 async function enriquecerReembolsos(
@@ -979,7 +972,7 @@ async function enriquecerReembolsos(
     const pago = ordem?.pago ?? false
     return {
       ...l,
-      situacaoExibida: situacaoExibidaReembolso(l.situacao, pago),
+      situacaoExibida: situacaoExibidaReembolso(l.situacao, ordem),
       solicitante: l.solicitante_id ? (usuarios.get(l.solicitante_id) ?? null) : null,
       avaliador: l.avaliador_id ? (usuarios.get(l.avaliador_id) ?? null) : null,
       ordemCodigo: ordem?.codigo ?? null,
@@ -1019,11 +1012,11 @@ export async function listarReembolsos(
     .select(COLUNAS_REEMBOLSO)
     .eq("emp_proprietaria_id", await tenantAtual())
 
-  // Situação: 'aprovado' e 'pago' partilham a coluna 'aprovado' (pago deriva
-  // da ordem), então filtramos por 'aprovado' no banco e refinamos depois.
+  // Situação: 'aprovado', 'pago' e 'ordem_cancelada' partilham a coluna
+  // 'aprovado' (os outros dois derivam da ordem), então filtramos por 'aprovado' no banco e refinamos depois.
   if (filtros.situacao === "aguardando") q = q.eq("situacao", "aguardando")
   else if (filtros.situacao === "reprovado") q = q.eq("situacao", "reprovado")
-  else if (filtros.situacao === "aprovado" || filtros.situacao === "pago") {
+  else if (filtros.situacao === "aprovado" || filtros.situacao === "pago" || filtros.situacao === "ordem_cancelada") {
     q = q.eq("situacao", "aprovado")
   }
 
@@ -1050,11 +1043,9 @@ export async function listarReembolsos(
     },
   }))
 
-  // Refino do filtro pago × a-pagar (deriva da ordem).
-  if (filtros.situacao === "pago") {
-    linhas = linhas.filter((r) => r.situacaoExibida === "pago")
-  } else if (filtros.situacao === "aprovado") {
-    linhas = linhas.filter((r) => r.situacaoExibida === "aprovado")
+  // Refino do filtro pago × a-pagar × ordem cancelada (deriva da ordem).
+  if (filtros.situacao === "pago" || filtros.situacao === "aprovado" || filtros.situacao === "ordem_cancelada") {
+    linhas = linhas.filter((r) => r.situacaoExibida === filtros.situacao)
   }
 
   const termo = filtros.busca?.trim().toLocaleLowerCase("pt-BR")
@@ -1105,10 +1096,10 @@ async function resumosDeProcessos(
   return mapa
 }
 
-/** Total reembolsado (aprovado/pago) de um processo. */
+/** Total reembolsado (aprovado/pago) de um processo; ordem cancelada não conta. */
 export function totalReembolsado(linhas: Reembolso[]): number {
   return linhas
-    .filter((r) => r.situacao === "aprovado")
+    .filter((r) => r.situacaoExibida === "aprovado" || r.situacaoExibida === "pago")
     .reduce((soma, r) => soma + (r.valor ?? 0), 0)
 }
 
@@ -1196,17 +1187,24 @@ export async function urlComprovanteReembolso(
  * (assessoria_id) — é o favorecido da ordem gerada em 'Em autorização'.
  * Update condicionado a situacao='aguardando' protege contra corrida; a
  * ordem órfã é apagada se a corrida for perdida.
+ *
+ * `ordemCanceladaId` (a ordem que a tela mostrava cancelada) aprova DE NOVO um
+ * reembolso aprovado: gera outra ordem e troca o vínculo, condicionado à ordem
+ * antiga. O evento "substituida" na antiga impede que ela reabra
+ * (ordens-ciclo.ts, bloqueioDoReembolsoJuridico).
  */
 export async function avaliarReembolso(
   id: string,
   avaliadorId: string,
-  decisao: { aprovar: boolean; observacao: string | null }
+  decisao: { aprovar: boolean; observacao: string | null; ordemCanceladaId?: string | null }
 ): Promise<{ erro?: string }> {
+  const antigaId = decisao.ordemCanceladaId || null
+  if (antigaId && !decisao.aprovar) return { erro: "Este reembolso já foi avaliado." }
   const admin = await createAdminClient()
 
   const { data: reemb, error: erroLer } = await admin
     .from("juridico_reembolsos")
-    .select("id, valor, descricao_despesa, situacao, solicitante_id, processo_id, comprovante_despesa")
+    .select("id, valor, descricao_despesa, situacao, solicitante_id, processo_id, comprovante_despesa, ordem_pagamento_id, avaliador_id, avaliacao_data, avaliacao_observacao")
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
@@ -1214,7 +1212,13 @@ export async function avaliarReembolso(
     return { erro: esquemaAusente(erroLer) ? AVISO_SQL_REEMBOLSOS : mensagemErro(erroLer) }
   }
   if (!reemb) return { erro: "Reembolso não encontrado." }
-  if (reemb.situacao !== "aguardando") {
+  if (antigaId) {
+    if (reemb.situacao !== "aprovado" || reemb.ordem_pagamento_id !== antigaId) {
+      return { erro: "Este reembolso já foi avaliado de novo. Recarregue a página." }
+    }
+    const trava = await ordemAindaCancelada(antigaId)
+    if (trava) return { erro: trava }
+  } else if (reemb.situacao !== "aguardando") {
     return { erro: "Este reembolso já foi avaliado." }
   }
 
@@ -1259,9 +1263,24 @@ export async function avaliarReembolso(
       return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}` }
     }
     ordemId = ordem.id
+
+    if (antigaId) {
+      // Antes da troca do vínculo: sem esta marca a ordem antiga poderia reabrir.
+      const { error: erroMarca } = await admin.from("ordens_pagamento_eventos").insert({
+        emp_proprietaria_id: await tenantAtual(),
+        ordem_id: antigaId,
+        tipo: "substituida",
+        usuario_id: avaliadorId,
+        descricao: `Reembolso jurídico aprovado de novo: ordem ${ordemCodigo}.`,
+        dados: { juridico_reembolso_id: id, ordem_nova_id: ordemId },
+      })
+      if (erroMarca) {
+        return { erro: `Não foi possível aprovar de novo: ${mensagemErro(erroMarca)}${await descartarOrdem(ordemId, ordemCodigo, avaliadorId)}` }
+      }
+    }
   }
 
-  const { data: alteradas, error } = await admin
+  let gravar = admin
     .from("juridico_reembolsos")
     .update({
       situacao: decisao.aprovar ? "aprovado" : "reprovado",
@@ -1273,12 +1292,41 @@ export async function avaliarReembolso(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-    .eq("situacao", "aguardando")
-    .select("id")
-  if (error) return { erro: `Não foi possível salvar a avaliação: ${mensagemErro(error)}` }
-  if ((alteradas ?? []).length === 0) {
-    if (ordemId) await admin.from("ordens_pagamento").delete().eq("id", ordemId)
-    return { erro: "Este reembolso já foi avaliado por outra pessoa." }
+    .eq("situacao", antigaId ? "aprovado" : "aguardando")
+  if (antigaId) gravar = gravar.eq("ordem_pagamento_id", antigaId)
+  const { data: alteradas, error } = await gravar.select("id")
+  if (error || (alteradas ?? []).length === 0) {
+    const sobra = ordemId ? await descartarOrdem(ordemId, ordemCodigo, avaliadorId) : ""
+    return {
+      erro:
+        (error
+          ? `Não foi possível salvar a avaliação: ${mensagemErro(error)}`
+          : "Este reembolso já foi avaliado por outra pessoa.") + sobra,
+    }
+  }
+
+  if (antigaId && ordemId) {
+    // A antiga pode ter sido reaberta no meio: confere depois de gravar (quem
+    // reabre também confere) e, se for o caso, volta tudo como estava.
+    const trava = await ordemAindaCancelada(antigaId)
+    if (trava) {
+      const { data: voltou, error: erroVolta } = await admin
+        .from("juridico_reembolsos")
+        .update({
+          ordem_pagamento_id: antigaId,
+          avaliador_id: reemb.avaliador_id,
+          avaliacao_data: reemb.avaliacao_data,
+          avaliacao_observacao: reemb.avaliacao_observacao,
+        })
+        .eq("id", id)
+        .eq("ordem_pagamento_id", ordemId)
+        .select("id")
+      if (erroVolta || (voltou ?? []).length === 0) {
+        console.error("avaliarReembolso: vínculo não voltou à ordem antiga", id, erroVolta)
+        return { erro: `${trava} A ordem ${ordemCodigo} já tinha sido gerada: confira as duas com o Financeiro antes de pagar.` }
+      }
+      return { erro: trava + (await descartarOrdem(ordemId, ordemCodigo, avaliadorId)) }
+    }
   }
 
   // Notifica o solicitante (melhor esforço — não desfaz a avaliação).
@@ -1287,7 +1335,7 @@ export async function avaliarReembolso(
       await criarNotificacao({
         usuarioId: reemb.solicitante_id,
         texto: decisao.aprovar
-          ? `Reembolso jurídico aprovado (${formatarMoeda(reemb.valor)}). Ordem ${ordemCodigo} gerada, aguardando autorização do Financeiro.`
+          ? `Reembolso jurídico aprovado${antigaId ? " de novo" : ""} (${formatarMoeda(reemb.valor)}). Ordem ${ordemCodigo} gerada, aguardando autorização do Financeiro.`
           : `Reembolso jurídico reprovado. ${decisao.observacao ?? ""}`.trim(),
       })
     } catch {
@@ -1295,6 +1343,52 @@ export async function avaliarReembolso(
     }
   }
   return {}
+}
+
+/** null quando a ordem segue cancelada e não paga; senão, o motivo para recusar. */
+async function ordemAindaCancelada(ordemId: string): Promise<string | null> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("ordens_pagamento")
+    .select("situacao, pago")
+    .eq("id", ordemId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  if (error) return mensagemErro(error)
+  return data && data.situacao === SITUACAO_CANCELADA && data.pago !== true
+    ? null
+    : "A ordem deste reembolso não está mais cancelada. Recarregue a página."
+}
+
+/**
+ * Desfaz a ordem recém-criada de uma avaliação que não valeu: apaga e, se não
+ * der, cancela. Devolve o aviso a juntar ao erro quando a ordem sobrou ("" se não).
+ */
+async function descartarOrdem(
+  ordemId: string,
+  codigo: string | undefined,
+  usuarioId: string
+): Promise<string> {
+  const admin = await createAdminClient()
+  const { error } = await admin.from("ordens_pagamento").delete().eq("id", ordemId)
+  if (!error) return ""
+  const motivo = "Gerada por uma avaliação de reembolso que não foi gravada."
+  const { data, error: erroCancelar } = await admin
+    .from("ordens_pagamento")
+    .update({
+      situacao: SITUACAO_CANCELADA,
+      cancelamento_motivo: motivo,
+      cancelado_em: new Date().toISOString(),
+      cancelado_por_id: usuarioId,
+    })
+    .eq("id", ordemId)
+    .select("id")
+  if (erroCancelar || (data ?? []).length === 0) {
+    console.error("descartarOrdem:", ordemId, error, erroCancelar)
+    return ` A ordem ${codigo ?? ""} ficou sem reembolso: peça ao Financeiro para cancelá-la.`
+  }
+  await registrarEvento(ordemId, "cancelada", usuarioId, motivo)
+  return ""
 }
 
 /** Contagem de reembolsos aguardando aprovação (badge da fila/hub). */

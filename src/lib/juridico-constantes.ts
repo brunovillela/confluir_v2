@@ -163,8 +163,19 @@ export const SITUACOES_REEMBOLSO = [
 
 export type SituacaoReembolso = (typeof SITUACOES_REEMBOLSO)[number]
 
-/** Situação exibida, incluindo o 'pago' derivado da ordem. */
-export type SituacaoReembolsoExibida = SituacaoReembolso | "pago"
+/** Situação exibida, incluindo 'pago' e 'ordem_cancelada', derivados da ordem. */
+export type SituacaoReembolsoExibida = SituacaoReembolso | "pago" | "ordem_cancelada"
+
+/** Ordem cancelada de reembolso aprovado: nada será pago até aprovar de novo. */
+export function situacaoExibidaReembolso(
+  situacao: string | null,
+  ordem: { pago: boolean; situacao: string | null } | undefined
+): SituacaoReembolsoExibida {
+  if (situacao === "reprovado") return "reprovado"
+  if (situacao !== "aprovado") return "aguardando"
+  if (ordem?.pago) return "pago"
+  return ordem?.situacao === "Cancelada" ? "ordem_cancelada" : "aprovado"
+}
 
 export const ROTULOS_SITUACAO_REEMBOLSO: Record<
   SituacaoReembolsoExibida,
@@ -174,6 +185,7 @@ export const ROTULOS_SITUACAO_REEMBOLSO: Record<
   aprovado: "Aprovado — aguardando pagamento",
   reprovado: "Reprovado",
   pago: "Pago",
+  ordem_cancelada: "Ordem cancelada",
 }
 
 export const FILTROS_SITUACAO_REEMBOLSO = [
@@ -181,6 +193,7 @@ export const FILTROS_SITUACAO_REEMBOLSO = [
   { valor: "aguardando", rotulo: "Aguardando aprovação" },
   { valor: "aprovado", rotulo: "Aprovados (a pagar)" },
   { valor: "pago", rotulo: "Pagos" },
+  { valor: "ordem_cancelada", rotulo: "Ordem cancelada" },
   { valor: "reprovado", rotulo: "Reprovados" },
 ] as const
 

@@ -144,14 +144,17 @@ export function RegistrarReembolsoForm({ processoId }: { processoId: string }) {
 
 /**
  * Avaliação da gestão jurídica: dois submits (aprovar/reprovar) no mesmo form;
- * o botão clicado envia `decisao`. Aprovar gera a ordem de pagamento.
+ * o botão clicado envia `decisao`. Aprovar gera a ordem de pagamento. Com
+ * `ordemCanceladaId`, só aprova de novo (ordem nova no lugar da cancelada).
  */
 export function AvaliarReembolsoForm({
   reembolsoId,
   processoId,
+  ordemCanceladaId,
 }: {
   reembolsoId: string
   processoId?: string
+  ordemCanceladaId?: string | null
 }) {
   const [estado, formAction, pendente] = useActionState(
     avaliarReembolsoAction,
@@ -161,6 +164,15 @@ export function AvaliarReembolsoForm({
     antes: (e) => {
       const botao = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
       if (botao?.value !== "aprovar") return
+      if (ordemCanceladaId) {
+        confirmarEnvio(e, {
+          titulo: "Aprovar de novo e gerar outra ordem?",
+          descricao:
+            "A ordem nova ao escritório é criada na hora e segue para autorização no Financeiro. A ordem cancelada não poderá mais ser reaberta.",
+          confirmar: "Aprovar de novo",
+        })
+        return
+      }
       confirmarEnvio(e, {
         titulo: "Aprovar e gerar a ordem de pagamento?",
         descricao:
@@ -175,18 +187,30 @@ export function AvaliarReembolsoForm({
       {processoId && (
         <input type="hidden" name="processo_id" value={processoId} />
       )}
+      {ordemCanceladaId && (
+        <input type="hidden" name="ordem_cancelada_id" value={ordemCanceladaId} />
+      )}
       <div className="grid gap-1.5">
         <Label htmlFor={`obs-${reembolsoId}`}>
-          Observação{" "}
-          <span className="text-muted-foreground font-normal">
-            (obrigatória ao reprovar)
-          </span>
+          Observação
+          {!ordemCanceladaId && (
+            <>
+              {" "}
+              <span className="text-muted-foreground font-normal">
+                (obrigatória ao reprovar)
+              </span>
+            </>
+          )}
         </Label>
         <Textarea
           id={`obs-${reembolsoId}`}
           name="observacao"
           rows={2}
-          placeholder="Motivo da reprovação ou nota da aprovação"
+          placeholder={
+            ordemCanceladaId
+              ? "Nota da nova aprovação"
+              : "Motivo da reprovação ou nota da aprovação"
+          }
         />
       </div>
       {estado.erro && (
@@ -203,19 +227,21 @@ export function AvaliarReembolsoForm({
           disabled={pendente}
         >
           {pendente ? <Loader2 className="animate-spin" /> : <Check />}
-          Aprovar e gerar ordem
+          {ordemCanceladaId ? "Aprovar de novo e gerar ordem" : "Aprovar e gerar ordem"}
         </Button>
-        <Button
-          type="submit"
-          name="decisao"
-          value="reprovar"
-          size="sm"
-          variant="outline"
-          disabled={pendente}
-        >
-          <X />
-          Reprovar
-        </Button>
+        {!ordemCanceladaId && (
+          <Button
+            type="submit"
+            name="decisao"
+            value="reprovar"
+            size="sm"
+            variant="outline"
+            disabled={pendente}
+          >
+            <X />
+            Reprovar
+          </Button>
+        )}
       </div>
     </form>
   )

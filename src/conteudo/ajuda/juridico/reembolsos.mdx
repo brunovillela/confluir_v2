@@ -20,10 +20,11 @@ pela gestão jurídica e vira uma ordem de pagamento.
 | **Aguardando aprovação** | Despesa registrada, sem avaliação | Ao clicar em **Registrar despesa** |
 | **Aprovado — aguardando pagamento** | A ordem de pagamento foi gerada e ainda não foi paga | Ao clicar em **Aprovar e gerar ordem** |
 | **Pago** | A ordem de pagamento foi paga no Financeiro | Sozinha, quando o Financeiro registra o pagamento |
+| **Ordem cancelada** | A ordem de pagamento foi cancelada: nada será pago | Sozinha, quando o Financeiro cancela a ordem. Dá para **aprovar de novo** (abaixo) |
 | **Reprovado** | Recusado, com o motivo na observação | Ao clicar em **Reprovar** |
 
-Aprovado e Reprovado não voltam para Aguardando: uma despesa avaliada não pode
-ser avaliada de novo.
+Aprovado e Reprovado não voltam para Aguardando. A única nova avaliação possível
+é **aprovar de novo** a despesa cuja ordem foi cancelada.
 
 ## Registrar a despesa
 
@@ -105,9 +106,38 @@ motivo.
   **Aprovar e gerar ordem** pede confirmação e, confirmado, cria na hora uma
   ordem de pagamento ao escritório. Não há como desaprovar pelo Jurídico. Se aprovou por
   engano, peça ao Financeiro para cancelar a ordem antes de ela ser autorizada.
-  Mesmo com a ordem cancelada, o reembolso continua aparecendo como
-  **Aprovado — aguardando pagamento**.
+  O reembolso passa a **Ordem cancelada** e sai do **Total aprovado** do processo.
 </Aviso>
+
+## A ordem foi cancelada: aprovar de novo
+
+Se a despesa ainda deve ser paga, aprove de novo. Se não deve, não precisa fazer
+nada: ela fica como **Ordem cancelada**.
+
+<PassoAPasso>
+  <Passo titulo="Ache a despesa">
+    Na fila **Reembolsos jurídicos**, escolha **Ordem cancelada** no filtro de
+    situação e clique em **Filtrar**. Ou abra o processo.
+  </Passo>
+  <Passo titulo="Abra Aprovar de novo">
+    Sob a despesa, clique em **Aprovar de novo**. A **Observação** é opcional e
+    substitui a da avaliação anterior.
+  </Passo>
+  <Passo titulo="Confirme">
+    Clique em **Aprovar de novo e gerar ordem** e confirme.
+  </Passo>
+</PassoAPasso>
+
+**O que acontece:** nasce uma ordem nova, **Em autorização**, com o escritório
+que está no processo hoje e o centro de custo atual. O reembolso volta a
+**Aprovado — aguardando pagamento**, com o código da ordem nova, e quem registrou
+recebe o aviso no sino. A ordem cancelada ganha, no histórico dela, a linha
+**Substituída por outra ordem** e **não pode mais ser reaberta**: assim a despesa
+não é paga duas vezes.
+
+Se, em vez disso, o Financeiro usar **Desfazer cancelamento** na ordem antiga
+antes da nova aprovação, o reembolso volta sozinho a **Aprovado — aguardando
+pagamento** e não há o que aprovar.
 
 <Print src="juridico/reembolsos.png" alt="Fila de reembolsos de processo com situação, valor e link ao processo." legenda="Fila de reembolsos com aprovação da gestão jurídica." />
 
@@ -119,7 +149,7 @@ resto:
 | Filtro | Opções |
 |---|---|
 | Busca | Número do processo, escritório, descrição da despesa ou nome de quem registrou |
-| Situação | **Todas as situações**, **Aguardando aprovação**, **Aprovados (a pagar)**, **Pagos** ou **Reprovados** |
+| Situação | **Todas as situações**, **Aguardando aprovação**, **Aprovados (a pagar)**, **Pagos**, **Ordem cancelada** ou **Reprovados** |
 
 Clique em **Filtrar** para aplicar e em **Limpar** para voltar ao padrão. Cada
 cartão mostra o valor, a descrição, o processo (com link), o escritório, quem
@@ -165,9 +195,12 @@ definida, a tela avisa em amarelo que as ordens sairão sem centro de custo.
 - **"Este reembolso já foi avaliado."** ou **"Este reembolso já foi avaliado
   por outra pessoa."** Alguém avaliou antes de você. Recarregue a página para
   ver a decisão.
+- **"Este reembolso já foi avaliado de novo."** ou **"A ordem deste reembolso não
+  está mais cancelada."** Alguém aprovou de novo, ou o Financeiro desfez o
+  cancelamento, antes de você. Recarregue a página.
 - **"Não foi possível gerar a ordem de pagamento: …"** A conferência das ordens
   barrou a ordem (por exemplo, por uma regra da Auditoria das ordens). A
-  despesa continua **Aguardando aprovação**. Leia o motivo e fale com o
+  despesa continua como estava. Leia o motivo e fale com o
   Financeiro.
 - **"Aprovei mas o pagamento não saiu."** A ordem nasce **Em autorização** e
   ainda passa pela alçada do Financeiro.

@@ -118,7 +118,7 @@ Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
   - A fatura não se desfaz depois de a ordem ser cancelada.
 - Jurídico:
   - O registro é gravado antes do arquivo; se o envio falha, um novo envio duplica: `homologacoes/actions.ts:97-104`.
-  - O reembolso fica preso quando a ordem é cancelada: `lib/db/juridico.ts:911-916`.
+  - (corrigido em 02/12) O reembolso ficava preso quando a ordem era cancelada: `lib/db/juridico.ts:911-916`.
   - O número do processo não é conferido contra repetição.
 - Hospedagem:
   - A fatura com ordem cancelada fica presa, e o hotel garantido não fatura: `lib/db/hospedagem.ts:1252,1273-1282`.
@@ -192,7 +192,7 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - C — Desfazer a baixa de multa, com motivo, só com Ordens de pagamento (recomendado).
 - C — Lista geral de faturas de cartão (recomendado), ou tirar "Faturas" do caminho.
 - C — "Finalizar ajuda" reaproveitando a finalização do contrato (recomendado).
-- C — Reembolso jurídico com a ordem cancelada: mostrar "Ordem cancelada" e permitir aprovar de novo (recomendado).
+- **Corrigido em 02/12** — Reembolso jurídico com a ordem cancelada: aparece como "Ordem cancelada", sai do total aprovado e pode ser aprovado de novo, com ordem nova. A ordem antiga não reabre.
 - B — Listas do Jurídico com mais de 1.000 registros: busca e paginação no banco (view ou RPC).
 - Pendente — Viagens, "Nenhum e-mail saiu": o arquivo estava em edição noutra sessão. Texto sugerido: "…ou desligou esse aviso nas preferências".
 

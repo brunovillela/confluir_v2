@@ -236,6 +236,16 @@ export default async function ReembolsosPage({
                     />
                   </GrupoColapsavel>
                 )}
+                {podeAprovar && r.situacaoExibida === "ordem_cancelada" && (
+                  <GrupoColapsavel titulo="Aprovar de novo">
+                    <AvaliarReembolsoForm
+                      key={r.ordem_pagamento_id}
+                      reembolsoId={r.id}
+                      processoId={r.processo.id}
+                      ordemCanceladaId={r.ordem_pagamento_id}
+                    />
+                  </GrupoColapsavel>
+                )}
               </CardContent>
             </Card>
           ))}

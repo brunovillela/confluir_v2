@@ -11,6 +11,7 @@ const VARIANTE: Record<
   aguardando: "warning",
   aprovado: "secondary",
   pago: "success",
+  ordem_cancelada: "warning",
   reprovado: "destructive",
 }
 

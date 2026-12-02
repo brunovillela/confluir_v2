@@ -45,6 +45,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Jurídico
 
+- Reembolsos: quando a ordem de pagamento é cancelada, a despesa aparece como Ordem cancelada e pode ser aprovada de novo, com uma ordem nova. A ordem antiga não pode mais ser reaberta, para não pagar duas vezes.
 - Homologação e despesa não duplicam mais quando o envio do arquivo falha; número de processo repetido é recusado.
 
 ### Patrimônio

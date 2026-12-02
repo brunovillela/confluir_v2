@@ -88,6 +88,7 @@ export async function avaliarReembolsoAction(
   const { erro } = await avaliarReembolso(id, sessao.usuario.id, {
     aprovar: decisao === "aprovar",
     observacao,
+    ordemCanceladaId: texto(formData, "ordem_cancelada_id") || null,
   })
   if (erro) return { erro }
 
