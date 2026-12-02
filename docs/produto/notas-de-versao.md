@@ -17,6 +17,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Representação Sindical
 
+- Apuração: Encerrar só segue com todas as urnas físicas concluídas, e a tela lista as que faltam, com a situação e o apurador. Urna que não foi usada sai da conta ao desligar Urna ativa. Concluir a urna pede a contagem salva e os envelopes em separado decididos, e a urna digital não tem mais contagem à mão (o sistema já soma os votos dela).
 - Votação presencial: o mesário pode cancelar uma cédula aberta (o eleitor que saiu sem votar pode voltar) e trocar o terminal; as duas ações ficam registradas como anomalia da urna. O dia que passou da meia-noite sem fechamento pede o fechamento antes de abrir outro, o tipo da urna já usada não muda mais, e a lista avisa quando há mais de 50 nomes.
 - Votações: a rodada não pode mais ter o período encurtado deixando assembleias já cadastradas de fora. Filiação coletiva: a faixa da reversão diz em que condição as pessoas ficaram.
 

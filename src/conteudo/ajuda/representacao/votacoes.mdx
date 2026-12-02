@@ -869,14 +869,15 @@ apurador e clique em **Atribuir**. Cada urna tem um apurador. O apurador acessa
   </Passo>
   <Passo titulo="Conta os votos">
     Lança a contagem **por opção** cadastrada na rodada, mais **branco** e
-    **nulo**, e clica em **Salvar contagem**. Só a contagem de urna **física**
-    entra no resultado: na urna **digital** os votos já são contados pelo sistema,
-    e números lançados à mão nela são ignorados na aba Apuração.
+    **nulo**, e clica em **Salvar contagem**. Só a urna **física** se conta: na
+    **digital** os votos já são somados pelo sistema, e a tela não pede contagem.
   </Passo>
   <Passo titulo="Conclui">
     **Concluir apuração da urna** trava a urna com a **última contagem salva** —
     não com o que está digitado na tela — e não tem volta. Clique em **Salvar
-    contagem**, confira os números e só então conclua.
+    contagem**, confira os números e só então conclua. Sem contagem salva, o
+    sistema recusa (urna sem votos: salve com zero em tudo). Também recusa se
+    houver envelope de voto em separado sem decisão nesta urna.
   </Passo>
 </PassoAPasso>
 
@@ -915,17 +916,17 @@ resultado parcial.
 
 **Encerrar apuração**, no cartão **Resultado e fechamento**, congela o resultado,
 libera-o ao filiado em **Minhas votações**, avisa quem votou, calcula o hash e roda
-a conferência da votação. O sistema recusa o encerramento se houver voto em
-separado sem decisão. O botão fica apagado até o término da assembleia ("A
-apuração só pode ser encerrada após o término da assembleia.") e **não abre
-diálogo de confirmação**: o primeiro clique já encerra e agenda o e-mail do
-resultado.
+a conferência da votação. O sistema recusa o encerramento se houver **urna física
+sem apuração concluída** ou voto em separado sem decisão. O botão fica apagado até
+o término da assembleia ("A apuração só pode ser encerrada após o término da
+assembleia.") e enquanto faltar urna; ao clicar, pede confirmação.
 
 <PassoAPasso>
   <Passo titulo="Confira as urnas">
-    Com urnas físicas, ligue ou escreva para cada apurador e confirme que a urna
-    dele foi contada, salva e **concluída**. A tela não mostra a situação de cada
-    urna na apuração.
+    O cartão lista as urnas físicas que faltam, com a situação e o apurador de cada
+    uma. Cada apurador conta, salva e **conclui** a dele em `/apurador`. Urna que
+    não foi usada: desligue **Urna ativa** em **Urnas e mesários**, e ela sai da
+    lista (se teve abertura, presença ou voto em separado, precisa ser apurada).
   </Passo>
   <Passo titulo="Decida os votos em separado">
     No cartão dos votos em separado, **Deferir** ou **Indeferir** cada um. Quem
@@ -944,12 +945,11 @@ resultado.
   </Passo>
 </PassoAPasso>
 
-<Aviso tipo="perigo" titulo="Confira as urnas físicas antes de encerrar">
-  O total da aba Apuração soma **toda contagem salva** pelos apuradores, inclusive
-  de urna ainda **não concluída**, e o encerramento **não confere** se cada urna
-  física foi concluída. Antes de clicar em **Encerrar apuração**, confirme com os
-  apuradores que todas as urnas físicas foram contadas e concluídas. Encerrar
-  avisa quem votou; corrigir depois exige **Reabrir apuração**, que fica no livro.
+<Aviso tipo="atencao" titulo="Antes de encerrar, o total é provisório">
+  Enquanto faltar urna, o total da aba Apuração soma também o **rascunho salvo** das
+  que não foram concluídas, e a tela diz que é provisório. O encerramento só segue
+  com todas concluídas, e encerrar avisa quem votou; corrigir depois exige **Reabrir
+  apuração**, que fica no livro.
 </Aviso>
 
 **Reabrir apuração** exige um **motivo** de ao menos 5 caracteres. Ele fica no
@@ -1051,8 +1051,11 @@ provisório. Encerrada, o PDF traz o hash do resultado.
 - **"O eleitor quer votar em branco pela internet."** Não existe: todas as
   perguntas são obrigatórias. Cadastre uma opção "Abstenção" antes de a votação
   começar.
-- **"Lancei números na urna digital e não somaram."** É esperado: a urna digital
-  é contada pelo sistema; só a contagem da urna física entra.
+- **"Não acho onde contar a urna digital."** Ela é contada pelo sistema; só a urna
+  física tem contagem.
+- **"Falta concluir a apuração de 1 urna física…"** O apurador dela precisa salvar a
+  contagem e concluir em `/apurador`. Se a urna não foi usada, desligue **Urna
+  ativa**.
 - **"Encerrei a apuração sem querer."** Use **Reabrir apuração**, com o motivo.
   Quem votou já foi avisado do resultado; a reabertura fica no livro.
 

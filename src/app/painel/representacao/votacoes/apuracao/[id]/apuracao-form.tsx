@@ -12,14 +12,24 @@ import { Textarea } from "@/components/ui/textarea"
 import { encerrarApuracaoAction, reabrirApuracaoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
+export type UrnaPendenteNaTela = {
+  id: string
+  nome: string | null
+  status: "em_andamento" | "concluida" | null
+  apurador: string | null
+}
+
 export function ApuracaoForm({
   assembleiaId,
   encerrada,
   disponivel = true,
+  urnasPendentes = [],
 }: {
   assembleiaId: string
   encerrada: boolean
   disponivel?: boolean
+  /** null = não deu para conferir as urnas agora (o servidor confere de novo). */
+  urnasPendentes?: UrnaPendenteNaTela[] | null
 }) {
   const [estEnc, actEnc, pendEnc] = useActionState(encerrarApuracaoAction, {})
   const envio1 = useEnvioFormulario(actEnc, estEnc, {
@@ -116,8 +126,45 @@ export function ApuracaoForm({
           </AlertDescription>
         </Alert>
       )}
+      {disponivel && urnasPendentes === null && (
+        <Alert variant="warning">
+          <AlertDescription>
+            Não foi possível conferir agora as urnas físicas. O sistema confere de
+            novo ao encerrar.
+          </AlertDescription>
+        </Alert>
+      )}
+      {disponivel && urnasPendentes !== null && urnasPendentes.length > 0 && (
+        <Alert variant="warning">
+          <AlertDescription className="grid gap-2">
+            <p>
+              Falta concluir a apuração{" "}
+              {urnasPendentes.length === 1
+                ? "de 1 urna física"
+                : `de ${urnasPendentes.length} urnas físicas`}
+              . Enquanto isso, o encerramento fica bloqueado:
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              {urnasPendentes.map((u) => (
+                <li key={u.id}>
+                  <strong>{u.nome ?? "Urna sem nome"}</strong> —{" "}
+                  {u.status === "em_andamento" ? "apuração em andamento" : "apuração não iniciada"}
+                  {u.apurador ? `, com ${u.apurador}` : ", sem apurador atribuído"}
+                </li>
+              ))}
+            </ul>
+            <p>
+              O apurador conclui em /apurador. Se a urna não foi usada, desligue{" "}
+              <strong>Urna ativa</strong> na aba Urnas e mesários.
+            </p>
+          </AlertDescription>
+        </Alert>
+      )}
       <div>
-        <Button type="submit" disabled={pendEnc || !disponivel}>
+        <Button
+          type="submit"
+          disabled={pendEnc || !disponivel || (urnasPendentes?.length ?? 0) > 0}
+        >
           {pendEnc ? <Loader2 className="animate-spin" /> : <Lock />}
           Encerrar apuração
         </Button>

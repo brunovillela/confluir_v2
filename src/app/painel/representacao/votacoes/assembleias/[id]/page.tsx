@@ -13,6 +13,7 @@ import { temUrna, temVotoOnline } from "@/lib/assembleias-constantes"
 import { requirePermissao } from "@/lib/auth"
 import {
   dadosApuracao,
+  urnasFisicasPendentes,
   listarAssembleiasDaRodada,
   obterAssembleia,
   obterRodada,
@@ -445,8 +446,23 @@ async function AbaUrnas({ id, hrefApuracao }: { id: string; hrefApuracao: string
 }
 
 async function AbaApuracao({ id, apuracao }: { id: string; apuracao: NonNullable<Awaited<ReturnType<typeof dadosApuracao>>> }) {
-  const [acomp, integridade] = await Promise.all([acompanhamentoAssembleia(id), integridadeDaApuracao(id)])
-  return <ConteudoApuracao dados={apuracao} emSeparado={acomp?.emSeparado ?? []} integridade={integridade} />
+  const [acomp, integridade, urnasPendentes] = await Promise.all([
+    acompanhamentoAssembleia(id),
+    integridadeDaApuracao(id),
+    // Falha de leitura não derruba a página: o encerramento confere de novo.
+    urnasFisicasPendentes(id).catch((e: unknown) => {
+      console.error("urnasFisicasPendentes:", e)
+      return null
+    }),
+  ])
+  return (
+    <ConteudoApuracao
+      dados={apuracao}
+      emSeparado={acomp?.emSeparado ?? []}
+      integridade={integridade}
+      urnasPendentes={urnasPendentes}
+    />
+  )
 }
 
 // ── Miúdos ─────────────────────────────────────────────────────────────────

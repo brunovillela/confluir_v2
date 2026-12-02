@@ -12,7 +12,7 @@ import type { IntegridadeApuracao } from "@/lib/db/votacao-livro-apuracao"
 import type { EmSeparadoLinha } from "@/lib/db/votacao-mesarios"
 import { formatarDataHora } from "@/lib/formato"
 
-import { ApuracaoForm } from "./apuracao-form"
+import { ApuracaoForm, type UrnaPendenteNaTela } from "./apuracao-form"
 import { EmSeparadoValidacao } from "./emseparado-validacao"
 import { IntegridadeCard } from "./integridade-card"
 import { RelatoriosApuracao } from "./relatorios"
@@ -26,10 +26,13 @@ export function ConteudoApuracao({
   dados,
   emSeparado,
   integridade = null,
+  urnasPendentes = [],
 }: {
   dados: ApuracaoAssembleia
   emSeparado: EmSeparadoLinha[]
   integridade?: IntegridadeApuracao | null
+  /** Urnas físicas que faltam concluir (null = não deu para conferir). */
+  urnasPendentes?: UrnaPendenteNaTela[] | null
 }) {
   return (
     <>
@@ -55,6 +58,9 @@ export function ConteudoApuracao({
               <CardDescription>
                 Soma dos votos digitais/online e das urnas físicas (por opção, com
                 branco e nulo).
+                {!dados.apuracaoEncerrada && (urnasPendentes === null || urnasPendentes.length > 0)
+                  ? " Total PROVISÓRIO: há urna física sem apuração concluída, e o rascunho já salvo dela entra nesta soma."
+                  : ""}
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-5">
@@ -187,6 +193,7 @@ export function ConteudoApuracao({
               assembleiaId={dados.id}
               encerrada={dados.apuracaoEncerrada}
               disponivel={dados.apuracaoDisponivel}
+              urnasPendentes={urnasPendentes}
             />
           </CardContent>
         </Card>

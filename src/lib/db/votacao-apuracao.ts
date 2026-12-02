@@ -383,6 +383,7 @@ export async function iniciarApuracaoUrna(
   const auth = await urnaDoApurador(urnaId)
   if (!auth) return { erro: "Urna não autorizada." }
   const { emp, urna } = auth
+  if (urna.tipo !== "fisica") return { erro: URNA_DIGITAL }
   if (!dados.lacresOk && (dados.lacresObservacao ?? "").trim().length < RESSALVA_LACRE_MIN) {
     return {
       erro: `Sem atestar os lacres, descreva a ressalva (ao menos ${RESSALVA_LACRE_MIN} caracteres): ela fica registrada no livro da apuração.`,
@@ -436,6 +437,10 @@ export async function iniciarApuracaoUrna(
   return { ok: true }
 }
 
+/** A urna digital não se conta à mão: o número não entraria no resultado. */
+const URNA_DIGITAL =
+  "Urna digital não tem contagem à mão: os votos dela já são somados pelo sistema."
+
 /** Salva a contagem (por opção/branco/nulo) da urna. Substitui a anterior. */
 export async function salvarContagemUrna(
   urnaId: string,
@@ -443,7 +448,8 @@ export async function salvarContagemUrna(
 ): Promise<{ erro?: string; ok?: boolean }> {
   const auth = await urnaDoApurador(urnaId)
   if (!auth) return { erro: "Urna não autorizada." }
-  const { emp } = auth
+  const { emp, urna } = auth
+  if (urna.tipo !== "fisica") return { erro: URNA_DIGITAL }
   const admin = await createAdminClient()
   const { data: sessao } = await admin
     .from("voto_apuracao_urna")
@@ -487,8 +493,49 @@ export async function concluirApuracaoUrna(
 ): Promise<{ erro?: string; ok?: boolean }> {
   const auth = await urnaDoApurador(urnaId)
   if (!auth) return { erro: "Urna não autorizada." }
-  const { emp } = auth
+  const { emp, urna } = auth
+  if (urna.tipo !== "fisica") return { erro: URNA_DIGITAL }
   const admin = await createAdminClient()
+  // Sem contagem salva, concluir fecharia a urna vazia, e não tem volta.
+  const { data: sessao, error: erroSessao } = await admin
+    .from("voto_apuracao_urna")
+    .select("id")
+    .eq("emp_proprietaria_id", emp)
+    .eq("urna_id", urnaId)
+    .eq("status", "em_andamento")
+    .maybeSingle()
+  if (erroSessao) return { erro: `Não foi possível concluir: ${mensagemErro(erroSessao)}` }
+  if (!sessao) return { erro: "A apuração desta urna não está em andamento." }
+  const [contagem, separados] = await Promise.all([
+    admin
+      .from("voto_apuracao_contagem")
+      .select("id", { count: "exact", head: true })
+      .eq("emp_proprietaria_id", emp)
+      .eq("apuracao_urna_id", sessao.id),
+    // Envelope deferido depois da conclusão não teria mais como ser somado.
+    admin
+      .from("voto_em_separado")
+      .select("id", { count: "exact", head: true })
+      .eq("emp_proprietaria_id", emp)
+      .eq("urna_id", urnaId)
+      .eq("status", "pendente")
+      .not("votou_em", "is", null),
+  ])
+  const falha = contagem.error ?? separados.error
+  if (falha) return { erro: `Não foi possível concluir: ${mensagemErro(falha)}` }
+  if (!contagem.count) {
+    return {
+      erro: "Salve a contagem antes de concluir. Se a urna não teve votos, salve com zero em tudo.",
+    }
+  }
+  if (separados.count) {
+    return {
+      erro:
+        separados.count === 1
+          ? "Há 1 envelope de voto em separado sem decisão nesta urna. Espere a comissão decidir, some o deferido e só então conclua."
+          : `Há ${separados.count} envelopes de voto em separado sem decisão nesta urna. Espere a comissão decidir, some os deferidos e só então conclua.`,
+    }
+  }
   // Concluída, a sessão e a contagem travam no banco (R-6).
   const { data, error } = await admin
     .from("voto_apuracao_urna")

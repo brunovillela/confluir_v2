@@ -84,6 +84,15 @@ export default async function ApurarUrnaPage({
           </Alert>
         )}
 
+      {dados.tipo === "digital" ? (
+        <Alert variant="info">
+          <AlertTitle>Urna digital não se conta à mão</AlertTitle>
+          <AlertDescription>
+            Os votos dados no terminal já são somados pelo sistema. Não há
+            contagem para lançar nem conclusão a fazer.
+          </AlertDescription>
+        </Alert>
+      ) : (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Apuração da urna</CardTitle>
@@ -96,6 +105,7 @@ export default async function ApurarUrnaPage({
           <ApuracaoUrna dados={dados} />
         </CardContent>
       </Card>
+      )}
     </div>
   )
 }

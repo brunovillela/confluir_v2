@@ -91,7 +91,7 @@ Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
 - Tabelas de retenção do RPA: quem só registra aquisição direta altera as alíquotas de todos: `compras/rpa/actions.ts:63-67,751-755`.
 
 ### Regras que a tela promete e o código não aplica (ou o contrário)
-- **Encerrar apuração** soma contagens de urnas físicas não concluídas, e a contagem manual de urna digital é ignorada: `lib/db/assembleias.ts:2507-2545`.
+- (corrigido em 02/12) **Encerrar apuração** somava contagens de urnas físicas não concluídas, e a contagem manual de urna digital era ignorada: `lib/db/assembleias.ts:2507-2545`.
 - Oposição:
   - A campanha continua Aberta depois do prazo: `lib/db/oposicao.ts:522-534`.
   - "Não quero me opor" só existe em campanha com vídeo: `portal/oposicao/[id]/oposicao-flow.tsx:306-317`.
@@ -172,7 +172,7 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - Hospedagem: a ordem cancelada cujas reservas já foram refaturadas não volta a valer.
 
 **Representação e eventos**
-- C — Encerrar apuração com urna física sem contagem concluída: barrar o encerramento e listar as urnas, e tirar a contagem manual da urna digital do apurador (recomendado), ou somar só as concluídas e avisar.
+- **Corrigido em 02/12** — Encerrar apuração recusa com urna física sem apuração concluída e lista as que faltam; urna sem uso sai da conta ao ser desativada. A urna digital não tem mais contagem à mão. Concluir a urna exige contagem salva e envelopes em separado decididos.
 - C — Travar nome, janela e mesário da urna durante a votação. Recomendado não travar, porque trocar mesário ou estender horário é uso legítimo.
 - C — Campanha de oposição depois do prazo: mostrar "Prazo encerrado" calculado na hora (recomendado), ou fechar sozinha por rotina.
 - C — "Não quero me opor" também sem vídeo. Recomendado manter como está.

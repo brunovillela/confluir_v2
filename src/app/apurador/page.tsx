@@ -107,7 +107,7 @@ export default async function ApuradorPage() {
                 <div key={u.id} className="grid gap-2 rounded-lg border p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-medium">{u.nome ?? "Urna"}</p>
-                    <Badge
+                    {u.tipo === "fisica" && <Badge
                       variant="outline"
                       className={
                         u.apuracaoStatus === "concluida"
@@ -121,20 +121,26 @@ export default async function ApuradorPage() {
                         <CheckCircle2 className="size-3" />
                       )}
                       {ROTULO_STATUS[u.apuracaoStatus]}
-                    </Badge>
+                    </Badge>}
                   </div>
                   <p className="text-muted-foreground text-xs">
                     {u.assembleiaNome ?? "Assembleia"} ·{" "}
                     {u.tipo === "fisica" ? "física" : "digital"}
                   </p>
-                  <div>
-                    <Button size="sm" variant="outline" asChild>
-                      <Link href={`/apurador/urna/${u.id}`}>
-                        <ClipboardCheck />
-                        Apurar urna
-                      </Link>
-                    </Button>
-                  </div>
+                  {u.tipo === "fisica" ? (
+                    <div>
+                      <Button size="sm" variant="outline" asChild>
+                        <Link href={`/apurador/urna/${u.id}`}>
+                          <ClipboardCheck />
+                          Apurar urna
+                        </Link>
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground text-xs">
+                      Os votos desta urna já são somados pelo sistema.
+                    </p>
+                  )}
                 </div>
               ))}
             </CardContent>

@@ -1,7 +1,10 @@
 import { cache as cacheReact } from "react"
 
 import "server-only"
-import { horaCurta } from "@/lib/assembleias-constantes"
+import { horaCurta,
+  urnasQueImpedemEncerrar,
+  type UrnaParaEncerrar,
+} from "@/lib/assembleias-constantes"
 import {
   colunasHorario,
   colunasSala,
@@ -2602,6 +2605,85 @@ export async function dadosApuracao(
 }
 
 /**
+ * Urnas físicas que ainda não entraram de vez no resultado (ver
+ * urnasQueImpedemEncerrar). Só números e nomes de urna — nada de voto. LANÇA
+ * se uma leitura falhar: na dúvida, o encerramento não segue.
+ */
+export async function urnasFisicasPendentes(
+  assembleiaId: string
+): Promise<(UrnaParaEncerrar & { apurador: string | null })[]> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data: urnas, error } = await admin
+    .from("voto_urnas")
+    .select("id, nome, ativa, apurador_id")
+    .eq("emp_proprietaria_id", emp)
+    .eq("assembleia_id", assembleiaId)
+    .eq("tipo", "fisica")
+    .order("created_at", { ascending: true })
+  if (error) throw error
+  if (!urnas?.length) return []
+  const ids = urnas.map((u) => String(u.id))
+  const apuradorIds = [...new Set(urnas.map((u) => u.apurador_id).filter(Boolean).map(String))]
+  const [sessoes, apuradores, usos] = await Promise.all([
+    admin
+      .from("voto_apuracao_urna")
+      .select("urna_id, status")
+      .eq("emp_proprietaria_id", emp)
+      .in("urna_id", ids),
+    apuradorIds.length
+      ? admin
+          .from("voto_apuradores")
+          .select("id, nome_completo")
+          .eq("emp_proprietaria_id", emp)
+          .in("id", apuradorIds)
+      : Promise.resolve({ data: [], error: null }),
+    Promise.all(
+      ids.map(async (id) => {
+        const [eventos, presencas, separados] = await Promise.all([
+          admin
+            .from("voto_urna_eventos")
+            .select("id", { count: "exact", head: true })
+            .eq("emp_proprietaria_id", emp)
+            .eq("urna_id", id),
+          admin
+            .from("voto_assembleias_aptos")
+            .select("id", { count: "exact", head: true })
+            .eq("emp_proprietaria_id", emp)
+            .eq("presenca_urna_id", id),
+          admin
+            .from("voto_em_separado")
+            .select("id", { count: "exact", head: true })
+            .eq("emp_proprietaria_id", emp)
+            .eq("urna_id", id),
+        ])
+        const falha = eventos.error ?? presencas.error ?? separados.error
+        if (falha) throw falha
+        return [id, (eventos.count ?? 0) + (presencas.count ?? 0) + (separados.count ?? 0) > 0] as const
+      })
+    ),
+  ])
+  if (sessoes.error) throw sessoes.error
+  if (apuradores.error) throw apuradores.error
+  const status = new Map((sessoes.data ?? []).map((s) => [String(s.urna_id), String(s.status)]))
+  const nomes = new Map((apuradores.data ?? []).map((x) => [String(x.id), x.nome_completo as string | null]))
+  const usada = new Map(usos)
+  const apuradorDe = new Map(urnas.map((u) => [String(u.id), u.apurador_id ? (nomes.get(String(u.apurador_id)) ?? null) : null]))
+  return urnasQueImpedemEncerrar(
+    urnas.map((u) => {
+      const st = status.get(String(u.id))
+      return {
+        id: String(u.id),
+        nome: u.nome as string | null,
+        ativa: u.ativa !== false,
+        status: st === "concluida" ? "concluida" : st ? "em_andamento" : null,
+        usada: usada.get(String(u.id)) === true,
+      }
+    })
+  ).map((u) => ({ ...u, apurador: apuradorDe.get(u.id) ?? null }))
+}
+
+/**
  * Encerra a apuração: tira um SNAPSHOT do resultado dinâmico (por opção +
  * branco + nulo) em voto_resultado_final e marca apuracao_encerrada. É esse
  * snapshot que o filiado vê em "Minhas votações".
@@ -2611,6 +2693,16 @@ export async function encerrarApuracao(
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
+
+  // Trava: a contagem de urna física só vale concluída. Antes, o total somava
+  // rascunho salvo e o encerramento nem olhava a situação das urnas. Conferida
+  // ANTES de somar: urna concluída não muda mais (o banco trava).
+  let pendentes: Awaited<ReturnType<typeof urnasFisicasPendentes>>
+  try {
+    pendentes = await urnasFisicasPendentes(assembleiaId)
+  } catch (e) {
+    return { erro: `Não foi possível conferir as urnas físicas: ${mensagemErro(e)}` }
+  }
 
   // A leitura dos votos é paginada e LANÇA se uma página falhar — melhor
   // recusar o encerramento do que gravar um resultado com votos faltando.
@@ -2629,6 +2721,16 @@ export async function encerrarApuracao(
   if (!dados.apuracaoDisponivel) {
     return {
       erro: "A apuração só pode ser encerrada após o término da assembleia.",
+    }
+  }
+
+  if (pendentes.length > 0) {
+    const nomes = pendentes.map((u) => u.nome ?? "urna sem nome").join(", ")
+    return {
+      erro:
+        pendentes.length === 1
+          ? `Falta concluir a apuração de 1 urna física: ${nomes}. Conclua-a em /apurador ou, se ela não foi usada, desligue Urna ativa.`
+          : `Falta concluir a apuração de ${pendentes.length} urnas físicas: ${nomes}. Conclua cada uma em /apurador ou, se não foi usada, desligue Urna ativa.`,
     }
   }
 

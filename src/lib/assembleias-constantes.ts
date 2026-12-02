@@ -419,3 +419,26 @@ export function horaDoVotoSecreto(iso: string): string {
  */
 export const OPCOES_RETER_CONTATOS_DIAS = [30, 60, 90, 180, 365] as const
 export const RETER_CONTATOS_DIAS_PADRAO = 90
+
+/** A urna física como ela está para o encerramento da apuração. */
+export type UrnaParaEncerrar = {
+  id: string
+  nome: string | null
+  ativa: boolean
+  /** Sessão de apuração da urna (null = ninguém começou a apurar). */
+  status: "em_andamento" | "concluida" | null
+  /** Teve abertura, presença ou voto em separado. */
+  usada: boolean
+}
+
+/**
+ * Urnas físicas que impedem encerrar a apuração: todas as que não foram
+ * concluídas, menos a que ninguém usou E foi desativada (Urna ativa
+ * desligada). Urna ativa sem uso registrado também impede: ela pode ter sido
+ * usada em papel, sem internet — só desativar diz que não foi.
+ */
+export function urnasQueImpedemEncerrar(urnas: UrnaParaEncerrar[]): UrnaParaEncerrar[] {
+  return urnas.filter(
+    (u) => u.status !== "concluida" && (u.ativa || u.usada || u.status === "em_andamento")
+  )
+}
