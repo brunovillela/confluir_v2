@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [
+      { modulo: "Pessoal", texto: "Ponto → Relatório: o botão Consolidado gera um PDF curto com as horas extras por mês e por faixa e quem realizou." },
       { modulo: "Viagens", texto: "Nova fatura: o quarto dividido aparece como um bloco e entra inteiro numa fatura só. O valor total é digitado uma vez e se divide igual, por noites ou à mão; a parte de cada pessoa vai para a conta dela. Ler com IA preenche o total do quarto, mesmo que a fatura traga só um dos hóspedes. Se o lançamento não se completa, o valor de cada item volta ao da reserva." },
       { modulo: "Representação Sindical", texto: "Oposição: Registrar envio à empresa vale para quem configura ou para quem avalia." },
       { modulo: "Eventos", texto: "Inscrições: a equipe pode escolher Cancelar (a pedido), sem e-mail de recusa e sem chamar a lista de espera." },

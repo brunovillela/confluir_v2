@@ -52,6 +52,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Pessoal
 
+- Ponto → Relatório: o botão Consolidado gera um PDF curto com as horas extras por mês e por faixa e quem realizou.
 - Ponto: o registro novo nasce bloqueado. Para o funcionário ver e ser avisado, marque Liberado para o funcionário.
 - O tipo de despesa marcado "Exige comprovante" passa a exigir o arquivo; não dá para criar duas remessas de ponto do mesmo mês.
 

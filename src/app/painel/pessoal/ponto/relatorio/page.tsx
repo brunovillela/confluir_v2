@@ -70,6 +70,12 @@ export default async function RelatorioPontoPage({ searchParams }: { searchParam
               </a>
             </Button>
             <Button variant="outline" asChild>
+              <a href={`/painel/pessoal/ponto/relatorio/consolidado?${q}`} target="_blank" rel="noopener">
+                <FileText />
+                Consolidado
+              </a>
+            </Button>
+            <Button variant="outline" asChild>
               <a href={`/painel/pessoal/ponto/relatorio/csv?${q}`}>
                 <Download />
                 Planilha
