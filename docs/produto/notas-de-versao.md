@@ -58,6 +58,11 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Viagens
 
 - Faturas → Nova fatura: escolha o PDF da fatura da agência e clique em Ler com IA. A IA preenche a agência, o número, a emissão, o vencimento, a forma de pagamento e a taxa de serviço, e marca os bilhetes e hospedagens reservados que conferem com a fatura (pela pessoa e pela data ou pelo localizador), já com o valor de cada um. Hospedagem de quarto coletivo é dividida entre os hóspedes. O que está na fatura sem item reservado, o que foi reservado com outro fornecedor e a soma que não bate com o total aparecem como aviso. Confira antes de lançar.
+- Faturas: valor digitado com ponto de milhar ("1.500") vale mil e quinhentos; antes virava R$ 1,50 e ia assim para a ordem. Vale também para o valor da reserva no atendimento.
+- Faturas: quando a auditoria das ordens aponta algo, a tela mostra o que foi apontado e deixa ajustar ou registrar mesmo assim, com a justificativa (antes aparecia só "Não foi possível gerar a compra"). A descrição da compra passa a dizer quantas passagens e hospedagens e para que viagem, como a auditoria pede.
+- Faturas: uma fatura cuja ordem o financeiro cancelou pode ser desfeita; a ordem cancelada fica no histórico e os itens voltam para "a faturar". Antes eles ficavam presos. Item reservado com outra agência não entra mais na fatura desta, e falha no meio do lançamento desfaz tudo, sem deixar ordem pela metade.
+- Ler com IA: nomes parecidos (homônimos, só o sobrenome, ida e volta sem data na linha) não são mais marcados no palpite: viram aviso para marcar à mão. Crédito ou estorno na fatura aparece como aviso, a ida e volta cobrada numa linha só é avisada, a fatura já lançada é apontada antes, e o rodapé mostra quanto falta ou sobra para o total da fatura. Trocar o PDF limpa o que a leitura anterior preencheu, e escolher a agência à mão mantém as marcas da IA.
+- Atendimento: viagem com reserva registrada não pode mais ser recusada (use Cancelar), para o custo continuar na fila de faturas. A exportação em planilha não deixa texto digitado virar fórmula no Excel.
 
 ### Ferramentas
 

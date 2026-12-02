@@ -48,6 +48,52 @@ export function anoDaViagem(v: { inicio: string | null; createdAt: string }): nu
   return Number((v.inicio ?? v.createdAt).slice(0, 4))
 }
 
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
+
+function juntar(partes: string[]): string {
+  return partes.length <= 1 ? (partes[0] ?? "") : `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}`
+}
+
+/**
+ * Descrição da compra gerada pela fatura da agência (01/12/2026): é o que a
+ * auditoria das ordens lê, e ela exige quantidade e finalidade — "Passagens e
+ * hospedagens — fatura X" era sempre apontado. Ex.: "Fatura nº 417 da agência:
+ * 2 passagens rodoviárias e 1 hospedagem (2 diárias), para 2 pessoas, nas
+ * viagens nº 12 (Encontro de Formação) e nº 15 (Plenária em Macaé)."
+ */
+export function descricaoDaFatura(
+  numero: string,
+  itens: {
+    tipo: TipoItemViagem
+    modal: ModalPassagem | null
+    checkin: string | null
+    checkout: string | null
+    beneficiarioNome: string
+    viagemNumero: number | null
+    finalidade: string | null
+  }[]
+): string {
+  const aereas = itens.filter((i) => i.tipo === "passagem" && i.modal !== "rodoviaria").length
+  const rodoviarias = itens.filter((i) => i.tipo === "passagem" && i.modal === "rodoviaria").length
+  const hospedagens = itens.filter((i) => i.tipo === "hospedagem")
+  const noites = hospedagens.reduce((s, i) => s + noitesDaHospedagem(i.checkin, i.checkout), 0)
+  const oQue = [
+    aereas ? plural(aereas, "passagem aérea", "passagens aéreas") : "",
+    rodoviarias ? plural(rodoviarias, "passagem rodoviária", "passagens rodoviárias") : "",
+    hospedagens.length
+      ? `${plural(hospedagens.length, "hospedagem", "hospedagens")}${noites ? ` (${plural(noites, "diária", "diárias")})` : ""}`
+      : "",
+  ].filter(Boolean)
+  const pessoas = new Set(itens.map((i) => i.beneficiarioNome)).size
+  const viagens = new Map<number | null, string | null>()
+  for (const i of itens) if (!viagens.has(i.viagemNumero)) viagens.set(i.viagemNumero, i.finalidade)
+  const corte = (s: string) => (s.length > 80 ? `${s.slice(0, 79).trimEnd()}…` : s)
+  const quais = [...viagens]
+    .sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0))
+    .map(([n, fim]) => `nº ${n ?? "—"}${fim ? ` (${corte(fim)})` : ""}`)
+  return `Fatura nº ${numero.trim()} da agência: ${juntar(oQue)}, para ${plural(pessoas, "pessoa", "pessoas")}, ${quais.length === 1 ? "na viagem" : "nas viagens"} ${juntar(quais)}.`
+}
+
 /** Um resumo por ano, do mais recente ao mais antigo. */
 export function resumirViagensPorAno(viagens: ViagemContavel[]): ResumoAnoViagens[] {
   const porAno = new Map<number, ResumoAnoViagens>()

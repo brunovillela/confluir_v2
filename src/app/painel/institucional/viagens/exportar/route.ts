@@ -26,7 +26,13 @@ export async function GET(request: NextRequest) {
 
   const filtro = lerFiltroViagens(Object.fromEntries(request.nextUrl.searchParams))
   const { viagens } = await listarViagens()
-  const escapar = (v: string) => (/[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+  // Texto digitado por quem pede (motivo, nome) começando com = + - @ virava
+  // fórmula no Excel: o apóstrofo o mantém como texto. Valores e datas não
+  // passam por aqui com sinal (moeda() não gera negativo nesta lista).
+  const escapar = (bruto: string) => {
+    const v = /^[=+\-@\t\r]/.test(bruto) ? `'${bruto}` : bruto
+    return /[";\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+  }
   const moeda = (v: number | null) => (v === null ? "" : v.toFixed(2).replace(".", ","))
 
   const linhas: string[][] = []

@@ -2,6 +2,7 @@ import { expect, test } from "playwright/test"
 
 import {
   anoDaViagem,
+  descricaoDaFatura,
   noitesDaHospedagem,
   resumirViagensPorAno,
   valorDaViagem,
@@ -50,5 +51,23 @@ test.describe("relatório de viagens da pessoa", () => {
       { ano: 2026, viagens: 2, passagens: 2, aereas: 1, rodoviarias: 1, noites: 3, valor: 1020.5 },
       { ano: 2025, viagens: 1, passagens: 1, aereas: 1, rodoviarias: 0, noites: 2, valor: 1200 },
     ])
+  })
+})
+
+test.describe("descrição da compra gerada pela fatura", () => {
+  test("diz quantidade, pessoas e a finalidade de cada viagem", () => {
+    const base = { checkin: null, checkout: null }
+    expect(
+      descricaoDaFatura(" 2026/0417 ", [
+        { ...base, tipo: "passagem", modal: "rodoviaria", beneficiarioNome: "Carlos", viagemNumero: 12, finalidade: "Encontro de Formação Sindical" },
+        { ...base, tipo: "passagem", modal: "rodoviaria", beneficiarioNome: "Operador", viagemNumero: 15, finalidade: "Plenária estadual em Macaé" },
+        { tipo: "hospedagem", modal: null, checkin: "2026-09-05", checkout: "2026-09-07", beneficiarioNome: "Operador", viagemNumero: 15, finalidade: "Plenária estadual em Macaé" },
+      ])
+    ).toBe(
+      "Fatura nº 2026/0417 da agência: 2 passagens rodoviárias e 1 hospedagem (2 diárias), para 2 pessoas, nas viagens nº 12 (Encontro de Formação Sindical) e nº 15 (Plenária estadual em Macaé)."
+    )
+    expect(
+      descricaoDaFatura("9", [{ tipo: "passagem", modal: "aerea", checkin: null, checkout: null, beneficiarioNome: "Ana", viagemNumero: 3, finalidade: null }])
+    ).toBe("Fatura nº 9 da agência: 1 passagem aérea, para 1 pessoa, na viagem nº 3.")
   })
 })

@@ -21,6 +21,7 @@ import { buscarFatura } from "@/lib/db/viagens-faturas"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { DesfazerFatura } from "./desfazer"
+import { SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
 
 export const metadata: Metadata = { title: "Fatura de viagens — Confluir" }
 
@@ -37,7 +38,8 @@ export default async function FaturaViagensPage({
   if (!achada) notFound()
   const { fatura, itens, rateio } = achada
   const urlPdf = await urlArquivoCompras(fatura.arquivo)
-  const podeDesfazer = !fatura.ordemSituacao || fatura.ordemSituacao === "Em autorização"
+  const ordemCancelada = fatura.ordemSituacao === SITUACAO_CANCELADA
+  const podeDesfazer = !fatura.ordemSituacao || fatura.ordemSituacao === "Em autorização" || ordemCancelada
 
   return (
     <>
@@ -188,7 +190,7 @@ export default async function FaturaViagensPage({
         </Card>
       )}
 
-      {podeDesfazer && <DesfazerFatura id={fatura.id} />}
+      {podeDesfazer && <DesfazerFatura id={fatura.id} ordemCancelada={ordemCancelada} />}
     </>
   )
 }

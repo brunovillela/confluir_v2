@@ -19,6 +19,7 @@ import {
   iniciarAtendimento,
   registrarReservaItem,
 } from "@/lib/db/viagens-atendimento"
+import { parseMoedaBR } from "@/lib/valores"
 
 const CHAVE = "viagens_gestao"
 
@@ -97,15 +98,9 @@ export async function salvarReservaAction(
   formData: FormData
 ): Promise<EstadoForm> {
   const sessao = await requirePermissao(CHAVE)
-  // "1.234,56" (com vírgula: ponto é milhar) ou "1234.56" (só ponto: decimal).
+  // "1.500" é mil e quinhentos (antes virava R$ 1,50); "1.234,56" e "1234.56" seguem valendo.
   const valorBruto = String(formData.get("valor") ?? "").replace(/\s|R\$/g, "")
-  const valor = valorBruto
-    ? Number(
-        valorBruto.includes(",")
-          ? valorBruto.replace(/\./g, "").replace(",", ".")
-          : valorBruto
-      )
-    : null
+  const valor = valorBruto ? (parseMoedaBR(valorBruto) ?? Number.NaN) : null
   const voucher = formData.get("voucher")
   const { erro, viagemId } = await registrarReservaItem(
     String(formData.get("item_id") ?? ""),

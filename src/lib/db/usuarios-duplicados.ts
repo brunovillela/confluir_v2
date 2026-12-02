@@ -4,12 +4,14 @@ import { texto } from "@/lib/db/comum"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 import {
   escolherPrincipal,
   nomeComparavel,
   padraoDoNome,
   preferencia,
 } from "@/lib/usuarios-duplicados-regras"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 export { escolherPrincipal }
 
@@ -155,8 +157,9 @@ export async function outrosCadastrosDaPessoa(usuarioId: string): Promise<Cadast
 
 // ── Unificação ───────────────────────────────────────────────────────────────
 
-export const AVISO_SQL_UNIFICACAO =
-  "As duas contas têm acesso, e a unificação ainda não junta as permissões. Rode a migração 20261126005810_unificar_usuarios_permissoes.sql no Supabase antes."
+// Função unificar_usuarios antiga (sem a migração 20261126005810, que junta
+// as permissões): unificar duas contas com acesso derrubaria o login.
+export const AVISO_SQL_UNIFICACAO = avisoIndisponivel("Unificar duas contas que têm acesso")
 
 /**
  * Unifica o `secundario` no `principal` pela função do banco: as referências
@@ -175,7 +178,7 @@ export async function unificarUsuarios(
   const args = { p_emp: emp, p_principal: principal, p_secundario: secundario, p_autor: autorId }
 
   const simulacao = await admin.rpc("unificar_usuarios", { ...args, p_simular: true })
-  if (simulacao.error) return { erro: simulacao.error.message }
+  if (simulacao.error) return { erro: mensagemErro(simulacao.error) }
   const relatorio = (simulacao.data ?? {}) as Record<string, unknown>
   if (!("permissoes_unidas" in relatorio)) {
     const { data: linhas } = await admin
@@ -187,6 +190,6 @@ export async function unificarUsuarios(
   }
 
   const { data, error } = await admin.rpc("unificar_usuarios", { ...args, p_simular: false })
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return { movidos: ((data as { movidos?: Record<string, unknown> })?.movidos ?? {}) }
 }

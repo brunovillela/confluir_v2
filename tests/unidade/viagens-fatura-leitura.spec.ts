@@ -101,6 +101,48 @@ test.describe("leitura da fatura de viagens: casamento das linhas", () => {
     expect(porItem).toEqual({ h1: 500.01, h2: 500 })
   })
 
+  test("inicial e tratamento: RIBEIRO/M MRS é Mariana, RIBEIRO/J não; nome curto vale", () => {
+    expect(semelhancaNome("RIBEIRO/M MRS", "Mariana Souza Ribeiro")).toBe(0.7)
+    expect(semelhancaNome("RIBEIRO/J MR", "Mariana Souza Ribeiro")).toBe(0)
+    expect(semelhancaNome("SOUZA/MARIANA MISS", "Mariana Souza Ribeiro")).toBe(1)
+    expect(semelhancaNome("LI/WEI MSTR", "Wei Li")).toBe(1)
+  })
+
+  test("homônimos no mesmo voo: duas Ribeiro e a linha só com o sobrenome viram aviso, não palpite", () => {
+    const itens = [
+      item({ itemId: "mariana", beneficiarioNome: "Mariana Souza Ribeiro", data: "2026-10-27" }),
+      item({ itemId: "joana", beneficiarioNome: "Joana Ribeiro", data: "2026-10-27" }),
+    ]
+    const r = casarLinhasComItens([linha({ tipo: "passagem", pessoas: ["RIBEIRO"], data: "2026-10-27", valor: 500 })], itens)
+    expect(r.casamentos).toHaveLength(0)
+    expect(r.ambiguos).toEqual([{ linha: 0, pessoa: "RIBEIRO" }])
+    // Com a inicial, desempata.
+    const comInicial = casarLinhasComItens([linha({ tipo: "passagem", pessoas: ["RIBEIRO/J"], data: "2026-10-27", valor: 500 })], itens)
+    expect(comInicial.casamentos.map((c) => c.itemId)).toEqual(["joana"])
+  })
+
+  test("ida e volta sem data na linha: empate, nenhum dos dois é marcado", () => {
+    const itens = [
+      item({ itemId: "ida", beneficiarioNome: "Mariana Souza Ribeiro", data: "2026-10-27" }),
+      item({ itemId: "volta", beneficiarioNome: "Mariana Souza Ribeiro", data: "2026-10-30" }),
+    ]
+    const r = casarLinhasComItens([linha({ tipo: "passagem", pessoas: ["RIBEIRO/MARIANA"], valor: 900 })], itens)
+    expect(r.casamentos).toHaveLength(0)
+    expect(r.ambiguos).toHaveLength(1)
+  })
+
+  test("localizador de grupo sem nome na linha não escolhe ninguém", () => {
+    const itens = [
+      item({ itemId: "a", beneficiarioNome: "Mariana Souza Ribeiro", localizador: "GRP777" }),
+      item({ itemId: "b", beneficiarioNome: "Carlos Andrade da Silva", localizador: "GRP777" }),
+    ]
+    const r = casarLinhasComItens([linha({ tipo: "passagem", localizador: "GRP777", valor: 1800 })], itens)
+    expect(r.casamentos).toHaveLength(0)
+    // Com o nome, casa.
+    const comNome = casarLinhasComItens([linha({ tipo: "passagem", pessoas: ["ANDRADE/CARLOS"], localizador: "GRP777", valor: 900 })], itens)
+    expect(comNome.casamentos.map((c) => c.itemId)).toEqual(["b"])
+  })
+
   test("tipo diferente não casa (passagem × hospedagem)", () => {
     const { casamentos } = casarLinhasComItens(
       [linha({ tipo: "hospedagem", pessoas: ["Mariana Souza Ribeiro"], checkin: "2026-10-27" })],

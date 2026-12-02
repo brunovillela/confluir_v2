@@ -10,11 +10,16 @@ import {
   tiposDeViagem,
 } from "@/lib/db/diarias-config"
 import { rateioDaOrdem, type LinhaRateio } from "@/lib/db/ordens-rateio"
-import { listarViagens } from "@/lib/db/viagens"
+import { listarViagens, nomeDoEvento } from "@/lib/db/viagens"
+import { descricaoDaFatura } from "@/lib/viagens-relatorio"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import type { BeneficiarioViagem, ModalPassagem, TipoItemViagem } from "@/lib/viagens-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
+import type { Apontamento } from "@/lib/auditoria-confirmacao"
+import type { Confirmacao } from "@/lib/db/ordens-verificacao"
+import { SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
 
 /**
  * Faturas das agências. Uma fatura cobre vários itens (bilhetes, diárias de
@@ -31,6 +36,8 @@ export type ItemFaturavel = {
   itemId: string
   viagemId: string
   viagemNumero: number | null
+  /** Para que é a viagem: o evento ou, sem ele, o motivo (vai na descrição da compra). */
+  finalidade: string | null
   beneficiarioNome: string
   beneficiarioTipo: BeneficiarioViagem
   departamentoId: string | null
@@ -93,6 +100,7 @@ export async function itensFaturaveis(): Promise<{
         itemId: i.id,
         viagemId: v.id,
         viagemNumero: v.numero,
+        finalidade: nomeDoEvento(v) ?? (v.motivo || null),
         beneficiarioNome: v.beneficiarioNome,
         beneficiarioTipo: v.beneficiarioTipo,
         departamentoId: v.departamentoId,
@@ -134,6 +142,8 @@ export type NovaFatura = {
   observacao: string | null
   arquivo: File
   linhas: { itemId: string; valor: number; centroCustoId: string }[]
+  /** Alertas da auditoria da ordem que quem lança confirmou (e por quê). */
+  confirmacao?: Confirmacao
 }
 
 const centavos = (v: number) => Math.round(v * 100)
@@ -157,7 +167,7 @@ function distribuirTaxa(valores: number[], taxa: number): number[] {
 export async function registrarFatura(
   nova: NovaFatura,
   usuarioId: string
-): Promise<{ erro?: string; id?: string }> {
+): Promise<{ erro?: string; id?: string; apontamentos?: Apontamento[] }> {
   if (!nova.fornecedorId) return { erro: "Escolha a agência." }
   if (!nova.numero.trim()) return { erro: "Informe o número da fatura." }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(nova.emissao)) return { erro: "Informe a data de emissão." }
@@ -177,6 +187,16 @@ export async function registrarFatura(
   const fora = nova.linhas.filter((l) => !porId.has(l.itemId))
   if (fora.length) {
     return { erro: "Algum item marcado já foi faturado ou deixou de estar reservado — recarregue." }
+  }
+  // Item reservado com OUTRA agência não entra na fatura desta (01/12/2026).
+  const deOutra = nova.linhas
+    .map((l) => porId.get(l.itemId)!)
+    .filter((i) => i.fornecedorId && i.fornecedorId !== nova.fornecedorId)
+  if (deOutra.length) {
+    const nums = [...new Set(deOutra.map((i) => i.viagemNumero ?? "—"))].join(", ")
+    return {
+      erro: `${deOutra.length === 1 ? "Um item marcado foi reservado" : "Itens marcados foram reservados"} com outro fornecedor (viagem nº ${nums}). Troque o fornecedor na reserva do item ou lance na fatura dele.`,
+    }
   }
 
   // Departamento da compra: o informado ou o que mais pesa nos itens.
@@ -245,7 +265,7 @@ export async function registrarFatura(
       // Falta aplicar supabase/viagens-faturas.sql.
       return { erro: "As faturas de viagens ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível registrar a fatura: ${erroFatura?.message}` }
+    return { erro: `Não foi possível registrar a fatura: ${mensagemErro(erroFatura)}` }
   }
   const faturaId = String(fatura.id)
 
@@ -275,7 +295,7 @@ export async function registrarFatura(
       await desfazerItensEFatura()
       return {
         erro: error
-          ? `Não foi possível vincular os itens: ${error.message}`
+          ? `Não foi possível vincular os itens: ${mensagemErro(error)}`
           : "Outra pessoa faturou um destes itens agora — recarregue.",
       }
     }
@@ -285,8 +305,9 @@ export async function registrarFatura(
   const viagensNums = [...new Set(nova.linhas.map((l) => porId.get(l.itemId)!.viagemNumero))]
     .filter((n): n is number => n !== null)
     .sort((a, b) => a - b)
-  const { id: processoId, ordemId, erro: erroCompra } = await criarCompraDireta({
-    produto: `Passagens e hospedagens — fatura ${nova.numero.trim()}`,
+  const { id: processoId, ordemId, erro: erroCompra, apontamentos } = await criarCompraDireta({
+    // Quantidade e finalidade: é o que a auditoria das ordens exige da descrição.
+    produto: descricaoDaFatura(nova.numero, nova.linhas.map((l) => porId.get(l.itemId)!)),
     e_produto: false,
     observacao: [
       `Viagens nº ${viagensNums.join(", ")}.`,
@@ -312,10 +333,28 @@ export async function registrarFatura(
     // Serviço: não passa por "Recebimentos pendentes".
     ja_recebido: true,
     recebedor_id: usuarioId,
+    ...(nova.confirmacao ? { confirmacao: nova.confirmacao } : {}),
   })
+  if (apontamentos?.length) {
+    // A auditoria da ordem apontou algo: nada fica gravado e a tela pergunta
+    // (ajustar ou registrar mesmo assim, com a justificativa).
+    await desfazerItensEFatura()
+    return { apontamentos }
+  }
   if (erroCompra || !processoId || !ordemId) {
     await desfazerItensEFatura()
     return { erro: erroCompra ?? "Não foi possível gerar a compra." }
+  }
+
+  // Daqui em diante, qualquer falha desfaz TUDO: ordem pela metade (sem rateio
+  // ou sem o vínculo com a fatura) seria paga e ficaria órfã ao refaturar.
+  // Ordem: o fornecimento aponta para a ordem e a ordem para o processo (o
+  // rateio cai junto com a ordem, em cascata).
+  const desfazerTudo = async () => {
+    await admin.from("compras_fornecimentos").delete().eq("processo_id", processoId)
+    await admin.from("ordens_pagamento").delete().eq("id", ordemId)
+    await admin.from("compras_solicitacoes").delete().eq("id", processoId)
+    await desfazerItensEFatura()
   }
 
   // 4. Rateio: só quando há mais de uma conta (uma só já é a conta da ordem).
@@ -331,13 +370,21 @@ export async function registrarFatura(
         emp_proprietaria_id: emp,
       }))
     )
-    if (erroRateio) console.error("Falha ao gravar o rateio da fatura:", erroRateio.message)
+    if (erroRateio) {
+      console.error("Falha ao gravar o rateio da fatura:", erroRateio.message)
+      await desfazerTudo()
+      return { erro: `Não foi possível dividir a fatura entre as contas: ${mensagemErro(erroRateio)}. Nada foi gravado.` }
+    }
   }
 
-  await admin
+  const { error: erroVinculo } = await admin
     .from("viagens_faturas")
     .update({ processo_compra_id: processoId, ordem_pagamento_id: ordemId })
     .eq("id", faturaId)
+  if (erroVinculo) {
+    await desfazerTudo()
+    return { erro: `Não foi possível concluir o lançamento: ${mensagemErro(erroVinculo)}. Nada foi gravado.` }
+  }
 
   return { id: faturaId }
 }
@@ -408,7 +455,7 @@ export async function listarFaturas(): Promise<{ disponivel: boolean; faturas: F
     .range(0, 999)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, faturas: [] }
-    throw new Error(`Falha ao listar as faturas: ${error.message}`)
+    throw new Error(`Falha ao listar as faturas: ${mensagemErro(error)}`)
   }
   return { disponivel: true, faturas: (data ?? []).map((f) => mapFatura(f as Record<string, unknown>)) }
 }
@@ -440,7 +487,7 @@ export async function buscarFatura(id: string): Promise<{
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar a fatura: ${error.message}`)
+    throw new Error(`Falha ao buscar a fatura: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const fatura = mapFatura(data as Record<string, unknown>)
@@ -476,35 +523,73 @@ export async function buscarFatura(id: string): Promise<{
 }
 
 /**
- * Desfaz a fatura enquanto a ordem ainda não foi autorizada: apaga ordem,
- * fornecimento e processo, e devolve os itens para "a faturar".
+ * Desfaz a fatura e devolve os itens para "a faturar":
+ * - ordem "Em autorização" (lançou errado): apaga ordem, fornecimento e processo;
+ * - ordem cancelada pelo financeiro (01/12/2026): ordem e processo ficam como
+ *   histórico (cancelados, com o PDF), e só a fatura sai, para a agência poder
+ *   ser faturada de novo — antes os itens ficavam presos para sempre.
+ * Apagar a ordem é condicional à situação: se alguém autorizou no meio do
+ * caminho, nada é apagado.
  */
 export async function desfazerFatura(id: string): Promise<{ erro?: string }> {
   const achada = await buscarFatura(id)
   if (!achada) return { erro: "Fatura não encontrada." }
   const { fatura } = achada
-  if (fatura.ordemSituacao && fatura.ordemSituacao !== "Em autorização") {
+  const cancelada = fatura.ordemSituacao === SITUACAO_CANCELADA
+  if (fatura.ordemSituacao && fatura.ordemSituacao !== "Em autorização" && !cancelada) {
     return {
-      erro: `A ordem já está "${fatura.ordemSituacao}" — peça ao financeiro para cancelá-la antes.`,
+      erro: `A ordem já está "${fatura.ordemSituacao}". Para refazer a fatura, peça ao financeiro para cancelar a ordem.`,
     }
   }
   const admin = await createAdminClient()
-  if (fatura.processoId) {
-    await admin.from("compras_fornecimentos").delete().eq("processo_id", fatura.processoId)
+  if (fatura.ordemId && !cancelada) {
+    // O fornecimento aponta para a ordem: solta o vínculo, apaga a ordem só se
+    // continua em autorização e, se não deu, devolve o vínculo.
+    const ordemId = fatura.ordemId
+    const religar = async () => {
+      if (fatura.processoId) {
+        await admin
+          .from("compras_fornecimentos")
+          .update({ ordem_pagamento_id: ordemId })
+          .eq("processo_id", fatura.processoId)
+          .is("ordem_pagamento_id", null)
+      }
+    }
+    if (fatura.processoId) {
+      const { error: erroSoltar } = await admin
+        .from("compras_fornecimentos")
+        .update({ ordem_pagamento_id: null })
+        .eq("processo_id", fatura.processoId)
+        .eq("ordem_pagamento_id", ordemId)
+      if (erroSoltar) return { erro: `Não foi possível desfazer: ${mensagemErro(erroSoltar)}` }
+    }
+    const { data: apagada, error } = await admin
+      .from("ordens_pagamento")
+      .delete()
+      .eq("id", ordemId)
+      .eq("situacao", "Em autorização")
+      .select("id")
+    if (error || !apagada?.length) {
+      await religar()
+      return {
+        erro: error
+          ? `Não foi possível apagar a ordem: ${mensagemErro(error)}`
+          : "A ordem acabou de mudar de situação. Recarregue a página.",
+      }
+    }
+    if (fatura.processoId) {
+      await admin.from("compras_fornecimentos").delete().eq("processo_id", fatura.processoId)
+      await admin.from("compras_solicitacoes").delete().eq("id", fatura.processoId)
+    }
   }
-  if (fatura.ordemId) {
-    const { error } = await admin.from("ordens_pagamento").delete().eq("id", fatura.ordemId)
-    if (error) return { erro: `Não foi possível apagar a ordem: ${error.message}` }
-  }
-  if (fatura.processoId) {
-    await admin.from("compras_solicitacoes").delete().eq("id", fatura.processoId)
-  }
-  await admin
+  const { error: erroItens } = await admin
     .from("viagens_itens")
     .update({ fatura_id: null, centro_custo_id: null })
     .eq("fatura_id", id)
+  if (erroItens) return { erro: `Não foi possível liberar os itens: ${mensagemErro(erroItens)}` }
   const { error } = await admin.from("viagens_faturas").delete().eq("id", id)
-  if (error) return { erro: `Não foi possível apagar a fatura: ${error.message}` }
-  await admin.storage.from("compras").remove([fatura.arquivo])
+  if (error) return { erro: `Não foi possível apagar a fatura: ${mensagemErro(error)}` }
+  // Com a ordem cancelada, o PDF continua sendo a nota dela no histórico.
+  if (!cancelada) await admin.storage.from("compras").remove([fatura.arquivo])
   return {}
 }

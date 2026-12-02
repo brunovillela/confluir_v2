@@ -10,14 +10,20 @@ import { meiosPagamentoFornecedor, type DetalhePagamento } from "@/lib/db/compra
 import { lerDetalhePagamento } from "@/lib/db/compras-pagamento-form"
 import { desfazerFatura, registrarFatura } from "@/lib/db/viagens-faturas"
 import { lerFaturaViagens, type LeituraFaturaViagens } from "@/lib/db/viagens-fatura-ia"
+import { lerConfirmacao } from "@/lib/db/ordens-verificacao"
+import type { EstadoComApontamentos } from "@/lib/auditoria-confirmacao"
+import { parseMoedaBR } from "@/lib/valores"
 
 const CHAVE = "viagens_gestao"
 
-/** "1.234,56" (com vírgula: ponto é milhar) ou "1234.56" (só ponto: decimal). */
+/**
+ * Valor digitado em reais. "1.500" é mil e quinhentos (antes virava R$ 1,50 e
+ * ia assim para a ordem de pagamento); "1.234,56" e "1234.56" seguem valendo.
+ */
 function lerValor(bruto: FormDataEntryValue | null): number {
   const s = String(bruto ?? "").replace(/\s|R\$/g, "")
   if (!s) return 0
-  return Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s)
+  return parseMoedaBR(s) ?? Number.NaN
 }
 
 function revalidar() {
@@ -32,9 +38,9 @@ function revalidar() {
  * `conta_<id>` — uma linha da tabela do formulário por item.
  */
 export async function registrarFaturaAction(
-  _prev: EstadoForm,
+  _prev: EstadoComApontamentos,
   formData: FormData
-): Promise<EstadoForm> {
+): Promise<EstadoComApontamentos> {
   const sessao = await requirePermissao(CHAVE)
 
   const arquivo = formData.get("arquivo")
@@ -64,7 +70,7 @@ export async function registrarFaturaAction(
     detalhe = lido.detalhe
   }
 
-  const { erro, id } = await registrarFatura(
+  const { erro, id, apontamentos } = await registrarFatura(
     {
       fornecedorId,
       detalhe,
@@ -77,9 +83,11 @@ export async function registrarFaturaAction(
       observacao: String(formData.get("observacao") ?? "").trim() || null,
       arquivo,
       linhas,
+      confirmacao: lerConfirmacao(formData),
     },
     sessao.usuario.id as string
   )
+  if (apontamentos?.length) return { apontamentos }
   if (erro) return { erro }
 
   revalidar()

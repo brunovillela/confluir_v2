@@ -10,6 +10,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { IconePassagem } from "@/components/viagens"
+import { ConfirmacaoAuditoria } from "@/components/confirmacao-auditoria"
+import type { EstadoComApontamentos } from "@/lib/auditoria-confirmacao"
+import { parseMoedaBR } from "@/lib/valores"
 import { DETALHE_DA_FORMA, type FormaPagamentoCompras } from "@/lib/compras-constantes"
 import { formatarMoeda } from "@/lib/formato"
 
@@ -38,12 +41,15 @@ export type ItemParaFatura = {
 
 export type ContaOpcao = { id: string; nome: string; codigo: string | null; grupo: string }
 
+/** "1.500" é mil e quinhentos; "1.234,56" e "1234.56" também valem (mesma regra do servidor). */
 function lerValor(s: string): number {
   const limpo = s.replace(/\s|R\$/g, "")
   if (!limpo) return 0
-  const n = Number(limpo.includes(",") ? limpo.replace(/\./g, "").replace(",", ".") : limpo)
-  return Number.isFinite(n) ? n : 0
+  return parseMoedaBR(limpo) ?? 0
 }
+
+/** O servidor recusa envios acima de 4 MB (next.config: bodySizeLimit). */
+const LIMITE_PDF = 4 * 1024 * 1024
 
 const paraCampo = (v: number | null) => (v === null ? "" : v.toFixed(2).replace(".", ","))
 
@@ -65,12 +71,16 @@ export function FaturaForm({
   departamentos: { id: string; nome: string }[]
   formas: readonly string[]
 }) {
-  const [estado, formAction, pendente] = useActionState(registrarFaturaAction, {})
+  const [estado, formAction, pendente] = useActionState<EstadoComApontamentos, FormData>(registrarFaturaAction, {})
+  const formRef = useRef<HTMLFormElement>(null)
+  const valoresDaReserva = useMemo(
+    () => Object.fromEntries(itens.map((i) => [i.itemId, paraCampo(i.valor)])),
+    [itens]
+  )
+  const itemPorId = useMemo(() => new Map(itens.map((i) => [i.itemId, i])), [itens])
   const [fornecedorId, setFornecedorId] = useState<string | null>(null)
   const [marcados, setMarcados] = useState<Set<string>>(new Set())
-  const [valores, setValores] = useState<Record<string, string>>(() =>
-    Object.fromEntries(itens.map((i) => [i.itemId, paraCampo(i.valor)]))
-  )
+  const [valores, setValores] = useState<Record<string, string>>(() => valoresDaReserva)
   const [taxas, setTaxas] = useState("")
   const [forma, setForma] = useState("Boleto")
   const [numero, setNumero] = useState("")
@@ -88,9 +98,24 @@ export function FaturaForm({
     [leitura]
   )
 
+  /** Desfaz o que a leitura anterior preencheu (outro PDF não herda marcas nem número). */
+  function limparLeitura() {
+    setLeitura(null)
+    setMarcados(new Set())
+    setValores(valoresDaReserva)
+    setNumero("")
+    setEmissao("")
+    setVencimento("")
+    setTaxas("")
+  }
+
   async function lerComIA() {
     const arquivo = arquivoRef.current?.files?.[0]
     if (!arquivo) return
+    if (arquivo.size > LIMITE_PDF) {
+      setLeitura({ erro: "O PDF passa de 4 MB. Reduza o arquivo (por exemplo, imprimindo em PDF de novo) e escolha outra vez." })
+      return
+    }
     setLendo(true)
     const fd = new FormData()
     fd.set("arquivo", arquivo)
@@ -107,14 +132,27 @@ export function FaturaForm({
       setFornecedorId(r.fornecedor.id)
       setAgenciaInicial((a) => ({ id: r.fornecedor!.id, chave: a.chave + 1 }))
     }
-    if (r.numero) setNumero(r.numero)
-    if (r.emissao) setEmissao(r.emissao)
-    if (r.vencimento) setVencimento(r.vencimento)
+    // Sempre sobrescreve: "Ler de novo" não pode deixar o número da leitura anterior.
+    setNumero(r.numero ?? "")
+    setEmissao(r.emissao ?? "")
+    setVencimento(r.vencimento ?? "")
     if (r.forma) setForma(r.forma)
-    if (r.taxas !== undefined) setTaxas(r.taxas)
+    setTaxas(r.taxas ?? "")
     const lidos = r.itens ?? []
     setMarcados(new Set(lidos.map((i) => i.itemId)))
-    setValores((v) => ({ ...v, ...Object.fromEntries(lidos.filter((i) => i.valor).map((i) => [i.itemId, i.valor])) }))
+    // Item casado sem valor na fatura fica EM BRANCO (destacado): com o valor
+    // da reserva no campo, a ida e volta numa linha só era somada em dobro.
+    setValores({ ...valoresDaReserva, ...Object.fromEntries(lidos.map((i) => [i.itemId, i.valor])) })
+  }
+
+  /** Itens que a IA marcou e que aparecem para esta agência. */
+  function marcadosDaLeitura(agencia: string | null): Set<string> {
+    return new Set(
+      (leitura?.itens ?? [])
+        .map((l) => itemPorId.get(l.itemId))
+        .filter((i): i is ItemParaFatura => !!i && !!agencia && (!i.fornecedorId || i.fornecedorId === agencia))
+        .map((i) => i.itemId)
+    )
   }
   // Pix e TED pagam na chave/conta da agência (cadastrada ou nova, que vai
   // para o cadastro dela); Pix por QR Code, no código. As demais formas
@@ -130,10 +168,14 @@ export function FaturaForm({
     () => [...new Set(contas.map((c) => c.grupo))].sort((a, b) => a.localeCompare(b, "pt-BR")),
     [contas]
   )
-  const soma = visiveis
-    .filter((i) => marcados.has(i.itemId))
-    .reduce((s, i) => s + lerValor(valores[i.itemId] ?? ""), 0)
+  // Só contam os marcados que estão na tela (os da agência escolhida): são os que vão no envio.
+  const marcadosVisiveis = visiveis.filter((i) => marcados.has(i.itemId))
+  const soma = marcadosVisiveis.reduce((s, i) => s + lerValor(valores[i.itemId] ?? ""), 0)
   const total = soma + lerValor(taxas)
+  const diferencaDoTotal =
+    leitura?.valorTotal != null && marcadosVisiveis.length > 0
+      ? Math.round((total - leitura.valorTotal) * 100) / 100
+      : 0
 
   const alternar = (id: string) =>
     setMarcados((atual) => {
@@ -145,6 +187,7 @@ export function FaturaForm({
 
   return (
     <form
+      ref={formRef}
       // Pelo onSubmit: o React 19 limpa o formulário depois de uma action, e
       // um erro apagaria número, datas e o PDF escolhido.
       onSubmit={(e) => {
@@ -159,6 +202,8 @@ export function FaturaForm({
           <AlertDescription>{estado.erro}</AlertDescription>
         </Alert>
       )}
+      {/* A ordem passa pela auditoria: os apontamentos abrem aqui (ajustar ou registrar mesmo assim). */}
+      <ConfirmacaoAuditoria estado={estado} formRef={formRef} pendente={pendente} />
 
       <div className="grid gap-3 rounded-lg border border-dashed p-4">
         <div className="grid gap-1.5">
@@ -173,8 +218,13 @@ export function FaturaForm({
               required
               className="max-w-md"
               onChange={(e) => {
-                setArquivoNome(e.target.files?.[0]?.name ?? "")
-                setLeitura(null)
+                const arquivo = e.target.files?.[0]
+                setArquivoNome(arquivo?.name ?? "")
+                if (leitura && !leitura.erro) limparLeitura()
+                else setLeitura(null)
+                if (arquivo && arquivo.size > LIMITE_PDF) {
+                  setLeitura({ erro: "O PDF passa de 4 MB e não será aceito no lançamento. Reduza o arquivo e escolha outra vez." })
+                }
               }}
             />
             <Button type="button" variant="outline" onClick={lerComIA} disabled={lendo || !arquivoNome}>
@@ -238,7 +288,8 @@ export function FaturaForm({
             name="fornecedor_id"
             onChange={(id) => {
               setFornecedorId(id)
-              setMarcados(new Set())
+              // Mantém as marcas da IA que valem para a agência escolhida.
+              setMarcados(marcadosDaLeitura(id))
             }}
           />
         </div>
@@ -347,14 +398,16 @@ export function FaturaForm({
                     name={`valor_${i.itemId}`}
                     inputMode="decimal"
                     placeholder="0,00"
-                    aria-label="Valor na fatura"
+                    aria-label={`Valor na fatura — viagem nº ${i.viagemNumero ?? ""}, ${i.beneficiarioNome}`}
                     value={valores[i.itemId] ?? ""}
                     disabled={!marcado}
+                    aria-invalid={marcado && !(valores[i.itemId] ?? "").trim() ? true : undefined}
+                    className={marcado && !(valores[i.itemId] ?? "").trim() ? "border-destructive" : undefined}
                     onChange={(e) => setValores((v) => ({ ...v, [i.itemId]: e.target.value }))}
                   />
                   <select
                     name={`conta_${i.itemId}`}
-                    aria-label="Conta contábil"
+                    aria-label={`Conta contábil — viagem nº ${i.viagemNumero ?? ""}, ${i.beneficiarioNome}`}
                     defaultValue={i.contaSugerida ?? ""}
                     disabled={!marcado}
                     className={`${SELECT} ${marcado && !i.contaSugerida ? "border-warning" : ""}`}
@@ -404,14 +457,22 @@ export function FaturaForm({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-        <p className="text-sm">
-          {marcados.size} {marcados.size === 1 ? "item" : "itens"} ·{" "}
-          <strong className="text-base">{formatarMoeda(total)}</strong>
-          {lerValor(taxas) > 0 && (
-            <span className="text-muted-foreground"> (itens {formatarMoeda(soma)} + taxa)</span>
+        <div className="grid gap-0.5 text-sm">
+          <p>
+            {marcadosVisiveis.length} {marcadosVisiveis.length === 1 ? "item" : "itens"} ·{" "}
+            <strong className="text-base">{formatarMoeda(total)}</strong>
+            {lerValor(taxas) > 0 && (
+              <span className="text-muted-foreground"> (itens {formatarMoeda(soma)} + taxa)</span>
+            )}
+          </p>
+          {Math.abs(diferencaDoTotal) > 0.05 && (
+            <p className="text-destructive text-xs">
+              O total da fatura é {formatarMoeda(leitura!.valorTotal!)}: {diferencaDoTotal > 0 ? "sobram" : "faltam"}{" "}
+              {formatarMoeda(Math.abs(diferencaDoTotal))} nos itens marcados. Confira antes de lançar.
+            </p>
           )}
-        </p>
-        <Button type="submit" disabled={pendente || marcados.size === 0}>
+        </div>
+        <Button type="submit" disabled={pendente || marcadosVisiveis.length === 0}>
           {pendente ? <Loader2 className="animate-spin" /> : <Send />}
           Lançar e enviar para pagamento
         </Button>

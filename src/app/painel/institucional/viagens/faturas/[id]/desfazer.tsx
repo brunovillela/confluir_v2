@@ -10,20 +10,25 @@ import { desfazerFaturaAction } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
-/** Desfazer enquanto a ordem ainda está em autorização (lançou errado). */
-export function DesfazerFatura({ id }: { id: string }) {
+/**
+ * Desfazer a fatura: enquanto a ordem está em autorização (lançou errado) ou
+ * depois que o financeiro a cancelou — aí a ordem e a compra ficam no
+ * histórico, canceladas, e só os itens voltam para "a faturar".
+ */
+export function DesfazerFatura({ id, ordemCancelada = false }: { id: string; ordemCancelada?: boolean }) {
   const [estado, formAction, pendente] = useActionState(desfazerFaturaAction, {})
   const envio = useEnvioFormulario(formAction, estado, {
     antes: (e) => {
-        confirmarEnvio(e, "Desfazer esta fatura? A ordem de pagamento e a compra são apagadas e os itens voltam para “a faturar”.")
-      },
+      confirmarEnvio(
+        e,
+        ordemCancelada
+          ? "Desfazer esta fatura? A ordem cancelada e a compra continuam no histórico; os itens voltam para “a faturar” e a fatura pode ser lançada de novo."
+          : "Desfazer esta fatura? A ordem de pagamento e a compra são apagadas e os itens voltam para “a faturar”."
+      )
+    },
   })
   return (
-    <form
-      action={formAction} {...envio}
-     
-      className="grid gap-2"
-    >
+    <form action={formAction} {...envio} className="grid gap-2">
       <input type="hidden" name="id" value={id} />
       {estado.erro && (
         <Alert variant="destructive">
@@ -32,7 +37,9 @@ export function DesfazerFatura({ id }: { id: string }) {
       )}
       <div className="flex items-center justify-end gap-3">
         <p className="text-muted-foreground text-xs">
-          Lançou errado? Enquanto a ordem está em autorização, dá para desfazer.
+          {ordemCancelada
+            ? "A ordem desta fatura foi cancelada. Desfaça para lançar os itens de novo."
+            : "Lançou errado? Enquanto a ordem está em autorização, dá para desfazer."}
         </p>
         <Button
           type="submit"

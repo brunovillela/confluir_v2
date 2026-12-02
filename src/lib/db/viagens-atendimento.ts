@@ -26,6 +26,7 @@ import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { origemAtual } from "@/lib/tenant-url"
 import { descreverHorario, ROTULO_MODAL } from "@/lib/viagens-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Atendimento das viagens pela gestão: registrar a reserva de cada item
@@ -60,7 +61,7 @@ export async function iniciarAtendimento(
     .eq("id", id)
     .eq("situacao", "solicitada")
     .select("id")
-  if (error) return { erro: `Não foi possível iniciar: ${error.message}` }
+  if (error) return { erro: `Não foi possível iniciar: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Esta viagem já não está aguardando atendimento." }
   return {}
 }
@@ -127,7 +128,7 @@ export async function registrarReservaItem(
       updated_at: agora(),
     })
     .eq("id", itemId)
-  if (error) return { erro: `Não foi possível gravar a reserva: ${error.message}` }
+  if (error) return { erro: `Não foi possível gravar a reserva: ${mensagemErro(error)}` }
 
   if (viagem.situacao === "solicitada") {
     await admin
@@ -167,7 +168,7 @@ export async function concluirAtendimento(
     .eq("id", id)
     .in("situacao", ["solicitada", "em_atendimento"])
     .select("id")
-  if (error) return { erro: `Não foi possível concluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível concluir: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Outra pessoa acabou de mudar esta viagem — recarregue." }
 
   const atualizada = (await buscarViagem(id)) ?? viagem
@@ -193,6 +194,11 @@ export async function encerrarViagem(
   if (como === "recusada" && viagem.situacao === "atendida") {
     return { erro: "A viagem já foi atendida — use Cancelar." }
   }
+  // Recusada some da lista "a faturar"; com reserva emitida, a agência cobra
+  // mesmo assim. Cancelada mantém os itens reservados na fila da fatura.
+  if (como === "recusada" && viagem.itens.some((i) => i.reservado)) {
+    return { erro: "Esta viagem já tem reserva registrada — use Cancelar, para o custo continuar na fila de faturas." }
+  }
   const admin = await createAdminClient()
   const { data, error } = await admin
     .from("viagens_solicitacoes")
@@ -206,7 +212,7 @@ export async function encerrarViagem(
     .eq("id", id)
     .eq("situacao", viagem.situacao)
     .select("id")
-  if (error) return { erro: `Não foi possível encerrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível encerrar: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Outra pessoa acabou de mudar esta viagem — recarregue." }
 
   const atualizada = (await buscarViagem(id)) ?? viagem

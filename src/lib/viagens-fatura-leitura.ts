@@ -54,27 +54,46 @@ export type Casamento = {
 
 const LIGACOES = new Set(["da", "de", "do", "das", "dos", "e"])
 
-/** Palavras do nome, sem acento, sem ligações; aceita "SOBRENOME/NOME SR". */
-export function palavrasDoNome(nome: string): string[] {
+/** Tratamentos e marcas de tarifa que as companhias põem junto do nome. */
+const TITULOS = new Set(["sr", "sra", "srta", "mr", "mrs", "ms", "miss", "mstr", "dr", "dra", "chd", "inf"])
+
+function pedacosDoNome(nome: string): string[] {
   return semAcento(nome)
     .replace(/[^a-z\s/]/g, " ")
     .split(/[\s/]+/)
-    .filter((p) => p.length >= 2 && !LIGACOES.has(p) && !["sr", "sra", "mr", "mrs", "ms", "chd", "inf"].includes(p))
+    .filter((p) => p && !LIGACOES.has(p) && !TITULOS.has(p))
+}
+
+/** Palavras do nome, sem acento, sem ligações nem tratamentos; aceita "SOBRENOME/NOME SR". */
+export function palavrasDoNome(nome: string): string[] {
+  return pedacosDoNome(nome).filter((p) => p.length >= 2)
+}
+
+/** Iniciais soltas do nome lido ("RIBEIRO/M" → ["m"]). */
+export function iniciaisDoNome(nome: string): string[] {
+  return pedacosDoNome(nome).filter((p) => p.length === 1)
 }
 
 /**
  * Quanto o nome da fatura confere com o de quem viaja, de 0 a 1. A fatura
  * costuma abreviar ("SILVA/MARIANA S"): conta as palavras do nome lido que
  * aparecem no nome completo, exigindo ao menos duas (ou todas, se só houver uma).
+ * Nomes curtos ("LI/WEI") valem; inicial que não é de nenhum nome da pessoa
+ * ("RIBEIRO/J" × Mariana Ribeiro) indica outra pessoa.
  */
 export function semelhancaNome(lido: string, completo: string): number {
-  const a = palavrasDoNome(lido).filter((p) => p.length >= 3)
-  const b = new Set(palavrasDoNome(completo))
+  const a = palavrasDoNome(lido)
+  const palavras = palavrasDoNome(completo)
+  const b = new Set(palavras)
   if (a.length === 0 || b.size === 0) return 0
   const achadas = a.filter((p) => b.has(p)).length
   if (achadas < Math.min(2, a.length)) return 0
-  // Uma palavra só ("MARIANA") é fraca: vale metade, e precisa da data para casar.
-  if (a.length === 1) return 0.5
+  const iniciais = iniciaisDoNome(lido)
+  const sobra = palavras.filter((p) => !a.includes(p))
+  if (iniciais.some((i) => !sobra.some((p) => p.startsWith(i)))) return 0
+  // Uma palavra só ("MARIANA") é fraca: vale metade (com a inicial certa, um
+  // pouco mais) e precisa da data para casar.
+  if (a.length === 1) return iniciais.length > 0 ? 0.7 : 0.5
   return achadas / a.length
 }
 
@@ -108,13 +127,20 @@ function diasEntre(a: string | null, b: string | null): number | null {
 }
 
 /** Pontos de uma pessoa da linha contra um item; 0 = não serve. */
-export function pontuar(linha: LinhaLida, pessoa: string, item: ItemCandidato): number {
+export function pontuar(
+  linha: LinhaLida,
+  pessoa: string,
+  item: ItemCandidato,
+  /** O localizador é de mais de um item (reserva de grupo): sozinho não identifica ninguém. */
+  localizadorDeGrupo = false
+): number {
   if (linha.tipo && linha.tipo !== item.tipo) return 0
   const loc = normalizarLocalizador(linha.localizador)
   const mesmoLoc = loc.length >= 5 && loc === normalizarLocalizador(item.localizador)
   const nome = semelhancaNome(pessoa, item.beneficiarioNome)
   // Sem a pessoa nem o localizador conferindo, não casa (data e cidade não bastam).
   if (!mesmoLoc && nome === 0) return 0
+  if (mesmoLoc && nome === 0 && localizadorDeGrupo) return 0
   // Localizador igual com nome de outra pessoa (reserva de grupo): só pelo nome.
   if (mesmoLoc && nome === 0 && pessoa.trim()) return 0
 
@@ -147,17 +173,32 @@ function partes(valor: number | null, n: number): (number | null)[] {
   return Array.from({ length: n }, (_, i) => (base + (i === 0 ? total - base * n : 0)) / 100)
 }
 
+/** Dois pares mais perto que isto são empate: não se escolhe, avisa-se. */
+export const MARGEM_EMPATE = 10
+
 /**
  * Casa as linhas lidas com os itens: cada par (pessoa da linha × item) recebe
  * pontos; os melhores pares são escolhidos primeiro, sem repetir item nem
- * pessoa. Devolve os casamentos e as pessoas/linhas que ficaram sem item.
+ * pessoa. Devolve os casamentos, as pessoas/linhas que ficaram sem item e as
+ * ambíguas (empate entre dois itens ou entre duas pessoas: escolher seria
+ * palpite).
  */
 export function casarLinhasComItens(
   linhas: LinhaLida[],
   itens: ItemCandidato[]
-): { casamentos: Casamento[]; semItem: { linha: number; pessoa: string }[] } {
+): {
+  casamentos: Casamento[]
+  semItem: { linha: number; pessoa: string }[]
+  ambiguos: { linha: number; pessoa: string }[]
+} {
   type Par = Casamento & { chave: string }
   const pares: Par[] = []
+  // Localizador de mais de um item = reserva de grupo: sozinho não identifica a pessoa.
+  const porLocalizador = new Map<string, number>()
+  for (const i of itens) {
+    const loc = normalizarLocalizador(i.localizador)
+    if (loc) porLocalizador.set(loc, (porLocalizador.get(loc) ?? 0) + 1)
+  }
   const todasPessoas: { linha: number; pessoa: string; chave: string }[] = []
   linhas.forEach((l, li) => {
     const pessoas = l.pessoas.length > 0 ? l.pessoas : [""]
@@ -166,7 +207,8 @@ export function casarLinhasComItens(
       const chave = `${li}:${pi}`
       todasPessoas.push({ linha: li, pessoa: p, chave })
       for (const item of itens) {
-        const pontos = pontuar(l, p, item)
+        const deGrupo = (porLocalizador.get(normalizarLocalizador(item.localizador)) ?? 0) > 1
+        const pontos = pontuar(l, p, item, deGrupo)
         if (pontos >= PONTOS_MINIMOS) {
           pares.push({ itemId: item.itemId, linha: li, pessoa: p, valor: valores[pi], pontos, chave })
         }
@@ -174,17 +216,39 @@ export function casarLinhasComItens(
     })
   })
   pares.sort((a, b) => b.pontos - a.pontos)
+
+  // Empate: a pessoa confere quase igual com dois itens (ida e volta sem data
+  // na linha, linha cobrada duas vezes) ou duas pessoas com o mesmo item
+  // (homônimos no mesmo voo). Nenhum dos empatados casa.
+  const empatadas = new Set<string>()
+  const conferirEmpate = (chaveDo: (p: Par) => string, outroDo: (p: Par) => string) => {
+    const grupos = new Map<string, Par[]>()
+    for (const p of pares) grupos.set(chaveDo(p), [...(grupos.get(chaveDo(p)) ?? []), p])
+    for (const lista of grupos.values()) {
+      const [primeiro, segundo] = lista
+      if (!segundo || outroDo(segundo) === outroDo(primeiro)) continue
+      if (primeiro.pontos - segundo.pontos >= MARGEM_EMPATE) continue
+      for (const p of lista) if (primeiro.pontos - p.pontos < MARGEM_EMPATE) empatadas.add(p.chave)
+    }
+  }
+  conferirEmpate((p) => p.chave, (p) => p.itemId)
+  conferirEmpate((p) => p.itemId, (p) => p.chave)
+
   const itensUsados = new Set<string>()
   const pessoasUsadas = new Set<string>()
   const casamentos: Casamento[] = []
   for (const p of pares) {
+    if (empatadas.has(p.chave)) continue
     if (itensUsados.has(p.itemId) || pessoasUsadas.has(p.chave)) continue
     itensUsados.add(p.itemId)
     pessoasUsadas.add(p.chave)
     casamentos.push({ itemId: p.itemId, linha: p.linha, pessoa: p.pessoa, valor: p.valor, pontos: p.pontos })
   }
   const semItem = todasPessoas
-    .filter((p) => !pessoasUsadas.has(p.chave))
+    .filter((p) => !pessoasUsadas.has(p.chave) && !empatadas.has(p.chave))
     .map(({ linha, pessoa }) => ({ linha, pessoa }))
-  return { casamentos, semItem }
+  const ambiguos = todasPessoas
+    .filter((p) => empatadas.has(p.chave))
+    .map(({ linha, pessoa }) => ({ linha, pessoa }))
+  return { casamentos, semItem, ambiguos }
 }
