@@ -17,6 +17,7 @@ import { requirePermissao } from "@/lib/auth"
 import {
   alertaDaAssinatura,
   obterSolicitacaoDetalhe,
+  prazoAvaliacao,
   ROTULO_SITUACAO_SOLICITACAO,
 } from "@/lib/db/filiacao-publica"
 import { formatarData, formatarDataHora } from "@/lib/formato"
@@ -26,7 +27,7 @@ import { SeloAssinatura } from "@/components/selo-assinatura"
 
 import { AvaliarFichaForm } from "../solicitacoes-forms"
 import { AcoesFichaParada } from "../paradas"
-import { ondeParou } from "@/lib/ficha-filiacao"
+import { esperaDaAvaliacao, ondeParou } from "@/lib/ficha-filiacao"
 import { ReverificarAssinaturaBotao } from "./reverificar"
 
 export const metadata: Metadata = { title: "Avaliar ficha — Confluir" }
@@ -44,6 +45,8 @@ export default async function SolicitacaoDetalhePage({
   const { avaliado, email: envioEmail, condicao: condicaoAprovada } = await searchParams
   const s = await obterSolicitacaoDetalhe(id)
   if (!s) notFound()
+  const prazo = s.situacao === "nao_avaliada" ? await prazoAvaliacao() : null
+  const espera = prazo !== null ? esperaDaAvaliacao(s.updated_at ?? s.created_at, prazo) : null
 
   // Aprovada não volta à avaliação (item 27): desfaz-se pelo cadastro.
   const avaliavel = ["nao_avaliada", "reprovada"].includes(s.situacao)
@@ -77,6 +80,13 @@ export default async function SolicitacaoDetalhePage({
         </div>
         <p className="text-muted-foreground mt-1 text-xs">
           Protocolo {s.protocolo ?? "—"} · enviada em {formatarData(s.created_at)}
+          {espera && (
+            <span className={espera.fora ? "text-destructive" : undefined}>
+              {" "}
+              · aguarda avaliação {espera.dias === 0 ? "desde hoje" : espera.texto} (prazo de {prazo} {prazo === 1 ? "dia" : "dias"}
+              {espera.fora && ", vencido"})
+            </span>
+          )}
         </p>
       </div>
 
@@ -207,7 +217,7 @@ export default async function SolicitacaoDetalhePage({
             <Requisito ok={s.emailVerificado} label="E-mail confirmado pelo aspirante" />
             <Requisito
               ok={s.documentoAssinado}
-              label="Ficha assinada (gov.br) enviada"
+              label={s.assinaturaValidacao?.origem === "confluir" ? "Ficha assinada pelo Confluir" : "Ficha assinada (gov.br) enviada"}
             />
             <Requisito
               ok={Boolean(s.empregadorNome)}
@@ -230,7 +240,15 @@ export default async function SolicitacaoDetalhePage({
                     Abrir ficha assinada
                   </a>
                 </Button>
-                <ReverificarAssinaturaBotao solicitacaoId={s.id} />
+                {s.assinaturaValidacao?.origem === "confluir" ? (
+                  <Button variant="ghost" size="sm" asChild>
+                    <a href={`/verificar/${s.assinaturaValidacao.certificado}`} target="_blank" rel="noreferrer">
+                      Conferir o certificado
+                    </a>
+                  </Button>
+                ) : (
+                  <ReverificarAssinaturaBotao solicitacaoId={s.id} />
+                )}
               </div>
             </div>
           )}

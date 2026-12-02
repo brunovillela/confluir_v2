@@ -76,8 +76,8 @@ export async function lembrarFichasParadas(
       ola +
       (assinatura
         ? paragrafo(
-            `Você preencheu a ficha de filiação a ${escaparHtml(contexto.entidade)}, mas ela ainda não foi assinada. Baixe o PDF, assine no Assinador gov.br e envie o arquivo assinado pela mesma página.`
-          ) + botaoEmail(linkFicha, "Assinar e enviar a ficha")
+            `Você preencheu a ficha de filiação a ${escaparHtml(contexto.entidade)}, mas ela ainda não foi assinada. Abra a página da ficha pelo botão abaixo e siga os passos para assinar.`
+          ) + botaoEmail(linkFicha, "Assinar a ficha")
         : linkVenceu
           ? paragrafo(
               `Você começou a ficha de filiação a ${escaparHtml(contexto.entidade)} e parou no meio. O link anterior venceu, mas o que você preencheu está salvo: comece de novo pelo seu CPF e continue de onde parou.`

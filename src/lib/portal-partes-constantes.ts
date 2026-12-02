@@ -246,6 +246,13 @@ export const PARTES_PORTAL = [
         ajuda: "O associado cadastra e edita quem avisar numa emergência.",
         padrao: true,
       },
+      {
+        chave: "dados_bancarios",
+        tipo: "booleano",
+        rotulo: "Cadastrar conta bancária",
+        ajuda: "O associado informa a conta em que recebe reembolsos e outros pagamentos. O Financeiro confirma antes de valer.",
+        padrao: true,
+      },
     ],
   },
   {

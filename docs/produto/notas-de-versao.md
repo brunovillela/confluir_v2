@@ -19,6 +19,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Filiados
 
 - Avançar etapa tem a caixa Avisar o filiado, marcada, nos avanços que mandam aviso. Cobranças Pix: a baixa feita por engano pode ser desfeita, com motivo.
+- Fichas de filiação: a entidade define o Prazo para avaliar (começa em 5 dias), e a ficha que passa dele aparece como fora do prazo, na lista e nas pendências. Em Como a ficha é assinada, dá para aceitar também a assinatura na página da ficha, com código por e-mail; começa em Só no gov.br.
 - Substituir a ficha ou a carta do vínculo pede confirmação e apaga o arquivo anterior quando nenhum outro cadastro o usa.
 - A troca de condição em massa pela remessa deixa nota no prontuário de cada um e não muda mais as datas de ativação já registradas; e a caixa "Aceita receber mensagens", que não fazia nada, saiu — a mala direta se decide em Consentimentos.
 - Receitas: os números do ano e de Todos os anos são somados no banco e abrem bem mais rápido. Se alguma remessa não puder ser somada, a página avisa em vez de mostrar um total menor.
@@ -40,6 +41,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Financeiro
 
+- Dados bancários a confirmar: os pedidos dos filiados, feitos no portal, entram na mesma fila dos funcionários e diretores.
 - Multas: a baixa errada pode ser desfeita, com motivo, por quem tem Ordens de pagamento. Cartões: o botão Todas as faturas lista as faturas de todos os cartões, com filtro por cartão e situação.
 - Caixa: na prestação de contas, o dinheiro em mãos é obrigatório. Se ele não bate com o saldo, o responsável explica ao enviar e o Financeiro explica ao aprovar; quanto falta ou sobra fica escrito no acerto e no histórico de prestações.
 - Centros de custo: o departamento pode ser editado. O painel ganhou o cartão Cobranças de multas.
@@ -106,6 +108,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Portal do associado
 
+- Meu cadastro: o filiado inclui, altera e exclui a própria conta bancária ou Pix. Vale depois que o Financeiro confirma.
 - A tela de entrada tem o link Dúvidas? Veja como entrar, que abre o passo a passo sem login.
 - Contribuição: se as cobranças Pix não carregarem, a página avisa em vez de dizer que não há cobrança.
 

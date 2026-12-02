@@ -333,6 +333,17 @@ const EXECUTORES: Record<string, Executor> = {
         candidatos.flatMap((c) => c.arquivos ?? [])
       )
       const feitos = candidatos.filter((c) => (c.arquivos ?? []).every((a) => ok.has(a)))
+      // A assinatura começada na página da ficha (código pedido e não usado)
+      // leva nome, CPF e e-mail: sai junto, com a trilha em cascata.
+      for (const lote of lotes(feitos.map((c) => c.id))) {
+        const { error } = await ctx.client
+          .from("documento_assinaturas")
+          .delete()
+          .eq("emp_proprietaria_id", ctx.tenantId)
+          .eq("documento_tipo", "filiacao")
+          .in("documento_id", lote)
+        if (error) throw new Error(`documento_assinaturas: ${mensagemErro(error)}`)
+      }
       // O histórico de etapas (filiacao_solicitacao_eventos) sai em cascata.
       const linhas = await eliminarPorIds(ctx, "filiacao_solicitacoes", feitos.map((c) => c.id))
       return { linhas, arquivos: ok.size, falhas }

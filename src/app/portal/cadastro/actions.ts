@@ -7,6 +7,7 @@ import { voltarAoPrimeiroAcesso, voltarDoFormulario } from "@/app/portal/primeir
 import { requireSessaoPortal } from "@/lib/auth"
 import { siglaDaUf } from "@/lib/cep"
 import { type EstadoForm } from "@/lib/contas"
+import { lerDadosBancariosForm } from "@/lib/dados-bancarios"
 import {
   excluirContatoEmergencia,
   lerContatoEmergencia,
@@ -16,6 +17,7 @@ import { atualizarRegistrosDoCpf, cadastroDoFiliado } from "@/lib/db/filiado-por
 import { pedidoPendente, registrarPedidoPortal } from "@/lib/db/filiacao-pedidos-portal"
 import { opcoesFontesPublicas } from "@/lib/db/filiacao-publica"
 import { conferirCodigoTrocaEmail, enviarCodigoTrocaEmail } from "@/lib/db/portal-codigo-email"
+import { cancelarAlteracao, pedirAlteracao } from "@/lib/db/meus-dados-bancarios"
 import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -356,4 +358,60 @@ export async function informarMudancaEmpregoAction(_prev: EstadoForm, fd: FormDa
   if (r.erro) return { erro: r.erro }
   revalidatePath("/portal/cadastro")
   redirect("/portal/cadastro?salvo=emprego")
+}
+
+// ── Conta bancária (revisão da Filiação, item 34) ───────────────────────────
+
+/** Quem pede e se pode: sessão real, Meu cadastro liberado e o cartão ligado. */
+async function donoDaConta(): Promise<{ erro: string } | { dono: { tipo: "filiado"; id: string } }> {
+  if ((await getVisualizacaoPortal())?.preview) return { erro: ERRO_VISUALIZACAO }
+  const bloqueio = await bloqueioDaParte("cadastro")
+  if (bloqueio) return { erro: bloqueio }
+  if (!(await opcoesDaParte("cadastro")).dados_bancarios) {
+    return { erro: "A conta bancária não é cadastrada pelo portal. Fale com a secretaria." }
+  }
+  const { filiado } = await requireSessaoPortal()
+  return { dono: { tipo: "filiado", id: filiado.filiacaoId } }
+}
+
+/** Inclusão ou alteração da própria conta: só vale quando o Financeiro confirma. */
+export async function pedirMinhaContaAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const quem = await donoDaConta()
+  if ("erro" in quem) return quem
+  const contaId = String(formData.get("conta_id") ?? "") || null
+  if (contaId && !UUID.test(contaId)) return { erro: "Conta inválida." }
+  const lido = lerDadosBancariosForm(formData)
+  if ("erro" in lido) return { erro: lido.erro }
+  const { erro } = await pedirAlteracao({
+    dono: quem.dono,
+    acao: contaId ? "alterar" : "incluir",
+    contaId,
+    dados: lido.dados,
+    principal: formData.get("principal") === "on",
+  })
+  if (erro) return { erro }
+  revalidatePath("/portal/cadastro")
+  return { ok: "Pedido enviado. A conta passa a valer quando o Financeiro confirmar." }
+}
+
+export async function excluirMinhaContaAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const quem = await donoDaConta()
+  if ("erro" in quem) return quem
+  const contaId = String(formData.get("conta_id") ?? "")
+  if (!UUID.test(contaId)) return { erro: "Conta inválida." }
+  const { erro } = await pedirAlteracao({ dono: quem.dono, acao: "excluir", contaId, dados: null, principal: false })
+  if (erro) return { erro }
+  revalidatePath("/portal/cadastro")
+  return { ok: "Pedido de exclusão enviado ao Financeiro." }
+}
+
+export async function cancelarMeuPedidoContaAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const quem = await donoDaConta()
+  if ("erro" in quem) return quem
+  const id = String(formData.get("id") ?? "")
+  if (!UUID.test(id)) return { erro: "Pedido inválido." }
+  const { erro } = await cancelarAlteracao(id, quem.dono)
+  if (erro) return { erro }
+  revalidatePath("/portal/cadastro")
+  return { ok: "Pedido cancelado." }
 }

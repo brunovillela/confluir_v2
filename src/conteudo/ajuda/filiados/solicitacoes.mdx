@@ -33,8 +33,9 @@ sistema por outro.
     Em passos curtos, que ficam salvos. Quem veio pelo e-mail do cadastro encontra
     os dados preenchidos e responde se continua na mesma empresa.
   </Passo>
-  <Passo titulo="Assina no gov.br">
-    Baixa o PDF da ficha, assina no gov.br e envia o arquivo assinado.
+  <Passo titulo="Assina">
+    Baixa o PDF da ficha, assina no gov.br e envia o arquivo assinado. Se a
+    entidade aceitar, pode assinar na própria página, com um código por e-mail.
   </Passo>
   <Passo titulo="Entra na fila">
     A ficha aparece aqui, na situação **Em avaliação**.
@@ -51,7 +52,7 @@ enviou a ficha assinada, com o ponto onde parou e há quantos dias:
 
 - **Não abriu o link do e-mail**;
 - **Parou em** um dos passos da ficha;
-- **Falta assinar no gov.br**.
+- **Falta assinar**.
 
 Um contato costuma resolver, principalmente com quem tem dificuldade com a
 assinatura. Em cada linha:
@@ -75,7 +76,7 @@ CPF, com o que preencheu salvo). São dois lembretes por parada — um passo sal
 ou um contato registrado reabre a contagem — e só para fichas paradas há até 30
 dias. Quem nunca abriu o link do e-mail não recebe: o endereço pode estar errado.
 
-<Print src="filiados/fichas-paradas.png" alt="Quadro Pararam no meio: duas pessoas, uma com Falta assinar no gov.br há 95 dias e outra com Parou em Contato e endereço e o último contato registrado; em cada linha, os botões WhatsApp, Reenviar link, Registrar contato e Desistiu." legenda="Quem parou no meio, com o ponto onde parou e as ações de contato." />
+<Print src="filiados/fichas-paradas.png" alt="Quadro Pararam no meio: duas pessoas, uma com Falta assinar há 95 dias e outra com Parou em Contato e endereço e o último contato registrado; em cada linha, os botões WhatsApp, Reenviar link, Registrar contato e Desistiu." legenda="Quem parou no meio, com o ponto onde parou e as ações de contato." />
 
 ## A lista
 
@@ -90,6 +91,13 @@ situação. Busque por nome, CPF ou matrícula, e filtre pela situação:
 | **Em avaliação** | Pronta para a sua decisão. |
 | **Aprovada** / **Reprovada** | Já avaliada, com quem decidiu e quando. |
 | **Desistência** | O trabalhador desistiu. |
+
+**Prazo para avaliar.** Acima da lista, diga em quantos dias corridos a entidade
+avalia a ficha (5, se ninguém mudar). O prazo conta de quando a ficha assinada
+chegou. Cada ficha **Em avaliação** mostra há quanto tempo espera e, passado o prazo,
+"fora do prazo". Um aviso no alto diz quantas passaram, e a pendência **Fichas de
+filiação fora do prazo** aparece na caixa de entrada. Com o filtro **Em avaliação**, as
+mais antigas vêm primeiro.
 
 ## Avaliar uma solicitação
 
@@ -223,6 +231,27 @@ meio** — por exemplo, a ficha assinada à mão e entregue na sede.
 para fichas enviadas antes do selo existir. A verificação não consulta
 revogação de certificado nem carimbo de tempo; para um laudo oficial, use o
 Verificador de Conformidade do ITI com o mesmo PDF.
+
+## Assinar na própria página
+
+No cartão **Ficha de filiação online**, **Como a ficha é assinada** define o que a
+entidade aceita:
+
+- **Só no gov.br** (o padrão): a pessoa baixa o PDF, assina no gov.br e envia.
+- **No gov.br ou na página da ficha, com código por e-mail**: a pessoa pode assinar
+  sem sair da ficha. Ela lê a ficha, marca os dois aceites, recebe um código de 6
+  dígitos no e-mail e assina. O PDF assinado, com a página do certificado, vai
+  para a avaliação e para o e-mail dela.
+
+O código comprova que a pessoa abre aquele e-mail; **não comprova o CPF**, como faz
+o gov.br. Por isso, quem informou outro e-mail no lugar do que está no cadastro
+continua assinando só no gov.br. Na avaliação, o selo diz que a assinatura foi pelo
+Confluir, e **Conferir o certificado** abre a verificação pública.
+
+<Aviso tipo="atencao" titulo="Antes de aceitar as duas formas">
+  A ficha leva a autorização do desconto em folha. Confira com o jurídico e com as
+  empresas se elas aceitam a assinatura por código.
+</Aviso>
 
 ## Buscar e filtrar a lista
 

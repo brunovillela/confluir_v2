@@ -387,7 +387,7 @@ async function itensComBotao(ctx: Ctx, limite: number): Promise<ItemPendente[]> 
   if (pode("financeiro_pagamento")) {
     for (const a of await linhas("financeiro_dados_bancarios_alteracoes", "id, usuario_id, acao", (q) => q.eq("situacao", "aguardando").limit(10))) {
       const verbo = a.acao === "incluir" ? "incluir uma conta" : a.acao === "alterar" ? "alterar uma conta" : "excluir uma conta"
-      candidatos.push({ tipo: "db", id: String(a.id), pessoa: texto(a.usuario_id), resumo: `pediu para ${verbo} bancária`, link: "/painel/financeiro/contas-bancarias/alteracoes" })
+      candidatos.push({ tipo: "db", id: String(a.id), pessoa: texto(a.usuario_id), resumo: `${a.usuario_id ? "pediu" : "filiado pediu pelo portal"} para ${verbo} bancária`, link: "/painel/financeiro/contas-bancarias/alteracoes" })
     }
   }
   const caixa = await despesasParaReconhecer(uid).catch(() => ({ disponivel: false, lista: [] }))

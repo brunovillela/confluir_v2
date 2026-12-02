@@ -30,11 +30,13 @@ import { opcoesPadrao } from "@/lib/portal-partes-constantes"
 import { ContatosEmergencia } from "@/components/contatos-emergencia"
 import { listarContatosEmergencia } from "@/lib/db/filiacao-contatos-emergencia"
 
+import { minhasAlteracoes, minhasContas } from "@/lib/db/meus-dados-bancarios"
 import { pedidoPendente } from "@/lib/db/filiacao-pedidos-portal"
 import { opcoesFontesPublicas } from "@/lib/db/filiacao-publica"
 
 import { excluirMeuContatoEmergencia, informarMudancaEmpregoAction, salvarMeuContatoEmergencia } from "./actions"
 import { CadastroForm } from "./cadastro-form"
+import { MinhasContas } from "./minhas-contas"
 import { MudancaEmpregoForm } from "./mudanca-emprego-form"
 import { GRUPOS_CADASTRO } from "./validacao"
 
@@ -113,6 +115,17 @@ export default async function CadastroPage({
     opcoesFontesPublicas().catch(() => []),
     pedidoPendente(filiado.filiacaoId, "emprego").catch(() => null),
   ])
+  // Conta bancária (item 34): só para o próprio associado. Na visualização pela
+  // gestão nem é lida — o painel tem a ficha, com a permissão dele. Some sem a
+  // migração ou se a leitura falhar.
+  const contaBancaria =
+    preview || !opcoes.dados_bancarios
+      ? null
+      : await (async () => {
+          const dono = { tipo: "filiado" as const, id: filiado.filiacaoId }
+          const { disponivel, lista } = await minhasAlteracoes(dono)
+          return disponivel ? { alteracoes: lista, contas: await minhasContas(dono, lista) } : null
+        })().catch(() => null)
   // Links para partes desabilitadas somem (o pedido à secretaria vira texto).
   const comAtendimento = !desligadas.includes("/portal/atendimento")
   const comContribuicao = !desligadas.includes("/portal/contribuicao")
@@ -410,6 +423,15 @@ export default async function CadastroPage({
                 />
               </CardContent>
             </Card>
+          )}
+
+          {contaBancaria && (
+            <MinhasContas
+              cpf={filiado.cpf}
+              contas={contaBancaria.contas}
+              alteracoes={contaBancaria.alteracoes}
+              podeEditar={!pausado}
+            />
           )}
 
           {/* Quem só entra pelo código do e-mail precisa de onde criar a

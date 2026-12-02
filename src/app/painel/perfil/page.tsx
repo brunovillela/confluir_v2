@@ -270,8 +270,8 @@ export default async function PerfilPage({
     perfil.funcionarioAtivo ? admissaoAtual(usuario.id) : Promise.resolve(null),
     diretoria ? mandatosDaPessoa(usuario.id, perfil.cpf) : Promise.resolve(0),
     contaPropria
-      ? minhasAlteracoes(usuario.id)
-          .then(async ({ lista }) => ({ lista, contas: await minhasContas(usuario.id, lista) }))
+      ? minhasAlteracoes({ tipo: "usuario", id: usuario.id })
+          .then(async ({ lista }) => ({ lista, contas: await minhasContas({ tipo: "usuario", id: usuario.id }, lista) }))
           .catch(() => null)
       : Promise.resolve(null),
   ])

@@ -106,6 +106,10 @@ export async function anonimizarFiliacao(dados: {
     for (const i of ids ?? []) contas.push(String(i.auth_user_id))
   }
 
+  // Pedidos de conta bancária feitos pelo portal: guardam banco, conta e Pix.
+  const { error: erroContas } = await admin.from("financeiro_dados_bancarios_alteracoes").delete().in("filiado_id", pessoa.ids)
+  if (erroContas && !esquemaAusente(erroContas)) return { erro: `Pedidos de conta bancária: ${mensagemErro(erroContas)}` }
+
   // 3. Destruição dos identificadores.
   const { data: r, error } = await admin.rpc("anonimizar_filiacao", {
     p_filiacao_id: dados.filiacaoId,
@@ -273,12 +277,13 @@ export async function dadosDoTitular(cpfBruto: string): Promise<Record<string, u
     .in("cpf", grafiasDoCpf(cpf))
     .not("filiacao_excluida", "is", true)
   const ids = (filiacoes ?? []).map((f) => String(f.id))
-  const [vinculos, telefones, enderecos, contatosEmergencia, dadosBancarios, cupons, inscricoes, reembolsos, aceites] = await Promise.all([
+  const [vinculos, telefones, enderecos, contatosEmergencia, dadosBancarios, pedidosConta, cupons, inscricoes, reembolsos, aceites] = await Promise.all([
     porPessoa("filiacao_vinculos", ids, "id, fonte_pagadora_id, matricula, data_filiacao, data_desfiliacao, data_saida_demissao, regime, condicao"),
     porPessoa("telefones", ids, "numero, tipo, whatsapp, favorito"),
     porPessoa("enderecos", ids, "cep, logradouro, numero, complemento, bairro, cidade, estado, tipo_endereco"),
     porPessoa("filiacao_contatos_emergencia", ids, "nome, telefone, vinculo"),
     porPessoa("dados_bancarios", ids, "banco, agencia, conta, tipo_conta, pix, pix_tipo, favorecido"),
+    porPessoa("financeiro_dados_bancarios_alteracoes", ids, "acao, dados, dados_anteriores, situacao, motivo, created_at, decidida_em"),
     porPessoa("hospedagem_cupom", ids, "*"),
     porPessoa("eventos_inscricoes", ids, "*"),
     porPessoa("filiacao_reembolsos", ids, "*"),
@@ -293,6 +298,7 @@ export async function dadosDoTitular(cpfBruto: string): Promise<Record<string, u
     enderecos,
     contatosEmergencia,
     dadosBancarios,
+    pedidosDeContaBancaria: pedidosConta,
     hospedagem: cupons,
     eventos: inscricoes,
     reembolsos,

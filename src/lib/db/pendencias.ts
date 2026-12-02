@@ -443,6 +443,19 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       tabela: "filiacao_solicitacoes",
       montar: (q) => head(q).eq("situacao", "nao_avaliada"),
     })
+    // Ficha enviada há mais tempo que o prazo da entidade (revisão da Filiação, item 31).
+    fontes.push({
+      chave: "filiacao_solicitacoes_atrasadas",
+      titulo: "Fichas de filiação fora do prazo",
+      descricao: "Passaram do prazo que a entidade se deu para avaliar",
+      href: "/painel/filiados/solicitacoes?situacao=nao_avaliada",
+      tabela: "filiacao_solicitacoes",
+      montar: (q) => head(q),
+      contarCom: () =>
+        import("@/lib/db/filiacao-publica")
+          .then((m) => m.contarForaDoPrazo())
+          .catch(() => null),
+    })
     // Quem começou a ficha e parou (sem concluir ou sem o PDF assinado): um
     // contato da secretaria costuma destravar. Registrar o contato renova a data.
     fontes.push({
@@ -931,7 +944,7 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
     fontes.push({
       chave: "dados_bancarios_alteracoes",
       titulo: "Dados bancários a confirmar",
-      descricao: "Contas incluídas, alteradas ou excluídas por funcionários e diretores",
+      descricao: "Contas incluídas, alteradas ou excluídas por funcionários, diretores e filiados",
       href: "/painel/financeiro/contas-bancarias/alteracoes",
       tabela: "financeiro_dados_bancarios_alteracoes",
       montar: (q) => head(q).eq("situacao", "aguardando"),

@@ -1,6 +1,6 @@
 import "server-only"
 import { avisarQuemPode, depoisDaResposta } from "@/lib/db/avisos"
-import { hojeSP, texto } from "@/lib/db/comum"
+import { esquemaAusente, hojeSP, texto } from "@/lib/db/comum"
 import { randomUUID } from "node:crypto"
 
 import { validarAssinaturasPdf, type ValidacaoAssinatura } from "@/lib/assinatura-pdf"
@@ -267,7 +267,7 @@ export async function obterSolicitacaoPorToken(
 }
 
 /** Próximo protocolo sequencial do tenant (max+1). */
-async function proximoProtocolo(
+export async function proximoProtocolo(
   admin: Awaited<ReturnType<typeof createAdminClient>>,
   empId: string
 ): Promise<number> {
@@ -373,6 +373,52 @@ export type SolicitacaoLinha = {
   situacao: SituacaoSolicitacao
   protocolo: number | null
   created_at: string | null
+  /** Última mudança: para a ficha a avaliar, é quando a assinada chegou. */
+  updated_at: string | null
+}
+
+/**
+ * Prazo da entidade para avaliar a ficha enviada, em dias corridos (revisão
+ * da Filiação, item 31). null = ainda não ativado nesta instalação: nada conta
+ * como atrasado.
+ */
+export async function prazoAvaliacao(): Promise<number | null> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("empresa")
+    .select("filiacao_prazo_avaliacao_dias")
+    .eq("id", await tenantAtual())
+    .maybeSingle()
+  if (error) {
+    if (esquemaAusente(error)) return null
+    throw new Error(`Falha ao ler o prazo de avaliação: ${mensagemErro(error)}`)
+  }
+  return Number(data?.filiacao_prazo_avaliacao_dias) || 5
+}
+
+export async function salvarPrazoAvaliacao(dias: number): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const { error } = await admin
+    .from("empresa")
+    .update({ filiacao_prazo_avaliacao_dias: dias, updated_at: new Date().toISOString() })
+    .eq("id", await tenantAtual())
+  return error ? { erro: `Não foi possível salvar o prazo: ${mensagemErro(error)}` } : {}
+}
+
+/** Fichas a avaliar que passaram do prazo. */
+export async function contarForaDoPrazo(prazo?: number | null): Promise<number> {
+  const dias = prazo === undefined ? await prazoAvaliacao() : prazo
+  if (dias === null) return 0
+  const admin = await createAdminClient()
+  const { count, error } = await admin
+    .from("filiacao_solicitacoes")
+    .select("id", { count: "exact", head: true })
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("situacao", "nao_avaliada")
+    // O mesmo corte de esperaDaAvaliacao: mais dias completos que o prazo.
+    .lte("updated_at", new Date(Date.now() - (dias + 1) * 86_400_000).toISOString())
+  if (error) throw new Error(`Falha ao contar as fichas fora do prazo: ${mensagemErro(error)}`)
+  return count ?? 0
 }
 
 export type ListaSolicitacoes = {
@@ -399,7 +445,7 @@ export async function listarSolicitacoes(
   let q = admin
     .from("filiacao_solicitacoes")
     .select(
-      "id, nome_completo, cpf, matricula, empregador_id, situacao, protocolo, created_at",
+      "id, nome_completo, cpf, matricula, empregador_id, situacao, protocolo, created_at, updated_at",
       { count: "exact" }
     )
     .eq("emp_proprietaria_id", empId)
@@ -419,8 +465,13 @@ export async function listarSolicitacoes(
   }
 
   const de = (pagina - 1) * SOLICITACOES_POR_PAGINA
-  const { data, count, error } = await q
-    .order("created_at", { ascending: false, nullsFirst: false })
+  // A avaliar: quem espera há mais tempo primeiro. O resto, as mais recentes.
+  const ordenada =
+    filtros.situacao === "nao_avaliada"
+      ? q.order("updated_at", { ascending: true, nullsFirst: true })
+      : q.order("created_at", { ascending: false, nullsFirst: false })
+  const { data, count, error } = await ordenada
+    .order("id", { ascending: true })
     .range(de, de + SOLICITACOES_POR_PAGINA - 1)
   if (error) throw new Error(`Falha ao listar solicitações: ${mensagemErro(error)}`)
 
@@ -461,6 +512,7 @@ export async function listarSolicitacoes(
       situacao: (o.situacao ?? "nao_avaliada") as SituacaoSolicitacao,
       protocolo: o.protocolo == null ? null : Number(o.protocolo),
       created_at: texto(o.created_at),
+      updated_at: texto(o.updated_at),
     })),
     total,
     pagina,

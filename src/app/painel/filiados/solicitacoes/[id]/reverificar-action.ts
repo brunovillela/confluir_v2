@@ -18,8 +18,12 @@ export async function reverificarAssinaturaAction(_prev: EstadoForm, fd: FormDat
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { erro: "Solicitação inválida." }
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const { data: s } = await admin.from("filiacao_solicitacoes").select("id, cpf, documento_assinado_url").eq("id", id).eq("emp_proprietaria_id", emp).maybeSingle()
+  const { data: s } = await admin.from("filiacao_solicitacoes").select("id, cpf, documento_assinado_url, assinatura_validacao").eq("id", id).eq("emp_proprietaria_id", emp).maybeSingle()
   if (!s?.documento_assinado_url) return { erro: "Esta solicitação não tem PDF assinado." }
+  // Assinada na própria página: não há assinatura digital no PDF para ler.
+  if ((s.assinatura_validacao as { origem?: string } | null)?.origem === "confluir") {
+    return { erro: "Esta ficha foi assinada pelo Confluir: confira pelo certificado." }
+  }
   const { data: arquivo, error } = await admin.storage.from("filiacao").download(String(s.documento_assinado_url))
   if (error || !arquivo) return { erro: `Não foi possível ler o PDF: ${mensagemErro(error)}` }
   const validacao = validarAssinaturasPdf(new Uint8Array(await arquivo.arrayBuffer()), texto(s.cpf))

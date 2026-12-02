@@ -6,8 +6,9 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
+import { salvarAssinaturaDaFicha } from "@/lib/db/filiacao-assinatura"
 import { reenviarLinkPeloPainel } from "@/lib/db/filiacao-ficha-online"
-import { avaliarSolicitacao, marcarDesistenciaFicha, registrarContatoFicha } from "@/lib/db/filiacao-publica"
+import { avaliarSolicitacao, marcarDesistenciaFicha, registrarContatoFicha, salvarPrazoAvaliacao } from "@/lib/db/filiacao-publica"
 import { enviarEmail } from "@/lib/email"
 import { botaoEmail, caixaAviso, escaparHtml, paragrafo, textoSuave, tituloEmail } from "@/lib/email-layout"
 import { origemAtual } from "@/lib/tenant-url"
@@ -142,4 +143,27 @@ export async function acaoFichaParadaAction(_prev: EstadoForm, formData: FormDat
   revalidatePath("/painel/filiados/solicitacoes")
   revalidatePath(`/painel/filiados/solicitacoes/${id}`)
   return { ok }
+}
+
+/** Como a ficha pode ser assinada: só no gov.br ou também na própria página. */
+export async function salvarAssinaturaFichaAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  await requirePermissao("filiacao_gestao")
+  const valor = String(formData.get("valor") ?? "")
+  if (valor !== "govbr" && valor !== "govbr_ou_confluir") return { erro: "Escolha uma das opções." }
+  const { erro } = await salvarAssinaturaDaFicha(valor)
+  if (erro) return { erro }
+  revalidatePath("/painel/filiados/solicitacoes")
+  return { ok: "Salvo." }
+}
+
+/** Prazo da entidade para avaliar a ficha enviada (dias corridos). */
+export async function salvarPrazoAvaliacaoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  await requirePermissao("filiacao_gestao")
+  const dias = Number(String(formData.get("dias") ?? "").trim())
+  if (!Number.isInteger(dias) || dias < 1 || dias > 60) return { erro: "Informe um número de dias, de 1 a 60." }
+  const { erro } = await salvarPrazoAvaliacao(dias)
+  if (erro) return { erro }
+  revalidatePath("/painel/filiados/solicitacoes", "layout")
+  revalidatePath("/painel")
+  return { ok: "Prazo salvo." }
 }

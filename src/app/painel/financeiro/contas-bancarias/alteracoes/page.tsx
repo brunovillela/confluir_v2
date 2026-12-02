@@ -24,8 +24,8 @@ const ACAO: Record<AlteracaoDadosBancarios["acao"], string> = {
 }
 
 /**
- * Financeiro › Contas bancárias › Pedidos: o que funcionários e diretores
- * incluíram, alteraram ou excluíram no Meu perfil. Nada vale antes da
+ * Financeiro › Contas bancárias › Pedidos: o que funcionários e diretores (no
+ * Meu perfil) e filiados (no portal) incluíram, alteraram ou excluíram. Nada vale antes da
  * confirmação; confirmado, a conta ganha o selo "Financeiro ciente".
  */
 export default async function AlteracoesDadosBancariosPage() {
@@ -47,7 +47,7 @@ export default async function AlteracoesDadosBancariosPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Dados bancários a confirmar</h1>
         </div>
         <p className="text-muted-foreground mt-1 text-xs">
-          Contas que funcionários e diretores incluíram, alteraram ou excluíram no Meu perfil. Nada vale antes da sua
+          Contas que funcionários e diretores (no Meu perfil) e filiados (no portal) incluíram, alteraram ou excluíram. Nada vale antes da sua
           confirmação — até lá os pagamentos seguem na conta antiga. Confira o titular antes de confirmar; quem pediu não
           confirma o próprio pedido.
         </p>
@@ -71,8 +71,9 @@ export default async function AlteracoesDadosBancariosPage() {
                 <Card key={a.id} className="border-warning/40 gap-3 py-4">
                   <CardContent className="grid gap-3 px-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium">{a.usuarioNome ?? "—"}</span>
+                      <span className="font-medium">{a.pessoaNome ?? "—"}</span>
                       <span className="flex flex-wrap items-center gap-2">
+                        {a.filiadoId && <Badge variant="outline">Filiado</Badge>}
                         <Badge variant="outline">{ACAO[a.acao]}</Badge>
                         {a.principal && <Badge variant="secondary">Principal</Badge>}
                       </span>
@@ -96,7 +97,7 @@ export default async function AlteracoesDadosBancariosPage() {
                     )}
 
                     {podeAgir && (
-                      <DecisaoAlteracao id={a.id} resumo={`a ${ACAO[a.acao].toLowerCase()} de ${a.usuarioNome ?? "esta pessoa"}`} />
+                      <DecisaoAlteracao id={a.id} resumo={`a ${ACAO[a.acao].toLowerCase()} de ${a.pessoaNome ?? "esta pessoa"}`} />
                     )}
                   </CardContent>
                 </Card>
@@ -125,7 +126,10 @@ export default async function AlteracoesDadosBancariosPage() {
                     {decididas.map((a) => (
                       <TableRow key={a.id}>
                         <TableCell className="whitespace-nowrap tabular-nums">{formatarDataHora(a.criadaEm)}</TableCell>
-                        <TableCell>{a.usuarioNome ?? "—"}</TableCell>
+                        <TableCell>
+                          {a.pessoaNome ?? "—"}
+                          {a.filiadoId && <span className="text-muted-foreground text-xs"> · filiado</span>}
+                        </TableCell>
                         <TableCell>{ACAO[a.acao]}</TableCell>
                         <TableCell>
                           <SituacaoAlteracaoBadge situacao={a.situacao} />

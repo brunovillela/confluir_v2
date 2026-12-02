@@ -10,11 +10,13 @@ import {
 import { formatarCpf } from "@/lib/cpf"
 import { formatarData } from "@/lib/formato"
 import type { SolicitacaoPublica } from "@/lib/db/filiacao-publica"
+import type { CertificacaoPDF } from "@/lib/db/minuta-assinatura"
 
 /**
  * Documento PDF da ficha de filiação preenchida (@react-pdf/renderer). Renderizado
  * server-side no route handler `/ficha/[token]/pdf`. O aspirante baixa, assina no
- * Assinador gov.br e sobe o PDF assinado. Cabeçalho/rodapé isolados para depois
+ * Assinador gov.br e sobe o PDF assinado — ou assina na própria página (item
+ * 33), e o PDF ganha o selo e a página de certificado. Cabeçalho/rodapé isolados para depois
  * reaproveitar no PDF dos ofícios.
  */
 
@@ -76,6 +78,17 @@ const s = StyleSheet.create({
     borderTopColor: "#e5e7eb",
   },
   assinaturaNota: { fontSize: 9, color: CINZA },
+  selo: { borderWidth: 1, borderColor: "#9ca3af", borderRadius: 4, paddingVertical: 6, paddingHorizontal: 10 },
+  seloTitulo: { fontFamily: "Helvetica-Bold", fontSize: 10, marginBottom: 2 },
+  certTitulo: { fontSize: 13, fontFamily: "Helvetica-Bold", color: NAVY, marginBottom: 4 },
+  certSub: { fontSize: 8, color: "#444444", marginBottom: 10 },
+  certBloco: { borderWidth: 0.5, borderColor: "#cccccc", borderRadius: 3, padding: 8, marginTop: 8 },
+  certLinha: { flexDirection: "row", fontSize: 8, marginBottom: 1.5 },
+  certRotulo: { width: 110, color: "#555555" },
+  certValor: { flex: 1 },
+  mono: { fontFamily: "Courier", fontSize: 7.5 },
+  trilha: { flexDirection: "row", fontSize: 7, color: "#444444", marginBottom: 1 },
+  qr: { width: 64, height: 64 },
   rodape: {
     position: "absolute",
     bottom: 24,
@@ -120,12 +133,16 @@ export function FichaFiliacaoPDF({
   dados,
   org,
   termos,
+  certificacao = null,
 }: {
   dados: SolicitacaoPublica
   org: OrgPdf
   /** Textos legais aceitos (desconto e LGPD); null cai no texto genérico. */
   termos?: { desconto: string | null; lgpd: string | null }
+  /** Assinada na própria página: o selo e a página de certificado. */
+  certificacao?: CertificacaoPDF | null
 }) {
+  const assinado = certificacao?.concluida ? certificacao.assinantes[0] : null
   const orgNome = org.nomeFantasia ?? org.nomeRazao ?? "Sindicato"
   const endereco =
     [
@@ -224,12 +241,26 @@ export function FichaFiliacaoPDF({
           </Text>
         </View>
 
-        <View style={s.assinatura}>
-          <Text style={s.assinaturaNota}>
-            Assinatura digital: assine este documento no Assinador do gov.br
-            (assinador.iti.br) e envie o PDF assinado pelo link recebido no seu
-            e-mail. A assinatura eletrônica avançada tem validade legal.
-          </Text>
+        <View style={s.assinatura} wrap={false}>
+          {assinado ? (
+            <View style={s.selo}>
+              <Text style={s.seloTitulo}>Assinado eletronicamente pelo Confluir</Text>
+              <Text style={s.assinaturaNota}>
+                {assinado.nome} · CPF {assinado.cpf}
+              </Text>
+              <Text style={s.assinaturaNota}>
+                {assinado.assinadoEm ? `${assinado.assinadoEm} (horário de Brasília) · ` : ""}certificado{" "}
+                {assinado.certificado}
+              </Text>
+              {assinado.url ? <Text style={s.assinaturaNota}>Confira em {assinado.url}</Text> : null}
+            </View>
+          ) : (
+            <Text style={s.assinaturaNota}>
+              Assinatura digital: assine este documento no Assinador do gov.br
+              (assinador.iti.br) e envie o PDF assinado pelo link recebido no seu
+              e-mail. A assinatura eletrônica avançada tem validade legal.
+            </Text>
+          )}
         </View>
 
         <View style={s.rodape} fixed>
@@ -241,6 +272,65 @@ export function FichaFiliacaoPDF({
           />
         </View>
       </Page>
+
+      {certificacao && assinado ? (
+        <Page size="A4" style={s.page}>
+          <Text style={s.certTitulo}>Certificado de assinatura eletrônica</Text>
+          <Text style={s.certSub}>
+            Ficha de filiação assinada eletronicamente pelo(a) trabalhador(a) na página da ficha, com aceite expresso do
+            conteúdo e da forma eletrônica (MP 2.200-2/2001, art. 10, § 2º; Lei 14.063/2020). Identidade: código de uso
+            único enviado ao e-mail {assinado.email} e conferido na assinatura; o CPF é o declarado na ficha. O resumo
+            SHA-256 abaixo identifica o conteúdo assinado: qualquer alteração o torna diferente. Qualquer pessoa pode
+            conferir a assinatura no endereço de verificação ou pelo QR code.
+          </Text>
+          <View style={s.certLinha}>
+            <Text style={s.certRotulo}>Documento</Text>
+            <Text style={s.certValor}>
+              Ficha de filiação — {dados.nome ?? "—"}
+              {dados.protocolo != null ? ` — protocolo ${dados.protocolo}` : ""} — {orgNome}
+            </Text>
+          </View>
+          <View style={s.certLinha}>
+            <Text style={s.certRotulo}>SHA-256 do conteúdo</Text>
+            <Text style={[s.certValor, s.mono]}>{certificacao.hash}</Text>
+          </View>
+          <View style={s.certBloco} wrap={false}>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                {[
+                  ["Papel", assinado.papel],
+                  ["Nome declarado", assinado.nome],
+                  ["CPF declarado", assinado.cpf],
+                  ["E-mail", assinado.email],
+                  ["Assinado em", assinado.assinadoEm ? `${assinado.assinadoEm} (horário de Brasília)` : "—"],
+                  ["Endereço IP", assinado.ip ?? "—"],
+                  ["Navegador", assinado.navegador ?? "—"],
+                  ["Certificado", assinado.certificado],
+                  ["Verificação", assinado.url || "—"],
+                ].map(([r, v]) => (
+                  <View key={r} style={s.certLinha}>
+                    <Text style={s.certRotulo}>{r}</Text>
+                    <Text style={s.certValor}>{v}</Text>
+                  </View>
+                ))}
+              </View>
+              {/* eslint-disable-next-line jsx-a11y/alt-text -- Image do @react-pdf não aceita alt */}
+              {assinado.qr ? <Image src={assinado.qr} style={s.qr} /> : null}
+            </View>
+            {assinado.trilha.map((e, i) => (
+              <View key={i} style={[s.trilha, i === 0 ? { marginTop: 4 } : {}]}>
+                <Text style={{ width: 120 }}>{e.quando}</Text>
+                <Text style={{ flex: 1 }}>{e.evento}</Text>
+                <Text style={{ width: 110 }}>{e.ip ?? ""}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={s.rodape} fixed>
+            <Text>{orgNome}</Text>
+            <Text render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`} />
+          </View>
+        </Page>
+      ) : null}
     </Document>
   )
 }

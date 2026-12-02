@@ -7,9 +7,12 @@ import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { donosDaPessoa, filtroDosDonos, type DonosDaPessoa } from "@/lib/db/dados-bancarios-pessoa"
 import { avisoRepetida, dadoRepetido } from "@/lib/db/dados-bancarios-repetida"
 import { ligarOrdensSemForma } from "@/lib/db/ordens-destino"
+import { avisarFiliado } from "@/lib/db/portal-avisos"
+import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { AVISO_INDISPONIVEL } from "@/lib/mensagens-sistema"
 
 /**
  * MEUS DADOS BANCÁRIOS (29/10/2026 — migração financeiro_dados_bancarios_alteracoes).
@@ -21,7 +24,13 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  * muda e a pessoa vê o motivo. As contas da pessoa são as do usuário e as das
  * filiações com o mesmo CPF (onde a ficha do diretor grava); a inclusão vai
  * para o usuário. A gestão (Pessoal, Diretoria) continua editando direto.
+ *
+ * O FILIADO faz o mesmo pelo portal (Meu cadastro; revisão da Filiação, item
+ * 34): o pedido tem o filiado como dono e a conta nova vai para a ficha dele.
  */
+
+/** De quem é o pedido: a pessoa do painel (Meu perfil) ou o filiado (portal). */
+export type DonoPedido = { tipo: "usuario" | "filiado"; id: string }
 
 export type AcaoAlteracao = "incluir" | "alterar" | "excluir"
 export type SituacaoAlteracao = "aguardando" | "confirmada" | "recusada" | "cancelada"
@@ -32,8 +41,10 @@ export type DadosConta = EntradaDadosBancarios & { principal?: boolean }
 
 export type AlteracaoDadosBancarios = {
   id: string
-  usuarioId: string
-  usuarioNome: string | null
+  /** Um dos dois: o dono do pedido. */
+  usuarioId: string | null
+  filiadoId: string | null
+  pessoaNome: string | null
   acao: AcaoAlteracao
   contaId: string | null
   dados: DadosConta | null
@@ -51,6 +62,12 @@ export type MinhaConta = ContaBancaria & {
   /** Confirmação do Financeiro da última inclusão/alteração desta conta (null = feita pela gestão ou antes da regra). */
   ciente: { em: string; por: string | null } | null
   pendente: AlteracaoDadosBancarios | null
+}
+
+const ROTULO_ACAO: Record<AcaoAlteracao, string> = {
+  incluir: "inclusão de conta",
+  alterar: "alteração de conta",
+  excluir: "exclusão de conta",
 }
 
 const COLUNAS =
@@ -89,8 +106,8 @@ function paraLinha(d: EntradaDadosBancarios) {
 }
 
 /** Só os cadastros de usuário e de filiação da pessoa (fornecedor PF fica de fora). */
-async function donosDaConta(usuarioId: string): Promise<DonosDaPessoa> {
-  const d = await donosDaPessoa("usuario", usuarioId)
+async function donosDaConta(dono: DonoPedido): Promise<DonosDaPessoa> {
+  const d = await donosDaPessoa(dono.tipo, dono.id)
   return { usuario_id: d.usuario_id, filiado_id: d.filiado_id, fornecedor_id: [] }
 }
 
@@ -108,12 +125,19 @@ async function contasDosDonos(donos: DonosDaPessoa): Promise<ContaBancaria[]> {
   return ((data ?? []) as Record<string, unknown>[]).map(paraConta)
 }
 
+function donoDoPedido(a: Pick<AlteracaoDadosBancarios, "usuarioId" | "filiadoId">): DonoPedido {
+  return a.usuarioId ? { tipo: "usuario", id: a.usuarioId } : { tipo: "filiado", id: a.filiadoId! }
+}
+
 function paraAlteracao(r: Record<string, unknown>, nomes: Map<string, string>): AlteracaoDadosBancarios {
   const decisor = texto(r.decidida_por_usuario_id)
+  const usuarioId = texto(r.usuario_id)
+  const filiadoId = texto(r.filiado_id)
   return {
     id: String(r.id),
-    usuarioId: String(r.usuario_id),
-    usuarioNome: nomes.get(String(r.usuario_id)) ?? null,
+    usuarioId,
+    filiadoId,
+    pessoaNome: nomes.get(usuarioId ?? filiadoId ?? "") ?? null,
     acao: r.acao as AcaoAlteracao,
     contaId: texto(r.dados_bancarios_id),
     dados: (r.dados as DadosConta | null) ?? null,
@@ -133,18 +157,26 @@ async function montar(linhas: Record<string, unknown>[]): Promise<AlteracaoDados
       linhas.flatMap((l) => [texto(l.usuario_id), texto(l.decidida_por_usuario_id)]).filter((v): v is string => Boolean(v))
     ),
   ]
-  const nomes = ids.length ? await nomesDosUsuarios(ids) : new Map<string, string>()
+  const nomes = new Map<string, string>(ids.length ? await nomesDosUsuarios(ids) : [])
+  const filiados = [...new Set(linhas.map((l) => texto(l.filiado_id)).filter((v): v is string => Boolean(v)))]
+  if (filiados.length) {
+    const admin = await createAdminClient()
+    for (let i = 0; i < filiados.length; i += 200) {
+      const { data } = await admin.from("filiacoes").select("id, nome_completo").in("id", filiados.slice(i, i + 200))
+      for (const f of data ?? []) if (texto(f.nome_completo)) nomes.set(String(f.id), String(f.nome_completo))
+    }
+  }
   return linhas.map((l) => paraAlteracao(l, nomes))
 }
 
 /** Os pedidos da pessoa, do mais recente ao mais antigo (disponivel=false: migração não aplicada). */
-export async function minhasAlteracoes(usuarioId: string): Promise<{ disponivel: boolean; lista: AlteracaoDadosBancarios[] }> {
+export async function minhasAlteracoes(dono: DonoPedido): Promise<{ disponivel: boolean; lista: AlteracaoDadosBancarios[] }> {
   const admin = await createAdminClient()
-  const { data, error } = await admin
-    .from("financeiro_dados_bancarios_alteracoes")
-    .select("*")
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .eq("usuario_id", usuarioId)
+  const q = admin.from("financeiro_dados_bancarios_alteracoes").select("*").eq("emp_proprietaria_id", await tenantAtual())
+  // O filiado pode ter mais de um registro com o mesmo CPF: os pedidos são da pessoa.
+  const { data, error } = await (
+    dono.tipo === "usuario" ? q.eq("usuario_id", dono.id) : q.in("filiado_id", (await donosDaConta(dono)).filiado_id)
+  )
     .order("created_at", { ascending: false })
     .limit(200)
   if (error) {
@@ -155,8 +187,8 @@ export async function minhasAlteracoes(usuarioId: string): Promise<{ disponivel:
 }
 
 /** As contas da pessoa, cada uma com o pedido pendente e o selo do Financeiro. */
-export async function minhasContas(usuarioId: string, alteracoes: AlteracaoDadosBancarios[]): Promise<MinhaConta[]> {
-  const contas = await contasDosDonos(await donosDaConta(usuarioId))
+export async function minhasContas(dono: DonoPedido, alteracoes: AlteracaoDadosBancarios[]): Promise<MinhaConta[]> {
+  const contas = await contasDosDonos(await donosDaConta(dono))
   return contas.map((c) => {
     const daConta = alteracoes.filter((a) => a.contaId === c.id)
     const pendente = daConta.find((a) => a.situacao === "aguardando") ?? null
@@ -171,12 +203,12 @@ export async function minhasContas(usuarioId: string, alteracoes: AlteracaoDados
 }
 
 /** O Financeiro (quem paga ordens) é avisado de um pedido novo. */
-function avisarFinanceiro(nome: string | null, acao: AcaoAlteracao, alteracaoId: string | null): void {
+function avisarFinanceiro(dono: DonoPedido, nome: string | null, acao: AcaoAlteracao, alteracaoId: string | null): void {
   const verbo = acao === "incluir" ? "incluir uma conta" : acao === "alterar" ? "alterar uma conta" : "excluir uma conta"
   depoisDaResposta(() =>
     avisarQuemPode("financeiro_pagamento", [], {
       // Sem número de conta nem chave: o detalhe fica atrás do link.
-      texto: `${nome ?? "Um funcionário/diretor"} pediu para ${verbo} bancária — confirme no Financeiro.`,
+      texto: `${dono.tipo === "filiado" ? `${nome ?? "Um filiado"} (filiado, pelo portal)` : (nome ?? "Um funcionário/diretor")} pediu para ${verbo} bancária — confirme no Financeiro.`,
       link: "/painel/financeiro/contas-bancarias/alteracoes",
       evento: "pendencia_dados_bancarios",
       assunto: "Alteração de dados bancários a confirmar",
@@ -191,26 +223,26 @@ function avisarFinanceiro(nome: string | null, acao: AcaoAlteracao, alteracaoId:
  * tem de ser dela e não pode ter outro pedido aguardando.
  */
 export async function pedirAlteracao({
-  usuarioId,
+  dono,
   acao,
   contaId,
   dados,
   principal,
 }: {
-  usuarioId: string
+  dono: DonoPedido
   acao: AcaoAlteracao
   contaId: string | null
   dados: EntradaDadosBancarios | null
   principal: boolean
 }): Promise<{ erro?: string }> {
-  const donos = await donosDaConta(usuarioId)
+  const donos = await donosDaConta(dono)
   const contas = await contasDosDonos(donos)
   const conta = contaId ? contas.find((c) => c.id === contaId) : null
   if (acao !== "incluir" && !conta) return { erro: "Conta não encontrada entre as suas." }
   if (acao !== "excluir") {
     if (!dados) return { erro: "Informe os dados da conta." }
     const repetida = await dadoRepetido(donos, dados, conta?.id ?? null)
-    if (repetida) return { erro: avisoRepetida(repetida, "usuario") }
+    if (repetida) return { erro: avisoRepetida(repetida, dono.tipo) }
   }
 
   const admin = await createAdminClient()
@@ -218,7 +250,7 @@ export async function pedirAlteracao({
     .from("financeiro_dados_bancarios_alteracoes")
     .insert({
       emp_proprietaria_id: await tenantAtual(),
-      usuario_id: usuarioId,
+      ...(dono.tipo === "usuario" ? { usuario_id: dono.id } : { filiado_id: dono.id }),
       acao,
       dados_bancarios_id: conta?.id ?? null,
       dados: acao === "excluir" ? null : dados,
@@ -229,23 +261,42 @@ export async function pedirAlteracao({
     .maybeSingle()
   if (error) {
     if (error.code === "23505") return { erro: "Esta conta já tem um pedido aguardando o Financeiro. Cancele-o antes de pedir outro." }
+    // Falta aplicar a migração filiacao_conta_portal_prazo_avaliacao.
+    if (esquemaAusente(error)) return { erro: AVISO_INDISPONIVEL }
     return { erro: `Não foi possível registrar o pedido: ${mensagemErro(error)}` }
   }
-  const nomes = await nomesDosUsuarios([usuarioId])
-  avisarFinanceiro(nomes.get(usuarioId) ?? null, acao, criado ? String(criado.id) : null)
+  if (dono.tipo === "filiado") {
+    // Sem banco, conta nem chave: o prontuário é lido por quem não vê a conta.
+    await anotarNoProntuario({
+      filiacaoId: dono.id,
+      tipo: "Atualização cadastral",
+      descricao: `Pedido de ${ROTULO_ACAO[acao]} bancária feito pelo próprio filiado no portal; aguarda a confirmação do Financeiro.`,
+      usuarioId: null,
+    }).catch(() => null)
+  }
+  avisarFinanceiro(dono, await nomeDoDono(dono), acao, criado ? String(criado.id) : null)
   return {}
 }
 
-/** A própria pessoa desiste do pedido enquanto ele aguarda. */
-export async function cancelarAlteracao(id: string, usuarioId: string): Promise<{ erro?: string }> {
+async function nomeDoDono(dono: DonoPedido): Promise<string | null> {
+  if (dono.tipo === "usuario") return (await nomesDosUsuarios([dono.id])).get(dono.id) ?? null
   const admin = await createAdminClient()
-  const { data, error } = await admin
+  const { data } = await admin.from("filiacoes").select("nome_completo").eq("id", dono.id).maybeSingle()
+  return texto(data?.nome_completo)
+}
+
+/** A própria pessoa desiste do pedido enquanto ele aguarda. */
+export async function cancelarAlteracao(id: string, dono: DonoPedido): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const q = admin
     .from("financeiro_dados_bancarios_alteracoes")
     .update({ situacao: "cancelada", decidida_em: new Date().toISOString() })
     .eq("id", id)
-    .eq("usuario_id", usuarioId)
+    .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "aguardando")
-    .select("id")
+  const { data, error } = await (
+    dono.tipo === "usuario" ? q.eq("usuario_id", dono.id) : q.in("filiado_id", (await donosDaConta(dono)).filiado_id)
+  ).select("id")
   if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Pedido não encontrado ou já decidido." }
   return {}
@@ -295,12 +346,28 @@ async function destinatario(usuarioId: string): Promise<Destinatario | null> {
     : null
 }
 
-function avisarPessoa(usuarioId: string, texto: string): void {
+function avisarPessoa(dono: DonoPedido, mensagem: string): void {
   depoisDaResposta(async () => {
-    const quem = await destinatario(usuarioId)
+    if (dono.tipo === "filiado") {
+      const admin = await createAdminClient()
+      const { data } = await admin.from("filiacoes").select("cpf").eq("id", dono.id).maybeSingle()
+      const cpf = texto(data?.cpf)
+      if (!cpf) return
+      await avisarFiliado({
+        cpf,
+        evento: "filiacao",
+        texto: mensagem,
+        link: "/portal/cadastro",
+        assunto: "Seus dados bancários",
+        // Responde a um pedido da pessoa: sai mesmo com Meu cadastro desabilitado.
+        mesmoComParteDesabilitada: true,
+      })
+      return
+    }
+    const quem = await destinatario(dono.id)
     if (!quem) return
     await avisar([quem], {
-      texto,
+      texto: mensagem,
       link: "/painel/perfil/dados-bancarios",
       evento: "dados_bancarios",
       assunto: "Seus dados bancários",
@@ -311,7 +378,8 @@ function avisarPessoa(usuarioId: string, texto: string): void {
 /** Aplica o pedido em dados_bancarios (dentro da confirmação). */
 async function aplicar(a: AlteracaoDadosBancarios): Promise<{ erro?: string; contaId?: string }> {
   const admin = await createAdminClient()
-  const donos = await donosDaConta(a.usuarioId)
+  const dono = donoDoPedido(a)
+  const donos = await donosDaConta(dono)
   const contas = await contasDosDonos(donos)
   if (a.acao !== "incluir" && !contas.some((c) => c.id === a.contaId)) {
     return { erro: "A conta não existe mais (ou não é mais desta pessoa). Recuse o pedido." }
@@ -335,7 +403,7 @@ async function aplicar(a: AlteracaoDadosBancarios): Promise<{ erro?: string; con
 
   if (!a.dados) return { erro: "O pedido não tem os dados da conta." }
   const repetida = await dadoRepetido(donos, a.dados, a.contaId)
-  if (repetida) return { erro: `${avisoRepetida(repetida, "usuario")} Recuse o pedido.` }
+  if (repetida) return { erro: `${avisoRepetida(repetida, dono.tipo)} Recuse o pedido.` }
   const principal = a.principal || contas.length === 0 || (contas.length === 1 && contas[0].id === a.contaId)
   const linha = { ...paraLinha(a.dados), ...(principal ? { favorito: true } : {}) }
   const { data: salvo, error } =
@@ -343,7 +411,11 @@ async function aplicar(a: AlteracaoDadosBancarios): Promise<{ erro?: string; con
       ? await admin.from("dados_bancarios").update(linha).eq("id", a.contaId!).select("id").single()
       : await admin
           .from("dados_bancarios")
-          .insert({ ...linha, usuario_id: a.usuarioId, favorito: principal })
+          .insert({
+            ...linha,
+            ...(dono.tipo === "usuario" ? { usuario_id: dono.id } : { filiado_id: dono.id }),
+            favorito: principal,
+          })
           .select("id")
           .single()
   if (error || !salvo) return { erro: `Falha ao gravar a conta: ${mensagemErro(error)}` }
@@ -368,17 +440,25 @@ async function carregar(id: string): Promise<AlteracaoDadosBancarios | null> {
   return data ? (await montar([data as Record<string, unknown>]))[0] : null
 }
 
-const ROTULO_ACAO: Record<AcaoAlteracao, string> = {
-  incluir: "inclusão de conta",
-  alterar: "alteração de conta",
-  excluir: "exclusão de conta",
+/** A decisão no prontuário do filiado (sem banco, conta, chave nem o motivo). */
+async function anotarDecisao(dono: DonoPedido, acao: AcaoAlteracao, resultado: "confirmada" | "recusada", decisorId: string) {
+  if (dono.tipo !== "filiado") return
+  const rotulo = ROTULO_ACAO[acao]
+  await anotarNoProntuario({
+    filiacaoId: dono.id,
+    tipo: "Atualização cadastral",
+    descricao: `${rotulo[0].toUpperCase()}${rotulo.slice(1)} bancária pedida pelo portal: ${resultado} pelo Financeiro.`,
+    usuarioId: decisorId,
+  }).catch(() => null)
 }
 
 /** O Financeiro confirma: aplica a alteração e carimba "Financeiro ciente". */
 export async function confirmarAlteracao(id: string, decisorId: string): Promise<{ erro?: string }> {
   const a = await carregar(id)
   if (!a || a.situacao !== "aguardando") return { erro: "Pedido não encontrado ou já decidido." }
-  if (a.usuarioId === decisorId) return { erro: "Quem pediu não confirma o próprio pedido — outra pessoa do Financeiro confirma." }
+  const dono = donoDoPedido(a)
+  // Quem do Financeiro também é filiado não confirma o próprio pedido do portal.
+  if (dono.id === decisorId || (await donosDaConta(dono)).usuario_id.includes(decisorId)) return { erro: "Quem pediu não confirma o próprio pedido — outra pessoa do Financeiro confirma." }
   const r = await aplicar(a)
   if (r.erro) return r
   const admin = await createAdminClient()
@@ -393,8 +473,9 @@ export async function confirmarAlteracao(id: string, decisorId: string): Promise
     .eq("id", id)
     .eq("situacao", "aguardando")
   if (error) return { erro: `A conta foi gravada, mas o pedido não foi marcado: ${mensagemErro(error)}` }
+  await anotarDecisao(dono, a.acao, "confirmada", decisorId)
   avisarPessoa(
-    a.usuarioId,
+    dono,
     `O Financeiro confirmou a ${ROTULO_ACAO[a.acao]} bancária que você pediu — ${a.acao === "excluir" ? "a conta saiu do seu cadastro" : "já vale para os pagamentos"}.`
   )
   return {}
@@ -411,6 +492,8 @@ export async function recusarAlteracao(id: string, decisorId: string, motivo: st
     .eq("id", id)
     .eq("situacao", "aguardando")
   if (error) return { erro: `Não foi possível recusar: ${mensagemErro(error)}` }
-  avisarPessoa(a.usuarioId, `O Financeiro recusou a ${ROTULO_ACAO[a.acao]} bancária que você pediu: ${motivo}`.slice(0, 300))
+  const dono = donoDoPedido(a)
+  await anotarDecisao(dono, a.acao, "recusada", decisorId)
+  avisarPessoa(dono, `O Financeiro recusou a ${ROTULO_ACAO[a.acao]} bancária que você pediu: ${motivo}`.slice(0, 300))
   return {}
 }

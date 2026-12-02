@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card"
 import { Marca } from "@/components/marca"
 import { formatarCpf } from "@/lib/cpf"
+import { estadoDaAssinaturaFicha } from "@/lib/db/filiacao-assinatura"
 import { abrirPeloLink, fichaParaPreencher } from "@/lib/db/filiacao-ficha-online"
 import {
   obterSolicitacaoPorToken,
@@ -28,6 +29,7 @@ import { AjudaFicha } from "../../filiar/ajuda"
 import { EtapasFicha, PreencherFicha } from "./preencher-ficha"
 import { formatarData } from "@/lib/formato"
 
+import { AssinarFichaConfluir } from "./assinar-confluir"
 import { UploadAssinadaForm as UploadAssinadaFormClient } from "./ficha-forms"
 import { AvisoPrivacidade } from "@/components/aviso-privacidade"
 
@@ -131,6 +133,7 @@ export default async function FichaPublicaPage({
   }
 
   const status = STATUS[s.situacao]
+  const confluir = s.situacao === "aguardando_assinatura" ? await estadoDaAssinaturaFicha(s) : null
   const endereco =
     [
       [s.endereco_logradouro, s.endereco_numero].filter(Boolean).join(", "),
@@ -163,8 +166,8 @@ export default async function FichaPublicaPage({
       {preenchida === "1" && s.situacao === "aguardando_assinatura" && (
         <Alert className="border-success/40 text-success-fg mb-4">
           <AlertDescription>
-            Ficha preenchida! Falta só assinar no gov.br e enviar o arquivo aqui. Se precisar parar, use o link do
-            e-mail para voltar.
+            Ficha preenchida! Falta só assinar{confluir?.disponivel ? "" : " no gov.br e enviar o arquivo aqui"}. Se
+            precisar parar, use o link do e-mail para voltar.
           </AlertDescription>
         </Alert>
       )}
@@ -185,12 +188,45 @@ export default async function FichaPublicaPage({
         </Alert>
       )}
 
+      {/* Assinatura nesta página (item 33), quando a entidade aceita. */}
+      {confluir?.disponivel && (
+        <Card className="mb-4">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base">Assine aqui</CardTitle>
+              <FileSignature className="text-muted-foreground size-4" />
+            </div>
+            <CardDescription>
+              Leia a ficha e assine com um código enviado ao seu e-mail. Não precisa baixar nem enviar arquivo.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div>
+              <Button variant="outline" asChild>
+                <a href={`/ficha/${s.token}/pdf`} target="_blank" rel="noreferrer">
+                  <Download />
+                  Ler a ficha (PDF)
+                </a>
+              </Button>
+            </div>
+            <AssinarFichaConfluir
+              token={s.token}
+              nome={s.nome}
+              emailMascarado={confluir.emailMascarado}
+              codigoPendente={confluir.codigoPendente}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Assinatura (gov.br) */}
       {s.situacao === "aguardando_assinatura" && (
         <Card className="mb-4">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Assine e envie a ficha</CardTitle>
+              <CardTitle className="text-base">
+                {confluir?.disponivel ? "Ou assine no gov.br" : "Assine e envie a ficha"}
+              </CardTitle>
               <FileSignature className="text-muted-foreground size-4" />
             </div>
             <CardDescription>

@@ -45,8 +45,9 @@ export default async function MeusDadosBancariosPage() {
     )
   }
 
-  const { disponivel, lista } = await minhasAlteracoes(usuario.id)
-  const contas = await minhasContas(usuario.id, lista)
+  const dono = { tipo: "usuario" as const, id: usuario.id }
+  const { disponivel, lista } = await minhasAlteracoes(dono)
+  const contas = await minhasContas(dono, lista)
   const inclusoesPendentes = lista.filter((a) => a.acao === "incluir" && a.situacao === "aguardando")
   const titularSugerido = lerDocumentoTitular(cpf).documento
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -22,19 +23,24 @@ import {
 import { Paginacao } from "@/components/paginacao"
 import { requirePermissao } from "@/lib/auth"
 import {
+  contarForaDoPrazo,
   enderecoDaFichaPublica,
   fichasParadas,
   listarSolicitacoes,
+  prazoAvaliacao,
   ROTULO_SITUACAO_SOLICITACAO,
   SITUACOES_FILA_FILTRO,
   type SituacaoSolicitacao,
 } from "@/lib/db/filiacao-publica"
+import { assinaturaDaFicha } from "@/lib/db/filiacao-assinatura"
 import { formatarData } from "@/lib/formato"
 import { mascaraCpf } from "@/lib/mascaras"
 
+import { AssinaturaFichaForm } from "./assinatura-form"
 import { EnderecoFicha } from "./endereco-ficha"
 import { FichasParadas } from "./paradas"
-import { DIAS_PARADA, diasDesde } from "@/lib/ficha-filiacao"
+import { PrazoForm } from "./prazo-form"
+import { DIAS_PARADA, diasDesde, esperaDaAvaliacao } from "@/lib/ficha-filiacao"
 
 export const metadata: Metadata = {
   title: "Fichas de filiação — Confluir",
@@ -66,10 +72,13 @@ export default async function SolicitacoesFiliacaoPage({
   const busca = (brutos.busca ?? "").trim()
   const pagina = Math.max(1, Number(brutos.pagina) || 1)
 
-  const [lista, endereco, paradas] = await Promise.all([
+  const prazo = await prazoAvaliacao()
+  const [lista, endereco, paradas, foraDoPrazo, assinatura] = await Promise.all([
     listarSolicitacoes({ situacao, busca, pagina }),
     enderecoDaFichaPublica(),
     fichasParadas(),
+    contarForaDoPrazo(prazo),
+    assinaturaDaFicha(),
   ])
   const atrasadas = paradas.filter((p) => diasDesde(p.desde) >= DIAS_PARADA).length
   const aqui = "/painel/filiados/solicitacoes"
@@ -91,6 +100,20 @@ export default async function SolicitacoesFiliacaoPage({
           avaliação{paradas.length > 0 && <>, {paradas.length} pararam no meio</>}.
         </p>
       </div>
+
+      {foraDoPrazo > 0 && (
+        <Alert variant="warning">
+          <AlertDescription>
+            <span>
+              {foraDoPrazo === 1 ? "1 ficha passou" : `${foraDoPrazo} fichas passaram`} do prazo de {prazo}{" "}
+              {prazo === 1 ? "dia" : "dias"} para avaliar.{" "}
+              <Link href={`${aqui}?situacao=nao_avaliada`} className="font-medium underline underline-offset-4">
+                Ver as mais antigas
+              </Link>
+            </span>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {paradas.length > 0 && (
         <Card id="paradas" className="scroll-mt-20">
@@ -122,6 +145,7 @@ export default async function SolicitacoesFiliacaoPage({
         </CardHeader>
         <CardContent>
           <EnderecoFicha endereco={endereco} />
+          {assinatura && <AssinaturaFichaForm valor={assinatura} />}
         </CardContent>
       </Card>
 
@@ -136,6 +160,7 @@ export default async function SolicitacoesFiliacaoPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {prazo !== null && <PrazoForm dias={prazo} />}
           <form className="mb-4 flex flex-wrap items-center gap-2" action={aqui}>
             <input
               type="search"
@@ -210,6 +235,16 @@ export default async function SolicitacoesFiliacaoPage({
                         >
                           {ROTULO_SITUACAO_SOLICITACAO[o.situacao]}
                         </Badge>
+                        {o.situacao === "nao_avaliada" &&
+                          (() => {
+                            const e = esperaDaAvaliacao(o.updated_at ?? o.created_at, prazo)
+                            return (
+                              <span className={e.fora ? "text-destructive block text-xs" : "text-muted-foreground block text-xs"}>
+                                {e.texto}
+                                {e.fora && " · fora do prazo"}
+                              </span>
+                            )
+                          })()}
                       </TableCell>
                     </TableRow>
                   ))}

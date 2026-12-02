@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { verificarCertificadoMinuta } from "@/lib/db/minuta-assinatura"
 import { verificarCertificadoRpa } from "@/lib/db/rpa-assinatura"
 import { verificarCertificadoAviso } from "@/lib/db/ferias-aviso"
+import { verificarCertificadoFicha } from "@/lib/db/filiacao-assinatura"
 import { verificarCertificadoOposicao } from "@/lib/db/oposicao-assinatura"
 import { formatarMomento, verificarCertificado } from "@/lib/db/oficios-assinatura"
 import { ROTULO_SITUACAO_MOCAO, verificarMocao, type VerificacaoMocao } from "@/lib/db/congressos-mocoes"
@@ -44,6 +45,8 @@ export default async function VerificarCertificadoPage({
   if (aviso) return <VerificacaoContrato v={aviso} documento="aviso" />
   const carta = await verificarCertificadoOposicao(decodeURIComponent(codigo))
   if (carta) return <VerificacaoContrato v={carta} documento="carta" />
+  const ficha = await verificarCertificadoFicha(decodeURIComponent(codigo))
+  if (ficha) return <VerificacaoContrato v={ficha} documento="ficha" />
   const v = await verificarCertificado(decodeURIComponent(codigo))
 
   return (
@@ -217,11 +220,12 @@ function VerificacaoContrato({
   documento = "contrato",
 }: {
   v: NonNullable<Awaited<ReturnType<typeof verificarCertificadoMinuta>>>
-  /** O mesmo certificado serve ao contrato, ao recibo (RPA), ao aviso de férias e à carta de oposição. */
-  documento?: "contrato" | "recibo" | "aviso" | "carta"
+  /** O mesmo certificado serve ao contrato, ao recibo (RPA), ao aviso de férias, à carta de oposição e à ficha de filiação. */
+  documento?: "contrato" | "recibo" | "aviso" | "carta" | "ficha"
 }) {
   const doc =
-    documento === "recibo" ? "recibo" : documento === "aviso" ? "aviso de férias" : documento === "carta" ? "carta de oposição" : "contrato"
+    documento === "recibo" ? "recibo" : documento === "aviso" ? "aviso de férias" : documento === "carta" ? "carta de oposição" : documento === "ficha" ? "ficha de filiação" : "contrato"
+  const feminino = documento === "carta" || documento === "ficha"
   const valida = v.situacao === "assinado" && v.conteudoIntegro
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-10">
@@ -234,7 +238,7 @@ function VerificacaoContrato({
           <Alert className="border-success/40 text-success-fg">
             <BadgeCheck />
             <AlertDescription>
-              Assinatura <strong>válida</strong>: corresponde {documento === "carta" ? "a uma" : "a um"} {doc} assinad{documento === "carta" ? "a" : "o"} eletronicamente e o
+              Assinatura <strong>válida</strong>: corresponde {feminino ? "a uma" : "a um"} {doc} assinad{feminino ? "a" : "o"} eletronicamente e o
               conteúdo não foi alterado desde então.
               {documento !== "contrato" ? "" : v.concluida ? " Todas as partes assinaram." : " Ainda faltam assinaturas de outras partes."}
             </AlertDescription>
@@ -243,7 +247,7 @@ function VerificacaoContrato({
           <Alert variant="destructive">
             <AlertTriangle />
             <AlertDescription>
-              Esta pessoa assinou, mas o conteúdo {documento === "carta" ? "da" : "do"} {doc} <strong>mudou depois</strong> ou o envio foi
+              Esta pessoa assinou, mas o conteúdo {feminino ? "da" : "do"} {doc} <strong>mudou depois</strong> ou o envio foi
               cancelado. Esta assinatura não vale para o conteúdo atual.
             </AlertDescription>
           </Alert>
@@ -267,7 +271,7 @@ function VerificacaoContrato({
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <Campo rotulo="Assinado por" valor={v.nome} />
               <Campo rotulo="Papel" valor={v.papel} />
-              <Campo rotulo="CPF (conferido na assinatura)" valor={v.cpf} />
+              <Campo rotulo={documento === "ficha" ? "CPF (declarado na ficha)" : "CPF (conferido na assinatura)"} valor={v.cpf} />
               <Campo
                 rotulo="Data e hora da assinatura"
                 valor={v.assinadoEm ? `${formatarMomento(v.assinadoEm)} (horário de Brasília)` : null}
@@ -280,9 +284,9 @@ function VerificacaoContrato({
           </CardContent>
         </Card>
         <p className="text-muted-foreground text-center text-xs">
-          A página de certificado ao fim do PDF {documento === "carta" ? "da" : "do"} {doc} traz a trilha completa de cada assinatura:
-          envio, abertura, código de uso único, conferência do CPF e assinatura, com data, hora, IP e
-          navegador.
+          A página de certificado ao fim do PDF {feminino ? "da" : "do"} {doc} traz a trilha completa de cada assinatura:
+          {documento === "ficha" ? "código de uso único" : "envio, abertura, código de uso único, conferência do CPF"} e
+          assinatura, com data, hora, IP e navegador.
         </p>
       </div>
     </main>

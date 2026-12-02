@@ -4,6 +4,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { type EstadoForm } from "@/lib/contas"
+import { assinarFichaPeloConfluir, solicitarCodigoFicha } from "@/lib/db/filiacao-assinatura"
 import { concluirFicha, salvarPassoDaFicha } from "@/lib/db/filiacao-ficha-online"
 import { obterTermosVigentes, subirFichaAssinada } from "@/lib/db/filiacao-publica"
 import { type DadosFicha } from "@/lib/ficha-filiacao"
@@ -79,6 +80,32 @@ export async function concluirFichaAction(_prev: EstadoPasso, fd: FormData): Pro
   const r = await concluirFicha(token, { lgpdId: termos.lgpd.id, descontoId: termos.desconto.id }, ip, ua)
   if (r.erro) return { erro: r.erro, passo: r.passo }
   redirect(`/ficha/${token}?preenchida=1`)
+}
+
+export type EstadoAssinarFicha = EstadoForm & { codigoEnviadoPara?: string }
+
+/** Assinar nesta página: o formulário tem dois botões, pedir o código ou assinar. */
+export async function acaoFichaConfluir(prev: EstadoAssinarFicha, fd: FormData): Promise<EstadoAssinarFicha> {
+  const token = String(fd.get("token") ?? "")
+  if (!UUID.test(token)) return { erro: "Ficha inválida." }
+  const { ip, ua } = await rastro()
+  const ctx = { ip, userAgent: ua }
+  if (fd.get("intencao") === "codigo") {
+    const r = await solicitarCodigoFicha(token, ctx)
+    return r.erro ? { erro: r.erro, codigoEnviadoPara: prev.codigoEnviadoPara } : { codigoEnviadoPara: r.destino }
+  }
+  const r = await assinarFichaPeloConfluir(
+    token,
+    {
+      codigo: String(fd.get("codigo") ?? ""),
+      nome: String(fd.get("nome") ?? ""),
+      aceiteConteudo: fd.get("aceite_conteudo") === "on",
+      aceiteEletronico: fd.get("aceite_eletronico") === "on",
+    },
+    ctx
+  )
+  if (r.erro) return { erro: r.erro, codigoEnviadoPara: prev.codigoEnviadoPara }
+  redirect(`/ficha/${token}?enviado=1`)
 }
 
 export async function subirFichaAssinadaAction(

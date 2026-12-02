@@ -5,6 +5,7 @@ import {
   obterSolicitacaoPorToken,
   obterTextosDosTermos,
 } from "@/lib/db/filiacao-publica"
+import { certificacaoDaFicha } from "@/lib/db/filiacao-assinatura"
 import { obterOrganizacao } from "@/lib/db/organizacao"
 import { FichaFiliacaoPDF, type OrgPdf } from "@/lib/pdf/ficha-filiacao"
 
@@ -56,6 +57,7 @@ export async function GET(
     dados,
     org,
     termos,
+    certificacao: await certificacaoDaFicha(dados, termos),
   }) as Parameters<typeof renderToBuffer>[0]
   const buffer = await renderToBuffer(elemento)
 

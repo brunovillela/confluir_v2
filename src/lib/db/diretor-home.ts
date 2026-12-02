@@ -86,6 +86,9 @@ async function assinaturasPendentes(email: string | null): Promise<AssinaturaPen
     .select("id, token, nome, papel, documento_tipo, enviado_em, created_at")
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "pendente")
+    // A carta de oposição e a ficha de filiação se assinam na página delas, não
+    // pelo link /assinar.
+    .or("documento_tipo.is.null,documento_tipo.not.in.(oposicao,filiacao)")
     .ilike("email", e)
     .order("created_at", { ascending: false })
     .limit(20)

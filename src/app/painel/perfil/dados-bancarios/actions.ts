@@ -28,7 +28,7 @@ export async function pedirContaAction(_prev: EstadoForm, formData: FormData): P
   if ("erro" in lido) return { erro: lido.erro }
   const acao: AcaoAlteracao = contaId ? "alterar" : "incluir"
   const { erro } = await pedirAlteracao({
-    usuarioId: usuario.id,
+    dono: { tipo: "usuario", id: usuario.id },
     acao,
     contaId,
     dados: lido.dados,
@@ -47,7 +47,7 @@ export async function pedirExclusaoAction(_prev: EstadoForm, formData: FormData)
   }
   const contaId = String(formData.get("conta_id") ?? "")
   if (!UUID.test(contaId)) return { erro: "Conta inválida." }
-  const { erro } = await pedirAlteracao({ usuarioId: usuario.id, acao: "excluir", contaId, dados: null, principal: false })
+  const { erro } = await pedirAlteracao({ dono: { tipo: "usuario", id: usuario.id }, acao: "excluir", contaId, dados: null, principal: false })
   if (erro) return { erro }
   revalidar()
   return { ok: "Pedido de exclusão enviado ao Financeiro." }
@@ -58,7 +58,7 @@ export async function cancelarPedidoAction(_prev: EstadoForm, formData: FormData
   const { usuario } = await requireSessaoPainel()
   const id = String(formData.get("id") ?? "")
   if (!UUID.test(id)) return { erro: "Pedido inválido." }
-  const { erro } = await cancelarAlteracao(id, usuario.id)
+  const { erro } = await cancelarAlteracao(id, { tipo: "usuario", id: usuario.id })
   if (erro) return { erro }
   revalidar()
   return { ok: "Pedido cancelado." }

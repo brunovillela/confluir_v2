@@ -12,6 +12,12 @@ import { type EstadoForm } from "@/lib/contas"
 
 import { cancelarPedidoAction, pedirContaAction, pedirExclusaoAction } from "./actions"
 
+type Acao = (prev: EstadoForm, formData: FormData) => Promise<EstadoForm>
+export type AcoesDaConta = { pedir: Acao; excluir: Acao; cancelar: Acao }
+
+/** As do Meu perfil; o portal do associado passa as dele. */
+const ACOES_PERFIL: AcoesDaConta = { pedir: pedirContaAction, excluir: pedirExclusaoAction, cancelar: cancelarPedidoAction }
+
 function Mensagem({ estado }: { estado: EstadoForm }) {
   if (estado.erro)
     return (
@@ -38,15 +44,17 @@ function FormularioConta({
   valores,
   principal,
   titularSugerido,
+  acoes,
   aoFechar,
 }: {
+  acoes: AcoesDaConta
   contaId: string | null
   valores: ValoresDadosBancarios | null
   principal: boolean
   titularSugerido: string | null
   aoFechar: () => void
 }) {
-  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(pedirContaAction, {})
+  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(acoes.pedir, {})
   if (estado.ok) {
     return (
       <div className="grid gap-3">
@@ -92,7 +100,7 @@ function FormularioConta({
 }
 
 /** "Incluir conta": abre o formulário só quando pedido. */
-export function IncluirConta({ titularSugerido }: { titularSugerido: string | null }) {
+export function IncluirConta({ titularSugerido, acoes = ACOES_PERFIL }: { titularSugerido: string | null; acoes?: AcoesDaConta }) {
   const [aberto, setAberto] = useState(false)
   const [chave, setChave] = useState(0)
   if (!aberto) {
@@ -119,6 +127,7 @@ export function IncluirConta({ titularSugerido }: { titularSugerido: string | nu
         valores={null}
         principal={false}
         titularSugerido={titularSugerido}
+        acoes={acoes}
         aoFechar={() => {
           setAberto(false)
           setChave((c) => c + 1)
@@ -134,14 +143,16 @@ export function AcoesConta({
   valores,
   principal,
   titularSugerido,
+  acoes = ACOES_PERFIL,
 }: {
   contaId: string
   valores: ValoresDadosBancarios
   principal: boolean
   titularSugerido: string | null
+  acoes?: AcoesDaConta
 }) {
   const [editando, setEditando] = useState(false)
-  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(pedirExclusaoAction, {})
+  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(acoes.excluir, {})
   return (
     <div className="grid gap-3">
       {!editando && (
@@ -170,6 +181,7 @@ export function AcoesConta({
             valores={valores}
             principal={principal}
             titularSugerido={titularSugerido}
+            acoes={acoes}
             aoFechar={() => setEditando(false)}
           />
         </div>
@@ -179,8 +191,8 @@ export function AcoesConta({
 }
 
 /** Desiste do pedido que ainda aguarda o Financeiro. */
-export function CancelarPedido({ id }: { id: string }) {
-  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(cancelarPedidoAction, {})
+export function CancelarPedido({ id, acoes = ACOES_PERFIL }: { id: string; acoes?: AcoesDaConta }) {
+  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(acoes.cancelar, {})
   return (
     <form
       action={formAction}

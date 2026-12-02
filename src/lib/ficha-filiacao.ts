@@ -10,7 +10,7 @@ export const PASSOS_FICHA = [
   { numero: 2, titulo: "Contato e endereço" },
   { numero: 3, titulo: "Seu trabalho" },
   { numero: 4, titulo: "Autorizações" },
-  { numero: 5, titulo: "Assinar no gov.br" },
+  { numero: 5, titulo: "Assinar" },
 ] as const
 
 /** Dias que o link do e-mail vale enquanto a ficha não é concluída. */
@@ -125,6 +125,20 @@ export function diasDesde(iso: string | null | undefined, agora = Date.now()): n
   return Math.max(0, Math.floor((agora - new Date(iso).getTime()) / 86_400_000))
 }
 
+/**
+ * Há quantos dias a ficha espera a avaliação e se passou do prazo: prazo de 5
+ * dias vale até o 5º dia completo; no 6º, está fora. Sem prazo, nunca está.
+ */
+export function esperaDaAvaliacao(
+  desde: string | null | undefined,
+  prazo: number | null,
+  agora = Date.now()
+): { dias: number; fora: boolean; texto: string } {
+  const dias = diasDesde(desde, agora)
+  const texto = dias === 0 ? "hoje" : dias === 1 ? "há 1 dia" : `há ${dias} dias`
+  return { dias, fora: prazo !== null && dias > prazo, texto }
+}
+
 /** Link do WhatsApp para um telefone brasileiro (só dígitos, com DDD). */
 export function linkWhatsapp(telefone: string | null | undefined): string | null {
   const d = digitos(telefone ?? "")
@@ -135,7 +149,7 @@ export function linkWhatsapp(telefone: string | null | undefined): string | null
 /** Onde a pessoa parou, em palavras (lista de paradas e página da ficha). */
 export function ondeParou(situacao: string, passo: number): string {
   if (situacao === "aguardando_verificacao") return "Não abriu o link do e-mail"
-  if (situacao === "aguardando_assinatura") return "Falta assinar no gov.br"
+  if (situacao === "aguardando_assinatura") return "Falta assinar"
   const proximo = PASSOS_FICHA[Math.min(passo, 3)]
   return `Parou em "${proximo?.titulo ?? "preencher"}"`
 }
