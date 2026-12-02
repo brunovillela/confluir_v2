@@ -272,6 +272,8 @@ export async function proxy(request: NextRequest) {
   if (
     pathname.startsWith("/portal/") &&
     !pathname.startsWith("/portal/oposicao") &&
+    // "Como entrar" é a ajuda de quem ainda não entrou (só esse artigo).
+    pathname !== "/portal/como-entrar" &&
     !user
   ) {
     // O destino vai junto (A30): o "Abrir no portal" dos avisos por e-mail

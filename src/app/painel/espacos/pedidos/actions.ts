@@ -46,14 +46,14 @@ export async function agendarVisitaAction(
 ): Promise<Estado> {
   const sessao = await requirePermissao("espacos_gestao")
   const id = txt(fd, "id")
-  const { erro } = await agendarVisita(
+  const { erro, aviso } = await agendarVisita(
     id,
     { quando: txt(fd, "quando"), responsavelId: txt(fd, "responsavel") || null },
     sessao.usuario.id as string
   )
   if (erro) return { erro }
   depois(id)
-  return { ok: "Visita agendada e solicitante avisado." }
+  return { ok: aviso ?? "Visita agendada e solicitante avisado." }
 }
 
 export async function registrarVisitaAction(

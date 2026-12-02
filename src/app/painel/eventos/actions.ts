@@ -25,6 +25,7 @@ import {
   conciliarFiliados,
   sincronizarAgenda,
 } from "@/lib/db/eventos-filiados"
+import { eventoJaAconteceu } from "@/lib/db/eventos-portal"
 import { lerProjetoDoForm, projetoDoEvento } from "@/lib/db/projetos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -429,10 +430,10 @@ export async function avaliarInscricao(
   const id = txt(fd, "inscricao_id")
   const decisao = txt(fd, "decisao")
   if (!id) return { erro: "Inscrição inválida." }
-  if (!["confirmada", "recusada", "lista_espera"].includes(decisao)) {
+  if (!["confirmada", "recusada", "lista_espera", "cancelada"].includes(decisao)) {
     return { erro: "Decisão inválida." }
   }
-  const motivo = txt(fd, "motivo")
+  const motivo = decisao === "cancelada" ? "Cancelada a pedido" : txt(fd, "motivo")
   if (decisao === "recusada" && !motivo) {
     return { erro: "Descreva o motivo da recusa — ele vai no e-mail à pessoa." }
   }
@@ -447,6 +448,22 @@ export async function avaliarInscricao(
     .maybeSingle()
   if (!insc) return { erro: "Inscrição não encontrada." }
   const jaEstava = insc.situacao === decisao
+
+  // Cancelar a pedido: as mesmas travas do cancelamento pelo portal.
+  if (decisao === "cancelada") {
+    if (jaEstava) return { ok: "A inscrição já estava cancelada." }
+    if (insc.situacao === "recusada") {
+      return { erro: "Esta inscrição foi recusada — não há o que cancelar." }
+    }
+    const ev = await obterEvento(insc.evento_id as string)
+    if (ev && eventoJaAconteceu(ev)) return { erro: "O evento já aconteceu — a inscrição fica como registro." }
+    const { count, error: erroPresenca } = await admin
+      .from("eventos_presencas")
+      .select("id", { count: "exact", head: true })
+      .eq("inscricao_id", id)
+    if (erroPresenca) return { erro: `Não foi possível conferir a presença: ${mensagemErro(erroPresenca)}` }
+    if ((count ?? 0) > 0) return { erro: "Esta pessoa já tem presença registrada neste evento." }
+  }
 
   // Confirmar à mão também esbarra nas vagas (lotação + overbooking, ou o
   // limite de inscrições): antes confirmava sempre, e só depois a página
@@ -481,6 +498,9 @@ export async function avaliarInscricao(
   // Reavaliar para a MESMA situação não reenvia: apertar o botão duas vezes
   // não deve mandar dois e-mails iguais para a pessoa.
   if (jaEstava) return { ok: "Inscrição atualizada." }
+
+  // A pessoa é quem pediu: sem e-mail de recusa e sem chamar a lista de espera.
+  if (decisao === "cancelada") return { ok: "Inscrição cancelada a pedido. Nenhum e-mail foi enviado." }
 
   const evento = await obterEvento(insc.evento_id as string)
   if (!evento) return { ok: "Inscrição atualizada." }

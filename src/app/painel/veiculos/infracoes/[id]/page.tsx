@@ -36,6 +36,7 @@ const ROTULOS_EVENTO: Record<string, string> = {
   avaliacao: "Avaliação",
   ordem_pagamento: "Ordem de pagamento",
   baixa: "Baixa da cobrança",
+  baixa_desfeita: "Baixa desfeita",
   indicacao: "Indicação do condutor",
 }
 

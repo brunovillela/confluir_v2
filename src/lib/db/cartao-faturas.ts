@@ -1,7 +1,7 @@
 import "server-only"
 
 import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
-import { esquemaAusente, hojeSP, texto } from "@/lib/db/comum"
+import { esquemaAusente, hojeSP, lerEmLotes, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import { gerarCodigoProcesso, subirComprovanteCompras } from "@/lib/db/compras"
 import { nomeCartao } from "@/lib/db/compras-pagamento"
 import {
@@ -272,6 +272,56 @@ export async function listarFaturasDoCartao(cartaoId: string): Promise<{ disponi
     faturas: faturas
       .map((f) => resumo(f, porFatura.get(String(f.id)) ?? [], ordemPorId.get(String(f.ordem_pagamento_id))))
       .sort((a, b) => (a.situacao === b.situacao ? b.numero - a.numero : a.situacao === "aberta" ? -1 : 1)),
+  }
+}
+
+/** Faturas de todos os cartões: as abertas primeiro, depois da fechada mais recente para a mais antiga. */
+export async function listarFaturas(): Promise<{ disponivel: boolean; faturas: FaturaResumo[] }> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  let faturas: Record<string, unknown>[]
+  try {
+    faturas = await lerEmLotes((de, ate) =>
+      admin.from("financeiro_cartao_faturas").select("*").eq("emp_proprietaria_id", emp).order("id").range(de, ate)
+    )
+  } catch (e) {
+    if (esquemaAusente(e as { message: string; code?: string })) return { disponivel: false, faturas: [] }
+    throw e
+  }
+  const [itens, ordens] = await Promise.all([
+    lerEmLotesPorIds<Record<string, unknown>>(
+      faturas.map((f) => String(f.id)),
+      (fatia, de, ate) =>
+        admin
+          .from("ordens_pagamento")
+          .select("id, cartao_fatura_id, situacao, valor_inicial_cobranca")
+          .in("cartao_fatura_id", fatia)
+          .not("excluido", "is", true)
+          .order("id")
+          .range(de, ate)
+    ),
+    lerEmLotesPorIds<Record<string, unknown>>(
+      faturas.map((f) => texto(f.ordem_pagamento_id) ?? ""),
+      (fatia, de, ate) =>
+        admin.from("ordens_pagamento").select("id, codigo, situacao").in("id", fatia).order("id").range(de, ate)
+    ),
+  ])
+  const porFatura = new Map<string, { valor: number; conta: boolean }[]>()
+  for (const i of itens) {
+    const lista = porFatura.get(String(i.cartao_fatura_id)) ?? []
+    lista.push({ valor: Number(i.valor_inicial_cobranca ?? 0), conta: !FORA_DA_FATURA.includes(String(i.situacao)) })
+    porFatura.set(String(i.cartao_fatura_id), lista)
+  }
+  const ordemPorId = new Map(ordens.map((o) => [String(o.id), o]))
+  return {
+    disponivel: true,
+    faturas: faturas
+      .map((f) => resumo(f, porFatura.get(String(f.id)) ?? [], ordemPorId.get(String(f.ordem_pagamento_id))))
+      .sort((a, b) =>
+        a.situacao !== b.situacao
+          ? a.situacao === "aberta" ? -1 : 1
+          : (b.fechadaEm ?? b.abertaEm).localeCompare(a.fechadaEm ?? a.abertaEm)
+      ),
   }
 }
 

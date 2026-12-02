@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState, useState } from "react"
-import { Ban, Check, Loader2, QrCode, Save } from "lucide-react"
+import { Ban, Check, Loader2, QrCode, Save, Undo2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { type EstadoForm } from "@/lib/contas"
 import type { ConfigCobranca } from "@/lib/db/cobrancas"
 
-import { baixarCobrancaAction, cancelarCobrancaAction, gerarCobrancasAction, salvarConfigCobrancaAction } from "./actions"
+import { baixarCobrancaAction, cancelarCobrancaAction, desfazerBaixaCobrancaAction, gerarCobrancasAction, salvarConfigCobrancaAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
 function Recado({ estado }: { estado: EstadoForm }) {
@@ -87,6 +87,41 @@ export function GerarCobrancasForm({ competencia }: { competencia: string }) {
         </Button>
       </div>
       <Recado estado={estado} />
+    </form>
+  )
+}
+
+/** Baixa feita à mão por engano: volta a aberta, com motivo. */
+export function DesfazerBaixaCobranca({ cobrancaId }: { cobrancaId: string }) {
+  const [estado, acao, pendente] = useActionState(desfazerBaixaCobrancaAction, {})
+  const envio = useEnvioFormulario(acao, estado, {
+    antes: (e) =>
+      confirmarEnvio(
+        e,
+        "Desfazer esta baixa? O recebimento sai da remessa, a cobrança volta a aberta no portal e o filiado é avisado da correção."
+      ),
+  })
+  const [aberto, setAberto] = useState(false)
+  if (estado.ok) return <span className="text-success-fg text-xs">{estado.ok}</span>
+  if (!aberto)
+    return (
+      <Button type="button" size="sm" variant="ghost" onClick={() => setAberto(true)}>
+        <Undo2 />
+        Desfazer baixa
+      </Button>
+    )
+  return (
+    <form action={acao} {...envio} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="cobranca_id" value={cobrancaId} />
+      <Input name="motivo" required minLength={5} maxLength={300} placeholder="Motivo" aria-label="Motivo" className="h-8 w-48 text-xs" />
+      <Button type="submit" size="sm" variant="outline" disabled={pendente}>
+        {pendente ? <Loader2 className="animate-spin" /> : <Undo2 />}
+        Desfazer baixa
+      </Button>
+      <Button type="button" size="sm" variant="ghost" onClick={() => setAberto(false)}>
+        Voltar
+      </Button>
+      {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
     </form>
   )
 }

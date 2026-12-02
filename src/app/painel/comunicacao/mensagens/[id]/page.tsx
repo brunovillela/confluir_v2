@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, CalendarX, OctagonX, RotateCcw, Trash2 } from "lucide-react"
+import { ArrowLeft, CalendarX, Copy, OctagonX, RotateCcw, Trash2 } from "lucide-react"
 
 import { BotaoConfirmar } from "@/components/botao-confirmar"
 import { Badge } from "@/components/ui/badge"
@@ -29,6 +29,7 @@ import { formatarData, formatarDataHora } from "@/lib/formato"
 import { BotaoWhatsapp } from "../../aniversariantes/componentes"
 import {
   desfazerAgendamentoAction,
+  duplicarMalaDiretaAction,
   excluirRascunhoAction,
   interromperEnvioAction,
   reenviarFalhasMalaDiretaAction,
@@ -196,6 +197,24 @@ export default async function MalaDiretaPage({
                   <CalendarX />
                   Desfazer agendamento e editar
                 </Button>
+              </form>
+            )}
+            {m.situacao === "cancelada" && (
+              <form action={duplicarMalaDiretaAction}>
+                <input type="hidden" name="id" value={m.id} />
+                <BotaoConfirmar
+                  variant="outline"
+                  mensagem={{
+                    titulo: "Duplicar como rascunho?",
+                    descricao: conta("enviado")
+                      ? `Abre um rascunho com o mesmo texto e o mesmo recorte. ${n(conta("enviado"))} pessoa(s) já receberam esta mensagem e recebem de novo se o recorte não mudar.`
+                      : "Abre um rascunho com o mesmo texto e o mesmo recorte. Nada é enviado agora.",
+                    confirmar: "Duplicar",
+                  }}
+                >
+                  <Copy />
+                  Duplicar como rascunho
+                </BotaoConfirmar>
               </form>
             )}
             {m.situacao === "enviada" && conta("falha") > 0 && (

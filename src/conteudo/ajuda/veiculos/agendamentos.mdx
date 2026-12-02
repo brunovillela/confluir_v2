@@ -124,7 +124,7 @@ fila com outro carro.
 
 Cada pedido **Solicitada** tem três ações:
 
-- **Atender**: escolha o carro em **Escolher veículo disponível** e clique em
+- **Atender**: escolha o carro em **Escolher veículo** e clique em
   **Atender**. A solicitação passa a **Atendida** e o condutor recebe "Veículo
   reservado".
 - **Negar**: escreva o **Motivo da negativa** (obrigatório) e clique em
@@ -154,15 +154,15 @@ As solicitações já com veículo. Aqui você pode:
 ### Quais carros aparecem para reservar
 
 As listas de veículo (no **Atender**, no **Transferir** e na reserva para outra
-pessoa) só trazem carros **ativos**, **na garagem agora** e **fora de
-manutenção**. O carro de locação de **uso dedicado** fica de fora: ele não
-atende pedido de outra pessoa.
+pessoa) trazem **todos os carros ativos**. Ao lado do nome aparece **na rua agora**,
+**em manutenção** ou **dedicado a …**, quando for o caso. Ao atender, o sistema
+confere o período e recusa:
 
-<Aviso tipo="atencao" titulo="Carro na rua hoje não aparece para reservar">
-  Um carro que está fora agora não aparece na lista, mesmo que volte antes da
-  data pedida. Consulte a **Agenda da frota** para ver quando ele fica livre e
-  atenda o pedido depois que ele voltar.
-</Aviso>
+- o carro **na rua**, se a retirada é hoje ou se a volta prevista chega ao dia da
+  retirada. Sem volta prevista, a reserva para um dia futuro passa: confira a
+  **Agenda da frota**;
+- o carro **em manutenção**, se a retirada é hoje (para outro dia, pode);
+- o carro de **uso dedicado**, quando o pedido é de outra pessoa.
 
 O sistema também recusa reservar o mesmo carro para duas pessoas em dias que
 se cruzam: "Este veículo já está reservado para … em …. Escolha outro carro ou
@@ -390,7 +390,8 @@ no painel, **Veículos**, **Gestão de veículos** ou **Condutores**.
 | "A data de retirada não pode estar no passado." | Escolha hoje ou uma data futura |
 | "O retorno previsto não pode ser antes da retirada." | Corrija as datas |
 | "Solicitação não encontrada ou já em andamento." | Ela já foi retirada, concluída, cancelada, negada ou expirou. Recarregue a página |
-| "Este veículo está inativo." / "Este veículo está em manutenção." | Escolha outro carro, ou peça à gestão que libere este |
+| "Este veículo está inativo." / "Este veículo está em manutenção." | Escolha outro carro, ou peça à gestão que libere este. O em manutenção só barra a retirada de hoje |
+| "Este veículo está na rua com …, com volta prevista para …. Escolha outro carro ou registre a devolução antes." | Escolha outro carro, ou registre a devolução se ele já voltou |
 | "Este veículo está fora: registre a devolução antes de uma nova saída." | Registre a devolução primeiro |
 | "O condutor não está autorizado a dirigir." / "A CNH do condutor está vencida." | Escolha outro condutor ou regularize o cadastro em Condutores |
 | "O condutor é diferente do da solicitação escolhida. …" | Escolha a solicitação certa ou deixe **Saída avulsa** |
@@ -417,8 +418,8 @@ no painel, **Veículos**, **Gestão de veículos** ou **Condutores**.
   corrige no **Histórico de uso** antes da devolução.
 - **"Não deixa escolher um condutor."** Só aparecem os **aptos**: autorizados e
   sem a CNH vencida. Confira em Condutores.
-- **"O veículo não aparece para reservar."** Ele está fora agora, inativo, em
-  manutenção ou é de uso dedicado.
+- **"O veículo não aparece para reservar."** Ele está inativo. Os outros aparecem
+  sempre, com a situação ao lado do nome.
 - **"A tela não oferece o registro de saída."** Veículo inativo ("Veículo
   inativo — não sai da garagem.") ou em manutenção ("Veículo em manutenção —
   não sai da garagem até a gestão liberar.").

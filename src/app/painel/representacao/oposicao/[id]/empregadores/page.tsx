@@ -31,7 +31,9 @@ export default async function EmpregadoresOposicaoPage({ params }: { params: Pro
   const { id } = await params
   const sessao = await requireOposicao("consultar", id)
   const { efetivas } = await regrasDaCampanha(id)
-  const podeConfigurar = podeNaOposicao(sessao.permissoes, "configurar", efetivas.segregacao)
+  const podeRegistrarEnvio =
+    podeNaOposicao(sessao.permissoes, "configurar", efetivas.segregacao) ||
+    podeNaOposicao(sessao.permissoes, "avaliar", efetivas.segregacao)
   const [campanha, relacao] = await Promise.all([obterCampanha(id), relacaoPorEmpregador(id)])
   if (!campanha) notFound()
   const aqui = `/painel/representacao/oposicao/${id}`
@@ -118,7 +120,7 @@ export default async function EmpregadoresOposicaoPage({ params }: { params: Pro
                     </a>
                   </Button>
                 </div>
-                {podeConfigurar && (
+                {podeRegistrarEnvio && (
                   <RegistrarEnvio campanhaId={id} empresaId={r.empresaId} quantidade={r.aprovadas} />
                 )}
                 {r.envios.length > 0 && (

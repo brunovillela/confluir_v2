@@ -106,14 +106,14 @@ funcionário.
 | **Remessa finalizada** | Trava a remessa. Desmarcar uma remessa finalizada pede o **Motivo da reabertura \*** (5 a 500 caracteres), que fica no histórico do fechamento |
 | **Funcionário \*** | Só no registro novo. Cada pessoa tem um registro por remessa |
 | **Espelho de ponto (PDF, opcional)** | O cartão do mês, em PDF, até 5 MB. Na edição, um arquivo novo substitui o atual |
-| **Liberado para o funcionário** | No registro **novo** vem **marcado**: ao salvar, o funcionário já recebe o aviso e vê o espelho. Desmarque se ainda vai conferir |
+| **Liberado para o funcionário** | No registro **novo** vem **desmarcado**. Marcado, ao salvar o funcionário recebe o aviso e vê o espelho |
 | **Saldo da remessa anterior**, **Realizadas no mês**, **Pagas no mês** | Em cada faixa, em horas e minutos: 10:30, 10h30 ou só 10. Aceita sinal de menos (-2:00) e, por compatibilidade, decimal (10,5). Minutos acima de 59 dão erro. O decimal das pagas aparece embaixo |
 | **Saldo remanescente** | Calculado: anterior + realizadas − pagas. Se o gravado for diferente, a tela mostra "Gravado: … — ao salvar, passa à conta" |
 
-<Aviso tipo="atencao" titulo="Registro novo já sai liberado">
-  A caixa **Liberado para o funcionário** vem marcada no registro novo. Se
-  você ainda vai conferir as horas, desmarque antes de salvar: liberar avisa o
-  funcionário e abre o prazo das justificativas dos dias com ocorrência.
+<Aviso tipo="atencao" titulo="Registro novo nasce bloqueado">
+  Confira as horas e só então marque **Liberado para o funcionário** (ou libere
+  depois, na remessa): liberar avisa o funcionário e abre o prazo das
+  justificativas dos dias com ocorrência.
 </Aviso>
 
 <Print src="pessoal/ponto-registro-form.png" alt="Formulário de registro aberto no alto da remessa: o espelho de ponto com o botão Apurar pelas batidas e, em horas e minutos, saldo da remessa anterior, realizadas e pagas no mês em cada faixa, as pagas também em decimal e o saldo remanescente calculado." legenda="O registro em horas e minutos: Apurar pelas batidas preenche as realizadas pelo espelho; o saldo anterior vem da remessa anterior (quando houver) e o remanescente é calculado." />

@@ -67,14 +67,24 @@ export default async function AgendamentosPage({
     .filter((c) => c.apto)
     .map((c) => ({ id: c.usuario_id, nome: c.usuarioNome ?? "(sem nome)" }))
 
-  // Carro de locação de uso dedicado é do condutor dele: não vai para quem
-  // pede carro avulso (o servidor também recusa — atenderAgendamento).
+  // A frota ativa toda (02/12/2026): o carro fora hoje pode estar livre no dia
+  // do pedido. O rótulo diz a situação e o servidor (atenderAgendamento) recusa
+  // só o choque de período e o dedicado a outra pessoa.
   const veiculosDisponiveis = frota
-    .filter((v) => !v.inativo && !v.manutencao && v.emUso === false && v.usoLocacao !== "dedicado")
-    .map((v) => ({
-      id: v.id,
-      rotulo: `${v.placa ?? "s/ placa"} — ${v.marca_modelo ?? ""}${v.lotacao ? ` (${v.lotacao})` : ""}`,
-    }))
+    .filter((v) => !v.inativo)
+    .map((v) => {
+      const avisos = [
+        v.emUso ? "na rua agora" : null,
+        v.manutencao ? "em manutenção" : null,
+        v.usoLocacao === "dedicado" ? `dedicado${v.condutorDedicadoNome ? ` a ${v.condutorDedicadoNome}` : ""}` : null,
+      ].filter(Boolean)
+      return {
+        id: v.id,
+        rotulo: `${v.placa ?? "s/ placa"} — ${v.marca_modelo ?? ""}${v.lotacao ? ` (${v.lotacao})` : ""}${
+          avisos.length ? ` · ${avisos.join(", ")}` : ""
+        }`,
+      }
+    })
 
   const solicitadas = fila.agendamentos.filter((a) => a.situacao === "solicitada")
   const atendidas = fila.agendamentos.filter((a) => a.situacao === "atendida")

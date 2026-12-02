@@ -34,6 +34,9 @@ import {
   carregarOpcoesAjuda,
   type ContratoLista,
 } from "@/lib/db/contratos"
+import { nomesDosUsuarios } from "@/lib/db/comum"
+import { SITUACOES_NAO_AUTORIZADAS } from "@/lib/db/ordens-ciclo"
+import { TIPO_ORDEM_RPA } from "@/lib/rpa-calculo"
 import { hojeLocalISO } from "@/lib/compras-constantes"
 import { podeAnexarNotaPeloContrato, ultimoVencimentoEmVigor } from "@/lib/contratos-constantes"
 import { formatarData, formatarMoeda } from "@/lib/formato"
@@ -45,14 +48,17 @@ import {
   ContratoForm,
 } from "../../../compras/contratos/contrato-forms"
 import { GerarOrdensForm } from "../../../compras/contratos/gerar-ordens-form"
+import { FinalizarContrato, ReabrirContrato } from "../../../compras/contratos/[id]/finalizar-contrato"
 import { AnexarNotaOrdem } from "../../../compras/contratos/[id]/ordens-contrato"
 import {
   anexarNotaOrdemAjudaAction,
   atualizarAjudaAction,
   criarAjudaAction,
   excluirAjudaAction,
+  finalizarAjudaAction,
   gerarOrdensAjudaAction,
   meiosDaEntidadeAjuda,
+  reabrirAjudaAction,
 } from "../actions"
 
 export const metadata: Metadata = { title: "Ajuda institucional — Confluir" }
@@ -97,6 +103,10 @@ export default async function AjudaPage({
     editar?: string
     geradas?: string
     puladas?: string
+    finalizado?: string
+    excluidas?: string
+    emAberto?: string
+    reaberto?: string
     pagina?: string
     porPagina?: string
   }>
@@ -124,6 +134,19 @@ export default async function AjudaPage({
   // Base da data sugerida ao gerar ordens (a cancelada não conta).
   const ultimoVencimento = ultimoVencimentoEmVigor(detalhe.ordens)
 
+  const finalizador = c.finalizadoPor ? (await nomesDosUsuarios([c.finalizadoPor])).get(c.finalizadoPor) : null
+  // As ordens ainda não autorizadas (as que podem ser excluídas ao finalizar).
+  const vencimentosNaoAutorizados = detalhe.ordens
+    .filter(
+      (o) =>
+        SITUACOES_NAO_AUTORIZADAS.includes(o.situacao ?? "") &&
+        o.tipo !== TIPO_ORDEM_RPA &&
+        !o.processo_compra_id &&
+        !o.data_pagamento &&
+        o.vencimento
+    )
+    .map((o) => (o.vencimento as string).slice(0, 10))
+
   // Contas de caixa abertas: opção da forma "Dinheiro" ao gerar ordens.
   const caixas = podeEditar ? await contasAbertasParaCompras() : []
 
@@ -150,6 +173,15 @@ export default async function AjudaPage({
           </div>
           {podeEditar && (
             <div className="flex flex-wrap gap-2">
+              {!c.finalizadoEm && (
+                <FinalizarContrato
+                  contratoId={c.id}
+                  hoje={hojeLocalISO()}
+                  parcelasFuturas={vencimentosNaoAutorizados}
+                  acao={finalizarAjudaAction}
+                  ajuda
+                />
+              )}
               <BotaoExcluirContrato
                 contratoId={c.id}
                 acao={excluirAjudaAction}
@@ -167,6 +199,37 @@ export default async function AjudaPage({
       {brutos.salvo === "1" && (
         <Alert className="border-success/40 text-success-fg">
           <AlertDescription>Alteração salva.</AlertDescription>
+        </Alert>
+      )}
+
+      {brutos.finalizado === "1" && (
+        <Alert className="border-success/40 text-success-fg">
+          <AlertDescription>
+            Ajuda finalizada.
+            {Number(brutos.excluidas) > 0 && ` ${brutos.excluidas} ordem(ns) ainda não autorizada(s) foram excluídas.`}
+            {Number(brutos.emAberto) > 0 &&
+              ` ${brutos.emAberto} ordem(ns) já autorizada(s) ou em autorização continuam e serão pagas normalmente.`}
+          </AlertDescription>
+        </Alert>
+      )}
+      {brutos.reaberto === "1" && (
+        <Alert className="border-success/40 text-success-fg">
+          <AlertDescription>Ajuda reaberta: volta a seguir a vigência.</AlertDescription>
+        </Alert>
+      )}
+      {c.finalizadoEm && (
+        <Alert className="border-info/40">
+          <AlertDescription>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span>
+                <span className="font-medium">Ajuda finalizada em {formatarData(c.finalizadoEm)}</span>
+                {finalizador ? ` por ${finalizador}` : ""}
+                {c.finalizacaoMotivo ? ` — ${c.finalizacaoMotivo}` : ""}. Não gera ordens novas: para um acerto,
+                reabra.
+              </span>
+              {podeEditar && <ReabrirContrato contratoId={c.id} acao={reabrirAjudaAction} ajuda />}
+            </div>
+          </AlertDescription>
         </Alert>
       )}
 
@@ -285,7 +348,7 @@ export default async function AjudaPage({
                 {detalhe.aditivos.length} aditivo(s) vinculado(s)
               </CardDescription>
             </div>
-            {podeEditar && (
+            {podeEditar && !c.finalizadoEm && (
               <Button variant="outline" size="sm" asChild>
                 <Link href={`/painel/institucional/ajudas/novo?principal=${c.id}`}>
                   <Plus />
@@ -306,7 +369,7 @@ export default async function AjudaPage({
         </CardContent>
       </Card>
 
-      {podeEditar && (
+      {podeEditar && !c.finalizadoEm && (
         <GrupoColapsavel
           titulo="Gerar ordens de pagamento"
           descricao="Cria ordens a partir da ajuda (mensal, anual ou única)"

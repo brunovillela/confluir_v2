@@ -132,6 +132,7 @@ export const ROTULO_EVENTO: Record<string, string> = {
   registrado: "Pedido registrado pela equipe",
   analise: "Pedido assumido",
   visita_agendada: "Visita agendada",
+  visita_remarcada: "Visita remarcada",
   visita_realizada: "Visita realizada",
   visita_dispensada: "Visita dispensada",
   autorizacao_autorizada: "Autorizado",
@@ -408,12 +409,23 @@ export async function agendarVisita(
   id: string,
   dados: { quando: string; responsavelId: string | null },
   usuarioId: string
-): Promise<{ erro?: string }> {
+): Promise<{ erro?: string; aviso?: string }> {
   if (!dados.quando) return { erro: "Informe a data e a hora da visita." }
   // datetime-local (hora de Macaé) → ISO; `new Date(texto)` no servidor lia
   // como UTC e marcava a visita 3 h depois — ver [[confluir-fuso-datetime-local]].
   const quandoISO = deCampoDataHora(dados.quando)
   if (!quandoISO) return { erro: "Data e hora da visita inválidas." }
+  const { data: atual, error: erroLer } = await (await createAdminClient())
+    .from("cessao_solicitacoes")
+    .select("visita_agendada_em, visita_realizada_em")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  if (erroLer) return { erro: `Não foi possível carregar o pedido: ${mensagemErro(erroLer)}` }
+  if (!atual) return { erro: "Pedido não encontrado." }
+  if (atual.visita_realizada_em) return { erro: "A visita já foi realizada." }
+  const antes = texto(atual.visita_agendada_em)
+  const mesmaData = antes !== null && new Date(antes).getTime() === new Date(quandoISO).getTime()
   const r = await atualizar(id, {
     visita_agendada_em: quandoISO,
     visita_responsavel_id: dados.responsavelId,
@@ -426,8 +438,11 @@ export async function agendarVisita(
       dateStyle: "short",
       timeStyle: "short",
     }).format(new Date(quandoISO))
-    await registrarEvento(id, "visita_agendada", legivel, usuarioId)
-    await avisarSolicitante(id, "visita", legivel)
+    // Mesma data: só mudou o responsável, e o solicitante não precisa saber.
+    if (mesmaData) return { aviso: "Responsável salvo. A data é a mesma: o solicitante não foi avisado." }
+    await registrarEvento(id, antes ? "visita_remarcada" : "visita_agendada", legivel, usuarioId)
+    await avisarSolicitante(id, antes ? "visita_remarcada" : "visita", legivel)
+    if (antes) return { aviso: "Visita remarcada." }
   }
   return r
 }
@@ -626,7 +641,7 @@ export async function cancelarPedido(
 /** Todo passo que muda a vida do solicitante avisa o solicitante. */
 async function avisarSolicitante(
   id: string,
-  tipo: "visita" | "confirmado" | "recusado" | "cancelado",
+  tipo: "visita" | "visita_remarcada" | "confirmado" | "recusado" | "cancelado",
   detalhe: string | null
 ): Promise<void> {
   const admin = await createAdminClient()
@@ -652,6 +667,13 @@ async function avisarSolicitante(
           `A visita técnica do seu pedido ${escaparHtml(numero)} para <strong>${escaparHtml(nomeEspaco)}</strong> foi agendada. <strong>Sua presença é necessária</strong>: é na visita que se acerta tudo o que o evento precisa — acessos, energia, som, limpeza e o que mais couber.`
         ) +
         (detalhe ? caixaAviso(`Data e hora: ${escaparHtml(detalhe)}`) : ""),
+    },
+    visita_remarcada: {
+      assunto: `Visita técnica remarcada — ${nomeEspaco}`,
+      corpo:
+        paragrafo(
+          `A visita técnica do seu pedido ${escaparHtml(numero)} para <strong>${escaparHtml(nomeEspaco)}</strong> mudou de data. <strong>Vale a nova data abaixo</strong>, e a sua presença continua necessária.`
+        ) + (detalhe ? caixaAviso(`Nova data e hora: ${escaparHtml(detalhe)}`) : ""),
     },
     confirmado: {
       assunto: `Cessão confirmada — ${nomeEspaco}`,

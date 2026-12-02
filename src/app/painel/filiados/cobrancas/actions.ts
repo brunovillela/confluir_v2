@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
-import { baixarCobranca, cancelarCobranca, gerarCobrancas, salvarConfigCobranca } from "@/lib/db/cobrancas"
+import { baixarCobranca, cancelarCobranca, desfazerBaixaCobranca, gerarCobrancas, salvarConfigCobranca } from "@/lib/db/cobrancas"
 import { hojeSP } from "@/lib/db/comum"
 
 const ROTA = "/painel/filiados/cobrancas"
@@ -63,6 +63,16 @@ export async function baixarCobrancaAction(_prev: EstadoForm, fd: FormData): Pro
           ? "Baixa registrada; o aviso ficou só no portal (sem e-mail no cadastro, aviso por e-mail desligado ou envio recusado)."
           : "Baixa registrada.",
   }
+}
+
+export async function desfazerBaixaCobrancaAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const sessao = await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
+  const motivo = campo(fd, "motivo").replace(/\s+/g, " ").slice(0, 300)
+  if (motivo.length < 5) return { erro: "Escreva o motivo.", campo: "motivo" }
+  const r = await desfazerBaixaCobranca({ cobrancaId: campo(fd, "cobranca_id"), motivo, usuarioId: sessao.usuario.id as string })
+  if (r.erro) return { erro: r.erro }
+  revalidar()
+  return { ok: "Baixa desfeita; a cobrança voltou a aberta." }
 }
 
 export async function cancelarCobrancaAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {

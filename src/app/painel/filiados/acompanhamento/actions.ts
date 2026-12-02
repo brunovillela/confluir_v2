@@ -6,6 +6,7 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import {
+  avancoAvisaFiliado,
   DATA_AO_ENTRAR,
   processoDaCondicao,
   proximaCondicao,
@@ -68,8 +69,10 @@ export async function avancarEtapa(formData: FormData): Promise<void> {
     .eq("emp_proprietaria_id", emp)
   if (error) redirect(`${volta}?etapa=erro`)
 
-  // Filiação ativa / desfiliação concluída avisam a pessoa (A58), depois da resposta.
-  depoisDaResposta(() => avisarMudancasDeCondicao([{ id: filiadoId, anterior: atual, nova: proxima }]))
+  // Filiação ativa / desfiliação concluída avisam a pessoa (A58), depois da
+  // resposta — se a caixa "avisar o filiado" ficou marcada (02/12/2026).
+  const avisar = formData.get("avisar_filiado") !== null
+  if (avisar) depoisDaResposta(() => avisarMudancasDeCondicao([{ id: filiadoId, anterior: atual, nova: proxima }]))
 
   // Trilha de auditoria no prontuário (best-effort — não bloqueia o avanço).
   await admin.from("filiacao_prontuario").insert({
@@ -79,7 +82,9 @@ export async function avancarEtapa(formData: FormData): Promise<void> {
       processoDaCondicao(proxima) === "desfiliacao"
         ? "Desfiliação"
         : "Filiação",
-    descricao: `Etapa avançada: ${atual ?? "—"} → ${proxima}`,
+    descricao: `Etapa avançada: ${atual ?? "—"} → ${proxima}${
+      avancoAvisaFiliado(atual, proxima) && !avisar ? " (sem aviso ao filiado)" : ""
+    }`,
     diretor_funcionario_id: sessao.usuario.id,
     emp_proprietaria_id: emp,
     created_at: agora,

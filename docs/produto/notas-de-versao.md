@@ -18,11 +18,13 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Filiados
 
+- Avançar etapa tem a caixa Avisar o filiado, marcada, nos avanços que mandam aviso. Cobranças Pix: a baixa feita por engano pode ser desfeita, com motivo.
 - Substituir a ficha ou a carta do vínculo pede confirmação e apaga o arquivo anterior quando nenhum outro cadastro o usa.
 - A troca de condição em massa pela remessa deixa nota no prontuário de cada um e não muda mais as datas de ativação já registradas; e a caixa "Aceita receber mensagens", que não fazia nada, saiu — a mala direta se decide em Consentimentos.
 
 ### Representação Sindical
 
+- Oposição: Registrar envio à empresa vale para quem configura ou para quem avalia.
 - Filiação coletiva: reverter mostra quantas pessoas são alcançadas. Se já houver filiados Ativos ou informados à empresa, é preciso conferir a contagem, e a empresa é avisada por e-mail, sem os nomes, para encerrar o desconto.
 - Oposição: a campanha com o prazo vencido aparece como Prazo encerrado, e a página dela mostra a situação.
 - Apuração: Encerrar só segue com todas as urnas físicas concluídas, e a tela lista as que faltam, com a situação e o apurador. Urna que não foi usada sai da conta ao desligar Urna ativa. Concluir a urna pede a contagem salva e os envelopes em separado decididos, e a urna digital não tem mais contagem à mão (o sistema já soma os votos dela).
@@ -31,6 +33,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Financeiro
 
+- Multas: a baixa errada pode ser desfeita, com motivo, por quem tem Ordens de pagamento. Cartões: o botão Todas as faturas lista as faturas de todos os cartões, com filtro por cartão e situação.
 - Caixa: na prestação de contas, o dinheiro em mãos é obrigatório. Se ele não bate com o saldo, o responsável explica ao enviar e o Financeiro explica ao aprovar; quanto falta ou sobra fica escrito no acerto e no histórico de prestações.
 - Centros de custo: o departamento pode ser editado. O painel ganhou o cartão Cobranças de multas.
 
@@ -40,10 +43,12 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Pessoal
 
+- Ponto: o registro novo nasce bloqueado. Para o funcionário ver e ser avisado, marque Liberado para o funcionário.
 - O tipo de despesa marcado "Exige comprovante" passa a exigir o arquivo; não dá para criar duas remessas de ponto do mesmo mês.
 
 ### Veículos
 
+- Agendamentos: a lista traz todos os carros ativos, com a situação ao lado do nome, e o sistema só recusa quando o período choca.
 - Desautorizar um condutor cancela as reservas em aberto dele, com aviso. A avaliação da infração não vem mais marcada: é preciso escolher.
 - A busca de abastecimentos acha pela placa; a recepção informa o motivo ao cancelar; e "Solicitar veículo" e "Programar preventiva" levam a telas que a pessoa pode abrir.
 
@@ -68,25 +73,33 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Cessão de espaços
 
+- O pedido pelo link público precisa caber nas faixas do espaço, no mesmo dia. A visita técnica pode ser remarcada, com e-mail ao solicitante.
 - Termo: depois de uma recusa ou de cancelar o envio, dá para enviar de novo, e a rodada anterior fica guardada. O termo só conclui com as duas partes assinadas.
 - Gerar de novo some quando o termo já está assinado pelas duas partes.
 
 ### Eventos
 
+- Inscrições: a equipe pode escolher Cancelar (a pedido), sem e-mail de recusa e sem chamar a lista de espera.
 - Confirmar à mão respeita as vagas; evento encerrado e adiado explicam por que as inscrições estão fechadas; e, sem o termo de inscrição cadastrado, a página diz por que o botão está desligado.
 
 ### Comunicação
 
+- Mala direta: o envio interrompido pode ser duplicado como rascunho, com o mesmo texto e recorte.
 - Resumo por IA do painel: o botão Copiar leva o título e o texto, prontos para colar no WhatsApp.
 - Notícias: dá para tirar só a imagem, e mudar a manchete atualiza o aviso do sino.
 
 ### Institucional
 
+- Ajudas: Finalizar ajuda encerra a que acabou (e exclui as ordens futuras ainda não autorizadas, se quiser); dá para reabrir.
 - Diretoria: o integrante licenciado ou excluído sai do formulário de diária; a conta criada pela Gestão se liga ao integrante pelo CPF; e a lixeira explica quando o integrante tem custeio.
 
 ### Gestão
 
 - Usuários: a coluna Permissões, o selo de administrador e o alerta de duas etapas passam a contar o que vem dos perfis de acesso.
+
+### Portal do associado
+
+- A tela de entrada tem o link Dúvidas? Veja como entrar, que abre o passo a passo sem login.
 
 ## 01/12/2026 — Ofícios: enviar para assinatura depois de salvar
 

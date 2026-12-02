@@ -13,6 +13,7 @@ import {
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -567,13 +568,23 @@ export function SituacaoEventoForm({
 export function AvaliarInscricao({
   inscricaoId,
   situacao,
+  podeCancelar,
 }: {
   inscricaoId: string
   situacao: string
+  /** Recusada e cancelada não têm o que cancelar. */
+  podeCancelar: boolean
 }) {
   const [estado, formAction, pendente] = useActionState(avaliarInscricao, {})
-  const envio3 = useEnvioFormulario(formAction, estado)
   const [decisao, setDecisao] = useState("")
+  const envio3 = useEnvioFormulario(formAction, estado, {
+    antes: (e) =>
+      decisao === "cancelada" &&
+      confirmarEnvio(
+        e,
+        "Cancelar esta inscrição a pedido da pessoa? A vaga fica livre, ninguém da lista de espera é chamado e nenhum e-mail é enviado."
+      ),
+  })
 
   return (
     <form action={formAction} {...envio3} className="grid gap-2">
@@ -592,6 +603,7 @@ export function AvaliarInscricao({
           <option value="confirmada">Confirmar</option>
           <option value="lista_espera">Lista de espera</option>
           <option value="recusada">Recusar</option>
+          {podeCancelar && <option value="cancelada">Cancelar (a pedido)</option>}
         </select>
         <Button type="submit" size="sm" variant="outline" disabled={pendente || !decisao}>
           {pendente ? <Loader2 className="animate-spin" /> : null}

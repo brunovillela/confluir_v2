@@ -32,7 +32,13 @@ export const AREAS_AJUDA_PORTAL: AreaAjuda[] = [
       {
         slug: "index",
         titulo: "Bem-vindo ao portal",
-        resumo: "Como entrar, o menu e por que você só vê os seus dados",
+        resumo: "O primeiro acesso, o menu e por que você só vê os seus dados",
+      },
+      {
+        // Também abre sem login, em /portal/como-entrar.
+        slug: "como-entrar",
+        titulo: "Como entrar",
+        resumo: "O código por e-mail, a senha e as mensagens da tela de entrada",
       },
     ],
   },

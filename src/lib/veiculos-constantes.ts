@@ -53,6 +53,15 @@ export function quilometragemAnormal(dados: {
   return media > KM_POR_HORA_LIMITE ? { kmRodados, horas, media } : null
 }
 
+/**
+ * O carro na rua choca com a reserva? Retirada hoje (ou sem data) sempre
+ * choca; depois, só se a volta prevista alcança o dia da retirada.
+ */
+export function choqueComUso(retirada: string | null, previsaoRetorno: string | null, hoje: string): boolean {
+  if (!retirada || retirada <= hoje) return true
+  return previsaoRetorno !== null && previsaoRetorno.slice(0, 10) >= retirada
+}
+
 /** "3 h", "1 dia e 4 h" — para o aviso de km anormal. */
 export function duracaoBR(horas: number): string {
   const h = Math.round(horas)
@@ -143,6 +152,14 @@ export const ROTULOS_SITUACAO_COBRANCA: Record<SituacaoCobranca, string> = {
 export const FORMAS_COBRANCA = ["contracheque", "diaria"] as const
 
 export type FormaCobranca = (typeof FORMAS_COBRANCA)[number]
+
+/** Começo da observação da baixa feita pelo desconto em diária (lib/db/diarias.ts). */
+export const BAIXA_POR_DIARIA = "Descontada na diária"
+
+/** A baixa que o Financeiro pode desfazer: a dele, não a da diária nem a do sistema anterior. */
+export function podeDesfazerBaixaMulta(b: { baixaEm: string | null; observacao: string | null }): boolean {
+  return Boolean(b.baixaEm) && !(b.observacao ?? "").startsWith(BAIXA_POR_DIARIA)
+}
 
 export const ROTULOS_FORMA_COBRANCA: Record<FormaCobranca, string> = {
   contracheque: "Desconto em contracheque",

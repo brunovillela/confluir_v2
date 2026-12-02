@@ -27,7 +27,9 @@ import { periodoDaDescricao, resumoLocacao, rotuloCategoria, type CategoriaLocac
 import { createAdminClient } from "@/lib/supabase/admin"
 import {
   chavePlaca,
+  choqueComUso,
   duracaoBR,
+  podeDesfazerBaixaMulta,
   quilometragemAnormal,
   reservaNaoPassou,
   TIPO_ORDEM_ALUGUEL,
@@ -1172,9 +1174,6 @@ export async function atenderAgendamento(
     .maybeSingle()
   if (!veiculo) return { erro: "Veículo não encontrado." }
   if (veiculo.inativo === true) return { erro: "Este veículo está inativo." }
-  if (veiculo.manutencao === true) {
-    return { erro: "Este veículo está em manutenção." }
-  }
   const { data: anterior } = await admin
     .from("veiculos_agendamentos")
     .select("veiculo_id, condutor_id, data_retirada, data_retorno")
@@ -1183,6 +1182,20 @@ export async function atenderAgendamento(
   // O mesmo carro não fica reservado para duas pessoas nos mesmos dias.
   const de = texto(anterior?.data_retirada)
   const ate = texto(anterior?.data_retorno) ?? de
+  // Em manutenção hoje não impede reservar para outro dia (02/12/2026).
+  const hoje = hojeSP()
+  if (veiculo.manutencao === true && (!de || de <= hoje)) {
+    return { erro: "Este veículo está em manutenção." }
+  }
+  // Na rua agora: só impede quem retira antes de ele voltar.
+  const [naRua] = await listarMovimentacoes({ veiculoId, emUsoAgora: true })
+  if (naRua && choqueComUso(de, naRua.previsao_retorno, hoje)) {
+    return {
+      erro: `Este veículo está na rua${naRua.condutorNome ? ` com ${naRua.condutorNome}` : ""}${
+        naRua.previsao_retorno ? `, com volta prevista para ${formatarData(naRua.previsao_retorno.slice(0, 10))}` : ""
+      }. Escolha outro carro ou registre a devolução antes.`,
+    }
+  }
   if (de && ate) {
     const { data: outras } = await admin
       .from("veiculos_agendamentos")
@@ -3515,6 +3528,64 @@ export async function baixarCobranca(
       String(linha.condutor_infrator_id),
       "Cobrança de multa quitada",
       `A cobrança da sua infração de trânsito (${formatarMoeda(numero(linha.cobranca_valor))}) foi registrada como quitada.`,
+      "/painel/veiculos/infracoes"
+    )
+  }
+  return {}
+}
+
+/**
+ * Desfaz a baixa feita pelo Financeiro (02/12/2026): a cobrança volta a
+ * pendente, com o motivo no histórico. A descontada em diária não volta por
+ * aqui (o valor já saiu do pagamento), nem o reembolso legado do Bubble.
+ */
+export async function desfazerBaixaCobranca(
+  infracaoId: string,
+  usuarioId: string,
+  motivo: string
+): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const { data: atual, error: erroLer } = await admin
+    .from("veiculos_infracoes")
+    .select("cobranca_situacao, baixa_em, baixa_observacao")
+    .eq("id", infracaoId)
+    .maybeSingle()
+  if (erroLer) return { erro: `Não foi possível carregar a cobrança: ${mensagemErro(erroLer)}` }
+  if (!atual || atual.cobranca_situacao !== "baixada") return { erro: "Cobrança não encontrada ou não baixada." }
+  if (!podeDesfazerBaixaMulta({ baixaEm: texto(atual.baixa_em), observacao: texto(atual.baixa_observacao) })) {
+    return { erro: "Esta baixa não se desfaz por aqui: foi descontada numa diária ou veio do sistema anterior." }
+  }
+  const { data, error } = await admin
+    .from("veiculos_infracoes")
+    .update({
+      cobranca_situacao: "pendente",
+      reembolso: false,
+      reembolso_quando: null,
+      baixa_usuario_id: null,
+      baixa_em: null,
+      baixa_observacao: null,
+      baixa_comprovante_url: null,
+    })
+    .eq("id", infracaoId)
+    .eq("cobranca_situacao", "baixada")
+    .eq("baixa_em", atual.baixa_em as string)
+    .select("condutor_infrator_id, cobranca_valor")
+  if (error) return { erro: `Não foi possível desfazer a baixa: ${mensagemErro(error)}` }
+  const linha = (data ?? [])[0]
+  if (!linha) return { erro: "A cobrança mudou enquanto a tela estava aberta. Recarregue e confira." }
+
+  const valor = formatarMoeda(numero(linha.cobranca_valor))
+  await registrarEventoInfracao(
+    infracaoId,
+    usuarioId,
+    "baixa_desfeita",
+    `Baixa da cobrança de ${valor} desfeita pelo Financeiro. Motivo: ${motivo} (baixa anterior: ${texto(atual.baixa_observacao) ?? "sem observação"})`
+  )
+  if (linha.condutor_infrator_id) {
+    await notificarUsuario(
+      String(linha.condutor_infrator_id),
+      "Baixa da cobrança de multa desfeita",
+      `A baixa da cobrança da sua infração de trânsito (${valor}) foi desfeita: ela voltou a pendente. Motivo: ${motivo}`,
       "/painel/veiculos/infracoes"
     )
   }

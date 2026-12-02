@@ -340,8 +340,13 @@ export async function encerrarSemCartaAction(_prev: EstadoForm, fd: FormData): P
 
 /** Registra o envio da relação de aprovadas a um empregador (C7). */
 export async function registrarEnvioEmpregadorAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
-  const permissao = await exigirNaOposicao("configurar", texto(fd, "campanha_id") || null)
-  if ("erro" in permissao) return { erro: permissao.erro }
+  // Com a segregação ligada, quem configura ou quem avalia registra o envio (02/12/2026).
+  const campanha = texto(fd, "campanha_id") || null
+  const configura = await exigirNaOposicao("configurar", campanha)
+  const permissao = "erro" in configura ? await exigirNaOposicao("avaliar", campanha) : configura
+  if ("erro" in permissao) {
+    return { erro: "Para registrar o envio é preciso a permissão de configurar ou a de avaliar da Oposição." }
+  }
   const { sessao } = permissao
   const campanhaId = texto(fd, "campanha_id")
   if (!campanhaId) return { erro: "Campanha inválida." }

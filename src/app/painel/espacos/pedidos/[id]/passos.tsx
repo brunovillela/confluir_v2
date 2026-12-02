@@ -1,7 +1,7 @@
 "use client"
 
-import { useActionState } from "react"
-import { CheckCircle2, Loader2 } from "lucide-react"
+import { useActionState, useState } from "react"
+import { CalendarClock, CheckCircle2, Loader2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { formatarDataHora, formatarMoeda } from "@/lib/formato"
+import { formatarDataHora, formatarMoeda, paraCampoDataHora } from "@/lib/formato"
 
 import {
   agendarVisitaAction,
@@ -96,6 +96,53 @@ export function Visita({
   const envio2 = useEnvioFormulario(agendar, agenda)
   const [registro, registrar, registrando] = useActionState(registrarVisitaAction, {})
   const envio3 = useEnvioFormulario(registrar, registro)
+  // Guarda a data que está sendo remarcada: quando ela muda, o formulário fecha.
+  const [remarcando, setRemarcando] = useState<string | null>(null)
+  const formAgendar = (
+    <form action={agendar} {...envio2} className="grid gap-3">
+      <input type="hidden" name="id" value={id} />
+      <Aviso estado={agenda} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <Label htmlFor="quando">Data e hora *</Label>
+          <Input
+            id="quando"
+            name="quando"
+            type="datetime-local"
+            required
+            defaultValue={paraCampoDataHora(visita.agendadaEm)}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="responsavel">Responsável</Label>
+          <select
+            id="responsavel"
+            name="responsavel"
+            className={SELECT}
+            defaultValue={visita.responsavelId ?? ""}
+          >
+            <option value="">A definir</option>
+            {responsaveis.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.nome} — {r.vinculo}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="flex flex-wrap justify-end gap-2">
+        {visita.agendadaEm && (
+          <Button type="button" size="sm" variant="ghost" onClick={() => setRemarcando(null)}>
+            Voltar
+          </Button>
+        )}
+        <Button type="submit" size="sm" disabled={agendando}>
+          {agendando && <Loader2 className="animate-spin" />}
+          {visita.agendadaEm ? "Remarcar e avisar" : "Agendar e avisar"}
+        </Button>
+      </div>
+    </form>
+  )
 
   if (visita.dispensada && !visita.agendadaEm) {
     return (
@@ -147,7 +194,26 @@ export function Visita({
               Agendada para <strong>{formatarDataHora(visita.agendadaEm)}</strong>
               {visita.responsavelNome ? ` · ${visita.responsavelNome}` : ""}
             </p>
-            {podeGerir && (
+            {podeGerir &&
+              (remarcando === visita.agendadaEm ? (
+                formAgendar
+              ) : (
+                <>
+                  {agenda.ok && <Aviso estado={agenda} />}
+                  <div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setRemarcando(visita.agendadaEm)}
+                    >
+                      <CalendarClock />
+                      Remarcar
+                    </Button>
+                  </div>
+                </>
+              ))}
+            {podeGerir && remarcando !== visita.agendadaEm && (
               <form action={registrar} {...envio3} className="grid gap-2">
                 <input type="hidden" name="id" value={id} />
                 <Aviso estado={registro} />
@@ -185,40 +251,7 @@ export function Visita({
             )}
           </>
         ) : (
-          podeGerir && (
-            <form action={agendar} {...envio2} className="grid gap-3">
-              <input type="hidden" name="id" value={id} />
-              <Aviso estado={agenda} />
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="grid gap-1.5">
-                  <Label htmlFor="quando">Data e hora *</Label>
-                  <Input id="quando" name="quando" type="datetime-local" required />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="responsavel">Responsável</Label>
-                  <select
-                    id="responsavel"
-                    name="responsavel"
-                    className={SELECT}
-                    defaultValue={visita.responsavelId ?? ""}
-                  >
-                    <option value="">A definir</option>
-                    {responsaveis.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.nome} — {r.vinculo}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button type="submit" size="sm" disabled={agendando}>
-                  {agendando && <Loader2 className="animate-spin" />}
-                  Agendar e avisar
-                </Button>
-              </div>
-            </form>
-          )
+          podeGerir && formAgendar
         )}
         {/* Fora do formulário acima: <form> dentro de <form> é inválido, e o
             navegador descarta o interno — o botão acabaria submetendo o outro. */}

@@ -318,6 +318,21 @@ export function proximaCondicao(
   return i >= 0 && i < ordem.length - 1 ? ordem[i + 1] : null
 }
 
+/**
+ * O avanço desta etapa manda aviso ao filiado? (filiação ativa, empresa
+ * informada da desfiliação, desfiliação concluída — ver
+ * lib/db/filiacao-condicao-avisos.ts). Só nessas a tela oferece a caixa
+ * "avisar o filiado".
+ */
+export function avancoAvisaFiliado(anterior: string | null | undefined, proxima: string | null | undefined): boolean {
+  if (!anterior || anterior === proxima) return false
+  return (
+    proxima === "Ativo" ||
+    proxima === "Inativo" ||
+    (proxima === "Desfiliação aguarda fonte" && anterior === "Desfiliação não informada à fonte")
+  )
+}
+
 export type EstadoMarco = "concluido" | "atual" | "pendente"
 export type MarcoTrilha = {
   rotulo: string

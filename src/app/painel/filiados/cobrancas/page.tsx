@@ -14,7 +14,7 @@ import { competenciaAtual, indicadoresCobranca, listarCobrancas, obterConfigCobr
 import { hojeSP } from "@/lib/db/comum"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 
-import { BaixaCobrancaBotoes, ConfigCobrancaForm, GerarCobrancasForm } from "./forms"
+import { BaixaCobrancaBotoes, ConfigCobrancaForm, DesfazerBaixaCobranca, GerarCobrancasForm } from "./forms"
 
 export const metadata: Metadata = { title: "Cobranças da contribuição — Confluir" }
 
@@ -159,7 +159,10 @@ export default async function CobrancasPage({ searchParams }: { searchParams: Pr
                             {c.situacao === "paga" ? `paga${c.pagoEm ? ` em ${formatarData(c.pagoEm)}` : ""}` : c.vencida ? "vencida" : c.situacao}
                           </Badge>
                         </TableCell>
-                        <TableCell>{c.situacao === "aberta" && <BaixaCobrancaBotoes cobrancaId={c.id} valor={c.valor} hoje={hoje} />}</TableCell>
+                        <TableCell>
+                          {c.situacao === "aberta" && <BaixaCobrancaBotoes cobrancaId={c.id} valor={c.valor} hoje={hoje} />}
+                          {c.situacao === "paga" && <DesfazerBaixaCobranca cobrancaId={c.id} />}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

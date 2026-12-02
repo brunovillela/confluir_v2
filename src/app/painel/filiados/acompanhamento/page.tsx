@@ -17,12 +17,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
 import { requirePermissao } from "@/lib/auth"
 import {
   carregarAcompanhamento,
   type EtapaAcompanhamento,
 } from "@/lib/db/filiacao-etapas"
-import { proximaCondicao } from "@/lib/filiacao"
+import { avancoAvisaFiliado, proximaCondicao } from "@/lib/filiacao"
 import { formatarCpf } from "@/lib/cpf"
 
 import { avancarEtapa } from "./actions"
@@ -102,13 +103,19 @@ function ColunaEtapa({ etapa }: { etapa: EtapaAcompanhamento }) {
                       : "—"}
                 </span>
                 {proxima && (
-                  <form action={avancarEtapa}>
+                  <form action={avancarEtapa} className="flex flex-wrap items-center justify-end gap-2">
                     <input type="hidden" name="filiado_id" value={f.id} />
                     <input
                       type="hidden"
                       name="redirect_to"
                       value="/painel/filiados/acompanhamento"
                     />
+                    {avancoAvisaFiliado(etapa.condicao, proxima) && (
+                      <label className="flex items-center gap-1.5 whitespace-nowrap">
+                        <Checkbox name="avisar_filiado" defaultChecked />
+                        Avisar o filiado
+                      </label>
+                    )}
                     <Button
                       type="submit"
                       variant="outline"

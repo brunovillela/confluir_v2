@@ -34,16 +34,22 @@ export function FinalizarContrato({
   contratoId,
   hoje,
   parcelasFuturas,
+  acao: acaoFinalizar = finalizarContratoAction,
+  ajuda = false,
 }: {
   contratoId: string
   hoje: string
   /** Vencimentos das ordens ainda não autorizadas (para contar as que vencem depois da data). */
   parcelasFuturas: string[]
+  /** A ajuda institucional usa a action e a permissão do módulo dela. */
+  acao?: typeof finalizarContratoAction
+  ajuda?: boolean
 }) {
+  const nome = ajuda ? "ajuda" : "contrato"
   const [aberto, setAberto] = useState(false)
   const [data, setData] = useState(hoje)
   const [motivo, setMotivo] = useState("")
-  const [estado, acao, pendente] = useActionState(finalizarContratoAction, {})
+  const [estado, acao, pendente] = useActionState(acaoFinalizar, {})
   const envio = useEnvioFormulario(acao, estado)
   const depois = parcelasFuturas.filter((v) => v > data).length
 
@@ -52,15 +58,17 @@ export function FinalizarContrato({
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <CircleCheckBig />
-          Finalizar contrato
+          Finalizar {nome}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Finalizar contrato</DialogTitle>
+          <DialogTitle>Finalizar {nome}</DialogTitle>
           <DialogDescription>
-            Para o contrato que acabou — cumprido, rescindido ou substituído. Ele sai de vigentes e vencidos e fica
-            como <strong>Finalizado</strong>, sem pendência. Dá para reabrir depois, se foi engano.
+            {ajuda
+              ? "Para a ajuda que acabou — cumprida, rescindida ou substituída. Ela sai de vigentes e vencidas e fica como "
+              : "Para o contrato que acabou — cumprido, rescindido ou substituído. Ele sai de vigentes e vencidos e fica como "}
+            <strong>Finalizado</strong>, sem pendência. Dá para reabrir depois, se foi engano.
           </DialogDescription>
         </DialogHeader>
         <form action={acao} {...envio} className="grid gap-3">
@@ -103,7 +111,7 @@ export function FinalizarContrato({
               name="observacao"
               maxLength={500}
               required={motivo === "Outro motivo"}
-              placeholder="Ex.: substituído pelo contrato 2026.0301…; distrato assinado em 20/11"
+              placeholder={ajuda ? "Ex.: campanha encerrada; a entidade desistiu" : "Ex.: substituído pelo contrato 2026.0301…; distrato assinado em 20/11"}
             />
           </div>
           {depois > 0 && (
@@ -136,14 +144,24 @@ export function FinalizarContrato({
   )
 }
 
-/** Reabrir o contrato finalizado por engano. */
-export function ReabrirContrato({ contratoId }: { contratoId: string }) {
-  const [estado, acao, pendente] = useActionState(reabrirContratoAction, {})
+/** Reabrir o contrato (ou a ajuda) finalizado por engano. */
+export function ReabrirContrato({
+  contratoId,
+  acao: acaoReabrir = reabrirContratoAction,
+  ajuda = false,
+}: {
+  contratoId: string
+  acao?: typeof reabrirContratoAction
+  ajuda?: boolean
+}) {
+  const [estado, acao, pendente] = useActionState(acaoReabrir, {})
   const envio = useEnvioFormulario(acao, estado, {
     antes: (e) =>
       confirmarEnvio(e, {
-        titulo: "Reabrir este contrato?",
-        descricao: "Ele volta a seguir a vigência (vigente, vencendo ou vencido). As parcelas excluídas na finalização não voltam.",
+        titulo: ajuda ? "Reabrir esta ajuda?" : "Reabrir este contrato?",
+        descricao: ajuda
+          ? "Ela volta a seguir a vigência (vigente, vencendo ou vencida). As ordens excluídas na finalização não voltam."
+          : "Ele volta a seguir a vigência (vigente, vencendo ou vencido). As parcelas excluídas na finalização não voltam.",
         confirmar: "Reabrir",
       }),
   })

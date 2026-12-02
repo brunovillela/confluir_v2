@@ -151,6 +151,14 @@ export default async function PortalPage({
           preferirCodigo={typeof erro === "string" && erro.startsWith("link_")}
           orientacao={orientacao}
         />
+        <p className="text-center text-sm">
+          <Link
+            href="/portal/como-entrar"
+            className="text-foreground font-medium underline-offset-4 hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+          >
+            Dúvidas? Veja como entrar
+          </Link>
+        </p>
       </div>
     </AuthShell>
   )

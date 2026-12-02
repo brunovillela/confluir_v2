@@ -27,6 +27,7 @@ import { enviarEmail } from "@/lib/email"
 import { SITE_URL } from "@/lib/env"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { BAIXA_POR_DIARIA } from "@/lib/veiculos-constantes"
 
 import {
   garantirRemessaAberta,
@@ -700,8 +701,8 @@ export async function avaliarSolicitacaoDiaria(
         const { erro } = await baixarCobrancaComoDiaria(c.id, {
           avaliadorId,
           referencia: remessaId
-            ? "Descontada na diária (entra líquida na remessa de diárias do beneficiário)."
-            : `Descontada na diária (ordem ${codigo}).`,
+            ? `${BAIXA_POR_DIARIA} (entra líquida na remessa de diárias do beneficiário).`
+            : `${BAIXA_POR_DIARIA} (ordem ${codigo}).`,
         })
         if (!erro) {
           abatidas.push(c)

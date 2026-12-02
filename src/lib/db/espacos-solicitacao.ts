@@ -18,6 +18,7 @@ import {
 } from "@/lib/email-layout"
 import {
   CANAIS_REGISTRO,
+  cabeNaFaixa,
   calcularExigencias,
   periodosChocam,
   totalExigencias,
@@ -348,6 +349,8 @@ export async function registrarPedido(
 ): Promise<{ erro?: string; token?: string }> {
   if (!EMAIL.test(dados.email)) return { erro: "Informe um e-mail válido." }
   if (!dados.nome.trim()) return { erro: "Informe seu nome." }
+  const foraDaFaixa = await horarioForaDaFaixa(dados, tenantId)
+  if (foraDaFaixa) return { erro: foraDaFaixa }
   const r = await validarECriar(dados, tenantId, { situacao: "rascunho" })
   if (r.erro || !r.criada) return { erro: r.erro }
   const { id, token } = r.criada
@@ -367,6 +370,31 @@ export async function registrarPedido(
 
   await enviarCodigo(dados.email, dados.nome, codigo, r.espacoNome)
   return { token }
+}
+
+/**
+ * Só o pedido público: o horário do evento precisa caber numa faixa de cessão
+ * do espaço (02/12/2026). A equipe pode registrar fora dela. Data vazia ou
+ * inválida fica para a validação comum, e o espaço de outra entidade também.
+ */
+async function horarioForaDaFaixa(dados: DadosPedido, tenantId: string): Promise<string | null> {
+  const inicio = deCampoDataHora(dados.inicio)
+  const termino = deCampoDataHora(dados.termino)
+  if (!inicio || !termino) return null
+  const de = new Date(inicio).getTime()
+  const ate = new Date(termino).getTime()
+  if (ate <= de || de < Date.now()) return null
+  if (!(await espacoParaPedido(dados.espacoId, tenantId))) return null
+  const db = await createAdminClient()
+  const { data, error } = await db
+    .from("cessao_espaco_janelas")
+    .select("dia_semana, hora_inicio, hora_termino, modo, slot_minutos, rotulo")
+    .eq("espaco_id", dados.espacoId)
+  if (error) return `Não foi possível conferir os horários do espaço: ${mensagemErro(error)}`
+  const janelas = (data ?? []) as unknown as Janela[]
+  if (janelas.length === 0) return "Este espaço ainda não tem horários definidos para cessão. Procure a entidade."
+  if (cabeNaFaixa(de, ate, janelas)) return null
+  return "Este horário está fora das faixas de cessão do espaço. Escolha início e término no mesmo dia, dentro de um dos horários mostrados na página. Para outro horário ou mais de um dia, procure a entidade."
 }
 
 /**

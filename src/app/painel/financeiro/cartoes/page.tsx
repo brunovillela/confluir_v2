@@ -88,11 +88,12 @@ export default async function CartoesPage({
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Cartões</h1>
           <CreditCard className="text-muted-foreground size-5" />
-          {disponivel && podeEditar && (
-            <div className="ml-auto">
-              <NovoCartaoDialog pessoas={pessoas} />
-            </div>
-          )}
+          <div className="ml-auto flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/painel/financeiro/cartoes/faturas">Todas as faturas</Link>
+            </Button>
+            {disponivel && podeEditar && <NovoCartaoDialog pessoas={pessoas} />}
+          </div>
         </div>
         <p className="text-muted-foreground mt-1 text-xs">
           Cartões da entidade usados em compras. Na aquisição direta paga em

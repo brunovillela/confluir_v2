@@ -7,6 +7,7 @@ import { aplicarVariaveis, EMAIL_VALIDO, normalizarFiltros } from "@/lib/comunic
 import { requirePermissao } from "@/lib/auth"
 import {
   criarMalaDireta,
+  criarMalaDiretaPronta,
   desfazerAgendamento,
   enviarLote,
   excluirRascunho,
@@ -151,6 +152,23 @@ export async function interromperEnvioAction(fd: FormData): Promise<void> {
   await interromperEnvio(id, sessao.usuario.id as string)
   revalidatePath(`${LISTA}/${id}`)
   revalidatePath(LISTA)
+}
+
+/** A cancelada não volta: o texto e o recorte recomeçam num rascunho novo (02/12/2026). */
+export async function duplicarMalaDiretaAction(fd: FormData): Promise<void> {
+  const sessao = await exigir()
+  const m = await obterMalaDireta(String(fd.get("id") ?? ""))
+  if (!m || m.situacao !== "cancelada") throw new Error("Só a mensagem com envio interrompido pode ser duplicada.")
+  const r = await criarMalaDiretaPronta(sessao.usuario.id as string, {
+    titulo: `${m.titulo ?? "Sem título"} (cópia)`,
+    assunto: m.assunto ?? "",
+    corpo: m.corpo ?? "",
+    textoWhatsapp: m.textoWhatsapp ?? "",
+    filtros: m.filtros,
+  })
+  if (!r.id) throw new Error(r.erro ?? "Não foi possível duplicar a mensagem.")
+  revalidatePath(LISTA)
+  redirect(`${LISTA}/${r.id}`)
 }
 
 export async function reenviarFalhasMalaDiretaAction(fd: FormData): Promise<void> {

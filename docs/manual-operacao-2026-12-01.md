@@ -111,7 +111,7 @@ Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
 - (corrigido em 02/12) Caixa: a prestação aprovada usava o saldo calculado sem registrar a diferença em relação ao declarado: `financeiro/caixas/actions.ts:155-177`.
 - Ajudas:
   - O aviso diz sempre "Em autorização", mesmo para ordem nascida A pagar: `ajudas/[id]/page.tsx:175`.
-  - O filtro "Finalizados" existe sem jeito de finalizar.
+  - (corrigido em 02/12) O filtro "Finalizados" existia sem jeito de finalizar.
   - O custeio promete o boleto da parcela e não tem o campo.
 - Viagens:
   - (corrigido em 02/12) "Nenhum e-mail saiu" culpava o cadastro quando o motivo podia ser a preferência desligada: `viagens/actions.ts:116`.
@@ -176,39 +176,39 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - C — Travar nome, janela e mesário da urna durante a votação. Recomendado não travar, porque trocar mesário ou estender horário é uso legítimo.
 - **Corrigido em 02/12** — Campanha de oposição depois do prazo aparece como "Prazo encerrado", calculado na hora. A situação gravada não muda.
 - C — "Não quero me opor" também sem vídeo. Recomendado manter como está.
-- C — "Registrar envio" à empresa: aceitar Configurar ou Avaliar (recomendado).
+- **Corrigido em 02/12** — "Registrar envio" à empresa aceita Configurar ou Avaliar.
 - **Corrigido em 02/12** — Reverter filiação coletiva mostra quem é alcançado. Depois do prazo, exige conferir a contagem de Ativos e avisa por e-mail os contatos da folha, sem nomes.
-- C — Eventos: "Cancelar (a pedido)" pela equipe, sem e-mail de recusa e sem chamar a lista de espera (recomendado).
+- **Corrigido em 02/12** — Eventos: "Cancelar (a pedido)" pela equipe, sem e-mail e sem chamar a lista de espera; não vale para evento que já aconteceu nem com presença registrada.
 
 **Filiados e portal**
-- C — Caixa "avisar o filiado" no Avançar etapa, marcada por padrão (recomendado).
+- **Corrigido em 02/12** — Caixa "Avisar o filiado" no Avançar etapa, marcada por padrão, só nos avanços que avisam.
 - C/B — Apontamento editado mostra "editado por X em DD/MM" (recomendado; precisa de coluna).
-- C — Desfazer a baixa de cobrança Pix, com motivo (recomendado).
+- **Corrigido em 02/12** — Desfazer a baixa de cobrança Pix, com motivo. A ligada ao extrato se desfaz na Conciliação.
 - C — Mudar o e-mail de entrada pelo Meu perfil. Recomendado manter separado do e-mail de avisos.
-- C — Ajuda do portal sem login, só "Como entrar" (recomendado).
+- **Corrigido em 02/12** — Ajuda do portal sem login, só "Como entrar" (`/portal/como-entrar`).
 
 **Financeiro, compras e jurídico**
 - **Corrigido em 02/12** — Prestação de caixa: dinheiro em mãos obrigatório; com diferença para o saldo, responsável e Financeiro precisam explicar, e a diferença fica no acerto e no histórico. O valor do acerto continua sendo o saldo calculado (lançar a diferença como movimentação própria segue como opção).
-- C — Desfazer a baixa de multa, com motivo, só com Ordens de pagamento (recomendado).
-- C — Lista geral de faturas de cartão (recomendado), ou tirar "Faturas" do caminho.
-- C — "Finalizar ajuda" reaproveitando a finalização do contrato (recomendado).
+- **Corrigido em 02/12** — Desfazer a baixa de multa, com motivo, só com Ordens de pagamento. A da diária e a do sistema anterior ficam de fora.
+- **Corrigido em 02/12** — Lista geral de faturas de cartão, com filtro por cartão e situação.
+- **Corrigido em 02/12** — "Finalizar ajuda" e "Reabrir", reaproveitando a finalização do contrato.
 - **Corrigido em 02/12** — Reembolso jurídico com a ordem cancelada: aparece como "Ordem cancelada", sai do total aprovado e pode ser aprovado de novo, com ordem nova. A ordem antiga não reabre.
 - B — Listas do Jurídico com mais de 1.000 registros: busca e paginação no banco (view ou RPC).
 - **Corrigido em 02/12** — Viagens, "Nenhum e-mail saiu": a mensagem cita o cadastro, o aviso não ligado e a falha no envio.
 
 **Pessoal, institucional e comunicação**
-- C — Registro de ponto novo nascer desmarcado em "Liberado para o funcionário" (recomendado).
+- **Corrigido em 02/12** — Registro de ponto novo nasce desmarcado em "Liberado para o funcionário".
 - B — Índice único de remessa de ponto por mês e ano. A tela já confere antes de gravar.
 - B/C — Histórico das horas com origem "contracheque" e "relatório".
 - B — Trigger que liga o integrante da diretoria à conta pelo CPF em qualquer caminho de criação. Hoje cobre Nova pessoa e Conceder acesso.
-- C — Mala direta cancelada: "Duplicar como rascunho" (recomendado).
+- **Corrigido em 02/12** — Mala direta cancelada: "Duplicar como rascunho".
 - C — Desligar o login ao unificar dois cadastros com conta.
 
 **Veículos, espaços e hospedagem**
 - **Corrigido em 02/12** — Avaliação da infração vem sem marcação e exige escolha.
-- C — Reserva de veículo listar a frota toda e recusar só o choque de período (recomendado).
+- **Corrigido em 02/12** — Reserva de veículo lista a frota toda e recusa só o choque de período.
 - **Corrigido em 02/12** — Desautorizar condutor cancela as reservas em aberto dele, com aviso.
 - C/B — "Departamentos" do projeto: coluna nova e seletor (recomendado se o campo for usado), ou esconder.
-- C — Pedido público de espaço precisa caber numa faixa livre (recomendado só para o pedido público).
-- C — "Remarcar" a visita técnica (recomendado).
+- **Corrigido em 02/12** — Pedido público de espaço precisa caber numa faixa de cessão, no mesmo dia; a equipe registra qualquer horário.
+- **Corrigido em 02/12** — "Remarcar" a visita técnica, com e-mail ao solicitante.
 - C — Faturar a demanda garantida pelas alocações. Decisão do Bruno; hoje a ordem é lançada à mão.

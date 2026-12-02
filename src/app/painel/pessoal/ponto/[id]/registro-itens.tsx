@@ -232,7 +232,7 @@ export function RegistroPontoForm({
               <label className="text-muted-foreground flex items-center gap-2 text-sm">
                 <Checkbox
                   name="liberado"
-                  defaultChecked={registro ? registro.liberado === true : true}
+                  defaultChecked={registro?.liberado === true}
                 />
                 Liberado para o funcionário
               </label>

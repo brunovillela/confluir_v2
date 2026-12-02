@@ -20,11 +20,11 @@ import { podeAcessar } from "@/lib/permissoes"
 import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { listarCobrancasPendentes, listarInfracoes } from "@/lib/db/veiculos"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
-import { ROTULOS_FORMA_COBRANCA } from "@/lib/veiculos-constantes"
+import { podeDesfazerBaixaMulta, ROTULOS_FORMA_COBRANCA } from "@/lib/veiculos-constantes"
 import { semAcento } from "@/lib/texto"
 import { FiltrosLista } from "@/components/filtros-lista"
 
-import { BaixaCobrancaForm } from "./baixa-form"
+import { BaixaCobrancaForm, DesfazerBaixaForm } from "./baixa-form"
 
 export const metadata: Metadata = { title: "Cobranças de multas — Confluir" }
 
@@ -201,6 +201,7 @@ export default async function MultasPage({
                 <TableHead>Baixa</TableHead>
                 <TableHead>Registrada por</TableHead>
                 <TableHead>Observação</TableHead>
+                {podeEditar && <TableHead />}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -230,6 +231,13 @@ export default async function MultasPage({
                       {c.baixa_observacao ?? "—"}
                     </span>
                   </TableCell>
+                  {podeEditar && (
+                    <TableCell>
+                      {podeDesfazerBaixaMulta({ baixaEm: c.baixa_em, observacao: c.baixa_observacao }) && (
+                        <DesfazerBaixaForm infracaoId={c.id} />
+                      )}
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

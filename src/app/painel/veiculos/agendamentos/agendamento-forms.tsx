@@ -362,7 +362,7 @@ export function TriagemAgendamentoForm({
           className={`${SELECT} h-8 w-64 max-w-full text-sm`}
         >
           <option value="" disabled>
-            Escolher veículo disponível
+            Escolher veículo
           </option>
           {veiculos.map((v) => (
             <option key={v.id} value={v.id}>

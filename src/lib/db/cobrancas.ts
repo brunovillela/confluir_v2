@@ -8,6 +8,7 @@ import { cpfConfiavel } from "@/lib/cpf"
 import { esquemaAusente, hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import { invalidarCacheInadimplencia } from "@/lib/db/filiacao-inadimplencia"
 import { avisarFiliado, type ResultadoAviso } from "@/lib/db/portal-avisos"
+import { invalidarCacheProntuarios } from "@/lib/db/prontuario"
 import { emitirEvento } from "@/lib/db/webhooks"
 import { type ContextoEmail } from "@/lib/email"
 import { formatarMoeda } from "@/lib/formato"
@@ -436,6 +437,108 @@ export async function baixarCobranca(p: {
   }
   void emitirEvento("cobranca.paga", { cobrancaId: p.cobrancaId, filiacaoId: String(c.filiacao_id), cpf, competencia: String(c.competencia), valor: p.valorPago, pagoEm: p.dataPagamento, lancamentoId: String(lanc.id) }, { client, tenantId })
   return { lancamentoId: String(lanc.id), aviso }
+}
+
+/**
+ * Desfaz a baixa feita à mão (02/12/2026): o recebimento sai da remessa, a
+ * cobrança volta a aberta e o filiado, que tinha sido avisado do recebimento,
+ * é avisado da correção. Baixa que veio do extrato se desfaz na Conciliação,
+ * que solta o crédito junto.
+ */
+export async function desfazerBaixaCobranca(p: {
+  cobrancaId: string
+  motivo: string
+  usuarioId: string
+}): Promise<{ erro?: string }> {
+  const { client, tenantId } = await ambiente({})
+  const { data: c } = await client
+    .from("filiacao_cobrancas")
+    .select("id, filiacao_id, cpf, competencia, situacao, valor_pago, pago_em, lancamento_id, banco_lancamento_id")
+    .eq("id", p.cobrancaId)
+    .eq("emp_proprietaria_id", tenantId)
+    .maybeSingle()
+  if (!c) return { erro: "Cobrança não encontrada." }
+  if (c.situacao !== "paga") return { erro: "Esta cobrança não está paga." }
+  const { count, error: erroExtrato } = await client
+    .from("banco_lancamentos")
+    .select("id", { count: "exact", head: true })
+    .eq("emp_proprietaria_id", tenantId)
+    .eq("cobranca_id", p.cobrancaId)
+  if (erroExtrato) return { erro: `Não foi possível conferir o extrato: ${mensagemErro(erroExtrato)}` }
+  if (c.banco_lancamento_id || (count ?? 0) > 0) {
+    return { erro: "Esta baixa está ligada a um crédito do extrato. Desfaça em Financeiro → Conciliação bancária." }
+  }
+
+  // Só se a baixa for a mesma que se leu: dois cliques não se atropelam.
+  const recebido = texto(c.lancamento_id)
+  let reabrir = client
+    .from("filiacao_cobrancas")
+    .update({ situacao: "aberta", pago_em: null, valor_pago: null, lancamento_id: null, updated_at: new Date().toISOString() })
+    .eq("id", p.cobrancaId)
+    .eq("emp_proprietaria_id", tenantId)
+    .eq("situacao", "paga")
+    .is("banco_lancamento_id", null)
+  reabrir = recebido ? reabrir.eq("lancamento_id", recebido) : reabrir.is("lancamento_id", null)
+  const { data: reabertas, error } = await reabrir.select("id")
+  if (error) return { erro: `Não foi possível desfazer a baixa: ${mensagemErro(error)}` }
+  if (!reabertas?.length) return { erro: "A cobrança mudou enquanto a tela estava aberta. Recarregue e confira." }
+
+  if (recebido) {
+    const { data: apagados, error: erroRecebe } = await client
+      .from("filiacao_recebe")
+      .delete()
+      .eq("id", recebido)
+      .eq("emp_proprietaria_id", tenantId)
+      .select("remessa_id")
+    if (erroRecebe) {
+      // O recebimento ficou: a cobrança volta a paga, ou o valor contaria de novo na próxima baixa.
+      await client
+        .from("filiacao_cobrancas")
+        .update({ situacao: "paga", pago_em: c.pago_em, valor_pago: c.valor_pago, lancamento_id: recebido })
+        .eq("id", p.cobrancaId)
+        .eq("emp_proprietaria_id", tenantId)
+      return { erro: `Não foi possível desfazer a baixa: ${mensagemErro(erroRecebe)}` }
+    }
+    const remessaId = texto(apagados?.[0]?.remessa_id)
+    if (remessaId) invalidarCacheRemessa(remessaId)
+  }
+  invalidarCacheInadimplencia()
+
+  const competencia = rotuloCompetencia(String(c.competencia))
+  const valor = formatarMoeda(Number(c.valor_pago ?? 0))
+  const agora = new Date().toISOString()
+  const { error: erroProntuario } = await client.from("filiacao_prontuario").insert({
+    filiacao_id: String(c.filiacao_id),
+    data: agora,
+    tipo: "Contribuição",
+    descricao: `Baixa da cobrança Pix de ${competencia} (${valor}) desfeita. Motivo: ${p.motivo}`,
+    diretor_funcionario_id: p.usuarioId,
+    emp_proprietaria_id: tenantId,
+    created_at: agora,
+    modified_at: agora,
+  })
+  if (erroProntuario) console.error("desfazerBaixaCobranca, prontuário:", erroProntuario.message)
+  invalidarCacheProntuarios()
+
+  const { data: filiado } = await client
+    .from("filiacoes")
+    .select("cpf, nome_completo, email_pessoal, email_corporativo")
+    .eq("id", String(c.filiacao_id))
+    .eq("emp_proprietaria_id", tenantId)
+    .maybeSingle()
+  const cpf = cpfConfiavel(texto(filiado?.cpf)) ?? cpfConfiavel(texto(c.cpf))
+  if (cpf) {
+    await avisarFiliado({
+      cpf,
+      nome: texto(filiado?.nome_completo),
+      email: texto(filiado?.email_pessoal) ?? texto(filiado?.email_corporativo),
+      evento: "contribuicao",
+      assunto: `Contribuição de ${competencia}: correção`,
+      texto: `O recebimento da sua contribuição de ${competencia} (${valor}) foi registrado por engano e corrigido. A cobrança voltou a ficar em aberto no portal. Se você já pagou, fale com a entidade.`,
+      link: "/portal/contribuicao",
+    })
+  }
+  return {}
 }
 
 export async function cancelarCobranca(id: string): Promise<{ erro?: string }> {

@@ -8,9 +8,12 @@ import { type EstadoForm } from "@/lib/contas"
 import {
   anexarNotaOrdemContrato,
   atualizarContrato,
+  buscarContrato,
   criarContrato,
   excluirContrato,
+  finalizarContrato,
   gerarOrdensContrato,
+  reabrirContrato,
   validarCentroDoDepartamento,
 } from "@/lib/db/contratos"
 import { subirPdfCompras } from "@/lib/db/compras"
@@ -22,7 +25,7 @@ import {
 } from "@/lib/db/compras-pagamento"
 import { lerPagamentoOrdemFutura } from "@/lib/db/compras-pagamento-form"
 import { FORMAS_ORDEM_CONTRATO } from "@/lib/compras-constantes"
-import { PERIODICIDADES, type Periodicidade } from "@/lib/contratos-constantes"
+import { MOTIVOS_FINALIZACAO_CONTRATO, PERIODICIDADES, type Periodicidade } from "@/lib/contratos-constantes"
 import { parseValorBR } from "@/lib/valores"
 
 import { lerDadosContrato } from "../../compras/contratos/dados-form"
@@ -178,4 +181,44 @@ export async function excluirAjudaAction(
   if (erro) return { erro }
   revalidar()
   redirect("/painel/institucional/ajudas?excluido=1")
+}
+
+/** Só ajudas: a permissão daqui não alcança os contratos da Aquisição. */
+async function ehAjuda(id: string): Promise<boolean> {
+  return (await buscarContrato(id))?.contrato.apoio_institucional === true
+}
+
+/** A finalização do contrato, pela permissão das ajudas (02/12/2026). */
+export async function finalizarAjudaAction(
+  _prev: EstadoForm,
+  formData: FormData
+): Promise<EstadoForm> {
+  await requireEdicaoAjudas()
+  const id = texto(formData, "contrato_id")
+  if (!id || !(await ehAjuda(id))) return { erro: "Ajuda inválida." }
+  const data = texto(formData, "data")
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { erro: "Informe a data da finalização." }
+  const motivo = texto(formData, "motivo")
+  if (!(MOTIVOS_FINALIZACAO_CONTRATO as readonly string[]).includes(motivo)) return { erro: "Escolha o motivo." }
+  const observacao = texto(formData, "observacao").replace(/\s+/g, " ").slice(0, 500)
+  if (motivo === "Outro motivo" && observacao.length < 5) return { erro: "Explique o motivo da finalização." }
+  const { erro, excluidas, emAberto } = await finalizarContrato(id, {
+    data,
+    motivo: observacao ? `${motivo} — ${observacao}` : motivo,
+    excluirFuturas: texto(formData, "excluir_futuras") === "on",
+  })
+  if (erro) return { erro }
+  revalidar(id)
+  redirect(`/painel/institucional/ajudas/${id}?finalizado=1&excluidas=${excluidas ?? 0}&emAberto=${emAberto ?? 0}`)
+}
+
+/** Desfaz a finalização (finalizada por engano). */
+export async function reabrirAjudaAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  await requireEdicaoAjudas()
+  const id = texto(formData, "contrato_id")
+  if (!id || !(await ehAjuda(id))) return { erro: "Ajuda inválida." }
+  const { erro } = await reabrirContrato(id)
+  if (erro) return { erro }
+  revalidar(id)
+  redirect(`/painel/institucional/ajudas/${id}?reaberto=1`)
 }

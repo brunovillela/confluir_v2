@@ -39,7 +39,7 @@ inscrição veio.
 | Confirmada | tem vaga garantida |
 | Lista de espera | a equipe pôs a pessoa na fila; ela só passa a confirmada quando a equipe confirmar |
 | Recusada | a equipe não aprovou |
-| Cancelada | a pessoa desistiu pelo portal do associado |
+| Cancelada | a pessoa desistiu pelo portal do associado, ou a equipe cancelou a pedido dela |
 
 Se o evento **não exige aprovação**, a inscrição vira *confirmada* sozinha
 assim que o e-mail é validado. Se exige, fica *pendente* até alguém avaliar.
@@ -76,15 +76,15 @@ Os indicadores no alto da página resumem a lista: **Confirmados** (com as vagas
   </Passo>
   <Passo titulo="Escolha a decisão">
     Na coluna <strong>Avaliar</strong>, a caixa começa em &quot;Situação atual:
-    …&quot;. Escolha <strong>Confirmar</strong>, <strong>Lista de espera</strong> ou
-    <strong> Recusar</strong>.
+    …&quot;. Escolha <strong>Confirmar</strong>, <strong>Lista de espera</strong>,
+    <strong> Recusar</strong> ou <strong>Cancelar (a pedido)</strong>.
   </Passo>
   <Passo titulo="Se for recusa, escreva o motivo">
     Aparece o campo &quot;Motivo da recusa (vai no e-mail)&quot;. É obrigatório.
   </Passo>
   <Passo titulo="Clique em Aplicar">
     A situação muda na hora e a pessoa recebe o e-mail da decisão. A mensagem na
-    tela diz se o e-mail saiu.
+    tela diz se o e-mail saiu. O cancelamento a pedido não manda e-mail.
   </Passo>
 </PassoAPasso>
 
@@ -111,18 +111,17 @@ vezes não manda duas mensagens iguais. Inscrição anonimizada não tem Avaliar
 
 ### Quando alguém desiste
 
-A equipe **não tem** a opção &quot;Cancelar&quot;: as decisões são só Confirmar,
-Lista de espera e Recusar.
-
+- A **equipe** escolhe **Cancelar (a pedido)** na coluna **Avaliar**. A inscrição
+  fica **Cancelada**, sem e-mail de recusa. A opção não aparece quando o evento já
+  aconteceu, quando a pessoa já passou pela porta ou quando a inscrição já foi
+  recusada.
 - O **filiado** cancela sozinho pelo portal do associado, em Eventos e agenda, se a
   Área do associado permitir cancelar. A inscrição fica **Cancelada**.
 - Quem se inscreveu **pelo link público** não tem botão de cancelar na página da
-  inscrição. Pode responder **Não vou poder ir** no RSVP, quando o evento pede RSVP.
-  Se não houver RSVP, a equipe só consegue tirar a pessoa com **Recusar**, e
-  **Recusar manda o e-mail de recusa** com o motivo. Escreva um motivo que deixe
-  claro que foi a pedido (&quot;Cancelada a seu pedido&quot;).
+  inscrição. Pode responder **Não vou poder ir** no RSVP, quando o evento pede RSVP,
+  ou avisar a equipe, que usa **Cancelar (a pedido)**.
 
-Nos dois casos a vaga volta a ficar livre, mas ninguém da lista de espera é
+A vaga volta a ficar livre, mas ninguém da lista de espera é
 chamado sozinho.
 
 ## Filiados e prontuário

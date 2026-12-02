@@ -553,6 +553,7 @@ export default async function EventoPage({
                               situacao={
                                 ROTULO_INSC.get(i.situacao) ?? i.situacao
                               }
+                              podeCancelar={i.situacao !== "recusada" && i.situacao !== "cancelada"}
                             />
                           )}
                         </TableCell>

@@ -23,6 +23,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Table,
   TableBody,
@@ -40,6 +41,7 @@ import {
   ROTULOS_FORMA_RECEBIMENTO,
   formaRecebimento,
   marcosDaTrilha,
+  avancoAvisaFiliado,
   proximaCondicao,
 } from "@/lib/filiacao"
 import { formatarCpf } from "@/lib/cpf"
@@ -456,13 +458,19 @@ export default async function FiliadoPage({
                 </CardDescription>
               </div>
               {podeEditar && proximaEtapa && (
-                <form action={avancarEtapa}>
+                <form action={avancarEtapa} className="flex flex-wrap items-center gap-3">
                   <input type="hidden" name="filiado_id" value={f.id} />
                   <input
                     type="hidden"
                     name="redirect_to"
                     value={`/painel/filiados/${f.id}`}
                   />
+                  {avancoAvisaFiliado(condicaoAtual, proximaEtapa) && (
+                    <label className="text-muted-foreground flex items-center gap-2 text-xs">
+                      <Checkbox name="avisar_filiado" defaultChecked />
+                      Avisar o filiado
+                    </label>
+                  )}
                   <Button type="submit" variant="outline" size="sm">
                     Avançar etapa
                     <ArrowRight />

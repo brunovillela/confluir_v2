@@ -439,6 +439,35 @@ export function blocosDoDia(
   })
 }
 
+/**
+ * O horário pedido cabe numa faixa de cessão do dia? Faixas e blocos que
+ * emendam (até 1 minuto: 12:59 e 13:00) valem como uma só. Começo e término no
+ * mesmo dia, no fuso -03:00; meia-noite fecha o dia de começo.
+ */
+export function cabeNaFaixa(inicioMs: number, terminoMs: number, janelas: Janela[]): boolean {
+  const i = new Date(inicioMs - 3 * 3600_000)
+  const de = i.getUTCHours() * 60 + i.getUTCMinutes()
+  const ate = de + (terminoMs - inicioMs) / 60_000
+  if (!Number.isFinite(ate) || ate <= de || ate > 24 * 60) return false
+  const blocos = janelas
+    .filter((j) => j.dia_semana === i.getUTCDay())
+    .flatMap((j) => blocosDaJanela(j))
+    .map((b) => ({ de: minutos(b.inicio), ate: minutos(b.termino) }))
+    .sort((a, b) => a.de - b.de)
+  let comeco = Number.NaN
+  let fim = Number.NaN
+  for (const b of blocos) {
+    if (b.de <= fim + 1) {
+      fim = Math.max(fim, b.ate)
+    } else {
+      comeco = b.de
+      fim = b.ate
+    }
+    if (de >= comeco && ate <= fim + 1) return true
+  }
+  return false
+}
+
 /** Endereço público do espaço: "Área Gourmet" → "area-gourmet". */
 export function slugDoNome(nome: string): string {
   return nome
