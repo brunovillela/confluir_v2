@@ -223,7 +223,7 @@ export async function criarTenant(
     .select("id")
     .single()
   if (eEmp || !emp) {
-    return { erro: `Falha ao criar a organização: ${eEmp?.message ?? "erro"}` }
+    return { erro: `Falha ao criar a organização: ${mensagemErro(eEmp)}` }
   }
   const tenantId = emp.id as string
 
@@ -236,7 +236,7 @@ export async function criarTenant(
   })
   if (eTen) {
     await admin.from("empresa").delete().eq("id", tenantId)
-    return { erro: `Falha ao registrar o tenant: ${eTen.message}` }
+    return { erro: `Falha ao registrar o tenant: ${mensagemErro(eTen)}` }
   }
 
   // 3) Usuário admin do tenant
@@ -252,7 +252,7 @@ export async function criarTenant(
   if (eUsr || !usr) {
     await admin.from("tenants").delete().eq("empresa_id", tenantId)
     await admin.from("empresa").delete().eq("id", tenantId)
-    return { erro: `Falha ao criar o administrador: ${eUsr?.message ?? "erro"}` }
+    return { erro: `Falha ao criar o administrador: ${mensagemErro(eUsr)}` }
   }
   const usuarioId = usr.id as string
 
@@ -267,7 +267,7 @@ export async function criarTenant(
     await admin.from("usuarios").delete().eq("id", usuarioId)
     await admin.from("tenants").delete().eq("empresa_id", tenantId)
     await admin.from("empresa").delete().eq("id", tenantId)
-    return { erro: `Falha ao definir as permissões: ${ePerm.message}` }
+    return { erro: `Falha ao definir as permissões: ${mensagemErro(ePerm)}` }
   }
 
   // 5) Convite de acesso (cria a conta de auth + link). Falha aqui NÃO desfaz
@@ -347,7 +347,7 @@ export async function atualizarTenant(
     .from("tenants")
     .update({ slug, status: dados.status, plano: dados.plano, updated_at: new Date().toISOString() })
     .eq("id", id)
-  if (eTen) return { erro: `Falha ao salvar o tenant: ${eTen.message}` }
+  if (eTen) return { erro: `Falha ao salvar o tenant: ${mensagemErro(eTen)}` }
 
   const { error: eEmp } = await admin
     .from("empresa")
@@ -358,7 +358,7 @@ export async function atualizarTenant(
       updated_at: new Date().toISOString(),
     })
     .eq("id", empresaId)
-  if (eEmp) return { erro: `Tenant salvo, mas a organização falhou: ${eEmp.message}` }
+  if (eEmp) return { erro: `Tenant salvo, mas a organização falhou: ${mensagemErro(eEmp)}` }
   return {}
 }
 

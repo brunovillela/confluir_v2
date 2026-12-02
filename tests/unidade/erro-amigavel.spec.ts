@@ -58,7 +58,9 @@ test("nenhuma tela devolve error.message cru", async () => {
     }
   }
   andar("src")
-  const cru = /erro\s*:\s*[^,}\n]*\b(error|err|e|erro[A-Za-z0-9_]*|[a-z]\w*Error)\??\.message\b(?!\s*[.(])/
+  const cru = /erro\s*:\s*[^}\n]*\b[A-Za-z_]\w*\??\.message\b(?!\s*[.(])/
+  // Arquivo do banco citado dentro da frase: `{ erro: "… rode supabase/x.sql" }`.
+  const arquivoSql = /\berro\s*:\s*["'`][^"'`]*\.sql\b/
   const achados: string[] = []
   for (const f of arquivos) {
     const caminho = f.split("\\").join("/")
@@ -66,7 +68,7 @@ test("nenhuma tela devolve error.message cru", async () => {
     readFileSync(f, "utf8").split("\n").forEach((linha, i) => {
       const t = linha.trim()
       if (t.startsWith("//") || t.startsWith("*") || /console\./.test(linha)) return
-      if (cru.test(linha)) achados.push(`${caminho}:${i + 1}: ${t.slice(0, 120)}`)
+      if (cru.test(linha) || arquivoSql.test(linha)) achados.push(`${caminho}:${i + 1}: ${t.slice(0, 120)}`)
     })
   }
   expect(achados, "use mensagemErro(error) de src/lib/erro-amigavel.ts").toEqual([])

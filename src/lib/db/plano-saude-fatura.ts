@@ -298,7 +298,7 @@ async function regravarLinhas(faturaId: string, mudar: (ls: LinhaFatura[]) => Li
     .update({ linhas: novas, updated_at: new Date().toISOString() })
     .eq("emp_proprietaria_id", emp)
     .eq("id", faturaId)
-  return e2 ? { erro: e2.message } : {}
+  return e2 ? { erro: mensagemErro(e2) } : {}
 }
 
 /** Casa à mão a linha `indice` com um beneficiário (null desfaz). */

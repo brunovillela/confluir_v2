@@ -252,7 +252,7 @@ export async function criarAcerto(
   const { error: e2 } = await admin.from("pessoal_ponto_acerto_itens").insert(itens)
   if (e2) {
     await admin.from("pessoal_ponto_acertos").delete().eq("id", a.id)
-    return { erro: e2.code === "23505" ? "Alguém da lista já tem acerto neste mês." : e2.message }
+    return { erro: e2.code === "23505" ? "Alguém da lista já tem acerto neste mês." : mensagemErro(e2) }
   }
   const avisos: string[] = []
   const base = await carregarBasePonto()

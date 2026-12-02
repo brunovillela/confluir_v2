@@ -827,14 +827,14 @@ export async function salvarConfig(
   })
   if (e1) {
     if (e1.code === "23505") return { erro: "Outra pessoa salvou a configuração ao mesmo tempo. Recarregue a página." }
-    return { erro: `Não foi possível salvar: ${e1.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(e1)}` }
   }
   const { error: e2 } = await admin
     .from("congressos")
     .update({ config, config_versao: versao, updated_at: new Date().toISOString() })
     .eq("emp_proprietaria_id", emp)
     .eq("id", c.id)
-  if (e2) return { erro: `Não foi possível salvar: ${e2.message}` }
+  if (e2) return { erro: `Não foi possível salvar: ${mensagemErro(e2)}` }
   return { ok: `${alteradas.length} ajuste(s) salvo(s) na versão ${versao}.` }
 }
 

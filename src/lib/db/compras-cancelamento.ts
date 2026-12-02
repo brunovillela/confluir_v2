@@ -701,7 +701,7 @@ export async function receberDevolucao(dados: {
     })
     .select("id")
     .single()
-  if (eRec || !rec) return { erro: `Não foi possível registrar o recebimento: ${eRec?.message ?? "sem retorno"}` }
+  if (eRec || !rec) return { erro: `Não foi possível registrar o recebimento: ${mensagemErro(eRec)}` }
 
   if (dados.lancamentoId) {
     const { data: l, error } = await admin

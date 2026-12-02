@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [
+      { modulo: "Geral", texto: "Mais mensagens de erro em linguagem comum: avisos, congressos, patrimônio, perfis de acesso, ponto, plano de saúde, remessas e contas de saúde não mostram mais o texto técnico do banco." },
       { modulo: "Viagens", texto: "Atendimento: quando nenhum e-mail sai ao concluir, a mensagem diz os motivos possíveis (sem e-mail cadastrado, e-mail de viagens não ligado ou falha no envio), em vez de culpar o cadastro." },
       { modulo: "Jurídico", texto: "Reembolsos: quando a ordem de pagamento é cancelada, a despesa aparece como Ordem cancelada e pode ser aprovada de novo, com uma ordem nova. A ordem antiga não pode mais ser reaberta, para não pagar duas vezes." },
       { modulo: "Financeiro", texto: "Caixa: na prestação de contas, o dinheiro em mãos é obrigatório. Se ele não bate com o saldo, o responsável explica ao enviar e o Financeiro explica ao aprovar; quanto falta ou sobra fica escrito no acerto e no histórico de prestações." },

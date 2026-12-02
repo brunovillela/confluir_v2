@@ -521,14 +521,14 @@ export async function definirPreferenciasDeAviso(
     .eq("emp_proprietaria_id", emp)
   if (!error) return {}
   if (["PGRST204", "42703"].includes(error.code ?? "")) {
-    // Sem a coluna do celular: grava e-mail e Telegram e avisa.
+    // Sem a coluna do celular (avisos-preferencias-opt-in.sql): grava e-mail e Telegram e avisa.
     const { error: e2 } = await admin
       .from("usuarios")
       .update({ notif_email_prefs: prefs.email, telegram_notif_prefs: prefs.telegram })
       .eq("id", usuarioId)
       .eq("emp_proprietaria_id", emp)
-    if (e2) return { erro: e2.message }
-    return { erro: "As escolhas do celular ainda não estão disponíveis — rode supabase/avisos-preferencias-opt-in.sql. E-mail e Telegram foram salvos." }
+    if (e2) return { erro: mensagemErro(e2) }
+    return { erro: "As escolhas do celular ainda não estão ativadas nesta instalação: avise o suporte do Confluir. E-mail e Telegram foram salvos." }
   }
   return { erro: mensagemErro(error) }
 }

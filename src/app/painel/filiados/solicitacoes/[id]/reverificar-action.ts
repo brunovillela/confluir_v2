@@ -25,7 +25,7 @@ export async function reverificarAssinaturaAction(_prev: EstadoForm, fd: FormDat
   const validacao = validarAssinaturasPdf(new Uint8Array(await arquivo.arrayBuffer()), texto(s.cpf))
   const { error: e2 } = await admin.from("filiacao_solicitacoes").update({ assinatura_validacao: validacao, updated_at: new Date().toISOString() }).eq("id", id).eq("emp_proprietaria_id", emp)
   // 42703/PGRST204: falta aplicar supabase/assinatura-validacao.sql.
-  if (e2) return { erro: e2.code === "42703" || e2.code === "PGRST204" ? avisoIndisponivel("A validação da assinatura") : e2.message }
+  if (e2) return { erro: e2.code === "42703" || e2.code === "PGRST204" ? avisoIndisponivel("A validação da assinatura") : mensagemErro(e2) }
   revalidatePath(`/painel/filiados/solicitacoes/${id}`)
   return { ok: validacao.resumo }
 }

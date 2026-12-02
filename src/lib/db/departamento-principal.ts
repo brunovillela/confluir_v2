@@ -4,6 +4,7 @@ import { cache } from "react"
 
 import { listarDepartamentosCompletos } from "@/lib/db/departamentos"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * DEPARTAMENTO PRINCIPAL (Gestão, 22/11/2026). Quem está em mais de um
@@ -72,14 +73,14 @@ export async function definirPrincipais(escolhas: Map<string, string | null>): P
       .update({ principal: false })
       .eq("usuario_id", p.usuarioId)
       .in("departamento_id", ids)
-    if (e1) return { erro: `Falha ao salvar: ${e1.message}`, alterados }
+    if (e1) return { erro: `Falha ao salvar: ${mensagemErro(e1)}`, alterados }
     if (nova) {
       const { error: e2 } = await admin
         .from("empresa_departamentos_integrantes")
         .update({ principal: true })
         .eq("usuario_id", p.usuarioId)
         .eq("departamento_id", nova)
-      if (e2) return { erro: `Falha ao salvar: ${e2.message}`, alterados }
+      if (e2) return { erro: `Falha ao salvar: ${mensagemErro(e2)}`, alterados }
     }
     alterados++
   }

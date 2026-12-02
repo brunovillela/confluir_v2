@@ -521,7 +521,7 @@ export async function fecharVotacao(ctx: Contexto, id: string): Promise<{ erro?:
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("id", id)
     .is("fechada_em", null)
-  if (e1) return { erro: e1.message }
+  if (e1) return { erro: mensagemErro(e1) }
   const { data: votos } = await admin.from("congresso_votos_vivo").select("opcao").eq("emp_proprietaria_id", ctx.tenantId).eq("votacao_vivo_id", id).limit(50000)
   let resultado: Record<string, unknown>
   let resumo: string

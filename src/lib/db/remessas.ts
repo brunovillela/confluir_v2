@@ -484,7 +484,7 @@ export async function gerarRemessa(contaId: string, ordemIds: string[], usuarioI
   const { error: e2 } = await admin.from("financeiro_remessa_itens").insert(itens)
   if (e2) {
     await admin.from("financeiro_remessas").delete().eq("id", remessaId)
-    return { erro: `Não foi possível gravar os itens: ${e2.message}` }
+    return { erro: `Não foi possível gravar os itens: ${mensagemErro(e2)}` }
   }
   await registrarEvento(escolhidas.map((o) => o.id), "em_remessa", usuarioId, `Incluída na remessa ${numero} (${arquivoNome}) da conta ${conta.apelido}.`, { remessa_id: remessaId, numero }).catch(() => undefined)
   return { remessaId }

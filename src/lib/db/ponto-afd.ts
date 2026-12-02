@@ -427,7 +427,7 @@ export async function ligarIdentificador(identificador: string, tipo: string, fu
     .update({ funcionario_id: funcionarioId })
     .eq("emp_proprietaria_id", emp)
     .eq("identificador", id)
-  return e2 ? { erro: `Ligado, mas as batidas não foram atualizadas: ${e2.message}` } : {}
+  return e2 ? { erro: `Ligado, mas as batidas não foram atualizadas: ${mensagemErro(e2)}` } : {}
 }
 
 // ── Aplicar nas marcações ───────────────────────────────────────────────────

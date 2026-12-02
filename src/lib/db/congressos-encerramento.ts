@@ -542,7 +542,7 @@ export async function inscreverChapa(
     )
     if (e2) {
       await admin.from("congresso_chapas").delete().eq("id", ch.id)
-      return { erro: e2.message }
+      return { erro: mensagemErro(e2) }
     }
     return { numero: ch.numero as number }
   }

@@ -312,9 +312,9 @@ export async function juntarContas(ficaId: string, copiaIds: string[]): Promise<
   if (!copias.every(daPessoa)) return { erro: "As contas são de pessoas diferentes; não dá para juntar." }
 
   const { data: movidas, error: e1 } = await admin.from("ordens_pagamento").update({ dados_bancarios_id: ficaId }).in("dados_bancarios_id", copiaIds).select("id")
-  if (e1) return { erro: `Não foi possível repassar as ordens: ${e1.message}` }
+  if (e1) return { erro: `Não foi possível repassar as ordens: ${mensagemErro(e1)}` }
   const { error: e2 } = await admin.from("dados_bancarios").delete().in("id", copiaIds)
-  if (e2) return { erro: `Não foi possível remover as cópias: ${e2.message}` }
+  if (e2) return { erro: `Não foi possível remover as cópias: ${mensagemErro(e2)}` }
   const patch: Record<string, unknown> = {}
   for (const campo of ["banco", "banco_codigo", "tipo_conta", "pix", "pix_tipo", "titular_documento"]) {
     if (!texto(fica[campo])) {

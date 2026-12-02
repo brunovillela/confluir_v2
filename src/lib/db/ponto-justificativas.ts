@@ -482,7 +482,7 @@ export async function decidirJustificativa(
         { id: uid, nome, motivo: `Justificativa aprovada: ${motivoRotulo}${obs.trim() ? ` — ${obs.trim()}` : ""}`.slice(0, 300), em: new Date().toISOString() }
       )
       const { error: eAj } = await admin.from("pessoal_registro_ponto").update({ marcacoes: novo }).eq("id", j.registroId)
-      if (eAj) return { erro: `Não foi possível tratar o dia: ${eAj.message}` }
+      if (eAj) return { erro: `Não foi possível tratar o dia: ${mensagemErro(eAj)}` }
       let recalculado = false
       if (opcoes.recalcular !== false) {
         const r = await recalcularRegistroPelasMarcacoes(j.registroId, true, { origem: "justificativa", motivo: `Justificativa de ${rotuloDia(j.data)} aprovada: ${motivoRotulo}` })

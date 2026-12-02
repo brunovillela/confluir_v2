@@ -217,7 +217,7 @@ export async function conferirFaltasDaRemessa(remessaId: string, amb: Ambiente =
     .eq("id", remessaId)
     .eq("emp_proprietaria_id", tenantId)
     .maybeSingle()
-  if (eRem) return { erro: `Não foi possível ler a remessa: ${eRem.message}` }
+  if (eRem) return { erro: `Não foi possível ler a remessa: ${mensagemErro(eRem)}` }
   if (!remessa) return { erro: "Remessa não encontrada." }
   const ordem = remessa.ordem === null || remessa.ordem === undefined ? null : Number(remessa.ordem)
   const base: ConferenciaFaltas = {

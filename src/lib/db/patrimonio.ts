@@ -443,7 +443,7 @@ export async function registrarCautela(dados: {
     .maybeSingle()
   if (eItem) {
     if (esquemaAusente(eItem)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível registrar a cautela: ${eItem.message}` }
+    return { erro: `Não foi possível registrar a cautela: ${mensagemErro(eItem)}` }
   }
   if (!item) return { erro: "Item não encontrado." }
   if (texto(item.responsavel_cautela_id)) {
@@ -473,7 +473,7 @@ export async function registrarCautela(dados: {
     .update({ responsavel_cautela_id: dados.responsavelId })
     .eq("id", dados.itemId)
     .eq("emp_proprietaria_id", emp)
-  if (eUp) return { erro: `Cautela registrada, mas falhou ao marcar o detentor: ${eUp.message}` }
+  if (eUp) return { erro: `Cautela registrada, mas falhou ao marcar o detentor: ${mensagemErro(eUp)}` }
   return { id: nova.id }
 }
 
@@ -523,7 +523,7 @@ export async function encerrarCautela(dados: {
     .eq("emp_proprietaria_id", emp)
   if (eUp) {
     if (esquemaAusente(eUp)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível encerrar a cautela: ${eUp.message}` }
+    return { erro: `Não foi possível encerrar a cautela: ${mensagemErro(eUp)}` }
   }
 
   await admin
@@ -792,7 +792,7 @@ export async function definirResponsavelRecinto(dados: {
     .maybeSingle()
   if (eRec) {
     if (esquemaAusente(eRec)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível definir o responsável: ${eRec.message}` }
+    return { erro: `Não foi possível definir o responsável: ${mensagemErro(eRec)}` }
   }
   if (!rec) return { erro: "Recinto não encontrado." }
 
@@ -804,7 +804,7 @@ export async function definirResponsavelRecinto(dados: {
     .eq("recinto_id", dados.recintoId)
     .eq("emp_proprietaria_id", emp)
     .eq("atual", true)
-  if (eEnc) return { erro: `Não foi possível encerrar o responsável anterior: ${eEnc.message}` }
+  if (eEnc) return { erro: `Não foi possível encerrar o responsável anterior: ${mensagemErro(eEnc)}` }
 
   const { error } = await admin.from("patrimonio_recinto_responsavel").insert({
     recinto_id: dados.recintoId,

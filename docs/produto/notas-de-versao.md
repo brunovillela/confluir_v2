@@ -6,6 +6,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 02/12/2026 — Correções em vários módulos
 
+### Geral
+
+- Mais mensagens de erro em linguagem comum: avisos, congressos, patrimônio, perfis de acesso, ponto, plano de saúde, remessas e contas de saúde não mostram mais o texto técnico do banco.
+
 ### Meu perfil
 
 - O cartão Minhas tarefas aparece também para quem só segue tarefas, e o E-mail principal avisa que não muda o e-mail de entrada.

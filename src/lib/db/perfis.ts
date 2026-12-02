@@ -106,7 +106,7 @@ export async function atribuirPerfis(
     .eq("emp_proprietaria_id", emp)
   if (eLista) {
     if (esquemaAusente(eLista)) return { erro: AVISO_SCHEMA }
-    return { erro: `Falha ao validar perfis: ${eLista.message}` }
+    return { erro: `Falha ao validar perfis: ${mensagemErro(eLista)}` }
   }
   const validos = new Set((doTenant ?? []).map((p) => String(p.id)))
   const desejados = [...new Set(perfilIds.filter((id) => validos.has(id)))]
@@ -274,7 +274,7 @@ export async function salvarChavesPerfil(
     .from("perfil_permissoes")
     .delete()
     .eq("perfil_id", perfilId)
-  if (eDel) return { erro: `Falha ao limpar permissões: ${eDel.message}` }
+  if (eDel) return { erro: `Falha ao limpar permissões: ${mensagemErro(eDel)}` }
 
   if (limpas.length) {
     const { error } = await admin.from("perfil_permissoes").insert(
