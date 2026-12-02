@@ -133,11 +133,12 @@ viagens dele na ficha, ele precisa de **conta de usuário com o mesmo CPF**.
     Em **Gestão → Usuários → Nova pessoa**, com o CPF do diretor. A pessoa não
     precisa ter acesso ao painel.
   </Passo>
-  <Passo titulo="Refaça a ligação no mandato">
-    A conta criada depois do integrante não é ligada sozinha. Abra o lápis do
-    integrante, confira que a pessoa está escolhida em **Pessoa (busque nos
-    filiados para vincular)** e clique em **Salvar integrante**. O selo
-    **Usuário** acende.
+  <Passo titulo="Confira a ligação no mandato">
+    A conta criada em **Nova pessoa**, ou que recebe acesso ao painel, é
+    ligada sozinha ao integrante com o mesmo CPF, e o selo **Usuário** acende.
+    Se a conta veio por outro caminho e o selo continua apagado, abra o lápis
+    do integrante, confira que a pessoa está escolhida em **Pessoa (busque nos
+    filiados para vincular)** e clique em **Salvar integrante**.
   </Passo>
 </PassoAPasso>
 
@@ -150,7 +151,7 @@ No lápis do integrante você troca a pessoa, o **Nome**, o **Cargo**, o
 | Situação no mandato | Quando usar | O que acontece |
 | --- | --- | --- |
 | Em exercício | O padrão | Assina ofícios, se marcado |
-| Licenciado | Afastamento temporário (licença de saúde, candidatura) | Pede **Desde** e **Motivo**; deixa de assinar ofícios; continua na lista, marcado; continua aparecendo no formulário de diária |
+| Licenciado | Afastamento temporário (licença de saúde, candidatura) | Pede **Desde** e **Motivo**; deixa de assinar ofícios; continua na lista, marcado; sai do formulário de diária |
 | Excluído | Saiu da diretoria antes do fim do mandato (renúncia, destituição, falecimento) | Pede **Desde** e **Motivo**; deixa de assinar; fica na lista, riscado; sai do formulário de diária |
 
 Ao voltar para **Em exercício**, a data e o motivo são apagados.
@@ -168,11 +169,9 @@ mandato inteiro ou a lixeira.
   ligação com o integrante. Não há como desfazer. Use a lixeira só para
   lançamento errado (pessoa trocada, cadastro em dobro). Integrante que é
   beneficiário de algum custeio institucional não pode ser removido: a tela
-  recusa com "Falha ao remover integrante"; mude a situação dele em vez disso.
+  recusa e explica que o custeio depende dele; mude a situação dele para
+  **Excluído** em vez disso.
 </Aviso>
-
-Se o integrante é o diretor de algum custeio institucional, a remoção é
-recusada com "Falha ao remover integrante: …". Use a situação Excluído.
 
 ### Grupos
 
@@ -580,7 +579,8 @@ devolver é na remessa.
 ### Quem aparece no formulário
 
 O formulário oferece os integrantes do **mandato vigente** que têm **conta de
-usuário com o mesmo CPF** e que não estão **Excluídos** (licenciado aparece).
+usuário com o mesmo CPF** e que estão **Em exercício** (licenciado e excluído
+não aparecem).
 Quase nenhum diretor entra no painel, por isso quem lança costuma ser a
 secretaria; o sistema guarda quem digitou. Se a lista está vazia, o botão
 **Lançar diária** fica apagado. Veja "Ligar o diretor à conta de usuário",
@@ -733,9 +733,10 @@ perfil → Minhas diárias.
   usuário com o mesmo CPF e de estar num departamento em Institucional →
   Organização → Departamentos.
 - **"O diretor não aparece no formulário de diária."** Ele não tem conta de
-  usuário com o mesmo CPF, ou a conta foi criada depois de ele entrar no
-  mandato. Crie a conta em Gestão → Usuários → Nova pessoa, abra o lápis do
-  integrante e clique em **Salvar integrante**. Excluído também não aparece.
+  usuário com o mesmo CPF, ou a conta não ficou ligada a ele. Crie a conta em
+  Gestão → Usuários → Nova pessoa; se o selo **Usuário** não acender, abra o
+  lápis do integrante e clique em **Salvar integrante**. Licenciado e excluído
+  também não aparecem.
 - **"O botão Lançar diária está apagado."** Nenhum integrante do mandato
   vigente tem conta de usuário. Mesma solução.
 - **"Não há tipo de diária para escolher."** Os tipos ficam em Pessoal →

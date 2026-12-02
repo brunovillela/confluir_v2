@@ -3,7 +3,7 @@ import { lerEmLotes, texto } from "@/lib/db/comum"
 import { randomUUID } from "node:crypto"
 
 import { depoisDaResposta } from "@/lib/db/avisos"
-import { avisarAtivosNoSino, removerAvisosDoLink } from "@/lib/db/portal-avisos"
+import { atualizarTextoDosAvisosDoLink, avisarAtivosNoSino, removerAvisosDoLink } from "@/lib/db/portal-avisos"
 import { opcoesDaParte } from "@/lib/db/portal-partes"
 import { paginar, type Paginacao } from "@/lib/paginacao"
 import { tenantAtual } from "@/lib/tenant"
@@ -189,6 +189,8 @@ export type DadosNoticia = {
   noticia: string | null
   /** File nova (sobe e substitui). Sem arquivo = mantém a imagem atual. */
   imagemArquivo?: File | null
+  /** Na edição, sem arquivo novo: tira a imagem atual. */
+  removerImagem?: boolean
 }
 
 export async function criarNoticia(
@@ -233,12 +235,16 @@ export async function criarNoticia(
     if (opcoes && !opcoes.avisar_no_sino) return
     await avisarAtivosNoSino({
       evento: "noticias",
-      texto: `Notícia nova: ${manchete.length > 200 ? `${manchete.slice(0, 199)}…` : manchete}`,
+      texto: textoDoAvisoDaNoticia(manchete),
       link: linkDaNoticia(id),
       assunto: "Notícia nova",
     })
   })
   return { id }
+}
+
+function textoDoAvisoDaNoticia(manchete: string): string {
+  return `Notícia nova: ${manchete.length > 200 ? `${manchete.slice(0, 199)}…` : manchete}`
 }
 
 /** Onde o associado lê a notícia — também a trava de "um aviso por notícia". */
@@ -261,15 +267,27 @@ export async function atualizarNoticia(
     const { url, erro } = await subirImagem(dados.imagemArquivo)
     if (erro) return { erro }
     patch.imagem = url
+  } else if (dados.removerImagem) {
+    patch.imagem = null
   }
 
   const admin = await createAdminClient()
+  const { data: antes } = await admin
+    .from("noticias")
+    .select("manchete")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
   const { error } = await admin
     .from("noticias")
     .update(patch)
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) return { erro: `Falha ao salvar a notícia: ${mensagemErro(error)}` }
+  // O aviso do sino leva a manchete: ao mudá-la, o aviso já entregue acompanha.
+  if (antes && texto(antes.manchete) !== manchete) {
+    depoisDaResposta(() => atualizarTextoDosAvisosDoLink(linkDaNoticia(id), textoDoAvisoDaNoticia(manchete)))
+  }
   return {}
 }
 

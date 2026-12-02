@@ -635,7 +635,7 @@ export type AgendamentoSaude = {
   assistidoNome: string | null
   profissionalNome: string | null
   profissionalFotoUrl: string | null
-  /** Já existe atendimento registrado para este assistido nesta data? */
+  /** Já existe atendimento registrado para este assistido no período (início a término)? */
   atendido: boolean
 }
 
@@ -677,7 +677,9 @@ export async function listarAgenda(filtros: {
   // gente atendida marcada como pendente.
   const emp = await tenantAtual()
   const idsAgenda = [...new Set(brutos.map((a) => a.assistido_id).filter((v): v is string => Boolean(v)))]
-  const feitos = new Set<string>()
+  // Datas de atendimento por assistido: o agendamento de vários dias conta
+  // como atendido se houver atendimento entre o início e o término.
+  const feitos = new Map<string, string[]>()
   for (let i = 0; i < idsAgenda.length; i += 200) {
     const fatia = idsAgenda.slice(i, i + 200)
     const ats = await lerEmLotes<{ id: string; assistido_id: string | null; data_atendimento: string | null }>(
@@ -691,8 +693,17 @@ export async function listarAgenda(filtros: {
           .range(de, ate)
     ).catch(() => [])
     for (const a of ats) {
-      if (a.assistido_id && a.data_atendimento) feitos.add(`${a.assistido_id}|${a.data_atendimento}`)
+      if (!a.assistido_id || !a.data_atendimento) continue
+      const datas = feitos.get(a.assistido_id) ?? []
+      datas.push(a.data_atendimento.slice(0, 10))
+      feitos.set(a.assistido_id, datas)
     }
+  }
+  const atendidoNoPeriodo = (assistidoId: string | null, inicio: string | null, termino: string | null) => {
+    if (!assistidoId || !inicio) return false
+    const de = inicio.slice(0, 10)
+    const ate = termino && termino.slice(0, 10) > de ? termino.slice(0, 10) : de
+    return (feitos.get(assistidoId) ?? []).some((d) => d >= de && d <= ate)
   }
 
   return {
@@ -706,8 +717,7 @@ export async function listarAgenda(filtros: {
       profissionalNome: a.profissional_id
         ? (profissionais.get(a.profissional_id)?.nome ?? null)
         : null,
-      atendido:
-        !!a.assistido_id && !!a.inicio && feitos.has(`${a.assistido_id}|${a.inicio}`),
+      atendido: atendidoNoPeriodo(a.assistido_id, a.inicio, a.termino),
     })),
     disponivel: true,
   }

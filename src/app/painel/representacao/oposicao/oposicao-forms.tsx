@@ -361,7 +361,7 @@ export function AvaliarForm({
       {temCarta && (
         <p className="text-muted-foreground text-xs">
           “Pedir nova carta” é para o que o trabalhador corrige (assinatura inválida, de outra pessoa, arquivo errado):
-          a oposição volta a aguardar a carta e ele recebe o motivo por e-mail. Reprovada, ela não recebe carta nova.
+          a oposição volta a aguardar a carta e ele recebe o motivo por e-mail. Reprovada, ela só recebe carta nova se a equipe usar “Pedir nova carta” depois.
         </p>
       )}
     </form>

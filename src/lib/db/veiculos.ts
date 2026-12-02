@@ -1861,6 +1861,18 @@ export async function listarAbastecimentos(filtros: {
   const busca = (filtros.busca ?? "").trim().replace(/[,()]/g, " ").trim()
   if (busca) {
     const placa = busca.toUpperCase().replace(/[^A-Z0-9]/g, "")
+    // A placa do veículo vinculado mora em `veiculos`, não no lançamento: a
+    // frota é pequena, então compara a placa normalizada (sem hífen) aqui.
+    let idsPorPlaca: string[] = []
+    if (placa.length >= 3) {
+      const { data: frota } = await admin
+        .from("veiculos")
+        .select("id, placa")
+        .eq("emp_proprietaria_id", await tenantAtual())
+      idsPorPlaca = ((frota ?? []) as { id: string; placa: string | null }[])
+        .filter((v) => (v.placa ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").includes(placa))
+        .map((v) => v.id)
+    }
     q = q.or(
       [
         `posto.ilike.%${busca}%`,
@@ -1868,6 +1880,7 @@ export async function listarAbastecimentos(filtros: {
         `combustivel.ilike.%${busca}%`,
         `condutor_informado.ilike.%${busca}%`,
         ...(placa.length >= 3 ? [`placa_informada.ilike.%${placa}%`] : []),
+        ...(idsPorPlaca.length > 0 ? [`veiculo_id.in.(${idsPorPlaca.join(",")})`] : []),
       ].join(",")
     )
   }

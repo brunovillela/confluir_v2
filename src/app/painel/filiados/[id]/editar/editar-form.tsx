@@ -291,13 +291,10 @@ export function EditarForm({ filiacao }: { filiacao: Cadastro }) {
               É WhatsApp
             </label>
           </div>
-          <label className="text-muted-foreground flex items-center gap-2 text-sm sm:col-span-2">
-            <Checkbox
-              name="recebe_mensagens"
-              defaultChecked={filiacao.recebe_mensagens === true}
-            />
-            Aceita receber mensagens do sindicato
-          </label>
+          <p className="text-muted-foreground text-xs sm:col-span-2">
+            Se a pessoa recebe a mala direta decide-se na ficha, em Consentimentos
+            (Parar de enviar / Voltar a enviar).
+          </p>
         </CardContent>
       </Card>
 

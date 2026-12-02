@@ -43,7 +43,9 @@ export function escolherPrincipal(
 ): { principal: string; secundario: string } | { erro: string } {
   if (preferido.temLogin && outro.temLogin) {
     return {
-      erro: "Os dois cadastros têm login. Decida antes qual login fica: revogue o login de um deles em Gestão › Usuários.",
+      // Revogar acesso tira as permissões, não o login: pela tela não há como
+      // desligar o login de um deles.
+      erro: "Os dois cadastros têm login e só um pode ficar. Revogar o acesso não tira o login: fale com o suporte do Confluir para decidir qual login fica.",
     }
   }
   if (outro.temLogin) return { principal: outro.usuarioId, secundario: preferido.usuarioId }

@@ -61,6 +61,7 @@ receita) — clique numa ordem para abri-la.
 | **Código de acesso** | Não | O código curto do plano de contas (ex.: 13203). Nas listas de escolha o centro aparece como **código - conta** — por exemplo, *1.5 - Custeio Institucional*. |
 | **Classificador** | Não | A posição na árvore do plano de contas (ex.: 1.3.02.03.00.00), como a contabilidade usa. |
 | **Tipo da conta** | Não | Despesa, Receita, Ativo… O campo sugere os tipos já usados. Um tipo com a palavra **pagamento** (por exemplo, *Ativo - Pagamento*) marca as contas de onde o dinheiro sai (caixa, bancos): só elas, mais as contas ligadas às contas bancárias de remessa e ao caixa, aparecem como conta de débito no pagamento das ordens. |
+| **Departamento** | Não | O departamento dono do centro. Veja [O departamento do centro](#o-departamento-do-centro). |
 | **Conta usável (aparece nas opções de lançamento)** | — | Vem marcada. Desmarcada, o centro some das listas de escolha, mas o histórico que já aponta para ele continua. |
 | **Indicações** | Não | Quando usar a conta (*Quando usar esta conta…*). Ajuda quem lança a escolher certo. |
 | **Contraindicações** | Não | Quando **não** usar (*Quando NÃO usar…*). |
@@ -76,9 +77,11 @@ receita) — clique numa ordem para abri-la.
 Cada centro pode pertencer a um **departamento**: é isso que filtra os centros
 pelo departamento nas telas de compra, contrato, ajuda institucional e ordens
 (e que faz o contrato recusar *"O centro de custo escolhido não é do
-departamento informado."*). O departamento do centro **não aparece** neste
-formulário: ele vem do cadastro original do plano de contas. Se um centro está
-no departamento errado, fale com o suporte do sistema.
+departamento informado."*). Escolha-o no campo **Departamento** do formulário
+(e veja-o na ficha do centro). **Sem departamento** deixa o centro fora dessas
+listas filtradas. Mudar o departamento de um centro já usado não mexe nas ordens
+e contratos gravados, mas o contrato do departamento antigo passa a recusar o
+centro na próxima edição.
 
 ## Excluir um centro
 

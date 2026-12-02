@@ -8,7 +8,13 @@ import { redirect } from "next/navigation"
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { registrosDoCpf } from "@/lib/db/filiado-portal"
-import { buscarHotel, contratoDoHotel } from "@/lib/db/hospedagem"
+import {
+  buscarHotel,
+  contratoDoHotel,
+  ERRO_RESERVA_FATURADA,
+  reaplicarTarifaDaReserva,
+  reservaFaturada,
+} from "@/lib/db/hospedagem"
 import {
   avisarDonoDoCupom,
   cancelarReservaGarantida,
@@ -190,13 +196,27 @@ export async function cancelarCupom(
     return { ok: "Reserva cancelada." }
   }
 
+  // Cupom já reservado: sai da reserva junto (senão continua ocupando o quarto
+  // e entrando na contagem e na tarifa dela). Reserva faturada não muda.
+  const servicoDoCupom = typeof alvo?.servico_id === "string" ? alvo.servico_id : null
+  if (servicoDoCupom && (await reservaFaturada(servicoDoCupom))) {
+    return { erro: ERRO_RESERVA_FATURADA }
+  }
+
   const { error, count } = await admin
     .from("hospedagem_cupom")
-    .update({ cancelado: true }, { count: "exact" })
+    .update(
+      {
+        cancelado: true,
+        ...(servicoDoCupom ? { servico_id: null, tarifa_hospede: null } : {}),
+      },
+      { count: "exact" }
+    )
     .eq("id", id)
     .eq("cancelado", false)
   if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Cupom não encontrado ou já cancelado." }
+  if (servicoDoCupom) await reaplicarTarifaDaReserva(servicoDoCupom)
 
   // A pessoa fica sabendo (sino + e-mail pela preferência): o cupom era a
   // hospedagem dela. Check-in já passado é acerto de cadastro — sem aviso.

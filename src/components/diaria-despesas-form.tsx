@@ -45,9 +45,13 @@ export function DespesasDaDiaria({
   acaoRemover: (prev: EstadoForm, formData: FormData) => Promise<EstadoForm>
 }) {
   const [aberto, setAberto] = useState(false)
+  const [tipoEscolhido, setTipoEscolhido] = useState("")
+  const exigeComprovante = tipos.find((t) => t.id === tipoEscolhido)?.exigeComprovante === true
   const [estado, adicionar, pendente] = useActionState<EstadoForm, FormData>(
     async (prev, formData) => {
       const r = await acaoAdicionar(prev, formData)
+      // React 19 reinicia o formulário depois da action: o tipo volta ao vazio.
+      setTipoEscolhido("")
       if (r.ok) setAberto(false)
       return r
     },
@@ -129,7 +133,14 @@ export function DespesasDaDiaria({
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="grid gap-1.5">
                 <Label htmlFor="tipo_id">Tipo</Label>
-                <select id="tipo_id" name="tipo_id" className={SELECT} defaultValue="" required>
+                <select
+                  id="tipo_id"
+                  name="tipo_id"
+                  className={SELECT}
+                  defaultValue=""
+                  required
+                  onChange={(e) => setTipoEscolhido(e.target.value)}
+                >
                   <option value="">Escolha…</option>
                   {tipos.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -143,11 +154,12 @@ export function DespesasDaDiaria({
                 <Input id="valor" name="valor" inputMode="decimal" placeholder="0,00" required />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="comprovante">Comprovante</Label>
+                <Label htmlFor="comprovante">Comprovante{exigeComprovante ? " *" : ""}</Label>
                 <Input
                   id="comprovante"
                   name="comprovante"
                   type="file"
+                  required={exigeComprovante}
                   accept="application/pdf,image/jpeg,image/png,image/webp"
                 />
               </div>

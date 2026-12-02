@@ -61,11 +61,11 @@ bancários), com uma marca de “entidade apoiada”.
 ### A lista
 
 A lista mostra **Nome**, **Razão social**, **CNPJ/CPF**, **Tipo** (Pessoa jurídica
-ou Pessoa física) e **Situação** (**Ativa** ou **Bloqueada**). A busca aceita
+ou Pessoa física) e **Situação** (**Ativa**, **Bloqueada** ou **Inativa**). A busca aceita
 **Nome, razão social ou CNPJ/CPF**. Ela ignora acentos e espaços repetidos e aceita
 as palavras em qualquer ordem: "samba santo antônio" acha "SAMBA PRAÇA SANTO
-ANTONIO". Pelo CNPJ/CPF, bastam 3 dígitos seguidos. A lista não mostra as entidades
-**inativas**.
+ANTONIO". Pelo CNPJ/CPF, bastam 3 dígitos seguidos. As entidades
+**inativas** só aparecem com **Mostrar inativas** marcado (e **Buscar**).
 
 ### Cadastrar uma entidade
 
@@ -119,7 +119,7 @@ fornecedor (ver [Fornecedores](/painel/ajuda/compras/fornecedores)):
 | Ação | Onde | O que faz | Volta? |
 |---|---|---|---|
 | **Bloqueada para ajuda** | **Editar** nos Dados básicos | A entidade continua na lista, com o selo **Bloqueada para ajuda**, e aparece na busca da ajuda marcada “Bloqueado”, sem poder ser escolhida | Sim: desligue a chave e salve |
-| **Inativar** | Botão no topo da página da entidade (pede confirmação) | A entidade some da lista de entidades e da busca da ajuda. Ganha o selo **Inativa**, com a data. As ajudas e ordens que já existem não mudam | Sim: **Reativar**, no mesmo lugar |
+| **Inativar** | Botão no topo da página da entidade (pede confirmação) | A entidade some da busca da ajuda e da lista de entidades (volta a ela com **Mostrar inativas**). Ganha o selo **Inativa**, com a data. As ajudas e ordens que já existem não mudam | Sim: marque **Mostrar inativas** na lista, abra a entidade e clique em **Reativar**, no mesmo lugar |
 | **Excluir** | Botão no topo (pede confirmação) | Apaga o cadastro, com endereços e contas | Não |
 
 <Aviso tipo="atencao" titulo="O bloqueio vale também em Compras">
@@ -249,8 +249,9 @@ Na página da ajuda:
   centro de custo e favorecido delas ficam como estavam. Para corrigir uma ordem,
   use a tela dela no Financeiro;
 - **Excluir** (no topo, pede confirmação: “Excluir esta ajuda? Ela sai das
-  listagens.”) tira a ajuda das listas. As ordens já geradas continuam no
-  Financeiro. Não há como desfazer pela tela.
+  listagens.”) tira a ajuda das listas. Ajuda com ordem em aberto (nem paga
+  nem cancelada) não sai: cancele essas ordens no Financeiro antes. Não há como
+  desfazer pela tela.
 
 <Print src="institucional/ajudas.png" alt="Lista de ajudas institucionais com resumo por situação e o botão de entidades apoiadas." legenda="Ajudas institucionais e o cadastro de entidades apoiadas." />
 
@@ -263,7 +264,7 @@ Na página da ajuda:
 - **"A ajuda não gerou as parcelas."** As ordens não nascem com a ajuda: use **Gerar
   ordens de pagamento**, na página dela.
 - **"Não acho a entidade na busca da ajuda."** Ela pode estar **inativa** (some da
-  busca e da lista) ou **bloqueada para ajuda** (aparece marcada “Bloqueado” e não
+  busca; na lista, marque **Mostrar inativas** para achá-la e reativar) ou **bloqueada para ajuda** (aparece marcada “Bloqueado” e não
   se escolhe). Se não tem cadastro, crie em **Nova entidade**.
 - **"Um fornecedor virou entidade apoiada."** É o esperado: acontece ao salvar uma
   ajuda em favor dele.

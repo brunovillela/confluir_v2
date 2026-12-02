@@ -25,10 +25,13 @@ export function AlertaManutencao({
   veiculoId,
   planos,
   podeRegistrar,
+  podeProgramar = false,
 }: {
   veiculoId: string
   planos: SituacaoPlano[]
   podeRegistrar: boolean
+  /** A tela das programações exige a gestão da frota (não basta manutenção). */
+  podeProgramar?: boolean
 }) {
   const vencidas = planos.filter((p) => p.vencido)
   const proximas = planos.filter((p) => p.proximo)
@@ -42,10 +45,17 @@ export function AlertaManutencao({
     return (
       <Alert variant="info">
         <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-          <span>Sem manutenção preventiva programada para este veículo — cadastre o plano para receber os avisos.</span>
-          <Link href="/painel/veiculos/manutencoes/planos" className="text-primary text-sm hover:underline">
-            Programar preventiva
-          </Link>
+          <span>
+            Sem manutenção preventiva programada para este veículo —{" "}
+            {podeProgramar
+              ? "cadastre o plano para receber os avisos."
+              : "a gestão da frota cadastra o plano para os avisos aparecerem."}
+          </span>
+          {podeProgramar && (
+            <Link href="/painel/veiculos/manutencoes/planos" className="text-primary text-sm hover:underline">
+              Programar preventiva
+            </Link>
+          )}
         </AlertDescription>
       </Alert>
     )

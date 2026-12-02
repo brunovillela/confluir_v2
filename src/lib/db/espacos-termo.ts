@@ -208,8 +208,8 @@ export async function dadosDoTermo(solicitacaoId: string): Promise<DadosTermo | 
 
 /**
  * Gera (ou regera) o termo desta cessão a partir do modelo VIGENTE e congela o
- * texto com o código da versão. Regerar é permitido enquanto ninguém assinou —
- * a fase 5 tranca isso.
+ * texto com o código da versão. Depois que as duas partes assinam, não se
+ * regera mais.
  */
 export async function gerarTermoDaCessao(
   solicitacaoId: string,
@@ -223,6 +223,11 @@ export async function gerarTermoDaCessao(
   }
   const dados = await dadosDoTermo(solicitacaoId)
   if (!dados) return { erro: "Pedido não encontrado." }
+  // Termo assinado pelas duas partes não se regera: o texto novo não bateria
+  // com o hash das assinaturas.
+  if ((await termoDaCessao(solicitacaoId)).assinadoEm) {
+    return { erro: "O termo já foi assinado pelas duas partes e não pode ser gerado de novo." }
+  }
 
   const admin = await createAdminClient()
   const { error } = await admin

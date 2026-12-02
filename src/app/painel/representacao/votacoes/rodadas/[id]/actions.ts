@@ -35,6 +35,7 @@ import {
   validarEdicaoAssembleias,
   validarEdicaoPerguntas,
   validarJanelaDaAssembleia,
+  validarPeriodoDaRodada,
   type ResultadoImportacaoAptos,
 } from "@/lib/db/assembleias"
 
@@ -88,6 +89,9 @@ export async function salvarRodada(
       texto(formData, "filiacao_coletiva_dias")
     ),
   }
+  // As assembleias já cadastradas têm de continuar dentro do período.
+  const foraDoPeriodo = await validarPeriodoDaRodada(id, dados.inicio, dados.termino)
+  if (foraDoPeriodo) return { erro: foraDoPeriodo }
 
   const edital = formData.get("edital")
   if (edital instanceof File && edital.size > 0) {

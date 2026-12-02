@@ -8,7 +8,6 @@ import {
   avaliarReembolso,
   criarReembolso,
   definirCentroCustoJuridico,
-  gravarComprovanteReembolso,
 } from "@/lib/db/juridico"
 import { parseValorBR } from "@/lib/valores"
 
@@ -57,12 +56,10 @@ export async function registrarReembolsoAction(
       descricao_despesa: descricao,
       data_despesa: dataISO(texto(formData, "data_despesa")),
     },
-    sessao.usuario.id
+    sessao.usuario.id,
+    comprovante
   )
   if (criado.erro) return { erro: criado.erro }
-
-  const up = await gravarComprovanteReembolso(criado.id!, comprovante)
-  if (up.erro) return { erro: up.erro }
 
   revalidar(processoId)
   return { ok: "Despesa registrada — aguardando aprovação." }

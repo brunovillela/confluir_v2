@@ -270,3 +270,31 @@ export async function anotarNoProntuario(p: {
   if (error) console.warn(`prontuário: nota não gravada (${error.message})`)
   else invalidarCacheProntuarios()
 }
+
+/** Várias notas automáticas de uma vez (ações em massa), em blocos de 500. */
+export async function anotarNoProntuarioEmLote(
+  notas: { filiacaoId: string; tipo: string; descricao: string }[],
+  usuarioId: string | null
+): Promise<void> {
+  if (notas.length === 0) return
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const agora = new Date().toISOString()
+  for (let de = 0; de < notas.length; de += 500) {
+    const { error } = await admin.from("filiacao_prontuario").insert(
+      notas.slice(de, de + 500).map((n) => ({
+        filiacao_id: n.filiacaoId,
+        data: agora,
+        tipo: n.tipo,
+        descricao: n.descricao,
+        diretor_funcionario_id: usuarioId,
+        emp_proprietaria_id: emp,
+        origem: "sistema",
+        created_at: agora,
+        modified_at: agora,
+      }))
+    )
+    if (error) console.warn(`prontuário: notas não gravadas (${error.message})`)
+  }
+  invalidarCacheProntuarios()
+}

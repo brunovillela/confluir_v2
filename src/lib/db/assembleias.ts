@@ -16,6 +16,7 @@ import { semAcento } from "@/lib/texto"
 import {
   derivarModalidade,
   janelaAssembleia,
+  assembleiasForaDoPeriodo,
   MOTIVO_ASSEMBLEIAS_BLOQUEADAS,
   MOTIVO_PERGUNTAS_BLOQUEADAS,
   MOTIVO_PRORROGACAO_MIN,
@@ -2824,6 +2825,45 @@ export async function validarJanelaDaAssembleia(
 function formatarDataBR(iso: string): string {
   const [a, m, d] = iso.slice(0, 10).split("-")
   return d && m && a ? `${d}/${m}/${a}` : iso
+}
+
+/**
+ * O novo período da rodada ainda contém as assembleias já cadastradas?
+ * `null` = pode salvar. Encurtar a rodada deixava assembleia para fora.
+ */
+export async function validarPeriodoDaRodada(
+  rodadaId: string,
+  inicio: string | null,
+  termino: string | null
+): Promise<string | null> {
+  if (inicio && termino && inicio.slice(0, 10) > termino.slice(0, 10)) {
+    return "O início da rodada não pode ser depois do término."
+  }
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("voto_assembleias")
+    .select("nome_assembleia, data_inicio, data_termino")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("rod_assembleia_id", rodadaId)
+  if (error) {
+    return `Não foi possível conferir as assembleias da rodada: ${mensagemErro(error)}`
+  }
+  const fora = assembleiasForaDoPeriodo(
+    inicio,
+    termino,
+    (data ?? []).map((a) => ({
+      nome: (a.nome_assembleia as string | null) ?? null,
+      data_inicio: (a.data_inicio as string | null) ?? null,
+      data_termino: (a.data_termino as string | null) ?? null,
+    }))
+  )
+  if (fora.length === 0) return null
+  const nomes = fora
+    .slice(0, 3)
+    .map((a) => a.nome ?? "(sem nome)")
+    .join(", ")
+  const resto = fora.length > 3 ? ` e mais ${fora.length - 3}` : ""
+  return `O novo período deixa de fora ${fora.length === 1 ? "a assembleia" : `${fora.length} assembleias`} já cadastrada${fora.length === 1 ? "" : "s"} (${nomes}${resto}). Ajuste as datas delas antes de encurtar a rodada.`
 }
 
 /** Empresas que aparecem como fonte pagadora em alguma campanha (filtro). */

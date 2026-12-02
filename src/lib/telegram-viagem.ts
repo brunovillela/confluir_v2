@@ -113,7 +113,7 @@ async function perguntar(chatId: string, c: Conversa, prefixo?: string): Promise
 /** Por que esta pessoa não pede viagem por aqui (ou null, se pode). */
 async function impedimento(u: UsuarioTelegram): Promise<string | null> {
   if (!u.emp) return "Não consegui identificar sua entidade. Refaça o vínculo em Meu perfil → Telegram."
-  if (u.emp !== (await tenantAtual())) return "Para pedir viagem, use o painel da sua entidade (Meu perfil → Viagens)."
+  if (u.emp !== (await tenantAtual())) return "Para pedir viagem, use o painel da sua entidade (Meu perfil → Minhas viagens)."
   return null
 }
 
@@ -141,7 +141,7 @@ export async function iniciarPedidoViagem(chatId: string, u: UsuarioTelegram): P
   }
   const c = iniciarViagemBot(quadro.quadro, quadro.departamentoId)
   if (!(await gravarConversa(chatId, u, c))) {
-    await enviarTelegram({ chatId, texto: "O pedido de viagem pelo Telegram ainda não está disponível. Use o painel → Meu perfil → Viagens." })
+    await enviarTelegram({ chatId, texto: "O pedido de viagem pelo Telegram ainda não está disponível. Use o painel → Meu perfil → Minhas viagens." })
     return
   }
   await perguntar(chatId, c, "Vou fazer umas perguntas rápidas. A qualquer momento, /cancelar desiste.")

@@ -860,6 +860,37 @@ export async function reaplicarTarifaDaReserva(servicoId: string): Promise<void>
 
 type Resultado = { ok: string } | { erro: string }
 
+export const ERRO_RESERVA_FATURADA =
+  "Esta reserva já foi faturada e não pode mais ser alterada. Se a fatura estiver errada, peça ao Financeiro para cancelar a ordem de pagamento dela."
+
+/**
+ * Reserva numa fatura viva (ordem não cancelada): hóspedes, comparecimento e
+ * reabertura ficam travados — mexer mudaria o subsídio depois de cobrado.
+ */
+export async function reservaFaturada(servicoId: string): Promise<boolean> {
+  const admin = await createAdminClient()
+  const { data: servico } = await admin
+    .from("hospedagem_servico")
+    .select("fatura_id")
+    .eq("id", servicoId)
+    .maybeSingle()
+  const faturaId = texto(servico?.fatura_id)
+  if (!faturaId) return false
+  const { data: fatura } = await admin
+    .from("hospedagem_fatura")
+    .select("ordem_pagamento_id")
+    .eq("id", faturaId)
+    .maybeSingle()
+  const ordemId = texto(fatura?.ordem_pagamento_id)
+  if (!ordemId) return true
+  const { data: ordem } = await admin
+    .from("ordens_pagamento")
+    .select("situacao")
+    .eq("id", ordemId)
+    .maybeSingle()
+  return ordem?.situacao !== "Cancelada"
+}
+
 /**
  * Vincula um cupom aguardando a uma reserva aberta, revalidando composição
  * coletiva e tarifa para a nova ocupação. `restringirHotelId` limita a
@@ -883,6 +914,7 @@ export async function vincularCupomAReserva(
   if (servico.finalizado === true) {
     return { erro: "A reserva está finalizada — reabra antes de vincular cupons." }
   }
+  if (await reservaFaturada(servicoId)) return { erro: ERRO_RESERVA_FATURADA }
 
   const [{ data: cupom }, { data: vinculados }] = await Promise.all([
     admin
@@ -981,6 +1013,7 @@ export async function desvincularCupomDaReserva(
       return { erro: "Reserva não encontrada." }
     }
   }
+  if (await reservaFaturada(servicoId)) return { erro: ERRO_RESERVA_FATURADA }
 
   const { data: desfeitos, error } = await admin
     .from("hospedagem_cupom")
@@ -1037,6 +1070,15 @@ export async function registrarComparecimento(
   restringirHotelId?: string
 ): Promise<Resultado> {
   const admin = await createAdminClient()
+  const { data: doCupom } = await admin
+    .from("hospedagem_cupom")
+    .select("servico_id")
+    .eq("id", cupomId)
+    .maybeSingle()
+  const servicoDoCupom = texto(doCupom?.servico_id)
+  if (servicoDoCupom && (await reservaFaturada(servicoDoCupom))) {
+    return { erro: ERRO_RESERVA_FATURADA }
+  }
   let q = admin
     .from("hospedagem_cupom")
     .update({ compareceu }, { count: "exact" })
@@ -1053,6 +1095,8 @@ export async function definirReservaFinalizada(
   finalizado: boolean,
   restringirHotelId?: string
 ): Promise<Resultado> {
+  // Finalizar uma reserva faturada não muda valor; reabrir é que destrava edição.
+  if (!finalizado && (await reservaFaturada(servicoId))) return { erro: ERRO_RESERVA_FATURADA }
   const admin = await createAdminClient()
   let q = admin
     .from("hospedagem_servico")

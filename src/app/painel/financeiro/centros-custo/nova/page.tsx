@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { requirePermissao } from "@/lib/auth"
+import { listarDepartamentos } from "@/lib/db/compras"
 import { listarCentrosCusto } from "@/lib/db/financeiro"
 import { podeAcessar } from "@/lib/permissoes"
 
@@ -19,7 +20,10 @@ export default async function NovoCentroCustoPage() {
   ])
   const podeEditar = podeAcessar(sessao.permissoes, "financeiro_pagamento")
 
-  const todas = await listarCentrosCusto()
+  const [todas, departamentos] = await Promise.all([
+    listarCentrosCusto(),
+    listarDepartamentos(),
+  ])
   const tipos = [
     ...new Set(
       todas.map((c) => c.tipo_da_conta).filter((v): v is string => Boolean(v))
@@ -39,7 +43,7 @@ export default async function NovoCentroCustoPage() {
           Novo centro de custo
         </h1>
       </div>
-      <CentroCustoForm tipos={tipos} podeEditar={podeEditar} />
+      <CentroCustoForm tipos={tipos} departamentos={departamentos} podeEditar={podeEditar} />
     </>
   )
 }

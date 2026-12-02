@@ -275,7 +275,7 @@ export default async function VeiculosPage({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
-            <Link href="/painel#meus-veiculos">
+            <Link href="/painel/solicitar-veiculo">
               <CalendarClock />
               Solicitar veículo
             </Link>

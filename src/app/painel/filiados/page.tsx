@@ -490,7 +490,7 @@ export default async function FiliadosPage({
         />
         <CartaoArea
           titulo="Prontuários"
-          descricao="Histórico e documentos de cada filiado"
+          descricao="Histórico de atendimentos e mudanças de cada filiado"
           href="/painel/filiados/prontuarios"
           icone={FolderHeart}
         />

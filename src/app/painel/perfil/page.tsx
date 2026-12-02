@@ -253,7 +253,7 @@ export default async function PerfilPage({
     usuarioTemCartao(usuario.id).catch(() => false),
     contarRemessasDiaria(usuario.id).catch(() => 0),
     temHistoricoDeVeiculo(usuario.id).catch(() => false),
-    resumoMinhasTarefas(String(usuario.id)).catch(() => ({ abertas: 0, atrasadas: 0 })),
+    resumoMinhasTarefas(String(usuario.id)).catch(() => ({ abertas: 0, atrasadas: 0, seguidos: 0 })),
     temPlanoSaude(String(usuario.id), hojeSP()).catch(() => false),
   ])
   if (!perfil) return null
@@ -651,12 +651,16 @@ export default async function PerfilPage({
               icone={MINHAS_VIAGENS.icone}
             />
           )}
-          {minhasTarefas.abertas > 0 && (
+          {(minhasTarefas.abertas > 0 || minhasTarefas.seguidos > 0) && (
             <CartaoArea
               titulo="Minhas tarefas"
-              descricao={`${minhasTarefas.abertas} pendente${minhasTarefas.abertas === 1 ? "" : "s"}${
-                minhasTarefas.atrasadas ? `, ${minhasTarefas.atrasadas} atrasada${minhasTarefas.atrasadas === 1 ? "" : "s"}` : ""
-              } — as tarefas de que você é o responsável`}
+              descricao={
+                minhasTarefas.abertas > 0
+                  ? `${minhasTarefas.abertas} pendente${minhasTarefas.abertas === 1 ? "" : "s"}${
+                      minhasTarefas.atrasadas ? `, ${minhasTarefas.atrasadas} atrasada${minhasTarefas.atrasadas === 1 ? "" : "s"}` : ""
+                    } — as tarefas de que você é o responsável`
+                  : "Nenhuma pendente com você — veja o que você segue"
+              }
               href="/painel/perfil/tarefas"
               icone={ListTodo}
             />

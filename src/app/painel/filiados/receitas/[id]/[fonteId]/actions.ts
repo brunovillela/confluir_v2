@@ -12,6 +12,7 @@ import { limparCpf, validarCpf } from "@/lib/cpf"
 import { decodificarCsv, normalizarCabecalho, parseCsv } from "@/lib/csv"
 import { depoisDaResposta } from "@/lib/db/avisos"
 import { avisarMudancasDeCondicao } from "@/lib/db/filiacao-condicao-avisos"
+import { anotarNoProntuarioEmLote } from "@/lib/db/prontuario"
 import { grupoParaRecebimento, type GrupoRecebimento } from "@/lib/db/grupos-empresariais"
 import { regrasFiliacao } from "@/lib/db/organizacao"
 import {
@@ -599,7 +600,7 @@ export async function definirCondicaoMarcados(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
+  const sessao = await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
 
   const ids = idsDoForm(formData)
   if (!ids) return { erro: "Remessa ou fonte inválida." }
@@ -624,35 +625,56 @@ export async function definirCondicaoMarcados(
   // Aviso à pessoa (A58) só com a caixa marcada — correção em massa não manda
   // e-mail a ninguém. A condição de antes decide quem fechou uma trilha.
   const avisar = formData.get("avisar") === "on"
+  const emp = await tenantAtual()
+  // Condição de antes: decide quem muda de fato (como em Editar cadastro, só
+  // quem muda ganha carimbo e nota no prontuário) e quem fechou uma trilha.
   const anteriores = new Map<string, string | null>()
-  if (avisar) {
-    for (let de = 0; de < marcados.length; de += 100) {
-      const { data } = await admin
-        .from("filiacoes")
-        .select("id, filiacao_condicao")
-        .in("id", marcados.slice(de, de + 100))
-        .eq("emp_proprietaria_id", await tenantAtual())
-      for (const f of data ?? []) anteriores.set(String(f.id), (f.filiacao_condicao as string | null) ?? null)
+  for (let de = 0; de < marcados.length; de += 100) {
+    const { data, error } = await admin
+      .from("filiacoes")
+      .select("id, filiacao_condicao")
+      .in("id", marcados.slice(de, de + 100))
+      .eq("emp_proprietaria_id", emp)
+    if (error) return { erro: `Não foi possível atualizar: ${mensagemErro(error)}` }
+    for (const f of data ?? []) {
+      const antes = (f.filiacao_condicao as string | null) ?? null
+      if (antes !== condicao) anteriores.set(String(f.id), antes)
     }
   }
-  // Carimba a data do marco final (Ativo/Inativo) + o momento da condição, para
-  // o acompanhamento e o gráfico de etapas do filiado.
+  const mudam = [...anteriores.keys()]
+  // Carimba o momento da condição e a data do marco final (Ativo/Inativo) só
+  // onde ainda está vazia, como Editar cadastro: uma correção não apaga
+  // quando a pessoa ficou ativa de verdade, que conta para a carência.
   const agora = new Date().toISOString()
-  const patch = {
-    filiacao_condicao: condicao,
-    condicao_desde: agora,
-    ...(condicao === "Ativo" ? { ativo_em: agora } : { inativo_em: agora }),
-  }
-  for (let de = 0; de < marcados.length; de += 100) {
+  const colData = condicao === "Ativo" ? "ativo_em" : "inativo_em"
+  for (let de = 0; de < mudam.length; de += 100) {
+    const bloco = mudam.slice(de, de + 100)
     const { error } = await admin
       .from("filiacoes")
-      .update(patch)
-      .in("id", marcados.slice(de, de + 100))
-      .eq("emp_proprietaria_id", await tenantAtual())
+      .update({ filiacao_condicao: condicao, condicao_desde: agora })
+      .in("id", bloco)
+      .eq("emp_proprietaria_id", emp)
     if (error) {
       return { erro: `Não foi possível atualizar: ${mensagemErro(error)}` }
     }
+    const { error: erroData } = await admin
+      .from("filiacoes")
+      .update({ [colData]: agora })
+      .in("id", bloco)
+      .eq("emp_proprietaria_id", emp)
+      .is(colData, null)
+    if (erroData) {
+      return { erro: `Não foi possível atualizar: ${mensagemErro(erroData)}` }
+    }
   }
+  await anotarNoProntuarioEmLote(
+    [...anteriores].map(([id, anterior]) => ({
+      filiacaoId: id,
+      tipo: condicao === "Inativo" ? "Desfiliação" : "Filiação",
+      descricao: `Condição alterada na conferência da remessa: ${anterior ?? "sem condição"} → ${condicao}.`,
+    })),
+    sessao.usuario.id as string
+  )
   if (avisar && anteriores.size > 0) {
     depoisDaResposta(() =>
       avisarMudancasDeCondicao([...anteriores].map(([id, anterior]) => ({ id, anterior, nova: condicao })))

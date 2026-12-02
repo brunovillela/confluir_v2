@@ -826,6 +826,8 @@ export type CentroCusto = {
   usavel: boolean | null
   indicacoes: string | null
   contraindicacoes: string | null
+  /** Departamento dono do centro (filtra os centros nos contratos e compras). */
+  departamento_id?: string | null
 }
 
 export type ContratoResumo = {
@@ -1142,7 +1144,7 @@ export async function buscarCentroCusto(
   const { data } = await admin
     .from("centros_de_custo")
     .select(
-      "id, nome_da_conta, acesso, classificador, tipo_da_conta, usavel, indicacoes, contraindicacoes"
+      "id, nome_da_conta, acesso, classificador, tipo_da_conta, usavel, indicacoes, contraindicacoes, departamento_id"
     )
     .eq("id", id)
     .maybeSingle()

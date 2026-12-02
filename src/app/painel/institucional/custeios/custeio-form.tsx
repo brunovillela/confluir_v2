@@ -387,8 +387,8 @@ export function CusteioForm({
           </div>
           {forma === "Boleto" && cadencia === "recorrente" ? (
             <p className="text-muted-foreground self-end text-xs md:col-span-2">
-              Custeio recorrente por boleto: o boleto de cada parcela chega com o documento fiscal
-              da competência, na tela do custeio ou da ordem.
+              Custeio recorrente por boleto: o boleto de cada parcela se anexa na tela da ordem, no
+              Financeiro (quem tem Ordens de pagamento). Na tela do custeio vai só o documento fiscal.
             </p>
           ) : (
             forma && (

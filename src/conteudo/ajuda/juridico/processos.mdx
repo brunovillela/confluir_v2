@@ -54,7 +54,7 @@ salvo com sucesso.".
 
 | Campo | Obrigatório | O que preencher |
 |---|---|---|
-| **Número do processo** | Sim | O número da ação, de preferência no formato do tribunal (0000000-00.0000.0.00.0000). O sistema não confere o formato |
+| **Número do processo** | Sim | O número da ação, de preferência no formato do tribunal (0000000-00.0000.0.00.0000). O sistema não confere o formato, mas recusa um número já cadastrado em outro processo |
 | **Data de abertura** | Não | Data em que a ação começou |
 | **Área do direito** | Não | Trabalhista, Cível, Previdenciário, Criminal, Administrativo, Tributário ou Outro. Sem escolha, fica **Não informada** |
 | **Status** | Não | Ver a tabela de status abaixo. Sem escolha, fica **Não informado** |
@@ -157,8 +157,11 @@ não vai no arquivo. A exportação fica registrada na
 - **"Um filiado não aparece ligado ao processo."** Adicione-o em **Filiados
   envolvidos**, no lápis de **Editar processo**. Digitar o nome não basta:
   clique na sugestão.
-- **"Cadastrei o mesmo processo duas vezes."** O sistema não barra números
-  repetidos. Peça a exclusão do cadastro sobrando a quem administra o sistema.
+- **"Já existe um processo com o número …"** Outro processo já tem esse
+  número, escrito igual. Abra-o pela lista em vez de cadastrar outro. Números
+  escritos de outro jeito (com ou sem pontos) não são reconhecidos como iguais;
+  se mesmo assim houver dois cadastros, peça a exclusão do que sobrou a quem
+  administra o sistema.
 
 <VejaTambem
   links={[

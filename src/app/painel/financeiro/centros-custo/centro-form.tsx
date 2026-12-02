@@ -25,14 +25,20 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
+const SELECT =
+  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+
 export function CentroCustoForm({
   centro,
   tipos,
+  departamentos,
   podeEditar = true,
 }: {
   centro?: CentroCusto
   /** Tipos já usados (datalist). */
   tipos: string[]
+  /** Departamentos do tenant: o centro só aparece nos contratos e compras do seu. */
+  departamentos: { id: string; nome: string }[]
   podeEditar?: boolean
 }) {
   const [estado, formAction, pendente] = useActionState(
@@ -110,6 +116,30 @@ export function CentroCustoForm({
                   <option key={t} value={t} />
                 ))}
               </datalist>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="departamento_id">Departamento</Label>
+              <select
+                id="departamento_id"
+                name="departamento_id"
+                defaultValue={centro?.departamento_id ?? ""}
+                className={SELECT}
+              >
+                <option value="">Sem departamento</option>
+                {/* Departamento legado (fora da lista) não se perde ao salvar. */}
+                {centro?.departamento_id &&
+                  !departamentos.some((d) => d.id === centro.departamento_id) && (
+                    <option value={centro.departamento_id}>(departamento atual)</option>
+                  )}
+                {departamentos.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.nome}
+                  </option>
+                ))}
+              </select>
+              <p className="text-muted-foreground text-xs">
+                Contratos, ajudas e compras só oferecem os centros do departamento escolhido.
+              </p>
             </div>
             <label className="text-muted-foreground flex items-center gap-2 self-end pb-2 text-sm">
               <Checkbox

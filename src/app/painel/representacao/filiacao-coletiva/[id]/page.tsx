@@ -109,8 +109,9 @@ export default async function ProcessoColetivoPage({
             {processo.revertido_em
               ? formatarData(processo.revertido_em.slice(0, 10))
               : "—"}{" "}
-            — as filiações criadas foram excluídas e as demais voltaram à
-            condição anterior.
+            — as filiações criadas pelo processo ficaram como
+            &quot;Excluído(a) do quadro associativo&quot; (o cadastro continua
+            guardado) e as demais voltaram à condição anterior.
           </AlertDescription>
         </Alert>
       )}

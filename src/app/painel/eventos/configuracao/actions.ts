@@ -120,7 +120,7 @@ export async function removerCampoAction(
   revalidatePath(`/painel/eventos/${eventoId}/campos`)
   return {
     ok: res.desativado
-      ? "Campo desativado — ele some do formulário, mas as respostas já dadas continuam na ficha de quem se inscreveu."
+      ? "Campo desativado — ele some do formulário, mas as respostas já dadas continuam guardadas e saem no Excel da relação de confirmados."
       : "Campo removido.",
   }
 }

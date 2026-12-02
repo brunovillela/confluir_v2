@@ -22,7 +22,11 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
-import { buscarServico, cuponsParaVincular } from "@/lib/db/hospedagem"
+import {
+  buscarServico,
+  cuponsParaVincular,
+  urlArquivoHospedagem,
+} from "@/lib/db/hospedagem"
 import { formatarCpf } from "@/lib/cpf"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
@@ -58,10 +62,12 @@ export default async function ServicoPage({
 
   // Mesma regra da área do hotel: quem já está no quarto decide se ele pode
   // ser dividido, e com quem.
-  const vincular =
+  const [vincular, urlRelatorio] = await Promise.all([
     podeEditar && servico.finalizado !== true && servico.hotel_id
-      ? await cuponsParaVincular(servico.id, servico.hotel_id, cupons)
-      : { pode: false, motivo: null, cupons: [] }
+      ? cuponsParaVincular(servico.id, servico.hotel_id, cupons)
+      : Promise.resolve({ pode: false, motivo: null, cupons: [] }),
+    urlArquivoHospedagem(servico.relatorio),
+  ])
 
   const finalizado = servico.finalizado === true
 
@@ -175,6 +181,32 @@ export default async function ServicoPage({
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Relatório do hotel</CardTitle>
+          <CardDescription>
+            O relatório (extrato assinado) que o hotel envia pela área dele ao
+            encerrar a estadia.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {urlRelatorio ? (
+            <a
+              href={urlRelatorio}
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary text-sm font-medium hover:underline"
+            >
+              Abrir relatório enviado
+            </a>
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              O hotel ainda não enviou o relatório desta reserva.
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

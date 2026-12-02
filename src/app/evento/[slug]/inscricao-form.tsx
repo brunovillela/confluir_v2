@@ -91,6 +91,8 @@ export function InscricaoForm({
   const [telefone, setTelefone] = useState("")
 
   const bloqueado = !aceite || (fotoObrigatoria && !aceiteFoto)
+  const semTermoInscricao = !termoInscricao
+  const semTermo = semTermoInscricao || (fotoObrigatoria && !termoFoto)
 
   return (
     <form action={formAction} {...envio} className="grid gap-5">
@@ -213,6 +215,19 @@ export function InscricaoForm({
             </span>
           </span>
         </label>
+      )}
+
+      {/* Sem o termo publicado não há aceite a marcar, e o servidor recusa a
+          inscrição sem aceite: o botão fica desligado — a tela diz por quê. */}
+      {semTermo && (
+        <Alert variant="warning">
+          <TriangleAlert />
+          <AlertDescription>
+            A inscrição ainda não pode ser concluída: falta a entidade publicar o
+            termo de {semTermoInscricao ? "tratamento de dados" : "uso da foto"}{" "}
+            que você precisa aceitar. Avise a organização do evento.
+          </AlertDescription>
+        </Alert>
       )}
 
       <div>

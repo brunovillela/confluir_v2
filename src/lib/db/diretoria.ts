@@ -431,6 +431,31 @@ export async function atualizarMandato(
 
 // ── Integrantes ─────────────────────────────────────────────────────────────
 
+/**
+ * O vínculo integrante → usuário é resolvido pelo CPF ao salvar o integrante.
+ * Conta criada depois ficava solta até alguém salvar o integrante de novo:
+ * quem cadastra a pessoa ou concede o acesso chama isto. Só preenche
+ * integrante ainda sem conta; best-effort.
+ */
+export async function ligarIntegrantesAoUsuario(usuarioId: string): Promise<void> {
+  try {
+    const admin = await createAdminClient()
+    const { data: u } = await admin.from("usuarios").select("cpf").eq("id", usuarioId).maybeSingle()
+    const cpf = cpfConfiavel(texto(u?.cpf))
+    if (!cpf) return
+    const preferido = await usuarioPreferidoPorCpf(cpf)
+    if (!preferido) return
+    await admin
+      .from("diretoria_integrantes")
+      .update({ usuario_id: preferido, updated_at: new Date().toISOString() })
+      .eq("emp_proprietaria_id", await tenantAtual())
+      .eq("cpf", cpf)
+      .is("usuario_id", null)
+  } catch (e) {
+    console.error("Falha ao ligar integrantes da diretoria ao usuário:", e)
+  }
+}
+
 export type DadosIntegrante = {
   nome: string
   cargo: string | null
@@ -555,6 +580,17 @@ export async function atualizarIntegrante(
 
 export async function removerIntegrante(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
+  // O custeio guarda o integrante beneficiário sem ON DELETE: o banco barra a
+  // remoção com um erro genérico. Confere antes para explicar o motivo.
+  const { count: custeios } = await admin
+    .from("institucional_custeios")
+    .select("id", { count: "exact", head: true })
+    .eq("diretoria_integrante_id", id)
+  if (custeios) {
+    return {
+      erro: `Este integrante é beneficiário de ${custeios === 1 ? "um custeio institucional" : `${custeios} custeios institucionais`} e não pode ser removido: o histórico do custeio depende dele. Para tirá-lo da diretoria, edite a situação para Excluído.`,
+    }
+  }
   const { error } = await admin
     .from("diretoria_integrantes")
     .delete()

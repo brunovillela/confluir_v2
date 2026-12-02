@@ -174,7 +174,7 @@ export default async function AjudaPage({
         <Alert className="border-success/40 text-success-fg">
           <AlertDescription>
             {Number(brutos.geradas) > 0
-              ? `${brutos.geradas} ordem(ns) gerada(s) — Em autorização.`
+              ? `${brutos.geradas} ordem(ns) gerada(s). A situação de cada uma (Em autorização ou A pagar) está na lista de ordens abaixo.`
               : "Nenhuma ordem nova gerada."}
             {Number(brutos.puladas) > 0 &&
               ` ${brutos.puladas} vencimento(s) já tinham ordem e foram pulados.`}

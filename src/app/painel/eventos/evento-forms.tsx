@@ -235,7 +235,7 @@ export function EventoForm({
             onChange={(e) => setCota(e.target.value)}
           />
           <p className="text-muted-foreground text-xs">
-            Reserva que o link público nao pode ocupar. Use quando a diretoria
+            Reserva que o link público não pode ocupar. Use quando a diretoria
             ainda vai lançar convidados e o auditório corre risco de esgotar
             antes disso.
           </p>

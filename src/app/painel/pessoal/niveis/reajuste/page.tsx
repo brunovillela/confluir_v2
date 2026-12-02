@@ -70,8 +70,8 @@ export default async function ReajustePage({
         <p className="text-muted-foreground mt-1 text-xs">
           Aplica o percentual negociado em acordo coletivo de forma linear aos{" "}
           {comSalario.length} degraus da tabela vigente
-          {vigente ? ` (${rotuloTabelaSalarial(vigente)})` : ""}, em todos os cargos:
-          ajustando a própria tabela ou gerando uma nova.
+          {vigente ? ` (${rotuloTabelaSalarial(vigente)})` : ""}, em todos os cargos,
+          gerando uma nova tabela.
         </p>
       </div>
 

@@ -2,7 +2,7 @@ import "server-only"
 
 import { esquemaAusente } from "@/lib/db/comum"
 import { buscarSolicitacaoDiaria, type SolicitacaoDiaria } from "@/lib/db/diarias"
-import { adicionarDespesaDiaria, removerDespesaDiaria } from "@/lib/db/diarias-despesas"
+import { adicionarDespesaDiaria, conferirComprovanteExigido, removerDespesaDiaria } from "@/lib/db/diarias-despesas"
 import { garantirRemessaAberta, recalcularRemessa } from "@/lib/db/diarias-remessas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -93,6 +93,10 @@ export async function lancarDespesaPosterior(dados: {
       erro: `O prazo para lançar despesa depois da viagem é de ${PRAZO_DIAS} dias após o fim da diária${limite ? ` — terminou em ${limite.split("-").reverse().join("/")}` : ""}.`,
     }
   }
+
+  // Antes de abrir o complemento: recusar depois deixaria um vazio na remessa.
+  const exigido = await conferirComprovanteExigido(dados.tipoId, dados.arquivo)
+  if (exigido.erro) return exigido
 
   let complemento = await complementoAberto(origem.id)
   if (!complemento) {

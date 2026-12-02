@@ -1026,7 +1026,9 @@ export async function paisDaTarefa(id: string): Promise<{ demandaId: string | nu
 }
 
 /** Tarefas abertas de que a pessoa é a responsável, e quantas estão atrasadas (Meu perfil). */
-export async function resumoMinhasTarefas(usuarioId: string): Promise<{ abertas: number; atrasadas: number }> {
+export async function resumoMinhasTarefas(
+  usuarioId: string
+): Promise<{ abertas: number; atrasadas: number; seguidos: number }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const base = () =>
@@ -1036,8 +1038,15 @@ export async function resumoMinhasTarefas(usuarioId: string): Promise<{ abertas:
       .eq("emp_proprietaria_id", emp)
       .eq("demandado_id", usuarioId)
       .not("concluido", "is", true)
-  const [abertas, atrasadas] = await Promise.all([base(), base().lt("data_prazo_entrega", hojeISO())])
-  return { abertas: abertas.count ?? 0, atrasadas: atrasadas.count ?? 0 }
+  // Quem só segue tarefas ou demandas também precisa do caminho até
+  // "O que você segue", na mesma tela.
+  const seguidos = admin
+    .from("demandas_seguidores")
+    .select("id", { count: "exact", head: true })
+    .eq("emp_proprietaria_id", emp)
+    .eq("usuario_id", usuarioId)
+  const [abertas, atrasadas, seg] = await Promise.all([base(), base().lt("data_prazo_entrega", hojeISO()), seguidos])
+  return { abertas: abertas.count ?? 0, atrasadas: atrasadas.count ?? 0, seguidos: seg.count ?? 0 }
 }
 
 /** O responsável (demandado) da tarefa: ele pode concluir a própria tarefa sem a permissão de Tarefas. */

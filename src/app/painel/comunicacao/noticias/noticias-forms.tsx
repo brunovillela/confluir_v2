@@ -56,6 +56,12 @@ function CamposNoticia({
           type="file"
           accept="image/*"
         />
+        {noticia?.imagem && (
+          <label className="text-muted-foreground flex items-center gap-2 text-sm">
+            <input type="checkbox" name="remover_imagem" className="size-4" />
+            Remover a imagem atual
+          </label>
+        )}
       </div>
     </>
   )

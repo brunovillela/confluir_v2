@@ -744,6 +744,21 @@ export async function removerAvisosDoLink(link: string): Promise<void> {
   }
 }
 
+/** Reescreve o texto dos avisos que levam a `link` (ex.: manchete editada). */
+export async function atualizarTextoDosAvisosDoLink(link: string, novoTexto: string): Promise<void> {
+  try {
+    const admin = await createAdminClient()
+    const { error } = await admin
+      .from("portal_avisos")
+      .update({ texto: novoTexto })
+      .eq("emp_proprietaria_id", await tenantAtual())
+      .eq("link", link)
+    if (error && !tabelaAusente(error)) console.error("avisos do portal (texto):", error.message)
+  } catch (e) {
+    console.error("avisos do portal (texto):", e)
+  }
+}
+
 // ── Preferências ─────────────────────────────────────────────────────────────
 
 export async function preferenciasDoFiliado(

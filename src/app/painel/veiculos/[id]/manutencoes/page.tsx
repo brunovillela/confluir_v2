@@ -105,6 +105,7 @@ export default async function ManutencoesVeiculoPage({
           veiculoId={veiculo.id}
           planos={preventivas.linhas}
           podeRegistrar={podeManutencao}
+          podeProgramar={gestor}
         />
       )}
 

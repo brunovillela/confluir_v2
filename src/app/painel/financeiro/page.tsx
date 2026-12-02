@@ -131,6 +131,12 @@ export default async function FinanceiroPage() {
       href: "/painel/financeiro/estornos",
       icone: Undo2,
     },
+    veOrdens && {
+      titulo: "Cobranças de multas",
+      descricao: "Baixa das cobranças de infrações aos condutores",
+      href: "/painel/financeiro/multas",
+      icone: Receipt,
+    },
     configuraAuditoria && {
       titulo: "Auditoria das ordens",
       descricao: "Regras que o sistema confere antes de criar cada ordem",

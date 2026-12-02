@@ -1,5 +1,6 @@
 import "server-only"
-import { esquemaAusente, texto } from "@/lib/db/comum"
+import { esquemaAusente, lerEmLotesPorIds, texto } from "@/lib/db/comum"
+import { resolverPermissoesComPerfis } from "@/lib/permissoes-resolver"
 import { tenantAtual } from "@/lib/tenant"
 
 import { linkCriarSenha } from "@/lib/auth-email-constantes"
@@ -15,6 +16,7 @@ import {
 } from "@/lib/permissoes-catalogo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { cadastrosPorCpf, cadastrosPorNome } from "@/lib/db/usuarios-duplicados"
+import { ligarIntegrantesAoUsuario } from "@/lib/db/diretoria"
 import { origemAtual } from "@/lib/tenant-url"
 import { VINCULOS_INSTITUICAO } from "@/lib/vinculos-instituicao"
 import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
@@ -60,18 +62,41 @@ export async function listarAcessos(): Promise<AcessoLinha[]> {
   const ocupantes = await ocupantesAtuais(
     usuarioIds.filter((id) => usuarios.get(id)?.contaFuncao)
   )
+  // Permissões EFETIVAS (ajustes finos + perfis), como no login: a contagem,
+  // o selo admin e o sinal de 2FA contavam só os ajustes finos.
+  const vinculosPorUsuario = new Map<string, unknown[]>()
+  const emp = await tenantAtual()
+  try {
+    const vinculos = await lerEmLotesPorIds<Record<string, unknown>>(usuarioIds, (fatia, de, ate) =>
+      admin
+        .from("usuario_perfis")
+        .select("usuario_id, perfis(ativo, concede_tudo, alcada_aprovacao, perfil_permissoes(chave))")
+        .eq("emp_proprietaria_id", emp)
+        .in("usuario_id", fatia)
+        .order("usuario_id")
+        .range(de, ate)
+    )
+    for (const v of vinculos) {
+      const id = String(v.usuario_id)
+      vinculosPorUsuario.set(id, [...(vinculosPorUsuario.get(id) ?? []), v])
+    }
+  } catch (e) {
+    // Sem perfis (esquema ausente) ou erro: conta só os ajustes finos.
+    if (!esquemaAusente(e as { code?: string })) console.error("listarAcessos (perfis):", e)
+  }
 
   return linhas
     .map((p) => {
       const u = usuarios.get(p.usuario_id as string)
+      const efetiva = resolverPermissoesComPerfis(vinculosPorUsuario.get(String(p.usuario_id)) ?? [], p)
       return {
         id: p.id as string,
         usuarioId: texto(p.usuario_id),
         nome: u?.nome ?? null,
         email: u?.email ?? null,
         temLogin: u?.temLogin ?? false,
-        totalPermissoes: CHAVES_PERMISSAO.filter((c) => p[c] === true).length,
-        ehAdmin: p.permissoes === true || p.configuracoes === true || p.gestao_sistema === true,
+        totalPermissoes: CHAVES_PERMISSAO.filter((c) => efetiva[c] === true).length,
+        ehAdmin: efetiva.permissoes === true || efetiva.configuracoes === true || efetiva.gestao_sistema === true,
         contaFuncao: u?.contaFuncao ?? false,
         ocupanteAtual: ocupantes.get(p.usuario_id as string) ?? null,
       }
@@ -375,6 +400,7 @@ export async function cadastrarPessoa(dados: {
     .select("id")
     .single()
   if (error || !data) return { erro: `Não foi possível cadastrar: ${mensagemErro(error)}` }
+  await ligarIntegrantesAoUsuario(String(data.id))
   return { usuarioId: String(data.id) }
 }
 
@@ -399,6 +425,8 @@ export async function concederAcesso(
     .eq("id", usuarioId)
     .eq("inativo", true)
     .neq("deletado", true)
+  // Integrante da diretoria cadastrado antes da conta passa a apontar para ela.
+  await ligarIntegrantesAoUsuario(usuarioId)
   if (existente) return { id: existente.id as string, jaExistia: true }
 
   const { data, error } = await admin

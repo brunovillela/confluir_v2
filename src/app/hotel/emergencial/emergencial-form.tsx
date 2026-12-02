@@ -39,6 +39,8 @@ export function CupomEmergencialForm({ hoje, preview }: { hoje: string; preview:
     {}
   )
   const [cpf, setCpf] = useState("")
+  // A saída é depois de hoje (o servidor recusa o mesmo dia): mínimo = amanhã.
+  const amanha = new Date(Date.parse(`${hoje}T12:00:00Z`) + 86400000).toISOString().slice(0, 10)
 
   if (registro.ok) {
     return (
@@ -99,7 +101,7 @@ export function CupomEmergencialForm({ hoje, preview }: { hoje: string; preview:
           {busca.filiado.garantida ? (
             <div className="grid gap-1.5 sm:max-w-xs">
               <Label htmlFor="check_out">Data de saída *</Label>
-              <Input id="check_out" name="check_out" type="date" min={hoje} required />
+              <Input id="check_out" name="check_out" type="date" min={amanha} required />
               <p className="text-muted-foreground text-xs">Entrada hoje; o quarto é definido na hora.</p>
             </div>
           ) : (

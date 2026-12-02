@@ -162,7 +162,7 @@ export default async function CarteirinhaPage({
                     />
                     <p className="text-muted-foreground text-xs">
                       <ShieldCheck className="text-success-fg mb-1 size-4" />
-                      Quem ler o QR vê nome, matrícula e a condição atual da filiação. Nada mais.
+                      Quem ler o QR vê nome, matrícula, a condição atual e, se ativa, desde quando é filiado(a). Nada mais.
                     </p>
                   </div>
                   <ApresentarCarteirinha

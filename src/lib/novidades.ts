@@ -64,6 +64,27 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-02",
+    titulo: "Correções em vários módulos",
+    itens: [
+      { modulo: "Representação Sindical", texto: "Votações: a rodada não pode mais ter o período encurtado deixando assembleias já cadastradas de fora. Filiação coletiva: a faixa da reversão diz em que condição as pessoas ficaram." },
+      { modulo: "Eventos", texto: "Confirmar à mão respeita as vagas; evento encerrado e adiado explicam por que as inscrições estão fechadas; e, sem o termo de inscrição cadastrado, a página diz por que o botão está desligado." },
+      { modulo: "Filiados", texto: "A troca de condição em massa pela remessa deixa nota no prontuário de cada um e não muda mais as datas de ativação já registradas; e a caixa \"Aceita receber mensagens\", que não fazia nada, saiu — a mala direta se decide em Consentimentos." },
+      { modulo: "Meu perfil", texto: "O cartão Minhas tarefas aparece também para quem só segue tarefas, e o E-mail principal avisa que não muda o e-mail de entrada." },
+      { modulo: "Financeiro", texto: "Centros de custo: o departamento pode ser editado. O painel ganhou o cartão Cobranças de multas." },
+      { modulo: "Aquisição", texto: "Contratos: não dá mais para excluir contrato (nem ajuda) com ordem em aberto." },
+      { modulo: "Jurídico", texto: "Homologação e despesa não duplicam mais quando o envio do arquivo falha; número de processo repetido é recusado." },
+      { modulo: "Pessoal", texto: "O tipo de despesa marcado \"Exige comprovante\" passa a exigir o arquivo; não dá para criar duas remessas de ponto do mesmo mês." },
+      { modulo: "Institucional", texto: "Diretoria: o integrante licenciado ou excluído sai do formulário de diária; a conta criada pela Gestão se liga ao integrante pelo CPF; e a lixeira explica quando o integrante tem custeio." },
+      { modulo: "Comunicação", texto: "Notícias: dá para tirar só a imagem, e mudar a manchete atualiza o aviso do sino." },
+      { modulo: "Gestão", texto: "Usuários: a coluna Permissões, o selo de administrador e o alerta de duas etapas passam a contar o que vem dos perfis de acesso." },
+      { modulo: "Veículos", texto: "A busca de abastecimentos acha pela placa; a recepção informa o motivo ao cancelar; e \"Solicitar veículo\" e \"Programar preventiva\" levam a telas que a pessoa pode abrir." },
+      { modulo: "Cessão de espaços", texto: "Gerar de novo some quando o termo já está assinado pelas duas partes." },
+      { modulo: "Patrimônio", texto: "Item emprestado (em cautela) não pode ser inativado antes da devolução." },
+      { modulo: "Hospedagem", texto: "Reserva já faturada não muda mais; cancelar um cupom reservado tira o cupom da reserva; e a página da reserva mostra o relatório enviado pelo hotel." },
+    ],
+  },
+  {
     id: "2026-12-01",
     titulo: "Ofícios: enviar para assinatura depois de salvar",
     itens: [

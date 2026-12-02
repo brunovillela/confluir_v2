@@ -840,7 +840,7 @@ function MotivoFechada({ e }: { e: EventoDoFiliado }) {
       <>
         Adiado para{" "}
         <time dateTime={ev.adiado_para}>{formatarDataHora(ev.adiado_para)}</time>. As
-        inscrições reabrem para a nova data.
+        inscrições ficam fechadas até a organização confirmar a nova data.
       </>
     )
   }

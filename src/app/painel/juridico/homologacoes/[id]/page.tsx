@@ -23,7 +23,7 @@ export default async function HomologacaoPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ salvo?: string }>
+  searchParams: Promise<{ salvo?: string; parecer?: string }>
 }) {
   await requirePermissao("juridico_geral", [
     "juridico_gestao",
@@ -31,7 +31,7 @@ export default async function HomologacaoPage({
   ])
 
   const { id } = await params
-  const { salvo } = await searchParams
+  const { salvo, parecer } = await searchParams
 
   const [h, fontes] = await Promise.all([
     obterHomologacao(id),
@@ -70,6 +70,14 @@ export default async function HomologacaoPage({
       {salvo && (
         <Alert variant="success">
           <AlertDescription>Homologação salva com sucesso.</AlertDescription>
+        </Alert>
+      )}
+      {parecer === "falhou" && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            A homologação foi salva, mas o parecer não subiu. Anexe o PDF de novo na
+            edição abaixo — não cadastre a homologação outra vez.
+          </AlertDescription>
         </Alert>
       )}
 

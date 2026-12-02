@@ -93,6 +93,28 @@ export const somaDespesas = (despesas: DespesaDiaria[]): number =>
   Math.round(despesas.reduce((s, d) => s + d.valor, 0) * 100) / 100
 
 /**
+ * "Exige comprovante" do tipo de despesa: sem arquivo, recusa. Exportada para
+ * a despesa depois da viagem conferir antes de abrir o complemento.
+ */
+export async function conferirComprovanteExigido(
+  tipoId: string | null,
+  arquivo?: File | null
+): Promise<{ erro?: string }> {
+  if (!tipoId || (arquivo && arquivo.size > 0)) return {}
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("pessoal_diarias_despesa_tipos")
+    .select("nome, exige_comprovante")
+    .eq("id", tipoId)
+    .maybeSingle()
+  // Mesmo padrão de diarias-config: só `false` explícito dispensa.
+  if (data && data.exige_comprovante !== false) {
+    return { erro: `Despesa de ${String(data.nome ?? "este tipo")} exige comprovante. Anexe o arquivo.` }
+  }
+  return {}
+}
+
+/**
  * Anexa uma despesa à solicitação. Só enquanto ela aguarda avaliação — depois
  * de aprovada a ordem de pagamento já saiu com o rateio fechado.
  */
@@ -108,6 +130,8 @@ export async function adicionarDespesaDiaria(dados: {
   if (!Number.isFinite(dados.valor) || dados.valor <= 0) {
     return { erro: "Informe o valor da despesa." }
   }
+  const exigido = await conferirComprovanteExigido(dados.tipoId, dados.arquivo)
+  if (exigido.erro) return exigido
   const admin = await createAdminClient()
   const { data: solicitacao, error: erroBusca } = await admin
     .from("pessoal_diarias_solicitacoes")

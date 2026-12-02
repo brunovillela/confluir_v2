@@ -459,20 +459,27 @@ export type EntidadeApoiadaLinha = {
   cnpj_cpf: string | null
   pessoa_juridica: boolean
   bloqueado: boolean
+  inativa: boolean
 }
 
+/**
+ * Entidades apoiadas do tenant. As inativas ficam de fora (somem das buscas da
+ * ajuda), salvo com `incluirInativas` — a lista de Entidades apoiadas as mostra
+ * para que se chegue ao botão Reativar.
+ */
 export async function listarEntidadesApoiadas(
-  busca = ""
+  busca = "",
+  opcoes: { incluirInativas?: boolean } = {}
 ): Promise<EntidadeApoiadaLinha[]> {
   const admin = await createAdminClient()
-  const q = admin
+  const base = admin
     .from("empresa")
     .select(
       "id, nome_fantasia, nome_razao, cnpj_cpf, pessoa_juridica, fornecedor_bloqueado, bloqueado, inativa"
     )
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("entidade_apoiada", true)
-    .not("inativa", "is", true)
+  const q = opcoes.incluirInativas ? base : base.not("inativa", "is", true)
   // A busca é feita em memória, sem acento e por palavras (casaBusca): a
   // lista de entidades é pequena, e o ilike cru não achava nome com acento
   // diferente ou com espaço repetido.
@@ -505,6 +512,7 @@ export async function listarEntidadesApoiadas(
     cnpj_cpf: (e.cnpj_cpf as string | null) ?? null,
     pessoa_juridica: e.pessoa_juridica === true,
     bloqueado: e.fornecedor_bloqueado === true || e.bloqueado === true,
+    inativa: e.inativa === true,
   }))
 }
 

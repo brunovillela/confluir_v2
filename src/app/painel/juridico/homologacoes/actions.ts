@@ -100,11 +100,13 @@ export async function criarHomologacaoAction(
   const criada = await criarHomologacao(dados!, sessao.usuario.id)
   if (criada.erro) return { erro: criada.erro }
 
+  // A homologação já foi gravada: se o parecer não subiu, vai para a página
+  // dela (com o aviso) em vez de voltar ao formulário — reenviar duplicaria.
   const up = await subirParecer(formData, criada.id!)
-  if (up.erro) return { erro: up.erro }
-
   revalidar(criada.id)
-  redirect(`/painel/juridico/homologacoes/${criada.id}?salvo=1`)
+  redirect(
+    `/painel/juridico/homologacoes/${criada.id}?${up.erro ? "parecer=falhou" : "salvo=1"}`
+  )
 }
 
 export async function atualizarHomologacaoAction(

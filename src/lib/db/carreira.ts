@@ -16,8 +16,9 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  * - `pessoal_anuenio_base` (31): degraus do anuênio — `nivel` (anos de
  *   casa, 0–30) e `aliquota` (fração do salário básico, ex.: 0.046).
  * - `pessoal_anuenio` (493): lançamentos por funcionário; `nivel_atual_id`
- *   e `proximo_nivel_id` apontam para a base; o avanço é automático no
- *   aniversário de emprego (`proximo_nivel_data` = data atual + 1 ano).
+ *   e `proximo_nivel_id` apontam para a base; o próximo nível é só uma
+ *   previsão (`proximo_nivel_data` = data atual + 1 ano): nada avança o
+ *   degrau sozinho, o avanço exige um novo lançamento.
  * - `pessoal_nivel_salarial_base` (178): tabela salarial do ACT — cargo
  *   (`pessoal_cargo`, 5) × nível vertical (ex.: "428") × horizontal (A/B)
  *   × carreira (Júnior/Pleno/Sênior) → `salario_base`; `ordem` ordena.

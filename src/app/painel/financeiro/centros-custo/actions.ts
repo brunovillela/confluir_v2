@@ -20,12 +20,15 @@ function lerCampos(formData: FormData):
       usavel: boolean
       indicacoes: string | null
       contraindicacoes: string | null
+      departamento_id: string | null
     }
   | { erro: string } {
   const nome = String(formData.get("nome_da_conta") ?? "").trim()
   if (!nome) return { erro: "O nome da conta é obrigatório." }
   const texto = (campo: string) =>
     String(formData.get(campo) ?? "").trim() || null
+  const departamentoId = texto("departamento_id")
+  if (departamentoId && !UUID.test(departamentoId)) return { erro: "Departamento inválido." }
   return {
     nome_da_conta: nome,
     acesso: texto("acesso"),
@@ -34,6 +37,7 @@ function lerCampos(formData: FormData):
     usavel: formData.get("usavel") === "on",
     indicacoes: texto("indicacoes"),
     contraindicacoes: texto("contraindicacoes"),
+    departamento_id: departamentoId,
   }
 }
 

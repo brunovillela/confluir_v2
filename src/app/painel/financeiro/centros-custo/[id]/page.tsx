@@ -21,6 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
+import { listarDepartamentos } from "@/lib/db/compras"
 import {
   buscarCentroCusto,
   listarCentrosCusto,
@@ -57,11 +58,12 @@ export default async function CentroCustoPage({
   const { salvo } = sp
   const editando = sp.editar === "1" && podeEditar
   const pagina = Math.max(1, Number(sp.pagina) || 1)
-  const [centro, uso, todas, ordens] = await Promise.all([
+  const [centro, uso, todas, ordens, departamentos] = await Promise.all([
     buscarCentroCusto(id),
     usoCentroCusto(id),
     listarCentrosCusto(),
     ordensDoCentroCusto(id, pagina),
+    listarDepartamentos(),
   ])
   if (!centro) notFound()
 
@@ -93,7 +95,7 @@ export default async function CentroCustoPage({
       )}
 
       {editando ? (
-        <CentroCustoForm centro={centro} tipos={tipos} podeEditar={podeEditar} />
+        <CentroCustoForm centro={centro} tipos={tipos} departamentos={departamentos} podeEditar={podeEditar} />
       ) : (
         <Card>
           <CardHeader>
@@ -132,6 +134,12 @@ export default async function CentroCustoPage({
                   Tipo da conta
                 </dt>
                 <dd>{centro.tipo_da_conta ?? "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground text-xs">Departamento</dt>
+                <dd>
+                  {departamentos.find((dep) => dep.id === centro.departamento_id)?.nome ?? "—"}
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground text-xs">Conta usável</dt>

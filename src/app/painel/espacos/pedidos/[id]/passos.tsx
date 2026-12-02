@@ -533,7 +533,13 @@ export function Termo({
   podeGerir,
 }: {
   id: string
-  termo: { texto: string | null; codigo: string | null; geradoEm: string | null }
+  termo: {
+    texto: string | null
+    codigo: string | null
+    geradoEm: string | null
+    /** Assinado pelas duas partes: não se gera de novo. */
+    assinadoEm?: string | null
+  }
   exigido: boolean
   podeGerir: boolean
 }) {
@@ -569,7 +575,7 @@ export function Termo({
                   Baixar PDF
                 </a>
               </Button>
-              {podeGerir && (
+              {podeGerir && !termo.assinadoEm && (
                 <form action={gerar}>
                   <input type="hidden" name="id" value={id} />
                   <Button type="submit" variant="ghost" size="sm" disabled={gerando}>

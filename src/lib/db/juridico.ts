@@ -801,10 +801,48 @@ function camposProcesso(dados: DadosProcesso) {
   }
 }
 
+/**
+ * Outro processo do tenant já tem este número? Devolve a mensagem de erro, ou
+ * null quando está livre (ou sem número). Compara o texto exato, sem espaços
+ * nas pontas.
+ */
+async function numeroProcessoRepetido(
+  numero: string | null,
+  excetoId?: string
+): Promise<string | null> {
+  const n = numero?.trim()
+  if (!n) return null
+  const admin = await createAdminClient()
+  if (excetoId) {
+    // Na edição, só confere se o número mudou: repetição antiga (do sistema
+    // anterior) não trava a edição do resto do processo.
+    const { data: atual } = await admin
+      .from("juridico_processos")
+      .select("numero_processo")
+      .eq("id", excetoId)
+      .maybeSingle()
+    if ((atual?.numero_processo ?? "").trim() === n) return null
+  }
+  let q = admin
+    .from("juridico_processos")
+    .select("id")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("numero_processo", n)
+    .limit(1)
+  if (excetoId) q = q.neq("id", excetoId)
+  const { data, error } = await q
+  if (error) return esquemaAusente(error) ? AVISO_SQL_PROCESSOS : mensagemErro(error)
+  return (data ?? []).length > 0
+    ? `Já existe um processo com o número ${n}. Abra-o pela lista em vez de cadastrar outro.`
+    : null
+}
+
 export async function criarProcesso(
   dados: DadosProcesso,
   registradoPorId: string
 ): Promise<{ id?: string; erro?: string }> {
+  const repetido = await numeroProcessoRepetido(dados.numero_processo)
+  if (repetido) return { erro: repetido }
   const admin = await createAdminClient()
   const { data, error } = await admin
     .from("juridico_processos")
@@ -827,6 +865,8 @@ export async function atualizarProcesso(
   id: string,
   dados: DadosProcesso
 ): Promise<{ erro?: string }> {
+  const repetido = await numeroProcessoRepetido(dados.numero_processo, id)
+  if (repetido) return { erro: repetido }
   const admin = await createAdminClient()
   // Escopo por tenant + confirma que a linha é deste tenant ANTES de mexer na
   // junção (juridico_processos_filiados é escopada pelo processo, não por emp).
@@ -1081,14 +1121,29 @@ export type DadosReembolso = {
   data_despesa: string | null
 }
 
+/**
+ * Registra a despesa JÁ com o comprovante: o arquivo sobe primeiro (numa pasta
+ * com o id gerado aqui) e só então a linha é gravada e quem aprova é avisado.
+ * Se o arquivo não sobe, nada fica gravado e o reenvio não duplica.
+ */
 export async function criarReembolso(
   dados: DadosReembolso,
-  solicitanteId: string
+  solicitanteId: string,
+  comprovante: File
 ): Promise<{ id?: string; erro?: string }> {
   const admin = await createAdminClient()
+  const id = crypto.randomUUID()
+  const caminho = caminhoComprovanteReembolso(id, comprovante)
+  const { error: erroUpload } = await admin.storage
+    .from("juridico")
+    .upload(caminho, comprovante, { contentType: comprovante.type, upsert: false })
+  if (erroUpload) return { erro: `Falha no upload: ${mensagemErro(erroUpload)}` }
+
   const { data, error } = await admin
     .from("juridico_reembolsos")
     .insert({
+      id,
+      comprovante_despesa: caminho,
       processo_id: dados.processo_id,
       valor: dados.valor,
       descricao_despesa: dados.descricao_despesa,
@@ -1100,41 +1155,26 @@ export async function criarReembolso(
     .select("id")
     .single()
   if (error) {
+    await admin.storage.from("juridico").remove([caminho])
     return { erro: esquemaAusente(error) ? AVISO_SQL_REEMBOLSOS : mensagemErro(error) }
   }
 
-  // Onda 2 (U2): quem avalia reembolsos de filiados fica sabendo na hora.
+  // Onda 2 (U2): quem avalia reembolsos jurídicos fica sabendo na hora.
   depoisDaResposta(() =>
     // Mesmo público da caixa de entrada: quem aprova reembolsos jurídicos.
     avisarQuemPode("juridico_gestao", ["juridico_geral"], {
       texto: `Pedido de reembolso jurídico${dados.valor !== null ? ` de ${formatarMoeda(dados.valor)}` : ""} aguardando avaliação${dados.descricao_despesa ? `: ${dados.descricao_despesa}` : "."}`.slice(0, 300),
       link: "/painel/juridico/reembolsos",
       evento: "pendencia_filiacao",
-      assunto: "Reembolso de filiado a avaliar",
+      assunto: "Reembolso de despesa jurídica a avaliar",
       exceto: solicitanteId,
     })
   )
   return { id: data.id }
 }
 
-export async function gravarComprovanteReembolso(
-  id: string,
-  arquivo: File
-): Promise<{ erro?: string }> {
-  const admin = await createAdminClient()
-  const caminho = `reembolsos/${id}/${Date.now()}-${arquivo.name.replace(/[^\w.-]/g, "_")}`
-  const { error: erroUpload } = await admin.storage
-    .from("juridico")
-    .upload(caminho, arquivo, { contentType: arquivo.type, upsert: false })
-  if (erroUpload) return { erro: `Falha no upload: ${mensagemErro(erroUpload)}` }
-
-  const { error } = await admin
-    .from("juridico_reembolsos")
-    .update({ comprovante_despesa: caminho, updated_at: new Date().toISOString() })
-    .eq("id", id)
-    .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REEMBOLSOS : mensagemErro(error) }
-  return {}
+function caminhoComprovanteReembolso(id: string, arquivo: File): string {
+  return `reembolsos/${id}/${Date.now()}-${arquivo.name.replace(/[^\w.-]/g, "_")}`
 }
 
 export async function urlComprovanteReembolso(

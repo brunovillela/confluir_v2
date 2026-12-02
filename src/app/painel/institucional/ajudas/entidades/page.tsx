@@ -35,6 +35,7 @@ export default async function EntidadesApoiadasPage({
     pagina?: string
     porPagina?: string
     excluido?: string
+    inativas?: string
   }>
 }) {
   const sessao = await requirePermissao("apoio_institucional", [
@@ -45,7 +46,9 @@ export default async function EntidadesApoiadasPage({
   const brutos = await searchParams
   const busca = (brutos.busca ?? "").trim()
 
-  const entidades = await listarEntidadesApoiadas(busca)
+  const comInativas = brutos.inativas === "1"
+
+  const entidades = await listarEntidadesApoiadas(busca, { incluirInativas: comInativas })
   const paginacao = lerPaginacao(brutos, 30)
   const { linhas, pagina, totalPaginas, total } = paginar(entidades, paginacao)
 
@@ -80,7 +83,7 @@ export default async function EntidadesApoiadasPage({
 
       <form
         action="/painel/institucional/ajudas/entidades"
-        className="flex gap-2"
+        className="flex flex-wrap items-center gap-2"
       >
         <input
           type="search"
@@ -89,6 +92,10 @@ export default async function EntidadesApoiadasPage({
           placeholder="Nome, razão social ou CNPJ/CPF"
           className={INPUT_FILTRO}
         />
+        <label className="text-muted-foreground flex items-center gap-2 text-sm">
+          <input type="checkbox" name="inativas" value="1" defaultChecked={comInativas} />
+          Mostrar inativas
+        </label>
         <Button type="submit" variant="outline" size="sm">
           Buscar
         </Button>
@@ -131,7 +138,9 @@ export default async function EntidadesApoiadasPage({
                       {e.pessoa_juridica ? "Pessoa jurídica" : "Pessoa física"}
                     </TableCell>
                     <TableCell>
-                      {e.bloqueado ? (
+                      {e.inativa ? (
+                        <Badge variant="outline">Inativa</Badge>
+                      ) : e.bloqueado ? (
                         <Badge variant="warning">Bloqueada</Badge>
                       ) : (
                         <Badge variant="success">Ativa</Badge>

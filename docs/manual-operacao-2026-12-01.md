@@ -160,3 +160,55 @@ Os caminhos estão nos relatórios dos redatores (transcrição da sessão de 01
 ### Prints desatualizados
 - `public/ajuda/financeiro/ordem-detalhe.png`: botão antigo "Extrato (PDF)".
 - `public/ajuda/institucional/painel.png`: cartões que saíram do Institucional (o print foi retirado do artigo).
+
+## Defeitos: correções de 01/12 e o que ficou para decidir
+
+Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os detalhes estão no commit. Ficaram de fora, por precisarem de decisão (C) ou de mudança no banco (B). A recomendação vai entre parênteses.
+
+**Corrigidos pelos assistentes e retirados do lote na revisão** (mexem em prova ou em dinheiro)
+- Votação presencial, "Cancelar a cédula aberta" e "Trocar terminal": se o voto é confirmado no mesmo instante, ele é gravado e a presença do eleitor é apagada; e desfazer presença não deixa registro. Precisa de gravação condicionada (só se a cédula ainda é daquele eleitor e ninguém votou) e de evento na ata. Saíram junto o fechamento pendente, a trava do tipo da urna e o aviso dos 50 nomes, que estão nos mesmos arquivos.
+- Cessão de espaço, reenviar o termo depois de uma assinatura e uma recusa: o reenvio apaga a assinatura já feita e a trilha. Precisa guardar a rodada anterior (provável B).
+- Filiados, **Substituir** documento apagar o arquivo antigo: apaga de vez a ficha ou carta assinada, sem confirmação. Opções: pedir confirmação, ou manter o antigo guardado.
+- Hospedagem, ordem cancelada liberar as reservas para nova fatura: se o cancelamento da ordem for desfeito, a mesma reserva é paga duas vezes. Precisa travar a ordem antiga quando a reserva for refaturada.
+
+**Representação e eventos**
+- C — Encerrar apuração com urna física sem contagem concluída: barrar o encerramento e listar as urnas, e tirar a contagem manual da urna digital do apurador (recomendado), ou somar só as concluídas e avisar.
+- C — Travar nome, janela e mesário da urna durante a votação. Recomendado não travar, porque trocar mesário ou estender horário é uso legítimo.
+- C — Campanha de oposição depois do prazo: mostrar "Prazo encerrado" calculado na hora (recomendado), ou fechar sozinha por rotina.
+- C — "Não quero me opor" também sem vídeo. Recomendado manter como está.
+- C — "Registrar envio" à empresa: aceitar Configurar ou Avaliar (recomendado).
+- C — Reverter filiação coletiva depois do prazo: exigir confirmação com a contagem de Ativos afetados e avisar a empresa (recomendado), ou travar.
+- C — Eventos: "Cancelar (a pedido)" pela equipe, sem e-mail de recusa e sem chamar a lista de espera (recomendado).
+
+**Filiados e portal**
+- C — Caixa "avisar o filiado" no Avançar etapa, marcada por padrão (recomendado).
+- C/B — Apontamento editado mostra "editado por X em DD/MM" (recomendado; precisa de coluna).
+- C — Desfazer a baixa de cobrança Pix, com motivo (recomendado).
+- C — Mudar o e-mail de entrada pelo Meu perfil. Recomendado manter separado do e-mail de avisos.
+- C — Ajuda do portal sem login, só "Como entrar" (recomendado).
+
+**Financeiro, compras e jurídico**
+- C — Prestação de caixa com saldo declarado diferente do calculado: exigir observação e gravar a diferença no acerto (recomendado).
+- C — Desfazer a baixa de multa, com motivo, só com Ordens de pagamento (recomendado).
+- C — Lista geral de faturas de cartão (recomendado), ou tirar "Faturas" do caminho.
+- C — "Finalizar ajuda" reaproveitando a finalização do contrato (recomendado).
+- C — Reembolso jurídico com a ordem cancelada: mostrar "Ordem cancelada" e permitir aprovar de novo (recomendado).
+- B — Listas do Jurídico com mais de 1.000 registros: busca e paginação no banco (view ou RPC).
+- Pendente — Viagens, "Nenhum e-mail saiu": o arquivo estava em edição noutra sessão. Texto sugerido: "…ou desligou esse aviso nas preferências".
+
+**Pessoal, institucional e comunicação**
+- C — Registro de ponto novo nascer desmarcado em "Liberado para o funcionário" (recomendado).
+- B — Índice único de remessa de ponto por mês e ano. A tela já confere antes de gravar.
+- B/C — Histórico das horas com origem "contracheque" e "relatório".
+- B — Trigger que liga o integrante da diretoria à conta pelo CPF em qualquer caminho de criação. Hoje cobre Nova pessoa e Conceder acesso.
+- C — Mala direta cancelada: "Duplicar como rascunho" (recomendado).
+- C — Desligar o login ao unificar dois cadastros com conta.
+
+**Veículos, espaços e hospedagem**
+- C — Avaliação da infração vir sem marcação e exigir escolha (recomendado). Hoje vem "Atividade sindical".
+- C — Reserva de veículo listar a frota toda e recusar só o choque de período (recomendado).
+- C — Desautorizar condutor cancela as reservas futuras dele, com aviso (recomendado).
+- C/B — "Departamentos" do projeto: coluna nova e seletor (recomendado se o campo for usado), ou esconder.
+- C — Pedido público de espaço precisa caber numa faixa livre (recomendado só para o pedido público).
+- C — "Remarcar" a visita técnica (recomendado).
+- C — Faturar a demanda garantida pelas alocações. Decisão do Bruno; hoje a ordem é lançada à mão.

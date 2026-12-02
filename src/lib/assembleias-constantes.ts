@@ -302,6 +302,28 @@ export const MOTIVO_ASSEMBLEIAS_BLOQUEADAS = {
     "O período da rodada já terminou — assembleias não podem mais ser alteradas.",
 } as const
 
+/**
+ * Assembleias que ficariam fora do novo período da rodada. A janela da
+ * assembleia tem de caber na rodada (validarJanelaDaAssembleia); sem esta
+ * conferência, encurtar a rodada deixava assembleia já cadastrada para fora —
+ * e a votação online, que usa o término da rodada, não a abriria.
+ * Datas em 'YYYY-MM-DD' (ou ISO completo: vale o dia). Nulo = ponta aberta.
+ */
+export function assembleiasForaDoPeriodo<
+  T extends { data_inicio: string | null; data_termino: string | null },
+>(inicio: string | null, termino: string | null, assembleias: T[]): T[] {
+  const dia = (v: string | null) => (v ?? "").slice(0, 10) || null
+  const ini = dia(inicio)
+  const fim = dia(termino)
+  return assembleias.filter((a) => {
+    const aIni = dia(a.data_inicio)
+    const aFim = dia(a.data_termino)
+    if (ini && aIni && aIni < ini) return true
+    if (fim && aFim && aFim > fim) return true
+    return false
+  })
+}
+
 // ── Janela de votação da assembleia (data + hora) ──────────────────────────
 
 /**

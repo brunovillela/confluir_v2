@@ -445,9 +445,12 @@ export function inscricoesAbertas(
     return {
       aberta: false,
       motivo: evento.adiado_para
-        ? "Este evento foi adiado. As inscrições reabrem para a nova data."
+        ? "Este evento foi adiado. As inscrições ficam fechadas até a organização confirmar a nova data."
         : "Este evento foi adiado e ainda não tem nova data.",
     }
+  }
+  if (evento.situacao === "encerrado") {
+    return { aberta: false, motivo: "Este evento foi encerrado. As inscrições estão fechadas." }
   }
   if (evento.situacao !== "publicado") {
     return { aberta: false, motivo: "As inscrições ainda não estão abertas." }

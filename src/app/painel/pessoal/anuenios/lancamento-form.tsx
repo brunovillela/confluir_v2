@@ -148,8 +148,9 @@ export function AnuenioLancamentoForm({
                 defaultValue={lancamento?.nivel_atual_data ?? ""}
               />
               <p className="text-muted-foreground text-xs">
-                O próximo nível é calculado automaticamente: um degrau acima,
-                um ano depois desta data.
+                A previsão do próximo nível é calculada: um degrau acima, um
+                ano depois desta data. O avanço não é automático: na data,
+                registre um novo lançamento.
               </p>
             </div>
 

@@ -43,7 +43,7 @@ export async function loginHotel(
       const outroMotivo = recusaQueNaoESenha(error, "hotel")
       if (outroMotivo) return { erro: outroMotivo }
       await registrarFalhaLogin(chave)
-      return { erro: "Email ou senha incorretos. Ainda não criou a sua senha, ou não lembra dela? Use “Esqueci minha senha” para receber o link." }
+      return { erro: "Email ou senha incorretos. Ainda não criou a sua senha, ou não lembra dela? Use a aba “Recuperar senha” para receber o link." }
     }
     await limparFalhasLogin(chave)
     user = data.user

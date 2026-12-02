@@ -445,8 +445,8 @@ export default async function OficioPage({
               </summary>
               <p className="text-muted-foreground mt-2 mb-3 text-sm">
                 Para ofício assinado à mão: o número é atribuído e o documento fica travado, sem QR
-                Code nem certificado. O número sugerido é o próximo do ano — ajuste se estiver
-                continuando de uma numeração anterior.
+                Code nem certificado. O número é o próximo do ano (ou o já reservado para este
+                ofício) e não se altera.
               </p>
               <EmitirOficio oficioId={id} proximoNumero={oficio.numero ?? proximoNumero} />
             </details>

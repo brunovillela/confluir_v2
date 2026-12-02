@@ -358,8 +358,9 @@ export function AvaliacaoInfracaoForm({
         <Input id="observacao" name="observacao" placeholder="Opcional" />
       </div>
       <p className="text-muted-foreground text-sm">
-        O desconto em diárias ainda será criado no módulo de diárias — a
-        cobrança fica registrada e pendente para o Financeiro dar baixa.
+        A cobrança fica registrada e pendente. Desconto em diárias: é abatido
+        automaticamente na próxima diária aprovada do condutor. Desconto em
+        contracheque: o Financeiro dá a baixa.
       </p>
       {estado.erro && <p className="text-destructive text-sm">{estado.erro}</p>}
       <div>

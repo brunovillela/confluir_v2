@@ -321,17 +321,27 @@ export async function atualizarItem(
   if (dados.recinto_id !== undefined) mudancas.recinto_id = dados.recinto_id
   if (dados.ativo !== undefined) mudancas.ativo = dados.ativo
 
-  const { data, error } = await admin
+  let consulta = admin
     .from("patrimonio_item")
     .update(mudancas)
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-    .select("id")
+  // Item com alguém em cautela não se inativa: primeiro registra a devolução.
+  // O filtro na própria gravação evita a corrida com uma cautela nova.
+  if (dados.ativo === false) consulta = consulta.is("responsavel_cautela_id", null)
+  const { data, error } = await consulta.select("id")
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
     return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
-  if ((data ?? []).length === 0) return { erro: "Item não encontrado." }
+  if ((data ?? []).length === 0) {
+    return {
+      erro:
+        dados.ativo === false
+          ? "Não foi possível inativar: o item não foi encontrado ou está em cautela. Registre a devolução antes."
+          : "Item não encontrado.",
+    }
+  }
   return {}
 }
 

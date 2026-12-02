@@ -96,6 +96,24 @@ function lerCamposRemessa(formData: FormData) {
   }
 }
 
+/**
+ * Uma remessa por mês/ano: confere antes de gravar (não há constraint no
+ * banco). `exceto` é a própria remessa, na edição.
+ */
+async function remessaDoMesJaExiste(mes: string, ano: string, exceto?: string): Promise<boolean> {
+  const admin = await createAdminClient()
+  let consulta = admin
+    .from("pessoal_registro_ponto_remessas")
+    .select("id")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("mes_referencia_os", mes)
+    .eq("ano_referencia_os", ano)
+    .limit(1)
+  if (exceto) consulta = consulta.neq("id", exceto)
+  const { data } = await consulta
+  return (data ?? []).length > 0
+}
+
 export async function criarRemessaPonto(
   _prev: EstadoForm,
   formData: FormData
@@ -104,6 +122,9 @@ export async function criarRemessaPonto(
 
   const dados = lerCamposRemessa(formData)
   if ("erro" in dados) return dados
+  if (await remessaDoMesJaExiste(dados.mes_referencia_os, dados.ano_referencia_os)) {
+    return { erro: `Já existe a remessa de ${dados.nome_remessa}. Abra a remessa existente na lista.` }
+  }
 
   const admin = await createAdminClient()
   const { data, error } = await admin
@@ -138,7 +159,17 @@ export async function atualizarRemessaPonto(
   const admin = await createAdminClient()
   // Fechamento do mês (Onda 4, 29/11/2026): finalizar e reabrir deixam rastro;
   // reabrir exige o motivo.
-  const { data: antes } = await admin.from("pessoal_registro_ponto_remessas").select("finalizada").eq("id", id).maybeSingle()
+  const { data: antes } = await admin
+    .from("pessoal_registro_ponto_remessas")
+    .select("finalizada, mes_referencia_os, ano_referencia_os")
+    .eq("id", id)
+    .maybeSingle()
+  // Só confere ao mudar o mês/ano: duplicada antiga continua editável.
+  const mudouMes =
+    antes?.mes_referencia_os !== dados.mes_referencia_os || antes?.ano_referencia_os !== dados.ano_referencia_os
+  if (mudouMes && (await remessaDoMesJaExiste(dados.mes_referencia_os, dados.ano_referencia_os, id))) {
+    return { erro: `Já existe outra remessa de ${dados.nome_remessa}.` }
+  }
   const estavaFinalizada = antes?.finalizada === true
   const motivoReabertura = String(formData.get("motivo_reabertura") ?? "").trim()
   if (estavaFinalizada && !dados.finalizada && motivoReabertura.length < 5) {

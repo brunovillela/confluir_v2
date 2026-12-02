@@ -104,8 +104,8 @@ export default async function CamposPage({
           <CardHeader>
             <CardTitle className="text-base">Perguntas desativadas</CardTitle>
             <CardDescription>
-              Saíram do formulário, mas as respostas já dadas continuam na ficha
-              de quem se inscreveu.
+              Saíram do formulário, mas as respostas já dadas continuam
+              guardadas e saem no Excel da relação de confirmados.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">

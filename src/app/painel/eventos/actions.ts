@@ -13,6 +13,7 @@ import {
 } from "@/lib/db/eventos-emails"
 import { type EstadoForm } from "@/lib/contas"
 import {
+  capacidadeDoEvento,
   estadoDoRsvp,
   marcarInscricoesEncerradas,
   obterEvento,
@@ -446,6 +447,21 @@ export async function avaliarInscricao(
     .maybeSingle()
   if (!insc) return { erro: "Inscrição não encontrada." }
   const jaEstava = insc.situacao === decisao
+
+  // Confirmar à mão também esbarra nas vagas (lotação + overbooking, ou o
+  // limite de inscrições): antes confirmava sempre, e só depois a página
+  // acusava que os confirmados passaram da lotação do local.
+  if (decisao === "confirmada" && !jaEstava) {
+    const ev = await obterEvento(insc.evento_id as string)
+    if (ev) {
+      const cap = await capacidadeDoEvento(ev)
+      if (cap.vagas !== null && cap.confirmadas >= cap.vagas) {
+        return {
+          erro: `As vagas acabaram: ${cap.confirmadas.toLocaleString("pt-BR")} confirmada(s) de ${cap.vagas.toLocaleString("pt-BR")}. Para confirmar mais alguém, libere uma vaga ou aumente a lotação ou o limite de inscrições em Editar.`,
+        }
+      }
+    }
+  }
 
   const { error } = await admin
     .from("eventos_inscricoes")

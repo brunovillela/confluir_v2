@@ -1235,6 +1235,21 @@ export async function validarCentroDoDepartamento(
 
 export async function excluirContrato(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
+  // Parcelas e pagamentos em aberto (não pagos, cancelados nem estornados)
+  // ficariam órfãos no Financeiro: o contrato só sai depois de resolvê-los.
+  const { count, error: erroOrdens } = await admin
+    .from("ordens_pagamento")
+    .select("id", { count: "exact", head: true })
+    .eq("contrato_id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .not("excluido", "is", true)
+    .not("situacao", "in", `(${SITUACOES_ENCERRADAS.map((s) => `"${s}"`).join(",")})`)
+  if (erroOrdens) return { erro: `Falha ao conferir as ordens do contrato: ${mensagemErro(erroOrdens)}` }
+  if ((count ?? 0) > 0) {
+    return {
+      erro: `Há ${count} ordem${count === 1 ? "" : "s"} em aberto (nem paga nem cancelada). Exclua ou cancele essas ordens antes de excluir.`,
+    }
+  }
   const { error } = await admin
     .from("contratos")
     .update({ deletado: true, ativo: false })

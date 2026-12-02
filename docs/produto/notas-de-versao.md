@@ -4,6 +4,68 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 02/12/2026 — Correções em vários módulos
+
+### Meu perfil
+
+- O cartão Minhas tarefas aparece também para quem só segue tarefas, e o E-mail principal avisa que não muda o e-mail de entrada.
+
+### Filiados
+
+- A troca de condição em massa pela remessa deixa nota no prontuário de cada um e não muda mais as datas de ativação já registradas; e a caixa "Aceita receber mensagens", que não fazia nada, saiu — a mala direta se decide em Consentimentos.
+
+### Representação Sindical
+
+- Votações: a rodada não pode mais ter o período encurtado deixando assembleias já cadastradas de fora. Filiação coletiva: a faixa da reversão diz em que condição as pessoas ficaram.
+
+### Financeiro
+
+- Centros de custo: o departamento pode ser editado. O painel ganhou o cartão Cobranças de multas.
+
+### Aquisição
+
+- Contratos: não dá mais para excluir contrato (nem ajuda) com ordem em aberto.
+
+### Pessoal
+
+- O tipo de despesa marcado "Exige comprovante" passa a exigir o arquivo; não dá para criar duas remessas de ponto do mesmo mês.
+
+### Veículos
+
+- A busca de abastecimentos acha pela placa; a recepção informa o motivo ao cancelar; e "Solicitar veículo" e "Programar preventiva" levam a telas que a pessoa pode abrir.
+
+### Hospedagem
+
+- Reserva já faturada não muda mais; cancelar um cupom reservado tira o cupom da reserva; e a página da reserva mostra o relatório enviado pelo hotel.
+
+### Jurídico
+
+- Homologação e despesa não duplicam mais quando o envio do arquivo falha; número de processo repetido é recusado.
+
+### Patrimônio
+
+- Item emprestado (em cautela) não pode ser inativado antes da devolução.
+
+### Cessão de espaços
+
+- Gerar de novo some quando o termo já está assinado pelas duas partes.
+
+### Eventos
+
+- Confirmar à mão respeita as vagas; evento encerrado e adiado explicam por que as inscrições estão fechadas; e, sem o termo de inscrição cadastrado, a página diz por que o botão está desligado.
+
+### Comunicação
+
+- Notícias: dá para tirar só a imagem, e mudar a manchete atualiza o aviso do sino.
+
+### Institucional
+
+- Diretoria: o integrante licenciado ou excluído sai do formulário de diária; a conta criada pela Gestão se liga ao integrante pelo CPF; e a lixeira explica quando o integrante tem custeio.
+
+### Gestão
+
+- Usuários: a coluna Permissões, o selo de administrador e o alerta de duas etapas passam a contar o que vem dos perfis de acesso.
+
 ## 01/12/2026 — Ofícios: enviar para assinatura depois de salvar
 
 ### Geral

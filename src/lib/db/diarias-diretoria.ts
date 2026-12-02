@@ -1,6 +1,7 @@
 import "server-only"
 
 import { nomesDosUsuarios, texto } from "@/lib/db/comum"
+import { listarMandatos } from "@/lib/db/diretoria"
 import { vinculoComSindicato } from "@/lib/db/perfil"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -26,18 +27,11 @@ export type DiretorParaDiaria = {
 
 export async function diretoresParaDiaria(): Promise<DiretorParaDiaria[]> {
   const admin = await createAdminClient()
-  const { data: mandatos } = await admin
-    .from("diretoria_mandatos")
-    .select("id, data_inicio, data_termino")
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .order("data_inicio", { ascending: false })
-  const hoje = new Date().toISOString().slice(0, 10)
-  const vigente =
-    (mandatos ?? []).find(
-      (m) =>
-        (!m.data_inicio || String(m.data_inicio) <= hoje) &&
-        (!m.data_termino || String(m.data_termino) >= hoje)
-    ) ?? (mandatos ?? [])[0]
+  // Mesmo critério de vigência da Diretoria (listarMandatos, no fuso de São
+  // Paulo); sem mandato vigente, o mais recente, para a diária não ficar sem
+  // diretores.
+  const mandatos = await listarMandatos()
+  const vigente = mandatos.find((m) => m.vigente) ?? mandatos[0]
   if (!vigente) return []
 
   const { data: integrantes, error } = await admin
@@ -47,8 +41,9 @@ export async function diretoresParaDiaria(): Promise<DiretorParaDiaria[]> {
     .order("nome", { ascending: true })
   if (error) return []
 
+  // Licenciado e excluído não recebem diária nova (situação vazia = em exercício).
   const emExercicio = (integrantes ?? []).filter(
-    (i) => i.usuario_id && i.situacao !== "excluido"
+    (i) => i.usuario_id && (!i.situacao || i.situacao === "exercicio")
   )
   if (emExercicio.length === 0) return []
 

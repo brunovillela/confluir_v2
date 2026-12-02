@@ -304,6 +304,15 @@ export function CancelarAgendamentoForm({
     >
       <input type="hidden" name="agendamento_id" value={agendamentoId} />
       <input type="hidden" name="voltar" value={voltar} />
+      {recepcao && (
+        // A recepção cancela a solicitação de outra pessoa: o motivo vai no aviso.
+        <Input
+          name="motivo"
+          aria-label="Motivo do cancelamento"
+          placeholder="Motivo (opcional, vai no aviso)"
+          className="h-8 w-56 text-xs"
+        />
+      )}
       <Button type="submit" variant="ghost" size="sm" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <X />}
         Cancelar

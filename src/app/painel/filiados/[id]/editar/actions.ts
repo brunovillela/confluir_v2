@@ -33,10 +33,11 @@ const CAMPOS_TEXTO = [
   "endereco_estado",
 ] as const
 
+// `recebe_mensagens` saiu da tela: nada a lia. A mala direta segue
+// `comunicados_optout_em` (Parar de enviar / Voltar a enviar, na ficha).
 const CAMPOS_BOOLEAN = [
   "telefone_1_whatsapp",
   "telefone_2_whatsapp",
-  "recebe_mensagens",
 ] as const
 
 export async function atualizarCadastroFiliado(

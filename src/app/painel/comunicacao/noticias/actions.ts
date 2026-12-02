@@ -60,6 +60,7 @@ export async function atualizarNoticiaAction(
     manchete: texto(formData, "manchete"),
     noticia: ouNull(texto(formData, "noticia")),
     imagemArquivo: arquivo(formData),
+    removerImagem: formData.get("remover_imagem") === "on",
   })
   if (erro) return { erro }
   revalidar(id)

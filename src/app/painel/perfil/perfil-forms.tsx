@@ -63,6 +63,9 @@ export function PerfilForm({ dados }: { dados: PerfilFormDados }) {
         <div className="grid gap-1.5">
           <Label htmlFor="email">E-mail principal (recebe os avisos)</Label>
           <Input id="email" name="email" type="email" defaultValue={dados.email ?? ""} />
+          <span className="text-muted-foreground text-xs">
+            Não muda o e-mail com que você entra no sistema.
+          </span>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="data_nascimento">Data de nascimento</Label>
