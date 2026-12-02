@@ -386,11 +386,12 @@ async function comLotacaoAtual(linhas: FiliadoLinha[]): Promise<FiliadoLinha[]> 
   } else {
     const ids = linhas.map((l) => String(l.id))
     for (let i = 0; i < ids.length; i += 200) {
-      const { data } = await admin
+      const { data, error } = await admin
         .from("filiacao_vinculos")
         .select(COLUNAS)
         .eq("emp_proprietaria_id", emp)
         .in("filiado_id", ids.slice(i, i + 200))
+      if (error) throw new Error(`Falha ao ler a lotação dos vínculos: ${mensagemErro(error)}`)
       vinculos.push(...((data ?? []) as V[]))
     }
   }
@@ -734,10 +735,11 @@ async function contribuicoesDaPessoa(
     { ano: string | null; mes: string | null; tipo: string | null; ordem: number | null }
   >()
   for (let de = 0; de < remessaIds.length; de += 100) {
-    const { data } = await admin
+    const { data, error } = await admin
       .from("filiacao_recebe_remessa")
       .select("id, ano, mes, tipo, ordem")
       .in("id", remessaIds.slice(de, de + 100))
+    if (error) throw new Error(`Falha ao ler as remessas das contribuições: ${mensagemErro(error)}`)
     for (const r of data ?? []) remessas.set(r.id, r)
   }
 
@@ -776,12 +778,14 @@ export async function listarContribuicoesFiliado(id: string): Promise<{
   totalValor: number
 } | null> {
   const admin = await createAdminClient()
-  const { data: filiacao } = await admin
+  const { data: filiacao, error } = await admin
     .from("filiacoes")
     .select("id, nome_completo, cpf")
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
+  // 22P02: id malformado no endereço — é "não encontrado".
+  if (error && error.code !== "22P02") throw new Error(`Falha ao abrir o cadastro: ${mensagemErro(error)}`)
   if (!filiacao) return null
 
   // Outros registros da mesma pessoa só com CPF confiável: um CPF "0" juntaria
@@ -789,12 +793,13 @@ export async function listarContribuicoesFiliado(id: string): Promise<{
   const idsDaPessoa = [id]
   const cpfDaPessoa = cpfConfiavel(filiacao.cpf)
   if (cpfDaPessoa) {
-    const { data: outros } = await admin
+    const { data: outros, error: erroOutros } = await admin
       .from("filiacoes")
       .select("id")
       .in("cpf", grafiasDoCpf(cpfDaPessoa))
       .eq("emp_proprietaria_id", await tenantAtual())
       .neq("id", id)
+    if (erroOutros) throw new Error(`Falha ao ler os outros cadastros da pessoa: ${mensagemErro(erroOutros)}`)
     idsDaPessoa.push(...(outros ?? []).map((o) => o.id))
   }
 
@@ -811,12 +816,14 @@ export async function buscarPerfilFiliado(
 ): Promise<PerfilFiliado | null> {
   const admin = await createAdminClient()
 
-  const { data: filiacao } = await admin
+  const { data: filiacao, error: erroFiliacao } = await admin
     .from("filiacoes")
     .select("*")
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
+  // Falha do banco não é "cadastro não encontrado".
+  if (erroFiliacao && erroFiliacao.code !== "22P02") throw new Error(`Falha ao abrir o cadastro: ${mensagemErro(erroFiliacao)}`)
   if (!filiacao) return null
 
   // Outros registros da mesma pessoa (mesmo CPF). Só com CPF CONFIÁVEL: em
@@ -826,7 +833,7 @@ export async function buscarPerfilFiliado(
   const idsDaPessoa = [id]
   const cpfDaPessoa = cpfConfiavel(filiacao.cpf)
   if (cpfDaPessoa) {
-    const { data: outros } = await admin
+    const { data: outros, error: erroOutros } = await admin
       .from("filiacoes")
       .select(
         "id, nome_completo, cpf, matricula_sindical, filiacao_lotacao, filiacao_condicao, filiacao_excluida, created_at"
@@ -835,6 +842,7 @@ export async function buscarPerfilFiliado(
       .eq("emp_proprietaria_id", await tenantAtual())
       .neq("id", id)
       .order("created_at", { ascending: false })
+    if (erroOutros) throw new Error(`Falha ao ler os outros cadastros da pessoa: ${mensagemErro(erroOutros)}`)
     outrosRegistros = (outros ?? []) as FiliadoLinha[]
     idsDaPessoa.push(...outrosRegistros.map((o) => o.id))
   }
@@ -863,8 +871,15 @@ export async function buscarPerfilFiliado(
       // Reembolsos: ordens de pagamento cujo beneficiário é a pessoa (via usuarios)
       cpfDaPessoa
         ? admin.from("usuarios").select("id").in("cpf", grafiasDoCpf(cpfDaPessoa))
-        : Promise.resolve({ data: [] as { id: string }[] }),
+        : Promise.resolve({ data: [] as { id: string }[], error: null }),
     ])
+  for (const [oQue, erro] of [
+    ["os vínculos", vinculosRes.error],
+    ["os vínculos empregatícios", trabalhistasRes.error],
+    ["o acesso da pessoa", usuariosDoCpf.error],
+  ] as const) {
+    if (erro) throw new Error(`Falha ao ler ${oQue}: ${mensagemErro(erro)}`)
+  }
 
   const usuarioIds = (usuariosDoCpf.data ?? []).map((u) => u.id)
   const reembolsosRes = usuarioIds.length
@@ -879,7 +894,8 @@ export async function buscarPerfilFiliado(
         .in("beneficiario_usuario_id", usuarioIds)
         .order("vencimento", { ascending: false, nullsFirst: false })
         .limit(10)
-    : { data: [], count: 0 }
+    : { data: [], count: 0, error: null }
+  if (reembolsosRes.error) throw new Error(`Falha ao ler os pagamentos à pessoa: ${mensagemErro(reembolsosRes.error)}`)
 
   // Resolução de nomes de empresas (fontes pagadoras + empregadores) num lote só
   const empresaIds = [
@@ -993,6 +1009,8 @@ export type ResumoFiliados = {
   porRegime: { rotulo: string; total: number }[]
   /** Vínculos ABERTOS de filiados ativos, por condição na fonte pagadora. */
   porCondicaoFonte: { rotulo: string; total: number }[]
+  /** Os vínculos não puderam ser lidos: regime e condição na fonte estão vazios. */
+  vinculosIndisponiveis: boolean
   /** Filiações × desfiliações no período (pela data do evento). */
   movimento: { periodo: PeriodoMovimento; filiacoes: number; desfiliacoes: number; inicio: string; fim: string }
   /** Filiados ativos (pessoas) por fonte pagadora — 10 maiores. */
@@ -1099,7 +1117,10 @@ export async function resumoFiliados(
         .is("filiacao_data_saida", null)
         .order("id", { ascending: true })
         .range(de, ate)
-    ).catch(() => []),
+    ).catch((e: unknown) => {
+      console.error("[filiados] vínculos em aberto do painel:", e instanceof Error ? e.message : e)
+      return null
+    }),
     // Movimento: pela DATA DO EVENTO — um acerto lançado hoje com data antiga
     // cai fora do período, e é isso que separa acerto de filiação nova.
     Promise.all([
@@ -1118,13 +1139,21 @@ export async function resumoFiliados(
     ]),
   ])
 
+  // Contagem que falhou não pode virar zero no painel.
+  for (const r of [
+    registros, masculino, feminino, outro, semSexo, aniversariantes,
+    ...condicoes, filiacoesNoPeriodo, desfiliacoesNoPeriodo,
+  ]) {
+    if (r.error) throw new Error(`Falha ao contar os filiados: ${mensagemErro(r.error)}`)
+  }
+
   // Só vínculos de filiados ATIVOS entram nos donuts de regime e condição.
   const ativosIds = new Set(
     fontes.registros.filter((r) => r.filiacao_condicao === "Ativo").map((r) => r.id)
   )
   const contar = (chave: "regime_trabalho" | "condicao_na_fonte") => {
     const m = new Map<string, number>()
-    for (const v of vinculosAbertos) {
+    for (const v of vinculosAbertos ?? []) {
       if (!ativosIds.has(v.filiado_id)) continue
       const k = v[chave] ?? "Não informado"
       m.set(k, (m.get(k) ?? 0) + 1)
@@ -1161,6 +1190,7 @@ export async function resumoFiliados(
     porSexo,
     porRegime,
     porCondicaoFonte,
+    vinculosIndisponiveis: vinculosAbertos === null,
     movimento: {
       periodo,
       filiacoes: filiacoesNoPeriodo.count ?? 0,

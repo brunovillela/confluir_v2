@@ -1,6 +1,6 @@
 import "server-only"
 
-import { hojeSP } from "@/lib/db/comum"
+import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import { dataBr } from "@/lib/db/desconto-comunicacoes"
 import {
   DIAS_SILENCIO_COBRANCA,
@@ -57,13 +57,14 @@ export async function contatosDaFolhaDe(ids: string[]): Promise<Map<string, Cont
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await admin
+    const { data, error } = await admin
       .from("empresa_contatos")
       .select("id, empresa_id, nome, cargo, telefone, email, observacao")
       .eq("emp_proprietaria_id", emp)
       .eq("contato_folha", true)
       .in("empresa_id", ids.slice(i, i + 200))
       .order("nome")
+    if (error && !esquemaAusente(error)) throw new Error(`Falha ao ler os contatos da folha: ${mensagemErro(error)}`)
     for (const c of (data ?? []) as (ContatoFolha & { empresa_id: string })[]) {
       const { empresa_id, ...resto } = c
       mapa.set(empresa_id, [...(mapa.get(empresa_id) ?? []), resto])
@@ -76,12 +77,13 @@ async function linksAtivos(ids: string[]): Promise<Map<string, string>> {
   const mapa = new Map<string, string>()
   if (ids.length === 0) return mapa
   const admin = await createAdminClient()
-  const { data } = await admin
+  const { data, error } = await admin
     .from("filiacao_repasse_links")
     .select("empresa_id, token")
     .eq("emp_proprietaria_id", await tenantAtual())
     .is("revogado_em", null)
     .in("empresa_id", ids)
+  if (error && !esquemaAusente(error)) throw new Error(`Falha ao ler os links do RH: ${mensagemErro(error)}`)
   const origem = await origemAtual()
   for (const l of data ?? []) mapa.set(l.empresa_id, `${origem}/relacao/${l.token}`)
   return mapa
@@ -241,12 +243,13 @@ export async function empresasSemContatoDaFolha(): Promise<{ total: number; empr
   const emp = await tenantAtual()
   const outros: { id: string; empresa_id: string; nome: string; cargo: string | null; email: string | null; telefone: string | null; contato_folha: boolean }[] = []
   for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await admin
+    const { data, error } = await admin
       .from("empresa_contatos")
       .select("id, empresa_id, nome, cargo, email, telefone, contato_folha")
       .eq("emp_proprietaria_id", emp)
       .in("empresa_id", ids.slice(i, i + 200))
       .order("nome")
+    if (error) throw new Error(`Falha ao ler os contatos das empresas: ${mensagemErro(error)}`)
     outros.push(...((data ?? []) as typeof outros))
   }
   const nomes = new Map(unidades.flatMap((u) => u.fontes.map((f) => [f, u.nome] as const)))

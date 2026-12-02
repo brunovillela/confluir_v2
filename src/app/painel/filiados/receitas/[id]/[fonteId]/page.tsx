@@ -141,7 +141,7 @@ export default async function RelatorioFontePage({
     pagantesNaoAtivos: [],
     ativosNaoPagantes: [],
   }
-  const { lancamentos, naoEncontrados, pagantesNaoAtivos, ativosNaoPagantes } =
+  const { lancamentos, naoEncontrados, pagantesNaoAtivos, ativosNaoPagantes, nomesIndisponiveis } =
     relatorio
 
   const total = lancamentos.reduce((s, l) => s + (l.valor ?? 0), 0)
@@ -470,7 +470,7 @@ export default async function RelatorioFontePage({
 
       <GrupoColapsavel
         titulo="Pagantes não ativos"
-        descricao="Pagamentos sem cadastro encontrado ou sem condição “Ativo”"
+        descricao={`Pagamentos sem cadastro encontrado ou sem condição “Ativo”${nomesIndisponiveis ? " — os nomes da relação não carregaram agora; recarregue a página" : ""}`}
         resumo={
           <Badge variant="outline" className="text-muted-foreground tabular-nums">
             {(naoEncontrados.length + pagantesNaoAtivos.length).toLocaleString(

@@ -165,6 +165,34 @@ export const SITUACOES_COBRAR: readonly SituacaoEnvio[] = ["atrasada", "falta_de
 export function faltaACobrar(s: SituacaoEnvio): "relacao" | "deposito" | "diferenca" | null {
   return s === "atrasada" ? "relacao" : s === "falta_deposito" ? "deposito" : s === "deposito_menor" ? "diferenca" : null
 }
+
+// ── Cobrança automática ─────────────────────────────────────────────────────
+
+/** De quantos em quantos dias a cobrança automática repete, e quantas vezes no máximo por competência. */
+export const REPETIR_COBRANCA_DIAS = 7
+export const MAX_COBRANCAS_AUTOMATICAS = 3
+/** Começo da observação do evento gravado pela cobrança automática. */
+export const PREFIXO_COBRANCA_AUTOMATICA = "Cobrança automática"
+
+/**
+ * As cobranças automáticas da competência acabaram e ela continua em atraso
+ * (revisão da Filiação, item 37): é quando sairia a próxima, se houvesse. Um
+ * contato ou cobrança registrado por alguém adia o aviso pelo mesmo intervalo.
+ */
+export function cobrancaAutomaticaEsgotada(d: {
+  situacao: SituacaoEnvio
+  automaticas: number
+  ultimaCobranca: string | null
+  hoje: string
+}): boolean {
+  return (
+    faltaACobrar(d.situacao) !== null &&
+    d.automaticas >= MAX_COBRANCAS_AUTOMATICAS &&
+    d.ultimaCobranca !== null &&
+    Date.parse(`${d.hoje}T00:00:00Z`) - Date.parse(`${d.ultimaCobranca.slice(0, 10)}T00:00:00Z`) >= REPETIR_COBRANCA_DIAS * 86_400_000
+  )
+}
+
 export const SITUACOES_CONFERIR: readonly SituacaoEnvio[] = ["divergente", "deposito_sem_relacao", "recebida_fora"]
 
 export type DadosCelula = {

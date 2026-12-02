@@ -41,7 +41,7 @@ export default async function ProntuarioPage({
   const sp = await searchParams
 
   const admin = await createAdminClient()
-  const [{ data: filiado }, prontuario, tipos] = await Promise.all([
+  const [{ data: filiado, error }, prontuario, tipos] = await Promise.all([
     admin
       .from("filiacoes")
       .select("id, nome_completo")
@@ -51,6 +51,8 @@ export default async function ProntuarioPage({
     listarProntuario(id),
     tiposDeProntuario().catch(() => [] as string[]),
   ])
+  // Falha do banco não é "cadastro não encontrado".
+  if (error && error.code !== "22P02") throw new Error("Não foi possível abrir o cadastro agora. Recarregue a página.")
   if (!filiado) notFound()
 
   // Só a nota escrita por alguém no formulário se edita (as do sistema são o rastro).

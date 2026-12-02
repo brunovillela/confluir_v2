@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, Banknote, CalendarCheck, History, ListChecks, Pencil, Plus, Receipt, TrendingUp } from "lucide-react"
 
+import { FalhaDeLeitura } from "@/components/falha-de-leitura"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -15,6 +16,7 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { indicadoresAnuais, listarRemessas } from "@/lib/db/receitas"
 import { garantirRemessas } from "@/lib/db/repasse"
+import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarMoeda } from "@/lib/formato"
 
 export const metadata: Metadata = { title: "Receitas — Confluir" }
@@ -30,7 +32,8 @@ export default async function ReceitasPage({
   await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
 
   const { excluida, ano } = await searchParams
-  await garantirRemessas().catch(() => 0)
+  const leituras = leiturasDaPagina("receitas")
+  await leituras.ler("a criação automática da remessa do mês", garantirRemessas(), 0)
   const remessas = await listarRemessas()
 
   const anoDe = (r: (typeof remessas)[number]) =>
@@ -41,7 +44,7 @@ export default async function ReceitasPage({
   const anoSel =
     ano === "todos" ? "todos" : anos.includes(ano ?? "") ? ano! : (anos[0] ?? "todos")
 
-  const indic = await indicadoresAnuais(anoSel === "todos" ? undefined : anoSel)
+  const indic = await indicadoresAnuais(anoSel === "todos" ? undefined : anoSel, remessas)
 
   const visiveis =
     anoSel === "todos" ? remessas : remessas.filter((r) => anoDe(r) === anoSel)
@@ -54,11 +57,13 @@ export default async function ReceitasPage({
     porAno.get(a)!.push(r)
   }
 
+  // Nada somado por falha não é zero.
+  const semNumeros = indic.remessas > 0 && indic.semTotal === indic.remessas
   const cards = [
-    { rotulo: "Total recebido", valor: formatarMoeda(indic.totalRecebido), icone: Banknote },
-    { rotulo: "Contribuições", valor: indic.contribuicoes.toLocaleString("pt-BR"), icone: ListChecks },
+    { rotulo: "Total recebido", valor: semNumeros ? "—" : formatarMoeda(indic.totalRecebido), icone: Banknote },
+    { rotulo: "Contribuições", valor: semNumeros ? "—" : indic.contribuicoes.toLocaleString("pt-BR"), icone: ListChecks },
     { rotulo: "Remessas", valor: indic.remessas.toLocaleString("pt-BR"), icone: Receipt },
-    { rotulo: "Média por contribuição", valor: formatarMoeda(indic.media), icone: TrendingUp },
+    { rotulo: "Média por contribuição", valor: semNumeros ? "—" : formatarMoeda(indic.media), icone: TrendingUp },
   ]
 
   return (
@@ -101,6 +106,17 @@ export default async function ReceitasPage({
           </div>
         </div>
       </div>
+
+      <FalhaDeLeitura falhas={leituras.falhas} />
+      {indic.semTotal > 0 && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {semNumeros
+              ? "Não foi possível somar as remessas agora. Recarregue a página."
+              : `${indic.semTotal} de ${indic.remessas} remessas não puderam ser somadas agora: os números abaixo estão incompletos. Recarregue a página para somar o resto.`}
+          </AlertDescription>
+        </Alert>
+      )}
 
       {excluida === "1" && (
         <Alert className="border-success/40 text-success-fg">

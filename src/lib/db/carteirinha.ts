@@ -274,6 +274,8 @@ export type MinhaContribuicao = {
   comoContribui: ComoContribui
   /** Cobranças Pix da pessoa (as 36 mais recentes, da competência mais nova para trás). */
   cobrancas: Cobranca[]
+  /** As cobranças Pix não puderam ser lidas: a lista vazia não quer dizer nenhuma. */
+  cobrancasIndisponiveis: boolean
   /** Configuração das cobranças Pix da entidade; null = não deu para ler. */
   configPix: ConfigCobranca | null
 }
@@ -625,11 +627,15 @@ export async function minhaContribuicao(cpf: string, filiacaoId: string): Promis
     valorProprio(filiacaoId),
     obterConfigCobranca().catch(() => null),
   ])
-  const [registros, { cobrancas }, fontes] = await Promise.all([
+  const [registros, cobrancasLidas, fontes] = await Promise.all([
     registrosComForma(ids),
-    cobrancasDoFiliado(ids).catch(() => ({ disponivel: false, cobrancas: [] as Cobranca[] })),
+    cobrancasDoFiliado(ids).catch((e: unknown) => {
+      console.error("[contribuição do portal] cobranças:", e instanceof Error ? e.message : e)
+      return null
+    }),
     fontesAbertas(ids),
   ])
+  const cobrancas = cobrancasLidas?.cobrancas ?? []
   // Quem recebe cobrança por Pix (cobrancas.ts gera para cadastro Ativo com forma pix, fora dos mesclados).
   const porPix = (registros ?? []).some((f) => f.forma === "pix" && f.condicao === "Ativo" && !f.mesclado)
 
@@ -720,6 +726,7 @@ export async function minhaContribuicao(cpf: string, filiacaoId: string): Promis
       geracaoNoDia1: !!pix && pix.gerarAutomatico && !!pix.valorMensal,
     },
     cobrancas,
+    cobrancasIndisponiveis: cobrancasLidas === null,
     configPix,
   }
 }

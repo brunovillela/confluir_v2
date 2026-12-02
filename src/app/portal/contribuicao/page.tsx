@@ -558,7 +558,7 @@ async function Conteudo({
         </CardContent>
       </Card>
 
-      {(c.porPix || c.cobrancas.length > 0) && (
+      {(c.porPix || c.cobrancas.length > 0 || c.cobrancasIndisponiveis) && (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle role="heading" aria-level={2}>
@@ -577,8 +577,12 @@ async function Conteudo({
               <EstadoVazio
                 compacto
                 icone={QrCodeIcone}
-                titulo="Nenhuma cobrança gerada para você até agora."
-                descricao={proxima ?? undefined}
+                titulo={
+                  c.cobrancasIndisponiveis
+                    ? "Não foi possível carregar as suas cobranças agora."
+                    : "Nenhuma cobrança gerada para você até agora."
+                }
+                descricao={c.cobrancasIndisponiveis ? "Recarregue a página em instantes." : (proxima ?? undefined)}
               />
             </CardContent>
           ) : (

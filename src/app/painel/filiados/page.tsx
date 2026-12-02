@@ -25,6 +25,7 @@ import {
 
 import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area"
 import { Donut } from "@/components/grafico-donut"
+import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarData } from "@/lib/formato"
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { Badge } from "@/components/ui/badge"
@@ -36,6 +37,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { FalhaDeLeitura } from "@/components/falha-de-leitura"
 import { requirePermissao } from "@/lib/auth"
 import { contarFichasParadas, contarSolicitacoesPendentes, enderecoDaFichaPublica } from "@/lib/db/filiacao-publica"
 import { resumoFiliados } from "@/lib/db/filiados"
@@ -371,15 +373,18 @@ export default async function FiliadosPage({
   const periodo =
     periodoBruto === "semana" || periodoBruto === "ano" ? periodoBruto : "mes"
 
+  const leituras = leiturasDaPagina("filiados")
   const [resumo, pendentesFicha, portal, enderecoFicha, paradasFicha] = await Promise.all([
     resumoFiliados(periodo),
-    podeRegistrar ? contarSolicitacoesPendentes() : Promise.resolve(0),
+    podeRegistrar ? leituras.ler("as solicitações a avaliar", contarSolicitacoesPendentes(), null) : Promise.resolve(0),
     // Indicador da Área do associado: erro aqui só tira o indicador.
     podeRegistrar ? resumoDoPortal().catch(() => null) : Promise.resolve(null),
     // O link é público: qualquer um daqui pode divulgá-lo.
     enderecoDaFichaPublica().catch(() => null),
-    podeRegistrar ? contarFichasParadas().catch(() => 0) : Promise.resolve(0),
+    podeRegistrar ? leituras.ler("as fichas paradas", contarFichasParadas(), 0) : Promise.resolve(0),
   ])
+
+  if (resumo.vinculosIndisponiveis) leituras.falhas.push("os gráficos de regime de trabalho e de condição na fonte")
 
   const condicao = (nome: string) =>
     resumo.porCondicao.find((c) => c.condicao === nome)?.total ?? 0
@@ -557,7 +562,7 @@ export default async function FiliadosPage({
             icone={ClipboardCheck}
             indicador={
               [
-                pendentesFicha > 0 ? `${pendentesFicha.toLocaleString("pt-BR")} aguardando avaliação` : "Nenhuma para avaliar",
+                pendentesFicha === null ? "Não carregou agora" : pendentesFicha > 0 ? `${pendentesFicha.toLocaleString("pt-BR")} aguardando avaliação` : "Nenhuma para avaliar",
                 paradasFicha > 0 ? `${paradasFicha} parada${paradasFicha === 1 ? "" : "s"} no meio` : null,
               ]
                 .filter(Boolean)
@@ -587,6 +592,8 @@ export default async function FiliadosPage({
           />
         )}
       </div>
+
+      <FalhaDeLeitura falhas={leituras.falhas} />
 
       {/* Indicadores */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

@@ -1,6 +1,7 @@
 import { expect, test } from "playwright/test"
 
 import {
+  cobrancaAutomaticaEsgotada,
   competenciaAplica,
   conferirComunicado,
   dentroDoPeriodo,
@@ -180,5 +181,25 @@ test.describe("conferência das inclusões e exclusões", () => {
     expect(conferirComunicado("exclusao", [202611, 202612], 202612, 202611)).toMatchObject({ ok: false, texto: "Ainda descontado em 12/2026" })
     expect(conferirComunicado("exclusao", [202611], 202612, 202611)?.ok).toBe(true)
     expect(conferirComunicado("exclusao", [202610], 202610, 202611)).toBeNull()
+  })
+})
+
+test.describe("cobrança automática esgotada", () => {
+  const base = { situacao: "atrasada" as const, automaticas: 3, ultimaCobranca: "2026-11-20", hoje: "2026-11-27" }
+
+  test("três cobranças sem resposta e o intervalo passado", () => {
+    expect(cobrancaAutomaticaEsgotada(base)).toBe(true)
+    expect(cobrancaAutomaticaEsgotada({ ...base, situacao: "deposito_menor" })).toBe(true)
+  })
+
+  test("antes do intervalo, com cobranças a sair ou já resolvida, não", () => {
+    expect(cobrancaAutomaticaEsgotada({ ...base, hoje: "2026-11-26" })).toBe(false)
+    expect(cobrancaAutomaticaEsgotada({ ...base, automaticas: 2 })).toBe(false)
+    expect(cobrancaAutomaticaEsgotada({ ...base, situacao: "paga" })).toBe(false)
+    expect(cobrancaAutomaticaEsgotada({ ...base, ultimaCobranca: null })).toBe(false)
+  })
+
+  test("contato registrado por alguém adia o aviso", () => {
+    expect(cobrancaAutomaticaEsgotada({ ...base, ultimaCobranca: "2026-11-25" })).toBe(false)
   })
 })

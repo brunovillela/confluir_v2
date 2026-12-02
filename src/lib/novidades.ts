@@ -108,6 +108,10 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Cessão de espaços", texto: "Gerar de novo some quando o termo já está assinado pelas duas partes." },
       { modulo: "Patrimônio", texto: "Item emprestado (em cautela) não pode ser inativado antes da devolução." },
       { modulo: "Hospedagem", texto: "Reserva já faturada não muda mais; cancelar um cupom reservado tira o cupom da reserva; e a página da reserva mostra o relatório enviado pelo hotel." },
+      { modulo: "Filiados", texto: "Receitas: os números do ano e de Todos os anos são somados no banco e abrem bem mais rápido. Se alguma remessa não puder ser somada, a página avisa em vez de mostrar um total menor." },
+      { modulo: "Filiados", texto: "Controle de envio: quando a cobrança automática se esgota (3 cobranças sem resposta) ou a empresa em atraso não tem contato da folha com e-mail, um alerta e a pendência Cobrança automática parada avisam a equipe." },
+      { modulo: "Filiados", texto: "Telas de filiação e receitas: quando algo não carrega, a página diz o que faltou em vez de mostrar uma lista vazia." },
+      { modulo: "Portal do associado", texto: "Contribuição: se as cobranças Pix não carregarem, a página avisa em vez de dizer que não há cobrança." },
     ],
   },
   {

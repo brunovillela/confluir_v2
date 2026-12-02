@@ -26,9 +26,9 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  *    comprovante por fonte/remessa. Veio 100% vazia do Bubble; o registro
  *    passa a ser feito por aqui.
  *
- * A tabela de lançamentos não tem índice em remessa_id: as linhas da
- * remessa são carregadas em lotes e agregadas em memória, com cache de
- * 10 minutos por remessa (contagens via PostgREST estouram timeout).
+ * As linhas de UMA remessa são carregadas em lotes (índice de cobertura por
+ * remessa) e agregadas em memória, com cache de 10 minutos. Os totais de
+ * várias remessas são somados no banco (totaisDasRemessas).
  */
 
 export type RemessaLinha = {
@@ -122,6 +122,8 @@ export type RelatorioFonte = {
     matriculaSindical: string | null
     matriculaFonte: string | null
   }[]
+  /** Os nomes dos não encontrados não puderam ser lidos (aparecem em branco). */
+  nomesIndisponiveis?: boolean
 }
 
 function rotuloRemessa(ordem: number | null, ano: string | null): string {
@@ -205,18 +207,58 @@ async function lancamentosDaRemessa(
   return linhas
 }
 
+const cacheTotais = new Map<string, { expira: number; lancamentos: number; valor: number }>()
+
 export function invalidarCacheRemessa(remessaId: string) {
   cacheLancamentos.delete(remessaId)
+  cacheTotais.delete(remessaId)
+}
+
+/**
+ * Lançamentos e valor de cada remessa, somados no banco (RPC
+ * filiacao_receitas_totais) e guardados 10 minutos. Em fatias de 12 remessas,
+ * quatro por vez: somar o histórico inteiro numa consulta só estoura o tempo
+ * com o cache do banco frio. A remessa da fatia que falhou fica fora do mapa.
+ */
+async function totaisDasRemessas(ids: string[]): Promise<Map<string, { lancamentos: number; valor: number }>> {
+  const agora = Date.now()
+  const totais = new Map<string, { lancamentos: number; valor: number }>()
+  const faltam: string[] = []
+  for (const id of ids) {
+    const c = cacheTotais.get(id)
+    if (c && c.expira > agora) totais.set(id, c)
+    else faltam.push(id)
+  }
+  const fatias: string[][] = []
+  for (let i = 0; i < faltam.length; i += 12) fatias.push(faltam.slice(i, i + 12))
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const somar = async (fatia: string[]) => {
+    const { data, error } = await admin.rpc("filiacao_receitas_totais", { p_emp: emp, p_remessas: fatia })
+    if (error) {
+      console.error("[receitas] totais das remessas:", error.message)
+      return
+    }
+    for (const l of (data ?? []) as { remessa_id: string; lancamentos: number; valor: number | string }[]) {
+      const t = { lancamentos: Number(l.lancamentos), valor: Number(l.valor) }
+      totais.set(l.remessa_id, t)
+      cacheTotais.set(l.remessa_id, { expira: agora + 10 * 60_000, ...t })
+    }
+  }
+  for (let i = 0; i < fatias.length; i += 4) await Promise.all(fatias.slice(i, i + 4).map(somar))
+  return totais
 }
 
 export async function buscarRemessa(id: string): Promise<RemessaLinha | null> {
   const admin = await createAdminClient()
-  const { data } = await admin
+  const { data, error } = await admin
     .from("filiacao_recebe_remessa")
     .select("id, ano, mes, tipo, aberto, ordem")
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
+  // 22P02: id malformado no endereço — é "não encontrada".
+  if (error && error.code !== "22P02") throw new Error(`Falha ao abrir a remessa: ${mensagemErro(error)}`)
   if (!data) return null
   return { ...data, rotulo: rotuloRemessa(data.ordem, data.ano) }
 }
@@ -225,11 +267,12 @@ export async function recebimentosDaRemessa(
   remessaId: string
 ): Promise<Map<string, Recebimento>> {
   const admin = await createAdminClient()
-  const { data } = await admin
+  const { data, error } = await admin
     .from("filiacao_recebe_comprovacao")
     .select("id, data, valor, comprovante, fonte_pg_id")
     .eq("remessa_id", remessaId)
     .eq("emp_proprietaria_id", await tenantAtual())
+  if (error) throw new Error(`Falha ao ler os depósitos da remessa: ${mensagemErro(error)}`)
   // Uma fonte pode ter mais de um depósito (pagou em duas transferências,
   // 30/11/2026): o recebimento é a SOMA, com a data do mais recente.
   const porFonte = new Map<string, Recebimento>()
@@ -255,7 +298,7 @@ export async function recebimentosDaRemessa(
 export async function depositosDaFonte(remessaId: string, fonteId: string): Promise<Deposito[]> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const { data } = await admin
+  const { data, error } = await admin
     .from("filiacao_recebe_comprovacao")
     .select("id, data, valor, comprovante, banco_lancamento_id, created_at")
     .eq("remessa_id", remessaId)
@@ -263,16 +306,19 @@ export async function depositosDaFonte(remessaId: string, fonteId: string): Prom
     .eq("emp_proprietaria_id", emp)
     .order("data", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: true, nullsFirst: true })
+  if (error) throw new Error(`Falha ao ler os depósitos da fonte: ${mensagemErro(error)}`)
   const lista = data ?? []
   const ids = lista.map((c) => String(c.id))
   const conciliados = new Set<string>()
   if (ids.length) {
-    const { data: usados } = await admin
+    const { data: usados, error: erroUsados } = await admin
       .from("banco_lancamentos")
       .select("comprovacao_id")
       .eq("emp_proprietaria_id", emp)
       .eq("situacao", "conciliado")
       .in("comprovacao_id", ids)
+    // Sem saber o que está conciliado, o depósito apareceria livre para editar.
+    if (erroUsados) throw new Error(`Falha ao ler os depósitos conciliados: ${mensagemErro(erroUsados)}`)
     for (const u of usados ?? []) if (u.comprovacao_id) conciliados.add(String(u.comprovacao_id))
   }
   return lista.map((c) => ({
@@ -438,6 +484,7 @@ export async function relatorioFonteRemessa(
   // O nome como veio na relação (supabase/filiacao-recebe-nome.sql): só dos
   // não encontrados, e fora do carregamento da remessa para não perder o
   // índice cobrindo. Sem a coluna, ficam sem nome.
+  let nomesIndisponiveis = false
   if (naoEncontrados.length > 0) {
     const admin = await createAdminClient()
     const nomes = new Map<string, string>()
@@ -447,7 +494,11 @@ export async function relatorioFonteRemessa(
         .select("id, nome")
         .in("id", naoEncontrados.slice(de, de + 200).map((l) => l.id))
         .not("nome", "is", null)
-      if (error) break
+      if (error) {
+        console.error("[receitas] nomes dos não encontrados:", error.message)
+        nomesIndisponiveis = true
+        break
+      }
       for (const r of data ?? []) nomes.set(String(r.id), String(r.nome))
     }
     for (const l of naoEncontrados) l.nome = nomes.get(l.id) ?? null
@@ -478,7 +529,7 @@ export async function relatorioFonteRemessa(
     (a.nome ?? "").localeCompare(b.nome ?? "", "pt-BR")
   )
 
-  return { lancamentos, naoEncontrados, pagantesNaoAtivos, ativosNaoPagantes }
+  return { lancamentos, naoEncontrados, pagantesNaoAtivos, ativosNaoPagantes, nomesIndisponiveis }
 }
 
 /**
@@ -504,10 +555,19 @@ async function lancamentosRemessaVizinha(
       .order("ordem", { ascending: sentido === "seguinte" })
       .limit(1)
       .maybeSingle()
-  const alvo =
-    (await vizinha("anterior")).data ?? (await vizinha("seguinte")).data
+  // A falha aqui lança: sem o histórico, a matrícula não casa e a pessoa
+  // entraria como "não encontrada" numa relação gravada.
+  let alvo: { id: string } | null = null
+  for (const sentido of ["anterior", "seguinte"] as const) {
+    const { data, error } = await vizinha(sentido)
+    if (error) throw new Error(`Falha ao achar a remessa vizinha: ${mensagemErro(error)}`)
+    if (data) {
+      alvo = data
+      break
+    }
+  }
   if (!alvo) return []
-  return lancamentosDaRemessa(alvo.id).catch(() => [])
+  return lancamentosDaRemessa(alvo.id)
 }
 
 /**
@@ -555,26 +615,25 @@ export type IndicadoresAnuais = {
   contribuicoes: number
   remessas: number
   media: number
+  /** Remessas que não puderam ser somadas agora (os números estão incompletos). */
+  semTotal: number
 }
 
-/**
- * Indicadores agregados de um ano (ou de tudo, se `ano` vier vazio): soma os
- * totais já calculados de cada remessa daquele ano (detalheRemessa é cacheado).
- */
+/** Indicadores agregados de um ano (ou de tudo, se `ano` vier vazio). */
 export async function indicadoresAnuais(
-  ano?: string
+  ano?: string,
+  todas?: RemessaLinha[]
 ): Promise<IndicadoresAnuais> {
-  const todas = await listarRemessas()
+  todas ??= await listarRemessas()
   const alvo = ano
     ? todas.filter((r) => String(Math.floor((r.ordem ?? 0) / 100)) === ano)
     : todas
   let totalRecebido = 0
   let contribuicoes = 0
-  for (const r of alvo) {
-    const det = await detalheRemessa(r.id).catch(() => null)
-    if (!det) continue
-    totalRecebido += det.totais.valorInformado
-    contribuicoes += det.totais.pagantes
+  const totais = await totaisDasRemessas(alvo.map((r) => r.id))
+  for (const t of totais.values()) {
+    totalRecebido += t.valor
+    contribuicoes += t.lancamentos
   }
   return {
     ano: ano ?? null,
@@ -582,6 +641,7 @@ export async function indicadoresAnuais(
     contribuicoes,
     remessas: alvo.length,
     media: contribuicoes > 0 ? totalRecebido / contribuicoes : 0,
+    semTotal: alvo.length - totais.size,
   }
 }
 
@@ -609,7 +669,7 @@ export async function resolverFiliadosLoteDetalhado(
   const [stats, vinculos, atuais, vizinhos] = await Promise.all([
     estatisticasFontes(),
     vinculosDaFonte(fonteId),
-    lancamentosDaRemessa(remessaId).catch(() => [] as LancamentoBruto[]),
+    lancamentosDaRemessa(remessaId),
     lancamentosRemessaVizinha(remessaId),
   ])
 
@@ -784,11 +844,12 @@ export async function formasDosLancamentos(
   const admin = await createAdminClient()
   const empId = await tenantAtual()
   for (let de = 0; de < ids.length; de += 200) {
-    const { data } = await admin
+    const { data, error } = await admin
       .from("filiacao_recebe")
       .select("id, forma_recebimento")
       .in("id", ids.slice(de, de + 200))
       .eq("emp_proprietaria_id", empId)
+    if (error) throw new Error(`Falha ao ler a forma de recebimento: ${mensagemErro(error)}`)
     for (const r of data ?? []) mapa.set(r.id as string, formaRecebimento(r.forma_recebimento))
   }
   return mapa

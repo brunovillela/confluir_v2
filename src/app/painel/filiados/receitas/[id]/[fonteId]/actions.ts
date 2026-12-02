@@ -389,7 +389,12 @@ export async function importarContribuicoes(
     if (ja.qtd > 0) return { erro: textoJaLancado(ja), jaLancado: ja }
   }
 
-  const resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, unicos)
+  let resolvidos: Awaited<ReturnType<typeof resolverParaGravar>>
+  try {
+    resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, unicos)
+  } catch (e) {
+    return { erro: `Não foi possível identificar as pessoas da relação: ${mensagemErro(e)} Nada foi gravado.` }
+  }
   let identificados = 0
   let naoEncontrados = 0
   const gravacao = await gravarRelacao({
@@ -523,9 +528,12 @@ export async function incluirContribuicao(
     if (valor === null) return { erro: "Informe o valor da contribuição." }
     cpf = cpfLimpo || null
 
-    const [resolvido] = await resolverFiliadosLote(fonteDb, remessaId, [
-      { cpf, matriculaFonte: matricula },
-    ])
+    let resolvido: string | null | undefined
+    try {
+      ;[resolvido] = await resolverFiliadosLote(fonteDb, remessaId, [{ cpf, matriculaFonte: matricula }])
+    } catch (e) {
+      return { erro: `Não foi possível identificar o filiado: ${mensagemErro(e)} Nada foi gravado.` }
+    }
     if (!resolvido) {
       return {
         erro: "Filiado não encontrado pelo CPF/matrícula — confira os dados ou use a importação em massa (que aceita não encontrados).",

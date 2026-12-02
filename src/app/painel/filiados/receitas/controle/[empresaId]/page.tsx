@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Building2, ExternalLink, FileDown, Plus, UserMinus, UserPlus } from "lucide-react"
 
+import { FalhaDeLeitura } from "@/components/falha-de-leitura"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -21,11 +22,14 @@ import {
   tiposControlados,
   unidadeRepasse,
 } from "@/lib/db/repasse"
+import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 import {
+  cobrancaAutomaticaEsgotada,
   competenciaValida,
   diasDeAtraso,
   ehTipoContribuicao,
+  MAX_COBRANCAS_AUTOMATICAS,
   regraEfetiva,
   ROTULO_EVENTO,
   ROTULO_SITUACAO,
@@ -60,7 +64,8 @@ export default async function ControleEmpresaPage({
   await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
   const { empresaId } = await params
   const p = await searchParams
-  await garantirRemessas().catch(() => 0)
+  const leituras = leiturasDaPagina("controle de envio da empresa")
+  await leituras.ler("a criação automática da remessa do mês", garantirRemessas(), 0)
   const unidade = await unidadeRepasse(empresaId)
   if (!unidade) notFound()
   const [regras, contatos, eventos, pendencias, periodosMapa] = await Promise.all([
@@ -76,13 +81,17 @@ export default async function ControleEmpresaPage({
   const [quadro, comunicacoes, extrato, linkRh, envios, cobrancaEntidade, naAutomatica] = await Promise.all([
     quadroRepasse({ tipo, empresaId: unidade.id }),
     comunicacoesDaEmpresa(unidade.id, unidade.fontes),
-    depositosNoExtrato(unidade.id).catch(() => null),
-    linkDaEmpresa(unidade.id).catch(() => null),
-    enviosDaEmpresa(unidade.id).catch(() => []),
-    configCobrancaAutomatica().catch(() => ({ disponivel: false, ligada: false, lembreteDias: 3 })),
-    empresaNaCobrancaAutomatica(unidade.id).catch(() => true),
+    leituras.ler("os depósitos achados no extrato", depositosNoExtrato(unidade.id), null),
+    leituras.ler("o link do RH", linkDaEmpresa(unidade.id), null),
+    leituras.ler("os envios do RH", enviosDaEmpresa(unidade.id), []),
+    leituras.ler("a cobrança automática", configCobrancaAutomatica(), null),
+    leituras.ler("a situação da empresa na cobrança automática", empresaNaCobrancaAutomatica(unidade.id), null),
   ])
-  const confirmacoes = await confirmacoesDasComunicacoes(comunicacoes.map((c) => c.id)).catch(() => new Map<string, { em: string; por: string }>())
+  const confirmacoes = await leituras.ler(
+    "as confirmações do RH",
+    confirmacoesDasComunicacoes(comunicacoes.map((c) => c.id)),
+    new Map<string, { em: string; por: string }>()
+  )
   const hrefEnvio = (id: string) => `/painel/filiados/receitas/controle/${unidade.id}/envio/${id}`
   const linha = quadro.linhas[0]
   const regra = linha?.regra ?? regraEfetiva(tipo, regras.geral[tipo], daEmpresa[tipo])
@@ -131,6 +140,8 @@ export default async function ControleEmpresaPage({
           </Button>
         </div>
       </div>
+
+      <FalhaDeLeitura falhas={leituras.falhas} />
 
       {semValores && (
         <Alert className="border-success/40">
@@ -244,6 +255,12 @@ export default async function ControleEmpresaPage({
                       </dd>
                     </div>
                   </dl>
+                  {cobrancaEntidade?.ligada && naAutomatica && cobrancaAutomaticaEsgotada({ ...selecionada, hoje: quadro.hoje }) && (
+                    <p className="text-warning-fg text-sm font-medium">
+                      As {MAX_COBRANCAS_AUTOMATICAS} cobranças automáticas já saíram e nada chegou: o Confluir não cobra mais esta
+                      competência sozinho. Ligue, cobre à mão ou mande um ofício, e registre o contato aqui.
+                    </p>
+                  )}
                   {selecionada.situacao === "atrasada" && (
                     <p className="text-destructive text-sm font-medium">
                       {diasDeAtraso(quadro.hoje, selecionada.prazoEnvio)} dia(s) de atraso na relação.
@@ -436,7 +453,11 @@ export default async function ControleEmpresaPage({
                 Alterar na página do empregador
               </Link>
               <div className="mt-2 border-t pt-3">
-                <CobrancaAutomaticaEmpresa empresaId={unidade.id} incluida={naAutomatica} ligadaNaEntidade={cobrancaEntidade.ligada} />
+                {cobrancaEntidade === null || naAutomatica === null ? (
+                  <p className="text-muted-foreground text-sm">A situação na cobrança automática não carregou agora. Recarregue a página.</p>
+                ) : (
+                  <CobrancaAutomaticaEmpresa empresaId={unidade.id} incluida={naAutomatica} ligadaNaEntidade={cobrancaEntidade.ligada} />
+                )}
               </div>
             </CardContent>
           </Card>

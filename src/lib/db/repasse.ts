@@ -5,11 +5,13 @@ import { listarFontesPagadoras, type FontePagadora } from "@/lib/db/fontes"
 import { listarGrupos } from "@/lib/db/grupos-empresariais"
 import { listarRemessas } from "@/lib/db/receitas"
 import {
+  cobrancaAutomaticaEsgotada,
   competenciaAplica,
   dentroDoPeriodo,
   competenciaDoDia,
   competenciaValida,
   janelaCompetencias,
+  PREFIXO_COBRANCA_AUTOMATICA,
   prazoDaCompetencia,
   quedaNaRelacao,
   regraEfetiva,
@@ -70,7 +72,7 @@ export type RegrasRepasse = {
 export async function regrasRepasse(): Promise<RegrasRepasse> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const [{ data, error }, { data: org }] = await Promise.all([
+  const [{ data, error }, { data: org, error: erroOrg }] = await Promise.all([
     admin
       .from("filiacao_repasse_regras")
       .select("id, empresa_id, tipo, controla, meses, dia_envio, dia_deposito, observacao")
@@ -81,6 +83,10 @@ export async function regrasRepasse(): Promise<RegrasRepasse> {
   if (error) {
     if (esquemaAusente(error)) return vazio
     throw new Error(`Falha ao ler as regras do controle de envio: ${mensagemErro(error)}`)
+  }
+  // Sem isto, a falha parecia "controle não ativado".
+  if (erroOrg && !esquemaAusente(erroOrg)) {
+    throw new Error(`Falha ao ler o início do controle de envio: ${mensagemErro(erroOrg)}`)
   }
   const geral: RegrasRepasse["geral"] = {}
   const porEmpresa: RegrasRepasse["porEmpresa"] = new Map()
@@ -209,6 +215,10 @@ export type CelulaRepasse = {
   /** Remessa da competência × tipo, se já criada (para abrir a fonte em Receitas). */
   remessaId: string | null
   ultimoEvento: { evento: string; data: string } | null
+  /** Cobranças automáticas já mandadas nesta competência. */
+  automaticas: number
+  /** Dia da última cobrança ou contato (de qualquer origem). */
+  ultimaCobranca: string | null
   /** A relação lançada veio bem menor que as anteriores (lib/repasse.ts quedaNaRelacao). */
   alerta: string | null
   /** O envio mais recente do RH pelo link (não arquivado), se houver. */
@@ -323,7 +333,10 @@ export async function quadroRepasse(opcoes: {
         .order("enviado_em")
         .order("id")
         .range(a, b)
-    ).catch(() => [] as EnvioBruto[]),
+    ).catch((e: { code?: string }) => {
+      if (esquemaAusente(e)) return [] as EnvioBruto[]
+      throw e
+    }),
   ])
   const enviosPor = new Map<string, EnvioBruto>()
   for (const e of envios) enviosPor.set(`${e.empresa_id}|${e.competencia}`, e)
@@ -389,6 +402,7 @@ export async function quadroRepasse(opcoes: {
       const prazoEnvio = prazoDaCompetencia(c, regra.diaEnvio)
       const prazoDeposito = prazoDaCompetencia(c, regra.diaDeposito)
       const ultimo = evs.at(-1)
+      const cobrancas = evs.filter((e) => e.evento === "cobranca" || e.evento === "contato")
       const envio = enviosPor.get(`${u.id}|${c}`)
       return {
         competencia: c,
@@ -412,6 +426,8 @@ export async function quadroRepasse(opcoes: {
         prazoDeposito,
         remessaId: base.remessas.get(c) ?? null,
         ultimoEvento: ultimo ? { evento: ultimo.evento, data: ultimo.data } : null,
+        automaticas: cobrancas.filter((e) => e.observacao?.startsWith(PREFIXO_COBRANCA_AUTOMATICA)).length,
+        ultimaCobranca: cobrancas.reduce<string | null>((m, e) => (m === null || e.data > m ? e.data : m), null),
         alerta: null,
         envioRh: envio
           ? { id: envio.id, enviadoEm: envio.enviado_em, enviadoPor: envio.enviado_por, semDesconto: envio.sem_desconto, nomeArquivo: envio.nome_arquivo }
@@ -610,7 +626,11 @@ export { unidadesDeRepasse }
 /** Dias que um contato/cobrança registrado tira a empresa dos avisos. */
 export const DIAS_SILENCIO_COBRANCA = 3
 
-const cacheAvisos = new Map<string, { expira: number; valor: { atrasadas: number; doRh: number } | null }>()
+/** Empresa com competência em atraso e se a cobrança automática dela já se esgotou em alguma. */
+export type EmpresaEmAtraso = { id: string; nome: string; esgotadas: { competencia: number; tipo: TipoContribuicao }[] }
+
+type AvisosRepasse = { atrasadas: number; doRh: number; emAtraso: EmpresaEmAtraso[] }
+const cacheAvisos = new Map<string, { expira: number; valor: AvisosRepasse }>()
 
 /**
  * Empresas com relação ou depósito atrasado nas 3 últimas competências da
@@ -627,7 +647,12 @@ export async function relacoesDoRhALancar(): Promise<number | null> {
   return (await avisosRepasse())?.doRh ?? null
 }
 
-async function avisosRepasse(): Promise<{ atrasadas: number; doRh: number } | null> {
+/** Empresas com algo em atraso nos 12 meses (para a cobrança automática que parou). */
+export async function empresasEmAtraso(): Promise<EmpresaEmAtraso[]> {
+  return (await avisosRepasse())?.emAtraso ?? []
+}
+
+async function avisosRepasse(): Promise<AvisosRepasse | null> {
   const emp = await tenantAtual()
   const c = cacheAvisos.get(emp)
   if (c && c.expira > Date.now()) return c.valor
@@ -637,6 +662,7 @@ async function avisosRepasse(): Promise<{ atrasadas: number; doRh: number } | nu
   if (!regras.disponivel) return null
   const limite = new Date(Date.now() - DIAS_SILENCIO_COBRANCA * 86_400_000).toISOString().slice(0, 10)
   const empresas = new Set<string>()
+  const emAtraso = new Map<string, EmpresaEmAtraso>()
   let doRh = 0
   for (const tipo of tiposControlados(regras)) {
     const q = await quadroRepasse({ tipo, meses: 12 })
@@ -649,9 +675,15 @@ async function avisosRepasse(): Promise<{ atrasadas: number; doRh: number } | nu
           !(cel.ultimoEvento && (cel.ultimoEvento.evento === "cobranca" || cel.ultimoEvento.evento === "contato") && cel.ultimoEvento.data >= limite)
       )
       if (cobrar) empresas.add(l.id)
+      for (const cel of l.celulas) {
+        if (cel.competencia < regras.desde || !SITUACOES_COBRAR.includes(cel.situacao)) continue
+        const e = emAtraso.get(l.id) ?? { id: l.id, nome: l.nome, esgotadas: [] }
+        if (cobrancaAutomaticaEsgotada({ ...cel, hoje: q.hoje })) e.esgotadas.push({ competencia: cel.competencia, tipo })
+        emAtraso.set(l.id, e)
+      }
     }
   }
-  const valor = { atrasadas: empresas.size, doRh }
+  const valor = { atrasadas: empresas.size, doRh, emAtraso: [...emAtraso.values()] }
   cacheAvisos.set(emp, { expira: Date.now() + 10 * 60_000, valor })
   return regras.desde === null ? { ...valor, atrasadas: 0 } : valor
 }
@@ -783,8 +815,8 @@ const ultimaGarantia = new Map<string, number>()
  * competências até a corrente (o mês anterior), desde o início do controle e
  * no máximo MESES_AUTOMATICOS para trás, em que a regra geral ou a de alguma
  * empresa prevê desconto. Roda ao abrir Receitas, o controle de envio ou o
- * painel (não há tarefa agendada por entidade): no máximo uma vez a cada 10
- * minutos por entidade. O índice único (migração 20261115153331) impede
+ * painel, além da tarefa diária (/api/repasse/tick): nas telas, no máximo uma
+ * vez a cada 10 minutos por entidade. O índice único (migração 20261115153331) impede
  * duplicar se duas telas rodarem ao mesmo tempo. Devolve quantas criou.
  */
 export async function garantirRemessas(forcar = false): Promise<number> {

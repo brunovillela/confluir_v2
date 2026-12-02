@@ -3,7 +3,7 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
-import { hojeSP, lerEmLotes, lerEmLotesPorIds } from "@/lib/db/comum"
+import { esquemaAusente, hojeSP, lerEmLotes, lerEmLotesPorIds } from "@/lib/db/comum"
 import { CONDICAO_ATIVO, filiadosAtivos } from "@/lib/db/filiacao-ativos"
 import { lerRegrasInadimplencia } from "@/lib/db/filiacao-direitos"
 import type { RegraInadimplencia } from "@/lib/filiacao-direitos-constantes"
@@ -645,7 +645,11 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
         .is("revogada_em", null)
         .order("id")
         .range(de, ate)
-  ).catch(() => [])
+  ).catch((e: { code?: string }) => {
+    // Sem as suspensões, quem está suspenso apareceria como inadimplente.
+    if (esquemaAusente(e)) return []
+    throw e
+  })
   const suspensosPorCpf = suspensoesVigentes(suspensoes)
   // Acompanhamento de "sem desconto" em vigor, por CPF.
   const hojeDia = hojeSP()

@@ -21,6 +21,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Avançar etapa tem a caixa Avisar o filiado, marcada, nos avanços que mandam aviso. Cobranças Pix: a baixa feita por engano pode ser desfeita, com motivo.
 - Substituir a ficha ou a carta do vínculo pede confirmação e apaga o arquivo anterior quando nenhum outro cadastro o usa.
 - A troca de condição em massa pela remessa deixa nota no prontuário de cada um e não muda mais as datas de ativação já registradas; e a caixa "Aceita receber mensagens", que não fazia nada, saiu — a mala direta se decide em Consentimentos.
+- Receitas: os números do ano e de Todos os anos são somados no banco e abrem bem mais rápido. Se alguma remessa não puder ser somada, a página avisa em vez de mostrar um total menor.
+- Controle de envio: quando a cobrança automática se esgota (3 cobranças sem resposta) ou a empresa em atraso não tem contato da folha com e-mail, um alerta e a pendência Cobrança automática parada avisam a equipe.
+- Telas de filiação e receitas: quando algo não carrega, a página diz o que faltou em vez de mostrar uma lista vazia.
 
 ### Representação Sindical
 
@@ -100,6 +103,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Portal do associado
 
 - A tela de entrada tem o link Dúvidas? Veja como entrar, que abre o passo a passo sem login.
+- Contribuição: se as cobranças Pix não carregarem, a página avisa em vez de dizer que não há cobrança.
 
 ## 01/12/2026 — Ofícios: enviar para assinatura depois de salvar
 

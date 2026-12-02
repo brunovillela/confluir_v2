@@ -33,6 +33,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { ContatosEmergencia } from "@/components/contatos-emergencia"
+import { FalhaDeLeitura } from "@/components/falha-de-leitura"
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { TrilhaEtapas } from "@/components/trilha-etapas"
 import { requirePermissao } from "@/lib/auth"
@@ -62,6 +63,7 @@ import {
   formatarMoeda,
   formatarTelefone,
 } from "@/lib/formato"
+import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { podeAcessar } from "@/lib/permissoes"
 import { ROTULO_ORIGEM_DESCADASTRO, type OrigemDescadastro } from "@/lib/db/comunicacao-descadastro"
 
@@ -194,7 +196,12 @@ export default async function FiliadoPage({
   } = perfil
 
   // Pedidos do portal (desfiliação, mudança de emprego) de todos os cadastros da pessoa.
-  const pedidosPortal = await pedidosDoFiliado([String(f.id), ...outrosRegistros.map((o) => String(o.id))]).catch(() => [])
+  const leituras = leiturasDaPagina("ficha do filiado")
+  const pedidosPortal = await leituras.ler(
+    "os pedidos do portal",
+    pedidosDoFiliado([String(f.id), ...outrosRegistros.map((o) => String(o.id))]),
+    []
+  )
   const empresasDosPedidos = await nomesDasEmpresasDosPedidos(
     pedidosPortal.map((p) => String((p.dados as { empresaId?: string | null }).empresaId ?? "")).filter(Boolean)
   ).catch(() => new Map<string, string>())
@@ -298,6 +305,11 @@ export default async function FiliadoPage({
             )}
           </div>
         </div>
+        {leituras.falhas.length > 0 && (
+          <div className="mb-4">
+            <FalhaDeLeitura falhas={leituras.falhas} />
+          </div>
+        )}
         {visualizar === "cpf" && (
           <Alert variant="destructive" className="mb-4">
             <AlertDescription>

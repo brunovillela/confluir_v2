@@ -135,12 +135,14 @@ type LinkAberto = { id: string; empresaId: string }
 async function abrir(token: string): Promise<LinkAberto | null> {
   if (!/^[A-Za-z0-9_-]{32,64}$/.test(token)) return null
   const admin = await createAdminClient()
-  const { data } = await admin
+  const { data, error } = await admin
     .from("filiacao_repasse_links")
     .select("id, empresa_id, revogado_em, ultimo_acesso_em")
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("token", token)
     .maybeSingle()
+  // Falha do banco não é link inválido: o RH veria "link desativado" à toa.
+  if (error && !esquemaAusente(error)) throw new Error("Não foi possível abrir o link agora. Tente de novo em instantes.")
   if (!data || data.revogado_em) return null
   // Marca o acesso (no máximo a cada 10 minutos).
   if (!data.ultimo_acesso_em || Date.now() - Date.parse(data.ultimo_acesso_em) > 10 * 60_000) {
@@ -462,10 +464,11 @@ export async function arquivarEnvio(envioId: string, usuarioNome: string | null)
 export async function confirmacoesDasComunicacoes(ids: string[]): Promise<Map<string, { em: string; por: string }>> {
   if (ids.length === 0) return new Map()
   const admin = await createAdminClient()
-  const { data } = await admin
+  const { data, error } = await admin
     .from("filiacao_desconto_confirmacoes")
     .select("comunicacao_id, confirmado_em, confirmado_por")
     .eq("emp_proprietaria_id", await tenantAtual())
     .in("comunicacao_id", ids)
+  if (error && !esquemaAusente(error)) throw new Error(`Falha ao ler as confirmações do RH: ${mensagemErro(error)}`)
   return new Map((data ?? []).map((c) => [c.comunicacao_id, { em: c.confirmado_em, por: c.confirmado_por }]))
 }

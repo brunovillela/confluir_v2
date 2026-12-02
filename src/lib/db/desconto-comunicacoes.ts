@@ -315,9 +315,16 @@ export async function comunicacoesDaEmpresa(empresaId: string, fontes: string[],
   // A competência mais recente que a empresa já mandou (para dizer "ainda não").
   if (fontes.length) {
     const maisAntigo = Math.min(...cabs.map((c) => Number(c.enviado_em.slice(0, 4)) * 100 + Number(c.enviado_em.slice(5, 7))))
-    const { data: resumo } = await admin.rpc("filiacao_repasse_resumo", { p_emp: emp, p_de: maisAntigo, p_ate: 210012 })
+    const resumo = await lerEmLotes<{ ordem: number; tipo: string; fonte_id: string }>((a, b) =>
+      admin
+        .rpc("filiacao_repasse_resumo", { p_emp: emp, p_de: maisAntigo, p_ate: 210012 })
+        .order("ordem")
+        .order("remessa_id")
+        .order("fonte_id")
+        .range(a, b)
+    )
     const daEmpresa = new Set(fontes)
-    for (const r of (resumo ?? []) as { ordem: number; tipo: string; fonte_id: string }[]) {
+    for (const r of resumo) {
       if (r.tipo === "Associativa" && daEmpresa.has(r.fonte_id) && r.ordem > ultimaCompetenciaDaEmpresa.valor) {
         ultimaCompetenciaDaEmpresa.valor = r.ordem
       }
@@ -447,9 +454,16 @@ export async function exclusoesNaoCumpridas(): Promise<ExclusaoNaoCumprida[]> {
   const nomeUnidade = new Map(unidades.map((u) => [u.id, u.nome]))
   const mesMin = Math.min(...cabs.map((x) => Number(x.enviado_em.slice(0, 4)) * 100 + Number(x.enviado_em.slice(5, 7))))
   // Relações das empresas desde o primeiro envio: a última competência de cada unidade.
-  const { data: resumo } = await admin.rpc("filiacao_repasse_resumo", { p_emp: emp, p_de: mesMin, p_ate: 210012 })
+  const resumo = await lerEmLotes<{ ordem: number; tipo: string; fonte_id: string }>((a, b) =>
+    admin
+      .rpc("filiacao_repasse_resumo", { p_emp: emp, p_de: mesMin, p_ate: 210012 })
+      .order("ordem")
+      .order("remessa_id")
+      .order("fonte_id")
+      .range(a, b)
+  )
   const ultimaDa = new Map<string, number>()
-  for (const r of (resumo ?? []) as { ordem: number; tipo: string; fonte_id: string }[]) {
+  for (const r of resumo) {
     if (r.tipo !== "Associativa") continue
     const u = unidadeDaFonte.get(r.fonte_id) ?? r.fonte_id
     if (r.ordem > (ultimaDa.get(u) ?? 0)) ultimaDa.set(u, r.ordem)

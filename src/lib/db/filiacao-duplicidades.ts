@@ -109,6 +109,7 @@ export async function listarDuplicidades(): Promise<Duplicidades> {
     admin.from("filiacao_duplicidades_ignoradas").select("tipo, chave, cadastros").eq("emp_proprietaria_id", emp),
   ])
   const disponivel = !(ignoradas.error && esquemaAusente(ignoradas.error))
+  if (ignoradas.error && disponivel) throw new Error(`Falha ao ler as duplicidades ignoradas: ${mensagemErro(ignoradas.error)}`)
 
   const vinculosDe = new Map<string, number>()
   for (const v of vinculos) vinculosDe.set(v.filiado_id, (vinculosDe.get(v.filiado_id) ?? 0) + 1)
@@ -199,12 +200,13 @@ export async function fichasParaMesclar(ids: string[], comLinks = true): Promise
   if (unicos.length < 2) return []
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const { data } = await admin
+  const { data, error } = await admin
     .from("filiacoes")
     .select("*")
     .eq("emp_proprietaria_id", emp)
     .in("id", unicos)
     .not("filiacao_excluida", "is", true)
+  if (error) throw new Error(`Falha ao abrir os cadastros: ${mensagemErro(error)}`)
   const linhas = ((data ?? []) as Record<string, unknown>[]).sort(
     (a, b) => unicos.indexOf(String(a.id)) - unicos.indexOf(String(b.id))
   )
@@ -247,13 +249,24 @@ export async function fichasParaMesclar(ids: string[], comLinks = true): Promise
         .range(de, ate)
     ),
   ])
-  if (vinculos.error) throw new Error(`Falha ao carregar os vínculos: ${mensagemErro(vinculos.error)}`)
+  // A comparação decide o que fica na união: lista vazia por falha enganaria.
+  for (const [oQue, erro] of [
+    ["os vínculos", vinculos.error],
+    ["os e-mails", emails.error],
+    ["os telefones", telefones.error],
+    ["os endereços", enderecos.error],
+    ["os contatos de emergência", emergencia.error],
+    ["os dados bancários", contas.error],
+  ] as const) {
+    if (erro) throw new Error(`Falha ao carregar ${oQue}: ${mensagemErro(erro)}`)
+  }
 
   const fontes = await nomesDeEmpresas([
     ...new Set((vinculos.data ?? []).map((v) => v.fonte_pagadora_id).filter((v): v is string => Boolean(v))),
   ])
   const contar = async (tabela: string, coluna: string, id: string) => {
-    const { count } = await admin.from(tabela).select("id", { count: "exact", head: true }).eq(coluna, id)
+    const { count, error } = await admin.from(tabela).select("id", { count: "exact", head: true }).eq(coluna, id)
+    if (error) throw new Error(`Falha ao contar os registros do cadastro: ${mensagemErro(error)}`)
     return count ?? 0
   }
   const documento = async (v: unknown) => {

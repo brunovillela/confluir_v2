@@ -8,6 +8,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { soCadastrosVivos } from "@/lib/db/filiacao-vivos"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 export type FiliadoNaEtapa = {
   id: string
@@ -41,13 +42,14 @@ async function carregarEtapa(
   const emp = await tenantAtual()
 
   // Excluído, unido a outro ou anonimizado não está em processo (item 17).
-  const { data, count } = await soCadastrosVivos(
+  const { data, count, error } = await soCadastrosVivos(
     admin.from("filiacoes").select(SELECT_FILIADO, { count: "exact" }).eq("emp_proprietaria_id", emp)
   )
     .eq("filiacao_condicao", condicao)
     // Mais tempo parado primeiro; sem carimbo (legado) vai ao fim.
     .order("condicao_desde", { ascending: true, nullsFirst: false })
     .limit(limite)
+  if (error) throw new Error(`Falha ao ler a etapa "${condicao}": ${mensagemErro(error)}`)
 
   return {
     condicao,

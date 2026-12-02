@@ -1,10 +1,11 @@
 import "server-only"
 
-import { hojeSP, lerEmLotes } from "@/lib/db/comum"
+import { esquemaAusente, hojeSP, lerEmLotes } from "@/lib/db/comum"
 import { contatosDaFolhaDe, emailDeCobranca, type ItemCobranca } from "@/lib/db/repasse-cobranca"
 import { dataBr } from "@/lib/db/desconto-comunicacoes"
 import {
   competenciaCorrente,
+  empresasEmAtraso,
   garantirRemessas,
   invalidarAvisosRepasse,
   quadroRepasse,
@@ -14,7 +15,15 @@ import {
 } from "@/lib/db/repasse"
 import { enviarEmail } from "@/lib/email"
 import { escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
-import { faltaACobrar, rotuloCompetencia, somarMeses, type TipoContribuicao } from "@/lib/repasse"
+import {
+  faltaACobrar,
+  MAX_COBRANCAS_AUTOMATICAS,
+  PREFIXO_COBRANCA_AUTOMATICA,
+  REPETIR_COBRANCA_DIAS,
+  rotuloCompetencia,
+  somarMeses,
+  type TipoContribuicao,
+} from "@/lib/repasse"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { origemAtual } from "@/lib/tenant-url"
 import { tenantAtual } from "@/lib/tenant"
@@ -34,10 +43,7 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  * automatica = false) ou sem contato da folha com e-mail fica de fora.
  */
 
-const REPETIR_DIAS = 7
-const MAX_AUTOMATICAS = 3
 const AUTOR = "Confluir (automático)"
-const PREFIXO_AUTOMATICA = "Cobrança automática"
 
 export type ConfigCobrancaAutomatica = { disponivel: boolean; ligada: boolean; lembreteDias: number }
 
@@ -48,7 +54,10 @@ export async function configCobrancaAutomatica(): Promise<ConfigCobrancaAutomati
     .select("filiacao_cobranca_automatica, filiacao_lembrete_dias")
     .eq("id", await tenantAtual())
     .maybeSingle()
-  if (error) return { disponivel: false, ligada: false, lembreteDias: 3 }
+  if (error) {
+    if (esquemaAusente(error)) return { disponivel: false, ligada: false, lembreteDias: 3 }
+    throw new Error(`Falha ao ler a cobrança automática: ${mensagemErro(error)}`)
+  }
   return {
     disponivel: true,
     ligada: data?.filiacao_cobranca_automatica === true,
@@ -70,7 +79,8 @@ export async function salvarConfigCobranca(ligada: boolean, lembreteDias: number
 /** A fonte pagadora entra na cobrança automática? */
 export async function empresaNaCobrancaAutomatica(empresaId: string): Promise<boolean> {
   const admin = await createAdminClient()
-  const { data } = await admin.from("empresa").select("repasse_cobranca_automatica").eq("id", empresaId).maybeSingle()
+  const { data, error } = await admin.from("empresa").select("repasse_cobranca_automatica").eq("id", empresaId).maybeSingle()
+  if (error) throw new Error(`Falha ao ler a cobrança automática da empresa: ${mensagemErro(error)}`)
   return data?.repasse_cobranca_automatica !== false
 }
 
@@ -82,6 +92,49 @@ export async function marcarEmpresaNaCobrancaAutomatica(empresaId: string, inclu
     .eq("id", empresaId)
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
+}
+
+/** Das empresas dadas, as marcadas como fora da cobrança automática. */
+async function foraDaCobrancaAutomatica(ids: string[]): Promise<Set<string>> {
+  const fora = new Set<string>()
+  const admin = await createAdminClient()
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await admin.from("empresa").select("id").in("id", ids.slice(i, i + 200)).eq("repasse_cobranca_automatica", false)
+    // Sem saber quem está fora, cobraria quem a entidade mandou não cobrar.
+    if (error) throw new Error(`Falha ao ler as empresas fora da cobrança automática: ${mensagemErro(error)}`)
+    for (const d of data ?? []) fora.add(String(d.id))
+  }
+  return fora
+}
+
+export type CobrancaParada = {
+  empresaId: string
+  nome: string
+  /** "esgotada": as 3 cobranças saíram sem resposta; "sem_contato": não há contato da folha com e-mail. */
+  motivo: "esgotada" | "sem_contato"
+  competencias: { competencia: number; tipo: TipoContribuicao }[]
+}
+
+/**
+ * Empresas em atraso que a cobrança automática não cobra mais, ou nem consegue
+ * cobrar (revisão da Filiação, item 37): antes ela parava sem avisar ninguém.
+ * Vazio com a cobrança desligada; a empresa marcada fora dela não entra.
+ */
+export async function cobrancasAutomaticasParadas(): Promise<CobrancaParada[]> {
+  const config = await configCobrancaAutomatica()
+  if (!config.ligada) return []
+  const emAtraso = await empresasEmAtraso()
+  if (emAtraso.length === 0) return []
+  const ids = emAtraso.map((e) => e.id)
+  const [fora, contatos] = await Promise.all([foraDaCobrancaAutomatica(ids), contatosDaFolhaDe(ids)])
+  const paradas: CobrancaParada[] = []
+  for (const e of emAtraso) {
+    if (fora.has(e.id)) continue
+    const semContato = !(contatos.get(e.id) ?? []).some((c) => c.email)
+    if (e.esgotadas.length > 0) paradas.push({ empresaId: e.id, nome: e.nome, motivo: "esgotada", competencias: e.esgotadas })
+    else if (semContato) paradas.push({ empresaId: e.id, nome: e.nome, motivo: "sem_contato", competencias: [] })
+  }
+  return paradas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
 }
 
 const somarDias = (iso: string, dias: number) => {
@@ -135,9 +188,9 @@ export async function rodarRepasseAutomatico(opcoes: { simular?: boolean } = {})
     if (e.evento === "lembrete") continue
     const k = chave(e.empresa_id, e.competencia, e.tipo)
     if (!ultimaCobranca.has(k) || e.data > ultimaCobranca.get(k)!) ultimaCobranca.set(k, e.data)
-    if (e.observacao?.startsWith(PREFIXO_AUTOMATICA)) automaticas.set(k, (automaticas.get(k) ?? 0) + 1)
+    if (e.observacao?.startsWith(PREFIXO_COBRANCA_AUTOMATICA)) automaticas.set(k, (automaticas.get(k) ?? 0) + 1)
   }
-  const limiteRepeticao = somarDias(hoje, -REPETIR_DIAS)
+  const limiteRepeticao = somarDias(hoje, -REPETIR_COBRANCA_DIAS)
 
   type Pendencia = ItemCobranca & { situacao: "lembrete" | "cobranca" }
   const porEmpresa = new Map<string, { nome: string; itens: Pendencia[] }>()
@@ -152,7 +205,7 @@ export async function rodarRepasseAutomatico(opcoes: { simular?: boolean } = {})
           situacao = "lembrete"
         } else if (
           faltaACobrar(c.situacao) !== null &&
-          (automaticas.get(k) ?? 0) < MAX_AUTOMATICAS &&
+          (automaticas.get(k) ?? 0) < MAX_COBRANCAS_AUTOMATICAS &&
           !((ultimaCobranca.get(k) ?? "") > limiteRepeticao)
         ) {
           situacao = "cobranca"
@@ -177,12 +230,10 @@ export async function rodarRepasseAutomatico(opcoes: { simular?: boolean } = {})
   const ids = [...porEmpresa.keys()]
   const [contatos, foraDaAutomatica, links] = await Promise.all([
     contatosDaFolhaDe(ids),
+    foraDaCobrancaAutomatica(ids),
     (async () => {
-      const { data } = await admin.from("empresa").select("id").in("id", ids).eq("repasse_cobranca_automatica", false)
-      return new Set((data ?? []).map((d) => d.id))
-    })(),
-    (async () => {
-      const { data } = await admin.from("filiacao_repasse_links").select("empresa_id, token").eq("emp_proprietaria_id", emp).is("revogado_em", null).in("empresa_id", ids)
+      const { data, error } = await admin.from("filiacao_repasse_links").select("empresa_id, token").eq("emp_proprietaria_id", emp).is("revogado_em", null).in("empresa_id", ids)
+      if (error && !esquemaAusente(error)) throw new Error(`Falha ao ler os links do RH: ${mensagemErro(error)}`)
       const origem = await origemAtual()
       return new Map((data ?? []).map((x) => [x.empresa_id, `${origem}/relacao/${x.token}`]))
     })(),
@@ -247,7 +298,7 @@ export async function rodarRepasseAutomatico(opcoes: { simular?: boolean } = {})
           observacao:
             envio.tipo === "lembrete"
               ? `Lembrete automático do prazo (${dataBr(i.prazo)}) enviado para ${enviados.join(", ")}.`
-              : `${PREFIXO_AUTOMATICA} (${n}/${MAX_AUTOMATICAS}) ${i.falta === "deposito" ? "do depósito" : "da relação"} enviada para ${enviados.join(", ")}.`,
+              : `${PREFIXO_COBRANCA_AUTOMATICA} (${n}/${MAX_COBRANCAS_AUTOMATICAS}) ${i.falta === "deposito" ? "do depósito" : i.falta === "diferenca" ? "da diferença do depósito" : "da relação"} enviada para ${enviados.join(", ")}.`,
           usuarioId: null,
           usuarioNome: AUTOR,
         })

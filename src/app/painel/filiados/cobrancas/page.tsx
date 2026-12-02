@@ -4,6 +4,7 @@ import { ArrowLeft, QrCode } from "lucide-react"
 
 import { TileIndicador } from "@/components/graficos/tile"
 import { moeda } from "@/components/graficos/base"
+import { FalhaDeLeitura } from "@/components/falha-de-leitura"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { requirePermissao } from "@/lib/auth"
 import { competenciaAtual, indicadoresCobranca, listarCobrancas, obterConfigCobranca, recebedorPix, rotuloCompetencia } from "@/lib/db/cobrancas"
 import { hojeSP } from "@/lib/db/comum"
+import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { BaixaCobrancaBotoes, ConfigCobrancaForm, DesfazerBaixaCobranca, GerarCobrancasForm } from "./forms"
@@ -31,10 +33,11 @@ export default async function CobrancasPage({ searchParams }: { searchParams: Pr
   await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
   const sp = await searchParams
   const situacao = SITUACOES.find((s) => s.valor === sp.situacao)?.valor ?? "aberta"
+  const leituras = leiturasDaPagina("cobranças")
   const [config, recebedor, ind, lista] = await Promise.all([
     obterConfigCobranca(),
     recebedorPix(),
-    indicadoresCobranca().catch(() => ({ abertas: 0, vencidas: 0, valorAberto: 0, pagas30d: 0, valorPago30d: 0 })),
+    leituras.ler("os números das cobranças", indicadoresCobranca(), null),
     listarCobrancas({ competencia: sp.competencia, situacao }),
   ])
   const hoje = hojeSP()
@@ -64,6 +67,7 @@ export default async function CobrancasPage({ searchParams }: { searchParams: Pr
         </Alert>
       ) : (
         <>
+          <FalhaDeLeitura falhas={leituras.falhas} />
           {"erro" in recebedor && (
             <Alert>
               <AlertDescription>{recebedor.erro}</AlertDescription>
@@ -71,9 +75,9 @@ export default async function CobrancasPage({ searchParams }: { searchParams: Pr
           )}
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <TileIndicador rotulo="Abertas" valor={String(ind.abertas)} nota={moeda(ind.valorAberto)} />
-            <TileIndicador rotulo="Vencidas" valor={String(ind.vencidas)} nota="abertas após o vencimento" subirEhBom={false} />
-            <TileIndicador rotulo="Pagas em 30 dias" valor={String(ind.pagas30d)} nota={moeda(ind.valorPago30d)} />
+            <TileIndicador rotulo="Abertas" valor={ind ? String(ind.abertas) : "—"} nota={ind ? moeda(ind.valorAberto) : "não carregou"} />
+            <TileIndicador rotulo="Vencidas" valor={ind ? String(ind.vencidas) : "—"} nota="abertas após o vencimento" subirEhBom={false} />
+            <TileIndicador rotulo="Pagas em 30 dias" valor={ind ? String(ind.pagas30d) : "—"} nota={ind ? moeda(ind.valorPago30d) : "não carregou"} />
             <TileIndicador rotulo="Recebedor Pix" valor={"erro" in recebedor ? "—" : recebedor.chave.length > 14 ? `${recebedor.chave.slice(0, 12)}…` : recebedor.chave} nota={"erro" in recebedor ? "sem chave" : `${recebedor.nome} · ${recebedor.cidade}`} />
           </div>
 

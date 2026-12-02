@@ -295,7 +295,9 @@ export async function listarCobrancas(filtro: { competencia?: string; situacao?:
   // cobrança) são lidas em lotes; a lista é montada de novo a cada lote.
   const comps = lerEmLotes<{ competencia: string }>((de, ate) =>
     admin.from("filiacao_cobrancas").select("competencia").eq("emp_proprietaria_id", emp).order("competencia", { ascending: false }).order("id").range(de, ate)
-  ).catch(() => [] as { competencia: string }[])
+  )
+  // Se a lista falhar antes, o erro daqui não pode ficar sem tratamento.
+  comps.catch(() => undefined)
   type Linha = Record<string, unknown> & { filiacao?: unknown }
   let data: Linha[]
   try {
@@ -307,7 +309,8 @@ export async function listarCobrancas(filtro: { competencia?: string; situacao?:
       return q.order("competencia", { ascending: false }).order("vencimento").order("id").range(de, ate)
     })
   } catch (e) {
-    return { disponivel: !esquemaAusente(e as { code?: string }), cobrancas: [], competencias: [] }
+    if (esquemaAusente(e as { code?: string })) return { disponivel: false, cobrancas: [], competencias: [] }
+    throw new Error(`Falha ao listar as cobranças: ${mensagemErro(e)}`)
   }
   const competencias = await comps
   return {
@@ -324,7 +327,10 @@ export async function cobrancasDoFiliado(filiacaoIds: string[]): Promise<{ dispo
   if (filiacaoIds.length === 0) return { disponivel: true, cobrancas: [] }
   const admin = await createAdminClient()
   const { data, error } = await admin.from("filiacao_cobrancas").select("*").eq("emp_proprietaria_id", await tenantAtual()).in("filiacao_id", filiacaoIds).order("competencia", { ascending: false }).limit(36)
-  if (error) return { disponivel: !esquemaAusente(error), cobrancas: [] }
+  if (error) {
+    if (esquemaAusente(error)) return { disponivel: false, cobrancas: [] }
+    throw new Error(`Falha ao ler as cobranças: ${mensagemErro(error)}`)
+  }
   const hoje = hojeSP()
   return { disponivel: true, cobrancas: (data ?? []).map((c) => montar(c as Record<string, unknown>, hoje)) }
 }
@@ -343,10 +349,10 @@ export async function indicadoresCobranca(): Promise<IndicadoresCobranca> {
   type Aberta = { valor: number | null; vencimento: string | null }
   type Paga = { valor_pago: number | null; valor: number | null }
   const [a, p] = await Promise.all([
-    lerEmLotes<Aberta>((de, ate) => admin.from("filiacao_cobrancas").select("id, valor, vencimento").eq("emp_proprietaria_id", emp).eq("situacao", "aberta").order("id").range(de, ate)).catch(() => [] as Aberta[]),
+    lerEmLotes<Aberta>((de, ate) => admin.from("filiacao_cobrancas").select("id, valor, vencimento").eq("emp_proprietaria_id", emp).eq("situacao", "aberta").order("id").range(de, ate)),
     lerEmLotes<Paga>((de, ate) =>
       admin.from("filiacao_cobrancas").select("id, valor_pago, valor").eq("emp_proprietaria_id", emp).eq("situacao", "paga").gte("pago_em", ha30).order("id").range(de, ate)
-    ).catch(() => [] as Paga[]),
+    ),
   ])
   return {
     abertas: a.length,

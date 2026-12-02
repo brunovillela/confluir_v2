@@ -441,11 +441,12 @@ export async function listarSolicitacoes(
   }
 
   // Contador de pendentes (aguardando avaliação = nao_avaliada).
-  const { count: pendentes } = await admin
+  const { count: pendentes, error: erroPendentes } = await admin
     .from("filiacao_solicitacoes")
     .select("id", { count: "exact", head: true })
     .eq("emp_proprietaria_id", empId)
     .eq("situacao", "nao_avaliada")
+  if (erroPendentes) throw new Error(`Falha ao contar as solicitações: ${mensagemErro(erroPendentes)}`)
 
   const total = count ?? 0
   return {
@@ -472,11 +473,12 @@ export async function listarSolicitacoes(
 export async function contarSolicitacoesPendentes(): Promise<number> {
   const empId = await tenantAtual()
   const admin = await createAdminClient()
-  const { count } = await admin
+  const { count, error } = await admin
     .from("filiacao_solicitacoes")
     .select("id", { count: "exact", head: true })
     .eq("emp_proprietaria_id", empId)
     .eq("situacao", "nao_avaliada")
+  if (error) throw new Error(`Falha ao contar as solicitações: ${mensagemErro(error)}`)
   return count ?? 0
 }
 
@@ -1063,13 +1065,14 @@ export type FichaParada = {
 export async function fichasParadas(): Promise<FichaParada[]> {
   const empId = await tenantAtual()
   const admin = await createAdminClient()
-  const { data } = await admin
+  const { data, error } = await admin
     .from("filiacao_solicitacoes")
     .select("id, nome_completo, email, telefone_1, telefone_1_whatsapp, situacao, passo, updated_at, created_at")
     .eq("emp_proprietaria_id", empId)
     .in("situacao", ["aguardando_verificacao", "em_preenchimento", "aguardando_assinatura"])
     .order("updated_at", { ascending: true, nullsFirst: true })
     .limit(200)
+  if (error) throw new Error(`Falha ao ler as fichas paradas: ${mensagemErro(error)}`)
   const linhas = data ?? []
   const ids = linhas.map((l) => String(l.id))
   const contatos = new Map<string, { em: string | null; nota: string | null }>()
@@ -1132,11 +1135,12 @@ export async function marcarDesistenciaFicha(id: string, motivo: string): Promis
 /** Quantas pararam no meio há DIAS_PARADA dias ou mais (para o cartão do hub). */
 export async function contarFichasParadas(): Promise<number> {
   const admin = await createAdminClient()
-  const { count } = await admin
+  const { count, error } = await admin
     .from("filiacao_solicitacoes")
     .select("id", { count: "exact", head: true })
     .eq("emp_proprietaria_id", await tenantAtual())
     .in("situacao", ["em_preenchimento", "aguardando_assinatura"])
     .lt("updated_at", new Date(Date.now() - DIAS_PARADA * 86_400_000).toISOString())
+  if (error) throw new Error(`Falha ao contar as fichas paradas: ${mensagemErro(error)}`)
   return count ?? 0
 }

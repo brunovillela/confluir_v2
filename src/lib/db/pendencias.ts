@@ -18,6 +18,7 @@ import { LIMITE_AVISO_MES_MIN } from "@/lib/uso-fora-expediente"
 import { competenciasComAcerto, configAcerto } from "@/lib/db/ponto-acertos"
 import { acertosRecorrentesPendentes } from "@/lib/ponto-acertos"
 import { DIAS_SILENCIO_COBRANCA, empresasParaCobrar, relacoesDoRhALancar } from "@/lib/db/repasse"
+import { cobrancasAutomaticasParadas } from "@/lib/db/repasse-automatico"
 import { SITUACAO_EM_AUTORIZACAO } from "@/lib/db/ordens-ciclo"
 import { situacaoDosPlanos } from "@/lib/db/veiculos-manutencoes"
 import { rodadasComAptosSemLink, semLinkUrgente } from "@/lib/db/votacao-sem-link"
@@ -497,6 +498,20 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       tabela: "filiacao_repasse_eventos",
       montar: (q) => head(q),
       contarCom: () => empresasParaCobrar().catch(() => null),
+    })
+    // A cobrança automática parou sem resposta, ou não consegue cobrar (revisão
+    // da Filiação, item 37).
+    fontes.push({
+      chave: "repasse_automatica_parada",
+      titulo: "Cobrança automática parada",
+      descricao: "Empresas em atraso que já receberam todas as cobranças automáticas, ou sem contato da folha com e-mail",
+      href: "/painel/filiados/receitas/controle",
+      tabela: "filiacao_repasse_eventos",
+      montar: (q) => head(q),
+      contarCom: () =>
+        cobrancasAutomaticasParadas()
+          .then((l) => l.length)
+          .catch(() => null),
     })
     fontes.push({
       chave: "repasse_rh_lancar",

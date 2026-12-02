@@ -154,7 +154,7 @@ export async function pedidosDoFiliado(filiacaoIds: string[]): Promise<PedidoPor
     .in("filiacao_id", filiacaoIds)
     .order("created_at", { ascending: false })
     .limit(20)
-  if (error) return []
+  if (error) throw new Error(`Falha ao ler os pedidos do portal: ${mensagemErro(error)}`)
   return (data ?? []).map((r) => paraPedido(r as Record<string, unknown>))
 }
 
@@ -164,7 +164,7 @@ export async function listarPedidosPortal(situacao: "pendente" | "tratados"): Pr
   let q = admin.from(TABELA).select(SELECT).eq("emp_proprietaria_id", await tenantAtual())
   q = situacao === "pendente" ? q.eq("situacao", "pendente") : q.neq("situacao", "pendente")
   const { data, error } = await q.order("created_at", { ascending: situacao === "pendente" }).limit(300)
-  if (error) return []
+  if (error) throw new Error(`Falha ao ler os pedidos do portal: ${mensagemErro(error)}`)
   return (data ?? []).map((r) => paraPedido(r as Record<string, unknown>))
 }
 

@@ -12,6 +12,7 @@ import {
   resolverParaGravar,
   type ViaCasamento,
 } from "@/lib/db/receitas"
+import { mensagemErro } from "@/lib/erro-amigavel"
 import { formaRecebimento } from "@/lib/filiacao"
 import { gerarJsonIA, gerarJsonIADeImagem, gerarJsonIADePdf } from "@/lib/ia"
 import { imagemNaoSuportada, mimeDeImagem, textoDoArquivo } from "@/lib/ia-arquivo"
@@ -271,7 +272,12 @@ async function montarPreview(
   // Relação do grupo empresarial: a prévia casa no grupo inteiro.
   const grupo = grupoId && UUID.test(grupoId) ? await grupoParaRecebimento(grupoId) : null
   if (grupo && "erro" in grupo) return { erro: grupo.erro }
-  const resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, base)
+  let resolvidos: Awaited<ReturnType<typeof resolverParaGravar>>
+  try {
+    resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, base)
+  } catch (e) {
+    return { erro: `Não foi possível identificar as pessoas da relação: ${mensagemErro(e)} Nada foi gravado.` }
+  }
   const itens: PreviewContribuicao[] = base.map((b, i) => ({
     ...b,
     via: resolvidos[i]?.via ?? null,
@@ -348,7 +354,12 @@ export async function registrarContribuicoesIa(
     if (ja.qtd > 0) return { erro: textoJaLancado(ja), jaLancado: ja }
   }
 
-  const resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, unicos)
+  let resolvidos: Awaited<ReturnType<typeof resolverParaGravar>>
+  try {
+    resolvidos = await resolverParaGravar(fonteDb, grupo, remessaId, unicos)
+  } catch (e) {
+    return { erro: `Não foi possível identificar as pessoas da relação: ${mensagemErro(e)} Nada foi gravado.` }
+  }
   let identificados = 0
   let naoEncontrados = 0
   const gravacao = await gravarRelacao({

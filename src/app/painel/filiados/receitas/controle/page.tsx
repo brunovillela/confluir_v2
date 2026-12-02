@@ -2,17 +2,21 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, ChevronLeft, ChevronRight, Contact, Send, Settings2, UserMinus, UserPlus } from "lucide-react"
 
+import { FalhaDeLeitura } from "@/components/falha-de-leitura"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 import { contagemPendenciasDesconto, exclusoesNaoCumpridas } from "@/lib/db/desconto-comunicacoes"
+import { cobrancasAutomaticasParadas } from "@/lib/db/repasse-automatico"
 import { depositosNoExtrato, sugestoesParaTela } from "@/lib/db/repasse-extrato"
 import { competenciaCorrente, garantirRemessas, quadroRepasse, regrasRepasse, tiposControlados, AVISO_SQL_REPASSE } from "@/lib/db/repasse"
+import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import {
   competenciaValida,
   ehTipoContribuicao,
+  MAX_COBRANCAS_AUTOMATICAS,
   ROTULO_SITUACAO,
   rotuloCompetencia,
   rotuloCurto,
@@ -35,7 +39,8 @@ type Busca = { tipo?: string; ate?: string; ver?: string }
 export default async function ControleEnvioPage({ searchParams }: { searchParams: Promise<Busca> }) {
   await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
   const p = await searchParams
-  await garantirRemessas().catch(() => 0)
+  const leituras = leiturasDaPagina("controle de envio")
+  await leituras.ler("a criação automática da remessa do mês", garantirRemessas(), 0)
   const regras = await regrasRepasse()
   const tipos = regras.disponivel ? tiposControlados(regras) : []
   const tipo: TipoContribuicao = ehTipoContribuicao(p.tipo) && tipos.includes(p.tipo) ? p.tipo : (tipos[0] ?? "Associativa")
@@ -44,12 +49,15 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
   const ate = competenciaValida(ateLido) && ateLido <= somarMeses(corrente, 1) ? ateLido : corrente
   const ver = p.ver === "todas" ? "todas" : "pendentes"
 
-  const [quadro, pendencias, extrato, naoCumpridas] = await Promise.all([
+  const [quadro, pendencias, extrato, naoCumpridas, paradas] = await Promise.all([
     quadroRepasse({ tipo, ate, meses: 12 }),
-    contagemPendenciasDesconto().catch(() => new Map<string, { inclusoes: number; exclusoes: number }>()),
-    depositosNoExtrato().catch(() => null),
-    exclusoesNaoCumpridas().catch(() => []),
+    leituras.ler("as inclusões e exclusões a comunicar", contagemPendenciasDesconto(), new Map<string, { inclusoes: number; exclusoes: number }>()),
+    leituras.ler("os depósitos achados no extrato", depositosNoExtrato(), null),
+    leituras.ler("as exclusões não cumpridas", exclusoesNaoCumpridas(), []),
+    leituras.ler("as cobranças automáticas paradas", cobrancasAutomaticasParadas(), []),
   ])
+  const esgotadas = paradas.filter((x) => x.motivo === "esgotada")
+  const semContato = paradas.filter((x) => x.motivo === "sem_contato")
 
   const link = (mudar: Partial<Busca>) => {
     const q = new URLSearchParams()
@@ -184,6 +192,62 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
               </Card>
             ))}
           </div>
+
+          <FalhaDeLeitura falhas={leituras.falhas} />
+          {paradas.length > 0 && (
+            <Alert className="border-warning/50">
+              <AlertDescription className="grid gap-2">
+                {esgotadas.length > 0 && (
+                  <div className="grid gap-0.5">
+                    <span className="font-medium">
+                      A cobrança automática se esgotou em {esgotadas.length} empresa(s): as {MAX_COBRANCAS_AUTOMATICAS} cobranças
+                      saíram e nada chegou. Ligue, cobre à mão ou mande um ofício.
+                    </span>
+                    <ul className="grid gap-0.5 pl-4 text-sm">
+                      {esgotadas.map((x) => (
+                        <li key={x.empresaId}>
+                          <Link
+                            href={`/painel/filiados/receitas/controle/${x.empresaId}?${new URLSearchParams({ tipo: x.competencias[0].tipo, c: String(x.competencias[0].competencia) })}`}
+                            className="font-medium underline"
+                          >
+                            {x.nome}
+                          </Link>{" "}
+                          <span className="text-muted-foreground">
+                            ({x.competencias
+                              .map((c) => `${rotuloCompetencia(c.competencia)}${c.tipo === "Associativa" ? "" : ` ${c.tipo.toLowerCase()}`}`)
+                              .join(", ")})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {semContato.length > 0 && (
+                  <div className="grid gap-0.5">
+                    <span className="font-medium">
+                      {semContato.length} empresa(s) em atraso não recebem a cobrança automática por não terem contato da folha com
+                      e-mail:
+                    </span>
+                    <span className="text-sm">
+                      {semContato.map((x, i) => (
+                        <span key={x.empresaId}>
+                          {i > 0 && ", "}
+                          <Link href={`/painel/filiados/receitas/controle/${x.empresaId}`} className="underline">
+                            {x.nome}
+                          </Link>
+                        </span>
+                      ))}
+                      . Cadastre em{" "}
+                      <Link href="/painel/filiados/receitas/controle/contatos" className="font-medium underline">
+                        Contatos da folha
+                      </Link>
+                      .
+                    </span>
+                  </div>
+                )}
+              </AlertDescription>
+            </Alert>
+          )}
 
           {naoCumpridas.length > 0 && (
             <Alert className="border-warning/50">
