@@ -10,6 +10,7 @@ import type { ContextoEmail } from "@/lib/email"
 import { ehAcao, ehGatilho, fraseDaRegra, type AcaoRegra, type GatilhoRegra } from "@/lib/ferramentas-regras"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * REGRAS "QUANDO… ENTÃO…" (Onda 3, 22/11/2026). Disparadas por criar e
@@ -47,7 +48,7 @@ export async function listarRegras(): Promise<RegraLinha[]> {
     .order("created_at")
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler as regras: ${error.message}`)
+    throw new Error(`Falha ao ler as regras: ${mensagemErro(error)}`)
   }
   const linhas = ((data ?? []) as Linha[]).filter((r) => ehGatilho(r.gatilho) && ehAcao(r.acao))
   const nomes = await nomesDosUsuarios(linhas.map((r) => String(r.pessoa_id ?? "")).filter(Boolean), "guerra")
@@ -96,21 +97,21 @@ export async function criarRegra(
     etiqueta_id: dados.etiquetaId,
     criada_por: criadaPor,
   })
-  if (error) return { erro: `Falha ao criar a regra: ${error.message}` }
+  if (error) return { erro: `Falha ao criar a regra: ${mensagemErro(error)}` }
   return {}
 }
 
 export async function alternarRegra(id: string, ativa: boolean): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("demandas_regras").update({ ativa }).eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar a regra: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar a regra: ${mensagemErro(error)}` }
   return {}
 }
 
 export async function excluirRegra(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("demandas_regras").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir a regra: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a regra: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -171,7 +172,7 @@ export async function aplicarRegras(
     try {
       detalhe = await executarAcao(r, { client, tenantId, contexto, t: t as Linha, titulo, demandaId, naRequisicao })
     } catch (e) {
-      detalhe = `Falhou: ${e instanceof Error ? e.message : String(e)}`.slice(0, 200)
+      detalhe = `Falhou: ${e instanceof Error ? mensagemErro(e) : String(e)}`.slice(0, 200)
     }
     if (detalhe === null) {
       // Nada a fazer (ex.: a tarefa já tinha responsável): libera a vez.
@@ -273,7 +274,7 @@ export async function aplicarRegrasDeAtraso(
     .gte("data_prazo_entrega", somarDias(hoje, -7))
     .limit(1000)
   if (error) {
-    erros.push(error.message)
+    erros.push(mensagemErro(error))
     return { tarefas: 0, agiram: 0, erros }
   }
   let agiram = 0
@@ -281,7 +282,7 @@ export async function aplicarRegrasDeAtraso(
     try {
       agiram += await aplicarRegras("tarefa_atrasou", String(t.id), { client, tenantId, contexto }, false)
     } catch (e) {
-      erros.push(`${t.id}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${t.id}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { tarefas: (data ?? []).length, agiram, erros }

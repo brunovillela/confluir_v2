@@ -7,6 +7,7 @@ import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { usoCentroCusto } from "@/lib/db/financeiro"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -57,7 +58,7 @@ export async function criarCentroCusto(
     .select("id")
     .single()
   if (error || !criada) {
-    return { erro: `Não foi possível criar: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
 
   revalidar(criada.id)
@@ -84,7 +85,7 @@ export async function atualizarCentroCusto(
       { count: "exact" }
     )
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Centro de custo não encontrado." }
 
   revalidar(id)
@@ -110,7 +111,7 @@ export async function excluirCentroCusto(
 
   const admin = await createAdminClient()
   const { error } = await admin.from("centros_de_custo").delete().eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   revalidar()
   redirect("/painel/financeiro/centros-custo?excluido=1")

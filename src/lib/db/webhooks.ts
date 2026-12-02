@@ -9,6 +9,7 @@ import { depoisDaResposta } from "@/lib/db/avisos"
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient, createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * WEBHOOKS DE SAÍDA (onda 5, A9). `emitirEvento` grava uma entrega por
@@ -108,19 +109,19 @@ export async function salvarWebhook(id: string | null, d: { url: string; eventos
   const emp = await tenantAtual()
   if (id) {
     const { error } = await admin.from("webhooks").update({ url: url.toString(), eventos, descricao: d.descricao, ativo: d.ativo, updated_at: new Date().toISOString() }).eq("id", id).eq("emp_proprietaria_id", emp)
-    return error ? { erro: error.message } : { id }
+    return error ? { erro: mensagemErro(error) } : { id }
   }
   const segredo = `whsec_${randomBytes(24).toString("hex")}`
   const { data, error } = await admin.from("webhooks").insert({ emp_proprietaria_id: emp, url: url.toString(), segredo, eventos, descricao: d.descricao, ativo: d.ativo, criado_por: usuarioId }).select("id").single()
   // Falta aplicar supabase/api-webhooks.sql.
-  if (error || !data) return { erro: error && esquemaAusente(error) ? "Os webhooks ainda não estão ativados nesta instalação. Avise o suporte do Confluir." : (error?.message ?? "?") }
+  if (error || !data) return { erro: error && esquemaAusente(error) ? "Os webhooks ainda não estão ativados nesta instalação. Avise o suporte do Confluir." : (mensagemErro(error)) }
   return { id: String(data.id), segredo }
 }
 
 export async function excluirWebhook(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("webhooks").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function listarEntregas(webhookId?: string, limite = 50): Promise<Entrega[]> {
@@ -183,7 +184,7 @@ async function entregarUma(svc: SupabaseClient, entrega: Record<string, unknown>
     status = r.status
     if (r.status < 200 || r.status >= 300) erro = `HTTP ${r.status}`
   } catch (e) {
-    erro = (e as Error).name === "AbortError" ? "Sem resposta em 10 s" : (e as Error).message
+    erro = (e as Error).name === "AbortError" ? "Sem resposta em 10 s" : mensagemErro(e)
   }
   const agora = new Date().toISOString()
   if (!erro) {

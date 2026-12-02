@@ -6,6 +6,7 @@ import type { SessaoPainel } from "@/lib/auth"
 import { avisarQuemPode, depoisDaResposta } from "@/lib/db/avisos"
 import { criarDemanda } from "@/lib/db/nucleo"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CANAL DE FEEDBACK (onda 2, U12): "Relatar problema / sugerir" no menu de
@@ -40,7 +41,7 @@ export async function registrarFeedback(
     const admin = await createAdminClient()
     caminhoPrint = `feedback/${randomUUID()}.${ext}`
     const { error } = await admin.storage.from(BUCKET).upload(caminhoPrint, dados.print, { contentType: dados.print.type })
-    if (error) return { erro: `Não foi possível guardar o print: ${error.message}` }
+    if (error) return { erro: `Não foi possível guardar o print: ${mensagemErro(error)}` }
   }
 
   const rotulo = dados.tipo === "problema" ? "Problema" : "Sugestão"

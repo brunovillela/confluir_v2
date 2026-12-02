@@ -11,6 +11,7 @@ import { saldoDaConta } from "@/lib/db/caixa"
 import { reconhecimentosEmAberto } from "@/lib/db/caixa-reconhecimento"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { parseValorBR } from "@/lib/valores"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -66,7 +67,7 @@ export async function criarContaCaixa(
         erro: "O caixa ainda não está ativado nesta instalação. Avise o suporte do Confluir.",
       }
     }
-    return { erro: `Não foi possível criar: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
 
   revalidarCaixa(criada.id)
@@ -110,7 +111,7 @@ export async function lancarAporte(
     criada_por_usuario_id: sessao.usuario.id,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível lançar: ${error.message}` }
+  if (error) return { erro: `Não foi possível lançar: ${mensagemErro(error)}` }
 
   revalidarCaixa(contaId)
   redirect(`/painel/financeiro/caixas/${contaId}?salvo=1`)
@@ -175,7 +176,7 @@ export async function aprovarPrestacao(
         emp_proprietaria_id: await tenantAtual(),
       })
     if (erroAcerto) {
-      return { erro: `Não foi possível lançar o acerto: ${erroAcerto.message}` }
+      return { erro: `Não foi possível lançar o acerto: ${mensagemErro(erroAcerto)}` }
     }
   }
 
@@ -233,7 +234,7 @@ export async function rejeitarPrestacao(
     .eq("id", prestacaoId)
     .eq("conta_id", contaId)
     .eq("situacao", "aguardando")
-  if (error) return { erro: `Não foi possível rejeitar: ${error.message}` }
+  if (error) return { erro: `Não foi possível rejeitar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Prestação não encontrada ou já decidida." }
 
   await admin
@@ -283,7 +284,7 @@ export async function atualizarOcorrencia(
     )
     .eq("id", ocorrenciaId)
     .eq("conta_id", contaId)
-  if (error) return { erro: `Não foi possível atualizar: ${error.message}` }
+  if (error) return { erro: `Não foi possível atualizar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Ocorrência não encontrada." }
 
   // Ajuste de perda confirmado na resolução (debita a conta)
@@ -321,7 +322,7 @@ export async function alternarContaAtiva(
     .update({ ativa: ativar, updated_at: new Date().toISOString() })
     .eq("id", contaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível atualizar: ${error.message}` }
+  if (error) return { erro: `Não foi possível atualizar: ${mensagemErro(error)}` }
 
   revalidarCaixa(contaId)
   redirect(`/painel/financeiro/caixas/${contaId}?salvo=1`)

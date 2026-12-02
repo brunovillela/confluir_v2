@@ -6,6 +6,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { derivarSituacao } from "@/lib/db/compras"
 import { ROTULOS_SITUACAO_PROCESSO } from "@/lib/compras-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Projetos — tabela `projeto` (101 registros migrados do Bubble). É a dimensão
@@ -149,7 +150,7 @@ async function custeiosDosProjetos(ids: string[]): Promise<Record<string, unknow
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os custeios do projeto: ${error.message}`)
+    throw new Error(`Falha ao ler os custeios do projeto: ${mensagemErro(error)}`)
   }
   return (data ?? []) as Record<string, unknown>[]
 }
@@ -634,7 +635,7 @@ export async function criarMarco(
     titulo: dados.titulo,
     data_prevista: dados.dataPrevista,
   })
-  if (error) return { erro: `Falha ao criar o marco: ${error.message}` }
+  if (error) return { erro: `Falha ao criar o marco: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -648,7 +649,7 @@ export async function editarMarco(
     .from("projeto_marcos")
     .update({ titulo: dados.titulo, data_prevista: dados.dataPrevista, updated_at: new Date().toISOString() })
     .eq("id", id)
-  if (error) return { erro: `Falha ao salvar o marco: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar o marco: ${mensagemErro(error)}` }
   return { projetoId: m.projetoId }
 }
 
@@ -660,7 +661,7 @@ export async function definirMarcoConcluido(id: string, concluido: boolean): Pro
     .from("projeto_marcos")
     .update({ concluido_em: concluido ? hojeSP() : null, updated_at: new Date().toISOString() })
     .eq("id", id)
-  if (error) return { erro: `Falha ao atualizar o marco: ${error.message}` }
+  if (error) return { erro: `Falha ao atualizar o marco: ${mensagemErro(error)}` }
   return { projetoId: m.projetoId }
 }
 
@@ -668,7 +669,7 @@ export async function excluirMarco(id: string): Promise<{ erro?: string; projeto
   const m = await marcoDoTenant(id)
   if (!m) return { erro: "Marco não encontrado." }
   const { error } = await m.admin.from("projeto_marcos").delete().eq("id", id)
-  if (error) return { erro: `Falha ao excluir o marco: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o marco: ${mensagemErro(error)}` }
   return { projetoId: m.projetoId }
 }
 
@@ -717,7 +718,7 @@ export async function listarProjetos(
   const { data, error } = await query
     .order("inicio", { ascending: false, nullsFirst: false })
     .order("descricao_sumaria", { ascending: true })
-  if (error) throw new Error(`Falha ao listar projetos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar projetos: ${mensagemErro(error)}`)
 
   const linhas = data ?? []
   const ids = linhas.map((p) => p.id as string)
@@ -932,7 +933,7 @@ export async function eventosDoProjeto(projetoId: string): Promise<EventoDoProje
     .order("inicio", { ascending: false, nullsFirst: false })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os eventos do projeto: ${error.message}`)
+    throw new Error(`Falha ao ler os eventos do projeto: ${mensagemErro(error)}`)
   }
   const eventos = data ?? []
   if (!eventos.length) return []
@@ -1029,7 +1030,7 @@ export async function criarProjeto(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao criar projeto: ${error.message}` }
+  if (error) return { erro: `Falha ao criar projeto: ${mensagemErro(error)}` }
   return { id: data.id as string }
 }
 
@@ -1043,7 +1044,7 @@ export async function atualizarProjeto(
     .update({ ...paraColunas(dados), updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar projeto: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar projeto: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1057,7 +1058,7 @@ export async function definirFinalizado(
     .update({ finalizado, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao atualizar situação: ${error.message}` }
+  if (error) return { erro: `Falha ao atualizar situação: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1077,7 +1078,7 @@ export async function marcosNoPeriodo(
     .limit(1000)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os marcos: ${error.message}`)
+    throw new Error(`Falha ao ler os marcos: ${mensagemErro(error)}`)
   }
   return (data ?? []).map((m) => {
     const p = (Array.isArray(m.projeto) ? m.projeto[0] : m.projeto) as { descricao_sumaria?: string | null; finalizado?: boolean | null } | null
@@ -1272,7 +1273,7 @@ export async function transferirDespesa(params: {
     .select("id")
     .single()
   if (erroLivro || !livro) {
-    return { erro: `Não foi possível registrar a transferência: ${erroLivro?.message ?? "sem resposta"}` }
+    return { erro: `Não foi possível registrar a transferência: ${mensagemErro(erroLivro)}` }
   }
   const desfazerLivro = () => admin.from("financeiro_transferencias_projeto").delete().eq("id", livro.id)
 
@@ -1296,7 +1297,7 @@ export async function transferirDespesa(params: {
     if (error || !movido?.length) {
       await desfazerLivro()
       return {
-        erro: error ? `Não foi possível transferir: ${error.message}` : `${pai.nome} mudou enquanto você transferia — recarregue a página.`,
+        erro: error ? `Não foi possível transferir: ${mensagemErro(error)}` : `${pai.nome} mudou enquanto você transferia — recarregue a página.`,
       }
     }
   }
@@ -1310,7 +1311,7 @@ export async function transferirDespesa(params: {
     if (error) {
       if (pai) await admin.from(pai.tabela).update({ [pai.coluna]: origemId }).eq("emp_proprietaria_id", emp).eq("id", pai.id)
       await desfazerLivro()
-      return { erro: `Não foi possível transferir: ${error.message}` }
+      return { erro: `Não foi possível transferir: ${mensagemErro(error)}` }
     }
     const { registrarEvento } = await import("@/lib/db/ordens-ciclo")
     await registrarEvento(
@@ -1357,7 +1358,7 @@ export async function vincularCusteioAoProjeto(custeioId: string, projetoId: str
     .eq("id", custeioId)
     .is("projeto_id", null)
     .select("id")
-  if (erroU) return { erro: `Não foi possível vincular: ${erroU.message}` }
+  if (erroU) return { erro: `Não foi possível vincular: ${mensagemErro(erroU)}` }
   if (!feito?.length) return { erro: "O custeio mudou enquanto você vinculava — recarregue a página." }
   await admin.from("ordens_pagamento").update({ projeto_id: projetoId }).eq("emp_proprietaria_id", emp).eq("custeio_id", custeioId)
   return { ok: `Custeio vinculado ao projeto "${texto(p.descricao_sumaria) ?? "(sem título)"}".` }
@@ -1407,7 +1408,7 @@ export async function vincularViagemAoProjeto(viagemId: string, projetoId: strin
     .eq("id", viagemId)
     .is("projeto_id", null)
     .select("id")
-  if (erroU) return { erro: `Não foi possível vincular: ${erroU.message}` }
+  if (erroU) return { erro: `Não foi possível vincular: ${mensagemErro(erroU)}` }
   if (!feito?.length) return { erro: "A viagem mudou enquanto você vinculava — recarregue a página." }
   return { ok: `Viagem vinculada ao projeto "${texto(p.descricao_sumaria) ?? "(sem título)"}".` }
 }
@@ -1447,7 +1448,7 @@ export async function definirProjetoDaDiaria(diariaId: string, projetoId: string
     .update({ projeto_id: projetoId, updated_at: new Date().toISOString() })
     .eq("emp_proprietaria_id", emp)
     .eq("id", diariaId)
-  if (erroU) return { erro: `Não foi possível salvar: ${erroU.message}` }
+  if (erroU) return { erro: `Não foi possível salvar: ${mensagemErro(erroU)}` }
   return { ok: titulo ? `Diária no projeto "${titulo}".` : "Diária sem projeto." }
 }
 
@@ -1503,7 +1504,7 @@ export async function listarTransferencias(projetoId: string): Promise<Transfere
     .limit(200)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler as transferências: ${error.message}`)
+    throw new Error(`Falha ao ler as transferências: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   if (!linhas.length) return []

@@ -9,6 +9,7 @@ import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comunicação › QR Codes — escrita. QR dinâmico: o slug é o código da URL
@@ -76,7 +77,7 @@ export async function criarQrCode(
       .select("id")
       .single()
     if (data) qrId = data.id as string
-    else ultimoErro = error?.message ?? ""
+    else ultimoErro = mensagemErro(error)
   }
   if (!qrId) return { erro: `Não foi possível criar: ${ultimoErro}` }
   revalidatePath("/painel/comunicacao/qrcodes")
@@ -110,7 +111,7 @@ export async function atualizarQrCode(
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "QR Code não encontrado." }
   revalidatePath(`/painel/comunicacao/qrcodes/${id}`)
   revalidatePath("/painel/comunicacao/qrcodes")
@@ -131,7 +132,7 @@ export async function alternarAtivoQrCode(
     .update({ ativo: ativar, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível alterar: ${error.message}` }
+  if (error) return { erro: `Não foi possível alterar: ${mensagemErro(error)}` }
   revalidatePath(`/painel/comunicacao/qrcodes/${id}`)
   revalidatePath("/painel/comunicacao/qrcodes")
   return {
@@ -154,7 +155,7 @@ export async function excluirQrCode(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   revalidatePath("/painel/comunicacao/qrcodes")
   redirect("/painel/comunicacao/qrcodes?excluido=1")
 }

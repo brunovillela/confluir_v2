@@ -9,6 +9,7 @@ import {
 } from "@/lib/auth-email-constantes"
 import { descreveErroAuth } from "@/lib/contas"
 import { createServiceClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Diagnóstico de link ou código de e-mail recusado pelo Supabase Auth.
@@ -54,7 +55,7 @@ async function consultarToken(
       // mas o motivo precisa ficar no log para alguém corrigir.
       console.warn(
         "[auth/diagnostico] consulta indisponível:",
-        error ? `${error.code ?? ""} ${error.message}`.trim() : "sem dados"
+        error ? `${error.code ?? ""} ${mensagemErro(error)}`.trim() : "sem dados"
       )
       return null
     }

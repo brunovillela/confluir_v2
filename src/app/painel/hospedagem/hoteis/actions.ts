@@ -10,6 +10,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { SITE_URL } from "@/lib/env"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 function lerCampos(formData: FormData) {
   const texto = (campo: string) => {
@@ -137,7 +138,7 @@ function mensagemDeErroHotel(error: { code?: string; message: string }): string 
     // Falta supabase/hospedagem-demanda-garantida.sql.
     return "a demanda garantida ainda não está ativada nesta instalação. Avise o suporte do Confluir."
   }
-  return error.message
+  return mensagemErro(error)
 }
 
 export async function criarHotel(
@@ -240,7 +241,7 @@ export async function criarTarifa(
     custo_por_filiado: custoFiliado,
     custo_entidade: custoEntidade,
   })
-  if (error) return { erro: `Não foi possível criar a tarifa: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar a tarifa: ${mensagemErro(error)}` }
 
   revalidatePath(`/painel/hospedagem/hoteis/${hotelId}`)
   revalidatePath("/painel/hospedagem/hoteis")
@@ -306,7 +307,7 @@ export async function criarUsuarioHotel(
     if (error.code === "23505") {
       return { erro: "Este email já tem acesso de hotel cadastrado." }
     }
-    return { erro: `Não foi possível criar o acesso: ${error.message}` }
+    return { erro: `Não foi possível criar o acesso: ${mensagemErro(error)}` }
   }
 
   revalidatePath(`/painel/hospedagem/hoteis/${hotelId}`)
@@ -398,7 +399,7 @@ export async function alternarUsuarioHotel(
     .from("hospedagem_hotel_usuarios")
     .update({ ativo }, { count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Usuário não encontrado." }
 
   if (hotelId) revalidatePath(`/painel/hospedagem/hoteis/${hotelId}`)
@@ -417,7 +418,7 @@ export async function excluirTarifa(
 
   const admin = await createAdminClient()
   const { error } = await admin.from("hospedagem_tarifas").delete().eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   if (hotelId) revalidatePath(`/painel/hospedagem/hoteis/${hotelId}`)
   revalidatePath("/painel/hospedagem/hoteis")
@@ -453,10 +454,10 @@ export async function salvarPermissoesUsuarioHotel(
     .eq("id", u.id as string)
   if (error) {
     return {
-      erro: /permissoes/.test(error.message)
+      erro: /permissoes/.test(textoDoErro(error))
         ? // Falta supabase/hotel-permissoes.sql.
           "As permissões por usuário do hotel ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
-        : `Não foi possível salvar: ${error.message}`,
+        : `Não foi possível salvar: ${mensagemErro(error)}`,
     }
   }
   revalidatePath(`/painel/hospedagem/hoteis/${u.hotel_id}`)

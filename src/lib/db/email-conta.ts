@@ -7,6 +7,7 @@ import type { Credencial, Provedor } from "@/lib/email-provedores"
 import { cifrarSegredo, decifrarSegredoDetalhado, segredosConfigurados } from "@/lib/segredos"
 import { createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CONTA PRÓPRIA DE E-MAIL DA ENTIDADE (Gestão › E-mail, 27/11/2026 — fase 4).
@@ -141,7 +142,7 @@ async function gravar(campos: Linha, usuarioId: string): Promise<{ erro?: string
   const { error } = await createServiceClient()
     .from("email_config")
     .upsert({ emp_proprietaria_id: emp, ...campos, atualizado_por: usuarioId, updated_at: new Date().toISOString() }, { onConflict: "emp_proprietaria_id" })
-  if (error) return { erro: esquemaAusente(error) ? "Falta aplicar a migração da conta própria de e-mail." : `Falha ao salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? "Falta aplicar a migração da conta própria de e-mail." : `Falha ao salvar: ${mensagemErro(error)}` }
   esquecerContaEmail(emp)
   return {}
 }

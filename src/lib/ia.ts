@@ -10,6 +10,7 @@ import { usuarioIdAtual } from "@/lib/sessao-atual"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { comTenant, contextoFixado } from "@/lib/tenant-contexto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Camada única de acesso ao modelo de IA (OpenAI, Responses API). Lê a chave e
@@ -91,9 +92,9 @@ function erroIA(e: unknown, origem: OrigemChave, modelo: string): string {
       : `Modelo de IA não encontrado ("${modelo}"). Confira o MODELO_IA no .env.local.`
   }
   if (e instanceof OpenAI.BadRequestError) {
-    return `Solicitação de IA inválida: ${e.message}`
+    return `Solicitação de IA inválida: ${mensagemErro(e)}`
   }
-  const msg = e instanceof Error ? e.message : "Falha inesperada."
+  const msg = e instanceof Error ? mensagemErro(e) : "Falha inesperada."
   return `Falha ao chamar a IA: ${msg}`
 }
 

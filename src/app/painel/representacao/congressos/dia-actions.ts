@@ -25,6 +25,7 @@ import {
 } from "@/lib/db/congressos-dia"
 import { obterOrganizacao } from "@/lib/db/organizacao"
 import { CrachasPDF } from "@/lib/pdf/cracha-congresso"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Congressos — ações do dia do evento: mesa de credenciamento, crachás,
@@ -76,7 +77,7 @@ export async function buscarMesaAction(d: { congressoId: string; termo: string }
   try {
     return await buscarNaMesa(await congresso(d.congressoId), d.termo)
   } catch (e) {
-    return { erro: e instanceof Error ? e.message : "Falha na busca." }
+    return { erro: e instanceof Error ? mensagemErro(e) : "Falha na busca." }
   }
 }
 

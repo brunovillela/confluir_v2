@@ -21,6 +21,7 @@ import { somarDias } from "@/lib/deliberacoes-constantes"
 import type { ContextoEmail } from "@/lib/email"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * SUGESTÕES DE ANOMALIA (19/11/2026), no tick diário das pendências: o
@@ -244,7 +245,7 @@ export async function gerarSugestoesDeAnomalia(
     try {
       todas.push(...(await fonte(client, tenantId, hoje)))
     } catch (e) {
-      if (!esquemaAusente(e as { code?: string })) erros.push(`${nome}: ${e instanceof Error ? e.message : String((e as { message?: string }).message ?? e)}`)
+      if (!esquemaAusente(e as { code?: string })) erros.push(`${nome}: ${e instanceof Error ? mensagemErro(e) : String((e as { message?: string }).message ?? e)}`)
     }
   }
   if (!todas.length) return { novas: 0, erros }
@@ -256,7 +257,7 @@ export async function gerarSugestoesDeAnomalia(
     )
     .select("id")
   if (error) {
-    if (!esquemaAusente(error)) erros.push(`gravar: ${error.message}`)
+    if (!esquemaAusente(error)) erros.push(`gravar: ${mensagemErro(error)}`)
     return { novas: 0, erros }
   }
   const novas = (data ?? []).length
@@ -302,7 +303,7 @@ export async function listarSugestoesPendentes(): Promise<SugestaoAnomalia[]> {
     .limit(200)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler as sugestões: ${error.message}`)
+    throw new Error(`Falha ao ler as sugestões: ${mensagemErro(error)}`)
   }
   return ((data ?? []) as Linha[])
     .filter((s) => ehOrigemSugestao(s.origem))
@@ -365,7 +366,7 @@ export async function descartarSugestao(id: string, usuarioId: string): Promise<
     .from("ferramentas_anomalias_sugestoes")
     .update({ situacao: "descartada", decidido_por: usuarioId, decidido_em: new Date().toISOString() })
     .eq("id", id)
-  if (error) return { erro: `Falha ao descartar: ${error.message}` }
+  if (error) return { erro: `Falha ao descartar: ${mensagemErro(error)}` }
   return {}
 }
 

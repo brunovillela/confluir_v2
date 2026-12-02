@@ -9,6 +9,7 @@ import { registrarEvento, SITUACAO_AGUARDANDO_DOCUMENTO } from "@/lib/db/ordens-
 import { calcularRpaPadrao, opcoesPadraoRpa, TIPO_ORDEM_RPA } from "@/lib/rpa-calculo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * RPA na AQUISIÇÃO DIRETA (28/10/2026). Com "Prestador autônomo — pagar por
@@ -135,7 +136,7 @@ export async function emitirRpaPadraoNaCompra(
       rpaId = String(data.id)
       numero = n
     } else {
-      ultimoErro = error?.message ?? ""
+      ultimoErro = mensagemErro(error)
     }
   }
   if (!rpaId) return { erro: `o RPA não foi emitido (${ultimoErro})` }

@@ -39,6 +39,7 @@ import { AvisoFeriasPDF, type DadosAvisoFerias } from "@/lib/pdf/aviso-ferias"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 /**
  * Aviso de férias assinado pelo funcionário (pedido de 19/10).
@@ -392,9 +393,9 @@ export async function enviarAvisoFerias(
     .single()
   if (error || !nova) {
     return {
-      erro: /ck_doc_assinaturas_tipo/i.test(error?.message ?? "")
+      erro: /ck_doc_assinaturas_tipo/i.test(textoDoErro(error))
         ? "Assinatura do aviso de férias ainda não configurada no banco (migração ferias_aviso_assinatura)."
-        : `Não foi possível enviar o aviso: ${error?.message ?? "erro desconhecido"}`,
+        : `Não foi possível enviar o aviso: ${mensagemErro(error)}`,
     }
   }
   const a = normalizar(nova as Record<string, unknown>)
@@ -697,7 +698,7 @@ export async function assinarAviso(
     const pdf = await renderizarPdfAviso(envelope.aviso.dados, { certificacao, dataDocumento: a.enviadoEm })
     const caminho = `${PASTA_ASSINADOS}/${envelope.aviso.gozoId}-${a.certificado ?? Date.now()}.pdf`
     const { error: erroUp } = await db.storage.from("pessoal").upload(caminho, new Uint8Array(pdf), { contentType: "application/pdf", upsert: true })
-    if (erroUp) throw new Error(erroUp.message)
+    if (erroUp) throw new Error(mensagemErro(erroUp))
     const anterior = envelope.aviso.avisoAtual
     if (!anterior || anterior.startsWith(`${PASTA_ASSINADOS}/`)) {
       await db.from("pessoal_ferias_gozo").update({ aviso_ferias_url: caminho, updated_at: agora }).eq("id", envelope.aviso.gozoId)

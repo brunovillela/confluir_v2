@@ -7,6 +7,7 @@ import { texto } from "@/lib/db/comum"
 import { garantirRoteiro } from "@/lib/db/pessoal-roteiro"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Edição do cadastro do funcionário no Pessoal (pedido do Bruno, 18/09/2026):
@@ -65,7 +66,7 @@ export async function atualizarVinculoFuncionario(
     })
     .eq("id", vinculoId)
     .eq("empregador_id", emp)
-  if (error) return { erro: `Não foi possível salvar o vínculo: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar o vínculo: ${mensagemErro(error)}` }
   // Desligado pela data (30/11/2026): abre o roteiro de desligamento.
   const novaDemissao = Boolean(demissao) && demissao !== (v.contrato_demissao ? String(v.contrato_demissao).slice(0, 10) : null)
   if (demissao && novaDemissao && v.trabalhador_id) {
@@ -123,7 +124,7 @@ export async function lancamentosDoFuncionario(usuarioId: string): Promise<Lanca
       const { count, error } = await q
       // Tabela ausente num tenant não trava; erro de verdade, sim (fail closed).
       if (error && !/does not exist|schema cache/i.test(error.message)) {
-        throw new Error(`Falha ao conferir ${l.rotulo}: ${error.message}`)
+        throw new Error(`Falha ao conferir ${l.rotulo}: ${mensagemErro(error)}`)
       }
       return { rotulo: (count ?? 0) === 1 ? l.rotulo : l.plural, quantidade: count ?? 0 }
     })
@@ -159,7 +160,7 @@ export async function excluirVinculoFuncionario(
     .delete()
     .eq("id", vinculoId)
     .eq("empregador_id", emp)
-  if (error) return { erro: `Não foi possível excluir o vínculo: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir o vínculo: ${mensagemErro(error)}` }
 
   const { count: restantes } = await admin
     .from("vinculos_trabalhistas")
@@ -213,7 +214,7 @@ export async function excluirFuncionario(usuarioId: string): Promise<{ erro?: st
   for (const c of CONFIGURACAO) {
     const { error } = await admin.from(c.tabela).delete().eq(c.coluna, usuarioId).eq("emp_proprietaria_id", emp)
     if (error && !/does not exist|schema cache/i.test(error.message)) {
-      return { erro: `Não foi possível excluir (${c.tabela}): ${error.message}` }
+      return { erro: `Não foi possível excluir (${c.tabela}): ${mensagemErro(error)}` }
     }
   }
   const { error } = await admin
@@ -221,7 +222,7 @@ export async function excluirFuncionario(usuarioId: string): Promise<{ erro?: st
     .delete()
     .eq("trabalhador_id", usuarioId)
     .eq("empregador_id", emp)
-  if (error) return { erro: `Não foi possível excluir os vínculos: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir os vínculos: ${mensagemErro(error)}` }
   await admin
     .from("usuarios")
     .update({ vinculo_instituicao: null, updated_at: new Date().toISOString() })
@@ -300,6 +301,6 @@ export async function atualizarDadosCadastrais(
     })
     .eq("id", usuarioId)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return { ok: "Dados cadastrais salvos." }
 }

@@ -9,6 +9,7 @@ import { enviarLoteAvisoContato } from "@/lib/db/votacao-aviso-contato"
 import { janelasOnline } from "@/lib/db/votacao-sem-link"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * ENVIO AUTOMÁTICO DOS LINKS PESSOAIS (fase 2 do plano de 16/10/2026).
@@ -74,7 +75,7 @@ export async function configurarAvisoAuto(rodadaId: string, horas: number | null
       // Falta aplicar supabase/votacao-aviso-fase2.sql.
       return { erro: "O aviso automático da votação ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -102,7 +103,7 @@ async function reenfileirarFalhas(client: SupabaseClient, emp: string, rodadaId:
     .lt("aviso_email_em", new Date(Date.now() - ESPERA_NOVA_TENTATIVA_MS).toISOString())
     .is("hora_voto", null)
     .select("id")
-  if (error) throw new Error(`falhas: ${error.message}`)
+  if (error) throw new Error(`falhas: ${mensagemErro(error)}`)
   return data?.length ?? 0
 }
 
@@ -156,7 +157,7 @@ export async function rodarAvisosAutomaticos(opcoes: {
   if (opcoes.tenant) q = q.eq("emp_proprietaria_id", opcoes.tenant)
   const { data, error } = await q
   if (error) {
-    r.erros.push(`rodadas: ${error.message}`)
+    r.erros.push(`rodadas: ${mensagemErro(error)}`)
     return r
   }
   const tenants = [...new Set((data ?? []).map((x) => String(x.emp_proprietaria_id)))]
@@ -195,7 +196,7 @@ export async function rodarAvisosAutomaticos(opcoes: {
           if (lote.resultado.restantes === 0 || lote.resultado.processados === 0) break
         }
       } catch (e) {
-        r.erros.push(`${nome} (contato): ${e instanceof Error ? e.message : String(e)}`)
+        r.erros.push(`${nome} (contato): ${e instanceof Error ? mensagemErro(e) : String(e)}`)
       }
     }
     for (const j of naJanela) {
@@ -221,7 +222,7 @@ export async function rodarAvisosAutomaticos(opcoes: {
           if (lote.resultado.restantes === 0 || lote.resultado.processados === 0) break
         }
       } catch (e) {
-        r.erros.push(`${j.rodadaNome ?? j.rodadaId}: ${e instanceof Error ? e.message : String(e)}`)
+        r.erros.push(`${j.rodadaNome ?? j.rodadaId}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
       }
     }
   }

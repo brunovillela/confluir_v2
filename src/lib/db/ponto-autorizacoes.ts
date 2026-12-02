@@ -21,6 +21,7 @@ import {
 } from "@/lib/ponto-autorizacoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * AUTORIZAÇÃO PRÉVIA DE HORA EXTRA (Onda A — 29/11/2026): leitura e gravação.
@@ -69,7 +70,7 @@ export async function salvarLimitesJornada(l: LimitesJornada): Promise<{ erro?: 
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  return error ? { erro: `Não foi possível salvar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
 }
 
 // ── Quem pode autorizar quem ────────────────────────────────────────────────
@@ -135,7 +136,7 @@ export async function listarAutorizacoes(opcoes: { funcionarioIds?: string[]; de
   const { data, error } = await q.order("inicio", { ascending: false }).limit(1000)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, autorizacoes: [] }
-    throw new Error(`Falha ao ler as autorizações de hora extra: ${error.message}`)
+    throw new Error(`Falha ao ler as autorizações de hora extra: ${mensagemErro(error)}`)
   }
   const lista = ((data ?? []) as Record<string, unknown>[]).map(daLinha)
   const nomes = await nomesDosUsuarios([...new Set(lista.flatMap((a) => [a.funcionarioId, a.autorizadoPor].filter((x): x is string => Boolean(x))))])
@@ -182,7 +183,7 @@ export async function criarAutorizacoes(
       papel: permitido.papel,
     }))
   )
-  if (error) return { erro: esquemaAusente(error) ? "A autorização de hora extra ainda não está ligada nesta entidade." : `Não foi possível gravar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? "A autorização de hora extra ainda não está ligada nesta entidade." : `Não foi possível gravar: ${mensagemErro(error)}` }
 
   const limite = textoMinutosHE(dados.limiteDiarioMin ?? limites.heDiarioMin)
   const periodo = periodoAutorizacao(dados)
@@ -237,7 +238,7 @@ export async function cancelarAutorizacao(
     .update({ cancelada_em: new Date().toISOString(), cancelada_por: uid, motivo_cancelamento: motivo.trim() })
     .in("id", ids)
     .is("cancelada_em", null)
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   const mensagem = `A autorização de hora extra de ${periodoAutorizacao(alvo)} foi cancelada. Motivo: ${motivo.trim().slice(0, 120)}.`
   for (const l of linhas ?? []) {
     const f = String(l.funcionario_id)

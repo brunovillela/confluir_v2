@@ -8,6 +8,7 @@ import { guardarPartes, separarPorFuncionario, textoDasPaginas } from "@/lib/db/
 import { ehFuncionarioDaEntidade, naturezaRemessaContracheques } from "@/lib/db/pessoal"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * IMPORTAÇÃO DA FOLHA DE CONTRACHEQUES (30/10/2026).
@@ -97,7 +98,7 @@ export async function criarImportacaoCC({
     return {
       erro: esquemaAusente(error)
         ? "A importação ainda não está configurada no banco (migração contracheque_importacao)."
-        : `Não foi possível registrar a importação: ${error.message}`,
+        : `Não foi possível registrar a importação: ${mensagemErro(error)}`,
     }
   }
   const ins = await admin.from(ITENS).insert(
@@ -111,7 +112,7 @@ export async function criarImportacaoCC({
       arquivo: guardado.caminhos[i],
     }))
   )
-  if (ins.error) return { erro: `Não foi possível registrar os funcionários: ${ins.error.message}` }
+  if (ins.error) return { erro: `Não foi possível registrar os funcionários: ${mensagemErro(ins.error)}` }
   return { id }
 }
 
@@ -302,7 +303,7 @@ export async function associarFuncionarioCC(itemId: string, funcionarioId: strin
     .eq("id", itemId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .is("contracheque_id", null)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function descartarItemCC(itemId: string, voltar = false): Promise<{ erro?: string }> {
@@ -316,7 +317,7 @@ export async function descartarItemCC(itemId: string, voltar = false): Promise<{
     .eq("id", itemId)
     .eq("emp_proprietaria_id", emp)
     .is("contracheque_id", null)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /**
@@ -351,7 +352,7 @@ export async function corrigirLiquidoCC(itemId: string, valor: number): Promise<
     .eq("id", itemId)
     .eq("emp_proprietaria_id", emp)
     .is("contracheque_id", null)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── 4. Aplicar à remessa ─────────────────────────────────────────────────────
@@ -419,7 +420,7 @@ export async function aplicarItensCC(
       .select("id")
       .single()
     if (error || !criado) {
-      pulados.push(`${nome}: ${error?.message ?? "não criado"}`)
+      pulados.push(`${nome}: ${mensagemErro(error)}`)
       continue
     }
     if (config.gerarOrdem && liquido !== null) {

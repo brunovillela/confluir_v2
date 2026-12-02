@@ -10,6 +10,7 @@ import { COLUNAS_ESCOLHA, montarEnvio, type Decisao, type FichaMesclagem } from 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Possíveis duplicidades de cadastro e a mesclagem — ver
@@ -246,7 +247,7 @@ export async function fichasParaMesclar(ids: string[], comLinks = true): Promise
         .range(de, ate)
     ),
   ])
-  if (vinculos.error) throw new Error(`Falha ao carregar os vínculos: ${vinculos.error.message}`)
+  if (vinculos.error) throw new Error(`Falha ao carregar os vínculos: ${mensagemErro(vinculos.error)}`)
 
   const fontes = await nomesDeEmpresas([
     ...new Set((vinculos.data ?? []).map((v) => v.fonte_pagadora_id).filter((v): v is string => Boolean(v))),
@@ -398,7 +399,7 @@ export async function mesclarCadastros(dados: {
       // Falta aplicar a migração com a função de mesclagem.
       return { erro: "A mesclagem de cadastros ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   invalidarCacheDuplicidades()
   invalidarCacheCadastrosPendentes()
@@ -441,7 +442,7 @@ export async function ignorarDuplicidade(dados: {
       erro: esquemaAusente(error)
         // SQL: supabase/filiacao-duplicidades.sql.
         ? "A marcação de grupos de duplicidade ainda não está ativada nesta instalação. Avise o suporte do Confluir."
-        : error.message,
+        : mensagemErro(error),
     }
   }
   invalidarCacheDuplicidades()

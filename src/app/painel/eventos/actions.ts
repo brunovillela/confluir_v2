@@ -27,6 +27,7 @@ import {
 import { lerProjetoDoForm, projetoDoEvento } from "@/lib/db/projetos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Eventos — escrita da gestão.
@@ -191,7 +192,7 @@ export async function salvarEvento(
       .from("eventos")
       .upload(caminho, arquivo, { contentType: arquivo.type })
     if (erroUpload) {
-      return { erro: `Falha ao subir o card: ${erroUpload.message}` }
+      return { erro: `Falha ao subir o card: ${mensagemErro(erroUpload)}` }
     }
     cardUrl = caminho
   }
@@ -228,7 +229,7 @@ export async function salvarEvento(
       .update(dados)
       .eq("id", id)
       .eq("emp_proprietaria_id", emp)
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   } else {
     // Slug único por tenant: se colidir, sufixa com um número.
     const base = gerarSlug(titulo) || "evento"
@@ -256,7 +257,7 @@ export async function salvarEvento(
       .select("id")
       .single()
     if (error || !criado) {
-      return { erro: `Não foi possível criar: ${error?.message ?? "?"}` }
+      return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
     }
     eventoId = criado.id as string
   }
@@ -387,7 +388,7 @@ export async function mudarSituacaoEvento(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível atualizar: ${error.message}` }
+  if (error) return { erro: `Não foi possível atualizar: ${mensagemErro(error)}` }
 
   const atual = await obterEvento(id)
   if (atual) await sincronizarAgenda(atual)
@@ -457,7 +458,7 @@ export async function avaliarInscricao(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   revalidatePath(`${BASE}/${insc.evento_id as string}`)
 

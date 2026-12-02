@@ -17,6 +17,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 import { escopoAptos, filtroAptos, filtroAptosDeVarias } from "./votacao-escopo"
 import { perguntasDaAssembleia, type PerguntaVoto } from "./votacao-portal"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Votação presencial com mesários (2026-08-29).
@@ -256,7 +257,7 @@ export async function criarUrna(
     fechamento: dados.fechamento,
     ativa: true,
   })
-  if (error) return { erro: `Não foi possível criar a urna: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar a urna: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -283,7 +284,7 @@ export async function atualizarUrna(
     })
     .eq("id", urnaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -296,7 +297,7 @@ export async function removerUrna(
     .delete()
     .eq("id", urnaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -316,7 +317,7 @@ export async function criarMesario(
     email: dados.email.toLowerCase(),
     ativo: true,
   })
-  if (error) return { erro: `Não foi possível cadastrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cadastrar: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -336,7 +337,7 @@ export async function atualizarMesario(
     })
     .eq("id", mesarioId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -349,7 +350,7 @@ export async function removerMesario(
     .delete()
     .eq("id", mesarioId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -726,7 +727,7 @@ export async function parearTerminalMesario(
     })
     .eq("id", term.id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível parear: ${error.message}` }
+  if (error) return { erro: `Não foi possível parear: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -824,7 +825,7 @@ export async function abrirUrnaDia(
     lacre_boca_numero: dados.lacreBocaNumero,
     descricao: dados.descricao,
   })
-  if (error) return { erro: `Não foi possível abrir: ${error.message}` }
+  if (error) return { erro: `Não foi possível abrir: ${mensagemErro(error)}` }
 
   // Registra o rompimento do lacre da boca (guardado dentro da urna).
   if (dados.lacreBocaNumero) {
@@ -869,7 +870,7 @@ export async function fecharUrnaDia(
     lacre_boca_numero: dados.lacreBocaNumero,
     descricao: dados.descricao,
   })
-  if (error) return { erro: `Não foi possível fechar: ${error.message}` }
+  if (error) return { erro: `Não foi possível fechar: ${mensagemErro(error)}` }
 
   // No fechamento normal, instala-se o lacre da boca (rompido no dia seguinte).
   if (!dados.encerrar && dados.lacreBocaNumero) {
@@ -907,7 +908,7 @@ export async function registrarAnomalia(
     mesario_id: mesarioId,
     descricao: descricao.trim(),
   })
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -1079,7 +1080,7 @@ export async function registrarPresenca(
       .update({ apto_liberado_id: aptoId, liberado_em: agora })
       .eq("id", term.id)
       .eq("emp_proprietaria_id", emp)
-    if (error) return { erro: `Não foi possível liberar: ${error.message}` }
+    if (error) return { erro: `Não foi possível liberar: ${mensagemErro(error)}` }
     return { ok: true, liberado: true }
   }
 
@@ -1101,7 +1102,7 @@ export async function registrarPresenca(
   // 23505 = índice único voto_aptos_rodada_cpf_votou_idx (dossiê C-4): o
   // mesmo CPF já participou da rodada por outra linha da lista.
   if (error?.code === "23505") return { erro: "Este CPF já votou nesta rodada." }
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   if (!registrado?.length) return { erro: "Este eleitor já votou." }
   await comprovarVotoUrna([aptoId], urna.assembleiaId, "urna_fisica", agora)
   await lancarProntuario(emp, apto.cpf ? String(apto.cpf) : null, urna.assembleiaId)
@@ -1374,7 +1375,7 @@ export async function registrarVotoTerminal(
         .update({ votou_em: null, updated_at: agora })
         .eq("id", emSepId)
         .eq("emp_proprietaria_id", emp)
-      return { erro: `Não foi possível registrar o voto: ${erroVoto.message}` }
+      return { erro: `Não foi possível registrar o voto: ${mensagemErro(erroVoto)}` }
     }
     await limparLiberacao(emp, String(term.id))
     return { ok: true }
@@ -1422,7 +1423,7 @@ export async function registrarVotoTerminal(
       .update({ hora_voto: null })
       .eq("id", aptoId as string)
       .eq("emp_proprietaria_id", emp)
-    return { erro: `Não foi possível registrar o voto: ${erroVoto.message}` }
+    return { erro: `Não foi possível registrar o voto: ${mensagemErro(erroVoto)}` }
   }
 
   await comprovarVotoUrna([aptoId as string], assembleiaId, "urna_digital", agora)
@@ -1616,7 +1617,7 @@ export async function registrarVotoEmSeparado(
     .select("id")
     .single()
   if (error || !reg) {
-    return { erro: `Não foi possível cadastrar: ${error?.message ?? ""}` }
+    return { erro: `Não foi possível cadastrar: ${mensagemErro(error)}` }
   }
 
   if (digital) {
@@ -1642,7 +1643,7 @@ export async function registrarVotoEmSeparado(
       .update({ em_separado_liberado_id: reg.id, liberado_em: agora })
       .eq("id", term.id)
       .eq("emp_proprietaria_id", emp)
-    if (erroLib) return { erro: `Não foi possível liberar: ${erroLib.message}` }
+    if (erroLib) return { erro: `Não foi possível liberar: ${mensagemErro(erroLib)}` }
     return {
       ok: true,
       digital: true,
@@ -1924,7 +1925,7 @@ export async function validarEmSeparado(
     .update({ status, decidido_em: agora, updated_at: agora })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível decidir: ${error.message}` }
+  if (error) return { erro: `Não foi possível decidir: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -1993,7 +1994,7 @@ export async function registrarLacre(
     guardado_na_urna: dados.guardadoNaUrna,
     observacao: dados.observacao,
   })
-  if (error) return { erro: `Não foi possível registrar o lacre: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar o lacre: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -2023,7 +2024,7 @@ export async function anularLacre(
     .eq("emp_proprietaria_id", await tenantAtual())
     .is("anulado_em", null)
     .select("id")
-  if (error) return { erro: `Não foi possível anular: ${error.message}` }
+  if (error) return { erro: `Não foi possível anular: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Este registro de lacre já foi anulado." }
   return { ok: true }
 }

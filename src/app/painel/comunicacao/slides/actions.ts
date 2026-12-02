@@ -34,6 +34,7 @@ import {
 } from "@/lib/db/comunicacao-slides"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comunicação › Slides para TV — escrita. O link público de cada conjunto é
@@ -75,7 +76,7 @@ async function inserirConjunto(
       .select("id")
       .single()
     if (criado) return { id: String(criado.id) }
-    ultimoErro = error?.message ?? ""
+    ultimoErro = mensagemErro(error)
     if (error && ["PGRST205", "42P01"].includes(error.code ?? "")) {
       // Falta rodar supabase/comunicacao-slides-tv.sql.
       return { erro: avisoIndisponivel("A área de slides para TV") }
@@ -160,7 +161,7 @@ export async function salvarConjuntoSlides(
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Conjunto não encontrado." }
   revalidar(id)
   return { ok: "Conjunto salvo. As TVs ligadas atualizam em até 1 minuto." }
@@ -182,7 +183,7 @@ export async function gerarNovoLinkSlides(
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível gerar o link: ${error.message}` }
+  if (error) return { erro: `Não foi possível gerar o link: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Conjunto não encontrado." }
   revalidar(id)
   return { ok: "Link novo gerado. O anterior parou de funcionar — abra o novo nas TVs." }
@@ -250,7 +251,7 @@ export async function duplicarConjuntoSlides(
         criado_por: sessao.usuario.id,
       }))
     )
-    if (error) return { erro: `O conjunto foi criado, mas os slides não copiaram: ${error.message}` }
+    if (error) return { erro: `O conjunto foi criado, mas os slides não copiaram: ${mensagemErro(error)}` }
   }
   revalidar()
   redirect(`/painel/comunicacao/slides/${r.id}?duplicado=1`)
@@ -300,7 +301,7 @@ export async function excluirConjuntoSlides(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   await limparImagensSemUso(atual.slides.flatMap((s) => [s.imagemCaminho, s.videoCaminho]))
   revalidar()
   redirect("/painel/comunicacao/slides?excluido=1")
@@ -451,7 +452,7 @@ export async function salvarSlide(
     if (error) {
       if (arquivo) await removerImagensSlides([imagem.caminho])
       await descartarVideoNovo()
-      return { erro: `Não foi possível salvar o slide: ${error.message}` }
+      return { erro: `Não foi possível salvar o slide: ${mensagemErro(error)}` }
     }
     // Imagem ou vídeo trocados (ou o slide mudou de tipo): o arquivo antigo
     // sai do bucket se nenhum outro slide (cópia de conjunto) o usa.
@@ -475,7 +476,7 @@ export async function salvarSlide(
   if (error) {
     if (arquivo) await removerImagensSlides([imagem.caminho])
     await descartarVideoNovo()
-    return { erro: `Não foi possível adicionar o slide: ${error.message}` }
+    return { erro: `Não foi possível adicionar o slide: ${mensagemErro(error)}` }
   }
   revalidar(conjuntoId)
   return { ok: "Slide adicionado ao fim da sequência." }
@@ -494,7 +495,7 @@ export async function alternarSlide(
     .update({ ativo: !slide.ativo, updated_at: new Date().toISOString() })
     .eq("id", slide.id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível alterar: ${error.message}` }
+  if (error) return { erro: `Não foi possível alterar: ${mensagemErro(error)}` }
   revalidar(slide.conjuntoId)
   return {}
 }
@@ -528,7 +529,7 @@ export async function moverSlide(
       .update({ ordem: k + 1 })
       .eq("id", nova[k])
       .eq("emp_proprietaria_id", emp)
-    if (error) return { erro: `Não foi possível reordenar: ${error.message}` }
+    if (error) return { erro: `Não foi possível reordenar: ${mensagemErro(error)}` }
   }
   revalidar(slide.conjuntoId)
   return {}
@@ -547,7 +548,7 @@ export async function excluirSlide(
     .delete()
     .eq("id", slide.id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   await limparImagensSemUso([slide.imagemCaminho, slide.videoCaminho])
   revalidar(slide.conjuntoId)
   return { ok: "Slide excluído." }

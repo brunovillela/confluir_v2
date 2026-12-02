@@ -13,6 +13,7 @@ import {
   type NivelRisco,
 } from "@/lib/pessoal-sst-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Pessoal › Atribuições / SST — camada de leitura.
@@ -123,7 +124,7 @@ export async function listarFuncoes(): Promise<Funcao[]> {
     ),
   ])
   if (funcoes.error) {
-    throw new Error(`Falha ao listar funções: ${funcoes.error.message}`)
+    throw new Error(`Falha ao listar funções: ${mensagemErro(funcoes.error)}`)
   }
   const porFuncionarios = new Map<string, number>()
   for (const v of vinculos.data ?? []) {
@@ -448,7 +449,7 @@ export async function listarAtividades(): Promise<Atividade[]> {
     ),
   ])
   if (atividades.error) {
-    throw new Error(`Falha ao listar atividades: ${atividades.error.message}`)
+    throw new Error(`Falha ao listar atividades: ${mensagemErro(atividades.error)}`)
   }
   const contar = (linhas: { atividade_id: string | null }[] | null) => {
     const m = new Map<string, number>()

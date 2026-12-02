@@ -1,4 +1,5 @@
 import "server-only"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Camada única de acesso ao bot do Telegram (como `lib/email.ts`/`lib/ia.ts`).
@@ -150,6 +151,6 @@ export async function registrarComandosTelegram(
     const corpo = (await r.json().catch(() => null)) as { ok?: boolean; description?: string } | null
     return corpo?.ok ? { ok: true } : { ok: false, erro: corpo?.description ?? `HTTP ${r.status}` }
   } catch (e) {
-    return { ok: false, erro: e instanceof Error ? e.message : String(e) }
+    return { ok: false, erro: e instanceof Error ? mensagemErro(e) : String(e) }
   }
 }

@@ -21,6 +21,7 @@ import {
 } from "@/lib/portal-partes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Área do associado: o que cada entidade escolheu para as partes do portal
@@ -317,7 +318,7 @@ export async function salvarParte(p: {
   )
   if (error) {
     // Falta a migração da tabela portal_partes.
-    return { erro: esquemaAusente(error) ? "A Área do associado ainda não está ativada nesta instalação. Avise o suporte do Confluir." : error.message }
+    return { erro: esquemaAusente(error) ? "A Área do associado ainda não está ativada nesta instalação. Avise o suporte do Confluir." : mensagemErro(error) }
   }
   return {}
 }

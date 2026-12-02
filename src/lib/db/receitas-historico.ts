@@ -4,6 +4,7 @@ import { esquemaAusente } from "@/lib/db/comum"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Histórico das receitas (30/11/2026, revisão da Filiação item 9): quem
@@ -68,7 +69,7 @@ export async function historicoDasReceitas(p: {
   const { data, count, error } = await q.range(de, de + p.porPagina - 1)
   if (error) {
     if (esquemaAusente(error)) return { eventos: [], total: 0, disponivel: false }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   const linhas = (data ?? []) as Linha[]
 

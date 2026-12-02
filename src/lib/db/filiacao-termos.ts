@@ -9,6 +9,7 @@ import {
 import { tenantAtual } from "@/lib/tenant"
 
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CRUD dos termos legais de filiação POR TENANT: LGPD (`filiacao_tl_lgpd`) e
@@ -68,7 +69,7 @@ const leOQueMudou = (tipo: TipoTermo) => tipo === "lgpd" && Date.now() >= semOQu
 export const AVISO_SEM_O_QUE_MUDOU =
   "O termo foi salvo, mas o resumo \"O que mudou\" não: esse campo ainda não está ativado nesta instalação. Avise o suporte do Confluir."
 function colunaOQueMudouAusente(error: { code?: string; message?: string } | null): boolean {
-  return !!error && (error.code === "42703" || error.code === "PGRST204" || (error.message ?? "").includes("o_que_mudou"))
+  return !!error && (error.code === "42703" || error.code === "PGRST204" || (mensagemErro(error)).includes("o_que_mudou"))
 }
 
 export async function listarTermos(tipo: TipoTermo): Promise<TermoVersao[]> {
@@ -88,7 +89,7 @@ export async function listarTermos(tipo: TipoTermo): Promise<TermoVersao[]> {
     semOQueMudouAte = Date.now() + LEMBRAR_SEM_COLUNA_MS
     ;({ data, error } = await ler(false))
   }
-  if (error) throw new Error(`Falha ao listar termos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar termos: ${mensagemErro(error)}`)
   return ((data ?? []) as unknown as Record<string, unknown>[]).map((t) => ({
     id: String(t.id),
     texto: texto(t.texto),
@@ -132,7 +133,7 @@ export async function criarTermo(
     aviso = AVISO_SEM_O_QUE_MUDOU
   }
   if (error || !data) {
-    return { erro: `Não foi possível salvar: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   const vigente = await tornarVigente(tipo, String(data.id))
   if (vigente.erro) {
@@ -154,7 +155,7 @@ export async function versaoAceita(tipo: TipoTermo, id: string): Promise<boolean
         consulta = consulta.eq(coluna, valor)
       }
       const { data, error } = await consulta
-      if (error) throw new Error(error.message)
+      if (error) throw new Error(mensagemErro(error))
       return (data ?? []).length > 0
     }
   )
@@ -190,7 +191,7 @@ export async function atualizarTermo(
     // Só avisa se havia o que guardar (o campo em branco não perde nada).
     if (limparOQueMudou(oQueMudou)) aviso = AVISO_SEM_O_QUE_MUDOU
   }
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Termo não encontrado." }
   return aviso ? { aviso } : {}
 }
@@ -215,7 +216,7 @@ async function tornarVigente(tipo: TipoTermo, id: string): Promise<{ erro?: stri
     p_tipo: tipo,
     p_id: id,
   })
-  if (error) return { erro: `Não foi possível tornar a versão vigente: ${error.message}.` }
+  if (error) return { erro: `Não foi possível tornar a versão vigente: ${mensagemErro(error)}.` }
   if (data !== true) return { erro: "Termo não encontrado." }
   return {}
 }
@@ -282,7 +283,7 @@ export async function excluirTermo(
   if (error) {
     // FK de solicitações/filiações: um aceite gravado depois da consulta acima.
     if (error.code === "23503") return { erro: MOTIVO_EXCLUSAO_TERMO_ACEITO }
-    return { erro: `Não foi possível excluir: ${error.message}` }
+    return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   }
   if (count === 0) return { erro: "Termo não encontrado." }
   return {}

@@ -11,6 +11,7 @@ import { hojeSP } from "@/lib/db/comum"
 import { cancelarReembolso, criarReembolso, prazoReembolsoDias } from "@/lib/db/reembolsos"
 import { conferirDataDespesa } from "@/lib/reembolsos-calculo"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 function revalidar() {
   revalidatePath("/painel/perfil/reembolsos")
@@ -42,7 +43,7 @@ async function subirComprovante(
   const { error } = await admin.storage
     .from("pessoal")
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (error) return { erro: `Falha ao subir o comprovante: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o comprovante: ${mensagemErro(error)}` }
   return { caminho }
 }
 

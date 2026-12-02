@@ -1,3 +1,4 @@
+import { textoDoErro } from "@/lib/erro-amigavel"
 /**
  * Parte pura de lib/entrada-senha.ts (sem "server-only", para o teste de
  * unidade). Traduz a recusa do Supabase numa entrada por senha.
@@ -14,7 +15,7 @@ type RecusaAuth = { code?: string; status?: number; message?: string }
  */
 export function mensagemDaRecusa(error: RecusaAuth): string | null {
   const codigo = error.code ?? ""
-  if (codigo === "invalid_credentials" || /invalid login credentials/i.test(error.message ?? "")) {
+  if (codigo === "invalid_credentials" || /invalid login credentials/i.test(textoDoErro(error))) {
     return null
   }
   // Conta banida: mesma resposta de senha errada (não revela o estado da conta).

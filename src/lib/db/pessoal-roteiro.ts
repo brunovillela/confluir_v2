@@ -24,6 +24,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { VINCULOS_INSTITUICAO } from "@/lib/vinculos-instituicao"
 import { filtroVinculoAtivo } from "@/lib/vinculo-ativo"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * ROTEIRO DE ADMISSÃO E DE DESLIGAMENTO (30/11/2026): admitir (cria a
@@ -79,7 +80,7 @@ export async function garantirRoteiro(vinculoId: string, funcionarioId: string, 
     .insert({ emp_proprietaria_id: emp, funcionario_id: funcionarioId, vinculo_id: vinculoId, tipo, data_referencia: data, criado_por: usuarioId })
     .select("id")
     .single()
-  if (error) throw new Error(`Falha ao abrir o roteiro: ${error.message}`)
+  if (error) throw new Error(`Falha ao abrir o roteiro: ${mensagemErro(error)}`)
   return String(novo.id)
 }
 
@@ -159,7 +160,7 @@ export async function admitirFuncionario(d: DadosAdmissao, usuarioId: string): P
     })
     .select("id")
     .single()
-  if (error) return { erro: `Não foi possível gravar o vínculo: ${error.message}` }
+  if (error) return { erro: `Não foi possível gravar o vínculo: ${mensagemErro(error)}` }
   const roteiroId = await garantirRoteiro(String(v.id), pessoa, "admissao", d.admissao, usuarioId)
   if (!roteiroId) return { erro: "Vínculo gravado, mas o roteiro ainda não está ligado nesta entidade (falta aplicar a atualização do banco de dados)." }
   return { roteiroId }
@@ -183,7 +184,7 @@ export async function desligarFuncionario(vinculoId: string, d: DadosDesligament
     .update({ contrato_demissao: d.data, desligamento_motivo: d.motivo, desligamento_aviso: d.aviso || null, updated_at: new Date().toISOString() })
     .eq("id", vinculoId)
     .eq("empregador_id", emp)
-  if (error) return { erro: `Não foi possível gravar o desligamento: ${error.message}` }
+  if (error) return { erro: `Não foi possível gravar o desligamento: ${mensagemErro(error)}` }
   const roteiroId = await garantirRoteiro(vinculoId, String(v.trabalhador_id), "desligamento", d.data, usuarioId)
   if (!roteiroId) return { erro: "Desligamento gravado, mas o roteiro ainda não está ligado nesta entidade." }
   return { roteiroId }
@@ -201,7 +202,7 @@ export async function salvarMotivoDesligamento(roteiroId: string, motivo: string
     .update({ desligamento_motivo: motivo, desligamento_aviso: aviso || null })
     .eq("id", r.vinculoId)
     .eq("empregador_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Leitura ─────────────────────────────────────────────────────────────────
@@ -279,7 +280,7 @@ export async function salvarItensDaEntidade(tipo: TipoRoteiro, itens: string[]):
   const limpos = [...new Set(itens.map((i) => i.trim().slice(0, 200)).filter(Boolean))].slice(0, 30)
   const coluna = tipo === "admissao" ? "roteiro_itens_admissao" : "roteiro_itens_desligamento"
   const { error } = await admin.from("pessoal_folha_config").upsert({ emp_proprietaria_id: emp, [coluna]: limpos }, { onConflict: "emp_proprietaria_id" })
-  return error ? { erro: `Não foi possível gravar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível gravar: ${mensagemErro(error)}` } : {}
 }
 
 const conta = async (q: PromiseLike<{ count: number | null; error: unknown }>) => {
@@ -701,7 +702,7 @@ export async function marcarItem(id: string, chave: string, situacao: "feito" | 
   else delete marcas[chave]
   const admin = await createAdminClient()
   const { error } = await admin.from("pessoal_roteiros").update({ marcas, updated_at: new Date().toISOString() }).eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function concluirRoteiro(id: string, usuarioId: string, reabrir = false): Promise<{ erro?: string }> {
@@ -714,7 +715,7 @@ export async function concluirRoteiro(id: string, usuarioId: string, reabrir = f
     .update(reabrir ? { concluido_em: null, concluido_por: null } : { concluido_em: new Date().toISOString(), concluido_por: usuarioId })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Corta o acesso de quem foi desligado: permissões, perfis, sessões e Telegram. */
@@ -752,7 +753,7 @@ export async function listarRoteiros(): Promise<{ disponivel: boolean; abertos: 
   ])
   if (ab.error) {
     if (esquemaAusente(ab.error)) return { disponivel: false, abertos: [], concluidos: [] }
-    throw new Error(`Falha ao ler os roteiros: ${ab.error.message}`)
+    throw new Error(`Falha ao ler os roteiros: ${mensagemErro(ab.error)}`)
   }
   const linhas = [...(ab.data ?? []), ...(co.data ?? [])].map(mapa)
   const nomes = await nomesDosUsuarios([...new Set(linhas.map((l) => l.funcionarioId))])
@@ -843,7 +844,7 @@ export async function decidirExperiencia(
       .update(decisao === "prorrogar" ? { experiencia_dias_2: dias2 } : etapa === "primeiro" ? { experiencia_dias_2: null } : {})
       .eq("id", vinculoId)
       .eq("empregador_id", emp)
-    if (error) return { erro: error.message }
+    if (error) return { erro: mensagemErro(error) }
   }
   const roteiroId = await garantirRoteiro(vinculoId, String(v.trabalhador_id), "admissao", String(v.contrato_admissao ?? hojeSP()), usuarioId)
   if (!roteiroId) return {}
@@ -851,5 +852,5 @@ export async function decidirExperiencia(
   const obs = decisao === "prorrogar" ? `Prorrogada por ${dias2} dias.` : decisao === "efetivar" ? "Efetivado." : "Desligamento ao fim da experiência."
   const marcas = { ...(r?.marcas ?? {}), [`experiencia:${etapa}`]: { situacao: "feito" as const, por: usuarioId, em: new Date().toISOString(), obs } }
   const { error } = await admin.from("pessoal_roteiros").update({ marcas, updated_at: new Date().toISOString() }).eq("id", roteiroId)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }

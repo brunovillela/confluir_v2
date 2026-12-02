@@ -7,6 +7,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { normalizarMatricula, matriculasEmUso, matriculasLivres } from "@/lib/db/filiacao-matricula"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { carimbosAoCriar } from "@/lib/filiacao"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Fontes pagadoras = empresas que pagam os filiados (empregadores ou fundos
@@ -223,7 +224,7 @@ function comoResultado(
     (data) => ({ data, error: null }),
     (e: { message?: string; code?: string }) => ({
       data: null,
-      error: { message: e?.message ?? "?", code: e?.code },
+      error: { message: mensagemErro(e), code: e?.code },
     })
   )
 }
@@ -253,10 +254,10 @@ export async function listarFontesPagadoras(): Promise<FontePagadora[]> {
     ),
   ])
   if (referenciadas.error) {
-    throw new Error(`Falha ao listar fontes: ${referenciadas.error.message}`)
+    throw new Error(`Falha ao listar fontes: ${mensagemErro(referenciadas.error)}`)
   }
   if (marcadas.error) {
-    throw new Error(`Falha ao listar fontes: ${marcadas.error.message}`)
+    throw new Error(`Falha ao listar fontes: ${mensagemErro(marcadas.error)}`)
   }
 
   const vistas = new Set<string>()
@@ -431,7 +432,7 @@ export async function importarFiliadosDaFonte(
       .select("id, cpf, filiacao_condicao, filiacao_excluida, mesclado_em_id, created_at")
       .eq("emp_proprietaria_id", empId)
       .in("cpf", grafias.slice(de, de + 300))
-    if (error) throw new Error(`Falha ao conferir CPFs: ${error.message}`)
+    if (error) throw new Error(`Falha ao conferir CPFs: ${mensagemErro(error)}`)
     for (const f of (data ?? []) as Achado[]) {
       const k = chaveCpf(f.cpf)
       achadosPorCpf.set(k, [...(achadosPorCpf.get(k) ?? []), f])
@@ -486,7 +487,7 @@ export async function importarFiliadosDaFonte(
       .in("filiado_id", idsExistentes.slice(de, de + 200))
       .is("data_desfiliacao", null)
       .is("filiacao_data_saida", null)
-    if (error) throw new Error(`Falha ao conferir vínculos: ${error.message}`)
+    if (error) throw new Error(`Falha ao conferir vínculos: ${mensagemErro(error)}`)
     for (const v of data ?? []) jaVinculados.add(v.filiado_id)
   }
 
@@ -589,7 +590,7 @@ export async function importarFiliadosDaFonte(
         })
       )
       .select("id, cpf")
-    if (error) throw new Error(`Falha ao criar filiados: ${error.message}`)
+    if (error) throw new Error(`Falha ao criar filiados: ${mensagemErro(error)}`)
     for (const f of data ?? []) {
       if (f.cpf) idPorCpf.set(f.cpf, f.id)
     }
@@ -624,7 +625,7 @@ export async function importarFiliadosDaFonte(
         emp_proprietaria_id: empId,
       }))
     )
-    if (error) throw new Error(`Falha ao criar vínculos: ${error.message}`)
+    if (error) throw new Error(`Falha ao criar vínculos: ${mensagemErro(error)}`)
   }
 
   invalidarCacheFontes()

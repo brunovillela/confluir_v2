@@ -37,6 +37,7 @@ import {
 import { gerarJsonIA, gerarJsonIADePdf, type EsquemaJsonIA, type ResultadoJsonIA } from "@/lib/ia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Congressos — IA na relatoria (Fase 5).
@@ -203,7 +204,7 @@ async function gravar(ctx: Contexto, itens: NovaSugestao[], lote: string): Promi
       }))
     )
     .select(CAMPOS)
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(mensagemErro(error))
   return (data ?? []).map(paraSugestao)
 }
 
@@ -523,7 +524,7 @@ export async function levarDissenso(ctx: Contexto, id: string): Promise<{ erro?:
       autor: ctx.autor.nome,
     }))
   )
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await decidir(ctx, id, "aceita", { dissenso: true })
   return {}
 }
@@ -580,7 +581,7 @@ export async function guardarSintese(ctx: Contexto, grupoId: string, texto: stri
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("congresso_id", ctx.c.id)
     .eq("id", grupoId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   if (sugestaoId) {
     const s = await lerSugestao(ctx, sugestaoId)
     if (s && s.situacao === "pendente" && s.grupoId === grupoId) {

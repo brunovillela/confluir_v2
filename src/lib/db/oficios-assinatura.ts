@@ -33,6 +33,7 @@ import { OficioPDF, type AssinaturaPDF, type CancelamentoPDF } from "@/lib/pdf/o
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Assinatura eletrônica de ofícios — ver supabase/oficios-assinatura.sql.
@@ -591,7 +592,7 @@ export async function enviarParaAssinatura(dados: {
     else if (error.code !== "23505") {
       // Sem os envelopes o ofício não pode ficar travado: volta ao rascunho.
       await admin.from("oficios").update({ situacao: "Rascunho" }).eq("id", dados.oficioId)
-      return { erro: `Falha ao criar a assinatura: ${error.message}` }
+      return { erro: `Falha ao criar a assinatura: ${mensagemErro(error)}` }
     }
   }
   if (!criadas?.length) {
@@ -697,7 +698,7 @@ export async function finalizarComDocumentoAssinado(
   const validacao = validarAssinaturasPdf(bytes)
   const caminho = `oficios/${oficioId}/assinado-externo-${randomUUID().slice(0, 8)}.pdf`
   const { error } = await admin.storage.from("documentos").upload(caminho, bytes, { contentType: "application/pdf" })
-  if (error) return { erro: `Falha ao subir o arquivo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
 
   const agora = new Date().toISOString()
   // Só passa se ainda estava aguardando (ninguém assinou pelo link nem cancelou no meio).
@@ -709,7 +710,7 @@ export async function finalizarComDocumentoAssinado(
     .select("id")
   if (erroBanco || !gravado?.length) {
     await admin.storage.from("documentos").remove([caminho])
-    return { erro: erroBanco ? `Falha ao finalizar: ${erroBanco.message}` : "O ofício mudou de situação enquanto você enviava. Recarregue a página." }
+    return { erro: erroBanco ? `Falha ao finalizar: ${mensagemErro(erroBanco)}` : "O ofício mudou de situação enquanto você enviava. Recarregue a página." }
   }
 
   const digitais =
@@ -1402,7 +1403,7 @@ export async function anexarAssinadoAMao(
   const { error } = await admin.storage
     .from("documentos")
     .upload(caminho, arquivo, { contentType: "application/pdf" })
-  if (error) return { erro: `Falha ao subir o arquivo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
 
   const { error: erroBanco } = await admin
     .from("oficios")
@@ -1410,7 +1411,7 @@ export async function anexarAssinadoAMao(
     .eq("id", oficioId)
   if (erroBanco) {
     await admin.storage.from("documentos").remove([caminho])
-    return { erro: `Falha ao gravar o arquivo no ofício: ${erroBanco.message}` }
+    return { erro: `Falha ao gravar o arquivo no ofício: ${mensagemErro(erroBanco)}` }
   }
   // O anterior fica no bucket de propósito: histórico do que já circulou.
   return { caminho }

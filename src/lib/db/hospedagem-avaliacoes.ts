@@ -14,6 +14,7 @@ import {
 } from "@/lib/hospedagem-avaliacoes-constantes"
 import { createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Avaliação da hospedagem — `hospedagem_avaliacoes` (supabase/hospedagem-
@@ -67,7 +68,7 @@ export async function gerarPendencias(
       return q.order("id").range(de, ate)
     })
   } catch (e) {
-    return { criadas: 0, erro: (e as Error).message }
+    return { criadas: 0, erro: mensagemErro(e) }
   }
   const usados = cupons.filter((c) => (c.reserva_garantida === true ? Boolean(c.presenca_em) : c.compareceu === true))
   if (!usados.length) return { criadas: 0 }
@@ -101,7 +102,7 @@ export async function gerarPendencias(
   const ids = candidatos.map((x) => String(x.c.id))
   for (let i = 0; i < ids.length; i += 200) {
     const { data, error } = await svc.from("hospedagem_avaliacoes").select("cupom_id").in("cupom_id", ids.slice(i, i + 200))
-    if (error) return { criadas: 0, erro: esquemaAusente(error) ? AVISO_SQL_AVALIACOES : error.message }
+    if (error) return { criadas: 0, erro: esquemaAusente(error) ? AVISO_SQL_AVALIACOES : mensagemErro(error) }
     for (const a of data ?? []) ja.add(String(a.cupom_id))
   }
   const novas = candidatos
@@ -117,7 +118,7 @@ export async function gerarPendencias(
   if (!novas.length) return { criadas: 0 }
   // upsert ignorando duplicata: o tick e o portal podem correr juntos.
   const { error } = await svc.from("hospedagem_avaliacoes").upsert(novas, { onConflict: "cupom_id", ignoreDuplicates: true })
-  if (error) return { criadas: 0, erro: error.message }
+  if (error) return { criadas: 0, erro: mensagemErro(error) }
   return { criadas: novas.length }
 }
 
@@ -222,7 +223,7 @@ export async function registrarAvaliacao(
     .eq("emp_proprietaria_id", empId)
     .eq("situacao", "pendente")
     .select("id, hotel_id, check_out")
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_AVALIACOES : `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_AVALIACOES : `Não foi possível salvar: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Esta hospedagem já foi avaliada." }
 
   if (dados.nota <= NOTA_EXIGE_COMENTARIO) {
@@ -407,7 +408,7 @@ export async function tratarAvaliacao(
     .eq("emp_proprietaria_id", empId)
     .eq("situacao", "respondida")
     .select("id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Avaliação não encontrada." }
   return {}
 }
@@ -426,7 +427,7 @@ export async function ocultarDoHotel(
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
     .select("id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Avaliação não encontrada." }
   return {}
 }

@@ -29,6 +29,7 @@ import { periodoDaDescricao } from "@/lib/locacao-periodo"
 import { ehDispensa } from "@/lib/compras-cotacao-direta"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * VERIFICAÇÃO NA CRIAÇÃO das ordens de pagamento. Todo gatilho que cria ordem
@@ -993,7 +994,7 @@ export async function inserirOrdensVerificadas(
   const admin = await createAdminClient()
   const { data, error } = await admin.from("ordens_pagamento").insert(linhas).select("id")
   if (error || !data) {
-    return { erro: `Não foi possível gerar a ordem de pagamento: ${error?.message ?? "sem retorno"}` }
+    return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(error)}` }
   }
   const ids = data.map((o) => String(o.id))
 

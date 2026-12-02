@@ -6,6 +6,7 @@ import { mesEstaFechado } from "@/lib/db/meses-fechados"
 import { bloqueioDaFatura, registrarEvento } from "@/lib/db/ordens-ciclo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * RECLASSIFICAÇÃO da ordem pelo Financeiro (22/10/2026): centro de custo da
@@ -160,11 +161,11 @@ export async function reclassificarOrdem(
     .from("ordens_pagamento")
     .update({ centro_custo_despesa_id: depois.centro_custo_despesa_id, departamento_id: depois.departamento_id })
     .eq("id", ordemId)
-  if (error) return { erro: `Não foi possível reclassificar: ${error.message}` }
+  if (error) return { erro: `Não foi possível reclassificar: ${mensagemErro(error)}` }
   const mudouRateio = JSON.stringify(antes.rateio) !== JSON.stringify(depois.rateio)
   if (mudouRateio) {
     const { error: erroApaga } = await admin.from("ordens_pagamento_rateio").delete().eq("ordem_id", ordemId)
-    if (erroApaga) return { erro: `Não foi possível trocar o rateio: ${erroApaga.message}` }
+    if (erroApaga) return { erro: `Não foi possível trocar o rateio: ${mensagemErro(erroApaga)}` }
     if (depois.rateio.length > 0) {
       const { error: erroRateio } = await admin.from("ordens_pagamento_rateio").insert(
         depois.rateio.map((l, i) => ({ ...l, ordem_id: ordemId, ordem: i, emp_proprietaria_id: emp }))
@@ -176,7 +177,7 @@ export async function reclassificarOrdem(
           antes,
           depois: { ...depois, rateio: [] },
         })
-        return { erro: `A classificação mudou, mas o rateio não foi gravado: ${erroRateio.message}` }
+        return { erro: `A classificação mudou, mas o rateio não foi gravado: ${mensagemErro(erroRateio)}` }
       }
     }
   }

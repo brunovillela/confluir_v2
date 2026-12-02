@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
 import type { CatResumo, ClassificacaoCat, TipoGrupoCat } from "@/lib/cat-classificacao"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 export type { CatResumo, ClassificacaoCat, ClasseCat, TipoGrupoCat } from "@/lib/cat-classificacao"
 
@@ -135,7 +136,7 @@ export async function catsDaBase(): Promise<{ cats: CatResumo[]; disponivel: boo
       .range(de, de + 999)
     if (error) {
       if (esquemaAusente(error)) return { cats: [], disponivel: false }
-      throw new Error(`Falha ao ler as CATs: ${error.message}`)
+      throw new Error(`Falha ao ler as CATs: ${mensagemErro(error)}`)
     }
     cats.push(...((data ?? []) as unknown as Linha[]).map(resumo))
     if (!data || data.length < 1000) break
@@ -388,7 +389,7 @@ export async function vincularAtualizacoes(origemId: string, atualizacoes: strin
     .update({ cat_origem_id: origemId, updated_at: new Date().toISOString() })
     .in("id", alvos)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   // A de origem não aponta para ninguém.
   await admin.from("saude_cat").update({ cat_origem_id: null }).eq("id", origemId).eq("emp_proprietaria_id", emp)
   invalidarCacheCatDuplicidades()
@@ -414,7 +415,7 @@ export async function descartarCopias(
     .update({ duplicada_de_id: manterId, descartada_em: agora, descartada_por: usuarioId, updated_at: agora })
     .in("id", alvos)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   // Atualizações que apontavam para uma cópia passam a apontar para a que fica.
   await admin.from("saude_cat").update({ cat_origem_id: manterId }).in("cat_origem_id", alvos).eq("emp_proprietaria_id", emp)
   invalidarCacheCatDuplicidades()
@@ -429,7 +430,7 @@ export async function restaurarCopia(id: string): Promise<{ erro?: string }> {
     .update({ duplicada_de_id: null, descartada_em: null, descartada_por: null, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   invalidarCacheCatDuplicidades()
   return {}
 }
@@ -454,7 +455,7 @@ export async function ignorarGrupoCat(dados: {
     { onConflict: "emp_proprietaria_id,tipo,chave" }
   )
   // SQL: supabase/saude-cat-duplicidades.sql.
-  if (error) return { erro: esquemaAusente(error) ? "A conferência de duplicidades de CAT ainda não está ativada nesta instalação. Avise o suporte do Confluir." : error.message }
+  if (error) return { erro: esquemaAusente(error) ? "A conferência de duplicidades de CAT ainda não está ativada nesta instalação. Avise o suporte do Confluir." : mensagemErro(error) }
   return {}
 }
 

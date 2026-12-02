@@ -14,6 +14,7 @@ import { configDoPortal } from "@/lib/db/portal-partes"
 import { CHAVES_PARTES, opcoesPadrao, type ChaveParte, type EstadoParte } from "@/lib/portal-partes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * O que o Início do portal lê (onda 2 da avaliação de 11/10/2026: A2, A33,
@@ -150,12 +151,12 @@ export async function avisosNaoLidos(
         .is("lida_em", null)
         .order("created_at", { ascending: false })
         .limit(ocultar.length > 0 ? Math.min(limite * 3, 60) : limite)
-      if (error) throw Object.assign(new Error(error.message), { code: error.code })
+      if (error) throw Object.assign(new Error(mensagemErro(error)), { code: error.code })
       return { data: (data ?? []) as unknown as Linha[], count }
     })
   } catch (e) {
     if (esquemaAusente(e as { code?: string; message?: string })) return { avisos: [], total: 0 }
-    throw new Error(`avisos não lidos: ${(e as Error).message}`)
+    throw new Error(`avisos não lidos: ${mensagemErro(e)}`)
   }
   const { data, count } = lido
   const todos = data.map((a) => ({
@@ -215,7 +216,7 @@ export async function avaliacoesPendentesSoLeitura(registros: string[]): Promise
     .order("check_out")
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`avaliações pendentes: ${error.message}`)
+    throw new Error(`avaliações pendentes: ${mensagemErro(error)}`)
   }
   if (!data?.length) return []
   const hotelIds = [...new Set(data.map((a) => String(a.hotel_id)))]

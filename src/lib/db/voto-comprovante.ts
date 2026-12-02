@@ -11,6 +11,7 @@ import { assuntoComprovante, montarEmailComprovante } from "@/lib/email-comprova
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * COMPROVANTE DE VOTAÇÃO — prova que a pessoa votou, nunca o que ela votou.
@@ -244,7 +245,7 @@ export async function conferirComprovante(
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error) || error.code === "42703") return null
-    throw new Error(`Falha ao conferir o comprovante: ${error.message}`)
+    throw new Error(`Falha ao conferir o comprovante: ${mensagemErro(error)}`)
   }
   if (!data) return null
 

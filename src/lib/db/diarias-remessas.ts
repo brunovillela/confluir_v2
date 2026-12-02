@@ -16,6 +16,7 @@ import { SITE_URL } from "@/lib/env"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * REMESSAS DE DIÁRIAS (05/10/2026). Cada diária lançada entra na remessa
@@ -287,7 +288,7 @@ export async function listarRemessasNovas(filtro: {
     .range(0, 999)
   if (error) {
     if (esquemaAusente(error) || error.code === "42703") return { disponivel: false, remessas: [] }
-    throw new Error(`Falha ao listar as remessas de diárias: ${error.message}`)
+    throw new Error(`Falha ao listar as remessas de diárias: ${mensagemErro(error)}`)
   }
   return { disponivel: true, remessas: await normalizar((data ?? []) as Record<string, unknown>[]) }
 }
@@ -327,7 +328,7 @@ function erroSql(e: { message: string; code?: string }): string {
     // SQL: supabase/diarias-remessa-avaliacao.sql.
     return "A avaliação por remessa ainda não está ativada nesta instalação. Avise o suporte do Confluir."
   }
-  return e.message
+  return mensagemErro(e)
 }
 
 /** Grava um passo no histórico da remessa, se ela ainda estiver numa das situações esperadas. */
@@ -482,7 +483,7 @@ async function gerarOrdemDaRemessa(
     .eq("id", remessaId)
     .not("enviado", "is", true)
     .select("id")
-  if (erroTrava) return { erro: `Não foi possível aprovar: ${erroTrava.message}` }
+  if (erroTrava) return { erro: `Não foi possível aprovar: ${mensagemErro(erroTrava)}` }
   if ((travada ?? []).length === 0) return { erro: "Esta remessa já foi aprovada por outra pessoa." }
   const destravar = () =>
     admin
@@ -584,7 +585,7 @@ async function gerarOrdemDaRemessa(
   )
   if (erroOrdem || !ordem) {
     await destravar()
-    return { erro: `Não foi possível gerar a ordem de pagamento: ${erroOrdem?.message}` }
+    return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}` }
   }
 
   if (linhasRateio.length > 1) {
@@ -612,7 +613,7 @@ async function gerarOrdemDaRemessa(
     // Sem o vínculo das diárias a ordem perde o detalhamento: desfaz tudo.
     await admin.from("ordens_pagamento").delete().eq("id", ordem.id)
     await destravar()
-    return { erro: `Não foi possível vincular as diárias à ordem: ${erroLiga.message}` }
+    return { erro: `Não foi possível vincular as diárias à ordem: ${mensagemErro(erroLiga)}` }
   }
 
   const evento: EventoRemessa = {
@@ -798,7 +799,7 @@ export async function retirarDiariaDaRemessa(
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "aguardando")
     .select("remessa_id")
-  if (error) return { erro: `Não foi possível retirar: ${error.message}` }
+  if (error) return { erro: `Não foi possível retirar: ${mensagemErro(error)}` }
   const remessaId = texto((data ?? [])[0]?.remessa_id)
   if (!remessaId) return { erro: "Diária não encontrada ou já avaliada." }
   await recalcularRemessa(remessaId)

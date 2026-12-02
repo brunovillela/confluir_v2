@@ -9,6 +9,7 @@ import {
   registrarPresencaNaPorta,
   type ReservaNaPorta,
 } from "@/lib/db/hospedagem-garantida"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Recepção do hotel (demanda garantida). A sessão define o hotel: a busca e o
@@ -28,7 +29,7 @@ export async function buscarReservasAction(
   try {
     return { reservas: await buscarReservasNaPorta(hotel.id, termo) }
   } catch (e) {
-    return { erro: e instanceof Error ? e.message : "Falha na busca." }
+    return { erro: e instanceof Error ? mensagemErro(e) : "Falha na busca." }
   }
 }
 

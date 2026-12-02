@@ -4,6 +4,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 import { opcoesResponsaveisLinha, type ResponsavelLinha } from "@/lib/db/linhas-institucionais"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * E-mails institucionais — registro simples dos endereços da organização
@@ -44,7 +45,7 @@ export async function listarEmailsInstitucionais(
     .order("endereco", { ascending: true })
     .limit(1000)
   if (error) {
-    throw new Error(`Falha ao listar e-mails institucionais: ${error.message}`)
+    throw new Error(`Falha ao listar e-mails institucionais: ${mensagemErro(error)}`)
   }
 
   const linhas = (data ?? []) as Record<string, unknown>[]
@@ -133,7 +134,7 @@ export async function criarEmailInstitucional(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao cadastrar o e-mail: ${error.message}` }
+  if (error) return { erro: `Falha ao cadastrar o e-mail: ${mensagemErro(error)}` }
   return { id: String(data.id) }
 }
 
@@ -152,7 +153,7 @@ export async function atualizarEmailInstitucional(
     .update({ endereco, usuario_id: dados.usuarioId })
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao salvar o e-mail: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar o e-mail: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -165,6 +166,6 @@ export async function excluirEmailInstitucional(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir o e-mail: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o e-mail: ${mensagemErro(error)}` }
   return {}
 }

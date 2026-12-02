@@ -17,6 +17,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { cadastrosPorCpf, cadastrosPorNome } from "@/lib/db/usuarios-duplicados"
 import { origemAtual } from "@/lib/tenant-url"
 import { VINCULOS_INSTITUICAO } from "@/lib/vinculos-instituicao"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 /**
  * Acessos ao painel = registro de `permissoes` ligado a um `usuarios`
@@ -212,7 +213,7 @@ export async function atualizarAcesso(
     .update(patch)
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar permissões: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar permissões: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -373,7 +374,7 @@ export async function cadastrarPessoa(dados: {
     })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Não foi possível cadastrar: ${error?.message ?? "erro"}` }
+  if (error || !data) return { erro: `Não foi possível cadastrar: ${mensagemErro(error)}` }
   return { usuarioId: String(data.id) }
 }
 
@@ -408,7 +409,7 @@ export async function concederAcesso(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao conceder acesso: ${error.message}` }
+  if (error) return { erro: `Falha ao conceder acesso: ${mensagemErro(error)}` }
   return { id: data.id as string }
 }
 
@@ -423,7 +424,7 @@ export async function revogarAcesso(id: string): Promise<{ erro?: string; sessoe
   const emp = await tenantAtual()
   const { data: linha } = await admin.from("permissoes").select("usuario_id").eq("id", id).eq("emp_proprietaria_id", emp).maybeSingle()
   const { error } = await admin.from("permissoes").delete().eq("id", id).eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Falha ao revogar acesso: ${error.message}` }
+  if (error) return { erro: `Falha ao revogar acesso: ${mensagemErro(error)}` }
   const usuarioId = linha?.usuario_id ? String(linha.usuario_id) : null
   if (!usuarioId) return {}
   await admin.from("usuario_perfis").delete().eq("usuario_id", usuarioId).eq("emp_proprietaria_id", emp)
@@ -482,11 +483,11 @@ export async function concederLogin(acessoId: string): Promise<ResultadoLogin> {
     options: { data: { tipo: "funcionario" }, redirectTo: redirectSenha },
   })
   if (error || !data.user) {
-    const jaExiste = /registered|already/i.test(error?.message ?? "")
+    const jaExiste = /registered|already/i.test(textoDoErro(error))
     return {
       erro: jaExiste
         ? "Já existe uma conta com este e-mail. Use 'gerar link de redefinição'."
-        : `Não foi possível criar o acesso: ${error?.message ?? "erro"}`,
+        : `Não foi possível criar o acesso: ${mensagemErro(error)}`,
     }
   }
 
@@ -536,7 +537,7 @@ export async function gerarLinkRecuperacao(
   })
   const link = linkCriarSenha(origem, data.properties)
   if (error || !link) {
-    return { erro: `Não foi possível gerar o link: ${error?.message ?? "erro"}` }
+    return { erro: `Não foi possível gerar o link: ${mensagemErro(error)}` }
   }
   const nome = texto(u.nome_completo) ?? texto(u.nome_guerra)
   const emailEnviado = await enviarEmail({
@@ -716,7 +717,7 @@ export async function onboardingEmLote(): Promise<ResultadoOnboarding> {
     await garantirPerfilPadrao(c.usuarioId)
     const login = await concederLogin(acesso.id)
     if (login.erro) {
-      if (/já tem conta|already/i.test(login.erro)) {
+      if (/já tem conta|já existe uma conta|already/i.test(login.erro)) {
         jaTinham++
       } else {
         falhas.push({ nome: c.nome, email: c.email, erro: login.erro })

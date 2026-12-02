@@ -19,6 +19,7 @@ import { configDoPortal } from "@/lib/db/portal-partes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Primeiro acesso (pedido do Bruno, 18/10/2026): "após o cadastro, o filiado
@@ -113,7 +114,7 @@ async function lerRegistro(cpfBruto: string): Promise<Registro | null> {
     .eq("emp_proprietaria_id", await tenantAtual())
     .not("filiacao_excluida", "is", true)
     .order("updated_at", { ascending: false, nullsFirst: false })
-  if (error) throw new Error(`primeiro acesso: falha ao ler o cadastro: ${error.message}`)
+  if (error) throw new Error(`primeiro acesso: falha ao ler o cadastro: ${mensagemErro(error)}`)
   const linhas = (data ?? []) as Record<string, unknown>[]
   if (linhas.length === 0) return null
   const atual: Record<string, string | null> = {}
@@ -153,7 +154,7 @@ async function lerTermoLgpdAceitavel(): Promise<string | null> {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle()
-  if (error) throw new Error(`primeiro acesso: falha ao ler o termo em vigor: ${error.message}`)
+  if (error) throw new Error(`primeiro acesso: falha ao ler o termo em vigor: ${mensagemErro(error)}`)
   if (!data?.id || !texto(data.texto)) return null
   return String(data.id)
 }

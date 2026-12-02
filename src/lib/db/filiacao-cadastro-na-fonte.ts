@@ -6,6 +6,7 @@ import { atribuirMatriculaSindical, cadastrosComCpf } from "@/lib/db/filiacao-id
 import { condicaoNaFontePadrao } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cadastrar quem veio numa lista externa e não tinha cadastro (29/10/2026):
@@ -100,7 +101,7 @@ export async function cadastrarNaFonte(p: PessoaDaLista, o: OpcoesCadastroNaFont
       })
       .select("id")
       .single()
-    if (error || !novo) return { erro: `Não foi possível cadastrar: ${error?.message ?? "?"}` }
+    if (error || !novo) return { erro: `Não foi possível cadastrar: ${mensagemErro(error)}` }
     filiadoId = String(novo.id)
     await atribuirMatriculaSindical(filiadoId)
     criado = true
@@ -135,7 +136,7 @@ export async function cadastrarNaFonte(p: PessoaDaLista, o: OpcoesCadastroNaFont
       fonte_pg_admissao: v.data_entrada_admissao ?? null,
       emp_proprietaria_id: emp,
     })
-    if (error) aviso = `Cadastrado, mas o vínculo falhou: ${error.message}`
+    if (error) aviso = `Cadastrado, mas o vínculo falhou: ${mensagemErro(error)}`
     else feito.push("ganhou o vínculo na fonte")
   }
 

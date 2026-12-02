@@ -17,6 +17,7 @@ import {
 } from "@/lib/saude-cadastros"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cadastros PENDENTES: filiados ativos com alguma inconsistência — dado
@@ -161,7 +162,7 @@ async function cpfsComContaNoPortal(): Promise<Set<string>> {
       .eq("emp_proprietaria_id", emp)
       .eq("tipo", "filiado")
       .range(de, de + 999)
-    if (error) throw new Error(`Falha ao ler as contas do portal: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler as contas do portal: ${mensagemErro(error)}`)
     for (const linha of data ?? []) cpfs.add(String(linha.cpf))
     if ((data ?? []).length < 1000) break
   }

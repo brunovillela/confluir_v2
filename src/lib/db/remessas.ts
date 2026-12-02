@@ -13,6 +13,7 @@ import { obterOrganizacao } from "@/lib/db/organizacao"
 import { emitirEvento } from "@/lib/db/webhooks"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * REMESSA DE PAGAMENTO (onda 5, A2). A entidade cadastra a conta de onde
@@ -186,7 +187,7 @@ export async function salvarContaBancaria(id: string | null, d: DadosConta): Pro
   if (r.error) {
     // Falta aplicar supabase/financeiro-remessas.sql.
     if (esquemaAusente(r.error)) return { erro: "As contas bancárias para remessas ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
-    return { erro: `Não foi possível salvar: ${r.error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(r.error)}` }
   }
   return { id: String(r.data.id) }
 }
@@ -234,7 +235,7 @@ export async function ordensParaRemessa(): Promise<{ disponivel: boolean; ordens
     .limit(500)
   if (error) {
     if (error.code === "42703" || esquemaAusente(error)) return { disponivel: false, ordens: [] }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   const lista = (brutas ?? []) as Record<string, unknown>[]
   if (lista.length === 0) return { disponivel: true, ordens: [] }
@@ -408,7 +409,7 @@ export async function definirLinhaDigitavel(ordemId: string, linha: string | nul
   if (linha && !codigoDeBarrasDe(linha)) return { erro: "Linha digitável inválida: precisa ter 47 dígitos (ou 44 do código de barras)." }
   const admin = await createAdminClient()
   const { error } = await admin.from("ordens_pagamento").update({ boleto_linha_digitavel: linha ? linha.replace(/\D/g, "") : null }).eq("id", ordemId).eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Gerar ────────────────────────────────────────────────────────────────────
@@ -448,7 +449,7 @@ export async function gerarRemessa(contaId: string, ordemIds: string[], usuarioI
   try {
     arquivo = gerarRemessa240({ conta: contaRemessa, numeroRemessa: numero, itens: escolhidas.map((o) => o.item as ItemRemessa) })
   } catch (e) {
-    return { erro: `Não foi possível montar o arquivo: ${(e as Error).message}` }
+    return { erro: `Não foi possível montar o arquivo: ${mensagemErro(e)}` }
   }
   const hoje = hojeSP().replace(/-/g, "")
   const arquivoNome = `REM${conta.bancoCodigo}_${hoje}_${String(numero).padStart(6, "0")}.rem`
@@ -457,7 +458,7 @@ export async function gerarRemessa(contaId: string, ordemIds: string[], usuarioI
     .insert({ emp_proprietaria_id: emp, conta_bancaria_id: conta.id, numero, arquivo_nome: arquivoNome, conteudo: arquivo.conteudo, total_itens: escolhidas.length, total_valor: arquivo.totalValor, situacao: "gerada", gerada_por: usuarioId })
     .select("id")
     .single()
-  if (error || !criada) return { erro: `Não foi possível gravar a remessa: ${error?.message ?? "?"}` }
+  if (error || !criada) return { erro: `Não foi possível gravar a remessa: ${mensagemErro(error)}` }
   const remessaId = String(criada.id)
   await admin.from("financeiro_contas_bancarias").update({ sequencia_remessa: numero, updated_at: new Date().toISOString() }).eq("id", conta.id)
   const itens = escolhidas.map((o, i) => {
@@ -575,7 +576,7 @@ export async function obterRemessa(id: string): Promise<{ remessa: RemessaLinha 
 export async function marcarRemessaEnviada(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("financeiro_remessas").update({ situacao: "enviada", enviada_em: new Date().toISOString() }).eq("id", id).eq("emp_proprietaria_id", await tenantAtual()).eq("situacao", "gerada")
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Cancela uma remessa ainda sem retorno: as ordens voltam a ficar disponíveis. */
@@ -587,7 +588,7 @@ export async function cancelarRemessa(id: string, usuarioId: string): Promise<{ 
   const admin = await createAdminClient()
   await admin.from("financeiro_remessa_itens").update({ situacao: "cancelado" }).eq("remessa_id", id).eq("situacao", "enviado")
   const { error } = await admin.from("financeiro_remessas").update({ situacao: "cancelada" }).eq("id", id)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarEvento(r.itens.map((i) => i.ordemId), "remessa_cancelada", usuarioId, `Remessa ${r.remessa.numero} cancelada — a ordem volta a aguardar pagamento.`, { remessa_id: id }).catch(() => undefined)
   return {}
 }
@@ -638,7 +639,7 @@ export async function processarRetorno(p: { remessaId: string; arquivo: File; us
         .eq("emp_proprietaria_id", emp)
         .in("situacao", [SITUACAO_A_PAGAR, "Processando", "Paga"])
       if (error) {
-        avisos.push(`${oc.seuNumero}: não foi possível marcar paga (${error.message})`)
+        avisos.push(`${oc.seuNumero}: não foi possível marcar paga (${mensagemErro(error)})`)
         continue
       }
       await admin.from("financeiro_remessa_itens").update({ situacao: "pago", ocorrencia: oc.codigos.join(""), ocorrencia_descricao: oc.descricao, retorno_valor: valorPago, retorno_data: dataPagamento }).eq("id", item.id)

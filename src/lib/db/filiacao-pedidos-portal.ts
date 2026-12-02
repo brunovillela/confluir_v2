@@ -8,6 +8,7 @@ import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * PEDIDOS DO PORTAL (revisão da Filiação, itens 32 e 34): o que o filiado pede
@@ -122,7 +123,7 @@ export async function registrarPedidoPortal(p: {
     })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Não foi possível registrar o pedido: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: `Não foi possível registrar o pedido: ${mensagemErro(error)}` }
   const resumo = resumoDoPedido(p.tipo, p.dados as Record<string, unknown>, p.nomeEmpresa)
   await anotarNoProntuario({
     filiacaoId: p.filiacaoId,
@@ -213,7 +214,7 @@ export async function iniciarDesfiliacaoDoPedido(id: string, usuarioId: string):
     .eq("emp_proprietaria_id", emp)
     .eq("filiacao_condicao", "Ativo")
     .select("id")
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   if (!mudou?.length) return { erro: "A condição mudou enquanto isso. Recarregue a página." }
   const d = pedido.dados as Partial<DadosDesfiliacao>
   if (d.motivo) {

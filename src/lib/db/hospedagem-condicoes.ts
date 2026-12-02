@@ -11,6 +11,7 @@ import {
 } from "@/lib/hospedagem-condicoes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Condições de uso da hospedagem definidas pela entidade (fonte, regime,
@@ -79,7 +80,7 @@ export async function salvarCondicoesHospedagem(
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -148,7 +149,7 @@ export async function incluirBeneficiarioHospedagem(dados: {
   })
   if (error) {
     if (error.code === "23505") return { erro: "Esta pessoa já está na lista." }
-    return { erro: faltaTabela(error) ? AVISO_SQL : error.message }
+    return { erro: faltaTabela(error) ? AVISO_SQL : mensagemErro(error) }
   }
   return { nome: filiado.nome_completo }
 }
@@ -162,7 +163,7 @@ export async function removerBeneficiarioHospedagem(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Conferência e exibição ───────────────────────────────────────────────────

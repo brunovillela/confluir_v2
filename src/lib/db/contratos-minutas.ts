@@ -12,6 +12,7 @@ import {
 } from "@/lib/contratos-minutas-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Assistente de minutas de contrato. A minuta guarda os dados informados
@@ -110,7 +111,7 @@ export async function listarMinutas(
   const { data, error } = await q
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, minutas: [] }
-    throw new Error(`Falha ao listar as minutas: ${error.message}`)
+    throw new Error(`Falha ao listar as minutas: ${mensagemErro(error)}`)
   }
   const linhas = (data ?? []) as Linha[]
   const codigos = await codigosDosContratos(
@@ -131,7 +132,7 @@ export async function obterMinuta(id: string): Promise<MinutaDetalhe | null> {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao abrir a minuta: ${error.message}`)
+    throw new Error(`Falha ao abrir a minuta: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const r = data as Linha
@@ -301,7 +302,7 @@ export async function criarMinuta(dados: {
     .single()
   if (error || !data) {
     if (error && esquemaAusente(error)) return { erro: AVISO_SQL_MINUTAS }
-    return { erro: `Não foi possível criar a minuta: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível criar a minuta: ${mensagemErro(error)}` }
   }
   const { error: erroVersao } = await admin.from("contratos_minutas_versoes").insert({
     emp_proprietaria_id: empId,
@@ -311,7 +312,7 @@ export async function criarMinuta(dados: {
     origem: "ia",
     criado_por_id: dados.usuarioId,
   })
-  if (erroVersao) return { erro: `Minuta criada, mas a versão não foi guardada: ${erroVersao.message}` }
+  if (erroVersao) return { erro: `Minuta criada, mas a versão não foi guardada: ${mensagemErro(erroVersao)}` }
   return { id: data.id as string }
 }
 
@@ -350,7 +351,7 @@ export async function novaVersaoMinuta(dados: {
     pedido: dados.pedido ?? null,
     criado_por_id: dados.usuarioId,
   })
-  if (error) return { erro: `Não foi possível guardar a versão: ${error.message}` }
+  if (error) return { erro: `Não foi possível guardar a versão: ${mensagemErro(error)}` }
   const { error: erroMinuta } = await admin
     .from("contratos_minutas")
     .update({
@@ -364,7 +365,7 @@ export async function novaVersaoMinuta(dados: {
     })
     .eq("id", dados.id)
     .eq("emp_proprietaria_id", empId)
-  if (erroMinuta) return { erro: `Não foi possível salvar a minuta: ${erroMinuta.message}` }
+  if (erroMinuta) return { erro: `Não foi possível salvar a minuta: ${mensagemErro(erroMinuta)}` }
   return { versao }
 }
 
@@ -391,7 +392,7 @@ export async function atualizarDadosMinuta(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("deletado", false)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Minuta não encontrada." }
   return {}
 }
@@ -406,7 +407,7 @@ export async function excluirMinuta(id: string, usuarioId: string): Promise<{ er
     .update({ deletado: true, atualizado_por_id: usuarioId, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }
 

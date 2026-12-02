@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto"
 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ficha de filiação e carta de desfiliação de cada vínculo.
@@ -152,7 +153,7 @@ export async function enviarDocumentoDoVinculo(
   const { error: erroUpload } = await admin.storage
     .from(BUCKET)
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (erroUpload) return { erro: `Falha ao enviar: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha ao enviar: ${mensagemErro(erroUpload)}` }
 
   const { error } = await admin
     .from("filiacao_vinculos")
@@ -162,7 +163,7 @@ export async function enviarDocumentoDoVinculo(
   if (error) {
     // Não deixa arquivo órfão ocupando espaço se o vínculo não aceitou.
     await admin.storage.from(BUCKET).remove([caminho])
-    return { erro: `Falha ao registrar: ${error.message}` }
+    return { erro: `Falha ao registrar: ${mensagemErro(error)}` }
   }
 
   return {}
@@ -203,7 +204,7 @@ export async function removerDocumentoDoVinculo(
     .update({ [COLUNA[tipo]]: null })
     .eq("emp_proprietaria_id", emp)
     .eq("id", vinculoId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await removerArquivos([valor])
   return {}
 }

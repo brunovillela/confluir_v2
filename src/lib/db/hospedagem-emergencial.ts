@@ -15,6 +15,7 @@ import { avisarFiliado } from "@/lib/db/portal-avisos"
 import { dataBR } from "@/lib/hospedagem-garantida-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cupom EMERGENCIAL — o pessoal do hotel faz a reserva direta quando o
@@ -175,7 +176,7 @@ export async function registrarCupomEmergencial(p: {
       })
       .select("id")
       .single()
-    if (error || !data) return { erro: `Não foi possível registrar o cupom: ${error?.message ?? "?"}` }
+    if (error || !data) return { erro: `Não foi possível registrar o cupom: ${mensagemErro(error)}` }
     cupomId = String(data.id)
     // Sino curto (achado A21): a pessoa sabe que há um cupom no nome dela —
     // também é o controle contra uso indevido do CPF no balcão.

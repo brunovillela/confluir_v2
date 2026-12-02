@@ -39,6 +39,7 @@ import {
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
 import { chavePlaca } from "@/lib/veiculos-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comprovante por foto ou PDF no bot do Telegram (31/10/2026). A pessoa manda
@@ -392,7 +393,7 @@ async function subirPessoal(pasta: string, dono: string, bytes: Uint8Array, a: A
   const caminho = `${pasta}/${dono}-${Date.now()}.${MIMES_ARQUIVO[a.mime]}`
   const admin = await createAdminClient()
   const { error } = await admin.storage.from("pessoal").upload(caminho, Buffer.from(bytes), { contentType: a.mime })
-  return error ? { erro: `Falha ao guardar o arquivo: ${error.message}` } : { caminho }
+  return error ? { erro: `Falha ao guardar o arquivo: ${mensagemErro(error)}` } : { caminho }
 }
 
 async function removerDoStorage(bucket: string, caminho: string): Promise<void> {

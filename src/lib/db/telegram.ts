@@ -16,6 +16,7 @@ import {
   type EventoTelegram,
   type PreferenciasTelegram,
 } from "@/lib/telegram-eventos"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Vínculo do usuário com o bot do Telegram.
@@ -82,7 +83,7 @@ export async function gerarCodigoTelegram(
       // Falta aplicar supabase/telegram.sql.
       return { erro: "O Telegram ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível gerar o código: ${error.message}` }
+    return { erro: `Não foi possível gerar o código: ${mensagemErro(error)}` }
   }
   return { codigo }
 }
@@ -106,7 +107,7 @@ export async function desvincularTelegram(
     .eq("id", usuarioId)
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error && !["PGRST204", "42703"].includes(error.code ?? "")) {
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   return {}
 }
@@ -158,7 +159,7 @@ export async function solicitarCodigoTelefone(
       // Falta aplicar supabase/telegram-telefone.sql.
       return { erro: "A confirmação do telefone pelo Telegram ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   const enviado = await enviarTelegram({
     chatId,
@@ -206,7 +207,7 @@ export async function confirmarCodigoTelefone(
     })
     .eq("id", usuarioId)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return { telefone: pendente }
 }
 
@@ -304,7 +305,7 @@ export async function definirPreferenciasTelegram(
       // Falta aplicar supabase/telegram-prefs.sql.
       return { erro: "As preferências do Telegram ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   return {}
 }

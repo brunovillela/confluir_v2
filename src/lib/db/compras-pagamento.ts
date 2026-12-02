@@ -6,6 +6,7 @@ import { esquemaAusente } from "@/lib/db/comum"
 import { formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Detalhe do pagamento da aquisição direta (supabase/compras-pagamento.sql):
@@ -50,7 +51,7 @@ export async function listarCartoes(): Promise<{
     .order("apelido")
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, cartoes: [] }
-    throw new Error(`Falha ao listar cartões: ${error.message}`)
+    throw new Error(`Falha ao listar cartões: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -93,7 +94,7 @@ export async function criarCartao(dados: {
   })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PAGAMENTO }
-    return { erro: `Não foi possível cadastrar o cartão: ${error.message}` }
+    return { erro: `Não foi possível cadastrar o cartão: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -108,7 +109,7 @@ export async function definirCartaoAtivo(
     .update({ ativo })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível atualizar o cartão: ${error.message}` }
+  if (error) return { erro: `Não foi possível atualizar o cartão: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -125,7 +126,7 @@ export async function definirUsoCartao(
     .update({ uso, titular_usuario_id: titularId })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível atualizar o cartão: ${error.message}` }
+  if (error) return { erro: `Não foi possível atualizar o cartão: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -245,7 +246,7 @@ export async function inserirMeioFornecedor(
     .select("id")
     .single()
   if (error || !data) {
-    return { erro: `Não foi possível gravar o dado bancário: ${error?.message}` }
+    return { erro: `Não foi possível gravar o dado bancário: ${mensagemErro(error)}` }
   }
   return { id: String(data.id) }
 }
@@ -344,7 +345,7 @@ export async function debitarCaixaCompra({
     })
     .select("id")
     .single()
-  if (error) return { erro: `Não foi possível debitar o caixa: ${error.message}` }
+  if (error) return { erro: `Não foi possível debitar o caixa: ${mensagemErro(error)}` }
   // Conta de outra pessoa: o débito vale já, mas o responsável precisa
   // reconhecê-lo (auditoria da ordem + caixa de entrada dele). Não trava.
   if (mov?.id) {

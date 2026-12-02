@@ -18,6 +18,7 @@ import { faltaACobrar, rotuloCompetencia, somarMeses, type TipoContribuicao } fr
 import { createAdminClient } from "@/lib/supabase/admin"
 import { origemAtual } from "@/lib/tenant-url"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cobrança automática das relações de desconto (15/11/2026). Roda uma vez por
@@ -62,7 +63,7 @@ export async function salvarConfigCobranca(ligada: boolean, lembreteDias: number
     .from("empresa")
     .update({ filiacao_cobranca_automatica: ligada, filiacao_lembrete_dias: lembreteDias, updated_at: new Date().toISOString() })
     .eq("id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -79,7 +80,7 @@ export async function marcarEmpresaNaCobrancaAutomatica(empresaId: string, inclu
     .from("empresa")
     .update({ repasse_cobranca_automatica: incluida, updated_at: new Date().toISOString() })
     .eq("id", empresaId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -102,7 +103,7 @@ export type ResultadoAutomatico = {
 export async function rodarRepasseAutomatico(opcoes: { simular?: boolean } = {}): Promise<ResultadoAutomatico> {
   const r: ResultadoAutomatico = { remessasCriadas: 0, lembretes: 0, cobrancas: 0, empresas: [], ignoradas: [], erros: [] }
   r.remessasCriadas = opcoes.simular ? 0 : await garantirRemessas(true).catch((e) => {
-    r.erros.push(`remessas: ${e instanceof Error ? e.message : String(e)}`)
+    r.erros.push(`remessas: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     return 0
   })
   const [regras, config] = await Promise.all([regrasRepasse(), configCobrancaAutomatica()])

@@ -9,6 +9,7 @@ import { avisarAtivosNoSino, removerAvisosDoLink } from "@/lib/db/portal-avisos"
 import { opcoesDaParte } from "@/lib/db/portal-partes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Edição de convênios pelo painel — chegou em 09/09; antes disso a carteira
@@ -267,7 +268,7 @@ export async function salvarConvenio(dados: DadosConvenio, id?: string): Promise
       .update({ ...registro, updated_at: new Date().toISOString() }, { count: "exact" })
       .eq("emp_proprietaria_id", emp)
       .eq("id", convenioId)
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
     if (count === 0) return { erro: "Convênio não encontrado." }
   } else {
     const { data, error } = await admin
@@ -275,7 +276,7 @@ export async function salvarConvenio(dados: DadosConvenio, id?: string): Promise
       .insert({ ...registro, emp_proprietaria_id: emp })
       .select("id")
       .single()
-    if (error || !data) return { erro: `Não foi possível criar: ${error?.message}` }
+    if (error || !data) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
     convenioId = data.id as string
   }
 
@@ -330,7 +331,7 @@ export async function excluirConvenio(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   const enderecos = atual.unidades.map((u) => u.enderecoId).filter((x): x is string => Boolean(x))
   if (enderecos.length > 0) {
@@ -399,14 +400,14 @@ export async function salvarUnidade(
       .update(endereco)
       .eq("emp_proprietaria_id", emp)
       .eq("id", enderecoId)
-    if (error) return { erro: `Não foi possível salvar o endereço: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar o endereço: ${mensagemErro(error)}` }
   } else if (temEndereco) {
     const { data, error } = await admin
       .from("enderecos")
       .insert({ ...endereco, emp_proprietaria_id: emp })
       .select("id")
       .single()
-    if (error || !data) return { erro: `Não foi possível salvar o endereço: ${error?.message}` }
+    if (error || !data) return { erro: `Não foi possível salvar o endereço: ${mensagemErro(error)}` }
     enderecoId = data.id as string
   } else if (enderecoId) {
     await admin.from("enderecos").delete().eq("emp_proprietaria_id", emp).eq("id", enderecoId)
@@ -428,7 +429,7 @@ export async function salvarUnidade(
       .update(registro)
       .eq("emp_proprietaria_id", emp)
       .eq("id", id)
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
     return { ok: true, id }
   }
   const { data, error } = await admin
@@ -436,7 +437,7 @@ export async function salvarUnidade(
     .insert({ ...registro, convenio_id: convenioId, emp_proprietaria_id: emp })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Não foi possível criar: ${error?.message}` }
+  if (error || !data) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   return { ok: true, id: data.id as string }
 }
 
@@ -456,7 +457,7 @@ export async function excluirUnidade(convenioId: string, id: string): Promise<{ 
     .delete()
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (atual.endereco_id) {
     await admin
       .from("enderecos")
@@ -480,7 +481,7 @@ export async function salvarCategoriaConvenio(nome: string, id?: string): Promis
       .update({ categoria }, { count: "exact" })
       .eq("emp_proprietaria_id", emp)
       .eq("id", id)
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
     if (count === 0) return { erro: "Categoria não encontrada." }
     return { ok: true, id }
   }
@@ -489,7 +490,7 @@ export async function salvarCategoriaConvenio(nome: string, id?: string): Promis
     .insert({ categoria, emp_proprietaria_id: emp })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Não foi possível criar: ${error?.message}` }
+  if (error || !data) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   return { ok: true, id: data.id as string }
 }
 
@@ -510,7 +511,7 @@ export async function excluirCategoriaConvenio(id: string): Promise<{ erro?: str
     .delete()
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -556,7 +557,7 @@ export async function enviarArquivoConvenio(
   const { error: erroUpload } = await admin.storage
     .from(BUCKET)
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (erroUpload) return { erro: `Falha ao enviar: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha ao enviar: ${mensagemErro(erroUpload)}` }
 
   const { error } = await admin
     .from("filiacao_convenios")
@@ -565,7 +566,7 @@ export async function enviarArquivoConvenio(
     .eq("id", id)
   if (error) {
     await admin.storage.from(BUCKET).remove([caminho])
-    return { erro: `Falha ao registrar: ${error.message}` }
+    return { erro: `Falha ao registrar: ${mensagemErro(error)}` }
   }
   const anterior = atual[coluna] as string | null
   if (anterior && !ehDoBubble(anterior)) await admin.storage.from(BUCKET).remove([anterior])
@@ -592,7 +593,7 @@ export async function removerArquivoConvenio(
     .update({ [coluna]: null })
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
-  if (error) return { erro: `Falha ao remover: ${error.message}` }
+  if (error) return { erro: `Falha ao remover: ${mensagemErro(error)}` }
   if (valor && !ehDoBubble(valor)) await admin.storage.from(BUCKET).remove([valor])
   return {}
 }

@@ -6,6 +6,7 @@ import { listarMandatos } from "@/lib/db/diretoria"
 import { listarFuncionarios } from "@/lib/db/pessoal"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Departamentos da organização (Institucional → Organização).
@@ -54,7 +55,7 @@ export async function listarDepartamentosCompletos(): Promise<Departamento[]> {
   let { data, error } = await consulta("id, departamento, coordenador_id, legado")
   // Sem supabase/departamentos-ajustes.sql: nenhum é legado.
   if (error && esquemaAusente(error)) ({ data, error } = await consulta("id, departamento, coordenador_id"))
-  if (error) throw new Error(`Falha ao listar departamentos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar departamentos: ${mensagemErro(error)}`)
   const linhas = (data ?? []) as unknown as Record<string, unknown>[]
   const ids = linhas.map((d) => String(d.id))
   if (ids.length === 0) return []
@@ -238,7 +239,7 @@ export async function criarDepartamento(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   const id = String(data.id)
   const { erro } = await definirIntegrantes(id, dados.integrantes)
   if (erro) return { erro }
@@ -262,7 +263,7 @@ export async function atualizarDepartamento(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .select("id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Departamento não encontrado." }
   return definirIntegrantes(id, dados.integrantes)
 }
@@ -278,12 +279,12 @@ async function definirIntegrantes(
     .from("empresa_departamentos_integrantes")
     .delete()
     .eq("departamento_id", departamentoId)
-  if (erroApagar) return { erro: `Não foi possível salvar os integrantes: ${erroApagar.message}` }
+  if (erroApagar) return { erro: `Não foi possível salvar os integrantes: ${mensagemErro(erroApagar)}` }
   if (unicos.length === 0) return {}
   const { error } = await admin
     .from("empresa_departamentos_integrantes")
     .insert(unicos.map((usuario_id) => ({ departamento_id: departamentoId, usuario_id })))
-  if (error) return { erro: `Não foi possível salvar os integrantes: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar os integrantes: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -323,7 +324,7 @@ export async function tornarLegado(id: string): Promise<{ erro?: string }> {
       erro: esquemaAusente(error)
         // SQL: supabase/departamentos-ajustes.sql.
         ? "A opção de tornar departamentos legados ainda não está ativada nesta instalação. Avise o suporte do Confluir."
-        : `Não foi possível tornar legado: ${error.message}`,
+        : `Não foi possível tornar legado: ${mensagemErro(error)}`,
     }
   }
   return {}
@@ -336,7 +337,7 @@ export async function reativarDepartamento(id: string): Promise<{ erro?: string 
     .update({ legado: false, legado_em: null })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível reativar: ${error.message}` }
+  if (error) return { erro: `Não foi possível reativar: ${mensagemErro(error)}` }
   return {}
 }
 

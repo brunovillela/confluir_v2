@@ -27,6 +27,7 @@ import { criarOficio } from "@/lib/db/oficios"
 import { FECHO_PADRAO, SAUDACAO_PADRAO } from "@/lib/oficios-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Congressos — encerramento (Fase 6): resoluções com acompanhamento, eleição
@@ -183,7 +184,7 @@ export async function gerarResolucoes(ctx: Contexto): Promise<{ erro?: string; c
     })),
   ].map((l) => ({ ...l, numero: ++numero, emp_proprietaria_id: ctx.tenantId, congresso_id: ctx.c.id }))
   const { data, error } = await admin.from("congresso_resolucoes").insert(linhas).select("id")
-  if (error) return { erro: error.code === "23505" ? "Outra pessoa gerou as resoluções agora. Recarregue a página." : error.message, criadas: 0 }
+  if (error) return { erro: error.code === "23505" ? "Outra pessoa gerou as resoluções agora. Recarregue a página." : mensagemErro(error), criadas: 0 }
   await admin.from("congresso_resolucao_eventos").insert(
     (data ?? []).map((r) => ({ emp_proprietaria_id: ctx.tenantId, congresso_id: ctx.c.id, resolucao_id: r.id, acao: "gerada", autor: ctx.autor.nome }))
   )
@@ -211,7 +212,7 @@ export async function novaResolucao(ctx: Contexto, d: { titulo: string | null; t
       .select("id")
       .single()
     if (error?.code === "23505") continue
-    if (error) return { erro: error.message }
+    if (error) return { erro: mensagemErro(error) }
     await eventoResolucao(ctx, data.id as string, "gerada", "Registrada à mão")
     return {}
   }
@@ -249,7 +250,7 @@ export async function atualizarResolucao(
   if (Object.keys(upd).length === 1 && !nota) return {}
   const admin = await createAdminClient()
   const { error } = await admin.from("congresso_resolucoes").update(upd).eq("emp_proprietaria_id", ctx.tenantId).eq("id", id)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   if (d.situacao && d.situacao !== r.situacao) await eventoResolucao(ctx, id, "situacao", nota, d.situacao)
   else if (nota) await eventoResolucao(ctx, id, "nota", nota)
   if (mudou.length) await eventoResolucao(ctx, id, "alterada", mudou.join("; "))
@@ -526,7 +527,7 @@ export async function inscreverChapa(
       .select("id, numero")
       .single()
     if (error?.code === "23505") continue
-    if (error) return { erro: error.message }
+    if (error) return { erro: mensagemErro(error) }
     const ordem = { titular: 0, suplente: 0 }
     const { error: e2 } = await admin.from("congresso_chapa_membros").insert(
       d.membros.map((m) => ({
@@ -559,7 +560,7 @@ export async function situacaoDaChapa(ctx: Contexto, chapaId: string, situacao: 
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("congresso_id", ctx.c.id)
     .eq("id", chapaId)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Lança os votos, divide as vagas e marca os eleitos. Empate não grava eleitos. */
@@ -715,7 +716,7 @@ async function inserirCertificados(ctx: Contexto, linhas: LinhaCertificado[]): P
       }))
     )
     .select("id")
-  if (error) throw new Error(error.code === "23505" ? "Outra pessoa emitiu certificados agora. Recarregue a página." : error.message)
+  if (error) throw new Error(error.code === "23505" ? "Outra pessoa emitiu certificados agora. Recarregue a página." : mensagemErro(error))
   return data?.length ?? 0
 }
 
@@ -726,7 +727,7 @@ export async function emitirCertificados(ctx: Contexto): Promise<{ erro?: string
   try {
     return { emitidos: await inserirCertificados(ctx, d.linhas.filter((l) => l.direito.tem && !l.certificado)) }
   } catch (e) {
-    return { erro: (e as Error).message, emitidos: 0 }
+    return { erro: mensagemErro(e), emitidos: 0 }
   }
 }
 
@@ -740,7 +741,7 @@ export async function revogarCertificado(ctx: Contexto, id: string, motivo: stri
     .eq("congresso_id", ctx.c.id)
     .eq("id", id)
     .is("revogado_em", null)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export type Certificado = { id: string; codigo: string; nome: string; condicao: string; frequencia: number | null; emitidoEm: string; participanteId: string }
@@ -834,7 +835,7 @@ export async function encerrarCongresso(ctx: Contexto): Promise<{ erro?: string;
     .update({ situacao: "encerrado", encerrado_em: agoraIso(), encerrado_por: ctx.autor.nome, updated_at: agoraIso() })
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("id", ctx.c.id)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return { ok: `Congresso encerrado.${g.criadas ? ` ${g.criadas} resolução(ões) gerada(s).` : ""}` }
 }
 
@@ -845,7 +846,7 @@ export async function reabrirCongresso(ctx: Contexto): Promise<{ erro?: string }
     .update({ situacao: "em_andamento", encerrado_em: null, encerrado_por: null, updated_at: agoraIso() })
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("id", ctx.c.id)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Indicadores ─────────────────────────────────────────────────────────────

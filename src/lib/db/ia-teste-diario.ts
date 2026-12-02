@@ -7,6 +7,7 @@ import { avisarChaveRecusada } from "@/lib/db/ia-avisos"
 import { configIAParaChamada } from "@/lib/db/ia-config"
 import { testarChaveIA } from "@/lib/ia"
 import { comTenant } from "@/lib/tenant-contexto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * TESTE DIÁRIO DA CHAVE DE IA (Gestão, 22/11/2026). Antes, a chave da entidade
@@ -33,7 +34,7 @@ export async function testarChavesDasEntidades(svc: SupabaseClient, unico?: stri
   let q = svc.from("ia_config").select("emp_proprietaria_id").not("chave_cifrada", "is", null)
   if (unico) q = q.eq("emp_proprietaria_id", unico)
   const { data, error } = await q
-  if (error) throw new Error(`ia_config: ${error.message}`)
+  if (error) throw new Error(`ia_config: ${mensagemErro(error)}`)
 
   const resultados: ResultadoTesteChave[] = []
   for (const linha of data ?? []) {

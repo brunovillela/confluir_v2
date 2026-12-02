@@ -14,6 +14,7 @@ import { esquemaAusente } from "@/lib/db/comum"
 import { gerarJsonIA } from "@/lib/ia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Fase 1 do comparador: o PDF do acordo vira texto e cláusulas. A separação é
@@ -42,7 +43,7 @@ export async function criarEnvioDocumento(
   if (!a) return { erro: "Acordo não encontrado." }
   const caminho = `${acordoId}/${Date.now()}.pdf`
   const { data, error } = await admin.storage.from("acordos").createSignedUploadUrl(caminho)
-  if (error || !data) return { erro: `Não foi possível preparar o envio: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: `Não foi possível preparar o envio: ${mensagemErro(error)}` }
   return { caminho, token: data.token }
 }
 
@@ -61,7 +62,7 @@ export async function confirmarDocumento(acordoId: string, caminho: string): Pro
     .update({ documento_url: caminho, updated_at: new Date().toISOString() })
     .eq("id", acordoId)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Não foi possível gravar o documento: ${error.message}` }
+  if (error) return { erro: `Não foi possível gravar o documento: ${mensagemErro(error)}` }
   // O PDF trocado não fica órfão no armazenamento.
   const anterior = typeof antes?.documento_url === "string" ? antes.documento_url : null
   if (anterior && anterior !== caminho) await admin.storage.from("acordos").remove([anterior])
@@ -151,13 +152,13 @@ export async function extrairClausulasDoAcordo(acordoId: string): Promise<Result
   if (!a.documento_url) return { erro: "Envie o PDF do acordo antes de extrair as cláusulas." }
 
   const { data: arquivo, error: erroDown } = await admin.storage.from("acordos").download(String(a.documento_url))
-  if (erroDown || !arquivo) return { erro: `Não foi possível abrir o PDF: ${erroDown?.message ?? "?"}` }
+  if (erroDown || !arquivo) return { erro: `Não foi possível abrir o PDF: ${mensagemErro(erroDown)}` }
 
   let paginas: string[]
   try {
     paginas = await textoPorPagina(new Uint8Array(await arquivo.arrayBuffer()))
   } catch (e) {
-    return { erro: `Não foi possível ler o PDF: ${e instanceof Error ? e.message : "?"}` }
+    return { erro: `Não foi possível ler o PDF: ${e instanceof Error ? mensagemErro(e) : "?"}` }
   }
   const total = paginas.join("").trim().length
   if (total < 150 * paginas.length) {
@@ -188,7 +189,7 @@ export async function extrairClausulasDoAcordo(acordoId: string): Promise<Result
     .delete()
     .eq("acordo_id", acordoId)
     .eq("emp_proprietaria_id", empId)
-  if (erroDel) return { erro: `Não foi possível limpar as cláusulas atuais: ${erroDel.message}` }
+  if (erroDel) return { erro: `Não foi possível limpar as cláusulas atuais: ${mensagemErro(erroDel)}` }
 
   const linhas = sep.clausulas.map((c, i) => {
     const tema = porIndice.get(i)?.tema ?? "outro"
@@ -210,7 +211,7 @@ export async function extrairClausulasDoAcordo(acordoId: string): Promise<Result
   for (let de = 0; de < linhas.length; de += 200) {
     const { error } = await admin.from("acordo_clausulas").insert(linhas.slice(de, de + 200))
     if (error) {
-      return { erro: esquemaAusente(error) ? AVISO_SQL_TEXTO : `Não foi possível gravar as cláusulas: ${error.message}` }
+      return { erro: esquemaAusente(error) ? AVISO_SQL_TEXTO : `Não foi possível gravar as cláusulas: ${mensagemErro(error)}` }
     }
   }
 
@@ -228,7 +229,7 @@ export async function extrairClausulasDoAcordo(acordoId: string): Promise<Result
     })
     .eq("id", acordoId)
     .eq("emp_proprietaria_id", empId)
-  if (erroAcordo) return { erro: esquemaAusente(erroAcordo) ? AVISO_SQL_TEXTO : erroAcordo.message }
+  if (erroAcordo) return { erro: esquemaAusente(erroAcordo) ? AVISO_SQL_TEXTO : mensagemErro(erroAcordo) }
 
   return { clausulas: linhas.length, avisos }
 }
@@ -256,7 +257,7 @@ export async function salvarClausula(
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_TEXTO : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_TEXTO : mensagemErro(error) }
   if (count === 0) return { erro: "Cláusula não encontrada." }
   return {}
 }
@@ -285,7 +286,7 @@ export async function juntarComProxima(id: string): Promise<{ erro?: string }> {
   const cabecalho = [prox.numero ? `CLÁUSULA ${prox.numero}` : null, prox.titulo].filter(Boolean).join(" – ")
   const texto = [c.texto ?? "", cabecalho, prox.texto ?? ""].filter((t) => t.trim()).join("\n\n")
   const { error } = await admin.from("acordo_clausulas").update({ texto }).eq("id", id).eq("emp_proprietaria_id", empId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await admin.from("acordo_clausulas").delete().eq("id", prox.id).eq("emp_proprietaria_id", empId)
   return {}
 }
@@ -304,6 +305,6 @@ export async function marcarClausulasRevisadas(
     })
     .eq("id", acordoId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_TEXTO : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_TEXTO : mensagemErro(error) }
   return {}
 }

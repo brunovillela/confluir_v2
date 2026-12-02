@@ -9,6 +9,7 @@ import { paginar, type Paginacao } from "@/lib/paginacao"
 import { tenantAtual } from "@/lib/tenant"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Notícias — gestão (lado admin). A LEITURA do widget do painel e das páginas
@@ -36,7 +37,7 @@ export async function listarNoticias(busca?: string): Promise<NoticiaLista[]> {
     .eq("emp_proprietaria_id", await tenantAtual())
     .order("created_at", { ascending: false, nullsFirst: false })
     .limit(500)
-  if (error) throw new Error(`Falha ao listar notícias: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar notícias: ${mensagemErro(error)}`)
 
   const termo = (busca ?? "").trim().toLocaleLowerCase("pt-BR")
   return (data ?? [])
@@ -178,7 +179,7 @@ async function subirImagem(
       contentType: arquivo.type || undefined,
       upsert: false,
     })
-  if (error) return { erro: `Falha ao subir a imagem: ${error.message}` }
+  if (error) return { erro: `Falha ao subir a imagem: ${mensagemErro(error)}` }
   const { data } = admin.storage.from("noticias").getPublicUrl(caminho)
   return { url: data.publicUrl }
 }
@@ -219,7 +220,7 @@ export async function criarNoticia(
       // Falta aplicar supabase/noticias.sql.
       return { erro: "A publicação de notícias ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao publicar a notícia: ${error.message}` }
+    return { erro: `Falha ao publicar a notícia: ${mensagemErro(error)}` }
   }
   const id = String(data.id)
   // A123: notícia nova vai para o sino dos filiados ativos, depois da
@@ -268,7 +269,7 @@ export async function atualizarNoticia(
     .update(patch)
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar a notícia: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar a notícia: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -279,7 +280,7 @@ export async function excluirNoticia(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir a notícia: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a notícia: ${mensagemErro(error)}` }
   // O aviso do sino levaria a uma página que não existe mais.
   depoisDaResposta(() => removerAvisosDoLink(linkDaNoticia(id)))
   return {}

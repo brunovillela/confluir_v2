@@ -8,6 +8,7 @@ import { avisarSeguidores } from "@/lib/db/seguidores"
 import type { ContextoEmail } from "@/lib/email"
 import { somarDias } from "@/lib/deliberacoes-constantes"
 import { DIAS_AVISO_ATRASO_TAREFA, lembreteDePrazo } from "@/lib/nucleo-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 type Linha = Record<string, unknown>
 const t = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null)
@@ -50,7 +51,7 @@ export async function lembrarPrazosDeTarefas(
     .lte("data_prazo_entrega", somarDias(hoje, 1))
     .limit(1000)
   if (error) {
-    if (!esquemaAusente(error)) erros.push(error.message)
+    if (!esquemaAusente(error)) erros.push(mensagemErro(error))
     return { vespera: 0, atrasadas: 0, avisos: 0, erros }
   }
 
@@ -149,7 +150,7 @@ export async function lembrarPrazosDeTarefas(
         amb
       )
     } catch (e) {
-      erros.push(`${a.id}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${a.id}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { vespera, atrasadas, avisos, erros }

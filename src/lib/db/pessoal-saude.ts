@@ -5,6 +5,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 import { referenciaDaData } from "@/lib/db/carreira"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Saúde ocupacional do Pessoal — atestados médicos, ausências e ASOs.
@@ -79,7 +80,7 @@ export async function listarAtestados(): Promise<Atestado[]> {
         .range(de, ate)
     )
   } catch (e) {
-    throw new Error(`Falha ao listar atestados: ${(e as Error).message}`)
+    throw new Error(`Falha ao listar atestados: ${mensagemErro(e)}`)
   }
   const nomes = await nomesDosUsuarios([
     ...new Set(
@@ -97,7 +98,7 @@ export async function buscarAtestado(id: string): Promise<Atestado | null> {
     .select(SELECT_ATESTADO)
     .eq("id", id)
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar atestado: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar atestado: ${mensagemErro(error)}`)
   if (!data) return null
   const linha = data as Omit<Atestado, "funcionarioNome">
   const nomes = await nomesDosUsuarios(
@@ -169,7 +170,7 @@ async function sincronizarAusenciaDoAtestado(
   ])
   const ids = (ligadas ?? []).map((l) => String(l.id))
   const falha = (e: { message: string } | null) =>
-    e ? { erro: `O atestado foi salvo, mas a ausência não: ${e.message}` } : {}
+    e ? { erro: `O atestado foi salvo, mas a ausência não: ${mensagemErro(e)}` } : {}
 
   if (!a || !a.funcionario_id || !a.inicio || !a.termino) {
     if (ids.length) return falha((await admin.from("pessoal_ausencias").delete().in("id", ids)).error)
@@ -226,7 +227,7 @@ export async function criarAtestado(
     .insert(registroAtestado(dados))
     .select("id")
     .single()
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   return sincronizarAusenciaDoAtestado(String(data.id))
 }
 
@@ -244,7 +245,7 @@ export async function atualizarAtestado(
     .from("pes_atestados_medicos")
     .update(registroAtestado(dados), { count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Atestado não encontrado." }
   return sincronizarAusenciaDoAtestado(id, antes ?? undefined)
 }
@@ -258,13 +259,13 @@ export async function excluirAtestado(id: string): Promise<{ erro?: string }> {
     .eq("atestado_id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
   if (erroAusencia) {
-    return { erro: `Não foi possível excluir a ausência do atestado: ${erroAusencia.message}` }
+    return { erro: `Não foi possível excluir a ausência do atestado: ${mensagemErro(erroAusencia)}` }
   }
   const { error, count } = await admin
     .from("pes_atestados_medicos")
     .delete({ count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Atestado não encontrado." }
   return {}
 }
@@ -302,7 +303,7 @@ export async function listarAusencias(): Promise<Ausencia[]> {
         .range(de, ate)
     )
   } catch (e) {
-    throw new Error(`Falha ao listar ausências: ${(e as Error).message}`)
+    throw new Error(`Falha ao listar ausências: ${mensagemErro(e)}`)
   }
   const nomes = await nomesDosUsuarios([
     ...new Set(
@@ -371,7 +372,7 @@ export async function criarAusencia(
     ...(await comObservacao(dados)),
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -401,7 +402,7 @@ export async function atualizarAusencia(
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Ausência não encontrada." }
   return {}
 }
@@ -414,7 +415,7 @@ export async function excluirAusencia(id: string): Promise<{ erro?: string }> {
     .delete({ count: "exact" })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Ausência não encontrada." }
   return {}
 }
@@ -452,7 +453,7 @@ export async function listarAsos(): Promise<Aso[]> {
         .range(de, ate)
     )
   } catch (e) {
-    throw new Error(`Falha ao listar ASOs: ${(e as Error).message}`)
+    throw new Error(`Falha ao listar ASOs: ${mensagemErro(e)}`)
   }
   const nomes = await nomesDosUsuarios([
     ...new Set(
@@ -470,7 +471,7 @@ export async function buscarAso(id: string): Promise<Aso | null> {
     .select(SELECT_ASO)
     .eq("id", id)
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar ASO: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar ASO: ${mensagemErro(error)}`)
   if (!data) return null
   const linha = data as Omit<Aso, "funcionarioNome">
   const nomes = await nomesDosUsuarios(
@@ -487,7 +488,7 @@ export async function meusAsos(usuarioId: string): Promise<Aso[]> {
     .select(SELECT_ASO)
     .eq("funcionario_id", usuarioId)
     .order("data", { ascending: false, nullsFirst: false })
-  if (error) throw new Error(`Falha ao listar seus ASOs: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar seus ASOs: ${mensagemErro(error)}`)
   return ((data ?? []) as Omit<Aso, "funcionarioNome">[]).map((a) => ({
     ...a,
     funcionarioNome: null,
@@ -542,7 +543,7 @@ function registroAso(dados: DadosAso) {
 export async function criarAso(dados: DadosAso): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("aso").insert(registroAso(dados))
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   await recomputarUltimoAso(dados.funcionario_id)
   return {}
 }
@@ -561,7 +562,7 @@ export async function atualizarAso(
     .from("aso")
     .update(registroAso(dados), { count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "ASO não encontrado." }
   await recomputarUltimoAso(dados.funcionario_id)
   // Trocou o funcionário: recalcula também o anterior.
@@ -578,7 +579,7 @@ export async function excluirAso(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .select("funcionario_id")
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "ASO não encontrado." }
   if (data![0].funcionario_id) await recomputarUltimoAso(data![0].funcionario_id)
   return {}

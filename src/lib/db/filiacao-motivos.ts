@@ -7,6 +7,7 @@ import { invalidarCacheCadastrosPendentes } from "@/lib/db/filiacao-cadastros-pe
 import { invalidarCacheProntuarios } from "@/lib/db/prontuario"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Motivo da desfiliação EM LOTE (29/10/2026): havia 985 vínculos encerrados
@@ -92,7 +93,7 @@ export async function definirMotivoEmLote(
       .is("desfiliacao_motivo", null)
       .or("data_desfiliacao.not.is.null,filiacao_data_saida.not.is.null")
       .select("id, filiado_id, fonte_pagadora_id, data_desfiliacao, filiacao_data_saida")
-    if (error) return { erro: `Falha ao gravar: ${error.message}`, atualizados: gravados.length }
+    if (error) return { erro: `Falha ao gravar: ${mensagemErro(error)}`, atualizados: gravados.length }
     gravados.push(...(data ?? []))
   }
 

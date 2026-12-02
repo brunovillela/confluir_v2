@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /** Trilha genérica — ver supabase/auditoria.sql. */
 
@@ -78,7 +79,7 @@ export async function listarAuditoria(
   const { data, count, error } = await q.range(de, de + porPagina - 1)
   if (error) {
     if (esquemaAusente(error)) return { linhas: [], total: 0, disponivel: false }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   const ids = [...new Set((data ?? []).map((l) => l.usuario_id).filter(Boolean).map(String))]
   const nomes = await nomesDeUsuarios(ids)

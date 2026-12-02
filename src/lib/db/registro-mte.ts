@@ -11,6 +11,7 @@ import {
   type SituacaoRegistroMte,
   type TipoRegistroMte,
 } from "@/lib/registro-mte-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Registros sindicais da entidade no MTE (registro sindical / CNES / carta).
@@ -35,7 +36,7 @@ export async function listarRegistros(): Promise<RegistroLinha[]> {
     .select("id, tipo, numero, categoria, data_registro, situacao")
     .eq("emp_proprietaria_id", await tenantAtual())
     .order("data_registro", { ascending: false, nullsFirst: false })
-  if (error) throw new Error(`Falha ao listar registros: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar registros: ${mensagemErro(error)}`)
   return (data ?? []).map((r) => ({
     id: String(r.id),
     tipo: (r.tipo ?? "registro_sindical") as TipoRegistroMte,
@@ -137,7 +138,7 @@ export async function criarRegistro(
     .insert({ ...payload(dados), emp_proprietaria_id: empId })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao criar o registro: ${error.message}` }
+  if (error) return { erro: `Falha ao criar o registro: ${mensagemErro(error)}` }
   return { id: String(data.id) }
 }
 
@@ -151,7 +152,7 @@ export async function atualizarRegistro(
     .update(payload(dados))
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar o registro: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar o registro: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -166,7 +167,7 @@ export async function subirDocumentoRegistro(
   const { error } = await admin.storage
     .from(BUCKET)
     .upload(caminho, arquivo, { contentType: "application/pdf", upsert: false })
-  if (error) return { erro: `Falha ao subir o documento: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o documento: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -184,7 +185,7 @@ export async function excluirRegistro(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao excluir o registro: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o registro: ${mensagemErro(error)}` }
   const caminho = texto(r?.documento_url)
   if (caminho) await admin.storage.from(BUCKET).remove([caminho])
   return {}

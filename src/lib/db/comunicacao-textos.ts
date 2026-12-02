@@ -5,6 +5,7 @@ import { lerPaginaWeb } from "@/lib/db/comunicacao"
 import { gerarJsonIA, gerarTextoIA, type ResultadoIA } from "@/lib/ia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comunicação › Assistente de redação.
@@ -185,7 +186,7 @@ export async function obterPolitica(): Promise<{
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, politica: POLITICA_VAZIA }
-    throw new Error(`Falha ao ler a política editorial: ${error.message}`)
+    throw new Error(`Falha ao ler a política editorial: ${mensagemErro(error)}`)
   }
   if (!data) return { ativo: true, politica: POLITICA_VAZIA }
 
@@ -219,7 +220,7 @@ export async function listarCanais(apenasAtivos = false): Promise<Canal[]> {
   const { data, error } = await q.order("ordem").order("nome")
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar os canais: ${error.message}`)
+    throw new Error(`Falha ao listar os canais: ${mensagemErro(error)}`)
   }
   return (data ?? []).map((c) => ({
     id: c.id as string,
@@ -287,7 +288,7 @@ export async function listarTextos(limite = 100): Promise<{
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, linhas: [] }
-    throw new Error(`Falha ao listar os textos: ${error.message}`)
+    throw new Error(`Falha ao listar os textos: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   const nomes = await nomesDosUsuarios(
@@ -519,7 +520,7 @@ export async function gerarTexto(
     .single()
 
   if (error || !data) {
-    return { erro: `Falha ao salvar o texto: ${error?.message ?? "?"}` }
+    return { erro: `Falha ao salvar o texto: ${mensagemErro(error)}` }
   }
   return { id: data.id as string, faltou: str(dados?.faltou).trim() || undefined }
 }

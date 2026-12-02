@@ -5,6 +5,7 @@ import { listarDias, listarInscricoes, type DiaEvento } from "@/lib/db/eventos"
 import { hojeEmSP } from "@/lib/hospedagem-garantida-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Presenças lançadas depois, pela página do evento (27/11/2026).
@@ -147,7 +148,7 @@ export async function ajustarPresencas(input: {
         metodo: "manual",
       }))
     )
-    if (error) return { erro: `Não foi possível lançar as presenças: ${error.message}` }
+    if (error) return { erro: `Não foi possível lançar as presenças: ${mensagemErro(error)}` }
   }
   for (let i = 0; i < sair.length; i += 200) {
     const { error } = await admin
@@ -156,7 +157,7 @@ export async function ajustarPresencas(input: {
       .eq("emp_proprietaria_id", emp)
       .eq("dia_id", input.diaId)
       .in("inscricao_id", sair.slice(i, i + 200))
-    if (error) return { erro: `Não foi possível retirar as presenças: ${error.message}` }
+    if (error) return { erro: `Não foi possível retirar as presenças: ${mensagemErro(error)}` }
   }
 
   const trilha = [
@@ -200,7 +201,7 @@ export async function ajustesDePresenca(eventoId: string, limite = 30): Promise<
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os ajustes de presença: ${error.message}`)
+    throw new Error(`Falha ao ler os ajustes de presença: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   if (linhas.length === 0) return []

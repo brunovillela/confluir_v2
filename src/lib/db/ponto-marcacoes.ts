@@ -9,6 +9,7 @@ import { mesclarLeitura, mesmoDia, type AjusteMarcacao, type MarcacoesEspelho } 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { alertasDeUsoNasMarcacoes, type AlertaUso } from "@/lib/db/uso-fora-expediente"
 import { ALERTA_USO_SEM_MARCACAO } from "@/lib/uso-fora-expediente"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * MARCAÇÕES DO ESPELHO DE PONTO (16/10/2026).
@@ -177,7 +178,7 @@ export async function lerEspelhosDaRemessa(
     .is("marcacoes_lidas_em", null)
   if (error) {
     if (esquemaAusente(error)) return { lidos: 0, pulados: 0, erros: 0, faltam: 0, indisponivel: true }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   const fila = (data ?? []).map((r) => String(r.id))
   let lidos = 0
@@ -399,7 +400,7 @@ export async function diasParaConferir(remessaId: string): Promise<ConferenciaFu
     .range(0, 4999)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler as marcações: ${error.message}`)
+    throw new Error(`Falha ao ler as marcações: ${mensagemErro(error)}`)
   }
   const regs = ((data ?? []) as { id: string; funcionario_id: string | null; marcacoes: MarcacoesEspelho | null }[]).filter(
     (r) => r.funcionario_id

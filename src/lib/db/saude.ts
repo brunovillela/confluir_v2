@@ -12,6 +12,7 @@ import {
   type FiltroBooleano,
   type OrdemCat,
 } from "@/lib/saude-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Saúde — CATs (Comunicações de Acidente de Trabalho).
@@ -460,7 +461,7 @@ export async function criarCat(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   invalidarCacheFacetas()
   invalidarCacheCatDuplicidades()
@@ -479,7 +480,7 @@ export async function atualizarCat(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   invalidarCacheFacetas()
   invalidarCacheCatDuplicidades()
@@ -500,13 +501,13 @@ export async function gravarPdfCat(
   const { error: erroUpload } = await admin.storage
     .from("saude")
     .upload(caminho, arquivo, { contentType: "application/pdf", upsert: false })
-  if (erroUpload) return { erro: `Falha ao guardar o PDF: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha ao guardar o PDF: ${mensagemErro(erroUpload)}` }
   const { error } = await admin
     .from("saude_cat")
     .update({ arquivo_url: caminho })
     .eq("id", catId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -538,7 +539,7 @@ export async function marcarCatConferida(
     })
     .eq("id", catId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -564,7 +565,7 @@ export async function marcarPendenciaCat(
     .eq("id", catId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .is("sem_conferencia", true)
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -640,7 +641,7 @@ export async function vincularFiliadoCat(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   return {}
 }
@@ -681,7 +682,7 @@ export async function importarCats(
         gravados: 0,
         erro: esquemaAusente(error)
           ? AVISO_SQL
-          : `Falha na linha ${i + 1} em diante: ${error.message}. Nenhum registro foi gravado.`,
+          : `Falha na linha ${i + 1} em diante: ${mensagemErro(error)}. Nenhum registro foi gravado.`,
       }
     }
     for (const r of (data ?? []) as { id: string }[]) inseridos.push(r.id)

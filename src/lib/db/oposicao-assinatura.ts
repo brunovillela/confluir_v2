@@ -32,6 +32,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CARTA DE OPOSIÇÃO ASSINADA PELO PRÓPRIO CONFLUIR (08/11/2026).
@@ -430,7 +431,7 @@ export async function assinarCartaPeloConfluir(
     pdfAssinado = Buffer.from(pdf)
     caminho = `${PASTA}/confluir-${opositorId}-${certificado}.pdf`
     const up = await db.storage.from("oposicao").upload(caminho, new Uint8Array(pdf), { contentType: "application/pdf", upsert: true })
-    if (up.error) throw new Error(up.error.message)
+    if (up.error) throw new Error(mensagemErro(up.error))
   } catch (e) {
     console.error("[oposicao] carta assinada pelo Confluir (PDF):", e)
     await desfazer()

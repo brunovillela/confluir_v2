@@ -11,6 +11,7 @@ import { enviarEmail } from "@/lib/email"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * PEDIDO DE DADOS BANCÁRIOS (27/10/2026): em vez de o Financeiro ir atrás da
@@ -148,7 +149,7 @@ export async function criarPedido(
     })
     .select("token")
     .single()
-  if (error || !data) return { erro: `Não foi possível criar o pedido: ${error?.message ?? "sem retorno"}` }
+  if (error || !data) return { erro: `Não foi possível criar o pedido: ${mensagemErro(error)}` }
   const link = await linkDoPedido(String(data.token))
 
   if (canal === "email" && enviadoPara) {
@@ -177,7 +178,7 @@ export async function cancelarPedido(dono: DonoPedido, pedidoId: string): Promis
     .eq("id", pedidoId)
     .eq(COLUNA_DO_DONO[dono.tipo], dono.id)
     .is("respondido_em", null)
-  return error ? { erro: `Não foi possível cancelar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível cancelar: ${mensagemErro(error)}` } : {}
 }
 
 // ── Lado do favorecido (página pública /dados-bancarios/<token>) ───────────

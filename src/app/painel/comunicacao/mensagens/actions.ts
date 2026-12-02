@@ -22,6 +22,7 @@ import {
 } from "@/lib/db/comunicacao-mensagens"
 import { nomeEntidade } from "@/lib/db/organizacao"
 import { enviarEmail } from "@/lib/email"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const LISTA = "/painel/comunicacao/mensagens"
 
@@ -85,7 +86,7 @@ export async function malaDiretaAction(_prev: EstadoMalaDireta, fd: FormData): P
     try {
       return { resumo: await resumoDoRecorte(dados.filtros) }
     } catch (e) {
-      return { erro: e instanceof Error ? e.message : "Não foi possível conferir o recorte." }
+      return { erro: e instanceof Error ? mensagemErro(e) : "Não foi possível conferir o recorte." }
     }
   }
 

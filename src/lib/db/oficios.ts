@@ -6,6 +6,7 @@ import { urlArquivoDocumento } from "@/lib/db/documentos"
 import { type EscopoOficios } from "@/lib/db/oficios-acesso"
 import { eAutomatico, MOTIVO_CANCELAMENTO_MIN, type TipoOficio } from "@/lib/oficios-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ofícios — documento numerado por ano. Ver supabase/oficios.sql e
@@ -114,7 +115,7 @@ export async function listarOficios(filtro: {
     .limit(500)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, oficios: [] }
-    throw new Error(`Falha ao listar ofícios: ${error.message}`)
+    throw new Error(`Falha ao listar ofícios: ${mensagemErro(error)}`)
   }
 
   const linhas = data ?? []
@@ -423,7 +424,7 @@ export async function criarOficio(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Falha ao criar ofício: ${error.message}` }
+    return { erro: `Falha ao criar ofício: ${mensagemErro(error)}` }
   }
   return { id: data.id as string }
 }
@@ -439,7 +440,7 @@ export async function atualizarOficio(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "Rascunho")
-  if (error) return { erro: `Falha ao salvar ofício: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar ofício: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -553,7 +554,7 @@ export async function numerarOficio(
 
   if (preparo.numeroAtual != null && (!numeroManual || numeroManual === preparo.numeroAtual)) {
     const { error } = await gravar(preparo.numeroAtual)
-    return error ? { erro: `Falha ao emitir: ${error.message}` } : { numero: preparo.numeroAtual, ano }
+    return error ? { erro: `Falha ao emitir: ${mensagemErro(error)}` } : { numero: preparo.numeroAtual, ano }
   }
 
   // Tenta atribuir número; em colisão (unique), recomputa e repete.
@@ -561,7 +562,7 @@ export async function numerarOficio(
     const numero = numeroManual && tentativa === 0 ? numeroManual : await proximoNumero(ano)
     const { error } = await gravar(numero)
     if (!error) return { numero, ano }
-    if (error.code !== "23505") return { erro: `Falha ao emitir: ${error.message}` }
+    if (error.code !== "23505") return { erro: `Falha ao emitir: ${mensagemErro(error)}` }
     // 23505 = número já usado; se foi manual, avisa; senão repete com max+1.
     if (numeroManual && tentativa === 0) {
       return { erro: `O número ${numeroManual}/${ano} já existe. Deixe em branco para usar o próximo.` }
@@ -642,7 +643,7 @@ export async function cancelarOficio(
     }
     ;({ data: gravado, error } = await gravar({}))
   }
-  if (error) return { erro: `Falha ao cancelar: ${error.message}` }
+  if (error) return { erro: `Falha ao cancelar: ${mensagemErro(error)}` }
   if (!gravado?.length) {
     return { erro: "O ofício mudou de situação enquanto você cancelava. Recarregue a página e confira." }
   }
@@ -688,7 +689,7 @@ export async function candidatosDaEmpresa(
       return query.order(campoData, { ascending: false }).order("id").range(de, ate)
     })
   } catch (e) {
-    throw new Error(`Falha ao buscar candidatos: ${e instanceof Error ? e.message : "?"}`)
+    throw new Error(`Falha ao buscar candidatos: ${e instanceof Error ? mensagemErro(e) : "?"}`)
   }
   if (todos.length === 0) return []
 
@@ -762,14 +763,14 @@ export async function adicionarFiliados(
       ordem: i,
     }))
   )
-  if (error) return { erro: `Falha ao adicionar filiados: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar filiados: ${mensagemErro(error)}` }
   return { adicionados: itens.length }
 }
 
 export async function removerFiliado(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("oficios_filiados").delete().eq("id", id)
-  if (error) return { erro: `Falha ao remover: ${error.message}` }
+  if (error) return { erro: `Falha ao remover: ${mensagemErro(error)}` }
   return {}
 }
 

@@ -16,6 +16,7 @@ import {
 import { reverificarOrdem, type Confirmacao } from "@/lib/db/ordens-verificacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * DOCUMENTO FISCAL de uma ordem "Aguardando documento fiscal" (parcela
@@ -125,7 +126,7 @@ export async function receberDocumentoFiscal(
     await admin.storage.from("compras").remove([up.caminho])
     return {
       erro: error
-        ? `Não foi possível registrar o documento: ${error.message}`
+        ? `Não foi possível registrar o documento: ${mensagemErro(error)}`
         : "A ordem mudou enquanto você enviava — recarregue a página.",
     }
   }

@@ -22,6 +22,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { origemAtual } from "@/lib/tenant-url"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Link do RH da fonte pagadora (15/11/2026): cada empresa tem um endereço
@@ -58,7 +59,7 @@ export async function linkDaEmpresa(empresaId: string): Promise<LinkRh | null> {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao ler o link do RH: ${error.message}`)
+    throw new Error(`Falha ao ler o link do RH: ${mensagemErro(error)}`)
   }
   if (!data) return null
   return {
@@ -86,7 +87,7 @@ export async function gerarLink(empresaId: string, usuarioNome: string | null): 
   const { error } = await admin
     .from("filiacao_repasse_links")
     .insert({ emp_proprietaria_id: emp, empresa_id: empresaId, token: novoToken(), criado_por: usuarioNome })
-  if (error) return { erro: esquemaAusente(error) ? "O link do RH ainda não está no banco." : `Não foi possível gerar o link: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? "O link do RH ainda não está no banco." : `Não foi possível gerar o link: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -98,7 +99,7 @@ export async function revogarLink(empresaId: string, usuarioNome: string | null)
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("empresa_id", empresaId)
     .is("revogado_em", null)
-  if (error) return { erro: `Não foi possível desativar o link: ${error.message}` }
+  if (error) return { erro: `Não foi possível desativar o link: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -276,7 +277,7 @@ export async function prepararEnvio(
   const caminho = `${await tenantAtual()}/${link.empresaId}/${randomUUID()}.${ext}`
   const admin = await createAdminClient()
   const { data, error } = await admin.storage.from(BUCKET_RELACOES).createSignedUploadUrl(caminho)
-  if (error || !data) return { erro: `Não foi possível preparar o envio: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: `Não foi possível preparar o envio: ${mensagemErro(error)}` }
   return { caminho, tokenUpload: data.token }
 }
 
@@ -326,7 +327,7 @@ export async function registrarEnvio(
     enviado_por: dados.nome.trim().slice(0, 160),
     enviado_email: dados.email?.trim().toLowerCase() ?? null,
   })
-  if (error) return { erro: `Não foi possível registrar o envio: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar o envio: ${mensagemErro(error)}` }
   invalidarAvisosRepasse()
 
   // Recibo para quem enviou (se deu e-mail).
@@ -377,7 +378,7 @@ export async function confirmarComunicacaoPeloLink(
     confirmado_por: nome.trim().slice(0, 160),
     confirmado_email: email?.trim().toLowerCase() || null,
   })
-  if (error) return { erro: error.code === "23505" ? "Esta comunicação já foi confirmada." : `Não foi possível confirmar: ${error.message}` }
+  if (error) return { erro: error.code === "23505" ? "Esta comunicação já foi confirmada." : `Não foi possível confirmar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -409,7 +410,7 @@ export async function enviosDaEmpresa(empresaId: string, limite = 30): Promise<E
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os envios do RH: ${error.message}`)
+    throw new Error(`Falha ao ler os envios do RH: ${mensagemErro(error)}`)
   }
   return (data ?? []).map((e) => ({
     id: e.id,
@@ -440,7 +441,7 @@ export async function urlDoArquivoEnviado(envioId: string): Promise<{ url?: stri
   const { data: url, error } = await admin.storage
     .from(BUCKET_RELACOES)
     .createSignedUrl(data.arquivo, 300, { download: data.nome_arquivo ?? true })
-  if (error || !url) return { erro: `Não foi possível abrir o arquivo: ${error?.message ?? "?"}` }
+  if (error || !url) return { erro: `Não foi possível abrir o arquivo: ${mensagemErro(error)}` }
   return { url: url.signedUrl }
 }
 
@@ -452,7 +453,7 @@ export async function arquivarEnvio(envioId: string, usuarioNome: string | null)
     .update({ arquivado_em: new Date().toISOString(), arquivado_por: usuarioNome })
     .eq("id", envioId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível arquivar: ${error.message}` }
+  if (error) return { erro: `Não foi possível arquivar: ${mensagemErro(error)}` }
   invalidarAvisosRepasse()
   return {}
 }

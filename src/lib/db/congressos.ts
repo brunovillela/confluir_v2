@@ -26,6 +26,7 @@ import {
 import { esquemaAusente, lerEmLotes, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Congressos e conferências — leitura e escrita (Fase 1: base, configuração,
@@ -229,7 +230,7 @@ export async function listarCongressos(): Promise<{ ativo: boolean; congressos: 
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, congressos: [] }
-    throw new Error(`Falha ao listar congressos: ${error.message}`)
+    throw new Error(`Falha ao listar congressos: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   const eventos = await eventosPorId(linhas.map((c) => c.evento_id).filter((v): v is string => !!v))
@@ -723,7 +724,7 @@ export async function criarCongresso(dados: {
     })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Não foi possível criar o congresso: ${error?.message ?? "sem retorno"}` }
+  if (error || !data) return { erro: `Não foi possível criar o congresso: ${mensagemErro(error)}` }
   const id = data.id as string
 
   await admin.from("congresso_config_versoes").insert({
@@ -784,7 +785,7 @@ export async function atualizarCongresso(
     })
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -845,7 +846,7 @@ export async function marcarRegimentoAprovado(c: Congresso, aprovado: boolean): 
     .update({ regimento_aprovado_em: aprovado ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
     .eq("emp_proprietaria_id", emp)
     .eq("id", c.id)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // Papéis
@@ -861,7 +862,7 @@ export async function salvarPapel(
   const { error } = id
     ? await admin.from("congresso_papeis").update(linha).eq("emp_proprietaria_id", emp).eq("congresso_id", congressoId).eq("id", id)
     : await admin.from("congresso_papeis").insert({ ...dados, emp_proprietaria_id: emp, congresso_id: congressoId })
-  if (error) return { erro: error.code === "23505" ? "Já existe um papel com esse nome." : error.message }
+  if (error) return { erro: error.code === "23505" ? "Já existe um papel com esse nome." : mensagemErro(error) }
   return {}
 }
 
@@ -875,7 +876,7 @@ export async function removerPapel(congressoId: string, id: string): Promise<{ e
     .eq("papel_id", id)
   if (count) return { erro: `${count} participante(s) têm esse papel. Troque o papel deles antes de remover.` }
   const { error } = await admin.from("congresso_papeis").delete().eq("emp_proprietaria_id", emp).eq("congresso_id", congressoId).eq("id", id)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // Unidades
@@ -890,7 +891,7 @@ export async function salvarUnidade(
   const { error } = id
     ? await admin.from("congresso_unidades").update({ ...dados, updated_at: new Date().toISOString() }).eq("emp_proprietaria_id", emp).eq("congresso_id", congressoId).eq("id", id)
     : await admin.from("congresso_unidades").insert({ ...dados, emp_proprietaria_id: emp, congresso_id: congressoId })
-  if (error) return { erro: error.code === "23505" ? "Já existe uma unidade com esse nome." : error.message }
+  if (error) return { erro: error.code === "23505" ? "Já existe uma unidade com esse nome." : mensagemErro(error) }
   return {}
 }
 
@@ -905,7 +906,7 @@ export async function removerUnidade(congressoId: string, id: string): Promise<{
     .neq("situacao", "cancelado")
   if (count) return { erro: `${count} participante(s) estão nessa unidade. Mude-os antes de remover.` }
   const { error } = await admin.from("congresso_unidades").delete().eq("emp_proprietaria_id", emp).eq("congresso_id", congressoId).eq("id", id)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // Programa
@@ -916,7 +917,7 @@ export async function salvarEixo(congressoId: string, id: string | null, dados: 
   const { error } = id
     ? await admin.from("congresso_eixos").update({ ...dados, updated_at: new Date().toISOString() }).eq("emp_proprietaria_id", emp).eq("congresso_id", congressoId).eq("id", id)
     : await admin.from("congresso_eixos").insert({ ...dados, emp_proprietaria_id: emp, congresso_id: congressoId })
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function salvarGrupo(
@@ -929,7 +930,7 @@ export async function salvarGrupo(
   const { error } = id
     ? await admin.from("congresso_grupos").update({ ...dados, updated_at: new Date().toISOString() }).eq("emp_proprietaria_id", emp).eq("congresso_id", congressoId).eq("id", id)
     : await admin.from("congresso_grupos").insert({ ...dados, emp_proprietaria_id: emp, congresso_id: congressoId })
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function salvarSessao(
@@ -943,7 +944,7 @@ export async function salvarSessao(
   const { error } = id
     ? await admin.from("congresso_sessoes").update({ ...dados, updated_at: new Date().toISOString() }).eq("emp_proprietaria_id", emp).eq("congresso_id", congressoId).eq("id", id)
     : await admin.from("congresso_sessoes").insert({ ...dados, emp_proprietaria_id: emp, congresso_id: congressoId })
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function removerDoPrograma(
@@ -963,7 +964,7 @@ export async function removerDoPrograma(
     if (count) return { erro: `${count} participante(s) estão nesse grupo. Mude-os antes de remover.` }
   }
   const { error } = await admin.from(tabela).delete().eq("emp_proprietaria_id", emp).eq("congresso_id", congressoId).eq("id", id)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // Participantes
@@ -1023,7 +1024,7 @@ function erroDuplicado(e: { code?: string; message: string }): string {
   if (e.code === "23505") {
     return e.message.includes("filiacao") ? "Esse filiado já está no congresso." : "Já há uma pessoa com esse CPF no congresso."
   }
-  return e.message
+  return mensagemErro(e)
 }
 
 export async function adicionarParticipante(
@@ -1095,7 +1096,7 @@ export async function mudarSituacao(
     .eq("emp_proprietaria_id", emp)
     .eq("congresso_id", congressoId)
     .eq("id", id)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarHistorico(congressoId, id, "situacao", { de: antes.situacao, para: situacao, motivo }, autorId)
   return {}
 }
@@ -1126,7 +1127,7 @@ export async function importarNatosDaDiretoria(
     .from("diretoria_integrantes")
     .select("id, nome, cpf, email, filiacao_id, situacao")
     .eq("mandato_id", vigente.id)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   const emExercicio = (integrantes ?? []).filter((i) => (i.situacao ?? "exercicio") === "exercicio")
   const existentes = await listarParticipantes(congressoId)
   const cpfs = new Set(existentes.map((p) => p.cpf).filter(Boolean))

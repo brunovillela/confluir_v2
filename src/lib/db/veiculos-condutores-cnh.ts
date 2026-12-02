@@ -4,6 +4,7 @@ import { esquemaAusente, hojeSP, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { cpfOculto } from "@/lib/cpf"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Histórico de CNH e unificação de condutores repetidos (a mesma pessoa com
@@ -270,7 +271,7 @@ export async function unificarCondutores(
   })
   if (error) {
     if (error.code === "PGRST202" || esquemaAusente(error)) return { erro: AVISO_SQL_CNH }
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   return { resultado: { movidos: ((data as { movidos?: Record<string, number> })?.movidos ?? {}) } }
 }

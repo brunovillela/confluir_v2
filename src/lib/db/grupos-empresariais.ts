@@ -6,6 +6,7 @@ import { esquemaAusente } from "@/lib/db/comum"
 import { listarFontesPagadoras, type FontePagadora } from "@/lib/db/fontes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Grupos empresariais (09/10/2026) — supabase/grupos-empresariais.sql.
@@ -148,7 +149,7 @@ function erroDe(error: { code?: string; message: string } | null, padrao: string
   if (!error) return null
   if (esquemaAusente(error)) return AVISO_SQL_GRUPOS
   if (error.code === "23505") return "Esta empresa já está em um grupo (uma empresa representada pertence a um grupo só)."
-  return `${padrao}: ${error.message}`
+  return `${padrao}: ${mensagemErro(error)}`
 }
 
 export async function criarGrupo(dados: DadosGrupo): Promise<{ id?: string; erro?: string }> {

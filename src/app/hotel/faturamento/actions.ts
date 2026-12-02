@@ -12,6 +12,7 @@ import {
   vencimentoMinimoFatura,
 } from "@/lib/db/hospedagem"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const FORMAS = ["Pix", "Pix (QR Code)", "Depósito bancário (TED)", "Boleto"] as const
 
@@ -70,7 +71,7 @@ export async function criarFaturaHotel(
       .from("comprovantes")
       .upload(boletoCaminho, boleto, { contentType: "application/pdf" })
     if (erroBoleto) {
-      return { erro: `Falha ao subir o boleto: ${erroBoleto.message}` }
+      return { erro: `Falha ao subir o boleto: ${mensagemErro(erroBoleto)}` }
     }
     recebimento = "Boleto (anexado à ordem)"
   } else if (forma === "Pix (QR Code)") {
@@ -114,7 +115,7 @@ export async function criarFaturaHotel(
     .from("hospedagem")
     .upload(caminho, arquivo, { contentType: "application/pdf" })
   if (erroUpload) {
-    return { erro: `Falha ao subir a DANFE: ${erroUpload.message}` }
+    return { erro: `Falha ao subir a DANFE: ${mensagemErro(erroUpload)}` }
   }
 
   const resultado = await faturarServicos({

@@ -35,6 +35,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { marcarRevogadoNaRevisao } from "@/lib/db/acessos-revisao-ciclo"
 import { CHAVES_PERMISSAO } from "@/lib/permissoes-catalogo"
 import { cpfConfiavel } from "@/lib/cpf"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const CHAVE = "permissoes"
 const ALT = ["gestao_sistema"]
@@ -308,7 +309,7 @@ export async function salvarNascimentoQuadroAction(
     .update({ ...colunasDoNascimento(data), updated_at: new Date().toISOString() }, { count: "exact" })
     .eq("id", usuarioId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Pessoa não encontrada." }
   revalidatePath("/painel/gestao/usuarios/quadro")
   revalidatePath("/painel/comunicacao/aniversariantes", "layout")

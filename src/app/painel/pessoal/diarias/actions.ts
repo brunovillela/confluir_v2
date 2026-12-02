@@ -16,6 +16,7 @@ import { categoriaDiariaValida } from "@/lib/diarias-constantes"
 import { voltarNaLista } from "@/lib/lista-estado-servidor"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 async function exigirAcesso() {
   // Chave dedicada do Bubble libera a avaliação sem a gestão completa.
@@ -137,7 +138,7 @@ export async function criarTipoDiaria(
     ...dados,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return erroTipo(`Não foi possível criar: ${error.message}`)
+  if (error) return erroTipo(`Não foi possível criar: ${mensagemErro(error)}`)
 
   revalidar()
   redirect("/painel/pessoal/diarias/tipos?salvo=1")
@@ -160,7 +161,7 @@ export async function atualizarTipoDiaria(
     .from("financeiro_diarias")
     .update(dados, { count: "exact" })
     .eq("id", id)
-  if (error) return erroTipo(`Não foi possível salvar: ${error.message}`)
+  if (error) return erroTipo(`Não foi possível salvar: ${mensagemErro(error)}`)
   if (count === 0) return { erro: "Tipo não encontrado." }
 
   revalidar()
@@ -189,7 +190,7 @@ export async function excluirTipoDiaria(
     .from("financeiro_diarias")
     .delete({ count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Tipo não encontrado." }
 
   revalidar()

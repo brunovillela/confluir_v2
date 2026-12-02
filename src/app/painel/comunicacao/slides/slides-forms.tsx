@@ -58,6 +58,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario";
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 type Estado = { erro?: string; ok?: string }
 type ActionForm = (p: Estado, fd: FormData) => Promise<Estado>
@@ -590,7 +591,7 @@ export function SlideForm({
         cacheControl: "31536000",
       })
     if (error) {
-      setEnvio({ fase: "erro", erro: `Falha ao enviar o vídeo: ${error.message}` })
+      setEnvio({ fase: "erro", erro: `Falha ao enviar o vídeo: ${mensagemErro(error)}` })
       return
     }
     setEnvio({ fase: "pronto", caminho: link.caminho, duracao, nome: arquivo.name })

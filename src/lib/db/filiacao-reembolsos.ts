@@ -2,6 +2,7 @@ import "server-only"
 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Reembolsos a filiados — o reembolso por participação (reunião, ato,
@@ -56,7 +57,7 @@ export async function reembolsosDoFiliado(
     if (/does not exist|schema cache/i.test(error.message)) {
       return { total: 0, ultimos: [], totalPago: 0 }
     }
-    throw new Error(`Falha ao ler reembolsos: ${error.message}`)
+    throw new Error(`Falha ao ler reembolsos: ${mensagemErro(error)}`)
   }
 
   const ultimos: ReembolsoFiliado[] = (data ?? []).map((r) => {

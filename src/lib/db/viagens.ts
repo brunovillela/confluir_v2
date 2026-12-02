@@ -23,6 +23,7 @@ import {
   type TipoItemViagem,
   validarItensViagem,
 } from "@/lib/viagens-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Viagens — passagens e hospedagens pedidas para diretor, funcionário ou
@@ -223,7 +224,7 @@ export async function minhasViagens(usuarioId: string): Promise<{
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, viagens: [] }
-    throw new Error(`Falha ao listar suas viagens: ${error.message}`)
+    throw new Error(`Falha ao listar suas viagens: ${mensagemErro(error)}`)
   }
   return { disponivel: true, viagens: await normalizar((data ?? []) as Record<string, unknown>[]) }
 }
@@ -240,7 +241,7 @@ export async function viagensPedidasParaTerceiros(usuarioId: string): Promise<Vi
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar as viagens pedidas: ${error.message}`)
+    throw new Error(`Falha ao listar as viagens pedidas: ${mensagemErro(error)}`)
   }
   return normalizar((data ?? []) as Record<string, unknown>[])
 }
@@ -262,7 +263,7 @@ export async function listarViagens(): Promise<{ disponivel: boolean; viagens: V
       .range(de, de + 999)
     if (error) {
       if (esquemaAusente(error)) return { disponivel: false, viagens: [] }
-      throw new Error(`Falha ao listar as viagens: ${error.message}`)
+      throw new Error(`Falha ao listar as viagens: ${mensagemErro(error)}`)
     }
     linhas.push(...((data ?? []) as Record<string, unknown>[]))
     if (!data || data.length < 1000) break
@@ -302,7 +303,7 @@ export async function buscarViagem(id: string): Promise<Viagem | null> {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar a viagem: ${error.message}`)
+    throw new Error(`Falha ao buscar a viagem: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const [viagem] = await normalizar([data as Record<string, unknown>])
@@ -524,7 +525,7 @@ export async function criarViagem(nova: NovaViagem): Promise<{ erro?: string; id
       // Falta aplicar supabase/viagens.sql.
       return { erro: "O módulo Viagens ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível registrar a viagem: ${error?.message ?? "sem retorno"}` }
+    return { erro: `Não foi possível registrar a viagem: ${mensagemErro(error)}` }
   }
   const id = String(criada.id)
 
@@ -537,7 +538,7 @@ export async function criarViagem(nova: NovaViagem): Promise<{ erro?: string; id
   )
   if (erroItens) {
     await admin.from("viagens_solicitacoes").delete().eq("id", id)
-    return { erro: `Não foi possível registrar os itens: ${erroItens.message}` }
+    return { erro: `Não foi possível registrar os itens: ${mensagemErro(erroItens)}` }
   }
 
   // Onda 2 (U2): quem atende viagens fica sabendo do pedido na hora.
@@ -589,7 +590,7 @@ export async function cancelarMinhaViagem(
     })
     .eq("id", id)
     .eq("situacao", "solicitada")
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -639,7 +640,7 @@ export async function obterConfigViagens(): Promise<ConfigViagens> {
     if (esquemaAusente(error)) {
       return { disponivel: false, emailsAviso: [], antecedenciaDias: null, orientacoes: null }
     }
-    throw new Error(`Falha ao ler a configuração de viagens: ${error.message}`)
+    throw new Error(`Falha ao ler a configuração de viagens: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -695,7 +696,7 @@ export async function salvarConfigViagens(
       // Falta aplicar supabase/viagens-config.sql.
       return { erro: "A configuração de viagens ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return {}
 }

@@ -16,6 +16,7 @@ import { alterarSituacaoOrdem, cancelarOrdem, registrarEvento } from "@/lib/db/o
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * COMPRA CANCELADA PELO VENDEDOR (14/11/2026). A compra foi feita, mas o
@@ -94,7 +95,7 @@ export async function registrarCancelamentoCompra(dados: {
     .eq("id", dados.fornecimentoId)
   if (error) {
     if (esquemaAusente(error)) return { erro: "O cancelamento de compra ainda não está disponível." }
-    return { erro: `Não foi possível registrar o cancelamento: ${error.message}` }
+    return { erro: `Não foi possível registrar o cancelamento: ${mensagemErro(error)}` }
   }
 
   const valorTxt = dados.valor !== null ? formatarMoeda(dados.valor) : "valor não informado"
@@ -247,7 +248,7 @@ export async function creditosEmAberto(): Promise<{ disponivel: boolean; itens: 
     .limit(500)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, itens: [] }
-    throw new Error(`Falha ao listar os créditos: ${error.message}`)
+    throw new Error(`Falha ao listar os créditos: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   if (!linhas.length) return { disponivel: true, itens: [] }
@@ -298,7 +299,7 @@ export async function marcarCreditoUsado(fornecimentoId: string, obs: string, us
     .eq("cancelamento_desfecho", "credito")
     .is("credito_usado_em", null)
     .select("id")
-  if (error) return { erro: `Não foi possível marcar o crédito: ${error.message}` }
+  if (error) return { erro: `Não foi possível marcar o crédito: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Crédito não encontrado ou já usado." }
   return {}
 }
@@ -557,7 +558,7 @@ export async function devolucoesAReceber(): Promise<{ disponivel: boolean; itens
     .limit(300)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, itens: [] }
-    throw new Error(`Falha ao listar as devoluções: ${error.message}`)
+    throw new Error(`Falha ao listar as devoluções: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   if (!linhas.length) return { disponivel: true, itens: [] }
@@ -718,7 +719,7 @@ export async function receberDevolucao(dados: {
       .select("id")
     if (error || !l?.length) {
       await admin.from("compras_devolucoes_recebimentos").delete().eq("id", String(rec.id))
-      return { erro: error ? `Não foi possível conciliar o lançamento: ${error.message}` : "Lançamento do extrato já conciliado." }
+      return { erro: error ? `Não foi possível conciliar o lançamento: ${mensagemErro(error)}` : "Lançamento do extrato já conciliado." }
     }
   }
 
@@ -735,7 +736,7 @@ export async function receberDevolucao(dados: {
         devolucao_lancamento_id: dados.lancamentoId ?? null,
       })
       .eq("id", dados.fornecimentoId)
-    if (error) return { erro: `Não foi possível encerrar a devolução: ${error.message}` }
+    if (error) return { erro: `Não foi possível encerrar a devolução: ${mensagemErro(error)}` }
   }
 
   const ids = await ordensPagasDaDevolucao(String(f.processo_id), dados.fornecimentoId)
@@ -788,7 +789,7 @@ export async function encerrarDevolucaoComPerda(dados: { fornecimentoId: string;
     })
     .eq("id", dados.fornecimentoId)
     .is("devolucao_recebida_em", null)
-  if (error) return { erro: `Não foi possível encerrar a devolução: ${error.message}` }
+  if (error) return { erro: `Não foi possível encerrar a devolução: ${mensagemErro(error)}` }
   const ids = await ordensPagasDaDevolucao(String(f.processo_id), dados.fornecimentoId)
   if (ids.length) {
     await registrarEvento(ids, "corrigida", dados.usuarioId, `Devolução da compra cancelada encerrada com perda. ${resumo}`, {
@@ -812,7 +813,7 @@ export async function registrarCobrancaDevolucao(dados: { fornecimentoId: string
     .eq("cancelamento_desfecho", "devolucao")
     .is("devolucao_recebida_em", null)
     .select("id")
-  if (error) return { erro: `Não foi possível registrar a cobrança: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar a cobrança: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Devolução não encontrada ou já encerrada." }
   return {}
 }
@@ -924,7 +925,7 @@ export async function desfazerCancelamentoCompra(dados: {
       updated_at: new Date().toISOString(),
     })
     .eq("id", dados.fornecimentoId)
-  if (error) return { erro: `Não foi possível desfazer o cancelamento: ${error.message}` }
+  if (error) return { erro: `Não foi possível desfazer o cancelamento: ${mensagemErro(error)}` }
 
   // Parcial que reduziu uma ordem em aberto: o valor volta para ela.
   const avisosParcial: string[] = []
@@ -1123,7 +1124,7 @@ export async function saldosComFornecedoresEm(ate: string): Promise<SaldoComForn
     .limit(1000)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os créditos e devoluções: ${error.message}`)
+    throw new Error(`Falha ao ler os créditos e devoluções: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   if (!linhas.length) return []

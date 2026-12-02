@@ -17,6 +17,7 @@ import { entraNoSino, type EventoTelegram, normalizarPreferencias, type Preferen
 import type { BotaoTelegram } from "@/lib/telegram"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * AVISO A QUEM PRECISA AGIR (onda 2, U2/U3). Um ponto só para "entrou
@@ -529,5 +530,5 @@ export async function definirPreferenciasDeAviso(
     if (e2) return { erro: e2.message }
     return { erro: "As escolhas do celular ainda não estão disponíveis — rode supabase/avisos-preferencias-opt-in.sql. E-mail e Telegram foram salvos." }
   }
-  return { erro: error.message }
+  return { erro: mensagemErro(error) }
 }

@@ -11,6 +11,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { numerarAtas, TIPOS_REUNIAO, TITULO_SOB_SIGILO, type TipoReuniao } from "@/lib/atas-constantes"
 import { ehSigiloDeliberacao, type SigiloDeliberacao } from "@/lib/deliberacoes-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Atas de reunião (`reuniao_ata`) — ancoradas no mandato. PDF no bucket
@@ -185,7 +186,7 @@ async function buscarAtas(
   const { data, error } = await q
     .order("data", { ascending: false, nullsFirst: false })
     .limit(1000)
-  if (error) throw new Error(`Falha ao listar atas: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar atas: ${mensagemErro(error)}`)
   return (data ?? []) as unknown as Record<string, unknown>[]
 }
 
@@ -343,7 +344,7 @@ export async function criarAta(
     .insert({ ...payload(dados), emp_proprietaria_id: empId })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao criar a ata: ${error.message}` }
+  if (error) return { erro: `Falha ao criar a ata: ${mensagemErro(error)}` }
   return { id: String(data.id) }
 }
 
@@ -357,7 +358,7 @@ export async function atualizarAta(
     .update(payload(dados))
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar a ata: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar a ata: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -368,7 +369,7 @@ export async function excluirAta(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir a ata: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a ata: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -383,7 +384,7 @@ export async function subirDocumentoAta(
   const { error } = await admin.storage
     .from("diretoria")
     .upload(caminho, arquivo, { contentType: "application/pdf", upsert: false })
-  if (error) return { erro: `Falha ao subir o PDF: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o PDF: ${mensagemErro(error)}` }
   return { caminho }
 }
 

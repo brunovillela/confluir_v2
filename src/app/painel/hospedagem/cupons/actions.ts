@@ -24,6 +24,7 @@ import { hojeEmSP } from "@/lib/hospedagem-garantida-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 import { CHAVE_EMITIR_CUPOM, CHAVES_EMITIR_CUPOM_ALT } from "./chaves"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const SEXOS = ["Masculino", "Feminino", "Outro"]
 
@@ -152,7 +153,7 @@ export async function criarCupom(
     cancelado: false,
     compareceu: false,
   })
-  if (error) return { erro: `Não foi possível emitir o cupom: ${error.message}` }
+  if (error) return { erro: `Não foi possível emitir o cupom: ${mensagemErro(error)}` }
 
   revalidatePath("/painel/hospedagem/cupons")
   revalidatePath("/painel/hospedagem")
@@ -194,7 +195,7 @@ export async function cancelarCupom(
     .update({ cancelado: true }, { count: "exact" })
     .eq("id", id)
     .eq("cancelado", false)
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Cupom não encontrado ou já cancelado." }
 
   // A pessoa fica sabendo (sino + e-mail pela preferência): o cupom era a

@@ -6,6 +6,7 @@ import { CODIGO_VALE_MS, FORMATO_TOKEN_AGENTE, ONLINE_ATE_MS, VERIFICACOES, type
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient, createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * AGENTE DO CONTROLE DE ACESSO (proposta do autoatendimento de visitantes).
@@ -107,7 +108,7 @@ export async function listarAgentes(): Promise<{ disponivel: boolean; agentes: A
   const { data, error } = await admin.from("acesso_agentes").select(COLUNAS).eq("emp_proprietaria_id", emp).is("revogado_em", null).order("created_at", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, agentes: [] }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   const ids = (data ?? []).map((a) => String(a.id))
   const pendentes = new Set<string>()
@@ -161,7 +162,7 @@ export async function cadastrarAgente(d: { nome: string; sedeId: string; conecto
   const { codigo, hash, expira } = await gerarCodigo(emp)
   const admin = await createAdminClient()
   const { error } = await admin.from("acesso_agentes").insert({ emp_proprietaria_id: emp, nome: nome.slice(0, 80), sede_id: d.sedeId, conector: d.conector, codigo_hash: hash, codigo_expira_em: expira, criado_por: usuarioId })
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return { codigo }
 }
 
@@ -171,7 +172,7 @@ export async function novoCodigoAgente(id: string): Promise<{ codigo?: string; e
   const { codigo, hash, expira } = await gerarCodigo(emp)
   const admin = await createAdminClient()
   const { data, error } = await admin.from("acesso_agentes").update({ codigo_hash: hash, codigo_expira_em: expira }).eq("id", id).eq("emp_proprietaria_id", emp).is("revogado_em", null).select("id")
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return data?.length ? { codigo } : { erro: "Agente não encontrado." }
 }
 
@@ -185,7 +186,7 @@ export async function solicitarVerificacao(id: string, usuarioId: string): Promi
   const { data: aberto } = await admin.from("acesso_agente_comandos").select("id").eq("agente_id", id).eq("tipo", "verificar").in("situacao", ["pendente", "entregue"]).limit(1)
   if (aberto?.length) return {}
   const { error } = await admin.from("acesso_agente_comandos").insert({ emp_proprietaria_id: emp, agente_id: id, tipo: "verificar", solicitado_por: usuarioId })
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function desligarAgente(id: string): Promise<{ erro?: string }> {
@@ -196,7 +197,7 @@ export async function desligarAgente(id: string): Promise<{ erro?: string }> {
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .is("revogado_em", null)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Rotas do agente ──────────────────────────────────────────────────────────

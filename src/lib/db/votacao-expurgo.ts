@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { OPCOES_RETER_CONTATOS_DIAS, RETER_CONTATOS_DIAS_PADRAO } from "@/lib/assembleias-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Expurgo dos contatos dos aptos depois da apuração (RIPD da votação, V4).
@@ -32,7 +33,7 @@ export async function expurgarContatosVencidos(
   limite = 20
 ): Promise<{ rodadas: ExpurgoRodada[]; erro?: string }> {
   const { data, error } = await client.rpc("votacao_expurgar_contatos", { p_limite: limite })
-  if (error) return { rodadas: [], erro: `expurgo de contatos: ${error.message}` }
+  if (error) return { rodadas: [], erro: `expurgo de contatos: ${mensagemErro(error)}` }
   const linhas = (data ?? []) as {
     rod_assembleia_id: string
     aptos_limpos: number
@@ -95,6 +96,6 @@ export async function configurarGuardaContatos(rodadaId: string, dias: number): 
     .update({ contatos_reter_dias: dias })
     .eq("id", rodadaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }

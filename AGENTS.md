@@ -27,6 +27,10 @@ O schema é versionado com a CLI do Supabase (ver `supabase/LEIA-ME.md`).
 # Texto de tela
 
 - Mensagem que o usuário vê nunca cita arquivo `.sql`, migração, "SQL Editor", Supabase, nome de tabela/coluna nem variável de ambiente. Use as mensagens de `src/lib/mensagens-sistema.ts` (`AVISO_INDISPONIVEL`, `avisoIndisponivel`, `avisoServicoNaoConfigurado`) e deixe o detalhe técnico num comentário acima ou no `console.error`.
+- Erro do banco, de rede ou de biblioteca nunca vai cru para a tela:
+  - Na tela, use `mensagemErro(error)` de `src/lib/erro-amigavel.ts`, nunca `error.message`. Ela traduz os códigos conhecidos, mantém as nossas mensagens em português (raise exception das funções do banco e `throw new Error("…")`) e manda o resto para o log.
+  - Para lógica que reconhece o texto do erro (por exemplo, `/already registered/`), use `textoDoErro(error)`.
+  - O teste `tests/unidade/erro-amigavel.spec.ts` acusa `error.message` cru em retorno `{ erro }`.
 
 # Dados pessoais e fornecedores
 

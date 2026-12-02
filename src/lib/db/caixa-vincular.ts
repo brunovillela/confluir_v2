@@ -6,6 +6,7 @@ import { travaDoMesFechado } from "@/lib/db/meses-fechados"
 import { registrarEvento } from "@/lib/db/ordens-ciclo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * "Vincular ordem de pagamento" em Meu caixa (08/10/2026) — substitui o
@@ -217,7 +218,7 @@ export async function vincularOrdemAoCaixa(
     ordem_pagamento_id: ordemId,
     emp_proprietaria_id: emp,
   })
-  if (erroMov) return { erro: `Não foi possível lançar no caixa: ${erroMov.message}` }
+  if (erroMov) return { erro: `Não foi possível lançar no caixa: ${mensagemErro(erroMov)}` }
 
   const pagarAgora = situacao !== "Paga"
   const { error: erroOrdem } = await admin
@@ -239,7 +240,7 @@ export async function vincularOrdemAoCaixa(
       .eq("ordem_pagamento_id", ordemId)
       .eq("conta_id", conta.id)
       .eq("situacao", "confirmada")
-    return { erro: `Não foi possível atualizar a ordem: ${erroOrdem.message}` }
+    return { erro: `Não foi possível atualizar a ordem: ${mensagemErro(erroOrdem)}` }
   }
 
   await registrarEvento(

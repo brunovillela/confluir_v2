@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import type { LeituraKm } from "@/lib/veiculos-custo"
 import { usoDaFranquia, type UsoFranquia } from "@/lib/veiculos-franquia"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Franquia de km dos carros de locação (29/11/2026): a franquia mensal do
@@ -143,7 +144,7 @@ export async function definirFranquia(
       .from("veiculo_contrato_aluguel_vinculo")
       .update({ km_mensal_franquia: km })
       .in("id", abertos.map((v) => String(v.id)))
-    return error ? { erro: `Não foi possível salvar: ${error.message}` } : {}
+    return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
   }
   const { error } = await admin.from("veiculo_contrato_aluguel_vinculo").insert({
     veiculo_id: veiculoId,
@@ -153,5 +154,5 @@ export async function definirFranquia(
     km_mensal_franquia: km,
     emp_proprietaria_id: emp,
   })
-  return error ? { erro: `Não foi possível salvar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
 }

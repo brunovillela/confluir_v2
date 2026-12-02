@@ -16,6 +16,7 @@ import {
 import { regrasFiliacao } from "@/lib/db/organizacao"
 import { carimbosAoCriar, FILIACAO_CONDICOES, formaRecebimento } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATA = /^\d{4}-\d{2}-\d{2}$/
@@ -119,7 +120,7 @@ export async function registrarFiliacao(
     ;({ data: criada, error } = await inserir(resto))
   }
   if (error || !criada) {
-    return { erro: `Não foi possível registrar: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   }
 
   // Sem matrícula informada, recebe a próxima livre (a numeração é da entidade).
@@ -140,7 +141,7 @@ export async function registrarFiliacao(
     })
     if (erroVinculo) {
       return {
-        erro: `Cadastro criado, mas o vínculo falhou: ${erroVinculo.message}. Adicione o vínculo pelo perfil.`,
+        erro: `Cadastro criado, mas o vínculo falhou: ${mensagemErro(erroVinculo)}. Adicione o vínculo pelo perfil.`,
       }
     }
   }

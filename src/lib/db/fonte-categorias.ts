@@ -10,6 +10,7 @@ import {
 } from "@/lib/saude-cadastros"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Categorias de fonte pagadora criadas pela entidade (supabase/fonte-categorias.sql).
@@ -77,7 +78,7 @@ function erroDeGravacao(error: { message: string; code?: string }): string {
   // SQL: supabase/fonte-categorias.sql.
   if (esquemaAusente(error)) return "As categorias de fonte ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
   if (error.code === "23505") return "Já existe uma categoria com esse nome."
-  return `Falha ao salvar a categoria: ${error.message}`
+  return `Falha ao salvar a categoria: ${mensagemErro(error)}`
 }
 
 function nomeValido(nome: string): string | null {
@@ -127,7 +128,7 @@ export async function atualizarCategoriaFonte(
     .from("empresa")
     .update({ fundo_pensao: base === "fundo_pensao" })
     .eq("fonte_categoria_id", id)
-  if (erroFontes) return { erro: `Categoria salva, mas as fontes não foram acertadas: ${erroFontes.message}` }
+  if (erroFontes) return { erro: `Categoria salva, mas as fontes não foram acertadas: ${mensagemErro(erroFontes)}` }
   invalidarCacheFontes()
   return {}
 }

@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { prazoEfetivo, regrasDoTenant, rodarRetencao, type ResultadoRegra } from "@/lib/lgpd/retencao-motor"
 import { REGRAS_RETENCAO, VALIDADE_SIMULACAO_DIAS, definicaoRegra, type DefinicaoRegra } from "@/lib/lgpd/retencao-regras"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Tela Institucional › LGPD: regras do motor de retenção, o resultado da
@@ -78,7 +79,7 @@ export async function carregarRetencao(): Promise<
   try {
     gravadas = await regrasDoTenant({ client, tenantId })
   } catch (e) {
-    return { disponivel: false, erro: (e as Error).message }
+    return { disponivel: false, erro: mensagemErro(e) }
   }
   const [execRes, ativRes, bloqRes] = await Promise.all([
     client
@@ -201,7 +202,7 @@ export async function salvarRegra(
     })
     .eq("emp_proprietaria_id", tenantId)
     .eq("id", regraId)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function criarBloqueio(
@@ -223,7 +224,7 @@ export async function criarBloqueio(
     processo: dados.processo?.trim() || null,
     criado_por: usuarioId,
   })
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function encerrarBloqueio(id: string, usuarioId: string): Promise<{ erro?: string }> {
@@ -234,5 +235,5 @@ export async function encerrarBloqueio(id: string, usuarioId: string): Promise<{
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("id", id)
     .is("encerrado_em", null)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }

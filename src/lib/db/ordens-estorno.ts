@@ -14,6 +14,7 @@ import { procedenciaDaOrdem } from "@/lib/db/ordens-procedencia"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Estorno de pagamento (supabase/ordens-estorno.sql).
@@ -62,7 +63,7 @@ export async function salvarPrazoEstorno(dias: number): Promise<{ erro?: string 
   if (error) {
     // Falta aplicar supabase/ordens-estorno.sql.
     if (esquemaAusente(error)) return { erro: "O estorno de pagamentos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -207,7 +208,7 @@ export async function registrarEstorno(
       return { erro: "O estorno de pagamentos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
     if (erroEstorno?.code === "23505") return { erro: "Esta ordem já tem um estorno pendente." }
-    return { erro: `Não foi possível registrar o estorno: ${erroEstorno?.message}` }
+    return { erro: `Não foi possível registrar o estorno: ${mensagemErro(erroEstorno)}` }
   }
   const estornoId = String(estorno.id)
 
@@ -234,7 +235,7 @@ export async function registrarEstorno(
     await admin.from("ordens_pagamento_estornos").delete().eq("id", estornoId)
     return {
       erro: erroOrdem
-        ? `Não foi possível regredir a ordem: ${erroOrdem.message}`
+        ? `Não foi possível regredir a ordem: ${mensagemErro(erroOrdem)}`
         : "A ordem mudou de situação enquanto o estorno era registrado.",
     }
   }
@@ -524,7 +525,7 @@ export async function corrigirEstorno(
     .eq("id", ordemId)
     .eq("situacao", SITUACAO_AGUARDANDO)
     .select("*")
-  if (error) return { erro: `Não foi possível corrigir a ordem: ${error.message}` }
+  if (error) return { erro: `Não foi possível corrigir a ordem: ${mensagemErro(error)}` }
   const nova = (atualizou ?? [])[0] as Record<string, unknown> | undefined
   if (!nova) return { erro: "A ordem mudou de situação — recarregue a página." }
 

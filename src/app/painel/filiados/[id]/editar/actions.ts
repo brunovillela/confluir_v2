@@ -14,6 +14,7 @@ import { corrigirIdentidade } from "@/lib/db/filiacao-identidade"
 import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { DATA_AO_ENTRAR, FILIACAO_CONDICOES, type FiliacaoCondicao, formaRecebimento, processoDaCondicao } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /** Campos do cadastro editáveis pela tela. CPF e matrícula ficam de fora — são identidade. */
 const CAMPOS_TEXTO = [
@@ -131,7 +132,7 @@ export async function atualizarCadastroFiliado(
   }
 
   if (error) {
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   if (count === 0) {
     return { erro: "Registro não encontrado." }

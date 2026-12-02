@@ -9,6 +9,7 @@ import { createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { subdominioReservado } from "@/lib/tenant-host"
 import { origemDoTenant } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Camada de PLATAFORMA: gestão dos tenants (organizações) e do admin de cada
@@ -54,7 +55,7 @@ export async function listarTenants(): Promise<TenantLinha[]> {
     .from("tenants")
     .select("id, empresa_id, slug, status, plano, created_at")
     .order("created_at", { ascending: true })
-  if (error) throw new Error(`Falha ao listar tenants: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar tenants: ${mensagemErro(error)}`)
 
   const linhas = (data ?? []) as Record<string, unknown>[]
   const nomes = await nomesDeEmpresas(linhas.map((t) => t.empresa_id as string))

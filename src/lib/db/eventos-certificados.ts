@@ -7,6 +7,7 @@ import { listarDias, type Evento } from "@/lib/db/eventos"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Certificado de participação dos eventos (29/11/2026), no molde do dos
@@ -183,7 +184,7 @@ async function inserir(
       }))
     )
     .select("id")
-  if (error) throw new Error(error.code === "23505" ? "Outra pessoa emitiu certificados agora. Recarregue a página." : error.message)
+  if (error) throw new Error(error.code === "23505" ? "Outra pessoa emitiu certificados agora. Recarregue a página." : mensagemErro(error))
   return data?.length ?? 0
 }
 
@@ -205,7 +206,7 @@ export async function emitirCertificadosDoEvento(
     }
     return { emitidos }
   } catch (e) {
-    return { erro: (e as Error).message, emitidos: 0 }
+    return { erro: mensagemErro(e), emitidos: 0 }
   }
 }
 
@@ -223,7 +224,7 @@ export async function revogarCertificadoDoEvento(
     .eq("evento_id", eventoId)
     .eq("id", certificadoId)
     .is("revogado_em", null)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /**

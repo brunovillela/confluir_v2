@@ -4,6 +4,7 @@ import { hojeEmBrasilia } from "@/lib/assembleias-constantes"
 import { esquemaAusente } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Isenção de registro de ponto: o funcionário não registra ponto no período
@@ -41,7 +42,7 @@ export async function listarIsencoesPonto(funcionarioId?: string): Promise<Isenc
   const { data, error } = await q
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler as isenções de ponto: ${error.message}`)
+    throw new Error(`Falha ao ler as isenções de ponto: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   const ids = [

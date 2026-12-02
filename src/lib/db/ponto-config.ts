@@ -5,6 +5,7 @@ import { FAIXAS_PADRAO, faixasDe, type FaixasHE } from "@/lib/faixas-he"
 import { REGRAS_PADRAO, type RegrasApuracao } from "@/lib/ponto-apuracao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /** Percentuais das faixas de hora extra da entidade (padrão 50% e 100%). */
 export async function percentuaisHoraExtra(): Promise<{ faixa1: number; faixa2: number }> {
@@ -16,7 +17,7 @@ export async function percentuaisHoraExtra(): Promise<{ faixa1: number; faixa2: 
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return FAIXAS_PADRAO
-    throw new Error(`Falha ao ler as faixas de hora extra: ${error.message}`)
+    throw new Error(`Falha ao ler as faixas de hora extra: ${mensagemErro(error)}`)
   }
   return {
     faixa1: data?.he_faixa1_percentual != null ? Number(data.he_faixa1_percentual) : FAIXAS_PADRAO.faixa1,
@@ -39,7 +40,7 @@ export async function salvarPercentuaisHoraExtra(faixa1: number, faixa2: number)
       { emp_proprietaria_id: await tenantAtual(), he_faixa1_percentual: faixa1, he_faixa2_percentual: faixa2 },
       { onConflict: "emp_proprietaria_id" }
     )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -84,6 +85,6 @@ export async function salvarRegrasApuracaoPonto(r: RegrasApuracao): Promise<{ er
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }

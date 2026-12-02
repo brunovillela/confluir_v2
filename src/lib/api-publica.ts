@@ -6,6 +6,7 @@ import { escopoApiValido, type EscopoApi } from "@/lib/api-publica-catalogo"
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient, createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * API DE LEITURA (onda 5, A9): autenticação por chave. O token tem o formato
@@ -211,7 +212,7 @@ export async function criarChaveApi(nome: string, usuarioId: string, escoposPedi
   const token = `cf_${prefixo}_${segredo}`
   const admin = await createAdminClient()
   const { error } = await admin.from("api_chaves").insert({ emp_proprietaria_id: await tenantAtual(), nome: n.slice(0, 60), prefixo, hash: hashToken(token), escopos, criada_por: usuarioId })
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return { token }
 }
 
@@ -221,14 +222,14 @@ export async function atualizarEscoposChaveApi(id: string, escoposPedidos: strin
   if (!Array.isArray(escopos)) return { erro: escopos.erro }
   const admin = await createAdminClient()
   const { data, error } = await admin.from("api_chaves").update({ escopos }).eq("id", id).eq("emp_proprietaria_id", await tenantAtual()).is("revogada_em", null).select("id")
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return data?.length ? {} : { erro: "Chave não encontrada ou já revogada." }
 }
 
 export async function revogarChaveApi(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("api_chaves").update({ revogada_em: new Date().toISOString() }).eq("id", id).eq("emp_proprietaria_id", await tenantAtual()).is("revogada_em", null)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Log de requisições (auditoria) ───────────────────────────────────────────
@@ -264,7 +265,7 @@ export async function listarRequisicoesApi(
   const { data, count, error } = await q.range(de, de + porPagina - 1)
   if (error) {
     if (esquemaAusente(error)) return { linhas: [], total: 0, disponivel: false }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   return {
     disponivel: true,

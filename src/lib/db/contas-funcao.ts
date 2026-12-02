@@ -8,6 +8,7 @@ import {
 } from "@/lib/contas-funcao-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Contas de função — a conta é do POSTO (recepcao@…), não de uma pessoa. Quem
@@ -86,7 +87,7 @@ export async function listarOcupacoes(
     .order("inicio", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, ocupacoes: [] }
-    throw new Error(`Falha ao listar quem ocupa o posto: ${error.message}`)
+    throw new Error(`Falha ao listar quem ocupa o posto: ${mensagemErro(error)}`)
   }
   const linhas = (data ?? []) as Record<string, unknown>[]
   const nomes = await nomesDosUsuarios(
@@ -204,7 +205,7 @@ export async function criarContaFuncao(dados: {
     .limit(1)
     .maybeSingle()
   if (erroBusca) {
-    return { erro: esquemaAusente(erroBusca) ? AVISO_SQL_CONTAS : erroBusca.message }
+    return { erro: esquemaAusente(erroBusca) ? AVISO_SQL_CONTAS : mensagemErro(erroBusca) }
   }
   if (existente) {
     if (existente.conta_funcao === true) return { usuarioId: String(existente.id) }
@@ -222,7 +223,7 @@ export async function criarContaFuncao(dados: {
     return {
       erro: error && esquemaAusente(error)
         ? AVISO_SQL_CONTAS
-        : `Não foi possível criar a conta: ${error?.message ?? "erro"}`,
+        : `Não foi possível criar a conta: ${mensagemErro(error)}`,
     }
   }
   return { usuarioId: String(data.id) }
@@ -266,7 +267,7 @@ export async function registrarOcupacao(
     .select("id, nome_completo, conta_funcao, deletado")
     .eq("emp_proprietaria_id", emp)
     .in("id", [dados.contaId, dados.pessoaId])
-  if (erroGente) return { erro: esquemaAusente(erroGente) ? AVISO_SQL_CONTAS : erroGente.message }
+  if (erroGente) return { erro: esquemaAusente(erroGente) ? AVISO_SQL_CONTAS : mensagemErro(erroGente) }
   const conta = gente?.find((u) => u.id === dados.contaId)
   const pessoa = gente?.find((u) => u.id === dados.pessoaId)
   if (!conta || conta.conta_funcao !== true) return { erro: "Conta de função não encontrada." }
@@ -297,7 +298,7 @@ export async function registrarOcupacao(
       .update({ fim: vespera, updated_at: new Date().toISOString() })
       .eq("id", encerrar.id)
       .eq("emp_proprietaria_id", emp)
-    if (error) return { erro: `Não foi possível encerrar o titular anterior: ${error.message}` }
+    if (error) return { erro: `Não foi possível encerrar o titular anterior: ${mensagemErro(error)}` }
     encerrado = ` O período de ${encerrar.pessoaNome ?? "quem estava"} foi encerrado em ${dataBR(vespera)}.`
   }
 
@@ -311,7 +312,7 @@ export async function registrarOcupacao(
     observacao: dados.observacao?.trim() || null,
     registrado_por_id: registradoPorId,
   })
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   return { ok: `${texto(pessoa.nome_completo) ?? "Pessoa"} registrada no posto.${encerrado}` }
 }
 
@@ -335,7 +336,7 @@ export async function encerrarOcupacao(
     .update({ fim, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível encerrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível encerrar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -346,7 +347,7 @@ export async function excluirOcupacao(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }
 

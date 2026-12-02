@@ -23,6 +23,7 @@ import { registrarEstorno } from "@/lib/db/ordens-estorno"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { parseValorBR } from "@/lib/valores"
 import { registrarPagamentoDaOrdem } from "@/lib/db/ordens-pagamento"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 function revalidarOrdem(id: string) {
   revalidatePath(`/painel/financeiro/ordens/${id}`)
@@ -114,7 +115,7 @@ export async function removerPagamento(
         ordem.autorizacao_esta_autorizado === true ? "A pagar" : "Em autorização",
     })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível remover o pagamento: ${error.message}` }
+  if (error) return { erro: `Não foi possível remover o pagamento: ${mensagemErro(error)}` }
 
   // Débito feito no PAGAMENTO (parcela com caixa) volta para o caixa. O da
   // compra direta é do lançamento da compra e fica — só o cancelamento o desfaz.
@@ -228,7 +229,7 @@ export async function registrarEstornoAction(
     const { error } = await admin.storage
       .from("comprovantes")
       .upload(caminho, arquivo, { contentType: arquivo.type })
-    if (error) return { erro: `Falha ao subir o comunicado: ${error.message}` }
+    if (error) return { erro: `Falha ao subir o comunicado: ${mensagemErro(error)}` }
     arquivoComunicado = caminho
   }
 
@@ -306,7 +307,7 @@ export async function salvarDocumentosOrdemAction(
   }
 
   const { error } = await admin.from("ordens_pagamento").update(mudancas).eq("id", id)
-  if (error) return { erro: `Não foi possível salvar os documentos: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar os documentos: ${mensagemErro(error)}` }
 
   const partes = [
     temNota ? `nota fiscal ${ordem.arquivo_nota_fiscal ? "substituída" : "anexada"}` : null,

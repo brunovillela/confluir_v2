@@ -6,6 +6,7 @@ import { avisar, usuariosComPermissao } from "@/lib/db/avisos"
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * SEGUIDORES (Onda 4, 23/11/2026): quem segue uma tarefa ou uma demanda
@@ -38,7 +39,7 @@ export async function estadoDeSeguir(usuarioId: string, alvo: Alvo): Promise<{ s
     .limit(500)
   if (error) {
     if (esquemaAusente(error)) return { seguindo: false, total: 0 }
-    throw new Error(`Falha ao ler os seguidores: ${error.message}`)
+    throw new Error(`Falha ao ler os seguidores: ${mensagemErro(error)}`)
   }
   const ids = (data ?? []).map((l) => String(l.usuario_id))
   return { seguindo: ids.includes(usuarioId), total: ids.length }
@@ -54,7 +55,7 @@ export async function seguir(usuarioId: string, alvo: Alvo, origem: "manual" | "
     [col]: id,
     origem,
   })
-  if (error && error.code !== "23505") return { erro: `Não foi possível seguir: ${error.message}` }
+  if (error && error.code !== "23505") return { erro: `Não foi possível seguir: ${mensagemErro(error)}` }
   // Já seguia por escolha e agora foi mencionado: a menção vale (abre a conversa).
   if (error && origem === "mencao") {
     await admin.from(TABELA).update({ origem }).eq("usuario_id", usuarioId).eq(col, id)
@@ -71,7 +72,7 @@ export async function deixarDeSeguir(usuarioId: string, alvo: Alvo): Promise<{ e
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("usuario_id", usuarioId)
     .eq(col, id)
-  if (error) return { erro: `Não foi possível deixar de seguir: ${error.message}` }
+  if (error) return { erro: `Não foi possível deixar de seguir: ${mensagemErro(error)}` }
   return {}
 }
 

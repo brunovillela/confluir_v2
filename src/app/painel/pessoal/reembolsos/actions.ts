@@ -16,6 +16,7 @@ import {
 } from "@/lib/db/reembolsos"
 import { voltarNaLista } from "@/lib/lista-estado-servidor"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 async function exigirAcesso() {
   // Sem chave dedicada no Bubble para reembolsos de ACT — só a gestão.
@@ -125,10 +126,10 @@ export async function criarTipoReembolso(
   })
   if (error) {
     return {
-      erro: /relation|schema|does not exist/i.test(error.message)
+      erro: /relation|schema|does not exist/i.test(textoDoErro(error))
         ? // Falta aplicar supabase/reembolsos-act.sql.
           "Os reembolsos do ACT ainda não estão ativados nesta instalação. Avise o suporte do Confluir."
-        : `Não foi possível criar: ${error.message}`,
+        : `Não foi possível criar: ${mensagemErro(error)}`,
     }
   }
 
@@ -156,7 +157,7 @@ export async function atualizarTipoReembolso(
       { count: "exact" }
     )
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Tipo não encontrado." }
 
   revalidar()
@@ -185,7 +186,7 @@ export async function excluirTipoReembolso(
     .from("pessoal_reembolsos_act_tipos")
     .delete({ count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Tipo não encontrado." }
 
   revalidar()

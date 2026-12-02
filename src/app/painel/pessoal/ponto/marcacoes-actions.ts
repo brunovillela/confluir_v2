@@ -9,6 +9,7 @@ import { avisar, depoisDaResposta } from "@/lib/db/avisos"
 import { aplicarAjuste, conferirDia, conferirUsoSemDia, desfazerAjustes, lerBatidas, mesmoDia, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ajuste das marcações do espelho (16/11/2026): corrigir um dia lido pela IA,
@@ -124,7 +125,7 @@ export async function salvarDiaMarcacaoAction(_prev: EstadoForm, formData: FormD
     }
   )
   const { error } = await admin.from("pessoal_registro_ponto").update({ marcacoes: novo }).eq("id", registroId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   revalidar(String(reg.funcionario_id), registroId, String(reg.remessa_id))
   avisarFuncionario(reg)
   const dia = data.split("-").reverse().slice(0, 2).join("/")
@@ -150,7 +151,7 @@ export async function desfazerAjusteDiaAction(_prev: EstadoForm, formData: FormD
   })
   if (novo === atual) return { erro: "Esse dia não foi ajustado." }
   const { error } = await admin.from("pessoal_registro_ponto").update({ marcacoes: novo }).eq("id", registroId)
-  if (error) return { erro: `Não foi possível desfazer: ${error.message}` }
+  if (error) return { erro: `Não foi possível desfazer: ${mensagemErro(error)}` }
   revalidar(String(reg.funcionario_id), registroId, String(reg.remessa_id))
   const ultimo = novo.ajustes?.at(-1)
   if (ultimo && !mesmoDia(ultimo.antes, ultimo.depois)) avisarFuncionario(reg)
@@ -178,7 +179,7 @@ async function conferir(registroId: string, data: string, sessao: Sessao, motivo
   const novo = semDia ? conferirUsoSemDia(atual, data) : conferirDia(atual, data, { ...quemE(sessao), motivo: motivo.slice(0, 300) || null, em: new Date().toISOString() })
   if (novo === atual) return { ok: "Esse dia já estava conferido." }
   const { error } = await admin.from("pessoal_registro_ponto").update({ marcacoes: novo }).eq("id", registroId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   revalidar(String(reg.funcionario_id), registroId, String(reg.remessa_id))
   return { ok: `${data.split("-").reverse().slice(0, 2).join("/")} conferido como está.` }
 }

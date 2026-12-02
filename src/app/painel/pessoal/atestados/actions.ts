@@ -18,6 +18,7 @@ import {
 } from "@/lib/db/pessoal-saude"
 import { voltarNaLista } from "@/lib/lista-estado-servidor"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 async function exigirAcesso() {
   // Sem chave dedicada no Bubble para atestados/ausências — só a gestão.
@@ -55,7 +56,7 @@ async function subirArquivo(
   const { error } = await admin.storage
     .from("pessoal")
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (error) return { erro: `Falha ao subir o arquivo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
   return { caminho }
 }
 

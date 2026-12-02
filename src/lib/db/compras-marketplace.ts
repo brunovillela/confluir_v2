@@ -11,6 +11,7 @@ import { botaoEmail, escaparHtml, paragrafo, textoSuave } from "@/lib/email-layo
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * COMPRAS EM MARKETPLACE (16/10/2026 — supabase/compras-marketplace.sql).
@@ -75,7 +76,7 @@ export async function listarNotasAReceber(
     .limit(1000)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, itens: [] }
-    throw new Error(`Falha ao listar as notas a receber: ${error.message}`)
+    throw new Error(`Falha ao listar as notas a receber: ${mensagemErro(error)}`)
   }
   const forns = (data ?? []) as Linha[]
   if (!forns.length) return { disponivel: true, itens: [] }
@@ -181,7 +182,7 @@ export async function receberNotaMarketplace(dados: {
       updated_at: new Date().toISOString(),
     })
     .eq("id", dados.fornecimentoId)
-  if (error) return { erro: `Não foi possível salvar a nota: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar a nota: ${mensagemErro(error)}` }
 
   // Aquisição direta guarda a mesma nota como comprovante do processo.
   await admin
@@ -226,7 +227,7 @@ export async function vincularVendedor(dados: {
     .from("compras_fornecimentos")
     .update({ vendedor_id: dados.vendedorId, updated_at: new Date().toISOString() })
     .eq("id", dados.fornecimentoId)
-  if (error) return { erro: `Não foi possível salvar o vendedor: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar o vendedor: ${mensagemErro(error)}` }
   const [marketplace, vendedor] = await Promise.all([nomeDe(t(f.fornecedor_id)), nomeDe(dados.vendedorId)])
   const ordens = await ordensDoFornecimento(dados.processoId, dados.fornecimentoId, t(f.ordem_pagamento_id))
   if (ordens.length) {
@@ -341,7 +342,7 @@ export async function avisarNotasAReceber(
     .lte("data_compra", limite)
     .limit(500)
   if (error) {
-    if (!esquemaAusente(error)) erros.push(error.message)
+    if (!esquemaAusente(error)) erros.push(mensagemErro(error))
     return { avisados: 0, erros }
   }
   const forns = (data ?? []) as Linha[]
@@ -403,7 +404,7 @@ export async function avisarNotasAReceber(
       await client.from("compras_fornecimentos").update({ nota_aviso_em: new Date().toISOString() }).eq("id", String(f.id))
       avisados++
     } catch (e) {
-      erros.push(`${String(f.id)}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${String(f.id)}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { avisados, erros }

@@ -35,6 +35,7 @@ import {
   votarNaEstacaoAction,
   votarPeloLinkAction,
 } from "./ao-vivo-actions"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 type Resp = { erro?: string; ok?: string }
 
@@ -82,7 +83,7 @@ function useEstado(url: string, intervalo: number) {
       setEstado(j)
       setErro(null)
     } catch (e) {
-      if (ativo.current) setErro((e as Error).message || "Sem conexão. Tentando de novo…")
+      if (ativo.current) setErro(mensagemErro(e) || "Sem conexão. Tentando de novo…")
     }
   }, [url])
   useEffect(() => {

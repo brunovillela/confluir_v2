@@ -8,6 +8,7 @@ import { invalidarCacheRemessa, registrarFormaNoCadastro } from "@/lib/db/receit
 import { type FormaRecebimento, formaRecebimento } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cadastro em massa dos "Não encontrados no cadastro" de uma fonte na
@@ -69,7 +70,7 @@ export async function cadastrarNaoEncontrados(
       .eq("fonte_pg_id", fonteId)
       .eq("emp_proprietaria_id", emp)
       .is("filiado_id", null)
-    if (error) return { erro: `Falha ao ler os lançamentos: ${error.message}` }
+    if (error) return { erro: `Falha ao ler os lançamentos: ${mensagemErro(error)}` }
     for (const l of data ?? []) lancamentos.set(String(l.id), l as Lancamento)
   }
 
@@ -121,7 +122,7 @@ export async function cadastrarNaoEncontrados(
       .update({ filiado_id: filiadoId })
       .in("id", p.lancamentos.map((l) => l.id))
       .is("filiado_id", null)
-    if (erroLiga) erros.push({ nome: p.nome, motivo: `Cadastrado, mas o pagamento não foi ligado: ${erroLiga.message}` })
+    if (erroLiga) erros.push({ nome: p.nome, motivo: `Cadastrado, mas o pagamento não foi ligado: ${mensagemErro(erroLiga)}` })
 
     for (const l of p.lancamentos) {
       const forma = formaRecebimento(l.forma_recebimento ?? "")

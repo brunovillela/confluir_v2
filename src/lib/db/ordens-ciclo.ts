@@ -8,6 +8,7 @@ import { vencimentoComAnoSuspeito } from "@/lib/ordens-vencimento"
 import { TIPO_ORDEM_RPA } from "@/lib/rpa-calculo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ciclo de vida da ordem de pagamento (supabase/ordens-auditoria.sql):
@@ -293,7 +294,7 @@ export async function salvarConfigFinanceiro(
       // Falta aplicar supabase/ordens-auditoria.sql.
       return { erro: "A configuração da auditoria das ordens ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -350,7 +351,7 @@ export async function avaliarOrdem(
     .eq("id", ordemId)
     .eq("situacao", SITUACAO_EM_AUTORIZACAO)
     .select("id")
-  if (error) return { erro: `Não foi possível salvar a avaliação: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar a avaliação: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "A ordem já foi avaliada por outra pessoa." }
   }
@@ -502,7 +503,7 @@ export async function reenviarParaAutorizacao(
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", SITUACAO_AGUARDANDO)
     .select("id")
-  if (error) return { erro: `Não foi possível reenviar: ${error.message}` }
+  if (error) return { erro: `Não foi possível reenviar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "A ordem não está aguardando informações." }
   }
@@ -555,7 +556,7 @@ export async function cancelarOrdem(
       // Falta aplicar supabase/ordens-auditoria.sql.
       return { erro: "O cancelamento de ordens ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível cancelar: ${error.message}` }
+    return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   }
   let caixaEstornado = false
   if (ordem.caixa_conta_id) {
@@ -761,7 +762,7 @@ export async function corrigirOrdem(
         : {}),
     })
     .eq("id", ordemId)
-  if (error) return { erro: `Não foi possível corrigir: ${error.message}` }
+  if (error) return { erro: `Não foi possível corrigir: ${mensagemErro(error)}` }
   const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
   const sobreAutorizacao = mantida
     ? ` Autorização mantida: ${brl(nova.valor as number)} não passa dos ${brl(aprovado as number)} aprovados.`
@@ -896,7 +897,7 @@ export async function alterarSituacaoOrdem(
     .eq("id", ordemId)
     .eq("situacao", atual)
     .select("id")
-  if (error) return { erro: `Não foi possível trocar a situação: ${error.message}` }
+  if (error) return { erro: `Não foi possível trocar a situação: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "A ordem mudou de situação enquanto você editava — recarregue a página." }
   }

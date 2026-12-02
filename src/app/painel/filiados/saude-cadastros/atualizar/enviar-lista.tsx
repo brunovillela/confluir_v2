@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { SelectNativo } from "@/components/ui/select-nativo"
 
 import { iniciarLeituraAction, prepararEnvioListaAction } from "./actions"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const MAX_ARQUIVO = 25 * 1024 * 1024
 const MAX_VISAO = 20 * 1024 * 1024
@@ -62,7 +63,7 @@ export function EnviarLista({ fontes }: { fontes: { id: string; nome: string }[]
         .storage.from("listas-trabalhadores")
         .uploadToSignedUrl(envio.caminho, envio.token, arquivo, { contentType: tipoDoArquivo(arquivo) })
       if (error) {
-        setErro(`Falha ao enviar o arquivo: ${error.message}`)
+        setErro(`Falha ao enviar o arquivo: ${mensagemErro(error)}`)
         return
       }
       setEtapa("iniciando")

@@ -15,6 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 /**
  * CÓDIGO DE ACESSO PELO CANAL DO APP.
@@ -184,7 +185,7 @@ function contaJaExiste(erro: { code?: string; status?: number; message?: string 
   return (
     erro.code === "email_exists" ||
     erro.status === 422 ||
-    /already (been )?registered|already exists/i.test(erro.message ?? "")
+    /already (been )?registered|already exists/i.test(textoDoErro(erro))
   )
 }
 
@@ -217,7 +218,7 @@ export async function enviarLinkRedefinicao(
     email: email.trim().toLowerCase(),
   })
   if (error || !data?.properties) {
-    return { enviado: false, motivo: error?.message ?? "conta não encontrada" }
+    return { enviado: false, motivo: mensagemErro(error) }
   }
   const link = linkCriarSenha(origem, data.properties)
   if (!link) return { enviado: false, motivo: "link não gerado" }

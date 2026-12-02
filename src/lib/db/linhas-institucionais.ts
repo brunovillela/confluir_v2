@@ -4,6 +4,7 @@ import { pessoasParaDepartamento } from "@/lib/db/departamentos"
 import { listarMandatos } from "@/lib/db/diretoria"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Linhas institucionais — os celulares da entidade: número, operadora, chip
@@ -44,7 +45,7 @@ export async function listarLinhasInstitucionais(busca?: string): Promise<LinhaI
     .eq("emp_proprietaria_id", await tenantAtual())
     .order("numero", { ascending: true })
     .limit(1000)
-  if (error) throw new Error(`Falha ao listar as linhas institucionais: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar as linhas institucionais: ${mensagemErro(error)}`)
 
   const linhas = (data ?? []) as Record<string, unknown>[]
   const usuarioIds = [...new Set(linhas.map((l) => texto(l.usuario_id)).filter(Boolean))] as string[]
@@ -253,7 +254,7 @@ export async function criarLinhaInstitucional(dados: DadosLinha): Promise<{ erro
   const { error } = await admin
     .from("linhas_institucionais")
     .insert({ ...r.registro, emp_proprietaria_id: empId })
-  if (error) return { erro: `Falha ao cadastrar a linha: ${error.message}` }
+  if (error) return { erro: `Falha ao cadastrar a linha: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -270,7 +271,7 @@ export async function atualizarLinhaInstitucional(
     .update({ ...r.registro, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao salvar a linha: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar a linha: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -281,6 +282,6 @@ export async function excluirLinhaInstitucional(id: string): Promise<{ erro?: st
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir a linha: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a linha: ${mensagemErro(error)}` }
   return {}
 }

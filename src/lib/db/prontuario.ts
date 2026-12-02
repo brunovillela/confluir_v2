@@ -3,6 +3,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 import { estatisticasFontes } from "@/lib/db/fontes"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Prontuário do filiado — "log de vida" no sindicato (atendimentos,
@@ -78,7 +79,7 @@ export async function listarProntuario(
     if (tabelaAusente(error)) {
       return { disponivel: false, total: 0, apontamentos: [] }
     }
-    throw new Error(`Falha ao carregar o prontuário: ${error.message}`)
+    throw new Error(`Falha ao carregar o prontuário: ${mensagemErro(error)}`)
   }
 
   const autores = await nomesDeUsuarios([
@@ -175,7 +176,7 @@ export async function listarTodosProntuarios(): Promise<{
       if (tabelaAusente(error)) {
         return { disponivel: false, apontamentos: [], tipos: [] }
       }
-      throw new Error(`Falha ao carregar os prontuários: ${error.message}`)
+      throw new Error(`Falha ao carregar os prontuários: ${mensagemErro(error)}`)
     }
     brutos.push(...(data ?? []))
     if (!data || data.length < LOTE) break

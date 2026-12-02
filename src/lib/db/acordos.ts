@@ -16,6 +16,7 @@ import {
   type TemaClausula,
   type TipoAcordo,
 } from "@/lib/acordos-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Acordos Coletivos (ACT/CCT) — área de Representação Sindical. Registro dos
@@ -116,7 +117,7 @@ export async function listarAcordos(
   const { data, error } = await q
     .order("vigencia_fim", { ascending: false, nullsFirst: false })
     .limit(1000)
-  if (error) throw new Error(`Falha ao listar acordos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar acordos: ${mensagemErro(error)}`)
 
   const linhas = data ?? []
   const fontes = await fontesPorAcordo(
@@ -445,7 +446,7 @@ export async function criarAcordo(
     .insert({ ...payload(dados), emp_proprietaria_id: empId })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao criar o acordo: ${error.message}` }
+  if (error) return { erro: `Falha ao criar o acordo: ${mensagemErro(error)}` }
   await gravarFontes(admin, empId, String(data.id), dados.fonteIds)
   return { id: String(data.id) }
 }
@@ -461,7 +462,7 @@ export async function atualizarAcordo(
     .update(payload(dados))
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao salvar o acordo: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar o acordo: ${mensagemErro(error)}` }
   await gravarFontes(admin, empId, id, dados.fonteIds)
   return {}
 }
@@ -475,7 +476,7 @@ export async function subirDocumentoAcordo(
   const { error } = await admin.storage
     .from("acordos")
     .upload(caminho, arquivo, { contentType: "application/pdf", upsert: false })
-  if (error) return { erro: `Falha ao subir o documento: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o documento: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -518,7 +519,7 @@ export async function adicionarClausula(
     ordem: count ?? 0,
     emp_proprietaria_id: empId,
   })
-  if (error) return { erro: `Falha ao adicionar a cláusula: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar a cláusula: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -529,6 +530,6 @@ export async function excluirClausula(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir a cláusula: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a cláusula: ${mensagemErro(error)}` }
   return {}
 }

@@ -12,6 +12,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { redirect } from "next/navigation"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { hojeSP } from "@/lib/db/comum"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Perfil do usuário logado (registro `usuarios`) + contatos (telefones,
@@ -139,7 +140,7 @@ export async function atualizarPerfil(
     .from("usuarios")
     .update({ ...dados, updated_at: new Date().toISOString() })
     .eq("id", usuarioId)
-  if (error) return { erro: `Falha ao salvar perfil: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar perfil: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -175,14 +176,14 @@ export async function atualizarFoto(
   const { error } = await admin.storage
     .from("usuarios")
     .upload(caminho, arquivo, { contentType: arquivo.type, upsert: false })
-  if (error) return { erro: `Falha ao subir a foto: ${error.message}` }
+  if (error) return { erro: `Falha ao subir a foto: ${mensagemErro(error)}` }
   const { error: erroDb } = await admin
     .from("usuarios")
     .update({ foto: caminho, updated_at: new Date().toISOString() })
     .eq("id", usuarioId)
   if (erroDb) {
     await admin.storage.from("usuarios").remove([caminho])
-    return { erro: `Falha ao salvar a foto: ${erroDb.message}` }
+    return { erro: `Falha ao salvar a foto: ${mensagemErro(erroDb)}` }
   }
   await apagarArquivoDeFoto(anterior)
   return {}
@@ -196,7 +197,7 @@ export async function removerFoto(usuarioId: string): Promise<{ erro?: string }>
     .from("usuarios")
     .update({ foto: null, updated_at: new Date().toISOString() })
     .eq("id", usuarioId)
-  if (error) return { erro: `Falha ao remover a foto: ${error.message}` }
+  if (error) return { erro: `Falha ao remover a foto: ${mensagemErro(error)}` }
   await apagarArquivoDeFoto(anterior)
   return {}
 }
@@ -235,7 +236,7 @@ export async function adicionarTelefone(
     usuario_id: usuarioId,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Falha ao adicionar telefone: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar telefone: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -249,7 +250,7 @@ export async function removerTelefone(
     .delete()
     .eq("id", id)
     .eq("usuario_id", usuarioId)
-  if (error) return { erro: `Falha ao remover: ${error.message}` }
+  if (error) return { erro: `Falha ao remover: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -310,7 +311,7 @@ export async function adicionarEndereco(
     usuario_id: usuarioId,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Falha ao adicionar endereço: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar endereço: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -324,7 +325,7 @@ export async function removerEndereco(
     .delete()
     .eq("id", id)
     .eq("usuario_id", usuarioId)
-  if (error) return { erro: `Falha ao remover: ${error.message}` }
+  if (error) return { erro: `Falha ao remover: ${mensagemErro(error)}` }
   return {}
 }
 

@@ -4,6 +4,7 @@ import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Configuração das diárias: os TIPOS DE DESPESA EXTRA que podem acompanhar
@@ -67,7 +68,7 @@ export async function listarTiposDespesaDiaria(): Promise<{
     .order("nome", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, tipos: [] }
-    throw new Error(`Falha ao listar tipos de despesa: ${error.message}`)
+    throw new Error(`Falha ao listar tipos de despesa: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -112,7 +113,7 @@ export async function salvarTipoDespesaDiaria(dados: {
       return { erro: "A configuração das despesas das diárias ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
     if (error.code === "23505") return { erro: "Já existe um tipo de despesa com esse nome." }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -129,7 +130,7 @@ export async function listarContasDiaria(): Promise<{
     .select("id, quadro, departamento_id, despesa_tipo_id, centro_custo_id")
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, contas: [] }
-    throw new Error(`Falha ao listar as contas das diárias: ${error.message}`)
+    throw new Error(`Falha ao listar as contas das diárias: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -174,7 +175,7 @@ export async function definirContaDiaria(dados: {
   if (!dados.centroCustoId) {
     if (!alvo) return {}
     const { error } = await base.delete().eq("id", alvo)
-    return error ? { erro: `Não foi possível limpar a conta: ${error.message}` } : {}
+    return error ? { erro: `Não foi possível limpar a conta: ${mensagemErro(error)}` } : {}
   }
 
   const { error } = alvo
@@ -193,7 +194,7 @@ export async function definirContaDiaria(dados: {
       // SQL: supabase/diarias-diretoria.sql.
       return { erro: "A configuração das contas das diárias ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível salvar a conta: ${error.message}` }
+    return { erro: `Não foi possível salvar a conta: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -241,7 +242,7 @@ export async function centrosDeCustoDespesa(): Promise<
       .range(de, de + 999)
     if (error) {
       if (esquemaAusente(error)) return []
-      throw new Error(`Falha ao listar centros de custo: ${error.message}`)
+      throw new Error(`Falha ao listar centros de custo: ${mensagemErro(error)}`)
     }
     linhas.push(...((data ?? []) as Record<string, unknown>[]))
     if (!data || data.length < 1000) break
@@ -297,7 +298,7 @@ export async function salvarAutorizacaoDiarias(modo: AutorizacaoDiarias): Promis
       // SQL: supabase/diarias-autorizacao-ordem.sql.
       return { erro: "A autorização das ordens de diárias ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return {}
 }

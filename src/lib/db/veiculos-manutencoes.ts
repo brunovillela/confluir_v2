@@ -7,6 +7,7 @@ import { esquemaAusente, hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { leitura, leiturasDaMovimentacao, maisRecente, momentoKm, ultimaAte, type LeituraKm, type MomentoKm } from "@/lib/veiculos-hodometro"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Veículos › Manutenções — prontuário e preventivas programadas.
@@ -442,7 +443,7 @@ export async function listarPlanos(
   const { data, error } = await q.order("descricao")
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, planos: [] }
-    throw new Error(`Falha ao listar os planos: ${error.message}`)
+    throw new Error(`Falha ao listar os planos: ${mensagemErro(error)}`)
   }
   return { ativo: true, planos: (data ?? []).map(mapPlano) }
 }
@@ -647,7 +648,7 @@ export async function listarManutencoes(filtros: {
     .limit(filtros.limite ?? 100)
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, linhas: [] }
-    throw new Error(`Falha ao listar as manutenções: ${error.message}`)
+    throw new Error(`Falha ao listar as manutenções: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
 

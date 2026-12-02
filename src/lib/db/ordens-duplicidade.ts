@@ -2,6 +2,7 @@ import "server-only"
 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * POSSÍVEL DUPLICIDADE NA HORA DE PAGAR (07/11/2026). A regra "duplicidade"
@@ -87,7 +88,7 @@ export async function ordensParecidas(ordens: OrdemParaComparar[]): Promise<Map<
         .lte("vencimento", ate)
         .or(f)
         .limit(1000)
-      if (error) throw new Error(`Não foi possível conferir duplicidades: ${error.message}`)
+      if (error) throw new Error(`Não foi possível conferir duplicidades: ${mensagemErro(error)}`)
       candidatas.push(...((data ?? []) as Candidata[]))
     }
   }

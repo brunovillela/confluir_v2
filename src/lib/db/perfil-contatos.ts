@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { filtroVinculoAtivo } from "@/lib/vinculo-ativo"
 import { hojeSP } from "@/lib/db/comum"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Meu perfil (29/10/2026): os e-mails pessoais da pessoa (tabela `emails`,
@@ -43,14 +44,14 @@ export async function adicionarEmail(usuarioId: string, email: string, tipo: str
   const { error } = await admin
     .from("emails")
     .insert({ email: limpo, tipo_email: tipo, usuario_id: usuarioId, emp_proprietaria_id: await tenantAtual() })
-  if (error) return { erro: `Falha ao adicionar e-mail: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar e-mail: ${mensagemErro(error)}` }
   return {}
 }
 
 export async function removerEmail(id: string, usuarioId: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("emails").delete().eq("id", id).eq("usuario_id", usuarioId)
-  if (error) return { erro: `Falha ao remover: ${error.message}` }
+  if (error) return { erro: `Falha ao remover: ${mensagemErro(error)}` }
   return {}
 }
 

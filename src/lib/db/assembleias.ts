@@ -29,6 +29,7 @@ import {
   type SituacaoJanela,
 } from "@/lib/assembleias-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Assembleias e votação (Fase 3D — painel interno, online primeiro).
@@ -313,7 +314,7 @@ export async function listarCampanhas(filtros: {
       .select("campanha_id")
       .eq("empresa_id", filtros.empresaId)
     if (erroVinculo && !esquemaAusente(erroVinculo)) {
-      throw new Error(`Falha ao filtrar por empresa: ${erroVinculo.message}`)
+      throw new Error(`Falha ao filtrar por empresa: ${mensagemErro(erroVinculo)}`)
     }
     const ids = [...new Set((vinculos ?? []).map((v) => String(v.campanha_id)))]
     // Sem campanha alguma para a empresa: devolve vazio sem ir ao banco.
@@ -337,7 +338,7 @@ export async function listarCampanhas(filtros: {
     : await q
         .order("created_at", { ascending: false })
         .range(0, TETO_ORDEM_EM_MEMORIA - 1)
-  if (error) throw new Error(`Falha ao listar campanhas: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar campanhas: ${mensagemErro(error)}`)
 
   const ids = (data ?? []).map((c) => c.id)
   const [fontesPorCampanha, rodadasPorCampanha, atividadePorCampanha] =
@@ -410,7 +411,7 @@ async function atividadeDasCampanhas(
     .in("campanha_id", campanhaIds)
   if (erroRodadas) {
     if (esquemaAusente(erroRodadas)) return porCampanha
-    throw new Error(`Falha ao ler as rodadas: ${erroRodadas.message}`)
+    throw new Error(`Falha ao ler as rodadas: ${mensagemErro(erroRodadas)}`)
   }
   const campanhaDaRodada = new Map<string, string>()
   const terminoDaRodada = new Map<string, string | null>()
@@ -431,7 +432,7 @@ async function atividadeDasCampanhas(
     .in("rod_assembleia_id", rodadaIds)
   if (error) {
     if (esquemaAusente(error)) return porCampanha
-    throw new Error(`Falha ao ler as assembleias: ${error.message}`)
+    throw new Error(`Falha ao ler as assembleias: ${mensagemErro(error)}`)
   }
 
   const agora = Date.now()
@@ -496,7 +497,7 @@ async function fontesDasCampanhas(
     .in("campanha_id", campanhaIds)
   if (error) {
     if (esquemaAusente(error)) return porCampanha
-    throw new Error(`Falha ao buscar fontes das campanhas: ${error.message}`)
+    throw new Error(`Falha ao buscar fontes das campanhas: ${mensagemErro(error)}`)
   }
   for (const v of data ?? []) {
     const e = v.empresa as unknown as {
@@ -532,7 +533,7 @@ async function contarPorCampo(
     for (const [k, { count, error }] of resultados.entries()) {
       if (error) {
         if (esquemaAusente(error)) return contagens
-        throw new Error(`Falha ao contar ${tabela}: ${error.message}`)
+        throw new Error(`Falha ao contar ${tabela}: ${mensagemErro(error)}`)
       }
       contagens.set(ids[k], count ?? 0)
     }
@@ -550,7 +551,7 @@ async function contarPorCampo(
     }
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return contagens
-    throw new Error(`Falha ao contar ${tabela}: ${e instanceof Error ? e.message : "?"}`)
+    throw new Error(`Falha ao contar ${tabela}: ${e instanceof Error ? mensagemErro(e) : "?"}`)
   }
   return contagens
 }
@@ -565,7 +566,7 @@ export async function obterCampanha(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar campanha: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar campanha: ${mensagemErro(error)}`)
   if (!data) return null
 
   const { data: vinculos, error: erroVinculos } = await admin
@@ -650,7 +651,7 @@ export async function criarCampanha(dados: {
     .select("id")
     .single()
   if (error || !data) {
-    return { erro: `Falha ao criar a campanha: ${error?.message}` }
+    return { erro: `Falha ao criar a campanha: ${mensagemErro(error)}` }
   }
   const erroFontes = await sincronizarFontes(data.id, dados.fonteIds)
   if (erroFontes) return { id: data.id, erro: erroFontes }
@@ -668,7 +669,7 @@ export async function atualizarCampanha(
     .update({ tema: dados.tema, finalizado: dados.finalizado })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar a campanha: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar a campanha: ${mensagemErro(error)}` }
   const erroFontes = await sincronizarFontes(id, dados.fonteIds)
   if (erroFontes) return { erro: erroFontes }
   // O título na agenda leva o empregador (as fontes): refaz as assembleias.
@@ -708,7 +709,7 @@ async function sincronizarFontes(
     return esquemaAusente(error)
       // SQL: supabase/assembleias.sql.
       ? "Campanha salva, mas o vínculo com as fontes ainda não está ativado nesta instalação. Avise o suporte do Confluir."
-      : `Falha ao ler fontes vinculadas: ${error.message}`
+      : `Falha ao ler fontes vinculadas: ${mensagemErro(error)}`
   }
 
   const atuais = new Map((data ?? []).map((v) => [v.empresa_id as string, v.id]))
@@ -723,7 +724,7 @@ async function sincronizarFontes(
       .from("voto_campanha_fontes")
       .delete()
       .in("id", remover)
-    if (e) return `Falha ao remover fontes: ${e.message}`
+    if (e) return `Falha ao remover fontes: ${mensagemErro(e)}`
   }
   if (adicionar.length > 0) {
     const { error: e } = await admin.from("voto_campanha_fontes").insert(
@@ -732,7 +733,7 @@ async function sincronizarFontes(
         empresa_id: empresaId,
       }))
     )
-    if (e) return `Falha ao vincular fontes: ${e.message}`
+    if (e) return `Falha ao vincular fontes: ${mensagemErro(e)}`
   }
   return null
 }
@@ -757,7 +758,7 @@ export async function listarRodadasDaCampanha(
     .eq("campanha_id", campanhaId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .order("created_at", { ascending: false })
-  if (error) throw new Error(`Falha ao listar rodadas: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar rodadas: ${mensagemErro(error)}`)
 
   // `inicio` só existe após assembleias.sql — busca separada tolerante.
   const inicios = new Map<string, string | null>()
@@ -772,7 +773,7 @@ export async function listarRodadasDaCampanha(
     if (!erroInicio) {
       for (const r of comInicio ?? []) inicios.set(r.id, r.inicio)
     } else if (!esquemaAusente(erroInicio)) {
-      throw new Error(`Falha ao listar rodadas: ${erroInicio.message}`)
+      throw new Error(`Falha ao listar rodadas: ${mensagemErro(erroInicio)}`)
     }
   }
 
@@ -837,7 +838,7 @@ export async function criarRodada(dados: {
       .single()
   }
   if (res.error || !res.data) {
-    return { erro: `Falha ao criar a rodada: ${res.error?.message}` }
+    return { erro: `Falha ao criar a rodada: ${mensagemErro(res.error)}` }
   }
   return { id: res.data.id }
 }
@@ -875,7 +876,7 @@ export async function obterRodada(id: string): Promise<RodadaDetalhe | null> {
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar a rodada: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar a rodada: ${mensagemErro(error)}`)
   if (!data) return null
 
   const [{ data: comInicio }, aptos, votos, fontesPorCampanha] =
@@ -966,7 +967,7 @@ export async function atualizarRodada(
       .eq("emp_proprietaria_id", await tenantAtual())
   }
   return res.error
-    ? { erro: `Falha ao salvar a rodada: ${res.error.message}` }
+    ? { erro: `Falha ao salvar a rodada: ${mensagemErro(res.error)}` }
     : {}
 }
 
@@ -988,7 +989,7 @@ async function periodoDaRodada(
     .eq("id", rodadaId)
     .maybeSingle()
   if (error && !esquemaAusente(error)) {
-    throw new Error(`Falha ao ler o período da rodada: ${error.message}`)
+    throw new Error(`Falha ao ler o período da rodada: ${mensagemErro(error)}`)
   }
   return {
     inicio: (comInicio as { inicio?: string | null } | null)?.inicio ?? null,
@@ -1022,7 +1023,7 @@ export async function validarEdicaoPerguntas(
     .eq("rod_assembleia_id", rodadaId)
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao conferir as assembleias: ${error.message}`)
+    throw new Error(`Falha ao conferir as assembleias: ${mensagemErro(error)}`)
   }
   const agora = Date.now()
   const comecou = (linhasBrutas(data)).some(
@@ -1064,7 +1065,7 @@ export async function validarEdicaoAssembleias(
     .select("id")
     .eq("rod_assembleia_id", rodadaId)
   if (error) {
-    throw new Error(`Falha ao conferir as perguntas: ${error.message}`)
+    throw new Error(`Falha ao conferir as perguntas: ${mensagemErro(error)}`)
   }
   if ((perguntas ?? []).length === 0) {
     return MOTIVO_ASSEMBLEIAS_BLOQUEADAS.semPerguntas
@@ -1092,7 +1093,7 @@ export async function listarPerguntas(
     .eq("rod_assembleia_id", rodadaId)
     .order("ordem", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true })
-  if (error) throw new Error(`Falha ao listar perguntas: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar perguntas: ${mensagemErro(error)}`)
   const perguntaIds = (data ?? []).map((p) => p.id)
 
   const opcoesPorPergunta = new Map<string, OpcaoResposta[]>()
@@ -1137,14 +1138,14 @@ export async function listarPerguntas(
         return lidos.filter((v) => !v.em_separado_id || valem.has(String(v.em_separado_id)))
       }).then(
         (data) => ({ data, error: null as { message: string } | null }),
-        (e: unknown) => ({ data: [], error: { message: e instanceof Error ? e.message : "?" } })
+        (e: unknown) => ({ data: [], error: { message: e instanceof Error ? mensagemErro(e) : "?" } })
       ),
     ])
     if (opcoes.error) {
-      throw new Error(`Falha ao listar opções: ${opcoes.error.message}`)
+      throw new Error(`Falha ao listar opções: ${mensagemErro(opcoes.error)}`)
     }
     if (votos.error) {
-      throw new Error(`Falha ao contar votos: ${votos.error.message}`)
+      throw new Error(`Falha ao contar votos: ${mensagemErro(votos.error)}`)
     }
     for (const v of votos.data ?? []) {
       if (v.pergunta_id) {
@@ -1199,7 +1200,7 @@ export async function criarPergunta(dados: {
     .select("id")
     .single()
   if (error || !data) {
-    return { erro: `Falha ao criar a pergunta: ${error?.message}` }
+    return { erro: `Falha ao criar a pergunta: ${mensagemErro(error)}` }
   }
   if (dados.opcoes.length > 0) {
     const empId = await tenantAtual()
@@ -1210,7 +1211,7 @@ export async function criarPergunta(dados: {
         emp_proprietaria_id: empId,
       }))
     )
-    if (e) return { erro: `Pergunta criada, mas falhou uma opção: ${e.message}` }
+    if (e) return { erro: `Pergunta criada, mas falhou uma opção: ${mensagemErro(e)}` }
   }
   return {}
 }
@@ -1225,7 +1226,7 @@ export async function atualizarPergunta(
     .update({ pergunta: dados.pergunta, ordem: dados.ordem })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Falha ao salvar a pergunta: ${error.message}` } : {}
+  return error ? { erro: `Falha ao salvar a pergunta: ${mensagemErro(error)}` } : {}
 }
 
 /** Bloqueia exclusão quando a pergunta já tem voto registrado. */
@@ -1243,14 +1244,14 @@ export async function excluirPergunta(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("pergunta_id", id)
   if (erroOpcoes) {
-    return { erro: `Falha ao excluir as opções: ${erroOpcoes.message}` }
+    return { erro: `Falha ao excluir as opções: ${mensagemErro(erroOpcoes)}` }
   }
   const { error } = await admin
     .from("voto_assembleias_perguntas")
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Falha ao excluir a pergunta: ${error.message}` } : {}
+  return error ? { erro: `Falha ao excluir a pergunta: ${mensagemErro(error)}` } : {}
 }
 
 export async function criarOpcao(dados: {
@@ -1263,7 +1264,7 @@ export async function criarOpcao(dados: {
     opcao_resposta: dados.opcao_resposta,
     emp_proprietaria_id: await tenantAtual(),
   })
-  return error ? { erro: `Falha ao criar a opção: ${error.message}` } : {}
+  return error ? { erro: `Falha ao criar a opção: ${mensagemErro(error)}` } : {}
 }
 
 /** Bloqueia exclusão quando a opção já recebeu voto. */
@@ -1281,7 +1282,7 @@ export async function excluirOpcao(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Falha ao excluir a opção: ${error.message}` } : {}
+  return error ? { erro: `Falha ao excluir a opção: ${mensagemErro(error)}` } : {}
 }
 
 // ── Assembleias da rodada ──────────────────────────────────────────────────
@@ -1300,7 +1301,7 @@ export async function listarAssembleiasDaRodada(rodadaId: string): Promise<{
     .order("created_at", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { linhas: [], esquemaPronto: false }
-    throw new Error(`Falha ao listar assembleias: ${error.message}`)
+    throw new Error(`Falha ao listar assembleias: ${mensagemErro(error)}`)
   }
   // Select montado (horários só depois do SQL): tipo solto de propósito.
   const linhasBrutas = (data ?? []) as unknown as Record<string, unknown>[]
@@ -1440,7 +1441,7 @@ export async function criarAssembleia(dados: {
     }
   }
   if (error || !data) {
-    return { erro: `Falha ao criar a assembleia: ${error?.message}` }
+    return { erro: `Falha ao criar a assembleia: ${mensagemErro(error)}` }
   }
   await desmarcarEncerramentoDaRodada(dados.rod_assembleia_id)
   // Publica o evento na agenda do aplicativo (portal do associado).
@@ -1492,7 +1493,7 @@ export async function atualizarAssembleia(
     .update(atualizacao)
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar a assembleia: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar a assembleia: ${mensagemErro(error)}` }
   // Mantém o evento da agenda em dia com nome, datas e modalidade.
   await sincronizarAgendaDaAssembleia(id)
   return {}
@@ -1524,7 +1525,7 @@ export async function excluirAssembleia(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
   return error
-    ? { erro: `Falha ao excluir a assembleia: ${error.message}` }
+    ? { erro: `Falha ao excluir a assembleia: ${mensagemErro(error)}` }
     : {}
 }
 
@@ -1663,7 +1664,7 @@ export async function prorrogarAssembleia(
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
   // As recusas do trigger já vêm em português (limite, término, apuração).
-  if (error) return { erro: error.code === "23514" ? error.message : `Falha ao prorrogar a assembleia: ${error.message}` }
+  if (error) return { erro: error.code === "23514" ? mensagemErro(error) : `Falha ao prorrogar a assembleia: ${mensagemErro(error)}` }
   await sincronizarAgendaDaAssembleia(id)
   return { rodadaEstendida }
 }
@@ -1682,7 +1683,7 @@ export async function gravarAtaDaAssembleia(
     .update({ ata: caminho })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Falha ao gravar a ata: ${error.message}` } : {}
+  return error ? { erro: `Falha ao gravar a ata: ${mensagemErro(error)}` } : {}
 }
 
 // ── Sincronização com a agenda (portal do associado) ───────────────────────
@@ -1731,7 +1732,7 @@ export async function sincronizarAgendaDaAssembleia(
   if (erroBusca) {
     // Coluna ainda não existe: silencioso até rodar o SQL.
     if (esquemaAusente(erroBusca)) return
-    throw new Error(`Falha ao sincronizar a agenda: ${erroBusca.message}`)
+    throw new Error(`Falha ao sincronizar a agenda: ${mensagemErro(erroBusca)}`)
   }
 
   // Sem data de início não há evento a exibir.
@@ -1780,7 +1781,7 @@ export async function sincronizarAgendaDaAssembleia(
     ? await admin.from("agenda").update(linha).eq("id", existente.id)
     : await admin.from("agenda").insert(linha)
   if (res.error && !esquemaAusente(res.error)) {
-    throw new Error(`Falha ao sincronizar a agenda: ${res.error.message}`)
+    throw new Error(`Falha ao sincronizar a agenda: ${mensagemErro(res.error)}`)
   }
 }
 
@@ -1853,7 +1854,7 @@ export async function removerAgendaDaAssembleia(
     .delete()
     .eq("assembleia_id", assembleiaId)
   if (error && !esquemaAusente(error)) {
-    throw new Error(`Falha ao remover o evento da agenda: ${error.message}`)
+    throw new Error(`Falha ao remover o evento da agenda: ${mensagemErro(error)}`)
   }
 }
 
@@ -1963,7 +1964,7 @@ export async function listarAptos(
   const { data, error, count } = await consultaAptos(admin, rodadaId, filtros, true)
     .order("nome_completo", { ascending: true, nullsFirst: false })
     .range(de, de + porPagina - 1)
-  if (error) throw new Error(`Falha ao listar aptos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar aptos: ${mensagemErro(error)}`)
 
   return {
     linhas: ((data ?? []) as Record<string, unknown>[]).map(linhaApto),
@@ -2073,7 +2074,7 @@ export async function cadastrarApto(
     ...(await telefoneSeExistir(dados.telefone ?? null)),
     emp_proprietaria_id: await tenantAtual(),
   })
-  return error ? { erro: `Falha ao cadastrar o eleitor: ${error.message}` } : {}
+  return error ? { erro: `Falha ao cadastrar o eleitor: ${mensagemErro(error)}` } : {}
 }
 
 /** Edita os dados de um eleitor da lista (CPF continua único na rodada). */
@@ -2109,7 +2110,7 @@ export async function atualizarApto(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Falha ao salvar o eleitor: ${error.message}` } : {}
+  return error ? { erro: `Falha ao salvar o eleitor: ${mensagemErro(error)}` } : {}
 }
 
 export type ResultadoImportacaoAptos = {
@@ -2148,7 +2149,7 @@ export async function importarAptos(
         .range(de, ate)
     )
   } catch (e) {
-    return { erro: `Falha ao conferir aptos existentes: ${e instanceof Error ? e.message : "?"}` }
+    return { erro: `Falha ao conferir aptos existentes: ${e instanceof Error ? mensagemErro(e) : "?"}` }
   }
   const jaAptos = new Set(existentes.map((a) => a.cpf).filter((c): c is string => Boolean(c)))
   // Sem CPF, o par e-mail + nome identifica a pessoa (fase 2, 16/10/2026): a
@@ -2200,7 +2201,7 @@ export async function importarAptos(
     const { error } = await admin.from("voto_assembleias_aptos").insert(lote)
     if (error) {
       return {
-        erro: `Falha ao inserir aptos (a partir da posição ${i + 1}): ${error.message}`,
+        erro: `Falha ao inserir aptos (a partir da posição ${i + 1}): ${mensagemErro(error)}`,
       }
     }
     resultado.inseridos += lote.length
@@ -2224,7 +2225,7 @@ export async function removerApto(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Falha ao remover o apto: ${error.message}` } : {}
+  return error ? { erro: `Falha ao remover o apto: ${mensagemErro(error)}` } : {}
 }
 
 /**
@@ -2268,7 +2269,7 @@ export async function removerAptosEmMassa(
     linhas = await ler("id, hora_voto, presenca_em")
   } catch (e) {
     if (!esquemaAusente(e as { code?: string })) {
-      return { removidos: 0, mantidos: 0, erro: `Falha ao ler os aptos: ${e instanceof Error ? e.message : "?"}` }
+      return { removidos: 0, mantidos: 0, erro: `Falha ao ler os aptos: ${e instanceof Error ? mensagemErro(e) : "?"}` }
     }
     linhas = await ler("id, hora_voto")
   }
@@ -2348,7 +2349,7 @@ export async function subirArquivoAssembleias(
   const { error } = await admin.storage
     .from("assembleias")
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (error) return { erro: `Falha ao subir o arquivo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -2617,7 +2618,7 @@ export async function encerrarApuracao(
     dados = await dadosApuracao(assembleiaId)
   } catch (e) {
     return {
-      erro: `Não foi possível ler os votos: ${e instanceof Error ? e.message : "?"}`,
+      erro: `Não foi possível ler os votos: ${e instanceof Error ? mensagemErro(e) : "?"}`,
     }
   }
   if (!dados) return { erro: "Assembleia não encontrada." }
@@ -2641,7 +2642,7 @@ export async function encerrarApuracao(
     .eq("status", "pendente")
     .not("votou_em", "is", null)
   if (erroSeparado && !esquemaAusente(erroSeparado)) {
-    return { erro: `Não foi possível conferir os votos em separado: ${erroSeparado.message}` }
+    return { erro: `Não foi possível conferir os votos em separado: ${mensagemErro(erroSeparado)}` }
   }
   if ((semDecisao ?? 0) > 0) {
     return {
@@ -2693,7 +2694,7 @@ export async function encerrarApuracao(
     const { error: erroSnap } = await admin
       .from("voto_resultado_final")
       .insert(linhas)
-    if (erroSnap) return { erro: `Não foi possível gravar: ${erroSnap.message}` }
+    if (erroSnap) return { erro: `Não foi possível gravar: ${mensagemErro(erroSnap)}` }
   }
 
   // O banco faz o resto na mesma transação (migração
@@ -2712,7 +2713,7 @@ export async function encerrarApuracao(
     .update({ apuracao_encerrada: true, apuracao_por: await usuarioIdAtual() })
     .eq("id", assembleiaId)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível encerrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível encerrar: ${mensagemErro(error)}` }
   // Resultado publicado: avisa quem votou (sino + e-mail pela preferência)
   // depois da resposta — achado A49 da avaliação do portal. Nunca falha aqui.
   const { agendarAvisoDoResultado } = await import("@/lib/db/votacao-aviso")
@@ -2753,7 +2754,7 @@ export async function reabrirApuracao(
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("apuracao_encerrada", true)
     .select("id, rod_assembleia_id")
-  if (error) return { erro: `Não foi possível reabrir: ${error.message}` }
+  if (error) return { erro: `Não foi possível reabrir: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "A apuração desta assembleia não está encerrada." }
   await desmarcarEncerramentoDaRodada(data[0].rod_assembleia_id)
   return {}
@@ -2842,7 +2843,7 @@ export async function empresasDasCampanhas(): Promise<
     )
   } catch (error) {
     if (esquemaAusente(error as { code?: string })) return []
-    throw new Error(`Falha ao listar as empresas das campanhas: ${(error as Error).message}`)
+    throw new Error(`Falha ao listar as empresas das campanhas: ${mensagemErro(error)}`)
   }
   const porId = new Map<string, string>()
   for (const v of data) {

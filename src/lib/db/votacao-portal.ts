@@ -32,6 +32,7 @@ import {
   CODIGO_EMAIL_VOTACAO_MAX_TENTATIVAS as MAX_TENTATIVAS,
   CODIGO_EMAIL_VOTACAO_VALIDADE_MIN as CODIGO_VALIDADE_MIN,
 } from "@/lib/votacao-codigo-email"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Votação na ÁREA DO FILIADO (complemento ao ambiente público).
@@ -790,7 +791,7 @@ export async function registrarVotoFiliado(
       .from("voto_assembleias_aptos")
       .update({ hora_voto: null })
       .in("id", reservados)
-    return { erro: `Não foi possível registrar o voto: ${erroVoto.message}` }
+    return { erro: `Não foi possível registrar o voto: ${mensagemErro(erroVoto)}` }
   }
 
   await marcarCanal(admin, emp, reservados, canal)
@@ -1361,7 +1362,7 @@ export async function registrarVotoEleitorEmail(
       .from("voto_assembleias_aptos")
       .update({ hora_voto: null })
       .in("id", reservados)
-    return { erro: `Não foi possível registrar o voto: ${erroVoto.message}` }
+    return { erro: `Não foi possível registrar o voto: ${mensagemErro(erroVoto)}` }
   }
 
   await marcarCanal(admin, emp, reservados, canal)
@@ -1775,7 +1776,7 @@ export async function registrarVotoUrna(
       .update({ hora_voto: null })
       .eq("id", aptoId)
       .eq("emp_proprietaria_id", emp)
-    return { erro: `Não foi possível registrar o voto: ${erroVoto.message}` }
+    return { erro: `Não foi possível registrar o voto: ${mensagemErro(erroVoto)}` }
   }
 
   // Apontamento genérico no prontuário quando o apto é um filiado (por CPF).

@@ -17,6 +17,7 @@ import {
   type PeriodicidadeTributo,
   type SituacaoGuia,
 } from "@/lib/tributos-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * TRIBUTOS (Financeiro › Tributos, docs/plano-tributos.md). No molde dos
@@ -142,7 +143,7 @@ async function todasAsGuias(tributoId?: string): Promise<GuiaTributo[]> {
     let q = admin.from("financeiro_tributos_lancamentos").select(SELECT_GUIA).eq("emp_proprietaria_id", emp)
     if (tributoId) q = q.eq("tributo_id", tributoId)
     const { data, error } = await q.order("vencimento", { ascending: false, nullsFirst: false }).range(de, de + 999)
-    if (error) throw new Error(`Falha ao ler as guias: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler as guias: ${mensagemErro(error)}`)
     out.push(...(data ?? []).map((r) => paraGuia(r as Record<string, unknown>)))
     if ((data ?? []).length < 1000) break
   }
@@ -166,7 +167,7 @@ export async function listarTributos(): Promise<{ disponivel: boolean; tributos:
     .order("nome")
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, tributos: [] }
-    throw new Error(`Falha ao listar tributos: ${error.message}`)
+    throw new Error(`Falha ao listar tributos: ${mensagemErro(error)}`)
   }
   const guias = await todasAsGuias()
   const ano = hojeSP().slice(0, 4)
@@ -261,7 +262,7 @@ export async function criarTributo(d: DadosTributo, usuarioId: string): Promise<
     .insert({ ...registroDoCadastro(d), emp_proprietaria_id: await tenantAtual(), criado_por_usuario_id: usuarioId })
     .select("id")
     .single()
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_TRIBUTOS : `Não foi possível cadastrar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_TRIBUTOS : `Não foi possível cadastrar: ${mensagemErro(error)}` }
   await garantirGuiasPrevistas(String(data.id))
   return { id: String(data.id) }
 }
@@ -273,7 +274,7 @@ export async function atualizarTributo(id: string, d: DadosTributo & { ativo: bo
     .update({ ...registroDoCadastro(d), ativo: d.ativo, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   await garantirGuiasPrevistas(id)
   return {}
 }
@@ -374,7 +375,7 @@ export async function cancelarGuiaPrevista(guiaId: string): Promise<{ erro?: str
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "aguardando_guia")
     .select("id")
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   if (!(data ?? []).length) return { erro: "Só uma guia prevista (aguardando) pode ser cancelada." }
   return {}
 }
@@ -464,7 +465,7 @@ export async function lancarGuia(d: DadosGuia, usuarioId: string): Promise<{ err
   })
   if (erroOrdem || !ordem) {
     await descartar()
-    return { erro: `Não foi possível gerar a ordem de pagamento: ${erroOrdem?.message}` }
+    return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}` }
   }
 
   const campos = {
@@ -488,7 +489,7 @@ export async function lancarGuia(d: DadosGuia, usuarioId: string): Promise<{ err
     if (error || !(ok ?? []).length) {
       await admin.from("ordens_pagamento").delete().eq("id", ordem.id)
       await descartar()
-      return { erro: error ? `Não foi possível registrar a guia: ${error.message}` : "A guia mudou enquanto você lançava — recarregue a página." }
+      return { erro: error ? `Não foi possível registrar a guia: ${mensagemErro(error)}` : "A guia mudou enquanto você lançava — recarregue a página." }
     }
   } else {
     const { data: nova, error } = await admin
@@ -499,7 +500,7 @@ export async function lancarGuia(d: DadosGuia, usuarioId: string): Promise<{ err
     if (error || !nova) {
       await admin.from("ordens_pagamento").delete().eq("id", ordem.id)
       await descartar()
-      return { erro: `Não foi possível registrar a guia: ${error?.message}` }
+      return { erro: `Não foi possível registrar a guia: ${mensagemErro(error)}` }
     }
     guiaId = String(nova.id)
   }

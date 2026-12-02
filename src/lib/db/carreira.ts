@@ -7,6 +7,7 @@ import { enviarEmail } from "@/lib/email"
 import { SITE_URL } from "@/lib/env"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Carreira do funcionário — anuênios e níveis salariais.
@@ -73,7 +74,7 @@ export async function listarAnuenioBase(): Promise<AnuenioBase[]> {
     .select("id, nivel, aliquota")
     .order("nivel", { ascending: true, nullsFirst: false })
   if (error)
-    throw new Error(`Falha ao listar a tabela de anuênios: ${error.message}`)
+    throw new Error(`Falha ao listar a tabela de anuênios: ${mensagemErro(error)}`)
   return data ?? []
 }
 
@@ -88,7 +89,7 @@ export async function listarCargos(): Promise<Cargo[]> {
     .from("pessoal_cargo")
     .select("id, nome")
     .order("nome", { ascending: true })
-  if (error) throw new Error(`Falha ao listar cargos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar cargos: ${mensagemErro(error)}`)
   return data ?? []
 }
 
@@ -149,7 +150,7 @@ export async function listarNivelSalarialBase(
     listarCargos(),
   ])
   if (error)
-    throw new Error(`Falha ao listar a tabela salarial: ${error.message}`)
+    throw new Error(`Falha ao listar a tabela salarial: ${mensagemErro(error)}`)
   const nomes = new Map(cargos.map((c) => [c.id, c.nome]))
   return (data ?? []).map((n) => ({
     ...n,
@@ -244,7 +245,7 @@ export async function listarAnuenios(): Promise<AnuenioLancamento[]> {
         .range(de, ate)
     )
   } catch (e) {
-    throw new Error(`Falha ao listar anuênios: ${e instanceof Error ? e.message : "?"}`)
+    throw new Error(`Falha ao listar anuênios: ${e instanceof Error ? mensagemErro(e) : "?"}`)
   }
   const nomes = await nomesDosUsuarios([
     ...new Set(
@@ -265,7 +266,7 @@ export async function buscarAnuenio(
     .select(SELECT_ANUENIO)
     .eq("id", id)
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar anuênio: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar anuênio: ${mensagemErro(error)}`)
   if (!data) return null
   const bruto = data as unknown as Record<string, unknown>
   const nomes = await nomesDosUsuarios(
@@ -349,7 +350,7 @@ export async function listarNiveisSalariais(): Promise<NivelLancamento[]> {
         .range(de, ate)
     )
   } catch (e) {
-    throw new Error(`Falha ao listar níveis salariais: ${e instanceof Error ? e.message : "?"}`)
+    throw new Error(`Falha ao listar níveis salariais: ${e instanceof Error ? mensagemErro(e) : "?"}`)
   }
   return normalizarNiveis(linhas)
 }
@@ -364,7 +365,7 @@ export async function buscarNivelSalarial(
     .eq("id", id)
     .maybeSingle()
   if (error)
-    throw new Error(`Falha ao buscar nível salarial: ${error.message}`)
+    throw new Error(`Falha ao buscar nível salarial: ${mensagemErro(error)}`)
   if (!data) return null
   const [linha] = await normalizarNiveis([data as unknown as Record<string, unknown>])
   return linha ?? null
@@ -394,10 +395,10 @@ export async function carreiraDoFuncionario(
       .order("nivel_atual_data", { ascending: false, nullsFirst: false }),
   ])
   if (anuenios.error)
-    throw new Error(`Falha ao buscar anuênios: ${anuenios.error.message}`)
+    throw new Error(`Falha ao buscar anuênios: ${mensagemErro(anuenios.error)}`)
   if (niveis.error)
     throw new Error(
-      `Falha ao buscar níveis salariais: ${niveis.error.message}`
+      `Falha ao buscar níveis salariais: ${mensagemErro(niveis.error)}`
     )
   const nomes = new Map<string, string>() // perfil já mostra o nome no topo
   return {
@@ -516,7 +517,7 @@ export async function criarAnuenio(
     ...completo.registro,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   await avisarAnuenio(dados)
   return {}
 }
@@ -532,7 +533,7 @@ export async function atualizarAnuenio(
     .from("pessoal_anuenio")
     .update(completo.registro, { count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Lançamento não encontrado." }
   await avisarAnuenio(dados)
   return {}
@@ -570,7 +571,7 @@ export async function criarNivelSalarial(
     ...registroNivel(dados),
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   await avisarNivelSalarial(dados)
   return {}
 }
@@ -584,7 +585,7 @@ export async function atualizarNivelSalarial(
     .from("pessoal_nivel_salarial")
     .update(registroNivel(dados), { count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Lançamento não encontrado." }
   await avisarNivelSalarial(dados)
   return {}
@@ -617,7 +618,7 @@ export async function aplicarReajusteSalarial(
       .eq("id", b.id)
     if (error) {
       return {
-        erro: `Reajuste interrompido após ${atualizados} de ${comSalario.length} degraus: ${error.message}. Reaplicar apenas nos degraus restantes.`,
+        erro: `Reajuste interrompido após ${atualizados} de ${comSalario.length} degraus: ${mensagemErro(error)}. Reaplicar apenas nos degraus restantes.`,
         atualizados,
       }
     }

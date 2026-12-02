@@ -13,6 +13,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { comParametro, semAncora, voltarSeguro } from "@/lib/voltar-lista"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Veículos › Manutenções — escrita.
@@ -203,7 +204,7 @@ export async function salvarManutencao(
       .from("veiculos")
       .upload(caminho, arquivo, { contentType: arquivo.type })
     if (erroUpload) {
-      return { erro: `Falha ao subir a nota fiscal: ${erroUpload.message}` }
+      return { erro: `Falha ao subir a nota fiscal: ${mensagemErro(erroUpload)}` }
     }
     notaUrl = caminho
   }
@@ -249,7 +250,7 @@ export async function salvarManutencao(
         .single()
 
   if (error || !gravado) {
-    return { erro: `Não foi possível salvar: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
 
   // Aberta a partir de um apontamento do checklist: já sai vinculada a ele
@@ -281,7 +282,7 @@ export async function excluirManutencao(
     .eq("id", id)
     .select("veiculo_id")
     .maybeSingle()
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (!apagada) return { erro: "Manutenção não encontrada." }
 
   revalidatePath(BASE)
@@ -350,7 +351,7 @@ export async function salvarPlano(
         .from("veiculos_manutencao_planos")
         .insert({ ...dados, emp_proprietaria_id: emp })
 
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   revalidatePath(`${BASE}/planos`)
   revalidatePath(BASE)
@@ -375,7 +376,7 @@ export async function removerPlano(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível remover: ${error.message}` }
+  if (error) return { erro: `Não foi possível remover: ${mensagemErro(error)}` }
 
   revalidatePath(`${BASE}/planos`)
   return { ok: "Programação removida." }

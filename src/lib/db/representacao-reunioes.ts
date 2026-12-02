@@ -14,6 +14,7 @@ import {
 } from "@/lib/representacao-reunioes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Reuniões com o empregador e setoriais, na página de cada empregador.
@@ -80,7 +81,7 @@ export async function listarReunioes(
     .range(de, de + f.porPagina - 1)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, linhas: [], total: 0 }
-    throw new Error(`Falha ao listar reuniões: ${error.message}`)
+    throw new Error(`Falha ao listar reuniões: ${mensagemErro(error)}`)
   }
   const ids = (data ?? []).map((r) => String(r.id))
   const contagem = new Map<string, number>()
@@ -326,7 +327,7 @@ export async function criarReuniao(
     .insert({ ...linha(d), empresa_id: empresaId, emp_proprietaria_id: emp, criado_por_id: autorId })
     .select("id")
     .single()
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REUNIOES : `Falha ao salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REUNIOES : `Falha ao salvar: ${mensagemErro(error)}` }
   await gravarParticipantes(String(data.id), d.participantes)
   return { id: String(data.id) }
 }
@@ -343,7 +344,7 @@ export async function atualizarReuniao(id: string, empresaId: string, d: DadosRe
     .maybeSingle()
   if (!atual) return { erro: "Reunião não encontrada." }
   const { error } = await admin.from("representacao_reunioes").update(linha(d)).eq("id", id).eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Falha ao salvar: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar: ${mensagemErro(error)}` }
   // Ata trocada ou removida: o arquivo antigo sai do armazenamento.
   if (d.ata !== undefined && atual.ata_caminho && atual.ata_caminho !== d.ata?.caminho) {
     await admin.storage.from(BUCKET).remove([String(atual.ata_caminho)])
@@ -364,7 +365,7 @@ export async function excluirReuniao(id: string, empresaId: string): Promise<{ e
     .maybeSingle()
   if (!r) return { erro: "Reunião não encontrada." }
   const { error } = await admin.from("representacao_reunioes").delete().eq("id", id).eq("emp_proprietaria_id", emp)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   if (r.ata_caminho) await admin.storage.from(BUCKET).remove([String(r.ata_caminho)])
   return {}
 }
@@ -380,7 +381,7 @@ export async function prepararEnvioAta(): Promise<{ caminho?: string; token?: st
   const admin = await createAdminClient()
   const caminho = `${await prefixoAta()}${randomUUID()}.pdf`
   const { data, error } = await admin.storage.from(BUCKET).createSignedUploadUrl(caminho)
-  if (error || !data) return { erro: `Não foi possível preparar o envio: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: `Não foi possível preparar o envio: ${mensagemErro(error)}` }
   return { caminho, token: data.token }
 }
 

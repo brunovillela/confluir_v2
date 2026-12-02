@@ -4,6 +4,7 @@ import { regrasConfiguradas } from "@/lib/db/auditoria-regras"
 import { esquemaAusente, hojeSP, lerEmLotes, lerEmLotesPorIds } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * FORNECEDORES RECORRENTES SEM CONTRATO (17/11/2026). Compra repetida no
@@ -101,7 +102,7 @@ export async function fornecedoresRecorrentesSemContrato(
     ])
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return vazio
-    throw new Error(`Falha ao ler as compras: ${(e as Error).message}`)
+    throw new Error(`Falha ao ler as compras: ${mensagemErro(e)}`)
   }
 
   const comContrato = new Set(

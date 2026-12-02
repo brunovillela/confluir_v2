@@ -7,6 +7,7 @@ import { MODELO_IA_PADRAO, precoDeReferencia } from "@/lib/ia-precos-referencia"
 import { cifrarSegredo, decifrarSegredo, decifrarSegredoDetalhado, segredosConfigurados } from "@/lib/segredos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Configuração da IA da entidade (tabela ia_config) — Gestão › Inteligência
@@ -227,7 +228,7 @@ async function gravar(campos: Linha, usuarioId: string): Promise<{ erro?: string
       { emp_proprietaria_id: emp, ...campos, atualizado_por: usuarioId, updated_at: new Date().toISOString() },
       { onConflict: "emp_proprietaria_id" }
     )
-  if (error) return { erro: esquemaAusente(error) ? "Falta aplicar a migração da Gestão (ia_config)." : `Falha ao salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? "Falta aplicar a migração da Gestão (ia_config)." : `Falha ao salvar: ${mensagemErro(error)}` }
   return {}
 }
 

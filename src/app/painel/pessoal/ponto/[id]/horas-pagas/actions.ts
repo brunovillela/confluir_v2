@@ -6,6 +6,7 @@ import { redirect } from "next/navigation"
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { aplicarHorasPagas, esquecerLeituras, interpretarAmbiguas, lerEscaneados } from "@/lib/db/ponto-horas-pagas"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /** Horas extras pagas lidas do contracheque (Ponto, Fase 2 — 28/11/2026). */
 const exigir = () => requirePermissao("pessoal_gestao")
@@ -23,7 +24,7 @@ export async function aplicarHorasPagasAction(_p: EstadoForm, f: FormData): Prom
   try {
     r = await aplicarHorasPagas(remessa, cc, ids, f.get("recalcular") === "on")
   } catch (e) {
-    return { erro: (e as Error).message }
+    return { erro: mensagemErro(e) }
   }
   if (r.erro) return { erro: r.erro }
   revalidatePath("/painel/pessoal/ponto", "layout")

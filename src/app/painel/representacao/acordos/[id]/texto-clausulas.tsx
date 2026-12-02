@@ -21,6 +21,7 @@ import {
 } from "../actions"
 import { confirmar, confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const SELECT =
   "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
@@ -66,7 +67,7 @@ export function EnviarDocumento({
       .uploadToSignedUrl(envio.caminho, envio.token, arquivo, { contentType: "application/pdf" })
     if (error) {
       setEtapa("parado")
-      setResultado({ erro: `Falha ao enviar o PDF: ${error.message}` })
+      setResultado({ erro: `Falha ao enviar o PDF: ${mensagemErro(error)}` })
       return
     }
     const conf = await confirmarDocumentoAction(acordoId, envio.caminho)

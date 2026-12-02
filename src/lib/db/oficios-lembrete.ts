@@ -6,6 +6,7 @@ import { avisar, type Destinatario } from "@/lib/db/avisos"
 import { esquemaAusente, hojeSP, texto } from "@/lib/db/comum"
 import type { ContextoEmail } from "@/lib/email"
 import { marcoDoLembreteAssinatura } from "@/lib/oficios-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const DIA_SP = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" })
 
@@ -43,7 +44,7 @@ export async function lembrarOficiosParados(
     .not("enviado_por_id", "is", null)
     .limit(500)
   if (error) {
-    if (!esquemaAusente(error)) erros.push(error.message)
+    if (!esquemaAusente(error)) erros.push(mensagemErro(error))
     return { parados: 0, avisos: 0, erros }
   }
   const lista = oficios ?? []
@@ -106,7 +107,7 @@ export async function lembrarOficiosParados(
     })
     if (falha?.code === "23505") continue
     if (falha && !esquemaAusente(falha)) {
-      erros.push(`${o.id}: ${falha.message}`)
+      erros.push(`${o.id}: ${mensagemErro(falha)}`)
       continue
     }
     const itens = porRemetente.get(remetenteId) ?? []
@@ -149,7 +150,7 @@ export async function lembrarOficiosParados(
         amb
       )
     } catch (e) {
-      erros.push(`${remetenteId}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${remetenteId}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { parados, avisos, erros }

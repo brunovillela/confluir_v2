@@ -7,6 +7,7 @@ import { enviarEmail, type ContextoEmail } from "@/lib/email"
 import { botaoEmail, escaparHtml, linkReserva, paragrafo, textoSuave, tituloEmail } from "@/lib/email-layout"
 import { formatarMoeda } from "@/lib/formato"
 import { MAX_LEMBRETES, proximaAcaoLembrete } from "@/lib/rpa-lembrete-regra"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Lembretes da assinatura do RPA (onda 3 do plano do RPA), pelo tick diário
@@ -35,7 +36,7 @@ export async function lembrarAssinaturasRpa(
     .eq("situacao", "pendente")
     .limit(500)
   if (error) {
-    if (!esquemaAusente(error)) erros.push(error.message)
+    if (!esquemaAusente(error)) erros.push(mensagemErro(error))
     return { lembretes: 0, esgotados: 0, erros }
   }
   const pendentes = (data ?? []) as Linha[]
@@ -154,7 +155,7 @@ export async function lembrarAssinaturasRpa(
         esgotados++
       }
     } catch (e) {
-      erros.push(`${String(a.id)}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${String(a.id)}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { lembretes, esgotados, erros }

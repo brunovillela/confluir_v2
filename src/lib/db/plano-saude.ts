@@ -20,6 +20,7 @@ import {
 } from "@/lib/plano-saude"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * PLANO DE SAÚDE DOS FUNCIONÁRIOS (24/11/2026) — leitura e gravação. A conta
@@ -203,7 +204,7 @@ export async function listarContratosSaude(): Promise<{
     .order("nome")
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, contratos: [] }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   const contratos = (data ?? []).map(contratoDaLinha)
   const [produtos, ativos] = await Promise.all([
@@ -251,7 +252,7 @@ export async function obterContratoSaude(id: string): Promise<ContratoCompleto |
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   if (!c) return null
   const { data: ps } = await admin
@@ -587,7 +588,7 @@ function mensagem(e: { code?: string; message: string }): string {
   if (esquemaAusente(e)) return "O plano de saúde ainda não está ligado nesta entidade (falta aplicar a atualização do banco de dados)."
   if (e.code === "23505") return "Já existe um registro igual (mesma vigência ou mesmo grau)."
   if (e.code === "23503") return "Este registro está em uso e não pode ser apagado."
-  return e.message
+  return mensagemErro(e)
 }
 
 export async function salvarContratoSaude(id: string | null, dados: Linha, usuarioId: string): Promise<Resultado> {

@@ -32,6 +32,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 /**
  * Assinatura eletrônica da minuta de contrato.
@@ -219,7 +220,7 @@ export async function enviarMinutaParaAssinatura(
     .eq("deletado", false)
     .maybeSingle()
   if (erroMinuta) {
-    return { erro: esquemaAusente(erroMinuta) ? AVISO_SQL_ASSINATURA_MINUTA : erroMinuta.message }
+    return { erro: esquemaAusente(erroMinuta) ? AVISO_SQL_ASSINATURA_MINUTA : mensagemErro(erroMinuta) }
   }
   if (!m?.texto) return { erro: "Minuta não encontrada." }
   if (!m.finalizada) return { erro: "Marque a minuta como finalizada (revisada) antes de enviar para assinatura." }
@@ -277,9 +278,9 @@ export async function enviarMinutaParaAssinatura(
   ])
   if (error) {
     return {
-      erro: esquemaAusente(error) || /check constraint|violates/i.test(error.message)
+      erro: esquemaAusente(error) || /check constraint|violates/i.test(textoDoErro(error))
         ? AVISO_SQL_ASSINATURA_MINUTA
-        : `Não foi possível enviar: ${error.message}`,
+        : `Não foi possível enviar: ${mensagemErro(error)}`,
     }
   }
 
@@ -770,7 +771,7 @@ export async function anexarAssinadoExterno(
   const { error: erroUpload } = await admin.storage
     .from("documentos")
     .upload(caminho, arquivo, { contentType: "application/pdf" })
-  if (erroUpload) return { erro: `Falha ao guardar o PDF: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha ao guardar o PDF: ${mensagemErro(erroUpload)}` }
   const agora = new Date().toISOString()
   const patchMinuta = { arquivo_assinado: caminho, arquivo_assinado_em: agora, arquivo_assinado_por_id: usuarioId, updated_at: agora }
   let { error } = await admin
@@ -782,7 +783,7 @@ export async function anexarAssinadoExterno(
     // Sem a coluna assinatura_validacao (supabase/assinatura-validacao.sql): grava sem o resultado.
     ;({ error } = await admin.from("contratos_minutas").update(patchMinuta).eq("id", minutaId).eq("emp_proprietaria_id", emp))
   }
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_ASSINATURA_MINUTA : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_ASSINATURA_MINUTA : mensagemErro(error) }
   return {}
 }
 

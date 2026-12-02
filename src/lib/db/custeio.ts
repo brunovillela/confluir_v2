@@ -37,6 +37,7 @@ import {
 import { dadoRepetido } from "@/lib/db/dados-bancarios-repetida"
 import { donosDaPessoa } from "@/lib/db/dados-bancarios-pessoa"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Custeio Institucional — a instituição banca despesas EM FAVOR DE pessoas
@@ -150,7 +151,7 @@ export async function listarFinalidades(
     .order("nome", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar finalidades: ${error.message}`)
+    throw new Error(`Falha ao listar finalidades: ${mensagemErro(error)}`)
   }
   return (data ?? []) as FinalidadeLinha[]
 }
@@ -197,7 +198,7 @@ export async function salvarFinalidade(dados: {
       .update(registro)
       .eq("id", dados.id)
       .eq("emp_proprietaria_id", await tenantAtual())
-    if (error) return { erro: `Falha ao salvar finalidade: ${error.message}` }
+    if (error) return { erro: `Falha ao salvar finalidade: ${mensagemErro(error)}` }
     return { ok: true, id: dados.id }
   }
 
@@ -208,7 +209,7 @@ export async function salvarFinalidade(dados: {
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SCHEMA }
-    return { erro: `Falha ao criar finalidade: ${error.message}` }
+    return { erro: `Falha ao criar finalidade: ${mensagemErro(error)}` }
   }
   return { ok: true, id: (data as { id: string }).id }
 }
@@ -234,7 +235,7 @@ export async function listarConvidados(
   const { data, error } = await q.order("nome", { ascending: true }).limit(200)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar convidados: ${error.message}`)
+    throw new Error(`Falha ao listar convidados: ${mensagemErro(error)}`)
   }
   return (data ?? []) as ConvidadoLinha[]
 }
@@ -291,7 +292,7 @@ export async function salvarConvidado(dados: {
       .update(registro)
       .eq("id", dados.id)
       .eq("emp_proprietaria_id", await tenantAtual())
-    if (error) return { erro: `Falha ao salvar convidado: ${error.message}` }
+    if (error) return { erro: `Falha ao salvar convidado: ${mensagemErro(error)}` }
     return { ok: true, id: dados.id }
   }
 
@@ -302,7 +303,7 @@ export async function salvarConvidado(dados: {
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SCHEMA }
-    return { erro: `Falha ao criar convidado: ${error.message}` }
+    return { erro: `Falha ao criar convidado: ${mensagemErro(error)}` }
   }
   return { ok: true, id: (data as { id: string }).id }
 }
@@ -327,7 +328,7 @@ export async function listarDiretoresParaCusteio(): Promise<BeneficiarioOpcao[]>
     .limit(500)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar diretores: ${error.message}`)
+    throw new Error(`Falha ao listar diretores: ${mensagemErro(error)}`)
   }
   return (data ?? []).map((d) => ({
     id: String(d.id),
@@ -355,7 +356,7 @@ export async function buscarFiliadosParaCusteio(
     .limit(20)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao buscar filiados: ${error.message}`)
+    throw new Error(`Falha ao buscar filiados: ${mensagemErro(error)}`)
   }
   return (data ?? []).map((f) => ({
     id: String(f.id),
@@ -507,7 +508,7 @@ export async function listarCusteios(
     .limit(500)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar custeios: ${error.message}`)
+    throw new Error(`Falha ao listar custeios: ${mensagemErro(error)}`)
   }
 
   const concluidos = await custeiosConcluidos(
@@ -821,7 +822,7 @@ export async function criarCusteio(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SCHEMA }
-    return { erro: `Falha ao criar custeio: ${error.message}` }
+    return { erro: `Falha ao criar custeio: ${mensagemErro(error)}` }
   }
   return { ok: true, id: (data as { id: string }).id }
 }
@@ -852,7 +853,7 @@ export async function atualizarCusteio(
     .update({ ...registro.registro, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao salvar custeio: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar custeio: ${mensagemErro(error)}` }
   return { ok: true, id }
 }
 
@@ -877,7 +878,7 @@ export async function submeterCusteio(id: string): Promise<ResultadoAcao> {
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao submeter: ${error.message}` }
+  if (error) return { erro: `Falha ao submeter: ${mensagemErro(error)}` }
   return { ok: true, id }
 }
 
@@ -912,7 +913,7 @@ export async function autorizarCusteio(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao autorizar: ${error.message}` }
+  if (error) return { erro: `Falha ao autorizar: ${mensagemErro(error)}` }
   return geracao
 }
 
@@ -944,7 +945,7 @@ export async function reprovarCusteio(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao reprovar: ${error.message}` }
+  if (error) return { erro: `Falha ao reprovar: ${mensagemErro(error)}` }
   return { ok: true, id }
 }
 
@@ -967,7 +968,7 @@ export async function reabrirCusteioReprovado(id: string): Promise<ResultadoAcao
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "reprovado")
     .select("id")
-  if (error) return { erro: `Falha ao reabrir: ${error.message}` }
+  if (error) return { erro: `Falha ao reabrir: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Só custeio reprovado pode ser reaberto para correção." }
   return { ok: true, id }
 }
@@ -1069,7 +1070,7 @@ export async function cancelarCusteio(
     .eq("emp_proprietaria_id", empId)
     .eq("situacao", situacao)
     .select("id")
-  if (error) return { erro: `Falha ao cancelar: ${error.message}` }
+  if (error) return { erro: `Falha ao cancelar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "O custeio mudou de situação enquanto você cancelava. Recarregue a página." }
   }
@@ -1187,7 +1188,7 @@ async function gerarOrdensCusteio(
     .not("excluido", "is", true)
   if (erroExist) {
     if (esquemaAusente(erroExist)) return { erro: AVISO_SCHEMA }
-    return { erro: `Falha ao checar ordens: ${erroExist.message}` }
+    return { erro: `Falha ao checar ordens: ${mensagemErro(erroExist)}` }
   }
   const jaTem = new Set(
     (existentes ?? [])
@@ -1276,7 +1277,7 @@ async function gerarOrdensCusteio(
   const { data: criadas, error: erroIns } = await inserirOrdensVerificadasCompat(registros, {})
   if (erroIns) {
     if (esquemaAusente(erroIns)) return { erro: AVISO_SCHEMA }
-    return { erro: `Falha ao gerar as ordens: ${erroIns.message}` }
+    return { erro: `Falha ao gerar as ordens: ${mensagemErro(erroIns)}` }
   }
   await registrarEvento(
     (criadas ?? []).map((o) => o.id),
@@ -1365,7 +1366,7 @@ export async function salvarFormalizacaoCusteio(
       // SQL: supabase/diarias-remessas-autorizacao-custeio.sql.
       return { erro: "O anexo da formalização ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao salvar a formalização: ${error.message}` }
+    return { erro: `Falha ao salvar a formalização: ${mensagemErro(error)}` }
   }
   await formalizacaoNasOrdens(id, up.caminho, texto(antes?.arquivo_formalizacao))
   return { ok: true, id }
@@ -1673,7 +1674,7 @@ export async function gerarNovasOrdensCusteio(
     .select("vencimento, situacao, excluido")
     .eq("custeio_id", custeioId)
     .eq("emp_proprietaria_id", empId)
-  if (erroExist) return { erro: `Falha ao checar ordens: ${erroExist.message}` }
+  if (erroExist) return { erro: `Falha ao checar ordens: ${mensagemErro(erroExist)}` }
   const jaTem = new Set(
     (existentes ?? [])
       .filter((o) => o.excluido !== true && o.situacao !== "Cancelada")
@@ -1755,7 +1756,7 @@ export async function gerarNovasOrdensCusteio(
     if (caminhosBoletos.length) await admin.storage.from("compras").remove(caminhosBoletos)
     if (erroIns.apontamentos) return { apontamentos: erroIns.apontamentos }
     if (esquemaAusente(erroIns)) return { erro: AVISO_SCHEMA }
-    return { erro: `Falha ao gerar as ordens: ${erroIns.message}` }
+    return { erro: `Falha ao gerar as ordens: ${mensagemErro(erroIns)}` }
   }
   await registrarEvento(
     (criadas ?? []).map((o) => o.id),
@@ -1789,7 +1790,7 @@ async function ordemDoCusteio(custeioId: string, ordemId: string) {
     .eq("emp_proprietaria_id", await tenantAtual())
     .not("excluido", "is", true)
     .maybeSingle()
-  if (error) return { erro: `Falha ao carregar a ordem: ${error.message}` }
+  if (error) return { erro: `Falha ao carregar a ordem: ${mensagemErro(error)}` }
   if (!o || texto(o.custeio_id) !== custeioId) return { erro: "Ordem não encontrada neste custeio." }
   if (o.data_pagamento || !ordemMexivelPeloCusteio(o)) {
     return {
@@ -1857,7 +1858,7 @@ export async function excluirOrdemCusteio(
     .eq("id", ordemId)
     .eq("situacao", String(o.situacao))
     .select("id")
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "A ordem mudou de situação enquanto você decidia — recarregue a página." }
   }
@@ -1891,7 +1892,7 @@ export async function excluirOrdensCusteio(
     .eq("emp_proprietaria_id", await tenantAtual())
     .not("excluido", "is", true)
     .in("id", ids)
-  if (error) return { erro: `Falha ao carregar as ordens: ${error.message}` }
+  if (error) return { erro: `Falha ao carregar as ordens: ${mensagemErro(error)}` }
   const podem = (data ?? [])
     .filter((o) => SITUACOES_NAO_AUTORIZADAS.includes(String(o.situacao)) && !o.data_pagamento)
     .map((o) => String(o.id))
@@ -1904,7 +1905,7 @@ export async function excluirOrdensCusteio(
     .in("id", podem)
     .in("situacao", SITUACOES_NAO_AUTORIZADAS)
     .select("id")
-  if (erroUpd) return { erro: `Não foi possível excluir: ${erroUpd.message}` }
+  if (erroUpd) return { erro: `Não foi possível excluir: ${mensagemErro(erroUpd)}` }
   const excluidasIds = (feitas ?? []).map((o) => String(o.id))
   await registrarEvento(excluidasIds, "excluida", await usuarioDaTrilha(), "Excluída pelo custeio (não autorizada).")
   return { excluidas: excluidasIds.length, recusadas: ids.length - excluidasIds.length }

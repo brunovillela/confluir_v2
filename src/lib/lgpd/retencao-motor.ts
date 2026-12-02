@@ -3,6 +3,7 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { REGRAS_RETENCAO, definicaoRegra, type DefinicaoRegra } from "@/lib/lgpd/retencao-regras"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * MOTOR DE RETENÇÃO (seção 4 de docs/lgpd/retencao.md).
@@ -88,7 +89,7 @@ async function lerPaginado(
   const linhas: Record<string, unknown>[] = []
   for (let de = 0; de < LIMITE_POR_RODADA; de += PAGINA) {
     const { data, error } = await montar(de, de + PAGINA - 1)
-    if (error) throw new Error(error.message)
+    if (error) throw new Error(mensagemErro(error))
     const pagina = (data ?? []) as Record<string, unknown>[]
     linhas.push(...pagina)
     if (pagina.length < PAGINA) return { linhas, limiteAtingido: false }
@@ -104,7 +105,7 @@ async function eliminarPorIds(ctx: Contexto, tabela: string, ids: string[]): Pro
       .delete({ count: "exact" })
       .eq("emp_proprietaria_id", ctx.tenantId)
       .in("id", lote)
-    if (error) throw new Error(`${tabela}: ${error.message}`)
+    if (error) throw new Error(`${tabela}: ${mensagemErro(error)}`)
     n += count ?? 0
   }
   return n
@@ -121,7 +122,7 @@ async function removerArquivos(
   for (const lote of lotes(caminhos, 100)) {
     const { error } = await ctx.client.storage.from(bucket).remove(lote)
     // remove() não falha por arquivo inexistente: o que não existe já saiu.
-    if (error) falhas.push(`${bucket}: ${error.message}`)
+    if (error) falhas.push(`${bucket}: ${mensagemErro(error)}`)
     else lote.forEach((c) => ok.add(c))
   }
   return { ok, falhas }
@@ -145,7 +146,7 @@ async function pessoasDosUsuarios(
   const pessoas = new Map<string, { cpf: string | null; email: string | null }>()
   for (const lote of lotes([...new Set(usuarioIds)])) {
     const { data, error } = await ctx.client.from("usuarios").select("id, cpf, email").in("id", lote)
-    if (error) throw new Error(`usuarios: ${error.message}`)
+    if (error) throw new Error(`usuarios: ${mensagemErro(error)}`)
     for (const u of data ?? []) {
       pessoas.set(String(u.id), { cpf: texto(u.cpf)?.replace(/\D/g, "") ?? null, email: texto(u.email)?.toLowerCase() ?? null })
     }
@@ -228,7 +229,7 @@ const EXECUTORES: Record<string, Executor> = {
             )
             .eq("emp_proprietaria_id", ctx.tenantId)
             .in("id", lote)
-          if (error) throw new Error(`eventos_inscricoes: ${error.message}`)
+          if (error) throw new Error(`eventos_inscricoes: ${mensagemErro(error)}`)
           linhas += count ?? 0
         }
       }
@@ -301,7 +302,7 @@ const EXECUTORES: Record<string, Executor> = {
           .eq("emp_proprietaria_id", ctx.tenantId)
           .in("solicitacao_id", lote)
           .gte("created_at", corte)
-        if (error) throw new Error(`filiacao_solicitacao_eventos: ${error.message}`)
+        if (error) throw new Error(`filiacao_solicitacao_eventos: ${mensagemErro(error)}`)
         for (const e of data ?? []) recentes.add(String(e.solicitacao_id))
       }
       return {
@@ -370,7 +371,7 @@ const EXECUTORES: Record<string, Executor> = {
           .update({ usuario_id: null, erro: null }, { count: "exact" })
           .eq("emp_proprietaria_id", ctx.tenantId)
           .in("id", lote)
-        if (error) throw new Error(`ia_uso: ${error.message}`)
+        if (error) throw new Error(`ia_uso: ${mensagemErro(error)}`)
         linhas += count ?? 0
       }
       return { linhas, arquivos: 0, falhas: [] }
@@ -409,7 +410,7 @@ const EXECUTORES: Record<string, Executor> = {
           .update({ destinatario: null, usuario_id: null }, { count: "exact" })
           .eq("emp_proprietaria_id", ctx.tenantId)
           .in("id", lote)
-        if (error) throw new Error(`email_envios: ${error.message}`)
+        if (error) throw new Error(`email_envios: ${mensagemErro(error)}`)
         linhas += count ?? 0
       }
       return { linhas, arquivos: 0, falhas: [] }
@@ -478,7 +479,7 @@ async function carregarBloqueios(ctx: Contexto): Promise<Bloqueios> {
     .is("encerrado_em", null)
   // Sem a tabela de bloqueios não há como saber quem está em processo:
   // melhor não apagar nada.
-  if (error) throw new Error(`lgpd_bloqueios_litigio: ${error.message}`)
+  if (error) throw new Error(`lgpd_bloqueios_litigio: ${mensagemErro(error)}`)
   const b: Bloqueios = { cpfs: new Set(), emails: new Set(), registros: new Set() }
   for (const l of data ?? []) {
     if (l.cpf) b.cpfs.add(String(l.cpf))
@@ -527,13 +528,13 @@ export async function regrasDoTenant(ctx: Contexto): Promise<RegraGravada[]> {
     })),
     { onConflict: "emp_proprietaria_id,codigo", ignoreDuplicates: true }
   )
-  if (erroUpsert) throw new Error(`lgpd_regras_retencao: ${erroUpsert.message}`)
+  if (erroUpsert) throw new Error(`lgpd_regras_retencao: ${mensagemErro(erroUpsert)}`)
   const { data, error } = await ctx.client
     .from("lgpd_regras_retencao")
     .select("id, codigo, prazo_padrao_dias, prazo_minimo_dias, prazo_dias, ativa")
     .eq("emp_proprietaria_id", ctx.tenantId)
     .order("codigo")
-  if (error) throw new Error(`lgpd_regras_retencao: ${error.message}`)
+  if (error) throw new Error(`lgpd_regras_retencao: ${mensagemErro(error)}`)
   return (data ?? []).map(regraDaLinha)
 }
 
@@ -566,7 +567,7 @@ async function executarRegra(
   let execucaoId: string | null = null
   if (modo === "real") {
     const { data, error } = await ctx.client.from("lgpd_retencao_execucoes").insert(livro).select("id").single()
-    if (error) return { ...resultado, erro: `livro: ${error.message}` }
+    if (error) return { ...resultado, erro: `livro: ${mensagemErro(error)}` }
     execucaoId = String(data.id)
   }
 
@@ -604,7 +605,7 @@ async function executarRegra(
   const { error } = execucaoId
     ? await ctx.client.from("lgpd_retencao_execucoes").update(fim).eq("id", execucaoId)
     : await ctx.client.from("lgpd_retencao_execucoes").insert({ ...livro, ...fim })
-  if (error && !resultado.erro) resultado.erro = `livro: ${error.message}`
+  if (error && !resultado.erro) resultado.erro = `livro: ${mensagemErro(error)}`
   return resultado
 }
 

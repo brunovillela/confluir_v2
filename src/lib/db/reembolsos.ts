@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/env"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { conferirDataDespesa, porcentagemTexto, valorReembolsavel } from "@/lib/reembolsos-calculo"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Reembolsos do ACT — benefícios aprovados em acordo coletivo (ex.: auxílio
@@ -58,7 +59,7 @@ export async function listarTiposReembolso(): Promise<{
     .order("nome", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, tipos: [] }
-    throw new Error(`Falha ao listar tipos de reembolso: ${error.message}`)
+    throw new Error(`Falha ao listar tipos de reembolso: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -162,7 +163,7 @@ export async function listarReembolsos(): Promise<{
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, reembolsos: [] }
-    throw new Error(`Falha ao listar reembolsos: ${error.message}`)
+    throw new Error(`Falha ao listar reembolsos: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -182,7 +183,7 @@ export async function meusReembolsos(usuarioId: string): Promise<{
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, reembolsos: [] }
-    throw new Error(`Falha ao listar seus reembolsos: ${error.message}`)
+    throw new Error(`Falha ao listar seus reembolsos: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -201,7 +202,7 @@ export async function buscarReembolso(
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar reembolso: ${error.message}`)
+    throw new Error(`Falha ao buscar reembolso: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const [linha] = await normalizar([data as Record<string, unknown>])
@@ -233,7 +234,7 @@ export async function prazoReembolsoDias(): Promise<number | null> {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao ler o prazo dos reembolsos: ${error.message}`)
+    throw new Error(`Falha ao ler o prazo dos reembolsos: ${mensagemErro(error)}`)
   }
   const n = data?.reembolso_prazo_dias
   return n == null ? null : Number(n)
@@ -247,7 +248,7 @@ export async function salvarPrazoReembolso(dias: number | null): Promise<{ erro?
   const { error } = await admin
     .from("pessoal_folha_config")
     .upsert({ emp_proprietaria_id: await tenantAtual(), reembolso_prazo_dias: dias }, { onConflict: "emp_proprietaria_id" })
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -290,7 +291,7 @@ export async function criarReembolso(
         erro: "Os reembolsos ainda não estão ativados nesta instalação. Avise o suporte do Confluir.",
       }
     }
-    return { erro: `Não foi possível solicitar: ${error.message}` }
+    return { erro: `Não foi possível solicitar: ${mensagemErro(error)}` }
   }
 
   // Onda 2 (U2): a gestão de pessoal fica sabendo do pedido na hora.
@@ -323,7 +324,7 @@ export async function cancelarReembolso(
     .eq("funcionario_id", usuarioId)
     .eq("situacao", "aguardando")
     .select("id")
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "Solicitação não encontrada ou já avaliada." }
   }
@@ -465,7 +466,7 @@ export async function avaliarReembolso(
     .eq("id", id)
     .eq("situacao", "aguardando")
     .select("id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "Esta solicitação já foi avaliada ou cancelada." }
   }
@@ -512,7 +513,7 @@ async function passarAPago(ids: string[]): Promise<{ erro?: string; pagos: Reemb
     .in("id", ids)
     .eq("situacao", "aprovado")
     .select("funcionario_id, valor_aprovado, pagamento_mes, pagamento_ano, tipo_id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}`, pagos: [] }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}`, pagos: [] }
   return { pagos: (data ?? []) as ReembolsoPago[] }
 }
 

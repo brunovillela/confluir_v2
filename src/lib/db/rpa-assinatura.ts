@@ -41,6 +41,7 @@ import { RpaPDF } from "@/lib/pdf/rpa"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Assinatura do RPA pelo prestador.
@@ -283,7 +284,7 @@ export async function enviarRpaParaAssinatura(
       erro:
         !error || esquemaAusente(error) || /check constraint|violates/i.test(error.message)
           ? AVISO_SQL_ASSINATURA_RPA
-          : `Não foi possível enviar: ${error.message}`,
+          : `Não foi possível enviar: ${mensagemErro(error)}`,
     }
   }
   await admin
@@ -375,7 +376,7 @@ export async function registrarRpaAssinado(
     ;({ error } = await admin.from("compras_rpa").update(base).eq("id", rpa.id).eq("emp_proprietaria_id", emp))
   }
   // Falta aplicar supabase/rpa-avulso.sql.
-  if (error) return { erro: esquemaAusente(error) ? "O anexo do recibo assinado ainda não está ativado nesta instalação. Avise o suporte do Confluir." : `Não foi possível gravar o recibo: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? "O anexo do recibo assinado ainda não está ativado nesta instalação. Avise o suporte do Confluir." : `Não foi possível gravar o recibo: ${mensagemErro(error)}` }
 
   // O anterior (substituído) sai do bucket.
   if (rpa.arquivoAssinado && rpa.arquivoAssinado !== caminho && !/^(https?:)?\/\//.test(rpa.arquivoAssinado)) {

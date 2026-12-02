@@ -9,6 +9,7 @@ import {
   type SituacaoPlano,
 } from "@/lib/db/veiculos-manutencoes"
 import { createServiceClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Aviso ATIVO das preventivas da frota (cron diário, /api/veiculos/preventivas/tick).
@@ -95,7 +96,7 @@ export async function expirarSolicitacoesVencidas(): Promise<number> {
     .in("situacao", ["solicitada", "atendida"])
     .or(`data_retorno.lt.${hoje},and(data_retorno.is.null,data_retirada.lt.${hoje})`)
     .select("id")
-  if (error) throw new Error(`Falha ao expirar solicitações: ${error.message}`)
+  if (error) throw new Error(`Falha ao expirar solicitações: ${mensagemErro(error)}`)
   return (data ?? []).length
 }
 

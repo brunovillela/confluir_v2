@@ -11,6 +11,7 @@ import { chaveMatricula, chaveNome } from "@/lib/casamento"
 import { limparCpf } from "@/lib/cpf"
 import { type FormaRecebimento, formaRecebimento } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Receitas — remessas de recebimento de contribuições.
@@ -135,7 +136,7 @@ export async function listarRemessas(): Promise<RemessaLinha[]> {
     .select("id, ano, mes, tipo, aberto, ordem")
     .eq("emp_proprietaria_id", await tenantAtual())
     .order("ordem", { ascending: false, nullsFirst: false })
-  if (error) throw new Error(`Falha ao listar remessas: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar remessas: ${mensagemErro(error)}`)
   return (data ?? []).map((r) => ({
     ...r,
     rotulo: rotuloRemessa(r.ordem, r.ano),
@@ -191,7 +192,7 @@ async function lancamentosDaRemessa(
         break
       }
       if (tentativa >= 3 || !resposta.error.message.includes("timeout")) {
-        throw new Error(`Falha ao carregar a remessa: ${resposta.error.message}`)
+        throw new Error(`Falha ao carregar a remessa: ${mensagemErro(resposta.error)}`)
       }
     }
     linhas.push(...(data ?? []))
@@ -300,7 +301,7 @@ export async function detalheRemessa(
             // Timeout: provavelmente falta o índice de remessas de supabase/indices-filiacao.sql.
             ? "A consulta dos lançamentos demorou demais e foi interrompida. Recarregue a página; se continuar, avise o suporte do Confluir."
             : e instanceof Error
-              ? e.message
+              ? mensagemErro(e)
               : "Falha ao carregar os lançamentos.",
       })
     ),
@@ -820,7 +821,7 @@ export async function registrarFormaNoCadastro(
       ? q.or(`forma_recebimento_ordem.is.null,forma_recebimento_ordem.lte.${ordem}`)
       : q.is("forma_recebimento_ordem", null)
     const { error } = await q
-    if (error) throw new Error(`Falha ao atualizar a forma no cadastro: ${error.message}`)
+    if (error) throw new Error(`Falha ao atualizar a forma no cadastro: ${mensagemErro(error)}`)
   }
 }
 

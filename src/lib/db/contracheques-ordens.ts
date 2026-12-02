@@ -18,6 +18,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Contracheque → ordem de pagamento em favor do funcionário.
@@ -53,7 +54,7 @@ export async function obterConfigContracheques(): Promise<ConfigContracheques> {
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
   if (error && !esquemaAusente(error)) {
-    throw new Error(`Falha ao ler a configuração dos contracheques: ${error.message}`)
+    throw new Error(`Falha ao ler a configuração dos contracheques: ${mensagemErro(error)}`)
   }
   return {
     disponivel: !error,
@@ -92,7 +93,7 @@ export async function salvarConfigContracheques(
   )
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_FOLHA }
-    return { erro: `Falha ao salvar a configuração: ${error.message}` }
+    return { erro: `Falha ao salvar a configuração: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -106,7 +107,7 @@ export async function centrosDeCustoParaFolha(): Promise<{ id: string; nome: str
     .eq("emp_proprietaria_id", await tenantAtual())
     .order("classificador", { ascending: true, nullsFirst: false })
     .order("nome_da_conta", { ascending: true })
-  if (error) throw new Error(`Falha ao listar centros de custo: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar centros de custo: ${mensagemErro(error)}`)
   return (data ?? [])
     .filter((c) => c.usavel !== false)
     .map((c) => ({
@@ -170,7 +171,7 @@ export async function dadosBancariosDosFuncionarios(
       .in("usuario_id", usuarioIds.slice(de, de + 200))
       .order("favorito", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
-    if (error) throw new Error(`Falha ao ler dados bancários: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler dados bancários: ${mensagemErro(error)}`)
     for (const d of data ?? []) {
       const id = String(d.usuario_id)
       if (!mapa.has(id)) mapa.set(id, mapearDadosBancarios(d))
@@ -205,7 +206,7 @@ export async function salvarDadosBancariosFuncionario(
   const { data, error } = atual
     ? await admin.from("dados_bancarios").update(linha).eq("id", atual.id).eq("usuario_id", usuarioId).select("id").maybeSingle()
     : await admin.from("dados_bancarios").insert({ ...linha, usuario_id: usuarioId }).select("id").single()
-  if (error) return { erro: `Falha ao salvar os dados bancários: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar os dados bancários: ${mensagemErro(error)}` }
   // Ordens antigas da pessoa que esperavam a conta (sem forma) recebem esta.
   if (data?.id) await ligarOrdensSemForma(String(data.id)).catch((e) => console.error("ligarOrdensSemForma:", e))
   return {}
@@ -258,7 +259,7 @@ export async function gerarOrdemDoContracheque(p: {
   const { error: erroUpload } = await admin.storage
     .from("comprovantes")
     .upload(caminho, p.pdf, { contentType: "application/pdf", upsert: true })
-  if (erroUpload) return { erro: `Falha ao anexar o contracheque à ordem: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha ao anexar o contracheque à ordem: ${mensagemErro(erroUpload)}` }
 
   const pagarPorPix = Boolean(conta?.pix) && (conta?.preferePix === true || !conta?.conta)
   const descricao = [
@@ -286,7 +287,7 @@ export async function gerarOrdemDoContracheque(p: {
     }, {})
   if (error || !ordem) {
     await admin.storage.from("comprovantes").remove([caminho])
-    return { erro: `Não foi possível gerar a ordem de pagamento: ${error?.message}` }
+    return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(error)}` }
   }
   await registrarEvento(String(ordem.id), "criada", await usuarioDaTrilha(), "Gerada pelo lançamento do contracheque.")
 
@@ -297,7 +298,7 @@ export async function gerarOrdemDoContracheque(p: {
   if (erroVinculo) {
     await admin.from("ordens_pagamento").delete().eq("id", ordem.id)
     await admin.storage.from("comprovantes").remove([caminho])
-    return { erro: `Não foi possível vincular a ordem ao contracheque: ${erroVinculo.message}` }
+    return { erro: `Não foi possível vincular a ordem ao contracheque: ${mensagemErro(erroVinculo)}` }
   }
   return { ordemId: String(ordem.id), semDadosBancarios: !conta || (!conta.conta && !conta.pix) }
 }
@@ -333,7 +334,7 @@ export async function cancelarOrdemDoContracheque(
       descricao: [texto(data.descricao), `Cancelada: ${motivo}`].filter(Boolean).join(" "),
     })
     .eq("id", ordemId)
-  if (error) return { erro: `Não foi possível cancelar a ordem: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar a ordem: ${mensagemErro(error)}` }
   return {}
 }
 

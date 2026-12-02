@@ -12,6 +12,7 @@ import { DIAS_SEMANA } from "@/lib/pessoal-sst-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 async function exigir() {
   await requirePermissao("pessoal_gestao")
@@ -46,7 +47,7 @@ export async function salvarLimiarRotina(
     .from("empresa")
     .update({ sst_rotina_frequencia: freq })
     .eq("id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   revalidatePath("/painel/pessoal/atribuicoes")
   return { ok: "Limiar de recorrência atualizado." }
 }
@@ -70,7 +71,7 @@ export async function criarFuncao(
     })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Não foi possível criar: ${error?.message}` }
+  if (error || !data) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   revalidatePath("/painel/pessoal/atribuicoes/funcoes")
   redirect(`/painel/pessoal/atribuicoes/funcoes/${data.id}?salvo=1`)
 }
@@ -98,7 +99,7 @@ export async function atualizarFuncao(
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Função não encontrada." }
   revalidatePath(`/painel/pessoal/atribuicoes/funcoes/${id}`)
   revalidatePath("/painel/pessoal/atribuicoes/funcoes")
@@ -119,7 +120,7 @@ export async function excluirFuncao(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   revalidatePath("/painel/pessoal/atribuicoes/funcoes")
   redirect("/painel/pessoal/atribuicoes/funcoes?excluido=1")
 }
@@ -158,7 +159,7 @@ export async function importarFuncoesDosCargos(
         .range(de, ate)
     )
   } catch (e) {
-    return { erro: `Falha ao ler vínculos: ${e instanceof Error ? e.message : "?"}` }
+    return { erro: `Falha ao ler vínculos: ${e instanceof Error ? mensagemErro(e) : "?"}` }
   }
 
   // um cargo por pessoa (vínculo ativo mais recente com cargo preenchido)
@@ -285,7 +286,7 @@ export async function adicionarAtribuicao(
     atividade_id: txt(fd, "atividade_id"),
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível adicionar: ${error.message}` }
+  if (error) return { erro: `Não foi possível adicionar: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/funcoes/${funcaoId}`)
   return { ok: "Atribuição adicionada." }
 }
@@ -303,7 +304,7 @@ export async function excluirAtribuicao(
     .from("pessoal_atribuicoes_cargo")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (funcaoId) revalidatePath(`/painel/pessoal/atribuicoes/funcoes/${funcaoId}`)
   return { ok: "Atribuição removida." }
 }
@@ -334,7 +335,7 @@ export async function sugerirPlanoComIA(
       emp_proprietaria_id: emp,
     }))
   )
-  if (error) return { erro: `Não foi possível gravar as sugestões: ${error.message}` }
+  if (error) return { erro: `Não foi possível gravar as sugestões: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/funcoes/${funcaoId}`)
   return {
     ok: `${atribuicoes.length} atribuições sugeridas pela IA — revise e ajuste (edite ou remova o que não se aplicar).`,
@@ -361,7 +362,7 @@ export async function vincularFuncionario(
       { emp_proprietaria_id: emp, funcionario_id: funcionarioId, funcao_id: funcaoId },
       { onConflict: "emp_proprietaria_id,funcionario_id" }
     )
-  if (error) return { erro: `Não foi possível vincular: ${error.message}` }
+  if (error) return { erro: `Não foi possível vincular: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/funcoes/${funcaoId}`)
   return { ok: "Funcionário vinculado à função." }
 }
@@ -379,7 +380,7 @@ export async function desvincularFuncionario(
     .from("pessoal_funcionario_funcao")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível desvincular: ${error.message}` }
+  if (error) return { erro: `Não foi possível desvincular: ${mensagemErro(error)}` }
   if (funcaoId) revalidatePath(`/painel/pessoal/atribuicoes/funcoes/${funcaoId}`)
   return { ok: "Funcionário desvinculado." }
 }
@@ -412,7 +413,7 @@ export async function criarAtividade(
     .insert({ ...dados, emp_proprietaria_id: await tenantAtual() })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Não foi possível criar: ${error?.message}` }
+  if (error || !data) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   revalidatePath("/painel/pessoal/atribuicoes/atividades")
   redirect(`/painel/pessoal/atribuicoes/atividades/${data.id}?salvo=1`)
 }
@@ -432,7 +433,7 @@ export async function atualizarAtividade(
     .update({ ...dados, updated_at: new Date().toISOString() }, { count: "exact" })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Atividade não encontrada." }
   revalidatePath(`/painel/pessoal/atribuicoes/atividades/${id}`)
   revalidatePath("/painel/pessoal/atribuicoes/atividades")
@@ -448,7 +449,7 @@ export async function excluirAtividade(
   if (!id) return { erro: "Atividade inválida." }
   const admin = await createAdminClient()
   const { error } = await admin.from("pessoal_atividades").delete().eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   revalidatePath("/painel/pessoal/atribuicoes/atividades")
   redirect("/painel/pessoal/atribuicoes/atividades?excluido=1")
 }
@@ -467,7 +468,7 @@ export async function marcarAtividadeAvaliada(
     .update({ avaliada_em: hojeSP(), updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/atividades/${id}`)
   return { ok: "Avaliação da atividade registrada nesta data." }
 }
@@ -521,7 +522,7 @@ export async function salvarExecutor(
           { ...base, fornecedor_id: fornecedorId },
           { onConflict: "atividade_id,fornecedor_id" }
         )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: funcionarioId ? "Executor salvo." : "Prestador salvo." }
 }
@@ -539,7 +540,7 @@ export async function excluirExecutor(
     .from("pessoal_atividades_executores")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (atividadeId) revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Executor removido." }
 }
@@ -558,7 +559,7 @@ export async function revalidarExecutor(
     .from("pessoal_atividades_executores")
     .update({ avaliado_em: hojeSP(), updated_at: new Date().toISOString() })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   if (atividadeId) revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Atribuição revalidada nesta data." }
 }
@@ -581,7 +582,7 @@ export async function adicionarFerramenta(
     tipo: txt(fd, "tipo"),
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível adicionar: ${error.message}` }
+  if (error) return { erro: `Não foi possível adicionar: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Ferramenta adicionada." }
 }
@@ -599,7 +600,7 @@ export async function excluirFerramenta(
     .from("pessoal_atividades_ferramentas")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (atividadeId) revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Ferramenta removida." }
 }
@@ -624,7 +625,7 @@ export async function adicionarPerigo(
     norma: txt(fd, "norma"),
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível adicionar: ${error.message}` }
+  if (error) return { erro: `Não foi possível adicionar: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Perigo adicionado." }
 }
@@ -642,7 +643,7 @@ export async function excluirPerigo(
     .from("pessoal_atividades_perigos")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (atividadeId) revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Perigo removido." }
 }
@@ -673,7 +674,7 @@ export async function adicionarRisco(
     observacao: txt(fd, "observacao"),
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível adicionar: ${error.message}` }
+  if (error) return { erro: `Não foi possível adicionar: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Risco adicionado." }
 }
@@ -691,7 +692,7 @@ export async function excluirRisco(
     .from("pessoal_atividades_riscos")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (atividadeId) revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Risco removido." }
 }
@@ -722,7 +723,7 @@ export async function adicionarMedida(
     risco_id: txt(fd, "risco_id"),
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível adicionar: ${error.message}` }
+  if (error) return { erro: `Não foi possível adicionar: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Medida adicionada." }
 }
@@ -740,7 +741,7 @@ export async function excluirMedida(
     .from("pessoal_atividade_medidas_seguranca")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (atividadeId) revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Medida removida." }
 }
@@ -810,14 +811,14 @@ export async function salvarJornadaModelo(
       .update({ nome, observacao, updated_at: new Date().toISOString() })
       .eq("id", jornadaId)
       .eq("emp_proprietaria_id", emp)
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   } else {
     const { data, error } = await admin
       .from("pessoal_jornadas")
       .insert({ emp_proprietaria_id: emp, nome, observacao })
       .select("id")
       .single()
-    if (error || !data) return { erro: `Não foi possível criar: ${error?.message ?? "erro desconhecido"}` }
+    if (error || !data) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
     jornadaId = data.id as string
   }
 
@@ -851,7 +852,7 @@ export async function salvarJornadaModelo(
       },
       { onConflict: "jornada_id,dia_semana" }
     )
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   const sairam = [...antes.keys()].filter((dia) => !dias.some((d) => d.dia === dia))
   if (sairam.length) {
@@ -860,7 +861,7 @@ export async function salvarJornadaModelo(
       .delete()
       .eq("jornada_id", jornadaId)
       .in("dia_semana", sairam)
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
 
   revalidatePath("/painel/pessoal/atribuicoes/jornadas", "layout")
@@ -886,7 +887,7 @@ export async function excluirJornadaModelo(
     return { erro: "Há funcionários nesta jornada: vincule-os a outra antes de excluir." }
   }
   const { error } = await admin.from("pessoal_jornadas").delete().eq("id", id).eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   revalidatePath("/painel/pessoal/atribuicoes/jornadas", "layout")
   redirect("/painel/pessoal/atribuicoes/jornadas?excluida=1")
 }
@@ -921,7 +922,7 @@ export async function vincularJornada(
         .delete()
         .eq("emp_proprietaria_id", emp)
         .in("funcionario_id", comJornada)
-      if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+      if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
     }
     revalidatePath("/painel/pessoal/atribuicoes/jornadas", "layout")
     return { ok: comJornada.length === 1 ? "Jornada retirada de 1 funcionário." : `Jornada retirada de ${comJornada.length} funcionários.` }
@@ -946,7 +947,7 @@ export async function vincularJornada(
       })),
       { onConflict: "emp_proprietaria_id,funcionario_id" }
     )
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   revalidatePath("/painel/pessoal/atribuicoes/jornadas", "layout")
   return {
@@ -970,7 +971,7 @@ export async function criarGhe(
     .insert({ nome, descricao: txt(fd, "descricao"), emp_proprietaria_id: emp })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Não foi possível criar: ${error?.message}` }
+  if (error || !data) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   // membros iniciais opcionais (ids separados por vírgula — usado pela sugestão)
   const membros = (txt(fd, "membros") ?? "")
     .split(",")
@@ -1011,7 +1012,7 @@ export async function atualizarGhe(
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "GHE não encontrado." }
   revalidatePath(`/painel/pessoal/atribuicoes/ghe/${id}`)
   revalidatePath("/painel/pessoal/atribuicoes/ghe")
@@ -1031,7 +1032,7 @@ export async function excluirGhe(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   revalidatePath("/painel/pessoal/atribuicoes/ghe")
   redirect("/painel/pessoal/atribuicoes/ghe?excluido=1")
 }
@@ -1054,7 +1055,7 @@ export async function adicionarMembroGhe(
     },
     { onConflict: "ghe_id,funcionario_id" }
   )
-  if (error) return { erro: `Não foi possível adicionar: ${error.message}` }
+  if (error) return { erro: `Não foi possível adicionar: ${mensagemErro(error)}` }
   revalidatePath(`/painel/pessoal/atribuicoes/ghe/${gheId}`)
   return { ok: "Funcionário adicionado ao GHE." }
 }
@@ -1069,7 +1070,7 @@ export async function removerMembroGhe(
   if (!id) return { erro: "Registro inválido." }
   const admin = await createAdminClient()
   const { error } = await admin.from("pessoal_ghe_membros").delete().eq("id", id)
-  if (error) return { erro: `Não foi possível remover: ${error.message}` }
+  if (error) return { erro: `Não foi possível remover: ${mensagemErro(error)}` }
   if (gheId) revalidatePath(`/painel/pessoal/atribuicoes/ghe/${gheId}`)
   return { ok: "Funcionário removido do GHE." }
 }

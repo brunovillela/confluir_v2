@@ -2,6 +2,7 @@ import "server-only"
 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Quem é FILIADO ATIVO — a régua, num lugar só.
@@ -77,7 +78,7 @@ export async function filiadosAtivos(): Promise<Map<string, FiliadoAtivo>> {
       // Sem uma ordem estável, linhas repetem ou somem entre um lote e outro.
       .order("id", { ascending: true })
       .range(de, de + LOTE - 1)
-    if (error) throw new Error(`Falha ao ler filiados ativos: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler filiados ativos: ${mensagemErro(error)}`)
     for (const f of data ?? []) {
       dados.set(f.id as string, {
         id: f.id as string,

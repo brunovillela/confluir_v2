@@ -13,6 +13,7 @@ import { baixarCobranca, cobrancasCandidatas, type Cobranca } from "@/lib/db/cob
 import { lerOfx, type ExtratoLido } from "@/lib/ofx"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CONCILIAÇÃO BANCÁRIA POR ARQUIVO (onda 5, A1). O extrato (OFX/CSV) entra
@@ -207,7 +208,7 @@ export async function importarExtrato(p: {
   if (error || !extrato) {
     // SQL: supabase/banco-conciliacao.sql.
     if (error && esquemaAusente(error)) return { erro: "A conciliação bancária ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
-    return { erro: `Não foi possível registrar o extrato: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível registrar o extrato: ${mensagemErro(error)}` }
   }
   const extratoId = String(extrato.id)
 
@@ -231,7 +232,7 @@ export async function importarExtrato(p: {
   const novas = linhas.filter((l, i) => !existentes.has(l.chave) && chaves.indexOf(l.chave) === i)
   for (let i = 0; i < novas.length; i += 500) {
     const { error: e } = await admin.from("banco_lancamentos").insert(novas.slice(i, i + 500))
-    if (e) return { erro: `Falha ao gravar os lançamentos: ${e.message}` }
+    if (e) return { erro: `Falha ao gravar os lançamentos: ${mensagemErro(e)}` }
   }
   await admin.from("banco_extratos").update({ novos_lancamentos: novas.length }).eq("id", extratoId)
 
@@ -543,7 +544,7 @@ export async function conciliarComOrdem(lancamentoId: string, ordemId: string, u
     })
     .eq("id", lancamentoId)
     .eq("situacao", "pendente")
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarEvento(ordemId, "conciliada", automatico ? null : usuarioId, `Conciliada com o extrato bancário (${l.data}, ${l.valor.toFixed(2)}${automatico ? ", automático" : ""}).`, { lancamento_id: lancamentoId, automatico }).catch(() => undefined)
   return {}
 }
@@ -563,7 +564,7 @@ export async function conciliarComComprovacao(lancamentoId: string, comprovacaoI
     .update({ situacao: "conciliado", comprovacao_id: comprovacaoId, ordem_id: null, automatico, conciliado_em: new Date().toISOString(), conciliado_por: usuarioId })
     .eq("id", lancamentoId)
     .eq("situacao", "pendente")
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Crédito do extrato que ainda não tem comprovação: cria o depósito da fonte e concilia. */
@@ -584,7 +585,7 @@ export async function criarComprovacaoEConciliar(lancamentoId: string, remessaId
     .insert({ emp_proprietaria_id: emp, remessa_id: remessaId, fonte_pg_id: fonteId, data: l.data, valor: l.valor, banco_lancamento_id: lancamentoId })
     .select("id")
     .single()
-  if (error || !criada) return { erro: `Não foi possível criar a comprovação: ${error?.message ?? "?"}` }
+  if (error || !criada) return { erro: `Não foi possível criar a comprovação: ${mensagemErro(error)}` }
   const r = await conciliarComComprovacao(lancamentoId, String(criada.id), usuarioId)
   // Não conciliou: o depósito criado para isso não fica solto.
   if (r.erro) await admin.from("filiacao_recebe_comprovacao").delete().eq("id", String(criada.id)).eq("emp_proprietaria_id", emp)
@@ -606,7 +607,7 @@ export async function conciliarComCobranca(lancamentoId: string, cobrancaId: str
     .update({ situacao: "conciliado", cobranca_id: cobrancaId, ordem_id: null, comprovacao_id: null, automatico, conciliado_em: new Date().toISOString(), conciliado_por: usuarioId })
     .eq("id", lancamentoId)
     .eq("situacao", "pendente")
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function ignorarLancamento(lancamentoId: string, usuarioId: string, motivo: string | null): Promise<{ erro?: string }> {
@@ -617,7 +618,7 @@ export async function ignorarLancamento(lancamentoId: string, usuarioId: string,
     .eq("id", lancamentoId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "pendente")
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /**
@@ -635,7 +636,7 @@ export async function desfazerConciliacao(
     p_emp: await tenantAtual(),
     p_lancamento: lancamentoId,
   })
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   const r = (data ?? {}) as { erro?: string; deposito_apagado?: boolean; cobranca_reaberta?: boolean; remessa_id?: string | null }
   if (r.erro) return { erro: r.erro }
   if (r.remessa_id) invalidarCacheRemessa(r.remessa_id)
@@ -651,5 +652,5 @@ export async function excluirExtrato(extratoId: string): Promise<{ erro?: string
   const { count } = await admin.from("banco_lancamentos").select("id", { count: "exact", head: true }).eq("extrato_id", extratoId).eq("situacao", "conciliado").eq("automatico", false)
   if ((count ?? 0) > 0) return { erro: "Este extrato tem lançamentos conciliados à mão — desfaça-os antes de excluir." }
   const { error } = await admin.from("banco_extratos").delete().eq("id", extratoId).eq("emp_proprietaria_id", emp)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }

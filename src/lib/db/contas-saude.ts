@@ -7,6 +7,7 @@ import { donosDaPessoa, donosPorCpf, type TipoDono } from "@/lib/db/dados-bancar
 import { destinoDaForma, ordensSemDestinoBancario } from "@/lib/db/ordens-destino"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * SAÚDE DAS CONTAS BANCÁRIAS (27/10/2026) — Financeiro › Contas bancárias.
@@ -90,7 +91,7 @@ async function todas(tabela: string, colunas: string, filtro: (q: any) => any = 
   const saida: Record<string, unknown>[] = []
   for (let i = 0; ; i += 1000) {
     const { data, error } = await filtro(admin.from(tabela).select(colunas)).order("id").range(i, i + 999)
-    if (error) throw new Error(`Falha ao ler ${tabela}: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler ${tabela}: ${mensagemErro(error)}`)
     saida.push(...((data ?? []) as Record<string, unknown>[]))
     if ((data ?? []).length < 1000) break
   }
@@ -253,7 +254,7 @@ export async function conferirContas(ids: string[], obs: string | null, usuarioI
   if (ids.length === 0) return { erro: "Nenhuma conta." }
   const admin = await createAdminClient()
   const { data: contas, error } = await admin.from("dados_bancarios").select("id, titular_documento, favorecido").in("id", ids)
-  if (error) return { erro: `Não foi possível ler as contas: ${error.message}` }
+  if (error) return { erro: `Não foi possível ler as contas: ${mensagemErro(error)}` }
   if ((contas ?? []).length !== ids.length) return { erro: "Conta não encontrada." }
   const em = new Date().toISOString()
   for (const c of contas as Record<string, unknown>[]) {
@@ -266,7 +267,7 @@ export async function conferirContas(ids: string[], obs: string | null, usuarioI
         conferida_titular: assinaturaTitular(c.titular_documento, c.favorecido),
       })
       .eq("id", String(c.id))
-    if (e) return { erro: `Não foi possível gravar: ${e.message}` }
+    if (e) return { erro: `Não foi possível gravar: ${mensagemErro(e)}` }
   }
   return {}
 }
@@ -279,7 +280,7 @@ export async function desfazerConferencia(id: string): Promise<{ erro?: string }
     .update({ conferida_em: null, conferida_por_usuario_id: null, conferida_obs: null, conferida_titular: null })
     .eq("id", id)
     .select("id")
-  if (error) return { erro: `Não foi possível desfazer: ${error.message}` }
+  if (error) return { erro: `Não foi possível desfazer: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Conta não encontrada." }
   return {}
 }
@@ -332,7 +333,7 @@ export async function corrigirTitular(contaId: string, documento: string): Promi
   if (lido.erro || !lido.documento) return { erro: lido.erro ?? "Informe o CPF/CNPJ do titular." }
   const admin = await createAdminClient()
   const { data, error } = await admin.from("dados_bancarios").update({ titular_documento: lido.documento }).eq("id", contaId).select("id")
-  if (error) return { erro: `Não foi possível gravar: ${error.message}` }
+  if (error) return { erro: `Não foi possível gravar: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Conta não encontrada." }
   return {}
 }

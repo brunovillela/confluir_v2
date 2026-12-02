@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { hojeSP } from "@/lib/db/comum"
 import { notificarLiberacaoPessoal } from "@/lib/db/pessoal"
 import type { ContextoEmail } from "@/lib/email"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * LIBERAÇÃO AUTOMÁTICA DA REMESSA (31/10/2026) — contracheques e ponto.
@@ -38,7 +39,7 @@ export async function liberarRemessasDoDia(
       .is("liberada_automaticamente_em", null)
     if (error) {
       // Sem a coluna (migração ainda não aplicada): nada a fazer.
-      if (error.code !== "42703") erros.push(`${t.remessas}: ${error.message}`)
+      if (error.code !== "42703") erros.push(`${t.remessas}: ${mensagemErro(error)}`)
       continue
     }
     for (const rem of rems ?? []) {
@@ -48,14 +49,14 @@ export async function liberarRemessasDoDia(
         .eq("remessa_id", rem.id)
         .or("liberado.is.null,liberado.eq.false")
       if (erroAlvo) {
-        erros.push(`${rem.nome_remessa ?? rem.id}: ${erroAlvo.message}`)
+        erros.push(`${rem.nome_remessa ?? rem.id}: ${mensagemErro(erroAlvo)}`)
         continue
       }
       const ids = (alvo ?? []).map((a) => String(a.id))
       if (ids.length) {
         const { error: erroLib } = await client.from(t.itens).update({ liberado: true }).in("id", ids).eq("remessa_id", rem.id)
         if (erroLib) {
-          erros.push(`${rem.nome_remessa ?? rem.id}: ${erroLib.message}`)
+          erros.push(`${rem.nome_remessa ?? rem.id}: ${mensagemErro(erroLib)}`)
           continue
         }
       }
@@ -66,7 +67,7 @@ export async function liberarRemessasDoDia(
         try {
           await notificarLiberacaoPessoal(String(a.funcionario_id), t.tipo, rem.nome_remessa ?? null, String(a.id), { client, contexto })
         } catch (e) {
-          erros.push(`aviso ${a.id}: ${e instanceof Error ? e.message : String(e)}`)
+          erros.push(`aviso ${a.id}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
         }
       }
       remessas++

@@ -32,6 +32,7 @@ import { aplicarAjuste, lerBatidas } from "@/lib/ponto-marcacoes-ajuste"
 import { escolherJornada } from "@/lib/ponto-recalculo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * JUSTIFICATIVA DO FUNCIONÁRIO NAS OCORRÊNCIAS DO PONTO (Onda B — 29/11/2026).
@@ -62,7 +63,7 @@ export async function salvarMotivosJustificativa(motivos: MotivoJustificativa[])
   const { error } = await admin
     .from("pessoal_folha_config")
     .upsert({ emp_proprietaria_id: emp, ponto_motivos: motivos }, { onConflict: "emp_proprietaria_id" })
-  return error ? { erro: `Não foi possível salvar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
 }
 
 // ── Leitura ─────────────────────────────────────────────────────────────────
@@ -171,7 +172,7 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
     jornadasVinculadas(pessoas).catch(() => new Map()),
   ])
   if (js.error && esquemaAusente(js.error)) return { disponivel: false, dias: [], semJornada: [] }
-  if (js.error) throw new Error(`Falha ao ler as justificativas: ${js.error.message}`)
+  if (js.error) throw new Error(`Falha ao ler as justificativas: ${mensagemErro(js.error)}`)
   const justificativas = (js.data as Record<string, unknown>[]).map(daLinha)
   const decisores = await nomesDosUsuarios([...new Set(justificativas.map((j) => j.decididaPor).filter((x): x is string => Boolean(x)))])
   const jDe = new Map(justificativas.map((j) => [`${j.funcionarioId}|${j.data}`, { ...j, decididaPorNome: j.decididaPor ? (decisores.get(j.decididaPor) ?? null) : null }]))
@@ -301,7 +302,7 @@ export async function enviarJustificativa(
     const caminho = `ponto-justificativas/${uid}/${dados.data}-${Date.now()}.${ext}`
     const { admin } = await ctx()
     const up = await admin.storage.from("pessoal").upload(caminho, dados.anexo, { contentType: dados.anexo.type })
-    if (up.error) return { erro: `Falha ao enviar o comprovante: ${up.error.message}` }
+    if (up.error) return { erro: `Falha ao enviar o comprovante: ${mensagemErro(up.error)}` }
     anexo = caminho
   }
   if (motivo.anexo && !anexo) return { erro: `"${motivo.rotulo}" pede o comprovante.`, campo: "anexo" }
@@ -349,7 +350,7 @@ async function gravarJustificativa(
         .eq("emp_proprietaria_id", emp)
         .eq("id", j.id)
     : await admin.from("pessoal_ponto_justificativas").insert({ ...campos, emp_proprietaria_id: emp, funcionario_id: uid, data: dia.data })
-  if (error) return { erro: `Não foi possível enviar: ${error.message}` }
+  if (error) return { erro: `Não foi possível enviar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -390,7 +391,7 @@ export async function enviarJustificativasEmLote(
     const caminho = `ponto-justificativas/${uid}/lote-${datas[0]}-${Date.now()}.${ext}`
     const { admin } = await ctx()
     const up = await admin.storage.from("pessoal").upload(caminho, dados.anexo, { contentType: dados.anexo.type })
-    if (up.error) return { erro: `Falha ao enviar o comprovante: ${up.error.message}` }
+    if (up.error) return { erro: `Falha ao enviar o comprovante: ${mensagemErro(up.error)}` }
     anexo = caminho
   }
   // Sem arquivo novo: cada dia mantém o comprovante que já tinha, se o motivo é o mesmo.
@@ -505,7 +506,7 @@ export async function decidirJustificativa(
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
     .eq("situacao", "enviada")
-  if (error) return { erro: `Não foi possível decidir: ${error.message}` }
+  if (error) return { erro: `Não foi possível decidir: ${mensagemErro(error)}` }
   if (opcoes.avisar === false) return { ...(aviso ? { aviso } : {}), funcionarioId: j.funcionarioId, data: j.data }
   const efeito = tratamento
     ? tratamento.tipo === "abono"

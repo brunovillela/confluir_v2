@@ -6,6 +6,7 @@ import { PRAZO_COTACAO_PADRAO } from "@/lib/compras-prazo"
 import { esquemaAusente } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Configuração de Aquisição da entidade (compras_config, 16/11/2026). Sem
@@ -47,7 +48,7 @@ export async function salvarPrazoCotacao(prazo: number | null, usuarioId: string
     )
   if (error) {
     if (esquemaAusente(error)) return { erro: "A configuração de Aquisição ainda não está disponível (migração pendente)." }
-    return { erro: `Não foi possível salvar o prazo: ${error.message}` }
+    return { erro: `Não foi possível salvar o prazo: ${mensagemErro(error)}` }
   }
   return {}
 }

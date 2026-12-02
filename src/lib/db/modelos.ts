@@ -8,6 +8,7 @@ import { diasEntre, prazoDoItem } from "@/lib/ferramentas-regras"
 import { ehPrioridadeTarefa, type PrioridadeTarefa } from "@/lib/nucleo-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * MODELOS DE DEMANDA E DE PROJETO (Onda 3, 22/11/2026): as tarefas (e, no
@@ -53,7 +54,7 @@ export async function listarModelos(tipo?: TipoModelo): Promise<Modelo[]> {
   const { data, error } = await q
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os modelos: ${error.message}`)
+    throw new Error(`Falha ao ler os modelos: ${mensagemErro(error)}`)
   }
   return ((data ?? []) as Linha[]).map((m) => ({
     id: String(m.id),
@@ -77,21 +78,21 @@ export async function criarModelo(dados: { nome: string; tipo: TipoModelo; descr
     .insert({ emp_proprietaria_id: await tenantAtual(), ...dados })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao criar o modelo: ${error.message}` }
+  if (error) return { erro: `Falha ao criar o modelo: ${mensagemErro(error)}` }
   return { id: String(data.id) }
 }
 
 export async function editarModelo(id: string, dados: { nome: string; descricao: string | null }): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("demandas_modelos").update(dados).eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar o modelo: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar o modelo: ${mensagemErro(error)}` }
   return {}
 }
 
 export async function excluirModelo(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("demandas_modelos").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir o modelo: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o modelo: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -116,7 +117,7 @@ export async function adicionarItemModelo(
     checklist: item.checklist,
     ordem: (count ?? 0) + 1,
   })
-  if (error) return { erro: `Falha ao adicionar ao modelo: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar ao modelo: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -126,7 +127,7 @@ export async function excluirItemModelo(itemId: string): Promise<{ erro?: string
   const { data } = await admin.from("demandas_modelo_itens").select("modelo_id").eq("id", itemId).eq("emp_proprietaria_id", emp).maybeSingle()
   if (!data) return { erro: "Item não encontrado." }
   const { error } = await admin.from("demandas_modelo_itens").delete().eq("id", itemId).eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Falha ao excluir o item: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o item: ${mensagemErro(error)}` }
   return { modeloId: String(data.modelo_id) }
 }
 
@@ -188,7 +189,7 @@ export async function aplicarModeloNoProjeto(
     const { error } = await admin.from("projeto_marcos").insert(
       marcos.map((m) => ({ emp_proprietaria_id: emp, projeto_id: projetoId, titulo: m.titulo, data_prevista: prazoDoItem(referencia, m.dias) }))
     )
-    if (error) return { criadas: 0, marcos: 0, erro: `Falha ao criar os marcos: ${error.message}` }
+    if (error) return { criadas: 0, marcos: 0, erro: `Falha ao criar os marcos: ${mensagemErro(error)}` }
   }
   let criadas = 0
   if (modelo.itens.some((i) => i.tipo === "tarefa")) {

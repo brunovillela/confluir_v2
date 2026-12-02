@@ -11,6 +11,7 @@ import { formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { ehTipoReembolso, type TipoReembolso } from "@/lib/reembolsos-tipos"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 /**
  * Lançamento de reembolsos a filiados — o que a entidade devolve ao associado:
@@ -153,8 +154,8 @@ export async function listarReembolsos(
     .order("created_at", { ascending: false })
     .range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1)
   if (error) {
-    if (/does not exist|schema cache/i.test(error.message)) return { linhas: [], total: 0 }
-    throw new Error(`Falha ao listar reembolsos: ${error.message}`)
+    if (/does not exist|schema cache/i.test(textoDoErro(error))) return { linhas: [], total: 0 }
+    throw new Error(`Falha ao listar reembolsos: ${mensagemErro(error)}`)
   }
   return { linhas: (data ?? []).map((r) => paraLinha(r as unknown as Record<string, unknown>)), total: count ?? 0 }
 }
@@ -398,7 +399,7 @@ export async function criarReembolso(dados: DadosReembolso, atorId: string): Pro
       emp_proprietaria_id: emp,
     }, comprovante ? { comprovante } : {})
   if (erroOrdem || !ordem) {
-    return { erro: `Não foi possível gerar a ordem de pagamento: ${erroOrdem?.message}` }
+    return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}` }
   }
 
   const agora = new Date().toISOString()
@@ -439,7 +440,7 @@ export async function criarReembolso(dados: DadosReembolso, atorId: string): Pro
     if (apontamento?.id) {
       await admin.from("filiacao_prontuario").delete().eq("id", apontamento.id).eq("emp_proprietaria_id", emp)
     }
-    return { erro: `Não foi possível lançar o reembolso: ${error?.message}` }
+    return { erro: `Não foi possível lançar o reembolso: ${mensagemErro(error)}` }
   }
   invalidarCacheProntuarios()
   return { ok: true, id: data.id as string }
@@ -489,7 +490,7 @@ export async function atualizarReembolso(
     .update(registro)
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   if (ordemViva) {
     const ordem: Record<string, unknown> = {
@@ -540,7 +541,7 @@ export async function excluirReembolso(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (atual.ordem && !atual.ordem.excluido) {
     await admin
       .from("ordens_pagamento")
@@ -735,6 +736,6 @@ export async function salvarConfigReembolso(
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }

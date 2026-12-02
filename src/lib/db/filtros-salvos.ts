@@ -4,6 +4,7 @@ import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { consultaCanonica, type PaginaFiltro } from "@/lib/ferramentas-acompanhamento"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * FILTROS SALVOS (Onda 4, 23/11/2026): atalhos de um clique para Tarefas e
@@ -37,7 +38,7 @@ export async function listarFiltrosSalvos(pagina: PaginaFiltro, usuarioId: strin
     .limit(100)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os filtros salvos: ${error.message}`)
+    throw new Error(`Falha ao ler os filtros salvos: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   const nomes = await nomesDosUsuarios(
@@ -79,7 +80,7 @@ export async function salvarFiltro(
       .from(TABELA)
       .update({ consulta, compartilhado: dados.compartilhado })
       .eq("id", existente.id)
-    return error ? { erro: `Não foi possível salvar o filtro: ${error.message}` } : {}
+    return error ? { erro: `Não foi possível salvar o filtro: ${mensagemErro(error)}` } : {}
   }
   if ((meus ?? []).length >= MAX_FILTROS_POR_PAGINA) {
     return { erro: `Você já tem ${MAX_FILTROS_POR_PAGINA} filtros nesta página. Apague um antes.` }
@@ -92,7 +93,7 @@ export async function salvarFiltro(
     consulta,
     compartilhado: dados.compartilhado,
   })
-  return error ? { erro: `Não foi possível salvar o filtro: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível salvar o filtro: ${mensagemErro(error)}` } : {}
 }
 
 /** Só quem salvou apaga. */
@@ -105,7 +106,7 @@ export async function excluirFiltro(usuarioId: string, id: string): Promise<{ er
     .eq("usuario_id", usuarioId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .select("pagina")
-  if (error) return { erro: `Não foi possível apagar o filtro: ${error.message}` }
+  if (error) return { erro: `Não foi possível apagar o filtro: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Só quem salvou o filtro pode apagá-lo." }
   return { pagina: texto(data[0].pagina) ?? undefined }
 }

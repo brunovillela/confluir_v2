@@ -8,6 +8,7 @@ import type { ContextoEmail } from "@/lib/email"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * ORDENS DE COMPRA DEVOLVIDAS (16/11/2026). O avaliador devolve a ordem
@@ -103,7 +104,7 @@ async function ordensDevolvidasDoTenant(
   const { data, error } = await q.limit(500)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   const linhas = (data ?? []) as Linha[]
   return recorte === "outras" ? linhas.filter((o) => !TIPOS_ORDEM_COMPRA.includes(String(o.tipo))) : linhas
@@ -227,7 +228,7 @@ export async function lembrarOrdensDevolvidas(
   try {
     todas = await ordensDevolvidasDoTenant(client, tenantId)
   } catch (e) {
-    return { devolvidas: 0, avisos: 0, erros: [e instanceof Error ? e.message : String(e)] }
+    return { devolvidas: 0, avisos: 0, erros: [e instanceof Error ? mensagemErro(e) : String(e)] }
   }
   if (!todas.length) return { devolvidas: 0, avisos: 0, erros }
   const dono = await quemLancou(client, todas)
@@ -253,7 +254,7 @@ export async function lembrarOrdensDevolvidas(
         amb
       )
     } catch (e) {
-      erros.push(`${d.codigo}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${d.codigo}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { devolvidas: lista.length, avisos, erros }

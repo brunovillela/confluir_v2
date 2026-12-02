@@ -7,6 +7,7 @@ import { formatarCnpjCpf } from "@/lib/formato"
 import { conferirComunicado, regraEfetiva } from "@/lib/repasse"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Inclusões e exclusões de desconto em folha a comunicar às empresas
@@ -209,7 +210,7 @@ export async function registrarComunicacao(dados: {
     .select("id")
     .single()
   if (error || !cab) {
-    return { erro: error && esquemaAusente(error) ? AVISO_SQL_REPASSE : `Não foi possível registrar: ${error?.message}` }
+    return { erro: error && esquemaAusente(error) ? AVISO_SQL_REPASSE : `Não foi possível registrar: ${mensagemErro(error)}` }
   }
   const { error: erroItens } = await admin.from("filiacao_desconto_comunicacao_itens").insert(
     itens.map((i) => ({
@@ -224,7 +225,7 @@ export async function registrarComunicacao(dados: {
       data: i.data,
     }))
   )
-  if (erroItens) return { erro: `A comunicação foi registrada, mas os nomes não: ${erroItens.message}` }
+  if (erroItens) return { erro: `A comunicação foi registrada, mas os nomes não: ${mensagemErro(erroItens)}` }
   return { id: cab.id, itens }
 }
 
@@ -259,7 +260,7 @@ export async function comunicacoesDaEmpresa(empresaId: string, fontes: string[],
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler as comunicações: ${error.message}`)
+    throw new Error(`Falha ao ler as comunicações: ${mensagemErro(error)}`)
   }
   if (!cabs?.length) return []
   const itens = await lerEmLotesPorIds<{

@@ -37,6 +37,7 @@ import {
 } from "@/lib/db/receitas-gravacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { parseValorBR } from "@/lib/valores"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_COMPROVANTE = 3 * 1024 * 1024 // 3mb
@@ -158,7 +159,7 @@ export async function registrarRecebimento(
       .from("comprovantes")
       .upload(caminho, arquivo, { contentType: arquivo.type })
     if (erroUpload) {
-      return { erro: `Falha ao subir o comprovante: ${erroUpload.message}` }
+      return { erro: `Falha ao subir o comprovante: ${mensagemErro(erroUpload)}` }
     }
     comprovante = caminho
   }
@@ -184,7 +185,7 @@ export async function registrarRecebimento(
       emp_proprietaria_id: emp,
     }))
   }
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   invalidarCacheRemessa(remessaId)
 
   voltar(remessaId, fonteId, "salvo")
@@ -542,7 +543,7 @@ export async function incluirContribuicao(
     forma_recebimento: forma,
     emp_proprietaria_id: empId,
   })
-  if (error) return { erro: `Não foi possível incluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível incluir: ${mensagemErro(error)}` }
   await registrarFormaNoCadastro(remessaId, [filiadoId], forma)
 
   invalidarCacheRemessa(remessaId)
@@ -579,7 +580,7 @@ export async function trocarRemessa(
     p_destino: destino,
     p_fonte: ids.fonteId,
   })
-  if (error) return { erro: `Não foi possível mover: ${error.message}` }
+  if (error) return { erro: `Não foi possível mover: ${mensagemErro(error)}` }
   const r = (movido ?? {}) as { erro?: string }
   if (r.erro) return { erro: r.erro }
 
@@ -649,7 +650,7 @@ export async function definirCondicaoMarcados(
       .in("id", marcados.slice(de, de + 100))
       .eq("emp_proprietaria_id", await tenantAtual())
     if (error) {
-      return { erro: `Não foi possível atualizar: ${error.message}` }
+      return { erro: `Não foi possível atualizar: ${mensagemErro(error)}` }
     }
   }
   if (avisar && anteriores.size > 0) {
@@ -685,7 +686,7 @@ export async function atualizarContribuicao(
     .update({ valor }, { count: "exact" })
     .eq("id", lancamentoId)
     .eq("remessa_id", ids.remessaId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Lançamento não encontrado." }
 
   invalidarCacheRemessa(ids.remessaId)
@@ -709,7 +710,7 @@ export async function excluirContribuicao(
     .delete()
     .eq("id", lancamentoId)
     .eq("remessa_id", ids.remessaId)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   invalidarCacheRemessa(ids.remessaId)
   voltar(ids.remessaId, ids.fonteId, "excluido")
@@ -736,7 +737,7 @@ export async function excluirLancamentosDaFonte(
   const { error, count } = ids.fonteDb
     ? await apagar.eq("fonte_pg_id", ids.fonteDb)
     : await apagar.is("fonte_pg_id", null)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   invalidarCacheRemessa(ids.remessaId)
   revalidatePath(`/painel/filiados/receitas/${ids.remessaId}`)

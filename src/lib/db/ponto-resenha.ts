@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { usoForaPorMeses, type MesUsoFora } from "@/lib/db/uso-fora-expediente"
 import { horasDecimais, LIMITE_AVISO_MES_MIN, TOLERANCIA_DIARIA_MIN } from "@/lib/uso-fora-expediente"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * RESENHA DO CONTROLE DE PONTO POR IA (16/10/2026). A IA recebe os
@@ -230,7 +231,7 @@ export async function obterResenha(escopo: EscopoResenha, chave: string): Promis
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, resenha: null }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   if (!data) return { disponivel: true, resenha: null }
   const por = texto(data.gerada_por)
@@ -277,7 +278,7 @@ export async function gerarResenha(
   if (error) {
     // Falta aplicar supabase/ponto-analise.sql.
     if (esquemaAusente(error)) return { erro: "A gravação das resenhas do ponto ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
-    return { erro: `Não foi possível guardar a resenha: ${error.message}` }
+    return { erro: `Não foi possível guardar a resenha: ${mensagemErro(error)}` }
   }
   return {}
 }

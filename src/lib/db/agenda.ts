@@ -5,6 +5,7 @@ import { origemDaAgenda, type OrigemAgenda } from "@/lib/agenda-constantes"
 import { tenantAtual } from "@/lib/tenant"
 
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Agenda — 654 eventos migrados do Bubble (2024–2026). Dois tipos convivem:
@@ -83,7 +84,7 @@ export async function listarEventos(
   const { data, error } = await query
     .order("inicio", { ascending: false, nullsFirst: false })
     .limit(500)
-  if (error) throw new Error(`Falha ao listar eventos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar eventos: ${mensagemErro(error)}`)
 
   return paraEventoLinhas(data ?? [])
 }
@@ -112,7 +113,7 @@ export async function listarEventosDoPeriodo(
   if (filtro.tipo) query = query.eq("tipo", filtro.tipo)
 
   const { data, error } = await query.order("inicio", { ascending: true }).limit(1000)
-  if (error) throw new Error(`Falha ao listar eventos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar eventos: ${mensagemErro(error)}`)
   return paraEventoLinhas(data ?? [])
 }
 
@@ -345,7 +346,7 @@ export async function salvarCompromisso(
   let { data, error } = await gravar(true)
   if (error && esquemaAusente(error)) ({ data, error } = await gravar(false))
   if (error || !data) {
-    return { erro: `Não foi possível salvar o compromisso: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível salvar o compromisso: ${mensagemErro(error)}` }
   }
   return { id: String(data.id) }
 }
@@ -376,7 +377,7 @@ export async function moverCompromisso(id: string, novoInicio: string): Promise<
       .eq("emp_proprietaria_id", emp)
   let { error } = await gravar(true)
   if (error && esquemaAusente(error)) ({ error } = await gravar(false))
-  if (error) return { erro: `Não foi possível mover: ${error.message}` }
+  if (error) return { erro: `Não foi possível mover: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -389,6 +390,6 @@ export async function excluirCompromisso(id: string): Promise<{ erro?: string }>
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }

@@ -15,6 +15,7 @@ import { gerarBrCodePix, txidValido } from "@/lib/pix-brcode"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { invalidarCacheRemessa } from "@/lib/db/receitas"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * COBRANÇA DA CONTRIBUIÇÃO (onda 5, A3). Para quem paga por Pix
@@ -129,7 +130,7 @@ export async function salvarConfigCobranca(c: { valorMensal: number | null; diaV
     { onConflict: "emp_proprietaria_id" }
   )
   // SQL: supabase/filiacao-cobrancas.sql.
-  if (error) return { erro: esquemaAusente(error) ? "A cobrança Pix ainda não está ativada nesta instalação. Avise o suporte do Confluir." : error.message }
+  if (error) return { erro: esquemaAusente(error) ? "A cobrança Pix ainda não está ativada nesta instalação. Avise o suporte do Confluir." : mensagemErro(error) }
   return {}
 }
 
@@ -201,7 +202,7 @@ export async function gerarCobrancas(competencia: string, amb: Ambiente = {}): P
   } catch (e) {
     const error = e as { code?: string; message: string }
     // SQL: supabase/filiacao-cobrancas.sql (coluna contribuicao_valor).
-    return { ...vazio, erro: error.code === "42703" ? "A cobrança Pix ainda não está ativada nesta instalação. Avise o suporte do Confluir." : error.message }
+    return { ...vazio, erro: error.code === "42703" ? "A cobrança Pix ainda não está ativada nesta instalação. Avise o suporte do Confluir." : mensagemErro(error) }
   }
   if (lista.length === 0) return vazio
 
@@ -211,7 +212,7 @@ export async function gerarCobrancas(competencia: string, amb: Ambiente = {}): P
       client.from("filiacao_cobrancas").select("id, filiacao_id").eq("emp_proprietaria_id", tenantId).eq("competencia", competencia).order("id").range(de, ate)
     )
   } catch (e) {
-    return { ...vazio, erro: `Não foi possível ler as cobranças já geradas: ${(e as Error).message}` }
+    return { ...vazio, erro: `Não foi possível ler as cobranças já geradas: ${mensagemErro(e)}` }
   }
   const jaTem = new Set(existentes.map((e) => String(e.filiacao_id)))
   const [ano, mes] = competencia.split("-").map(Number)
@@ -409,7 +410,7 @@ export async function baixarCobranca(p: {
     p_cpf: cpfConfiavel(texto(filiado?.cpf)) ?? texto(c.cpf),
     p_matricula: texto(filiado?.matricula_sindical),
   })
-  if (error) return { erro: `Não foi possível dar baixa: ${error.message}` }
+  if (error) return { erro: `Não foi possível dar baixa: ${mensagemErro(error)}` }
   const r = (baixa ?? {}) as { erro?: string; lancamento_id?: string | null; ja_paga?: boolean }
   if (r.erro) return { erro: r.erro }
   // Outra baixa chegou antes: devolve o lançamento dela, sem avisar de novo.
@@ -440,7 +441,7 @@ export async function baixarCobranca(p: {
 export async function cancelarCobranca(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("filiacao_cobrancas").update({ situacao: "cancelada", updated_at: new Date().toISOString() }).eq("id", id).eq("emp_proprietaria_id", await tenantAtual()).eq("situacao", "aberta")
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Cobranças abertas que casam com um crédito do extrato: pelo txid no histórico/documento, ou pelo valor perto do vencimento. */

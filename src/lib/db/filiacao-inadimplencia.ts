@@ -10,6 +10,7 @@ import type { RegraInadimplencia } from "@/lib/filiacao-direitos-constantes"
 import { lerMotivoSemDesconto } from "@/lib/sem-desconto"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Quem está inadimplente, segundo as regras configuradas.
@@ -138,7 +139,7 @@ async function lerLotes<T>(
   const linhas: T[] = []
   for (let de = 0; ; de += LOTE) {
     const { data, error } = await consulta(de, de + LOTE - 1)
-    if (error) throw new Error(`Falha na apuração: ${error.message}`)
+    if (error) throw new Error(`Falha na apuração: ${mensagemErro(error)}`)
     linhas.push(...(data ?? []))
     if (!data || data.length < LOTE) break
   }
@@ -211,7 +212,7 @@ async function janelasDasRegras(
     let p = temLancamento.get(chave)
     if (!p) {
       p = Promise.resolve(admin.from("filiacao_recebe").select("id").in("remessa_id", ids).limit(1)).then(({ data, error }) => {
-        if (error) throw new Error(`Falha na apuração: ${error.message}`)
+        if (error) throw new Error(`Falha na apuração: ${mensagemErro(error)}`)
         return (data?.length ?? 0) > 0
       })
       temLancamento.set(chave, p)
@@ -814,7 +815,7 @@ export async function inadimplenciaDoCpf(
   const TETO = 1000
   const poucas = async (consulta: PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>) => {
     const { data, error } = await consulta
-    if (error) throw new Error(`Falha na apuração: ${error.message}`)
+    if (error) throw new Error(`Falha na apuração: ${mensagemErro(error)}`)
     if ((data?.length ?? 0) >= TETO) throw new Error("Falha na apuração: linhas demais para uma pessoa.")
     return (data ?? []) as Linha[]
   }
@@ -859,7 +860,7 @@ export async function inadimplenciaDoCpf(
       .eq("emp_proprietaria_id", emp)
       .not("cpf", "is", null)
       .in("id", alheios)
-    if (error) throw new Error(`Falha ao ler cadastros: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler cadastros: ${mensagemErro(error)}`)
     for (const f of data ?? []) cpfAlheio.set(String(f.id), f.cpf as string)
   }
 
@@ -890,7 +891,7 @@ export async function inadimplenciaDoCpf(
           .eq("remessa_id", remessaId)
           .eq("fonte_pg_id", fonte)
           .limit(1)
-        if (error) throw new Error(`Falha na apuração: ${error.message}`)
+        if (error) throw new Error(`Falha na apuração: ${mensagemErro(error)}`)
         if (data?.length) {
           const s = comRelacao.get(remessaId) ?? new Set<string>()
           s.add(fonte)

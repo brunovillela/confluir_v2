@@ -7,6 +7,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { usuarioPreferidoPorCpf } from "@/lib/db/usuarios-duplicados"
 
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Diretoria — mandatos (`diretoria_mandatos`) e seus integrantes
@@ -339,7 +340,7 @@ export async function criarGrupo(
   })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Falha ao criar grupo: ${error.message}` }
+    return { erro: `Falha ao criar grupo: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -351,7 +352,7 @@ export async function removerGrupo(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao remover grupo: ${error.message}` }
+  if (error) return { erro: `Falha ao remover grupo: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -410,7 +411,7 @@ export async function criarMandato(
     .insert({ ...dados, emp_proprietaria_id: await tenantAtual() })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao criar mandato: ${error.message}` }
+  if (error) return { erro: `Falha ao criar mandato: ${mensagemErro(error)}` }
   return { id: data.id as string }
 }
 
@@ -424,7 +425,7 @@ export async function atualizarMandato(
     .update(dados)
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar mandato: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar mandato: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -480,7 +481,7 @@ export async function adicionarIntegrante(
   })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Falha ao adicionar integrante: ${error.message}` }
+    return { erro: `Falha ao adicionar integrante: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -547,7 +548,7 @@ export async function atualizarIntegrante(
       // SQL: supabase/diretoria-situacao.sql.
       return { erro: "A situação do membro ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao salvar integrante: ${error.message}` }
+    return { erro: `Falha ao salvar integrante: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -559,7 +560,7 @@ export async function removerIntegrante(id: string): Promise<{ erro?: string }> 
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao remover integrante: ${error.message}` }
+  if (error) return { erro: `Falha ao remover integrante: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -717,7 +718,7 @@ async function subirDocumento(
   const { error } = await admin.storage
     .from("diretoria")
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (error) return { erro: `Falha ao subir o documento: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o documento: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -807,7 +808,7 @@ export async function listarLiberacoes(
     }
   } catch (error) {
     if (esquemaAusente(error as { code?: string })) return { disponivel: false, lote: false, liberacoes: [] }
-    throw new Error(`Falha ao listar liberações: ${(error as Error).message}`)
+    throw new Error(`Falha ao listar liberações: ${mensagemErro(error)}`)
   }
 
   const [empresas, oficios, urls] = await Promise.all([
@@ -891,7 +892,7 @@ export async function adicionarLiberacao(
   }
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Falha ao adicionar liberação: ${error.message}` }
+    return { erro: `Falha ao adicionar liberação: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -965,7 +966,7 @@ export async function adicionarLiberacoesEmLote(dados: {
   const { error } = await admin.from("diretoria_liberacoes").insert(linhas)
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_LOTE }
-    return { erro: `Falha ao registrar as liberações: ${error.message}` }
+    return { erro: `Falha ao registrar as liberações: ${mensagemErro(error)}` }
   }
   return { criadas: linhas.length }
 }
@@ -1000,7 +1001,7 @@ export async function removerLiberacao(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao remover liberação: ${error.message}` }
+  if (error) return { erro: `Falha ao remover liberação: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1025,7 +1026,7 @@ export async function listarInstancias(): Promise<{
     .order("nome", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, instancias: [] }
-    throw new Error(`Falha ao listar instâncias: ${error.message}`)
+    throw new Error(`Falha ao listar instâncias: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   const contagem = await contarAssentos(linhas.map((i) => i.id as string))
@@ -1208,7 +1209,7 @@ export async function criarInstancia(dados: {
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Falha ao criar instância: ${error.message}` }
+    return { erro: `Falha ao criar instância: ${mensagemErro(error)}` }
   }
   return { id: data.id as string }
 }
@@ -1223,7 +1224,7 @@ export async function atualizarInstancia(
     .update({ ...dados, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar instância: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar instância: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1254,7 +1255,7 @@ export async function adicionarAssento(
     void _m
     ;({ error } = await admin.from("diretoria_instancia_assentos").insert(semMandato))
   }
-  if (error) return { erro: `Falha ao adicionar assento: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar assento: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1265,7 +1266,7 @@ export async function removerAssento(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao remover assento: ${error.message}` }
+  if (error) return { erro: `Falha ao remover assento: ${mensagemErro(error)}` }
   return {}
 }
 

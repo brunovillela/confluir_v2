@@ -4,6 +4,7 @@ import { hojeSP, lerEmLotes, nomesDosUsuarios } from "@/lib/db/comum"
 import { criarNotificacao } from "@/lib/db/notificacoes"
 import { enviarPushTelegram } from "@/lib/db/telegram"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Treinamentos — catálogo (`pessoal_treinamentos`, 3 migrados: nome, carga
@@ -87,11 +88,11 @@ export async function listarTreinamentos(): Promise<Treinamento[]> {
         .order("id")
         .range(de, ate)
     ).catch((e: Error) => {
-      throw new Error(`Falha ao contar alunos: ${e.message}`)
+      throw new Error(`Falha ao contar alunos: ${mensagemErro(e)}`)
     }),
   ])
   if (treinamentos.error) {
-    throw new Error(`Falha ao listar treinamentos: ${treinamentos.error.message}`)
+    throw new Error(`Falha ao listar treinamentos: ${mensagemErro(treinamentos.error)}`)
   }
   const porTreinamento = new Map<string, number>()
   for (const a of alunos) {
@@ -160,7 +161,7 @@ export async function alunosDoTreinamento(
         .range(de, ate)
     )
   } catch (e) {
-    throw new Error(`Falha ao listar alunos: ${(e as Error).message}`)
+    throw new Error(`Falha ao listar alunos: ${mensagemErro(e)}`)
   }
   const nomes = await nomesDosUsuarios([
     ...new Set(linhas.map((a) => a.aluno_id).filter((v): v is string => !!v)),
@@ -193,7 +194,7 @@ export async function meusTreinamentos(
     listarTreinamentos(),
   ])
   if (error) {
-    throw new Error(`Falha ao listar seus treinamentos: ${error.message}`)
+    throw new Error(`Falha ao listar seus treinamentos: ${mensagemErro(error)}`)
   }
   const porId = new Map(treinamentos.map((t) => [t.id, t]))
   return (data ?? []).map((a) => {

@@ -9,6 +9,7 @@ import { listarItens, type SituacaoItem } from "@/lib/db/veiculos-checklist"
 import { hodometroAtual } from "@/lib/db/veiculos-manutencoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Gravação do checklist — a MESMA para a tela (Veículos › Checklist) e para o
@@ -140,7 +141,7 @@ export async function gravarChecklist(p: {
     .select("id")
     .single()
   if (error || !criado) {
-    return { erro: `Não foi possível registrar: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   }
 
   const checklistId = criado.id as string
@@ -157,7 +158,7 @@ export async function gravarChecklist(p: {
   if (erroResp) {
     // sem as respostas o checklist não vale nada — desfaz o cabeçalho
     await admin.from("veiculos_checklists").delete().eq("id", checklistId)
-    return { erro: `Não foi possível gravar as respostas: ${erroResp.message}` }
+    return { erro: `Não foi possível gravar as respostas: ${mensagemErro(erroResp)}` }
   }
 
   const { erro: erroApont } = await aplicarChecklistAosApontamentos({

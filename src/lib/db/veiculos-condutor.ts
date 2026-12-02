@@ -17,6 +17,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import type { SituacaoAgendamento, SituacaoCobranca } from "@/lib/veiculos-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Página do condutor: indicadores e o histórico dele em cada área do módulo
@@ -341,7 +342,7 @@ export async function movimentacoesDoCondutor(
     .order("retirada_em", { ascending: f.ordem.asc, nullsFirst: false })
     .order("id")
     .range(de, ate)
-  if (error) throw new Error(`Falha ao listar movimentações: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar movimentações: ${mensagemErro(error)}`)
   return pagina(await montarMovimentacoes((data ?? []) as Record<string, unknown>[]), count ?? 0, f)
 }
 
@@ -364,7 +365,7 @@ export async function reservasDoCondutor(
     .order(f.ordem.coluna, { ascending: f.ordem.asc, nullsFirst: false })
     .order("id")
     .range(de, ate)
-  if (error) throw new Error(`Falha ao listar reservas: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar reservas: ${mensagemErro(error)}`)
   return pagina(await montarAgendamentos((data ?? []) as Record<string, unknown>[]), count ?? 0, f)
 }
 
@@ -389,7 +390,7 @@ export async function abastecimentosDoCondutor(
     .order(f.ordem.coluna, { ascending: f.ordem.asc, nullsFirst: false })
     .order("id")
     .range(de, ate)
-  if (error) throw new Error(`Falha ao listar abastecimentos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar abastecimentos: ${mensagemErro(error)}`)
   return pagina(await montarAbastecimentos((data ?? []) as Record<string, unknown>[]), count ?? 0, f)
 }
 
@@ -410,7 +411,7 @@ export async function infracoesDoCondutor(
     .order(f.ordem.coluna, { ascending: f.ordem.asc, nullsFirst: false })
     .order("id")
     .range(de, ate)
-  if (error) throw new Error(`Falha ao listar infrações: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar infrações: ${mensagemErro(error)}`)
   return pagina(await montarInfracoes((data ?? []) as Record<string, unknown>[]), count ?? 0, f)
 }
 

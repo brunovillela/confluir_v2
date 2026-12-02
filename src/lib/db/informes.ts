@@ -8,6 +8,7 @@ import { enviarPushTelegram } from "@/lib/db/telegram"
 import { enviarEmail } from "@/lib/email"
 import { SITE_URL } from "@/lib/env"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Informes de rendimentos — mesmo desenho das remessas de contracheques:
@@ -38,7 +39,7 @@ export async function listarRemessasInformes(): Promise<RemessaInformes[]> {
     .eq("emp_proprietaria_id", emp)
     .order("ordem", { ascending: false, nullsFirst: false })
   if (remessas.error) {
-    throw new Error(`Falha ao listar remessas: ${remessas.error.message}`)
+    throw new Error(`Falha ao listar remessas: ${mensagemErro(remessas.error)}`)
   }
   // Contagem no banco, por remessa: ler os informes e contar aqui parava no
   // teto de 1.000 linhas do PostgREST (funcionários × anos passa disso).
@@ -53,7 +54,7 @@ export async function listarRemessasInformes(): Promise<RemessaInformes[]> {
     )
   )
   for (const [k, { count, error }] of contagens.entries()) {
-    if (error) throw new Error(`Falha ao contar informes: ${error.message}`)
+    if (error) throw new Error(`Falha ao contar informes: ${mensagemErro(error)}`)
     porRemessa.set((remessas.data ?? [])[k].id, count ?? 0)
   }
   return (remessas.data ?? []).map((r) => ({
@@ -100,7 +101,7 @@ export async function informesDaRemessa(
     .select("id, funcionario_id, liberado, arquivo_url, created_at")
     .eq("remessa_id", remessaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) throw new Error(`Falha ao listar informes: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar informes: ${mensagemErro(error)}`)
   const itens = data ?? []
   const nomes = await nomesDosUsuarios([
     ...new Set(
@@ -135,7 +136,7 @@ export async function meusInformes(usuarioId: string): Promise<MeuInforme[]> {
     .eq("funcionario_id", usuarioId)
     .eq("liberado", true)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) throw new Error(`Falha ao listar seus informes: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar seus informes: ${mensagemErro(error)}`)
   return (data ?? [])
     .map((i) => ({
       id: i.id,

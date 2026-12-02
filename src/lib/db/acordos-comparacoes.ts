@@ -14,6 +14,7 @@ import { podeAcessar, type Permissoes } from "@/lib/permissoes"
 import { gerarJsonIA } from "@/lib/ia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comparador de acordos (Fase 2). O pareamento e a situação vêm de regra
@@ -221,7 +222,7 @@ export async function criarComparacao(
     .select("id")
     .single()
   if (error || !comp) {
-    return { erro: error && esquemaAusente(error) ? AVISO_SQL_COMPARACOES : `Não foi possível salvar: ${error?.message ?? "?"}` }
+    return { erro: error && esquemaAusente(error) ? AVISO_SQL_COMPARACOES : `Não foi possível salvar: ${mensagemErro(error)}` }
   }
 
   const registros = linhas.map((l, i) => {
@@ -243,7 +244,7 @@ export async function criarComparacao(
   })
   for (let de = 0; de < registros.length; de += 200) {
     const { error: e } = await admin.from("acordo_comparacao_pares").insert(registros.slice(de, de + 200))
-    if (e) return { erro: `Não foi possível salvar os pares: ${e.message}` }
+    if (e) return { erro: `Não foi possível salvar os pares: ${mensagemErro(e)}` }
   }
   return { id: comp.id as string }
 }
@@ -292,7 +293,7 @@ export async function listarComparacoes(
     .limit(200)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, lista: [] }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   const negocia = podeAcessar(permissoes, "negociacoes")
   const sigilosos = negocia
@@ -437,7 +438,7 @@ export async function desfazerPar(parId: string): Promise<{ erro?: string }> {
     tema: p.tema,
     ordem: 10000 + Number(p.ordem ?? 0),
   })
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return {}
 }
 
@@ -471,7 +472,7 @@ export async function parearManual(parSuprimidaId: string, parNovaId: string): P
     })
     .eq("id", parSuprimidaId)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await admin.from("acordo_comparacao_pares").delete().eq("id", parNovaId).eq("emp_proprietaria_id", empId)
   if (situacao !== "igual") await analisarPar(parSuprimidaId)
   return {}
@@ -505,7 +506,7 @@ export async function analisarPar(parId: string): Promise<{ erro?: string }> {
     })
     .eq("id", parId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return {}
 }
 
@@ -516,7 +517,7 @@ export async function definirAvaliacao(parId: string, avaliacao: Avaliacao): Pro
     .update({ avaliacao, avaliacao_manual: true }, { count: "exact" })
     .eq("id", parId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   if (count === 0) return { erro: "Par não encontrado." }
   return {}
 }
@@ -528,6 +529,6 @@ export async function excluirComparacao(id: string): Promise<{ erro?: string }> 
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return {}
 }

@@ -11,6 +11,7 @@ import {
 import { urlArquivoVeiculos } from "@/lib/db/veiculos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ficha do integrante de mandato (Institucional › Diretoria).
@@ -375,7 +376,7 @@ export async function salvarFichaDiretor(
         .update({ ...patch, updated_at: new Date().toISOString() })
         .eq("id", filiacaoId)
         .eq("emp_proprietaria_id", empId)
-      if (error) return { erro: `Falha ao atualizar a filiação: ${error.message}` }
+      if (error) return { erro: `Falha ao atualizar a filiação: ${mensagemErro(error)}` }
     }
 
     // 2. Dados bancários → o registro preferido da filiação (ou um novo).
@@ -402,7 +403,7 @@ export async function salvarFichaDiretor(
       const { data: salvo, error } = banco
         ? await admin.from("dados_bancarios").update(bancoNovo).eq("id", String(banco.id)).eq("filiado_id", filiacaoId).select("id").maybeSingle()
         : await admin.from("dados_bancarios").insert({ ...bancoNovo, filiado_id: filiacaoId, favorito: true }).select("id").single()
-      if (error) return { erro: `Falha ao atualizar os dados bancários: ${error.message}` }
+      if (error) return { erro: `Falha ao atualizar os dados bancários: ${mensagemErro(error)}` }
       mudancas.push("dados bancários")
       // Ordens antigas do diretor que esperavam a conta (sem forma) recebem esta.
       if (salvo?.id) await ligarOrdensSemForma(String(salvo.id)).catch((e) => console.error("ligarOrdensSemForma:", e))
@@ -457,7 +458,7 @@ export async function salvarFichaDiretor(
   if (error) {
     // SQL: supabase/diretoria-ficha.sql.
     if (esquemaAusente(error)) return { erro: "A ficha do diretor ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
-    return { erro: `Falha ao salvar a ficha: ${error.message}` }
+    return { erro: `Falha ao salvar a ficha: ${mensagemErro(error)}` }
   }
   return { filiacaoAtualizada: filiacao ? mudancas : undefined }
 }

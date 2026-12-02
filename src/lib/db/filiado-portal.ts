@@ -12,6 +12,7 @@ import {
   situacaoCupom,
   type Hotel,
 } from "./hospedagem"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Dados do portal do associado (Porta 2). A identidade é o CPF; a pessoa
@@ -72,7 +73,7 @@ export async function cadastroDoFiliado(
     .order("updated_at", { ascending: false, nullsFirst: false })
     .limit(1)
     .maybeSingle()
-  if (error) throw new Error(`Falha ao ler o cadastro: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler o cadastro: ${mensagemErro(error)}`)
   return data
 }
 
@@ -93,7 +94,7 @@ export async function registrosDoCpf(
     .in("cpf", grafiasDoCpf(cpf))
     .eq("emp_proprietaria_id", amb.tenantId ?? (await tenantAtual()))
     .not("filiacao_excluida", "is", true)
-  if (error) throw new Error(`Falha ao ler registros: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler registros: ${mensagemErro(error)}`)
   return (data ?? []).map((f) => f.id)
 }
 
@@ -106,7 +107,7 @@ export async function atualizarRegistrosDoCpf(
   if (ids.length === 0) return "Cadastro não encontrado."
   const admin = await createAdminClient()
   const { error } = await admin.from("filiacoes").update(dados).in("id", ids)
-  if (error) return `Não foi possível salvar: ${error.message}`
+  if (error) return `Não foi possível salvar: ${mensagemErro(error)}`
   return null
 }
 
@@ -194,7 +195,7 @@ export async function cuponsDoFiliado(cpf: string): Promise<CupomDoFiliado[]> {
       .order("created_at", { ascending: false }),
     listarHoteis(),
   ])
-  if (error) throw new Error(`Falha ao listar cupons: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar cupons: ${mensagemErro(error)}`)
   const nomeHotel = new Map(hoteis.map((h) => [h.id, h.nome]))
   // Reservas de demanda garantida têm lista própria (Minhas reservas).
   const cupons = (data ?? []).filter((c) => c.reserva_garantida !== true)
@@ -381,6 +382,6 @@ export async function eventosDoAplicativo(limite = 30): Promise<EventoAgenda[]> 
     .gte("inicio", `${hoje}T00:00:00-03:00`)
     .order("inicio", { ascending: true })
     .limit(limite)
-  if (error) throw new Error(`Falha ao listar a agenda: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar a agenda: ${mensagemErro(error)}`)
   return data ?? []
 }

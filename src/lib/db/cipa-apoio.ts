@@ -5,6 +5,7 @@ import type { EmpresaOpcao } from "@/components/empresa-combobox"
 import { lerEmLotes } from "@/lib/db/comum"
 import { listarUsuariosAtivos } from "@/lib/db/veiculos"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Listas de apoio das telas de CIPA.
@@ -39,7 +40,7 @@ export async function empresasParaSelecao(): Promise<EmpresaOpcao[]> {
         .range(de, ate)
     )
   } catch (e) {
-    throw new Error(`Falha ao listar empresas: ${(e as Error).message}`)
+    throw new Error(`Falha ao listar empresas: ${mensagemErro(e)}`)
   }
 
   return (data as {

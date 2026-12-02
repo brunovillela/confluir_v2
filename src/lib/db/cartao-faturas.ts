@@ -15,6 +15,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { SITUACAO_NA_FATURA, TIPO_ORDEM_FATURA_CARTAO } from "@/lib/ordens-situacoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * FATURAS DO CARTÃO DE CRÉDITO (19/10/2026, migração cartao_faturas).
@@ -243,7 +244,7 @@ export async function listarFaturasDoCartao(cartaoId: string): Promise<{ disponi
     .order("numero", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, faturas: [] }
-    throw new Error(`Falha ao listar faturas: ${error.message}`)
+    throw new Error(`Falha ao listar faturas: ${mensagemErro(error)}`)
   }
   const faturas = (data ?? []) as Record<string, unknown>[]
   if (!faturas.length) return { disponivel: true, faturas: [] }
@@ -500,7 +501,7 @@ export async function fecharFatura(
     .eq("id", faturaId)
     .eq("situacao", "aberta")
     .select("id")
-  if (erroTrava) return { erro: `Não foi possível fechar a fatura: ${erroTrava.message}` }
+  if (erroTrava) return { erro: `Não foi possível fechar a fatura: ${mensagemErro(erroTrava)}` }
   if (!(travada ?? []).length) return { erro: "Esta fatura já foi fechada por outra pessoa." }
   const destravar = () =>
     admin
@@ -569,7 +570,7 @@ export async function fecharFatura(
   if (erroOrdem || !ordem) {
     await admin.storage.from("compras").remove([up.caminho])
     await destravar()
-    return { erro: `Não foi possível gerar a ordem de pagamento: ${erroOrdem?.message}` }
+    return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}` }
   }
 
   if (linhas.length > 1) {
@@ -588,7 +589,7 @@ export async function fecharFatura(
       await admin.from("ordens_pagamento").delete().eq("id", ordem.id)
       await admin.storage.from("compras").remove([up.caminho])
       await destravar()
-      return { erro: `Não foi possível gravar o rateio: ${erroRateio.message}` }
+      return { erro: `Não foi possível gravar o rateio: ${mensagemErro(erroRateio)}` }
     }
   }
 

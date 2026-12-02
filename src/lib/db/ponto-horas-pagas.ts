@@ -25,6 +25,7 @@ import {
 } from "@/lib/ponto-horas-pagas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * HORAS EXTRAS PAGAS LIDAS DO CONTRACHEQUE (Ponto, Fase 2 — 28/11/2026).
@@ -63,7 +64,7 @@ export async function configHE(): Promise<ConfigHE> {
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
   if (error && !esquemaAusente(error) && error.code !== "42703") {
-    throw new Error(`Falha ao ler a configuração das horas extras: ${error.message}`)
+    throw new Error(`Falha ao ler a configuração das horas extras: ${mensagemErro(error)}`)
   }
   return {
     disponivel: !error,
@@ -91,7 +92,7 @@ export async function salvarConfigHE(
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  return error ? { erro: `Não foi possível salvar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
 }
 
 // ── Texto do PDF em linhas (pela posição na página) ──────────────────────────
@@ -301,7 +302,7 @@ async function contrachequesDaRemessaCC(ccId: string): Promise<Contracheque[]> {
     .from("pessoal_contracheques")
     .select("id, funcionario_id, arquivo, he_lidas")
     .eq("remessa_id", ccId)
-  if (error) throw new Error(`Falha ao ler os contracheques: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler os contracheques: ${mensagemErro(error)}`)
   return (data ?? []) as Contracheque[]
 }
 
@@ -580,7 +581,7 @@ export async function aplicarHorasPagas(
       })
       .eq("id", l.registroId)
       .eq("remessa_id", remessaPontoId)
-    if (error) return { erro: `Falha ao gravar ${l.nome}: ${error.message}` }
+    if (error) return { erro: `Falha ao gravar ${l.nome}: ${mensagemErro(error)}` }
     if (recalcular && l.funcionarioId) {
       const c = await recalcularPosteriores(remessaPontoId, l.funcionarioId)
       c.recalculadas.forEach((x) => recalculadas.add(x))

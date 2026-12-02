@@ -4,6 +4,7 @@ import { esquemaAusente } from "@/lib/db/comum"
 import type { ClausulaFixa, TipoMinutaConfig } from "@/lib/contratos-minutas-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Configuração das minutas pela entidade: tipos de contrato e cláusulas
@@ -29,7 +30,7 @@ export async function listarTiposMinuta(): Promise<{
     .order("nome", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, tipos: [] }
-    throw new Error(`Falha ao listar os tipos de contrato: ${error.message}`)
+    throw new Error(`Falha ao listar os tipos de contrato: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -57,7 +58,7 @@ export async function listarClausulasFixas(): Promise<{
     .order("titulo", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, clausulas: [] }
-    throw new Error(`Falha ao listar as cláusulas fixas: ${error.message}`)
+    throw new Error(`Falha ao listar as cláusulas fixas: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -86,7 +87,7 @@ export async function salvarTipoMinuta(
         .eq("id", id)
         .eq("emp_proprietaria_id", empId)
     : await admin.from("contratos_minuta_tipos").insert({ ...dados, emp_proprietaria_id: empId })
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_CONFIG : `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_CONFIG : `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -104,7 +105,7 @@ export async function salvarClausulaFixa(
         .eq("id", id)
         .eq("emp_proprietaria_id", empId)
     : await admin.from("contratos_clausulas_fixas").insert({ ...dados, emp_proprietaria_id: empId })
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_CONFIG : `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_CONFIG : `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -115,6 +116,6 @@ export async function excluirClausulaFixa(id: string): Promise<{ erro?: string }
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }

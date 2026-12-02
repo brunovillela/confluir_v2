@@ -18,6 +18,7 @@ import { enviarAvisoFerias, gozosSemAviso, reenviarAvisoFerias, refazerAvisosPen
 import { salvarRegraPagamentoFerias } from "@/lib/db/ferias-regras"
 import { voltarNaLista } from "@/lib/lista-estado-servidor"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 async function exigirAcesso() {
   // Sem chave dedicada no Bubble para férias — só a gestão.
@@ -154,7 +155,7 @@ async function subirAviso(
   const { error } = await admin.storage
     .from("pessoal")
     .upload(caminho, arquivo, { contentType: "application/pdf" })
-  if (error) return { erro: `Falha ao subir o aviso: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o aviso: ${mensagemErro(error)}` }
   return { caminho }
 }
 

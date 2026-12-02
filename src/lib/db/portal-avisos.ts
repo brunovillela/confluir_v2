@@ -21,6 +21,7 @@ import { parteDoLink, type ChaveParte } from "@/lib/portal-partes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * AVISOS AO FILIADO (onda 4, F4): o sino do portal e o e-mail por
@@ -137,7 +138,7 @@ let semColunaDaExcecaoAte = 0
 
 function colunaDaExcecaoAusente(e: unknown): boolean {
   const err = e as { code?: string; message?: string } | null
-  return !!err && (err.code === "42703" || (err.message ?? "").includes(COLUNA_EXCECAO))
+  return !!err && (err.code === "42703" || (mensagemErro(err)).includes(COLUNA_EXCECAO))
 }
 
 /** Lê com a coluna da exceção nos campos; sem ela no banco, só com os campos de base. */
@@ -495,7 +496,7 @@ export async function listaDeAvisos(
         "id",
         linhas.map((a) => a.id)
       )
-    if (error) throw new Error(`Falha ao ler os avisos: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler os avisos: ${mensagemErro(error)}`)
     for (const a of data ?? []) {
       textos.set(String(a.id), { texto: String(a.texto), link: (a.link as string | null) ?? null })
     }
@@ -654,7 +655,7 @@ export async function avisarNoSinoEmMassa(cpfs: Iterable<string>, aviso: AvisoEm
   } catch (e) {
     // Sem a tabela não há sino (e avisarFiliado também não grava).
     if (tabelaAusente(e as { code?: string })) return r
-    return { ...r, erro: (e as Error).message }
+    return { ...r, erro: mensagemErro(e) }
   }
 
   const novos = todos.filter((c) => !ja.has(c))
@@ -779,7 +780,7 @@ export async function definirPreferenciasDoFiliado(
   )
   if (error) {
     if (tabelaAusente(error)) return { erro: "As preferências ainda não estão disponíveis — a entidade precisa concluir a atualização do sistema." }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return {}
 }

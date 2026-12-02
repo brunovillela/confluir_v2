@@ -2,6 +2,7 @@ import "server-only"
 import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { urlArquivoPessoal } from "@/lib/db/pessoal"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Histórico das diárias do Bubble (supabase/historicos-oficios-diarias.sql +
@@ -125,7 +126,7 @@ export async function listarRemessasDiaria(filtro: {
     .range(0, 4999)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, remessas: [], anos: [] }
-    throw new Error(`Falha ao listar o histórico de diárias: ${error.message}`)
+    throw new Error(`Falha ao listar o histórico de diárias: ${mensagemErro(error)}`)
   }
   const brutas = (data ?? []) as Record<string, unknown>[]
   const anoDe = (r: Record<string, unknown>) =>
@@ -157,7 +158,7 @@ export async function obterRemessaDiaria(
   const { data, error } = await query.maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao abrir a remessa: ${error.message}`)
+    throw new Error(`Falha ao abrir a remessa: ${mensagemErro(error)}`)
   }
   if (!data) return null
 

@@ -18,6 +18,7 @@ import {
 } from "@/lib/plano-saude-fatura"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * FATURA DA OPERADORA (Fase 3 do plano de saúde, 25/11/2026): a IA transcreve
@@ -74,7 +75,7 @@ export async function obterFatura(contratoId: string, competencia: string): Prom
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, fatura: null }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   if (!data) return { disponivel: true, fatura: null }
   let conferidaPorNome: string | null = null
@@ -280,7 +281,7 @@ export async function lerEGravarFatura(
     },
     { onConflict: "contrato_id,competencia" }
   )
-  if (error) return { erro: esquemaAusente(error) ? "A fatura ainda não está ligada nesta entidade (falta a atualização do banco)." : error.message }
+  if (error) return { erro: esquemaAusente(error) ? "A fatura ainda não está ligada nesta entidade (falta a atualização do banco)." : mensagemErro(error) }
   return { linhas: linhas.length, casadas: linhas.filter((l) => l.beneficiarioId).length, competenciaLida: lido.competencia }
 }
 
@@ -289,7 +290,7 @@ export async function lerEGravarFatura(
 async function regravarLinhas(faturaId: string, mudar: (ls: LinhaFatura[]) => LinhaFatura[] | string): Promise<{ erro?: string }> {
   const { admin, emp } = await ctx()
   const { data, error } = await admin.from("pessoal_saude_faturas").select("linhas").eq("emp_proprietaria_id", emp).eq("id", faturaId).maybeSingle()
-  if (error || !data) return { erro: error?.message ?? "Fatura não encontrada." }
+  if (error || !data) return { erro: mensagemErro(error) }
   const novas = mudar(Array.isArray(data.linhas) ? (data.linhas as Linha[]).map(linhaGravada) : [])
   if (typeof novas === "string") return { erro: novas }
   const { error: e2 } = await admin
@@ -322,13 +323,13 @@ export async function marcarFaturaConferida(faturaId: string, usuarioId: string,
     )
     .eq("emp_proprietaria_id", emp)
     .eq("id", faturaId)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function apagarFatura(faturaId: string): Promise<{ erro?: string }> {
   const { admin, emp } = await ctx()
   const { error } = await admin.from("pessoal_saude_faturas").delete().eq("emp_proprietaria_id", emp).eq("id", faturaId)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Lança a coparticipação da fatura em cada titular (substitui o valor do mês). */
@@ -383,7 +384,7 @@ export async function incluirLinhaNoPlano(
 ): Promise<{ erro?: string }> {
   const { admin, emp } = await ctx()
   const { data, error } = await admin.from("pessoal_saude_faturas").select("linhas").eq("emp_proprietaria_id", emp).eq("id", faturaId).maybeSingle()
-  if (error || !data) return { erro: error?.message ?? "Fatura não encontrada." }
+  if (error || !data) return { erro: mensagemErro(error) }
   const linha = (Array.isArray(data.linhas) ? (data.linhas as Linha[]) : []).map(linhaGravada)[indice]
   if (!linha) return { erro: "Linha não encontrada." }
   if (linha.beneficiarioId) return { erro: "Esta linha já está casada com alguém do plano." }
@@ -410,7 +411,7 @@ export async function incluirSugeridosNoPlano(
 ): Promise<{ erro?: string; incluidos: number; semSugestao: number }> {
   const { admin, emp } = await ctx()
   const { data, error } = await admin.from("pessoal_saude_faturas").select("linhas, contrato_id").eq("emp_proprietaria_id", emp).eq("id", faturaId).maybeSingle()
-  if (error || !data) return { erro: error?.message ?? "Fatura não encontrada.", incluidos: 0, semSugestao: 0 }
+  if (error || !data) return { erro: mensagemErro(error), incluidos: 0, semSugestao: 0 }
   const linhas = (Array.isArray(data.linhas) ? (data.linhas as Linha[]) : []).map(linhaGravada)
   const pessoas = await pessoasParaIncluir(String(data.contrato_id))
   const usadas = new Set<string>()

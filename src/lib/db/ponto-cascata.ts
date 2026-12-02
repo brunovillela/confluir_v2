@@ -8,6 +8,7 @@ import { duasCasas } from "@/lib/horas"
 import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * SALDOS EM CADEIA ENTRE REMESSAS DE PONTO (30/10/2026).
@@ -150,7 +151,7 @@ export async function recalcularPosteriores(
       saldo_remanescente_100: rem100,
     }
     const { error } = await admin.from("pessoal_registro_ponto").update(novas).eq("id", String(reg.id))
-    if (error) throw new Error(`Falha ao recalcular ${rem.nome}: ${error.message}`)
+    if (error) throw new Error(`Falha ao recalcular ${rem.nome}: ${mensagemErro(error)}`)
     await registrarMudancaHoras({
       registroId: String(reg.id),
       funcionarioId,

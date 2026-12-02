@@ -14,6 +14,7 @@ import {
   type PlanoVigencia,
 } from "@/lib/tabela-salarial"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * TABELAS SALARIAIS (03/11/2026): cada tabela é um período, com os degraus em
@@ -43,7 +44,7 @@ export async function listarTabelasSalariais(): Promise<TabelaSalarial[]> {
     .select("id, nome, data_inicio, data_fim, vigente")
     .eq("emp_proprietaria_id", emp)
     .order("data_inicio", { ascending: false, nullsFirst: true })
-  if (error) throw new Error(`Falha ao listar as tabelas salariais: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar as tabelas salariais: ${mensagemErro(error)}`)
   const degraus = await lerEmLotes<{ tabela_id: string | null }>((de, ate) =>
     admin.from(BASE).select("tabela_id").eq("emp_proprietaria_id", emp).order("id").range(de, ate)
   )
@@ -69,7 +70,7 @@ export function lerVigencia(formData: FormData): Vigencia | { erro: string } {
 }
 
 const erroDeGravacao = (e: { code?: string; message: string }) =>
-  e.code === "23505" ? "Já existe uma tabela com este início e este término." : `Não foi possível salvar: ${e.message}`
+  e.code === "23505" ? "Já existe uma tabela com este início e este término." : `Não foi possível salvar: ${mensagemErro(e)}`
 
 /**
  * Cria a tabela, em branco ou copiando os degraus de outra (com um percentual,
@@ -117,7 +118,7 @@ export async function criarTabelaSalarial(
     : { error: null }
   if (erroCopia) {
     await admin.from(TABELA).delete().eq("id", data.id)
-    return { erro: `Não foi possível copiar os degraus: ${erroCopia.message}` }
+    return { erro: `Não foi possível copiar os degraus: ${mensagemErro(erroCopia)}` }
   }
   return { id: data.id }
 }
@@ -200,12 +201,12 @@ export async function tornarTabelaVigente(
   const { data: anterior } = await admin.from(TABELA).select("id").eq("emp_proprietaria_id", emp).eq("vigente", true).maybeSingle()
   if (anterior) {
     const { error } = await admin.from(TABELA).update({ vigente: false, updated_at: agora }).eq("id", anterior.id)
-    if (error) return { erro: `Não foi possível trocar a vigente: ${error.message}` }
+    if (error) return { erro: `Não foi possível trocar a vigente: ${mensagemErro(error)}` }
   }
   const { error } = await admin.from(TABELA).update({ vigente: true, updated_at: agora }).eq("id", id)
   if (error) {
     if (anterior) await admin.from(TABELA).update({ vigente: true }).eq("id", anterior.id)
-    return { erro: `Não foi possível trocar a vigente: ${error.message}` }
+    return { erro: `Não foi possível trocar a vigente: ${mensagemErro(error)}` }
   }
 
   let movidos = 0
@@ -227,7 +228,7 @@ export async function tornarTabelaVigente(
             proximo_nivel_data: await dataDoProximo(m.lancamentoId),
           })
     if (erroLanc) {
-      falhas.push(`${m.funcionarioNome ?? m.funcionarioId}: ${erroLanc.message}`)
+      falhas.push(`${m.funcionarioNome ?? m.funcionarioId}: ${mensagemErro(erroLanc)}`)
       continue
     }
     movidos++
@@ -266,7 +267,7 @@ export async function excluirTabelaSalarial(id: string): Promise<{ erro?: string
     return { erro: `Há ${emUso.length} lançamento(s) em degraus desta tabela: ela faz parte do histórico e não pode ser excluída.` }
   }
   const { error: erroDegraus } = await admin.from(BASE).delete().eq("tabela_id", id)
-  if (erroDegraus) return { erro: `Não foi possível excluir: ${erroDegraus.message}` }
+  if (erroDegraus) return { erro: `Não foi possível excluir: ${mensagemErro(erroDegraus)}` }
   const { error } = await admin.from(TABELA).delete().eq("id", id)
-  return error ? { erro: `Não foi possível excluir: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível excluir: ${mensagemErro(error)}` } : {}
 }

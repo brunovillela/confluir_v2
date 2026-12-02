@@ -5,6 +5,7 @@ import { lerEmLotes } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * APTOS DUPLICADOS NA RODADA (fase 2 do plano de 16/10/2026).
@@ -208,7 +209,7 @@ export async function unificarDuplicados(
   try {
     grupos = montarGrupos(await lerAptos(rodadaId))
   } catch (e) {
-    return { unificados: 0, mantidos: 0, erro: `Falha ao ler os aptos: ${e instanceof Error ? e.message : "?"}` }
+    return { unificados: 0, mantidos: 0, erro: `Falha ao ler os aptos: ${e instanceof Error ? mensagemErro(e) : "?"}` }
   }
   const admin = await createAdminClient()
   const emp = await tenantAtual()

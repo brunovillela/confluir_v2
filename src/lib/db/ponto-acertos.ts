@@ -15,6 +15,7 @@ import {
 } from "@/lib/ponto-acertos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * MARCOS DE ACERTO DO BANCO DE HORAS (27/11/2026): lista, prévia, criação e
@@ -87,7 +88,7 @@ export async function listarAcertos(): Promise<{ disponivel: boolean; acertos: A
   const { data, error } = await admin.from("pessoal_ponto_acertos").select("*").eq("emp_proprietaria_id", emp).order("competencia", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, acertos: [] }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   const lista = (data ?? []) as Linha[]
   if (!lista.length) return { disponivel: true, acertos: [] }
@@ -236,7 +237,7 @@ export async function criarAcerto(
     .insert({ emp_proprietaria_id: emp, ...dados, criado_por: usuarioId })
     .select("id")
     .single()
-  if (error || !a) return { erro: esquemaAusente(error ?? {}) ? "Os acertos ainda não estão ligados nesta entidade (falta a atualização do banco)." : (error?.message ?? "Falha ao gravar.") }
+  if (error || !a) return { erro: esquemaAusente(error ?? {}) ? "Os acertos ainda não estão ligados nesta entidade (falta a atualização do banco)." : (mensagemErro(error)) }
   const itens = funcionarioIds.map((f) => {
     const p = previa.get(f)!
     return {
@@ -268,7 +269,7 @@ export async function apagarAcerto(id: string): Promise<{ erro?: string; avisos?
   if (!det) return { erro: "Acerto não encontrado." }
   const { admin, emp } = await ctx()
   const { error } = await admin.from("pessoal_ponto_acertos").delete().eq("emp_proprietaria_id", emp).eq("id", id)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   const avisos: string[] = []
   const base = await carregarBasePonto()
   for (const i of det.itens) {
@@ -336,7 +337,7 @@ export async function salvarConfigAcerto(c: ConfigAcerto): Promise<{ erro?: stri
       { emp_proprietaria_id: emp, acerto_meses: c.meses.length ? c.meses : null, acerto_faixas: c.faixas, acerto_motivo: c.motivo },
       { onConflict: "emp_proprietaria_id" }
     )
-  return error ? { erro: esquemaAusente(error) ? "Falta a atualização do banco." : error.message } : {}
+  return error ? { erro: esquemaAusente(error) ? "Falta a atualização do banco." : mensagemErro(error) } : {}
 }
 
 /** Competências que já têm acerto (para o lembrete do acerto recorrente). */

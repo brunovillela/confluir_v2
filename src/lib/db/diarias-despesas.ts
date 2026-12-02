@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Despesas extras de uma diária — hospedagem, alimentação, passagem. Ficam
@@ -62,7 +63,7 @@ export async function despesasDasSolicitacoes(
     )
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return porSolicitacao
-    throw new Error(`Falha ao listar as despesas da diária: ${e instanceof Error ? e.message : "?"}`)
+    throw new Error(`Falha ao listar as despesas da diária: ${e instanceof Error ? mensagemErro(e) : "?"}`)
   }
   const tipoIds = [...new Set(linhas.map((l) => texto(l.tipo_id)).filter((v): v is string => Boolean(v)))]
   const nomeTipo = new Map<string, string>()
@@ -139,7 +140,7 @@ export async function adicionarDespesaDiaria(dados: {
     const { error } = await admin.storage
       .from(BUCKET)
       .upload(caminho, dados.arquivo, { contentType: tipo, upsert: false })
-    if (error) return { erro: `Falha ao anexar o comprovante: ${error.message}` }
+    if (error) return { erro: `Falha ao anexar o comprovante: ${mensagemErro(error)}` }
     comprovante = caminho
   }
 
@@ -156,7 +157,7 @@ export async function adicionarDespesaDiaria(dados: {
       // SQL: supabase/diarias-diretoria.sql.
       return { erro: "O lançamento de despesas das diárias ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível lançar a despesa: ${error.message}` }
+    return { erro: `Não foi possível lançar a despesa: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -187,7 +188,7 @@ export async function removerDespesaDiaria(
     .from("pessoal_diarias_solicitacao_despesas")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (despesa.comprovante) {
     await admin.storage.from(BUCKET).remove([String(despesa.comprovante)])
   }

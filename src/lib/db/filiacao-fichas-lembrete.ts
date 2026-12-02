@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import type { ContextoEmail } from "@/lib/email"
 import { enviarEmail } from "@/lib/email"
 import { botaoEmail, escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * FICHA DE FILIAÇÃO PARADA (revisão da Filiação, item 31), no tick diário das
@@ -40,7 +41,7 @@ export async function lembrarFichasParadas(
     .lt("updated_at", new Date(agora - MARCOS_DIAS[0] * 86_400_000).toISOString())
     .gt("updated_at", new Date(agora - LIMITE_DIAS * 86_400_000).toISOString())
     .not("email", "is", null)
-  if (error) return { lembretes: 0, erros: [error.message] }
+  if (error) return { lembretes: 0, erros: [mensagemErro(error)] }
   const fichas = (data ?? []) as Linha[]
   if (!fichas.length) return { lembretes: 0, erros }
 
@@ -109,7 +110,7 @@ export async function lembrarFichasParadas(
       })
       lembretes++
     } catch (e) {
-      erros.push(`ficha ${String(f.id)}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`ficha ${String(f.id)}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { lembretes, erros }

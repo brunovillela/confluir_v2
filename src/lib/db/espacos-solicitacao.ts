@@ -30,6 +30,7 @@ import {
 } from "@/lib/espacos-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cessão de espaços — fase 2: as regras de segurança, a disponibilidade e o
@@ -142,7 +143,7 @@ export async function criarRegra(
   })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_SOLICITACOES }
-    return { erro: `Não foi possível salvar a regra: ${error.message}` }
+    return { erro: `Não foi possível salvar a regra: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -153,7 +154,7 @@ export async function excluirRegra(id: string): Promise<{ erro?: string }> {
     .from("cessao_espaco_exigencias")
     .delete()
     .eq("id", id)
-  return error ? { erro: `Não foi possível excluir: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível excluir: ${mensagemErro(error)}` } : {}
 }
 
 // SQL: supabase/cessao-solicitacoes.sql.
@@ -493,7 +494,7 @@ async function validarECriar(
     .single()
   if (error) {
     if (esquemaAusente(error)) return falha(AVISO_SQL_SOLICITACOES)
-    return falha(`Não foi possível registrar o pedido: ${error.message}`)
+    return falha(`Não foi possível registrar o pedido: ${mensagemErro(error)}`)
   }
 
   await congelarExigencias(String(criada.id), espacoPorId.regras, {

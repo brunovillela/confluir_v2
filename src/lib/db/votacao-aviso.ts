@@ -29,6 +29,7 @@ import { normalizarPreferenciasPortal } from "@/lib/portal-avisos-eventos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Aviso por e-mail aos aptos de uma rodada ("você está habilitado a votar").
@@ -123,7 +124,7 @@ export async function resumoAvisoAptos(rodadaId: string): Promise<ResumoAvisoApt
     if (esquemaAusente(sonda.error) || sonda.error.code === "42703") {
       return { esquemaPronto: false, total: 0, enviados: 0, pendentes: 0, semEmail: 0, duplicados: 0, desligados: 0, falhas: 0, reenvio: 0, ultimoEnvio: null }
     }
-    throw new Error(`Falha ao ler os avisos: ${sonda.error.message}`)
+    throw new Error(`Falha ao ler os avisos: ${mensagemErro(sonda.error)}`)
   }
   const [total, pendentes, enviados, semEmail, duplicados, desligados, falhas, reenvio] = await Promise.all([
     contar(rodadaId, (q) => q),
@@ -299,7 +300,7 @@ export async function enviarLoteAviso(
       // Falta aplicar supabase/aptos-aviso-email.sql.
       return { erro: "O aviso por e-mail aos aptos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao ler os aptos: ${error.message}` }
+    return { erro: `Falha ao ler os aptos: ${mensagemErro(error)}` }
   }
   const aptos = (data ?? []) as AptoPendente[]
 
@@ -395,7 +396,7 @@ export async function enviarLoteAviso(
   try {
     desligaram = await desligaramEmailDeVotacao({ client: admin, tenantId: emp }, cpfsDoLote)
   } catch (e) {
-    return { erro: `Não foi possível conferir as preferências de aviso: ${(e as Error).message}` }
+    return { erro: `Não foi possível conferir as preferências de aviso: ${mensagemErro(e)}` }
   }
   // Para quem o portal mostra a cédula online (A59): o sino leva até ela, e
   // só então o e-mail desligado não faz falta. Na dúvida (leitura falhou),
@@ -559,7 +560,7 @@ export async function reabrirAvisos(
         ? q.not("aviso_email_em", "is", null).is("hora_voto", null)
         : q.not("aviso_email_em", "is", null)
   const { error, count } = await q
-  if (error) return { erro: `Não foi possível reabrir: ${error.message}` }
+  if (error) return { erro: `Não foi possível reabrir: ${mensagemErro(error)}` }
   // O reenvio vale também para o contato escolhido no link geral (fase 1, 21/10/2026).
   if (quais !== "falhas") {
     const { reabrirAvisosContato } = await import("@/lib/db/votacao-aviso-contato")
@@ -736,7 +737,7 @@ export async function desligaramEmailDeVotacao(db: { client: SupabaseClient; ten
       .in("cpf", cpfs.slice(i, i + 200))
     if (error) {
       if (esquemaAusente(error)) return saida
-      throw new Error(error.message)
+      throw new Error(mensagemErro(error))
     }
     for (const p of data ?? []) {
       if (!normalizarPreferenciasPortal(p.email_prefs).votacao) saida.add(String(p.cpf))
@@ -756,7 +757,7 @@ async function cpfsComAviso(db: Leitura, textoAviso: string, cpfs: string[]): Pr
       .eq("evento", "votacao")
       .eq("texto", textoAviso)
       .in("cpf", cpfs.slice(i, i + 200))
-    if (error) throw new Error(error.message)
+    if (error) throw new Error(mensagemErro(error))
     for (const a of data ?? []) saida.add(String(a.cpf))
   }
   return saida
@@ -807,7 +808,7 @@ async function filiadosDosCpfs(db: Leitura, cpfs: string[]): Promise<Map<string,
       .in("cpf", cpfs.slice(i, i + 150).flatMap(grafiasDoCpf))
       .not("filiacao_excluida", "is", true)
       .order("updated_at", { ascending: false, nullsFirst: false })
-    if (error) throw new Error(`Falha ao ler os cadastros: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler os cadastros: ${mensagemErro(error)}`)
     for (const f of data ?? []) {
       const cpf = cpfConfiavel(f.cpf as string | null)
       if (!cpf) continue
@@ -898,7 +899,7 @@ async function portalMostraACedula(
       .select("filiado_id, data_desfiliacao, data_saida_demissao")
       .in("filiado_id", ids.slice(i, i + 200))
       .in("fonte_pagadora_id", empresas)
-    if (error) throw new Error(`Falha ao ler os vínculos: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler os vínculos: ${mensagemErro(error)}`)
     for (const v of data ?? []) {
       if (texto(v.data_desfiliacao) || texto(v.data_saida_demissao)) continue
       const cpf = cpfDaFiliacao.get(String(v.filiado_id))
@@ -1126,7 +1127,7 @@ export async function lembretesUltimoDiaVotacao(amb: {
       .select("id, nome_assembleia, termino, apuracao_encerrada, campanha:campanha_id (tema)")
       .eq("emp_proprietaria_id", db.tenantId)
       .or(`termino.gte.${hoje},termino.is.null`)
-    if (error) throw new Error(`Falha ao ler as rodadas: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler as rodadas: ${mensagemErro(error)}`)
     if (!rodadas?.length) return r
     const rodadaPorId = new Map(rodadas.map((x) => [String(x.id), x]))
 
@@ -1138,7 +1139,7 @@ export async function lembretesUltimoDiaVotacao(amb: {
       )
       .eq("emp_proprietaria_id", db.tenantId)
       .in("rod_assembleia_id", [...rodadaPorId.keys()])
-    if (erroAssembleias) throw new Error(`Falha ao ler as assembleias: ${erroAssembleias.message}`)
+    if (erroAssembleias) throw new Error(`Falha ao ler as assembleias: ${mensagemErro(erroAssembleias)}`)
     // Select montado (horários só depois do SQL): tipo solto de propósito.
     const assembleias = (brutas ?? []) as unknown as Record<string, unknown>[]
     const porRodada = new Map<string, number>()
@@ -1499,7 +1500,7 @@ export async function lembretesResultadoVotacao(amb: {
     }
     if (erros.length) r.erro = erros.join(" · ")
   } catch (e) {
-    if (!esquemaAusente(e as { code?: string })) r.erro = (e as Error).message
+    if (!esquemaAusente(e as { code?: string })) r.erro = mensagemErro(e)
   }
   return r
 }

@@ -11,6 +11,7 @@ import { formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { type ColunaXlsx, planilhaXlsxAbas } from "@/lib/xlsx"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Relatório de RPAs à contabilidade (onda 6 do plano do RPA): no dia
@@ -61,7 +62,7 @@ export async function salvarEmailContabilidade(email: string | null): Promise<{ 
       { emp_proprietaria_id: await tenantAtual(), email_contabilidade: valor, updated_at: new Date().toISOString() },
       { onConflict: "emp_proprietaria_id" }
     )
-  return error ? { erro: `Não foi possível salvar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
 }
 
 /** Último dia do mês "AAAA-MM", em ISO. */
@@ -84,7 +85,7 @@ export async function enviarRelatoriosRpaDoFechamento(
     .eq("emp_proprietaria_id", tenantId)
     .maybeSingle()
   if (erroCfg) {
-    if (!esquemaAusente(erroCfg) && erroCfg.code !== "42703") erros.push(erroCfg.message)
+    if (!esquemaAusente(erroCfg) && erroCfg.code !== "42703") erros.push(mensagemErro(erroCfg))
     return { enviados: 0, erros }
   }
   const destino = (cfg?.email_contabilidade as string | null)?.trim().toLowerCase()
@@ -102,7 +103,7 @@ export async function enviarRelatoriosRpaDoFechamento(
     .lt("fechado_em", inicioDeHoje)
     .gte("fechado_em", desde)
   if (error) {
-    if (!esquemaAusente(error) && error.code !== "42703") erros.push(error.message)
+    if (!esquemaAusente(error) && error.code !== "42703") erros.push(mensagemErro(error))
     return { enviados: 0, erros }
   }
 
@@ -167,7 +168,7 @@ export async function enviarRelatoriosRpaDoFechamento(
         .eq("id", f.id)
       enviados++
     } catch (e) {
-      erros.push(`${String(f.mes)}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${String(f.mes)}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { enviados, erros }

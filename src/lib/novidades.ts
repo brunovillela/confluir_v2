@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-01",
     titulo: "Ofícios: enviar para assinatura depois de salvar",
     itens: [
+      { modulo: "Geral", texto: "Erros do banco não aparecem mais em inglês ou em linguagem técnica: \"duplicate key value violates unique constraint\" vira \"Já existe um registro com esses dados.\", sessão vencida pede para entrar de novo, falha de conexão pede para conferir a internet, e o que não tem tradução mostra um aviso para tentar de novo ou falar com o suporte." },
       { modulo: "Geral", texto: "Avisos de parte do sistema ainda não ativada não falam mais em arquivos .sql, migrações, SQL Editor ou chaves de configuração: dizem o que não está disponível e pedem para avisar o suporte do Confluir." },
       { modulo: "Financeiro", texto: "Aprovar ordens (painel Aprovar, caixa de entrada, Telegram e avisos de ordem na alçada) passa a exigir a permissão Avaliação de ordens (alçada), como a tela Avaliações. Só Ordens de pagamento, mesmo com alçada, não aprova mais." },
       { modulo: "Aquisição", texto: "RPA → Tabelas de retenção: as alíquotas do INSS, do IRRF, do ISS e o INSS patronal só se alteram com Contratos — editar ou Tributos; para quem só emite RPA pela compra, os campos aparecem travados. O Comprador continua ajustando o limite de RPAs por mês." },

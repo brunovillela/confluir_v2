@@ -29,6 +29,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Congressos — inscrição pública, link pessoal e importação de listas.
@@ -70,7 +71,7 @@ export async function gerarLinkPessoal(
     .eq("id", participanteId)
     .select("id")
     .maybeSingle()
-  if (error || !data) return { erro: error?.message ?? "Participante não encontrado." }
+  if (error || !data) return { erro: mensagemErro(error) }
   await registrarHistorico(congressoId, participanteId, "link_pessoal", { acao: "gerado" }, autorId)
   return { token }
 }
@@ -89,7 +90,7 @@ export async function salvarPaginaPublica(
     .update({ slug: slug || null, inscricao_publica: aberta, updated_at: new Date().toISOString() })
     .eq("emp_proprietaria_id", emp)
     .eq("id", c.id)
-  if (error) return { erro: error.code === "23505" ? "Esse endereço já é usado por outro congresso." : error.message }
+  if (error) return { erro: error.code === "23505" ? "Esse endereço já é usado por outro congresso." : mensagemErro(error) }
   return {}
 }
 

@@ -15,6 +15,7 @@ import {
 } from "@/lib/oposicao-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * DECISÕES JURÍDICAS DA OPOSIÇÃO (28/10/2026): o padrão da entidade
@@ -113,7 +114,7 @@ export async function salvarRegrasDaEntidade(
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: `Falha ao salvar as decisões: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar as decisões: ${mensagemErro(error)}` }
   const detalhe = mudou
     .map((c) => `${c}: ${rotuloOpcao(c, antes[c]) ?? "—"} → ${rotuloOpcao(c, regras[c]) ?? "—"}`)
     .join("; ")
@@ -156,7 +157,7 @@ export async function salvarAvisoPrivacidade(
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: `Falha ao salvar o aviso: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar o aviso: ${mensagemErro(error)}` }
   const { error: erroTrilha } = await admin.from("oposicao_eventos").insert({
     opositor_id: null,
     campanha_id: null,

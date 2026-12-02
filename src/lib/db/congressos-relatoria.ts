@@ -22,6 +22,7 @@ import { painelDoDia } from "@/lib/db/congressos-dia"
 import { mocoesDaPlenaria, type Mocao } from "@/lib/db/congressos-mocoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Congressos — relatoria e plenária (Fase 3): propostas com versões (texto
@@ -554,7 +555,7 @@ async function inserirPropostas(
       .select("id, numero, texto")
     if (error) {
       if (error.code === "23505") continue
-      return { criadas: [], erro: error.message }
+      return { criadas: [], erro: mensagemErro(error) }
     }
     const linhas = (data ?? []).map((d) => ({ id: d.id as string, numero: d.numero as number, texto: d.texto as string })).sort((a, b) => a.numero - b.numero)
     await admin.from("congresso_proposta_versoes").insert(
@@ -639,7 +640,7 @@ export async function novaVersao(
     motivo,
     autor: ctx.autor.nome,
   })
-  if (error) return { erro: error.code === "23505" ? "Outra pessoa alterou o texto agora. Recarregue e confira." : error.message }
+  if (error) return { erro: error.code === "23505" ? "Outra pessoa alterou o texto agora. Recarregue e confira." : mensagemErro(error) }
   await admin
     .from("congresso_propostas")
     .update({ texto: t, versao, updated_at: agoraIso() })
@@ -672,7 +673,7 @@ export async function registrarApontamento(
     texto,
     autor: ctx.autor.nome,
   })
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function retirarApontamento(ctx: Contexto, grupoId: string, id: string): Promise<{ erro?: string }> {
@@ -686,7 +687,7 @@ export async function retirarApontamento(ctx: Contexto, grupoId: string, id: str
     .eq("congresso_id", ctx.c.id)
     .eq("grupo_id", grupoId)
     .eq("id", id)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function salvarApreciacao(
@@ -717,7 +718,7 @@ export async function salvarApreciacao(
     },
     { onConflict: "grupo_id,proposta_id" }
   )
-  return error ? { erro: error.message } : r
+  return error ? { erro: mensagemErro(error) } : r
 }
 
 /** Entrega o relatório: o grupo trava e as propostas novas dele passam a "entregue". */
@@ -732,7 +733,7 @@ export async function entregarRelatorio(ctx: Contexto, grupoId: string): Promise
     .eq("congresso_id", ctx.c.id)
     .eq("id", grupoId)
     .is("relatorio_entregue_em", null)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await admin
     .from("congresso_propostas")
     .update({ situacao: "entregue", updated_at: agoraIso() })
@@ -752,7 +753,7 @@ export async function reabrirRelatorio(ctx: Contexto, grupoId: string): Promise<
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("congresso_id", ctx.c.id)
     .eq("id", grupoId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await admin
     .from("congresso_propostas")
     .update({ situacao: "em_debate", updated_at: agoraIso() })
@@ -786,13 +787,13 @@ export async function definirFuncao(
     { emp_proprietaria_id: ctx.tenantId, congresso_id: ctx.c.id, grupo_id: grupoId, participante_id: participanteId, funcao, escolha },
     { onConflict: "grupo_id,participante_id,funcao" }
   )
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function removerFuncao(ctx: Contexto, id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("congresso_grupo_funcoes").delete().eq("emp_proprietaria_id", ctx.tenantId).eq("congresso_id", ctx.c.id).eq("id", id)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Participantes que podem receber função (para a escolha na tela). */
@@ -885,7 +886,7 @@ export async function ajustarPropostas(
   if (dados.situacao) upd.situacao = dados.situacao
   if (dados.ordem !== undefined) upd.ordem = dados.ordem
   const { error } = await admin.from("congresso_propostas").update(upd).eq("emp_proprietaria_id", ctx.tenantId).eq("congresso_id", ctx.c.id).in("id", ids)
-  return error ? { erro: error.message } : { alteradas: atuais?.length ?? 0 }
+  return error ? { erro: mensagemErro(error) } : { alteradas: atuais?.length ?? 0 }
 }
 
 /**
@@ -929,7 +930,7 @@ export async function pedirDestaque(ctx: Contexto, propostaId: string, nome: str
     .update({ destaque_por: nome?.trim() || "Plenária", destaque_em: agoraIso(), classificacao: "debate", updated_at: agoraIso() })
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("id", propostaId)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function retirarDestaque(ctx: Contexto, propostaId: string): Promise<{ erro?: string }> {
@@ -940,7 +941,7 @@ export async function retirarDestaque(ctx: Contexto, propostaId: string): Promis
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("congresso_id", ctx.c.id)
     .eq("id", propostaId)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export type DadosPlenaria = {
@@ -1055,7 +1056,7 @@ export async function registrarVotacao(
     })
     .select("id")
     .single()
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await admin.from("congresso_votacao_itens").insert([
     ...ids.map((id) => ({ emp_proprietaria_id: ctx.tenantId, congresso_id: ctx.c.id, votacao_id: v.id, proposta_id: id })),
     ...mocaoIds.map((id) => ({ emp_proprietaria_id: ctx.tenantId, congresso_id: ctx.c.id, votacao_id: v.id, mocao_id: id })),

@@ -7,6 +7,7 @@ import { mencionadoNaTarefa } from "@/lib/db/seguidores"
 import { podeAcessar, type Permissoes } from "@/lib/permissoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CONVERSA DA TAREFA (19/11/2026): mensagens com anexo opcional, em
@@ -93,7 +94,7 @@ export async function listarConversa(tarefaId: string): Promise<MensagemTarefa[]
     .limit(500)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler a conversa: ${error.message}`)
+    throw new Error(`Falha ao ler a conversa: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   const nomes = await nomesDosUsuarios(linhas.map((l) => String(l.autor_id ?? "")).filter(Boolean), "guerra")
@@ -141,7 +142,7 @@ export async function registrarMensagem(
     const { error } = await admin.storage
       .from(BUCKET)
       .upload(caminho, Buffer.from(await arquivo.arrayBuffer()), { contentType: arquivo.type })
-    if (error) return { erro: `Não foi possível subir o anexo: ${error.message}` }
+    if (error) return { erro: `Não foi possível subir o anexo: ${mensagemErro(error)}` }
   }
   const { error } = await admin.from("demandas_tarefa_comentarios").insert({
     emp_proprietaria_id: emp,
@@ -153,7 +154,7 @@ export async function registrarMensagem(
   })
   if (error) {
     if (caminho) await admin.storage.from(BUCKET).remove([caminho])
-    return { erro: `Não foi possível gravar a mensagem: ${error.message}` }
+    return { erro: `Não foi possível gravar a mensagem: ${mensagemErro(error)}` }
   }
   return {}
 }

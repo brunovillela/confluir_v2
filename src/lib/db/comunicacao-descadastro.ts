@@ -7,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Descadastro da mala direta: quem não quer mais receber comunicados.
@@ -148,7 +149,7 @@ export async function definirComunicados(
     )
     .eq("emp_proprietaria_id", t.emp)
     .in("id", ids)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -165,7 +166,7 @@ export async function descadastradosDoTenant(emp: string, db: Db): Promise<Set<s
       .range(de, de + 999)
     if (error) {
       if (esquemaAusente(error)) return chaves
-      throw new Error(`Falha ao ler os descadastros: ${error.message}`)
+      throw new Error(`Falha ao ler os descadastros: ${mensagemErro(error)}`)
     }
     for (const r of data ?? []) {
       chaves.add(cpfConfiavel(texto(r.cpf)) ?? `id:${r.id}`)

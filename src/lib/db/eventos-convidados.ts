@@ -6,6 +6,7 @@ import {
 } from "@/lib/eventos-planilha"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Convidados de evento — a cota que a entidade lança de dentro.
@@ -87,7 +88,7 @@ export async function gravarConvidados(
       situacao: "confirmada",
     }))
   )
-  if (error) return { gravados: 0, erro: error.message }
+  if (error) return { gravados: 0, erro: mensagemErro(error) }
   return { gravados: linhas.length }
 }
 

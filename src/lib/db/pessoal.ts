@@ -10,6 +10,7 @@ import { enviarPushTelegram } from "@/lib/db/telegram"
 import { enviarEmail, type ContextoEmail } from "@/lib/email"
 import { SITE_URL } from "@/lib/env"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Módulo Pessoal — funcionários do sindicato.
@@ -73,7 +74,7 @@ async function vinculosDoSindicato(): Promise<VinculoBruto[]> {
       "id, trabalhador_id, cargo, lotacao, matricula, regime_trabalho, contrato_admissao, contrato_demissao"
     )
     .eq("empregador_id", await tenantAtual())
-  if (error) throw new Error(`Falha ao listar funcionários: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar funcionários: ${mensagemErro(error)}`)
   // Cadastro excluído não é funcionário, mesmo com o vínculo sem desligamento
   // (excluído pelo cadastro, o vínculo ficou como estava).
   const ids = [...new Set((data ?? []).map((v) => v.trabalhador_id).filter(Boolean))] as string[]
@@ -323,7 +324,7 @@ export async function buscarPerfilFuncionario(
     .eq("trabalhador_id", usuarioId)
     .order("contrato_admissao", { ascending: false, nullsFirst: false })
   if (erroVinculos)
-    throw new Error(`Falha ao buscar vínculos: ${erroVinculos.message}`)
+    throw new Error(`Falha ao buscar vínculos: ${mensagemErro(erroVinculos)}`)
   // Sem vínculo com o sindicato não é funcionário — perfil não existe.
   if (!vinculos || vinculos.length === 0) return null
 
@@ -421,7 +422,7 @@ export async function buscarPerfilFuncionario(
     ["dependentes", dependentes],
   ] as const) {
     if (r.error)
-      throw new Error(`Falha ao buscar ${nome}: ${r.error.message}`)
+      throw new Error(`Falha ao buscar ${nome}: ${mensagemErro(r.error)}`)
   }
 
   type RemessaContracheque = {
@@ -537,7 +538,7 @@ async function remessaIdsEmLotes(
       .select("id, remessa_id")
       .order("id", { ascending: true })
       .range(de, de + LOTE - 1)
-    if (error) throw new Error(`Falha ao contar itens: ${error.message}`)
+    if (error) throw new Error(`Falha ao contar itens: ${mensagemErro(error)}`)
     for (const i of data ?? []) {
       if (i.remessa_id) {
         porRemessa.set(i.remessa_id, (porRemessa.get(i.remessa_id) ?? 0) + 1)
@@ -562,7 +563,7 @@ export async function listarRemessasContracheques(): Promise<
     remessaIdsEmLotes("pessoal_contracheques"),
   ])
   if (remessas.error) {
-    throw new Error(`Falha ao listar remessas: ${remessas.error.message}`)
+    throw new Error(`Falha ao listar remessas: ${mensagemErro(remessas.error)}`)
   }
   return (remessas.data ?? []).map((r) => ({
     ...r,
@@ -597,7 +598,7 @@ export async function contrachequesDaRemessa(
     // "*": valor e ordem só existem depois do SQL da folha.
     .select("*")
     .eq("remessa_id", remessaId)
-  if (error) throw new Error(`Falha ao listar contracheques: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar contracheques: ${mensagemErro(error)}`)
   const itens = data ?? []
   const nomes = await nomesDosUsuarios([
     ...new Set(
@@ -643,7 +644,7 @@ export async function listarRemessasPonto(): Promise<RemessaPonto[]> {
     remessaIdsEmLotes("pessoal_registro_ponto"),
   ])
   if (remessas.error) {
-    throw new Error(`Falha ao listar remessas de ponto: ${remessas.error.message}`)
+    throw new Error(`Falha ao listar remessas de ponto: ${mensagemErro(remessas.error)}`)
   }
   return (remessas.data ?? []).map((r) => ({
     ...r,
@@ -683,7 +684,7 @@ export async function registrosDaRemessaPonto(
       "id, funcionario_id, liberado, arquivo, horas_realizadas_70, horas_pagas_70, saldo_remanescente_70, saldo_remessa_anterior_70, horas_realizadas_100, horas_pagas_100, saldo_remanescente_100, saldo_remessa_anterior_100, created_at"
     )
     .eq("remessa_id", remessaId)
-  if (error) throw new Error(`Falha ao listar registros de ponto: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar registros de ponto: ${mensagemErro(error)}`)
   const itens = data ?? []
   const nomes = await nomesDosUsuarios([
     ...new Set(
@@ -787,7 +788,7 @@ export async function notificarLiberacaoPessoal(
       contracheque_id_fk: vinculo.contrachequeId,
       registro_ponto_id_fk: vinculo.registroPontoId,
     })
-    if (error) throw new Error(`Falha ao criar notificação: ${error.message}`)
+    if (error) throw new Error(`Falha ao criar notificação: ${mensagemErro(error)}`)
   } else {
     await criarNotificacao({ usuarioId: funcionarioId, texto: mensagem, ...vinculo })
   }

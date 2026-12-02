@@ -11,6 +11,7 @@ import type { DadosLidos } from "@/lib/db/acordos-leitura"
 
 import { AcordoForm } from "../acordos-forms"
 import { lerPdfDoAcordoAction, prepararRascunhoAction } from "../actions"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 export type PdfLido = { caminho: string; nomeArquivo: string; dados: DadosLidos }
 
@@ -51,7 +52,7 @@ export function NovoAcordo({
         .storage.from("acordos")
         .uploadToSignedUrl(envio.caminho, envio.token, arquivo, { contentType: "application/pdf" })
       if (error) {
-        setErro(`Falha ao enviar o PDF: ${error.message}`)
+        setErro(`Falha ao enviar o PDF: ${mensagemErro(error)}`)
         return
       }
       setEtapa("lendo")

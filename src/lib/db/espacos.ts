@@ -18,6 +18,7 @@ import { deCampoDataHora } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { VINCULOS_DO_QUADRO } from "@/lib/vinculos-instituicao"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cessão de espaços — fase 1: o cadastro do que se cede.
@@ -60,7 +61,7 @@ export async function listarRecintosParaEspaco(): Promise<RecintoOpcao[]> {
     .order("nome_recinto", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar os ambientes: ${error.message}`)
+    throw new Error(`Falha ao listar os ambientes: ${mensagemErro(error)}`)
   }
 
   const ids = (data ?? []).map((r) => String(r.id))
@@ -226,7 +227,7 @@ export async function listarEspacos(): Promise<{
     .order("nome", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { linhas: [], esquemaPronto: false }
-    throw new Error(`Falha ao listar os espaços: ${error.message}`)
+    throw new Error(`Falha ao listar os espaços: ${mensagemErro(error)}`)
   }
 
   const ids = (data ?? []).map((e) => String(e.id))
@@ -441,7 +442,7 @@ export async function criarEspaco(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_ESPACOS }
-    return { erro: `Não foi possível cadastrar o espaço: ${error.message}` }
+    return { erro: `Não foi possível cadastrar o espaço: ${mensagemErro(error)}` }
   }
 
   const id = String(data.id)
@@ -464,7 +465,7 @@ export async function atualizarEspaco(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_ESPACOS }
-    return { erro: `Não foi possível salvar o espaço: ${error.message}` }
+    return { erro: `Não foi possível salvar o espaço: ${mensagemErro(error)}` }
   }
   const falha = await gravarAmbientes(id, dados)
   return falha ? { erro: falha } : {}
@@ -487,7 +488,7 @@ async function gravarAmbientes(
       emp_proprietaria_id: emp,
     }))
   )
-  return error ? `Espaço salvo, mas os ambientes não: ${error.message}` : null
+  return error ? `Espaço salvo, mas os ambientes não: ${mensagemErro(error)}` : null
 }
 
 /**
@@ -642,7 +643,7 @@ export async function criarJanelas(
   )
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_ESPACOS }
-    return { erro: `Não foi possível salvar a faixa: ${error.message}` }
+    return { erro: `Não foi possível salvar a faixa: ${mensagemErro(error)}` }
   }
   return { criadas: dados.dias.length }
 }
@@ -654,7 +655,7 @@ export async function excluirJanela(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Não foi possível excluir: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível excluir: ${mensagemErro(error)}` } : {}
 }
 
 // ── Bloqueios ────────────────────────────────────────────────────────────────
@@ -731,7 +732,7 @@ export async function criarBloqueio(
   })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_ESPACOS }
-    return { erro: `Não foi possível bloquear: ${error.message}` }
+    return { erro: `Não foi possível bloquear: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -751,7 +752,7 @@ export async function encerrarBloqueio(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Não foi possível encerrar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível encerrar: ${mensagemErro(error)}` } : {}
 }
 
 export async function excluirBloqueio(id: string): Promise<{ erro?: string }> {
@@ -761,5 +762,5 @@ export async function excluirBloqueio(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Não foi possível excluir: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível excluir: ${mensagemErro(error)}` } : {}
 }

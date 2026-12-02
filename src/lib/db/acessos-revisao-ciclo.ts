@@ -9,6 +9,7 @@ import { deveAbrirRevisao, hojeBrasilia, lembreteDoDia, somarDiasData, textoLemb
 import { CHAVES_PERMISSAO, ROTULO_PERMISSAO } from "@/lib/permissoes-catalogo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * REVISÃO PERIÓDICA DE ACESSOS (Gestão, 20/11/2026). A Gestão abre um ciclo
@@ -193,7 +194,7 @@ export async function abrirCiclo(
     .insert({ emp_proprietaria_id: emp, titulo, prazo, aberto_por: usuarioId })
     .select("id")
     .single()
-  if (error || !novo) return { erro: `Falha ao abrir a revisão: ${error?.message ?? "sem retorno"}` }
+  if (error || !novo) return { erro: `Falha ao abrir a revisão: ${mensagemErro(error)}` }
   const cicloId = String(novo.id)
 
   const itens = comLogin.map((a) => {
@@ -214,7 +215,7 @@ export async function abrirCiclo(
     const { error: e } = await admin.from("acessos_revisao_itens").insert(itens.slice(i, i + 500))
     if (e) {
       await admin.from("acessos_revisao_ciclos").delete().eq("id", cicloId)
-      return { erro: `Falha ao montar a revisão: ${e.message}` }
+      return { erro: `Falha ao montar a revisão: ${mensagemErro(e)}` }
     }
   }
 
@@ -326,7 +327,7 @@ export async function decidirItem(
     .from("acessos_revisao_itens")
     .update({ decisao, observacao, decidido_em: new Date().toISOString(), decidido_por: usuarioId })
     .eq("id", itemId)
-  if (error) return { erro: `Falha ao salvar: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -338,7 +339,7 @@ export async function tratarItem(itemId: string, tratamento: string, usuarioId: 
     .update({ tratado_em: new Date().toISOString(), tratado_por: usuarioId, tratamento })
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("id", itemId)
-  if (error) return { erro: `Falha ao salvar: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -370,7 +371,7 @@ export async function encerrarCiclo(cicloId: string, usuarioId: string): Promise
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("id", cicloId)
     .is("encerrado_em", null)
-  if (error) return { erro: `Falha ao encerrar: ${error.message}` }
+  if (error) return { erro: `Falha ao encerrar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -436,7 +437,7 @@ export async function salvarConfigRevisao(automatica: boolean, prazoDias: number
       { emp_proprietaria_id: emp, automatica, prazo_dias: prazoDias, atualizado_por: usuarioId, updated_at: new Date().toISOString() },
       { onConflict: "emp_proprietaria_id" }
     )
-  if (error) return { erro: esquemaAusente(error) ? "Falta aplicar a migração da revisão automática." : `Falha ao salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? "Falta aplicar a migração da revisão automática." : `Falha ao salvar: ${mensagemErro(error)}` }
   if (antes.automatica !== automatica || antes.prazoDias !== prazoDias) {
     await admin.from("gestao_eventos").insert({
       emp_proprietaria_id: emp,

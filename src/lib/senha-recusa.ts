@@ -1,3 +1,4 @@
+import { textoDoErro } from "@/lib/erro-amigavel"
 /**
  * Senha nova recusada pelo Supabase (updateUser): a mensagem diz o porquê.
  * Antes, tudo virava "Não foi possível salvar a senha. Tente novamente." — e
@@ -8,7 +9,7 @@ type RecusaSenha = { code?: string; message?: string; reasons?: string[] }
 
 export function mensagemSenhaRecusada(erro: RecusaSenha): string {
   const codigo = erro.code ?? ""
-  const texto = erro.message ?? ""
+  const texto = textoDoErro(erro)
   if (codigo === "same_password" || /different from the old|same/i.test(texto)) {
     return "A nova senha precisa ser diferente da anterior."
   }

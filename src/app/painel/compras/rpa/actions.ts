@@ -53,6 +53,7 @@ import {
 import { podeAcessar } from "@/lib/permissoes"
 import { validarNitPis } from "@/lib/cpf"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Aquisição › Contratos › RPA — escrita. O RPA nasce de um CONTRATO (exige a
@@ -388,7 +389,7 @@ export async function emitirRpa(
         await apagarBoleto()
         return { erro: origem.compra ? AVISO_SQL_RPA_COMPRA : AVISO_SQL_RPA_CONTRATO }
       }
-      ultimoErro = error?.message ?? ""
+      ultimoErro = mensagemErro(error)
     }
   }
   if (!rpaId) {
@@ -535,7 +536,7 @@ async function ligarRpaNaOrdemDaCompra(p: {
     }
     await admin.from("compras_rpa").delete().eq("id", p.rpaId)
     return {
-      erro: `O RPA não foi emitido: ${error?.message ?? vinculo?.error?.message ?? "a ordem da compra mudou de situação — recarregue a compra"}.`,
+      erro: `O RPA não foi emitido: ${mensagemErro(error) ?? mensagemErro(vinculo?.error)}.`,
     }
   }
   await admin
@@ -603,7 +604,7 @@ export async function excluirRpa(
       .eq("id", rpa.ordemId)
       .eq("situacao", AGUARDANDO_DOCUMENTO)
     const { error } = await admin.from("compras_rpa").delete().eq("id", id).eq("emp_proprietaria_id", emp)
-    if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+    if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
     await registrarEvento(rpa.ordemId, "corrigida", await usuarioDaTrilha(), `RPA nº ${rpa.numero ?? "—"} excluído — a ordem segue aguardando o documento fiscal (um novo RPA).`)
     revalidatePath("/painel/compras/rpa")
     if (rpa.compraId) {
@@ -646,7 +647,7 @@ export async function excluirRpa(
         .eq("id", rpa.fornecimentoId!)
         .is("ordem_pagamento_id", null)
     }
-    if (erroOrdem) return { erro: `Não foi possível excluir a ordem do RPA: ${erroOrdem.message}` }
+    if (erroOrdem) return { erro: `Não foi possível excluir a ordem do RPA: ${mensagemErro(erroOrdem)}` }
     if (!apagadas?.length) {
       return { erro: "A ordem de pagamento deste RPA mudou de situação — recarregue a página." }
     }
@@ -656,7 +657,7 @@ export async function excluirRpa(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   revalidatePath("/painel/compras/rpa")
   if (rpa.compraId) {
     revalidatePath(`/painel/compras/${rpa.compraId}`)
@@ -792,7 +793,7 @@ export async function salvarConfigRpa(
       },
       { onConflict: "emp_proprietaria_id" }
     )
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
     // Cota patronal: coluna da migração 20261028231154 (à parte, para o resto
     // salvar mesmo antes dela).
     const patronal = numSolto(fd, "inss_patronal_aliquota")
@@ -816,7 +817,7 @@ export async function salvarConfigRpa(
       .update({ limite_rpas_mes: limite })
       .eq("emp_proprietaria_id", await tenantAtual())
     if (erroLimite && !esquemaAusente(erroLimite) && erroLimite.code !== "PGRST204") {
-      return { erro: `Não foi possível salvar o limite: ${erroLimite.message}` }
+      return { erro: `Não foi possível salvar o limite: ${mensagemErro(erroLimite)}` }
     }
   }
   revalidatePath("/painel/compras/rpa")

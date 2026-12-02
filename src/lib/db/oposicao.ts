@@ -45,6 +45,7 @@ import {
   type SituacaoCampanha,
   type SituacaoOpositor,
 } from "@/lib/oposicao-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Oposição à Contribuição Assistencial — área do módulo Filiação. Leitura das
@@ -98,7 +99,7 @@ export async function listarCampanhas(): Promise<CampanhaLinha[]> {
     .select("id, nome, codigo, prazo_inicio, prazo_fim, situacao")
     .eq("emp_proprietaria_id", empId)
     .order("prazo_inicio", { ascending: false, nullsFirst: false })
-  if (error) throw new Error(`Falha ao listar campanhas: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar campanhas: ${mensagemErro(error)}`)
 
   return Promise.all(
     (data ?? []).map(async (c) => ({
@@ -158,7 +159,7 @@ export async function obterCampanha(
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
     .maybeSingle()
-  if (error) throw new Error(`Falha ao carregar campanha: ${error.message}`)
+  if (error) throw new Error(`Falha ao carregar campanha: ${mensagemErro(error)}`)
   if (!c) return null
 
   const [fontesRes, perguntasRes, ...contagens] = await Promise.all([
@@ -325,7 +326,7 @@ export async function listarOpositores(
   if (error && pagina > 1 && (error.code === "PGRST103" || /range/i.test(error.message))) {
     return listarOpositores({ ...filtros, pagina: 1 })
   }
-  if (error) throw new Error(`Falha ao listar opositores: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar opositores: ${mensagemErro(error)}`)
 
   const linhas = (data ?? []) as Record<string, unknown>[]
   const empresaIds = [
@@ -464,7 +465,7 @@ async function gravarFontes(
     .select("empresa_id")
     .eq("campanha_id", campanhaId)
     .eq("emp_proprietaria_id", empId)
-  if (erroLer) return { erro: `Falha ao ler as fontes: ${erroLer.message}`, entraram: [], sairam: [] }
+  if (erroLer) return { erro: `Falha ao ler as fontes: ${mensagemErro(erroLer)}`, entraram: [], sairam: [] }
   const antes = new Set((atuais ?? []).map((f) => String(f.empresa_id)))
   const depois = new Set(fonteIds.filter(Boolean))
   const entraram = [...depois].filter((f) => !antes.has(f))
@@ -473,7 +474,7 @@ async function gravarFontes(
     const { error } = await admin.from("oposicao_campanha_fontes").insert(
       entraram.map((empresa_id) => ({ campanha_id: campanhaId, empresa_id, emp_proprietaria_id: empId }))
     )
-    if (error) return { erro: `Falha ao vincular as fontes: ${error.message}`, entraram: [], sairam: [] }
+    if (error) return { erro: `Falha ao vincular as fontes: ${mensagemErro(error)}`, entraram: [], sairam: [] }
   }
   if (sairam.length) {
     const { error } = await admin
@@ -482,7 +483,7 @@ async function gravarFontes(
       .eq("campanha_id", campanhaId)
       .eq("emp_proprietaria_id", empId)
       .in("empresa_id", sairam)
-    if (error) return { erro: `Falha ao retirar fontes: ${error.message}`, entraram, sairam: [] }
+    if (error) return { erro: `Falha ao retirar fontes: ${mensagemErro(error)}`, entraram, sairam: [] }
   }
   return { entraram, sairam }
 }
@@ -555,7 +556,7 @@ export async function criarCampanha(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao criar a campanha: ${error.message}` }
+  if (error) return { erro: `Falha ao criar a campanha: ${mensagemErro(error)}` }
   const fontes = await gravarFontes(admin, empId, String(data.id), dados.fonteIds)
   await registrarEvento(null, "campanha_criada", `fontes=${fontes.entraram.length}`, null, null, {
     usuarioId,
@@ -637,7 +638,7 @@ export async function atualizarCampanha(
 
   if (mudou.length) {
     const { error } = await admin.from("oposicao_campanha").update(novo).eq("id", id).eq("emp_proprietaria_id", empId)
-    if (error) return { erro: `Falha ao salvar a campanha: ${error.message}` }
+    if (error) return { erro: `Falha ao salvar a campanha: ${mensagemErro(error)}` }
   }
   const fontes = await gravarFontes(admin, empId, id, dados.fonteIds)
   // Textos longos (a declaração) vão como "(texto)": o antes/depois completo fica na auditoria.
@@ -693,7 +694,7 @@ export async function adicionarPergunta(
     ordem: count ?? 0,
     emp_proprietaria_id: empId,
   })
-  if (error) return { erro: `Falha ao adicionar a pergunta: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar a pergunta: ${mensagemErro(error)}` }
   await registrarEvento(null, "pergunta_incluida", pergunta.trim().slice(0, 300), null, null, { usuarioId, campanhaId })
   return {}
 }
@@ -718,7 +719,7 @@ export async function excluirPergunta(id: string, usuarioId?: string | null): Pr
     return { erro: `Esta pergunta já tem ${(respostas ?? 0).toLocaleString("pt-BR")} resposta(s) e não pode ser excluída.` }
   }
   const { error } = await admin.from("oposicao_perguntas").delete().eq("id", id).eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao excluir a pergunta: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a pergunta: ${mensagemErro(error)}` }
   await registrarEvento(null, "pergunta_excluida", String(p.pergunta ?? "").slice(0, 300), null, null, {
     usuarioId,
     campanhaId: String(p.campanha_id),
@@ -1234,7 +1235,7 @@ async function proximoProtocolo(
   campanhaId: string
 ): Promise<number> {
   const { data, error } = await admin.rpc("oposicao_proximo_protocolo", { p_campanha: campanhaId, p_emp: empId })
-  if (error || typeof data !== "number") throw new Error(`Falha ao gerar o protocolo: ${error?.message ?? "sem número"}`)
+  if (error || typeof data !== "number") throw new Error(`Falha ao gerar o protocolo: ${mensagemErro(error)}`)
   return data
 }
 
@@ -1340,7 +1341,7 @@ export async function registrarOposicao(
       .eq("situacao", "desistente")
       .select("id")
     if (duplicado(error)) return { erro: "Você já registrou uma oposição nesta campanha." }
-    if (error) return { erro: `Falha ao registrar a oposição: ${error.message}` }
+    if (error) return { erro: `Falha ao registrar a oposição: ${mensagemErro(error)}` }
     if ((data ?? []).length === 0) {
       return { erro: "Você já registrou uma oposição nesta campanha." }
     }
@@ -1359,7 +1360,7 @@ export async function registrarOposicao(
     // Duas abas, duplo clique ou reenvio da rede: o unique (campanha, CPF)
     // recusa a segunda linha — a pessoa já tem a oposição registrada.
     if (duplicado(error)) return { erro: "Você já registrou uma oposição nesta campanha." }
-    if (error) return { erro: `Falha ao registrar a oposição: ${error.message}` }
+    if (error) return { erro: `Falha ao registrar a oposição: ${mensagemErro(error)}` }
     opositorId = String(data.id)
   }
 
@@ -1450,7 +1451,7 @@ export async function registrarDesistencia(
     const agora = await minhaOposicao(campanhaId, sessao.cpf)
     return agora?.situacao === "desistente" ? {} : { erro: "Você já registrou uma oposição nesta campanha." }
   }
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarEvento(String(data.id), "desistiu", null, ip, userAgent)
   return {}
 }
@@ -1553,7 +1554,7 @@ export async function subirDocumentoAssinado(
   const up = await admin.storage
     .from("oposicao")
     .upload(caminho, bytes, { contentType: "application/pdf", upsert: false })
-  if (up.error) return { erro: `Falha ao subir o documento: ${up.error.message}` }
+  if (up.error) return { erro: `Falha ao subir o documento: ${mensagemErro(up.error)}` }
 
   // Só grava se a situação ainda é a que foi lida: uma avaliação no meio do
   // caminho não pode ser desfeita pelo upload.
@@ -1583,7 +1584,7 @@ export async function subirDocumentoAssinado(
     // Nada gravado: o PDF que acabou de subir não fica órfão no bucket.
     await admin.storage.from("oposicao").remove([caminho]).catch(() => undefined)
   }
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   if ((gravado ?? []).length === 0) {
     return { erro: "A situação da sua oposição mudou enquanto o arquivo subia. Recarregue a página e confira." }
   }
@@ -2043,7 +2044,7 @@ export async function completarMatriculaOposicao(
     .eq("emp_proprietaria_id", empId)
     .or("matricula.is.null,matricula.eq.")
     .select("id")
-  if (error) return { erro: `Falha ao gravar a matrícula: ${error.message}` }
+  if (error) return { erro: `Falha ao gravar a matrícula: ${mensagemErro(error)}` }
   if (!gravada?.length) return { erro: "Esta oposição já tem matrícula." }
   await registrarEvento(
     id,
@@ -2089,7 +2090,7 @@ export async function reverificarAssinaturaOposicao(
     bytes = new Uint8Array(await r.arrayBuffer())
   } else {
     const { data: arquivo, error } = await admin.storage.from("oposicao").download(caminho)
-    if (error || !arquivo) return { erro: `Não foi possível ler o PDF: ${error?.message ?? "?"}` }
+    if (error || !arquivo) return { erro: `Não foi possível ler o PDF: ${mensagemErro(error)}` }
     bytes = new Uint8Array(await arquivo.arrayBuffer())
   }
   const validacao = validarAssinaturasPdf(bytes, texto(o.cpf))
@@ -2098,7 +2099,7 @@ export async function reverificarAssinaturaOposicao(
     .update({ assinatura_validacao: validacao })
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarEvento(id, "assinatura_reverificada", validacao.resumo, null, null, {
     usuarioId,
     campanhaId: texto(o.campanha_id),
@@ -2165,7 +2166,7 @@ export async function avaliarOpositor(
     // gravavam os dois, e o trabalhador recebia "aceita" e "não aceita".
     .eq("situacao", situacaoAntes)
     .select("id")
-  if (error) return { erro: `Falha ao avaliar: ${error.message}` }
+  if (error) return { erro: `Falha ao avaliar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "Outra pessoa acabou de avaliar esta oposição. Recarregue a página e confira a decisão." }
   }
@@ -2269,7 +2270,7 @@ export async function devolverCarta(
     .eq("emp_proprietaria_id", empId)
     .eq("situacao", situacaoAntes)
     .select("id")
-  if (error) return { erro: `Falha ao pedir nova carta: ${error.message}` }
+  if (error) return { erro: `Falha ao pedir nova carta: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "Outra pessoa acabou de avaliar esta oposição. Recarregue a página e confira a decisão." }
   }
@@ -2588,7 +2589,7 @@ export async function avisosAvaliacaoPendentes(amb: {
     .not("aviso_avaliacao_pendente_em", "is", null)
     .order("aviso_avaliacao_pendente_em")
     .limit(AVISOS_POR_VOLTA)
-  if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem a fila de avisos da oposição" : error.message }
+  if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem a fila de avisos da oposição" : mensagemErro(error) }
   const fila = data ?? []
   const resultado: ResultadoAvisosAvaliacao = { ...vazio, pendentes: count ?? fila.length }
   if (fila.length === 0) return resultado
@@ -2718,7 +2719,7 @@ export async function lembretesCartaOposicao(amb: {
     .eq("situacao", "aberta")
     .gte("prazo_fim", hoje)
     .lte("prazo_fim", somarDiasISO(hoje, DIAS_ANTES_DO_PRAZO_CARTA))
-  if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem tabela de oposição" : error.message }
+  if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem tabela de oposição" : mensagemErro(error) }
   const porCampanha = new Map(
     (campanhas ?? [])
       .filter((c) => estadoPrazo(texto(c.prazo_inicio), texto(c.prazo_fim), hoje) === "aberto")
@@ -2739,7 +2740,7 @@ export async function lembretesCartaOposicao(amb: {
         .range(de, ate)
     )
   } catch (e) {
-    return { ...vazio, erro: (e as Error).message }
+    return { ...vazio, erro: mensagemErro(e) }
   }
   if (pendentes.length === 0) return vazio
 
@@ -2755,7 +2756,7 @@ export async function lembretesCartaOposicao(amb: {
       .eq("emp_proprietaria_id", tenantId)
       .in("evento", Object.values(EVENTO_DO_MARCO))
       .in("opositor_id", ids.slice(i, i + 200))
-    if (erroTrilha) return { ...vazio, pendentes: pendentes.length, erro: erroTrilha.message }
+    if (erroTrilha) return { ...vazio, pendentes: pendentes.length, erro: mensagemErro(erroTrilha) }
     for (const e of data ?? []) jaLembrados.add(`${e.opositor_id}|${e.evento}`)
   }
 

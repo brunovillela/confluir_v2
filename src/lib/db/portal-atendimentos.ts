@@ -31,6 +31,7 @@ import { opcoesPadrao, type EstadoParte } from "@/lib/portal-partes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import type { EventoTelegram } from "@/lib/telegram-eventos"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * ATENDIMENTO AO FILIADO (onda 4, F2). A solicitação nasce no portal e vira,
@@ -252,7 +253,7 @@ async function guardarAnexo(atendimentoId: string, arquivo: File | null): Promis
   const admin = await createAdminClient()
   // O storage do createAdminClient confere os bytes (lib/uploads.ts).
   const { error } = await admin.storage.from(BUCKET).upload(caminho, arquivo, { contentType: arquivo.type })
-  if (error) return { caminho: null, nome: null, erro: `Não foi possível guardar o anexo: ${error.message}` }
+  if (error) return { caminho: null, nome: null, erro: `Não foi possível guardar o anexo: ${mensagemErro(error)}` }
   return { caminho, nome: arquivo.name.slice(0, 120) }
 }
 
@@ -346,7 +347,7 @@ export async function abrirAtendimento(p: {
     .single()
   if (error || !criado) {
     if (error && esquemaAusente(error)) return { erro: "O atendimento pelo portal ainda não está disponível — a entidade precisa concluir a atualização do sistema." }
-    return { erro: `Não foi possível abrir a solicitação: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível abrir a solicitação: ${mensagemErro(error)}` }
   }
   const id = String(criado.id)
 
@@ -573,7 +574,7 @@ export async function responderComoFiliado(p: {
     anexo_caminho: anexo.caminho,
     anexo_nome: anexo.nome,
   })
-  if (error) return { erro: `Não foi possível enviar: ${error.message}` }
+  if (error) return { erro: `Não foi possível enviar: ${mensagemErro(error)}` }
   // Uma resposta do filiado reabre a vez da entidade.
   await admin
     .from("portal_atendimentos")
@@ -619,7 +620,7 @@ export async function encerrarComoFiliado(p: { id: string; cpf: string; nome: st
     .eq("id", a.id)
     .neq("situacao", "concluida")
     .select("id")
-  if (error) return { erro: `Não foi possível encerrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível encerrar: ${mensagemErro(error)}` }
   if (!mudou?.length) return { erro: "Esta solicitação já está concluída." }
   const { error: erroMsg } = await admin.from("portal_atendimentos_mensagens").insert({
     emp_proprietaria_id: emp,
@@ -653,7 +654,7 @@ async function reabrir(a: Atendimento): Promise<{ erro?: string }> {
     .eq("id", a.id)
     .eq("situacao", "concluida")
     .select("id")
-  if (error) return { erro: `Não foi possível reabrir: ${error.message}` }
+  if (error) return { erro: `Não foi possível reabrir: ${mensagemErro(error)}` }
   if (!mudou?.length) return { erro: "Esta solicitação já está aberta." }
   if (a.demandaId) await admin.from("demandas").update({ situacao: "Fazendo" }).eq("emp_proprietaria_id", emp).eq("id", a.demandaId)
   return {}
@@ -826,7 +827,7 @@ export async function responderAtendimento(p: {
     anexo_caminho: anexo.caminho,
     anexo_nome: anexo.nome,
   })
-  if (error) return { erro: `Não foi possível responder: ${error.message}` }
+  if (error) return { erro: `Não foi possível responder: ${mensagemErro(error)}` }
   const nova: SituacaoAtendimento = p.concluir ? "concluida" : "respondida"
   await admin
     .from("portal_atendimentos")
@@ -1016,7 +1017,7 @@ export async function lembretesPrazoAtendimento(amb: {
     )
   } catch (e) {
     const erro = e as { code?: string; message?: string }
-    return { ...r, erro: esquemaAusente(erro) ? "sem tabela de atendimentos" : (erro.message ?? "erro ao ler as solicitações") }
+    return { ...r, erro: esquemaAusente(erro) ? "sem tabela de atendimentos" : (mensagemErro(erro)) }
   }
   r.vencidas = vencidas.length
   if (vencidas.length === 0) return r

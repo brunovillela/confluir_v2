@@ -18,6 +18,7 @@ import {
 import { fichaPorCnpj, type DadosCnpj } from "@/lib/db/fornecedores-cnpj"
 import { ehBaseCategoria } from "@/lib/saude-cadastros"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 async function lerCampos(formData: FormData) {
   const texto = (campo: string) => {
@@ -52,7 +53,7 @@ async function gravarCategoria(id: string, categoriaId: string | null): Promise<
   return esquemaAusente(error)
     ? // Falta rodar supabase/fonte-categorias.sql.
       "As categorias criadas ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
-    : `Não foi possível gravar a categoria: ${error.message}`
+    : `Não foi possível gravar a categoria: ${mensagemErro(error)}`
 }
 
 export async function criarFontePagadora(
@@ -76,7 +77,7 @@ export async function criarFontePagadora(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   if (categoriaId) {
     const erroCategoria = await gravarCategoria(String(criada.id), categoriaId)
     if (erroCategoria) return { erro: `Fonte criada, mas: ${erroCategoria}` }
@@ -114,7 +115,7 @@ export async function atualizarFontePagadora(
       { count: "exact" }
     )
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Fonte não encontrada." }
   const erroCategoria = await gravarCategoria(id, categoriaId)
   if (erroCategoria) return { erro: erroCategoria }
@@ -155,7 +156,7 @@ export async function excluirFontePagadora(
     .from("empresa")
     .update({ tipo: null, inativa: true })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   invalidarCacheFontes()
   revalidatePath("/painel/representacao/empregadores")

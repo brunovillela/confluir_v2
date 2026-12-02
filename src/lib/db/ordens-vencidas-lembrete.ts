@@ -9,6 +9,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { temExigenciaDaOrdem } from "@/lib/ordens-exigencia"
 import { marcoDoLembrete } from "@/lib/ordens-vencidas"
 import type { BotaoTelegram } from "@/lib/telegram"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * ORDEM VENCENDO SEM AUTORIZAÇÃO (30/11/2026). A ordem de custeio de 18/11
@@ -49,7 +50,7 @@ export async function lembrarOrdensVencidasEmAutorizacao(
     .limit(500)
   if (error) {
     if (esquemaAusente(error)) return { vencidas: 0, avisos: 0, erros }
-    return { vencidas: 0, avisos: 0, erros: [error.message] }
+    return { vencidas: 0, avisos: 0, erros: [mensagemErro(error)] }
   }
   const ordens = (data ?? []) as Linha[]
   if (!ordens.length) return { vencidas: 0, avisos: 0, erros }
@@ -91,7 +92,7 @@ export async function lembrarOrdensVencidasEmAutorizacao(
         amb
       )
     } catch (e) {
-      erros.push(`${codigo}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${codigo}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { vencidas: ordens.length, avisos, erros }

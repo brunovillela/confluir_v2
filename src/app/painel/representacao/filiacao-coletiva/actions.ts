@@ -18,6 +18,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env"
 import { tenantAtual } from "@/lib/tenant"
 import { bloqueioAtivo, chaveDeLogin, limparFalhasLogin, registrarFalhaLogin } from "@/lib/login-bloqueio"
 import { tokenHumano } from "@/lib/turnstile"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Filiação coletiva — escrita. O cadastro nasce de uma RODADA com cláusula;
@@ -67,7 +68,7 @@ export async function criarProcessoColetivo(
     if ((error?.code ?? "") === "23505") {
       return { erro: "Esta rodada já tem um processo de filiação coletiva." }
     }
-    return { erro: `Não foi possível criar: ${error?.message}` }
+    return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
   revalidatePath("/painel/representacao/filiacao-coletiva")
   redirect(`/painel/representacao/filiacao-coletiva/${data.id}`)
@@ -187,7 +188,7 @@ export async function excluirProcessoAction(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   revalidatePath("/painel/representacao/filiacao-coletiva")
   redirect("/painel/representacao/filiacao-coletiva?excluido=1")
 }

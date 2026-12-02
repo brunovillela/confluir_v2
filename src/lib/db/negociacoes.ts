@@ -14,6 +14,7 @@ import {
 } from "@/lib/negociacoes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Negociações sindicais (Fase 3 do comparador). A negociação reúne as
@@ -76,7 +77,7 @@ export async function listarNegociacoes(): Promise<{ disponivel: boolean; lista:
     .limit(500)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, lista: [] }
-    throw new Error(`Falha ao listar negociações: ${error.message}`)
+    throw new Error(`Falha ao listar negociações: ${mensagemErro(error)}`)
   }
   const ids = (data ?? []).map((n) => String(n.id))
   const [empresas, docs] = await Promise.all([
@@ -371,7 +372,7 @@ export async function criarNegociacao(d: DadosNegociacao, usuarioId: string): Pr
     .insert({ ...payload(d), emp_proprietaria_id: empId, criado_por_id: usuarioId })
     .select("id")
     .single()
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_NEGOCIACOES : `Falha ao criar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_NEGOCIACOES : `Falha ao criar: ${mensagemErro(error)}` }
   await gravarEmpresas(admin, empId, String(data.id), d.empresaIds)
   return { id: String(data.id) }
 }
@@ -395,7 +396,7 @@ export async function atualizarNegociacao(id: string, d: DadosNegociacao): Promi
   }
   if (atual.situacao === "concluida") d = { ...d, situacao: "concluida" }
   const { error } = await admin.from("negociacoes").update(payload(d)).eq("id", id).eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao salvar: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar: ${mensagemErro(error)}` }
   await gravarEmpresas(admin, empId, id, d.empresaIds)
   return {}
 }
@@ -411,7 +412,7 @@ export async function excluirNegociacao(id: string): Promise<{ erro?: string }> 
     .eq("emp_proprietaria_id", empId)
   const caminhos = (docs ?? []).map((d) => texto(d.documento_url)).filter((c): c is string => Boolean(c))
   const { error } = await admin.from("negociacoes").delete().eq("id", id).eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao excluir: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir: ${mensagemErro(error)}` }
   if (caminhos.length) await admin.storage.from("acordos").remove(caminhos)
   return {}
 }
@@ -447,7 +448,7 @@ export async function adicionarDocumento(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao criar o documento: ${error.message}` }
+  if (error) return { erro: `Falha ao criar o documento: ${mensagemErro(error)}` }
   // Mesmas empresas da negociação.
   const { data: emps } = await admin
     .from("negociacao_empresas")
@@ -492,7 +493,7 @@ export async function atualizarDocumento(
     })
     .eq("id", acordoId)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return { negociacaoId: String(a.negociacao_id) }
 }
 
@@ -508,7 +509,7 @@ export async function excluirDocumento(acordoId: string): Promise<{ negociacaoId
   // Só documento ainda dentro da negociação (o final concluído é um acordo).
   if (!a?.negociacao_id) return { erro: "Documento não encontrado." }
   const { error } = await admin.from("acordo_coletivo").delete().eq("id", acordoId).eq("emp_proprietaria_id", empId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   if (a.documento_url) await admin.storage.from("acordos").remove([String(a.documento_url)])
   return { negociacaoId: String(a.negociacao_id) }
 }
@@ -531,7 +532,7 @@ export async function registrarEvento(
     criado_por_id: usuarioId,
     emp_proprietaria_id: empId,
   })
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await tocar(admin, empId, negociacaoId)
   return {}
 }
@@ -539,7 +540,7 @@ export async function registrarEvento(
 export async function excluirEvento(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("negociacao_eventos").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 async function tocar(admin: Admin, empId: string, id: string) {
@@ -588,7 +589,7 @@ export async function concluirNegociacao(
     })
     .eq("id", d.documentoId)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao promover o acordo: ${error.message}` }
+  if (error) return { erro: `Falha ao promover o acordo: ${mensagemErro(error)}` }
   if (n.acordo_vigente_id && n.acordo_vigente_id !== d.documentoId) {
     await admin
       .from("acordo_coletivo")

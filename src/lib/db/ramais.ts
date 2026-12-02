@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ramais e telefones diretos da entidade (29/10/2026 — migração
@@ -53,7 +54,7 @@ export async function listarRamais(): Promise<{ disponivel: boolean; ramais: Ram
     .order("ramal", { ascending: true, nullsFirst: false })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, ramais: [] }
-    throw new Error(`Falha ao listar os ramais: ${error.message}`)
+    throw new Error(`Falha ao listar os ramais: ${mensagemErro(error)}`)
   }
   const linhas = (data ?? []) as Record<string, unknown>[]
   const ids = [...new Set(linhas.map((l) => texto(l.usuario_id)).filter((v): v is string => Boolean(v)))]
@@ -102,7 +103,7 @@ export async function criarRamal(dados: DadosRamal): Promise<{ erro?: string }> 
   if ("erro" in r) return r
   const admin = await createAdminClient()
   const { error } = await admin.from("institucional_ramais").insert({ ...r.registro, emp_proprietaria_id: await tenantAtual() })
-  if (error) return { erro: `Falha ao cadastrar o ramal: ${error.message}` }
+  if (error) return { erro: `Falha ao cadastrar o ramal: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -115,13 +116,13 @@ export async function atualizarRamal(id: string, dados: DadosRamal): Promise<{ e
     .update({ ...r.registro, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar o ramal: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar o ramal: ${mensagemErro(error)}` }
   return {}
 }
 
 export async function excluirRamal(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("institucional_ramais").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir o ramal: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o ramal: ${mensagemErro(error)}` }
   return {}
 }

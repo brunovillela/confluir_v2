@@ -11,6 +11,7 @@ import {
 import { esquemaAusente } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Configuração das regras de verificação por tenant e origem
@@ -73,7 +74,7 @@ export async function salvarRegras(
   if (error) {
     // SQL: supabase/ordens-regras.sql.
     if (esquemaAusente(error)) return { erro: "As regras de auditoria das ordens ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return {}
 }

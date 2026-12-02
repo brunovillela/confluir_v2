@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { criarBloqueio, encerrarBloqueio, salvarRegra, simularRetencao } from "@/lib/db/lgpd-retencao"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const ROTA = "/painel/institucional/lgpd"
 
@@ -23,7 +24,7 @@ export async function simularAction(_prev: EstadoForm, fd: FormData): Promise<Es
     const total = r.reduce((s, x) => s + x.linhas, 0)
     return { ok: `Simulação concluída: ${total} registro${total === 1 ? "" : "s"} sairia${total === 1 ? "" : "m"} hoje. Nada foi apagado.` }
   } catch (e) {
-    return { erro: (e as Error).message }
+    return { erro: mensagemErro(e) }
   }
 }
 

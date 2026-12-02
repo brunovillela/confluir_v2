@@ -7,6 +7,7 @@ import {
   createAdminClient,
   createServiceClient,
 } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Módulo Comunicação — Resumo de notícias por IA. A IA lê sites indicados
@@ -108,7 +109,7 @@ export async function salvarConfig(
       },
       { onConflict: "emp_proprietaria_id" }
     )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -151,7 +152,7 @@ export async function adicionarFonte(
     ativo: true,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível adicionar: ${error.message}` }
+  if (error) return { erro: `Não foi possível adicionar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -162,7 +163,7 @@ export async function removerFonte(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível remover: ${error.message}` }
+  if (error) return { erro: `Não foi possível remover: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -330,7 +331,7 @@ Responda SOMENTE com um objeto JSON no formato {"titulo": "...", "resumo": "..."
     .select("id")
     .single()
   if (error || !criado) {
-    return { erro: `Falha ao salvar o resumo: ${error?.message ?? "?"}` }
+    return { erro: `Falha ao salvar o resumo: ${mensagemErro(error)}` }
   }
 
   await service

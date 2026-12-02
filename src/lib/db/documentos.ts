@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto"
 import { tenantAtual } from "@/lib/tenant"
 
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Documentos institucionais (FA Documentos). Modelo:
@@ -252,7 +253,7 @@ export async function subirPdfDocumento(
   const { error } = await admin.storage
     .from("documentos")
     .upload(caminho, arquivo, { contentType: "application/pdf" })
-  if (error) return { erro: `Falha ao subir o arquivo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -295,7 +296,7 @@ export async function criarDocumento(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Não foi possível criar o documento: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar o documento: ${mensagemErro(error)}` }
   await definirCategorias(admin, data.id as string, dados.categoriaIds)
   return { id: data.id as string }
 }
@@ -313,7 +314,7 @@ export async function atualizarDocumento(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .select("id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Documento não encontrado." }
   await definirCategorias(admin, id, dados.categoriaIds)
   return {}
@@ -349,7 +350,7 @@ export async function excluirDocumento(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("documento_id", id)
   const { error } = await admin.from("fa_documentos").delete().eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -386,7 +387,7 @@ export async function criarVersaoDocumento(
     sem_vigencia: dados.sem_vigencia,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível salvar a versão: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar a versão: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -409,7 +410,7 @@ export async function excluirVersaoDocumento(
     .from("fa_documentos_versao")
     .delete()
     .eq("id", versaoId)
-  if (error) return { erro: `Não foi possível excluir a versão: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir a versão: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -461,7 +462,7 @@ export async function criarCategoriaDocumento(
     nome: limpo,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -477,7 +478,7 @@ export async function atualizarCategoriaDocumento(
     .update({ nome: limpo, modified_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -499,7 +500,7 @@ export async function excluirCategoriaDocumento(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }
 

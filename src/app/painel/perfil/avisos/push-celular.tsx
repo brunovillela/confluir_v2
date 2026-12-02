@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { BellRing, Loader2, Smartphone } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 type Estado = "carregando" | "sem_suporte" | "bloqueado" | "desligado" | "ligado" | "trabalhando"
 
@@ -74,7 +75,7 @@ export function PushCelular({ chavePublica, aparelhos }: { chavePublica: string;
       }
       setEstado("ligado")
     } catch (e) {
-      setErro((e as Error).message)
+      setErro(mensagemErro(e))
       setEstado("desligado")
     }
   }
@@ -96,7 +97,7 @@ export function PushCelular({ chavePublica, aparelhos }: { chavePublica: string;
       }
       setEstado("desligado")
     } catch (e) {
-      setErro((e as Error).message)
+      setErro(mensagemErro(e))
       setEstado("ligado")
     }
   }

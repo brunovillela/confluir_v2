@@ -22,6 +22,7 @@ import {
 import { regrasDaCampanha } from "@/lib/db/oposicao-regras"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * OPOSIÇÃO — TRABALHO DA ENTIDADE EM ESCALA (onda 2 da avaliação de
@@ -173,7 +174,7 @@ async function linhasDoAlvo(campanhaId: string, alvo: AlvoLote): Promise<LinhaLo
         .eq("emp_proprietaria_id", emp)
         .eq("campanha_id", campanhaId)
         .in("id", ids.slice(i, i + PEDACO))
-      if (error) throw new Error(error.message)
+      if (error) throw new Error(mensagemErro(error))
       linhas.push(...((data ?? []) as LinhaLote[]))
     }
     return linhas
@@ -220,7 +221,7 @@ async function gravarDecisoes(dados: {
       .eq("situacao", dados.situacaoEsperada)
       .in("id", pedaco)
       .select("id")
-    if (error) return { gravadas, erro: `Falha ao gravar: ${error.message}` }
+    if (error) return { gravadas, erro: `Falha ao gravar: ${mensagemErro(error)}` }
     const feitos = (data ?? []).map((r) => String(r.id))
     gravadas += feitos.length
     if (feitos.length) {
@@ -260,7 +261,7 @@ export async function avaliarEmLote(dados: {
   try {
     linhas = await linhasDoAlvo(dados.campanhaId, dados.alvo)
   } catch (e) {
-    return { ...vazio, erro: `Falha ao ler as oposições: ${(e as Error).message}` }
+    return { ...vazio, erro: `Falha ao ler as oposições: ${mensagemErro(e)}` }
   }
   const avaliaveis = linhas.filter((l) => l.situacao === "nao_avaliada")
   const foraDaSituacao = linhas.length - avaliaveis.length
@@ -620,6 +621,6 @@ export async function registrarEnvioEmpregador(dados: {
     opositor_ids: linhas.map((l) => l.id),
     quantidade: linhas.length,
   })
-  if (error) return { erro: `Falha ao registrar o envio: ${error.message}` }
+  if (error) return { erro: `Falha ao registrar o envio: ${mensagemErro(error)}` }
   return { quantidade: linhas.length }
 }

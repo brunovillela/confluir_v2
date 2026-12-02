@@ -1,6 +1,7 @@
 import { createHash, verify as verificarAssinatura, X509Certificate, constants as cryptoConstants } from "node:crypto"
 
 import { CADEIA_GOVBR_PEM, raizConfiada, type TipoRaiz } from "@/lib/icp-brasil/raizes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * VALIDAÇÃO DE ASSINATURA EM PDF (onda 5, A4) — PAdES / CMS, só com o
@@ -358,7 +359,7 @@ function verificarCms(cms: Uint8Array, dadosCobertos: Uint8Array): Omit<Assinatu
         Buffer.from(assinatura)
       )
     } catch (e) {
-      base.erro = `Falha ao verificar a assinatura: ${(e as Error).message}`
+      base.erro = `Falha ao verificar a assinatura: ${mensagemErro(e)}`
     }
 
     // Validade na data da assinatura.
@@ -390,7 +391,7 @@ function verificarCms(cms: Uint8Array, dadosCobertos: Uint8Array): Omit<Assinatu
     base.raizTipo = confiada?.tipo ?? null
     return base
   } catch (e) {
-    return { ...base, erro: `Assinatura ilegível: ${(e as Error).message}` }
+    return { ...base, erro: `Assinatura ilegível: ${mensagemErro(e)}` }
   }
 }
 

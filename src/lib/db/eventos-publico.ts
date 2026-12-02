@@ -12,6 +12,7 @@ import {
   type ModoFoto,
 } from "@/lib/db/eventos"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Eventos — lado PÚBLICO (sem sessão).
@@ -564,7 +565,7 @@ export async function salvarFoto(
   const { error } = await service.storage
     .from("eventos")
     .upload(caminho, arquivo, { contentType: "image/jpeg", upsert: true })
-  if (error) return { erro: `Falha ao enviar a foto: ${error.message}` }
+  if (error) return { erro: `Falha ao enviar a foto: ${mensagemErro(error)}` }
 
   await service
     .from("eventos_inscricoes")

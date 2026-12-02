@@ -5,6 +5,7 @@ import { conferirTitularPix } from "@/lib/pix-titular"
 import { formatarCnpjCpf } from "@/lib/formato"
 import { casaBusca } from "@/lib/texto"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /** CPF (11) ou CNPJ (14) com dígitos verificadores corretos. */
 function documentoValido(d: string): boolean {
@@ -149,7 +150,7 @@ export async function buscarFornecedor(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar o fornecedor: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar o fornecedor: ${mensagemErro(error)}`)
   if (!e) return null
 
   const [enderecosRes, contasRes, contratosRes, ordensRes] = await Promise.all([
@@ -183,10 +184,10 @@ export async function buscarFornecedor(
   ])
 
   if (enderecosRes.error && !esquemaAusente(enderecosRes.error)) {
-    throw new Error(`Falha ao buscar endereços: ${enderecosRes.error.message}`)
+    throw new Error(`Falha ao buscar endereços: ${mensagemErro(enderecosRes.error)}`)
   }
   if (contasRes.error && !esquemaAusente(contasRes.error)) {
-    throw new Error(`Falha ao buscar contas: ${contasRes.error.message}`)
+    throw new Error(`Falha ao buscar contas: ${mensagemErro(contasRes.error)}`)
   }
 
   const hoje = hojeSP()
@@ -442,7 +443,7 @@ export async function criarFornecedor(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Não foi possível cadastrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cadastrar: ${mensagemErro(error)}` }
   return { id: data.id }
 }
 
@@ -484,7 +485,7 @@ export async function listarEntidadesApoiadas(
     )
   } catch (error) {
     if (esquemaAusente(error as { code?: string })) return [] // coluna entidade_apoiada ainda não existe
-    throw new Error(`Falha ao listar entidades apoiadas: ${(error as Error).message}`)
+    throw new Error(`Falha ao listar entidades apoiadas: ${mensagemErro(error)}`)
   }
   if (termo) {
     const digitos = termo.replace(/\D/g, "")
@@ -523,7 +524,7 @@ export async function marcarEntidadeApoiada(
     .eq("emp_proprietaria_id", await tenantAtual())
     .not("entidade_apoiada", "is", true)
   if (error && !esquemaAusente(error)) {
-    return { erro: `Falha ao marcar a entidade apoiada: ${error.message}` }
+    return { erro: `Falha ao marcar a entidade apoiada: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -567,7 +568,7 @@ export async function criarEntidadeApoiada(
         erro: "O cadastro de entidades apoiadas ainda não está ativado nesta instalação. Avise o suporte do Confluir.",
       }
     }
-    return { erro: `Não foi possível cadastrar: ${error.message}` }
+    return { erro: `Não foi possível cadastrar: ${mensagemErro(error)}` }
   }
   return { id: data.id }
 }
@@ -614,7 +615,7 @@ export async function atualizarFornecedor(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .select("id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Fornecedor não encontrado." }
   return {}
 }
@@ -633,7 +634,7 @@ export async function definirInativa(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -670,14 +671,14 @@ export async function excluirFornecedor(id: string): Promise<{ erro?: string }> 
     .delete()
     .eq("empresa_id", id)
   if (enderecosDel.error && !esquemaAusente(enderecosDel.error)) {
-    return { erro: `Falha ao limpar endereços: ${enderecosDel.error.message}` }
+    return { erro: `Falha ao limpar endereços: ${mensagemErro(enderecosDel.error)}` }
   }
   const { error } = await admin
     .from("empresa")
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -740,7 +741,7 @@ export async function salvarEndereco(
       })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível salvar o endereço: ${error.message}` }
+    return { erro: `Não foi possível salvar o endereço: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -782,7 +783,7 @@ export async function listarContatos(fornecedorId: string): Promise<ContatoForne
   if (error?.code === "42703") ({ data, error } = await consulta("id, nome, cargo, telefone, email, principal, observacao"))
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar contatos: ${error.message}`)
+    throw new Error(`Falha ao buscar contatos: ${mensagemErro(error)}`)
   }
   return ((data ?? []) as unknown as Record<string, unknown>[]).map((c) => ({
     id: String(c.id),
@@ -845,7 +846,7 @@ export async function salvarContato(
     }
     // SQL: supabase/fornecedores-contatos.sql.
     if (esquemaAusente(error)) return { erro: "Os contatos de fornecedores ainda não estão ativados nesta instalação. Avise o suporte do Confluir." }
-    return { erro: `Não foi possível salvar o contato: ${error.message}` }
+    return { erro: `Não foi possível salvar o contato: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -853,7 +854,7 @@ export async function salvarContato(
 export async function excluirContato(fornecedorId: string, contatoId: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("empresa_contatos").delete().eq("id", contatoId).eq("empresa_id", fornecedorId)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -867,7 +868,7 @@ export async function excluirEndereco(
     .delete()
     .eq("id", enderecoId)
     .eq("empresa_id", fornecedorId)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -975,7 +976,7 @@ export async function salvarConta(
         .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível salvar a conta: ${error.message}` }
+    return { erro: `Não foi possível salvar a conta: ${mensagemErro(error)}` }
   }
   // Ordens antigas do fornecedor que esperavam a conta (sem forma) recebem esta.
   if (data?.id) await ligarOrdensSemForma(String(data.id)).catch((e) => console.error("ligarOrdensSemForma:", e))
@@ -1007,7 +1008,7 @@ export async function excluirConta(
     .from("ordens_pagamento")
     .select("id, codigo")
     .eq("dados_bancarios_id", contaId)
-  if (erroOrdens) return { erro: `Não foi possível conferir as ordens da conta: ${erroOrdens.message}` }
+  if (erroOrdens) return { erro: `Não foi possível conferir as ordens da conta: ${mensagemErro(erroOrdens)}` }
 
   if (ordens?.length) {
     const minhaConta = chaveDaConta(conta.agencia, conta.conta)
@@ -1034,7 +1035,7 @@ export async function excluirConta(
       .from("ordens_pagamento")
       .update({ dados_bancarios_id: gemea.id })
       .eq("dados_bancarios_id", contaId)
-    if (erroTroca) return { erro: `Não foi possível passar as ordens para a outra conta: ${erroTroca.message}` }
+    if (erroTroca) return { erro: `Não foi possível passar as ordens para a outra conta: ${mensagemErro(erroTroca)}` }
   }
 
   const { error } = await admin
@@ -1042,7 +1043,7 @@ export async function excluirConta(
     .delete()
     .eq("id", contaId)
     .eq("fornecedor_id", fornecedorId)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return { ordensMovidas: ordens?.length ?? 0 }
 }
 
@@ -1069,7 +1070,7 @@ export async function arquivarConta(
     .select("id")
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível ${arquivar ? "arquivar" : "desarquivar"} a conta: ${error.message}` }
+    return { erro: `Não foi possível ${arquivar ? "arquivar" : "desarquivar"} a conta: ${mensagemErro(error)}` }
   }
   if (!data?.length) return { erro: "Conta não encontrada neste fornecedor." }
   return {}
@@ -1117,7 +1118,7 @@ export async function mesclarFornecedores(dados: {
     .select("id, cnpj_cpf, nome_fantasia, nome_razao")
     .eq("emp_proprietaria_id", tenant)
     .in("id", [dados.principal, ...secundarios])
-  if (error) return { erro: `Falha ao carregar os cadastros: ${error.message}` }
+  if (error) return { erro: `Falha ao carregar os cadastros: ${mensagemErro(error)}` }
   if ((linhas ?? []).length !== secundarios.length + 1) {
     return { erro: "Algum dos cadastros não foi encontrado nesta entidade." }
   }
@@ -1145,7 +1146,7 @@ export async function mesclarFornecedores(dados: {
       .update({ cnpj_cpf: docValido, pessoa_juridica: docValido.length === 14, updated_at: new Date().toISOString() })
       .eq("id", dados.principal)
       .eq("emp_proprietaria_id", tenant)
-    if (erroDoc) return { erro: `Não foi possível corrigir o CPF/CNPJ do cadastro que fica: ${erroDoc.message}` }
+    if (erroDoc) return { erro: `Não foi possível corrigir o CPF/CNPJ do cadastro que fica: ${mensagemErro(erroDoc)}` }
   }
 
   const { data, error: erroRpc } = await admin.rpc("mesclar_fornecedores", {
@@ -1159,7 +1160,7 @@ export async function mesclarFornecedores(dados: {
       // SQL: supabase/fornecedores-edicao-mescla.sql.
       return { erro: "A mescla de fornecedores ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: erroRpc.message }
+    return { erro: mensagemErro(erroRpc) }
   }
   const r = (data ?? {}) as { movidos?: Record<string, number>; pendentes?: string[] }
   const porTabela = new Map<string, number>()
@@ -1248,5 +1249,5 @@ export async function definirComprovanteAutomatico(fornecedorId: string, ligado:
     .update({ comprovante_automatico: ligado })
     .eq("id", fornecedorId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Não foi possível salvar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
 }

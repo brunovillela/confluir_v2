@@ -5,6 +5,7 @@ import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import { cifrarRelatorio, sigiloConfigurado } from "@/lib/saude-sigilo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * LGPD executável (onda 1, S16) — ver supabase/lgpd-execucao.sql.
@@ -73,7 +74,7 @@ export async function anonimizarFiliacao(dados: {
     .from("saude_assistidos")
     .select("id, nome_retido_cifrado")
     .in("filiado_id", pessoa.ids)
-  if (erroSaude && !esquemaAusente(erroSaude)) return { erro: `Acervo de saúde: ${erroSaude.message}` }
+  if (erroSaude && !esquemaAusente(erroSaude)) return { erro: `Acervo de saúde: ${mensagemErro(erroSaude)}` }
   const comAcervo = assistidos ?? []
   if (comAcervo.length > 0) {
     if (!sigiloConfigurado()) {
@@ -89,7 +90,7 @@ export async function anonimizarFiliacao(dados: {
           cpf_retido_cifrado: pessoa.cpf ? cifrarRelatorio(pessoa.cpf, id) : null,
         })
         .eq("id", id)
-      if (error) return { erro: `Não foi possível reter o acervo de saúde: ${error.message}` }
+      if (error) return { erro: `Não foi possível reter o acervo de saúde: ${mensagemErro(error)}` }
     }
   }
 
@@ -115,7 +116,7 @@ export async function anonimizarFiliacao(dados: {
       // Falta aplicar supabase/lgpd-execucao.sql.
       return { erro: "A anonimização de dados ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   const bruto = (r ?? {}) as Record<string, number>
   let contasApagadas = 0

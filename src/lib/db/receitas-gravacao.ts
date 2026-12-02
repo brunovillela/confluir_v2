@@ -4,6 +4,7 @@ import { invalidarCacheInadimplencia } from "@/lib/db/filiacao-inadimplencia"
 import { lerLotes } from "@/lib/db/fontes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Gravação da relação de pagamentos (30/11/2026): numa transação só
@@ -108,7 +109,7 @@ export async function gravarRelacao(p: {
     p_substituir: p.substituir,
     p_linhas: p.linhas,
   })
-  if (error) return { erro: `Falha ao gravar os lançamentos (nada foi gravado): ${error.message}`, removidos: 0, inseridos: 0 }
+  if (error) return { erro: `Falha ao gravar os lançamentos (nada foi gravado): ${mensagemErro(error)}`, removidos: 0, inseridos: 0 }
   const r = (data ?? {}) as { removidos?: number; inseridos?: number }
   // Quem pagou mudou: a apuração da inadimplência (cache de 10 min) refaz.
   invalidarCacheInadimplencia(await tenantAtual())

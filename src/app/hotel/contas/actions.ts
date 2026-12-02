@@ -7,6 +7,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { validarChavePix } from "@/lib/bancos"
 import { TIPOS_CHAVE_PIX } from "@/lib/contracheques-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /** Dados bancários de recebimento do hotel (Pix e depósito/TED). */
 export async function criarContaHotel(
@@ -63,7 +64,7 @@ export async function criarContaHotel(
         erro: "O cadastro de contas ainda não está ativado. Avise o sindicato.",
       }
     }
-    return { erro: `Não foi possível salvar a conta: ${error.message}` }
+    return { erro: `Não foi possível salvar a conta: ${mensagemErro(error)}` }
   }
 
   revalidatePath("/hotel/contas")
@@ -89,7 +90,7 @@ export async function alternarContaHotel(
     .update({ ativo }, { count: "exact" })
     .eq("id", id)
     .eq("hotel_id", hotel.id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Conta não encontrada." }
 
   revalidatePath("/hotel/contas")

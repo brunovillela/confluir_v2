@@ -29,6 +29,7 @@ import {
   type MotivoUso,
   type ResumoUso,
 } from "@/lib/uso-fora-expediente"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /** Um sinal a mais de 3 minutos do último abre um bloco novo. */
 const PAUSA_MS = 3 * 60 * 1000
@@ -373,7 +374,7 @@ export async function usoForaParaRelatorio(usuarioId: string): Promise<UsoForaRe
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, desde: null, meses: [] }
-    throw new Error(error.message)
+    throw new Error(mensagemErro(error))
   }
   if (!data?.inicio) return { disponivel: true, desde: null, meses: [] }
   const desde = String(data.inicio)
@@ -453,7 +454,7 @@ export async function salvarMotivoDoDia(usuarioId: string, data: string, motivo:
     },
     { onConflict: "usuario_id,data" }
   )
-  return error ? "Não foi possível salvar: " + error.message : null
+  return error ? "Não foi possível salvar: " + mensagemErro(error) : null
 }
 
 // ── Cruzamento com o espelho de ponto ────────────────────────────────────────

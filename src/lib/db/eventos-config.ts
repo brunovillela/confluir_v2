@@ -3,6 +3,7 @@ import "server-only"
 import { type CampoExtra, type ModoFoto } from "@/lib/eventos-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Configuração do módulo por tenant, campos extras por evento e o livro de
@@ -38,7 +39,7 @@ export async function salvarConfigEventos(dados: {
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   return {}
 }
 
@@ -126,7 +127,7 @@ export async function salvarCampo(
       })
       .eq("emp_proprietaria_id", emp)
       .eq("id", campo.id)
-    return error ? { erro: error.message } : {}
+    return error ? { erro: mensagemErro(error) } : {}
   }
 
   const { data: ultimo } = await admin
@@ -148,7 +149,7 @@ export async function salvarCampo(
     obrigatorio: campo.obrigatorio,
     ordem: Number(ultimo?.ordem ?? 0) + 1,
   })
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /**
@@ -173,7 +174,7 @@ export async function removerCampo(
       .update({ ativo: false })
       .eq("emp_proprietaria_id", emp)
       .eq("id", campoId)
-    return error ? { erro: error.message } : { desativado: true }
+    return error ? { erro: mensagemErro(error) } : { desativado: true }
   }
 
   const { error } = await admin
@@ -181,7 +182,7 @@ export async function removerCampo(
     .delete()
     .eq("emp_proprietaria_id", emp)
     .eq("id", campoId)
-  return error ? { erro: error.message } : { apagado: true }
+  return error ? { erro: mensagemErro(error) } : { apagado: true }
 }
 
 export async function reativarCampo(campoId: string): Promise<{ erro?: string }> {
@@ -192,7 +193,7 @@ export async function reativarCampo(campoId: string): Promise<{ erro?: string }>
     .update({ ativo: true })
     .eq("emp_proprietaria_id", emp)
     .eq("id", campoId)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Livro de pedidos de LGPD ─────────────────────────────────────────────────
@@ -307,5 +308,5 @@ export async function marcarRemocaoDeAcesso(
     .eq("emp_proprietaria_id", emp)
     .eq("id", pedidoId)
     .eq("acesso_remocao_pendente", true)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }

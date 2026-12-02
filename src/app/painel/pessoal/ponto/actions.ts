@@ -20,6 +20,7 @@ import { registrarFechamento } from "@/lib/db/ponto-ciencia"
 import { hojeSP } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { duasCasas, lerHoras } from "@/lib/horas"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const MESES = [
   "Janeiro",
@@ -115,7 +116,7 @@ export async function criarRemessaPonto(
     .select("id")
     .single()
   if (error || !data) {
-    return { erro: `Não foi possível criar a remessa: ${error?.message}` }
+    return { erro: `Não foi possível criar a remessa: ${mensagemErro(error)}` }
   }
 
   revalidar(data.id)
@@ -147,7 +148,7 @@ export async function atualizarRemessaPonto(
     .from("pessoal_registro_ponto_remessas")
     .update(dados, { count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Remessa não encontrada." }
   if (estavaFinalizada !== dados.finalizada) {
     await registrarFechamento(id, dados.finalizada ? "finalizada" : "reaberta", dados.finalizada ? null : motivoReabertura, String(sessao.usuario.id)).catch(() => undefined)
@@ -171,9 +172,9 @@ async function apagarRegistrosPonto(ids: string[]): Promise<{ erro?: string }> {
     .from("notificacoes")
     .update({ registro_ponto_id_fk: null })
     .in("registro_ponto_id_fk", ids)
-  if (erroAvisos) return { erro: `Não foi possível desligar os avisos: ${erroAvisos.message}` }
+  if (erroAvisos) return { erro: `Não foi possível desligar os avisos: ${mensagemErro(erroAvisos)}` }
   const { error } = await admin.from("pessoal_registro_ponto").delete().in("id", ids)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   const arquivos = (registros ?? [])
     .map((r) => r.arquivo as string | null)
     .filter((a): a is string => !!a && !/^(https?:)?\/\//.test(a))
@@ -218,7 +219,7 @@ export async function excluirRemessaPonto(
     .from("pessoal_registro_ponto_remessas")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   // A resenha da IA da remessa perde o objeto.
   await admin
     .from("pessoal_ponto_resenhas")
@@ -283,7 +284,7 @@ async function subirArquivoPonto(
   const { error } = await admin.storage
     .from("pessoal")
     .upload(caminho, arquivo, { contentType: "application/pdf" })
-  if (error) return { erro: `Falha ao subir o arquivo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -333,7 +334,7 @@ export async function criarRegistroPonto(
     .select("id")
     .single()
   if (error || !criado) {
-    return { erro: `Não foi possível criar: ${error?.message}` }
+    return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
 
   if (liberado) {
@@ -398,7 +399,7 @@ export async function atualizarRegistroPonto(
     )
     .eq("id", id)
     .eq("remessa_id", remessaId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Registro não encontrado." }
   await registrarMudancaHoras({
     registroId: id,
@@ -438,7 +439,7 @@ async function cascataSePedida(formData: FormData, remessaId: string, funcionari
     revalidatePath("/painel/pessoal/ponto", "layout")
     return `&recalculadas=${encodeURIComponent(r.recalculadas.join("|"))}${r.paradaEm ? `&parada=${encodeURIComponent(r.paradaEm)}` : ""}${r.paradaNoAcerto ? `&parada_acerto=${r.paradaNoAcerto}` : ""}`
   } catch (e) {
-    return `&erro_cascata=${encodeURIComponent((e as Error).message)}`
+    return `&erro_cascata=${encodeURIComponent(mensagemErro(e))}`
   }
 }
 
@@ -565,7 +566,7 @@ export async function criarIsencaoPonto(
     justificativa,
     registrado_por: sessao.usuario.id,
   })
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   revalidarIsencoes(funcionarioId)
   // Volta para onde a isenção foi aberta (a aba Isenções ou a página do funcionário).
   const voltar = String(formData.get("voltar") ?? "")
@@ -596,7 +597,7 @@ export async function encerrarIsencaoPonto(
     .from("pessoal_ponto_isencoes")
     .update({ fim, encerrado_por: sessao.usuario.id, encerrado_em: new Date().toISOString() })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível encerrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível encerrar: ${mensagemErro(error)}` }
   revalidarIsencoes(atual.funcionario_id)
   return { ok: "Isenção encerrada." }
 }
@@ -616,7 +617,7 @@ export async function excluirIsencaoPonto(
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("id", id)
     .select("funcionario_id")
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Isenção não encontrada." }
   revalidarIsencoes(data[0].funcionario_id)
   return { ok: "Isenção excluída." }
@@ -676,7 +677,7 @@ export async function liberacaoEmMassaPonto(_prev: EstadoForm, formData: FormDat
   consulta = liberar ? consulta.or("liberado.is.null,liberado.eq.false") : consulta.eq("liberado", true)
   if (!todos) consulta = consulta.in("id", ids)
   const { data: alvo, error: erroAlvo } = await consulta
-  if (erroAlvo) return { erro: `Não foi possível ler os registros: ${erroAlvo.message}` }
+  if (erroAlvo) return { erro: `Não foi possível ler os registros: ${mensagemErro(erroAlvo)}` }
   const mudar = alvo ?? []
   if (mudar.length === 0) return { ok: liberar ? "Nenhum precisava ser liberado." : "Nenhum precisava ser bloqueado." }
 
@@ -685,7 +686,7 @@ export async function liberacaoEmMassaPonto(_prev: EstadoForm, formData: FormDat
     .update({ liberado: liberar })
     .in("id", mudar.map((m) => m.id))
     .eq("remessa_id", remessaId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   if (liberar) {
     for (const m of mudar) {
@@ -749,7 +750,7 @@ export async function transferirRegistroPonto(
     .update({ remessa_id: destinoId, ordem: destino.ordem })
     .eq("id", id)
     .eq("remessa_id", origemId)
-  if (error) return { erro: `Não foi possível transferir: ${error.message}` }
+  if (error) return { erro: `Não foi possível transferir: ${mensagemErro(error)}` }
 
   revalidar(origemId)
   revalidar(destinoId)

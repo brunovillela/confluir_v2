@@ -10,6 +10,7 @@ import { gerarJsonIA, gerarJsonIADePdf } from "@/lib/ia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Novo acordo a partir do PDF (09/10/2026). O PDF sobe direto ao
@@ -36,7 +37,7 @@ export async function criarEnvioRascunho(): Promise<{
   const caminho = `${await prefixoDoTenant()}${randomUUID()}.pdf`
   const admin = await createAdminClient()
   const { data, error } = await admin.storage.from("acordos").createSignedUploadUrl(caminho)
-  if (error || !data) return { erro: `Não foi possível preparar o envio: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: `Não foi possível preparar o envio: ${mensagemErro(error)}` }
   return { caminho, token: data.token }
 }
 
@@ -144,14 +145,14 @@ export async function lerDadosDoRascunho(
   if (!(await rascunhoValido(caminho))) return { erro: "Arquivo inválido." }
   const admin = await createAdminClient()
   const { data: arquivo, error } = await admin.storage.from("acordos").download(caminho)
-  if (error || !arquivo) return { erro: `Não foi possível abrir o PDF: ${error?.message ?? "?"}` }
+  if (error || !arquivo) return { erro: `Não foi possível abrir o PDF: ${mensagemErro(error)}` }
   const bytes = new Uint8Array(await arquivo.arrayBuffer())
 
   let paginas: string[]
   try {
     paginas = await textoPorPagina(bytes.slice())
   } catch (e) {
-    return { erro: `Não foi possível ler o PDF: ${e instanceof Error ? e.message : "?"}` }
+    return { erro: `Não foi possível ler o PDF: ${e instanceof Error ? mensagemErro(e) : "?"}` }
   }
   const escaneado = paginas.join("").trim().length < 150 * paginas.length
   const avisos: string[] = []
@@ -218,11 +219,11 @@ export async function adotarRascunho(
   const admin = await createAdminClient()
   const destino = `${acordoId}/${Date.now()}.pdf`
   const { error: erroMove } = await admin.storage.from("acordos").move(caminho, destino)
-  if (erroMove) return { erro: `Não foi possível guardar o PDF: ${erroMove.message}` }
+  if (erroMove) return { erro: `Não foi possível guardar o PDF: ${mensagemErro(erroMove)}` }
   const { error } = await admin
     .from("acordo_coletivo")
     .update({ documento_url: destino, updated_at: new Date().toISOString() })
     .eq("id", acordoId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Não foi possível gravar o documento: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível gravar o documento: ${mensagemErro(error)}` } : {}
 }

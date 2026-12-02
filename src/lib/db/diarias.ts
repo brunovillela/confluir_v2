@@ -34,6 +34,7 @@ import {
   situacaoDaRemessa,
   type SituacaoRemessa,
 } from "@/lib/db/diarias-remessas"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Diárias — pagamento avulso que o funcionário SOLICITA por uma atividade
@@ -98,7 +99,7 @@ export async function listarTiposDiaria(): Promise<{
     .order("created_at", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, tipos: [] }
-    throw new Error(`Falha ao listar tipos de diária: ${error.message}`)
+    throw new Error(`Falha ao listar tipos de diária: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -349,7 +350,7 @@ export async function listarSolicitacoesDiaria(
     })
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return { disponivel: false, solicitacoes: [] }
-    throw new Error(`Falha ao listar solicitações: ${e instanceof Error ? e.message : "?"}`)
+    throw new Error(`Falha ao listar solicitações: ${e instanceof Error ? mensagemErro(e) : "?"}`)
   }
   // Filtra pelo quadro DEPOIS de normalizar: antes do SQL da diretoria a
   // coluna não existe e tudo é de funcionário.
@@ -376,7 +377,7 @@ export async function minhasSolicitacoesDiaria(usuarioId: string): Promise<{
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, solicitacoes: [] }
-    throw new Error(`Falha ao listar suas solicitações: ${error.message}`)
+    throw new Error(`Falha ao listar suas solicitações: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -397,7 +398,7 @@ export async function buscarSolicitacaoDiaria(
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar solicitação: ${error.message}`)
+    throw new Error(`Falha ao buscar solicitação: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const [linha] = await normalizarSolicitacoes([
@@ -482,7 +483,7 @@ export async function criarSolicitacaoDiaria(
       // SQL: supabase/diarias.sql.
       return { erro: "As diárias ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível solicitar: ${error.message}` }
+    return { erro: `Não foi possível solicitar: ${mensagemErro(error)}` }
   }
 
   // Remessa (05/10): a diária entra na remessa do beneficiário — desde
@@ -541,7 +542,7 @@ export async function cancelarSolicitacaoDiaria(
     .eq("funcionario_id", usuarioId)
     .eq("situacao", "aguardando")
     .select("id")
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "Solicitação não encontrada ou já avaliada." }
   }
@@ -786,7 +787,7 @@ export async function avaliarSolicitacaoDiaria(
     if (erroOrdem || !ordem) {
       await desfazerBaixas()
       return {
-        erro: `Não foi possível gerar a ordem de pagamento: ${erroOrdem?.message}`,
+        erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}`,
       }
     }
     ordemId = ordem.id
@@ -838,7 +839,7 @@ export async function avaliarSolicitacaoDiaria(
     await desfazerBaixas()
     return {
       erro: error
-        ? `Não foi possível salvar a avaliação: ${error.message}`
+        ? `Não foi possível salvar a avaliação: ${mensagemErro(error)}`
         : "Esta solicitação já foi avaliada ou cancelada.",
     }
   }

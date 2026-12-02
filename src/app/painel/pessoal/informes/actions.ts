@@ -13,6 +13,7 @@ import {
 } from "@/lib/db/informes"
 import { voltarNaLista } from "@/lib/lista-estado-servidor"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 async function exigirAcesso() {
   // Chave dedicada do Bubble libera a seção sem a gestão completa.
@@ -87,7 +88,7 @@ export async function criarRemessaInformes(
     .select("id")
     .single()
   if (error || !data) {
-    return { erro: `Não foi possível criar a remessa: ${error?.message}` }
+    return { erro: `Não foi possível criar a remessa: ${mensagemErro(error)}` }
   }
 
   revalidar(data.id)
@@ -125,7 +126,7 @@ export async function atualizarRemessaInformes(
       { count: "exact" }
     )
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Remessa não encontrada." }
 
   revalidar(id)
@@ -168,7 +169,7 @@ export async function excluirRemessaInformes(
     .from("pessoal_informes_rendimentos_remessas")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   revalidar()
   redirect("/painel/pessoal/informes?excluida=1")
@@ -219,7 +220,7 @@ export async function criarInforme(
     .from("pessoal")
     .upload(caminho, arquivo, { contentType: "application/pdf" })
   if (erroUpload) {
-    return { erro: `Falha ao subir o arquivo: ${erroUpload.message}` }
+    return { erro: `Falha ao subir o arquivo: ${mensagemErro(erroUpload)}` }
   }
 
   const { error } = await admin.from("pessoal_informes_rendimentos").insert({
@@ -230,7 +231,7 @@ export async function criarInforme(
     ano_referencia_os: remessa.ano,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
 
   if (liberado) await notificarInformeLiberado(funcionarioId, remessa.ano)
 
@@ -259,7 +260,7 @@ export async function alternarLiberadoInforme(
     .eq("id", id)
     .eq("remessa_id", remessaId)
     .select("funcionario_id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if ((alterados ?? []).length === 0) return { erro: "Informe não encontrado." }
 
   if (liberado && alterados![0].funcionario_id) {
@@ -289,7 +290,7 @@ export async function excluirInforme(
     .delete({ count: "exact" })
     .eq("id", id)
     .eq("remessa_id", remessaId)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Informe não encontrado." }
 
   revalidar(remessaId)

@@ -18,6 +18,7 @@ import {
 } from "@/lib/db/fontes"
 import { FILIACAO_CONDICOES } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 export type EstadoImportacao = {
   erro?: string
@@ -195,7 +196,7 @@ export async function importarFiliadosCsv(
     return { resultado }
   } catch (e) {
     return {
-      erro: e instanceof Error ? e.message : "Falha inesperada na importação.",
+      erro: e instanceof Error ? mensagemErro(e) : "Falha inesperada na importação.",
     }
   }
 }

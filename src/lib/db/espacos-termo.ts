@@ -8,6 +8,7 @@ import { totalExigencias } from "@/lib/espacos-constantes"
 import { formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cessão de espaços — fase 4: o modelo do termo (versionado) e o termo de cada
@@ -39,7 +40,7 @@ export async function listarVersoesTermo(): Promise<{
     .order("created_at", { ascending: false, nullsFirst: false })
   if (error) {
     if (esquemaAusente(error)) return { versoes: [], esquemaPronto: false }
-    throw new Error(`Falha ao listar as versões do termo: ${error.message}`)
+    throw new Error(`Falha ao listar as versões do termo: ${mensagemErro(error)}`)
   }
   return {
     esquemaPronto: true,
@@ -89,7 +90,7 @@ export async function salvarVersaoTermo(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_TERMO }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return { id: String(data.id) }
 }
@@ -107,7 +108,7 @@ export async function reativarVersaoTermo(id: string): Promise<{ erro?: string }
     .update({ em_vigor: true, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  return error ? { erro: `Não foi possível reativar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível reativar: ${mensagemErro(error)}` } : {}
 }
 
 // ── O termo de uma cessão ────────────────────────────────────────────────────
@@ -237,7 +238,7 @@ export async function gerarTermoDaCessao(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_TERMO }
-    return { erro: `Não foi possível gerar o termo: ${error.message}` }
+    return { erro: `Não foi possível gerar o termo: ${mensagemErro(error)}` }
   }
   await admin.from("cessao_solicitacao_eventos").insert({
     solicitacao_id: solicitacaoId,

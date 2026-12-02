@@ -6,6 +6,7 @@ import { esquemaAusente, texto } from "@/lib/db/comum"
 import { type FeriadoLocal, feriadosDaPessoa, sedeDaLotacao } from "@/lib/feriados-locais"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * FERIADOS ESTADUAIS E MUNICIPAIS (29/11/2026): o cadastro por sede
@@ -120,14 +121,14 @@ export async function salvarFeriado(id: string | null, d: DadosFeriado, usuarioI
   const { error } = id
     ? await admin.from("pessoal_feriados").update(linha).eq("id", id).eq("emp_proprietaria_id", emp)
     : await admin.from("pessoal_feriados").insert({ ...linha, emp_proprietaria_id: emp, criado_por: usuarioId })
-  if (error) return { erro: `Não foi possível gravar: ${error.message}` }
+  if (error) return { erro: `Não foi possível gravar: ${mensagemErro(error)}` }
   return {}
 }
 
 export async function excluirFeriado(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("pessoal_feriados").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Não foi possível excluir: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível excluir: ${mensagemErro(error)}` } : {}
 }
 
 /** Define (ou tira, com sedeId vazio) a sede de vários funcionários de uma vez. */
@@ -140,11 +141,11 @@ export async function definirSedes(funcionarioIds: string[], sedeId: string | nu
   const emp = await tenantAtual()
   if (!sedeId) {
     const { error } = await admin.from("pessoal_funcionario_sede").delete().eq("emp_proprietaria_id", emp).in("funcionario_id", funcionarioIds)
-    return error ? { erro: error.message } : { n: funcionarioIds.length }
+    return error ? { erro: mensagemErro(error) } : { n: funcionarioIds.length }
   }
   const { error } = await admin.from("pessoal_funcionario_sede").upsert(
     funcionarioIds.map((f) => ({ emp_proprietaria_id: emp, funcionario_id: f, sede_id: sedeId, atualizado_por: usuarioId, updated_at: new Date().toISOString() })),
     { onConflict: "emp_proprietaria_id,funcionario_id" }
   )
-  return error ? { erro: `Não foi possível gravar: ${error.message}` } : { n: funcionarioIds.length }
+  return error ? { erro: `Não foi possível gravar: ${mensagemErro(error)}` } : { n: funcionarioIds.length }
 }

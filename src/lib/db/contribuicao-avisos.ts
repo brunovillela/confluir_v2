@@ -11,6 +11,7 @@ import { type ContextoEmail } from "@/lib/email"
 import { formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * AVISOS DA CONTRIBUIÇÃO (avaliação do portal, onda 2 — A20 e A102).
@@ -433,7 +434,7 @@ export async function conferirFaltasDaRemessa(remessaId: string, amb: Ambiente =
     emFalta.sort((a, b) => (a.nome ?? "").localeCompare(b.nome ?? "", "pt-BR"))
     return { ...base, fontesConferidas: fontes.length, emFalta, porPix }
   } catch (e) {
-    return { erro: `Não foi possível conferir a remessa: ${e instanceof Error ? e.message : String(e)}` }
+    return { erro: `Não foi possível conferir a remessa: ${e instanceof Error ? mensagemErro(e) : String(e)}` }
   }
 }
 
@@ -609,7 +610,7 @@ export async function lembretesPixVencendo(amb: { client: SupabaseClient; tenant
     )
   } catch (e) {
     const erro = e as { code?: string; message?: string }
-    return { ...vazio, erro: esquemaAusente(erro) ? "sem tabela de cobranças" : (erro.message ?? "erro ao ler as cobranças") }
+    return { ...vazio, erro: esquemaAusente(erro) ? "sem tabela de cobranças" : (mensagemErro(erro)) }
   }
   if (cobrancas.length === 0) return vazio
 

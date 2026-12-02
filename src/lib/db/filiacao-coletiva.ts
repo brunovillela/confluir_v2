@@ -13,6 +13,7 @@ import { CONDICAO_COLETIVA, type FiliacaoCondicao } from "@/lib/filiacao"
 import { createAdminClient, createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Filiação coletiva — deliberada em assembleia cujo ACT tem a cláusula.
@@ -313,7 +314,7 @@ export async function listarProcessos(): Promise<{
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, linhas: [] }
-    throw new Error(`Falha ao listar filiações coletivas: ${error.message}`)
+    throw new Error(`Falha ao listar filiações coletivas: ${mensagemErro(error)}`)
   }
   const ids = (data ?? []).map((p) => p.id as string)
   // PostgREST corta em 1.000 linhas: um lote grande sozinho estoura o teto.
@@ -584,7 +585,7 @@ export async function aplicarProcesso(
     conciliacao = await conciliar(proc.rod_assembleia_id as string)
   } catch (e) {
     // Sem a conciliação completa, nada é gravado (evita filiação em dobro).
-    return { erro: `Não foi possível conferir os cadastros agora. Nada foi aplicado. ${(e as Error).message}` }
+    return { erro: `Não foi possível conferir os cadastros agora. Nada foi aplicado. ${mensagemErro(e)}` }
   }
   const hoje = hojeSP()
   const dias = (proc.dias_desistencia as number | null) ?? 0
@@ -681,7 +682,7 @@ export async function aplicarProcesso(
           email: item.email,
           chave_casamento: chave,
           resultado: "ignorado",
-          observacao: `Falha ao criar: ${error?.message ?? "?"}`,
+          observacao: `Falha ao criar: ${mensagemErro(error)}`,
         })
         resumo.ignorados++
         continue
@@ -759,7 +760,7 @@ export async function aplicarProcesso(
     const { error } = await admin
       .from("filiacao_coletiva_itens")
       .insert(itensGravar.slice(i, i + 300))
-    if (error) return { erro: `Falha ao gravar os itens: ${error.message}` }
+    if (error) return { erro: `Falha ao gravar os itens: ${mensagemErro(error)}` }
   }
 
   const { error: erroProc } = await admin
@@ -772,7 +773,7 @@ export async function aplicarProcesso(
     })
     .eq("id", coletivaId)
     .eq("emp_proprietaria_id", emp)
-  if (erroProc) return { erro: `Falha ao concluir: ${erroProc.message}` }
+  if (erroProc) return { erro: `Falha ao concluir: ${mensagemErro(erroProc)}` }
   return { resumo }
 }
 
@@ -835,7 +836,7 @@ export async function reverterProcesso(
         .range(de, ate)
     )
   } catch (e) {
-    return { erro: `Falha ao ler os itens do lote: ${(e as Error).message}` }
+    return { erro: `Falha ao ler os itens do lote: ${mensagemErro(e)}` }
   }
 
   let revertidos = 0

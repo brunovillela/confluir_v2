@@ -18,6 +18,7 @@ import {
 } from "@/lib/ponto-emendas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * EMENDAS DE FERIADO (01/12/2026): o período de compensação, os dias de
@@ -74,7 +75,7 @@ export async function listarPeriodosEmendas(): Promise<{ disponivel: boolean; pe
     .order("inicio", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, periodos: [] }
-    throw new Error(`Falha ao ler as emendas: ${error.message}`)
+    throw new Error(`Falha ao ler as emendas: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -130,21 +131,21 @@ export async function salvarPeriodoEmendas(id: string | null, d: DadosPeriodo, u
     const fora = atual.dias.filter((x) => x.data < d.inicio || x.data > d.fim)
     if (fora.length) return { erro: `${fora.length} dia(s) lançado(s) ficariam fora do período: remova-os antes.` }
     const { error } = await admin.from("pessoal_ponto_emendas").update({ ...campos, updated_at: new Date().toISOString() }).eq("id", id).eq("emp_proprietaria_id", emp)
-    return error ? { erro: error.message } : { id }
+    return error ? { erro: mensagemErro(error) } : { id }
   }
   const { data, error } = await admin
     .from("pessoal_ponto_emendas")
     .insert({ ...campos, emp_proprietaria_id: emp, criado_por: usuarioId })
     .select("id")
     .single()
-  if (error || !data) return { erro: error?.message ?? "Não foi possível criar." }
+  if (error || !data) return { erro: mensagemErro(error) }
   return { id: String(data.id) }
 }
 
 export async function excluirPeriodoEmendas(id: string): Promise<{ erro?: string }> {
   const { admin, emp } = await ctx()
   const { error } = await admin.from("pessoal_ponto_emendas").delete().eq("id", id).eq("emp_proprietaria_id", emp)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function adicionarDiasEmenda(
@@ -174,13 +175,13 @@ export async function adicionarDiasEmenda(
       criado_por: usuarioId,
     }))
   const { error } = await admin.from("pessoal_ponto_emendas_dias").insert(linhas)
-  return error ? { erro: error.message } : { n: linhas.length }
+  return error ? { erro: mensagemErro(error) } : { n: linhas.length }
 }
 
 export async function removerDiaEmenda(id: string): Promise<{ erro?: string }> {
   const { admin, emp } = await ctx()
   const { error } = await admin.from("pessoal_ponto_emendas_dias").delete().eq("id", id).eq("emp_proprietaria_id", emp)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /**

@@ -5,6 +5,7 @@ import { MARCA_NAO_RECONHECE, MARCA_NOME_DIVERGENTE, nomesConferem } from "@/lib
 import { createAdminClient } from "@/lib/supabase/admin"
 import { rotuloFonte } from "@/lib/votacao-divergencias-fontes"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * DIVERGÊNCIAS DAS VOTAÇÕES (26/11/2026): a fila do setor de filiação para o
@@ -95,7 +96,7 @@ async function linhasDivergentes(): Promise<Linha[]> {
     .is("cpf_conflito", null)
     .order("conflito_em", { ascending: false })
     .limit(1000)
-  if (error) throw new Error(`Falha ao ler as divergências: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler as divergências: ${mensagemErro(error)}`)
   return ((data ?? []) as Linha[]).filter((l) => ehDivergenciaDeCadastro(l.conflito_motivo, null))
 }
 
@@ -243,7 +244,7 @@ export async function tratarDivergencia(d: {
     }
     if (mudancas.length) {
       const { error } = await admin.from("filiacoes").update(campos).eq("id", ficha.id).eq("emp_proprietaria_id", emp)
-      if (error) return { erro: `Falha ao atualizar a ficha: ${error.message}` }
+      if (error) return { erro: `Falha ao atualizar a ficha: ${mensagemErro(error)}` }
       const agora = new Date().toISOString()
       const { error: erroPront } = await admin.from("filiacao_prontuario").insert({
         filiacao_id: ficha.id,
@@ -276,7 +277,7 @@ export async function tratarDivergencia(d: {
     })
     .eq("id", l.id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Falha ao registrar o tratamento: ${error.message}` }
+  if (error) return { erro: `Falha ao registrar o tratamento: ${mensagemErro(error)}` }
   return {}
 }
 

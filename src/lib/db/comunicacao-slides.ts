@@ -21,6 +21,7 @@ import {
 } from "@/lib/comunicacao-slides-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comunicação › Slides para TV — leitura, imagens e a montagem da tela
@@ -157,7 +158,7 @@ export async function listarConjuntosSlides(): Promise<{
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, conjuntos: [] }
-    throw new Error(`Falha ao listar os conjuntos de slides: ${error.message}`)
+    throw new Error(`Falha ao listar os conjuntos de slides: ${mensagemErro(error)}`)
   }
   const ids = (data ?? []).map((c) => String(c.id))
   const { data: slides } = ids.length
@@ -258,7 +259,7 @@ export async function subirImagemSlide(
       // SQL: supabase/comunicacao-slides-tv.sql (falta o bucket das imagens).
       return { erro: "O envio de imagens dos slides ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao subir a imagem: ${error.message}` }
+    return { erro: `Falha ao subir a imagem: ${mensagemErro(error)}` }
   }
   const { data } = admin.storage.from(BUCKET_SLIDES).getPublicUrl(caminho)
   return { caminho, url: data.publicUrl }
@@ -285,7 +286,7 @@ export async function prepararEnvioVideo(
       // SQL: supabase/comunicacao-slides-tv.sql (falta o bucket dos slides).
       return { erro: "O envio de arquivos dos slides ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Não foi possível preparar o envio: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível preparar o envio: ${mensagemErro(error)}` }
   }
   return { caminho, token: data.token }
 }

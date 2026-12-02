@@ -8,6 +8,7 @@ import { favorecidosDasOrdens } from "@/lib/db/ordens-favorecido"
 import type { OrdemFavorecido } from "@/lib/favorecido"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * FINANCEIRO GERENCIAL (onda 3, I3/I5): o que a direção precisa enxergar
@@ -199,7 +200,7 @@ export async function orcadoRealizado(ano: number): Promise<{
     admin.from("financeiro_orcamentos").select("centro_custo_id, valor_anual").eq("emp_proprietaria_id", emp).eq("ano", ano),
   ])
   const orcamentosDisponiveis = !orc.error
-  if (orc.error && !esquemaAusente(orc.error)) throw new Error(`Falha ao ler os orçamentos: ${orc.error.message}`)
+  if (orc.error && !esquemaAusente(orc.error)) throw new Error(`Falha ao ler os orçamentos: ${mensagemErro(orc.error)}`)
   const centros = (opcoes?.centrosCusto ?? []).map((c) => ({ id: c.id, nome: c.nome }))
   const nomeDe = new Map(centros.map((c) => [c.id, c.nome]))
   const realizadoPor = new Map<string, number>()
@@ -241,7 +242,7 @@ export async function salvarOrcamento(
   const emp = await tenantAtual()
   if (dados.valorAnual <= 0) {
     const { error } = await admin.from("financeiro_orcamentos").delete().eq("emp_proprietaria_id", emp).eq("ano", dados.ano).eq("centro_custo_id", dados.centroCustoId)
-    if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_ORCAMENTOS : error.message }
+    if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_ORCAMENTOS : mensagemErro(error) }
     return {}
   }
   const { error } = await admin.from("financeiro_orcamentos").upsert(
@@ -255,7 +256,7 @@ export async function salvarOrcamento(
     },
     { onConflict: "emp_proprietaria_id,ano,centro_custo_id" }
   )
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_ORCAMENTOS : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_ORCAMENTOS : mensagemErro(error) }
   return {}
 }
 

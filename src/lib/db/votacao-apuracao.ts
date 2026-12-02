@@ -13,6 +13,7 @@ import {
   type LacreLinha,
 } from "./votacao-mesarios"
 import { perguntasDaAssembleia, type PerguntaVoto } from "./votacao-portal"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 // Apurador: papel próprio (nome/CPF/e-mail), ambiente /apurador. O admin atribui
 // urnas (voto_urnas.apurador_id). O apurador abre a urna, atesta a integridade
@@ -66,7 +67,7 @@ export async function criarApurador(
     email: dados.email.toLowerCase(),
     ativo: true,
   })
-  if (error) return { erro: `Não foi possível cadastrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cadastrar: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -86,7 +87,7 @@ export async function atualizarApurador(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -99,7 +100,7 @@ export async function removerApurador(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -114,7 +115,7 @@ export async function atribuirUrnaApurador(
     .update({ apurador_id: apuradorId, updated_at: new Date().toISOString() })
     .eq("id", urnaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível atribuir: ${error.message}` }
+  if (error) return { erro: `Não foi possível atribuir: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -420,7 +421,7 @@ export async function iniciarApuracaoUrna(
       })
       .eq("id", existente.id)
       .eq("emp_proprietaria_id", emp)
-    if (error) return { erro: `Não foi possível iniciar: ${error.message}` }
+    if (error) return { erro: `Não foi possível iniciar: ${mensagemErro(error)}` }
     return { ok: true }
   }
   const { error } = await admin.from("voto_apuracao_urna").insert({
@@ -431,7 +432,7 @@ export async function iniciarApuracaoUrna(
     lacres_observacao: dados.lacresObservacao,
     status: "em_andamento",
   })
-  if (error) return { erro: `Não foi possível iniciar: ${error.message}` }
+  if (error) return { erro: `Não foi possível iniciar: ${mensagemErro(error)}` }
   return { ok: true }
 }
 
@@ -473,10 +474,10 @@ export async function salvarContagemUrna(
     .delete()
     .eq("emp_proprietaria_id", emp)
     .eq("apuracao_urna_id", sessao.id)
-  if (erroApagar) return { erro: `Não foi possível salvar: ${erroApagar.message}` }
+  if (erroApagar) return { erro: `Não foi possível salvar: ${mensagemErro(erroApagar)}` }
   if (linhas.length) {
     const { error } = await admin.from("voto_apuracao_contagem").insert(linhas)
-    if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return { ok: true }
 }
@@ -496,7 +497,7 @@ export async function concluirApuracaoUrna(
     .eq("urna_id", urnaId)
     .eq("status", "em_andamento")
     .select("id")
-  if (error) return { erro: `Não foi possível concluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível concluir: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "A apuração desta urna não está em andamento." }
   return { ok: true }
 }

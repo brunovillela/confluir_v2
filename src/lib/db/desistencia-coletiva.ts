@@ -15,6 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
 import { capitalizarNome } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Desistência da FILIAÇÃO COLETIVA — a regra num lugar só (A4/A26).
@@ -302,7 +303,7 @@ export async function enviarAvisosDeDesistencia(
     .is("aviso_desistencia_em", null)
     .is("desistencia_em", null)
     .not("filiacao_id", "is", null)
-  if (error) return { ...r, erro: error.message }
+  if (error) return { ...r, erro: mensagemErro(error) }
   const ids = [...new Set((itens ?? []).map((i) => String(i.filiacao_id)))]
   if (ids.length === 0) return r
 

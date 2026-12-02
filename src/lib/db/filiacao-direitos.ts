@@ -13,6 +13,7 @@ import {
 import { lerEmLotes } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Carência de direitos e inadimplência.
@@ -75,7 +76,7 @@ export async function salvarCarencia(
     },
     { onConflict: "emp_proprietaria_id,beneficio" }
   )
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Tipos de remessa que a entidade realmente usa — não uma lista fixa. */
@@ -144,7 +145,7 @@ export async function salvarRegraInadimplencia(
       },
       { onConflict: "emp_proprietaria_id,tipo" }
     )
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Efeito suspensivo ────────────────────────────────────────────────────────
@@ -276,7 +277,7 @@ export async function concederSuspensao(dados: {
     vigencia_ate: dados.vigenciaAte,
     concedida_por: dados.usuarioId,
   })
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function revogarSuspensao(
@@ -292,7 +293,7 @@ export async function revogarSuspensao(
     })
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("id", id)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── A pergunta que as telas fazem ────────────────────────────────────────────

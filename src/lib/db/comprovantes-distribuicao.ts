@@ -18,6 +18,7 @@ import { registrarPagamentoDaOrdem } from "@/lib/db/ordens-pagamento"
 import { gerarJsonIA, gerarJsonIADeImagem, gerarJsonIADePdf, type EsquemaJsonIA } from "@/lib/ia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * DISTRIBUIÇÃO DE COMPROVANTES (07/11/2026). O usuário envia um ou vários
@@ -195,7 +196,7 @@ export async function lerArquivoDeComprovantes(arquivo: File): Promise<ArquivoLi
   const caminho = `pendentes/${emp}/${randomUUID()}.pdf`
   const admin = await createAdminClient()
   const { error } = await admin.storage.from(BUCKET).upload(caminho, pdf, { contentType: "application/pdf" })
-  if (error) return { erro: `${arquivo.name}: falha ao guardar o arquivo (${error.message}).` }
+  if (error) return { erro: `${arquivo.name}: falha ao guardar o arquivo (${mensagemErro(error)}).` }
   void limparPendentesAntigos(emp).catch(() => undefined)
 
   const avisos = Array.isArray(resultado.dados.avisos) ? resultado.dados.avisos.map(str).filter(Boolean) : []
@@ -393,7 +394,7 @@ export async function vincularComprovante(
   if (situacao === "Paga") {
     const caminho = `ordens/${v.ordemId}/${Date.now()}.pdf`
     const { error: erroUp } = await admin.storage.from(BUCKET).upload(caminho, bytes, { contentType: "application/pdf" })
-    if (erroUp) return { erro: `falha ao subir o comprovante: ${erroUp.message}` }
+    if (erroUp) return { erro: `falha ao subir o comprovante: ${mensagemErro(erroUp)}` }
     // Só grava se continua sem comprovante (dois cliques ao mesmo tempo).
     const { data: atualizada, error } = await admin
       .from("ordens_pagamento")
@@ -403,7 +404,7 @@ export async function vincularComprovante(
       .select("id")
     if (error || !atualizada?.length) {
       await admin.storage.from(BUCKET).remove([caminho])
-      return { erro: error ? error.message : "a ordem já tem comprovante." }
+      return { erro: error ? mensagemErro(error) : "a ordem já tem comprovante." }
     }
     await registrarEvento(v.ordemId, "comprovante_anexado", usuarioId, `Comprovante distribuído do arquivo ${v.nomeArquivo}${paginasTexto}.`, {
       arquivo: v.nomeArquivo,
@@ -516,7 +517,7 @@ export async function anexarComprovanteDireto(
   }
   const caminho = `ordens/${ordemId}/${Date.now()}.pdf`
   const { error: erroUp } = await admin.storage.from(BUCKET).upload(caminho, pdf, { contentType: "application/pdf" })
-  if (erroUp) return { erro: `Falha ao subir o comprovante: ${erroUp.message}` }
+  if (erroUp) return { erro: `Falha ao subir o comprovante: ${mensagemErro(erroUp)}` }
   const { data: atualizada, error } = await admin
     .from("ordens_pagamento")
     .update({ arquivo_pagamento: caminho })
@@ -525,7 +526,7 @@ export async function anexarComprovanteDireto(
     .select("id")
   if (error || !atualizada?.length) {
     await admin.storage.from(BUCKET).remove([caminho])
-    return { erro: error ? error.message : "A ordem já tem comprovante." }
+    return { erro: error ? mensagemErro(error) : "A ordem já tem comprovante." }
   }
   await registrarEvento(ordemId, "comprovante_anexado", usuarioId, `Comprovante anexado pela lista da distribuição (${arquivo.name}).`, {
     arquivo: arquivo.name,

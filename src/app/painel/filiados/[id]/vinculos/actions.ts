@@ -22,6 +22,7 @@ import { invalidarCacheChurn } from "@/lib/db/churn"
 import { CONDICOES_NA_FONTE, REGIMES_TRABALHO } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { mensagemErro as traduzirErro } from "@/lib/erro-amigavel"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATA = /^\d{4}-\d{2}-\d{2}$/
@@ -139,7 +140,7 @@ function mensagemErro(acao: string, error: { code?: string; message: string }): 
     // Falta aplicar supabase/vinculos-condicao-fonte-regime.sql.
     return avisoIndisponivel("A condição na fonte")
   }
-  return `Não foi possível ${acao}: ${error.message}`
+  return `Não foi possível ${acao}: ${traduzirErro(error)}`
 }
 
 function validar(dados: ReturnType<typeof lerCampos>): string | null {

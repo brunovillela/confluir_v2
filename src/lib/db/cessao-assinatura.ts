@@ -27,6 +27,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Assinatura do termo de cessão — DOIS assinantes, em ordem.
@@ -181,7 +182,7 @@ export async function enviarTermoParaAssinatura(
         erro: "A assinatura eletrônica ainda não está ativada nesta instalação. Avise o suporte do Confluir.",
       }
     }
-    return { erro: `Não foi possível enviar: ${error.message}` }
+    return { erro: `Não foi possível enviar: ${mensagemErro(error)}` }
   }
 
   await admin
@@ -511,7 +512,7 @@ export async function cancelarAssinaturaCessao(
     .eq("documento_tipo", "cessao")
     .eq("documento_id", solicitacaoId)
     .eq("situacao", "pendente")
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   await registrarEvento(solicitacaoId, "termo_cancelado", "Assinatura cancelada", usuarioId)
   return {}
 }

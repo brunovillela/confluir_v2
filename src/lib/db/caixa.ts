@@ -4,6 +4,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { lerEmLotes } from "@/lib/db/comum"
 import { favorecidosDasOrdens } from "@/lib/db/ordens-favorecido"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Caixa — contas de dinheiro em espécie de pessoas autorizadas.
@@ -231,7 +232,7 @@ export async function listarContasCaixa(): Promise<{
     if (tabelaAusente(contasRes.error)) {
       return { disponivel: false, contas: [] }
     }
-    throw new Error(`Falha ao listar contas: ${contasRes.error.message}`)
+    throw new Error(`Falha ao listar contas: ${mensagemErro(contasRes.error)}`)
   }
   const brutas = contasRes.data ?? []
   if (brutas.length === 0) return { disponivel: true, contas: [] }
@@ -303,7 +304,7 @@ export async function detalheContaCaixa(
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
   if (error && !tabelaAusente(error)) {
-    throw new Error(`Falha ao carregar a conta: ${error.message}`)
+    throw new Error(`Falha ao carregar a conta: ${mensagemErro(error)}`)
   }
   if (!conta) return null
 
@@ -444,7 +445,7 @@ export async function contaDoUsuario(
     .maybeSingle()
   if (error) {
     if (tabelaAusente(error)) return { disponivel: false, detalhe: null }
-    throw new Error(`Falha ao localizar a conta: ${error.message}`)
+    throw new Error(`Falha ao localizar a conta: ${mensagemErro(error)}`)
   }
   if (!data) return { disponivel: true, detalhe: null }
   return { disponivel: true, detalhe: await detalheContaCaixa(data.id) }
@@ -466,7 +467,7 @@ export async function listarOcorrencias(): Promise<{
     .limit(200)
   if (error) {
     if (tabelaAusente(error)) return { disponivel: false, ocorrencias: [] }
-    throw new Error(`Falha ao listar ocorrências: ${error.message}`)
+    throw new Error(`Falha ao listar ocorrências: ${mensagemErro(error)}`)
   }
   const brutas = data ?? []
   if (brutas.length === 0) return { disponivel: true, ocorrencias: [] }

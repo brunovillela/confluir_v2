@@ -24,6 +24,7 @@ import {
 } from "@/lib/repasse"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Controle de envio das relações de desconto (08/11/2026). O dado das
@@ -79,7 +80,7 @@ export async function regrasRepasse(): Promise<RegrasRepasse> {
   const vazio: RegrasRepasse = { disponivel: false, desde: null, remessaAutomatica: false, geral: {}, porEmpresa: new Map() }
   if (error) {
     if (esquemaAusente(error)) return vazio
-    throw new Error(`Falha ao ler as regras do controle de envio: ${error.message}`)
+    throw new Error(`Falha ao ler as regras do controle de envio: ${mensagemErro(error)}`)
   }
   const geral: RegrasRepasse["geral"] = {}
   const porEmpresa: RegrasRepasse["porEmpresa"] = new Map()
@@ -109,11 +110,11 @@ export async function salvarRegraRepasse(
   let q = admin.from("filiacao_repasse_regras").select("id").eq("emp_proprietaria_id", emp).eq("tipo", tipo)
   q = empresaId ? q.eq("empresa_id", empresaId) : q.is("empresa_id", null)
   const { data: atual, error: erroLer } = await q.maybeSingle()
-  if (erroLer) return { erro: esquemaAusente(erroLer) ? AVISO_SQL_REPASSE : erroLer.message }
+  if (erroLer) return { erro: esquemaAusente(erroLer) ? AVISO_SQL_REPASSE : mensagemErro(erroLer) }
   if (!regra) {
     if (atual) {
       const { error } = await admin.from("filiacao_repasse_regras").delete().eq("id", atual.id)
-      if (error) return { erro: `Não foi possível remover a regra: ${error.message}` }
+      if (error) return { erro: `Não foi possível remover a regra: ${mensagemErro(error)}` }
     }
     return {}
   }
@@ -131,7 +132,7 @@ export async function salvarRegraRepasse(
     : await admin
         .from("filiacao_repasse_regras")
         .insert({ ...linha, empresa_id: empresaId, tipo, emp_proprietaria_id: emp })
-  if (error) return { erro: `Não foi possível salvar a regra: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar a regra: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -143,7 +144,7 @@ export async function salvarInicioControle(desde: number | null): Promise<{ erro
     .from("empresa")
     .update({ filiacao_repasse_desde: desde, updated_at: new Date().toISOString() })
     .eq("id", emp)
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REPASSE : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REPASSE : mensagemErro(error) }
   return {}
 }
 
@@ -459,7 +460,7 @@ export async function eventosDaEmpresa(empresaId: string, limite = 200): Promise
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler a trilha: ${error.message}`)
+    throw new Error(`Falha ao ler a trilha: ${mensagemErro(error)}`)
   }
   return ((data ?? []) as EventoBruto[]).map((e) => ({
     id: e.id,
@@ -502,7 +503,7 @@ export async function registrarEventoRepasse(dados: {
     usuario_id: dados.usuarioId,
     usuario_nome: dados.usuarioNome,
   })
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REPASSE : `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REPASSE : `Não foi possível registrar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -515,7 +516,7 @@ export async function excluirEventoRepasse(id: string, empresaId: string): Promi
     .eq("id", id)
     .eq("empresa_id", empresaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível desfazer: ${error.message}` }
+  if (error) return { erro: `Não foi possível desfazer: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -541,7 +542,7 @@ export async function contatosDaFolha(empresaId: string): Promise<ContatoFolha[]
     .order("nome")
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os contatos da folha: ${error.message}`)
+    throw new Error(`Falha ao ler os contatos da folha: ${mensagemErro(error)}`)
   }
   return (data ?? []) as ContatoFolha[]
 }
@@ -572,7 +573,7 @@ export async function salvarContatoFolha(
   const { error } = contatoId
     ? await admin.from("empresa_contatos").update(linha).eq("id", contatoId).eq("empresa_id", empresaId)
     : await admin.from("empresa_contatos").insert({ ...linha, empresa_id: empresaId, emp_proprietaria_id: emp })
-  if (error) return { erro: `Não foi possível salvar o contato: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar o contato: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -590,7 +591,7 @@ export async function removerContatoFolha(empresaId: string, contatoId: string):
   const { error } = usadoEmOutroLugar
     ? await admin.from("empresa_contatos").update({ contato_folha: false }).eq("id", contatoId).eq("empresa_id", empresaId)
     : await admin.from("empresa_contatos").delete().eq("id", contatoId).eq("empresa_id", empresaId)
-  if (error) return { erro: `Não foi possível remover: ${error.message}` }
+  if (error) return { erro: `Não foi possível remover: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -696,7 +697,7 @@ export async function periodosSemValores(empresaId?: string): Promise<Map<string
   const mapa = new Map<string, PeriodoSemValores[]>()
   if (error) {
     if (esquemaAusente(error)) return mapa
-    throw new Error(`Falha ao ler os períodos sem valores: ${error.message}`)
+    throw new Error(`Falha ao ler os períodos sem valores: ${mensagemErro(error)}`)
   }
   for (const l of (data ?? []) as LinhaPeriodo[]) {
     const p: PeriodoSemValores = {
@@ -740,7 +741,7 @@ export async function registrarSemValores(dados: {
     registrado_por_id: dados.usuarioId,
     registrado_por: dados.usuarioNome,
   })
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REPASSE : `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REPASSE : `Não foi possível registrar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -766,7 +767,7 @@ export async function encerrarSemValores(dados: {
           .from("filiacao_repasse_sem_valores")
           .update({ ate: somarMeses(dados.retomada, -1), encerrado_em: new Date().toISOString(), encerrado_por: dados.usuarioNome })
           .eq("id", aberto.id)
-  if (error) return { erro: `Não foi possível encerrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível encerrar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -831,7 +832,7 @@ export async function salvarRemessaAutomatica(ligada: boolean): Promise<{ erro?:
     .from("empresa")
     .update({ filiacao_remessa_automatica: ligada, updated_at: new Date().toISOString() })
     .eq("id", emp)
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REPASSE : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REPASSE : mensagemErro(error) }
   ultimaGarantia.delete(emp)
   return {}
 }

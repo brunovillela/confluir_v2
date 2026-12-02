@@ -4,6 +4,7 @@ import { texto } from "@/lib/db/comum"
 import { CARTA_PADRAO, conferirModeloCarta, MAX_CARTA_MODELO, normalizarModeloCarta } from "@/lib/oposicao-carta"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * O MODELO DA CARTA DE OPOSIÇÃO no banco (14/11/2026): o padrão da entidade
@@ -102,7 +103,7 @@ export async function salvarModeloCarta(
   const { error } = campanhaId
     ? await admin.from("oposicao_campanha").update(campos).eq("id", campanhaId).eq("emp_proprietaria_id", emp)
     : await admin.from("oposicao_regras").upsert({ emp_proprietaria_id: emp, ...campos }, { onConflict: "emp_proprietaria_id" })
-  if (error) return { erro: `Falha ao salvar o texto da carta: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar o texto da carta: ${mensagemErro(error)}` }
 
   const { error: erroTrilha } = await admin.from("oposicao_eventos").insert({
     opositor_id: null,

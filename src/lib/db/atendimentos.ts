@@ -15,6 +15,7 @@ import {
   type PerfilClinico,
 } from "@/lib/saude-sigilo"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Saúde — atendimentos, assistidos e profissionais.
@@ -316,7 +317,7 @@ export async function criarAtendimento(
     .select("id")
     .single()
 
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
 
   const id = (data as { id: string }).id
   await registrarNoProntuario(id, dados.assistido_id, dados.data_atendimento)
@@ -343,7 +344,7 @@ export async function atualizarAtendimento(
     .eq("emp_proprietaria_id", await tenantAtual())
     .select("id")
 
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   if ((alteradas ?? []).length === 0) return { erro: "Atendimento não encontrado." }
 
   await registrarNoProntuario(id, dados.assistido_id, dados.data_atendimento)
@@ -429,7 +430,7 @@ export async function gravarRelatorio(
       .from("saude_atendimentos_relatorio")
       .delete()
       .eq("atendimento_id", atendimentoId)
-    if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+    if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
     await registrarAcesso(atendimentoId, perfil.usuarioId, "gravacao", motivo)
     return {}
   }
@@ -444,7 +445,7 @@ export async function gravarRelatorio(
     },
     { onConflict: "atendimento_id" }
   )
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
 
   await registrarAcesso(atendimentoId, perfil.usuarioId, "gravacao", motivo)
   return {}
@@ -750,7 +751,7 @@ export async function salvarAgendamento(
         .from("saude_agenda_atendimentos")
         .insert({ ...registro, emp_proprietaria_id: await tenantAtual() })
 
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -763,7 +764,7 @@ export async function excluirAgendamento(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -1047,7 +1048,7 @@ export async function salvarAssistido(
       .update(registro)
       .eq("id", id)
       .eq("emp_proprietaria_id", await tenantAtual())
-    if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+    if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
     return { id }
   }
 
@@ -1056,7 +1057,7 @@ export async function salvarAssistido(
     .insert({ ...registro, emp_proprietaria_id: await tenantAtual() })
     .select("id")
     .single()
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return { id: (data as { id: string }).id }
 }
 
@@ -1168,7 +1169,7 @@ export async function salvarTipoAtendimento(
         emp_proprietaria_id: await tenantAtual(),
       })
 
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -1201,7 +1202,7 @@ export async function excluirTipoAtendimento(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -1332,7 +1333,7 @@ export async function salvarProfissional(
         .from("saude_profissionais")
         .insert({ ...registro, emp_proprietaria_id: await tenantAtual() })
 
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 

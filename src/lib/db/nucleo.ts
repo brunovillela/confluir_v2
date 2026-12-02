@@ -26,6 +26,7 @@ import {
   type SituacaoTarefa,
 } from "@/lib/nucleo-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Núcleo de ferramentas — Demandas · Tarefas · Anomalias. Os três ficam num
@@ -179,7 +180,7 @@ export async function listarDemandas(filtro: {
         .range(de, ate)
     })
   } catch (error) {
-    throw new Error(`Falha ao listar demandas: ${(error as Error).message}`)
+    throw new Error(`Falha ao listar demandas: ${mensagemErro(error)}`)
   }
 
   const idsResponsaveis = linhas.map((d) => d.membro_responsavel_id as string).filter(Boolean)
@@ -370,7 +371,7 @@ export async function garantirDemandaDoProjeto(
   // Outra aba criou no mesmo instante (índice único): usa a dela.
   const criada = await demandaDoProjeto(projetoId)
   if (criada) return { id: criada.id }
-  return { erro: `Falha ao criar a demanda do projeto: ${error.message}` }
+  return { erro: `Falha ao criar a demanda do projeto: ${mensagemErro(error)}` }
 }
 
 export type DadosDemanda = {
@@ -405,7 +406,7 @@ export async function criarDemanda(
     .select("id")
     .single()
   if (semCriador.error) {
-    return { erro: `Falha ao criar demanda: ${semCriador.error.message}` }
+    return { erro: `Falha ao criar demanda: ${mensagemErro(semCriador.error)}` }
   }
   return { id: semCriador.data.id as string }
 }
@@ -470,7 +471,7 @@ export async function excluirDemanda(id: string): Promise<{ erro?: string }> {
     .eq("emp_proprietaria_id", emp)
     .eq("demanda_id", id)
   if (erroTarefas) {
-    return { erro: `Falha ao desvincular as tarefas: ${erroTarefas.message}` }
+    return { erro: `Falha ao desvincular as tarefas: ${mensagemErro(erroTarefas)}` }
   }
 
   // Tarefas ligadas ao checklist mas sem `demanda_id` preenchido também travam.
@@ -489,7 +490,7 @@ export async function excluirDemanda(id: string): Promise<{ erro?: string }> {
     .eq("emp_proprietaria_id", emp)
     .eq("demanda_id", id)
   if (erroCheck) {
-    return { erro: `Falha ao apagar os checklists: ${erroCheck.message}` }
+    return { erro: `Falha ao apagar os checklists: ${mensagemErro(erroCheck)}` }
   }
 
   await admin
@@ -504,7 +505,7 @@ export async function excluirDemanda(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("emp_proprietaria_id", emp)
     .eq("id", id)
-  if (error) return { erro: `Falha ao excluir a demanda: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a demanda: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -518,7 +519,7 @@ export async function atualizarDemanda(
     .update({ ...dados, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar demanda: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar demanda: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -532,7 +533,7 @@ export async function definirSituacaoDemanda(
     .update({ situacao, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao atualizar situação: ${error.message}` }
+  if (error) return { erro: `Falha ao atualizar situação: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -675,7 +676,7 @@ export async function listarTarefas(
     .limit(500)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, aviso: AVISO_SQL, tarefas: [] }
-    throw new Error(`Falha ao listar tarefas: ${error.message}`)
+    throw new Error(`Falha ao listar tarefas: ${mensagemErro(error)}`)
   }
 
   const linhas = data ?? []
@@ -817,7 +818,7 @@ export async function criarTarefa(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Falha ao criar tarefa: ${error.message}` }
+    return { erro: `Falha ao criar tarefa: ${mensagemErro(error)}` }
   }
   return { id: data.id as string }
 }
@@ -839,7 +840,7 @@ export async function atualizarTarefa(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar tarefa: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar tarefa: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -889,7 +890,7 @@ export async function vincularTarefa(
     .is("projeto_id", null)
     .is("anomalia_id", null)
     .select("id")
-  if (error) return { erro: `Falha ao vincular a tarefa: ${error.message}` }
+  if (error) return { erro: `Falha ao vincular a tarefa: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Esta tarefa já tem vínculo. Desvincule-a de onde está antes." }
   return {}
 }
@@ -922,7 +923,7 @@ export async function desvincularTarefa(
     .eq("emp_proprietaria_id", await tenantAtual())
     .or(filtro)
     .select("id")
-  if (error) return { erro: `Falha ao desvincular a tarefa: ${error.message}` }
+  if (error) return { erro: `Falha ao desvincular a tarefa: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "A tarefa não pertence a esta demanda ou projeto." }
   return {}
 }
@@ -958,7 +959,7 @@ export async function concluirTarefasPendentes(
     .not("concluido", "is", true)
     .or(filtro)
     .select("id")
-  if (error) return { concluidas: 0, erro: `Falha ao concluir as tarefas: ${error.message}` }
+  if (error) return { concluidas: 0, erro: `Falha ao concluir as tarefas: ${mensagemErro(error)}` }
   return { concluidas: data?.length ?? 0 }
 }
 
@@ -993,7 +994,7 @@ export async function editarTarefa(
     .update({ ...dados, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Falha ao salvar a tarefa: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar a tarefa: ${mensagemErro(error)}` }
   return { responsavelAnterior: texto(antes.demandado_id) }
 }
 
@@ -1006,7 +1007,7 @@ export async function excluirTarefa(id: string): Promise<{ erro?: string }> {
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .select("id")
-  if (error) return { erro: `Falha ao excluir a tarefa: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a tarefa: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Tarefa não encontrada." }
   return {}
 }
@@ -1077,7 +1078,7 @@ export async function definirConclusaoTarefa(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao atualizar tarefa: ${error.message}` }
+  if (error) return { erro: `Falha ao atualizar tarefa: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1096,7 +1097,7 @@ export async function gerarProximaRecorrencia(id: string): Promise<{ erro?: stri
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
-  if (error) return { erro: `Falha ao ler a tarefa: ${error.message}` }
+  if (error) return { erro: `Falha ao ler a tarefa: ${mensagemErro(error)}` }
   const prazo = texto(t?.data_prazo_entrega)
   if (!t || t.concluido !== true || !ehRecorrenciaTarefa(t.recorrencia) || !prazo || t.recorrencia_proxima_id) return {}
   const proximo = proximoPrazoRecorrente(prazo, t.recorrencia)
@@ -1119,7 +1120,7 @@ export async function gerarProximaRecorrencia(id: string): Promise<{ erro?: stri
     })
     .select("id")
     .single()
-  if (erroNova) return { erro: `A tarefa foi concluída, mas a próxima não foi criada: ${erroNova.message}` }
+  if (erroNova) return { erro: `A tarefa foi concluída, mas a próxima não foi criada: ${mensagemErro(erroNova)}` }
   await copiarExtrasDaTarefa(id, String(nova.id))
   await admin
     .from("demandas_check_tarefas")
@@ -1137,7 +1138,7 @@ export async function definirAndamentoTarefa(id: string, emAndamento: boolean): 
     .update({ iniciada_em: emAndamento ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao mover a tarefa: ${error.message}` }
+  if (error) return { erro: `Falha ao mover a tarefa: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1157,19 +1158,19 @@ export async function definirDependencias(tarefaId: string, dependeDe: string[])
       .select("tarefa_id, depende_de_id")
       .eq("emp_proprietaria_id", emp)
       .limit(10000)
-    if (error) return { erro: `Falha ao ler as dependências: ${error.message}` }
+    if (error) return { erro: `Falha ao ler as dependências: ${mensagemErro(error)}` }
     const existentes = (todas ?? []).map((d) => ({ tarefa: String(d.tarefa_id), dependeDe: String(d.depende_de_id) }))
     if (criaCiclo(existentes, tarefaId, novas)) {
       return { erro: "Essa dependência fecha um ciclo: uma das tarefas escolhidas já depende, direta ou indiretamente, desta." }
     }
   }
   const { error: erroApagar } = await admin.from("demandas_tarefa_dependencias").delete().eq("tarefa_id", tarefaId).eq("emp_proprietaria_id", emp)
-  if (erroApagar) return { erro: `Falha ao salvar as dependências: ${erroApagar.message}` }
+  if (erroApagar) return { erro: `Falha ao salvar as dependências: ${mensagemErro(erroApagar)}` }
   if (novas.length) {
     const { error } = await admin
       .from("demandas_tarefa_dependencias")
       .insert(novas.map((d) => ({ emp_proprietaria_id: emp, tarefa_id: tarefaId, depende_de_id: d })))
-    if (error) return { erro: `Falha ao salvar as dependências: ${error.message}` }
+    if (error) return { erro: `Falha ao salvar as dependências: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -1249,7 +1250,7 @@ export async function listarAnomalias(filtro: {
         .range(de, ate)
     })
   } catch (error) {
-    throw new Error(`Falha ao listar anomalias: ${(error as Error).message}`)
+    throw new Error(`Falha ao listar anomalias: ${mensagemErro(error)}`)
   }
 
   const idsResponsaveis = linhas.map((a) => a.responsavel_id as string).filter(Boolean)
@@ -1380,7 +1381,7 @@ export async function criarAnomalia(
     .insert({ ...dados, emp_proprietaria_id: await tenantAtual() })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao criar anomalia: ${error.message}` }
+  if (error) return { erro: `Falha ao criar anomalia: ${mensagemErro(error)}` }
   return { id: data.id as string }
 }
 
@@ -1394,6 +1395,6 @@ export async function atualizarAnomalia(
     .update({ ...dados, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar anomalia: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar anomalia: ${mensagemErro(error)}` }
   return {}
 }

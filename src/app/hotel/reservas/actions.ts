@@ -14,6 +14,7 @@ import {
   vincularCupomAReserva,
 } from "@/lib/db/hospedagem"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ações da interface do hotel: a sessão define o hotel e TODA operação é
@@ -143,14 +144,14 @@ export async function subirRelatorioHotel(
   const { error: erroUpload } = await admin.storage
     .from("hospedagem")
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (erroUpload) return { erro: `Falha ao subir o arquivo: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha ao subir o arquivo: ${mensagemErro(erroUpload)}` }
 
   const { error, count } = await admin
     .from("hospedagem_servico")
     .update({ relatorio: caminho }, { count: "exact" })
     .eq("id", servicoId)
     .eq("hotel_id", hotel.id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Reserva não encontrada." }
 
   revalidarHotel(servicoId)

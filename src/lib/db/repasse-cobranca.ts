@@ -19,6 +19,7 @@ import { faltaACobrar, rotuloCompetencia, type TipoContribuicao } from "@/lib/re
 import { createAdminClient } from "@/lib/supabase/admin"
 import { origemAtual } from "@/lib/tenant-url"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cobrança em lote e contatos da folha (15/11/2026). Um e-mail por empresa,
@@ -291,6 +292,6 @@ export async function usarComoContatoDaFolha(empresaId: string, contatoId: strin
           observacao: c.observacao,
           contato_folha: true,
         })
-  if (error) return { erro: `Não foi possível marcar o contato: ${error.message}` }
+  if (error) return { erro: `Não foi possível marcar o contato: ${mensagemErro(error)}` }
   return {}
 }

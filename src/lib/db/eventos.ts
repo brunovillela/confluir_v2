@@ -4,6 +4,7 @@ import { esquemaAusente, lerEmLotes, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { type ConfigEventos, type ModoFoto } from "@/lib/eventos-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Módulo Eventos — inscrição e confirmação de presença.
@@ -152,7 +153,7 @@ export async function obterConfig(): Promise<{
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, config: CONFIG_PADRAO }
-    throw new Error(`Falha ao ler a configuração: ${error.message}`)
+    throw new Error(`Falha ao ler a configuração: ${mensagemErro(error)}`)
   }
   if (!data) return { ativo: true, config: CONFIG_PADRAO }
   return {
@@ -253,7 +254,7 @@ export async function listarEventos(filtro: {
   })
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, eventos: [] }
-    throw new Error(`Falha ao listar eventos: ${error.message}`)
+    throw new Error(`Falha ao listar eventos: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   const nomes = await nomesDosUsuarios(
@@ -510,7 +511,7 @@ export async function marcarInscricoesEncerradas(
     )
     .eq("emp_proprietaria_id", emp)
     .eq("id", eventoId)
-  if (error) return { erro: `Falha ao ${encerrar ? "fechar" : "reabrir"} as inscrições: ${error.message}` }
+  if (error) return { erro: `Falha ao ${encerrar ? "fechar" : "reabrir"} as inscrições: ${mensagemErro(error)}` }
   // Histórico (26/11/2026): o evento só guarda o último fechamento; a trilha
   // guarda o vaivém. Falha aqui não desfaz o fechamento — só fica registrada.
   const { error: erroHistorico } = await admin.from("eventos_inscricoes_fechamentos").insert({
@@ -546,7 +547,7 @@ export async function listarFechamentosInscricoes(eventoId: string): Promise<Fec
     .limit(200)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler o histórico de fechamentos: ${error.message}`)
+    throw new Error(`Falha ao ler o histórico de fechamentos: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
   const nomes = await nomesDosUsuarios(linhas.map((l) => l.usuario_id as string | null).filter((id): id is string => !!id))
@@ -636,7 +637,7 @@ export async function listarInscricoes(filtro: {
     )
   } catch (error) {
     if (esquemaAusente(error as { code?: string })) return []
-    throw new Error(`Falha ao listar inscrições: ${(error as Error).message}`)
+    throw new Error(`Falha ao listar inscrições: ${mensagemErro(error)}`)
   }
 
   // Presenças e nome do titular numa consulta cada, não uma por linha.

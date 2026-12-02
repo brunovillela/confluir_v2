@@ -11,6 +11,7 @@ import {
 } from "@/lib/rpa-calculo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Aquisição › Contratos › RPA (Recibo de Pagamento a Autônomo) — leitura.
@@ -168,7 +169,7 @@ export async function listarRpas(
   const { data, error } = await consulta.order("numero", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, linhas: [] }
-    throw new Error(`Falha ao listar RPAs: ${error.message}`)
+    throw new Error(`Falha ao listar RPAs: ${mensagemErro(error)}`)
   }
   const vinculos = await vinculosDosRpas(data ?? [])
   const fornecedorIds = [
@@ -369,7 +370,7 @@ async function lerContratos(filtroId?: string): Promise<ContratoDoRpa[]> {
     .eq("emp_proprietaria_id", await tenantAtual())
   if (filtroId) consulta = consulta.eq("id", filtroId)
   const { data, error } = await consulta
-  if (error) throw new Error(`Falha ao ler contratos: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler contratos: ${mensagemErro(error)}`)
   const linhas = (data ?? []).filter(
     (c) => c.deletado !== true && c.apoio_institucional !== true
   )
@@ -477,7 +478,7 @@ async function lerComprasDoRpa(filtro: { fornecimentoId?: string }): Promise<Com
       : consulta.is("ordem_pagamento_id", null)
   }
   const { data: fs, error } = await consulta
-  if (error) throw new Error(`Falha ao ler fornecimentos: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler fornecimentos: ${mensagemErro(error)}`)
   // A ordem que já existe só aceita RPA se ainda espera o documento e
   // nenhum recibo foi emitido para ela.
   const ordemIds = [...new Set((fs ?? []).map((f) => texto(f.ordem_pagamento_id)).filter((v): v is string => !!v))]

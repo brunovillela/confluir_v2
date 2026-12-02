@@ -22,6 +22,7 @@ import { destinoDoZerado, type MotivoAcerto } from "@/lib/ponto-acertos"
 import { tenantAtual } from "@/lib/tenant"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { hojeSP } from "@/lib/db/comum"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * MOVIMENTO DA FOLHA PARA A CONTABILIDADE (16/10/2026).
@@ -146,7 +147,7 @@ export async function marcoInicial(): Promise<MarcoInicial | null> {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao ler o marco do movimento: ${error.message}`)
+    throw new Error(`Falha ao ler o marco do movimento: ${mensagemErro(error)}`)
   }
   const momento = texto(data?.marco_inicial)
   return momento ? { momento, observacao: texto(data?.marco_observacao) } : null
@@ -178,7 +179,7 @@ async function competenciasEnviadas(
   ])
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, linhas: [], desconsideradas: [] }
-    throw new Error(`Falha ao ler as competências: ${error.message}`)
+    throw new Error(`Falha ao ler as competências: ${mensagemErro(error)}`)
   }
   const todas = (data ?? []) as LinhaCompetencia[]
   const antes = (l: LinhaCompetencia) => Boolean(m && new Date(String(l.enviada_em)) <= new Date(m.momento))
@@ -1134,7 +1135,7 @@ export async function enviarCompetencia(
   })
   if (error) {
     if (error.code === "23505") return { erro: "Esta competência já foi enviada por outra pessoa." }
-    return { erro: `Não foi possível enviar: ${error.message}` }
+    return { erro: `Não foi possível enviar: ${mensagemErro(error)}` }
   }
   return {
     total: linhas.length,
@@ -1153,7 +1154,7 @@ export async function receberCompetencia(competencia: string, usuarioId: string)
     .eq("competencia", competencia)
     .is("recebida_em", null)
     .select("id")
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Competência não enviada ou já recebida." }
   return {}
 }

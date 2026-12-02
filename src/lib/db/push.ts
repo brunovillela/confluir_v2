@@ -7,6 +7,7 @@ import { cpfConfiavel } from "@/lib/cpf"
 import { esquemaAusente, lerEmLotes } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * WEB PUSH (onda 4, D2): o aviso do sino também chega como notificação do
@@ -60,7 +61,7 @@ export async function registrarAssinaturaPush(
   if (error) {
     // Falta aplicar supabase/push-assinaturas.sql.
     if (esquemaAusente(error)) return { erro: "As notificações no aparelho ainda não estão ativadas nesta instalação. Avise o suporte do Confluir." }
-    return { erro: error.message }
+    return { erro: mensagemErro(error) }
   }
   return {}
 }

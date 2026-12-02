@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comunicação › QR Codes — camada de leitura.
@@ -43,7 +44,7 @@ export async function listarQrCodes(): Promise<{
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, linhas: [] }
-    throw new Error(`Falha ao listar QR Codes: ${error.message}`)
+    throw new Error(`Falha ao listar QR Codes: ${mensagemErro(error)}`)
   }
   const nomes = await nomesDosUsuarios(
     (data ?? []).map((q) => q.criado_por).filter((v): v is string => !!v)

@@ -7,6 +7,7 @@ import { avisar, usuariosComPermissao, type Destinatario } from "@/lib/db/avisos
 import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import { lerComprasConfig } from "@/lib/db/compras-config"
 import type { ContextoEmail } from "@/lib/email"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 type Linha = Record<string, unknown>
 const t = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null)
@@ -39,7 +40,7 @@ export async function lembrarCotacoesAtrasadas(
     .is("cotacao_termino", null)
     .limit(500)
   if (error) {
-    if (!esquemaAusente(error)) erros.push(error.message)
+    if (!esquemaAusente(error)) erros.push(mensagemErro(error))
     return { atrasadas: 0, avisos: 0, erros }
   }
   const hoje = hojeSP()
@@ -97,7 +98,7 @@ export async function lembrarCotacoesAtrasadas(
         amb
       )
     } catch (e) {
-      erros.push(`${t(p.codigo)}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${t(p.codigo)}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { atrasadas: atrasadas.length, avisos, erros }

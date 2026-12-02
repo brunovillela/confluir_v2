@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente, lerEmLotes, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Veículos › Checklist — verificação periódica da frota.
@@ -103,7 +104,7 @@ export async function obterConfig(): Promise<{
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, config: CONFIG_PADRAO }
-    throw new Error(`Falha ao ler a configuração: ${error.message}`)
+    throw new Error(`Falha ao ler a configuração: ${mensagemErro(error)}`)
   }
   if (!data) return { ativo: true, config: CONFIG_PADRAO }
   return {
@@ -127,7 +128,7 @@ export async function listarItens(apenasAtivos = false): Promise<ItemChecklist[]
   const { data, error } = await q.order("ordem").order("categoria")
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar os itens: ${error.message}`)
+    throw new Error(`Falha ao listar os itens: ${mensagemErro(error)}`)
   }
   return (data ?? []).map((i) => ({
     id: i.id as string,
@@ -270,7 +271,7 @@ export async function situacaoDaFrota(): Promise<{
     .not("inativo", "is", true)
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, linhas: [] }
-    throw new Error(`Falha ao listar a frota: ${error.message}`)
+    throw new Error(`Falha ao listar a frota: ${mensagemErro(error)}`)
   }
 
   // Em lotes: lido de uma vez, o PostgREST cortava em 1.000 linhas e o
@@ -357,7 +358,7 @@ export async function listarChecklists(filtros: {
     .limit(filtros.limite ?? 100)
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, linhas: [] }
-    throw new Error(`Falha ao listar os checklists: ${error.message}`)
+    throw new Error(`Falha ao listar os checklists: ${mensagemErro(error)}`)
   }
   const linhas = data ?? []
 

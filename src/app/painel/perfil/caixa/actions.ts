@@ -11,6 +11,7 @@ import { bloqueioPrestacao, reconhecimentosEmAberto, recusarAporteCaixa } from "
 import { buscarOrdensParaVincular, vincularOrdemAoCaixa, type OrdemVinculavel } from "@/lib/db/caixa-vincular"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { parseValorBR } from "@/lib/valores"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -61,7 +62,7 @@ export async function confirmarAporte(
     .eq("conta_id", conta.id)
     .eq("tipo", "aporte")
     .eq("situacao", "pendente")
-  if (error) return { erro: `Não foi possível confirmar: ${error.message}` }
+  if (error) return { erro: `Não foi possível confirmar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Aporte não encontrado ou já confirmado." }
 
   if (conta.situacao !== "aberta") {
@@ -154,7 +155,7 @@ export async function prestarContas(
     aberta_por_usuario_id: sessao.usuario.id,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível abrir a prestação: ${error.message}` }
+  if (error) return { erro: `Não foi possível abrir a prestação: ${mensagemErro(error)}` }
 
   await admin
     .from("caixa_contas")
@@ -196,7 +197,7 @@ export async function desfazerPrestacao(
     .eq("id", prestacaoId)
     .eq("conta_id", conta.id)
     .eq("situacao", "aguardando")
-  if (error) return { erro: `Não foi possível desfazer: ${error.message}` }
+  if (error) return { erro: `Não foi possível desfazer: ${mensagemErro(error)}` }
   if (count === 0) {
     return { erro: "A prestação já foi avaliada pelo gestor e não pode mais ser desfeita." }
   }
@@ -232,7 +233,7 @@ export async function relatarPerda(
     relatada_por_usuario_id: sessao.usuario.id,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível relatar: ${error.message}` }
+  if (error) return { erro: `Não foi possível relatar: ${mensagemErro(error)}` }
 
   revalidar(conta.id)
 }

@@ -18,6 +18,7 @@ import {
   type SigiloDeliberacao,
   type SituacaoDeliberacao,
 } from "@/lib/deliberacoes-constantes"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 /**
  * Deliberações das atas (`reuniao_deliberacao`, 31/10/2026) — cada decisão
@@ -96,8 +97,8 @@ export async function deliberacoesDaAta(
     .order("ordem")
     .order("created_at")
   if (error) {
-    if (/does not exist|schema cache/i.test(error.message)) return { visiveis: [], ocultas: 0 }
-    throw new Error(`Falha ao ler as deliberações: ${error.message}`)
+    if (/does not exist|schema cache/i.test(textoDoErro(error))) return { visiveis: [], ocultas: 0 }
+    throw new Error(`Falha ao ler as deliberações: ${mensagemErro(error)}`)
   }
   const todas = (data ?? []).map((r) => paraDeliberacao(r as Record<string, unknown>))
   const visiveis = await comNomes(todas.filter((d) => sigilos.includes(d.sigilo)))
@@ -179,8 +180,8 @@ export async function listarDeliberacoes(
     }
     return q.order("id").range(de, ate)
   }).catch((e: Error) => {
-    if (/does not exist|schema cache/i.test(e.message)) return []
-    throw new Error(`Falha ao listar deliberações: ${e.message}`)
+    if (/does not exist|schema cache/i.test(textoDoErro(e))) return []
+    throw new Error(`Falha ao listar deliberações: ${mensagemErro(e)}`)
   })
 
   const numeros = linhas.length > 0 ? await numerosDasAtas() : new Map<string, string>()
@@ -274,7 +275,7 @@ export async function criarDeliberacao(
     })
     .select("id")
     .single()
-  if (error) return { erro: `Falha ao registrar a deliberação: ${error.message}` }
+  if (error) return { erro: `Falha ao registrar a deliberação: ${mensagemErro(error)}` }
   await registrarEvento({
     deliberacaoId: String(data.id),
     ataId,
@@ -299,7 +300,7 @@ export async function atualizarDeliberacao(
     .update({ ...dados, atualizado_por: usuarioId, updated_at: new Date().toISOString() })
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("id", id)
-  if (error) return { erro: `Falha ao salvar a deliberação: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar a deliberação: ${mensagemErro(error)}` }
   if (antes) {
     // Sigilo subiu: os eventos anteriores (com o teor de antes) sobem junto —
     // senão quem tem o nível antigo leria na trilha o que deixou de poder
@@ -331,7 +332,7 @@ export async function excluirDeliberacao(id: string, usuarioId: string): Promise
     .delete()
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("id", id)
-  if (error) return { erro: `Falha ao excluir a deliberação: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a deliberação: ${mensagemErro(error)}` }
   // A exclusão também fica na trilha — sem o vínculo (a deliberação não existe
   // mais), com a ata, o assunto e o sigilo de então.
   if (antes) {
@@ -378,7 +379,7 @@ export async function registrarDeliberacoesLidas(
       linhas.map((d) => ({ ...d, emp_proprietaria_id: emp, ata_id: ataId, criado_por: usuarioId, atualizado_por: usuarioId }))
     )
     .select("id, ordem")
-  if (error) return { quantidade: 0, erro: `Falha ao registrar as deliberações lidas: ${error.message}` }
+  if (error) return { quantidade: 0, erro: `Falha ao registrar as deliberações lidas: ${mensagemErro(error)}` }
   for (const r of data ?? []) {
     const d = linhas.find((l) => l.ordem === Number(r.ordem))
     if (!d) continue
@@ -608,8 +609,8 @@ export async function eventosDaAta(ataId: string, sigilos: SigiloDeliberacao[]):
     .in("sigilo", sigilos)
     .order("created_at")
   if (error) {
-    if (/does not exist|schema cache/i.test(error.message)) return []
-    throw new Error(`Falha ao ler a trilha das deliberações: ${error.message}`)
+    if (/does not exist|schema cache/i.test(textoDoErro(error))) return []
+    throw new Error(`Falha ao ler a trilha das deliberações: ${mensagemErro(error)}`)
   }
   return (data ?? []).map((r) => ({
     id: String(r.id),

@@ -23,6 +23,7 @@ import {
 import { hojeSP } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { parseValorBR } from "@/lib/valores"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 async function exigirAcesso() {
   await requirePermissao("pessoal_gestao", ["pessoal_contracheque"])
@@ -132,7 +133,7 @@ export async function criarRemessaContracheques(
     .select("id")
     .single()
   if (error || !data) {
-    return { erro: `Não foi possível criar a remessa: ${error?.message}` }
+    return { erro: `Não foi possível criar a remessa: ${mensagemErro(error)}` }
   }
 
   revalidar(data.id)
@@ -156,7 +157,7 @@ export async function atualizarRemessaContracheques(
     .from("pessoal_contracheques_remessas")
     .update(dados, { count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Remessa não encontrada." }
 
   revalidar(id)
@@ -195,7 +196,7 @@ export async function excluirRemessaContracheques(
     .from("pessoal_contracheques_remessas")
     .delete()
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   revalidar()
   redirect("/painel/pessoal/contracheques?excluida=1")
@@ -266,7 +267,7 @@ export async function criarContracheque(
   const { error: erroUpload } = await admin.storage
     .from("pessoal")
     .upload(caminho, arquivo, { contentType: "application/pdf" })
-  if (erroUpload) return { erro: `Falha ao subir o arquivo: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha ao subir o arquivo: ${mensagemErro(erroUpload)}` }
 
   const { data: criado, error } = await admin
     .from("pessoal_contracheques")
@@ -282,7 +283,7 @@ export async function criarContracheque(
     .single()
   if (error || !criado) {
     await admin.storage.from("pessoal").remove([caminho])
-    return { erro: `Não foi possível criar: ${error?.message}` }
+    return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
 
   const dadosRemessa = await dadosDaRemessa(remessaId)
@@ -366,7 +367,7 @@ export async function gerarOrdemContrachequeAction(
     return { erro: "O PDF deste contracheque é do sistema antigo — envie-o de novo para gerar a ordem." }
   }
   const { data: pdf, error: erroPdf } = await admin.storage.from("pessoal").download(item.arquivo)
-  if (erroPdf || !pdf) return { erro: `Não foi possível ler o PDF: ${erroPdf?.message}` }
+  if (erroPdf || !pdf) return { erro: `Não foi possível ler o PDF: ${mensagemErro(erroPdf)}` }
 
   const ordem = await gerarOrdemDoContracheque({
     contrachequeId: id,
@@ -401,7 +402,7 @@ export async function alternarLiberadoContracheque(
     .eq("id", id)
     .eq("remessa_id", remessaId)
     .select("funcionario_id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if ((alterados ?? []).length === 0) {
     return { erro: "Contracheque não encontrado." }
   }
@@ -462,7 +463,7 @@ export async function excluirContracheque(
     .delete({ count: "exact" })
     .eq("id", id)
     .eq("remessa_id", remessaId)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Contracheque não encontrado." }
 
   revalidar(remessaId)
@@ -495,7 +496,7 @@ export async function liberacaoEmMassaContracheques(
   consulta = liberar ? consulta.or("liberado.is.null,liberado.eq.false") : consulta.eq("liberado", true)
   if (!todos) consulta = consulta.in("id", ids)
   const { data: alvo, error: erroAlvo } = await consulta
-  if (erroAlvo) return { erro: `Não foi possível ler os contracheques: ${erroAlvo.message}` }
+  if (erroAlvo) return { erro: `Não foi possível ler os contracheques: ${mensagemErro(erroAlvo)}` }
   const mudar = alvo ?? []
   if (mudar.length === 0) return { ok: liberar ? "Nenhum precisava ser liberado." : "Nenhum precisava ser bloqueado." }
 
@@ -504,7 +505,7 @@ export async function liberacaoEmMassaContracheques(
     .update({ liberado: liberar })
     .in("id", mudar.map((m) => m.id))
     .eq("remessa_id", remessaId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   if (liberar) {
     const { data: r } = await admin
@@ -575,7 +576,7 @@ export async function transferirContracheque(
     .update({ remessa_id: destinoId, ordem: destino.ordem })
     .eq("id", id)
     .eq("remessa_id", origemId)
-  if (error) return { erro: `Não foi possível transferir: ${error.message}` }
+  if (error) return { erro: `Não foi possível transferir: ${mensagemErro(error)}` }
 
   const { data: nomeDestino } = await admin
     .from("pessoal_contracheques_remessas")

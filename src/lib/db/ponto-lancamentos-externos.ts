@@ -4,6 +4,7 @@ import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { lidoOriginal, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CORREÇÕES PARA LANÇAR NO SISTEMA DO RELÓGIO (01/12/2026). Na transição, o
@@ -105,7 +106,7 @@ export async function marcarLancamentoExterno(registroId: string, data: string, 
   if (!rem) return { erro: "Registro não encontrado." }
   if (!lancado) {
     const { error } = await admin.from("pessoal_ponto_lancamentos_externos").delete().eq("emp_proprietaria_id", emp).eq("registro_id", registroId).eq("data", data).eq("sistema", "secullum")
-    return error ? { erro: `Não foi possível desmarcar: ${error.message}` } : {}
+    return error ? { erro: `Não foi possível desmarcar: ${mensagemErro(error)}` } : {}
   }
   const m = (reg.marcacoes ?? null) as MarcacoesEspelho | null
   const dia = simples(m?.dias.find((d) => d.data === data)) ?? { ocorrencia: null, marcacoes: [] }
@@ -113,5 +114,5 @@ export async function marcarLancamentoExterno(registroId: string, data: string, 
     { emp_proprietaria_id: emp, registro_id: registroId, data, sistema: "secullum", dia, lancado_por: usuarioId, lancado_em: new Date().toISOString() },
     { onConflict: "registro_id,data,sistema" }
   )
-  return error ? { erro: `Não foi possível marcar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível marcar: ${mensagemErro(error)}` } : {}
 }

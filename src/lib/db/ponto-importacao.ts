@@ -11,6 +11,7 @@ import { apurarMes, type Apuracao, type LeituraCartao, type RegrasApuracao } fro
 import { mesclarLeitura, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * IMPORTAÇÃO DE RELATÓRIO DE PONTO (29/10/2026).
@@ -117,11 +118,11 @@ export async function criarImportacao({
     return {
       erro: esquemaAusente(error)
         ? "A importação ainda não está configurada no banco (migração ponto_apuracao_importacao)."
-        : `Não foi possível registrar a importação: ${error.message}`,
+        : `Não foi possível registrar a importação: ${mensagemErro(error)}`,
     }
   }
   const ins = await admin.from("pessoal_ponto_importacao_itens").insert(itens)
-  if (ins.error) return { erro: `Não foi possível registrar os funcionários: ${ins.error.message}` }
+  if (ins.error) return { erro: `Não foi possível registrar os funcionários: ${mensagemErro(ins.error)}` }
   return { id }
 }
 
@@ -292,7 +293,7 @@ export async function associarFuncionario(itemId: string, funcionarioId: string 
     .eq("id", itemId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .neq("situacao", "aplicado")
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function descartarItem(itemId: string, voltar = false): Promise<{ erro?: string }> {
@@ -310,7 +311,7 @@ export async function descartarItem(itemId: string, voltar = false): Promise<{ e
     .eq("id", itemId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .neq("situacao", "aplicado")
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── 4. Aplicar à remessa ─────────────────────────────────────────────────────
@@ -403,7 +404,7 @@ export async function aplicarItens(
     if (registroId) {
       const { error } = await admin.from("pessoal_registro_ponto").update(campos).eq("id", registroId)
       if (error) {
-        pulados.push(`${nome}: ${error.message}`)
+        pulados.push(`${nome}: ${mensagemErro(error)}`)
         continue
       }
     } else {
@@ -413,7 +414,7 @@ export async function aplicarItens(
         .select("id")
         .single()
       if (error || !criado) {
-        pulados.push(`${nome}: ${error?.message ?? "não criado"}`)
+        pulados.push(`${nome}: ${mensagemErro(error)}`)
         continue
       }
       registroId = criado.id

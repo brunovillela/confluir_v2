@@ -35,6 +35,7 @@ import {
   type SituacaoAgendamento,
   type SituacaoCobranca,
 } from "@/lib/veiculos-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Veículos — frota, condutores, agendamentos, abastecimentos, infrações e
@@ -175,7 +176,7 @@ export async function listarVeiculos(
   const { data, error } = await q
     .order("inativo", { ascending: true })
     .order("placa", { ascending: true })
-  if (error) throw new Error(`Falha ao listar a frota: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar a frota: ${mensagemErro(error)}`)
   const brutos = (data ?? []) as Record<string, unknown>[]
 
   const ultimas = await ultimasMovimentacoes()
@@ -305,7 +306,7 @@ export async function ultimasMovimentacoes(
   }
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao consultar movimentações: ${error.message}`)
+    throw new Error(`Falha ao consultar movimentações: ${mensagemErro(error)}`)
   }
   const linhas = (data ?? []) as Record<string, unknown>[]
   const nomes = await nomesDosUsuarios(
@@ -358,7 +359,7 @@ export async function buscarVeiculo(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar o veículo: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar o veículo: ${mensagemErro(error)}`)
   if (!v) return null
 
   const ultimas = await ultimasMovimentacoes(String(v.id))
@@ -438,7 +439,7 @@ export async function criarVeiculo(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível cadastrar o veículo: ${error.message}` }
+    return { erro: `Não foi possível cadastrar o veículo: ${mensagemErro(error)}` }
   }
   if (dados.contrato_aluguel_id) await registrarVinculoContrato(String(data.id), dados.contrato_aluguel_id)
   return { id: data.id }
@@ -541,7 +542,7 @@ export async function atualizarVeiculo(
   }
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   if ((data ?? []).length === 0) return { erro: "Veículo não encontrado." }
   if (dados.contrato_aluguel_id !== undefined && (dados.contrato_aluguel_id ?? null) !== contratoAntes) {
@@ -607,7 +608,7 @@ export async function listarCondutores(): Promise<{
     .order("created_at", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, condutores: [] }
-    throw new Error(`Falha ao listar condutores: ${error.message}`)
+    throw new Error(`Falha ao listar condutores: ${mensagemErro(error)}`)
   }
   const brutos = (data ?? []) as Record<string, unknown>[]
   const nomes = await nomesDosUsuarios(
@@ -630,7 +631,7 @@ export async function buscarCondutorDoUsuario(
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar condutor: ${error.message}`)
+    throw new Error(`Falha ao buscar condutor: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const nomes = await nomesDosUsuarios([
@@ -679,7 +680,7 @@ export async function salvarCondutor(
   )
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível salvar o condutor: ${error.message}` }
+    return { erro: `Não foi possível salvar o condutor: ${mensagemErro(error)}` }
   }
   if (anterior) {
     await guardarCnhAnterior(
@@ -713,7 +714,7 @@ export async function definirAutorizacaoCondutor(
     })
     .eq("id", condutorId)
     .select("usuario_id")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   const linha = (data ?? [])[0]
   if (!linha) return { erro: "Condutor não encontrado." }
 
@@ -837,7 +838,7 @@ export async function listarAgendamentos(filtros: {
   const { data, error } = await ordenada.limit(filtros.limite ?? 200)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, agendamentos: [] }
-    throw new Error(`Falha ao listar agendamentos: ${error.message}`)
+    throw new Error(`Falha ao listar agendamentos: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -932,7 +933,7 @@ async function inserirAgendamento(
   }
   if (error || !data) {
     if (error && esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível solicitar: ${error?.message ?? "erro"}` }
+    return { erro: `Não foi possível solicitar: ${mensagemErro(error)}` }
   }
   return { id: String(data.id) }
 }
@@ -1002,7 +1003,7 @@ export async function editarAgendamento(
     .eq("condutor_id", usuarioId)
     .in("situacao", ["solicitada", "atendida"])
     .select("id")
-  if (error) return { erro: `Não foi possível alterar: ${error.message}` }
+  if (error) return { erro: `Não foi possível alterar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "Solicitação não encontrada ou já em andamento." }
   }
@@ -1040,7 +1041,7 @@ export async function cancelarAgendamento(
     // Sem supabase/veiculos-recepcao.sql: cancela sem registrar quem foi.
     ;({ data, error } = await aplicar({ situacao: "cancelada", updated_at: agora }))
   }
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   const linha = (data ?? [])[0]
   if (!linha) return { erro: "Solicitação não encontrada ou já em andamento." }
 
@@ -1147,7 +1148,7 @@ export async function atenderAgendamento(
     .eq("id", id)
     .in("situacao", ["solicitada", "atendida"])
     .select("condutor_id")
-  if (error) return { erro: `Não foi possível atender: ${error.message}` }
+  if (error) return { erro: `Não foi possível atender: ${mensagemErro(error)}` }
   const linha = (data ?? [])[0]
   if (!linha) return { erro: "Solicitação não encontrada ou já em andamento." }
 
@@ -1182,7 +1183,7 @@ export async function negarAgendamento(
     .eq("id", id)
     .eq("situacao", "solicitada")
     .select("condutor_id")
-  if (error) return { erro: `Não foi possível negar: ${error.message}` }
+  if (error) return { erro: `Não foi possível negar: ${mensagemErro(error)}` }
   const linha = (data ?? [])[0]
   if (!linha) return { erro: "Solicitação não encontrada ou já em andamento." }
   if (linha.condutor_id) {
@@ -1280,7 +1281,7 @@ export async function listarMovimentacoes(filtros: {
     const ate = Math.min(de + 999, limite - 1)
     const { data, error } = await consulta().range(de, ate)
     if (error) {
-      throw new Error(`Falha ao listar movimentações: ${error.message}`)
+      throw new Error(`Falha ao listar movimentações: ${mensagemErro(error)}`)
     }
     brutos.push(...((data ?? []) as Record<string, unknown>[]))
     if ((data ?? []).length < ate - de + 1) break
@@ -1454,7 +1455,7 @@ export async function editarMovimentacao(
       disponivel: Boolean(dados.data_devolucao),
       updated_at: new Date().toISOString(),
   })
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1483,7 +1484,7 @@ export async function excluirMovimentacao(
     if (error.code === "23503") {
       return { erro: "Outro registro depende desta movimentação — ela não pode ser excluída. Corrija os dados em vez de excluir." }
     }
-    return { erro: `Não foi possível excluir: ${error.message}` }
+    return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   }
 
   let agendamentoReaberto = false
@@ -1685,7 +1686,7 @@ export async function registrarRetirada(
   })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível registrar a retirada: ${error.message}` }
+    return { erro: `Não foi possível registrar a retirada: ${mensagemErro(error)}` }
   }
 
   if (nova.agendamento_id) {
@@ -1773,7 +1774,7 @@ export async function registrarDevolucao(
       ...(dev.registradoPorId ? { devolucao_registrada_por_id: dev.registradoPorId } : {}),
       updated_at: new Date().toISOString(),
   }, { soAberta: true })
-  if (error) return { erro: `Não foi possível registrar a devolução: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar a devolução: ${mensagemErro(error)}` }
 
   if (mov.agendamento_id) {
     await admin
@@ -1881,7 +1882,7 @@ export async function listarAbastecimentos(filtros: {
     if (esquemaAusente(error)) {
       return { linhas: [], total: 0, pagina: 1, totalPaginas: 1 }
     }
-    throw new Error(`Falha ao listar abastecimentos: ${error.message}`)
+    throw new Error(`Falha ao listar abastecimentos: ${mensagemErro(error)}`)
   }
   const total = count ?? 0
   return {
@@ -2017,7 +2018,7 @@ export async function criarAbastecimento(
   })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível lançar o abastecimento: ${error.message}` }
+    return { erro: `Não foi possível lançar o abastecimento: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -2054,7 +2055,7 @@ export async function importarAbastecimentos(
     .eq("emp_proprietaria_id", await tenantAtual())
     .not("placa", "is", null)
   if (erroVeiculos) {
-    return { erro: `Falha ao conferir as placas: ${erroVeiculos.message}` }
+    return { erro: `Falha ao conferir as placas: ${mensagemErro(erroVeiculos)}` }
   }
   const veiculoPorPlaca = new Map(
     (veiculos ?? []).map((v) => [chavePlaca(String(v.placa)), String(v.id)])
@@ -2132,7 +2133,7 @@ export async function gravarLoteAbastecimentos(
     .single()
   if (erroLote || !lote) {
     if (esquemaAusente(erroLote)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível abrir o lote: ${erroLote?.message}` }
+    return { erro: `Não foi possível abrir o lote: ${mensagemErro(erroLote)}` }
   }
 
   const empId = await tenantAtual()
@@ -2156,7 +2157,7 @@ export async function gravarLoteAbastecimentos(
   )
   if (error) {
     await admin.from("veiculos_abastecimentos_lotes").delete().eq("id", lote.id)
-    return { erro: `Não foi possível importar: ${error.message}` }
+    return { erro: `Não foi possível importar: ${mensagemErro(error)}` }
   }
   return { importados: linhas.length }
 }
@@ -2227,7 +2228,7 @@ export async function atualizarAbastecimento(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   let outrosVeiculo = 0
   if (opcoes.aplicarPlaca && dados.veiculo_id && atual.placaInformada) {
@@ -2264,7 +2265,7 @@ export async function excluirAbastecimento(id: string): Promise<{ erro?: string 
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .select("id")
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Lançamento não encontrado." }
   return {}
 }
@@ -2319,7 +2320,7 @@ export async function consumoDoVeiculo(
     )
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return null
-    throw new Error(`Falha ao calcular consumo: ${(e as Error).message}`)
+    throw new Error(`Falha ao calcular consumo: ${mensagemErro(e)}`)
   }
   if (linhas.length === 0) return null
 
@@ -2419,7 +2420,7 @@ export async function indicadoresDoVeiculo(
       .order("id")
       .range(de, ate)
   ).catch((e: Error) => {
-    throw new Error(`Falha ao calcular indicadores: ${e.message}`)
+    throw new Error(`Falha ao calcular indicadores: ${mensagemErro(e)}`)
   })
 
   const hoje = hojeSP()
@@ -2663,7 +2664,7 @@ export async function listarInfracoes(filtros: {
     .limit(filtros.limite ?? 200)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar infrações: ${error.message}`)
+    throw new Error(`Falha ao listar infrações: ${mensagemErro(error)}`)
   }
   return montarInfracoes((data ?? []) as Record<string, unknown>[])
 }
@@ -2677,7 +2678,7 @@ export async function buscarInfracao(id: string): Promise<Infracao | null> {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar infração: ${error.message}`)
+    throw new Error(`Falha ao buscar infração: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const [linha] = await montarInfracoes([data as Record<string, unknown>])
@@ -2722,7 +2723,7 @@ export async function historicoDaInfracao(
     .order("created_at", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao buscar histórico: ${error.message}`)
+    throw new Error(`Falha ao buscar histórico: ${mensagemErro(error)}`)
   }
   const brutos = (data ?? []) as Record<string, unknown>[]
   const nomes = await nomesDosUsuarios(
@@ -2776,7 +2777,7 @@ export async function obterEmailsCopiaInfracoes(): Promise<{
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, emails: [] }
-    throw new Error(`Falha ao ler a configuração das infrações: ${error.message}`)
+    throw new Error(`Falha ao ler a configuração das infrações: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -2803,7 +2804,7 @@ export async function salvarEmailsCopiaInfracoes(
       // Falta aplicar supabase/veiculos-infracoes-aviso.sql.
       return { erro: "A cópia do aviso de infrações ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao salvar: ${error.message}` }
+    return { erro: `Falha ao salvar: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -2966,7 +2967,7 @@ export async function criarInfracao(
     .single()
   if (error || !data) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível registrar a infração: ${error?.message}` }
+    return { erro: `Não foi possível registrar a infração: ${mensagemErro(error)}` }
   }
 
   try {
@@ -3040,7 +3041,7 @@ export async function registrarIndicacao(
           ...(dados.arquivo ? { identificacao_real_infrator: dados.arquivo } : {}),
         }
   const { error } = await admin.from("veiculos_infracoes").update(mudancas).eq("id", infracaoId)
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   const prazoAnterior = texto(atual.indicacao_prazo)
   const detalhe =
     dados.situacao === "indicado"
@@ -3115,7 +3116,7 @@ export async function registrarJustificativa(
     .eq("id", infracaoId)
   if (proprioCondutor) q = q.eq("condutor_infrator_id", usuarioId)
   const { data, error } = await q.select("id")
-  if (error) return { erro: `Não foi possível justificar: ${error.message}` }
+  if (error) return { erro: `Não foi possível justificar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "Infração não encontrada (ou não é sua)." }
   }
@@ -3180,7 +3181,7 @@ export async function avaliarInfracao(
     .select("id")
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível avaliar: ${error.message}` }
+    return { erro: `Não foi possível avaliar: ${mensagemErro(error)}` }
   }
   if ((data ?? []).length === 0) return { erro: "Infração não encontrada." }
 
@@ -3234,7 +3235,7 @@ export async function gerarOrdemMulta(
       emp_proprietaria_id: await tenantAtual(),
     }, { condutorId: infracao.condutor_id })
   if (erroOrdem || !ordem) {
-    return { erro: `Não foi possível gerar a ordem: ${erroOrdem?.message}` }
+    return { erro: `Não foi possível gerar a ordem: ${mensagemErro(erroOrdem)}` }
   }
 
   const { error: erroVinculo } = await admin
@@ -3247,7 +3248,7 @@ export async function gerarOrdemMulta(
     .is("ordem_pagamento_id", null)
   if (erroVinculo) {
     await admin.from("ordens_pagamento").delete().eq("id", ordem.id)
-    return { erro: `Não foi possível vincular a ordem: ${erroVinculo.message}` }
+    return { erro: `Não foi possível vincular a ordem: ${mensagemErro(erroVinculo)}` }
   }
   await registrarEventoInfracao(
     infracaoId,
@@ -3273,7 +3274,7 @@ export async function listarCobrancasPendentes(): Promise<{
     .order("infracao_data", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, cobrancas: [] }
-    throw new Error(`Falha ao listar cobranças: ${error.message}`)
+    throw new Error(`Falha ao listar cobranças: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -3341,7 +3342,7 @@ export async function baixarCobrancaComoDiaria(
     .eq("id", infracaoId)
     .eq("cobranca_situacao", "pendente")
     .select("id, condutor_infrator_id, cobranca_valor")
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   const linha = (data ?? [])[0]
   if (!linha) return { erro: "Cobrança não encontrada ou já baixada." }
 
@@ -3393,7 +3394,7 @@ export async function baixarCobranca(
     .eq("id", infracaoId)
     .eq("cobranca_situacao", "pendente")
     .select("condutor_infrator_id, cobranca_valor")
-  if (error) return { erro: `Não foi possível dar baixa: ${error.message}` }
+  if (error) return { erro: `Não foi possível dar baixa: ${mensagemErro(error)}` }
   const linha = (data ?? [])[0]
   if (!linha) return { erro: "Cobrança não encontrada ou já baixada." }
 
@@ -3461,7 +3462,7 @@ export async function listarContratos(filtros: {
   if (situacao === "finalizados") q = q.eq("finalizado", true)
   if (filtros.ids?.length) q = q.in("id", filtros.ids)
   const { data, error } = await q.order("vigencia_inicio", { ascending: false })
-  if (error) throw new Error(`Falha ao listar contratos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar contratos: ${mensagemErro(error)}`)
   const brutos = (data ?? []) as Record<string, unknown>[]
 
   const nomes = await nomesDosUsuarios(
@@ -3742,7 +3743,7 @@ export async function criarContrato(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível registrar o contrato: ${error.message}` }
+    return { erro: `Não foi possível registrar o contrato: ${mensagemErro(error)}` }
   }
   return { id: data.id }
 }
@@ -3816,7 +3817,7 @@ async function aplicarComHistorico(
     .eq("id", contratoId)
     .eq("emp_proprietaria_id", emp)
     .select("id")
-  if (error) return { erro: `Não foi possível salvar o contrato: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar o contrato: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Contrato não encontrado." }
   const { error: erroTrilha } = await admin.from("veiculos_contratos_historico").insert({
     contrato_id: contratoId,
@@ -3831,7 +3832,7 @@ async function aplicarComHistorico(
   if (erroTrilha) {
     await admin.from("veiculo_contratos_aluguel").update(mudanca.antes).eq("id", contratoId)
     if (esquemaAusente(erroTrilha)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível registrar o histórico: ${erroTrilha.message}` }
+    return { erro: `Não foi possível registrar o histórico: ${mensagemErro(erroTrilha)}` }
   }
   return {}
 }
@@ -4205,7 +4206,7 @@ export async function desvincularVeiculoDoContrato(
     .eq("contrato_aluguel_id", contratoId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .select("id")
-  if (error) return { erro: `Não foi possível desvincular: ${error.message}` }
+  if (error) return { erro: `Não foi possível desvincular: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "O veículo não está neste contrato." }
   await registrarVinculoContrato(veiculoId, null)
   return {}
@@ -4337,7 +4338,7 @@ export async function gerarOrdemAluguel(
   if (error || !criada) {
     await descartar()
     if (error && esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível gerar a ordem: ${error?.message ?? "sem retorno"}` }
+    return { erro: `Não foi possível gerar a ordem: ${mensagemErro(error)}` }
   }
   // Clique duplo ou duas pessoas ao mesmo tempo passam juntas pela conferência
   // acima. Conferida de novo depois de gravar: entre as que batem, fica a mais
@@ -4641,7 +4642,7 @@ export async function subirArquivoVeiculos(
   const { error } = await admin.storage
     .from("veiculos")
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (error) return { erro: `Falha ao subir o arquivo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -4657,7 +4658,7 @@ export async function listarUsuariosAtivos(): Promise<OpcaoUsuario[]> {
     .from("permissoes")
     .select("usuario_id")
     .eq("emp_proprietaria_id", emp)
-  if (error) throw new Error(`Falha ao listar usuários: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar usuários: ${mensagemErro(error)}`)
   const ids = [
     ...new Set(
       ((data ?? []) as Record<string, unknown>[])

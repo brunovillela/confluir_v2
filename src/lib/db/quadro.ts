@@ -10,6 +10,7 @@ import {
   VINCULOS_DE_TRABALHO,
   VINCULOS_INSTITUICAO,
 } from "@/lib/vinculos-instituicao"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Quadro da entidade: quem é funcionário, diretor, prestador, aprendiz ou
@@ -353,7 +354,7 @@ export async function classificarPessoa(dados: {
         .delete()
         .in("id", ids)
         .eq("empregador_id", emp)
-      if (error) return { erro: `Não foi possível excluir o vínculo: ${error.message}` }
+      if (error) return { erro: `Não foi possível excluir o vínculo: ${mensagemErro(error)}` }
       excluidos = ids.length
     }
   }
@@ -363,7 +364,7 @@ export async function classificarPessoa(dados: {
     .update({ vinculo_instituicao: naoE ? null : dados.classificacao, updated_at: new Date().toISOString() })
     .eq("id", dados.usuarioId)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   if (!naoE) return { ok: `${primeiroNome}: ${dados.classificacao}.` }
   return {

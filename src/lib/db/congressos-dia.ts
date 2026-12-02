@@ -29,6 +29,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Congressos — o dia do evento (Fase 2): credenciamento, crachás, troca de
@@ -267,7 +268,7 @@ async function emitirCracha(
     emitido_por: autorId,
     motivo,
   })
-  if (error) return { erro: `Não foi possível emitir o crachá: ${error.message}` }
+  if (error) return { erro: `Não foi possível emitir o crachá: ${mensagemErro(error)}` }
   const papel = p.papelId ? d.papelPorId.get(p.papelId) : undefined
   return {
     codigo,
@@ -319,7 +320,7 @@ export async function credenciar(
     .eq("emp_proprietaria_id", emp)
     .eq("id", p.id)
     .is("credenciado_em", null)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarHistorico(
     c.id,
     p.id,
@@ -344,7 +345,7 @@ export async function desfazerCredenciamento(c: Congresso, participanteId: strin
     .eq("emp_proprietaria_id", emp)
     .eq("congresso_id", c.id)
     .eq("id", participanteId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarHistorico(c.id, participanteId, "credenciamento_desfeito", { motivo }, autorId)
   return {}
 }
@@ -424,7 +425,7 @@ export async function substituir(
     motivo,
     registrado_por: autorId,
   })
-  if (error) return { erro: error.code === "23505" ? "Um dos dois já está em outra troca." : error.message }
+  if (error) return { erro: error.code === "23505" ? "Um dos dois já está em outra troca." : mensagemErro(error) }
   await registrarHistorico(c.id, suplenteId, "assumiu", { titular_id: titularId, autorizado_por: autorizadoPor, motivo }, autorId)
   await registrarHistorico(c.id, titularId, "substituido", { suplente_id: suplenteId, autorizado_por: autorizadoPor, motivo }, autorId)
   return {}
@@ -442,7 +443,7 @@ export async function desfazerTroca(c: Congresso, trocaId: string, autorId: stri
     .is("desfeita_em", null)
     .select("titular_id, suplente_id")
     .maybeSingle()
-  if (error || !data) return { erro: error?.message ?? "Troca não encontrada." }
+  if (error || !data) return { erro: mensagemErro(error) }
   await registrarHistorico(c.id, data.suplente_id as string, "troca_desfeita", { titular_id: data.titular_id }, autorId)
   return {}
 }
@@ -492,7 +493,7 @@ export async function registrarPresenca(
     registrado_por: autorId,
   })
   if (error) {
-    if (error.code !== "23505") return { erro: error.message, nome }
+    if (error.code !== "23505") return { erro: mensagemErro(error), nome }
     // Já entrou nesta sessão: se tinha registrado saída, é a volta.
     const { data: voltou } = await admin
       .from("congresso_presencas")
@@ -542,7 +543,7 @@ export async function registrarSaida(c: Congresso, sessaoId: string, participant
     .eq("sessao_id", sessaoId)
     .eq("participante_id", participanteId)
     .is("saida_em", null)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function presencasDaSessao(c: Congresso, sessaoId: string): Promise<Map<string, { entrada: string; saida: string | null; metodo: string; nivel: string }>> {

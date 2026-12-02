@@ -9,6 +9,7 @@ import { avisoRepetida, dadoRepetido } from "@/lib/db/dados-bancarios-repetida"
 import { ligarOrdensSemForma } from "@/lib/db/ordens-destino"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * MEUS DADOS BANCÁRIOS (29/10/2026 — migração financeiro_dados_bancarios_alteracoes).
@@ -103,7 +104,7 @@ async function contasDosDonos(donos: DonosDaPessoa): Promise<ContaBancaria[]> {
     .or(filtro)
     .order("favorito", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: true })
-  if (error) throw new Error(`Falha ao ler os dados bancários: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler os dados bancários: ${mensagemErro(error)}`)
   return ((data ?? []) as Record<string, unknown>[]).map(paraConta)
 }
 
@@ -148,7 +149,7 @@ export async function minhasAlteracoes(usuarioId: string): Promise<{ disponivel:
     .limit(200)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, lista: [] }
-    throw new Error(`Falha ao ler as alterações: ${error.message}`)
+    throw new Error(`Falha ao ler as alterações: ${mensagemErro(error)}`)
   }
   return { disponivel: true, lista: await montar((data ?? []) as Record<string, unknown>[]) }
 }
@@ -228,7 +229,7 @@ export async function pedirAlteracao({
     .maybeSingle()
   if (error) {
     if (error.code === "23505") return { erro: "Esta conta já tem um pedido aguardando o Financeiro. Cancele-o antes de pedir outro." }
-    return { erro: `Não foi possível registrar o pedido: ${error.message}` }
+    return { erro: `Não foi possível registrar o pedido: ${mensagemErro(error)}` }
   }
   const nomes = await nomesDosUsuarios([usuarioId])
   avisarFinanceiro(nomes.get(usuarioId) ?? null, acao, criado ? String(criado.id) : null)
@@ -245,7 +246,7 @@ export async function cancelarAlteracao(id: string, usuarioId: string): Promise<
     .eq("usuario_id", usuarioId)
     .eq("situacao", "aguardando")
     .select("id")
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Pedido não encontrado ou já decidido." }
   return {}
 }
@@ -277,7 +278,7 @@ export async function alteracoesParaOFinanceiro(): Promise<{
   ])
   if (ag.error) {
     if (esquemaAusente(ag.error)) return { disponivel: false, aguardando: [], decididas: [] }
-    throw new Error(`Falha ao ler as alterações: ${ag.error.message}`)
+    throw new Error(`Falha ao ler as alterações: ${mensagemErro(ag.error)}`)
   }
   const [aguardando, decididas] = await Promise.all([
     montar((ag.data ?? []) as Record<string, unknown>[]),
@@ -322,7 +323,7 @@ async function aplicar(a: AlteracaoDadosBancarios): Promise<{ erro?: string; con
       if (error.code === "23503") {
         return { erro: "Esta conta já foi usada em ordens de pagamento e não pode ser excluída. Recuse o pedido e oriente a pessoa a cadastrar outra como principal." }
       }
-      return { erro: `Falha ao excluir: ${error.message}` }
+      return { erro: `Falha ao excluir: ${mensagemErro(error)}` }
     }
     // Sem principal entre as que ficaram: a mais antiga passa a ser.
     const restantes = contas.filter((c) => c.id !== a.contaId)
@@ -345,7 +346,7 @@ async function aplicar(a: AlteracaoDadosBancarios): Promise<{ erro?: string; con
           .insert({ ...linha, usuario_id: a.usuarioId, favorito: principal })
           .select("id")
           .single()
-  if (error || !salvo) return { erro: `Falha ao gravar a conta: ${error?.message ?? "sem retorno"}` }
+  if (error || !salvo) return { erro: `Falha ao gravar a conta: ${mensagemErro(error)}` }
   const id = String(salvo.id)
   if (principal) {
     const outras = contas.filter((c) => c.id !== id && c.principal).map((c) => c.id)
@@ -391,7 +392,7 @@ export async function confirmarAlteracao(id: string, decisorId: string): Promise
     })
     .eq("id", id)
     .eq("situacao", "aguardando")
-  if (error) return { erro: `A conta foi gravada, mas o pedido não foi marcado: ${error.message}` }
+  if (error) return { erro: `A conta foi gravada, mas o pedido não foi marcado: ${mensagemErro(error)}` }
   avisarPessoa(
     a.usuarioId,
     `O Financeiro confirmou a ${ROTULO_ACAO[a.acao]} bancária que você pediu — ${a.acao === "excluir" ? "a conta saiu do seu cadastro" : "já vale para os pagamentos"}.`
@@ -409,7 +410,7 @@ export async function recusarAlteracao(id: string, decisorId: string, motivo: st
     .update({ situacao: "recusada", motivo, decidida_por_usuario_id: decisorId, decidida_em: new Date().toISOString() })
     .eq("id", id)
     .eq("situacao", "aguardando")
-  if (error) return { erro: `Não foi possível recusar: ${error.message}` }
+  if (error) return { erro: `Não foi possível recusar: ${mensagemErro(error)}` }
   avisarPessoa(a.usuarioId, `O Financeiro recusou a ${ROTULO_ACAO[a.acao]} bancária que você pediu: ${motivo}`.slice(0, 300))
   return {}
 }

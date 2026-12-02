@@ -5,6 +5,7 @@ import { esquemaAusente, texto } from "@/lib/db/comum"
 import { MAX_CONTATOS_EMERGENCIA, VINCULOS_EMERGENCIA } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Contatos de emergência do filiado — nome, telefone e vínculo. São da
@@ -45,7 +46,7 @@ export async function listarContatosEmergencia(
   const { data, error } = await consulta.order("created_at", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, contatos: [] }
-    throw new Error(`Falha ao listar contatos de emergência: ${error.message}`)
+    throw new Error(`Falha ao listar contatos de emergência: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -104,7 +105,7 @@ export async function salvarContatoEmergencia(p: {
       })
       .eq("id", p.id)
       .eq("emp_proprietaria_id", emp)
-    if (error) return { erro: `Falha ao salvar o contato: ${error.message}` }
+    if (error) return { erro: `Falha ao salvar o contato: ${mensagemErro(error)}` }
     return {}
   }
 
@@ -121,7 +122,7 @@ export async function salvarContatoEmergencia(p: {
     origem: p.origem,
     atualizado_por: p.usuarioId ?? null,
   })
-  if (error) return { erro: `Falha ao adicionar o contato: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar o contato: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -138,6 +139,6 @@ export async function excluirContatoEmergencia(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir o contato: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o contato: ${mensagemErro(error)}` }
   return {}
 }

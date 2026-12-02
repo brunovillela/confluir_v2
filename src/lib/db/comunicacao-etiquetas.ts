@@ -26,6 +26,7 @@ import {
 import type { FolhaDeEtiquetas } from "@/lib/pdf/etiquetas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comunicação › Etiquetas para os Correios — quem recebe e o registro de cada
@@ -260,7 +261,7 @@ export async function listarEmissoes(limite = 15): Promise<{
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, linhas: [] }
-    throw new Error(`Falha ao listar emissões de etiquetas: ${error.message}`)
+    throw new Error(`Falha ao listar emissões de etiquetas: ${mensagemErro(error)}`)
   }
   const nomes = await nomesDosUsuarios(
     (data ?? []).map((e) => e.usuario_id).filter((v): v is string => !!v)

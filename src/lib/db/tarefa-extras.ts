@@ -4,6 +4,7 @@ import { esquemaAusente, texto } from "@/lib/db/comum"
 import { ehCorEtiqueta, MAX_ITEM_CHECKLIST, nomeDeEtiqueta, type CorEtiqueta } from "@/lib/nucleo-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CHECKLIST E ETIQUETAS DAS TAREFAS (Onda 2, 22/11/2026). Não importa
@@ -48,7 +49,7 @@ export async function listarItens(tarefaId: string): Promise<ItemChecklist[]> {
     .order("created_at")
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler o checklist: ${error.message}`)
+    throw new Error(`Falha ao ler o checklist: ${mensagemErro(error)}`)
   }
   return (data ?? []).map((i) => ({ id: String(i.id), texto: String(i.texto), feito: i.feito === true }))
 }
@@ -71,7 +72,7 @@ export async function adicionarItem(tarefaId: string, bruto: string): Promise<{ 
     texto: textoItem,
     ordem: (Number(ultimo?.ordem) || 0) + 1,
   })
-  if (error) return { erro: `Falha ao adicionar o item: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar o item: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -94,14 +95,14 @@ export async function marcarItem(itemId: string, feito: boolean): Promise<{ erro
     .update({ feito })
     .eq("id", itemId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao marcar o item: ${error.message}` }
+  if (error) return { erro: `Falha ao marcar o item: ${mensagemErro(error)}` }
   return {}
 }
 
 export async function excluirItem(itemId: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("demandas_tarefa_itens").delete().eq("id", itemId).eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir o item: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o item: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -134,7 +135,7 @@ export async function criarEtiqueta(nomeBruto: string, cor: string): Promise<{ e
     .insert({ emp_proprietaria_id: await tenantAtual(), nome, cor })
     .select("id")
     .single()
-  if (error) return { erro: error.code === "23505" ? `Já existe a etiqueta "${nome}".` : `Falha ao criar a etiqueta: ${error.message}` }
+  if (error) return { erro: error.code === "23505" ? `Já existe a etiqueta "${nome}".` : `Falha ao criar a etiqueta: ${mensagemErro(error)}` }
   return { id: String(data.id) }
 }
 
@@ -144,14 +145,14 @@ export async function editarEtiqueta(id: string, nomeBruto: string, cor: string)
   if (!ehCorEtiqueta(cor)) return { erro: "Escolha uma cor da lista." }
   const admin = await createAdminClient()
   const { error } = await admin.from("demandas_etiquetas").update({ nome, cor }).eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: error.code === "23505" ? `Já existe a etiqueta "${nome}".` : `Falha ao salvar a etiqueta: ${error.message}` }
+  if (error) return { erro: error.code === "23505" ? `Já existe a etiqueta "${nome}".` : `Falha ao salvar a etiqueta: ${mensagemErro(error)}` }
   return {}
 }
 
 export async function excluirEtiqueta(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("demandas_etiquetas").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir a etiqueta: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a etiqueta: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -199,12 +200,12 @@ export async function definirEtiquetasDaTarefa(tarefaId: string, etiquetaIds: st
     ? ((await admin.from("demandas_etiquetas").select("id").eq("emp_proprietaria_id", emp).in("id", ids)).data ?? []).map((e) => String(e.id))
     : []
   const { error: erroApagar } = await admin.from("demandas_tarefa_etiquetas").delete().eq("tarefa_id", tarefaId).eq("emp_proprietaria_id", emp)
-  if (erroApagar) return { erro: `Falha ao salvar as etiquetas: ${erroApagar.message}` }
+  if (erroApagar) return { erro: `Falha ao salvar as etiquetas: ${mensagemErro(erroApagar)}` }
   if (validas.length) {
     const { error } = await admin
       .from("demandas_tarefa_etiquetas")
       .insert(validas.map((etiqueta_id) => ({ emp_proprietaria_id: emp, tarefa_id: tarefaId, etiqueta_id })))
-    if (error) return { erro: `Falha ao salvar as etiquetas: ${error.message}` }
+    if (error) return { erro: `Falha ao salvar as etiquetas: ${mensagemErro(error)}` }
   }
   return {}
 }

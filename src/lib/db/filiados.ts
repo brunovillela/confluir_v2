@@ -19,6 +19,7 @@ import { reembolsosDoFiliado, type ReembolsoFiliado } from "@/lib/db/filiacao-re
 import { createAdminClient } from "@/lib/supabase/admin"
 import { soCadastrosVivos } from "@/lib/db/filiacao-vivos"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 export const FILIADOS_POR_PAGINA = 50
 
@@ -440,7 +441,7 @@ export async function listarFiliados(
 
   const de = (pagina - 1) * FILIADOS_POR_PAGINA
   const { data, count, error } = await q.range(de, de + FILIADOS_POR_PAGINA - 1)
-  if (error) throw new Error(`Falha ao listar filiados: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar filiados: ${mensagemErro(error)}`)
 
   const total = count ?? 0
   return {
@@ -470,7 +471,7 @@ export async function listarFiliadosParaExportar(
       .order("nome_completo", { ascending: true, nullsFirst: false })
       .order("id", { ascending: true })
       .range(de, de + LOTE - 1)
-    if (error) throw new Error(`Falha na exportação: ${error.message}`)
+    if (error) throw new Error(`Falha na exportação: ${mensagemErro(error)}`)
     linhas.push(...((data ?? []) as unknown as FiliadoLinha[]))
     if (!data || data.length < LOTE) break
   }
@@ -543,7 +544,7 @@ export async function sugerirFiliados(
         .or(partes.join(","))
         .order("nome_completo", { ascending: true, nullsFirst: false })
         .limit(limite)
-      if (error) throw new Error(`Falha na busca: ${error.message}`)
+      if (error) throw new Error(`Falha na busca: ${mensagemErro(error)}`)
       exatos = (data ?? []) as SugestaoFiliado[]
     }
   }
@@ -558,7 +559,7 @@ export async function sugerirFiliados(
   const { data, error } = await q
     .order("nome_completo", { ascending: true, nullsFirst: false })
     .limit(limite)
-  if (error) throw new Error(`Falha na busca: ${error.message}`)
+  if (error) throw new Error(`Falha na busca: ${mensagemErro(error)}`)
 
   const vistos = new Set(exatos.map((e) => e.id))
   const demais = ((data ?? []) as SugestaoFiliado[]).filter((s) => !vistos.has(s.id))
@@ -719,7 +720,7 @@ async function contribuicoesDaPessoa(
       .order("id", { ascending: true })
       .range(de, de + LOTE - 1)
     if (error) {
-      throw new Error(`Falha ao carregar contribuições: ${error.message}`)
+      throw new Error(`Falha ao carregar contribuições: ${mensagemErro(error)}`)
     }
     brutos.push(...(data ?? []))
     if (!data || data.length < LOTE) break

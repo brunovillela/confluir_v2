@@ -15,6 +15,7 @@ import { assuntoAvisoPrevio, montarEmailAvisoPrevio } from "@/lib/email-aviso-ap
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * TESTE DE ENTREGA ANTECIPADO (fase 3 do plano de 21/10/2026,
@@ -282,7 +283,7 @@ export async function configurarAvisoPrevio(rodadaId: string, dias: number | nul
     .update({ aviso_previo_dias: dias })
     .eq("id", rodadaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Não foi possível salvar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
 }
 
 // ── Envio do aviso prévio ──────────────────────────────────────────────────
@@ -316,7 +317,7 @@ export async function enviarLoteAvisoPrevio(
     .limit(limite)
   if (error) {
     // Falta a migração das colunas do teste de entrega (erro 42703).
-    return { erro: error.code === "42703" ? "O teste de entrega ainda não está ativado nesta instalação. Avise o suporte do Confluir." : `Falha ao ler os aptos: ${error.message}` }
+    return { erro: error.code === "42703" ? "O teste de entrega ainda não está ativado nesta instalação. Avise o suporte do Confluir." : `Falha ao ler os aptos: ${mensagemErro(error)}` }
   }
   const aptos = (data ?? []) as { id: string; cpf: string | null; nome_completo: string | null; email_corporativo: string | null }[]
 
@@ -342,7 +343,7 @@ export async function enviarLoteAvisoPrevio(
       [...new Set(aptos.map((a) => cpfConfiavel(a.cpf)).filter((c): c is string => Boolean(c)))]
     )
   } catch (e) {
-    return { erro: `Não foi possível conferir as preferências de aviso: ${(e as Error).message}` }
+    return { erro: `Não foi possível conferir as preferências de aviso: ${mensagemErro(e)}` }
   }
 
   const origem = amb?.contexto.origem ?? (await origemAtual())
@@ -525,7 +526,7 @@ export async function rodarTesteEntrega(opcoes: {
   const { data, error } = await q
   if (error) {
     // Sem a coluna (migração não aplicada), não há o que fazer.
-    if (error.code !== "42703") r.erros.push(`rodadas: ${error.message}`)
+    if (error.code !== "42703") r.erros.push(`rodadas: ${mensagemErro(error)}`)
     return r
   }
   const porTenant = new Map<string, typeof data>()
@@ -582,7 +583,7 @@ export async function rodarTesteEntrega(opcoes: {
           }
         }
       } catch (e) {
-        r.erros.push(`${nome ?? rodadaId}: ${e instanceof Error ? e.message : String(e)}`)
+        r.erros.push(`${nome ?? rodadaId}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
       }
     }
   }

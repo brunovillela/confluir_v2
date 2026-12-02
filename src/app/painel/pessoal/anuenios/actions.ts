@@ -16,6 +16,7 @@ import {
 import { urlNaLista } from "@/lib/lista-estado"
 import { voltarNaLista } from "@/lib/lista-estado-servidor"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 async function exigirAcesso() {
   // Chave dedicada do Bubble libera a seção sem a gestão completa.
@@ -116,7 +117,7 @@ export async function excluirLancamentoAnuenio(
     .delete()
     .eq("id", id)
     .select("funcionario_id")
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Lançamento não encontrado." }
 
   revalidar(data![0].funcionario_id)
@@ -162,7 +163,7 @@ export async function criarNivelAnuenioBase(
     emp_proprietaria_id: await tenantAtual(),
     sindicato_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
 
   revalidar()
   redirect("/painel/pessoal/anuenios/tabela?salvo=1")
@@ -190,7 +191,7 @@ export async function atualizarNivelAnuenioBase(
     .from("pessoal_anuenio_base")
     .update(dados, { count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Degrau não encontrado." }
 
   revalidar()
@@ -219,7 +220,7 @@ export async function excluirNivelAnuenioBase(
     .from("pessoal_anuenio_base")
     .delete({ count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Degrau não encontrado." }
 
   revalidar()

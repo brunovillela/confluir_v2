@@ -14,6 +14,7 @@ import { comAfastamentos, ocorrenciaDoAfastamento } from "@/lib/ponto-afastament
 import { mesclarLeitura, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * AFD DO RELÓGIO DE PONTO (onda do AFD — 29/11/2026): importar, ligar o PIS
@@ -138,7 +139,7 @@ export async function importarAfd(
     .select("id")
     .single()
   if (error || !arq) {
-    return { erro: esquemaAusente(error) ? "A importação do AFD ainda não está ligada nesta entidade (falta aplicar a atualização do banco de dados)." : `Não foi possível gravar: ${error?.message}` }
+    return { erro: esquemaAusente(error) ? "A importação do AFD ainda não está ligada nesta entidade (falta aplicar a atualização do banco de dados)." : `Não foi possível gravar: ${mensagemErro(error)}` }
   }
   const mapa = await mapaIdentificadores()
   const linhas = leitura.batidas.map((b) => ({
@@ -156,7 +157,7 @@ export async function importarAfd(
     const { error: e } = await admin.from("pessoal_ponto_batidas").insert(linhas.slice(i, i + 500))
     if (e) {
       await admin.from("pessoal_ponto_afd_arquivos").delete().eq("id", arq.id)
-      return { erro: `Falha ao gravar as batidas: ${e.message}` }
+      return { erro: `Falha ao gravar as batidas: ${mensagemErro(e)}` }
     }
   }
   const pessoas = new Set(leitura.batidas.map((b) => b.identificador)).size
@@ -401,7 +402,7 @@ export async function criarEspelhoSemBatidas(remessaId: string, funcionarioId: s
   const { error } = await admin
     .from("pessoal_registro_ponto")
     .insert({ remessa_id: remessaId, funcionario_id: funcionarioId, ordem: remessa.ordem, liberado: false, marcacoes, marcacoes_lidas_em: new Date().toISOString() })
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   const brancos = dias.filter((d) => !d.ocorrencia && !d.marcacoes.length).length
   return {
     ok: `Espelho de ${p.nome} criado (${de.split("-").reverse().join("/")} a ${ate.split("-").reverse().join("/")}), ainda não liberado: ${brancos} dia(s) sem ocorrência — os de trabalho a pessoa justifica informando os horários.`,
@@ -420,7 +421,7 @@ export async function ligarIdentificador(identificador: string, tipo: string, fu
     { emp_proprietaria_id: emp, identificador: id, tipo: tipo === "cpf" ? "cpf" : "pis", funcionario_id: funcionarioId, criado_por: usuarioId },
     { onConflict: "emp_proprietaria_id,identificador" }
   )
-  if (error) return { erro: `Não foi possível ligar: ${error.message}` }
+  if (error) return { erro: `Não foi possível ligar: ${mensagemErro(error)}` }
   const { error: e2 } = await admin
     .from("pessoal_ponto_batidas")
     .update({ funcionario_id: funcionarioId })
@@ -481,7 +482,7 @@ export async function aplicarAfdNaRemessa(
         .update({ marcacoes, marcacoes_erro: null, marcacoes_lidas_em: agora })
         .eq("id", String(atual.id))
       if (error) {
-        avisos.push(`${p.nome}: ${error.message}`)
+        avisos.push(`${p.nome}: ${mensagemErro(error)}`)
         continue
       }
       registroId = String(atual.id)
@@ -493,7 +494,7 @@ export async function aplicarAfdNaRemessa(
         .select("id")
         .single()
       if (error || !novo) {
-        avisos.push(`${p.nome}: ${error?.message ?? "registro não criado"}`)
+        avisos.push(`${p.nome}: ${mensagemErro(error)}`)
         continue
       }
       registroId = String(novo.id)

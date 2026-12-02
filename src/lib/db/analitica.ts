@@ -3,6 +3,7 @@ import "server-only"
 import { lerEmLotes } from "@/lib/db/comum"
 import { createAdminClient, createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 /**
  * CAMADA ANALÍTICA (onda 3, I1): leitura dos fatos mensais materializados em
@@ -41,7 +42,7 @@ function num(v: unknown): number {
 }
 
 function semEsquema(error: { code?: string; message?: string } | null): boolean {
-  return !!error && (["PGRST202", "42883", "42P01"].includes(error.code ?? "") || /does not exist|Could not find the function/i.test(error.message ?? ""))
+  return !!error && (["PGRST202", "42883", "42P01"].includes(error.code ?? "") || /does not exist|Could not find the function/i.test(textoDoErro(error)))
 }
 
 /**
@@ -64,7 +65,7 @@ async function ler<T>(funcao: string, meses: number, chave: string[], mapear: (r
     })
   } catch (e) {
     if (semEsquema(e as { code?: string; message?: string })) return { disponivel: false, linhas: [] }
-    throw new Error(`Falha na camada analítica (${funcao}): ${(e as Error).message}`)
+    throw new Error(`Falha na camada analítica (${funcao}): ${mensagemErro(e)}`)
   }
   return { disponivel: true, linhas: linhas.map(mapear) }
 }
@@ -124,7 +125,7 @@ export async function situacaoAnalitica(): Promise<Atualizacao[] | null> {
   const { data, error } = await admin.rpc("analitica_situacao")
   if (error) {
     if (semEsquema(error)) return null
-    throw new Error(`Falha ao ler a situação da camada analítica: ${error.message}`)
+    throw new Error(`Falha ao ler a situação da camada analítica: ${mensagemErro(error)}`)
   }
   return ((data ?? []) as Record<string, unknown>[]).map((r) => ({
     fato: String(r.fato),
@@ -140,6 +141,6 @@ export async function situacaoAnalitica(): Promise<Atualizacao[] | null> {
 export async function atualizarAnalitica(): Promise<{ ok: boolean; duracoes?: Record<string, number>; erro?: string }> {
   const svc = createServiceClient()
   const { data, error } = await svc.rpc("analitica_atualizar")
-  if (error) return { ok: false, erro: semEsquema(error) ? AVISO_SQL : error.message }
+  if (error) return { ok: false, erro: semEsquema(error) ? AVISO_SQL : mensagemErro(error) }
   return { ok: true, duracoes: (data ?? {}) as Record<string, number> }
 }

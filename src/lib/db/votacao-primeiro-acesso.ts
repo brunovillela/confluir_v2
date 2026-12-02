@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { motivoNascimentoSuspeito } from "@/lib/saude-cadastros"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Primeiro acesso do eleitor que entrou pelo E-MAIL CORPORATIVO.
@@ -393,7 +394,7 @@ export async function registrarDadosEleitor(dados: {
   if (error?.code === "PGRST204") {
     ;({ error } = await admin.from("voto_assembleias_aptos").update({ cpf, updated_at: agora }).in("id", meusIds))
   }
-  if (error) return { erro: `Não foi possível salvar os seus dados: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar os seus dados: ${mensagemErro(error)}` }
 
   if (divergenciaDaLista) {
     await admin

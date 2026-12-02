@@ -2,6 +2,7 @@ import "server-only"
 
 import { tenantAtual } from "@/lib/tenant"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Notificações internas — tabela `notificacoes` MIGRADA do Bubble (veio
@@ -54,7 +55,7 @@ export async function criarNotificacao(dados: {
     ...(dados.link ? { link: dados.link } : {}),
   })
   if (error) {
-    throw new Error(`Falha ao criar notificação: ${error.message}`)
+    throw new Error(`Falha ao criar notificação: ${mensagemErro(error)}`)
   }
 }
 
@@ -71,7 +72,7 @@ export async function listarNotificacoes(
     .eq("usuario_id", usuarioId)
     .order("created_at", { ascending: false })
     .limit(limite)
-  if (error) throw new Error(`Falha ao listar notificações: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar notificações: ${mensagemErro(error)}`)
   return (data ?? []) as Notificacao[]
 }
 

@@ -20,6 +20,7 @@ import {
 
 import { lerAtaAction, prepararEnvioAtaAction, salvarReuniaoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const CAMPO =
   "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
@@ -104,7 +105,7 @@ export function ReuniaoForm({
         .uploadToSignedUrl(envio.caminho, envio.token, arquivo, { contentType: "application/pdf" })
       if (error) {
         setEtapa(null)
-        setLeitura({ erro: `Falha ao enviar a ata: ${error.message}` })
+        setLeitura({ erro: `Falha ao enviar a ata: ${mensagemErro(error)}` })
         return
       }
       setAta({ caminho: envio.caminho, nome: arquivo.name })

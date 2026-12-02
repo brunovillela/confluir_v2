@@ -12,6 +12,7 @@ import type { MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { escolherJornada, leituraDasMarcacoes } from "@/lib/ponto-recalculo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * RECALCULAR AS HORAS DE UM REGISTRO PELAS MARCAÇÕES (16/11/2026; separado
@@ -102,7 +103,7 @@ export async function recalcularRegistroPelasMarcacoes(
     saldo_remanescente_100: duasCasas(num(reg.saldo_remessa_anterior_100) + previa.faixa2 - num(reg.horas_pagas_100)),
   }
   const { error } = await admin.from("pessoal_registro_ponto").update(novas).eq("id", registroId).eq("remessa_id", remessaId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   await registrarMudancaHoras({
     registroId,
     funcionarioId: String(reg.funcionario_id),
@@ -119,7 +120,7 @@ export async function recalcularRegistroPelasMarcacoes(
       if (c.paradaEm) extra += ` Parou em ${c.paradaEm}, que está finalizada.`
       if (c.paradaNoAcerto) extra += ` Parou no acerto do banco de ${c.paradaNoAcerto.slice(5, 7)}/${c.paradaNoAcerto.slice(0, 4)}: os meses depois dele começam do zero e não mudam (o valor zerado fica como foi registrado).`
     } catch (e) {
-      extra = ` As remessas seguintes não foram refeitas: ${(e as Error).message}`
+      extra = ` As remessas seguintes não foram refeitas: ${mensagemErro(e)}`
     }
   }
   return { ok: `Horas recalculadas pelas marcações.${extra}` }

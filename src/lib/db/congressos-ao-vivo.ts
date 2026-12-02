@@ -23,6 +23,7 @@ import { dadosDoDia, painelDoDia, sessaoAtual, type DadosDoDia } from "@/lib/db/
 import { codigoDaSalaConfere, participantePeloLink, presenteAgora } from "@/lib/db/congressos-mocoes"
 import { registrarVotacao, type ContextoRelatoria } from "@/lib/db/congressos-relatoria"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Congressos — plenária ao vivo (Fase 7): votação eletrônica aberta pela
@@ -272,7 +273,7 @@ async function gravarEstado(ctx: Contexto, d: { sessaoId?: string | null; inscri
   if (d.novaRodada) linha.rodada_desde = agoraIso()
   const { error } = await admin.from("congresso_plenaria_estado").upsert(linha, { onConflict: "congresso_id" })
   mudou(ctx.c)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export function definirSessaoEAssunto(ctx: Contexto, d: { sessaoId: string | null; assunto: string | null }) {
@@ -348,7 +349,7 @@ export async function inscreverFala(
     })
     .select("id")
     .single()
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   mudou(ctx.c)
   const fila = (await estadoDaMesa(ctx.c, ctx.tenantId)).fila
   return { posicao: fila.findIndex((f) => f.id === nova.id) + 1 }
@@ -382,7 +383,7 @@ export async function chamarFala(ctx: Contexto, id?: string): Promise<{ erro?: s
     .eq("id", proxima.id)
     .eq("situacao", "inscrita")
   mudou(ctx.c)
-  return error ? { erro: error.message } : { nome: proxima.nome }
+  return error ? { erro: mensagemErro(error) } : { nome: proxima.nome }
 }
 
 export async function pausarFala(ctx: Contexto, id: string): Promise<{ erro?: string }> {
@@ -394,7 +395,7 @@ export async function pausarFala(ctx: Contexto, id: string): Promise<{ erro?: st
     : { pausada_em: agoraIso() }
   const { error } = await admin.from("congresso_falas").update(upd).eq("emp_proprietaria_id", ctx.tenantId).eq("id", id)
   mudou(ctx.c)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Mais tempo para quem fala (a mesa concede). */
@@ -404,7 +405,7 @@ export async function acrescentarTempo(ctx: Contexto, id: string, segundos: numb
   const admin = await createAdminClient()
   const { error } = await admin.from("congresso_falas").update({ segundos: f.segundos + Math.max(1, Math.min(600, Math.round(segundos))) }).eq("emp_proprietaria_id", ctx.tenantId).eq("id", id)
   mudou(ctx.c)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function encerrarFala(ctx: Contexto): Promise<{ erro?: string }> {
@@ -419,7 +420,7 @@ export async function cancelarFala(ctx: Contexto, id: string, participanteId?: s
   if (participanteId) q = q.eq("participante_id", participanteId)
   const { error } = await q
   mudou(ctx.c)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Votação eletrônica ──────────────────────────────────────────────────────
@@ -496,7 +497,7 @@ export async function abrirVotacao(
     .select("id")
     .single()
   mudou(ctx.c)
-  if (error) return { erro: error.code === "23505" ? "Já há uma votação aberta: feche-a antes de abrir outra." : error.message }
+  if (error) return { erro: error.code === "23505" ? "Já há uma votação aberta: feche-a antes de abrir outra." : mensagemErro(error) }
   return { id: data.id as string }
 }
 
@@ -566,7 +567,7 @@ export async function cancelarVotacao(ctx: Contexto, id: string): Promise<{ erro
     .eq("id", id)
     .is("fechada_em", null)
   mudou(ctx.c)
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export type VotoNominal = { nome: string; opcoes: string[]; canal: string }

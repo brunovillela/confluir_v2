@@ -1,6 +1,7 @@
 import "server-only"
 
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Helpers compartilhados pela camada de dados (src/lib/db). Antes cada módulo
@@ -29,7 +30,7 @@ export async function lerEmLotes<T = Record<string, unknown>>(
   for (let de = 0; ; de += LOTE) {
     const { data, error } = await consulta(de, de + LOTE - 1)
     // Mantém o código do PostgREST para quem testa esquemaAusente(erro).
-    if (error) throw Object.assign(new Error(error.message), { code: error.code })
+    if (error) throw Object.assign(new Error(mensagemErro(error)), { code: error.code })
     linhas.push(...((data ?? []) as T[]))
     if (!data || data.length < LOTE) break
   }

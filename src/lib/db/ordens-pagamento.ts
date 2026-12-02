@@ -8,6 +8,7 @@ import { caixaJaDebitado, registrarEvento, SITUACOES_PAGAVEIS } from "@/lib/db/o
 import { formatarData as formatarDataBR } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 function somarDiasData(data: string, dias: number): string {
   const d = new Date(`${data}T12:00:00Z`)
@@ -124,7 +125,7 @@ export async function registrarPagamentoDaOrdem({
       .from("comprovantes")
       .upload(caminho, arquivo, { contentType: "application/pdf" })
     if (erroUpload) {
-      return { erro: `Falha ao subir o comprovante: ${erroUpload.message}` }
+      return { erro: `Falha ao subir o comprovante: ${mensagemErro(erroUpload)}` }
     }
     arquivoPagamento = caminho
   }
@@ -159,7 +160,7 @@ export async function registrarPagamentoDaOrdem({
       ...(arquivoPagamento ? { arquivo_pagamento: arquivoPagamento } : {}),
     })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar o pagamento: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar o pagamento: ${mensagemErro(error)}` }
 
   if (debitarAgora) {
     const { erro: erroCaixa } = await debitarCaixaCompra({

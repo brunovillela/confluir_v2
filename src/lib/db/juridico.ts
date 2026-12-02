@@ -23,6 +23,7 @@ import {
   type OrdemProcesso,
   type SituacaoReembolsoExibida,
 } from "@/lib/juridico-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Jurídico — Homologações de rescisão trabalhista.
@@ -212,7 +213,7 @@ async function consultar(
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return { linhas: [], disponivel: false }
-    throw new Error(`Falha ao listar homologações: ${error.message}`)
+    throw new Error(`Falha ao listar homologações: ${mensagemErro(error)}`)
   }
 
   let linhas = await enriquecer((data ?? []) as unknown as LinhaBanco[])
@@ -268,7 +269,7 @@ export async function obterHomologacao(id: string): Promise<Homologacao | null> 
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
   if (error && !esquemaAusente(error)) {
-    throw new Error(`Falha ao carregar homologação: ${error.message}`)
+    throw new Error(`Falha ao carregar homologação: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const [enriquecida] = await enriquecer([data as unknown as LinhaBanco])
@@ -373,7 +374,7 @@ export async function criarHomologacao(
     })
     .select("id")
     .single()
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return { id: data.id }
 }
 
@@ -387,7 +388,7 @@ export async function atualizarHomologacao(
     .update({ ...normalizar(dados), updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -402,14 +403,14 @@ export async function gravarParecer(
   const { error: erroUpload } = await admin.storage
     .from("juridico")
     .upload(caminho, arquivo, { contentType: arquivo.type, upsert: false })
-  if (erroUpload) return { erro: `Falha no upload: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha no upload: ${mensagemErro(erroUpload)}` }
 
   const { error } = await admin
     .from("juridico_homologacoes")
     .update({ parecer_url: caminho, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -513,7 +514,7 @@ async function gravarFiliadosDoProcesso(
     .delete()
     .eq("processo_id", processoId)
   if (erroDel) {
-    return { erro: esquemaAusente(erroDel) ? AVISO_SQL_PROCESSOS : erroDel.message }
+    return { erro: esquemaAusente(erroDel) ? AVISO_SQL_PROCESSOS : mensagemErro(erroDel) }
   }
   const unicos = [...new Set(filiadoIds.filter(Boolean))]
   if (unicos.length === 0) return {}
@@ -521,7 +522,7 @@ async function gravarFiliadosDoProcesso(
     .from("juridico_processos_filiados")
     .insert(unicos.map((filiado_id) => ({ processo_id: processoId, filiado_id })))
   if (error) {
-    return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : error.message }
+    return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : mensagemErro(error) }
   }
   return {}
 }
@@ -627,7 +628,7 @@ async function consultarProcessos(
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return { linhas: [], disponivel: false }
-    throw new Error(`Falha ao listar processos: ${error.message}`)
+    throw new Error(`Falha ao listar processos: ${mensagemErro(error)}`)
   }
 
   let linhas = await enriquecerProcessos(
@@ -695,7 +696,7 @@ export async function obterProcesso(id: string): Promise<Processo | null> {
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
   if (error && !esquemaAusente(error)) {
-    throw new Error(`Falha ao carregar processo: ${error.message}`)
+    throw new Error(`Falha ao carregar processo: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const [enriquecido] = await enriquecerProcessos([
@@ -815,7 +816,7 @@ export async function criarProcesso(
     .select("id")
     .single()
   if (error) {
-    return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : error.message }
+    return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : mensagemErro(error) }
   }
   const vinc = await gravarFiliadosDoProcesso(data.id, dados.filiadoIds)
   if (vinc.erro) return { erro: vinc.erro }
@@ -836,7 +837,7 @@ export async function atualizarProcesso(
     .eq("emp_proprietaria_id", await tenantAtual())
     .select("id")
   if (error) {
-    return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : error.message }
+    return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : mensagemErro(error) }
   }
   if ((alteradas ?? []).length === 0) return { erro: "Processo não encontrado." }
   return gravarFiliadosDoProcesso(id, dados.filiadoIds)
@@ -959,7 +960,7 @@ export async function listarReembolsosDoProcesso(
     .order("created_at", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return { linhas: [], disponivel: false }
-    throw new Error(`Falha ao listar reembolsos: ${error.message}`)
+    throw new Error(`Falha ao listar reembolsos: ${mensagemErro(error)}`)
   }
   const linhas = await enriquecerReembolsos(
     (data ?? []) as unknown as LinhaReembolsoBanco[]
@@ -991,7 +992,7 @@ export async function listarReembolsos(
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return { linhas: [], disponivel: false }
-    throw new Error(`Falha ao listar reembolsos: ${error.message}`)
+    throw new Error(`Falha ao listar reembolsos: ${mensagemErro(error)}`)
   }
 
   const base = await enriquecerReembolsos(
@@ -1099,7 +1100,7 @@ export async function criarReembolso(
     .select("id")
     .single()
   if (error) {
-    return { erro: esquemaAusente(error) ? AVISO_SQL_REEMBOLSOS : error.message }
+    return { erro: esquemaAusente(error) ? AVISO_SQL_REEMBOLSOS : mensagemErro(error) }
   }
 
   // Onda 2 (U2): quem avalia reembolsos de filiados fica sabendo na hora.
@@ -1125,14 +1126,14 @@ export async function gravarComprovanteReembolso(
   const { error: erroUpload } = await admin.storage
     .from("juridico")
     .upload(caminho, arquivo, { contentType: arquivo.type, upsert: false })
-  if (erroUpload) return { erro: `Falha no upload: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha no upload: ${mensagemErro(erroUpload)}` }
 
   const { error } = await admin
     .from("juridico_reembolsos")
     .update({ comprovante_despesa: caminho, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REEMBOLSOS : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_REEMBOLSOS : mensagemErro(error) }
   return {}
 }
 
@@ -1170,7 +1171,7 @@ export async function avaliarReembolso(
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
   if (erroLer) {
-    return { erro: esquemaAusente(erroLer) ? AVISO_SQL_REEMBOLSOS : erroLer.message }
+    return { erro: esquemaAusente(erroLer) ? AVISO_SQL_REEMBOLSOS : mensagemErro(erroLer) }
   }
   if (!reemb) return { erro: "Reembolso não encontrado." }
   if (reemb.situacao !== "aguardando") {
@@ -1215,7 +1216,7 @@ export async function avaliarReembolso(
         excluido: false,
       }, { comprovante: (reemb.comprovante_despesa as string | null) ?? null })
     if (erroOrdem || !ordem) {
-      return { erro: `Não foi possível gerar a ordem de pagamento: ${erroOrdem?.message}` }
+      return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}` }
     }
     ordemId = ordem.id
   }
@@ -1234,7 +1235,7 @@ export async function avaliarReembolso(
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "aguardando")
     .select("id")
-  if (error) return { erro: `Não foi possível salvar a avaliação: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar a avaliação: ${mensagemErro(error)}` }
   if ((alteradas ?? []).length === 0) {
     if (ordemId) await admin.from("ordens_pagamento").delete().eq("id", ordemId)
     return { erro: "Este reembolso já foi avaliado por outra pessoa." }
@@ -1289,7 +1290,7 @@ async function linhaConfiguracao(): Promise<{ id: string; centro_custo_id: strin
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
   if (error && !esquemaAusente(error)) {
-    throw new Error(`Falha ao ler configuração jurídica: ${error.message}`)
+    throw new Error(`Falha ao ler configuração jurídica: ${mensagemErro(error)}`)
   }
   return (data as { id: string; centro_custo_id: string | null } | null) ?? null
 }
@@ -1320,13 +1321,13 @@ export async function definirCentroCustoJuridico(
       .from("juridico_configuracoes")
       .update({ centro_custo_id: centroCustoId })
       .eq("id", atual.id)
-    if (error) return { erro: error.message }
+    if (error) return { erro: mensagemErro(error) }
   } else {
     const { error } = await admin
       .from("juridico_configuracoes")
       .insert({ centro_custo_id: centroCustoId })
     if (error) {
-      return { erro: esquemaAusente(error) ? AVISO_SQL_REEMBOLSOS : error.message }
+      return { erro: esquemaAusente(error) ? AVISO_SQL_REEMBOLSOS : mensagemErro(error) }
     }
   }
   return {}

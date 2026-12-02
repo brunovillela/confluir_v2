@@ -2,6 +2,7 @@ import "server-only"
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { marcaSemEnvio } from "@/lib/email-processos"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * EVENTOS DE ENTREGA DA BREVO NOS E-MAILS DE VOTAÇÃO (fase 4 do plano de
@@ -102,7 +103,7 @@ export async function registrarEventoBrevo(client: SupabaseClient, e: EventoBrev
     }
     return `ignorado (${evento})`
   } catch (erro) {
-    return `erro: ${erro instanceof Error ? erro.message : String(erro)}`
+    return `erro: ${erro instanceof Error ? mensagemErro(erro) : String(erro)}`
   }
 }
 

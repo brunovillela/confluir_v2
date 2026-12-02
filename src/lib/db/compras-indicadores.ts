@@ -6,6 +6,7 @@ import { filtroDoEscopo, type EscopoCompras } from "@/lib/db/compras-acesso"
 import { SITUACOES_SEM_VALOR, valorDaCompraSuspeito } from "@/lib/compras-valor-regras"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Indicadores analíticos de Aquisição (página principal): o que foi comprado
@@ -209,7 +210,7 @@ async function calcularIndicadores(
     const { data, error } = await q.order("id").range(i * LOTE, i * LOTE + LOTE - 1)
     if (error) {
       if (esquemaAusente(error)) return null
-      throw new Error(`Falha ao ler as compras: ${error.message}`)
+      throw new Error(`Falha ao ler as compras: ${mensagemErro(error)}`)
     }
     processos.push(...(data ?? []))
     if ((data ?? []).length < LOTE) break

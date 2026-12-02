@@ -7,6 +7,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { obterPaginaLinks } from "@/lib/db/comunicacao-links"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comunicação › Página de links — escrita. Uma página por tenant (config em
@@ -54,7 +55,7 @@ export async function salvarConfigLinks(
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   revalidar()
   return { ok: "Página salva." }
 }
@@ -82,7 +83,7 @@ export async function adicionarLink(
     ativo: true,
     criado_por: sessao.usuario.id,
   })
-  if (error) return { erro: `Não foi possível adicionar: ${error.message}` }
+  if (error) return { erro: `Não foi possível adicionar: ${mensagemErro(error)}` }
   revalidar()
   return { ok: "Link adicionado." }
 }
@@ -112,7 +113,7 @@ export async function atualizarLink(
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Link não encontrado." }
   revalidar()
   return { ok: "Link salvo." }
@@ -132,7 +133,7 @@ export async function alternarAtivoLink(
     .update({ ativo: ativar, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível alterar: ${error.message}` }
+  if (error) return { erro: `Não foi possível alterar: ${mensagemErro(error)}` }
   revalidar()
   return { ok: ativar ? "Link reativado na página." : "Link oculto da página." }
 }
@@ -164,7 +165,7 @@ export async function moverLink(
       .from("comunicacao_links")
       .update({ ordem: l.ordem })
       .eq("id", l.id)
-    if (error) return { erro: `Não foi possível reordenar: ${error.message}` }
+    if (error) return { erro: `Não foi possível reordenar: ${mensagemErro(error)}` }
   }
   revalidar()
   return {}
@@ -183,7 +184,7 @@ export async function excluirLink(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   revalidar()
   return { ok: "Link excluído." }
 }

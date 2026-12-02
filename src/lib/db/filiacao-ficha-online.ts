@@ -20,6 +20,7 @@ import { bloqueioAtivo, limparFalhasLogin, registrarFalhaLogin } from "@/lib/log
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ficha de filiação online, começando pelo CPF (07/11/2026).
@@ -131,7 +132,7 @@ async function criarFicha(
     })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Não foi possível começar a ficha: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: `Não foi possível começar a ficha: ${mensagemErro(error)}` }
   await registrarEventoFicha(String(data.id), "ficha_iniciada", `caminho=${dados.caminho}`, dados.ip, dados.ua)
   await enviarLink(dados.email, dados.nome, token)
   return { id: String(data.id), token }
@@ -502,7 +503,7 @@ export async function salvarPassoDaFicha(
     .update({ ...patch, passo: Math.max(ficha.passo, passo), updated_at: new Date().toISOString() })
     .eq("id", ficha.id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -534,7 +535,7 @@ export async function concluirFicha(
     .eq("id", ficha.id)
     .eq("situacao", "em_preenchimento")
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível concluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível concluir: ${mensagemErro(error)}` }
   await registrarEventoFicha(ficha.id, "ficha_preenchida", null, ip, ua)
   return {}
 }

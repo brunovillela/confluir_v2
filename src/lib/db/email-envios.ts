@@ -9,6 +9,7 @@ import { envioDaMarca, motivoParaBarrar, mudancaDoEvento, processoEmail } from "
 import { usuarioIdAtual } from "@/lib/sessao-atual"
 import { createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * REGISTRO DOS E-MAILS (Gestão, 23/11/2026 — fase 1 da gestão do e-mail).
@@ -152,7 +153,7 @@ export async function registrarEventoEnvio(client: SupabaseClient, e: Record<str
     // Token da conta de uma entidade: só mexe nos e-mails dela.
     if (somenteEntidade) q = q.eq("emp_proprietaria_id", somenteEntidade)
     const { data, error } = await q.select("emp_proprietaria_id, destinatario").maybeSingle()
-    if (error) return `erro envio: ${error.message}`
+    if (error) return `erro envio: ${mensagemErro(error)}`
     // Rejeição definitiva: o endereço vai para os bloqueios (a Gestão libera).
     if (mudanca.rejeitado_em && data?.destinatario) {
       await bloquearPorRejeicao(String(data.emp_proprietaria_id), String(data.destinatario), String(mudanca.rejeicao ?? evento))
@@ -161,6 +162,6 @@ export async function registrarEventoEnvio(client: SupabaseClient, e: Record<str
     }
     return `envio: ${evento}`
   } catch (erro) {
-    return `erro envio: ${erro instanceof Error ? erro.message : String(erro)}`
+    return `erro envio: ${erro instanceof Error ? mensagemErro(erro) : String(erro)}`
   }
 }

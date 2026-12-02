@@ -9,6 +9,7 @@ import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { invalidarCacheProntuarios } from "@/lib/db/prontuario"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -65,7 +66,7 @@ export async function criarApontamento(
     if (error.code === "PGRST205" || error.code === "42P01") {
       return { erro: "A tabela do prontuário ainda não existe no banco." }
     }
-    return { erro: `Não foi possível registrar: ${error.message}` }
+    return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   }
 
   invalidarCacheProntuarios()
@@ -128,7 +129,7 @@ export async function atualizarApontamento(
     .eq("filiacao_id", filiacaoId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("origem", "manual")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Apontamento não encontrado." }
 
   invalidarCacheProntuarios()
@@ -159,7 +160,7 @@ export async function excluirApontamento(
     .eq("filiacao_id", filiacaoId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("origem", "manual")
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   invalidarCacheProntuarios()
   voltar(filiacaoId, "excluido")

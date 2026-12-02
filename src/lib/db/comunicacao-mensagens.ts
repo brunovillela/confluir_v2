@@ -36,6 +36,7 @@ import { ROTULOS_FORMA_RECEBIMENTO, type FormaRecebimento } from "@/lib/filiacao
 import { createAdminClient, createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual, origemDoTenant } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comunicação › Mensagens aos filiados. Cada mensagem (o parabéns de um dia ou
@@ -217,7 +218,7 @@ export async function aniversariantesDoDia(dataISO: string, opcoes: { tenantId?:
         .range(de, ate)
     )
   } catch (error) {
-    throw new Error(`Falha ao ler os aniversariantes: ${(error as Error).message}`)
+    throw new Error(`Falha ao ler os aniversariantes: ${mensagemErro(error)}`)
   }
   const linhas = porPessoa(todas)
   const chave = (l: LinhaFiliacao) => cpfConfiavel(texto(l.cpf)) ?? `id:${l.id}`
@@ -316,7 +317,7 @@ export async function obterConfigAniversario(opcoes: { tenantId?: string; db?: D
     r = await tabela().select(base).eq("emp_proprietaria_id", emp).maybeSingle()
   }
   const { data, error } = r as { data: Record<string, unknown> | null; error: typeof r.error }
-  if (error && !esquemaAusente(error)) throw new Error(`Falha ao ler a configuração: ${error.message}`)
+  if (error && !esquemaAusente(error)) throw new Error(`Falha ao ler a configuração: ${mensagemErro(error)}`)
   const nomes = data?.atualizado_por ? await nomesDosUsuarios([String(data.atualizado_por)]) : new Map<string, string>()
   const hora = Number(data?.hora_envio)
   return {
@@ -366,7 +367,7 @@ export async function salvarMensagemPadrao(c: TextoParabens, usuarioId: string):
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_MENSAGENS : `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_MENSAGENS : `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -394,7 +395,7 @@ export async function salvarEnvioAutomatico(
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_VESPERA : `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL_VESPERA : `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -426,7 +427,7 @@ export async function listarModelos(opcoes: { tenantId?: string; db?: Db } = {})
     .order("created_at")
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler as mensagens específicas: ${error.message}`)
+    throw new Error(`Falha ao ler as mensagens específicas: ${mensagemErro(error)}`)
   }
   return (data ?? []).map(mapearModelo)
 }
@@ -472,7 +473,7 @@ export async function salvarModelo(
   }
   if (id) {
     const { error } = await db.from("comunicacao_aniversario_modelos").update(campos).eq("id", id).eq("emp_proprietaria_id", emp)
-    return error ? { erro: `Não foi possível salvar: ${error.message}` } : { id }
+    return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : { id }
   }
   // Nova entra no fim da lista.
   const { data: ultima } = await db
@@ -487,14 +488,14 @@ export async function salvarModelo(
     .insert({ ...campos, emp_proprietaria_id: emp, ordem: (Number(ultima?.ordem) || 0) + 1 })
     .select("id")
     .single()
-  if (error || !data) return { erro: esquemaAusente(error) ? AVISO_SQL_MODELOS : `Não foi possível criar: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: esquemaAusente(error) ? AVISO_SQL_MODELOS : `Não foi possível criar: ${mensagemErro(error)}` }
   return { id: String(data.id) }
 }
 
 export async function excluirModelo(id: string): Promise<{ erro?: string }> {
   const db = await createAdminClient()
   const { error } = await db.from("comunicacao_aniversario_modelos").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Sobe ou desce uma mensagem na lista (a primeira que a pessoa atender vale). */
@@ -577,7 +578,7 @@ export async function prepararAniversario(dataISO: string, opcoes: { tenantId?: 
     .eq("tipo", "aniversario")
     .eq("referencia", dataISO)
     .maybeSingle()
-  if (erroBusca) return { erro: esquemaAusente(erroBusca) ? AVISO_SQL_MENSAGENS : erroBusca.message }
+  if (erroBusca) return { erro: esquemaAusente(erroBusca) ? AVISO_SQL_MENSAGENS : mensagemErro(erroBusca) }
   let mensagemId = texto(existente?.id)
   const pessoas = await aniversariantesDoDia(dataISO, { tenantId: emp, db })
   // Dia sem aniversariante não vira mensagem.
@@ -614,7 +615,7 @@ export async function prepararAniversario(dataISO: string, opcoes: { tenantId?: 
         .eq("referencia", dataISO)
         .maybeSingle()
       mensagemId = texto(outra?.id)
-      if (!mensagemId) return { erro: `Não foi possível preparar o parabéns: ${error?.message ?? "?"}` }
+      if (!mensagemId) return { erro: `Não foi possível preparar o parabéns: ${mensagemErro(error)}` }
     } else {
       mensagemId = String(nova.id)
     }
@@ -646,7 +647,7 @@ export async function prepararAniversario(dataISO: string, opcoes: { tenantId?: 
         { onConflict: "mensagem_id,cpf", ignoreDuplicates: true }
       )
       .select("id, email_situacao")
-    if (error) return { erro: `Não foi possível registrar os aniversariantes: ${error.message}` }
+    if (error) return { erro: `Não foi possível registrar os aniversariantes: ${mensagemErro(error)}` }
 
     // Quem ainda está na fila recebe o texto atual (a mensagem pode ter sido editada).
     if (cfg.completo) {
@@ -723,7 +724,7 @@ export async function mensagemDoAniversario(dataISO: string): Promise<{ mensagem
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return { mensagem: null, envios: [] }
-    throw new Error(`Falha ao ler o parabéns: ${error.message}`)
+    throw new Error(`Falha ao ler o parabéns: ${mensagemErro(error)}`)
   }
   if (!data) return { mensagem: null, envios: [] }
   return { mensagem: mapearMensagem(data), envios: await enviosDaMensagem(String(data.id)) }
@@ -765,7 +766,7 @@ export async function enviosDaMensagem(mensagemId: string): Promise<Envio[]> {
       .order("nome")
       .order("id")
       .range(de, de + 999)
-    if (error) throw new Error(`Falha ao ler os destinatários: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler os destinatários: ${mensagemErro(error)}`)
     linhas.push(...(data ?? []))
     if ((data ?? []).length < 1000) break
   }
@@ -795,7 +796,7 @@ export async function marcarWhatsapp(envioId: string, usuarioId: string): Promis
     .update({ whatsapp_em: new Date().toISOString(), whatsapp_por: usuarioId })
     .eq("id", envioId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /**
@@ -842,7 +843,7 @@ export async function enviarLote(
     .eq("id", mensagemId)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
-  if (erroMsg || !m) return { enviados: 0, falhas: 0, restantes: 0, erro: erroMsg?.message ?? "Mensagem não encontrada." }
+  if (erroMsg || !m) return { enviados: 0, falhas: 0, restantes: 0, erro: mensagemErro(erroMsg) }
   const msg = mapearMensagem(m)
   if (msg.situacao === "cancelada") return { enviados: 0, falhas: 0, restantes: 0, erro: "A mensagem foi cancelada." }
 
@@ -861,7 +862,7 @@ export async function enviarLote(
     .eq("email_situacao", "pendente")
     .order("id")
     .limit(opcoes.limite ?? LOTE_PADRAO)
-  if (error) return { enviados: 0, falhas: 0, restantes: 0, erro: error.message }
+  if (error) return { enviados: 0, falhas: 0, restantes: 0, erro: mensagemErro(error) }
 
   // Reserva: só fica com o e-mail quem conseguiu passá-lo de "pendente" para
   // "processando". A tela e o agendador podem rodar juntos sem repetir envio.
@@ -873,7 +874,7 @@ export async function enviarLote(
         .eq("email_situacao", "pendente")
         .select("id, filiacao_id, cpf, nome, email, assunto, corpo")
     : { data: [], error: null }
-  if (erroReserva) return { enviados: 0, falhas: 0, restantes: 0, erro: erroReserva.message }
+  if (erroReserva) return { enviados: 0, falhas: 0, restantes: 0, erro: mensagemErro(erroReserva) }
   const meus = new Set((pendentes ?? []).map((p) => String(p.id)))
 
   // O mesmo e-mail em duas pessoas (casal, e-mail da família) recebe uma vez.
@@ -893,7 +894,7 @@ export async function enviarLote(
   } catch (e) {
     // Devolve a reserva à fila em vez de arriscar mandar em dobro.
     if (meus.size) await db.from("comunicacao_envios").update({ email_situacao: "pendente" }).in("id", [...meus])
-    return { enviados: 0, falhas: 0, restantes: 0, erro: e instanceof Error ? e.message : String(e) }
+    return { enviados: 0, falhas: 0, restantes: 0, erro: e instanceof Error ? mensagemErro(e) : String(e) }
   }
   const vistos = new Set(
     jaEnviados.filter((e) => !meus.has(String(e.id))).map((e) => String(e.email ?? "").toLowerCase())
@@ -979,7 +980,7 @@ export async function reenviarFalhas(mensagemId: string): Promise<{ erro?: strin
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("email_situacao", "falha")
     .select("id")
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await admin.from("comunicacao_mensagens").update({ situacao: "enviando" }).eq("id", mensagemId)
   return { quantos: (data ?? []).length }
 }
@@ -1073,7 +1074,7 @@ export async function destinatariosDoRecorte(
         .filter((fatia) => fatia.length)
         .map(async (fatia) => {
           const { data, error } = await db.from("filiacoes").select(CAMPOS_CONTATO).eq("emp_proprietaria_id", emp).in("id", fatia)
-          if (error) throw new Error(`Falha ao ler os contatos: ${error.message}`)
+          if (error) throw new Error(`Falha ao ler os contatos: ${mensagemErro(error)}`)
           return data ?? []
         })
     )
@@ -1143,7 +1144,7 @@ export async function listarMalasDiretas(): Promise<{ disponivel: boolean; mensa
     .limit(100)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, mensagens: [] }
-    throw new Error(`Falha ao ler as mensagens: ${error.message}`)
+    throw new Error(`Falha ao ler as mensagens: ${mensagemErro(error)}`)
   }
   const nomes = await nomesDosUsuarios((data ?? []).map((d) => texto(d.criado_por)).filter((v): v is string => !!v))
   const mensagens = await Promise.all(
@@ -1173,7 +1174,7 @@ export async function obterMalaDireta(id: string): Promise<MensagemResumo | null
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error) || error.code === "22P02") return null
-    throw new Error(`Falha ao ler a mensagem: ${error.message}`)
+    throw new Error(`Falha ao ler a mensagem: ${mensagemErro(error)}`)
   }
   if (!data) return null
   const nomes = data.criado_por ? await nomesDosUsuarios([String(data.criado_por)]) : undefined
@@ -1196,7 +1197,7 @@ export async function criarMalaDireta(usuarioId: string): Promise<{ id?: string;
     })
     .select("id")
     .single()
-  if (error || !data) return { erro: esquemaAusente(error) ? AVISO_SQL_MENSAGENS : `Não foi possível criar: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: esquemaAusente(error) ? AVISO_SQL_MENSAGENS : `Não foi possível criar: ${mensagemErro(error)}` }
   return { id: String(data.id) }
 }
 
@@ -1227,7 +1228,7 @@ export async function salvarMalaDireta(id: string, d: DadosMalaDireta, usuarioId
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: `Não foi possível salvar: ${error.message}` } : {}
+  return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
 }
 
 /** O que falta para a mensagem poder sair. */
@@ -1248,7 +1249,7 @@ async function fecharDestinatarios(m: MensagemResumo): Promise<{ erro?: string; 
   const { recorte, pessoas } = await destinatariosDoRecorte(m.filtros)
   if (!pessoas.length) return { erro: "Ninguém está no recorte escolhido." }
   const { error: erroLimpa } = await db.from("comunicacao_envios").delete().eq("mensagem_id", m.id)
-  if (erroLimpa) return { erro: `Não foi possível preparar os destinatários: ${erroLimpa.message}` }
+  if (erroLimpa) return { erro: `Não foi possível preparar os destinatários: ${mensagemErro(erroLimpa)}` }
   for (let i = 0; i < pessoas.length; i += 500) {
     const { error } = await db.from("comunicacao_envios").insert(
       pessoas.slice(i, i + 500).map((p) => ({
@@ -1262,7 +1263,7 @@ async function fecharDestinatarios(m: MensagemResumo): Promise<{ erro?: string; 
         email_situacao: p.descadastrado ? "descadastrado" : p.email ? "pendente" : "sem_email",
       }))
     )
-    if (error) return { erro: `Não foi possível registrar os destinatários: ${error.message}` }
+    if (error) return { erro: `Não foi possível registrar os destinatários: ${mensagemErro(error)}` }
   }
   return { recorte }
 }
@@ -1306,7 +1307,7 @@ export async function liberarMalaDireta(
     })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Agendada volta a rascunho: a lista de destinatários é refeita quando liberar de novo. */
@@ -1320,7 +1321,7 @@ export async function desfazerAgendamento(id: string, usuarioId: string): Promis
     .update({ situacao: "rascunho", agendada_para: null, atualizado_por: usuarioId, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 /** Interrompe um envio em andamento: os que faltavam não recebem. */
@@ -1333,7 +1334,7 @@ export async function interromperEnvio(id: string, usuarioId: string): Promise<{
     .update({ situacao: "cancelada", atualizado_por: usuarioId, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 export async function excluirRascunho(id: string): Promise<{ erro?: string }> {
@@ -1341,7 +1342,7 @@ export async function excluirRascunho(id: string): Promise<{ erro?: string }> {
   if (!m || m.situacao !== "rascunho") return { erro: "Só um rascunho pode ser excluído." }
   const db = await createAdminClient()
   const { error } = await db.from("comunicacao_mensagens").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── Agendador ──────────────────────────────────────────────────────────────
@@ -1371,7 +1372,7 @@ export async function executarMalasDiretas(prazo: number, somente?: string | nul
     .lte("agendada_para", hoje)
   if (somente) qa = qa.eq("emp_proprietaria_id", somente)
   const { data: agendadas, error: erroAgenda } = await qa
-  if (erroAgenda) return esquemaAusente(erroAgenda) ? [] : [{ tenant: "-", mensagem: "-", enviados: 0, falhas: 0, restantes: 0, erro: erroAgenda.message }]
+  if (erroAgenda) return esquemaAusente(erroAgenda) ? [] : [{ tenant: "-", mensagem: "-", enviados: 0, falhas: 0, restantes: 0, erro: mensagemErro(erroAgenda) }]
   const chegaram = (agendadas ?? [])
     .filter((m) => String(m.agendada_para) < hoje || Number(m.agendada_hora ?? HORA_ENVIO_PADRAO) <= hora)
     .map((m) => String(m.id))
@@ -1406,7 +1407,7 @@ export async function executarMalasDiretas(prazo: number, somente?: string | nul
       }
       resultados.push({ tenant: tenantId, mensagem: mensagemId, enviados, falhas, restantes })
     } catch (e) {
-      resultados.push({ tenant: tenantId, mensagem: mensagemId, enviados, falhas, restantes, erro: e instanceof Error ? e.message : String(e) })
+      resultados.push({ tenant: tenantId, mensagem: mensagemId, enviados, falhas, restantes, erro: e instanceof Error ? mensagemErro(e) : String(e) })
     }
   }
   return resultados
@@ -1566,7 +1567,7 @@ export async function executarAniversarios(prazo: number, somente?: string | nul
         if (r) resultados.push(r)
       }
     } catch (e) {
-      resultados.push({ tenant: tenantId, dia: hoje, enviados: 0, falhas: 0, erro: e instanceof Error ? e.message : String(e) })
+      resultados.push({ tenant: tenantId, dia: hoje, enviados: 0, falhas: 0, erro: e instanceof Error ? mensagemErro(e) : String(e) })
     }
   }
   return resultados
@@ -1605,6 +1606,6 @@ export async function criarMalaDiretaPronta(usuarioId: string, d: DadosMalaDiret
     })
     .select("id")
     .single()
-  if (error || !data) return { erro: esquemaAusente(error) ? AVISO_SQL_MENSAGENS : `Não foi possível criar: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: esquemaAusente(error) ? AVISO_SQL_MENSAGENS : `Não foi possível criar: ${mensagemErro(error)}` }
   return { id: String(data.id) }
 }

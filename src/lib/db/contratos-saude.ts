@@ -4,6 +4,7 @@ import { esquemaAusente, hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import { vigenciaDe } from "@/lib/contratos-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * SAÚDE DOS CONTRATOS (08/11/2026) — como a saúde dos cadastros da filiação:
@@ -114,7 +115,7 @@ export async function saudeContratos(opcoes: { verSigilosos: boolean }): Promise
     )
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return vazio
-    throw new Error(`Falha ao ler contratos: ${(e as Error).message}`)
+    throw new Error(`Falha ao ler contratos: ${mensagemErro(e)}`)
   }
 
   const hoje = hojeSP()

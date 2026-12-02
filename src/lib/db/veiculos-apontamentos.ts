@@ -4,6 +4,7 @@ import { esquemaAusente, texto } from "@/lib/db/comum"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Veículos › Checklist — APONTAMENTOS.
@@ -127,7 +128,7 @@ export async function apontamentosAbertos(
     .limit(1000)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar os apontamentos: ${error.message}`)
+    throw new Error(`Falha ao listar os apontamentos: ${mensagemErro(error)}`)
   }
   const linhas = (data ?? []) as Record<string, unknown>[]
   const manut = await rotulosDasManutencoes(
@@ -151,7 +152,7 @@ export async function apontamentosDoVeiculo(
     .limit(limite)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar os apontamentos: ${error.message}`)
+    throw new Error(`Falha ao listar os apontamentos: ${mensagemErro(error)}`)
   }
   const linhas = (data ?? []) as Record<string, unknown>[]
   const manut = await rotulosDasManutencoes(
@@ -215,7 +216,7 @@ export async function vincularManutencao(
     .from("veiculos_checklist_apontamentos")
     .update({ manutencao_id: manutencaoId })
     .eq("id", apontamentoId)
-  if (error) return { erro: `Não foi possível vincular: ${error.message}` }
+  if (error) return { erro: `Não foi possível vincular: ${mensagemErro(error)}` }
   return { veiculoId: String(a.veiculo_id) }
 }
 
@@ -274,7 +275,7 @@ export async function aplicarChecklistAosApontamentos(dados: {
       .eq("emp_proprietaria_id", emp)
     if (error)
       return {
-        erro: `Não foi possível atualizar o apontamento: ${error.message}`,
+        erro: `Não foi possível atualizar o apontamento: ${mensagemErro(error)}`,
       }
   }
   if (dados.novos.length) {
@@ -292,7 +293,7 @@ export async function aplicarChecklistAosApontamentos(dados: {
         })),
       )
     if (error)
-      return { erro: `Não foi possível abrir o apontamento: ${error.message}` }
+      return { erro: `Não foi possível abrir o apontamento: ${mensagemErro(error)}` }
   }
   return {}
 }

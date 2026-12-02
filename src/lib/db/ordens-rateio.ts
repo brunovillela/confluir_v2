@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Rateio de uma ordem de pagamento — a divisão entre contas contábeis quando
@@ -30,7 +31,7 @@ export async function rateioDaOrdem(ordemId: string): Promise<LinhaRateio[]> {
     .order("ordem", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler o rateio: ${error.message}`)
+    throw new Error(`Falha ao ler o rateio: ${mensagemErro(error)}`)
   }
   const linhas = (data ?? []) as Record<string, unknown>[]
   if (linhas.length === 0) return []

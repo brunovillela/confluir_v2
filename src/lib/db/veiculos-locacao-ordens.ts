@@ -13,6 +13,7 @@ import { receberDocumentoFiscal } from "@/lib/db/ordens-documento"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { TIPO_ORDEM_RPA } from "@/lib/rpa-calculo"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 // Editar/excluir UMA cobrança pela tela do contrato de locação (Veículos), com
 // as MESMAS travas do contrato de Compras (ordemMexivelPeloContrato): não paga,
@@ -30,7 +31,7 @@ async function ordemDaLocacao(contratoId: string, ordemId: string) {
     .eq("emp_proprietaria_id", await tenantAtual())
     .not("excluido", "is", true)
     .maybeSingle()
-  if (error) return { erro: `Falha ao carregar a ordem: ${error.message}` }
+  if (error) return { erro: `Falha ao carregar a ordem: ${mensagemErro(error)}` }
   if (!o || texto(o.contrato_aluguel_id) !== contratoId) {
     return { erro: "Ordem não encontrada neste contrato." }
   }
@@ -120,7 +121,7 @@ export async function excluirOrdemAluguel(
     .eq("id", ordemId)
     .eq("situacao", String(o.situacao))
     .select("id")
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return {
       erro: "A ordem mudou de situação enquanto você decidia — recarregue a página.",
@@ -187,7 +188,7 @@ export async function anexarDocumentosOrdemAluguel(
         .eq("id", ordemId)
       if (erroBoleto) {
         await admin.storage.from("compras").remove([caminhoBoleto])
-        return { erro: `A fatura foi recebida, mas o boleto não foi salvo: ${erroBoleto.message}` }
+        return { erro: `A fatura foi recebida, mas o boleto não foi salvo: ${mensagemErro(erroBoleto)}` }
       }
       await registrarEvento(
         ordemId,
@@ -220,7 +221,7 @@ export async function anexarDocumentosOrdemAluguel(
     .eq("id", ordemId)
   if (error) {
     await admin.storage.from("compras").remove(Object.values(mudancas))
-    return { erro: `Não foi possível salvar os documentos: ${error.message}` }
+    return { erro: `Não foi possível salvar os documentos: ${mensagemErro(error)}` }
   }
   const partes = [
     fatura

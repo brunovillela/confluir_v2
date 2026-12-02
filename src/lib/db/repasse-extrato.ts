@@ -8,6 +8,7 @@ import { prazoDaCompetencia, type TipoContribuicao } from "@/lib/repasse"
 import { sugerirDepositos, type CreditoExtrato, type RelacaoSemDeposito, type Sugestao } from "@/lib/repasse-extrato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Depósitos das fontes pagadoras achados no extrato (15/11/2026). Junta as
@@ -52,7 +53,7 @@ export async function depositosNoExtrato(empresaId?: string): Promise<DepositosN
     .limit(1)
   if (erroExtrato) {
     if (esquemaAusente(erroExtrato)) return { disponivel: false, sugestoes: [], ultimoExtrato: null }
-    throw new Error(`Falha ao ler os extratos: ${erroExtrato.message}`)
+    throw new Error(`Falha ao ler os extratos: ${mensagemErro(erroExtrato)}`)
   }
   const ultimoExtrato = ult?.[0] ? String(ult[0].periodo_ate ?? ult[0].created_at).slice(0, 10) : null
   if (!ultimoExtrato) return { disponivel: true, sugestoes: [], ultimoExtrato: null }

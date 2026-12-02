@@ -3,6 +3,7 @@ import "server-only"
 import { hojeSP, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * DEVOLVIDAS PARADAS (26/11/2026). Ordem devolvida ("Aguardando informações")
@@ -43,7 +44,7 @@ export async function listarDevolvidasParadas(): Promise<DevolvidaParada[]> {
     .eq("situacao", "Aguardando informações")
     .not("excluido", "is", true)
     .limit(1000)
-  if (error) throw new Error(`Falha ao ler as ordens devolvidas: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler as ordens devolvidas: ${mensagemErro(error)}`)
   const ordens = data ?? []
   if (!ordens.length) return []
   const ids = ordens.map((o) => String(o.id))

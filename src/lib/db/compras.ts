@@ -33,6 +33,7 @@ import {
   type DetalhePagamento,
 } from "@/lib/db/compras-pagamento"
 import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Compras — processos de aquisição (espelha o fluxo do Bubble, confirmado
@@ -503,7 +504,7 @@ export async function listarProcessos(
     if (esquemaAusente(error)) {
       return { linhas: [], total: 0, pagina: 1, totalPaginas: 1 }
     }
-    throw new Error(`Falha ao listar processos: ${error.message}`)
+    throw new Error(`Falha ao listar processos: ${mensagemErro(error)}`)
   }
 
   const linhas = (data ?? []) as Record<string, unknown>[]
@@ -689,7 +690,7 @@ export async function buscarProcesso(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar o processo: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar o processo: ${mensagemErro(error)}`)
   if (!p) return null
 
   const [propostasRes, fornecimentosRes, ordensRes] = await Promise.all([
@@ -716,7 +717,7 @@ export async function buscarProcesso(
   ])
 
   if (ordensRes.error && !esquemaAusente(ordensRes.error)) {
-    throw new Error(`Falha ao buscar ordens: ${ordensRes.error.message}`)
+    throw new Error(`Falha ao buscar ordens: ${mensagemErro(ordensRes.error)}`)
   }
   const propostasBrutas = (propostasRes.data ??
     []) as Record<string, unknown>[]
@@ -725,7 +726,7 @@ export async function buscarProcesso(
     : ((fornecimentosRes.data ?? []) as Record<string, unknown>[])
   if (fornecimentosRes.error && !esquemaAusente(fornecimentosRes.error)) {
     throw new Error(
-      `Falha ao buscar fornecimentos: ${fornecimentosRes.error.message}`
+      `Falha ao buscar fornecimentos: ${mensagemErro(fornecimentosRes.error)}`
     )
   }
 
@@ -996,7 +997,7 @@ export async function criarSolicitacao(
   })
   if (error || !data) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível registrar a solicitação: ${error?.message}` }
+    return { erro: `Não foi possível registrar a solicitação: ${mensagemErro(error)}` }
   }
   avisarCompradores(String(data.id), nova)
   return { id: String(data.id) }
@@ -1120,7 +1121,7 @@ export async function criarCompraDireta(
   if (erroProcesso || !processo) {
     if (esquemaAusente(erroProcesso)) return { erro: AVISO_SQL }
     return {
-      erro: `Não foi possível registrar a compra: ${erroProcesso?.message}`,
+      erro: `Não foi possível registrar a compra: ${mensagemErro(erroProcesso)}`,
     }
   }
 
@@ -1157,7 +1158,7 @@ export async function criarCompraDireta(
     ])
     if (erroPropostas) {
       await apagarProcessoNovo()
-      return { erro: `Não foi possível registrar os orçamentos: ${erroPropostas.message}` }
+      return { erro: `Não foi possível registrar os orçamentos: ${mensagemErro(erroPropostas)}` }
     }
   }
 
@@ -1199,7 +1200,7 @@ export async function criarCompraDireta(
     // Apontamentos da auditoria: nada fica gravado; a tela pergunta.
     if (erroOrdem?.apontamentos) return { apontamentos: erroOrdem.apontamentos }
     return {
-      erro: `Não foi possível gerar a ordem de pagamento: ${erroOrdem?.message}`,
+      erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}`,
     }
   }
   const apagarOrdem = async () => {
@@ -1234,7 +1235,7 @@ export async function criarCompraDireta(
     await apagarProcessoNovo()
     if (esquemaAusente(erroFornecimento)) return { erro: AVISO_SQL }
     return {
-      erro: `Não foi possível registrar o fornecimento: ${erroFornecimento?.message}`,
+      erro: `Não foi possível registrar o fornecimento: ${mensagemErro(erroFornecimento)}`,
     }
   }
   // A ordem aponta para o fornecimento que paga (vários pagamentos; sem a
@@ -1301,7 +1302,7 @@ export async function cancelarProcesso(
     .select("id, codigo, solicitacao_produto, solicitante_id, aquisicao_direta")
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível cancelar: ${error.message}` }
+    return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   }
   const linha = (data ?? [])[0] as Record<string, unknown> | undefined
   if (!linha) {
@@ -1362,7 +1363,7 @@ export async function iniciarCotacao(
     .eq("cancelado", false)
     .eq("comprado", false)
     .select("id")
-  if (error) return { erro: `Não foi possível iniciar a cotação: ${error.message}` }
+  if (error) return { erro: `Não foi possível iniciar a cotação: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "Processo não encontrado, já comprado ou cancelado." }
   }
@@ -1392,7 +1393,7 @@ export async function encerrarCotacao(
     .eq("id", processoId)
     .eq("em_cotacao", true)
     .select("id")
-  if (error) return { erro: `Não foi possível encerrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível encerrar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "A cotação não está aberta." }
   return {}
 }
@@ -1413,7 +1414,7 @@ export async function reabrirCotacao(
     .eq("cancelado", false)
     .eq("comprado", false)
     .select("id")
-  if (error) return { erro: `Não foi possível reabrir: ${error.message}` }
+  if (error) return { erro: `Não foi possível reabrir: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "Processo não encontrado, já comprado ou cancelado." }
   }
@@ -1444,7 +1445,7 @@ export async function adicionarProposta(
   })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível registrar a proposta: ${error.message}` }
+    return { erro: `Não foi possível registrar a proposta: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -1458,7 +1459,7 @@ export async function removerProposta(
     .delete()
     .eq("id", propostaId)
     .eq("escolhida", false)
-  if (error) return { erro: `Não foi possível remover: ${error.message}` }
+  if (error) return { erro: `Não foi possível remover: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1480,7 +1481,7 @@ export async function definirEscolhaProposta(
     .select("id")
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível salvar a escolha: ${error.message}` }
+    return { erro: `Não foi possível salvar a escolha: ${mensagemErro(error)}` }
   }
   if ((data ?? []).length === 0) return { erro: "Proposta não encontrada." }
   return {}
@@ -1607,7 +1608,7 @@ export async function salvarJustificativaPropostaUnica(
     .eq("id", processoId)
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível gravar a justificativa: ${error.message}` }
+    return { erro: `Não foi possível gravar a justificativa: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -1671,7 +1672,7 @@ export async function cotacaoRapida(dados: {
     .eq("id", dados.processoId)
   if (erroCotacao) {
     if (esquemaAusente(erroCotacao)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível registrar a cotação: ${erroCotacao.message}` }
+    return { erro: `Não foi possível registrar a cotação: ${mensagemErro(erroCotacao)}` }
   }
   const agora = new Date().toISOString()
   const emp = await tenantAtual()
@@ -1702,7 +1703,7 @@ export async function cotacaoRapida(dados: {
   }
   if (erroPropostas) {
     await desfazer()
-    return { erro: `Não foi possível registrar as propostas: ${erroPropostas.message}` }
+    return { erro: `Não foi possível registrar as propostas: ${mensagemErro(erroPropostas)}` }
   }
   const { erro } = await registrarCompra(dados.processoId, dados.usuarioId, dados.dataCompra)
   if (erro) {
@@ -1734,7 +1735,7 @@ export async function registrarCompra(
     .eq("escolhida", true)
   if (erroPropostas) {
     if (esquemaAusente(erroPropostas)) return { erro: AVISO_SQL }
-    return { erro: `Falha ao buscar propostas: ${erroPropostas.message}` }
+    return { erro: `Falha ao buscar propostas: ${mensagemErro(erroPropostas)}` }
   }
   if ((escolhidas ?? []).length === 0) {
     return { erro: "Nenhuma proposta escolhida — escolha antes de comprar." }
@@ -1775,7 +1776,7 @@ export async function registrarCompra(
   if (erroFornecimentos) {
     if (esquemaAusente(erroFornecimentos)) return { erro: AVISO_SQL }
     return {
-      erro: `Não foi possível criar os fornecimentos: ${erroFornecimentos.message}`,
+      erro: `Não foi possível criar os fornecimentos: ${mensagemErro(erroFornecimentos)}`,
     }
   }
 
@@ -1795,7 +1796,7 @@ export async function registrarCompra(
     })
     .eq("id", processoId)
   if (erroProcesso) {
-    return { erro: `Fornecimentos criados, mas falhou a atualização do processo: ${erroProcesso.message}` }
+    return { erro: `Fornecimentos criados, mas falhou a atualização do processo: ${mensagemErro(erroProcesso)}` }
   }
   // Onda 2 (U2): os fornecimentos comprados entram na fila de quem recebe.
   {
@@ -1889,7 +1890,7 @@ export async function materializarFornecimentoLegado(
     .eq("id", processoId)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
-  if (error) return { erro: `Falha ao buscar o processo: ${error.message}` }
+  if (error) return { erro: `Falha ao buscar o processo: ${mensagemErro(error)}` }
   if (!p) return { erro: "Processo não encontrado." }
   const { data: existente } = await admin
     .from("compras_fornecimentos")
@@ -1931,7 +1932,7 @@ export async function materializarFornecimentoLegado(
     })
     .select("id")
     .single()
-  if (erroIns || !novo) return { erro: `Não foi possível preparar o fornecimento: ${erroIns?.message}` }
+  if (erroIns || !novo) return { erro: `Não foi possível preparar o fornecimento: ${mensagemErro(erroIns)}` }
 
   if ((ordens ?? []).length) {
     const { error: erroVinculo } = await admin
@@ -1982,7 +1983,7 @@ export async function gerarOrdemFornecimento(
     .maybeSingle()
   if (erroBusca) {
     if (esquemaAusente(erroBusca)) return { erro: AVISO_SQL }
-    return { erro: `Falha ao buscar o fornecimento: ${erroBusca.message}` }
+    return { erro: `Falha ao buscar o fornecimento: ${mensagemErro(erroBusca)}` }
   }
   if (!f) return { erro: "Fornecimento não encontrado." }
 
@@ -2072,7 +2073,7 @@ export async function gerarOrdemFornecimento(
     if (erroOrdem?.apontamentos) {
       return { apontamentos: apontamentoExcedente ? [...erroOrdem.apontamentos, apontamentoExcedente] : erroOrdem.apontamentos }
     }
-    return { erro: `Não foi possível gerar a ordem: ${erroOrdem?.message}` }
+    return { erro: `Não foi possível gerar a ordem: ${mensagemErro(erroOrdem)}` }
   }
   if (apontamentoExcedente) {
     const { error: erroVer } = await admin.from("ordens_pagamento_verificacoes").insert({
@@ -2101,7 +2102,7 @@ export async function gerarOrdemFornecimento(
       .is("ordem_pagamento_id", null)
     if (erroVinculo) {
       await admin.from("ordens_pagamento").delete().eq("id", ordem.id)
-      return { erro: `Não foi possível vincular a ordem: ${erroVinculo.message}` }
+      return { erro: `Não foi possível vincular a ordem: ${mensagemErro(erroVinculo)}` }
     }
   }
   if (credito.usos.length && dados.usuarioId) {
@@ -2142,7 +2143,7 @@ export async function registrarRecebimento(
     .select("id, processo_id")
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
-    return { erro: `Não foi possível registrar o recebimento: ${error.message}` }
+    return { erro: `Não foi possível registrar o recebimento: ${mensagemErro(error)}` }
   }
   const linha = (alterados ?? [])[0]
   if (!linha) return { erro: "Fornecimento não encontrado ou já recebido." }
@@ -2208,7 +2209,7 @@ export async function listarRecebimentosPendentes(): Promise<{
     )
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return { disponivel: false, pendentes: [] }
-    throw new Error(`Falha ao listar recebimentos: ${e instanceof Error ? e.message : "?"}`)
+    throw new Error(`Falha ao listar recebimentos: ${e instanceof Error ? mensagemErro(e) : "?"}`)
   }
   const processoIds = [
     ...new Set(brutos.map((x) => String(x.processo_id)).filter(Boolean)),
@@ -2327,7 +2328,7 @@ export async function listarOrdensParaAvaliacao(
     .eq("situacao", "Em autorização")
     .not("excluido", "is", true)
     .order("vencimento", { ascending: true, nullsFirst: false })
-  if (error) throw new Error(`Falha ao listar ordens: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar ordens: ${mensagemErro(error)}`)
 
   const brutas = (data ?? []) as Record<string, unknown>[]
   const ordens = await normalizarOrdens(brutas)
@@ -2547,7 +2548,7 @@ export async function listarFornecedores(
         .range(de, ate)
     )
   } catch (e) {
-    throw new Error(`Falha ao listar fornecedores: ${(e as Error).message}`)
+    throw new Error(`Falha ao listar fornecedores: ${mensagemErro(e)}`)
   }
   return data.map((e) => ({
     id: String(e.id),
@@ -2582,7 +2583,7 @@ export async function listarDepartamentos(): Promise<OpcaoLookup[]> {
   let { data, error } = await consulta(true)
   // Sem supabase/departamentos-ajustes.sql ainda não há legado.
   if (error && esquemaAusente(error)) ({ data, error } = await consulta(false))
-  if (error) throw new Error(`Falha ao listar departamentos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar departamentos: ${mensagemErro(error)}`)
   return (data ?? []).map((d) => ({
     id: String(d.id),
     nome: String(d.departamento ?? "(sem nome)"),
@@ -2637,7 +2638,7 @@ export async function listarProjetosAbertos(): Promise<ProjetoCompraOpcao[]> {
     .eq("emp_proprietaria_id", await tenantAtual())
     .not("finalizado", "is", true)
     .order("descricao_sumaria", { ascending: true })
-  if (error) throw new Error(`Falha ao listar projetos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar projetos: ${mensagemErro(error)}`)
   return (data ?? []).map((p) => ({
     id: String(p.id),
     nome: String(p.descricao_sumaria ?? "(sem nome)"),
@@ -2663,7 +2664,7 @@ export async function listarCentrosCustoParaCompra(): Promise<
     .order("classificador", { ascending: true, nullsFirst: false })
     .order("nome_da_conta", { ascending: true })
   if (error) {
-    throw new Error(`Falha ao listar centros de custo: ${error.message}`)
+    throw new Error(`Falha ao listar centros de custo: ${mensagemErro(error)}`)
   }
   return (data ?? [])
     .filter((c) => c.usavel !== false)
@@ -2718,7 +2719,7 @@ export async function listarFilaComprador(): Promise<{
     )
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return { disponivel: false, itens: [] }
-    throw new Error(`Falha ao listar a fila do comprador: ${e instanceof Error ? e.message : "?"}`)
+    throw new Error(`Falha ao listar a fila do comprador: ${e instanceof Error ? mensagemErro(e) : "?"}`)
   }
 
   const deptoIds = [
@@ -2789,7 +2790,7 @@ export async function subirPdfCompras(
   const { error } = await admin.storage
     .from("compras")
     .upload(caminho, arquivo, { contentType: "application/pdf" })
-  if (error) return { erro: `Falha ao subir o arquivo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -2820,7 +2821,7 @@ export async function subirComprovanteCompras(
   const { error } = await admin.storage
     .from("compras")
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (error) return { erro: `Falha ao subir o arquivo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
   return { caminho }
 }
 

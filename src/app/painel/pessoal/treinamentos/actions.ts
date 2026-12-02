@@ -13,6 +13,7 @@ import {
 } from "@/lib/db/treinamentos"
 import { voltarNaLista } from "@/lib/lista-estado-servidor"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 async function exigirAcesso() {
   // Sem chave dedicada no Bubble para treinamentos — só a gestão.
@@ -69,7 +70,7 @@ export async function criarTreinamento(
     .select("id")
     .single()
   if (error || !data) {
-    return { erro: `Não foi possível criar: ${error?.message}` }
+    return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
 
   revalidar(data.id)
@@ -96,7 +97,7 @@ export async function atualizarTreinamento(
       { count: "exact" }
     )
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Treinamento não encontrado." }
 
   revalidar(id)
@@ -130,7 +131,7 @@ export async function excluirTreinamento(
     .from("pessoal_treinamentos")
     .delete({ count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (excluidos === 0) return { erro: "Treinamento não encontrado." }
 
   revalidar()
@@ -164,7 +165,7 @@ async function subirCertificado(
   const { error } = await admin.storage
     .from("pessoal")
     .upload(caminho, arquivo, { contentType: arquivo.type })
-  if (error) return { erro: `Falha ao subir o certificado: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o certificado: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -212,7 +213,7 @@ export async function criarAlunoTreinamento(
     certificado_url: certificado.caminho,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível matricular: ${error.message}` }
+  if (error) return { erro: `Não foi possível matricular: ${mensagemErro(error)}` }
 
   await notificarMatriculaTreinamento(dados.aluno_id, treinamentoId)
   revalidar(treinamentoId)
@@ -254,7 +255,7 @@ export async function atualizarAlunoTreinamento(
     )
     .eq("id", id)
     .eq("treinamento_id", treinamentoId)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Registro não encontrado." }
 
   revalidar(treinamentoId)
@@ -279,7 +280,7 @@ export async function excluirAlunoTreinamento(
     .from("pessoal_treinamentos_alunos")
     .delete({ count: "exact" })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Registro não encontrado." }
 
   revalidar(treinamentoId)

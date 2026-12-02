@@ -5,6 +5,7 @@ import { hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import type { SituacaoOpositor } from "@/lib/oposicao-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Página do empregador: o que já existe em outros módulos, filtrado pela
@@ -160,7 +161,7 @@ export async function oposicoesDoEmpregador(
     .order(ORDENS_OPOSICAO[f.ordem], { ascending: f.asc, nullsFirst: false })
     .order("id")
     .range(de, de + f.porPagina - 1)
-  if (error) throw new Error(`Falha ao listar oposições: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar oposições: ${mensagemErro(error)}`)
   return {
     total: count ?? 0,
     linhas: (data ?? []).map((o) => ({

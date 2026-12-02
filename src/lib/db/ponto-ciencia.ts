@@ -17,6 +17,7 @@ import {
 } from "@/lib/ponto-ciencia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CIÊNCIA DO ESPELHO E FECHAMENTO DO MÊS (Onda 4 do ponto — 29/11/2026).
@@ -59,7 +60,7 @@ async function respostasDosRegistros(ids: string[]): Promise<Map<string, Respost
       .range(0, 4999)
     if (error) {
       if (esquemaAusente(error)) return null
-      throw new Error(`Falha ao ler a ciência dos espelhos: ${error.message}`)
+      throw new Error(`Falha ao ler a ciência dos espelhos: ${mensagemErro(error)}`)
     }
     for (const r of data ?? []) {
       const k = String(r.registro_id)
@@ -224,7 +225,7 @@ export async function responderCiencia(
     ip: dados.ip?.slice(0, 100) ?? null,
     navegador: dados.navegador?.slice(0, 300) ?? null,
   })
-  if (error) return { erro: esquemaAusente(error) ? "A ciência do espelho ainda não está ligada nesta entidade." : `Não foi possível gravar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? "A ciência do espelho ainda não está ligada nesta entidade." : `Não foi possível gravar: ${mensagemErro(error)}` }
   return {
     ok:
       dados.resposta === "concordo"
@@ -253,7 +254,7 @@ export async function responderContestacao(
     .update({ decisao: dados.decisao, resposta_gestao: resposta, decidido_por: uid, decidido_em: new Date().toISOString() })
     .eq("id", dados.cienciaId)
     .is("decisao", null)
-  if (error) return { erro: `Não foi possível gravar: ${error.message}` }
+  if (error) return { erro: `Não foi possível gravar: ${mensagemErro(error)}` }
   const mensagem =
     dados.decisao === "aceita"
       ? "O Pessoal aceitou a sua contestação do espelho de ponto: o espelho vai ser corrigido e volta para a sua ciência."

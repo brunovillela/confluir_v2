@@ -7,6 +7,7 @@ import { avisar, usuariosComPermissao, type Destinatario } from "@/lib/db/avisos
 import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import type { ContextoEmail } from "@/lib/email"
 import { formatarData } from "@/lib/formato"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 type Linha = Record<string, unknown>
 const t = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null)
@@ -33,7 +34,7 @@ export async function lembrarRecebimentosAtrasados(
     .or("cancelamento_desfecho.is.null,cancelamento_parcial.eq.true")
     .limit(1000)
   if (error) {
-    if (!esquemaAusente(error)) erros.push(error.message)
+    if (!esquemaAusente(error)) erros.push(mensagemErro(error))
     return { atrasados: 0, avisos: 0, erros }
   }
   const forns = (data ?? []) as Linha[]
@@ -103,7 +104,7 @@ export async function lembrarRecebimentosAtrasados(
         amb
       )
     } catch (e) {
-      erros.push(`${t(p.codigo)}: ${e instanceof Error ? e.message : String(e)}`)
+      erros.push(`${t(p.codigo)}: ${e instanceof Error ? mensagemErro(e) : String(e)}`)
     }
   }
   return { atrasados: atrasados.length, avisos, erros }

@@ -8,6 +8,7 @@ import { avisoRepetida, dadoRepetido } from "@/lib/db/dados-bancarios-repetida"
 import { donosDaPessoa } from "@/lib/db/dados-bancarios-pessoa"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Dados bancários do filiado (cartão da ficha) — `dados_bancarios` com
@@ -60,7 +61,7 @@ export async function listarDadosBancariosFiliado(filiadoId: string): Promise<Da
     .in("filiado_id", registros)
     .order("favorito", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
-  if (error) throw new Error(`Falha ao ler os dados bancários do filiado: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler os dados bancários do filiado: ${mensagemErro(error)}`)
   return (data ?? []).map((d) => ({
     id: String(d.id),
     banco: texto(d.banco),
@@ -122,7 +123,7 @@ export async function salvarDadoBancarioFiliado({
         .insert({ ...linha, filiado_id: filiadoId, favorito: ehPrincipal })
         .select("id")
         .single()
-  if (error || !salvo) return { erro: `Falha ao salvar os dados bancários: ${error?.message ?? "sem retorno"}` }
+  if (error || !salvo) return { erro: `Falha ao salvar os dados bancários: ${mensagemErro(error)}` }
 
   if (ehPrincipal) {
     const { error: e } = await admin
@@ -153,7 +154,7 @@ export async function excluirDadoBancarioFiliado(filiadoId: string, id: string):
     if (error.code === "23503") {
       return { erro: "Esta conta já foi usada em ordens de pagamento e não pode ser excluída. Edite-a ou cadastre outra como principal." }
     }
-    return { erro: `Falha ao excluir: ${error.message}` }
+    return { erro: `Falha ao excluir: ${mensagemErro(error)}` }
   }
   if (!data?.length) return { erro: "Dado bancário não encontrado neste filiado." }
   return {}

@@ -4,6 +4,7 @@ import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { CONTROLES_PADRAO, MODULOS_EMAIL, type ControlesEmail } from "@/lib/email-processos"
 import { createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * CONTROLES DO E-MAIL (Gestão › E-mail, 26/11/2026 — fase 3). Módulos
@@ -187,7 +188,7 @@ export async function salvarControlesEmail(c: ControlesEmail, mudancas: string[]
       },
       { onConflict: "emp_proprietaria_id" }
     )
-  if (error) return { erro: esquemaAusente(error) ? "Falta aplicar a migração dos controles de e-mail." : `Falha ao salvar: ${error.message}` }
+  if (error) return { erro: esquemaAusente(error) ? "Falta aplicar a migração dos controles de e-mail." : `Falha ao salvar: ${mensagemErro(error)}` }
   esquecerControlesEmail(emp)
   if (mudancas.length) await registrarEvento(emp, "email_controles", mudancas.join("; ").slice(0, 500), usuarioId)
   return {}
@@ -229,7 +230,7 @@ export async function bloquearEndereco(endereco: string, motivo: string | null, 
   const { error } = await createServiceClient()
     .from("email_bloqueios")
     .upsert({ emp_proprietaria_id: emp, endereco: e, motivo: motivo?.slice(0, 200) || "Bloqueado à mão", origem: "manual", criado_por: usuarioId }, { onConflict: "emp_proprietaria_id,endereco", ignoreDuplicates: true })
-  if (error) return { erro: `Falha ao bloquear: ${error.message}` }
+  if (error) return { erro: `Falha ao bloquear: ${mensagemErro(error)}` }
   esquecerControlesEmail(emp)
   await registrarEvento(emp, "email_bloqueio", `bloqueou ${e}`, usuarioId)
   return {}
@@ -238,7 +239,7 @@ export async function bloquearEndereco(endereco: string, motivo: string | null, 
 export async function liberarEndereco(id: string, usuarioId: string): Promise<{ erro?: string; endereco?: string }> {
   const emp = await tenantAtual()
   const { data, error } = await createServiceClient().from("email_bloqueios").delete().eq("id", id).eq("emp_proprietaria_id", emp).select("endereco").maybeSingle()
-  if (error) return { erro: `Falha ao liberar: ${error.message}` }
+  if (error) return { erro: `Falha ao liberar: ${mensagemErro(error)}` }
   if (!data) return { erro: "Esse bloqueio já não existe." }
   esquecerControlesEmail(emp)
   await registrarEvento(emp, "email_liberacao", `liberou ${String(data.endereco)}`, usuarioId)

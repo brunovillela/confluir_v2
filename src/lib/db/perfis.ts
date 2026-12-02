@@ -4,6 +4,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 import { CHAVES_PERMISSAO } from "@/lib/permissoes-catalogo"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Perfis de acesso (RBAC) — leituras e escrita para a tela de Usuários. A
@@ -47,7 +48,7 @@ export async function listarPerfis(): Promise<PerfilLinha[]> {
     .order("nome", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar perfis: ${error.message}`)
+    throw new Error(`Falha ao listar perfis: ${mensagemErro(error)}`)
   }
   return (data ?? []) as PerfilLinha[]
 }
@@ -83,7 +84,7 @@ export async function perfisDoUsuario(usuarioId: string): Promise<string[]> {
     .eq("usuario_id", usuarioId)
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler perfis do usuário: ${error.message}`)
+    throw new Error(`Falha ao ler perfis do usuário: ${mensagemErro(error)}`)
   }
   return (data ?? []).map((r) => String(r.perfil_id))
 }
@@ -129,7 +130,7 @@ export async function atribuirPerfis(
       .from("usuario_perfis")
       .delete()
       .in("id", remover)
-    if (error) return { erro: `Falha ao remover perfis: ${error.message}` }
+    if (error) return { erro: `Falha ao remover perfis: ${mensagemErro(error)}` }
   }
   if (adicionar.length) {
     const { error } = await admin.from("usuario_perfis").insert(
@@ -141,7 +142,7 @@ export async function atribuirPerfis(
     )
     if (error) {
       if (esquemaAusente(error)) return { erro: AVISO_SCHEMA }
-      return { erro: `Falha ao atribuir perfis: ${error.message}` }
+      return { erro: `Falha ao atribuir perfis: ${mensagemErro(error)}` }
     }
   }
   return { ok: true }
@@ -195,7 +196,7 @@ export async function salvarPerfil(dados: {
       .update({ ...registro, updated_at: new Date().toISOString() })
       .eq("id", dados.id)
       .eq("emp_proprietaria_id", emp)
-    if (error) return { erro: `Falha ao salvar perfil: ${error.message}` }
+    if (error) return { erro: `Falha ao salvar perfil: ${mensagemErro(error)}` }
     return { ok: true, id: dados.id }
   }
 
@@ -211,7 +212,7 @@ export async function salvarPerfil(dados: {
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SCHEMA }
-    return { erro: `Falha ao criar perfil: ${error.message}` }
+    return { erro: `Falha ao criar perfil: ${mensagemErro(error)}` }
   }
   return { ok: true, id: (data as { id: string }).id }
 }
@@ -283,7 +284,7 @@ export async function salvarChavesPerfil(
         emp_proprietaria_id: emp,
       }))
     )
-    if (error) return { erro: `Falha ao salvar permissões: ${error.message}` }
+    if (error) return { erro: `Falha ao salvar permissões: ${mensagemErro(error)}` }
   }
   return { ok: true, id: perfilId }
 }
@@ -308,6 +309,6 @@ export async function excluirPerfil(id: string): Promise<ResultadoAcao> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Falha ao excluir perfil: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir perfil: ${mensagemErro(error)}` }
   return { ok: true }
 }

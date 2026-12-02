@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente, hojeSP, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Fechamento do mês contábil (financeiro_meses_fechados): depois que a
@@ -46,7 +47,7 @@ export async function listarMesesFechados(): Promise<MesFechado[]> {
   if (error?.code === "42703") ({ data, error } = await consulta("id, mes, fechado_em, observacao, fechado_por_usuario_id"))
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os meses fechados: ${error.message}`)
+    throw new Error(`Falha ao ler os meses fechados: ${mensagemErro(error)}`)
   }
   const linhas = (data ?? []) as unknown as Record<string, unknown>[]
   const ids = [...new Set(linhas.map((m) => texto(m.fechado_por_usuario_id)).filter((v): v is string => Boolean(v)))]
@@ -83,7 +84,7 @@ export async function mesEstaFechado(data: string | null | undefined): Promise<b
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return false
-    throw new Error(`Falha ao ler o fechamento do mês: ${error.message}`)
+    throw new Error(`Falha ao ler o fechamento do mês: ${mensagemErro(error)}`)
   }
   return Boolean(linha)
 }
@@ -115,7 +116,7 @@ export async function fecharMes(mes: string, usuarioId: string, observacao: stri
   })
   if (error) {
     if (error.code === "23505") return { erro: "Este mês já está fechado." }
-    return { erro: `Não foi possível fechar o mês: ${error.message}` }
+    return { erro: `Não foi possível fechar o mês: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -130,7 +131,7 @@ export async function reabrirMes(id: string, usuarioId: string, motivo: string):
     .eq("emp_proprietaria_id", await tenantAtual())
     .is("reaberto_em", null)
     .select("id")
-  if (error) return { erro: `Não foi possível reabrir o mês: ${error.message}` }
+  if (error) return { erro: `Não foi possível reabrir o mês: ${mensagemErro(error)}` }
   if (!data?.length) return { erro: "Este mês já não está fechado." }
   return {}
 }

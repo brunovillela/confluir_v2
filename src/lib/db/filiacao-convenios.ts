@@ -4,6 +4,7 @@ import { hojeSP } from "@/lib/db/comum"
 import { ehDoBubble } from "@/lib/db/filiacao-documentos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
 
 /**
  * Convênios — os descontos e serviços que a entidade negocia para o filiado
@@ -126,8 +127,8 @@ export async function listarConvenios(
     .eq("emp_proprietaria_id", emp)
     .order("created_at", { ascending: true })
   if (error) {
-    if (/does not exist|schema cache/i.test(error.message)) return []
-    throw new Error(`Falha ao ler convênios: ${error.message}`)
+    if (/does not exist|schema cache/i.test(textoDoErro(error))) return []
+    throw new Error(`Falha ao ler convênios: ${mensagemErro(error)}`)
   }
 
   // Dia de São Paulo: em UTC, das 21h à meia-noite o convênio que termina

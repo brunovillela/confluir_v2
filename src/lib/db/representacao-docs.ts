@@ -9,6 +9,7 @@ import {
   TIPOS_DOC_REPRESENTACAO,
   type TipoDocRepresentacao,
 } from "@/lib/representacao-docs-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Documentação legal do empregador (representação sindical): cartas, atas,
@@ -42,7 +43,7 @@ export async function listarDocumentosEmpregador(
     .eq("empresa_id", empresaId)
     .eq("emp_proprietaria_id", empId)
     .order("data_documento", { ascending: false, nullsFirst: false })
-  if (error) throw new Error(`Falha ao listar documentos: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar documentos: ${mensagemErro(error)}`)
 
   const docs: DocumentoRepresentacao[] = []
   for (const d of data ?? []) {
@@ -88,7 +89,7 @@ export async function subirArquivoDocumento(
   const { error } = await admin.storage
     .from(BUCKET)
     .upload(caminho, arquivo, { contentType: "application/pdf", upsert: false })
-  if (error) return { erro: `Falha ao subir o documento: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o documento: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -113,7 +114,7 @@ export async function adicionarDocumento(
     arquivo_url: arquivoCaminho,
     emp_proprietaria_id: empId,
   })
-  if (error) return { erro: `Falha ao adicionar o documento: ${error.message}` }
+  if (error) return { erro: `Falha ao adicionar o documento: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -131,7 +132,7 @@ export async function excluirDocumento(id: string): Promise<{ erro?: string }> {
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao excluir o documento: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o documento: ${mensagemErro(error)}` }
   const caminho = texto(doc?.arquivo_url)
   if (caminho) await admin.storage.from(BUCKET).remove([caminho])
   return {}

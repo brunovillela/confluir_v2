@@ -4,6 +4,7 @@ import { esquemaAusente } from "@/lib/db/comum"
 import { REGRA_PAGAMENTO_VAZIA, type RegraPagamentoFerias } from "@/lib/ferias-pagamento"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Regra de pagamento das férias da entidade (pessoal_folha_config, migração
@@ -18,7 +19,7 @@ export async function regraPagamentoFerias(): Promise<RegraPagamentoFerias> {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return REGRA_PAGAMENTO_VAZIA
-    throw new Error(`Falha ao ler a regra de pagamento das férias: ${error.message}`)
+    throw new Error(`Falha ao ler a regra de pagamento das férias: ${mensagemErro(error)}`)
   }
   if (!data) return REGRA_PAGAMENTO_VAZIA
   return {
@@ -41,6 +42,6 @@ export async function salvarRegraPagamentoFerias(r: RegraPagamentoFerias): Promi
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   return {}
 }

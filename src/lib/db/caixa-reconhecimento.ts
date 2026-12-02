@@ -9,6 +9,7 @@ import { formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * RECONHECIMENTO DE DESPESA NO CAIXA (06/10/2026 — supabase/caixa-reconhecimento.sql).
@@ -277,7 +278,7 @@ export async function recusarAporteCaixa(movId: string, contaId: string, usuario
     .eq("tipo", "aporte")
     .eq("situacao", "pendente")
     .select("valor, criada_por_usuario_id")
-  if (error) return { erro: `Não foi possível recusar: ${error.message}` }
+  if (error) return { erro: `Não foi possível recusar: ${mensagemErro(error)}` }
   const mov = data?.[0]
   if (!mov) return { erro: "Aporte não encontrado ou já decidido." }
 
@@ -391,7 +392,7 @@ export async function avaliarDespesaCaixa(
     })
     .eq("id", movId)
     .eq("reconhecimento", "pendente")
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   const ordemId = texto(mov.ordem_pagamento_id)
   const valor = Number(mov.valor)
@@ -482,14 +483,14 @@ export async function transferirDespesaCaixa(
     })
     .select("id")
     .single()
-  if (erroNova || !criada) return { erro: `Não foi possível transferir: ${erroNova?.message ?? "?"}` }
+  if (erroNova || !criada) return { erro: `Não foi possível transferir: ${mensagemErro(erroNova)}` }
   const { error: erroAntiga } = await admin
     .from("caixa_movimentacoes")
     .update({ situacao: "cancelada", reconhecimento: "transferida" })
     .eq("id", movId)
   if (erroAntiga) {
     await admin.from("caixa_movimentacoes").delete().eq("id", criada.id)
-    return { erro: `Não foi possível transferir: ${erroAntiga.message}` }
+    return { erro: `Não foi possível transferir: ${mensagemErro(erroAntiga)}` }
   }
 
   const ordemId = texto(mov.ordem_pagamento_id)

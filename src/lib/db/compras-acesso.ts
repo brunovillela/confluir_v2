@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Compras — por quais departamentos cada pessoa compra e vê compras.
@@ -30,7 +31,7 @@ export async function escopoComprasDoUsuario(usuarioId: string): Promise<EscopoC
     .eq("usuario_id", usuarioId)
   if (error) {
     if (esquemaAusente(error)) return { todos: true, departamentoIds: [], usuarioId }
-    throw new Error(`Falha ao ler os departamentos de compras: ${error.message}`)
+    throw new Error(`Falha ao ler os departamentos de compras: ${mensagemErro(error)}`)
   }
   const departamentoIds = (data ?? []).map((d) => String(d.departamento_id))
   return { todos: departamentoIds.length === 0, departamentoIds, usuarioId }
@@ -64,7 +65,7 @@ export async function departamentosComprasDoUsuario(
     .eq("usuario_id", usuarioId)
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, departamentoIds: [] }
-    throw new Error(`Falha ao ler os departamentos de compras: ${error.message}`)
+    throw new Error(`Falha ao ler os departamentos de compras: ${mensagemErro(error)}`)
   }
   return { disponivel: true, departamentoIds: (data ?? []).map((d) => String(d.departamento_id)) }
 }
@@ -87,7 +88,7 @@ export async function definirDepartamentosCompras(
       // SQL: supabase/compras-restricao-departamento.sql.
       return { erro: "A restrição de compras por departamento ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao salvar os departamentos: ${erroApagar.message}` }
+    return { erro: `Falha ao salvar os departamentos: ${mensagemErro(erroApagar)}` }
   }
   if (departamentoIds.length === 0) return {}
   const { error } = await admin.from("compras_departamentos_acesso").insert(
@@ -98,6 +99,6 @@ export async function definirDepartamentosCompras(
       definido_por: definidoPor,
     }))
   )
-  if (error) return { erro: `Falha ao salvar os departamentos: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar os departamentos: ${mensagemErro(error)}` }
   return {}
 }

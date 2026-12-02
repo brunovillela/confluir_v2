@@ -23,6 +23,7 @@ import { travaPorAvaliacao } from "@/lib/db/hospedagem-avaliacoes"
 import { conferirCondicoesHospedagem } from "@/lib/db/hospedagem-condicoes"
 import { bloqueioDaParte } from "@/lib/db/portal-partes"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /** Data BR (DD/MM/AAAA) de um AAAA-MM-DD. */
 function dataBr(iso: string): string {
@@ -193,7 +194,7 @@ export async function solicitarCupom(
     cancelado: false,
     compareceu: false,
   })
-  if (error) return { erro: `Não foi possível emitir o cupom: ${error.message}` }
+  if (error) return { erro: `Não foi possível emitir o cupom: ${mensagemErro(error)}` }
 
   revalidatePath("/portal/hospedagem")
   revalidatePath("/painel/hospedagem")
@@ -224,7 +225,7 @@ export async function cancelarMeuCupom(
     .in("filiado_id", registros)
     .eq("cancelado", false)
     .is("servico_id", null)
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   if (count === 0) {
     return { erro: "Cupom não encontrado ou já reservado — fale com o sindicato." }
   }

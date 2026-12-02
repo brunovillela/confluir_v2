@@ -12,6 +12,7 @@ import type { ResultadoImportacaoAptos } from "@/lib/db/assembleias"
 import type { LeituraAptos } from "@/lib/db/aptos-lista-ia"
 
 import { incluirAptosLidosAction, lerAptosComIAAction, prepararEnvioAptosAction } from "./actions"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const MAX_ARQUIVO = 25 * 1024 * 1024
 const MAX_VISAO = 20 * 1024 * 1024
@@ -89,7 +90,7 @@ export function LerAptosComIA({ rodadaId }: { rodadaId: string }) {
         .storage.from("listas-trabalhadores")
         .uploadToSignedUrl(envio.caminho, envio.token, arquivo, { contentType: tipoDoArquivo(arquivo) })
       if (error) {
-        setErro(`Falha ao enviar o arquivo: ${error.message}`)
+        setErro(`Falha ao enviar o arquivo: ${mensagemErro(error)}`)
         return
       }
       setEtapa("lendo")

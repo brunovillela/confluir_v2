@@ -9,6 +9,7 @@ import { criarDemanda } from "@/lib/db/nucleo"
 import { somarDias } from "@/lib/deliberacoes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * FORMULÁRIOS DE PEDIDO (Onda 3, 22/11/2026): "Pedido à Comunicação",
@@ -42,7 +43,7 @@ export async function listarFormularios(soAtivos = false): Promise<Formulario[]>
   const { data, error } = await q
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao ler os formulários: ${error.message}`)
+    throw new Error(`Falha ao ler os formulários: ${mensagemErro(error)}`)
   }
   const linhas = (data ?? []) as Linha[]
   const nomes = await nomesDosUsuarios(linhas.map((f) => String(f.responsavel_id ?? "")).filter(Boolean), "guerra")
@@ -71,14 +72,14 @@ export async function salvarFormulario(
   const { error } = id
     ? await admin.from("demandas_formularios").update(linha).eq("id", id).eq("emp_proprietaria_id", emp)
     : await admin.from("demandas_formularios").insert({ ...linha, emp_proprietaria_id: emp })
-  if (error) return { erro: `Falha ao salvar o formulário: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar o formulário: ${mensagemErro(error)}` }
   return {}
 }
 
 export async function excluirFormulario(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("demandas_formularios").delete().eq("id", id).eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir o formulário: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o formulário: ${mensagemErro(error)}` }
   return {}
 }
 

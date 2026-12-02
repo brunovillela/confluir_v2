@@ -4,6 +4,7 @@ import { esquemaAusente } from "@/lib/db/comum"
 import { urlArquivoEventos } from "@/lib/db/eventos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Eventos › Recepção — a porta.
@@ -36,7 +37,7 @@ export async function eventosParaRecepcao(): Promise<{
     .order("inicio", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { ativo: false, eventos: [] }
-    throw new Error(`Falha ao listar eventos: ${error.message}`)
+    throw new Error(`Falha ao listar eventos: ${mensagemErro(error)}`)
   }
 
   const ids = (data ?? []).map((e) => e.id as string)
@@ -218,7 +219,7 @@ export async function registrarChegada(
     confirmada_por: usuarioId,
     metodo,
   })
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
 
   return { nome: (insc.nome as string | null) ?? null }
 }

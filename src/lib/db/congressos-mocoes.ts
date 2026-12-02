@@ -22,6 +22,7 @@ import { dadosDoDia, sessaoAtual, type DadosDoDia } from "@/lib/db/congressos-di
 import { hashToken } from "@/lib/db/congressos-inscricao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Congressos — moções com assinatura digital (Fase 4).
@@ -333,7 +334,7 @@ export async function criarMocao(
       .single()
     if (error) {
       if (error.code === "23505") continue
-      return { erro: error.message }
+      return { erro: mensagemErro(error) }
     }
     await evento(ctx, data.id as string, "criada", { numero })
     return { id: data.id as string, codigo, numero }
@@ -382,7 +383,7 @@ export async function alterarMocao(
     })
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("id", id)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await evento(ctx, id, novaVersao ? "nova_versao" : "alterada", novaVersao ? { versao: m.versao + 1, assinaturasZeradas: count } : {})
   return { novaVersao }
 }
@@ -522,7 +523,7 @@ export async function assinar(
     navegador: d.navegador?.slice(0, 300) ?? null,
     registrado_por: d.meio === "link" ? null : (ctx.autor.usuarioId ?? null),
   })
-  if (error) return { erro: error.code === "23505" ? `${pessoa.nomeSocial ?? pessoa.nome} já assinou esta moção.` : error.message }
+  if (error) return { erro: error.code === "23505" ? `${pessoa.nomeSocial ?? pessoa.nome} já assinou esta moção.` : mensagemErro(error) }
   return { nome: pessoa.nomeSocial ?? pessoa.nome }
 }
 
@@ -541,7 +542,7 @@ export async function retirarAssinatura(ctx: Contexto, mocaoId: string, particip
     .eq("versao", m.versao)
     .is("retirada_em", null)
     .select("id")
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   if (!data?.length) return { erro: "Não há assinatura para retirar." }
   await evento(ctx, mocaoId, "assinatura_retirada", { participanteId, pelaMesa })
   return {}
@@ -576,7 +577,7 @@ export async function protocolar(ctx: Contexto, id: string, restritoA?: { propon
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("id", id)
     .eq("situacao", "coleta")
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await evento(ctx, id, "protocolada", { situacao, limiar })
   return { situacao }
 }
@@ -598,7 +599,7 @@ export async function decidirHabilitacao(ctx: Contexto, id: string, habilitar: b
     })
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("id", id)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await evento(ctx, id, habilitar ? "habilitada" : "nao_habilitada", { motivo })
   return {}
 }
@@ -610,7 +611,7 @@ export async function retirarMocao(ctx: Contexto, id: string, motivo: string | n
   if (["aprovada", "rejeitada", "retirada"].includes(m.situacao)) return { erro: "A moção não pode mais ser retirada." }
   const admin = await createAdminClient()
   const { error } = await admin.from("congresso_mocoes").update({ situacao: "retirada", decisao_motivo: motivo?.trim() || null, updated_at: agoraIso() }).eq("emp_proprietaria_id", ctx.tenantId).eq("id", id)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await evento(ctx, id, "retirada", { motivo })
   return {}
 }

@@ -59,6 +59,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Hospedagem por DEMANDA GARANTIDA — banco.
@@ -157,7 +158,7 @@ async function lerTudo(
     const { data, error } = await consulta(de, de + 999)
     if (error) {
       if (faltaTabela(error)) return linhas
-      throw new Error(`Falha na leitura da hospedagem: ${error.message}`)
+      throw new Error(`Falha na leitura da hospedagem: ${mensagemErro(error)}`)
     }
     linhas.push(...(data ?? []))
     if (!data || data.length < 1000) break
@@ -294,7 +295,7 @@ export async function salvarRegraNaoComparecimento(
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -675,7 +676,7 @@ export async function reservarEstadia(p: {
       .maybeSingle()
     if (erroVersao) {
       await descartar()
-      return { ok: false, erro: faltaTabela(erroVersao) ? AVISO_SQL : erroVersao.message }
+      return { ok: false, erro: faltaTabela(erroVersao) ? AVISO_SQL : mensagemErro(erroVersao) }
     }
     const versao = Number(versaoLinha?.alocacao_versao ?? 0)
     const ocupacao = await ocupacaoDoHotel(hotel.id, noites, undefined, amb)
@@ -715,7 +716,7 @@ export async function reservarEstadia(p: {
       if (error || !criado) {
         return {
           ok: false,
-          erro: faltaTabela(error) ? AVISO_SQL : `Não foi possível reservar: ${error?.message}`,
+          erro: faltaTabela(error) ? AVISO_SQL : `Não foi possível reservar: ${mensagemErro(error)}`,
         }
       }
       cupom = { id: criado.id as string, token: criado.token as string }
@@ -735,7 +736,7 @@ export async function reservarEstadia(p: {
     )
     if (erroRpc) {
       await descartar()
-      return { ok: false, erro: faltaTabela(erroRpc) ? AVISO_SQL : erroRpc.message }
+      return { ok: false, erro: faltaTabela(erroRpc) ? AVISO_SQL : mensagemErro(erroRpc) }
     }
     if (resultado === "ok") {
       return { ok: true, cupomId: cupom.id, token: cupom.token, quarto: escolha.quarto }
@@ -1008,7 +1009,7 @@ export async function cancelarReservaGarantida(
     .from("hospedagem_cupom")
     .update({ cancelado: true, cancelado_em: new Date().toISOString() })
     .eq("id", cupomId)
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   await admin.from("hospedagem_alocacoes").delete().eq("cupom_id", cupomId)
 
   // Vaga da lista de espera ainda não confirmada: o pedido da fila também se
@@ -1254,7 +1255,7 @@ export async function entrarNaEspera(p: {
     check_out: p.checkOut,
     situacao: "aguardando",
   })
-  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -1591,13 +1592,13 @@ export async function rodarFilasDeEspera(p: {
   tenant?: string | null
 }): Promise<ResultadoFilasDeEspera> {
   const resultado: ResultadoFilasDeEspera = { entidades: 0, hoteis: 0, lembretes: 0, erros: [] }
-  const motivo = (e: unknown) => (e instanceof Error ? e.message : String(e))
+  const motivo = (e: unknown) => (e instanceof Error ? mensagemErro(e) : String(e))
   const { data, error } = await p.client
     .from("hospedagem_hotel")
     .select("*")
     .eq("modalidade", "garantida")
   if (error) {
-    if (!faltaTabela(error)) resultado.erros.push(error.message)
+    if (!faltaTabela(error)) resultado.erros.push(mensagemErro(error))
     return resultado
   }
 
@@ -1880,7 +1881,7 @@ export async function anotarQuartoHotel(p: {
     },
     { onConflict: "hotel_id,noite,quarto" }
   )
-  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -1939,7 +1940,7 @@ export async function remanejarReserva(
         p_noites: noites,
       }
     )
-    if (error) return { erro: faltaTabela(error) ? AVISO_SQL : error.message }
+    if (error) return { erro: faltaTabela(error) ? AVISO_SQL : mensagemErro(error) }
     if (resultado === "ok") return {}
   }
   return { erro: "O hotel recebeu outras reservas ao mesmo tempo. Tente de novo." }
@@ -2086,7 +2087,7 @@ export async function registrarPresencaNaPorta(p: {
       compareceu: true,
     })
     .eq("id", p.cupomId)
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   return { nome: pessoa?.nome ?? null }
 }
 
@@ -2158,7 +2159,7 @@ export async function abonarNaoComparecimento(
     })
     .eq("id", cupomId)
     .eq("reserva_garantida", true)
-  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -2198,7 +2199,7 @@ export async function liberarPenalidade(
     motivo,
     liberado_por: usuarioId,
   })
-  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: faltaTabela(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -2322,7 +2323,7 @@ export async function lembretesNaoComparecimento(
     .gte("check_in", somarDias(hoje, -JANELA_AVISO_FALTA_DIAS))
     .order("check_in", { ascending: true })
     .limit(1000)
-  if (error) return { avisados: 0, erro: faltaTabela(error) ? undefined : error.message }
+  if (error) return { avisados: 0, erro: faltaTabela(error) ? undefined : mensagemErro(error) }
   const faltas = data ?? []
   if (faltas.length === 0) return { avisados: 0 }
 
@@ -2424,7 +2425,7 @@ export async function lembretesOfertasDeVaga(
     .gt("oferta_expira_em", new Date(agora + LEMBRETE_OFERTA_FOLGA_MIN * 60_000).toISOString())
     .order("oferta_expira_em", { ascending: true })
     .limit(500)
-  if (error) return { avisados: 0, erro: faltaTabela(error) ? undefined : error.message }
+  if (error) return { avisados: 0, erro: faltaTabela(error) ? undefined : mensagemErro(error) }
 
   const devidas = (data ?? []).filter((e) => {
     if (!txt(e.token) || !txt(e.cupom_id) || !txt(e.oferta_expira_em)) return false

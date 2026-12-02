@@ -16,6 +16,7 @@ import {
 import { reverificarOrdem, type Confirmacao } from "@/lib/db/ordens-verificacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * EDITAR A COMPRA (15/10/2026). Enquanto nenhuma ordem da compra foi
@@ -277,14 +278,14 @@ export async function editarCompra(
         updated_at: new Date().toISOString(),
       })
       .eq("id", f.id)
-    if (erroF) return { erro: `Não foi possível salvar a compra: ${erroF.message}` }
+    if (erroF) return { erro: `Não foi possível salvar a compra: ${mensagemErro(erroF)}` }
   }
   const { error: erroP } = await admin
     .from("compras_solicitacoes")
     .update(processo)
     .eq("id", processoId)
     .eq("emp_proprietaria_id", emp)
-  if (erroP) return { erro: `Não foi possível salvar a solicitação: ${erroP.message}` }
+  if (erroP) return { erro: `Não foi possível salvar a solicitação: ${mensagemErro(erroP)}` }
 
   for (const { ordemId, registrar } of analises) {
     const atual = ordemPorId.get(ordemId) ?? {}
@@ -305,7 +306,7 @@ export async function editarCompra(
         .in("situacao", SITUACOES_DE_QUEM_COMPROU)
         .not("autorizacao_esta_autorizado", "is", true)
         .select("id")
-      if (error) return { erro: `Não foi possível salvar a ordem: ${error.message}` }
+      if (error) return { erro: `Não foi possível salvar a ordem: ${mensagemErro(error)}` }
       if (!gravada?.length) return { erro: "A ordem foi autorizada enquanto você editava — recarregue a página." }
     }
     await registrarEvento(

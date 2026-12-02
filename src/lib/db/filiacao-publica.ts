@@ -18,6 +18,7 @@ import { semAcento } from "@/lib/texto"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { DIAS_PARADA } from "@/lib/ficha-filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ficha de filiação pública (sem login). O começo — CPF, e-mail, o link que
@@ -325,7 +326,7 @@ export async function subirFichaAssinada(
   const up = await admin.storage
     .from("filiacao")
     .upload(caminho, arquivo, { contentType: "application/pdf", upsert: false })
-  if (up.error) return { erro: `Falha ao subir a ficha: ${up.error.message}` }
+  if (up.error) return { erro: `Falha ao subir a ficha: ${mensagemErro(up.error)}` }
 
   const protocolo =
     typeof s.protocolo === "number"
@@ -346,7 +347,7 @@ export async function subirFichaAssinada(
     // Sem a coluna (supabase/assinatura-validacao.sql): grava sem o resultado.
     ;({ error } = await admin.from("filiacao_solicitacoes").update(patchFicha).eq("id", s.id).eq("emp_proprietaria_id", empId))
   }
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarEventoFicha(String(s.id), "ficha_assinada_enviada", null, ip, userAgent)
 
   // Onda 2 (U2): a gestão da filiação fica sabendo que há ficha a avaliar.
@@ -421,7 +422,7 @@ export async function listarSolicitacoes(
   const { data, count, error } = await q
     .order("created_at", { ascending: false, nullsFirst: false })
     .range(de, de + SOLICITACOES_POR_PAGINA - 1)
-  if (error) throw new Error(`Falha ao listar solicitações: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar solicitações: ${mensagemErro(error)}`)
 
   const linhas = (data ?? []) as Record<string, unknown>[]
   const empresaIds = [
@@ -665,7 +666,7 @@ export async function avaliarSolicitacao(
       .eq("emp_proprietaria_id", empId)
       .eq("situacao", situacaoAntes)
       .select("id")
-    if (error) return { erro: error.message }
+    if (error) return { erro: mensagemErro(error) }
     if (!reprovada?.length) return { erro: OUTRA_PESSOA }
     await registrarEventoFicha(id, "reprovada", motivo?.trim() ?? null, null, null)
     return { ok: true, email: texto(s.email), nome: texto(s.nome_completo), aprovado: false }
@@ -686,7 +687,7 @@ export async function avaliarSolicitacao(
     .eq("emp_proprietaria_id", empId)
     .eq("situacao", situacaoAntes)
     .select("id")
-  if (erroReserva) return { erro: erroReserva.message }
+  if (erroReserva) return { erro: mensagemErro(erroReserva) }
   if (!reservada?.length) return { erro: OUTRA_PESSOA }
   const devolver = async (erro: string) => {
     await admin
@@ -752,7 +753,7 @@ export async function avaliarSolicitacao(
       .select("id")
       .single()
     if (erroFil || !criada) {
-      return devolver(`Falha ao criar a filiação: ${erroFil?.message ?? "?"}`)
+      return devolver(`Falha ao criar a filiação: ${mensagemErro(erroFil)}`)
     }
     filiacaoId = String(criada.id)
     await atribuirMatriculaSindical(filiacaoId)
@@ -784,7 +785,7 @@ export async function avaliarSolicitacao(
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
   // A filiação já foi criada: a ficha fica aprovada (não volta, para não duplicar).
-  if (error) return { erro: `A filiação foi criada, mas a ficha não registrou o vínculo com ela: ${error.message}` }
+  if (error) return { erro: `A filiação foi criada, mas a ficha não registrou o vínculo com ela: ${mensagemErro(error)}` }
   await registrarEventoFicha(id, "aprovada", `filiacao_id=${filiacaoId}`, null, null)
   const { data: final } = await admin
     .from("filiacoes")
@@ -987,7 +988,7 @@ async function atualizarCadastroNaAprovacao(
     })
     .eq("id", f.id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao atualizar o cadastro: ${error.message}` }
+  if (error) return { erro: `Falha ao atualizar o cadastro: ${mensagemErro(error)}` }
 
   let vinculo = "sem empresa informada"
   if (texto(s.empregador_id)) {
@@ -1107,7 +1108,7 @@ export async function registrarContatoFicha(id: string, nota: string, usuarioId:
     .update({ updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarEventoFicha(id, "contato_registrado", nota.trim().slice(0, 500) || "Contato feito pela gestão", null, null)
   await registrarEventoFicha(id, "contato_por", `usuario=${usuarioId}`, null, null)
   return {}
@@ -1123,7 +1124,7 @@ export async function marcarDesistenciaFicha(id: string, motivo: string): Promis
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
     .in("situacao", ["aguardando_verificacao", "em_preenchimento", "aguardando_assinatura"])
-  if (error) return { erro: error.message }
+  if (error) return { erro: mensagemErro(error) }
   await registrarEventoFicha(id, "desistencia", motivo.trim().slice(0, 500) || null, null, null)
   return {}
 }

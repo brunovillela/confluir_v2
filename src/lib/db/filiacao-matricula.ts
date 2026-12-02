@@ -2,6 +2,7 @@ import "server-only"
 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Numeração da matrícula sindical — é da ENTIDADE, sequencial. O sistema
@@ -27,7 +28,7 @@ export async function matriculasLivres(qtd: number): Promise<number[]> {
     p_emp: await tenantAtual(),
     p_qtd: Math.max(1, qtd),
   })
-  if (error) throw new Error(`Falha ao ler matrículas: ${error.message}`)
+  if (error) throw new Error(`Falha ao ler matrículas: ${mensagemErro(error)}`)
   return ((data ?? []) as number[]).map(Number)
 }
 
@@ -67,7 +68,7 @@ export async function matriculasEmUso(): Promise<Set<string>> {
       .not("matricula_sindical", "is", null)
       .order("id", { ascending: true })
       .range(de, de + 999)
-    if (error) throw new Error(`Falha ao ler matrículas: ${error.message}`)
+    if (error) throw new Error(`Falha ao ler matrículas: ${mensagemErro(error)}`)
     for (const r of data ?? []) {
       const m = normalizarMatricula(r.matricula_sindical as string | null)
       if (m) usadas.add(m)

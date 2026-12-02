@@ -11,6 +11,7 @@ import {
 import { tenantAtual } from "@/lib/tenant"
 
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Organização (tenant) — o registro de `empresa` cujo id é o tenant atual.
@@ -165,7 +166,7 @@ export async function atualizarOrganizacao(
         erro: "Os campos de site e contato ainda não estão ativados nesta instalação. Avise o suporte do Confluir.",
       }
     }
-    return { erro: `Falha ao salvar organização: ${error.message}` }
+    return { erro: `Falha ao salvar organização: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -204,7 +205,7 @@ export async function salvarRegrasFiliacao(regras: {
       // Falta aplicar supabase/empresa-filiacao-exige-fonte.sql.
       return { erro: "Esta regra ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao salvar a regra: ${error.message}` }
+    return { erro: `Falha ao salvar a regra: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -250,7 +251,7 @@ export async function salvarConfigSaudeCadastros(
       // Falta aplicar supabase/empresa-filiacao-saude-config.sql.
       return { erro: "Esta configuração ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao salvar a configuração: ${error.message}` }
+    return { erro: `Falha ao salvar a configuração: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -269,13 +270,13 @@ export async function subirLogo(
   const { error } = await admin.storage
     .from("organizacao")
     .upload(caminho, arquivo, { contentType: arquivo.type, upsert: true })
-  if (error) return { erro: `Falha ao subir o logo: ${error.message}` }
+  if (error) return { erro: `Falha ao subir o logo: ${mensagemErro(error)}` }
 
   const { error: erroDb } = await admin
     .from("empresa")
     .update({ logomarca: caminho, updated_at: new Date().toISOString() })
     .eq("id", await tenantAtual())
-  if (erroDb) return { erro: `Logo subiu, mas falhou ao salvar: ${erroDb.message}` }
+  if (erroDb) return { erro: `Logo subiu, mas falhou ao salvar: ${mensagemErro(erroDb)}` }
   return {}
 }
 
@@ -332,7 +333,7 @@ export async function listarSedes(): Promise<{ disponivel: boolean; sedes: Sede[
     if (["PGRST204", "42703"].includes(error.code ?? "")) {
       return { disponivel: false, sedes: [] }
     }
-    throw new Error(`Falha ao listar sedes: ${error.message}`)
+    throw new Error(`Falha ao listar sedes: ${mensagemErro(error)}`)
   }
   return { disponivel: true, sedes: (data ?? []).map(mapaSede) }
 }
@@ -370,6 +371,6 @@ export async function atualizarSede(
     .update(dados)
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar sede: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar sede: ${mensagemErro(error)}` }
   return {}
 }

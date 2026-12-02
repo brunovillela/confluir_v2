@@ -14,6 +14,7 @@ import {
 import type { ExigenciaCalculada, Gatilho } from "@/lib/espacos-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Cessão de espaços — fase 3: a esteira do pedido (visita técnica, autorização
@@ -84,7 +85,7 @@ export async function listarSolicitacoes(filtros: {
     .limit(300)
   if (error) {
     if (esquemaAusente(error)) return { linhas: [], esquemaPronto: false }
-    throw new Error(`Falha ao listar os pedidos: ${error.message}`)
+    throw new Error(`Falha ao listar os pedidos: ${mensagemErro(error)}`)
   }
 
   const espacoIds = [...new Set((data ?? []).map((s) => String(s.espaco_id)))]
@@ -388,7 +389,7 @@ async function atualizar(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_ESTEIRA }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -517,7 +518,7 @@ export async function lancarCusteio(
     )
     if (error) {
       if (esquemaAusente(error)) return { erro: AVISO_SQL_ESTEIRA }
-      return { erro: `Não foi possível salvar o custeio: ${error.message}` }
+      return { erro: `Não foi possível salvar o custeio: ${mensagemErro(error)}` }
     }
   }
   const total = validos.reduce((s, i) => s + i.valor, 0)

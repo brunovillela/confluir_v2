@@ -10,6 +10,7 @@ import {
 } from "@/lib/db/eventos-recepcao"
 import { registrarPresencaNoProntuario } from "@/lib/db/eventos-filiados"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Recepção — escrita.
@@ -28,7 +29,7 @@ export async function buscarAction(input: {
   try {
     return { pessoas: await buscarNaPorta(input.eventoId, input.diaId, input.termo) }
   } catch (e) {
-    return { erro: e instanceof Error ? e.message : "Falha na busca." }
+    return { erro: e instanceof Error ? mensagemErro(e) : "Falha na busca." }
   }
 }
 

@@ -11,6 +11,7 @@ import { invalidarCacheRemessa } from "@/lib/db/receitas"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 import { MESES, TIPOS_REMESSA } from "./remessa-constantes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -84,7 +85,7 @@ export async function criarRemessa(
     .select("id")
     .single()
   if (error || !criada) {
-    return { erro: `Não foi possível criar: ${error?.message ?? "?"}` }
+    return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
 
   revalidatePath("/painel/filiados/receitas")
@@ -134,7 +135,7 @@ export async function atualizarRemessa(
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Remessa não encontrada." }
 
   invalidarCacheRemessa(id)
@@ -176,7 +177,7 @@ export async function excluirRemessa(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
 
   invalidarCacheRemessa(id)
   revalidatePath("/painel/filiados/receitas")

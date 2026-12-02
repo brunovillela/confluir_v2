@@ -49,6 +49,7 @@ import {
 } from "@/lib/contratos-constantes"
 import { TIPO_ORDEM_RPA } from "@/lib/rpa-calculo"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Contratos — módulo de Aquisição sobre a tabela migrada `contratos` (480
@@ -341,7 +342,7 @@ export async function listarContratos(opcoes: {
     ])
   } catch (error) {
     if (esquemaAusente(error as { code?: string })) return []
-    throw new Error(`Falha ao listar contratos: ${(error as Error).message}`)
+    throw new Error(`Falha ao listar contratos: ${mensagemErro(error)}`)
   }
 
   let brutos = data
@@ -502,7 +503,7 @@ async function ordensDoContrato(
     .limit(500)
   if (!direto.error) return (direto.data ?? []) as Record<string, unknown>[]
   if (!esquemaAusente(direto.error)) {
-    throw new Error(`Falha ao listar ordens: ${direto.error.message}`)
+    throw new Error(`Falha ao listar ordens: ${mensagemErro(direto.error)}`)
   }
   // coluna contrato_id ainda não existe → via indireta do fornecedor (legado)
   if (!fornecedorId) return []
@@ -532,7 +533,7 @@ export async function buscarContrato(
     .eq("emp_proprietaria_id", empId)
     .maybeSingle()
   if (error && !esquemaAusente(error)) {
-    throw new Error(`Falha ao buscar o contrato: ${error.message}`)
+    throw new Error(`Falha ao buscar o contrato: ${mensagemErro(error)}`)
   }
   if (!c) return null
 
@@ -803,7 +804,7 @@ export async function criarContrato(
       // SQL: supabase/contratos.sql.
       return { erro: "O cadastro de contratos ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao cadastrar o contrato: ${error.message}` }
+    return { erro: `Falha ao cadastrar o contrato: ${mensagemErro(error)}` }
   }
   return { id: String(data.id) }
 }
@@ -823,7 +824,7 @@ export async function atualizarContrato(
       // SQL: supabase/contratos.sql.
       return { erro: "O valor do contrato ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao salvar o contrato: ${error.message}` }
+    return { erro: `Falha ao salvar o contrato: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -895,7 +896,7 @@ export async function gerarOrdensContrato(
       // SQL: supabase/contratos.sql.
       return { erro: "A geração de ordens pelos contratos ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao carregar o contrato: ${error.message}` }
+    return { erro: `Falha ao carregar o contrato: ${mensagemErro(error)}` }
   }
   if (!c) return { erro: "Contrato não encontrado." }
 
@@ -951,7 +952,7 @@ export async function gerarOrdensContrato(
       // SQL: supabase/contratos-ordens.sql.
       return { erro: "A geração de ordens pelos contratos ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao checar ordens existentes: ${erroExist.message}` }
+    return { erro: `Falha ao checar ordens existentes: ${mensagemErro(erroExist)}` }
   }
   // Parcelas (26/11/2026): só parcela — e ordem do sistema anterior, que pode
   // ser a mensalidade — ocupa o vencimento. Pagamento avulso não pula nada: é
@@ -1074,7 +1075,7 @@ export async function gerarOrdensContrato(
       // SQL: supabase/contratos-ordens.sql.
       return { erro: "A geração de ordens pelos contratos ainda não está ativada nesta instalação. Avise o suporte do Confluir." }
     }
-    return { erro: `Falha ao gerar as ordens: ${erroIns.message}` }
+    return { erro: `Falha ao gerar as ordens: ${mensagemErro(erroIns)}` }
   }
   // Trilha: quem gerou (o contrato não guarda quem pediu cada parcela).
   await registrarEvento(
@@ -1239,7 +1240,7 @@ export async function excluirContrato(id: string): Promise<{ erro?: string }> {
     .update({ deletado: true, ativo: false })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao excluir o contrato: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir o contrato: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1303,7 +1304,7 @@ export async function criarCategoriaContrato(
         erro: "As categorias de contrato ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.",
       }
     }
-    return { erro: `Falha ao criar a categoria: ${error.message}` }
+    return { erro: `Falha ao criar a categoria: ${mensagemErro(error)}` }
   }
   return { id: String(data.id) }
 }
@@ -1321,7 +1322,7 @@ export async function atualizarCategoriaContrato(
     .update({ nome: nomeLimpo, sigiloso })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Falha ao salvar a categoria: ${error.message}` }
+  if (error) return { erro: `Falha ao salvar a categoria: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1347,7 +1348,7 @@ export async function excluirCategoriaContrato(
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Falha ao excluir a categoria: ${error.message}` }
+  if (error) return { erro: `Falha ao excluir a categoria: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1406,7 +1407,7 @@ export async function autorizarContrato(
       updated_at: new Date().toISOString(),
     })
     .eq("id", contratoId)
-  if (error) return { erro: `Não foi possível autorizar: ${error.message}` }
+  if (error) return { erro: `Não foi possível autorizar: ${mensagemErro(error)}` }
 
   const { data: pendentes } = await admin
     .from("ordens_pagamento")
@@ -1453,7 +1454,7 @@ export async function excluirOrdensContrato(
     .eq("emp_proprietaria_id", empId)
     .not("excluido", "is", true)
     .in("id", ids)
-  if (error) return { erro: `Falha ao carregar as ordens: ${error.message}` }
+  if (error) return { erro: `Falha ao carregar as ordens: ${mensagemErro(error)}` }
   const podem = (data ?? [])
     .filter(
       (o) =>
@@ -1472,7 +1473,7 @@ export async function excluirOrdensContrato(
     .in("id", podem)
     .in("situacao", SITUACOES_NAO_AUTORIZADAS)
     .select("id")
-  if (erroUpd) return { erro: `Não foi possível excluir: ${erroUpd.message}` }
+  if (erroUpd) return { erro: `Não foi possível excluir: ${mensagemErro(erroUpd)}` }
   const excluidasIds = (feitas ?? []).map((o) => String(o.id))
   await registrarEvento(excluidasIds, "excluida", await usuarioDaTrilha(), "Excluída pelo contrato (não autorizada).")
   return { excluidas: excluidasIds.length, recusadas: ids.length - excluidasIds.length }
@@ -1514,7 +1515,7 @@ async function ordemDoContrato(contratoId: string, ordemId: string) {
     .eq("emp_proprietaria_id", empId)
     .not("excluido", "is", true)
     .maybeSingle()
-  if (error) return { erro: `Falha ao carregar a ordem: ${error.message}` }
+  if (error) return { erro: `Falha ao carregar a ordem: ${mensagemErro(error)}` }
   if (!o || texto(o.contrato_id) !== contratoId) return { erro: "Ordem não encontrada neste contrato." }
   if (!ordemMexivelPeloContrato(o as Parameters<typeof ordemMexivelPeloContrato>[0])) {
     return {
@@ -1589,7 +1590,7 @@ export async function excluirOrdemContrato(
     .eq("id", ordemId)
     .eq("situacao", String(o.situacao))
     .select("id")
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) {
     return { erro: "A ordem mudou de situação enquanto você decidia — recarregue a página." }
   }
@@ -1647,7 +1648,7 @@ export async function anexarNotaOrdemContrato(
     .eq("id", ordemId)
     .is("arquivo_nota_fiscal", null)
     .select("id")
-  if (error) return { erro: `Não foi possível salvar a nota: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar a nota: ${mensagemErro(error)}` }
   if (!feita?.length) {
     await admin.storage.from("compras").remove([r.caminho])
     return { erro: "Outra pessoa anexou a nota desta ordem agora há pouco. Atualize a página." }
@@ -1680,7 +1681,7 @@ export async function classificarOrdemContrato(
     .eq("emp_proprietaria_id", empId)
     .not("excluido", "is", true)
     .maybeSingle()
-  if (error) return { erro: `Falha ao carregar a ordem: ${error.message}` }
+  if (error) return { erro: `Falha ao carregar a ordem: ${mensagemErro(error)}` }
   if (!o || texto(o.contrato_id) !== contratoId) return { erro: "Ordem não encontrada neste contrato." }
   if (o.tipo === TIPO_ORDEM_RPA || o.processo_compra_id) {
     return { erro: "Ordem de RPA ou de compra não se reclassifica — é sempre um pagamento avulso." }
@@ -1691,7 +1692,7 @@ export async function classificarOrdemContrato(
     .update({ contrato_pagamento: natureza })
     .eq("id", ordemId)
     .eq("emp_proprietaria_id", empId)
-  if (erroUpd) return { erro: `Falha ao reclassificar: ${erroUpd.message}` }
+  if (erroUpd) return { erro: `Falha ao reclassificar: ${mensagemErro(erroUpd)}` }
   await registrarEvento(
     ordemId,
     "corrigida",
@@ -1726,7 +1727,7 @@ export async function finalizarContrato(
     .eq("id", contratoId)
     .eq("emp_proprietaria_id", empId)
     .maybeSingle()
-  if (error) return { erro: `Falha ao carregar o contrato: ${error.message}` }
+  if (error) return { erro: `Falha ao carregar o contrato: ${mensagemErro(error)}` }
   if (!c) return { erro: "Contrato não encontrado." }
   if (texto(c.finalizado_em)) return { erro: "O contrato já está finalizado." }
 
@@ -1761,7 +1762,7 @@ export async function finalizarContrato(
     .update({ finalizado_em: p.data, finalizado_por: usuario, finalizacao_motivo: p.motivo, ativo: false })
     .eq("id", contratoId)
     .eq("emp_proprietaria_id", empId)
-  if (erroUpd) return { erro: `Não foi possível finalizar: ${erroUpd.message}` }
+  if (erroUpd) return { erro: `Não foi possível finalizar: ${mensagemErro(erroUpd)}` }
   return { excluidas, emAberto: abertas.length - excluidas }
 }
 
@@ -1774,7 +1775,7 @@ export async function reabrirContrato(contratoId: string): Promise<{ erro?: stri
     .update({ finalizado_em: null, finalizado_por: null, finalizacao_motivo: null, ativo: true })
     .eq("id", contratoId)
     .eq("emp_proprietaria_id", empId)
-  if (error) return { erro: `Não foi possível reabrir: ${error.message}` }
+  if (error) return { erro: `Não foi possível reabrir: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -1902,7 +1903,7 @@ export async function finalizarContratosEmLote(
       )
     )
     const falha = r.find((x) => x.error)
-    if (falha?.error) return { erro: `Parou depois de ${feitos}: ${falha.error.message}`, finalizados: feitos }
+    if (falha?.error) return { erro: `Parou depois de ${feitos}: ${mensagemErro(falha.error)}`, finalizados: feitos }
     feitos += lote.length
   }
   return { finalizados: feitos }
@@ -2005,7 +2006,7 @@ export async function preencherValorPelasParcelas(contratoIds: string[]): Promis
     .select("id, valor, sob_demanda")
     .eq("emp_proprietaria_id", empId)
     .in("id", ids.slice(0, 1000))
-  if (error) return { erro: `Falha ao carregar os contratos: ${error.message}` }
+  if (error) return { erro: `Falha ao carregar os contratos: ${mensagemErro(error)}` }
   let feitos = 0
   for (const c of cs ?? []) {
     if (Number(c.valor) > 0 || c.sob_demanda === true) continue
@@ -2017,7 +2018,7 @@ export async function preencherValorPelasParcelas(contratoIds: string[]): Promis
       .eq("id", String(c.id))
       .eq("emp_proprietaria_id", empId)
       .or("valor.is.null,valor.eq.0")
-    if (e) return { erro: `Parou depois de ${feitos}: ${e.message}`, preenchidos: feitos }
+    if (e) return { erro: `Parou depois de ${feitos}: ${mensagemErro(e)}`, preenchidos: feitos }
     feitos++
   }
   return { preenchidos: feitos }

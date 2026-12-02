@@ -20,6 +20,7 @@ import {
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Faltas justificadas — `pessoal_faltas_justificadas` (480 do Bubble) e
@@ -83,7 +84,7 @@ export async function salvarConfigFaltas(
     .select("id")
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
-  if (erroLer) return { erro: esquemaAusente(erroLer) ? AVISO_SQL_FALTAS : erroLer.message }
+  if (erroLer) return { erro: esquemaAusente(erroLer) ? AVISO_SQL_FALTAS : mensagemErro(erroLer) }
   const { error } = atual
     ? await admin.from("pessoal_faltas_config").update(linha).eq("id", atual.id)
     : await admin.from("pessoal_faltas_config").insert({ ...linha, emp_proprietaria_id: emp })
@@ -92,7 +93,7 @@ export async function salvarConfigFaltas(
       erro: esquemaAusente(error)
         // SQL: supabase/faltas-comprovacao.sql.
         ? "As regras de comprovação ainda não estão ativadas nesta instalação. Avise o suporte do Confluir."
-        : `Não foi possível salvar a configuração: ${error.message}`,
+        : `Não foi possível salvar a configuração: ${mensagemErro(error)}`,
     }
   }
   return {}
@@ -133,7 +134,7 @@ async function periodoDaData(dataISO: string): Promise<Periodo | { erro: string 
     .insert({ ...novo, emp_proprietaria_id: emp })
     .select("id")
     .single()
-  if (error || !criado) return { erro: `Não foi possível abrir o período de ${ano}: ${error?.message ?? "?"}` }
+  if (error || !criado) return { erro: `Não foi possível abrir o período de ${ano}: ${mensagemErro(error)}` }
   return { id: String(criado.id), inicio: novo.inicio_vigencia, termino: novo.termino_vigencia, rotulo: ano }
 }
 
@@ -378,7 +379,7 @@ export async function registrarFalta(
     .select("id")
     .single()
   if (error || !criada) {
-    return { erro: esquemaAusente(error) ? AVISO_SQL_FALTAS : `Não foi possível registrar: ${error?.message ?? "?"}` }
+    return { erro: esquemaAusente(error) ? AVISO_SQL_FALTAS : `Não foi possível registrar: ${mensagemErro(error)}` }
   }
   const id = String(criada.id)
   if (autorizar) {
@@ -427,7 +428,7 @@ export async function decidirFalta(
       updated_at: new Date().toISOString(),
     })
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   const data = String(f.data_falta).slice(0, 10)
   if (autorizar) await espelharAusencia(id, String(f.funcionario_id), data, texto(f.justificativa_tipo))
@@ -508,7 +509,7 @@ export async function cancelarMinhaFalta(id: string, usuarioId: string): Promise
     .eq("id", id)
     .eq("funcionario_id", usuarioId)
     .is("cancelado_em", null)
-  if (error) return { erro: `Não foi possível cancelar: ${error.message}` }
+  if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Pedido não encontrado." }
   await admin.from("pessoal_ausencias").delete().eq("falta_id", id)
   return {}
@@ -531,7 +532,7 @@ export async function anexarComprovacaoMinhaFalta(
     .is("cancelado_em", null)
     .is("comprovacao", null)
     .select("id")
-  if (error) return { erro: `Não foi possível anexar: ${error.message}` }
+  if (error) return { erro: `Não foi possível anexar: ${mensagemErro(error)}` }
   if (!(data ?? []).length) return { erro: "Esta falta já tem comprovação (ou foi recusada)." }
   return {}
 }
@@ -578,7 +579,7 @@ export async function excluirFalta(
           .delete({ count: "exact" })
           .eq("id", id)
           .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível ${situacao === "autorizada" ? "cancelar" : "excluir"}: ${error.message}` }
+  if (error) return { erro: `Não foi possível ${situacao === "autorizada" ? "cancelar" : "excluir"}: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Falta não encontrada." }
   await admin.from("pessoal_ausencias").delete().eq("falta_id", id)
   const funcionarioId = texto(f.funcionario_id)
@@ -655,6 +656,6 @@ export async function subirComprovacaoFalta(
   const caminho = `faltas/${funcionarioId}-${Date.now()}.${ext}`
   const admin = await createAdminClient()
   const { error } = await admin.storage.from("pessoal").upload(caminho, arquivo, { contentType: arquivo.type })
-  if (error) return { erro: `Falha ao subir a comprovação: ${error.message}` }
+  if (error) return { erro: `Falha ao subir a comprovação: ${mensagemErro(error)}` }
   return { caminho }
 }

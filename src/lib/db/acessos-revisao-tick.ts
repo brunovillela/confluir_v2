@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { rodarRevisaoAutomatica } from "@/lib/db/acessos-revisao-ciclo"
 import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
 import { comTenant } from "@/lib/tenant-contexto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * REVISÃO DE ACESSOS NO TICK DIÁRIO (Gestão, 29/11/2026). Roda no mesmo
@@ -34,7 +35,7 @@ export async function revisoesDeAcessoDasEntidades(svc: SupabaseClient, unico?: 
       const r = await comTenant({ tenantId: emp, origem: contexto.origem }, () => rodarRevisaoAutomatica())
       resultados.push({ tenant: emp, ...r })
     } catch (e) {
-      resultados.push({ tenant: emp, lembrados: 0, erro: e instanceof Error ? e.message : String(e) })
+      resultados.push({ tenant: emp, lembrados: 0, erro: e instanceof Error ? mensagemErro(e) : String(e) })
     }
   }
   return resultados

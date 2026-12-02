@@ -6,6 +6,7 @@ import { apurarRegistroPelasMarcacoes, recalcularRegistroPelasMarcacoes } from "
 import { duasCasas } from "@/lib/horas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * RECALCULAR A REMESSA INTEIRA PELAS MARCAÇÕES (01/12/2026). O mesmo recálculo
@@ -152,7 +153,7 @@ export async function aplicarRecalculoRemessa(
         c.recalculadas.forEach((n) => recalculadas.add(n))
         if (c.paradaEm) paradas.add(c.paradaEm)
       } catch (e) {
-        falhas.push(`${nome}: saldo das remessas seguintes não refeito — ${(e as Error).message}`)
+        falhas.push(`${nome}: saldo das remessas seguintes não refeito — ${mensagemErro(e)}`)
       }
     }
   }

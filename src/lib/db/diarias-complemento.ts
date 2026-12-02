@@ -6,6 +6,7 @@ import { adicionarDespesaDiaria, removerDespesaDiaria } from "@/lib/db/diarias-d
 import { garantirRemessaAberta, recalcularRemessa } from "@/lib/db/diarias-remessas"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * DESPESAS DEPOIS DA VIAGEM (16/10/2026). Quem já recebeu a diária (aprovada)
@@ -125,7 +126,7 @@ export async function lancarDespesaPosterior(dados: {
         // SQL: supabase/diarias-despesa-posterior.sql.
         return { erro: "O lançamento de despesa depois da viagem ainda não está ativado nesta instalação. Avise o suporte do Confluir." }
       }
-      return { erro: `Não foi possível lançar: ${error.message}` }
+      return { erro: `Não foi possível lançar: ${mensagemErro(error)}` }
     }
     complemento = await buscarSolicitacaoDiaria(String(data.id))
     if (!complemento) return { erro: "Não foi possível lançar a despesa." }

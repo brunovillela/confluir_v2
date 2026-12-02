@@ -11,6 +11,7 @@ import { idsDaBusca, type IdsDaBusca } from "@/lib/db/ordens-busca"
 import { semAcento } from "@/lib/texto"
 import { PROCESSANDO_VENCIDA } from "@/lib/ordens-situacoes"
 import { ABERTAS_PAGAVEIS, idsAguardandoParado, idsDuplicadasAPagar, idsSemCentroComRateio } from "@/lib/db/ordens-pendencias"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 export const ORDENS_POR_PAGINA = 50
 
@@ -359,7 +360,7 @@ export async function listarOrdens(
     })
     .order("created_at", { ascending: false })
     .range(de, de + porPagina - 1)
-  if (error) throw new Error(`Falha ao listar ordens: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar ordens: ${mensagemErro(error)}`)
 
   const total = count ?? 0
   return {
@@ -1129,7 +1130,7 @@ export async function listarCentrosCusto(): Promise<CentroCusto[]> {
     .order("classificador", { ascending: true, nullsFirst: false })
     .order("nome_da_conta", { ascending: true })
   if (error) {
-    throw new Error(`Falha ao listar centros de custo: ${error.message}`)
+    throw new Error(`Falha ao listar centros de custo: ${mensagemErro(error)}`)
   }
   return (data ?? []) as CentroCusto[]
 }
@@ -1166,7 +1167,7 @@ export async function ordensDoCentroCusto(
     .order("created_at", { ascending: false })
     .range(de, de + ORDENS_POR_PAGINA - 1)
   if (error) {
-    throw new Error(`Falha ao listar ordens do centro: ${error.message}`)
+    throw new Error(`Falha ao listar ordens do centro: ${mensagemErro(error)}`)
   }
 
   const total = count ?? 0

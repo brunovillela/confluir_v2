@@ -14,6 +14,7 @@ import {
   reapurarImportacao,
 } from "@/lib/db/ponto-importacao"
 import { posterioresPorFuncionario, recalcularPosteriores } from "@/lib/db/ponto-cascata"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const caminho = (remessaId: string, importacaoId?: string) =>
   `/painel/pessoal/ponto/${remessaId}/importar${importacaoId ? `/${importacaoId}` : ""}`
@@ -114,7 +115,7 @@ export async function recalcularPosterioresAction(
       if (r.paradaEm) paradas.add(r.paradaEm)
     }
   } catch (e) {
-    return { erro: (e as Error).message }
+    return { erro: mensagemErro(e) }
   }
   revalidatePath("/painel/pessoal/ponto", "layout")
   return {

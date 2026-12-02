@@ -15,6 +15,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { comParametro, semAncora, voltarSeguro } from "@/lib/voltar-lista"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Veículos › Checklist — escrita.
@@ -109,7 +110,7 @@ export async function excluirChecklist(
     .eq("id", id)
     .select("veiculo_id")
     .maybeSingle()
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (!apagado) return { erro: "Checklist não encontrado." }
 
   revalidatePath(BASE)
@@ -149,7 +150,7 @@ export async function salvarConfig(
     },
     { onConflict: "emp_proprietaria_id" }
   )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   revalidatePath(`${BASE}/config`)
   revalidatePath(BASE)
@@ -191,7 +192,7 @@ export async function salvarItem(
     return {
       erro: duplicado
         ? "Já existe um item com esse nome de sistema/categoria."
-        : `Não foi possível salvar: ${error.message}`,
+        : `Não foi possível salvar: ${mensagemErro(error)}`,
     }
   }
   revalidatePath(`${BASE}/config`)
@@ -247,7 +248,7 @@ export async function salvarRecorrenciaVeiculo(
     .update({ checklist_recorrencia_dias: dias })
     .eq("id", veiculoId)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   revalidatePath(`/painel/veiculos/${veiculoId}`)
   revalidatePath(BASE)

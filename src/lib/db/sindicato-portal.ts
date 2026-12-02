@@ -14,6 +14,7 @@ import { empregadoresAtivos } from "@/lib/db/votacao-portal"
 import { formatarCep } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * O que o portal do associado mostra sobre a própria entidade (onda 5 da
@@ -240,7 +241,7 @@ async function integrantesEmExercicio(
   let r = await ler("id, nome, cargo, grupo_id, situacao")
   if (r.error && esquemaAusente(r.error)) r = await ler("id, nome, cargo, grupo_id")
   if (r.error && esquemaAusente(r.error)) r = await ler("id, nome, cargo")
-  if (r.error) throw new Error(`diretoria vigente: ${r.error.message}`)
+  if (r.error) throw new Error(`diretoria vigente: ${mensagemErro(r.error)}`)
   const linhas = (r.data ?? []) as unknown as Record<string, unknown>[]
   return linhas
     .filter((i) => i.situacao === undefined || i.situacao === null || i.situacao === "exercicio")

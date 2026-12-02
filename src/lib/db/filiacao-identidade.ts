@@ -7,6 +7,7 @@ import { atribuirMenorMatricula, normalizarMatricula, proximaMatriculaSindical }
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Identidade do cadastro de filiação: CPF e matrícula sindical.
@@ -218,7 +219,7 @@ export async function corrigirIdentidade(
       updated_at: new Date().toISOString(),
     })
     .eq("id", id)
-  if (error) return { erro: `Falha ao gravar: ${error.message}` }
+  if (error) return { erro: `Falha ao gravar: ${mensagemErro(error)}` }
 
   const mudancas = [
     cpfAntes !== cpfDepois
@@ -290,7 +291,7 @@ export async function ficarComMenorMatricula(
     .update({ matricula_sindical: String(menor), updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Falha ao gravar: ${error.message}` }
+  if (error) return { erro: `Falha ao gravar: ${mensagemErro(error)}` }
   await registrarNoProntuario(
     id,
     `Matrícula sindical alterada de ${antes ?? "em branco"} para ${menor} pela saúde da numeração: cadastro unido fica com o menor número do grupo.`,

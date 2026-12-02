@@ -5,6 +5,7 @@ import { registrosDoCpf } from "@/lib/db/filiado-portal"
 import { formaRecebimento, type FormaRecebimento } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * MEU CADASTRO — leituras que só a página do cadastro no portal usa (achado
@@ -82,7 +83,7 @@ export async function vinculosDoFiliado(cpf: string, filiacaoId: string): Promis
       .eq("emp_proprietaria_id", emp)
       .maybeSingle(),
   ])
-  if (vinculosRes.error) throw new Error(`Falha ao ler os vínculos: ${vinculosRes.error.message}`)
+  if (vinculosRes.error) throw new Error(`Falha ao ler os vínculos: ${mensagemErro(vinculosRes.error)}`)
   const linhas = vinculosRes.data ?? []
 
   // Nomes das fontes e quais são fundo de pensão, num lote só.

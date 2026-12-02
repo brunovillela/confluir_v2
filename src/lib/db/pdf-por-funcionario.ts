@@ -6,6 +6,7 @@ import { extractText, getDocumentProxy } from "unpdf"
 import { validarCpf } from "@/lib/cpf"
 import { funcionariosDaArea } from "@/lib/db/pessoal-area"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * PDF COM VÁRIOS FUNCIONÁRIOS → UMA PARTE POR FUNCIONÁRIO (30/10/2026).
@@ -97,7 +98,7 @@ export async function guardarPartes(
   const admin = await createAdminClient()
   const original = `${pasta}/${id}.pdf`
   const up = await admin.storage.from("pessoal").upload(original, bytes, { contentType: "application/pdf" })
-  if (up.error) return { erro: `Falha ao guardar o PDF: ${up.error.message}` }
+  if (up.error) return { erro: `Falha ao guardar o PDF: ${mensagemErro(up.error)}` }
 
   const fonte = await PDFDocument.load(bytes, { ignoreEncryption: true })
   const caminhos: string[] = []
@@ -107,7 +108,7 @@ export async function guardarPartes(
     copiadas.forEach((pg) => doc.addPage(pg))
     const caminho = `${pasta}/${id}-${String(i + 1).padStart(3, "0")}.pdf`
     const r = await admin.storage.from("pessoal").upload(caminho, await doc.save(), { contentType: "application/pdf" })
-    if (r.error) return { erro: `Falha ao guardar a página ${parte.paginas[0]}: ${r.error.message}` }
+    if (r.error) return { erro: `Falha ao guardar a página ${parte.paginas[0]}: ${mensagemErro(r.error)}` }
     caminhos.push(caminho)
   }
   return { original, caminhos }

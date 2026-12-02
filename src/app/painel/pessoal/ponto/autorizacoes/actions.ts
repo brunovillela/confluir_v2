@@ -7,6 +7,7 @@ import { requirePermissao, requireSessaoPainel } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { cancelarAutorizacao, criarAutorizacoes, salvarLimitesJornada } from "@/lib/db/ponto-autorizacoes"
 import { lerLimiteMinutos } from "@/lib/ponto-autorizacoes"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Autorização prévia de hora extra (Onda A — 29/11/2026). A autoridade vem
@@ -65,7 +66,7 @@ export async function salvarLimitesAction(_p: EstadoForm, f: FormData): Promise<
       prazoJustificativaDias: Number.parseInt(t(f, "prazo"), 10),
     }
   } catch (e) {
-    return { erro: (e as Error).message }
+    return { erro: mensagemErro(e) }
   }
   if (!Number.isFinite(limites.prazoJustificativaDias) || limites.prazoJustificativaDias < 1 || limites.prazoJustificativaDias > 60) {
     return { erro: "Prazo da justificativa: de 1 a 60 dias úteis." }

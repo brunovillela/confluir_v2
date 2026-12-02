@@ -16,6 +16,7 @@ import {
 import { type ResultadoIA } from "@/lib/ia"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Comunicação › Assistente de redação — escrita.
@@ -54,7 +55,7 @@ export async function salvarPolitica(
   const { error } = await admin
     .from("comunicacao_politica")
     .upsert(linha, { onConflict: "emp_proprietaria_id" })
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   revalidatePath(`${BASE}/politica`)
   return { ok: "Política editorial salva." }
@@ -135,7 +136,7 @@ export async function salvarCanal(
     return {
       erro: duplicado
         ? "Já existe um canal com esse nome."
-        : `Não foi possível salvar: ${error.message}`,
+        : `Não foi possível salvar: ${mensagemErro(error)}`,
     }
   }
   revalidatePath(`${BASE}/canais`)
@@ -289,7 +290,7 @@ export async function salvarTextoFinal(
     .update({ texto_final: final || null, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
   revalidatePath(`${BASE}/${id}`)
   return { ok: "Versão final salva." }

@@ -24,6 +24,7 @@ import { lerListaTrabalhadores, MAX_LINHAS_LISTA } from "@/lib/ia-lista-trabalha
 import { emParalelo } from "@/lib/paralelo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Atualização de cadastros por lista de trabalhadores (29/10/2026). O
@@ -427,7 +428,7 @@ async function montarRascunho(entrada: {
     )
     if (e) {
       await admin.from(ITENS).delete().eq("lote_id", lote.id)
-      return { erro: `Falha ao guardar a prévia: ${e.message}` }
+      return { erro: `Falha ao guardar a prévia: ${mensagemErro(e)}` }
     }
   }
   const { error } = await admin
@@ -445,7 +446,7 @@ async function montarRascunho(entrada: {
     .eq("situacao", "lendo")
   if (error) {
     await admin.from(ITENS).delete().eq("lote_id", lote.id)
-    return { erro: `Falha ao guardar a prévia: ${error.message}` }
+    return { erro: `Falha ao guardar a prévia: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -466,7 +467,7 @@ export async function criarEnvioLista(nomeArquivo: string): Promise<{ caminho?: 
   const caminho = `${await prefixoEnvio()}${randomUUID()}.${extensao}`
   const admin = await createAdminClient()
   const { data, error } = await admin.storage.from(BUCKET).createSignedUploadUrl(caminho)
-  if (error || !data) return { erro: `Não foi possível preparar o envio: ${error?.message ?? "?"}` }
+  if (error || !data) return { erro: `Não foi possível preparar o envio: ${mensagemErro(error)}` }
   return { caminho, token: data.token }
 }
 
@@ -495,7 +496,7 @@ export async function iniciarLeitura(entrada: {
     })
     .select("id")
     .single()
-  if (error || !data) return { erro: `Falha ao registrar a lista: ${error?.message ?? "sem retorno"}` }
+  if (error || !data) return { erro: `Falha ao registrar a lista: ${mensagemErro(error)}` }
   return { loteId: String(data.id) }
 }
 
@@ -721,7 +722,7 @@ async function gravarGrupo(
   if (!gravados.length) return { gravados, conflitos }
   if (g.tabela === "filiacoes") update.updated_at = new Date().toISOString()
   const { error } = await admin.from(g.tabela).update(update).eq("id", g.id).eq("emp_proprietaria_id", emp)
-  if (error) return { gravados: [], conflitos: [...conflitos, ...gravados], erro: error.message }
+  if (error) return { gravados: [], conflitos: [...conflitos, ...gravados], erro: mensagemErro(error) }
   return { gravados, conflitos }
 }
 
@@ -867,7 +868,7 @@ export async function descartarRascunho(loteId: string): Promise<{ erro?: string
   }
   if (l.arquivo_caminho) await admin.storage.from(BUCKET).remove([String(l.arquivo_caminho)])
   const { error } = await admin.from(LOTE).delete().eq("id", loteId).eq("emp_proprietaria_id", emp).in("situacao", ["rascunho", "erro", "lendo"])
-  return error ? { erro: error.message } : {}
+  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // ── 4. Cadastrar os não encontrados ──────────────────────────────────────────

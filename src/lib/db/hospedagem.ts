@@ -14,6 +14,7 @@ import { avisarFiliado } from "@/lib/db/portal-avisos"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { emitirEvento } from "@/lib/db/webhooks"
 import { escaparLike } from "@/lib/texto"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Hospedagem — convênio com hotéis parceiros:
@@ -220,7 +221,7 @@ async function lerLotes<T>(
   const linhas: T[] = []
   for (let de = 0; ; de += LOTE) {
     const { data, error } = await consulta(de, de + LOTE - 1)
-    if (error) throw new Error(`Falha na leitura de hospedagem: ${error.message}`)
+    if (error) throw new Error(`Falha na leitura de hospedagem: ${mensagemErro(error)}`)
     linhas.push(...(data ?? []))
     if (!data || data.length < LOTE) break
   }
@@ -236,7 +237,7 @@ export async function listarHoteis(): Promise<Hotel[]> {
     .select(HOTEL_CAMPOS)
     .eq("emp_proprietaria_id", await tenantAtual())
     .order("nome", { ascending: true })
-  if (error) throw new Error(`Falha ao listar hotéis: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar hotéis: ${mensagemErro(error)}`)
   return data ?? []
 }
 
@@ -248,7 +249,7 @@ export async function buscarHotel(id: string): Promise<Hotel | null> {
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar hotel: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar hotel: ${mensagemErro(error)}`)
   return data
 }
 
@@ -261,7 +262,7 @@ export async function listarTarifas(hotelId?: string): Promise<Tarifa[]> {
     .order("pessoas_por_quarto", { ascending: true })
   if (hotelId) q = q.eq("hotel_id", hotelId)
   const { data, error } = await q
-  if (error) throw new Error(`Falha ao listar tarifas: ${error.message}`)
+  if (error) throw new Error(`Falha ao listar tarifas: ${mensagemErro(error)}`)
   return data ?? []
 }
 
@@ -321,7 +322,7 @@ async function nomesDeFiliados(
       .from("filiacoes")
       .select("id, nome_completo, cpf")
       .in("id", ids.slice(de, de + 200))
-    if (error) throw new Error(`Falha ao resolver filiados: ${error.message}`)
+    if (error) throw new Error(`Falha ao resolver filiados: ${mensagemErro(error)}`)
     for (const f of data ?? []) mapa.set(f.id, { nome: f.nome_completo, cpf: f.cpf })
   }
   return mapa
@@ -336,7 +337,7 @@ async function codigosDeServicos(ids: string[]): Promise<Map<string, string | nu
       .from("hospedagem_servico")
       .select("id, codigo")
       .in("id", ids.slice(de, de + 200))
-    if (error) throw new Error(`Falha ao resolver serviços: ${error.message}`)
+    if (error) throw new Error(`Falha ao resolver serviços: ${mensagemErro(error)}`)
     for (const s of data ?? []) mapa.set(s.id, s.codigo)
   }
   return mapa
@@ -410,7 +411,7 @@ export async function buscarServico(
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
-  if (error) throw new Error(`Falha ao buscar serviço: ${error.message}`)
+  if (error) throw new Error(`Falha ao buscar serviço: ${mensagemErro(error)}`)
   if (!servico) return null
 
   const { data: cuponsBrutos, error: erroCupons } = await admin
@@ -418,7 +419,7 @@ export async function buscarServico(
     .select(CUPOM_CAMPOS)
     .eq("servico_id", id)
     .order("created_at", { ascending: true })
-  if (erroCupons) throw new Error(`Falha nos cupons do serviço: ${erroCupons.message}`)
+  if (erroCupons) throw new Error(`Falha nos cupons do serviço: ${mensagemErro(erroCupons)}`)
 
   const cupons = cuponsBrutos ?? []
   const [filiados, hotel] = await Promise.all([
@@ -470,7 +471,7 @@ export async function usuariosDoHotel(
     .order("created_at", { ascending: true })
   if (error) {
     if (tabelaAusente(error)) return { disponivel: false, usuarios: [] }
-    throw new Error(`Falha ao listar usuários do hotel: ${error.message}`)
+    throw new Error(`Falha ao listar usuários do hotel: ${mensagemErro(error)}`)
   }
   return {
     disponivel: true,
@@ -499,7 +500,7 @@ export async function usuarioHotelDaConta(
     .eq("ativo", true)
     .maybeSingle()
   if (porAuth.error && !tabelaAusente(porAuth.error)) {
-    throw new Error(`Falha na sessão do hotel: ${porAuth.error.message}`)
+    throw new Error(`Falha na sessão do hotel: ${mensagemErro(porAuth.error)}`)
   }
 
   let usuarioHotel = porAuth.data ?? null
@@ -614,7 +615,7 @@ export async function efetivarReserva(
     .eq("hotel_id", hotelId)
     .eq("cancelado", false)
     .is("servico_id", null)
-  if (erroCupons) return { erro: `Falha ao conferir cupons: ${erroCupons.message}` }
+  if (erroCupons) return { erro: `Falha ao conferir cupons: ${mensagemErro(erroCupons)}` }
   if ((cupons ?? []).length !== cupomIds.length) {
     return {
       erro: "Um ou mais cupons selecionados já foram reservados, cancelados ou são de outro hotel — recarregue a página e tente de novo.",
@@ -653,7 +654,7 @@ export async function efetivarReserva(
     .select("id, codigo")
     .single()
   if (error || !servico) {
-    return { erro: `Não foi possível criar a reserva: ${error?.message}` }
+    return { erro: `Não foi possível criar a reserva: ${mensagemErro(error)}` }
   }
 
   const { error: erroVinculo } = await admin
@@ -662,7 +663,7 @@ export async function efetivarReserva(
     .in("id", cupomIds)
   if (erroVinculo) {
     return {
-      erro: `Reserva criada, mas falhou o vínculo dos cupons: ${erroVinculo.message}`,
+      erro: `Reserva criada, mas falhou o vínculo dos cupons: ${mensagemErro(erroVinculo)}`,
     }
   }
 
@@ -933,7 +934,7 @@ export async function vincularCupomAReserva(
     .update({ servico_id: servicoId }, { count: "exact" })
     .eq("id", cupomId)
     .is("servico_id", null)
-  if (error) return { erro: `Não foi possível vincular: ${error.message}` }
+  if (error) return { erro: `Não foi possível vincular: ${mensagemErro(error)}` }
   if (count === 0) {
     return { erro: "O cupom acabou de ser reservado em outra tela — recarregue." }
   }
@@ -987,7 +988,7 @@ export async function desvincularCupomDaReserva(
     .eq("id", cupomId)
     .eq("servico_id", servicoId)
     .select("filiado_id, hotel_id, check_in")
-  if (error) return { erro: `Não foi possível desvincular: ${error.message}` }
+  if (error) return { erro: `Não foi possível desvincular: ${mensagemErro(error)}` }
   if (!desfeitos?.length) return { erro: "Cupom não está vinculado a esta reserva." }
 
   await reaplicarTarifaDaReserva(servicoId)
@@ -1042,7 +1043,7 @@ export async function registrarComparecimento(
     .eq("id", cupomId)
   if (restringirHotelId) q = q.eq("hotel_id", restringirHotelId)
   const { error, count } = await q
-  if (error) return { erro: `Não foi possível registrar: ${error.message}` }
+  if (error) return { erro: `Não foi possível registrar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Cupom não encontrado." }
   return { ok: "Comparecimento registrado." }
 }
@@ -1060,7 +1061,7 @@ export async function definirReservaFinalizada(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (restringirHotelId) q = q.eq("hotel_id", restringirHotelId)
   const { error, count } = await q
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Reserva não encontrada." }
   return { ok: finalizado ? "Reserva finalizada." : "Reserva reaberta." }
 }
@@ -1114,7 +1115,7 @@ export async function contasDoHotel(
     .order("created_at", { ascending: true })
   if (error) {
     if (tabelaAusente(error)) return { disponivel: false, contas: [] }
-    throw new Error(`Falha ao listar contas do hotel: ${error.message}`)
+    throw new Error(`Falha ao listar contas do hotel: ${mensagemErro(error)}`)
   }
   const contas = ((data ?? []) as ContaHotel[]).sort((a, b) =>
     `${a.titular ?? ""} ${a.banco ?? ""}`.localeCompare(
@@ -1166,7 +1167,7 @@ export async function listarFaturas(hotelId?: string): Promise<FaturaLinha[]> {
       return q.range(de, ate)
     })
   } catch (e) {
-    throw new Error(`Falha ao listar faturas: ${(e as Error).message}`)
+    throw new Error(`Falha ao listar faturas: ${mensagemErro(e)}`)
   }
   if (faturas.length === 0) return []
 
@@ -1214,7 +1215,7 @@ export async function listarFaturas(hotelId?: string): Promise<FaturaLinha[]> {
   const [hoteis, servicos, ordensLidas] = await Promise.all([
     listarHoteis(),
     lerServicos().catch((e: Error) => {
-      throw new Error(`Falha nos serviços das faturas: ${e.message}`)
+      throw new Error(`Falha nos serviços das faturas: ${mensagemErro(e)}`)
     }),
     lerOrdens(),
   ])
@@ -1422,7 +1423,7 @@ export async function faturarServicos(
       emp_proprietaria_id: await tenantAtual(),
     }, { notaFiscal: nova.notaFiscalCaminho })
   if (erroOrdem || !ordem) {
-    return { erro: `Não foi possível gerar a ordem de pagamento: ${erroOrdem?.message}` }
+    return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}` }
   }
   await registrarEvento(String(ordem.id), "criada", null, `Emitida pelo hotel ${hotel.nome ?? ""} no portal do parceiro.`.replace("  ", " "))
 
@@ -1437,7 +1438,7 @@ export async function faturarServicos(
     .select("id")
     .single()
   if (erroFatura || !fatura) {
-    return { erro: `Ordem criada, mas a fatura falhou: ${erroFatura?.message}` }
+    return { erro: `Ordem criada, mas a fatura falhou: ${mensagemErro(erroFatura)}` }
   }
 
   const { error: erroVinculo } = await admin
@@ -1446,7 +1447,7 @@ export async function faturarServicos(
     .in("id", servicoIds)
   if (erroVinculo) {
     return {
-      erro: `Fatura criada, mas falhou o vínculo dos serviços: ${erroVinculo.message}`,
+      erro: `Fatura criada, mas falhou o vínculo dos serviços: ${mensagemErro(erroVinculo)}`,
     }
   }
 

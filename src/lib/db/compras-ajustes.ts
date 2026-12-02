@@ -5,6 +5,7 @@ import { SITUACOES_SEM_VALOR, valorDaCompraSuspeito } from "@/lib/compras-valor-
 import { registrarEvento, SITUACOES_ENCERRADAS } from "@/lib/db/ordens-ciclo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Ajustes do pagamento de um processo de compra, depois de gerada a ordem:
@@ -65,7 +66,7 @@ export async function trocarCodigoPix(
     .update({ pix_codigo: codigo })
     .eq("id", ordemId)
     .not("situacao", "in", `(${SITUACOES_ENCERRADAS.map((s) => `"${s}"`).join(",")})`)
-  if (error) return { erro: `Não foi possível salvar o código: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar o código: ${mensagemErro(error)}` }
   await registrarEvento(ordemId, "corrigida", usuarioId, "Novo código Pix (o anterior expirou ou foi substituído).", {
     campo: "pix_codigo",
   })
@@ -83,7 +84,7 @@ export async function trocarNotaDaOrdem(
   if (!ordem) return { erro: "Ordem não encontrada neste processo." }
   const admin = await createAdminClient()
   const { error } = await admin.from("ordens_pagamento").update({ arquivo_nota_fiscal: caminho }).eq("id", ordemId)
-  if (error) return { erro: `Não foi possível salvar a nota: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar a nota: ${mensagemErro(error)}` }
   await registrarEvento(
     ordemId,
     "corrigida",
@@ -119,7 +120,7 @@ export async function trocarNotaDaCompra(
     // Compra em marketplace: com a nota, sai de Notas a receber.
     .update({ nota_fiscal_url: caminho, nota_a_receber: false, updated_at: new Date().toISOString() })
     .eq("id", fornecimentoId)
-  if (error) return { erro: `Não foi possível salvar a nota: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar a nota: ${mensagemErro(error)}` }
 
   // Aquisição direta guarda a mesma nota como comprovante do processo.
   await admin
@@ -272,7 +273,7 @@ export async function usarValorDasOrdens(processoId: string, usuarioId: string):
     .eq("emp_proprietaria_id", emp)
     .eq("compra_valor", antes)
     .select("id")
-  if (error) return { erro: `Não foi possível corrigir: ${error.message}` }
+  if (error) return { erro: `Não foi possível corrigir: ${mensagemErro(error)}` }
   if (!gravada?.length) return { erro: "O valor da compra mudou enquanto você olhava — recarregue a página." }
 
   const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })

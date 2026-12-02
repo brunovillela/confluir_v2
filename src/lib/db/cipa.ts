@@ -7,6 +7,7 @@ import {
   type ReuniaoCipa,
 } from "@/lib/cipa-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Saúde — CIPA das empresas.
@@ -212,7 +213,7 @@ export async function salvarReuniaoCipa(
       .from("saude_cipa_agenda")
       .update(registro)
       .eq("id", id)
-    if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+    if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
     return { id }
   }
 
@@ -221,7 +222,7 @@ export async function salvarReuniaoCipa(
     .insert({ ...registro, emp_proprietaria_id: await tenantAtual() })
     .select("id")
     .single()
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return { id: (data as { id: string }).id }
 }
 
@@ -230,7 +231,7 @@ export async function excluirReuniaoCipa(
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin.from("saude_cipa_agenda").delete().eq("id", id)
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -255,7 +256,7 @@ export async function adicionarRepresentante(
     nome,
     emp_proprietaria_id: await tenantAtual(),
   })
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -277,7 +278,7 @@ export async function definirComparecimento(
     .eq("id", representanteId)
     .select("reuniao_id")
     .single()
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
 
   if (compareceu) {
     await admin
@@ -296,7 +297,7 @@ export async function removerRepresentante(
     .from("saude_cipa_representantes")
     .delete()
     .eq("id", id)
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 
@@ -314,13 +315,13 @@ export async function gravarAta(
   const { error: erroUpload } = await admin.storage
     .from("saude")
     .upload(caminho, arquivo, { contentType: arquivo.type, upsert: false })
-  if (erroUpload) return { erro: `Falha no upload: ${erroUpload.message}` }
+  if (erroUpload) return { erro: `Falha no upload: ${mensagemErro(erroUpload)}` }
 
   const { error } = await admin
     .from("saude_cipa_agenda")
     .update({ ata_arquivo: caminho, updated_at: new Date().toISOString() })
     .eq("id", reuniaoId)
-  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : error.message }
+  if (error) return { erro: esquemaAusente(error) ? AVISO_SQL : mensagemErro(error) }
   return {}
 }
 

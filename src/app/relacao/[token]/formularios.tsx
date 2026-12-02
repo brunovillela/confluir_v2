@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { rotuloCompetencia } from "@/lib/repasse"
 
 import { confirmarComunicacaoAction, prepararEnvioAction, registrarEnvioAction, type EstadoLink } from "./actions"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 const SELECT =
   "border-input bg-background text-foreground h-10 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
@@ -88,7 +89,7 @@ export function EnviarRelacao({
         .uploadToSignedUrl(preparo.caminho, preparo.tokenUpload, arquivo, { contentType: tipoDoArquivo(arquivo) })
       if (error) {
         setEtapa("")
-        setEstado({ erro: `Falha ao enviar o arquivo: ${error.message}` })
+        setEstado({ erro: `Falha ao enviar o arquivo: ${mensagemErro(error)}` })
         return
       }
       dados.set("caminho", preparo.caminho)

@@ -23,6 +23,7 @@ import { deCampoDataHora } from "@/lib/formato"
 import { somarDiasISO } from "@/lib/periodo-dias"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { origemAtual } from "@/lib/tenant-url"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Eventos na área do filiado.
@@ -668,7 +669,7 @@ export async function lembretesVesperaEventos(amb: {
     .eq("lembrete_vespera", true)
     .gte("inicio", de)
     .lt("inicio", ate)
-  if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem tabela de eventos" : error.message }
+  if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem tabela de eventos" : mensagemErro(error) }
   const eventos = new Map(
     (brutos ?? [])
       .filter((e) => texto(e.inicio) && (texto(e.local) ?? texto(e.endereco)))
@@ -699,7 +700,7 @@ export async function lembretesVesperaEventos(amb: {
         .range(ini, fim)
     )
   } catch (e) {
-    return { ...vazio, eventos: eventos.size, erro: (e as Error).message }
+    return { ...vazio, eventos: eventos.size, erro: mensagemErro(e) }
   }
 
   const resultado: ResultadoVesperaEventos = { ...vazio, eventos: eventos.size, inscricoes: inscricoes.length }
@@ -848,7 +849,7 @@ export async function lembretesVesperaInscritos(
     .eq("lembrete_vespera", true)
     .gte("inicio", de)
     .lt("inicio", ate)
-  if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem coluna lembrete_vespera" : error.message }
+  if (error) return { ...vazio, erro: esquemaAusente(error) ? "sem coluna lembrete_vespera" : mensagemErro(error) }
   const eventos = new Map(
     (brutos ?? [])
       .filter((e) => texto(e.inicio) && (texto(e.local) ?? texto(e.endereco)))
@@ -873,7 +874,7 @@ export async function lembretesVesperaInscritos(
       return q.order("id").range(ini, fim)
     })
   } catch (e) {
-    return { ...vazio, eventos: eventos.size, erro: (e as Error).message }
+    return { ...vazio, eventos: eventos.size, erro: mensagemErro(e) }
   }
 
   const resultado: ResultadoVesperaInscritos = { ...vazio, eventos: eventos.size }

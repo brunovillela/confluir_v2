@@ -5,6 +5,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { AVISO_SQL_PATRIMONIO, type SituacaoItem } from "@/lib/patrimonio-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { esquemaAusente, lerEmLotes, nomesDosUsuarios, texto } from "@/lib/db/comum"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * Patrimônio — itens, recintos, notas fiscais e cautelas (mapeado do Bubble,
@@ -53,7 +54,7 @@ async function subirArquivo(
       contentType: arquivo.type || "application/octet-stream",
       upsert: false,
     })
-  if (error) return { erro: `Falha no upload: ${error.message}` }
+  if (error) return { erro: `Falha no upload: ${mensagemErro(error)}` }
   return { caminho }
 }
 
@@ -89,7 +90,7 @@ export async function resumoPatrimonio(): Promise<ResumoPatrimonio> {
         notas: 0,
       }
     }
-    throw new Error(`Falha no resumo de patrimônio: ${itens.error.message}`)
+    throw new Error(`Falha no resumo de patrimônio: ${mensagemErro(itens.error)}`)
   }
   const [ativos, emCautela, recintos, notas] = await Promise.all([
     admin
@@ -193,7 +194,7 @@ export async function listarItens(
       .range(de, de + LOTE - 1)
     if (error) {
       if (esquemaAusente(error)) return []
-      throw new Error(`Falha ao listar itens: ${error.message}`)
+      throw new Error(`Falha ao listar itens: ${mensagemErro(error)}`)
     }
     brutos.push(...((data ?? []) as Record<string, unknown>[]))
     if (!data || data.length < LOTE) break
@@ -240,7 +241,7 @@ export async function buscarItem(id: string): Promise<ItemDetalhe | null> {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar o item: ${error.message}`)
+    throw new Error(`Falha ao buscar o item: ${mensagemErro(error)}`)
   }
   if (!i) return null
 
@@ -299,7 +300,7 @@ export async function criarItem(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível cadastrar o item: ${error.message}` }
+    return { erro: `Não foi possível cadastrar o item: ${mensagemErro(error)}` }
   }
   return { id: data.id }
 }
@@ -328,7 +329,7 @@ export async function atualizarItem(
     .select("id")
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   if ((data ?? []).length === 0) return { erro: "Item não encontrado." }
   return {}
@@ -355,7 +356,7 @@ export async function listarCautelas(itemId: string): Promise<CautelaLinha[]> {
     .order("inicio", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar cautelas: ${error.message}`)
+    throw new Error(`Falha ao listar cautelas: ${mensagemErro(error)}`)
   }
   const brutos = (data ?? []) as Record<string, unknown>[]
   const nomes = await nomesDosUsuarios(
@@ -454,7 +455,7 @@ export async function registrarCautela(dados: {
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível registrar a cautela: ${error.message}` }
+    return { erro: `Não foi possível registrar a cautela: ${mensagemErro(error)}` }
   }
 
   const { error: eUp } = await admin
@@ -479,7 +480,7 @@ export async function gravarArquivoCautela(
     .update({ arquivo_cautela: caminho })
     .eq("id", cautelaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Arquivo enviado, mas falhou ao vincular: ${error.message}` }
+  if (error) return { erro: `Arquivo enviado, mas falhou ao vincular: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -499,7 +500,7 @@ export async function encerrarCautela(dados: {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível encerrar a cautela: ${error.message}` }
+    return { erro: `Não foi possível encerrar a cautela: ${mensagemErro(error)}` }
   }
   if (!c) return { erro: "Cautela não encontrada." }
   if (texto(c.termino)) return { erro: "Esta cautela já foi encerrada." }
@@ -551,7 +552,7 @@ export async function listarRecintos(): Promise<RecintoLinha[]> {
     )
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return []
-    throw new Error(`Falha ao listar recintos: ${(e as Error).message}`)
+    throw new Error(`Falha ao listar recintos: ${mensagemErro(e)}`)
   }
 
   // Contagem de itens por recinto. PostgREST corta em 1.000 linhas: em lotes.
@@ -624,7 +625,7 @@ export async function buscarRecinto(id: string): Promise<RecintoDetalhe | null> 
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar o recinto: ${error.message}`)
+    throw new Error(`Falha ao buscar o recinto: ${mensagemErro(error)}`)
   }
   if (!r) return null
   return {
@@ -661,7 +662,7 @@ export async function criarRecinto(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível cadastrar o recinto: ${error.message}` }
+    return { erro: `Não foi possível cadastrar o recinto: ${mensagemErro(error)}` }
   }
   return { id: data.id }
 }
@@ -686,7 +687,7 @@ export async function atualizarRecinto(
     .select("id")
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   if ((data ?? []).length === 0) return { erro: "Recinto não encontrado." }
   return {}
@@ -744,7 +745,7 @@ export async function listarResponsaveisRecinto(
     .order("inicio", { ascending: false })
   if (error) {
     if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar responsáveis: ${error.message}`)
+    throw new Error(`Falha ao listar responsáveis: ${mensagemErro(error)}`)
   }
   const brutos = (data ?? []) as Record<string, unknown>[]
   const nomes = await nomesDosUsuarios(
@@ -804,7 +805,7 @@ export async function definirResponsavelRecinto(dados: {
   })
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível definir o responsável: ${error.message}` }
+    return { erro: `Não foi possível definir o responsável: ${mensagemErro(error)}` }
   }
   return {}
 }
@@ -859,7 +860,7 @@ export async function listarNotas(): Promise<NotaLinha[]> {
     )
   } catch (e) {
     if (esquemaAusente(e as { code?: string })) return []
-    throw new Error(`Falha ao listar notas fiscais: ${(e as Error).message}`)
+    throw new Error(`Falha ao listar notas fiscais: ${mensagemErro(e)}`)
   }
 
   const nomes = await nomesDasEmpresas(
@@ -917,7 +918,7 @@ export async function buscarNota(id: string): Promise<NotaDetalhe | null> {
     .maybeSingle()
   if (error) {
     if (esquemaAusente(error)) return null
-    throw new Error(`Falha ao buscar a nota fiscal: ${error.message}`)
+    throw new Error(`Falha ao buscar a nota fiscal: ${mensagemErro(error)}`)
   }
   if (!n) return null
   const fornecedor_id = texto(n.fornecedor_id)
@@ -961,7 +962,7 @@ export async function criarNota(
     .single()
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível cadastrar a nota fiscal: ${error.message}` }
+    return { erro: `Não foi possível cadastrar a nota fiscal: ${mensagemErro(error)}` }
   }
   return { id: data.id }
 }
@@ -986,7 +987,7 @@ export async function atualizarNota(
     .select("id")
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL_PATRIMONIO }
-    return { erro: `Não foi possível salvar: ${error.message}` }
+    return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   }
   if ((data ?? []).length === 0) return { erro: "Nota fiscal não encontrada." }
   return {}
@@ -1005,7 +1006,7 @@ export async function gravarArquivoNota(
     .update({ arquivo_nota: caminho })
     .eq("id", notaId)
     .eq("emp_proprietaria_id", await tenantAtual())
-  if (error) return { erro: `Arquivo enviado, mas falhou ao vincular: ${error.message}` }
+  if (error) return { erro: `Arquivo enviado, mas falhou ao vincular: ${mensagemErro(error)}` }
   return {}
 }
 

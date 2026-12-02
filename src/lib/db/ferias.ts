@@ -18,6 +18,7 @@ import { datasDoPeriodoFerias, somarAnosISO, somarDiasISO, ultimoDiaDoPeriodo } 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { feriadosNacionais } from "@/lib/feriados"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 export { feriadosNacionais }
 
@@ -196,7 +197,7 @@ export async function listarPeriodosFerias(): Promise<PeriodoFerias[]> {
         .order("id")
         .range(de, ate)
     ).catch((e: Error) => {
-      throw new Error(`Falha ao listar férias: ${e.message}`)
+      throw new Error(`Falha ao listar férias: ${mensagemErro(e)}`)
     }),
     lerEmLotes<GozoBruto>((de, ate) =>
       admin
@@ -206,7 +207,7 @@ export async function listarPeriodosFerias(): Promise<PeriodoFerias[]> {
         .order("id")
         .range(de, ate)
     ).catch((e: Error) => {
-      throw new Error(`Falha ao listar gozos: ${e.message}`)
+      throw new Error(`Falha ao listar gozos: ${mensagemErro(e)}`)
     }),
   ])
 
@@ -299,7 +300,7 @@ export async function criarPeriodoFerias(
     .select("id")
     .single()
   if (error || !data) {
-    return { erro: `Não foi possível criar: ${error?.message}` }
+    return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
   return { id: data.id }
 }
@@ -327,7 +328,7 @@ export async function atualizarPeriodoFerias(
       { count: "exact" }
     )
     .eq("id", id)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Período não encontrado." }
   return {}
 }
@@ -349,10 +350,10 @@ export async function excluirPeriodoFerias(
       .from("pessoal_ferias_gozo")
       .delete()
       .in("id", periodo.cancelados.map((g) => g.id))
-    if (erroCanc) return { erro: `Não foi possível excluir os gozos cancelados: ${erroCanc.message}` }
+    if (erroCanc) return { erro: `Não foi possível excluir os gozos cancelados: ${mensagemErro(erroCanc)}` }
   }
   const { error } = await admin.from("pessoal_ferias").delete().eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${error.message}` }
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -570,7 +571,7 @@ export async function criarGozo(
     emp_proprietaria_id: await tenantAtual(),
     empregador_id: await tenantAtual(),
   })
-  if (error) return { erro: `Não foi possível criar: ${error.message}` }
+  if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   return {}
 }
 
@@ -632,7 +633,7 @@ export async function solicitarGozo(
     })
     .select("id")
     .maybeSingle()
-  if (error) return { erro: `Não foi possível solicitar: ${error.message}` }
+  if (error) return { erro: `Não foi possível solicitar: ${mensagemErro(error)}` }
   const gozoId = criado ? String(criado.id) : null
 
   // Onda 2 (U2): a gestão de pessoal e o coordenador do funcionário ficam
@@ -716,7 +717,7 @@ export async function cancelarGozo(
     .eq("id", gozoId)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
-  if (error) return { erro: `Falha ao cancelar: ${error.message}` }
+  if (error) return { erro: `Falha ao cancelar: ${mensagemErro(error)}` }
   if (!data) return { erro: "Gozo não encontrado." }
   if (data.cancelado_em) return { erro: "Este gozo já foi cancelado." }
 
@@ -740,7 +741,7 @@ export async function cancelarGozo(
     .eq("id", gozoId)
     .eq("emp_proprietaria_id", emp)
     .is("cancelado_em", null)
-  if (erroCanc) return { erro: `Não foi possível cancelar: ${erroCanc.message}` }
+  if (erroCanc) return { erro: `Não foi possível cancelar: ${mensagemErro(erroCanc)}` }
   if (count === 0) return { erro: "Este gozo já foi cancelado." }
   await removerAusenciasDoGozo(gozoId)
   await cancelarAvisoFerias(
@@ -837,7 +838,7 @@ export async function atualizarGozo(
     )
     .eq("id", gozoId)
     .is("cancelado_em", null)
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Gozo não encontrado." }
   await sincronizarAusenciaDoGozo(gozoId, { inicio: atual.inicio, termino: atual.termino })
   // Datas novas mudam o aviso: o link antigo cai e sai um aviso novo.
@@ -886,7 +887,7 @@ export async function definirAutorizacaoGozo(
     .select(
       "funcionario_id, inicio, termino, dias, abono_solicitado, ferias_periodo_id"
     )
-  if (error) return { erro: `Não foi possível salvar: ${error.message}` }
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Gozo não encontrado ou já cancelado." }
   await sincronizarAusenciaDoGozo(gozoId)
 
@@ -901,7 +902,7 @@ export async function definirAutorizacaoGozo(
       .eq("id", g.ferias_periodo_id)
       .eq("emp_proprietaria_id", await tenantAtual())
     if (erroAbono) {
-      return { erro: `Gozo autorizado, mas falhou ao aplicar o abono: ${erroAbono.message}` }
+      return { erro: `Gozo autorizado, mas falhou ao aplicar o abono: ${mensagemErro(erroAbono)}` }
     }
     abonoConfirmado = true
   }
@@ -911,7 +912,7 @@ export async function definirAutorizacaoGozo(
       .update({ abono_pecuniario: false, updated_at: new Date().toISOString() })
       .eq("id", g.ferias_periodo_id)
       .eq("emp_proprietaria_id", emp)
-    if (erroDev) return { erro: `Autorização desfeita, mas falhou ao devolver o abono: ${erroDev.message}` }
+    if (erroDev) return { erro: `Autorização desfeita, mas falhou ao devolver o abono: ${mensagemErro(erroDev)}` }
   }
 
   // Autorizado: aviso de férias para o funcionário assinar — e é ESSE o e-mail
