@@ -2,7 +2,7 @@
 
 # Institucional, diárias, viagens e patrimônio
 
-16 tabelas. Diagrama: [er/institucional.md](../er/institucional.md).
+18 tabelas. Diagrama: [er/institucional.md](../er/institucional.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -17,9 +17,11 @@
 | [patrimonio_nota_fiscal](#patrimonio_nota_fiscal) | — | Notas fiscais de entrada e saída de bens patrimoniais, com fornecedor e arquivo. Migradas do Bubble. |
 | [patrimonio_recinto](#patrimonio_recinto) | — | Ambientes físicos das sedes (salas, auditórios) onde ficam os bens; base dos espaços de cessão. Migrado do Bubble. |
 | [patrimonio_recinto_responsavel](#patrimonio_recinto_responsavel) | trabalhista | Funcionário responsável por cada recinto e período. Migrado do Bubble; usado em Patrimônio e Espaços. |
+| [viagens_alteracoes](#viagens_alteracoes) | — | Pedidos de alteração ou cancelamento feitos por quem viaja (ou por quem pediu) depois que o atendimento começou, com a resposta da equipe de… |
 | [viagens_config](#viagens_config) | identificação | Configuração de Viagens por entidade (uma linha): aviso de pedidos novos, antecedência e orientações. |
 | [viagens_faturas](#viagens_faturas) | — | Fatura de agência/operadora que cobre itens de viagem. Vira aquisição direta em Compras e ordem de pagamento com rateio. |
 | [viagens_itens](#viagens_itens) | identificação, **sensível: saúde** | Cada trecho de passagem (aérea ou rodoviária) ou estadia de hospedagem de uma viagem. |
+| [viagens_quartos](#viagens_quartos) | identificação | Quarto de hotel dividido: a reserva e o valor total, registrados uma vez. Os ocupantes são as hospedagens (viagens_itens.quarto_id), cada um… |
 | [viagens_solicitacoes](#viagens_solicitacoes) | identificação | Pedido de viagem (passagens e/ou hospedagens) para diretor, funcionário ou convidado. Os trechos e estadias ficam em viagens_itens. |
 | [viagens_telegram_conversas](#viagens_telegram_conversas) | identificação | Pedido de viagem em andamento no bot do Telegram (/viagem): o passo da conversa e as respostas até ali; apagada ao confirmar ou cancelar e e… |
 
@@ -324,6 +326,30 @@ Funcionário responsável por cada recinto e período. Migrado do Bubble; usado 
 
 Índices: `idx_patrimonio_recinto_resp_atual`, `idx_patrimonio_recinto_resp_funcionario`, `idx_patrimonio_recinto_resp_recinto`, `patrimonio_recinto_responsavel_bubble_id_key`, `patrimonio_recinto_responsavel_pkey`
 
+## viagens_alteracoes
+
+Pedidos de alteração ou cancelamento feitos por quem viaja (ou por quem pediu) depois que o atendimento começou, com a resposta da equipe de viagens.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `solicitacao_id` | uuid | não |  | → viagens_solicitacoes (**cascade**) |  |  |
+| `tipo` | text | não |  |  |  |  |
+| `texto` | text | não |  |  | identificação | O que a pessoa quer mudar, em texto livre. |
+| `pedido_por` | uuid | sim |  | → usuarios |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `resolvido_em` | timestamp with time zone | sim |  |  |  |  |
+| `resolvido_por` | uuid | sim |  | → usuarios |  |  |
+| `resposta` | text | sim |  |  |  | Resposta da equipe ao marcar como resolvido; vai no aviso a quem pediu. |
+
+Checks: `viagens_alteracoes_resposta_check` `CHECK (((resposta IS NULL) OR (char_length(resposta) <= 2000)))`; `viagens_alteracoes_texto_check` `CHECK (((char_length(texto) >= 1) AND (char_length(texto) <= 2000)))`; `viagens_alteracoes_tipo_check` `CHECK ((tipo = ANY (ARRAY['alteracao'::text, 'cancelamento'::text])))`
+
+Índices: `idx_viagens_alteracoes_abertas`, `idx_viagens_alteracoes_solicitacao`, `viagens_alteracoes_pkey`
+
 ## viagens_config
 
 Configuração de Viagens por entidade (uma linha): aviso de pedidos novos, antecedência e orientações.
@@ -421,10 +447,44 @@ Cada trecho de passagem (aérea ou rodoviária) ou estadia de hospedagem de uma 
 | `centro_custo_id` | uuid | sim |  | → centros_de_custo |  | Conta em que o item foi faturado (a sugerida pelo de-para ou a escolhida na fatura). |
 | `quarto_pedido` | text | não | `'individual'::text` |  |  | Hospedagem: quarto pedido por quem viaja (individual \| coletivo). Só indicação; o atendimento monta os quartos. |
 | `dividir_com` | text | sim |  |  | identificação | Hospedagem em quarto coletivo: com quem a pessoa prefere dividir, em texto livre. |
+| `reserva_partida` | time without time zone | sim |  |  |  | Passagem: horário de saída reservado (o pedido fica em saida_hora). |
+| `reserva_chegada` | time without time zone | sim |  |  |  | Passagem: horário de chegada reservado. |
+| `reserva_chegada_data` | date | sim |  |  |  | Passagem: data da chegada quando cai em outro dia (ônibus ou voo noturno); nula = mesmo dia. |
+| `reserva_endereco` | text | sim |  |  |  | Hospedagem: nome e endereço do hotel reservado. |
+| `quarto_id` | uuid | sim |  | → viagens_quartos (set null) |  | Hospedagem: quarto dividido em que a pessoa está; nulo = quarto só dela. |
 
 Checks: `viagens_itens_chegada_criterio_check` `CHECK ((chegada_criterio = ANY (ARRAY['ate'::text, 'depois'::text])))`; `viagens_itens_hospedagem_check` `CHECK (((tipo <> 'hospedagem'::text) OR ((cidade IS NOT NULL) AND (checkin IS NOT NULL) AND (checkout IS NOT NULL) AND (checkout > checkin))))`; `viagens_itens_modal_check` `CHECK ((modal = ANY (ARRAY['aerea'::text, 'rodoviaria'::text])))`; `viagens_itens_passagem_check` `CHECK (((tipo <> 'passagem'::text) OR ((modal IS NOT NULL) AND (origem IS NOT NULL) AND (destino IS NOT NULL) AND (data_viagem IS NOT NULL))))`; `viagens_itens_quarto_pedido_check` `CHECK ((quarto_pedido = ANY (ARRAY['individual'::text, 'coletivo'::text])))`; `viagens_itens_saida_criterio_check` `CHECK ((saida_criterio = ANY (ARRAY['ate'::text, 'depois'::text])))`; `viagens_itens_tipo_check` `CHECK ((tipo = ANY (ARRAY['passagem'::text, 'hospedagem'::text])))`; `viagens_itens_valor_check` `CHECK (((valor IS NULL) OR (valor >= (0)::numeric)))`
 
-Índices: `idx_viagens_itens_fatura`, `idx_viagens_itens_solicitacao`, `idx_viagens_itens_tipo`, `viagens_itens_pkey`
+Índices: `idx_viagens_itens_fatura`, `idx_viagens_itens_quarto`, `idx_viagens_itens_solicitacao`, `idx_viagens_itens_tipo`, `viagens_itens_pkey`
+
+## viagens_quartos
+
+Quarto de hotel dividido: a reserva e o valor total, registrados uma vez. Os ocupantes são as hospedagens (viagens_itens.quarto_id), cada uma com a sua parte em viagens_itens.valor.
+
+- **LGPD:** identificação · titulares: diretores, funcionários e convidados que viajam
+- **RLS:** ligado · policies: `tenant_isolation`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `cidade` | text | sim |  |  |  |  |
+| `checkin` | date | sim |  |  |  |  |
+| `checkout` | date | sim |  |  |  |  |
+| `fornecedor_id` | uuid | sim |  | → empresa |  |  |
+| `localizador` | text | sim |  |  | identificação | Número da reserva do quarto. |
+| `reserva_descricao` | text | sim |  |  | identificação | Detalhes da reserva, em texto livre. |
+| `reserva_endereco` | text | sim |  |  |  |  |
+| `voucher` | text | sim |  |  | identificação | Caminho do voucher no bucket compras (traz o nome dos hóspedes). |
+| `valor_total` | numeric(14,2) | sim |  |  |  |  |
+| `divisao` | text | não | `'igual'::text` |  |  | Como o valor total se divide entre os ocupantes: igual, noites (proporcional) ou manual. |
+| `criado_por` | uuid | sim |  | → usuarios |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `viagens_quartos_divisao_check` `CHECK ((divisao = ANY (ARRAY['igual'::text, 'noites'::text, 'manual'::text])))`; `viagens_quartos_valor_total_check` `CHECK (((valor_total IS NULL) OR (valor_total >= (0)::numeric)))`
+
+Índices: `idx_viagens_quartos_emp`, `idx_viagens_quartos_fornecedor`, `viagens_quartos_pkey`
 
 ## viagens_solicitacoes
 
@@ -460,6 +520,7 @@ Pedido de viagem (passagens e/ou hospedagens) para diretor, funcionário ou conv
 | `updated_at` | timestamp with time zone | sim |  |  |  |  |
 | `evento_externo` | text | sim |  |  |  | Nome do evento de fora (não cadastrado em Eventos). Excludente com evento_id. |
 | `projeto_id` | uuid | sim |  | → projeto (set null) | nenhum | Projeto a que a viagem pertence (opcional). As passagens e hospedagens dela entram no gasto do projeto. |
+| `lembrete_em` | timestamp with time zone | sim |  |  |  | Quando saiu o lembrete da véspera a quem viaja (rotina diária); nulo = ainda não saiu. |
 
 Checks: `viagens_solicitacoes_beneficiario_check` `CHECK ((((beneficiario_tipo = 'convidado'::text) AND (convidado_nome IS NOT NULL)) OR ((beneficiario_tipo <> 'convidado'::text) AND (beneficiario_usuario_id IS NOT NULL))))`; `viagens_solicitacoes_beneficiario_tipo_check` `CHECK ((beneficiario_tipo = ANY (ARRAY['funcionario'::text, 'diretor'::text, 'convidado'::text])))`; `viagens_solicitacoes_situacao_check` `CHECK ((situacao = ANY (ARRAY['solicitada'::text, 'em_atendimento'::text, 'atendida'::text, 'cancelada'::text, 'recusada'::text])))`
 

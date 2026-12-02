@@ -7,6 +7,7 @@ import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import {
   criarViagem,
+  editarPedidoDoForm,
   lerBeneficiarioDoForm,
   lerEventoDoForm,
   lerItensDoForm,
@@ -20,6 +21,8 @@ import {
   registrarReservaItem,
 } from "@/lib/db/viagens-atendimento"
 import { parseMoedaBR } from "@/lib/valores"
+import { resolverAlteracao } from "@/lib/db/viagens-alteracoes"
+
 
 const CHAVE = "viagens_gestao"
 
@@ -102,7 +105,7 @@ export async function salvarReservaAction(
   const valorBruto = String(formData.get("valor") ?? "").replace(/\s|R\$/g, "")
   const valor = valorBruto ? (parseMoedaBR(valorBruto) ?? Number.NaN) : null
   const voucher = formData.get("voucher")
-  const { erro, viagemId } = await registrarReservaItem(
+  const { erro, viagemId, aplicados, avisados } = await registrarReservaItem(
     String(formData.get("item_id") ?? ""),
     {
       fornecedorId: String(formData.get("fornecedor_id") ?? "").trim() || null,
@@ -111,12 +114,23 @@ export async function salvarReservaAction(
       valor,
       voucher: voucher instanceof File ? voucher : null,
       removerVoucher: formData.get("remover_voucher") === "on",
+      partida: String(formData.get("reserva_partida") ?? "").trim() || null,
+      chegada: String(formData.get("reserva_chegada") ?? "").trim() || null,
+      chegadaData: String(formData.get("reserva_chegada_data") ?? "").trim() || null,
+      endereco: String(formData.get("reserva_endereco") ?? "").trim() || null,
+      aplicarAosOutros: formData.get("aplicar_outros") === "on",
+      avisarAlteracao: formData.get("avisar_alteracao") === "on",
     },
     sessao.usuario.id as string
   )
   if (erro) return { erro }
   if (viagemId) revalidarViagem(viagemId)
-  return { ok: "Reserva gravada." }
+  const partes = ["Reserva gravada"]
+  if (aplicados) partes.push(`copiada para mais ${aplicados} ${aplicados === 1 ? "item" : "itens"}`)
+  if (avisados !== undefined) {
+    partes.push(avisados ? `aviso da alteração enviado por e-mail (${avisados})` : "aviso da alteração no sino e no Telegram")
+  }
+  return { ok: `${partes.join(" — ")}.` }
 }
 
 export async function concluirAtendimentoAction(
@@ -163,4 +177,27 @@ export async function vincularProjetoViagemAction(_prev: EstadoForm, formData: F
   revalidarViagem(id)
   revalidatePath(`/painel/ferramentas/projetos/${projetoId}`)
   return { ok: r.ok }
+}
+
+/** A equipe corrige o pedido (datas, trechos, departamento, evento) enquanto ele está aberto. */
+export async function editarViagemGestaoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const sessao = await requirePermissao(CHAVE)
+  const id = String(formData.get("viagem_id") ?? "")
+  const r = await editarPedidoDoForm(id, formData, { usuarioId: sessao.usuario.id as string, gestao: true })
+  if (r.erro) return { erro: r.erro }
+  revalidarViagem(id)
+  redirect(`/painel/institucional/viagens/${id}?editado=1`)
+}
+
+/** Responde ao pedido de alteração ou cancelamento de quem viaja. */
+export async function resolverAlteracaoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const sessao = await requirePermissao(CHAVE)
+  const { erro, viagemId } = await resolverAlteracao(
+    String(formData.get("alteracao_id") ?? ""),
+    String(formData.get("resposta") ?? ""),
+    sessao.usuario.id as string
+  )
+  if (erro) return { erro }
+  if (viagemId) revalidarViagem(viagemId)
+  return { ok: "Pedido marcado como resolvido — quem pediu foi avisado." }
 }

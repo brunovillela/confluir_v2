@@ -73,6 +73,13 @@ erDiagram
     uuid recinto_id FK
     uuid funcionario_id FK
   }
+  viagens_alteracoes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid solicitacao_id FK
+    uuid pedido_por FK
+    uuid resolvido_por FK
+  }
   viagens_config {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -94,6 +101,13 @@ erDiagram
     uuid fornecedor_id FK
     uuid fatura_id FK
     uuid centro_custo_id FK
+    uuid quarto_id FK
+  }
+  viagens_quartos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid fornecedor_id FK
+    uuid criado_por FK
   }
   viagens_solicitacoes {
     uuid id PK
@@ -134,6 +148,9 @@ erDiagram
   patrimonio_nota_fiscal }o--o| empresa : "fornecedor_id"
   patrimonio_recinto_responsavel }o--o| usuarios : "funcionario_id"
   patrimonio_recinto_responsavel }o--|| patrimonio_recinto : "recinto_id"
+  viagens_alteracoes }o--o| usuarios : "pedido_por"
+  viagens_alteracoes }o--o| usuarios : "resolvido_por"
+  viagens_alteracoes }o--|| viagens_solicitacoes : "solicitacao_id"
   viagens_config }o--o| usuarios : "updated_by"
   viagens_faturas }o--o| compras_solicitacoes : "processo_compra_id"
   viagens_faturas }o--o| empresa_departamentos : "departamento_id"
@@ -143,7 +160,10 @@ erDiagram
   viagens_itens }o--o| centros_de_custo : "centro_custo_id"
   viagens_itens }o--o| empresa : "fornecedor_id"
   viagens_itens }o--o| viagens_faturas : "fatura_id"
+  viagens_itens }o--o| viagens_quartos : "quarto_id"
   viagens_itens }o--|| viagens_solicitacoes : "solicitacao_id"
+  viagens_quartos }o--o| empresa : "fornecedor_id"
+  viagens_quartos }o--o| usuarios : "criado_por"
   viagens_solicitacoes }o--o| empresa_departamentos : "departamento_id"
   viagens_solicitacoes }o--o| eventos : "evento_id"
   viagens_solicitacoes }o--o| eventos_inscricoes : "evento_inscricao_id"

@@ -1,19 +1,32 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, CalendarPlus } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ItensViagemDetalhe, SituacaoViagemBadge } from "@/components/viagens"
 import { requireSessaoPainel } from "@/lib/auth"
-import { buscarViagem, nomeDoEvento } from "@/lib/db/viagens"
+import {
+  buscarViagem,
+  nomeDoEvento,
+  opcoesDoFormViagem,
+  pedidoParaEdicao,
+  podeEditarViagem,
+} from "@/lib/db/viagens"
+import { alteracoesDaViagem, ROTULO_ALTERACAO } from "@/lib/db/viagens-alteracoes"
+import { colegasDeQuarto } from "@/lib/db/viagens-quartos"
+import { ViagemForm } from "@/components/viagem-form"
+import { viagemPorVir } from "@/lib/viagens-agenda"
+import { hojeSP } from "@/lib/db/comum"
 import { urlVoucher } from "@/lib/db/viagens-atendimento"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { ROTULO_BENEFICIARIO } from "@/lib/viagens-constantes"
 
+import { editarMinhaViagemAction } from "../actions"
 import { CancelarViagemBotao } from "../cancelar-viagem"
+import { PedirAlteracao } from "../pedir-alteracao"
 
 export const metadata: Metadata = { title: "Viagem — Confluir" }
 
@@ -23,11 +36,11 @@ export default async function MinhaViagemPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ salvo?: string }>
+  searchParams: Promise<{ salvo?: string; editado?: string }>
 }) {
   const sessao = await requireSessaoPainel()
   const usuarioId = sessao.usuario.id as string
-  const [{ id }, { salvo }] = await Promise.all([params, searchParams])
+  const [{ id }, { salvo, editado }] = await Promise.all([params, searchParams])
   const viagem = await buscarViagem(id)
   if (
     !viagem ||
@@ -37,11 +50,18 @@ export default async function MinhaViagemPage({
   }
 
   const paraSi = viagem.beneficiarioUsuarioId === usuarioId
-  const vouchers = new Map(
-    await Promise.all(
-      viagem.itens.map(async (i) => [i.id, await urlVoucher(i.voucher)] as const)
-    )
-  )
+  const editavel = podeEditarViagem(viagem, { usuarioId, gestao: false })
+  const [vouchers, alteracoes, opcoes, colegas] = await Promise.all([
+    Promise.all(viagem.itens.map(async (i) => [i.id, await urlVoucher(i.voucher)] as const)).then(
+      (l) => new Map(l)
+    ),
+    alteracoesDaViagem(viagem.id),
+    editavel ? opcoesDoFormViagem() : null,
+    colegasDeQuarto(viagem.itens),
+  ])
+  const paraEditar = opcoes ? pedidoParaEdicao(viagem, opcoes.eventos, opcoes.departamentos) : null
+  const podePedir = viagem.situacao === "em_atendimento" || viagem.situacao === "atendida"
+  const porVir = viagemPorVir(viagem, hojeSP())
 
   return (
     <>
@@ -73,11 +93,29 @@ export default async function MinhaViagemPage({
         </Alert>
       )}
 
+      {editado === "1" && (
+        <Alert variant="success">
+          <AlertDescription>Pedido atualizado.</AlertDescription>
+        </Alert>
+      )}
+
       {viagem.motivoSituacao && (viagem.situacao === "recusada" || viagem.situacao === "cancelada") && (
         <Alert>
           <AlertDescription>{viagem.motivoSituacao}</AlertDescription>
         </Alert>
       )}
+
+      {paraEditar && (
+        <ViagemForm
+          acao={editarMinhaViagemAction}
+          rotulo="Editar pedido"
+          departamentos={paraEditar.departamentos}
+          departamentoPadrao={null}
+          eventos={paraEditar.eventos}
+          edicao={paraEditar.edicao}
+        />
+      )}
+      {podePedir && <PedirAlteracao viagemId={viagem.id} />}
 
       <Card>
         <CardHeader>
@@ -104,13 +142,58 @@ export default async function MinhaViagemPage({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Passagens e hospedagens</CardTitle>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="text-base">Passagens e hospedagens</CardTitle>
+            {viagem.situacao === "atendida" && (
+              // Rota de download: <a> comum, não Link.
+              <Button asChild variant="outline" size="sm">
+                <a href={`/painel/perfil/viagens/${viagem.id}/calendario`}>
+                  <CalendarPlus />
+                  {porVir ? "Pôr na agenda" : "Baixar para a agenda"}
+                </a>
+              </Button>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
-          <ItensViagemDetalhe itens={viagem.itens} vouchers={vouchers} />
+          <ItensViagemDetalhe itens={viagem.itens} vouchers={vouchers} colegas={colegas} />
         </CardContent>
       </Card>
+
+      <Pedidos alteracoes={alteracoes} />
     </>
+  )
+}
+
+function Pedidos({
+  alteracoes,
+}: {
+  alteracoes: Awaited<ReturnType<typeof alteracoesDaViagem>>
+}) {
+  if (alteracoes.length === 0) return null
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Seus pedidos à equipe</CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        {alteracoes.map((a) => (
+          <div key={a.id} className="grid gap-1 rounded-lg border p-4 text-sm">
+            <p className="text-muted-foreground text-xs">
+              <strong className="text-foreground">{ROTULO_ALTERACAO[a.tipo]}</strong> pedido em{" "}
+              {formatarDataHora(a.createdAt)}
+              {a.pedidoPorNome ? ` por ${a.pedidoPorNome}` : ""}
+            </p>
+            <p className="whitespace-pre-line">{a.texto}</p>
+            <p className="text-muted-foreground border-t pt-2 text-xs">
+              {a.resolvidoEm
+                ? `Resolvido em ${formatarDataHora(a.resolvidoEm)}${a.resposta ? `: ${a.resposta}` : "."}`
+                : "Aguardando a equipe de viagens."}
+            </p>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
   )
 }
 

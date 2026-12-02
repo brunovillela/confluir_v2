@@ -26,7 +26,7 @@
 | P09 | [Jurídico](#p09) | 4 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
 | P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 61 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
 | P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 39 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
-| P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 10 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
+| P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
 | P14 | [Frota: veículos e condutores](#p14) | 17 | identificação, financeiro | sim |
 | P15 | [Comunicação, eventos e avisos](#p15) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
@@ -624,7 +624,7 @@
 
 **Observações.** CPF e dados bancários do beneficiário são repetidos em cada custeio.
 
-<details><summary>Tabelas (10) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (11) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -636,12 +636,13 @@
 | [patrimonio_recinto_responsavel](../dados/dicionario/institucional.md#patrimonio_recinto_responsavel) | trabalhista | `funcionario_id` (trabalhista) |
 | [viagens_config](../dados/dicionario/institucional.md#viagens_config) | identificacao | `emails_aviso` (identificacao) |
 | [viagens_itens](../dados/dicionario/institucional.md#viagens_itens) | identificacao, sens. saude | `origem` (identificacao), `destino` (identificacao), `data_viagem` (identificacao), `necessidades_especiais` (sens. saude), `observacoes` (identificacao), `localizador` (identificacao), `voucher` (identificacao), `dividir_com` (identificacao) |
+| [viagens_quartos](../dados/dicionario/institucional.md#viagens_quartos) | identificacao | `localizador` (identificacao), `reserva_descricao` (identificacao), `voucher` (identificacao) |
 | [viagens_solicitacoes](../dados/dicionario/institucional.md#viagens_solicitacoes) | identificacao | `convidado_nome` (identificacao), `convidado_cpf` (identificacao), `convidado_nascimento` (identificacao), `convidado_email` (identificacao), `convidado_telefone` (identificacao), `motivo` (identificacao), `projeto_id` (nenhum) |
 | [viagens_telegram_conversas](../dados/dicionario/institucional.md#viagens_telegram_conversas) | identificacao | `chat_id` (identificacao), `usuario_id` (identificacao), `passo` (nenhum), `dados` (identificacao), `atualizado_em` (nenhum), `expira_em` (nenhum) |
 
 </details>
 
-<sub>Titulares registrados no banco para estas tabelas: convidados; convidados); diretores; filiados; fornecedores pf; funcionários; viajantes (diretores.</sub>
+<sub>Titulares registrados no banco para estas tabelas: convidados; convidados que viajam; convidados); diretores; filiados; fornecedores pf; funcionários; viajantes (diretores.</sub>
 
 <a id="p13"></a>
 ## P13. Hospedagem conveniada e cessão de espaços
@@ -942,4 +943,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 302 de 302 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 303 de 303 tabelas com dado pessoal atribuídas a 17 processos.

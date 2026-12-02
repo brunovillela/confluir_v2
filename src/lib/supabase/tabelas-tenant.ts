@@ -304,6 +304,7 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   "veiculos_verificacao",
   "viagens_faturas",
   "viagens_itens",
+  "viagens_quartos",
   "viagens_solicitacoes",
   "vinculos_trabalhistas",
   "voto_assembleias",

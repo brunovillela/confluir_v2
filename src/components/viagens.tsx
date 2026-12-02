@@ -10,6 +10,7 @@ import {
   ROTULO_SITUACAO_VIAGEM,
   type SituacaoViagem,
 } from "@/lib/viagens-constantes"
+import { descreverHorarioReservado } from "@/lib/viagens-agenda"
 
 const COR_SITUACAO: Record<SituacaoViagem, string> = {
   solicitada: "border-warning/40 text-warning-fg",
@@ -94,10 +95,13 @@ export function CamposItemViagem({
   item: i,
   voucherUrl,
   mostrarValor = false,
+  colegas = [],
 }: {
   item: ItemViagem
   voucherUrl?: string | null
   mostrarValor?: boolean
+  /** Com quem divide o quarto, depois de reservado. */
+  colegas?: string[]
 }) {
   return (
     <div className="grid gap-4 text-sm">
@@ -143,6 +147,16 @@ export function CamposItemViagem({
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
             <Campo rotulo="Localizador" valor={i.localizador} />
             <Campo rotulo="Emitida por" valor={i.fornecedorNome} />
+            {i.tipo === "passagem" ? (
+              descreverHorarioReservado(i) && <Campo rotulo="Horário reservado" valor={descreverHorarioReservado(i)} />
+            ) : (
+              i.reservaEndereco && (
+                <div className="sm:col-span-2">
+                  <Campo rotulo="Hotel" valor={i.reservaEndereco} />
+                </div>
+              )
+            )}
+            {colegas.length > 0 && <Campo rotulo="Divide o quarto com" valor={colegas.join(", ")} />}
             <div className="sm:col-span-2">
               <Campo rotulo="Reserva" valor={i.reservaDescricao} />
             </div>
@@ -162,7 +176,7 @@ export function CamposItemViagem({
                     className="text-primary inline-flex items-center gap-1 underline-offset-4 hover:underline"
                   >
                     <FileText className="size-3.5" />
-                    Abrir PDF
+                    Abrir arquivo
                   </a>
                 </dd>
               </div>
@@ -178,9 +192,11 @@ export function CamposItemViagem({
 export function ItensViagemDetalhe({
   itens,
   vouchers,
+  colegas,
 }: {
   itens: ItemViagem[]
   vouchers?: Map<string, string | null>
+  colegas?: Map<string, string[]>
 }) {
   return (
     <div className="grid gap-3">
@@ -189,7 +205,7 @@ export function ItensViagemDetalhe({
           <p className="mb-3 text-sm">
             <TituloItemViagem item={i} indice={indice} />
           </p>
-          <CamposItemViagem item={i} voucherUrl={vouchers?.get(i.id) ?? null} />
+          <CamposItemViagem item={i} voucherUrl={vouchers?.get(i.id) ?? null} colegas={colegas?.get(i.id)} />
         </div>
       ))}
     </div>

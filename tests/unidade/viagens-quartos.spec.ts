@@ -1,0 +1,56 @@
+import { expect, test } from "playwright/test"
+
+import {
+  citado,
+  dividirCentavos,
+  estadiasSeCruzam,
+  noitesDe,
+  nomeDoQuarto,
+  pesoDaSugestao,
+} from "../../src/lib/viagens-quartos"
+
+test.describe("quartos divididos em Viagens", () => {
+  test("divisão igual: a sobra vai para a maior parte e a soma bate", () => {
+    expect(dividirCentavos(10000, [1, 1, 1])).toEqual([3334, 3333, 3333])
+    expect(dividirCentavos(90000, [1, 1])).toEqual([45000, 45000])
+  })
+
+  test("divisão por noites", () => {
+    expect(dividirCentavos(10000, [3, 1])).toEqual([7500, 2500])
+    expect(dividirCentavos(10001, [1, 2])).toEqual([3333, 6668])
+  })
+
+  test("sem noites, divide igual; sem ninguém, nada", () => {
+    expect(dividirCentavos(100, [0, 0])).toEqual([50, 50])
+    expect(dividirCentavos(100, [])).toEqual([])
+  })
+
+  test("noites e estadias que se cruzam", () => {
+    expect(noitesDe("2026-12-30", "2027-01-02")).toBe(3)
+    const a = { checkin: "2026-12-10", checkout: "2026-12-12" }
+    expect(estadiasSeCruzam(a, { checkin: "2026-12-11", checkout: "2026-12-14" })).toBe(true)
+    // Um sai no dia em que o outro entra: não dividem noite.
+    expect(estadiasSeCruzam(a, { checkin: "2026-12-12", checkout: "2026-12-14" })).toBe(false)
+  })
+
+  test("nome do quarto", () => {
+    expect(nomeDoQuarto(2)).toBe("quarto duplo")
+    expect(nomeDoQuarto(5)).toBe("quarto para 5 pessoas")
+  })
+
+  test("preferência citada em texto livre", () => {
+    expect(citado("João Pereira ou Ana", "João Carlos Pereira")).toBe(true)
+    expect(citado("joao", "João Carlos Pereira")).toBe(true)
+    expect(citado("João Souza", "João Carlos Pereira")).toBe(false)
+    expect(citado(null, "João")).toBe(false)
+  })
+
+  test("sugestões: mesma cidade, preferência e quem pediu coletivo primeiro", () => {
+    const eu = { nome: "Ana Lima", cidade: "Brasília", quartoPedido: "coletivo", dividirCom: "Bia Costa" }
+    const bia = { nome: "Bia Costa", cidade: "brasilia", quartoPedido: "individual", dividirCom: null }
+    const carla = { nome: "Carla Dias", cidade: "Brasília", quartoPedido: "coletivo", dividirCom: null }
+    const dora = { nome: "Dora Reis", cidade: "Macaé", quartoPedido: "coletivo", dividirCom: "Ana Lima" }
+    const ordem = [dora, carla, bia].sort((x, y) => pesoDaSugestao(eu, y) - pesoDaSugestao(eu, x))
+    expect(ordem.map((o) => o.nome)).toEqual(["Bia Costa", "Carla Dias", "Dora Reis"])
+  })
+})

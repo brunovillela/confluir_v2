@@ -50,6 +50,10 @@
       "schedule": "15 12 * * *"
     },
     {
+      "path": "/api/viagens/lembrete/tick",
+      "schedule": "30 12 * * *"
+    },
+    {
       "path": "/api/votacao/tick",
       "schedule": "*/15 * * * *"
     },

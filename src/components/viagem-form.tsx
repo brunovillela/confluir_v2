@@ -1,7 +1,7 @@
 "use client"
 
 import { startTransition, useActionState, useState } from "react"
-import { BedDouble, Loader2, Plane, Plus, Send, Trash2 } from "lucide-react"
+import { BedDouble, Loader2, Lock, Pencil, Plane, Plus, Save, Send, Trash2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -17,7 +17,13 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { IconePassagem } from "@/components/viagens"
 import { type EstadoForm } from "@/lib/contas"
-import type { BeneficiarioViagem, CriterioHorario, ModalPassagem, QuartoPedido } from "@/lib/viagens-constantes"
+import type {
+  BeneficiarioViagem,
+  CriterioHorario,
+  ItemViagemEntrada,
+  ModalPassagem,
+  QuartoPedido,
+} from "@/lib/viagens-constantes"
 
 const SELECT =
   "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
@@ -25,7 +31,7 @@ const SELECT =
 type Opcao = { id: string; nome: string }
 export type PessoaParaViagem = { usuarioId: string; nome: string; departamentoId: string | null }
 
-type ItemRascunho =
+type ItemRascunho = (
   | {
       chave: number
       tipo: "passagem"
@@ -53,8 +59,59 @@ type ItemRascunho =
       necessidades: string
       observacoes: string
     }
+) & {
+  /** Edição: o item gravado (o servidor atualiza em vez de criar). */
+  id?: string
+  /** Edição: reservado não sai do pedido; faturado não muda. */
+  travado?: "reservado" | "faturado" | null
+}
+
+/** O pedido gravado, para abrir o formulário em modo de edição. */
+export type PedidoEmEdicao = {
+  viagemId: string
+  motivo: string
+  departamentoId: string | null
+  eventoId: string | null
+  eventoExterno: string | null
+  itens: (ItemViagemEntrada & { travado: "reservado" | "faturado" | null })[]
+}
 
 let proximaChave = 1
+
+function rascunhoDe(i: PedidoEmEdicao["itens"][number]): ItemRascunho {
+  const comum = {
+    chave: proximaChave++,
+    id: i.id,
+    travado: i.travado,
+    necessidades: i.necessidades ?? "",
+    observacoes: i.observacoes ?? "",
+  }
+  if (i.tipo === "passagem") {
+    return {
+      ...comum,
+      tipo: "passagem",
+      modal: i.modal,
+      origem: i.origem,
+      destino: i.destino,
+      data: i.data,
+      saidaCriterio: i.saidaCriterio ?? "depois",
+      saidaHora: i.saidaHora ?? "",
+      chegadaCriterio: i.chegadaCriterio ?? "ate",
+      chegadaHora: i.chegadaHora ?? "",
+      bagagemExtra: i.bagagemExtra,
+      bagagemDescricao: i.bagagemDescricao ?? "",
+    }
+  }
+  return {
+    ...comum,
+    tipo: "hospedagem",
+    cidade: i.cidade,
+    checkin: i.checkin,
+    checkout: i.checkout,
+    quartoPedido: i.quartoPedido,
+    dividirCom: i.dividirCom ?? "",
+  }
+}
 
 function novaPassagem(anterior?: ItemRascunho): ItemRascunho {
   // A volta costuma ser o inverso da ida: já sugere origem ↔ destino.
@@ -146,7 +203,10 @@ export function ViagemForm({
   rotulo = "Solicitar viagem",
   orientacoes = null,
   antecedenciaDias = null,
+  edicao,
 }: {
+  /** Modo edição: o formulário abre com o pedido gravado; quem viaja não muda. */
+  edicao?: PedidoEmEdicao
   acao: (prev: EstadoForm, formData: FormData) => Promise<EstadoForm>
   departamentos: Opcao[]
   departamentoPadrao: string | null
@@ -166,20 +226,26 @@ export function ViagemForm({
 }) {
   const [aberto, setAberto] = useState(abertoInicial)
   const [estado, formAction, pendente] = useActionState(acao, {})
-  const [itens, setItens] = useState<ItemRascunho[]>(() => [novaPassagem()])
+  const [itens, setItens] = useState<ItemRascunho[]>(() =>
+    edicao ? edicao.itens.map(rascunhoDe) : [novaPassagem()]
+  )
   const [beneficiario, setBeneficiario] = useState<BeneficiarioViagem>("diretor")
   const [pessoaId, setPessoaId] = useState("")
-  const [departamentoId, setDepartamentoId] = useState(departamentoPadrao ?? "")
-  const [evento, setEvento] = useState("")
+  const [departamentoId, setDepartamentoId] = useState(
+    edicao ? (edicao.departamentoId ?? "") : (departamentoPadrao ?? "")
+  )
+  const [evento, setEvento] = useState(
+    edicao ? (edicao.eventoId ?? (edicao.eventoExterno ? "__externo" : "")) : ""
+  )
   const [projetoId, setProjetoId] = useState("")
   const [paraTerceiro, setParaTerceiro] = useState(paraQuem ? !paraQuem.proprio : false)
-  const escolheQuemViaja = !paraQuem || paraTerceiro
+  const escolheQuemViaja = !edicao && (!paraQuem || paraTerceiro)
 
   if (!aberto) {
     return (
       <div className="flex justify-end">
-        <Button onClick={() => setAberto(true)}>
-          <Plus />
+        <Button variant={edicao ? "outline" : "default"} onClick={() => setAberto(true)}>
+          {edicao ? <Pencil /> : <Plus />}
           {rotulo}
         </Button>
       </div>
@@ -219,8 +285,9 @@ export function ViagemForm({
       <CardHeader>
         <CardTitle className="text-base">{rotulo}</CardTitle>
         <CardDescription>
-          Descreva os trechos e as estadias. A equipe de viagens cota com as agências e avisa
-          por e-mail quando estiver tudo reservado.
+          {edicao
+            ? "Corrija datas, trechos, departamento ou evento. Item com reserva registrada pode ser corrigido, mas não sai do pedido; item já faturado não muda."
+            : "Descreva os trechos e as estadias. A equipe de viagens cota com as agências e avisa por e-mail quando estiver tudo reservado."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -246,8 +313,9 @@ export function ViagemForm({
             </Alert>
           )}
           <input type="hidden" name="itens" value={itensJson} />
+          {edicao && <input type="hidden" name="viagem_id" value={edicao.viagemId} />}
 
-          {paraQuem && (
+          {paraQuem && !edicao && (
             <fieldset className="grid gap-2">
               <legend className="mb-2 text-sm font-semibold">Para quem é a viagem</legend>
               <input type="hidden" name="para_quem" value={paraTerceiro ? "terceiro" : "proprio"} />
@@ -366,6 +434,7 @@ export function ViagemForm({
                 name="motivo"
                 rows={2}
                 required
+                defaultValue={edicao?.motivo}
                 placeholder="Ex.: reunião da federação em Brasília"
               />
             </div>
@@ -413,7 +482,7 @@ export function ViagemForm({
                 <option value="__externo">Evento externo (de outra entidade)…</option>
               </select>
             </div>
-            {projetos.length > 0 && (
+            {projetos.length > 0 && !edicao && (
               <div className="grid gap-1.5">
                 <Label htmlFor="projeto_id">Projeto (se houver)</Label>
                 <select
@@ -439,12 +508,14 @@ export function ViagemForm({
                   id="evento_externo"
                   name="evento_externo"
                   required
+                  defaultValue={edicao?.eventoExterno ?? undefined}
                   placeholder="Ex.: Congresso Nacional da FUP, audiência pública na Câmara"
                 />
               </div>
             )}
           </div>
 
+          {!edicao && (
           <fieldset className="grid gap-2">
             <legend className="mb-2 text-sm font-semibold">O que precisa</legend>
             <div className="flex flex-wrap gap-2">
@@ -463,18 +534,28 @@ export function ViagemForm({
               ))}
             </div>
           </fieldset>
+          )}
 
           <div className="grid gap-4">
             {itens.map((item, indice) =>
               item.tipo === "passagem" ? (
-                <fieldset key={item.chave} className="grid gap-4 rounded-lg border p-4">
+                <fieldset
+                  key={item.chave}
+                  disabled={item.travado === "faturado"}
+                  className="grid gap-4 rounded-lg border p-4 disabled:opacity-70"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <legend className="flex items-center gap-2 text-sm font-semibold">
                       <IconePassagem modal={item.modal} className="text-muted-foreground size-4" />
                       Item {indice + 1} — passagem
                     </legend>
                     {/* Qualquer item sai, até a passagem que já vem aberta: dá para pedir só hospedagem. */}
-                    {(
+                    {item.travado ? (
+                      <span className="text-muted-foreground flex items-center gap-1 text-xs">
+                        <Lock className="size-3.5" />
+                        {item.travado === "faturado" ? "Faturado — não muda" : "Reservado — não sai do pedido"}
+                      </span>
+                    ) : (
                       <Button
                         type="button"
                         variant="ghost"
@@ -570,14 +651,23 @@ export function ViagemForm({
                   />
                 </fieldset>
               ) : (
-                <fieldset key={item.chave} className="grid gap-4 rounded-lg border p-4">
+                <fieldset
+                  key={item.chave}
+                  disabled={item.travado === "faturado"}
+                  className="grid gap-4 rounded-lg border p-4 disabled:opacity-70"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <legend className="flex items-center gap-2 text-sm font-semibold">
                       <BedDouble className="text-muted-foreground size-4" />
                       Item {indice + 1} — hospedagem
                     </legend>
                     {/* Qualquer item sai, até a passagem que já vem aberta: dá para pedir só hospedagem. */}
-                    {(
+                    {item.travado ? (
+                      <span className="text-muted-foreground flex items-center gap-1 text-xs">
+                        <Lock className="size-3.5" />
+                        {item.travado === "faturado" ? "Faturado — não muda" : "Reservado — não sai do pedido"}
+                      </span>
+                    ) : (
                       <Button
                         type="button"
                         variant="ghost"
@@ -699,8 +789,8 @@ export function ViagemForm({
               Fechar
             </Button>
             <Button type="submit" disabled={pendente}>
-              {pendente ? <Loader2 className="animate-spin" /> : <Send />}
-              Enviar solicitação
+              {pendente ? <Loader2 className="animate-spin" /> : edicao ? <Save /> : <Send />}
+              {edicao ? "Salvar alterações" : "Enviar solicitação"}
             </Button>
           </div>
         </form>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Plane, ReceiptText } from "lucide-react"
+import { ArrowLeft, ChevronLeft, ChevronRight, MessageSquareWarning, Plane, ReceiptText } from "lucide-react"
 
 import { AvatarPessoa } from "@/components/pessoa-nome"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -35,7 +35,15 @@ import {
   pessoasParaViagem,
 } from "@/lib/db/viagens"
 import { formatarData } from "@/lib/formato"
-import { lerFiltroViagens, ROTULO_BENEFICIARIO } from "@/lib/viagens-constantes"
+import {
+  consultaDoFiltroViagens,
+  lerFiltroViagens,
+  ROTULO_BENEFICIARIO,
+  VIAGENS_POR_PAGINA,
+  type FiltroViagens,
+} from "@/lib/viagens-constantes"
+import { viagensComAlteracaoAberta } from "@/lib/db/viagens-alteracoes"
+import { LembrarLista } from "@/components/voltar-lista"
 
 import { lancarViagem } from "../actions"
 import { FiltrosViagens } from "./filtros"
@@ -54,20 +62,33 @@ export default async function ViagensPage({
   await requirePermissao("viagens_gestao")
   const params = await searchParams
   const filtro = lerFiltroViagens(params)
-  const [{ disponivel, viagens: todas }, opcoes, pessoas, config] = await Promise.all([
+  const [{ disponivel, viagens: todas }, opcoes, pessoas, config, comAlteracao] = await Promise.all([
     listarViagens(),
     opcoesDoFormViagem(),
     pessoasParaViagem(),
     obterConfigViagens().catch(() => null),
+    viagensComAlteracaoAberta(),
   ])
 
-  const viagens = filtrarViagens(todas, filtro)
+  const filtradas = filtrarViagens(todas, filtro, comAlteracao)
+  const paginas = Math.max(1, Math.ceil(filtradas.length / VIAGENS_POR_PAGINA))
+  const pagina = Math.min(filtro.pagina ?? 1, paginas)
+  const viagens = filtradas.slice((pagina - 1) * VIAGENS_POR_PAGINA, pagina * VIAGENS_POR_PAGINA)
   const fotos = await fotosDosUsuarios(viagens.map((v) => v.beneficiarioUsuarioId))
+  const consulta = consultaDoFiltroViagens(filtro)
+  const urlDa = (f: FiltroViagens, p?: number) => {
+    const q = consultaDoFiltroViagens(f)
+    if (p && p > 1) q.set("pagina", String(p))
+    const t = q.toString()
+    return `/painel/institucional/viagens/solicitacoes${t ? `?${t}` : ""}`
+  }
+  const urlAtual = urlDa(filtro, pagina)
+  const pedidosAbertos = todas.filter((v) => comAlteracao.has(v.id)).length
   const aFaturar = todas
     .filter((v) => v.situacao !== "recusada")
     .flatMap((v) => v.itens)
     .filter((i) => i.reservado && !i.faturaId).length
-  const filtrando = Object.values(filtro).some(Boolean)
+  const filtrando = consulta.toString() !== "" && !(consulta.size === 1 && filtro.ordem)
   const abertas = todas.filter(
     (v) => v.situacao === "solicitada" || v.situacao === "em_atendimento"
   ).length
@@ -75,6 +96,7 @@ export default async function ViagensPage({
   return (
     <>
       <RotuloTrilha valores={{ solicitacoes: "Solicitações" }} />
+      <LembrarLista chave="viagens-solicitacoes" url={urlAtual} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2">
@@ -133,11 +155,31 @@ export default async function ViagensPage({
             <Plane className="text-muted-foreground size-4" />
           </div>
           <CardDescription>
-            {filtrando ? `${viagens.length} de ${todas.length} no filtro` : `${todas.length} no total`} ·{" "}
+            {filtrando ? `${filtradas.length} de ${todas.length} no filtro` : `${todas.length} no total`} ·{" "}
             {abertas} aguardando atendimento
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
+          {todas.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="sm" variant={filtro.situacao === "abertas" && !filtro.alteracao ? "default" : "outline"}>
+                <Link href={urlDa({ situacao: "abertas", ordem: "viagem" })}>
+                  Aguardando atendimento
+                  <Badge variant="secondary" className="ml-1">{abertas}</Badge>
+                </Link>
+              </Button>
+              <Button asChild size="sm" variant={filtro.alteracao ? "default" : "outline"}>
+                <Link href={urlDa({ alteracao: true })}>
+                  <MessageSquareWarning />
+                  Pedidos de quem viaja
+                  <Badge variant="secondary" className="ml-1">{pedidosAbertos}</Badge>
+                </Link>
+              </Button>
+              <Button asChild size="sm" variant={!filtrando ? "default" : "outline"}>
+                <Link href="/painel/institucional/viagens/solicitacoes">Todas</Link>
+              </Button>
+            </div>
+          )}
           {todas.length > 0 && <FiltrosViagens filtro={filtro} viagens={todas} />}
           {viagens.length === 0 ? (
             <p className="text-muted-foreground py-6 text-center text-sm">
@@ -152,7 +194,7 @@ export default async function ViagensPage({
                     <TableHead>Quem viaja</TableHead>
                     <TableHead>Itens</TableHead>
                     <TableHead className="hidden lg:table-cell">Departamento</TableHead>
-                    <TableHead className="hidden sm:table-cell">Pedida em</TableHead>
+                    <TableHead className="hidden sm:table-cell">Viagem</TableHead>
                     <TableHead>Situação</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -190,8 +232,11 @@ export default async function ViagensPage({
                       <TableCell className="text-muted-foreground hidden lg:table-cell">
                         {v.departamentoNome ?? "—"}
                       </TableCell>
-                      <TableCell className="text-muted-foreground hidden whitespace-nowrap sm:table-cell">
-                        {formatarData(v.createdAt)}
+                      <TableCell className="hidden whitespace-nowrap sm:table-cell">
+                        {v.inicio ? formatarData(v.inicio) : "—"}
+                        <span className="text-muted-foreground block text-xs">
+                          pedida {formatarData(v.createdAt)}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <SituacaoViagemBadge situacao={v.situacao} />
@@ -199,11 +244,42 @@ export default async function ViagensPage({
                           pedidoEmCimaDaHora(v, config?.antecedenciaDias ?? null) && (
                             <span className="text-warning-fg mt-1 block text-xs">em cima da hora</span>
                           )}
+                        {comAlteracao.has(v.id) && (
+                          <span className="text-warning-fg mt-1 flex items-center gap-1 text-xs">
+                            <MessageSquareWarning className="size-3" />
+                            pedido de quem viaja
+                          </span>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
+            </div>
+          )}
+          {paginas > 1 && (
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <span className="text-muted-foreground">
+                Página {pagina} de {paginas}
+              </span>
+              <div className="flex gap-2">
+                {pagina > 1 && (
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={urlDa(filtro, pagina - 1)}>
+                      <ChevronLeft />
+                      Anterior
+                    </Link>
+                  </Button>
+                )}
+                {pagina < paginas && (
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={urlDa(filtro, pagina + 1)}>
+                      Próxima
+                      <ChevronRight />
+                    </Link>
+                  </Button>
+                )}
+              </div>
             </div>
           )}
         </CardContent>

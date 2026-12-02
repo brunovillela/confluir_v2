@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server"
 
 import { getSessaoPainel } from "@/lib/auth"
 import { filtrarViagens, listarViagens, nomeDoEvento } from "@/lib/db/viagens"
+import { viagensComAlteracaoAberta } from "@/lib/db/viagens-alteracoes"
 import { formatarData } from "@/lib/formato"
 import { registrarExportacao } from "@/lib/exportacoes"
 import { podeAcessar } from "@/lib/permissoes"
@@ -36,7 +37,8 @@ export async function GET(request: NextRequest) {
   const moeda = (v: number | null) => (v === null ? "" : v.toFixed(2).replace(".", ","))
 
   const linhas: string[][] = []
-  for (const v of filtrarViagens(viagens, filtro)) {
+  const comAlteracao = filtro.alteracao ? await viagensComAlteracaoAberta() : undefined
+  for (const v of filtrarViagens(viagens, filtro, comAlteracao)) {
     for (const i of v.itens) {
       if (filtro.tipo && i.tipo !== filtro.tipo) continue
       if (filtro.fornecedorId && i.fornecedorId !== filtro.fornecedorId) continue

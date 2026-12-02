@@ -68,6 +68,14 @@ export type ItemViagem = {
   reservado: boolean
   /** Fatura da agência que cobrou o item (viagens-faturas.sql). */
   faturaId: string | null
+  /** Horários reservados (passagem) e endereço do hotel (hospedagem). */
+  reservaPartida: string | null
+  reservaChegada: string | null
+  /** Chegada em outro dia (ônibus ou voo noturno). */
+  reservaChegadaData: string | null
+  reservaEndereco: string | null
+  /** Hospedagem: quarto dividido em que a pessoa está (viagens-quartos.ts). */
+  quartoId: string | null
 }
 
 export type Viagem = {
@@ -101,17 +109,19 @@ export type Viagem = {
   itens: ItemViagem[]
   /** Primeira data da viagem (ida ou check-in) — ordena e resume a lista. */
   inicio: string | null
+  /** Quando saiu o lembrete da véspera a quem viaja. */
+  lembreteEm: string | null
 }
 
 const SELECT_VIAGEM =
-  "id, numero, beneficiario_tipo, beneficiario_usuario_id, convidado_nome, convidado_cpf, convidado_nascimento, convidado_email, convidado_telefone, solicitante_id, departamento_id, evento_id, evento_externo, projeto_id, motivo, situacao, motivo_situacao, atendido_por, atendido_em, created_at, empresa_departamentos(departamento), eventos(titulo), projeto(descricao_sumaria), viagens_itens(*, fornecedor:empresa!viagens_itens_fornecedor_id_fkey(nome_fantasia, nome_razao))"
+  "id, numero, beneficiario_tipo, beneficiario_usuario_id, convidado_nome, convidado_cpf, convidado_nascimento, convidado_email, convidado_telefone, solicitante_id, departamento_id, evento_id, evento_externo, projeto_id, motivo, situacao, motivo_situacao, atendido_por, atendido_em, created_at, lembrete_em, empresa_departamentos(departamento), eventos(titulo), projeto(descricao_sumaria), viagens_itens(*, fornecedor:empresa!viagens_itens_fornecedor_id_fkey(nome_fantasia, nome_razao))"
 
 function hora(v: unknown): string | null {
   const s = texto(v)
   return s ? s.slice(0, 5) : null
 }
 
-function mapItem(i: Record<string, unknown>): ItemViagem {
+export function mapItem(i: Record<string, unknown>): ItemViagem {
   return {
     id: String(i.id),
     tipo: i.tipo as TipoItemViagem,
@@ -141,6 +151,11 @@ function mapItem(i: Record<string, unknown>): ItemViagem {
     voucher: texto(i.voucher),
     reservado: !!(texto(i.localizador) || texto(i.reserva_descricao)),
     faturaId: texto(i.fatura_id),
+    reservaPartida: hora(i.reserva_partida),
+    reservaChegada: hora(i.reserva_chegada),
+    reservaChegadaData: texto(i.reserva_chegada_data),
+    reservaEndereco: texto(i.reserva_endereco),
+    quartoId: texto(i.quarto_id),
   }
 }
 
@@ -201,6 +216,7 @@ async function normalizar(linhas: Record<string, unknown>[]): Promise<Viagem[]> 
       createdAt: String(l.created_at),
       itens,
       inicio: datas[0] ?? null,
+      lembreteEm: texto(l.lembrete_em),
     }
   })
 }
@@ -275,11 +291,32 @@ export async function listarViagens(): Promise<{ disponivel: boolean; viagens: V
  * Filtro da lista da gestão. Tipo: a viagem tem ao menos um item daquele
  * tipo. Período: pela primeira data da viagem (ida ou check-in).
  */
-export function filtrarViagens(viagens: Viagem[], filtro: FiltroViagens): Viagem[] {
-  const pessoa = filtro.pessoa ? semAcento(filtro.pessoa) : ""
-  return viagens.filter(
+export function filtrarViagens(
+  viagens: Viagem[],
+  filtro: FiltroViagens,
+  /** Viagens com pedido de alteração/cancelamento sem resposta (filtro `alteracao`). */
+  comAlteracao: ReadonlySet<string> = new Set()
+): Viagem[] {
+  const busca = filtro.pessoa ? semAcento(filtro.pessoa).trim() : ""
+  // "12" ou "nº 12" acha a viagem pelo número; o resto, pelo texto.
+  const numero = /^(n[º°o.]?\s*)?\d+$/.test(busca) ? Number(busca.replace(/\D/g, "")) : null
+  const textoDaViagem = (v: Viagem) =>
+    semAcento(
+      [
+        v.beneficiarioNome,
+        v.motivo,
+        v.eventoTitulo,
+        v.eventoExterno,
+        v.solicitanteNome,
+        ...v.itens.flatMap((i) => [i.origem, i.destino, i.cidade, i.localizador, i.fornecedorNome]),
+      ]
+        .filter(Boolean)
+        .join(" | ")
+    )
+  const filtradas = viagens.filter(
     (v) =>
-      (!pessoa || semAcento(v.beneficiarioNome).includes(pessoa)) &&
+      (!busca || v.numero === numero || textoDaViagem(v).includes(busca)) &&
+      (!filtro.alteracao || comAlteracao.has(v.id)) &&
       (!filtro.tipo || v.itens.some((i) => i.tipo === filtro.tipo)) &&
       (!filtro.situacao ||
         (filtro.situacao === "abertas"
@@ -291,6 +328,17 @@ export function filtrarViagens(viagens: Viagem[], filtro: FiltroViagens): Viagem
       (!filtro.de || (v.inicio !== null && v.inicio >= filtro.de)) &&
       (!filtro.ate || (v.inicio !== null && v.inicio <= filtro.ate))
   )
+  if (filtro.ordem !== "viagem") return filtradas
+  // Viagem mais próxima primeiro; as que já passaram (e as sem data) no fim.
+  const hoje = hojeSP()
+  const grupo = (v: Viagem) => (!v.inicio ? 2 : v.inicio >= hoje ? 0 : 1)
+  return [...filtradas].sort((a, b) => {
+    const g = grupo(a) - grupo(b)
+    if (g !== 0) return g
+    const [x, y] = [a.inicio ?? "", b.inicio ?? ""]
+    // Por vir: a mais próxima primeiro. Passadas: a mais recente primeiro.
+    return grupo(a) === 0 ? x.localeCompare(y) : y.localeCompare(x)
+  })
 }
 
 export async function buscarViagem(id: string): Promise<Viagem | null> {
@@ -476,7 +524,8 @@ function linhaDoItem(item: ItemViagemEntrada, ordem: number): Record<string, unk
 
 /** Lê os itens que o formulário manda em JSON (campo `itens`) e valida. */
 export function lerItensDoForm(
-  formData: FormData
+  formData: FormData,
+  datasMantidas?: ReadonlySet<string>
 ): { itens: ItemViagemEntrada[] } | { erro: string } {
   let bruto: unknown
   try {
@@ -484,7 +533,161 @@ export function lerItensDoForm(
   } catch {
     return { erro: "Não foi possível ler os itens da viagem." }
   }
-  return validarItensViagem(bruto, hojeSP())
+  return validarItensViagem(bruto, hojeSP(), datasMantidas)
+}
+
+/**
+ * O departamento que banca precisa ser um da entidade (o formulário manda o
+ * id; sem conferir, um id qualquer ia parar na conta da fatura).
+ */
+export async function conferirDepartamento(id: string | null): Promise<string | null> {
+  if (!id) return null
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return "Departamento não encontrado — escolha outro."
+  // Direto na tabela, e não pela lista do formulário: o departamento padrão
+  // de um diretor pode ser um antigo, que a lista esconde.
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("empresa_departamentos")
+    .select("id")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("id", id)
+    .maybeSingle()
+  return data ? null : "Departamento não encontrado — escolha outro."
+}
+
+/** "id|data" de cada data que os itens da viagem já têm (ver validarItensViagem). */
+export function datasDosItens(v: Viagem): Set<string> {
+  return new Set(
+    v.itens.flatMap((i) =>
+      [i.dataViagem, i.checkin].filter((d): d is string => !!d).map((d) => `${i.id}|${d.slice(0, 10)}`)
+    )
+  )
+}
+
+/** Quem pode editar o pedido: a gestão enquanto está aberto; quem viaja ou pediu, só antes de começarem a atender. */
+export function podeEditarViagem(v: Viagem, quem: { usuarioId: string; gestao: boolean }): boolean {
+  if (quem.gestao) return v.situacao === "solicitada" || v.situacao === "em_atendimento"
+  return (
+    v.situacao === "solicitada" &&
+    (v.beneficiarioUsuarioId === quem.usuarioId || v.solicitanteId === quem.usuarioId)
+  )
+}
+
+/**
+ * Edita o pedido: motivo, departamento, evento e os itens (corrigir data,
+ * trecho, acrescentar ou tirar item). Quem viaja não muda — para outra pessoa,
+ * é outro pedido; projeto também não (troca de projeto é transferência, na
+ * página do projeto). Item já faturado não muda; item com reserva registrada
+ * pode ser corrigido, mas não sai do pedido (a reserva tem custo).
+ */
+export async function editarViagem(
+  id: string,
+  dados: {
+    motivo: string
+    departamentoId: string | null
+    eventoId: string | null
+    eventoExterno: string | null
+    itens: ItemViagemEntrada[]
+  },
+  quem: { usuarioId: string; gestao: boolean }
+): Promise<{ erro?: string }> {
+  const viagem = await buscarViagem(id)
+  if (!viagem) return { erro: "Viagem não encontrada." }
+  if (!podeEditarViagem(viagem, quem)) {
+    return {
+      erro: quem.gestao
+        ? "Esta viagem já foi atendida ou encerrada — não dá mais para editar o pedido."
+        : "O atendimento já começou — peça a alteração à equipe de viagens.",
+    }
+  }
+  if (!dados.motivo.trim()) return { erro: "Descreva o motivo da viagem." }
+  if (dados.itens.length === 0) return { erro: "Acrescente pelo menos uma passagem ou hospedagem." }
+  const erroDepto = await conferirDepartamento(dados.departamentoId)
+  if (erroDepto) return { erro: erroDepto }
+
+  const atuais = new Map(viagem.itens.map((i) => [i.id, i]))
+  for (const novo of dados.itens) {
+    if (novo.id && !atuais.has(novo.id)) return { erro: "Um dos itens não é desta viagem — recarregue a página." }
+  }
+  const mantidos = new Set(dados.itens.map((i) => i.id).filter(Boolean))
+  const saem = viagem.itens.filter((i) => !mantidos.has(i.id))
+  const presa = saem.find((i) => i.faturaId || i.reservado)
+  if (presa) {
+    return {
+      erro: `O item ${presa.ordem + 1} já tem reserva${presa.faturaId ? " faturada" : " registrada"} e não sai do pedido. Para desistir dele, cancele a viagem.`,
+    }
+  }
+  const faturadoMexido = dados.itens.find((i) => {
+    const antes = i.id ? atuais.get(i.id) : undefined
+    if (!antes?.faturaId) return false
+    return JSON.stringify(linhaDoItem(i, 0)) !== JSON.stringify(linhaDoItem(entradaDoItem(antes), 0))
+  })
+  if (faturadoMexido) return { erro: "Um item já faturado não pode ser alterado — desfaça a fatura antes." }
+
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data: alterada, error } = await admin
+    .from("viagens_solicitacoes")
+    .update({
+      motivo: dados.motivo.trim(),
+      departamento_id: dados.departamentoId,
+      evento_id: dados.eventoId,
+      evento_externo: dados.eventoId ? null : dados.eventoExterno,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("emp_proprietaria_id", emp)
+    .eq("id", id)
+    .eq("situacao", viagem.situacao)
+    .select("id")
+  if (error) return { erro: `Não foi possível salvar o pedido: ${mensagemErro(error)}` }
+  if (!alterada?.length) return { erro: "Outra pessoa acabou de mudar esta viagem — recarregue." }
+
+  if (saem.length) {
+    const { error: e } = await admin
+      .from("viagens_itens")
+      .delete()
+      .in("id", saem.map((i) => i.id))
+      .is("fatura_id", null)
+    if (e) return { erro: `Não foi possível tirar os itens: ${mensagemErro(e)}` }
+  }
+  for (const [ordem, item] of dados.itens.entries()) {
+    const linha = linhaDoItem(item, ordem)
+    const { error: e } = item.id
+      ? await admin.from("viagens_itens").update({ ...linha, updated_at: new Date().toISOString() }).eq("id", item.id)
+      : await admin.from("viagens_itens").insert({ ...linha, emp_proprietaria_id: emp, solicitacao_id: id })
+    if (e) return { erro: `Não foi possível salvar o item ${ordem + 1}: ${mensagemErro(e)}` }
+  }
+  return {}
+}
+
+/** O item gravado de volta no formato de entrada (compara o que mudou e preenche o formulário). */
+export function entradaDoItem(i: ItemViagem): ItemViagemEntrada {
+  const comum = { id: i.id, necessidades: i.necessidadesEspeciais, observacoes: i.observacoes }
+  if (i.tipo === "passagem") {
+    return {
+      ...comum,
+      tipo: "passagem",
+      modal: i.modal ?? "aerea",
+      origem: i.origem ?? "",
+      destino: i.destino ?? "",
+      data: i.dataViagem ?? "",
+      saidaCriterio: i.saidaCriterio,
+      saidaHora: i.saidaHora,
+      chegadaCriterio: i.chegadaCriterio,
+      chegadaHora: i.chegadaHora,
+      bagagemExtra: i.bagagemExtra,
+      bagagemDescricao: i.bagagemDescricao,
+    }
+  }
+  return {
+    ...comum,
+    tipo: "hospedagem",
+    cidade: i.cidade ?? "",
+    checkin: i.checkin ?? "",
+    checkout: i.checkout ?? "",
+    quartoPedido: i.quartoPedido,
+    dividirCom: i.dividirCom,
+  }
 }
 
 /** Grava a viagem e os itens; se os itens falharem, desfaz a solicitação. */
@@ -496,6 +699,8 @@ export async function criarViagem(nova: NovaViagem): Promise<{ erro?: string; id
   if (nova.beneficiarioTipo !== "convidado" && !nova.beneficiarioUsuarioId) {
     return { erro: "Escolha quem vai viajar." }
   }
+  const erroDepto = await conferirDepartamento(nova.departamentoId)
+  if (erroDepto) return { erro: erroDepto }
 
   const emp = await tenantAtual()
   const admin = await createAdminClient()
@@ -753,4 +958,81 @@ export async function equipeDeViagens(): Promise<{ id: string; nome: string; ema
       email: texto(u.email),
     }))
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+}
+
+/** Lê o formulário de edição do pedido e grava (gestão e Minhas viagens). */
+export async function editarPedidoDoForm(
+  id: string,
+  formData: FormData,
+  quem: { usuarioId: string; gestao: boolean }
+): Promise<{ erro?: string }> {
+  const viagem = await buscarViagem(id)
+  if (!viagem) return { erro: "Viagem não encontrada." }
+  if (!podeEditarViagem(viagem, quem)) {
+    return {
+      erro: quem.gestao
+        ? "Esta viagem já foi atendida ou encerrada — não dá mais para editar o pedido."
+        : "O atendimento já começou — peça a alteração à equipe de viagens.",
+    }
+  }
+  const lidos = lerItensDoForm(formData, datasDosItens(viagem))
+  if ("erro" in lidos) return { erro: lidos.erro }
+  const evento = lerEventoDoForm(formData)
+  if (formData.get("evento_id") === "__externo" && !evento.eventoExterno) {
+    return { erro: "Informe o nome do evento externo." }
+  }
+  return editarViagem(
+    id,
+    {
+      motivo: String(formData.get("motivo") ?? ""),
+      departamentoId: String(formData.get("departamento_id") ?? "").trim() || null,
+      ...evento,
+      itens: lidos.itens,
+    },
+    quem
+  )
+}
+
+/**
+ * O pedido gravado no formato do formulário de edição, e as opções de evento
+ * com o evento atual (que pode já ter passado e não estar mais na lista).
+ */
+export function pedidoParaEdicao(
+  v: Viagem,
+  eventos: { id: string; nome: string; projetoId: string | null }[],
+  departamentos: { id: string; nome: string }[]
+): {
+  departamentos: { id: string; nome: string }[]
+  edicao: {
+    viagemId: string
+    motivo: string
+    departamentoId: string | null
+    eventoId: string | null
+    eventoExterno: string | null
+    itens: (ItemViagemEntrada & { travado: "reservado" | "faturado" | null })[]
+  }
+  eventos: { id: string; nome: string; projetoId: string | null }[]
+} {
+  return {
+    edicao: {
+      viagemId: v.id,
+      motivo: v.motivo,
+      departamentoId: v.departamentoId,
+      eventoId: v.eventoId,
+      eventoExterno: v.eventoExterno,
+      itens: v.itens.map((i) => ({
+        ...entradaDoItem(i),
+        travado: i.faturaId ? "faturado" : i.reservado ? "reservado" : null,
+      })),
+    },
+    // Departamento antigo (fora da lista do formulário) continua escolhido.
+    departamentos:
+      v.departamentoId && !departamentos.some((d) => d.id === v.departamentoId)
+        ? [...departamentos, { id: v.departamentoId, nome: v.departamentoNome ?? "(departamento)" }]
+        : departamentos,
+    eventos:
+      v.eventoId && !eventos.some((e) => e.id === v.eventoId)
+        ? [{ id: v.eventoId, nome: v.eventoTitulo ?? "(evento)", projetoId: null }, ...eventos]
+        : eventos,
+  }
 }

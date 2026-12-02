@@ -48,6 +48,7 @@ export const ROTULO_MODAL: Record<ModalPassagem, string> = {
 
 /** Filtro da lista da gestão; vem da URL (searchParams). */
 export type FiltroViagens = {
+  /** Busca: nome de quem viaja, nº, motivo, evento, cidade, trecho ou localizador. */
   pessoa?: string
   tipo?: TipoItemViagem
   /** Uma situação ou "abertas" (solicitada + em atendimento). */
@@ -57,7 +58,15 @@ export type FiltroViagens = {
   fornecedorId?: string
   de?: string
   ate?: string
+  /** Só as com pedido de alteração ou cancelamento ainda sem resposta. */
+  alteracao?: boolean
+  /** "viagem": a mais próxima primeiro; padrão: o pedido mais recente primeiro. */
+  ordem?: "viagem"
+  pagina?: number
 }
+
+/** Linhas por página na lista de Solicitações. */
+export const VIAGENS_POR_PAGINA = 50
 
 export function lerFiltroViagens(p: Record<string, string | undefined>): FiltroViagens {
   const data = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined)
@@ -77,10 +86,31 @@ export function lerFiltroViagens(p: Record<string, string | undefined>): FiltroV
     fornecedorId: uuid(p.agencia),
     de: data(p.de),
     ate: data(p.ate),
+    alteracao: p.alteracao === "1" || undefined,
+    ordem: p.ordem === "viagem" ? "viagem" : undefined,
+    pagina: p.pagina && /^\d{1,4}$/.test(p.pagina) && Number(p.pagina) > 1 ? Number(p.pagina) : undefined,
   }
 }
 
+/** O filtro de volta para a URL (mesmos nomes que lerFiltroViagens lê), sem a página. */
+export function consultaDoFiltroViagens(f: FiltroViagens): URLSearchParams {
+  const p = new URLSearchParams()
+  if (f.pessoa) p.set("pessoa", f.pessoa)
+  if (f.tipo) p.set("tipo", f.tipo)
+  if (f.situacao) p.set("situacao", f.situacao)
+  if (f.quadro) p.set("quadro", f.quadro)
+  if (f.eventoId) p.set("evento", f.eventoId)
+  if (f.fornecedorId) p.set("agencia", f.fornecedorId)
+  if (f.de) p.set("de", f.de)
+  if (f.ate) p.set("ate", f.ate)
+  if (f.alteracao) p.set("alteracao", "1")
+  if (f.ordem) p.set("ordem", f.ordem)
+  return p
+}
+
 export type ItemPassagemEntrada = {
+  /** Na edição do pedido: o item que já existe (sem id = item novo). */
+  id?: string
   tipo: "passagem"
   modal: ModalPassagem
   origem: string
@@ -97,6 +127,7 @@ export type ItemPassagemEntrada = {
 }
 
 export type ItemHospedagemEntrada = {
+  id?: string
   tipo: "hospedagem"
   cidade: string
   checkin: string
@@ -135,13 +166,20 @@ export function descreverHorario(
   return criterioHorario === "depois" ? `a partir de ${hhmm}` : `até ${hhmm}`
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 /**
  * Valida os itens que o formulário manda em JSON. Devolve a lista limpa ou a
  * primeira mensagem de erro, já dizendo QUAL item está incompleto.
+ *
+ * Na edição do pedido, `datasMantidas` tem "id|data" das datas que cada item
+ * já tinha: uma viagem já começada ainda pode ser corrigida sem esbarrar em
+ * "a data já passou" nas datas que ninguém mexeu.
  */
 export function validarItensViagem(
   bruto: unknown,
-  hoje: string
+  hoje: string,
+  datasMantidas: ReadonlySet<string> = new Set()
 ): { itens: ItemViagemEntrada[] } | { erro: string } {
   if (!Array.isArray(bruto) || bruto.length === 0) {
     return { erro: "Acrescente pelo menos uma passagem ou hospedagem." }
@@ -154,6 +192,8 @@ export function validarItensViagem(
     const n = i + 1
     const necessidades = txt(o.necessidades)
     const observacoes = txt(o.observacoes)
+    const id = typeof o.id === "string" && UUID.test(o.id) ? o.id : undefined
+    const passou = (d: string) => d < hoje && !(id && datasMantidas.has(`${id}|${d}`))
 
     if (o.tipo === "passagem") {
       const modal = o.modal === "aerea" || o.modal === "rodoviaria" ? o.modal : null
@@ -163,7 +203,7 @@ export function validarItensViagem(
       if (!modal) return { erro: `Item ${n}: escolha passagem aérea ou rodoviária.` }
       if (!origem || !destino) return { erro: `Item ${n}: informe a origem e o destino.` }
       if (!data || !DATA.test(data)) return { erro: `Item ${n}: informe a data da viagem.` }
-      if (data < hoje) return { erro: `Item ${n}: a data da viagem já passou.` }
+      if (passou(data)) return { erro: `Item ${n}: a data da viagem já passou.` }
       const saidaHora = txt(o.saidaHora)
       const chegadaHora = txt(o.chegadaHora)
       if ((saidaHora && !HORA.test(saidaHora)) || (chegadaHora && !HORA.test(chegadaHora))) {
@@ -171,6 +211,7 @@ export function validarItensViagem(
       }
       const bagagemExtra = o.bagagemExtra === true
       itens.push({
+        ...(id ? { id } : {}),
         tipo: "passagem",
         modal,
         origem,
@@ -193,7 +234,7 @@ export function validarItensViagem(
       if (!checkin || !DATA.test(checkin) || !checkout || !DATA.test(checkout)) {
         return { erro: `Item ${n}: informe as datas de check-in e check-out.` }
       }
-      if (checkin < hoje) return { erro: `Item ${n}: o check-in já passou.` }
+      if (passou(checkin)) return { erro: `Item ${n}: o check-in já passou.` }
       if (checkout <= checkin) {
         return { erro: `Item ${n}: o check-out precisa ser depois do check-in.` }
       }
@@ -203,6 +244,7 @@ export function validarItensViagem(
         return { erro: `Item ${n}: "Prefere dividir com" passa de 200 caracteres.` }
       }
       itens.push({
+        ...(id ? { id } : {}),
         tipo: "hospedagem",
         cidade,
         checkin,

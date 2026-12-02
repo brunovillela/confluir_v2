@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { History, Plane, Users } from "lucide-react"
+import { BedDouble, CalendarClock, CalendarPlus, History, Plane, Users } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
@@ -34,6 +34,10 @@ import {
 import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { ViagensDaPessoa } from "@/components/viagens-da-pessoa"
+import { IconePassagem } from "@/components/viagens"
+import { Button } from "@/components/ui/button"
+import { hojeSP } from "@/lib/db/comum"
+import { descreverHorarioReservado, viagemPorVir } from "@/lib/viagens-agenda"
 
 import { solicitarViagem } from "./actions"
 import { CancelarViagemBotao } from "./cancelar-viagem"
@@ -70,6 +74,10 @@ export default async function MinhasViagensPage({
   const historico = viagens.filter(
     (v) => v.situacao !== "solicitada" && v.situacao !== "em_atendimento"
   )
+  const hoje = hojeSP()
+  const proximas = viagens
+    .filter((v) => viagemPorVir(v, hoje))
+    .sort((a, b) => (a.inicio ?? "").localeCompare(b.inicio ?? ""))
 
   return (
     <>
@@ -88,6 +96,8 @@ export default async function MinhasViagensPage({
           </AlertDescription>
         </Alert>
       )}
+
+      {proximas.length > 0 && <ProximasViagens viagens={proximas} hoje={hoje} />}
 
       {disponivel &&
         (podeProprio || podeTerceiros ? (
@@ -224,6 +234,13 @@ function TabelaViagens({
                     <TableCell className="text-right">
                       {v.situacao === "solicitada" ? (
                         <CancelarViagemBotao id={v.id} />
+                      ) : v.situacao === "em_atendimento" || v.situacao === "atendida" ? (
+                        <Link
+                          href={`/painel/perfil/viagens/${v.id}`}
+                          className="text-primary text-xs hover:underline"
+                        >
+                          Pedir alteração
+                        </Link>
                       ) : (
                         <span className="text-muted-foreground text-xs">—</span>
                       )}
@@ -234,6 +251,64 @@ function TabelaViagens({
             </Table>
           </div>
         )}
+      </CardContent>
+    </Card>
+  )
+}
+
+/**
+ * Viagens reservadas que ainda não terminaram, da mais próxima: o que a
+ * pessoa precisa ter à mão (data, localizador, horário, hotel) sem abrir cada uma.
+ */
+function ProximasViagens({ viagens, hoje }: { viagens: Viagem[]; hoje: string }) {
+  return (
+    <Card className="border-primary/30">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base">Próximas viagens</CardTitle>
+          <CalendarClock className="text-muted-foreground size-4" />
+        </div>
+        <CardDescription>Reservadas e ainda por acontecer.</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        {viagens.map((v) => (
+          <div key={v.id} className="grid gap-2 rounded-lg border p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <Link href={`/painel/perfil/viagens/${v.id}`} className="hover:text-primary">
+                <span className="font-medium">
+                  {v.inicio === hoje ? "Hoje" : v.inicio ? formatarData(v.inicio) : "—"}
+                </span>
+                <span className="text-muted-foreground text-sm"> · nº {v.numero ?? "—"} · {v.motivo}</span>
+              </Link>
+              <Button asChild variant="outline" size="sm">
+                <a href={`/painel/perfil/viagens/${v.id}/calendario`}>
+                  <CalendarPlus />
+                  Pôr na agenda
+                </a>
+              </Button>
+            </div>
+            <ul className="grid gap-1 text-sm">
+              {v.itens.map((i) => (
+                <li key={i.id} className="flex items-start gap-1.5">
+                  {i.tipo === "passagem" ? (
+                    <IconePassagem modal={i.modal} className="text-muted-foreground mt-0.5 size-3.5 shrink-0" />
+                  ) : (
+                    <BedDouble className="text-muted-foreground mt-0.5 size-3.5 shrink-0" />
+                  )}
+                  <span>
+                    {i.tipo === "passagem"
+                      ? `${i.origem} → ${i.destino}${i.dataViagem ? `, ${formatarData(i.dataViagem)}` : ""}`
+                      : `${i.reservaEndereco ?? i.cidade}${i.checkin && i.checkout ? `, ${formatarData(i.checkin)} a ${formatarData(i.checkout)}` : ""}`}
+                    <span className="text-muted-foreground">
+                      {i.tipo === "passagem" && descreverHorarioReservado(i) ? ` · ${descreverHorarioReservado(i)}` : ""}
+                      {i.localizador ? ` · localizador ${i.localizador}` : ""}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </CardContent>
     </Card>
   )

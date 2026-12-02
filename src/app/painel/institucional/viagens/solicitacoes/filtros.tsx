@@ -6,23 +6,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { Viagem } from "@/lib/db/viagens"
 import {
+  consultaDoFiltroViagens,
   ROTULO_SITUACAO_VIAGEM,
   SITUACOES_VIAGEM,
   type FiltroViagens,
 } from "@/lib/viagens-constantes"
 
-/** O filtro de volta para a URL (mesmos nomes que lerFiltroViagens lê). */
 function consultaDoFiltro(f: FiltroViagens): string {
-  const p = new URLSearchParams()
-  if (f.pessoa) p.set("pessoa", f.pessoa)
-  if (f.tipo) p.set("tipo", f.tipo)
-  if (f.situacao) p.set("situacao", f.situacao)
-  if (f.quadro) p.set("quadro", f.quadro)
-  if (f.eventoId) p.set("evento", f.eventoId)
-  if (f.fornecedorId) p.set("agencia", f.fornecedorId)
-  if (f.de) p.set("de", f.de)
-  if (f.ate) p.set("ate", f.ate)
-  const s = p.toString()
+  const s = consultaDoFiltroViagens(f).toString()
   return s ? `?${s}` : ""
 }
 
@@ -49,12 +40,12 @@ export function FiltrosViagens({ filtro, viagens }: { filtro: FiltroViagens; via
   return (
     <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div className="grid gap-1.5 lg:col-span-2">
-        <Label htmlFor="f-pessoa">Pessoa</Label>
+        <Label htmlFor="f-pessoa">Busca</Label>
         <Input
           id="f-pessoa"
           name="pessoa"
           defaultValue={filtro.pessoa ?? ""}
-          placeholder="Nome de quem viaja"
+          placeholder="Nome, nº, motivo, evento, cidade ou localizador"
         />
       </div>
       <div className="grid gap-1.5">
@@ -128,7 +119,18 @@ export function FiltrosViagens({ filtro, viagens }: { filtro: FiltroViagens; via
           <Input id="f-ate" name="ate" type="date" defaultValue={filtro.ate ?? ""} />
         </div>
       </div>
-      <div className="flex items-end justify-end gap-2 sm:col-span-2 lg:col-span-4">
+      <div className="grid gap-1.5">
+        <Label htmlFor="f-ordem">Ordem</Label>
+        <select id="f-ordem" name="ordem" defaultValue={filtro.ordem ?? ""} className={SELECT}>
+          <option value="">Pedido mais recente</option>
+          <option value="viagem">Viagem mais próxima</option>
+        </select>
+      </div>
+      <label className="flex items-center gap-2 self-end pb-2 text-sm">
+        <input type="checkbox" name="alteracao" value="1" defaultChecked={!!filtro.alteracao} className="size-4" />
+        Só com pedido de quem viaja
+      </label>
+      <div className="flex items-end justify-end gap-2 sm:col-span-2 lg:col-span-2">
         <Button asChild variant="ghost" size="sm">
           <Link href="/painel/institucional/viagens/solicitacoes">Limpar</Link>
         </Button>

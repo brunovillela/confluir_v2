@@ -136,6 +136,55 @@ obrigatório. O que estiver aqui vai no e-mail a quem viaja.
 
 <Print src="viagens/atendimento.png" alt="Viagem em atendimento: os botões Concluir e avisar (ainda bloqueado), Recusar e Cancelar viagem com o aviso de que falta a reserva de um item; a passagem rodoviária já reservada, com localizador, empresa, detalhes e valor; e a hospedagem marcada Falta reservar, com o formulário da reserva aberto." legenda="O atendimento: um item reservado, o outro sendo preenchido." />
 
+### Montar um quarto dividido
+
+Duas ou mais pessoas no mesmo quarto, mesmo em viagens diferentes, têm uma
+reserva só. O que cada uma pediu (quarto individual ou coletivo) é indicação:
+aparece ao lado do nome e não trava nada.
+
+<PassoAPasso>
+  <Passo titulo="Abrir Montar quarto">
+    Na hospedagem de uma das pessoas, clique em **Montar quarto**. A lista traz
+    as hospedagens de outras viagens com ao menos uma noite em comum: primeiro
+    a mesma cidade, depois quem foi citado em *Prefere dividir com* e quem
+    pediu quarto coletivo. Hospedagem já faturada e viagem encerrada não
+    aparecem.
+  </Passo>
+  <Passo titulo="Marcar quem fica">
+    Marque as pessoas. O tamanho sai de quantas são: duas é duplo, três é
+    triplo. Quem está em outro quarto é tirado de lá; quem já tem reserva
+    individual passa a usar a do quarto.
+  </Passo>
+  <Passo titulo="Registrar a reserva">
+    Preencha a agência, o **Nº da reserva**, o hotel, os detalhes, o voucher e o
+    **Valor total do quarto**. A reserva vai para todos os ocupantes. Se ainda
+    não reservou, deixe em branco: o quarto fica montado, com o selo **Falta
+    reservar o quarto**.
+  </Passo>
+  <Passo titulo="Dividir o valor">
+    **Igual para todos**, **Por noites** ou **Definir à mão** (as partes precisam
+    somar o total). A parte de cada pessoa vira o valor da hospedagem dela, e é
+    com ela que a fatura e o rateio trabalham.
+  </Passo>
+  <Passo titulo="Gravar quarto">
+    Clique em **Gravar quarto**. Cada pessoa recebe o próprio e-mail, com o
+    voucher e o nome de quem divide o quarto, quando a viagem dela for concluída.
+  </Passo>
+</PassoAPasso>
+
+Em **Alterar o quarto** dá para incluir, tirar e mover pessoas, e corrigir a
+reserva, até alguém entrar numa fatura. Se alguma viagem já foi atendida, a
+caixa **Avisar da alteração quem já teve a viagem atendida** vem marcada.
+**Desfazer quarto** separa todos.
+
+| Situação | O que acontece |
+|---|---|
+| Tirar alguém de um quarto reservado | A hospedagem dela volta a **Falta reservar**, e o valor se redivide entre os que ficaram. |
+| Mover alguém para outro quarto | O valor do quarto de onde saiu se redivide. Se sobrou uma pessoa, a hospedagem dela fica individual, com o valor inteiro. |
+| Desfazer um quarto reservado | Todas as hospedagens voltam a **Falta reservar**. |
+| Cancelar a viagem de um ocupante antes da reserva | Ele deixa de contar no quarto. |
+| Cancelar depois da reserva | Ele mantém a parte dele, porque o hotel costuma cobrar o quarto inteiro. A equipe pode reorganizar antes da fatura. |
+
 ### Ligar a viagem a um projeto
 
 Se a viagem não tem projeto e há projetos em andamento, o cartão **Quem viaja**
@@ -270,6 +319,12 @@ da lista. O botão **Usuários e permissões** leva a Gestão → Usuários.
 
 ## Erros comuns
 
+- **"Esta hospedagem está num quarto dividido — registre a reserva no
+  quarto."** Use **Reservar ou alterar o quarto**.
+- **"Alguém deste quarto já está numa fatura — desfaça a fatura para mudar o
+  quarto."** Vale para qualquer ocupante, não só para a viagem aberta.
+- **"Outra pessoa acabou de mudar este quarto — recarregue a página."** Um
+  colega mexeu no mesmo quarto. Recarregue e confira.
 - **"Concluir e avisar está bloqueado."** Falta a reserva de algum item. A tela
   diz quantos faltam.
 - **"Informe o localizador ou descreva a reserva."** Um dos dois é obrigatório.

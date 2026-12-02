@@ -9,6 +9,7 @@ import { quadroParaDiaria } from "@/lib/db/diarias-diretoria"
 import {
   cancelarMinhaViagem,
   criarViagem,
+  editarPedidoDoForm,
   lerBeneficiarioDoForm,
   lerEventoDoForm,
   lerItensDoForm,
@@ -20,6 +21,7 @@ import {
   avisarViajantePedidoPorOutro,
 } from "@/lib/db/viagens-atendimento"
 import { podeAcessar } from "@/lib/permissoes"
+import { pedirAlteracao } from "@/lib/db/viagens-alteracoes"
 
 function revalidar() {
   revalidatePath("/painel/perfil/viagens")
@@ -117,4 +119,33 @@ export async function cancelarViagemAction(
   if (erro) return { erro }
   revalidar()
   return { ok: "Viagem cancelada." }
+}
+
+/** Quem viaja (ou quem pediu) corrige o pedido enquanto a equipe não começou. */
+export async function editarMinhaViagemAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const sessao = await requireSessaoPainel()
+  const id = String(formData.get("viagem_id") ?? "")
+  const r = await editarPedidoDoForm(id, formData, { usuarioId: sessao.usuario.id as string, gestao: false })
+  if (r.erro) return { erro: r.erro }
+  revalidar()
+  revalidatePath(`/painel/perfil/viagens/${id}`)
+  redirect(`/painel/perfil/viagens/${id}?editado=1`)
+}
+
+/** Depois que o atendimento começou: pede alteração ou cancelamento à equipe. */
+export async function pedirAlteracaoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const sessao = await requireSessaoPainel()
+  const id = String(formData.get("viagem_id") ?? "")
+  const tipo = formData.get("tipo") === "cancelamento" ? "cancelamento" : "alteracao"
+  const { erro } = await pedirAlteracao(id, tipo, String(formData.get("texto") ?? ""), sessao.usuario.id as string)
+  if (erro) return { erro }
+  revalidar()
+  revalidatePath(`/painel/perfil/viagens/${id}`)
+  revalidatePath(`/painel/institucional/viagens/${id}`)
+  return {
+    ok:
+      tipo === "cancelamento"
+        ? "Pedido de cancelamento enviado à equipe de viagens. Você recebe a resposta por aqui."
+        : "Pedido de alteração enviado à equipe de viagens. Você recebe a resposta por aqui.",
+  }
 }

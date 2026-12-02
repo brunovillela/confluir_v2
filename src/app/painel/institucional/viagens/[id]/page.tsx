@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
+import { MessageSquareWarning } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   CamposItemViagem,
@@ -17,15 +16,24 @@ import {
   buscarViagem,
   nomeDoEvento,
   obterConfigViagens,
+  opcoesDoFormViagem,
   pedidoEmCimaDaHora,
+  pedidoParaEdicao,
+  podeEditarViagem,
 } from "@/lib/db/viagens"
+import { alteracoesDaViagem, ROTULO_ALTERACAO } from "@/lib/db/viagens-alteracoes"
+import { quartosDaViagem } from "@/lib/db/viagens-quartos"
+import { ViagemForm } from "@/components/viagem-form"
+import { VoltarLista } from "@/components/voltar-lista"
 import { urlVoucher } from "@/lib/db/viagens-atendimento"
 import { formatarCnpjCpf, formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { ROTULO_BENEFICIARIO } from "@/lib/viagens-constantes"
 
 import { projetosAbertosParaTransferencia } from "@/lib/db/projetos"
 
-import { AcoesViagem, ItemAtendimento, ReservaItemForm } from "./atendimento"
+import { editarViagemGestaoAction } from "../actions"
+import { AcoesViagem, ItemAtendimento, ReservaItemForm, ResolverAlteracaoForm } from "./atendimento"
+import { QuartoHospedagem } from "./quarto"
 import { VincularProjetoViagem } from "./vincular-projeto"
 
 export const metadata: Metadata = { title: "Viagem — Confluir" }
@@ -36,10 +44,10 @@ export default async function ViagemGestaoPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ salvo?: string }>
+  searchParams: Promise<{ salvo?: string; editado?: string }>
 }) {
-  await requirePermissao("viagens_gestao")
-  const [{ id }, { salvo }] = await Promise.all([params, searchParams])
+  const sessao = await requirePermissao("viagens_gestao")
+  const [{ id }, { salvo, editado }] = await Promise.all([params, searchParams])
   const viagem = await buscarViagem(id)
   if (!viagem) notFound()
 
@@ -48,12 +56,25 @@ export default async function ViagemGestaoPage({
   const emCimaDaHora =
     (viagem.situacao === "solicitada" || viagem.situacao === "em_atendimento") &&
     pedidoEmCimaDaHora(viagem, config?.antecedenciaDias ?? null)
-  const [fornecedores, projetos, vouchers] = await Promise.all([
+  const editavel = podeEditarViagem(viagem, { usuarioId: sessao.usuario.id as string, gestao: true })
+  const [fornecedores, projetos, vouchers, alteracoes, opcoes, quartos] = await Promise.all([
     encerrada ? Promise.resolve([]) : listarFornecedores(),
     viagem.projetoId || encerrada ? Promise.resolve([]) : projetosAbertosParaTransferencia().catch(() => []),
     Promise.all(viagem.itens.map(async (i) => [i.id, await urlVoucher(i.voucher)] as const)),
+    alteracoesDaViagem(viagem.id),
+    editavel ? opcoesDoFormViagem() : null,
+    quartosDaViagem(viagem),
   ])
+  const paraEditar = opcoes ? pedidoParaEdicao(viagem, opcoes.eventos, opcoes.departamentos) : null
+  const abertas = alteracoes.filter((a) => !a.resolvidoEm)
   const urls = new Map(vouchers)
+  const opcoesFornecedor = fornecedores.map((f) => ({
+    id: f.id,
+    nome: f.nome,
+    cnpj_cpf: f.cnpj_cpf,
+    razao: f.nome_razao ?? null,
+    bloqueado: f.bloqueado,
+  }))
   const convidado = viagem.beneficiarioTipo === "convidado"
   const pendentes = viagem.itens.filter((i) => !i.reservado).length
   const total = viagem.itens.reduce((s, i) => s + (i.valor ?? 0), 0)
@@ -61,12 +82,12 @@ export default async function ViagemGestaoPage({
   return (
     <>
       <div>
-        <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2">
-          <Link href="/painel/institucional/viagens/solicitacoes">
-            <ArrowLeft />
-            Solicitações
-          </Link>
-        </Button>
+        <VoltarLista
+          chave="viagens-solicitacoes"
+          base="/painel/institucional/viagens/solicitacoes"
+          rotulo="Solicitações"
+          className="-ml-2 mb-2"
+        />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">
             Viagem nº {viagem.numero ?? "—"}
@@ -89,6 +110,21 @@ export default async function ViagemGestaoPage({
           <AlertDescription>Viagem lançada.</AlertDescription>
         </Alert>
       )}
+      {editado === "1" && (
+        <Alert variant="success">
+          <AlertDescription>Pedido atualizado.</AlertDescription>
+        </Alert>
+      )}
+      {abertas.length > 0 && (
+        <Alert variant="warning">
+          <MessageSquareWarning />
+          <AlertDescription>
+            {abertas.length === 1
+              ? `Quem viaja pediu ${abertas[0].tipo === "cancelamento" ? "o cancelamento" : "uma alteração"} — veja abaixo, em Pedidos de quem viaja.`
+              : `${abertas.length} pedidos de quem viaja esperando resposta — veja abaixo.`}
+          </AlertDescription>
+        </Alert>
+      )}
       {emCimaDaHora && (
         <Alert variant="warning">
           <AlertDescription>
@@ -106,6 +142,48 @@ export default async function ViagemGestaoPage({
       )}
 
       <AcoesViagem id={viagem.id} situacao={viagem.situacao} pendentes={pendentes} />
+
+      {paraEditar && (
+        <ViagemForm
+          acao={editarViagemGestaoAction}
+          rotulo="Editar pedido"
+          departamentos={paraEditar.departamentos}
+          departamentoPadrao={null}
+          eventos={paraEditar.eventos}
+          edicao={paraEditar.edicao}
+        />
+      )}
+
+      {alteracoes.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Pedidos de quem viaja</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            {alteracoes.map((a) => (
+              <div key={a.id} className="grid gap-2 rounded-lg border p-4 text-sm">
+                <p className="text-muted-foreground text-xs">
+                  <strong className="text-foreground">{ROTULO_ALTERACAO[a.tipo]}</strong> pedido em{" "}
+                  {formatarDataHora(a.createdAt)}
+                  {a.pedidoPorNome ? ` por ${a.pedidoPorNome}` : ""}
+                </p>
+                <p className="whitespace-pre-line">{a.texto}</p>
+                {a.resolvidoEm ? (
+                  <p className="text-muted-foreground border-t pt-2 text-xs">
+                    Resolvido em {formatarDataHora(a.resolvidoEm)}
+                    {a.resolvidoPorNome ? ` por ${a.resolvidoPorNome}` : ""}
+                    {a.resposta ? `: ${a.resposta}` : "."}
+                  </p>
+                ) : (
+                  <div className="border-t pt-2">
+                    <ResolverAlteracaoForm id={a.id} />
+                  </div>
+                )}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -173,6 +251,11 @@ export default async function ViagemGestaoPage({
               titulo={
                 <>
                   <TituloItemViagem item={item} indice={indice} />
+                  {item.quartoId && !item.reservado && !encerrada && (
+                    <span className="border-warning/40 text-warning-fg rounded-full border px-2 py-0.5 text-xs">
+                      Falta reservar o quarto
+                    </span>
+                  )}
                   {item.faturaId && (
                     <Link
                       href={`/painel/institucional/viagens/faturas/${item.faturaId}`}
@@ -184,9 +267,18 @@ export default async function ViagemGestaoPage({
                 </>
               }
               reservado={item.reservado}
-              editavel={!encerrada && !item.faturaId}
+              editavel={!encerrada && !item.faturaId && !item.quartoId}
               resumo={
-                <CamposItemViagem item={item} voucherUrl={urls.get(item.id) ?? null} mostrarValor />
+                <>
+                  <CamposItemViagem item={item} voucherUrl={urls.get(item.id) ?? null} mostrarValor />
+                  {quartos.porItem.has(item.id) && (
+                    <QuartoHospedagem
+                      {...quartos.porItem.get(item.id)!}
+                      fornecedores={opcoesFornecedor}
+                      editavel={!encerrada && !item.faturaId}
+                    />
+                  )}
+                </>
               }
             >
               <ReservaItemForm
@@ -196,14 +288,17 @@ export default async function ViagemGestaoPage({
                   localizador: item.localizador,
                   reservaDescricao: item.reservaDescricao,
                   valor: item.valor,
+                  dataViagem: item.dataViagem,
+                  reservaPartida: item.reservaPartida,
+                  reservaChegada: item.reservaChegada,
+                  reservaChegadaData: item.reservaChegadaData,
+                  reservaEndereco: item.reservaEndereco,
                 }}
-                fornecedores={fornecedores.map((f) => ({
-                  id: f.id,
-                  nome: f.nome,
-                  cnpj_cpf: f.cnpj_cpf,
-                  razao: f.nome_razao ?? null,
-                  bloqueado: f.bloqueado,
-                }))}
+                outrosSemReserva={
+                  viagem.itens.filter((o) => o.id !== item.id && !o.reservado && !o.faturaId && !o.quartoId).length
+                }
+                viagemAtendida={viagem.situacao === "atendida"}
+                fornecedores={opcoesFornecedor}
                 temVoucher={!!item.voucher}
                 tipo={item.tipo}
               />
