@@ -16,7 +16,12 @@ import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import type { BeneficiarioViagem, ModalPassagem, TipoItemViagem } from "@/lib/viagens-constantes"
-import { mensagemErro } from "@/lib/erro-amigavel"
+// Mensagem do erro para a tela. Provisório: a versão amigável (lib/erro-amigavel)
+// entra com a varredura de mensagens de erro, que troca esta linha pelo import.
+const mensagemErro = (erro: unknown): string =>
+  erro && typeof erro === "object" && "message" in erro
+    ? String((erro as { message: unknown }).message)
+    : "erro inesperado"
 import type { Apontamento } from "@/lib/auditoria-confirmacao"
 import type { Confirmacao } from "@/lib/db/ordens-verificacao"
 import { SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"

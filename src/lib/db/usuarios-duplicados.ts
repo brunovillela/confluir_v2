@@ -11,7 +11,12 @@ import {
   padraoDoNome,
   preferencia,
 } from "@/lib/usuarios-duplicados-regras"
-import { mensagemErro } from "@/lib/erro-amigavel"
+// Mensagem do erro para a tela. Provisório: a versão amigável (lib/erro-amigavel)
+// entra com a varredura de mensagens de erro, que troca esta linha pelo import.
+const mensagemErro = (erro: unknown): string =>
+  erro && typeof erro === "object" && "message" in erro
+    ? String((erro as { message: unknown }).message)
+    : "erro inesperado"
 
 export { escolherPrincipal }
 
