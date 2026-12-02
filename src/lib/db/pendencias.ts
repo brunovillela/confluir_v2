@@ -3,6 +3,7 @@ import "server-only"
 import { cache } from "react"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { DIAS_PARADA as DIAS_FICHA_PARADA } from "@/lib/ficha-filiacao"
+import { EM_ANDAMENTO_DESFILIACAO, EM_ANDAMENTO_FILIACAO } from "@/lib/filiacao"
 
 import type { SessaoPainel } from "@/lib/auth"
 import { alcadaDoUsuario } from "@/lib/db/compras"
@@ -453,6 +454,34 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
         head(q)
           .in("situacao", ["em_preenchimento", "aguardando_assinatura"])
           .lt("updated_at", new Date(Date.now() - DIAS_FICHA_PARADA * 86_400_000).toISOString()),
+    })
+    // Processo de filiação ou desfiliação parado numa etapa há mais de 30 dias
+    // (revisão da Filiação, item 31): a desfiliação "aguarda fonte" por dois
+    // meses enquanto o desconto segue, sem ninguém ser avisado. Conta pela data
+    // em que entrou na etapa; cadastro antigo SEM a data conta também — veio
+    // do sistema anterior já na etapa, então está nela há meses.
+    fontes.push({
+      chave: "filiacao_processos_parados",
+      titulo: "Processos de filiação parados",
+      descricao: "Filiações e desfiliações na mesma etapa do Acompanhamento há mais de 30 dias (ou sem data, do sistema anterior)",
+      href: "/painel/filiados/acompanhamento",
+      tabela: "filiacoes",
+      montar: (q) =>
+        head(q)
+          .in("filiacao_condicao", [...EM_ANDAMENTO_FILIACAO, ...EM_ANDAMENTO_DESFILIACAO])
+          .not("filiacao_excluida", "is", true)
+          .is("anonimizada_em", null)
+          .or(`condicao_desde.is.null,condicao_desde.lt.${new Date(Date.now() - 30 * 86_400_000).toISOString()}`),
+    })
+    // Pedidos do portal (desfiliação, mudança de emprego) esperando a equipe
+    // (revisão da Filiação, itens 32 e 34).
+    fontes.push({
+      chave: "filiacao_pedidos_portal",
+      titulo: "Pedidos do portal",
+      descricao: "Desfiliações e mudanças de emprego pedidas pelos filiados no portal",
+      href: "/painel/filiados/pedidos-portal",
+      tabela: "filiacao_solicitacoes_portal",
+      montar: (q) => head(q).eq("situacao", "pendente"),
     })
   }
 

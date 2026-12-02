@@ -8,6 +8,7 @@ import { lembretesDoPortal, type ResultadoLembretesDoPortal } from "@/lib/db/por
 import { lembrarAssinaturasRpa } from "@/lib/db/rpa-lembretes"
 import { lembrarPrazosDeTarefas } from "@/lib/db/tarefas-lembrete"
 import { lembrarOficiosParados } from "@/lib/db/oficios-lembrete"
+import { lembrarFichasParadas } from "@/lib/db/filiacao-fichas-lembrete"
 import { lembrarOrdensVencidasEmAutorizacao } from "@/lib/db/ordens-vencidas-lembrete"
 import { aplicarRegrasDeAtraso } from "@/lib/db/regras"
 import { gerarSugestoesDeAnomalia } from "@/lib/db/anomalias-sugestoes"
@@ -262,7 +263,25 @@ async function handler(req: Request): Promise<Response> {
     }
   }
 
-  return Response.json({ verificados: tenants.length, processados: resultados, portal, notas, rpa, cotacao, recebimentos, devolvidas, tarefas, anomalias, oficios, vencidas })
+  // Fichas de filiação paradas: a própria pessoa recebe o lembrete aos 3 e 7
+  // dias (revisão da Filiação, item 31; lib/db/filiacao-fichas-lembrete.ts).
+  const fichas: { tenant: string; lembretes: number; erros: string[] }[] = []
+  if (!etapa || etapa === "fichas") {
+    const svc = createServiceClient()
+    for (const t of tenants) {
+      try {
+        const contexto = await contextoDoTenant(t.id, svc)
+        fichas.push({ tenant: t.id, ...(await lembrarFichasParadas(svc, t.id, contexto)) })
+      } catch (e) {
+        fichas.push({ tenant: t.id, lembretes: 0, erros: [e instanceof Error ? e.message : String(e)] })
+      }
+    }
+    for (const r of fichas) {
+      if (r.erros.length) console.error(`[pendencias/tick] fichas de filiação paradas (${r.tenant}):`, r.erros.join(" · "))
+    }
+  }
+
+  return Response.json({ verificados: tenants.length, processados: resultados, portal, notas, rpa, cotacao, recebimentos, devolvidas, tarefas, anomalias, oficios, vencidas, fichas })
 }
 
 export const GET = handler

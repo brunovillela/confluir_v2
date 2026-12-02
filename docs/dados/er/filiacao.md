@@ -219,6 +219,11 @@ erDiagram
     uuid tl_desconto_id FK
     uuid cadastro_existente_id FK
   }
+  filiacao_solicitacoes_portal {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid filiacao_id FK
+  }
   filiacao_suspensoes {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -332,6 +337,11 @@ erDiagram
     uuid emp_proprietaria_id PK
     text cpf PK
   }
+  portal_codigos_email {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid filiacao_id FK
+  }
   portal_nao_filiado {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -439,6 +449,7 @@ erDiagram
   filiacao_solicitacoes }o--o| filiacoes : "cadastro_existente_id"
   filiacao_solicitacoes }o--o| filiacoes : "filiacao_id"
   filiacao_solicitacoes }o--o| usuarios : "avaliacao_avaliador_id"
+  filiacao_solicitacoes_portal }o--|| filiacoes : "filiacao_id"
   filiacao_suspensoes }o--o| usuarios : "concedida_por"
   filiacao_suspensoes }o--o| usuarios : "revogada_por"
   filiacao_tl_aceites }o--o| filiacoes : "filiacao_id"
@@ -473,6 +484,7 @@ erDiagram
   portal_atendimentos }o--o| demandas : "demanda_id"
   portal_atendimentos }o--o| filiacoes : "filiacao_id"
   portal_atendimentos_mensagens }o--|| portal_atendimentos : "atendimento_id"
+  portal_codigos_email }o--|| filiacoes : "filiacao_id"
   portal_partes }o--o| usuarios : "atualizada_por"
   telefones }o--o| filiacoes : "filiado_id"
   telefones }o--o| usuarios : "usuario_id"

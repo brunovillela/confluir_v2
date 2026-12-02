@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache"
 import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
 import { redirect } from "next/navigation"
 
-import { getSessaoPainel } from "@/lib/auth"
+import { MOTIVO_DESFILIACAO, TITULO_DESFILIACAO } from "@/app/portal/primeiro-acesso/regras"
+import { getSessaoPainel, requireSessaoPortal } from "@/lib/auth"
+import { motivoDesfiliacaoValido, rotuloMotivoDesfiliacao } from "@/lib/churn-constantes"
+import { pedidoPendente, registrarPedidoPortal } from "@/lib/db/filiacao-pedidos-portal"
+import { abrirAtendimento } from "@/lib/db/portal-atendimentos"
+import { bloqueioDaParte } from "@/lib/db/portal-partes"
 import { type EstadoForm } from "@/lib/contas"
 import {
   confirmouDesistencia,
@@ -57,4 +62,48 @@ export async function linkDesistenciaAction(): Promise<{ erro?: string; link?: s
     return { erro: "Sem permissão para gerar o link de desistência." }
   }
   return linkDesistencia(filiado.filiacaoId)
+}
+
+/**
+ * Pedido de desfiliação pelo portal (revisão da Filiação, item 32): abre o
+ * atendimento (onde a conversa segue, como antes) e grava o pedido
+ * estruturado, com o motivo em lista fechada, para a equipe iniciar a
+ * desfiliação pela ficha — o motivo vai para os vínculos, e o churn deixa de
+ * ficar sem motivo.
+ */
+export async function pedirDesfiliacaoAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const { filiado } = await requireSessaoPortal()
+  const motivo = String(fd.get("motivo_desfiliacao") ?? "")
+  if (!motivoDesfiliacaoValido(motivo) || motivo === "falecimento") {
+    return { erro: "Escolha o motivo da desfiliação.", campo: "motivo_desfiliacao" }
+  }
+  if (fd.get("confirmo") !== "on") return { erro: "Marque a confirmação para enviar o pedido.", campo: "confirmo" }
+  const detalhe = String(fd.get("detalhe") ?? "").trim().replace(/\s+/g, " ").slice(0, 500) || null
+  // Direito do associado: o primeiro acesso pendente não barra; o Atendimento suspenso, sim.
+  const recusa = await bloqueioDaParte("atendimento", undefined, { ignorarPrimeiroAcesso: true }).catch(() => null)
+  if (recusa) return { erro: recusa }
+  if (await pedidoPendente(filiado.filiacaoId, "desfiliacao")) {
+    return { erro: "Você já tem um pedido de desfiliação em andamento. Acompanhe pelo Atendimento." }
+  }
+  const at = await abrirAtendimento({
+    cpf: filiado.cpf,
+    filiacaoId: filiado.filiacaoId,
+    nome: filiado.nome_completo,
+    email: filiado.email,
+    assunto: "cadastro",
+    titulo: TITULO_DESFILIACAO,
+    texto: `Peço a minha desfiliação. Motivo: ${rotuloMotivoDesfiliacao(motivo)}.${detalhe ? ` ${detalhe}` : ""}`,
+    anexo: null,
+  })
+  if (at.erro || !at.id) return { erro: at.erro ?? "Não foi possível enviar o pedido. Tente de novo." }
+  const r = await registrarPedidoPortal({
+    filiacaoId: filiado.filiacaoId,
+    tipo: "desfiliacao",
+    dados: { motivo, detalhe },
+    atendimentoId: at.id,
+  })
+  if (r.erro) console.error("[portal/desfiliacao] pedido estruturado não gravado:", r.erro)
+  revalidatePath("/portal/atendimento")
+  revalidatePath("/portal/desfiliacao")
+  redirect(`/portal/atendimento/${at.id}?aberta=1&motivo=${MOTIVO_DESFILIACAO}`)
 }

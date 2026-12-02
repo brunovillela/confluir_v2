@@ -333,7 +333,8 @@ export function CadastroForm({
       // O travado conta com o valor gravado — é o que fica no cadastro.
       if (!v.email_pessoal.trim() && !v.email_corporativo.trim()) {
         e[emailsLivres[0]] = ERRO_SEM_EMAIL
-      } else if (!ep && !ec && campoTroca && mensagemTroca) {
+      } else if (!ep && !ec && campoTroca && mensagemTroca && !troca?.novo) {
+        // Só ficar sem e-mail de acesso barra; a troca segue com o código (item 34).
         e[campoTroca] = mensagemTroca
       }
     }
@@ -372,6 +373,10 @@ export function CadastroForm({
     return errosCliente[campo] ?? (campoServidor === campo ? estado.erro : undefined)
   }
   const erroGeral = estado.erro && !estado.campo ? estado.erro : null
+  // O servidor mandou o código ao e-mail novo (ou o código veio errado): o
+  // campo do código aparece no aviso da troca (item 34).
+  const pediuCodigo = estado.campo === "codigo_email"
+  const erroCodigo = pediuCodigo ? estado.erro : null
 
   function mudar(campo: CampoCadastro, valor: string) {
     setValores((v) => ({ ...v, [campo]: valor }))
@@ -624,6 +629,23 @@ export function CadastroForm({
             <Alert variant="warning" id="troca-acesso" className="sm:col-span-2">
               <AlertDescription className="grid gap-3">
                 <span className="break-words">{mensagemTroca}</span>
+                {pediuCodigo && (
+                  <span className="grid max-w-xs gap-1.5">
+                    <Label htmlFor="codigo_email">Código enviado ao novo e-mail</Label>
+                    <Input
+                      id="codigo_email"
+                      name="codigo_email"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      placeholder="000000"
+                      aria-invalid={Boolean(erroCodigo)}
+                    />
+                    {erroCodigo && (
+                      <span className={erroCodigo.startsWith("Para trocar") ? "text-sm" : "text-destructive text-sm"}>{erroCodigo}</span>
+                    )}
+                  </span>
+                )}
                 <span className="flex flex-wrap gap-2">
                   <Button type="button" variant="outline" onClick={manterEmailAtual}>
                     Manter o e-mail atual

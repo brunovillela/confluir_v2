@@ -97,6 +97,11 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Filiados", texto: "Controle de envio: no aviso de quem continua sendo descontado depois da exclusão, cada pessoa mostra quanto foi descontado depois e em quais meses, com o link Gerar reembolso, que abre o reembolso já preenchido." },
       { modulo: "Filiados", texto: "Todos os filiados: a coluna Lotação (também na exportação e na API) vem do vínculo atual, e não mais de um campo antigo que ficava vazio para os cadastros novos." },
       { modulo: "Filiados", texto: "Corrigir CPF, unir cadastros, mexer em vínculos ou na condição atualiza na hora as outras telas (duplicidades, pendentes, lista por fonte, relatórios), sem esperar até 10 minutos." },
+      { modulo: "Filiados", texto: "Pedidos do portal: a desfiliação pedida pelo filiado (com o motivo) e a mudança de emprego informada por ele chegam numa lista e no cartão da ficha. Iniciar a desfiliação muda a condição e leva o motivo para os vínculos; a mudança de emprego abre o vínculo novo já preenchido." },
+      { modulo: "Filiados", texto: "Pendências: processos de filiação e desfiliação parados há mais de 30 dias na mesma etapa do Acompanhamento (e os antigos sem data) e os pedidos do portal aparecem na caixa de entrada e no lembrete diário." },
+      { modulo: "Filiados", texto: "Ficha de filiação online: quem parou no meio recebe sozinho um lembrete por e-mail aos 3 e aos 7 dias, com o link para continuar ou assinar." },
+      { modulo: "Portal do associado", texto: "Minha filiação: o pedido de desfiliação tem formulário próprio, com o motivo, e mostra que foi recebido. O filiado é avisado quando a entidade informa a empresa." },
+      { modulo: "Portal do associado", texto: "Meu cadastro: o e-mail de acesso pode ser trocado pelo próprio filiado, confirmado por um código enviado ao e-mail novo. E o cartão Mudou de emprego ou de lotação? manda os dados novos para a entidade atualizar o vínculo." },
     ],
   },
   {

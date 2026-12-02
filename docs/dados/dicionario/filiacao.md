@@ -2,7 +2,7 @@
 
 # Filiação e portal do associado
 
-63 tabelas. Diagrama: [er/filiacao.md](../er/filiacao.md).
+65 tabelas. Diagrama: [er/filiacao.md](../er/filiacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -42,6 +42,7 @@
 | [filiacao_repasse_sem_valores](#filiacao_repasse_sem_valores) | identificação | Períodos em que uma fonte pagadora não tem valores a repassar ao sindicato (ex.: todos os trabalhadores se desfiliaram): o controle de envio… |
 | [filiacao_solicitacao_eventos](#filiacao_solicitacao_eventos) | **sensível: sindical**, identificação | Trilha de eventos de cada solicitação de filiação pela ficha pública (criada, código enviado, e-mail verificado, assinada, avaliada...), com… |
 | [filiacao_solicitacoes](#filiacao_solicitacoes) | **sensível: sindical**, identificação, trabalhista, **credencial (nunca exportar)** | Solicitações de filiação feitas pela ficha pública (/filiar) sem login: dados pessoais, vínculo, aceites LGPD e de desconto, verificação de … |
+| [filiacao_solicitacoes_portal](#filiacao_solicitacoes_portal) | **sensível: sindical** | Pedidos que o filiado faz pelo portal e a equipe trata: desfiliação (motivo) e mudança de emprego (empresa, matrícula, lotação, admissão). |
 | [filiacao_suspensoes](#filiacao_suspensoes) | **sensível: sindical**, financeiro, identificação | Dispensas concedidas a um filiado (por CPF) da regra de carência ou de inadimplência, total ou para um benefício, com vigência, motivo e rev… |
 | [filiacao_tl_aceites](#filiacao_tl_aceites) | **sensível: sindical**, identificação | Registro de cada aceite de termo (LGPD ou autorização de desconto) pelo filiado, com versão do termo, origem (portal, ficha pública, secreta… |
 | [filiacao_tl_desconto](#filiacao_tl_desconto) | — | Versões do termo de autorização de desconto da contribuição em folha, exibido na ficha de filiação pública. Origem Bubble. |
@@ -63,6 +64,7 @@
 | [portal_atendimentos_mensagens](#portal_atendimentos_mensagens) | identificação, **sensível: sindical** | Mensagens trocadas entre filiado e entidade em cada atendimento do portal, com anexo opcional. |
 | [portal_avisos](#portal_avisos) | identificação, **sensível: sindical** | Avisos (notificações) exibidos ao filiado no portal do associado, por CPF: evento, texto, link e data de leitura. |
 | [portal_avisos_preferencias](#portal_avisos_preferencias) | identificação | Preferências do filiado (por CPF) sobre quais avisos do portal também chegam por e-mail. |
+| [portal_codigos_email](#portal_codigos_email) | identificação | Códigos de confirmação da troca do e-mail de acesso no portal (o código vai ao e-mail novo; vale 15 minutos e 5 tentativas). |
 | [portal_nao_filiado](#portal_nao_filiado) | identificação | Cadastro mínimo de não filiados que entram no portal (ex.: para registrar oposição à contribuição). |
 | [portal_partes](#portal_partes) | — | Área do associado: estado (habilitada/suspensa/desabilitada), aviso, retorno previsto e opções de cada parte do portal, por entidade. Sem li… |
 | [portal_push_assinaturas](#portal_push_assinaturas) | identificação, **credencial (nunca exportar)** | Assinaturas Web Push do navegador/celular do filiado no portal, para envio de avisos. |
@@ -1101,6 +1103,31 @@ Checks: `filiacao_solicitacoes_caminho_check` `CHECK (((caminho IS NULL) OR (cam
 
 Índices: `filiacao_solicitacoes_pkey`, `idx_filiacao_solicitacoes_cpf`, `idx_filiacao_solicitacoes_emp`, `idx_filiacao_solicitacoes_nome_norm_trgm`, `idx_filiacao_solicitacoes_situacao`, `idx_filiacao_solicitacoes_token`
 
+## filiacao_solicitacoes_portal
+
+Pedidos que o filiado faz pelo portal e a equipe trata: desfiliação (motivo) e mudança de emprego (empresa, matrícula, lotação, admissão).
+
+- **LGPD:** **sensível: sindical** · titulares: filiados
+- **RLS:** ligado · policies: `tenant_isolation`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `filiacao_id` | uuid | não |  | → filiacoes (**cascade**) |  |  |
+| `tipo` | text | não |  |  | **sensível: sindical** | desfiliacao ou emprego. |
+| `dados` | jsonb | não | `'{}'::jsonb` |  |  | O que a pessoa informou: motivo e detalhe da desfiliação; ou empresa, matrícula, cargo, lotação, admissão e saída da anterior. [lgpd:sensivel_sindical\|trabalhista] |
+| `atendimento_id` | uuid | sim |  |  |  | O atendimento do portal aberto junto, onde a conversa segue. |
+| `situacao` | text | não | `'pendente'::text` |  |  | pendente, aplicado (a equipe fez a mudança) ou arquivado (não se aplica, ou a pessoa desistiu). |
+| `resolucao` | text | sim |  |  | **sensível: sindical** | O que a equipe fez ou por que arquivou. |
+| `resolvido_em` | timestamp with time zone | sim |  |  |  |  |
+| `resolvido_por` | uuid | sim |  |  | identificação | Quem tratou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `filiacao_solicitacoes_portal_situacao_check` `CHECK ((situacao = ANY (ARRAY['pendente'::text, 'aplicado'::text, 'arquivado'::text])))`; `filiacao_solicitacoes_portal_tipo_check` `CHECK ((tipo = ANY (ARRAY['desfiliacao'::text, 'emprego'::text])))`
+
+Índices: `filiacao_solicitacoes_portal_filiacao_idx`, `filiacao_solicitacoes_portal_pendentes_idx`, `filiacao_solicitacoes_portal_pkey`
+
 ## filiacao_suspensoes
 
 Dispensas concedidas a um filiado (por CPF) da regra de carência ou de inadimplência, total ou para um benefício, com vigência, motivo e revogação.
@@ -1732,6 +1759,27 @@ Preferências do filiado (por CPF) sobre quais avisos do portal também chegam p
 | `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
 
 Índices: `portal_avisos_preferencias_pkey`
+
+## portal_codigos_email
+
+Códigos de confirmação da troca do e-mail de acesso no portal (o código vai ao e-mail novo; vale 15 minutos e 5 tentativas).
+
+- **LGPD:** identificação · titulares: filiados
+- **RLS:** ligado · policies: `tenant_isolation`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `filiacao_id` | uuid | não |  | → filiacoes (**cascade**) |  |  |
+| `email` | text | não |  |  | identificação | O e-mail novo que a pessoa quer usar. |
+| `codigo_hash` | text | não |  |  | **credencial (nunca exportar)** | Hash do código enviado (o código em si não é guardado). |
+| `expira_em` | timestamp with time zone | não |  |  |  |  |
+| `tentativas` | integer | não | `0` |  |  | Tentativas erradas (5 esgotam o código). |
+| `usado_em` | timestamp with time zone | sim |  |  |  | Quando o código confirmou a troca. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Índices: `portal_codigos_email_filiacao_idx`, `portal_codigos_email_pkey`
 
 ## portal_nao_filiado
 

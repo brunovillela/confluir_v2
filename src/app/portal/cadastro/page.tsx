@@ -30,8 +30,12 @@ import { opcoesPadrao } from "@/lib/portal-partes-constantes"
 import { ContatosEmergencia } from "@/components/contatos-emergencia"
 import { listarContatosEmergencia } from "@/lib/db/filiacao-contatos-emergencia"
 
-import { excluirMeuContatoEmergencia, salvarMeuContatoEmergencia } from "./actions"
+import { pedidoPendente } from "@/lib/db/filiacao-pedidos-portal"
+import { opcoesFontesPublicas } from "@/lib/db/filiacao-publica"
+
+import { excluirMeuContatoEmergencia, informarMudancaEmpregoAction, salvarMeuContatoEmergencia } from "./actions"
 import { CadastroForm } from "./cadastro-form"
+import { MudancaEmpregoForm } from "./mudanca-emprego-form"
 import { GRUPOS_CADASTRO } from "./validacao"
 
 export const metadata: Metadata = { title: "Meu cadastro" }
@@ -104,6 +108,11 @@ export default async function CadastroPage({
     rotasDesabilitadas().catch(() => [] as string[]),
   ])
   const pausado = pausa !== null
+  // Mudança de emprego (item 34): as empresas da entidade e o pedido em análise.
+  const [empresasDaEntidade, mudancaPendente] = await Promise.all([
+    opcoesFontesPublicas().catch(() => []),
+    pedidoPendente(filiado.filiacaoId, "emprego").catch(() => null),
+  ])
   // Links para partes desabilitadas somem (o pedido à secretaria vira texto).
   const comAtendimento = !desligadas.includes("/portal/atendimento")
   const comContribuicao = !desligadas.includes("/portal/contribuicao")
@@ -151,6 +160,26 @@ export default async function CadastroPage({
         <AvisoDaUrl parametros={["salvo"]}>
           <Alert variant="success">
             <AlertDescription>Cadastro atualizado com sucesso.</AlertDescription>
+          </Alert>
+        </AvisoDaUrl>
+      )}
+      {salvo === "email" && (
+        <AvisoDaUrl parametros={["salvo"]}>
+          <Alert variant="success">
+            <AlertDescription>
+              E-mail de acesso trocado. Na próxima vez, entre pelo código enviado ao novo e-mail. O anterior ficou guardado
+              no seu cadastro.
+            </AlertDescription>
+          </Alert>
+        </AvisoDaUrl>
+      )}
+      {salvo === "emprego" && (
+        <AvisoDaUrl parametros={["salvo"]}>
+          <Alert variant="success">
+            <AlertDescription>
+              Recebemos a sua mudança de emprego. A entidade confere e atualiza o seu vínculo — o desconto passa a vir da
+              nova empresa depois que ela for informada.
+            </AlertDescription>
           </Alert>
         </AvisoDaUrl>
       )}
@@ -314,6 +343,26 @@ export default async function CadastroPage({
               </div>
             </CardContent>
           </Card>
+
+          {!pausado && (
+            <Card>
+              <CardHeader>
+                <CardTitle role="heading" aria-level={2}>Mudou de emprego ou de lotação?</CardTitle>
+                <CardDescription>
+                  Avise a entidade para o desconto da mensalidade continuar certo: ela confere e atualiza o seu vínculo.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {mudancaPendente ? (
+                  <p className="text-sm">
+                    Você informou uma mudança em {formatarData(mudancaPendente.criadoEm)}. A entidade está conferindo.
+                  </p>
+                ) : (
+                  <MudancaEmpregoForm action={informarMudancaEmpregoAction} empresas={empresasDaEntidade} preview={preview} />
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           <CadastroForm
             somenteLeitura={preview}

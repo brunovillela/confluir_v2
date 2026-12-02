@@ -81,29 +81,33 @@ export function VinculoForm({
   filiadoId,
   fontes,
   vinculo,
+  inicial,
 }: {
   filiadoId: string
   fontes: OpcaoFonte[]
   vinculo?: VinculoFormDados
+  /** Valores de partida de um vínculo NOVO (ex.: a mudança de emprego pedida pelo portal). */
+  inicial?: Partial<VinculoFormDados>
 }) {
   const [estado, formAction, pendente] = useActionState(
     vinculo ? atualizarVinculo : criarVinculo,
     {}
   )
+  const v: Partial<VinculoFormDados> | undefined = vinculo ?? inicial
   const envio2 = useEnvioFormulario(formAction, estado)
   const erro = estado.erro
 
   // A condição na fonte segue o TIPO da fonte enquanto o usuário não a
   // escolher: empresa → trabalhador da ativa; fundo de pensão → aposentado.
-  const [fonteId, setFonteId] = useState(vinculo?.fonte_pagadora_id ?? "")
-  const [condicao, setCondicao] = useState(vinculo?.condicao_na_fonte ?? "")
+  const [fonteId, setFonteId] = useState(v?.fonte_pagadora_id ?? "")
+  const [condicao, setCondicao] = useState(v?.condicao_na_fonte ?? "")
   const [condicaoEscolhida, setCondicaoEscolhida] = useState(
-    Boolean(vinculo?.condicao_na_fonte)
+    Boolean(v?.condicao_na_fonte)
   )
   // O motivo só vale para vínculo encerrado: sem data de desfiliação (nem a
   // de saída do sistema antigo), o campo fica desligado e não vai no envio.
-  const [dataDesfiliacao, setDataDesfiliacao] = useState(vinculo?.data_desfiliacao ?? "")
-  const encerrado = Boolean(dataDesfiliacao || vinculo?.filiacao_data_saida)
+  const [dataDesfiliacao, setDataDesfiliacao] = useState(v?.data_desfiliacao ?? "")
+  const encerrado = Boolean(dataDesfiliacao || v?.filiacao_data_saida)
   const fonteEhFundo = (id: string) =>
     fontes.find((f) => f.id === id)?.fundoPensao ?? false
   const condicaoEfetiva =
@@ -155,19 +159,19 @@ export function VinculoForm({
               <Input
                 id="matricula"
                 name="matricula"
-                defaultValue={vinculo?.matricula ?? ""}
+                defaultValue={v?.matricula ?? ""}
               />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="cargo">Cargo</Label>
-              <Input id="cargo" name="cargo" defaultValue={vinculo?.cargo ?? ""} />
+              <Input id="cargo" name="cargo" defaultValue={v?.cargo ?? ""} />
             </div>
             <div className="grid gap-1.5 lg:col-span-2">
               <Label htmlFor="lotacao">Lotação</Label>
               <Input
                 id="lotacao"
                 name="lotacao"
-                defaultValue={vinculo?.lotacao ?? ""}
+                defaultValue={v?.lotacao ?? ""}
               />
             </div>
             <div className="grid gap-1.5">
@@ -200,7 +204,7 @@ export function VinculoForm({
               <Label htmlFor="regime_trabalho">Regime de trabalho (turno)</Label>
               <Select
                 name="regime_trabalho"
-                defaultValue={vinculo?.regime_trabalho ?? undefined}
+                defaultValue={v?.regime_trabalho ?? undefined}
               >
                 <SelectTrigger id="regime_trabalho" className="w-full">
                   <SelectValue placeholder="Não informado" />
@@ -217,22 +221,22 @@ export function VinculoForm({
             <CampoData
               nome="data_entrada_admissao"
               rotulo="Admissão na fonte"
-              valor={vinculo?.data_entrada_admissao ?? null}
+              valor={v?.data_entrada_admissao ?? null}
             />
             <CampoData
               nome="data_saida_demissao"
               rotulo="Saída na fonte"
-              valor={vinculo?.data_saida_demissao ?? null}
+              valor={v?.data_saida_demissao ?? null}
             />
             <CampoData
               nome="data_filiacao"
               rotulo="Filiação"
-              valor={vinculo?.data_filiacao ?? null}
+              valor={v?.data_filiacao ?? null}
             />
             <CampoData
               nome="data_desfiliacao"
               rotulo="Desfiliação"
-              valor={vinculo?.data_desfiliacao ?? null}
+              valor={v?.data_desfiliacao ?? null}
               aoMudar={setDataDesfiliacao}
             />
             <div className="grid gap-1.5">
@@ -240,7 +244,7 @@ export function VinculoForm({
               <SelectNativo
                 id="desfiliacao_motivo"
                 name="desfiliacao_motivo"
-                defaultValue={vinculo?.desfiliacao_motivo ?? ""}
+                defaultValue={v?.desfiliacao_motivo ?? ""}
                 disabled={!encerrado}
               >
                 <option value="">Não informado</option>

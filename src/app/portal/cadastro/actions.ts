@@ -13,6 +13,12 @@ import {
   salvarContatoEmergencia,
 } from "@/lib/db/filiacao-contatos-emergencia"
 import { atualizarRegistrosDoCpf, cadastroDoFiliado } from "@/lib/db/filiado-portal"
+import { pedidoPendente, registrarPedidoPortal } from "@/lib/db/filiacao-pedidos-portal"
+import { opcoesFontesPublicas } from "@/lib/db/filiacao-publica"
+import { conferirCodigoTrocaEmail, enviarCodigoTrocaEmail } from "@/lib/db/portal-codigo-email"
+import { anotarNoProntuario } from "@/lib/db/prontuario"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { tenantAtual } from "@/lib/tenant"
 import { bloqueioDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
 import { getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
@@ -91,6 +97,7 @@ export async function atualizarMeuCadastro(
 
   const valor = (campo: string) => String(formData.get(campo) ?? "").trim()
   const dados: Record<string, unknown> = {}
+  let trocaConfirmada: { de: string; para: string } | null = null
   for (const campo of CAMPOS_TEXTO) {
     if (!editavel.has(campo)) continue
     const v = valor(campo)
@@ -139,7 +146,23 @@ export async function atualizarMeuCadastro(
       atualNoPessoal: !!acessoHoje && normalizarEmail(antes?.email_pessoal) === acessoHoje,
     })
     if (troca) {
-      return { erro: mensagemTrocaDeAcesso(troca), campo: editavel.has(troca.campo) ? troca.campo : emailsLivres[0] }
+      // Troca do e-mail de acesso (revisão da Filiação, item 34): só com o
+      // código enviado ao endereço NOVO — o errado nunca chega ao cadastro.
+      // Ficar sem e-mail de acesso continua recusado.
+      const campoTroca = editavel.has(troca.campo) ? troca.campo : emailsLivres[0]
+      if (!troca.novo) return { erro: mensagemTrocaDeAcesso(troca), campo: campoTroca }
+      const codigo = valor("codigo_email")
+      if (!codigo) {
+        const envio = await enviarCodigoTrocaEmail({ filiacaoId: filiado.filiacaoId, email: troca.novo, nome: filiado.nome_completo })
+        if (envio.erro) return { erro: envio.erro, campo: campoTroca }
+        return {
+          erro: `Para trocar o seu e-mail de acesso para ${troca.novo}, enviamos um código para ele. Digite o código abaixo e clique em Salvar de novo.`,
+          campo: "codigo_email",
+        }
+      }
+      const conferido = await conferirCodigoTrocaEmail({ filiacaoId: filiado.filiacaoId, email: troca.novo, codigo })
+      if (conferido.erro) return { erro: conferido.erro, campo: "codigo_email" }
+      trocaConfirmada = { de: troca.atual, para: troca.novo }
     }
   }
 
@@ -180,12 +203,28 @@ export async function atualizarMeuCadastro(
   const erro = await atualizarRegistrosDoCpf(filiado.cpf, dados)
   if (erro) return { erro }
 
+  if (trocaConfirmada) {
+    // O e-mail antigo fica em Outros contatos (o casamento por e-mail ainda o
+    // usa) e a troca vai para o prontuário — a equipe vê quando e para qual.
+    const admin = await createAdminClient()
+    await admin
+      .from("emails")
+      .insert({ email: trocaConfirmada.de.toLowerCase(), filiado_id: filiado.filiacaoId, emp_proprietaria_id: await tenantAtual() })
+      .then(() => null, () => null)
+    await anotarNoProntuario({
+      filiacaoId: filiado.filiacaoId,
+      tipo: "Atualização cadastral",
+      descricao: `E-mail de acesso trocado pelo próprio filiado no portal, confirmado por código: ${trocaConfirmada.de} → ${trocaConfirmada.para}. O anterior ficou em Outros contatos.`,
+      usuarioId: null,
+    }).catch(() => null)
+  }
+
   revalidatePath("/portal/cadastro")
   revalidarPrimeiroAcesso()
   // Do primeiro acesso, volta para lá (que segue ao próximo passo ou ao destino).
   const voltar = voltarDoFormulario(formData.get("voltar"))
   if (voltar) redirect(voltar, RedirectType.replace)
-  redirect("/portal/cadastro?salvo=1")
+  redirect(trocaConfirmada ? "/portal/cadastro?salvo=email" : "/portal/cadastro?salvo=1")
 }
 
 // ── Contatos de emergência (o próprio filiado) ──────────────────────────────
@@ -237,4 +276,56 @@ export async function excluirMeuContatoEmergencia(
   // Excluir o último contato pode reabrir o primeiro acesso (contato obrigatório).
   revalidarPrimeiroAcesso()
   return { ok: "Contato excluído." }
+}
+
+// ── Mudança de emprego (revisão da Filiação, item 34) ───────────────────────
+
+const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * "Mudei de emprego ou de lotação": vira um pedido para a equipe (Filiados ›
+ * Pedidos do portal e a ficha), que confere e abre o vínculo novo com os dados
+ * informados. Nada muda no cadastro sozinho — o vínculo decide o desconto.
+ */
+export async function informarMudancaEmpregoAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  if ((await getVisualizacaoPortal())?.preview) return { erro: ERRO_VISUALIZACAO }
+  const bloqueio = await bloqueioDaParte("cadastro")
+  if (bloqueio) return { erro: bloqueio }
+  const { filiado } = await requireSessaoPortal()
+  const so = (campo: string, max: number) => {
+    const v = String(fd.get(campo) ?? "").trim().replace(/\s+/g, " ")
+    return v ? v.slice(0, max) : null
+  }
+  const escolhida = String(fd.get("empresa_id") ?? "")
+  const empresas = await opcoesFontesPublicas().catch(() => [])
+  const empresa = empresas.find((e) => e.id === escolhida) ?? null
+  const empresaNome = escolhida === "outra" ? so("empresa_nome", 160) : null
+  if (!empresa && !empresaNome) return { erro: "Escolha a empresa (ou escreva o nome, se não estiver na lista).", campo: "empresa_id" }
+  const data = (campo: string) => {
+    const v = String(fd.get(campo) ?? "")
+    return DATA_ISO.test(v) && v <= new Date().toISOString().slice(0, 10) ? v : null
+  }
+  if (String(fd.get("admissao") ?? "") && !data("admissao")) return { erro: "Confira a data de admissão: ela não pode ser no futuro.", campo: "admissao" }
+  if (String(fd.get("saida_anterior") ?? "") && !data("saida_anterior")) return { erro: "Confira a data de saída: ela não pode ser no futuro.", campo: "saida_anterior" }
+  if (await pedidoPendente(filiado.filiacaoId, "emprego")) {
+    return { erro: "Você já informou uma mudança de emprego que a entidade ainda está conferindo." }
+  }
+  const r = await registrarPedidoPortal({
+    filiacaoId: filiado.filiacaoId,
+    tipo: "emprego",
+    dados: {
+      empresaId: empresa?.id ?? null,
+      empresaNome: empresa ? null : empresaNome,
+      matricula: so("matricula", 40),
+      cargo: so("cargo", 120),
+      lotacao: so("lotacao", 120),
+      admissao: data("admissao"),
+      saidaAnterior: data("saida_anterior"),
+      observacao: so("observacao", 500),
+    },
+    nomeEmpresa: empresa?.nome ?? null,
+  })
+  if (r.erro) return { erro: r.erro }
+  revalidatePath("/portal/cadastro")
+  redirect("/portal/cadastro?salvo=emprego")
 }

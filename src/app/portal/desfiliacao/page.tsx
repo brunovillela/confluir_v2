@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CalendarClock, Info, Link2, MessageSquarePlus } from "lucide-react"
+import { CalendarClock, Info, Link2 } from "lucide-react"
 
-import { MOTIVO_DESFILIACAO } from "@/app/portal/primeiro-acesso/regras"
 import { CopiarLinkBotao } from "@/components/copiar-link"
 import { CabecalhoPagina } from "@/components/portal/cabecalho-pagina"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -27,21 +26,13 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
-import { desistirFiliacaoColetiva, linkDesistenciaAction } from "./actions"
+import { pedidoPendente } from "@/lib/db/filiacao-pedidos-portal"
+
+import { desistirFiliacaoColetiva, linkDesistenciaAction, pedirDesfiliacaoAction } from "./actions"
 import { DesistirForm } from "./desistir-form"
+import { PedidoDesfiliacaoForm } from "./pedido-form"
 
 export const metadata: Metadata = { title: "Minha filiação" }
-
-/**
- * Pedido de desfiliação pelo Atendimento, com assunto e resumo já preenchidos
- * (A26). A marca `motivo` deixa o pedido passar pelo primeiro acesso
- * pendente — é direito do associado (ver MOTIVO_DESFILIACAO).
- */
-const ATENDIMENTO_DESFILIACAO = `/portal/atendimento?${new URLSearchParams({
-  assunto: "cadastro",
-  titulo: "Desfiliação",
-  motivo: MOTIVO_DESFILIACAO,
-})}`
 
 /** Sem o botão do Atendimento e sem texto próprio da entidade. */
 const ORIENTACAO_SEM_ATENDIMENTO =
@@ -102,6 +93,8 @@ export default async function DesfiliacaoPortalPage() {
   const emColetiva = condicao === CONDICAO_COLETIVA
   const dentroDoPrazo = emColetiva && (!prazo || prazo >= hoje)
   const emDesfiliacao = (EM_ANDAMENTO_DESFILIACAO as string[]).includes(condicao ?? "")
+  // Pedido já enviado e ainda não tratado pela equipe (item 32).
+  const pedidoAberto = await pedidoPendente(filiado.filiacaoId, "desfiliacao").catch(() => null)
 
   // Na visualização, quem cuida da filiação copia daqui o link sem login
   // para mandar ao trabalhador (o lote coletivo não envia e-mail).
@@ -158,6 +151,26 @@ export default async function DesfiliacaoPortalPage() {
             </Alert>
             <DesistirForm action={desistirFiliacaoColetiva} preview={preview} />
           </CardContent>
+        </Card>
+      ) : pedidoAberto && !emDesfiliacao ? (
+        <Card>
+          <CardHeader>
+            <CardTitle role="heading" aria-level={2}>
+              Recebemos o seu pedido de desfiliação
+            </CardTitle>
+            <CardDescription>
+              Enviado em {formatarData(pedidoAberto.criadoEm)}. A entidade vai iniciar a desfiliação e comunicar a sua
+              empresa para encerrar o desconto. Você recebe um aviso quando a empresa for informada e outro quando a
+              desfiliação for concluída.
+            </CardDescription>
+          </CardHeader>
+          {pedidoAberto.atendimentoId && !foraDoAr && (
+            <CardContent>
+              <Button asChild variant="outline">
+                <Link href={`/portal/atendimento/${pedidoAberto.atendimentoId}`}>Acompanhar pelo Atendimento</Link>
+              </Button>
+            </CardContent>
+          )}
         </Card>
       ) : emDesfiliacao ? (
         <Card>
@@ -226,15 +239,8 @@ export default async function DesfiliacaoPortalPage() {
                 .
               </p>
             )}
+            {pedidoOnline && <PedidoDesfiliacaoForm action={pedirDesfiliacaoAction} preview={preview} />}
             <div className="flex flex-wrap gap-2">
-              {pedidoOnline && (
-                <Button asChild>
-                  <Link href={ATENDIMENTO_DESFILIACAO}>
-                    <MessageSquarePlus />
-                    Abrir solicitação de desfiliação
-                  </Link>
-                </Button>
-              )}
               {!foraDoAr && (
                 <Button asChild variant="ghost">
                   <Link href="/portal/inicio">Voltar ao início</Link>

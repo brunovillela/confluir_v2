@@ -50,6 +50,8 @@ import {
 import { listarContatosEmergencia } from "@/lib/db/filiacao-contatos-emergencia"
 import { listarDadosBancariosFiliado } from "@/lib/db/filiacao-dados-bancarios"
 import { buscarPerfilFiliado } from "@/lib/db/filiados"
+import { pedidosDoFiliado } from "@/lib/db/filiacao-pedidos-portal"
+import { nomesDeEmpresas as nomesDasEmpresasDosPedidos } from "@/lib/db/fontes"
 import { matriculasAnterioresDoFiliado } from "@/lib/db/filiacao-matricula"
 import { listarProntuario } from "@/lib/db/prontuario"
 import {
@@ -63,6 +65,7 @@ import { ROTULO_ORIGEM_DESCADASTRO, type OrigemDescadastro } from "@/lib/db/comu
 
 import { alterarComunicadosFichaAction } from "./comunicados-actions"
 import { SemVinculoAberto } from "./sem-vinculo"
+import { PedidosPortal } from "./pedidos-portal"
 import { DadosBancariosFiliado } from "./dados-bancarios"
 import { ContasOutrosCadastros } from "@/components/contas-outros-cadastros"
 import { PedirDadosBancarios } from "@/components/pedir-dados-bancarios"
@@ -148,7 +151,7 @@ export default async function FiliadoPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ salvo?: string; etapa?: string; mesclado?: string; vinculos?: string; naoUnidos?: string; pendentes?: string; visualizar?: string; semVinculo?: string; ultimoVinculo?: string }>
+  searchParams: Promise<{ salvo?: string; etapa?: string; mesclado?: string; vinculos?: string; naoUnidos?: string; pendentes?: string; visualizar?: string; semVinculo?: string; ultimoVinculo?: string; pedidoPortal?: string }>
 }) {
   const sessao = await requirePermissao("filiacao_filiados", [
     "filiacao_gestao",
@@ -160,7 +163,7 @@ export default async function FiliadoPage({
   const podeLgpd = podeAcessar(sessao.permissoes, "filiacao_lgpd", ["configuracoes"])
 
   const { id } = await params
-  const { salvo, etapa, mesclado, vinculos: vinculosUnificados, naoUnidos, pendentes, visualizar, semVinculo, ultimoVinculo } = await searchParams
+  const { salvo, etapa, mesclado, vinculos: vinculosUnificados, naoUnidos, pendentes, visualizar, semVinculo, ultimoVinculo, pedidoPortal } = await searchParams
   const [perfil, prontuario, matriculasAnteriores] = await Promise.all([
     buscarPerfilFiliado(id),
     listarProntuario(id, 5),
@@ -187,6 +190,12 @@ export default async function FiliadoPage({
     reembolsosFiliacao,
     contatos,
   } = perfil
+
+  // Pedidos do portal (desfiliação, mudança de emprego) de todos os cadastros da pessoa.
+  const pedidosPortal = await pedidosDoFiliado([String(f.id), ...outrosRegistros.map((o) => String(o.id))]).catch(() => [])
+  const empresasDosPedidos = await nomesDasEmpresasDosPedidos(
+    pedidosPortal.map((p) => String((p.dados as { empresaId?: string | null }).empresaId ?? "")).filter(Boolean)
+  ).catch(() => new Map<string, string>())
 
   const idTermo = (v: unknown) => (typeof v === "string" && v ? v : null)
   const aceites = await obterTermosAceitos(
@@ -321,6 +330,23 @@ export default async function FiliadoPage({
             </AlertDescription>
           </Alert>
         )}
+        {pedidoPortal && (
+          <Alert
+            variant={pedidoPortal.startsWith("erro:") ? "destructive" : undefined}
+            className={pedidoPortal.startsWith("erro:") ? "mb-4" : "mb-4 border-success/40 text-success-fg"}
+          >
+            <AlertDescription>
+              {pedidoPortal.startsWith("erro:")
+                ? decodeURIComponent(pedidoPortal.slice(5))
+                : pedidoPortal === "desfiliacao"
+                  ? "Desfiliação iniciada: informe a empresa e avance a etapa no Acompanhamento. O motivo do pedido foi para os vínculos abertos."
+                  : pedidoPortal === "aplicado"
+                    ? "Pedido marcado como tratado. Ficou no prontuário."
+                    : "Pedido arquivado. Ficou no prontuário."}
+            </AlertDescription>
+          </Alert>
+        )}
+        <PedidosPortal pedidos={pedidosPortal} nomesEmpresas={empresasDosPedidos} podeEditar={podeEditar} />
         {semVinculoAberto && (
           <SemVinculoAberto
             filiadoId={String(f.id)}

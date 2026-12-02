@@ -52,10 +52,12 @@ export const PROCESSOS_EMAIL: ProcessoEmail[] = [
   { chave: "acesso.redefinicao_senha", titulo: "Link para redefinir a senha", modulo: "acesso", essencial: true },
   { chave: "acesso.convite_primeiro_acesso", titulo: "Convite de primeiro acesso (área do associado)", modulo: "acesso", essencial: true },
   { chave: "acesso.reenvio", titulo: "Reenvio do e-mail de acesso", modulo: "acesso", essencial: true },
+  { chave: "acesso.troca_email", titulo: "Código para confirmar o novo e-mail de acesso (portal)", modulo: "acesso", essencial: true },
   { chave: "acesso.convite_painel", titulo: "Convite de acesso ao painel", modulo: "acesso", essencial: true },
   // Filiados
   { chave: "filiados.meus_dados_codigo", titulo: "Código para atualizar os dados (Meus dados)", modulo: "filiados", essencial: true },
   { chave: "filiados.ficha_online_link", titulo: "Link para continuar a ficha de filiação", modulo: "filiados", essencial: true },
+  { chave: "filiados.ficha_online_lembrete", titulo: "Lembrete da ficha de filiação parada (3 e 7 dias)", modulo: "filiados", essencial: true },
   { chave: "filiados.solicitacao_resposta", titulo: "Resposta ao pedido de filiação", modulo: "filiados" },
   // Prazo legal de desistência: nunca barrado (revisão da Filiação, item 28).
   { chave: "filiados.coletiva_desistencia", titulo: "Filiação coletiva: link e prazo de desistência", modulo: "filiados", essencial: true },

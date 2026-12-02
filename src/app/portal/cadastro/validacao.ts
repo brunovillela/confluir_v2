@@ -176,12 +176,16 @@ export function trocaDoEmailDeAcesso(p: {
   }
 }
 
-/** Mensagem da troca recusada — a mesma no formulário e na action. */
+/**
+ * Mensagem da troca do e-mail de acesso — a mesma no formulário e na action.
+ * Com um e-mail novo, a troca vale depois do código enviado a ele (revisão da
+ * Filiação, item 34); ficar sem e-mail de acesso continua recusado.
+ */
 export function mensagemTrocaDeAcesso(troca: TrocaDeAcesso): string {
-  const destino = troca.novo
-    ? `passaria de ${troca.atual} para ${troca.novo}`
-    : `deixaria de ser ${troca.atual}`
-  return `Assim o seu e-mail de acesso ${destino}. A troca do e-mail de acesso ainda não pode ser confirmada por aqui — peça à secretaria pelo Atendimento.`
+  if (!troca.novo) {
+    return `Assim o seu e-mail de acesso deixaria de ser ${troca.atual} e você ficaria sem e-mail para entrar. Mantenha um e-mail de acesso.`
+  }
+  return `O seu e-mail de acesso vai passar de ${troca.atual} para ${troca.novo}. Ao salvar, enviamos um código para ${troca.novo}: digite-o aqui para confirmar a troca.`
 }
 
 export const ERRO_SEM_EMAIL =

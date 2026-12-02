@@ -22,7 +22,10 @@ import { origemAtual } from "@/lib/tenant-url"
  * trilha viram aviso:
  *
  * - de uma etapa da filiação (individual ou coletiva) para Ativo → boas-vindas;
- * - de uma etapa da desfiliação para Inativo → desfiliação concluída.
+ * - de uma etapa da desfiliação para Inativo → desfiliação concluída;
+ * - de "Desfiliação não informada à fonte" para "Desfiliação aguarda fonte" →
+ *   a empresa foi informada (revisão da Filiação, item 32): o desconto do mês
+ *   ainda pode aparecer, e a pessoa precisa saber por quê.
  *
  * Inativar quem estava Ativo e parou de pagar NÃO é desfiliação pedida pela
  * pessoa: não avisa. Também não avisa quem tem outro cadastro Ativo do mesmo
@@ -70,15 +73,20 @@ function dataBR(valor: string | null): string {
 export async function avisarMudancasDeCondicao(
   mudancas: MudancaDeCondicao[],
   amb: Ambiente = {}
-): Promise<{ boasVindas: number; desfiliacoes: number }> {
-  const resultado = { boasVindas: 0, desfiliacoes: 0 }
+): Promise<{ boasVindas: number; desfiliacoes: number; informados: number }> {
+  const resultado = { boasVindas: 0, desfiliacoes: 0, informados: 0 }
   const ativados = new Set(
     mudancas.filter((m) => m.nova === "Ativo" && RUMO_A_ATIVO.has(m.anterior ?? "")).map((m) => m.id)
   )
   const desfiliados = new Set(
     mudancas.filter((m) => m.nova === "Inativo" && RUMO_A_INATIVO.has(m.anterior ?? "")).map((m) => m.id)
   )
-  if (ativados.size === 0 && desfiliados.size === 0) return resultado
+  const informados = new Set(
+    mudancas
+      .filter((m) => m.nova === "Desfiliação aguarda fonte" && m.anterior === "Desfiliação não informada à fonte")
+      .map((m) => m.id)
+  )
+  if (ativados.size === 0 && desfiliados.size === 0 && informados.size === 0) return resultado
 
   const client = amb.client ?? (await createAdminClient())
   const tenantId = amb.tenantId ?? (await tenantAtual())
@@ -94,13 +102,14 @@ export async function avisarMudancasDeCondicao(
     filiacao_condicao: string | null
     ativo_em: string | null
     inativo_em: string | null
+    desfiliacao_informada_fonte_em: string | null
   }
-  const ids = [...ativados, ...desfiliados]
+  const ids = [...ativados, ...desfiliados, ...informados]
   const linhas: Linha[] = []
   for (let i = 0; i < ids.length; i += 100) {
     const { data } = await client
       .from("filiacoes")
-      .select("id, cpf, nome_completo, email_pessoal, email_corporativo, filiacao_condicao, ativo_em, inativo_em")
+      .select("id, cpf, nome_completo, email_pessoal, email_corporativo, filiacao_condicao, ativo_em, inativo_em, desfiliacao_informada_fonte_em")
       .eq("emp_proprietaria_id", tenantId)
       .in("id", ids.slice(i, i + 100))
       .not("filiacao_excluida", "is", true)
@@ -174,6 +183,29 @@ export async function avisarMudancasDeCondicao(
             paragrafo(`No portal do associado você ${noPortal}.`) +
             (origem ? botaoEmail(`${origem}/portal/inicio`, "Entrar no portal") : "") +
             textoSuave(PREFERENCIAS),
+        },
+      })
+    } else if (informados.has(l.id) && l.filiacao_condicao === "Desfiliação aguarda fonte") {
+      vistos.add(cpf)
+      const em = dataBR(l.desfiliacao_informada_fonte_em)
+      avisos.push({
+        tipo: "informados",
+        aviso: {
+          cpf,
+          nome,
+          email,
+          evento: "filiacao",
+          umaVez: true,
+          link: "/portal/acompanhamento",
+          assunto: "Sua empresa foi informada da desfiliação",
+          texto: `Em ${em}, a entidade informou a sua empresa da sua desfiliação. O desconto do mês em curso ainda pode aparecer no contracheque — ele para quando a empresa processa o aviso. Você recebe outro aviso quando a desfiliação for concluída.`,
+          html:
+            tituloEmail("Sua empresa foi informada") +
+            paragrafo(`Em <strong>${em}</strong>, {ENTIDADE} informou a sua empresa da sua desfiliação.`) +
+            paragrafo(
+              "O desconto do mês em curso ainda pode aparecer no contracheque: ele para quando a empresa processa o aviso. Você recebe outro aviso quando a desfiliação for concluída."
+            ) +
+            (origem ? botaoEmail(`${origem}/portal/acompanhamento`, "Acompanhar a desfiliação") : ""),
         },
       })
     } else if (desfiliados.has(l.id) && l.filiacao_condicao === "Inativo") {

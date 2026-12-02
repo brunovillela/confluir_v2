@@ -15,12 +15,24 @@ export const metadata: Metadata = { title: "Novo vínculo — Confluir" }
 
 export default async function NovoVinculoPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  /** Mudança de emprego pedida pelo portal (pedidos do portal, revisão da Filiação, item 34). */
+  searchParams: Promise<{ fonte?: string; matricula?: string; cargo?: string; lotacao?: string; admissao?: string }>
 }) {
   await requirePermissao("filiacao_gestao")
 
   const { id } = await params
+  const sp = await searchParams
+  const so = (v: string | undefined, max = 120) => (v && v.trim() ? v.trim().slice(0, max) : null)
+  const inicial = {
+    fonte_pagadora_id: so(sp.fonte, 40),
+    matricula: so(sp.matricula, 40),
+    cargo: so(sp.cargo),
+    lotacao: so(sp.lotacao),
+    data_entrada_admissao: /^\d{4}-\d{2}-\d{2}$/.test(sp.admissao ?? "") ? sp.admissao! : null,
+  }
   const admin = await createAdminClient()
   const [{ data: filiado }, fontes] = await Promise.all([
     admin
@@ -51,6 +63,7 @@ export default async function NovoVinculoPage({
       </div>
       <VinculoForm
         filiadoId={id}
+        inicial={inicial}
         fontes={fontes.map((f) => ({
           id: f.id,
           nome: f.nome_fantasia ?? f.nome_razao ?? "(sem nome)",
