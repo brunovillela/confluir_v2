@@ -38,6 +38,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - A busca de abastecimentos acha pela placa; a recepção informa o motivo ao cancelar; e "Solicitar veículo" e "Programar preventiva" levam a telas que a pessoa pode abrir.
 
+### Viagens
+
+- Atendimento: quando nenhum e-mail sai ao concluir, a mensagem diz os motivos possíveis (sem e-mail cadastrado, e-mail de viagens não ligado ou falha no envio), em vez de culpar o cadastro.
+
 ### Hospedagem
 
 - Fatura com a ordem cancelada libera as reservas para uma fatura nova. Depois disso, a ordem antiga não pode ser reaberta.

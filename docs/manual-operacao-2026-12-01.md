@@ -114,7 +114,7 @@ Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
   - O filtro "Finalizados" existe sem jeito de finalizar.
   - O custeio promete o boleto da parcela e não tem o campo.
 - Viagens:
-  - "Nenhum e-mail saiu" culpa o cadastro quando o motivo pode ser a preferência desligada: `viagens/actions.ts:116`.
+  - (corrigido em 02/12) "Nenhum e-mail saiu" culpava o cadastro quando o motivo podia ser a preferência desligada: `viagens/actions.ts:116`.
   - A fatura não se desfaz depois de a ordem ser cancelada.
 - Jurídico:
   - O registro é gravado antes do arquivo; se o envio falha, um novo envio duplica: `homologacoes/actions.ts:97-104`.
@@ -194,7 +194,7 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - C — "Finalizar ajuda" reaproveitando a finalização do contrato (recomendado).
 - **Corrigido em 02/12** — Reembolso jurídico com a ordem cancelada: aparece como "Ordem cancelada", sai do total aprovado e pode ser aprovado de novo, com ordem nova. A ordem antiga não reabre.
 - B — Listas do Jurídico com mais de 1.000 registros: busca e paginação no banco (view ou RPC).
-- Pendente — Viagens, "Nenhum e-mail saiu": o arquivo estava em edição noutra sessão. Texto sugerido: "…ou desligou esse aviso nas preferências".
+- **Corrigido em 02/12** — Viagens, "Nenhum e-mail saiu": a mensagem cita o cadastro, o aviso não ligado e a falha no envio.
 
 **Pessoal, institucional e comunicação**
 - C — Registro de ponto novo nascer desmarcado em "Liberado para o funcionário" (recomendado).

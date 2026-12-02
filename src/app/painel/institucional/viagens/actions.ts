@@ -131,7 +131,7 @@ export async function concluirAtendimentoAction(
   return {
     ok: avisados
       ? `Viagem atendida — ${avisados} e-mail${avisados === 1 ? "" : "s"} de aviso enviado${avisados === 1 ? "" : "s"}.`
-      : "Viagem atendida. Nenhum e-mail saiu — quem viaja não tem e-mail cadastrado.",
+      : "Viagem atendida. Nenhum e-mail saiu: quem viaja pode não ter e-mail cadastrado, não ter ligado o e-mail de viagens em Meu perfil → Avisos, ou o envio falhou. Se precisar, mande o bilhete por fora.",
   }
 }
 

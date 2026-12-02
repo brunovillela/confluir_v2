@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [
+      { modulo: "Viagens", texto: "Atendimento: quando nenhum e-mail sai ao concluir, a mensagem diz os motivos possíveis (sem e-mail cadastrado, e-mail de viagens não ligado ou falha no envio), em vez de culpar o cadastro." },
       { modulo: "Jurídico", texto: "Reembolsos: quando a ordem de pagamento é cancelada, a despesa aparece como Ordem cancelada e pode ser aprovada de novo, com uma ordem nova. A ordem antiga não pode mais ser reaberta, para não pagar duas vezes." },
       { modulo: "Financeiro", texto: "Caixa: na prestação de contas, o dinheiro em mãos é obrigatório. Se ele não bate com o saldo, o responsável explica ao enviar e o Financeiro explica ao aprovar; quanto falta ou sobra fica escrito no acerto e no histórico de prestações." },
       { modulo: "Representação Sindical", texto: "Apuração: Encerrar só segue com todas as urnas físicas concluídas, e a tela lista as que faltam, com a situação e o apurador. Urna que não foi usada sai da conta ao desligar Urna ativa. Concluir a urna pede a contagem salva e os envelopes em separado decididos, e a urna digital não tem mais contagem à mão (o sistema já soma os votos dela)." },
