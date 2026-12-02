@@ -4,6 +4,7 @@ import { cache } from "react"
 
 import { esquemaAusente } from "@/lib/db/comum"
 import { MODELO_IA_PADRAO, precoDeReferencia } from "@/lib/ia-precos-referencia"
+import { processoIA } from "@/lib/ia-processos"
 import { cifrarSegredo, decifrarSegredo, decifrarSegredoDetalhado, segredosConfigurados } from "@/lib/segredos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -160,6 +161,15 @@ export async function obterConfigIA(): Promise<ConfigIAPublica> {
   const emp = await tenantAtual()
   const { disponivel, linha } = await linhaDaEntidade(emp)
   return publica(disponivel, linha, emp)
+}
+
+/** A IA está ligada na entidade e no módulo deste processo (lib/ia-processos.ts)? */
+export async function iaLigada(processo: string): Promise<boolean> {
+  const emp = await tenantAtual()
+  const { linha } = await linhaDaEntidade(emp)
+  if (linha?.ia_ativa === false) return false
+  const desligados = Array.isArray(linha?.modulos_desligados) ? (linha.modulos_desligados as string[]) : []
+  return !desligados.includes(processoIA(processo).modulo)
 }
 
 /** Para lib/ia.ts: a configuração e a chave própria decifrada (ou null). */

@@ -114,13 +114,13 @@ export function BarraSelecao({ debitos, hoje }: { debitos: { id: string; nome: s
   const total = Math.round([...s.marcadas.values()].reduce((a, v) => a + v, 0) * 100) / 100
   if (ids.length === 0) {
     return mensagem.ok || mensagem.erro ? (
-      <div className="bg-card sticky bottom-3 z-20 flex items-center gap-2 rounded-xl border p-3 text-sm shadow-lg">
+      <div data-barra-rodape className="bg-card sticky bottom-3 z-20 flex items-center gap-2 rounded-xl border p-3 text-sm shadow-lg">
         <span className={mensagem.erro ? "text-destructive" : "text-success-fg"}>{mensagem.erro ?? mensagem.ok}</span>
       </div>
     ) : null
   }
   return (
-    <div className="bg-card sticky bottom-3 z-20 grid gap-3 rounded-xl border p-3 shadow-lg">
+    <div data-barra-rodape={pagando ? "alta" : "media"} className="bg-card sticky bottom-3 z-20 grid gap-3 rounded-xl border p-3 shadow-lg">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium">
           {ids.length} marcada{ids.length > 1 ? "s" : ""} · {formatarMoeda(total)}

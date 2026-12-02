@@ -515,7 +515,7 @@ export function ConfiguracaoForm({
       </button>
 
       {podeEditar && (
-        <div className="bg-background sticky bottom-0 z-10 -mx-1 grid gap-3 rounded-t-lg border-t px-1 py-3 shadow-[0_-6px_12px_-8px_rgba(0,0,0,0.25)]">
+        <div data-barra-rodape className="bg-background sticky bottom-0 z-10 -mx-1 grid gap-3 rounded-t-lg border-t px-1 py-3 shadow-[0_-6px_12px_-8px_rgba(0,0,0,0.25)]">
           <Retorno estado={estado} />
           {travado && (
             <div className="grid gap-1.5">

@@ -8,6 +8,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Geral
 
+- Pergunte à IA em qualquer tela: um ícone discreto no canto inferior direito abre um painel estreito para tirar dúvidas do sistema, com link para o artigo do manual. A resposta chega mesmo se você mudar de tela. Dá para ocultar o ícone; ele volta pelo menu ?.
 - Mais mensagens de erro em linguagem comum: avisos, congressos, patrimônio, perfis de acesso, ponto, plano de saúde, remessas e contas de saúde não mostram mais o texto técnico do banco.
 
 ### Meu perfil

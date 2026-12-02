@@ -186,7 +186,7 @@ export function Previa({ loteId, pessoas }: { loteId: string; pessoas: PessoaPre
         </div>
       )}
 
-      <div className="bg-background sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t py-3">
+      <div data-barra-rodape className="bg-background sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t py-3">
         <span className="text-muted-foreground text-sm">
           {marcados.size} campo(s) marcado(s) em {pessoasMarcadas} cadastro(s)
         </span>

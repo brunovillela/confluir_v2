@@ -153,7 +153,7 @@ export function ListaPresencas({
         })}
       </div>
 
-      <div className="bg-background sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t py-3">
+      <div data-barra-rodape className="bg-background sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t py-3">
         <span className="text-muted-foreground text-sm">
           {presentesAgora} de {pessoas.length} marcados
           {mudou && ` · ${marcar.length} a lançar, ${retirar.length} a retirar`}

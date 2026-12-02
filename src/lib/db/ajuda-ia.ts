@@ -1,6 +1,7 @@
 import "server-only"
 
 import { BASE_AJUDA } from "@/lib/ajuda/base-conhecimento"
+import { INSTRUCAO_FONTES } from "@/lib/ajuda/fontes"
 import { AREAS_AJUDA } from "@/lib/ajuda/manifesto"
 import { selecionarArtigos, type ArtigoSelecionavel } from "@/lib/ajuda/selecao"
 import { pessoasComAcesso } from "@/lib/db/acessos"
@@ -48,7 +49,9 @@ function indiceDoManual(incluidos: { area: string; slug: string }[]): string {
 
 export async function responderPerguntaAjuda(
   pergunta: string,
-  quemPergunta: { nome: string | null; areas: string[] }
+  quemPergunta: { nome: string | null; areas: string[] },
+  /** `comFontes`: a resposta termina com a linha FONTES (lib/ajuda/fontes.ts). */
+  opcoes: { processo?: string; comFontes?: boolean } = {}
 ): Promise<{ texto?: string; erro?: string }> {
   const p = pergunta.trim()
   if (p.length < 3) return { erro: "Escreva sua pergunta com um pouco mais de detalhe." }
@@ -96,5 +99,9 @@ QUEM PERGUNTA: ${quemPergunta.nome ?? "usuário"} — tem acesso a: ${
 
 PERGUNTA: ${p}`
 
-  return gerarTextoIA({ processo: "painel.ajuda", system: SYSTEM, prompt })
+  return gerarTextoIA({
+    processo: opcoes.processo ?? "painel.ajuda",
+    system: opcoes.comFontes ? `${SYSTEM}\n${INSTRUCAO_FONTES}` : SYSTEM,
+    prompt,
+  })
 }

@@ -266,7 +266,7 @@ export function ConferenciaCat(p: Props) {
             {estado.erro && <p className="text-destructive text-sm">{estado.erro}</p>}
 
             {/* Rodapé que acompanha a rolagem */}
-            <div className="bg-background sticky bottom-0 z-(--z-sticky) -mx-1 border-t px-1 py-3">
+            <div data-barra-rodape className="bg-background sticky bottom-0 z-(--z-sticky) -mx-1 border-t px-1 py-3">
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={() => setPendenciaAberta(true)} disabled={salvando || p.conferida}>
                   <ClipboardList />

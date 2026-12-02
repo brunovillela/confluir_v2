@@ -6,6 +6,7 @@ import { RegistrarSw } from "@/components/pwa/registrar-sw"
 import { AjudaMenu } from "@/components/layout/ajuda-menu"
 import { BuscaGlobal } from "@/components/layout/busca-global"
 import { ContadoresHeader, ContadoresProvider } from "@/components/layout/contadores-header"
+import { PerguntaFlutuante } from "@/components/layout/pergunta-flutuante"
 import { TrilhaProvider } from "@/components/layout/trilha-rotulos"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { mapaAjuda } from "@/lib/ajuda/rota"
@@ -14,6 +15,7 @@ import { NOVIDADES } from "@/lib/novidades"
 import { usuarioTemCaixa } from "@/lib/db/caixa"
 import { usuarioTemCartao } from "@/lib/db/compras-pagamento"
 import { ocupantesAtuais } from "@/lib/db/contas-funcao"
+import { iaLigada } from "@/lib/db/ia-config"
 import { contarNaoLidas } from "@/lib/db/notificacoes"
 import { pendenciasCarimbadas, SEM_PENDENCIAS } from "@/lib/db/pendencias-carimbadas"
 import { obterOrganizacao } from "@/lib/db/organizacao"
@@ -40,7 +42,7 @@ export default async function PainelLayout({
   // Pendências: a conta mais cara do painel, NÃO esperada — vai como
   // promessa ao ContadoresProvider e o contador aparece quando resolve.
   const pendencias = pendenciasCarimbadas(sessao).catch(() => SEM_PENDENCIAS)
-  const [areas, naoLidas, temCaixa, temCartao, organizacao, jornada, fotoUrl, ocupantes] = await Promise.all([
+  const [areas, naoLidas, temCaixa, temCartao, organizacao, jornada, fotoUrl, ocupantes, perguntaIA] = await Promise.all([
     areasDaConta(),
     contarNaoLidas(sessao.usuario.id),
     usuarioTemCaixa(sessao.usuario.id),
@@ -49,6 +51,7 @@ export default async function PainelLayout({
     jornadaDoUsuario(sessao.usuario.id),
     urlFoto(typeof sessao.usuario.foto === "string" ? sessao.usuario.foto : null),
     contaFuncao ? ocupantesAtuais([sessao.usuario.id]) : Promise.resolve(null),
+    iaLigada("painel.ajuda_flutuante").catch(() => false),
   ])
   // Conta de função (ex.: Recepção): no lugar do e-mail, quem está no posto —
   // lembrete de registrar a troca quando o nome não é o de quem está usando.
@@ -96,7 +99,7 @@ export default async function PainelLayout({
                 acoes={
                   <>
                     <BuscaGlobal paginas={paginasDaBusca} />
-                    <AjudaMenu mapa={mapaAjuda()} novidadeId={NOVIDADES[0].id} novidadeTitulo={NOVIDADES[0].titulo} />
+                    <AjudaMenu mapa={mapaAjuda()} novidadeId={NOVIDADES[0].id} novidadeTitulo={NOVIDADES[0].titulo} perguntaIA={perguntaIA} />
                     <ContadoresHeader />
                   </>
                 }
@@ -104,9 +107,11 @@ export default async function PainelLayout({
               <AlertaForaJornada dias={jornada} />
               {jornada.length > 0 && <RegistroUsoPainel />}
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
+            {/* Folga no fim: o ícone do Pergunte à IA não cobre o último botão da página. */}
+            <div className={`flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6 ${perguntaIA ? "pb-16 md:pb-16 print:pb-0" : ""}`}>
               {children}
             </div>
+            {perguntaIA && <PerguntaFlutuante />}
           </TrilhaProvider>
         </SidebarInset>
       </SidebarProvider>

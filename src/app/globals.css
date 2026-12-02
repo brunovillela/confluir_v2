@@ -465,6 +465,30 @@
   }
 }
 
+/* Pergunte à IA (components/layout/pergunta-flutuante.tsx): o ícone sobe nas
+   telas com barra fixa no rodapé (data-barra-rodape), para não cobrir os
+   botões. */
+:root {
+  --recuo-flutuante: 1rem;
+}
+body:has([data-barra-rodape]) {
+  --recuo-flutuante: 5rem;
+}
+body:has([data-barra-rodape="media"]) {
+  --recuo-flutuante: 7.5rem;
+}
+body:has([data-barra-rodape="alta"]) {
+  --recuo-flutuante: 15rem;
+}
+@media (max-width: 767px) {
+  body:has([data-barra-rodape]) {
+    --recuo-flutuante: 9rem;
+  }
+  body:has([data-barra-rodape="media"], [data-barra-rodape="alta"]) [data-pergunta-icone] {
+    display: none;
+  }
+}
+
 /* Impressão (relatórios): só o conteúdo — sem sidebar, cabeçalho e fundos. */
 @media print {
   [data-slot="sidebar"],

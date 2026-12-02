@@ -564,7 +564,7 @@ export function PermissoesForm({
         </p>
       )}
 
-      <div className="bg-background/80 sticky bottom-0 border-t py-3 backdrop-blur">
+      <div data-barra-rodape className="bg-background/80 sticky bottom-0 border-t py-3 backdrop-blur">
         <Button type="submit" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Save />}
           Salvar permissões

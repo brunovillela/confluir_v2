@@ -104,6 +104,7 @@ export const PROCESSOS_IA: ProcessoIA[] = [
   { chave: "espacos.termo", titulo: "Termo de cessão de espaço", modulo: "espacos", minutos: 20, semIA: "Redigir o termo de cessão" },
   // Painel e ajuda
   { chave: "painel.ajuda", titulo: "Pergunte à ajuda", modulo: "painel", simples: true, minutos: 5, semIA: "Procurar a resposta no manual" },
+  { chave: "painel.ajuda_flutuante", titulo: "Pergunte à ajuda (ícone flutuante)", modulo: "painel", simples: true, minutos: 5, semIA: "Procurar a resposta no manual" },
   // Telegram
   { chave: "telegram.conversa", titulo: "Conversa com o bot", modulo: "telegram", simples: true, minutos: 3, semIA: "Abrir o sistema e fazer a consulta" },
   { chave: "telegram.comprovante", titulo: "Comprovante enviado ao bot (foto/PDF)", modulo: "telegram", minutos: 5, semIA: "Lançar o comprovante no sistema" },

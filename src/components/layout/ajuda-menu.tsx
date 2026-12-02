@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { BookOpen, CircleHelp, LifeBuoy, MessageSquarePlus, Sparkles } from "lucide-react"
+import { BookOpen, BotMessageSquare, CircleHelp, LifeBuoy, MessageSquarePlus, Sparkles } from "lucide-react"
 import { toast } from "sonner"
 
 import { FeedbackDialog } from "@/components/layout/feedback-dialog"
+import { EVENTO_ABRIR_PERGUNTA } from "@/components/layout/pergunta-flutuante"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -25,11 +26,13 @@ const CHAVE_VISTA = "confluir:novidades-vistas"
  * enquanto a última entrega não foi vista — e um aviso discreto na primeira
  * abertura depois de um deploy) e o canal para relatar problema ou sugerir.
  */
-export function AjudaMenu({ mapa, novidadeId, novidadeTitulo }: { mapa: EntradaAjuda[]; novidadeId: string; novidadeTitulo: string }) {
+export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { mapa: EntradaAjuda[]; novidadeId: string; novidadeTitulo: string; perguntaIA: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
   const [feedbackAberto, setFeedbackAberto] = useState(false)
   const [novidadeVista, setNovidadeVista] = useState(true)
+  // Escolheu "Pergunte à IA": o foco vai para o painel, não volta ao botão do menu.
+  const vaiPerguntar = useRef(false)
   const artigo = ajudaDaRota(mapa, pathname)
 
   // Primeira abertura depois de uma entrega nova: um aviso, uma vez só.
@@ -67,7 +70,16 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo }: { mapa: EntradaA
             {!novidadeVista && <span className="bg-primary absolute top-1 right-1 size-2 rounded-full" aria-hidden />}
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuContent
+          align="end"
+          className="w-64"
+          onCloseAutoFocus={(e) => {
+            if (!vaiPerguntar.current) return
+            vaiPerguntar.current = false
+            e.preventDefault()
+            window.dispatchEvent(new Event(EVENTO_ABRIR_PERGUNTA))
+          }}
+        >
           <DropdownMenuItem asChild>
             <Link href={artigo}>
               <LifeBuoy />
@@ -80,6 +92,16 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo }: { mapa: EntradaA
               Manual completo
             </Link>
           </DropdownMenuItem>
+          {perguntaIA && (
+            <DropdownMenuItem
+              onSelect={() => {
+                vaiPerguntar.current = true
+              }}
+            >
+              <BotMessageSquare />
+              Pergunte à IA
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem asChild>
             <Link href="/painel/novidades" onClick={() => setNovidadeVista(true)}>
               <Sparkles />

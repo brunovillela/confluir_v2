@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [
+      { modulo: "Geral", texto: "Pergunte à IA em qualquer tela: um ícone discreto no canto inferior direito abre um painel estreito para tirar dúvidas do sistema, com link para o artigo do manual. A resposta chega mesmo se você mudar de tela. Dá para ocultar o ícone; ele volta pelo menu ?." },
       { modulo: "Meu perfil", texto: "Avisos: novo Resumo de notícias do dia (o mesmo do painel), para receber todo dia no Telegram, no e-mail ou no celular. Fica desligado até você ligar." },
       { modulo: "Comunicação", texto: "Resumo por IA do painel: o botão Copiar leva o título e o texto, prontos para colar no WhatsApp." },
       { modulo: "Representação Sindical", texto: "Filiação coletiva: reverter mostra quantas pessoas são alcançadas. Se já houver filiados Ativos ou informados à empresa, é preciso conferir a contagem, e a empresa é avisada por e-mail, sem os nomes, para encerrar o desconto." },
