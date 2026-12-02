@@ -10,9 +10,12 @@ import { depoisDaResposta } from "@/lib/db/avisos"
 import { enviarAvisosDeDesistencia } from "@/lib/db/desistencia-coletiva"
 import {
   aplicarProcesso,
+  buscarProcesso,
   maturarFiliacoesColetivas,
   reverterProcesso,
 } from "@/lib/db/filiacao-coletiva"
+import { avisarEmpresasDaReversao, empresasDaReversao } from "@/lib/db/filiacao-coletiva-reversao"
+import { impactoDaReversao, marcaDoImpacto, reversaoDepoisDoPrazo } from "@/lib/filiacao-coletiva-reversao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env"
 import { tenantAtual } from "@/lib/tenant"
@@ -121,6 +124,9 @@ export async function enviarAvisosDesistenciaAction(fd: FormData): Promise<void>
  * REVERSÃO — desfaz o lote inteiro. Confirmação forte: além de digitar
  * REVERTER, o usuário reautentica com a própria senha (mitiga o "foi sem
  * querer"). A senha é validada contra o Supabase Auth e não é gravada.
+ *
+ * Com gente que já passou do prazo (Ativa ou informada à empresa), pede a
+ * confirmação das contagens que a tela mostrou e avisa a empresa.
  */
 export async function reverterProcessoAction(
   _prev: EstadoForm,
@@ -134,6 +140,22 @@ export async function reverterProcessoAction(
     return { erro: "Digite REVERTER para confirmar." }
   }
   if (!senha) return { erro: "Informe sua senha para confirmar a reversão." }
+
+  const atual = await buscarProcesso(id)
+  if (!atual) return { erro: "Processo não encontrado." }
+  // Leitura incompleta diria "ninguém Ativo": sem a lista inteira, não reverte.
+  const lidas =
+    atual.itens.length === atual.processo.totais.total &&
+    atual.itens.every((i) => !i.filiacao_id || i.condicaoAtual !== null)
+  if (!lidas) return { erro: "Não foi possível ler a situação de todas as pessoas agora. Nada foi revertido; tente de novo em instantes." }
+  const impacto = impactoDaReversao(atual.itens)
+  const depoisDoPrazo = reversaoDepoisDoPrazo(impacto)
+  if (txt(fd, "impacto") !== marcaDoImpacto(impacto)) {
+    return { erro: "A situação das pessoas mudou desde que a página abriu. Recarregue a página, confira as contagens e confirme de novo." }
+  }
+  if (depoisDoPrazo && fd.get("ciente") !== "on") {
+    return { erro: "Marque que você conferiu quantas pessoas a reversão alcança." }
+  }
 
   const email = String(sessao.usuario.email ?? sessao.user.email ?? "")
   if (!email) return { erro: "Não foi possível identificar seu e-mail de acesso." }
@@ -159,10 +181,28 @@ export async function reverterProcessoAction(
 
   const { erro, revertidos } = await reverterProcesso(id, sessao.usuario.id)
   if (erro) return { erro }
+  let msg = `Processo revertido: ${revertidos ?? 0} registro(s) desfeito(s).`
+  if (depoisDoPrazo) {
+    try {
+      const empresas = await empresasDaReversao(atual.processo)
+      const r = await avisarEmpresasDaReversao(empresas, {
+        titulo: atual.processo.titulo,
+        rodada: atual.processo.rodadaNome,
+        pessoas: impacto.ativos + impacto.aguardando,
+      })
+      if (r.avisadas.length) msg += ` Empresa avisada por e-mail: ${r.avisadas.join(", ")}.`
+      if (r.naoAvisadas.length) msg += ` O e-mail não saiu para: ${r.naoAvisadas.join(", ")}. Avise por outro meio.`
+      if (empresas.length === 0) msg += " A rodada não tem empresa vinculada: avise a empresa por outro meio."
+    } catch (e) {
+      console.error("[filiacao-coletiva] aviso da reversão:", e)
+      msg += " O aviso à empresa não saiu: avise por outro meio."
+    }
+  }
   invalidarCachesDaFiliacao()
   revalidatePath(`/painel/representacao/filiacao-coletiva/${id}`)
   revalidatePath("/painel/filiados/coletivas")
-  return { ok: `Processo revertido: ${revertidos ?? 0} registro(s) desfeito(s).` }
+  // O formulário some com o processo revertido: a resposta vai na página.
+  redirect(`/painel/representacao/filiacao-coletiva/${id}?reversao=${encodeURIComponent(msg)}`)
 }
 
 export async function excluirProcessoAction(

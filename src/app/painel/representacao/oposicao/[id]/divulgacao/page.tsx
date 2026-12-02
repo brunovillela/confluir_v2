@@ -7,9 +7,12 @@ import { ArrowLeft, Download, Megaphone, Send } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { hojeSP } from "@/lib/db/comum"
 import { obterCampanhaPublica } from "@/lib/db/oposicao"
 import { requireOposicao } from "@/lib/db/oposicao-regras"
 import { nomeEntidade } from "@/lib/db/organizacao"
+import { formatarData } from "@/lib/formato"
+import { situacaoExibidaCampanha } from "@/lib/oposicao-constantes"
 import { textosDivulgacao } from "@/lib/oposicao-orientacoes"
 import { linkComOrigem } from "@/lib/oposicao-origem"
 import { podeAcessar } from "@/lib/permissoes"
@@ -70,6 +73,15 @@ export default async function DivulgacaoOposicaoPage({ params }: { params: Promi
             A campanha ainda não está recebendo oposições
             {campanha.situacao !== "aberta" ? " (não está aberta)" : " (faltam decisões jurídicas)"}: quem abrir o link
             agora não vai encontrá-la.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {situacaoExibidaCampanha(campanha, hojeSP()) === "prazo_encerrado" && (
+        <Alert variant="warning">
+          <AlertDescription>
+            O prazo da campanha terminou em {formatarData(campanha.prazo_fim)}: quem abrir o link agora não consegue
+            mais se opor.
           </AlertDescription>
         </Alert>
       )}

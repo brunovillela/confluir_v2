@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { ScrollText, AlertTriangle, ArrowLeft, Building2, CheckCircle2, Eye, Filter, Megaphone, Pencil, XCircle } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -30,8 +31,11 @@ import {
   DECISOES_JURIDICAS,
   rotuloOpcao,
   MODOS_FORMALIZACAO,
+  ROTULO_SITUACAO_CAMPANHA,
   ROTULO_SITUACAO_OPOSITOR,
+  situacaoExibidaCampanha,
   SITUACOES_OPOSITOR,
+  type SituacaoExibidaCampanha,
   type SituacaoOpositor,
 } from "@/lib/oposicao-constantes"
 import { prontidaoDaCampanha, type ItemProntidao } from "@/lib/oposicao-prontidao"
@@ -108,6 +112,7 @@ export default async function CampanhaOposicaoPage({
   const modo = MODOS_FORMALIZACAO.find(
     (m) => m.chave === campanha.modo_formalizacao
   )
+  const situacaoCampanha = situacaoExibidaCampanha(campanha, hojeSP())
   const aqui = `/painel/representacao/oposicao/${id}`
 
   return (
@@ -119,9 +124,14 @@ export default async function CampanhaOposicaoPage({
             Oposição
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
-          {campanha.nome ?? campanha.codigo ?? "(sem nome)"}
-        </h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-balance">
+            {campanha.nome ?? campanha.codigo ?? "(sem nome)"}
+          </h1>
+          <Badge variant="secondary" className="whitespace-nowrap">
+            {ROTULO_SITUACAO_CAMPANHA[situacaoCampanha] ?? campanha.situacao}
+          </Badge>
+        </div>
         <p className="text-muted-foreground mt-1 text-xs">
           Prazo {formatarData(campanha.prazo_inicio)} –{" "}
           {formatarData(campanha.prazo_fim)}
@@ -213,7 +223,7 @@ export default async function CampanhaOposicaoPage({
         </CardContent>
       </Card>
 
-      {prontidao.length > 0 && <Prontidao itens={prontidao} aberta={campanha.situacao === "aberta"} />}
+      {prontidao.length > 0 && <Prontidao itens={prontidao} situacao={situacaoCampanha} />}
 
       <Card className={faltamDecisoes.length ? "border-warning/50" : undefined}>
         <CardHeader>
@@ -427,13 +437,17 @@ const NOME_NIVEL = { ok: "ok", atencao: "atenção", impede: "impede" } as const
  * "Pronta para abrir?" (onda 1 das melhorias, 31/10/2026): o que o sistema
  * recusa (impede) e o que costuma virar reclamação (atenção), com o porquê.
  */
-function Prontidao({ itens, aberta }: { itens: ItemProntidao[]; aberta: boolean }) {
+function Prontidao({ itens, situacao }: { itens: ItemProntidao[]; situacao: SituacaoExibidaCampanha }) {
   const impede = itens.filter((i) => i.nivel === "impede").length
   const atencao = itens.filter((i) => i.nivel === "atencao").length
   return (
     <Card className={impede ? "border-destructive/50" : atencao ? "border-warning/50" : undefined}>
       <CardHeader>
-        <CardTitle className="text-base">{aberta ? "Conferência da campanha aberta" : "Pronta para abrir?"}</CardTitle>
+        <CardTitle className="text-base">{situacao === "rascunho"
+            ? "Pronta para abrir?"
+            : situacao === "prazo_encerrado"
+              ? "Conferência da campanha"
+              : "Conferência da campanha aberta"}</CardTitle>
         <CardDescription>
           {impede
             ? `${impede} item(ns) impedem a campanha de receber oposições.`

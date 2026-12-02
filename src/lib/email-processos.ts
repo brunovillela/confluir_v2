@@ -62,6 +62,7 @@ export const PROCESSOS_EMAIL: ProcessoEmail[] = [
   // Prazo legal de desistência: nunca barrado (revisão da Filiação, item 28).
   { chave: "filiados.coletiva_desistencia", titulo: "Filiação coletiva: link e prazo de desistência", modulo: "filiados", essencial: true },
   { chave: "filiados.coletiva_desistencia_comprovante", titulo: "Filiação coletiva: comprovante da desistência", modulo: "filiados", essencial: true },
+  { chave: "filiados.coletiva_revertida", titulo: "Filiação coletiva desfeita: aviso à empresa", modulo: "filiados" },
   { chave: "filiados.portal_aviso", titulo: "Avisos ao filiado (área do associado)", modulo: "filiados" },
   { chave: "filiados.relacao_desconto", titulo: "Relação de desconto enviada à fonte pagadora", modulo: "filiados" },
   { chave: "filiados.relacao_cobranca", titulo: "Cobrança da relação de desconto à fonte pagadora", modulo: "filiados" },

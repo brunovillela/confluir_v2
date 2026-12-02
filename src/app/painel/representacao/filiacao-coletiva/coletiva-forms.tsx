@@ -26,6 +26,7 @@ import {
   maturarAgoraAction,
   reverterProcessoAction,
 } from "./actions"
+import { marcaDoImpacto, reversaoDepoisDoPrazo, type ImpactoReversao } from "@/lib/filiacao-coletiva-reversao"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
@@ -319,7 +320,18 @@ export function AplicarProcesso({
 }
 
 /** Reversão: digitar REVERTER + senha do usuário (confirmação forte). */
-export function ReverterProcesso({ id }: { id: string }) {
+export function ReverterProcesso({
+  id,
+  impacto,
+  empresas,
+}: {
+  id: string
+  impacto: ImpactoReversao
+  /** Quem recebe o aviso quando já há gente depois do prazo. */
+  empresas: { nome: string; emails: string[] }[]
+}) {
+  const depoisDoPrazo = reversaoDepoisDoPrazo(impacto)
+  const n = (v: number) => v.toLocaleString("pt-BR")
   const [aberto, setAberto] = useState(false)
   const [estado, action, pend] = useActionState(reverterProcessoAction, {})
   const envio3 = useEnvioFormulario(action, estado)
@@ -339,12 +351,8 @@ export function ReverterProcesso({ id }: { id: string }) {
           <AlertDescription>{estado.erro}</AlertDescription>
         </Alert>
       )}
-      {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
-          <AlertDescription>{estado.ok}</AlertDescription>
-        </Alert>
-      )}
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="impacto" value={marcaDoImpacto(impacto)} />
       <Alert variant="destructive">
         <AlertDescription>
           A reversão desfaz o lote inteiro: as filiações criadas são excluídas e
@@ -352,6 +360,47 @@ export function ReverterProcesso({ id }: { id: string }) {
           processamento depois.
         </AlertDescription>
       </Alert>
+      {impacto.total > 0 && (
+        <div className="grid gap-1 text-sm">
+          <p className="font-medium">
+            {impacto.total === 1 ? "1 pessoa é alcançada" : `${n(impacto.total)} pessoas são alcançadas`}
+          </p>
+          <ul className="text-muted-foreground list-disc pl-5">
+            {impacto.ativos > 0 && (
+              <li className="text-destructive font-medium">Filiados já Ativos: {n(impacto.ativos)}</li>
+            )}
+            {impacto.aguardando > 0 && <li>Aguardando a empresa: {n(impacto.aguardando)}</li>}
+            {impacto.emProcesso > 0 && <li>Ainda em processo: {n(impacto.emProcesso)}</li>}
+            {impacto.outras > 0 && (
+              <li>Em outra condição, mudada depois do processamento: {n(impacto.outras)}. Elas também são alteradas</li>
+            )}
+          </ul>
+        </div>
+      )}
+      {depoisDoPrazo && (
+        <>
+          <Alert variant="warning">
+            <AlertDescription>
+              {empresas.length === 0
+                ? "A rodada não tem empresa vinculada: ninguém será avisado por e-mail. Avise a empresa por outro meio."
+                : empresas.map((e) => (
+                    <span key={e.nome} className="block">
+                      {e.emails.length > 0
+                        ? `${e.nome} será avisada em ${e.emails.join(", ")}, sem os nomes das pessoas.`
+                        : `${e.nome} não tem contato da folha com e-mail: avise por outro meio.`}
+                    </span>
+                  ))}
+            </AlertDescription>
+          </Alert>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="ciente" required className="mt-0.5" />
+            <span>
+              Conferi: a reversão alcança {n(impacto.ativos)} {impacto.ativos === 1 ? "filiado Ativo" : "filiados Ativos"}
+              {impacto.aguardando > 0 && ` e ${n(impacto.aguardando)} já ${impacto.aguardando === 1 ? "informado" : "informados"} à empresa`}.
+            </span>
+          </label>
+        </>
+      )}
       <div className="grid gap-1.5">
         <Label htmlFor="confirmacao_rev">Digite REVERTER</Label>
         <Input

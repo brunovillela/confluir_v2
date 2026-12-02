@@ -20,6 +20,7 @@ import { requirePermissao } from "@/lib/auth"
 import {
   listarCondutores,
   listarUsuariosAtivos,
+  reservasEmAbertoPorCondutor,
   urlArquivoVeiculos,
 } from "@/lib/db/veiculos"
 import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
@@ -34,15 +35,17 @@ export const metadata: Metadata = { title: "Condutores — Confluir" }
 export default async function CondutoresPage({
   searchParams,
 }: {
-  searchParams: Promise<{ salvo?: string }>
+  searchParams: Promise<{ salvo?: string; canceladas?: string }>
 }) {
   await requirePermissao("veiculos_condutores", ["veiculos_gestao"])
-  const { salvo } = await searchParams
+  const { salvo, canceladas } = await searchParams
+  const nCanceladas = Number(canceladas) || 0
 
-  const [{ disponivel, condutores }, usuarios, repetidos] = await Promise.all([
+  const [{ disponivel, condutores }, usuarios, repetidos, reservas] = await Promise.all([
     listarCondutores(),
     listarUsuariosAtivos(),
     condutoresRepetidos(),
+    reservasEmAbertoPorCondutor(),
   ])
 
   const fotos = await fotosDosUsuarios(condutores.map((c) => c.usuario_id))
@@ -79,7 +82,13 @@ export default async function CondutoresPage({
 
       {salvo && (
         <Alert variant="success">
-          <AlertDescription>Cadastro salvo.</AlertDescription>
+          <AlertDescription>
+            Cadastro salvo.
+            {nCanceladas > 0 &&
+              (nCanceladas === 1
+                ? " A reserva em aberto foi cancelada, e a pessoa foi avisada."
+                : ` As ${nCanceladas} reservas em aberto foram canceladas, e a pessoa foi avisada.`)}
+          </AlertDescription>
         </Alert>
       )}
       {!disponivel && (
@@ -191,6 +200,7 @@ export default async function CondutoresPage({
                           condutorId={c.id}
                           autorizado={c.autorizado}
                           nome={c.usuarioNome ?? "este condutor"}
+                          reservas={reservas.get(c.usuario_id) ?? 0}
                         />
                       </TableCell>
                     </TableRow>

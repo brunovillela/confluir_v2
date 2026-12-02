@@ -12,8 +12,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { hojeSP } from "@/lib/db/comum"
 import { podeNaOposicao, regrasDaEntidade, requireOposicao } from "@/lib/db/oposicao-regras"
-import { decisoesFaltando } from "@/lib/oposicao-constantes"
+import { decisoesFaltando, ROTULO_SITUACAO_CAMPANHA, situacaoExibidaCampanha } from "@/lib/oposicao-constantes"
 import { listarCampanhas } from "@/lib/db/oposicao"
 import { formatarData } from "@/lib/formato"
 
@@ -21,15 +22,10 @@ export const metadata: Metadata = {
   title: "Oposição à contribuição assistencial — Confluir",
 }
 
-const ROTULO_CAMPANHA: Record<string, string> = {
-  rascunho: "Rascunho",
-  aberta: "Aberta",
-  encerrada: "Encerrada",
-}
-
 export default async function OposicaoPage() {
   const sessao = await requireOposicao("consultar")
   const [campanhas, entidade] = await Promise.all([listarCampanhas(), regrasDaEntidade()])
+  const hoje = hojeSP()
   const faltamPadrao = decisoesFaltando(entidade.regras)
   const podeConfigurar = podeNaOposicao(sessao.permissoes, "configurar", entidade.regras.segregacao)
 
@@ -124,7 +120,7 @@ export default async function OposicaoPage() {
                       {c.nome ?? c.codigo ?? "(sem nome)"}
                     </CardTitle>
                     <Badge variant="secondary" className="whitespace-nowrap">
-                      {ROTULO_CAMPANHA[c.situacao] ?? c.situacao}
+                      {ROTULO_SITUACAO_CAMPANHA[situacaoExibidaCampanha(c, hoje)] ?? c.situacao}
                     </Badge>
                   </div>
                   <CardDescription>

@@ -216,13 +216,15 @@ lote inteiro. Por ser uma ação de massa e sem volta, ela exige digitar REVERTE
     em **Reverter processo**.
   </Passo>
   <Passo titulo="Confirme">
-    Digite REVERTER e a sua senha em **Sua senha de acesso**. Senha errada
+    Confira quantas pessoas a reversão alcança: já Ativas, aguardando a empresa,
+    ainda em processo e em outra condição. Havendo Ativas ou aguardando a
+    empresa, marque a caixa **Conferi**. Digite REVERTER e a sua senha em **Sua senha de acesso**. Senha errada
     recusa com "Senha incorreta — a reversão não foi feita."; várias tentativas
     erradas bloqueiam por um tempo, como no login.
   </Passo>
   <Passo titulo="Confira">
-    A tela diz quantos registros foram desfeitos, e o processo passa a
-    **Revertido**. Cada ficha recebe no prontuário a nota de que a filiação
+    A faixa vermelha diz quantos registros foram desfeitos e que empresa foi
+    avisada, e o processo passa a **Revertido**. Cada ficha recebe no prontuário a nota de que a filiação
     coletiva foi revertida.
   </Passo>
 </PassoAPasso>
@@ -232,11 +234,28 @@ condição **Excluído(a) do quadro associativo** (o cadastro continua guardado)
 como descrito acima.
 
 <Aviso tipo="perigo" titulo="Reverter vale mesmo depois do prazo">
-  O sistema não impede a reversão depois do fim do prazo de oposição, quando parte
-  das pessoas já está Ativa ou já desistiu, e **não avisa a empresa** nem os
-  trabalhadores. Reverta só para corrigir um engano de processamento, e
-  comunique a empresa por fora se a relação já tiver sido enviada.
+  O sistema não impede a reversão depois do fim do prazo de desistência, quando
+  parte das pessoas já está Ativa. Quem está em outra condição, mudada depois
+  do processamento (desfiliação, por exemplo), também é alterado. Os
+  trabalhadores **não são avisados**. Reverta só para corrigir um engano de
+  processamento.
 </Aviso>
+
+### O aviso à empresa
+
+Se alguém já está **Ativo** ou **aguardando a empresa**, a reversão manda um
+e-mail aos **contatos da folha** das empresas da rodada (as fontes da campanha
+de votação; sem elas, as do acordo). O e-mail pede que o desconto não comece ou
+seja encerrado. Ele não leva nomes: a empresa responde e a equipe manda a
+relação. O formulário mostra antes quem vai receber. Sem contato com e-mail, ou
+se o envio falhar, a tela diz que é preciso avisar por outro meio.
+
+Com todos ainda em processo, nenhuma empresa é avisada, porque nada foi
+informado a ela.
+
+A reversão é recusada com "A situação das pessoas mudou desde que a página
+abriu." se alguém mudou de condição nesse meio-tempo: recarregue e confira de
+novo.
 
 ## Erros comuns
 

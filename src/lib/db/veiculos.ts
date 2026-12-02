@@ -29,6 +29,7 @@ import {
   chavePlaca,
   duracaoBR,
   quilometragemAnormal,
+  reservaNaoPassou,
   TIPO_ORDEM_ALUGUEL,
   TIPO_ORDEM_MULTA,
   type FormaCobranca,
@@ -698,11 +699,96 @@ export async function salvarCondutor(
   return {}
 }
 
+/** Solicitações em aberto (solicitada ou reservada) cujo período ainda não passou, por condutor. */
+export async function reservasEmAbertoPorCondutor(): Promise<Map<string, number>> {
+  const admin = await createAdminClient()
+  const hoje = hojeSP()
+  const emp = await tenantAtual()
+  const linhas = await lerEmLotes<{ condutor_id: string | null; data_retirada: string | null; data_retorno: string | null }>(
+    (de, ate) =>
+      admin
+        .from("veiculos_agendamentos")
+        .select("id, condutor_id, data_retirada, data_retorno")
+        .eq("emp_proprietaria_id", emp)
+        .in("situacao", ["solicitada", "atendida"])
+        .order("id", { ascending: true })
+        .range(de, ate)
+  ).catch(() => [])
+  const mapa = new Map<string, number>()
+  for (const l of linhas) {
+    if (!l.condutor_id || !reservaNaoPassou(l, hoje)) continue
+    mapa.set(l.condutor_id, (mapa.get(l.condutor_id) ?? 0) + 1)
+  }
+  return mapa
+}
+
+/**
+ * Cancela as reservas em aberto de quem perdeu a autorização (02/12/2026) e
+ * avisa a pessoa uma vez, com as datas. Carro já retirado não entra: a
+ * devolução segue pela portaria. A solicitação de período passado fica para a
+ * rotina que a expira.
+ */
+async function cancelarReservasDoCondutor(
+  usuarioId: string,
+  gestorId: string
+): Promise<{ canceladas: number; erro?: string }> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const hoje = hojeSP()
+  const { data: abertas, error: erroLer } = await admin
+    .from("veiculos_agendamentos")
+    .select("id, data_retirada, data_retorno")
+    .eq("emp_proprietaria_id", emp)
+    .eq("condutor_id", usuarioId)
+    .in("situacao", ["solicitada", "atendida"])
+  if (erroLer) return { canceladas: 0, erro: mensagemErro(erroLer) }
+  const ids = (abertas ?? []).filter((a) => reservaNaoPassou(a, hoje)).map((a) => String(a.id))
+  if (ids.length === 0) return { canceladas: 0 }
+  const agora = new Date().toISOString()
+  // A situação é conferida de novo na gravação: o carro pode ter saído agora.
+  const aplicar = (dados: Record<string, unknown>) =>
+    admin
+      .from("veiculos_agendamentos")
+      .update(dados)
+      .eq("emp_proprietaria_id", emp)
+      .in("id", ids)
+      .in("situacao", ["solicitada", "atendida"])
+      .select("data_retirada")
+  let { data, error } = await aplicar({
+    situacao: "cancelada",
+    updated_at: agora,
+    cancelado_por_id: gestorId,
+    cancelado_em: agora,
+  })
+  if (error && esquemaAusente(error)) {
+    ;({ data, error } = await aplicar({ situacao: "cancelada", updated_at: agora }))
+  }
+  if (error) return { canceladas: 0, erro: mensagemErro(error) }
+  const canceladas = data ?? []
+  if (canceladas.length > 0) {
+    const datas = canceladas
+      .map((c) => texto(c.data_retirada))
+      .filter((d): d is string => d !== null)
+      .sort()
+      .map((d) => formatarData(d))
+    await notificarUsuario(
+      usuarioId,
+      "Reservas de veículo canceladas",
+      `A sua autorização para dirigir os veículos foi retirada, e ${
+        canceladas.length === 1 ? "a sua reserva foi cancelada" : `as suas ${canceladas.length} reservas foram canceladas`
+      }${datas.length ? ` (retirada em ${datas.join(", ")})` : ""}. Em caso de dúvida, procure a gestão da frota.`,
+      "/painel"
+    )
+  }
+  return { canceladas: canceladas.length }
+}
+
+/** Retirar a autorização cancela as reservas em aberto da pessoa, com aviso. */
 export async function definirAutorizacaoCondutor(
   condutorId: string,
   autorizado: boolean,
   gestorId: string
-): Promise<{ erro?: string }> {
+): Promise<{ erro?: string; canceladas?: number }> {
   const admin = await createAdminClient()
   const { data, error } = await admin
     .from("veiculos_condutores")
@@ -723,7 +809,14 @@ export async function definirAutorizacaoCondutor(
     .from("usuarios")
     .update({ cnh_autorizado: autorizado })
     .eq("id", linha.usuario_id)
-  return {}
+  if (autorizado) return {}
+  const r = await cancelarReservasDoCondutor(String(linha.usuario_id), gestorId)
+  if (r.erro) {
+    return {
+      erro: `A autorização foi retirada, mas as reservas em aberto não foram canceladas (${r.erro}). Cancele em Veículos › Agendamentos.`,
+    }
+  }
+  return { canceladas: r.canceladas }
 }
 
 // ── Agendamentos (solicitações) ────────────────────────────────────────────

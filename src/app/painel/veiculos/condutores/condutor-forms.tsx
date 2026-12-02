@@ -203,10 +203,13 @@ export function AutorizacaoForm({
   condutorId,
   autorizado,
   nome,
+  reservas,
 }: {
   condutorId: string
   autorizado: boolean
   nome: string
+  /** Reservas em aberto que a retirada da autorização cancela. */
+  reservas: number
 }) {
   const [estado, formAction, pendente] = useActionState(
     definirAutorizacaoAction,
@@ -215,7 +218,13 @@ export function AutorizacaoForm({
   const envio2 = useEnvioFormulario(formAction, estado, {
     antes: (e) => {
         confirmarEnvio(e, autorizado
-              ? `Retirar a autorização de ${nome} para dirigir?`
+              ? `Retirar a autorização de ${nome} para dirigir?${
+                  reservas === 1
+                    ? " A reserva em aberto será cancelada, e a pessoa é avisada."
+                    : reservas > 1
+                      ? ` As ${reservas} reservas em aberto serão canceladas, e a pessoa é avisada.`
+                      : ""
+                }`
               : `Autorizar ${nome} a dirigir os veículos do sindicato?`)
       },
   })

@@ -67,6 +67,9 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [
+      { modulo: "Representação Sindical", texto: "Filiação coletiva: reverter mostra quantas pessoas são alcançadas. Se já houver filiados Ativos ou informados à empresa, é preciso conferir a contagem, e a empresa é avisada por e-mail, sem os nomes, para encerrar o desconto." },
+      { modulo: "Representação Sindical", texto: "Oposição: a campanha com o prazo vencido aparece como Prazo encerrado, e a página dela mostra a situação." },
+      { modulo: "Veículos", texto: "Desautorizar um condutor cancela as reservas em aberto dele, com aviso. A avaliação da infração não vem mais marcada: é preciso escolher." },
       { modulo: "Viagens", texto: "Faturas: depois que uma fatura com a ordem cancelada é desfeita, a ordem antiga não pode mais ser reaberta, para a agência não ser paga duas vezes. O manual explica como refazer a fatura." },
       { modulo: "Geral", texto: "Mais mensagens de erro em linguagem comum: avisos, congressos, patrimônio, perfis de acesso, ponto, plano de saúde, remessas e contas de saúde não mostram mais o texto técnico do banco." },
       { modulo: "Viagens", texto: "Atendimento: quando nenhum e-mail sai ao concluir, a mensagem diz os motivos possíveis (sem e-mail cadastrado, e-mail de viagens não ligado ou falha no envio), em vez de culpar o cadastro." },

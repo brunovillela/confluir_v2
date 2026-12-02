@@ -68,15 +68,18 @@ export async function definirAutorizacaoAction(
   const condutorId = texto(formData, "condutor_id")
   const autorizado = texto(formData, "autorizado") === "1"
   if (!condutorId) return { erro: "Condutor inválido." }
-  const { erro } = await definirAutorizacaoCondutor(
+  const { erro, canceladas } = await definirAutorizacaoCondutor(
     condutorId,
     autorizado,
     sessao.usuario.id
   )
-  if (erro) return { erro }
+  // Mesmo com erro a autorização pode ter mudado (as reservas é que falharam).
+  revalidatePath("/painel")
   revalidatePath("/painel/veiculos/condutores")
+  revalidatePath("/painel/veiculos/agendamentos")
   revalidatePath("/painel/veiculos")
-  redirect("/painel/veiculos/condutores?salvo=1")
+  if (erro) return { erro }
+  redirect(`/painel/veiculos/condutores?salvo=1${canceladas ? `&canceladas=${canceladas}` : ""}`)
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

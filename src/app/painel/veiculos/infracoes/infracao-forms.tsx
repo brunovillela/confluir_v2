@@ -294,7 +294,8 @@ export function AvaliacaoInfracaoForm({
     {}
   )
   const envio4 = useEnvioFormulario(formAction, estado)
-  const [decisao, setDecisao] = useState<"sindical" | "cobrar">("sindical")
+  // Nasce sem marcação: quem avalia escolhe (a avaliação não se refaz).
+  const [decisao, setDecisao] = useState<"" | "sindical" | "cobrar">("")
 
   return (
     <form action={formAction} {...envio4} className="grid max-w-2xl gap-3">
@@ -305,6 +306,7 @@ export function AvaliacaoInfracaoForm({
           <input
             type="radio"
             name="decisao_visual"
+            required
             checked={decisao === "sindical"}
             onChange={() => setDecisao("sindical")}
           />
@@ -314,6 +316,7 @@ export function AvaliacaoInfracaoForm({
           <input
             type="radio"
             name="decisao_visual"
+            required
             checked={decisao === "cobrar"}
             onChange={() => setDecisao("cobrar")}
           />

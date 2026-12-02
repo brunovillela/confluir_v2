@@ -3,11 +3,12 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { hojeSP } from "@/lib/db/comum"
 import { campanhasQueSeguemAEntidade, cartaDaEntidade, versoesDaCarta } from "@/lib/db/oposicao-carta"
 import { podeNaOposicao, regrasDaEntidade, requireOposicao } from "@/lib/db/oposicao-regras"
 import { nomeEntidade } from "@/lib/db/organizacao"
 import { formatarDataHora } from "@/lib/formato"
-import { DECLARACAO_PADRAO } from "@/lib/oposicao-constantes"
+import { DECLARACAO_PADRAO, situacaoExibidaCampanha } from "@/lib/oposicao-constantes"
 import { CARTA_PADRAO } from "@/lib/oposicao-carta"
 
 import { EditorCarta } from "../editor-carta"
@@ -36,7 +37,7 @@ export default async function CartaOposicaoPage({ searchParams }: { searchParams
         (o) => o.id === versao && o.versao
       )
     : undefined
-  const abertas = seguem.filter((c) => c.situacao === "aberta")
+  const abertas = seguem.filter((c) => situacaoExibidaCampanha(c, hojeSP()) === "aberta")
   const avisoAoSalvar =
     seguem.length === 0
       ? "Nenhuma campanha em andamento segue o texto da entidade agora: o novo texto vale para as próximas campanhas sem texto próprio."

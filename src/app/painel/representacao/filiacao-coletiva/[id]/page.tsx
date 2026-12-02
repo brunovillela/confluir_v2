@@ -24,6 +24,8 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { hojeSP } from "@/lib/db/comum"
 import { buscarProcesso, conciliar } from "@/lib/db/filiacao-coletiva"
+import { empresasDaReversao } from "@/lib/db/filiacao-coletiva-reversao"
+import { impactoDaReversao, reversaoDepoisDoPrazo } from "@/lib/filiacao-coletiva-reversao"
 import { formatarCnpjCpf, formatarData } from "@/lib/formato"
 
 import {
@@ -59,11 +61,11 @@ export default async function ProcessoColetivoPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ avisos?: string }>
+  searchParams: Promise<{ avisos?: string; reversao?: string }>
 }) {
   await requirePermissao("assembleias")
   const { id } = await params
-  const { avisos: msgAvisos } = await searchParams
+  const { avisos: msgAvisos, reversao: msgReversao } = await searchParams
   const dados = await buscarProcesso(id)
   if (!dados) notFound()
   const { processo, itens } = dados
@@ -78,6 +80,13 @@ export default async function ProcessoColetivoPage({
   const emProcessoColetivo = itens.filter((i) => i.condicaoAtual === "Em processo de filiação coletiva" && !i.desistencia_em)
   const avisados = emProcessoColetivo.filter((i) => i.aviso_desistencia_em).length
   const faltamAvisar = emProcessoColetivo.length - avisados
+
+  // Reversão: quem ela alcança e, com gente depois do prazo, que empresa é avisada.
+  const impacto = impactoDaReversao(itens)
+  const empresas =
+    processo.situacao === "processado" && reversaoDepoisDoPrazo(impacto)
+      ? (await empresasDaReversao(processo)).map((e) => ({ nome: e.nome, emails: e.contatos.map((c) => c.email) }))
+      : []
 
   return (
     <>
@@ -112,6 +121,7 @@ export default async function ProcessoColetivoPage({
             — as filiações criadas pelo processo ficaram como
             &quot;Excluído(a) do quadro associativo&quot; (o cadastro continua
             guardado) e as demais voltaram à condição anterior.
+            {msgReversao && <span className="mt-1 block">{msgReversao}</span>}
           </AlertDescription>
         </Alert>
       )}
@@ -367,7 +377,7 @@ export default async function ProcessoColetivoPage({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ReverterProcesso id={processo.id} />
+            <ReverterProcesso id={processo.id} impacto={impacto} empresas={empresas} />
           </CardContent>
         </Card>
       )}

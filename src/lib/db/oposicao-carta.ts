@@ -174,14 +174,22 @@ export async function oposicoesRegistradas(campanhaId: string): Promise<number> 
 }
 
 /** As campanhas não encerradas que seguem o texto da entidade (sem texto próprio). */
-export async function campanhasQueSeguemAEntidade(): Promise<{ id: string; nome: string | null; situacao: string }[]> {
+export async function campanhasQueSeguemAEntidade(): Promise<
+  { id: string; nome: string | null; situacao: string; prazo_inicio: string | null; prazo_fim: string | null }[]
+> {
   const admin = await createAdminClient()
   const { data } = await admin
     .from("oposicao_campanha")
-    .select("id, nome, situacao")
+    .select("id, nome, situacao, prazo_inicio, prazo_fim")
     .eq("emp_proprietaria_id", await tenantAtual())
     .is("carta_modelo", null)
     .neq("situacao", "encerrada")
     .order("prazo_inicio", { ascending: false, nullsFirst: false })
-  return (data ?? []).map((c) => ({ id: String(c.id), nome: texto(c.nome), situacao: String(c.situacao ?? "") }))
+  return (data ?? []).map((c) => ({
+    id: String(c.id),
+    nome: texto(c.nome),
+    situacao: String(c.situacao ?? ""),
+    prazo_inicio: texto(c.prazo_inicio),
+    prazo_fim: texto(c.prazo_fim),
+  }))
 }

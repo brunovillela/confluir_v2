@@ -149,6 +149,15 @@ export const ROTULOS_FORMA_COBRANCA: Record<FormaCobranca, string> = {
   diaria: "Desconto em diárias",
 }
 
+/** A reserva ainda vale: o retorno (ou a retirada, sem retorno) não passou. */
+export function reservaNaoPassou(
+  r: { data_retirada?: unknown; data_retorno?: unknown },
+  hoje: string
+): boolean {
+  const fim = r.data_retorno ?? r.data_retirada
+  return typeof fim !== "string" || fim.slice(0, 10) >= hoje
+}
+
 export const CATEGORIAS_CNH = [
   "A",
   "B",

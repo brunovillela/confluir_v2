@@ -83,6 +83,28 @@ export function estadoPrazo(
 }
 
 /**
+ * A situação que a tela mostra: a campanha aberta com o prazo vencido aparece
+ * como "Prazo encerrado", calculado na hora. A situação gravada não muda (a
+ * equipe encerra quando termina de avaliar, ou prorroga o prazo).
+ */
+export type SituacaoExibidaCampanha = SituacaoCampanha | "prazo_encerrado"
+
+export function situacaoExibidaCampanha(
+  c: { situacao: string; prazo_inicio: string | null; prazo_fim: string | null },
+  hoje: string
+): SituacaoExibidaCampanha {
+  if (c.situacao === "aberta" && estadoPrazo(c.prazo_inicio, c.prazo_fim, hoje) === "depois") return "prazo_encerrado"
+  return c.situacao as SituacaoCampanha
+}
+
+export const ROTULO_SITUACAO_CAMPANHA: Record<SituacaoExibidaCampanha, string> = {
+  rascunho: "Rascunho",
+  aberta: "Aberta",
+  prazo_encerrado: "Prazo encerrado",
+  encerrada: "Encerrada",
+}
+
+/**
  * O que a pessoa aceita quando a campanha não tem texto de declaração: a
  * frase da caixa de confirmação. Fica gravado no opositor (declaracao_aceita)
  * junto com o hash, como o texto de qualquer campanha (onda 0, 27/10/2026).

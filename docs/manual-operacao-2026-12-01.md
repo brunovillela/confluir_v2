@@ -174,10 +174,10 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 **Representação e eventos**
 - **Corrigido em 02/12** — Encerrar apuração recusa com urna física sem apuração concluída e lista as que faltam; urna sem uso sai da conta ao ser desativada. A urna digital não tem mais contagem à mão. Concluir a urna exige contagem salva e envelopes em separado decididos.
 - C — Travar nome, janela e mesário da urna durante a votação. Recomendado não travar, porque trocar mesário ou estender horário é uso legítimo.
-- C — Campanha de oposição depois do prazo: mostrar "Prazo encerrado" calculado na hora (recomendado), ou fechar sozinha por rotina.
+- **Corrigido em 02/12** — Campanha de oposição depois do prazo aparece como "Prazo encerrado", calculado na hora. A situação gravada não muda.
 - C — "Não quero me opor" também sem vídeo. Recomendado manter como está.
 - C — "Registrar envio" à empresa: aceitar Configurar ou Avaliar (recomendado).
-- C — Reverter filiação coletiva depois do prazo: exigir confirmação com a contagem de Ativos afetados e avisar a empresa (recomendado), ou travar.
+- **Corrigido em 02/12** — Reverter filiação coletiva mostra quem é alcançado. Depois do prazo, exige conferir a contagem de Ativos e avisa por e-mail os contatos da folha, sem nomes.
 - C — Eventos: "Cancelar (a pedido)" pela equipe, sem e-mail de recusa e sem chamar a lista de espera (recomendado).
 
 **Filiados e portal**
@@ -205,9 +205,9 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - C — Desligar o login ao unificar dois cadastros com conta.
 
 **Veículos, espaços e hospedagem**
-- C — Avaliação da infração vir sem marcação e exigir escolha (recomendado). Hoje vem "Atividade sindical".
+- **Corrigido em 02/12** — Avaliação da infração vem sem marcação e exige escolha.
 - C — Reserva de veículo listar a frota toda e recusar só o choque de período (recomendado).
-- C — Desautorizar condutor cancela as reservas futuras dele, com aviso (recomendado).
+- **Corrigido em 02/12** — Desautorizar condutor cancela as reservas em aberto dele, com aviso.
 - C/B — "Departamentos" do projeto: coluna nova e seletor (recomendado se o campo for usado), ou esconder.
 - C — Pedido público de espaço precisa caber numa faixa livre (recomendado só para o pedido público).
 - C — "Remarcar" a visita técnica (recomendado).
