@@ -4,6 +4,7 @@ import { recalcularPosteriores } from "@/lib/db/ponto-cascata"
 import { regrasApuracaoPonto } from "@/lib/db/ponto-config"
 import { apurarRegistroPelasMarcacoes, recalcularRegistroPelasMarcacoes } from "@/lib/db/ponto-recalculo-registro"
 import { duasCasas } from "@/lib/horas"
+import type { RegraNegativas } from "@/lib/ponto-apuracao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -35,7 +36,7 @@ export type LinhaRecalculo = {
 
 export type PreviaRecalculoRemessa = {
   remessa: { id: string; nome: string; finalizada: boolean }
-  negativas: "faixa1" | "faixa1_depois_faixa2"
+  negativas: RegraNegativas
   linhas: LinhaRecalculo[]
 }
 

@@ -4326,7 +4326,7 @@
  "restricao:pessoal_folha_config.pessoal_folha_config_acerto_motivo_check": "517e22b7b4fea591f3b310ee8d099ac7",
  "restricao:pessoal_folha_config.pessoal_folha_config_emp_proprietaria_id_fkey": "c7645b025223f161f10f53b42748d9b3",
  "restricao:pessoal_folha_config.pessoal_folha_config_he_mes_sem_batidas_check": "5ac9b95a8bf394838541599e1b09c3e0",
- "restricao:pessoal_folha_config.pessoal_folha_config_he_negativas_check": "c850bb6a4236609d8333340d79f16c7b",
+ "restricao:pessoal_folha_config.pessoal_folha_config_he_negativas_check": "21a64e10629830f11e848f9dea6200d4",
  "restricao:pessoal_folha_config.pessoal_folha_config_he_tolerancia_check": "83bed4482b180b8ab8cab09bb8cb4807",
  "restricao:pessoal_folha_config.pessoal_folha_config_marco_definido_por_fkey": "c18df03322e88312107d549b079552e9",
  "restricao:pessoal_folha_config.pessoal_folha_config_pkey": "1fd2979187208ddb957aa36d56378632",

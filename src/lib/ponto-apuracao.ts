@@ -11,12 +11,21 @@
  * Puro (sem banco): serve à importação e aos testes.
  */
 
+export const REGRAS_NEGATIVAS = ["faixa1", "faixa1_depois_faixa2", "faixa2_ate_zerar"] as const
+export type RegraNegativas = (typeof REGRAS_NEGATIVAS)[number]
+export const regraNegativas = (v: unknown): RegraNegativas =>
+  REGRAS_NEGATIVAS.includes(v as RegraNegativas) ? (v as RegraNegativas) : "faixa1"
+
 export type RegrasApuracao = {
   faixa2Sabado: boolean
   faixa2Domingo: boolean
   faixa2Feriado: boolean
-  /** faixa1: negativas saem só da faixa 1 (pode ficar negativa); faixa1_depois_faixa2: da 1 até zerar, o resto da 2. */
-  negativas: "faixa1" | "faixa1_depois_faixa2"
+  /**
+   * faixa1: negativas saem só da faixa 1 (pode ficar negativa); faixa1_depois_faixa2: da 1 até zerar, o resto da 2
+   * (a 2 pode ficar negativa); faixa2_ate_zerar (02/12/2026): da 1 até zerar, depois da 2 até zerar, e o resto
+   * volta negativo para a 1 — a 2 nunca fica negativa.
+   */
+  negativas: RegraNegativas
   /** Diferença diária até estes minutos é desconsiderada (CLT art. 58, § 1º). */
   toleranciaDiariaMin: number
   /** Ocorrências que abonam o dia (sem jornada prevista e sem falta). */
@@ -171,6 +180,10 @@ export function apurarMes(leitura: LeituraCartao, regras: RegrasApuracao): Apura
   if (regras.negativas === "faixa1_depois_faixa2" && realizadasFaixa1Min < 0) {
     realizadasFaixa2Min += realizadasFaixa1Min
     realizadasFaixa1Min = 0
+  } else if (regras.negativas === "faixa2_ate_zerar" && realizadasFaixa1Min < 0) {
+    const daFaixa2 = Math.min(realizadasFaixa2Min, -realizadasFaixa1Min)
+    realizadasFaixa2Min -= daFaixa2
+    realizadasFaixa1Min += daFaixa2
   }
 
   const semBatidas = !leitura.dias.some((d) => d.marcacoes.some((h) => HORA.test(h)))

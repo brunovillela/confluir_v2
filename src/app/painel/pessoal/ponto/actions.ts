@@ -12,7 +12,7 @@ import { depoisDaResposta } from "@/lib/db/avisos"
 import { notificarLiberacaoPessoal, proximaOrdemRemessa } from "@/lib/db/pessoal"
 import { regrasApuracaoPonto, salvarPercentuaisHoraExtra, salvarRegrasApuracaoPonto } from "@/lib/db/ponto-config"
 import { lerCartaoPdf } from "@/lib/db/ponto-cartao-ia"
-import { apurarMes, type RegrasApuracao } from "@/lib/ponto-apuracao"
+import { apurarMes, regraNegativas, type RegrasApuracao } from "@/lib/ponto-apuracao"
 import { lerEspelhoDoRegistro } from "@/lib/db/ponto-marcacoes"
 import { recalcularPosteriores } from "@/lib/db/ponto-cascata"
 import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
@@ -496,7 +496,7 @@ export async function salvarRegrasHoraExtraAction(
     faixa2Sabado: formData.get("faixa2_sabado") === "on",
     faixa2Domingo: formData.get("faixa2_domingo") === "on",
     faixa2Feriado: formData.get("faixa2_feriado") === "on",
-    negativas: formData.get("negativas") === "faixa1_depois_faixa2" ? "faixa1_depois_faixa2" : "faixa1",
+    negativas: regraNegativas(formData.get("negativas")),
     toleranciaDiariaMin: tolerancia,
     ocorrenciasAbonam: [
       ...new Set(

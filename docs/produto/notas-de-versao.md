@@ -46,6 +46,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Novo visual das abas das áreas (Ponto, Férias, Reembolsos, Faltas, ASO…) e das áreas do funcionário — a aba atual em destaque e o total em selo; em Ponto, Justificativas, Horas extras autorizadas e Relatório ficam como atalhos ao lado. Formulários só abrem pelo botão: Regras de hora extra e Registrar falta no topo da área, Acerto recorrente, Novo ASO, Novo atestado, Nova ausência e Novo treinamento. Nas páginas do funcionário, quadro sem nada dá lugar a uma linha com o botão de lançar.
 - Controle de ponto → remessa → Recalcular pelas marcações (novo): refaz as horas realizadas de todos os espelhos do mês de uma vez, pelas regras atuais (por exemplo, a de onde saem as horas a menos), com prévia por funcionário — realizadas e saldo de hoje ao lado dos novos. Só grava os marcados; o antes e o depois ficam no histórico das horas e o saldo dos meses seguintes é refeito.
 - Controle de ponto → Regras: as ocorrências que abonam o dia passam a valer também abreviadas, como saem cortadas no espelho do Secullum ("ATESTAD", "COMPE", "Fer"). Antes, esses dias contavam como falta no recálculo pelas marcações.
+- Controle de ponto → Regras: nova opção para as horas negativas, que descontam da faixa 1 até zerá-la, depois das horas da faixa 2 até zerá-la, e o que ainda sobrar fica negativo na faixa 1. Com ela, a faixa 2 (fim de semana e dia não útil) nunca fica negativa. As duas opções anteriores continuam disponíveis.
 
 ### Veículos
 

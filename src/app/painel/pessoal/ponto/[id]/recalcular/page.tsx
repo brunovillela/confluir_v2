@@ -40,10 +40,11 @@ export default async function RecalcularRemessaPage({
   const comNovo = linhas.filter((l) => l.novo)
   const diferentes = comNovo.filter((l) => l.diferente)
   const soma = (f: (l: (typeof linhas)[number]) => number) => comNovo.reduce((s, l) => s + f(l), 0)
-  const regra =
-    previa.negativas === "faixa1_depois_faixa2"
-      ? `as horas a menos saem da faixa de ${faixas["70"]} até zerá-la e o resto da de ${faixas["100"]}`
-      : `as horas a menos saem só da faixa de ${faixas["70"]}`
+  const regra = {
+    faixa1: `as horas a menos saem só da faixa de ${faixas["70"]}`,
+    faixa1_depois_faixa2: `as horas a menos saem da faixa de ${faixas["70"]} até zerá-la e o resto da de ${faixas["100"]}`,
+    faixa2_ate_zerar: `as horas a menos saem da faixa de ${faixas["70"]} até zerá-la, depois da de ${faixas["100"]} até zerá-la, e o resto fica negativo na de ${faixas["70"]}`,
+  }[previa.negativas]
 
   return (
     <>

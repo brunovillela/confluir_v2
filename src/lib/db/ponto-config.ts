@@ -2,7 +2,7 @@ import "server-only"
 
 import { esquemaAusente } from "@/lib/db/comum"
 import { FAIXAS_PADRAO, faixasDe, type FaixasHE } from "@/lib/faixas-he"
-import { REGRAS_PADRAO, type RegrasApuracao } from "@/lib/ponto-apuracao"
+import { regraNegativas, REGRAS_PADRAO, type RegrasApuracao } from "@/lib/ponto-apuracao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -61,7 +61,7 @@ export async function regrasApuracaoPonto(): Promise<RegrasApuracao> {
     faixa2Sabado: data.he_faixa2_sabado !== false,
     faixa2Domingo: data.he_faixa2_domingo !== false,
     faixa2Feriado: data.he_faixa2_feriado !== false,
-    negativas: data.he_negativas === "faixa1_depois_faixa2" ? "faixa1_depois_faixa2" : "faixa1",
+    negativas: regraNegativas(data.he_negativas),
     toleranciaDiariaMin: Number.isFinite(Number(data.he_tolerancia_diaria_min))
       ? Number(data.he_tolerancia_diaria_min)
       : REGRAS_PADRAO.toleranciaDiariaMin,

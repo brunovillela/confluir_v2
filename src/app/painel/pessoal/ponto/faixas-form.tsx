@@ -97,7 +97,14 @@ export function RegrasHoraExtraForm({
             defaultChecked={regras.negativas === "faixa1_depois_faixa2"}
             className="mt-1"
           />
-          <span>Descontar da faixa 1 até zerar e o que sobrar da faixa 2</span>
+          <span>Descontar da faixa 1 até zerar e o que sobrar da faixa 2 (a faixa 2 pode ficar negativa)</span>
+        </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="radio" name="negativas" value="faixa2_ate_zerar" defaultChecked={regras.negativas === "faixa2_ate_zerar"} className="mt-1" />
+          <span>
+            Descontar da faixa 1 até zerar, depois da faixa 2 até zerar — o que ainda sobrar fica negativo na faixa 1 (a faixa 2
+            nunca fica negativa)
+          </span>
         </label>
       </fieldset>
 
