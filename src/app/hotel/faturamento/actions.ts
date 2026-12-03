@@ -34,7 +34,7 @@ export async function criarFaturaHotel(
   const garantida = ehGarantida(hotel)
   const mes = String(formData.get("mes") ?? "")
   const servicoIds = formData.getAll("servicos").map(String).filter(Boolean)
-  if (garantida && !/^d{4}-d{2}$/.test(mes)) return { erro: "Escolha o mês." }
+  if (garantida && !/^\d{4}-\d{2}$/.test(mes)) return { erro: "Escolha o mês." }
   if (!garantida && servicoIds.length === 0) {
     return { erro: "Selecione pelo menos um serviço para faturar." }
   }

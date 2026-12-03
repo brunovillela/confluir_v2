@@ -2518,7 +2518,7 @@ const NOMES_MES = [
 
 /** "2026-11" → "novembro de 2026". */
 export function mesPorExtenso(mes: string): string {
-  const m = /^(d{4})-(d{2})$/.exec(mes)
+  const m = /^(\d{4})-(\d{2})$/.exec(mes)
   return m ? `${NOMES_MES[Number(m[2]) - 1]} de ${m[1]}` : mes
 }
 
