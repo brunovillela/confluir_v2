@@ -11,6 +11,8 @@ import { valor } from "@/lib/congressos/config"
 import { obterCongresso } from "@/lib/db/congressos"
 import { encerramento } from "@/lib/db/congressos-encerramento"
 import { listarCriancas } from "@/lib/db/congressos-entidades"
+import { meuRelato } from "@/lib/db/congressos-participa"
+import { RelatoNoLink } from "@/app/painel/representacao/congressos/eleicoes-componentes"
 import { CrecheNoLink } from "@/app/painel/representacao/congressos/entidades-componentes"
 import { minhaInscricao } from "@/lib/db/congressos-inscricao"
 import { acessoDeRelatoria, ROTULO_FUNCAO } from "@/lib/db/congressos-relatoria"
@@ -59,6 +61,7 @@ export default async function MinhaParticipacaoPage({
   const regrasMocao = congresso ? regrasDasMocoes(congresso) : null
   const fim = congresso ? await encerramento(congresso.id, tenantId).catch(() => null) : null
   const certificado = congresso ? valor(congresso.config, "encerramento.certificado") !== "nao" : false
+  const relato = eu && congresso?.modo === "participa" ? await meuRelato(congresso.id, tenantId, eu.id).catch(() => null) : null
   const criancas = eu && congresso && valor(congresso.config, "programa.creche") === true ? await listarCriancas(congresso, tenantId, eu.id).catch(() => []) : []
   const podeApresentar = !!eu?.propoe && regrasMocao?.quemApresenta === "participantes"
   const s = SITUACAO[m.situacao] ?? SITUACAO.inscrito
@@ -169,6 +172,17 @@ export default async function MinhaParticipacaoPage({
               <ScrollText className="size-4" />
               Resoluções aprovadas
             </Link>
+          </CardContent>
+        </Card>
+      )}
+
+      {eu && congresso?.modo === "participa" && m.situacao === "confirmado" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Seu relato</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RelatoNoLink token={token} texto={relato?.texto ?? null} enviadoEm={relato?.enviadoEm ?? null} />
           </CardContent>
         </Card>
       )}

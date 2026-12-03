@@ -39,6 +39,10 @@ import { NovaMocaoPainel, ProgressoLimiar } from "../mocoes-componentes"
 import { LerRegimento } from "../ia-componentes"
 import { EncerrarCongresso } from "../encerramento-componentes"
 import { BuscarEtapaAnterior } from "../entidades-componentes"
+import { NovasTeses, ResultadoDaTese, SinteseDoRelato } from "../eleicoes-componentes"
+import { listarEleicoes } from "@/lib/db/congressos-eleicoes"
+import { dadosDoRelato, listarTeses } from "@/lib/db/congressos-participa"
+import { resumoTeses, ROTULO_TESE } from "@/lib/congressos/eleicoes"
 import { resumoResolucoes } from "@/lib/congressos/encerramento"
 import { dadosDaEleicao, encerramento, indicadoresDoCongresso, listarResolucoes } from "@/lib/db/congressos-encerramento"
 import { AtualizarSozinho, CrachasEmLote, DesfazerTroca } from "../dia-componentes"
@@ -68,10 +72,14 @@ import {
 
 export const metadata: Metadata = { title: "Congresso — Confluir" }
 
-const ABAS = ["geral", "dia", "relatoria", "mocoes", "encerramento", "configuracao", "papeis", "delegacao", "programa", "participantes"] as const
+const ABAS = ["geral", "participacao", "dia", "relatoria", "mocoes", "encerramento", "configuracao", "papeis", "delegacao", "programa", "participantes"] as const
 type Aba = (typeof ABAS)[number]
+/** Quando a entidade só participa de um evento externo: delegação, teses e relato (Fase 8B). */
+const ABAS_PARTICIPA: readonly Aba[] = ["geral", "participacao", "participantes", "papeis"]
+const ABAS_PROMOVE: readonly Aba[] = ABAS.filter((a) => a !== "participacao")
 const ROTULO_ABA: Record<Aba, string> = {
   geral: "Visão geral",
+  participacao: "Participação",
   dia: "Dia do evento",
   relatoria: "Relatoria",
   mocoes: "Moções",
@@ -101,7 +109,8 @@ export default async function CongressoPage({
   const sp = await searchParams
   const c = await obterCongresso(id)
   if (!c) notFound()
-  const aba: Aba = (ABAS as readonly string[]).includes(sp.aba ?? "") ? (sp.aba as Aba) : "geral"
+  const abas = c.modo === "participa" ? ABAS_PARTICIPA : ABAS_PROMOVE
+  const aba: Aba = (abas as readonly string[]).includes(sp.aba ?? "") ? (sp.aba as Aba) : "geral"
   const base = `/painel/representacao/congressos/${id}`
   const travado = !!c.regimentoAprovadoEm && valor(c.config, "regimento.trava") === "trava"
 
@@ -139,7 +148,7 @@ export default async function CongressoPage({
 
       <AbasLink
         rotulo="Seções do congresso"
-        abas={ABAS.map((a) => ({
+        abas={abas.map((a) => ({
           href: a === "geral" ? base : `${base}?aba=${a}`,
           rotulo: ROTULO_ABA[a],
           ativo: a === aba,
@@ -148,6 +157,7 @@ export default async function CongressoPage({
       />
 
       {aba === "geral" && <AbaGeral c={c} gestor={gestor} />}
+      {aba === "participacao" && <AbaParticipacao c={c} gestor={gestor} />}
       {aba === "dia" && <AbaDia c={c} gestor={gestor} operador={operador} sessaoId={sp.sessao ?? null} />}
       {aba === "relatoria" && <AbaRelatoria c={c} relator={relator} />}
       {aba === "mocoes" && <AbaMocoes c={c} relator={relator} />}
@@ -158,6 +168,103 @@ export default async function CongressoPage({
       {aba === "programa" && <AbaPrograma c={c} gestor={gestor} />}
       {aba === "participantes" && <AbaParticipantes c={c} gestor={gestor} sp={sp} />}
     </>
+  )
+}
+
+// ── Participação (modo "participa") ─────────────────────────────────────────
+
+async function AbaParticipacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
+  const [teses, relato] = await Promise.all([listarTeses(c), dadosDoRelato(c)])
+  const base = `/painel/representacao/congressos/${c.id}`
+  const r = resumoTeses(teses.map((t) => t.resultado))
+  const confirmados = relato.confirmados
+  return (
+    <div className="grid gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Delegação</CardTitle>
+          <CardDescription>
+            {confirmados} confirmado(s). A entidade indica quem vai, manda a ficha assinada ao evento, e cada pessoa recebe o link pessoal — por onde envia o relato na volta.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href={`${base}?aba=participantes`}>Participantes</Link>
+          </Button>
+          {gestor && (
+            <Button asChild size="sm" variant="outline">
+              <Link href={`${base}/participacao/ficha`} target="_blank">
+                Ficha de indicação (PDF)
+              </Link>
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Teses levadas · {r.total}</CardTitle>
+          <CardDescription>
+            {r.total ? `${r.aprovadas} aprovada(s) de ${r.apreciadas} apreciada(s)${r.pendentes ? ` · ${r.pendentes} aguardando o resultado` : ""}.` : "O que a delegação defende no evento; na volta, marque o resultado de cada uma."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          {teses.length > 0 && (
+            <ol className="grid gap-3">
+              {teses.map((t, i) => (
+                <li key={t.id} className="grid gap-1 border-b pb-3 last:border-0">
+                  <div className="text-sm">
+                    <span className="text-muted-foreground tabular-nums">{i + 1}. </span>
+                    {t.eixo && <span className="text-muted-foreground">[{t.eixo}] </span>}
+                    {t.texto}
+                  </div>
+                  {gestor ? (
+                    <ResultadoDaTese congressoId={c.id} id={t.id} resultado={t.resultado} observacao={t.observacao} />
+                  ) : (
+                    <div className="text-muted-foreground text-xs">
+                      {ROTULO_TESE[t.resultado]}
+                      {t.observacao ? ` · ${t.observacao}` : ""}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+          {gestor && <NovasTeses congressoId={c.id} />}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Relato · {relato.relatos.length} de {confirmados}</CardTitle>
+          <CardDescription>
+            Cada delegado envia o relato pelo link pessoal.{relato.semRelato.length ? ` Ainda não enviaram: ${relato.semRelato.join(", ")}.` : ""}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          {relato.relatos.map((x) => (
+            <div key={x.participanteId} className="grid gap-1">
+              <div className="text-sm font-medium">
+                {x.nome}
+                <span className="text-muted-foreground font-normal">
+                  {x.papel ? ` · ${x.papel}` : ""} · {formatarDataHora(x.enviadoEm)}
+                </span>
+              </div>
+              <p className="text-sm whitespace-pre-wrap">{x.texto}</p>
+            </div>
+          ))}
+          <div className="grid gap-1">
+            <p className="text-sm font-medium">Síntese da coordenação</p>
+            {relato.sinteseEm && (
+              <p className="text-muted-foreground text-xs">
+                Gravada por {relato.sintesePor} em {formatarDataHora(relato.sinteseEm)}
+              </p>
+            )}
+            {gestor ? <SinteseDoRelato congressoId={c.id} texto={relato.sintese} /> : <p className="text-sm whitespace-pre-wrap">{relato.sintese ?? "—"}</p>}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 
@@ -1225,7 +1332,7 @@ async function AbaMocoes({ c, relator }: { c: Congresso; relator: boolean }) {
 }
 
 async function AbaEncerramento({ c, gestor, relator }: { c: Congresso; gestor: boolean; relator: boolean }) {
-  const [fim, ind, rs, eleicao] = await Promise.all([encerramento(c.id), indicadoresDoCongresso(c), listarResolucoes(c), dadosDaEleicao(c)])
+  const [fim, ind, rs, eleicao, outras] = await Promise.all([encerramento(c.id), indicadoresDoCongresso(c), listarResolucoes(c), dadosDaEleicao(c), listarEleicoes(c)])
   const hoje = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" })
   const resumo = resumoResolucoes(rs, hoje)
   const base = `/painel/representacao/congressos/${c.id}`
@@ -1298,19 +1405,25 @@ async function AbaEncerramento({ c, gestor, relator }: { c: Congresso; gestor: b
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Eleição da delegação</CardTitle>
+            <CardTitle>Eleições</CardTitle>
             <CardDescription>
               {!eleicao.regras.ha
-                ? "A configuração não prevê eleição de delegados para a etapa seguinte."
+                ? "Delegação para a etapa seguinte: não prevista na configuração."
                 : eleicao.apurada
-                  ? `${eleitos} eleito(s) para o ${c.etapaSeguinteNome ?? "congresso da etapa seguinte"}.`
-                  : `${eleicao.chapas.length} chapa(s) inscrita(s) · ${eleicao.regras.vagas} vaga(s).`}
+                  ? `Delegação: ${eleitos} eleito(s) para o ${c.etapaSeguinteNome ?? "congresso da etapa seguinte"}.`
+                  : `Delegação: ${eleicao.chapas.length} chapa(s) inscrita(s) · ${eleicao.regras.vagas} vaga(s).`}
+              {outras.length > 0 && ` Outras: ${outras.map((o) => `${o.nome}${o.apuradaEm ? " (apurada)" : ""}`).join(", ")}.`}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-wrap gap-2">
             {relator && eleicao.regras.ha && (
               <Button asChild size="sm" variant="outline">
-                <Link href={`${base}/eleicao`}>Chapas e votos</Link>
+                <Link href={`${base}/eleicao`}>Delegação: chapas e votos</Link>
+              </Button>
+            )}
+            {relator && (
+              <Button asChild size="sm" variant="outline">
+                <Link href={`${base}/eleicoes`}>Direção, conselho e outras</Link>
               </Button>
             )}
           </CardContent>

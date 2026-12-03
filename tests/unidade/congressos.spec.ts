@@ -26,6 +26,20 @@ import {
   vagasDaBase,
 } from "@/lib/congressos/regras"
 import { casarPapel, conferirLinhas, lerGrade } from "@/lib/congressos/importacao"
+import {
+  aplicarBarreira,
+  apurar,
+  conferirParidadeDaChapa,
+  conferirUrna,
+  eleitosComParidade,
+  minimoPorGenero,
+  podeVotarNaUrna,
+  resumoTeses,
+  separarTeses,
+  somarUrnas,
+  type ChapaApuracao,
+  type RegrasEleicaoB,
+} from "@/lib/congressos/eleicoes"
 import { codigoAtual, codigoRecente, codigoValido } from "@/lib/congressos/codigo-sala"
 import {
   alertasDeSentido,
@@ -898,5 +912,148 @@ test.describe("congressos — entidades e cadeia de etapas", () => {
     expect(inscricaoNaCreche({ idade: 7, minima: 1, maxima: 6, vagas: 0, inscritas: 0 }).pode).toBe(false)
     expect(inscricaoNaCreche({ idade: 3, minima: 1, maxima: 6, vagas: 10, inscritas: 10 })).toMatchObject({ pode: true, situacao: "lista_espera" })
     expect(inscricaoNaCreche({ idade: 3, minima: 1, maxima: 6, vagas: 0, inscritas: 99 })).toMatchObject({ pode: true, situacao: "inscrita" })
+  })
+})
+
+test.describe("congressos — eleições com urnas e paridade (Fase 8B)", () => {
+  const P = (id: string, genero: string | null) => ({ id, genero })
+
+  test("mínimo de cada gênero: arredonda para cima, sem passar da metade", () => {
+    expect(minimoPorGenero(9, 50)).toBe(4)
+    expect(minimoPorGenero(5, 50)).toBe(2)
+    expect(minimoPorGenero(8, 30)).toBe(3)
+    expect(minimoPorGenero(8, 0)).toBe(0)
+    expect(minimoPorGenero(1, 50)).toBe(0)
+  })
+
+  test("paridade pula quem impediria o mínimo e mantém a ordem", () => {
+    const lista = [P("h1", "masculino"), P("h2", "masculino"), P("h3", "masculino"), P("m1", "feminino"), P("h4", "masculino"), P("m2", "feminino")]
+    const r = eleitosComParidade(lista, 4, 50)
+    expect(r.eleitos.map((x) => x.id)).toEqual(["h1", "h2", "m1", "m2"])
+    expect(r.pulados.map((x) => x.id)).toEqual(["h3", "h4"])
+    expect(r.aviso).toBeUndefined()
+  })
+
+  test("sem gente bastante de um gênero, completa pela ordem e avisa", () => {
+    const r = eleitosComParidade([P("h1", "M"), P("h2", "M"), P("h3", "M"), P("m1", "F")], 4, 50)
+    expect(r.eleitos.map((x) => x.id).sort()).toEqual(["h1", "h2", "h3", "m1"])
+    expect(r.aviso).toContain("completada pela ordem")
+  })
+
+  test("sem paridade, os primeiros pela ordem", () => {
+    expect(eleitosComParidade([P("a", null), P("b", null), P("c", null)], 2, 0).eleitos.map((x) => x.id)).toEqual(["a", "b"])
+  })
+
+  test("chapa sem titulares bastantes de um gênero é apontada", () => {
+    expect(conferirParidadeDaChapa(["F", "M", "M", "M"], 4, 50)).toContain("faltam 1 mulher")
+    expect(conferirParidadeDaChapa(["F", "F", "M", "M"], 4, 50)).toBeNull()
+    expect(conferirParidadeDaChapa(["M"], 4, 0)).toBeNull()
+  })
+
+  test("cláusula de barreira tira a chapa abaixo do percentual", () => {
+    const r = aplicarBarreira([{ id: "a", votos: 60 }, { id: "b", votos: 35 }, { id: "c", votos: 5 }], 10)
+    expect(r.ficam.map((x) => x.id)).toEqual(["a", "b"])
+    expect(r.barradas.map((x) => x.id)).toEqual(["c"])
+  })
+
+  const regras = (x: Partial<RegrasEleicaoB>): RegrasEleicaoB => ({
+    candidatura: "chapa",
+    porSegmento: false,
+    vagasSegmento: {},
+    vagas: 4,
+    suplentes: 0,
+    apuracao: "proporcional",
+    barreira: 0,
+    paridade: 0,
+    ...x,
+  })
+  const chapa = (id: string, votos: number, generos: string[], inscritaEm = "2027-06-10T10:00:00Z", unidadeId: string | null = null): ChapaApuracao => ({
+    id,
+    votos,
+    inscritaEm,
+    membros: generos.map((g, i) => ({ participanteId: `${id}-${i + 1}`, condicao: "titular" as const, ordem: i + 1, genero: g, unidadeId })),
+  })
+
+  test("proporcional com barreira e paridade dentro da chapa", () => {
+    const r = apurar(regras({ barreira: 10, paridade: 50 }), [chapa("A", 600, ["M", "M", "F", "F"]), chapa("B", 350, ["M", "F", "M", "F"]), chapa("C", 50, ["F", "F", "F", "F"])])
+    expect(r.barradas).toEqual(["C"])
+    expect(r.vagas.get("A")?.titulares).toBe(3)
+    expect(r.vagas.get("B")?.titulares).toBe(1)
+    // Dentro de A (3 vagas, mínimo 1) daria A-1, A-2 e A-3, e B leva o B-1 (homem):
+    // 1 mulher em 4. A paridade vale para a composição (mínimo 2 em 4): A, a
+    // maior bancada, troca o último homem eleito (A-2) pela próxima mulher (A-4).
+    expect(["A-1", "A-3", "A-4"].every((id) => r.eleitos.get(id) === "titular")).toBe(true)
+    expect(r.eleitos.has("A-2")).toBe(false)
+    expect(r.eleitos.get("B-1")).toBe("titular")
+    expect(r.eleitos.has("C-1")).toBe(false)
+    expect(r.avisos.some((x) => x.startsWith("Paridade na composição"))).toBe(true)
+  })
+
+  test("paridade na composição: sem mulher sobrando nas listas, avisa", () => {
+    const r = apurar(regras({ paridade: 50 }), [chapa("A", 700, ["M", "M", "F"]), chapa("B", 300, ["M", "M"])])
+    expect(r.vagas.get("A")?.titulares).toBe(3)
+    expect(r.avisos.some((x) => x.includes("não houve candidatos bastantes"))).toBe(true)
+  })
+
+  test("majoritária com empate não elege", () => {
+    const r = apurar(regras({ apuracao: "majoritaria" }), [chapa("A", 10, ["M"]), chapa("B", 10, ["F"])])
+    expect(r.empate).toBe(true)
+    expect(r.eleitos.size).toBe(0)
+  })
+
+  test("individual: os mais votados com paridade; os seguintes, suplentes", () => {
+    const cand = (id: string, votos: number, g: string) => chapa(id, votos, [g])
+    const r = apurar(regras({ candidatura: "individual", vagas: 2, suplentes: 1, paridade: 50 }), [cand("h1", 50, "M"), cand("h2", 40, "M"), cand("m1", 30, "F"), cand("m2", 10, "F")])
+    expect(r.eleitos.get("h1-1")).toBe("titular")
+    expect(r.eleitos.get("m1-1")).toBe("titular")
+    expect(r.eleitos.get("h2-1")).toBe("suplente")
+    expect(r.eleitos.has("m2-1")).toBe(false)
+  })
+
+  test("por segmento: cada segmento elege as suas vagas entre os seus", () => {
+    const cand = (id: string, votos: number, seg: string) => chapa(id, votos, ["F"], "2027-06-10T10:00:00Z", seg)
+    const r = apurar(regras({ porSegmento: true, candidatura: "individual", vagasSegmento: { usu: 2, trab: 1 } }), [
+      cand("u1", 9, "usu"),
+      cand("u2", 7, "usu"),
+      cand("u3", 3, "usu"),
+      cand("t1", 2, "trab"),
+      cand("t2", 5, "trab"),
+      cand("x1", 99, "outro"),
+    ])
+    expect([...r.eleitos.keys()].sort()).toEqual(["t2-1", "u1-1", "u2-1"])
+    expect(r.avisos.some((a) => a.includes("sem vagas"))).toBe(true)
+  })
+
+  test("soma das urnas: só as apuradas contam", () => {
+    const m = somarUrnas(
+      [
+        { urnaId: "u1", chapaId: "A", votos: 10 },
+        { urnaId: "u2", chapaId: "A", votos: 5 },
+        { urnaId: "u3", chapaId: "A", votos: 100 },
+      ],
+      new Set(["u1", "u2"])
+    )
+    expect(m.get("A")).toBe(15)
+  })
+
+  test("conferência da urna aponta diferença entre cédulas, votantes e votos", () => {
+    expect(conferirUrna({ cedulas: 50, votantes: 50, votosNasChapas: 45, brancos: 3, nulos: 2 })).toEqual([])
+    const p = conferirUrna({ cedulas: 51, votantes: 50, votosNasChapas: 45, brancos: 3, nulos: 2 })
+    expect(p).toHaveLength(2)
+  })
+
+  test("quem pode votar na urna", () => {
+    const base = { votaEleicao: true, votoSoSubstituindo: false, emExercicio: true, credenciado: true, jaVotou: false, segmentoUrna: null, segmentoPessoa: null, urnaAberta: true }
+    expect(podeVotarNaUrna(base).pode).toBe(true)
+    expect(podeVotarNaUrna({ ...base, jaVotou: true }).motivo).toContain("Já votou")
+    expect(podeVotarNaUrna({ ...base, credenciado: false }).pode).toBe(false)
+    expect(podeVotarNaUrna({ ...base, segmentoUrna: "usu", segmentoPessoa: "trab" }).motivo).toContain("outro segmento")
+    expect(podeVotarNaUrna({ ...base, votaEleicao: false, votoSoSubstituindo: true, emExercicio: false }).motivo).toContain("Suplente")
+    expect(podeVotarNaUrna({ ...base, urnaAberta: false }).pode).toBe(false)
+  })
+
+  test("teses: separa por parágrafo e resume o resultado", () => {
+    expect(separarTeses("1. Reajuste pelo ICV.\n\nTese 2: Fim do banco de horas.\n\n  ")).toEqual(["Reajuste pelo ICV.", "Fim do banco de horas."])
+    expect(resumoTeses(["aprovada", "aprovada_alterada", "rejeitada", "pendente", "nao_apreciada"])).toEqual({ total: 5, aprovadas: 2, apreciadas: 3, pendentes: 1 })
   })
 })

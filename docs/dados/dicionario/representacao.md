@@ -2,7 +2,7 @@
 
 # Representação, acordos e negociações
 
-53 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
+60 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -24,7 +24,10 @@
 | [congresso_crachas](#congresso_crachas) | **sensível: sindical** | Vias do crachá de cada participante. Só a via ativa vale; segunda via invalida a anterior. O QR leva um código cujo hash fica aqui. |
 | [congresso_criancas](#congresso_criancas) | identificação, **sensível: saúde** | Creche do congresso: crianças dos participantes, idade, cuidados (alergia, medicação) e quem pode buscar. |
 | [congresso_eixos](#congresso_eixos) | — | Eixos temáticos do congresso. |
+| [congresso_eleicao_votantes](#congresso_eleicao_votantes) | **sensível: sindical** | Quem já votou em cada eleição (não em quem votou): impede votar duas vezes, em qualquer urna, e confere as cédulas da urna. |
+| [congresso_eleicoes](#congresso_eleicoes) | — | Eleições do congresso além da delegação da Fase 6 (direção, conselho fiscal, delegação por segmento…): vagas, chapa ou candidatura individua… |
 | [congresso_falas](#congresso_falas) | identificação | Fila de fala da plenária: quem se inscreveu, tipo (fala, a favor, contra, questão de ordem, esclarecimento, encaminhamento, declaração de vo… |
+| [congresso_fiscais](#congresso_fiscais) | **sensível: sindical** | Fiscais indicados por cada chapa, para a eleição toda ou para uma urna. |
 | [congresso_grupo_funcoes](#congresso_grupo_funcoes) | **sensível: sindical** | Coordenação e relatoria de cada grupo de trabalho, eleitas no grupo ou indicadas pela comissão. |
 | [congresso_grupos](#congresso_grupos) | — | Grupos de trabalho (GT) do congresso, com eixo e vagas. |
 | [congresso_mocao_assinaturas](#congresso_mocao_assinaturas) | **sensível: sindical** | Assinaturas de moções: participante, versão e hash do texto lido, papel e base naquele instante, meio (link pessoal, estação da mesa, papel)… |
@@ -38,12 +41,16 @@
 | [congresso_proposta_origens](#congresso_proposta_origens) | — | De quais propostas uma proposta fundida nasceu, para rastrear qualquer resolução até o apontamento inicial. |
 | [congresso_proposta_versoes](#congresso_proposta_versoes) | identificação | Cada versão do texto de uma proposta, com o motivo (grupo, consolidação, fusão, plenária). Só inserção: texto nunca é sobrescrito. |
 | [congresso_propostas](#congresso_propostas) | — | Propostas do congresso: caderno de teses, etapas anteriores, novas no grupo ou em plenária, e as nascidas de fusão. O texto atual é a última… |
+| [congresso_relatos](#congresso_relatos) | **sensível: sindical** | Relato de cada delegado na volta de um evento externo, enviado pelo link pessoal. |
 | [congresso_resolucao_eventos](#congresso_resolucao_eventos) | identificação | Acompanhamento de cada resolução: mudança de situação, vínculo, nota. Só inserção. |
 | [congresso_resolucoes](#congresso_resolucoes) | identificação | Resoluções do congresso: o texto aprovado (de uma proposta, de uma moção ou avulsa), marca de reservada (fora do caderno público, como estra… |
 | [congresso_sessoes](#congresso_sessoes) | — | Sessões do programa (plenária, mesa, grupo, setorial, atividade conjunta…), com horário. |
 | [congresso_substituicoes](#congresso_substituicoes) | **sensível: sindical** | Suplente que assume no lugar de um titular, com quem autorizou. Desfazer não apaga: marca desfeita_em. |
 | [congresso_sugestoes_ia](#congresso_sugestoes_ia) | identificação | Sugestões da IA na relatoria do congresso (redação, fusão, eixo, abrangência, competência, correlação entre grupos, síntese, triagem de moçã… |
+| [congresso_teses](#congresso_teses) | — | Teses que a entidade leva a um evento externo (modo participa) e o resultado obtido lá. |
 | [congresso_unidades](#congresso_unidades) | — | Bases, entidades, segmentos ou ramos que formam as delegações, com limite de delegados e número de sócios para o cálculo de vagas. |
+| [congresso_urna_votos](#congresso_urna_votos) | — | Votos de cada chapa ou candidatura em cada urna, lançados na apuração. |
+| [congresso_urnas](#congresso_urnas) | identificação | Urnas da eleição: local, segmento, coordenador, abertura e encerramento, cédulas encontradas, brancos, nulos e ocorrências da apuração. |
 | [congresso_votacao_itens](#congresso_votacao_itens) | — | Propostas de cada votação da plenária (uma, ou várias numa votação em bloco). |
 | [congresso_votacoes](#congresso_votacoes) | identificação | Resultado de cada votação da plenária (de uma proposta ou de um bloco): forma, contagem do crachá, maioria aplicada e resultado. Votos indiv… |
 | [congresso_votacoes_vivo](#congresso_votacoes_vivo) | identificação | Votação eletrônica aberta pela mesa da plenária: item votado, sigilo (aberta ou secreta), simples ou priorização, base de votantes, abertura… |
@@ -392,6 +399,7 @@ Quem compõe cada chapa: participante, base, titular ou suplente, ordem e se foi
 | `ordem` | integer | não | `0` |  |  |  |
 | `eleito` | boolean | sim |  |  |  |  |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `cargo` | text | sim |  |  | **sensível: sindical** | Cargo que a pessoa ocupará se a chapa for eleita (presidente, secretária…). |
 
 Checks: `congresso_chapa_membros_condicao_check` `CHECK ((condicao = ANY (ARRAY['titular'::text, 'suplente'::text])))`
 
@@ -421,10 +429,11 @@ Chapas inscritas na eleição da delegação para a etapa seguinte, com horário
 | `inscrita_por` | text | sim |  |  | identificação | Quem registrou a inscrição. |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim |  |  |  |  |
+| `eleicao_id` | uuid | sim |  | → congresso_eleicoes (**cascade**) | nenhum | Eleição a que a chapa (ou candidatura individual) pertence; nula = eleição da delegação da Fase 6. |
 
 Checks: `congresso_chapas_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congresso_chapas_numero_check` `CHECK ((numero > 0))`; `congresso_chapas_situacao_check` `CHECK ((situacao = ANY (ARRAY['inscrita'::text, 'homologada'::text, 'impugnada'::text, 'retirada'::text])))`; `congresso_chapas_vagas_suplentes_check` `CHECK (((vagas_suplentes IS NULL) OR (vagas_suplentes >= 0)))`; `congresso_chapas_vagas_titulares_check` `CHECK (((vagas_titulares IS NULL) OR (vagas_titulares >= 0)))`; `congresso_chapas_votos_check` `CHECK (((votos IS NULL) OR (votos >= 0)))`
 
-Índices: `congresso_chapas_numero`, `congresso_chapas_pkey`
+Índices: `congresso_chapas_numero_eleicao`, `congresso_chapas_pkey`
 
 ## congresso_config_versoes
 
@@ -525,6 +534,72 @@ Checks: `congresso_eixos_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))
 
 Índices: `congresso_eixos_pkey`
 
+## congresso_eleicao_votantes
+
+Quem já votou em cada eleição (não em quem votou): impede votar duas vezes, em qualquer urna, e confere as cédulas da urna.
+
+- **LGPD:** **sensível: sindical** · titulares: delegados votantes
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `eleicao_id` | uuid | não |  | → congresso_eleicoes (**cascade**) |  |  |
+| `participante_id` | uuid | não |  | → congresso_participantes (**cascade**) |  |  |
+| `urna_id` | uuid | sim |  | → congresso_urnas (set null) |  |  |
+| `registrado_por` | text | sim |  |  | identificação | Mesário que registrou o voto na urna. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Índices: `congresso_eleicao_votantes_pkey`, `congresso_eleicao_votantes_um`, `congresso_eleicao_votantes_urna`
+
+## congresso_eleicoes
+
+Eleições do congresso além da delegação da Fase 6 (direção, conselho fiscal, delegação por segmento…): vagas, chapa ou candidatura individual, apuração majoritária ou proporcional, cláusula de barreira, paridade de gênero, aclamação de chapa única, urnas ou crachá, posse.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `nome` | text | não |  |  |  |  |
+| `objeto` | text | não | `'direcao'::text` |  |  |  |
+| `candidatura` | text | não | `'chapa'::text` |  |  |  |
+| `por_segmento` | boolean | não | `false` |  |  |  |
+| `vagas_segmento` | jsonb | não | `'{}'::jsonb` |  | nenhum | Vagas por segmento (id da unidade do tipo segmento → número), na eleição entre pares. |
+| `vagas` | integer | não | `1` |  |  |  |
+| `suplentes` | integer | não | `0` |  |  |  |
+| `apuracao` | text | não | `'majoritaria'::text` |  |  |  |
+| `barreira` | numeric(5,2) | não | `0` |  | nenhum | Cláusula de barreira: % mínimo dos votos válidos para a chapa ter vaga na apuração proporcional. |
+| `paridade` | numeric(5,2) | não | `0` |  | nenhum | Mínimo de cada gênero na composição eleita, em % (50 = paridade); 0 = sem regra. |
+| `chapa_completa` | boolean | não | `true` |  |  |  |
+| `quem_compoe` | text | não | `'delegados_credenciados'::text` |  |  |  |
+| `chapa_unica` | text | não | `'aclamacao'::text` |  |  |  |
+| `forma_voto` | text | não | `'urna'::text` |  |  |  |
+| `inscricao_inicio` | timestamp with time zone | sim |  |  |  |  |
+| `inscricao_fim` | timestamp with time zone | sim |  |  |  |  |
+| `posse` | text | não | `'imediata'::text` |  |  |  |
+| `posse_em` | date | sim |  |  |  |  |
+| `apurada_em` | timestamp with time zone | sim |  |  |  |  |
+| `aclamada_em` | timestamp with time zone | sim |  |  |  |  |
+| `aclamacao_obs` | text | sim |  |  | nenhum | Registro da autorização da plenária para a aclamação da chapa única. |
+| `brancos` | integer | sim |  |  |  |  |
+| `nulos` | integer | sim |  |  |  |  |
+| `ordem` | integer | não | `0` |  |  |  |
+| `criada_por` | text | sim |  |  | identificação | Quem cadastrou a eleição. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Checks: `congresso_eleicoes_apuracao_check` `CHECK ((apuracao = ANY (ARRAY['majoritaria'::text, 'proporcional'::text])))`; `congresso_eleicoes_barreira_check` `CHECK (((barreira >= (0)::numeric) AND (barreira <= (100)::numeric)))`; `congresso_eleicoes_brancos_check` `CHECK (((brancos IS NULL) OR (brancos >= 0)))`; `congresso_eleicoes_candidatura_check` `CHECK ((candidatura = ANY (ARRAY['chapa'::text, 'individual'::text])))`; `congresso_eleicoes_chapa_unica_check` `CHECK ((chapa_unica = ANY (ARRAY['votacao'::text, 'aclamacao'::text])))`; `congresso_eleicoes_forma_voto_check` `CHECK ((forma_voto = ANY (ARRAY['urna'::text, 'cracha'::text])))`; `congresso_eleicoes_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congresso_eleicoes_nulos_check` `CHECK (((nulos IS NULL) OR (nulos >= 0)))`; `congresso_eleicoes_objeto_check` `CHECK ((objeto = ANY (ARRAY['direcao'::text, 'conselho_fiscal'::text, 'delegacao'::text, 'outro'::text])))`; `congresso_eleicoes_paridade_check` `CHECK (((paridade >= (0)::numeric) AND (paridade <= (50)::numeric)))`; `congresso_eleicoes_posse_check` `CHECK ((posse = ANY (ARRAY['imediata'::text, 'data'::text])))`; `congresso_eleicoes_quem_compoe_check` `CHECK ((quem_compoe = ANY (ARRAY['delegados_credenciados'::text, 'credenciados'::text, 'participantes'::text])))`; `congresso_eleicoes_suplentes_check` `CHECK (((suplentes >= 0) AND (suplentes <= 500)))`; `congresso_eleicoes_vagas_check` `CHECK (((vagas >= 1) AND (vagas <= 500)))`
+
+Índices: `congresso_eleicoes_congresso`, `congresso_eleicoes_pkey`
+
 ## congresso_falas
 
 Fila de fala da plenária: quem se inscreveu, tipo (fala, a favor, contra, questão de ordem, esclarecimento, encaminhamento, declaração de voto), ordem e cronômetro.
@@ -556,6 +631,30 @@ Fila de fala da plenária: quem se inscreveu, tipo (fala, a favor, contra, quest
 Checks: `congresso_falas_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congresso_falas_segundos_check` `CHECK ((segundos > 0))`; `congresso_falas_situacao_check` `CHECK ((situacao = ANY (ARRAY['inscrita'::text, 'falando'::text, 'concluida'::text, 'cancelada'::text])))`; `congresso_falas_tipo_check` `CHECK ((tipo = ANY (ARRAY['fala'::text, 'a_favor'::text, 'contra'::text, 'questao_ordem'::text, 'esclarecimento'::text, 'encaminhamento'::text, 'declaracao_voto'::text])))`
 
 Índices: `congresso_falas_congresso`, `congresso_falas_pkey`, `congresso_falas_uma_falando`
+
+## congresso_fiscais
+
+Fiscais indicados por cada chapa, para a eleição toda ou para uma urna.
+
+- **LGPD:** **sensível: sindical** · titulares: fiscais indicados pelas chapas
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `eleicao_id` | uuid | não |  | → congresso_eleicoes (**cascade**) |  |  |
+| `chapa_id` | uuid | não |  | → congresso_chapas (**cascade**) |  |  |
+| `urna_id` | uuid | sim |  | → congresso_urnas (**cascade**) |  |  |
+| `participante_id` | uuid | sim |  | → congresso_participantes (set null) |  |  |
+| `nome` | text | não |  |  | identificação | Nome do fiscal. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `congresso_fiscais_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`
+
+Índices: `congresso_fiscais_eleicao`, `congresso_fiscais_pkey`
 
 ## congresso_grupo_funcoes
 
@@ -922,6 +1021,28 @@ Checks: `congresso_propostas_classificacao_check` `CHECK (((classificacao IS NUL
 
 Índices: `congresso_propostas_eixo`, `congresso_propostas_grupo`, `congresso_propostas_numero`, `congresso_propostas_origem_unica`, `congresso_propostas_pkey`
 
+## congresso_relatos
+
+Relato de cada delegado na volta de um evento externo, enviado pelo link pessoal.
+
+- **LGPD:** **sensível: sindical** · titulares: delegados da entidade
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `participante_id` | uuid | não |  | → congresso_participantes (**cascade**) |  |  |
+| `texto` | text | não |  |  | **sensível: sindical** | Texto do relato do delegado. |
+| `enviado_em` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Checks: `congresso_relatos_texto_check` `CHECK ((length(TRIM(BOTH FROM texto)) > 0))`
+
+Índices: `congresso_relatos_pkey`, `congresso_relatos_um`
+
 ## congresso_resolucao_eventos
 
 Acompanhamento de cada resolução: mudança de situação, vínculo, nota. Só inserção.
@@ -1060,6 +1181,31 @@ Checks: `congresso_sugestoes_ia_funcao_check` `CHECK ((funcao = ANY (ARRAY['refi
 
 Índices: `congresso_sugestoes_ia_congresso`, `congresso_sugestoes_ia_pkey`, `congresso_sugestoes_ia_propostas`
 
+## congresso_teses
+
+Teses que a entidade leva a um evento externo (modo participa) e o resultado obtido lá.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `texto` | text | não |  |  |  |  |
+| `eixo` | text | sim |  |  |  |  |
+| `ordem` | integer | não | `0` |  |  |  |
+| `resultado` | text | não | `'pendente'::text` |  |  |  |
+| `observacao` | text | sim |  |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Checks: `congresso_teses_resultado_check` `CHECK ((resultado = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'aprovada_alterada'::text, 'rejeitada'::text, 'nao_apreciada'::text, 'retirada'::text])))`; `congresso_teses_texto_check` `CHECK ((length(TRIM(BOTH FROM texto)) > 0))`
+
+Índices: `congresso_teses_congresso`, `congresso_teses_pkey`
+
 ## congresso_unidades
 
 Bases, entidades, segmentos ou ramos que formam as delegações, com limite de delegados e número de sócios para o cálculo de vagas.
@@ -1097,6 +1243,62 @@ Bases, entidades, segmentos ou ramos que formam as delegações, com limite de d
 Checks: `congresso_unidades_limite_delegados_check` `CHECK (((limite_delegados IS NULL) OR (limite_delegados >= 0)))`; `congresso_unidades_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congresso_unidades_socios_check` `CHECK (((socios IS NULL) OR (socios >= 0)))`; `congresso_unidades_tipo_check` `CHECK ((tipo = ANY (ARRAY['base'::text, 'entidade'::text, 'segmento'::text, 'ramo'::text, 'delegacao'::text])))`
 
 Índices: `congresso_unidades_nome`, `congresso_unidades_pkey`, `congresso_unidades_token`
+
+## congresso_urna_votos
+
+Votos de cada chapa ou candidatura em cada urna, lançados na apuração.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `urna_id` | uuid | não |  | → congresso_urnas (**cascade**) |  |  |
+| `chapa_id` | uuid | não |  | → congresso_chapas (**cascade**) |  |  |
+| `votos` | integer | não | `0` |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `congresso_urna_votos_votos_check` `CHECK ((votos >= 0))`
+
+Índices: `congresso_urna_votos_pkey`, `congresso_urna_votos_um`
+
+## congresso_urnas
+
+Urnas da eleição: local, segmento, coordenador, abertura e encerramento, cédulas encontradas, brancos, nulos e ocorrências da apuração.
+
+- **LGPD:** identificação
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `eleicao_id` | uuid | não |  | → congresso_eleicoes (**cascade**) |  |  |
+| `nome` | text | não |  |  |  |  |
+| `local` | text | sim |  |  |  |  |
+| `unidade_id` | uuid | sim |  | → congresso_unidades (set null) |  |  |
+| `coordenador_id` | uuid | sim |  | → congresso_participantes (set null) |  |  |
+| `coordenador_nome` | text | sim |  |  | identificação | Coordenador ou mesário responsável pela urna. |
+| `situacao` | text | não | `'preparada'::text` |  |  |  |
+| `aberta_em` | timestamp with time zone | sim |  |  |  |  |
+| `encerrada_em` | timestamp with time zone | sim |  |  |  |  |
+| `apurada_em` | timestamp with time zone | sim |  |  |  |  |
+| `cedulas` | integer | sim |  |  |  |  |
+| `brancos` | integer | sim |  |  |  |  |
+| `nulos` | integer | sim |  |  |  |  |
+| `ocorrencias` | text | sim |  |  | nenhum | Ocorrências registradas na urna e na apuração (ata). |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Checks: `congresso_urnas_brancos_check` `CHECK (((brancos IS NULL) OR (brancos >= 0)))`; `congresso_urnas_cedulas_check` `CHECK (((cedulas IS NULL) OR (cedulas >= 0)))`; `congresso_urnas_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congresso_urnas_nulos_check` `CHECK (((nulos IS NULL) OR (nulos >= 0)))`; `congresso_urnas_situacao_check` `CHECK ((situacao = ANY (ARRAY['preparada'::text, 'aberta'::text, 'encerrada'::text, 'apurada'::text])))`
+
+Índices: `congresso_urnas_eleicao`, `congresso_urnas_pkey`
 
 ## congresso_votacao_itens
 
@@ -1261,6 +1463,9 @@ Congressos, plenárias e conferências que a entidade promove ou de que particip
 | `inscricao_publica` | boolean | não | `false` |  | nenhum | Liga a inscrição pela página pública; a janela de datas vem da configuração (inscricao.abre/fecha). |
 | `encerrado_em` | timestamp with time zone | sim |  |  | nenhum | Quando a comissão encerrou o congresso (resoluções geradas, relatório e certificados liberados). |
 | `encerrado_por` | text | sim |  |  | identificação | Quem encerrou o congresso. |
+| `relato_sintese` | text | sim |  |  | nenhum | Síntese do relato da participação, escrita pela coordenação. |
+| `relato_em` | timestamp with time zone | sim |  |  | nenhum | Quando a síntese do relato foi gravada. |
+| `relato_por` | text | sim |  |  | identificação | Quem gravou a síntese do relato. |
 
 Checks: `congressos_edicao_check` `CHECK (((edicao IS NULL) OR (edicao > 0)))`; `congressos_modo_check` `CHECK ((modo = ANY (ARRAY['promove'::text, 'participa'::text])))`; `congressos_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congressos_situacao_check` `CHECK ((situacao = ANY (ARRAY['preparacao'::text, 'inscricoes'::text, 'em_andamento'::text, 'encerrado'::text, 'cancelado'::text])))`
 

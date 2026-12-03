@@ -91,6 +91,7 @@ erDiagram
     uuid id PK
     uuid emp_proprietaria_id FK
     uuid congresso_id FK
+    uuid eleicao_id FK
   }
   congresso_config_versoes {
     uuid id PK
@@ -116,11 +117,33 @@ erDiagram
     uuid emp_proprietaria_id FK
     uuid congresso_id FK
   }
+  congresso_eleicao_votantes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid eleicao_id FK
+    uuid participante_id FK
+    uuid urna_id FK
+  }
+  congresso_eleicoes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+  }
   congresso_falas {
     uuid id PK
     uuid emp_proprietaria_id FK
     uuid congresso_id FK
     uuid sessao_id FK
+    uuid participante_id FK
+  }
+  congresso_fiscais {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid eleicao_id FK
+    uuid chapa_id FK
+    uuid urna_id FK
     uuid participante_id FK
   }
   congresso_grupo_funcoes {
@@ -218,6 +241,12 @@ erDiagram
     uuid fundida_em FK
     uuid origem_proposta_id FK
   }
+  congresso_relatos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid participante_id FK
+  }
   congresso_resolucao_eventos {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -257,10 +286,30 @@ erDiagram
     uuid grupo_id FK
     uuid mocao_id FK
   }
+  congresso_teses {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+  }
   congresso_unidades {
     uuid id PK
     uuid emp_proprietaria_id FK
     uuid congresso_id FK
+  }
+  congresso_urna_votos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid urna_id FK
+    uuid chapa_id FK
+  }
+  congresso_urnas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid eleicao_id FK
+    uuid unidade_id FK
+    uuid coordenador_id FK
   }
   congresso_votacao_itens {
     uuid id PK
@@ -395,6 +444,7 @@ erDiagram
   congresso_chapa_membros }o--|| congresso_chapas : "chapa_id"
   congresso_chapa_membros }o--|| congresso_participantes : "participante_id"
   congresso_chapa_membros }o--|| congressos : "congresso_id"
+  congresso_chapas }o--o| congresso_eleicoes : "eleicao_id"
   congresso_chapas }o--|| congressos : "congresso_id"
   congresso_config_versoes }o--o| usuarios : "autor_id"
   congresso_config_versoes }o--|| congressos : "congresso_id"
@@ -404,9 +454,19 @@ erDiagram
   congresso_criancas }o--|| congresso_participantes : "participante_id"
   congresso_criancas }o--|| congressos : "congresso_id"
   congresso_eixos }o--|| congressos : "congresso_id"
+  congresso_eleicao_votantes }o--o| congresso_urnas : "urna_id"
+  congresso_eleicao_votantes }o--|| congresso_eleicoes : "eleicao_id"
+  congresso_eleicao_votantes }o--|| congresso_participantes : "participante_id"
+  congresso_eleicao_votantes }o--|| congressos : "congresso_id"
+  congresso_eleicoes }o--|| congressos : "congresso_id"
   congresso_falas }o--o| congresso_participantes : "participante_id"
   congresso_falas }o--o| congresso_sessoes : "sessao_id"
   congresso_falas }o--|| congressos : "congresso_id"
+  congresso_fiscais }o--o| congresso_participantes : "participante_id"
+  congresso_fiscais }o--o| congresso_urnas : "urna_id"
+  congresso_fiscais }o--|| congresso_chapas : "chapa_id"
+  congresso_fiscais }o--|| congresso_eleicoes : "eleicao_id"
+  congresso_fiscais }o--|| congressos : "congresso_id"
   congresso_grupo_funcoes }o--|| congresso_grupos : "grupo_id"
   congresso_grupo_funcoes }o--|| congresso_participantes : "participante_id"
   congresso_grupo_funcoes }o--|| congressos : "congresso_id"
@@ -451,6 +511,8 @@ erDiagram
   congresso_propostas }o--o| congresso_propostas : "fundida_em"
   congresso_propostas }o--o| congresso_propostas : "origem_proposta_id"
   congresso_propostas }o--|| congressos : "congresso_id"
+  congresso_relatos }o--|| congresso_participantes : "participante_id"
+  congresso_relatos }o--|| congressos : "congresso_id"
   congresso_resolucao_eventos }o--|| congresso_resolucoes : "resolucao_id"
   congresso_resolucao_eventos }o--|| congressos : "congresso_id"
   congresso_resolucoes }o--o| congresso_eixos : "eixo_id"
@@ -470,7 +532,15 @@ erDiagram
   congresso_sugestoes_ia }o--o| congresso_grupos : "grupo_id"
   congresso_sugestoes_ia }o--o| congresso_mocoes : "mocao_id"
   congresso_sugestoes_ia }o--|| congressos : "congresso_id"
+  congresso_teses }o--|| congressos : "congresso_id"
   congresso_unidades }o--|| congressos : "congresso_id"
+  congresso_urna_votos }o--|| congresso_chapas : "chapa_id"
+  congresso_urna_votos }o--|| congresso_urnas : "urna_id"
+  congresso_urna_votos }o--|| congressos : "congresso_id"
+  congresso_urnas }o--o| congresso_participantes : "coordenador_id"
+  congresso_urnas }o--o| congresso_unidades : "unidade_id"
+  congresso_urnas }o--|| congresso_eleicoes : "eleicao_id"
+  congresso_urnas }o--|| congressos : "congresso_id"
   congresso_votacao_itens }o--o| congresso_mocoes : "mocao_id"
   congresso_votacao_itens }o--o| congresso_propostas : "proposta_id"
   congresso_votacao_itens }o--|| congresso_votacoes : "votacao_id"

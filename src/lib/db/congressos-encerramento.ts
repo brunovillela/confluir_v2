@@ -444,6 +444,7 @@ export async function dadosDaEleicao(c: Congresso): Promise<DadosEleicao> {
       .select("id, numero, nome, situacao, motivo, votos, vagas_titulares, vagas_suplentes, inscrita_em, inscrita_por")
       .eq("emp_proprietaria_id", emp)
       .eq("congresso_id", c.id)
+      .is("eleicao_id", null) // Fase 8B: chapas de outras eleições ficam em congressos-eleicoes
       .order("numero"),
     admin.from("congresso_chapa_membros").select("id, chapa_id, participante_id, unidade_id, condicao, ordem, eleito").eq("emp_proprietaria_id", emp).eq("congresso_id", c.id),
   ])
@@ -553,13 +554,14 @@ export async function inscreverChapa(
 export async function situacaoDaChapa(ctx: Contexto, chapaId: string, situacao: Chapa["situacao"], motivo: string | null): Promise<{ erro?: string }> {
   if ((situacao === "impugnada" || situacao === "retirada") && !motivo?.trim()) return { erro: "Informe o motivo." }
   const admin = await createAdminClient()
-  const { data: apurada } = await admin.from("congresso_chapas").select("id").eq("emp_proprietaria_id", ctx.tenantId).eq("congresso_id", ctx.c.id).not("vagas_titulares", "is", null).limit(1)
+  const { data: apurada } = await admin.from("congresso_chapas").select("id").eq("emp_proprietaria_id", ctx.tenantId).eq("congresso_id", ctx.c.id).is("eleicao_id", null).not("vagas_titulares", "is", null).limit(1)
   if (apurada?.length) return { erro: "A eleição já foi apurada: desfaça a apuração antes." }
   const { error } = await admin
     .from("congresso_chapas")
     .update({ situacao, motivo: motivo?.trim() || null, updated_at: agoraIso() })
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("congresso_id", ctx.c.id)
+    .is("eleicao_id", null)
     .eq("id", chapaId)
   return error ? { erro: mensagemErro(error) } : {}
 }
@@ -591,8 +593,15 @@ export async function apurarEleicao(ctx: Contexto, votos: Record<string, number>
 
 export async function desfazerApuracao(ctx: Contexto): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
-  await admin.from("congresso_chapas").update({ votos: null, vagas_titulares: null, vagas_suplentes: null, updated_at: agoraIso() }).eq("emp_proprietaria_id", ctx.tenantId).eq("congresso_id", ctx.c.id)
-  await admin.from("congresso_chapa_membros").update({ eleito: null }).eq("emp_proprietaria_id", ctx.tenantId).eq("congresso_id", ctx.c.id)
+  const { data: chs } = await admin
+    .from("congresso_chapas")
+    .update({ votos: null, vagas_titulares: null, vagas_suplentes: null, updated_at: agoraIso() })
+    .eq("emp_proprietaria_id", ctx.tenantId)
+    .eq("congresso_id", ctx.c.id)
+    .is("eleicao_id", null)
+    .select("id")
+  const ids = (chs ?? []).map((c) => c.id as string)
+  if (ids.length) await admin.from("congresso_chapa_membros").update({ eleito: null }).eq("emp_proprietaria_id", ctx.tenantId).in("chapa_id", ids)
   return {}
 }
 

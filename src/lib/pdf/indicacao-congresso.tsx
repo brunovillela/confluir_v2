@@ -19,6 +19,8 @@ export type DadosIndicacaoPDF = {
   hash: string | null
   valida: boolean
   geradoEm: string
+  /** Modo "participa": a entidade envia a ficha ao evento externo, assinada à mão (linha em branco). */
+  manual?: boolean
 }
 
 const s = StyleSheet.create({
@@ -66,8 +68,18 @@ export function IndicacaoPDF({ d }: { d: DadosIndicacaoPDF }) {
           </View>
         ))}
 
-        <Text style={s.secao}>Assinatura eletrônica do representante legal</Text>
-        {d.assinadaEm ? (
+        {d.manual ? (
+          <View wrap={false}>
+            <Text style={s.secao}>Assinatura do representante legal</Text>
+            <Text style={s.texto}>Declaro que represento legalmente {d.entidade} e indico a delegação acima.</Text>
+            <Text style={{ marginTop: 36 }}>Local e data: ______________________________________________</Text>
+            <Text style={{ marginTop: 36 }}>__________________________________________________________</Text>
+            <Text style={s.sub}>Nome, cargo e assinatura</Text>
+          </View>
+        ) : (
+          <Text style={s.secao}>Assinatura eletrônica do representante legal</Text>
+        )}
+        {d.manual ? null : d.assinadaEm ? (
           <View>
             <Text style={s.texto}>
               Assinado por <Text style={s.bold}>{d.representante}</Text>
@@ -83,7 +95,8 @@ export function IndicacaoPDF({ d }: { d: DadosIndicacaoPDF }) {
         )}
 
         <Text style={s.rodape} fixed>
-          Gerado em {d.geradoEm} · Assinatura eletrônica entre as partes (MP 2.200-2/2001, art. 10, §2º), aceita conforme o regimento.
+          Gerado em {d.geradoEm}
+          {d.manual ? "" : " · Assinatura eletrônica entre as partes (MP 2.200-2/2001, art. 10, §2º), aceita conforme o regimento."}
         </Text>
       </Page>
     </Document>
