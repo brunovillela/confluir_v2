@@ -143,7 +143,7 @@ agência cota. Até 20 itens por viagem.
   não ser os melhores, e o pedido chega à equipe marcado *em cima da hora*.
 </Aviso>
 
-<Print src="viagens/solicitar.png" alt="Minhas viagens com o formulário Solicitar viagem aberto: no alto, Para quem é a viagem, com Para mim marcado e Para outra pessoa ao lado; motivo, departamento que banca, evento, dois itens de passagem com tipo, origem, destino, data, saída a partir de e chegada até, bagagem extra, necessidades especiais e observações, um item de hospedagem com cidade, check-in e check-out, os botões para acrescentar passagem e hospedagem e, abaixo, as listas Em andamento, Histórico e Pedidas para outras pessoas, com quem viaja em cada uma." legenda="O pedido: a viagem inteira, item por item." />
+<Print src="viagens/solicitar.png" alt="Minhas viagens com o formulário Solicitar viagem aberto: no alto, Para quem é a viagem, com Para você; motivo, departamento que banca, evento, projeto, um item de passagem com tipo, origem, destino, data, saída a partir de e chegada até, bagagem extra, necessidades especiais e observações, um item de hospedagem com cidade, check-in, check-out, o quarto Coletivo marcado e o campo Prefere dividir com, os botões para acrescentar passagem e hospedagem e, abaixo, o resumo do ano e as listas Em andamento e Histórico." legenda="O pedido: a viagem inteira, item por item." />
 
 ## Pedir para outra pessoa
 
@@ -182,15 +182,17 @@ viagens, e você recebe os avisos junto com quem viaja.
 
 | Situação | O que quer dizer | O que você pode fazer |
 |---|---|---|
-| **Solicitada** | Ninguém começou a atender. | **Cancelar** na lista. |
-| **Em atendimento** | A equipe começou a cotar ou já registrou alguma reserva. | Pedir o cancelamento à equipe. |
-| **Atendida** | Todos os itens têm reserva; o aviso saiu. | Conferir as reservas; pedir remarcação à equipe. |
+| **Solicitada** | Ninguém começou a atender. | **Cancelar** na lista, ou **Editar pedido** na página da viagem. |
+| **Em atendimento** | A equipe começou a cotar ou já registrou alguma reserva. | **Pedir alteração ou cancelamento** à equipe. |
+| **Atendida** | Todos os itens têm reserva; o aviso saiu. | Conferir as reservas, pôr na agenda, **Pedir alteração ou cancelamento**. |
 | **Recusada** | A equipe não vai atender o pedido. O motivo aparece na página. | Fazer outro pedido, se for o caso. |
 | **Cancelada** | A viagem não vai acontecer: cancelada por você (motivo "Cancelada por quem pediu.") ou pela equipe, com o motivo. | — |
 
 ## Acompanhar e cancelar
 
-Em **Minhas viagens** ficam três listas:
+Em **Minhas viagens**, o cartão **Próximas viagens** traz as reservadas que
+ainda vão acontecer, com data, horário, hotel, localizador e o botão **Pôr na
+agenda** (Google, Outlook ou celular). Abaixo ficam três listas:
 
 - **Em andamento**: as solicitadas e em atendimento.
 - **Histórico**: atendidas, recusadas e canceladas.
@@ -207,15 +209,21 @@ Para **cancelar**, clique em **Cancelar** na linha de uma viagem
 quem viaja e quem pediu. Depois que a equipe começou a atender, o botão some:
 a reserva pode já ter custo, e o cancelamento é com a equipe.
 
-<Print src="viagens/minhas.png" alt="Minhas viagens: o botão Solicitar viagem, a lista Em andamento com uma viagem solicitada a Brasília e a ação Cancelar, e o Histórico com uma viagem atendida a Macaé." legenda="Minhas viagens: o que está em andamento e o que já passou." />
+Aí o caminho é **Pedir alteração ou cancelamento**, na página da viagem: escolha
+**Alterar a viagem** ou **Cancelar a viagem**, escreva o que precisa e clique em
+**Enviar pedido**. A equipe é avisada, e o pedido e a resposta ficam em **Seus
+pedidos à equipe**. Nada muda até a equipe responder.
+
+<Print src="viagens/minhas.png" alt="Minhas viagens: o botão Solicitar viagem, o resumo do ano, a lista Em andamento com uma viagem solicitada a Brasília e a ação Cancelar, e o Histórico com uma viagem atendida a Macaé e o link Pedir alteração." legenda="Minhas viagens: o que está em andamento e o que já passou." />
 
 Clique na viagem para abrir a página dela: **Dados da viagem** (motivo,
 departamento, evento, data do atendimento) e **Passagens e hospedagens**, com o
 que foi pedido e, em cada item atendido, o bloco **Reservado**: localizador,
-quem emitiu, os detalhes da reserva e o link **Abrir PDF** do bilhete ou
-voucher. O valor pago fica só com a equipe.
+quem emitiu, os detalhes da reserva e o link **Abrir arquivo** do bilhete
+ou voucher. Em quarto dividido, aparece também **Divide o quarto com**. O valor
+pago fica só com a equipe.
 
-<Print src="viagens/minha-viagem.png" alt="Viagem atendida vista por quem viaja: os dados da viagem e, em cada item, o bloco Reservado com o localizador, a empresa que emitiu e os detalhes da reserva." legenda="A viagem atendida, do jeito que quem viaja vê." />
+<Print src="viagens/minha-viagem.png" alt="Viagem atendida vista por quem viaja: o botão Pedir alteração ou cancelamento, os dados da viagem, o botão Baixar para a agenda e, em cada item, o bloco Reservado com o localizador, a empresa que emitiu e os detalhes da reserva." legenda="A viagem atendida, do jeito que quem viaja vê." />
 
 ## Os avisos que você recebe
 
@@ -228,6 +236,9 @@ Quando a equipe conclui, recusa ou cancela a viagem, quem viaja e quem pediu
 - o **e-mail**, se o e-mail dessa mesma opção está ligado em *Meu perfil →
   Avisos*. O e-mail da reserva traz cada item com o pedido e a reserva, e o
   link do bilhete ou voucher, que vale por 7 dias.
+
+Na véspera da viagem, ou no próprio dia, quem viaja recebe um lembrete com os
+dados da reserva, pelos mesmos canais.
 
 <Aviso tipo="atencao" titulo="Ligue o e-mail de viagens">
   O e-mail não vem ligado. Quem tem conta e não ligou o e-mail de viagens em

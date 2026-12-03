@@ -64,8 +64,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Viagens
 
-- Faturas: depois que uma fatura com a ordem cancelada é desfeita, a ordem antiga não pode mais ser reaberta, para a agência não ser paga duas vezes. O manual explica como refazer a fatura.
+- Solicitações: o CSV ganhou a coluna Quarto, com o tipo e todos os ocupantes (Quarto duplo: Ana, Bia), mesmo os de viagens fora do filtro.
 - Nova fatura: o quarto dividido aparece como um bloco e entra inteiro numa fatura só. O valor total é digitado uma vez e se divide igual, por noites ou à mão; a parte de cada pessoa vai para a conta dela. Ler com IA preenche o total do quarto, mesmo que a fatura traga só um dos hóspedes. Se o lançamento não se completa, o valor de cada item volta ao da reserva.
+- Faturas: depois que uma fatura com a ordem cancelada é desfeita, a ordem antiga não pode mais ser reaberta, para a agência não ser paga duas vezes. O manual explica como refazer a fatura.
 - Atendimento: quando nenhum e-mail sai ao concluir, a mensagem diz os motivos possíveis (sem e-mail cadastrado, e-mail de viagens não ligado ou falha no envio), em vez de culpar o cadastro.
 
 ### Hospedagem
@@ -113,6 +114,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Meu cadastro: o filiado inclui, altera e exclui a própria conta bancária ou Pix. Vale depois que o Financeiro confirma.
 - A tela de entrada tem o link Dúvidas? Veja como entrar, que abre o passo a passo sem login.
 - Contribuição: se as cobranças Pix não carregarem, a página avisa em vez de dizer que não há cobrança.
+
+### Manual
+
+- Viagens: artigos e imagens atualizados com Montar quarto, o quarto na fatura, Editar pedido, Pedir alteração ou cancelamento e Pôr na agenda.
 
 ## 01/12/2026 — Ofícios: enviar para assinatura depois de salvar
 

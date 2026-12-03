@@ -8,6 +8,7 @@ import {
   noitesDe,
   nomeDoQuarto,
   pesoDaSugestao,
+  quartosComOcupantes,
 } from "../../src/lib/viagens-quartos"
 
 test.describe("quartos divididos em Viagens", () => {
@@ -53,6 +54,33 @@ test.describe("quartos divididos em Viagens", () => {
     const dora = { nome: "Dora Reis", cidade: "Macaé", quartoPedido: "coletivo", dividirCom: "Ana Lima" }
     const ordem = [dora, carla, bia].sort((x, y) => pesoDaSugestao(eu, y) - pesoDaSugestao(eu, x))
     expect(ordem.map((o) => o.nome)).toEqual(["Bia Costa", "Carla Dias", "Dora Reis"])
+  })
+})
+
+test.describe("quarto na exportação", () => {
+  const viagem = (nome: string, situacao: string, id: string, quartoId: string | null, reservado = false) => ({
+    beneficiarioNome: nome,
+    situacao,
+    itens: [{ id, quartoId, reservado }],
+  })
+
+  test("tipo e ocupantes, iguais em todas as linhas do quarto", () => {
+    const q = quartosComOcupantes([
+      viagem("Caio", "atendida", "c", "q1", true),
+      viagem("Ana", "em_atendimento", "a", "q1", true),
+      viagem("Bia", "solicitada", "b", null),
+    ])
+    expect(q.get("a")).toBe("Quarto duplo: Ana, Caio")
+    expect(q.get("c")).toBe(q.get("a"))
+    expect(q.has("b")).toBe(false)
+  })
+
+  test("cancelada antes da reserva sai do quarto; depois, fica", () => {
+    const base = [viagem("Ana", "atendida", "a", "q", true), viagem("Bia", "atendida", "b", "q", true)]
+    expect(quartosComOcupantes([...base, viagem("Caio", "cancelada", "c", "q")]).get("a")).toBe("Quarto duplo: Ana, Bia")
+    expect(quartosComOcupantes([...base, viagem("Caio", "cancelada", "c", "q", true)]).get("c")).toBe(
+      "Quarto triplo: Ana, Bia, Caio"
+    )
   })
 })
 

@@ -51,6 +51,8 @@ Assim, fatura, rateio por conta, taxa da agência, ordem de pagamento e relatór
 
 ## Fase 4: relatórios e manual
 
+> Feita em 02/12/2026.
+
 - Exportação com a coluna Quarto (tipo e ocupantes).
 - Manual de Viagens com prints, "O que há de novo" e base de ajuda.
 

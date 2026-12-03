@@ -520,6 +520,15 @@ const SHOTS_ANTIGOS = [
   ["/painel/pessoal/diarias/contas?quadro=convidado", "viagens/contas-convidados.png", { altura: 760 }],
   */
 
+  // Rodada de 02/12: quartos divididos em Viagens, com o mesmo seed (as rotas
+  // da rodada de 25/09 mudaram: a lista fica em /solicitacoes).
+  /* (já capturado)
+  ["/painel/institucional/viagens/solicitacoes", "viagens/lista.png", { fullPage: true, esperar: "Ana Paula Mendes" }],
+  ["/painel/institucional/viagens/7a100000-0000-4000-8000-000000000001","viagens/quarto.png",{"esperar":"Montar quarto","passos":[{"clicar":"Montar quarto"},{"clicar":"css=input[name=ocupante]:not(:checked)"},{"preencher":["input[role=combobox]","Tech"]},{"clicar":"Tech Suprimentos"},{"preencher":["input[name=localizador]","HN-70412"]},{"preencher":["input[name=valor_total]","640,00"]},{"preencher":["input[name=reserva_endereco]","Hotel Nacional, Setor Hoteleiro Sul Q. 1"]},{"preencher":["textarea[name=reserva_descricao]","Café incluso, check-in a partir das 14h."]}],"altura":1420,"scrollTo":"Cidade"}],
+  ["/painel/institucional/viagens/faturas/nova","viagens/fatura-nova.png",{"fullPage":true,"preencher":[["input[role=combobox]","Tech"]],"apos":["Tech Suprimentos","css=input[type=checkbox][aria-label^=\"Incluir o\"]"],"passos":[{"selecionar":["select[name=forma_pagamento]","Depósito bancário (TED)"]},{"pausa":6000}],"scrollTo":"Nova fatura"}],
+  ["/painel/perfil/viagens?novo=1", "viagens/solicitar.png", { esperar: "Acrescentar hospedagem", altura: 2200, abrir: ["Acrescentar hospedagem"], passos: [{ clicar: "Coletivo" }] }],
+  */
+
   /* Rodada de 24/09: "Assembleias" virou "Votações" (já capturado).
   ["/painel/espacos/9e000000-0000-4000-8000-000000000001", "espacos/detalhe.png", { fullPage: true, esperar: "Quando pode ser cedido" }],
   ["/painel/espacos/pedidos/9e000000-0000-4000-8000-0000000000a1", "espacos/pedido.png", { fullPage: true, esperar: "Assinatura do termo" }],

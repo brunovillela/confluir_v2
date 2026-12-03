@@ -30,6 +30,7 @@ const D = "11111111-1111-4111-8111-111111111111"
 const DEMO = "22222222-2222-4222-8222-222222222222"
 const MARIANA = "ab000000-0000-4000-8000-000000000021"
 const CARLOS = "ab000000-0000-4000-8000-000000000022"
+const JOSE = "ab000000-0000-4000-8000-000000000023"
 const DEPTO_ADM = "de100000-0000-4000-8000-000000000001"
 const DEPTO_OPE = "de100000-0000-4000-8000-000000000002"
 const CC_ADM = "cc000000-0000-4000-8000-000000000001" // Despesas Administrativas
@@ -47,6 +48,7 @@ const FATURA = "7a300000-0000-4000-8000-000000000001"
 const PROCESSO = "7a400000-0000-4000-8000-000000000001"
 const ORDEM = "7a500000-0000-4000-8000-000000000001"
 const FORNECIMENTO = "7a600000-0000-4000-8000-000000000001"
+const QUARTO = "7a700000-0000-4000-8000-000000000001"
 const PDF = "viagens/faturas/print-demo-f1.pdf"
 
 const ok = (rotulo) => ({ error }) => {
@@ -60,13 +62,14 @@ if (process.argv.includes("--sem-diretor")) {
 }
 
 // ── Limpeza ─────────────────────────────────────────────────────────────────
-const viagens = [1, 2, 3, 4, 5, 6].map(V)
+const viagens = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(V)
 await db.from("viagens_itens").update({ fatura_id: null }).in("solicitacao_id", viagens)
 await db.from("viagens_faturas").delete().eq("id", FATURA)
 await db.from("compras_fornecimentos").delete().eq("id", FORNECIMENTO)
 await db.from("ordens_pagamento").delete().eq("id", ORDEM) // rateio cai em cascata
 await db.from("compras_solicitacoes").delete().eq("id", PROCESSO)
 await db.from("viagens_solicitacoes").delete().in("id", viagens) // itens em cascata
+await db.from("viagens_quartos").delete().eq("id", QUARTO)
 await db
   .from("pessoal_diarias_centros_custo")
   .delete()
@@ -115,7 +118,9 @@ await db
   .then(ok("contas convidado"))
 
 // ── Viagens ─────────────────────────────────────────────────────────────────
-const agora = new Date()
+// Data fixa: as viagens são de outubro de 2026, e o pedido precisa vir antes
+// delas. Viagem atendida com data futura mandaria o lembrete da véspera.
+const agora = new Date("2026-09-25T13:42:00Z")
 const diasAtras = (n) => new Date(agora.getTime() - n * 86400000).toISOString()
 // Lote: o PostgREST põe NULL (não o default) nas colunas ausentes de uma linha.
 const base = { emp_proprietaria_id: D, solicitante_id: DEMO }
@@ -134,6 +139,11 @@ await db
     { ...base, id: V(5), beneficiario_tipo: "diretor", beneficiario_usuario_id: DEMO, departamento_id: DEPTO_ADM, motivo: "Plenária estadual em Macaé", situacao: "atendida", atendido_por: DEMO, atendido_em: diasAtras(20), created_at: diasAtras(25) },
     // 6. Convidado recusado.
     { ...base, id: V(6), beneficiario_tipo: "convidado", convidado_nome: "Roberto Siqueira", convidado_email: "roberto.siqueira@exemplo.com", departamento_id: DEPTO_OPE, motivo: "Debate sobre a campanha salarial", situacao: "recusada", motivo_situacao: "O debate passou a ser on-line; não há deslocamento.", atendido_por: DEMO, encerrado_em: diasAtras(6), created_at: diasAtras(7) },
+    // 7. Diretor na mesma cidade e noites da 1: os dois montam um quarto.
+    { ...base, id: V(7), beneficiario_tipo: "diretor", beneficiario_usuario_id: CARLOS, departamento_id: DEPTO_OPE, evento_id: EVENTO, motivo: "Encontro de Formação Sindical em Brasília", situacao: "solicitada", created_at: diasAtras(1) },
+    // 8 e 9. Quarto duplo já reservado, a faturar.
+    { ...base, id: V(8), beneficiario_tipo: "diretor", beneficiario_usuario_id: JOSE, departamento_id: DEPTO_OPE, motivo: "Seminário regional em Campos", situacao: "em_atendimento", atendido_por: DEMO, created_at: diasAtras(6) },
+    { ...base, id: V(9), beneficiario_tipo: "diretor", beneficiario_usuario_id: CARLOS, departamento_id: DEPTO_OPE, motivo: "Seminário regional em Campos", situacao: "em_atendimento", atendido_por: DEMO, created_at: diasAtras(6) },
   ])
   .then(ok("viagens"))
 
@@ -143,16 +153,44 @@ const item = (n, v, ordem, campos) => ({
   solicitacao_id: V(v),
   ordem,
   bagagem_extra: false,
+  quarto_pedido: "individual",
   ...campos,
 })
 const ida = (origem, destino, data) => ({ tipo: "passagem", modal: "aerea", origem, destino, data_viagem: data })
 const hotel = (cidade, checkin, checkout) => ({ tipo: "hospedagem", cidade, checkin, checkout })
+// Quarto dividido: a parte de cada um é a metade do total.
+const duplo = {
+  quarto_id: QUARTO,
+  quarto_pedido: "coletivo",
+  fornecedor_id: TECH,
+  localizador: "HC-5518",
+  reserva_descricao: "Café incluso, check-in a partir das 14h.",
+  reserva_endereco: "Hotel do Centro, Rua Treze de Maio 120",
+  valor: 260,
+}
+await db
+  .from("viagens_quartos")
+  .insert({
+    id: QUARTO,
+    emp_proprietaria_id: D,
+    cidade: "Campos dos Goytacazes",
+    checkin: "2026-10-20",
+    checkout: "2026-10-22",
+    fornecedor_id: TECH,
+    localizador: duplo.localizador,
+    reserva_descricao: duplo.reserva_descricao,
+    reserva_endereco: duplo.reserva_endereco,
+    valor_total: 520,
+    divisao: "igual",
+    criado_por: DEMO,
+  })
+  .then(ok("quarto"))
 await db
   .from("viagens_itens")
   .insert([
     item(1, 1, 0, { ...ida("Rio de Janeiro (GIG)", "Brasília (BSB)", "2026-10-28"), saida_criterio: "depois", saida_hora: "07:00", chegada_criterio: "ate", chegada_hora: "12:00", bagagem_extra: true, bagagem_descricao: "1 mala de 23 kg com o material do encontro" }),
     item(2, 1, 1, { ...ida("Brasília (BSB)", "Rio de Janeiro (GIG)", "2026-10-30"), saida_criterio: "depois", saida_hora: "17:00" }),
-    item(3, 1, 2, { ...hotel("Brasília", "2026-10-28", "2026-10-30"), observacoes: "Perto do Centro de Convenções, se possível." }),
+    item(3, 1, 2, { ...hotel("Brasília", "2026-10-28", "2026-10-30"), quarto_pedido: "coletivo", dividir_com: "Carlos Andrade", observacoes: "Perto do Centro de Convenções, se possível." }),
     item(4, 2, 0, { ...ida("Macaé", "Rio de Janeiro", "2026-10-15"), modal: "rodoviaria", saida_criterio: "depois", saida_hora: "06:00", chegada_criterio: "ate", chegada_hora: "10:00", fornecedor_id: TECH, localizador: "1001-44871", reserva_descricao: "Viação 1001 — sai 06:30 da rodoviária de Macaé, chega 09:40 na Novo Rio. Poltrona 12.", valor: 118.5 }),
     item(5, 2, 1, { ...hotel("Rio de Janeiro", "2026-10-15", "2026-10-16"), necessidades_especiais: "Quarto acessível (cadeira de rodas)." }),
     item(6, 3, 0, { ...ida("São Paulo (CGH)", "Brasília (BSB)", "2026-10-28"), chegada_criterio: "ate", chegada_hora: "11:00", fornecedor_id: TECH, localizador: "KLM7QZ", reserva_descricao: "LATAM LA 3540 — sai 08:10 de Congonhas, chega 09:55 em Brasília.", valor: 540 }),
@@ -161,6 +199,9 @@ await db
     item(9, 5, 0, { ...ida("Rio de Janeiro", "Macaé", "2026-09-05"), modal: "rodoviaria", fornecedor_id: TECH, localizador: "1001-39920", reserva_descricao: "Viação 1001 — sai 07:00 da Novo Rio, chega 10:10 em Macaé.", valor: 112 }),
     item(10, 5, 1, { ...hotel("Macaé", "2026-09-05", "2026-09-06"), fornecedor_id: POUSADA, localizador: "PMA-771", reserva_descricao: "Pousada Mar Azul, Av. Atlântica 200 — café incluso.", valor: 260 }),
     item(11, 6, 0, { ...ida("Campos dos Goytacazes", "Rio de Janeiro", "2026-10-02"), modal: "rodoviaria" }),
+    item(12, 7, 0, { ...hotel("Brasília", "2026-10-28", "2026-10-30"), quarto_pedido: "coletivo" }),
+    item(13, 8, 0, { ...hotel("Campos dos Goytacazes", "2026-10-20", "2026-10-22"), ...duplo }),
+    item(14, 9, 0, { ...hotel("Campos dos Goytacazes", "2026-10-20", "2026-10-22"), ...duplo }),
   ])
   .then(ok("itens"))
 
@@ -309,4 +350,4 @@ for (const l of linhas) {
     .then(ok("item faturado"))
 }
 
-console.log(`Semente de Viagens pronta: 6 viagens, 11 itens, fatura de R$ ${(totalC / 100).toFixed(2)}.`)
+console.log(`Semente de Viagens pronta: 9 viagens, 14 itens, um quarto duplo, fatura de R$ ${(totalC / 100).toFixed(2)}.`)

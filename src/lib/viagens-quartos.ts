@@ -40,6 +40,36 @@ export function dividirCentavos(totalC: number, pesos: number[]): number[] {
   return partes
 }
 
+/**
+ * Quarto de cada hospedagem, com todos os ocupantes ("Quarto duplo: Ana, Bia"),
+ * por id do item. Vale para a lista inteira: o colega pode estar numa viagem
+ * que o filtro deixou de fora. Quem teve a viagem cancelada ou recusada antes
+ * da reserva não ocupa o quarto; depois dela, mantém a parte.
+ */
+export function quartosComOcupantes(
+  viagens: {
+    situacao: string
+    beneficiarioNome: string
+    itens: { id: string; quartoId: string | null; reservado: boolean }[]
+  }[]
+): Map<string, string> {
+  const quartos = new Map<string, { itemId: string; nome: string }[]>()
+  for (const v of viagens) {
+    const encerrada = v.situacao === "cancelada" || v.situacao === "recusada"
+    for (const i of v.itens) {
+      if (!i.quartoId || (encerrada && !i.reservado)) continue
+      quartos.set(i.quartoId, [...(quartos.get(i.quartoId) ?? []), { itemId: i.id, nome: v.beneficiarioNome }])
+    }
+  }
+  const porItem = new Map<string, string>()
+  for (const ocupantes of quartos.values()) {
+    const nome = nomeDoQuarto(ocupantes.length)
+    const nomes = ocupantes.map((o) => o.nome).sort((a, b) => a.localeCompare(b, "pt-BR"))
+    for (const o of ocupantes) porItem.set(o.itemId, `${nome[0].toUpperCase()}${nome.slice(1)}: ${nomes.join(", ")}`)
+  }
+  return porItem
+}
+
 export type QuartoFaturado = { quartoId: string; total: number; divisao: DivisaoQuarto }
 
 /**

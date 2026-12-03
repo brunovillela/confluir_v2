@@ -12,6 +12,7 @@ import {
   ROTULO_MODAL,
   ROTULO_SITUACAO_VIAGEM,
 } from "@/lib/viagens-constantes"
+import { quartosComOcupantes } from "@/lib/viagens-quartos"
 
 /**
  * Exporta a lista de viagens com os filtros da tela, UMA LINHA POR ITEM
@@ -36,6 +37,7 @@ export async function GET(request: NextRequest) {
   }
   const moeda = (v: number | null) => (v === null ? "" : v.toFixed(2).replace(".", ","))
 
+  const quartos = quartosComOcupantes(viagens)
   const linhas: string[][] = []
   const comAlteracao = filtro.alteracao ? await viagensComAlteracaoAberta() : undefined
   for (const v of filtrarViagens(viagens, filtro, comAlteracao)) {
@@ -64,6 +66,7 @@ export async function GET(request: NextRequest) {
         i.checkout ? formatarData(i.checkout) : "",
         i.tipo === "hospedagem" ? (i.quartoPedido === "coletivo" ? "Coletivo" : "Individual") : "",
         i.tipo === "hospedagem" ? (i.dividirCom ?? "") : "",
+        quartos.get(i.id) ?? "",
         i.fornecedorNome ?? "",
         i.localizador ?? "",
         moeda(i.valor),
@@ -88,6 +91,7 @@ export async function GET(request: NextRequest) {
     "Check-out",
     "Quarto pedido",
     "Prefere dividir com",
+    "Quarto",
     "Agência",
     "Localizador",
     "Valor (R$)",

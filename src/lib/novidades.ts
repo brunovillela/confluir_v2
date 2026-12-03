@@ -67,6 +67,8 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [
+      { modulo: "Viagens", texto: "Solicitações: o CSV ganhou a coluna Quarto, com o tipo e todos os ocupantes (Quarto duplo: Ana, Bia), mesmo os de viagens fora do filtro." },
+      { modulo: "Manual", texto: "Viagens: artigos e imagens atualizados com Montar quarto, o quarto na fatura, Editar pedido, Pedir alteração ou cancelamento e Pôr na agenda." },
       { modulo: "Pessoal", texto: "Ponto → Relatório: o botão Consolidado gera um PDF curto com as horas extras por mês e por faixa e quem realizou." },
       { modulo: "Viagens", texto: "Nova fatura: o quarto dividido aparece como um bloco e entra inteiro numa fatura só. O valor total é digitado uma vez e se divide igual, por noites ou à mão; a parte de cada pessoa vai para a conta dela. Ler com IA preenche o total do quarto, mesmo que a fatura traga só um dos hóspedes. Se o lançamento não se completa, o valor de cada item volta ao da reserva." },
       { modulo: "Representação Sindical", texto: "Oposição: Registrar envio à empresa vale para quem configura ou para quem avalia." },

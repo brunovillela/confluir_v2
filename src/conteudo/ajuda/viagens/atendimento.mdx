@@ -18,26 +18,30 @@ Institucional → **Viagens** mostra três cartões:
 
 Em **Solicitações**, cada linha é uma viagem: o **Nº** (link para a viagem),
 **Quem viaja** (com o quadro: Diretor(a), Funcionário(a) ou Convidado(a)), os
-**Itens** com as datas, o **Departamento** que banca, a data em que foi
-**Pedida** e a **Situação**. Pedido aberto feito com menos antecedência que a
+**Itens** com as datas, o **Departamento** que banca, a data da **Viagem** (e,
+abaixo, quando foi pedida) e a **Situação**. A lista vai de 50 em 50. Pedido aberto feito com menos antecedência que a
 recomendada ganha a marca *em cima da hora* abaixo da situação. O alto do
 cartão diz quantas estão no filtro e quantas aguardam atendimento. O botão
 **Faturas**, no topo, mostra quantos itens esperam fatura.
 
 ### Filtros
 
-Preencha e clique em **Filtrar**. Os filtros combinam entre si, e **Limpar**
+Os atalhos do alto levam direto a **Aguardando atendimento** e a **Pedidos de
+quem viaja** (alteração ou cancelamento sem resposta), com o total de cada um;
+**Todas** volta à lista inteira. Para o resto, preencha e clique em **Filtrar**. Os filtros combinam entre si, e **Limpar**
 volta à lista inteira.
 
 | Filtro | Como funciona |
 |---|---|
-| **Pessoa** | Parte do nome de quem viaja, sem se preocupar com acento. |
+| **Busca** | Nome de quem viaja ou de quem pediu, nº, motivo, evento, cidade, trecho, agência ou localizador, sem se preocupar com acento. |
 | **Serviço** | **Passagens** ou **Hospedagens**: viagens que têm ao menos um item daquele tipo. |
 | **Situação** | Uma situação, ou **Aguardando atendimento**, que junta as solicitadas e as em atendimento. |
 | **Quem viaja** | **Diretores**, **Funcionários** ou **Convidados**. |
 | **Evento** | Só os eventos que aparecem em alguma viagem. |
 | **Agência** | Só as agências que já têm reserva registrada. |
 | **Viagem de … até** | Pela primeira data da viagem (ida ou check-in). |
+| **Ordem** | **Pedido mais recente** ou **Viagem mais próxima**. |
+| **Só com pedido de quem viaja** | Só as viagens com pedido de alteração ou cancelamento sem resposta. |
 
 ### Exportar (CSV)
 
@@ -45,11 +49,13 @@ O botão **CSV** baixa o que está filtrado, **uma linha por item** (bilhete ou
 estadia), separado por ponto e vírgula. As colunas: Viagem nº, Situação, Quem
 viaja, Quadro, Departamento, Evento, Motivo, Pedida em, Serviço, Tipo de
 passagem, Trecho / cidade, Data / check-in, Check-out, **Quarto pedido**,
-**Prefere dividir com**, Agência, Localizador, Valor (R$) e Faturado. É o
+**Prefere dividir com**, **Quarto**, Agência, Localizador, Valor (R$) e
+Faturado. **Quarto** traz o tipo e todos os ocupantes ("Quarto duplo: Ana,
+Bia"), mesmo os de viagens fora do filtro; vem em branco em quem não divide. É o
 arquivo para conferir com a agência e para montar os quartos coletivos. A
 exportação fica registrada na auditoria.
 
-<Print src="viagens/lista.png" alt="Passagens e hospedagens: o botão Faturas com três itens a faturar, o botão Lançar viagem, os filtros de pessoa, serviço, situação, quem viaja, evento, agência e período, os botões Limpar, CSV e Filtrar, e a lista com seis viagens em situações diferentes." legenda="A lista da equipe, com os filtros e a exportação." />
+<Print src="viagens/lista.png" alt="Solicitações: o botão Faturas com cinco itens a faturar, o botão Lançar viagem, os atalhos Aguardando atendimento, Pedidos de quem viaja e Todas, os filtros de busca, serviço, situação, quem viaja, evento, agência, período e ordem, os botões Limpar, CSV e Filtrar, e a lista com nove viagens em situações diferentes, algumas com quarto coletivo." legenda="A lista da equipe, com os filtros e a exportação." />
 
 ## Lançar em nome de outra pessoa
 
@@ -128,13 +134,16 @@ hospedagens**, com o **Total reservado**.
 | **Agência ou operadora** | A empresa que emitiu, buscada nos fornecedores. É por ela que o item aparece na fatura. Sem agência, o item aparece na fatura de qualquer agência. |
 | **Localizador** | O código da reserva (ex.: XPTO12) ou o número da reserva do hotel. |
 | **Valor (R$)** | Quanto custou. Aceita "1.234,56" ou "1234.56". Não aceita valor negativo. Sugere o valor na hora da fatura. |
-| **Detalhes da reserva** | Voo, horários, bagagem; ou hotel, endereço, café, horário do check-in. Vai no e-mail. |
-| **Bilhete (PDF)** ou **Voucher (PDF)** | Só PDF, até 4 MB. Para tirar o arquivo, marque **Remover o arquivo atual**. |
+| **Sai às** e **Chega às** | Só na passagem. Para viagem noturna, marque **Chega em outro dia** e informe a data. |
+| **Hotel e endereço** | Só na hospedagem. |
+| **Detalhes da reserva** | Voo, bagagem; ou café, horário do check-in. Vai no e-mail. |
+| **Bilhete** ou **Voucher (PDF ou foto)** | PDF, JPG, PNG ou WEBP, até 4 MB. Para tirar o arquivo, marque **Remover o arquivo atual**. |
+| **Usar a mesma agência e o mesmo localizador…** | Aparece quando há outros itens sem reserva (ida e volta no mesmo bilhete). O valor e o bilhete de cada item continuam separados. |
 
 O **localizador** ou os **detalhes da reserva** bastam: um dos dois é
 obrigatório. O que estiver aqui vai no e-mail a quem viaja.
 
-<Print src="viagens/atendimento.png" alt="Viagem em atendimento: os botões Concluir e avisar (ainda bloqueado), Recusar e Cancelar viagem com o aviso de que falta a reserva de um item; a passagem rodoviária já reservada, com localizador, empresa, detalhes e valor; e a hospedagem marcada Falta reservar, com o formulário da reserva aberto." legenda="O atendimento: um item reservado, o outro sendo preenchido." />
+<Print src="viagens/atendimento.png" alt="Viagem em atendimento: os botões Concluir e avisar (ainda bloqueado), Recusar, Cancelar viagem e Editar pedido, com o aviso de que falta a reserva de um item; a passagem rodoviária já reservada, com localizador, empresa, detalhes e valor; e a hospedagem marcada Falta reservar, com o botão Montar quarto e o formulário da reserva aberto." legenda="O atendimento: um item reservado, o outro sendo preenchido." />
 
 ### Montar um quarto dividido
 
@@ -172,6 +181,8 @@ aparece ao lado do nome e não trava nada.
   </Passo>
 </PassoAPasso>
 
+<Print src="viagens/quarto.png" alt="Montar quarto aberto na hospedagem de uma viagem: o quarto pedido é coletivo, com preferência por Carlos Andrade; em Quem fica neste quarto, as duas pessoas marcadas, com a viagem, a cidade, as datas e o que cada uma pediu; a agência, o número da reserva, o valor total de R$ 640,00, o hotel, os detalhes e o voucher; e a divisão Igual para todos, com R$ 320,00 para cada um." legenda="Montar quarto: quem fica, a reserva única e a parte de cada um." />
+
 Em **Alterar o quarto** dá para incluir, tirar e mover pessoas, e corrigir a
 reserva, até alguém entrar numa fatura. Se alguma viagem já foi atendida, a
 caixa **Avisar da alteração quem já teve a viagem atendida** vem marcada.
@@ -184,6 +195,21 @@ caixa **Avisar da alteração quem já teve a viagem atendida** vem marcada.
 | Desfazer um quarto reservado | Todas as hospedagens voltam a **Falta reservar**. |
 | Cancelar a viagem de um ocupante antes da reserva | Ele deixa de contar no quarto. |
 | Cancelar depois da reserva | Ele mantém a parte dele, porque o hotel costuma cobrar o quarto inteiro. A equipe pode reorganizar antes da fatura. |
+
+### Editar o pedido
+
+Enquanto a viagem está **Solicitada** ou **Em atendimento**, **Editar pedido**
+corrige motivo, departamento, evento, datas e trechos, e acrescenta ou tira
+itens. Item com reserva pode ser corrigido, mas não sai do pedido; item faturado
+não muda. Quem viaja e o projeto não mudam por aqui.
+
+### Responder a quem viaja
+
+Depois que o atendimento começa, quem viaja (ou quem pediu) pode pedir alteração
+ou cancelamento. A equipe é avisada, e a viagem mostra o cartão **Pedidos de
+quem viaja**. Faça a mudança, escreva a **Resposta** (opcional) e clique em
+**Marcar como resolvido**: quem pediu é avisado, e a resposta fica na viagem.
+Resolver o pedido não altera nem cancela a viagem sozinho.
 
 ### Ligar a viagem a um projeto
 
@@ -201,8 +227,9 @@ pela tela.
 ### Remarcar depois de atendida
 
 Viagem **Atendida** continua aceitando correção da reserva pelo lápis do item
-(remarcação), enquanto o item não foi faturado. Gravar a correção **não** manda
-aviso novo: avise quem viaja por conta própria.
+(remarcação), enquanto o item não foi faturado. A caixa **Avisar quem viaja da
+alteração** vem marcada: quem viaja e quem pediu recebem o item novo. Desmarque
+se não quiser avisar.
 
 ## Os avisos ao concluir
 
@@ -214,9 +241,13 @@ pediu**:
   reservada, recusada ou cancelada** em *Meu perfil → Avisos*.
 - **E-mail**, com cada item (o que foi pedido e o que foi reservado: localizador,
   reserva, quem emitiu) e o link **Baixar o bilhete (PDF)**, que vale por 7
-  dias, mais o botão **Ver a viagem no Confluir**. O convidado sempre recebe.
+  dias, mais o botão **Ver a viagem no Confluir** e um arquivo que põe a viagem
+  na agenda. O convidado sempre recebe.
   Quem tem conta só recebe se ligou o e-mail de viagens em *Meu perfil →
   Avisos*.
+
+Na véspera da viagem, ou no próprio dia, quem viaja recebe um lembrete com os
+dados da reserva, pelos mesmos canais.
 
 <Aviso tipo="atencao" titulo="E-mail só para quem ligou">
   O e-mail de viagens vem desligado para quem tem conta. Se a tela disser
@@ -230,7 +261,7 @@ pediu**:
 
 | Ação | Quando usar | Situação depois |
 |---|---|---|
-| **Recusar** | O pedido não será atendido. Só antes de a viagem ser atendida. | **Recusada**. Os itens não vão para fatura. |
+| **Recusar** | O pedido não será atendido. Só antes de a viagem ser atendida e sem reserva registrada. | **Recusada**. Os itens não vão para fatura. |
 | **Cancelar viagem** | A viagem não vai mais acontecer. Vale também depois de atendida. | **Cancelada**. Itens com reserva ainda podem ser faturados: a agência pode cobrar a multa. |
 
 <PassoAPasso>
@@ -328,14 +359,18 @@ da lista. O botão **Usuários e permissões** leva a Gestão → Usuários.
 - **"Concluir e avisar está bloqueado."** Falta a reserva de algum item. A tela
   diz quantos faltam.
 - **"Informe o localizador ou descreva a reserva."** Um dos dois é obrigatório.
-- **"O arquivo deve ser um PDF."** / **"O arquivo deve ter no máximo 4 MB."**
-  O bilhete e o voucher só aceitam PDF de até 4 MB.
+- **"O bilhete ou voucher deve ser um PDF ou uma imagem (JPG, PNG ou WEBP)."**
+  Troque o arquivo. O limite é de 4 MB.
 - **"Este item já está numa fatura — desfaça a fatura para alterar a
   reserva."** Desfaça a fatura enquanto a ordem está em autorização.
 - **"Esta viagem foi encerrada — não recebe mais reservas."** Ela foi recusada
   ou cancelada.
 - **"A viagem já foi atendida — use Cancelar."** Recusar só vale antes de
   atender.
+- **"Esta viagem já tem reserva registrada — use Cancelar…"** A agência cobra a
+  reserva mesmo assim, e a cancelada continua na fila de faturas.
+- **"O item … já tem reserva registrada e não sai do pedido."** Corrija o item
+  ou cancele a viagem.
 - **"Esta viagem já não está aguardando atendimento."** Outra pessoa iniciou o
   atendimento antes. Recarregue.
 - **"Outra pessoa acabou de mudar esta viagem — recarregue."** Duas pessoas
