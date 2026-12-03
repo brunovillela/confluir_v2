@@ -53,6 +53,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Gestão
 
 - Usuários: dá para unificar dois cadastros da mesma pessoa mesmo quando os dois têm login. Você escolhe qual login fica, e o outro é desligado.
+- E-mail: a tela mostra os créditos que restam no Brevo e para quantos dias eles dão no ritmo atual. O sistema confere o saldo de hora em hora e avisa a Gestão quando faltam poucos dias e quando os créditos acabam — sem crédito, o Brevo aceita os e-mails mas não os entrega.
 
 ## 02/12/2026 — Correções em vários módulos
 

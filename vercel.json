@@ -80,6 +80,10 @@
     {
       "path": "/api/gestao/ia/tick",
       "schedule": "20 10 * * *"
+    },
+    {
+      "path": "/api/gestao/email/saldo/tick",
+      "schedule": "7 * * * *"
     }
   ]
 }

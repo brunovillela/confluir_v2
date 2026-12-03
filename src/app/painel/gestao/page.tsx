@@ -27,6 +27,7 @@ import { revisarAcessos, ROTULO_MOTIVO, type MotivoRevisao } from "@/lib/db/aces
 import { DIAS_ENTRE_REVISOES, saudeRevisaoPeriodica } from "@/lib/db/acessos-revisao-ciclo"
 import { segundoFatorAtivo } from "@/lib/db/acessos-mfa"
 import { enviadosNoMes, obterControlesEmail } from "@/lib/db/email-controles"
+import { saldoDaContaDeEnvio } from "@/lib/db/email-saldo"
 import { resumoEmails } from "@/lib/db/email-uso"
 import { mesAtual, obterConfigIA, temPrecoIA } from "@/lib/db/ia-config"
 import { resumoUsoIA } from "@/lib/db/ia-uso"
@@ -170,7 +171,7 @@ async function tetoDoEmail(): Promise<{ limite: number; enviados: number } | nul
 async function sinais(podeUsuarios: boolean, podeConfig: boolean): Promise<Sinal[]> {
   const lista: Sinal[] = []
   const seteDias = { de: new Date(Date.now() - 7 * 24 * 3600_000), ate: new Date(Date.now() + 60_000) }
-  const [revisao, periodica, chaves, webhooks, agentes, ia, usoMes, emails, emailMes] = await Promise.all([
+  const [revisao, periodica, chaves, webhooks, agentes, ia, usoMes, emails, emailMes, saldoEmail] = await Promise.all([
     podeUsuarios ? revisarAcessos() : Promise.resolve(null),
     podeUsuarios ? saudeRevisaoPeriodica() : Promise.resolve(null),
     podeConfig ? listarChavesApi() : Promise.resolve(null),
@@ -180,6 +181,7 @@ async function sinais(podeUsuarios: boolean, podeConfig: boolean): Promise<Sinal
     podeConfig ? resumoUsoIA(mesAtual().de, mesAtual().ate) : Promise.resolve(null),
     podeConfig ? resumoEmails(seteDias.de, seteDias.ate) : Promise.resolve(null),
     podeConfig ? tetoDoEmail() : Promise.resolve(null),
+    podeConfig ? tenantAtual().then(saldoDaContaDeEnvio).catch(() => null) : Promise.resolve(null),
   ])
 
   if (revisao) {
@@ -272,6 +274,15 @@ async function sinais(podeUsuarios: boolean, podeConfig: boolean): Promise<Sinal
     if (p?.diaDoTeto) {
       lista.push({ texto: `No ritmo atual, os e-mails chegam ao teto mensal por volta de ${diaMes(p.diaDoTeto)}`, href: "/painel/gestao/email", alerta: true })
     }
+  }
+
+  // Saldo do Brevo: sem créditos, os e-mails são aceitos e não saem.
+  if (saldoEmail?.situacao.nivel) {
+    lista.push({
+      texto: saldoEmail.situacao.nivel === "zerado" ? "E-mails sem crédito no Brevo: não estão sendo entregues" : `Créditos de e-mail no Brevo acabando: ${saldoEmail.frase}`,
+      href: "/painel/gestao/email#conta",
+      alerta: true,
+    })
   }
 
   if (emails?.disponivel && emails.total) {

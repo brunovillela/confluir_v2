@@ -14,11 +14,13 @@ import { requirePermissao } from "@/lib/auth"
 import { listarDepartamentosCompletos } from "@/lib/db/departamentos"
 import { emailContatoEntidade, nomeEntidade } from "@/lib/db/organizacao"
 import { obterContaEmail } from "@/lib/db/email-conta"
+import { saldoDaContaDeEnvio } from "@/lib/db/email-saldo"
 import { inicioDoMesEmail, listarBloqueios, obterControlesEmail } from "@/lib/db/email-controles"
 import { listarEnvios, resumoEmails, type DimensaoEmail, type EnvioEmail, type LinhaEmail } from "@/lib/db/email-uso"
 import { FILTROS_SITUACAO, MODULOS_EMAIL, PROCESSOS_EMAIL, processoEmail, ROTULO_ESTADO, tituloModuloEmail, type EstadoEnvio } from "@/lib/email-processos"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { fraseProjecao, projetarMes } from "@/lib/gestao-projecao"
+import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
 
 import { Indicador } from "../ia/uso"
@@ -189,7 +191,13 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
   const pagina = Math.max(1, Math.min(500, Number.parseInt(sp.pagina ?? "1", 10) || 1))
 
   const agora = new Date()
-  const [conta, entidade, contatoEntidade, origem] = await Promise.all([obterContaEmail(), nomeEntidade(), emailContatoEntidade(), origemAtual()])
+  const [conta, entidade, contatoEntidade, origem, saldo] = await Promise.all([
+    obterContaEmail(),
+    nomeEntidade(),
+    emailContatoEntidade(),
+    origemAtual(),
+    tenantAtual().then(saldoDaContaDeEnvio).catch(() => null),
+  ])
   const [resumo, historico, { disponivel: temControles, controles }, bloqueios, deptos, resumoMes] = await Promise.all([
     resumoEmails(de, ate),
     listarEnvios(
@@ -425,6 +433,18 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-5">
+          {saldo && (
+            <div className="grid gap-1 text-sm">
+              <p>
+                <span className="text-muted-foreground">Créditos no Brevo {saldo.plataforma ? "(conta da plataforma)" : "(conta da entidade)"}: </span>
+                <span className={saldo.situacao.nivel ? "text-destructive font-medium" : undefined}>{saldo.frase}</span>
+              </p>
+              <p className="text-muted-foreground text-xs">
+                Sem créditos, o Brevo aceita os e-mails e não os entrega. O sistema confere o saldo de hora em hora e avisa a Gestão quando ele cobre
+                poucos dias de envio e quando zera.
+              </p>
+            </div>
+          )}
           {!conta.disponivel ? (
             <p className="text-muted-foreground text-sm">A conta própria ainda está sendo instalada no banco de dados.</p>
           ) : (

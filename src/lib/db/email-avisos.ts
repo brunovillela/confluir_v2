@@ -223,3 +223,21 @@ export function conferirFalhasEmail(emp: string): void {
     })
   })
 }
+
+// ── Saldo do Brevo ──────────────────────────────────────────────────────────
+
+/**
+ * Saldo de créditos do Brevo baixo ou zerado (agendador de hora em hora,
+ * lib/db/email-saldo.ts). Uma vez por dia por nível; o zerado marca também o
+ * baixo do dia. Aguarda o envio: roda só no agendador.
+ */
+export async function avisarSaldoEmail(emp: string, nivel: "zerado" | "baixo", texto: string): Promise<boolean> {
+  const { dia } = periodoBrasilia()
+  if (!(await marcar(emp, `saldo:${dia}:${nivel}`, nivel === "zerado" ? [`saldo:${dia}:baixo`] : []))) return false
+  await enviarAviso(emp, {
+    texto,
+    assunto: nivel === "zerado" ? "E-mails sem crédito: não estão sendo entregues" : "Créditos de e-mail acabando",
+    link: `${LINK}#conta`,
+  })
+  return true
+}

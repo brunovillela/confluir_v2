@@ -24,6 +24,8 @@ const PODEM_USAR_SERVICE_ROLE = [
   "src/lib/db/email-conta.ts",
   // Avisos do e-mail à Gestão: disparados no envio, no webhook e no agendador.
   "src/lib/db/email-avisos.ts",
+  // Saldo do Brevo: conferido pelo agendador em todas as entidades.
+  "src/lib/db/email-saldo.ts",
   "src/lib/db/filiacao-coletiva.ts",
   "src/lib/db/veiculos-avisos.ts",
   // Checklist do carro dedicado: pedido ao condutor no tick diário de veículos.
