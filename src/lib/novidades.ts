@@ -112,6 +112,10 @@ export const NOVIDADES: Novidade[] = [
           "Projetos: aviso de projeto acima do orçamento. Uma vez por dia, o projeto em andamento cujo gasto (pago, a pagar e comprometido) passou do orçamento avisa quem edita projetos e o coordenador do departamento responsável, uma vez por projeto — aumentar o orçamento e estourar de novo gera outro. Entra no sino; por e-mail, Telegram ou celular, ligue \"Projeto passou do orçamento\" em Meu perfil → Avisos.",
       },
       {
+        modulo: "Ferramentas",
+        texto: "Projetos: o cartão Despesas do projeto só aparece quando o projeto tem alguma despesa, como os de Marcos e Tarefas.",
+      },
+      {
         modulo: "Filiados",
         texto:
           "Reembolsos: reembolso ligado a um projeto gera a ordem no centro de custo do projeto, como nas compras; sem projeto, segue o centro da Configuração. Trocar o projeto de um reembolso troca também o centro da ordem.",

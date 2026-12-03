@@ -75,6 +75,8 @@ export function DespesasDoProjeto({
     !avulsas.length &&
     !reembolsos.length &&
     !diarias.length
+  // Sem despesa nenhuma, o cartão não aparece (como Marcos e Tarefas).
+  if (vazio) return null
 
   const botao = (tipo: "compra" | "custeio" | "viagem" | "ordem", id: string, rotulo: string, valor: number | null) =>
     transfere ? (
@@ -128,10 +130,7 @@ export function DespesasDoProjeto({
           Cada compra e cada custeio com as suas ordens de pagamento, as viagens, os reembolsos a filiados e as diárias. Transferir uma compra
           ou um custeio para outro projeto leva todas as ordens dele; a viagem leva as passagens e hospedagens.
         </p>
-        {vazio ? (
-          <p className="text-muted-foreground py-6 text-center text-sm">Nenhuma despesa ligada a este projeto.</p>
-        ) : (
-          <Table>
+        <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Código</TableHead>
@@ -326,7 +325,6 @@ export function DespesasDoProjeto({
               })}
             </TableBody>
           </Table>
-        )}
       </CardContent>
     </Card>
   )

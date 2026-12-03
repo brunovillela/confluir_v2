@@ -31,6 +31,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Projetos: a página do projeto e os formulários de Novo projeto e Editar aproveitam a largura da tela — dados e orçamento numa faixa só, com Pago, A pagar, Comprometido, Gasto e Saldo lado a lado; no formulário, os campos à esquerda e o detalhamento à direita.
 - Projetos: o formulário ganhou o Departamento responsável, que filtra o centro de custo — o centro só aparece depois do departamento, e só os dele. Trocar o centro de um projeto troca também o das ordens de pagamento dele (compras, custeios, reembolsos e as lançadas direto), salvo as com rateio, de mês fechado ou em fatura de cartão, que ficam listadas num aviso. Se o projeto já tem ordem em Processando ou paga, só quem tem acesso ao Financeiro troca o departamento e o centro.
 - Projetos: aviso de projeto acima do orçamento. Uma vez por dia, o projeto em andamento cujo gasto (pago, a pagar e comprometido) passou do orçamento avisa quem edita projetos e o coordenador do departamento responsável, uma vez por projeto — aumentar o orçamento e estourar de novo gera outro. Entra no sino; por e-mail, Telegram ou celular, ligue "Projeto passou do orçamento" em Meu perfil → Avisos.
+- Projetos: o cartão Despesas do projeto só aparece quando o projeto tem alguma despesa, como os de Marcos e Tarefas.
 
 ### Institucional
 
