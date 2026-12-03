@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/env"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
+import { cobrancaValida } from "@/lib/hospedagem-garantida-constantes"
 
 function lerCampos(formData: FormData) {
   const texto = (campo: string) => {
@@ -117,6 +118,7 @@ function camposDaModalidade(
       modalidade: "garantida",
       quartos_por_dia_semana: semana.every((n) => n === null) ? null : semana,
       regra_distribuicao: formData.get("regra_distribuicao") === "distribuicao" ? "distribuicao" : "lotacao",
+      cobranca_garantida: cobrancaValida(String(formData.get("cobranca_garantida") ?? "")),
       trava_ultimo_quarto: formData.get("trava_ultimo_quarto") === "on",
       trava_dias_antes: travaDias,
       trava_hora: travaHora,

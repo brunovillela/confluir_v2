@@ -286,10 +286,13 @@ Fatura do hotel conveniado (código, nota fiscal) que agrupa serviços de hosped
 | `hotel_id` | uuid | sim |  | → hospedagem_hotel |  |  |
 | `ordem_pagamento_id` | uuid | sim |  | → ordens_pagamento |  |  |
 | `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
+| `garantida_mes` | date | sim |  |  | nenhum | Primeiro dia do mês faturado pela demanda garantida; vazio na fatura de reservas (pagamento por uso). |
+| `garantida_valor` | numeric(12,2) | sim |  |  | nenhum | Valor da fatura da demanda garantida, calculado na emissão. |
+| `garantida_detalhe` | jsonb | sim |  |  | nenhum | Linhas do cálculo da fatura da demanda garantida: regra usada e, por noite, quartos cobrados, hóspedes e valor. Sem nomes. |
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `hospedagem_fatura_bubble_id_key`, `hospedagem_fatura_pkey`
+Índices: `hospedagem_fatura_bubble_id_key`, `hospedagem_fatura_garantida_mes_idx`, `hospedagem_fatura_pkey`
 
 ## hospedagem_hotel
 
@@ -331,10 +334,11 @@ Hotel conveniado: regras do convênio (modalidade normal ou demanda garantida, q
 | `alocacao_versao` | bigint | não | `0` |  |  | Versão para controle de concorrência do motor de alocação. |
 | `fila_processada_em` | timestamp with time zone | sim |  |  |  | Última vez que a fila de espera foi processada. |
 | `telefone` | text | sim |  |  |  | Telefone da recepção mostrado ao associado no portal (Hospedagem). |
+| `cobranca_garantida` | text | não | `'dedicados'::text` |  | nenhum | Demanda garantida: o que a fatura do mês cobra. dedicados = todos os quartos dedicados de cada noite pela tarifa do quarto cheio; reservados = quartos com reserva na noite, pela tarifa da quantidade de hóspedes; usados = quartos com hóspede com presença registrada, pela tarifa da quantidade de presentes. |
 
 Únicas: `UNIQUE (bubble_id)`
 
-Checks: `ck_hospedagem_hotel_garantida` `CHECK (((modalidade = ANY (ARRAY['uso'::text, 'garantida'::text])) AND (regra_distribuicao = ANY (ARRAY['lotacao'::text, 'distribuicao'::text])) AND ((trava_dias_antes >= 0) AND (trava_dias_antes <= 60)) AND ((max_noites >= 1) AND (max_noites <= 60)) AND ((cancelamento_horas >= 0) AND (cancelamento_horas <= 720)) AND ((espera_prazo_horas >= 1) AND (espera_prazo_horas <= 168)))) NOT VALID`
+Checks: `ck_hospedagem_hotel_garantida` `CHECK (((modalidade = ANY (ARRAY['uso'::text, 'garantida'::text])) AND (regra_distribuicao = ANY (ARRAY['lotacao'::text, 'distribuicao'::text])) AND ((trava_dias_antes >= 0) AND (trava_dias_antes <= 60)) AND ((max_noites >= 1) AND (max_noites <= 60)) AND ((cancelamento_horas >= 0) AND (cancelamento_horas <= 720)) AND ((espera_prazo_horas >= 1) AND (espera_prazo_horas <= 168)))) NOT VALID`; `hospedagem_hotel_cobranca_garantida_check` `CHECK ((cobranca_garantida = ANY (ARRAY['dedicados'::text, 'reservados'::text, 'usados'::text])))`
 
 Índices: `hospedagem_hotel_bubble_id_key`, `hospedagem_hotel_pkey`
 

@@ -474,3 +474,126 @@ export function descreverRegraNaoComparecimento(regra: RegraNaoComparecimento): 
         : `consome a hospedagem do ${regra.periodo === "ano" ? "ano" : "mês"} da falta`
   return `${gatilho} ${efeito}.`
 }
+
+// ── Cobrança do mês (faturamento da demanda garantida) ───────────────────────
+
+/** O que a fatura do mês cobra (hospedagem_hotel.cobranca_garantida). */
+export type CobrancaGarantida = "dedicados" | "reservados" | "usados"
+
+export const COBRANCAS_GARANTIDA: {
+  chave: CobrancaGarantida
+  rotulo: string
+  descricao: string
+}[] = [
+  {
+    chave: "dedicados",
+    rotulo: "Todos os quartos dedicados",
+    descricao:
+      "Cada quarto dedicado de cada noite, ocupado ou não, pela tarifa do quarto cheio.",
+  },
+  {
+    chave: "reservados",
+    rotulo: "Quartos reservados",
+    descricao:
+      "Cada quarto com reserva na noite, pela tarifa da quantidade de hóspedes. Falta conta; quarto vazio não.",
+  },
+  {
+    chave: "usados",
+    rotulo: "Quartos usados",
+    descricao:
+      "Cada quarto com hóspede com presença registrada, pela tarifa da quantidade de presentes. Falta e quarto vazio não contam.",
+  },
+]
+
+export function cobrancaValida(v: string | null | undefined): CobrancaGarantida {
+  return v === "reservados" || v === "usados" ? v : "dedicados"
+}
+
+/** Uma vaga ocupada numa noite (hospedagem_alocacoes + o cupom dela). */
+export type AlocacaoCobrada = {
+  noite: string
+  quarto: number
+  cancelado: boolean
+  presente: boolean
+}
+
+export type LinhaCobranca = {
+  noite: string
+  /** Quartos cobrados na noite. */
+  quartos: number
+  /** Hóspedes contados na noite (no modo dedicados, os alocados). */
+  hospedes: number
+  valor: number
+}
+
+export type CobrancaDoMes = {
+  regra: CobrancaGarantida
+  linhas: LinhaCobranca[]
+  total: number
+  quartosNoite: number
+  /** Ocupações sem tarifa cadastrada (quantidade de pessoas no quarto). */
+  semTarifa: number[]
+}
+
+/** Primeiro e último dia do mês "AAAA-MM". Null se o texto não for um mês. */
+export function limitesDoMes(mes: string): { inicio: string; fim: string } | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(mes)
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return null
+  const inicio = `${m[1]}-${m[2]}-01`
+  return { inicio, fim: somarDias(somarMeses(inicio, 1), -1) }
+}
+
+/**
+ * O valor do mês da demanda garantida, noite a noite. `noites` já vem
+ * recortada (mês dentro da vigência do acordo). A tarifa é por quarto e por
+ * noite, achada pela quantidade de pessoas no quarto; no modo "dedicados" é a
+ * do quarto cheio (`vagasPorQuarto`). Ocupação sem tarifa entra em `semTarifa`
+ * e não soma: quem chama recusa a emissão.
+ */
+export function cobrancaDoMes(p: {
+  regra: CobrancaGarantida
+  noites: string[]
+  cfg: ConfigGarantida
+  alocacoes: AlocacaoCobrada[]
+  tarifas: { pessoas: number; valor: number }[]
+}): CobrancaDoMes {
+  const tarifa = new Map(p.tarifas.map((t) => [t.pessoas, t.valor]))
+  const semTarifa = new Set<number>()
+  const preco = (pessoas: number) => {
+    const v = tarifa.get(pessoas)
+    if (v === undefined) {
+      semTarifa.add(pessoas)
+      return 0
+    }
+    return v
+  }
+
+  const linhas: LinhaCobranca[] = []
+  for (const noite of p.noites) {
+    const vagas = p.alocacoes.filter(
+      (a) => a.noite === noite && !a.cancelado && (p.regra !== "usados" || a.presente)
+    )
+    if (p.regra === "dedicados") {
+      const quartos = quartosNaNoite(p.cfg, noite)
+      if (quartos === 0) continue
+      const valor = quartos * preco(p.cfg.vagasPorQuarto)
+      linhas.push({ noite, quartos, hospedes: vagas.length, valor })
+      continue
+    }
+    const porQuarto = new Map<number, number>()
+    for (const v of vagas) porQuarto.set(v.quarto, (porQuarto.get(v.quarto) ?? 0) + 1)
+    if (porQuarto.size === 0) continue
+    let valor = 0
+    for (const pessoas of porQuarto.values()) valor += preco(pessoas)
+    linhas.push({ noite, quartos: porQuarto.size, hospedes: vagas.length, valor })
+  }
+  const centavos = (v: number) => Math.round(v * 100) / 100
+  for (const l of linhas) l.valor = centavos(l.valor)
+  return {
+    regra: p.regra,
+    linhas,
+    total: centavos(linhas.reduce((s, l) => s + l.valor, 0)),
+    quartosNoite: linhas.reduce((s, l) => s + l.quartos, 0),
+    semTarifa: [...semTarifa].sort((a, b) => a - b),
+  }
+}

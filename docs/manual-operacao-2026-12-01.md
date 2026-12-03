@@ -121,7 +121,7 @@ Lidos no código, sem teste na tela. Caminhos relativos a `src/`.
   - (corrigido em 02/12) O reembolso ficava preso quando a ordem era cancelada: `lib/db/juridico.ts:911-916`.
   - O número do processo não é conferido contra repetição.
 - Hospedagem:
-  - A fatura com ordem cancelada fica presa, e o hotel garantido não fatura: `lib/db/hospedagem.ts:1252,1273-1282`.
+  - A fatura com ordem cancelada fica presa, e o hotel garantido não fatura: `lib/db/hospedagem.ts:1252,1273-1282`. (O hotel garantido fatura o mês desde 03/12.)
   - A reserva muda depois de faturada.
   - A saída do cupom emergencial aceita "hoje" na tela, e o servidor recusa.
 - Espaços:
@@ -173,9 +173,9 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 
 **Representação e eventos**
 - **Corrigido em 02/12** — Encerrar apuração recusa com urna física sem apuração concluída e lista as que faltam; urna sem uso sai da conta ao ser desativada. A urna digital não tem mais contagem à mão. Concluir a urna exige contagem salva e envelopes em separado decididos.
-- C — Travar nome, janela e mesário da urna durante a votação. Recomendado não travar, porque trocar mesário ou estender horário é uso legítimo.
+- **Decidido em 03/12: não travar** — Nome, janela e mesário da urna seguem editáveis durante a votação, porque trocar mesário ou estender horário é uso legítimo.
 - **Corrigido em 02/12** — Campanha de oposição depois do prazo aparece como "Prazo encerrado", calculado na hora. A situação gravada não muda.
-- C — "Não quero me opor" também sem vídeo. Recomendado manter como está.
+- **Decidido em 03/12: manter** — "Não quero me opor" continua sem exigir vídeo.
 - **Corrigido em 02/12** — "Registrar envio" à empresa aceita Configurar ou Avaliar.
 - **Corrigido em 02/12** — Reverter filiação coletiva mostra quem é alcançado. Depois do prazo, exige conferir a contagem de Ativos e avisa por e-mail os contatos da folha, sem nomes.
 - **Corrigido em 02/12** — Eventos: "Cancelar (a pedido)" pela equipe, sem e-mail e sem chamar a lista de espera; não vale para evento que já aconteceu nem com presença registrada.
@@ -184,7 +184,7 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - **Corrigido em 02/12** — Caixa "Avisar o filiado" no Avançar etapa, marcada por padrão, só nos avanços que avisam.
 - **Corrigido em 03/12** — Apontamento editado mostra "editado por X em DD/MM" (colunas editado_em e editado_por).
 - **Corrigido em 02/12** — Desfazer a baixa de cobrança Pix, com motivo. A ligada ao extrato se desfaz na Conciliação.
-- C — Mudar o e-mail de entrada pelo Meu perfil. Recomendado manter separado do e-mail de avisos.
+- **Decidido em 03/12: manter** — O e-mail de entrada continua separado do e-mail de avisos e não muda pelo Meu perfil.
 - **Corrigido em 02/12** — Ajuda do portal sem login, só "Como entrar" (`/portal/como-entrar`).
 
 **Financeiro, compras e jurídico**
@@ -202,13 +202,13 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - **Corrigido em 03/12** — Histórico das horas com origem "contracheque" e "relatório".
 - **Corrigido em 03/12** — Gatilho em usuarios liga o integrante da diretoria sem conta à conta pelo CPF, em qualquer caminho de criação ou quando o CPF é preenchido depois.
 - **Corrigido em 02/12** — Mala direta cancelada: "Duplicar como rascunho".
-- C — Desligar o login ao unificar dois cadastros com conta.
+- **Corrigido em 03/12** — Unificar dois cadastros com login: quem unifica escolhe qual login fica, e o outro é desligado (o banco tira o login do cadastro que sai e a conta de entrada é bloqueada, se não servir a outro cadastro ativo).
 
 **Veículos, espaços e hospedagem**
 - **Corrigido em 02/12** — Avaliação da infração vem sem marcação e exige escolha.
 - **Corrigido em 02/12** — Reserva de veículo lista a frota toda e recusa só o choque de período.
 - **Corrigido em 02/12** — Desautorizar condutor cancela as reservas em aberto dele, com aviso.
-- C/B — "Departamentos" do projeto: coluna nova e seletor (recomendado se o campo for usado), ou esconder. Em andamento em 03/12 noutra frente (projeto.departamento_id).
+- **Corrigido em 03/12** (2fe5917a) — Projeto com departamento responsável (coluna e seletor), que também filtra o centro de custo.
 - **Corrigido em 02/12** — Pedido público de espaço precisa caber numa faixa de cessão, no mesmo dia; a equipe registra qualquer horário.
 - **Corrigido em 02/12** — "Remarcar" a visita técnica, com e-mail ao solicitante.
-- C — Faturar a demanda garantida pelas alocações. Decisão do Bruno; hoje a ordem é lançada à mão.
+- **Corrigido em 03/12** — O hotel de demanda garantida fatura o mês já terminado pela Nova fatura, com o cálculo noite a noite. O que entra na conta é configurável por hotel: todos os quartos dedicados (padrão), quartos reservados ou quartos usados. Um mês só tem uma fatura valendo.

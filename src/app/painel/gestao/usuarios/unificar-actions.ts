@@ -17,7 +17,8 @@ export type EstadoUnificacao = { erro?: string; ok?: string }
 /**
  * Unifica outro cadastro da mesma pessoa no desta página (ou neste no outro,
  * se só o outro tiver login). A conferência de que o outro é mesmo da pessoa
- * e de quem tem login é refeita aqui, não vem do navegador.
+ * e de quem tem login é refeita aqui, não vem do navegador. Com login nos
+ * dois, o formulário diz qual fica (`login_fica`) e o outro é desligado.
  */
 export async function unificarCadastroAction(
   _prev: EstadoUnificacao,
@@ -27,6 +28,8 @@ export async function unificarCadastroAction(
   const usuarioId = String(formData.get("usuario_id") ?? "")
   const outroId = String(formData.get("outro_id") ?? "")
   const voltar = String(formData.get("voltar") ?? "")
+  // Só vale quando os dois têm login: qual deles fica (o outro é desligado).
+  const loginFica = String(formData.get("login_fica") ?? "") || null
   if (!usuarioId || !outroId) return { erro: "Cadastro não informado." }
 
   const outro = (await outrosCadastrosDaPessoa(usuarioId)).find((c) => c.usuarioId === outroId)
@@ -41,11 +44,17 @@ export async function unificarCadastroAction(
     .maybeSingle()
   const escolha = escolherPrincipal(
     { usuarioId, temLogin: Boolean(atual?.auth_user_id) },
-    { usuarioId: outro.usuarioId, temLogin: outro.temLogin }
+    { usuarioId: outro.usuarioId, temLogin: outro.temLogin },
+    loginFica
   )
   if ("erro" in escolha) return { erro: escolha.erro }
 
-  const r = await unificarUsuarios(escolha.principal, escolha.secundario, String(sessao.usuario.id))
+  const r = await unificarUsuarios(
+    escolha.principal,
+    escolha.secundario,
+    String(sessao.usuario.id),
+    escolha.desligarLogin
+  )
   if (r.erro) return { erro: r.erro }
 
   revalidatePath("/painel/gestao/usuarios")
@@ -62,5 +71,10 @@ export async function unificarCadastroAction(
     redirect(acesso ? `/painel/gestao/usuarios/${acesso.id}` : "/painel/gestao/usuarios")
   }
   if (voltar.startsWith("/painel/")) revalidatePath(voltar)
-  return { ok: "Cadastros unificados." }
+  if (r.aviso) return { ok: r.aviso }
+  return {
+    ok: escolha.desligarLogin
+      ? "Cadastros unificados. O login do cadastro que saiu foi desligado."
+      : "Cadastros unificados.",
+  }
 }

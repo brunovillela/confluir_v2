@@ -23,6 +23,7 @@ clique em **Salvar alterações**.
 | **Horário do check-in** | 14:00 | Horário informado ao filiado. |
 | **Cancelar até (horas antes)** | 24 | Até quando o filiado cancela pelo portal (0 a 720). |
 | **Confirmar vaga da espera (horas)** | 12 | Prazo para quem está na fila confirmar a vaga oferecida (1 a 168). |
+| **O que a fatura do mês cobra** | Todos os quartos dedicados | A regra da fatura do mês (veja [Faturamento na demanda garantida](#faturamento-na-demanda-garantida)). |
 
 Erros do cadastro: "Na demanda garantida, informe os quartos dedicados.", "Na
 demanda garantida, informe o máximo de hóspedes por quarto (as vagas de cada
@@ -167,13 +168,35 @@ registrada com o seu nome.".
 
 ## Faturamento na demanda garantida
 
-<Aviso tipo="atencao" titulo="A Nova fatura do hotel fica vazia">
-  As reservas garantidas não passam por **Reservas (serviços)**, que é de onde a
-  **Nova fatura** do hotel tira as reservas. Por isso o hotel de demanda garantida
-  não consegue faturar pela área dele. Combine com o hotel e lance a cobrança pelo
-  Financeiro, com base no contrato. Veja
-  [Faturamento](/painel/ajuda/hospedagem/faturamento).
+O hotel fatura **um mês por vez**, já terminado, na área dele, em
+**Faturamento → Nova fatura**. A tela calcula o valor pelas reservas do mês e
+mostra, noite a noite, os quartos cobrados, os hóspedes e o valor. O hotel anexa
+a DANFE nesse valor, escolhe o vencimento e a forma de recebimento, e o sistema
+gera a ordem de pagamento como na fatura comum: **Em autorização**, no contrato
+do hotel e no centro de custo do contrato.
+
+O que entra na conta depende da regra escolhida no cadastro do hotel, em **O que
+a fatura do mês cobra**:
+
+| Regra | O que cobra |
+|---|---|
+| **Todos os quartos dedicados** (de fábrica) | Cada quarto dedicado de cada noite, ocupado ou não, pela tarifa do quarto cheio (a do **Máx. hóspedes por quarto**). |
+| **Quartos reservados** | Cada quarto com reserva na noite, pela tarifa da quantidade de hóspedes nele. A falta conta; o quarto vazio, não. |
+| **Quartos usados** | Cada quarto com hóspede com presença registrada, pela tarifa da quantidade de presentes. Falta e quarto vazio não contam. |
+
+A tarifa vale **por quarto e por noite** e é a cadastrada no hotel para aquela
+quantidade de pessoas no quarto (o **custo da entidade**). Só entram as noites
+dentro da vigência do acordo.
+
+<Aviso tipo="atencao" titulo="Um mês, uma fatura">
+  O sistema recusa uma segunda fatura do mesmo mês: "… já foi faturado (fatura
+  …). Só dá para faturar de novo se a ordem dela for cancelada.". Se o valor
+  estiver errado, o Financeiro cancela a ordem e o hotel emite de novo. Depois
+  disso, a ordem cancelada não pode ser reaberta.
 </Aviso>
+
+A regra vale no momento da emissão: mudar a regra do hotel não mexe em faturas
+já emitidas.
 
 ## Erros comuns
 
@@ -181,6 +204,10 @@ registrada com o seu nome.".
   dedicados ou ao menos um dia da semana, e o máximo de hóspedes por quarto.
 - **"O filiado não consegue reservar por causa do sexo."** A escolha do quarto usa
   o sexo do cadastro. Regularize o cadastro do filiado.
+- **"Falta a tarifa para N pessoa(s) por quarto."** Cadastre a tarifa dessa
+  quantidade de pessoas no hotel. Na regra **Todos os quartos dedicados**, é a
+  tarifa do **Máx. hóspedes por quarto**.
+- **"Só dá para faturar um mês já terminado."** Escolha um mês anterior ao atual.
 - **"Este hotel não tem quartos dedicados para todas as noites escolhidas."**
   Algum dia da semana da estadia está com zero quartos.
 - **"Neste hotel a estadia é de até N noites."** Encurte a estadia ou aumente o

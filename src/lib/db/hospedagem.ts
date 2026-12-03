@@ -58,6 +58,8 @@ export type Hotel = {
   horario_checkin?: string | null
   cancelamento_horas?: number | null
   espera_prazo_horas?: number | null
+  /** O que a fatura do mês da demanda garantida cobra (cobrancaDoMes). */
+  cobranca_garantida?: string | null
   alocacao_versao?: number | null
   fila_processada_em?: string | null
   /** Telefone da recepção, para o associado (supabase/hospedagem-hotel-telefone.sql). */
@@ -1189,6 +1191,8 @@ export type FaturaLinha = {
   ordemForma: string | null
   /** Fechada quando a ordem foi paga ou cancelada. */
   aberta: boolean
+  /** Mês (AAAA-MM-01) da fatura da demanda garantida; null na de reservas. */
+  garantida_mes?: string | null
 }
 
 export async function listarFaturas(hotelId?: string): Promise<FaturaLinha[]> {
@@ -1196,7 +1200,11 @@ export async function listarFaturas(hotelId?: string): Promise<FaturaLinha[]> {
   type FaturaBruta = Pick<
     FaturaLinha,
     "id" | "codigo" | "nota_fiscal" | "hotel_id" | "ordem_pagamento_id" | "created_at"
-  >
+  > & {
+    garantida_mes?: string | null
+    garantida_valor?: number | string | null
+    garantida_detalhe?: { linhas?: { quartos?: number }[] } | null
+  }
   // PostgREST corta em 1.000 linhas: faturas, serviços (somados por fatura)
   // e ordens vêm em lotes; os .in() vão em fatias de 200 ids.
   let faturas: FaturaBruta[]
@@ -1204,7 +1212,7 @@ export async function listarFaturas(hotelId?: string): Promise<FaturaLinha[]> {
     faturas = await lerEmLotes<FaturaBruta>((de, ate) => {
       let q = admin
         .from("hospedagem_fatura")
-        .select("id, codigo, nota_fiscal, hotel_id, ordem_pagamento_id, created_at")
+        .select("*")
         .order("created_at", { ascending: false })
         .order("id")
       if (hotelId) q = q.eq("hotel_id", hotelId)
@@ -1289,8 +1297,16 @@ export async function listarFaturas(hotelId?: string): Promise<FaturaLinha[]> {
     return {
       ...f,
       hotelNome: f.hotel_id ? (nomeHotel.get(f.hotel_id) ?? null) : null,
-      servicos: porFatura.get(f.id)?.n ?? 0,
-      valorTotal: porFatura.get(f.id)?.total ?? 0,
+      // Fatura da demanda garantida: sem reservas; conta os quartos-noite e
+      // usa o valor gravado na emissão.
+      servicos:
+        f.garantida_mes
+          ? (f.garantida_detalhe?.linhas ?? []).reduce((s, l) => s + (l.quartos ?? 0), 0)
+          : (porFatura.get(f.id)?.n ?? 0),
+      valorTotal:
+        f.garantida_mes && f.garantida_valor !== null && f.garantida_valor !== undefined
+          ? Number(f.garantida_valor)
+          : (porFatura.get(f.id)?.total ?? 0),
       ordemSituacao: ordem?.situacao ?? null,
       ordemVencimento: ordem?.vencimento ?? null,
       ordemForma: ordem?.forma ?? null,
@@ -1392,6 +1408,95 @@ async function dadoBancarioDoHotel(empresaId: string | null, c: ContaHotel): Pro
 }
 
 /**
+ * A ordem de pagamento (favorecido = empresa do hotel, "Em autorização", no
+ * contrato do hotel) e a fatura ligada a ela. Comum à fatura de reservas
+ * (faturarServicos) e à do mês da demanda garantida (faturarGarantida).
+ */
+export async function emitirOrdemEFatura(
+  nova: Omit<NovaFatura, "servicoIds">,
+  p: {
+    total: number
+    /** Ex.: "subsídio de 3 reservas". */
+    resumo: string
+    inicio: string | null | undefined
+    fim: string | null | undefined
+    /** Colunas a mais da fatura. */
+    fatura?: Record<string, unknown>
+  }
+): Promise<{ fatura: { id: string }; codigo: string } | { erro: string }> {
+  const { hotel } = nova
+  const dataBr = (v: string | null | undefined) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v ?? "")
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : "—"
+  }
+
+  // A ordem do faturamento ENTRA no contrato do hotel: usa o contrato_id, o
+  // centro de custo do contrato e cita o contrato na descrição.
+  const contrato = await contratoDoHotel(hotel.id)
+  if (!contrato) {
+    return {
+      erro: "Este hotel não tem contrato vinculado. Vincule um contrato ao hotel antes de faturar.",
+    }
+  }
+  const refContrato = contrato.codigo
+    ? `Contrato ${contrato.codigo}`
+    : "contrato do convênio"
+
+  const codigo = gerarCodigoServico()
+  const descricao = [
+    `Hospedagem — ${p.resumo} no ${hotel.nome ?? "hotel parceiro"}`,
+    `(período ${dataBr(p.inicio)} a ${dataBr(p.fim)}).`,
+    `Vinculado ao ${refContrato}${contrato.objeto ? ` — ${contrato.objeto}` : ""}.`,
+    "Valores com impostos inclusos, conforme o acordo.",
+    nova.recebimento ? `Recebimento: ${nova.recebimento}.` : null,
+  ]
+    .filter(Boolean)
+    .join(" ")
+
+  const admin = await createAdminClient()
+  const dadosBancariosId = nova.conta ? await dadoBancarioDoHotel(hotel.empresa_id, nova.conta) : null
+  const { data: ordem, error: erroOrdem } = await inserirOrdemVerificada({
+      codigo,
+      tipo: "Hospedagem",
+      descricao,
+      situacao: "Em autorização",
+      // valor_inicial_cobranca = valor cobrado; valor_pago é preenchido no
+      // registro do pagamento (CRUD na página da ordem).
+      valor_inicial_cobranca: p.total,
+      vencimento: nova.vencimento,
+      forma_pagamento: nova.forma,
+      pix_codigo: nova.pixCodigo,
+      dados_bancarios_id: dadosBancariosId,
+      arquivo_boleto: nova.boletoCaminho,
+      beneficiario_fornecedor_id: hotel.empresa_id,
+      contrato_id: contrato.id,
+      centro_custo_despesa_id: contrato.centroCustoId,
+      emp_proprietaria_id: await tenantAtual(),
+    }, { notaFiscal: nova.notaFiscalCaminho })
+  if (erroOrdem || !ordem) {
+    return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}` }
+  }
+  await registrarEvento(String(ordem.id), "criada", null, `Emitida pelo hotel ${hotel.nome ?? ""} no portal do parceiro.`.replace("  ", " "))
+
+  const { data: fatura, error: erroFatura } = await admin
+    .from("hospedagem_fatura")
+    .insert({
+      codigo,
+      nota_fiscal: nova.notaFiscalCaminho,
+      hotel_id: hotel.id,
+      ordem_pagamento_id: ordem.id,
+      ...(p.fatura ?? {}),
+    })
+    .select("id")
+    .single()
+  if (erroFatura || !fatura) {
+    return { erro: `Ordem criada, mas a fatura falhou: ${mensagemErro(erroFatura)}` }
+  }
+
+  return { fatura: { id: String(fatura.id) }, codigo }
+}
+
+/**
  * Fecha o faturamento: valida os serviços, cria a ORDEM DE PAGAMENTO
  * (favorecido = empresa do hotel, situação "Em autorização") com a soma dos
  * subsídios — valores com impostos inclusos, conforme o acordo — e a FATURA
@@ -1425,72 +1530,16 @@ export async function faturarServicos(
     .filter(Boolean)
     .sort()
     .at(-1)
-  const dataBr = (v: string | null | undefined) => {
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v ?? "")
-    return m ? `${m[3]}/${m[2]}/${m[1]}` : "—"
-  }
 
-  // A ordem do faturamento ENTRA no contrato do hotel: usa o contrato_id, o
-  // centro de custo do contrato e cita o contrato na descrição.
-  const contrato = await contratoDoHotel(hotel.id)
-  if (!contrato) {
-    return {
-      erro: "Este hotel não tem contrato vinculado. Vincule um contrato ao hotel antes de faturar.",
-    }
-  }
-  const refContrato = contrato.codigo
-    ? `Contrato ${contrato.codigo}`
-    : "contrato do convênio"
-
-  const codigo = gerarCodigoServico()
-  const descricao = [
-    `Hospedagem — subsídio de ${servicos.length} reserva${servicos.length === 1 ? "" : "s"} no ${hotel.nome ?? "hotel parceiro"}`,
-    `(período ${dataBr(inicio)} a ${dataBr(fim)}).`,
-    `Vinculado ao ${refContrato}${contrato.objeto ? ` — ${contrato.objeto}` : ""}.`,
-    "Valores com impostos inclusos, conforme o acordo.",
-    nova.recebimento ? `Recebimento: ${nova.recebimento}.` : null,
-  ]
-    .filter(Boolean)
-    .join(" ")
-
+  const emissao = await emitirOrdemEFatura(nova, {
+    total,
+    resumo: `subsídio de ${servicos.length} reserva${servicos.length === 1 ? "" : "s"}`,
+    inicio,
+    fim,
+  })
+  if ("erro" in emissao) return emissao
+  const { fatura, codigo } = emissao
   const admin = await createAdminClient()
-  const dadosBancariosId = nova.conta ? await dadoBancarioDoHotel(hotel.empresa_id, nova.conta) : null
-  const { data: ordem, error: erroOrdem } = await inserirOrdemVerificada({
-      codigo,
-      tipo: "Hospedagem",
-      descricao,
-      situacao: "Em autorização",
-      // valor_inicial_cobranca = valor cobrado; valor_pago é preenchido no
-      // registro do pagamento (CRUD na página da ordem).
-      valor_inicial_cobranca: total,
-      vencimento: nova.vencimento,
-      forma_pagamento: nova.forma,
-      pix_codigo: nova.pixCodigo,
-      dados_bancarios_id: dadosBancariosId,
-      arquivo_boleto: nova.boletoCaminho,
-      beneficiario_fornecedor_id: hotel.empresa_id,
-      contrato_id: contrato.id,
-      centro_custo_despesa_id: contrato.centroCustoId,
-      emp_proprietaria_id: await tenantAtual(),
-    }, { notaFiscal: nova.notaFiscalCaminho })
-  if (erroOrdem || !ordem) {
-    return { erro: `Não foi possível gerar a ordem de pagamento: ${mensagemErro(erroOrdem)}` }
-  }
-  await registrarEvento(String(ordem.id), "criada", null, `Emitida pelo hotel ${hotel.nome ?? ""} no portal do parceiro.`.replace("  ", " "))
-
-  const { data: fatura, error: erroFatura } = await admin
-    .from("hospedagem_fatura")
-    .insert({
-      codigo,
-      nota_fiscal: nova.notaFiscalCaminho,
-      hotel_id: hotel.id,
-      ordem_pagamento_id: ordem.id,
-    })
-    .select("id")
-    .single()
-  if (erroFatura || !fatura) {
-    return { erro: `Ordem criada, mas a fatura falhou: ${mensagemErro(erroFatura)}` }
-  }
 
   const faturasMortas = [...new Set(servicos.map((s) => s.fatura_id).filter((v): v is string => !!v))]
   const { error: erroVinculo } = await admin

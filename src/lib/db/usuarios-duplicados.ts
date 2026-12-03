@@ -161,24 +161,43 @@ export async function outrosCadastrosDaPessoa(usuarioId: string): Promise<Cadast
 // as permissões): unificar duas contas com acesso derrubaria o login.
 export const AVISO_SQL_UNIFICACAO = avisoIndisponivel("Unificar duas contas que têm acesso")
 
+// Função sem o parâmetro p_desligar_login (migração 20261203130000).
+export const AVISO_SQL_DOIS_LOGINS = avisoIndisponivel("Unificar dois cadastros que têm login")
+
 /**
  * Unifica o `secundario` no `principal` pela função do banco: as referências
  * passam para o principal, campos vazios dele são completados e o secundário
  * fica inativo, marcado como unificado (não é apagado). Simula antes: se as
  * duas contas têm acesso e a função ainda é a antiga (sem juntar as
  * permissões, o que derrubaria o login), recusa.
+ *
+ * Com `desligarLogin` (as duas contas têm login e a tela escolheu qual fica),
+ * o banco tira o login do secundário e, depois, a conta de autenticação dele
+ * é bloqueada, desde que não sirva a outro cadastro ativo (de outra entidade,
+ * por exemplo). `aviso` volta preenchido se o bloqueio falhar: a unificação
+ * já foi feita e o login, sem cadastro, não abre o painel.
  */
 export async function unificarUsuarios(
   principal: string,
   secundario: string,
-  autorId: string
-): Promise<{ erro?: string; movidos?: Record<string, unknown> }> {
+  autorId: string,
+  desligarLogin = false
+): Promise<{ erro?: string; aviso?: string; movidos?: Record<string, unknown> }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const args = { p_emp: emp, p_principal: principal, p_secundario: secundario, p_autor: autorId }
+  const args = {
+    p_emp: emp,
+    p_principal: principal,
+    p_secundario: secundario,
+    p_autor: autorId,
+    ...(desligarLogin ? { p_desligar_login: true } : {}),
+  }
 
   const simulacao = await admin.rpc("unificar_usuarios", { ...args, p_simular: true })
-  if (simulacao.error) return { erro: mensagemErro(simulacao.error) }
+  if (simulacao.error) {
+    if (desligarLogin && simulacao.error.code === "PGRST202") return { erro: AVISO_SQL_DOIS_LOGINS }
+    return { erro: mensagemErro(simulacao.error) }
+  }
   const relatorio = (simulacao.data ?? {}) as Record<string, unknown>
   if (!("permissoes_unidas" in relatorio)) {
     const { data: linhas } = await admin
@@ -191,5 +210,25 @@ export async function unificarUsuarios(
 
   const { data, error } = await admin.rpc("unificar_usuarios", { ...args, p_simular: false })
   if (error) return { erro: mensagemErro(error) }
-  return { movidos: ((data as { movidos?: Record<string, unknown> })?.movidos ?? {}) }
+  const resultado = (data ?? {}) as { movidos?: Record<string, unknown>; login_desligado?: string | null }
+  const movidos = resultado.movidos ?? {}
+  const authId = desligarLogin ? resultado.login_desligado : null
+  if (!authId) return { movidos }
+
+  // Outra entidade (ou outro cadastro ainda ativo) pode usar o mesmo login:
+  // aí ele só deixa de valer para o cadastro que saiu.
+  const { count } = await admin
+    .from("usuarios")
+    .select("id", { count: "exact", head: true })
+    .eq("auth_user_id", authId)
+    .or("deletado.is.null,deletado.eq.false")
+  if ((count ?? 0) > 0) return { movidos }
+  const { error: eBan } = await admin.auth.admin.updateUserById(authId, { ban_duration: "876000h" })
+  if (eBan) {
+    return {
+      movidos,
+      aviso: "Os cadastros foram unificados, mas o login que saiu não pôde ser bloqueado. Ele não abre mais o painel; peça ao suporte para bloqueá-lo.",
+    }
+  }
+  return { movidos }
 }

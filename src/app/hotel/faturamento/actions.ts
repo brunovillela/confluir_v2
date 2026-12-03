@@ -11,6 +11,12 @@ import {
   faturarServicos,
   vencimentoMinimoFatura,
 } from "@/lib/db/hospedagem"
+import {
+  ehGarantida,
+  faturarGarantida,
+  motivoParaNaoFaturar,
+  previaFaturaGarantida,
+} from "@/lib/db/hospedagem-garantida"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
@@ -24,9 +30,20 @@ export async function criarFaturaHotel(
   if ("erro" in sessao) return { erro: sessao.erro }
   const { hotel } = sessao
 
+  // Demanda garantida: fatura o mês (pelas alocações), não reservas.
+  const garantida = ehGarantida(hotel)
+  const mes = String(formData.get("mes") ?? "")
   const servicoIds = formData.getAll("servicos").map(String).filter(Boolean)
-  if (servicoIds.length === 0) {
+  if (garantida && !/^d{4}-d{2}$/.test(mes)) return { erro: "Escolha o mês." }
+  if (!garantida && servicoIds.length === 0) {
     return { erro: "Selecione pelo menos um serviço para faturar." }
+  }
+  // Antes de subir arquivos: o mês pode já estar faturado ou sem valor.
+  if (garantida) {
+    const previa = await previaFaturaGarantida(hotel, mes)
+    if ("erro" in previa) return previa
+    const motivo = motivoParaNaoFaturar(previa)
+    if (motivo) return { erro: motivo }
   }
 
   const vencimento = String(formData.get("vencimento") ?? "")
@@ -118,9 +135,8 @@ export async function criarFaturaHotel(
     return { erro: `Falha ao subir a DANFE: ${mensagemErro(erroUpload)}` }
   }
 
-  const resultado = await faturarServicos({
+  const dadosFatura = {
     hotel,
-    servicoIds,
     notaFiscalCaminho: caminho,
     vencimento,
     forma,
@@ -128,7 +144,10 @@ export async function criarFaturaHotel(
     boletoCaminho,
     recebimento,
     conta: contaEscolhida,
-  })
+  }
+  const resultado = garantida
+    ? await faturarGarantida({ ...dadosFatura, mes })
+    : await faturarServicos({ ...dadosFatura, servicoIds })
   if ("erro" in resultado) return resultado
 
   revalidatePath("/hotel/faturamento")

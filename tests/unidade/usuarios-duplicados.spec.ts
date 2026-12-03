@@ -33,12 +33,25 @@ test.describe("cadastros repetidos em usuarios", () => {
     const pagina = { usuarioId: "a", temLogin: false }
     const outroComLogin = { usuarioId: "b", temLogin: true }
     const outroSemLogin = { usuarioId: "c", temLogin: false }
-    expect(escolherPrincipal(pagina, outroComLogin)).toEqual({ principal: "b", secundario: "a" })
-    expect(escolherPrincipal(pagina, outroSemLogin)).toEqual({ principal: "a", secundario: "c" })
+    expect(escolherPrincipal(pagina, outroComLogin)).toEqual({ principal: "b", secundario: "a", desligarLogin: false })
+    expect(escolherPrincipal(pagina, outroSemLogin)).toEqual({ principal: "a", secundario: "c", desligarLogin: false })
     expect(escolherPrincipal({ usuarioId: "a", temLogin: true }, outroSemLogin)).toEqual({
       principal: "a",
       secundario: "c",
+      desligarLogin: false,
     })
     expect("erro" in escolherPrincipal({ usuarioId: "a", temLogin: true }, outroComLogin)).toBe(true)
+    // Login nos dois: fica o escolhido, o outro login é desligado.
+    expect(escolherPrincipal({ usuarioId: "a", temLogin: true }, outroComLogin, "b")).toEqual({
+      principal: "b",
+      secundario: "a",
+      desligarLogin: true,
+    })
+    expect(escolherPrincipal({ usuarioId: "a", temLogin: true }, outroComLogin, "a")).toEqual({
+      principal: "a",
+      secundario: "b",
+      desligarLogin: true,
+    })
+    expect("erro" in escolherPrincipal({ usuarioId: "a", temLogin: true }, outroComLogin, "x")).toBe(true)
   })
 })

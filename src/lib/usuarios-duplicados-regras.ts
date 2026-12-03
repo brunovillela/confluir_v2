@@ -35,19 +35,24 @@ export function preferencia(a: Comparavel, b: Comparavel): number {
 
 /**
  * Qual dos dois cadastros fica: o que tem login. Sem login nos dois, o
- * `preferido` (o da página onde se clicou). Login nos dois: não dá.
+ * `preferido` (o da página onde se clicou). Login nos dois: fica o do
+ * `loginQueFica` (escolhido na tela) e o login do outro é desligado; sem a
+ * escolha, erro.
  */
 export function escolherPrincipal(
   preferido: { usuarioId: string; temLogin: boolean },
-  outro: { usuarioId: string; temLogin: boolean }
-): { principal: string; secundario: string } | { erro: string } {
+  outro: { usuarioId: string; temLogin: boolean },
+  loginQueFica?: string | null
+): { principal: string; secundario: string; desligarLogin: boolean } | { erro: string } {
   if (preferido.temLogin && outro.temLogin) {
-    return {
-      // Revogar acesso tira as permissões, não o login: pela tela não há como
-      // desligar o login de um deles.
-      erro: "Os dois cadastros têm login e só um pode ficar. Revogar o acesso não tira o login: fale com o suporte do Confluir para decidir qual login fica.",
+    if (loginQueFica === preferido.usuarioId) {
+      return { principal: preferido.usuarioId, secundario: outro.usuarioId, desligarLogin: true }
     }
+    if (loginQueFica === outro.usuarioId) {
+      return { principal: outro.usuarioId, secundario: preferido.usuarioId, desligarLogin: true }
+    }
+    return { erro: "Os dois cadastros têm login. Escolha qual login fica; o outro deixa de entrar." }
   }
-  if (outro.temLogin) return { principal: outro.usuarioId, secundario: preferido.usuarioId }
-  return { principal: preferido.usuarioId, secundario: outro.usuarioId }
+  if (outro.temLogin) return { principal: outro.usuarioId, secundario: preferido.usuarioId, desligarLogin: false }
+  return { principal: preferido.usuarioId, secundario: outro.usuarioId, desligarLogin: false }
 }

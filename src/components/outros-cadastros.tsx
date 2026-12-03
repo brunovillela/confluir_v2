@@ -34,6 +34,12 @@ export async function OutrosCadastros({
     .eq("id", usuarioId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
+  const { data: acessoEste } = await admin
+    .from("permissoes")
+    .select("id")
+    .eq("usuario_id", usuarioId)
+    .maybeSingle()
+  const temAcessoEste = Boolean(acessoEste)
   const este = {
     usuarioId,
     email: (atual?.email as string | null) ?? null,
@@ -54,8 +60,18 @@ export async function OutrosCadastros({
         </span>
         <ul className="grid gap-2">
           {outros.map((o) => {
-            const escolha = escolherPrincipal(este, o)
+            // Login nos dois: a tela pergunta qual fica (sugere o com acesso,
+            // depois o mais antigo, que é a ordem de outrosCadastrosDaPessoa).
+            const doisLogins = este.temLogin && o.temLogin
+            const escolha = escolherPrincipal(este, o, doisLogins ? usuarioId : null)
             const ficaEste = !("erro" in escolha) && escolha.principal === usuarioId
+            const ladoEste = { usuarioId, rotulo: rotulo(este) }
+            const ladoOutro = { usuarioId: o.usuarioId, rotulo: rotulo(o) }
+            const logins: [typeof ladoEste, typeof ladoEste] | undefined = doisLogins
+              ? o.temAcesso && !temAcessoEste
+                ? [ladoOutro, ladoEste]
+                : [ladoEste, ladoOutro]
+              : undefined
             return (
               <li
                 key={o.usuarioId}
@@ -78,6 +94,7 @@ export async function OutrosCadastros({
                     voltar={voltar}
                     fica={ficaEste ? rotulo(este) : rotulo(o)}
                     sai={ficaEste ? rotulo(o) : rotulo(este)}
+                    logins={logins}
                   />
                 ) : (
                   <span className="text-muted-foreground max-w-xs text-xs">

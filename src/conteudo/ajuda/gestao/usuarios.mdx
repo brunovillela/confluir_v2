@@ -199,13 +199,19 @@ login, se tem acesso e o motivo (**mesmo CPF** ou **mesmo nome**).
     Compare o CPF e o e-mail das duas linhas. O motivo **mesmo nome** pega
     também homônimos.
   </Passo>
+  <Passo titulo="Se os dois têm login, escolha qual fica">
+    A linha mostra **"Os dois têm login. Qual login fica?"**. A sugestão é o que
+    tem acesso ao painel; troque se a pessoa usa o outro e-mail para entrar.
+  </Passo>
   <Passo titulo="Clique em Unificar">
     A confirmação **"Unificar os cadastros?"** diz qual cadastro fica e qual
-    sai.
+    sai. Com login nos dois, ela avisa que o login do que sai é desligado, e o
+    botão passa a ser **Unificar e desligar o outro login**.
   </Passo>
   <Passo titulo="Confirme">
-    Clique em **Unificar**. A tela diz "Cadastros unificados." Se o cadastro que
-    saiu era o da página aberta, você é levado à página do que ficou.
+    A tela diz "Cadastros unificados." (ou "Cadastros unificados. O login do
+    cadastro que saiu foi desligado."). Se o cadastro que saiu era o da página
+    aberta, você é levado à página do que ficou.
   </Passo>
 </PassoAPasso>
 
@@ -215,11 +221,20 @@ login, se tem acesso e o motivo (**mesmo CPF** ou **mesmo nome**).
 |---|---|
 | Só um tem login | O que tem login |
 | Nenhum tem login | O da página onde você clicou em Unificar |
-| Os dois têm login | Nenhum: a linha mostra "Os dois cadastros têm login e só um pode ficar…" e não há botão. Revogar o acesso não tira o login: fale com o suporte |
+| Os dois têm login | O que você escolher em **Qual login fica?**. O login do outro é desligado: ele não entra mais no painel nem no portal, e a pessoa passa a entrar só com o login que ficou |
 
 Tudo o que estava no cadastro que sai (diretoria, permissões, vínculos,
 pedidos…) passa para o que fica. O que sai fica **inativo**, marcado como
 unificado. A unificação aparece na [Linha do tempo](/painel/ajuda/gestao/linha-do-tempo).
+
+<Aviso tipo="atencao" titulo="O login desligado é bloqueado">
+  Com login nos dois, a conta de entrada do cadastro que sai é bloqueada. Se a
+  mesma conta ainda serve a outro cadastro ativo (de outra entidade atendida
+  pelo Confluir, por exemplo), ela só deixa de valer para o cadastro que saiu.
+  Avise a pessoa de qual e-mail usar a partir de agora. Se o bloqueio falhar, a
+  tela avisa: os cadastros já foram unificados e o login que saiu não abre mais
+  o painel, mas peça ao suporte para bloqueá-lo.
+</Aviso>
 
 <Aviso tipo="perigo" titulo="Unificar não se desfaz pela tela">
   Não há botão para separar os cadastros de novo. Se unificou duas pessoas
@@ -590,8 +605,8 @@ quando o prazo de uma revisão aberta vence com itens pendentes.
   perfis dela e o ajuste individual. Confira se algum perfil está com a alçada
   em branco (**Sem teto** na lista de perfis) e baixe o valor no perfil ou
   troque o perfil; reduzir só o ajuste individual não adianta.
-- **"Não consigo unificar: os dois cadastros têm login."** O sistema só unifica
-  quando no máximo um tem login. Fale com o suporte para decidir qual login fica.
+- **"A pessoa não consegue entrar depois da unificação."** Ela está usando o
+  login que foi desligado. Diga qual e-mail ficou (o do cadastro que ficou).
 - **"A pessoa não consegue pedir viagem ou diária."** Veja se a página dela
   mostra o aviso de outro cadastro e unifique.
 - **"O Conselho Fiscal está editando dados."** Use um **perfil de leitura** —

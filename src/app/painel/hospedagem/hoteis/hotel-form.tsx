@@ -18,6 +18,7 @@ import { mascaraTelefone } from "@/lib/mascaras"
 import {
   DIAS_SEMANA,
   MODALIDADES_CONVENIO,
+  COBRANCAS_GARANTIDA,
   REGRAS_DISTRIBUICAO,
   type ModalidadeConvenio,
 } from "@/lib/hospedagem-garantida-constantes"
@@ -38,6 +39,7 @@ export type HotelFormDados = {
   modalidade?: string | null
   quartos_por_dia_semana?: (number | null)[] | null
   regra_distribuicao?: string | null
+  cobranca_garantida?: string | null
   trava_ultimo_quarto?: boolean | null
   trava_dias_antes?: number | null
   trava_hora?: string | null
@@ -275,6 +277,32 @@ export function HotelForm({
                 <p className="text-muted-foreground text-xs">
                   Nas duas regras, cada quarto recebe só pessoas do mesmo sexo e
                   o hóspede fica no mesmo quarto a estadia toda.
+                </p>
+              </div>
+
+              <div className="grid gap-2">
+                <p className="text-sm font-medium">O que a fatura do mês cobra</p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {COBRANCAS_GARANTIDA.map((c) => (
+                    <label key={c.chave} className="flex items-start gap-3 rounded-lg border p-3">
+                      <input
+                        type="radio"
+                        name="cobranca_garantida"
+                        value={c.chave}
+                        className="mt-1 size-4"
+                        defaultChecked={(hotel?.cobranca_garantida ?? "dedicados") === c.chave}
+                      />
+                      <span className="text-sm">
+                        <span className="font-medium">{c.rotulo}</span>
+                        <span className="text-muted-foreground block text-xs">{c.descricao}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <p className="text-muted-foreground text-xs">
+                  O hotel emite a fatura de cada mês já terminado em Faturamento → Nova
+                  fatura, na área dele. O valor usa as tarifas cadastradas (por quarto e
+                  por noite, pela quantidade de pessoas no quarto).
                 </p>
               </div>
 

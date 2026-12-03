@@ -20,6 +20,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Ponto: o Histórico das horas também registra as horas pagas lidas do contracheque e a aplicação do relatório importado. A segunda remessa do mesmo mês é recusada mesmo com dois cliques ao mesmo tempo.
 
+### Hospedagem
+
+- Demanda garantida: o hotel fatura cada mês pela Nova fatura, com o valor calculado noite a noite. No cadastro do hotel, escolha o que a fatura cobra: todos os quartos dedicados (padrão), os quartos reservados ou os quartos usados.
+
 ### Jurídico
 
 - Homologações e Processos: a busca, a ordem e as páginas valem para todos os registros (antes paravam nos 1.000 mais recentes), e a busca ignora acentos. A exportação traz tudo o que casa com os filtros.
@@ -37,6 +41,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Diretoria: a conta com o mesmo CPF é ligada ao integrante sozinha, venha de onde vier (ficha pública, portal, importação ou CPF preenchido depois).
 - Custeio institucional: o Novo custeio, a edição do custeio e as finalidades mostram só os centros de custo usáveis. O centro já gravado que deixou de ser usável continua na lista, marcado "(não usável)".
+
+### Gestão
+
+- Usuários: dá para unificar dois cadastros da mesma pessoa mesmo quando os dois têm login. Você escolhe qual login fica, e o outro é desligado.
 
 ## 02/12/2026 — Correções em vários módulos
 

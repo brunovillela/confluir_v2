@@ -802,10 +802,28 @@ async function bloqueioDaHospedagem(ordemId: string): Promise<string | null> {
   const admin = await createAdminClient()
   const { data: faturas, error } = await admin
     .from("hospedagem_fatura")
-    .select("id")
+    .select("*")
     .eq("ordem_pagamento_id", ordemId)
   if (error) return esquemaAusente(error) ? null : mensagemErro(error)
   if (!faturas?.length) return null
+  // Fatura do mês da demanda garantida (sem reservas): só bloqueia se o mesmo
+  // mês do hotel já tem outra fatura cuja ordem vale.
+  const garantida = faturas.find((f) => f.garantida_mes)
+  if (garantida) {
+    const { data: irmas, error: erroIrmas } = await admin
+      .from("hospedagem_fatura")
+      .select("ordem_pagamento_id")
+      .eq("hotel_id", String(garantida.hotel_id))
+      .eq("garantida_mes", String(garantida.garantida_mes))
+      .neq("id", String(garantida.id))
+    if (erroIrmas) return mensagemErro(erroIrmas)
+    const outras = (irmas ?? []).map((f) => String(f.ordem_pagamento_id ?? "")).filter(Boolean)
+    if (!outras.length) return null
+    const { data: ordens } = await admin.from("ordens_pagamento").select("situacao").in("id", outras)
+    return (ordens ?? []).some((o) => o.situacao !== "Cancelada")
+      ? "Este mês da demanda garantida já foi faturado de novo: reabrir esta ordem pagaria duas vezes. Use a ordem da fatura nova."
+      : null
+  }
   const { count, error: erroServicos } = await admin
     .from("hospedagem_servico")
     .select("id", { count: "exact", head: true })

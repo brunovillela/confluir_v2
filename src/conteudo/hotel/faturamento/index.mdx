@@ -82,11 +82,22 @@ cadastre em Dados bancários".
   avisa no topo, e as reservas sem ele não aparecem na lista.
 </Aviso>
 
-<Aviso tipo="nota" titulo="Convênio de demanda garantida">
-  No convênio de demanda garantida, as reservas não aparecem na **Nova fatura**:
-  a tela mostra "Nenhum serviço faturável no momento". Combine a cobrança
-  diretamente com o sindicato.
-</Aviso>
+## Convênio de demanda garantida
+
+No convênio de demanda garantida, a **Nova fatura** não lista reservas. Ela pede
+o **mês a faturar** (só mês já terminado; de início, o anterior). Clique em
+**Calcular**: a tela mostra a regra do convênio e, noite a noite, os quartos
+cobrados, os hóspedes e o valor, com o **Total do mês**.
+
+Emita a DANFE nesse total, anexe, escolha o vencimento e a forma de recebimento
+e clique em **Emitir fatura e gerar ordem**. O botão fica desligado quando a tela
+mostra um aviso no lugar do cálculo:
+
+- "… já foi faturado (fatura …)": o mês já tem fatura. Só dá para emitir de novo
+  se o sindicato cancelar a ordem dela.
+- "Falta a tarifa para N pessoa(s) por quarto": peça ao sindicato para cadastrar
+  a tarifa.
+- "Nada a faturar em …": não houve o que cobrar no mês pela regra do convênio.
 
 <Print src="hotel/faturamento.png" alt="Página de Faturamento com as faturas em aberto e fechadas." legenda="Faturamento: faturas em aberto e fechadas." />
 

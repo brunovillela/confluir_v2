@@ -40,6 +40,20 @@ export type ContaOpcao = {
   rotulo: string
 }
 
+/** Fatura do mês da demanda garantida, já calculada no servidor. */
+export type FaturaGarantidaPrevia = {
+  /** "AAAA-MM" */
+  mes: string
+  /** "novembro de 2026" */
+  titulo: string
+  regra: string
+  regraDescricao: string
+  linhas: { noite: string; quartos: number; hospedes: number; valor: number }[]
+  total: number
+  /** Por que não dá para emitir (mês faturado, sem tarifa, nada a cobrar). */
+  motivo: string | null
+}
+
 const FORMAS = ["Pix", "Pix (QR Code)", "Depósito bancário (TED)", "Boleto"] as const
 type Forma = (typeof FORMAS)[number]
 
@@ -55,11 +69,13 @@ function moeda(v: number | null) {
 }
 
 export function FaturaForm({
+  garantida,
   servicos,
   contas,
   vencimentoMinimo,
   preview = false,
 }: {
+  garantida?: FaturaGarantidaPrevia
   servicos: ServicoFaturavel[]
   contas: ContaOpcao[]
   vencimentoMinimo: string
@@ -95,6 +111,9 @@ export function FaturaForm({
         </Alert>
       )}
 
+      {garantida ? (
+        <FaturaGarantidaCartao garantida={garantida} />
+      ) : (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Serviços a faturar</CardTitle>
@@ -145,6 +164,7 @@ export function FaturaForm({
           )}
         </CardContent>
       </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -255,12 +275,67 @@ export function FaturaForm({
           <Link href="/hotel/faturamento">Cancelar</Link>
         </Button>
         <AcaoVisualizacao preview={preview} nota="A fatura é emitida pelo hotel.">
-          <Button type="submit" disabled={pendente || marcados.size === 0}>
+          <Button
+            type="submit"
+            disabled={pendente || (garantida ? !!garantida.motivo : marcados.size === 0)}
+          >
             {pendente && <Loader2 className="animate-spin" />}
             Emitir fatura e gerar ordem
           </Button>
         </AcaoVisualizacao>
       </div>
     </form>
+  )
+}
+
+/** O cálculo do mês da demanda garantida, noite a noite (só leitura). */
+function FaturaGarantidaCartao({ garantida }: { garantida: FaturaGarantidaPrevia }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Demanda garantida: {garantida.titulo}</CardTitle>
+        <CardDescription>
+          Regra do convênio: <strong>{garantida.regra}</strong>. {garantida.regraDescricao}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-2">
+        <input type="hidden" name="mes" value={garantida.mes} />
+        {garantida.motivo && (
+          <Alert>
+            <AlertDescription>{garantida.motivo}</AlertDescription>
+          </Alert>
+        )}
+        {garantida.linhas.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-muted-foreground text-xs">
+                <tr className="border-b">
+                  <th className="py-1.5 text-left font-medium">Noite</th>
+                  <th className="py-1.5 text-right font-medium">Quartos</th>
+                  <th className="py-1.5 text-right font-medium">Hóspedes</th>
+                  <th className="py-1.5 text-right font-medium">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {garantida.linhas.map((l) => (
+                  <tr key={l.noite} className="border-b last:border-0">
+                    <td className="py-1.5">{dataBr(l.noite)}</td>
+                    <td className="py-1.5 text-right tabular-nums">{l.quartos}</td>
+                    <td className="py-1.5 text-right tabular-nums">{l.hospedes}</td>
+                    <td className="py-1.5 text-right tabular-nums">{moeda(l.valor)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {garantida.total > 0 && (
+          <p className="mt-2 border-t pt-3 text-sm font-medium">
+            Total do mês: {moeda(garantida.total)}{" "}
+            <span className="text-muted-foreground font-normal">(impostos inclusos)</span>
+          </p>
+        )}
+      </CardContent>
+    </Card>
   )
 }

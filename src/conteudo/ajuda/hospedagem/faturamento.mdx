@@ -90,13 +90,12 @@ para corrigir e faturar de novo.
 
 ## Demanda garantida
 
-<Aviso tipo="atencao" titulo="O hotel de demanda garantida não fatura por aqui">
-  No convênio de **demanda garantida**, as reservas não viram "reservas
-  (serviços)" e, por isso, **nunca aparecem** na **Nova fatura** do hotel. A tela
-  abre com "Nenhum serviço faturável no momento". A cobrança desse hotel precisa
-  ser lançada pelo Financeiro, como ordem de pagamento comum, com base no
-  contrato. Avise o hotel para não esperar a lista.
-</Aviso>
+No convênio de **demanda garantida**, o hotel não escolhe reservas: na **Nova
+fatura**, ele escolhe o **mês** (já terminado), e o sistema calcula o valor pela
+regra do hotel (**O que a fatura do mês cobra**). A ordem nasce do mesmo jeito.
+Na ficha do hotel, a coluna **Reservas** dessa fatura mostra os quartos-noite
+cobrados. Um mês só tem uma fatura valendo. Veja
+[Faturamento na demanda garantida](/painel/ajuda/hospedagem/demanda-garantida#faturamento-na-demanda-garantida).
 
 ## Erros que o hotel vê ao emitir
 
@@ -117,8 +116,8 @@ para corrigir e faturar de novo.
   em **Hotéis parceiros**.
 - **"O hotel diz que a lista para faturar está vazia."** Falta o
   **comparecimento**, a reserva está sem custo (não há tarifa para aquela
-  quantidade de hóspedes), falta o relatório exigido ou o hotel é de demanda
-  garantida.
+  quantidade de hóspedes) ou falta o relatório exigido. No hotel de demanda
+  garantida, a Nova fatura não lista reservas: ela pede o mês.
 - **"A fatura foi emitida mas não foi paga."** A ordem nasce **Em autorização**
   e passa pela alçada do Financeiro. Use o link **Ordem** para ver onde ela está.
 - **"Cancelamos a ordem e o hotel quer faturar de novo."** As reservas voltam

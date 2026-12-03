@@ -67,6 +67,8 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-03",
     titulo: "Projetos: reembolsos e diárias na página do projeto",
     itens: [
+      { modulo: "Gestão", texto: "Usuários: dá para unificar dois cadastros da mesma pessoa mesmo quando os dois têm login. Você escolhe qual login fica, e o outro é desligado." },
+      { modulo: "Hospedagem", texto: "Demanda garantida: o hotel fatura cada mês pela Nova fatura, com o valor calculado noite a noite. No cadastro do hotel, escolha o que a fatura cobra: todos os quartos dedicados (padrão), os quartos reservados ou os quartos usados." },
       {
         modulo: "Financeiro",
         texto:

@@ -6,7 +6,14 @@ import { buscarFiliadoPorCpf } from "@/lib/contas"
 import { cpfConfiavel } from "@/lib/cpf"
 import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
 import { registrosDoCpf } from "@/lib/db/filiado-portal"
-import { buscarHotel, contratoDoHotel, type Hotel } from "@/lib/db/hospedagem"
+import {
+  buscarHotel,
+  contratoDoHotel,
+  emitirOrdemEFatura,
+  listarTarifas,
+  type Hotel,
+  type NovaFatura,
+} from "@/lib/db/hospedagem"
 import {
   conferirCondicoesHospedagem,
   lerCondicoesHospedagem,
@@ -38,6 +45,9 @@ import {
 import {
   REGRA_NAO_COMPARECIMENTO_PADRAO,
   alocarEstadia,
+  cobrancaDoMes,
+  cobrancaValida,
+  limitesDoMes,
   avaliarNaoComparecimento,
   dataBR,
   dataHoraBR,
@@ -50,6 +60,7 @@ import {
   quartosNaNoite,
   sexoValido,
   somarDias,
+  type CobrancaDoMes,
   type ConfigGarantida,
   type Ocupacao,
   type RegraNaoComparecimento,
@@ -2496,4 +2507,159 @@ export async function lembretesOfertasDeVaga(
     if (r) avisados++
   }
   return { avisados }
+}
+
+// ── Fatura do mês (03/12/2026) ───────────────────────────────────────────────
+
+const NOMES_MES = [
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+]
+
+/** "2026-11" → "novembro de 2026". */
+export function mesPorExtenso(mes: string): string {
+  const m = /^(d{4})-(d{2})$/.exec(mes)
+  return m ? `${NOMES_MES[Number(m[2]) - 1]} de ${m[1]}` : mes
+}
+
+export type PreviaFaturaGarantida = {
+  mes: string
+  inicio: string
+  fim: string
+  cobranca: CobrancaDoMes
+  /** Código da fatura do mesmo mês com a ordem ainda valendo. */
+  faturaExistente: string | null
+}
+
+/**
+ * O que a fatura de um mês da demanda garantida cobraria, pela regra do hotel
+ * (hospedagem_hotel.cobranca_garantida). Só mês já terminado e só as noites
+ * dentro da vigência do acordo. Uma fatura do mesmo mês cuja ordem não foi
+ * cancelada impede outra.
+ */
+export async function previaFaturaGarantida(
+  hotel: Hotel,
+  mes: string
+): Promise<PreviaFaturaGarantida | { erro: string }> {
+  if (!ehGarantida(hotel)) return { erro: "Este hotel não é de demanda garantida." }
+  const limites = limitesDoMes(mes)
+  if (!limites) return { erro: "Escolha o mês." }
+  if (limites.fim >= hojeEmSP()) return { erro: "Só dá para faturar um mês já terminado." }
+
+  const noites = noitesDaEstadia(limites.inicio, somarDias(limites.fim, 1)).filter(
+    (n) =>
+      (!hotel.acordo_vigencia_inicio || n >= hotel.acordo_vigencia_inicio) &&
+      (!hotel.acordo_vigencia_fim || n <= hotel.acordo_vigencia_fim)
+  )
+
+  const admin = await createAdminClient()
+  const alocacoes = await lerTudo((de, ate) =>
+    admin
+      .from("hospedagem_alocacoes")
+      .select("id, cupom_id, noite, quarto")
+      .eq("hotel_id", hotel.id)
+      .gte("noite", limites.inicio)
+      .lte("noite", limites.fim)
+      .order("id")
+      .range(de, ate)
+  )
+  const cupomIds = [...new Set(alocacoes.map((a) => String(a.cupom_id ?? "")).filter(Boolean))]
+  const cupons = new Map<string, { cancelado: boolean; presente: boolean }>()
+  for (let i = 0; i < cupomIds.length; i += 200) {
+    const { data, error } = await admin
+      .from("hospedagem_cupom")
+      .select("id, cancelado, presenca_em")
+      .in("id", cupomIds.slice(i, i + 200))
+    if (error) return { erro: mensagemErro(error) }
+    for (const c of data ?? []) {
+      cupons.set(String(c.id), { cancelado: c.cancelado === true, presente: !!c.presenca_em })
+    }
+  }
+
+  const [tarifas, faturas] = await Promise.all([
+    listarTarifas(hotel.id),
+    admin
+      .from("hospedagem_fatura")
+      .select("codigo, ordem_pagamento_id")
+      .eq("hotel_id", hotel.id)
+      .eq("garantida_mes", limites.inicio),
+  ])
+  if (faturas.error) return { erro: mensagemErro(faturas.error) }
+  let faturaExistente: string | null = null
+  const ordemIds = (faturas.data ?? []).map((f) => String(f.ordem_pagamento_id ?? "")).filter(Boolean)
+  const situacoes = new Map<string, string | null>()
+  if (ordemIds.length) {
+    const { data } = await admin.from("ordens_pagamento").select("id, situacao").in("id", ordemIds)
+    for (const o of data ?? []) situacoes.set(String(o.id), (o.situacao as string | null) ?? null)
+  }
+  for (const f of faturas.data ?? []) {
+    const ordem = f.ordem_pagamento_id ? String(f.ordem_pagamento_id) : null
+    // Sem ordem (falha na emissão) também segura o mês: o Financeiro decide.
+    if (!ordem || situacoes.get(ordem) !== "Cancelada") {
+      faturaExistente = String(f.codigo ?? "sem código")
+      break
+    }
+  }
+
+  const cobranca = cobrancaDoMes({
+    regra: cobrancaValida(hotel.cobranca_garantida),
+    noites,
+    cfg: configDoHotel(hotel),
+    alocacoes: alocacoes.map((a) => {
+      const c = cupons.get(String(a.cupom_id ?? ""))
+      return {
+        noite: String(a.noite),
+        quarto: Number(a.quarto),
+        // Alocação sem cupom (apagado) não conta.
+        cancelado: !c || c.cancelado,
+        presente: c?.presente ?? false,
+      }
+    }),
+    tarifas: tarifas
+      .filter((t) => t.pessoas_por_quarto !== null && t.custo_entidade !== null)
+      .map((t) => ({ pessoas: Number(t.pessoas_por_quarto), valor: Number(t.custo_entidade) })),
+  })
+  return { mes, inicio: limites.inicio, fim: limites.fim, cobranca, faturaExistente }
+}
+
+/** Por que a prévia não pode virar fatura (null = pode). Mostrado na tela. */
+export function motivoParaNaoFaturar(previa: PreviaFaturaGarantida): string | null {
+  const nome = mesPorExtenso(previa.mes)
+  if (previa.faturaExistente) {
+    return `${nome.charAt(0).toUpperCase()}${nome.slice(1)} já foi faturado (fatura ${previa.faturaExistente}). Só dá para faturar de novo se a ordem dela for cancelada.`
+  }
+  if (previa.cobranca.semTarifa.length) {
+    return `Falta a tarifa para ${previa.cobranca.semTarifa.join(", ")} pessoa(s) por quarto. Peça ao sindicato para cadastrá-la antes de faturar.`
+  }
+  if (previa.cobranca.total <= 0) return `Nada a faturar em ${nome}.`
+  return null
+}
+
+/**
+ * Emite a fatura do mês da demanda garantida: refaz a prévia (não confia no
+ * valor da tela), recusa mês já faturado, ocupação sem tarifa e valor zero, e
+ * gera a ordem e a fatura pelo mesmo caminho da fatura de reservas.
+ */
+export async function faturarGarantida(
+  nova: Omit<NovaFatura, "servicoIds"> & { mes: string }
+): Promise<{ faturaId: string } | { erro: string }> {
+  const previa = await previaFaturaGarantida(nova.hotel, nova.mes)
+  if ("erro" in previa) return previa
+  const motivo = motivoParaNaoFaturar(previa)
+  if (motivo) return { erro: motivo }
+  const { cobranca } = previa
+
+  const emissao = await emitirOrdemEFatura(nova, {
+    total: cobranca.total,
+    resumo: `demanda garantida de ${mesPorExtenso(nova.mes)} (${cobranca.quartosNoite} quarto${cobranca.quartosNoite === 1 ? "" : "s"}-noite)`,
+    inicio: previa.inicio,
+    fim: previa.fim,
+    fatura: {
+      garantida_mes: previa.inicio,
+      garantida_valor: cobranca.total,
+      garantida_detalhe: { regra: cobranca.regra, linhas: cobranca.linhas },
+    },
+  })
+  if ("erro" in emissao) return emissao
+  return { faturaId: emissao.fatura.id }
 }
