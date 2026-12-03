@@ -66,6 +66,17 @@ import {
   type PedidoVoto,
 } from "@/lib/congressos/ao-vivo"
 import {
+  conferirIndicacao,
+  cpfValido,
+  entraPeloMinimo,
+  idadeEm,
+  inscricaoNaCreche,
+  percentualAFavor,
+  situacaoDaTaxa,
+  taxaDaEntidade,
+  textoDaIndicacao,
+} from "@/lib/congressos/entidades"
+import {
   calcularQuorum,
   conferirSubstituicao,
   cpfParcial,
@@ -826,5 +837,66 @@ test.describe("congressos — plenária ao vivo", () => {
     expect(tempoRestante(fala, ini + 200_000)).toBe(-20)
     expect(tempoRestante({ ...fala, inicioEm: null })).toBe(180)
     expect([relogio(125), relogio(9), relogio(-12)]).toEqual(["2:05", "0:09", "-0:12"])
+  })
+})
+
+test.describe("congressos — entidades e cadeia de etapas", () => {
+  test("indicação da entidade: vagas e o texto assinado", () => {
+    const ind = (categoria: string) => ({ categoria })
+    expect(conferirIndicacao({ vagas: 2, suplentesPorTitular: 1, indicados: [ind("delegado"), ind("delegado"), ind("suplente")] })).toEqual([])
+    expect(conferirIndicacao({ vagas: 1, suplentesPorTitular: 1, indicados: [ind("delegado"), ind("delegado"), ind("suplente"), ind("suplente")] })).toEqual([
+      "São 2 delegados para 1 vaga(s) da entidade.",
+      "São 2 suplentes para 1 vaga(s) de suplente.",
+    ])
+    expect(conferirIndicacao({ vagas: null, suplentesPorTitular: 1, indicados: [ind("delegado"), ind("delegado")] })).toEqual([])
+    const a = textoDaIndicacao({
+      congresso: "Conferência",
+      entidade: "Sindicato X",
+      indicados: [
+        { nome: "Bia", cpf: null, categoria: "delegado", papel: "Delegado" },
+        { nome: "Ana", cpf: "12345678909", categoria: "delegado", papel: "Delegado" },
+      ],
+    })
+    const b = textoDaIndicacao({
+      congresso: "Conferência",
+      entidade: "Sindicato X",
+      indicados: [
+        { nome: "Ana", cpf: "12345678909", categoria: "delegado", papel: "Delegado" },
+        { nome: "Bia", cpf: null, categoria: "delegado", papel: "Delegado" },
+      ],
+    })
+    expect(a).toBe(b)
+    expect(a.split("\n")[1]).toBe("Delegado: Ana (CPF 12345678909)")
+    expect(cpfValido("123.456.789-09")).toBe(true)
+    expect(cpfValido("111.111.111-11")).toBe(false)
+    expect(cpfValido("123.456.789-00")).toBe(false)
+  })
+
+  test("taxa por pessoa e rateio", () => {
+    expect(taxaDaEntidade({ modo: "pessoa", valor: 50, delegadosDaEntidade: 3, delegadosTotal: 10 })).toBe(150)
+    expect(taxaDaEntidade({ modo: "rateio", valor: 1000, delegadosDaEntidade: 3, delegadosTotal: 9 })).toBe(333.33)
+    expect(taxaDaEntidade({ modo: "nenhuma", valor: 1000, delegadosDaEntidade: 3, delegadosTotal: 9 })).toBe(0)
+    expect(situacaoDaTaxa(150, null, null)).toBe("pendente")
+    expect(situacaoDaTaxa(150, 100, "2027-05-01")).toBe("parcial")
+    expect(situacaoDaTaxa(150, 150, "2027-05-01")).toBe("paga")
+    expect(situacaoDaTaxa(0, null, null)).toBe("isenta")
+  })
+
+  test("percentual de origem e mínimo para entrar", () => {
+    expect(percentualAFavor({ forma: "sem_oposicao", aFavor: null, contra: null, abstencao: null })).toBe(100)
+    expect(percentualAFavor({ forma: "visual", aFavor: null, contra: null, abstencao: null })).toBeNull()
+    expect(percentualAFavor({ forma: "contagem", aFavor: 30, contra: 60, abstencao: 10 })).toBe(30)
+    expect(entraPeloMinimo(30, 20)).toBe(true)
+    expect(entraPeloMinimo(15, 20)).toBe(false)
+    expect(entraPeloMinimo(null, 20)).toBe(false)
+    expect(entraPeloMinimo(null, 0)).toBe(true)
+  })
+
+  test("creche: idade na data e vagas", () => {
+    expect(idadeEm("2021-06-11", "2027-06-10")).toBe(5)
+    expect(idadeEm("2021-06-10", "2027-06-10")).toBe(6)
+    expect(inscricaoNaCreche({ idade: 7, minima: 1, maxima: 6, vagas: 0, inscritas: 0 }).pode).toBe(false)
+    expect(inscricaoNaCreche({ idade: 3, minima: 1, maxima: 6, vagas: 10, inscritas: 10 })).toMatchObject({ pode: true, situacao: "lista_espera" })
+    expect(inscricaoNaCreche({ idade: 3, minima: 1, maxima: 6, vagas: 0, inscritas: 99 })).toMatchObject({ pode: true, situacao: "inscrita" })
   })
 })

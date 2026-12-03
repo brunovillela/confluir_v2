@@ -217,10 +217,19 @@ export async function buscarNaMesa(c: Congresso, termo: string): Promise<{ pesso
         : semAcento(`${p.nome} ${p.nomeSocial ?? ""}`).includes(n)
     )
   }
-  return {
-    pessoas: achados.slice(0, 20).map((p) => montarPessoa(c, d, p, cracha)),
-    aviso,
+  const pessoas = achados.slice(0, 20).map((p) => montarPessoa(c, d, p, cracha))
+  // Fase 8A: entidade com a taxa pendente (quando a configuração exige estar em dia).
+  const { pendenciaDeTaxa } = await import("@/lib/db/congressos-entidades")
+  const pendencias = new Map<string, string | null>()
+  for (const p of achados.slice(0, 20)) {
+    if (p.unidadeId && !pendencias.has(p.unidadeId)) pendencias.set(p.unidadeId, await pendenciaDeTaxa(c, p.unidadeId))
   }
+  for (let i = 0; i < pessoas.length; i++) {
+    const u = achados[i].unidadeId
+    const pend = u ? pendencias.get(u) : null
+    if (pend) pessoas[i].avisos.push(pend)
+  }
+  return { pessoas, aviso }
 }
 
 // ── Credenciar e crachá ──────────────────────────────────────────────────────
@@ -300,6 +309,11 @@ export async function credenciar(
     return { erro: p.situacao === "lista_espera" ? "Está na lista de espera: só credencia depois de confirmada." : "A inscrição não está confirmada." }
   }
   const papel = p.papelId ? d.papelPorId.get(p.papelId) : undefined
+  if (valor(c.config, "elegibilidade.efeito") === "bloqueia") {
+    const { pendenciaDeTaxa } = await import("@/lib/db/congressos-entidades")
+    const pend = await pendenciaDeTaxa(c, p.unidadeId)
+    if (pend) return { erro: `${pend} O regimento exige a entidade em dia para credenciar.` }
+  }
   const prazo = prazoCredenciamento(c.config, papel?.categoria ?? null)
   if (!prazo.permitido) return { erro: prazo.motivo }
   if (prazo.exigeJustificativa && !opcoes.justificativa?.trim()) return { erro: prazo.motivo }

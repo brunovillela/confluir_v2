@@ -10,6 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { valor } from "@/lib/congressos/config"
 import { obterCongresso } from "@/lib/db/congressos"
 import { encerramento } from "@/lib/db/congressos-encerramento"
+import { listarCriancas } from "@/lib/db/congressos-entidades"
+import { CrecheNoLink } from "@/app/painel/representacao/congressos/entidades-componentes"
 import { minhaInscricao } from "@/lib/db/congressos-inscricao"
 import { acessoDeRelatoria, ROTULO_FUNCAO } from "@/lib/db/congressos-relatoria"
 import { mocoesParaParticipante, participantePeloLink, regrasDasMocoes } from "@/lib/db/congressos-mocoes"
@@ -57,6 +59,7 @@ export default async function MinhaParticipacaoPage({
   const regrasMocao = congresso ? regrasDasMocoes(congresso) : null
   const fim = congresso ? await encerramento(congresso.id, tenantId).catch(() => null) : null
   const certificado = congresso ? valor(congresso.config, "encerramento.certificado") !== "nao" : false
+  const criancas = eu && congresso && valor(congresso.config, "programa.creche") === true ? await listarCriancas(congresso, tenantId, eu.id).catch(() => []) : []
   const podeApresentar = !!eu?.propoe && regrasMocao?.quemApresenta === "participantes"
   const s = SITUACAO[m.situacao] ?? SITUACAO.inscrito
   // QR para a mesa achar a pessoa sem digitar: leva o próprio token, que já está na URL desta página.
@@ -166,6 +169,22 @@ export default async function MinhaParticipacaoPage({
               <ScrollText className="size-4" />
               Resoluções aprovadas
             </Link>
+          </CardContent>
+        </Card>
+      )}
+
+      {eu && congresso && valor(congresso.config, "programa.creche") === true && m.situacao === "confirmado" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Creche</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CrecheNoLink
+              token={token}
+              criancas={criancas.map((x) => ({ id: x.id, nome: x.nome, idade: x.idade, situacao: x.situacao }))}
+              minima={Number(valor(congresso.config, "programa.creche_idade_min") ?? 1)}
+              maxima={Number(valor(congresso.config, "programa.creche_idade_max") ?? 6)}
+            />
           </CardContent>
         </Card>
       )}

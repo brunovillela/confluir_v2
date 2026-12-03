@@ -38,6 +38,7 @@ import { listarMocoes, ROTULO_SITUACAO_MOCAO } from "@/lib/db/congressos-mocoes"
 import { NovaMocaoPainel, ProgressoLimiar } from "../mocoes-componentes"
 import { LerRegimento } from "../ia-componentes"
 import { EncerrarCongresso } from "../encerramento-componentes"
+import { BuscarEtapaAnterior } from "../entidades-componentes"
 import { resumoResolucoes } from "@/lib/congressos/encerramento"
 import { dadosDaEleicao, encerramento, indicadoresDoCongresso, listarResolucoes } from "@/lib/db/congressos-encerramento"
 import { AtualizarSozinho, CrachasEmLote, DesfazerTroca } from "../dia-componentes"
@@ -594,6 +595,18 @@ async function AbaDelegacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
   const formaTexto = descreverValor(AJUSTE_POR_CHAVE.get("delegacao.forma")!, forma)
   return (
     <div className="grid gap-4">
+      {gestor && (
+        <div className="flex flex-wrap gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/painel/representacao/congressos/${c.id}/entidades`}>Entidades: link, assinatura e taxa</Link>
+          </Button>
+          {valor(c.config, "programa.creche") === true && (
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/painel/representacao/congressos/${c.id}/creche`}>Creche</Link>
+            </Button>
+          )}
+        </div>
+      )}
       <Card>
         <CardHeader>
           <CardTitle>Bases, entidades e segmentos</CardTitle>
@@ -1043,6 +1056,7 @@ async function AbaRelatoria({ c, relator }: { c: Congresso; relator: boolean }) 
             </Button>
           )}
           {d.regras.haVotacao && <AplicarGrupos congressoId={c.id} />}
+          {c.etapaAnteriorId && <BuscarEtapaAnterior congressoId={c.id} nome={c.etapaAnteriorNome ?? "congresso da etapa anterior"} />}
           <ColarPropostas congressoId={c.id} eixos={d.eixos.map((e) => ({ id: e.id, nome: e.nome }))} abrangencias={d.regras.abrangencias} />
         </div>
       )}

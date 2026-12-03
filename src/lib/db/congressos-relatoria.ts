@@ -1138,3 +1138,42 @@ export async function rastroDaProposta(c: Congresso, propostaId: string): Promis
 }
 
 export type { Contexto as ContextoRelatoria }
+
+/**
+ * Propostas vindas de outra etapa (Fase 8A): numeradas como as demais, com o
+ * percentual a favor na origem e o rastro da proposta de origem. A mesma
+ * proposta de origem não entra duas vezes (índice único).
+ */
+export async function propostasDeOutraEtapa(
+  ctx: Contexto,
+  itens: { texto: string; eixoId: string | null; origemDescricao: string; percentual: number | null; origemPropostaId: string | null }[]
+): Promise<{ erro?: string; criadas: number }> {
+  const admin = await createAdminClient()
+  let criadas = 0
+  for (const i of itens) {
+    const r = await inserirPropostas(ctx, {
+      textos: [i.texto],
+      eixoId: i.eixoId,
+      grupoId: null,
+      origem: "etapa_anterior",
+      origemDescricao: i.origemDescricao,
+      abrangencia: null,
+      situacao: "entregue",
+    })
+    if (r.erro) return { erro: r.erro, criadas }
+    const nova = r.criadas[0]
+    if (!nova) continue
+    const { error } = await admin
+      .from("congresso_propostas")
+      .update({ percentual_origem: i.percentual, origem_proposta_id: i.origemPropostaId })
+      .eq("emp_proprietaria_id", ctx.tenantId)
+      .eq("id", nova.id)
+    if (error?.code === "23505") {
+      // Já tinha vindo antes (outra pessoa buscou ao mesmo tempo): desfaz a duplicada.
+      await admin.from("congresso_propostas").update({ situacao: "retirada" }).eq("emp_proprietaria_id", ctx.tenantId).eq("id", nova.id)
+      continue
+    }
+    criadas++
+  }
+  return { criadas }
+}

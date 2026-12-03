@@ -21,7 +21,8 @@ import { lerEmLotes } from "@/lib/db/comum"
 import { listarPrograma, obterCongresso, type Congresso } from "@/lib/db/congressos"
 import { dadosDoDia, type DadosDoDia } from "@/lib/db/congressos-dia"
 import { gravarImportacao } from "@/lib/db/congressos-inscricao"
-import { novasPropostas, type ContextoRelatoria } from "@/lib/db/congressos-relatoria"
+import { percentuaisDoCongresso } from "@/lib/db/congressos-entidades"
+import { propostasDeOutraEtapa, type ContextoRelatoria } from "@/lib/db/congressos-relatoria"
 import { registrarEvento } from "@/lib/db/negociacoes"
 import { criarOficio } from "@/lib/db/oficios"
 import { FECHO_PADRAO, SAUDACAO_PADRAO } from "@/lib/oficios-constantes"
@@ -630,9 +631,20 @@ export async function enviarAEtapaSeguinte(ctx: Contexto, usuarioId: string): Pr
   }
   const resolucoes = (await listarResolucoes(ctx.c)).filter((r) => r.destino === "etapa_seguinte")
   if (resolucoes.length) {
-    const r = await novasPropostas(
+    // Com o percentual obtido aqui e o rastro da proposta: a etapa seguinte aplica o mínimo dela e não duplica.
+    const percentuais = await percentuaisDoCongresso(ctx.tenantId, ctx.c.id)
+    const r = await propostasDeOutraEtapa(
       { c: destino, tenantId: ctx.tenantId, autor: ctx.autor },
-      { textos: resolucoes.map((x) => x.texto), eixoId: null, origem: "etapa_anterior", origemDescricao: `Aprovada no ${nomeCongresso(ctx.c)}`, abrangencia: null, situacao: "entregue" }
+      resolucoes.map((x) => {
+        const pct = x.propostaId ? (percentuais.get(x.propostaId) ?? null) : null
+        return {
+          texto: x.texto,
+          eixoId: null,
+          origemDescricao: `Aprovada no ${nomeCongresso(ctx.c)} (resolução ${x.numero}${pct !== null ? `, ${String(pct).replace(".", ",")}% a favor` : ""})`,
+          percentual: pct,
+          origemPropostaId: x.propostaId,
+        }
+      })
     )
     partes.push(r.erro ? `Propostas: ${r.erro}` : `${r.criadas} proposta(s) levadas ao caderno da etapa seguinte.`)
     for (const x of resolucoes) if (x.situacao === "a_encaminhar") await atualizarResolucao(ctx, x.id, { situacao: "cumprida", nota: `Levada ao ${nomeCongresso(destino)}` })

@@ -233,7 +233,7 @@ export const AJUSTES: Ajuste[] = [
     chave: "delegacao.documento_indicacao", secao: "delegacao", rotulo: "Indicação exige", tipo: "escolha", padrao: "nada",
     opcoes: [
       { valor: "nada", rotulo: "Nada" },
-      { valor: "ficha_assinada", rotulo: "Ficha assinada pelo representante legal" },
+      { valor: "ficha_assinada", rotulo: "Ficha assinada pelo representante legal (pelo link da entidade)" },
       { valor: "ata", rotulo: "Ata da eleição" },
     ],
     visivelSe: [{ chave: "delegacao.forma", igual: ["indicacao", "eleicao_base"] }],
@@ -311,6 +311,15 @@ export const AJUSTES: Ajuste[] = [
     ],
   },
   {
+    chave: "elegibilidade.taxa_valor", secao: "elegibilidade", rotulo: "Valor da taxa", tipo: "numero", padrao: 0, min: 0, unidade: "R$",
+    ajuda: "Por pessoa: cobrado de cada delegado da entidade. Rateio: o total, dividido entre as entidades pelo número de delegados.",
+    visivelSe: [{ chave: "elegibilidade.taxa", diferente: "nenhuma" }],
+  },
+  {
+    chave: "elegibilidade.entidade_em_dia", secao: "elegibilidade", rotulo: "Credenciar só com a taxa da entidade paga", tipo: "booleano", padrao: false,
+    ajuda: "Vale a regra de \"Se a conferência falhar\": avisa ou bloqueia na mesa.", visivelSe: [{ chave: "elegibilidade.taxa", diferente: "nenhuma" }],
+  },
+  {
     chave: "elegibilidade.despesas", secao: "elegibilidade", rotulo: "Quem paga as despesas", tipo: "escolha", padrao: "promotora",
     opcoes: [
       { valor: "promotora", rotulo: "A entidade que promove" },
@@ -337,6 +346,10 @@ export const AJUSTES: Ajuste[] = [
 
   // ── Programa ──
   { chave: "programa.tem_grupos", secao: "programa", rotulo: "Há grupos de trabalho", tipo: "booleano", padrao: true },
+  { chave: "programa.creche", secao: "programa", rotulo: "Creche para os filhos dos participantes", tipo: "booleano", padrao: false, ajuda: "A inscrição da criança é feita pelo link pessoal do responsável." },
+  { chave: "programa.creche_idade_min", secao: "programa", rotulo: "Idade mínima na creche", tipo: "numero", padrao: 1, min: 0, max: 17, unidade: "anos", visivelSe: [{ chave: "programa.creche", igual: true }] },
+  { chave: "programa.creche_idade_max", secao: "programa", rotulo: "Idade máxima na creche", tipo: "numero", padrao: 6, min: 0, max: 17, unidade: "anos", visivelSe: [{ chave: "programa.creche", igual: true }] },
+  { chave: "programa.creche_vagas", secao: "programa", rotulo: "Vagas na creche", tipo: "numero", padrao: 0, min: 0, unidade: "crianças", ajuda: "0 = sem limite.", visivelSe: [{ chave: "programa.creche", igual: true }] },
   {
     chave: "programa.entrada_grupo", secao: "programa", rotulo: "Como se entra no grupo", tipo: "escolha", padrao: "escolha",
     opcoes: [
@@ -463,6 +476,10 @@ export const AJUSTES: Ajuste[] = [
   {
     chave: "propostas.novas_grupo_max", secao: "propostas", rotulo: "Máximo de propostas novas por grupo", tipo: "numero", padrao: 2, min: 1,
     visivelSe: [{ chave: "propostas.novas_grupo", igual: "limitadas" }],
+  },
+  {
+    chave: "propostas.minimo_origem", secao: "propostas", rotulo: "Proposta de outra etapa entra com ao menos", tipo: "numero", padrao: 0, min: 0, max: 100, unidade: "% a favor na origem",
+    ajuda: "0 = todas as aprovadas. Ex.: 20% (Concut). Vale ao buscar da etapa anterior.",
   },
   { chave: "propostas.max_por_grupo", secao: "propostas", rotulo: "Máximo de propostas que o grupo entrega", tipo: "numero", padrao: 0, min: 0, ajuda: "0 = sem limite. Ex.: Resende, 20." },
   { chave: "propostas.max_por_eixo", secao: "propostas", rotulo: "Máximo por eixo", tipo: "numero", padrao: 0, min: 0, ajuda: "0 = sem limite." },

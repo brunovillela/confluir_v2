@@ -11,6 +11,11 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Prontuário: o apontamento editado mostra quem editou e quando, ao lado do autor.
 - Reembolsos: reembolso ligado a um projeto gera a ordem no centro de custo do projeto, como nas compras; sem projeto, segue o centro da Configuração. Trocar o projeto de um reembolso troca também o centro da ordem.
 
+### Representação Sindical
+
+- Congressos → Entidades (novo): cada entidade recebe um link para indicar a sua delegação dentro das vagas, sem criar conta. Quando o regimento exige ficha assinada, o representante legal assina a indicação no próprio link (nome, CPF e cargo, com data e IP) e baixa a ficha em PDF; se a lista mudar depois, a assinatura deixa de valer até assinar de novo. A taxa por pessoa ou o rateio entre as entidades aparece calculado, com o pagamento registrado pela comissão, e a mesa de credenciamento avisa — ou bloqueia, se o regimento mandar — quando a entidade não está em dia.
+- Congressos: etapas ligadas. A aba Relatoria busca as propostas aprovadas no congresso da etapa anterior, com o percentual a favor que tiveram lá e o mínimo da configuração (ex.: só as com 20%); levar as resoluções à etapa seguinte também leva o percentual, sem duplicar. E a creche: o responsável inscreve a criança pelo link pessoal (idade, cuidados e quem pode buscar), e a organização vê a lista.
+
 ### Financeiro
 
 - Centros de custo: a ficha do centro mostra os cadastros que lançam nele (projetos, contratos, locações, contas de remessa, finalidades, custeios, tributos e configurações), com o link de cada um. Quando um cadastro ativo aponta para um centro não usável, a lista de centros avisa no topo, em vermelho, para trocar o centro — o "não usável" só tira o centro das listas de escolha, e o cadastro continuava lançando nele.
