@@ -12,7 +12,7 @@ import {
   listarFinalidades,
 } from "@/lib/db/custeio"
 import { contasAbertasParaCompras } from "@/lib/db/caixa"
-import { listarCentrosCusto } from "@/lib/db/financeiro"
+import { centrosParaEscolha, listarCentrosCusto } from "@/lib/db/financeiro"
 import { projetosAbertosParaTransferencia } from "@/lib/db/projetos"
 
 import { CusteioForm } from "../custeio-form"
@@ -61,10 +61,7 @@ export default async function NovoCusteioPage() {
               nome: f.nome,
               tipo_beneficiario_sugerido: f.tipo_beneficiario_sugerido,
             }))}
-            centrosCusto={centros.map((c) => ({
-              id: c.id,
-              nome: [c.acesso, c.nome_da_conta].filter(Boolean).join(" — "),
-            }))}
+            centrosCusto={centrosParaEscolha(centros)}
             diretores={diretores.map((d) => ({
               id: d.id,
               nome: d.nome,

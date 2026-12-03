@@ -274,7 +274,7 @@ export default async function FinanceiroGerencialPage({ searchParams }: { search
                   </p>
                 }
               >
-                <OrcamentoForm ano={ano} centros={orcamento.centros.filter((c) => !orcamento.linhas.some((l) => l.centroId === c.id))} />
+                <OrcamentoForm ano={ano} centros={orcamento.centros.filter((c) => c.usavel && !orcamento.linhas.some((l) => l.centroId === c.id))} />
               </AbrirFormulario>
             )}
           </CardContent>

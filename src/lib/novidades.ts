@@ -68,6 +68,16 @@ export const NOVIDADES: Novidade[] = [
     titulo: "Projetos: reembolsos e diárias na página do projeto",
     itens: [
       {
+        modulo: "Institucional",
+        texto:
+          "Custeio institucional: o Novo custeio, a edição do custeio e as finalidades mostram só os centros de custo usáveis. O centro já gravado que deixou de ser usável continua na lista, marcado \"(não usável)\".",
+      },
+      {
+        modulo: "Financeiro",
+        texto:
+          "Gerencial → Orçar outro centro: só os centros de custo usáveis aparecem para receber orçamento novo; a linha já orçada continua ajustável.",
+      },
+      {
         modulo: "Ferramentas",
         texto:
           "Projetos → Despesas do projeto: os reembolsos a filiados e as diárias aparecem um por linha, no lugar da soma. O reembolso traz a ordem, a situação, a data e o valor; o nome do filiado e o tipo, com o link para o reembolso, só para quem tem acesso a Reembolsos. A diária traz quem recebe, o motivo, o período, a situação e o valor, com o link para a página dela.",

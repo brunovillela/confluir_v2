@@ -24,7 +24,7 @@ import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { requirePermissao } from "@/lib/auth"
 import { ROTULO_TIPO_BENEFICIARIO } from "@/lib/custeio-constantes"
 import { buscarFinalidade, listarFinalidades } from "@/lib/db/custeio"
-import { listarCentrosCusto } from "@/lib/db/financeiro"
+import { centrosParaEscolha, listarCentrosCusto } from "@/lib/db/financeiro"
 import { podeAcessar } from "@/lib/permissoes"
 
 import { FinalidadeForm } from "./finalidade-form"
@@ -57,14 +57,11 @@ export default async function FinalidadesPage({
       [c.acesso, c.nome_da_conta].filter(Boolean).join(" — "),
     ])
   )
-  const centrosOpcoes = centros.map((c) => ({
-    id: c.id,
-    nome: [c.acesso, c.nome_da_conta].filter(Boolean).join(" — "),
-  }))
-
   const emEdicao = brutos.editar
     ? await buscarFinalidade(brutos.editar)
     : null
+  // Só centros usáveis; o da finalidade em edição fica, marcado.
+  const centrosOpcoes = centrosParaEscolha(centros, emEdicao?.centro_custo_despesa_id)
   const aqui = "/painel/institucional/custeios/finalidades"
 
   return (

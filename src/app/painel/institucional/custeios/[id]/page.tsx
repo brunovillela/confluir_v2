@@ -35,7 +35,7 @@ import {
   urlFormalizacaoCusteio,
 } from "@/lib/db/custeio"
 import { contasAbertasParaCompras } from "@/lib/db/caixa"
-import { listarCentrosCusto } from "@/lib/db/financeiro"
+import { centrosParaEscolha, listarCentrosCusto } from "@/lib/db/financeiro"
 import { SITUACOES_ENCERRADAS, SITUACOES_NAO_AUTORIZADAS } from "@/lib/db/ordens-ciclo"
 import { hojeLocalISO } from "@/lib/compras-constantes"
 import { projetosAbertosParaTransferencia, tituloDoProjeto } from "@/lib/db/projetos"
@@ -369,10 +369,7 @@ export default async function CusteioPage({
                 nome: f.nome,
                 tipo_beneficiario_sugerido: f.tipo_beneficiario_sugerido,
               }))}
-              centrosCusto={opcoes[1].map((cc) => ({
-                id: cc.id,
-                nome: [cc.acesso, cc.nome_da_conta].filter(Boolean).join(" — "),
-              }))}
+              centrosCusto={centrosParaEscolha(opcoes[1], inicial.centro_custo_despesa_id)}
               diretores={opcoes[2].map((d) => ({
                 id: d.id,
                 nome: d.nome,

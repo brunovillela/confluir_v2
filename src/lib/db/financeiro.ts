@@ -559,7 +559,8 @@ export type OpcoesFiltrosOrdens = {
    * ("f:<id>", pelos reembolsos e custeios) — para o filtro Favorecido.
    */
   pessoasFavorecidas: { id: string; nome: string; cnpj_cpf: string | null; etiqueta: string }[]
-  centrosCusto: { id: string; nome: string; departamentoId: string | null }[]
+  /** usavel: false = não aceita lançamento novo (o filtro de busca mostra todos). */
+  centrosCusto: { id: string; nome: string; departamentoId: string | null; usavel: boolean }[]
   departamentos: { id: string; nome: string }[]
   projetos: { id: string; nome: string }[]
   formasPagamento: string[]
@@ -584,7 +585,7 @@ export async function opcoesFiltrosOrdens(): Promise<OpcoesFiltrosOrdens> {
     ).catch(() => [] as Record<string, unknown>[]),
     admin
       .from("centros_de_custo")
-      .select("id, nome_da_conta, acesso, classificador, departamento_id")
+      .select("id, nome_da_conta, acesso, classificador, departamento_id, usavel")
       .order("classificador", { ascending: true, nullsFirst: false })
       .order("nome_da_conta", { ascending: true })
       .limit(1000),
@@ -623,6 +624,7 @@ export async function opcoesFiltrosOrdens(): Promise<OpcoesFiltrosOrdens> {
     id: c.id as string,
     nome: rotuloCentroCusto(c),
     departamentoId: texto(c.departamento_id),
+    usavel: c.usavel !== false,
   }))
   const departamentos = (deptos.data ?? []).map((d) => ({
     id: d.id as string,
@@ -1120,6 +1122,24 @@ export async function listarCentrosDeDebito(atualId: string | null = null): Prom
     : usaveis
   const atual = atualId && !base.some((c) => c.id === atualId) ? centros.find((c) => c.id === atualId) : undefined
   return atual ? [...base, atual] : base
+}
+
+/**
+ * Centros para ESCOLHER num formulário: só os usáveis. O centro já gravado no
+ * registro em edição (manter) continua na lista, marcado "(não usável)", para
+ * salvar o registro não apagá-lo nem trocá-lo sem ninguém pedir.
+ */
+export function centrosParaEscolha(
+  centros: CentroCusto[],
+  ...manter: (string | null | undefined)[]
+): { id: string; nome: string }[] {
+  const ficar = new Set(manter.filter((v): v is string => Boolean(v)))
+  return centros
+    .filter((c) => c.usavel !== false || ficar.has(c.id))
+    .map((c) => ({
+      id: c.id,
+      nome: [c.acesso, c.nome_da_conta].filter(Boolean).join(" — ") + (c.usavel === false ? " (não usável)" : ""),
+    }))
 }
 
 export async function listarCentrosCusto(): Promise<CentroCusto[]> {

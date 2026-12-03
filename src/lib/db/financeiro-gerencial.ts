@@ -184,7 +184,8 @@ export async function orcadoRealizado(ano: number): Promise<{
   disponivel: boolean
   orcamentosDisponiveis: boolean
   linhas: OrcadoRealizado[]
-  centros: { id: string; nome: string }[]
+  /** usavel: false = só aparece na linha já orçada, não no "novo orçamento". */
+  centros: { id: string; nome: string; usavel: boolean }[]
   totalOrcado: number
   totalRealizado: number
 }> {
@@ -201,7 +202,7 @@ export async function orcadoRealizado(ano: number): Promise<{
   ])
   const orcamentosDisponiveis = !orc.error
   if (orc.error && !esquemaAusente(orc.error)) throw new Error(`Falha ao ler os orçamentos: ${mensagemErro(orc.error)}`)
-  const centros = (opcoes?.centrosCusto ?? []).map((c) => ({ id: c.id, nome: c.nome }))
+  const centros = (opcoes?.centrosCusto ?? []).map((c) => ({ id: c.id, nome: c.nome, usavel: c.usavel }))
   const nomeDe = new Map(centros.map((c) => [c.id, c.nome]))
   const realizadoPor = new Map<string, number>()
   for (const l of serie.linhas) {
