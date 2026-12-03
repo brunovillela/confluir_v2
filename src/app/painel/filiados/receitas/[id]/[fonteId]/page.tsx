@@ -494,6 +494,7 @@ export default async function RelatorioFontePage({
             nome: l.nome,
             condicao: l.condicao,
             valor: l.valor,
+            parecido: l.parecido,
           }))}
           naoEncontrados={naoEncontrados.map((l) => ({
             id: l.id,

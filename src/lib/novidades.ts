@@ -67,6 +67,8 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-03",
     titulo: "Projetos: reembolsos e diárias na página do projeto",
     itens: [
+      { modulo: "Filiados", texto: "Receitas: quando a relação traz o nome, a matrícula só identifica o filiado se o nome bater. Matrícula de outra pessoa não joga mais o pagamento em quem não pagou." },
+      { modulo: "Filiados", texto: "Receitas: quem tem dois cadastros e aparecia ao mesmo tempo em \"Ativos não pagantes\" e \"Pagantes não ativos\" ganha o aviso \"Provável a mesma pessoa\" com o atalho Mesclar, e fica fora do \"Marcar todos\"." },
       { modulo: "Gestão", texto: "Usuários: dá para unificar dois cadastros da mesma pessoa mesmo quando os dois têm login. Você escolhe qual login fica, e o outro é desligado." },
       { modulo: "Gestão", texto: "E-mail: a tela mostra os créditos que restam no Brevo e para quantos dias eles dão no ritmo atual. O sistema confere o saldo a cada 15 minutos e avisa a Gestão quando faltam poucos dias e quando os créditos acabam — sem crédito, o Brevo aceita os e-mails mas não os entrega." },
       { modulo: "Gestão", texto: "E-mail: a Gestão é avisada quando a maioria dos e-mails aceitos pelo provedor na última hora não teve confirmação de entrega — falta de crédito, conta suspensa, domínio bloqueado ou retorno parado. A conferência roda a cada 15 minutos." },

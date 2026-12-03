@@ -119,6 +119,11 @@ em Financeiro › Conciliação, porque o valor tem de bater com o crédito do b
 | Modo | Campos | O que acontece |
 |---|---|---|
 | **Em massa (CSV)** | **Relação de pagamentos (CSV ou TXT)** | Cada linha é achada pelo CPF ou pela matrícula na fonte; quem não for achado vai para **Não encontrados no cadastro** |
+
+Quando a linha traz o nome, a matrícula só identifica alguém se o nome bater
+com o do cadastro (grafias como Sousa/Souza passam). Se a matrícula da relação
+for de outra pessoa, a linha é procurada pelo nome ou vai para **Não
+encontrados no cadastro** — o pagamento não cai em quem não pagou.
 | **Relatório (IA)** | O arquivo da empresa | A IA lê e mostra uma prévia; nada é gravado antes de você confirmar |
 | **Individual** | **Filiado ativo desta fonte** (lista) ou **CPF** / **Matrícula na fonte**, e **Valor \*** | **Incluir contribuição** grava um lançamento só |
 
@@ -189,6 +194,13 @@ Na mesma página, três listas ajudam a fechar a conta:
   pagamento passa a ser dela. O prontuário de cada um registra que o cadastro
   veio da relação de pagamentos (é a mesma regra do cadastro de não encontrados
   da lista de trabalhadores).
+
+**A mesma pessoa em duas listas.** Quando alguém tem dois cadastros — um
+*Ativo* e outro *Inativo* com a matrícula nova da fonte — o pagamento cai no
+inativo e o ativo fica entre os não pagantes. As duas linhas mostram, em
+amarelo, "Provável a mesma pessoa de …" com o atalho **Mesclar**, que abre a
+mesclagem dos dois cadastros. **Marcar todos** pula essas linhas: ativar ou
+inativar ali criaria duas fichas ativas ou inativaria quem paga.
 
 <Aviso tipo="nota" titulo="De onde vem o nome">
   A relação enviada pelo **Relatório (IA)** guarda o nome de cada trabalhador,

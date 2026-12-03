@@ -157,6 +157,24 @@ function BotaoAcaoMarcados({
   )
 }
 
+/** Aviso de cadastro duplicado: o outro cadastro da mesma pessoa, com o atalho de mesclar. */
+function AvisoParecido({ deId, parecido }: { deId: string; parecido?: Parecido }) {
+  if (!parecido) return null
+  return (
+    <span className="mt-0.5 block text-xs font-normal text-amber-700 dark:text-amber-400">
+      Provável a mesma pessoa de “{parecido.nome ?? "outro cadastro"}” ·{" "}
+      <Link
+        href={`/painel/filiados/duplicidades/mesclar?ids=${deId},${parecido.id}`}
+        className="underline underline-offset-2"
+      >
+        Mesclar
+      </Link>
+    </span>
+  )
+}
+
+type Parecido = { id: string; nome: string | null }
+
 // ── Filiados ativos não pagantes ───────────────────────────────────────────
 
 export type AtivoNaoPagante = {
@@ -164,6 +182,8 @@ export type AtivoNaoPagante = {
   nome: string | null
   matriculaSindical: string | null
   matriculaFonte: string | null
+  /** O mesmo filiado pagou num outro cadastro (inativo). */
+  parecido?: Parecido
 }
 
 export function ListaAtivosNaoPagantes({
@@ -181,8 +201,10 @@ export function ListaAtivosNaoPagantes({
     () => [...linhas].sort((a, b) => comparar(a[ordem], b[ordem], dir)),
     [linhas, ordem, dir]
   )
+  // "Marcar todos" pula quem pagou noutro cadastro: inativar a pessoa por
+  // engano. O caminho ali é mesclar.
   const { marcados, todosMarcados, alternar, alternarTodos } = useSelecao(
-    linhas.map((l) => l.id)
+    linhas.filter((l) => !l.parecido).map((l) => l.id)
   )
 
   if (linhas.length === 0) {
@@ -236,6 +258,7 @@ export function ListaAtivosNaoPagantes({
                 <Link href={`/painel/filiados/${f.id}`} className="hover:underline">
                   <span className="block truncate">{f.nome ?? "(sem nome)"}</span>
                 </Link>
+                <AvisoParecido deId={f.id} parecido={f.parecido} />
               </TableCell>
               <TableCell className="text-muted-foreground hidden font-mono text-xs sm:table-cell">
                 {f.matriculaSindical ?? "—"}
@@ -267,6 +290,8 @@ export type PaganteNaoAtivo = {
   nome: string | null
   condicao: string | null
   valor: number | null
+  /** Cadastro ativo da mesma pessoa, que ficou entre os não pagantes. */
+  parecido?: Parecido
 }
 
 export type PaganteNaoEncontrado = {
@@ -311,7 +336,9 @@ export function ListaPagantesNaoAtivos({
 
   // Seleção por FILIADO (um filiado pode ter mais de um lançamento)
   const filiadosUnicos = useMemo(
-    () => [...new Set(pagantes.map((p) => p.filiadoId))],
+    // "Marcar todos" pula quem tem cadastro ativo duplicado: ativar criaria
+    // duas fichas ativas da mesma pessoa. O caminho ali é mesclar.
+    () => [...new Set(pagantes.filter((p) => !p.parecido).map((p) => p.filiadoId))],
     [pagantes]
   )
   const { marcados, todosMarcados, alternar, alternarTodos } =
@@ -393,6 +420,7 @@ export function ListaPagantesNaoAtivos({
                         {l.nome ?? "(sem nome)"}
                       </span>
                     </Link>
+                    <AvisoParecido deId={l.filiadoId} parecido={l.parecido} />
                   </TableCell>
                   <TableCell>
                     <CondicaoBadge condicao={l.condicao} />

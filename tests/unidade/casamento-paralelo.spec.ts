@@ -1,6 +1,6 @@
 import { expect, test } from "playwright/test"
 
-import { chaveMatricula, chaveNome } from "@/lib/casamento"
+import { chaveMatricula, chaveNome, nomesCompativeis } from "@/lib/casamento"
 import { emParalelo } from "@/lib/paralelo"
 
 /** Chaves de casamento (Receitas e lista de trabalhadores) e o paralelismo comum. */
@@ -28,6 +28,23 @@ test.describe("chaveMatricula", () => {
   test("vazio ou só zeros vira texto vazio", () => {
     expect(chaveMatricula(null)).toBe("")
     expect(chaveMatricula("000")).toBe("")
+  })
+})
+
+test.describe("nomesCompativeis", () => {
+  test("mesma pessoa com grafia diferente", () => {
+    expect(nomesCompativeis("Fulana Teste de Sousa", "FULANA TESTE DE SOUZA")).toBe(true)
+    expect(nomesCompativeis("Beltrano José Candido Matos", "BELTRANO JOSE CANDIDO DE MATOS")).toBe(true)
+    expect(nomesCompativeis("Vitória Exemplo Lima", "Victória Exemplo")).toBe(true)
+  })
+  test("pessoas diferentes não casam", () => {
+    expect(nomesCompativeis("Ciclano Pereira de Matos", "FULANA ROSA EXEMPLO MOTA")).toBe(false)
+    expect(nomesCompativeis("Ciclano Pereira", "CICLANA PEREIRA")).toBe(false)
+    expect(nomesCompativeis("Ciclano Pereira Lima", "CICLANO SOUZA ROCHA")).toBe(false)
+  })
+  test("nome vazio não trava", () => {
+    expect(nomesCompativeis(null, "Fulana Teste")).toBe(true)
+    expect(nomesCompativeis("Fulana", "FULANA TESTE")).toBe(true)
   })
 })
 

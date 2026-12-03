@@ -7,7 +7,7 @@ import {
   listarFontesPagadoras,
   nomesDeEmpresas,
 } from "@/lib/db/fontes"
-import { chaveMatricula, chaveNome } from "@/lib/casamento"
+import { chaveMatricula, chaveNome, nomesCompativeis } from "@/lib/casamento"
 import { limparCpf } from "@/lib/cpf"
 import { type FormaRecebimento, formaRecebimento } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -106,7 +106,11 @@ export type LancamentoRelatorio = {
   matriculaFonte: string | null
   cpf: string | null
   valor: number | null
+  /** Provável cadastro duplicado da mesma pessoa na outra lista (ver duplicadosProvaveis). */
+  parecido?: CadastroParecido
 }
+
+export type CadastroParecido = { id: string; nome: string | null }
 
 export type RelatorioFonte = {
   /** Todos os lançamentos com filiado identificado. */
@@ -121,6 +125,7 @@ export type RelatorioFonte = {
     nome: string | null
     matriculaSindical: string | null
     matriculaFonte: string | null
+    parecido?: CadastroParecido
   }[]
   /** Os nomes dos não encontrados não puderam ser lidos (aparecem em branco). */
   nomesIndisponiveis?: boolean
@@ -529,6 +534,22 @@ export async function relatorioFonteRemessa(
     (a.nome ?? "").localeCompare(b.nome ?? "", "pt-BR")
   )
 
+  // A mesma pessoa em dois cadastros: o pagamento cai no inativo (que tem a
+  // matrícula nova) e o ativo fica como "não pagante" — aparece nas duas
+  // listas. Liga um ao outro para a tela sugerir a mesclagem em vez de
+  // ativar/inativar em massa.
+  for (const a of ativosNaoPagantes) {
+    const par = pagantesNaoAtivos.filter(
+      (p) => p.filiadoId && p.filiadoId !== a.id && nomesCompativeis(a.nome, p.nome) && Boolean(a.nome && p.nome)
+    )
+    if (par.length !== 1) continue
+    const p = par[0]
+    const doOutroLado = ativosNaoPagantes.filter((x) => x.nome && nomesCompativeis(x.nome, p.nome))
+    if (doOutroLado.length !== 1) continue
+    a.parecido = { id: p.filiadoId!, nome: p.nome }
+    p.parecido = { id: a.id, nome: a.nome }
+  }
+
   return { lancamentos, naoEncontrados, pagantesNaoAtivos, ativosNaoPagantes, nomesIndisponiveis }
 }
 
@@ -723,14 +744,19 @@ export async function resolverFiliadosLoteDetalhado(
     if (l.fonte_pg_id === fonteId) aprender(l.fonte_pg_matricula, l.filiado_id)
   }
 
+  const nomePorId = new Map(stats.registros.map((r) => [r.id, r.nome_completo]))
   return itens.map((item) => {
     if (item.cpf && porCpf.has(item.cpf)) {
       return { filiadoId: porCpf.get(item.cpf)!, via: "cpf" as const }
     }
     if (item.matriculaFonte) {
       const chave = chaveMatricula(item.matriculaFonte)
-      if (chave && porMatricula.has(chave)) {
-        return { filiadoId: porMatricula.get(chave)!, via: "matricula" as const }
+      const porEla = chave ? porMatricula.get(chave) : undefined
+      // A matrícula só decide se o nome da linha bate com o do cadastro: a
+      // relação da GT Química (10/2026) trouxe matrículas de outras pessoas
+      // (lida errada ou renumerada) e o pagamento caía em quem não pagou.
+      if (porEla && nomesCompativeis(item.nome, nomePorId.get(porEla))) {
+        return { filiadoId: porEla, via: "matricula" as const }
       }
     }
     const nomeChave = chaveNome(item.nome)
