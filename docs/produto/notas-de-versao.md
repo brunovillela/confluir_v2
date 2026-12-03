@@ -13,6 +13,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Financeiro
 
+- Centros de custo: a ficha do centro mostra os cadastros que lançam nele (projetos, contratos, locações, contas de remessa, finalidades, custeios, tributos e configurações), com o link de cada um. Quando um cadastro ativo aponta para um centro não usável, a lista de centros avisa no topo, em vermelho, para trocar o centro — o "não usável" só tira o centro das listas de escolha, e o cadastro continuava lançando nele.
 - Gerencial → Orçar outro centro: só os centros de custo usáveis aparecem para receber orçamento novo; a linha já orçada continua ajustável.
 
 ### Pessoal
@@ -28,6 +29,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Projetos → Despesas do projeto: os reembolsos a filiados e as diárias aparecem um por linha, no lugar da soma. O reembolso traz a ordem, a situação, a data e o valor; o nome do filiado e o tipo, com o link para o reembolso, só para quem tem acesso a Reembolsos. A diária traz quem recebe, o motivo, o período, a situação e o valor, com o link para a página dela.
 - Projetos: a página do projeto e os formulários de Novo projeto e Editar aproveitam a largura da tela — dados e orçamento numa faixa só, com Pago, A pagar, Comprometido, Gasto e Saldo lado a lado; no formulário, os campos à esquerda e o detalhamento à direita.
 - Projetos: o formulário ganhou o Departamento responsável, que filtra o centro de custo — o centro só aparece depois do departamento, e só os dele. Trocar o centro de um projeto troca também o das ordens de pagamento dele (compras, custeios, reembolsos e as lançadas direto), salvo as com rateio, de mês fechado ou em fatura de cartão, que ficam listadas num aviso. Se o projeto já tem ordem em Processando ou paga, só quem tem acesso ao Financeiro troca o departamento e o centro.
+- Projetos: aviso de projeto acima do orçamento. Uma vez por dia, o projeto em andamento cujo gasto (pago, a pagar e comprometido) passou do orçamento avisa quem edita projetos e o coordenador do departamento responsável, uma vez por projeto — aumentar o orçamento e estourar de novo gera outro. Entra no sino; por e-mail, Telegram ou celular, ligue "Projeto passou do orçamento" em Meu perfil → Avisos.
 
 ### Institucional
 

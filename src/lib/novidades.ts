@@ -102,6 +102,11 @@ export const NOVIDADES: Novidade[] = [
           "Projetos: o formulário ganhou o Departamento responsável, que filtra o centro de custo — o centro só aparece depois do departamento, e só os dele. Trocar o centro de um projeto troca também o das ordens de pagamento dele (compras, custeios, reembolsos e as lançadas direto), salvo as com rateio, de mês fechado ou em fatura de cartão, que ficam listadas num aviso. Se o projeto já tem ordem em Processando ou paga, só quem tem acesso ao Financeiro troca o departamento e o centro.",
       },
       {
+        modulo: "Ferramentas",
+        texto:
+          "Projetos: aviso de projeto acima do orçamento. Uma vez por dia, o projeto em andamento cujo gasto (pago, a pagar e comprometido) passou do orçamento avisa quem edita projetos e o coordenador do departamento responsável, uma vez por projeto — aumentar o orçamento e estourar de novo gera outro. Entra no sino; por e-mail, Telegram ou celular, ligue \"Projeto passou do orçamento\" em Meu perfil → Avisos.",
+      },
+      {
         modulo: "Filiados",
         texto:
           "Reembolsos: reembolso ligado a um projeto gera a ordem no centro de custo do projeto, como nas compras; sem projeto, segue o centro da Configuração. Trocar o projeto de um reembolso troca também o centro da ordem.",

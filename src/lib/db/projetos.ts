@@ -907,6 +907,48 @@ export async function resumoProjetos(): Promise<ResumoProjetos> {
   }
 }
 
+export type ProjetoAcimaDoOrcamento = {
+  id: string
+  titulo: string | null
+  orcamento: number
+  gasto: number
+  departamentoId: string | null
+}
+
+/**
+ * Projetos em andamento cujo gasto (pago, a pagar e comprometido — o mesmo
+ * do cartão do orçamento) passou do orçamento. Para o aviso diário
+ * (lib/db/projetos-orcamento-aviso.ts); roda na entidade do contexto.
+ */
+export async function projetosAcimaDoOrcamento(): Promise<ProjetoAcimaDoOrcamento[]> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("projeto")
+    .select("id, descricao_sumaria, orcamento, departamento_id")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .not("finalizado", "is", true)
+    .gt("orcamento", 0)
+    .limit(5000)
+  if (error) throw new Error(mensagemErro(error))
+  const linhas = data ?? []
+  if (linhas.length === 0) return []
+  const { gastos } = await gastosDosProjetos(linhas.map((p) => String(p.id)))
+  const acima: ProjetoAcimaDoOrcamento[] = []
+  for (const p of linhas) {
+    const orcamento = numero(p.orcamento)
+    const gasto = Math.round((gastos.get(String(p.id))?.total ?? 0) * 100) / 100
+    if (orcamento == null || gasto <= orcamento) continue
+    acima.push({
+      id: String(p.id),
+      titulo: texto(p.descricao_sumaria),
+      orcamento,
+      gasto,
+      departamentoId: texto(p.departamento_id),
+    })
+  }
+  return acima
+}
+
 // ── Detalhe ─────────────────────────────────────────────────────────────────
 
 export type SolicitacaoDoProjeto = {

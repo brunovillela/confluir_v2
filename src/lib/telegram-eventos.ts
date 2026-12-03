@@ -81,6 +81,9 @@ export const EVENTOS_TELEGRAM = [
   // o atraso também para quem pediu a tarefa (lib/db/tarefas-lembrete.ts).
   { chave: "tarefa_prazo", rotulo: "Tarefa sua que vence amanhã ou passou do prazo", grupo: "pendencia" },
   { chave: "tarefa_atrasada", rotulo: "Tarefa que você pediu passou do prazo", grupo: "notificacao" },
+  // Tick diário: gasto do projeto passou do orçamento (lib/db/projetos-orcamento-aviso.ts),
+  // uma vez por projeto e orçamento, a quem edita projetos e ao coordenador do departamento.
+  { chave: "projeto_orcamento", rotulo: "Projeto passou do orçamento (quem edita projetos e o coordenador do departamento responsável)", grupo: "notificacao", acesso: { permissoes: ["ferramentas_projetos_edicao"], coordenador: true } },
   // Conversa da tarefa: o texto da mensagem não sai do painel (só quem escreveu e a tarefa).
   { chave: "tarefa_comentario", rotulo: "Mensagem nova numa tarefa sua ou que você pediu", grupo: "notificacao" },
   // Dependência (Gantt): a última tarefa anterior foi concluída e esta pode começar.

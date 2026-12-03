@@ -7,6 +7,7 @@ import { lembrarPendencias, tenantsDoLembrete } from "@/lib/db/pendencias-lembre
 import { lembretesDoPortal, type ResultadoLembretesDoPortal } from "@/lib/db/portal-lembretes"
 import { lembrarAssinaturasRpa } from "@/lib/db/rpa-lembretes"
 import { lembrarPrazosDeTarefas } from "@/lib/db/tarefas-lembrete"
+import { avisarProjetosAcimaDoOrcamento } from "@/lib/db/projetos-orcamento-aviso"
 import { lembrarOficiosParados } from "@/lib/db/oficios-lembrete"
 import { lembrarFichasParadas } from "@/lib/db/filiacao-fichas-lembrete"
 import { lembrarOrdensVencidasEmAutorizacao } from "@/lib/db/ordens-vencidas-lembrete"
@@ -73,6 +74,10 @@ export const maxDuration = 300
  * E as ORDENS VENCIDAS EM AUTORIZAÇÃO: quem pode aprovar é lembrado no dia do
  * vencimento, 3 dias depois e a cada 7 dias (lib/db/ordens-vencidas-lembrete.ts).
  * `?etapa=vencidas` roda só esta parte.
+ *
+ * E os PROJETOS ACIMA DO ORÇAMENTO: quem edita projetos e o coordenador do
+ * departamento responsável, uma vez por projeto e orçamento
+ * (lib/db/projetos-orcamento-aviso.ts). `?etapa=projetos` roda só esta parte.
  */
 async function handler(req: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET
@@ -263,6 +268,22 @@ async function handler(req: Request): Promise<Response> {
     }
   }
 
+  const projetos: { tenant: string; acima: number; avisos: number; erros: string[] }[] = []
+  if (!etapa || etapa === "projetos") {
+    const svc = createServiceClient()
+    for (const t of tenants) {
+      try {
+        const contexto = await contextoDoTenant(t.id, svc)
+        projetos.push({ tenant: t.id, ...(await avisarProjetosAcimaDoOrcamento(svc, t.id, contexto)) })
+      } catch (e) {
+        projetos.push({ tenant: t.id, acima: 0, avisos: 0, erros: [e instanceof Error ? e.message : String(e)] })
+      }
+    }
+    for (const r of projetos) {
+      if (r.erros.length) console.error(`[pendencias/tick] projetos acima do orçamento (${r.tenant}):`, r.erros.join(" · "))
+    }
+  }
+
   // Fichas de filiação paradas: a própria pessoa recebe o lembrete aos 3 e 7
   // dias (revisão da Filiação, item 31; lib/db/filiacao-fichas-lembrete.ts).
   const fichas: { tenant: string; lembretes: number; erros: string[] }[] = []
@@ -281,7 +302,7 @@ async function handler(req: Request): Promise<Response> {
     }
   }
 
-  return Response.json({ verificados: tenants.length, processados: resultados, portal, notas, rpa, cotacao, recebimentos, devolvidas, tarefas, anomalias, oficios, vencidas, fichas })
+  return Response.json({ verificados: tenants.length, processados: resultados, portal, notas, rpa, cotacao, recebimentos, devolvidas, tarefas, anomalias, oficios, vencidas, projetos, fichas })
 }
 
 export const GET = handler
