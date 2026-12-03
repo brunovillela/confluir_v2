@@ -17,10 +17,13 @@ import {
 import { Paginacao } from "@/components/paginacao"
 import { LembrarLista } from "@/components/voltar-lista"
 import { requirePermissao } from "@/lib/auth"
+import { cadastrosEmCentrosNaoUsaveis } from "@/lib/db/centros-cadastros"
 import { listarCentrosCusto } from "@/lib/db/financeiro"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
 import { semAcento } from "@/lib/texto"
+
+import { ListaCadastrosNoCentro } from "./cadastros-no-centro"
 
 export const metadata: Metadata = { title: "Centros de custo — Confluir" }
 
@@ -48,7 +51,8 @@ export default async function CentrosCustoPage({
   ])
 
   const sp = await searchParams
-  const todas = await listarCentrosCusto()
+  const [todas, presos] = await Promise.all([listarCentrosCusto(), cadastrosEmCentrosNaoUsaveis()])
+  const centroPorId = new Map(todas.map((c) => [c.id, c]))
 
   const tipos = [
     ...new Set(
@@ -121,6 +125,32 @@ export default async function CentrosCustoPage({
           )}
         </div>
       </div>
+
+      {presos.length > 0 && (
+        <Alert variant="destructive">
+          <AlertDescription className="grid gap-2">
+            <p>
+              {presos.length === 1
+                ? "1 cadastro ainda lança num centro de custo não usável"
+                : `${presos.length} cadastros ainda lançam em centros de custo não usáveis`}
+              : as compras, reembolsos e parcelas gerados por eles caem nesses centros. Abra cada um e troque o
+              centro.
+            </p>
+            <ListaCadastrosNoCentro
+              cadastros={presos}
+              nomeCentro={(id) => {
+                const c = centroPorId.get(id)
+                return c
+                  ? {
+                      nome: [c.acesso, c.nome_da_conta].filter(Boolean).join(" — "),
+                      href: `/painel/financeiro/centros-custo/${c.id}`,
+                    }
+                  : null
+              }}
+            />
+          </AlertDescription>
+        </Alert>
+      )}
 
       {sp.excluido === "1" && (
         <Alert className="border-success/40 text-success-fg">

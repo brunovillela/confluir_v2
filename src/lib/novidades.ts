@@ -67,6 +67,11 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-03",
     titulo: "Projetos: reembolsos e diárias na página do projeto",
     itens: [
+      {
+        modulo: "Financeiro",
+        texto:
+          "Centros de custo: a ficha do centro mostra os cadastros que lançam nele (projetos, contratos, locações, contas de remessa, finalidades, custeios, tributos e configurações), com o link de cada um. Quando um cadastro ativo aponta para um centro não usável, a lista de centros avisa no topo, em vermelho, para trocar o centro — o \"não usável\" só tira o centro das listas de escolha, e o cadastro continuava lançando nele.",
+      },
       { modulo: "Filiados", texto: "Prontuário: o apontamento editado mostra quem editou e quando, ao lado do autor." },
       { modulo: "Jurídico", texto: "Homologações e Processos: a busca, a ordem e as páginas valem para todos os registros (antes paravam nos 1.000 mais recentes), e a busca ignora acentos. A exportação traz tudo o que casa com os filtros." },
       { modulo: "Pessoal", texto: "Ponto: o Histórico das horas também registra as horas pagas lidas do contracheque e a aplicação do relatório importado. A segunda remessa do mesmo mês é recusada mesmo com dois cliques ao mesmo tempo." },

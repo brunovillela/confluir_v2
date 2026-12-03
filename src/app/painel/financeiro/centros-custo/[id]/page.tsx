@@ -21,6 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
+import { cadastrosNosCentros } from "@/lib/db/centros-cadastros"
 import { listarDepartamentos } from "@/lib/db/compras"
 import {
   buscarCentroCusto,
@@ -34,6 +35,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { VoltarLista } from "@/components/voltar-lista"
 
 import { SituacaoBadge } from "../../situacao-badge"
+import { ListaCadastrosNoCentro } from "../cadastros-no-centro"
 import { CentroCustoForm } from "../centro-form"
 
 export const metadata: Metadata = { title: "Centro de custo — Confluir" }
@@ -58,14 +60,18 @@ export default async function CentroCustoPage({
   const { salvo } = sp
   const editando = sp.editar === "1" && podeEditar
   const pagina = Math.max(1, Number(sp.pagina) || 1)
-  const [centro, uso, todas, ordens, departamentos] = await Promise.all([
+  const [centro, uso, todas, ordens, departamentos, cadastros] = await Promise.all([
     buscarCentroCusto(id),
     usoCentroCusto(id),
     listarCentrosCusto(),
     ordensDoCentroCusto(id, pagina),
     listarDepartamentos(),
+    cadastrosNosCentros([id]),
   ])
   if (!centro) notFound()
+  // Não usável mas ainda com cadastro vivo apontando para cá: esses cadastros
+  // continuam gerando ordens neste centro (o "não usável" só tira das listas).
+  const naoUsavelEmUso = centro.usavel === false && cadastros.some((c) => c.ativo)
 
   const tipos = [
     ...new Set(
@@ -167,6 +173,31 @@ export default async function CentroCustoPage({
           </CardContent>
         </Card>
       )}
+
+      <Card className={naoUsavelEmUso ? "border-destructive/50" : undefined}>
+        <CardHeader>
+          <CardTitle className="text-base">Cadastros que lançam neste centro</CardTitle>
+          <CardDescription>
+            Projetos, contratos, configurações e outros cadastros que passam este centro às ordens que geram.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          {naoUsavelEmUso && (
+            <Alert variant="destructive">
+              <AlertDescription>
+                Este centro está como não usável, mas os cadastros abaixo continuam lançando nele: cada compra,
+                reembolso ou parcela gerada por eles cai aqui. Abra cada um e troque o centro (projeto e contrato
+                pedem também o departamento).
+              </AlertDescription>
+            </Alert>
+          )}
+          {cadastros.length === 0 ? (
+            <p className="text-muted-foreground text-sm">Nenhum cadastro aponta para este centro.</p>
+          ) : (
+            <ListaCadastrosNoCentro cadastros={cadastros} />
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
