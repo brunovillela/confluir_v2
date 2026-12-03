@@ -1,6 +1,21 @@
 import { expect, test } from "playwright/test"
 
 import {
+  cabeRecursoPlenaria,
+  cargosDaMesa,
+  conferirMesa,
+  decidirMesa,
+  efeitoDoDeferimento,
+  mesaDaSessao,
+  casoQueLibera,
+  pedidoPadrao,
+  podeAbrirCaso,
+  resultadoDoRecurso,
+  reverterEfeito,
+  votoSuspenso,
+} from "@/lib/congressos/poderes"
+
+import {
   AJUSTES,
   aplicarMudancas,
   ajusteVisivel,
@@ -1055,5 +1070,102 @@ test.describe("congressos — eleições com urnas e paridade (Fase 8B)", () => 
   test("teses: separa por parágrafo e resume o resultado", () => {
     expect(separarTeses("1. Reajuste pelo ICV.\n\nTese 2: Fim do banco de horas.\n\n  ")).toEqual(["Reajuste pelo ICV.", "Fim do banco de horas."])
     expect(resumoTeses(["aprovada", "aprovada_alterada", "rejeitada", "pendente", "nao_apreciada"])).toEqual({ total: 5, aprovadas: 2, apreciadas: 3, pendentes: 1 })
+  })
+})
+
+test.describe("congressos — verificação de poderes e mesa diretora (Fase 9)", () => {
+  const ana = { situacao: "confirmado", credenciado: true, papelId: "delegado" }
+  const base = { quemJulga: "comissao" as const, prazo: null, parecerLidoEm: null, agora: new Date("2027-06-10T12:00:00Z"), motivo: "Não é da base que a inscreveu." }
+
+  test("caso que libera o credenciamento fora do prazo", () => {
+    const k = (pedido: string, situacao: string, plenaria: string | null) => [{ numero: 4, pedido, situacao, plenaria }] as Parameters<typeof casoQueLibera>[0]
+    expect(casoQueLibera(k("credenciar", "deferido", null))).toBe(4)
+    expect(casoQueLibera(k("credenciar", "deferido", "reformada"))).toBeNull()
+    expect(casoQueLibera(k("confirmar", "indeferido", "reformada"))).toBe(4)
+    expect(casoQueLibera(k("confirmar", "indeferido", "mantida"))).toBeNull()
+    expect(casoQueLibera(k("descredenciar", "deferido", "reformada"))).toBe(4)
+    expect(casoQueLibera(k("descredenciar", "deferido", null))).toBeNull()
+  })
+
+  test("pedido padrão pelo tipo e pela situação", () => {
+    expect(pedidoPadrao("impugnacao", ana)).toBe("descredenciar")
+    expect(pedidoPadrao("recurso", { ...ana, situacao: "lista_espera", credenciado: false })).toBe("confirmar")
+    expect(pedidoPadrao("excecao", { ...ana, credenciado: false })).toBe("credenciar")
+  })
+
+  test("abrir caso: regra, prazo, motivo e pedido coerente", () => {
+    expect(podeAbrirCaso({ ...base, tipo: "impugnacao", pedido: "descredenciar", pessoa: ana })).toBeNull()
+    expect(podeAbrirCaso({ ...base, quemJulga: "nao_ha", tipo: "impugnacao", pedido: "descredenciar", pessoa: ana })).toMatch(/não prevê/)
+    expect(podeAbrirCaso({ ...base, prazo: "2027-06-10T11:00:00Z", tipo: "impugnacao", pedido: "descredenciar", pessoa: ana })).toMatch(/prazo/)
+    expect(podeAbrirCaso({ ...base, parecerLidoEm: "2027-06-10T09:00:00Z", tipo: "impugnacao", pedido: "descredenciar", pessoa: ana })).toMatch(/parecer/)
+    // Com prazo definido, a leitura do parecer não encerra antes da hora.
+    expect(podeAbrirCaso({ ...base, prazo: "2027-06-10T18:00:00Z", parecerLidoEm: "2027-06-10T09:00:00Z", tipo: "impugnacao", pedido: "descredenciar", pessoa: ana })).toBeNull()
+    expect(podeAbrirCaso({ ...base, motivo: "curto", tipo: "impugnacao", pedido: "descredenciar", pessoa: ana })).toMatch(/motivo/)
+    expect(podeAbrirCaso({ ...base, tipo: "impugnacao", pedido: "confirmar", pessoa: ana })).toMatch(/não admite/)
+    expect(podeAbrirCaso({ ...base, tipo: "recurso", pedido: "confirmar", pessoa: ana })).toMatch(/já está confirmada/)
+    expect(podeAbrirCaso({ ...base, tipo: "recurso", pedido: "trocar_papel", pessoa: ana })).toMatch(/papel pedido/)
+    expect(podeAbrirCaso({ ...base, tipo: "recurso", pedido: "trocar_papel", papelPedidoId: "delegado", pessoa: ana })).toMatch(/já tem/)
+  })
+
+  test("deferir: efeito guarda o antes e a plenária reverte só o que mudou", () => {
+    const e = efeitoDoDeferimento("descredenciar", ana, null)!
+    expect(e.mudanca).toEqual({ situacao: "recusado", credenciado: false })
+    expect(reverterEfeito(e)).toEqual({ situacao: "confirmado" })
+    const t = efeitoDoDeferimento("trocar_papel", ana, { id: "observador", nome: "Observador" })!
+    expect(t.descricao).toMatch(/Observador/)
+    expect(reverterEfeito(t)).toEqual({ papelId: "delegado" })
+    expect(efeitoDoDeferimento("confirmar", { ...ana, situacao: "lista_espera" }, null)?.mudanca).toEqual({ situacao: "confirmado" })
+    expect(efeitoDoDeferimento("outro", ana, null)).toBeNull()
+  })
+
+  test("impugnação aberta suspende o voto só quando a regra manda", () => {
+    const casos = [
+      { participanteId: "a", tipo: "impugnacao" as const, situacao: "aberto" as const, numero: 1 },
+      { participanteId: "b", tipo: "impugnacao" as const, situacao: "indeferido" as const, numero: 2 },
+      { participanteId: "c", tipo: "recurso" as const, situacao: "aberto" as const, numero: 3 },
+    ]
+    expect(votoSuspenso(casos, "mantem").size).toBe(0)
+    const m = votoSuspenso(casos, "suspende")
+    expect([...m.keys()]).toEqual(["a"])
+    expect(m.get("a")).toMatch(/caso 1/)
+  })
+
+  test("recurso à plenária", () => {
+    expect(cabeRecursoPlenaria(true, { situacao: "deferido", plenaria: null })).toBe(true)
+    expect(cabeRecursoPlenaria(true, { situacao: "aberto", plenaria: null })).toBe(false)
+    expect(cabeRecursoPlenaria(false, { situacao: "indeferido", plenaria: null })).toBe(false)
+    expect(cabeRecursoPlenaria(true, { situacao: "deferido", plenaria: "mantida" })).toBe(false)
+    expect(resultadoDoRecurso(40, 12)).toBe("mantida")
+    expect(resultadoDoRecurso(10, 30)).toBe("reformada")
+    expect(resultadoDoRecurso(5, 5)).toBeNull()
+  })
+
+  test("mesa: funções, conferência e decisão", () => {
+    expect(cargosDaMesa("Coordenação, Secretaria; secretaria\nRelatoria")).toEqual(["Coordenação", "Secretaria", "Relatoria"])
+    const membros = [
+      { id: "1", participanteId: "p1", nome: "Ana", cargo: "Coordenação", saiuEm: null },
+      { id: "2", participanteId: "p1", nome: "Ana", cargo: "Secretaria", saiuEm: null },
+      { id: "3", participanteId: "p2", nome: "Bruno", cargo: "Relatoria", saiuEm: "2027-06-10T10:00:00Z" },
+    ]
+    const avisos = conferirMesa(membros, ["Coordenação", "Secretaria", "Relatoria"])
+    expect(avisos[0]).toMatch(/Relatoria/)
+    expect(avisos[1]).toMatch(/Ana/)
+    expect(decidirMesa("indicada", { aclamada: false, favor: null, contra: null })).toEqual({ situacao: "instalada", forma: "indicada" })
+    expect(decidirMesa("referendada", { aclamada: true, favor: null, contra: null }).forma).toBe("aclamada")
+    expect(decidirMesa("referendada", { aclamada: false, favor: null, contra: null }).erro).toMatch(/contagem/)
+    expect(decidirMesa("eleita", { aclamada: false, favor: 30, contra: 10 })).toEqual({ situacao: "instalada", forma: "eleita" })
+    expect(decidirMesa("referendada", { aclamada: false, favor: 10, contra: 30 }).situacao).toBe("rejeitada")
+    expect(decidirMesa("referendada", { aclamada: false, favor: 10, contra: 10 }).erro).toMatch(/Empate/)
+  })
+
+  test("mesa da sessão: a própria, senão a do congresso", () => {
+    const mesas = [
+      { id: "geral", sessaoId: null, situacao: "instalada" as const },
+      { id: "s2", sessaoId: "s2", situacao: "instalada" as const },
+      { id: "s3", sessaoId: "s3", situacao: "proposta" as const },
+    ]
+    expect(mesaDaSessao(mesas, "s2")?.id).toBe("s2")
+    expect(mesaDaSessao(mesas, "s3")?.id).toBe("geral")
+    expect(mesaDaSessao(mesas, null)?.id).toBe("geral")
   })
 })

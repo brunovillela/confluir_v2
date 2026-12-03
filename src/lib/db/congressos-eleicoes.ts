@@ -30,6 +30,7 @@ import {
 import { lerEmLotes } from "@/lib/db/comum"
 import { listarUnidades, type Congresso } from "@/lib/db/congressos"
 import { buscarNaMesa, dadosDoDia, type DadosDoDia } from "@/lib/db/congressos-dia"
+import { suspensosDoVoto } from "@/lib/db/congressos-poderes"
 import type { ContextoRelatoria } from "@/lib/db/congressos-relatoria"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -662,10 +663,11 @@ export type PessoaNaUrna = { id: string; nome: string; base: string | null; pape
 export async function buscarNaUrna(c: Congresso, eleicaoId: string, urnaId: string, termo: string): Promise<{ pessoas: PessoaNaUrna[]; aviso?: string }> {
   const emp = await tenantAtual()
   const admin = await createAdminClient()
-  const [{ pessoas, aviso }, d, { data: urna }] = await Promise.all([
+  const [{ pessoas, aviso }, d, { data: urna }, suspensos] = await Promise.all([
     buscarNaMesa(c, termo),
     dadosDoDia(c.id),
     admin.from("congresso_urnas").select("situacao, unidade_id").eq("emp_proprietaria_id", emp).eq("eleicao_id", eleicaoId).eq("id", urnaId).maybeSingle(),
+    suspensosDoVoto(c, emp),
   ])
   if (!urna) return { pessoas: [], aviso: "Urna não encontrada." }
   const ids = pessoas.map((p) => p.id)
@@ -686,6 +688,7 @@ export async function buscarNaUrna(c: Congresso, eleicaoId: string, urnaId: stri
         segmentoUrna: (urna.unidade_id as string | null) ?? null,
         segmentoPessoa: p.unidadeId,
         urnaAberta: urna.situacao === "aberta",
+        suspenso: suspensos.get(p.id) ?? null,
       })
       return { id: p.id, nome: pm.nome, base: pm.base, papel: pm.papel, pode: resp.pode, motivo: resp.motivo, votouEm: quando.get(p.id) ?? null }
     }),
@@ -706,6 +709,7 @@ export async function registrarVotante(ctx: Contexto, eleicaoId: string, urnaId:
     segmentoUrna: (urna.unidade_id as string | null) ?? null,
     segmentoPessoa: p.unidadeId,
     urnaAberta: urna.situacao === "aberta",
+    suspenso: (await suspensosDoVoto(ctx.c, ctx.tenantId)).get(p.id) ?? null,
   })
   if (!resp.pode) return { erro: resp.motivo }
   const { error } = await admin.from("congresso_eleicao_votantes").insert({

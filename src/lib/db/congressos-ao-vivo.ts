@@ -21,6 +21,7 @@ import { normalizarDireitos } from "@/lib/congressos/regras"
 import { type Congresso } from "@/lib/db/congressos"
 import { dadosDoDia, painelDoDia, sessaoAtual, type DadosDoDia } from "@/lib/db/congressos-dia"
 import { codigoDaSalaConfere, participantePeloLink, presenteAgora } from "@/lib/db/congressos-mocoes"
+import { mesaVigente, suspensosDoVoto } from "@/lib/db/congressos-poderes"
 import { registrarVotacao, type ContextoRelatoria } from "@/lib/db/congressos-relatoria"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -161,6 +162,8 @@ export type EstadoPlenaria = {
   parcial: { opcao: string; rotulo: string; votos: number }[] | null
   falando: Fala | null
   fila: Fala[]
+  /** Mesa diretora em vigor na sessão (Fase 9). */
+  mesa: { cargo: string; nome: string }[]
   geradoEm: string
 }
 
@@ -238,6 +241,7 @@ async function montarEstado(c: Congresso, tenantId: string): Promise<EstadoPlena
   }
   const falas = (fs ?? []).map(paraFala)
   const sessao = (Array.isArray(est?.sessao) ? est?.sessao[0] : est?.sessao) as { id: string; titulo: string } | null | undefined
+  const mesa = await mesaVigente(c, tenantId, sessao?.id ?? null).catch(() => [])
   return {
     sessao: sessao ? { id: sessao.id, titulo: sessao.titulo } : null,
     assunto: (est?.assunto as string | null) ?? null,
@@ -247,6 +251,7 @@ async function montarEstado(c: Congresso, tenantId: string): Promise<EstadoPlena
     parcial,
     falando: falas.find((f) => f.situacao === "falando") ?? null,
     fila: ordenarFila(falas),
+    mesa,
     geradoEm: agoraIso(),
   }
 }
@@ -624,6 +629,9 @@ export async function avaliarVoto(
   const v = estado.votacao && !estado.votacao.fechadaEm ? estado.votacao : null
   const info = infoDaPessoa(d, participanteId)
   if (!info) return { pode: false, motivo: "Participante não encontrado.", nivel: null, votacao: v }
+  // Fase 9: impugnação aberta suspende o voto, quando o regimento manda.
+  const suspenso = (await suspensosDoVoto(c, tenantId)).get(participanteId)
+  if (suspenso) return { pode: false, motivo: suspenso, nivel: null, votacao: v, nome: info.nome }
   const r = regrasAoVivo(c)
   const [presente, codigoOk] = await Promise.all([
     canal === "link" && r.prova === "B" ? presenteAgora(tenantId, d, participanteId, estado.sessao?.id ?? sessaoAtual(d.sessoes)?.id) : Promise.resolve(false),

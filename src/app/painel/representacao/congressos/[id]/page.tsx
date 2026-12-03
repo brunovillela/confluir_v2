@@ -466,6 +466,14 @@ async function AbaDia({ c, gestor, operador, sessaoId }: { c: Congresso; gestor:
               Lista de contingência
             </Link>
           </Button>
+          <Button asChild variant="outline">
+            <Link href={`${base}/poderes`}>Verificação de poderes</Link>
+          </Button>
+          {gestor && (
+            <Button asChild variant="outline">
+              <Link href={`${base}/mesa`}>Mesa diretora</Link>
+            </Button>
+          )}
           {gestor && <CrachasEmLote congressoId={c.id} />}
         </div>
       )}
@@ -1156,6 +1164,9 @@ async function AbaRelatoria({ c, relator }: { c: Congresso; relator: boolean }) 
           </Button>
           <Button asChild variant="outline">
             <Link href={`${base}/plenaria`}>Mesa da plenária</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={`${base}/mesa`}>Mesa diretora</Link>
           </Button>
           {valor(c.config, "propostas.ia") !== "desligada" && (
             <Button asChild variant="outline">

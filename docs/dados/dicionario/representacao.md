@@ -2,7 +2,7 @@
 
 # Representação, acordos e negociações
 
-60 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
+63 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -30,6 +30,8 @@
 | [congresso_fiscais](#congresso_fiscais) | **sensível: sindical** | Fiscais indicados por cada chapa, para a eleição toda ou para uma urna. |
 | [congresso_grupo_funcoes](#congresso_grupo_funcoes) | **sensível: sindical** | Coordenação e relatoria de cada grupo de trabalho, eleitas no grupo ou indicadas pela comissão. |
 | [congresso_grupos](#congresso_grupos) | — | Grupos de trabalho (GT) do congresso, com eixo e vagas. |
+| [congresso_mesa_membros](#congresso_mesa_membros) | **sensível: sindical** | Quem compõe a mesa diretora, com o cargo; saída e substituição registradas. |
+| [congresso_mesas](#congresso_mesas) | — | Composição da mesa diretora do congresso (sessão nula) ou de uma sessão: forma (indicada, eleita, referendada, aclamada), situação e a decis… |
 | [congresso_mocao_assinaturas](#congresso_mocao_assinaturas) | **sensível: sindical** | Assinaturas de moções: participante, versão e hash do texto lido, papel e base naquele instante, meio (link pessoal, estação da mesa, papel)… |
 | [congresso_mocao_eventos](#congresso_mocao_eventos) | identificação | Trilha da moção (criação, nova versão, assinatura retirada, protocolo, habilitação, resultado). Só inserção. |
 | [congresso_mocoes](#congresso_mocoes) | **sensível: sindical** | Moções do congresso: texto com versão e hash, base de origem, proponente, código público do QR, situação e o limiar de assinaturas calculado… |
@@ -37,6 +39,7 @@
 | [congresso_participante_historico](#congresso_participante_historico) | **sensível: sindical** | Trilha de cada participante (só inserção): inscrição, troca de papel ou base, lista de espera, cancelamento. |
 | [congresso_participantes](#congresso_participantes) | identificação, **sensível: sindical** | Pessoas do congresso: delegados, natos, suplentes, observadores, convidados. Podem ser filiados ou não. A participação revela atuação sindic… |
 | [congresso_plenaria_estado](#congresso_plenaria_estado) | — | Estado da mesa da plenária: sessão em curso, inscrições abertas, assunto em debate e início da rodada de inscrições. |
+| [congresso_poderes_casos](#congresso_poderes_casos) | **sensível: sindical** | Casos da comissão de verificação de poderes: impugnação de credencial, recurso contra recusa ou lista de espera e pedido de exceção, com a d… |
 | [congresso_presencas](#congresso_presencas) | **sensível: sindical** | Presença por sessão: entrada, saída, meio (porta, código da sala, chamada, estação, virtual, papel) e nível de prova de que a pessoa estava … |
 | [congresso_proposta_origens](#congresso_proposta_origens) | — | De quais propostas uma proposta fundida nasceu, para rastrear qualquer resolução até o apontamento inicial. |
 | [congresso_proposta_versoes](#congresso_proposta_versoes) | identificação | Cada versão do texto de uma proposta, com o motivo (grupo, consolidação, fusão, plenária). Só inserção: texto nunca é sobrescrito. |
@@ -709,6 +712,63 @@ Checks: `congresso_grupos_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0)
 
 Índices: `congresso_grupos_pkey`
 
+## congresso_mesa_membros
+
+Quem compõe a mesa diretora, com o cargo; saída e substituição registradas.
+
+- **LGPD:** **sensível: sindical** · titulares: membros da mesa diretora
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `mesa_id` | uuid | não |  | → congresso_mesas (**cascade**) |  |  |
+| `participante_id` | uuid | sim |  | → congresso_participantes (set null) |  |  |
+| `nome` | text | não |  |  | identificação | Nome do membro da mesa (participante ou convidado). |
+| `cargo` | text | não |  |  | **sensível: sindical** | Função na mesa (coordenação, secretaria, relatoria…). |
+| `ordem` | integer | não | `0` |  |  |  |
+| `entrou_em` | timestamp with time zone | não | `now()` |  |  |  |
+| `saiu_em` | timestamp with time zone | sim |  |  |  |  |
+| `saida_motivo` | text | sim |  |  | nenhum | Por que o membro deixou a mesa. |
+| `substituiu_id` | uuid | sim |  | → congresso_mesa_membros (set null) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `congresso_mesa_membros_cargo_check` `CHECK ((length(TRIM(BOTH FROM cargo)) > 0))`; `congresso_mesa_membros_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`
+
+Índices: `congresso_mesa_membros_mesa`, `congresso_mesa_membros_pkey`
+
+## congresso_mesas
+
+Composição da mesa diretora do congresso (sessão nula) ou de uma sessão: forma (indicada, eleita, referendada, aclamada), situação e a decisão da plenária.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `sessao_id` | uuid | sim |  | → congresso_sessoes (**cascade**) |  |  |
+| `forma` | text | não | `'referendada'::text` |  |  |  |
+| `situacao` | text | não | `'proposta'::text` |  |  |  |
+| `indicada_por` | text | sim |  |  | nenhum | Quem indicou a composição (comissão organizadora, direção…). |
+| `favor` | integer | sim |  |  |  |  |
+| `contra` | integer | sim |  |  |  |  |
+| `abstencoes` | integer | sim |  |  |  |  |
+| `decidida_em` | timestamp with time zone | sim |  |  |  |  |
+| `obs` | text | sim |  |  | nenhum | Registro da decisão da plenária sobre a mesa (ata). |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Checks: `congresso_mesas_abstencoes_check` `CHECK ((abstencoes >= 0))`; `congresso_mesas_contra_check` `CHECK ((contra >= 0))`; `congresso_mesas_favor_check` `CHECK ((favor >= 0))`; `congresso_mesas_forma_check` `CHECK ((forma = ANY (ARRAY['indicada'::text, 'eleita'::text, 'referendada'::text, 'aclamada'::text])))`; `congresso_mesas_situacao_check` `CHECK ((situacao = ANY (ARRAY['proposta'::text, 'instalada'::text, 'rejeitada'::text])))`
+
+Índices: `congresso_mesas_pkey`, `congresso_mesas_vigente`
+
 ## congresso_mocao_assinaturas
 
 Assinaturas de moções: participante, versão e hash do texto lido, papel e base naquele instante, meio (link pessoal, estação da mesa, papel), modalidade e nível de prova de presença, IP e navegador. Retirar marca retirada_em; nada é apagado.
@@ -911,6 +971,47 @@ Estado da mesa da plenária: sessão em curso, inscrições abertas, assunto em 
 | `atualizado_em` | timestamp with time zone | não | `now()` |  |  |  |
 
 Índices: `congresso_plenaria_estado_pkey`
+
+## congresso_poderes_casos
+
+Casos da comissão de verificação de poderes: impugnação de credencial, recurso contra recusa ou lista de espera e pedido de exceção, com a decisão, o efeito aplicado e o recurso à plenária.
+
+- **LGPD:** **sensível: sindical** · titulares: participantes do congresso
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `numero` | integer | não |  |  | nenhum | Número do caso no congresso (1, 2, 3…), para citar na plenária e na ata. |
+| `tipo` | text | não |  |  | nenhum | impugnacao (contesta a credencial de alguém), recurso (de quem teve a inscrição ou a credencial negada) ou excecao (pede exceção à regra). |
+| `participante_id` | uuid | não |  | → congresso_participantes (**cascade**) |  |  |
+| `pedido` | text | não | `'outro'::text` |  | nenhum | O que se pede: descredenciar, credenciar, confirmar a inscrição, trocar o papel ou outro (sem efeito automático). |
+| `papel_pedido_id` | uuid | sim |  | → congresso_papeis (set null) |  |  |
+| `motivo` | text | não |  |  | **sensível: sindical** | Razões de quem apresentou o caso. |
+| `autor_nome` | text | sim |  |  | identificação | Quem apresentou o caso (pessoa, delegação ou chapa). |
+| `autor_participante_id` | uuid | sim |  | → congresso_participantes (set null) |  |  |
+| `canal` | text | não | `'mesa'::text` |  |  |  |
+| `registrado_por` | text | sim |  |  | identificação | Quem registrou o caso no sistema. |
+| `situacao` | text | não | `'aberto'::text` |  |  |  |
+| `decisao` | text | sim |  |  | **sensível: sindical** | Fundamentação da decisão da comissão. |
+| `decidido_por` | text | sim |  |  | identificação | Quem registrou a decisão. |
+| `decidido_em` | timestamp with time zone | sim |  |  |  |  |
+| `efeito` | jsonb | sim |  |  | nenhum | O que a decisão mudou no participante (situação, credencial, papel) e o estado anterior, para a plenária poder reformar. |
+| `plenaria` | text | sim |  |  | nenhum | Recurso à plenária: pendente, mantida (a decisão da comissão vale) ou reformada (desfeita). |
+| `plenaria_obs` | text | sim |  |  | nenhum | Registro da deliberação da plenária sobre o recurso. |
+| `plenaria_favor` | integer | sim |  |  |  |  |
+| `plenaria_contra` | integer | sim |  |  |  |  |
+| `plenaria_abstencoes` | integer | sim |  |  |  |  |
+| `plenaria_em` | timestamp with time zone | sim |  |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Checks: `congresso_poderes_casos_canal_check` `CHECK ((canal = ANY (ARRAY['mesa'::text, 'link'::text])))`; `congresso_poderes_casos_motivo_check` `CHECK ((length(TRIM(BOTH FROM motivo)) > 0))`; `congresso_poderes_casos_numero_check` `CHECK ((numero > 0))`; `congresso_poderes_casos_pedido_check` `CHECK ((pedido = ANY (ARRAY['descredenciar'::text, 'credenciar'::text, 'confirmar'::text, 'trocar_papel'::text, 'outro'::text])))`; `congresso_poderes_casos_plenaria_abstencoes_check` `CHECK ((plenaria_abstencoes >= 0))`; `congresso_poderes_casos_plenaria_check` `CHECK ((plenaria = ANY (ARRAY['pendente'::text, 'mantida'::text, 'reformada'::text])))`; `congresso_poderes_casos_plenaria_contra_check` `CHECK ((plenaria_contra >= 0))`; `congresso_poderes_casos_plenaria_favor_check` `CHECK ((plenaria_favor >= 0))`; `congresso_poderes_casos_situacao_check` `CHECK ((situacao = ANY (ARRAY['aberto'::text, 'deferido'::text, 'indeferido'::text, 'retirado'::text])))`; `congresso_poderes_casos_tipo_check` `CHECK ((tipo = ANY (ARRAY['impugnacao'::text, 'recurso'::text, 'excecao'::text])))`
+
+Índices: `congresso_poderes_casos_numero`, `congresso_poderes_casos_participante`, `congresso_poderes_casos_pkey`
 
 ## congresso_presencas
 
@@ -1466,6 +1567,10 @@ Congressos, plenárias e conferências que a entidade promove ou de que particip
 | `relato_sintese` | text | sim |  |  | nenhum | Síntese do relato da participação, escrita pela coordenação. |
 | `relato_em` | timestamp with time zone | sim |  |  | nenhum | Quando a síntese do relato foi gravada. |
 | `relato_por` | text | sim |  |  | identificação | Quem gravou a síntese do relato. |
+| `poderes_comissao` | text | sim |  |  | identificação | Membros da comissão de verificação de poderes, um por linha. |
+| `poderes_parecer` | text | sim |  |  | nenhum | Texto do parecer da comissão de verificação de poderes. |
+| `poderes_lido_em` | timestamp with time zone | sim |  |  | nenhum | Quando o parecer foi lido na plenária. |
+| `poderes_lido_por` | text | sim |  |  | identificação | Quem registrou a leitura do parecer. |
 
 Checks: `congressos_edicao_check` `CHECK (((edicao IS NULL) OR (edicao > 0)))`; `congressos_modo_check` `CHECK ((modo = ANY (ARRAY['promove'::text, 'participa'::text])))`; `congressos_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congressos_situacao_check` `CHECK ((situacao = ANY (ARRAY['preparacao'::text, 'inscricoes'::text, 'em_andamento'::text, 'encerrado'::text, 'cancelado'::text])))`
 

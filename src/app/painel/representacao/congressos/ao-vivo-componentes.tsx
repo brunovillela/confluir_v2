@@ -65,6 +65,8 @@ export type EstadoTela = {
   falando: (FalaTela & { segundos: number; inicioEm: string | null; pausadaEm: string | null; pausadoMs: number }) | null
   fila: FalaTela[]
   minhaPosicao?: number | null
+  /** Mesa diretora em vigor (Fase 9); ausente nas respostas antigas em cache. */
+  mesa?: { cargo: string; nome: string }[]
 }
 
 /** Consulta o estado periodicamente e corrige a diferença entre o relógio do aparelho e o do servidor. */
@@ -919,6 +921,11 @@ export function Telao({ congressoId, titulo }: { congressoId: string; titulo: st
           </section>
         )}
       </div>
+      {(estado.mesa?.length ?? 0) > 0 && (
+        <footer className="text-muted-foreground self-end text-lg">
+          Mesa: {(estado.mesa ?? []).map((m) => `${m.cargo}: ${m.nome}`).join(" · ")}
+        </footer>
+      )}
     </div>
   )
 }

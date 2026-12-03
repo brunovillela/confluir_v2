@@ -229,6 +229,13 @@ export async function buscarNaMesa(c: Congresso, termo: string): Promise<{ pesso
     const pend = u ? pendencias.get(u) : null
     if (pend) pessoas[i].avisos.push(pend)
   }
+  // Fase 9: casos da comissão de verificação de poderes sobre quem foi achado.
+  const { avisosDaComissao } = await import("@/lib/db/congressos-poderes")
+  const daComissao = await avisosDaComissao(c, pessoas.map((p) => p.id))
+  for (const p of pessoas) {
+    const a = daComissao.get(p.id)
+    if (a) p.avisos.push(a)
+  }
   return { pessoas, aviso }
 }
 
@@ -315,8 +322,13 @@ export async function credenciar(
     if (pend) return { erro: `${pend} O regimento exige a entidade em dia para credenciar.` }
   }
   const prazo = prazoCredenciamento(c.config, papel?.categoria ?? null)
-  if (!prazo.permitido) return { erro: prazo.motivo }
-  if (prazo.exigeJustificativa && !opcoes.justificativa?.trim()) return { erro: prazo.motivo }
+  // Fase 9: a comissão de verificação de poderes pode liberar o credenciamento fora do prazo.
+  if (!prazo.permitido || (prazo.exigeJustificativa && !opcoes.justificativa?.trim())) {
+    const { liberadoPelaComissao } = await import("@/lib/db/congressos-poderes")
+    const caso = await liberadoPelaComissao(c, p.id)
+    if (!caso) return { erro: prazo.motivo }
+    opcoes = { ...opcoes, justificativa: opcoes.justificativa?.trim() || `Liberada pela comissão de verificação de poderes (caso ${caso}).` }
+  }
   if (valor(c.config, "credenciamento.documento_foto") === true && !opcoes.documentoConferido && opcoes.modalidade === "presencial") {
     return { erro: "Confira o documento com foto antes de credenciar." }
   }

@@ -5,6 +5,8 @@ import { ROTULO_SITUACAO_RESOLUCAO } from "@/lib/congressos/encerramento"
 import { listarPrograma, type Congresso } from "@/lib/db/congressos"
 import { dadosDaEleicao, indicadoresDoCongresso, listarResolucoes } from "@/lib/db/congressos-encerramento"
 import { usoDaIA } from "@/lib/db/congressos-ia"
+import { listarCasos, listarMesas } from "@/lib/db/congressos-poderes"
+import { ROTULO_FORMA_MESA, ROTULO_PEDIDO, ROTULO_PLENARIA, ROTULO_SITUACAO_CASO, ROTULO_TIPO_CASO } from "@/lib/congressos/poderes"
 import { ROTULO_ORIGEM_PROPOSTA, ROTULO_SITUACAO_PROPOSTA, type OrigemProposta, type SituacaoProposta } from "@/lib/db/congressos-relatoria"
 import { formatarData } from "@/lib/formato"
 import type { DadosRelatorioPDF } from "@/lib/pdf/relatorio-congresso"
@@ -61,7 +63,8 @@ export async function montarRelatorio(c: Congresso, tipo: "caderno" | "relatorio
   }
   if (tipo === "caderno") return { ...base, resumo: [`${resolucoes.length} resolução(ões)`], tabelas: [] }
 
-  const [ind, uso] = await Promise.all([indicadoresDoCongresso(c), usoDaIA(c)])
+  const [ind, uso, mesas, casos] = await Promise.all([indicadoresDoCongresso(c), usoDaIA(c), listarMesas(c), listarCasos(c)])
+  const instaladas = mesas.filter((m) => m.situacao === "instalada")
   const n = (x: Record<string, number>, k: string) => x[k] ?? 0
   const resumo = [
     `${ind.inscritos} inscrito(s), ${ind.credenciados} credenciado(s)`,
@@ -91,6 +94,25 @@ export async function montarRelatorio(c: Congresso, tipo: "caderno" | "relatorio
             titulo: "Eleição da delegação",
             colunas: ["Chapa", "Votos", "Vagas"],
             linhas: eleicao.chapas.map((ch) => [`${ch.numero} · ${ch.nome}${ch.situacao === "impugnada" || ch.situacao === "retirada" ? ` (${ch.situacao})` : ""}`, ch.votos ?? "—", ch.vagasTitulares ?? "—"]),
+          },
+        ]
+      : []),
+    ...instaladas.map((m) => ({
+      titulo: `Mesa diretora${m.sessao ? ` · ${m.sessao}` : ""} (${ROTULO_FORMA_MESA[m.forma].toLowerCase()}${m.favor !== null ? `: ${m.favor} a favor, ${m.contra ?? 0} contra` : ""})`,
+      colunas: ["Função", "Nome", "Situação"],
+      linhas: m.membros.map((x) => [x.cargo, x.nome, x.saiuEm ? `Saiu: ${x.saidaMotivo ?? ""}` : x.substituiuId ? "Entrou em substituição" : "Compôs a mesa"]),
+    })),
+    ...(casos.length
+      ? [
+          {
+            titulo: "Verificação de poderes",
+            colunas: ["Caso", "Pessoa", "Pedido", "Decisão"],
+            linhas: casos.map((x) => [
+              `${x.numero} · ${ROTULO_TIPO_CASO[x.tipo]}`,
+              x.pessoa,
+              ROTULO_PEDIDO[x.pedido],
+              `${ROTULO_SITUACAO_CASO[x.situacao]}${x.plenaria ? ` · ${ROTULO_PLENARIA[x.plenaria]}` : ""}`,
+            ]),
           },
         ]
       : []),

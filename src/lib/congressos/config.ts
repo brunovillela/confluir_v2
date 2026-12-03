@@ -327,6 +327,37 @@ export const AJUSTES: Ajuste[] = [
       { valor: "rateio", rotulo: "Rateio entre as entidades" },
     ],
   },
+  {
+    chave: "elegibilidade.recurso", secao: "elegibilidade", rotulo: "Quem julga impugnações e recursos de credenciamento", tipo: "escolha", padrao: "comissao",
+    ajuda: "Impugnação contesta a credencial de alguém; recurso é de quem teve a inscrição recusada, ficou na lista de espera ou não foi credenciado.",
+    opcoes: [
+      { valor: "comissao", rotulo: "Comissão de verificação de poderes" },
+      { valor: "mesa", rotulo: "Mesa" },
+      { valor: "nao_ha", rotulo: "Não há impugnação nem recurso" },
+    ],
+  },
+  {
+    chave: "elegibilidade.recurso_plenaria", secao: "elegibilidade", rotulo: "Da decisão cabe recurso à plenária", tipo: "booleano", padrao: true,
+    visivelSe: [{ chave: "elegibilidade.recurso", diferente: "nao_ha" }],
+  },
+  {
+    chave: "elegibilidade.recurso_prazo", secao: "elegibilidade", rotulo: "Prazo para impugnar e recorrer", tipo: "datahora", padrao: null,
+    ajuda: "Vazio = até a instalação da plenária (a leitura do parecer).",
+    visivelSe: [{ chave: "elegibilidade.recurso", diferente: "nao_ha" }],
+  },
+  {
+    chave: "elegibilidade.recurso_link", secao: "elegibilidade", rotulo: "Impugnar e recorrer pelo link pessoal", tipo: "booleano", padrao: true,
+    ajuda: "Não = só a mesa ou a comissão registram os casos.",
+    visivelSe: [{ chave: "elegibilidade.recurso", diferente: "nao_ha" }],
+  },
+  {
+    chave: "elegibilidade.impugnado", secao: "elegibilidade", rotulo: "Enquanto a impugnação não é julgada", tipo: "escolha", padrao: "mantem",
+    opcoes: [
+      { valor: "mantem", rotulo: "A pessoa mantém os direitos" },
+      { valor: "suspende", rotulo: "O voto fica suspenso" },
+    ],
+    visivelSe: [{ chave: "elegibilidade.recurso", diferente: "nao_ha" }],
+  },
 
   // ── Inscrição ──
   { chave: "inscricao.abre", secao: "inscricao", rotulo: "Inscrições abrem", tipo: "datahora", padrao: null },
@@ -533,6 +564,16 @@ export const AJUSTES: Ajuste[] = [
   },
 
   // ── Plenária ──
+  {
+    chave: "plenaria.mesa", secao: "plenaria", rotulo: "Mesa diretora", tipo: "escolha", padrao: "referendada",
+    opcoes: [
+      { valor: "indicada", rotulo: "Indicada (pela comissão ou pela direção)" },
+      { valor: "referendada", rotulo: "Indicada e referendada pela plenária" },
+      { valor: "eleita", rotulo: "Eleita pela plenária" },
+    ],
+  },
+  { chave: "plenaria.mesa_cargos", secao: "plenaria", rotulo: "Funções na mesa", tipo: "texto", padrao: "Coordenação, Secretaria, Relatoria", ajuda: "Separadas por vírgula." },
+  { chave: "plenaria.mesa_por_sessao", secao: "plenaria", rotulo: "A mesa pode mudar a cada sessão", tipo: "booleano", padrao: false },
   { chave: "plenaria.tempo_fala", secao: "plenaria", rotulo: "Tempo de fala", tipo: "numero", padrao: 3, min: 1, max: 30, unidade: "min" },
   { chave: "plenaria.oradores", secao: "plenaria", rotulo: "Inscrições encerram após", tipo: "numero", padrao: 3, min: 1, max: 20, unidade: "oradores" },
   {

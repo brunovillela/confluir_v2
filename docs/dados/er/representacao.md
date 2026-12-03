@@ -159,6 +159,20 @@ erDiagram
     uuid congresso_id FK
     uuid eixo_id FK
   }
+  congresso_mesa_membros {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid mesa_id FK
+    uuid participante_id FK
+    uuid substituiu_id FK
+  }
+  congresso_mesas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid sessao_id FK
+  }
   congresso_mocao_assinaturas {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -210,6 +224,14 @@ erDiagram
     uuid congresso_id PK,FK
     uuid emp_proprietaria_id FK
     uuid sessao_id FK
+  }
+  congresso_poderes_casos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid participante_id FK
+    uuid papel_pedido_id FK
+    uuid autor_participante_id FK
   }
   congresso_presencas {
     uuid id PK
@@ -472,6 +494,12 @@ erDiagram
   congresso_grupo_funcoes }o--|| congressos : "congresso_id"
   congresso_grupos }o--o| congresso_eixos : "eixo_id"
   congresso_grupos }o--|| congressos : "congresso_id"
+  congresso_mesa_membros }o--o| congresso_mesa_membros : "substituiu_id"
+  congresso_mesa_membros }o--o| congresso_participantes : "participante_id"
+  congresso_mesa_membros }o--|| congresso_mesas : "mesa_id"
+  congresso_mesa_membros }o--|| congressos : "congresso_id"
+  congresso_mesas }o--o| congresso_sessoes : "sessao_id"
+  congresso_mesas }o--|| congressos : "congresso_id"
   congresso_mocao_assinaturas }o--o| congresso_unidades : "unidade_id"
   congresso_mocao_assinaturas }o--o| usuarios : "registrado_por"
   congresso_mocao_assinaturas }o--|| congresso_mocoes : "mocao_id"
@@ -497,6 +525,10 @@ erDiagram
   congresso_participantes }o--|| congressos : "congresso_id"
   congresso_plenaria_estado }o--o| congresso_sessoes : "sessao_id"
   congresso_plenaria_estado }o--|| congressos : "congresso_id"
+  congresso_poderes_casos }o--o| congresso_papeis : "papel_pedido_id"
+  congresso_poderes_casos }o--o| congresso_participantes : "autor_participante_id"
+  congresso_poderes_casos }o--|| congresso_participantes : "participante_id"
+  congresso_poderes_casos }o--|| congressos : "congresso_id"
   congresso_presencas }o--o| usuarios : "registrado_por"
   congresso_presencas }o--|| congresso_participantes : "participante_id"
   congresso_presencas }o--|| congresso_sessoes : "sessao_id"

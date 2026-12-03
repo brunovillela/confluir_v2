@@ -294,6 +294,8 @@ export type PedidoVotoUrna = {
   segmentoUrna: string | null
   segmentoPessoa: string | null
   urnaAberta: boolean
+  /** Motivo da suspensão do voto (impugnação aberta, Fase 9). */
+  suspenso?: string | null
 }
 
 /** Pode votar nesta urna? Diz o motivo quando não pode. */
@@ -303,6 +305,7 @@ export function podeVotarNaUrna(p: PedidoVotoUrna): { pode: boolean; motivo?: st
   if (p.votoSoSubstituindo && !p.emExercicio) return { pode: false, motivo: "Suplente vota só depois de assumir a vaga de um titular." }
   if (!p.emExercicio) return { pode: false, motivo: "O lugar desta pessoa foi assumido por um suplente." }
   if (!p.credenciado) return { pode: false, motivo: "Ainda não foi credenciada." }
+  if (p.suspenso) return { pode: false, motivo: p.suspenso }
   if (p.jaVotou) return { pode: false, motivo: "Já votou nesta eleição." }
   if (p.segmentoUrna && p.segmentoUrna !== p.segmentoPessoa) return { pode: false, motivo: "Esta urna é de outro segmento." }
   return { pode: true }

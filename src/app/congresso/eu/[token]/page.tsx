@@ -12,6 +12,9 @@ import { obterCongresso } from "@/lib/db/congressos"
 import { encerramento } from "@/lib/db/congressos-encerramento"
 import { listarCriancas } from "@/lib/db/congressos-entidades"
 import { meuRelato } from "@/lib/db/congressos-participa"
+import { donoDoLink, poderesNoLink } from "@/lib/db/congressos-poderes"
+import { ROTULO_PLENARIA, ROTULO_SITUACAO_CASO } from "@/lib/congressos/poderes"
+import { PoderesNoLink } from "@/app/painel/representacao/congressos/poderes-componentes"
 import { RelatoNoLink } from "@/app/painel/representacao/congressos/eleicoes-componentes"
 import { CrecheNoLink } from "@/app/painel/representacao/congressos/entidades-componentes"
 import { minhaInscricao } from "@/lib/db/congressos-inscricao"
@@ -63,6 +66,10 @@ export default async function MinhaParticipacaoPage({
   const certificado = congresso ? valor(congresso.config, "encerramento.certificado") !== "nao" : false
   const relato = eu && congresso?.modo === "participa" ? await meuRelato(congresso.id, tenantId, eu.id).catch(() => null) : null
   const criancas = eu && congresso && valor(congresso.config, "programa.creche") === true ? await listarCriancas(congresso, tenantId, eu.id).catch(() => []) : []
+  // Fase 9: verificação de poderes (também para quem teve a inscrição recusada, que não tem `eu`).
+  const dono = await donoDoLink(token, tenantId).catch(() => null)
+  const congressoDoDono = congresso ?? (dono ? await obterCongresso(dono.congressoId).catch(() => null) : null)
+  const poderes = dono && congressoDoDono ? await poderesNoLink(congressoDoDono, tenantId, dono).catch(() => null) : null
   const podeApresentar = !!eu?.propoe && regrasMocao?.quemApresenta === "participantes"
   const s = SITUACAO[m.situacao] ?? SITUACAO.inscrito
   // QR para a mesa achar a pessoa sem digitar: leva o próprio token, que já está na URL desta página.
@@ -172,6 +179,31 @@ export default async function MinhaParticipacaoPage({
               <ScrollText className="size-4" />
               Resoluções aprovadas
             </Link>
+          </CardContent>
+        </Card>
+      )}
+
+      {poderes && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Verificação de poderes</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 text-sm">
+            {poderes.casos.map((x) => (
+              <div key={x.numero} className="grid gap-1 rounded-md border p-3">
+                <div className="font-medium">
+                  Caso {x.numero} · {x.tipo}
+                  {x.sobreMim ? "" : ` · ${x.pessoa}`}
+                </div>
+                <div className="text-muted-foreground">
+                  {x.pedido} · {ROTULO_SITUACAO_CASO[x.situacao]}
+                  {x.plenaria ? ` · ${ROTULO_PLENARIA[x.plenaria]}` : ""}
+                </div>
+                {x.decisao && <p className="whitespace-pre-wrap">{x.decisao}</p>}
+              </div>
+            ))}
+            {(poderes.podeRecorrer || poderes.podeImpugnar) && <PoderesNoLink token={token} podeRecorrer={poderes.podeRecorrer} podeImpugnar={poderes.podeImpugnar} />}
+            {!poderes.prazoAberto && <p className="text-muted-foreground text-xs">O prazo para impugnar e recorrer terminou.</p>}
           </CardContent>
         </Card>
       )}

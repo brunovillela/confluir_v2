@@ -129,7 +129,11 @@ Uma ou mais **regras de cota**:
 | Quem paga despesas | Promotora · Cada entidade · Rateio | Promotora | Congrenf: Sindipetro-NF paga tudo |
 | Documento no credenciamento | Nenhum · Com foto | Com foto | Concut |
 | Exceções | Permitidas com decisão da comissão · Não | Permitidas | Sindipetro-ES: demitido *sub judice* |
-| Recurso | Comissão de verificação de poderes · Mesa · Não há | Mesa | |
+| Recurso (quem julga impugnações e recursos) | Comissão de verificação de poderes · Mesa · Não há | Comissão | Resende: comissão com recurso |
+| Recurso à plenária da decisão | Sim · Não | Sim | |
+| Prazo para impugnar e recorrer | Data e hora · Até a leitura do parecer | Até a leitura do parecer | |
+| Impugnar e recorrer pelo link pessoal | Sim · Não | Sim | |
+| Impugnado, enquanto não julgado | Mantém os direitos · Voto suspenso | Mantém | |
 | Efeito das conferências | Bloqueia · Alerta e a comissão decide | Alerta | |
 
 ### 3.7 Inscrição
@@ -231,6 +235,8 @@ Regras do catálogo, combináveis:
 | Ajuste | Opções | Padrão | Exemplos |
 |---|---|---|---|
 | Mesa | Indicada · Eleita · Indicada e referendada; composição e funções | Indicada e referendada | Congrenf: indicada; Concut: referendada |
+| Funções na mesa | Lista livre | Coordenação, Secretaria, Relatoria | |
+| Mesa por sessão | Uma para o congresso · Pode mudar a cada sessão | Uma para o congresso | |
 | Matéria admitida | Só a dos grupos · Também propostas novas | Só a dos grupos | Congrenf art. 9º |
 | Tempo de fala | Minutos | 3 | |
 | Encerramento das inscrições | Após N oradores · Pela mesa | Após 3 | Congrenf |
