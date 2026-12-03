@@ -78,8 +78,8 @@ Clique em **Lançar reembolso** para gravar.
   </Passo>
   <Passo titulo="Lançar">
     No mesmo ato nascem a **ordem de pagamento** (tipo Reembolso, Em
-    autorização, com o filiado como favorecido, o centro de custo da
-    configuração e o comprovante, se anexado) e um apontamento no
+    autorização, com o filiado como favorecido, o centro de custo (o do
+    projeto, se houver; senão, o da configuração) e o comprovante, se anexado) e um apontamento no
     **prontuário** do filiado.
   </Passo>
 </PassoAPasso>
@@ -145,7 +145,8 @@ uma greve, por exemplo —, use **Lançar em lote**.
 ## Editar e desfazer
 
 Clique no lançamento para abrir. Enquanto a ordem não foi paga, tudo se
-edita — e a ordem acompanha (valor e descrição). Com a ordem **paga**, só
+edita — e a ordem acompanha (valor e descrição). Trocar o projeto troca
+também o centro de custo da ordem, mesmo com ela paga. Com a ordem **paga**, só
 justificativa e projeto mudam: o dinheiro saiu, valor e data ficam.
 
 O **comprovante** pode ser anexado ou trocado a qualquer momento, mesmo com a
@@ -170,7 +171,9 @@ um pagamento indevido se trata no Financeiro.
 ## Configuração
 
 Em **Reembolsos → Configuração** a entidade define o **centro de custo** (ou **Sem
-centro de custo**): a ordem nasce com ele como centro de custo de despesa. A regra
+centro de custo**): a ordem nasce com ele como centro de custo de despesa. Reembolso ligado a um
+projeto que tem centro de custo vai para o **centro do projeto**, como nas
+compras. A regra
 vale para os próximos lançamentos; os já feitos não mudam.
 
 ## De onde vieram

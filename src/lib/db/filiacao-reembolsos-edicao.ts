@@ -322,6 +322,23 @@ function destinoDoReembolso(
   return { forma: escolha.forma, id: String(escolha.dado.id), pix: texto(escolha.dado.pix) }
 }
 
+/**
+ * Centro de custo da ordem do reembolso (03/12/2026): com projeto, o centro do
+ * projeto — como nas compras, o gasto do projeto é apurado no centro dele;
+ * sem projeto (ou projeto sem centro), o da configuração dos reembolsos.
+ */
+async function centroDoReembolso(projetoId: string | null, centroPadrao: string | null): Promise<string | null> {
+  if (!projetoId) return centroPadrao
+  const admin = await createAdminClient()
+  const { data: projeto } = await admin
+    .from("projeto")
+    .select("centro_custo_id")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("id", projetoId)
+    .maybeSingle()
+  return texto(projeto?.centro_custo_id) ?? centroPadrao
+}
+
 export async function criarReembolso(dados: DadosReembolso, atorId: string): Promise<Resultado> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
@@ -392,7 +409,7 @@ export async function criarReembolso(dados: DadosReembolso, atorId: string): Pro
       beneficiario_usuario_id: usuarioId,
       beneficiario_nome_avulso: usuarioId ? null : nome,
       beneficiario_doc_avulso: usuarioId ? null : cpf,
-      centro_custo_despesa_id: config.centroCustoId,
+      centro_custo_despesa_id: await centroDoReembolso(dados.projetoId, config.centroCustoId),
       projeto_id: dados.projetoId,
       arquivo_nota_fiscal: comprovante,
       excluido: false,
@@ -498,6 +515,12 @@ export async function atualizarReembolso(
       projeto_id: dados.projetoId,
     }
     if (!paga) ordem.valor_inicial_cobranca = dados.valor
+    // Trocou o projeto: o centro acompanha (o do projeto novo, ou o padrão).
+    // Sem troca, o centro fica — o Financeiro pode tê-lo reclassificado.
+    if ((atual.projetoId ?? null) !== (dados.projetoId ?? null)) {
+      const config = await configReembolsoCompleta()
+      ordem.centro_custo_despesa_id = await centroDoReembolso(dados.projetoId, config.centroCustoId)
+    }
     if (comprovante) ordem.arquivo_nota_fiscal = comprovante
     await admin.from("ordens_pagamento").update(ordem).eq("emp_proprietaria_id", emp).eq("id", ordemViva.id)
     // Na trilha da ordem — e a auditoria reavalia a ordem como ficou.

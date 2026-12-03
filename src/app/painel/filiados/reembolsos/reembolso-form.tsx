@@ -193,7 +193,7 @@ export function ReembolsoForm({
               </SelectContent>
             </Select>
             <p className="text-muted-foreground text-xs">
-              Liga o gasto ao projeto (campanha, ato, congresso) para o Financeiro apurar por projeto.
+              Liga o gasto ao projeto (campanha, ato, congresso) para o Financeiro apurar por projeto. A ordem vai para o centro de custo do projeto.
             </p>
           </div>
 

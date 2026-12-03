@@ -6,6 +6,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 03/12/2026 — Projetos: reembolsos e diárias na página do projeto
 
+### Filiados
+
+- Reembolsos: reembolso ligado a um projeto gera a ordem no centro de custo do projeto, como nas compras; sem projeto, segue o centro da Configuração. Trocar o projeto de um reembolso troca também o centro da ordem.
+
 ### Ferramentas
 
 - Projetos → Despesas do projeto: os reembolsos a filiados e as diárias aparecem um por linha, no lugar da soma. O reembolso traz a ordem, a situação, a data e o valor; o nome do filiado e o tipo, com o link para o reembolso, só para quem tem acesso a Reembolsos. A diária traz quem recebe, o motivo, o período, a situação e o valor, com o link para a página dela.

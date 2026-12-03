@@ -60,7 +60,7 @@ export function ConfigForm({
             </SelectContent>
           </Select>
           <p className="text-muted-foreground text-xs">
-            A ordem de pagamento nasce com este centro de custo de despesa.
+            A ordem de pagamento nasce com este centro de custo de despesa. Reembolso ligado a um projeto com centro de custo vai para o centro do projeto.
           </p>
         </div>
       </div>

@@ -77,6 +77,11 @@ export const NOVIDADES: Novidade[] = [
         texto:
           "Projetos: a página do projeto e os formulários de Novo projeto e Editar aproveitam a largura da tela — dados e orçamento numa faixa só, com Pago, A pagar, Comprometido, Gasto e Saldo lado a lado; no formulário, os campos à esquerda e o detalhamento à direita.",
       },
+      {
+        modulo: "Filiados",
+        texto:
+          "Reembolsos: reembolso ligado a um projeto gera a ordem no centro de custo do projeto, como nas compras; sem projeto, segue o centro da Configuração. Trocar o projeto de um reembolso troca também o centro da ordem.",
+      },
     ],
   },
   {
