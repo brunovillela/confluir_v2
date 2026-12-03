@@ -126,14 +126,19 @@ export function BotaoAcao({
 export function NovoCongressoForm({
   eventos,
   congressos,
+  copiaDe,
 }: {
   eventos: { id: string; titulo: string; inicio: string | null; usado: boolean }[]
-  congressos: { id: string; nome: string }[]
+  congressos: { id: string; nome: string; temCronograma?: boolean }[]
+  /** Edição pré-escolhida (vindo de "Criar a próxima edição"). */
+  copiaDe?: string | null
 }) {
   const [estado, acao, pendente] = useActionState(criarCongressoAction, {})
   const envio = useEnvioFormulario(acao, estado)
   const [partida, setPartida] = useState<"modelo" | "copia">(congressos.length ? "copia" : "modelo")
   const [modelo, setModelo] = useState(MODELOS[0].id)
+  const [origem, setOrigem] = useState(copiaDe && congressos.some((c) => c.id === copiaDe) ? copiaDe : (congressos[0]?.id ?? ""))
+  const origemTemCronograma = congressos.find((c) => c.id === origem)?.temCronograma === true
 
   return (
     <form action={acao} {...envio} className="grid gap-6">
@@ -194,7 +199,7 @@ export function NovoCongressoForm({
         {partida === "copia" ? (
           <div className="grid gap-1.5">
             <Label htmlFor="copia_de">Edição a copiar</Label>
-            <SelectNativo id="copia_de" name="copia_de" defaultValue={congressos[0]?.id ?? ""}>
+            <SelectNativo id="copia_de" name="copia_de" value={origem} onChange={(e) => setOrigem(e.target.value)}>
               {congressos.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome}
@@ -202,8 +207,15 @@ export function NovoCongressoForm({
               ))}
             </SelectNativo>
             <p className="text-muted-foreground text-xs">
-              Copia regras, papéis, bases e eixos. Datas e participantes não são copiados.
+              Copia regras, papéis, bases, eixos, grupos, sessões e o regimento em vigor (como proposta inicial). Datas e prazos andam junto com a abertura do evento escolhido
+              acima; sem evento, ficam em branco. Participantes não são copiados.
             </p>
+            {origemTemCronograma && (
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="copiar_cronograma" defaultChecked className="size-4" />
+                Copiar também o cronograma da comissão organizadora (tarefas com os prazos ajustados)
+              </label>
+            )}
           </div>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">

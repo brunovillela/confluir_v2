@@ -15,7 +15,6 @@ import {
   criarCongresso,
   dadosDoFiliado,
   importarNatosDaDiretoria,
-  marcarRegimentoAprovado,
   mudarSituacao,
   obterCongresso,
   removerDoPrograma,
@@ -39,6 +38,8 @@ import {
   type TipoUnidade,
 } from "@/lib/db/congressos"
 import { gerarLinkPessoal, salvarPaginaPublica } from "@/lib/db/congressos-inscricao"
+import { copiarProgramaERegimento, criarCronograma, sincronizarMarcosSemFalhar } from "@/lib/db/congressos-preparacao"
+import { tenantAtual } from "@/lib/tenant"
 import { enviarEmail } from "@/lib/email"
 import { validarCpf } from "@/lib/cpf"
 import { deCampoDataHora } from "@/lib/formato"
@@ -95,6 +96,18 @@ export async function criarCongressoAction(_p: EstadoForm, fd: FormData): Promis
     autorId: sessao.usuario.id,
   })
   if (r.erro || !r.id) return { erro: r.erro ?? "Falha ao criar." }
+  // Nova edição pela anterior: programa, regimento e (se pedido) o cronograma da comissão.
+  if (r.origem) {
+    const autor = sessao.usuario.nome_guerra || sessao.usuario.nome_completo || sessao.usuario.email || "Painel"
+    await copiarProgramaERegimento(r.id, r.origem, r.deslocamento ?? null, autor).catch((e) => console.error("nova edição: cópia", e))
+    if (r.origem.cronogramaProjetoId && fd.get("copiar_cronograma") === "on") {
+      const novo = await obterCongresso(r.id)
+      if (novo) {
+        const cr = await criarCronograma({ c: novo, tenantId: await tenantAtual(), autor: { nome: autor, usuarioId: sessao.usuario.id } }, { copiarDe: r.origem.id })
+        if (cr.erro) console.error("nova edição: cronograma", cr.erro)
+      }
+    }
+  }
   revalidatePath(BASE)
   redirect(`${BASE}/${r.id}?aba=configuracao`)
 }
@@ -118,6 +131,8 @@ export async function salvarCongressoAction(_p: EstadoForm, fd: FormData): Promi
     etapaSeguinteNome: opc(fd, "etapa_seguinte_nome"),
   })
   if (r.erro) return { erro: r.erro }
+  // O evento pode ter mudado: os marcos de abertura e encerramento do cronograma acompanham.
+  await sincronizarMarcosSemFalhar(id)
   revalidar(id)
   return { ok: "Dados do congresso salvos." }
 }
@@ -142,17 +157,9 @@ export async function salvarConfigAction(_p: EstadoForm, fd: FormData): Promise<
   }
   const r = await salvarConfig(c, brutos, artigos, opc(fd, "motivo"), opc(fd, "deliberacao"), sessao.usuario.id)
   if (r.erro) return { erro: r.erro }
+  await sincronizarMarcosSemFalhar(id)
   revalidar(id)
   return { ok: r.ok }
-}
-
-export async function regimentoAprovadoAction(fd: FormData): Promise<void> {
-  await gestor()
-  const id = txt(fd, "id")
-  const c = await obterCongresso(id)
-  if (!c) return
-  await marcarRegimentoAprovado(c, txt(fd, "aprovado") === "sim")
-  revalidar(id)
 }
 
 // ── Papéis ───────────────────────────────────────────────────────────────────

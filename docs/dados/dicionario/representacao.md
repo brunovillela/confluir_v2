@@ -2,7 +2,7 @@
 
 # Representação, acordos e negociações
 
-63 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
+66 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -23,6 +23,7 @@
 | [congresso_config_versoes](#congresso_config_versoes) | — | Histórico da configuração de cada congresso (só inserção): quem mudou, por quê e, depois da aprovação do regimento, a deliberação que autori… |
 | [congresso_crachas](#congresso_crachas) | **sensível: sindical** | Vias do crachá de cada participante. Só a via ativa vale; segunda via invalida a anterior. O QR leva um código cujo hash fica aqui. |
 | [congresso_criancas](#congresso_criancas) | identificação, **sensível: saúde** | Creche do congresso: crianças dos participantes, idade, cuidados (alergia, medicação) e quem pode buscar. |
+| [congresso_cronograma_marcos](#congresso_cronograma_marcos) | — | Marcos do cronograma que vêm das datas do congresso (chave do ajuste ou do evento), para acompanhar mudanças de data. |
 | [congresso_eixos](#congresso_eixos) | — | Eixos temáticos do congresso. |
 | [congresso_eleicao_votantes](#congresso_eleicao_votantes) | **sensível: sindical** | Quem já votou em cada eleição (não em quem votou): impede votar duas vezes, em qualquer urna, e confere as cédulas da urna. |
 | [congresso_eleicoes](#congresso_eleicoes) | — | Eleições do congresso além da delegação da Fase 6 (direção, conselho fiscal, delegação por segmento…): vagas, chapa ou candidatura individua… |
@@ -44,6 +45,8 @@
 | [congresso_proposta_origens](#congresso_proposta_origens) | — | De quais propostas uma proposta fundida nasceu, para rastrear qualquer resolução até o apontamento inicial. |
 | [congresso_proposta_versoes](#congresso_proposta_versoes) | identificação | Cada versão do texto de uma proposta, com o motivo (grupo, consolidação, fusão, plenária). Só inserção: texto nunca é sobrescrito. |
 | [congresso_propostas](#congresso_propostas) | — | Propostas do congresso: caderno de teses, etapas anteriores, novas no grupo ou em plenária, e as nascidas de fusão. O texto atual é a última… |
+| [congresso_regimento_destaques](#congresso_regimento_destaques) | **sensível: sindical** | Destaques à proposta de regimento apreciados na plenária: artigo, redação proposta, autor e resultado. |
+| [congresso_regimento_versoes](#congresso_regimento_versoes) | — | Versões do regimento do congresso: proposta da comissão, versão aprovada e alterações posteriores, com o texto, a versão da configuração em … |
 | [congresso_relatos](#congresso_relatos) | **sensível: sindical** | Relato de cada delegado na volta de um evento externo, enviado pelo link pessoal. |
 | [congresso_resolucao_eventos](#congresso_resolucao_eventos) | identificação | Acompanhamento de cada resolução: mudança de situação, vínculo, nota. Só inserção. |
 | [congresso_resolucoes](#congresso_resolucoes) | identificação | Resoluções do congresso: o texto aprovado (de uma proposta, de uma moção ou avulsa), marca de reservada (fora do caderno público, como estra… |
@@ -513,6 +516,25 @@ Creche do congresso: crianças dos participantes, idade, cuidados (alergia, medi
 Checks: `congresso_criancas_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congresso_criancas_situacao_check` `CHECK ((situacao = ANY (ARRAY['inscrita'::text, 'confirmada'::text, 'lista_espera'::text, 'cancelada'::text])))`
 
 Índices: `congresso_criancas_congresso`, `congresso_criancas_pkey`
+
+## congresso_cronograma_marcos
+
+Marcos do cronograma que vêm das datas do congresso (chave do ajuste ou do evento), para acompanhar mudanças de data.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `chave` | text | não |  |  | nenhum | Origem da data: a chave do ajuste da configuração (ex.: inscricao.abre) ou evento.inicio / evento.termino. |
+| `marco_id` | uuid | não |  | → projeto_marcos (**cascade**) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Índices: `congresso_cronograma_marcos_chave`, `congresso_cronograma_marcos_pkey`
 
 ## congresso_eixos
 
@@ -1122,6 +1144,72 @@ Checks: `congresso_propostas_classificacao_check` `CHECK (((classificacao IS NUL
 
 Índices: `congresso_propostas_eixo`, `congresso_propostas_grupo`, `congresso_propostas_numero`, `congresso_propostas_origem_unica`, `congresso_propostas_pkey`
 
+## congresso_regimento_destaques
+
+Destaques à proposta de regimento apreciados na plenária: artigo, redação proposta, autor e resultado.
+
+- **LGPD:** **sensível: sindical** · titulares: autores de destaques
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `versao_id` | uuid | não |  | → congresso_regimento_versoes (**cascade**) |  |  |
+| `numero` | integer | não |  |  | nenhum | Número do destaque na versão (1, 2, 3…). |
+| `artigo` | text | sim |  |  | nenhum | Artigo, parágrafo ou inciso destacado. |
+| `texto_proposto` | text | não |  |  | nenhum | Redação proposta pelo destaque (nova, supressão ou acréscimo). |
+| `autor` | text | sim |  |  | **sensível: sindical** | Quem apresentou o destaque (pessoa ou delegação). |
+| `situacao` | text | não | `'pendente'::text` |  | nenhum | pendente, aprovado, rejeitado ou retirado pelo autor. |
+| `forma` | text | sim |  |  |  |  |
+| `favor` | integer | sim |  |  |  |  |
+| `contra` | integer | sim |  |  |  |  |
+| `abstencoes` | integer | sim |  |  |  |  |
+| `explicacao` | text | sim |  |  | nenhum | Resultado da votação explicado pela maioria exigida. |
+| `decidido_em` | timestamp with time zone | sim |  |  |  |  |
+| `registrado_por` | text | sim |  |  | identificação | Quem registrou o destaque ou o resultado. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `congresso_regimento_destaques_abstencoes_check` `CHECK ((abstencoes >= 0))`; `congresso_regimento_destaques_contra_check` `CHECK ((contra >= 0))`; `congresso_regimento_destaques_favor_check` `CHECK ((favor >= 0))`; `congresso_regimento_destaques_forma_check` `CHECK ((forma = ANY (ARRAY['sem_oposicao'::text, 'visual'::text, 'contagem'::text, 'urna'::text])))`; `congresso_regimento_destaques_numero_check` `CHECK ((numero > 0))`; `congresso_regimento_destaques_situacao_check` `CHECK ((situacao = ANY (ARRAY['pendente'::text, 'aprovado'::text, 'rejeitado'::text, 'retirado'::text])))`; `congresso_regimento_destaques_texto_proposto_check` `CHECK ((length(TRIM(BOTH FROM texto_proposto)) > 0))`
+
+Índices: `congresso_regimento_destaques_numero`, `congresso_regimento_destaques_pkey`
+
+## congresso_regimento_versoes
+
+Versões do regimento do congresso: proposta da comissão, versão aprovada e alterações posteriores, com o texto, a versão da configuração em vigor e a decisão.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `numero` | integer | não |  |  | nenhum | Número da versão no congresso (1, 2, 3…). |
+| `tipo` | text | não |  |  | nenhum | proposta (da comissão, para apreciação), aprovada (pela plenária ou pelo órgão) ou alteracao (mudança depois de aprovado). |
+| `origem` | text | não | `'comissao'::text` |  | nenhum | De onde veio o texto: comissao, edicao_anterior (copiado ao criar a edição), plenaria ou orgao (outro órgão aprovou). |
+| `texto` | text | sim |  |  | nenhum | Texto do regimento nesta versão. |
+| `arquivo_nome` | text | sim |  |  | nenhum | Nome do arquivo de onde o texto foi lido, se veio de arquivo. |
+| `config_versao` | integer | sim |  |  | nenhum | Versão da configuração do congresso em vigor quando esta versão foi registrada (a aprovada congela as regras). |
+| `forma` | text | sim |  |  | nenhum | Como foi votada: sem_oposicao, visual (crachá erguido), contagem ou urna. |
+| `favor` | integer | sim |  |  |  |  |
+| `contra` | integer | sim |  |  |  |  |
+| `abstencoes` | integer | sim |  |  |  |  |
+| `explicacao` | text | sim |  |  | nenhum | Resultado da votação explicado pela maioria exigida. |
+| `deliberacao` | text | sim |  |  | nenhum | Deliberação que aprovou ou alterou o regimento (ata, resolução). |
+| `obs` | text | sim |  |  | nenhum | Observações da comissão sobre a versão. |
+| `decidido_em` | timestamp with time zone | sim |  |  |  |  |
+| `registrado_por` | text | sim |  |  | identificação | Quem registrou a versão no sistema. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `congresso_regimento_versoes_abstencoes_check` `CHECK ((abstencoes >= 0))`; `congresso_regimento_versoes_contra_check` `CHECK ((contra >= 0))`; `congresso_regimento_versoes_favor_check` `CHECK ((favor >= 0))`; `congresso_regimento_versoes_forma_check` `CHECK ((forma = ANY (ARRAY['sem_oposicao'::text, 'visual'::text, 'contagem'::text, 'urna'::text])))`; `congresso_regimento_versoes_numero_check` `CHECK ((numero > 0))`; `congresso_regimento_versoes_origem_check` `CHECK ((origem = ANY (ARRAY['comissao'::text, 'edicao_anterior'::text, 'plenaria'::text, 'orgao'::text])))`; `congresso_regimento_versoes_tipo_check` `CHECK ((tipo = ANY (ARRAY['proposta'::text, 'aprovada'::text, 'alteracao'::text])))`
+
+Índices: `congresso_regimento_versoes_numero`, `congresso_regimento_versoes_pkey`
+
 ## congresso_relatos
 
 Relato de cada delegado na volta de um evento externo, enviado pelo link pessoal.
@@ -1571,6 +1659,7 @@ Congressos, plenárias e conferências que a entidade promove ou de que particip
 | `poderes_parecer` | text | sim |  |  | nenhum | Texto do parecer da comissão de verificação de poderes. |
 | `poderes_lido_em` | timestamp with time zone | sim |  |  | nenhum | Quando o parecer foi lido na plenária. |
 | `poderes_lido_por` | text | sim |  |  | identificação | Quem registrou a leitura do parecer. |
+| `cronograma_projeto_id` | uuid | sim |  | → projeto (set null) | nenhum | Projeto (Ferramentas → Projetos) que é o cronograma da comissão organizadora: tarefas, prazos e marcos. |
 
 Checks: `congressos_edicao_check` `CHECK (((edicao IS NULL) OR (edicao > 0)))`; `congressos_modo_check` `CHECK ((modo = ANY (ARRAY['promove'::text, 'participa'::text])))`; `congressos_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congressos_situacao_check` `CHECK ((situacao = ANY (ARRAY['preparacao'::text, 'inscricoes'::text, 'em_andamento'::text, 'encerrado'::text, 'cancelado'::text])))`
 

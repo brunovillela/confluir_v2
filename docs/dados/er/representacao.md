@@ -112,6 +112,12 @@ erDiagram
     uuid congresso_id FK
     uuid participante_id FK
   }
+  congresso_cronograma_marcos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid marco_id FK
+  }
   congresso_eixos {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -263,6 +269,17 @@ erDiagram
     uuid fundida_em FK
     uuid origem_proposta_id FK
   }
+  congresso_regimento_destaques {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid versao_id FK
+  }
+  congresso_regimento_versoes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+  }
   congresso_relatos {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -377,6 +394,7 @@ erDiagram
     uuid etapa_anterior_id FK
     uuid etapa_seguinte_id FK
     uuid criado_por FK
+    uuid cronograma_projeto_id FK
   }
   negociacao_empresas {
     uuid id PK
@@ -475,6 +493,8 @@ erDiagram
   congresso_crachas }o--|| congressos : "congresso_id"
   congresso_criancas }o--|| congresso_participantes : "participante_id"
   congresso_criancas }o--|| congressos : "congresso_id"
+  congresso_cronograma_marcos }o--|| congressos : "congresso_id"
+  congresso_cronograma_marcos }o--|| projeto_marcos : "marco_id"
   congresso_eixos }o--|| congressos : "congresso_id"
   congresso_eleicao_votantes }o--o| congresso_urnas : "urna_id"
   congresso_eleicao_votantes }o--|| congresso_eleicoes : "eleicao_id"
@@ -543,6 +563,9 @@ erDiagram
   congresso_propostas }o--o| congresso_propostas : "fundida_em"
   congresso_propostas }o--o| congresso_propostas : "origem_proposta_id"
   congresso_propostas }o--|| congressos : "congresso_id"
+  congresso_regimento_destaques }o--|| congresso_regimento_versoes : "versao_id"
+  congresso_regimento_destaques }o--|| congressos : "congresso_id"
+  congresso_regimento_versoes }o--|| congressos : "congresso_id"
   congresso_relatos }o--|| congresso_participantes : "participante_id"
   congresso_relatos }o--|| congressos : "congresso_id"
   congresso_resolucao_eventos }o--|| congresso_resolucoes : "resolucao_id"
@@ -593,6 +616,7 @@ erDiagram
   congressos }o--o| congressos : "etapa_anterior_id"
   congressos }o--o| congressos : "etapa_seguinte_id"
   congressos }o--o| eventos : "evento_id"
+  congressos }o--o| projeto : "cronograma_projeto_id"
   congressos }o--o| usuarios : "criado_por"
   negociacao_empresas }o--o| empresa : "empresa_id"
   negociacao_empresas }o--o| negociacoes : "negociacao_id"

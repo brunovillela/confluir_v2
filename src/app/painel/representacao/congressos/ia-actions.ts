@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { requirePermissao } from "@/lib/auth"
 import type { AjusteLido, ItemCaderno } from "@/lib/congressos/ia"
 import { obterCongresso } from "@/lib/db/congressos"
+import { sincronizarMarcosSemFalhar } from "@/lib/db/congressos-preparacao"
 import {
   aceitarFusao,
   aceitarRedacao,
@@ -210,6 +211,7 @@ export async function lerRegimentoAction(_p: EstadoRegimento, fd: FormData): Pro
 export async function aplicarRegimentoAction(congressoId: string, sugestaoId: string, chaves: string[], deliberacao: string | null): Promise<Resp> {
   const ctx = await doPainel(congressoId, true)
   const r = await aplicarRegimento(ctx, sugestaoId, chaves, ctx.usuarioId, deliberacao?.trim() || null)
+  if (!r.erro) await sincronizarMarcosSemFalhar(congressoId)
   revalidar(congressoId)
   return r
 }

@@ -23,6 +23,7 @@ import {
   type CategoriaPapel,
   type Direitos,
 } from "@/lib/congressos/regras"
+import { deslocamentoEntreEdicoes } from "@/lib/congressos/preparacao"
 import { esquemaAusente, lerEmLotes, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -124,6 +125,8 @@ export type Congresso = CongressoLinha & {
   config: ConfigCongresso
   configVersao: number
   regimentoAprovadoEm: string | null
+  /** Projeto (Ferramentas → Projetos) que é o cronograma da comissão organizadora (Fase 10). */
+  cronogramaProjetoId: string | null
   slug: string | null
   inscricaoPublica: boolean
   criadoPorNome: string | null
@@ -317,6 +320,7 @@ export async function obterCongresso(id: string): Promise<Congresso | null> {
     config: normalizarConfig(c.config),
     configVersao: Number(c.config_versao ?? 1),
     regimentoAprovadoEm: t(c.regimento_aprovado_em),
+    cronogramaProjetoId: t(c.cronograma_projeto_id),
     slug: t(c.slug),
     inscricaoPublica: c.inscricao_publica === true,
     criadoPorNome: c.criado_por ? (nomes.get(c.criado_por as string) ?? null) : null,
@@ -490,13 +494,13 @@ export async function versoesDaConfig(congressoId: string): Promise<VersaoConfig
 /** Eventos e congressos para os seletores do formulário de criação. */
 export async function opcoesNovoCongresso(): Promise<{
   eventos: { id: string; titulo: string; inicio: string | null; usado: boolean }[]
-  congressos: { id: string; nome: string }[]
+  congressos: { id: string; nome: string; temCronograma: boolean }[]
 }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const [ev, cg] = await Promise.all([
     admin.from("eventos").select("id, titulo, inicio").eq("emp_proprietaria_id", emp).order("inicio", { ascending: false, nullsFirst: false }).limit(200),
-    admin.from("congressos").select("id, nome, edicao, evento_id").eq("emp_proprietaria_id", emp).order("created_at", { ascending: false }),
+    admin.from("congressos").select("id, nome, edicao, evento_id, cronograma_projeto_id").eq("emp_proprietaria_id", emp).order("created_at", { ascending: false }),
   ])
   const usados = new Set((cg.data ?? []).map((c) => c.evento_id).filter(Boolean))
   return {
@@ -506,7 +510,7 @@ export async function opcoesNovoCongresso(): Promise<{
       inicio: t(e.inicio),
       usado: usados.has(e.id),
     })),
-    congressos: (cg.data ?? []).map((c) => ({ id: c.id as string, nome: `${c.nome}${c.edicao ? ` (${c.edicao}ª)` : ""}` })),
+    congressos: (cg.data ?? []).map((c) => ({ id: c.id as string, nome: `${c.nome}${c.edicao ? ` (${c.edicao}ª)` : ""}`, temCronograma: !!c.cronograma_projeto_id })),
   }
 }
 
@@ -674,18 +678,24 @@ export async function criarCongresso(dados: {
   eventoId: string | null
   partida: { tipo: "modelo"; modeloId: string } | { tipo: "copia"; congressoId: string }
   autorId: string
-}): Promise<{ id?: string; erro?: string }> {
+}): Promise<{ id?: string; erro?: string; origem?: Congresso; deslocamento?: number | null }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
 
   let config: ConfigCongresso
+  let origemCopia: Congresso | undefined
+  let deslocamento: number | null = null
   let papeis: { nome: string; categoria: CategoriaPapel; cor: string | null; ordem: number; direitos: Direitos }[]
   let unidades: Omit<Unidade, "id">[] = []
   let eixos: Omit<Eixo, "id">[] = []
   if (dados.partida.tipo === "copia") {
     const origem = await obterCongresso(dados.partida.congressoId)
     if (!origem) return { erro: "Congresso de origem não encontrado." }
-    config = configCopiada(origem.config)
+    origemCopia = origem
+    // As datas e os prazos andam junto com a abertura do novo evento.
+    const novoEvento = dados.eventoId ? (await eventosPorId([dados.eventoId])).get(dados.eventoId) : undefined
+    deslocamento = deslocamentoEntreEdicoes(origem.inicio, novoEvento?.inicio ?? null)
+    config = configCopiada(origem.config, deslocamento)
     papeis = (await listarPapeis(origem.id)).map((p) => ({ nome: p.nome, categoria: p.categoria, cor: p.cor, ordem: p.ordem, direitos: p.direitos }))
     unidades = (await listarUnidades(origem.id)).map((u) => ({
       tipo: u.tipo,
@@ -734,7 +744,7 @@ export async function criarCongresso(dados: {
     config,
     motivo:
       dados.partida.tipo === "copia"
-        ? "Configuração copiada da edição anterior."
+        ? `Configuração copiada da edição anterior${deslocamento !== null ? `, com as datas deslocadas em ${deslocamento} dia(s)` : ", sem as datas"}.`
         : `Configuração inicial pelo modelo "${MODELOS.find((m) => m.id === config.modelo)?.nome ?? config.modelo}".`,
     autor_id: dados.autorId,
   })
@@ -747,7 +757,7 @@ export async function criarCongresso(dados: {
   if (eixos.length) {
     await admin.from("congresso_eixos").insert(eixos.map((e) => ({ ...e, emp_proprietaria_id: emp, congresso_id: id })))
   }
-  return { id }
+  return { id, origem: origemCopia, deslocamento }
 }
 
 export async function atualizarCongresso(
@@ -836,17 +846,6 @@ export async function salvarConfig(
     .eq("id", c.id)
   if (e2) return { erro: `Não foi possível salvar: ${mensagemErro(e2)}` }
   return { ok: `${alteradas.length} ajuste(s) salvo(s) na versão ${versao}.` }
-}
-
-export async function marcarRegimentoAprovado(c: Congresso, aprovado: boolean): Promise<{ erro?: string }> {
-  const admin = await createAdminClient()
-  const emp = await tenantAtual()
-  const { error } = await admin
-    .from("congressos")
-    .update({ regimento_aprovado_em: aprovado ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
-    .eq("emp_proprietaria_id", emp)
-    .eq("id", c.id)
-  return error ? { erro: mensagemErro(error) } : {}
 }
 
 // Papéis

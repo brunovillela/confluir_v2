@@ -8,6 +8,7 @@
  */
 
 import { normalizarConfig, valor, valoresPadrao, type ConfigCongresso, type ValorAjuste } from "./config"
+import { deslocarDataHora } from "./preparacao"
 
 // ── Papéis e direitos ────────────────────────────────────────────────────────
 
@@ -338,13 +339,21 @@ export function configDoModelo(modeloId: string): ConfigCongresso {
   return normalizarConfig({ valores, origem, modelo: m.id })
 }
 
-/** Cópia da configuração de outra edição: valores mantidos, origem "copia", datas zeradas. */
-export function configCopiada(origem: ConfigCongresso): ConfigCongresso {
+/**
+ * Cópia da configuração de outra edição: valores mantidos, origem "copia". As
+ * datas e prazos andam junto com a abertura (`deslocarDias`, a diferença entre
+ * as aberturas); sem esse número (alguma edição sem data), ficam de fora.
+ */
+export function configCopiada(origem: ConfigCongresso, deslocarDias: number | null = null): ConfigCongresso {
   const valores: Record<string, ValorAjuste> = {}
   const orig: Record<string, string> = {}
   for (const [k, v] of Object.entries(origem.valores)) {
-    // Datas e prazos são da edição anterior: não servem para a nova.
-    if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) continue
+    if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) {
+      if (deslocarDias === null) continue
+      valores[k] = deslocarDataHora(v, deslocarDias)
+      orig[k] = "copia"
+      continue
+    }
     valores[k] = v
     orig[k] = origem.origem[k] === "padrao" ? "padrao" : "copia"
   }

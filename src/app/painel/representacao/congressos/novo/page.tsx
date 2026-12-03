@@ -9,9 +9,9 @@ import { NovoCongressoForm } from "../formularios"
 
 export const metadata: Metadata = { title: "Novo congresso — Confluir" }
 
-export default async function NovoCongressoPage() {
+export default async function NovoCongressoPage({ searchParams }: { searchParams: Promise<{ copia_de?: string }> }) {
   await requirePermissao("congressos_gestao")
-  const { eventos, congressos } = await opcoesNovoCongresso()
+  const [{ eventos, congressos }, sp] = await Promise.all([opcoesNovoCongresso(), searchParams])
   return (
     <>
       <RotuloTrilha valores={{ congressos: "Congressos", novo: "Novo" }} />
@@ -27,7 +27,7 @@ export default async function NovoCongressoPage() {
           <CardDescription>O congresso nasce em preparação; nada fica público por aqui.</CardDescription>
         </CardHeader>
         <CardContent>
-          <NovoCongressoForm eventos={eventos} congressos={congressos} />
+          <NovoCongressoForm eventos={eventos} congressos={congressos} copiaDe={sp.copia_de ?? null} />
         </CardContent>
       </Card>
     </>

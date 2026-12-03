@@ -48,7 +48,10 @@ import { dadosDaEleicao, encerramento, indicadoresDoCongresso, listarResolucoes 
 import { AtualizarSozinho, CrachasEmLote, DesfazerTroca } from "../dia-componentes"
 import { origemAtual } from "@/lib/tenant-url"
 
-import { regimentoAprovadoAction } from "../actions"
+import { AcoesCronograma, CriarCronograma } from "../preparacao-componentes"
+import { congressosComCronograma, cronogramaDoCongresso, listarVersoesRegimento } from "@/lib/db/congressos-preparacao"
+import { estadoDoRegimento } from "@/lib/congressos/preparacao"
+import { hojeSP } from "@/lib/db/comum"
 import {
   AplicarOrdem,
   ConfiguracaoForm,
@@ -72,7 +75,7 @@ import {
 
 export const metadata: Metadata = { title: "Congresso — Confluir" }
 
-const ABAS = ["geral", "participacao", "dia", "relatoria", "mocoes", "encerramento", "configuracao", "papeis", "delegacao", "programa", "participantes"] as const
+const ABAS = ["geral", "participacao", "preparacao", "dia", "relatoria", "mocoes", "encerramento", "configuracao", "papeis", "delegacao", "programa", "participantes"] as const
 type Aba = (typeof ABAS)[number]
 /** Quando a entidade só participa de um evento externo: delegação, teses e relato (Fase 8B). */
 const ABAS_PARTICIPA: readonly Aba[] = ["geral", "participacao", "participantes", "papeis"]
@@ -80,6 +83,7 @@ const ABAS_PROMOVE: readonly Aba[] = ABAS.filter((a) => a !== "participacao")
 const ROTULO_ABA: Record<Aba, string> = {
   geral: "Visão geral",
   participacao: "Participação",
+  preparacao: "Preparação",
   dia: "Dia do evento",
   relatoria: "Relatoria",
   mocoes: "Moções",
@@ -158,6 +162,7 @@ export default async function CongressoPage({
 
       {aba === "geral" && <AbaGeral c={c} gestor={gestor} />}
       {aba === "participacao" && <AbaParticipacao c={c} gestor={gestor} />}
+      {aba === "preparacao" && <AbaPreparacao c={c} gestor={gestor} />}
       {aba === "dia" && <AbaDia c={c} gestor={gestor} operador={operador} sessaoId={sp.sessao ?? null} />}
       {aba === "relatoria" && <AbaRelatoria c={c} relator={relator} />}
       {aba === "mocoes" && <AbaMocoes c={c} relator={relator} />}
@@ -598,6 +603,138 @@ async function AbaDia({ c, gestor, operador, sessaoId }: { c: Congresso; gestor:
   )
 }
 
+// ── Preparação ───────────────────────────────────────────────────────────────
+
+async function AbaPreparacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
+  const base = `/painel/representacao/congressos/${c.id}`
+  const [versoes, cron, edicoes] = await Promise.all([listarVersoesRegimento(c), cronogramaDoCongresso(c), gestor ? congressosComCronograma(c.id) : Promise.resolve([])])
+  const reg = estadoDoRegimento(versoes)
+  const hoje = hojeSP()
+  const abertas = cron.tarefas.filter((t) => !t.concluida)
+  const atrasadas = abertas.filter((t) => t.prazo && t.prazo.slice(0, 10) < hoje)
+  const proximas = abertas.filter((t) => !t.prazo || t.prazo.slice(0, 10) >= hoje).slice(0, 8)
+  const marcos = cron.marcos.filter((m) => !m.concluido).slice(0, 8)
+  const s = cron.situacao
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            {c.regimentoAprovadoEm ? <Lock className="size-4" /> : <Unlock className="size-4" />}
+            Regimento
+          </CardTitle>
+          <CardDescription>
+            {reg.fase === "sem_texto"
+              ? "Nenhum texto registrado. Registre a proposta da comissão: a plenária destaca, vota e aprova, e cada versão fica guardada."
+              : reg.fase === "proposta"
+                ? `Proposta em apreciação (versão ${reg.emApreciacao!.numero}, ${reg.emApreciacao!.destaques.length} destaque(s)).`
+                : reg.fase === "alteracao_proposta"
+                  ? `Em vigor a versão ${reg.vigente!.numero}; há uma proposta de alteração em apreciação.`
+                  : `Em vigor a versão ${reg.vigente!.numero}, aprovada em ${formatarDataHora(reg.vigente!.decididoEm ?? reg.vigente!.createdAt)}.`}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`${base}/regimento`}>Abrir o regimento</Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card className="lg:row-span-2">
+        <CardHeader>
+          <CardTitle>Cronograma da comissão organizadora</CardTitle>
+          <CardDescription>
+            {cron.projeto
+              ? `Projeto "${cron.projeto.titulo}": as tarefas têm responsável e prazo, avisam quem está atrasado e aparecem em Meu perfil → Minhas tarefas.`
+              : "Um projeto de Ferramentas → Projetos com as tarefas da preparação e os marcos com as datas do congresso, que se atualizam quando a configuração muda."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          {!cron.projeto ? (
+            gestor ? (
+              <CriarCronograma congressoId={c.id} edicoes={edicoes} temData={!!c.inicio} />
+            ) : (
+              <p className="text-muted-foreground text-sm">A comissão ainda não criou o cronograma.</p>
+            )
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-2 text-sm">
+                <Badge variant="secondary">{s.concluidas} de {s.total} concluída(s)</Badge>
+                {s.atrasadas > 0 && <Badge variant="destructive">{s.atrasadas} atrasada(s)</Badge>}
+                {s.proximos7 > 0 && <Badge variant="outline">{s.proximos7} vence(m) em 7 dias</Badge>}
+                {s.semPrazo > 0 && <Badge variant="outline">{s.semPrazo} sem prazo</Badge>}
+              </div>
+              {atrasadas.length > 0 && (
+                <div className="grid gap-1">
+                  <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">Atrasadas</h3>
+                  {atrasadas.slice(0, 8).map((t) => (
+                    <div key={t.id} className="flex flex-wrap justify-between gap-2 text-sm">
+                      <span>{t.titulo}</span>
+                      <span className="text-muted-foreground text-xs">
+                        {formatarData(t.prazo!)}
+                        {t.responsavel ? ` · ${t.responsavel}` : ""}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="grid gap-1">
+                <h3 className="text-sm font-semibold">Próximas tarefas</h3>
+                {!proximas.length && <p className="text-muted-foreground text-sm">Nada pendente.</p>}
+                {proximas.map((t) => (
+                  <div key={t.id} className="flex flex-wrap justify-between gap-2 text-sm">
+                    <span>{t.titulo}</span>
+                    <span className="text-muted-foreground text-xs">
+                      {t.prazo ? formatarData(t.prazo) : "sem prazo"}
+                      {t.responsavel ? ` · ${t.responsavel}` : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="grid gap-1">
+                <h3 className="text-sm font-semibold">Marcos</h3>
+                {!marcos.length && <p className="text-muted-foreground text-sm">Sem marcos pela frente. Preencha as datas na configuração (inscrições, prazos) e ligue o congresso a um evento.</p>}
+                {marcos.map((m) => (
+                  <div key={m.id} className="flex flex-wrap justify-between gap-2 text-sm">
+                    <span>
+                      {m.titulo}
+                      {m.automatico && <span className="text-muted-foreground text-xs"> · segue as datas do congresso</span>}
+                    </span>
+                    <span className="text-muted-foreground text-xs">{m.data ? formatarData(m.data) : "sem data"}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-start gap-2">
+                <Button asChild size="sm">
+                  <Link href={`/painel/ferramentas/projetos/${cron.projeto.id}`}>Abrir o projeto</Link>
+                </Button>
+                {gestor && <AcoesCronograma congressoId={c.id} />}
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Próxima edição</CardTitle>
+          <CardDescription>
+            Em Novo congresso, partindo desta edição, vão junto as regras, os papéis, as bases, os eixos, os grupos e as sessões; as datas andam junto com a abertura do
+            novo evento; o regimento em vigor vira a proposta inicial; e o cronograma pode ser copiado com os prazos ajustados.
+          </CardDescription>
+        </CardHeader>
+        {gestor && (
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/painel/representacao/congressos/novo?copia_de=${c.id}`}>Criar a próxima edição</Link>
+            </Button>
+          </CardContent>
+        )}
+      </Card>
+    </div>
+  )
+}
+
 // ── Configuração ─────────────────────────────────────────────────────────────
 
 async function AbaConfiguracao({ c, gestor, travado }: { c: Congresso; gestor: boolean; travado: boolean }) {
@@ -619,17 +756,13 @@ async function AbaConfiguracao({ c, gestor, travado }: { c: Congresso; gestor: b
                 : "Enquanto não for aprovado, a comissão ajusta livremente. Cada gravação vira uma versão."}
             </CardDescription>
           </CardHeader>
-          {gestor && (
-            <CardContent>
-              <form action={regimentoAprovadoAction}>
-                <input type="hidden" name="id" value={c.id} />
-                <input type="hidden" name="aprovado" value={c.regimentoAprovadoEm ? "nao" : "sim"} />
-                <Button type="submit" variant="outline" size="sm">
-                  {c.regimentoAprovadoEm ? "Desfazer a marcação de aprovado" : "Marcar o regimento como aprovado agora"}
-                </Button>
-              </form>
-            </CardContent>
-          )}
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/painel/representacao/congressos/${c.id}/regimento`}>
+                {c.regimentoAprovadoEm ? "Ver o regimento e as versões" : "Proposta, destaques e aprovação do regimento"}
+              </Link>
+            </Button>
+          </CardContent>
         </Card>
         {gestor && (
           <Card>
@@ -1167,6 +1300,9 @@ async function AbaRelatoria({ c, relator }: { c: Congresso; relator: boolean }) 
           </Button>
           <Button asChild variant="outline">
             <Link href={`${base}/mesa`}>Mesa diretora</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={`${base}/regimento`}>Regimento e destaques</Link>
           </Button>
           {valor(c.config, "propostas.ia") !== "desligada" && (
             <Button asChild variant="outline">

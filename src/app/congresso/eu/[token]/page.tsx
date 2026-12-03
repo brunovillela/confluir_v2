@@ -13,6 +13,7 @@ import { encerramento } from "@/lib/db/congressos-encerramento"
 import { listarCriancas } from "@/lib/db/congressos-entidades"
 import { meuRelato } from "@/lib/db/congressos-participa"
 import { donoDoLink, poderesNoLink } from "@/lib/db/congressos-poderes"
+import { regimentoParaLeitura } from "@/lib/db/congressos-preparacao"
 import { ROTULO_PLENARIA, ROTULO_SITUACAO_CASO } from "@/lib/congressos/poderes"
 import { PoderesNoLink } from "@/app/painel/representacao/congressos/poderes-componentes"
 import { RelatoNoLink } from "@/app/painel/representacao/congressos/eleicoes-componentes"
@@ -70,6 +71,8 @@ export default async function MinhaParticipacaoPage({
   const dono = await donoDoLink(token, tenantId).catch(() => null)
   const congressoDoDono = congresso ?? (dono ? await obterCongresso(dono.congressoId).catch(() => null) : null)
   const poderes = dono && congressoDoDono ? await poderesNoLink(congressoDoDono, tenantId, dono).catch(() => null) : null
+  // Fase 10: o regimento em vigor (ou a proposta em apreciação) para ler pelo celular.
+  const regimento = congressoDoDono ? await regimentoParaLeitura(congressoDoDono).catch(() => null) : null
   const podeApresentar = !!eu?.propoe && regrasMocao?.quemApresenta === "participantes"
   const s = SITUACAO[m.situacao] ?? SITUACAO.inscrito
   // QR para a mesa achar a pessoa sem digitar: leva o próprio token, que já está na URL desta página.
@@ -179,6 +182,28 @@ export default async function MinhaParticipacaoPage({
               <ScrollText className="size-4" />
               Resoluções aprovadas
             </Link>
+          </CardContent>
+        </Card>
+      )}
+
+      {regimento && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ScrollText className="size-4" />
+              Regimento
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-2 text-sm">
+            <p className="text-muted-foreground">
+              {regimento.tipo === "aprovado"
+                ? `Versão ${regimento.numero}, aprovada em ${formatarData(regimento.data)}.`
+                : `Proposta da comissão (versão ${regimento.numero}), ainda em apreciação: pode mudar na plenária.`}
+            </p>
+            <details>
+              <summary className="cursor-pointer underline underline-offset-2">Ler o regimento</summary>
+              <div className="mt-2 max-h-[70vh] overflow-auto rounded-md border p-3 whitespace-pre-wrap">{regimento.texto}</div>
+            </details>
           </CardContent>
         </Card>
       )}

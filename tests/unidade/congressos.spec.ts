@@ -1,6 +1,23 @@
 import { expect, test } from "playwright/test"
 
 import {
+  ajustesDiferentes,
+  bloqueioDaAprovacao,
+  compararTextos,
+  deslocamentoEntreEdicoes,
+  deslocarDataHora,
+  diaDe,
+  estadoDoRegimento,
+  maioriaDoRegimento,
+  marcosDoCongresso,
+  resumoDiff,
+  sincronizarMarcos,
+  situacaoDoCronograma,
+  tarefasCopiadas,
+  tarefasPadrao,
+} from "@/lib/congressos/preparacao"
+
+import {
   cabeRecursoPlenaria,
   cargosDaMesa,
   conferirMesa,
@@ -1167,5 +1184,108 @@ test.describe("congressos — verificação de poderes e mesa diretora (Fase 9)"
     expect(mesaDaSessao(mesas, "s2")?.id).toBe("s2")
     expect(mesaDaSessao(mesas, "s3")?.id).toBe("geral")
     expect(mesaDaSessao(mesas, null)?.id).toBe("geral")
+  })
+})
+
+test.describe("congressos — preparação (Fase 10)", () => {
+  test("estado do regimento: proposta, aprovado e alteração em apreciação", () => {
+    expect(estadoDoRegimento([]).fase).toBe("sem_texto")
+    const v1 = { id: "1", numero: 1, tipo: "proposta" as const }
+    const v2 = { id: "2", numero: 2, tipo: "aprovada" as const }
+    const v3 = { id: "3", numero: 3, tipo: "proposta" as const }
+    expect(estadoDoRegimento([v1])).toMatchObject({ fase: "proposta", vigente: null, emApreciacao: v1 })
+    expect(estadoDoRegimento([v2, v1])).toMatchObject({ fase: "aprovado", vigente: v2, emApreciacao: null })
+    expect(estadoDoRegimento([v1, v2, v3])).toMatchObject({ fase: "alteracao_proposta", vigente: v2, emApreciacao: v3 })
+  })
+
+  test("maioria: simples para aprovar, a configurada para alterar", () => {
+    const c = normalizarConfig({ valores: { "regimento.maioria_alteracao": "dois_tercos" } })
+    expect(maioriaDoRegimento(c, false)).toBe("simples")
+    expect(maioriaDoRegimento(c, true)).toBe("dois_tercos")
+    expect(bloqueioDaAprovacao({ temProposta: true, textoVazio: false, destaquesPendentes: 2 })).toMatch(/2 destaque/)
+    expect(bloqueioDaAprovacao({ temProposta: true, textoVazio: false, destaquesPendentes: 0 })).toBeNull()
+  })
+
+  test("comparação de textos linha a linha", () => {
+    const antes = ["Art. 1 Abertura", "Art. 2 Quórum de 50%", "Art. 3 Moções"].join("\n")
+    const depois = ["Art. 1 Abertura", "Art. 2 Quórum de 30%", "Art. 3 Moções", "Art. 4 Casos omissos"].join("\n")
+    const d = compararTextos(antes, depois)
+    expect(resumoDiff(d)).toEqual({ removidas: 1, incluidas: 2, iguais: 2 })
+    expect(d.find((x) => x.tipo === "removida")?.texto).toBe("Art. 2 Quórum de 50%")
+  })
+
+  test("ajustes diferentes entre versões da configuração", () => {
+    const a = normalizarConfig({ valores: { "mocoes.minimo_numero": 20 } })
+    const b = normalizarConfig({ valores: { "mocoes.minimo_numero": 30 } })
+    expect(ajustesDiferentes(a, b)).toEqual(["mocoes.minimo_numero"])
+    expect(ajustesDiferentes(a, a)).toEqual([])
+  })
+
+  test("datas: dia em São Paulo e deslocamento mantendo a hora", () => {
+    expect(diaDe("2027-06-10T02:00:00.000Z")).toBe("2027-06-09")
+    expect(diaDe("2027-06-10")).toBe("2027-06-10")
+    expect(deslocarDataHora("2027-06-10T08:00", 30)).toBe("2027-07-10T08:00")
+    expect(deslocarDataHora("2025-05-01T08:00:00.000Z", 365)).toBe("2026-05-01T08:00:00.000Z")
+    expect(deslocamentoEntreEdicoes("2025-06-12", "2027-06-10")).toBe(728)
+    expect(deslocamentoEntreEdicoes(null, "2027-06-10")).toBeNull()
+  })
+
+  test("cópia da edição anterior desloca as datas com a abertura", () => {
+    const anterior = normalizarConfig({ valores: { "inscricao.abre": "2025-05-01T11:00:00.000Z" } })
+    expect(valor(configCopiada(anterior, 7), "inscricao.abre")).toBe("2025-05-08T11:00:00.000Z")
+    expect(valor(configCopiada(anterior), "inscricao.abre")).toBeNull()
+  })
+
+  test("marcos nascem das datas da configuração e do evento", () => {
+    const c = normalizarConfig({ valores: { "inscricao.abre": "2027-04-01T12:00:00.000Z", "inscricao.fecha": "2027-05-01T12:00:00.000Z" } })
+    const m = marcosDoCongresso(c, { inicio: "2027-06-10T12:00:00.000Z", termino: "2027-06-12T20:00:00.000Z" })
+    expect(m.map((x) => x.chave)).toEqual(["inscricao.abre", "inscricao.fecha", "evento.inicio", "evento.termino"])
+    expect(m[2]).toMatchObject({ titulo: "Abertura do congresso", data: "2027-06-10" })
+  })
+
+  test("sincronizar marcos: cria, atualiza e só remove o que não foi cumprido", () => {
+    const r = sincronizarMarcos(
+      [
+        { chave: "inscricao.abre", titulo: "Inscrições abrem", data: "2027-04-02" },
+        { chave: "evento.inicio", titulo: "Abertura do congresso", data: "2027-06-10" },
+      ],
+      [
+        { chave: "inscricao.abre", marcoId: "m1", titulo: "Inscrições abrem", data: "2027-04-01", concluido: false },
+        { chave: "mocoes.prazo", marcoId: "m2", titulo: "Prazo de entrega", data: "2027-06-11", concluido: false },
+        { chave: "inscricao.fecha", marcoId: "m3", titulo: "Inscrições fecham", data: "2027-05-01", concluido: true },
+      ]
+    )
+    expect(r.criar.map((x) => x.chave)).toEqual(["evento.inicio"])
+    expect(r.atualizar).toEqual([{ marcoId: "m1", titulo: "Inscrições abrem", data: "2027-04-02" }])
+    expect(r.remover).toEqual(["m2"])
+  })
+
+  test("tarefas padrão pelo que o congresso usa, com prazo pela abertura", () => {
+    const sem = tarefasPadrao(normalizarConfig({ valores: {} }), "2027-06-10T12:00:00.000Z")
+    const com = tarefasPadrao(normalizarConfig({ valores: { "eleicao.ha": true, "programa.creche": true } }), "2027-06-10T12:00:00.000Z")
+    expect(com.length).toBeGreaterThan(sem.length)
+    expect(com.some((t) => /chapas/.test(t.titulo))).toBe(true)
+    expect(sem.some((t) => /chapas/.test(t.titulo))).toBe(false)
+    expect(sem.find((t) => /crachás/.test(t.titulo))?.prazo).toBe("2027-06-07")
+    expect(tarefasPadrao(normalizarConfig({ valores: {} }), null).every((t) => t.prazo === null)).toBe(true)
+  })
+
+  test("tarefas copiadas andam com a abertura", () => {
+    const t = tarefasCopiadas([{ titulo: "Reservar hotel", prazo: "2025-05-12", prioridade: null }, { titulo: " ", prazo: null, prioridade: null }], "2025-06-12", "2027-06-10")
+    expect(t).toEqual([{ titulo: "Reservar hotel", prazo: "2027-05-10", prioridade: "media" }])
+    expect(tarefasCopiadas([{ titulo: "X", prazo: "2025-05-12", prioridade: "alta" }], null, "2027-06-10")[0].prazo).toBeNull()
+  })
+
+  test("situação do cronograma", () => {
+    const s = situacaoDoCronograma(
+      [
+        { prazo: "2027-01-01", concluida: false },
+        { prazo: "2027-01-05", concluida: false },
+        { prazo: "2027-01-03", concluida: true },
+        { prazo: null, concluida: false },
+      ],
+      "2027-01-02"
+    )
+    expect(s).toEqual({ total: 4, concluidas: 1, atrasadas: 1, proximos7: 1, semPrazo: 1 })
   })
 })
