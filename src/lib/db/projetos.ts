@@ -973,6 +973,12 @@ export type DetalheProjeto = {
   autorizacaoQuando: string | null
   centroCustoId: string | null
   centroCustoNome: string | null
+  /**
+   * O centro gravado não serve (03/12/2026): "nao_usavel" = marcado como não
+   * aceita lançamentos; "inexistente" = apagado do plano. As ordens do projeto
+   * (compras, custeios, reembolsos) herdam esse centro — a página avisa.
+   */
+  centroCustoProblema: "nao_usavel" | "inexistente" | null
   /** Departamento responsável (o campo do formulário). */
   departamentoId: string | null
   departamentoNome: string | null
@@ -1005,14 +1011,16 @@ export async function obterProjeto(id: string, opcoes: { comFiliados?: boolean }
 
   // Centro de custo
   let centroCustoNome: string | null = null
+  let centroCustoProblema: DetalheProjeto["centroCustoProblema"] = null
   const centroCustoId = texto(p.centro_custo_id)
   if (centroCustoId) {
-    const { data: cc } = await admin
+    const { data: cc, error: erroCentro } = await admin
       .from("centros_de_custo")
-      .select("nome_da_conta")
+      .select("nome_da_conta, usavel")
       .eq("id", centroCustoId)
       .maybeSingle()
     centroCustoNome = texto(cc?.nome_da_conta)
+    if (!erroCentro) centroCustoProblema = !cc ? "inexistente" : cc.usavel === false ? "nao_usavel" : null
   }
 
   const departamentoId = texto(p.departamento_id)
@@ -1087,6 +1095,7 @@ export async function obterProjeto(id: string, opcoes: { comFiliados?: boolean }
     autorizacaoQuando: texto(p.autorizacao_quando),
     centroCustoId,
     centroCustoNome,
+    centroCustoProblema,
     departamentoId,
     departamentoNome,
     departamentos,

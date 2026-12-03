@@ -205,6 +205,34 @@ export default async function ProjetoPage({
         </Alert>
       )}
 
+      {/* Centro que não serve (03/12/2026): as ordens do projeto o herdam. O
+          formulário só oferece centros usáveis, mas o centro pode ser
+          desativado ou apagado depois — o aviso fica até a troca. */}
+      {projeto.centroCustoProblema && (
+        <Alert variant="destructive">
+          <CircleAlert />
+          <AlertDescription className="grid gap-2">
+            <p>
+              {projeto.centroCustoProblema === "nao_usavel"
+                ? `O centro de custo deste projeto${projeto.centroCustoNome ? ` (${projeto.centroCustoNome})` : ""} não aceita lançamentos.`
+                : "O centro de custo deste projeto foi excluído do plano de contas."}{" "}
+              As compras, os custeios e os reembolsos a filiados do projeto vão para ele.{" "}
+              {editor
+                ? "Troque o centro em Editar: as ordens do projeto passam para o centro novo (com ordem já paga, a troca é do Financeiro)."
+                : "Peça a quem edita projetos para trocar o centro."}
+            </p>
+            {editor && (
+              <Button variant="outline" size="sm" asChild className="self-start">
+                <Link href={`/painel/ferramentas/projetos/${id}/editar`}>
+                  <Pencil />
+                  Trocar o centro de custo
+                </Link>
+              </Button>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Dados e orçamento em faixas na largura toda: lado a lado, o cartão de
           dados (uma linha) ficava com um vazio do tamanho do resumo do orçamento. */}
       <Card>
