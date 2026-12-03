@@ -3,17 +3,32 @@ import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ROTULOS_SITUACAO_CUSTEIO, type SituacaoCusteio } from "@/lib/custeio-constantes"
-import type { CusteioDoProjeto, GastoProjeto, OrdemDoProjeto, SolicitacaoDoProjeto, ViagemDoProjeto } from "@/lib/db/projetos"
+import type {
+  CusteioDoProjeto,
+  DiariaDoProjeto,
+  OrdemDoProjeto,
+  ReembolsoDoProjeto,
+  SolicitacaoDoProjeto,
+  ViagemDoProjeto,
+} from "@/lib/db/projetos"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { rotuloTipoReembolso } from "@/lib/reembolsos-tipos"
 import { ROTULO_SITUACAO_VIAGEM } from "@/lib/viagens-constantes"
 
 import { TransferirDespesa } from "./transferir-despesa"
 
+const ROTULO_SITUACAO_DIARIA: Record<string, string> = {
+  aguardando: "Aguardando avaliação",
+  aprovada: "Aprovada, sem ordem",
+  reprovada: "Reprovada",
+  cancelada: "Cancelada",
+}
+
 /**
  * DESPESAS DO PROJETO (26/11/2026): compras e custeios, cada um com as suas
  * ordens de pagamento embaixo; as viagens (passagens e hospedagens); depois
- * as ordens lançadas direto no projeto e, só somados, os reembolsos a filiados
- * e as diárias. A compra e o custeio se transferem
+ * as ordens lançadas direto no projeto, os reembolsos a filiados e as diárias
+ * (03/12/2026: em lista; antes, só a soma). A compra e o custeio se transferem
  * com todas as ordens; a ordem de um deles não se transfere sozinha.
  */
 export function DespesasDoProjeto({
@@ -22,18 +37,27 @@ export function DespesasDoProjeto({
   custeios,
   viagens,
   ordens,
-  gasto,
+  reembolsos,
+  diarias,
   transfere,
   destinos,
+  veReembolsos,
+  veDiariasPessoal,
+  veDiariasDiretoria,
 }: {
   projetoId: string
   solicitacoes: SolicitacaoDoProjeto[]
   custeios: CusteioDoProjeto[]
   viagens: ViagemDoProjeto[]
   ordens: OrdemDoProjeto[]
-  gasto: GastoProjeto
+  reembolsos: ReembolsoDoProjeto[]
+  diarias: DiariaDoProjeto[]
   transfere: boolean
   destinos: { id: string; titulo: string }[]
+  /** Pode ver Reembolsos: o nome do filiado, o tipo e o link (sem isso, só "Reembolso a filiado"). */
+  veReembolsos: boolean
+  veDiariasPessoal: boolean
+  veDiariasDiretoria: boolean
 }) {
   const daCompra = new Map<string, OrdemDoProjeto[]>()
   const doCusteio = new Map<string, OrdemDoProjeto[]>()
@@ -49,8 +73,8 @@ export function DespesasDoProjeto({
     !custeios.length &&
     !viagens.length &&
     !avulsas.length &&
-    gasto.reembolsos.quantidade === 0 &&
-    gasto.diarias.quantidade === 0
+    !reembolsos.length &&
+    !diarias.length
 
   const botao = (tipo: "compra" | "custeio" | "viagem" | "ordem", id: string, rotulo: string, valor: number | null) =>
     transfere ? (
@@ -86,7 +110,7 @@ export function DespesasDoProjeto({
             </Link>
           </TableCell>
           <TableCell className="max-w-80 py-1.5 text-xs">
-            <span className="line-clamp-1">{semDescricao ? "Parcela do custeio" : (o.descricao ?? "—")}</span>
+            <span className="line-clamp-2">{semDescricao ? "Parcela do custeio" : (o.descricao ?? "—")}</span>
           </TableCell>
           <TableCell className="py-1.5 text-xs whitespace-nowrap">{o.situacao ?? "—"}</TableCell>
           <TableCell className="py-1.5 text-xs whitespace-nowrap tabular-nums">{o.data ? formatarData(o.data) : "—"}</TableCell>
@@ -101,7 +125,7 @@ export function DespesasDoProjeto({
       <CardContent>
         <p className="text-sm font-medium">Despesas do projeto</p>
         <p className="text-muted-foreground mb-3 text-xs">
-          Cada compra e cada custeio com as suas ordens de pagamento, as viagens e as diárias. Transferir uma compra
+          Cada compra e cada custeio com as suas ordens de pagamento, as viagens, os reembolsos a filiados e as diárias. Transferir uma compra
           ou um custeio para outro projeto leva todas as ordens dele; a viagem leva as passagens e hospedagens.
         </p>
         {vazio ? (
@@ -133,7 +157,7 @@ export function DespesasDoProjeto({
                       </Link>
                     </TableCell>
                     <TableCell className="max-w-80">
-                      <span className="line-clamp-1">{s.descricao ?? "—"}</span>
+                      <span className="line-clamp-2">{s.descricao ?? "—"}</span>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">{s.situacao ?? "—"}</TableCell>
                     <TableCell />
@@ -156,7 +180,7 @@ export function DespesasDoProjeto({
                       </Link>
                     </TableCell>
                     <TableCell className="max-w-80">
-                      <span className="line-clamp-1">
+                      <span className="line-clamp-2">
                         {c.finalidade ?? "Custeio"}
                         {c.parcelas > 1 ? ` · ${c.parcelas} parcelas` : ""}
                       </span>
@@ -181,7 +205,7 @@ export function DespesasDoProjeto({
                     </Link>
                   </TableCell>
                   <TableCell className="max-w-80">
-                    <span className="line-clamp-1">{[v.resumo || null, v.evento].filter(Boolean).join(" · ") || "—"}</span>
+                    <span className="line-clamp-2">{[v.resumo || null, v.evento].filter(Boolean).join(" · ") || "—"}</span>
                     {v.valor > 0 && (
                       <span className="text-muted-foreground block text-xs">
                         {v.pago >= v.valor
@@ -214,7 +238,7 @@ export function DespesasDoProjeto({
                     </Link>
                   </TableCell>
                   <TableCell className="max-w-80">
-                    <span className="line-clamp-1">{o.descricao ?? "—"}</span>
+                    <span className="line-clamp-2">{o.descricao ?? "—"}</span>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{o.situacao ?? "—"}</TableCell>
                   <TableCell className="whitespace-nowrap tabular-nums">{o.data ? formatarData(o.data) : "—"}</TableCell>
@@ -223,38 +247,83 @@ export function DespesasDoProjeto({
                 </TableRow>
               ))}
 
-              {gasto.reembolsos.quantidade > 0 && (
-                <>
-                  {titulo("Reembolsos a filiados")}
-                  <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={4} className="text-muted-foreground text-sm">
-                      {gasto.reembolsos.quantidade.toLocaleString("pt-BR")} reembolso
-                      {gasto.reembolsos.quantidade === 1 ? "" : "s"}, somados no gasto (o detalhe fica em Reembolsos)
-                    </TableCell>
-                    <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">
-                      {formatarMoeda(gasto.reembolsos.total)}
-                    </TableCell>
-                    {transfere && <TableCell />}
-                  </TableRow>
-                </>
-              )}
+              {reembolsos.length > 0 && titulo(`Reembolsos a filiados (${reembolsos.length})`)}
+              {reembolsos.map((r) => (
+                <TableRow key={`r-${r.id}`}>
+                  <TableCell className="font-medium whitespace-nowrap">
+                    {r.ordemId ? (
+                      <Link href={`/painel/financeiro/ordens/${r.ordemId}`} className="text-primary hover:underline">
+                        {r.ordemCodigo ?? "Ordem"}
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground font-normal">Sem ordem ainda</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="max-w-80">
+                    {veReembolsos && r.reembolsoId ? (
+                      <>
+                        <Link href={`/painel/filiados/reembolsos/${r.reembolsoId}`} className="text-primary line-clamp-2 hover:underline">
+                          {r.filiado ?? "Filiado"}
+                        </Link>
+                        <span className="text-muted-foreground block text-xs">Reembolso · {rotuloTipoReembolso(r.tipo)}</span>
+                      </>
+                    ) : (
+                      <span className="line-clamp-2">Reembolso a filiado</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">{r.situacao ?? "Comprometido"}</TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums">{r.data ? formatarData(r.data) : "—"}</TableCell>
+                  <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">{formatarMoeda(r.valor)}</TableCell>
+                  {transfere && <TableCell />}
+                </TableRow>
+              ))}
 
-              {gasto.diarias.quantidade > 0 && (
-                <>
-                  {titulo("Diárias")}
-                  <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={4} className="text-muted-foreground text-sm">
-                      {gasto.diarias.quantidade.toLocaleString("pt-BR")} diária
-                      {gasto.diarias.quantidade === 1 ? "" : "s"} (com as despesas), somadas no gasto (o detalhe fica nas
-                      remessas)
+              {diarias.length > 0 && titulo(`Diárias (${diarias.length})`)}
+              {diarias.map((d) => {
+                const rota =
+                  d.beneficiarioTipo === "diretor"
+                    ? veDiariasDiretoria
+                      ? `/painel/institucional/diretoria/diarias/${d.id}`
+                      : null
+                    : veDiariasPessoal
+                      ? `/painel/pessoal/diarias/${d.id}`
+                      : null
+                const periodo =
+                  d.inicio && d.termino && d.termino !== d.inicio
+                    ? `${formatarData(d.inicio)} a ${formatarData(d.termino)}`
+                    : d.inicio
+                      ? formatarData(d.inicio)
+                      : null
+                const quantidade = `${d.quantidade.toLocaleString("pt-BR")} diária${d.quantidade === 1 ? "" : "s"}`
+                return (
+                  <TableRow key={`d-${d.id}`}>
+                    <TableCell className="font-medium">
+                      {rota ? (
+                        <Link href={rota} className="text-primary hover:underline">
+                          {d.beneficiario ?? "Diária"}
+                        </Link>
+                      ) : (
+                        (d.beneficiario ?? "Diária")
+                      )}
+                      <span className="text-muted-foreground block text-xs font-normal">
+                        {d.beneficiarioTipo === "diretor" ? "Diretor" : "Funcionário"}
+                      </span>
                     </TableCell>
-                    <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">
-                      {formatarMoeda(gasto.diarias.total)}
+                    <TableCell className="max-w-80">
+                      <span className="line-clamp-2">{d.motivo ?? "—"}</span>
+                      <span className="text-muted-foreground block text-xs">
+                        {[quantidade, periodo].filter(Boolean).join(" · ")}
+                      </span>
                     </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {d.custo === "pago" ? "Paga" : d.custo === "a_pagar" ? "A pagar" : (ROTULO_SITUACAO_DIARIA[d.situacao] ?? d.situacao)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">{d.inicio ? formatarData(d.inicio) : "—"}</TableCell>
+                    <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">{formatarMoeda(d.valor)}</TableCell>
                     {transfere && <TableCell />}
                   </TableRow>
-                </>
-              )}
+                )
+              })}
             </TableBody>
           </Table>
         )}

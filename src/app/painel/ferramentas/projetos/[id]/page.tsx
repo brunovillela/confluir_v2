@@ -25,7 +25,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { situacaoDoProjeto } from "@/lib/projetos-constantes"
 
-import { Dado, Linha } from "../../dados-resumo"
+import { Dado } from "../../dados-resumo"
 import { IncluirTarefas } from "../../tarefas/tarefa-forms"
 import { TarefasLista } from "../../tarefas/tarefas-lista"
 import { SeloSituacaoProjeto } from "../selo-situacao"
@@ -54,11 +54,13 @@ export default async function ProjetoPage({
   // Mexe nas tarefas do projeto quem edita o projeto ou cuida de Tarefas/Demandas.
   const editaTarefas = editor || podeAcessar(sessao.permissoes, "ferramentas_tarefas", ["ferramentas_demandas"])
   const veDemandas = podeAcessar(sessao.permissoes, "ferramentas_demandas", ["ferramentas_tarefas"])
+  // Mesma chave da página do reembolso: o nome e o tipo só para quem a abre.
+  const veReembolsos = podeAcessar(sessao.permissoes, "filiacao_reembolsos", ["filiacao_gestao"])
   const { id } = await params
   const { salvo, incluir } = await searchParams
 
   const [projeto, tarefas, demanda, pessoas, avulsas, marcos, modelos, destinos, transferencias] = await Promise.all([
-    obterProjeto(id),
+    obterProjeto(id, { comFiliados: veReembolsos }),
     listarTarefas({ paiTipo: "projeto", paiId: id }),
     demandaDoProjeto(id),
     editaTarefas ? listarPessoasAtribuiveis() : Promise.resolve([]),
@@ -178,64 +180,73 @@ export default async function ProjetoPage({
         </Alert>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardContent className="grid gap-4">
-            <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
-              <Dado rotulo="Tipo">{projeto.tipo ?? "—"}</Dado>
-              <Dado rotulo="Período">{periodo}</Dado>
-              <Dado rotulo="Centro de custo">{projeto.centroCustoNome ?? "—"}</Dado>
-              <Dado rotulo="Departamentos">
-                {projeto.departamentos.length > 0 ? projeto.departamentos.join(", ") : "—"}
-              </Dado>
-            </dl>
-            {projeto.detalhamento && (
-              <div className="border-t pt-4">
-                <p className="text-muted-foreground mb-1 text-xs">Detalhamento</p>
-                <p className="text-sm whitespace-pre-wrap">{projeto.detalhamento}</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="grid gap-3">
-            <div>
+      {/* Dados e orçamento em faixas na largura toda: lado a lado, o cartão de
+          dados (uma linha) ficava com um vazio do tamanho do resumo do orçamento. */}
+      <Card>
+        <CardContent className="grid gap-4">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm xl:grid-cols-4">
+            <Dado rotulo="Tipo">{projeto.tipo ?? "—"}</Dado>
+            <Dado rotulo="Período">{periodo}</Dado>
+            <Dado rotulo="Centro de custo">{projeto.centroCustoNome ?? "—"}</Dado>
+            <Dado rotulo="Departamentos">
+              {projeto.departamentos.length > 0 ? projeto.departamentos.join(", ") : "—"}
+            </Dado>
+          </dl>
+          {projeto.detalhamento && (
+            <div className="border-t pt-4">
+              <p className="text-muted-foreground mb-1 text-xs">Detalhamento</p>
+              <p className="text-sm whitespace-pre-wrap">{projeto.detalhamento}</p>
+            </div>
+          )}
+          <div className="grid gap-4 border-t pt-4 lg:grid-cols-[minmax(13rem,1fr)_3fr] lg:gap-8">
+            <div className="grid content-start gap-2">
               <p className="text-muted-foreground text-xs">Orçamento</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">
+              <p className="text-2xl font-semibold tabular-nums">
                 {projeto.orcamento != null ? formatarMoeda(projeto.orcamento) : "—"}
               </p>
+              {usoOrcamento != null && (
+                <div className="grid gap-1">
+                  <Progress
+                    value={Math.min(usoOrcamento, 100)}
+                    className={`h-2 ${usoOrcamento > 100 ? "[&>[data-slot=progress-indicator]]:bg-destructive" : ""}`}
+                    aria-label="Parte do orçamento já gasta"
+                  />
+                  <p className="text-muted-foreground text-xs">
+                    {usoOrcamento.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% do orçamento gasto
+                  </p>
+                </div>
+              )}
             </div>
-            {usoOrcamento != null && (
-              <div className="grid gap-1">
-                <Progress
-                  value={Math.min(usoOrcamento, 100)}
-                  className={`h-2 ${usoOrcamento > 100 ? "[&>[data-slot=progress-indicator]]:bg-destructive" : ""}`}
-                  aria-label="Parte do orçamento já gasta"
-                />
-                <p className="text-muted-foreground text-xs">
-                  {usoOrcamento.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% do orçamento gasto
-                </p>
-              </div>
-            )}
-            <dl className="grid gap-1.5 border-t pt-3 text-sm">
-              <Linha rotulo="Pago">{formatarMoeda(projeto.gasto.pago)}</Linha>
-              <Linha rotulo="A pagar">{formatarMoeda(projeto.gasto.aPagar)}</Linha>
-              <Linha rotulo="Comprometido">{formatarMoeda(projeto.gasto.comprometido)}</Linha>
-              <Linha rotulo="Gasto">{formatarMoeda(projeto.gasto.total)}</Linha>
-              <Linha rotulo="Saldo" alerta={saldo != null && saldo < 0}>
-                {saldo != null ? formatarMoeda(saldo) : "—"}
-              </Linha>
-            </dl>
-            <p className="text-muted-foreground text-xs">
-              O gasto soma as ordens de pagamento do projeto (as das compras, dos custeios e dos reembolsos
-              também), sem as canceladas. Comprometido é a compra ou o custeio ainda sem ordem.
-              {projeto.gasto.reembolsos.quantidade > 0 &&
-                ` Inclui ${projeto.gasto.reembolsos.quantidade.toLocaleString("pt-BR")} reembolso${projeto.gasto.reembolsos.quantidade === 1 ? "" : "s"} a filiados (${formatarMoeda(projeto.gasto.reembolsos.total)}).`}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+            <div className="grid content-start gap-3">
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 xl:grid-cols-5">
+                <Dado rotulo="Pago">
+                  <span className="font-medium tabular-nums">{formatarMoeda(projeto.gasto.pago)}</span>
+                </Dado>
+                <Dado rotulo="A pagar">
+                  <span className="font-medium tabular-nums">{formatarMoeda(projeto.gasto.aPagar)}</span>
+                </Dado>
+                <Dado rotulo="Comprometido">
+                  <span className="font-medium tabular-nums">{formatarMoeda(projeto.gasto.comprometido)}</span>
+                </Dado>
+                <Dado rotulo="Gasto">
+                  <span className="font-medium tabular-nums">{formatarMoeda(projeto.gasto.total)}</span>
+                </Dado>
+                <Dado rotulo="Saldo">
+                  <span className={`font-medium tabular-nums ${saldo != null && saldo < 0 ? "text-destructive" : ""}`}>
+                    {saldo != null ? formatarMoeda(saldo) : "—"}
+                  </span>
+                </Dado>
+              </dl>
+              <p className="text-muted-foreground text-xs">
+                O gasto soma as ordens de pagamento do projeto (as das compras, dos custeios e dos reembolsos
+                também), sem as canceladas. Comprometido é a compra ou o custeio ainda sem ordem.
+                {projeto.reembolsos.length > 0 &&
+                  ` Inclui ${projeto.reembolsos.length.toLocaleString("pt-BR")} reembolso${projeto.reembolsos.length === 1 ? "" : "s"} a filiados (${formatarMoeda(projeto.gasto.reembolsos.total)}).`}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {mostraMarcos && (
         <Card id="marcos">
@@ -332,7 +343,11 @@ export default async function ProjetoPage({
         custeios={projeto.custeios}
         viagens={projeto.viagens}
         ordens={projeto.ordens}
-        gasto={projeto.gasto}
+        reembolsos={projeto.reembolsos}
+        diarias={projeto.diarias}
+        veReembolsos={veReembolsos}
+        veDiariasPessoal={podeAcessar(sessao.permissoes, "pessoal_gestao", ["pessoal_diarias"])}
+        veDiariasDiretoria={podeAcessar(sessao.permissoes, "diretoria_diarias", ["configuracoes"])}
         transfere={transfere}
         destinos={destinos}
       />

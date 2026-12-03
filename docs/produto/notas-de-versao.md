@@ -4,6 +4,13 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 03/12/2026 — Projetos: reembolsos e diárias na página do projeto
+
+### Ferramentas
+
+- Projetos → Despesas do projeto: os reembolsos a filiados e as diárias aparecem um por linha, no lugar da soma. O reembolso traz a ordem, a situação, a data e o valor; o nome do filiado e o tipo, com o link para o reembolso, só para quem tem acesso a Reembolsos. A diária traz quem recebe, o motivo, o período, a situação e o valor, com o link para a página dela.
+- Projetos: a página do projeto e os formulários de Novo projeto e Editar aproveitam a largura da tela — dados e orçamento numa faixa só, com Pago, A pagar, Comprometido, Gasto e Saldo lado a lado; no formulário, os campos à esquerda e o detalhamento à direita.
+
 ## 02/12/2026 — Correções em vários módulos
 
 ### Geral

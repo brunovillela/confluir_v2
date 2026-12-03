@@ -64,6 +64,22 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-03",
+    titulo: "Projetos: reembolsos e diárias na página do projeto",
+    itens: [
+      {
+        modulo: "Ferramentas",
+        texto:
+          "Projetos → Despesas do projeto: os reembolsos a filiados e as diárias aparecem um por linha, no lugar da soma. O reembolso traz a ordem, a situação, a data e o valor; o nome do filiado e o tipo, com o link para o reembolso, só para quem tem acesso a Reembolsos. A diária traz quem recebe, o motivo, o período, a situação e o valor, com o link para a página dela.",
+      },
+      {
+        modulo: "Ferramentas",
+        texto:
+          "Projetos: a página do projeto e os formulários de Novo projeto e Editar aproveitam a largura da tela — dados e orçamento numa faixa só, com Pago, A pagar, Comprometido, Gasto e Saldo lado a lado; no formulário, os campos à esquerda e o detalhamento à direita.",
+      },
+    ],
+  },
+  {
     id: "2026-12-02",
     titulo: "Correções em vários módulos",
     itens: [

@@ -38,121 +38,125 @@ export function ProjetoForm({
   const envio = useEnvioFormulario(formAction, estado)
 
   return (
-    <form action={formAction} {...envio} className="grid max-w-2xl gap-4">
+    // Tela larga: os dados à esquerda e o detalhamento (texto longo) à direita,
+    // em vez de uma coluna estreita de 2xl deixando metade do cartão vazia.
+    <form action={formAction} {...envio} className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
       {dados?.id && <input type="hidden" name="projeto_id" value={dados.id} />}
 
-      <div className="grid gap-1.5">
-        <Label htmlFor="titulo">Título do projeto *</Label>
-        <Input
-          id="titulo"
-          name="titulo"
-          required
-          defaultValue={dados?.titulo ?? ""}
-          placeholder="Ex.: Festa Julina do NF"
-        />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid content-start gap-4">
         <div className="grid gap-1.5">
-          <Label htmlFor="tipo">Tipo *</Label>
-          <select
-            id="tipo"
-            name="tipo"
+          <Label htmlFor="titulo">Título do projeto *</Label>
+          <Input
+            id="titulo"
+            name="titulo"
             required
-            defaultValue={dados?.tipo ?? ""}
-            className={SELECT}
-          >
-            <option value="" disabled>
-              (selecione)
-            </option>
-            {[
-              ...TIPOS_PROJETO,
-              ...(dados?.tipo &&
-              !(TIPOS_PROJETO as readonly string[]).includes(dados.tipo)
-                ? [dados.tipo]
-                : []),
-            ].map((t) => (
-              <option key={t} value={t}>
-                {t}
+            defaultValue={dados?.titulo ?? ""}
+            placeholder="Ex.: Festa Julina do NF"
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor="tipo">Tipo *</Label>
+            <select
+              id="tipo"
+              name="tipo"
+              required
+              defaultValue={dados?.tipo ?? ""}
+              className={SELECT}
+            >
+              <option value="" disabled>
+                (selecione)
               </option>
-            ))}
-          </select>
+              {[
+                ...TIPOS_PROJETO,
+                ...(dados?.tipo &&
+                !(TIPOS_PROJETO as readonly string[]).includes(dados.tipo)
+                  ? [dados.tipo]
+                  : []),
+              ].map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="orcamento">Orçamento (R$)</Label>
+            <Input
+              id="orcamento"
+              name="orcamento"
+              type="number"
+              min={0}
+              step="0.01"
+              defaultValue={dados?.orcamento ?? ""}
+              className="tabular-nums"
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="inicio">Início</Label>
+            <Input
+              id="inicio"
+              name="inicio"
+              type="date"
+              defaultValue={dados?.inicio ?? ""}
+              className="[color-scheme:light] dark:[color-scheme:dark]"
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="termino_previsao">Término previsto</Label>
+            <Input
+              id="termino_previsao"
+              name="termino_previsao"
+              type="date"
+              defaultValue={dados?.termino_previsao ?? ""}
+              className="[color-scheme:light] dark:[color-scheme:dark]"
+            />
+          </div>
+          <div className="grid gap-1.5 sm:col-span-2">
+            <Label htmlFor="centro_custo_id">Centro de custo</Label>
+            <select
+              id="centro_custo_id"
+              name="centro_custo_id"
+              defaultValue={dados?.centro_custo_id ?? ""}
+              className={SELECT}
+            >
+              <option value="">(não vinculado)</option>
+              {centros.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.rotulo}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="orcamento">Orçamento (R$)</Label>
-          <Input
-            id="orcamento"
-            name="orcamento"
-            type="number"
-            min={0}
-            step="0.01"
-            defaultValue={dados?.orcamento ?? ""}
-            className="tabular-nums"
+
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="estrategico"
+            value="1"
+            defaultChecked={dados?.estrategico === true}
+            className="size-4"
           />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="inicio">Início</Label>
-          <Input
-            id="inicio"
-            name="inicio"
-            type="date"
-            defaultValue={dados?.inicio ?? ""}
-            className="[color-scheme:light] dark:[color-scheme:dark]"
-          />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="termino_previsao">Término previsto</Label>
-          <Input
-            id="termino_previsao"
-            name="termino_previsao"
-            type="date"
-            defaultValue={dados?.termino_previsao ?? ""}
-            className="[color-scheme:light] dark:[color-scheme:dark]"
-          />
-        </div>
-        <div className="grid gap-1.5 sm:col-span-2">
-          <Label htmlFor="centro_custo_id">Centro de custo</Label>
-          <select
-            id="centro_custo_id"
-            name="centro_custo_id"
-            defaultValue={dados?.centro_custo_id ?? ""}
-            className={SELECT}
-          >
-            <option value="">(não vinculado)</option>
-            {centros.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.rotulo}
-              </option>
-            ))}
-          </select>
-        </div>
+          Projeto estratégico
+        </label>
       </div>
 
-      <div className="grid gap-1.5">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="detalhamento">Detalhamento</Label>
         <textarea
           id="detalhamento"
           name="detalhamento"
-          rows={5}
+          rows={8}
           defaultValue={dados?.detalhamento ?? ""}
-          className="border-input bg-background text-foreground min-h-24 rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+          className="border-input bg-background text-foreground min-h-24 flex-1 rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
           placeholder="Descrição, objetivos e observações do projeto"
         />
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          name="estrategico"
-          value="1"
-          defaultChecked={dados?.estrategico === true}
-          className="size-4"
-        />
-        Projeto estratégico
-      </label>
-
-      {estado.erro && <p className="text-destructive text-sm">{estado.erro}</p>}
-      <div>
+      {estado.erro && <p className="text-destructive text-sm lg:col-span-2">{estado.erro}</p>}
+      <div className="lg:col-span-2">
         <Button type="submit" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Save />}
           {dados?.id ? "Salvar alterações" : "Cadastrar projeto"}

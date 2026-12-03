@@ -64,13 +64,13 @@ export type GastoProjeto = {
   /** pago + aPagar + comprometido. */
   total: number
   ordens: number
-  /** Reembolsos a filiados: só a soma (o detalhe fica em Reembolsos). */
+  /** Reembolsos a filiados (a lista vem em ReembolsoDoProjeto). */
   reembolsos: { quantidade: number; total: number }
   solicitacoes: number
   custeios: number
   /** Viagens do projeto (passagens e hospedagens) e o que elas custam. */
   viagens: { quantidade: number; total: number }
-  /** Diárias do projeto (com as despesas): só a soma, como os reembolsos. */
+  /** Diárias do projeto, com as despesas (a lista vem em DiariaDoProjeto). */
   diarias: { quantidade: number; total: number }
 }
 
@@ -85,6 +85,43 @@ export type ViagemDoProjeto = {
   valor: number
   pago: number
   faturado: number
+}
+
+/**
+ * Reembolso a filiado do projeto (03/12/2026: a lista na página do projeto).
+ * Uma linha por reembolso; a ordem de reembolso do projeto sem o registro do
+ * reembolso aparece como a própria ordem (filiadoId nulo). O nome do filiado
+ * só é lido para quem pode ver Reembolsos (tipo e motivo revelam atividade
+ * sindical).
+ */
+export type ReembolsoDoProjeto = {
+  id: string
+  /** null: ordem de reembolso sem o registro em Reembolsos. */
+  reembolsoId: string | null
+  data: string | null
+  tipo: string | null
+  filiadoId: string | null
+  filiado: string | null
+  valor: number
+  ordemId: string | null
+  ordemCodigo: string | null
+  /** Situação da ordem, ou null sem ordem ainda (comprometido). */
+  situacao: string | null
+}
+
+/** Diária do projeto, com as despesas e líquida das infrações (o valor da remessa). */
+export type DiariaDoProjeto = {
+  id: string
+  beneficiarioTipo: "funcionario" | "diretor"
+  funcionarioId: string | null
+  beneficiario: string | null
+  motivo: string | null
+  inicio: string | null
+  termino: string | null
+  quantidade: number
+  situacao: string
+  valor: number
+  custo: "pago" | "a_pagar" | "comprometido"
 }
 
 export type OrdemDoProjeto = {
@@ -160,12 +197,21 @@ async function gastosDosProjetos(projetoIds: string[]): Promise<{
   ordens: Map<string, OrdemDoProjeto[]>
   custeios: Map<string, CusteioDoProjeto[]>
   viagens: Map<string, ViagemDoProjeto[]>
+  reembolsos: Map<string, ReembolsoDoProjeto[]>
+  diarias: Map<string, DiariaDoProjeto[]>
 }> {
   const gastos = new Map<string, GastoProjeto>()
   const ordensPorProjeto = new Map<string, OrdemDoProjeto[]>()
   const custeiosPorProjeto = new Map<string, CusteioDoProjeto[]>()
+  const reembolsosPorProjeto = new Map<string, ReembolsoDoProjeto[]>()
   const ids = [...new Set(projetoIds.filter(Boolean))]
-  if (ids.length === 0) return { gastos, ordens: ordensPorProjeto, custeios: custeiosPorProjeto, viagens: new Map() }
+  if (ids.length === 0)
+    return { gastos, ordens: ordensPorProjeto, custeios: custeiosPorProjeto, viagens: new Map(), reembolsos: reembolsosPorProjeto, diarias: new Map() }
+  const guardarReembolso = (pid: string, r: ReembolsoDoProjeto) => {
+    const lista = reembolsosPorProjeto.get(pid) ?? []
+    lista.push(r)
+    reembolsosPorProjeto.set(pid, lista)
+  }
 
   const admin = await createAdminClient()
   const emp = await tenantAtual()
@@ -185,7 +231,7 @@ async function gastosDosProjetos(projetoIds: string[]): Promise<{
     lerEmLotesPorIds(ids, (fatia, de, ate) =>
       admin
         .from("filiacao_reembolsos")
-        .select("id, projeto_id, ordem_pagamento_id, valor")
+        .select("id, projeto_id, ordem_pagamento_id, valor, filiado_id, data, tipo")
         .eq("emp_proprietaria_id", emp)
         .in("projeto_id", fatia)
         .order("id")
@@ -270,6 +316,20 @@ async function gastosDosProjetos(projetoIds: string[]): Promise<{
     if (ehReembolso) {
       g.reembolsos.quantidade += 1
       g.reembolsos.total += valor
+      // Com o registro em Reembolsos, a linha sai dele (abaixo); sem, da ordem.
+      if (!projetoDoReembolsoPorOrdem.has(id))
+        guardarReembolso(pid, {
+          id: `o-${id}`,
+          reembolsoId: null,
+          data: texto(o.data_pagamento) ?? texto(o.vencimento),
+          tipo: null,
+          filiadoId: null,
+          filiado: null,
+          valor,
+          ordemId: id,
+          ordemCodigo: texto(o.codigo),
+          situacao: texto(o.situacao),
+        })
       continue
     }
     const lista = ordensPorProjeto.get(pid) ?? []
@@ -318,19 +378,41 @@ async function gastosDosProjetos(projetoIds: string[]): Promise<{
     custeiosPorProjeto.set(pid, lista)
   }
   for (const r of reembolsos) {
-    if (texto(r.ordem_pagamento_id)) continue
-    const g = doProjeto(String(r.projeto_id))
+    const pid = String(r.projeto_id)
+    const oid = texto(r.ordem_pagamento_id)
+    const linha = (valor: number, o?: Record<string, unknown>): ReembolsoDoProjeto => ({
+      id: String(r.id),
+      reembolsoId: String(r.id),
+      data: texto(r.data),
+      tipo: texto(r.tipo),
+      filiadoId: texto(r.filiado_id),
+      filiado: null,
+      valor,
+      ordemId: oid,
+      ordemCodigo: o ? texto(o.codigo) : null,
+      situacao: o ? texto(o.situacao) : null,
+    })
+    if (oid) {
+      // Na lista só o que entrou no gasto pela ordem (do projeto, não cancelada).
+      const o = ordens.get(oid)
+      if (!o || !contaNoGasto(o) || texto(o.processo_compra_id) || texto(o.custeio_id)) continue
+      if ((texto(o.projeto_id) ?? pid) !== pid) continue
+      guardarReembolso(pid, linha(Number(r.valor ?? valorDaOrdem(o)) || 0, o))
+      continue
+    }
+    const g = doProjeto(pid)
     const valor = Number(r.valor ?? 0) || 0
     g.comprometido += valor
     g.reembolsos.quantidade += 1
     g.reembolsos.total += valor
+    guardarReembolso(pid, linha(valor))
   }
 
   // Viagens e diárias (26/11): o projeto fica no pedido, não na ordem (a
   // fatura e a remessa juntam pedidos de projetos diferentes numa ordem só).
   // A ordem que já entrou acima por outro caminho não conta de novo.
   const jaContadas = new Set(ordens.keys())
-  const viagensPorProjeto = await viagensEDiariasDosProjetos(ids, jaContadas, doProjeto)
+  const { viagens: viagensPorProjeto, diarias: diariasPorProjeto } = await viagensEDiariasDosProjetos(ids, jaContadas, doProjeto)
 
   for (const g of gastos.values()) {
     g.pago = Math.round(g.pago * 100) / 100
@@ -342,7 +424,15 @@ async function gastosDosProjetos(projetoIds: string[]): Promise<{
     g.total = Math.round((g.pago + g.aPagar + g.comprometido) * 100) / 100
   }
   for (const lista of ordensPorProjeto.values()) lista.sort((a, b) => (b.data ?? "").localeCompare(a.data ?? ""))
-  return { gastos, ordens: ordensPorProjeto, custeios: custeiosPorProjeto, viagens: viagensPorProjeto }
+  for (const lista of reembolsosPorProjeto.values()) lista.sort((a, b) => (b.data ?? "").localeCompare(a.data ?? ""))
+  return {
+    gastos,
+    ordens: ordensPorProjeto,
+    custeios: custeiosPorProjeto,
+    viagens: viagensPorProjeto,
+    reembolsos: reembolsosPorProjeto,
+    diarias: diariasPorProjeto,
+  }
 }
 
 /** Viagem cancelada ou recusada: só conta o que já foi faturado. */
@@ -379,8 +469,9 @@ async function viagensEDiariasDosProjetos(
   ids: string[],
   jaContadas: Set<string>,
   doProjeto: (pid: string) => GastoProjeto
-): Promise<Map<string, ViagemDoProjeto[]>> {
+): Promise<{ viagens: Map<string, ViagemDoProjeto[]>; diarias: Map<string, DiariaDoProjeto[]> }> {
   const porProjeto = new Map<string, ViagemDoProjeto[]>()
+  const diariasPorProjeto = new Map<string, DiariaDoProjeto[]>()
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const [viagens, diarias] = await Promise.all([
@@ -390,9 +481,14 @@ async function viagensEDiariasDosProjetos(
       ids,
       emp
     ),
-    lerPorProjeto("pessoal_diarias_solicitacoes", "id, projeto_id, situacao, valor_total, valor_descontos, ordem_pagamento_id", ids, emp),
+    lerPorProjeto(
+      "pessoal_diarias_solicitacoes",
+      "id, projeto_id, situacao, valor_total, valor_descontos, ordem_pagamento_id, funcionario_id, beneficiario_tipo, motivo, data_inicio, data_termino, quantidade",
+      ids,
+      emp
+    ),
   ])
-  if (!viagens.length && !diarias.length) return porProjeto
+  if (!viagens.length && !diarias.length) return { viagens: porProjeto, diarias: diariasPorProjeto }
 
   type ItemBruto = { tipo?: string; valor?: unknown; fatura_id?: unknown }
   const faturaIds = [
@@ -500,7 +596,8 @@ async function viagensEDiariasDosProjetos(
   }
 
   for (const d of diarias) {
-    const g = doProjeto(String(d.projeto_id))
+    const pid = String(d.projeto_id)
+    const g = doProjeto(pid)
     // Como na remessa (valorNaRemessa): líquida das infrações abatidas, mais as despesas.
     const valor =
       Math.round(
@@ -511,9 +608,25 @@ async function viagensEDiariasDosProjetos(
     if (situacao === "sem_custo" || situacao === "ja_contado") continue
     g.diarias.quantidade += 1
     g.diarias.total += valor
+    const lista = diariasPorProjeto.get(pid) ?? []
+    lista.push({
+      id: String(d.id),
+      beneficiarioTipo: d.beneficiario_tipo === "diretor" ? "diretor" : "funcionario",
+      funcionarioId: texto(d.funcionario_id),
+      beneficiario: null,
+      motivo: texto(d.motivo),
+      inicio: texto(d.data_inicio),
+      termino: texto(d.data_termino),
+      quantidade: Number(d.quantidade ?? 1) || 1,
+      situacao: String(d.situacao ?? ""),
+      valor,
+      custo: situacao,
+    })
+    diariasPorProjeto.set(pid, lista)
   }
   for (const lista of porProjeto.values()) lista.sort((a, b) => (b.numero ?? 0) - (a.numero ?? 0))
-  return porProjeto
+  for (const lista of diariasPorProjeto.values()) lista.sort((a, b) => (b.inicio ?? "").localeCompare(a.inicio ?? ""))
+  return { viagens: porProjeto, diarias: diariasPorProjeto }
 }
 
 type SituacaoCusto = "pago" | "a_pagar" | "comprometido" | "sem_custo" | "ja_contado"
@@ -825,10 +938,16 @@ export type DetalheProjeto = {
   solicitacoes: SolicitacaoDoProjeto[]
   custeios: CusteioDoProjeto[]
   viagens: ViagemDoProjeto[]
+  reembolsos: ReembolsoDoProjeto[]
+  diarias: DiariaDoProjeto[]
   eventos: EventoDoProjeto[]
 }
 
-export async function obterProjeto(id: string): Promise<DetalheProjeto | null> {
+/**
+ * `comFiliados`: lê o nome do filiado de cada reembolso — só para quem pode
+ * ver Reembolsos (o tipo e o motivo revelam atividade sindical).
+ */
+export async function obterProjeto(id: string, opcoes: { comFiliados?: boolean } = {}): Promise<DetalheProjeto | null> {
   const admin = await createAdminClient()
   const { data: p } = await admin
     .from("projeto")
@@ -880,7 +999,26 @@ export async function obterProjeto(id: string): Promise<DetalheProjeto | null> {
     situacao: ROTULOS_SITUACAO_PROCESSO[derivarSituacao(s)],
     valor: numero(s.compra_valor),
   }))
-  const [{ gastos, ordens, custeios, viagens }, eventos] = await Promise.all([gastosDosProjetos([id]), eventosDoProjeto(id)])
+  const [{ gastos, ordens, custeios, viagens, reembolsos: reembolsosMap, diarias: diariasMap }, eventos] = await Promise.all([
+    gastosDosProjetos([id]),
+    eventosDoProjeto(id),
+  ])
+  const reembolsos = reembolsosMap.get(id) ?? []
+  const diarias = diariasMap.get(id) ?? []
+  const filiadoIds = opcoes.comFiliados ? [...new Set(reembolsos.map((r) => r.filiadoId).filter((v): v is string => !!v))] : []
+  const pessoaIds = [...new Set(diarias.map((d) => d.funcionarioId).filter((v): v is string => !!v))]
+  const [filiados, pessoas] = await Promise.all([
+    lerEmLotesPorIds<Record<string, unknown>>(filiadoIds, (fatia, de, ate) =>
+      admin.from("filiacoes").select("id, nome_completo, nome_social").in("id", fatia).order("id").range(de, ate)
+    ),
+    lerEmLotesPorIds<Record<string, unknown>>(pessoaIds, (fatia, de, ate) =>
+      admin.from("usuarios").select("id, nome_completo, nome_guerra").in("id", fatia).order("id").range(de, ate)
+    ),
+  ])
+  const nomeFiliado = new Map(filiados.map((f) => [String(f.id), texto(f.nome_social) ?? texto(f.nome_completo)]))
+  const nomePessoa = new Map(pessoas.map((u) => [String(u.id), texto(u.nome_completo) ?? texto(u.nome_guerra)]))
+  for (const r of reembolsos) r.filiado = r.filiadoId ? (nomeFiliado.get(r.filiadoId) ?? null) : null
+  for (const d of diarias) d.beneficiario = d.funcionarioId ? (nomePessoa.get(d.funcionarioId) ?? null) : null
 
   return {
     id: p.id as string,
@@ -901,6 +1039,8 @@ export async function obterProjeto(id: string): Promise<DetalheProjeto | null> {
     ordens: ordens.get(id) ?? [],
     custeios: custeios.get(id) ?? [],
     viagens: viagens.get(id) ?? [],
+    reembolsos,
+    diarias,
     eventos,
     solicitacoes,
   }
