@@ -97,8 +97,9 @@ function lerCamposRemessa(formData: FormData) {
 }
 
 /**
- * Uma remessa por mês/ano: confere antes de gravar (não há constraint no
- * banco). `exceto` é a própria remessa, na edição.
+ * Uma remessa por mês/ano: confere antes de gravar, para a mensagem sair
+ * clara. O índice único do banco (pessoal_registro_ponto_remessas_mes_unico)
+ * barra a corrida de dois envios. `exceto` é a própria remessa, na edição.
  */
 async function remessaDoMesJaExiste(mes: string, ano: string, exceto?: string): Promise<boolean> {
   const admin = await createAdminClient()
@@ -136,6 +137,9 @@ export async function criarRemessaPonto(
     })
     .select("id")
     .single()
+  if (error?.code === "23505") {
+    return { erro: `Já existe a remessa de ${dados.nome_remessa}. Abra a remessa existente na lista.` }
+  }
   if (error || !data) {
     return { erro: `Não foi possível criar a remessa: ${mensagemErro(error)}` }
   }
@@ -179,6 +183,7 @@ export async function atualizarRemessaPonto(
     .from("pessoal_registro_ponto_remessas")
     .update(dados, { count: "exact" })
     .eq("id", id)
+  if (error?.code === "23505") return { erro: `Já existe outra remessa de ${dados.nome_remessa}.` }
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (count === 0) return { erro: "Remessa não encontrada." }
   if (estavaFinalizada !== dados.finalizada) {

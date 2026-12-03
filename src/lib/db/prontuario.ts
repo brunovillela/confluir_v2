@@ -27,6 +27,9 @@ export type Apontamento = {
   created_at: string | null
   /** manual = escrita por alguém no formulário (edita e apaga); sistema/bubble = só leitura. */
   origem: "manual" | "sistema" | "bubble"
+  /** Última edição pelo painel: quem e quando (nulos se nunca editado). */
+  editadoPor?: string | null
+  editadoEm?: string | null
 }
 
 export type ProntuarioFiliado = {
@@ -65,7 +68,7 @@ export async function listarProntuario(
   let q = admin
     .from("filiacao_prontuario")
     .select(
-      "id, data, tipo, descricao, diretor_funcionario_id, homologacao_id, hospedagem_id, created_at, origem",
+      "id, data, tipo, descricao, diretor_funcionario_id, homologacao_id, hospedagem_id, created_at, origem, editado_em, editado_por",
       { count: "exact" }
     )
     .eq("filiacao_id", filiacaoId)
@@ -85,7 +88,7 @@ export async function listarProntuario(
   const autores = await nomesDeUsuarios([
     ...new Set(
       (data ?? [])
-        .map((a) => a.diretor_funcionario_id)
+        .flatMap((a) => [a.diretor_funcionario_id, a.editado_por])
         .filter((v): v is string => Boolean(v))
     ),
   ])
@@ -105,6 +108,8 @@ export async function listarProntuario(
       hospedagemId: a.hospedagem_id,
       created_at: a.created_at,
       origem: (a.origem === "manual" || a.origem === "bubble" ? a.origem : "sistema") as Apontamento["origem"],
+      editadoPor: a.editado_por ? (autores.get(a.editado_por) ?? null) : null,
+      editadoEm: a.editado_em ?? null,
     })),
   }
 }

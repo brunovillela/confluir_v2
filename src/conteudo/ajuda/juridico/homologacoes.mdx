@@ -131,11 +131,11 @@ Trabalhador, CPF, Vínculo, Empregador, Motivo, Parecer (Sim ou Não) e
 Observações. Cada exportação fica registrada na
 [Auditoria](/painel/ajuda/gestao/auditoria).
 
-<Aviso tipo="nota" titulo="Até 1.000 registros por consulta">
-  A lista e a exportação trazem as **1.000 homologações mais recentes** que
-  casam com o ano, o motivo e o vínculo escolhidos. A busca por nome procura
-  dentro delas. Para achar um registro antigo, escolha o **ano** antes de
-  buscar.
+<Aviso tipo="nota" titulo="A busca alcança todos os registros">
+  A busca, a ordenação e a paginação valem para todas as homologações, sem
+  limite de quantidade. A busca ignora acentos e maiúsculas e procura no nome
+  do trabalhador, no empregador, no motivo e no CPF (a partir de 3 dígitos). A
+  exportação traz todas as que casam com os filtros.
 </Aviso>
 
 <Aviso tipo="nota" titulo="Registros históricos sem nome">
@@ -165,8 +165,9 @@ Observações. Cada exportação fica registrada na
   trazido sem identificação. Se você souber quem é, corrija pelo lápis.
 - **"O parecer não abre."** O link do PDF vale por uma hora. Recarregue a
   página da homologação para gerar um link novo.
-- **"Não acho uma homologação de anos atrás."** Escolha o **ano** no filtro: a
-  lista traz no máximo as 1.000 mais recentes.
+- **"Não acho uma homologação de anos atrás."** Confira os filtros de ano,
+  motivo, vínculo e empregador: a busca só procura dentro deles. Busque pelo CPF
+  se o nome foi gravado de outro jeito.
 
 <VejaTambem
   links={[

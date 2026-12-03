@@ -3,6 +3,7 @@ import "server-only"
 import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { competenciaDaRemessa, saldosAnterioresPonto } from "@/lib/db/ponto-analise"
 import { regrasApuracaoPonto } from "@/lib/db/ponto-config"
+import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
 import { isentosNaCompetencia } from "@/lib/db/ponto-isencoes"
 import { duasCasas } from "@/lib/horas"
 import { lerCartaoPdf } from "@/lib/db/ponto-cartao-ia"
@@ -345,7 +346,7 @@ export async function aplicarItens(
   ])
   const { data: existentes } = await admin
     .from("pessoal_registro_ponto")
-    .select("id, funcionario_id, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70, saldo_remessa_anterior_100, marcacoes")
+    .select("id, funcionario_id, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70, saldo_remessa_anterior_100, horas_realizadas_70, horas_realizadas_100, saldo_remanescente_70, saldo_remanescente_100, marcacoes")
     .eq("remessa_id", imp.remessaId)
   const porFuncionario = new Map((existentes ?? []).map((r) => [String(r.funcionario_id), r]))
 
@@ -419,6 +420,14 @@ export async function aplicarItens(
       }
       registroId = criado.id
     }
+    await registrarMudancaHoras({
+      registroId: String(registroId),
+      funcionarioId: item.funcionarioId,
+      origem: "relatorio",
+      motivo: `Relatório de ponto importado${imp.nomeArquivo ? ` (${imp.nomeArquivo})` : ""}`,
+      antes: horasDaLinha(atual),
+      depois: horasDaLinha(campos),
+    })
     await admin
       .from("pessoal_ponto_importacao_itens")
       .update({ situacao: "aplicado", registro_id: registroId, aplicado_em: new Date().toISOString(), aplicado_por: usuarioId })

@@ -32,7 +32,7 @@ import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { listarProcessos, type FiltrosProcesso } from "@/lib/db/juridico"
 import { listarUsuariosAtivos } from "@/lib/db/veiculos"
 import { formatarData } from "@/lib/formato"
-import { lerPaginacao, paginar } from "@/lib/paginacao"
+import { lerPaginacao } from "@/lib/paginacao"
 import {
   FILTROS_ANDAMENTO,
   FILTROS_NATUREZA,
@@ -87,9 +87,10 @@ export default async function ProcessosPage({
     filiadoId: p.filiado ?? "",
   }
 
-  const [{ linhas: todos, disponivel }, responsaveis, fornecedores] =
+  const [{ linhas, total, totalPaginas, pagina: paginaAtual, disponivel }, responsaveis, fornecedores] =
     await Promise.all([
-      listarProcessos({ filtros, ordem, dir: direcao, limite: 1000 }),
+      // Busca, ordenação e paginação no banco: a lista não para em 1.000.
+      listarProcessos({ filtros, ordem, dir: direcao, pagina: { pagina, porPagina } }),
       listarUsuariosAtivos(),
       listarFornecedores(),
     ])
@@ -101,7 +102,6 @@ export default async function ProcessosPage({
     bloqueado: f.bloqueado,
   }))
 
-  const { linhas, total, totalPaginas } = paginar(todos, { pagina, porPagina })
   const fotos = await fotosDosUsuarios(linhas.map((pr) => pr.responsavel_id))
 
   const temFiltro =
@@ -342,7 +342,7 @@ export default async function ProcessosPage({
 
               <Paginacao
                 total={total}
-                pagina={pagina}
+                pagina={paginaAtual}
                 totalPaginas={totalPaginas}
                 porPagina={porPagina}
                 padrao={PADRAO_POR_PAGINA}

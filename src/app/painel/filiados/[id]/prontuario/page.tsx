@@ -153,6 +153,11 @@ export default async function ProntuarioPage({
                           por {a.autor}
                         </span>
                       )}
+                      {a.editadoEm && (
+                        <span className="text-muted-foreground text-xs italic">
+                          editado{a.editadoPor ? ` por ${a.editadoPor}` : ""} em {formatarData(a.editadoEm)}
+                        </span>
+                      )}
                     </span>
                     {podeEditar && a.origem !== "manual" && (
                       <span

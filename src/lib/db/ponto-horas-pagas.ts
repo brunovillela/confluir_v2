@@ -5,6 +5,7 @@ import { getDocumentProxy } from "unpdf"
 import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { competenciaDaRemessa } from "@/lib/db/ponto-analise"
 import { recalcularPosteriores } from "@/lib/db/ponto-cascata"
+import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
 import { competenciaDoNome } from "@/lib/contracheque-leitura"
 import { duasCasas } from "@/lib/horas"
 import { gerarJsonIA, gerarJsonIADePdf, type EsquemaJsonIA } from "@/lib/ia"
@@ -557,7 +558,7 @@ export async function aplicarHorasPagas(
   const paradas = new Set<string>()
   const { data: regs } = await admin
     .from("pessoal_registro_ponto")
-    .select("id, saldo_remessa_anterior_70, horas_realizadas_70, saldo_remessa_anterior_100, horas_realizadas_100")
+    .select("id, funcionario_id, saldo_remessa_anterior_70, horas_realizadas_70, saldo_remessa_anterior_100, horas_realizadas_100, horas_pagas_70, horas_pagas_100, saldo_remanescente_70, saldo_remanescente_100")
     .in("id", alvo.map((l) => l.registroId))
   const porId = new Map((regs ?? []).map((r) => [String(r.id), r]))
   const conta = (ant: unknown, real: unknown, pag: number | null) => {
@@ -567,21 +568,32 @@ export async function aplicarHorasPagas(
   for (const l of alvo) {
     const r = porId.get(l.registroId)
     if (!r) continue
+    const horas = {
+      horas_pagas_70: l.novo.horas1,
+      horas_pagas_100: l.novo.horas2,
+      saldo_remanescente_70: conta(r.saldo_remessa_anterior_70, r.horas_realizadas_70, l.novo.horas1),
+      saldo_remanescente_100: conta(r.saldo_remessa_anterior_100, r.horas_realizadas_100, l.novo.horas2),
+    }
     const { error } = await admin
       .from("pessoal_registro_ponto")
       .update({
-        horas_pagas_70: l.novo.horas1,
-        horas_pagas_100: l.novo.horas2,
+        ...horas,
         valor_pago_70: l.novo.valor1,
         valor_pago_100: l.novo.valor2,
-        saldo_remanescente_70: conta(r.saldo_remessa_anterior_70, r.horas_realizadas_70, l.novo.horas1),
-        saldo_remanescente_100: conta(r.saldo_remessa_anterior_100, r.horas_realizadas_100, l.novo.horas2),
         pagas_contracheque_id: l.contrachequeId,
         pagas_lidas_em: agora,
       })
       .eq("id", l.registroId)
       .eq("remessa_id", remessaPontoId)
     if (error) return { erro: `Falha ao gravar ${l.nome}: ${mensagemErro(error)}` }
+    await registrarMudancaHoras({
+      registroId: l.registroId,
+      funcionarioId: r.funcionario_id ? String(r.funcionario_id) : null,
+      origem: "contracheque",
+      motivo: `Horas pagas lidas do contracheque (${previa.cc.nome ?? "remessa de contracheques"})`,
+      antes: horasDaLinha(r),
+      depois: horasDaLinha(horas),
+    })
     if (recalcular && l.funcionarioId) {
       const c = await recalcularPosteriores(remessaPontoId, l.funcionarioId)
       c.recalculadas.forEach((x) => recalculadas.add(x))

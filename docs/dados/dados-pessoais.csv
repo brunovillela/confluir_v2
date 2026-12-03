@@ -587,6 +587,7 @@ modulo,tabela,coluna,categoria,titulares,descricao
 "filiacao","filiacao_prontuario","tipo","sensivel_sindical","filiados","Categoria do evento (Atendimento, Assembleia, Filiação, Atualização cadastral...)."
 "filiacao","filiacao_prontuario","atendimento_raw","sensivel_saude","filiados","Id do atendimento no Bubble."
 "filiacao","filiacao_prontuario","origem","nenhum","filiados","manual (escrita por alguém no formulário: edita e apaga na tela), sistema (escrita pelo sistema) ou bubble (veio do sistema antigo). Notas de sistema e do Bubble não se editam nem se apagam na tela."
+"filiacao","filiacao_prontuario","editado_por","identificacao","filiados","Quem fez a última edição do apontamento."
 "filiacao","filiacao_recebe","","sensivel_sindical;financeiro;identificacao;trabalhista","filiados","Cada linha é a contribuição de um trabalhador numa remessa (relação de descontos de uma fonte pagadora, Pix ou boleto), importada em Receitas. Base de inadimplência, carência e indicadores; maior tabela do sistema, migrada do Bubble."
 "filiacao","filiacao_recebe","cpf","identificacao","filiados",""
 "filiacao","filiacao_recebe","valor","financeiro","filiados","Valor da contribuição sindical descontada."

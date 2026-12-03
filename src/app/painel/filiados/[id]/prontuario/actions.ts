@@ -100,7 +100,7 @@ export async function atualizarApontamento(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
 
   const filiacaoId = String(formData.get("filiado_id") ?? "")
   const apontamentoId = String(formData.get("apontamento_id") ?? "")
@@ -114,6 +114,7 @@ export async function atualizarApontamento(
   if (bloqueio) return { erro: bloqueio }
 
   const admin = await createAdminClient()
+  const agora = new Date().toISOString()
   const { error, count } = await admin
     .from("filiacao_prontuario")
     .update(
@@ -121,7 +122,10 @@ export async function atualizarApontamento(
         ...(campos.data ? { data: campos.data } : {}),
         tipo: campos.tipo,
         descricao: campos.descricao,
-        modified_at: new Date().toISOString(),
+        modified_at: agora,
+        // A linha do tempo mostra "editado por X em DD/MM".
+        editado_em: agora,
+        editado_por: sessao.usuario.id,
       },
       { count: "exact" }
     )

@@ -8,11 +8,20 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Filiados
 
+- Prontuário: o apontamento editado mostra quem editou e quando, ao lado do autor.
 - Reembolsos: reembolso ligado a um projeto gera a ordem no centro de custo do projeto, como nas compras; sem projeto, segue o centro da Configuração. Trocar o projeto de um reembolso troca também o centro da ordem.
 
 ### Financeiro
 
 - Gerencial → Orçar outro centro: só os centros de custo usáveis aparecem para receber orçamento novo; a linha já orçada continua ajustável.
+
+### Pessoal
+
+- Ponto: o Histórico das horas também registra as horas pagas lidas do contracheque e a aplicação do relatório importado. A segunda remessa do mesmo mês é recusada mesmo com dois cliques ao mesmo tempo.
+
+### Jurídico
+
+- Homologações e Processos: a busca, a ordem e as páginas valem para todos os registros (antes paravam nos 1.000 mais recentes), e a busca ignora acentos. A exportação traz tudo o que casa com os filtros.
 
 ### Ferramentas
 
@@ -22,6 +31,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Institucional
 
+- Diretoria: a conta com o mesmo CPF é ligada ao integrante sozinha, venha de onde vier (ficha pública, portal, importação ou CPF preenchido depois).
 - Custeio institucional: o Novo custeio, a edição do custeio e as finalidades mostram só os centros de custo usáveis. O centro já gravado que deixou de ser usável continua na lista, marcado "(não usável)".
 
 ## 02/12/2026 — Correções em vários módulos

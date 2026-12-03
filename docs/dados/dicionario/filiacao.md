@@ -679,6 +679,8 @@ Prontuário do filiado: registro cronológico dos eventos da pessoa no sindicato
 | `modified_at` | timestamp with time zone | sim |  |  |  |  |
 | `atendimento_id` | uuid | sim |  | → saude_atendimentos (**cascade**) |  | Atendimento de saúde que originou o apontamento. Garante um apontamento por atendimento e remove o rastro se o atendimento for excluído. O apontamento NUNCA contém conteúdo clínico. |
 | `origem` | text | não | `'sistema'::text` |  | nenhum | manual (escrita por alguém no formulário: edita e apaga na tela), sistema (escrita pelo sistema) ou bubble (veio do sistema antigo). Notas de sistema e do Bubble não se editam nem se apagam na tela. |
+| `editado_em` | timestamp with time zone | sim |  |  |  | Última edição do apontamento pelo painel (nulo se nunca editado). |
+| `editado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem fez a última edição do apontamento. |
 
 Únicas: `UNIQUE (bubble_id)`
 

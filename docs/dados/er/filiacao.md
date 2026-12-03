@@ -135,6 +135,7 @@ erDiagram
     uuid homologacao_id FK
     uuid hospedagem_id FK
     uuid atendimento_id FK
+    uuid editado_por FK
   }
   filiacao_recebe {
     uuid id PK
@@ -418,6 +419,7 @@ erDiagram
   filiacao_prontuario }o--o| juridico_homologacoes : "homologacao_id"
   filiacao_prontuario }o--o| saude_atendimentos : "atendimento_id"
   filiacao_prontuario }o--o| usuarios : "diretor_funcionario_id"
+  filiacao_prontuario }o--o| usuarios : "editado_por"
   filiacao_recebe }o--o| empresa : "fonte_pg_id"
   filiacao_recebe }o--o| filiacao_recebe_remessa : "remessa_id"
   filiacao_recebe }o--o| filiacoes : "filiado_id"

@@ -433,9 +433,11 @@ export async function atualizarMandato(
 
 /**
  * O vínculo integrante → usuário é resolvido pelo CPF ao salvar o integrante.
- * Conta criada depois ficava solta até alguém salvar o integrante de novo:
- * quem cadastra a pessoa ou concede o acesso chama isto. Só preenche
- * integrante ainda sem conta; best-effort.
+ * Conta criada ou CPF preenchido depois: o gatilho do banco
+ * diretoria_ligar_integrantes_pelo_cpf (em usuarios, 03/12/2026) liga em
+ * qualquer caminho. Nova pessoa e Conceder acesso ainda chamam isto, porque o
+ * acesso concedido muda qual conta é a preferida. Só preenche integrante
+ * ainda sem conta; best-effort.
  */
 export async function ligarIntegrantesAoUsuario(usuarioId: string): Promise<void> {
   try {

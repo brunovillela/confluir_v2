@@ -26,7 +26,7 @@ export const CAMPOS_HORAS = [
 
 export type CampoHoras = (typeof CAMPOS_HORAS)[number]
 export type HorasRegistro = Partial<Record<CampoHoras, number | null>>
-export type OrigemHoras = "recalculo" | "cascata" | "edicao" | "afd" | "justificativa"
+export type OrigemHoras = "recalculo" | "cascata" | "edicao" | "afd" | "justificativa" | "contracheque" | "relatorio"
 
 export const ROTULO_ORIGEM_HORAS: Record<OrigemHoras, string> = {
   recalculo: "Recálculo pelas marcações",
@@ -34,6 +34,8 @@ export const ROTULO_ORIGEM_HORAS: Record<OrigemHoras, string> = {
   edicao: "Horas digitadas",
   afd: "Aplicação do AFD do relógio",
   justificativa: "Justificativa aprovada (dia corrigido)",
+  contracheque: "Horas pagas lidas do contracheque",
+  relatorio: "Relatório de ponto importado",
 }
 
 const num = (v: unknown): number | null => (v === null || v === undefined || v === "" ? null : Math.round(Number(v) * 100) / 100)

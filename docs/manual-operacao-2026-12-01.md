@@ -182,7 +182,7 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 
 **Filiados e portal**
 - **Corrigido em 02/12** — Caixa "Avisar o filiado" no Avançar etapa, marcada por padrão, só nos avanços que avisam.
-- C/B — Apontamento editado mostra "editado por X em DD/MM" (recomendado; precisa de coluna).
+- **Corrigido em 03/12** — Apontamento editado mostra "editado por X em DD/MM" (colunas editado_em e editado_por).
 - **Corrigido em 02/12** — Desfazer a baixa de cobrança Pix, com motivo. A ligada ao extrato se desfaz na Conciliação.
 - C — Mudar o e-mail de entrada pelo Meu perfil. Recomendado manter separado do e-mail de avisos.
 - **Corrigido em 02/12** — Ajuda do portal sem login, só "Como entrar" (`/portal/como-entrar`).
@@ -193,14 +193,14 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - **Corrigido em 02/12** — Lista geral de faturas de cartão, com filtro por cartão e situação.
 - **Corrigido em 02/12** — "Finalizar ajuda" e "Reabrir", reaproveitando a finalização do contrato.
 - **Corrigido em 02/12** — Reembolso jurídico com a ordem cancelada: aparece como "Ordem cancelada", sai do total aprovado e pode ser aprovado de novo, com ordem nova. A ordem antiga não reabre.
-- B — Listas do Jurídico com mais de 1.000 registros: busca e paginação no banco (view ou RPC).
+- **Corrigido em 03/12** — Listas do Jurídico: busca (sem acento), ordenação, paginação e exportação no banco, por RPC. As contagens do painel também.
 - **Corrigido em 02/12** — Viagens, "Nenhum e-mail saiu": a mensagem cita o cadastro, o aviso não ligado e a falha no envio.
 
 **Pessoal, institucional e comunicação**
 - **Corrigido em 02/12** — Registro de ponto novo nasce desmarcado em "Liberado para o funcionário".
-- B — Índice único de remessa de ponto por mês e ano. A tela já confere antes de gravar.
-- B/C — Histórico das horas com origem "contracheque" e "relatório".
-- B — Trigger que liga o integrante da diretoria à conta pelo CPF em qualquer caminho de criação. Hoje cobre Nova pessoa e Conceder acesso.
+- **Corrigido em 03/12** — Índice único de remessa de ponto por mês e ano; a tela traduz a recusa.
+- **Corrigido em 03/12** — Histórico das horas com origem "contracheque" e "relatório".
+- **Corrigido em 03/12** — Gatilho em usuarios liga o integrante da diretoria sem conta à conta pelo CPF, em qualquer caminho de criação ou quando o CPF é preenchido depois.
 - **Corrigido em 02/12** — Mala direta cancelada: "Duplicar como rascunho".
 - C — Desligar o login ao unificar dois cadastros com conta.
 
@@ -208,7 +208,7 @@ Cerca de 48 defeitos foram corrigidos no código, com o manual ajustado. Os deta
 - **Corrigido em 02/12** — Avaliação da infração vem sem marcação e exige escolha.
 - **Corrigido em 02/12** — Reserva de veículo lista a frota toda e recusa só o choque de período.
 - **Corrigido em 02/12** — Desautorizar condutor cancela as reservas em aberto dele, com aviso.
-- C/B — "Departamentos" do projeto: coluna nova e seletor (recomendado se o campo for usado), ou esconder.
+- C/B — "Departamentos" do projeto: coluna nova e seletor (recomendado se o campo for usado), ou esconder. Em andamento em 03/12 noutra frente (projeto.departamento_id).
 - **Corrigido em 02/12** — Pedido público de espaço precisa caber numa faixa de cessão, no mesmo dia; a equipe registra qualquer horário.
 - **Corrigido em 02/12** — "Remarcar" a visita técnica, com e-mail ao solicitante.
 - C — Faturar a demanda garantida pelas alocações. Decisão do Bruno; hoje a ordem é lançada à mão.

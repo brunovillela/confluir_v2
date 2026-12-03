@@ -26,11 +26,11 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
-import { listarHomologacoes, type FiltrosHomologacao } from "@/lib/db/juridico"
+import { anosDasHomologacoes, listarHomologacoes, type FiltrosHomologacao } from "@/lib/db/juridico"
 import { listarFontesPagadoras } from "@/lib/db/fontes"
 import { formatarCnpjCpf, formatarData } from "@/lib/formato"
 import { formatarCpf } from "@/lib/cpf"
-import { lerPaginacao, paginar } from "@/lib/paginacao"
+import { lerPaginacao } from "@/lib/paginacao"
 import {
   FILTROS_FILIACAO,
   filtroFiliacaoValido,
@@ -79,17 +79,12 @@ export default async function HomologacoesPage({
     fonteId: p.fonte ?? "",
   }
 
-  const [{ linhas: linhasTodas, disponivel }, fontes] = await Promise.all([
-    listarHomologacoes({ filtros, ordem, dir: direcao, limite: 1000 }),
+  // Busca, ordenação e paginação no banco: a lista não para em 1.000.
+  const [{ linhas, total, totalPaginas, pagina: paginaAtual, disponivel }, fontes, anos] = await Promise.all([
+    listarHomologacoes({ filtros, ordem, dir: direcao, pagina: { pagina, porPagina } }),
     listarFontesPagadoras(),
+    anosDasHomologacoes(),
   ])
-
-  const { linhas, total, totalPaginas } = paginar(linhasTodas, {
-    pagina,
-    porPagina,
-  })
-
-  const anos = anosDisponiveis(linhasTodas.map((l) => l.data))
   const fonteSelecionada = fontes.find((f) => f.id === filtros.fonteId)
 
   const temFiltro =
@@ -332,7 +327,7 @@ export default async function HomologacoesPage({
 
               <Paginacao
                 total={total}
-                pagina={pagina}
+                pagina={paginaAtual}
                 totalPaginas={totalPaginas}
                 porPagina={porPagina}
                 padrao={PADRAO_POR_PAGINA}
@@ -343,16 +338,6 @@ export default async function HomologacoesPage({
       </Card>
     </>
   )
-}
-
-/** Anos presentes nos dados, mais recentes primeiro. */
-function anosDisponiveis(datas: (string | null)[]): string[] {
-  const anos = new Set<string>()
-  for (const d of datas) {
-    const m = /^(\d{4})-/.exec(d ?? "")
-    if (m) anos.add(m[1])
-  }
-  return [...anos].sort((a, b) => b.localeCompare(a))
 }
 
 function nomeFonte(f: {

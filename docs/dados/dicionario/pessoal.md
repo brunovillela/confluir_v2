@@ -1625,14 +1625,14 @@ Cada mudança nas horas de um registro de ponto (horas extras realizadas e pagas
 | `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
 | `registro_id` | uuid | não |  | → pessoal_registro_ponto (**cascade**) |  | Registro de ponto (pessoal_registro_ponto) cujas horas mudaram. |
 | `funcionario_id` | uuid | sim |  | → usuarios (set null) | identificação | Dono do registro. |
-| `origem` | text | não |  |  |  | recalculo (pelas marcações, a pedido), cascata (saldo refeito por mudança numa remessa anterior), edicao (horas digitadas), afd (aplicar o AFD) ou justificativa (aprovação que corrigiu o dia). |
+| `origem` | text | não |  |  |  | recalculo (pelas marcações, a pedido), cascata (saldo refeito por mudança numa remessa anterior), edicao (horas digitadas), afd (aplicar o AFD), justificativa (aprovação que corrigiu o dia), contracheque (horas pagas lidas do contracheque) ou relatorio (relatório de ponto importado). |
 | `motivo` | text | sim |  |  | trabalhista | O que levou à mudança (ex.: a remessa de origem da cascata). |
 | `antes` | jsonb | não | `'{}'::jsonb` |  | trabalhista | Horas antes: { horas_realizadas_70, horas_realizadas_100, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70/100, saldo_remanescente_70/100 }. |
 | `depois` | jsonb | não | `'{}'::jsonb` |  | trabalhista | Horas depois, nos mesmos campos. |
 | `feito_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem fez a mudança (nulo quando automática, sem sessão). |
 | `feito_em` | timestamp with time zone | não | `now()` |  |  | Quando. |
 
-Checks: `pessoal_ponto_horas_historico_origem_check` `CHECK ((origem = ANY (ARRAY['recalculo'::text, 'cascata'::text, 'edicao'::text, 'afd'::text, 'justificativa'::text])))`
+Checks: `pessoal_ponto_horas_historico_origem_check` `CHECK ((origem = ANY (ARRAY['recalculo'::text, 'cascata'::text, 'edicao'::text, 'afd'::text, 'justificativa'::text, 'contracheque'::text, 'relatorio'::text])))`
 
 Índices: `pessoal_ponto_horas_historico_pkey`, `pessoal_ponto_horas_historico_registro_idx`
 
@@ -1974,7 +1974,7 @@ Remessa mensal de espelhos de ponto (mês de referência, finalizada). Migrada d
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `pessoal_registro_ponto_remessas_bubble_id_key`, `pessoal_registro_ponto_remessas_liberar_idx`, `pessoal_registro_ponto_remessas_pkey`
+Índices: `pessoal_registro_ponto_remessas_bubble_id_key`, `pessoal_registro_ponto_remessas_liberar_idx`, `pessoal_registro_ponto_remessas_mes_unico`, `pessoal_registro_ponto_remessas_pkey`
 
 ## pessoal_roteiros
 

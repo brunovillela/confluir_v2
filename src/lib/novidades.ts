@@ -67,6 +67,10 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-03",
     titulo: "Projetos: reembolsos e diárias na página do projeto",
     itens: [
+      { modulo: "Filiados", texto: "Prontuário: o apontamento editado mostra quem editou e quando, ao lado do autor." },
+      { modulo: "Jurídico", texto: "Homologações e Processos: a busca, a ordem e as páginas valem para todos os registros (antes paravam nos 1.000 mais recentes), e a busca ignora acentos. A exportação traz tudo o que casa com os filtros." },
+      { modulo: "Pessoal", texto: "Ponto: o Histórico das horas também registra as horas pagas lidas do contracheque e a aplicação do relatório importado. A segunda remessa do mesmo mês é recusada mesmo com dois cliques ao mesmo tempo." },
+      { modulo: "Institucional", texto: "Diretoria: a conta com o mesmo CPF é ligada ao integrante sozinha, venha de onde vier (ficha pública, portal, importação ou CPF preenchido depois)." },
       {
         modulo: "Institucional",
         texto:

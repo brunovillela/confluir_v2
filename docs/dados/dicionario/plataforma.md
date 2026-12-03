@@ -1173,7 +1173,7 @@ Pessoas do sistema: funcionários, diretores, filiados com login, condutores e c
 
 - **LGPD:** identificação, **sensível: sindical**, trabalhista, **credencial (nunca exportar)** · titulares: usuários do sistema, funcionários, diretores, filiados, condutores
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`, `trg_usuarios_updated_at` → `set_updated_at`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `diretoria_ligar_integrantes_pelo_cpf` → `diretoria_ligar_integrantes_pelo_cpf`, `set_emp_from_jwt` → `set_emp_from_jwt`, `trg_usuarios_updated_at` → `set_updated_at`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|

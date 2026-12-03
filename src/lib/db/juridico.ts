@@ -155,100 +155,130 @@ async function enriquecer(linhas: LinhaBanco[]): Promise<Homologacao[]> {
   })
 }
 
-// ── Ordenação (em memória: a busca resolve nomes fora do banco) ──────────────
+// ── Listagem (no banco: RPC juridico_homologacoes_pagina) ────────────────────
 
-function ordenar(
-  linhas: Homologacao[],
-  ordem: Ordem,
-  dir: Direcao
-): Homologacao[] {
-  const sinal = dir === "asc" ? 1 : -1
-  const texto = (v: string | null) => (v ?? "").toLocaleLowerCase("pt-BR")
-  return [...linhas].sort((a, b) => {
-    let cmp = 0
-    switch (ordem) {
-      case "trabalhador":
-        cmp = texto(a.trabalhador).localeCompare(texto(b.trabalhador), "pt-BR")
-        break
-      case "empregador":
-        cmp = texto(a.empregador).localeCompare(texto(b.empregador), "pt-BR")
-        break
-      case "motivo":
-        cmp = texto(a.motivo).localeCompare(texto(b.motivo), "pt-BR")
-        break
-      default:
-        cmp = (a.data ?? "").localeCompare(b.data ?? "")
-    }
-    // Desempate estável por data desc, depois id.
-    if (cmp === 0) cmp = (a.data ?? "").localeCompare(b.data ?? "") || a.id.localeCompare(b.id)
-    return cmp * sinal
-  })
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Texto da busca para o LIKE do banco: %, _ e \ valem como letra. */
+function termoBusca(busca: string | undefined): string | null {
+  const t = busca?.trim()
+  return t ? t.replace(/[\\%_]/g, (c) => `\\${c}`) : null
 }
 
-// ── Listagem ────────────────────────────────────────────────────────────────
+/** Página pedida → limite e deslocamento da RPC. */
+export type PaginaJuridico = { pagina: number; porPagina: number }
+
+export type ResultadoPagina<T> = {
+  linhas: T[]
+  total: number
+  pagina: number
+  totalPaginas: number
+  disponivel: boolean
+}
+
+/** Lê as linhas completas dos ids, na ordem dos ids (em fatias de 200). */
+async function linhasPorIds<T extends { id: string }>(tabela: string, colunas: string, ids: string[]): Promise<T[]> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const porId = new Map<string, T>()
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await admin
+      .from(tabela)
+      .select(colunas)
+      .in("id", ids.slice(i, i + 200))
+      .eq("emp_proprietaria_id", emp)
+    if (error) throw new Error(`Falha ao ler o Jurídico: ${mensagemErro(error)}`)
+    for (const l of (data ?? []) as unknown as T[]) porId.set(l.id, l)
+  }
+  return ids.map((id) => porId.get(id)).filter((l): l is T => Boolean(l))
+}
 
 /**
- * Traz as homologações que casam com os filtros de banco (ano, motivo,
- * filiação, empregador), enriquece com nomes e aplica busca textual +
- * ordenação em memória. O teto de `limite` protege o PostgREST (1.000).
+ * Uma página das homologações: o banco filtra, busca (nome do trabalhador,
+ * empregador, motivo, CPF; sem acento), ordena e conta. Antes a lista trazia
+ * até 1.000 linhas e buscava em memória: passando disso, a busca não achava
+ * as mais antigas.
  */
-async function consultar(
+async function paginaHomologacoes(
   filtros: FiltrosHomologacao,
-  limite: number
-): Promise<{ linhas: Homologacao[]; disponivel: boolean }> {
+  ordem: Ordem,
+  dir: Direcao,
+  limite: number,
+  deslocamento: number
+): Promise<{ linhas: Homologacao[]; total: number; disponivel: boolean }> {
   const admin = await createAdminClient()
-  let q = admin
-    .from("juridico_homologacoes")
-    .select(COLUNAS)
-    .eq("emp_proprietaria_id", await tenantAtual())
-
-  if (filtros.ano && /^\d{4}$/.test(filtros.ano)) {
-    q = q.gte("data", `${filtros.ano}-01-01`).lte("data", `${filtros.ano}-12-31`)
-  }
-  if (filtros.motivo) q = q.eq("motivo", filtros.motivo)
-  if (filtros.fonteId) q = q.eq("fonte_pg_id", filtros.fonteId)
-  if (filtros.filiacao === "filiados") q = q.not("filiado_id", "is", null)
-  if (filtros.filiacao === "nao_filiados") q = q.is("filiado_id", null)
-
-  const { data, error } = await q
-    .order("data", { ascending: false, nullsFirst: false })
-    .limit(limite)
+  const { data, error } = await admin.rpc("juridico_homologacoes_pagina", {
+    p_emp: await tenantAtual(),
+    p_busca: termoBusca(filtros.busca),
+    p_ano: filtros.ano && /^\d{4}$/.test(filtros.ano) ? Number(filtros.ano) : null,
+    p_motivo: filtros.motivo || null,
+    p_fonte: filtros.fonteId && UUID.test(filtros.fonteId) ? filtros.fonteId : null,
+    p_filiacao: filtros.filiacao ?? "todos",
+    p_ordem: ordem,
+    p_dir: dir,
+    p_limite: limite,
+    p_deslocamento: deslocamento,
+  })
   if (error) {
-    if (esquemaAusente(error)) return { linhas: [], disponivel: false }
+    if (esquemaAusente(error)) return { linhas: [], total: 0, disponivel: false }
     throw new Error(`Falha ao listar homologações: ${mensagemErro(error)}`)
   }
+  const ids = (data ?? []) as { id: string; total: number }[]
+  if (ids.length === 0) return { linhas: [], total: 0, disponivel: true }
+  const brutas = await linhasPorIds<LinhaBanco>("juridico_homologacoes", COLUNAS, ids.map((i) => i.id))
+  return { linhas: await enriquecer(brutas), total: Number(ids[0].total), disponivel: true }
+}
 
-  let linhas = await enriquecer((data ?? []) as unknown as LinhaBanco[])
-
-  const termo = filtros.busca?.trim().toLocaleLowerCase("pt-BR")
-  if (termo) {
-    const digitos = termo.replace(/\D/g, "")
-    linhas = linhas.filter((l) => {
-      const alvo = [l.trabalhador, l.empregador, l.motivo]
-        .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase("pt-BR")
-      const cpf = (l.cpf ?? "").replace(/\D/g, "")
-      return alvo.includes(termo) || (digitos.length >= 3 && cpf.includes(digitos))
-    })
+/** Página pedida; fora do fim, volta para a última. */
+async function paginar<T>(
+  ler: (limite: number, deslocamento: number) => Promise<{ linhas: T[]; total: number; disponivel: boolean }>,
+  { pagina, porPagina }: PaginaJuridico
+): Promise<ResultadoPagina<T>> {
+  let r = await ler(porPagina, (pagina - 1) * porPagina)
+  let atual = pagina
+  if (r.linhas.length === 0 && pagina > 1) {
+    // Página além do fim (filtro mudou): conta de novo e vai para a última.
+    const primeira = await ler(1, 0)
+    if (primeira.total > 0) {
+      atual = Math.ceil(primeira.total / porPagina)
+      r = await ler(porPagina, (atual - 1) * porPagina)
+    } else {
+      r = primeira
+      atual = 1
+    }
   }
-  return { linhas, disponivel: true }
+  return {
+    linhas: r.linhas,
+    total: r.total,
+    pagina: atual,
+    totalPaginas: Math.max(1, Math.ceil(r.total / porPagina)),
+    disponivel: r.disponivel,
+  }
+}
+
+/** Todas as linhas, em lotes de 200 (exportação). */
+async function todas<T>(
+  ler: (limite: number, deslocamento: number) => Promise<{ linhas: T[]; total: number }>
+): Promise<T[]> {
+  const LOTE = 200
+  const linhas: T[] = []
+  for (let de = 0; ; de += LOTE) {
+    const r = await ler(LOTE, de)
+    linhas.push(...r.linhas)
+    if (r.linhas.length < LOTE || linhas.length >= r.total) break
+  }
+  return linhas
 }
 
 export async function listarHomologacoes(opts: {
   filtros?: FiltrosHomologacao
   ordem?: string
   dir?: string
-  limite?: number
-}): Promise<{ linhas: Homologacao[]; disponivel: boolean }> {
-  const { linhas, disponivel } = await consultar(
-    opts.filtros ?? {},
-    opts.limite ?? 500
-  )
-  return {
-    linhas: ordenar(linhas, lerOrdem(opts.ordem), lerDirecao(opts.dir)),
-    disponivel,
-  }
+  pagina: PaginaJuridico
+}): Promise<ResultadoPagina<Homologacao>> {
+  const ordem = lerOrdem(opts.ordem)
+  const dir = lerDirecao(opts.dir)
+  return paginar((limite, de) => paginaHomologacoes(opts.filtros ?? {}, ordem, dir, limite, de), opts.pagina)
 }
 
 export async function listarHomologacoesParaExportar(
@@ -256,8 +286,29 @@ export async function listarHomologacoesParaExportar(
   ordem: Ordem,
   dir: Direcao
 ): Promise<Homologacao[]> {
-  const { linhas } = await consultar(filtros, 1000)
-  return ordenar(linhas, ordem, dir)
+  return todas((limite, de) => paginaHomologacoes(filtros, ordem, dir, limite, de))
+}
+
+/**
+ * Contagens do Jurídico somadas no banco (RPC juridico_contagens): motivos e
+ * anos das homologações, tipos dos processos. Sem o teto de 1.000 linhas.
+ */
+async function contagensJuridico(): Promise<{ grupo: string; chave: string; total: number }[]> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin.rpc("juridico_contagens", { p_emp: await tenantAtual() })
+  if (error) {
+    if (!esquemaAusente(error)) console.error("[juridico] contagens:", error)
+    return []
+  }
+  return ((data ?? []) as { grupo: string; chave: string; total: number }[]).map((c) => ({ ...c, total: Number(c.total) }))
+}
+
+/** Anos que têm homologação, do mais recente ao mais antigo (filtro da lista). */
+export async function anosDasHomologacoes(): Promise<string[]> {
+  return (await contagensJuridico())
+    .filter((c) => c.grupo === "ano")
+    .map((c) => c.chave)
+    .sort((a, b) => b.localeCompare(a))
 }
 
 // ── Detalhe ─────────────────────────────────────────────────────────────────
@@ -299,29 +350,20 @@ export async function indicadoresHomologacoes(): Promise<IndicadoresHomologacoes
       .select("*", { count: "exact", head: true })
       .eq("emp_proprietaria_id", emp)
 
-  const [tudo, doAno, semFiliado, comMotivo] = await Promise.all([
+  const [tudo, doAno, semFiliado, contagens] = await Promise.all([
     base(),
     base().gte("data", `${ano}-01-01`).lte("data", `${ano}-12-31`),
     base().is("filiado_id", null),
-    admin
-      .from("juridico_homologacoes")
-      .select("motivo")
-      .eq("emp_proprietaria_id", await tenantAtual())
-      .not("motivo", "is", null)
-      .limit(1000),
+    contagensJuridico(),
   ])
 
   if (tudo.error && esquemaAusente(tudo.error)) {
     return { total: 0, noAno: 0, ano, naoFiliados: 0, porMotivo: [] }
   }
 
-  const contagem = new Map<string, number>()
-  for (const r of (comMotivo.data ?? []) as { motivo: string | null }[]) {
-    if (!r.motivo) continue
-    contagem.set(r.motivo, (contagem.get(r.motivo) ?? 0) + 1)
-  }
-  const porMotivo = [...contagem.entries()]
-    .map(([motivo, total]) => ({ motivo, total }))
+  const porMotivo = contagens
+    .filter((c) => c.grupo === "motivo")
+    .map((c) => ({ motivo: c.chave, total: c.total }))
     .sort((a, b) => b.total - a.total)
 
   return {
@@ -561,123 +603,49 @@ async function enriquecerProcessos(
   }))
 }
 
-function ordenarProcessos(
-  linhas: Processo[],
-  ordem: OrdemProcesso,
-  dir: Direcao
-): Processo[] {
-  const sinal = dir === "asc" ? 1 : -1
-  const texto = (v: string | null) => (v ?? "").toLocaleLowerCase("pt-BR")
-  return [...linhas].sort((a, b) => {
-    let cmp = 0
-    switch (ordem) {
-      case "numero":
-        cmp = texto(a.numero_processo).localeCompare(texto(b.numero_processo), "pt-BR", { numeric: true })
-        break
-      case "status":
-        cmp = texto(a.status_processo).localeCompare(texto(b.status_processo), "pt-BR")
-        break
-      case "tipo":
-        cmp = texto(a.tipo).localeCompare(texto(b.tipo), "pt-BR")
-        break
-      default:
-        cmp = (a.dataReferencia ?? "").localeCompare(b.dataReferencia ?? "")
-    }
-    if (cmp === 0) {
-      cmp =
-        (a.dataReferencia ?? "").localeCompare(b.dataReferencia ?? "") ||
-        a.id.localeCompare(b.id)
-    }
-    return cmp * sinal
-  })
-}
-
 // ── Listagem ─────────────────────────────────────────────────────────────────
 
-async function consultarProcessos(
+/** Uma página dos processos: o banco filtra, busca, ordena e conta. */
+async function paginaProcessos(
   filtros: FiltrosProcesso,
-  limite: number
-): Promise<{ linhas: Processo[]; disponivel: boolean }> {
+  ordem: OrdemProcesso,
+  dir: Direcao,
+  limite: number,
+  deslocamento: number
+): Promise<{ linhas: Processo[]; total: number; disponivel: boolean }> {
   const admin = await createAdminClient()
-
-  // Filtro por filiado usa a junção: resolve os processo_ids primeiro.
-  let idsPorFiliado: string[] | null = null
-  if (filtros.filiadoId) {
-    const { data, error } = await admin
-      .from("juridico_processos_filiados")
-      .select("processo_id")
-      .eq("filiado_id", filtros.filiadoId)
-    if (error && esquemaAusente(error)) return { linhas: [], disponivel: false }
-    idsPorFiliado = [...new Set((data ?? []).map((r) => r.processo_id as string))]
-    if (idsPorFiliado.length === 0) return { linhas: [], disponivel: true }
-  }
-
-  let q = admin
-    .from("juridico_processos")
-    .select(COLUNAS_PROCESSO)
-    .eq("emp_proprietaria_id", await tenantAtual())
-
-  if (idsPorFiliado) q = q.in("id", idsPorFiliado)
-  if (filtros.tipo) q = q.eq("tipo", filtros.tipo)
-  if (filtros.status) q = q.eq("status_processo", filtros.status)
-  if (filtros.andamento === "abertos") q = q.not("finalizado", "is", true)
-  if (filtros.andamento === "finalizados") q = q.eq("finalizado", true)
-  if (filtros.natureza === "coletivo") q = q.eq("coletivo", true)
-  if (filtros.natureza === "individual") q = q.not("coletivo", "is", true)
-
-  const { data, error } = await q
-    .order("data_abertura", { ascending: false, nullsFirst: false })
-    .limit(limite)
+  const { data, error } = await admin.rpc("juridico_processos_pagina", {
+    p_emp: await tenantAtual(),
+    p_busca: termoBusca(filtros.busca),
+    p_tipo: filtros.tipo || null,
+    p_status: filtros.status || null,
+    p_andamento: filtros.andamento ?? "todos",
+    p_natureza: filtros.natureza ?? "todas",
+    p_filiado: filtros.filiadoId && UUID.test(filtros.filiadoId) ? filtros.filiadoId : null,
+    p_ordem: ordem,
+    p_dir: dir,
+    p_limite: limite,
+    p_deslocamento: deslocamento,
+  })
   if (error) {
-    if (esquemaAusente(error)) return { linhas: [], disponivel: false }
+    if (esquemaAusente(error)) return { linhas: [], total: 0, disponivel: false }
     throw new Error(`Falha ao listar processos: ${mensagemErro(error)}`)
   }
-
-  let linhas = await enriquecerProcessos(
-    (data ?? []) as unknown as LinhaProcessoBanco[]
-  )
-
-  const termo = filtros.busca?.trim().toLocaleLowerCase("pt-BR")
-  if (termo) {
-    const digitos = termo.replace(/\D/g, "")
-    linhas = linhas.filter((l) => {
-      const alvo = [
-        l.numero_processo,
-        l.tipo,
-        l.status_processo,
-        l.parte_assessorada,
-        l.responsavel,
-        ...(l.outras_partes ?? []),
-        ...l.filiados.map((f) => f.nome),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase("pt-BR")
-      const cpfs = l.filiados.map((f) => (f.cpf ?? "").replace(/\D/g, "")).join(" ")
-      return alvo.includes(termo) || (digitos.length >= 3 && cpfs.includes(digitos))
-    })
-  }
-  return { linhas, disponivel: true }
+  const ids = (data ?? []) as { id: string; total: number }[]
+  if (ids.length === 0) return { linhas: [], total: 0, disponivel: true }
+  const brutas = await linhasPorIds<LinhaProcessoBanco>("juridico_processos", COLUNAS_PROCESSO, ids.map((i) => i.id))
+  return { linhas: await enriquecerProcessos(brutas), total: Number(ids[0].total), disponivel: true }
 }
 
 export async function listarProcessos(opts: {
   filtros?: FiltrosProcesso
   ordem?: string
   dir?: string
-  limite?: number
-}): Promise<{ linhas: Processo[]; disponivel: boolean }> {
-  const { linhas, disponivel } = await consultarProcessos(
-    opts.filtros ?? {},
-    opts.limite ?? 500
-  )
-  return {
-    linhas: ordenarProcessos(
-      linhas,
-      lerOrdemProcesso(opts.ordem),
-      lerDirecao(opts.dir)
-    ),
-    disponivel,
-  }
+  pagina: PaginaJuridico
+}): Promise<ResultadoPagina<Processo>> {
+  const ordem = lerOrdemProcesso(opts.ordem)
+  const dir = lerDirecao(opts.dir)
+  return paginar((limite, de) => paginaProcessos(opts.filtros ?? {}, ordem, dir, limite, de), opts.pagina)
 }
 
 export async function listarProcessosParaExportar(
@@ -685,8 +653,7 @@ export async function listarProcessosParaExportar(
   ordem: OrdemProcesso,
   dir: Direcao
 ): Promise<Processo[]> {
-  const { linhas } = await consultarProcessos(filtros, 1000)
-  return ordenarProcessos(linhas, ordem, dir)
+  return todas((limite, de) => paginaProcessos(filtros, ordem, dir, limite, de))
 }
 
 export async function obterProcesso(id: string): Promise<Processo | null> {
@@ -727,16 +694,11 @@ export async function indicadoresProcessos(): Promise<IndicadoresProcessos> {
       .select("*", { count: "exact", head: true })
       .eq("emp_proprietaria_id", emp)
 
-  const [tudo, abertos, coletivos, tipos] = await Promise.all([
+  const [tudo, abertos, coletivos, contagens] = await Promise.all([
     base(),
     base().not("finalizado", "is", true),
     base().eq("coletivo", true),
-    admin
-      .from("juridico_processos")
-      .select("tipo")
-      .eq("emp_proprietaria_id", await tenantAtual())
-      .not("tipo", "is", null)
-      .limit(1000),
+    contagensJuridico(),
   ])
 
   if (tudo.error && esquemaAusente(tudo.error)) {
@@ -750,13 +712,9 @@ export async function indicadoresProcessos(): Promise<IndicadoresProcessos> {
     }
   }
 
-  const contagem = new Map<string, number>()
-  for (const r of (tipos.data ?? []) as { tipo: string | null }[]) {
-    if (!r.tipo) continue
-    contagem.set(r.tipo, (contagem.get(r.tipo) ?? 0) + 1)
-  }
-  const porTipo = [...contagem.entries()]
-    .map(([tipo, total]) => ({ tipo, total }))
+  const porTipo = contagens
+    .filter((c) => c.grupo === "tipo")
+    .map((c) => ({ tipo: c.chave, total: c.total }))
     .sort((a, b) => b.total - a.total)
 
   const total = tudo.count ?? 0
