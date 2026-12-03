@@ -8,6 +8,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Filiados
 
+- Reembolsos: o lançamento ganhou o campo Centro de custo. Com projeto, vem travado no centro do projeto; sem projeto, a escolha é obrigatória, e o centro sugerido para o tipo já vem marcado. Em Configuração, cada tipo tem o seu centro sugerido, mais um sugerido geral. Vale também para o lançamento em lote.
 - Prontuário: o apontamento editado mostra quem editou e quando, ao lado do autor.
 - Reembolsos: reembolso ligado a um projeto gera a ordem no centro de custo do projeto, como nas compras; sem projeto, segue o centro da Configuração. Trocar o projeto de um reembolso troca também o centro da ordem.
 

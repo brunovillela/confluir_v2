@@ -34,18 +34,17 @@ export default async function ConfiguracaoReembolsosPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Regra</CardTitle>
+          <CardTitle className="text-base">Centro de custo sugerido</CardTitle>
           <CardDescription>Vale para os próximos lançamentos; os já feitos não mudam.</CardDescription>
         </CardHeader>
         <CardContent>
           <ConfigForm
             config={config}
-            centros={centros
-              .filter((c) => c.usavel !== false)
-              .map((c) => ({
-                id: c.id,
-                nome: rotuloCentroCusto(c),
-              }))}
+            centros={centros.map((c) => ({
+              id: c.id,
+              nome: rotuloCentroCusto(c),
+              usavel: c.usavel !== false,
+            }))}
           />
         </CardContent>
       </Card>

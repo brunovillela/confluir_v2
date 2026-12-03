@@ -12,6 +12,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { ehTipoReembolso, type TipoReembolso } from "@/lib/reembolsos-tipos"
 import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
+import { listarCentrosCusto } from "@/lib/db/financeiro"
+import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
 
 /**
  * Lançamento de reembolsos a filiados — o que a entidade devolve ao associado:
@@ -20,8 +22,10 @@ import { mensagemErro, textoDoErro } from "@/lib/erro-amigavel"
  *
  * Cada lançamento gera, no mesmo ato, a ordem de pagamento no Financeiro
  * (tipo "Reembolso", "Em autorização" — a autorização é sempre humana, pela
- * alçada) e um apontamento no prontuário do filiado. O centro de custo vem da
- * configuração; o valor é informado a cada lançamento. Vários de uma vez:
+ * alçada) e um apontamento no prontuário do filiado. O centro de custo é o do
+ * projeto (travado) ou, sem projeto, o escolhido no lançamento — a
+ * configuração só sugere um por tipo (03/12/2026). O valor é informado a cada
+ * lançamento. Vários de uma vez:
  * `conferirLoteReembolsos` + `criarReembolso` por linha.
  *
  * O COMPROVANTE (opcional, 20/10/2026) é a nota fiscal da ordem: fica em
@@ -52,6 +56,7 @@ export type ReembolsoLinha = {
     excluido: boolean | null
     /** Comprovante do reembolso — é a nota fiscal da ordem. */
     arquivo_nota_fiscal: string | null
+    centro_custo_despesa_id: string | null
   } | null
 }
 
@@ -66,7 +71,15 @@ export type FiltroReembolsos = {
 }
 
 export type ConfigReembolsoCompleta = {
+  /** Sugestão para os tipos sem centro próprio. */
   centroCustoId: string | null
+  /** Centro sugerido por tipo (03/12/2026). */
+  centrosPorTipo: Partial<Record<TipoReembolso, string>>
+}
+
+/** O centro que o formulário já traz marcado para o tipo. */
+export function centroSugerido(config: ConfigReembolsoCompleta, tipo: TipoReembolso | null): string | null {
+  return (tipo ? config.centrosPorTipo[tipo] : null) ?? config.centroCustoId
 }
 
 export type DadosReembolso = {
@@ -75,6 +88,8 @@ export type DadosReembolso = {
   tipo: TipoReembolso
   justificativa: string
   projetoId: string | null
+  /** Centro escolhido no lançamento; com projeto que tem centro, vale o do projeto. */
+  centroCustoId?: string | null
   valor: number
   /** Comprovante da despesa (opcional): vira a nota fiscal da ordem. */
   comprovante?: File | null
@@ -85,7 +100,7 @@ type Resultado = { ok: true; id: string } | { erro: string }
 export const POR_PAGINA = 50
 
 const SELECT_LINHA =
-  "id, data, tipo, justificativa, valor, filiado_id, projeto_id, prontuario_id, filiado:filiado_id(nome_completo, cpf), projeto:projeto_id(descricao_sumaria, descricao), ordem:ordem_pagamento_id(id, codigo, situacao, valor_pago, data_pagamento, excluido, arquivo_nota_fiscal)"
+  "id, data, tipo, justificativa, valor, filiado_id, projeto_id, prontuario_id, filiado:filiado_id(nome_completo, cpf), projeto:projeto_id(descricao_sumaria, descricao), ordem:ordem_pagamento_id(id, codigo, situacao, valor_pago, data_pagamento, excluido, arquivo_nota_fiscal, centro_custo_despesa_id)"
 
 const um = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v)
 
@@ -253,12 +268,59 @@ export async function configReembolsoCompleta(): Promise<ConfigReembolsoCompleta
   const emp = await tenantAtual()
   const { data } = await admin
     .from("filiacao_reembolsos_config")
-    .select("centro_custo_id")
+    .select("centro_custo_id, centros_por_tipo")
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
+  const centrosPorTipo: ConfigReembolsoCompleta["centrosPorTipo"] = {}
+  const bruto = data?.centros_por_tipo
+  if (bruto && typeof bruto === "object" && !Array.isArray(bruto)) {
+    for (const [tipo, centro] of Object.entries(bruto as Record<string, unknown>)) {
+      if (ehTipoReembolso(tipo) && typeof centro === "string" && centro) centrosPorTipo[tipo] = centro
+    }
+  }
   return {
     centroCustoId: (data?.centro_custo_id as string | null) ?? null,
+    centrosPorTipo,
   }
+}
+
+/**
+ * Centros e sugestões para o campo de centro dos formulários (03/12/2026).
+ * Vão todos os centros (o do projeto ou o já gravado pode não ser usável); o
+ * campo só oferece os usáveis para escolha.
+ */
+export async function centrosParaReembolso(): Promise<{
+  centros: { id: string; nome: string; usavel: boolean }[]
+  sugestoes: Record<string, string>
+  padrao: string | null
+}> {
+  const [centros, config] = await Promise.all([listarCentrosCusto(), configReembolsoCompleta()])
+  return {
+    centros: centros.map((c) => ({ id: c.id, nome: rotuloCentroCusto(c), usavel: c.usavel !== false })),
+    sugestoes: config.centrosPorTipo as Record<string, string>,
+    padrao: config.centroCustoId,
+  }
+}
+
+export type ProjetoReembolsoOpcao = { id: string; titulo: string; centroCustoId: string | null }
+
+/** Projetos para o formulário (com o centro, que trava o do reembolso). */
+export async function projetosParaReembolso(situacao: "andamento" | "todos"): Promise<ProjetoReembolsoOpcao[]> {
+  const admin = await createAdminClient()
+  let q = admin
+    .from("projeto")
+    .select("id, descricao_sumaria, centro_custo_id")
+    .eq("emp_proprietaria_id", await tenantAtual())
+  if (situacao === "andamento") q = q.not("finalizado", "is", true)
+  const { data, error } = await q.order("descricao_sumaria", { ascending: true }).limit(5000)
+  if (error) throw new Error(`Falha ao listar projetos: ${mensagemErro(error)}`)
+  return (data ?? [])
+    .map((p) => ({
+      id: String(p.id),
+      titulo: texto(p.descricao_sumaria) ?? "(sem título)",
+      centroCustoId: texto(p.centro_custo_id),
+    }))
+    .sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"))
 }
 
 /**
@@ -323,20 +385,42 @@ function destinoDoReembolso(
 }
 
 /**
- * Centro de custo da ordem do reembolso (03/12/2026): com projeto, o centro do
- * projeto — como nas compras, o gasto do projeto é apurado no centro dele;
- * sem projeto (ou projeto sem centro), o da configuração dos reembolsos.
+ * Centro de custo da ordem do reembolso (03/12/2026): com projeto que tem
+ * centro, o do projeto — como nas compras, o gasto do projeto é apurado no
+ * centro dele, e o que veio do formulário é ignorado. Sem projeto (ou projeto
+ * sem centro), o escolhido no lançamento, que precisa existir e aceitar
+ * lançamentos; `atual` (o centro que a ordem já tem) passa mesmo que tenha
+ * deixado de ser usável, para a edição não travar.
  */
-async function centroDoReembolso(projetoId: string | null, centroPadrao: string | null): Promise<string | null> {
-  if (!projetoId) return centroPadrao
+async function centroDoReembolso(
+  projetoId: string | null,
+  escolhido: string | null | undefined,
+  atual: string | null = null
+): Promise<{ centro: string } | { erro: string }> {
   const admin = await createAdminClient()
-  const { data: projeto } = await admin
-    .from("projeto")
-    .select("centro_custo_id")
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .eq("id", projetoId)
+  const emp = await tenantAtual()
+  if (projetoId) {
+    const { data: projeto } = await admin
+      .from("projeto")
+      .select("centro_custo_id")
+      .eq("emp_proprietaria_id", emp)
+      .eq("id", projetoId)
+      .maybeSingle()
+    if (!projeto) return { erro: "Projeto não encontrado." }
+    const doProjeto = texto(projeto.centro_custo_id)
+    if (doProjeto) return { centro: doProjeto }
+  }
+  if (!escolhido) return { erro: "Escolha o centro de custo do reembolso." }
+  if (escolhido === atual) return { centro: escolhido }
+  const { data: centro } = await admin
+    .from("centros_de_custo")
+    .select("id, usavel")
+    .eq("emp_proprietaria_id", emp)
+    .eq("id", escolhido)
     .maybeSingle()
-  return texto(projeto?.centro_custo_id) ?? centroPadrao
+  if (!centro) return { erro: "Centro de custo não encontrado." }
+  if (centro.usavel === false) return { erro: "Este centro de custo não aceita lançamentos. Escolha outro." }
+  return { centro: escolhido }
 }
 
 export async function criarReembolso(dados: DadosReembolso, atorId: string): Promise<Resultado> {
@@ -352,7 +436,8 @@ export async function criarReembolso(dados: DadosReembolso, atorId: string): Pro
   if (!filiado) return { erro: "Filiado não encontrado." }
   const nome = texto(filiado.nome_completo) ?? "Filiado"
   const cpf = cpfConfiavel(texto(filiado.cpf))
-  const config = await configReembolsoCompleta()
+  const centro = await centroDoReembolso(dados.projetoId, dados.centroCustoId)
+  if ("erro" in centro) return { erro: centro.erro }
 
   // Favorecido: quem tem login entra pela conta; senão, avulso por nome e CPF.
   let usuarioId: string | null = null
@@ -409,7 +494,7 @@ export async function criarReembolso(dados: DadosReembolso, atorId: string): Pro
       beneficiario_usuario_id: usuarioId,
       beneficiario_nome_avulso: usuarioId ? null : nome,
       beneficiario_doc_avulso: usuarioId ? null : cpf,
-      centro_custo_despesa_id: await centroDoReembolso(dados.projetoId, config.centroCustoId),
+      centro_custo_despesa_id: centro.centro,
       projeto_id: dados.projetoId,
       arquivo_nota_fiscal: comprovante,
       excluido: false,
@@ -479,6 +564,21 @@ export async function atualizarReembolso(
   const paga = atual.ordem?.situacao === "Paga"
   const ordemViva = atual.ordem && !atual.ordem.excluido ? atual.ordem : null
 
+  // Centro da ordem: trocar o projeto leva o centro junto (o do projeto novo
+  // ou, sem centro de projeto, o escolhido — mesmo com a ordem paga). Sem
+  // troca de projeto, o centro escolhido só muda com a ordem ainda não paga;
+  // paga, a reclassificação é do Financeiro.
+  let novoCentro: string | null = null
+  if (ordemViva) {
+    const centroAtual = ordemViva.centro_custo_despesa_id ?? null
+    const trocouProjeto = (atual.projetoId ?? null) !== (dados.projetoId ?? null)
+    if (trocouProjeto || !paga) {
+      const r = await centroDoReembolso(dados.projetoId, dados.centroCustoId ?? centroAtual, centroAtual)
+      if ("erro" in r) return { erro: r.erro }
+      if (r.centro !== centroAtual) novoCentro = r.centro
+    }
+  }
+
   let comprovante: string | null = null
   if (dados.comprovante) {
     if (!ordemViva) {
@@ -515,12 +615,7 @@ export async function atualizarReembolso(
       projeto_id: dados.projetoId,
     }
     if (!paga) ordem.valor_inicial_cobranca = dados.valor
-    // Trocou o projeto: o centro acompanha (o do projeto novo, ou o padrão).
-    // Sem troca, o centro fica — o Financeiro pode tê-lo reclassificado.
-    if ((atual.projetoId ?? null) !== (dados.projetoId ?? null)) {
-      const config = await configReembolsoCompleta()
-      ordem.centro_custo_despesa_id = await centroDoReembolso(dados.projetoId, config.centroCustoId)
-    }
+    if (novoCentro) ordem.centro_custo_despesa_id = novoCentro
     if (comprovante) ordem.arquivo_nota_fiscal = comprovante
     await admin.from("ordens_pagamento").update(ordem).eq("emp_proprietaria_id", emp).eq("id", ordemViva.id)
     // Na trilha da ordem — e a auditoria reavalia a ordem como ficou.
@@ -741,19 +836,23 @@ export async function salvarConfigReembolso(
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  if (dados.centroCustoId) {
-    const { data: cc } = await admin
+  // Sugestões só com centros que existem e aceitam lançamentos.
+  const ids = [...new Set([dados.centroCustoId, ...Object.values(dados.centrosPorTipo)].filter((v): v is string => Boolean(v)))]
+  if (ids.length) {
+    const { data: ccs } = await admin
       .from("centros_de_custo")
-      .select("id")
+      .select("id, usavel")
       .eq("emp_proprietaria_id", emp)
-      .eq("id", dados.centroCustoId)
-      .maybeSingle()
-    if (!cc) return { erro: "Centro de custo não encontrado." }
+      .in("id", ids)
+    const achados = new Map(((ccs ?? []) as { id: string; usavel: boolean | null }[]).map((c) => [String(c.id), c.usavel !== false]))
+    if (ids.some((id) => !achados.has(id))) return { erro: "Centro de custo não encontrado." }
+    if (ids.some((id) => achados.get(id) === false)) return { erro: "Um dos centros escolhidos não aceita lançamentos." }
   }
   const { error } = await admin.from("filiacao_reembolsos_config").upsert(
     {
       emp_proprietaria_id: emp,
       centro_custo_id: dados.centroCustoId,
+      centros_por_tipo: dados.centrosPorTipo,
       atualizada_por: atorId,
       updated_at: new Date().toISOString(),
     },

@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { useTipoSugerido } from "../tipo-sugerido"
+import { CampoCentroReembolso, type CentrosReembolso } from "../campo-centro"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { rotuloTipoReembolso, TIPOS_REEMBOLSO } from "@/lib/reembolsos-tipos"
 
@@ -32,13 +33,24 @@ const PARTE = 10
 
 type Resultado = { id?: string; erro?: string }
 
-export function LoteForm({ hoje, projetos }: { hoje: string; projetos: { id: string; titulo: string }[] }) {
+export function LoteForm({
+  hoje,
+  projetos,
+  centros,
+}: {
+  hoje: string
+  projetos: { id: string; titulo: string; centroCustoId: string | null }[]
+  centros: CentrosReembolso
+}) {
   const [estado, formAction, conferindo] = useActionState(conferirLoteAction, {} as EstadoLote)
   const envio = useEnvioFormulario(formAction, estado, { manter: true })
 
   // Lançamento: resultado por linha da lista; `feito` = partes concluídas.
   const [resultados, setResultados] = useState<Record<number, Resultado>>({})
   const { tipoRef, sugerido: tipoSugerido, aoDigitarJustificativa, aoEscolherTipo } = useTipoSugerido()
+  const [projetoId, setProjetoId] = useState("sem_projeto")
+  const [tipoManual, setTipoManual] = useState("")
+  const centroDoProjeto = projetos.find((p) => p.id === projetoId)?.centroCustoId ?? null
   const [lancando, setLancando] = useState(false)
   const [progresso, setProgresso] = useState(0)
   const [conferenciaAtual, setConferenciaAtual] = useState(estado)
@@ -111,12 +123,22 @@ export function LoteForm({ hoje, projetos }: { hoje: string; projetos: { id: str
         <Card>
           <CardHeader>
             <CardTitle className="text-base">O que vale para todos</CardTitle>
-            <CardDescription>Tipo, data, justificativa e projeto entram iguais em cada reembolso do lote.</CardDescription>
+            <CardDescription>Tipo, data, justificativa, projeto e centro de custo entram iguais em cada reembolso do lote.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="tipo">Tipo *</Label>
-              <SelectNativo id="tipo" name="tipo" required defaultValue="" ref={tipoRef} onChange={aoEscolherTipo}>
+              <SelectNativo
+                id="tipo"
+                name="tipo"
+                required
+                defaultValue=""
+                ref={tipoRef}
+                onChange={(e) => {
+                  aoEscolherTipo()
+                  setTipoManual(e.target.value)
+                }}
+              >
                 <option value="" disabled>
                   Escolha o tipo
                 </option>
@@ -147,7 +169,12 @@ export function LoteForm({ hoje, projetos }: { hoje: string; projetos: { id: str
             </div>
             <div className="grid gap-1.5 sm:col-span-2">
               <Label htmlFor="projeto_id">Projeto</Label>
-              <SelectNativo id="projeto_id" name="projeto_id" defaultValue="sem_projeto">
+              <SelectNativo
+                id="projeto_id"
+                name="projeto_id"
+                value={projetoId}
+                onChange={(e) => setProjetoId(e.target.value)}
+              >
                 <option value="sem_projeto">Sem projeto</option>
                 {projetos.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -156,6 +183,7 @@ export function LoteForm({ hoje, projetos }: { hoje: string; projetos: { id: str
                 ))}
               </SelectNativo>
             </div>
+            <CampoCentroReembolso dados={centros} centroDoProjeto={centroDoProjeto} tipo={tipoSugerido ?? tipoManual} />
           </CardContent>
         </Card>
 

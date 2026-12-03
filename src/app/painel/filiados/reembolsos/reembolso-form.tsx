@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
 import Link from "next/link"
 import { Loader2 } from "lucide-react"
 
@@ -25,8 +25,10 @@ import type { ReembolsoLinha } from "@/lib/db/filiacao-reembolsos-edicao"
 import { atualizarReembolsoAction, criarReembolsoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { useTipoSugerido } from "./tipo-sugerido"
+import { CampoCentroReembolso, type CentrosReembolso } from "./campo-centro"
 
-export type OpcaoProjeto = { id: string; titulo: string }
+/** Projeto com o centro: com centro, o do reembolso fica travado nele. */
+export type OpcaoProjeto = { id: string; titulo: string; centroCustoId: string | null }
 
 const ENDPOINT = "/painel/filiados/reembolsos/busca-filiado"
 
@@ -37,6 +39,7 @@ const ENDPOINT = "/painel/filiados/reembolsos/busca-filiado"
  */
 export function ReembolsoForm({
   projetos,
+  centros,
   filiadoInicial,
   reembolso,
   comprovanteUrl,
@@ -44,6 +47,7 @@ export function ReembolsoForm({
   voltarPara,
 }: {
   projetos: OpcaoProjeto[]
+  centros: CentrosReembolso
   /** Valores iniciais de um lançamento novo (vindos da URL). */
   preenchido?: { tipo: string | null; valor: number | null; justificativa: string | null }
   /** Pré-seleção vinda do perfil do filiado. */
@@ -60,6 +64,10 @@ export function ReembolsoForm({
   const envio = useEnvioFormulario(formAction, estado)
   const { tipoRef, sugerido: tipoSugerido, aoDigitarJustificativa, aoEscolherTipo } = useTipoSugerido()
   const paga = reembolso?.ordem?.situacao === "Paga"
+  const [projetoId, setProjetoId] = useState(reembolso?.projetoId ?? "sem_projeto")
+  const [tipoManual, setTipoManual] = useState<string>(reembolso?.tipo ?? preenchido?.tipo ?? "")
+  const tipo = tipoSugerido ?? tipoManual
+  const centroDoProjeto = projetos.find((p) => p.id === projetoId)?.centroCustoId ?? null
   const hoje = new Date().toISOString().slice(0, 10)
 
   return (
@@ -148,7 +156,10 @@ export function ReembolsoForm({
               required
               defaultValue={reembolso?.tipo ?? preenchido?.tipo ?? ""}
               ref={tipoRef}
-              onChange={aoEscolherTipo}
+              onChange={(e) => {
+                aoEscolherTipo()
+                setTipoManual(e.target.value)
+              }}
             >
               <option value="" disabled>
                 Escolha o tipo
@@ -179,7 +190,7 @@ export function ReembolsoForm({
 
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="projeto_id">Projeto</Label>
-            <Select name="projeto_id" defaultValue={reembolso?.projetoId ?? "sem_projeto"}>
+            <Select name="projeto_id" value={projetoId} onValueChange={setProjetoId}>
               <SelectTrigger id="projeto_id" className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -196,6 +207,14 @@ export function ReembolsoForm({
               Liga o gasto ao projeto (campanha, ato, congresso) para o Financeiro apurar por projeto. A ordem vai para o centro de custo do projeto.
             </p>
           </div>
+
+          <CampoCentroReembolso
+            dados={centros}
+            centroDoProjeto={centroDoProjeto}
+            tipo={tipo}
+            inicial={reembolso?.ordem && !reembolso.ordem.excluido ? reembolso.ordem.centro_custo_despesa_id : null}
+            travado={paga}
+          />
 
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="comprovante">

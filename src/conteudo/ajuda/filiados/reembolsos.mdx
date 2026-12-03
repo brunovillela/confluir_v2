@@ -47,6 +47,7 @@ fica registrada no livro de exportações da entidade.
 | **Tipo *** | Desconto de greve, Despesa em atividade sindical, Cobrança indevida, Equipamento ou material para a entidade, Assistência (serviço social) ou Outro |
 | **Justificativa *** | O motivo, como vai aparecer na ordem e no prontuário |
 | **Projeto** | Opcional: a campanha ou o ato |
+| **Centro de custo *** | Com projeto que tem centro, vem travado no do projeto. Sem projeto, escolha: o sugerido para o tipo já vem marcado |
 | Comprovante | Opcional: PDF ou imagem, até 4 MB |
 
 Clique em **Lançar reembolso** para gravar.
@@ -78,8 +79,8 @@ Clique em **Lançar reembolso** para gravar.
   </Passo>
   <Passo titulo="Lançar">
     No mesmo ato nascem a **ordem de pagamento** (tipo Reembolso, Em
-    autorização, com o filiado como favorecido, o centro de custo (o do
-    projeto, se houver; senão, o da configuração) e o comprovante, se anexado) e um apontamento no
+    autorização, com o filiado como favorecido, o centro de custo e o
+    comprovante, se anexado) e um apontamento no
     **prontuário** do filiado.
   </Passo>
 </PassoAPasso>
@@ -106,8 +107,9 @@ uma greve, por exemplo —, use **Lançar em lote**.
 
 <PassoAPasso>
   <Passo titulo="O que vale para todos">
-    Tipo, data de referência, justificativa e projeto entram iguais em cada
-    reembolso do lote.
+    Tipo, data de referência, justificativa, projeto e centro de custo entram
+    iguais em cada reembolso do lote. Sem projeto com centro, o centro é
+    obrigatório.
   </Passo>
   <Passo titulo="A lista">
     Uma linha por filiado com o **CPF e o valor**: copie as duas colunas do
@@ -145,8 +147,9 @@ uma greve, por exemplo —, use **Lançar em lote**.
 ## Editar e desfazer
 
 Clique no lançamento para abrir. Enquanto a ordem não foi paga, tudo se
-edita — e a ordem acompanha (valor e descrição). Trocar o projeto troca
-também o centro de custo da ordem, mesmo com ela paga. Com a ordem **paga**, só
+edita — e a ordem acompanha (valor, descrição e centro de custo). Trocar o
+projeto troca também o centro de custo da ordem, mesmo com ela paga; sem trocar
+o projeto, o centro de uma ordem paga só o Financeiro muda, pela reclassificação. Com a ordem **paga**, só
 justificativa e projeto mudam: o dinheiro saiu, valor e data ficam.
 
 O **comprovante** pode ser anexado ou trocado a qualquer momento, mesmo com a
@@ -170,11 +173,19 @@ um pagamento indevido se trata no Financeiro.
 
 ## Configuração
 
-Em **Reembolsos → Configuração** a entidade define o **centro de custo** (ou **Sem
-centro de custo**): a ordem nasce com ele como centro de custo de despesa. Reembolso ligado a um
-projeto que tem centro de custo vai para o **centro do projeto**, como nas
-compras. A regra
-vale para os próximos lançamentos; os já feitos não mudam.
+O **centro de custo** da ordem segue uma regra só:
+
+- **Com projeto** que tem centro de custo: o **centro do projeto**, como nas
+  compras. O campo aparece travado.
+- **Sem projeto**: quem lança **escolhe** o centro (obrigatório). Um reembolso
+  pode ter muitas finalidades, e um centro fixo não serve para todas.
+
+Em **Reembolsos → Configuração** a entidade define o **centro sugerido** para cada
+tipo (Desconto de greve, Despesa em atividade sindical, Cobrança indevida…) e um
+**sugerido geral** para os tipos sem centro próprio. O sugerido já vem marcado
+no formulário conforme o tipo escolhido, e quem lança confere ou troca. Só
+aparecem os centros que aceitam lançamentos. A configuração vale para os
+próximos lançamentos; os já feitos não mudam.
 
 ## De onde vieram
 

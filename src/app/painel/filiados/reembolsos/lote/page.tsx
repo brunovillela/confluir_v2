@@ -5,21 +5,21 @@ import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { requirePermissao } from "@/lib/auth"
 import { hojeSP } from "@/lib/db/comum"
-import { listarProjetos } from "@/lib/db/projetos"
+import { centrosParaReembolso, projetosParaReembolso } from "@/lib/db/filiacao-reembolsos-edicao"
 
 import { LoteForm } from "./lote-form"
 
 export const metadata: Metadata = { title: "Reembolsos em lote — Confluir" }
 
 /**
- * Lançamento em lote: a mesma justificativa, data, tipo e projeto para uma
+ * Lançamento em lote: a mesma justificativa, data, tipo, projeto e centro para uma
  * lista de filiados (CPF e valor), colada ou em planilha. Primeiro confere —
  * nada é gravado —, depois lança em partes, com o progresso na tela. Cada
  * linha vira um reembolso completo (ordem de pagamento e prontuário).
  */
 export default async function LoteReembolsosPage() {
   await requirePermissao("filiacao_reembolsos", ["filiacao_gestao"])
-  const projetos = await listarProjetos({ situacao: "andamento" })
+  const [projetos, centros] = await Promise.all([projetosParaReembolso("andamento"), centrosParaReembolso()])
 
   return (
     <>
@@ -38,9 +38,8 @@ export default async function LoteReembolsosPage() {
       </div>
       <LoteForm
         hoje={hojeSP()}
-        projetos={projetos
-          .map((p) => ({ id: p.id, titulo: p.titulo ?? "(sem título)" }))
-          .sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"))}
+        projetos={projetos}
+        centros={centros}
       />
     </>
   )

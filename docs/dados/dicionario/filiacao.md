@@ -852,6 +852,7 @@ Configuração dos reembolsos a filiados: valor padrão, centro de custo e orça
 | `atualizada_por` | uuid | sim |  | → usuarios |  |  |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim |  |  |  |  |
+| `centros_por_tipo` | jsonb | não | `'{}'::jsonb` |  | nenhum | Centro de custo sugerido por tipo de reembolso: { "<tipo>": "<centro_custo_id>" }. Sem entrada, vale centro_custo_id. Só sugestão: quem lança escolhe. |
 
 Índices: `filiacao_reembolsos_config_pkey`, `ux_filiacao_reembolsos_config`
 

@@ -17,7 +17,7 @@ import { criarPedido, pedidoPendente } from "@/lib/db/pedidos-dados-bancarios"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { lerListaLote } from "@/lib/reembolsos-lote"
-import { ehTipoReembolso, type TipoReembolso } from "@/lib/reembolsos-tipos"
+import { ehTipoReembolso, TIPOS_REEMBOLSO, type TipoReembolso } from "@/lib/reembolsos-tipos"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATA = /^\d{4}-\d{2}-\d{2}$/
@@ -57,6 +57,9 @@ function lerCampos(formData: FormData) {
   if (!justificativa) return { erro: "Diga o motivo do reembolso." }
   const projetoId = texto(formData, "projeto_id")
   if (projetoId && projetoId !== "sem_projeto" && !UUID.test(projetoId)) return { erro: "Projeto inválido." }
+  // Centro: obrigatório sem projeto; com projeto que tem centro, o servidor usa o do projeto.
+  const centroCustoId = texto(formData, "centro_custo_id")
+  if (centroCustoId && !UUID.test(centroCustoId)) return { erro: "Centro de custo inválido." }
   const valor = dinheiro(formData, "valor")
   if (valor == null || !(valor > 0)) return { erro: "Informe o valor do reembolso." }
   // Comprovante opcional: o campo vazio chega como arquivo de tamanho zero.
@@ -66,6 +69,7 @@ function lerCampos(formData: FormData) {
     tipo,
     justificativa,
     projetoId: projetoId && projetoId !== "sem_projeto" ? projetoId : null,
+    centroCustoId,
     valor,
     comprovante: arquivo instanceof File && arquivo.size > 0 ? arquivo : null,
   }
@@ -121,13 +125,23 @@ export async function salvarConfigAction(
   formData: FormData
 ): Promise<EstadoForm> {
   const sessao = await exigirEdicao()
-  const centroCustoId = texto(formData, "centro_custo_id")
-  if (centroCustoId && centroCustoId !== "sem_centro" && !UUID.test(centroCustoId)) {
-    return { erro: "Centro de custo inválido." }
+  const centro = (campo: string): string | null | "invalido" => {
+    const v = texto(formData, campo)
+    if (!v || v === "sem_centro") return null
+    return UUID.test(v) ? v : "invalido"
+  }
+  const centroCustoId = centro("centro_custo_id")
+  if (centroCustoId === "invalido") return { erro: "Centro de custo inválido." }
+  const centrosPorTipo: Partial<Record<TipoReembolso, string>> = {}
+  for (const t of TIPOS_REEMBOLSO) {
+    const c = centro(`centro_tipo_${t.valor}`)
+    if (c === "invalido") return { erro: "Centro de custo inválido." }
+    if (c) centrosPorTipo[t.valor] = c
   }
   const r = await salvarConfigReembolso(
     {
-      centroCustoId: centroCustoId && centroCustoId !== "sem_centro" ? centroCustoId : null,
+      centroCustoId,
+      centrosPorTipo,
     },
     sessao.usuario.id
   )
@@ -145,6 +159,8 @@ export type ComumLote = {
   tipo: TipoReembolso
   justificativa: string
   projetoId: string | null
+  /** Sem projeto com centro: o centro escolhido para o lote. */
+  centroCustoId: string | null
 }
 
 export type EstadoLote = {
@@ -169,6 +185,24 @@ export async function conferirLoteAction(_prev: EstadoLote, formData: FormData):
   const projetoBruto = texto(formData, "projeto_id")
   if (projetoBruto && projetoBruto !== "sem_projeto" && !UUID.test(projetoBruto)) return { erro: "Projeto inválido." }
   const projetoId = projetoBruto && projetoBruto !== "sem_projeto" ? projetoBruto : null
+  const centroCustoId = texto(formData, "centro_custo_id")
+  if (centroCustoId && !UUID.test(centroCustoId)) return { erro: "Centro de custo inválido." }
+  // Sem centro escolhido, só passa se o projeto tiver centro — senão todas as
+  // linhas falhariam no lançamento.
+  if (!centroCustoId) {
+    let doProjeto: string | null = null
+    if (projetoId) {
+      const admin = await createAdminClient()
+      const { data: p } = await admin
+        .from("projeto")
+        .select("centro_custo_id")
+        .eq("emp_proprietaria_id", await tenantAtual())
+        .eq("id", projetoId)
+        .maybeSingle()
+      doProjeto = (p?.centro_custo_id as string | null) ?? null
+    }
+    if (!doProjeto) return { erro: "Escolha o centro de custo do lote." }
+  }
 
   const arquivo = formData.get("planilha")
   const lido = await lerListaLote(
@@ -183,7 +217,7 @@ export async function conferirLoteAction(_prev: EstadoLote, formData: FormData):
     return { erro: `São ${lido.linhas.length} linhas; o lote aceita até ${MAXIMO_LOTE}. Divida em partes.` }
   }
   const linhas = await conferirLoteReembolsos(lido.linhas, data)
-  return { comum: { data, tipo, justificativa, projetoId }, linhas, ignoradas: lido.ignoradas }
+  return { comum: { data, tipo, justificativa, projetoId, centroCustoId }, linhas, ignoradas: lido.ignoradas }
 }
 
 export type ResultadoParteLote = { linha: number; id?: string; erro?: string }[]
@@ -204,6 +238,9 @@ export async function lancarLoteParteAction(
   if (comum.projetoId && !UUID.test(comum.projetoId)) {
     return itens.map((i) => ({ linha: i.linha, erro: "Projeto inválido." }))
   }
+  if (comum.centroCustoId && !UUID.test(comum.centroCustoId)) {
+    return itens.map((i) => ({ linha: i.linha, erro: "Centro de custo inválido." }))
+  }
   const saida: ResultadoParteLote = []
   for (const item of itens.slice(0, 10)) {
     if (!UUID.test(item.filiadoId) || !(item.valor > 0)) {
@@ -217,6 +254,7 @@ export async function lancarLoteParteAction(
         tipo: comum.tipo,
         justificativa: comum.justificativa.trim(),
         projetoId: comum.projetoId,
+        centroCustoId: comum.centroCustoId,
         valor: Math.round(item.valor * 100) / 100,
       },
       sessao.usuario.id

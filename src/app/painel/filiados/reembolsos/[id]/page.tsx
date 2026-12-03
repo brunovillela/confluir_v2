@@ -8,9 +8,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
-import { obterReembolso } from "@/lib/db/filiacao-reembolsos-edicao"
+import { obterReembolso, centrosParaReembolso, projetosParaReembolso } from "@/lib/db/filiacao-reembolsos-edicao"
 import { urlArquivoOrdem } from "@/lib/db/ordens-extrato"
-import { listarProjetos } from "@/lib/db/projetos"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { ReembolsoForm } from "../reembolso-form"
@@ -28,9 +27,10 @@ export default async function ReembolsoPage({
   await requirePermissao("filiacao_reembolsos", ["filiacao_gestao"])
   const { id } = await params
   const { salvo } = await searchParams
-  const [reembolso, projetos] = await Promise.all([
+  const [reembolso, projetos, centros] = await Promise.all([
     obterReembolso(id),
-    listarProjetos({ situacao: "todos" }),
+    projetosParaReembolso("todos"),
+    centrosParaReembolso(),
   ])
   if (!reembolso) notFound()
   const ordem = reembolso.ordem
@@ -106,9 +106,8 @@ export default async function ReembolsoPage({
       </Card>
 
       <ReembolsoForm
-        projetos={projetos
-          .map((p) => ({ id: p.id, titulo: p.titulo ?? "(sem título)" }))
-          .sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"))}
+        projetos={projetos}
+        centros={centros}
         reembolso={reembolso}
         comprovanteUrl={comprovanteUrl}
         voltarPara="/painel/filiados/reembolsos"

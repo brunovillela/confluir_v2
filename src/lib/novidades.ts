@@ -73,6 +73,11 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Gestão", texto: "Usuários: a entidade pode exigir a verificação em duas etapas de quem administra o sistema (usuários e permissões, configurações ou Gestão do sistema). A tela lista quem já cadastrou o aplicativo autenticador; quem ainda não cadastrou só abre o painel depois de cadastrar." },
       { modulo: "Hospedagem", texto: "Demanda garantida: o hotel fatura cada mês pela Nova fatura, com o valor calculado noite a noite. No cadastro do hotel, escolha o que a fatura cobra: todos os quartos dedicados (padrão), os quartos reservados ou os quartos usados." },
       {
+        modulo: "Filiados",
+        texto:
+          "Reembolsos: o lançamento ganhou o campo Centro de custo. Com projeto, vem travado no centro do projeto; sem projeto, a escolha é obrigatória, e o centro sugerido para o tipo já vem marcado. Em Configuração, cada tipo tem o seu centro sugerido, mais um sugerido geral. Vale também para o lançamento em lote.",
+      },
+      {
         modulo: "Financeiro",
         texto:
           "Centros de custo: a ficha do centro mostra os cadastros que lançam nele (projetos, contratos, locações, contas de remessa, finalidades, custeios, tributos e configurações), com o link de cada um. Quando um cadastro ativo aponta para um centro não usável, a lista de centros avisa no topo, em vermelho, para trocar o centro — o \"não usável\" só tira o centro das listas de escolha, e o cadastro continuava lançando nele.",

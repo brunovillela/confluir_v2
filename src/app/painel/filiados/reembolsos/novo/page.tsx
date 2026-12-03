@@ -5,8 +5,8 @@ import { ArrowLeft } from "lucide-react"
 import type { SugestaoFiliado } from "@/components/filiado-picker"
 import { Button } from "@/components/ui/button"
 import { requirePermissao } from "@/lib/auth"
+import { centrosParaReembolso, projetosParaReembolso } from "@/lib/db/filiacao-reembolsos-edicao"
 import { ehTipoReembolso } from "@/lib/reembolsos-tipos"
-import { listarProjetos } from "@/lib/db/projetos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -32,8 +32,9 @@ export default async function NovoReembolsoPage({
     justificativa: justificativa ? justificativa.slice(0, 1000) : null,
   }
 
-  const [projetos, inicial] = await Promise.all([
-    listarProjetos({ situacao: "andamento" }),
+  const [projetos, centros, inicial] = await Promise.all([
+    projetosParaReembolso("andamento"),
+    centrosParaReembolso(),
     filiadoInicial(filiado),
   ])
 
@@ -55,9 +56,8 @@ export default async function NovoReembolsoPage({
         </p>
       </div>
       <ReembolsoForm
-        projetos={projetos
-          .map((p) => ({ id: p.id, titulo: p.titulo ?? "(sem título)" }))
-          .sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"))}
+        projetos={projetos}
+        centros={centros}
         filiadoInicial={inicial}
         preenchido={preenchido}
         voltarPara={voltar}
