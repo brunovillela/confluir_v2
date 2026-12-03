@@ -551,10 +551,11 @@ Projetos da entidade (orçamento, prazo, autorização, centro de custo), migrad
 | `ordens_pagamento_raw` | jsonb | sim |  |  |  | ids Bubble das ordens, legado. |
 | `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim | `now()` |  |  |  |
+| `departamento_id` | uuid | sim |  | → empresa_departamentos (set null) | nenhum | Departamento responsável pelo projeto; filtra o centro de custo no formulário (o centro é do departamento). |
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `projeto_bubble_id_key`, `projeto_pkey`
+Índices: `projeto_bubble_id_key`, `projeto_departamento_idx`, `projeto_pkey`
 
 ## projeto_marcos
 

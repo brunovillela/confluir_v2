@@ -131,6 +131,7 @@ erDiagram
     uuid emp_proprietaria_id FK
     uuid autorizacao_autoriza_id FK
     uuid centro_custo_id FK
+    uuid departamento_id FK
   }
   projeto_marcos {
     uuid id PK
@@ -180,6 +181,7 @@ erDiagram
   ferramentas_anomalias_sugestoes }o--o| ferramentas_anomalias : "anomalia_id"
   ferramentas_anomalias_sugestoes }o--o| usuarios : "decidido_por"
   projeto }o--o| centros_de_custo : "centro_custo_id"
+  projeto }o--o| empresa_departamentos : "departamento_id"
   projeto }o--o| usuarios : "autorizacao_autoriza_id"
   projeto_marcos }o--|| projeto : "projeto_id"
 ```

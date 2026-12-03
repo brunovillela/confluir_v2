@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
 import { Loader2, Save } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -22,6 +22,7 @@ export type ProjetoFormDados = {
   inicio?: string | null
   termino_previsao?: string | null
   centro_custo_id?: string | null
+  departamento_id?: string | null
   estrategico?: boolean | null
 }
 
@@ -29,13 +30,29 @@ export function ProjetoForm({
   action,
   dados,
   centros,
+  departamentos,
+  travaCentro = null,
 }: {
   action: (prev: EstadoForm, formData: FormData) => Promise<EstadoForm>
   dados?: ProjetoFormDados
-  centros: { id: string; rotulo: string }[]
+  /** Centros que aceitam lançamento, cada um com o departamento dono. */
+  centros: { id: string; rotulo: string; departamentoId: string | null }[]
+  departamentos: { id: string; nome: string }[]
+  /** Por que o departamento e o centro não podem mudar (ordem paga, sem Financeiro). */
+  travaCentro?: string | null
 }) {
   const [estado, formAction, pendente] = useActionState(action, {})
   const envio = useEnvioFormulario(formAction, estado)
+  // O centro de custo é filtrado pelo departamento responsável e só se
+  // habilita depois dele, como em Ajudas e Contratos.
+  const [depto, setDepto] = useState(dados?.departamento_id ?? "")
+  const [centro, setCentro] = useState(dados?.centro_custo_id ?? "")
+  // O centro gravado que não é de departamento nenhum (projeto antigo) segue
+  // na lista, para salvar sem apagá-lo.
+  const centrosVisiveis = centros.filter((c) =>
+    depto ? c.departamentoId === depto : c.id === dados?.centro_custo_id && !c.departamentoId
+  )
+  const centroSelecionado = centrosVisiveis.some((c) => c.id === centro) ? centro : ""
 
   return (
     // Tela larga: os dados à esquerda e o detalhamento (texto longo) à direita,
@@ -114,20 +131,66 @@ export function ProjetoForm({
             />
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
+            <Label htmlFor="departamento_id">Departamento responsável</Label>
+            <select
+              id="departamento_id"
+              name={travaCentro ? undefined : "departamento_id"}
+              value={depto}
+              onChange={(e) => setDepto(e.target.value)}
+              disabled={Boolean(travaCentro)}
+              className={SELECT}
+            >
+              <option value="">Não informado</option>
+              {departamentos.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.nome}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="centro_custo_id">Centro de custo</Label>
             <select
               id="centro_custo_id"
-              name="centro_custo_id"
-              defaultValue={dados?.centro_custo_id ?? ""}
+              name={travaCentro ? undefined : "centro_custo_id"}
+              value={centroSelecionado}
+              onChange={(e) => setCentro(e.target.value)}
+              disabled={(!depto && centrosVisiveis.length === 0) || Boolean(travaCentro)}
               className={SELECT}
             >
-              <option value="">(não vinculado)</option>
-              {centros.map((c) => (
+              <option value="">
+                {!depto
+                  ? "Escolha o departamento primeiro"
+                  : centrosVisiveis.length === 0
+                    ? "Nenhum centro neste departamento"
+                    : "(não vinculado)"}
+              </option>
+              {centrosVisiveis.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.rotulo}
                 </option>
               ))}
             </select>
+            {/* Travado, o select desabilitado não vai no envio: seguem escondidos os
+                valores gravados (não os filtrados, que somem se o centro não for do
+                departamento e apagariam o centro sem ninguém pedir). */}
+            {travaCentro && (
+              <>
+                <input type="hidden" name="departamento_id" value={dados?.departamento_id ?? ""} />
+                <input type="hidden" name="centro_custo_id" value={dados?.centro_custo_id ?? ""} />
+              </>
+            )}
+            {travaCentro ? (
+              <span className="text-warning-fg text-xs">{travaCentro}</span>
+            ) : (
+              dados?.id && (
+                <span className="text-muted-foreground text-xs">
+                  Trocar o centro troca também o das ordens de pagamento do projeto (compras, custeios, reembolsos e
+                  as lançadas direto nele), salvo as com rateio e as de mês já fechado. Com ordem em Processando ou
+                  paga, só o Financeiro troca o centro.
+                </span>
+              )
+            )}
           </div>
         </div>
 

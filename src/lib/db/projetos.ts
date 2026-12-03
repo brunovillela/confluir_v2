@@ -931,6 +931,10 @@ export type DetalheProjeto = {
   autorizacaoQuando: string | null
   centroCustoId: string | null
   centroCustoNome: string | null
+  /** Departamento responsável (o campo do formulário). */
+  departamentoId: string | null
+  departamentoNome: string | null
+  /** Departamentos do sistema antigo (departamentos_assoc_raw), só para exibir. */
   departamentos: string[]
   gasto: GastoProjeto
   /** Ordens de pagamento do projeto (sem as de reembolso, que entram só somadas). */
@@ -967,6 +971,13 @@ export async function obterProjeto(id: string, opcoes: { comFiliados?: boolean }
       .eq("id", centroCustoId)
       .maybeSingle()
     centroCustoNome = texto(cc?.nome_da_conta)
+  }
+
+  const departamentoId = texto(p.departamento_id)
+  let departamentoNome: string | null = null
+  if (departamentoId) {
+    const { data: dep } = await admin.from("empresa_departamentos").select("departamento").eq("id", departamentoId).maybeSingle()
+    departamentoNome = texto(dep?.departamento)
   }
 
   // Departamentos (bubble_ids → nome)
@@ -1034,6 +1045,8 @@ export async function obterProjeto(id: string, opcoes: { comFiliados?: boolean }
     autorizacaoQuando: texto(p.autorizacao_quando),
     centroCustoId,
     centroCustoNome,
+    departamentoId,
+    departamentoNome,
     departamentos,
     gasto: gastos.get(id) ?? gastoVazio(),
     ordens: ordens.get(id) ?? [],
@@ -1140,6 +1153,8 @@ export type DadosProjeto = {
   inicio: string | null
   termino_previsao: string | null
   centro_custo_id: string | null
+  /** Departamento responsável (03/12/2026): filtra o centro de custo. */
+  departamento_id: string | null
   estrategico: boolean
 }
 
@@ -1153,6 +1168,7 @@ function paraColunas(dados: DadosProjeto) {
     inicio: dados.inicio,
     termino_previsao: dados.termino_previsao,
     centro_custo_id: dados.centro_custo_id,
+    departamento_id: dados.departamento_id,
     estrategico: dados.estrategico,
   }
 }
@@ -1186,6 +1202,93 @@ export async function atualizarProjeto(
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) return { erro: `Falha ao salvar projeto: ${mensagemErro(error)}` }
   return {}
+}
+
+/**
+ * CENTRO DO PROJETO NAS ORDENS (03/12/2026). Trocado o centro de custo do
+ * projeto, as ordens de pagamento dele passam ao centro novo: a da compra, a
+ * do custeio, a lançada direto no projeto e a do reembolso. Cada uma passa
+ * pela reclassificação do Financeiro (ordens-reclassificacao.ts), que confere
+ * o centro, respeita o mês fechado e a fatura de cartão e deixa a troca na
+ * trilha da ordem, com o departamento dela mantido. Ficam como estão: a
+ * ordem com rateio (seria desfeito), a cancelada ou estornada, e a da fatura
+ * de viagens e a da remessa de diárias, que juntam vários projetos.
+ */
+export async function aplicarCentroDoProjetoNasOrdens(
+  projetoId: string,
+  centroNovoId: string,
+  usuarioId: string,
+  motivo: string
+): Promise<{ trocadas: number; ficaram: { codigo: string | null; motivo: string }[] }> {
+  const { reclassificarOrdem } = await import("@/lib/db/ordens-reclassificacao")
+  const { ordens, reembolsos } = await gastosDosProjetos([projetoId])
+  const ids = [
+    ...new Set([
+      ...(ordens.get(projetoId) ?? []).map((o) => o.id),
+      ...(reembolsos.get(projetoId) ?? []).map((r) => r.ordemId).filter((v): v is string => !!v),
+    ]),
+  ]
+  const ficaram: { codigo: string | null; motivo: string }[] = []
+  let trocadas = 0
+  if (!ids.length) return { trocadas, ficaram }
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const [atuais, rateios] = await Promise.all([
+    lerEmLotesPorIds<Record<string, unknown>>(ids, (fatia, de, ate) =>
+      admin
+        .from("ordens_pagamento")
+        .select("id, codigo, centro_custo_despesa_id, departamento_id")
+        .eq("emp_proprietaria_id", emp)
+        .in("id", fatia)
+        .order("id")
+        .range(de, ate)
+    ),
+    lerEmLotesPorIds<Record<string, unknown>>(ids, (fatia, de, ate) =>
+      admin.from("ordens_pagamento_rateio").select("ordem_id").in("ordem_id", fatia).order("ordem_id").range(de, ate)
+    ),
+  ])
+  const linhasDeRateio = new Map<string, number>()
+  for (const l of rateios) linhasDeRateio.set(String(l.ordem_id), (linhasDeRateio.get(String(l.ordem_id)) ?? 0) + 1)
+  for (const o of atuais) {
+    const id = String(o.id)
+    const codigo = texto(o.codigo)
+    if (texto(o.centro_custo_despesa_id) === centroNovoId) continue
+    if ((linhasDeRateio.get(id) ?? 0) >= 2) {
+      ficaram.push({ codigo, motivo: "tem rateio entre centros — reclassifique pelo Financeiro" })
+      continue
+    }
+    const r = await reclassificarOrdem(
+      id,
+      usuarioId,
+      { centroId: centroNovoId, departamentoId: texto(o.departamento_id), rateio: [] },
+      motivo
+    )
+    if (r.erro) ficaram.push({ codigo, motivo: r.erro })
+    else trocadas += 1
+  }
+  return { trocadas, ficaram }
+}
+
+/**
+ * O projeto tem ordem de pagamento em Processando ou Paga? Então trocar o
+ * centro de custo dele (que vai para as ordens) é só para o Financeiro.
+ */
+export async function projetoTemOrdemPagaOuProcessando(projetoId: string): Promise<boolean> {
+  const { ordens, reembolsos } = await gastosDosProjetos([projetoId])
+  const pesa = (situacao: string | null) => situacao === "Paga" || situacao === "Processando"
+  return (ordens.get(projetoId) ?? []).some((o) => pesa(o.situacao)) || (reembolsos.get(projetoId) ?? []).some((r) => pesa(r.situacao))
+}
+
+/** Centro de custo atual do projeto (para saber se a edição o trocou). */
+export async function centroDoProjeto(id: string): Promise<string | null> {
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("projeto")
+    .select("centro_custo_id")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  return texto(data?.centro_custo_id)
 }
 
 export async function definirFinalizado(

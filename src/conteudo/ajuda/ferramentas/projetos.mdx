@@ -21,7 +21,8 @@ e a finalização.
   <Passo titulo="Cadastre">
     Em **Novo projeto**, informe o **Título do projeto** e o **Tipo** (Atividades
     sindicais, Eventos culturais ou Obras e reformas), que são obrigatórios. Depois,
-    **Orçamento**, **Início**, **Término previsto**, **Centro de custo**,
+    **Orçamento**, **Início**, **Término previsto**, **Departamento responsável**,
+    **Centro de custo**,
     **Detalhamento** e, se for o caso, **Projeto estratégico**.
   </Passo>
   <Passo titulo="Acompanhe">
@@ -52,13 +53,37 @@ e a finalização.
 | **Tipo** | Sim | Atividades sindicais, Eventos culturais ou Obras e reformas |
 | **Orçamento (R$)** | Não | O teto de gasto. Sem ele, não há saldo nem alerta de estouro |
 | **Início** e **Término previsto** | Não | O término passado sem finalizar deixa o projeto **Atrasado** |
-| **Centro de custo** | Não, mas recomendado | É o centro que as compras e ordens do projeto herdam |
+| **Departamento responsável** | Não, mas recomendado | O departamento que responde pelo projeto. Ele filtra a lista de centros de custo: escolha-o primeiro |
+| **Centro de custo** | Não, mas recomendado | É o centro que as compras e ordens do projeto herdam. Só aparecem os centros do departamento escolhido |
 | **Detalhamento** | Não | Descrição, objetivos e observações |
 | **Projeto estratégico** | Não | Marca o projeto para o filtro **Só estratégicos** e o quadro do topo |
 
-A página do projeto mostra também **Departamentos**. Esse dado não tem campo para
-preencher: vem dos projetos antigos, importados do sistema anterior, e aparece com
-"—" nos novos.
+**Trocar o centro de custo** de um projeto (em **Editar**) troca também o centro das
+ordens de pagamento dele: as das compras e dos custeios do projeto, as dos
+reembolsos a filiados e as lançadas direto no projeto, inclusive as já pagas. Cada
+troca fica na trilha da ordem, com o centro antigo e o novo; o departamento da
+ordem não muda. Ao salvar, a página do projeto diz quantas ordens mudaram. Ficam
+no centro antigo, listadas num aviso:
+
+- a ordem com **rateio** entre centros (a troca desfaria a divisão — reclassifique
+  pelo Financeiro);
+- a ordem paga num mês já **fechado** para a contabilidade (reabra o mês na
+  Exportação contábil, se for o caso);
+- a compra que está numa **fatura de cartão** (reclassifique pela ordem da fatura);
+- a ordem cancelada ou estornada.
+
+A ordem da fatura de viagens e a da remessa de diárias não mudam: elas juntam
+pedidos de vários projetos. Tirar o centro do projeto (deixar "não vinculado") não
+mexe nas ordens.
+
+Se o projeto já tem ordem **Processando** ou **paga**, só quem tem acesso ao
+**Financeiro** (pagamentos) troca o centro de custo e o departamento. Para os
+demais, os dois campos aparecem travados em **Editar**, com o aviso; o resto do
+projeto continua editável.
+
+A página do projeto mostra o **Departamento** responsável. Nos projetos que já
+tinham centro de custo, ele foi preenchido com o departamento do centro; nos
+antigos sem departamento, aparece o que veio do sistema anterior.
 
 Projeto **não se exclui**. O que não vai mais adiante se **finaliza**; o lançado
 por engano pode ser finalizado e, se teve gasto, as despesas transferidas para o

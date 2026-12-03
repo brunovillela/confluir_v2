@@ -6,8 +6,15 @@ import { redirect } from "next/navigation"
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { concluirTarefasPendentes, definirSituacaoDemanda, demandaDoProjeto } from "@/lib/db/nucleo"
+import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
+import { validarCentroDoDepartamento } from "@/lib/db/contratos"
+import { listarCentrosCusto } from "@/lib/db/financeiro"
+import { podeAcessar } from "@/lib/permissoes"
 import {
+  aplicarCentroDoProjetoNasOrdens,
   atualizarProjeto,
+  centroDoProjeto,
+  projetoTemOrdemPagaOuProcessando,
   criarMarco,
   criarProjeto,
   definirFinalizado,
@@ -41,6 +48,7 @@ function lerDados(formData: FormData): DadosProjeto {
     inicio: dataISO(texto(formData, "inicio")),
     termino_previsao: dataISO(texto(formData, "termino_previsao")),
     centro_custo_id: texto(formData, "centro_custo_id") || null,
+    departamento_id: texto(formData, "departamento_id") || null,
     estrategico: texto(formData, "estrategico") === "1",
   }
 }
@@ -53,6 +61,8 @@ export async function criarProjetoAction(
   const dados = lerDados(formData)
   if (!dados.titulo) return { erro: "Informe o título do projeto." }
   if (!dados.tipo) return { erro: "Selecione o tipo do projeto." }
+  const erroCentro = await validarCentroDoDepartamento(dados.centro_custo_id, dados.departamento_id)
+  if (erroCentro) return { erro: erroCentro }
 
   const { id, erro } = await criarProjeto(dados)
   if (erro) return { erro }
@@ -64,18 +74,61 @@ export async function atualizarProjetoAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("ferramentas_projetos_edicao")
+  const sessao = await requirePermissao("ferramentas_projetos_edicao")
   const id = texto(formData, "projeto_id")
   if (!id) return { erro: "Projeto inválido." }
   const dados = lerDados(formData)
   if (!dados.titulo) return { erro: "Informe o título do projeto." }
   if (!dados.tipo) return { erro: "Selecione o tipo do projeto." }
 
+  const centroAntes = await centroDoProjeto(id)
+  // Confere o par departamento/centro quando um deles foi escolhido agora; o
+  // projeto antigo que guarda um centro sem departamento salva sem perdê-lo.
+  if ((dados.centro_custo_id ?? null) !== centroAntes || dados.departamento_id) {
+    const erroCentro = await validarCentroDoDepartamento(dados.centro_custo_id, dados.departamento_id)
+    if (erroCentro) return { erro: erroCentro }
+  }
+  // Com ordem em Processando ou paga, o centro (que vai para as ordens) é
+  // decisão do Financeiro — a mesma chave da reclassificação da ordem.
+  if (
+    (dados.centro_custo_id ?? null) !== centroAntes &&
+    !podeAcessar(sessao.permissoes, "financeiro_pagamento") &&
+    (await projetoTemOrdemPagaOuProcessando(id))
+  ) {
+    return {
+      erro: "Este projeto tem ordem de pagamento em Processando ou paga: o centro de custo só pode ser trocado pelo Financeiro.",
+    }
+  }
   const { erro } = await atualizarProjeto(id, dados)
   if (erro) return { erro }
+  // Centro trocado: as ordens do projeto vão junto (ver aplicarCentroDoProjetoNasOrdens).
+  let resumo = ""
+  if (dados.centro_custo_id && dados.centro_custo_id !== centroAntes) {
+    const centros = await listarCentrosCusto()
+    const nome = (cid: string | null) => {
+      const c = cid ? centros.find((x) => x.id === cid) : undefined
+      return c ? rotuloCentroCusto(c) : "sem centro"
+    }
+    const r = await aplicarCentroDoProjetoNasOrdens(
+      id,
+      dados.centro_custo_id,
+      sessao.usuario.id,
+      `Centro de custo do projeto trocado (${nome(centroAntes)} → ${nome(dados.centro_custo_id)})`
+    )
+    resumo = `&ordens=${r.trocadas}&ficaram=${r.ficaram.length}`
+    if (r.ficaram.length) {
+      resumo += `&quais=${encodeURIComponent(
+        r.ficaram
+          .slice(0, 5)
+          .map((f) => `${f.codigo ?? "ordem"}: ${f.motivo}`)
+          .join(" | ")
+      )}`
+    }
+    revalidatePath("/painel/financeiro/ordens")
+  }
   revalidatePath("/painel/ferramentas/projetos")
   revalidatePath(`/painel/ferramentas/projetos/${id}`)
-  redirect(`/painel/ferramentas/projetos/${id}?salvo=1`)
+  redirect(`/painel/ferramentas/projetos/${id}?salvo=1${resumo}`)
 }
 
 export async function alternarFinalizadoAction(

@@ -5,17 +5,16 @@ import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
-import { listarCentrosCusto } from "@/lib/db/financeiro"
+import { listarCentrosCustoParaCompra, listarDepartamentos } from "@/lib/db/compras"
 
 import { criarProjetoAction } from "../actions"
 import { ProjetoForm } from "../projeto-form"
-import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
 
 export const metadata: Metadata = { title: "Novo projeto — Confluir" }
 
 export default async function NovoProjetoPage() {
   await requirePermissao("ferramentas_projetos_edicao")
-  const centros = await listarCentrosCusto()
+  const [centros, departamentos] = await Promise.all([listarCentrosCustoParaCompra(), listarDepartamentos()])
 
   return (
     <>
@@ -33,10 +32,8 @@ export default async function NovoProjetoPage() {
         <CardContent className="pt-6">
           <ProjetoForm
             action={criarProjetoAction}
-            centros={centros.map((c) => ({
-              id: c.id,
-              rotulo: rotuloCentroCusto(c),
-            }))}
+            centros={centros.map((c) => ({ id: c.id, rotulo: c.nome, departamentoId: c.departamentoId }))}
+            departamentos={departamentos}
           />
         </CardContent>
       </Card>

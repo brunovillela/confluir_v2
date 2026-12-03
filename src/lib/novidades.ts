@@ -88,6 +88,11 @@ export const NOVIDADES: Novidade[] = [
           "Projetos: a página do projeto e os formulários de Novo projeto e Editar aproveitam a largura da tela — dados e orçamento numa faixa só, com Pago, A pagar, Comprometido, Gasto e Saldo lado a lado; no formulário, os campos à esquerda e o detalhamento à direita.",
       },
       {
+        modulo: "Ferramentas",
+        texto:
+          "Projetos: o formulário ganhou o Departamento responsável, que filtra o centro de custo — o centro só aparece depois do departamento, e só os dele. Trocar o centro de um projeto troca também o das ordens de pagamento dele (compras, custeios, reembolsos e as lançadas direto), salvo as com rateio, de mês fechado ou em fatura de cartão, que ficam listadas num aviso. Se o projeto já tem ordem em Processando ou paga, só quem tem acesso ao Financeiro troca o departamento e o centro.",
+      },
+      {
         modulo: "Filiados",
         texto:
           "Reembolsos: reembolso ligado a um projeto gera a ordem no centro de custo do projeto, como nas compras; sem projeto, segue o centro da Configuração. Trocar o projeto de um reembolso troca também o centro da ordem.",

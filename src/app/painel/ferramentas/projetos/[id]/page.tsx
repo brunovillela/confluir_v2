@@ -45,7 +45,8 @@ export default async function ProjetoPage({
 }: {
   params: Promise<{ id: string }>
   /** incluir: abre o cartão vazio de Marcos ou de Tarefas com o formulário (botões do topo). */
-  searchParams: Promise<{ salvo?: string; incluir?: string }>
+  /** ordens/ficaram/quais: resultado da troca do centro do projeto nas ordens (Editar). */
+  searchParams: Promise<{ salvo?: string; incluir?: string; ordens?: string; ficaram?: string; quais?: string }>
 }) {
   const sessao = await requirePermissao("ferramentas_projetos", [
     "ferramentas_projetos_edicao",
@@ -57,7 +58,7 @@ export default async function ProjetoPage({
   // Mesma chave da página do reembolso: o nome e o tipo só para quem a abre.
   const veReembolsos = podeAcessar(sessao.permissoes, "filiacao_reembolsos", ["filiacao_gestao"])
   const { id } = await params
-  const { salvo, incluir } = await searchParams
+  const { salvo, incluir, ordens: ordensTrocadas, ficaram, quais } = await searchParams
 
   const [projeto, tarefas, demanda, pessoas, avulsas, marcos, modelos, destinos, transferencias] = await Promise.all([
     obterProjeto(id, { comFiliados: veReembolsos }),
@@ -119,7 +120,31 @@ export default async function ProjetoPage({
 
       {salvo && (
         <Alert className="border-success/40 text-success-fg">
-          <AlertDescription>Projeto salvo com sucesso.</AlertDescription>
+          <AlertDescription>
+            Projeto salvo com sucesso.
+            {ordensTrocadas != null &&
+              (Number(ordensTrocadas) > 0
+                ? ` O centro de custo novo passou para ${ordensTrocadas} ${Number(ordensTrocadas) === 1 ? "ordem" : "ordens"} de pagamento do projeto.`
+                : " Nenhuma ordem de pagamento do projeto precisou trocar de centro.")}
+          </AlertDescription>
+        </Alert>
+      )}
+      {salvo && Number(ficaram) > 0 && (
+        <Alert className="border-warning/40 bg-warning/10">
+          <CircleAlert />
+          <AlertDescription>
+            <p>
+              {ficaram} {Number(ficaram) === 1 ? "ordem" : "ordens"} do projeto {Number(ficaram) === 1 ? "ficou" : "ficaram"} no centro
+              antigo:
+            </p>
+            {quais && (
+              <ul className="mt-1 grid gap-0.5 text-xs">
+                {quais.split(" | ").map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+            )}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -188,8 +213,8 @@ export default async function ProjetoPage({
             <Dado rotulo="Tipo">{projeto.tipo ?? "—"}</Dado>
             <Dado rotulo="Período">{periodo}</Dado>
             <Dado rotulo="Centro de custo">{projeto.centroCustoNome ?? "—"}</Dado>
-            <Dado rotulo="Departamentos">
-              {projeto.departamentos.length > 0 ? projeto.departamentos.join(", ") : "—"}
+            <Dado rotulo="Departamento">
+              {projeto.departamentoNome ?? (projeto.departamentos.length > 0 ? projeto.departamentos.join(", ") : "—")}
             </Dado>
           </dl>
           {projeto.detalhamento && (
