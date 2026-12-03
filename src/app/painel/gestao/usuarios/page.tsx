@@ -17,18 +17,24 @@ import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { AvatarPessoa } from "@/components/pessoa-nome"
 import { requirePermissao } from "@/lib/auth"
 import { listarAcessos, previaOnboarding } from "@/lib/db/acessos"
+import { administradoresEFatores, configSeguranca } from "@/lib/db/acessos-seguranca"
 import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 
+import { Exigir2faForm } from "./seguranca-forms"
 import { ConcederAcesso, OnboardingLote } from "./usuarios-forms"
 
 export const metadata: Metadata = { title: "Usuários e permissões — Confluir" }
 
 export default async function UsuariosPage() {
-  await requirePermissao("permissoes", ["gestao_sistema"])
-  const [acessos, previa] = await Promise.all([
+  const sessao = await requirePermissao("permissoes", ["gestao_sistema"])
+  const [acessos, previa, seguranca, admins] = await Promise.all([
     listarAcessos(),
     previaOnboarding(),
+    configSeguranca(),
+    administradoresEFatores().catch(() => []),
   ])
+  const adminsSemFator = admins.filter((a) => a.ativo === false)
+  const euSemFator = adminsSemFator.some((a) => a.usuarioId === String(sessao.usuario.id))
   const fotos = await fotosDosUsuarios(acessos.map((a) => a.id))
 
   return (
@@ -88,6 +94,50 @@ export default async function UsuariosPage() {
           semEmail={previa.semEmail}
         />
       </GrupoColapsavel>
+
+      {seguranca.disponivel && (
+        <div id="duas-etapas">
+          <GrupoColapsavel
+            titulo="Verificação em duas etapas dos administradores"
+            descricao="Código do aplicativo autenticador além da senha, para quem administra o sistema"
+            resumo={
+              seguranca.exigir2faAdmins ? (
+                <Badge className="bg-success text-success-foreground">Exigida</Badge>
+              ) : adminsSemFator.length ? (
+                <Badge variant="warning">{adminsSemFator.length} sem o aplicativo</Badge>
+              ) : (
+                <Badge variant="secondary">Opcional</Badge>
+              )
+            }
+          >
+            <div className="grid gap-4">
+              {admins.length > 0 && (
+                <ul className="grid gap-1 text-sm">
+                  {admins.map((a) => (
+                    <li key={a.usuarioId} className="flex flex-wrap items-center justify-between gap-2 border-b py-1 last:border-0">
+                      <Link href={`/painel/gestao/usuarios/${a.usuarioId}`} className="hover:underline">
+                        {a.nome}
+                      </Link>
+                      {a.ativo === true ? (
+                        <Badge className="bg-success text-success-foreground">Ativa</Badge>
+                      ) : a.ativo === false ? (
+                        <Badge variant="secondary">Não cadastrada</Badge>
+                      ) : (
+                        <Badge variant="outline">Não foi possível conferir</Badge>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Exigir2faForm exigir={seguranca.exigir2faAdmins} semFator={adminsSemFator.length} euSemFator={euSemFator} />
+              <p className="text-muted-foreground text-xs">
+                Cada pessoa cadastra o aplicativo em Meu perfil → Segurança da conta. Quem perder o celular tem a verificação redefinida na ficha
+                (o administrador entra só com a senha e cadastra outro na hora).
+              </p>
+            </div>
+          </GrupoColapsavel>
+        </div>
+      )}
 
       <Card>
         <CardContent>

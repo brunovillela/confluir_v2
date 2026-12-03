@@ -235,7 +235,7 @@ async function sinais(podeUsuarios: boolean, podeConfig: boolean): Promise<Sinal
         : admins.length === 1
           ? "O administrador usa verificação em duas etapas"
           : `Todos os ${admins.length} administradores usam verificação em duas etapas`,
-      href: "/painel/gestao/usuarios",
+      href: "/painel/gestao/usuarios#duas-etapas",
       alerta: sem2fa.length > 0,
     })
   }

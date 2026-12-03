@@ -83,7 +83,7 @@
     },
     {
       "path": "/api/gestao/email/saldo/tick",
-      "schedule": "7 * * * *"
+      "schedule": "7,22,37,52 * * * *"
     }
   ]
 }

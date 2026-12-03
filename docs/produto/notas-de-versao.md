@@ -55,7 +55,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Gestão
 
 - Usuários: dá para unificar dois cadastros da mesma pessoa mesmo quando os dois têm login. Você escolhe qual login fica, e o outro é desligado.
-- E-mail: a tela mostra os créditos que restam no Brevo e para quantos dias eles dão no ritmo atual. O sistema confere o saldo de hora em hora e avisa a Gestão quando faltam poucos dias e quando os créditos acabam — sem crédito, o Brevo aceita os e-mails mas não os entrega.
+- E-mail: a tela mostra os créditos que restam no Brevo e para quantos dias eles dão no ritmo atual. O sistema confere o saldo a cada 15 minutos e avisa a Gestão quando faltam poucos dias e quando os créditos acabam — sem crédito, o Brevo aceita os e-mails mas não os entrega.
+- E-mail: a Gestão é avisada quando a maioria dos e-mails aceitos pelo provedor na última hora não teve confirmação de entrega — falta de crédito, conta suspensa, domínio bloqueado ou retorno parado. A conferência roda a cada 15 minutos.
+- Usuários: a entidade pode exigir a verificação em duas etapas de quem administra o sistema (usuários e permissões, configurações ou Gestão do sistema). A tela lista quem já cadastrou o aplicativo autenticador; quem ainda não cadastrou só abre o painel depois de cadastrar.
 
 ## 02/12/2026 — Correções em vários módulos
 

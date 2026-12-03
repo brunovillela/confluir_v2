@@ -52,7 +52,7 @@ export async function linhaDoTempoGestao(f: FiltroLinhaDoTempo): Promise<{ itens
   const n = f.limite
 
   const [eventos, avisos, auditoria, chaves, ciclos, itens] = await Promise.all([
-    quer("ia") || quer("email") || quer("revisao")
+    quer("ia") || quer("email") || quer("revisao") || quer("acessos")
       ? linhas(
           (() => {
             let q = db
@@ -217,7 +217,7 @@ export async function linhaDoTempoGestao(f: FiltroLinhaDoTempo): Promise<{ itens
   }
 
   for (const l of eventos) {
-    const area = l.area === "email" ? "email" : l.area === "revisao" ? "revisao" : "ia"
+    const area = l.area === "email" ? "email" : l.area === "revisao" ? "revisao" : l.area === "acessos" ? "acessos" : "ia"
     saida.push({
       id: `ev:${l.id}`,
       momento: iso(l.criado_em),
@@ -226,7 +226,14 @@ export async function linhaDoTempoGestao(f: FiltroLinhaDoTempo): Promise<{ itens
       detalhe: texto(l.detalhe),
       pessoa: nome(l.usuario_id),
       automatico: false,
-      link: area === "email" ? "/painel/gestao/email" : area === "revisao" ? "/painel/gestao/usuarios/revisao#periodica" : "/painel/gestao/ia",
+      link:
+        area === "email"
+          ? "/painel/gestao/email"
+          : area === "revisao"
+            ? "/painel/gestao/usuarios/revisao#periodica"
+            : area === "acessos"
+              ? "/painel/gestao/usuarios#duas-etapas"
+              : "/painel/gestao/ia",
     })
   }
 

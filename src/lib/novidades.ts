@@ -68,7 +68,9 @@ export const NOVIDADES: Novidade[] = [
     titulo: "Projetos: reembolsos e diárias na página do projeto",
     itens: [
       { modulo: "Gestão", texto: "Usuários: dá para unificar dois cadastros da mesma pessoa mesmo quando os dois têm login. Você escolhe qual login fica, e o outro é desligado." },
-      { modulo: "Gestão", texto: "E-mail: a tela mostra os créditos que restam no Brevo e para quantos dias eles dão no ritmo atual. O sistema confere o saldo de hora em hora e avisa a Gestão quando faltam poucos dias e quando os créditos acabam — sem crédito, o Brevo aceita os e-mails mas não os entrega." },
+      { modulo: "Gestão", texto: "E-mail: a tela mostra os créditos que restam no Brevo e para quantos dias eles dão no ritmo atual. O sistema confere o saldo a cada 15 minutos e avisa a Gestão quando faltam poucos dias e quando os créditos acabam — sem crédito, o Brevo aceita os e-mails mas não os entrega." },
+      { modulo: "Gestão", texto: "E-mail: a Gestão é avisada quando a maioria dos e-mails aceitos pelo provedor na última hora não teve confirmação de entrega — falta de crédito, conta suspensa, domínio bloqueado ou retorno parado. A conferência roda a cada 15 minutos." },
+      { modulo: "Gestão", texto: "Usuários: a entidade pode exigir a verificação em duas etapas de quem administra o sistema (usuários e permissões, configurações ou Gestão do sistema). A tela lista quem já cadastrou o aplicativo autenticador; quem ainda não cadastrou só abre o painel depois de cadastrar." },
       { modulo: "Hospedagem", texto: "Demanda garantida: o hotel fatura cada mês pela Nova fatura, com o valor calculado noite a noite. No cadastro do hotel, escolha o que a fatura cobra: todos os quartos dedicados (padrão), os quartos reservados ou os quartos usados." },
       {
         modulo: "Financeiro",

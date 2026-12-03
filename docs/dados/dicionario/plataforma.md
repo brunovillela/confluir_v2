@@ -2,7 +2,7 @@
 
 # Plataforma, acesso e auditoria
 
-44 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
+45 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -11,6 +11,7 @@
 | [acessos_revisao_ciclos](#acessos_revisao_ciclos) | identificação | Campanha de revisão periódica de acessos (Gestão › Usuários › Revisão de acessos, 20/11/2026): quando abriu, prazo e quando encerrou. |
 | [acessos_revisao_config](#acessos_revisao_config) | — | Revisão periódica de acessos automática (Gestão, 29/11/2026): se o ciclo abre sozinho a cada trimestre e o prazo de resposta. |
 | [acessos_revisao_itens](#acessos_revisao_itens) | identificação | Cada pessoa com acesso ao painel numa revisão periódica: quem revisa (coordenador do departamento ou a Gestão), o retrato do acesso, a decis… |
+| [acessos_seguranca_config](#acessos_seguranca_config) | — | Segurança do acesso ao painel por entidade (Gestão, 03/12/2026): se os administradores precisam da verificação em duas etapas. |
 | [analitica_atualizacoes](#analitica_atualizacoes) | — | Controle técnico da última atualização de cada visão materializada analítica (fato_filiacao_mensal, fato_frota_mensal etc.) e quanto tempo l… |
 | [api_chaves](#api_chaves) | **credencial (nunca exportar)** | Chave de acesso à API pública do tenant (lib/api-publica.ts): guarda só o prefixo e o hash, escopos permitidos, uso e revogação. |
 | [api_requisicoes](#api_requisicoes) | identificação | Log de cada requisição à API pública /api/v1 (achado M6 da RIPD da base multi-entidade): chave, rota, parâmetros, status HTTP e quantidade d… |
@@ -182,6 +183,23 @@ Cada pessoa com acesso ao painel numa revisão periódica: quem revisa (coordena
 Checks: `acessos_revisao_itens_decisao_valida` `CHECK (((decisao IS NULL) OR (decisao = ANY (ARRAY['manter'::text, 'retirar'::text, 'ajustar'::text]))))`
 
 Índices: `acessos_revisao_itens_ciclo_idx`, `acessos_revisao_itens_pkey`, `acessos_revisao_itens_revisor_idx`, `acessos_revisao_itens_unico`
+
+## acessos_seguranca_config
+
+Segurança do acesso ao painel por entidade (Gestão, 03/12/2026): se os administradores precisam da verificação em duas etapas.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `exigir_2fa_admins` | boolean | não | `false` |  |  | true = quem tem usuários e permissões, configurações ou Gestão do sistema só usa o painel depois de cadastrar o aplicativo autenticador. |
+| `atualizado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem mudou a configuração por último. |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Índices: `acessos_seguranca_config_pkey`
 
 ## analitica_atualizacoes
 

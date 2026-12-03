@@ -1,9 +1,10 @@
 import { createServerClient } from "@supabase/ssr"
-import { createClient as createServiceClient } from "@supabase/supabase-js"
+import { createClient as createServiceClient, type SupabaseClient } from "@supabase/supabase-js"
 import { NextResponse, type NextRequest } from "next/server"
 
 import { APP_DOMAIN, EMP_PROPRIETARIA_ID, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env"
 import {
+  ehAdministrador,
   fatorVerificado,
   mfaObrigatorio,
   permissoesExigem2FA,
@@ -18,6 +19,27 @@ import { resolverPermissoesComPerfis } from "@/lib/permissoes-resolver"
 import { destinoDoPortal } from "@/lib/portal-destino"
 import { assinarTenant } from "@/lib/tenant-assinatura"
 import { subdominioDoHost } from "@/lib/tenant-host"
+
+/**
+ * A entidade exige 2FA dos administradores? (Gestão › Usuários, 03/12/2026.)
+ * Lido só quando um administrador sem fator abre o painel, e guardado por um
+ * minuto por instância: mudar a opção vale em até um minuto. Sem a tabela
+ * (migração pendente) ou com erro, não exige — nunca tranca o painel.
+ */
+const exige2faCache = new Map<string, { valor: boolean; ate: number }>()
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- o cliente do proxy é criado sem tipos do banco
+async function entidadeExige2faAdmins(admin: SupabaseClient<any>, tenantId: string): Promise<boolean> {
+  const c = exige2faCache.get(tenantId)
+  if (c && c.ate > Date.now()) return c.valor
+  const { data, error } = await admin
+    .from("acessos_seguranca_config")
+    .select("exigir_2fa_admins")
+    .eq("emp_proprietaria_id", tenantId)
+    .maybeSingle()
+  const valor = !error && data?.exigir_2fa_admins === true
+  exige2faCache.set(tenantId, { valor, ate: Date.now() + 60_000 })
+  return valor
+}
 
 /**
  * Proxy (ex-middleware) — responsável por:
@@ -253,6 +275,10 @@ export async function proxy(request: NextRequest) {
     // só abre a tela de cadastro do aplicativo autenticador.
     if (permissoesExigem2FA(permissoesEfetivas) && !fatorVerificado(user)) {
       return redirecionar(ROTA_SEGURANCA, { obrigatorio: "1", voltar: "/painel/perfil" })
+    }
+    // Administrador sem fator numa entidade que exige o 2FA deles.
+    if (ehAdministrador(permissoesEfetivas) && !fatorVerificado(user) && (await entidadeExige2faAdmins(admin, tenantId))) {
+      return redirecionar(ROTA_SEGURANCA, { obrigatorio: "1", voltar: "/painel/gestao" })
     }
 
     const modulo = moduloDaRota(pathname)

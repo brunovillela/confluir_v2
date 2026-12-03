@@ -440,7 +440,7 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
                 <span className={saldo.situacao.nivel ? "text-destructive font-medium" : undefined}>{saldo.frase}</span>
               </p>
               <p className="text-muted-foreground text-xs">
-                Sem créditos, o Brevo aceita os e-mails e não os entrega. O sistema confere o saldo de hora em hora e avisa a Gestão quando ele cobre
+                Sem créditos, o Brevo aceita os e-mails e não os entrega. O sistema confere o saldo a cada 15 minutos e avisa a Gestão quando ele cobre
                 poucos dias de envio e quando zera.
               </p>
             </div>

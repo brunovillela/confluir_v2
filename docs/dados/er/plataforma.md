@@ -34,6 +34,10 @@ erDiagram
     uuid decidido_por FK
     uuid tratado_por FK
   }
+  acessos_seguranca_config {
+    uuid emp_proprietaria_id PK,FK
+    uuid atualizado_por FK
+  }
   analitica_atualizacoes {
     text fato PK
   }
@@ -236,6 +240,7 @@ erDiagram
   acessos_revisao_itens }o--o| usuarios : "tratado_por"
   acessos_revisao_itens }o--|| acessos_revisao_ciclos : "ciclo_id"
   acessos_revisao_itens }o--|| usuarios : "usuario_id"
+  acessos_seguranca_config }o--o| usuarios : "atualizado_por"
   api_requisicoes }o--o| api_chaves : "chave_id"
   auditoria_regras }o--o| usuarios : "atualizado_por"
   email_bloqueios }o--o| usuarios : "criado_por"

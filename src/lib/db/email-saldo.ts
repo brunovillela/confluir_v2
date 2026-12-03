@@ -2,9 +2,10 @@ import "server-only"
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 
-import { avisarSaldoEmail } from "@/lib/db/email-avisos"
+import { avisarEntregaParada, avisarSaldoEmail } from "@/lib/db/email-avisos"
 import { contaEnvioDaEntidade } from "@/lib/db/email-conta"
 import { hojeBrasilia } from "@/lib/acessos-revisao-agenda"
+import { entregaParada, janelaDoVigia, periodoDoAviso, textoEntregaParada } from "@/lib/email-entrega"
 import { fraseSaldo, saldoDoPlano, situacaoSaldo, textoAvisoSaldo, type PlanoBrevo, type SaldoEmail, type SituacaoSaldo } from "@/lib/email-saldo"
 import { createServiceClient } from "@/lib/supabase/admin"
 
@@ -59,7 +60,7 @@ async function enviadosNoRitmo(svc: SupabaseClient, emp: string): Promise<number
 
 export type ResultadoSaldoTick = { conta: string; creditos?: number; dias?: number | null; nivel?: string | null; avisadas: number; erro?: string }
 
-/** Agendador de hora em hora: confere o saldo de cada conta Brevo em uso e avisa a Gestão. */
+/** Agendador (a cada 15 minutos): confere o saldo de cada conta Brevo em uso e avisa a Gestão. */
 export async function conferirSaldosEmail(svc: SupabaseClient, unico?: string | null): Promise<ResultadoSaldoTick[]> {
   let q = svc.from("tenants").select("empresa_id")
   if (unico) q = q.eq("empresa_id", unico)
@@ -142,4 +143,54 @@ export async function saldoDaContaDeEnvio(emp: string): Promise<SaldoNaTela | nu
   }
   memo.set(emp, { valor, ate: Date.now() + 10 * 60_000 })
   return valor
+}
+
+// ── Vigia de entrega ────────────────────────────────────────────────────────
+
+export type ResultadoVigia = { tenant: string; total: number; comRetorno: number; parada: boolean; avisou: boolean; erro?: string }
+
+/**
+ * Para cada entidade que mandou pelo Brevo na janela madura (lib/email-entrega.ts):
+ * quantos e-mails aceitos tiveram retorno (entregue, adiado ou rejeitado). Só
+ * conta onde o retorno existe: a conta da plataforma (webhook ligado) e a
+ * conta própria do Brevo com o token do webhook gerado. O Resend não tem
+ * retorno no sistema: fica de fora.
+ */
+export async function vigiarEntregas(svc: SupabaseClient, unico?: string | null): Promise<ResultadoVigia[]> {
+  const { de, ate } = janelaDoVigia()
+  let q = svc.from("tenants").select("empresa_id")
+  if (unico) q = q.eq("empresa_id", unico)
+  const { data } = await q
+  const emps = [...new Set((data ?? []).map((t) => String(t.empresa_id)))]
+  const resultados: ResultadoVigia[] = []
+  for (const emp of emps) {
+    try {
+      const base = () =>
+        svc
+          .from("email_envios")
+          .select("id", { count: "exact", head: true })
+          .eq("emp_proprietaria_id", emp)
+          .eq("provedor", "brevo")
+          .eq("situacao", "enviado")
+          .gte("criado_em", de)
+          .lt("criado_em", ate)
+      const { count: total } = await base()
+      if (!total) continue
+      const conta = await contaEnvioDaEntidade(emp)
+      const plataforma = !(conta.credencial && conta.remetenteEmail)
+      if (!plataforma) {
+        const { data: cfg } = await svc.from("email_config").select("webhook_token_final").eq("emp_proprietaria_id", emp).maybeSingle()
+        if (!cfg?.webhook_token_final) continue
+      }
+      const { count } = await base().or("entregue_em.not.is.null,adiado_em.not.is.null,rejeitado_em.not.is.null")
+      const comRetorno = count ?? 0
+      const parada = entregaParada(total, comRetorno)
+      const avisou = parada ? await avisarEntregaParada(emp, periodoDoAviso(), textoEntregaParada(total, comRetorno, de, ate, plataforma)) : false
+      resultados.push({ tenant: emp, total, comRetorno, parada, avisou })
+    } catch (e) {
+      console.error("vigia de entrega do e-mail:", e)
+      resultados.push({ tenant: emp, total: 0, comRetorno: 0, parada: false, avisou: false, erro: "falha na conferência" })
+    }
+  }
+  return resultados
 }

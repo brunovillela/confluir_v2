@@ -227,7 +227,7 @@ export function conferirFalhasEmail(emp: string): void {
 // ── Saldo do Brevo ──────────────────────────────────────────────────────────
 
 /**
- * Saldo de créditos do Brevo baixo ou zerado (agendador de hora em hora,
+ * Saldo de créditos do Brevo baixo ou zerado (agendador a cada 15 minutos,
  * lib/db/email-saldo.ts). Uma vez por dia por nível; o zerado marca também o
  * baixo do dia. Aguarda o envio: roda só no agendador.
  */
@@ -238,6 +238,22 @@ export async function avisarSaldoEmail(emp: string, nivel: "zerado" | "baixo", t
     texto,
     assunto: nivel === "zerado" ? "E-mails sem crédito: não estão sendo entregues" : "Créditos de e-mail acabando",
     link: `${LINK}#conta`,
+  })
+  return true
+}
+
+// ── Entrega parada ──────────────────────────────────────────────────────────
+
+/**
+ * O vigia de entrega (lib/email-entrega.ts) viu a maioria dos e-mails aceitos
+ * sem retorno do provedor. No máximo um aviso a cada 6 horas.
+ */
+export async function avisarEntregaParada(emp: string, periodo: string, texto: string): Promise<boolean> {
+  if (!(await marcar(emp, `entrega:${periodo}`))) return false
+  await enviarAviso(emp, {
+    texto,
+    assunto: "E-mails aceitos e não entregues",
+    link: `${LINK}?periodo=7d#historico`,
   })
   return true
 }

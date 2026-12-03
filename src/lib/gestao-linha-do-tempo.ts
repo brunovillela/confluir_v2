@@ -49,6 +49,8 @@ const ROTULO_ACAO: Record<string, string> = {
   email_webhook: "Gerou o token do webhook de e-mail",
   // Revisão de acessos
   revisao_automatica: "Alterou a revisão automática de acessos",
+  // Acessos
+  exigir_2fa_admins: "Alterou a exigência de duas etapas dos administradores",
 }
 
 export function rotuloAcaoGestao(acao: string): string {

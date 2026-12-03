@@ -41,6 +41,17 @@ export function permissoesExigem2FA(p: Record<string, unknown> | null | undefine
   )
 }
 
+/**
+ * Administrador do sistema: quem cuida de usuários e permissões, das
+ * configurações ou da Gestão do sistema (o mesmo critério do alerta da Saúde
+ * do sistema). A entidade pode exigir deles a verificação em duas etapas
+ * (Gestão › Usuários, 03/12/2026), independente de MFA_OBRIGATORIO.
+ */
+export function ehAdministrador(p: Record<string, unknown> | null | undefined): boolean {
+  if (!p) return false
+  return p.concede_tudo === true || p.permissoes === true || p.configuracoes === true || p.gestao_sistema === true
+}
+
 /** Só caminhos internos (uma barra, sem `//`), senão o padrão. */
 export function destinoSeguro(next: string | null | undefined, padrao: string): string {
   return next && /^\/(?![/\\])/.test(next) ? next : padrao

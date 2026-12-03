@@ -3,7 +3,7 @@
  * Quando os créditos acabam, o Brevo aceita o e-mail pela API (responde com
  * sucesso) e não entrega: nada falha do nosso lado, e o aviso de "falhas
  * seguidas" não dispara. Foi o que aconteceu em 03/12/2026, das 10h às 14h.
- * Por isso o agendador consulta o saldo de hora em hora
+ * Por isso o agendador consulta o saldo a cada 15 minutos
  * (lib/db/email-saldo.ts) e avisa a Gestão antes de acabar e quando acaba.
  * Sem `server-only`: testada em tests/unidade/gestao-email-saldo.spec.ts.
  */

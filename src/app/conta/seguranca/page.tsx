@@ -65,7 +65,7 @@ export default async function SegurancaPage({
         {obrigatorio === "1" && verificados.length === 0 && (
           <Alert variant="warning">
             <AlertDescription>
-              O seu perfil de acesso aprova pagamentos, administra usuários ou configurações.
+              O seu perfil de acesso aprova pagamentos ou administra usuários, configurações ou a Gestão do sistema.
               Por isso a verificação em duas etapas é obrigatória: cadastre o aplicativo abaixo
               para continuar usando o sistema.
             </AlertDescription>
