@@ -26,6 +26,7 @@ que acontece com cada votação.
 | --- | --- |
 | **Propostas novas no grupo** | **Livres**, **Até um número por grupo** ou **Proibidas**. Com "Proibidas", o botão **Nova proposta do grupo** some e aparece "O regimento não admite propostas novas nos grupos: registre como apontamento numa proposta existente." |
 | **Máximo de propostas novas por grupo** | Só aparece com "Até um número por grupo" (padrão 2). Atingido o número, o grupo não registra outra. |
+| **Proposta de outra etapa entra com ao menos** | Percentual a favor que a proposta precisa ter tido na etapa de origem para ser trazida por **Buscar do …** (veja **Propostas da etapa anterior**, abaixo). 0 = todas as aprovadas. |
 | **Máximo de propostas que o grupo entrega** | 0 = sem limite. Só gera alerta (veja **Cota de saída do regimento**, abaixo). |
 | **Máximo por eixo** | 0 = sem limite. Também só alerta, por grupo e eixo. |
 | **Propostas novas em plenária** | Usada na mesa da plenária (veja o artigo da plenária). |
@@ -63,9 +64,19 @@ trabalho:
 
 - **Consolidação**: a tela da relatoria geral.
 - **Mesa da plenária**: a votação final (artigo próprio).
+- **Mesa diretora**: quem dirige os trabalhos (veja
+  [Congressos: verificação de poderes](/painel/ajuda/representacao/congressos-poderes)).
+- **Regimento e destaques**.
+- **Folhas em papel**: as folhas de assinaturas das moções e os boletins das
+  urnas, assinados no papel e anexados como prova. Com algo lançado do papel
+  sem a folha, o botão mostra o selo "N sem folha" (veja
+  [Congressos: o dia do evento](/painel/ajuda/representacao/congressos-dia)).
 - **Assistente da IA · ler o caderno**: só aparece se a IA não estiver
   desligada.
 - **Aplicar a votação dos grupos**: só aparece se os grupos votam.
+- **Buscar do** (nome do congresso da etapa anterior): só aparece se este
+  congresso tem uma etapa anterior no Confluir (veja **Propostas da etapa
+  anterior**, abaixo).
 - **Colar propostas (caderno de teses)**.
 
 Abaixo, o quadro **Propostas** conta quantas há em cada situação, e a tabela
@@ -129,12 +140,39 @@ texto e separa as propostas, casando cada uma com um eixo (veja a seção
 
 ### Propostas da etapa anterior
 
-Quando o congresso da etapa anterior também está no Confluir e foi ligado a este
-em **Dados do congresso**, o encerramento dele leva as resoluções marcadas
-"Levar à etapa seguinte" para cá. Elas chegam como **Entregue pelo grupo**, com
-origem "Aprovada no" + nome do congresso anterior, e **sem eixo**. Se a etapa
-anterior não está no Confluir, cole o texto escolhendo a origem **Etapa
-anterior**.
+Há dois caminhos quando o congresso da etapa anterior também está no Confluir.
+
+**Buscar daqui.** Em **Visão geral › Dados do congresso**, escolha o congresso
+em **Etapa anterior**. A aba **Relatoria** passa a mostrar o botão **Buscar
+do** seguido do nome dele. Ao clicar, o sistema traz as propostas
+**aprovadas** lá:
+
+- só as que tiveram ao menos o percentual a favor da regra **Proposta de outra
+  etapa entra com ao menos**. Com a regra em 0, vêm todas as aprovadas. Com um
+  mínimo, a proposta cuja votação não deixou percentual conhecido fica de
+  fora. Aprovada sem oposição conta como 100%;
+- cada uma recebe o próximo número daqui e chega como **Entregue pelo grupo**,
+  com a origem "Aprovada no (congresso anterior) (proposta N, X% a favor)";
+- o eixo é casado pelo nome: se existir aqui um eixo com o mesmo nome do de
+  lá, a proposta já entra nele; senão, fica **sem eixo**;
+- a mesma proposta não vem duas vezes. Clicar de novo traz só as aprovadas
+  que ainda não vieram.
+
+A mensagem diz quantas foram trazidas e, se for o caso, quantas "ficaram
+abaixo do mínimo da configuração". Se não há nada novo, aparece "Nenhuma
+proposta aprovada nova na etapa anterior."
+
+**Enviar de lá.** O encerramento do congresso anterior pode levar para cá as
+resoluções marcadas "Levar à etapa seguinte". Elas chegam como **Entregue pelo
+grupo**, **sem eixo**, com a origem "Aprovada no (congresso anterior)
+(resolução N, X% a favor)". O percentual só aparece quando a resolução veio de
+uma proposta votada.
+
+O percentual da etapa de origem não tem campo próprio: ele aparece no texto da
+origem, nas listas e no rastro da proposta.
+
+Se a etapa anterior não está no Confluir, cole o texto escolhendo a origem
+**Etapa anterior**.
 
 <Aviso tipo="atencao" titulo="Proposta sem eixo só aparece em grupo sem eixo">
   Cada grupo vê as propostas do seu eixo (mais as que ele mesmo criou). Uma
@@ -170,7 +208,9 @@ confirmação, e a pessoa perde o acesso ao grupo pelo link.
 
 A mesma tela serve à comissão, no painel, e à relatoria do grupo, pelo link
 pessoal. No painel, o cabeçalho mostra o eixo, a sala e, depois da entrega, a
-data e hora do relatório. O botão **Todos os grupos** volta à aba Relatoria.
+data e hora do relatório. O botão **Relatório em PDF** abre o relatório do
+grupo para imprimir (veja **Relatório do grupo em PDF**, abaixo), e **Todos os
+grupos** volta à aba Relatoria.
 
 ### O que aparece
 
@@ -274,6 +314,38 @@ grupos ficam travados com a mensagem "Passou o horário de trava do relatório d
 grupos." Ainda assim, cada grupo pode (e deve) clicar em **Entregar relatório**,
 para que as propostas novas dele passem a **Entregue pelo grupo**.
 
+### Relatório do grupo em PDF
+
+O relatório do grupo sai em PDF para imprimir e colher as assinaturas de quem
+coordena e relata. No painel, o botão é **Relatório em PDF**, no alto da tela
+do grupo. Pelo link pessoal, quem tem função no grupo vê **Relatório em PDF
+para imprimir e assinar**.
+
+O PDF traz o nome do grupo, o congresso, o eixo e a sala, quem tem cada
+função, se o relatório já foi entregue no sistema e, para cada proposta, o
+número, a origem, a situação, o texto, o resultado da apreciação no grupo e os
+apontamentos. Depois vêm os **Apontamentos gerais** e, no fim, as linhas de
+assinatura de cada função (ou de **Coordenação** e **Relatoria**, se ninguém
+tiver função registrada). O PDF lê o que está registrado no momento: pode ser
+gerado antes da entrega, como rascunho.
+
+### Relatório assinado
+
+Se o grupo trabalhou no papel, ou se assinou o relatório impresso, anexe a
+foto ou o PDF da folha assinada no quadro **Relatório assinado**, à direita da
+tela do grupo, no painel. Escolha o arquivo em **Foto ou PDF da folha** (PDF,
+JPG, PNG ou WEBP, até 10 MB), escreva uma **Descrição (opcional)** e clique em
+**Anexar a folha**. Só a relatoria e a gestão veem e anexam; o anexo não
+aparece no link pessoal.
+
+Para tirar uma folha anexada por engano, clique em **Retirar**, escreva o
+**Motivo da retirada** e clique em **Retirar a folha**. Ela não é apagada:
+fica em **Retiradas**, com a data, quem retirou e o motivo.
+
+As folhas de moção e os boletins de urna ficam na página **Folhas em papel**
+(botão da aba Relatoria), explicada em
+[Congressos: o dia do evento](/painel/ajuda/representacao/congressos-dia).
+
 ## O relator pelo link pessoal
 
 Quem tem coordenação, relatoria ou relatoria adjunta vê, ao abrir o próprio link
@@ -286,6 +358,9 @@ da pessoa e a função no topo e o link **Minha participação** para voltar.
 - Ela só entra nos grupos em que tem função. Se a função for removida, o link
   continua valendo para o resto, mas o grupo some.
 - Ela não pode reabrir o relatório nem registrar funções: isso é do painel.
+- No alto da tela do grupo, o botão **Relatório em PDF para imprimir e
+  assinar** abre o mesmo PDF do painel. Anexar a folha assinada é só pelo
+  painel.
 - Os botões de IA (**Sugerir redação**, **Sugerir síntese**) só aparecem se a
   regra **Sugestões da IA na relatoria** for "Comissão e relatoria dos grupos".
 
@@ -477,6 +552,13 @@ conta sugestões, aceitas, recusadas e pendentes por função.
   **Sugestões da IA na relatoria** está em "Só a comissão, no painel".
 - **"O grupo não vê uma proposta do caderno."** Ela está em outro eixo ou sem
   eixo. Ajuste com **Mover para o eixo** na consolidação.
+- **"Nenhuma proposta aprovada nova na etapa anterior."** Tudo o que foi
+  aprovado lá já veio para cá (ou nada foi aprovado ainda).
+- **"N ficaram abaixo do mínimo da configuração."** Essas propostas tiveram
+  menos votos a favor na origem que a regra **Proposta de outra etapa entra
+  com ao menos**, ou a votação de lá não deixou percentual.
+- **"Não aparece o botão Buscar do …"** O congresso não tem **Etapa anterior**
+  escolhida em **Visão geral › Dados do congresso**.
 
 <VejaTambem
   links={[
@@ -494,6 +576,16 @@ conta sugestões, aceitas, recusadas e pendentes por função.
       titulo: "Congressos: a plenária",
       href: "/painel/ajuda/representacao/congressos-plenaria",
       descricao: "Bloco de consenso, destaques e votação das propostas",
+    },
+    {
+      titulo: "Congressos: verificação de poderes",
+      href: "/painel/ajuda/representacao/congressos-poderes",
+      descricao: "Comissão de verificação de poderes e mesa diretora",
+    },
+    {
+      titulo: "Congressos: eleições",
+      href: "/painel/ajuda/representacao/congressos-eleicoes",
+      descricao: "Direção, conselho e outras eleições do congresso",
     },
     {
       titulo: "Congressos: encerramento",
@@ -518,4 +610,7 @@ conta sugestões, aceitas, recusadas e pendentes por função.
   7. Quadro de fusão ("Fundir as propostas ...").
   8. Rastro da proposta com Versões do texto e Nos grupos.
   9. Assistente da relatoria com uma sugestão de fusão.
+  10. Aba Relatoria com o botão "Buscar do ..." e a mensagem de propostas trazidas (com "ficaram abaixo do mínimo").
+  11. Tela do grupo no painel com o botão Relatório em PDF e o quadro Relatório assinado com uma folha anexada.
+  12. Primeira página do relatório do grupo em PDF, com as linhas de assinatura.
 */}

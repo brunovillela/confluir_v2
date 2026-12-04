@@ -349,6 +349,26 @@ export const AREAS_AJUDA: AreaAjuda[] = [
         resumo: "Encerrar o congresso, resoluções, eleição da delegação, certificados e relatório final",
       },
       {
+        slug: "congressos-preparacao",
+        titulo: "Congressos: preparação, regimento e ensaio",
+        resumo: "Regimento em versões, cronograma da comissão, nova edição por cópia e o ensaio geral com participantes fictícios",
+      },
+      {
+        slug: "congressos-entidades",
+        titulo: "Congressos: entidades, creche, logística e custos",
+        resumo: "Link da entidade, indicação da delegação, taxa, creche, viagens, orçamento e rateio entre entidades",
+      },
+      {
+        slug: "congressos-poderes",
+        titulo: "Congressos: verificação de poderes e mesa diretora",
+        resumo: "Impugnações e recursos com decisão registrada, parecer, e a mesa que conduz a plenária",
+      },
+      {
+        slug: "congressos-eleicoes",
+        titulo: "Congressos: eleição de direção e urnas",
+        resumo: "Chapas, candidaturas, urnas, fiscais, apuração proporcional com paridade e posse",
+      },
+      {
         slug: "votacao-presencial",
         titulo: "Montar uma votação presencial",
         resumo: "Guia operacional: materiais, urnas, lacres, mesários, apuradores e o dia da votação (inclusive offline)",

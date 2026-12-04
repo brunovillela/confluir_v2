@@ -51,6 +51,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Pedidos que vêm dos congressos: a comissão encaminha as necessidades da delegação em lote e a equipe recebe um só aviso para o lote, com os pedidos já ligados ao evento e ao projeto.
 
+### Manual
+
+- Congressos: quatro páginas novas (preparação, regimento e ensaio; entidades, creche, logística e custos; verificação de poderes e mesa diretora; eleição de direção e urnas) e as páginas do dia do evento, da relatoria e do encerramento atualizadas com as folhas em papel, a pesquisa de avaliação e a memória das edições. O botão de ajuda de cada tela nova abre a página certa.
+
 ## 03/12/2026 — Projetos: reembolsos e diárias na página do projeto
 
 ### Filiados

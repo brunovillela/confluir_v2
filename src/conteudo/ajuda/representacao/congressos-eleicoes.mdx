@@ -1,0 +1,440 @@
+Além da delegação para a etapa seguinte, o congresso pode eleger a **direção**,
+o **conselho fiscal** ou outra instância. Cada eleição tem as suas regras:
+chapa ou candidatura individual, apuração por maioria ou proporcional, mínimo
+de cada gênero, voto secreto em urna ou crachá erguido. Tudo fica na página
+**Eleições** do congresso.
+
+<RequerPermissao>Congressos e conferências — relatoria, consolidação e mesa da plenária</RequerPermissao> ou <RequerPermissao>Congressos e conferências — configurar e gerir participantes</RequerPermissao>
+
+A **Mesa da urna** aceita também a permissão
+<RequerPermissao>Congressos e conferências — mesa de credenciamento, porta e quórum</RequerPermissao>.
+Quem tem só essa permissão abre e encerra a urna e registra os votantes, mas
+não cria eleições, não inscreve chapas e não apura.
+
+## Onde fica
+
+Abra o congresso, vá à aba **Encerramento** e, no cartão **Eleições**, clique
+em **Direção, conselho e outras**. A página **Eleições** lista:
+
+- o cartão **Delegação para a etapa seguinte**, quando a configuração prevê a
+  eleição da delegação, com o botão **Chapas e votos**;
+- um cartão para cada eleição cadastrada, com o tipo, a forma de candidatura,
+  as vagas, as candidaturas inscritas, a paridade, a forma do voto e o prazo
+  da inscrição. O botão **Abrir** leva à página da eleição.
+
+### Eleições × eleição da delegação
+
+São duas coisas diferentes, cada uma no seu lugar:
+
+| | Eleição da delegação | Eleições desta página |
+| --- | --- | --- |
+| Para quê | Eleger os delegados ao congresso da **etapa seguinte** | Direção, conselho fiscal, delegação por segmento ou outra instância |
+| Onde se configura | Na aba **Configuração**, seção **Eleição da delegação** | Nas **Regras da eleição**, dentro de cada eleição |
+| Onde se vota | **Encerramento › Delegação: chapas e votos** | **Encerramento › Direção, conselho e outras** |
+| Quantas | Uma por congresso | Quantas o regimento pedir |
+| Levar os eleitos ao congresso seguinte | Sim, pelo botão **Levar ao** congresso de destino | Não |
+
+As chapas da delegação continuam na página da delegação, explicada em
+[Encerramento, resoluções e eleição](/painel/ajuda/representacao/congressos-encerramento).
+Elas não aparecem nas eleições desta página, e as chapas destas eleições não
+aparecem lá.
+
+## Criar a eleição
+
+<PassoAPasso>
+  <Passo titulo="Nova eleição">
+    Na página **Eleições**, clique em **Nova eleição**.
+  </Passo>
+  <Passo titulo="Nome e o que se elege">
+    Dê o **Nome da eleição** (ex.: "Direção executiva 2027–2030") e escolha
+    **O que se elege**: **Direção**, **Conselho fiscal**, **Delegação** ou
+    **Outra**. O tipo é um rótulo: as regras vêm dos campos abaixo.
+  </Passo>
+  <Passo titulo="Candidatura e vagas">
+    Escolha a **Candidatura** (veja abaixo), as **Vagas de titular** e os
+    **Suplentes**.
+  </Passo>
+  <Passo titulo="Apuração, barreira e paridade">
+    Escolha a **Apuração**, a **Cláusula de barreira** e o **Mínimo de cada
+    gênero na composição (%)**.
+  </Passo>
+  <Passo titulo="Quem se candidata e como se vota">
+    Escolha **Quem pode se candidatar**, a **Forma do voto** e, nas eleições
+    por chapa, o que fazer com a **Chapa única**.
+  </Passo>
+  <Passo titulo="Prazos e posse">
+    Preencha, se quiser, **Inscrição abre** e **Inscrição fecha**, e escolha a
+    **Posse**.
+  </Passo>
+  <Passo titulo="Criar eleição">
+    Clique em **Criar eleição**. A página da eleição abre em seguida.
+  </Passo>
+</PassoAPasso>
+
+Para mudar as regras depois, abra a eleição e clique em **Regras da eleição**;
+mude o que precisar e clique em **Gravar regras**. Depois da apuração, as regras
+ficam travadas: desfaça a apuração antes.
+
+### As regras, uma a uma
+
+| Campo | Opções | O que faz |
+| --- | --- | --- |
+| **Candidatura** | **Por chapa**, **Individual (os mais votados)** ou **Por segmento, entre pares** | Por chapa: cada chapa traz titulares, suplentes e, se quiser, o cargo de cada pessoa. Individual: cada pessoa é uma candidatura e os mais votados se elegem. Por segmento: cada segmento elege as suas vagas, entre os candidatos dele |
+| **Vagas de titular** | número (padrão 9) | Some na eleição por segmento: lá, as vagas são por segmento |
+| **Suplentes** | número (padrão 0) | Na eleição por segmento, o campo vira **Suplentes por segmento** |
+| **Vagas por segmento** | um número para cada segmento | Só na eleição por segmento. Segmento com 0 não elege ninguém |
+| **Apuração** | **Proporcional aos votos (quociente e maiores restos)** (padrão) ou **A chapa mais votada leva todas** | Só na eleição por chapa. Na individual e por segmento, elegem-se os mais votados |
+| **Cláusula de barreira (% dos votos válidos)** | número (padrão 0) | Só na apuração proporcional. A chapa com menos votos que esse percentual não disputa vaga |
+| **Mínimo de cada gênero na composição (%)** | de 0 a 50 (padrão 50) | 50 é a paridade; 0 desliga a regra. Valor acima de 50 vira 50 |
+| **Quem pode se candidatar** | **Só quem tem direito e está credenciado** (padrão), **Qualquer credenciado** ou **Qualquer participante** | Na primeira, o papel da pessoa precisa ter o direito de se candidatar, na aba **Papéis e direitos** |
+| **Forma do voto** | **Secreto, em urna com cédula** (padrão) ou **Crachá erguido (a mesa lança a contagem)** | Com urna, a eleição ganha urnas, mesa e apuração por urna. Com crachá, a mesa lança a contagem de uma vez |
+| **Chapa única** | **Aclamação, se a plenária autorizar** (padrão) ou **Votação normal** | Só na eleição por chapa |
+| **Inscrição abre** e **Inscrição fecha** | data e hora | Fora dessa janela, o botão de inscrever some. Sem datas, a inscrição fica aberta até a apuração |
+| **Posse** | **Imediata** ou **Em data** | Com **Em data**, informe a **Data da posse**. A data aparece no cabeçalho e na composição eleita |
+| **A chapa precisa ter todos os titulares** | ligada (padrão) | Só na eleição por chapa: a chapa só é inscrita com o número exato de titulares |
+
+<Aviso tipo="nota" titulo="Por segmento precisa de segmentos cadastrados">
+  A opção **Por segmento, entre pares** só fica disponível quando há bases do
+  tipo segmento na aba **Delegações**. Sem elas, a opção aparece desabilitada
+  com o aviso "(cadastre segmentos na aba Delegações)".
+</Aviso>
+
+## Inscrever chapa ou candidatura
+
+Na página da eleição, a seção **Chapas** (ou **Candidaturas**, na individual e
+por segmento) mostra o botão **Inscrever chapa** ou **Inscrever candidatura**.
+Fora da janela de inscrição, no lugar do botão aparece "A inscrição de chapas
+ainda não abriu." ou "A inscrição de chapas já fechou."
+
+<PassoAPasso>
+  <Passo titulo="Nome da chapa">
+    Na eleição por chapa, dê o **Nome da chapa**. Na individual, o nome da
+    candidatura é o nome da pessoa.
+  </Passo>
+  <Passo titulo="Busque as pessoas">
+    Digite o nome ou a base (duas letras ou mais). A lista mostra a base e o
+    gênero (F ou M). Quem não pode, pela regra **Quem pode se candidatar**,
+    aparece com "não pode se candidatar"; quem já está noutra candidatura
+    ativa, com "já é a candidatura N". Nos dois casos o botão fica desligado.
+    Na eleição por segmento, a busca só traz quem é de um segmento com vagas.
+  </Passo>
+  <Passo titulo="Incluir ou Escolher">
+    Na chapa, clique em **Incluir**: as pessoas entram como titulares até
+    completar as vagas e depois como suplentes. Em cada linha você pode
+    escrever o **Cargo (opcional)** e, havendo suplentes, trocar entre
+    **Titular** e **Suplente**. Na individual, clique em **Escolher**.
+  </Passo>
+  <Passo titulo="Confira a ordem">
+    O rótulo da busca conta os titulares e suplentes e, com paridade, quantas
+    mulheres e homens há entre os titulares. **A ordem conta**: na apuração,
+    os eleitos saem pela ordem da lista.
+  </Passo>
+  <Passo titulo="Inscrever agora">
+    Clique em **Inscrever agora**. A candidatura recebe o próximo número
+    ("Inscrita com o número N.") e fica registrada com a data, a hora e quem
+    inscreveu.
+  </Passo>
+</PassoAPasso>
+
+Se algo não bate, nada é gravado e a tela mostra "A chapa não pode ser
+inscrita assim." (ou "A candidatura não pode ser inscrita assim.") com a lista
+dos problemas: titulares a mais ou a menos, suplentes a mais, pessoa repetida,
+pessoa que não pode compor ou que já está em outra chapa, pessoa fora de um
+segmento com vagas e, com paridade, a falta de gente de um gênero.
+
+<Aviso tipo="atencao" titulo="A paridade é conferida na inscrição">
+  Com o mínimo de cada gênero ligado, a chapa precisa ter, entre os titulares,
+  gente bastante de cada gênero para o caso de levar todas as vagas. Senão, a
+  inscrição é recusada com a mensagem "Pela paridade (50%), a chapa precisa de
+  ao menos N titulares de cada gênero", seguida de quantas mulheres ou homens
+  faltam. O gênero vem do cadastro do participante: confira-o antes.
+</Aviso>
+
+### Homologar, impugnar, retirar
+
+Cada candidatura tem os botões **Homologar** (de **Inscrita** a
+**Homologada**), **Impugnar** e **Retirar**. Os dois últimos pedem o
+**Motivo**, que aparece junto da candidatura. **Desfazer** devolve a
+candidatura impugnada ou retirada a **Inscrita**.
+
+Concorrem as candidaturas **Inscrita** e **Homologada**. Impugnada ou retirada
+não concorre, e as pessoas dela ficam livres para outra candidatura. Nenhum
+desses botões pede confirmação, e todos somem depois da apuração.
+
+### Fiscais
+
+Na eleição por chapa, o cartão **Fiscais** registra quem cada chapa indica
+para fiscalizar. Escolha a **Chapa**, em **Onde** escolha **Eleição toda** ou
+uma urna, escreva o nome do **Fiscal** (a lista sugere os participantes, mas
+aceita qualquer nome) e clique em **Registrar fiscal**. Os fiscais aparecem no
+cartão da chapa, com a urna entre parênteses. A lixeira ao lado do nome tira o
+fiscal.
+
+## Voto em urna
+
+Com a **Forma do voto** em **Secreto, em urna com cédula**, a eleição ganha o
+cartão **Urnas**. O topo diz quantos dos aptos já votaram. **Aptos** são os
+participantes que votam em eleição pelo papel, estão em exercício e foram
+credenciados.
+
+### Cadastrar as urnas
+
+No cartão **Urnas**, preencha **Urna** (o sistema sugere "Urna 1", "Urna
+2"…), o **Local** e o **Coordenador(a)** e clique em **Cadastrar urna**. Na
+eleição por segmento, escolha também o **Segmento** da urna: nela só vota quem
+é desse segmento.
+
+Cada urna passa por quatro situações: **Preparada**, **Aberta**,
+**Encerrada** e **Apurada**. Os botões são **Abrir a urna**, **Encerrar a
+urna** (pede confirmação e diz quantos votaram), **Reabrir** (urna encerrada
+volta a aberta) e a lixeira, que exclui a urna preparada em que ninguém votou.
+
+### A mesa da urna
+
+O botão **Mesa da urna** aparece nas urnas preparadas e abertas. É a tela do
+mesário: com a urna aberta, ele confere quem pode votar, registra o voto e
+entrega a cédula.
+
+<PassoAPasso>
+  <Passo titulo="Abra a urna">
+    Com a urna **Preparada**, clique em **Abrir a urna**. Com ela fechada, a
+    mesa avisa "A urna não está aberta".
+  </Passo>
+  <Passo titulo="Busque o votante">
+    Digite o nome ou o CPF (três caracteres ou mais) ou leia o QR do crachá. Ao
+    mudar o que está digitado, a lista anterior some na hora: assim o mesário
+    não registra quem não procurou.
+  </Passo>
+  <Passo titulo="Confira o direito de voto">
+    Cada pessoa achada aparece com o papel e a base. Quem não pode votar
+    aparece com o motivo, em vermelho.
+  </Passo>
+  <Passo titulo="Registrar voto">
+    Clique em **Registrar voto**. A tela confirma "voto registrado. Entregue a
+    cédula." e limpa a busca para o próximo.
+  </Passo>
+</PassoAPasso>
+
+Os motivos que impedem o voto:
+
+| Motivo na tela | Por quê |
+| --- | --- |
+| "O papel desta pessoa no congresso não vota em eleição." | O papel não tem o direito de votar em eleição, em **Papéis e direitos** |
+| "Suplente vota só depois de assumir a vaga de um titular." | Suplente vota só quando assumiu a vaga de um titular, pela troca registrada no dia do evento |
+| "O lugar desta pessoa foi assumido por um suplente." | O titular foi substituído e perdeu o voto |
+| "Ainda não foi credenciada." | Passe antes pela mesa de credenciamento |
+| "Já votou nesta eleição." | Cada pessoa vota uma vez por eleição, em qualquer urna |
+| "Esta urna é de outro segmento." | Na eleição por segmento, cada pessoa vota na urna do seu segmento |
+
+Quando a regra de impugnação da verificação de poderes suspende o voto, quem
+tem impugnação em aberto também não vota, com o motivo na tela. Veja
+[Verificação de poderes](/painel/ajuda/representacao/congressos-poderes).
+
+**Últimos registrados nesta urna** lista os dez últimos votantes, com a hora.
+Com a urna aberta, a seta ao lado do nome desfaz o registro. Use só em caso de
+engano, quando a pessoa não recebeu a cédula.
+
+<Aviso tipo="nota" titulo="Quem votou, não em quem votou">
+  O sistema registra só que a pessoa votou e em qual urna. O voto vai na
+  cédula de papel, e a contagem é lançada na apuração da urna.
+</Aviso>
+
+### Apurar cada urna
+
+<PassoAPasso>
+  <Passo titulo="Encerre a urna">
+    Clique em **Encerrar a urna** e confirme. Urna aberta não pode ser apurada.
+  </Passo>
+  <Passo titulo="Lance o boletim">
+    Na urna encerrada, preencha **Cédulas na urna** (vem preenchido com o
+    número de votantes), os votos de cada candidatura, **Brancos** e
+    **Nulos**. A linha **Soma** fica amarela enquanto não bate com as cédulas.
+  </Passo>
+  <Passo titulo="Ocorrências">
+    Escreva no campo de ocorrências o que a mesa registrou: impugnação de voto,
+    cédula rasurada, presença dos fiscais.
+  </Passo>
+  <Passo titulo="Gravar a apuração da urna">
+    Clique em **Gravar a apuração da urna**. A urna passa a **Apurada** e
+    mostra as cédulas, os votos de cada candidatura, os brancos, os nulos e as
+    ocorrências.
+  </Passo>
+</PassoAPasso>
+
+A conferência compara três números: as cédulas encontradas, quem votou na
+urna e a soma de votos, brancos e nulos. Se não batem, a apuração é gravada
+assim mesmo ("Apuração gravada, com diferenças na conferência (registre na
+ata).") e as diferenças ficam em amarelo na urna. Quem decide o que fazer é o
+regimento.
+
+Para corrigir, **Desfazer a apuração** da urna (pede confirmação) apaga os
+votos lançados nela, e a urna volta a **Encerrada**. Só funciona antes de
+apurar a eleição.
+
+A foto do boletim assinado pela mesa e pelos fiscais vai em **Folhas em
+papel**, no quadro **Boletins das urnas**. Urna apurada sem boletim aparece
+como "apurada sem o boletim anexado". Veja
+[O dia do evento](/painel/ajuda/representacao/congressos-dia).
+
+## Apurar a eleição
+
+O cartão **Apuração** aparece quando há candidaturas concorrendo.
+
+- **Urna**: o cartão mostra a soma das urnas apuradas. Depois de apurar todas,
+  clique em **Apurar a eleição (soma das urnas)**. Se falta alguma, a tela diz
+  "Falta apurar:" e o nome das urnas.
+- **Crachá**: preencha os votos de cada candidatura, **Brancos** e
+  **Abstenções/nulos** e clique em **Apurar**.
+
+<Aviso tipo="atencao" titulo="Apurar não pede confirmação">
+  O clique grava os eleitos na hora. Confira os números antes.
+</Aviso>
+
+### Como as vagas se dividem
+
+- **A chapa mais votada leva todas**: a primeira leva todas as vagas de titular
+  e de suplente. Empate no primeiro lugar não elege ninguém e nada é gravado:
+  "Empate no primeiro lugar: o regimento decide (nova votação ou outro
+  critério)."
+- **Proporcional**: primeiro sai a barreira; as chapas com menos votos que o
+  percentual ficam sem vaga. As vagas são divididas pelo quociente (votos
+  válidos ÷ vagas) e as que sobram vão aos maiores restos (resto igual
+  desempata por mais votos e depois pela inscrição mais antiga). As vagas de
+  suplente são divididas do mesmo jeito, à parte. Chapa com zero voto não leva
+  vaga.
+- **Individual**: os mais votados, na ordem dos votos. Empate na última vaga
+  desempata pela inscrição mais antiga, com o aviso para conferir o
+  regimento. Os seguintes viram suplentes.
+- **Por segmento**: cada segmento elege as suas vagas entre os candidatos
+  dele, como na individual. O número de suplentes vale para cada segmento.
+
+Os votos válidos, para o quociente e para a barreira, são só os votos nas
+chapas. Brancos e nulos ficam de fora.
+
+### Paridade de gênero
+
+O mínimo de cada gênero é calculado sobre as vagas, arredondado para cima e
+nunca acima da metade. Com 50% e 5 vagas, são 2 de cada gênero. A apuração
+aplica a regra em dois passos:
+
+1. **Dentro de cada chapa** (ou na lista dos mais votados): os eleitos saem
+   pela ordem, pulando quem impediria o mínimo de cada gênero. Quem foi pulado
+   só volta se faltar gente.
+2. **Na composição inteira**: se a soma das chapas ainda fica abaixo do
+   mínimo, a maior bancada troca: sai o último eleito do gênero em excesso e
+   entra o próximo da lista dela do gênero em falta. As cadeiras de cada chapa
+   não mudam. O mesmo vale, à parte, para os suplentes.
+
+Cada ajuste vira um aviso abaixo da mensagem "Eleição apurada.", por exemplo
+"numa chapa, a vaga do último eleito passou ao próximo da lista". Se não há
+candidatos bastantes de um gênero, a composição é completada pela ordem e a
+tela avisa.
+
+### Chapa única: aclamação
+
+Com **Chapa única** em **Aclamação, se a plenária autorizar** e uma só chapa
+concorrendo, o cartão **Apuração** mostra **Chapa única: aclamação**.
+Registre a autorização da plenária (ex.: "aprovada por contraste às 15h10",
+cinco caracteres ou mais) e clique em **Aclamar a chapa**. A chapa leva todas
+as vagas, sem contagem, com a paridade aplicada pela ordem. A eleição ganha o
+selo **Aclamada** e a autorização fica registrada.
+
+### O resultado
+
+Depois de apurada, a eleição ganha o selo **Apurada**, cada candidatura mostra
+os votos e as vagas, e os eleitos ficam marcados "eleito(a)". Na proporcional
+com barreira, a chapa sem vaga mostra "abaixo da barreira ou sem quociente".
+
+O cartão **Composição eleita** lista os eleitos (titulares primeiro), com o
+cargo, a chapa e a base, conta mulheres e homens entre os titulares, mostra o
+mínimo exigido e a posse: **posse imediata** ou **posse em** e a data.
+
+<Aviso tipo="nota" titulo="A posse é um registro">
+  A data da posse aparece na eleição, mas não muda nada sozinha: o sistema não
+  troca a diretoria cadastrada nem avisa ninguém na data.
+</Aviso>
+
+### Desfazer a apuração
+
+**Desfazer a apuração** pede confirmação. Apaga os eleitos e as vagas das
+candidaturas e, se foi aclamação, a aclamação. Os votos das urnas continuam:
+para corrigir uma urna, desfaça também a apuração dela. Com a eleição
+desfeita, voltam as regras, a inscrição (se a janela estiver aberta), os
+fiscais e as urnas.
+
+### Excluir a eleição
+
+Em **Regras da eleição**, **Excluir eleição** pede confirmação e apaga também
+as candidaturas, as urnas, os fiscais e os votantes registrados. Eleição
+apurada não pode ser excluída: desfaça a apuração antes.
+
+## Teses da delegação
+
+Quando a entidade só **participa** de um congresso de outra entidade, as teses
+que a delegação leva ficam na aba **Participação**, não aqui. Veja
+[Quando a entidade só participa](/painel/ajuda/representacao/congressos).
+
+## Erros comuns
+
+- **"Não acho a página Eleições."** Ela fica na aba **Encerramento**, cartão
+  **Eleições**, botão **Direção, conselho e outras**. Pede a permissão de
+  relatoria ou a de gestão do congresso.
+- **"A opção Por segmento está desabilitada."** Cadastre as bases do tipo
+  segmento na aba **Delegações**.
+- **"Diga quantas vagas tem cada segmento."** Na eleição por segmento, ao
+  menos um segmento precisa de vaga.
+- **"A chapa não pode ser inscrita assim."** Leia a lista abaixo da mensagem.
+  Em geral faltam titulares ou falta gente de um gênero para a paridade.
+- **"Fulano não pode se candidatar."** Confira a regra **Quem pode se
+  candidatar**, o credenciamento da pessoa e, na primeira opção, se o papel
+  dela tem o direito de se candidatar.
+- **"Encerre a urna antes de apurar."** Clique em **Encerrar a urna** primeiro.
+- **"Falta apurar: Urna 2."** A eleição só é apurada depois de todas as urnas.
+  Uma urna cadastrada por engano, sem votos, pode ser excluída enquanto está
+  preparada.
+- **"Já há votos registrados nesta urna: ela não pode ser excluída."** Só a
+  urna preparada e sem votantes sai.
+- **"Só dá para desfazer com a urna aberta."** O registro de um votante só se
+  desfaz com a urna aberta. Depois de encerrada, anote na ocorrência.
+- **"A eleição já foi apurada: desfaça a apuração antes."** Regras,
+  candidaturas, fiscais e urnas ficam travados depois da apuração.
+- **"Empate no primeiro lugar: o regimento decide."** Na apuração por maioria,
+  o empate não elege ninguém. Faça a nova votação e lance os votos de novo.
+- **"Aclamação só com uma chapa concorrendo."** Impugne ou retire as outras,
+  ou faça a votação normal.
+
+<VejaTambem
+  links={[
+    {
+      titulo: "Congressos e conferências",
+      href: "/painel/ajuda/representacao/congressos",
+      descricao: "Criar o congresso, configuração, papéis, delegações e participantes",
+    },
+    {
+      titulo: "Congressos: encerramento, resoluções e eleição",
+      href: "/painel/ajuda/representacao/congressos-encerramento",
+      descricao: "A eleição da delegação para a etapa seguinte",
+    },
+    {
+      titulo: "Congressos: o dia do evento",
+      href: "/painel/ajuda/representacao/congressos-dia",
+      descricao: "Credenciamento, troca de suplente e folhas em papel",
+    },
+    {
+      titulo: "Congressos: verificação de poderes",
+      href: "/painel/ajuda/representacao/congressos-poderes",
+      descricao: "Impugnações que suspendem o voto",
+    },
+  ]}
+/>
+
+{/* Prints sugeridos:
+  1. Página Eleições com o cartão da delegação e dois cartões de eleição (direção e conselho fiscal).
+  2. Formulário Nova eleição com Candidatura "Por segmento, entre pares" e as vagas por segmento.
+  3. Inscrever chapa com a busca mostrando "não pode se candidatar" e o rótulo com titulares e a conta de mulheres e homens.
+  4. Erro de inscrição com a mensagem de paridade na lista de problemas.
+  5. Cartão Urnas com uma urna aberta, uma encerrada com o boletim a lançar e uma apurada com diferença em amarelo.
+  6. Mesa da urna: busca com uma pessoa apta (Registrar voto) e outra com o motivo em vermelho; lista Últimos registrados.
+  7. Cartão Apuração com Chapa única: aclamação.
+  8. Composição eleita com a conta de mulheres e homens e a posse.
+*/}

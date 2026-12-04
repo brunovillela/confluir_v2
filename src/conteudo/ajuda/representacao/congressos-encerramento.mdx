@@ -15,8 +15,11 @@ divisão é esta:
 | Página **Certificados** (emitir, baixar, revogar) | Configurar e gerir participantes |
 | **Levar à negociação**, **Gerar ofício** e **Levar ao** congresso da etapa seguinte | Configurar e gerir participantes |
 | Página **Resoluções** (gerar, registrar, acompanhar, reservar) | Relatoria ou gestão |
-| Página **Eleição da delegação** (chapas, votos, apuração) | Relatoria ou gestão |
+| Página **Delegação: chapas e votos** (chapas, votos, apuração) | Relatoria ou gestão |
 | **Relatório final (PDF)** e **Caderno de resoluções (PDF)** | Relatoria ou gestão |
+| **Pesquisa de avaliação**: escolher, escrever e ordenar as perguntas | Configurar e gerir participantes |
+| **Pesquisa de avaliação**: ver as perguntas e o resultado | Relatoria ou gestão |
+| **Memória das edições** | Relatoria ou gestão |
 
 ## As regras que valem nesta fase
 
@@ -46,6 +49,8 @@ hora: não são só registro.
 | Regra na tela | O que faz |
 | --- | --- |
 | **Certificado** | **Para todos, com a condição de participação** (padrão) ou **Não emite**. Com **Não emite**, o botão de emitir some e o link pessoal não oferece certificado |
+| **Pesquisa de avaliação** | **Abre quando o congresso é encerrado** (padrão), **Aberta desde o credenciamento** ou **Não há pesquisa** (veja **Pesquisa de avaliação**, abaixo) |
+| **Pesquisa fecha** | Quantos dias depois do encerramento a pesquisa fica aberta (padrão 15, de 1 a 120). Não aparece com **Não há pesquisa** |
 
 A condição de participação vem de outra seção, **Presença e quórum**: a regra
 **Frequência mínima para certificado** (padrão 75%) e a regra **Registrar
@@ -64,10 +69,16 @@ Abra o congresso e clique na aba **Encerramento**. Ela tem:
   **Moções aprovadas** (com as assinaturas válidas);
 - o cartão **Resoluções**, com o percentual concluído, as de prazo vencido, as
   reservadas e o botão **Acompanhar as resoluções**;
-- o cartão **Eleição da delegação**, com as chapas inscritas e as vagas (ou os
-  eleitos, depois da apuração) e o botão **Chapas e votos**;
+- o cartão **Eleições**, com as chapas inscritas e as vagas da delegação (ou
+  os eleitos, depois da apuração), as outras eleições do congresso e os
+  botões **Delegação: chapas e votos** e **Direção, conselho e outras**;
 - o cartão **Certificados**, com a regra de frequência e o botão **Ver e
   emitir**;
+- o cartão **Avaliação**, com o número de respostas da pesquisa e, quando o
+  resultado já pode ser mostrado, a nota geral, e o botão **Perguntas e
+  resultado** (para quem configura o congresso) ou **Ver o resultado**;
+- o cartão **Memória das edições**, com o botão **Buscar no que já foi
+  decidido**;
 - a tabela **Participação por base**: inscritos e credenciados de cada base,
   da maior para a menor.
 
@@ -269,16 +280,29 @@ Marque o destino **Levar à etapa seguinte** nas resoluções que devem seguir
 para o congresso seguinte (por exemplo, do congresso regional para a plenária
 nacional). O envio é feito pela página da eleição, junto com os eleitos (veja
 abaixo). Lá, cada uma vira **proposta** no congresso de destino, com a origem
-"etapa anterior" e a observação "Aprovada no (congresso)". As que estavam em
+"etapa anterior" e a observação "Aprovada no (congresso) (resolução N, X% a
+favor)". O percentual a favor só vai quando a resolução veio de uma proposta
+votada. Este envio leva todas as resoluções marcadas: o percentual mínimo do
+congresso de destino só filtra quando ele mesmo busca as propostas, pelo
+botão **Buscar do …** da Relatoria (veja
+[Congressos: relatoria](/painel/ajuda/representacao/congressos-relatoria)). As
+que estavam em
 **A encaminhar** passam a **Cumprida**, com a nota "Levada ao (congresso de
 destino)".
 
 ## Eleição da delegação
 
-Em **Encerramento › Chapas e votos** (o botão só aparece com a regra **O
-congresso elege delegados para a etapa seguinte** ligada). O topo resume quantos
-titulares e suplentes serão eleitos, para qual congresso, o critério e a janela
-de inscrição.
+Em **Encerramento**, no cartão **Eleições**, clique em **Delegação: chapas e
+votos** (o botão só aparece com a regra **O congresso elege delegados para a
+etapa seguinte** ligada). O topo resume quantos titulares e suplentes serão
+eleitos, para qual congresso, o critério e a janela de inscrição.
+
+<Aviso tipo="nota" titulo="Eleição de direção, conselho e outras">
+  Esta seção trata só da delegação para a etapa seguinte. A eleição de
+  direção nova, de conselho e as demais eleições do congresso ficam no botão
+  **Direção, conselho e outras**, do mesmo cartão, e têm página própria:
+  [Congressos: eleições](/painel/ajuda/representacao/congressos-eleicoes).
+</Aviso>
 
 ### Inscrever chapa
 
@@ -388,8 +412,11 @@ pede confirmação e:
 
 <Aviso tipo="atencao" titulo="Clique uma vez só">
   Antes de enviar, cadastre no congresso de destino as bases com os mesmos
-  nomes. Um segundo clique não repete quem já está lá, mas cria de novo as
-  propostas das resoluções.
+  nomes. Um segundo clique não repete quem já está lá. As resoluções que
+  vieram de proposta não entram de novo como propostas válidas, mas o
+  segundo clique deixa no destino uma cópia de cada uma na situação
+  **Retirada**, com número próprio. As resoluções que vieram de moção ou
+  foram registradas à mão são criadas de novo como propostas.
 </Aviso>
 
 ## Certificados
@@ -448,6 +475,147 @@ com o motivo, em `/verificar`, e sai do PDF de todos.
   **outro código**.
 </Aviso>
 
+## Pesquisa de avaliação
+
+Quem foi credenciado avalia o congresso pelo próprio link pessoal, uma vez e
+sem se identificar. Abra pelo cartão **Avaliação** da aba **Encerramento**
+(**Perguntas e resultado** ou **Ver o resultado**).
+
+### Quando abre e fecha
+
+A regra **Pesquisa de avaliação** (seção **Encerramento** da Configuração)
+decide:
+
+- **Abre quando o congresso é encerrado** (padrão): a pesquisa aparece no
+  link pessoal depois do clique em **Encerrar o congresso**.
+- **Aberta desde o credenciamento**: aparece no link pessoal de quem já foi
+  credenciado, mesmo antes do encerramento.
+- **Não há pesquisa**: nada aparece, e o cartão diz "Este congresso não tem
+  pesquisa de avaliação."
+
+Nos dois primeiros casos, a pesquisa fecha sozinha depois dos dias da regra
+**Pesquisa fecha**, contados do encerramento. Sem perguntas, ela não abre.
+
+<Aviso tipo="atencao" titulo="Sem encerrar, a pesquisa não fecha">
+  O prazo conta a partir do clique em **Encerrar o congresso**. Com **Aberta
+  desde o credenciamento**, enquanto o congresso não for encerrado pelo botão,
+  a pesquisa continua aberta e o resultado não aparece.
+</Aviso>
+
+### As perguntas
+
+Só quem tem a permissão de configurar e gerir participantes monta as
+perguntas. Na página da pesquisa, no quadro **Perguntas**:
+
+<PassoAPasso>
+  <Passo titulo="Comece por um modelo">
+    Clique em **Usar as perguntas padrão**: nove perguntas, com notas para o
+    congresso no geral, a inscrição e o credenciamento, a programação, os
+    grupos, a plenária e o local, a alimentação e a hospedagem, mais "Como ficou sabendo do
+    congresso?", "Participaria da próxima edição?" e "O que melhorar na
+    próxima edição?". Ou escolha uma edição em **ou copiar de** e clique em
+    **Copiar as perguntas**.
+  </Passo>
+  <Passo titulo="Ajuste">
+    **Nova pergunta** abre o formulário: escreva a **Pergunta** (até 300
+    caracteres), escolha o **Tipo de resposta** e marque **Obrigatória**, se
+    for o caso. Use o lápis para editar, a lixeira para excluir e as setas para
+    mudar a ordem.
+  </Passo>
+</PassoAPasso>
+
+Os tipos de resposta:
+
+| Tipo | Como a pessoa responde |
+| --- | --- |
+| **Nota de 1 a 5** | Toca num número de 1 (muito ruim) a 5 (muito bom) |
+| **Escolha entre opções** | Escolhe uma das **Opções (uma por linha)**: pelo menos duas, sem repetir, até 120 caracteres cada |
+| **Sim ou não** | Sim ou Não |
+| **Texto livre** | Escreve até 1.000 caracteres |
+
+<Aviso tipo="atencao" titulo="As perguntas travam na primeira resposta">
+  Depois da primeira resposta, não dá mais para incluir, editar nem excluir
+  perguntas: senão as respostas se misturariam a perguntas diferentes. Só a
+  ordem ainda pode mudar. Confira tudo antes de abrir a pesquisa.
+</Aviso>
+
+<Aviso tipo="dica" titulo="Copie para comparar">
+  As notas são comparadas entre edições pelo texto da pergunta. Copiar as
+  perguntas de outra edição (ou manter o mesmo texto) é o que permite a
+  comparação.
+</Aviso>
+
+### O que o participante vê
+
+No link pessoal de quem foi credenciado aparece o cartão **Avalie o
+congresso**, com as perguntas e o botão **Enviar a avaliação**. As
+obrigatórias vêm com asterisco, e é preciso responder ao menos uma pergunta.
+Cada pessoa responde uma vez só: depois, o cartão diz "Sua avaliação foi
+registrada. Obrigado!". Quem não foi credenciado não vê o cartão.
+
+A resposta é anônima. O sistema guarda, separados, quem já respondeu (para
+não deixar responder de novo) e o que foi respondido, sem nome, sem hora e
+sem ligação entre os dois.
+
+### O resultado
+
+O quadro **Resultado** mostra sempre o total de respostas e quantos por cento
+dos credenciados responderam. O detalhe por pergunta só aparece quando as duas
+condições valem:
+
+- a pesquisa já **fechou**: com ela aberta, acompanhar as notas mudando a cada
+  resposta revelaria o que cada um respondeu;
+- há pelo menos **3 respostas**: com menos, daria para saber quem respondeu o
+  quê.
+
+Com o resultado liberado, cada pergunta mostra quantas responderam e a
+contagem de cada opção. As de nota mostram a média de 1 a 5; os textos livres
+aparecem em ordem alfabética, não na ordem de chegada.
+
+**Comparação com outra edição**: para cada pergunta de nota, o resultado mostra
+a média da mesma pergunta (mesmo texto, sem contar acento e pontuação) em outra
+edição, com uma seta para cima ou para baixo. A edição usada é a cadastrada
+mais recentemente, entre as que têm essa pergunta e pelo menos 3 respostas; o
+nome dela aparece no quadro. O cartão **Avaliação** da aba Encerramento
+mostra a nota geral (a primeira pergunta de nota) e, quando houver, a da outra
+edição.
+
+## Memória das edições
+
+Antes de propor, veja se o assunto já foi aprovado e o que aconteceu depois. A
+**Memória das edições** reúne as resoluções de todos os congressos, com a
+situação do cumprimento. Abra pelo botão **Memória das edições** na lista de
+congressos, ou por **Buscar no que já foi decidido**, no cartão da aba
+**Encerramento**.
+
+Só quem tem a permissão de relatoria ou de configurar e gerir participantes
+abre a página, porque ela inclui as resoluções reservadas (marcadas
+**Reservada**). Congressos de ensaio ficam de fora.
+
+### Buscar
+
+Escreva em **Buscar** e clique em **Buscar**.
+
+- Acento e maiúsculas não importam.
+- Aparecem as resoluções que têm **todas** as palavras, com as que têm a
+  palavra no título primeiro.
+- Uma frase **entre aspas** (ex.: "ajuda de custo") é procurada inteira.
+- Se nenhuma resolução tem todos os termos e a busca é uma frase com algumas
+  palavras, a página mostra as de **sentido parecido**, com o percentual de
+  semelhança (comparação de palavras, sem IA).
+
+Os filtros **Edição** e **Situação** limitam a busca. Em **Situação**, **Ainda
+em aberto** junta **A encaminhar**, **Em andamento** e **Cumprida em parte**.
+Cada resultado mostra o congresso, o número da resolução (que abre as
+resoluções daquele congresso), a situação, o título e o começo do texto.
+
+### Temas que voltam
+
+Sem nada escrito em **Buscar**, a página mostra os **Temas que voltam**:
+grupos de resoluções parecidas aprovadas em mais de uma edição. É sinal de
+pauta permanente ou de decisão que não foi cumprida e voltou. Os filtros
+também valem aqui, e a página mostra até 30 temas.
+
 ## O que o participante e o público veem
 
 - **Página pública do congresso** (`/congresso/` seguido do endereço do
@@ -462,6 +630,8 @@ com o motivo, em `/verificar`, e sai do PDF de todos.
   **Encerramento** com **Meu certificado (PDF)** e **Resoluções aprovadas**. Esta
   última mostra a mesma lista da página pública, sem as reservadas. Antes do
   encerramento, mostra "As resoluções aparecem aqui depois do encerramento."
+  Para quem foi credenciado, com a pesquisa aberta, aparece também o cartão
+  **Avalie o congresso**.
 
 O que o participante vê está detalhado em
 [Inscrição em congresso](/painel/ajuda/fluxos-publicos/congresso).
@@ -492,6 +662,20 @@ O que o participante vê está detalhado em
 - **"Cadastre o congresso da etapa seguinte na aba Geral para enviar."** Em
   **Visão geral › Dados do congresso**, escolha o congresso em **Etapa seguinte
   no Confluir**.
+- **"A pesquisa abre quando o congresso for encerrado."** A regra **Pesquisa de
+  avaliação** está em **Abre quando o congresso é encerrado** e o congresso
+  ainda não foi encerrado pelo botão.
+- **"A pesquisa ainda não tem perguntas."** Use **Usar as perguntas padrão** ou
+  copie de outra edição.
+- **"Já há N resposta(s): as perguntas não mudam mais..."** As perguntas
+  travaram na primeira resposta. Só a ordem pode mudar.
+- **"O resultado aparece quando a pesquisa fechar."** ou **"O resultado aparece
+  a partir de 3 respostas."** É a proteção do anonimato; espere o prazo da
+  regra **Pesquisa fecha** ou mais respostas.
+- **"A avaliação é para quem foi credenciado no congresso."** Quem não passou
+  pelo credenciamento não responde.
+- **"Não aparece a comparação com a edição anterior."** A outra edição precisa
+  ter a mesma pergunta de nota, com o mesmo texto, e pelo menos 3 respostas.
 - **"Fulano tem direito mas não recebeu certificado."** A emissão em lote só
   cobre quem tinha direito no momento do clique. Clique de novo em **Emitir os
   certificados**: quem já tem não ganha outro.
@@ -519,6 +703,11 @@ O que o participante vê está detalhado em
       descricao: "Votação das propostas e das moções",
     },
     {
+      titulo: "Congressos: eleições",
+      href: "/painel/ajuda/representacao/congressos-eleicoes",
+      descricao: "Direção, conselho e outras eleições do congresso",
+    },
+    {
       titulo: "Inscrição em congresso",
       href: "/painel/ajuda/fluxos-publicos/congresso",
       descricao: "O que a pessoa vê na página pública e no link pessoal",
@@ -538,4 +727,8 @@ O que o participante vê está detalhado em
   9. Página Certificados com a tabela (código, "Tem direito", motivo de frequência) e o Revogar aberto.
   10. Link pessoal depois do encerramento: cartão Encerramento com "Meu certificado (PDF)" e "Resoluções aprovadas".
   11. Página pública /congresso/.../resolucoes.
+  12. Cartões Eleições (com Delegação: chapas e votos e Direção, conselho e outras), Avaliação e Memória das edições na aba Encerramento.
+  13. Página Pesquisa de avaliação: quadro Perguntas com Usar as perguntas padrão e "ou copiar de", e o quadro Resultado com uma nota comparada à outra edição.
+  14. Link pessoal com o cartão "Avalie o congresso" (botões de nota de 1 a 5).
+  15. Memória das edições: busca com "frase entre aspas" e o filtro Ainda em aberto; e a lista Temas que voltam.
 */}

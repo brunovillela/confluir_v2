@@ -175,6 +175,16 @@ const EXTRAS: Record<string, string> = {
   "/painel/representacao/congressos/:id/resolucoes": "/painel/ajuda/representacao/congressos-encerramento",
   "/painel/representacao/congressos/:id/eleicao": "/painel/ajuda/representacao/congressos-encerramento",
   "/painel/representacao/congressos/:id/certificados": "/painel/ajuda/representacao/congressos-encerramento",
+  "/painel/representacao/congressos/:id/pesquisa": "/painel/ajuda/representacao/congressos-encerramento",
+  "/painel/representacao/congressos/memoria": "/painel/ajuda/representacao/congressos-encerramento",
+  "/painel/representacao/congressos/:id/papel": "/painel/ajuda/representacao/congressos-dia",
+  "/painel/representacao/congressos/:id/regimento": "/painel/ajuda/representacao/congressos-preparacao",
+  "/painel/representacao/congressos/:id/entidades": "/painel/ajuda/representacao/congressos-entidades",
+  "/painel/representacao/congressos/:id/creche": "/painel/ajuda/representacao/congressos-entidades",
+  "/painel/representacao/congressos/:id/logistica": "/painel/ajuda/representacao/congressos-entidades",
+  "/painel/representacao/congressos/:id/poderes": "/painel/ajuda/representacao/congressos-poderes",
+  "/painel/representacao/congressos/:id/mesa": "/painel/ajuda/representacao/congressos-poderes",
+  "/painel/representacao/congressos/:id/eleicoes": "/painel/ajuda/representacao/congressos-eleicoes",
 }
 
 export type EntradaAjuda = [prefixo: string, href: string]
