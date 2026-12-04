@@ -2,7 +2,7 @@ import "server-only"
 import { tenantAtual } from "@/lib/tenant"
 
 import {
-  estatisticasFontes,
+  registrosSeletivos,
   lerLotes,
   listarFontesPagadoras,
   nomesDeEmpresas,
@@ -445,16 +445,23 @@ export async function relatorioFonteRemessa(
   /** null = lançamentos sem fonte pagadora (Pix/boleto direto à entidade). */
   fonteId: string | null
 ): Promise<RelatorioFonte> {
-  const [todos, stats, vinculos] = await Promise.all([
+  const [todos, vinculos] = await Promise.all([
     lancamentosDaRemessa(remessaId),
-    estatisticasFontes(),
     // Vínculos em aberto na fonte (matrícula do trabalhador na empresa).
     // Em lotes: sem .range o PostgREST devolve no máximo 1.000 linhas, e
     // a Petrobras tem 12 mil vínculos — o relatório saía capado.
     vinculosDaFonte(fonteId, { somenteAbertos: true }),
   ])
 
-  const registroPorId = new Map(stats.registros.map((r) => [r.id, r]))
+  // Nome, condição e matrícula só de quem pagou nesta fonte ou tem vínculo
+  // aberto nela (antes: leitura de todas as filiações, 04/12/2026).
+  const registros = await registrosSeletivos({
+    ids: [
+      ...todos.filter((l) => l.fonte_pg_id === fonteId).map((l) => l.filiado_id),
+      ...vinculos.map((v) => v.filiado_id),
+    ],
+  })
+  const registroPorId = new Map(registros.map((r) => [r.id, r]))
   const ordenar = (a: LancamentoRelatorio, b: LancamentoRelatorio) => {
     if (a.nome === null && b.nome === null) return 0
     if (a.nome === null) return 1
@@ -687,28 +694,11 @@ export async function resolverFiliadosLoteDetalhado(
   remessaId: string,
   itens: ItemResolver[]
 ): Promise<ResolucaoFiliado[]> {
-  const [stats, vinculos, atuais, vizinhos] = await Promise.all([
-    estatisticasFontes(),
+  const [vinculos, atuais, vizinhos] = await Promise.all([
     vinculosDaFonte(fonteId),
     lancamentosDaRemessa(remessaId),
     lancamentosRemessaVizinha(remessaId),
   ])
-
-  const porCpf = new Map<string, string>()
-  const porNome = new Map<string, string>()
-  const nomesAmbiguos = new Set<string>()
-  for (const r of stats.registros) {
-    // O legado tem CPF com e sem máscara; a lista chega só com dígitos.
-    const cpf = r.cpf ? limparCpf(r.cpf) : ""
-    if (cpf.length === 11 && !porCpf.has(cpf)) porCpf.set(cpf, r.id)
-    const nomeChave = chaveNome(r.nome_completo)
-    if (nomeChave) {
-      const existente = porNome.get(nomeChave)
-      if (existente === undefined) porNome.set(nomeChave, r.id)
-      else if (existente !== r.id) nomesAmbiguos.add(nomeChave)
-    }
-  }
-
   // A mesma matrícula pode estar em vínculos de pessoas diferentes: pensionistas
   // usam a do titular falecido, e depois que a Petros passou a descontar pela
   // matrícula PETROS (09/2026) a antiga matrícula Petrobras de um inativo pode
@@ -744,7 +734,31 @@ export async function resolverFiliadosLoteDetalhado(
     if (l.fonte_pg_id === fonteId) aprender(l.fonte_pg_matricula, l.filiado_id)
   }
 
-  const nomePorId = new Map(stats.registros.map((r) => [r.id, r.nome_completo]))
+  // Só os cadastros que podem casar: pelo CPF ou pelo nome das linhas, e os
+  // apontados pela matrícula (para conferir o nome). Vêm TODOS os cadastros
+  // com cada nome, então a ambiguidade se detecta como antes, quando se lia
+  // todas as filiações da entidade (até 04/12/2026).
+  const registros = await registrosSeletivos({
+    cpfs: itens.map((i) => i.cpf),
+    nomes: itens.map((i) => i.nome),
+    ids: [...porMatricula.values()],
+  })
+  const porCpf = new Map<string, string>()
+  const porNome = new Map<string, string>()
+  const nomesAmbiguos = new Set<string>()
+  for (const r of registros) {
+    // O legado tem CPF com e sem máscara; a lista chega só com dígitos.
+    const cpf = r.cpf ? limparCpf(r.cpf) : ""
+    if (cpf.length === 11 && !porCpf.has(cpf)) porCpf.set(cpf, r.id)
+    const nomeChave = chaveNome(r.nome_completo)
+    if (nomeChave) {
+      const existente = porNome.get(nomeChave)
+      if (existente === undefined) porNome.set(nomeChave, r.id)
+      else if (existente !== r.id) nomesAmbiguos.add(nomeChave)
+    }
+  }
+
+  const nomePorId = new Map(registros.map((r) => [r.id, r.nome_completo]))
   return itens.map((item) => {
     if (item.cpf && porCpf.has(item.cpf)) {
       return { filiadoId: porCpf.get(item.cpf)!, via: "cpf" as const }

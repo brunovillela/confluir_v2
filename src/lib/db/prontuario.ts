@@ -1,7 +1,7 @@
 import "server-only"
 import { tenantAtual } from "@/lib/tenant"
 
-import { estatisticasFontes } from "@/lib/db/fontes"
+import { registrosSeletivos } from "@/lib/db/fontes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
@@ -189,9 +189,10 @@ export async function listarTodosProntuarios(): Promise<{
     if (!data || data.length < LOTE) break
   }
 
-  // Nomes dos filiados via snapshot (todas as filiações já estão em memória)
-  const stats = await estatisticasFontes()
-  const registroPorId = new Map(stats.registros.map((r) => [r.id, r]))
+  // Nome e condição só dos filiados que têm apontamento (antes vinha da
+  // leitura de todas as filiações da entidade, 04/12/2026).
+  const registros = await registrosSeletivos({ ids: brutos.map((a) => a.filiacao_id) })
+  const registroPorId = new Map(registros.map((r) => [r.id, r]))
 
   const autores = await nomesDeUsuarios([
     ...new Set(

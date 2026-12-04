@@ -78,6 +78,7 @@
  "funcao:filiacao_recebe_remessa_fechada()": "56b6eacc84d1b6a1717bf3f9096d716b",
  "funcao:filiacao_recebe_valores_atipicos(p_emp uuid, p_remessa uuid, p_fonte uuid)": "d6c34745479c0fd9a4a4d3349f0455dc",
  "funcao:filiacao_receitas_totais(p_emp uuid, p_remessas uuid[])": "32d88ba8884db06fe58e8196acb8b007",
+ "funcao:filiacao_registros_seletivos(p_emp uuid, p_ids uuid[], p_cpfs text[], p_nomes text[])": "9d53c12314a27262f48d8ca05a6c7852",
  "funcao:filiacao_repasse_resumo(p_emp uuid, p_de integer, p_ate integer)": "c8c9254db1433418c42d8f54fab17ae9",
  "funcao:filiacao_sincronizar_matricula_numero()": "848557ba0080c3bac07fdefc27156c6f",
  "funcao:filiacao_termo_tornar_vigente(p_emp uuid, p_tipo text, p_id uuid)": "e626b7b09f15d4fe2e27274150498088",

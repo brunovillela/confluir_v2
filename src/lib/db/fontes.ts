@@ -22,188 +22,52 @@ export const TIPO_FONTE_PAGADORA = "Fonte pagadora"
 /** Leitura em lotes de 1.000 — mora em db/comum.ts; o nome antigo segue exportado aqui. */
 export const lerLotes = lerEmLotes
 
-export type EstatisticasFontes = {
-  /** Fontes com pelo menos um filiado ativo (pessoa com condição 'Ativo'). */
-  fontesComFiliados: number
-  /** Top 10 — filiados ativos (pessoas) por fonte, com nome resolvido. */
-  porFonte: { id: string; fonte: string; total: number }[]
-  /** Filiados ativos por fonte (todas), para a lista de fontes. */
-  ativosPorFonteId: Map<string, number>
-  /** Toda empresa já referenciada como fonte pagadora em vínculos. */
-  fontesReferenciadas: string[]
-  /** fonte → registros de filiação com a fonte no HISTÓRICO de vínculos. */
-  registrosPorFonte: Map<string, Set<string>>
-  /** Snapshot dos registros (p/ listagem por fonte em memória, sem join). */
-  registros: RegistroSnapshot[]
-}
-
-/** Campos da linha da listagem + sexo (filtros em memória). */
-export type RegistroSnapshot = {
-  id: string
-  nome_completo: string | null
-  cpf: string | null
-  matricula_sindical: string | null
-  filiacao_lotacao: string | null
-  filiacao_condicao: string | null
-  filiacao_excluida: boolean | null
-  sexo: string | null
-  created_at: string | null
-}
-
-/**
- * Agregação por PESSOA (CPF): filiado ativo = algum registro do CPF com
- * `filiacao_condicao = 'Ativo'`; a fonte vem dos vínculos de filiação em
- * aberto. PostgREST do projeto não permite agregações — leitura em lotes
- * com cache em memória por 10 minutos.
- */
-// Um processo atende várias entidades (multi-tenant por subdomínio): o cache
-// é por tenant, senão uma entidade recebia por 10 min as fontes da outra.
-const cacheFontes = new Map<string, { expira: number; dados: EstatisticasFontes }>()
-
-// Proteção contra a avalanche de 04/12/2026: com o cache vencido, cada pedido
-// simultâneo fazia a SUA leitura de todos os filiados e vínculos (~44 páginas);
-// com o banco lento, as leituras estouravam o tempo limite, nada era guardado e
-// o pedido seguinte recomeçava — uma leitura completa por segundo, o banco
-// saturado e o sistema inteiro lento. Agora: (1) pedidos simultâneos esperam a
-// MESMA leitura; (2) se ela falha, devolve-se o último resultado bom e só se
-// tenta de novo depois de PAUSA_APOS_FALHA_MS (sem resultado bom, o erro é
-// repetido sem ir ao banco durante a pausa).
-const PAUSA_APOS_FALHA_MS = 2 * 60_000
-const leiturasEmAndamento = new Map<string, Promise<EstatisticasFontes>>()
-const ultimoBom = new Map<string, EstatisticasFontes>()
-const falhaRecente = new Map<string, { ate: number; erro: unknown }>()
-
-export async function estatisticasFontes(): Promise<EstatisticasFontes> {
-  const empId = await tenantAtual()
-  const guardado = cacheFontes.get(empId)
-  if (guardado && guardado.expira > Date.now()) return guardado.dados
-
-  const reserva = ultimoBom.get(empId)
-  const falha = falhaRecente.get(empId)
-  if (falha && falha.ate > Date.now()) {
-    if (reserva) return reserva
-    throw falha.erro
-  }
-
-  const emAndamento = leiturasEmAndamento.get(empId)
-  if (emAndamento) return emAndamento
-
-  const leitura = calcularEstatisticasFontes(empId)
-    .then(
-      (dados) => {
-        cacheFontes.set(empId, { expira: Date.now() + 10 * 60_000, dados })
-        ultimoBom.set(empId, dados)
-        falhaRecente.delete(empId)
-        return dados
-      },
-      (erro: unknown) => {
-        falhaRecente.set(empId, { ate: Date.now() + PAUSA_APOS_FALHA_MS, erro })
-        console.error("[fontes] leitura das estatísticas falhou; nova tentativa em 2 min", erro)
-        if (reserva) return reserva
-        throw erro
-      }
-    )
-    .finally(() => leiturasEmAndamento.delete(empId))
-  leiturasEmAndamento.set(empId, leitura)
-  return leitura
-}
-
-async function calcularEstatisticasFontes(empId: string): Promise<EstatisticasFontes> {
-  const admin = await createAdminClient()
-
-  // .order("id") garante paginação estável (sem ele, linhas repetem/somem)
-  const [filiacoes, vinculos] = await Promise.all([
-    lerLotes<RegistroSnapshot>((de, ate) =>
-      admin
-        .from("filiacoes")
-        .select(
-          "id, nome_completo, cpf, matricula_sindical, filiacao_lotacao, filiacao_condicao, filiacao_excluida, sexo, created_at"
-        )
-        .eq("emp_proprietaria_id", empId)
-        .order("id", { ascending: true })
-        .range(de, ate)
-    ),
-    lerLotes<{
-      filiado_id: string
-      fonte_pagadora_id: string
-      data_desfiliacao: string | null
-      filiacao_data_saida: string | null
-    }>((de, ate) =>
-      admin
-        .from("filiacao_vinculos")
-        .select("filiado_id, fonte_pagadora_id, data_desfiliacao, filiacao_data_saida")
-        .eq("emp_proprietaria_id", empId)
-        .not("fonte_pagadora_id", "is", null)
-        .not("filiado_id", "is", null)
-        .order("id", { ascending: true })
-        .range(de, ate)
-    ),
-  ])
-
-  const cpfPorRegistro = new Map(filiacoes.map((f) => [f.id, f.cpf]))
-  const pessoa = (filiadoId: string) =>
-    cpfPorRegistro.get(filiadoId) ?? `registro:${filiadoId}`
-
-  const pessoasAtivas = new Set<string>()
-  for (const f of filiacoes) {
-    if (f.filiacao_condicao === "Ativo") pessoasAtivas.add(f.cpf ?? `registro:${f.id}`)
-  }
-
-  const fontesReferenciadas = new Set<string>()
-  const ativosPorFonte = new Map<string, Set<string>>()
-  const registrosPorFonte = new Map<string, Set<string>>()
-  for (const v of vinculos) {
-    fontesReferenciadas.add(v.fonte_pagadora_id)
-    if (!registrosPorFonte.has(v.fonte_pagadora_id)) {
-      registrosPorFonte.set(v.fonte_pagadora_id, new Set())
-    }
-    registrosPorFonte.get(v.fonte_pagadora_id)!.add(v.filiado_id)
-    const aberto = !v.data_desfiliacao && !v.filiacao_data_saida
-    const p = pessoa(v.filiado_id)
-    if (!aberto || !pessoasAtivas.has(p)) continue
-    if (!ativosPorFonte.has(v.fonte_pagadora_id)) {
-      ativosPorFonte.set(v.fonte_pagadora_id, new Set())
-    }
-    ativosPorFonte.get(v.fonte_pagadora_id)!.add(p)
-  }
-
-  const ativosPorFonteId = new Map(
-    [...ativosPorFonte.entries()].map(([id, pessoas]) => [id, pessoas.size])
-  )
-
-  const top = [...ativosPorFonteId.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 10)
-
-  const nomes = await nomesDeEmpresas(top.map(([id]) => id))
-
-  const dados: EstatisticasFontes = {
-    fontesComFiliados: ativosPorFonteId.size,
-    porFonte: top.map(([id, total]) => ({
-      id,
-      fonte: nomes.get(id) ?? "(sem nome)",
-      total,
-    })),
-    ativosPorFonteId,
-    fontesReferenciadas: [...fontesReferenciadas],
-    registrosPorFonte,
-    registros: filiacoes,
-  }
-  return dados
-}
-
 /**
  * Invalida o cache após criar/editar fontes. Com o tenant, descarta só o
  * dele; sem (fora de requisição), descarta todos.
  */
 export function invalidarCacheFontes(tenantId?: string) {
-  if (tenantId) {
-    cacheFontes.delete(tenantId)
-    cacheContagem.delete(tenantId)
-  } else {
-    cacheFontes.clear()
-    cacheContagem.clear()
-  }
+  if (tenantId) cacheContagem.delete(tenantId)
+  else cacheContagem.clear()
+}
+
+export type RegistroBasico = {
+  id: string
+  nome_completo: string | null
+  cpf: string | null
+  matricula_sindical: string | null
+  filiacao_condicao: string | null
+}
+
+/**
+ * Só as filiações que interessam (função filiacao_registros_seletivos): por
+ * id, por CPF (11 dígitos) ou por nome (comparado como chaveNome). É filtro
+ * amplo — quem chama refaz o casamento com a própria regra. Substitui a leitura
+ * de todas as filiações da entidade, que saturou o banco em 04/12/2026.
+ * Ordem por id.
+ */
+export async function registrosSeletivos(filtro: {
+  ids?: (string | null | undefined)[]
+  cpfs?: (string | null | undefined)[]
+  nomes?: (string | null | undefined)[]
+}): Promise<RegistroBasico[]> {
+  const ids = [...new Set((filtro.ids ?? []).filter((v): v is string => Boolean(v)))]
+  const cpfs = [...new Set((filtro.cpfs ?? []).filter((v): v is string => Boolean(v) && v!.length === 11))]
+  const nomes = [...new Set((filtro.nomes ?? []).map((n) => chaveNome(n).toLowerCase()).filter(Boolean))]
+  if (ids.length === 0 && cpfs.length === 0 && nomes.length === 0) return []
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  return lerEmLotes<RegistroBasico>((de, ate) =>
+    admin
+      .rpc("filiacao_registros_seletivos", {
+        p_emp: emp,
+        p_ids: ids.length ? ids : null,
+        p_cpfs: cpfs.length ? cpfs : null,
+        p_nomes: nomes.length ? nomes : null,
+      })
+      .order("id")
+      .range(de, ate)
+  )
 }
 
 export type ContagemFontes = {

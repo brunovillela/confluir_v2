@@ -1,7 +1,7 @@
 import "server-only"
 import { tenantAtual } from "@/lib/tenant"
 
-import { estatisticasFontes, lerLotes, nomesDeEmpresas } from "@/lib/db/fontes"
+import { contagemAtivosPorFonte, lerLotes, nomesDeEmpresas } from "@/lib/db/fontes"
 import {
   FILIACAO_CONDICOES,
   GRUPOS_CONDICAO,
@@ -222,6 +222,7 @@ function aplicarFiltros<T>(
     condicao = "todas",
     sexo = "todos",
     fonte = "",
+    fontes = [],
   }: FiltrosFiliados,
   empId: string,
   /** Registros achados pela matrícula na fonte (pré-busca assíncrona). */
@@ -241,10 +242,14 @@ function aplicarFiltros<T>(
   if (sexo === "nenhum") q = q.is("sexo", null)
   else if (sexo !== "todos" && sexo) q = q.eq("sexo", sexo)
 
-  // O filtro por fonte NÃO passa por aqui: sem índice nas FKs, o join
-  // com filiacao_vinculos estoura o statement timeout — esse caminho é
-  // servido em memória (ver listarFiliadosPorFonte).
-  void fonte
+  // Fonte pagadora: quem tem a fonte no HISTÓRICO de vínculos, pela junção
+  // com filiacao_vinculos no banco (o select precisa do embutido VINCULOS_FONTE,
+  // ver selectComFonte). Até 04/12/2026 isto era feito em memória sobre a
+  // leitura de todas as filiações e vínculos — a junção estourava o tempo
+  // sem índice nas FKs; os índices existem desde então, e a leitura completa
+  // em avalanche saturou o banco.
+  const idsFonte = fontesDoFiltro({ fonte, fontes })
+  if (idsFonte.length > 0) q = q.in("vf.fonte_pagadora_id", idsFonte)
 
   const termo = busca.trim()
   if (termo) {
@@ -273,89 +278,25 @@ function aplicarFiltros<T>(
 const SELECT_LINHAS =
   "id, nome_completo, cpf, matricula_sindical, filiacao_lotacao, filiacao_condicao, filiacao_excluida, created_at"
 
-/**
- * Filtro por fonte pagadora, em memória: replica os filtros da listagem
- * sobre o snapshot de registros do cache de fontes (10 min) cruzado com o
- * conjunto de registros que têm a fonte no histórico de vínculos. Motivo:
- * o join filiacao_vinculos×filiacoes roda sem índice nas FKs no snapshot
- * migrado e estoura o statement timeout do Supabase.
- */
-async function filtrarPorFonteEmMemoria(
-  filtros: FiltrosFiliados
-): Promise<FiliadoLinha[]> {
-  const { ordem = "nome", dir = "asc" } = filtros
-  const stats = await estatisticasFontes()
-  const membros = new Set<string>()
-  for (const f of filtros.fontes?.length ? filtros.fontes : [filtros.fonte!]) {
-    for (const id of stats.registrosPorFonte.get(f) ?? []) membros.add(id)
-  }
+/** Embutido dos vínculos para o filtro por fonte (inner: só quem tem a fonte). */
+const VINCULOS_FONTE = "vf:filiacao_vinculos!filiacao_vinculos_filiado_id_fkey!inner(fonte_pagadora_id)"
 
-  const situacao = filtros.situacao ?? "todas"
-  const condicao = filtros.condicao ?? "todas"
-  const sexo = filtros.sexo ?? "todos"
-  const termo = (filtros.busca ?? "").trim()
-  const digitos = termo.replace(/\D/g, "")
-  const identificador = termo !== "" && ehIdentificador(termo)
-  const palavras = identificador
-    ? []
-    : semAcento(termo).split(/\s+/).filter(Boolean)
-  const idsVinculo = new Set(
-    identificador ? await idsPorMatriculaVinculo(termo, await tenantAtual()) : []
-  )
+function fontesDoFiltro({ fonte, fontes }: Pick<FiltrosFiliados, "fonte" | "fontes">): string[] {
+  return [...new Set(fontes?.length ? fontes : fonte ? [fonte] : [])]
+}
 
-  const linhas = stats.registros.filter((f) => {
-    if (!membros.has(f.id)) return false
-    if (situacao === "ativas" && f.filiacao_excluida === true) return false
-    if (situacao === "excluidas" && f.filiacao_excluida !== true) return false
-    if (condicao === "nenhuma" && f.filiacao_condicao !== null) return false
-    if (condicao in GRUPOS_CONDICAO) {
-      if (
-        !GRUPOS_CONDICAO[condicao].condicoes.includes(
-          f.filiacao_condicao as never
-        )
-      ) {
-        return false
-      }
-    } else if (
-      condicao !== "todas" &&
-      condicao !== "nenhuma" &&
-      f.filiacao_condicao !== condicao
-    ) {
-      return false
-    }
-    if (sexo === "nenhum" && f.sexo !== null) return false
-    if (sexo !== "todos" && sexo !== "nenhum" && f.sexo !== sexo) return false
-    if (identificador) {
-      return (
-        (digitos.length >= 3 &&
-          ((f.cpf ?? "").startsWith(digitos) ||
-            (f.matricula_sindical ?? "").startsWith(digitos))) ||
-        idsVinculo.has(f.id)
-      )
-    }
-    if (palavras.length > 0) {
-      const nome = semAcento(f.nome_completo ?? "")
-      return palavras.every((p) => nome.includes(p))
-    }
-    return true
+/** SELECT_LINHAS, com o embutido dos vínculos quando há filtro por fonte. */
+function selectComFonte(filtros: FiltrosFiliados): string {
+  return fontesDoFiltro(filtros).length > 0 ? `${SELECT_LINHAS}, ${VINCULOS_FONTE}` : SELECT_LINHAS
+}
+
+/** Tira o embutido dos vínculos (só serviu para filtrar). */
+function semVinculosFonte(linhas: unknown[]): FiliadoLinha[] {
+  return linhas.map((l) => {
+    const { vf: _vf, ...resto } = l as FiliadoLinha & { vf?: unknown }
+    void _vf
+    return resto as FiliadoLinha
   })
-
-  const campo = (f: FiliadoLinha) =>
-    ordem === "matricula"
-      ? f.matricula_sindical
-      : ordem === "cadastro"
-        ? f.created_at
-        : f.nome_completo
-  const sinal = dir === "desc" ? -1 : 1
-  linhas.sort((a, b) => {
-    const va = campo(a)
-    const vb = campo(b)
-    if (va === null && vb === null) return 0
-    if (va === null) return 1 // nulls sempre no fim, como no banco
-    if (vb === null) return -1
-    return sinal * va.localeCompare(vb, "pt-BR")
-  })
-  return linhas
 }
 
 /**
@@ -414,22 +355,11 @@ export async function listarFiliados(
 ): Promise<ListaFiliados> {
   const { pagina = 1, ordem = "nome", dir = "asc" } = filtros
 
-  if (filtros.fonte || filtros.fontes?.length) {
-    const linhas = await filtrarPorFonteEmMemoria(filtros)
-    const de = (pagina - 1) * FILIADOS_POR_PAGINA
-    return {
-      linhas: await comLotacaoAtual(linhas.slice(de, de + FILIADOS_POR_PAGINA)),
-      total: linhas.length,
-      pagina,
-      totalPaginas: Math.max(1, Math.ceil(linhas.length / FILIADOS_POR_PAGINA)),
-    }
-  }
-
   const admin = await createAdminClient()
 
   let q = admin
     .from("filiacoes")
-    .select(SELECT_LINHAS, { count: "exact" })
+    .select(selectComFonte(filtros), { count: "exact" })
   const empId = await tenantAtual()
   const idsVinculo = await idsPorMatriculaVinculo(filtros.busca, empId)
   q = aplicarFiltros(q, filtros, empId, idsVinculo)
@@ -447,7 +377,7 @@ export async function listarFiliados(
 
   const total = count ?? 0
   return {
-    linhas: await comLotacaoAtual((data ?? []) as unknown as FiliadoLinha[]),
+    linhas: await comLotacaoAtual(semVinculosFonte(data ?? [])),
     total,
     pagina,
     totalPaginas: Math.max(1, Math.ceil(total / FILIADOS_POR_PAGINA)),
@@ -458,8 +388,6 @@ export async function listarFiliados(
 export async function listarFiliadosParaExportar(
   filtros: FiltrosFiliados
 ): Promise<FiliadoLinha[]> {
-  if (filtros.fonte || filtros.fontes?.length) return comLotacaoAtual(await filtrarPorFonteEmMemoria(filtros))
-
   const admin = await createAdminClient()
   const linhas: FiliadoLinha[] = []
   const LOTE = 1000
@@ -467,14 +395,14 @@ export async function listarFiliadosParaExportar(
   const idsVinculo = await idsPorMatriculaVinculo(filtros.busca, empId)
 
   for (let de = 0; ; de += LOTE) {
-    let q = admin.from("filiacoes").select(SELECT_LINHAS)
+    let q = admin.from("filiacoes").select(selectComFonte(filtros))
     q = aplicarFiltros(q, filtros, empId, idsVinculo)
     const { data, error } = await q
       .order("nome_completo", { ascending: true, nullsFirst: false })
       .order("id", { ascending: true })
       .range(de, de + LOTE - 1)
     if (error) throw new Error(`Falha na exportação: ${mensagemErro(error)}`)
-    linhas.push(...((data ?? []) as unknown as FiliadoLinha[]))
+    linhas.push(...semVinculosFonte(data ?? []))
     if (!data || data.length < LOTE) break
   }
   return comLotacaoAtual(linhas)
@@ -1207,12 +1135,14 @@ export async function resumoFiliados(
         .order("nome_completo", { ascending: true })
         .limit(500),
     ]),
-    estatisticasFontes(),
+    contagemAtivosPorFonte(),
     Promise.all([
       ...FILIACAO_CONDICOES.map((c) => base().eq("filiacao_condicao", c)),
       base().is("filiacao_condicao", null),
     ]),
-    // Vínculos em aberto (sem data de saída) — regime e condição na fonte.
+    // Vínculos em aberto (sem data de saída) de filiados ATIVOS — regime e
+    // condição na fonte. O "ativo" é filtrado no banco pelo embutido da
+    // filiação (antes vinha da leitura de todas as filiações, 04/12/2026).
     lerLotes<{
       filiado_id: string
       regime_trabalho: string | null
@@ -1220,8 +1150,9 @@ export async function resumoFiliados(
     }>((de, ate) =>
       admin
         .from("filiacao_vinculos")
-        .select("filiado_id, regime_trabalho, condicao_na_fonte")
+        .select("filiado_id, regime_trabalho, condicao_na_fonte, fa:filiacoes!filiacao_vinculos_filiado_id_fkey!inner(id)")
         .eq("emp_proprietaria_id", empId)
+        .eq("fa.filiacao_condicao", "Ativo")
         .is("data_desfiliacao", null)
         .is("filiacao_data_saida", null)
         .order("id", { ascending: true })
@@ -1256,14 +1187,16 @@ export async function resumoFiliados(
     if (r.error) throw new Error(`Falha ao contar os filiados: ${mensagemErro(r.error)}`)
   }
 
-  // Só vínculos de filiados ATIVOS entram nos donuts de regime e condição.
-  const ativosIds = new Set(
-    fontes.registros.filter((r) => r.filiacao_condicao === "Ativo").map((r) => r.id)
-  )
+  // Top 10 fontes por filiados ativos (pessoas), com o nome resolvido.
+  const topFontes = [...fontes.ativosPorFonteId.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
+  const nomesTop = await nomesDeEmpresas(topFontes.map(([id]) => id))
+  const porFonte = topFontes.map(([id, total]) => ({ id, fonte: nomesTop.get(id) ?? "(sem nome)", total }))
+
+  // Só vínculos de filiados ATIVOS entram nos donuts de regime e condição
+  // (filtrado na consulta dos vínculos).
   const contar = (chave: "regime_trabalho" | "condicao_na_fonte") => {
     const m = new Map<string, number>()
     for (const v of vinculosAbertos ?? []) {
-      if (!ativosIds.has(v.filiado_id)) continue
       const k = v[chave] ?? "Não informado"
       m.set(k, (m.get(k) ?? 0) + 1)
     }
@@ -1295,7 +1228,7 @@ export async function resumoFiliados(
   return {
     registros: registros.count ?? 0,
     filiacoesAtivas: porSexo.reduce((soma, s) => soma + s.total, 0),
-    fontesComFiliados: fontes.fontesComFiliados,
+    fontesComFiliados: fontes.ativosPorFonteId.size,
     porSexo,
     porRegime,
     porCondicaoFonte,
@@ -1307,7 +1240,7 @@ export async function resumoFiliados(
       inicio: limites.inicio,
       fim: limites.fim,
     },
-    porFonte: fontes.porFonte,
+    porFonte,
     porCondicao,
     aniversariantes: {
       total: aniversariantes.count ?? 0,
