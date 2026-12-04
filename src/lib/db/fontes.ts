@@ -197,8 +197,55 @@ async function calcularEstatisticasFontes(empId: string): Promise<EstatisticasFo
  * dele; sem (fora de requisição), descarta todos.
  */
 export function invalidarCacheFontes(tenantId?: string) {
-  if (tenantId) cacheFontes.delete(tenantId)
-  else cacheFontes.clear()
+  if (tenantId) {
+    cacheFontes.delete(tenantId)
+    cacheContagem.delete(tenantId)
+  } else {
+    cacheFontes.clear()
+    cacheContagem.clear()
+  }
+}
+
+export type ContagemFontes = {
+  /** Filiados ativos (pessoas) por fonte; só fontes com pelo menos um. */
+  ativosPorFonteId: Map<string, number>
+  /** Toda empresa já referenciada como fonte pagadora em vínculos. */
+  fontesReferenciadas: string[]
+}
+
+const cacheContagem = new Map<string, { expira: number; dados: ContagemFontes }>()
+const contagensEmAndamento = new Map<string, Promise<ContagemFontes>>()
+
+/**
+ * Ativos por fonte contados no banco (função filiacao_ativos_por_fonte, mesma
+ * regra de estatisticasFontes, conferida em 04/12/2026: 48 fontes e 10.173
+ * ativos idênticos). Para quem só precisa da contagem — a lista de fontes, que
+ * entra nas pendências do painel, lia ~44 páginas de filiações e vínculos a
+ * cada cache vencido e saturou o banco. Uma leitura por vez por entidade;
+ * guardada 10 minutos.
+ */
+export async function contagemAtivosPorFonte(): Promise<ContagemFontes> {
+  const empId = await tenantAtual()
+  const guardado = cacheContagem.get(empId)
+  if (guardado && guardado.expira > Date.now()) return guardado.dados
+
+  const emAndamento = contagensEmAndamento.get(empId)
+  if (emAndamento) return emAndamento
+
+  const leitura = (async () => {
+    const admin = await createAdminClient()
+    const { data, error } = await admin.rpc("filiacao_ativos_por_fonte", { p_emp: empId })
+    if (error) throw Object.assign(new Error(mensagemErro(error)), { code: error.code })
+    const linhas = (data ?? []) as { fonte_id: string; ativos: number }[]
+    const dados: ContagemFontes = {
+      ativosPorFonteId: new Map(linhas.filter((l) => l.ativos > 0).map((l) => [l.fonte_id, l.ativos])),
+      fontesReferenciadas: linhas.map((l) => l.fonte_id),
+    }
+    cacheContagem.set(empId, { expira: Date.now() + 10 * 60_000, dados })
+    return dados
+  })().finally(() => contagensEmAndamento.delete(empId))
+  contagensEmAndamento.set(empId, leitura)
+  return leitura
 }
 
 export async function nomesDeEmpresas(
@@ -273,7 +320,7 @@ function comoResultado(
 }
 
 export async function listarFontesPagadoras(): Promise<FontePagadora[]> {
-  const stats = await estatisticasFontes()
+  const stats = await contagemAtivosPorFonte()
   const admin = await createAdminClient()
 
   const [referenciadas, marcadas] = await Promise.all([
@@ -357,7 +404,7 @@ export async function estatisticasFonteDetalhe(
       .from("filiacao_recebe")
       .select("id", { count: "exact", head: true })
       .eq("fonte_pg_id", id),
-    estatisticasFontes(),
+    contagemAtivosPorFonte(),
   ])
   if (total.error || abertos.error) {
     throw new Error(
@@ -694,6 +741,6 @@ export async function buscarFontePagadora(
   )
   const data = linhas[0]
   if (!data) return null
-  const stats = await estatisticasFontes()
+  const stats = await contagemAtivosPorFonte()
   return { ...data, filiadosAtivos: stats.ativosPorFonteId.get(data.id) ?? 0 }
 }

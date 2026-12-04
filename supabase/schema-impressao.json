@@ -61,6 +61,7 @@
  "funcao:encerrar_sessoes_usuario(p_emp uuid, p_usuario uuid)": "be0077474b09b1796909e05842d12e68",
  "funcao:evento_leva_projeto_as_viagens()": "0ef9b1fe73e4077b8e9569c3e6c2ba2e",
  "funcao:f_unaccent(text)": "7d015c1e17f5116c541b2b5237413253",
+ "funcao:filiacao_ativos_por_fonte(p_emp uuid)": "42abd064fba28e9250d2370d071c13f3",
  "funcao:filiacao_atribuir_matricula(p_emp uuid, p_id uuid)": "5e97a1fdafdb3c41514ecf066dfabb5a",
  "funcao:filiacao_cobranca_baixar(p_emp uuid, p_cobranca uuid, p_remessa uuid, p_data date, p_valor numeric, p_banco_lancamento uuid, p_cpf text, p_matricula text)": "9b0c45d8f61216867d806593d3c23bff",
  "funcao:filiacao_desconto_comunicacao_imutavel()": "4f395789a65f3825bc6d54dd3d93be5b",
