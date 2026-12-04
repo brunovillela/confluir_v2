@@ -1,7 +1,7 @@
 import "server-only"
 
 import { esquemaAusente, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
-import { carregarBasePonto, competenciaDaRemessa } from "@/lib/db/ponto-analise"
+import { carregarBasePonto, competenciaDaRemessa, type BasePonto } from "@/lib/db/ponto-analise"
 import { limitesJornada, listarAutorizacoes } from "@/lib/db/ponto-autorizacoes"
 import { regrasApuracaoPonto } from "@/lib/db/ponto-config"
 import { motivosJustificativa } from "@/lib/db/ponto-justificativas"
@@ -74,7 +74,11 @@ async function registrosComMarcacoes(ids: string[]): Promise<RegComMarcacoes[]> 
  * marcações dia a dia (espelhos antigos) não entra.
  */
 export async function heEmGruposDosRegistros(registroIds: string[]): Promise<Map<string, HeEmGrupos>> {
-  const regs = await registrosComMarcacoes(registroIds)
+  return heEmGruposDe(await registrosComMarcacoes(registroIds))
+}
+
+/** O mesmo, com as marcações já lidas (a Operação as usa também para os ajustes). */
+async function heEmGruposDe(regs: RegComMarcacoes[]): Promise<Map<string, HeEmGrupos>> {
   const [ocs, aprovados] = await Promise.all([ocorrenciasDosRegistros(regs), diasAprovados([...new Set(regs.map((r) => r.funcionarioId))])])
   const out = new Map<string, HeEmGrupos>()
   for (const r of regs) {
@@ -158,11 +162,19 @@ const compDeData = (d: string) => d.slice(0, 7)
 const ultimoDiaDe = (c: string) => new Date(Date.UTC(Number(c.slice(0, 4)), Number(c.slice(5, 7)), 0)).toISOString().slice(0, 10)
 
 /** Os números da operação do ponto no período (AAAA-MM a AAAA-MM). */
-export async function indicadoresOperacao(de: string, ate: string, departamento?: string | null): Promise<IndicadoresOperacao> {
-  const base = await carregarBasePonto()
+export async function indicadoresOperacao(
+  de: string,
+  ate: string,
+  departamento?: string | null,
+  /** A base que a página já carregou (sem jornada basta); sem ela, carrega. */
+  baseCarregada?: BasePonto
+): Promise<IndicadoresOperacao> {
+  // Item 41 (Onda 4): antes, a base completa era lida duas vezes (página e
+  // aqui) e as marcações do período outras duas (grupos e ajustes).
+  const base = baseCarregada ?? (await carregarBasePonto({ jornada: false }))
   const doPeriodo = base.registros.filter((r) => r.competencia >= de && r.competencia <= ate && (!departamento || r.departamento.chave === departamento))
-  const grupos = await heEmGruposDosRegistros(doPeriodo.map((r) => r.id))
   const regs = await registrosComMarcacoes(doPeriodo.map((r) => r.id))
+  const grupos = await heEmGruposDe(regs)
   const ajustesDe = new Map(regs.map((r) => [r.id, ajustesManuais(r.marcacoes.ajustes).length]))
 
   const porMes = new Map<string, { he: HeEmGrupos; ajustes: number }>()

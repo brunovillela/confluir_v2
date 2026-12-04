@@ -36,7 +36,7 @@ import {
   urlArquivoPessoal,
 } from "@/lib/db/pessoal"
 import { formatarData } from "@/lib/formato"
-import { carregarBasePonto, competenciaDaRemessa, indicadoresDe, saldosAnterioresPonto } from "@/lib/db/ponto-analise"
+import { carregarBasePonto, competenciaDaRemessa, completarJornada, indicadoresDe, saldosAnterioresPonto } from "@/lib/db/ponto-analise"
 import { posterioresPorFuncionario } from "@/lib/db/ponto-cascata"
 import { faixasHoraExtra } from "@/lib/db/ponto-config"
 import { isentosNaCompetencia, periodoIsencao } from "@/lib/db/ponto-isencoes"
@@ -673,11 +673,13 @@ async function resumoAConferir(remessaId: string): Promise<{ dias: number; incom
 
 async function AnaliseDaRemessa({ remessaId, filtroConferir }: { remessaId: string; filtroConferir?: string }) {
   const [base, pendentes, { disponivel, resenha }, fila] = await Promise.all([
-    carregarBasePonto(),
+    // Item 41: só as marcações desta remessa.
+    carregarBasePonto({ jornada: false }),
     espelhosPendentes(remessaId),
     obterResenha("remessa", remessaId),
     diasParaConferir(remessaId),
   ])
+  await completarJornada(base, base.registros.filter((r) => r.remessaId === remessaId).map((r) => r.id))
   const ind = indicadoresDe(base, { escopo: "remessa", remessaId })
   const ano = base.remessas.find((r) => r.id === remessaId)?.competencia.slice(0, 4)
   return (

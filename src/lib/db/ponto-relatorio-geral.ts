@@ -99,7 +99,7 @@ export type ExcluidosRelatorio = { remessasSemCompetencia: { id: string; nome: s
 export async function relatorioGeralPonto(
   sp: Record<string, string | undefined>
 ): Promise<{ relatorio: RelatorioGeral; opcoes: OpcoesRelatorio; faixas: FaixasHE; heGrupos: HeGruposRelatorio; excluidos: ExcluidosRelatorio }> {
-  const [base, acertos] = await Promise.all([carregarBasePonto(), itensDeAcerto()])
+  const [base, acertos] = await Promise.all([carregarBasePonto({ jornada: false }), itensDeAcerto()])
   const funcionarios = new Map<string, string>()
   for (const r of base.registros) funcionarios.set(r.funcionarioId, r.nome)
   const comps = base.registros.map((r) => r.competencia).sort()

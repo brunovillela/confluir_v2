@@ -249,10 +249,38 @@ export type BasePonto = {
    * ano de referência e registro sem funcionário. Antes, sumiam em silêncio.
    */
   excluidos?: { remessasSemCompetencia: { id: string; nome: string }[]; registrosSemFuncionario: { remessaId: string; competencia: string }[] }
+  /**
+   * Registros com a jornada (ocorrências do espelho) avaliada. Ausente: todos
+   * (a carga completa, padrão). Presente: só estes — a base veio sem as
+   * marcações (`{ jornada: false }`) e `completarJornada` avaliou um recorte.
+   * Ler a jornada de fora dele é erro (`jornadaDoRegistro`), não zero.
+   */
+  jornadaCarregada?: Set<string>
 }
 
-/** Tudo de uma vez (são poucas centenas de registros por ano). */
-export async function carregarBasePonto(): Promise<BasePonto> {
+/**
+ * A jornada (ocorrências) de um registro da base. null = sem espelho dia a dia.
+ * Lança se a base veio sem as marcações desse registro — senão as ocorrências
+ * sairiam zeradas em silêncio (Onda 4, item 41).
+ */
+export function jornadaDoRegistro(base: Pick<BasePonto, "jornadaCarregada">, r: RegistroAnalise): OcorrenciasJornada | null {
+  if (base.jornadaCarregada && !base.jornadaCarregada.has(r.id)) {
+    throw new Error(`Jornada do registro ${r.id} não carregada: use completarJornada antes de ler as ocorrências.`)
+  }
+  return r.jornada
+}
+
+/**
+ * Tudo de uma vez (são poucas centenas de registros por ano).
+ *
+ * `{ jornada: false }` (Onda 4, item 41, 04/12/2026): não traz as marcações
+ * dia a dia — o que mais pesa (≈ 650 kB, 3 a 8× o tempo da leitura). Só o
+ * departamento do espelho e se há dia lido vêm, projetados no banco; a
+ * jornada fica por avaliar (`completarJornada` avalia um recorte). Para quem
+ * não lê ocorrências: operação, relatório geral, acertos, página do registro.
+ */
+export async function carregarBasePonto(opcoes: { jornada?: boolean } = {}): Promise<BasePonto> {
+  const comJornada = opcoes.jornada !== false
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const { data: rems } = await admin
@@ -278,7 +306,7 @@ export async function carregarBasePonto(): Promise<BasePonto> {
     brutos = await lerEmLotesPorIds([...compDe.keys()], (fatia, de, ate) =>
       admin
         .from("pessoal_registro_ponto")
-        .select(`${colunas}, marcacoes, marcacoes_erro`)
+        .select(comJornada ? `${colunas}, marcacoes, marcacoes_erro` : `${colunas}, marcacoes_erro, marc_departamento:marcacoes->>departamento, marc_dia0:marcacoes->dias->0`)
         .in("remessa_id", fatia)
         .order("id")
         .range(de, ate)
@@ -325,7 +353,7 @@ export async function carregarBasePonto(): Promise<BasePonto> {
   }
   const espelhoDep = new Map<string, string>()
   for (const b of brutos) {
-    const d = texto((b.marcacoes as MarcacoesEspelho | null)?.departamento)
+    const d = texto(comJornada ? (b.marcacoes as MarcacoesEspelho | null)?.departamento : b.marc_departamento)
     if (d) espelhoDep.set(String(b.funcionario_id), d)
   }
   const departamentoDe = (f: string) => {
@@ -367,11 +395,18 @@ export async function carregarBasePonto(): Promise<BasePonto> {
       valor100: nulo(b.valor_pago_100),
       pagasDoContracheque: Boolean(texto(b.pagas_contracheque_id)),
       temEspelho: Boolean(texto(b.arquivo)),
-      lido: Boolean(marc?.dias?.length),
+      lido: comJornada ? Boolean(marc?.dias?.length) : b.marc_dia0 !== null && b.marc_dia0 !== undefined,
       espelhoErro: texto(b.marcacoes_erro),
-      jornada: avaliarJornada(marc),
+      jornada: comJornada ? avaliarJornada(marc) : null,
     }
   })
+
+  // Acertos e faixas correm junto com as ausências (item 41).
+  const acertosP = acertosPorFuncionario(ids)
+  const faixasP = faixasHoraExtra()
+  // Sem rejeição solta se as ausências falharem antes (o erro ainda sobe no await).
+  acertosP.catch(() => {})
+  faixasP.catch(() => {})
 
   // Ausências por funcionário e mês (chave "funcionario|AAAA-MM").
   const anos = [...new Set(remessas.map((r) => r.competencia.slice(0, 4)))].sort()
@@ -411,8 +446,28 @@ export async function carregarBasePonto(): Promise<BasePonto> {
     ...new Map(registros.map((r) => [r.departamento.chave, r.departamento])).values(),
   ].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
 
-  const acertos = await acertosPorFuncionario(ids)
-  return { remessas, registros, ausencias, departamentos, marcacoesDisponiveis, faixas: await faixasHoraExtra(), acertos, excluidos: { remessasSemCompetencia, registrosSemFuncionario } }
+  const [acertos, faixas] = await Promise.all([acertosP, faixasP])
+  return { remessas, registros, ausencias, departamentos, marcacoesDisponiveis, faixas, acertos, excluidos: { remessasSemCompetencia, registrosSemFuncionario }, ...(comJornada || !marcacoesDisponiveis ? {} : { jornadaCarregada: new Set<string>() }) }
+}
+
+/**
+ * Avalia a jornada (ocorrências) dos registros pedidos numa base carregada com
+ * `{ jornada: false }`, lendo as marcações só deles. Na base completa, nada a fazer.
+ */
+export async function completarJornada(base: BasePonto, registroIds: string[]): Promise<void> {
+  if (!base.jornadaCarregada) return
+  const faltam = [...new Set(registroIds)].filter((id) => !base.jornadaCarregada!.has(id))
+  if (!faltam.length) return
+  const admin = await createAdminClient()
+  const linhas = await lerEmLotesPorIds<Record<string, unknown>>(faltam, (fatia, de, ate) =>
+    admin.from("pessoal_registro_ponto").select("id, marcacoes").in("id", fatia).order("id").range(de, ate)
+  )
+  const porId = new Map(base.registros.map((r) => [r.id, r]))
+  for (const l of linhas) {
+    const r = porId.get(String(l.id))
+    if (r) r.jornada = avaliarJornada((l.marcacoes ?? null) as MarcacoesEspelho | null)
+  }
+  for (const id of faltam) base.jornadaCarregada.add(id)
 }
 
 // ── Indicadores ──────────────────────────────────────────────────────────────
@@ -480,9 +535,10 @@ export function indicadoresDe(
     const ocorrencias = zeroOcorr()
     let britanico = false
     for (const r of lista) {
-      if (!r.jornada) continue
-      for (const o of OCORRENCIAS) ocorrencias[o.id] += r.jornada[o.id].length
-      britanico ||= r.jornada.britanico
+      const jornada = jornadaDoRegistro(base, r)
+      if (!jornada) continue
+      for (const o of OCORRENCIAS) ocorrencias[o.id] += jornada[o.id].length
+      britanico ||= jornada.britanico
     }
     const aus = { atestados: 0, diasAtestado: 0, justificadas: 0, injustificadas: 0 }
     for (const c of competencias) {

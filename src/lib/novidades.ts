@@ -90,6 +90,7 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Pessoal", texto: "Ponto → Relatório: o banco de cada mês já sai zerado pelo acerto do mês (bate com o banco no fim do período); a hora extra em grupos ganha a conciliação com as horas gravadas; e o alto avisa se alguma remessa sem mês de referência ou registro sem funcionário ficou de fora." },
       { modulo: "Pessoal", texto: "Ponto: as planilhas não deixam o Excel executar texto como fórmula; o histórico das horas passa a mostrar o registro criado à mão, a transferência entre remessas e o acerto que refez o saldo; e o AFD avisa antes de enviar se passar de 3,5 MB." },
       { modulo: "Pessoal", texto: "Ponto → Resenha da IA: os nomes vão à IA trocados por códigos e voltam trocados na resenha; a contagem de atestados de cada pessoa não vai mais." },
+      { modulo: "Pessoal", texto: "Ponto: a lista, a remessa, a Operação, o Relatório e a página de cada registro abrem mais rápido — não leem mais as marcações dia a dia de todos os meses, só as do que mostram." },
     ],
   },
   {

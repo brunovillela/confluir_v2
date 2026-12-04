@@ -15,7 +15,7 @@ import { linkDeOrdem } from "@/components/coluna-ordenavel"
 import { requirePermissao } from "@/lib/auth"
 import { funcionariosParaSelecao, listarRemessasPonto } from "@/lib/db/pessoal"
 import { departamentosDaLista, funcionariosDaArea } from "@/lib/db/pessoal-area"
-import { anosDaBase, carregarBasePonto, indicadoresDe, rotuloCompetenciaPonto } from "@/lib/db/ponto-analise"
+import { anosDaBase, carregarBasePonto, completarJornada, indicadoresDe, rotuloCompetenciaPonto } from "@/lib/db/ponto-analise"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { filtrarFuncionarios, lerFiltrosArea, ordenarPor, paramsDosFiltros } from "@/lib/pessoal-area"
 
@@ -52,7 +52,8 @@ export default async function PontoPage({
   const aba = sp.aba === "remessas" || sp.aba === "isencoes" || sp.aba === "acertos" ? sp.aba : "funcionarios"
 
   const [base, remessas, funcionarios, percentuais, isencoes, regras, acertos, autorizacoesHE, justADecidir] = await Promise.all([
-    carregarBasePonto(),
+    // Item 41: sem as marcações de toda a história; só as do ano mostrado.
+    carregarBasePonto({ jornada: false }),
     listarRemessasPonto(),
     funcionariosDaArea(),
     percentuaisHoraExtra(),
@@ -66,6 +67,7 @@ export default async function PontoPage({
   const { faixas } = base
   const anos = anosDaBase(base)
   const ano = sp.ano && anos.includes(sp.ano) ? sp.ano : anos[0]
+  if (ano) await completarJornada(base, base.registros.filter((r) => r.competencia.startsWith(ano)).map((r) => r.id))
   const ind = ano ? indicadoresDe(base, { escopo: "ano", ano }) : null
 
   // Remessa em andamento: a mais recente ainda não finalizada.

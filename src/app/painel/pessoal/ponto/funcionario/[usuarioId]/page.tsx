@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { VoltarLista } from "@/components/voltar-lista"
 import { requirePermissao } from "@/lib/auth"
 import { funcionarioDaArea } from "@/lib/db/pessoal-area"
-import { carregarBasePonto, comparacaoAnos, indicadoresDe, OCORRENCIAS, rotuloCompetenciaPonto } from "@/lib/db/ponto-analise"
+import { carregarBasePonto, comparacaoAnos, indicadoresDe, jornadaDoRegistro, OCORRENCIAS, rotuloCompetenciaPonto } from "@/lib/db/ponto-analise"
 import { faixasHoraExtra } from "@/lib/db/ponto-config"
 import { listarIsencoesPonto } from "@/lib/db/ponto-isencoes"
 import { acertosDoFuncionario } from "@/lib/db/ponto-acertos"
@@ -172,7 +172,8 @@ export default async function PontoFuncionarioPage({
                   </TableHeader>
                   <TableBody>
                     {doAno.map((r) => {
-                      const ocorr = r.jornada ? OCORRENCIAS.reduce((s, o) => s + r.jornada![o.id].length, 0) : 0
+                      const jornada = jornadaDoRegistro(base, r)
+                      const ocorr = jornada ? OCORRENCIAS.reduce((s, o) => s + jornada[o.id].length, 0) : 0
                       return (
                         <TableRow key={r.id}>
                           <TableCell className="font-medium">

@@ -4,6 +4,7 @@ import { funcionarioDaArea } from "@/lib/db/pessoal-area"
 import {
   carregarBasePonto,
   comparacaoAnos,
+  jornadaDoRegistro,
   OCORRENCIAS,
   rotuloCompetenciaPonto,
   type ComparacaoAnos,
@@ -96,7 +97,10 @@ export async function relatorioPontoFuncionario(usuarioId: string): Promise<Rela
           diasAtestado: aus?.diasAtestado ?? 0,
           faltasJustificadas: aus?.justificadas ?? 0,
           faltasInjustificadas: aus?.injustificadas ?? 0,
-          ocorrencias: r.lido && r.jornada ? OCORRENCIAS.reduce((s, o) => s + r.jornada![o.id].length, 0) : null,
+          ocorrencias: (() => {
+            const jornada = jornadaDoRegistro(base, r)
+            return r.lido && jornada ? OCORRENCIAS.reduce((s, o) => s + jornada[o.id].length, 0) : null
+          })(),
         }
       }),
   }))

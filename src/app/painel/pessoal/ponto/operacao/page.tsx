@@ -51,10 +51,10 @@ const CabecalhoHe = () => (
 export default async function OperacaoPontoPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requirePermissao("pessoal_gestao")
   const sp = await searchParams
-  const base = await carregarBasePonto()
+  const base = await carregarBasePonto({ jornada: false })
   const comps = base.registros.map((r) => r.competencia).sort()
   const filtro = filtroDaUrl(sp, comps[comps.length - 1] ?? null)
-  const ind = await indicadoresOperacao(filtro.de, filtro.ate, filtro.departamento)
+  const ind = await indicadoresOperacao(filtro.de, filtro.ate, filtro.departamento, base)
   const pNao = percentualNaoAutorizada(ind.he)
 
   return (

@@ -119,7 +119,7 @@ export async function obterAcerto(id: string): Promise<{ acerto: AcertoResumo; i
   // Ajuste depois do acerto num mês até ele (29/11/2026): o zerado fica como foi,
   // mas o saldo no fechamento muda — a diferença aparece na página.
   const competencia = String(a.competencia)
-  const base = await carregarBasePonto().catch(() => null)
+  const base = await carregarBasePonto({ jornada: false }).catch(() => null)
   const agoraDe = new Map<string, { s70: number; s100: number }>()
   if (base) {
     for (const i of itens) {
@@ -165,7 +165,7 @@ export type LinhaPrevia = {
 export async function previaAcerto(competencia: string): Promise<LinhaPrevia[]> {
   const { admin, emp } = await ctx()
   const [base, area, { data: rems }] = await Promise.all([
-    carregarBasePonto(),
+    carregarBasePonto({ jornada: false }),
     funcionariosDaArea(),
     admin.from("pessoal_registro_ponto_remessas").select("id, finalizada").eq("emp_proprietaria_id", emp),
   ])
@@ -287,7 +287,7 @@ async function refazerCadeias(pessoas: { id: string; nome: string }[], competenc
   const falhas: string[] = []
   let base: Awaited<ReturnType<typeof carregarBasePonto>>
   try {
-    base = await carregarBasePonto()
+    base = await carregarBasePonto({ jornada: false })
   } catch (e) {
     console.error("[ponto] acerto: base", e)
     return ["O acerto foi registrado, mas os saldos não foram refeitos (falha ao ler o ponto). Use Recalcular na remessa seguinte de cada pessoa."]

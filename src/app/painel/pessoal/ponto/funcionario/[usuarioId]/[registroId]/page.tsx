@@ -47,7 +47,8 @@ export default async function RegistroPontoPage({
   const admin = await createAdminClient()
   const [funcionario, base, { data: reg }] = await Promise.all([
     funcionarioDaArea(usuarioId),
-    carregarBasePonto(),
+    // Só navegação, saldo e erro do espelho: sem a jornada (item 41).
+    carregarBasePonto({ jornada: false }),
     admin.from("pessoal_registro_ponto").select("*").eq("id", registroId).eq("funcionario_id", usuarioId).maybeSingle(),
   ])
   const analise = base.registros.find((r) => r.id === registroId)
