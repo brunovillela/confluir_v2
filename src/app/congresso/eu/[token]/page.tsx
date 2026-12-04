@@ -20,6 +20,9 @@ import { PoderesNoLink } from "@/app/painel/representacao/congressos/poderes-com
 import { RelatoNoLink } from "@/app/painel/representacao/congressos/eleicoes-componentes"
 import { CrecheNoLink } from "@/app/painel/representacao/congressos/entidades-componentes"
 import { ResponderPesquisa } from "@/app/painel/representacao/congressos/depois-componentes"
+import { MinhaLogistica } from "@/app/painel/representacao/congressos/logistica-componentes"
+import { ROTULO_SITUACAO_LOGISTICA, podeAlterar } from "@/lib/congressos/logistica"
+import { logisticaDaPessoa, periodoEmDatas, perguntaLogistica, regrasDaLogistica } from "@/lib/db/congressos-logistica"
 import { minhaInscricao } from "@/lib/db/congressos-inscricao"
 import { acessoDeRelatoria, ROTULO_FUNCAO } from "@/lib/db/congressos-relatoria"
 import { mocoesParaParticipante, participantePeloLink, regrasDasMocoes } from "@/lib/db/congressos-mocoes"
@@ -77,6 +80,9 @@ export default async function MinhaParticipacaoPage({
   const regimento = congressoDoDono ? await regimentoParaLeitura(congressoDoDono).catch(() => null) : null
   // Fase 11: pesquisa de avaliação (só para quem foi credenciado; anônima).
   const pesquisa = eu && congresso ? await pesquisaNoLink(congresso, tenantId, eu.id, eu.credenciado).catch(() => null) : null
+  // Fase 13: o que a pessoa precisa de hospedagem e transporte.
+  const logistica = eu && congresso && m.situacao === "confirmado" && perguntaLogistica(congresso) ? await logisticaDaPessoa(congresso, tenantId, eu.id).catch(() => null) : null
+  const regrasLog = congresso ? regrasDaLogistica(congresso) : null
   const podeApresentar = !!eu?.propoe && regrasMocao?.quemApresenta === "participantes"
   const s = SITUACAO[m.situacao] ?? SITUACAO.inscrito
   // QR para a mesa achar a pessoa sem digitar: leva o próprio token, que já está na URL desta página.
@@ -268,6 +274,29 @@ export default async function MinhaParticipacaoPage({
           </CardHeader>
           <CardContent>
             <RelatoNoLink token={token} texto={relato?.texto ?? null} enviadoEm={relato?.enviadoEm ?? null} />
+          </CardContent>
+        </Card>
+      )}
+
+      {eu && congresso && logistica && regrasLog && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Hospedagem e transporte</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 text-sm">
+            <p className="text-muted-foreground text-xs">
+              {regrasLog.despesas === "cada_entidade"
+                ? "Cada entidade cuida da sua delegação: o que você informar aqui vai para a sua entidade."
+                : "O que você informar aqui vai para a comissão, que encaminha à equipe de viagens."}
+              {logistica.logistica ? ` Situação: ${ROTULO_SITUACAO_LOGISTICA[logistica.situacao]}.` : ""}
+            </p>
+            <MinhaLogistica
+              token={token}
+              inicial={logistica.logistica}
+              perguntas={{ hospedagem: regrasLog.pedeHospedagem, transporte: regrasLog.pedeTransporte, alimentacao: regrasLog.pedeAlimentacao }}
+              periodo={periodoEmDatas(congresso)}
+              bloqueado={podeAlterar(logistica.situacao) ? null : "A equipe de viagens já está cuidando do seu pedido. Para mudar algo, fale com a comissão."}
+            />
           </CardContent>
         </Card>
       )}

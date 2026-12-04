@@ -691,7 +691,11 @@ export function entradaDoItem(i: ItemViagem): ItemViagemEntrada {
 }
 
 /** Grava a viagem e os itens; se os itens falharem, desfaz a solicitação. */
-export async function criarViagem(nova: NovaViagem): Promise<{ erro?: string; id?: string }> {
+/**
+ * `avisar: false` deixa o aviso à equipe por conta de quem chama — o
+ * encaminhamento em lote dos Congressos manda um só aviso para o lote todo.
+ */
+export async function criarViagem(nova: NovaViagem, opcoes: { avisar?: boolean } = {}): Promise<{ erro?: string; id?: string }> {
   if (nova.itens.length === 0) return { erro: "Acrescente pelo menos uma passagem ou hospedagem." }
   if (nova.beneficiarioTipo === "convidado" && !nova.convidado?.nome) {
     return { erro: "Informe o nome do convidado." }
@@ -745,6 +749,8 @@ export async function criarViagem(nova: NovaViagem): Promise<{ erro?: string; id
     await admin.from("viagens_solicitacoes").delete().eq("id", id)
     return { erro: `Não foi possível registrar os itens: ${mensagemErro(erroItens)}` }
   }
+
+  if (opcoes.avisar === false) return { id }
 
   // Onda 2 (U2): quem atende viagens fica sabendo do pedido na hora.
   const ids = [nova.solicitanteId, nova.beneficiarioUsuarioId].filter((v): v is string => Boolean(v))

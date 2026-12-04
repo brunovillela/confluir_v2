@@ -635,6 +635,21 @@ async function AbaPreparacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
   const s = cron.situacao
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {gestor && (
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Logística e custos</CardTitle>
+            <CardDescription>
+              Quem precisa de hospedagem e de passagem, o pedido à equipe de Viagens, o orçamento × o que já custou e o rateio das despesas entre as entidades.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`${base}/logistica`}>Abrir logística e custos</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

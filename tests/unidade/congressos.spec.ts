@@ -1,5 +1,17 @@
 import { expect, test } from "playwright/test"
 
+import {
+  dividirRateio,
+  itensDaViagem,
+  pesosDoRateio,
+  podeAlterar,
+  podeEncaminhar,
+  resumoDoOrcamento,
+  situacaoDaLogistica,
+  totalARatear,
+  validarLogistica,
+  type EntradaLogistica,
+} from "@/lib/congressos/logistica"
 import { caminhoDoAnexo, entradaDaLista, faltasDoPapel, folhaDeOutraVersao, ordemDaLista, resumoDoLote } from "@/lib/congressos/papel"
 
 import {
@@ -1486,5 +1498,115 @@ test.describe("papel como reserva (Fase 12)", () => {
     expect(g.map((x) => x.base)).toEqual(["Bahia", "Rio", "Sem base"])
     expect(g[1].linhas.map((l) => `${l.n}-${l.nome}`)).toEqual(["2-Álvaro", "3-Zélia"])
     expect(g[2].linhas.map((l) => l.n)).toEqual([4, 5])
+  })
+})
+
+test.describe("logística e custos (Fase 13)", () => {
+  const periodo = { inicio: "2027-06-10", fim: "2027-06-12" }
+  const base: EntradaLogistica = {
+    naoPrecisa: false, hospedagem: false, chegada: null, saida: null, quarto: null, dividirCom: null,
+    transporte: false, cidadeOrigem: null, modal: null, alimentacao: null, observacoes: null,
+  }
+
+  test("validar: sem datas vale o período; saída antes da chegada e datas longe do congresso são recusadas", () => {
+    const r = validarLogistica({ ...base, hospedagem: true, quarto: "coletivo", dividirCom: " Ana " }, periodo)
+    expect("valor" in r && r.valor).toMatchObject({ chegada: "2027-06-10", saida: "2027-06-12", quarto: "coletivo", dividirCom: "Ana" })
+    expect("erro" in validarLogistica({ ...base, hospedagem: true, chegada: "2027-06-12", saida: "2027-06-10" }, periodo)).toBe(true)
+    expect("erro" in validarLogistica({ ...base, hospedagem: true, chegada: "2027-06-01", saida: "2027-06-12" }, periodo)).toBe(true)
+    expect("erro" in validarLogistica({ ...base, transporte: true }, periodo)).toBe(true)
+    expect("erro" in validarLogistica(base, periodo)).toBe(true)
+    const n = validarLogistica({ ...base, naoPrecisa: true, hospedagem: true, cidadeOrigem: "X" }, periodo)
+    expect("valor" in n && n.valor).toMatchObject({ naoPrecisa: true, hospedagem: false, cidadeOrigem: null })
+    // Só passagem também guarda as datas (ida e volta), com o período como padrão.
+    const so = validarLogistica({ ...base, transporte: true, cidadeOrigem: "Rio", chegada: "2027-06-09" }, periodo)
+    expect("valor" in so && so.valor).toMatchObject({ chegada: "2027-06-09", saida: "2027-06-12" })
+    const ind = validarLogistica({ ...base, hospedagem: true, quarto: "individual", dividirCom: "Ana" }, periodo)
+    expect("valor" in ind && ind.valor.dividirCom).toBeNull()
+  })
+
+  test("situação vem da viagem, nunca de cópia", () => {
+    const l = { naoPrecisa: false, hospedagem: true, transporte: false, viagemId: null as string | null }
+    expect(situacaoDaLogistica(null, null)).toBe("sem_resposta")
+    expect(situacaoDaLogistica({ ...l, naoPrecisa: true }, null)).toBe("nao_precisa")
+    expect(situacaoDaLogistica({ ...l, hospedagem: false }, null)).toBe("nao_precisa")
+    expect(situacaoDaLogistica(l, null)).toBe("a_encaminhar")
+    expect(situacaoDaLogistica({ ...l, viagemId: "v" }, "solicitada")).toBe("encaminhado")
+    expect(situacaoDaLogistica({ ...l, viagemId: "v" }, "em_atendimento")).toBe("em_atendimento")
+    expect(situacaoDaLogistica({ ...l, viagemId: "v" }, "atendida")).toBe("atendido")
+    expect(situacaoDaLogistica({ ...l, viagemId: "v" }, "cancelada")).toBe("devolvido")
+    expect(situacaoDaLogistica({ ...l, viagemId: "v" }, null)).toBe("a_encaminhar")
+    // Pedido vivo vem antes de "não preciso": a reserva continua até a Viagens cancelar.
+    expect(situacaoDaLogistica({ ...l, naoPrecisa: true, viagemId: "v" }, "solicitada")).toBe("encaminhado")
+    expect(situacaoDaLogistica({ ...l, naoPrecisa: true, viagemId: "v" }, "cancelada")).toBe("nao_precisa")
+    // Reservada para encaminhar e ainda sem viagem: "sendo encaminhado" por 5 minutos, depois volta.
+    const agora = Date.parse("2027-01-01T12:00:00Z")
+    expect(situacaoDaLogistica({ ...l, encaminhadoEm: "2027-01-01T11:58:00Z" }, null, agora)).toBe("encaminhando")
+    expect(situacaoDaLogistica({ ...l, encaminhadoEm: "2027-01-01T11:50:00Z" }, null, agora)).toBe("a_encaminhar")
+    expect(podeEncaminhar("encaminhando")).toBe(false)
+    expect(podeAlterar("encaminhando")).toBe(false)
+    expect(podeEncaminhar("devolvido")).toBe(true)
+    expect(podeEncaminhar("encaminhado")).toBe(false)
+    expect(podeAlterar("encaminhado")).toBe(true)
+    expect(podeAlterar("em_atendimento")).toBe(false)
+  })
+
+  test("itens da viagem: ida e volta pelas datas, hospedagem com o quarto, tanto faz vira observação", () => {
+    const r = itensDaViagem(
+      { ...base, hospedagem: true, chegada: "2027-06-09", saida: "2027-06-12", quarto: "tanto_faz", dividirCom: "Ana", transporte: true, cidadeOrigem: "Campos/RJ", modal: "tanto_faz" },
+      { cidade: "Macaé/RJ", ...periodo }
+    )
+    expect("itens" in r).toBe(true)
+    if (!("itens" in r)) return
+    expect(r.itens.map((i) => i.tipo)).toEqual(["passagem", "passagem", "hospedagem"])
+    const [ida, volta, hosp] = r.itens
+    expect(ida).toMatchObject({ origem: "Campos/RJ", destino: "Macaé/RJ", data: "2027-06-09", modal: "aerea" })
+    expect(volta).toMatchObject({ origem: "Macaé/RJ", destino: "Campos/RJ", data: "2027-06-12" })
+    expect(hosp).toMatchObject({ cidade: "Macaé/RJ", checkin: "2027-06-09", checkout: "2027-06-12", quartoPedido: "coletivo", dividirCom: "Ana" })
+    expect(ida.tipo === "passagem" && ida.observacoes).toContain("tanto faz")
+    const so = itensDaViagem({ ...base, transporte: true, cidadeOrigem: "Rio", modal: "rodoviaria" }, { cidade: "Macaé/RJ", ...periodo })
+    expect("itens" in so && so.itens.map((i) => (i.tipo === "passagem" ? `${i.modal}:${i.data}` : ""))).toEqual(["rodoviaria:2027-06-10", "rodoviaria:2027-06-12"])
+    expect("erro" in itensDaViagem(base, { cidade: "X", ...periodo })).toBe(true)
+  })
+
+  test("rateio: maiores restos, soma exata, peso zero não paga", () => {
+    const r = dividirRateio(100, [{ id: "a", peso: 1 }, { id: "b", peso: 1 }, { id: "c", peso: 1 }])
+    expect(Array.isArray(r) && r.map((x) => x.valor)).toEqual([33.34, 33.33, 33.33])
+    const r2 = dividirRateio(1000.01, [{ id: "a", peso: 7 }, { id: "b", peso: 0 }, { id: "c", peso: 3 }, { id: "d", peso: 11 }])
+    expect(Array.isArray(r2)).toBe(true)
+    if (!Array.isArray(r2)) return
+    expect(Math.round(r2.reduce((s, x) => s + x.valor, 0) * 100)).toBe(100001)
+    expect(r2.find((x) => x.id === "b")?.valor).toBe(0)
+    expect("erro" in (dividirRateio(10, [{ id: "a", peso: 0 }]) as object)).toBe(true)
+    for (let i = 0; i < 50; i++) {
+      const total = Math.round(Math.random() * 1e7) / 100
+      const partes = Array.from({ length: 1 + (i % 9) }, (_, k) => ({ id: String(k), peso: Math.floor(Math.random() * 40) + (k === 0 ? 1 : 0) }))
+      const d = dividirRateio(total, partes)
+      if (!Array.isArray(d)) throw new Error("erro inesperado")
+      expect(Math.round(d.reduce((s, x) => s + x.valor, 0) * 100)).toBe(Math.round(total * 100))
+    }
+  })
+
+  test("pesos do rateio pela base", () => {
+    const e = [{ id: "a", inscritos: 5, credenciados: 3 }, { id: "b", inscritos: 0, credenciados: 0 }, { id: "c", inscritos: 2, credenciados: 2 }]
+    expect(pesosDoRateio("inscritos", e).map((x) => x.peso)).toEqual([5, 0, 2])
+    expect(pesosDoRateio("credenciados", e).map((x) => x.peso)).toEqual([3, 0, 2])
+    expect(pesosDoRateio("partes_iguais", e).map((x) => x.peso)).toEqual([1, 0, 1])
+  })
+
+  test("orçamento: previsto por categoria, realizado só onde dá para atribuir, total a ratear", () => {
+    const linhas = [
+      { categoria: "hospedagem" as const, previsto: 1000, ratear: true },
+      { categoria: "hospedagem" as const, previsto: 500.5, ratear: true },
+      { categoria: "local" as const, previsto: 2000, ratear: false },
+    ]
+    const r = resumoDoOrcamento(linhas, { hospedagem: 800, transporte: 300, outros: 50 })
+    expect(r).toEqual([
+      { categoria: "hospedagem", previsto: 1500.5, realizado: 800 },
+      { categoria: "transporte", previsto: 0, realizado: 300 },
+      { categoria: "local", previsto: 2000, realizado: null },
+      { categoria: "outros", previsto: 0, realizado: 50 },
+    ])
+    expect(totalARatear(linhas)).toBe(1500.5)
+    expect(resumoDoOrcamento(linhas, null).map((x) => x.realizado)).toEqual([null, null])
   })
 })

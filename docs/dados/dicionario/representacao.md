@@ -2,7 +2,7 @@
 
 # Representação, acordos e negociações
 
-71 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
+75 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -32,11 +32,13 @@
 | [congresso_fiscais](#congresso_fiscais) | **sensível: sindical** | Fiscais indicados por cada chapa, para a eleição toda ou para uma urna. |
 | [congresso_grupo_funcoes](#congresso_grupo_funcoes) | **sensível: sindical** | Coordenação e relatoria de cada grupo de trabalho, eleitas no grupo ou indicadas pela comissão. |
 | [congresso_grupos](#congresso_grupos) | — | Grupos de trabalho (GT) do congresso, com eixo e vagas. |
+| [congresso_logistica](#congresso_logistica) | identificação | O que cada participante do congresso precisa de hospedagem e transporte (datas, cidade de origem, quarto individual ou coletivo, alimentação… |
 | [congresso_mesa_membros](#congresso_mesa_membros) | **sensível: sindical** | Quem compõe a mesa diretora, com o cargo; saída e substituição registradas. |
 | [congresso_mesas](#congresso_mesas) | — | Composição da mesa diretora do congresso (sessão nula) ou de uma sessão: forma (indicada, eleita, referendada, aclamada), situação e a decis… |
 | [congresso_mocao_assinaturas](#congresso_mocao_assinaturas) | **sensível: sindical** | Assinaturas de moções: participante, versão e hash do texto lido, papel e base naquele instante, meio (link pessoal, estação da mesa, papel)… |
 | [congresso_mocao_eventos](#congresso_mocao_eventos) | identificação | Trilha da moção (criação, nova versão, assinatura retirada, protocolo, habilitação, resultado). Só inserção. |
 | [congresso_mocoes](#congresso_mocoes) | **sensível: sindical** | Moções do congresso: texto com versão e hash, base de origem, proponente, código público do QR, situação e o limiar de assinaturas calculado… |
+| [congresso_orcamento](#congresso_orcamento) | — | Linhas do orçamento do congresso por categoria, com o valor previsto e se entram no rateio entre as entidades. |
 | [congresso_papeis](#congresso_papeis) | — | Papéis do congresso (delegado, nato, suplente, observador, convidado…) com a matriz de direitos em jsonb (voz, voto, assinar moção, candidat… |
 | [congresso_participante_historico](#congresso_participante_historico) | **sensível: sindical** | Trilha de cada participante (só inserção): inscrição, troca de papel ou base, lista de espera, cancelamento. |
 | [congresso_participantes](#congresso_participantes) | identificação, **sensível: sindical** | Pessoas do congresso: delegados, natos, suplentes, observadores, convidados. Podem ser filiados ou não. A participação revela atuação sindic… |
@@ -50,6 +52,8 @@
 | [congresso_proposta_origens](#congresso_proposta_origens) | — | De quais propostas uma proposta fundida nasceu, para rastrear qualquer resolução até o apontamento inicial. |
 | [congresso_proposta_versoes](#congresso_proposta_versoes) | identificação | Cada versão do texto de uma proposta, com o motivo (grupo, consolidação, fusão, plenária). Só inserção: texto nunca é sobrescrito. |
 | [congresso_propostas](#congresso_propostas) | — | Propostas do congresso: caderno de teses, etapas anteriores, novas no grupo ou em plenária, e as nascidas de fusão. O texto atual é a última… |
+| [congresso_rateio_entidades](#congresso_rateio_entidades) | — | Quanto cada entidade deve no fechamento do rateio das despesas (com a quantidade que serviu de base) e o pagamento registrado. Não bloqueia … |
+| [congresso_rateios](#congresso_rateios) | identificação | Fechamento do rateio das despesas do congresso entre as entidades: a base (inscritos, credenciados ou partes iguais), de onde veio o total (… |
 | [congresso_regimento_destaques](#congresso_regimento_destaques) | **sensível: sindical** | Destaques à proposta de regimento apreciados na plenária: artigo, redação proposta, autor e resultado. |
 | [congresso_regimento_versoes](#congresso_regimento_versoes) | — | Versões do regimento do congresso: proposta da comissão, versão aprovada e alterações posteriores, com o texto, a versão da configuração em … |
 | [congresso_relatos](#congresso_relatos) | **sensível: sindical** | Relato de cada delegado na volta de um evento externo, enviado pelo link pessoal. |
@@ -774,6 +778,43 @@ Checks: `congresso_grupos_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0)
 
 Índices: `congresso_grupos_pkey`
 
+## congresso_logistica
+
+O que cada participante do congresso precisa de hospedagem e transporte (datas, cidade de origem, quarto individual ou coletivo, alimentação) e o pedido de viagem gerado a partir disso; a situação do atendimento é a da viagem. A restrição alimentar pode revelar saúde ou religião: só quem organiza vê.
+
+- **LGPD:** identificação · titulares: participantes de congressos
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `participante_id` | uuid | não |  | → congresso_participantes (**cascade**) |  |  |
+| `nao_precisa` | boolean | não | `false` |  | nenhum | A pessoa informou que não precisa de hospedagem nem de transporte. |
+| `hospedagem` | boolean | não | `false` |  | nenhum | Precisa de hospedagem. |
+| `chegada` | date | sim |  |  | nenhum | Data de chegada (entrada no hotel). |
+| `saida` | date | sim |  |  | nenhum | Data de saída (do hotel). |
+| `quarto` | text | sim |  |  | nenhum | Quarto individual, coletivo ou tanto faz. |
+| `dividir_com` | text | sim |  |  | identificação | Com quem prefere dividir o quarto (texto livre). |
+| `transporte` | boolean | não | `false` |  | nenhum | Precisa de passagem. |
+| `cidade_origem` | text | sim |  |  | identificação | Cidade de onde sai. |
+| `modal` | text | sim |  |  | nenhum | Meio de transporte preferido. |
+| `alimentacao` | text | sim |  |  | **sensível: saúde** | Restrição alimentar informada pela pessoa. Pode revelar saúde ou religião: mostrar só a quem organiza, nunca à entidade. |
+| `observacoes` | text | sim |  |  | identificação | Observações sobre a logística. |
+| `informado_por` | text | não | `'participante'::text` |  | nenhum | Quem informou a necessidade: a própria pessoa, a comissão ou a entidade. |
+| `atualizado_em` | timestamp with time zone | não | `now()` |  |  |  |
+| `viagem_id` | uuid | sim |  | → viagens_solicitacoes (set null) | nenhum | Pedido de viagem gerado no módulo Viagens. |
+| `encaminhado_em` | timestamp with time zone | sim |  |  |  |  |
+| `encaminhado_por` | text | sim |  |  | identificação | Quem encaminhou à equipe de Viagens. |
+| `encaminhado_por_id` | uuid | sim |  | → usuarios (set null) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `congresso_logistica_datas` `CHECK (((chegada IS NULL) OR (saida IS NULL) OR (saida >= chegada)))`; `congresso_logistica_informado_por_check` `CHECK ((informado_por = ANY (ARRAY['participante'::text, 'comissao'::text, 'entidade'::text])))`; `congresso_logistica_modal_check` `CHECK (((modal IS NULL) OR (modal = ANY (ARRAY['aerea'::text, 'rodoviaria'::text, 'tanto_faz'::text]))))`; `congresso_logistica_quarto_check` `CHECK (((quarto IS NULL) OR (quarto = ANY (ARRAY['individual'::text, 'coletivo'::text, 'tanto_faz'::text]))))`
+
+Índices: `congresso_logistica_congresso`, `congresso_logistica_participante`, `congresso_logistica_pkey`, `congresso_logistica_viagem`
+
 ## congresso_mesa_membros
 
 Quem compõe a mesa diretora, com o cargo; saída e substituição registradas.
@@ -921,6 +962,30 @@ Moções do congresso: texto com versão e hash, base de origem, proponente, có
 Checks: `congresso_mocoes_numero_check` `CHECK ((numero > 0))`; `congresso_mocoes_situacao_check` `CHECK ((situacao = ANY (ARRAY['coleta'::text, 'protocolada'::text, 'habilitada'::text, 'nao_habilitada'::text, 'aprovada'::text, 'rejeitada'::text, 'retirada'::text])))`; `congresso_mocoes_texto_check` `CHECK ((length(TRIM(BOTH FROM texto)) > 0))`; `congresso_mocoes_titulo_check` `CHECK ((length(TRIM(BOTH FROM titulo)) > 0))`; `congresso_mocoes_versao_check` `CHECK ((versao > 0))`
 
 Índices: `congresso_mocoes_codigo`, `congresso_mocoes_numero`, `congresso_mocoes_pkey`
+
+## congresso_orcamento
+
+Linhas do orçamento do congresso por categoria, com o valor previsto e se entram no rateio entre as entidades.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `categoria` | text | não |  |  |  |  |
+| `descricao` | text | não |  |  | nenhum | Descrição da linha do orçamento. |
+| `previsto` | numeric(14,2) | não | `0` |  |  |  |
+| `ratear` | boolean | não | `true` |  |  |  |
+| `ordem` | integer | não | `0` |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `congresso_orcamento_categoria_check` `CHECK ((categoria = ANY (ARRAY['hospedagem'::text, 'transporte'::text, 'alimentacao'::text, 'local'::text, 'material'::text, 'outros'::text])))`; `congresso_orcamento_descricao_check` `CHECK ((length(TRIM(BOTH FROM descricao)) > 0))`; `congresso_orcamento_previsto_check` `CHECK ((previsto >= (0)::numeric))`
+
+Índices: `congresso_orcamento_congresso`, `congresso_orcamento_pkey`
 
 ## congresso_papeis
 
@@ -1270,6 +1335,61 @@ Propostas do congresso: caderno de teses, etapas anteriores, novas no grupo ou e
 Checks: `congresso_propostas_classificacao_check` `CHECK (((classificacao IS NULL) OR (classificacao = ANY (ARRAY['consenso'::text, 'debate'::text]))))`; `congresso_propostas_numero_check` `CHECK ((numero > 0))`; `congresso_propostas_origem_check` `CHECK ((origem = ANY (ARRAY['caderno'::text, 'etapa_anterior'::text, 'documento'::text, 'grupo'::text, 'plenaria'::text, 'fusao'::text])))`; `congresso_propostas_situacao_check` `CHECK ((situacao = ANY (ARRAY['em_debate'::text, 'entregue'::text, 'fundida'::text, 'plenaria'::text, 'aprovada'::text, 'rejeitada'::text, 'retirada'::text, 'anais'::text])))`; `congresso_propostas_texto_check` `CHECK ((length(TRIM(BOTH FROM texto)) > 0))`; `congresso_propostas_versao_check` `CHECK ((versao > 0))`
 
 Índices: `congresso_propostas_eixo`, `congresso_propostas_grupo`, `congresso_propostas_numero`, `congresso_propostas_origem_unica`, `congresso_propostas_pkey`
+
+## congresso_rateio_entidades
+
+Quanto cada entidade deve no fechamento do rateio das despesas (com a quantidade que serviu de base) e o pagamento registrado. Não bloqueia o credenciamento.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `rateio_id` | uuid | não |  | → congresso_rateios (**cascade**) |  |  |
+| `unidade_id` | uuid | sim |  | → congresso_unidades (set null) |  |  |
+| `entidade` | text | não |  |  | nenhum | Nome da entidade no instante do fechamento. |
+| `quantidade` | integer | não | `0` |  |  |  |
+| `valor` | numeric(14,2) | não |  |  |  |  |
+| `pago_em` | date | sim |  |  |  |  |
+| `pago_valor` | numeric(14,2) | sim |  |  |  |  |
+| `pago_obs` | text | sim |  |  | nenhum | Observação do pagamento (ex.: comprovante, forma). |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `congresso_rateio_entidades_pago_valor_check` `CHECK (((pago_valor IS NULL) OR (pago_valor >= (0)::numeric)))`; `congresso_rateio_entidades_valor_check` `CHECK ((valor >= (0)::numeric))`
+
+Índices: `congresso_rateio_entidades_pkey`, `congresso_rateio_entidades_rateio`, `congresso_rateio_entidades_unidade`
+
+## congresso_rateios
+
+Fechamento do rateio das despesas do congresso entre as entidades: a base (inscritos, credenciados ou partes iguais), de onde veio o total (previsto no orçamento ou informado) e quem fechou; reabrir exige motivo e o fechamento antigo fica.
+
+- **LGPD:** identificação · titulares: usuários do sistema
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `base` | text | não |  |  |  |  |
+| `origem` | text | não |  |  |  |  |
+| `total` | numeric(14,2) | não |  |  |  |  |
+| `linhas` | jsonb | não | `'[]'::jsonb` |  | nenhum | Linhas do orçamento que entraram no total, como estavam no fechamento (categoria, descrição, previsto): o demonstrativo não muda se o orçamento for editado depois. |
+| `fechado_por` | text | sim |  |  | identificação | Quem fechou o rateio. |
+| `fechado_por_id` | uuid | sim |  | → usuarios (set null) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `reaberto_em` | timestamp with time zone | sim |  |  |  |  |
+| `reaberto_por` | text | sim |  |  | identificação | Quem reabriu o rateio. |
+| `motivo_reabertura` | text | sim |  |  | nenhum | Por que o rateio foi reaberto. |
+
+Checks: `congresso_rateios_base_check` `CHECK ((base = ANY (ARRAY['inscritos'::text, 'credenciados'::text, 'partes_iguais'::text])))`; `congresso_rateios_origem_check` `CHECK ((origem = ANY (ARRAY['previsto'::text, 'informado'::text])))`; `congresso_rateios_reabertura` `CHECK (((reaberto_em IS NULL) OR (length(TRIM(BOTH FROM COALESCE(motivo_reabertura, ''::text))) > 0)))`; `congresso_rateios_total_check` `CHECK ((total >= (0)::numeric))`
+
+Índices: `congresso_rateios_pkey`, `congresso_rateios_vigente`
 
 ## congresso_regimento_destaques
 

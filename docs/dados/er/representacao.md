@@ -175,6 +175,14 @@ erDiagram
     uuid congresso_id FK
     uuid eixo_id FK
   }
+  congresso_logistica {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid participante_id FK
+    uuid viagem_id FK
+    uuid encaminhado_por_id FK
+  }
   congresso_mesa_membros {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -211,6 +219,11 @@ erDiagram
     uuid unidade_id FK
     uuid proponente_id FK
     uuid decidida_por FK
+  }
+  congresso_orcamento {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
   }
   congresso_papeis {
     uuid id PK
@@ -303,6 +316,19 @@ erDiagram
     uuid grupo_id FK
     uuid fundida_em FK
     uuid origem_proposta_id FK
+  }
+  congresso_rateio_entidades {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid rateio_id FK
+    uuid unidade_id FK
+  }
+  congresso_rateios {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid fechado_por_id FK
   }
   congresso_regimento_destaques {
     uuid id PK
@@ -555,6 +581,10 @@ erDiagram
   congresso_grupo_funcoes }o--|| congressos : "congresso_id"
   congresso_grupos }o--o| congresso_eixos : "eixo_id"
   congresso_grupos }o--|| congressos : "congresso_id"
+  congresso_logistica }o--o| usuarios : "encaminhado_por_id"
+  congresso_logistica }o--o| viagens_solicitacoes : "viagem_id"
+  congresso_logistica }o--|| congresso_participantes : "participante_id"
+  congresso_logistica }o--|| congressos : "congresso_id"
   congresso_mesa_membros }o--o| congresso_mesa_membros : "substituiu_id"
   congresso_mesa_membros }o--o| congresso_participantes : "participante_id"
   congresso_mesa_membros }o--|| congresso_mesas : "mesa_id"
@@ -572,6 +602,7 @@ erDiagram
   congresso_mocoes }o--o| congresso_unidades : "unidade_id"
   congresso_mocoes }o--o| usuarios : "decidida_por"
   congresso_mocoes }o--|| congressos : "congresso_id"
+  congresso_orcamento }o--|| congressos : "congresso_id"
   congresso_papeis }o--|| congressos : "congresso_id"
   congresso_participante_historico }o--o| congresso_participantes : "participante_id"
   congresso_participante_historico }o--o| usuarios : "autor_id"
@@ -613,6 +644,11 @@ erDiagram
   congresso_propostas }o--o| congresso_propostas : "fundida_em"
   congresso_propostas }o--o| congresso_propostas : "origem_proposta_id"
   congresso_propostas }o--|| congressos : "congresso_id"
+  congresso_rateio_entidades }o--o| congresso_unidades : "unidade_id"
+  congresso_rateio_entidades }o--|| congresso_rateios : "rateio_id"
+  congresso_rateio_entidades }o--|| congressos : "congresso_id"
+  congresso_rateios }o--o| usuarios : "fechado_por_id"
+  congresso_rateios }o--|| congressos : "congresso_id"
   congresso_regimento_destaques }o--|| congresso_regimento_versoes : "versao_id"
   congresso_regimento_destaques }o--|| congressos : "congresso_id"
   congresso_regimento_versoes }o--|| congressos : "congresso_id"

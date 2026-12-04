@@ -326,6 +326,16 @@ export const AJUSTES: Ajuste[] = [
       { valor: "cada_entidade", rotulo: "Cada entidade paga a sua delegação" },
       { valor: "rateio", rotulo: "Rateio entre as entidades" },
     ],
+    ajuda: "Cada entidade: as necessidades de hospedagem e transporte da delegação aparecem no link da entidade, que cuida delas. Rateio: o total das linhas do orçamento marcadas para ratear é dividido entre as entidades no fechamento (separado da taxa de inscrição; não bloqueia o credenciamento).",
+  },
+  {
+    chave: "elegibilidade.despesas_base", secao: "elegibilidade", rotulo: "Base do rateio das despesas", tipo: "escolha", padrao: "inscritos",
+    opcoes: [
+      { valor: "inscritos", rotulo: "Delegados confirmados de cada entidade" },
+      { valor: "credenciados", rotulo: "Credenciados de cada entidade" },
+      { valor: "partes_iguais", rotulo: "Partes iguais entre as entidades" },
+    ],
+    visivelSe: [{ chave: "elegibilidade.despesas", igual: "rateio" }],
   },
   {
     chave: "elegibilidade.recurso", secao: "elegibilidade", rotulo: "Quem julga impugnações e recursos de credenciamento", tipo: "escolha", padrao: "comissao",
@@ -373,9 +383,24 @@ export const AJUSTES: Ajuste[] = [
   { chave: "inscricao.pede_nome_social", secao: "inscricao", rotulo: "Pergunta o nome social", tipo: "booleano", padrao: true },
   { chave: "inscricao.pede_genero", secao: "inscricao", rotulo: "Pergunta o gênero", tipo: "booleano", padrao: false, ajuda: "Ligue quando houver cota." },
   { chave: "inscricao.pede_criancas", secao: "inscricao", rotulo: "Pergunta sobre crianças (creche)", tipo: "booleano", padrao: false },
-  { chave: "inscricao.pede_hospedagem", secao: "inscricao", rotulo: "Pergunta sobre hospedagem", tipo: "booleano", padrao: false },
+  {
+    chave: "inscricao.pede_hospedagem", secao: "inscricao", rotulo: "Pergunta sobre hospedagem", tipo: "booleano", padrao: false,
+    ajuda: "Datas de chegada e saída e quarto individual ou coletivo, informados pela pessoa no link pessoal (ou pela comissão em Logística e custos).",
+  },
+  {
+    chave: "inscricao.pede_transporte", secao: "inscricao", rotulo: "Pergunta sobre transporte", tipo: "booleano", padrao: false,
+    ajuda: "Cidade de onde sai e o meio preferido, informados no link pessoal, para a equipe de Viagens comprar a passagem.",
+  },
+  {
+    chave: "inscricao.pede_alimentacao", secao: "inscricao", rotulo: "Pergunta sobre restrição alimentar", tipo: "booleano", padrao: false,
+    ajuda: "Pode revelar saúde ou religião: só a comissão vê.",
+  },
 
   // ── Programa ──
+  {
+    chave: "programa.cidade", secao: "programa", rotulo: "Cidade do congresso", tipo: "texto", padrao: "",
+    ajuda: "Destino das passagens e cidade da hospedagem nos pedidos de viagem (ex.: Macaé/RJ).",
+  },
   { chave: "programa.tem_grupos", secao: "programa", rotulo: "Há grupos de trabalho", tipo: "booleano", padrao: true },
   { chave: "programa.creche", secao: "programa", rotulo: "Creche para os filhos dos participantes", tipo: "booleano", padrao: false, ajuda: "A inscrição da criança é feita pelo link pessoal do responsável." },
   { chave: "programa.creche_idade_min", secao: "programa", rotulo: "Idade mínima na creche", tipo: "numero", padrao: 1, min: 0, max: 17, unidade: "anos", visivelSe: [{ chave: "programa.creche", igual: true }] },
