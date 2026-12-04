@@ -4,8 +4,10 @@
  *
  * Atendimento é o apontamento do prontuário com o tipo "Atendimento" ou
  * "Autoatendimento" (que a equipe também grava como "Auto atendimento"). O
- * atendente é quem registrou o apontamento. O histórico migrado do Bubble não
- * diz quem atendeu: entra na linha "Sem atendente registrado".
+ * atendente é quem registrou o apontamento. Sem atendente fica só o que o
+ * próprio filiado fez sozinho (o "Auto atendimento" do Bubble): o histórico da
+ * equipe teve o atendente recuperado pelo "Created By" do Bubble em 04/12/2026.
+ * Essa linha se chama "Feito pelo próprio filiado".
  *
  * A média por semana divide o total pelo número de semanas do período (dias
  * do período ÷ 7, com o fim limitado a hoje e no mínimo 1 semana). As faixas do quadro são semanas
@@ -19,9 +21,9 @@ export const ROTULO_CATEGORIA: Record<CategoriaAtendimento, string> = {
   autoatendimento: "Autoatendimento",
 }
 
-/** Chave da linha dos apontamentos sem quem registrou (histórico do Bubble). */
+/** Chave da linha dos apontamentos sem atendente (feitos pelo próprio filiado). */
 export const SEM_ATENDENTE = "sem-atendente"
-export const ROTULO_SEM_ATENDENTE = "Sem atendente registrado"
+export const ROTULO_SEM_ATENDENTE = "Feito pelo próprio filiado"
 
 function normalizar(s: string): string {
   return s

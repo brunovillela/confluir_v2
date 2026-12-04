@@ -51,9 +51,9 @@ export function AbaAtendentes({
           nota={comAtendente.length > 0 && rel.semanas > 0 ? `média de ${num(Math.round((comAtendente.reduce((s, l) => s + l.total, 0) / rel.semanas / comAtendente.length) * 10) / 10)} por pessoa/semana` : "nenhum no período"}
         />
         <Indicador
-          rotulo="Sem atendente registrado"
+          rotulo="Feito pelo próprio filiado"
           valor={num(semAtendente?.total ?? 0)}
-          nota="histórico migrado, sem quem atendeu"
+          nota="autoatendimento sem ninguém da equipe"
         />
       </div>
 

@@ -14,7 +14,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Filiados
 
 - Atendimentos: a tela agora mostra os atendimentos registrados no prontuário de todos os filiados (tipo Atendimento ou Autoatendimento), com filtro por período, atendente, tipo e busca, e ordenação por data, filiado, tipo e atendente. As solicitações do portal continuam na aba Solicitações do portal.
-- Atendimentos → Por atendente (novo): quantos atendimentos cada pessoa da equipe registrou no período, quantos filiados diferentes atendeu, a média por semana, a melhor semana, o último atendimento e as respostas dadas no portal, com um quadro semana a semana (mês a mês em períodos longos). O histórico trazido do sistema antigo não diz quem atendeu e aparece numa linha à parte.
+- Atendimentos → Por atendente (novo): quantos atendimentos cada pessoa da equipe registrou no período, quantos filiados diferentes atendeu, a média por semana, a melhor semana, o último atendimento e as respostas dadas no portal, com um quadro semana a semana (mês a mês em períodos longos). O histórico do sistema antigo também mostra quem atendeu; o autoatendimento feito pelo próprio filiado aparece numa linha à parte.
 
 ### Representação Sindical
 

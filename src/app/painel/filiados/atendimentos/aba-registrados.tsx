@@ -104,7 +104,7 @@ export function AbaRegistrados({
         <Indicador
           rotulo="Atendentes"
           valor={String(comAtendente)}
-          nota={semAtendente > 0 ? `${semAtendente.toLocaleString("pt-BR")} sem atendente registrado` : "com registro no período"}
+          nota={semAtendente > 0 ? `${semAtendente.toLocaleString("pt-BR")} feito${semAtendente === 1 ? "" : "s"} pelo próprio filiado` : "com registro no período"}
         />
       </div>
 
