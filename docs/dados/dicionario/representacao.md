@@ -2,7 +2,7 @@
 
 # Representação, acordos e negociações
 
-66 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
+69 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -39,6 +39,9 @@
 | [congresso_papeis](#congresso_papeis) | — | Papéis do congresso (delegado, nato, suplente, observador, convidado…) com a matriz de direitos em jsonb (voz, voto, assinar moção, candidat… |
 | [congresso_participante_historico](#congresso_participante_historico) | **sensível: sindical** | Trilha de cada participante (só inserção): inscrição, troca de papel ou base, lista de espera, cancelamento. |
 | [congresso_participantes](#congresso_participantes) | identificação, **sensível: sindical** | Pessoas do congresso: delegados, natos, suplentes, observadores, convidados. Podem ser filiados ou não. A participação revela atuação sindic… |
+| [congresso_pesquisa_participacoes](#congresso_pesquisa_participacoes) | identificação | Quem já respondeu à pesquisa de avaliação do congresso, separado da resposta, para cada pessoa responder uma vez. |
+| [congresso_pesquisa_perguntas](#congresso_pesquisa_perguntas) | — | Perguntas da pesquisa de avaliação de cada edição do congresso: texto, tipo (nota de 1 a 5, escolha, sim/não, texto livre), opções e ordem. |
+| [congresso_pesquisa_respostas](#congresso_pesquisa_respostas) | identificação | Respostas da pesquisa de avaliação do congresso, sem pessoa e sem hora; a tabela não passa pela auditoria (mesmo desenho do voto secreto, AD… |
 | [congresso_plenaria_estado](#congresso_plenaria_estado) | — | Estado da mesa da plenária: sessão em curso, inscrições abertas, assunto em debate e início da rodada de inscrições. |
 | [congresso_poderes_casos](#congresso_poderes_casos) | **sensível: sindical** | Casos da comissão de verificação de poderes: impugnação de credencial, recurso contra recusa ou lista de espera e pedido de exceção, com a d… |
 | [congresso_presencas](#congresso_presencas) | **sensível: sindical** | Presença por sessão: entrada, saída, meio (porta, código da sala, chamada, estação, virtual, papel) e nível de prova de que a pessoa estava … |
@@ -973,6 +976,65 @@ Pessoas do congresso: delegados, natos, suplentes, observadores, convidados. Pod
 Checks: `congresso_participantes_cpf_check` `CHECK (((cpf IS NULL) OR (cpf ~ '^[0-9]{11}$'::text)))`; `congresso_participantes_modalidade` `CHECK ((modalidade = ANY (ARRAY['presencial'::text, 'distancia'::text])))`; `congresso_participantes_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congresso_participantes_origem_check` `CHECK ((origem = ANY (ARRAY['manual'::text, 'nato'::text, 'inscricao'::text, 'planilha'::text, 'indicacao'::text, 'ata'::text, 'copia'::text])))`; `congresso_participantes_situacao_check` `CHECK ((situacao = ANY (ARRAY['inscrito'::text, 'confirmado'::text, 'lista_espera'::text, 'recusado'::text, 'cancelado'::text])))`
 
 Índices: `congresso_participantes_cpf`, `congresso_participantes_filiacao`, `congresso_participantes_ordem`, `congresso_participantes_pkey`, `congresso_participantes_token`
+
+## congresso_pesquisa_participacoes
+
+Quem já respondeu à pesquisa de avaliação do congresso, separado da resposta, para cada pessoa responder uma vez.
+
+- **LGPD:** identificação · titulares: participantes de congressos
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `participante_id` | uuid | não |  | → congresso_participantes (**cascade**) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Índices: `congresso_pesquisa_participacoes_pkey`, `congresso_pesquisa_participacoes_uma`
+
+## congresso_pesquisa_perguntas
+
+Perguntas da pesquisa de avaliação de cada edição do congresso: texto, tipo (nota de 1 a 5, escolha, sim/não, texto livre), opções e ordem.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `ordem` | integer | não | `0` |  |  |  |
+| `texto` | text | não |  |  |  |  |
+| `tipo` | text | não | `'nota'::text` |  |  |  |
+| `opcoes` | text[] | não | `'{}'::text[]` |  |  |  |
+| `obrigatoria` | boolean | não | `false` |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `congresso_pesquisa_perguntas_texto_check` `CHECK (((length(TRIM(BOTH FROM texto)) >= 1) AND (length(TRIM(BOTH FROM texto)) <= 300)))`; `congresso_pesquisa_perguntas_tipo_check` `CHECK ((tipo = ANY (ARRAY['nota'::text, 'escolha'::text, 'sim_nao'::text, 'texto'::text])))`
+
+Índices: `congresso_pesquisa_perguntas_congresso`, `congresso_pesquisa_perguntas_pkey`
+
+## congresso_pesquisa_respostas
+
+Respostas da pesquisa de avaliação do congresso, sem pessoa e sem hora; a tabela não passa pela auditoria (mesmo desenho do voto secreto, ADR 0021). O texto livre pode conter opinião de quem respondeu.
+
+- **LGPD:** identificação · titulares: participantes de congressos (respostas anônimas)
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `respostas` | jsonb | não | `'{}'::jsonb` |  | identificação | Resposta a cada pergunta (pergunta → nota, opção ou texto), sem identificar quem respondeu. |
+
+Índices: `congresso_pesquisa_respostas_congresso`, `congresso_pesquisa_respostas_pkey`
 
 ## congresso_plenaria_estado
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { Award, CalendarDays, CheckCircle2, ClipboardList, Clock, MapPin, Mic, ScrollText, XCircle } from "lucide-react"
+import { Award, CalendarDays, CheckCircle2, ClipboardList, Clock, MapPin, Mic, ScrollText, Star, XCircle } from "lucide-react"
 
 import { AvisoPrivacidade } from "@/components/aviso-privacidade"
 import { Marca } from "@/components/marca"
@@ -14,10 +14,12 @@ import { listarCriancas } from "@/lib/db/congressos-entidades"
 import { meuRelato } from "@/lib/db/congressos-participa"
 import { donoDoLink, poderesNoLink } from "@/lib/db/congressos-poderes"
 import { regimentoParaLeitura } from "@/lib/db/congressos-preparacao"
+import { pesquisaNoLink } from "@/lib/db/congressos-depois"
 import { ROTULO_PLENARIA, ROTULO_SITUACAO_CASO } from "@/lib/congressos/poderes"
 import { PoderesNoLink } from "@/app/painel/representacao/congressos/poderes-componentes"
 import { RelatoNoLink } from "@/app/painel/representacao/congressos/eleicoes-componentes"
 import { CrecheNoLink } from "@/app/painel/representacao/congressos/entidades-componentes"
+import { ResponderPesquisa } from "@/app/painel/representacao/congressos/depois-componentes"
 import { minhaInscricao } from "@/lib/db/congressos-inscricao"
 import { acessoDeRelatoria, ROTULO_FUNCAO } from "@/lib/db/congressos-relatoria"
 import { mocoesParaParticipante, participantePeloLink, regrasDasMocoes } from "@/lib/db/congressos-mocoes"
@@ -73,6 +75,8 @@ export default async function MinhaParticipacaoPage({
   const poderes = dono && congressoDoDono ? await poderesNoLink(congressoDoDono, tenantId, dono).catch(() => null) : null
   // Fase 10: o regimento em vigor (ou a proposta em apreciação) para ler pelo celular.
   const regimento = congressoDoDono ? await regimentoParaLeitura(congressoDoDono).catch(() => null) : null
+  // Fase 11: pesquisa de avaliação (só para quem foi credenciado; anônima).
+  const pesquisa = eu && congresso ? await pesquisaNoLink(congresso, tenantId, eu.id, eu.credenciado).catch(() => null) : null
   const podeApresentar = !!eu?.propoe && regrasMocao?.quemApresenta === "participantes"
   const s = SITUACAO[m.situacao] ?? SITUACAO.inscrito
   // QR para a mesa achar a pessoa sem digitar: leva o próprio token, que já está na URL desta página.
@@ -182,6 +186,30 @@ export default async function MinhaParticipacaoPage({
               <ScrollText className="size-4" />
               Resoluções aprovadas
             </Link>
+          </CardContent>
+        </Card>
+      )}
+
+      {pesquisa && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Star className="size-4" />
+              Avalie o congresso
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 text-sm">
+            {pesquisa.jaRespondeu ? (
+              <p className="text-emerald-700 dark:text-emerald-400">Sua avaliação foi registrada. Obrigado!</p>
+            ) : (
+              <>
+                <p className="text-muted-foreground">
+                  Leva um minuto. É anônima: a comissão vê só o conjunto das respostas, e cada pessoa responde uma vez
+                  {pesquisa.situacao.aberta && pesquisa.situacao.fechaEm ? `, até ${formatarData(pesquisa.situacao.fechaEm)}` : ""}.
+                </p>
+                <ResponderPesquisa token={token} perguntas={pesquisa.perguntas} />
+              </>
+            )}
           </CardContent>
         </Card>
       )}

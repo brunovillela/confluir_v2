@@ -45,6 +45,8 @@ import { dadosDoRelato, listarTeses } from "@/lib/db/congressos-participa"
 import { resumoTeses, ROTULO_TESE } from "@/lib/congressos/eleicoes"
 import { resumoResolucoes } from "@/lib/congressos/encerramento"
 import { dadosDaEleicao, encerramento, indicadoresDoCongresso, listarResolucoes } from "@/lib/db/congressos-encerramento"
+import { regrasDaPesquisa, resultadoDoCongresso } from "@/lib/db/congressos-depois"
+import { MINIMO_PARA_MOSTRAR, notaGeral } from "@/lib/congressos/pesquisa"
 import { AtualizarSozinho, CrachasEmLote, DesfazerTroca } from "../dia-componentes"
 import { origemAtual } from "@/lib/tenant-url"
 
@@ -1479,7 +1481,17 @@ async function AbaMocoes({ c, relator }: { c: Congresso; relator: boolean }) {
 }
 
 async function AbaEncerramento({ c, gestor, relator }: { c: Congresso; gestor: boolean; relator: boolean }) {
-  const [fim, ind, rs, eleicao, outras] = await Promise.all([encerramento(c.id), indicadoresDoCongresso(c), listarResolucoes(c), dadosDaEleicao(c), listarEleicoes(c)])
+  const [fim, ind, rs, eleicao, outras, aval] = await Promise.all([
+    encerramento(c.id),
+    indicadoresDoCongresso(c),
+    listarResolucoes(c),
+    dadosDaEleicao(c),
+    listarEleicoes(c),
+    resultadoDoCongresso(c).catch(() => null),
+  ])
+  const modoPesquisa = regrasDaPesquisa(c).modo
+  const geral = aval?.mostrar ? notaGeral(aval.resultado) : null
+  const geralAntes = aval?.outra && aval.resultado.perguntas.find((p) => p.pergunta.tipo === "nota" && p.media != null)
   const hoje = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" })
   const resumo = resumoResolucoes(rs, hoje)
   const base = `/painel/representacao/congressos/${c.id}`
@@ -1590,6 +1602,43 @@ async function AbaEncerramento({ c, gestor, relator }: { c: Congresso; gestor: b
                 <Link href={`${base}/certificados`}>Ver e emitir</Link>
               </Button>
             )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Avaliação{aval ? ` · ${aval.resultado.total} resposta(s)` : ""}</CardTitle>
+            <CardDescription>
+              {modoPesquisa === "nao"
+                ? "Este congresso não tem pesquisa de avaliação."
+                : !aval || aval.perguntas.length === 0
+                  ? "A pesquisa ainda não tem perguntas: use as padrão ou copie da edição anterior."
+                  : geral != null
+                    ? `Nota geral ${geral.toLocaleString("pt-BR")} de 5${geralAntes && aval.outra?.medias.get(geralAntes.pergunta.id) != null ? ` (${aval.outra.medias.get(geralAntes.pergunta.id)!.toLocaleString("pt-BR")} no ${aval.outra.nome})` : ""}${ind.credenciados ? ` · ${Math.round((aval.resultado.total / ind.credenciados) * 100)}% dos credenciados responderam` : ""}. ${aval.situacao.aberta ? "Aberta." : aval.situacao.motivo}`
+                    : aval.situacao.aberta
+                      ? `Aberta no link pessoal dos credenciados${ind.credenciados ? ` · ${Math.round((aval.resultado.total / ind.credenciados) * 100)}% responderam` : ""}. O resultado aparece quando a pesquisa fechar.`
+                      : `${aval.situacao.motivo} O resultado aparece a partir de ${MINIMO_PARA_MOSTRAR} respostas.`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {modoPesquisa !== "nao" && (
+              <Button asChild size="sm" variant="outline">
+                <Link href={`${base}/pesquisa`}>{gestor ? "Perguntas e resultado" : "Ver o resultado"}</Link>
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Memória das edições</CardTitle>
+            <CardDescription>O que todos os congressos já deliberaram, com a situação do cumprimento, e os temas que voltam de uma edição para outra.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/painel/representacao/congressos/memoria">Buscar no que já foi decidido</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>

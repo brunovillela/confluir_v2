@@ -64,6 +64,14 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-04",
+    titulo: "Congressos: pesquisa de avaliação e memória das edições",
+    itens: [
+      { modulo: "Representação Sindical", texto: "Congressos → Pesquisa de avaliação (nova): quem foi credenciado avalia o congresso pelo link pessoal, uma vez e sem identificação — fica guardado só quem já respondeu, separado do que respondeu. A comissão começa pelas perguntas padrão (notas de 1 a 5, escolha, sim/não e comentário) ou copia as da edição anterior, e o resultado aparece no Encerramento quando a pesquisa fecha (com pelo menos 3 respostas, para ninguém ser identificado), com a nota de cada pergunta comparada à da edição anterior. A configuração diz se a pesquisa abre no encerramento ou desde o credenciamento, e quantos dias fica aberta." },
+      { modulo: "Representação Sindical", texto: "Congressos → Memória das edições (nova): busca em tudo o que os congressos já deliberaram, em todas as edições, sem se preocupar com acentos e com \"frase entre aspas\", filtrando por edição e pela situação do cumprimento (ex.: o que ainda está em aberto). Sem termo exato, mostra as decisões de sentido parecido. Sem busca, lista os temas que voltam: decisões parecidas aprovadas em mais de uma edição." },
+    ],
+  },
+  {
     id: "2026-12-03",
     titulo: "Projetos: reembolsos e diárias na página do projeto",
     itens: [

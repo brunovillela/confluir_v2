@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Landmark, Plus } from "lucide-react"
+import { History, Landmark, Plus } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -25,6 +25,7 @@ function cor(s: string) {
 export default async function CongressosPage() {
   const sessao = await requirePermissao("congressos", ["congressos_gestao", "congressos_credenciamento", "congressos_relatoria"])
   const gestor = podeAcessar(sessao.permissoes, "congressos_gestao")
+  const relatoria = gestor || podeAcessar(sessao.permissoes, "congressos_relatoria")
   const { ativo, congressos } = await listarCongressos()
 
   return (
@@ -36,14 +37,24 @@ export default async function CongressosPage() {
             Regimento, delegações, participantes, grupos e programa de cada edição.
           </p>
         </div>
-        {gestor && ativo && (
-          <Button asChild>
-            <Link href="/painel/representacao/congressos/novo">
-              <Plus />
-              Novo congresso
-            </Link>
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {ativo && relatoria && (
+            <Button asChild variant="outline">
+              <Link href="/painel/representacao/congressos/memoria">
+                <History />
+                Memória das edições
+              </Link>
+            </Button>
+          )}
+          {gestor && ativo && (
+            <Button asChild>
+              <Link href="/painel/representacao/congressos/novo">
+                <Plus />
+                Novo congresso
+              </Link>
+            </Button>
+          )}
+        </div>
       </div>
 
       {!ativo && (

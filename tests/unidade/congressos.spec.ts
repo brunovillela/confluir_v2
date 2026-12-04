@@ -142,6 +142,21 @@ import {
   separarPropostas,
 } from "@/lib/congressos/relatoria"
 import { calcularLimiar, codigoMocao, lerCodigoMocao, podeAssinar, quantoFalta, tiposDeMocao } from "@/lib/congressos/mocoes"
+import {
+  PERGUNTAS_PADRAO,
+  buscarNaMemoria,
+  comparacaoEntreEdicoes,
+  conferirPergunta,
+  notaGeral,
+  perguntasTravadas,
+  resultadoDaPesquisa,
+  situacaoDaPesquisa,
+  temasQueVoltam,
+  termosDaBusca,
+  validarRespostas,
+  type ItemMemoria,
+  type Pergunta,
+} from "@/lib/congressos/pesquisa"
 
 test.describe("catálogo e normalização", () => {
   test("chaves únicas e padrões válidos", () => {
@@ -1287,5 +1302,116 @@ test.describe("congressos — preparação (Fase 10)", () => {
       "2027-01-02"
     )
     expect(s).toEqual({ total: 4, concluidas: 1, atrasadas: 1, proximos7: 1, semPrazo: 1 })
+  })
+})
+
+// ── Fase 11: pesquisa de avaliação e memória entre edições ──
+
+test.describe("congressos — pesquisa de avaliação (Fase 11)", () => {
+  const perguntas: Pergunta[] = [
+    { id: "g", ordem: 1, texto: "Como você avalia o congresso no geral?", tipo: "nota", opcoes: [], obrigatoria: true },
+    { id: "e", ordem: 2, texto: "Como ficou sabendo?", tipo: "escolha", opcoes: ["Base", "Site"], obrigatoria: false },
+    { id: "s", ordem: 3, texto: "Participaria de novo?", tipo: "sim_nao", opcoes: [], obrigatoria: false },
+    { id: "t", ordem: 4, texto: "O que melhorar?", tipo: "texto", opcoes: [], obrigatoria: false },
+  ]
+
+  test("situação: sem pesquisa, sem perguntas, antes e depois do encerramento", () => {
+    const agora = new Date("2026-12-10T12:00:00Z")
+    expect(situacaoDaPesquisa({ modo: "nao", dias: 15, encerradoEm: null, perguntas: 3, agora }).aberta).toBe(false)
+    expect(situacaoDaPesquisa({ modo: "ao_encerrar", dias: 15, encerradoEm: "2026-12-01T00:00:00Z", perguntas: 0, agora }).aberta).toBe(false)
+    expect(situacaoDaPesquisa({ modo: "ao_encerrar", dias: 15, encerradoEm: null, perguntas: 3, agora })).toMatchObject({ aberta: false, motivo: /abre quando/ })
+    expect(situacaoDaPesquisa({ modo: "durante", dias: 15, encerradoEm: null, perguntas: 3, agora })).toMatchObject({ aberta: true, fechaEm: null })
+    expect(situacaoDaPesquisa({ modo: "ao_encerrar", dias: 15, encerradoEm: "2026-12-01T00:00:00Z", perguntas: 3, agora })).toMatchObject({
+      aberta: true,
+      fechaEm: "2026-12-16T00:00:00.000Z",
+    })
+    expect(situacaoDaPesquisa({ modo: "ao_encerrar", dias: 5, encerradoEm: "2026-12-01T00:00:00Z", perguntas: 3, agora })).toMatchObject({ aberta: false, motivo: /fechou/ })
+  })
+
+  test("validação: obrigatória, valores fora das opções, texto cortado, perguntas estranhas ignoradas", () => {
+    expect(validarRespostas(perguntas, { e: "Base" })).toEqual({ erro: expect.stringMatching(/Responda: "Como você avalia/) })
+    expect(validarRespostas(perguntas, { g: "6" })).toEqual({ erro: expect.stringMatching(/inválida/) })
+    expect(validarRespostas(perguntas, { g: "4", e: "Rádio" })).toEqual({ erro: expect.stringMatching(/inválida/) })
+    const r = validarRespostas(perguntas, { g: 5, s: "Não", t: "  x".padEnd(1500, "y"), intrusa: "1" })
+    expect("respostas" in r && r.respostas.g).toBe("5")
+    expect("respostas" in r && r.respostas.t.length).toBe(1000)
+    expect("respostas" in r && "intrusa" in r.respostas).toBe(false)
+    expect(validarRespostas([{ ...perguntas[1] }], {})).toEqual({ erro: "Responda pelo menos uma pergunta." })
+  })
+
+  test("resultado: média, contagem por opção, textos em ordem alfabética", () => {
+    const r = resultadoDaPesquisa(perguntas, [
+      { g: "5", e: "Site", t: "mais tempo nos grupos" },
+      { g: "4", s: "Sim" },
+      { g: "4", e: "Site", s: "Sim", t: "Almoço atrasou" },
+    ])
+    expect(r.total).toBe(3)
+    expect(r.perguntas[0].media).toBe(4.3)
+    expect(r.perguntas[0].contagem.map((c) => c.n)).toEqual([0, 0, 0, 2, 1])
+    expect(r.perguntas[1].contagem).toEqual([{ opcao: "Base", n: 0 }, { opcao: "Site", n: 2 }])
+    expect(r.perguntas[2].contagem).toEqual([{ opcao: "Sim", n: 2 }, { opcao: "Não", n: 0 }])
+    expect(r.perguntas[3].textos).toEqual(["Almoço atrasou", "mais tempo nos grupos"])
+    expect(notaGeral(r)).toBe(4.3)
+  })
+
+  test("comparação entre edições pelo texto da pergunta, sem acento nem pontuação", () => {
+    const atual = resultadoDaPesquisa(perguntas, [{ g: "5" }]).perguntas
+    const outra = resultadoDaPesquisa([{ ...perguntas[0], id: "x", texto: "como voce avalia o congresso no geral" }], [{ x: "3" }, { x: "4" }]).perguntas
+    expect(comparacaoEntreEdicoes(atual, outra).get("g")).toBe(3.5)
+  })
+
+  test("perguntas: conferência, padrão válido e trava depois da primeira resposta", () => {
+    expect(conferirPergunta({ texto: " ", tipo: "nota", opcoes: [] })).toMatch(/Escreva/)
+    expect(conferirPergunta({ texto: "Qual?", tipo: "escolha", opcoes: ["A"] })).toMatch(/duas opções/)
+    expect(conferirPergunta({ texto: "Qual?", tipo: "escolha", opcoes: ["A", "a"] })).toMatch(/repetidas/)
+    for (const p of PERGUNTAS_PADRAO) expect(conferirPergunta(p)).toBeNull()
+    expect(perguntasTravadas(0)).toBeNull()
+    expect(perguntasTravadas(2)).toMatch(/2 resposta/)
+  })
+})
+
+test.describe("congressos — memória entre edições (Fase 11)", () => {
+  const item = (id: string, congressoId: string, quando: string, titulo: string, texto: string): ItemMemoria => ({
+    id,
+    congressoId,
+    congresso: `Congresso ${congressoId}`,
+    quando,
+    numero: Number(id.replace(/\D/g, "")) || 1,
+    titulo,
+    texto,
+    situacao: "a_encaminhar",
+    reservada: false,
+  })
+  const itens = [
+    item("r1", "A", "2023-06-01", "Plano de saúde", "Lutar pela manutenção do plano de saúde autogestão sem aumento de mensalidade para aposentados."),
+    item("r2", "B", "2025-06-01", "Saúde", "Manter o plano de saúde em autogestão, sem aumento de mensalidade dos aposentados e pensionistas."),
+    item("r3", "B", "2025-06-01", "Teletrabalho", "Regulamentar o teletrabalho com ajuda de custo para internet e energia."),
+    item("r4", "C", "2027-06-01", "PLR", "Distribuição linear da PLR entre todos os empregados."),
+  ]
+
+  test("termos: sem acento e frase entre aspas", () => {
+    expect(termosDaBusca('Saúde "ajuda de custo" x')).toEqual(["ajuda de custo", "saude"])
+  })
+
+  test("busca: exige todos os termos, título pesa mais, sem acento", () => {
+    const r = buscarNaMemoria(itens, "saude aposentados")
+    expect(r.map((a) => a.item.id).sort()).toEqual(["r1", "r2"])
+    expect(r.every((a) => a.forma === "texto")).toBe(true)
+    expect(buscarNaMemoria(itens, '"ajuda de custo"').map((a) => a.item.id)).toEqual(["r3"])
+    expect(buscarNaMemoria(itens, "")).toEqual([])
+  })
+
+  test("busca: sem termo exato, cai nas parecidas", () => {
+    const r = buscarNaMemoria(itens, "manutenção da autogestão do plano de saúde para aposentada")
+    expect(r.length).toBeGreaterThan(0)
+    expect(r[0].forma).toBe("parecida")
+    expect(["r1", "r2"]).toContain(r[0].item.id)
+  })
+
+  test("temas que voltam: só grupos que atravessam edições", () => {
+    const t = temasQueVoltam(itens)
+    expect(t).toHaveLength(1)
+    expect(t[0].edicoes).toBe(2)
+    expect(t[0].itens.map((i) => i.id)).toEqual(["r2", "r1"])
   })
 })

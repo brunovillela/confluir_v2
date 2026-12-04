@@ -226,6 +226,22 @@ erDiagram
     uuid titular_id FK
     uuid credenciado_por FK
   }
+  congresso_pesquisa_participacoes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid participante_id FK
+  }
+  congresso_pesquisa_perguntas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+  }
+  congresso_pesquisa_respostas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+  }
   congresso_plenaria_estado {
     uuid congresso_id PK,FK
     uuid emp_proprietaria_id FK
@@ -543,6 +559,10 @@ erDiagram
   congresso_participantes }o--o| usuarios : "credenciado_por"
   congresso_participantes }o--o| usuarios : "usuario_id"
   congresso_participantes }o--|| congressos : "congresso_id"
+  congresso_pesquisa_participacoes }o--|| congresso_participantes : "participante_id"
+  congresso_pesquisa_participacoes }o--|| congressos : "congresso_id"
+  congresso_pesquisa_perguntas }o--|| congressos : "congresso_id"
+  congresso_pesquisa_respostas }o--|| congressos : "congresso_id"
   congresso_plenaria_estado }o--o| congresso_sessoes : "sessao_id"
   congresso_plenaria_estado }o--|| congressos : "congresso_id"
   congresso_poderes_casos }o--o| congresso_papeis : "papel_pedido_id"

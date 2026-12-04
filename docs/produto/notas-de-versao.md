@@ -4,6 +4,13 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 04/12/2026 — Congressos: pesquisa de avaliação e memória das edições
+
+### Representação Sindical
+
+- Congressos → Pesquisa de avaliação (nova): quem foi credenciado avalia o congresso pelo link pessoal, uma vez e sem identificação — fica guardado só quem já respondeu, separado do que respondeu. A comissão começa pelas perguntas padrão (notas de 1 a 5, escolha, sim/não e comentário) ou copia as da edição anterior, e o resultado aparece no Encerramento quando a pesquisa fecha (com pelo menos 3 respostas, para ninguém ser identificado), com a nota de cada pergunta comparada à da edição anterior. A configuração diz se a pesquisa abre no encerramento ou desde o credenciamento, e quantos dias fica aberta.
+- Congressos → Memória das edições (nova): busca em tudo o que os congressos já deliberaram, em todas as edições, sem se preocupar com acentos e com "frase entre aspas", filtrando por edição e pela situação do cumprimento (ex.: o que ainda está em aberto). Sem termo exato, mostra as decisões de sentido parecido. Sem busca, lista os temas que voltam: decisões parecidas aprovadas em mais de uma edição.
+
 ## 03/12/2026 — Projetos: reembolsos e diárias na página do projeto
 
 ### Filiados

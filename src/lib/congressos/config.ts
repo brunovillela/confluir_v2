@@ -744,6 +744,19 @@ export const AJUSTES: Ajuste[] = [
     ],
   },
   { chave: "encerramento.relatorio_dias", secao: "encerramento", rotulo: "Prazo do relatório final", tipo: "numero", padrao: 60, min: 1, unidade: "dias" },
+  {
+    chave: "encerramento.pesquisa", secao: "encerramento", rotulo: "Pesquisa de avaliação", tipo: "escolha", padrao: "ao_encerrar",
+    ajuda: "Respondida pelo link pessoal, por quem foi credenciado, uma vez e sem identificar a pessoa.",
+    opcoes: [
+      { valor: "ao_encerrar", rotulo: "Abre quando o congresso é encerrado" },
+      { valor: "durante", rotulo: "Aberta desde o credenciamento" },
+      { valor: "nao", rotulo: "Não há pesquisa" },
+    ],
+  },
+  {
+    chave: "encerramento.pesquisa_dias", secao: "encerramento", rotulo: "Pesquisa fecha", tipo: "numero", padrao: 15, min: 1, max: 120, unidade: "dias após o encerramento",
+    visivelSe: [{ chave: "encerramento.pesquisa", diferente: "nao" }],
+  },
 ]
 
 
