@@ -484,7 +484,8 @@ export async function registrarPresenca(
   participanteId: string,
   meio: { metodo: "porta" | "chamada" | "estacao" | "virtual" | "papel" | "codigo_sala"; nivel: "A" | "B" | "C" | "D" | "E" },
   autorId: string | null,
-  entradaEm?: string
+  entradaEm?: string,
+  loteId?: string
 ): Promise<ResultadoPresenca> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
@@ -502,10 +503,13 @@ export async function registrarPresenca(
     return { erro: `${nome} está credenciado(a) para participar a distância.`, nome }
   }
   // Horário do aparelho só vale para registro feito sem conexão, nas últimas 12 horas.
+  // A lista em papel (Fase 12) é lançada depois, até dias depois: vale a hora
+  // já conferida por entradaDaLista (src/lib/congressos/papel.ts).
   let entrada = agoraIso()
   if (entradaEm) {
     const t = Date.parse(entradaEm)
-    if (!Number.isNaN(t) && t <= Date.now() && Date.now() - t < 12 * 3600 * 1000) entrada = new Date(t).toISOString()
+    const papel = meio.metodo === "papel" && !!loteId
+    if (!Number.isNaN(t) && t <= Date.now() && (papel || Date.now() - t < 12 * 3600 * 1000)) entrada = new Date(t).toISOString()
   }
   const { error } = await admin.from("congresso_presencas").insert({
     emp_proprietaria_id: emp,
@@ -517,6 +521,7 @@ export async function registrarPresenca(
     nivel: meio.nivel,
     modalidade: p.modalidade,
     registrado_por: autorId,
+    ...(loteId ? { lote_id: loteId } : {}),
   })
   if (error) {
     if (error.code !== "23505") return { erro: mensagemErro(error), nome }

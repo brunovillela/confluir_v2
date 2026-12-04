@@ -4,12 +4,14 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 04/12/2026 — Congressos: pesquisa de avaliação e memória das edições
+## 04/12/2026 — Congressos: pesquisa de avaliação, memória das edições e papel como reserva
 
 ### Representação Sindical
 
 - Congressos → Pesquisa de avaliação (nova): quem foi credenciado avalia o congresso pelo link pessoal, uma vez e sem identificação — fica guardado só quem já respondeu, separado do que respondeu. A comissão começa pelas perguntas padrão (notas de 1 a 5, escolha, sim/não e comentário) ou copia as da edição anterior, e o resultado aparece no Encerramento quando a pesquisa fecha (com pelo menos 3 respostas, para ninguém ser identificado), com a nota de cada pergunta comparada à da edição anterior. A configuração diz se a pesquisa abre no encerramento ou desde o credenciamento, e quantos dias fica aberta.
 - Congressos → Memória das edições (nova): busca em tudo o que os congressos já deliberaram, em todas as edições, sem se preocupar com acentos e com "frase entre aspas", filtrando por edição e pela situação do cumprimento (ex.: o que ainda está em aberto). Sem termo exato, mostra as decisões de sentido parecido. Sem busca, lista os temas que voltam: decisões parecidas aprovadas em mais de uma edição.
+- Congressos → Folhas em papel (nova): o papel continua valendo quando falta sistema. Imprima a lista de presença da sessão, colha as assinaturas e depois marque de uma vez quem assinou, na mesma ordem da folha (por base e nome) — cada presença passa pelas regras da porta, e um lote lançado errado pode ser desfeito. A foto ou o PDF da folha fica anexado como prova, assim como a folha de assinaturas da moção (que sai em branco, com o código e a versão do texto, na página da moção), o boletim de cada urna e o relatório assinado do grupo. A página avisa o que foi lançado do papel sem a folha anexada.
+- Congressos → Relatoria: o relatório do grupo sai em PDF para imprimir e assinar, no painel e no link pessoal de quem coordena ou relata o grupo.
 
 ## 03/12/2026 — Projetos: reembolsos e diárias na página do projeto
 

@@ -2,7 +2,7 @@
 
 # Representação, acordos e negociações
 
-69 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
+71 tabelas. Diagrama: [er/representacao.md](../er/representacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -15,6 +15,7 @@
 | [agenda_representantes](#agenda_representantes) | identificação | Participantes (usuários representantes) de um compromisso da agenda. Tabela vazia; não veio dado na migração do Bubble e o código não a usa. |
 | [ato_eventos](#ato_eventos) | identificação | Atos e mobilizações sindicais (nome, cidade, fotos, período). Sem uso encontrado no código (possível legado do Bubble), tabela vazia. |
 | [ato_eventos_participantes](#ato_eventos_participantes) | **sensível: sindical** | Junção ato x usuário participante. Sem uso encontrado no código (possível legado do Bubble), tabela vazia. |
+| [congresso_anexos](#congresso_anexos) | **sensível: sindical** | Foto ou PDF da folha em papel do congresso (lista de presença da sessão, folha de assinaturas da moção numa versão, boletim da urna, relatór… |
 | [congresso_apontamentos](#congresso_apontamentos) | identificação | Anotações e emendas (acréscimo, supressão, alteração) e dissensos registrados pela relatoria de cada grupo. Só inserção; retirar marca retir… |
 | [congresso_apreciacoes](#congresso_apreciacoes) | identificação | Votação de uma proposta no grupo (a favor, contra, abstenção) e a classificação pela regra do regimento. |
 | [congresso_certificados](#congresso_certificados) | **sensível: sindical** | Certificados de participação: código conferível em /verificar, nome, condição (papel) e frequência no momento da emissão. Revogar não apaga. |
@@ -44,6 +45,7 @@
 | [congresso_pesquisa_respostas](#congresso_pesquisa_respostas) | identificação | Respostas da pesquisa de avaliação do congresso, sem pessoa e sem hora; a tabela não passa pela auditoria (mesmo desenho do voto secreto, AD… |
 | [congresso_plenaria_estado](#congresso_plenaria_estado) | — | Estado da mesa da plenária: sessão em curso, inscrições abertas, assunto em debate e início da rodada de inscrições. |
 | [congresso_poderes_casos](#congresso_poderes_casos) | **sensível: sindical** | Casos da comissão de verificação de poderes: impugnação de credencial, recurso contra recusa ou lista de espera e pedido de exceção, com a d… |
+| [congresso_presenca_lotes](#congresso_presenca_lotes) | identificação | Lista de presença em papel lançada de uma vez numa sessão: hora de entrada, quantas presenças entraram, quantas já estavam e quantas foram r… |
 | [congresso_presencas](#congresso_presencas) | **sensível: sindical** | Presença por sessão: entrada, saída, meio (porta, código da sala, chamada, estação, virtual, papel) e nível de prova de que a pessoa estava … |
 | [congresso_proposta_origens](#congresso_proposta_origens) | — | De quais propostas uma proposta fundida nasceu, para rastrear qualquer resolução até o apontamento inicial. |
 | [congresso_proposta_versoes](#congresso_proposta_versoes) | identificação | Cada versão do texto de uma proposta, com o motivo (grupo, consolidação, fusão, plenária). Só inserção: texto nunca é sobrescrito. |
@@ -308,6 +310,41 @@ Junção ato x usuário participante. Sem uso encontrado no código (possível l
 | 🔑 `usuario_id` | uuid | não |  | → usuarios (**cascade**) | **sensível: sindical** | Participação da pessoa em ato sindical revela posição sindical. |
 
 Índices: `ato_eventos_participantes_pkey`
+
+## congresso_anexos
+
+Foto ou PDF da folha em papel do congresso (lista de presença da sessão, folha de assinaturas da moção numa versão, boletim da urna, relatório do grupo), guardada como prova do que foi lançado. A folha de moção mostra o nome de quem assinou (posição política). Só quem opera aquela parte vê; nunca vai ao link pessoal nem a página pública. Retirar exige motivo e não apaga.
+
+- **LGPD:** **sensível: sindical** · titulares: participantes de congressos
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `tipo` | text | não |  |  |  |  |
+| `sessao_id` | uuid | sim |  | → congresso_sessoes (**cascade**) |  |  |
+| `mocao_id` | uuid | sim |  | → congresso_mocoes (**cascade**) |  |  |
+| `mocao_versao` | integer | sim |  |  |  |  |
+| `urna_id` | uuid | sim |  | → congresso_urnas (**cascade**) |  |  |
+| `grupo_id` | uuid | sim |  | → congresso_grupos (**cascade**) |  |  |
+| `descricao` | text | sim |  |  | nenhum | Descrição livre da folha (ex.: página 2 de 3). |
+| `caminho` | text | não |  |  | nenhum | Caminho no bucket privado congressos (tenant/congresso/tipo/...). |
+| `nome_arquivo` | text | sim |  |  | nenhum | Nome do arquivo enviado. |
+| `tamanho` | integer | sim |  |  |  |  |
+| `tipo_mime` | text | sim |  |  |  |  |
+| `enviado_por` | text | sim |  |  | identificação | Quem anexou a folha. |
+| `enviado_por_id` | uuid | sim |  | → usuarios (set null) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `retirado_em` | timestamp with time zone | sim |  |  |  |  |
+| `retirado_por` | text | sim |  |  | identificação | Quem retirou a folha (com o motivo). |
+| `motivo_retirada` | text | sim |  |  |  |  |
+
+Checks: `congresso_anexos_alvo` `CHECK ((((tipo = 'presenca'::text) AND (sessao_id IS NOT NULL)) OR ((tipo = 'mocao'::text) AND (mocao_id IS NOT NULL) AND (mocao_versao IS NOT NULL)) OR ((tipo = 'urna'::text) AND (urna_id IS NOT NULL)) OR ((tipo = 'grupo'::text) AND (grupo_id IS NOT NULL))))`; `congresso_anexos_descricao_check` `CHECK (((descricao IS NULL) OR (length(descricao) <= 300)))`; `congresso_anexos_mocao_versao_check` `CHECK (((mocao_versao IS NULL) OR (mocao_versao > 0)))`; `congresso_anexos_retirada` `CHECK (((retirado_em IS NULL) OR (length(TRIM(BOTH FROM COALESCE(motivo_retirada, ''::text))) > 0)))`; `congresso_anexos_tipo_check` `CHECK ((tipo = ANY (ARRAY['presenca'::text, 'mocao'::text, 'urna'::text, 'grupo'::text])))`
+
+Índices: `congresso_anexos_congresso`, `congresso_anexos_pkey`
 
 ## congresso_apontamentos
 
@@ -1097,6 +1134,33 @@ Checks: `congresso_poderes_casos_canal_check` `CHECK ((canal = ANY (ARRAY['mesa'
 
 Índices: `congresso_poderes_casos_numero`, `congresso_poderes_casos_participante`, `congresso_poderes_casos_pkey`
 
+## congresso_presenca_lotes
+
+Lista de presença em papel lançada de uma vez numa sessão: hora de entrada, quantas presenças entraram, quantas já estavam e quantas foram recusadas, a foto da lista e quem lançou; desfazer apaga só as presenças que o lote criou.
+
+- **LGPD:** identificação · titulares: usuários do sistema
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `congresso_id` | uuid | não |  | → congressos (**cascade**) |  |  |
+| `sessao_id` | uuid | não |  | → congresso_sessoes (**cascade**) |  |  |
+| `entrada_em` | timestamp with time zone | não |  |  |  |  |
+| `lancadas` | integer | não | `0` |  |  |  |
+| `ja_presentes` | integer | não | `0` |  |  |  |
+| `recusadas` | integer | não | `0` |  |  |  |
+| `anexo_id` | uuid | sim |  | → congresso_anexos (set null) |  |  |
+| `lancado_por` | text | sim |  |  | identificação | Quem lançou a lista. |
+| `lancado_por_id` | uuid | sim |  | → usuarios (set null) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `desfeito_em` | timestamp with time zone | sim |  |  |  |  |
+| `desfeito_por` | text | sim |  |  | identificação | Quem desfez o lote. |
+
+Índices: `congresso_presenca_lotes_pkey`, `congresso_presenca_lotes_sessao`
+
 ## congresso_presencas
 
 Presença por sessão: entrada, saída, meio (porta, código da sala, chamada, estação, virtual, papel) e nível de prova de que a pessoa estava no local.
@@ -1119,10 +1183,11 @@ Presença por sessão: entrada, saída, meio (porta, código da sala, chamada, e
 | `modalidade` | text | não | `'presencial'::text` |  |  |  |
 | `registrado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem registrou (nulo quando a própria pessoa leu o código da sala). |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `lote_id` | uuid | sim |  | → congresso_presenca_lotes (set null) | nenhum | Lista em papel lançada de uma vez que criou esta presença (nulo nas demais). |
 
 Checks: `congresso_presencas_metodo_check` `CHECK ((metodo = ANY (ARRAY['porta'::text, 'codigo_sala'::text, 'chamada'::text, 'estacao'::text, 'virtual'::text, 'papel'::text])))`; `congresso_presencas_modalidade_check` `CHECK ((modalidade = ANY (ARRAY['presencial'::text, 'distancia'::text])))`; `congresso_presencas_nivel_check` `CHECK ((nivel = ANY (ARRAY['A'::text, 'B'::text, 'C'::text, 'D'::text, 'E'::text])))`
 
-Índices: `congresso_presencas_congresso`, `congresso_presencas_pkey`, `congresso_presencas_um`
+Índices: `congresso_presencas_congresso`, `congresso_presencas_lote`, `congresso_presencas_pkey`, `congresso_presencas_um`
 
 ## congresso_proposta_origens
 

@@ -15,10 +15,12 @@ import { listarUnidades, obterCongresso } from "@/lib/db/congressos"
 import { iaPermitida, listarSugestoes } from "@/lib/db/congressos-ia"
 import { dadosDaMocao, EXPLICA_LOCAL, EXPLICA_NOMES, ROTULO_SITUACAO_MOCAO } from "@/lib/db/congressos-mocoes"
 import { formatarDataHora } from "@/lib/formato"
+import { listarAnexos } from "@/lib/db/congressos-papel"
 import { podeAcessar } from "@/lib/permissoes"
 import { origemAtual } from "@/lib/tenant-url"
 
 import { TriagemMocao } from "../../../ia-componentes"
+import { FolhasEmPapel, type AnexoTela } from "../../../papel-componentes"
 import { AcoesMocao, LancarAssinatura, MocaoForm, ProgressoLimiar, RetirarAssinaturaMesa } from "../../../mocoes-componentes"
 
 export const metadata: Metadata = { title: "Moção — Confluir" }
@@ -57,6 +59,18 @@ export default async function MocaoPage({ params }: { params: Promise<{ id: stri
   const anteriores = d.assinaturas.filter((a) => a.versao !== m.versao && !a.retiradaEm).length
   const base = `/painel/representacao/congressos/${id}`
   const emColeta = m.situacao === "coleta"
+  // Fase 12: folhas em papel anexadas (só relatoria e gestão: a folha mostra quem assinou).
+  const folhas: AnexoTela[] = decide
+    ? (await listarAnexos(c, "mocao", mocaoId)).map((a) => ({
+        id: a.id,
+        descricao: a.descricao,
+        nomeArquivo: a.nomeArquivo,
+        quando: formatarDataHora(a.createdAt),
+        enviadoPor: a.enviadoPor,
+        mocaoVersao: a.mocaoVersao,
+        retirado: a.retiradoEm ? `${formatarDataHora(a.retiradoEm)}${a.retiradoPor ? ` por ${a.retiradoPor}` : ""} — ${a.motivoRetirada ?? ""}` : null,
+      }))
+    : []
 
   return (
     <>
@@ -144,6 +158,29 @@ export default async function MocaoPage({ params }: { params: Promise<{ id: stri
               </CardHeader>
               <CardContent>
                 <LancarAssinatura congressoId={id} mocaoId={mocaoId} meioPermitido={d.regras.meio} />
+              </CardContent>
+            </Card>
+          )}
+
+          {decide && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Folha em papel</CardTitle>
+                <CardDescription>
+                  Imprima a folha em branco (com o código, a versão e o resumo do texto), colha as assinaturas, lance os nomes acima e anexe a foto da folha
+                  como prova. A folha fica marcada com a versão do texto.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-3">
+                <div>
+                  <Button asChild size="sm" variant="outline">
+                    <a href={`${base}/mocoes/${mocaoId}/pdf?folha=branco`} target="_blank" rel="noopener noreferrer">
+                      <FileDown />
+                      Folha em branco (PDF)
+                    </a>
+                  </Button>
+                </div>
+                <FolhasEmPapel congressoId={id} tipo="mocao" alvoId={mocaoId} anexos={folhas} podeAnexar versaoAtual={m.versao} />
               </CardContent>
             </Card>
           )}

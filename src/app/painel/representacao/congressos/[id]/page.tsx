@@ -46,6 +46,7 @@ import { resumoTeses, ROTULO_TESE } from "@/lib/congressos/eleicoes"
 import { resumoResolucoes } from "@/lib/congressos/encerramento"
 import { dadosDaEleicao, encerramento, indicadoresDoCongresso, listarResolucoes } from "@/lib/db/congressos-encerramento"
 import { regrasDaPesquisa, resultadoDoCongresso } from "@/lib/db/congressos-depois"
+import { faltasDoPapelDo } from "@/lib/db/congressos-papel"
 import { MINIMO_PARA_MOSTRAR, notaGeral } from "@/lib/congressos/pesquisa"
 import { AtualizarSozinho, CrachasEmLote, DesfazerTroca } from "../dia-componentes"
 import { origemAtual } from "@/lib/tenant-url"
@@ -453,6 +454,20 @@ async function AbaGeral({ c, gestor }: { c: Congresso; gestor: boolean }) {
 
 // ── Dia do evento ────────────────────────────────────────────────────────────
 
+/** Atalho para as folhas em papel, com quantas coisas foram lançadas do papel sem a folha (só as do tipo que a pessoa opera). */
+async function BotaoFolhasEmPapel({ c, tipos }: { c: Congresso; tipos: string[] }) {
+  // A aba Dia se atualiza sozinha: uma falha aqui não pode derrubar a página.
+  const faltas = (await faltasDoPapelDo(c).catch(() => [])).filter((f) => tipos.includes(f.tipo)).length
+  return (
+    <Button asChild variant="outline">
+      <Link href={`/painel/representacao/congressos/${c.id}/papel`}>
+        Folhas em papel
+        {faltas > 0 && <Badge variant="warning">{faltas} sem folha</Badge>}
+      </Link>
+    </Button>
+  )
+}
+
 async function AbaDia({ c, gestor, operador, sessaoId }: { c: Congresso; gestor: boolean; operador: boolean; sessaoId: string | null }) {
   const [painel, programa] = await Promise.all([painelDoDia(c, sessaoId), listarPrograma(c.id)])
   const base = `/painel/representacao/congressos/${c.id}`
@@ -473,6 +488,7 @@ async function AbaDia({ c, gestor, operador, sessaoId }: { c: Congresso; gestor:
               Lista de contingência
             </Link>
           </Button>
+          <BotaoFolhasEmPapel c={c} tipos={gestor ? ["presenca", "mocao", "urna"] : ["presenca"]} />
           <Button asChild variant="outline">
             <Link href={`${base}/poderes`}>Verificação de poderes</Link>
           </Button>
@@ -1306,6 +1322,7 @@ async function AbaRelatoria({ c, relator }: { c: Congresso; relator: boolean }) 
           <Button asChild variant="outline">
             <Link href={`${base}/regimento`}>Regimento e destaques</Link>
           </Button>
+          <BotaoFolhasEmPapel c={c} tipos={["mocao", "urna"]} />
           {valor(c.config, "propostas.ia") !== "desligada" && (
             <Button asChild variant="outline">
               <Link href={`${base}/assistente`}>Assistente da IA · ler o caderno</Link>

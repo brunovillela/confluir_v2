@@ -286,6 +286,7 @@ Arquivos (documentos pessoais, comprovantes, fotos) ficam aqui, fora das tabelas
 | `compras` | não |  |  |
 | `comprovantes` | não | 3 MB | application/pdf, image/jpeg, image/png, image/webp |
 | `comunicacao` | **sim** |  |  |
+| `congressos` | não | 10 MB | application/pdf, image/jpeg, image/png, image/webp |
 | `diretoria` | não |  |  |
 | `documentos` | não |  |  |
 | `espacos` | não |  |  |

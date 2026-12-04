@@ -65,10 +65,15 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-04",
-    titulo: "Congressos: pesquisa de avaliação e memória das edições",
+    titulo: "Congressos: pesquisa de avaliação, memória das edições e papel como reserva",
     itens: [
       { modulo: "Representação Sindical", texto: "Congressos → Pesquisa de avaliação (nova): quem foi credenciado avalia o congresso pelo link pessoal, uma vez e sem identificação — fica guardado só quem já respondeu, separado do que respondeu. A comissão começa pelas perguntas padrão (notas de 1 a 5, escolha, sim/não e comentário) ou copia as da edição anterior, e o resultado aparece no Encerramento quando a pesquisa fecha (com pelo menos 3 respostas, para ninguém ser identificado), com a nota de cada pergunta comparada à da edição anterior. A configuração diz se a pesquisa abre no encerramento ou desde o credenciamento, e quantos dias fica aberta." },
       { modulo: "Representação Sindical", texto: "Congressos → Memória das edições (nova): busca em tudo o que os congressos já deliberaram, em todas as edições, sem se preocupar com acentos e com \"frase entre aspas\", filtrando por edição e pela situação do cumprimento (ex.: o que ainda está em aberto). Sem termo exato, mostra as decisões de sentido parecido. Sem busca, lista os temas que voltam: decisões parecidas aprovadas em mais de uma edição." },
+      { modulo: "Representação Sindical", texto: "Congressos → Folhas em papel (nova): o papel continua valendo quando falta sistema. Imprima a lista de presença da sessão, colha as assinaturas e depois marque de uma vez quem assinou, na mesma ordem da folha (por base e nome) — cada presença passa pelas regras da porta, e um lote lançado errado pode ser desfeito. A foto ou o PDF da folha fica anexado como prova, assim como a folha de assinaturas da moção (que sai em branco, com o código e a versão do texto, na página da moção), o boletim de cada urna e o relatório assinado do grupo. A página avisa o que foi lançado do papel sem a folha anexada." },
+      { modulo: "Representação Sindical", texto: "Congressos → Relatoria: o relatório do grupo sai em PDF para imprimir e assinar, no painel e no link pessoal de quem coordena ou relata o grupo." },
+      { modulo: "Pessoal", texto: "Ponto → Acertos do banco: ao lançar o acerto, escolha se as horas negativas zeradas são descontadas em folha ou perdoadas (perdoadas não vão à folha)." },
+      { modulo: "Pessoal", texto: "Ponto: o registro criado pelo AFD do relógio já começa com o saldo do banco do mês anterior; e, se não der para ler as ausências ou as regras, o recálculo para e avisa em vez de gravar atestado e férias como falta." },
+      { modulo: "Pessoal", texto: "Ponto → Relatório: o PDF Consolidado faz a conta com o relatório completo quando há meses negativos (positivas − devidas = líquidas)." },
     ],
   },
   {

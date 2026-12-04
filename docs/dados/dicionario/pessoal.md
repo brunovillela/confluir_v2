@@ -1432,8 +1432,9 @@ Marco de acerto do banco de horas: no fechamento do mês, o saldo das pessoas do
 | `criado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem lançou o acerto. |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim |  |  |  |  |
+| `negativas` | text | não | `'descontar'::text` |  | trabalhista | O que acontece com o saldo NEGATIVO zerado no acerto: descontar em folha (padrão) ou perdoar (abonar, nada a lançar). |
 
-Checks: `pessoal_ponto_acertos_alcance_check` `CHECK ((alcance = ANY (ARRAY['individual'::text, 'parcial'::text, 'massa'::text])))`; `pessoal_ponto_acertos_competencia_check` `CHECK ((competencia ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))`; `pessoal_ponto_acertos_faixas_check` `CHECK ((faixas = ANY (ARRAY['ambas'::text, 'faixa1'::text, 'faixa2'::text])))`; `pessoal_ponto_acertos_motivo_check` `CHECK ((motivo = ANY (ARRAY['pago'::text, 'compensado'::text, 'vencido'::text, 'rescisao'::text, 'acordo'::text, 'outro'::text])))`
+Checks: `pessoal_ponto_acertos_alcance_check` `CHECK ((alcance = ANY (ARRAY['individual'::text, 'parcial'::text, 'massa'::text])))`; `pessoal_ponto_acertos_competencia_check` `CHECK ((competencia ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))`; `pessoal_ponto_acertos_faixas_check` `CHECK ((faixas = ANY (ARRAY['ambas'::text, 'faixa1'::text, 'faixa2'::text])))`; `pessoal_ponto_acertos_motivo_check` `CHECK ((motivo = ANY (ARRAY['pago'::text, 'compensado'::text, 'vencido'::text, 'rescisao'::text, 'acordo'::text, 'outro'::text])))`; `pessoal_ponto_acertos_negativas_check` `CHECK ((negativas = ANY (ARRAY['descontar'::text, 'perdoar'::text])))`
 
 Índices: `pessoal_ponto_acertos_emp_idx`, `pessoal_ponto_acertos_pkey`
 

@@ -24,6 +24,9 @@ export type DadosMocaoPDF = {
   verificarUrl: string
   qrDataUri: string
   geradoEm: string
+  /** Folha de assinaturas em branco para colher no papel (Fase 12): número de linhas. */
+  emBranco?: number
+  codigo?: string
 }
 
 const s = StyleSheet.create({
@@ -42,6 +45,7 @@ const s = StyleSheet.create({
   base: { width: 80 },
   meio: { width: 90 },
   quando: { width: 70 },
+  assinatura: { width: 160 },
   bold: { fontFamily: "Helvetica-Bold" },
   hash: { fontSize: 7, fontFamily: "Courier", color: "#4b5563", marginTop: 4 },
   rodape: { position: "absolute", bottom: 16, left: 36, right: 36, fontSize: 7, color: "#9ca3af", flexDirection: "row", justifyContent: "space-between" },
@@ -80,6 +84,30 @@ export function MocaoPDF({ d }: { d: DadosMocaoPDF }) {
             ))}
           </>
         )}
+        {d.emBranco ? (
+          <>
+            <Text style={s.secao}>Folha de assinaturas{d.codigo ? ` — moção ${d.codigo}` : ""}, versão {d.versao}</Text>
+            <Text style={s.sub}>
+              Assinar aqui é assinar o texto acima, nesta versão. Se o texto mudar, esta folha deixa de valer para a versão nova. Uma assinatura por
+              pessoa; a mesa lança os nomes no sistema e anexa a foto desta folha.
+            </Text>
+            <View style={[s.cab, { marginTop: 8 }]} fixed>
+              <Text style={[s.n, s.bold]}>Nº</Text>
+              <Text style={[s.nome, s.bold]}>Nome legível</Text>
+              <Text style={[s.base, s.bold]}>Base</Text>
+              <Text style={[s.assinatura, s.bold]}>Assinatura</Text>
+            </View>
+            {Array.from({ length: d.emBranco }, (_, i) => (
+              <View key={i} style={[s.linha, { minHeight: 24, alignItems: "center" }]} wrap={false}>
+                <Text style={s.n}>{i + 1}</Text>
+                <Text style={s.nome}> </Text>
+                <Text style={s.base}> </Text>
+                <Text style={s.assinatura}> </Text>
+              </View>
+            ))}
+          </>
+        ) : (
+        <>
         <Text style={s.secao}>Assinaturas ({d.assinaturas.length})</Text>
         <View style={s.cab} fixed>
           <Text style={[s.n, s.bold]}>#</Text>
@@ -99,6 +127,8 @@ export function MocaoPDF({ d }: { d: DadosMocaoPDF }) {
             <Text style={s.quando}>{a.quando}</Text>
           </View>
         ))}
+        </>
+        )}
         <View style={s.rodape} fixed>
           <Text>Confira em {d.verificarUrl}</Text>
           <Text>Gerado em {d.geradoEm}</Text>

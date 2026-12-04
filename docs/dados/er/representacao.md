@@ -59,6 +59,16 @@ erDiagram
     uuid evento_id PK,FK
     uuid usuario_id PK,FK
   }
+  congresso_anexos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid sessao_id FK
+    uuid mocao_id FK
+    uuid urna_id FK
+    uuid grupo_id FK
+    uuid enviado_por_id FK
+  }
   congresso_apontamentos {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -255,6 +265,14 @@ erDiagram
     uuid papel_pedido_id FK
     uuid autor_participante_id FK
   }
+  congresso_presenca_lotes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid congresso_id FK
+    uuid sessao_id FK
+    uuid anexo_id FK
+    uuid lancado_por_id FK
+  }
   congresso_presencas {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -262,6 +280,7 @@ erDiagram
     uuid sessao_id FK
     uuid participante_id FK
     uuid registrado_por FK
+    uuid lote_id FK
   }
   congresso_proposta_origens {
     uuid id PK
@@ -488,6 +507,12 @@ erDiagram
   ato_eventos }o--o| empresa : "emp_contratante_id"
   ato_eventos_participantes }o--|| ato_eventos : "evento_id"
   ato_eventos_participantes }o--|| usuarios : "usuario_id"
+  congresso_anexos }o--o| congresso_grupos : "grupo_id"
+  congresso_anexos }o--o| congresso_mocoes : "mocao_id"
+  congresso_anexos }o--o| congresso_sessoes : "sessao_id"
+  congresso_anexos }o--o| congresso_urnas : "urna_id"
+  congresso_anexos }o--o| usuarios : "enviado_por_id"
+  congresso_anexos }o--|| congressos : "congresso_id"
   congresso_apontamentos }o--o| congresso_grupos : "grupo_id"
   congresso_apontamentos }o--o| congresso_propostas : "proposta_id"
   congresso_apontamentos }o--|| congressos : "congresso_id"
@@ -569,6 +594,11 @@ erDiagram
   congresso_poderes_casos }o--o| congresso_participantes : "autor_participante_id"
   congresso_poderes_casos }o--|| congresso_participantes : "participante_id"
   congresso_poderes_casos }o--|| congressos : "congresso_id"
+  congresso_presenca_lotes }o--o| congresso_anexos : "anexo_id"
+  congresso_presenca_lotes }o--o| usuarios : "lancado_por_id"
+  congresso_presenca_lotes }o--|| congresso_sessoes : "sessao_id"
+  congresso_presenca_lotes }o--|| congressos : "congresso_id"
+  congresso_presencas }o--o| congresso_presenca_lotes : "lote_id"
   congresso_presencas }o--o| usuarios : "registrado_por"
   congresso_presencas }o--|| congresso_participantes : "participante_id"
   congresso_presencas }o--|| congresso_sessoes : "sessao_id"

@@ -1,5 +1,7 @@
 import { expect, test } from "playwright/test"
 
+import { caminhoDoAnexo, entradaDaLista, faltasDoPapel, folhaDeOutraVersao, ordemDaLista, resumoDoLote } from "@/lib/congressos/papel"
+
 import {
   ajustesDiferentes,
   bloqueioDaAprovacao,
@@ -1413,5 +1415,76 @@ test.describe("congressos — memória entre edições (Fase 11)", () => {
     expect(t).toHaveLength(1)
     expect(t[0].edicoes).toBe(2)
     expect(t[0].itens.map((i) => i.id)).toEqual(["r2", "r1"])
+  })
+})
+
+test.describe("papel como reserva (Fase 12)", () => {
+  const agora = new Date("2026-12-04T15:00:00Z")
+
+  test("caminho do anexo: tenant/congresso/tipo, extensão pelo tipo, sufixo limpo", () => {
+    expect(caminhoDoAnexo({ tenantId: "t1", congressoId: "c1", tipo: "mocao", mime: "image/jpeg", agora, sufixo: "a1b2c3" })).toBe(`t1/c1/mocao/${agora.getTime()}-a1b2c3.jpg`)
+    expect(caminhoDoAnexo({ tenantId: "t1", congressoId: "c1", tipo: "urna", mime: "application/pdf", agora, sufixo: "AB-12" })).toBe(`t1/c1/urna/${agora.getTime()}-ab12.pdf`)
+    expect(caminhoDoAnexo({ tenantId: "t1", congressoId: "c1", tipo: "urna", mime: "text/html", agora, sufixo: "x" })).toBeNull()
+    expect(caminhoDoAnexo({ tenantId: "t1", congressoId: "c1", tipo: "grupo", mime: "image/png", agora, sufixo: "%%%" })).toBe(`t1/c1/grupo/${agora.getTime()}-x.png`)
+  })
+
+  test("folha de outra versão da moção", () => {
+    expect(folhaDeOutraVersao(1, 2)).toBe(true)
+    expect(folhaDeOutraVersao(2, 2)).toBe(false)
+    expect(folhaDeOutraVersao(null, 2)).toBe(false)
+  })
+
+  test("entrada da lista: vazia = início da sessão; nem futuro nem mais de 1 dia antes", () => {
+    const ini = "2026-12-03T12:00:00.000Z"
+    expect(entradaDaLista({ informada: "", inicioSessao: ini, agora })).toEqual({ entrada: ini })
+    expect(entradaDaLista({ informada: "2026-12-03T13:30:00Z", inicioSessao: ini, agora })).toEqual({ entrada: "2026-12-03T13:30:00.000Z" })
+    expect("erro" in entradaDaLista({ informada: "2026-12-05T10:00:00Z", inicioSessao: ini, agora })).toBe(true)
+    expect("erro" in entradaDaLista({ informada: "2026-12-01T10:00:00Z", inicioSessao: ini, agora })).toBe(true)
+    expect("erro" in entradaDaLista({ informada: null, inicioSessao: null, agora })).toBe(true)
+    expect("erro" in entradaDaLista({ informada: "ontem", inicioSessao: ini, agora })).toBe(true)
+  })
+
+  test("resumo do lote conta lançadas, já presentes e recusadas", () => {
+    const r = resumoDoLote([{ nome: "A" }, { nome: "B", jaEstava: true }, { nome: "C", erro: "Não credenciada." }, { nome: "D" }])
+    expect(r.lancadas).toBe(2)
+    expect(r.jaPresentes).toBe(1)
+    expect(r.recusadas).toEqual([{ nome: "C", motivo: "Não credenciada." }])
+    expect(r.texto).toBe("2 presença(s) lançada(s) · 1 já estava(m) registrada(s) · 1 recusada(s).")
+    expect(resumoDoLote([]).texto).toBe("0 presença(s) lançada(s).")
+  })
+
+  test("faltas do papel: sessão sem lista, moção sem folha da versão atual, urna apurada sem boletim", () => {
+    const f = faltasDoPapel({
+      sessoes: [
+        { id: "s1", nome: "Abertura", presencasPapel: 3, anexos: 0 },
+        { id: "s2", nome: "Plenária", presencasPapel: 3, anexos: 1 },
+        { id: "s3", nome: "Grupos", presencasPapel: 0, anexos: 0 },
+      ],
+      mocoes: [
+        { id: "m1", numero: 1, versao: 2, assinaturasPapel: 5, versoesComFolha: [1] },
+        { id: "m2", numero: 2, versao: 1, assinaturasPapel: 5, versoesComFolha: [1] },
+        { id: "m3", numero: 3, versao: 1, assinaturasPapel: 0, versoesComFolha: [] },
+      ],
+      urnas: [
+        { id: "u1", nome: "Urna 1", apurada: true, anexos: 0 },
+        { id: "u2", nome: "Urna 2", apurada: false, anexos: 0 },
+        { id: "u3", nome: "Urna 3", apurada: true, anexos: 1 },
+      ],
+    })
+    expect(f.map((x) => `${x.tipo}:${x.alvoId}`)).toEqual(["presenca:s1", "mocao:m1", "urna:u1"])
+    expect(f[1].texto).toContain("versão 2")
+  })
+
+  test("ordem da lista: por base, Sem base no fim, nomes em ordem e numeração contínua", () => {
+    const g = ordemDaLista([
+      { nome: "Zélia", base: "Rio" },
+      { nome: "Ana", base: null },
+      { nome: "Bruno", base: "Bahia" },
+      { nome: "Álvaro", base: "Rio" },
+      { nome: "Carla", base: "  " },
+    ])
+    expect(g.map((x) => x.base)).toEqual(["Bahia", "Rio", "Sem base"])
+    expect(g[1].linhas.map((l) => `${l.n}-${l.nome}`)).toEqual(["2-Álvaro", "3-Zélia"])
+    expect(g[2].linhas.map((l) => l.n)).toEqual([4, 5])
   })
 })

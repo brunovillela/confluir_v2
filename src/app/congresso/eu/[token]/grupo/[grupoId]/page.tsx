@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, FileText } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { RelatoriaGrupo } from "@/app/painel/representacao/congressos/relatoria-grupo"
 import { obterCongresso } from "@/lib/db/congressos"
 import { iaDoGrupo } from "@/lib/db/congressos-ia"
@@ -39,6 +40,14 @@ export default async function RelatoriaPeloLinkPage({ params }: { params: Promis
           {acesso.nome}
           {funcao ? ` · ${ROTULO_FUNCAO[funcao]}` : ""}
         </p>
+      </div>
+      <div>
+        <Button asChild variant="outline" size="sm">
+          <a href={`/congresso/eu/${token}/grupo/${grupoId}/pdf`} target="_blank" rel="noopener noreferrer">
+            <FileText />
+            Relatório em PDF para imprimir e assinar
+          </a>
+        </Button>
       </div>
       <RelatoriaGrupo acesso={{ token }} d={d} ia={ia} />
     </main>
