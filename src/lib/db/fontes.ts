@@ -60,11 +60,55 @@ export type RegistroSnapshot = {
 // é por tenant, senão uma entidade recebia por 10 min as fontes da outra.
 const cacheFontes = new Map<string, { expira: number; dados: EstatisticasFontes }>()
 
+// Proteção contra a avalanche de 04/12/2026: com o cache vencido, cada pedido
+// simultâneo fazia a SUA leitura de todos os filiados e vínculos (~44 páginas);
+// com o banco lento, as leituras estouravam o tempo limite, nada era guardado e
+// o pedido seguinte recomeçava — uma leitura completa por segundo, o banco
+// saturado e o sistema inteiro lento. Agora: (1) pedidos simultâneos esperam a
+// MESMA leitura; (2) se ela falha, devolve-se o último resultado bom e só se
+// tenta de novo depois de PAUSA_APOS_FALHA_MS (sem resultado bom, o erro é
+// repetido sem ir ao banco durante a pausa).
+const PAUSA_APOS_FALHA_MS = 2 * 60_000
+const leiturasEmAndamento = new Map<string, Promise<EstatisticasFontes>>()
+const ultimoBom = new Map<string, EstatisticasFontes>()
+const falhaRecente = new Map<string, { ate: number; erro: unknown }>()
+
 export async function estatisticasFontes(): Promise<EstatisticasFontes> {
   const empId = await tenantAtual()
   const guardado = cacheFontes.get(empId)
   if (guardado && guardado.expira > Date.now()) return guardado.dados
 
+  const reserva = ultimoBom.get(empId)
+  const falha = falhaRecente.get(empId)
+  if (falha && falha.ate > Date.now()) {
+    if (reserva) return reserva
+    throw falha.erro
+  }
+
+  const emAndamento = leiturasEmAndamento.get(empId)
+  if (emAndamento) return emAndamento
+
+  const leitura = calcularEstatisticasFontes(empId)
+    .then(
+      (dados) => {
+        cacheFontes.set(empId, { expira: Date.now() + 10 * 60_000, dados })
+        ultimoBom.set(empId, dados)
+        falhaRecente.delete(empId)
+        return dados
+      },
+      (erro: unknown) => {
+        falhaRecente.set(empId, { ate: Date.now() + PAUSA_APOS_FALHA_MS, erro })
+        console.error("[fontes] leitura das estatísticas falhou; nova tentativa em 2 min", erro)
+        if (reserva) return reserva
+        throw erro
+      }
+    )
+    .finally(() => leiturasEmAndamento.delete(empId))
+  leiturasEmAndamento.set(empId, leitura)
+  return leitura
+}
+
+async function calcularEstatisticasFontes(empId: string): Promise<EstatisticasFontes> {
   const admin = await createAdminClient()
 
   // .order("id") garante paginação estável (sem ele, linhas repetem/somem)
@@ -145,7 +189,6 @@ export async function estatisticasFontes(): Promise<EstatisticasFontes> {
     registrosPorFonte,
     registros: filiacoes,
   }
-  cacheFontes.set(empId, { expira: Date.now() + 10 * 60_000, dados })
   return dados
 }
 
