@@ -26,7 +26,7 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  */
 
 const COLS_REG = "id, funcionario_id, remessa_id, liberado, liberado_em, marcacoes, horas_realizadas_70, horas_realizadas_100, arquivo"
-const COLS_CIENCIA = "id, registro_id, funcionario_id, resposta, motivo, hash, respondido_em, decisao, resposta_gestao, decidido_em, decidido_por"
+const COLS_CIENCIA = "id, registro_id, funcionario_id, resposta, motivo, hash, respondido_em, decisao, resposta_gestao, decidido_em, decidido_por, reaberta_em"
 const LINK_PERFIL = "/painel/perfil/ponto#ciencia"
 
 async function ctx() {
@@ -43,6 +43,7 @@ function mapaResposta(r: Record<string, unknown>): RespostaCiencia {
     decisao: r.decisao === "aceita" || r.decisao === "mantida" || r.decisao === "substituida" ? r.decisao : null,
     respostaGestao: texto(r.resposta_gestao),
     decididoEm: texto(r.decidido_em),
+    reabertaEm: texto(r.reaberta_em),
   }
 }
 
@@ -266,6 +267,37 @@ export async function responderContestacao(
   }
   await enviarPushTelegram(String(c.funcionario_id), mensagem, "ponto_justificativa", undefined, undefined, LINK_PERFIL).catch(() => undefined)
   return { ok: dados.decisao === "aceita" ? "Contestação aceita. Corrija o espelho: ele volta sozinho para nova ciência." : "Resposta enviada: espelho mantido." }
+}
+
+/**
+ * Contestação aceita e corrigida fora do espelho (Onda 3, 04/12/2026): o
+ * espelho não muda e a ciência não voltava sozinha. O Pessoal pede a nova
+ * ciência e o funcionário é avisado.
+ */
+export async function pedirNovaCiencia(sessao: SessaoPainel, cienciaId: string): Promise<{ erro?: string; ok?: string }> {
+  if (!podeAcessar(sessao.permissoes, "pessoal_gestao")) return { erro: "Só o Pessoal pede a nova ciência do espelho." }
+  const uid = String(sessao.usuario.id)
+  const { admin, emp } = await ctx()
+  const { data: c } = await admin.from("pessoal_ponto_ciencias").select(COLS_CIENCIA).eq("id", cienciaId).eq("emp_proprietaria_id", emp).maybeSingle()
+  if (!c || c.resposta !== "contesto" || c.decisao !== "aceita") return { erro: "Só a contestação aceita pede nova ciência." }
+  if (c.reaberta_em) return { erro: "A nova ciência já foi pedida." }
+  if (String(c.funcionario_id) === uid) return { erro: "Ninguém reabre a própria contestação." }
+  const { data: feito, error } = await admin
+    .from("pessoal_ponto_ciencias")
+    .update({ reaberta_em: new Date().toISOString(), reaberta_por: uid })
+    .eq("id", cienciaId)
+    .is("reaberta_em", null)
+    .select("id")
+  if (error) return { erro: `Não foi possível gravar: ${mensagemErro(error)}` }
+  if (!feito?.length) return { erro: "A nova ciência já foi pedida." }
+  const mensagem = "O Pessoal corrigiu o que você contestou no espelho de ponto: confira e dê a sua ciência de novo em Meu perfil → Ponto."
+  try {
+    await criarNotificacao({ usuarioId: String(c.funcionario_id), texto: mensagem, link: LINK_PERFIL })
+  } catch {
+    /* best-effort */
+  }
+  await enviarPushTelegram(String(c.funcionario_id), mensagem, "ponto_justificativa", undefined, undefined, LINK_PERFIL).catch(() => undefined)
+  return { ok: "Nova ciência pedida: o funcionário foi avisado." }
 }
 
 /** O que falta na remessa, para a confirmação de finalizar. */

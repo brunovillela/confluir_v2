@@ -16,7 +16,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { ROTULO_CIENCIA, pendenciasDoFechamento, type SituacaoCiencia } from "@/lib/ponto-ciencia"
 
-import { ContestacaoCartao } from "../../ciencia/componentes"
+import { ContestacaoCartao, PedirNovaCienciaBotao } from "../../ciencia/componentes"
 
 export const metadata: Metadata = { title: "Ciência dos espelhos — Confluir" }
 
@@ -152,7 +152,12 @@ export default async function CienciaRemessaPage({ params }: { params: Promise<{
                       <TableCell>
                         <Badge variant={COR[e.situacao]}>{ROTULO_CIENCIA[e.situacao]}</Badge>
                         {e.situacao === "espelho_mudou" && e.ultima && (
-                          <div className="text-muted-foreground mt-1 text-xs">respondeu antes da mudança, em {dataHora(e.ultima.respondidoEm)}</div>
+                          <div className="text-muted-foreground mt-1 text-xs">
+                            {e.ultima.reabertaEm ? `nova ciência pedida em ${dataHora(e.ultima.reabertaEm)}` : `respondeu antes da mudança, em ${dataHora(e.ultima.respondidoEm)}`}
+                          </div>
+                        )}
+                        {e.situacao === "aceita" && e.ultima && !e.remessaFinalizada && (
+                          <PedirNovaCienciaBotao cienciaId={e.ultima.id} remessaId={id} />
                         )}
                       </TableCell>
                       <TableCell className="max-w-md text-sm">

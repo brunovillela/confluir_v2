@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { requireSessaoPainel } from "@/lib/auth"
 import { diasParaJustificar, motivosJustificativa, quemDecideJustificativas, type DiaParaJustificar } from "@/lib/db/ponto-justificativas"
 import { formatarData } from "@/lib/formato"
-import { ROTULO_SITUACAO_JUSTIFICATIVA, rotuloDia } from "@/lib/ponto-ocorrencias"
+import { justificativaDeSaude, pedeTratamento as pedeTratamentoRegra, ROTULO_SITUACAO_JUSTIFICATIVA, rotuloDia } from "@/lib/ponto-ocorrencias"
 
 import { DecidirEmLoteForm, DecidirJustificativaForm, MotivosForm } from "./forms"
 import { previaDoMes } from "@/lib/db/ponto-operacao"
@@ -52,11 +52,20 @@ export default async function JustificativasPontoPage({ searchParams }: { search
     )
   }
   const ehGestao = quem.papel === "pessoal"
-  const [{ disponivel, dias, semJornada }, motivos, previa] = await Promise.all([
+  const [{ disponivel, dias: todosOsDias, semJornada }, motivos, previa] = await Promise.all([
     diasParaJustificar(quem.ids),
     motivosJustificativa(),
     previaDoMes(quem.ids).catch(() => ({ dias: [], registros: 0 })),
   ])
+  // Saúde (Onda 3, 04/12/2026): o coordenador vê o motivo, nunca a explicação
+  // nem a observação da decisão — tiradas aqui, no servidor, antes de ir à tela.
+  const dias = ehGestao
+    ? todosOsDias
+    : todosOsDias.map((d) =>
+        d.justificativa && justificativaDeSaude(d.justificativa.motivo, d.justificativa.historico, motivos)
+          ? { ...d, justificativa: { ...d.justificativa, texto: null, decisaoObs: null, historico: [] } }
+          : d
+      )
   // Prévia do mês aberto (Onda 5, 29/11/2026): só a gestão e o coordenador veem.
   const naPrevia = sp.aba === "previa"
   const aba = ABAS.find((a) => a.chave === sp.aba)?.chave ?? "decidir"
@@ -70,7 +79,11 @@ export default async function JustificativasPontoPage({ searchParams }: { search
   // Decisão em lote (30/11/2026): só as que pedem o sim ou o não (sem horários propostos nem abono).
   const decidiveis = grupos.decidir.filter((d) => d.justificativa && d.justificativa.funcionarioId !== String(sessao.usuario.id))
   const pedeTratamento = (d: DiaParaJustificar) =>
-    Boolean(d.justificativa?.marcacoesPropostas?.length) || (motivo(d.justificativa?.motivo ?? "")?.abona === true && d.marcacoes.length === 0)
+    pedeTratamentoRegra({
+      marcacoesPropostas: d.justificativa?.marcacoesPropostas ?? null,
+      motivoAbona: motivo(d.justificativa?.motivo ?? "")?.abona === true,
+      diaSemMarcacoes: d.marcacoes.length === 0,
+    })
   const doLote = decidiveis.filter((d) => !pedeTratamento(d))
   const voltar = ehGestao ? { href: "/painel/pessoal/ponto", rotulo: "Controle de ponto" } : { href: "/painel?aba=coordenacao", rotulo: "Coordenação" }
 
@@ -229,11 +242,14 @@ export default async function JustificativasPontoPage({ searchParams }: { search
                     <div>
                       <span className="font-medium">{m?.rotulo ?? j.motivo}</span>
                       {j.texto ? ` — ${j.texto}` : ""}
+                      {!ehGestao && justificativaDeSaude(j.motivo, [], motivos) && (
+                        <span className="text-muted-foreground text-xs"> (explicação de saúde: só o Pessoal lê)</span>
+                      )}
                     </div>
                     <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
                       enviada em {formatarData(j.enviadaEm)}
                       {j.anexo &&
-                        (ehGestao || !m?.saude ? (
+                        (ehGestao || !justificativaDeSaude(j.motivo, j.historico, motivos) ? (
                           <a href={`/painel/pessoal/ponto/justificativas/anexo/${j.id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 underline underline-offset-4">
                             <Paperclip className="size-3" />
                             comprovante
@@ -241,7 +257,7 @@ export default async function JustificativasPontoPage({ searchParams }: { search
                         ) : (
                           <span>comprovante de saúde (só o Pessoal abre)</span>
                         ))}
-                      {j.historico.length > 0 && <span>· {j.historico.length} tentativa(s) anterior(es) recusada(s)</span>}
+                      {j.historico.length > 0 && <span>· {j.historico.length} envio(s) anterior(es)</span>}
                     </div>
                     {j.marcacoesPropostas?.length ? (
                       <div className="text-xs">
@@ -258,8 +274,9 @@ export default async function JustificativasPontoPage({ searchParams }: { search
                     )}
                     {j.decididaEm && (
                       <div className="text-muted-foreground text-xs">
-                        {d.situacao === "aprovada" ? "Aprovada" : "Recusada"} por {j.decididaPorNome ?? "—"} em {formatarData(j.decididaEm)}
+                        {j.situacao === "aprovada" ? "Aprovada" : "Recusada"} por {j.decididaPorNome ?? "—"} em {formatarData(j.decididaEm)}
                         {j.decisaoObs ? `: ${j.decisaoObs}` : ""}
+                        {d.reaberta ? " · o dia ganhou uma ocorrência nova e voltou a pedir justificativa" : ""}
                       </div>
                     )}
                   </div>

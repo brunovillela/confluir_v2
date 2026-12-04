@@ -1,5 +1,7 @@
 import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
 import { liberarRemessasDoDia } from "@/lib/db/pessoal-liberacao-automatica"
+import { rodarAvisosDiariosDoPonto } from "@/lib/db/ponto-avisos-diarios"
+import { comTenant } from "@/lib/tenant-contexto"
 import { tenantsDoResumo } from "@/lib/db/vencimentos"
 import { createServiceClient } from "@/lib/supabase/admin"
 
@@ -13,6 +15,10 @@ export const maxDuration = 300
  * (lib/db/pessoal-liberacao-automatica.ts).
  *
  * `?tenant=<uuid>` roda um tenant só (disparo manual e testes na demo).
+ *
+ * Onda 3 do ponto (04/12/2026): cada entidade roda dentro de `comTenant` —
+ * a liberação automática passa a avisar os dias a justificar — e, depois dela,
+ * os avisos diários do ponto (lembrete do prazo, dia reaberto, espelho mudado).
  */
 async function handler(req: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET
@@ -23,10 +29,17 @@ async function handler(req: Request): Promise<Response> {
   const unico = new URL(req.url).searchParams.get("tenant")
   const tenants = (await tenantsDoResumo()).filter((t) => !unico || t === unico)
   const svc = createServiceClient()
-  const resultados: { tenant: string; remessas: number; liberados: number; erros: string[] }[] = []
+  const resultados: { tenant: string; remessas: number; liberados: number; erros: string[]; ponto?: { reabertas: number; lembretes: number; ciencias: number } }[] = []
   for (const t of tenants) {
     try {
-      resultados.push({ tenant: t, ...(await liberarRemessasDoDia(t, svc, await contextoDoTenant(t, svc))) })
+      const contexto = await contextoDoTenant(t, svc)
+      resultados.push(
+        await comTenant({ tenantId: t, origem: contexto.origem }, async () => {
+          const lib = await liberarRemessasDoDia(t, svc, contexto)
+          const ponto = await rodarAvisosDiariosDoPonto().catch((e) => ({ reabertas: 0, lembretes: 0, ciencias: 0, erros: [e instanceof Error ? e.message : String(e)] }))
+          return { tenant: t, ...lib, erros: [...lib.erros, ...ponto.erros], ponto: { reabertas: ponto.reabertas, lembretes: ponto.lembretes, ciencias: ponto.ciencias } }
+        })
+      )
     } catch (e) {
       resultados.push({ tenant: t, remessas: 0, liberados: 0, erros: [e instanceof Error ? e.message : String(e)] })
     }

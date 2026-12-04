@@ -53,3 +53,11 @@ test.describe("ponto: ciência do espelho", () => {
     ])
   })
 })
+
+test("contestação aceita e corrigida fora do espelho: o Pessoal pede a nova ciência (Onda 3, 04/12/2026)", () => {
+  const h = hashEspelho(espelho)
+  expect(situacaoCiencia(resp({ resposta: "contesto", decisao: "aceita" }), h)).toBe("aceita")
+  const reaberta = situacaoCiencia(resp({ resposta: "contesto", decisao: "aceita", reabertaEm: "2026-12-04T12:00:00Z" }), h)
+  expect(reaberta).toBe("espelho_mudou")
+  expect(cienciaAFazer(reaberta)).toBe(true)
+})

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { tenantAtual } from "@/lib/tenant"
+import { contextoFixado } from "@/lib/tenant-contexto"
 
 import { querEmail } from "@/lib/db/avisos"
 import { criarNotificacao } from "@/lib/db/notificacoes"
@@ -770,9 +771,13 @@ export async function notificarLiberacaoPessoal(
   // Ponto: a data da liberação vem ANTES do aviso (04/12/2026). Antes era
   // gravada depois; se o aviso falhava, o registro ficava liberado sem data e
   // sumia da justificativa e da ciência sem ninguém saber.
+  // A cada liberação, a data é a de agora (Onda 3, 04/12/2026): o registro
+  // bloqueado e liberado de novo recomeça o prazo da justificativa — antes, o
+  // prazo corria enquanto o funcionário nem via o espelho. Os chamadores só
+  // avisam na passagem de bloqueado para liberado.
   if (tipo === "ponto" && itemId) {
     const cli = amb?.client ?? (await createAdminClient())
-    const { error } = await cli.from("pessoal_registro_ponto").update({ liberado_em: new Date().toISOString() }).eq("id", itemId).is("liberado_em", null)
+    const { error } = await cli.from("pessoal_registro_ponto").update({ liberado_em: new Date().toISOString() }).eq("id", itemId)
     if (error) throw Object.assign(new Error(`Falha ao registrar a liberação: ${mensagemErro(error)}`), { semDataDaLiberacao: true })
   }
   const rotulo =
@@ -810,7 +815,9 @@ export async function notificarLiberacaoPessoal(
   // Ponto (Onda B, 29/11/2026): a liberação abre a justificativa das ocorrências
   // (liberado_em gravado no começo — o prazo conta daqui) e avisa os dias a justificar.
   if (tipo === "ponto" && itemId) {
-    if (!amb) {
+    // Liberação automática (Onda 3, 04/12/2026): a rotina diária roda dentro de
+    // comTenant, com a entidade fixada — aí o aviso também sai. Antes, só na manual.
+    if (!amb || contextoFixado()?.tenantId) {
       const { avisarDiasParaJustificar } = await import("@/lib/db/ponto-justificativas")
       await avisarDiasParaJustificar(itemId).catch(() => undefined)
     }

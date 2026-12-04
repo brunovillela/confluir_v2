@@ -281,6 +281,11 @@ export default async function MeuPontoPage({
                   </ul>
                   {d.justificativa && (
                     <div className="text-sm">
+                      {d.reaberta && (
+                        <div className="text-warning-fg text-xs">
+                          Esta justificativa foi aprovada, mas o dia ganhou uma ocorrência nova: justifique de novo.
+                        </div>
+                      )}
                       <span className="font-medium">Você justificou:</span> {rotuloMotivo(d.justificativa.motivo)}
                       {d.justificativa.texto ? ` — ${d.justificativa.texto}` : ""}
                       {d.justificativa.marcacoesPropostas?.length ? (

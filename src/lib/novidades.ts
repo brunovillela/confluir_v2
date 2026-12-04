@@ -81,6 +81,12 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Pessoal", texto: "Ponto → AFD e Importar relatório: Desfazer a última aplicação volta os registros ao que eram (marcações, horas e saldos) e refaz o saldo dos meses seguintes; o AFD ainda não aplicado pode ser excluído, e o mesmo PDF reabre a importação que já existe." },
       { modulo: "Pessoal", texto: "Ponto → AFD: o arquivo dos relógios novos (layout 671) passa a ter o período; quem está isento no mês não entra; e uma saída esquecida não vira mais horas a mais puxando a entrada do dia seguinte." },
       { modulo: "Pessoal", texto: "Ponto: um ajuste nas marcações feito enquanto o AFD é aplicado (ou a IA lê o espelho) não se perde, e o ajuste à mão passa a pedir o motivo." },
+      { modulo: "Pessoal", texto: "Ponto → Justificativas: o número na caixa de entrada e no painel bate com a lista (conta só as dos espelhos liberados, nas remessas abertas); duas pessoas não decidem mais a mesma justificativa ao mesmo tempo; e a aprovação em lote recusa a que pede corrigir ou abonar o dia." },
+      { modulo: "Pessoal", texto: "Ponto → Justificativas: o coordenador não lê mais a explicação das justificativas de saúde (só o motivo); o texto fica com o Pessoal. E o coordenador recebe um aviso quando alguém da equipe envia justificativa." },
+      { modulo: "Pessoal", texto: "Ponto: um dia já aprovado que ganha uma ocorrência nova volta a pedir justificativa; cancelar uma hora extra autorizada depois do trabalho dá prazo novo a contar do cancelamento; e liberar de novo o espelho reinicia o prazo." },
+      { modulo: "Pessoal", texto: "Ponto → Ciência: contestação aceita e corrigida fora do espelho (horas pagas, ausência) ganha o botão \"Corrigido: pedir nova ciência\"." },
+      { modulo: "Meu perfil", texto: "Ponto: lembrete 2 dias úteis antes de vencer o prazo de justificar; aviso quando o Pessoal atualiza o espelho depois da sua ciência; e o prazo recomeça depois de uma recusa e não corre durante licença longa." },
+      { modulo: "Meu perfil", texto: "Ponto: os avisos do ponto pelo Telegram não trazem mais o texto da justificativa nem da observação — o detalhe fica no Meu perfil." },
     ],
   },
   {

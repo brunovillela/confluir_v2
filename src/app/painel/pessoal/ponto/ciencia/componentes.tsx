@@ -2,14 +2,14 @@
 
 import Link from "next/link"
 import { useActionState } from "react"
-import { Check, Loader2, MessageSquareReply } from "lucide-react"
+import { Check, Loader2, MessageSquareReply, RotateCcw } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { type EstadoForm } from "@/lib/contas"
 
-import { responderContestacaoAction } from "./actions"
+import { pedirNovaCienciaAction, responderContestacaoAction } from "./actions"
 
 export type ContestacaoTela = {
   cienciaId: string
@@ -71,5 +71,25 @@ export function ContestacaoCartao({ c, mostrarRemessa }: { c: ContestacaoTela; m
         </div>
       </form>
     </div>
+  )
+}
+
+/**
+ * Contestação aceita e corrigida fora do espelho (horas pagas, ausência): o
+ * espelho não muda, então a ciência não volta sozinha. Onda 3, 04/12/2026.
+ */
+export function PedirNovaCienciaBotao({ cienciaId, remessaId }: { cienciaId: string; remessaId: string }) {
+  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(pedirNovaCienciaAction, {})
+  if (estado.ok) return <p className="text-success-fg mt-1 text-xs">{estado.ok}</p>
+  return (
+    <form action={formAction} className="mt-1 grid gap-1">
+      <input type="hidden" name="ciencia_id" value={cienciaId} />
+      <input type="hidden" name="remessa_id" value={remessaId} />
+      <Button type="submit" size="sm" variant="outline" className="h-7 w-fit" disabled={pendente} title="Corrigido fora do espelho (horas, ausência): o funcionário confere e responde de novo">
+        {pendente ? <Loader2 className="animate-spin" /> : <RotateCcw />}
+        Corrigido: pedir nova ciência
+      </Button>
+      {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
+    </form>
   )
 }

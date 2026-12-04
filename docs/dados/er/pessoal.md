@@ -332,6 +332,7 @@ erDiagram
     uuid remessa_id FK
     uuid funcionario_id FK
     uuid decidido_por FK
+    uuid reaberta_por FK
   }
   pessoal_ponto_emendas {
     uuid id PK
@@ -640,6 +641,7 @@ erDiagram
   pessoal_ponto_batidas }o--|| pessoal_ponto_afd_arquivos : "arquivo_id"
   pessoal_ponto_ciencias }o--o| pessoal_registro_ponto_remessas : "remessa_id"
   pessoal_ponto_ciencias }o--o| usuarios : "decidido_por"
+  pessoal_ponto_ciencias }o--o| usuarios : "reaberta_por"
   pessoal_ponto_ciencias }o--|| pessoal_registro_ponto : "registro_id"
   pessoal_ponto_ciencias }o--|| usuarios : "funcionario_id"
   pessoal_ponto_emendas }o--o| usuarios : "criado_por"

@@ -244,3 +244,45 @@ export function tratamentoDoDia(
   }
   return { tratamento: null }
 }
+
+// ── Regras do fluxo da justificativa (Onda 3 da varredura do ponto, 04/12/2026) ──
+
+/**
+ * A justificativa é de saúde? Na dúvida, sim: motivo fora do catálogo, ou
+ * algum envio anterior com motivo de saúde. Vale para o comprovante, a
+ * explicação e a observação da decisão — o coordenador não lê nenhum dos três.
+ */
+export function justificativaDeSaude(motivo: string, anteriores: { motivo?: string | null }[], motivos: MotivoJustificativa[]): boolean {
+  const ehSaude = (c: string | null | undefined) => {
+    const m = motivos.find((x) => x.chave === c)
+    return !m || m.saude === true
+  }
+  return ehSaude(motivo) || anteriores.some((h) => ehSaude(h.motivo))
+}
+
+/**
+ * A decisão pede tratamento do dia (horários propostos, ou motivo que abona
+ * num dia sem batidas)? Então não vai no lote: decide-se uma a uma, com o
+ * tratamento. A mesma regra na tela e no servidor.
+ */
+export function pedeTratamento(j: { marcacoesPropostas: string[] | null; motivoAbona: boolean; diaSemMarcacoes: boolean }): boolean {
+  return Boolean(j.marcacoesPropostas?.length) || (j.motivoAbona && j.diaSemMarcacoes)
+}
+
+/** O mais tarde de dois dias (AAAA-MM-DD). */
+export const diaMaisTarde = (a: string, b: string) => (a > b ? a : b)
+
+/**
+ * O dia aprovado ganhou uma ocorrência que a justificativa não cobria? Compara
+ * pela chave, não pelo texto (os minutos do texto mudam a cada recálculo).
+ */
+export function ocorrenciaNova(justificadas: ItemOcorrencia[], atuais: ItemOcorrencia[]): boolean {
+  const cobertas = new Set(justificadas.map((i) => i.chave))
+  return atuais.some((i) => !cobertas.has(i.chave))
+}
+
+/** As ocorrências das duas listas, sem repetir a chave (a primeira lista vence). */
+export function uniaoOcorrencias(a: ItemOcorrencia[], b: ItemOcorrencia[]): ItemOcorrencia[] {
+  const vistas = new Set(a.map((i) => i.chave))
+  return [...a, ...b.filter((i) => !vistas.has(i.chave) && vistas.add(i.chave))]
+}

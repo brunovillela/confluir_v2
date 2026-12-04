@@ -562,7 +562,9 @@ Para desfazer, abra **Cancelar** ao lado da pessoa, escreva o **Motivo do
 cancelamento** (obrigatório) e clique em **Cancelar autorização**. Marque
 **Cancelar também para as outras N pessoa(s) desta autorização** para
 desfazer o grupo inteiro. A autorização deixa de valer, a pessoa é avisada e
-o histórico fica em **Canceladas**.
+o histórico fica em **Canceladas**. Se a autorização já tinha começado, os
+dias trabalhados com hora extra passam a pedir justificativa, com o prazo
+contado do dia do cancelamento (a tela e o aviso dizem isso).
 
 | Mensagem | O que quer dizer |
 | --- | --- |
@@ -614,6 +616,20 @@ O prazo é de alguns **dias úteis** contados da liberação (configurável em
 atestado ou licença da pessoa não contam. Depois do prazo ainda dá para
 justificar, mas o envio fica marcado como **enviada fora do prazo**.
 
+Quando o prazo recomeça:
+
+- **Recusa:** o funcionário ganha um prazo novo, contado do dia da recusa.
+- **Liberar de novo:** bloquear e liberar o espelho outra vez reinicia o prazo.
+- **Dia aprovado que ganhou ocorrência nova** (outra marcação, outra falta):
+  o dia volta a pedir justificativa, com o prazo contado de quando isso foi
+  notado, e a pessoa é avisada.
+- **Licença longa:** férias, atestado e licença continuam sem contar, mesmo
+  além de 60 dias.
+
+Dois dias úteis antes de vencer, quem ainda tem dia sem justificativa (ou
+recusado) recebe um **lembrete**. Ao enviar, o **coordenador** da pessoa é
+avisado (só o nome e o dia).
+
 | Mensagem ao funcionário | O que fazer |
 | --- | --- |
 | "Escolha o motivo." / "Explique o que aconteceu." | Preencha o campo indicado |
@@ -639,7 +655,10 @@ indicadores **A decidir**, **Sem justificativa** (com os prazos vencidos) e
 | **Prévia do mês** | As ocorrências dos espelhos ainda não liberados (veja a seção "Gestão contínua", abaixo) |
 
 Em cada dia, **Aprovar** ou **Recusar**. A **Observação** é obrigatória para
-recusar: o funcionário a lê e justifica de novo. Cada decisão avisa a pessoa.
+recusar: o funcionário a lê e justifica de novo. Cada decisão avisa a pessoa
+(pelo Telegram, sem o texto da observação: ela fica no Meu perfil). Se outra
+pessoa decidir a mesma justificativa ao mesmo tempo, só a primeira vale; a
+outra vê "Esta justificativa acabou de ser decidida por outra pessoa.".
 
 **Várias de uma vez.** No alto da aba **A decidir**, quando há mais de uma
 para decidir assim, o quadro **Decidir várias de uma vez** lista as justificativas que só pedem o sim ou o não. Marque
@@ -649,7 +668,8 @@ recebe um aviso só. As que trazem **horários propostos** ou pedem **abono**
 de dia sem batidas ficam fora do lote: decida-as uma a uma, abaixo, porque
 pedem a escolha do que fazer com o dia. No máximo 300 por vez. A aprovação em
 lote só registra a decisão: não mexe nas marcações. Se alguma não puder ser
-decidida, a mensagem diz quantas foram e por que as outras não.
+decidida, a mensagem diz quantas foram e por que as outras não (por exemplo,
+"pede corrigir ou abonar o dia — decida esta uma a uma.").
 
 <Aviso tipo="nota" titulo="Motivos e comprovantes de saúde">
   A lista de motivos é da entidade: no fim da aba **Justificativas**, em
@@ -659,7 +679,8 @@ decidida, a mensagem diz quantas foram e por que as outras não.
   **ativo**; depois, **Salvar motivos** (no máximo 30). Desativar esconde o
   motivo dos novos envios sem apagar as justificativas antigas. O motivo
   "Outro" não se remove. Motivo marcado como **saúde** (atestado, consulta):
-  o comprovante só a gestão do Pessoal abre; o coordenador vê apenas o motivo.
+  o comprovante e a explicação só a gestão do Pessoal lê; o coordenador vê
+  apenas o motivo, com a nota "(explicação de saúde: só o Pessoal lê)".
 </Aviso>
 
 Ao **aprovar** uma a uma, quem decide escolhe em **Ao aprovar** o que
@@ -709,6 +730,12 @@ funcionário (obrigatória; ele a recebe no sino e no Meu perfil) e escolha:
   ciência dele.
 - **Manter o espelho** — o funcionário recebe a sua resposta; a contestação fica
   registrada.
+
+Se a correção foi feita **fora do espelho** (horas pagas, ausência), o espelho
+não muda e a ciência não voltaria sozinha: na página **Ciência dos espelhos**,
+clique em **Corrigido: pedir nova ciência** na linha da pessoa. Ela é avisada e
+responde de novo. Quando o espelho muda depois de uma resposta, o funcionário
+também recebe um aviso para conferir.
 
 Se o espelho já mudou depois da contestação, a tela avisa: ao responder, ele
 volta para nova ciência. A página **Ciência dos espelhos** da remessa tem os

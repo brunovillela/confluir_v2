@@ -2,7 +2,7 @@ import { expect, test } from "playwright/test"
 
 import { REGRAS_PADRAO } from "../../src/lib/ponto-apuracao"
 import { LIMITES_PADRAO, type AutorizacaoHE } from "../../src/lib/ponto-autorizacoes"
-import { normalizarMotivos, MOTIVOS_PADRAO, ocorrenciasDoMes, somarDiasUteis } from "../../src/lib/ponto-ocorrencias"
+import { diaMaisTarde, justificativaDeSaude, normalizarMotivos, MOTIVOS_PADRAO, ocorrenciaNova, ocorrenciasDoMes, pedeTratamento, somarDiasUteis, uniaoOcorrencias } from "../../src/lib/ponto-ocorrencias"
 import type { MarcacoesEspelho } from "../../src/lib/ponto-marcacoes-ajuste"
 
 // Jornada 08:00–12:00 / 13:00–17:00 de segunda a sexta (8 h).
@@ -125,4 +125,37 @@ test("prazo em dias úteis pula feriados nacionais e locais (30/11/2026)", () =>
   expect(somarDiasUteis("2026-12-24", 3)).toBe("2026-12-30")
   // feriado local na segunda 28/12 → 29, 30, 31
   expect(somarDiasUteis("2026-12-24", 3, new Set(["2026-12-28"]))).toBe("2026-12-31")
+})
+
+test.describe("fluxo da justificativa (Onda 3, 04/12/2026)", () => {
+  const motivos = normalizarMotivos(null)
+  test("saúde: na dúvida, é de saúde", () => {
+    expect(justificativaDeSaude("atestado", [], motivos)).toBe(true)
+    expect(justificativaDeSaude("esqueci_marcar", [], motivos)).toBe(false)
+    expect(justificativaDeSaude("motivo_apagado", [], motivos)).toBe(true)
+    expect(justificativaDeSaude("esqueci_marcar", [{ motivo: "consulta" }], motivos)).toBe(true)
+  })
+  test("pede tratamento: horários propostos ou abono num dia sem batidas", () => {
+    expect(pedeTratamento({ marcacoesPropostas: ["08:00", "12:00"], motivoAbona: false, diaSemMarcacoes: false })).toBe(true)
+    expect(pedeTratamento({ marcacoesPropostas: null, motivoAbona: true, diaSemMarcacoes: true })).toBe(true)
+    expect(pedeTratamento({ marcacoesPropostas: null, motivoAbona: true, diaSemMarcacoes: false })).toBe(false)
+    expect(pedeTratamento({ marcacoesPropostas: [], motivoAbona: false, diaSemMarcacoes: true })).toBe(false)
+  })
+  test("diaMaisTarde", () => {
+    expect(diaMaisTarde("2026-12-01", "2026-11-30")).toBe("2026-12-01")
+    expect(diaMaisTarde("2026-11-30", "2026-12-10")).toBe("2026-12-10")
+  })
+})
+
+test.describe("dia aprovado com ocorrência nova (Onda 3, 04/12/2026)", () => {
+  const inc = { chave: "incompleta" as const, texto: "número ímpar" }
+  const menor = (min: number) => ({ chave: "jornada_menor" as const, texto: `${min} min a menos` })
+  test("compara pela chave, não pelo texto", () => {
+    expect(ocorrenciaNova([inc, menor(30)], [menor(45)])).toBe(false)
+    expect(ocorrenciaNova([inc], [inc, menor(30)])).toBe(true)
+    expect(ocorrenciaNova([inc], [])).toBe(false)
+  })
+  test("união sem repetir a chave", () => {
+    expect(uniaoOcorrencias([inc], [inc, menor(30)]).map((i) => i.chave)).toEqual(["incompleta", "jornada_menor"])
+  })
 })

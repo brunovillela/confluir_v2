@@ -72,6 +72,8 @@ export const EVENTOS_TELEGRAM = [
   { chave: "treinamento", rotulo: "Matrícula em treinamento", grupo: "notificacao", acesso: { quadro: "funcionario" } },
   { chave: "dados_bancarios", rotulo: "Alteração dos seus dados bancários confirmada ou recusada pelo Financeiro", grupo: "notificacao", acesso: { quadro: "funcionario_ou_diretor" } },
   { chave: "pessoal_cancelamento", rotulo: "Férias ou falta cancelada depois de autorizada (quem cuida do Pessoal)", grupo: "notificacao", acesso: { permissoes: ["pessoal_gestao", "pessoal_faltas_justificadas"], coordenador: true } },
+  // Só o nome e o dia: o motivo pode ser de saúde (Onda 3 do ponto, 04/12/2026).
+  { chave: "ponto_justificativa_equipe", rotulo: "Justificativa do ponto da sua equipe esperando decisão (coordenador)", grupo: "notificacao", acesso: { permissoes: ["pessoal_gestao"], coordenador: true } },
   { chave: "pessoal_aviso_ferias", rotulo: "Aviso de férias assinado pelo funcionário (quem cuida do Pessoal)", grupo: "notificacao", acesso: { permissoes: ["pessoal_gestao"], coordenador: true } },
   // Sem o assunto (o sigilo da deliberação não vale fora do painel): só o prazo e o link.
   { chave: "deliberacao_responsavel", rotulo: "Deliberação de ata atribuída a você", grupo: "notificacao", acesso: { permissoes: ["deliberacoes_livre", "deliberacoes_reservado", "deliberacoes_restrito"] } },

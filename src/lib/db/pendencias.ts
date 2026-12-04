@@ -385,6 +385,15 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       tabela: "pessoal_ponto_justificativas",
       // A própria justificativa ninguém decide: não conta.
       montar: (q) => (amb.usuarioId ? head(q).eq("situacao", "enviada").neq("funcionario_id", amb.usuarioId) : head(q).eq("situacao", "enviada")),
+      // O mesmo corte da lista (Onda 3, 04/12/2026): remessa aberta, registro liberado, funcionário ativo.
+      contarCom: async () => {
+        try {
+          const { contarJustificativasADecidir } = await import("@/lib/db/ponto-justificativas")
+          return await contarJustificativasADecidir(undefined, amb.usuarioId ?? undefined)
+        } catch {
+          return null
+        }
+      },
     })
     // Contestações do espelho sem resposta (Onda 4, 29/11/2026).
     fontes.push({
@@ -1027,6 +1036,14 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
         href: "/painel/pessoal/ponto/justificativas",
         tabela: "pessoal_ponto_justificativas",
         montar: (q) => head(q).eq("situacao", "enviada").in("funcionario_id", equipe),
+        contarCom: async () => {
+          try {
+            const { contarJustificativasADecidir } = await import("@/lib/db/ponto-justificativas")
+            return await contarJustificativasADecidir(equipe)
+          } catch {
+            return null
+          }
+        },
       })
     }
   }

@@ -6,6 +6,11 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 04/12/2026 — Congressos: pesquisa de avaliação, memória das edições e papel como reserva
 
+### Meu perfil
+
+- Ponto: lembrete 2 dias úteis antes de vencer o prazo de justificar; aviso quando o Pessoal atualiza o espelho depois da sua ciência; e o prazo recomeça depois de uma recusa e não corre durante licença longa.
+- Ponto: os avisos do ponto pelo Telegram não trazem mais o texto da justificativa nem da observação — o detalhe fica no Meu perfil.
+
 ### Representação Sindical
 
 - Congressos → Pesquisa de avaliação (nova): quem foi credenciado avalia o congresso pelo link pessoal, uma vez e sem identificação — fica guardado só quem já respondeu, separado do que respondeu. A comissão começa pelas perguntas padrão (notas de 1 a 5, escolha, sim/não e comentário) ou copia as da edição anterior, e o resultado aparece no Encerramento quando a pesquisa fecha (com pelo menos 3 respostas, para ninguém ser identificado), com a nota de cada pergunta comparada à da edição anterior. A configuração diz se a pesquisa abre no encerramento ou desde o credenciamento, e quantos dias fica aberta.
@@ -24,6 +29,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Ponto → AFD e Importar relatório: Desfazer a última aplicação volta os registros ao que eram (marcações, horas e saldos) e refaz o saldo dos meses seguintes; o AFD ainda não aplicado pode ser excluído, e o mesmo PDF reabre a importação que já existe.
 - Ponto → AFD: o arquivo dos relógios novos (layout 671) passa a ter o período; quem está isento no mês não entra; e uma saída esquecida não vira mais horas a mais puxando a entrada do dia seguinte.
 - Ponto: um ajuste nas marcações feito enquanto o AFD é aplicado (ou a IA lê o espelho) não se perde, e o ajuste à mão passa a pedir o motivo.
+- Ponto → Justificativas: o número na caixa de entrada e no painel bate com a lista (conta só as dos espelhos liberados, nas remessas abertas); duas pessoas não decidem mais a mesma justificativa ao mesmo tempo; e a aprovação em lote recusa a que pede corrigir ou abonar o dia.
+- Ponto → Justificativas: o coordenador não lê mais a explicação das justificativas de saúde (só o motivo); o texto fica com o Pessoal. E o coordenador recebe um aviso quando alguém da equipe envia justificativa.
+- Ponto: um dia já aprovado que ganha uma ocorrência nova volta a pedir justificativa; cancelar uma hora extra autorizada depois do trabalho dá prazo novo a contar do cancelamento; e liberar de novo o espelho reinicia o prazo.
+- Ponto → Ciência: contestação aceita e corrigida fora do espelho (horas pagas, ausência) ganha o botão "Corrigido: pedir nova ciência".
 
 ### Viagens
 

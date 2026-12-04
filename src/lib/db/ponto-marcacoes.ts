@@ -91,7 +91,7 @@ Não invente horários: dia sem batida tem "marcacoes": [].`
 /** Lê o espelho de um registro e guarda as marcações. */
 export async function lerEspelhoDoRegistro(registroId: string): Promise<{ erro?: string; pulado?: string }> {
   const admin = await createAdminClient()
-  const { data: reg } = await admin.from("pessoal_registro_ponto").select("id, arquivo, marcacoes").eq("id", registroId).maybeSingle()
+  const { data: reg } = await admin.from("pessoal_registro_ponto").select("id, arquivo, marcacoes, liberado, liberado_em").eq("id", registroId).maybeSingle()
   const caminho = texto(reg?.arquivo)
   if (!reg || !caminho) return { pulado: "Registro sem espelho." }
   const gravar = (campos: Record<string, unknown>) =>
@@ -134,7 +134,14 @@ export async function lerEspelhoDoRegistro(registroId: string): Promise<{ erro?:
     marcacoes_erro: null,
     marcacoes_lidas_em: new Date().toISOString(),
   })
-  return g.erro ? { erro: g.erro } : {}
+  if (g.erro) return { erro: g.erro }
+  // Liberado junto com o PDF (Onda 3, 04/12/2026): o aviso da liberação rodou
+  // antes desta leitura e achou 0 dias. Na primeira leitura, avisa agora.
+  if (!reg.marcacoes && reg.liberado === true && reg.liberado_em) {
+    const { avisarDiasParaJustificar } = await import("@/lib/db/ponto-justificativas")
+    await avisarDiasParaJustificar(registroId).catch(() => undefined)
+  }
+  return {}
 }
 
 function normalizar(m: MarcacoesEspelho): MarcacoesEspelho {

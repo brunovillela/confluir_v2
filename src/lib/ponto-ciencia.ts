@@ -39,6 +39,8 @@ export type RespostaCiencia = {
   decisao: "aceita" | "mantida" | "substituida" | null
   respostaGestao: string | null
   decididoEm: string | null
+  /** Contestação aceita, corrigida fora do espelho: o Pessoal pediu a nova ciência (Onda 3, 04/12/2026). */
+  reabertaEm?: string | null
 }
 
 export type SituacaoCiencia =
@@ -68,7 +70,9 @@ export function situacaoCiencia(ultima: RespostaCiencia | null, hashAtual: strin
   if (!ultima) return "pendente"
   if (ultima.hash !== hashAtual) return "espelho_mudou"
   if (ultima.resposta === "concordo") return "concordou"
-  if (ultima.decisao === "aceita") return "aceita"
+  // Aceita e corrigida fora do espelho (horas pagas, ausência): o Pessoal pede a
+  // nova ciência à mão — antes ficava "aguardando correção" para sempre.
+  if (ultima.decisao === "aceita") return ultima.reabertaEm ? "espelho_mudou" : "aceita"
   if (ultima.decisao === "mantida") return "mantida"
   return "contestada"
 }

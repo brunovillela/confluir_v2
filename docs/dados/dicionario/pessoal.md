@@ -1554,6 +1554,8 @@ Ciência do funcionário no espelho de ponto liberado: concordo ou contesto, com
 | `resposta_gestao` | text | sim |  |  | trabalhista | O que o Pessoal respondeu ao funcionário. |
 | `decidido_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem respondeu pelo Pessoal. |
 | `decidido_em` | timestamp with time zone | sim |  |  |  | Quando o Pessoal respondeu. |
+| `reaberta_em` | timestamp with time zone | sim |  |  | nenhum | Quando o Pessoal, depois de aceitar a contestação e corrigir fora do espelho, pediu a nova ciência do funcionário. |
+| `reaberta_por` | uuid | sim |  | → usuarios (set null) | nenhum | Quem do Pessoal pediu a nova ciência. |
 
 Checks: `pessoal_ponto_ciencias_decisao_check` `CHECK (((decisao IS NULL) OR (decisao = ANY (ARRAY['aceita'::text, 'mantida'::text, 'substituida'::text]))))`; `pessoal_ponto_ciencias_motivo_check` `CHECK (((resposta = 'concordo'::text) OR (length(TRIM(BOTH FROM COALESCE(motivo, ''::text))) > 0)))`; `pessoal_ponto_ciencias_resposta_check` `CHECK ((resposta = ANY (ARRAY['concordo'::text, 'contesto'::text])))`
 
@@ -1774,6 +1776,7 @@ Justificativa do funcionário para um dia do ponto com ocorrência (hora extra s
 | `updated_at` | timestamp with time zone | sim |  |  |  |  |
 | `marcacoes_propostas` | jsonb | sim |  |  | trabalhista | Horários do dia propostos pelo funcionário (HH:MM, entrada e saída em pares). |
 | `tratamento` | jsonb | sim |  |  | trabalhista | O que a aprovação fez no dia: {tipo: correcao\|abono, marcacoes, ocorrencia, recalculado}. |
+| `reaberta_em` | timestamp with time zone | sim |  |  | nenhum | Quando o dia já aprovado ganhou uma ocorrência nova e voltou a pedir justificativa (o prazo conta daqui); null ao reenviar. |
 
 Únicas: `UNIQUE (funcionario_id, data)`
 

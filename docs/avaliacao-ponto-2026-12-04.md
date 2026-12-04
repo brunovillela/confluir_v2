@@ -188,4 +188,16 @@ Ponto positivo: acesso cruzado entre funcionários (trocar id) está bloqueado n
 - **17** — isento no mês inteiro aparece como "isento" e não entra ao aplicar o AFD.
 - **21** — o motivo é obrigatório para salvar ou retirar um dia ("Está certo como está" continua sem).
 **Onda 3 — quando liberar Jul–Nov (fluxo do funcionário):** 25–31, 33 (lembrete por e-mail + aviso ao coordenador), 32.
+
+**Situação da Onda 3 (04/12):** feita; migração 20261204141213 aplicada. Conferida no demo: 24 (liberação automática), 25, 26 (reabertura, aviso e reenvio), 28, 29 (recusa), 30, 31 (pedir nova ciência e aviso do espelho mudado), 33 (lembrete e aviso ao coordenador), e a rotina diária sem repetir aviso. Só pelo código: 27 (concorrência), a visão do coordenador em 32, o prazo da licença longa e o aviso na primeira leitura do PDF. Produção hoje não tem justificativa, ciência nem registro liberado com data, então nada muda até a liberação de Jul–Nov.
+- **24** — a liberação automática (rotina diária, dentro do tenant) e a primeira leitura do PDF de um registro já liberado avisam os dias a justificar. Liberar de novo regrava a data da liberação: o prazo recomeça.
+- **25** — os contadores da caixa de entrada contam só as enviadas de registros liberados, nas remessas abertas, e de quem está ativo (o mesmo recorte da lista).
+- **26** — a aprovação guarda as ocorrências que cobriu; ocorrência nova no dia reabre como pendente. A rotina diária grava `reaberta_em` (o prazo conta dali) e avisa.
+- **27** — a decisão reserva a linha com update condicional (`situacao = enviada`); a segunda pessoa recebe "acabou de ser decidida por outra pessoa". Se a correção das marcações falha, a reserva é desfeita.
+- **28** — o servidor recusa no lote a que pede corrigir ou abonar o dia (mesma regra da tela, em `pedeTratamento`).
+- **29** — recusa dá prazo novo contado da decisão; feriados e afastamentos são lidos até +400 dias para quem tem prazo longo.
+- **30** — HE autorizada cancelada depois do trabalho: o prazo dos dias cobertos conta do cancelamento; a tela e o aviso dizem isso.
+- **31** — espelho mudado depois da ciência avisa o funcionário (rotina diária, uma vez por resposta); contestação aceita corrigida fora do espelho ganha "Corrigido: pedir nova ciência".
+- **32** — o servidor tira o texto, a observação e o histórico das justificativas de saúde para quem não é da gestão (na dúvida, trata como saúde). Telegram do ponto sem texto livre.
+- **33** — lembrete 2 dias úteis antes do prazo (uma vez por remessa e prazo) e aviso ao coordenador no envio (evento novo, só nome e dia). E-mail, Telegram e celular seguem o opt-in de cada pessoa; o sino sempre.
 **Onda 4 — relatórios e acabamento:** 35, 37, 38, 40–42, 11, 18–20, 22, 23, 7, manual e testes da cascata.

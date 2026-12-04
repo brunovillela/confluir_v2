@@ -194,7 +194,9 @@ export async function criarAutorizacoes(
     } catch (e) {
       console.error("Falha ao avisar a autorização de hora extra:", e)
     }
-    await enviarPushTelegram(f, mensagem, "ponto_autorizacao_he", undefined, undefined, "/painel/perfil/ponto#horas-extras-autorizadas").catch(() => undefined)
+    // Sem o motivo (texto livre) no Telegram (Onda 3, 04/12/2026).
+    const curta = `Hora extra autorizada para você: ${periodo}, até ${limite} por dia${dados.dsrFeriado ? " (vale também em domingo, folga e feriado)" : ""}. Veja o motivo em Meu perfil → Ponto.`
+    await enviarPushTelegram(f, curta, "ponto_autorizacao_he", undefined, undefined, "/painel/perfil/ponto#horas-extras-autorizadas").catch(() => undefined)
   }
   return { criadas: dados.funcionarios.length, loteId }
 }
@@ -239,7 +241,11 @@ export async function cancelarAutorizacao(
     .in("id", ids)
     .is("cancelada_em", null)
   if (error) return { erro: `Não foi possível cancelar: ${mensagemErro(error)}` }
-  const mensagem = `A autorização de hora extra de ${periodoAutorizacao(alvo)} foi cancelada. Motivo: ${motivo.trim().slice(0, 120)}.`
+  // Cancelada depois de começar (Onda 3, 04/12/2026): os dias já trabalhados
+  // passam a pedir justificativa, com prazo contado de agora — e a pessoa sabe.
+  const jaComecou = alvo.inicio <= hojeSP()
+  const efeito = jaComecou ? " Os dias já trabalhados com hora extra nesse período passam a pedir justificativa em Meu perfil → Ponto, com prazo contado de hoje." : ""
+  const mensagem = `A autorização de hora extra de ${periodoAutorizacao(alvo)} foi cancelada. Motivo: ${motivo.trim().slice(0, 120)}.${efeito}`
   for (const l of linhas ?? []) {
     const f = String(l.funcionario_id)
     try {
@@ -247,7 +253,8 @@ export async function cancelarAutorizacao(
     } catch {
       /* best-effort */
     }
-    await enviarPushTelegram(f, mensagem, "ponto_autorizacao_he").catch(() => undefined)
+    // Sem o motivo (texto livre) no Telegram, com o link (Onda 3, 04/12/2026).
+    await enviarPushTelegram(f, `A autorização de hora extra de ${periodoAutorizacao(alvo)} foi cancelada.${efeito} Veja o motivo em Meu perfil → Ponto.`, "ponto_autorizacao_he", undefined, undefined, "/painel/perfil/ponto#horas-extras-autorizadas").catch(() => undefined)
   }
   return { canceladas: ids.length }
 }
