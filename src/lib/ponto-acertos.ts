@@ -131,3 +131,18 @@ export function acertosRecorrentesPendentes(meses: number[], lancados: Set<strin
 }
 
 export const rotuloMesAcerto = (c: string) => `${c.slice(5, 7)}/${c.slice(0, 4)}`
+
+/**
+ * A remessa seguinte da pessoa depois do mês do acerto (a primeira com
+ * competência depois dele), se estiver finalizada. Lançar ou desfazer o
+ * acerto refaz o saldo dela em diante: finalizada, a cadeia pararia ali e o
+ * banco ficaria pela metade — a tela pede para reabrir (04/12/2026).
+ */
+export function seguinteFinalizada(
+  registros: { competencia: string; remessaId: string }[],
+  competencia: string,
+  finalizadas: Set<string>
+): string | null {
+  const proxima = registros.filter((r) => r.competencia > competencia).sort((a, b) => a.competencia.localeCompare(b.competencia))[0]
+  return proxima && finalizadas.has(proxima.remessaId) ? proxima.remessaId : null
+}

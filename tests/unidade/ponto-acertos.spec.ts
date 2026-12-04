@@ -2,6 +2,7 @@ import { expect, test } from "playwright/test"
 
 import {
   acertosRecorrentesPendentes,
+  seguinteFinalizada,
   destinoDoZerado,
   saldoNoFechamento,
   zeradoEntre,
@@ -65,5 +66,18 @@ test.describe("ponto: marcos de acerto", () => {
     expect(acertosRecorrentesPendentes([6, 12], new Set(), "2026-08-01")).toEqual([])
     // Dezembro cobra também em janeiro do ano seguinte.
     expect(acertosRecorrentesPendentes([12], new Set(), "2027-01-05")).toEqual(["2026-12"])
+  })
+})
+
+test.describe("acerto: remessa seguinte finalizada trava lançar e desfazer (04/12/2026)", () => {
+  const regs = [
+    { competencia: "2026-10", remessaId: "out" },
+    { competencia: "2026-12", remessaId: "dez" },
+    { competencia: "2026-11", remessaId: "nov" },
+  ]
+  test("olha só a primeira remessa depois do mês do acerto", () => {
+    expect(seguinteFinalizada(regs, "2026-10", new Set(["nov"]))).toBe("nov")
+    expect(seguinteFinalizada(regs, "2026-10", new Set(["dez"]))).toBeNull()
+    expect(seguinteFinalizada(regs, "2026-12", new Set(["dez", "nov"]))).toBeNull()
   })
 })

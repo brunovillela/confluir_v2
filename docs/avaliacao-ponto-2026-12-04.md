@@ -172,8 +172,8 @@ Ponto positivo: acesso cruzado entre funcionários (trocar id) está bloqueado n
   - **39** — o PDF por funcionário é registrado nas exportações.
 - Em aberto:
   - **2** — refazer novembro; depende dos números do Secullum.
-  - **24** — a liberação automática não manda o aviso dos dias a justificar.
-  - A trava de "mês seguinte finalizado" ao desfazer um acerto.
+  - **24** — feito na Onda 3.
+  - A trava de "mês seguinte finalizado" ao desfazer um acerto — feita (04/12, `seguinteFinalizada` em lib/ponto-acertos, a mesma regra do lançamento; testada no demo).
   - O recálculo só oferece Aplicar quando as horas mudam. Um registro antigo sem anterior e com as horas certas não é completado por ali. Em produção, nenhum registro de 2026 está assim; os casos (1 a 24 por mês) são de set/2023 a jul/2025, do histórico migrado do Bubble, com o remanescente já gravado; só mudariam se alguém recalculasse aqueles meses.
 
 **Onda 2 — antes do AFD de janeiro:** 5, 6, 14, 15, 16, 17, 13 (trava otimista), 21.

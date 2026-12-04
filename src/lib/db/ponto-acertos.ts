@@ -8,6 +8,7 @@ import { funcionariosDaArea } from "@/lib/db/pessoal-area"
 import {
   lerNegativasAcerto,
   saldoNoFechamento,
+  seguinteFinalizada,
   zeraFaixa1,
   zeraFaixa2,
   type AlcanceAcerto,
@@ -186,13 +187,13 @@ export async function previaAcerto(competencia: string): Promise<LinhaPrevia[]> 
       acertos,
       competencia
     )
-    const proxima = regs.filter((r) => r.competencia > competencia).sort((a, b) => a.competencia.localeCompare(b.competencia))[0]
+    const fechada = seguinteFinalizada(regs, competencia, finalizada)
     const bloqueio = acertos.some((a) => a.competencia === competencia)
       ? "Já tem acerto neste mês."
       : !s.registro
         ? "Sem registro de ponto até este mês."
-        : proxima && finalizada.has(proxima.remessaId)
-          ? `A remessa seguinte (${nomeRemessa.get(proxima.remessaId) ?? "—"}) está finalizada: reabra-a para lançar o acerto.`
+        : fechada
+          ? `A remessa seguinte (${nomeRemessa.get(fechada) ?? "—"}) está finalizada: reabra-a para lançar o acerto.`
           : null
     saida.push({
       funcionarioId: f,
@@ -275,6 +276,38 @@ export async function apagarAcerto(id: string): Promise<{ erro?: string; avisos?
   const det = await obterAcerto(id)
   if (!det) return { erro: "Acerto não encontrado." }
   const { admin, emp } = await ctx()
+  // A mesma trava do lançamento (04/12/2026): com a remessa seguinte de alguém
+  // finalizada, o desfazer apagava o acerto e a cadeia parava nela — o banco
+  // ficava zerado no espelho fechado e refeito nos outros.
+  let base: Awaited<ReturnType<typeof carregarBasePonto>>
+  let rems: Linha[]
+  try {
+    const [b, r] = await Promise.all([
+      carregarBasePonto({ jornada: false }),
+      admin.from("pessoal_registro_ponto_remessas").select("id, finalizada").eq("emp_proprietaria_id", emp),
+    ])
+    if (r.error) throw r.error
+    base = b
+    rems = (r.data ?? []) as Linha[]
+  } catch (e) {
+    console.error("[ponto] desfazer acerto: leitura", e)
+    return { erro: "Não foi possível conferir as remessas seguintes. Nada foi desfeito: tente de novo." }
+  }
+  const finalizadas = new Set(rems.filter((r) => r.finalizada === true).map((r) => String(r.id)))
+  const nomeRemessa = new Map(base.remessas.map((r) => [r.id, r.nome]))
+  const travados = det.itens
+    .map((i) => {
+      const fechada = seguinteFinalizada(
+        base.registros.filter((r) => r.funcionarioId === i.funcionarioId),
+        det.acerto.competencia,
+        finalizadas
+      )
+      return fechada ? `${i.nome} (${nomeRemessa.get(fechada) ?? "—"})` : null
+    })
+    .filter((x): x is string => Boolean(x))
+  if (travados.length) {
+    return { erro: `Não dá para desfazer: a remessa seguinte está finalizada para ${travados.join("; ")}. Reabra-a e desfaça de novo.` }
+  }
   const { error } = await admin.from("pessoal_ponto_acertos").delete().eq("emp_proprietaria_id", emp).eq("id", id)
   if (error) return { erro: mensagemErro(error) }
   const avisos = await refazerCadeias(det.itens.map((i) => ({ id: i.funcionarioId, nome: i.nome })), det.acerto.competencia, "desfeito")

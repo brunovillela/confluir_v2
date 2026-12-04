@@ -45,6 +45,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Ponto → Importar relatório: a conta passa a considerar as ausências cadastradas da pessoa (atestado, falta justificada, férias, emendas), como o recálculo pelas marcações — o mesmo mês dá o mesmo número pelos dois caminhos. Trocar o funcionário de uma linha refaz a conta.
 - Ponto: o dia que o espelho do Secullum marca só como "Fer" conta como feriado (faixa 2) quando cai num feriado da pessoa; antes, a hora trabalhada nele ia para a faixa 1.
 - Ponto → AFD: ligar um PIS a outra pessoa não muda mais as batidas dos meses com remessa finalizada, e as batidas do relógio não podem ser editadas nem apagadas soltas.
+- Ponto → Acertos do banco: desfazer um acerto agora tem a mesma trava do lançamento — com a remessa seguinte de alguém finalizada, o sistema não desfaz e diz quem; antes, o acerto sumia e o saldo ficava refeito pela metade.
 
 ### Viagens
 
