@@ -312,7 +312,7 @@ export const AJUSTES: Ajuste[] = [
   },
   {
     chave: "elegibilidade.taxa_valor", secao: "elegibilidade", rotulo: "Valor da taxa", tipo: "numero", padrao: 0, min: 0, unidade: "R$",
-    ajuda: "Por pessoa: cobrado de cada delegado da entidade. Rateio: o total, dividido entre as entidades pelo número de delegados.",
+    ajuda: "Conta quem a entidade manda para credenciar: delegados, natos e suplentes confirmados. Por pessoa: cobrado de cada um deles. Rateio: o total, dividido entre as entidades pelo número deles.",
     visivelSe: [{ chave: "elegibilidade.taxa", diferente: "nenhuma" }],
   },
   {

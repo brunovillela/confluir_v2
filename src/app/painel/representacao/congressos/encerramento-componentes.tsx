@@ -101,7 +101,7 @@ export function EnviarEtapaSeguinte({ congressoId, destino }: { congressoId: str
     <BotaoAcao
       rotulo={`Levar ao ${destino}`}
       variante="outline"
-      pergunta={`Levar os eleitos (como participantes) e as resoluções marcadas "Levar à etapa seguinte" (como propostas) ao ${destino}?`}
+      pergunta={`Levar os eleitos (como participantes) e as resoluções marcadas "Levar à etapa seguinte" (como propostas) ao ${destino}? O que já foi levado antes não é levado de novo.`}
       acao={() => enviarEtapaSeguinteAction(congressoId)}
     />
   )

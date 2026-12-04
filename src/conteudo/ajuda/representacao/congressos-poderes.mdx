@@ -41,17 +41,20 @@ As regras ficam na aba **Configuração**. Elas valem na hora.
 
 ## Verificação de poderes
 
-Abra o congresso, vá à aba **Dia do evento** e clique em **Verificação de
-poderes**. No topo, a tela resume a regra: quem julga, se cabe recurso à
-plenária, o prazo e, se for o caso, que o voto fica suspenso enquanto a
-impugnação não é julgada. Ao lado ficam os botões **Parecer (PDF)** e **Dia do
-evento**.
+Abra o congresso, vá à aba **Dia do evento** (ou à aba **Relatoria**) e
+clique em **Verificação de poderes**. No topo, a tela resume a regra: quem
+julga (a comissão ou a mesa), se cabe recurso à plenária, o prazo e, se for o
+caso, que o voto fica suspenso enquanto a impugnação não é julgada. A tela
+lembra também que, no sistema, a decisão é registrada por quem tem a gestão
+do congresso, mesmo quando quem julga é a mesa. Ao lado ficam os botões
+**Parecer (PDF)** e **Dia do evento**.
 
 Os três quadros:
 
 - **Credenciados**: quantos estão credenciados, quantos têm direito a voto
-  agora, quantos estão confirmados sem credencial e quantas trocas de titular
-  por suplente houve.
+  agora (quem está com o voto suspenso por impugnação não entra), quantos
+  estão confirmados sem credencial e quantas trocas de titular por suplente
+  houve.
 - **Casos**: quantos estão pendentes, do total, e quantos foram deferidos e
   indeferidos.
 - **Parecer**: se o parecer já foi lido na plenária, com data, hora e quem
@@ -93,8 +96,9 @@ alguém a distância) e quantos **Votam**.
   </Passo>
 </PassoAPasso>
 
-O caso recebe o próximo número e entra na lista **Pendentes**. O registro fica
-também no histórico da pessoa.
+O caso recebe o próximo número e entra na lista **Pendentes**: "Caso N
+registrado. Vai para o julgamento da comissão." (ou "da mesa", com a regra
+**Quem julga** em **Mesa**). O registro fica também no histórico da pessoa.
 
 O sistema recusa o caso quando:
 
@@ -137,7 +141,9 @@ pessoa.
 
 - **Desfazer a decisão** (só para a gestão) serve para corrigir engano. Pede
   confirmação. O caso volta a **Aguardando julgamento** e o que a decisão
-  mudou na situação ou no papel da pessoa volta ao que era. Depois que a
+  mudou na situação ou no papel da pessoa volta ao que era. Se a decisão
+  liberou a pessoa (**Credenciar** ou **Confirmar a inscrição**) e a mesa já
+  a credenciou, a credencial cai e o crachá deixa de valer. Depois que a
   plenária deliberou sobre o caso, o botão some.
 - **Retirar** serve quando quem apresentou desiste. Pede confirmação e só vale
   para caso ainda não julgado. O caso fica como **Retirado**.
@@ -145,7 +151,9 @@ pessoa.
 <Aviso tipo="atencao" titulo="A credencial retirada não volta sozinha">
   Desfazer uma decisão que tirou a credencial devolve a inscrição, mas não a
   credencial: o crachá antigo continua sem valer. A pessoa precisa passar de
-  novo pela mesa, que emite outro crachá.
+  novo pela mesa, que emite outro crachá. A tela avisa, e a pessoa fica
+  liberada para ser credenciada de novo mesmo fora do prazo, ainda que o caso
+  volte a ser julgado e acabe indeferido.
 </Aviso>
 
 ### Recurso à plenária
@@ -173,7 +181,10 @@ O que a reforma faz:
 
 - **Reformar um deferimento** desfaz o efeito. Se a comissão tinha tirado a
   credencial, a inscrição volta e a tela avisa para credenciar a pessoa de novo
-  na mesa: o crachá antigo não vale mais, e o prazo não a barra.
+  na mesa: o crachá antigo não vale mais, e o prazo não a barra. Se a comissão
+  tinha deferido **Credenciar** ou **Confirmar a inscrição** e a mesa já
+  credenciou a pessoa, a liberação cai e a credencial é retirada: o crachá
+  deixa de valer.
 - **Reformar um indeferimento** aplica o que se pedia, com o mesmo efeito de
   um deferimento.
 
@@ -208,7 +219,7 @@ O botão **Parecer (PDF)** abre o documento em outra aba, a qualquer momento. El
 traz:
 
 - **Credenciais**: quantos estão credenciados, quantos com direito a voto
-  naquele momento, quantos confirmados ainda sem credencial e as trocas por
+  naquele momento (sem quem está com o voto suspenso), quantos confirmados ainda sem credencial e as trocas por
   suplente;
 - **Por papel** e **Por base**: presenciais, a distância e quantos votam;
 - **Casos julgados**, com a decisão e a fundamentação, e **Aguardando
@@ -233,12 +244,18 @@ confirme. O quadro passa a dizer "Lido na plenária em…", com quem registrou.
 ## Na mesa de credenciamento
 
 A comissão e a mesa trabalham juntas. Quando a mesa busca uma pessoa que tem
-caso, o cartão dela mostra um aviso em amarelo:
+caso, o cartão dela mostra os avisos em amarelo, um para cada situação:
 
 - "Impugnação em análise na comissão (caso N)." (ou "Recurso em análise…",
-  "Pedido de exceção em análise…"), enquanto o caso está aberto;
-- "Liberada pela comissão de verificação de poderes (caso N).", quando a
-  comissão deferiu **Credenciar** ou **Confirmar a inscrição**.
+  "Pedido de exceção em análise…"), um para cada caso aberto;
+- "Liberada pela comissão de verificação de poderes (caso N): credencia
+  mesmo fora do prazo.", sempre que a pessoa está de fato liberada: pedido
+  de **Credenciar** ou **Confirmar a inscrição** deferido, indeferimento
+  reformado pela plenária ou descredenciamento reformado pela plenária (veja
+  a lista logo abaixo);
+- "A decisão que tirou a credencial foi desfeita (caso N): credencie de
+  novo, mesmo fora do prazo.", quando a gestão desfez uma decisão que tinha
+  tirado a credencial.
 
 ### Credenciar fora do prazo quem a comissão mandou entrar
 
@@ -248,7 +265,8 @@ entra se a comissão ou a plenária decidiu que ela entra:
 - um pedido de **Credenciar** ou **Confirmar a inscrição** deferido (e não
   reformado pela plenária);
 - um pedido desses indeferido pela comissão e reformado pela plenária;
-- uma credencial retirada pela comissão e devolvida pela plenária.
+- uma credencial retirada pela comissão e devolvida pela plenária;
+- uma decisão que tirou a credencial e foi desfeita pela gestão (por engano).
 
 Nesses casos, a mesa credencia normalmente. Se o campo **Justificativa (fora do
 prazo)** ficar vazio, o sistema escreve "Liberada pela comissão de verificação
@@ -261,14 +279,18 @@ Com a regra **Enquanto a impugnação não é julgada** em **O voto fica
 suspenso**, quem tem impugnação aberta não vota: nem na votação da plenária,
 nem na urna da eleição. A mensagem é "Credencial impugnada (caso N): o voto
 fica suspenso até a comissão julgar." Assim que a comissão julga (ou o caso é
-retirado), o voto volta. A pessoa continua credenciada enquanto isso.
+retirado), o voto volta. A pessoa continua credenciada enquanto isso, mas
+sai das contas de quem vota: do quórum na aba **Dia do evento** (a base, os
+presentes votantes e a coluna por base), dos números da verificação de
+poderes e do parecer.
 
 ## Pelo link pessoal
 
 Com a regra **Impugnar e recorrer pelo link pessoal** ligada e o prazo aberto,
 o link pessoal do participante ganha o cartão **Verificação de poderes**:
 
-- **Recorrer à comissão**: aparece para quem ficou de fora (inscrição recusada,
+- **Recorrer à comissão** (ou **Recorrer à mesa**, com a regra **Quem julga**
+  em **Mesa**): aparece para quem ficou de fora (inscrição recusada,
   lista de espera, inscrição não confirmada, ou confirmada e sem credencial) e
   para quem teve a credencial impugnada e a impugnação deferida. Não aparece
   se já houver um caso aberto sobre a pessoa.
@@ -277,8 +299,8 @@ o link pessoal do participante ganha o cartão **Verificação de poderes**:
   inscritos e confirmados.
 
 Em ambos, ela escreve o motivo (10 caracteres ou mais) e clica em **Enviar à
-comissão**. A resposta é "Caso N registrado. A comissão vai julgar; a decisão
-aparece aqui." O pedido é escolhido pelo sistema, como no painel. No painel, o
+comissão** (ou **Enviar à mesa**). A resposta é "Caso N registrado. Vai para o
+julgamento da comissão; a decisão aparece aqui." (ou "da mesa"). O pedido é escolhido pelo sistema, como no painel. No painel, o
 caso chega com o selo **Pelo link pessoal**.
 
 O mesmo cartão lista os casos sobre a pessoa e os que ela apresentou, com a
@@ -373,7 +395,9 @@ Na mesa instalada, cada pessoa tem o botão **Substituir**.
 ### Desfazer e excluir
 
 - **Desfazer a instalação** pede confirmação e devolve a composição a
-  **Proposta**. Só funciona se ninguém saiu da mesa depois da instalação.
+  **Proposta**. Só funciona se ninguém saiu da mesa depois da instalação;
+  senão, a tela responde "Houve substituições depois da instalação: a decisão
+  não se desfaz mais. Para trocar alguém, use Substituir na linha da pessoa."
 - **Excluir a composição** pede confirmação e só aparece para composição ainda
   não instalada.
 

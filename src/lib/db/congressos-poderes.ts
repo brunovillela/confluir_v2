@@ -12,10 +12,12 @@ import "server-only"
 import { valor } from "@/lib/congressos/config"
 import { emExercicio } from "@/lib/congressos/credenciamento"
 import {
+  avisosDosCasos,
   cabeRecursoPlenaria,
   cargosDaMesa,
   decidirMesa,
   efeitoDoDeferimento,
+  efeitoTirouCredencial,
   mesaDaSessao,
   casoQueLibera,
   pedidoPadrao,
@@ -157,39 +159,69 @@ export async function suspensosDoVoto(c: Congresso, tenantId: string): Promise<M
   )
 }
 
-/** Avisos para a mesa de credenciamento: casos abertos sobre as pessoas achadas. */
-export async function avisosDaComissao(c: Congresso, ids: string[]): Promise<Map<string, string>> {
-  const m = new Map<string, string>()
+type CasoDaPessoa = { numero: number; tipo: TipoCaso; pedido: PedidoCaso; situacao: SituacaoCaso; plenaria: PlenariaCaso | null }
+
+/**
+ * Os casos de cada pessoa e os casos cuja decisão tirou a credencial e foi
+ * desfeita (marcados no histórico do participante, que só recebe inserções).
+ * Fonte única do aviso da mesa e da liberação fora do prazo.
+ */
+async function casosDasPessoas(c: Congresso, ids: string[]): Promise<Map<string, { casos: CasoDaPessoa[]; desfeitas: number[] }>> {
+  const m = new Map<string, { casos: CasoDaPessoa[]; desfeitas: number[] }>()
   if (!ids.length) return m
   const tenantId = await tenantAtual()
   const admin = await createAdminClient()
-  const { data } = await admin
-    .from("congresso_poderes_casos")
-    .select("participante_id, tipo, numero, situacao, pedido, plenaria")
-    .eq("emp_proprietaria_id", tenantId)
-    .eq("congresso_id", c.id)
-    .in("participante_id", ids)
+  const [{ data }, { data: hist }] = await Promise.all([
+    admin
+      .from("congresso_poderes_casos")
+      .select("participante_id, tipo, numero, situacao, pedido, plenaria")
+      .eq("emp_proprietaria_id", tenantId)
+      .eq("congresso_id", c.id)
+      .in("participante_id", ids)
+      .order("numero"),
+    admin
+      .from("congresso_participante_historico")
+      .select("participante_id, detalhe")
+      .eq("emp_proprietaria_id", tenantId)
+      .eq("congresso_id", c.id)
+      .eq("acao", "poderes_decisao_desfeita")
+      .in("participante_id", ids),
+  ])
+  const de = (pid: string) => {
+    const x = m.get(pid) ?? { casos: [], desfeitas: [] }
+    m.set(pid, x)
+    return x
+  }
   for (const x of data ?? []) {
-    const pid = x.participante_id as string
-    if (x.situacao === "aberto") m.set(pid, `${ROTULO_TIPO_CASO[x.tipo as TipoCaso]} em análise na comissão (caso ${x.numero}).`)
-    else if (x.situacao === "deferido" && x.plenaria !== "reformada" && (x.pedido === "credenciar" || x.pedido === "confirmar"))
-      m.set(pid, `Liberada pela comissão de verificação de poderes (caso ${x.numero}).`)
+    de(x.participante_id as string).casos.push({
+      numero: x.numero as number,
+      tipo: x.tipo as TipoCaso,
+      pedido: x.pedido as PedidoCaso,
+      situacao: x.situacao as SituacaoCaso,
+      plenaria: (x.plenaria as PlenariaCaso | null) ?? null,
+    })
+  }
+  for (const h of hist ?? []) {
+    const d = (h.detalhe as { numero?: number; liberaCredenciar?: boolean } | null) ?? {}
+    if (d.liberaCredenciar && typeof d.numero === "number") de(h.participante_id as string).desfeitas.push(d.numero)
   }
   return m
 }
 
-/** A comissão deferiu credenciar (ou confirmar) esta pessoa: a mesa credencia mesmo fora do prazo. */
+/** Avisos para a mesa de credenciamento: casos em análise e o caso que libera, sobre as pessoas achadas. */
+export async function avisosDaComissao(c: Congresso, ids: string[]): Promise<Map<string, string[]>> {
+  const r = new Map<string, string[]>()
+  for (const [pid, x] of await casosDasPessoas(c, ids)) {
+    const avisos = avisosDosCasos(x.casos, x.desfeitas)
+    if (avisos.length) r.set(pid, avisos)
+  }
+  return r
+}
+
+/** A comissão (ou a plenária) decidiu que esta pessoa entra: a mesa credencia mesmo fora do prazo. */
 export async function liberadoPelaComissao(c: Congresso, participanteId: string): Promise<number | null> {
-  const tenantId = await tenantAtual()
-  const admin = await createAdminClient()
-  const { data } = await admin
-    .from("congresso_poderes_casos")
-    .select("numero, pedido, situacao, plenaria")
-    .eq("emp_proprietaria_id", tenantId)
-    .eq("congresso_id", c.id)
-    .eq("participante_id", participanteId)
-    .in("situacao", ["deferido", "indeferido"])
-  return casoQueLibera((data ?? []) as Parameters<typeof casoQueLibera>[0])
+  const x = (await casosDasPessoas(c, [participanteId])).get(participanteId)
+  return x ? casoQueLibera(x.casos, x.desfeitas) : null
 }
 
 // ── Abrir, julgar, recorrer ─────────────────────────────────────────────────
@@ -271,8 +303,12 @@ export async function abrirCaso(c: Congresso, tenantId: string, d: NovoCaso, reg
   return { erro: "Não foi possível numerar o caso agora. Tente de novo." }
 }
 
-/** Aplica uma mudança no participante (situação, papel, credencial). */
-async function aplicarMudanca(ctx: Contexto, participanteId: string, m: Mudanca, numero: number): Promise<{ erro?: string }> {
+/**
+ * Aplica uma mudança no participante (situação, papel, credencial). Tirar a
+ * credencial também invalida o crachá ativo (é a rotina de descredenciar dos
+ * casos: julgamento, desfazer e reforma pela plenária).
+ */
+async function aplicarMudanca(ctx: Contexto, participanteId: string, m: Mudanca, numero: number, quem = "Decisão da comissão de verificação de poderes"): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const upd: Record<string, unknown> = {}
   if (m.situacao !== undefined) upd.situacao = m.situacao
@@ -293,7 +329,7 @@ async function aplicarMudanca(ctx: Contexto, participanteId: string, m: Mudanca,
   if (m.credenciado === false) {
     await admin
       .from("congresso_crachas")
-      .update({ ativo: false, invalidado_em: agoraIso(), motivo: `Decisão da comissão de verificação de poderes (caso ${numero})` })
+      .update({ ativo: false, invalidado_em: agoraIso(), motivo: `${quem} (caso ${numero})` })
       .eq("emp_proprietaria_id", ctx.tenantId)
       .eq("participante_id", participanteId)
       .eq("ativo", true)
@@ -304,6 +340,12 @@ async function aplicarMudanca(ctx: Contexto, participanteId: string, m: Mudanca,
 async function obterCaso(ctx: Contexto, id: string): Promise<Caso | null> {
   const [linhas, d] = await Promise.all([lerCasos(ctx.c.id, ctx.tenantId, { id }), dadosDoDia(ctx.c.id)])
   return linhas[0] ? paraCaso(linhas[0], d) : null
+}
+
+/** A pessoa está credenciada agora? (para desfazer uma liberação já usada pela mesa) */
+async function credenciadoAgora(ctx: Contexto, participanteId: string): Promise<boolean> {
+  const d = await dadosDoDia(ctx.c.id)
+  return !!d.participantes.find((x) => x.id === participanteId)?.credenciadoEm
 }
 
 async function efeitoDoCaso(ctx: Contexto, caso: Caso): Promise<Efeito | null> {
@@ -336,16 +378,24 @@ export async function julgarCaso(ctx: Contexto, id: string, decisao: "deferido" 
   return { efeito: efeito?.descricao }
 }
 
-/** Desfaz a decisão (engano): volta o efeito e o caso fica aberto de novo. */
-export async function desfazerDecisao(ctx: Contexto, id: string): Promise<{ erro?: string }> {
+/**
+ * Desfaz a decisão (engano): volta o efeito e o caso fica aberto de novo.
+ * Se a decisão liberou a pessoa e a mesa já a credenciou, a credencial cai.
+ * Se a decisão tirou a credencial, ela não volta sozinha: o histórico marca o
+ * caso, e a pessoa fica liberada para credenciar de novo mesmo fora do prazo.
+ */
+export async function desfazerDecisao(ctx: Contexto, id: string): Promise<{ erro?: string; credencialRetirada?: boolean; liberaCredenciar?: boolean }> {
   const caso = await obterCaso(ctx, id)
   if (!caso) return { erro: "Caso não encontrado." }
   if (caso.situacao !== "deferido" && caso.situacao !== "indeferido") return { erro: "Este caso não tem decisão para desfazer." }
   if (caso.plenaria && caso.plenaria !== "pendente") return { erro: "A plenária já deliberou sobre este caso." }
-  if (caso.efeito) {
-    const r = await aplicarMudanca(ctx, caso.participanteId, reverterEfeito(caso.efeito), caso.numero)
+  const volta = caso.efeito ? reverterEfeito(caso.efeito, { credenciado: await credenciadoAgora(ctx, caso.participanteId) }) : null
+  if (volta) {
+    const r = await aplicarMudanca(ctx, caso.participanteId, volta, caso.numero, "Decisão da comissão desfeita")
     if (r.erro) return r
   }
+  const credencialRetirada = volta?.credenciado === false
+  const liberaCredenciar = !!caso.efeito && efeitoTirouCredencial(caso.efeito)
   const admin = await createAdminClient()
   const { error } = await admin
     .from("congresso_poderes_casos")
@@ -353,8 +403,9 @@ export async function desfazerDecisao(ctx: Contexto, id: string): Promise<{ erro
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("id", id)
   if (error) return { erro: mensagemErro(error) }
-  await registrarHistorico(ctx.c.id, caso.participanteId, "poderes_decisao_desfeita", { numero: caso.numero }, ctx.autor.usuarioId ?? null)
-  return {}
+  // liberaCredenciar: lido por casosDasPessoas (a mesa credencia de novo, mesmo fora do prazo).
+  await registrarHistorico(ctx.c.id, caso.participanteId, "poderes_decisao_desfeita", { numero: caso.numero, credencialRetirada, liberaCredenciar }, ctx.autor.usuarioId ?? null)
+  return { credencialRetirada, liberaCredenciar }
 }
 
 export async function retirarCaso(ctx: Contexto, id: string): Promise<{ erro?: string }> {
@@ -398,14 +449,19 @@ export async function decidirRecursoPlenaria(
   if (!resultado) return { erro: "Empate: o regimento decide (nova votação ou voto da mesa)." }
   let efeito: Efeito | null = caso.efeito
   let descricao: string | undefined
+  let credencialRetirada = false
   if (resultado === "reformada") {
     if (caso.situacao === "deferido" && caso.efeito) {
-      const r = await aplicarMudanca(ctx, caso.participanteId, reverterEfeito(caso.efeito), caso.numero)
+      const volta = reverterEfeito(caso.efeito, { credenciado: await credenciadoAgora(ctx, caso.participanteId) })
+      const r = await aplicarMudanca(ctx, caso.participanteId, volta, caso.numero, "Decisão reformada pela plenária")
       if (r.erro) return r
+      credencialRetirada = volta.credenciado === false
       descricao =
         caso.efeito.mudanca.credenciado === false
           ? "A plenária reformou a decisão: a inscrição voltou. Credencie a pessoa de novo na mesa (o crachá antigo não vale mais); o prazo não a barra."
-          : "A plenária reformou a decisão: o que a comissão mudou foi desfeito."
+          : credencialRetirada
+            ? "A plenária reformou a decisão: a liberação caiu e a credencial que a mesa deu foi retirada (o crachá deixa de valer)."
+            : "A plenária reformou a decisão: o que a comissão mudou foi desfeito."
       efeito = null
     } else if (caso.situacao === "indeferido") {
       efeito = await efeitoDoCaso(ctx, caso)
@@ -432,7 +488,7 @@ export async function decidirRecursoPlenaria(
     .eq("emp_proprietaria_id", ctx.tenantId)
     .eq("id", id)
   if (error) return { erro: mensagemErro(error) }
-  await registrarHistorico(ctx.c.id, caso.participanteId, "poderes_plenaria", { numero: caso.numero, resultado }, ctx.autor.usuarioId ?? null)
+  await registrarHistorico(ctx.c.id, caso.participanteId, "poderes_plenaria", { numero: caso.numero, resultado, credencialRetirada }, ctx.autor.usuarioId ?? null)
   return { resultado, efeito: descricao }
 }
 
@@ -480,16 +536,18 @@ export type DadosParecer = {
 /** Números do parecer: quem está credenciado, por papel e por base, e com voto; e os casos. */
 export async function dadosDoParecer(c: Congresso): Promise<DadosParecer> {
   const tenantId = await tenantAtual()
-  const [d, poderes, casos] = await Promise.all([dadosDoDia(c.id), lerPoderesDoCongresso(tenantId, c.id), listarCasos(c)])
+  const [d, poderes, casos, suspensos] = await Promise.all([dadosDoDia(c.id), lerPoderesDoCongresso(tenantId, c.id), listarCasos(c), suspensosDoVoto(c, tenantId)])
   const papelDe = (pid: string | null) => (pid ? d.papelPorId.get(pid) : undefined)
   const direitos = (pid: string | null) => {
     const papel = papelDe(pid)
     return papel ? normalizarDireitos(papel.categoria, papel.direitos) : null
   }
+  // Com direito a voto agora: em exercício e sem o voto suspenso por impugnação (a mesma regra do voto).
   const votam = emExercicio(
     d.participantes.map((p) => ({ id: p.id, credenciado: !!p.credenciadoEm, situacao: p.situacao, categoria: papelDe(p.papelId)?.categoria ?? null, direitos: direitos(p.papelId) })),
     d.trocas
   )
+  for (const id of suspensos.keys()) votam.delete(id)
   const credenciados = d.participantes.filter((p) => p.credenciadoEm && (p.situacao === "confirmado" || p.situacao === "inscrito"))
   const somar = (chave: (p: (typeof credenciados)[number]) => string) => {
     const m = new Map<string, LinhaParecer>()
@@ -792,7 +850,8 @@ export async function desfazerDecisaoMesa(ctx: Contexto, mesaId: string): Promis
   const mesa = await mesaDoCtx(ctx, mesaId)
   if (!mesa) return { erro: "Mesa não encontrada." }
   if (mesa.situacao === "proposta") return { erro: "Não há decisão para desfazer." }
-  if (mesa.membros.some((m) => m.saiuEm)) return { erro: "Houve substituições depois da instalação: registre uma nova composição em vez de desfazer." }
+  if (mesa.membros.some((m) => m.saiuEm))
+    return { erro: "Houve substituições depois da instalação: a decisão não se desfaz mais. Para trocar alguém, use Substituir na linha da pessoa." }
   const admin = await createAdminClient()
   const regra = valor<string>(ctx.c.config, "plenaria.mesa") ?? "referendada"
   const { error } = await admin

@@ -2,7 +2,7 @@ import { createElement } from "react"
 import { renderToBuffer } from "@react-pdf/renderer"
 
 import { getSessaoPainel } from "@/lib/auth"
-import { ROTULO_BASE_RATEIO, ROTULO_CATEGORIA } from "@/lib/congressos/logistica"
+import { ROTULO_BASE_RATEIO, ROTULO_CATEGORIA, ROTULO_PAGAMENTO_RATEIO, situacaoPagamentoRateio } from "@/lib/congressos/logistica"
 import { obterCongresso } from "@/lib/db/congressos"
 import { rateiosDoCongresso } from "@/lib/db/congressos-logistica"
 import { obterOrganizacao } from "@/lib/db/organizacao"
@@ -40,7 +40,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           nome: e.entidade,
           quantidade: r.base === "partes_iguais" ? "—" : String(e.quantidade),
           valor: formatarMoeda(e.valor),
-          situacao: e.pagoEm ? `Pago ${formatarData(e.pagoEm)}` : "Pendente",
+          // A mesma regra da tela: valor pago menor que a parte = "Pago em parte".
+          situacao: e.pagoEm ? `${ROTULO_PAGAMENTO_RATEIO[situacaoPagamentoRateio(e)]} ${formatarData(e.pagoEm)}` : ROTULO_PAGAMENTO_RATEIO.pendente,
         })),
       },
     }) as Parameters<typeof renderToBuffer>[0]

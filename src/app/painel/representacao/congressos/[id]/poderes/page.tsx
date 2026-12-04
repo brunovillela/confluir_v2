@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
-import { cabeRecursoPlenaria, ROTULO_PEDIDO, ROTULO_PLENARIA, ROTULO_SITUACAO_CASO, ROTULO_TIPO_CASO } from "@/lib/congressos/poderes"
+import { cabeRecursoPlenaria, quemJulgaTexto, ROTULO_PEDIDO, ROTULO_PLENARIA, ROTULO_SITUACAO_CASO, ROTULO_TIPO_CASO } from "@/lib/congressos/poderes"
 import { listarPapeis, obterCongresso } from "@/lib/db/congressos"
 import { dadosDoParecer, regrasDePoderes } from "@/lib/db/congressos-poderes"
 import { formatarDataHora } from "@/lib/formato"
@@ -38,7 +38,7 @@ export default async function PoderesPage({ params, searchParams }: { params: Pr
   const [d, papeis] = await Promise.all([dadosDoParecer(c), listarPapeis(c.id)])
   const regras = regrasDePoderes(c)
   const base = `/painel/representacao/congressos/${id}`
-  const julga = regras.quemJulga === "mesa" ? "a mesa" : "a comissão"
+  const julga = quemJulgaTexto(regras.quemJulga)
   const filtro = ver === "todos" ? null : ver === "julgados" ? "julgados" : "pendentes"
   const casos = d.casos.filter((x) =>
     filtro === "pendentes" ? x.situacao === "aberto" || x.plenaria === "pendente" : filtro === "julgados" ? x.situacao !== "aberto" && x.plenaria !== "pendente" : true
@@ -52,7 +52,7 @@ export default async function PoderesPage({ params, searchParams }: { params: Pr
           <h1 className="text-2xl font-semibold tracking-tight">Verificação de poderes</h1>
           <p className="text-muted-foreground mt-1 max-w-2xl text-xs">
             Impugnações de credenciais, recursos de quem ficou de fora e pedidos de exceção. Quem julga: {julga}
-            {regras.recursoPlenaria ? ", com recurso à plenária" : ", sem recurso"}. Prazo: {prazo}.
+            {regras.recursoPlenaria ? ", com recurso à plenária" : ", sem recurso"}. No sistema, a decisão é registrada por quem tem a gestão do congresso. Prazo: {prazo}.
             {regras.impugnado === "suspende" ? " Enquanto a impugnação não é julgada, o voto fica suspenso." : ""}
           </p>
         </div>
@@ -70,7 +70,7 @@ export default async function PoderesPage({ params, searchParams }: { params: Pr
 
       {regras.quemJulga === "nao_ha" ? (
         <p className="text-muted-foreground text-sm">
-          Pela configuração, este congresso não tem impugnação nem recurso de credenciamento. Mude em Configuração → Elegibilidade, se o regimento prevê.
+          Pela configuração, este congresso não tem impugnação nem recurso de credenciamento. Mude em Configuração → Quem pode participar, se o regimento prevê.
         </p>
       ) : (
         <NovoCaso congressoId={id} papeis={papeis.map((p) => ({ id: p.id, nome: p.nome }))} />

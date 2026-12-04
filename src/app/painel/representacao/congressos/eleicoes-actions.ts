@@ -136,7 +136,7 @@ export async function apurarUrnaAction(
   const r = await apurarUrna(ctx, eleicaoId, urnaId, d)
   revalidar(congressoId)
   if (r.erro) return { erro: r.erro }
-  return { ok: r.problemas?.length ? "Apuração gravada, com diferenças na conferência (registre na ata)." : "Apuração gravada: a conferência bate.", problemas: r.problemas }
+  return { ok: r.problemas?.length ? "Apuração gravada, com diferenças na conferência (registre nas ocorrências da urna)." : "Apuração gravada: a conferência bate.", problemas: r.problemas }
 }
 
 export async function desfazerApuracaoUrnaAction(congressoId: string, eleicaoId: string, urnaId: string): Promise<Resp> {

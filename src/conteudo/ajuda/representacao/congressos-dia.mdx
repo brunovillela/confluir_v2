@@ -94,7 +94,14 @@ tudo isto:
 - tem um papel com voto na plenária;
 - está com a inscrição Confirmada ou Inscrita (lista de espera, recusados e
   cancelados nunca contam);
-- é titular e **não** foi substituído, ou é suplente que **assumiu** uma vaga.
+- é titular e **não** foi substituído, ou é suplente que **assumiu** uma vaga;
+- não está com o voto suspenso por uma impugnação aberta (quando a regra da
+  [verificação de poderes](/painel/ajuda/representacao/congressos-poderes)
+  suspende o voto).
+
+Quem está com o voto suspenso sai de todas essas contas: do **com direito a
+voto agora**, dos presentes com voto e da coluna com voto do quadro **Por
+base**.
 
 O quórum é calculado sobre esse número. O exigido é a porcentagem da regra
 **Quórum de instalação** aplicada a ele, arredondada para cima. Os presentes do
@@ -416,7 +423,8 @@ parte. Elas nunca aparecem no link pessoal nem em página pública.
   </Passo>
   <Passo titulo="Imprima a lista">
     Clique em **Lista da sessão para imprimir (PDF)**. Saem só os
-    credenciados com inscrição confirmada, separados por base ("Sem base" no
+    credenciados com inscrição confirmada, sem quem foi credenciado a
+    distância (essa pessoa não assina presença no salão), separados por base ("Sem base" no
     fim), em ordem alfabética e numerados, com as colunas **Hora** e
     **Assinatura**.
   </Passo>
@@ -452,8 +460,9 @@ parte. Elas nunca aparecem no link pessoal nem em página pública.
   linha.
 </Aviso>
 
-Cada presença lançada passa pelas mesmas regras da porta: quem não está
-credenciado ou foi credenciado a distância é recusado, com o motivo. A
+Quem foi credenciado a distância não aparece nem na folha nem na tela. Cada
+presença lançada passa pelas mesmas regras da porta: quem não está
+credenciado (ou passou a estar a distância depois) é recusado, com o motivo. A
 presença fica registrada com o meio "papel" e entra no quórum, na frequência
 do certificado e no relatório final como as outras.
 
@@ -478,8 +487,9 @@ Depois, lance de novo do jeito certo.
   Nesta página, o quadro **Folhas de assinaturas das moções** mostra, para
   cada moção, as assinaturas em papel e quantas folhas há da versão atual.
 - **Boletins das urnas**: no quadro **Boletins das urnas**, anexe a foto do
-  boletim ou da ata de cada urna, assinada pela mesa e pelos fiscais. Cada
-  urna mostra **Apurada** ou **Não apurada**.
+  boletim de cada urna, assinado pela mesa e pelos fiscais (o que os fiscais
+  apontaram fica nas ocorrências da apuração da urna). Cada urna mostra
+  **Apurada** ou **Não apurada**.
 - **Relatório assinado do grupo**: anexado na tela do grupo (veja
   [Congressos: relatoria](/painel/ajuda/representacao/congressos-relatoria)).
 
@@ -498,7 +508,8 @@ que ainda falta comprovar, com um link para cada item:
 - sessão com presença lançada do papel e nenhuma lista anexada;
 - moção com assinatura em papel na versão atual do texto e sem a folha dessa
   versão;
-- urna apurada sem o boletim anexado.
+- urna apurada sem o boletim anexado, só em eleição com voto em urna (na
+  eleição por crachá não há boletim de urna a cobrar).
 
 Cada pessoa vê só os itens da parte que ela opera. O selo "N sem folha" do
 botão **Folhas em papel** conta esses itens: na aba **Dia do evento**, a lista

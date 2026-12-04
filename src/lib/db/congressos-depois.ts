@@ -16,7 +16,9 @@ import {
   chaveDaPergunta,
   comparacaoEntreEdicoes,
   conferirPergunta,
+  edicoesAnteriores,
   perguntasTravadas,
+  resultadoPodeAparecer,
   resultadoDaPesquisa,
   situacaoDaPesquisa,
   validarRespostas,
@@ -271,7 +273,7 @@ export type ResultadoDoCongresso = {
   /** Com a pesquisa aberta ou abaixo do mínimo, só o total aparece (anonimato). */
   mostrar: boolean
   situacao: SituacaoPesquisa
-  /** Mesma pergunta (pelo texto) na edição mais recente que tenha respostas suficientes. */
+  /** Mesma pergunta (pelo texto) na edição anterior mais próxima (pela data do congresso) com a pesquisa fechada e respostas suficientes. */
   outra: { nome: string; medias: Map<string, number> } | null
 }
 
@@ -283,11 +285,16 @@ export async function resultadoDoCongresso(c: Congresso): Promise<ResultadoDoCon
   let outra: ResultadoDoCongresso["outra"] = null
   const chaves = new Set(perguntas.filter((p) => p.tipo === "nota").map((p) => chaveDaPergunta(p.texto)))
   if (chaves.size) {
-    for (const ed of await edicoesComPesquisa(c)) {
+    // A edição anterior pela data do congresso (não pela do cadastro), e só com
+    // a pesquisa dela já fechada e respostas suficientes: a mesma regra de
+    // anonimato da edição atual.
+    const candidatas = (await Promise.all((await edicoesComPesquisa(c)).map((ed) => obterCongresso(ed.id)))).filter((x): x is Congresso => !!x)
+    for (const ed of edicoesAnteriores(c, candidatas)) {
       const ps = await listarPerguntas(ed.id, emp)
       if (!ps.some((p) => p.tipo === "nota" && chaves.has(chaveDaPergunta(p.texto)))) continue
       const rs = await respostasDe(ed.id, emp)
       if (rs.length < MINIMO_PARA_MOSTRAR) continue
+      if (!resultadoPodeAparecer(rs.length, await situacaoDaPesquisaDo(ed, emp, ps.length))) continue
       const medias = comparacaoEntreEdicoes(resultado.perguntas, resultadoDaPesquisa(ps, rs).perguntas)
       if (medias.size) {
         outra = { nome: ed.nome, medias }
@@ -295,8 +302,7 @@ export async function resultadoDoCongresso(c: Congresso): Promise<ResultadoDoCon
       }
     }
   }
-  // Só depois de fechar: com a pesquisa aberta, comparar o resultado antes e depois de cada resposta (a participação tem hora) revelaria o que cada um respondeu.
-  return { perguntas, resultado, mostrar: resultado.total >= MINIMO_PARA_MOSTRAR && !situacao.aberta, situacao, outra }
+  return { perguntas, resultado, mostrar: resultadoPodeAparecer(resultado.total, situacao), situacao, outra }
 }
 
 // ── Memória entre edições ──────────────────────────────────────────────────

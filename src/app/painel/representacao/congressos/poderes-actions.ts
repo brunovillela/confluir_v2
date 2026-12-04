@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { requirePermissao } from "@/lib/auth"
-import type { PedidoCaso, TipoCaso } from "@/lib/congressos/poderes"
+import { quemJulgaTexto, type PedidoCaso, type TipoCaso } from "@/lib/congressos/poderes"
 import { obterCongresso } from "@/lib/db/congressos"
 import { buscarNaMesa } from "@/lib/db/congressos-dia"
 import {
@@ -74,7 +74,7 @@ export async function abrirCasoAction(
   const ctx = await contexto(congressoId, "registro")
   const r = await abrirCaso(ctx.c, ctx.tenantId, { ...d, autorParticipanteId: null, canal: "mesa" }, ctx.autor.nome)
   revalidar(congressoId)
-  return r.erro ? { erro: r.erro } : { ok: `Caso ${r.numero} registrado. Vai para o julgamento da comissão.` }
+  return r.erro ? { erro: r.erro } : { ok: `Caso ${r.numero} registrado. Vai para o julgamento d${quemJulgaTexto(regrasDePoderes(ctx.c).quemJulga)}.` }
 }
 
 export async function julgarCasoAction(congressoId: string, id: string, decisao: "deferido" | "indeferido", fundamentacao: string): Promise<Resp> {
@@ -89,7 +89,13 @@ export async function desfazerDecisaoAction(congressoId: string, id: string): Pr
   const ctx = await contexto(congressoId, "comissao")
   const r = await desfazerDecisao(ctx, id)
   revalidar(congressoId)
-  return resp(r, "Decisão desfeita: o caso voltou a aguardar julgamento.")
+  if (r.erro) return { erro: r.erro }
+  const extra = r.credencialRetirada
+    ? " A credencial que a mesa deu com base na decisão foi retirada (o crachá deixa de valer)."
+    : r.liberaCredenciar
+      ? " A credencial não volta sozinha: credencie a pessoa de novo na mesa; o prazo não a barra."
+      : ""
+  return { ok: `Decisão desfeita: o caso voltou a aguardar julgamento.${extra}` }
 }
 
 export async function retirarCasoAction(congressoId: string, id: string): Promise<Resp> {
@@ -218,5 +224,5 @@ export async function abrirCasoPeloLinkAction(token: string, d: { tipo: "recurso
   const alvo = d.tipo === "recurso" ? l.eu.id : (d.participanteId as string)
   const r = await abrirCaso(l.c, l.tenantId, { tipo: d.tipo, participanteId: alvo, pedido: null, papelPedidoId: null, motivo: d.motivo, autorNome: null, autorParticipanteId: l.eu.id, canal: "link" }, "Link pessoal")
   revalidatePath(`/congresso/eu/${token}`)
-  return r.erro ? { erro: r.erro } : { ok: `Caso ${r.numero} registrado. A comissão vai julgar; a decisão aparece aqui.` }
+  return r.erro ? { erro: r.erro } : { ok: `Caso ${r.numero} registrado. Vai para o julgamento d${quemJulgaTexto(regrasDePoderes(l.c).quemJulga)}; a decisão aparece aqui.` }
 }

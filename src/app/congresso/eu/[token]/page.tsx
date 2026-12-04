@@ -15,7 +15,8 @@ import { meuRelato } from "@/lib/db/congressos-participa"
 import { donoDoLink, poderesNoLink } from "@/lib/db/congressos-poderes"
 import { regimentoParaLeitura } from "@/lib/db/congressos-preparacao"
 import { pesquisaNoLink } from "@/lib/db/congressos-depois"
-import { ROTULO_PLENARIA, ROTULO_SITUACAO_CASO } from "@/lib/congressos/poderes"
+import { quemJulgaTexto, ROTULO_PLENARIA, ROTULO_SITUACAO_CASO, type QuemJulga } from "@/lib/congressos/poderes"
+import { naDelegacao } from "@/lib/congressos/eleicoes"
 import { PoderesNoLink } from "@/app/painel/representacao/congressos/poderes-componentes"
 import { RelatoNoLink } from "@/app/painel/representacao/congressos/eleicoes-componentes"
 import { CrecheNoLink } from "@/app/painel/representacao/congressos/entidades-componentes"
@@ -261,13 +262,13 @@ export default async function MinhaParticipacaoPage({
                 {x.decisao && <p className="whitespace-pre-wrap">{x.decisao}</p>}
               </div>
             ))}
-            {(poderes.podeRecorrer || poderes.podeImpugnar) && <PoderesNoLink token={token} podeRecorrer={poderes.podeRecorrer} podeImpugnar={poderes.podeImpugnar} />}
+            {(poderes.podeRecorrer || poderes.podeImpugnar) && <PoderesNoLink token={token} podeRecorrer={poderes.podeRecorrer} podeImpugnar={poderes.podeImpugnar} quemJulga={congresso ? quemJulgaTexto((valor<string>(congresso.config, "elegibilidade.recurso") ?? "comissao") as QuemJulga) : undefined} />}
             {!poderes.prazoAberto && <p className="text-muted-foreground text-xs">O prazo para impugnar e recorrer terminou.</p>}
           </CardContent>
         </Card>
       )}
 
-      {eu && congresso?.modo === "participa" && m.situacao === "confirmado" && (
+      {eu && congresso?.modo === "participa" && naDelegacao(m.situacao) && (
         <Card>
           <CardHeader>
             <CardTitle>Seu relato</CardTitle>

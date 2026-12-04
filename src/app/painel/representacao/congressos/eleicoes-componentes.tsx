@@ -432,7 +432,7 @@ export function InscreverCandidatura({
                   {c.base && <span className="text-muted-foreground"> · {c.base}</span>}
                   {rotuloGenero(c.genero) && <span className="text-muted-foreground"> · {rotuloGenero(c.genero)}</span>}
                   {!c.podeCompor && <span className="text-destructive text-xs"> · não pode se candidatar</span>}
-                  {c.chapa && <span className="text-destructive text-xs"> · já é a candidatura {c.chapa}</span>}
+                  {c.chapa && <span className="text-destructive text-xs"> · {individual ? `já é a candidatura ${c.chapa}` : `já está na chapa ${c.chapa}`}</span>}
                 </span>
                 <Button
                   size="sm"
@@ -708,7 +708,26 @@ export function NovaUrna({ congressoId, eleicaoId, segmentos, proximo }: { congr
   )
 }
 
-export function AcoesUrna({ congressoId, eleicaoId, urnaId, situacao, votantes }: { congressoId: string; eleicaoId: string; urnaId: string; situacao: string; votantes: number }) {
+/**
+ * Abrir, encerrar e reabrir: também a mesa (credenciamento). Excluir a urna e
+ * desfazer a apuração dela: só a comissão eleitoral (relatoria) ou a gestão,
+ * como nas ações do servidor — `podeGerir` esconde o que daria erro.
+ */
+export function AcoesUrna({
+  congressoId,
+  eleicaoId,
+  urnaId,
+  situacao,
+  votantes,
+  podeGerir = true,
+}: {
+  congressoId: string
+  eleicaoId: string
+  urnaId: string
+  situacao: string
+  votantes: number
+  podeGerir?: boolean
+}) {
   const [msg, setMsg] = useState<Resp | null>(null)
   const [pendente, iniciar] = useTransition()
   return (
@@ -731,7 +750,7 @@ export function AcoesUrna({ congressoId, eleicaoId, urnaId, situacao, votantes }
           Encerrar a urna
         </Button>
       )}
-      {situacao === "apurada" && (
+      {podeGerir && situacao === "apurada" && (
         <Button
           size="sm"
           variant="ghost"
@@ -744,7 +763,7 @@ export function AcoesUrna({ congressoId, eleicaoId, urnaId, situacao, votantes }
           Desfazer a apuração
         </Button>
       )}
-      {situacao === "preparada" && votantes === 0 && (
+      {podeGerir && situacao === "preparada" && votantes === 0 && (
         <Button size="sm" variant="ghost" aria-label="Excluir a urna" disabled={pendente} onClick={() => iniciar(async () => setMsg(await excluirUrnaAction(congressoId, eleicaoId, urnaId)))}>
           <Trash2 />
         </Button>
@@ -814,7 +833,7 @@ export function ApurarUrna({
       <p className={`text-xs ${soma === n(cedulas) ? "text-muted-foreground" : "text-amber-700 dark:text-amber-400"}`}>
         Soma: {soma} de {n(cedulas)} cédula(s){votantes ? ` · ${votantes} pessoa(s) votaram nesta urna` : ""}.
       </p>
-      <Textarea value={ocorrencias} onChange={(e) => setOcorrencias(e.target.value)} placeholder="Ocorrências (ata da urna): impugnação de voto, cédula rasurada, presença dos fiscais…" rows={2} aria-label="Ocorrências da urna" />
+      <Textarea value={ocorrencias} onChange={(e) => setOcorrencias(e.target.value)} placeholder="Ocorrências da urna: impugnação de voto, cédula rasurada, fiscais presentes e o que apontaram…" rows={2} aria-label="Ocorrências da urna" />
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
@@ -951,12 +970,15 @@ export function MesaDaUrna({
   eleicaoId,
   urnaId,
   aberta,
+  situacao,
   ultimos,
 }: {
   congressoId: string
   eleicaoId: string
   urnaId: string
   aberta: boolean
+  /** Situação da urna, para dizer o que fazer quando ela não está aberta. */
+  situacao?: string
   ultimos: { id: string; nome: string; quando: string }[]
 }) {
   const [termo, setTermo] = useState("")
@@ -997,7 +1019,15 @@ export function MesaDaUrna({
   }
   return (
     <div className="grid gap-4">
-      {!aberta && <p className="text-destructive text-sm">A urna não está aberta: abra-a na página da eleição para registrar votos.</p>}
+      {!aberta && (
+        <p className="text-destructive text-sm">
+          {situacao === "apurada"
+            ? "A urna já foi apurada: não recebe mais votos."
+            : situacao === "encerrada"
+              ? "A urna está encerrada: use Reabrir, acima, para voltar a registrar votos."
+              : "A urna não está aberta: use Abrir a urna, acima, para registrar votos."}
+        </p>
+      )}
       <div className="relative">
         <Search className="text-muted-foreground absolute top-3 left-3 size-5" />
         <Input

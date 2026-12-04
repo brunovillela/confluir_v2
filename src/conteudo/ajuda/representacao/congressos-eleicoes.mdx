@@ -9,7 +9,9 @@ de cada gênero, voto secreto em urna ou crachá erguido. Tudo fica na página
 A **Mesa da urna** aceita também a permissão
 <RequerPermissao>Congressos e conferências — mesa de credenciamento, porta e quórum</RequerPermissao>.
 Quem tem só essa permissão abre e encerra a urna e registra os votantes, mas
-não cria eleições, não inscreve chapas e não apura.
+não cria eleições, não inscreve chapas e não apura. Na **Mesa da urna**, os
+botões de excluir a urna e de **Desfazer a apuração** não aparecem para ele:
+são da relatoria ou da gestão.
 
 ## Onde fica
 
@@ -115,7 +117,8 @@ ainda não abriu." ou "A inscrição de chapas já fechou."
     Digite o nome ou a base (duas letras ou mais). A lista mostra a base e o
     gênero (F ou M). Quem não pode, pela regra **Quem pode se candidatar**,
     aparece com "não pode se candidatar"; quem já está noutra candidatura
-    ativa, com "já é a candidatura N". Nos dois casos o botão fica desligado.
+    ativa, com "já está na chapa N" (na individual, "já é a candidatura N").
+    Nos dois casos o botão fica desligado.
     Na eleição por segmento, a busca só traz quem é de um segmento com vagas.
   </Passo>
   <Passo titulo="Incluir ou Escolher">
@@ -139,8 +142,10 @@ ainda não abriu." ou "A inscrição de chapas já fechou."
 Se algo não bate, nada é gravado e a tela mostra "A chapa não pode ser
 inscrita assim." (ou "A candidatura não pode ser inscrita assim.") com a lista
 dos problemas: titulares a mais ou a menos, suplentes a mais, pessoa repetida,
-pessoa que não pode compor ou que já está em outra chapa, pessoa fora de um
-segmento com vagas e, com paridade, a falta de gente de um gênero.
+pessoa que não pode compor ("Fulano não pode se candidatar pela regra desta
+eleição.") ou que já está em outra chapa ("Fulano já está na chapa N."),
+pessoa fora de um segmento com vagas e, com paridade, a falta de gente de um
+gênero.
 
 <Aviso tipo="atencao" titulo="A paridade é conferida na inscrição">
   Com o mínimo de cada gênero ligado, a chapa precisa ter, entre os titulares,
@@ -170,12 +175,16 @@ aceita qualquer nome) e clique em **Registrar fiscal**. Os fiscais aparecem no
 cartão da chapa, com a urna entre parênteses. A lixeira ao lado do nome tira o
 fiscal.
 
+Não existe uma "ata da urna" no sistema: o que o fiscal apontar vai nas
+ocorrências da apuração da urna, e a foto do boletim, assinada pela mesa e
+pelos fiscais, se anexa em **Folhas em papel**.
+
 ## Voto em urna
 
 Com a **Forma do voto** em **Secreto, em urna com cédula**, a eleição ganha o
 cartão **Urnas**. O topo diz quantos dos aptos já votaram. **Aptos** são os
-participantes que votam em eleição pelo papel, estão em exercício e foram
-credenciados.
+participantes que votam em eleição pelo papel, estão em exercício, foram
+credenciados e não estão com o voto suspenso por impugnação.
 
 ### Cadastrar as urnas
 
@@ -193,12 +202,16 @@ volta a aberta) e a lixeira, que exclui a urna preparada em que ninguém votou.
 
 O botão **Mesa da urna** aparece nas urnas preparadas e abertas. É a tela do
 mesário: com a urna aberta, ele confere quem pode votar, registra o voto e
-entrega a cédula.
+entrega a cédula. Ao lado do nome da urna, o selo mostra a situação
+(**Preparada**, **Aberta**, **Encerrada** ou **Apurada**).
 
 <PassoAPasso>
   <Passo titulo="Abra a urna">
-    Com a urna **Preparada**, clique em **Abrir a urna**. Com ela fechada, a
-    mesa avisa "A urna não está aberta".
+    Com a urna **Preparada**, clique em **Abrir a urna**. Enquanto ela não está
+    aberta, a mesa diz o que fazer: "A urna não está aberta: use Abrir a urna,
+    acima, para registrar votos.", "A urna está encerrada: use Reabrir, acima,
+    para voltar a registrar votos." ou "A urna já foi apurada: não recebe mais
+    votos."
   </Passo>
   <Passo titulo="Busque o votante">
     Digite o nome ou o CPF (três caracteres ou mais) ou leia o QR do crachá. Ao
@@ -252,7 +265,7 @@ engano, quando a pessoa não recebeu a cédula.
   </Passo>
   <Passo titulo="Ocorrências">
     Escreva no campo de ocorrências o que a mesa registrou: impugnação de voto,
-    cédula rasurada, presença dos fiscais.
+    cédula rasurada, fiscais presentes e o que apontaram.
   </Passo>
   <Passo titulo="Gravar a apuração da urna">
     Clique em **Gravar a apuração da urna**. A urna passa a **Apurada** e
@@ -263,8 +276,8 @@ engano, quando a pessoa não recebeu a cédula.
 
 A conferência compara três números: as cédulas encontradas, quem votou na
 urna e a soma de votos, brancos e nulos. Se não batem, a apuração é gravada
-assim mesmo ("Apuração gravada, com diferenças na conferência (registre na
-ata).") e as diferenças ficam em amarelo na urna. Quem decide o que fazer é o
+assim mesmo ("Apuração gravada, com diferenças na conferência (registre nas
+ocorrências da urna).") e as diferenças ficam em amarelo na urna. Quem decide o que fazer é o
 regimento.
 
 Para corrigir, **Desfazer a apuração** da urna (pede confirmação) apaga os
@@ -304,9 +317,13 @@ O cartão **Apuração** aparece quando há candidaturas concorrendo.
   vaga.
 - **Individual**: os mais votados, na ordem dos votos. Empate na última vaga
   desempata pela inscrição mais antiga, com o aviso para conferir o
-  regimento. Os seguintes viram suplentes.
+  regimento. Os seguintes viram suplentes. Quem teve zero voto não se elege
+  nem fica de suplente: com menos candidaturas votadas que vagas, as vagas
+  que sobram ficam sem preencher, e a apuração avisa ("Só N candidatura(s)
+  tiveram voto para N vaga(s): N vaga(s) ficam sem preencher.").
 - **Por segmento**: cada segmento elege as suas vagas entre os candidatos
-  dele, como na individual. O número de suplentes vale para cada segmento.
+  dele, como na individual (inclusive a regra do zero voto). O número de
+  suplentes vale para cada segmento.
 
 Os votos válidos, para o quociente e para a barreira, são só os votos nas
 chapas. Brancos e nulos ficam de fora.
@@ -314,8 +331,11 @@ chapas. Brancos e nulos ficam de fora.
 ### Paridade de gênero
 
 O mínimo de cada gênero é calculado sobre as vagas, arredondado para cima e
-nunca acima da metade. Com 50% e 5 vagas, são 2 de cada gênero. A apuração
-aplica a regra em dois passos:
+nunca acima da metade. Com 50% e 5 vagas, são 2 de cada gênero. Na eleição
+por segmento, a conta é feita dentro de cada segmento, sobre as vagas dele, e
+o cabeçalho da eleição mostra o mínimo de cada segmento (por exemplo,
+"paridade de 50% dentro de cada segmento (mínimo de cada gênero: Ativos 2,
+Aposentados 1)"). A apuração aplica a regra em dois passos:
 
 1. **Dentro de cada chapa** (ou na lista dos mais votados): os eleitos saem
    pela ordem, pulando quem impediria o mínimo de cada gênero. Quem foi pulado
@@ -347,7 +367,8 @@ com barreira, a chapa sem vaga mostra "abaixo da barreira ou sem quociente".
 
 O cartão **Composição eleita** lista os eleitos (titulares primeiro), com o
 cargo, a chapa e a base, conta mulheres e homens entre os titulares, mostra o
-mínimo exigido e a posse: **posse imediata** ou **posse em** e a data.
+mínimo exigido (na eleição por segmento, "paridade de N% aplicada dentro de
+cada segmento") e a posse: **posse imediata** ou **posse em** e a data.
 
 <Aviso tipo="nota" titulo="A posse é um registro">
   A data da posse aparece na eleição, mas não muda nada sozinha: o sistema não
@@ -385,7 +406,7 @@ que a delegação leva ficam na aba **Participação**, não aqui. Veja
   menos um segmento precisa de vaga.
 - **"A chapa não pode ser inscrita assim."** Leia a lista abaixo da mensagem.
   Em geral faltam titulares ou falta gente de um gênero para a paridade.
-- **"Fulano não pode se candidatar."** Confira a regra **Quem pode se
+- **"Fulano não pode se candidatar pela regra desta eleição."** Confira a regra **Quem pode se
   candidatar**, o credenciamento da pessoa e, na primeira opção, se o papel
   dela tem o direito de se candidatar.
 - **"Encerre a urna antes de apurar."** Clique em **Encerrar a urna** primeiro.

@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "node:crypto"
 import { valor } from "@/lib/congressos/config"
 import {
   conferirIndicacao,
+  contaNaTaxa,
   cpfValido,
   entraPeloMinimo,
   idadeEm,
@@ -115,7 +116,7 @@ export function regrasDasEntidades(c: Congresso) {
 
 export type TaxaEntidade = { devido: number; pago: number | null; pagoEm: string | null; situacao: SituacaoTaxa }
 
-/** Taxa de cada entidade, pelo número de pessoas (por pessoa) ou de delegados (rateio). */
+/** Taxa de cada entidade, pelas pessoas que contam na taxa (delegado, nato e suplente), por pessoa ou em rateio. */
 export async function taxasDasEntidades(c: Congresso, tenantId?: string): Promise<Map<string, TaxaEntidade>> {
   const emp = tenantId ?? (await tenantAtual())
   const r = regrasDasEntidades(c)
@@ -134,24 +135,23 @@ export async function taxasDasEntidades(c: Congresso, tenantId?: string): Promis
     ),
   ])
   const categoria = new Map(papeis.map((p) => [p.id, p.categoria]))
-  const contaPessoa = new Map<string, number>()
-  const contaDelegado = new Map<string, number>()
+  // A mesma contagem nos dois modos (por pessoa e rateio): ver `contaNaTaxa`.
+  const conta = new Map<string, number>()
   for (const p of parts) {
     const u = p.unidade_id as string | null
     if (!u) continue
     const cat = p.papel_id ? categoria.get(p.papel_id as string) : undefined
-    if (cat === "delegado" || cat === "suplente" || cat === "nato") contaPessoa.set(u, (contaPessoa.get(u) ?? 0) + 1)
-    if (cat === "delegado" || cat === "nato") contaDelegado.set(u, (contaDelegado.get(u) ?? 0) + 1)
+    if (contaNaTaxa(cat)) conta.set(u, (conta.get(u) ?? 0) + 1)
   }
-  const totalDelegados = [...contaDelegado.values()].reduce((a, b) => a + b, 0)
+  const total = [...conta.values()].reduce((a, b) => a + b, 0)
   const saida = new Map<string, TaxaEntidade>()
   for (const u of us ?? []) {
     const id = u.id as string
     const devido = taxaDaEntidade({
       modo: r.taxa,
       valor: r.taxaValor,
-      delegadosDaEntidade: r.taxa === "pessoa" ? (contaPessoa.get(id) ?? 0) : (contaDelegado.get(id) ?? 0),
-      delegadosTotal: totalDelegados,
+      delegadosDaEntidade: conta.get(id) ?? 0,
+      delegadosTotal: total,
     })
     const pago = u.taxa_paga_valor === null ? null : Number(u.taxa_paga_valor)
     const pagoEm = (u.taxa_paga_em as string | null) ?? null

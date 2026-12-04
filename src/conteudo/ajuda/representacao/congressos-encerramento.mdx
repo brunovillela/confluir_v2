@@ -76,9 +76,10 @@ Abra o congresso e clique na aba **Encerramento**. Ela tem:
   emitir**;
 - o cartão **Avaliação**, com o número de respostas da pesquisa e, quando o
   resultado já pode ser mostrado, a nota geral, e o botão **Perguntas e
-  resultado** (para quem configura o congresso) ou **Ver o resultado**;
+  resultado** (para quem configura o congresso) ou **Ver o resultado** (para
+  a relatoria; quem só consulta não vê o botão);
 - o cartão **Memória das edições**, com o botão **Buscar no que já foi
-  decidido**;
+  decidido** (só para a relatoria ou a gestão);
 - a tabela **Participação por base**: inscritos e credenciados de cada base,
   da maior para a menor.
 
@@ -410,13 +411,16 @@ pede confirmação e:
 - leva as resoluções com destino **Levar à etapa seguinte** como propostas
   (veja **Levar à etapa seguinte**, em Resoluções).
 
-<Aviso tipo="atencao" titulo="Clique uma vez só">
+A confirmação avisa que o que já foi levado antes não é levado de novo.
+
+<Aviso tipo="nota" titulo="Levar de novo não duplica">
   Antes de enviar, cadastre no congresso de destino as bases com os mesmos
-  nomes. Um segundo clique não repete quem já está lá. As resoluções que
-  vieram de proposta não entram de novo como propostas válidas, mas o
-  segundo clique deixa no destino uma cópia de cada uma na situação
-  **Retirada**, com número próprio. As resoluções que vieram de moção ou
-  foram registradas à mão são criadas de novo como propostas.
+  nomes. Dá para clicar de novo (por exemplo, depois de criar uma base que
+  faltava): quem já está lá é pulado ("Eleitos: todos já estavam lá.", quando
+  ninguém é novo), e a resolução que já chegou ao destino não é enviada outra
+  vez, nem se lá ela foi retirada. A mensagem diz quantas propostas foram
+  levadas e quantas já estavam lá ("N proposta(s) levada(s) ao caderno da
+  etapa seguinte. N já estava(m) lá e não foi(ram) enviada(s) de novo.").
 </Aviso>
 
 ## Certificados
@@ -574,8 +578,10 @@ aparecem em ordem alfabética, não na ordem de chegada.
 
 **Comparação com outra edição**: para cada pergunta de nota, o resultado mostra
 a média da mesma pergunta (mesmo texto, sem contar acento e pontuação) em outra
-edição, com uma seta para cima ou para baixo. A edição usada é a cadastrada
-mais recentemente, entre as que têm essa pergunta e pelo menos 3 respostas; o
+edição, com uma seta para cima ou para baixo. A edição usada é a **anterior**
+mais próxima pela data do congresso (sem data, pela do cadastro), entre as que
+têm essa pergunta e cuja pesquisa já fechou com pelo menos 3 respostas: a
+mesma proteção do anonimato da edição atual. Edição posterior nunca entra. O
 nome dela aparece no quadro. O cartão **Avaliação** da aba Encerramento
 mostra a nota geral (a primeira pergunta de nota) e, quando houver, a da outra
 edição.
@@ -675,7 +681,8 @@ O que o participante vê está detalhado em
 - **"A avaliação é para quem foi credenciado no congresso."** Quem não passou
   pelo credenciamento não responde.
 - **"Não aparece a comparação com a edição anterior."** A outra edição precisa
-  ter a mesma pergunta de nota, com o mesmo texto, e pelo menos 3 respostas.
+  ser anterior a esta (pela data do congresso), ter a mesma pergunta de nota,
+  com o mesmo texto, e a pesquisa dela já fechada com pelo menos 3 respostas.
 - **"Fulano tem direito mas não recebeu certificado."** A emissão em lote só
   cobre quem tinha direito no momento do clique. Clique de novo em **Emitir os
   certificados**: quem já tem não ganha outro.

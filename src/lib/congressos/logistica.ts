@@ -248,6 +248,21 @@ export const ROTULO_BASE_RATEIO: Record<BaseRateio, string> = {
 }
 
 /**
+ * Situação do pagamento da parte de uma entidade no rateio: a tela e o PDF
+ * usam a mesma regra. Pago em parte = valor pago informado e menor que a parte.
+ */
+export function situacaoPagamentoRateio(e: { valor: number; pagoEm: string | null; pagoValor: number | null }): "pendente" | "pago" | "pago_parte" {
+  if (!e.pagoEm) return "pendente"
+  return e.pagoValor != null && e.pagoValor + 0.005 < e.valor ? "pago_parte" : "pago"
+}
+
+export const ROTULO_PAGAMENTO_RATEIO: Record<ReturnType<typeof situacaoPagamentoRateio>, string> = {
+  pendente: "Pendente",
+  pago: "Pago",
+  pago_parte: "Pago em parte",
+}
+
+/**
  * Divide o total entre as entidades pelo peso de cada uma, em centavos, pelo
  * método dos maiores restos: a soma é sempre exatamente o total. Entidade
  * com peso 0 não paga. Partes iguais = peso 1 para quem tem alguém na base.

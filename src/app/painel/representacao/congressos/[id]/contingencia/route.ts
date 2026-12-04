@@ -4,7 +4,7 @@ import { renderToBuffer } from "@react-pdf/renderer"
 
 import { getSessaoPainel } from "@/lib/auth"
 import { cpfParcial } from "@/lib/congressos/credenciamento"
-import { ordemDaLista } from "@/lib/congressos/papel"
+import { assinaListaEmPapel, ordemDaLista } from "@/lib/congressos/papel"
 import { obterCongresso } from "@/lib/db/congressos"
 import { dadosDoDia } from "@/lib/db/congressos-dia"
 import { ContingenciaPDF } from "@/lib/pdf/contingencia-congresso"
@@ -16,7 +16,8 @@ export const maxDuration = 30
 
 /**
  * Lista de contingência em PDF: confirmados e lista de espera, por base. Com
- * `?sessao=`, é a lista de presença em papel da sessão: só credenciados, na
+ * `?sessao=`, é a lista de presença em papel da sessão: só credenciados que
+ * podem assinar presencialmente (sem os credenciados a distância), na
  * mesma ordem e numeração da tela que lança a lista depois (Fase 12).
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
@@ -31,7 +32,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const d = await dadosDoDia(id)
   const s = sessaoId ? d.sessoes.find((x) => x.id === sessaoId) : null
   if (sessaoId && !s) return new NextResponse("Sessão não encontrada.", { status: 404 })
-  const pessoas = d.participantes.filter((p) => (s ? !!p.credenciadoEm && p.situacao === "confirmado" : p.situacao === "confirmado" || p.situacao === "lista_espera"))
+  const pessoas = d.participantes.filter((p) => (s ? assinaListaEmPapel(p) : p.situacao === "confirmado" || p.situacao === "lista_espera"))
   const ordenados = ordemDaLista(
     pessoas.map((p) => ({
       nome: p.nomeSocial ?? p.nome,

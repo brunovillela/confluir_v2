@@ -232,10 +232,7 @@ export async function buscarNaMesa(c: Congresso, termo: string): Promise<{ pesso
   // Fase 9: casos da comissão de verificação de poderes sobre quem foi achado.
   const { avisosDaComissao } = await import("@/lib/db/congressos-poderes")
   const daComissao = await avisosDaComissao(c, pessoas.map((p) => p.id))
-  for (const p of pessoas) {
-    const a = daComissao.get(p.id)
-    if (a) p.avisos.push(a)
-  }
+  for (const p of pessoas) p.avisos.push(...(daComissao.get(p.id) ?? []))
   return { pessoas, aviso }
 }
 
@@ -691,7 +688,8 @@ export function sessaoAtual(sessoes: Sessao[], agora = Date.now()): Sessao | nul
 }
 
 export async function painelDoDia(c: Congresso, sessaoId?: string | null): Promise<PainelDia> {
-  const d = await dadosDoDia(c.id)
+  const { suspensosDoVoto } = await import("@/lib/db/congressos-poderes")
+  const [d, suspensos] = await Promise.all([dadosDoDia(c.id), tenantAtual().then((emp) => suspensosDoVoto(c, emp))])
   const sessao = (sessaoId ? d.sessoes.find((s) => s.id === sessaoId) : null) ?? sessaoAtual(d.sessoes)
   const presencas = sessao ? await presencasDaSessao(c, sessao.id) : new Map()
   const pessoas = d.participantes.map((p) => {
@@ -704,7 +702,9 @@ export async function painelDoDia(c: Congresso, sessaoId?: string | null): Promi
       direitos: papel ? normalizarDireitos(papel.categoria, papel.direitos) : null,
     }
   })
+  // Com direito a voto agora: em exercício e sem o voto suspenso por impugnação (a mesma regra do voto).
   const exercicio = emExercicio(pessoas, d.trocas)
+  for (const id of suspensos.keys()) exercicio.delete(id)
   const presentesAgora = new Set([...presencas.entries()].filter(([, v]) => !v.saida).map(([k]) => k))
   const presentesVotantes = [...exercicio].filter((id) => presentesAgora.has(id)).length
   const nomes = new Map(d.participantes.map((p) => [p.id, p.nomeSocial ?? p.nome]))

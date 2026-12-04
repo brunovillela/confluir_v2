@@ -92,12 +92,14 @@ export type FaltaDoPapel = { tipo: TipoAnexo; alvoId: string; texto: string }
 /**
  * O que foi lançado do papel sem a folha anexada: sessão com presença em
  * papel e sem lista anexada; moção com assinatura em papel na versão atual
- * e sem folha dessa versão; urna apurada sem boletim.
+ * e sem folha dessa versão; urna apurada sem boletim (só em eleição que vota
+ * em urna: na eleição por crachá não há boletim de urna a cobrar).
  */
 export function faltasDoPapel(d: {
   sessoes: { id: string; nome: string; presencasPapel: number; anexos: number }[]
   mocoes: { id: string; numero: number; versao: number; assinaturasPapel: number; versoesComFolha: number[] }[]
-  urnas: { id: string; nome: string; apurada: boolean; anexos: number }[]
+  /** porUrna: a eleição vota em urna de papel (falso = crachá: não há boletim de urna a cobrar). */
+  urnas: { id: string; nome: string; apurada: boolean; anexos: number; porUrna?: boolean }[]
 }): FaltaDoPapel[] {
   const faltas: FaltaDoPapel[] = []
   for (const s of d.sessoes)
@@ -107,8 +109,20 @@ export function faltasDoPapel(d: {
     if (m.assinaturasPapel > 0 && !m.versoesComFolha.includes(m.versao))
       faltas.push({ tipo: "mocao", alvoId: m.id, texto: `Moção ${m.numero}: ${m.assinaturasPapel} assinatura(s) em papel sem a folha da versão ${m.versao} anexada.` })
   for (const u of d.urnas)
-    if (u.apurada && u.anexos === 0) faltas.push({ tipo: "urna", alvoId: u.id, texto: `${u.nome}: apurada sem o boletim anexado.` })
+    if (u.porUrna !== false && u.apurada && u.anexos === 0) faltas.push({ tipo: "urna", alvoId: u.id, texto: `${u.nome}: apurada sem o boletim anexado.` })
   return faltas
+}
+
+/**
+ * Quem entra na lista de presença em papel de uma sessão: credenciado,
+ * confirmado e não credenciado para participar a distância. É a regra que a
+ * porta aplica ao lançar a lista (registrarPresenca recusa a credencial
+ * "distancia" em todo meio que não seja o virtual; a sessão não tem regra de
+ * local própria). A tela que lança e o PDF da sessão usam o mesmo filtro,
+ * para a numeração das duas bater.
+ */
+export function assinaListaEmPapel(p: { credenciadoEm: string | null; situacao: string; modalidade: string | null }): boolean {
+  return !!p.credenciadoEm && p.situacao === "confirmado" && p.modalidade !== "distancia"
 }
 
 /**

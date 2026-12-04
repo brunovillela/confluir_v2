@@ -611,9 +611,37 @@ export async function desfazerApuracao(ctx: Contexto): Promise<{ erro?: string }
 }
 
 /**
+ * O que já veio de outra etapa para o destino (qualquer situação, até a
+ * retirada: se o destino retirou, enviar de novo não a ressuscita). Mesmo
+ * critério do "Buscar do …" (origem_proposta_id) e, para a resolução sem
+ * proposta de origem (moção ou registrada à mão), a descrição de origem que
+ * este envio grava ("Aprovada no <congresso> (resolução N…"; o número da
+ * resolução é único no congresso). Não compara pelo texto: duas bases podem
+ * aprovar o mesmo texto e ambas devem chegar ao destino.
+ */
+async function jaNoDestino(ctx: Contexto, destinoId: string): Promise<{ origens: Set<string>; descricoes: string[] }> {
+  const admin = await createAdminClient()
+  const linhas = await lerEmLotes<Record<string, unknown>>((de, ate) =>
+    admin
+      .from("congresso_propostas")
+      .select("id, origem_proposta_id, origem_descricao")
+      .eq("emp_proprietaria_id", ctx.tenantId)
+      .eq("congresso_id", destinoId)
+      .eq("origem", "etapa_anterior")
+      .order("id")
+      .range(de, ate)
+  )
+  return {
+    origens: new Set(linhas.map((l) => l.origem_proposta_id as string | null).filter((v): v is string => !!v)),
+    descricoes: linhas.map((l) => ((l.origem_descricao as string | null) ?? "").trim().toLowerCase()).filter(Boolean),
+  }
+}
+
+/**
  * Leva à etapa seguinte (congresso cadastrado como etapa seguinte): os eleitos
  * entram como participantes (titulares e suplentes) e as resoluções marcadas
  * "Levar à etapa seguinte" entram como propostas de origem "etapa anterior".
+ * Enviar de novo não duplica: pula o que já está no destino e diz quantas.
  */
 export async function enviarAEtapaSeguinte(ctx: Contexto, usuarioId: string): Promise<{ erro?: string; ok?: string }> {
   if (!ctx.c.etapaSeguinteId) return { erro: "Cadastre o congresso da etapa seguinte na aba Geral para enviar." }
@@ -641,26 +669,39 @@ export async function enviarAEtapaSeguinte(ctx: Contexto, usuarioId: string): Pr
       "planilha",
       usuarioId
     )
-    partes.push(r.erro ? `Eleitos: ${r.erro}` : `Eleitos: ${r.ok}`)
+    // Enviar de novo não duplica: a importação já pula quem está lá (CPF ou nome).
+    partes.push(r.erro === "Nenhuma linha nova para incluir." ? "Eleitos: todos já estavam lá." : r.erro ? `Eleitos: ${r.erro}` : `Eleitos: ${r.ok}`)
   }
   const resolucoes = (await listarResolucoes(ctx.c)).filter((r) => r.destino === "etapa_seguinte")
   if (resolucoes.length) {
+    // Enviar de novo não cria cópia: pula o que já está no destino.
+    const ja = await jaNoDestino(ctx, destino.id)
+    const prefixo = `aprovada no ${nomeCongresso(ctx.c)} (resolução `.toLowerCase()
+    const jaEsta = (x: Resolucao) =>
+      (x.propostaId !== null && ja.origens.has(x.propostaId)) ||
+      // "(resolução 1" seguido de "," ou ")": a 1 não casa com a 12.
+      ja.descricoes.some((desc) => desc.startsWith(`${prefixo}${x.numero}`) && [",", ")"].includes(desc.charAt(prefixo.length + String(x.numero).length)))
+    const novas = resolucoes.filter((x) => !jaEsta(x))
+    const jaEstavam = resolucoes.length - novas.length
     // Com o percentual obtido aqui e o rastro da proposta: a etapa seguinte aplica o mínimo dela e não duplica.
     const percentuais = await percentuaisDoCongresso(ctx.tenantId, ctx.c.id)
-    const r = await propostasDeOutraEtapa(
-      { c: destino, tenantId: ctx.tenantId, autor: ctx.autor },
-      resolucoes.map((x) => {
-        const pct = x.propostaId ? (percentuais.get(x.propostaId) ?? null) : null
-        return {
-          texto: x.texto,
-          eixoId: null,
-          origemDescricao: `Aprovada no ${nomeCongresso(ctx.c)} (resolução ${x.numero}${pct !== null ? `, ${String(pct).replace(".", ",")}% a favor` : ""})`,
-          percentual: pct,
-          origemPropostaId: x.propostaId,
-        }
-      })
-    )
-    partes.push(r.erro ? `Propostas: ${r.erro}` : `${r.criadas} proposta(s) levadas ao caderno da etapa seguinte.`)
+    const r: { erro?: string; criadas: number } = novas.length
+      ? await propostasDeOutraEtapa(
+          { c: destino, tenantId: ctx.tenantId, autor: ctx.autor },
+          novas.map((x) => {
+            const pct = x.propostaId ? (percentuais.get(x.propostaId) ?? null) : null
+            return {
+              texto: x.texto,
+              eixoId: null,
+              origemDescricao: `Aprovada no ${nomeCongresso(ctx.c)} (resolução ${x.numero}${pct !== null ? `, ${String(pct).replace(".", ",")}% a favor` : ""})`,
+              percentual: pct,
+              origemPropostaId: x.propostaId,
+            }
+          })
+        )
+      : { criadas: 0 }
+    const jaTexto = jaEstavam ? ` ${jaEstavam} já estava(m) lá e não foi(ram) enviada(s) de novo.` : ""
+    partes.push(r.erro ? `Propostas: ${r.erro}${jaTexto}` : `${r.criadas} proposta(s) levada(s) ao caderno da etapa seguinte.${jaTexto}`)
     for (const x of resolucoes) if (x.situacao === "a_encaminhar") await atualizarResolucao(ctx, x.id, { situacao: "cumprida", nota: `Levada ao ${nomeCongresso(destino)}` })
   }
   if (!partes.length) return { erro: "Não há eleitos nem resoluções marcadas para levar à etapa seguinte." }

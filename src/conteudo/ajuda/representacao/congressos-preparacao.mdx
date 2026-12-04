@@ -29,9 +29,11 @@ tem:
 - **Logística e custos**: hospedagem, passagens, orçamento e rateio, pelo botão
   **Abrir logística e custos**. Ver
   [Entidades, creche e logística](/painel/ajuda/representacao/congressos-entidades).
-- **Regimento**: em que pé está o texto e o botão **Abrir o regimento**.
+- **Regimento**: em que pé está o texto e o botão **Abrir o regimento** (o
+  botão só aparece para quem tem a relatoria ou gere o congresso).
 - **Cronograma da comissão organizadora**: as tarefas e os marcos.
-- **Próxima edição**: o botão **Criar a próxima edição**.
+- **Próxima edição**: o botão **Criar a próxima edição**. Não aparece dentro
+  de um ensaio.
 
 ## Regimento em versões
 
@@ -419,21 +421,27 @@ menos um papel no congresso real.
 
 Toda tela do ensaio mostra, no topo, uma faixa âmbar com o selo **Ensaio
 geral**, o lembrete de que nada sai dali e o link **Ver o congresso de
-verdade**. A faixa tem os botões **Fichas com o QR de cada participante**,
-**Recomeçar do zero** e **Apagar o ensaio** (os dois últimos, só para quem
-gere).
+verdade**. A faixa tem os botões **Fichas com o QR de cada participante** (só
+para quem opera o credenciamento ou gere), **Recomeçar do zero** e **Apagar o
+ensaio** (os dois últimos, só para quem gere).
 
 ### O roteiro de exercícios
 
 Na **Visão geral** do ensaio, a faixa mostra o **Roteiro do ensaio**, com
 quantos exercícios já foram feitos. O progresso é contado a partir do que foi
-registrado no próprio ensaio.
+registrado no próprio ensaio. O nome de cada exercício é um link que abre a
+tela onde ele se faz (a mesa de credenciamento, as folhas em papel, a mesa da
+plenária ou a aba certa do ensaio).
+
+A meta de **Credenciar na mesa** e de **Presença na sessão** é 10 ou o número
+de confirmados do ensaio, o que for menor: só confirmado credencia, e um
+ensaio com 6 confirmados conclui o exercício com 6.
 
 | Exercício | O que fazer | Meta |
 | --- | --- | --- |
-| Credenciar na mesa | Buscar pelo nome ou ler o QR da ficha, conferir, credenciar e imprimir um crachá | 10 credenciados |
+| Credenciar na mesa | Buscar pelo nome ou ler o QR da ficha, conferir, credenciar e imprimir um crachá | 10 credenciados (ou os confirmados, se forem menos) |
 | Trocar titular por suplente | Na mesa, pôr um suplente no lugar de um delegado que faltou | 1 troca |
-| Presença na sessão | Na porta, ler os crachás ou usar a chamada; alguém marca pelo link pessoal com o código da sala | 10 presenças |
+| Presença na sessão | Na porta, ler os crachás ou usar a chamada; alguém marca pelo link pessoal com o código da sala | 10 presenças (ou os confirmados, se forem menos) |
 | Lista em papel | Imprimir a lista de presença, assinar algumas linhas e lançar de volta em Folhas em papel | 1 folha |
 | Relatoria do grupo | Pelo link do relator, registrar propostas, alterar uma redação e consolidar | 3 propostas |
 | Moção com assinaturas | Apresentar uma moção e colher assinaturas pelos links pessoais | 5 assinaturas |
@@ -465,9 +473,13 @@ entra como aquele participante.
 
 ### Recomeçar e apagar
 
-- **Recomeçar do zero** pede confirmação e apaga tudo o que foi feito no ensaio.
-  Monta um novo, do mesmo congresso, no mesmo dia e com o mesmo número de
-  pessoas. As fichas impressas deixam de valer: imprima de novo.
+- **Recomeçar do zero** pede confirmação. Primeiro monta um ensaio novo, do
+  mesmo congresso, no mesmo dia e com o mesmo número de pessoas (dentro do
+  limite de 6 a 300); só depois apaga o antigo, com tudo o que foi feito nele.
+  Se a montagem do novo falhar, o antigo fica inteiro. Se o antigo não puder
+  ser apagado, o novo vale e a tela avisa: "Ensaio recomeçado do zero, mas o
+  antigo não pôde ser apagado: apague-o na lista de ensaios do congresso." As
+  fichas impressas deixam de valer: imprima de novo.
 - **Apagar o ensaio** pede confirmação e apaga o ensaio inteiro: participantes
   fictícios, presenças, propostas, moções, votações e as fotos anexadas. Não dá
   para desfazer. O congresso de verdade não muda, e a tela volta à aba
@@ -484,9 +496,10 @@ ensaio, … não acontece de verdade: é só treino."
 | --- | --- |
 | E-mail do link pessoal | Não é enviado. O link aparece na tela e na ficha |
 | Evento e etapas | O ensaio não se liga a evento nem a outra etapa, e um ensaio não pode ser etapa de um congresso de verdade |
-| Página pública de inscrição | Não abre |
+| Página pública de inscrição | Não abre, e o cartão dela some da Visão geral |
 | **Levar à negociação** e **Gerar ofício** | Recusados |
-| Cronograma em Projetos | Recusado |
+| Cronograma em Projetos | Não há: o quadro do cronograma diz "O ensaio não tem cronograma: ele é do congresso de verdade." |
+| Próxima edição | O quadro não aparece |
 | Pedido à equipe de Viagens | Recusado |
 | Certificados e moções | São emitidos e protocoladas para treinar, mas o código não confere como autêntico em `/verificar` |
 | Memória das edições | O que se decide no ensaio não entra |
@@ -494,8 +507,9 @@ ensaio, … não acontece de verdade: é só treino."
 
 <Aviso tipo="perigo" titulo="Nenhum dado de gente de verdade no ensaio">
   Participante de ensaio não pode ter e-mail, CPF, telefone, ficha de filiado
-  nem login. Para incluir alguém à mão, use **Não filiado** e informe só o
-  nome. A tentativa de gravar qualquer desses dados é recusada com "No ensaio
+  nem login. Para incluir alguém à mão, o formulário do ensaio só pede o nome
+  (e o papel, a base e os demais campos do congresso): não tem a escolha de
+  **Filiado** nem os campos CPF, e-mail e telefone. A tentativa de gravar qualquer desses dados é recusada com "No ensaio
   só entram participantes fictícios: sem e-mail, CPF, telefone, ficha ou
   login."
 </Aviso>

@@ -9,7 +9,7 @@ import "server-only"
  * e a síntese da coordenação. A delegação em si é a lista de participantes.
  */
 
-import { separarTeses, type ResultadoTese } from "@/lib/congressos/eleicoes"
+import { naDelegacao, separarTeses, type ResultadoTese } from "@/lib/congressos/eleicoes"
 import type { Congresso } from "@/lib/db/congressos"
 import { dadosDoDia } from "@/lib/db/congressos-dia"
 import type { ContextoRelatoria } from "@/lib/db/congressos-relatoria"
@@ -75,7 +75,7 @@ export async function excluirTese(ctx: Contexto, id: string): Promise<{ erro?: s
 
 export type Relato = { participanteId: string; nome: string; papel: string | null; texto: string; enviadoEm: string }
 
-export async function dadosDoRelato(c: Congresso): Promise<{ relatos: Relato[]; sintese: string | null; sinteseEm: string | null; sintesePor: string | null; semRelato: string[]; confirmados: number }> {
+export async function dadosDoRelato(c: Congresso): Promise<{ relatos: Relato[]; sintese: string | null; sinteseEm: string | null; sintesePor: string | null; semRelato: string[]; confirmados: number; delegacao: number }> {
   const emp = await tenantAtual()
   const admin = await createAdminClient()
   const [{ data }, { data: cg }, d] = await Promise.all([
@@ -97,7 +97,7 @@ export async function dadosDoRelato(c: Congresso): Promise<{ relatos: Relato[]; 
   })
   const enviaram = new Set(relatos.map((r) => r.participanteId))
   const semRelato = d.participantes
-    .filter((p) => p.situacao === "confirmado" && !enviaram.has(p.id))
+    .filter((p) => naDelegacao(p.situacao) && !enviaram.has(p.id))
     .map((p) => p.nomeSocial ?? p.nome)
     .sort((a, b) => a.localeCompare(b, "pt-BR"))
   return {
@@ -107,6 +107,8 @@ export async function dadosDoRelato(c: Congresso): Promise<{ relatos: Relato[]; 
     sintesePor: (cg?.relato_por as string | null) ?? null,
     semRelato,
     confirmados: d.participantes.filter((p) => p.situacao === "confirmado").length,
+    /** Quem deve o relato (inscrito ou confirmado): é a base do contador "N de M" e da lista de quem falta. */
+    delegacao: d.participantes.filter((p) => naDelegacao(p.situacao)).length,
   }
 }
 
@@ -129,6 +131,10 @@ export async function enviarRelato(c: Congresso, tenantId: string, participanteI
   if (t.length < 20) return { erro: "Escreva um pouco mais: o que foi debatido, o que foi aprovado e o que a delegação levou." }
   if (t.length > 20000) return { erro: "O relato passou de 20 mil caracteres: resuma ou divida em tópicos." }
   const admin = await createAdminClient()
+  // Mesma regra do cartão "Seu relato" e do contador do painel: só quem está na delegação.
+  const { data: p, error: ep } = await admin.from("congresso_participantes").select("situacao").eq("emp_proprietaria_id", tenantId).eq("congresso_id", c.id).eq("id", participanteId).maybeSingle()
+  if (ep) return { erro: mensagemErro(ep) }
+  if (!naDelegacao(p?.situacao as string | undefined)) return { erro: "O relato é de quem está na delegação: a sua inscrição não está ativa." }
   const atual = await meuRelato(c.id, tenantId, participanteId)
   const { error } = atual
     ? await admin.from("congresso_relatos").update({ texto: t, updated_at: agoraIso() }).eq("emp_proprietaria_id", tenantId).eq("congresso_id", c.id).eq("participante_id", participanteId)

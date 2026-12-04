@@ -39,7 +39,11 @@ import {
   decidirMesa,
   efeitoDoDeferimento,
   mesaDaSessao,
+  avisosDosCasos,
   casoQueLibera,
+  efeitoLibera,
+  efeitoTirouCredencial,
+  quemJulgaTexto,
   pedidoPadrao,
   podeAbrirCaso,
   resultadoDoRecurso,
@@ -78,8 +82,10 @@ import {
   apurar,
   conferirParidadeDaChapa,
   conferirUrna,
+  descreverParidade,
   eleitosComParidade,
   minimoPorGenero,
+  naDelegacao,
   podeVotarNaUrna,
   resumoTeses,
   separarTeses,
@@ -1686,5 +1692,234 @@ test.describe("congressos — ensaio geral (Fase 14)", () => {
     expect(nomeDoEnsaio("Ensaio — Congresso X")).toBe("Ensaio — Congresso X")
     expect(recusaNoEnsaio({ ensaio: false }, "o ofício")).toBeNull()
     expect(recusaNoEnsaio({ ensaio: true }, "o ofício")).toContain("só treino")
+  })
+})
+
+test.describe("Congressos — Fase 8B: revisão (voto zero, paridade por segmento, delegação)", () => {
+  const regras = (x: Partial<RegrasEleicaoB>): RegrasEleicaoB => ({
+    candidatura: "individual",
+    porSegmento: false,
+    vagasSegmento: {},
+    vagas: 3,
+    suplentes: 0,
+    apuracao: "majoritaria",
+    barreira: 0,
+    paridade: 0,
+    ...x,
+  })
+  const cand = (id: string, votos: number, genero = "M", inscritaEm = "2027-06-10T10:00:00Z", unidadeId: string | null = null): ChapaApuracao => ({
+    id,
+    votos,
+    inscritaEm,
+    membros: [{ participanteId: `${id}-1`, condicao: "titular", ordem: 1, genero, unidadeId }],
+  })
+
+  test("individual: quem tem 0 voto não se elege; a vaga fica sem preencher", () => {
+    const r = apurar(regras({ vagas: 3 }), [cand("a", 5), cand("b", 0, "M", "2027-06-01T10:00:00Z"), cand("c", 2)])
+    expect([...r.eleitos.keys()].sort()).toEqual(["a-1", "c-1"])
+    expect(r.vagas.get("b")).toEqual({ titulares: 0, suplentes: 0 })
+    expect(r.avisos.some((a) => a.includes("1 vaga(s) ficam sem preencher"))).toBe(true)
+  })
+
+  test("individual: 0 voto também não vira suplente, nem pela paridade", () => {
+    const r = apurar(regras({ vagas: 2, suplentes: 2, paridade: 50 }), [cand("h1", 9, "M"), cand("h2", 7, "M"), cand("m1", 0, "F"), cand("h3", 1, "M")])
+    expect(r.eleitos.get("h1-1")).toBe("titular")
+    expect(r.eleitos.get("h2-1")).toBe("titular")
+    expect(r.eleitos.get("h3-1")).toBe("suplente")
+    expect(r.eleitos.has("m1-1")).toBe(false)
+  })
+
+  test("por segmento: o mesmo vale em cada segmento", () => {
+    const r = apurar(regras({ porSegmento: true, vagasSegmento: { s1: 2 } }), [cand("x", 4, "F", undefined, "s1"), cand("y", 0, "F", undefined, "s1")])
+    expect([...r.eleitos.keys()]).toEqual(["x-1"])
+    expect(r.avisos.some((a) => a.startsWith("s1: Só 1 candidatura(s)"))).toBe(true)
+  })
+
+  test("chapa com 0 voto segue sem vaga (coerente com a individual)", () => {
+    const chapa = (id: string, votos: number): ChapaApuracao => ({
+      id,
+      votos,
+      inscritaEm: "2027-06-10T10:00:00Z",
+      membros: [1, 2].map((o) => ({ participanteId: `${id}-${o}`, condicao: "titular" as const, ordem: o, genero: "M", unidadeId: null })),
+    })
+    const r = apurar(regras({ candidatura: "chapa", apuracao: "proporcional", vagas: 2 }), [chapa("A", 10), chapa("B", 0)])
+    expect(r.vagas.get("B")?.titulares ?? 0).toBe(0)
+  })
+
+  test("texto da paridade: sobre o total ou dentro de cada segmento", () => {
+    expect(descreverParidade({ porSegmento: false, vagasSegmento: {}, vagas: 5, paridade: 50 })).toBe("mínimo de 2 de cada gênero (50%)")
+    const nome = (id: string) => ({ s1: "Usuários", s2: "Trabalhadores" })[id] ?? id
+    expect(descreverParidade({ porSegmento: true, vagasSegmento: { s1: 4, s2: 1 }, vagas: 5, paridade: 50 }, nome)).toBe(
+      "paridade de 50% dentro de cada segmento (mínimo de cada gênero: Usuários 2, Trabalhadores 0)"
+    )
+    expect(descreverParidade({ porSegmento: true, vagasSegmento: { s1: 4 }, vagas: 4, paridade: 0 })).toBeNull()
+  })
+
+  test("delegação do modo participa: inscrito ou confirmado", () => {
+    expect(naDelegacao("inscrito")).toBe(true)
+    expect(naDelegacao("confirmado")).toBe(true)
+    for (const s of ["lista_espera", "cancelado", "recusado", null, undefined]) expect(naDelegacao(s)).toBe(false)
+  })
+})
+
+// ── Revisão de documentação 04/12: papel, pesquisa comparada ───────────────
+import { assinaListaEmPapel, faltasDoPapel as faltasDoPapelRev } from "@/lib/congressos/papel"
+import { edicoesAnteriores, resultadoPodeAparecer } from "@/lib/congressos/pesquisa"
+
+test.describe("congressos — revisão 04/12 (papel e pesquisa comparada)", () => {
+  test("lista em papel da sessão: só quem pode assinar presencialmente", () => {
+    const p = (o: Partial<{ credenciadoEm: string | null; situacao: string; modalidade: string | null }>) => ({ credenciadoEm: "2027-01-01T10:00:00Z", situacao: "confirmado", modalidade: "presencial", ...o })
+    expect(assinaListaEmPapel(p({}))).toBe(true)
+    expect(assinaListaEmPapel(p({ modalidade: "distancia" }))).toBe(false)
+    expect(assinaListaEmPapel(p({ credenciadoEm: null }))).toBe(false)
+    expect(assinaListaEmPapel(p({ situacao: "lista_espera" }))).toBe(false)
+  })
+
+  test("boletim de urna só é cobrado em eleição que vota em urna", () => {
+    const urna = (id: string, porUrna?: boolean) => ({ id, nome: id, apurada: true, anexos: 0, porUrna })
+    const f = faltasDoPapelRev({ sessoes: [], mocoes: [], urnas: [urna("u1"), urna("u2", true), urna("u3", false)] })
+    expect(f.map((x) => x.alvoId)).toEqual(["u1", "u2"])
+  })
+
+  test("resultado da pesquisa (atual ou comparada): só fechada e com o mínimo de respostas", () => {
+    expect(resultadoPodeAparecer(3, { aberta: false })).toBe(true)
+    expect(resultadoPodeAparecer(10, { aberta: true })).toBe(false)
+    expect(resultadoPodeAparecer(2, { aberta: false })).toBe(false)
+  })
+
+  test("edição comparada: a anterior mais próxima pela data do congresso, não pelo cadastro", () => {
+    const ed = (id: string, inicio: string | null, createdAt: string, edicao: number | null = null) => ({ id, inicio, createdAt, edicao })
+    const atual = ed("atual", "2027-06-10T09:00:00Z", "2027-01-01T00:00:00Z", 12)
+    // "velha" foi cadastrada depois (migração), mas aconteceu antes de "anterior".
+    const velha = ed("velha", "2023-06-10T09:00:00Z", "2027-02-01T00:00:00Z", 10)
+    const anterior = ed("anterior", "2025-06-10T09:00:00Z", "2025-01-01T00:00:00Z", 11)
+    const futura = ed("futura", "2029-06-10T09:00:00Z", "2027-03-01T00:00:00Z", 13)
+    expect(edicoesAnteriores(atual, [velha, futura, anterior, atual]).map((x) => x.id)).toEqual(["anterior", "velha"])
+    // Sem data do congresso: o cadastro; mesmo dia: o número da edição.
+    const semData = ed("semData", null, "2026-01-01T00:00:00Z")
+    expect(edicoesAnteriores(atual, [semData]).map((x) => x.id)).toEqual(["semData"])
+    const mesmoDia = ed("mesmoDia", "2027-06-10T15:00:00Z", "2026-01-01T00:00:00Z", 11)
+    expect(edicoesAnteriores(atual, [mesmoDia]).map((x) => x.id)).toEqual(["mesmoDia"])
+  })
+})
+
+test.describe("Congressos — poderes: reforma, desfazer e avisos da mesa (revisão Fase 9)", () => {
+  const fora = { situacao: "inscrito", credenciado: false, papelId: "delegado" }
+  const confirmadaSemCredencial = { situacao: "confirmado", credenciado: false, papelId: "delegado" }
+  const credenciada = { situacao: "confirmado", credenciado: true, papelId: "delegado" }
+
+  test("reverter a liberação derruba a credencial que a mesa deu; sem credencial, nada muda nela", () => {
+    const cred = efeitoDoDeferimento("credenciar", confirmadaSemCredencial, null)!
+    expect(efeitoLibera(cred)).toBe(true)
+    expect(reverterEfeito(cred, { credenciado: true })).toEqual({ credenciado: false })
+    expect(reverterEfeito(cred, { credenciado: false })).toEqual({})
+    expect(reverterEfeito(cred)).toEqual({})
+    const conf = efeitoDoDeferimento("confirmar", fora, null)!
+    expect(reverterEfeito(conf, { credenciado: true })).toEqual({ situacao: "inscrito", credenciado: false })
+    // Trocar o papel e tirar a credencial não derrubam credencial dada depois.
+    const papel = efeitoDoDeferimento("trocar_papel", confirmadaSemCredencial, { id: "obs", nome: "Observador" })!
+    expect(efeitoLibera(papel)).toBe(false)
+    expect(reverterEfeito(papel, { credenciado: true })).toEqual({ papelId: "delegado" })
+    const tira = efeitoDoDeferimento("descredenciar", credenciada, null)!
+    expect(reverterEfeito(tira, { credenciado: false })).toEqual({ situacao: "confirmado" })
+  })
+
+  test("tirou a credencial só quando a pessoa estava credenciada", () => {
+    expect(efeitoTirouCredencial(efeitoDoDeferimento("descredenciar", credenciada, null)!)).toBe(true)
+    expect(efeitoTirouCredencial(efeitoDoDeferimento("descredenciar", confirmadaSemCredencial, null)!)).toBe(false)
+    expect(efeitoTirouCredencial(efeitoDoDeferimento("credenciar", confirmadaSemCredencial, null)!)).toBe(false)
+  })
+
+  test("decisão que tirou a credencial e foi desfeita libera de novo, mesmo com o caso reaberto ou indeferido", () => {
+    const aberto = [{ numero: 7, pedido: "descredenciar", situacao: "aberto", plenaria: null }] as Parameters<typeof casoQueLibera>[0]
+    expect(casoQueLibera(aberto)).toBeNull()
+    expect(casoQueLibera(aberto, [7])).toBe(7)
+    const indeferido = [{ numero: 7, pedido: "descredenciar", situacao: "indeferido", plenaria: null }] as Parameters<typeof casoQueLibera>[0]
+    expect(casoQueLibera(indeferido, [7])).toBe(7)
+    // A decisão de um caso tem precedência sobre a marca do desfazer.
+    const comLiberacao = [...aberto, { numero: 9, pedido: "credenciar", situacao: "deferido", plenaria: null }] as Parameters<typeof casoQueLibera>[0]
+    expect(casoQueLibera(comLiberacao, [7])).toBe(9)
+  })
+
+  test("avisos da mesa seguem a regra de casoQueLibera e mostram todos os casos em análise", () => {
+    type C = Parameters<typeof avisosDosCasos>[0]
+    const a = avisosDosCasos([
+      { numero: 1, tipo: "impugnacao", pedido: "descredenciar", situacao: "aberto", plenaria: null },
+      { numero: 2, tipo: "recurso", pedido: "confirmar", situacao: "aberto", plenaria: null },
+      { numero: 3, tipo: "recurso", pedido: "credenciar", situacao: "indeferido", plenaria: "reformada" },
+    ] as C)
+    expect(a).toHaveLength(3)
+    expect(a[0]).toMatch(/Impugnação.*caso 1/)
+    expect(a[1]).toMatch(/Recurso.*caso 2/)
+    expect(a[2]).toMatch(/Liberada.*caso 3/)
+    expect(avisosDosCasos([{ numero: 4, tipo: "impugnacao", pedido: "descredenciar", situacao: "deferido", plenaria: "reformada" }] as C)[0]).toMatch(/Liberada.*caso 4/)
+    expect(avisosDosCasos([{ numero: 5, tipo: "excecao", pedido: "credenciar", situacao: "deferido", plenaria: "reformada" }] as C)).toEqual([])
+    expect(avisosDosCasos([{ numero: 6, tipo: "impugnacao", pedido: "descredenciar", situacao: "indeferido", plenaria: null }] as C, [6])[0]).toMatch(/desfeita.*caso 6/)
+  })
+
+  test("quem julga nas mensagens", () => {
+    expect(quemJulgaTexto("mesa")).toBe("a mesa")
+    expect(quemJulgaTexto("comissao")).toBe("a comissão")
+  })
+})
+
+// ── Revisão da documentação 04/12: ensaio, rateio e taxa ────────────────────
+import { existsSync as existeArquivo, readFileSync as lerArquivo } from "node:fs"
+import { join as juntarCaminho } from "node:path"
+import { linkDoExercicio, progressoDoEnsaio as progressoRev, EXERCICIOS as EXERCICIOS_REV } from "@/lib/congressos/ensaio"
+import { ROTULO_PAGAMENTO_RATEIO, situacaoPagamentoRateio } from "@/lib/congressos/logistica"
+import { contaNaTaxa } from "@/lib/congressos/entidades"
+
+test.describe("revisão 04/12: ensaio, rateio e taxa", () => {
+  const pastaCongresso = juntarCaminho(process.cwd(), "src", "app", "painel", "representacao", "congressos", "[id]")
+  // As abas saem do próprio page.tsx (sem cópia que possa ficar para trás).
+  const abasDaPagina = (() => {
+    const fonte = lerArquivo(juntarCaminho(pastaCongresso, "page.tsx"), "utf8")
+    const m = fonte.match(/const ABAS = \[([^\]]*)\]/)
+    return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : []
+  })()
+
+  test("todo exercício do roteiro abre uma aba válida ou uma sub-rota que existe", () => {
+    expect(abasDaPagina.length).toBeGreaterThan(0)
+    for (const e of EXERCICIOS_REV) {
+      if (e.rota) expect(existeArquivo(juntarCaminho(pastaCongresso, e.aba, "page.tsx")), `${e.chave} → /[id]/${e.aba}`).toBe(true)
+      else expect(abasDaPagina, `${e.chave} → ?aba=${e.aba}`).toContain(e.aba)
+    }
+  })
+
+  test("linkDoExercicio monta aba ou rota", () => {
+    expect(linkDoExercicio("/b", { aba: "credenciamento", rota: true })).toBe("/b/credenciamento")
+    expect(linkDoExercicio("/b", { aba: "dia", rota: false })).toBe("/b?aba=dia")
+  })
+
+  test("meta de credenciar e presença não passa dos confirmados", () => {
+    const meta = (p: ReturnType<typeof progressoRev>, k: string) => p.itens.find((i) => i.chave === k)!
+    const pequeno = progressoRev({ credenciar: 4, presenca: 4, mocao: 4 }, 4)
+    expect(meta(pequeno, "credenciar").alvo).toBe(4)
+    expect(meta(pequeno, "credenciar").concluido).toBe(true)
+    expect(meta(pequeno, "presenca").alvo).toBe(4)
+    // Os outros exercícios não mudam.
+    expect(meta(pequeno, "mocao").alvo).toBe(5)
+    expect(meta(pequeno, "mocao").concluido).toBe(false)
+    // Com gente de sobra, ou sem a contagem, vale a meta cheia.
+    expect(meta(progressoRev({}, 40), "credenciar").alvo).toBe(10)
+    expect(meta(progressoRev({}), "credenciar").alvo).toBe(10)
+    // Zero confirmados: a meta não vira 0 (não se dá por feito o que não foi feito).
+    expect(meta(progressoRev({}, 0), "credenciar").alvo).toBe(1)
+  })
+
+  test("situação do pagamento do rateio: a mesma regra na tela e no PDF", () => {
+    expect(situacaoPagamentoRateio({ valor: 100, pagoEm: null, pagoValor: null })).toBe("pendente")
+    expect(situacaoPagamentoRateio({ valor: 100, pagoEm: "2026-12-01", pagoValor: null })).toBe("pago")
+    expect(situacaoPagamentoRateio({ valor: 100, pagoEm: "2026-12-01", pagoValor: 100 })).toBe("pago")
+    expect(situacaoPagamentoRateio({ valor: 100, pagoEm: "2026-12-01", pagoValor: 99.99 })).toBe("pago_parte")
+    expect(ROTULO_PAGAMENTO_RATEIO.pago_parte).toBe("Pago em parte")
+  })
+
+  test("taxa da entidade conta delegado, nato e suplente nos dois modos", () => {
+    expect(["delegado", "nato", "suplente"].every(contaNaTaxa)).toBe(true)
+    expect(contaNaTaxa("observador")).toBe(false)
+    expect(contaNaTaxa(null)).toBe(false)
+    expect(contaNaTaxa(undefined)).toBe(false)
   })
 })

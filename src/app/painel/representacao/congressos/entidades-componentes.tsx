@@ -83,7 +83,15 @@ export function PagamentoTaxa({ congressoId, unidadeId, devido, pagoEm, pago }: 
   if (pagoEm)
     return (
       <div className="grid justify-items-start gap-1">
-        <Button size="sm" variant="ghost" disabled={pendente} onClick={() => iniciar(async () => setMsg(await registrarPagamentoAction(congressoId, unidadeId, { data: null, valor: null, obs: null })))}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={pendente}
+          onClick={async () => {
+            if (!(await confirmar("Desfazer o pagamento da taxa? A taxa da entidade volta a Pendente; a data e o valor registrados se perdem."))) return
+            iniciar(async () => setMsg(await registrarPagamentoAction(congressoId, unidadeId, { data: null, valor: null, obs: null })))
+          }}
+        >
           Desfazer pagamento
         </Button>
         <Aviso r={msg} />
@@ -374,7 +382,12 @@ export function CrecheNoLink({
             {c.nome} · {c.idade} ano(s)
           </span>
           <Badge variant={c.situacao === "confirmada" ? "success" : "outline"}>{c.situacao === "lista_espera" ? "Lista de espera" : c.situacao === "confirmada" ? "Confirmada" : "Inscrita"}</Badge>
-          <Button size="sm" variant="ghost" aria-label={`Cancelar ${c.nome}`} disabled={pendente} onClick={() => iniciar(async () => setMsg(await cancelarCriancaAction(token, c.id)))}>
+          <Button size="sm" variant="ghost" aria-label={`Cancelar ${c.nome}`} disabled={pendente}
+            onClick={async () => {
+              if (!(await confirmar(`Cancelar a inscrição de ${c.nome} na creche? Para voltar, é preciso inscrever de novo, e a vaga pode já ter sido ocupada.`))) return
+              iniciar(async () => setMsg(await cancelarCriancaAction(token, c.id)))
+            }}
+          >
             <X />
           </Button>
         </div>

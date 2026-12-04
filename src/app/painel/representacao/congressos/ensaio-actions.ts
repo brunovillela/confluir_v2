@@ -1,5 +1,6 @@
 "use server"
 
+import { mensagemErro } from "@/lib/erro-amigavel"
 import { revalidatePath } from "next/cache"
 
 import { requirePermissao } from "@/lib/auth"
@@ -22,7 +23,7 @@ async function autor() {
 
 function falha(e: unknown): Resp {
   console.error("ensaio:", e)
-  return { erro: e instanceof Error && e.message ? e.message : "Não foi possível concluir." }
+  return { erro: mensagemErro(e) }
 }
 
 export async function criarEnsaioAction(origemId: string, d: { dia: string; dias: number; quantidade: number }): Promise<Resp> {

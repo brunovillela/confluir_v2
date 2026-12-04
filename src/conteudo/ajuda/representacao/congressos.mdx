@@ -84,15 +84,15 @@ Algumas telas não são abas: abrem por um botão dentro de uma aba.
 | Botão | Onde fica | Ver |
 | --- | --- | --- |
 | **Abrir logística e custos** | Aba Preparação, só para quem gere o congresso | [Preparação](/painel/ajuda/representacao/congressos-preparacao) |
-| **Abrir o regimento** | Aba Preparação (e **Regimento e destaques**, na Relatoria) | [Preparação](/painel/ajuda/representacao/congressos-preparacao) |
+| **Abrir o regimento** | Aba Preparação (e **Regimento e destaques**, na Relatoria), só para quem tem a relatoria ou gere o congresso | [Preparação](/painel/ajuda/representacao/congressos-preparacao) |
 | Cartão **Ensaio geral** | Aba Preparação, só para quem gere o congresso | [Preparação](/painel/ajuda/representacao/congressos-preparacao) |
 | **Entidades: link, assinatura e taxa** | Aba Delegações, só para quem gere o congresso | [Entidades e creche](/painel/ajuda/representacao/congressos-entidades) |
 | **Creche** | Aba Delegações, só para quem gere e só quando a configuração prevê creche | [Entidades e creche](/painel/ajuda/representacao/congressos-entidades) |
-| **Verificação de poderes** | Aba Dia do evento | [Verificação de poderes](/painel/ajuda/representacao/congressos-poderes) |
+| **Verificação de poderes** | Aba Dia do evento e aba Relatoria | [Verificação de poderes](/painel/ajuda/representacao/congressos-poderes) |
 | **Mesa diretora** | Aba Dia do evento (só para quem gere) e aba Relatoria | [Verificação de poderes](/painel/ajuda/representacao/congressos-poderes) |
 | **Folhas em papel** | Aba Dia do evento | [O dia do evento](/painel/ajuda/representacao/congressos-dia) |
 | **Direção, conselho e outras** | Aba Encerramento, cartão Eleições | [Eleição de direção e urnas](/painel/ajuda/representacao/congressos-eleicoes) |
-| **Perguntas e resultado** (ou **Ver o resultado**) | Aba Encerramento, cartão Avaliação | [Encerramento](/painel/ajuda/representacao/congressos-encerramento) |
+| **Perguntas e resultado** (ou **Ver o resultado**) | Aba Encerramento, cartão Avaliação, só para quem tem a relatoria ou gere o congresso | [Encerramento](/painel/ajuda/representacao/congressos-encerramento) |
 | **Ficha de indicação (PDF)** | Aba Participação, só para quem gere | [Quando a entidade só participa](#entidade-participa) |
 
 <RequerPermissao>Congressos e conferências — mesa de credenciamento, porta e quórum</RequerPermissao> e <RequerPermissao>Congressos e conferências — relatoria, consolidação e mesa da plenária</RequerPermissao> são permissões à parte, para quem trabalha só no dia do evento ou só na relatoria e na plenária.
@@ -398,20 +398,24 @@ O título do cartão conta as teses, e o resumo diz quantas foram aprovadas
 
 ### Relato e síntese
 
-Cada delegado **confirmado** vê, no link pessoal, o cartão **Seu relato**:
-escreve como foi (pelo menos 20 caracteres) e clica em **Enviar o relato**.
-Pode voltar e **Atualizar o relato** quantas vezes quiser.
+Cada pessoa da delegação (situação **Inscrito** ou **Confirmado**) vê, no
+link pessoal, o cartão **Seu relato**: escreve como foi (pelo menos 20
+caracteres) e clica em **Enviar o relato**. Pode voltar e **Atualizar o
+relato** quantas vezes quiser. O sistema confere a situação de novo ao gravar:
+quem saiu da delegação (cancelado, recusado ou na lista de espera) recebe "O
+relato é de quem está na delegação: a sua inscrição não está ativa."
 
-No cartão **Relato**, a comissão vê quantos já enviaram, quem ainda não enviou
-e o texto de cada um, com o papel e a data. Abaixo, em **Síntese da
+O cartão **Delegação** mostra "N na delegação" (inscritos e confirmados). No
+cartão **Relato · X de N**, a comissão vê quantos já enviaram, do total da
+delegação, quem ainda não enviou e o texto de cada um, com o papel e a data. Abaixo, em **Síntese da
 coordenação**, escreva o resumo da participação e clique em **Gravar a
 síntese**. Fica registrado quem gravou e quando.
 
-<Aviso tipo="atencao" titulo="Só o confirmado envia relato">
-  Quem é incluído entra como **Inscrito**. Enquanto a situação não for
-  **Confirmado**, o link pessoal não mostra o cartão **Seu relato**, e a pessoa
-  não conta nos confirmados nem na lista de quem falta enviar. A ficha de
-  indicação, ao contrário, lista inscritos e confirmados.
+<Aviso tipo="nota" titulo="Inscrito e confirmado contam igual">
+  Quem é incluído entra como **Inscrito** e já faz parte da delegação: vê o
+  cartão **Seu relato**, conta no total do cartão **Relato** e entra na lista
+  de quem falta enviar, como na ficha de indicação. Cancelado, recusado e
+  lista de espera ficam de fora.
 </Aviso>
 
 ## Erros comuns
@@ -441,7 +445,7 @@ síntese**. Fica registrado quem gravou e quando.
   em Dados do congresso só muda o rótulo. Use **Encerrar o congresso**, na aba
   Encerramento.
 - **"O delegado não vê onde escrever o relato."** A situação dele precisa ser
-  **Confirmado**, e o congresso precisa estar no modo **Participa (envia
+  **Inscrito** ou **Confirmado**, e o congresso precisa estar no modo **Participa (envia
   delegação)**.
 - **"Colei as teses e virou uma só."** Separe as teses com uma linha em
   branco entre elas.

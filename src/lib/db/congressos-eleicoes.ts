@@ -299,7 +299,7 @@ export async function dadosDaEleicaoB(c: Congresso, eleicaoId: string): Promise<
   const eleicao = await obterEleicao(emp, c.id, eleicaoId)
   if (!eleicao) return null
   const admin = await createAdminClient()
-  const [d, unidades, { data: chs }, { data: urs }, { data: fis }] = await Promise.all([
+  const [d, unidades, { data: chs }, { data: urs }, { data: fis }, suspensos] = await Promise.all([
     dadosDoDia(c.id),
     listarUnidades(c.id),
     admin
@@ -316,6 +316,8 @@ export async function dadosDaEleicaoB(c: Congresso, eleicaoId: string): Promise<
       .eq("eleicao_id", eleicaoId)
       .order("created_at"),
     admin.from("congresso_fiscais").select("id, chapa_id, urna_id, nome").eq("emp_proprietaria_id", emp).eq("eleicao_id", eleicaoId).order("created_at"),
+    // Mesma regra da mesa da urna (buscarNaUrna/registrarVotante): voto suspenso por impugnação não conta como apto.
+    suspensosDoVoto(c, emp),
   ])
   const ids = (chs ?? []).map((x) => x.id as string)
   const urnaIds = (urs ?? []).map((u) => u.id as string)
@@ -402,7 +404,7 @@ export async function dadosDaEleicaoB(c: Congresso, eleicaoId: string): Promise<
   const segmentos = unidades.filter((u) => u.tipo === "segmento").map((u) => ({ id: u.id, nome: u.nome }))
   const aptos = d.participantes.filter((p) => {
     const r = direitoDeVoto(d, p)
-    return (r.votaEleicao || r.votoSoSubstituindo) && r.emExercicio && r.credenciado
+    return (r.votaEleicao || r.votoSoSubstituindo) && r.emExercicio && r.credenciado && !suspensos.has(p.id)
   }).length
   return {
     eleicao,
@@ -463,16 +465,21 @@ export async function inscreverCandidatura(
     if (e.eleicao.porSegmento && !(x?.unidadeId && e.eleicao.vagasSegmento[x.unidadeId]))
       problemas.push(`${x?.nome ?? "A pessoa"} não é de um segmento com vagas nesta eleição.`)
   } else {
+    // Tamanho e repetição vêm de `conferirChapa` (Fase 6, que segue com a sua
+    // redação para a delegação). Quem pode compor e quem já concorre levam a
+    // redação desta eleição, a mesma da busca de candidatos.
     const conf = conferirChapa({
-      membros: membros.map((m) => {
-        const x = cand.get(m.participanteId)
-        return { participanteId: m.participanteId, nome: x?.nome ?? "Participante", condicao: m.condicao, podeCompor: !!x?.podeCompor, outraChapa: x?.chapa ? String(x.chapa) : null }
-      }),
+      membros: membros.map((m) => ({ participanteId: m.participanteId, nome: cand.get(m.participanteId)?.nome ?? "Participante", condicao: m.condicao, podeCompor: true, outraChapa: null })),
       vagas: e.eleicao.vagas,
       suplentes: e.eleicao.suplentes,
       completa: e.eleicao.chapaCompleta,
     })
     problemas.push(...conf.problemas)
+    for (const m of new Map(membros.map((m) => [m.participanteId, m])).values()) {
+      const x = cand.get(m.participanteId)
+      if (!x?.podeCompor) problemas.push(`${x?.nome ?? "Participante"} não pode se candidatar pela regra desta eleição.`)
+      if (x?.chapa) problemas.push(`${x.nome} já está na chapa ${x.chapa}.`)
+    }
     const par = conferirParidadeDaChapa(
       membros.filter((m) => m.condicao === "titular").map((m) => cand.get(m.participanteId)?.genero ?? null),
       e.eleicao.vagas,

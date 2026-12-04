@@ -2,6 +2,7 @@ import { createElement } from "react"
 import { renderToBuffer } from "@react-pdf/renderer"
 
 import { requirePermissao } from "@/lib/auth"
+import { naDelegacao } from "@/lib/congressos/eleicoes"
 import { obterCongresso } from "@/lib/db/congressos"
 import { dadosDoDia } from "@/lib/db/congressos-dia"
 import { obterOrganizacao } from "@/lib/db/organizacao"
@@ -20,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const [d, org] = await Promise.all([dadosDoDia(c.id), obterOrganizacao().catch(() => null)])
   const ordem: Record<string, number> = { delegado: 0, nato: 1, suplente: 2 }
   const indicados = d.participantes
-    .filter((p) => p.situacao === "confirmado" || p.situacao === "inscrito")
+    .filter((p) => naDelegacao(p.situacao))
     .map((p) => {
       const papel = p.papelId ? d.papelPorId.get(p.papelId) : undefined
       return { nome: p.nome, papel: papel?.nome ?? "Participante", cat: papel?.categoria ?? "outro", cpfFinal: p.cpf ? p.cpf.slice(-4) : null }
@@ -29,6 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const buf = await renderToBuffer(
     createElement(IndicacaoPDF, {
       d: {
+        // O congresso não guarda quem promove o evento externo (não há campo nem chave de configuração): fica sem o topo.
         promotora: null,
         congresso: `${c.edicao ? `${c.edicao}º ` : ""}${c.nome}`,
         entidade: org?.nomeFantasia ?? org?.nomeRazao ?? "Entidade",

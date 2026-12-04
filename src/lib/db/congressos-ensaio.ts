@@ -16,7 +16,7 @@ import "server-only"
 
 import { randomBytes, randomUUID } from "node:crypto"
 
-import { EXERCICIOS, gerarFicticios, nomeDoEnsaio, recusaNoEnsaio, periodoDoEnsaio, progressoDoEnsaio, type ChaveExercicio } from "@/lib/congressos/ensaio"
+import { EXERCICIOS, LIMITES_ENSAIO, gerarFicticios, nomeDoEnsaio, recusaNoEnsaio, periodoDoEnsaio, progressoDoEnsaio, type ChaveExercicio } from "@/lib/congressos/ensaio"
 import { criarCongresso, listarPapeis, listarPrograma, listarUnidades, obterCongresso, type Congresso } from "@/lib/db/congressos"
 import { hashToken, tokenDoFicticio } from "@/lib/db/congressos-inscricao"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -101,7 +101,7 @@ export async function criarEnsaio(origemId: string, d: NovoEnsaio): Promise<{ er
     // Sem a metade de um ensaio: apaga o que foi criado.
     const c = await obterCongresso(id)
     if (c) await apagarEnsaio(c).catch((x) => console.error("desfazer ensaio:", x))
-    return { erro: e instanceof Error && e.message ? `Não foi possível montar o ensaio: ${e.message}` : "Não foi possível montar o ensaio." }
+    return { erro: `Não foi possível montar o ensaio: ${mensagemErro(e)}` }
   }
 }
 
@@ -145,6 +145,14 @@ export async function progressoDo(c: Congresso) {
     const { count } = await q
     return count ?? 0
   }
+  // Só confirmado credencia: é o teto da meta de credenciar e de presença.
+  const confirmados = admin
+    .from("congresso_participantes")
+    .select("id", { count: "exact", head: true })
+    .eq("emp_proprietaria_id", emp)
+    .eq("congresso_id", c.id)
+    .eq("situacao", "confirmado")
+    .then(({ count, error }) => (error ? null : (count ?? 0)))
   const pares: [ChaveExercicio, Promise<number>][] = [
     ["credenciar", conta("congresso_participantes", true)],
     ["substituir", conta("congresso_substituicoes")],
@@ -157,9 +165,9 @@ export async function progressoDo(c: Congresso) {
     ["contagem", conta("congresso_votacoes")],
     ["resolucao", conta("congresso_resolucoes")],
   ]
-  const valores = await Promise.all(pares.map(([, p]) => p.catch(() => 0)))
+  const [valores, nConfirmados] = await Promise.all([Promise.all(pares.map(([, p]) => p.catch(() => 0))), Promise.resolve(confirmados).catch(() => null)])
   const contagens = Object.fromEntries(pares.map(([k], i) => [k, valores[i]])) as Record<ChaveExercicio, number>
-  return progressoDoEnsaio(contagens)
+  return progressoDoEnsaio(contagens, nConfirmados)
 }
 
 export { EXERCICIOS, recusaNoEnsaio }
@@ -222,7 +230,14 @@ export async function apagarEnsaio(c: Congresso): Promise<{ erro?: string; ok?: 
   return { ok: "Ensaio apagado, com tudo o que foi feito nele." }
 }
 
-/** Recomeça do zero: apaga e cria de novo do mesmo congresso, no mesmo dia e com o mesmo número de pessoas. */
+/**
+ * Recomeça do zero: cria de novo do mesmo congresso, no mesmo dia e com o
+ * mesmo número de pessoas, e só depois apaga o antigo. Nada no banco nem no
+ * código impede dois ensaios do mesmo congresso (`ensaiosDo` lista vários),
+ * então criar primeiro é seguro: se a criação falhar, o ensaio antigo fica
+ * inteiro; se a exclusão do antigo falhar, o novo vale e o antigo continua na
+ * lista do congresso, para apagar à mão.
+ */
 export async function recomecarEnsaio(c: Congresso, autor: { id: string; nome: string }): Promise<{ erro?: string; id?: string; ok?: string }> {
   if (!c.ensaio) return { erro: "Só um ensaio pode recomeçar." }
   if (!c.ensaioDe) return { erro: "O congresso de onde o ensaio veio não existe mais: apague este ensaio." }
@@ -232,8 +247,14 @@ export async function recomecarEnsaio(c: Congresso, autor: { id: string; nome: s
   const inicio = c.inicio ? new Date(c.inicio) : new Date()
   const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(inicio)
   const dias = c.inicio && c.termino ? Math.max(1, Math.round((Date.parse(c.termino) - Date.parse(c.inicio)) / 86400000) + 1) : 1
+  // Quem entrou à mão pode ter passado do máximo: o novo fica dentro dos limites.
+  const quantidade = Math.min(LIMITES_ENSAIO.maximo, Math.max(count ?? 0, LIMITES_ENSAIO.minimo))
+  const novo = await criarEnsaio(c.ensaioDe, { dia, dias, quantidade, autor })
+  if (novo.erro || !novo.id) return { erro: novo.erro ?? "Não foi possível recomeçar o ensaio." }
   const apagado = await apagarEnsaio(c)
-  if (apagado.erro) return apagado
-  const novo = await criarEnsaio(c.ensaioDe, { dia, dias, quantidade: Math.max(count ?? 0, 6), autor })
-  return novo.erro ? novo : { id: novo.id, ok: "Ensaio recomeçado do zero." }
+  if (apagado.erro) {
+    console.error("recomeçar ensaio: apagar o antigo", apagado.erro)
+    return { id: novo.id, ok: "Ensaio recomeçado do zero, mas o antigo não pôde ser apagado: apague-o na lista de ensaios do congresso." }
+  }
+  return { id: novo.id, ok: "Ensaio recomeçado do zero." }
 }

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
-import { minimoPorGenero, ROTULO_OBJETO } from "@/lib/congressos/eleicoes"
+import { descreverParidade, minimoPorGenero, ROTULO_OBJETO } from "@/lib/congressos/eleicoes"
 import { obterCongresso } from "@/lib/db/congressos"
 import { dadosDaEleicaoB } from "@/lib/db/congressos-eleicoes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
@@ -69,7 +69,7 @@ export default async function EleicaoBPage({ params }: { params: Promise<{ id: s
               : `${e.vagas} vaga(s)`}
             {e.suplentes ? ` · ${e.suplentes} suplente(s)${e.porSegmento ? " por segmento" : ""}` : ""} ·{" "}
             {individual ? "candidaturas individuais, os mais votados" : e.apuracao === "proporcional" ? `proporcional${e.barreira ? `, barreira de ${e.barreira}%` : ""}` : "a chapa mais votada leva todas"}
-            {e.paridade ? ` · mínimo de ${minimoPorGenero(e.vagas, e.paridade)} de cada gênero (${e.paridade}%)` : ""} · {porUrna ? "voto secreto em urna" : "crachá"}
+            {e.paridade ? ` · ${descreverParidade(e, (u) => nomeSeg.get(u) ?? "segmento")}` : ""} · {porUrna ? "voto secreto em urna" : "crachá"}
             {e.inscricaoInicio || e.inscricaoFim
               ? ` · inscrição ${e.inscricaoInicio ? `de ${formatarDataHora(e.inscricaoInicio)} ` : ""}${e.inscricaoFim ? `até ${formatarDataHora(e.inscricaoFim)}` : ""}`
               : ""}
@@ -212,7 +212,7 @@ export default async function EleicaoBPage({ params }: { params: Promise<{ id: s
         <Card>
           <CardHeader>
             <CardTitle>Fiscais</CardTitle>
-            <CardDescription>Cada chapa indica quem fiscaliza a eleição toda ou uma urna. O nome sai na ata da urna.</CardDescription>
+            <CardDescription>Cada chapa indica quem fiscaliza a eleição toda ou uma urna. O que o fiscal apontar vai nas ocorrências da apuração da urna; a foto do boletim, assinada pela mesa e pelos fiscais, se anexa em Folhas em papel.</CardDescription>
           </CardHeader>
           <CardContent>
             <NovoFiscal
@@ -309,7 +309,7 @@ export default async function EleicaoBPage({ params }: { params: Promise<{ id: s
             <CardTitle>Composição eleita · {titulares.length} titular(es)</CardTitle>
             <CardDescription>
               {generoConta("f")} mulher(es) e {generoConta("m")} homem(ns) entre os titulares
-              {e.paridade ? ` · mínimo exigido: ${minimoPorGenero(titulares.length, e.paridade)} de cada` : ""}
+              {e.paridade ? (e.porSegmento ? ` · paridade de ${e.paridade}% aplicada dentro de cada segmento` : ` · mínimo exigido: ${minimoPorGenero(titulares.length, e.paridade)} de cada`) : ""}
               {e.posse === "data" && e.posseEm ? ` · posse em ${formatarData(e.posseEm)}` : " · posse imediata"}.
             </CardDescription>
           </CardHeader>

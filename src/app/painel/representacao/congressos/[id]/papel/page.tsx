@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
-import { ordemDaLista } from "@/lib/congressos/papel"
+import { assinaListaEmPapel, ordemDaLista } from "@/lib/congressos/papel"
 import { obterCongresso } from "@/lib/db/congressos"
 import { dadosDoDia, presencasDaSessao } from "@/lib/db/congressos-dia"
 import { alvosDoPapel, faltasDoPapelDo, listarAnexos, lotesDaSessao, type Anexo } from "@/lib/db/congressos-papel"
@@ -57,7 +57,7 @@ export default async function PapelPage({ params, searchParams }: { params: Prom
   const grupos = s
     ? ordemDaLista(
         d.participantes
-          .filter((p) => !!p.credenciadoEm && p.situacao === "confirmado")
+          .filter(assinaListaEmPapel)
           .map((p) => {
             const pr = presencas?.get(p.id)
             return {
@@ -107,7 +107,7 @@ export default async function PapelPage({ params, searchParams }: { params: Prom
           <CardHeader>
             <CardTitle>Lista de presença em papel</CardTitle>
             <CardDescription>
-              Imprima a lista da sessão, colha as assinaturas e, depois, marque aqui quem assinou — na mesma ordem da folha (por base e nome). Confira pelo nome: quem foi credenciado depois da impressão entra na tela e muda a numeração. Cada presença passa
+              Imprima a lista da sessão, colha as assinaturas e, depois, marque aqui quem assinou — na mesma ordem da folha (por base e nome). Confira pelo nome: quem foi credenciado depois da impressão entra na tela e muda a numeração. Quem foi credenciado para participar a distância não entra na folha. Cada presença passa
               pelas regras da porta e fica com o meio &quot;papel&quot;; se marcar errado, desfaça o lote.
             </CardDescription>
           </CardHeader>

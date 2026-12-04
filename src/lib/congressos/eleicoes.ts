@@ -48,6 +48,19 @@ export function minimoPorGenero(k: number, percentual: number): number {
   return Math.min(Math.ceil((k * percentual) / 100 - 1e-9), Math.floor(k / 2))
 }
 
+/**
+ * A regra da paridade em texto, como a apuração a aplica: sobre o total de
+ * vagas, ou, com candidatura por segmento, dentro de cada segmento.
+ */
+export function descreverParidade(r: Pick<RegrasEleicaoB, "porSegmento" | "vagasSegmento" | "vagas" | "paridade">, nomeSegmento: (id: string) => string = (id) => id): string | null {
+  if (!r.paridade) return null
+  if (!r.porSegmento) return `mínimo de ${minimoPorGenero(r.vagas, r.paridade)} de cada gênero (${r.paridade}%)`
+  const partes = Object.entries(r.vagasSegmento)
+    .filter(([, v]) => v > 0)
+    .map(([u, v]) => `${nomeSegmento(u)} ${minimoPorGenero(v, r.paridade)}`)
+  return `paridade de ${r.paridade}% dentro de cada segmento (mínimo de cada gênero: ${partes.join(", ") || "—"})`
+}
+
 export type Pessoa = { id: string; genero: string | null }
 
 /**
@@ -202,22 +215,29 @@ function apurarChapas(r: RegrasEleicaoB, chapas: ChapaApuracao[], saida: Resulta
   for (const b of bancadasS) for (const m of b.eleitos) saida.eleitos.set(m.participanteId, "suplente")
 }
 
-/** Individual: cada candidatura é uma chapa de uma pessoa. Os mais votados, com paridade; os seguintes, suplentes. */
+/**
+ * Individual: cada candidatura é uma chapa de uma pessoa. Os mais votados, com
+ * paridade; os seguintes, suplentes. Como na chapa, quem não teve voto não leva
+ * vaga (nem de suplente): com menos votados que vagas, a vaga fica sem preencher.
+ */
 function apurarIndividual(lista: ChapaApuracao[], vagas: number, suplentes: number, paridade: number, saida: ResultadoApuracao, rotulo = "") {
-  const ordenada = [...lista].sort(porVotos).filter((c) => c.membros.length > 0)
+  const ordenada = [...lista].sort(porVotos).filter((c) => c.membros.length > 0 && c.votos > 0)
   const pessoas = ordenada.map((c) => ({ id: c.id, genero: c.membros[0].genero, chapa: c }))
+  const preenchiveis = Math.min(vagas, pessoas.length)
+  if (preenchiveis < vagas)
+    saida.avisos.push(`${rotulo}Só ${pessoas.length} candidatura(s) tiveram voto para ${vagas} vaga(s): ${vagas - preenchiveis} vaga(s) ficam sem preencher.`)
   if (ordenada.length > vagas && vagas > 0) {
     const ultimo = ordenada[vagas - 1]
     const proximo = ordenada[vagas]
     if (ultimo && proximo && ultimo.votos === proximo.votos && ultimo.votos > 0)
       saida.avisos.push(`${rotulo}Empate em ${ultimo.votos} voto(s) na última vaga: desempatou pela inscrição mais antiga; confira o regimento.`)
   }
-  const t = eleitosComParidade(pessoas, vagas, paridade)
+  const t = eleitosComParidade(pessoas, preenchiveis, paridade)
   if (t.aviso) saida.avisos.push(rotulo + t.aviso)
-  if (t.pulados.length && t.eleitos.length === vagas) saida.avisos.push(`${rotulo}Paridade: ${t.pulados.length} candidatura(s) mais votada(s) ficaram de fora para o mínimo de cada gênero.`)
+  if (t.pulados.length && t.eleitos.length === preenchiveis) saida.avisos.push(`${rotulo}Paridade: ${t.pulados.length} candidatura(s) mais votada(s) ficaram de fora para o mínimo de cada gênero.`)
   const eleitos = new Set(t.eleitos.map((p) => p.id))
   const restantes = pessoas.filter((p) => !eleitos.has(p.id))
-  const s = eleitosComParidade(restantes, suplentes, paridade)
+  const s = eleitosComParidade(restantes, Math.min(suplentes, restantes.length), paridade)
   for (const c of lista) {
     const titular = eleitos.has(c.id)
     const suplente = s.eleitos.some((p) => p.id === c.id)
@@ -322,6 +342,15 @@ export const ROTULO_TESE: Record<ResultadoTese, string> = {
   rejeitada: "Rejeitada",
   nao_apreciada: "Não apreciada",
   retirada: "Retirada",
+}
+
+/**
+ * Quem está na delegação (modo "participa"): inscrito ou confirmado. A inclusão
+ * entra como inscrito e a ficha de indicação já lista os dois; o relato, o
+ * contador e a lista de quem falta seguem a mesma regra.
+ */
+export function naDelegacao(situacao: string | null | undefined): boolean {
+  return situacao === "inscrito" || situacao === "confirmado"
 }
 
 /** Resumo das teses levadas: quantas aprovadas (inteiras ou alteradas) do que foi apreciado. */

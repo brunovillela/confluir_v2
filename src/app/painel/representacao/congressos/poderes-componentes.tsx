@@ -326,7 +326,7 @@ export function AcoesCaso({
           variant="ghost"
           disabled={pendente}
           onClick={async () => {
-            if (!(await confirmar("Desfazer a decisão? O que ela mudou na pessoa volta ao que era, e o caso volta a aguardar julgamento."))) return
+            if (!(await confirmar("Desfazer a decisão? O que ela mudou na pessoa volta ao que era (se ela já foi credenciada com base na decisão, a credencial cai; se a decisão tirou a credencial, a pessoa credencia de novo na mesa), e o caso volta a aguardar julgamento."))) return
             iniciar(async () => avisar(await desfazerDecisaoAction(congressoId, id), setMsg))
           }}
         >
@@ -679,7 +679,19 @@ export function AcoesMesa({ congressoId, mesaId, instalada }: { congressoId: str
 // ── Link pessoal ────────────────────────────────────────────────────────────
 
 /** No link pessoal: recorrer do próprio caso ou (credenciado) impugnar a credencial de alguém. */
-export function PoderesNoLink({ token, podeRecorrer, podeImpugnar }: { token: string; podeRecorrer: boolean; podeImpugnar: boolean }) {
+export function PoderesNoLink({
+  token,
+  podeRecorrer,
+  podeImpugnar,
+  quemJulga = "a comissão",
+}: {
+  token: string
+  podeRecorrer: boolean
+  podeImpugnar: boolean
+  /** "a comissão" ou "a mesa" (quemJulgaTexto da regra configurada). */
+  quemJulga?: string
+}) {
+  const destino = quemJulga.replace(/^a /, "à ")
   const [modo, setModo] = useState<"recurso" | "impugnacao" | null>(null)
   const [motivo, setMotivo] = useState("")
   const [alvo, setAlvo] = useState<{ id: string; nome: string; base: string | null } | null>(null)
@@ -691,7 +703,7 @@ export function PoderesNoLink({ token, podeRecorrer, podeImpugnar }: { token: st
       <div className="flex flex-wrap items-center gap-2">
         {podeRecorrer && (
           <Button size="sm" variant="outline" onClick={() => setModo("recurso")}>
-            Recorrer à comissão
+            Recorrer {destino}
           </Button>
         )}
         {podeImpugnar && (
@@ -747,7 +759,7 @@ export function PoderesNoLink({ token, podeRecorrer, podeImpugnar }: { token: st
             })
           }
         >
-          Enviar à comissão
+          Enviar {destino}
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setModo(null)}>
           Cancelar

@@ -87,6 +87,36 @@ export function situacaoDaPesquisa(d: { modo: ModoPesquisa; dias: number; encerr
   return { aberta: true, fechaEm: fecha ? fecha.toISOString() : null, motivo: fecha ? "Aberta até o prazo." : "Aberta até o encerramento e alguns dias depois." }
 }
 
+/**
+ * O resultado em detalhe pode aparecer? Só com a pesquisa fechada e pelo
+ * menos MINIMO_PARA_MOSTRAR respostas: com ela aberta, comparar o resultado
+ * antes e depois de cada resposta (a participação tem hora) revelaria o que
+ * cada um respondeu. Vale para a edição atual e para a comparada.
+ */
+export function resultadoPodeAparecer(total: number, situacao: Pick<SituacaoPesquisa, "aberta">): boolean {
+  return total >= MINIMO_PARA_MOSTRAR && !situacao.aberta
+}
+
+/**
+ * Edições com que a pesquisa pode ser comparada: só as anteriores à atual,
+ * da mais próxima para a mais antiga. A data é a do congresso (início) e, sem
+ * ela, a do cadastro; com as duas no mesmo dia (ou sem data), desempata o
+ * número da edição.
+ */
+export function edicoesAnteriores<T extends { id: string; inicio: string | null; createdAt: string; edicao: number | null }>(atual: T, outras: T[]): T[] {
+  const quando = (x: T) => (x.inicio ?? x.createdAt ?? "").slice(0, 10)
+  const ref = quando(atual)
+  const antes = (x: T) => {
+    const q = quando(x)
+    if (q && ref && q !== ref) return q < ref
+    if (x.edicao != null && atual.edicao != null) return x.edicao < atual.edicao
+    return (x.createdAt ?? "") < (atual.createdAt ?? "")
+  }
+  return outras
+    .filter((x) => x.id !== atual.id && antes(x))
+    .sort((a, b) => quando(b).localeCompare(quando(a)) || (b.edicao ?? 0) - (a.edicao ?? 0) || (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+}
+
 export type Respostas = Record<string, string>
 
 /** Limpa e confere o que a pessoa enviou: só perguntas existentes, valores válidos, obrigatórias respondidas. */

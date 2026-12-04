@@ -56,7 +56,7 @@ import { congressosComCronograma, cronogramaDoCongresso, listarVersoesRegimento 
 import { estadoDoRegimento } from "@/lib/congressos/preparacao"
 import { hojeSP } from "@/lib/db/comum"
 import { ensaiosDo, progressoDo } from "@/lib/db/congressos-ensaio"
-import { LIMITES_ENSAIO } from "@/lib/congressos/ensaio"
+import { LIMITES_ENSAIO, linkDoExercicio } from "@/lib/congressos/ensaio"
 import { BotoesDoEnsaio, CriarEnsaio } from "../ensaio-componentes"
 import {
   AplicarOrdem,
@@ -127,7 +127,7 @@ export default async function CongressoPage({
   return (
     <>
       <RotuloTrilha valores={{ congressos: "Congressos", [id]: c.nome }} />
-      {c.ensaio && <FaixaDoEnsaio c={c} gestor={gestor} mostrarRoteiro={aba === "geral"} />}
+      {c.ensaio && <FaixaDoEnsaio c={c} gestor={gestor} operador={operador} mostrarRoteiro={aba === "geral"} />}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -169,12 +169,12 @@ export default async function CongressoPage({
 
       {aba === "geral" && <AbaGeral c={c} gestor={gestor} />}
       {aba === "participacao" && <AbaParticipacao c={c} gestor={gestor} />}
-      {aba === "preparacao" && <AbaPreparacao c={c} gestor={gestor} />}
+      {aba === "preparacao" && <AbaPreparacao c={c} gestor={gestor} relator={relator} />}
       {aba === "dia" && <AbaDia c={c} gestor={gestor} operador={operador} sessaoId={sp.sessao ?? null} />}
       {aba === "relatoria" && <AbaRelatoria c={c} relator={relator} />}
       {aba === "mocoes" && <AbaMocoes c={c} relator={relator} />}
       {aba === "encerramento" && <AbaEncerramento c={c} gestor={gestor} relator={relator} />}
-      {aba === "configuracao" && <AbaConfiguracao c={c} gestor={gestor} travado={travado} />}
+      {aba === "configuracao" && <AbaConfiguracao c={c} gestor={gestor} relator={relator} travado={travado} />}
       {aba === "papeis" && <AbaPapeis c={c} gestor={gestor} />}
       {aba === "delegacao" && <AbaDelegacao c={c} gestor={gestor} />}
       {aba === "programa" && <AbaPrograma c={c} gestor={gestor} />}
@@ -189,14 +189,14 @@ async function AbaParticipacao({ c, gestor }: { c: Congresso; gestor: boolean })
   const [teses, relato] = await Promise.all([listarTeses(c), dadosDoRelato(c)])
   const base = `/painel/representacao/congressos/${c.id}`
   const r = resumoTeses(teses.map((t) => t.resultado))
-  const confirmados = relato.confirmados
+  const delegacao = relato.delegacao
   return (
     <div className="grid gap-4">
       <Card>
         <CardHeader>
           <CardTitle>Delegação</CardTitle>
           <CardDescription>
-            {confirmados} confirmado(s). A entidade indica quem vai, manda a ficha assinada ao evento, e cada pessoa recebe o link pessoal — por onde envia o relato na volta.
+            {delegacao} na delegação. A entidade indica quem vai, manda a ficha assinada ao evento, e cada pessoa recebe o link pessoal — por onde envia o relato na volta.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
@@ -248,7 +248,7 @@ async function AbaParticipacao({ c, gestor }: { c: Congresso; gestor: boolean })
 
       <Card>
         <CardHeader>
-          <CardTitle>Relato · {relato.relatos.length} de {confirmados}</CardTitle>
+          <CardTitle>Relato · {relato.relatos.length} de {delegacao}</CardTitle>
           <CardDescription>
             Cada delegado envia o relato pelo link pessoal.{relato.semRelato.length ? ` Ainda não enviaram: ${relato.semRelato.join(", ")}.` : ""}
           </CardDescription>
@@ -408,7 +408,7 @@ async function AbaGeral({ c, gestor }: { c: Congresso; gestor: boolean }) {
         </Card>
       )}
 
-      {gestor && (
+      {gestor && !c.ensaio && (
         <Card>
           <CardHeader>
             <CardTitle>Página pública de inscrição</CardTitle>
@@ -629,7 +629,7 @@ async function AbaDia({ c, gestor, operador, sessaoId }: { c: Congresso; gestor:
 
 // ── Ensaio geral (Fase 14) ───────────────────────────────────────────────────
 
-async function FaixaDoEnsaio({ c, gestor, mostrarRoteiro }: { c: Congresso; gestor: boolean; mostrarRoteiro: boolean }) {
+async function FaixaDoEnsaio({ c, gestor, operador, mostrarRoteiro }: { c: Congresso; gestor: boolean; operador: boolean; mostrarRoteiro: boolean }) {
   const base = `/painel/representacao/congressos/${c.id}`
   const p = mostrarRoteiro ? await progressoDo(c).catch(() => null) : null
   return (
@@ -653,7 +653,7 @@ async function FaixaDoEnsaio({ c, gestor, mostrarRoteiro }: { c: Congresso; gest
                   {Math.min(x.feitos, x.alvo)}/{x.alvo}
                 </Badge>
                 <span>
-                  <Link href={`${base}?aba=${x.aba}`} className="font-medium hover:underline">
+                  <Link href={linkDoExercicio(base, x)} className="font-medium hover:underline">
                     {x.titulo}
                   </Link>
                   <span className="text-muted-foreground block text-xs">{x.como}</span>
@@ -664,12 +664,14 @@ async function FaixaDoEnsaio({ c, gestor, mostrarRoteiro }: { c: Congresso; gest
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Button asChild size="sm" variant="outline">
-          <a href={`${base}/ensaio/fichas`} target="_blank" rel="noopener noreferrer">
-            <FileText />
-            Fichas com o QR de cada participante
-          </a>
-        </Button>
+        {operador && (
+          <Button asChild size="sm" variant="outline">
+            <a href={`${base}/ensaio/fichas`} target="_blank" rel="noopener noreferrer">
+              <FileText />
+              Fichas com o QR de cada participante
+            </a>
+          </Button>
+        )}
         {gestor && <BotoesDoEnsaio congressoId={c.id} />}
       </div>
     </div>
@@ -709,7 +711,7 @@ async function CartaoEnsaio({ c }: { c: Congresso }) {
   )
 }
 
-async function AbaPreparacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
+async function AbaPreparacao({ c, gestor, relator }: { c: Congresso; gestor: boolean; relator: boolean }) {
   const base = `/painel/representacao/congressos/${c.id}`
   const [versoes, cron, edicoes] = await Promise.all([listarVersoesRegimento(c), cronogramaDoCongresso(c), gestor ? congressosComCronograma(c.id) : Promise.resolve([])])
   const reg = estadoDoRegimento(versoes)
@@ -753,11 +755,13 @@ async function AbaPreparacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
                   : `Em vigor a versão ${reg.vigente!.numero}, aprovada em ${formatarDataHora(reg.vigente!.decididoEm ?? reg.vigente!.createdAt)}.`}
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline" size="sm">
-            <Link href={`${base}/regimento`}>Abrir o regimento</Link>
-          </Button>
-        </CardContent>
+        {relator && (
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`${base}/regimento`}>Abrir o regimento</Link>
+            </Button>
+          </CardContent>
+        )}
       </Card>
 
       <Card className="lg:row-span-2">
@@ -771,7 +775,9 @@ async function AbaPreparacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
         </CardHeader>
         <CardContent className="grid gap-4">
           {!cron.projeto ? (
-            gestor ? (
+            c.ensaio ? (
+              <p className="text-muted-foreground text-sm">O ensaio não tem cronograma: ele é do congresso de verdade.</p>
+            ) : gestor ? (
               <CriarCronograma congressoId={c.id} edicoes={edicoes} temData={!!c.inicio} />
             ) : (
               <p className="text-muted-foreground text-sm">A comissão ainda não criou o cronograma.</p>
@@ -835,6 +841,7 @@ async function AbaPreparacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
         </CardContent>
       </Card>
 
+      {!c.ensaio && (
       <Card>
         <CardHeader>
           <CardTitle>Próxima edição</CardTitle>
@@ -851,13 +858,14 @@ async function AbaPreparacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
           </CardContent>
         )}
       </Card>
+      )}
     </div>
   )
 }
 
 // ── Configuração ─────────────────────────────────────────────────────────────
 
-async function AbaConfiguracao({ c, gestor, travado }: { c: Congresso; gestor: boolean; travado: boolean }) {
+async function AbaConfiguracao({ c, gestor, relator, travado }: { c: Congresso; gestor: boolean; relator: boolean; travado: boolean }) {
   const versoes = await versoesDaConfig(c.id)
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
@@ -876,13 +884,13 @@ async function AbaConfiguracao({ c, gestor, travado }: { c: Congresso; gestor: b
                 : "Enquanto não for aprovado, a comissão ajusta livremente. Cada gravação vira uma versão."}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          {relator && <CardContent>
             <Button asChild variant="outline" size="sm">
               <Link href={`/painel/representacao/congressos/${c.id}/regimento`}>
                 {c.regimentoAprovadoEm ? "Ver o regimento e as versões" : "Proposta, destaques e aprovação do regimento"}
               </Link>
             </Button>
-          </CardContent>
+          </CardContent>}
         </Card>
         {gestor && (
           <Card>
@@ -1237,6 +1245,7 @@ async function AbaParticipantes({
     if (p.grupoId && p.situacao !== "cancelado" && p.situacao !== "recusado") ocupacao.set(p.grupoId, (ocupacao.get(p.grupoId) ?? 0) + 1)
   }
   const opcoes = {
+    ensaio: c.ensaio,
     papeis: papeis.map((p) => ({ id: p.id, nome: p.nome, categoria: p.categoria })),
     unidades: unidades.map((u) => ({ id: u.id, nome: u.nome })),
     grupos: programa.grupos.map((g) => ({ id: g.id, nome: g.nome, vagas: g.vagas, ocupadas: ocupacao.get(g.id) ?? 0 })),
@@ -1423,6 +1432,9 @@ async function AbaRelatoria({ c, relator }: { c: Congresso; relator: boolean }) 
           </Button>
           <Button asChild variant="outline">
             <Link href={`${base}/regimento`}>Regimento e destaques</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={`${base}/poderes`}>Verificação de poderes</Link>
           </Button>
           <BotaoFolhasEmPapel c={c} tipos={["mocao", "urna"]} />
           {valor(c.config, "propostas.ia") !== "desligada" && (
@@ -1742,7 +1754,7 @@ async function AbaEncerramento({ c, gestor, relator }: { c: Congresso; gestor: b
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {modoPesquisa !== "nao" && (
+            {modoPesquisa !== "nao" && relator && (
               <Button asChild size="sm" variant="outline">
                 <Link href={`${base}/pesquisa`}>{gestor ? "Perguntas e resultado" : "Ver o resultado"}</Link>
               </Button>
@@ -1754,11 +1766,13 @@ async function AbaEncerramento({ c, gestor, relator }: { c: Congresso; gestor: b
             <CardTitle>Memória das edições</CardTitle>
             <CardDescription>O que todos os congressos já deliberaram, com a situação do cumprimento, e os temas que voltam de uma edição para outra.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <Button asChild size="sm" variant="outline">
-              <Link href="/painel/representacao/congressos/memoria">Buscar no que já foi decidido</Link>
-            </Button>
-          </CardContent>
+          {relator && (
+            <CardContent>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/painel/representacao/congressos/memoria">Buscar no que já foi decidido</Link>
+              </Button>
+            </CardContent>
+          )}
         </Card>
       </div>
 

@@ -173,28 +173,51 @@ export type ChaveExercicio =
   | "contagem"
   | "resolucao"
 
-export type Exercicio = { chave: ChaveExercicio; titulo: string; como: string; alvo: number; aba: string }
+/**
+ * `aba` é o destino do exercício e `rota` diz o que ele é: uma aba da página
+ * do congresso (`?aba=…`) ou uma sub-rota dele (`/[id]/credenciamento`).
+ * Monte o link com `linkDoExercicio`; o teste de unidade confere os destinos.
+ */
+export type Exercicio = { chave: ChaveExercicio; titulo: string; como: string; alvo: number; aba: string; rota: boolean }
 
 /** O que a mesa, a porta, a relatoria e a coordenação treinam, na ordem do dia do congresso. */
 export const EXERCICIOS: Exercicio[] = [
-  { chave: "credenciar", titulo: "Credenciar na mesa", como: "Busque pelo nome ou leia o QR da ficha, confira e credencie; imprima um crachá.", alvo: 10, aba: "credenciamento" },
-  { chave: "substituir", titulo: "Trocar titular por suplente", como: "Na mesa, coloque um suplente no lugar de um delegado que faltou.", alvo: 1, aba: "credenciamento" },
-  { chave: "presenca", titulo: "Presença na sessão", como: "Na porta da sessão, leia os crachás ou use a chamada; peça a alguém que marque pelo link pessoal com o código da sala.", alvo: 10, aba: "dia" },
-  { chave: "papel", titulo: "Lista em papel", como: "Imprima a lista de presença, assine algumas linhas e lance de volta em Folhas em papel.", alvo: 1, aba: "papel" },
-  { chave: "relatoria", titulo: "Relatoria do grupo", como: "Pelo link do relator, registre propostas, altere uma redação e consolide.", alvo: 3, aba: "relatoria" },
-  { chave: "mocao", titulo: "Moção com assinaturas", como: "Apresente uma moção e colha assinaturas pelos links pessoais (QR da moção).", alvo: 5, aba: "mocoes" },
-  { chave: "fala", titulo: "Fila de fala", como: "Na plenária ao vivo, inscreva falas, use o cronômetro e passe uma questão de ordem à frente.", alvo: 3, aba: "plenaria" },
-  { chave: "votacao_vivo", titulo: "Votação ao vivo", como: "Abra uma votação, vote por alguns links e pela estação e apure.", alvo: 1, aba: "plenaria" },
-  { chave: "contagem", titulo: "Contagem em crachá", como: "Registre o resultado de uma votação contada no salão.", alvo: 1, aba: "plenaria" },
-  { chave: "resolucao", titulo: "Resolução no encerramento", como: "Transforme uma proposta aprovada em resolução, com responsável e prazo.", alvo: 1, aba: "encerramento" },
+  { chave: "credenciar", titulo: "Credenciar na mesa", como: "Busque pelo nome ou leia o QR da ficha, confira e credencie; imprima um crachá.", alvo: 10, aba: "credenciamento", rota: true },
+  { chave: "substituir", titulo: "Trocar titular por suplente", como: "Na mesa, coloque um suplente no lugar de um delegado que faltou.", alvo: 1, aba: "credenciamento", rota: true },
+  { chave: "presenca", titulo: "Presença na sessão", como: "Na porta da sessão, leia os crachás ou use a chamada; peça a alguém que marque pelo link pessoal com o código da sala.", alvo: 10, aba: "dia", rota: false },
+  { chave: "papel", titulo: "Lista em papel", como: "Imprima a lista de presença, assine algumas linhas e lance de volta em Folhas em papel.", alvo: 1, aba: "papel", rota: true },
+  { chave: "relatoria", titulo: "Relatoria do grupo", como: "Pelo link do relator, registre propostas, altere uma redação e consolide.", alvo: 3, aba: "relatoria", rota: false },
+  { chave: "mocao", titulo: "Moção com assinaturas", como: "Apresente uma moção e colha assinaturas pelos links pessoais (QR da moção).", alvo: 5, aba: "mocoes", rota: false },
+  { chave: "fala", titulo: "Fila de fala", como: "Na plenária ao vivo, inscreva falas, use o cronômetro e passe uma questão de ordem à frente.", alvo: 3, aba: "plenaria", rota: true },
+  { chave: "votacao_vivo", titulo: "Votação ao vivo", como: "Abra uma votação, vote por alguns links e pela estação e apure.", alvo: 1, aba: "plenaria", rota: true },
+  { chave: "contagem", titulo: "Contagem em crachá", como: "Registre o resultado de uma votação contada no salão.", alvo: 1, aba: "plenaria", rota: true },
+  { chave: "resolucao", titulo: "Resolução no encerramento", como: "Transforme uma proposta aprovada em resolução, com responsável e prazo.", alvo: 1, aba: "encerramento", rota: false },
 ]
+
+/** O link de cada exercício: aba da página do congresso ou sub-rota dele. `base` = /painel/representacao/congressos/<id>. */
+export function linkDoExercicio(base: string, e: Pick<Exercicio, "aba" | "rota">): string {
+  return e.rota ? `${base}/${e.aba}` : `${base}?aba=${e.aba}`
+}
+
+/** Exercícios que contam pessoas: a meta não passa de quantos podem ser credenciados (os confirmados). */
+const POR_PESSOA: readonly ChaveExercicio[] = ["credenciar", "presenca"]
 
 export type ProgressoExercicio = Exercicio & { feitos: number; concluido: boolean }
 
-export function progressoDoEnsaio(contagens: Partial<Record<ChaveExercicio, number>>): { itens: ProgressoExercicio[]; concluidos: number; total: number } {
+/**
+ * `confirmados`: quantos participantes do ensaio estão confirmados (só eles
+ * credenciam). Com menos gente que a meta, a meta de credenciar e de presença
+ * passa a ser esse número — um ensaio de 6 pessoas não fica para sempre em 6/10.
+ */
+export function progressoDoEnsaio(
+  contagens: Partial<Record<ChaveExercicio, number>>,
+  confirmados?: number | null
+): { itens: ProgressoExercicio[]; concluidos: number; total: number } {
+  const teto = confirmados == null || !Number.isFinite(confirmados) ? null : Math.max(1, Math.floor(confirmados))
   const itens = EXERCICIOS.map((e) => {
+    const alvo = teto !== null && POR_PESSOA.includes(e.chave) ? Math.min(e.alvo, teto) : e.alvo
     const feitos = Math.max(0, Math.floor(contagens[e.chave] ?? 0))
-    return { ...e, feitos, concluido: feitos >= e.alvo }
+    return { ...e, alvo, feitos, concluido: feitos >= alvo }
   })
   return { itens, concluidos: itens.filter((i) => i.concluido).length, total: itens.length }
 }

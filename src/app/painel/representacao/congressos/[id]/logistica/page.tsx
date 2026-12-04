@@ -13,10 +13,12 @@ import {
   ROTULO_BASE_RATEIO,
   ROTULO_CATEGORIA,
   ROTULO_MODAL_LOGISTICA,
+  ROTULO_PAGAMENTO_RATEIO,
   ROTULO_QUARTO_LOGISTICA,
   podeAlterar,
   podeEncaminhar,
   resumoDoOrcamento,
+  situacaoPagamentoRateio,
   totalARatear,
   type EntradaLogistica,
 } from "@/lib/congressos/logistica"
@@ -120,7 +122,7 @@ export default async function LogisticaPage({ params }: { params: Promise<{ id: 
       {!r.cidade && (
         <Alert>
           <AlertDescription>
-            Falta a <Link href={`${base}?aba=configuracao`} className="underline underline-offset-2">cidade do congresso</Link> (Configuração → Programa): é o destino
+            Falta a <Link href={`${base}?aba=configuracao`} className="underline underline-offset-2">cidade do congresso</Link> (Configuração → Programa e grupos): é o destino
             das passagens e a cidade da hospedagem nos pedidos de viagem.
           </AlertDescription>
         </Alert>
@@ -204,7 +206,7 @@ export default async function LogisticaPage({ params }: { params: Promise<{ id: 
           <CardHeader>
             <CardTitle>Rateio das despesas entre as entidades</CardTitle>
             <CardDescription>
-              Base: {ROTULO_BASE_RATEIO[r.baseRateio]} (Configuração → Elegibilidade). A divisão é em centavos e a soma bate com o total. É separado da taxa de
+              Base: {ROTULO_BASE_RATEIO[r.baseRateio]} (Configuração → Quem pode participar). A divisão é em centavos e a soma bate com o total. É separado da taxa de
               inscrição e não bloqueia o credenciamento. Cada entidade vê a sua parte no link dela.
             </CardDescription>
           </CardHeader>
@@ -227,14 +229,14 @@ export default async function LogisticaPage({ params }: { params: Promise<{ id: 
                 </div>
                 <ul className="grid gap-1 text-sm">
                   {vigente.entidades.map((e) => {
-                    const pagoParte = e.pagoEm && e.pagoValor != null && e.pagoValor + 0.005 < e.valor
+                    const sit = situacaoPagamentoRateio(e)
                     return (
                       <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
                         <span className="font-medium">{e.entidade}</span>
                         <span className="text-muted-foreground text-xs">{r.baseRateio === "partes_iguais" ? "parte igual" : `${e.quantidade} na base`}</span>
                         <span className="ml-auto font-medium tabular-nums">{formatarMoeda(e.valor)}</span>
-                        <Badge variant={e.pagoEm ? (pagoParte ? "warning" : "success") : "secondary"}>
-                          {e.pagoEm ? `${pagoParte ? "Pago em parte" : "Pago"} ${formatarData(e.pagoEm)}${e.pagoValor != null ? ` · ${formatarMoeda(e.pagoValor)}` : ""}` : "Pendente"}
+                        <Badge variant={sit === "pendente" ? "secondary" : sit === "pago_parte" ? "warning" : "success"}>
+                          {e.pagoEm ? `${ROTULO_PAGAMENTO_RATEIO[sit]} ${formatarData(e.pagoEm)}${e.pagoValor != null ? ` · ${formatarMoeda(e.pagoValor)}` : ""}` : ROTULO_PAGAMENTO_RATEIO.pendente}
                         </Badge>
                         <PagamentoRateio congressoId={id} id={e.id} valor={e.valor} pagoEm={e.pagoEm} pagoValor={e.pagoValor} pagoObs={e.pagoObs} />
                       </li>

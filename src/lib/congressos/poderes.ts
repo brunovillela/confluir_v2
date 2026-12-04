@@ -15,6 +15,11 @@ export type SituacaoCaso = "aberto" | "deferido" | "indeferido" | "retirado"
 export type PlenariaCaso = "pendente" | "mantida" | "reformada"
 export type QuemJulga = "comissao" | "mesa" | "nao_ha"
 
+/** Quem julga, para as mensagens ("Vai para o julgamento d{a mesa}"). */
+export function quemJulgaTexto(q: QuemJulga): "a mesa" | "a comissão" {
+  return q === "mesa" ? "a mesa" : "a comissão"
+}
+
 export const ROTULO_TIPO_CASO: Record<TipoCaso, string> = {
   impugnacao: "Impugnação",
   recurso: "Recurso",
@@ -120,29 +125,58 @@ export function efeitoDoDeferimento(pedido: PedidoCaso, p: EstadoPessoa, papelPe
   }
 }
 
+/** O efeito foi a liberação (credenciar ou confirmar a inscrição) de quem não estava credenciado. */
+export function efeitoLibera(e: Efeito): boolean {
+  return e.mudanca.credenciado === undefined && e.mudanca.papelId === undefined && !e.antes.credenciado
+}
+
+/** O efeito tirou a credencial de quem estava credenciado. */
+export function efeitoTirouCredencial(e: Efeito): boolean {
+  return e.mudanca.credenciado === false && e.antes.credenciado
+}
+
 /**
- * Desfazer o efeito (a plenária reformou a decisão). Só volta o que a
- * decisão mudou; a credencial retirada não volta sozinha (a pessoa passa de
- * novo pela mesa, que emite outro crachá).
+ * Desfazer o efeito (a plenária reformou a decisão, ou a comissão a desfez
+ * por engano). Volta o que a decisão mudou. A credencial retirada não volta
+ * sozinha: a pessoa passa de novo pela mesa, que emite outro crachá, e o caso
+ * a libera do prazo. Já a liberação desfeita derruba a credencial que a mesa
+ * tenha dado com base nela; para isso, informe `atual` (a pessoa agora).
  */
-export function reverterEfeito(e: Efeito): Mudanca {
+export function reverterEfeito(e: Efeito, atual?: { credenciado: boolean }): Mudanca {
   const m: Mudanca = {}
   if (e.mudanca.situacao !== undefined) m.situacao = e.antes.situacao
   if (e.mudanca.papelId !== undefined) m.papelId = e.antes.papelId
+  if (atual?.credenciado && efeitoLibera(e)) m.credenciado = false
   return m
 }
+
+type CasoLibera = { numero: number; pedido: PedidoCaso; situacao: SituacaoCaso; plenaria: PlenariaCaso | null }
 
 /**
  * O caso que libera o credenciamento fora do prazo: a comissão (ou a plenária) decidiu que a pessoa entra.
  * Vale o pedido de credenciar/confirmar deferido e não reformado, o indeferido que a plenária reformou,
  * e o descredenciamento que a plenária desfez (a credencial antiga caiu; a pessoa credencia de novo).
+ * `desfeitas`: casos cuja decisão tirou a credencial e depois foi desfeita pela comissão (engano). A
+ * pessoa também credencia de novo, mesmo que o caso volte a ser julgado e acabe indeferido.
  */
-export function casoQueLibera(casos: { numero: number; pedido: PedidoCaso; situacao: SituacaoCaso; plenaria: PlenariaCaso | null }[]): number | null {
-  const entra = (x: (typeof casos)[number]) =>
+export function casoQueLibera(casos: CasoLibera[], desfeitas: number[] = []): number | null {
+  const entra = (x: CasoLibera) =>
     x.pedido === "credenciar" || x.pedido === "confirmar"
       ? (x.situacao === "deferido" && x.plenaria !== "reformada") || (x.situacao === "indeferido" && x.plenaria === "reformada")
       : x.pedido === "descredenciar" && x.situacao === "deferido" && x.plenaria === "reformada"
-  return casos.find(entra)?.numero ?? null
+  return casos.find(entra)?.numero ?? desfeitas[0] ?? null
+}
+
+/**
+ * Avisos para a mesa de credenciamento sobre uma pessoa: cada caso em análise
+ * e, se houver, o caso que a libera do prazo (a mesma regra de `casoQueLibera`).
+ */
+export function avisosDosCasos(casos: (CasoLibera & { tipo: TipoCaso })[], desfeitas: number[] = []): string[] {
+  const avisos = casos.filter((x) => x.situacao === "aberto").map((x) => `${ROTULO_TIPO_CASO[x.tipo]} em análise na comissão (caso ${x.numero}).`)
+  const pelaDecisao = casoQueLibera(casos)
+  if (pelaDecisao !== null) avisos.push(`Liberada pela comissão de verificação de poderes (caso ${pelaDecisao}): credencia mesmo fora do prazo.`)
+  else if (desfeitas.length) avisos.push(`A decisão que tirou a credencial foi desfeita (caso ${desfeitas[0]}): credencie de novo, mesmo fora do prazo.`)
+  return avisos
 }
 
 /** Quem tem impugnação aberta e, pela regra, está com o voto suspenso. */

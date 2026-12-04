@@ -50,8 +50,19 @@ export function cpfValido(cpf: string): boolean {
 // ── Taxa e rateio ───────────────────────────────────────────────────────────
 
 /**
- * Quanto a entidade deve. Por pessoa: valor × delegados da entidade.
- * Rateio: o valor total dividido pela proporção de delegados da entidade.
+ * Quem conta na taxa da entidade, nos dois modos (por pessoa e rateio): quem
+ * a entidade manda para credenciar — delegado, nato e suplente (o suplente
+ * credencia por conta própria, com prazo dele). Observador não é da delegação
+ * da entidade. Só entra quem não está cancelado, recusado nem na espera.
+ */
+export function contaNaTaxa(categoria: string | null | undefined): boolean {
+  return categoria === "delegado" || categoria === "nato" || categoria === "suplente"
+}
+
+/**
+ * Quanto a entidade deve. Por pessoa: valor × pessoas da entidade que contam
+ * na taxa (`contaNaTaxa`). Rateio: o valor total dividido pela proporção
+ * dessas pessoas. `delegadosDaEntidade`/`delegadosTotal` são essa contagem.
  */
 export function taxaDaEntidade(d: { modo: string; valor: number; delegadosDaEntidade: number; delegadosTotal: number }): number {
   if (d.modo === "pessoa") return Math.round(d.valor * d.delegadosDaEntidade * 100) / 100

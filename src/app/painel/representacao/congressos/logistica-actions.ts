@@ -1,5 +1,6 @@
 "use server"
 
+import { mensagemErro } from "@/lib/erro-amigavel"
 import { revalidatePath } from "next/cache"
 
 import { requirePermissao } from "@/lib/auth"
@@ -39,7 +40,7 @@ async function rodar<T extends Resp>(congressoId: string, chave: string, outras:
     if (!r.erro) revalidatePath(`/painel/representacao/congressos/${congressoId}`, "layout")
     return r
   } catch (e) {
-    return { erro: e instanceof Error ? e.message : "Não foi possível concluir." }
+    return { erro: mensagemErro(e) }
   }
 }
 

@@ -947,6 +947,8 @@ type OpcoesParticipante = {
   pedeAcessibilidade: boolean
   pedeNomeSocial: boolean
   temGrupos: boolean
+  /** Ensaio geral: só nomes fictícios (o banco recusa filiado, e-mail, CPF e telefone). */
+  ensaio?: boolean
 }
 
 export function ParticipanteForm({
@@ -979,15 +981,22 @@ export function ParticipanteForm({
   const envio = useEnvioFormulario(acao, estado, { manter: !!participante })
   const [papelId, setPapelId] = useState(participante?.papelId ?? opcoes.papeis[0]?.id ?? "")
   const categoria = opcoes.papeis.find((p) => p.id === papelId)?.categoria
-  const [deFiliado, setDeFiliado] = useState(!participante)
+  const ensaio = opcoes.ensaio === true
+  const [deFiliado, setDeFiliado] = useState(!participante && !ensaio)
 
   return (
     <form action={acao} {...envio} className="grid gap-4">
       <input type="hidden" name="congresso_id" value={congressoId} />
       {participante && <input type="hidden" name="id" value={participante.id} />}
-      {participante?.filiacaoId && <input type="hidden" name="filiado_id" value={participante.filiacaoId} />}
+      {!ensaio && participante?.filiacaoId && <input type="hidden" name="filiado_id" value={participante.filiacaoId} />}
 
-      {!participante && (
+      {ensaio && (
+        <p className="text-muted-foreground text-sm">
+          No ensaio só entram nomes fictícios: sem filiado, e-mail, CPF ou telefone.
+        </p>
+      )}
+
+      {!participante && !ensaio && (
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" variant={deFiliado ? "default" : "outline"} onClick={() => setDeFiliado(true)}>
             Filiado
@@ -1010,10 +1019,12 @@ export function ParticipanteForm({
             <Label htmlFor="p-nome">Nome</Label>
             <Input id="p-nome" name="nome" required defaultValue={participante?.nome ?? ""} />
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="p-cpf">CPF</Label>
-            <Input id="p-cpf" name="cpf" inputMode="numeric" defaultValue={participante?.cpf ?? ""} />
-          </div>
+          {!ensaio && (
+            <div className="grid gap-1.5">
+              <Label htmlFor="p-cpf">CPF</Label>
+              <Input id="p-cpf" name="cpf" inputMode="numeric" defaultValue={participante?.cpf ?? ""} />
+            </div>
+          )}
         </div>
       )}
 
@@ -1079,14 +1090,18 @@ export function ParticipanteForm({
             <Input id="p-social" name="nome_social" defaultValue={participante?.nomeSocial ?? ""} />
           </div>
         )}
-        <div className="grid gap-1.5">
-          <Label htmlFor="p-email">E-mail</Label>
-          <Input id="p-email" name="email" type="email" defaultValue={participante?.email ?? ""} />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="p-tel">Telefone</Label>
-          <Input id="p-tel" name="telefone" defaultValue={participante?.telefone ?? ""} />
-        </div>
+        {!ensaio && (
+          <>
+            <div className="grid gap-1.5">
+              <Label htmlFor="p-email">E-mail</Label>
+              <Input id="p-email" name="email" type="email" defaultValue={participante?.email ?? ""} />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="p-tel">Telefone</Label>
+              <Input id="p-tel" name="telefone" defaultValue={participante?.telefone ?? ""} />
+            </div>
+          </>
+        )}
         {opcoes.pedeGenero && (
           <div className="grid gap-1.5">
             <Label htmlFor="p-genero">Gênero</Label>

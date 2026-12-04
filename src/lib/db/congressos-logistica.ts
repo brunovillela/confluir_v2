@@ -264,7 +264,7 @@ export async function encaminharAViagens(
   if (noEnsaio) return { erro: noEnsaio }
   if (participanteIds.length > LOTE_ENCAMINHAMENTO) return { erro: `Encaminhe no máximo ${LOTE_ENCAMINHAMENTO} pessoas por vez.` }
   const r = regrasDaLogistica(c)
-  if (!r.cidade) return { erro: "Informe a cidade do congresso na Configuração (Programa) — é o destino das passagens." }
+  if (!r.cidade) return { erro: "Informe a cidade do congresso em Configuração → Programa e grupos — é o destino das passagens." }
   if (!d.autor.usuarioId) return { erro: "Sessão sem usuário." }
   const erroDepto = await conferirDepartamento(d.departamentoId)
   if (erroDepto || !d.departamentoId) return { erro: erroDepto ?? "Escolha o departamento que paga." }

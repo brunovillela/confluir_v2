@@ -296,7 +296,7 @@ export async function faltasDoPapelDo(c: Congresso): Promise<FaltaDoPapel[]> {
         .order("id")
         .range(de, ate)
     ),
-    admin.from("congresso_urnas").select("id, nome, apurada_em").eq("emp_proprietaria_id", emp).eq("congresso_id", c.id),
+    admin.from("congresso_urnas").select("id, nome, apurada_em, eleicao:congresso_eleicoes(forma_voto)").eq("emp_proprietaria_id", emp).eq("congresso_id", c.id),
   ])
   const an = anexos.data ?? []
   const conta = <T,>(xs: T[], f: (x: T) => boolean) => xs.filter(f).length
@@ -314,12 +314,17 @@ export async function faltasDoPapelDo(c: Congresso): Promise<FaltaDoPapel[]> {
       assinaturasPapel: conta(assinaturas, (a) => a.mocao_id === m.id && a.versao === m.versao),
       versoesComFolha: an.filter((a) => a.tipo === "mocao" && a.mocao_id === m.id).map((a) => a.mocao_versao as number),
     })),
-    urnas: (urnas.data ?? []).map((u) => ({
-      id: u.id as string,
-      nome: u.nome as string,
-      apurada: !!u.apurada_em,
-      anexos: conta(an, (a) => a.tipo === "urna" && a.urna_id === u.id),
-    })),
+    urnas: (urnas.data ?? []).map((u) => {
+      // Eleição por crachá não tem boletim de urna: a urna dela (que sobrou de quando era por urna) não é cobrada.
+      const e = (Array.isArray(u.eleicao) ? u.eleicao[0] : u.eleicao) as { forma_voto: string } | null
+      return {
+        id: u.id as string,
+        nome: u.nome as string,
+        apurada: !!u.apurada_em,
+        anexos: conta(an, (a) => a.tipo === "urna" && a.urna_id === u.id),
+        porUrna: e ? e.forma_voto !== "cracha" : undefined,
+      }
+    }),
   })
 }
 

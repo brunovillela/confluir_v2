@@ -43,7 +43,7 @@ você salva.
 | Regra na tela | O que faz |
 | --- | --- |
 | **Taxa de inscrição** | **Nenhuma**, **Por pessoa** ou **Rateio por entidade** |
-| **Valor da taxa** | Por pessoa: o valor cobrado de cada pessoa da delegação. Rateio: o total, dividido entre as entidades pelo número de delegados |
+| **Valor da taxa** | Conta quem a entidade manda para credenciar: delegados, natos e suplentes confirmados. Por pessoa: o valor cobrado de cada um deles. Rateio: o total, dividido entre as entidades pelo número deles |
 | **Credenciar só com a taxa da entidade paga** | Ligada, a mesa de credenciamento avisa ou bloqueia quem é de entidade com a taxa pendente, conforme a regra **Se a conferência falhar** |
 | **Se a conferência falhar** | **Avisa e a comissão decide** ou **Bloqueia** |
 | **Quem paga as despesas** | **A entidade que promove**, **Cada entidade paga a sua delegação** ou **Rateio entre as entidades** |
@@ -184,15 +184,20 @@ O valor de cada entidade é calculado sozinho:
 - **Por pessoa**: o **Valor da taxa** vezes as pessoas da delegação (delegados,
   natos e suplentes).
 - **Rateio por entidade**: o **Valor da taxa** é o total, dividido pela
-  proporção de delegados (delegados e natos) de cada entidade.
+  proporção das mesmas pessoas (delegados, natos e suplentes) de cada
+  entidade.
+
+Nos dois modos, conta quem a entidade manda para credenciar: delegados, natos
+e suplentes. Observador não entra.
 
 Quem está cancelado, recusado ou na lista de espera não entra na conta.
 Entidade com valor zero aparece como **Sem taxa**.
 
 Para registrar o pagamento, na coluna **Taxa**, informe a data, o valor pago e,
 se quiser, uma observação, e clique em **Registrar pagamento**. Valor menor que
-o devido deixa a situação em **Paga em parte**. **Desfazer pagamento** volta a
-**Pendente**, sem pedir confirmação.
+o devido deixa a situação em **Paga em parte**. **Desfazer pagamento** pede
+confirmação ("Desfazer o pagamento da taxa? A taxa da entidade volta a
+Pendente; a data e o valor registrados se perdem.") e volta a **Pendente**.
 
 ### Na mesa de credenciamento
 
@@ -228,7 +233,8 @@ criança: quem inscreve é o responsável.
 </PassoAPasso>
 
 O responsável vê, no link, o nome, a idade e a situação de cada criança, e pode
-cancelar a inscrição pelo X.
+cancelar a inscrição pelo X. O X pede confirmação: para voltar, é preciso
+inscrever de novo, e a vaga pode já ter sido ocupada.
 
 A página **Creche** do painel mostra, no alto, quantas crianças ocupam vaga, as
 vagas e a faixa de idade. A tabela traz **Criança** (idade e nascimento),
@@ -254,7 +260,8 @@ Dois avisos podem aparecer no alto:
 - Com **Cada entidade paga a sua delegação**: as necessidades de cada pessoa
   aparecem no link da entidade, que cuida delas. Encaminhe à Viagens só quem a
   entidade promotora vai bancar.
-- Sem a **Cidade do congresso**: o link leva à configuração para preenchê-la.
+- Sem a **Cidade do congresso**: o link leva à configuração para preenchê-la
+  (**Configuração → Programa e grupos**).
 
 ### O que cada pessoa precisa
 
@@ -403,7 +410,8 @@ projeto.
 Aparece quando **Quem paga as despesas** = **Rateio entre as entidades**. É
 separado da taxa de inscrição e **não** bloqueia o credenciamento.
 
-A divisão segue a **Base do rateio das despesas**: delegados (e natos)
+A divisão segue a **Base do rateio das despesas** (o cartão lembra onde ela
+fica: **Configuração → Quem pode participar**): delegados (e natos)
 confirmados de cada entidade, credenciados de cada entidade ou partes iguais
 entre as entidades que têm alguém na base. A conta é feita em centavos e a
 soma das partes bate exatamente com o total. Antes de fechar, a página mostra
@@ -423,7 +431,8 @@ quanto cada entidade tem na base naquele momento.
   <Passo titulo="Demonstrativo em PDF">
     Com o rateio fechado, **Demonstrativo em PDF** gera o documento para mandar
     às entidades: o total, a base, as linhas do orçamento e a parte de cada
-    uma.
+    uma, com a situação do pagamento como na tela (**Pendente**, **Pago** ou
+    **Pago em parte**, com a data).
   </Passo>
   <Passo titulo="Registre os pagamentos">
     Na linha de cada entidade, **Registrar pagamento**: data, valor pago e
@@ -471,7 +480,7 @@ que o que ela informar vai para a sua entidade.
   participantes** na Configuração, seção Programa e grupos.
 - **"O responsável não vê o cartão Creche no link."** O cartão só aparece para
   quem está **Confirmado**.
-- **"Informe a cidade do congresso na Configuração (Programa) — é o destino
+- **"Informe a cidade do congresso em Configuração → Programa e grupos — é o destino
   das passagens."** Preencha **Cidade do congresso** antes de encaminhar.
 - **"Não vejo o botão de encaminhar."** Encaminhar pede a permissão de
   Passagens e hospedagens — atender e lançar.
