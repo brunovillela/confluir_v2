@@ -1688,6 +1688,7 @@ Um funcionário de um relatório de ponto importado: as páginas dele, a leitura
 | `aplicado_em` | timestamp with time zone | sim |  |  |  | Quando foi aplicado à remessa. |
 | `aplicado_por` | uuid | sim |  | → usuarios | identificação | Quem aplicou. |
 | `created_at` | timestamp with time zone | não | `now()` |  |  | Criação do item. |
+| `lendo_desde` | timestamp with time zone | sim |  |  | nenhum | Quando a leitura pela IA começou: o item fica reservado para não ser lido duas vezes (duas abas). |
 
 Checks: `pessoal_ponto_importacao_itens_situacao_check` `CHECK ((situacao = ANY (ARRAY['pendente'::text, 'lido'::text, 'erro'::text, 'aplicado'::text, 'descartado'::text])))`
 
@@ -1713,8 +1714,9 @@ Relatório de ponto (PDF do relógio, um ou vários funcionários) enviado a uma
 | `periodo_fim` | date | sim |  |  |  | Fim do período impresso no relatório. |
 | `criado_por` | uuid | sim |  | → usuarios | identificação | Quem enviou o relatório. |
 | `created_at` | timestamp with time zone | não | `now()` |  |  | Envio do relatório. |
+| `hash` | text | sim |  |  | nenhum | SHA-256 do PDF enviado: o mesmo arquivo na mesma remessa reabre a importação que já existe. |
 
-Índices: `pessoal_ponto_importacoes_pkey`, `pessoal_ponto_importacoes_remessa_idx`
+Índices: `pessoal_ponto_importacoes_hash_ix`, `pessoal_ponto_importacoes_pkey`, `pessoal_ponto_importacoes_remessa_idx`
 
 ## pessoal_ponto_isencoes
 
@@ -1917,6 +1919,7 @@ Espelho de ponto mensal (PDF) de um funcionário numa remessa, com saldos de hor
 
 - **LGPD:** trabalhista, financeiro · titulares: funcionários
 - **RLS:** ligado · policies: `tenant_isolation_pai`
+- **Triggers:** `pessoal_registro_ponto_versao_marcacoes` → `pessoal_registro_ponto_versao_marcacoes`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -1944,10 +1947,12 @@ Espelho de ponto mensal (PDF) de um funcionário numa remessa, com saldos de hor
 | `pagas_contracheque_id` | uuid | sim |  | → pessoal_contracheques (set null) |  | Contracheque de onde as horas pagas foram lidas (null = digitadas). |
 | `pagas_lidas_em` | timestamp with time zone | sim |  |  |  | Quando as horas pagas foram preenchidas pelo contracheque. |
 | `liberado_em` | timestamp with time zone | sim |  |  |  | Quando o registro foi liberado ao funcionário (a justificativa das ocorrências conta o prazo daqui). |
+| `marcacoes_versao` | integer | não | `0` |  | nenhum | Versão das marcações: o gatilho soma 1 a cada mudança; quem grava confere a versão lida (trava otimista). |
+| `desfazer` | jsonb | sim |  |  | trabalhista | Estado do registro antes da última aplicação do AFD ou do relatório em PDF (marcações, horas e saldos), para desfazê-la enquanto nada mudou depois. |
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `ix_pessoal_registro_ponto_pagas_cc`, `pessoal_registro_ponto_bubble_id_key`, `pessoal_registro_ponto_pkey`
+Índices: `ix_pessoal_registro_ponto_pagas_cc`, `pessoal_registro_ponto_bubble_id_key`, `pessoal_registro_ponto_pkey`, `pessoal_registro_ponto_remessa_funcionario_uk`
 
 ## pessoal_registro_ponto_remessas
 

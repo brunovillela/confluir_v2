@@ -456,6 +456,7 @@ erDiagram
     uuid etapa_seguinte_id FK
     uuid criado_por FK
     uuid cronograma_projeto_id FK
+    uuid ensaio_de FK
   }
   negociacao_empresas {
     uuid id PK
@@ -699,6 +700,7 @@ erDiagram
   congresso_votos_vivo }o--o| congresso_participantes : "participante_id"
   congresso_votos_vivo }o--|| congresso_votacoes_vivo : "votacao_vivo_id"
   congresso_votos_vivo }o--|| congressos : "congresso_id"
+  congressos }o--o| congressos : "ensaio_de"
   congressos }o--o| congressos : "etapa_anterior_id"
   congressos }o--o| congressos : "etapa_seguinte_id"
   congressos }o--o| eventos : "evento_id"

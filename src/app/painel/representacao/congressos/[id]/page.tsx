@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { AlertTriangle, CalendarDays, CheckCircle2, Lock, Unlock } from "lucide-react"
+import { AlertTriangle, CalendarDays, CheckCircle2, FileText, Lock, Unlock } from "lucide-react"
 
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { AbasLink } from "@/components/pessoal/abas-link"
@@ -55,6 +55,9 @@ import { AcoesCronograma, CriarCronograma } from "../preparacao-componentes"
 import { congressosComCronograma, cronogramaDoCongresso, listarVersoesRegimento } from "@/lib/db/congressos-preparacao"
 import { estadoDoRegimento } from "@/lib/congressos/preparacao"
 import { hojeSP } from "@/lib/db/comum"
+import { ensaiosDo, progressoDo } from "@/lib/db/congressos-ensaio"
+import { LIMITES_ENSAIO } from "@/lib/congressos/ensaio"
+import { BotoesDoEnsaio, CriarEnsaio } from "../ensaio-componentes"
 import {
   AplicarOrdem,
   ConfiguracaoForm,
@@ -124,6 +127,7 @@ export default async function CongressoPage({
   return (
     <>
       <RotuloTrilha valores={{ congressos: "Congressos", [id]: c.nome }} />
+      {c.ensaio && <FaixaDoEnsaio c={c} gestor={gestor} mostrarRoteiro={aba === "geral"} />}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -623,6 +627,88 @@ async function AbaDia({ c, gestor, operador, sessaoId }: { c: Congresso; gestor:
 
 // ── Preparação ───────────────────────────────────────────────────────────────
 
+// ── Ensaio geral (Fase 14) ───────────────────────────────────────────────────
+
+async function FaixaDoEnsaio({ c, gestor, mostrarRoteiro }: { c: Congresso; gestor: boolean; mostrarRoteiro: boolean }) {
+  const base = `/painel/representacao/congressos/${c.id}`
+  const p = mostrarRoteiro ? await progressoDo(c).catch(() => null) : null
+  return (
+    <div className="grid gap-3 rounded-lg border-2 border-dashed border-amber-500 bg-amber-50 p-4 text-sm dark:bg-amber-950/30">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="warning">Ensaio geral</Badge>
+        <span>
+          Congresso de treino, com participantes fictícios. Nada sai daqui: sem e-mail, ofício, pauta, Viagens ou Projetos, e os certificados e moções não conferem
+          como autênticos. {c.ensaioDe && <Link href={`/painel/representacao/congressos/${c.ensaioDe}`} className="underline">Ver o congresso de verdade</Link>}
+        </span>
+      </div>
+      {p && (
+        <div className="grid gap-2">
+          <div className="font-medium">
+            Roteiro do ensaio · {p.concluidos} de {p.total} exercício(s)
+          </div>
+          <ul className="grid gap-1 sm:grid-cols-2">
+            {p.itens.map((x) => (
+              <li key={x.chave} className="flex items-start gap-2 rounded-md border bg-white/60 p-2 dark:bg-transparent">
+                <Badge variant={x.concluido ? "success" : "secondary"} className="shrink-0 tabular-nums">
+                  {Math.min(x.feitos, x.alvo)}/{x.alvo}
+                </Badge>
+                <span>
+                  <Link href={`${base}?aba=${x.aba}`} className="font-medium hover:underline">
+                    {x.titulo}
+                  </Link>
+                  <span className="text-muted-foreground block text-xs">{x.como}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild size="sm" variant="outline">
+          <a href={`${base}/ensaio/fichas`} target="_blank" rel="noopener noreferrer">
+            <FileText />
+            Fichas com o QR de cada participante
+          </a>
+        </Button>
+        {gestor && <BotoesDoEnsaio congressoId={c.id} />}
+      </div>
+    </div>
+  )
+}
+
+async function CartaoEnsaio({ c }: { c: Congresso }) {
+  const ensaios = await ensaiosDo(c.id).catch(() => [])
+  const sugestao = Math.min(LIMITES_ENSAIO.maximo, Math.max(LIMITES_ENSAIO.padrao, Math.min(c.participantes, 120)))
+  return (
+    <Card className="lg:col-span-2">
+      <CardHeader>
+        <CardTitle>Ensaio geral</CardTitle>
+        <CardDescription>
+          Treine a mesa, a porta, a relatoria e a plenária antes do dia, num congresso de treino copiado deste (configuração, bases, grupos, sessões e regimento),
+          com participantes fictícios. Nada sai do ensaio, e ele se apaga inteiro quando acabar.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        {ensaios.length > 0 && (
+          <ul className="grid gap-1 text-sm">
+            {ensaios.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+                <Link href={`/painel/representacao/congressos/${e.id}`} className="font-medium hover:underline">
+                  {e.nome}
+                </Link>
+                <span className="text-muted-foreground text-xs">
+                  {e.inicio ? formatarData(e.inicio) : "sem data"} · {e.participantes} participante(s) · criado em {formatarData(e.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <CriarEnsaio congressoId={c.id} sugestao={sugestao} hoje={hojeSP()} />
+      </CardContent>
+    </Card>
+  )
+}
+
 async function AbaPreparacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
   const base = `/painel/representacao/congressos/${c.id}`
   const [versoes, cron, edicoes] = await Promise.all([listarVersoesRegimento(c), cronogramaDoCongresso(c), gestor ? congressosComCronograma(c.id) : Promise.resolve([])])
@@ -635,6 +721,7 @@ async function AbaPreparacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
   const s = cron.situacao
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {gestor && !c.ensaio && <CartaoEnsaio c={c} />}
       {gestor && (
         <Card className="lg:col-span-2">
           <CardHeader>

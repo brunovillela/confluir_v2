@@ -12,6 +12,7 @@ import {
   validarLogistica,
   type EntradaLogistica,
 } from "@/lib/congressos/logistica"
+import { EXERCICIOS, gerarFicticios, nomeDoEnsaio, periodoDoEnsaio, progressoDoEnsaio, recusaNoEnsaio, type Ficticio } from "@/lib/congressos/ensaio"
 import { caminhoDoAnexo, entradaDaLista, faltasDoPapel, folhaDeOutraVersao, ordemDaLista, resumoDoLote } from "@/lib/congressos/papel"
 
 import {
@@ -1608,5 +1609,82 @@ test.describe("logística e custos (Fase 13)", () => {
     ])
     expect(totalARatear(linhas)).toBe(1500.5)
     expect(resumoDoOrcamento(linhas, null).map((x) => x.realizado)).toEqual([null, null])
+  })
+})
+
+test.describe("congressos — ensaio geral (Fase 14)", () => {
+  const estrutura = {
+    unidades: [
+      { id: "u1", limite: 3 },
+      { id: "u2", limite: null },
+    ],
+    papeis: [
+      { id: "pd", categoria: "delegado" as const },
+      { id: "ps", categoria: "suplente" as const },
+      { id: "pn", categoria: "nato" as const },
+      { id: "po", categoria: "observador" as const },
+    ],
+    grupos: [{ id: "g1" }, { id: "g2" }],
+  }
+
+  test("gera sempre as mesmas pessoas para a mesma semente, e outras para outra", () => {
+    const a = gerarFicticios("semente-a", 40, estrutura) as Ficticio[]
+    const b = gerarFicticios("semente-a", 40, estrutura) as Ficticio[]
+    const c = gerarFicticios("semente-b", 40, estrutura) as Ficticio[]
+    expect(a).toEqual(b)
+    expect(a.map((x) => x.nome)).not.toEqual(c.map((x) => x.nome))
+  })
+
+  test("distribui papéis, bases e grupos como numa delegação; quem passa do limite vai para a espera", () => {
+    const r = gerarFicticios("s", 40, estrutura) as Ficticio[]
+    expect(r).toHaveLength(40)
+    const de = (p: string) => r.filter((x) => x.papelId === p)
+    expect(de("pn")).toHaveLength(4)
+    expect(de("ps")).toHaveLength(4)
+    // 28 delegados em rodízio: 14 para u1 (limite 3); 4 vão para a espera (10% de 40) e 7 viram observadores.
+    expect(de("po")).toHaveLength(4 + 7)
+    expect(de("pd")).toHaveLength(28 - 7)
+    expect(de("po").every((x) => x.unidadeId === null)).toBe(true)
+    const u1 = de("pd").filter((x) => x.unidadeId === "u1")
+    expect(u1.filter((x) => x.situacao === "confirmado")).toHaveLength(3)
+    expect(u1.filter((x) => x.situacao === "lista_espera")).toHaveLength(4)
+    expect(r.filter((x) => x.situacao === "lista_espera")).toHaveLength(4)
+    expect(de("pd").filter((x) => x.unidadeId === "u2").every((x) => x.situacao === "confirmado")).toBe(true)
+    expect(new Set(de("pd").map((x) => x.grupoId))).toEqual(new Set(["g1", "g2"]))
+    expect(r.every((x) => x.nome.endsWith("(ensaio)"))).toBe(true)
+    expect(new Set(r.map((x) => x.nome)).size).toBe(40)
+  })
+
+  test("sem observador, quem sobra das vagas vira delegado sem base", () => {
+    const r = gerarFicticios("s", 20, { unidades: [{ id: "u1", limite: 2 }], papeis: [{ id: "pd", categoria: "delegado" }], grupos: [] }) as Ficticio[]
+    expect(r).toHaveLength(20)
+    expect(r.filter((x) => x.unidadeId === "u1" && x.situacao === "confirmado")).toHaveLength(2)
+    expect(r.filter((x) => x.situacao === "lista_espera")).toHaveLength(2)
+    expect(r.filter((x) => x.unidadeId === null && x.situacao === "confirmado")).toHaveLength(16)
+  })
+
+  test("sem os papéis opcionais, todos são delegados; sem papel nenhum ou fora dos limites, recusa", () => {
+    const so = gerarFicticios("s", 10, { unidades: [], papeis: [{ id: "pd", categoria: "delegado" }], grupos: [] }) as Ficticio[]
+    expect(so.every((x) => x.papelId === "pd" && x.situacao === "confirmado" && x.unidadeId === null && x.grupoId === null)).toBe(true)
+    expect(gerarFicticios("s", 10, { unidades: [], papeis: [], grupos: [] })).toHaveProperty("erro")
+    expect(gerarFicticios("s", 5, estrutura)).toHaveProperty("erro")
+    expect(gerarFicticios("s", 301, estrutura)).toHaveProperty("erro")
+    expect(gerarFicticios("s", 300, estrutura) as Ficticio[]).toHaveLength(300)
+  })
+
+  test("progresso do roteiro, dia do ensaio, nome com o carimbo e recusa do que sai do módulo", () => {
+    const p = progressoDoEnsaio({ credenciar: 12, substituir: 0, mocao: 5, fala: 2 })
+    expect(p.total).toBe(EXERCICIOS.length)
+    expect(p.concluidos).toBe(2)
+    expect(p.itens.find((i) => i.chave === "fala")).toMatchObject({ feitos: 2, concluido: false })
+
+    expect(periodoDoEnsaio("2026-12-10")).toEqual({ inicio: "2026-12-10T09:00:00-03:00", termino: "2026-12-10T18:00:00-03:00" })
+    expect(periodoDoEnsaio("2026-12-31", 2)).toEqual({ inicio: "2026-12-31T09:00:00-03:00", termino: "2027-01-01T18:00:00-03:00" })
+    expect(periodoDoEnsaio("10/12/2026")).toHaveProperty("erro")
+
+    expect(nomeDoEnsaio("Congresso X")).toBe("Ensaio — Congresso X")
+    expect(nomeDoEnsaio("Ensaio — Congresso X")).toBe("Ensaio — Congresso X")
+    expect(recusaNoEnsaio({ ensaio: false }, "o ofício")).toBeNull()
+    expect(recusaNoEnsaio({ ensaio: true }, "o ofício")).toContain("só treino")
   })
 })

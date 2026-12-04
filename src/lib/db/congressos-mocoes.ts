@@ -707,7 +707,7 @@ export async function verificarMocao(codigo: string): Promise<VerificacaoMocao |
   const admin = await createAdminClient()
   const { data: m } = await admin
     .from("congresso_mocoes")
-    .select("id, numero, codigo, titulo, situacao, versao, texto_hash, protocolada_em, congresso:congressos(nome, edicao)")
+    .select("id, numero, codigo, titulo, situacao, versao, texto_hash, protocolada_em, congresso:congressos(nome, edicao, ensaio)")
     .eq("emp_proprietaria_id", tenantId)
     .eq("codigo", c)
     .maybeSingle()
@@ -719,7 +719,9 @@ export async function verificarMocao(codigo: string): Promise<VerificacaoMocao |
     .eq("mocao_id", m.id)
     .eq("versao", m.versao)
     .is("retirada_em", null)
-  const cg = (Array.isArray(m.congresso) ? m.congresso[0] : m.congresso) as { nome: string; edicao: number | null } | null
+  const cg = (Array.isArray(m.congresso) ? m.congresso[0] : m.congresso) as { nome: string; edicao: number | null; ensaio: boolean } | null
+  // Moção de ensaio nunca confere como autêntica.
+  if (cg?.ensaio) return null
   return {
     codigo: m.codigo as string,
     numero: m.numero as number,

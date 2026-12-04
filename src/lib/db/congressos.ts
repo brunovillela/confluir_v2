@@ -23,6 +23,7 @@ import {
   type CategoriaPapel,
   type Direitos,
 } from "@/lib/congressos/regras"
+import { nomeDoEnsaio } from "@/lib/congressos/ensaio"
 import { deslocamentoEntreEdicoes } from "@/lib/congressos/preparacao"
 import { esquemaAusente, lerEmLotes, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -113,6 +114,8 @@ export type CongressoLinha = {
   inicio: string | null
   termino: string | null
   participantes: number
+  /** Fase 14: congresso de treino, com participantes fictícios. */
+  ensaio: boolean
 }
 
 export type Congresso = CongressoLinha & {
@@ -131,6 +134,8 @@ export type Congresso = CongressoLinha & {
   inscricaoPublica: boolean
   criadoPorNome: string | null
   createdAt: string
+  /** Fase 14: o congresso real de onde o ensaio foi copiado. */
+  ensaioDe: string | null
 }
 
 export type Papel = {
@@ -228,7 +233,7 @@ export async function listarCongressos(): Promise<{ ativo: boolean; congressos: 
   const emp = await tenantAtual()
   const { data, error } = await admin
     .from("congressos")
-    .select("id, nome, edicao, modo, situacao, evento_id, created_at")
+    .select("id, nome, edicao, modo, situacao, evento_id, created_at, ensaio, ensaio_inicio, ensaio_termino")
     .eq("emp_proprietaria_id", emp)
     .order("created_at", { ascending: false })
   if (error) {
@@ -261,9 +266,10 @@ export async function listarCongressos(): Promise<{ ativo: boolean; congressos: 
       situacao: c.situacao as SituacaoCongresso,
       eventoId: t(c.evento_id),
       eventoTitulo: ev?.titulo ?? null,
-      inicio: ev?.inicio ?? null,
-      termino: ev?.termino ?? null,
+      inicio: ev?.inicio ?? t(c.ensaio_inicio),
+      termino: ev?.termino ?? t(c.ensaio_termino),
       participantes: contagem.get(c.id as string) ?? 0,
+      ensaio: c.ensaio === true,
     }
   })
   congressos.sort((a, b) => (b.inicio ?? "").localeCompare(a.inicio ?? ""))
@@ -308,8 +314,9 @@ export async function obterCongresso(id: string): Promise<Congresso | null> {
     situacao: c.situacao as SituacaoCongresso,
     eventoId: t(c.evento_id),
     eventoTitulo: ev?.titulo ?? null,
-    inicio: ev?.inicio ?? null,
-    termino: ev?.termino ?? null,
+    // O ensaio não liga evento: tem o próprio dia.
+    inicio: ev?.inicio ?? t(c.ensaio_inicio),
+    termino: ev?.termino ?? t(c.ensaio_termino),
     local: ev?.local ?? null,
     participantes: contagem.count ?? 0,
     tema: t(c.tema),
@@ -325,6 +332,8 @@ export async function obterCongresso(id: string): Promise<Congresso | null> {
     inscricaoPublica: c.inscricao_publica === true,
     criadoPorNome: c.criado_por ? (nomes.get(c.criado_por as string) ?? null) : null,
     createdAt: c.created_at as string,
+    ensaio: c.ensaio === true,
+    ensaioDe: t(c.ensaio_de),
   }
 }
 
@@ -500,7 +509,8 @@ export async function opcoesNovoCongresso(): Promise<{
   const emp = await tenantAtual()
   const [ev, cg] = await Promise.all([
     admin.from("eventos").select("id, titulo, inicio").eq("emp_proprietaria_id", emp).order("inicio", { ascending: false, nullsFirst: false }).limit(200),
-    admin.from("congressos").select("id, nome, edicao, evento_id, cronograma_projeto_id").eq("emp_proprietaria_id", emp).order("created_at", { ascending: false }),
+    // Ensaio não é origem de cópia nem etapa (Fase 14).
+    admin.from("congressos").select("id, nome, edicao, evento_id, cronograma_projeto_id").eq("emp_proprietaria_id", emp).eq("ensaio", false).order("created_at", { ascending: false }),
   ])
   const usados = new Set((cg.data ?? []).map((c) => c.evento_id).filter(Boolean))
   return {
@@ -594,7 +604,7 @@ export async function painelDoCongresso(c: Congresso): Promise<PainelCongresso> 
     grupos: programa.grupos,
     temParticipanteSemBase: delegadosTodos.some((p) => !p.unidadeId && ocupaVaga(p)),
   })
-  if (!c.eventoId && c.modo === "promove") {
+  if (!c.eventoId && c.modo === "promove" && !c.ensaio) {
     alertas.unshift({ nivel: "aviso", mensagem: "O congresso ainda não está ligado a um evento: sem página, agenda nem datas.", secao: "geral" })
   }
   for (const l of linhas) {
@@ -678,6 +688,8 @@ export async function criarCongresso(dados: {
   eventoId: string | null
   partida: { tipo: "modelo"; modeloId: string } | { tipo: "copia"; congressoId: string }
   autorId: string
+  /** Fase 14: cria um ensaio da origem, com o dia do ensaio no lugar das datas do evento. */
+  ensaio?: { inicio: string; termino: string; semente: string }
 }): Promise<{ id?: string; erro?: string; origem?: Congresso; deslocamento?: number | null }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
@@ -693,8 +705,9 @@ export async function criarCongresso(dados: {
     if (!origem) return { erro: "Congresso de origem não encontrado." }
     origemCopia = origem
     // As datas e os prazos andam junto com a abertura do novo evento.
+    if (dados.ensaio && origem.ensaio) return { erro: "Ensaie a partir do congresso de verdade, não de outro ensaio." }
     const novoEvento = dados.eventoId ? (await eventosPorId([dados.eventoId])).get(dados.eventoId) : undefined
-    deslocamento = deslocamentoEntreEdicoes(origem.inicio, novoEvento?.inicio ?? null)
+    deslocamento = deslocamentoEntreEdicoes(origem.inicio, dados.ensaio?.inicio ?? novoEvento?.inicio ?? null)
     config = configCopiada(origem.config, deslocamento)
     papeis = (await listarPapeis(origem.id)).map((p) => ({ nome: p.nome, categoria: p.categoria, cor: p.cor, ordem: p.ordem, direitos: p.direitos }))
     unidades = (await listarUnidades(origem.id)).map((u) => ({
@@ -731,6 +744,16 @@ export async function criarCongresso(dados: {
       config,
       config_versao: 1,
       criado_por: dados.autorId,
+      ...(dados.ensaio
+        ? {
+            ensaio: true,
+            ensaio_de: dados.partida.tipo === "copia" ? dados.partida.congressoId : null,
+            ensaio_inicio: dados.ensaio.inicio,
+            ensaio_termino: dados.ensaio.termino,
+            ensaio_semente: dados.ensaio.semente,
+            evento_id: null,
+          }
+        : {}),
     })
     .select("id")
     .single()
@@ -742,8 +765,9 @@ export async function criarCongresso(dados: {
     congresso_id: id,
     versao: 1,
     config,
-    motivo:
-      dados.partida.tipo === "copia"
+    motivo: dados.ensaio
+      ? `Ensaio geral: configuração copiada do congresso de verdade${deslocamento !== null ? `, com as datas deslocadas em ${deslocamento} dia(s) para o dia do ensaio` : ", sem as datas"}.`
+      : dados.partida.tipo === "copia"
         ? `Configuração copiada da edição anterior${deslocamento !== null ? `, com as datas deslocadas em ${deslocamento} dia(s)` : ", sem as datas"}.`
         : `Configuração inicial pelo modelo "${MODELOS.find((m) => m.id === config.modelo)?.nome ?? config.modelo}".`,
     autor_id: dados.autorId,
@@ -779,10 +803,21 @@ export async function atualizarCongresso(
   }
   const admin = await createAdminClient()
   const emp = await tenantAtual()
+  // Fase 14: o ensaio não liga evento nem etapa (traria gente e dados de verdade); e ensaio não é etapa de congresso real.
+  const ids = [id, dados.etapaAnteriorId, dados.etapaSeguinteId].filter((v): v is string => !!v)
+  const { data: marcas } = await admin.from("congressos").select("id, ensaio").eq("emp_proprietaria_id", emp).in("id", ids)
+  const ehEnsaio = (x: string | null) => !!x && (marcas ?? []).some((m) => m.id === x && m.ensaio === true)
+  if (ehEnsaio(id) && (dados.eventoId || dados.etapaAnteriorId || dados.etapaSeguinteId || dados.etapaSeguinteNome)) {
+    return { erro: "O ensaio não se liga a evento nem a outra etapa." }
+  }
+  if (!ehEnsaio(id) && (ehEnsaio(dados.etapaAnteriorId) || ehEnsaio(dados.etapaSeguinteId))) {
+    return { erro: "Um ensaio não pode ser etapa de um congresso de verdade." }
+  }
   const { error } = await admin
     .from("congressos")
     .update({
-      nome: dados.nome,
+      // O nome do ensaio não perde o "Ensaio — ": é o carimbo dos crachás e PDFs.
+      nome: ehEnsaio(id) ? nomeDoEnsaio(dados.nome) : dados.nome,
       edicao: dados.edicao,
       tema: dados.tema,
       modo: dados.modo,

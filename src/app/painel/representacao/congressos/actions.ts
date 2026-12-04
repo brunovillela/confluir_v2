@@ -409,8 +409,9 @@ export async function gerarLinkAction(_p: EstadoLink, fd: FormData): Promise<Est
   const link = `${await origemAtual()}/congresso/eu/${r.token}`
   let enviado = false
   const email = opc(fd, "email")
-  if (email && fd.get("enviar") === "on") {
-    const c = await obterCongresso(congressoId)
+  const c = email && fd.get("enviar") === "on" ? await obterCongresso(congressoId) : null
+  // No ensaio nada sai por e-mail: o link aparece na tela e na ficha.
+  if (email && c && !c.ensaio) {
     enviado = await enviarEmail({
       processo: "representacao.congresso_link",
       email,

@@ -116,9 +116,11 @@ export async function edicoesComPesquisa(c: Congresso): Promise<{ id: string; no
   const admin = await createAdminClient()
   const { data } = await admin
     .from("congresso_pesquisa_perguntas")
-    .select("congresso_id, congresso:congressos(nome, created_at)")
+    .select("congresso_id, congresso:congressos!inner(nome, created_at, ensaio)")
     .eq("emp_proprietaria_id", emp)
     .neq("congresso_id", c.id)
+    // Ensaio não é edição (Fase 14).
+    .eq("congresso.ensaio", false)
     .limit(5000)
   const por = new Map<string, { id: string; nome: string; quando: string; perguntas: number }>()
   for (const r of data ?? []) {
@@ -306,8 +308,10 @@ export async function itensDaMemoria(): Promise<{ itens: ItemMemoria[]; edicoes:
   const linhas = await lerEmLotes<Record<string, unknown>>((de, ate) =>
     admin
       .from("congresso_resolucoes")
-      .select("id, congresso_id, numero, titulo, texto, situacao, reservada, congresso:congressos(nome, encerrado_em, created_at)")
+      .select("id, congresso_id, numero, titulo, texto, situacao, reservada, congresso:congressos!inner(nome, encerrado_em, created_at, ensaio)")
       .eq("emp_proprietaria_id", emp)
+      // O que se decidiu no ensaio não é memória (Fase 14).
+      .eq("congresso.ensaio", false)
       .order("congresso_id")
       .order("numero")
       .range(de, ate)

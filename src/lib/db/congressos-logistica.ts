@@ -30,6 +30,7 @@ import {
   type SituacaoLogistica,
 } from "@/lib/congressos/logistica"
 import { valor } from "@/lib/congressos/config"
+import { recusaNoEnsaio } from "@/lib/congressos/ensaio"
 import { avisarQuemPode, depoisDaResposta } from "@/lib/db/avisos"
 import { lerEmLotes } from "@/lib/db/comum"
 import { listarPapeis, type Congresso } from "@/lib/db/congressos"
@@ -259,6 +260,8 @@ export async function encaminharAViagens(
   participanteIds: string[],
   d: { departamentoId: string; autor: Autor }
 ): Promise<{ erro?: string; ok?: string; falhas?: { nome: string; motivo: string }[] }> {
+  const noEnsaio = recusaNoEnsaio(c, "o pedido à Viagens")
+  if (noEnsaio) return { erro: noEnsaio }
   if (participanteIds.length > LOTE_ENCAMINHAMENTO) return { erro: `Encaminhe no máximo ${LOTE_ENCAMINHAMENTO} pessoas por vez.` }
   const r = regrasDaLogistica(c)
   if (!r.cidade) return { erro: "Informe a cidade do congresso na Configuração (Programa) — é o destino das passagens." }

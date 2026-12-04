@@ -11,6 +11,7 @@ import "server-only"
  */
 
 import { valor } from "@/lib/congressos/config"
+import { recusaNoEnsaio } from "@/lib/congressos/ensaio"
 import {
   bloqueioDaAprovacao,
   diaDe,
@@ -516,6 +517,8 @@ export async function congressosComCronograma(excetoId: string): Promise<{ id: s
  */
 export async function criarCronograma(ctx: Ctx, d: { copiarDe: string | null }): Promise<{ erro?: string; ok?: string; projetoId?: string }> {
   const c = ctx.c
+  const noEnsaio = recusaNoEnsaio(c, "o cronograma em Projetos")
+  if (noEnsaio) return { erro: noEnsaio }
   if (c.cronogramaProjetoId) return { erro: "O congresso já tem cronograma." }
   const usuarioId = ctx.autor.usuarioId ?? null
   if (!usuarioId) return { erro: "Entre com o seu usuário para criar o cronograma." }

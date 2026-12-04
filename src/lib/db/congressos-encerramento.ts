@@ -3,6 +3,7 @@ import "server-only"
 import { randomBytes } from "node:crypto"
 
 import { valor } from "@/lib/congressos/config"
+import { recusaNoEnsaio } from "@/lib/congressos/ensaio"
 import {
   codigoCertificado,
   conferirChapa,
@@ -260,6 +261,8 @@ export async function atualizarResolucao(
 
 /** Liga a resolução a uma negociação: vira acontecimento na linha do tempo dela. */
 export async function vincularNegociacao(ctx: Contexto, id: string, negociacaoId: string, usuarioId: string): Promise<{ erro?: string }> {
+  const noEnsaio = recusaNoEnsaio(ctx.c, "o envio à pauta da negociação")
+  if (noEnsaio) return { erro: noEnsaio }
   const r = await lerResolucao(ctx, id)
   if (!r) return { erro: "Resolução não encontrada." }
   if (r.negociacaoId === negociacaoId) return {}
@@ -286,6 +289,8 @@ export async function vincularNegociacao(ctx: Contexto, id: string, negociacaoId
 
 /** Moção aprovada → rascunho de ofício ao destinatário, em Ferramentas › Ofícios. */
 export async function gerarOficioDaResolucao(ctx: Contexto, id: string, usuarioId: string): Promise<{ erro?: string; oficioId?: string }> {
+  const noEnsaio = recusaNoEnsaio(ctx.c, "o ofício")
+  if (noEnsaio) return { erro: noEnsaio }
   const r = await lerResolucao(ctx, id)
   if (!r) return { erro: "Resolução não encontrada." }
   if (r.oficioId) return { oficioId: r.oficioId }
@@ -820,12 +825,14 @@ export async function verificarCertificado(codigo: string): Promise<VerificacaoC
   const admin = await createAdminClient()
   const { data } = await admin
     .from("congresso_certificados")
-    .select("codigo, nome, condicao, frequencia, emitido_em, revogado_em, revogado_motivo, congresso:congressos(nome, edicao)")
+    .select("codigo, nome, condicao, frequencia, emitido_em, revogado_em, revogado_motivo, congresso:congressos(nome, edicao, ensaio)")
     .eq("emp_proprietaria_id", tenantId)
     .eq("codigo", c)
     .maybeSingle()
   if (!data) return null
-  const cg = um<{ nome: string; edicao: number | null }>(data.congresso)
+  const cg = um<{ nome: string; edicao: number | null; ensaio: boolean }>(data.congresso)
+  // Certificado de ensaio nunca confere como autêntico.
+  if (cg?.ensaio) return null
   return {
     codigo: data.codigo as string,
     nome: data.nome as string,

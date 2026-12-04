@@ -1,6 +1,6 @@
 import "server-only"
 
-import { createHash, randomBytes } from "node:crypto"
+import { createHash, createHmac, randomBytes } from "node:crypto"
 
 import { normalizarConfig, valor, type ConfigCongresso } from "@/lib/congressos/config"
 import {
@@ -55,6 +55,11 @@ const t = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v 
 // ── Gestão: link pessoal e página pública ────────────────────────────────────
 
 /** Gera (ou troca) o link pessoal. Devolve o token em claro uma única vez. */
+/** Link pessoal de um participante fictício: HMAC da semente do ensaio com o id da pessoa. */
+export function tokenDoFicticio(semente: string, participanteId: string): string {
+  return createHmac("sha256", semente).update(`ensaio:${participanteId}`).digest("base64url")
+}
+
 export async function gerarLinkPessoal(
   congressoId: string,
   participanteId: string,
@@ -62,7 +67,11 @@ export async function gerarLinkPessoal(
 ): Promise<{ token?: string; erro?: string }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const token = novoToken()
+  // No ensaio o link é sempre o da ficha impressa (sai da semente), para o QR continuar valendo.
+  const { data: cg } = await admin.from("congressos").select("ensaio, ensaio_semente").eq("emp_proprietaria_id", emp).eq("id", congressoId).maybeSingle()
+  const semente = cg?.ensaio ? ((cg.ensaio_semente as string | null) ?? "") : ""
+  if (cg?.ensaio && semente.length < 32) return { erro: "Ensaio sem a chave dos links: recomece o ensaio." }
+  const token = cg?.ensaio ? tokenDoFicticio(semente, participanteId) : novoToken()
   const { data, error } = await admin
     .from("congresso_participantes")
     .update({ token_hash: hashToken(token), token_gerado_em: new Date().toISOString() })

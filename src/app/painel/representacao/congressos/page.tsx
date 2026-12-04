@@ -102,6 +102,11 @@ export default async function CongressosPage() {
                             {c.edicao ? `${c.edicao}º ` : ""}
                             {c.nome}
                           </Link>
+                          {c.ensaio && (
+                            <Badge variant="warning" className="ml-2">
+                              Ensaio
+                            </Badge>
+                          )}
                           {c.modo === "participa" && (
                             <Badge variant="outline" className="ml-2">
                               Participação

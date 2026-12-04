@@ -1040,7 +1040,7 @@ Pessoas do congresso: delegados, natos, suplentes, observadores, convidados. Pod
 
 - **LGPD:** identificação, **sensível: sindical** · titulares: delegados, observadores e convidados de congressos
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `congresso_participantes_ensaio_ficticio` → `congresso_participantes_ensaio_ficticio`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -1874,7 +1874,7 @@ Congressos, plenárias e conferências que a entidade promove ou de que particip
 
 - **LGPD:** nenhum dado pessoal
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `congressos_trava_ensaio` → `congressos_trava_ensaio`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -1907,10 +1907,15 @@ Congressos, plenárias e conferências que a entidade promove ou de que particip
 | `poderes_lido_em` | timestamp with time zone | sim |  |  | nenhum | Quando o parecer foi lido na plenária. |
 | `poderes_lido_por` | text | sim |  |  | identificação | Quem registrou a leitura do parecer. |
 | `cronograma_projeto_id` | uuid | sim |  | → projeto (set null) | nenhum | Projeto (Ferramentas → Projetos) que é o cronograma da comissão organizadora: tarefas, prazos e marcos. |
+| `ensaio` | boolean | não | `false` |  | nenhum | Congresso de treino (ensaio geral), com participantes fictícios; não muda depois de criado e é o único congresso que pode ser apagado. |
+| `ensaio_de` | uuid | sim |  | → congressos (set null) | nenhum | Congresso real de onde o ensaio foi copiado. |
+| `ensaio_inicio` | timestamp with time zone | sim |  |  | nenhum | Início do ensaio (o congresso real tem as datas pelo evento; o ensaio não liga evento). |
+| `ensaio_termino` | timestamp with time zone | sim |  |  | nenhum | Fim do ensaio. |
+| `ensaio_semente` | text | sim |  |  | **credencial (nunca exportar)** | Semente dos links pessoais dos participantes fictícios do ensaio, para reimprimir as fichas com QR (participantes fictícios; segredo, nunca exportar). |
 
-Checks: `congressos_edicao_check` `CHECK (((edicao IS NULL) OR (edicao > 0)))`; `congressos_modo_check` `CHECK ((modo = ANY (ARRAY['promove'::text, 'participa'::text])))`; `congressos_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congressos_situacao_check` `CHECK ((situacao = ANY (ARRAY['preparacao'::text, 'inscricoes'::text, 'em_andamento'::text, 'encerrado'::text, 'cancelado'::text])))`
+Checks: `congressos_edicao_check` `CHECK (((edicao IS NULL) OR (edicao > 0)))`; `congressos_ensaio_coerente` `CHECK (((ensaio AND (evento_id IS NULL) AND (NOT inscricao_publica)) OR ((NOT ensaio) AND (ensaio_de IS NULL) AND (ensaio_inicio IS NULL) AND (ensaio_termino IS NULL) AND (ensaio_semente IS NULL))))`; `congressos_ensaio_periodo` `CHECK (((ensaio_termino IS NULL) OR (ensaio_inicio IS NULL) OR (ensaio_termino >= ensaio_inicio)))`; `congressos_modo_check` `CHECK ((modo = ANY (ARRAY['promove'::text, 'participa'::text])))`; `congressos_nome_check` `CHECK ((length(TRIM(BOTH FROM nome)) > 0))`; `congressos_situacao_check` `CHECK ((situacao = ANY (ARRAY['preparacao'::text, 'inscricoes'::text, 'em_andamento'::text, 'encerrado'::text, 'cancelado'::text])))`
 
-Índices: `congressos_emp`, `congressos_evento`, `congressos_pkey`, `congressos_slug`
+Índices: `congressos_emp`, `congressos_ensaio_de_idx`, `congressos_evento`, `congressos_pkey`, `congressos_slug`
 
 ## negociacao_empresas
 
