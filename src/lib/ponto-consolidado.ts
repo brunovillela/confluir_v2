@@ -28,6 +28,12 @@ export type AnoConsolidado = {
   pessoas: PessoaConsolidada[]
   horas: Faixas<number>
   total: number
+  /**
+   * As faixas negativas do ano (horas devidas), em número negativo. O Relatório
+   * do ponto soma tudo junto: líquido = total + negativas.total (04/12/2026).
+   */
+  negativas: Faixas<number> & { total: number }
+  liquido: number
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100
@@ -43,7 +49,10 @@ export function consolidarHoras(linhas: Pick<RegistroRelatorio, "competencia" | 
     .map(([ano, doAno]) => {
       const meses = new Map<string, MesConsolidado>()
       const pessoas = new Map<string, PessoaConsolidada>()
+      const neg = { f1: 0, f2: 0 }
       for (const l of doAno) {
+        neg.f1 += Math.min(0, l.he70)
+        neg.f2 += Math.min(0, l.he100)
         const mes = meses.get(l.competencia) ?? { competencia: l.competencia, horas: { f1: 0, f2: 0 }, total: 0, pessoas: 0 }
         meses.set(l.competencia, mes)
         const f1 = Math.max(0, l.he70)
@@ -79,6 +88,8 @@ export function consolidarHoras(linhas: Pick<RegistroRelatorio, "competencia" | 
         pessoas: [...pessoas.values()].sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, "pt-BR")),
         horas,
         total: r2(horas.f1 + horas.f2),
+        negativas: { f1: r2(neg.f1), f2: r2(neg.f2), total: r2(neg.f1 + neg.f2) },
+        liquido: r2(horas.f1 + horas.f2 + neg.f1 + neg.f2),
       }
     })
 }

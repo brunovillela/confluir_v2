@@ -159,7 +159,7 @@ export async function lerItensPendentes(
 ): Promise<{ lidos: number; erros: number; faltam: number }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const regras = await regrasApuracaoPonto()
+  const regras = await regrasApuracaoPonto({ estrito: true })
   const { data } = await admin
     .from("pessoal_ponto_importacao_itens")
     .select("id, arquivo")
@@ -180,7 +180,7 @@ export async function lerItensPendentes(
 /** Reapura os itens lidos (depois de mudar as regras), sem ler de novo. */
 export async function reapurarImportacao(importacaoId: string): Promise<void> {
   const admin = await createAdminClient()
-  const regras = await regrasApuracaoPonto()
+  const regras = await regrasApuracaoPonto({ estrito: true })
   const { data } = await admin
     .from("pessoal_ponto_importacao_itens")
     .select("id, leitura")
@@ -339,11 +339,18 @@ export async function aplicarItens(
   if (!remessa) return { aplicados: 0, pulados: [], erro: "Remessa não encontrada." }
   if (remessa.finalizada === true) return { aplicados: 0, pulados: [], erro: "A remessa está finalizada — reabra para aplicar." }
 
-  const [regras, isentos, saldosAnt] = await Promise.all([
-    regrasApuracaoPonto(),
-    isentosDaRemessa(imp.remessaId),
-    saldosAnterioresPonto(imp.remessaId),
-  ])
+  let lidos: [Awaited<ReturnType<typeof regrasApuracaoPonto>>, Awaited<ReturnType<typeof isentosDaRemessa>>, Awaited<ReturnType<typeof saldosAnterioresPonto>>]
+  try {
+    lidos = await Promise.all([
+      regrasApuracaoPonto({ estrito: true }),
+      isentosDaRemessa(imp.remessaId),
+      saldosAnterioresPonto(imp.remessaId),
+    ])
+  } catch (e) {
+    console.error("[ponto] importação: leitura das regras/saldos", e)
+    return { aplicados: 0, pulados: [], erro: "Não foi possível ler as regras do ponto ou o saldo do mês anterior. Nada foi gravado: tente de novo." }
+  }
+  const [regras, isentos, saldosAnt] = lidos
   const { data: existentes } = await admin
     .from("pessoal_registro_ponto")
     .select("id, funcionario_id, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70, saldo_remessa_anterior_100, horas_realizadas_70, horas_realizadas_100, saldo_remanescente_70, saldo_remanescente_100, marcacoes")

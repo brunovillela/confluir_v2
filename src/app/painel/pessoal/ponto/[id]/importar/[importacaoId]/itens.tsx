@@ -176,8 +176,8 @@ export function ItensImportacao({
 
   const reapurar = () =>
     iniciar({ titulo: "Reapurando as horas com as regras atuais…" }, async () => {
-      await reapurarAction(remessaId, importacaoId)
-      setResultado({ ok: "Horas reapuradas com as regras atuais." })
+      const r = await reapurarAction(remessaId, importacaoId)
+      setResultado(r.erro ? { erro: r.erro } : { ok: "Horas reapuradas com as regras atuais." })
       router.refresh()
     })
 

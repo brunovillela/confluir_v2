@@ -17,7 +17,7 @@ import { lerEspelhoDoRegistro } from "@/lib/db/ponto-marcacoes"
 import { recalcularPosteriores } from "@/lib/db/ponto-cascata"
 import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
 import { registrarFechamento } from "@/lib/db/ponto-ciencia"
-import { hojeSP } from "@/lib/db/comum"
+import { hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { duasCasas, lerHoras } from "@/lib/horas"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -676,10 +676,14 @@ export async function apurarEspelhoAction(formData: FormData): Promise<ApuracaoE
   if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: "Escolha o espelho de ponto (PDF)." }
   if (arquivo.type !== "application/pdf") return { erro: "O espelho deve ser um PDF." }
   if (arquivo.size > 4 * 1024 * 1024) return { erro: "O PDF deve ter no máximo 4 MB." }
-  const [{ leitura, erro }, regras] = await Promise.all([
-    lerCartaoPdf(new Uint8Array(await arquivo.arrayBuffer())),
-    regrasApuracaoPonto(),
-  ])
+  let lidos: [Awaited<ReturnType<typeof lerCartaoPdf>>, Awaited<ReturnType<typeof regrasApuracaoPonto>>]
+  try {
+    lidos = await Promise.all([lerCartaoPdf(new Uint8Array(await arquivo.arrayBuffer())), regrasApuracaoPonto({ estrito: true })])
+  } catch (e) {
+    console.error("[ponto] apurar espelho", e)
+    return { erro: "Não foi possível ler as regras do ponto. Tente de novo." }
+  }
+  const [{ leitura, erro }, regras] = lidos
   if (!leitura) return { erro: erro ?? "Não foi possível ler o espelho." }
   const a = apurarMes(leitura, regras)
   if (a.semBatidas) return { erro: "O espelho não tem batidas no mês: informe as horas à mão, se houver." }
@@ -724,13 +728,31 @@ export async function liberacaoEmMassaPonto(_prev: EstadoForm, formData: FormDat
     .eq("remessa_id", remessaId)
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
 
+  // Um aviso que falha não interrompe os outros (04/12/2026); quem ficou sem aviso vai na mensagem.
+  const semAviso: string[] = []
+  const semData: string[] = []
   if (liberar) {
     for (const m of mudar) {
-      if (m.funcionario_id) await notificarLiberacaoPessoal(m.funcionario_id, "ponto", remessa.nome, m.id)
+      if (!m.funcionario_id) continue
+      try {
+        await notificarLiberacaoPessoal(m.funcionario_id, "ponto", remessa.nome, m.id)
+      } catch (e) {
+        console.error("[ponto] aviso de liberação", m.id, e)
+        // Sem a data da liberação o prazo das justificativas não começa; sem o aviso, só a pessoa não sabe.
+        ;((e as { semDataDaLiberacao?: boolean })?.semDataDaLiberacao ? semData : semAviso).push(String(m.funcionario_id))
+      }
     }
   }
 
   revalidar(remessaId)
+  if (semAviso.length || semData.length) {
+    const nomes = await nomesDosUsuarios([...semAviso, ...semData]).catch(() => new Map<string, string>())
+    const lista = (ids: string[]) => ids.map((id) => nomes.get(id) ?? "?").join(", ")
+    const partes = [`${mudar.length} registro(s) liberado(s).`]
+    if (semAviso.length) partes.push(`O aviso não chegou a: ${lista(semAviso)} — avise por outro meio (o prazo das justificativas já está contando).`)
+    if (semData.length) partes.push(`Não deu para registrar a liberação de: ${lista(semData)} — bloqueie e libere de novo só esses, senão o prazo das justificativas não começa.`)
+    return { erro: partes.join(" ") }
+  }
   return {
     ok: liberar
       ? `${mudar.length} registro(s) liberado(s); cada funcionário foi avisado.`

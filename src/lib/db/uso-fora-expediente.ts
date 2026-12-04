@@ -105,7 +105,21 @@ async function blocosDoPeriodo(ids: string[], p: Periodo): Promise<Map<string, B
 }
 
 /** Dias de férias e ausências de cada pessoa no período: usuarioId → (data → motivo). */
-export async function afastamentosDoPeriodo(ids: string[], p: Pick<Periodo, "de" | "ate">): Promise<Map<string, Map<string, string>>> {
+/**
+ * `estrito` (04/12/2026): quem GRAVA horas (recálculo, AFD) passa true — uma
+ * falha de leitura vira erro em vez de lista vazia, que transformava atestado e
+ * férias em falta (hora negativa) sem ninguém saber. Telas de consulta seguem
+ * tolerantes.
+ */
+export async function afastamentosDoPeriodo(
+  ids: string[],
+  p: Pick<Periodo, "de" | "ate">,
+  opcoes: { estrito?: boolean } = {}
+): Promise<Map<string, Map<string, string>>> {
+  const tolerar = <T,>(v: T) => (e: unknown): T => {
+    if (opcoes.estrito) throw e
+    return v
+  }
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const mapa = new Map<string, Map<string, string>>()
@@ -128,7 +142,7 @@ export async function afastamentosDoPeriodo(ids: string[], p: Pick<Periodo, "de"
         .order("inicio")
         .order("id")
         .range(de, ate)
-    ).catch(() => []),
+    ).catch(tolerar([] as (Linha & { motivo: string | null })[])),
     lerEmLotesPorIds<Linha & { autorizado: boolean | null }>(ids, (fatia, de, ate) =>
       admin
         .from("pessoal_ferias_gozo")
@@ -140,12 +154,12 @@ export async function afastamentosDoPeriodo(ids: string[], p: Pick<Periodo, "de"
         .order("inicio")
         .order("id")
         .range(de, ate)
-    ).catch(() => []),
+    ).catch(tolerar([] as (Linha & { autorizado: boolean | null })[])),
   ])
   for (const f of ferias) if (f.autorizado !== false) marcar(f.funcionario_id, f.inicio, f.termino, "Férias")
   for (const a of ausencias) marcar(a.funcionario_id, a.inicio, a.termino, a.motivo?.trim() || "Ausência")
   // Emendas de feriado e abonos concedidos (01/12/2026): folga do dia, depois das ausências da pessoa.
-  for (const [f, dias] of await emendasPorPessoa(ids, p.de, p.ate).catch(() => new Map<string, Map<string, string>>()))
+  for (const [f, dias] of await emendasPorPessoa(ids, p.de, p.ate).catch(tolerar(new Map<string, Map<string, string>>())))
     for (const [d, oc] of dias) marcar(f, d, d, oc)
   return mapa
 }

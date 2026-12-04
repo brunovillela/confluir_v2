@@ -1,5 +1,6 @@
 import "server-only"
 
+import { saldosAnterioresPonto } from "@/lib/db/ponto-analise"
 import { posterioresPorFuncionario, recalcularPosteriores } from "@/lib/db/ponto-cascata"
 import { regrasApuracaoPonto } from "@/lib/db/ponto-config"
 import { horasDaLinha, registrarMudancaHoras, type OrigemHoras } from "@/lib/db/ponto-horas-historico"
@@ -53,10 +54,21 @@ export async function apurarRegistroPelasMarcacoes(
   const funcionarioId = String(reg.funcionario_id)
   // Ausências cadastradas (atestado, falta justificada, férias…), inclusive as lançadas depois das marcações (01/12/2026).
   const datas = lido.dias.map((d) => d.data).sort()
-  const afast = await afastamentosDoPeriodo([funcionarioId], { de: datas[0], ate: datas[datas.length - 1] }).catch(() => new Map<string, Map<string, string>>())
+  // Falha ao ler as ausências ou as regras para tudo (04/12/2026): antes virava
+  // lista vazia / regra padrão e gravava atestado e férias como falta.
+  let afast: Map<string, Map<string, string>>
+  let regras: Awaited<ReturnType<typeof regrasApuracaoPonto>>
+  try {
+    ;[afast, regras] = await Promise.all([
+      afastamentosDoPeriodo([funcionarioId], { de: datas[0], ate: datas[datas.length - 1] }, { estrito: true }),
+      regrasApuracaoPonto({ estrito: true }),
+    ])
+  } catch (e) {
+    console.error("[ponto] recálculo sem ausências/regras", e)
+    return { erro: "Não foi possível ler as ausências cadastradas ou as regras do ponto. Nada foi gravado: tente de novo." }
+  }
   const m = comAfastamentos(lido, afast.get(funcionarioId))
-  const [regras, vinculada, posteriores] = await Promise.all([
-    regrasApuracaoPonto(),
+  const [vinculada, posteriores] = await Promise.all([
     jornadaDoFuncionario(funcionarioId),
     posterioresPorFuncionario(String(reg.remessa_id)),
   ])
@@ -96,11 +108,30 @@ export async function recalcularRegistroPelasMarcacoes(
   const { data: rem } = await admin.from("pessoal_registro_ponto_remessas").select("finalizada").eq("id", remessaId).maybeSingle()
   if (rem?.finalizada === true) return { erro: "A remessa está finalizada — reabra a remessa para mexer nas horas." }
   const num = (v: unknown) => Number(v ?? 0)
+  // Registro sem saldo anterior (criado pelo AFD ou pelo espelho sem batidas
+  // antes de 04/12/2026): busca o do mês anterior, senão o banco recomeçava do zero.
+  const anterior: { saldo_remessa_anterior_70?: number | null; saldo_remessa_anterior_100?: number | null } = {}
+  if (reg.saldo_remessa_anterior_70 == null && reg.saldo_remessa_anterior_100 == null) {
+    let s: Awaited<ReturnType<typeof saldosAnterioresPonto>>[string] | undefined
+    try {
+      s = (await saldosAnterioresPonto(remessaId))[String(reg.funcionario_id)]
+    } catch (e) {
+      console.error("[ponto] recálculo: saldo anterior", e)
+      return { erro: "Não foi possível ler o saldo do mês anterior. Nada foi gravado: tente de novo." }
+    }
+    if (s) {
+      anterior.saldo_remessa_anterior_70 = s.saldo70
+      anterior.saldo_remessa_anterior_100 = s.saldo100
+    }
+  }
+  const ant70 = "saldo_remessa_anterior_70" in anterior ? anterior.saldo_remessa_anterior_70 : reg.saldo_remessa_anterior_70
+  const ant100 = "saldo_remessa_anterior_100" in anterior ? anterior.saldo_remessa_anterior_100 : reg.saldo_remessa_anterior_100
   const novas = {
+    ...anterior,
     horas_realizadas_70: previa.faixa1,
     horas_realizadas_100: previa.faixa2,
-    saldo_remanescente_70: duasCasas(num(reg.saldo_remessa_anterior_70) + previa.faixa1 - num(reg.horas_pagas_70)),
-    saldo_remanescente_100: duasCasas(num(reg.saldo_remessa_anterior_100) + previa.faixa2 - num(reg.horas_pagas_100)),
+    saldo_remanescente_70: duasCasas(num(ant70) + previa.faixa1 - num(reg.horas_pagas_70)),
+    saldo_remanescente_100: duasCasas(num(ant100) + previa.faixa2 - num(reg.horas_pagas_100)),
   }
   const { error } = await admin.from("pessoal_registro_ponto").update(novas).eq("id", registroId).eq("remessa_id", remessaId)
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }

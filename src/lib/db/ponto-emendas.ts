@@ -347,6 +347,8 @@ export async function emendasPorPessoa(ids: string[], de: string, ate: string): 
     .eq("emp_proprietaria_id", emp)
     .gte("data", de)
     .lte("data", ate)
+  // Erro de leitura sobe (04/12/2026): quem grava horas precisa saber; as telas de consulta toleram.
+  if (error && !esquemaAusente(error)) throw new Error(`Falha ao ler as emendas: ${mensagemErro(error)}`)
   if (error || !data?.length) return out
   const dias = data.map(mapaDia)
   const c = await cadastroFeriados()

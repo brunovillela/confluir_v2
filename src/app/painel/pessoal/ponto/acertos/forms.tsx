@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { type EstadoForm } from "@/lib/contas"
 import { hhmm } from "@/lib/horas"
-import { MOTIVOS_ACERTO, type FaixasAcerto, type MotivoAcerto } from "@/lib/ponto-acertos"
+import { MOTIVOS_ACERTO, NEGATIVAS_ACERTO, type FaixasAcerto, type MotivoAcerto } from "@/lib/ponto-acertos"
 
 import { apagarAcertoAction, criarAcertoAction, salvarConfigAcertoAction } from "./actions"
 
@@ -56,9 +56,26 @@ function FaixasEMotivo({ faixas, motivo, rotulos }: { faixas: FaixasAcerto; moti
             </option>
           ))}
         </SelectNativo>
-        <p className="text-muted-foreground text-xs">Saldo negativo zerado é sempre descontado em folha.</p>
       </div>
     </div>
+  )
+}
+
+/** Horas negativas zeradas: descontar ou perdoar (04/12/2026). Sem padrão marcado: a escolha é de quem lança. */
+function Negativas() {
+  return (
+    <fieldset className="grid gap-1.5">
+      <legend className="mb-1 text-sm font-medium">Horas negativas zeradas (quem ficou devendo)</legend>
+      {NEGATIVAS_ACERTO.map((n) => (
+        <label key={n.chave} className="flex items-start gap-2 text-sm">
+          <input type="radio" name="negativas" value={n.chave} required className="mt-1" />
+          <span>
+            {n.rotulo}
+            <span className="text-muted-foreground block text-xs">{n.descricao}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
   )
 }
 
@@ -192,11 +209,13 @@ export function NovoAcertoForm({
         </div>
         <p className="text-muted-foreground text-xs">
           {marcados.size} pessoa(s) · {hhmm(positivo)} a favor dos funcionários
-          {negativo < 0 ? ` · ${hhmm(-negativo)} a descontar em folha` : ""} (somando as duas faixas; o que zera de fato depende da escolha abaixo)
+          {negativo < 0 ? ` · ${hhmm(-negativo)} negativas` : ""} (somando as duas faixas; o que zera de fato depende da escolha abaixo)
         </p>
       </div>
 
       <FaixasEMotivo faixas={faixas} motivo={motivo} rotulos={rotulos} />
+
+      <Negativas />
 
       <div className="grid gap-1.5">
         <Label htmlFor="acerto-obs">Observação</Label>

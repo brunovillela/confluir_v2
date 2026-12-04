@@ -4,7 +4,7 @@ import { createHash } from "node:crypto"
 
 import { esquemaAusente, lerEmLotes, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { funcionariosDaArea } from "@/lib/db/pessoal-area"
-import { competenciaDaRemessa } from "@/lib/db/ponto-analise"
+import { competenciaDaRemessa, saldosAnterioresPonto } from "@/lib/db/ponto-analise"
 import { recalcularRegistroPelasMarcacoes } from "@/lib/db/ponto-recalculo-registro"
 import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { isentosNaCompetencia } from "@/lib/db/ponto-isencoes"
@@ -388,10 +388,19 @@ export async function criarEspelhoSemBatidas(remessaId: string, funcionarioId: s
   const de = f?.admissao && f.admissao > per.de ? f.admissao : per.de
   const ate = f?.demissao && f.demissao < per.ate ? f.demissao : per.ate
   if (de > ate) return { erro: "O vínculo não cobre o período dos arquivos." }
-  const [afastamentos, feriados] = await Promise.all([
-    afastamentosDoPeriodo([funcionarioId], { de, ate }).catch(() => new Map<string, Map<string, string>>()),
-    feriadosPorPessoa([funcionarioId], de, ate),
-  ])
+  let afastamentos: Map<string, Map<string, string>>
+  let feriados: Awaited<ReturnType<typeof feriadosPorPessoa>>
+  let saldosAnt: Awaited<ReturnType<typeof saldosAnterioresPonto>>
+  try {
+    ;[afastamentos, feriados, saldosAnt] = await Promise.all([
+      afastamentosDoPeriodo([funcionarioId], { de, ate }, { estrito: true }),
+      feriadosPorPessoa([funcionarioId], de, ate),
+      saldosAnterioresPonto(remessaId),
+    ])
+  } catch (e) {
+    console.error("[ponto] espelho sem batidas: leitura", e)
+    return { erro: "Não foi possível ler as ausências, os feriados ou o saldo anterior. Nada foi gravado: tente de novo." }
+  }
   const afast = new Map([...(afastamentos.get(funcionarioId) ?? new Map<string, string>())].map(([d, m]) => [d, ocorrenciaDoAfastamento(m)]))
   const dias = comAfastamentos(
     { departamento: null, carga_diaria: null, dias: montarDias(new Map(), { de, ate }, afast, feriados.get(funcionarioId) ?? new Map()) },
@@ -401,7 +410,19 @@ export async function criarEspelhoSemBatidas(remessaId: string, funcionarioId: s
   const { admin } = await ctx()
   const { error } = await admin
     .from("pessoal_registro_ponto")
-    .insert({ remessa_id: remessaId, funcionario_id: funcionarioId, ordem: remessa.ordem, liberado: false, marcacoes, marcacoes_lidas_em: new Date().toISOString() })
+    .insert({
+      remessa_id: remessaId,
+      funcionario_id: funcionarioId,
+      ordem: remessa.ordem,
+      liberado: false,
+      marcacoes,
+      marcacoes_lidas_em: new Date().toISOString(),
+      // O banco do mês anterior continua (04/12/2026); sem horas no mês, o saldo é o mesmo.
+      saldo_remessa_anterior_70: saldosAnt[funcionarioId]?.saldo70 ?? null,
+      saldo_remessa_anterior_100: saldosAnt[funcionarioId]?.saldo100 ?? null,
+      saldo_remanescente_70: saldosAnt[funcionarioId]?.saldo70 ?? null,
+      saldo_remanescente_100: saldosAnt[funcionarioId]?.saldo100 ?? null,
+    })
   if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   const brancos = dias.filter((d) => !d.ocorrencia && !d.marcacoes.length).length
   return {
@@ -448,11 +469,25 @@ export async function aplicarAfdNaRemessa(
   // Até o dia seguinte: o turno que vira o último dia do mês fecha com a batida de lá.
   const doMes = await batidasDoPeriodo(situacao.arquivos.map((a) => a.id), de, somarUmDia(ate))
   const ids = situacao.pessoas.map((p) => p.funcionarioId)
-  const [afastamentos, feriados, { data: regs }] = await Promise.all([
-    afastamentosDoPeriodo(ids, { de, ate }).catch(() => new Map<string, Map<string, string>>()),
-    feriadosPorPessoa(ids, de, ate),
-    admin.from("pessoal_registro_ponto").select("id, funcionario_id, marcacoes").eq("remessa_id", remessaId).in("funcionario_id", ids),
-  ])
+  // Ausências em modo estrito (04/12/2026): sem elas, atestado e férias virariam falta.
+  // O saldo anterior vai no registro novo — sem ele o banco recomeçava do zero.
+  let afastamentos: Map<string, Map<string, string>>
+  let feriados: Awaited<ReturnType<typeof feriadosPorPessoa>>
+  let saldosAnt: Awaited<ReturnType<typeof saldosAnterioresPonto>>
+  let regs: Record<string, unknown>[] | null
+  try {
+    const [a, f, s, r] = await Promise.all([
+      afastamentosDoPeriodo(ids, { de, ate }, { estrito: true }),
+      feriadosPorPessoa(ids, de, ate),
+      saldosAnterioresPonto(remessaId),
+      admin.from("pessoal_registro_ponto").select("id, funcionario_id, marcacoes").eq("remessa_id", remessaId).in("funcionario_id", ids),
+    ])
+    if (r.error) throw r.error
+    ;[afastamentos, feriados, saldosAnt, regs] = [a, f, s, r.data]
+  } catch (e) {
+    console.error("[ponto] aplicar AFD: leitura", e)
+    return { erro: "Não foi possível ler as ausências, os feriados ou os saldos anteriores. Nada foi gravado: tente de novo." }
+  }
   const regDe = new Map((regs ?? []).map((r) => [String(r.funcionario_id), r]))
   const avisos: string[] = []
   let criados = 0
@@ -490,7 +525,18 @@ export async function aplicarAfdNaRemessa(
     } else {
       const { data: novo, error } = await admin
         .from("pessoal_registro_ponto")
-        .insert({ remessa_id: remessaId, funcionario_id: p.funcionarioId, ordem: remessa.ordem, liberado: false, marcacoes, marcacoes_lidas_em: agora })
+        .insert({
+          remessa_id: remessaId,
+          funcionario_id: p.funcionarioId,
+          ordem: remessa.ordem,
+          liberado: false,
+          marcacoes,
+          marcacoes_lidas_em: agora,
+          saldo_remessa_anterior_70: saldosAnt[p.funcionarioId]?.saldo70 ?? null,
+          saldo_remessa_anterior_100: saldosAnt[p.funcionarioId]?.saldo100 ?? null,
+          saldo_remanescente_70: saldosAnt[p.funcionarioId]?.saldo70 ?? null,
+          saldo_remanescente_100: saldosAnt[p.funcionarioId]?.saldo100 ?? null,
+        })
         .select("id")
         .single()
       if (error || !novo) {

@@ -1,7 +1,7 @@
 import "server-only"
 
 import { esquemaAusente, lerEmLotesPorIds, texto } from "@/lib/db/comum"
-import type { AcertoDaPessoa, FaixasAcerto, MotivoAcerto } from "@/lib/ponto-acertos"
+import { lerNegativasAcerto, type AcertoDaPessoa, type FaixasAcerto, type MotivoAcerto } from "@/lib/ponto-acertos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -49,7 +49,7 @@ export async function acertosPorFuncionario(funcionarioIds?: string[]): Promise<
   if (!itens.length) return saida
   const ids = [...new Set(itens.map((i) => String(i.acerto_id)))]
   const acertos = await lerEmLotesPorIds<Record<string, unknown>>(ids, (fatia, de, ate) =>
-    admin.from("pessoal_ponto_acertos").select("id, competencia, faixas, motivo").in("id", fatia).order("id").range(de, ate)
+    admin.from("pessoal_ponto_acertos").select("id, competencia, faixas, motivo, negativas").in("id", fatia).order("id").range(de, ate)
   )
   const porId = new Map(acertos.map((a) => [String(a.id), a]))
   for (const i of itens) {
@@ -62,6 +62,7 @@ export async function acertosPorFuncionario(funcionarioIds?: string[]): Promise<
       competencia: String(a.competencia),
       faixas: (texto(a.faixas) ?? "ambas") as FaixasAcerto,
       motivo: (texto(a.motivo) ?? "outro") as MotivoAcerto,
+      negativas: lerNegativasAcerto(a.negativas),
     })
     saida.set(f, lista)
   }

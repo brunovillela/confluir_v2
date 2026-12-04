@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { apagarAcerto, criarAcerto, salvarConfigAcerto } from "@/lib/db/ponto-acertos"
-import { MOTIVOS_ACERTO, type AlcanceAcerto, type FaixasAcerto, type MotivoAcerto } from "@/lib/ponto-acertos"
+import { MOTIVOS_ACERTO, type AlcanceAcerto, type FaixasAcerto, type MotivoAcerto, type NegativasAcerto } from "@/lib/ponto-acertos"
 
 /** Marcos de acerto do banco de horas (27/11/2026): só a gestão do Pessoal. */
 const exigir = () => requirePermissao("pessoal_gestao")
@@ -31,8 +31,11 @@ export async function criarAcertoAction(_p: EstadoForm, f: FormData): Promise<Es
   const elegiveis = Number.parseInt(t(f, "elegiveis"), 10) || 0
   const alcance: AlcanceAcerto = funcionarios.length === 1 ? "individual" : funcionarios.length >= elegiveis && elegiveis > 1 ? "massa" : "parcial"
   const observacao = t(f, "observacao") || null
+  // Negativas zeradas: descontar em folha ou perdoar (04/12/2026) — escolha explícita.
+  const negativas = t(f, "negativas") as NegativasAcerto
+  if (negativas !== "descontar" && negativas !== "perdoar") return { erro: "Escolha o que fazer com as horas negativas.", campo: "negativas" }
   if (fm.motivo === "outro" && !observacao) return { erro: "Com o motivo Outro, explique na observação.", campo: "observacao" }
-  const r = await criarAcerto({ competencia, ...fm, observacao, alcance }, funcionarios, String(sessao.usuario.id))
+  const r = await criarAcerto({ competencia, ...fm, negativas, observacao, alcance }, funcionarios, String(sessao.usuario.id))
   if (r.erro || !r.id) return { erro: r.erro ?? "Falha ao gravar." }
   revalidatePath("/painel/pessoal/ponto")
   redirect(`/painel/pessoal/ponto/acertos/${r.id}?criado=1${r.avisos?.length ? `&avisos=${encodeURIComponent(r.avisos.join(" "))}` : ""}`)
@@ -43,7 +46,7 @@ export async function apagarAcertoAction(_p: EstadoForm, f: FormData): Promise<E
   const r = await apagarAcerto(t(f, "id"))
   if (r.erro) return { erro: r.erro }
   revalidatePath("/painel/pessoal/ponto")
-  redirect(`/painel/pessoal/ponto?aba=acertos&desfeito=1`)
+  redirect(`/painel/pessoal/ponto?aba=acertos&desfeito=1${r.avisos?.length ? `&avisos=${encodeURIComponent(r.avisos.join(" "))}` : ""}`)
 }
 
 export async function salvarConfigAcertoAction(_p: EstadoForm, f: FormData): Promise<EstadoForm> {

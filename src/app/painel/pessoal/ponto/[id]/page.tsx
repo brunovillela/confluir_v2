@@ -107,7 +107,8 @@ export default async function RemessaPontoPage({
     buscarRemessaPonto(id),
     registrosDaRemessaPonto(id),
     funcionariosParaSelecao(),
-    saldosAnterioresPonto(id),
+    // Só sugere o saldo anterior no formulário: na falha de leitura, sem sugestão.
+    saldosAnterioresPonto(id).catch(() => ({})),
     faixasHoraExtra(),
     posterioresPorFuncionario(id),
   ])

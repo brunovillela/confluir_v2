@@ -66,10 +66,16 @@ export async function descartarItemAction(
   return r
 }
 
-export async function reapurarAction(remessaId: string, importacaoId: string): Promise<void> {
+export async function reapurarAction(remessaId: string, importacaoId: string): Promise<{ erro?: string }> {
   await requirePermissao("pessoal_gestao")
-  await reapurarImportacao(importacaoId)
+  try {
+    await reapurarImportacao(importacaoId)
+  } catch (e) {
+    console.error("[ponto] reapurar importação", e)
+    return { erro: "Não foi possível ler as regras do ponto. Nada foi reapurado: tente de novo." }
+  }
   revalidatePath(caminho(remessaId, importacaoId))
+  return {}
 }
 
 /** Funcionário aplicado que tem registro em remessas posteriores. */

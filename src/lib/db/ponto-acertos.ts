@@ -6,12 +6,14 @@ import { carregarBasePonto } from "@/lib/db/ponto-analise"
 import { recalcularPosteriores } from "@/lib/db/ponto-cascata"
 import { funcionariosDaArea } from "@/lib/db/pessoal-area"
 import {
+  lerNegativasAcerto,
   saldoNoFechamento,
   zeraFaixa1,
   zeraFaixa2,
   type AlcanceAcerto,
   type FaixasAcerto,
   type MotivoAcerto,
+  type NegativasAcerto,
 } from "@/lib/ponto-acertos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -36,6 +38,8 @@ export type AcertoResumo = {
   competencia: string
   faixas: FaixasAcerto
   motivo: MotivoAcerto
+  /** O negativo zerado: descontar em folha ou perdoar (04/12/2026). */
+  negativas: NegativasAcerto
   alcance: AlcanceAcerto
   observacao: string | null
   criadoEm: string
@@ -72,6 +76,7 @@ function resumoDe(a: Linha, itens: Linha[], nomes: Map<string, string>): AcertoR
     competencia: String(a.competencia),
     faixas: (texto(a.faixas) ?? "ambas") as FaixasAcerto,
     motivo: (texto(a.motivo) ?? "outro") as MotivoAcerto,
+    negativas: lerNegativasAcerto(a.negativas),
     alcance: (texto(a.alcance) ?? "parcial") as AlcanceAcerto,
     observacao: texto(a.observacao),
     criadoEm: String(a.created_at),
@@ -221,7 +226,7 @@ async function recalcularDoAcerto(
 }
 
 export async function criarAcerto(
-  dados: { competencia: string; faixas: FaixasAcerto; motivo: MotivoAcerto; observacao: string | null; alcance: AlcanceAcerto },
+  dados: { competencia: string; faixas: FaixasAcerto; motivo: MotivoAcerto; negativas: NegativasAcerto; observacao: string | null; alcance: AlcanceAcerto },
   funcionarioIds: string[],
   usuarioId: string
 ): Promise<{ erro?: string; id?: string; avisos?: string[] }> {
@@ -254,12 +259,10 @@ export async function criarAcerto(
     await admin.from("pessoal_ponto_acertos").delete().eq("id", a.id)
     return { erro: e2.code === "23505" ? "Alguém da lista já tem acerto neste mês." : mensagemErro(e2) }
   }
-  const avisos: string[] = []
-  const base = await carregarBasePonto()
-  for (const f of funcionarioIds) {
-    const parada = await recalcularDoAcerto(base, f, dados.competencia)
-    if (parada) avisos.push(`${previa.get(f)?.nome}: o recálculo parou na remessa finalizada ${parada}.`)
-  }
+  // O acerto já está gravado: uma falha numa pessoa não pode parar as outras
+  // (04/12/2026 — antes, metade da cadeia ficava refeita e repetir esbarrava
+  // em "já tem acerto neste mês"). Quem falhar fica no aviso, para Recalcular.
+  const avisos = await refazerCadeias(funcionarioIds.map((f) => ({ id: f, nome: previa.get(f)?.nome ?? "?" })), dados.competencia)
   return { id: String(a.id), avisos }
 }
 
@@ -270,19 +273,39 @@ export async function apagarAcerto(id: string): Promise<{ erro?: string; avisos?
   const { admin, emp } = await ctx()
   const { error } = await admin.from("pessoal_ponto_acertos").delete().eq("emp_proprietaria_id", emp).eq("id", id)
   if (error) return { erro: mensagemErro(error) }
-  const avisos: string[] = []
-  const base = await carregarBasePonto()
-  for (const i of det.itens) {
-    const parada = await recalcularDoAcerto(base, i.funcionarioId, det.acerto.competencia)
-    if (parada) avisos.push(`${i.nome}: o recálculo parou na remessa finalizada ${parada}.`)
-  }
+  const avisos = await refazerCadeias(det.itens.map((i) => ({ id: i.funcionarioId, nome: i.nome })), det.acerto.competencia)
   return { avisos }
+}
+
+/** Refaz a cadeia de cada pessoa a partir do acerto, sem parar na primeira falha. */
+async function refazerCadeias(pessoas: { id: string; nome: string }[], competencia: string): Promise<string[]> {
+  const avisos: string[] = []
+  const falhas: string[] = []
+  let base: Awaited<ReturnType<typeof carregarBasePonto>>
+  try {
+    base = await carregarBasePonto()
+  } catch (e) {
+    console.error("[ponto] acerto: base", e)
+    return ["O acerto foi registrado, mas os saldos não foram refeitos (falha ao ler o ponto). Use Recalcular na remessa seguinte de cada pessoa."]
+  }
+  for (const p of pessoas) {
+    try {
+      const parada = await recalcularDoAcerto(base, p.id, competencia)
+      if (parada) avisos.push(`${p.nome}: o recálculo parou na remessa finalizada ${parada}.`)
+    } catch (e) {
+      console.error("[ponto] acerto: cadeia", p.id, e)
+      falhas.push(p.nome)
+    }
+  }
+  if (falhas.length)
+    avisos.unshift(`Saldos NÃO refeitos para ${falhas.join(", ")} (falha ao gravar). O acerto está registrado: abra a remessa seguinte de cada um e use Recalcular, ou desfaça e lance o acerto de novo.`)
+  return avisos
 }
 
 /** Os acertos de uma pessoa, com o que cada um zerou (página do funcionário e Meu perfil). */
 export async function acertosDoFuncionario(
   funcionarioId: string
-): Promise<{ id: string; competencia: string; faixas: FaixasAcerto; motivo: MotivoAcerto; observacao: string | null; saldo70: number | null; saldo100: number | null }[]> {
+): Promise<{ id: string; competencia: string; faixas: FaixasAcerto; motivo: MotivoAcerto; negativas: NegativasAcerto; observacao: string | null; saldo70: number | null; saldo100: number | null }[]> {
   const { admin, emp } = await ctx()
   const { data, error } = await admin
     .from("pessoal_ponto_acerto_itens")
@@ -292,7 +315,7 @@ export async function acertosDoFuncionario(
   if (error || !data?.length) return []
   const { data: as } = await admin
     .from("pessoal_ponto_acertos")
-    .select("id, competencia, faixas, motivo, observacao")
+    .select("id, competencia, faixas, motivo, negativas, observacao")
     .in("id", data.map((d) => d.acerto_id))
   const porId = new Map(((as ?? []) as Linha[]).map((a) => [String(a.id), a]))
   return (data as Linha[])
@@ -304,6 +327,7 @@ export async function acertosDoFuncionario(
             competencia: String(a.competencia),
             faixas: (texto(a.faixas) ?? "ambas") as FaixasAcerto,
             motivo: (texto(a.motivo) ?? "outro") as MotivoAcerto,
+            negativas: lerNegativasAcerto(a.negativas),
             observacao: texto(a.observacao),
             saldo70: n(i.saldo_70),
             saldo100: n(i.saldo_100),

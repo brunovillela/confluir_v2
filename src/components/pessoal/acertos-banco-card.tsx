@@ -3,13 +3,14 @@ import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import type { FaixasHE } from "@/lib/faixas-he"
 import { hhmm } from "@/lib/horas"
-import { destinoDoZerado, motivoAcerto, rotuloMesAcerto, type FaixasAcerto, type MotivoAcerto } from "@/lib/ponto-acertos"
+import { destinoDoZerado, motivoAcerto, rotuloMesAcerto, type FaixasAcerto, type MotivoAcerto, type NegativasAcerto } from "@/lib/ponto-acertos"
 
 export type AcertoDoFuncionario = {
   id: string
   competencia: string
   faixas: FaixasAcerto
   motivo: MotivoAcerto
+  negativas?: NegativasAcerto
   observacao: string | null
   saldo70: number | null
   saldo100: number | null
@@ -22,10 +23,10 @@ export type AcertoDoFuncionario = {
  */
 export function AcertosBancoCard({ acertos, faixas, comLink }: { acertos: AcertoDoFuncionario[]; faixas: FaixasHE; comLink?: boolean }) {
   if (!acertos.length) return null
-  const parte = (v: number | null, rotulo: string, motivo: MotivoAcerto) => {
+  const parte = (v: number | null, rotulo: string, motivo: MotivoAcerto, negativas?: NegativasAcerto) => {
     if (v === null || v === 0) return null
-    const destino = destinoDoZerado(v, motivo)
-    return `${hhmm(Math.abs(v))} ${v < 0 ? "negativas" : ""} a ${rotulo}${destino === "pagar" ? " (pagas em folha)" : destino === "descontar" ? " (descontadas em folha)" : ""}`
+    const destino = destinoDoZerado(v, motivo, negativas)
+    return `${hhmm(Math.abs(v))} ${v < 0 ? "negativas" : ""} a ${rotulo}${destino === "pagar" ? " (pagas em folha)" : destino === "descontar" ? " (descontadas em folha)" : destino === "perdoar" ? " (perdoadas)" : ""}`
       .replace(/\s+/g, " ")
       .trim()
   }
@@ -38,7 +39,7 @@ export function AcertosBancoCard({ acertos, faixas, comLink }: { acertos: Acerto
       <CardContent>
         <ul className="grid gap-2 text-sm">
           {acertos.map((a) => {
-            const partes = [parte(a.saldo70, faixas["70"], a.motivo), parte(a.saldo100, faixas["100"], a.motivo)].filter(Boolean)
+            const partes = [parte(a.saldo70, faixas["70"], a.motivo, a.negativas), parte(a.saldo100, faixas["100"], a.motivo, a.negativas)].filter(Boolean)
             return (
               <li key={a.id} className="border-b pb-2 last:border-0 last:pb-0">
                 <span className="font-medium">

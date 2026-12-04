@@ -5,7 +5,7 @@ import { carregarBasePonto } from "@/lib/db/ponto-analise"
 import { heEmGruposDosRegistros } from "@/lib/db/ponto-operacao"
 import { HE_ZERO, somarHe, type HeEmGrupos } from "@/lib/ponto-operacao"
 import type { FaixasHE } from "@/lib/faixas-he"
-import type { FaixasAcerto, MotivoAcerto } from "@/lib/ponto-acertos"
+import { lerNegativasAcerto, type FaixasAcerto, type MotivoAcerto } from "@/lib/ponto-acertos"
 import { montarRelatorioGeral, type FiltroRelatorio, type ItemAcertoRelatorio, type RelatorioGeral } from "@/lib/ponto-relatorio-geral"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -40,7 +40,7 @@ async function itensDeAcerto(): Promise<ItemAcertoRelatorio[]> {
   if (!itens.length) return []
   const ids = [...new Set(itens.map((i) => String(i.acerto_id)))]
   const acertos = await lerEmLotesPorIds<Record<string, unknown>>(ids, (fatia, de, ate) =>
-    admin.from("pessoal_ponto_acertos").select("id, faixas, motivo").in("id", fatia).order("id").range(de, ate)
+    admin.from("pessoal_ponto_acertos").select("id, faixas, motivo, negativas").in("id", fatia).order("id").range(de, ate)
   )
   const porId = new Map(acertos.map((a) => [String(a.id), a]))
   const num = (v: unknown) => (v === null || v === undefined ? null : Number(v))
@@ -55,6 +55,7 @@ async function itensDeAcerto(): Promise<ItemAcertoRelatorio[]> {
         competencia: String(i.competencia),
         faixas: String(a.faixas) as FaixasAcerto,
         motivo: String(a.motivo) as MotivoAcerto,
+        negativas: lerNegativasAcerto(a.negativas),
         saldo70: num(i.saldo_70),
         saldo100: num(i.saldo_100),
       },

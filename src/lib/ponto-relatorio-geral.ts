@@ -10,7 +10,7 @@
  * do padrão da pessoa.
  */
 
-import { destinoDoZerado, zeradoEntre, zeraFaixa1, zeraFaixa2, type AcertoDaPessoa, type FaixasAcerto, type MotivoAcerto } from "@/lib/ponto-acertos"
+import { destinoDoZerado, zeradoEntre, zeraFaixa1, zeraFaixa2, type AcertoDaPessoa, type FaixasAcerto, type MotivoAcerto, type NegativasAcerto } from "@/lib/ponto-acertos"
 
 /** O que o relatório usa de cada registro (compatível com RegistroAnalise). */
 export type RegistroRelatorio = {
@@ -38,7 +38,9 @@ export type ItemAcertoRelatorio = {
   competencia: string
   faixas: FaixasAcerto
   motivo: MotivoAcerto
-  /** Saldo zerado (negativo = horas a descontar); null = faixa não zerada. */
+  /** O negativo zerado: descontar (padrão) ou perdoar. */
+  negativas?: NegativasAcerto
+  /** Saldo zerado (negativo = horas devidas); null = faixa não zerada. */
   saldo70: number | null
   saldo100: number | null
 }
@@ -64,7 +66,7 @@ export type TotaisRelatorio = {
   horasComValor: Faixas<number>
   /** Banco no fim do período (soma do saldo de cada pessoa). */
   saldoFinal: Faixas<number>
-  acertos: { positivo: number; negativo: number; pagoEmFolha: number; descontado: number; pessoas: number }
+  acertos: { positivo: number; negativo: number; pagoEmFolha: number; descontado: number; perdoado: number; pessoas: number }
 }
 
 export type MesRelatorio = {
@@ -262,7 +264,9 @@ export function montarRelatorioGeral(registros: RegistroRelatorio[], acertos: It
       p.realizadas[k] = r2(p.realizadas[k])
       p.pagas[k] = r2(p.pagas[k])
       p.valor[k] = r2(p.valor[k])
-      p.valorHora[k] = comValor[k] > 0 ? r2(p.valor[k] / comValor[k]) : null
+      // Valor zero com horas pagas é lacuna, não hora de graça: sem ele o custo médio
+      // da entidade virava 0/0 (NaN) e sumia (04/12/2026).
+      p.valorHora[k] = comValor[k] > 0 && p.valor[k] > 0 ? r2(p.valor[k] / comValor[k]) : null
     }
     pessoas.push(p)
   }
@@ -295,7 +299,7 @@ export function montarRelatorioGeral(registros: RegistroRelatorio[], acertos: It
     valor: zero(),
     horasComValor: zero(),
     saldoFinal: zero(),
-    acertos: { positivo: 0, negativo: 0, pagoEmFolha: 0, descontado: 0, pessoas: 0 },
+    acertos: { positivo: 0, negativo: 0, pagoEmFolha: 0, descontado: 0, perdoado: 0, pessoas: 0 },
   }
   const comAcerto = new Set<string>()
   for (const [, lista] of acertosPorPessoa) {
@@ -306,9 +310,10 @@ export function montarRelatorioGeral(registros: RegistroRelatorio[], acertos: It
         if (v === null || v === 0) continue
         if (v > 0) totais.acertos.positivo += v
         else totais.acertos.negativo += -v
-        const destino = destinoDoZerado(v, a.motivo)
+        const destino = destinoDoZerado(v, a.motivo, a.negativas)
         if (destino === "pagar") totais.acertos.pagoEmFolha += v
         if (destino === "descontar") totais.acertos.descontado += -v
+        if (destino === "perdoar") totais.acertos.perdoado += -v
         const z = mes(a.competencia).zerado
         if (v > 0) z.positivo += v
         else z.negativo += -v

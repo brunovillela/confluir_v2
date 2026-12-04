@@ -154,7 +154,7 @@ export default async function RelatorioPontoPage({ searchParams }: { searchParam
           valor={h(totais.acertos.positivo)}
           nota={
             totais.acertos.pessoas
-              ? `${totais.acertos.pessoas} pessoa(s) · ${h(totais.acertos.pagoEmFolha)} pagas em folha · ${h(totais.acertos.negativo)} negativas (${h(totais.acertos.descontado)} descontadas)`
+              ? `${totais.acertos.pessoas} pessoa(s) · ${h(totais.acertos.pagoEmFolha)} pagas em folha · ${h(totais.acertos.negativo)} negativas (${h(totais.acertos.descontado)} descontadas${totais.acertos.perdoado ? `, ${h(totais.acertos.perdoado)} perdoadas` : ""})`
               : "nenhum acerto no período"
           }
         />

@@ -47,7 +47,7 @@ export async function salvarPercentuaisHoraExtra(faixa1: number, faixa2: number)
 // ── Regras de apuração pelas batidas (29/10) ────────────────────────────────
 
 /** Regras da entidade para apurar as horas do mês pelas batidas (padrão: REGRAS_PADRAO). */
-export async function regrasApuracaoPonto(): Promise<RegrasApuracao> {
+export async function regrasApuracaoPonto(opcoes: { estrito?: boolean } = {}): Promise<RegrasApuracao> {
   const admin = await createAdminClient()
   const { data, error } = await admin
     .from("pessoal_folha_config")
@@ -56,6 +56,10 @@ export async function regrasApuracaoPonto(): Promise<RegrasApuracao> {
     )
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
+  // Quem GRAVA horas passa estrito (04/12/2026): falha de leitura não cai no padrão,
+  // que gravaria com outra regra de negativas e outra tolerância sem ninguém saber.
+  // Telas de consulta seguem tolerantes. Sem configuração = padrão.
+  if (error && opcoes.estrito && !esquemaAusente(error)) throw new Error("Não foi possível ler as regras de apuração do ponto. Nada foi gravado: tente de novo.")
   if (error || !data) return REGRAS_PADRAO
   return {
     faixa2Sabado: data.he_faixa2_sabado !== false,

@@ -71,7 +71,7 @@ test.describe("ponto: relatório consolidado", () => {
       periodo
     )
     expect(r.divergencias).toEqual([])
-    expect(r.totais.acertos).toEqual({ positivo: 10, negativo: 2, pagoEmFolha: 10, descontado: 2, pessoas: 1 })
+    expect(r.totais.acertos).toEqual({ positivo: 10, negativo: 2, pagoEmFolha: 10, descontado: 2, perdoado: 0, pessoas: 1 })
     expect(r.pessoas[0].saldoFinal).toEqual({ f1: 3, f2: 0 })
     // Acerto no mês do último registro zera o saldo final.
     const r2 = montarRelatorioGeral([reg("2026-01", { he70: 10 })], acertos, periodo)
@@ -105,5 +105,17 @@ test.describe("ponto: relatório consolidado", () => {
     expect(r.pessoas.map((p) => p.nome)).toEqual(["Ana"])
     expect(r.totais.realizadas.f1).toBe(1)
     expect(r.divergencias).toEqual([])
+  })
+
+  test("horas pagas com valor zero não derrubam o custo médio da entidade", () => {
+    const r = montarRelatorioGeral(
+      [
+        reg("2026-01", { he70: 10, pagas70: 4, valor70: 140 }),
+        reg("2026-01", { funcionarioId: "beto", nome: "Beto", he70: 5, pagas70: 5, valor70: 0 }),
+      ],
+      [],
+      periodo
+    )
+    expect(custoMedioHora(r.totais, "f1")).toBe(35)
   })
 })

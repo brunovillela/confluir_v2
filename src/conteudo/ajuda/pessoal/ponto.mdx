@@ -86,7 +86,10 @@ funcionário.
     Para vários de uma vez, use a barra acima da tabela: **Liberar todos** e
     **Bloquear todos** (a remessa inteira) ou marque as linhas e use **Liberar
     marcados** / **Bloquear marcados**. Cada funcionário liberado é avisado;
-    bloquear não avisa.
+    bloquear não avisa. Se algo falhar para alguém, a tela diz quem e o que
+    fazer: se só o aviso não chegou, avise por outro meio (o prazo das
+    justificativas já está contando); se nem a liberação foi registrada,
+    bloqueie e libere de novo só essas pessoas.
     Para não depender de lembrar, em **Editar remessa** preencha **Liberar
     automaticamente em**: nesse dia, de manhã, o sistema libera os registros
     ainda bloqueados e avisa cada funcionário. Roda uma vez por data.
@@ -254,12 +257,16 @@ Na remessa do mês, **Importar AFD do relógio**:
 Ao aplicar, cada pessoa ganha os dias do mês: as batidas (a mesma batida em
 dois relógios conta uma vez) e, nos dias sem batida, as férias e ausências
 cadastradas e os feriados. Quem não tinha registro na remessa ganha um,
-**bloqueado**. Com a caixa marcada, as horas realizadas e o saldo são
+**bloqueado**, já com o saldo do banco do mês anterior. Com a caixa marcada, as horas realizadas e o saldo são
 recalculados. A leitura vai até o dia seguinte ao fim do mês, para fechar o
 turno que vira a noite do último dia.
 
 - Os dias **ajustados à mão** continuam como estão ("N dia(s) ajustado(s)
   mantido(s)").
+- Se não der para ler as ausências cadastradas, os feriados ou os saldos
+  anteriores, nada é gravado e a tela pede para tentar de novo: sem eles,
+  atestado e férias virariam falta. O mesmo vale para o recálculo pelas
+  marcações.
 - Dia de trabalho sem batida nem ocorrência vira **falta para justificar**
   quando o espelho é liberado.
 - Batidas do arquivo fora do mês da remessa não entram nela; a tela diz
@@ -469,8 +476,14 @@ registrado no acerto, na página do funcionário e no **Meu perfil → Ponto**.
 - **Horas a favor do funcionário** seguem o motivo: com **Pago em folha** ou
   **Rescisão**, vão ao [movimento da folha](/painel/ajuda/pessoal/movimento-folha)
   como horas a pagar.
-- **Horas negativas** zeradas são sempre **descontadas em folha** e vão ao
-  movimento como desconto.
+- **Horas negativas** zeradas (quem ficou devendo): ao lançar o acerto você
+  escolhe entre **Descontar em folha**, que vai ao movimento como desconto, e
+  **Perdoar**, que abona as horas e não lança nada na folha. A escolha vale
+  para todos do acerto; para tratar pessoas de jeitos diferentes, lance um
+  acerto para cada grupo.
+- Se gravar o acerto der certo mas refazer o saldo de alguém falhar, a tela
+  diz quem ficou para trás: abra a remessa seguinte dessa pessoa e use
+  **Recalcular**.
 - Errou? Abra o acerto e use **Desfazer o acerto**: os saldos voltam e as
   remessas seguintes são recalculadas.
 - **Ajuste depois do acerto.** Se você mexe no ponto de um mês até o do
@@ -972,7 +985,8 @@ documento para arquivar ou levar a uma conversa. Ele traz a ficha (matrícula,
 cargo, departamento, admissão), a comparação entre anos, os alertas de cada
 ano, o mês a mês (horas extras e pagas nas duas faixas, o valor pago quando
 veio do contracheque, banco nas duas faixas, atestados, faltas e ocorrências
-das marcações), os acertos do banco de horas e as isenções de registro.
+das marcações), os acertos do banco de horas e as isenções de registro. Como
+traz atestados, cada download fica registrado no histórico de exportações.
 
 Se o funcionário tem jornada vinculada, o PDF termina com o **uso do sistema
 fora do expediente** dos últimos 12 meses: uma linha por mês (uso, antes e
@@ -1003,7 +1017,7 @@ mostra:
 - **Resumo**: horas extras realizadas e pagas nas duas faixas, o **valor
   pago** com o custo médio da hora (quando as horas pagas vieram do
   contracheque), o banco de horas no fim do período e o que foi zerado em
-  acertos (pago em folha e descontado).
+  acertos (pago em folha, descontado e perdoado).
 - **Mês a mês**: horas, valor, o banco no fim de cada mês e o zerado nos
   acertos do mês.
 - **Por funcionário**: totais de cada pessoa, o valor da hora, o banco no fim
@@ -1020,8 +1034,9 @@ CPF. Cada download fica registrado no histórico de exportações.
 extras por mês e por faixa e quem realizou, mês a mês, de quem fez mais para
 quem fez menos. Entram só as horas positivas de cada pessoa no mês: um mês
 negativo não abate horas de outro mês nem de outra pessoa. Por isso o total
-pode ser maior que o de Horas extras realizadas do relatório completo. Vale o
-período e o filtro escolhidos.
+pode ser maior que o de Horas extras realizadas do relatório completo; quando
+houver meses negativos, a nota do PDF faz a conta (positivas − devidas =
+líquidas, o número do relatório). Vale o período e o filtro escolhidos.
 
 | Divergência | O que quer dizer |
 | --- | --- |

@@ -18,7 +18,7 @@ import { DesfazerAcertoBotao } from "../forms"
 
 export const metadata: Metadata = { title: "Acerto do banco de horas — Confluir" }
 
-const DESTINO = { pagar: "Pagar em folha", descontar: "Descontar em folha", nenhum: "—" } as const
+const DESTINO = { pagar: "Pagar em folha", descontar: "Descontar em folha", perdoar: "Perdoadas", nenhum: "—" } as const
 
 export default async function AcertoPage({
   params,
@@ -33,7 +33,7 @@ export default async function AcertoPage({
   const [det, faixas] = await Promise.all([obterAcerto(id), faixasHoraExtra()])
   if (!det) notFound()
   const { acerto: a, itens } = det
-  const destino = (v: number | null) => (v === null ? "nenhum" : destinoDoZerado(v, a.motivo))
+  const destino = (v: number | null) => (v === null ? "nenhum" : destinoDoZerado(v, a.motivo, a.negativas))
   // Ajuste feito depois do acerto num mês até ele: o zerado fica como foi registrado,
   // mas o saldo do fechamento mudou (29/11/2026).
   const difere = (registrado: number | null, agora: number | null | undefined) =>
@@ -86,7 +86,7 @@ export default async function AcertoPage({
         <CardHeader>
           <CardTitle className="text-base">O que foi zerado</CardTitle>
           <CardDescription>
-            {hhmm(a.positivo)} a favor dos funcionários ({motivoAcerto(a.motivo)?.descricao}){a.negativo < 0 ? ` · ${hhmm(-a.negativo)} a descontar em folha` : ""}.
+            {hhmm(a.positivo)} a favor dos funcionários ({motivoAcerto(a.motivo)?.descricao}){a.negativo < 0 ? ` · ${hhmm(-a.negativo)} negativas ${a.negativas === "perdoar" ? "perdoadas (nada vai à folha)" : "a descontar em folha"}` : ""}.
             O que vai à folha aparece no movimento da folha do mês.
           </CardDescription>
         </CardHeader>

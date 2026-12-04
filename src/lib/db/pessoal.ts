@@ -767,6 +767,14 @@ export async function notificarLiberacaoPessoal(
   itemId?: string,
   amb?: { client: SupabaseClient; contexto: ContextoEmail }
 ): Promise<void> {
+  // Ponto: a data da liberação vem ANTES do aviso (04/12/2026). Antes era
+  // gravada depois; se o aviso falhava, o registro ficava liberado sem data e
+  // sumia da justificativa e da ciência sem ninguém saber.
+  if (tipo === "ponto" && itemId) {
+    const cli = amb?.client ?? (await createAdminClient())
+    const { error } = await cli.from("pessoal_registro_ponto").update({ liberado_em: new Date().toISOString() }).eq("id", itemId).is("liberado_em", null)
+    if (error) throw Object.assign(new Error(`Falha ao registrar a liberação: ${mensagemErro(error)}`), { semDataDaLiberacao: true })
+  }
   const rotulo =
     tipo === "contracheque" ? "contracheque" : "espelho de ponto"
   const titulo =
@@ -799,11 +807,9 @@ export async function notificarLiberacaoPessoal(
     amb?.client
   )
 
-  // Ponto (Onda B, 29/11/2026): a liberação abre a justificativa das ocorrências;
-  // grava quando foi (o prazo conta daqui) e avisa os dias a justificar.
+  // Ponto (Onda B, 29/11/2026): a liberação abre a justificativa das ocorrências
+  // (liberado_em gravado no começo — o prazo conta daqui) e avisa os dias a justificar.
   if (tipo === "ponto" && itemId) {
-    const cli = amb?.client ?? (await createAdminClient())
-    await cli.from("pessoal_registro_ponto").update({ liberado_em: new Date().toISOString() }).eq("id", itemId).is("liberado_em", null)
     if (!amb) {
       const { avisarDiasParaJustificar } = await import("@/lib/db/ponto-justificativas")
       await avisarDiasParaJustificar(itemId).catch(() => undefined)

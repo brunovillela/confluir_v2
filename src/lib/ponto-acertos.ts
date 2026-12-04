@@ -5,12 +5,20 @@
  * remessa seguinte (a primeira com competência depois de C) começa com saldo
  * anterior zero nas faixas zeradas. O saldo zerado fica guardado no item do
  * acerto. Saldo positivo zerado segue o motivo (pago em folha, compensado em
- * folga, vencido…); saldo negativo zerado é sempre descontado em folha.
+ * folga, vencido…); saldo negativo zerado é descontado em folha ou, se o
+ * acerto escolher (04/12/2026), perdoado — nada a lançar.
  */
 
 export type FaixasAcerto = "ambas" | "faixa1" | "faixa2"
 export type MotivoAcerto = "pago" | "compensado" | "vencido" | "rescisao" | "acordo" | "outro"
 export type AlcanceAcerto = "individual" | "parcial" | "massa"
+/** O que acontece com o saldo NEGATIVO zerado (04/12/2026). */
+export type NegativasAcerto = "descontar" | "perdoar"
+export const NEGATIVAS_ACERTO: { chave: NegativasAcerto; rotulo: string; descricao: string }[] = [
+  { chave: "descontar", rotulo: "Descontar em folha", descricao: "As horas devidas são descontadas no contracheque." },
+  { chave: "perdoar", rotulo: "Perdoar", descricao: "As horas devidas são abonadas: nada vai à folha." },
+]
+export const lerNegativasAcerto = (v: unknown): NegativasAcerto => (v === "perdoar" ? "perdoar" : "descontar")
 
 export const MOTIVOS_ACERTO: { chave: MotivoAcerto; rotulo: string; descricao: string }[] = [
   { chave: "pago", rotulo: "Pago em folha", descricao: "As horas positivas são pagas no contracheque." },
@@ -40,7 +48,7 @@ export const ROTULO_ALCANCE: Record<AlcanceAcerto, string> = {
 export const motivoAcerto = (m: string) => MOTIVOS_ACERTO.find((x) => x.chave === m)
 
 /** Um acerto de uma pessoa (o item), com o que o acerto zera. */
-export type AcertoDaPessoa = { acertoId: string; competencia: string; faixas: FaixasAcerto; motivo: MotivoAcerto }
+export type AcertoDaPessoa = { acertoId: string; competencia: string; faixas: FaixasAcerto; motivo: MotivoAcerto; negativas?: NegativasAcerto }
 
 export const zeraFaixa1 = (f: FaixasAcerto) => f !== "faixa2"
 export const zeraFaixa2 = (f: FaixasAcerto) => f !== "faixa1"
@@ -85,9 +93,16 @@ export function saldoNoFechamento(
   return { saldo70: z1 ? 0 : (reg.saldo70 ?? 0), saldo100: z2 ? 0 : (reg.saldo100 ?? 0), registro: reg }
 }
 
-/** O que acontece com o saldo zerado: pagar (positivo, motivo pago), descontar (negativo) ou nada a lançar na folha. */
-export function destinoDoZerado(saldo: number, motivo: MotivoAcerto): "pagar" | "descontar" | "nenhum" {
-  if (saldo < 0) return "descontar"
+/**
+ * O que acontece com o saldo zerado: pagar (positivo, motivo pago), descontar
+ * ou perdoar (negativo, conforme o acerto) ou nada a lançar na folha.
+ */
+export function destinoDoZerado(
+  saldo: number,
+  motivo: MotivoAcerto,
+  negativas: NegativasAcerto = "descontar"
+): "pagar" | "descontar" | "perdoar" | "nenhum" {
+  if (saldo < 0) return negativas === "perdoar" ? "perdoar" : "descontar"
   if (saldo > 0 && (motivo === "pago" || motivo === "rescisao")) return "pagar"
   return "nenhum"
 }

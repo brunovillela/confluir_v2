@@ -124,6 +124,9 @@ export function ConsolidadoHorasExtrasPDF({
                   Horas em horas e minutos, como gravadas no registro do mês de cada pessoa. Entram só as faixas com saldo positivo no
                   mês: faltas e atrasos já descontados dentro do próprio mês, e mês negativo não abate horas de outro mês nem de outra
                   pessoa.
+                  {a.negativas.total < 0
+                    ? ` Conciliação com o Relatório do ponto, que soma tudo junto: ${hh(a.total)} positivas − ${hh(-a.negativas.total)} devidas (meses negativos) = ${hh(a.liquido)} líquidas.`
+                    : ""}
                 </Text>
 
                 <Text style={s.secao}>Volume por mês e por faixa</Text>

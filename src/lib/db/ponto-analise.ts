@@ -9,6 +9,7 @@ import { hhmm } from "@/lib/horas"
 import { zeradoEntre, type AcertoDaPessoa } from "@/lib/ponto-acertos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
+import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * INDICADORES DO CONTROLE DE PONTO (16/10/2026) — por remessa (mês), por ano
@@ -180,10 +181,12 @@ export type SaldoAnteriorPonto = { saldo70: number | null; saldo100: number | nu
  */
 export async function saldosAnterioresPonto(remessaId: string): Promise<Record<string, SaldoAnteriorPonto>> {
   const admin = await createAdminClient()
-  const { data: rems } = await admin
+  const { data: rems, error: erroRems } = await admin
     .from("pessoal_registro_ponto_remessas")
     .select("id, nome_remessa, mes_referencia_os, ano_referencia_os")
     .eq("emp_proprietaria_id", await tenantAtual())
+  // Falha de leitura não pode virar "sem saldo anterior" (04/12/2026): o banco recomeçaria do zero.
+  if (erroRems) throw new Error(`Falha ao ler as remessas: ${mensagemErro(erroRems)}`)
   const remessas = ((rems ?? []) as Record<string, unknown>[]).map((r) => ({
     id: String(r.id),
     competencia: competenciaDaRemessa(r),

@@ -23,3 +23,10 @@ test("quem só ficou devendo não aparece, e o mês sem horas continua na lista"
 test("um bloco por ano", () => {
   expect(consolidarHoras([l("2027-01", "ana", 1, 0), l("2026-12", "ana", 2, 0)]).map((a) => [a.ano, a.total])).toEqual([["2026", 2], ["2027", 1]])
 })
+
+test("conciliação: negativas do ano e o líquido que o Relatório mostra", () => {
+  const [a] = consolidarHoras([l("2026-01", "ana", 5, 2), l("2026-01", "beto", -8, 0), l("2026-02", "beto", 3, -4)])
+  expect(a.total).toBe(10)
+  expect(a.negativas).toEqual({ f1: -8, f2: -4, total: -12 })
+  expect(a.liquido).toBe(-2)
+})

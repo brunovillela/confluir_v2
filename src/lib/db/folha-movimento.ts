@@ -18,7 +18,7 @@ import { nascimentoDe, type NascimentoUsuario } from "@/lib/nascimento"
 import { conferenciaDoMes } from "@/lib/db/plano-saude"
 import { moeda as moedaBR } from "@/lib/plano-saude"
 import { rotuloAviso, rotuloMotivo } from "@/lib/pessoal-roteiro"
-import { destinoDoZerado, type MotivoAcerto } from "@/lib/ponto-acertos"
+import { destinoDoZerado, lerNegativasAcerto, type MotivoAcerto } from "@/lib/ponto-acertos"
 import { tenantAtual } from "@/lib/tenant"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { hojeSP } from "@/lib/db/comum"
@@ -959,7 +959,7 @@ export async function calcularMovimento(
   // a descontar. Acerto de mês anterior lançado depois entra como retroativo.
   const { data: acs } = await admin
     .from("pessoal_ponto_acertos")
-    .select("id, competencia, motivo, created_at")
+    .select("id, competencia, motivo, negativas, created_at")
     .eq("emp_proprietaria_id", emp)
     .lte("competencia", competencia)
   const acertosAte = (acs ?? []) as Record<string, unknown>[]
@@ -980,8 +980,9 @@ export async function calcularMovimento(
       for (const pct of ["70", "100"] as const) {
         const v = i[`saldo_${pct}`] === null || i[`saldo_${pct}`] === undefined ? null : Number(i[`saldo_${pct}`])
         if (!v) continue
-        const destino = destinoDoZerado(v, String(a.motivo) as MotivoAcerto)
-        if (destino === "nenhum") continue
+        // Negativo perdoado no acerto (04/12/2026): nada vai à folha.
+        const destino = destinoDoZerado(v, String(a.motivo) as MotivoAcerto, lerNegativasAcerto(a.negativas))
+        if (destino === "nenhum" || destino === "perdoar") continue
         add({
           chave: `acerto${pct}:${a.id}:${f}`,
           registradoEm: a.created_at,

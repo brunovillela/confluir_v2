@@ -43,7 +43,7 @@ export default async function NovoAcertoPage({ searchParams }: { searchParams: P
         <h1 className="text-2xl font-semibold tracking-tight">Novo acerto do banco de horas</h1>
         <p className="text-muted-foreground mt-1 text-sm">
           O saldo de cada pessoa no fechamento do mês é zerado: a remessa seguinte começa do zero. O quanto foi zerado fica registrado.
-          Horas a favor do funcionário seguem o motivo (pagas, compensadas, vencidas…); horas negativas são descontadas em folha.
+          Horas a favor do funcionário seguem o motivo (pagas, compensadas, vencidas…); horas negativas são descontadas em folha ou perdoadas, conforme a escolha abaixo.
         </p>
       </div>
 

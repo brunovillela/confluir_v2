@@ -43,8 +43,8 @@ export async function AbaAcertos({
   return (
     <div className="grid gap-4">
       {sp.desfeito === "1" && (
-        <Alert variant="success">
-          <AlertDescription>Acerto desfeito. As remessas seguintes foram recalculadas.</AlertDescription>
+        <Alert variant={sp.avisos ? "warning" : "success"}>
+          <AlertDescription>{sp.avisos ? `Acerto desfeito. ${sp.avisos}` : "Acerto desfeito. As remessas seguintes foram recalculadas."}</AlertDescription>
         </Alert>
       )}
       {pendentes.map((c) => (

@@ -115,7 +115,7 @@ export function RelatorioPontoGeralPDF({
           <Resumo
             rotulo="Zerado em acertos"
             valor={hh(totais.acertos.positivo)}
-            nota={`${hh(totais.acertos.pagoEmFolha)} pagas em folha · ${hh(totais.acertos.negativo)} negativas descontadas`}
+            nota={`${hh(totais.acertos.pagoEmFolha)} pagas em folha · ${hh(totais.acertos.descontado)} negativas descontadas${totais.acertos.perdoado ? ` · ${hh(totais.acertos.perdoado)} perdoadas` : ""}`}
           />
         </View>
         <Text style={s.nota}>
@@ -218,8 +218,8 @@ export function RelatorioPontoGeralPDF({
           <>
             <Text style={s.secao} minPresenceAhead={60}>Acertos do banco de horas</Text>
             <Text style={s.nota}>
-              Saldo zerado em cada acerto. Horas negativas são descontadas em folha; positivas vão à folha com o motivo
-              pago ou rescisão.
+              Saldo zerado em cada acerto. Horas negativas são descontadas em folha ou perdoadas, conforme o acerto;
+              positivas vão à folha com o motivo pago ou rescisão.
             </Text>
             <View style={s.cabeca} wrap={false}>
               <Text style={s.rotulo}>Funcionário</Text>
@@ -233,7 +233,10 @@ export function RelatorioPontoGeralPDF({
                 <View key={`${p.funcionarioId}-${a.acertoId}`} style={s.linha} wrap={false}>
                   <Text style={s.rotulo}>{p.nome}</Text>
                   <Text style={s.num}>{rotuloMesCurto(a.competencia)}</Text>
-                  <Text style={[s.num, { width: 90 }]}>{motivoAcerto(a.motivo)?.rotulo ?? a.motivo}</Text>
+                  <Text style={[s.num, { width: 90 }]}>
+                    {motivoAcerto(a.motivo)?.rotulo ?? a.motivo}
+                    {a.negativas === "perdoar" ? " · negativas perdoadas" : ""}
+                  </Text>
                   <Text style={s.num}>{a.saldo70 === null ? "—" : hh(a.saldo70)}</Text>
                   <Text style={s.num}>{a.saldo100 === null ? "—" : hh(a.saldo100)}</Text>
                 </View>

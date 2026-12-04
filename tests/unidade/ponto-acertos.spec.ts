@@ -51,6 +51,10 @@ test.describe("ponto: marcos de acerto", () => {
     expect(destinoDoZerado(5, "pago")).toBe("pagar")
     expect(destinoDoZerado(5, "rescisao")).toBe("pagar")
     expect(destinoDoZerado(5, "compensado")).toBe("nenhum")
+    // Perdoar (04/12/2026): só o negativo muda; o positivo segue o motivo.
+    expect(destinoDoZerado(-3, "compensado", "perdoar")).toBe("perdoar")
+    expect(destinoDoZerado(-3, "pago", "descontar")).toBe("descontar")
+    expect(destinoDoZerado(5, "pago", "perdoar")).toBe("pagar")
     expect(destinoDoZerado(0, "pago")).toBe("nenhum")
   })
 

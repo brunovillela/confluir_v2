@@ -302,12 +302,15 @@ export function RelatorioPontoFuncionarioPDF({
             <Text style={s.secao}>Acertos do banco de horas</Text>
             <Text style={s.nota}>
               Meses em que o saldo do banco foi zerado: a remessa seguinte começou do zero. Horas negativas zeradas são
-              descontadas em folha; positivas vão à folha com o motivo pago ou rescisão.
+              descontadas em folha ou perdoadas, conforme o acerto; positivas vão à folha com o motivo pago ou rescisão.
             </Text>
             {dados.acertos.map((a) => (
               <View key={a.id} style={s.linha} wrap={false}>
                 <Text style={{ width: 70 }}>{rotuloMes(a.competencia)}</Text>
-                <Text style={{ width: 110 }}>{motivoAcerto(a.motivo)?.rotulo ?? a.motivo}</Text>
+                <Text style={{ width: 110 }}>
+                  {motivoAcerto(a.motivo)?.rotulo ?? a.motivo}
+                  {a.negativas === "perdoar" ? " · negativas perdoadas" : ""}
+                </Text>
                 <Text style={s.rotulo}>
                   {[a.saldo70 !== null && `${hhmm(a.saldo70)} a ${faixas["70"]}`, a.saldo100 !== null && `${hhmm(a.saldo100)} a ${faixas["100"]}`]
                     .filter(Boolean)
