@@ -232,8 +232,8 @@ export const AREAS_AJUDA: AreaAjuda[] = [
       },
       {
         slug: "atendimentos",
-        titulo: "Atendimentos pelo portal",
-        resumo: "As solicitações dos filiados, a Demanda que geram e o prazo de resposta",
+        titulo: "Atendimentos",
+        resumo: "Os atendimentos registrados, o relatório por atendente e as solicitações do portal",
       },
       {
         slug: "receitas",

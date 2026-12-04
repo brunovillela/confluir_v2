@@ -67,11 +67,12 @@ export const MODULOS: Modulo[] = [
     titulo: "Atendimentos",
     href: "/painel/filiados/atendimentos",
     icone: "MessagesSquare",
-    descricao: "Solicitações abertas pelos filiados no portal, com prazo de resposta",
+    descricao: "Atendimentos aos filiados, relatório por atendente e solicitações do portal",
     // A equipe de saúde entra para ver só os pedidos de saúde (RIPD de saúde,
-    // R2); a página filtra por assunto conforme a permissão.
+    // R2); a página filtra por assunto conforme a permissão. Quem lê
+    // prontuários (gestão, receitas) entra pelos atendimentos registrados.
     chave: "ferramentas_demandas",
-    chavesAlternativas: ["ferramentas_tarefas", "filiacao_filiados", "saude_atendimento", "saude_gestao"],
+    chavesAlternativas: ["ferramentas_tarefas", "filiacao_filiados", "saude_atendimento", "saude_gestao", "filiacao_gestao", "filiacao_receitas"],
     oculto: true,
   },
   {

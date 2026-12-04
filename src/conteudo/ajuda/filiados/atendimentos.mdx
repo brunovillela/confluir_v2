@@ -1,15 +1,70 @@
-As **solicitações que os filiados abrem no portal** chegam aqui e, no mesmo
-instante, viram uma **Demanda** em Ferramentas → Demandas, com prazo pelo
-assunto. A exceção é o assunto **Saúde**: o pedido não vira Demanda e só a equipe
-de saúde o vê. Quem cuida das demandas recebe um aviso a cada solicitação nova e
-a cada resposta do filiado.
+A tela **Atendimentos** tem três abas:
 
-<RequerPermissao>Demandas (ou Tarefas, ou Filiados); para os pedidos de saúde, Atendimentos ou Gestão de saúde</RequerPermissao>
+- **Atendimentos**: os atendimentos aos filiados registrados no prontuário, de todos os filiados.
+- **Por atendente**: quantos atendimentos cada pessoa da equipe faz, com a média por semana.
+- **Solicitações do portal**: os pedidos que os filiados abrem no portal.
 
-**Onde fica:** Filiados → cartão **Atendimentos**. Cada solicitação também se abre
-pela Demanda que ela gerou, em Ferramentas → Demandas.
+<RequerPermissao>As duas primeiras abas: Filiados, Gestão da filiação ou Receitas. As solicitações do portal: Demandas, Tarefas ou Filiados; para os pedidos de saúde, Atendimentos ou Gestão de saúde.</RequerPermissao>
 
-## Os assuntos e os prazos
+**Onde fica:** Filiados → cartão **Atendimentos**.
+
+## Atendimentos registrados
+
+Cada atendimento é um apontamento no prontuário do filiado com o tipo
+**Atendimento** ou **Autoatendimento** (a grafia "Auto atendimento" conta como
+Autoatendimento). Para registrar um, abra a ficha do filiado → **Prontuário** e
+escolha um desses tipos. O **atendente** é quem registrou o apontamento.
+
+Filtre por **Período**, **Atendente**, **Tipo** e **Buscar** (nome do filiado ou
+texto do apontamento). Clique no título de uma coluna para ordenar por data,
+filiado, tipo ou atendente; clicar de novo inverte a ordem. No topo ficam o
+total, os filiados diferentes atendidos, a média por semana e quantos
+atendentes registraram no período.
+
+O período começa em **Últimas 12 semanas**. Escolha **Outro período** para
+informar as datas De e Até.
+
+## Relatório por atendente
+
+Na aba **Por atendente**, cada linha é uma pessoa da equipe, com:
+
+| Coluna | O que mostra |
+| --- | --- |
+| **Atendimentos** | Total no período, somando os dois tipos. |
+| **Autoatend.** | Quantos desses foram autoatendimento. |
+| **Filiados** | Pessoas diferentes atendidas. |
+| **Média/semana** | O total dividido pelas semanas do período (dias ÷ 7, até hoje). |
+| **Dias com atendimento** | Em quantos dias a pessoa registrou ao menos um. |
+| **Melhor semana** | A semana com mais atendimentos, pela data da segunda-feira. |
+| **Último** | O dia do atendimento mais recente. |
+| **Respostas no portal** | Mensagens escritas às solicitações do portal, contadas à parte. |
+
+Abaixo vem o quadro **Semana a semana**: uma coluna por semana, de segunda a
+domingo, com a cor mais forte onde houve mais atendimentos. Em períodos acima de
+16 semanas o quadro passa a ser **Mês a mês**. Clique no nome do atendente para
+ver a lista dos atendimentos dele.
+
+<Aviso tipo="nota" titulo="Histórico sem atendente">
+  Os atendimentos trazidos do sistema antigo não dizem quem atendeu. Eles entram
+  no total, numa linha própria: **Sem atendente registrado**.
+</Aviso>
+
+<Aviso tipo="dica" titulo="Média justa">
+  Quem começou a atender no meio do período tem a média puxada para baixo, porque
+  a conta usa as semanas do período inteiro. Para comparar, escolha um período em
+  que todos já atendiam.
+</Aviso>
+
+## Solicitações do portal
+
+As **solicitações que os filiados abrem no portal** chegam na aba **Solicitações
+do portal** e, no mesmo instante, viram uma **Demanda** em Ferramentas →
+Demandas, com prazo pelo assunto. A exceção é o assunto **Saúde**: o pedido não
+vira Demanda e só a equipe de saúde o vê. Quem cuida das demandas recebe um aviso
+a cada solicitação nova e a cada resposta do filiado. Cada solicitação também se
+abre pela Demanda que ela gerou.
+
+### Os assuntos e os prazos
 
 O prazo é contado em dias corridos, a partir da abertura.
 
@@ -32,7 +87,7 @@ cartão Atendimento.
   saúde recebe um aviso genérico, sem nome, CPF ou título, e lê o pedido aqui.
 </Aviso>
 
-## A lista
+### A lista
 
 No topo ficam os indicadores: **Abertas** (com a conta por assunto), **Com prazo
 vencido**, **Tempo até a 1ª resposta** e **Respondidas no prazo**, estes dois nos
@@ -49,7 +104,7 @@ entidade, sem as já respondidas.
 | **Respondida** | A entidade respondeu. Agora espera o filiado. |
 | **Concluída** | Encerrada. |
 
-## Como responder
+### Como responder
 
 <PassoAPasso>
   <Passo titulo="Abra a solicitação">

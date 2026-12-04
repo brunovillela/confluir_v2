@@ -11,6 +11,11 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Ponto: lembrete 2 dias úteis antes de vencer o prazo de justificar; aviso quando o Pessoal atualiza o espelho depois da sua ciência; e o prazo recomeça depois de uma recusa e não corre durante licença longa.
 - Ponto: os avisos do ponto pelo Telegram não trazem mais o texto da justificativa nem da observação — o detalhe fica no Meu perfil.
 
+### Filiados
+
+- Atendimentos: a tela agora mostra os atendimentos registrados no prontuário de todos os filiados (tipo Atendimento ou Autoatendimento), com filtro por período, atendente, tipo e busca, e ordenação por data, filiado, tipo e atendente. As solicitações do portal continuam na aba Solicitações do portal.
+- Atendimentos → Por atendente (novo): quantos atendimentos cada pessoa da equipe registrou no período, quantos filiados diferentes atendeu, a média por semana, a melhor semana, o último atendimento e as respostas dadas no portal, com um quadro semana a semana (mês a mês em períodos longos). O histórico trazido do sistema antigo não diz quem atendeu e aparece numa linha à parte.
+
 ### Representação Sindical
 
 - Congressos → Pesquisa de avaliação (nova): quem foi credenciado avalia o congresso pelo link pessoal, uma vez e sem identificação — fica guardado só quem já respondeu, separado do que respondeu. A comissão começa pelas perguntas padrão (notas de 1 a 5, escolha, sim/não e comentário) ou copia as da edição anterior, e o resultado aparece no Encerramento quando a pesquisa fecha (com pelo menos 3 respostas, para ninguém ser identificado), com a nota de cada pergunta comparada à da edição anterior. A configuração diz se a pesquisa abre no encerramento ou desde o credenciamento, e quantos dias fica aberta.

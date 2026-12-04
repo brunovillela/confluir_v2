@@ -115,6 +115,8 @@ export async function listarProntuario(
 }
 
 export type ApontamentoGeral = Apontamento & {
+  /** Quem registrou (usuarios.id); null no histórico do Bubble. */
+  autorId: string | null
   filiadoId: string | null
   filiadoNome: string | null
   filiadoCondicao: string | null
@@ -215,6 +217,7 @@ export async function listarTodosProntuarios(): Promise<{
         homologacaoId: a.homologacao_id,
         hospedagemId: a.hospedagem_id,
         created_at: a.created_at,
+        autorId: a.diretor_funcionario_id,
         origem: (a.origem === "manual" || a.origem === "bubble" ? a.origem : "sistema") as Apontamento["origem"],
         filiadoId: a.filiacao_id,
         filiadoNome: registro?.nome_completo ?? null,

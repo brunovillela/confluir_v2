@@ -23,7 +23,7 @@ export default async function AtendimentoPage({ params }: { params: Promise<{ id
     <>
       <div>
         <Button variant="ghost" size="sm" asChild>
-          <Link href="/painel/filiados/atendimentos">
+          <Link href="/painel/filiados/atendimentos?aba=portal">
             <ArrowLeft />
             Atendimentos
           </Link>

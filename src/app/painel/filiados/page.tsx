@@ -522,7 +522,7 @@ export default async function FiliadosPage({
         />
         <CartaoArea
           titulo="Atendimentos"
-          descricao="Solicitações abertas pelos filiados no portal, com prazo de resposta"
+          descricao="Atendimentos aos filiados, relatório por atendente e solicitações do portal"
           href="/painel/filiados/atendimentos"
           icone={MessagesSquare}
         />
