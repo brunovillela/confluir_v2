@@ -72,7 +72,7 @@ export async function reapurarAction(remessaId: string, importacaoId: string): P
     await reapurarImportacao(importacaoId)
   } catch (e) {
     console.error("[ponto] reapurar importação", e)
-    return { erro: "Não foi possível ler as regras do ponto. Nada foi reapurado: tente de novo." }
+    return { erro: "Não foi possível ler as regras do ponto, as ausências ou os feriados. Nada foi reapurado: tente de novo." }
   }
   revalidatePath(caminho(remessaId, importacaoId))
   return {}

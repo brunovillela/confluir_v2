@@ -1509,7 +1509,7 @@ Batida do relógio como veio no AFD (imutável): a marcação original sobre a q
 
 - **LGPD:** trabalhista · titulares: funcionarios
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `pessoal_ponto_batidas_imutavel` → `pessoal_ponto_batidas_imutavel`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|

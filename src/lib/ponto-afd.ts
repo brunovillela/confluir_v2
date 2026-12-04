@@ -261,3 +261,24 @@ export function juntarViradas(horasPorDia: Map<string, string[]>): Map<string, s
 
 /** "…176271" — o número do relógio abreviado para a tela. */
 export const repCurto = (rep: string | null) => (rep ? `…${rep.slice(-6)}` : "relógio sem número")
+
+/**
+ * Religar um PIS a outra pessoa (04/12/2026, item 22 da varredura): quais
+ * batidas passam para ela. As sem dono passam sempre (o espelho fechado não
+ * foi montado com elas); as de outra pessoa, só fora dos meses com remessa
+ * finalizada — essas ficam e são contadas em `mantidas`.
+ */
+export function batidasARelegar(
+  batidas: { id: string; data: string; funcionario_id: string | null }[],
+  funcionarioId: string,
+  mesesFechados: Set<string>
+): { mudar: string[]; mantidas: number } {
+  const mudar: string[] = []
+  let mantidas = 0
+  for (const b of batidas) {
+    if (b.funcionario_id === funcionarioId) continue
+    if (b.funcionario_id !== null && mesesFechados.has(String(b.data).slice(0, 7))) mantidas++
+    else mudar.push(b.id)
+  }
+  return { mudar, mantidas }
+}

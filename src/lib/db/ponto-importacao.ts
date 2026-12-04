@@ -15,6 +15,9 @@ import { lerCartaoPdf } from "@/lib/db/ponto-cartao-ia"
 import { guardarPartes, separarPorFuncionario, textoDasPaginas } from "@/lib/db/pdf-por-funcionario"
 import { apurarMes, type Apuracao, type LeituraCartao, type RegrasApuracao } from "@/lib/ponto-apuracao"
 import { mesclarLeitura, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
+import { feriadosPorPessoa } from "@/lib/db/feriados"
+import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
+import { leituraComAfastamentos } from "@/lib/ponto-afastamentos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -151,7 +154,36 @@ export async function criarImportacao({
 
 // ── 2. Ler com a IA ──────────────────────────────────────────────────────────
 
-async function lerItem(item: { id: string; arquivo: string }, regras: RegrasApuracao): Promise<"lido" | "erro"> {
+/**
+ * Apura a leitura de um espelho com o que o recálculo pelas marcações também
+ * usa (04/12/2026, itens 11 e 19 da varredura): as ausências cadastradas da
+ * pessoa (atestado, falta justificada, férias, emendas e abonos) e os feriados
+ * dela (nacionais e os locais da sede). Antes, a importação apurava sem eles e
+ * o mesmo mês dava um número pelo PDF e outro pelo recálculo. Sem funcionário
+ * associado, só os feriados que valem para todos. Falha ao ler lança: quem
+ * chama não grava.
+ */
+export async function apurarLeitura(leitura: LeituraCartao, funcionarioId: string | null, regras: RegrasApuracao): Promise<Apuracao> {
+  return (await apurarLeituras([{ leitura, funcionarioId }], regras))[0]
+}
+
+/** Várias leituras de uma vez: uma leitura das ausências e dos feriados para todas as pessoas. */
+async function apurarLeituras(itens: { leitura: LeituraCartao; funcionarioId: string | null }[], regras: RegrasApuracao): Promise<Apuracao[]> {
+  const datas = itens.flatMap((i) => i.leitura.dias.map((d) => d.data)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()
+  if (!datas.length) return itens.map((i) => apurarMes(i.leitura, regras))
+  const periodo = { de: datas[0], ate: datas[datas.length - 1] }
+  const ids = [...new Set(itens.map((i) => i.funcionarioId).filter((f): f is string => Boolean(f)))]
+  const [afast, feriados] = await Promise.all([
+    ids.length ? afastamentosDoPeriodo(ids, periodo, { estrito: true }) : Promise.resolve(new Map<string, Map<string, string>>()),
+    feriadosPorPessoa([...ids, ""], periodo.de, periodo.ate),
+  ])
+  return itens.map((i) => {
+    const pessoa = i.funcionarioId ?? ""
+    return apurarMes(leituraComAfastamentos(i.leitura, afast.get(pessoa)), regras, feriados.get(pessoa))
+  })
+}
+
+async function lerItem(item: { id: string; arquivo: string; funcionario_id: string | null }, regras: RegrasApuracao): Promise<"lido" | "erro"> {
   const admin = await createAdminClient()
   const gravar = (campos: Record<string, unknown>) =>
     admin.from("pessoal_ponto_importacao_itens").update({ ...campos, lido_em: new Date().toISOString(), lendo_desde: null }).eq("id", item.id)
@@ -165,7 +197,15 @@ async function lerItem(item: { id: string; arquivo: string }, regras: RegrasApur
     await gravar({ situacao: "erro", erro: erro ?? "A IA não devolveu a leitura." })
     return "erro"
   }
-  await gravar({ situacao: "lido", erro: null, leitura, apuracao: apurarMes(leitura, regras) })
+  let apuracao: Apuracao
+  try {
+    apuracao = await apurarLeitura(leitura, item.funcionario_id, regras)
+  } catch (e) {
+    console.error("[ponto] importação: ausências/feriados", e)
+    await gravar({ situacao: "erro", erro: "Não foi possível ler as ausências e os feriados da pessoa. Leia de novo.", leitura })
+    return "erro"
+  }
+  await gravar({ situacao: "lido", erro: null, leitura, apuracao })
   return "lido"
 }
 
@@ -189,14 +229,14 @@ export async function lerItensPendentes(
   const livre = `lendo_desde.is.null,lendo_desde.lt.${vencida}`
   const { data } = await admin
     .from("pessoal_ponto_importacao_itens")
-    .select("id, arquivo")
+    .select("id, arquivo, funcionario_id")
     .eq("importacao_id", importacaoId)
     .eq("emp_proprietaria_id", emp)
     .eq("situacao", "pendente")
     .or(livre)
     .order("created_at")
     .limit(paralelos)
-  const reservados: { id: string; arquivo: string }[] = []
+  const reservados: { id: string; arquivo: string; funcionario_id: string | null }[] = []
   for (const i of data ?? []) {
     const { data: ok } = await admin
       .from("pessoal_ponto_importacao_itens")
@@ -205,7 +245,7 @@ export async function lerItensPendentes(
       .eq("situacao", "pendente")
       .or(livre)
       .select("id")
-    if (ok?.length) reservados.push({ id: String(i.id), arquivo: String(i.arquivo) })
+    if (ok?.length) reservados.push({ id: String(i.id), arquivo: String(i.arquivo), funcionario_id: i.funcionario_id ? String(i.funcionario_id) : null })
   }
   const r = await Promise.all(
     reservados.map(async (i) => {
@@ -226,23 +266,26 @@ export async function lerItensPendentes(
   return { lidos: r.filter((x) => x === "lido").length, erros: r.filter((x) => x === "erro").length, faltam: count ?? 0 }
 }
 
-/** Reapura os itens lidos (depois de mudar as regras), sem ler de novo. */
+/**
+ * Reapura os itens lidos (depois de mudar as regras, cadastrar uma ausência ou
+ * um feriado), sem ler de novo. Apura todos antes de gravar: falha ao ler as
+ * ausências ou os feriados não deixa metade reapurada.
+ */
 export async function reapurarImportacao(importacaoId: string): Promise<void> {
   const admin = await createAdminClient()
   const regras = await regrasApuracaoPonto({ estrito: true })
   const { data } = await admin
     .from("pessoal_ponto_importacao_itens")
-    .select("id, leitura")
+    .select("id, leitura, funcionario_id")
     .eq("importacao_id", importacaoId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "lido")
-  for (const i of data ?? []) {
-    if (!i.leitura) continue
-    await admin
-      .from("pessoal_ponto_importacao_itens")
-      .update({ apuracao: apurarMes(i.leitura as LeituraCartao, regras) })
-      .eq("id", i.id)
-  }
+  const lidos = (data ?? []).filter((i) => i.leitura)
+  const novas = await apurarLeituras(
+    lidos.map((i) => ({ leitura: i.leitura as LeituraCartao, funcionarioId: i.funcionario_id ? String(i.funcionario_id) : null })),
+    regras
+  )
+  for (const [k, i] of lidos.entries()) await admin.from("pessoal_ponto_importacao_itens").update({ apuracao: novas[k] }).eq("id", i.id)
 }
 
 // ── 3. Conferir ──────────────────────────────────────────────────────────────
@@ -337,9 +380,25 @@ export async function isentosDaRemessa(remessaId: string): Promise<Set<string>> 
 
 export async function associarFuncionario(itemId: string, funcionarioId: string | null): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
+  // As ausências e os feriados são da pessoa (04/12/2026): trocar o funcionário reapura o item lido.
+  const { data: item } = await admin
+    .from("pessoal_ponto_importacao_itens")
+    .select("situacao, leitura")
+    .eq("id", itemId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  const campos: Record<string, unknown> = { funcionario_id: funcionarioId }
+  if (item?.situacao === "lido" && item.leitura) {
+    try {
+      campos.apuracao = await apurarLeitura(item.leitura as LeituraCartao, funcionarioId, await regrasApuracaoPonto({ estrito: true }))
+    } catch (e) {
+      console.error("[ponto] importação: reapurar ao associar", e)
+      return { erro: "Não foi possível ler as regras, as ausências ou os feriados da pessoa. Nada foi mudado: tente de novo." }
+    }
+  }
   const { error } = await admin
     .from("pessoal_ponto_importacao_itens")
-    .update({ funcionario_id: funcionarioId })
+    .update(campos)
     .eq("id", itemId)
     .eq("emp_proprietaria_id", await tenantAtual())
     .neq("situacao", "aplicado")
@@ -427,8 +486,11 @@ export async function aplicarItens(
     usados.add(item.funcionarioId)
     const num = (v: unknown) => (v === null || v === undefined ? null : Number(v))
     const atual = porFuncionario.get(item.funcionarioId)
-    const real70 = duasCasas(item.apuracao.realizadasFaixa1Min / 60)
-    const real100 = duasCasas(item.apuracao.realizadasFaixa2Min / 60)
+    // Vale o número que o gestor conferiu na tela (ausência ou feriado
+    // cadastrado depois da leitura entra pelo "Reapurar").
+    const apuracao = item.apuracao
+    const real70 = duasCasas(apuracao.realizadasFaixa1Min / 60)
+    const real100 = duasCasas(apuracao.realizadasFaixa2Min / 60)
     const ant70 = atual ? num(atual.saldo_remessa_anterior_70) : (saldosAnt[item.funcionarioId]?.saldo70 ?? null)
     const ant100 = atual ? num(atual.saldo_remessa_anterior_100) : (saldosAnt[item.funcionarioId]?.saldo100 ?? null)
     const pag70 = atual ? num(atual.horas_pagas_70) : null

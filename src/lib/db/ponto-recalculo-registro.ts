@@ -6,6 +6,7 @@ import { posterioresPorFuncionario, recalcularPosteriores } from "@/lib/db/ponto
 import { regrasApuracaoPonto } from "@/lib/db/ponto-config"
 import { horasDaLinha, registrarMudancaHoras, type OrigemHoras } from "@/lib/db/ponto-horas-historico"
 import { jornadaDoFuncionario } from "@/lib/db/pessoal-sst"
+import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { duasCasas } from "@/lib/horas"
 import { apurarMes } from "@/lib/ponto-apuracao"
 import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
@@ -57,16 +58,20 @@ export async function apurarRegistroPelasMarcacoes(
   const datas = lido.dias.map((d) => d.data).sort()
   // Falha ao ler as ausências ou as regras para tudo (04/12/2026): antes virava
   // lista vazia / regra padrão e gravava atestado e férias como falta.
+  // Os feriados da pessoa (04/12/2026, item 19): o cadastrado depois do AFD e o
+  // "Fer" cortado no espelho do Secullum contam como feriado (faixa 2).
   let afast: Map<string, Map<string, string>>
   let regras: Awaited<ReturnType<typeof regrasApuracaoPonto>>
+  let feriados: Map<string, Map<string, string>>
   try {
-    ;[afast, regras] = await Promise.all([
+    ;[afast, regras, feriados] = await Promise.all([
       afastamentosDoPeriodo([funcionarioId], { de: datas[0], ate: datas[datas.length - 1] }, { estrito: true }),
       regrasApuracaoPonto({ estrito: true }),
+      feriadosPorPessoa([funcionarioId], datas[0], datas[datas.length - 1]),
     ])
   } catch (e) {
-    console.error("[ponto] recálculo sem ausências/regras", e)
-    return { erro: "Não foi possível ler as ausências cadastradas ou as regras do ponto. Nada foi gravado: tente de novo." }
+    console.error("[ponto] recálculo sem ausências/regras/feriados", e)
+    return { erro: "Não foi possível ler as ausências cadastradas, os feriados ou as regras do ponto. Nada foi gravado: tente de novo." }
   }
   const m = comAfastamentos(lido, afast.get(funcionarioId))
   const [vinculada, posteriores] = await Promise.all([
@@ -77,7 +82,7 @@ export async function apurarRegistroPelasMarcacoes(
   if (!jornada) {
     return { erro: "Sem jornada prevista: vincule uma jornada ao funcionário (Atribuições e SST → Jornadas) para recalcular." }
   }
-  const a = apurarMes(leituraDasMarcacoes(m, jornada.dias), regras)
+  const a = apurarMes(leituraDasMarcacoes(m, jornada.dias), regras, feriados.get(funcionarioId))
   if (a.semBatidas) return { erro: "As marcações não têm batidas no mês: informe as horas à mão, se houver." }
   return {
     reg: reg as Record<string, unknown>,

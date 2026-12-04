@@ -1,6 +1,6 @@
 import { expect, test } from "playwright/test"
 
-import { diasEntre, juntarBatidas, lerAfd, montarDias, juntarViradas } from "../../src/lib/ponto-afd"
+import { batidasARelegar, diasEntre, juntarBatidas, lerAfd, montarDias, juntarViradas } from "../../src/lib/ponto-afd"
 
 // AFD sintético (dados fictícios) no layout da Portaria 1510.
 const razao = "Entidade Teste".padEnd(150, " ")
@@ -146,5 +146,17 @@ test.describe("hora fantasma na virada (04/12/2026)", () => {
     expect(m.get("2026-11-10")).toEqual(["22:00", "02:00"])
     expect(m.get("2026-11-11")).toEqual(["03:00", "06:00", "22:00", "02:00"])
     expect(m.get("2026-11-12")).toEqual(["03:00", "06:00"])
+  })
+})
+
+test.describe("religar um PIS (04/12/2026, item 22)", () => {
+  const b = (id: string, data: string, funcionario_id: string | null) => ({ id, data, funcionario_id })
+  test("mês com remessa finalizada fica com quem estava; sem dono passa sempre", () => {
+    const r = batidasARelegar(
+      [b("1", "2026-10-05", "ana"), b("2", "2026-11-05", "ana"), b("3", "2026-10-06", null), b("4", "2026-11-06", "bia")],
+      "bia",
+      new Set(["2026-10"])
+    )
+    expect(r).toEqual({ mudar: ["2", "3"], mantidas: 1 })
   })
 })

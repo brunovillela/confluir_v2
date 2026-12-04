@@ -192,6 +192,12 @@ relógio (Secullum e similares), em PDF: com **todos** os funcionários, com
     negativos descontam conforme as regras da entidade. **Os totais impressos
     pelo relógio não são usados**: eles aparecem na coluna "Relatório" só para
     conferência, e a diferença vira alerta.
+    Entram também as **ausências cadastradas** da pessoa (atestado, falta
+    justificada, férias, emendas e abonos), como no recálculo pelas marcações:
+    o mesmo mês dá o mesmo número pelos dois caminhos. O dia que o espelho do
+    Secullum marca com o feriado cortado ("Fer") conta como feriado quando cai
+    num feriado da pessoa (nacional ou da sede); dia sem ocorrência segue o
+    espelho.
   </Passo>
   <Passo titulo="Confira e aplique">
     Em cada linha você vê o funcionário (escolha-o se não foi achado), as horas
@@ -214,8 +220,9 @@ na remessa.
 - **Alertas:** dia com número ímpar de batidas (marcação incompleta), cartão
   sem jornada prevista e total do relógio diferente do apurado.
 - **Batida repetida em seguida** (toque duplo no relógio) conta uma vez só.
-- **Regras mudadas depois da leitura:** **Reapurar com as regras atuais** refaz
-  a conta sem ler de novo.
+- **Regras, ausências ou feriados cadastrados depois da leitura:** **Reapurar
+  com as regras atuais** refaz a conta sem ler de novo. Trocar o funcionário de
+  uma linha já refaz a conta com as ausências dele.
 - **O mesmo PDF de novo** na mesma remessa reabre a importação que já existe,
   sem a IA ler tudo outra vez. A leitura aberta em duas abas não lê o mesmo
   funcionário duas vezes.
@@ -254,7 +261,11 @@ Na remessa do mês, **Importar AFD do relógio**:
     O relógio identifica a pessoa pelo PIS (ou pelo CPF, nos relógios novos).
     Na primeira vez, escolha em **De quem é?** o funcionário de cada PIS
     desconhecido e clique em **Ligar** (o Secullum mostra o PIS no cadastro).
-    A ligação vale para as próximas importações. Batidas sem PIS (incluídas à
+    A ligação vale para as próximas importações. Ligar o PIS a outra pessoa
+    não muda as batidas dos meses com remessa finalizada: elas continuam com
+    quem estavam (o espelho fechado foi montado com elas). As batidas do
+    relógio não se editam nem se apagam soltas — só excluindo o arquivo
+    inteiro, antes de aplicado. Batidas sem PIS (incluídas à
     mão no programa do relógio) aparecem à parte, como "sem PIS": não dá para
     saber de quem são.
   </Passo>

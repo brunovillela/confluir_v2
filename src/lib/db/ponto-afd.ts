@@ -11,7 +11,7 @@ import { COLUNAS_DESFAZER, estadoParaDesfazer, guardarDesfazer } from "@/lib/db/
 import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { isentosNaCompetencia } from "@/lib/db/ponto-isencoes"
 import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
-import { lerAfd, montarDias, repCurto } from "@/lib/ponto-afd"
+import { batidasARelegar, lerAfd, montarDias, repCurto } from "@/lib/ponto-afd"
 import { comAfastamentos, ocorrenciaDoAfastamento } from "@/lib/ponto-afastamentos"
 import { mesclarLeitura, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -439,7 +439,12 @@ export async function criarEspelhoSemBatidas(remessaId: string, funcionarioId: s
 
 // ── Ligar PIS → funcionário ─────────────────────────────────────────────────
 
-export async function ligarIdentificador(identificador: string, tipo: string, funcionarioId: string, usuarioId: string): Promise<{ erro?: string }> {
+export async function ligarIdentificador(
+  identificador: string,
+  tipo: string,
+  funcionarioId: string,
+  usuarioId: string
+): Promise<{ erro?: string; mantidas?: number }> {
   const id = identificador.replace(/\D/g, "")
   if (id.length !== 11) return { erro: "Identificador inválido." }
   const funcs = await funcionariosDaArea()
@@ -450,12 +455,35 @@ export async function ligarIdentificador(identificador: string, tipo: string, fu
     { onConflict: "emp_proprietaria_id,identificador" }
   )
   if (error) return { erro: `Não foi possível ligar: ${mensagemErro(error)}` }
-  const { error: e2 } = await admin
-    .from("pessoal_ponto_batidas")
-    .update({ funcionario_id: funcionarioId })
+  // As batidas dos meses com remessa finalizada ficam com quem estavam
+  // (04/12/2026, item 22 da varredura): o espelho fechado foi montado com elas.
+  // Antes, religar o PIS passava todas para a outra pessoa.
+  const { data: rems, error: e1 } = await admin
+    .from("pessoal_registro_ponto_remessas")
+    .select("nome_remessa, mes_referencia_os, ano_referencia_os")
     .eq("emp_proprietaria_id", emp)
-    .eq("identificador", id)
-  return e2 ? { erro: `Ligado, mas as batidas não foram atualizadas: ${mensagemErro(e2)}` } : {}
+    .eq("finalizada", true)
+  if (e1) return { erro: `Ligado, mas as batidas não foram atualizadas: ${mensagemErro(e1)}` }
+  const fechados = new Set((rems ?? []).map((r) => competenciaDaRemessa(r)).filter((c): c is string => Boolean(c)))
+  const batidas: { id: string; data: string; funcionario_id: string | null }[] = []
+  for (let i = 0; ; i += 1000) {
+    const { data, error: e } = await admin
+      .from("pessoal_ponto_batidas")
+      .select("id, data, funcionario_id")
+      .eq("emp_proprietaria_id", emp)
+      .eq("identificador", id)
+      .order("id")
+      .range(i, i + 999)
+    if (e) return { erro: `Ligado, mas as batidas não foram atualizadas: ${mensagemErro(e)}` }
+    batidas.push(...((data ?? []) as typeof batidas))
+    if (!data || data.length < 1000) break
+  }
+  const { mudar, mantidas } = batidasARelegar(batidas, funcionarioId, fechados)
+  for (let i = 0; i < mudar.length; i += 200) {
+    const { error: e2 } = await admin.from("pessoal_ponto_batidas").update({ funcionario_id: funcionarioId }).in("id", mudar.slice(i, i + 200))
+    if (e2) return { erro: `Ligado, mas as batidas não foram atualizadas: ${mensagemErro(e2)}` }
+  }
+  return { mantidas }
 }
 
 // ── Aplicar nas marcações ───────────────────────────────────────────────────

@@ -42,6 +42,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Ponto: as planilhas não deixam o Excel executar texto como fórmula; o histórico das horas passa a mostrar o registro criado à mão, a transferência entre remessas e o acerto que refez o saldo; e o AFD avisa antes de enviar se passar de 3,5 MB.
 - Ponto → Resenha da IA: os nomes vão à IA trocados por códigos e voltam trocados na resenha; a contagem de atestados de cada pessoa não vai mais.
 - Ponto: a lista, a remessa, a Operação, o Relatório e a página de cada registro abrem mais rápido — não leem mais as marcações dia a dia de todos os meses, só as do que mostram.
+- Ponto → Importar relatório: a conta passa a considerar as ausências cadastradas da pessoa (atestado, falta justificada, férias, emendas), como o recálculo pelas marcações — o mesmo mês dá o mesmo número pelos dois caminhos. Trocar o funcionário de uma linha refaz a conta.
+- Ponto: o dia que o espelho do Secullum marca só como "Fer" conta como feriado (faixa 2) quando cai num feriado da pessoa; antes, a hora trabalhada nele ia para a faixa 1.
+- Ponto → AFD: ligar um PIS a outra pessoa não muda mais as batidas dos meses com remessa finalizada, e as batidas do relógio não podem ser editadas nem apagadas soltas.
 
 ### Viagens
 

@@ -37,7 +37,10 @@ export async function ligarIdentificadorAction(_p: EstadoForm, f: FormData): Pro
   const r = await ligarIdentificador(t(f, "identificador"), t(f, "tipo"), t(f, "funcionario_id"), String(sessao.usuario.id))
   if (r.erro) return { erro: r.erro }
   revalidar(t(f, "remessa_id"))
-  return { ok: "Ligado: as batidas deste PIS passam a ser desta pessoa, aqui e nas próximas importações." }
+  const mantidas = r.mantidas
+    ? ` ${r.mantidas} batida(s) de meses com remessa finalizada continuam com quem estavam — para mudá-las, reabra a remessa e ligue de novo.`
+    : ""
+  return { ok: `Ligado: as batidas deste PIS passam a ser desta pessoa, aqui e nas próximas importações.${mantidas}` }
 }
 
 export async function criarEspelhoSemBatidasAction(_p: EstadoForm, f: FormData): Promise<EstadoForm> {

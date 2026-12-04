@@ -106,6 +106,8 @@ export function RegistroPontoForm({
     if (!arquivo) return setApuracao({ erro: "Escolha o espelho de ponto (PDF) primeiro." })
     const dados = new FormData()
     dados.set("arquivo", arquivo)
+    // As ausências e os feriados da pessoa entram na conta, como no recálculo (04/12/2026).
+    if (funcionarioId) dados.set("funcionario_id", funcionarioId)
     setApuracao({})
     iniciarApuracao(async () => {
       const r = await apurarEspelhoAction(dados)

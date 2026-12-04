@@ -12,7 +12,8 @@ import { depoisDaResposta } from "@/lib/db/avisos"
 import { notificarLiberacaoPessoal, proximaOrdemRemessa } from "@/lib/db/pessoal"
 import { regrasApuracaoPonto, salvarPercentuaisHoraExtra, salvarRegrasApuracaoPonto } from "@/lib/db/ponto-config"
 import { lerCartaoPdf } from "@/lib/db/ponto-cartao-ia"
-import { apurarMes, regraNegativas, type RegrasApuracao } from "@/lib/ponto-apuracao"
+import { regraNegativas, type RegrasApuracao } from "@/lib/ponto-apuracao"
+import { apurarLeitura } from "@/lib/db/ponto-importacao"
 import { lerEspelhoDoRegistro } from "@/lib/db/ponto-marcacoes"
 import { recalcularPosteriores } from "@/lib/db/ponto-cascata"
 import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
@@ -695,7 +696,13 @@ export async function apurarEspelhoAction(formData: FormData): Promise<ApuracaoE
   }
   const [{ leitura, erro }, regras] = lidos
   if (!leitura) return { erro: erro ?? "Não foi possível ler o espelho." }
-  const a = apurarMes(leitura, regras)
+  let a: Awaited<ReturnType<typeof apurarLeitura>>
+  try {
+    a = await apurarLeitura(leitura, String(formData.get("funcionario_id") ?? "") || null, regras)
+  } catch (e) {
+    console.error("[ponto] apurar espelho: ausências/feriados", e)
+    return { erro: "Não foi possível ler as ausências e os feriados da pessoa. Tente de novo." }
+  }
   if (a.semBatidas) return { erro: "O espelho não tem batidas no mês: informe as horas à mão, se houver." }
   return {
     faixa1: duasCasas(a.realizadasFaixa1Min / 60),

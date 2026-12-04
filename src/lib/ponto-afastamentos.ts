@@ -1,3 +1,4 @@
+import type { LeituraCartao } from "@/lib/ponto-apuracao"
 import type { MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 
 /**
@@ -63,4 +64,16 @@ export function comAfastamentos(m: MarcacoesEspelho, afastamentos: Map<string, s
     return { ...d, ocorrencia: oc }
   })
   return mudou ? { ...m, dias } : m
+}
+
+/**
+ * A leitura de um espelho em PDF com as ausências cadastradas nos dias
+ * (04/12/2026, item 11 da varredura): a importação apura com o mesmo que o
+ * recálculo pelas marcações usa, e o mesmo mês dá o mesmo número pelos dois
+ * caminhos.
+ */
+export function leituraComAfastamentos(leitura: LeituraCartao, afastamentos: Map<string, string> | undefined): LeituraCartao {
+  const m = comAfastamentos({ departamento: null, carga_diaria: null, dias: leitura.dias }, afastamentos)
+  if (m.dias === leitura.dias) return leitura
+  return { ...leitura, dias: m.dias.map((d) => ({ data: d.data, ocorrencia: d.ocorrencia, marcacoes: d.marcacoes })) }
 }

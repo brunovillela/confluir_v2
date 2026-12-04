@@ -130,7 +130,24 @@ export function ocorrenciaAbona(oc: string | null, abonam: string[]): boolean {
   return partes.some((p) => abonam.some((a) => p.includes(a) || (p.length >= 3 && a.startsWith(p))))
 }
 
-export function apurarMes(leitura: LeituraCartao, regras: RegrasApuracao): Apuracao {
+/** A ocorrência é "feriado" cortado (3+ letras: "Fer", "FERI")? Ambígua com Férias: só vale com o calendário. */
+export function abreviaFeriado(oc: string | null): boolean {
+  return (oc ?? "").split(/[;/]/).some((p) => {
+    const s = sem(p).replace(/\.$/, "")
+    return s.length >= 3 && "feriado".startsWith(s)
+  })
+}
+
+export function apurarMes(
+  leitura: LeituraCartao,
+  regras: RegrasApuracao,
+  /**
+   * Os feriados da pessoa no período (nacionais e os locais da sede — lib/db/feriados), 04/12/2026: confirmam
+   * a ocorrência cortada pelo Secullum ("Fer" pode ser Feriado ou Férias). Dia sem ocorrência segue o espelho
+   * — decisão do usuário: o Secullum nem sempre marca o feriado local para quem trabalhou, e vale o dele.
+   */
+  feriados?: Set<string> | Map<string, string>
+): Apuracao {
   const abonam = regras.ocorrenciasAbonam.map(sem).filter(Boolean)
   const abona = (oc: string | null) => ocorrenciaAbona(oc, abonam)
   // Jornada prevista do dia: os horários (pares) ou, quando o cartão traz só
@@ -144,7 +161,7 @@ export function apurarMes(leitura: LeituraCartao, regras: RegrasApuracao): Apura
   const incompletos: string[] = []
   for (const d of leitura.dias) {
     const dow = new Date(`${d.data}T12:00:00Z`).getUTCDay()
-    const feriado = /feriad/i.test(d.ocorrencia ?? "")
+    const feriado = /feriad/i.test(d.ocorrencia ?? "") || (feriados?.has(d.data) === true && abreviaFeriado(d.ocorrencia))
     const tipo: TipoDia = feriado ? "feriado" : dow === 0 ? "domingo" : dow === 6 ? "sabado" : "util"
     // Batida repetida em seguida (toque duplo no relógio) conta uma vez só.
     const marc = d.marcacoes.filter((h, i, xs) => HORA.test(h) && h !== xs[i - 1])
@@ -152,7 +169,7 @@ export function apurarMes(leitura: LeituraCartao, regras: RegrasApuracao): Apura
     if (incompleto) incompletos.push(d.data)
     const trabalhadoMin = trabalhadoEm(marc)
     // Dia abonado (feriado, férias, atestado…): não há jornada a cumprir.
-    const abonado = abona(d.ocorrencia)
+    const abonado = abona(d.ocorrencia) || feriado
     // 30/11/2026: dia abonado (atestado de meio período, por exemplo) com
     // horas trabalhadas não vira hora extra inteira — só o que passa da
     // jornada do dia conta, e não há negativa. Feriado trabalhado conta todo.
