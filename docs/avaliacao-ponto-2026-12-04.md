@@ -201,3 +201,15 @@ Ponto positivo: acesso cruzado entre funcionários (trocar id) está bloqueado n
 - **32** — o servidor tira o texto, a observação e o histórico das justificativas de saúde para quem não é da gestão (na dúvida, trata como saúde). Telegram do ponto sem texto livre.
 - **33** — lembrete 2 dias úteis antes do prazo (uma vez por remessa e prazo) e aviso ao coordenador no envio (evento novo, só nome e dia). E-mail, Telegram e celular seguem o opt-in de cada pessoa; o sino sempre.
 **Onda 4 — relatórios e acabamento:** 35, 37, 38, 40–42, 11, 18–20, 22, 23, 7, manual e testes da cascata.
+
+**Situação da Onda 4 (04/12), em três grupos.** Grupo 1 feito e testado no demo (acerto lançado/desfeito, cascata, criação à mão, transferência, aviso do que ficou de fora, limite do AFD), ainda sem commit, sem migração e sem mudar número gravado:
+- **37** — o banco de cada mês no Relatório aplica o zeramento do acerto do mês (teste: a soma do último mês bate com o banco no fim).
+- **35** — os grupos continuam saindo das marcações; Relatório (tela e PDF) e dossiê mostram a conciliação com as realizadas gravadas e por que não fecham.
+- **38** — remessa sem competência e registro sem funcionário aparecem num aviso com link (produção: nenhum hoje).
+- **42** — `celulaCsv` (lib/csv) nas três planilhas do ponto: texto iniciado por = + - @ ganha apóstrofo; número e hora com sinal (-1:30, +15:08) ficam. O "−" das horas fica: no Excel, hora negativa como número viraria ####; a coluna decimal é a de conta.
+- **40** — a resenha manda códigos ("F01") e troca de volta ao guardar (lib/ia-pseudonimos); a contagem de atestados por pessoa saiu. ROPA e suboperadores atualizados.
+- **20** — falha ao gravar o histórico vai ao log; criação à mão e transferência entram (origem "edicao" + motivo, sem migração: a coluna tem CHECK); a cascata do acerto cita "Acerto do banco de X lançado/desfeito".
+- **7** — limite real de 3,5 MB por envio do AFD, conferido na tela antes de subir.
+- **18 + testes da cascata** — `saldoRemanescente` e `planoDaCascata` (lib/ponto-saldo, testados) nos cinco lugares; tudo vazio continua null.
+- Manual: PDF do espelho no Meu perfil, limite do AFD, conciliação, banco do mês, pseudônimos. 3,5 × 3,8 MB do comprovante é folga proposital; 50/100 × colunas 70/100 é só o nome interno.
+Grupo 2: 41 (desempenho). Grupo 3: 11, 19, 23, 22 (mudam a apuração; com comparação só de leitura antes).

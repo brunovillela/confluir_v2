@@ -1,4 +1,5 @@
 import "server-only"
+import { saldoRemanescente } from "@/lib/ponto-saldo"
 
 import { createHash } from "node:crypto"
 
@@ -446,8 +447,8 @@ export async function aplicarItens(
       horas_realizadas_100: real100,
       saldo_remessa_anterior_70: ant70,
       saldo_remessa_anterior_100: ant100,
-      saldo_remanescente_70: duasCasas((ant70 ?? 0) + real70 - (pag70 ?? 0)),
-      saldo_remanescente_100: duasCasas((ant100 ?? 0) + real100 - (pag100 ?? 0)),
+      saldo_remanescente_70: saldoRemanescente(ant70, real70, pag70),
+      saldo_remanescente_100: saldoRemanescente(ant100, real100, pag100),
       arquivo: item.arquivo,
       marcacoes,
       marcacoes_erro: null,

@@ -75,7 +75,7 @@ export type MesRelatorio = {
   realizadas: Faixas<number>
   pagas: Faixas<number>
   valor: Faixas<number>
-  /** Soma dos saldos remanescentes dos registros do mês. */
+  /** Banco no fim do mês: os saldos remanescentes dos registros do mês, zerados pelo acerto do mês. */
   saldo: Faixas<number>
   /** Horas zeradas em acertos do mês: a favor (positivo) e negativas. */
   zerado: { positivo: number; negativo: number }
@@ -288,8 +288,10 @@ export function montarRelatorioGeral(registros: RegistroRelatorio[], acertos: It
     m.pagas.f2 += r.pagas100
     m.valor.f1 += r.valor70 ?? 0
     m.valor.f2 += r.valor100 ?? 0
-    m.saldo.f1 += r.remanescente70 ?? 0
-    m.saldo.f2 += r.remanescente100 ?? 0
+    // Acerto no próprio mês zera o banco do fim do mês, como no "Banco no fim" (Onda 4, 04/12/2026).
+    const zeradoNoMes = zeradoEntre((acertosPorPessoa.get(r.funcionarioId) ?? []).map(comoAcerto), r.competencia, `${r.competencia}~`)
+    m.saldo.f1 += zeradoNoMes.faixa1 ? 0 : (r.remanescente70 ?? 0)
+    m.saldo.f2 += zeradoNoMes.faixa2 ? 0 : (r.remanescente100 ?? 0)
   }
   const totais: TotaisRelatorio = {
     registros: periodo.length,

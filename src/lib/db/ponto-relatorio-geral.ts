@@ -83,12 +83,22 @@ export type HeGruposRelatorio = {
   porMes: Record<string, HeEmGrupos>
   comBase: number
   registros: number
+  /**
+   * Conciliação (Onda 4, 04/12/2026): as horas realizadas GRAVADAS dos mesmos
+   * registros com marcações, em minutos. Os grupos saem das marcações com as
+   * regras de hoje e só contam a hora a mais; as gravadas são o líquido do mês
+   * (atrasos abatidos) e podem ter vindo do Secullum — não precisam fechar.
+   */
+  gravadasMin: number
 }
+
+/** O que não entra no relatório e por quê (Onda 4, 04/12/2026). */
+export type ExcluidosRelatorio = { remessasSemCompetencia: { id: string; nome: string }[]; registrosSemFuncionario: { remessaId: string; competencia: string }[] }
 
 /** O relatório pelos parâmetros da URL (de, ate, departamento, funcionario). */
 export async function relatorioGeralPonto(
   sp: Record<string, string | undefined>
-): Promise<{ relatorio: RelatorioGeral; opcoes: OpcoesRelatorio; faixas: FaixasHE; heGrupos: HeGruposRelatorio }> {
+): Promise<{ relatorio: RelatorioGeral; opcoes: OpcoesRelatorio; faixas: FaixasHE; heGrupos: HeGruposRelatorio; excluidos: ExcluidosRelatorio }> {
   const [base, acertos] = await Promise.all([carregarBasePonto(), itensDeAcerto()])
   const funcionarios = new Map<string, string>()
   for (const r of base.registros) funcionarios.set(r.funcionarioId, r.nome)
@@ -102,18 +112,24 @@ export async function relatorioGeralPonto(
       (!filtro.funcionario || r.funcionarioId === filtro.funcionario)
   )
   const grupos = await heEmGruposDosRegistros(doFiltro.map((r) => r.id)).catch(() => new Map<string, HeEmGrupos>())
-  const heGrupos: HeGruposRelatorio = { total: { ...HE_ZERO }, porLinha: {}, porPessoa: {}, porMes: {}, comBase: 0, registros: doFiltro.length }
+  const heGrupos: HeGruposRelatorio = { total: { ...HE_ZERO }, porLinha: {}, porPessoa: {}, porMes: {}, comBase: 0, registros: doFiltro.length, gravadasMin: 0 }
   for (const r of doFiltro) {
     const g = grupos.get(r.id)
     if (!g) continue
     heGrupos.comBase++
+    heGrupos.gravadasMin += Math.round((r.he70 + r.he100) * 60)
     const linha = `${r.funcionarioId}|${r.competencia}`
     heGrupos.total = somarHe(heGrupos.total, g)
     heGrupos.porLinha[linha] = somarHe(heGrupos.porLinha[linha] ?? HE_ZERO, g)
     heGrupos.porPessoa[r.funcionarioId] = somarHe(heGrupos.porPessoa[r.funcionarioId] ?? HE_ZERO, g)
     heGrupos.porMes[r.competencia] = somarHe(heGrupos.porMes[r.competencia] ?? HE_ZERO, g)
   }
+  const excluidos: ExcluidosRelatorio = {
+    remessasSemCompetencia: base.excluidos?.remessasSemCompetencia ?? [],
+    registrosSemFuncionario: (base.excluidos?.registrosSemFuncionario ?? []).filter((r) => r.competencia >= filtro.de && r.competencia <= filtro.ate),
+  }
   return {
+    excluidos,
     heGrupos,
     relatorio: montarRelatorioGeral(base.registros, acertos, filtro),
     faixas: base.faixas,

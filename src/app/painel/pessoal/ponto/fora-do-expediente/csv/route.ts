@@ -1,4 +1,5 @@
 import { getSessaoPainel } from "@/lib/auth"
+import { celulaCsv } from "@/lib/csv"
 import { competenciaValida, usoForaDoExpediente, usoForaPorMeses, type MesUsoFora } from "@/lib/db/uso-fora-expediente"
 import { registrarExportacao } from "@/lib/exportacoes"
 import { decimalHoras, hhmm } from "@/lib/horas"
@@ -28,10 +29,7 @@ export async function GET(request: Request) {
   const ids = dados.linhas.map((l) => l.usuarioId)
   const matricula = await matriculas(ids)
 
-  const cel = (v: unknown) => {
-    const s = v === null || v === undefined ? "" : String(v)
-    return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-  }
+  const cel = celulaCsv
   // Minutos → HH:MM e decimal; zero fica em branco no HH:MM para a planilha ficar legível.
   const par = (min: number) => [min ? hhmm(min / 60) : "", decimalHoras(min / 60)]
   const rotuloMes = `${mes.slice(5, 7)}/${mes.slice(0, 4)}`

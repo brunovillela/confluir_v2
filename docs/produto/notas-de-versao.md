@@ -33,6 +33,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Ponto → Justificativas: o coordenador não lê mais a explicação das justificativas de saúde (só o motivo); o texto fica com o Pessoal. E o coordenador recebe um aviso quando alguém da equipe envia justificativa.
 - Ponto: um dia já aprovado que ganha uma ocorrência nova volta a pedir justificativa; cancelar uma hora extra autorizada depois do trabalho dá prazo novo a contar do cancelamento; e liberar de novo o espelho reinicia o prazo.
 - Ponto → Ciência: contestação aceita e corrigida fora do espelho (horas pagas, ausência) ganha o botão "Corrigido: pedir nova ciência".
+- Ponto → Relatório: o banco de cada mês já sai zerado pelo acerto do mês (bate com o banco no fim do período); a hora extra em grupos ganha a conciliação com as horas gravadas; e o alto avisa se alguma remessa sem mês de referência ou registro sem funcionário ficou de fora.
+- Ponto: as planilhas não deixam o Excel executar texto como fórmula; o histórico das horas passa a mostrar o registro criado à mão, a transferência entre remessas e o acerto que refez o saldo; e o AFD avisa antes de enviar se passar de 3,5 MB.
+- Ponto → Resenha da IA: os nomes vão à IA trocados por códigos e voltam trocados na resenha; a contagem de atestados de cada pessoa não vai mais.
 
 ### Viagens
 

@@ -93,7 +93,8 @@ export async function importarAfd(
   const remessa = await remessaDaEntidade(remessaId)
   if (!remessa) return { erro: "Remessa não encontrada." }
   if (remessa.finalizada) return { erro: "A remessa está finalizada: reabra para importar." }
-  if (arquivo.size > 20 * 1024 * 1024) return { erro: "O arquivo passa de 20 MB: gere o AFD só do período da remessa." }
+  // O envio inteiro tem de caber no limite do servidor (4 MB): a tela avisa antes (Onda 4, 04/12/2026).
+  if (arquivo.size > 3.5 * 1024 * 1024) return { erro: "O arquivo passa de 3,5 MB: gere o AFD só do período da remessa (um mês tem poucos KB)." }
   const bytes = new Uint8Array(await arquivo.arrayBuffer())
   // O AFD é ASCII/Latin-1 (a razão social pode ter acento).
   const conteudo = new TextDecoder("latin1").decode(bytes)

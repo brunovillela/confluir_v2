@@ -90,7 +90,8 @@ function Dossie({ d, faixas }: { d: DossiePonto; faixas: FaixasHE }) {
       {d.he && (
         <Text>
           Hora extra autorizada antes (autorização prévia): {hm(d.he.antesMin)} · autorizada depois (justificativa aprovada): {hm(d.he.depoisMin)} ·
-          não autorizada: {hm(d.he.naoMin)}
+          não autorizada: {hm(d.he.naoMin)}. Estes grupos saem das marcações dia a dia com as regras de hoje e só contam a hora a mais; as
+          realizadas acima são as gravadas no registro (o líquido do mês, com atrasos abatidos).
         </Text>
       )}
 

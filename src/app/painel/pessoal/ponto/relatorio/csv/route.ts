@@ -1,4 +1,5 @@
 import { getSessaoPainel } from "@/lib/auth"
+import { celulaCsv } from "@/lib/csv"
 import { relatorioGeralPonto } from "@/lib/db/ponto-relatorio-geral"
 import { registrarExportacao } from "@/lib/exportacoes"
 import { decimalHoras, hhmm } from "@/lib/horas"
@@ -20,10 +21,7 @@ export async function GET(request: Request) {
   const { relatorio, faixas, heGrupos } = await relatorioGeralPonto(sp)
   const { filtro, linhas, divergencias } = relatorio
 
-  const cel = (v: unknown) => {
-    const s = v === null || v === undefined ? "" : String(v)
-    return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-  }
+  const cel = celulaCsv
   const par = (v: number | null) => (v === null ? ["", ""] : [hhmm(v), decimalHoras(v)])
   const dinheiro = (v: number | null) => (v === null ? "" : v.toFixed(2).replace(".", ","))
   const cab = ["Mês", "Funcionário", "Departamento"]

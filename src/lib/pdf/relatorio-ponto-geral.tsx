@@ -3,7 +3,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import type { FaixasHE } from "@/lib/faixas-he"
 import { motivoAcerto } from "@/lib/ponto-acertos"
 import { custoMedioHora, hh, rotuloMesCurto, ROTULO_DIVERGENCIA, type RelatorioGeral, type TipoDivergencia } from "@/lib/ponto-relatorio-geral"
-import type { HeEmGrupos } from "@/lib/ponto-operacao"
+import { textoConciliacaoHe, type HeEmGrupos } from "@/lib/ponto-operacao"
 
 const hmMin = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`
 
@@ -69,7 +69,7 @@ export function RelatorioPontoGeralPDF({
   heGrupos,
 }: {
   /** Hora extra autorizada antes, depois e não autorizada (Onda 5): por pessoa. */
-  heGrupos?: { total: HeEmGrupos; porPessoa: Record<string, HeEmGrupos>; comBase: number; registros: number }
+  heGrupos?: { total: HeEmGrupos; porPessoa: Record<string, HeEmGrupos>; comBase: number; registros: number; gravadasMin?: number }
   relatorio: RelatorioGeral
   faixas: FaixasHE
   /** "Todos os departamentos", o departamento ou a pessoa. */
@@ -192,6 +192,7 @@ export function RelatorioPontoGeralPDF({
               os espelhos com as marcações dia a dia ({heGrupos.comBase} de {heGrupos.registros}). Total: {hmMin(heGrupos.total.antesMin)} antes ·{" "}
               {hmMin(heGrupos.total.depoisMin)} depois · {hmMin(heGrupos.total.naoMin)} não autorizada.
             </Text>
+            {heGrupos.gravadasMin !== undefined && <Text style={s.nota}>{textoConciliacaoHe({ ...heGrupos, gravadasMin: heGrupos.gravadasMin })}</Text>}
             <View style={s.cabeca} wrap={false}>
               <Text style={s.rotulo}>Funcionário</Text>
               <Text style={s.num}>Antes</Text>

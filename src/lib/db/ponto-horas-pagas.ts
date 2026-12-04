@@ -1,4 +1,5 @@
 import "server-only"
+import { saldoRemanescente } from "@/lib/ponto-saldo"
 
 import { getDocumentProxy } from "unpdf"
 
@@ -561,10 +562,7 @@ export async function aplicarHorasPagas(
     .select("id, funcionario_id, saldo_remessa_anterior_70, horas_realizadas_70, saldo_remessa_anterior_100, horas_realizadas_100, horas_pagas_70, horas_pagas_100, saldo_remanescente_70, saldo_remanescente_100")
     .in("id", alvo.map((l) => l.registroId))
   const porId = new Map((regs ?? []).map((r) => [String(r.id), r]))
-  const conta = (ant: unknown, real: unknown, pag: number | null) => {
-    const partes = [num(ant), num(real), pag]
-    return partes.every((v) => v === null) ? null : duasCasas((partes[0] ?? 0) + (partes[1] ?? 0) - (partes[2] ?? 0))
-  }
+  const conta = (ant: unknown, real: unknown, pag: number | null) => saldoRemanescente(num(ant), num(real), pag)
   for (const l of alvo) {
     const r = porId.get(l.registroId)
     if (!r) continue

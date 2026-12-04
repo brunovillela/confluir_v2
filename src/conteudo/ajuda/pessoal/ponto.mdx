@@ -41,6 +41,10 @@ registros. Abaixo, as abas **Registros** e **Indicadores e resenha**.
 
 <Print src="pessoal/perfil-ponto.png" alt="Meu controle de ponto, com as horas extras do ano, os meses com horas extras e o saldo de horas extras acima da lista de espelhos liberados, que traz HE 70%, HE 100% e os saldos a 70% e a 100%." legenda="O que o funcionário vê: Meu perfil → Ponto, só os registros liberados." />
 
+Na lista do Meu perfil, cada espelho liberado tem **Abrir** (o PDF do relógio,
+quando ele foi enviado) ou **PDF** (o espelho gerado na hora pelas marcações,
+quando o mês veio do AFD e não há arquivo).
+
 ## O que é
 
 Cada remessa de ponto reúne os espelhos de ponto de um período de referência,
@@ -241,7 +245,7 @@ Na remessa do mês, **Importar AFD do relógio**:
     Escolha o arquivo `.txt` de cada relógio (dá para escolher vários de uma
     vez) e clique em **Importar**. No Secullum: *Manutenções → Exportação de
     Dados → Batidas* no layout AFD, ou o AFD tirado pela porta fiscal do
-    relógio, com pendrive. O arquivo pode ter até 20 MB. O sistema confere o
+    relógio, com pendrive. Cada envio pode ter até 3,5 MB (um mês tem poucos KB). O sistema confere o
     CNPJ, guarda o original e mostra, para cada arquivo, o **Relógio**, o
     **Período**, as **Batidas**, quando foi **Importado** (e em que remessa) e
     se já foi **Aplicado**.
@@ -308,7 +312,8 @@ batida.
 
 | Mensagem | O que fazer |
 | --- | --- |
-| "O arquivo passa de 20 MB: gere o AFD só do período da remessa." | Exporte do Secullum só o período do mês |
+| "O arquivo passa de 3,5 MB: gere o AFD só do período da remessa (um mês tem poucos KB)." | Exporte do Secullum só o período do mês |
+| "Os arquivos passam de 3,5 MB juntos: …" | Envie um arquivo por vez |
 | "O AFD é de outro empregador (CNPJ …), não desta entidade." | Arquivo do relógio de outra empresa: confira de onde saiu |
 | "Este arquivo já foi importado em … e não cobre o mês desta remessa." | Gere o AFD do período certo |
 | "Importe o AFD antes." | Faça o passo 1 |
@@ -935,6 +940,10 @@ problema. Há três recortes, cada um com os seus indicadores e a sua resenha:
     departamento entram todos os meses do ano, inclusive os que ainda não têm
     remessa. A IA recebe só esses totais por pessoa, sem os horários nem o texto
     do motivo, e é orientada a compará-los com as horas extras lançadas.
+
+    Os nomes vão à IA trocados por códigos ("F01") e voltam
+    trocados aqui, na resenha guardada; a contagem de atestados de cada pessoa
+    não vai (só o total do recorte).
   </Passo>
 </PassoAPasso>
 
@@ -1073,12 +1082,21 @@ mostra:
   pago** com o custo médio da hora (quando as horas pagas vieram do
   contracheque), o banco de horas no fim do período e o que foi zerado em
   acertos (pago em folha, descontado e perdoado).
-- **Mês a mês**: horas, valor, o banco no fim de cada mês e o zerado nos
-  acertos do mês.
+- **Mês a mês**: horas, valor, o banco no fim de cada mês (já zerado pelo
+  acerto do mês, como no banco no fim do período) e o zerado nos acertos do mês.
 - **Por funcionário**: totais de cada pessoa, o valor da hora, o banco no fim
   do período (depois dos acertos) e os acertos. O nome abre a página da
   pessoa no Ponto.
 - **Divergências**: o que merece conferência, com link para a remessa.
+- **Hora extra autorizada antes, depois ou não autorizada**: os três grupos,
+  com a **conciliação** — a hora extra dia a dia pelas marcações e as horas
+  realizadas gravadas nos mesmos registros, lado a lado. Os dois números não
+  precisam fechar: as gravadas abatem atrasos e faltas e podem ter vindo do
+  Secullum; os grupos saem das marcações com as regras de hoje.
+
+Se alguma remessa estiver sem o mês e o ano de referência, ou algum registro
+sem funcionário, o alto do relatório avisa quantos ficaram de fora, com o link
+para corrigir.
 
 **PDF** gera o mesmo conteúdo para arquivar; **Planilha** traz uma linha por
 pessoa e mês (horas em HH:MM e em decimal, valor pago, se as horas pagas

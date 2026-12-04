@@ -76,6 +76,13 @@ test.describe("ponto: relatório consolidado", () => {
     // Acerto no mês do último registro zera o saldo final.
     const r2 = montarRelatorioGeral([reg("2026-01", { he70: 10 })], acertos, periodo)
     expect(r2.pessoas[0].saldoFinal.f1).toBe(0)
+    // O banco do mês também (Onda 4): janeiro zerado pelo acerto, fevereiro com o saldo do mês.
+    expect(r.meses.map((m) => m.saldo)).toEqual([
+      { f1: 0, f2: 0 },
+      { f1: 3, f2: 0 },
+    ])
+    // A soma dos bancos do último mês bate com o banco no fim.
+    expect(r.meses.at(-1)!.saldo.f1).toBe(r.totais.saldoFinal.f1)
   })
 
   test("valor da hora fora do padrão e horas pagas sem valor", () => {

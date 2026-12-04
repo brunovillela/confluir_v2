@@ -83,3 +83,15 @@ export function normalizarDataCsv(valor: string): string | null {
   if (br) return `${br[3]}-${br[2]}-${br[1]}`
   return null
 }
+
+/**
+ * Uma célula do CSV que sai para o Excel (separador ;). Aspas quando há ;, aspas
+ * ou quebra de linha; e texto que começa com = + - @ (o Excel o executaria como
+ * fórmula) ganha um apóstrofo na frente — menos número e hora (−1:30, -2,50, +15:08),
+ * que precisam continuar números (Onda 4 do ponto, 04/12/2026).
+ */
+export function celulaCsv(v: unknown): string {
+  let s = v === null || v === undefined ? "" : String(v)
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+([.,:]\d+)*$/.test(s)) s = `'${s}`
+  return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}

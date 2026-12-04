@@ -55,11 +55,13 @@ export async function registrarMudancaHoras(m: {
   motivo?: string | null
   antes: HorasRegistro
   depois: HorasRegistro
+  /** Grava mesmo sem mudança nas horas (ex.: o registro mudou de remessa). */
+  sempre?: boolean
 }): Promise<void> {
   try {
     const campos = CAMPOS_HORAS.filter((c) => c in m.depois)
     const mudou = campos.filter((c) => (m.antes[c] ?? null) !== (m.depois[c] ?? null))
-    if (!mudou.length) return
+    if (!mudou.length && !m.sempre) return
     const antes: HorasRegistro = {}
     const depois: HorasRegistro = {}
     for (const c of campos) {
@@ -68,7 +70,7 @@ export async function registrarMudancaHoras(m: {
     }
     const sessao = await getSessaoPainel().catch(() => null)
     const admin = await createAdminClient()
-    await admin.from("pessoal_ponto_horas_historico").insert({
+    const { error } = await admin.from("pessoal_ponto_horas_historico").insert({
       emp_proprietaria_id: await tenantAtual(),
       registro_id: m.registroId,
       funcionario_id: m.funcionarioId,
@@ -78,8 +80,11 @@ export async function registrarMudancaHoras(m: {
       depois,
       feito_por: sessao ? String(sessao.usuario.id) : null,
     })
-  } catch {
+    // Best-effort, mas não em silêncio (Onda 4, 04/12/2026): a falha vai ao log.
+    if (error) console.error("[ponto] histórico das horas não gravado", m.registroId, error)
+  } catch (e) {
     /* best-effort: o histórico não desfaz a mudança */
+    console.error("[ponto] histórico das horas não gravado", m.registroId, e)
   }
 }
 

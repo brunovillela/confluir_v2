@@ -1,4 +1,5 @@
 import "server-only"
+import { saldoRemanescente } from "@/lib/ponto-saldo"
 
 import { saldosAnterioresPonto } from "@/lib/db/ponto-analise"
 import { posterioresPorFuncionario, recalcularPosteriores } from "@/lib/db/ponto-cascata"
@@ -130,8 +131,8 @@ export async function recalcularRegistroPelasMarcacoes(
     ...anterior,
     horas_realizadas_70: previa.faixa1,
     horas_realizadas_100: previa.faixa2,
-    saldo_remanescente_70: duasCasas(num(ant70) + previa.faixa1 - num(reg.horas_pagas_70)),
-    saldo_remanescente_100: duasCasas(num(ant100) + previa.faixa2 - num(reg.horas_pagas_100)),
+    saldo_remanescente_70: saldoRemanescente(num(ant70), previa.faixa1, num(reg.horas_pagas_70)),
+    saldo_remanescente_100: saldoRemanescente(num(ant100), previa.faixa2, num(reg.horas_pagas_100)),
   }
   const { error } = await admin.from("pessoal_registro_ponto").update(novas).eq("id", registroId).eq("remessa_id", remessaId)
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }

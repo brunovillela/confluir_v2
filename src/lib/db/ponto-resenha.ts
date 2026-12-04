@@ -8,6 +8,7 @@ import { usoForaPorMeses, type MesUsoFora } from "@/lib/db/uso-fora-expediente"
 import { horasDecimais, LIMITE_AVISO_MES_MIN, TOLERANCIA_DIARIA_MIN } from "@/lib/uso-fora-expediente"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { pseudonimos } from "@/lib/ia-pseudonimos"
 
 /**
  * RESENHA DO CONTROLE DE PONTO POR IA (16/10/2026). A IA recebe os
@@ -17,7 +18,12 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  * pessoal_ponto_resenhas até alguém pedir outra. Desde 22/11/2026 recebe
  * também o resumo do uso do sistema fora do expediente (horas e dias por
  * pessoa, nunca os horários nem o texto do motivo).
+ *
+ * Desde 04/12/2026 (Onda 4 do ponto, LGPD): os nomes vão à IA como códigos
+ * ("F01"), trocados de volta aqui ao guardar; e a contagem de
+ * atestados por pessoa não vai (só o total do recorte).
  */
+
 
 export type EscopoResenha = "remessa" | "ano" | "departamento"
 
@@ -92,24 +98,23 @@ Escreva uma resenha do controle de ponto a partir SOMENTE dos indicadores recebi
 - "recomendacoes": 3 a 6 ações para a gestão (ex.: redistribuir demanda, compensar banco, ajustar escala, revisar registro).
 - "limitacoes": o que os dados não permitem afirmar (meses sem remessa, espelhos não lidos, departamento atual aplicado a anos anteriores).
 - "uso_do_sistema_fora_do_expediente" (quando vier): tempo com o sistema da entidade aberto e em uso fora da jornada contratada. Não é marcação de ponto nem prova de trabalho, mas indica trabalho ou disponibilidade fora do horário (art. 6º, parágrafo único, da CLT; Súmula 428 do TST) e, em férias ou afastamento, risco de férias não gozadas (arts. 129 e 137 da CLT). Use-o em riscos, quem acompanhar e recomendações quando for relevante, comparando com as horas extras registradas no ponto (muito uso fora com pouca hora extra lançada merece verificação). O motivo informado pelo funcionário não afasta o risco.
-Regras: não invente números nem pessoas; use os nomes exatamente como vieram; não especule sobre doenças nem cite diagnósticos; trate horas em formato decimal (7,5 h = 7 h 30 min); seja prudente — "indica", "merece verificação" — quando o dado não for conclusivo.`
+Regras: não invente números nem pessoas; use os nomes exatamente como vieram (são códigos, como "F03": repita o código exatamente, sem trocar por outra palavra); não especule sobre doenças nem cite diagnósticos; trate horas em formato decimal (7,5 h = 7 h 30 min); seja prudente — "indica", "merece verificação" — quando o dado não for conclusivo.`
 
-function resumoParaIA(ind: Indicadores, uso: UsoParaIA | null): string {
+function resumoParaIA(ind: Indicadores, uso: UsoParaIA | null, codigo: (nome: string) => string): string {
   const ocorr = OCORRENCIAS.map(
     (o) => `${o.rotulo} (${o.fundamento}): ${ind.ocorrencias[o.id].total} ocorrência(s) em ${ind.ocorrencias[o.id].funcionarios} funcionário(s)`
   )
   const pessoas = ind.pessoas.slice(0, 30).map((p) => ({
-    nome: p.nome,
+    nome: codigo(p.nome),
     departamento: p.departamento,
     horas_extras: p.he,
     horas_faixa_2: p.he100,
     meses_com_he: `${p.mesesComHE}/${p.meses}`,
     maior_he_mes: p.maiorHEMes,
     banco_de_horas: p.saldo,
-    atestados: p.atestados,
-    dias_atestado: p.diasAtestado,
     faltas_injustificadas: p.faltasInjustificadas,
-    alertas: p.alertas,
+    // O alerta de atestados (contagem por pessoa) não vai à IA (Onda 4, 04/12/2026).
+    alertas: p.alertas.filter((a) => !/atestado\(s\)/.test(a)),
   }))
   return JSON.stringify(
     {
@@ -151,7 +156,7 @@ function resumoParaIA(ind: Indicadores, uso: UsoParaIA | null): string {
         funcionarios_com_alerta: d.emAtencao,
       })),
       funcionarios_ordenados_por_criticidade: pessoas,
-      ...(uso ? { uso_do_sistema_fora_do_expediente: uso } : {}),
+      ...(uso ? { uso_do_sistema_fora_do_expediente: { ...uso, funcionarios: uso.funcionarios.map((f) => ({ ...f, nome: codigo(f.nome) })) } } : {}),
       observacao: `Referências: média acima de 2 h extras por dia útil = mais de 44 h no mês. ${ind.pessoas.length > 30 ? `Lista limitada aos 30 mais críticos de ${ind.pessoas.length}.` : ""}`,
     },
     null,
@@ -247,6 +252,13 @@ export async function obterResenha(escopo: EscopoResenha, chave: string): Promis
   }
 }
 
+/** O que vai à IA (com os nomes trocados por códigos) e como trocar de volta. */
+export async function promptDaResenha(ind: Indicadores): Promise<{ prompt: string; restaurar: <T>(v: T) => T; uso: UsoParaIA | null }> {
+  const uso = await usoParaIA(ind)
+  const { codigo, restaurar } = pseudonimos([...ind.pessoas.map((p) => p.nome), ...(uso?.funcionarios.map((f) => f.nome) ?? [])])
+  return { prompt: `Indicadores do controle de ponto:\n\n${resumoParaIA(ind, uso, codigo)}`, restaurar, uso }
+}
+
 export async function gerarResenha(
   escopo: EscopoResenha,
   chave: string,
@@ -254,13 +266,14 @@ export async function gerarResenha(
   usuarioId: string
 ): Promise<{ erro?: string }> {
   if (ind.funcionarios === 0) return { erro: "Não há registros de ponto neste recorte." }
-  const uso = await usoParaIA(ind)
-  const { dados, erro } = await gerarJsonIA({ processo: "pessoal.ponto_resenha",
+  const { prompt, restaurar, uso } = await promptDaResenha(ind)
+  const { dados: bruto, erro } = await gerarJsonIA({ processo: "pessoal.ponto_resenha",
     system: SISTEMA,
-    prompt: `Indicadores do controle de ponto:\n\n${resumoParaIA(ind, uso)}`,
+    prompt,
     esquema: ESQUEMA,
   })
-  if (erro || !dados) return { erro: erro ?? "A IA não devolveu a resenha." }
+  if (erro || !bruto) return { erro: erro ?? "A IA não devolveu a resenha." }
+  const dados = restaurar(bruto)
   const admin = await createAdminClient()
   const { error } = await admin.from("pessoal_ponto_resenhas").upsert(
     {

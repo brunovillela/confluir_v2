@@ -29,14 +29,28 @@ function Retorno({ estado }: { estado: EstadoForm }) {
   return null
 }
 
+/** O envio inteiro (todos os arquivos) cabe em 3,5 MB: o limite do servidor é 4 MB (Onda 4, 04/12/2026). */
+const LIMITE_ENVIO_AFD = 3.5 * 1024 * 1024
+
 export function ImportarAfdForm({ remessaId }: { remessaId: string }) {
   const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(importarAfdAction, {})
   return (
-    <form action={formAction} className="grid gap-3">
+    <form
+      action={formAction}
+      className="grid gap-3"
+      onSubmit={(e) => {
+        const arquivos = (e.currentTarget.elements.namedItem("arquivo") as HTMLInputElement | null)?.files
+        const total = [...(arquivos ?? [])].reduce((s, a) => s + a.size, 0)
+        if (total > LIMITE_ENVIO_AFD) {
+          e.preventDefault()
+          toast.error("Os arquivos passam de 3,5 MB juntos: envie um por vez ou gere o AFD só do período da remessa (um mês tem poucos KB).")
+        }
+      }}
+    >
       <Retorno estado={estado} />
       <input type="hidden" name="remessa_id" value={remessaId} />
       <input type="file" name="arquivo" accept=".txt,text/plain" multiple required className="text-sm" />
-      <span className="text-muted-foreground text-xs">Um arquivo por relógio (dá para escolher vários de uma vez). O mesmo arquivo não entra duas vezes: o que cobre vários meses vale em cada remessa desses meses.</span>
+      <span className="text-muted-foreground text-xs">Um arquivo por relógio (dá para escolher vários de uma vez). O mesmo arquivo não entra duas vezes: o que cobre vários meses vale em cada remessa desses meses. Até 3,5 MB por envio.</span>
       <div>
         <Button type="submit" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Upload />}

@@ -244,6 +244,11 @@ export type BasePonto = {
   faixas: FaixasHE
   /** Marcos de acerto do banco por funcionário (o saldo depois do acerto é zero). */
   acertos?: Map<string, AcertoDaPessoa[]>
+  /**
+   * O que ficou de fora dos relatórios (Onda 4, 04/12/2026): remessa sem mês e
+   * ano de referência e registro sem funcionário. Antes, sumiam em silêncio.
+   */
+  excluidos?: { remessasSemCompetencia: { id: string; nome: string }[]; registrosSemFuncionario: { remessaId: string; competencia: string }[] }
 }
 
 /** Tudo de uma vez (são poucas centenas de registros por ano). */
@@ -254,8 +259,13 @@ export async function carregarBasePonto(): Promise<BasePonto> {
     .from("pessoal_registro_ponto_remessas")
     .select("id, nome_remessa, mes_referencia_os, ano_referencia_os")
     .eq("emp_proprietaria_id", emp)
-  const remessas = ((rems ?? []) as Record<string, unknown>[])
-    .map((r) => ({ id: String(r.id), competencia: competenciaDaRemessa(r), nome: texto(r.nome_remessa) ?? "(sem nome)" }))
+  const todasRemessas = ((rems ?? []) as Record<string, unknown>[]).map((r) => ({
+    id: String(r.id),
+    competencia: competenciaDaRemessa(r),
+    nome: texto(r.nome_remessa) ?? "(sem nome)",
+  }))
+  const remessasSemCompetencia = todasRemessas.filter((r) => !r.competencia).map((r) => ({ id: r.id, nome: r.nome }))
+  const remessas = todasRemessas
     .filter((r): r is { id: string; competencia: string; nome: string } => Boolean(r.competencia))
     .sort((a, b) => a.competencia.localeCompare(b.competencia))
   const compDe = new Map(remessas.map((r) => [r.id, r.competencia]))
@@ -280,6 +290,9 @@ export async function carregarBasePonto(): Promise<BasePonto> {
       admin.from("pessoal_registro_ponto").select(colunas).in("remessa_id", fatia).order("id").range(de, ate)
     )
   }
+  const registrosSemFuncionario = brutos
+    .filter((b) => !texto(b.funcionario_id))
+    .map((b) => ({ remessaId: String(b.remessa_id), competencia: compDe.get(String(b.remessa_id)) ?? "" }))
   brutos = brutos.filter((b) => texto(b.funcionario_id))
   const ids = [...new Set(brutos.map((b) => String(b.funcionario_id)))]
 
@@ -399,7 +412,7 @@ export async function carregarBasePonto(): Promise<BasePonto> {
   ].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
 
   const acertos = await acertosPorFuncionario(ids)
-  return { remessas, registros, ausencias, departamentos, marcacoesDisponiveis, faixas: await faixasHoraExtra(), acertos }
+  return { remessas, registros, ausencias, departamentos, marcacoesDisponiveis, faixas: await faixasHoraExtra(), acertos, excluidos: { remessasSemCompetencia, registrosSemFuncionario } }
 }
 
 // ── Indicadores ──────────────────────────────────────────────────────────────

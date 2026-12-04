@@ -2,7 +2,7 @@ import "server-only"
 
 import { esquemaAusente, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { acertosPorFuncionario } from "@/lib/db/ponto-acertos-leitura"
-import { carregarBasePonto } from "@/lib/db/ponto-analise"
+import { carregarBasePonto, rotuloCompetenciaPonto } from "@/lib/db/ponto-analise"
 import { recalcularPosteriores } from "@/lib/db/ponto-cascata"
 import { funcionariosDaArea } from "@/lib/db/pessoal-area"
 import {
@@ -214,14 +214,18 @@ export async function previaAcerto(competencia: string): Promise<LinhaPrevia[]> 
 async function recalcularDoAcerto(
   base: Awaited<ReturnType<typeof carregarBasePonto>>,
   funcionarioId: string,
-  competencia: string
+  competencia: string,
+  acao: "lançado" | "desfeito" = "lançado"
 ): Promise<string | null> {
   const reg = base.registros
     .filter((r) => r.funcionarioId === funcionarioId && r.competencia <= competencia)
     .sort((a, b) => b.competencia.localeCompare(a.competencia))[0]
   if (!reg) return null
   // Lançar ou desfazer o acerto muda os meses depois dele: atravessa.
-  const r = await recalcularPosteriores(reg.remessaId, funcionarioId, { atravessarAcertos: true })
+  const r = await recalcularPosteriores(reg.remessaId, funcionarioId, {
+    atravessarAcertos: true,
+    motivo: `Acerto do banco de ${rotuloCompetenciaPonto(competencia)} ${acao}`,
+  })
   return r.paradaEm
 }
 
@@ -273,12 +277,12 @@ export async function apagarAcerto(id: string): Promise<{ erro?: string; avisos?
   const { admin, emp } = await ctx()
   const { error } = await admin.from("pessoal_ponto_acertos").delete().eq("emp_proprietaria_id", emp).eq("id", id)
   if (error) return { erro: mensagemErro(error) }
-  const avisos = await refazerCadeias(det.itens.map((i) => ({ id: i.funcionarioId, nome: i.nome })), det.acerto.competencia)
+  const avisos = await refazerCadeias(det.itens.map((i) => ({ id: i.funcionarioId, nome: i.nome })), det.acerto.competencia, "desfeito")
   return { avisos }
 }
 
 /** Refaz a cadeia de cada pessoa a partir do acerto, sem parar na primeira falha. */
-async function refazerCadeias(pessoas: { id: string; nome: string }[], competencia: string): Promise<string[]> {
+async function refazerCadeias(pessoas: { id: string; nome: string }[], competencia: string, acao: "lançado" | "desfeito" = "lançado"): Promise<string[]> {
   const avisos: string[] = []
   const falhas: string[] = []
   let base: Awaited<ReturnType<typeof carregarBasePonto>>
@@ -290,7 +294,7 @@ async function refazerCadeias(pessoas: { id: string; nome: string }[], competenc
   }
   for (const p of pessoas) {
     try {
-      const parada = await recalcularDoAcerto(base, p.id, competencia)
+      const parada = await recalcularDoAcerto(base, p.id, competencia, acao)
       if (parada) avisos.push(`${p.nome}: o recálculo parou na remessa finalizada ${parada}.`)
     } catch (e) {
       console.error("[ponto] acerto: cadeia", p.id, e)

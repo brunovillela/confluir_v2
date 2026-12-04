@@ -14,6 +14,7 @@ import { relatorioGeralPonto } from "@/lib/db/ponto-relatorio-geral"
 import { formatarMoeda } from "@/lib/formato"
 import { hhmm } from "@/lib/horas"
 import { motivoAcerto } from "@/lib/ponto-acertos"
+import { textoConciliacaoHe } from "@/lib/ponto-operacao"
 import { custoMedioHora, rotuloMesCurto, ROTULO_DIVERGENCIA, type TipoDivergencia } from "@/lib/ponto-relatorio-geral"
 
 export const metadata: Metadata = { title: "Relatório do ponto e das horas extras — Confluir" }
@@ -33,7 +34,7 @@ const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart
 export default async function RelatorioPontoPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requirePermissao("pessoal_gestao")
   const sp = await searchParams
-  const { relatorio, opcoes, faixas, heGrupos } = await relatorioGeralPonto(sp)
+  const { relatorio, opcoes, faixas, heGrupos, excluidos } = await relatorioGeralPonto(sp)
   const { filtro, totais, meses, pessoas, divergencias, usaValor } = relatorio
   const q = new URLSearchParams({ de: filtro.de, ate: filtro.ate })
   if (filtro.departamento) q.set("departamento", filtro.departamento)
@@ -121,6 +122,42 @@ export default async function RelatorioPontoPage({ searchParams }: { searchParam
         </Button>
       </form>
 
+      {(excluidos.remessasSemCompetencia.length > 0 || excluidos.registrosSemFuncionario.length > 0) && (
+        <Alert variant="warning">
+          <AlertDescription>
+            Fora deste relatório:{" "}
+            {excluidos.remessasSemCompetencia.length > 0 && (
+              <>
+                {excluidos.remessasSemCompetencia.length} remessa(s) sem o mês e o ano de referência (
+                {excluidos.remessasSemCompetencia.map((r, i) => (
+                  <span key={r.id}>
+                    {i > 0 && ", "}
+                    <Link href={`/painel/pessoal/ponto/${r.id}`} className="underline underline-offset-4">
+                      {r.nome}
+                    </Link>
+                  </span>
+                ))}
+                ) — informe a referência em Editar remessa.{" "}
+              </>
+            )}
+            {excluidos.registrosSemFuncionario.length > 0 && (
+              <>
+                {excluidos.registrosSemFuncionario.length} registro(s) sem funcionário (
+                {[...new Set(excluidos.registrosSemFuncionario.map((r) => r.remessaId))].map((id, i) => (
+                  <span key={id}>
+                    {i > 0 && ", "}
+                    <Link href={`/painel/pessoal/ponto/${id}`} className="underline underline-offset-4">
+                      {rotuloMesCurto(excluidos.registrosSemFuncionario.find((r) => r.remessaId === id)!.competencia)}
+                    </Link>
+                  </span>
+                ))}
+                ) — escolha o funcionário no registro.
+              </>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
       {graves.length > 0 && (
         <Alert variant="warning">
           <AlertDescription>
@@ -163,7 +200,7 @@ export default async function RelatorioPontoPage({ searchParams }: { searchParam
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Mês a mês</CardTitle>
-          <CardDescription>Horas de cada remessa; o banco é a soma dos saldos remanescentes do mês; zerado: horas a favor · negativas, nos acertos do mês.</CardDescription>
+          <CardDescription>Horas de cada remessa; o banco é a soma dos saldos no fim do mês (já zerados pelo acerto do mês); zerado: horas a favor · negativas, nos acertos do mês.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto rounded-lg border">
@@ -286,6 +323,7 @@ export default async function RelatorioPontoPage({ searchParams }: { searchParam
               <TileIndicador rotulo="Autorizada depois" valor={hm(heGrupos.total.depoisMin)} />
               <TileIndicador rotulo="Não autorizada" valor={hm(heGrupos.total.naoMin)} />
             </section>
+            <p className="text-muted-foreground text-xs">{textoConciliacaoHe(heGrupos)}</p>
             <div className="overflow-x-auto rounded-lg border">
               <Table>
                 <TableHeader>

@@ -37,7 +37,7 @@ O Confluir é **operador** dos dados de cada entidade (controladora). Os serviç
 - **Recebe:** todo o conteúdo dos recursos de IA, sempre por `src/lib/ia.ts` (duas chamadas, ambas `store: false`, PDF embutido e sem upload de arquivos). Os fluxos:
   - Saúde: leitura de CAT (diagnóstico, CID, lesão), **dado sensível**.
   - Filiação: relações de desconto das fontes pagadoras (CPF, nome, valor).
-  - Pessoal: marcações e resenha do ponto, com até 30 funcionários por nome; SST.
+  - Pessoal: marcações e resenha do ponto (até 30 funcionários, com os nomes trocados por códigos desde 04/12/2026); SST.
   - Financeiro: notas de compra, verificação de ordens, minutas de contrato, dados de fornecedor.
   - Redação: ofícios, atas, comunicados, aniversariantes, resumos, termos.
   - Frota: cupons de abastecimento.

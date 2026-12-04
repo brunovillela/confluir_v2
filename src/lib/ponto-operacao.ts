@@ -37,6 +37,22 @@ export function classificarHe(res: ResultadoOcorrencias, aprovadas: Set<string>)
   return g
 }
 
+const hmMinutos = (m: number) => `${m < 0 ? "-" : ""}${Math.floor(Math.abs(m) / 60)}:${String(Math.abs(m) % 60).padStart(2, "0")}`
+
+/**
+ * Conciliação dos grupos com as horas gravadas (Onda 4, 04/12/2026): os dois
+ * números lado a lado e por que não precisam fechar.
+ */
+export function textoConciliacaoHe(g: { total: HeEmGrupos; comBase: number; registros: number; gravadasMin: number }): string {
+  const pelasMarcacoes = g.total.antesMin + g.total.depoisMin + g.total.naoMin
+  const fora = g.registros - g.comBase
+  return (
+    `Conciliação: nos ${g.comBase} espelho(s) com marcações, a hora extra dia a dia soma ${hmMinutos(pelasMarcacoes)}; as horas realizadas gravadas nesses registros somam ${hmMinutos(g.gravadasMin)}. ` +
+    "A diferença vem dos atrasos e faltas abatidos no saldo gravado, de regras mudadas depois e de meses que vieram do Secullum." +
+    (fora > 0 ? ` ${fora} registro(s) sem as marcações dia a dia ficam fora dos grupos.` : "")
+  )
+}
+
 /** Percentual da hora extra sem autorização nenhuma (0 a 100), ou null sem hora extra. */
 export function percentualNaoAutorizada(g: HeEmGrupos): number | null {
   const total = g.antesMin + g.depoisMin + g.naoMin

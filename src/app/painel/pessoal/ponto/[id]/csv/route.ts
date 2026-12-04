@@ -1,4 +1,5 @@
 import { getSessaoPainel } from "@/lib/auth"
+import { celulaCsv } from "@/lib/csv"
 import { buscarRemessaPonto, registrosDaRemessaPonto } from "@/lib/db/pessoal"
 import { faixasHoraExtra } from "@/lib/db/ponto-config"
 import { registrarExportacao } from "@/lib/exportacoes"
@@ -41,10 +42,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!matricula.has(v.trabalhador_id) || !v.contrato_demissao) matricula.set(v.trabalhador_id, v.matricula)
   }
 
-  const cel = (v: unknown) => {
-    const s = v === null || v === undefined ? "" : String(v)
-    return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-  }
+  const cel = celulaCsv
   const par = (v: number | null) => (v === null ? ["", ""] : [hhmm(v), decimalHoras(v)])
   const cab = ["Remessa", "Funcionário", "CPF", "Matrícula"]
   for (const pct of ["70", "100"] as const) {

@@ -3,8 +3,7 @@ import "server-only"
 import { lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import { competenciaDaRemessa } from "@/lib/db/ponto-analise"
 import { acertosPorFuncionario } from "@/lib/db/ponto-acertos-leitura"
-import { zeradoEntre } from "@/lib/ponto-acertos"
-import { duasCasas } from "@/lib/horas"
+import { planoDaCascata } from "@/lib/ponto-saldo"
 import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -98,7 +97,7 @@ export type ResultadoCascata = {
 export async function recalcularPosteriores(
   remessaId: string,
   funcionarioId: string,
-  opcoes: { atravessarAcertos?: boolean } = {}
+  opcoes: { atravessarAcertos?: boolean; motivo?: string } = {}
 ): Promise<ResultadoCascata> {
   const remessas = await remessasDoTenant()
   const atual = remessas.find((r) => r.id === remessaId)
@@ -122,47 +121,49 @@ export async function recalcularPosteriores(
     : ([...remessas].filter((r) => r.competencia < atual.competencia && porRemessa.has(r.id)).pop() ?? null)
   const base = baseRemessa ? porRemessa.get(baseRemessa.id) : undefined
   const acertos = (await acertosPorFuncionario([funcionarioId])).get(funcionarioId) ?? []
-  let anterior: string | null = baseRemessa?.competencia ?? null
-  let saldo70 = base ? num(base.saldo_remanescente_70) : null
-  let saldo100 = base ? num(base.saldo_remanescente_100) : null
+  // A conta e a ordem saem do módulo puro (lib/ponto-saldo, testado — Onda 4, 04/12/2026).
+  const plano = planoDaCascata({
+    depois,
+    registros: new Map(
+      [...porRemessa].map(([remessaId, r]) => [
+        remessaId,
+        {
+          id: String(r.id),
+          realizadas70: num(r.horas_realizadas_70),
+          pagas70: num(r.horas_pagas_70),
+          realizadas100: num(r.horas_realizadas_100),
+          pagas100: num(r.horas_pagas_100),
+        },
+      ])
+    ),
+    competenciaBase: baseRemessa?.competencia ?? null,
+    base: { saldo70: base ? num(base.saldo_remanescente_70) : null, saldo100: base ? num(base.saldo_remanescente_100) : null },
+    acertos,
+    atravessarAcertos: opcoes.atravessarAcertos,
+  })
   const recalculadas: string[] = []
-  for (const rem of depois) {
-    const reg = porRemessa.get(rem.id)
-    if (!reg) continue
-    if (rem.finalizada) return { recalculadas, paradaEm: rem.nome }
-    const zerado = zeradoEntre(acertos, anterior, rem.competencia)
-    // Acerto que zera as duas faixas: daqui em diante nada muda — o ajuste para nele.
-    if (zerado.faixa1 && zerado.faixa2 && !opcoes.atravessarAcertos) {
-      return { recalculadas, paradaEm: null, paradaNoAcerto: zerado.acerto?.competencia ?? null }
-    }
-    if (zerado.faixa1) saldo70 = 0
-    if (zerado.faixa2) saldo100 = 0
-    anterior = rem.competencia
-    const conta = (ant: number | null, real: unknown, pag: unknown) => {
-      const partes = [ant, num(real), num(pag)]
-      return partes.every((v) => v === null) ? null : duasCasas((partes[0] ?? 0) + (partes[1] ?? 0) - (partes[2] ?? 0))
-    }
-    const rem70 = conta(saldo70, reg.horas_realizadas_70, reg.horas_pagas_70)
-    const rem100 = conta(saldo100, reg.horas_realizadas_100, reg.horas_pagas_100)
+  for (const passo of plano.passos) {
+    const reg = porRemessa.get(passo.remessa.id)!
     const novas = {
-      saldo_remessa_anterior_70: saldo70,
-      saldo_remessa_anterior_100: saldo100,
-      saldo_remanescente_70: rem70,
-      saldo_remanescente_100: rem100,
+      saldo_remessa_anterior_70: passo.saldo_remessa_anterior_70,
+      saldo_remessa_anterior_100: passo.saldo_remessa_anterior_100,
+      saldo_remanescente_70: passo.saldo_remanescente_70,
+      saldo_remanescente_100: passo.saldo_remanescente_100,
     }
-    const { error } = await admin.from("pessoal_registro_ponto").update(novas).eq("id", String(reg.id))
-    if (error) throw new Error(`Falha ao recalcular ${rem.nome}: ${mensagemErro(error)}`)
+    const { error } = await admin.from("pessoal_registro_ponto").update(novas).eq("id", passo.registroId)
+    if (error) throw new Error(`Falha ao recalcular ${passo.remessa.nome}: ${mensagemErro(error)}`)
     await registrarMudancaHoras({
-      registroId: String(reg.id),
+      registroId: passo.registroId,
       funcionarioId,
       origem: "cascata",
-      motivo: `Saldo refeito a partir de ${atual.nome}`,
+      // O acerto que pediu a cascata aparece no histórico (Onda 4, 04/12/2026).
+      motivo: opcoes.motivo ?? `Saldo refeito a partir de ${atual.nome}`,
       antes: horasDaLinha(reg),
       depois: novas,
     })
-    recalculadas.push(rem.nome)
-    saldo70 = rem70
-    saldo100 = rem100
+    recalculadas.push(passo.remessa.nome)
   }
+  if (plano.paradaEm) return { recalculadas, paradaEm: plano.paradaEm.nome }
+  if (plano.paradaNoAcerto) return { recalculadas, paradaEm: null, paradaNoAcerto: plano.paradaNoAcerto }
   return { recalculadas, paradaEm: null }
 }

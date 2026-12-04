@@ -20,6 +20,7 @@ import { registrarFechamento } from "@/lib/db/ponto-ciencia"
 import { hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { duasCasas, lerHoras } from "@/lib/horas"
+import { saldoRemanescente } from "@/lib/ponto-saldo"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
 const MESES = [
@@ -295,9 +296,7 @@ function lerCamposHoras(formData: FormData): Record<string, number | null> | { e
   }
   for (const pct of ["70", "100"] as const) {
     const partes = [horas[`saldo_remessa_anterior_${pct}`], horas[`horas_realizadas_${pct}`], horas[`horas_pagas_${pct}`]]
-    horas[`saldo_remanescente_${pct}`] = partes.every((v) => v === null)
-      ? null
-      : duasCasas((partes[0] ?? 0) + (partes[1] ?? 0) - (partes[2] ?? 0))
+    horas[`saldo_remanescente_${pct}`] = saldoRemanescente(partes[0], partes[1], partes[2])
   }
   return horas
 }
@@ -375,6 +374,15 @@ export async function criarRegistroPonto(
     return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
 
+  // Criação à mão entra no histórico das horas (Onda 4, 04/12/2026).
+  await registrarMudancaHoras({
+    registroId: String(criado.id),
+    funcionarioId,
+    origem: "edicao",
+    motivo: "Registro criado à mão",
+    antes: {},
+    depois: horasDaLinha(horas as Record<string, unknown>),
+  })
   if (liberado) {
     await notificarLiberacaoPessoal(funcionarioId, "ponto", remessa.nome, criado.id)
   }
@@ -788,7 +796,7 @@ export async function transferirRegistroPonto(
   const admin = await createAdminClient()
   const { data: reg } = await admin
     .from("pessoal_registro_ponto")
-    .select("id, funcionario_id")
+    .select("id, funcionario_id, horas_realizadas_70, horas_realizadas_100, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70, saldo_remessa_anterior_100, saldo_remanescente_70, saldo_remanescente_100")
     .eq("id", id)
     .eq("remessa_id", origemId)
     .maybeSingle()
@@ -811,6 +819,17 @@ export async function transferirRegistroPonto(
     .eq("id", id)
     .eq("remessa_id", origemId)
   if (error) return { erro: `Não foi possível transferir: ${mensagemErro(error)}` }
+  // A transferência fica no histórico das horas (Onda 4, 04/12/2026).
+  const horasReg = horasDaLinha(reg as Record<string, unknown>)
+  await registrarMudancaHoras({
+    registroId: id,
+    funcionarioId: reg.funcionario_id ? String(reg.funcionario_id) : null,
+    origem: "edicao",
+    motivo: `Registro transferido de ${origem.nome ?? "outra remessa"} para ${destino.nome ?? "outra remessa"}`,
+    antes: horasReg,
+    depois: horasReg,
+    sempre: true,
+  })
 
   revalidar(origemId)
   revalidar(destinoId)

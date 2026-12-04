@@ -87,6 +87,9 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Pessoal", texto: "Ponto → Ciência: contestação aceita e corrigida fora do espelho (horas pagas, ausência) ganha o botão \"Corrigido: pedir nova ciência\"." },
       { modulo: "Meu perfil", texto: "Ponto: lembrete 2 dias úteis antes de vencer o prazo de justificar; aviso quando o Pessoal atualiza o espelho depois da sua ciência; e o prazo recomeça depois de uma recusa e não corre durante licença longa." },
       { modulo: "Meu perfil", texto: "Ponto: os avisos do ponto pelo Telegram não trazem mais o texto da justificativa nem da observação — o detalhe fica no Meu perfil." },
+      { modulo: "Pessoal", texto: "Ponto → Relatório: o banco de cada mês já sai zerado pelo acerto do mês (bate com o banco no fim do período); a hora extra em grupos ganha a conciliação com as horas gravadas; e o alto avisa se alguma remessa sem mês de referência ou registro sem funcionário ficou de fora." },
+      { modulo: "Pessoal", texto: "Ponto: as planilhas não deixam o Excel executar texto como fórmula; o histórico das horas passa a mostrar o registro criado à mão, a transferência entre remessas e o acerto que refez o saldo; e o AFD avisa antes de enviar se passar de 3,5 MB." },
+      { modulo: "Pessoal", texto: "Ponto → Resenha da IA: os nomes vão à IA trocados por códigos e voltam trocados na resenha; a contagem de atestados de cada pessoa não vai mais." },
     ],
   },
   {
