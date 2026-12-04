@@ -6,6 +6,7 @@ import { extractText, getDocumentProxy } from "unpdf"
 import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { gerarJsonIADePdf, type EsquemaJsonIA } from "@/lib/ia"
 import { mesclarLeitura, mesmoDia, type AjusteMarcacao, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
+import { atualizarMarcacoes } from "@/lib/db/ponto-marcacoes-gravar"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { alertasDeUsoNasMarcacoes, type AlertaUso } from "@/lib/db/uso-fora-expediente"
 import { ALERTA_USO_SEM_MARCACAO } from "@/lib/uso-fora-expediente"
@@ -126,10 +127,14 @@ export async function lerEspelhoDoRegistro(registroId: string): Promise<{ erro?:
     await gravar({ marcacoes_erro: erro ?? "A IA não devolveu as marcações.", marcacoes_lidas_em: new Date().toISOString() })
     return { erro: erro ?? "A IA não devolveu as marcações." }
   }
-  // Os dias ajustados à mão continuam valendo sobre a nova leitura.
-  const lidas = mesclarLeitura(normalizar(dados as unknown as MarcacoesEspelho), (reg.marcacoes ?? null) as MarcacoesEspelho | null)
-  await gravar({ marcacoes: lidas, marcacoes_erro: null, marcacoes_lidas_em: new Date().toISOString() })
-  return {}
+  // Os dias ajustados à mão continuam valendo sobre a nova leitura — inclusive os
+  // ajustados enquanto a IA lia (trava otimista, 04/12/2026: a leitura leva um minuto).
+  const leitura = normalizar(dados as unknown as MarcacoesEspelho)
+  const g = await atualizarMarcacoes(registroId, (atual) => mesclarLeitura(leitura, atual), {
+    marcacoes_erro: null,
+    marcacoes_lidas_em: new Date().toISOString(),
+  })
+  return g.erro ? { erro: g.erro } : {}
 }
 
 function normalizar(m: MarcacoesEspelho): MarcacoesEspelho {

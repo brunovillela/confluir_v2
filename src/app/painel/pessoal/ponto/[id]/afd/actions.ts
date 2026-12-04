@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
-import { aplicarAfdNaRemessa, criarEspelhoSemBatidas, importarAfd, ligarIdentificador } from "@/lib/db/ponto-afd"
+import { aplicarAfdNaRemessa, criarEspelhoSemBatidas, excluirArquivoAfd, importarAfd, ligarIdentificador } from "@/lib/db/ponto-afd"
 
 /** AFD do relógio de ponto (onda do AFD — 29/11/2026): só a gestão do Pessoal. */
 const exigir = () => requirePermissao("pessoal_gestao")
@@ -50,11 +50,21 @@ export async function criarEspelhoSemBatidasAction(_p: EstadoForm, f: FormData):
 }
 
 export async function aplicarAfdAction(_p: EstadoForm, f: FormData): Promise<EstadoForm> {
-  await exigir()
+  const sessao = await exigir()
   const remessaId = t(f, "remessa_id")
-  const r = await aplicarAfdNaRemessa(remessaId, f.get("recalcular") === "on")
+  const r = await aplicarAfdNaRemessa(remessaId, f.get("recalcular") === "on", String(sessao.usuario.id))
   if (r.erro) return { erro: r.erro }
   revalidar(remessaId)
   revalidatePath("/painel/pessoal/ponto", "layout")
   return { ok: `${r.ok}${r.avisos?.length ? ` Atenção: ${r.avisos.join(" · ")}` : ""}` }
+}
+
+/** Exclui o arquivo AFD ainda não aplicado (04/12/2026). */
+export async function excluirArquivoAfdAction(_p: EstadoForm, f: FormData): Promise<EstadoForm> {
+  await exigir()
+  const remessaId = t(f, "remessa_id")
+  const r = await excluirArquivoAfd(remessaId, t(f, "arquivo_id"))
+  if (r.erro) return { erro: r.erro }
+  revalidar(remessaId)
+  return { ok: r.ok }
 }

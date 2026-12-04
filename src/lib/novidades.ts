@@ -78,6 +78,9 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Pessoal", texto: "Ponto → Acertos do banco: ao lançar o acerto, escolha se as horas negativas zeradas são descontadas em folha ou perdoadas (perdoadas não vão à folha)." },
       { modulo: "Pessoal", texto: "Ponto: o registro criado pelo AFD do relógio já começa com o saldo do banco do mês anterior; e, se não der para ler as ausências ou as regras, o recálculo para e avisa em vez de gravar atestado e férias como falta." },
       { modulo: "Pessoal", texto: "Ponto → Relatório: o PDF Consolidado faz a conta com o relatório completo quando há meses negativos (positivas − devidas = líquidas)." },
+      { modulo: "Pessoal", texto: "Ponto → AFD e Importar relatório: Desfazer a última aplicação volta os registros ao que eram (marcações, horas e saldos) e refaz o saldo dos meses seguintes; o AFD ainda não aplicado pode ser excluído, e o mesmo PDF reabre a importação que já existe." },
+      { modulo: "Pessoal", texto: "Ponto → AFD: o arquivo dos relógios novos (layout 671) passa a ter o período; quem está isento no mês não entra; e uma saída esquecida não vira mais horas a mais puxando a entrada do dia seguinte." },
+      { modulo: "Pessoal", texto: "Ponto: um ajuste nas marcações feito enquanto o AFD é aplicado (ou a IA lê o espelho) não se perde, e o ajuste à mão passa a pedir o motivo." },
     ],
   },
   {

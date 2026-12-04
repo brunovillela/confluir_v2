@@ -6,6 +6,7 @@ import { requirePermissao } from "@/lib/auth"
 import type { EstadoForm } from "@/lib/contas"
 import { apurarRegistroPelasMarcacoes, recalcularRegistroPelasMarcacoes, type PreviaRecalculo } from "@/lib/db/ponto-recalculo-registro"
 import { avisar, depoisDaResposta } from "@/lib/db/avisos"
+import { atualizarMarcacoes } from "@/lib/db/ponto-marcacoes-gravar"
 import { aplicarAjuste, conferirDia, conferirUsoSemDia, desfazerAjustes, lerBatidas, mesmoDia, type MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -99,6 +100,8 @@ export async function salvarDiaMarcacaoAction(_prev: EstadoForm, formData: FormD
   const retirar = texto(formData, "retirar") === "1"
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { erro: "Informe o dia." }
   if (texto(formData, "conferir") === "1") return conferir(registroId, data, sessao, texto(formData, "motivo"))
+  // 04/12/2026: o ajuste vai ao funcionário e à fiscalização: precisa dizer por quê.
+  if (!texto(formData, "motivo")) return { erro: retirar ? "Diga por que o dia sai das marcações." : "Diga o motivo do ajuste (ex.: conferido no espelho, esqueceu de bater)." }
   if (competencia && !data.startsWith(competencia)) return { erro: "O dia precisa ser do mês do registro." }
   const lidas = retirar ? { batidas: [] } : lerBatidas(texto(formData, "batidas"))
   if ("erro" in lidas) return { erro: lidas.erro }
@@ -111,21 +114,18 @@ export async function salvarDiaMarcacaoAction(_prev: EstadoForm, formData: FormD
   if (!achado) return { erro: "Registro não encontrado." }
   const travaS = bloqueio(achado, String(sessao.usuario.id))
   if (travaS) return { erro: travaS }
-  const { admin, reg } = achado
+  const { reg } = achado
   const atual = (reg.marcacoes ?? null) as MarcacoesEspelho | null
   if (retirar && !atual?.dias.some((d) => d.data === data)) return { erro: "Esse dia não está nas marcações." }
-  const novo = aplicarAjuste(
-    atual,
-    { data, marcacoes: lidas.batidas, ocorrencia, retirar },
-    {
-      id: String(sessao.usuario.id),
-      nome: String(sessao.usuario.nome_completo ?? sessao.usuario.nome_guerra ?? "") || null,
-      motivo: texto(formData, "motivo").slice(0, 300) || null,
-      em: new Date().toISOString(),
-    }
-  )
-  const { error } = await admin.from("pessoal_registro_ponto").update({ marcacoes: novo }).eq("id", registroId)
-  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
+  const quem = {
+    id: String(sessao.usuario.id),
+    nome: String(sessao.usuario.nome_completo ?? sessao.usuario.nome_guerra ?? "") || null,
+    motivo: texto(formData, "motivo").slice(0, 300) || null,
+    em: new Date().toISOString(),
+  }
+  // Trava otimista (04/12/2026): o ajuste vale sobre o que estiver gravado agora.
+  const g = await atualizarMarcacoes(registroId, (m) => aplicarAjuste(m, { data, marcacoes: lidas.batidas, ocorrencia, retirar }, quem))
+  if (g.erro) return { erro: `Não foi possível salvar: ${g.erro}` }
   revalidar(String(reg.funcionario_id), registroId, String(reg.remessa_id))
   avisarFuncionario(reg)
   const dia = data.split("-").reverse().slice(0, 2).join("/")
@@ -141,19 +141,18 @@ export async function desfazerAjusteDiaAction(_prev: EstadoForm, formData: FormD
   if (!achado) return { erro: "Registro não encontrado." }
   const travaD = bloqueio(achado, String(sessao.usuario.id))
   if (travaD) return { erro: travaD }
-  const { admin, reg } = achado
-  const atual = (reg.marcacoes ?? null) as MarcacoesEspelho | null
-  if (!atual) return { erro: "Sem marcações." }
-  const novo = desfazerAjustes(atual, data, {
+  const { reg } = achado
+  if (!reg.marcacoes) return { erro: "Sem marcações." }
+  const quem = {
     id: String(sessao.usuario.id),
     nome: String(sessao.usuario.nome_completo ?? sessao.usuario.nome_guerra ?? "") || null,
     em: new Date().toISOString(),
-  })
-  if (novo === atual) return { erro: "Esse dia não foi ajustado." }
-  const { error } = await admin.from("pessoal_registro_ponto").update({ marcacoes: novo }).eq("id", registroId)
-  if (error) return { erro: `Não foi possível desfazer: ${mensagemErro(error)}` }
+  }
+  const g = await atualizarMarcacoes(registroId, (m) => (m ? desfazerAjustes(m, data, quem) : m))
+  if (g.erro) return { erro: `Não foi possível desfazer: ${g.erro}` }
+  if (g.semMudanca || !g.novo) return { erro: "Esse dia não foi ajustado." }
   revalidar(String(reg.funcionario_id), registroId, String(reg.remessa_id))
-  const ultimo = novo.ajustes?.at(-1)
+  const ultimo = g.novo.ajustes?.at(-1)
   if (ultimo && !mesmoDia(ultimo.antes, ultimo.depois)) avisarFuncionario(reg)
   return { ok: "O dia voltou ao que o espelho trazia." }
 }
@@ -170,16 +169,17 @@ async function conferir(registroId: string, data: string, sessao: Sessao, motivo
   if (!achado) return { erro: "Registro não encontrado." }
   const travaC = bloqueio(achado, String(sessao.usuario.id))
   if (travaC) return { erro: travaC }
-  const { admin, reg } = achado
+  const { reg } = achado
   const atual = (reg.marcacoes ?? null) as MarcacoesEspelho | null
   if (!atual) return { erro: "Esse registro não tem marcações." }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { erro: "Dia inválido." }
+  const quem = { ...quemE(sessao), motivo: motivo.slice(0, 300) || null, em: new Date().toISOString() }
   // Dia fora do espelho (entrou na fila pelo uso do sistema): fica marcado como visto.
-  const semDia = !atual.dias.some((d) => d.data === data)
-  if (semDia && !/^\d{4}-\d{2}-\d{2}$/.test(data)) return { erro: "Dia inválido." }
-  const novo = semDia ? conferirUsoSemDia(atual, data) : conferirDia(atual, data, { ...quemE(sessao), motivo: motivo.slice(0, 300) || null, em: new Date().toISOString() })
-  if (novo === atual) return { ok: "Esse dia já estava conferido." }
-  const { error } = await admin.from("pessoal_registro_ponto").update({ marcacoes: novo }).eq("id", registroId)
-  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
+  const g = await atualizarMarcacoes(registroId, (m) =>
+    !m ? m : m.dias.some((d) => d.data === data) ? conferirDia(m, data, quem) : conferirUsoSemDia(m, data)
+  )
+  if (g.erro) return { erro: `Não foi possível salvar: ${g.erro}` }
+  if (g.semMudanca) return { ok: "Esse dia já estava conferido." }
   revalidar(String(reg.funcionario_id), registroId, String(reg.remessa_id))
   return { ok: `${data.split("-").reverse().slice(0, 2).join("/")} conferido como está.` }
 }

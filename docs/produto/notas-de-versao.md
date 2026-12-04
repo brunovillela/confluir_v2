@@ -16,6 +16,15 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Congressos → Logística e custos: orçamento por categoria comparado ao que já custou (passagens e hospedagens das viagens do congresso e o resto do gasto do projeto). Quando as entidades dividem as despesas, o rateio é fechado por delegados, credenciados ou partes iguais — em centavos, com a soma igual ao total —, sai em PDF, cada entidade vê a sua parte no link dela e o pagamento é registrado por entidade. Reabrir exige o motivo.
 - Congressos → Ensaio geral (novo): na Preparação, a comissão cria um ensaio do congresso — uma cópia de treino com o programa, o regimento e participantes fictícios (de 6 a 300), num dia escolhido. A mesa, a porta, a relatoria e a coordenação treinam de verdade (credenciar, presença, lista em papel, propostas, moções, fila de fala, votação, resolução) seguindo um roteiro que marca o que já foi feito, com fichas em PDF que trazem o QR do link pessoal de cada participante fictício. Nada sai do módulo (sem e-mail, ofício, Viagens ou certificado válido) e nada entra nos indicadores nem na memória das edições. Ao fim, recomeça do zero ou apaga com um clique.
 
+### Pessoal
+
+- Ponto → Acertos do banco: ao lançar o acerto, escolha se as horas negativas zeradas são descontadas em folha ou perdoadas (perdoadas não vão à folha).
+- Ponto: o registro criado pelo AFD do relógio já começa com o saldo do banco do mês anterior; e, se não der para ler as ausências ou as regras, o recálculo para e avisa em vez de gravar atestado e férias como falta.
+- Ponto → Relatório: o PDF Consolidado faz a conta com o relatório completo quando há meses negativos (positivas − devidas = líquidas).
+- Ponto → AFD e Importar relatório: Desfazer a última aplicação volta os registros ao que eram (marcações, horas e saldos) e refaz o saldo dos meses seguintes; o AFD ainda não aplicado pode ser excluído, e o mesmo PDF reabre a importação que já existe.
+- Ponto → AFD: o arquivo dos relógios novos (layout 671) passa a ter o período; quem está isento no mês não entra; e uma saída esquecida não vira mais horas a mais puxando a entrada do dia seguinte.
+- Ponto: um ajuste nas marcações feito enquanto o AFD é aplicado (ou a IA lê o espelho) não se perde, e o ajuste à mão passa a pedir o motivo.
+
 ### Viagens
 
 - Pedidos que vêm dos congressos: a comissão encaminha as necessidades da delegação em lote e a equipe recebe um só aviso para o lote, com os pedidos já ligados ao evento e ao projeto.

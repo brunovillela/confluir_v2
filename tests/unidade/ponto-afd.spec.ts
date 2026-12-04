@@ -95,3 +95,56 @@ test.describe("turno que vira o dia (30/11/2026)", () => {
     expect(longe.get("2026-11-10")).toEqual(["08:00"])
   })
 })
+
+test.describe("período do AFD (04/12/2026)", () => {
+  const cab671 =
+    `000000000` + `1` + `1` + `12345678000190` + `0`.repeat(14) + razao + `00014003750111111` +
+    `2026-12-01` + `2026-12-31` + `2027-01-02T09:15:00-0300` + `003` + `1` + `0`.repeat(14) + `Modelo X`.padEnd(30, " ") + `ABCD`
+  const l671 = (nsr: number, iso: string) => `${String(nsr).padStart(9, "0")}3${iso}098765432100ABCD`
+
+  test("layout 671: lê o período e a geração do cabeçalho", () => {
+    const r = lerAfd([cab671, l671(1, "2026-12-02T08:00:00-0300")].join("\n"))
+    expect(r).toMatchObject({ layout: "671", rep: "14003750111111", periodoInicio: "2026-12-01", periodoFim: "2026-12-31", geradoEm: "2027-01-02T09:15" })
+  })
+
+  test("layout 671 com os campos deslocados: o REP e as datas saem pelo padrão", () => {
+    const secullum =
+      `000000000` + `1` + `1` + `12345678000190` + `0`.repeat(14) + razao.slice(0, 149) + `00005120260067260` +
+      `2026-11-01` + `2026-11-30` + `2026-12-01T16:11:00-0300` + `003` + `1` + `0`.repeat(14) + `Modelo X`.padEnd(30, " ") + `ABCD`
+    const r = lerAfd([secullum, l671(1, "2026-11-03T08:00:00-0300")].join("\n"))
+    expect(r).toMatchObject({ rep: "5120260067260", periodoInicio: "2026-11-01", periodoFim: "2026-11-30", geradoEm: "2026-12-01T16:11", razaoSocial: "Entidade Teste" })
+  })
+
+  test("cabeçalho sem as datas: o período vem da primeira e da última batida", () => {
+    const r = lerAfd([l671(1, "2026-12-03T08:00:00-0300"), l671(2, "2026-12-01T08:00:00-0300"), l671(3, "2026-12-20T17:00:00-0300")].join("\n"))
+    expect(r.periodoInicio).toBe("2026-12-01")
+    expect(r.periodoFim).toBe("2026-12-20")
+  })
+})
+
+test.describe("hora fantasma na virada (04/12/2026)", () => {
+  test("batida esquecida no fim do dia não puxa a entrada do dia seguinte", () => {
+    const m = juntarViradas(
+      new Map([
+        ["2026-11-10", ["08:00", "12:00", "19:30"]],
+        ["2026-11-11", ["07:00", "12:00", "13:00", "17:00"]],
+        ["2026-11-12", ["08:00", "12:00", "13:00", "17:00"]],
+      ])
+    )
+    expect(m.get("2026-11-10")).toEqual(["08:00", "12:00", "19:30"])
+    expect(m.get("2026-11-11")).toEqual(["07:00", "12:00", "13:00", "17:00"])
+  })
+
+  test("turno da noite com intervalo depois da meia-noite continua juntando", () => {
+    const m = juntarViradas(
+      new Map([
+        ["2026-11-10", ["22:00"]],
+        ["2026-11-11", ["02:00", "03:00", "06:00", "22:00"]],
+        ["2026-11-12", ["02:00", "03:00", "06:00"]],
+      ])
+    )
+    expect(m.get("2026-11-10")).toEqual(["22:00", "02:00"])
+    expect(m.get("2026-11-11")).toEqual(["03:00", "06:00", "22:00", "02:00"])
+    expect(m.get("2026-11-12")).toEqual(["03:00", "06:00"])
+  })
+})

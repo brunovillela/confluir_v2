@@ -286,7 +286,7 @@ function FormDia({
         </div>
       </div>
       <div className="grid gap-1">
-        <Label htmlFor={`m-motivo-${id}`}>Motivo (opcional)</Label>
+        <Label htmlFor={`m-motivo-${id}`}>Motivo (obrigatório para salvar ou retirar)</Label>
         <Input
           id={`m-motivo-${id}`}
           name="motivo"

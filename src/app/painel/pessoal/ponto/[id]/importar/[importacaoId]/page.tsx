@@ -13,8 +13,10 @@ import { buscarRemessaPonto, funcionariosParaSelecao, urlArquivoPessoal } from "
 import { competenciaDaRemessa, rotuloCompetenciaPonto } from "@/lib/db/ponto-analise"
 import { faixasHoraExtra, regrasApuracaoPonto } from "@/lib/db/ponto-config"
 import { bloqueioDoItem, isentosDaRemessa, obterImportacao } from "@/lib/db/ponto-importacao"
+import { rotuloAplicacao, ultimaAplicacao } from "@/lib/db/ponto-desfazer"
 import { formatarData } from "@/lib/formato"
 
+import { DesfazerAplicacao } from "../../desfazer-aplicacao"
 import { ResumoRegras } from "../resumo-regras"
 import { ProvedorLeitura } from "../trabalhando"
 import { ItensImportacao, LeitorImportacao, type ItemTela } from "./itens"
@@ -23,16 +25,24 @@ export const metadata: Metadata = { title: "Importação do relatório de ponto 
 // A leitura pela IA roda em lotes chamados desta página.
 export const maxDuration = 300
 
-export default async function ImportacaoPage({ params }: { params: Promise<{ id: string; importacaoId: string }> }) {
+export default async function ImportacaoPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string; importacaoId: string }>
+  searchParams: Promise<{ ja?: string }>
+}) {
   await requirePermissao("pessoal_gestao")
   const { id, importacaoId } = await params
-  const [remessa, imp, regras, faixas, isentos, funcionarios] = await Promise.all([
+  const { ja } = await searchParams
+  const [remessa, imp, regras, faixas, isentos, funcionarios, aplicacao] = await Promise.all([
     buscarRemessaPonto(id),
     obterImportacao(importacaoId),
     regrasApuracaoPonto(),
     faixasHoraExtra(),
     isentosDaRemessa(id),
     funcionariosParaSelecao(),
+    ultimaAplicacao(id, "relatorio", importacaoId),
   ])
   if (!remessa || !imp || imp.remessaId !== id) notFound()
 
@@ -106,6 +116,18 @@ export default async function ImportacaoPage({ params }: { params: Promise<{ id:
             </Button>
           </div>
         </div>
+        {aplicacao && !remessa.finalizada && (
+          <div className="mt-4">
+            <DesfazerAplicacao remessaId={id} lote={aplicacao.lote} rotulo={rotuloAplicacao(aplicacao)} oque="deste relatório" />
+          </div>
+        )}
+        {ja === "1" && (
+          <Alert className="mt-4">
+            <AlertDescription>
+              Este PDF já tinha sido importado nesta remessa: abrimos a importação que já existe, sem ler tudo de novo. Para ler de novo uma página com erro, descarte-a e restaure-a (a lixeira e a seta na linha).
+            </AlertDescription>
+          </Alert>
+        )}
       </div>
 
       {outraCompetencia && (

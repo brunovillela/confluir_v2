@@ -89,8 +89,13 @@ export function lerAfd(texto: string): LeituraAfd {
       r.cnpj = l.slice(11, 25).replace(/\D/g, "") || null
       // 1510: CEI (12) e razão (150); 671: CNO/CAEPF (14) e razão (150) — o REP vem logo depois.
       const rep1510 = l.slice(187, 204)
-      const rep671 = l.slice(189, 206)
       const datas1510 = l.slice(204, 228)
+      // 671 (04/12/2026): REP (17) · data inicial · data final (AAAA-MM-DD) · geração
+      // AAAA-MM-DDThh:mm. As datas não eram lidas: o arquivo ficava sem período e só
+      // servia à remessa em que entrou. Achado pelo padrão, não pela posição, para
+      // tolerar exportador que desloque os campos.
+      const cab671 = /(\d{17})(\d{4}-\d{2}-\d{2})(\d{4}-\d{2}-\d{2})(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(l.slice(150))
+      const rep671 = cab671?.[1] ?? l.slice(189, 206)
       if (/^\d{17}$/.test(rep1510) && /^\d{24}$/.test(datas1510)) {
         r.razaoSocial = l.slice(37, 187).trim() || null
         r.rep = rep1510.replace(/^0+(?=\d)/, "")
@@ -99,8 +104,14 @@ export function lerAfd(texto: string): LeituraAfd {
         const g = dmaParaIso(l.slice(220, 228))
         r.geradoEm = g ? `${g}T${l.slice(228, 230)}:${l.slice(230, 232)}` : null
       } else if (/^\d{17}$/.test(rep671)) {
-        r.razaoSocial = l.slice(39, 189).trim() || null
+        r.razaoSocial = l.slice(39, cab671 ? 150 + cab671.index : 189).trim() || null
         r.rep = rep671.replace(/^0+(?=\d)/, "")
+        if (cab671) {
+          const iso = (s: string) => (dataValida(s) ? s : null)
+          r.periodoInicio = iso(cab671[2])
+          r.periodoFim = iso(cab671[3])
+          r.geradoEm = dataValida(cab671[4]) ? `${cab671[4]}T${cab671[5]}` : null
+        }
       } else {
         r.razaoSocial = l.slice(37, 187).trim() || null
       }
@@ -142,6 +153,13 @@ export function lerAfd(texto: string): LeituraAfd {
     r.ignoradas++
   }
   if (!r.layout && !r.batidas.length) r.erros.push("Nenhuma batida encontrada: confira se é o AFD do relógio (arquivo .txt).")
+  // Cabeçalho sem as datas (04/12/2026): o período vem da primeira e da última
+  // batida. Sem período o arquivo não servia a nenhuma outra remessa.
+  const datas = [...r.batidas, ...r.semIdentificador].map((b) => b.data).sort()
+  if (datas.length && (!r.periodoInicio || !r.periodoFim)) {
+    r.periodoInicio ??= datas[0]
+    r.periodoFim ??= datas[datas.length - 1]
+  }
   const total = r.batidas.length + r.semIdentificador.length
   if (r.totalDeclarado !== null && r.totalDeclarado !== total) {
     r.erros.push(`O arquivo declara ${r.totalDeclarado} batidas e traz ${total}: pode estar incompleto.`)
@@ -219,14 +237,23 @@ const diaSeguinte = (iso: string) => new Date(Date.parse(`${iso}T12:00:00Z`) + 8
 export function juntarViradas(horasPorDia: Map<string, string[]>): Map<string, string[]> {
   const out = new Map<string, string[]>()
   for (const [d, hs] of horasPorDia) out.set(d, [...new Set(hs)].sort())
+  /** A última batida de `ultima` e a primeira de `primeira` formam um turno que vira o dia? */
+  const vira = (ultima: string | undefined, primeira: string | undefined) =>
+    Boolean(ultima && primeira) &&
+    minutos(primeira!) < minutos(ultima!) &&
+    24 * 60 - minutos(ultima!) + minutos(primeira!) <= 12 * 60
   for (const d of [...out.keys()].sort()) {
     const hoje = out.get(d)!
     const amanha = out.get(diaSeguinte(d))
     if (!amanha?.length || hoje.length % 2 === 0) continue
-    const ultima = hoje[hoje.length - 1]
-    const primeira = amanha[0]
-    if (minutos(primeira) >= minutos(ultima)) continue
-    if (24 * 60 - minutos(ultima) + minutos(primeira) > 12 * 60) continue
+    if (!vira(hoje[hoje.length - 1], amanha[0])) continue
+    // Hora fantasma (04/12/2026): 08:00 12:00 19:30 (faltou uma) e 07:00 12:00
+    // 13:00 17:00 no dia seguinte juntavam 19:30 → 07:00 (11,5 h inventadas) e
+    // deixavam o dia seguinte ímpar. Só puxa se o dia seguinte fica fechado
+    // (vazio ou par) ou ele mesmo continua a virada para o outro dia.
+    const resto = amanha.slice(1)
+    const depois = out.get(diaSeguinte(diaSeguinte(d)))
+    if (resto.length % 2 === 1 && !vira(resto[resto.length - 1], depois?.[0])) continue
     hoje.push(amanha.shift()!)
   }
   return out

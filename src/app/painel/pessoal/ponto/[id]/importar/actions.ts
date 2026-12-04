@@ -28,7 +28,7 @@ export async function importarRelatorioAction(_prev: EstadoForm, formData: FormD
   if (arquivo.size > 4 * 1024 * 1024) return { erro: "O PDF deve ter no máximo 4 MB.", campo: "arquivo" }
   const r = await criarImportacao({ remessaId, arquivo, usuarioId: sessao.usuario.id })
   if (r.erro || !r.id) return { erro: r.erro ?? "Não foi possível importar." }
-  redirect(caminho(remessaId, r.id))
+  redirect(`${caminho(remessaId, r.id)}${r.jaImportado ? "?ja=1" : ""}`)
 }
 
 /** Lê um lote de funcionários com a IA; a tela chama de novo enquanto faltar. */

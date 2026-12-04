@@ -370,6 +370,8 @@ export async function criarRegistroPonto(
     .select("id")
     .single()
   if (error || !criado) {
+    // Dois cliques ou duas abas (04/12/2026): o índice único barra o segundo.
+    if (error?.code === "23505") return { erro: "Este funcionário já tem registro de ponto nesta remessa." }
     return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
   }
 

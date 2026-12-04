@@ -1,7 +1,8 @@
 "use client"
 
 import { useActionState } from "react"
-import { FilePlus2, Link2, Loader2, Upload, Wand2 } from "lucide-react"
+import { FilePlus2, Link2, Loader2, Trash2, Upload, Wand2 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -10,7 +11,7 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { type EstadoForm } from "@/lib/contas"
 
-import { aplicarAfdAction, criarEspelhoSemBatidasAction, importarAfdAction, ligarIdentificadorAction } from "./actions"
+import { aplicarAfdAction, criarEspelhoSemBatidasAction, excluirArquivoAfdAction, importarAfdAction, ligarIdentificadorAction } from "./actions"
 
 function Retorno({ estado }: { estado: EstadoForm }) {
   if (estado.erro)
@@ -128,6 +129,30 @@ export function AplicarAfdForm({ remessaId, pessoas, novos }: { remessaId: strin
           Aplicar nas marcações ({pessoas})
         </Button>
       </div>
+    </form>
+  )
+}
+
+/** Exclui o arquivo ainda não aplicado (04/12/2026): libera o mesmo arquivo para entrar de novo. */
+export function ExcluirArquivoAfdForm({ remessaId, arquivoId, nome }: { remessaId: string; arquivoId: string; nome: string }) {
+  // Excluído, a linha some da lista: o sucesso vai num aviso solto.
+  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(async (anterior, dados) => {
+    const r = await excluirArquivoAfdAction(anterior, dados)
+    if (r.ok) toast.success(r.ok)
+    return r
+  }, {})
+  const envio = useEnvioFormulario(formAction, estado, {
+    antes: (e) => confirmarEnvio(e, `Excluir o arquivo ${nome} e as batidas dele? Ele ainda não foi aplicado: nenhuma marcação muda.`),
+  })
+  return (
+    <form action={formAction} {...envio} className="inline-flex flex-col items-start gap-1">
+      <input type="hidden" name="remessa_id" value={remessaId} />
+      <input type="hidden" name="arquivo_id" value={arquivoId} />
+      <Button type="submit" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={pendente}>
+        {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
+        Excluir
+      </Button>
+      {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
     </form>
   )
 }

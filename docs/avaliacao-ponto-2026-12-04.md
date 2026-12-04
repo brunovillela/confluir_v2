@@ -177,5 +177,15 @@ Ponto positivo: acesso cruzado entre funcionários (trocar id) está bloqueado n
   - O recálculo só oferece Aplicar quando as horas mudam. Um registro antigo sem anterior e com as horas certas não é completado por ali. Em produção, nenhum registro de 2026 está assim; os casos (1 a 24 por mês) são de set/2023 a jul/2025, do histórico migrado do Bubble, com o remanescente já gravado; só mudariam se alguém recalculasse aqueles meses.
 
 **Onda 2 — antes do AFD de janeiro:** 5, 6, 14, 15, 16, 17, 13 (trava otimista), 21.
+
+**Situação da Onda 2 (04/12):** feita; migração 20261204124104 aplicada. Conferida no demo, salvo onde dito.
+- **5** — o 671 lê o período e a geração do cabeçalho pelo padrão; sem eles, vale da primeira à última batida. Conferido com o cabeçalho do arquivo real de novembro. A migração deu o período 01/11–30/11 ao arquivo 671 já importado.
+- **6** — a batida do dia seguinte só é puxada se o dia seguinte fica fechado ou continua a virada. Não conserta o que já foi aplicado: o par fantasma de 26–27/11 sai ao reaplicar o AFD de novembro (entra no "refazer novembro"). Rodadas a regra velha e a nova sobre as batidas reais: só mudou o caso conhecido (26–27/11).
+- **13** — `marcacoes_versao` (gatilho) e `atualizarMarcacoes`: ajuste do gestor, aprovação de justificativa, AFD, importação do PDF e leitura da IA gravam sobre a versão lida e, se outro gravou no meio, relêem e aplicam de novo. No demo: ajuste do gestor, "Está certo como está", desfazer ajuste, AFD e aplicação do PDF. A aprovação de justificativa e a leitura da IA, só pelo código.
+- **14** — índice único (remessa, funcionário) para o que o sistema cria. Os 15 repetidos de 2023–2025 vieram do Bubble e ficam fora. A unificação de cadastros já trata a violação como pendência.
+- **15** — `hash` na importação: o mesmo PDF na mesma remessa reabre a que existe. `lendo_desde` reserva o item em leitura, com validade de 10 min. No demo, com item semeado sem a IA: a reserva, o erro e a liberação da reserva. O hash, só pelo código. Página com erro se lê de novo descartando e restaurando.
+- **16** — `desfazer` no registro: "Desfazer a última aplicação" no AFD e na importação do PDF volta marcações, horas e saldos, apaga o registro criado pela aplicação e refaz a cadeia. Recusa quem foi mexido depois ou já liberado. Ao desfazer o AFD, só os arquivos que essa aplicação marcou pela primeira vez voltam a "não aplicado". O AFD não aplicado que cobre só o mês da remessa pode ser excluído. No demo: AFD aplicado duas vezes e desfeito; PDF com um registro atualizado e um criado, desfeito.
+- **17** — isento no mês inteiro aparece como "isento" e não entra ao aplicar o AFD.
+- **21** — o motivo é obrigatório para salvar ou retirar um dia ("Está certo como está" continua sem).
 **Onda 3 — quando liberar Jul–Nov (fluxo do funcionário):** 25–31, 33 (lembrete por e-mail + aviso ao coordenador), 32.
 **Onda 4 — relatórios e acabamento:** 35, 37, 38, 40–42, 11, 18–20, 22, 23, 7, manual e testes da cascata.

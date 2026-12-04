@@ -1,9 +1,13 @@
 import "server-only"
 
+import { createHash } from "node:crypto"
+
 import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { competenciaDaRemessa, saldosAnterioresPonto } from "@/lib/db/ponto-analise"
 import { regrasApuracaoPonto } from "@/lib/db/ponto-config"
 import { horasDaLinha, registrarMudancaHoras } from "@/lib/db/ponto-horas-historico"
+import { atualizarMarcacoes } from "@/lib/db/ponto-marcacoes-gravar"
+import { COLUNAS_DESFAZER, estadoParaDesfazer, guardarDesfazer } from "@/lib/db/ponto-desfazer"
 import { isentosNaCompetencia } from "@/lib/db/ponto-isencoes"
 import { duasCasas } from "@/lib/horas"
 import { lerCartaoPdf } from "@/lib/db/ponto-cartao-ia"
@@ -69,9 +73,25 @@ export async function criarImportacao({
   remessaId: string
   arquivo: File
   usuarioId: string
-}): Promise<{ id?: string; erro?: string }> {
+}): Promise<{ id?: string; erro?: string; jaImportado?: boolean }> {
   if (arquivo.type !== "application/pdf" && !/\.pdf$/i.test(arquivo.name)) return { erro: "Envie o relatório em PDF." }
   const bytes = new Uint8Array(await arquivo.arrayBuffer())
+  // O mesmo PDF na mesma remessa (04/12/2026): reabre a importação que já existe,
+  // em vez de a IA ler tudo de novo. O hash vem antes: o pdf.js esvazia o buffer.
+  const hash = createHash("sha256").update(bytes).digest("hex")
+  {
+    const admin = await createAdminClient()
+    const { data: ja } = await admin
+      .from("pessoal_ponto_importacoes")
+      .select("id")
+      .eq("emp_proprietaria_id", await tenantAtual())
+      .eq("remessa_id", remessaId)
+      .eq("hash", hash)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    if (ja) return { id: String(ja.id), jaImportado: true }
+  }
   const lidas = await textoDasPaginas(bytes)
   if ("erro" in lidas) return lidas
   const paginasTexto = lidas.paginas
@@ -110,6 +130,7 @@ export async function criarImportacao({
     remessa_id: remessaId,
     arquivo: guardado.original,
     nome_arquivo: arquivo.name,
+    hash,
     paginas: paginasTexto.length,
     periodo_inicio: periodo ? iso(periodo[1], periodo[2], periodo[3]) : null,
     periodo_fim: periodo ? iso(periodo[4], periodo[5], periodo[6]) : null,
@@ -132,7 +153,7 @@ export async function criarImportacao({
 async function lerItem(item: { id: string; arquivo: string }, regras: RegrasApuracao): Promise<"lido" | "erro"> {
   const admin = await createAdminClient()
   const gravar = (campos: Record<string, unknown>) =>
-    admin.from("pessoal_ponto_importacao_itens").update({ ...campos, lido_em: new Date().toISOString() }).eq("id", item.id)
+    admin.from("pessoal_ponto_importacao_itens").update({ ...campos, lido_em: new Date().toISOString(), lendo_desde: null }).eq("id", item.id)
   const { data: blob } = await admin.storage.from("pessoal").download(item.arquivo)
   if (!blob) {
     await gravar({ situacao: "erro", erro: "Páginas não encontradas no armazenamento." })
@@ -160,15 +181,42 @@ export async function lerItensPendentes(
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const regras = await regrasApuracaoPonto({ estrito: true })
+  // Reserva (04/12/2026): o item em leitura fica marcado e outra aba não o lê de
+  // novo. Se a leitura cair no meio, a reserva vence em 10 minutos (cada leitura
+  // leva até uns 2; a função, no máximo 5).
+  const vencida = new Date(Date.now() - 10 * 60_000).toISOString()
+  const livre = `lendo_desde.is.null,lendo_desde.lt.${vencida}`
   const { data } = await admin
     .from("pessoal_ponto_importacao_itens")
     .select("id, arquivo")
     .eq("importacao_id", importacaoId)
     .eq("emp_proprietaria_id", emp)
     .eq("situacao", "pendente")
+    .or(livre)
     .order("created_at")
     .limit(paralelos)
-  const r = await Promise.all((data ?? []).map((i) => lerItem(i, regras)))
+  const reservados: { id: string; arquivo: string }[] = []
+  for (const i of data ?? []) {
+    const { data: ok } = await admin
+      .from("pessoal_ponto_importacao_itens")
+      .update({ lendo_desde: new Date().toISOString() })
+      .eq("id", i.id)
+      .eq("situacao", "pendente")
+      .or(livre)
+      .select("id")
+    if (ok?.length) reservados.push({ id: String(i.id), arquivo: String(i.arquivo) })
+  }
+  const r = await Promise.all(
+    reservados.map(async (i) => {
+      try {
+        return await lerItem(i, regras)
+      } catch (e) {
+        console.error("[ponto] leitura do item", e)
+        await admin.from("pessoal_ponto_importacao_itens").update({ lendo_desde: null }).eq("id", i.id)
+        return "erro" as const
+      }
+    })
+  )
   const { count } = await admin
     .from("pessoal_ponto_importacao_itens")
     .select("id", { count: "exact", head: true })
@@ -353,15 +401,17 @@ export async function aplicarItens(
   const [regras, isentos, saldosAnt] = lidos
   const { data: existentes } = await admin
     .from("pessoal_registro_ponto")
-    .select("id, funcionario_id, horas_pagas_70, horas_pagas_100, saldo_remessa_anterior_70, saldo_remessa_anterior_100, horas_realizadas_70, horas_realizadas_100, saldo_remanescente_70, saldo_remanescente_100, marcacoes")
+    // As colunas do desfazer (04/12/2026): o estado de antes fica guardado no registro.
+    .select(`id, funcionario_id, ${COLUNAS_DESFAZER.join(", ")}`)
     .eq("remessa_id", imp.remessaId)
-  const porFuncionario = new Map((existentes ?? []).map((r) => [String(r.funcionario_id), r]))
+  const porFuncionario = new Map(((existentes ?? []) as unknown as Record<string, unknown>[]).map((r) => [String(r.funcionario_id), r]))
 
   let aplicados = 0
   const pulados: string[] = []
   // Quem foi aplicado: a tela pergunta se recalcula as remessas posteriores deles.
   const feitos: { id: string; nome: string }[] = []
   const usados = new Set<string>()
+  const lote = crypto.randomUUID()
   for (const item of imp.itens.filter((i) => itemIds.includes(i.id))) {
     const nome = item.funcionarioNome ?? item.nomeLido ?? `páginas ${item.paginas.join(", ")}`
     const bloqueio = bloqueioDoItem(item, regras, isentos)
@@ -383,16 +433,14 @@ export async function aplicarItens(
     const pag70 = atual ? num(atual.horas_pagas_70) : null
     const pag100 = atual ? num(atual.horas_pagas_100) : null
     // Os dias ajustados à mão no registro que já existia continuam valendo.
-    const marcacoes = mesclarLeitura(
-      {
-        departamento: item.leitura?.departamento ?? null,
-        carga_diaria: item.leitura?.jornada[1]?.length ? item.leitura.jornada[1].join(" ") : null,
-        dias: item.leitura?.dias ?? [],
-        // O quadro de horário inteiro: o recálculo pelas marcações usa.
-        jornada: item.leitura?.jornada ?? [],
-      },
-      (atual?.marcacoes ?? null) as MarcacoesEspelho | null
-    )
+    const lido: Parameters<typeof mesclarLeitura>[0] = {
+      departamento: item.leitura?.departamento ?? null,
+      carga_diaria: item.leitura?.jornada[1]?.length ? item.leitura.jornada[1].join(" ") : null,
+      dias: item.leitura?.dias ?? [],
+      // O quadro de horário inteiro: o recálculo pelas marcações usa.
+      jornada: item.leitura?.jornada ?? [],
+    }
+    const marcacoes = mesclarLeitura(lido, (atual?.marcacoes ?? null) as MarcacoesEspelho | null)
     const campos = {
       horas_realizadas_70: real70,
       horas_realizadas_100: real100,
@@ -410,9 +458,12 @@ export async function aplicarItens(
     }
     let registroId = atual ? String(atual.id) : null
     if (registroId) {
-      const { error } = await admin.from("pessoal_registro_ponto").update(campos).eq("id", registroId)
-      if (error) {
-        pulados.push(`${nome}: ${mensagemErro(error)}`)
+      // Trava otimista (04/12/2026): mescla sobre as marcações gravadas agora.
+      const { marcacoes: _m, ...outros } = campos
+      void _m
+      const g = await atualizarMarcacoes(registroId, (m) => mesclarLeitura(lido, m), outros)
+      if (g.erro) {
+        pulados.push(`${nome}: ${g.erro}`)
         continue
       }
     } else {
@@ -427,6 +478,7 @@ export async function aplicarItens(
       }
       registroId = criado.id
     }
+    await guardarDesfazer(String(registroId), { origem: "relatorio", lote, importacaoId, por: usuarioId, antes: estadoParaDesfazer(atual) })
     await registrarMudancaHoras({
       registroId: String(registroId),
       funcionarioId: item.funcionarioId,

@@ -212,6 +212,15 @@ na remessa.
 - **Batida repetida em seguida** (toque duplo no relógio) conta uma vez só.
 - **Regras mudadas depois da leitura:** **Reapurar com as regras atuais** refaz
   a conta sem ler de novo.
+- **O mesmo PDF de novo** na mesma remessa reabre a importação que já existe,
+  sem a IA ler tudo outra vez. A leitura aberta em duas abas não lê o mesmo
+  funcionário duas vezes.
+- **Desfazer a última aplicação**, no alto da importação, volta os registros ao
+  que eram antes de aplicar (marcações, horas e saldos), apaga os que a
+  aplicação criou, refaz o saldo dos meses seguintes e devolve os
+  funcionários a "lido", prontos para aplicar de novo. Só vale com a remessa
+  aberta e para quem não foi liberado nem mexido depois; os outros ficam como
+  estão, e a tela diz quem.
 
 <Print src="pessoal/ponto-importacao.png" alt="Conferência da importação de um relatório de julho com cinco funcionários: indicadores, a tabela com horas a mais por faixa, negativas, realizadas e o saldo impresso pelo relógio, alertas de total divergente e marcação incompleta, um funcionário sem batidas no mês que não é lançado, e o mês dia a dia de um deles aberto em Dias." legenda="A conferência: horas apuradas pelas batidas, o total do relógio só para conferir, e o mês dia a dia em Dias." />
 
@@ -271,13 +280,31 @@ turno que vira a noite do último dia.
   quando o espelho é liberado.
 - Batidas do arquivo fora do mês da remessa não entram nela; a tela diz
   quantas são.
+- Quem está **isento** de ponto no mês inteiro aparece como **isento** e não
+  entra ao aplicar, como na importação do relatório.
+- Dia que fecha com número ímpar de batidas só puxa a primeira batida do dia
+  seguinte quando é mesmo um turno que vira a noite: se puxá-la deixaria o dia
+  seguinte incompleto, a batida fica onde está e o dia aparece como marcação
+  incompleta, para ajustar. Antes, uma saída esquecida às 19:30 com entrada às
+  07:00 no dia seguinte virava 11h30 a mais.
+- Se alguém ajustar as marcações enquanto o AFD é aplicado, o ajuste não se
+  perde: a aplicação mescla sobre o que estiver gravado na hora.
+- **Desfazer a última aplicação**, abaixo do botão de aplicar, volta os
+  registros ao que eram antes (marcações, horas e saldos), apaga os que a
+  aplicação criou e refaz o saldo dos meses seguintes. Só vale com a remessa
+  aberta e para quem não foi liberado nem mexido depois.
+- **Excluir**, na lista de arquivos, tira o arquivo ainda não aplicado (com as
+  batidas dele): serve ao arquivo da remessa errada, que depois pode entrar de
+  novo. Depois de aplicado, desfaça a aplicação antes.
 
 **Um arquivo com vários meses.** O AFD que cobre mais de um mês vale em cada
 remessa desses meses, sem importar de novo: ele já aparece na lista das
 outras remessas, cada uma com as batidas do seu mês, com a nota "na remessa
 …" de onde foi importado. Se você enviar o mesmo arquivo de novo numa
 remessa coberta, o sistema avisa que as batidas do mês já estão lá. Basta
-**Aplicar** em cada remessa.
+**Aplicar** em cada remessa. O período vem do cabeçalho do arquivo, nos dois
+layouts; se o cabeçalho não trouxer as datas, vale o da primeira à última
+batida.
 
 | Mensagem | O que fazer |
 | --- | --- |
@@ -891,7 +918,8 @@ funcionário no mês (**Ponto → funcionário → o mês**), cada linha de
 **Marcações dia a dia** tem o lápis para ajustar: digite as batidas na ordem
 (entrada, saída, entrada, saída… — "08:00 12:00 13:00 17:00"; "8h", "0800" e
 "8:00-12:00" também valem), a ocorrência quando não houve trabalho (Folga,
-Feriado, Atestado…) e, se quiser, o motivo. **Retirar o dia** tira um dia que
+Feriado, Atestado…) e o **motivo**, obrigatório para salvar ou retirar (o
+ajuste vai ao funcionário e à fiscalização). **Retirar o dia** tira um dia que
 não deveria estar lá. **Incluir dia** acrescenta um dia que faltou — também
 serve para registrar as marcações de um mês sem espelho ou com espelho
 escaneado, que a IA não lê.

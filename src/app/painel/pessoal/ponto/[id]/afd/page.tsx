@@ -12,10 +12,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { requirePermissao } from "@/lib/auth"
 import { funcionariosDaArea } from "@/lib/db/pessoal-area"
 import { situacaoAfdDaRemessa } from "@/lib/db/ponto-afd"
+import { rotuloAplicacao, ultimaAplicacao } from "@/lib/db/ponto-desfazer"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { repCurto } from "@/lib/ponto-afd"
 
-import { AplicarAfdForm, CriarEspelhoSemBatidasForm, ImportarAfdForm, LigarIdentificadorForm } from "./forms"
+import { DesfazerAplicacao } from "../desfazer-aplicacao"
+import { AplicarAfdForm, CriarEspelhoSemBatidasForm, ExcluirArquivoAfdForm, ImportarAfdForm, LigarIdentificadorForm } from "./forms"
 
 export const metadata: Metadata = { title: "AFD do relógio — Confluir" }
 export const maxDuration = 300
@@ -27,15 +29,19 @@ const dataBR = (d: string | null) => (d ? d.split("-").reverse().join("/") : "�
  * arquivo de cada relógio, ligar os PIS que o sistema não conhece e aplicar
  * as batidas nas marcações do mês, sem IA.
  */
+/** O arquivo só cobre o mês da remessa (o de vários meses não sai daqui). */
+const cabeNoMes = (a: { periodoInicio: string | null; periodoFim: string | null }, comp: string | null) =>
+  Boolean(comp && a.periodoInicio && a.periodoFim && a.periodoInicio.slice(0, 7) === comp && a.periodoFim.slice(0, 7) === comp)
+
 export default async function AfdRemessaPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermissao("pessoal_gestao")
   const { id } = await params
-  const [s, funcs] = await Promise.all([situacaoAfdDaRemessa(id), funcionariosDaArea()])
+  const [s, funcs, aplicacao] = await Promise.all([situacaoAfdDaRemessa(id), funcionariosDaArea(), ultimaAplicacao(id, "afd")])
   if (!s.remessa) notFound()
   const remessa = s.remessa
   const funcionarios = funcs.filter((f) => f.ativo).map((f) => ({ id: f.usuarioId, nome: f.nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
   const semId = s.arquivos.flatMap((a) => a.semIdentificador.map((b) => ({ ...b, rep: a.rep })))
-  const novos = s.pessoas.filter((p) => p.registro === "novo").length
+  const novos = s.pessoas.filter((p) => p.registro === "novo" && !p.isento).length
 
   return (
     <>
@@ -122,7 +128,14 @@ export default async function AfdRemessaPage({ params }: { params: Promise<{ id:
                         {formatarData(a.importadoEm)}
                         {a.importadoNaRemessa && <div className="text-muted-foreground text-xs">na remessa {a.importadoNaRemessa}</div>}
                       </TableCell>
-                      <TableCell className="text-sm">{a.aplicadoEm ? formatarDataHora(a.aplicadoEm) : "—"}</TableCell>
+                      <TableCell className="text-sm">
+                        {a.aplicadoEm ? formatarDataHora(a.aplicadoEm) : "—"}
+                        {!a.aplicadoEm && !a.importadoNaRemessa && !remessa.finalizada && cabeNoMes(a, remessa.competencia) && (
+                          <div>
+                            <ExcluirArquivoAfdForm remessaId={id} arquivoId={a.id} nome={a.nome ?? repCurto(a.rep)} />
+                          </div>
+                        )}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -206,7 +219,15 @@ export default async function AfdRemessaPage({ params }: { params: Promise<{ id:
                       <TableCell className="text-right text-sm">{p.batidas}</TableCell>
                       <TableCell className="text-right text-sm">{p.diasImpares ? <span className="text-warning-fg">{p.diasImpares}</span> : "—"}</TableCell>
                       <TableCell className="text-sm">
-                        {p.registro === "novo" ? <Badge variant="outline">novo</Badge> : "atualiza"}
+                        {p.isento ? (
+                          <Badge variant="secondary" title="Isento de registro de ponto no mês: não entra ao aplicar">
+                            isento
+                          </Badge>
+                        ) : p.registro === "novo" ? (
+                          <Badge variant="outline">novo</Badge>
+                        ) : (
+                          "atualiza"
+                        )}
                         {p.diasAjustados > 0 && <div className="text-muted-foreground text-xs">{p.diasAjustados} dia(s) ajustado(s) mantido(s)</div>}
                       </TableCell>
                     </TableRow>
@@ -214,7 +235,10 @@ export default async function AfdRemessaPage({ params }: { params: Promise<{ id:
                 </TableBody>
               </Table>
             </div>
-            {!remessa.finalizada && <AplicarAfdForm remessaId={id} pessoas={s.pessoas.length} novos={novos} />}
+            {!remessa.finalizada && <AplicarAfdForm remessaId={id} pessoas={s.pessoas.filter((p) => !p.isento).length} novos={novos} />}
+            {!remessa.finalizada && aplicacao && (
+              <DesfazerAplicacao remessaId={id} lote={aplicacao.lote} rotulo={rotuloAplicacao(aplicacao)} oque="do AFD" />
+            )}
           </CardContent>
         </Card>
       )}

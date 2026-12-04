@@ -27,6 +27,7 @@ import {
   tratamentoDoDia,
 } from "@/lib/ponto-ocorrencias"
 import { jornadasVinculadas } from "@/lib/db/pessoal-sst"
+import { atualizarMarcacoes } from "@/lib/db/ponto-marcacoes-gravar"
 import { recalcularRegistroPelasMarcacoes } from "@/lib/db/ponto-recalculo-registro"
 import { aplicarAjuste, lerBatidas } from "@/lib/ponto-marcacoes-ajuste"
 import { escolherJornada } from "@/lib/ponto-recalculo"
@@ -476,13 +477,11 @@ export async function decidirJustificativa(
     if ("erro" in t) return { erro: t.erro }
     if (t.tratamento) {
       const nome = String(sessao.usuario.nome_completo ?? sessao.usuario.nome_guerra ?? "") || null
-      const novo = aplicarAjuste(
-        atual,
-        { data: j.data, marcacoes: t.tratamento.marcacoes, ocorrencia: t.tratamento.ocorrencia },
-        { id: uid, nome, motivo: `Justificativa aprovada: ${motivoRotulo}${obs.trim() ? ` — ${obs.trim()}` : ""}`.slice(0, 300), em: new Date().toISOString() }
-      )
-      const { error: eAj } = await admin.from("pessoal_registro_ponto").update({ marcacoes: novo }).eq("id", j.registroId)
-      if (eAj) return { erro: `Não foi possível tratar o dia: ${mensagemErro(eAj)}` }
+      const trat = t.tratamento
+      const quem = { id: uid, nome, motivo: `Justificativa aprovada: ${motivoRotulo}${obs.trim() ? ` — ${obs.trim()}` : ""}`.slice(0, 300), em: new Date().toISOString() }
+      // Trava otimista (04/12/2026): o tratamento vale sobre o que estiver gravado agora.
+      const g = await atualizarMarcacoes(j.registroId, (m) => aplicarAjuste(m, { data: j.data, marcacoes: trat.marcacoes, ocorrencia: trat.ocorrencia }, quem))
+      if (g.erro) return { erro: `Não foi possível tratar o dia: ${g.erro}` }
       let recalculado = false
       if (opcoes.recalcular !== false) {
         const r = await recalcularRegistroPelasMarcacoes(j.registroId, true, { origem: "justificativa", motivo: `Justificativa de ${rotuloDia(j.data)} aprovada: ${motivoRotulo}` })

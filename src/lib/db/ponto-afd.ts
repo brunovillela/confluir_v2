@@ -6,6 +6,8 @@ import { esquemaAusente, lerEmLotes, nomesDosUsuarios, texto } from "@/lib/db/co
 import { funcionariosDaArea } from "@/lib/db/pessoal-area"
 import { competenciaDaRemessa, saldosAnterioresPonto } from "@/lib/db/ponto-analise"
 import { recalcularRegistroPelasMarcacoes } from "@/lib/db/ponto-recalculo-registro"
+import { atualizarMarcacoes } from "@/lib/db/ponto-marcacoes-gravar"
+import { COLUNAS_DESFAZER, estadoParaDesfazer, guardarDesfazer } from "@/lib/db/ponto-desfazer"
 import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { isentosNaCompetencia } from "@/lib/db/ponto-isencoes"
 import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
@@ -194,6 +196,8 @@ export type PessoaAfd = {
   reps: string[]
   registro: "novo" | "atualiza"
   diasAjustados: number
+  /** Isento de registro de ponto no mês inteiro (04/12/2026): não entra ao aplicar. */
+  isento: boolean
 }
 
 export type DesconhecidoAfd = { identificador: string; tipo: string; batidas: number; primeiro: string; ultimo: string; reps: string[] }
@@ -297,11 +301,12 @@ export async function situacaoAfdDaRemessa(remessaId: string): Promise<SituacaoA
     }
   }
   const ids = [...porPessoa.keys()]
-  const [nomes, { data: regs }] = await Promise.all([
+  const [nomes, { data: regs }, isencoes] = await Promise.all([
     nomesDosUsuarios(ids),
     ids.length
       ? admin.from("pessoal_registro_ponto").select("funcionario_id, marcacoes").eq("remessa_id", remessaId).in("funcionario_id", ids)
       : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+    isentosNaCompetencia(remessa.competencia),
   ])
   const regDe = new Map((regs ?? []).map((r) => [String(r.funcionario_id), r.marcacoes as MarcacoesEspelho | null]))
   const pessoas: PessoaAfd[] = ids.map((f) => {
@@ -319,6 +324,7 @@ export async function situacaoAfdDaRemessa(remessaId: string): Promise<SituacaoA
       reps: [...new Set(bs.map((b) => b.rep).filter((x): x is string => Boolean(x)))],
       registro: regDe.has(f) ? "atualiza" : "novo",
       diasAjustados: (m?.dias ?? []).filter((d) => d.ajustado).length,
+      isento: isencoes.inteiro.has(f),
     }
   })
   pessoas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
@@ -455,7 +461,8 @@ export async function ligarIdentificador(identificador: string, tipo: string, fu
 
 export async function aplicarAfdNaRemessa(
   remessaId: string,
-  recalcular: boolean
+  recalcular: boolean,
+  usuarioId: string | null = null
 ): Promise<{ erro?: string; ok?: string; avisos?: string[] }> {
   const remessa = await remessaDaEntidade(remessaId)
   if (!remessa) return { erro: "Remessa não encontrada." }
@@ -480,10 +487,11 @@ export async function aplicarAfdNaRemessa(
       afastamentosDoPeriodo(ids, { de, ate }, { estrito: true }),
       feriadosPorPessoa(ids, de, ate),
       saldosAnterioresPonto(remessaId),
-      admin.from("pessoal_registro_ponto").select("id, funcionario_id, marcacoes").eq("remessa_id", remessaId).in("funcionario_id", ids),
+      // As colunas do desfazer (04/12/2026): o estado de antes fica guardado no registro.
+      admin.from("pessoal_registro_ponto").select(`id, funcionario_id, ${COLUNAS_DESFAZER.join(", ")}`).eq("remessa_id", remessaId).in("funcionario_id", ids),
     ])
     if (r.error) throw r.error
-    ;[afastamentos, feriados, saldosAnt, regs] = [a, f, s, r.data]
+    ;[afastamentos, feriados, saldosAnt, regs] = [a, f, s, r.data as unknown as Record<string, unknown>[] | null]
   } catch (e) {
     console.error("[ponto] aplicar AFD: leitura", e)
     return { erro: "Não foi possível ler as ausências, os feriados ou os saldos anteriores. Nada foi gravado: tente de novo." }
@@ -494,7 +502,16 @@ export async function aplicarAfdNaRemessa(
   let atualizados = 0
   let recalculados = 0
   const agora = new Date().toISOString()
+  const lote = crypto.randomUUID()
+  // Os arquivos que esta aplicação marca como aplicados pela primeira vez: só eles
+  // voltam a "não aplicado" se ela for desfeita.
+  const primeiraVez = situacao.arquivos.filter((x) => !x.importadoNaRemessa && !x.aplicadoEm).map((x) => x.id)
   for (const p of situacao.pessoas) {
+    // Isento no mês inteiro (04/12/2026): como na importação por PDF, não entra.
+    if (p.isento) {
+      avisos.push(`${p.nome}: isento de registro de ponto no mês.`)
+      continue
+    }
     const horas = new Map<string, string[]>()
     for (const b of doMes) if (b.funcionario_id === p.funcionarioId) (horas.get(b.data) ?? horas.set(b.data, []).get(b.data)!).push(b.hora)
     // Ausências cadastradas (atestado, falta justificada, férias…) no texto que a apuração entende (01/12/2026);
@@ -505,19 +522,19 @@ export async function aplicarAfdNaRemessa(
       afast
     ).dias
     const atual = regDe.get(p.funcionarioId)
-    const anterior = (atual?.marcacoes ?? null) as MarcacoesEspelho | null
-    const marcacoes = mesclarLeitura(
-      { departamento: anterior?.departamento ?? null, carga_diaria: anterior?.carga_diaria ?? null, jornada: anterior?.jornada ?? [], dias },
-      anterior
-    )
+    const mesclar = (anterior: MarcacoesEspelho | null) =>
+      mesclarLeitura(
+        { departamento: anterior?.departamento ?? null, carga_diaria: anterior?.carga_diaria ?? null, jornada: anterior?.jornada ?? [], dias },
+        anterior
+      )
+    const marcacoes = mesclar((atual?.marcacoes ?? null) as MarcacoesEspelho | null)
     let registroId: string
     if (atual) {
-      const { error } = await admin
-        .from("pessoal_registro_ponto")
-        .update({ marcacoes, marcacoes_erro: null, marcacoes_lidas_em: agora })
-        .eq("id", String(atual.id))
-      if (error) {
-        avisos.push(`${p.nome}: ${mensagemErro(error)}`)
+      // Trava otimista (04/12/2026): mescla sobre o que estiver gravado agora; um
+      // ajuste do gestor feito durante o "Aplicar" não se perde.
+      const g = await atualizarMarcacoes(String(atual.id), mesclar, { marcacoes_erro: null, marcacoes_lidas_em: agora })
+      if (g.erro) {
+        avisos.push(`${p.nome}: ${g.erro}`)
         continue
       }
       registroId = String(atual.id)
@@ -551,6 +568,7 @@ export async function aplicarAfdNaRemessa(
       if (r.erro) avisos.push(`${p.nome}: horas não recalculadas — ${r.erro}`)
       else recalculados++
     }
+    await guardarDesfazer(registroId, { origem: "afd", lote, arquivos: primeiraVez, por: usuarioId, antes: estadoParaDesfazer(atual) })
   }
   // Só os importados nesta remessa: o de vários meses guarda o "aplicado" da remessa em que entrou.
   const daqui = situacao.arquivos.filter((a) => !a.importadoNaRemessa).map((a) => a.id)
@@ -558,4 +576,38 @@ export async function aplicarAfdNaRemessa(
   const partes = [`${criados} registro(s) criado(s)`, `${atualizados} atualizado(s)`]
   if (recalcular) partes.push(`${recalculados} com as horas recalculadas`)
   return { ok: `Marcações de ${de.split("-").reverse().join("/")} a ${ate.split("-").reverse().join("/")} aplicadas: ${partes.join(", ")}.`, avisos }
+}
+
+// ── Excluir arquivo não aplicado ────────────────────────────────────────────
+
+/**
+ * EXCLUIR O AFD AINDA NÃO APLICADO (04/12/2026): o arquivo da remessa errada
+ * (ou com o período errado) não tinha como sair, e o mesmo arquivo não entrava
+ * de novo (o hash barrava). Só o importado nesta remessa e ainda não aplicado;
+ * as batidas saem junto. Depois de aplicado, o caminho é desfazer a aplicação.
+ */
+export async function excluirArquivoAfd(remessaId: string, arquivoId: string): Promise<{ erro?: string; ok?: string }> {
+  const remessa = await remessaDaEntidade(remessaId)
+  if (!remessa) return { erro: "Remessa não encontrada." }
+  if (remessa.finalizada) return { erro: "A remessa está finalizada: reabra para excluir o arquivo." }
+  const { admin, emp } = await ctx()
+  const { data: arq } = await admin
+    .from("pessoal_ponto_afd_arquivos")
+    .select("id, nome_arquivo, remessa_id, aplicado_em, periodo_inicio, periodo_fim")
+    .eq("id", arquivoId)
+    .eq("emp_proprietaria_id", emp)
+    .maybeSingle()
+  if (!arq) return { erro: "Arquivo não encontrado." }
+  if (String(arq.remessa_id) !== remessaId) return { erro: "Este arquivo foi importado em outra remessa: exclua por lá." }
+  if (arq.aplicado_em) return { erro: "Este arquivo já foi aplicado nas marcações: desfaça a aplicação antes." }
+  // Vários meses: pode ter sido aplicado na remessa de outro mês, que não marca o "aplicado" daqui.
+  const comp = remessa.competencia
+  const ini = texto(arq.periodo_inicio)
+  const fim = texto(arq.periodo_fim)
+  if (!comp || !ini || !fim || ini < `${comp}-01` || fim > ultimoDia(comp)) {
+    return { erro: "Este arquivo cobre outros meses e pode estar aplicado em outra remessa: não dá para excluir daqui." }
+  }
+  const { error } = await admin.from("pessoal_ponto_afd_arquivos").delete().eq("id", arquivoId).eq("emp_proprietaria_id", emp)
+  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
+  return { ok: `Arquivo ${texto(arq.nome_arquivo) ?? ""} excluído, com as batidas dele.`.replace("  ", " ") }
 }
