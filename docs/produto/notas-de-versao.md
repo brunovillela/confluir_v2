@@ -4,6 +4,13 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 08/12/2026 — Oposição: gráfico dia a dia, contagem regressiva, ritmo e área dos avaliadores
+
+### Representação Sindical
+
+- Oposição à contribuição assistencial → Campanha: gráfico das oposições dia a dia (filiados e não filiados) e do total acumulado ao longo do prazo; contagem regressiva até o fim do prazo (dias, horas, minutos e segundos, até as 23h59 do último dia); e, nos grandes números, o Ritmo — a média de oposições por dia desde o início do prazo. Na lista de campanhas, as abertas mostram quantos dias faltam.
+- Oposição à contribuição assistencial → Avaliadores (novo, na campanha): a fila por avaliar (com a mais antiga), o total avaliado, o ritmo de avaliação dos últimos 7 dias, a previsão para zerar a fila e a espera típica do registro à decisão; o gráfico de avaliações por dia; e, por avaliador, quantas avaliou (aprovadas e reprovadas), quantas hoje e nos últimos 7 dias, quantas em lote, em quantos dias avaliou, a média por dia e a última avaliação. Visível para quem configura ou avalia a oposição.
+
 ## 04/12/2026 — Congressos: pesquisa de avaliação, memória das edições e papel como reserva
 
 ### Meu perfil

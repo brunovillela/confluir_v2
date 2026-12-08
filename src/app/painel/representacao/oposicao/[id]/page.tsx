@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ScrollText, AlertTriangle, ArrowLeft, Building2, CheckCircle2, Eye, Filter, Megaphone, Pencil, XCircle } from "lucide-react"
+import { ScrollText, AlertTriangle, ArrowLeft, Building2, CheckCircle2, Eye, Filter, Megaphone, Pencil, UserCheck, XCircle } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -14,6 +14,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { ExportarXlsx } from "@/components/exportar-xlsx"
+import { GraficoColunas } from "@/components/graficos/colunas"
+import { GraficoLinha } from "@/components/graficos/linha"
 import { Paginacao } from "@/components/paginacao"
 import { hojeSP } from "@/lib/db/comum"
 import { podeNaOposicao, regrasDaCampanha, regrasDaEntidade, requireOposicao } from "@/lib/db/oposicao-regras"
@@ -24,6 +26,8 @@ import {
   opcoesFontes,
 } from "@/lib/db/oposicao"
 import { previsaoEncerramentoSemCarta } from "@/lib/db/oposicao-gestao"
+import { registrosDaCampanha } from "@/lib/db/oposicao-acompanhamento"
+import { formatarRitmo, ritmoDaCampanha, rotuloDia, serieDiaria } from "@/lib/oposicao-acompanhamento"
 import { formatarData } from "@/lib/formato"
 import { lerPaginacao } from "@/lib/paginacao"
 import {
@@ -40,6 +44,7 @@ import {
 } from "@/lib/oposicao-constantes"
 import { prontidaoDaCampanha, type ItemProntidao } from "@/lib/oposicao-prontidao"
 
+import { ContagemRegressiva } from "../contagem-regressiva"
 import { EncerrarSemCarta, ListaOpositores } from "../gestao-forms"
 
 import {
@@ -80,12 +85,17 @@ export default async function CampanhaOposicaoPage({
 
   const editando = brutos.editar === "1" && podeConfigurar
   // As fontes servem ao formulário de edição e ao filtro da lista.
-  const [fontes, fonteIds, encerramento, entidade] = await Promise.all([
+  const [fontes, fonteIds, encerramento, entidade, registros] = await Promise.all([
     opcoesFontes(),
     fonteIdsDaCampanha(id),
     previsaoEncerramentoSemCarta(id),
     regrasDaEntidade(),
+    registrosDaCampanha(id),
   ])
+  // Acompanhamento dia a dia e ritmo (08/12/2026).
+  const hoje = hojeSP()
+  const serie = serieDiaria(registros, campanha.prazo_inicio, campanha.prazo_fim, hoje)
+  const ritmo = ritmoDaCampanha(campanha.total, campanha.prazo_inicio, campanha.prazo_fim, hoje)
   // Pronta para abrir? (rascunho e aberta; encerrada não tem o que conferir.)
   const prontidao =
     campanha.situacao === "encerrada"
@@ -139,6 +149,10 @@ export default async function CampanhaOposicaoPage({
         </p>
       </div>
 
+      {campanha.situacao !== "encerrada" && (
+        <ContagemRegressiva prazoInicio={campanha.prazo_inicio} prazoFim={campanha.prazo_fim} />
+      )}
+
       {brutos.fila === "vazia" && (
         <Alert className="border-success/40 text-success-fg">
           <AlertDescription>Não há mais oposições não avaliadas nesta campanha.</AlertDescription>
@@ -160,6 +174,12 @@ export default async function CampanhaOposicaoPage({
                 <Link href={`${aqui}/funil`}>
                   <Filter />
                   Funil
+                </Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`${aqui}/avaliadores`}>
+                  <UserCheck />
+                  Avaliadores
                 </Link>
               </Button>
               <Button variant="outline" size="sm" asChild>
@@ -297,7 +317,7 @@ export default async function CampanhaOposicaoPage({
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {SITUACOES_OPOSITOR.map((s) => (
           <Link key={s.chave} href={`${aqui}?situacao=${s.chave}`}>
             <Card className="hover:border-primary/40 transition-colors">
@@ -312,7 +332,52 @@ export default async function CampanhaOposicaoPage({
             </Card>
           </Link>
         ))}
+        <Card title={ritmo ? `${campanha.total.toLocaleString("pt-BR")} oposições em ${ritmo.dias} dia(s) de prazo` : undefined}>
+          <CardContent className="py-4 text-center">
+            <p className="text-2xl font-semibold tabular-nums">{ritmo ? `${formatarRitmo(ritmo.porDia)}/dia` : "—"}</p>
+            <p className="text-muted-foreground mt-0.5 text-xs">Ritmo (média diária)</p>
+          </CardContent>
+        </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Oposições dia a dia</CardTitle>
+          <CardDescription>
+            Registros por dia (horário de Brasília), sem os desistentes, pela situação de hoje de cada um.
+            {serie.semData > 0 && <> {serie.semData.toLocaleString("pt-BR")} registro(s) antigos sem data ficam fora do gráfico.</>}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {serie.dias.length === 0 || serie.acumulado[serie.acumulado.length - 1] === 0 ? (
+            <p className="text-muted-foreground text-sm">Ainda não há oposições registradas com data nesta campanha.</p>
+          ) : (
+            <div className="grid gap-6 xl:grid-cols-2">
+              <div>
+                <p className="mb-2 text-sm font-medium">Registradas por dia</p>
+                <GraficoColunas
+                  titulo="Oposições registradas por dia"
+                  categorias={serie.dias.map(rotuloDia)}
+                  series={[
+                    { nome: "Filiados", valores: serie.filiados },
+                    { nome: "Não filiados", valores: serie.naoFiliados },
+                  ]}
+                  empilhado
+                />
+              </div>
+              <div>
+                <p className="mb-2 text-sm font-medium">Total acumulado</p>
+                <GraficoLinha
+                  titulo="Oposições acumuladas ao longo do prazo"
+                  nome="Acumulado"
+                  categorias={serie.dias.map(rotuloDia)}
+                  valores={serie.acumulado}
+                />
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {podeAvaliar && encerramento.quantidade > 0 && !encerramento.prazoAberto && (
         <Card className="border-warning/40">

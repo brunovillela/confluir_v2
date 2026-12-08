@@ -17,6 +17,7 @@ import { podeNaOposicao, regrasDaEntidade, requireOposicao } from "@/lib/db/opos
 import { decisoesFaltando, ROTULO_SITUACAO_CAMPANHA, situacaoExibidaCampanha } from "@/lib/oposicao-constantes"
 import { listarCampanhas } from "@/lib/db/oposicao"
 import { formatarData } from "@/lib/formato"
+import { fraseDoPrazo } from "@/lib/oposicao-acompanhamento"
 
 export const metadata: Metadata = {
   title: "Oposição à contribuição assistencial — Confluir",
@@ -126,6 +127,9 @@ export default async function OposicaoPage() {
                   <CardDescription>
                     Prazo {formatarData(c.prazo_inicio)} –{" "}
                     {formatarData(c.prazo_fim)}
+                    {c.situacao === "aberta" && fraseDoPrazo(c.prazo_inicio, c.prazo_fim, hoje) && (
+                      <span className="text-foreground font-medium"> · {fraseDoPrazo(c.prazo_inicio, c.prazo_fim, hoje)}</span>
+                    )}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
