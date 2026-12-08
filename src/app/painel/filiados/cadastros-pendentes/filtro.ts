@@ -9,11 +9,23 @@ export function lerTipoPendente(bruto: string | null | undefined): FiltroTipoPen
     : null
 }
 
+/** Recorte por fonte (id ou grupo especial da saúde por fonte); texto livre, sem validação além do formato. */
+export function lerFontePendente(bruto: string | null | undefined): string | null {
+  const v = (bruto ?? "").trim()
+  return /^[0-9a-z-]{1,64}$/i.test(v) ? v : null
+}
+
 /** O mesmo recorte na tela e na exportação. */
-export function filtrarPendentes(linhas: CadastroPendente[], busca: string, tipo: FiltroTipoPendente): CadastroPendente[] {
+export function filtrarPendentes(
+  linhas: CadastroPendente[],
+  busca: string,
+  tipo: FiltroTipoPendente,
+  fonte: string | null = null
+): CadastroPendente[] {
   const termo = semAcento(busca.trim())
   const digitos = busca.replace(/\D/g, "")
   return linhas.filter((f) => {
+    if (fonte && f.grupoFonte !== fonte) return false
     // Sem filtro: só quem tem pendência (apontamento não derruba a saúde).
     if (tipo === "apontamento") {
       if (f.apontamentos.length === 0) return false

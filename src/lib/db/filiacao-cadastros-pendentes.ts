@@ -15,6 +15,13 @@ import {
   niveisPadrao,
   ROTULO_CAMPO_SAUDE,
 } from "@/lib/saude-cadastros"
+import {
+  GRUPO_SEM_FONTE,
+  GRUPO_SEM_VINCULO,
+  type ItemSaudeFonte,
+  resumirPorFonte,
+  type ResumoFonte,
+} from "@/lib/saude-cadastros-fontes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -86,6 +93,8 @@ export type CadastroPendente = {
   vinculoId: string | null
   /** Chave da categoria da fonte do vínculo corrente — define a configuração aplicada. */
   categoria: string
+  /** Fonte do vínculo corrente, ou GRUPO_SEM_VINCULO / GRUPO_SEM_FONTE (saúde por fonte). */
+  grupoFonte: string
   /** Só as faltas configuradas como PENDÊNCIA. */
   tipos: TipoPendencia[]
   /** Campos que faltam no vínculo corrente (quando tipo inclui "vinculo"). */
@@ -107,6 +116,8 @@ export type CadastrosPendentes = {
   totais: Record<TipoPendencia, number>
   /** Cadastros com cada tipo configurado como APONTAMENTO (não entram em `totais`). */
   totaisApontamento: Record<TipoPendencia, number>
+  /** Todos os ativos agrupados pela fonte do vínculo corrente (ver lib/saude-cadastros-fontes.ts). */
+  porFonte: ResumoFonte[]
   geradoEm: string
 }
 
@@ -270,6 +281,15 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
     lista.push({ filiacao: v.data_filiacao, adesao: v.filiacao_data_adesao, admissao: v.data_entrada_admissao })
     datasDosVinculos.set(id, lista)
   }
+  // Fontes distintas com vínculo em aberto, por filiado (quem está em mais de uma).
+  const fontesAbertas = new Map<string, Set<string>>()
+  for (const v of vinculos) {
+    if (!aberto(v) || !v.fonte_pagadora_id) continue
+    const id = v.filiado_id as string
+    const conj = fontesAbertas.get(id) ?? new Set<string>()
+    conj.add(v.fonte_pagadora_id)
+    fontesAbertas.set(id, conj)
+  }
   const hoje = hojeSP()
   // Quem tem vínculo encerrado sem o motivo da desfiliação (alimenta o churn).
   const semMotivo = new Set(
@@ -291,6 +311,7 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
   }
   const totaisApontamento = Object.fromEntries(TIPOS_PENDENCIA.map((t) => [t, 0])) as Record<TipoPendencia, number>
   const linhas: CadastroPendente[] = []
+  const itensPorFonte: ItemSaudeFonte[] = []
   let pendentes = 0
   let comApontamento = 0
   for (const c of cadastros) {
@@ -301,6 +322,7 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
       categorias
     )
     const niveis = config[categoria] ?? niveisPadrao("empregador")
+    const grupoFonte = !v ? GRUPO_SEM_VINCULO : (v.fonte_pagadora_id ?? GRUPO_SEM_FONTE)
 
     // Faltas apuradas; o nível configurado decide o que cada uma vira.
     const faltas: ChaveCampoSaude[] = []
@@ -322,6 +344,7 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
 
     const tipos: TipoPendencia[] = []
     const faltamNoVinculo: string[] = []
+    const camposVinculo: string[] = []
     const apontamentos: string[] = []
     const tiposApontados = new Set<TipoPendencia>()
     for (const falta of faltas) {
@@ -336,12 +359,20 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
             : ROTULO_CAMPO_SAUDE[falta]
         )
       } else if (doVinculo) {
+        camposVinculo.push(falta)
         faltamNoVinculo.push(ROTULO_FALTA_VINCULO[falta as keyof typeof ROTULO_FALTA_VINCULO])
       } else {
         tipos.push(falta as TipoPendencia)
       }
     }
     if (faltamNoVinculo.length > 0) tipos.push("vinculo")
+    itensPorFonte.push({
+      grupo: grupoFonte,
+      tipos,
+      faltasVinculo: camposVinculo,
+      apontamento: apontamentos.length > 0,
+      variasFontes: (fontesAbertas.get(c.id)?.size ?? 0) > 1,
+    })
 
     if (tipos.length === 0 && apontamentos.length === 0) continue
     for (const t of tipos) totais[t]++
@@ -355,6 +386,7 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
       matricula: c.matricula_sindical,
       vinculoId: v?.id ?? null,
       categoria,
+      grupoFonte,
       tipos,
       faltamNoVinculo,
       apontamentos,
@@ -370,6 +402,7 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
     comApontamento,
     totais,
     totaisApontamento,
+    porFonte: resumirPorFonte(itensPorFonte),
     geradoEm: new Date().toISOString(),
   }
   cache.set(emp, { dados, expira: Date.now() + VALIDADE_CACHE_MS })

@@ -6,6 +6,11 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 08/12/2026 — Oposição: gráfico dia a dia, contagem regressiva, ritmo e área dos avaliadores
 
+### Filiados
+
+- Saúde dos cadastros por fonte pagadora (nova): os filiados ativos agrupados pela fonte do vínculo corrente, com a saúde de cada fonte, quantos têm pendência, a parte da fonte no total de pendentes, a concentração (pendências além do tamanho da fonte) e o que mais falta; abaixo, um quadro com o percentual de cada pendência por fonte, para ver se o problema vem de alguma delas. Cada número abre os cadastros pendentes já filtrados pela fonte. Abre pelo ícone de prédio no cartão Saúde dos cadastros ou pelo botão Saúde por fonte em Cadastros pendentes.
+- Cadastros pendentes: filtro por fonte pagadora (vindo da saúde por fonte). Com ele, os cartões do topo e a exportação contam só os cadastros daquela fonte.
+
 ### Representação Sindical
 
 - Oposição à contribuição assistencial → Campanha: gráfico das oposições dia a dia (filiados e não filiados) e do total acumulado ao longo do prazo; contagem regressiva até o fim do prazo (dias, horas, minutos e segundos, até as 23h59 do último dia); e, nos grandes números, o Ritmo — a média de oposições por dia desde o início do prazo. Na lista de campanhas, as abertas mostram quantos dias faltam.

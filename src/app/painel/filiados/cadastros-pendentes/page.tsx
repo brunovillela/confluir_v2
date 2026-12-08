@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, CopyCheck, FileWarning, FileUp, Search, Settings, Vote, X } from "lucide-react"
+import { ArrowLeft, Building2, CopyCheck, FileWarning, FileUp, Search, Settings, Vote, X } from "lucide-react"
 
 import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { Badge } from "@/components/ui/badge"
@@ -30,11 +30,13 @@ import {
   type TipoPendencia,
 } from "@/lib/db/filiacao-cadastros-pendentes"
 import { vinculosSemMotivo } from "@/lib/db/filiacao-motivos"
+import { buscarFontePagadora } from "@/lib/db/fontes"
+import { ROTULO_GRUPO_ESPECIAL } from "@/lib/saude-cadastros-fontes"
 import { formatarCnpjCpf, formatarDataHora } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { MotivoEmLote } from "@/app/painel/indicadores/churn/motivo-em-lote"
 
-import { filtrarPendentes, lerTipoPendente } from "./filtro"
+import { filtrarPendentes, lerFontePendente, lerTipoPendente } from "./filtro"
 
 export const metadata: Metadata = { title: "Cadastros pendentes — Confluir" }
 
@@ -44,17 +46,29 @@ const POR_PAGINA = 50
 export default async function CadastrosPendentesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ busca?: string; pagina?: string; tipo?: string }>
+  searchParams: Promise<{ busca?: string; pagina?: string; tipo?: string; fonte?: string }>
 }) {
   const sessao = await requirePermissao("filiacao_filiados", ["filiacao_gestao"])
   const podeConfigurar = podeAcessar(sessao.permissoes, "filiacao_gestao")
-  const { busca = "", pagina: paginaTexto, tipo: tipoBruto } = await searchParams
+  const { busca = "", pagina: paginaTexto, tipo: tipoBruto, fonte: fonteBruta } = await searchParams
   const pagina = Math.max(1, Number(paginaTexto) || 1)
   const tipo = lerTipoPendente(tipoBruto)
+  const fonte = lerFontePendente(fonteBruta)
 
-  const dados = await cadastrosPendentes()
+  const [dados, nomeFonte] = await Promise.all([
+    cadastrosPendentes(),
+    !fonte
+      ? Promise.resolve(null)
+      : ROTULO_GRUPO_ESPECIAL[fonte]
+        ? Promise.resolve(ROTULO_GRUPO_ESPECIAL[fonte])
+        : buscarFontePagadora(fonte)
+            .then((f) => f?.nome_fantasia ?? f?.nome_razao ?? "Fonte pagadora")
+            .catch(() => "Fonte pagadora"),
+  ])
 
-  const filtrados = filtrarPendentes(dados.linhas, busca, tipo)
+  const filtrados = filtrarPendentes(dados.linhas, busca, tipo, fonte)
+  // Com a fonte escolhida, os cartões contam só os cadastros dela.
+  const base = fonte ? numerosDaFonte(dados, fonte) : dados
   // Filtro "vínculo encerrado sem motivo": os vínculos dessas pessoas, para registrar em lote.
   const semMotivo =
     tipo === "motivo_saida" ? await vinculosSemMotivo({ filiadoIds: filtrados.map((f) => f.filiadoId) }) : null
@@ -62,7 +76,7 @@ export default async function CadastrosPendentesPage({
   const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA))
   const daPagina = filtrados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
   const percentual =
-    dados.ativos > 0 ? Math.round((dados.pendentes / dados.ativos) * 100) : 0
+    base.ativos > 0 ? Math.round((base.pendentes / base.ativos) * 100) : 0
   const tituloFiltro =
     tipo === "apontamento"
       ? "Apontamentos"
@@ -70,8 +84,14 @@ export default async function CadastrosPendentesPage({
         ? ROTULO_PENDENCIA[tipo]
         : "Todas as pendências"
 
-  const urlTipo = (t: TipoPendencia | "apontamento" | null) =>
-    `/painel/filiados/cadastros-pendentes${t ? `?tipo=${t}` : ""}${busca ? `${t ? "&" : "?"}busca=${encodeURIComponent(busca)}` : ""}`
+  const urlTipo = (t: TipoPendencia | "apontamento" | null, comFonte = true) => {
+    const p = new URLSearchParams()
+    if (t) p.set("tipo", t)
+    if (fonte && comFonte) p.set("fonte", fonte)
+    if (busca) p.set("busca", busca)
+    const q = p.toString()
+    return `/painel/filiados/cadastros-pendentes${q ? `?${q}` : ""}`
+  }
 
   return (
     <>
@@ -86,6 +106,12 @@ export default async function CadastrosPendentesPage({
           <h1 className="text-2xl font-semibold tracking-tight">Cadastros pendentes</h1>
           <div className="flex flex-wrap gap-2">
             <ExportarXlsx href="/painel/filiados/cadastros-pendentes/exportar" />
+            <Button asChild variant="outline" size="sm">
+              <Link href="/painel/filiados/saude-cadastros/fontes">
+                <Building2 />
+                Saúde por fonte
+              </Link>
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link href="/painel/filiados/duplicidades">
                 <CopyCheck />
@@ -132,10 +158,10 @@ export default async function CadastrosPendentesPage({
             <CardContent className="grid gap-1">
               <span className="text-muted-foreground text-xs">Com pendência</span>
               <span className="text-2xl font-semibold tabular-nums">
-                {dados.pendentes.toLocaleString("pt-BR")}
+                {base.pendentes.toLocaleString("pt-BR")}
               </span>
               <span className="text-muted-foreground text-xs">
-                {percentual}% de {dados.ativos.toLocaleString("pt-BR")} ativos
+                {percentual}% de {base.ativos.toLocaleString("pt-BR")} ativos
               </span>
             </CardContent>
           </Card>
@@ -149,7 +175,7 @@ export default async function CadastrosPendentesPage({
             <CardContent className="grid gap-1">
               <span className="text-muted-foreground text-xs">Com apontamento</span>
               <span className="text-2xl font-semibold tabular-nums">
-                {dados.comApontamento.toLocaleString("pt-BR")}
+                {base.comApontamento.toLocaleString("pt-BR")}
               </span>
               <span className="text-muted-foreground text-xs">não derruba a saúde</span>
             </CardContent>
@@ -161,11 +187,11 @@ export default async function CadastrosPendentesPage({
               <CardContent className="grid gap-1">
                 <span className="text-muted-foreground text-xs">{ROTULO_PENDENCIA[t]}</span>
                 <span className="text-2xl font-semibold tabular-nums">
-                  {dados.totais[t].toLocaleString("pt-BR")}
+                  {base.totais[t].toLocaleString("pt-BR")}
                 </span>
-                {dados.totaisApontamento[t] > 0 && (
+                {base.totaisApontamento[t] > 0 && (
                   <span className="text-muted-foreground text-xs">
-                    + {dados.totaisApontamento[t].toLocaleString("pt-BR")} como apontamento
+                    + {base.totaisApontamento[t].toLocaleString("pt-BR")} como apontamento
                   </span>
                 )}
               </CardContent>
@@ -203,9 +229,21 @@ export default async function CadastrosPendentesPage({
                     : "Ninguém — nenhum cadastro ativo com esta pendência."
                   : `${total.toLocaleString("pt-BR")} cadastro(s)${busca ? " na busca" : ""}.`}
               </CardDescription>
+              {fonte && (
+                <Link
+                  href={urlTipo(tipo, false)}
+                  title="Tirar o filtro da fonte"
+                  className="bg-muted hover:bg-muted/70 mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                >
+                  <Building2 className="size-3" />
+                  {nomeFonte}
+                  <X className="size-3" />
+                </Link>
+              )}
             </div>
             <form className="flex gap-2">
               {tipo && <input type="hidden" name="tipo" value={tipo} />}
+              {fonte && <input type="hidden" name="fonte" value={fonte} />}
               <Input
                 name="busca"
                 defaultValue={busca}
@@ -215,7 +253,7 @@ export default async function CadastrosPendentesPage({
               <Button type="submit" variant="outline" size="icon">
                 <Search />
               </Button>
-              {(busca || tipo) && (
+              {(busca || tipo || fonte) && (
                 <Button asChild variant="ghost" size="icon" title="Limpar">
                   <Link href="/painel/filiados/cadastros-pendentes">
                     <X />
@@ -328,4 +366,28 @@ export default async function CadastrosPendentesPage({
       </p>
     </>
   )
+}
+
+type NumerosPendentes = Pick<
+  Awaited<ReturnType<typeof cadastrosPendentes>>,
+  "ativos" | "pendentes" | "comApontamento" | "totais" | "totaisApontamento"
+>
+
+/** Os números dos cartões recortados para uma fonte (ou grupo especial). */
+function numerosDaFonte(dados: Awaited<ReturnType<typeof cadastrosPendentes>>, fonte: string): NumerosPendentes {
+  const linhas = dados.linhas.filter((l) => l.grupoFonte === fonte)
+  const zerado = () => Object.fromEntries(TIPOS_PENDENCIA.map((t) => [t, 0])) as Record<TipoPendencia, number>
+  const totais = zerado()
+  const totaisApontamento = zerado()
+  for (const l of linhas) {
+    for (const t of l.tipos) totais[t]++
+    for (const t of l.tiposApontamento) totaisApontamento[t]++
+  }
+  return {
+    ativos: dados.porFonte.find((r) => r.grupo === fonte)?.ativos ?? 0,
+    pendentes: linhas.filter((l) => l.tipos.length > 0).length,
+    comApontamento: linhas.filter((l) => l.apontamentos.length > 0).length,
+    totais,
+    totaisApontamento,
+  }
 }

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowUpRight, CopyCheck, FileUp, Hash, Settings, Vote } from "lucide-react"
+import { ArrowUpRight, Building2, CopyCheck, FileUp, Hash, Settings, Vote } from "lucide-react"
 
 import {
   faixaDaSaude,
@@ -140,6 +140,14 @@ function CabecalhoSaude({ podeConfigurar }: { podeConfigurar: boolean }) {
           >
             Cadastros pendentes
             <ArrowUpRight className="size-4" />
+          </Link>
+          <Link
+            href="/painel/filiados/saude-cadastros/fontes"
+            title="Saúde dos cadastros por fonte pagadora"
+            aria-label="Saúde dos cadastros por fonte pagadora"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-md p-1.5 transition-colors"
+          >
+            <Building2 className="size-4" />
           </Link>
           {podeConfigurar && (
             <Link

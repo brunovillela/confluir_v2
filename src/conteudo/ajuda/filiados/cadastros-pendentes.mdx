@@ -172,6 +172,37 @@ que aparecem como etiquetas tracejadas.
 
 <Print src="filiados/cadastros-pendentes.png" alt="Tela de cadastros pendentes com os botões Possíveis duplicidades, Atualizar por lista e Configurar no topo; os cartões Com pendência, Com apontamento e o total de cada tipo — o de Vínculo encerrado sem motivo com 0 e + 2 como apontamento —; e a lista de filiados ativos com as etiquetas do que falta, as tracejadas sendo apontamentos, e o botão de abrir o cadastro ou o vínculo." legenda="Cadastros pendentes: os cartões filtram por tipo e somam também os apontamentos; as etiquetas tracejadas não derrubam a saúde." />
 
+## Saúde por fonte pagadora
+
+Para saber se as pendências vêm de alguma fonte pagadora, abra **Saúde por
+fonte** (botão no alto de Cadastros pendentes, ou o ícone de prédio no cartão
+Saúde dos cadastros). Cada filiado ativo conta **uma vez**, na fonte do
+**vínculo corrente** — o vínculo em aberto mais recente, que é o que a saúde
+confere. Quem não tem vínculo em aberto e quem tem vínculo sem fonte ficam em
+linhas próprias, e as fontes com menos de 10 ativos ficam juntas numa linha
+(**Mostrar todas as fontes** separa uma a uma). A soma das linhas é o total da
+saúde geral.
+
+| Coluna | O que mostra |
+| --- | --- |
+| Saúde | Percentual dos ativos da fonte sem nenhuma pendência, nas mesmas faixas do medidor |
+| Com pendência | Quantos ativos da fonte têm pendência; o número abre a lista filtrada pela fonte |
+| Parte dos pendentes | Quanto a fonte representa no total de cadastros pendentes |
+| Concentração | Parte nos pendentes ÷ parte nos ativos. Acima de 1, a fonte tem mais pendências do que o tamanho dela explicaria; em vermelho quando passa de 1,2 com pelo menos 20 pendentes |
+| O que mais falta | As três faltas mais comuns, com o percentual dos ativos da fonte |
+
+Abaixo, o quadro **O que falta em cada fonte** cruza fontes e pendências: cada
+célula é o percentual dos ativos da fonte com aquela falta (cor mais forte,
+falta maior) e abre a lista filtrada. Com a fonte escolhida, os cartões de
+Cadastros pendentes e o **Exportar XLSX** contam só os cadastros dela; o X na
+etiqueta da fonte tira o filtro.
+
+<Aviso tipo="dica" titulo="Compare fontes da mesma categoria">
+  A regra de cada fonte segue a configuração da categoria dela: em fundo de
+  pensão, cargo e lotação normalmente não são pendência. Uma fonte de fundo de
+  pensão com saúde melhor não quer dizer cadastro melhor do que um empregador.
+</Aviso>
+
 ## Configurar a saúde dos cadastros
 
 No cartão **Saúde dos cadastros** (tela de Filiados), o ícone de engrenagem
