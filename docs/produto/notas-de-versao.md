@@ -9,6 +9,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Filiados
 
 - Saúde dos cadastros por fonte pagadora (nova): os filiados ativos agrupados pela fonte do vínculo corrente, com a saúde de cada fonte, quantos têm pendência, a parte da fonte no total de pendentes, a comparação com a média da entidade (em pontos percentuais) e o que mais falta; abaixo, um quadro com o percentual de cada pendência por fonte, com a linha de todos os ativos como referência, para ver se o problema vem de alguma delas. Cada número abre os cadastros pendentes já filtrados pela fonte. Abre pelo ícone de prédio no cartão Saúde dos cadastros ou pelo botão Saúde por fonte em Cadastros pendentes.
+- Saúde dos cadastros sem contar a ficha de filiação: a saúde por fonte ganha a coluna Sem a ficha (e a ordem Pior saúde sem a ficha), que conta como completo quem só não tem a ficha, e um número geral no topo. O cartão Saúde dos cadastros também mostra esse percentual. Assim, fica visível o que falta além da ficha, que está pendente em quase todas as fontes.
 - Cadastros pendentes: filtro por fonte pagadora (vindo da saúde por fonte). Com ele, os cartões do topo e a exportação contam só os cadastros daquela fonte.
 
 ### Representação Sindical

@@ -4,6 +4,8 @@ import {
   GRUPO_SEM_VINCULO,
   diferencaDaMedia,
   resumirPorFonte,
+  saudeSemFicha,
+  soFaltaAFicha,
   somarResumos,
   type ItemSaudeFonte,
 } from "../../src/lib/saude-cadastros-fontes"
@@ -68,5 +70,21 @@ test.describe("saúde dos cadastros por fonte", () => {
     expect(s).toMatchObject({ grupo: "todos", ativos: 3, completos: 1, pendentes: 2, comApontamento: 1 })
     expect(s.porTipo).toEqual({ cpf: 1, vinculo: 1 })
     expect(s.porCampoVinculo).toEqual({ v_ficha: 1 })
+  })
+})
+
+test.describe("saúde sem contar a ficha", () => {
+  test("só quem tem apenas a ficha pendente passa a contar como completo", () => {
+    const [r] = resumirPorFonte([
+      item("f"),
+      item("f", ["vinculo"], ["v_ficha"]),
+      item("f", ["vinculo"], ["v_ficha", "v_cargo"]),
+      item("f", ["cpf", "vinculo"], ["v_ficha"]),
+    ])
+    expect(r.soFicha).toBe(1)
+    expect(saudeSemFicha(r)).toBe(50)
+    expect(soFaltaAFicha({ tipos: ["vinculo"], faltasVinculo: ["v_ficha"] })).toBe(true)
+    expect(soFaltaAFicha({ tipos: ["vinculo"], faltasVinculo: ["v_admissao"] })).toBe(false)
+    expect(somarResumos([r, r], "todos").soFicha).toBe(2)
   })
 })

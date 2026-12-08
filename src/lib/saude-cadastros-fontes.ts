@@ -48,6 +48,8 @@ export type ResumoFonte = {
   porCampoVinculo: Record<string, number>
   /** Ativos deste grupo com vínculo em aberto também em outra fonte. */
   comOutraFonte: number
+  /** Pendentes cuja ÚNICA pendência é a ficha de filiação do vínculo (saúde sem a ficha). */
+  soFicha: number
 }
 
 /** Agrupa os ativos por fonte; ordem: mais pendentes primeiro, depois mais ativos. */
@@ -65,6 +67,7 @@ export function resumirPorFonte(itens: readonly ItemSaudeFonte[]): ResumoFonte[]
         porTipo: {},
         porCampoVinculo: {},
         comOutraFonte: 0,
+        soFicha: 0,
       }
       grupos.set(item.grupo, r)
     }
@@ -73,10 +76,23 @@ export function resumirPorFonte(itens: readonly ItemSaudeFonte[]): ResumoFonte[]
     else r.completos++
     if (item.apontamento) r.comApontamento++
     if (item.variasFontes) r.comOutraFonte++
+    if (soFaltaAFicha(item)) r.soFicha++
     for (const t of new Set(item.tipos)) r.porTipo[t] = (r.porTipo[t] ?? 0) + 1
     for (const c of new Set(item.faltasVinculo)) r.porCampoVinculo[c] = (r.porCampoVinculo[c] ?? 0) + 1
   }
   return [...grupos.values()].sort((a, b) => b.pendentes - a.pendentes || b.ativos - a.ativos)
+}
+
+/** A única pendência é a ficha de filiação do vínculo corrente. */
+export function soFaltaAFicha(item: Pick<ItemSaudeFonte, "tipos" | "faltasVinculo">): boolean {
+  const tipos = new Set(item.tipos)
+  const campos = new Set(item.faltasVinculo)
+  return tipos.size === 1 && tipos.has("vinculo") && campos.size === 1 && campos.has("v_ficha")
+}
+
+/** Completos ÷ ativos contando como completo quem só não tem a ficha (uma casa). */
+export function saudeSemFicha(r: Pick<ResumoFonte, "ativos" | "completos" | "soFicha">): number {
+  return r.ativos > 0 ? Math.round(((r.completos + r.soFicha) / r.ativos) * 1000) / 10 : 0
 }
 
 /**
@@ -103,6 +119,7 @@ export function somarResumos(resumos: readonly ResumoFonte[], grupo: string): Re
     porTipo: {},
     porCampoVinculo: {},
     comOutraFonte: 0,
+    soFicha: 0,
   }
   for (const r of resumos) {
     soma.ativos += r.ativos
@@ -110,6 +127,7 @@ export function somarResumos(resumos: readonly ResumoFonte[], grupo: string): Re
     soma.pendentes += r.pendentes
     soma.comApontamento += r.comApontamento
     soma.comOutraFonte += r.comOutraFonte
+    soma.soFicha += r.soFicha
     for (const [k, n] of Object.entries(r.porTipo)) soma.porTipo[k] = (soma.porTipo[k] ?? 0) + n
     for (const [k, n] of Object.entries(r.porCampoVinculo)) soma.porCampoVinculo[k] = (soma.porCampoVinculo[k] ?? 0) + n
   }

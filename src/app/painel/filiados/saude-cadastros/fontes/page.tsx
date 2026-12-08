@@ -17,6 +17,7 @@ import { nomeCategoriaDaFonte, type ChaveCampoVinculo } from "@/lib/saude-cadast
 import {
   diferencaDaMedia,
   ROTULO_GRUPO_ESPECIAL,
+  saudeSemFicha,
   somarResumos,
   type ResumoFonte,
 } from "@/lib/saude-cadastros-fontes"
@@ -30,6 +31,7 @@ const MINIMO_ATIVOS = 10
 const ORDENS = {
   pendentes: "Mais pendentes",
   saude: "Pior saúde",
+  semFicha: "Pior saúde sem a ficha",
   ativos: "Mais ativos",
 } as const
 type Ordem = keyof typeof ORDENS
@@ -54,6 +56,8 @@ type Linha = ResumoFonte & {
   /** Grupo especial ou agregado: sem link para a ficha da fonte. */
   especial: boolean
   saude: number
+  /** Saúde contando como completo quem só não tem a ficha de filiação. */
+  semFicha: number
   /** Pontos percentuais de pendência acima (+) ou abaixo (−) da média geral. */
   diferenca: number | null
 }
@@ -91,6 +95,7 @@ export default async function SaudePorFontePage({
     categoria,
     especial,
     saude: percentualSaude(r.completos, r.ativos),
+    semFicha: saudeSemFicha(r),
     diferenca: diferencaDaMedia(r, totalAtivos, totalPendentes),
   })
 
@@ -107,7 +112,9 @@ export default async function SaudePorFontePage({
   })
 
   // Fontes pequenas viram uma linha só (não somem: a soma bate com o total).
-  const pequenas = todas ? [] : todasLinhas.filter((l) => !l.especial && l.ativos < MINIMO_ATIVOS)
+  const candidatas = todas ? [] : todasLinhas.filter((l) => !l.especial && l.ativos < MINIMO_ATIVOS)
+  // Uma só não vale o grupo: aparece com o próprio nome.
+  const pequenas = candidatas.length >= 2 ? candidatas : []
   let linhas = todas ? todasLinhas : todasLinhas.filter((l) => !pequenas.includes(l))
   if (pequenas.length > 0) {
     const soma = somarResumos(pequenas, "outras")
@@ -117,6 +124,8 @@ export default async function SaudePorFontePage({
   }
   linhas = ordenar(linhas, ordem)
 
+  const geral = somarResumos(todasLinhas, "todos")
+  const geralSemFicha = saudeSemFicha(geral)
   const fontesReais = todasLinhas.filter((l) => !l.especial)
   const emVariasFontes = todasLinhas.reduce((s, l) => s + l.comOutraFonte, 0)
   const saudeGeral = percentualSaude(totalAtivos - totalPendentes, totalAtivos)
@@ -125,7 +134,6 @@ export default async function SaudePorFontePage({
   const pendentesTop3 = top3.reduce((s, l) => s + l.pendentes, 0)
   const ativosTop3 = top3.reduce((s, l) => s + l.ativos, 0)
 
-  const geral = somarResumos(todasLinhas, "todos")
   const colunasCadastro = TIPOS_CADASTRO.filter((t) => linhas.some((l) => (l.porTipo[t] ?? 0) > 0))
   const colunasVinculo = CAMPOS_VINCULO.filter((c) => linhas.some((l) => (l.porCampoVinculo[c] ?? 0) > 0))
 
@@ -151,11 +159,16 @@ export default async function SaudePorFontePage({
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Numero
           titulo="Saúde geral"
           valor={`${saudeGeral.toLocaleString("pt-BR")}%`}
           nota={`${(totalAtivos - totalPendentes).toLocaleString("pt-BR")} de ${totalAtivos.toLocaleString("pt-BR")} ativos completos`}
+        />
+        <Numero
+          titulo="Sem contar a ficha"
+          valor={`${geralSemFicha.toLocaleString("pt-BR")}%`}
+          nota={`${geral.soFicha.toLocaleString("pt-BR")} ativos só têm a ficha de filiação pendente`}
         />
         <Numero
           titulo="Fontes com ativos"
@@ -217,6 +230,7 @@ export default async function SaudePorFontePage({
                 <TableHead>Fonte pagadora</TableHead>
                 <TableHead className="text-right">Ativos</TableHead>
                 <TableHead>Saúde</TableHead>
+                <TableHead title="Contando como completo quem só não tem a ficha de filiação">Sem a ficha</TableHead>
                 <TableHead className="text-right">Com pendência</TableHead>
                 <TableHead className="text-right">Parte dos pendentes</TableHead>
                 <TableHead className="text-right">Contra a média</TableHead>
@@ -225,7 +239,6 @@ export default async function SaudePorFontePage({
             </TableHeader>
             <TableBody>
               {linhas.map((l) => {
-                const faixa = faixaDaSaude(l.saude)
                 const link = urlPendentes(l.grupo)
                 return (
                   <TableRow key={l.grupo}>
@@ -255,15 +268,10 @@ export default async function SaudePorFontePage({
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{l.ativos.toLocaleString("pt-BR")}</TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2">
-                        <div className="bg-muted h-1.5 w-16 overflow-hidden rounded-full">
-                          <div className="h-full rounded-full" style={{ width: `${l.saude}%`, background: faixa.cor }} />
-                        </div>
-                        <span className="w-12 text-right text-sm tabular-nums">{l.saude.toLocaleString("pt-BR")}%</span>
-                        <Badge variant="outline" className={cn("hidden xl:inline-flex", faixa.classeBadge)}>
-                          {faixa.rotulo}
-                        </Badge>
-                      </div>
+                      <BarraSaude valor={l.saude} />
+                    </TableCell>
+                    <TableCell>
+                      <BarraSaude valor={l.semFicha} />
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {link && l.pendentes > 0 ? (
@@ -357,6 +365,7 @@ function ordenar(linhas: Linha[], ordem: Ordem): Linha[] {
   const chave: Record<Ordem, (l: Linha) => number> = {
     pendentes: (l) => -l.pendentes,
     saude: (l) => l.saude,
+    semFicha: (l) => l.semFicha,
     ativos: (l) => -l.ativos,
   }
   return [...linhas].sort(
@@ -417,6 +426,21 @@ function Celula({ n, ativos, href }: { n: number; ativos: number; href: string |
         </span>
       )}
     </TableCell>
+  )
+}
+
+function BarraSaude({ valor }: { valor: number }) {
+  const faixa = faixaDaSaude(valor)
+  return (
+    <div className="flex items-center gap-2">
+      <div className="bg-muted h-1.5 w-16 overflow-hidden rounded-full">
+        <div className="h-full rounded-full" style={{ width: `${valor}%`, background: faixa.cor }} />
+      </div>
+      <span className="w-12 text-right text-sm tabular-nums">{valor.toLocaleString("pt-BR")}%</span>
+      <Badge variant="outline" className={cn("hidden 2xl:inline-flex", faixa.classeBadge)}>
+        {faixa.rotulo}
+      </Badge>
+    </div>
   )
 }
 

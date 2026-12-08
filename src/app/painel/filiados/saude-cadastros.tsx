@@ -12,10 +12,11 @@ import { cadastrosPendentes } from "@/lib/db/filiacao-cadastros-pendentes"
 import { listarDuplicidades } from "@/lib/db/filiacao-duplicidades"
 import { saudeNumeracao, type SaudeNumeracao } from "@/lib/db/filiacao-matricula"
 import { contarDivergenciasAbertas } from "@/lib/db/votacao-divergencias"
+import { saudeSemFicha, somarResumos } from "@/lib/saude-cadastros-fontes"
 
 /** Cartão "Saúde dos cadastros": completos ÷ ativos, com atalho para os pendentes e as duplicidades. */
 export async function SaudeCadastros({ podeConfigurar }: { podeConfigurar: boolean }) {
-  const [{ ativos, pendentes, comApontamento }, duplicidades, numeracao, divergencias] = await Promise.all([
+  const [{ ativos, pendentes, comApontamento, porFonte }, duplicidades, numeracao, divergencias] = await Promise.all([
     cadastrosPendentes(),
     listarDuplicidades(),
     saudeNumeracao(1),
@@ -25,6 +26,9 @@ export async function SaudeCadastros({ podeConfigurar }: { podeConfigurar: boole
   const completos = ativos - pendentes
   const percentual = percentualSaude(completos, ativos)
   const faixa = faixaDaSaude(percentual)
+  // Quem só não tem a ficha de filiação: a falta mais comum, em todas as fontes.
+  const todos = somarResumos(porFonte, "todos")
+  const semFicha = saudeSemFicha(todos)
 
   return (
     <Card className="h-full">
@@ -62,6 +66,16 @@ export async function SaudeCadastros({ podeConfigurar }: { podeConfigurar: boole
             </>
           )}
         </p>
+        {todos.soFicha > 0 && (
+          <Link
+            href="/painel/filiados/saude-cadastros/fontes"
+            className="text-muted-foreground hover:text-foreground text-center text-xs underline-offset-2 hover:underline"
+          >
+            Sem contar a ficha de filiação:{" "}
+            <span className="tabular-nums">{semFicha.toLocaleString("pt-BR")}%</span> (
+            <span className="tabular-nums">{todos.soFicha.toLocaleString("pt-BR")}</span> só têm a ficha pendente)
+          </Link>
+        )}
         {gruposDuplicados > 0 && (
           <Link
             href="/painel/filiados/duplicidades"
