@@ -2,8 +2,9 @@ import { expect, test } from "playwright/test"
 
 import {
   GRUPO_SEM_VINCULO,
-  indiceConcentracao,
+  diferencaDaMedia,
   resumirPorFonte,
+  somarResumos,
   type ItemSaudeFonte,
 } from "../../src/lib/saude-cadastros-fontes"
 
@@ -53,10 +54,19 @@ test.describe("saúde dos cadastros por fonte", () => {
     expect(r.porCampoVinculo.v_ficha).toBe(1)
   })
 
-  test("concentração: parte nos pendentes ÷ parte nos ativos", () => {
-    const [r] = resumirPorFonte([item("f", ["cpf"]), item("f", ["cpf"]), item("f")])
-    // 2 de 4 pendentes (50%) com 3 de 12 ativos (25%) → 2×.
-    expect(indiceConcentracao(r, 12, 4)).toBeCloseTo(2)
-    expect(indiceConcentracao(r, 12, 0)).toBeNull()
+  test("diferença da média em pontos percentuais", () => {
+    const [r] = resumirPorFonte([item("f", ["cpf"]), item("f", ["cpf"]), item("f"), item("f")])
+    // Fonte com 50% pendentes; entidade com 3 de 12 (25%) → +25 p.p.
+    expect(diferencaDaMedia(r, 12, 3)).toBe(25)
+    expect(diferencaDaMedia(r, 12, 9)).toBe(-25)
+    expect(diferencaDaMedia(r, 0, 0)).toBeNull()
+  })
+
+  test("somar resumos junta contagens e mapas", () => {
+    const r = resumirPorFonte([item("a", ["cpf"], [], { apontamento: true }), item("b", ["vinculo"], ["v_ficha"]), item("b")])
+    const s = somarResumos(r, "todos")
+    expect(s).toMatchObject({ grupo: "todos", ativos: 3, completos: 1, pendentes: 2, comApontamento: 1 })
+    expect(s.porTipo).toEqual({ cpf: 1, vinculo: 1 })
+    expect(s.porCampoVinculo).toEqual({ v_ficha: 1 })
   })
 })

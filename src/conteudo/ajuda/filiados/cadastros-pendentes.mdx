@@ -188,12 +188,15 @@ saúde geral.
 | Saúde | Percentual dos ativos da fonte sem nenhuma pendência, nas mesmas faixas do medidor |
 | Com pendência | Quantos ativos da fonte têm pendência; o número abre a lista filtrada pela fonte |
 | Parte dos pendentes | Quanto a fonte representa no total de cadastros pendentes |
-| Concentração | Parte nos pendentes ÷ parte nos ativos. Acima de 1, a fonte tem mais pendências do que o tamanho dela explicaria; em vermelho quando passa de 1,2 com pelo menos 20 pendentes |
+| Contra a média | Percentual de cadastros com pendência da fonte menos o da entidade toda, em pontos percentuais. Positivo, a fonte está pior do que a média; em vermelho a partir de +10 com pelo menos 20 pendentes, em verde a partir de −10 |
 | O que mais falta | As três faltas mais comuns, com o percentual dos ativos da fonte |
 
 Abaixo, o quadro **O que falta em cada fonte** cruza fontes e pendências: cada
 célula é o percentual dos ativos da fonte com aquela falta (cor mais forte,
-falta maior) e abre a lista filtrada. Com a fonte escolhida, os cartões de
+falta maior) e abre a lista filtrada. A primeira linha, **Todos os ativos**, é a
+referência: uma falta que aparece em todas as fontes é um problema geral (a
+ficha de filiação, por exemplo); a que só aparece em algumas aponta para a
+origem dos dados daquela fonte. Com a fonte escolhida, os cartões de
 Cadastros pendentes e o **Exportar XLSX** contam só os cadastros dela; o X na
 etiqueta da fonte tira o filtro.
 
@@ -236,8 +239,9 @@ e a lista são recalculadas na hora.
 ## Como resolver
 
 **Onde fica:** Filiados → cartão **Saúde dos cadastros** → **Cadastros pendentes**.
-No alto, os botões **Possíveis duplicidades**, **Atualizar por lista** e
-**Configurar** (os três pedem Gestão da filiação). O campo **Nome ou CPF** busca na
+No alto, os botões **Saúde por fonte**, **Possíveis duplicidades**,
+**Divergências das votações**, **Atualizar por lista** e **Configurar** (os
+dois últimos pedem Gestão da filiação). O campo **Nome ou CPF** busca na
 lista; o X (**Limpar**) volta à lista completa. **Exportar XLSX** baixa a lista com
 o filtro da tela: as pendências, o que falta no vínculo e os apontamentos de cada um. A tabela mostra **Nome**, CPF,
 **Matrícula** e **Pendências**, 50 por página.

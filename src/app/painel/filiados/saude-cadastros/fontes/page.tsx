@@ -15,8 +15,9 @@ import { formatarDataHora } from "@/lib/formato"
 import { ROTULO_FALTA_VINCULO } from "@/lib/filiacao"
 import { nomeCategoriaDaFonte, type ChaveCampoVinculo } from "@/lib/saude-cadastros"
 import {
-  indiceConcentracao,
+  diferencaDaMedia,
   ROTULO_GRUPO_ESPECIAL,
+  somarResumos,
   type ResumoFonte,
 } from "@/lib/saude-cadastros-fontes"
 import { cn } from "@/lib/utils"
@@ -29,7 +30,6 @@ const MINIMO_ATIVOS = 10
 const ORDENS = {
   pendentes: "Mais pendentes",
   saude: "Pior saúde",
-  concentracao: "Maior concentração",
   ativos: "Mais ativos",
 } as const
 type Ordem = keyof typeof ORDENS
@@ -54,7 +54,8 @@ type Linha = ResumoFonte & {
   /** Grupo especial ou agregado: sem link para a ficha da fonte. */
   especial: boolean
   saude: number
-  concentracao: number | null
+  /** Pontos percentuais de pendência acima (+) ou abaixo (−) da média geral. */
+  diferenca: number | null
 }
 
 const BASE = "/painel/filiados/saude-cadastros/fontes"
@@ -90,7 +91,7 @@ export default async function SaudePorFontePage({
     categoria,
     especial,
     saude: percentualSaude(r.completos, r.ativos),
-    concentracao: indiceConcentracao(r, totalAtivos, totalPendentes),
+    diferenca: diferencaDaMedia(r, totalAtivos, totalPendentes),
   })
 
   const todasLinhas: Linha[] = dados.porFonte.map((r) => {
@@ -109,26 +110,7 @@ export default async function SaudePorFontePage({
   const pequenas = todas ? [] : todasLinhas.filter((l) => !l.especial && l.ativos < MINIMO_ATIVOS)
   let linhas = todas ? todasLinhas : todasLinhas.filter((l) => !pequenas.includes(l))
   if (pequenas.length > 0) {
-    const soma: ResumoFonte = {
-      grupo: "outras",
-      ativos: 0,
-      completos: 0,
-      pendentes: 0,
-      comApontamento: 0,
-      porTipo: {},
-      porCampoVinculo: {},
-      comOutraFonte: 0,
-    }
-    for (const p of pequenas) {
-      soma.ativos += p.ativos
-      soma.completos += p.completos
-      soma.pendentes += p.pendentes
-      soma.comApontamento += p.comApontamento
-      soma.comOutraFonte += p.comOutraFonte
-      for (const [k, n] of Object.entries(p.porTipo)) soma.porTipo[k] = (soma.porTipo[k] ?? 0) + n
-      for (const [k, n] of Object.entries(p.porCampoVinculo))
-        soma.porCampoVinculo[k] = (soma.porCampoVinculo[k] ?? 0) + n
-    }
+    const soma = somarResumos(pequenas, "outras")
     linhas.push(
       completar(soma, `Outras ${pequenas.length} fontes (menos de ${MINIMO_ATIVOS} ativos cada)`, null, true)
     )
@@ -143,6 +125,7 @@ export default async function SaudePorFontePage({
   const pendentesTop3 = top3.reduce((s, l) => s + l.pendentes, 0)
   const ativosTop3 = top3.reduce((s, l) => s + l.ativos, 0)
 
+  const geral = somarResumos(todasLinhas, "todos")
   const colunasCadastro = TIPOS_CADASTRO.filter((t) => linhas.some((l) => (l.porTipo[t] ?? 0) > 0))
   const colunasVinculo = CAMPOS_VINCULO.filter((c) => linhas.some((l) => (l.porCampoVinculo[c] ?? 0) > 0))
 
@@ -201,8 +184,8 @@ export default async function SaudePorFontePage({
             <div>
               <CardTitle>Por fonte</CardTitle>
               <CardDescription>
-                Concentração = parte da fonte nos pendentes ÷ parte nos ativos. Acima de 1, a fonte tem mais
-                pendências do que o seu tamanho explicaria.
+                “Contra a média” compara o percentual de cadastros com pendência da fonte com o da entidade
+                toda (em pontos percentuais): positivo, a fonte está pior do que a média.
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-1 text-xs">
@@ -236,7 +219,7 @@ export default async function SaudePorFontePage({
                 <TableHead>Saúde</TableHead>
                 <TableHead className="text-right">Com pendência</TableHead>
                 <TableHead className="text-right">Parte dos pendentes</TableHead>
-                <TableHead className="text-right">Concentração</TableHead>
+                <TableHead className="text-right">Contra a média</TableHead>
                 <TableHead>O que mais falta</TableHead>
               </TableRow>
             </TableHeader>
@@ -295,7 +278,7 @@ export default async function SaudePorFontePage({
                       {totalPendentes > 0 ? `${((l.pendentes / totalPendentes) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      <Concentracao valor={l.concentracao} pendentes={l.pendentes} />
+                      <Diferenca valor={l.diferenca} pendentes={l.pendentes} />
                     </TableCell>
                     <TableCell className="text-muted-foreground max-w-80 text-xs">{principaisFaltas(l)}</TableCell>
                   </TableRow>
@@ -333,6 +316,15 @@ export default async function SaudePorFontePage({
                 </TableRow>
               </TableHeader>
               <TableBody>
+                <TableRow className="bg-muted/40">
+                  <TableCell className="bg-muted sticky left-0 text-sm font-semibold">Todos os ativos</TableCell>
+                  {colunasCadastro.map((t) => (
+                    <Celula key={t} n={geral.porTipo[t] ?? 0} ativos={totalAtivos} href={`${PENDENTES}?tipo=${t}`} />
+                  ))}
+                  {colunasVinculo.map((c) => (
+                    <Celula key={c} n={geral.porCampoVinculo[c] ?? 0} ativos={totalAtivos} href={`${PENDENTES}?tipo=vinculo`} />
+                  ))}
+                </TableRow>
                 {linhas.map((l) => (
                   <TableRow key={l.grupo}>
                     <TableCell className="bg-background sticky left-0 max-w-56 truncate text-sm font-medium" title={l.nome}>
@@ -365,7 +357,6 @@ function ordenar(linhas: Linha[], ordem: Ordem): Linha[] {
   const chave: Record<Ordem, (l: Linha) => number> = {
     pendentes: (l) => -l.pendentes,
     saude: (l) => l.saude,
-    concentracao: (l) => -(l.concentracao ?? -Infinity),
     ativos: (l) => -l.ativos,
   }
   return [...linhas].sort(
@@ -392,15 +383,13 @@ function principaisFaltas(l: Linha): string {
     .join(" · ")
 }
 
-function Concentracao({ valor, pendentes }: { valor: number | null; pendentes: number }) {
+function Diferenca({ valor, pendentes }: { valor: number | null; pendentes: number }) {
   if (valor === null) return <span className="text-muted-foreground">—</span>
   // Destaque só com volume: 2 pendentes num grupo de 3 não diz nada.
-  const destaque = pendentes >= 20 && valor >= 1.2
-  return (
-    <span className={cn(destaque && "text-destructive font-semibold")}>
-      {valor.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}×
-    </span>
-  )
+  const pior = pendentes >= 20 && valor >= 10
+  const melhor = valor <= -10
+  const texto = `${valor > 0 ? "+" : valor < 0 ? "−" : ""}${Math.abs(valor).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`
+  return <span className={cn(pior && "text-destructive font-semibold", melhor && "text-success-fg")}>{texto}</span>
 }
 
 function Celula({ n, ativos, href }: { n: number; ativos: number; href: string | null }) {

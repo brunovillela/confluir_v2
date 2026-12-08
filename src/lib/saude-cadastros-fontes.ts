@@ -80,11 +80,38 @@ export function resumirPorFonte(itens: readonly ItemSaudeFonte[]): ResumoFonte[]
 }
 
 /**
- * Quanto a fonte pesa nas pendências em relação ao seu tamanho: participação
- * nos pendentes ÷ participação nos ativos. Acima de 1, a fonte concentra mais
- * pendências do que o seu tamanho explicaria. null quando não há base.
+ * Percentual de pendentes da fonte menos o da entidade toda, em pontos
+ * percentuais (uma casa). Positivo = pior do que a média. null sem base.
+ *
+ * Não é "parte nos pendentes ÷ parte nos ativos": com a saúde geral baixa
+ * (85% pendentes em 08/12/2026) esse índice tem teto em ativos ÷ pendentes
+ * (≈ 1,18) e não separa as fontes.
  */
-export function indiceConcentracao(r: ResumoFonte, totalAtivos: number, totalPendentes: number): number | null {
-  if (r.ativos === 0 || totalAtivos === 0 || totalPendentes === 0) return null
-  return (r.pendentes / totalPendentes) / (r.ativos / totalAtivos)
+export function diferencaDaMedia(r: ResumoFonte, totalAtivos: number, totalPendentes: number): number | null {
+  if (r.ativos === 0 || totalAtivos === 0) return null
+  return Math.round((r.pendentes / r.ativos - totalPendentes / totalAtivos) * 1000) / 10
+}
+
+/** Soma vários resumos num só (linha "outras fontes" e a de referência). */
+export function somarResumos(resumos: readonly ResumoFonte[], grupo: string): ResumoFonte {
+  const soma: ResumoFonte = {
+    grupo,
+    ativos: 0,
+    completos: 0,
+    pendentes: 0,
+    comApontamento: 0,
+    porTipo: {},
+    porCampoVinculo: {},
+    comOutraFonte: 0,
+  }
+  for (const r of resumos) {
+    soma.ativos += r.ativos
+    soma.completos += r.completos
+    soma.pendentes += r.pendentes
+    soma.comApontamento += r.comApontamento
+    soma.comOutraFonte += r.comOutraFonte
+    for (const [k, n] of Object.entries(r.porTipo)) soma.porTipo[k] = (soma.porTipo[k] ?? 0) + n
+    for (const [k, n] of Object.entries(r.porCampoVinculo)) soma.porCampoVinculo[k] = (soma.porCampoVinculo[k] ?? 0) + n
+  }
+  return soma
 }
