@@ -14,6 +14,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Funcionários → Relatório (novo, botão no alto da lista): escolha o recorte (situação, lotação, cargo, departamento, tipo de contrato, jornada, sexo, dependentes, mês do aniversário, idade e período de admissão) e as colunas — dados pessoais, contatos, vínculo (função, jornada, tempo de casa, desligamento) e carreira (nível, salário-base, anuênio) —, e exporte em CSV ou imprima. Atalhos prontos: aniversariantes do mês, contatos, tempo de casa, carreira, dados pessoais e desligados. Só para a Gestão de Pessoal.
 - Funcionários → Relatório: o Exportar CSV sai com as colunas e filtros marcados na tela, mesmo sem clicar em Aplicar; no arquivo, o salário-base vem como número (dá para somar no Excel) e a matrícula mantém o zero à esquerda. A ordem por matrícula segue a sequência natural, com quem não tem matrícula sempre no fim.
+- Funcionários → Relatório → Resumo (novo, acima da tabela): total de pessoas, idade média, tempo de casa médio e soma e média do salário-base, mais a distribuição por lotação, departamento principal, cargo, faixa etária, tempo de casa, tipo de contrato e sexo — sempre do recorte filtrado. Clicar numa barra filtra o relatório por ela.
 
 ### Gestão
 

@@ -8,6 +8,7 @@ import {
   filtrarFuncionarios,
   formatarTempoDeCasa,
   pedidoDeColunas,
+  resumoFuncionarios,
   SEM_VALOR,
   tempoDeCasaMeses,
   valorCsv,
@@ -135,5 +136,35 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(pedidoDeColunas([], "cargo,nome")).toBe("cargo,nome")
     expect(categoriasDasColunas(["nome", "whatsapp"])).toEqual(["identificacao"])
     expect(categoriasDasColunas(["nome", "cpf", "cargo", "salarioBase"])).toEqual(["identificacao", "cpf", "trabalhista", "financeiro"])
+  })
+
+  test("resumo: médias, salário só de quem tem nível, grupos com 'Não informado' e faixas", () => {
+    const l = [
+      pessoa({ nome: "A", nascimento: "1990-01-01", admissao: "2016-12-09", lotacao: "Sede", departamentos: ["Jurídico", "RH"], salarioBase: 4000, dependentes: 2 }),
+      pessoa({ nome: "B", nascimento: "1980-06-15", admissao: "2025-06-09", lotacao: "Sede", salarioBase: 3000 }),
+      pessoa({ nome: "C", admissao: "2026-10-01", lotacao: null, departamentos: ["RH"] }),
+    ]
+    const r = resumoFuncionarios(l, HOJE)
+    expect(r.total).toBe(3)
+    expect(r.comIdade).toBe(2)
+    expect(r.idadeMedia).toBe((36 + 46) / 2)
+    expect(r.salario).toEqual({ soma: 7000, media: 3500, com: 2 })
+    expect(r.comDependentes).toBe(1)
+    expect(r.porLotacao.map((f) => [f.nome, f.quantidade])).toEqual([["Sede", 2], ["Não informado", 1]])
+    expect(r.porLotacao[1].filtro).toEqual({ lotacao: SEM_VALOR })
+    // Departamento: só o principal (a soma fecha com o total).
+    expect(r.porDepartamento.map((f) => [f.nome, f.quantidade])).toEqual([["Jurídico", 1], ["RH", 1], ["Não informado", 1]])
+    expect(r.porFaixaEtaria.map((f) => f.nome)).toEqual(["35 a 44 anos", "45 a 54 anos", "Não informado"])
+    expect(r.porFaixaEtaria[0].filtro).toEqual({ idadeMin: "35", idadeMax: "44" })
+    expect(r.porTempoCasa.map((f) => [f.nome, f.quantidade])).toEqual([["Menos de 1 ano", 1], ["1 a 4 anos", 1], ["10 a 19 anos", 1]])
+  })
+
+  test("resumo: além de 8 valores, o resto vira 'Outros' (sem filtro)", () => {
+    const l = Array.from({ length: 11 }, (_, i) => pessoa({ nome: "P" + i, cargo: "Cargo " + String(i).padStart(2, "0") }))
+    const r = resumoFuncionarios(l, HOJE)
+    expect(r.porCargo).toHaveLength(9)
+    expect(r.porCargo[8]).toMatchObject({ nome: "Outros (3)", quantidade: 3, outros: true })
+    expect(r.porCargo[8].filtro).toBeUndefined()
+    expect(resumoFuncionarios(l.slice(0, 9), HOJE).porCargo).toHaveLength(9)
   })
 })

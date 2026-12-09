@@ -431,3 +431,144 @@ export function csvFuncionarios(linhas: LinhaRelatorioFuncionario[], colunas: Co
     [cabecalho.join(";"), ...linhas.map((l) => colunas.map((c) => escapar(valorCsv(l, c, hoje))).join(";"))].join("\r\n")
   )
 }
+
+// ── Resumo com totais (09/12/2026) ──────────────────────────────────────────
+
+export type FatiaResumo = {
+  nome: string
+  quantidade: number
+  /** Resto agregado além do limite ("Outros"). */
+  outros?: boolean
+  /** Campo vazio ("Não informado"). */
+  vazio?: boolean
+  /** Filtro que esta fatia aplica no relatório (sem ele, a fatia não é clicável). */
+  filtro?: FiltrosRelatorioFuncionarios
+}
+
+export type ResumoFuncionarios = {
+  total: number
+  idadeMedia: number | null
+  comIdade: number
+  tempoCasaMedioMeses: number | null
+  comAdmissao: number
+  /** Salário-base do nível: só de quem tem lançamento de carreira. */
+  salario: { soma: number; media: number; com: number } | null
+  comDependentes: number
+  totalDependentes: number
+  porLotacao: FatiaResumo[]
+  porCargo: FatiaResumo[]
+  porDepartamento: FatiaResumo[]
+  porSexo: FatiaResumo[]
+  porContrato: FatiaResumo[]
+  porFaixaEtaria: FatiaResumo[]
+  porTempoCasa: FatiaResumo[]
+}
+
+export const FAIXAS_ETARIAS = [
+  { nome: "Até 24 anos", min: 0, max: 24 },
+  { nome: "25 a 34 anos", min: 25, max: 34 },
+  { nome: "35 a 44 anos", min: 35, max: 44 },
+  { nome: "45 a 54 anos", min: 45, max: 54 },
+  { nome: "55 a 64 anos", min: 55, max: 64 },
+  { nome: "65 anos ou mais", min: 65, max: null },
+] as const
+
+export const FAIXAS_TEMPO_CASA = [
+  { nome: "Menos de 1 ano", min: 0, max: 0 },
+  { nome: "1 a 4 anos", min: 1, max: 4 },
+  { nome: "5 a 9 anos", min: 5, max: 9 },
+  { nome: "10 a 19 anos", min: 10, max: 19 },
+  { nome: "20 anos ou mais", min: 20, max: null },
+] as const
+
+/**
+ * Contagem por valor, da maior para a menor; além de `limite` valores, o resto
+ * vira "Outros"; o vazio vem por último como "Não informado".
+ */
+function agrupar(
+  valores: (string | null)[],
+  campo: "lotacao" | "cargo" | "departamento" | "sexo" | "contrato",
+  limite = 8
+): FatiaResumo[] {
+  const conta = new Map<string, number>()
+  let vazios = 0
+  for (const v of valores) {
+    if (!v) vazios++
+    else conta.set(v, (conta.get(v) ?? 0) + 1)
+  }
+  const ordenadas = [...conta.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"))
+  // Um "Outros" com um valor só não poupa nada: mostra o valor.
+  const corte = ordenadas.length > limite + 1 ? limite : ordenadas.length
+  const fatias: FatiaResumo[] = ordenadas.slice(0, corte).map(([nome, quantidade]) => ({ nome, quantidade, filtro: { [campo]: nome } }))
+  const resto = ordenadas.slice(corte)
+  if (resto.length) {
+    fatias.push({ nome: `Outros (${resto.length})`, quantidade: resto.reduce((s, [, q]) => s + q, 0), outros: true })
+  }
+  if (vazios) fatias.push({ nome: "Não informado", quantidade: vazios, vazio: true, filtro: { [campo]: SEM_VALOR } })
+  return fatias
+}
+
+/** Faixas em ordem fixa (não por tamanho); faixas sem ninguém ficam de fora. */
+function porFaixas(
+  valores: (number | null)[],
+  faixas: readonly { nome: string; min: number; max: number | null }[],
+  filtro?: (f: { min: number; max: number | null }) => FiltrosRelatorioFuncionarios
+): FatiaResumo[] {
+  const fatias: FatiaResumo[] = faixas.map((f) => ({
+    nome: f.nome,
+    quantidade: valores.filter((v) => v !== null && v >= f.min && (f.max === null || v <= f.max)).length,
+    filtro: filtro?.(f),
+  }))
+  const vazios = valores.filter((v) => v === null).length
+  return [...fatias.filter((f) => f.quantidade > 0), ...(vazios ? [{ nome: "Não informado", quantidade: vazios, vazio: true }] : [])]
+}
+
+/** Totais e distribuições do recorte (as mesmas linhas da tabela). */
+export function resumoFuncionarios(linhas: LinhaRelatorioFuncionario[], hoje: string): ResumoFuncionarios {
+  const idades = linhas.map((l) => idade(l, hoje))
+  const meses = linhas.map((l) => tempoDeCasaMeses(l, hoje))
+  const comIdade = idades.filter((i): i is number => i !== null)
+  const comMeses = meses.filter((m): m is number => m !== null)
+  const salarios = linhas.map((l) => l.salarioBase).filter((s): s is number => s !== null && Number.isFinite(s))
+  const soma = salarios.reduce((s, v) => s + v, 0)
+  const media = (xs: number[]) => (xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : null)
+  return {
+    total: linhas.length,
+    idadeMedia: media(comIdade),
+    comIdade: comIdade.length,
+    tempoCasaMedioMeses: media(comMeses),
+    comAdmissao: comMeses.length,
+    salario: salarios.length ? { soma, media: soma / salarios.length, com: salarios.length } : null,
+    comDependentes: linhas.filter((l) => l.dependentes > 0).length,
+    totalDependentes: linhas.reduce((s, l) => s + l.dependentes, 0),
+    porLotacao: agrupar(
+      linhas.map((l) => l.lotacao),
+      "lotacao"
+    ),
+    porCargo: agrupar(
+      linhas.map((l) => l.cargo),
+      "cargo"
+    ),
+    // Só o principal: cada pessoa conta uma vez e a soma fecha com o total.
+    porDepartamento: agrupar(
+      linhas.map((l) => l.departamentos[0] ?? null),
+      "departamento"
+    ),
+    porSexo: agrupar(
+      linhas.map((l) => l.sexo),
+      "sexo"
+    ),
+    porContrato: agrupar(
+      linhas.map((l) => l.contrato),
+      "contrato"
+    ),
+    porFaixaEtaria: porFaixas(idades, FAIXAS_ETARIAS, (f) => ({
+      idadeMin: String(f.min),
+      idadeMax: f.max === null ? undefined : String(f.max),
+    })),
+    porTempoCasa: porFaixas(
+      meses.map((m) => (m === null ? null : Math.floor(m / 12))),
+      FAIXAS_TEMPO_CASA
+    ),
+  }
+}

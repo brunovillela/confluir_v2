@@ -23,12 +23,14 @@ import {
   opcoesDe,
   ORDENS_FUNCIONARIOS,
   pedidoDeColunas,
+  resumoFuncionarios,
   SEM_VALOR,
   valorDaColuna,
   type FiltrosRelatorioFuncionarios,
 } from "@/lib/pessoal-relatorio"
 
 import { BotaoImprimirRelatorio } from "./botao-imprimir"
+import { ResumoRelatorio } from "./resumo"
 
 export const metadata: Metadata = { title: "Relatório de funcionários — Confluir" }
 
@@ -100,6 +102,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
   const base = await baseRelatorioFuncionarios()
   const linhas = filtrarFuncionarios(base, filtros, hoje)
 
+  const resumo = resumoFuncionarios(linhas, hoje)
   // Recorte aplicado (o que está na tabela e sai na impressão).
   const consultaAplicada = urlDe({ ...filtros, colunas: colunas.join(",") }).split("?")[1] ?? ""
   const filtroAtivo = CHAVES_FILTRO_FUNCIONARIOS.some(
@@ -282,6 +285,21 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
           </form>
         </CardContent>
       </Card>
+
+      {linhas.length > 0 && (
+        <GrupoColapsavel
+          titulo="Resumo"
+          descricao="Totais e distribuições deste recorte; clique numa barra para filtrar por ela."
+          aberto
+        >
+          <div className="pt-2">
+            <ResumoRelatorio
+              resumo={resumo}
+              hrefDe={(f) => (f.filtro ? urlDe({ ...filtros, colunas: colunas.join(","), ...f.filtro }) : null)}
+            />
+          </div>
+        </GrupoColapsavel>
+      )}
 
       <Card className="print:border-0 print:shadow-none">
         <CardHeader className="print:hidden">
