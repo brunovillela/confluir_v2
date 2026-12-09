@@ -17,6 +17,7 @@ import {
   CHAVES_FILTRO_FUNCIONARIOS,
   COLUNAS_FUNCIONARIOS,
   colunasDoPedido,
+  consultaCanonicaRelatorio,
   departamentosDe,
   filtrarFuncionarios,
   MESES,
@@ -29,6 +30,10 @@ import {
   type FiltrosRelatorioFuncionarios,
 } from "@/lib/pessoal-relatorio"
 
+import { FiltrosSalvos } from "@/app/painel/ferramentas/filtros-salvos"
+import { listarFiltrosSalvos } from "@/lib/db/filtros-salvos"
+
+import { excluirModeloAction, salvarModeloAction } from "./actions"
 import { BotaoImprimirRelatorio } from "./botao-imprimir"
 import { ResumoRelatorio } from "./resumo"
 
@@ -88,7 +93,7 @@ function urlDe(filtros: FiltrosRelatorioFuncionarios): string {
 
 export default async function RelatorioFuncionariosPage({ searchParams }: { searchParams: Promise<Params> }) {
   // Só a gestão: o relatório leva CPF, nascimento e salário.
-  await requirePermissao("pessoal_gestao")
+  const sessao = await requirePermissao("pessoal_gestao")
   const hoje = hojeSP()
   const { col, ...brutos } = await searchParams
   // As colunas chegam como checkboxes "col" (uma por coluna) ou como "colunas" (CSV, nos atalhos).
@@ -99,7 +104,10 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
     if (typeof v === "string" && v) filtros[k] = v
   }
   const colunas = colunasDoPedido(filtros.colunas)
-  const base = await baseRelatorioFuncionarios()
+  const [base, modelos] = await Promise.all([
+    baseRelatorioFuncionarios(),
+    listarFiltrosSalvos("funcionarios_relatorio", String(sessao.usuario.id)),
+  ])
   const linhas = filtrarFuncionarios(base, filtros, hoje)
 
   const resumo = resumoFuncionarios(linhas, hoje)
@@ -145,12 +153,28 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 print:hidden" aria-label="Atalhos">
-        {atalhosRelatorio(hoje).map((a) => (
-          <Button key={a.rotulo} variant="outline" size="sm" asChild title={a.descricao}>
-            <Link href={urlDe(a.filtros)}>{a.rotulo}</Link>
-          </Button>
-        ))}
+      {/* Atalhos prontos + modelos salvos (da pessoa ou compartilhados com a equipe). */}
+      <div className="print:hidden">
+        <FiltrosSalvos
+          pagina="funcionarios_relatorio"
+          base="/painel/pessoal/funcionarios/relatorio"
+          consultaAtual={consultaCanonicaRelatorio(filtros)}
+          salvarAction={salvarModeloAction}
+          excluirAction={excluirModeloAction}
+          rotulo="Modelos:"
+          rotuloSalvar="Salvar como modelo"
+          exemploNome="Lista do plano de saúde"
+          atalhos={[
+            ...atalhosRelatorio(hoje).map((a) => ({
+              id: `fixo-${a.rotulo}`,
+              nome: a.rotulo,
+              consulta: consultaCanonicaRelatorio(a.filtros),
+              descricao: a.descricao,
+              fixo: true,
+            })),
+            ...modelos,
+          ]}
+        />
       </div>
 
       <Card className="print:hidden">

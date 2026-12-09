@@ -572,3 +572,36 @@ export function resumoFuncionarios(linhas: LinhaRelatorioFuncionario[], hoje: st
     ),
   }
 }
+
+// ── Modelos salvos (09/12/2026) ─────────────────────────────────────────────
+
+/**
+ * A consulta do relatório em forma canônica: é o que se grava num modelo
+ * salvo e o que se compara para marcar o modelo ativo. Chaves em ordem
+ * alfabética; fora os valores vazios e os padrões (situação "ativos", ordem
+ * por nome crescente, "todos" e as colunas padrão), para que o mesmo recorte
+ * dê sempre o mesmo texto. A busca livre fica de fora: um modelo é um recorte,
+ * não a procura por uma pessoa (e assim não guarda nome nem CPF).
+ */
+export function consultaCanonicaRelatorio(entrada: FiltrosRelatorioFuncionarios | Record<string, string | undefined>): string {
+  const f = entrada as Record<string, string | undefined>
+  const p = new URLSearchParams()
+  for (const chave of [...CHAVES_FILTRO_FUNCIONARIOS].sort()) {
+    if (chave === "busca") continue
+    let v = String(f[chave] ?? "").trim()
+    if (!v || v === "todos") continue
+    if (chave === "situacao" && v === "ativos") continue
+    if (chave === "ordem" && v === "nome") continue
+    if (chave === "dir" && v === "asc") continue
+    if (chave === "colunas") {
+      const cols = colunasDoPedido(v)
+      // As padrão, em qualquer ordem, são "sem escolha" (a tela as mostra na ordem da lista).
+      if (cols.length === COLUNAS_PADRAO.length && COLUNAS_PADRAO.every((c) => cols.includes(c))) continue
+      v = cols.join(",")
+    } else {
+      v = v.slice(0, 120)
+    }
+    p.set(chave, v)
+  }
+  return p.toString()
+}

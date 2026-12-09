@@ -13,7 +13,7 @@
 | [demandas_comentarios](#demandas_comentarios) | identificação | Comentário em uma demanda (origem Bubble), lido em lib/db/nucleo.ts. Tabela vazia. |
 | [demandas_departamentos](#demandas_departamentos) | — | Junção N:N entre tarefa de demanda e departamento envolvido (lib/db/departamentos.ts). |
 | [demandas_etiquetas](#demandas_etiquetas) | — | Etiquetas coloridas da entidade para as tarefas (nome único por entidade, cor de uma paleta fixa). |
-| [demandas_filtros_salvos](#demandas_filtros_salvos) | identificação | Atalhos de filtro de Tarefas e Demandas, da pessoa ou compartilhados com a equipe. |
+| [demandas_filtros_salvos](#demandas_filtros_salvos) | identificação | Atalhos de filtro salvos com nome, da pessoa ou compartilhados com a equipe: Tarefas, Demandas e o relatório de funcionários (pagina). |
 | [demandas_formularios](#demandas_formularios) | identificação | Formulários de pedido por setor: o pedido vira uma demanda do responsável, com as tarefas do modelo (Pedidos). |
 | [demandas_modelo_itens](#demandas_modelo_itens) | — | Tarefas e marcos de um modelo, com o prazo em dias relativos à data de referência. |
 | [demandas_modelos](#demandas_modelos) | — | Modelos de demanda ou de projeto, com as tarefas e marcos pré-montados (Ferramentas > Modelos). |
@@ -214,7 +214,7 @@ Checks: `demandas_etiquetas_cor_check` `CHECK ((cor = ANY (ARRAY['cinza'::text, 
 
 ## demandas_filtros_salvos
 
-Atalhos de filtro de Tarefas e Demandas, da pessoa ou compartilhados com a equipe.
+Atalhos de filtro salvos com nome, da pessoa ou compartilhados com a equipe: Tarefas, Demandas e o relatório de funcionários (pagina).
 
 - **LGPD:** identificação · titulares: funcionarios,diretores
 - **RLS:** ligado · policies: `tenant_isolation`
@@ -227,11 +227,11 @@ Atalhos de filtro de Tarefas e Demandas, da pessoa ou compartilhados com a equip
 | `usuario_id` | uuid | não |  | → usuarios (**cascade**) | identificação | Quem salvou o filtro. |
 | `pagina` | text | não |  |  |  |  |
 | `nome` | text | não |  |  |  |  |
-| `consulta` | text | não | `''::text` |  | nenhum | A consulta da página (parâmetros da URL, como responsavel=… e status=…), sem texto livre além da busca. |
+| `consulta` | text | não | `''::text` |  | nenhum | A consulta da página (parâmetros da URL, como responsavel=… e status=…), sem texto livre além da busca; no relatório de funcionários, sem a busca. |
 | `compartilhado` | boolean | não | `false` |  |  |  |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 
-Checks: `demandas_filtros_salvos_consulta_check` `CHECK ((char_length(consulta) <= 500))`; `demandas_filtros_salvos_nome_check` `CHECK (((char_length(nome) >= 1) AND (char_length(nome) <= 60)))`; `demandas_filtros_salvos_pagina_check` `CHECK ((pagina = ANY (ARRAY['tarefas'::text, 'demandas'::text])))`
+Checks: `demandas_filtros_salvos_consulta_check` `CHECK ((char_length(consulta) <= 1000))`; `demandas_filtros_salvos_nome_check` `CHECK (((char_length(nome) >= 1) AND (char_length(nome) <= 60)))`; `demandas_filtros_salvos_pagina_check` `CHECK ((pagina = ANY (ARRAY['tarefas'::text, 'demandas'::text, 'funcionarios_relatorio'::text])))`
 
 Índices: `demandas_filtros_salvos_idx`, `demandas_filtros_salvos_pkey`
 

@@ -3,6 +3,7 @@ import { expect, test } from "playwright/test"
 import {
   categoriasDasColunas,
   colunasDoPedido,
+  consultaCanonicaRelatorio,
   COLUNAS_PADRAO,
   csvFuncionarios,
   filtrarFuncionarios,
@@ -166,5 +167,19 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(r.porCargo[8]).toMatchObject({ nome: "Outros (3)", quantidade: 3, outros: true })
     expect(r.porCargo[8].filtro).toBeUndefined()
     expect(resumoFuncionarios(l.slice(0, 9), HOJE).porCargo).toHaveLength(9)
+  })
+
+  test("modelo salvo: consulta canônica sem padrões, sem busca, colunas na ordem da lista", () => {
+    expect(consultaCanonicaRelatorio({})).toBe("")
+    expect(consultaCanonicaRelatorio({ situacao: "ativos", ordem: "nome", dir: "asc", lotacao: "todos", colunas: COLUNAS_PADRAO.join(",") })).toBe("")
+    expect(consultaCanonicaRelatorio({ busca: "Ana 123.456", lotacao: "Sede" })).toBe("lotacao=Sede")
+    expect(consultaCanonicaRelatorio({ colunas: "cpf,nome,xx", situacao: "todos", dir: "desc", ordem: "admissao" })).toBe(
+      "colunas=nome%2Ccpf&dir=desc&ordem=admissao"
+    )
+    // A mesma escolha, vinda em outra ordem, dá o mesmo texto.
+    expect(consultaCanonicaRelatorio({ ordem: "admissao", dir: "desc", colunas: "nome,cpf" })).toBe(
+      consultaCanonicaRelatorio({ colunas: "cpf,nome", dir: "desc", ordem: "admissao" })
+    )
+    expect(consultaCanonicaRelatorio({ situacao: "desligados", departamento: SEM_VALOR })).toBe("departamento=__sem&situacao=desligados")
   })
 })

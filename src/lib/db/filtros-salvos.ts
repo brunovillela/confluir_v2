@@ -2,13 +2,14 @@ import "server-only"
 
 import { esquemaAusente, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { consultaCanonica, type PaginaFiltro } from "@/lib/ferramentas-acompanhamento"
+import { consultaCanonicaRelatorio } from "@/lib/pessoal-relatorio"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
  * FILTROS SALVOS (Onda 4, 23/11/2026): atalhos de um clique para Tarefas e
- * Demandas. Cada um guarda a consulta da página (em forma canônica); o
+ * Demandas — e, desde 09/12/2026, os modelos do relatório de funcionários. Cada um guarda a consulta da página (em forma canônica); o
  * compartilhado aparece para todos que veem a página, mas só quem salvou
  * apaga.
  */
@@ -23,10 +24,19 @@ export type FiltroSalvo = {
 }
 
 const TABELA = "demandas_filtros_salvos"
+
+/** Páginas com filtros salvos (a checagem da tabela aceita as mesmas). */
+export type PaginaFiltroSalvo = PaginaFiltro | "funcionarios_relatorio"
+
+function canonica(pagina: PaginaFiltroSalvo, consulta: string): string {
+  return pagina === "funcionarios_relatorio"
+    ? consultaCanonicaRelatorio(Object.fromEntries(new URLSearchParams(consulta.replace(/^\?/, "")).entries()))
+    : consultaCanonica(pagina, consulta)
+}
 /** Teto por pessoa e página: os atalhos cabem numa linha. */
 export const MAX_FILTROS_POR_PAGINA = 15
 
-export async function listarFiltrosSalvos(pagina: PaginaFiltro, usuarioId: string): Promise<FiltroSalvo[]> {
+export async function listarFiltrosSalvos(pagina: PaginaFiltroSalvo, usuarioId: string): Promise<FiltroSalvo[]> {
   const admin = await createAdminClient()
   const { data, error } = await admin
     .from(TABELA)
@@ -59,11 +69,11 @@ export async function listarFiltrosSalvos(pagina: PaginaFiltro, usuarioId: strin
 
 export async function salvarFiltro(
   usuarioId: string,
-  dados: { pagina: PaginaFiltro; nome: string; consulta: string; compartilhado: boolean }
+  dados: { pagina: PaginaFiltroSalvo; nome: string; consulta: string; compartilhado: boolean }
 ): Promise<{ erro?: string }> {
   const nome = dados.nome.trim().slice(0, 60)
   if (!nome) return { erro: "Dê um nome ao filtro." }
-  const consulta = consultaCanonica(dados.pagina, dados.consulta)
+  const consulta = canonica(dados.pagina, dados.consulta)
   if (!consulta) return { erro: "Escolha algum filtro antes de salvar." }
   const admin = await createAdminClient()
   const emp = await tenantAtual()
