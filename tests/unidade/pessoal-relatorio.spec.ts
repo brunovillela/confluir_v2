@@ -1,13 +1,16 @@
 import { expect, test } from "playwright/test"
 
 import {
+  categoriasDasColunas,
   colunasDoPedido,
   COLUNAS_PADRAO,
   csvFuncionarios,
   filtrarFuncionarios,
   formatarTempoDeCasa,
+  pedidoDeColunas,
   SEM_VALOR,
   tempoDeCasaMeses,
+  valorCsv,
   valorDaColuna,
   type LinhaRelatorioFuncionario,
 } from "../../src/lib/pessoal-relatorio"
@@ -103,5 +106,34 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(colunasDoPedido("cpf,nome")).toEqual(["nome", "cpf"])
     const csv = csvFuncionarios([base[0]], ["nome", "cpf", "dependentes"], HOJE)
     expect(csv).toBe("﻿Nome;CPF;Dependentes\r\nAna Souza;123.456.789-01;2")
+  })
+
+  test("CSV: salário como número, matrícula com zero preservada, fórmula neutralizada", () => {
+    const p = pessoa({ nome: "=HYPERLINK(\"x\")", matricula: "0123", salarioBase: 4200, whatsapp: null, nomeGuerra: "-Zé", email: "@a" })
+    expect(valorCsv(p, "salarioBase", HOJE)).toBe("4200,00")
+    expect(valorCsv(p, "matricula", HOJE)).toBe('="0123"')
+    expect(valorCsv(pessoa({ matricula: "123" }), "matricula", HOJE)).toBe("123")
+    expect(valorCsv(p, "nome", HOJE)).toBe("'=HYPERLINK(\"x\")")
+    expect(valorCsv(p, "nomeGuerra", HOJE)).toBe("'-Zé")
+    expect(valorCsv(p, "email", HOJE)).toBe("'@a")
+    expect(valorCsv(pessoa({ salarioBase: null }), "salarioBase", HOJE)).toBe("")
+    const csv = csvFuncionarios([p], ["matricula", "salarioBase"], HOJE)
+    expect(csv).toBe('﻿Matrícula;Salário-base do nível\r\n"=""0123""";4200,00')
+  })
+
+  test("ordem por matrícula: natural e vazio no fim nos dois sentidos", () => {
+    const l = [pessoa({ nome: "A", matricula: "10" }), pessoa({ nome: "B", matricula: null }), pessoa({ nome: "C", matricula: "9" }), pessoa({ nome: "D", matricula: "A12" })]
+    const asc = filtrarFuncionarios(l, { ordem: "matricula" }, HOJE).map((x) => x.nome)
+    const desc = filtrarFuncionarios(l, { ordem: "matricula", dir: "desc" }, HOJE).map((x) => x.nome)
+    expect(asc).toEqual(["C", "A", "D", "B"])
+    expect(desc).toEqual(["D", "A", "C", "B"])
+  })
+
+  test("colunas do formulário e categorias registradas", () => {
+    expect(pedidoDeColunas(["nome", "cpf"], "cargo")).toBe("nome,cpf")
+    expect(pedidoDeColunas("nome", undefined)).toBe("nome")
+    expect(pedidoDeColunas([], "cargo,nome")).toBe("cargo,nome")
+    expect(categoriasDasColunas(["nome", "whatsapp"])).toEqual(["identificacao"])
+    expect(categoriasDasColunas(["nome", "cpf", "cargo", "salarioBase"])).toEqual(["identificacao", "cpf", "trabalhista", "financeiro"])
   })
 })

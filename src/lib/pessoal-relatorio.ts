@@ -306,7 +306,7 @@ export function filtrarFuncionarios(
   const fator = f.dir === "desc" ? -1 : 1
   const texto = (a: string | null, b: string | null) =>
     // Vazio sempre no fim, nos dois sentidos.
-    !a && !b ? 0 : !a ? 1 / fator : !b ? -1 / fator : a.localeCompare(b, "pt-BR")
+    !a && !b ? 0 : !a ? 1 / fator : !b ? -1 / fator : a.localeCompare(b, "pt-BR", { numeric: true })
   const nome = (a: LinhaRelatorioFuncionario, b: LinhaRelatorioFuncionario) => (a.nome ?? "").localeCompare(b.nome ?? "", "pt-BR")
   return [...linhas].sort((a, b) => {
     let r = 0
@@ -322,12 +322,10 @@ export function filtrarFuncionarios(
         r = -texto(a.nascimento, b.nascimento)
         if (!a.nascimento || !b.nascimento) r = -r
         break
-      case "matricula": {
-        const na = Number(a.matricula) || Number.MAX_SAFE_INTEGER
-        const nb = Number(b.matricula) || Number.MAX_SAFE_INTEGER
-        r = na - nb
+      case "matricula":
+        // Ordem natural ("9" antes de "10"; "A12" entre as letras); vazio no fim.
+        r = texto(a.matricula, b.matricula)
         break
-      }
       case "cargo":
         r = texto(a.cargo, b.cargo)
         break
@@ -391,12 +389,45 @@ export function departamentosDe(base: LinhaRelatorioFuncionario[]): string[] {
   return [...new Set(base.flatMap((l) => l.departamentos))].sort((a, b) => a.localeCompare(b, "pt-BR"))
 }
 
+/**
+ * Célula do CSV. Difere da tela em dois pontos, por causa do Excel:
+ * - salário vai como número com vírgula ("4200,00"), que dá para somar;
+ * - matrícula com zero à esquerda vai como ="0123", senão o Excel corta o zero.
+ * Texto que começa com = + - @ (ou tab/CR) ganha um apóstrofo na frente: o
+ * Excel executaria como fórmula um nome ou contato digitado assim (CSV injection).
+ */
+export function valorCsv(l: LinhaRelatorioFuncionario, c: ColunaFuncionario, hoje: string): string {
+  if (c === "salarioBase") return l.salarioBase === null ? "" : l.salarioBase.toFixed(2).replace(".", ",")
+  const v = valorDaColuna(l, c, hoje)
+  if (c === "matricula" && /^0\d*$/.test(v)) return `="${v}"`
+  if (/^[=+\-@\t\r]/.test(v) && !/^-?\d+([.,]\d+)?$/.test(v)) return `'${v}`
+  return v
+}
+
+export type CategoriaColuna = "identificacao" | "cpf" | "trabalhista" | "financeiro"
+
+/** Categorias de dado pessoal que as colunas escolhidas levam (livro de exportações). */
+export function categoriasDasColunas(colunas: ColunaFuncionario[]): CategoriaColuna[] {
+  const grupo = (c: ColunaFuncionario) => COLUNAS_FUNCIONARIOS.find((x) => x.chave === c)?.grupo
+  const cats: CategoriaColuna[] = ["identificacao"]
+  if (colunas.includes("cpf")) cats.push("cpf")
+  if (colunas.some((c) => grupo(c) === "Vínculo")) cats.push("trabalhista")
+  if (colunas.some((c) => grupo(c) === "Carreira")) cats.push("financeiro")
+  return cats
+}
+
+/** Colunas do pedido: checkboxes "col" (uma por coluna) ou "colunas" (CSV, nos atalhos). */
+export function pedidoDeColunas(col: string | string[] | null | undefined, colunas: string | null | undefined): string | undefined {
+  const lista = Array.isArray(col) ? col : col ? [col] : []
+  return lista.length ? lista.join(",") : (colunas ?? undefined)
+}
+
 /** CSV com ";" e BOM (abre direto no Excel em português). */
 export function csvFuncionarios(linhas: LinhaRelatorioFuncionario[], colunas: ColunaFuncionario[], hoje: string): string {
   const escapar = (v: string) => (/[";\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
   const cabecalho = colunas.map((c) => COLUNAS_FUNCIONARIOS.find((x) => x.chave === c)?.rotulo ?? c)
   return (
     "﻿" +
-    [cabecalho.join(";"), ...linhas.map((l) => colunas.map((c) => escapar(valorDaColuna(l, c, hoje))).join(";"))].join("\r\n")
+    [cabecalho.join(";"), ...linhas.map((l) => colunas.map((c) => escapar(valorCsv(l, c, hoje))).join(";"))].join("\r\n")
   )
 }

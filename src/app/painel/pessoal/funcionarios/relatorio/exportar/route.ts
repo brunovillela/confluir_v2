@@ -6,10 +6,12 @@ import { baseRelatorioFuncionarios } from "@/lib/db/pessoal-relatorio"
 import { registrarExportacao } from "@/lib/exportacoes"
 import { podeAcessar } from "@/lib/permissoes"
 import {
+  categoriasDasColunas,
   CHAVES_FILTRO_FUNCIONARIOS,
   colunasDoPedido,
   csvFuncionarios,
   filtrarFuncionarios,
+  pedidoDeColunas,
   type FiltrosRelatorioFuncionarios,
 } from "@/lib/pessoal-relatorio"
 
@@ -25,6 +27,8 @@ export async function GET(request: NextRequest) {
     const v = searchParams.get(k)
     if (v) filtros[k] = v
   }
+  // O botão envia o formulário da tela (checkboxes "col"): sai o que está marcado, mesmo sem "Aplicar".
+  filtros.colunas = pedidoDeColunas(searchParams.getAll("col"), filtros.colunas)
   const hoje = hojeSP()
   const colunas = colunasDoPedido(filtros.colunas)
   const linhas = filtrarFuncionarios(await baseRelatorioFuncionarios(), filtros, hoje)
@@ -33,6 +37,8 @@ export async function GET(request: NextRequest) {
     recurso: "funcionarios_relatorio",
     formato: "csv",
     quantidade: linhas.length,
+    filtros: { colunas: colunas.join(",") },
+    categorias: categoriasDasColunas(colunas),
   })
   return new Response(csvFuncionarios(linhas, colunas, hoje), {
     headers: {

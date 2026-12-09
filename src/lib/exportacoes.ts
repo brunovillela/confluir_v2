@@ -74,6 +74,13 @@ export function rotuloRecurso(recurso: string): string {
   return (RECURSOS_EXPORTACAO as Record<string, { rotulo: string }>)[recurso]?.rotulo ?? recurso
 }
 
+/** Categorias do registro: as informadas, limitadas às do recurso; sem elas, as do recurso. */
+export function categoriasRegistradas(recurso: RecursoExportacao, informadas?: readonly CategoriaExportada[]): CategoriaExportada[] {
+  const doRecurso: readonly CategoriaExportada[] = RECURSOS_EXPORTACAO[recurso].categorias
+  if (!informadas) return [...doRecurso]
+  return doRecurso.filter((c) => informadas.includes(c))
+}
+
 /** Parâmetros da URL (sem `formato`, que vira coluna própria). */
 function filtrosDaUrl(url: URL): Record<string, string | string[]> {
   const f: Record<string, string | string[]> = {}
@@ -98,6 +105,12 @@ export async function registrarExportacao(
     quantidade: number | null
     /** Recorte legível quando a URL não conta tudo (ex.: id da rodada vem do caminho). */
     filtros?: Record<string, unknown>
+    /**
+     * Categorias que o arquivo leva de fato, quando o usuário escolhe as colunas
+     * (ex.: relatório de funcionários sem CPF). Só vale o que estiver dentro das
+     * categorias do recurso; sem isso, vale a lista toda do recurso.
+     */
+    categorias?: readonly CategoriaExportada[]
   }
 ): Promise<void> {
   const url = new URL(request.url)
@@ -114,7 +127,7 @@ export async function registrarExportacao(
         formato: dados.formato,
         filtros: { ...filtrosDaUrl(url), ...(dados.filtros ?? {}) },
         quantidade: dados.quantidade,
-        categorias: [...RECURSOS_EXPORTACAO[dados.recurso].categorias],
+        categorias: categoriasRegistradas(dados.recurso, dados.categorias),
       })
     if (error) console.error("Falha ao registrar exportação no livro:", error.message)
   } catch (e) {

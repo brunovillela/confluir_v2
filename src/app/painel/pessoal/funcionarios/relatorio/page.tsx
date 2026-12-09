@@ -22,12 +22,13 @@ import {
   MESES,
   opcoesDe,
   ORDENS_FUNCIONARIOS,
+  pedidoDeColunas,
   SEM_VALOR,
   valorDaColuna,
   type FiltrosRelatorioFuncionarios,
 } from "@/lib/pessoal-relatorio"
 
-import { BotaoImprimir } from "@/app/painel/filiados/relatorios/[modelo]/botao-imprimir"
+import { BotaoImprimirRelatorio } from "./botao-imprimir"
 
 export const metadata: Metadata = { title: "Relatório de funcionários — Confluir" }
 
@@ -89,7 +90,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
   const hoje = hojeSP()
   const { col, ...brutos } = await searchParams
   // As colunas chegam como checkboxes "col" (uma por coluna) ou como "colunas" (CSV, nos atalhos).
-  const pedido = Array.isArray(col) ? col.join(",") : (col ?? brutos.colunas)
+  const pedido = pedidoDeColunas(col, brutos.colunas)
   const filtros: FiltrosRelatorioFuncionarios = {}
   for (const k of CHAVES_FILTRO_FUNCIONARIOS) {
     const v = k === "colunas" ? pedido : brutos[k]
@@ -99,9 +100,8 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
   const base = await baseRelatorioFuncionarios()
   const linhas = filtrarFuncionarios(base, filtros, hoje)
 
-  const urlExportar = `/painel/pessoal/funcionarios/relatorio/exportar?${new URLSearchParams(
-    Object.entries({ ...filtros, colunas: colunas.join(",") }).filter(([, v]) => v) as [string, string][]
-  ).toString()}`
+  // Recorte aplicado (o que está na tabela e sai na impressão).
+  const consultaAplicada = urlDe({ ...filtros, colunas: colunas.join(",") }).split("?")[1] ?? ""
   const filtroAtivo = CHAVES_FILTRO_FUNCIONARIOS.some(
     (k) => filtros[k] && filtros[k] !== "todos" && !["ordem", "dir", "colunas", "busca"].includes(k) && !(k === "situacao" && filtros[k] === "ativos")
   )
@@ -125,13 +125,12 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" asChild>
-              <a href={urlExportar}>
-                <Download />
-                Exportar CSV
-              </a>
+            {/* Envia o formulário para a rota do CSV: sai o que está marcado agora, mesmo sem clicar em Aplicar. */}
+            <Button type="submit" form="form-relatorio" formAction="/painel/pessoal/funcionarios/relatorio/exportar" variant="outline">
+              <Download />
+              Exportar CSV
             </Button>
-            <BotaoImprimir />
+            <BotaoImprimirRelatorio consulta={consultaAplicada} colunas={colunas.join(",")} quantidade={linhas.length} />
           </div>
         </div>
       </div>
@@ -153,7 +152,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
 
       <Card className="print:hidden">
         <CardContent>
-          <form method="get" className="grid gap-4">
+          <form id="form-relatorio" method="get" className="grid gap-4">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="grid gap-1.5 sm:col-span-2">
                 <Label htmlFor="f-busca">Nome, CPF, matrícula ou cargo</Label>
