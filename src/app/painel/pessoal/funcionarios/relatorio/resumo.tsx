@@ -21,6 +21,7 @@ export function ResumoRelatorio({ resumo, hrefDe }: { resumo: ResumoFuncionarios
     { titulo: "Cargo", fatias: resumo.porCargo },
     { titulo: "Faixa etária", fatias: resumo.porFaixaEtaria },
     { titulo: "Tempo de casa", nota: "Até o desligamento, para quem já saiu.", fatias: resumo.porTempoCasa },
+    { titulo: "Situação das férias", nota: "Só de quem está ativo.", fatias: resumo.porFerias },
     { titulo: "Tipo de contrato", fatias: resumo.porContrato },
     { titulo: "Sexo", fatias: resumo.porSexo },
   ]

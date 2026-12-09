@@ -182,4 +182,40 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     )
     expect(consultaCanonicaRelatorio({ situacao: "desligados", departamento: SEM_VALOR })).toBe("departamento=__sem&situacao=desligados")
   })
+
+  test("dependentes: menores de 14/21, nomes com parentesco e idade, filtro", () => {
+    const l = pessoa({
+      nome: "Ana",
+      dependentes: 3,
+      dependentesLista: [
+        { nome: "Bia", parentesco: "Filho ou enteado", nascimento: "2018-05-01" },
+        { nome: "Caio", parentesco: "Filho ou enteado", nascimento: "2006-01-10" },
+        { nome: "Davi", parentesco: "Cônjuge", nascimento: null },
+      ],
+    })
+    expect(valorDaColuna(l, "dependentesMenores14", HOJE)).toBe("1")
+    expect(valorDaColuna(l, "dependentesMenores21", HOJE)).toBe("2")
+    expect(valorDaColuna(l, "dependentesNomes", HOJE)).toBe("Bia (Filho ou enteado, 8 anos); Caio (Filho ou enteado, 20 anos); Davi (Cônjuge)")
+    const sem = pessoa({ nome: "Edu", dependentes: 1, dependentesLista: [{ nome: "Fá", parentesco: "Cônjuge", nascimento: "1990-01-01" }] })
+    expect(filtrarFuncionarios([l, sem], { dependentes: "menores14" }, HOJE).map((x) => x.nome)).toEqual(["Ana"])
+    // Nomes com ";" vão entre aspas no CSV.
+    expect(csvFuncionarios([l], ["dependentesNomes"], HOJE).split("\r\n")[1].startsWith('"Bia')).toBe(true)
+  })
+
+  test("férias: colunas, filtro por situação, ordem pelo prazo e quadro do resumo", () => {
+    const venc = pessoa({ nome: "A", ferias: { chave: "vencendo", detalhe: "vence em 30 dias", saldo: 20, prazo: "2027-01-08", proximoInicio: null, proximoAutorizado: false } })
+    const marc = pessoa({ nome: "B", ferias: { chave: "marcadas", detalhe: "a partir de 05/01/2027", saldo: 10, prazo: "2027-06-30", proximoInicio: "2027-01-05", proximoAutorizado: false } })
+    const saiu = pessoa({ nome: "C", demissao: "2026-01-01", ferias: null })
+    expect(valorDaColuna(venc, "feriasSituacao", HOJE)).toBe("Prazo vencendo · vence em 30 dias")
+    expect(valorDaColuna(venc, "feriasSaldo", HOJE)).toBe("20")
+    expect(valorDaColuna(venc, "feriasPrazo", HOJE)).toBe("08/01/2027")
+    expect(valorDaColuna(marc, "feriasProximas", HOJE)).toBe("05/01/2027 (aguardando)")
+    expect(valorDaColuna(saiu, "feriasSituacao", HOJE)).toBe("")
+    expect(filtrarFuncionarios([venc, marc], { feriasSituacao: "marcadas" }, HOJE).map((x) => x.nome)).toEqual(["B"])
+    expect(filtrarFuncionarios([marc, venc, saiu], { situacao: "todos", ordem: "feriasPrazo" }, HOJE).map((x) => x.nome)).toEqual(["A", "B", "C"])
+    const r = resumoFuncionarios([venc, marc, saiu], HOJE)
+    expect(r.porFerias.map((f) => [f.nome, f.quantidade])).toEqual([["Prazo vencendo", 1], ["Férias marcadas", 1]])
+    expect(r.porFerias[0].filtro).toEqual({ feriasSituacao: "vencendo" })
+    expect(categoriasDasColunas(["nome", "feriasSaldo"])).toEqual(["identificacao", "trabalhista"])
+  })
 })

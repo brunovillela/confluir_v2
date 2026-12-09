@@ -2,8 +2,13 @@ import "server-only"
 
 import { listarFuncionarios } from "@/lib/db/pessoal"
 import { formatarAliquota, rotuloNivelSalarial } from "@/lib/db/carreira"
+import { hojeSP } from "@/lib/db/comum"
+import { listarPeriodosFerias, type PeriodoFerias } from "@/lib/db/ferias"
+import { situacaoDoFuncionario, type SituacaoFuncionario } from "@/lib/ferias-painel"
+import { formatarData } from "@/lib/formato"
 import { mensagemErro } from "@/lib/erro-amigavel"
-import type { LinhaRelatorioFuncionario } from "@/lib/pessoal-relatorio"
+import type { DependenteRelatorio, FeriasRelatorio, LinhaRelatorioFuncionario } from "@/lib/pessoal-relatorio"
+import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -21,6 +26,22 @@ function txt(v: unknown): string | null {
   return s ? s : null
 }
 
+/** O mesmo complemento da tela de Férias (DetalheSituacao), em texto. */
+function detalheFerias(s: SituacaoFuncionario): string | null {
+  const d = s.detalhe
+  if (!d) return null
+  switch (d.tipo) {
+    case "ate":
+      return `até ${formatarData(String(d.valor))}`
+    case "desde":
+      return `a partir de ${formatarData(String(d.valor))}`
+    case "em_dias":
+      return `vence em ${d.valor} dia${d.valor === 1 ? "" : "s"}`
+    case "venceu_em":
+      return `venceu em ${formatarData(String(d.valor))}`
+  }
+}
+
 function umaLinha<T>(v: unknown): T | null {
   return (Array.isArray(v) ? (v[0] ?? null) : (v ?? null)) as T | null
 }
@@ -33,7 +54,7 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
   const pessoas = lista.linhas.map((f) => f.usuarioId)
   const vinculos = lista.linhas.map((f) => f.id)
 
-  const [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes] = await Promise.all([
+  const [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes, periodosFerias] = await Promise.all([
     admin
       .from("usuarios")
       .select("id, nome_completo, nome_guerra, cpf, data_nascimento, sexo, estado_civil, escolaridade, whatsapp, email")
@@ -77,9 +98,12 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
       .order("id"),
     admin
       .from("pessoal_dependentes")
-      .select("funcionario_id, ativo")
+      .select("funcionario_id, ativo, nome_completo, grau_parentesco, nascimento")
       .eq("emp_proprietaria_id", emp)
-      .in("funcionario_id", pessoas),
+      .in("funcionario_id", pessoas)
+      .order("nascimento", { ascending: true, nullsFirst: false }),
+    // Os mesmos períodos e gozos da tela de Férias (lidos em lotes).
+    listarPeriodosFerias(),
   ])
   for (const r of [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes]) {
     if (r.error) throw new Error(`Falha ao montar o relatório de funcionários: ${mensagemErro(r.error)}`)
@@ -122,11 +146,34 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
     if (!anuenioDe.has(k)) anuenioDe.set(k, umaLinha<Linha>(a.nivelAtual))
   }
 
-  const dependentesDe = new Map<string, number>()
+  const dependentesDe = new Map<string, DependenteRelatorio[]>()
   for (const d of (dependentes.data ?? []) as Linha[]) {
     if (d.ativo === false) continue
     const k = String(d.funcionario_id)
-    dependentesDe.set(k, (dependentesDe.get(k) ?? 0) + 1)
+    dependentesDe.set(k, [
+      ...(dependentesDe.get(k) ?? []),
+      { nome: txt(d.nome_completo), parentesco: txt(d.grau_parentesco), nascimento: txt(d.nascimento)?.slice(0, 10) ?? null },
+    ])
+  }
+
+  const hoje = hojeSP()
+  const periodosDe = new Map<string, PeriodoFerias[]>()
+  for (const p of periodosFerias) {
+    if (!p.trabalhador_id) continue
+    periodosDe.set(p.trabalhador_id, [...(periodosDe.get(p.trabalhador_id) ?? []), p])
+  }
+  /** Férias só de quem está ativo: para quem saiu, "vencido" não faz sentido. */
+  const feriasDe = (usuarioId: string, admissao: string | null, demissao: string | null): FeriasRelatorio | null => {
+    if (!vinculoAtivo(demissao, hoje)) return null
+    const s = situacaoDoFuncionario(periodosDe.get(usuarioId) ?? [], hoje, admissao)
+    return {
+      chave: s.chave,
+      detalhe: detalheFerias(s),
+      saldo: s.saldo,
+      prazo: s.prazo,
+      proximoInicio: s.proximoGozo?.inicio ?? null,
+      proximoAutorizado: s.proximoGozo?.autorizado ?? false,
+    }
   }
 
   return lista.linhas.map((f) => {
@@ -170,7 +217,9 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
         : null,
       salarioBase: salario === null || salario === undefined || salario === "" ? null : Number(salario),
       anuenio: anuenio && anuenio.aliquota !== null && anuenio.aliquota !== undefined ? formatarAliquota(Number(anuenio.aliquota)) : null,
-      dependentes: dependentesDe.get(f.usuarioId) ?? 0,
+      dependentes: (dependentesDe.get(f.usuarioId) ?? []).length,
+      dependentesLista: dependentesDe.get(f.usuarioId) ?? [],
+      ferias: feriasDe(f.usuarioId, txt(f.contrato_admissao)?.slice(0, 10) ?? null, txt(f.contrato_demissao)?.slice(0, 10) ?? null),
     }
   })
 }

@@ -8,6 +8,7 @@
  * impressão. Atalhos prontos em ATALHOS_RELATORIO.
  */
 
+import { ORDEM_SITUACAO, ROTULO_SITUACAO, type ChaveSituacao } from "@/lib/ferias-painel"
 import { formatarData, formatarMoeda, formatarTelefone } from "@/lib/formato"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 
@@ -44,6 +45,24 @@ export type LinhaRelatorioFuncionario = {
   anuenio: string | null
   /** Dependentes ativos no cadastro do Pessoal. */
   dependentes: number
+  /** Os mesmos dependentes, com nome, parentesco e nascimento (AAAA-MM-DD). */
+  dependentesLista?: DependenteRelatorio[]
+  /** Férias (só de quem está ativo): a mesma situação da tela de Férias. */
+  ferias?: FeriasRelatorio | null
+}
+
+export type DependenteRelatorio = { nome: string | null; parentesco: string | null; nascimento: string | null }
+
+export type FeriasRelatorio = {
+  chave: ChaveSituacao
+  /** Complemento já em texto ("vence em 32 dias", "até 10/12/2026"). */
+  detalhe: string | null
+  /** Dias de saldo nos períodos em aberto (já descontados os gozos marcados). */
+  saldo: number
+  /** Fim do período concessivo em aberto que vence primeiro e ainda tem saldo. */
+  prazo: string | null
+  proximoInicio: string | null
+  proximoAutorizado: boolean
 }
 
 export const COLUNAS_FUNCIONARIOS = [
@@ -56,7 +75,6 @@ export const COLUNAS_FUNCIONARIOS = [
   { chave: "sexo", rotulo: "Sexo", grupo: "Pessoa" },
   { chave: "estadoCivil", rotulo: "Estado civil", grupo: "Pessoa" },
   { chave: "escolaridade", rotulo: "Escolaridade", grupo: "Pessoa" },
-  { chave: "dependentes", rotulo: "Dependentes", grupo: "Pessoa" },
   { chave: "whatsapp", rotulo: "WhatsApp", grupo: "Contato" },
   { chave: "email", rotulo: "E-mail (login)", grupo: "Contato" },
   { chave: "emailCorporativo", rotulo: "E-mail corporativo", grupo: "Contato" },
@@ -77,6 +95,14 @@ export const COLUNAS_FUNCIONARIOS = [
   { chave: "nivel", rotulo: "Nível salarial", grupo: "Carreira" },
   { chave: "salarioBase", rotulo: "Salário-base do nível", grupo: "Carreira" },
   { chave: "anuenio", rotulo: "Anuênio", grupo: "Carreira" },
+  { chave: "feriasSituacao", rotulo: "Situação das férias", grupo: "Férias" },
+  { chave: "feriasSaldo", rotulo: "Saldo de férias (dias)", grupo: "Férias" },
+  { chave: "feriasPrazo", rotulo: "Prazo para gozar", grupo: "Férias" },
+  { chave: "feriasProximas", rotulo: "Próximas férias", grupo: "Férias" },
+  { chave: "dependentes", rotulo: "Dependentes", grupo: "Dependentes" },
+  { chave: "dependentesMenores14", rotulo: "Menores de 14 anos", grupo: "Dependentes" },
+  { chave: "dependentesMenores21", rotulo: "Menores de 21 anos", grupo: "Dependentes" },
+  { chave: "dependentesNomes", rotulo: "Dependentes (nome, parentesco e idade)", grupo: "Dependentes" },
 ] as const
 
 export type ColunaFuncionario = (typeof COLUNAS_FUNCIONARIOS)[number]["chave"]
@@ -91,6 +117,7 @@ export const ORDENS_FUNCIONARIOS = [
   { chave: "matricula", rotulo: "Matrícula" },
   { chave: "cargo", rotulo: "Cargo" },
   { chave: "lotacao", rotulo: "Lotação" },
+  { chave: "feriasPrazo", rotulo: "Prazo das férias" },
 ] as const
 
 export type FiltrosRelatorioFuncionarios = {
@@ -108,6 +135,7 @@ export type FiltrosRelatorioFuncionarios = {
   idadeMin?: string
   idadeMax?: string
   dependentes?: string
+  feriasSituacao?: string
   ordem?: string
   dir?: string
   colunas?: string
@@ -128,6 +156,7 @@ export const CHAVES_FILTRO_FUNCIONARIOS: (keyof FiltrosRelatorioFuncionarios)[] 
   "idadeMin",
   "idadeMax",
   "dependentes",
+  "feriasSituacao",
   "ordem",
   "dir",
   "colunas",
@@ -179,6 +208,16 @@ export function atalhosRelatorio(hoje: string): { rotulo: string; descricao: str
       rotulo: "Dados pessoais",
       descricao: "CPF, nascimento, estado civil, dependentes",
       filtros: { colunas: "nome,cpf,nascimento,idade,sexo,estadoCivil,escolaridade,dependentes" },
+    },
+    {
+      rotulo: "Férias",
+      descricao: "Situação, saldo, prazo e próximas férias",
+      filtros: { ordem: "feriasPrazo", colunas: "nome,lotacao,feriasSituacao,feriasSaldo,feriasPrazo,feriasProximas" },
+    },
+    {
+      rotulo: "Dependentes",
+      descricao: "Quem tem dependentes, quantos são menores e os nomes",
+      filtros: { dependentes: "com", colunas: "nome,lotacao,dependentes,dependentesMenores14,dependentesMenores21,dependentesNomes" },
     },
     {
       rotulo: "Desligados",
@@ -300,6 +339,8 @@ export function filtrarFuncionarios(
     }
     if (f.dependentes === "com" && l.dependentes === 0) return false
     if (f.dependentes === "sem" && l.dependentes > 0) return false
+    if (f.dependentes === "menores14" && dependentesAbaixoDe(l, 14, hoje) === 0) return false
+    if (f.feriasSituacao && f.feriasSituacao !== "todos" && l.ferias?.chave !== f.feriasSituacao) return false
     return true
   })
 
@@ -332,11 +373,25 @@ export function filtrarFuncionarios(
       case "lotacao":
         r = texto(a.lotacao, b.lotacao)
         break
+      case "feriasPrazo":
+        r = texto(a.ferias?.prazo ?? null, b.ferias?.prazo ?? null)
+        break
       default:
         r = nome(a, b)
     }
     return fator * r || nome(a, b)
   })
+}
+
+/** Dependentes com idade abaixo de `anos` (sem nascimento não conta). */
+export function dependentesAbaixoDe(l: Pick<LinhaRelatorioFuncionario, "dependentesLista">, anos: number, hoje: string): number {
+  return (l.dependentesLista ?? []).filter((d) => d.nascimento && anosCompletos(d.nascimento, hoje) < anos).length
+}
+
+/** "Maria Souza (Filho ou enteado, 8 anos)". */
+export function rotuloDependente(d: DependenteRelatorio, hoje: string): string {
+  const extra = [d.parentesco, d.nascimento ? `${anosCompletos(d.nascimento, hoje)} anos` : null].filter(Boolean).join(", ")
+  return `${d.nome ?? "(sem nome)"}${extra ? ` (${extra})` : ""}`
 }
 
 function cpfFormatado(cpf: string | null): string {
@@ -375,6 +430,22 @@ export function valorDaColuna(l: LinhaRelatorioFuncionario, c: ColunaFuncionario
       return l.salarioBase === null ? "" : formatarMoeda(l.salarioBase)
     case "dependentes":
       return String(l.dependentes)
+    case "dependentesMenores14":
+      return String(dependentesAbaixoDe(l, 14, hoje))
+    case "dependentesMenores21":
+      return String(dependentesAbaixoDe(l, 21, hoje))
+    case "dependentesNomes":
+      return (l.dependentesLista ?? []).map((d) => rotuloDependente(d, hoje)).join("; ")
+    case "feriasSituacao":
+      return l.ferias ? [ROTULO_SITUACAO[l.ferias.chave], l.ferias.detalhe].filter(Boolean).join(" · ") : ""
+    case "feriasSaldo":
+      return l.ferias ? String(l.ferias.saldo) : ""
+    case "feriasPrazo":
+      return l.ferias?.prazo ? formatarData(l.ferias.prazo) : ""
+    case "feriasProximas":
+      return l.ferias?.proximoInicio
+        ? `${formatarData(l.ferias.proximoInicio)}${l.ferias.proximoAutorizado ? "" : " (aguardando)"}`
+        : ""
     default:
       return l[c] ?? ""
   }
@@ -411,7 +482,7 @@ export function categoriasDasColunas(colunas: ColunaFuncionario[]): CategoriaCol
   const grupo = (c: ColunaFuncionario) => COLUNAS_FUNCIONARIOS.find((x) => x.chave === c)?.grupo
   const cats: CategoriaColuna[] = ["identificacao"]
   if (colunas.includes("cpf")) cats.push("cpf")
-  if (colunas.some((c) => grupo(c) === "Vínculo")) cats.push("trabalhista")
+  if (colunas.some((c) => grupo(c) === "Vínculo" || grupo(c) === "Férias")) cats.push("trabalhista")
   if (colunas.some((c) => grupo(c) === "Carreira")) cats.push("financeiro")
   return cats
 }
@@ -462,6 +533,8 @@ export type ResumoFuncionarios = {
   porContrato: FatiaResumo[]
   porFaixaEtaria: FatiaResumo[]
   porTempoCasa: FatiaResumo[]
+  /** Só de quem tem férias calculadas (os ativos), na ordem de gravidade. */
+  porFerias: FatiaResumo[]
 }
 
 export const FAIXAS_ETARIAS = [
@@ -566,6 +639,11 @@ export function resumoFuncionarios(linhas: LinhaRelatorioFuncionario[], hoje: st
       idadeMin: String(f.min),
       idadeMax: f.max === null ? undefined : String(f.max),
     })),
+    porFerias: ORDEM_SITUACAO.map((chave) => ({
+      nome: ROTULO_SITUACAO[chave],
+      quantidade: linhas.filter((l) => l.ferias?.chave === chave).length,
+      filtro: { feriasSituacao: chave },
+    })).filter((f) => f.quantidade > 0),
     porTempoCasa: porFaixas(
       meses.map((m) => (m === null ? null : Math.floor(m / 12))),
       FAIXAS_TEMPO_CASA

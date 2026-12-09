@@ -16,6 +16,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Funcionários → Relatório: o Exportar CSV sai com as colunas e filtros marcados na tela, mesmo sem clicar em Aplicar; no arquivo, o salário-base vem como número (dá para somar no Excel) e a matrícula mantém o zero à esquerda. A ordem por matrícula segue a sequência natural, com quem não tem matrícula sempre no fim.
 - Funcionários → Relatório → Resumo (novo, acima da tabela): total de pessoas, idade média, tempo de casa médio e soma e média do salário-base, mais a distribuição por lotação, departamento principal, cargo, faixa etária, tempo de casa, tipo de contrato e sexo — sempre do recorte filtrado. Clicar numa barra filtra o relatório por ela.
 - Funcionários → Relatório → Modelos salvos (novo): depois de escolher filtros, colunas e ordem, "Salvar como modelo" guarda o recorte com um nome, só para você ou para a equipe ("Mostrar para a equipe"). Os modelos ficam ao lado dos atalhos prontos, na linha Modelos, e abrem o relatório com um clique; salvar com o mesmo nome atualiza, e o × apaga.
+- Funcionários → Relatório: novas colunas de Férias (situação, saldo em dias, prazo para gozar e próximas férias — as mesmas da tela de Férias) e de Dependentes (quantos, quantos são menores de 14 e de 21 anos, e os nomes com parentesco e idade); filtros pela situação das férias e por quem tem dependentes menores de 14; ordem pelo prazo das férias; atalhos prontos Férias e Dependentes; e, no Resumo, o quadro da situação das férias.
 
 ### Gestão
 
