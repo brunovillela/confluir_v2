@@ -211,14 +211,19 @@ async function pelaSupabase(email: string): Promise<ResultadoCodigo> {
 export async function enviarLinkRedefinicao(
   email: string,
   origem: string
-): Promise<{ enviado: boolean; motivo?: string }> {
+): Promise<{ enviado: boolean; motivo?: string; semConta?: boolean }> {
   const admin = await createAdminClient()
   const { data, error } = await admin.auth.admin.generateLink({
     type: "recovery",
     email: email.trim().toLowerCase(),
   })
   if (error || !data?.properties) {
-    return { enviado: false, motivo: mensagemErro(error) }
+    // E-mail sem conta (muitas vezes digitado errado): não há o que enviar.
+    const semConta =
+      (error as { code?: string } | null)?.code === "user_not_found" ||
+      (error as { status?: number } | null)?.status === 404 ||
+      /not found/i.test(textoDoErro(error))
+    return { enviado: false, motivo: mensagemErro(error), semConta }
   }
   const link = linkCriarSenha(origem, data.properties)
   if (!link) return { enviado: false, motivo: "link não gerado" }

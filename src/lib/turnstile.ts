@@ -51,7 +51,10 @@ export async function exigirHumano(fd: FormData): Promise<string | null> {
   const segredo = process.env.TURNSTILE_SECRET_KEY
   if (!segredo) return null
   const token = tokenHumano(fd)
-  if (!token) return ERRO_SEM_TOKEN
+  if (!token) {
+    console.warn("[turnstile] envio sem token")
+    return ERRO_SEM_TOKEN
+  }
   try {
     const h = await headers()
     const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || undefined
@@ -62,8 +65,11 @@ export async function exigirHumano(fd: FormData): Promise<string | null> {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: corpo,
     })
-    const j = (await r.json()) as { success?: boolean }
-    return j.success ? null : ERRO_HUMANO
+    const j = (await r.json()) as { success?: boolean; "error-codes"?: string[] }
+    if (j.success) return null
+    // Sem este registro a recusa não deixava rastro (09/12/2026).
+    console.warn("[turnstile] recusado:", (j["error-codes"] ?? []).join(", ") || "sem código")
+    return ERRO_HUMANO
   } catch {
     // Cloudflare fora do ar não pode trancar o login: o Supabase ainda
     // confere o captchaToken quando a proteção dele está ligada.

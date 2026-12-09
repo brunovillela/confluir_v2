@@ -6,6 +6,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 09/12/2026 — Relatório de funcionários
 
+### Geral
+
+- Esqueci minha senha e Primeiro acesso: tentar de novo (por exemplo, depois de corrigir o e-mail) não é mais recusado com "não foi possível confirmar que você não é um robô" — a verificação se renova a cada envio. A resposta também lembra de conferir o e-mail digitado e a caixa de spam.
+
 ### Pessoal
 
 - Funcionários → Relatório (novo, botão no alto da lista): escolha o recorte (situação, lotação, cargo, departamento, tipo de contrato, jornada, sexo, dependentes, mês do aniversário, idade e período de admissão) e as colunas — dados pessoais, contatos, vínculo (função, jornada, tempo de casa, desligamento) e carreira (nível, salário-base, anuênio) —, e exporte em CSV ou imprima. Atalhos prontos: aniversariantes do mês, contatos, tempo de casa, carreira, dados pessoais e desligados. Só para a Gestão de Pessoal.

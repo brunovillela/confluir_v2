@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useRef } from "react"
 import Link from "next/link"
 import { ArrowLeft, Loader2 } from "lucide-react"
 
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Turnstile } from "@/components/auth/turnstile"
+import { renovarTurnstile, Turnstile } from "@/components/auth/turnstile"
 import type { EstadoForm } from "@/lib/contas"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
@@ -36,8 +36,19 @@ export function FormEmail({
   action,
   voltarHref = "/login",
 }: Props) {
-  const [estado, formAction, pendente] = useActionState(action, {})
-  const envio = useEnvioFormulario(formAction, estado)
+  const form = useRef<HTMLFormElement>(null)
+  // Token novo do Turnstile a cada resposta: o anterior já foi gasto. Sem
+  // isto, o segundo envio (e-mail corrigido, por exemplo) era recusado como
+  // "não é humano" e nenhum link saía (caso do Marcelo Nunes, 09/12/2026).
+  const [estado, formAction, pendente] = useActionState(
+    async (prev: EstadoForm, fd: FormData) => {
+      const r = await action(prev, fd)
+      renovarTurnstile(form.current)
+      return r
+    },
+    {}
+  )
+  const envio = useEnvioFormulario(formAction, estado, { ref: form })
 
   return (
     <Card>

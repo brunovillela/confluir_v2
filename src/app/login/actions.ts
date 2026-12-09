@@ -162,6 +162,10 @@ export async function solicitarPrimeiroAcesso(
   return respostaGenerica
 }
 
+// Mesma resposta em todos os casos: dizer "e-mail não cadastrado" entregaria quem tem conta.
+const RESPOSTA_REDEFINICAO =
+  "Se o email estiver cadastrado, você receberá um link para redefinir a senha. Não chegou em alguns minutos? Confira se o e-mail foi digitado certo e veja a caixa de spam."
+
 /** Recuperação de senha (funcionários). */
 export async function solicitarRedefinicaoSenha(
   _prev: EstadoForm,
@@ -178,6 +182,16 @@ export async function solicitarRedefinicaoSenha(
   // e derrubou junto a redefinição de senha.
   const { enviarLinkRedefinicao } = await import("@/lib/codigo-acesso")
   const tentativa = await enviarLinkRedefinicao(email, await origemAtual())
+  // Sem conta com este e-mail (digitado errado, em geral): o caminho reserva
+  // do Supabase também não acharia ninguém — e falhava por captcha, porque o
+  // token já foi gasto acima, deixando no log um "captcha_failed" enganoso.
+  if (tentativa.semConta) {
+    console.warn(
+      "Recuperação de senha pedida para e-mail sem conta:",
+      email.replace(/^(.).*(@.*)$/, "$1***$2")
+    )
+    return { ok: RESPOSTA_REDEFINICAO }
+  }
   const supabase = await createClient()
   const { error } = tentativa.enviado
     ? { error: null }
@@ -198,7 +212,5 @@ export async function solicitarRedefinicaoSenha(
     )
   }
 
-  return {
-    ok: "Se o email estiver cadastrado, você receberá um link para redefinir a senha.",
-  }
+  return { ok: RESPOSTA_REDEFINICAO }
 }
