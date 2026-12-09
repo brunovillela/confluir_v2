@@ -38,7 +38,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
 <tr><td style="background-color:#FFF4F1;border-left:4px solid #FF5722;border-radius:6px;padding:14px 16px;font-family:Poppins, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:1.5;color:#41454D;">Este link vale por <strong>2 horas</strong> e funciona uma única vez. Se a troca segura estiver ligada, o endereço antigo e o novo recebem um link cada, e os dois precisam ser confirmados.</td></tr>
 </table>
-<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#72767E;">Se o botão não abrir, copie e cole este endereço no navegador:<br><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email_change" style="color:#D73E02;word-break:break-all;">{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email_change</a></p>
+<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#72767E;">Se o botão não abrir, <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email_change" target="_blank" style="color:#D73E02;">use este link</a>.</p>
 {{ else }}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;border-collapse:separate;">
 <tr><td align="center" bgcolor="#D73E02" style="border-radius:8px;background-color:#D73E02;">
@@ -48,7 +48,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
 <tr><td style="background-color:#FFF4F1;border-left:4px solid #FF5722;border-radius:6px;padding:14px 16px;font-family:Poppins, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:1.5;color:#41454D;">Este link vale por <strong>2 horas</strong> e funciona uma única vez. Se a troca segura estiver ligada, o endereço antigo e o novo recebem um link cada, e os dois precisam ser confirmados.</td></tr>
 </table>
-<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#72767E;">Se o botão não abrir, copie e cole este endereço no navegador:<br><a href="{{ .SiteURL }}/auth/confirm?next=/&token_hash={{ .TokenHash }}&type=email_change" style="color:#D73E02;word-break:break-all;">{{ .SiteURL }}/auth/confirm?next=/&token_hash={{ .TokenHash }}&type=email_change</a></p>
+<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#72767E;">Se o botão não abrir, <a href="{{ .SiteURL }}/auth/confirm?next=/&token_hash={{ .TokenHash }}&type=email_change" target="_blank" style="color:#D73E02;">use este link</a>.</p>
 {{ end }}
 <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#72767E;">Se não foi você que pediu, não clique no botão e avise a sua entidade: alguém pode estar tentando alterar a sua conta.</p>
 </td></tr>

@@ -37,7 +37,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
 <tr><td style="background-color:#FFF4F1;border-left:4px solid #FF5722;border-radius:6px;padding:14px 16px;font-family:Poppins, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:1.5;color:#41454D;">Este link vale por <strong>2 horas</strong> e funciona uma única vez. Se ele vencer, peça outro em <strong>Esqueci minha senha</strong>, na tela de login.</td></tr>
 </table>
-<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#72767E;">Se o botão não abrir, copie e cole este endereço no navegador:<br><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery" style="color:#D73E02;word-break:break-all;">{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery</a></p>
+<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#72767E;">Se o botão não abrir, <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery" target="_blank" style="color:#D73E02;">use este link</a>.</p>
 <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#72767E;">Se não foi você que pediu, ignore este e-mail. Sua senha continua a mesma.</p>
 </td></tr>
 </table>
