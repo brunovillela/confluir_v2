@@ -1,4 +1,5 @@
 import "server-only"
+import { botaoEmail } from "@/lib/email-layout"
 import { nomesDosUsuarios, lerEmLotes } from "@/lib/db/comum"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -494,7 +495,7 @@ export async function notificarMudancaCarreira(
     email: usuario.email,
     nome,
     assunto: `${assunto} — {ENTIDADE}`,
-    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p><p>Acompanhe seu histórico em <a href="${SITE_URL}/painel/perfil/contracheques">${SITE_URL}/painel/perfil/contracheques</a>.</p><p>Confluir — {ENTIDADE}</p>`,
+    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p>${botaoEmail(`${SITE_URL}/painel/perfil/contracheques`, "Ver meu histórico")}<p>Confluir — {ENTIDADE}</p>`,
   })
 }
 

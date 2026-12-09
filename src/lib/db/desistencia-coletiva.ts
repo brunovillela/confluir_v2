@@ -360,8 +360,9 @@ export async function enviarAvisosDeDesistencia(
             botaoEmail(link, "Quero desistir") +
             linkReserva(link) +
             paragrafo(
-              `Para acompanhar a sua filiação ou falar com a entidade, entre no portal do associado com o seu CPF: <a href="${origem}/portal">${origem}/portal</a>.`
+              `Para acompanhar a sua filiação ou falar com a entidade, entre no portal do associado com o seu CPF.`
             ) +
+            botaoEmail(`${origem}/portal`, "Abrir o portal do associado") +
             textoSuave("Se você quer continuar filiado(a), não precisa fazer nada."),
         }).catch(() => false)
         if (!ok) {

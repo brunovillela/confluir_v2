@@ -2402,8 +2402,9 @@ export async function lembretesNaoComparecimento(
           (regraTexto ? caixaAviso(`Regra do sindicato: ${escaparHtml(regraTexto)}`) : "") +
           comoPedir +
           textoSuave(
-            `Se você chegou depois e a recepção ainda registrar a sua entrada, a falta deixa de contar. Ver a reserva no portal: <a href="${urlReserva}">${urlReserva}</a>`
+            `Se você chegou depois e a recepção ainda registrar a sua entrada, a falta deixa de contar.`
           ) +
+          botaoEmail(urlReserva, "Ver a reserva no portal") +
           RODAPE_PREFERENCIAS,
       },
       { client, tenantId, contexto }

@@ -25,7 +25,7 @@ import { cobrarEmLote, usarComoContatoDaFolha } from "@/lib/db/repasse-cobranca"
 import { marcarEmpresaNaCobrancaAutomatica, salvarConfigCobranca } from "@/lib/db/repasse-automatico"
 import { arquivarEnvio, enviarLinkPorEmail, gerarLink, linkDaEmpresa, revogarLink } from "@/lib/db/repasse-link"
 import { enviarEmail } from "@/lib/email"
-import { escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
+import { botaoEmail, escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
 import { formatarCnpjCpf, formatarMoeda } from "@/lib/formato"
 import {
   competenciaValida,
@@ -241,8 +241,8 @@ export async function cobrarPorEmailAction(_: EstadoForm, f: FormData): Promise<
     (extra ? paragrafo(escaparHtml(extra).replaceAll("\n", "<br>")) : "") +
     (linkRh
       ? paragrafo(
-          `Vocês também podem enviar ${falta === "deposito" ? "o recado" : "a relação"} pela página da empresa: <a href="${linkRh.url}">${escaparHtml(linkRh.url)}</a>.`
-        )
+          `Vocês também podem enviar ${falta === "deposito" ? "o recado" : "a relação"} pela página da empresa.`
+        ) + botaoEmail(linkRh.url, "Abrir a página da empresa")
       : "") +
     paragrafo("Obrigado(a).")
   const enviados: string[] = []

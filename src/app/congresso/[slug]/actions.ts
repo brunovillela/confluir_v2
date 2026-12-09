@@ -1,5 +1,6 @@
 "use server"
 
+import { botaoEmail } from "@/lib/email-layout"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
@@ -53,7 +54,7 @@ export async function inscreverCongressoAction(_p: EstadoForm, fd: FormData): Pr
     email,
     nome,
     assunto: `Inscrição recebida — ${r.congressoNome ?? "congresso"}`,
-    html: `<p>Olá, ${nome.split(" ")[0]}!</p><p>Recebemos sua inscrição em <strong>${r.congressoNome ?? "congresso"}</strong>.</p><p>Acompanhe a situação pelo seu link pessoal:</p><p><a href="${link}">${link}</a></p><p>Não repasse este link: ele identifica você no congresso.</p><p>{ENTIDADE}</p>`,
+    html: `<p>Olá, ${nome.split(" ")[0]}!</p><p>Recebemos sua inscrição em <strong>${r.congressoNome ?? "congresso"}</strong>.</p><p>Acompanhe a situação pela sua página pessoal:</p>${botaoEmail(link, "Acompanhar minha inscrição")}<p>Não repasse este link: ele identifica você no congresso.</p><p>{ENTIDADE}</p>`,
   })
   redirect(`/congresso/eu/${r.token}?nova=1`)
 }

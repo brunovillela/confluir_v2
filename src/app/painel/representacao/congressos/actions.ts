@@ -1,5 +1,6 @@
 "use server"
 
+import { botaoEmail } from "@/lib/email-layout"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
@@ -417,7 +418,7 @@ export async function gerarLinkAction(_p: EstadoLink, fd: FormData): Promise<Est
       email,
       nome: opc(fd, "nome"),
       assunto: `Seu link pessoal — ${c?.nome ?? "congresso"}`,
-      html: `<p>Olá, ${(opc(fd, "nome") ?? "").split(" ")[0]}!</p><p>Este é o seu link pessoal para acompanhar a sua participação em <strong>${c?.nome ?? "congresso"}</strong>:</p><p><a href="${link}">${link}</a></p><p>Não repasse este link: ele identifica você no congresso.</p><p>{ENTIDADE}</p>`,
+      html: `<p>Olá, ${(opc(fd, "nome") ?? "").split(" ")[0]}!</p><p>Use o botão abaixo para acompanhar a sua participação em <strong>${c?.nome ?? "congresso"}</strong>:</p>${botaoEmail(link, "Acompanhar minha participação")}<p>Não repasse este e-mail: o botão identifica você no congresso.</p><p>{ENTIDADE}</p>`,
     })
   }
   revalidar(congressoId)

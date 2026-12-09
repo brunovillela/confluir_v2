@@ -1,5 +1,6 @@
 import "server-only"
 
+import { botaoEmail } from "@/lib/email-layout"
 import { cpfConfiavel } from "@/lib/cpf"
 import { lerEmLotes } from "@/lib/db/comum"
 import { type Evento } from "@/lib/db/eventos"
@@ -217,7 +218,7 @@ function saudacao(nome: string | null): string {
 function linkDaInscricao(origem: string, token: string | null): string {
   if (!token) return ""
   const url = `${origem}/inscricao/${token}`
-  return `<p>Acompanhe pela página da sua inscrição:<br><a href="${url}">${url}</a></p>`
+  return `<p>Acompanhe pela página da sua inscrição:</p>${botaoEmail(url, "Abrir minha inscrição")}`
 }
 
 // ── Avaliação de uma inscrição ───────────────────────────────────────────────

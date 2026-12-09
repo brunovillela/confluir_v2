@@ -13,7 +13,7 @@ import {
   type ContatoFolha,
 } from "@/lib/db/repasse"
 import { enviarEmail } from "@/lib/email"
-import { escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
+import { botaoEmail, escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
 import { formatarMoeda } from "@/lib/formato"
 import { faltaACobrar, rotuloCompetencia, type TipoContribuicao } from "@/lib/repasse"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -166,7 +166,7 @@ export function emailDeCobranca(dados: { empresa: string; itens: ItemCobranca[];
       : "") +
     (dados.extra ? paragrafo(escaparHtml(dados.extra).replaceAll("\n", "<br>")) : "") +
     (dados.link
-      ? paragrafo(`Vocês podem enviar as relações pela página da empresa: <a href="${dados.link}">${escaparHtml(dados.link)}</a>. Ou respondam a este e-mail.`)
+      ? paragrafo("Vocês podem enviar as relações pela página da empresa ou responder a este e-mail.") + botaoEmail(dados.link, "Enviar as relações")
       : paragrafo("Basta responder a este e-mail.")) +
     paragrafo("Obrigado(a).")
   return { assunto, html }

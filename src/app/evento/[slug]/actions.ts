@@ -1,5 +1,6 @@
 "use server"
 
+import { botaoEmail } from "@/lib/email-layout"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
@@ -112,7 +113,7 @@ export async function inscreverAction(
       email,
       nome,
       assunto: `Confirme sua inscrição — ${publico.evento.titulo ?? "evento"}`,
-      html: `<p>Olá, ${nome.split(" ")[0]}!</p><p>Seu código de confirmação é:</p><p style="font-size:28px;letter-spacing:4px;font-weight:bold">${codigo}</p><p>Ele vale por 30 minutos. Informe-o na página da sua inscrição:</p><p><a href="${link}">${link}</a></p><p>Guarde este link: é por ele que você acompanha a inscrição.</p><p>{ENTIDADE}</p>`,
+      html: `<p>Olá, ${nome.split(" ")[0]}!</p><p>Seu código de confirmação é:</p><p style="font-size:28px;letter-spacing:4px;font-weight:bold">${codigo}</p><p>Ele vale por 30 minutos. Informe-o na página da sua inscrição:</p>${botaoEmail(link, "Abrir minha inscrição")}<p>Guarde este e-mail: é por esse botão que você acompanha a inscrição.</p><p>{ENTIDADE}</p>`,
     })
     // Sem e-mail configurado o fluxo não pode travar; o código NÃO vai para o
     // log (só no sandbox local) — a equipe reenvia pela tela da inscrição.

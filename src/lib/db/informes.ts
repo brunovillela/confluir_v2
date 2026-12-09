@@ -1,4 +1,5 @@
 import "server-only"
+import { botaoEmail } from "@/lib/email-layout"
 import { nomesDosUsuarios } from "@/lib/db/comum"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -176,6 +177,6 @@ export async function notificarInformeLiberado(
     email: usuario.email,
     nome,
     assunto: "Informe de rendimentos disponível — {ENTIDADE}",
-    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p><p>Acesse em <a href="${SITE_URL}/painel/perfil/contracheques">${SITE_URL}/painel/perfil/contracheques</a>.</p><p>Confluir — {ENTIDADE}</p>`,
+    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p>${botaoEmail(`${SITE_URL}/painel/perfil/contracheques`, "Abrir meus documentos")}<p>Confluir — {ENTIDADE}</p>`,
   })
 }

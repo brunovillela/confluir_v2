@@ -1,4 +1,5 @@
 import "server-only"
+import { botaoEmail } from "@/lib/email-layout"
 import { avisarQuemPode, depoisDaResposta, querEmail } from "@/lib/db/avisos"
 import { botoesPendencia } from "@/lib/telegram-pendencias-fluxo"
 import { esquemaAusente, hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
@@ -359,7 +360,7 @@ async function notificarReembolso(
     email: usuario.email,
     nome,
     assunto: `${assunto} — {ENTIDADE}`,
-    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p><p>Acompanhe em <a href="${SITE_URL}/painel/perfil/reembolsos">${SITE_URL}/painel/perfil/reembolsos</a>.</p><p>Confluir — {ENTIDADE}</p>`,
+    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p>${botaoEmail(`${SITE_URL}/painel/perfil/reembolsos`, "Ver meus reembolsos")}<p>Confluir — {ENTIDADE}</p>`,
   })
 }
 

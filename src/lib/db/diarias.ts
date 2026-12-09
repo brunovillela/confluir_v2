@@ -1,4 +1,5 @@
 import "server-only"
+import { botaoEmail } from "@/lib/email-layout"
 import { inserirOrdemVerificada } from "@/lib/db/ordens-verificacao"
 import { avisarQuemPode, avisarQuemPodeOuCoordena, depoisDaResposta } from "@/lib/db/avisos"
 import { botoesPendencia } from "@/lib/telegram-pendencias-fluxo"
@@ -607,7 +608,7 @@ async function notificarAvaliacaoDiaria(
     email: usuario.email,
     nome,
     assunto: `Diária ${aprovada ? "aprovada" : "reprovada"} — {ENTIDADE}`,
-    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p><p>Acompanhe em <a href="${SITE_URL}/painel/perfil/diarias">${SITE_URL}/painel/perfil/diarias</a>.</p><p>Confluir — {ENTIDADE}</p>`,
+    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p>${botaoEmail(`${SITE_URL}/painel/perfil/diarias`, "Ver minhas diárias")}<p>Confluir — {ENTIDADE}</p>`,
   })
 }
 

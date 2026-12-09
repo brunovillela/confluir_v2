@@ -1,5 +1,6 @@
 import "server-only"
 
+import { botaoEmail } from "@/lib/email-layout"
 import { gozoRecusado } from "@/lib/ferias-painel"
 import { avisarQuemPodeOuCoordena, depoisDaResposta, querEmail } from "@/lib/db/avisos"
 import { botoesPendencia } from "@/lib/telegram-pendencias-fluxo"
@@ -946,7 +947,7 @@ export async function definirAutorizacaoGozo(
         email: usuario.email,
         nome,
         assunto: "Férias autorizadas — {ENTIDADE}",
-        html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p><p>Acompanhe em <a href="${SITE_URL}/painel/perfil/ferias">${SITE_URL}/painel/perfil/ferias</a>.</p><p>Confluir — {ENTIDADE}</p>`,
+        html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p>${botaoEmail(`${SITE_URL}/painel/perfil/ferias`, "Ver minhas férias")}<p>Confluir — {ENTIDADE}</p>`,
       })
     }
   }

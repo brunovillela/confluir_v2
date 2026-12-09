@@ -1,5 +1,6 @@
 import "server-only"
 
+import { botaoEmail } from "@/lib/email-layout"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { esquemaAusente, hojeSP, nomesDosUsuarios, texto } from "@/lib/db/comum"
@@ -383,7 +384,7 @@ async function avisarPessoas(ids: string[], mensagem: string, assunto: string, l
       email,
       nome,
       assunto: `${assunto} — {ENTIDADE}`,
-      html: `<p>Olá${nome ? `, ${nome.split(" ")[0]}` : ""}!</p><p>${mensagem.replace(/\n/g, "<br>")}</p><p>Acompanhe em <a href="${SITE_URL}${link}">${SITE_URL}${link}</a>.</p><p>Confluir — {ENTIDADE}</p>`,
+      html: `<p>Olá${nome ? `, ${nome.split(" ")[0]}` : ""}!</p><p>${mensagem.replace(/\n/g, "<br>")}</p>${botaoEmail(`${SITE_URL}${link}`, "Acompanhar no Confluir")}<p>Confluir — {ENTIDADE}</p>`,
     })
   }
 }

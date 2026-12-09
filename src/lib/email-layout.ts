@@ -67,9 +67,12 @@ export function botaoEmail(href: string, rotulo: string): string {
 </table>`
 }
 
-/** Endereço por extenso, para quando o botão não abre. */
+/**
+ * Alternativa discreta para quando o botão não abre: um texto curto clicável,
+ * sem o endereço por extenso (URL exposta no e-mail passa amadorismo).
+ */
 export function linkReserva(href: string): string {
-  return `<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:${COR.textoSuave};">Se o botão não abrir, copie e cole este endereço no navegador:<br><a href="${href}" style="color:${COR.laranjaAcao};word-break:break-all;">${href}</a></p>`
+  return `<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:${COR.textoSuave};">Se o botão não abrir, <a href="${href}" target="_blank" style="color:${COR.laranjaAcao};">use este link</a>.</p>`
 }
 
 /** Caixa de destaque com borda laranja (prazo, atenção). */

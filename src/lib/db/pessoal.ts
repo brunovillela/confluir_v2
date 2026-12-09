@@ -1,4 +1,5 @@
 import "server-only"
+import { botaoEmail } from "@/lib/email-layout"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
@@ -840,7 +841,7 @@ export async function notificarLiberacaoPessoal(
     email: usuario.email,
     nome,
     assunto: `${titulo} — {ENTIDADE}`,
-    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p><p>Acesse o sistema em <a href="${pagina}">${pagina}</a>.</p><p>Confluir — {ENTIDADE}</p>`,
+    html: `<p>Olá${nome ? `, ${String(nome).split(" ")[0]}` : ""}!</p><p>${mensagem}</p>${botaoEmail(pagina, "Abrir no Confluir")}<p>Confluir — {ENTIDADE}</p>`,
     ...(amb ? { contexto: amb.contexto } : {}),
   })
 }

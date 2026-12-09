@@ -14,7 +14,7 @@ import {
   tiposControlados,
 } from "@/lib/db/repasse"
 import { enviarEmail } from "@/lib/email"
-import { escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
+import { botaoEmail, escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
 import {
   faltaACobrar,
   MAX_COBRANCAS_AUTOMATICAS,
@@ -262,7 +262,7 @@ export async function rodarRepasseAutomatico(opcoes: { simular?: boolean } = {})
             .map((i) => `<li>Contribuição ${escaparHtml(i.tipo.toLowerCase())} de <strong>${rotuloCompetencia(i.competencia)}</strong> — até ${dataBr(i.prazo)}</li>`)
             .join("")}</ul>` +
           (link
-            ? paragrafo(`Vocês podem enviar pela página da empresa: <a href="${link}">${escaparHtml(link)}</a>. Se não houve desconto, basta informar por lá.`)
+            ? paragrafo("Vocês podem enviar pela página da empresa. Se não houve desconto, basta informar por lá.") + botaoEmail(link, "Enviar a relação")
             : paragrafo("Basta responder a este e-mail com a relação. Se não houve desconto, é só nos avisar.")) +
           paragrafo("Se já enviaram, desconsiderem esta mensagem. Obrigado(a)."),
       })

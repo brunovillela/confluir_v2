@@ -6,7 +6,7 @@ import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import { emailContatoEntidade, nomeEntidade } from "@/lib/db/organizacao"
 import { quadroRepasse, regrasRepasse, tiposControlados, unidadeRepasse, invalidarAvisosRepasse } from "@/lib/db/repasse"
 import { enviarEmail } from "@/lib/email"
-import { escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
+import { botaoEmail, escaparHtml, paragrafo, tituloEmail } from "@/lib/email-layout"
 import { formatarMoeda } from "@/lib/formato"
 import {
   competenciaAplica,
@@ -117,9 +117,8 @@ export async function enviarLinkPorEmail(
     paragrafo(
       "Este é o endereço próprio da empresa para enviar ao sindicato a relação mensal dos descontos das contribuições, ou informar que não houve desconto no mês. Por ele vocês também veem as inclusões e exclusões de desconto que o sindicato comunicar e confirmam o recebimento."
     ) +
-    `<p style="margin:20px 0"><a href="${link.url}" style="display:inline-block;background:#ea580c;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">Abrir a página da empresa</a></p>` +
-    paragrafo(`Guarde este endereço: ele vale para todos os meses. Se ele cair em mãos erradas, avise o sindicato para gerar outro.`) +
-    paragrafo(`<span style="color:#666;font-size:12px">${escaparHtml(link.url)}</span>`)
+    botaoEmail(link.url, "Abrir a página da empresa") +
+    paragrafo(`Guarde este e-mail: o botão vale para todos os meses. Se ele cair em mãos erradas, avise o sindicato para gerar outro.`)
   const enviados: string[] = []
   for (const c of contatos) {
     const ok = await enviarEmail({ processo: "filiados.repasse_link", email: c.email, nome: c.nome, assunto: "Relação de descontos: endereço da empresa — {ENTIDADE}", html: corpo })
