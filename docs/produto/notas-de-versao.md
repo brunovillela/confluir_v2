@@ -4,6 +4,12 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 09/12/2026 — Relatório de funcionários
+
+### Pessoal
+
+- Funcionários → Relatório (novo, botão no alto da lista): escolha o recorte (situação, lotação, cargo, departamento, tipo de contrato, jornada, sexo, dependentes, mês do aniversário, idade e período de admissão) e as colunas — dados pessoais, contatos, vínculo (função, jornada, tempo de casa, desligamento) e carreira (nível, salário-base, anuênio) —, e exporte em CSV ou imprima. Atalhos prontos: aniversariantes do mês, contatos, tempo de casa, carreira, dados pessoais e desligados. Só para a Gestão de Pessoal.
+
 ## 08/12/2026 — Oposição: gráfico dia a dia, contagem regressiva, ritmo e área dos avaliadores
 
 ### Filiados

@@ -28,6 +28,7 @@ export const RECURSOS_EXPORTACAO = {
   aptos_rodada: { rotulo: "Relação de aptos da rodada", categorias: ["identificacao", "cpf", "voto"] },
   cat: { rotulo: "CATs", categorias: ["identificacao", "saude", "trabalhista"] },
   folha_movimento: { rotulo: "Movimento da folha (contabilidade)", categorias: ["identificacao", "cpf", "trabalhista", "financeiro"] },
+  funcionarios_relatorio: { rotulo: "Relatório de funcionários", categorias: ["identificacao", "cpf", "trabalhista", "financeiro"] },
   ponto_remessa: { rotulo: "Remessa de controle de ponto", categorias: ["identificacao", "cpf", "trabalhista"] },
   ponto_relatorio: { rotulo: "Relatório do ponto e das horas extras", categorias: ["identificacao", "trabalhista", "financeiro"] },
   ponto_fiscalizacao: { rotulo: "Dossiê do ponto para fiscalização", categorias: ["identificacao", "trabalhista", "saude"] },

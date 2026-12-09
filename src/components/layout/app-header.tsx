@@ -43,6 +43,8 @@ const ROTULOS_SEGMENTO: Record<string, string> = {
   grupos: "Grupos empresariais",
   funcionarios: "Funcionários",
   funcionario: "Funcionário",
+  relatorio: "Relatório",
+  relatorios: "Relatórios",
   diarias: "Diárias",
   ferias: "Férias",
   ausencias: "Ausências",

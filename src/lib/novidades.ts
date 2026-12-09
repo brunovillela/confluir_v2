@@ -64,6 +64,13 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-09",
+    titulo: "Relatório de funcionários",
+    itens: [
+      { modulo: "Pessoal", texto: "Funcionários → Relatório (novo, botão no alto da lista): escolha o recorte (situação, lotação, cargo, departamento, tipo de contrato, jornada, sexo, dependentes, mês do aniversário, idade e período de admissão) e as colunas — dados pessoais, contatos, vínculo (função, jornada, tempo de casa, desligamento) e carreira (nível, salário-base, anuênio) —, e exporte em CSV ou imprima. Atalhos prontos: aniversariantes do mês, contatos, tempo de casa, carreira, dados pessoais e desligados. Só para a Gestão de Pessoal." },
+    ],
+  },
+  {
     id: "2026-12-08",
     titulo: "Oposição: gráfico dia a dia, contagem regressiva, ritmo e área dos avaliadores",
     itens: [

@@ -1,0 +1,43 @@
+import type { NextRequest } from "next/server"
+
+import { getSessaoPainel } from "@/lib/auth"
+import { hojeSP } from "@/lib/db/comum"
+import { baseRelatorioFuncionarios } from "@/lib/db/pessoal-relatorio"
+import { registrarExportacao } from "@/lib/exportacoes"
+import { podeAcessar } from "@/lib/permissoes"
+import {
+  CHAVES_FILTRO_FUNCIONARIOS,
+  colunasDoPedido,
+  csvFuncionarios,
+  filtrarFuncionarios,
+  type FiltrosRelatorioFuncionarios,
+} from "@/lib/pessoal-relatorio"
+
+/** Relatório de funcionários (filtros e colunas da URL) em CSV. Só a gestão do Pessoal: leva CPF e salário. */
+export async function GET(request: NextRequest) {
+  const sessao = await getSessaoPainel()
+  if (!sessao || !podeAcessar(sessao.permissoes, "pessoal_gestao")) {
+    return new Response("Sem acesso", { status: 403 })
+  }
+  const { searchParams } = new URL(request.url)
+  const filtros: FiltrosRelatorioFuncionarios = {}
+  for (const k of CHAVES_FILTRO_FUNCIONARIOS) {
+    const v = searchParams.get(k)
+    if (v) filtros[k] = v
+  }
+  const hoje = hojeSP()
+  const colunas = colunasDoPedido(filtros.colunas)
+  const linhas = filtrarFuncionarios(await baseRelatorioFuncionarios(), filtros, hoje)
+  await registrarExportacao(request, {
+    usuarioId: sessao.usuario.id,
+    recurso: "funcionarios_relatorio",
+    formato: "csv",
+    quantidade: linhas.length,
+  })
+  return new Response(csvFuncionarios(linhas, colunas, hoje), {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="funcionarios-${hoje}.csv"`,
+    },
+  })
+}

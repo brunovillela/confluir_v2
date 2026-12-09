@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowUp,
   BriefcaseBusiness,
+  FileSpreadsheet,
   Search,
 } from "lucide-react"
 
@@ -21,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
+import { podeAcessar } from "@/lib/permissoes"
 import {
   listarFuncionarios,
   type FiltrosFuncionarios,
@@ -116,7 +118,9 @@ export default async function FuncionariosPage({
 }: {
   searchParams: Promise<ParamsBusca>
 }) {
-  await requirePermissao("pessoal_gestao", ["pessoal_contracheque"])
+  const sessao = await requirePermissao("pessoal_gestao", ["pessoal_contracheque"])
+  // O relatório leva CPF e salário: só a gestão do Pessoal.
+  const verRelatorio = podeAcessar(sessao.permissoes, "pessoal_gestao")
   const hoje = hojeSP()
 
   const params = await searchParams
@@ -133,7 +137,17 @@ export default async function FuncionariosPage({
             Pessoal
           </Link>
         </Button>
+        <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Funcionários</h1>
+        {verRelatorio && (
+          <Button variant="outline" asChild>
+            <Link href="/painel/pessoal/funcionarios/relatorio">
+              <FileSpreadsheet />
+              Relatório
+            </Link>
+          </Button>
+        )}
+        </div>
         <p className="text-muted-foreground mt-1 text-xs">
           {lista.ativos.toLocaleString("pt-BR")} funcionário
           {lista.ativos === 1 ? "" : "s"} ativo
