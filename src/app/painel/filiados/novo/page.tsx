@@ -13,6 +13,7 @@ import { proximaMatriculaSindical } from "@/lib/db/filiacao-identidade"
 
 import { NovaFiliacaoForm } from "./nova-filiacao-form"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { Alternador } from "@/components/alternador"
 
 export const metadata: Metadata = { title: "Nova filiação — Confluir" }
 
@@ -37,11 +38,6 @@ export default async function NovaFiliacaoPage({
       nome: f.nome_fantasia ?? f.nome_razao ?? "(sem nome)",
     }))
 
-  const aba = (ativo: boolean) =>
-    `inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors ${
-      ativo ? "bg-background shadow-xs font-medium" : "text-muted-foreground hover:text-foreground"
-    }`
-
   return (
     <>
       <div>
@@ -57,16 +53,13 @@ export default async function NovaFiliacaoPage({
               ? "Sobe uma planilha CSV de filiados já vinculados a uma fonte pagadora."
               : "Registra um novo filiado — CPF é a identidade e não pode repetir."}
           </CabecalhoPagina>
-          <div className="bg-muted inline-flex rounded-lg p-1" role="tablist">
-            <Link scroll={false} href="/painel/filiados/novo" className={aba(!massa)} role="tab" aria-selected={!massa}>
-              <UserPlus className="size-4" />
-              Inclusão individual
-            </Link>
-            <Link scroll={false} href="/painel/filiados/novo?modo=massa" className={aba(massa)} role="tab" aria-selected={massa}>
-              <FileSpreadsheet className="size-4" />
-              Inclusão em massa
-            </Link>
-          </div>
+          <Alternador
+            rotulo="Modo de inclusão"
+            itens={[
+              { href: "/painel/filiados/novo", rotulo: "Inclusão individual", icone: UserPlus, ativo: !massa },
+              { href: "/painel/filiados/novo?modo=massa", rotulo: "Inclusão em massa", icone: FileSpreadsheet, ativo: massa },
+            ]}
+          />
         </div>
       </div>
 

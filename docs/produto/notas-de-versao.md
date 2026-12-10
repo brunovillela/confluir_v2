@@ -15,7 +15,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Textos miúdos de gráficos, calendários, cronogramas e contadores passam a ter no mínimo 11 px; havia rótulos de 9 e 10 px, difíceis de ler no celular.
 - Documentos em PDF (ofícios, extratos, RPA, avisos de férias, ordens de compra, relatórios e os demais) passam a usar a mesma gama de cinzas e cores, em vez de uma diferente em cada documento.
 - Tabelas largas no celular: a borda do lado que ainda tem colunas esmaece, mostrando que dá para arrastar a tabela para o lado.
-- Listas vazias ("Nenhum…", "Sem…") passam a aparecer do mesmo jeito em todas as telas, e as abas e alternadores (Extrato/Lista nas Ordens, período em Aquisição, áreas da Diretoria, anos nas fichas do Pessoal) ganham um desenho só.
+- Listas vazias ("Nenhum…", "Sem…") passam a aparecer do mesmo jeito na maior parte das telas, e as abas e alternadores (Extrato/Lista nas Ordens, período em Aquisição, áreas da Diretoria, anos nas fichas do Pessoal) ganham um desenho só.
 
 ### Filiados
 

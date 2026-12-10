@@ -697,9 +697,10 @@ a.hud-cartao:hover,
 }
 
 /* Tabela mais larga que a tela (onda 3 de design, 10/12/2026): a borda do
-   lado que ainda tem colunas some aos poucos, para mostrar que dá para rolar.
-   Animação ligada à rolagem do próprio contêiner: sem rolagem (a tabela cabe),
-   a linha do tempo fica inativa e nada muda. Navegador sem suporte: sem dica. */
+   lado que ainda tem colunas esmaece (sem sumir de todo), para mostrar que
+   dá para rolar. Animação ligada à rolagem do próprio contêiner: sem rolagem
+   (a tabela cabe), a linha do tempo fica inativa e nada muda. Navegador sem
+   suporte: sem dica. */
 @property --tabela-inicio {
   syntax: "<length>";
   inherits: false;
@@ -711,10 +712,10 @@ a.hud-cartao:hover,
   initial-value: 0px;
 }
 @keyframes tabela-rolagem {
-  0% { --tabela-inicio: 0px; --tabela-fim: 2.5rem; }
-  6% { --tabela-inicio: 2.5rem; }
-  94% { --tabela-fim: 2.5rem; }
-  100% { --tabela-inicio: 2.5rem; --tabela-fim: 0px; }
+  0% { --tabela-inicio: 0px; --tabela-fim: 1.5rem; }
+  4% { --tabela-inicio: 1.5rem; }
+  96% { --tabela-fim: 1.5rem; }
+  100% { --tabela-inicio: 1.5rem; --tabela-fim: 0px; }
 }
 @supports (animation-timeline: scroll()) {
   [data-slot="table-container"] {
@@ -722,14 +723,20 @@ a.hud-cartao:hover,
     animation-timeline: scroll(self x);
     mask-image: linear-gradient(
       to right,
-      transparent 0,
+      rgb(0 0 0 / 0.25) 0,
       #000 var(--tabela-inicio),
       #000 calc(100% - var(--tabela-fim)),
-      transparent 100%
+      rgb(0 0 0 / 0.25) 100%
     );
   }
-  /* Não é movimento: a regra global de prefers-reduced-motion não vale aqui. */
+}
+/* Não é movimento: vence a regra global de prefers-reduced-motion, que está
+   na camada base (o !important de camada ganha do de fora dela). */
+@layer base {
   @media (prefers-reduced-motion: reduce) {
     [data-slot="table-container"] { animation-duration: auto !important; }
   }
+}
+@media print {
+  [data-slot="table-container"] { mask-image: none; }
 }

@@ -67,7 +67,7 @@ export function ParesDuplicidade({
         </div>
       </header>
       {pares.length === 0 ? (
-        <EstadoVazio>Nenhuma ordem a pagar parece duplicada.</EstadoVazio>
+        <EstadoVazio className="px-4">Nenhuma ordem a pagar parece duplicada.</EstadoVazio>
       ) : (
         <ul className="divide-y">
           {[...pares].sort((x, y) => Number(segundoPagamento(y)) - Number(segundoPagamento(x))).map((p) => (

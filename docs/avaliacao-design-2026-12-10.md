@@ -73,10 +73,11 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
 - **3.2 feito.**
   - A tabela da avaliação estava desatualizada: o `AbasLink` já era segmentado desde 01/12. Por isso ficou um desenho só, o segmento.
   - Novo `components/alternador.tsx`, com `tamanho="sm"` para barras de botões. `AbasLink` e `AbasVisao` passaram a usá-lo.
-  - Passaram a ele: os 7 seletores de ano do Pessoal, Extrato/Lista das Ordens, Período em Aquisição e as áreas da Diretoria.
+  - Passaram a ele: os 7 seletores de ano do Pessoal, Extrato/Lista das Ordens, Período em Aquisição, as áreas da Diretoria, Individual/Em massa em Nova filiação e a origem em Novo RPA.
   - **Ficaram como estão:**
     - os filtros compactos (`text-xs`) dentro de tabelas e formulários: controle de receitas, tarefas, ofício, saúde dos cadastros, envio de contribuições;
-    - os alternadores por botão (estado no cliente): Nova filiação e Novo RPA;
+    - o de liberações da Diretoria, que é por botão (estado no cliente);
+    - o da Agenda, compacto, dentro da barra do calendário;
     - a cédula da votação.
 - **3.3 feito em parte.**
   - 241 caixas feitas à mão (`div`/`li`/`section`/`label` com borda e enchimento), em 152 arquivos, passaram do canto de 8 px ao de 10 px, o dos cartões.

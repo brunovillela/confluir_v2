@@ -41,7 +41,7 @@ export function Alternador({
     <nav
       aria-label={rotulo}
       className={cn(
-        "bg-muted inline-flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg text-sm",
+        "bg-muted inline-flex w-fit max-w-full flex-wrap gap-1 rounded-lg text-sm",
         tamanho === "sm" ? "p-0.5" : "p-1",
         className
       )}

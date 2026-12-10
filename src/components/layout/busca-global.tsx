@@ -181,7 +181,7 @@ export function BuscaGlobal({ paginas }: { paginas: PaginaBusca[] }) {
           </div>
           <div ref={listaRef} className="max-h-[60vh] overflow-y-auto p-2" role="listbox" aria-label="Resultados">
             {itens.length === 0 && (
-              <EstadoVazio>
+              <EstadoVazio className="px-2 py-6">
                 {termo.trim().length < MIN ? "Digite para procurar." : carregando ? "Procurando…" : "Nada encontrado."}
               </EstadoVazio>
             )}

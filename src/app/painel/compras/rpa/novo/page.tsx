@@ -28,11 +28,11 @@ import { listarFornecedores } from "@/lib/db/compras"
 import { formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { podeAcessar } from "@/lib/permissoes"
-import { cn } from "@/lib/utils"
 
 import { RpaNovoForm } from "../rpa-forms"
 import { aliquotaPatronalRpa } from "@/lib/db/rpa-retencoes"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { Alternador } from "@/components/alternador"
 
 export const metadata: Metadata = { title: "Novo RPA — Confluir" }
 
@@ -186,24 +186,7 @@ function EscolherModo({ aba, editaContratos }: { aba: "contrato" | "compra" | "a
     { href: "/painel/compras/rpa/novo?modo=avulso", rotulo: "Sem compra (lançar depois)", ativo: aba === "avulso" },
   ]
   return (
-    <div className="bg-muted inline-flex w-fit gap-1 rounded-lg p-1" role="tablist">
-      {opcoes.map((o) => (
-        <Link scroll={false}
-          key={o.href}
-          href={o.href}
-          role="tab"
-          aria-selected={o.ativo}
-          className={cn(
-            "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-            o.ativo
-              ? "bg-background text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {o.rotulo}
-        </Link>
-      ))}
-    </div>
+    <Alternador rotulo="Origem do recibo" itens={opcoes} />
   )
 }
 
