@@ -19,9 +19,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { formatarMoeda } from "@/lib/formato"
 
 import { transferirDespesaAction } from "../actions"
-
-const SELECT =
-  "border-input bg-background focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Transferir a compra, o custeio (com as ordens), a viagem ou a ordem para outro projeto em
@@ -86,7 +84,7 @@ export function TransferirDespesa({
           <input type="hidden" name="item_id" value={itemId} />
           <div className="grid gap-1.5">
             <Label htmlFor={`destino-${sufixo}`}>Projeto de destino *</Label>
-            <select id={`destino-${sufixo}`} name="destino_id" required defaultValue="" className={SELECT}>
+            <SelectNativo id={`destino-${sufixo}`} name="destino_id" required defaultValue="">
               <option value="" disabled>
                 (selecione um projeto em andamento)
               </option>
@@ -95,7 +93,7 @@ export function TransferirDespesa({
                   {p.titulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor={`motivo-${sufixo}`}>Motivo *</Label>

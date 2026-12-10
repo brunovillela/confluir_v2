@@ -27,9 +27,7 @@ import {
   salvarRegraNaoComparecimentoAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type OpcaoFonteCondicao = {
   id: string
@@ -227,10 +225,10 @@ export function CondicoesHospedagemForm({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="quantidade_periodo">Cupons</Label>
-            <select
+            <SelectNativo
               id="quantidade_periodo"
               name="quantidade_periodo"
-              className={SELECT}
+
               defaultValue={condicoes.quantidadePeriodo}
             >
               {PERIODOS_QUANTIDADE.map((p) => (
@@ -238,7 +236,7 @@ export function CondicoesHospedagemForm({
                   {p.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         </div>
       </Condicao>
@@ -400,15 +398,15 @@ export function NaoComparecimentoForm({ regra }: { regra: RegraNaoComparecimento
 
         <div hidden={penalidade !== "consumir_periodo"} className="grid gap-1.5 sm:w-48">
           <Label htmlFor="nc_periodo">Período consumido</Label>
-          <select
+          <SelectNativo
             id="nc_periodo"
             name="periodo"
-            className={SELECT}
+
             defaultValue={regra.periodo}
           >
             <option value="mes">O mês da falta</option>
             <option value="ano">O ano da falta</option>
-          </select>
+          </SelectNativo>
         </div>
         <div hidden={penalidade !== "suspender"} className="grid gap-1.5 sm:w-48">
           <Label htmlFor="nc_dias">Dias de suspensão</Label>

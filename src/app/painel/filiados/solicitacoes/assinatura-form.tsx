@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { type EstadoForm } from "@/lib/contas"
 
 import { salvarAssinaturaFichaAction } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** "Como a ficha é assinada": só no gov.br ou também na própria página. */
 export function AssinaturaFichaForm({ valor }: { valor: "govbr" | "govbr_ou_confluir" }) {
@@ -21,15 +22,15 @@ export function AssinaturaFichaForm({ valor }: { valor: "govbr" | "govbr_ou_conf
     >
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="assinatura-ficha">Como a ficha é assinada</label>
-        <select
+        <SelectNativo
           id="assinatura-ficha"
           name="valor"
           defaultValue={valor}
-          className="border-input bg-background h-9 max-w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+          className="w-auto max-w-full"
         >
           <option value="govbr">Só no gov.br</option>
           <option value="govbr_ou_confluir">No gov.br ou na página da ficha, com código por e-mail</option>
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm" disabled={pendente}>
           Salvar
         </Button>

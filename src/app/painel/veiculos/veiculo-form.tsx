@@ -9,9 +9,7 @@ import { Label } from "@/components/ui/label"
 import { type EstadoForm } from "@/lib/contas"
 import { COMBUSTIVEIS_VEICULO } from "@/lib/veiculos-constantes"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type VeiculoFormDados = {
   id?: string
@@ -78,11 +76,11 @@ export function VeiculoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="combustivel">Combustível</Label>
-          <select
+          <SelectNativo
             id="combustivel"
             name="combustivel"
             defaultValue={dados?.combustivel ?? ""}
-            className={SELECT}
+
           >
             <option value="">(não informado)</option>
             {[
@@ -98,15 +96,15 @@ export function VeiculoForm({
                 {c}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="lotacao">Lotação (sede)</Label>
-          <select
+          <SelectNativo
             id="lotacao"
             name="lotacao"
             defaultValue={dados?.lotacao ?? ""}
-            className={SELECT}
+
           >
             <option value="">(não informada)</option>
             {[
@@ -119,7 +117,7 @@ export function VeiculoForm({
                 {s}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="renavan">Renavam</Label>
@@ -187,11 +185,11 @@ export function VeiculoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="contrato_aluguel_id">Contrato de aluguel</Label>
-          <select
+          <SelectNativo
             id="contrato_aluguel_id"
             name="contrato_aluguel_id"
             defaultValue={contratoAtualId ?? ""}
-            className={SELECT}
+
           >
             <option value="">Veículo próprio (sem contrato)</option>
             {contratos.map((c) => (
@@ -199,7 +197,7 @@ export function VeiculoForm({
                 {c.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 

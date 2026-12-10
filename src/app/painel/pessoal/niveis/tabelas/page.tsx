@@ -115,7 +115,7 @@ export default async function TabelasSalariaisPage({
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end">
-                        <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                        <Button variant="ghost" size="sm" asChild className="px-2">
                           <Link href={`/painel/pessoal/niveis/tabela?tabela=${t.id}`}>Ver degraus</Link>
                         </Button>
                       </div>

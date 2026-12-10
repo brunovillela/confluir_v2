@@ -24,9 +24,7 @@ import {
   salvarContatoFolhaAction,
   salvarExcecaoAction,
 } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function Mensagem({ estado }: { estado: EstadoForm }) {
   if (estado.erro) return <p className="text-destructive text-sm">{estado.erro}</p>
@@ -134,20 +132,20 @@ export function AcoesCompetencia({
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="grid gap-1.5">
                 <Label htmlFor="ev-tipo">O que foi</Label>
-                <select id="ev-tipo" name="evento" defaultValue="cobranca" className={SELECT}>
+                <SelectNativo id="ev-tipo" name="evento" defaultValue="cobranca" className="w-auto">
                   <option value="cobranca">Cobrança</option>
                   <option value="contato">Outro contato</option>
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="ev-meio">Meio</Label>
-                <select id="ev-meio" name="meio" defaultValue="telefone" className={SELECT}>
+                <SelectNativo id="ev-meio" name="meio" defaultValue="telefone" className="w-auto">
                   {MEIOS_REPASSE.map((m) => (
                     <option key={m.valor} value={m.valor}>
                       {m.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="ev-data">Data</Label>
@@ -230,7 +228,7 @@ export function DesfazerEvento({ id, empresaId }: { id: string; empresaId: strin
     <form action={acao} className="inline">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="empresa_id" value={empresaId} />
-      <Button type="submit" variant="ghost" size="sm" className="h-7 px-2 text-xs" disabled={pendente} title="Desfazer este registro">
+      <Button type="submit" variant="ghost" size="sm" className="px-2 text-xs" disabled={pendente} title="Desfazer este registro">
         {pendente ? <Loader2 className="animate-spin" /> : <Undo2 />}
         Desfazer
       </Button>
@@ -554,13 +552,13 @@ export function ComunicarDesconto({
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="grid gap-1.5">
               <Label htmlFor="com-meio">Por onde</Label>
-              <select id="com-meio" name="meio" defaultValue="oficio" className={SELECT}>
+              <SelectNativo id="com-meio" name="meio" defaultValue="oficio" className="w-auto">
                 {MEIOS_COMUNICACAO.map((m) => (
                   <option key={m.valor} value={m.valor}>
                     {m.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="com-dest">Para quem</Label>

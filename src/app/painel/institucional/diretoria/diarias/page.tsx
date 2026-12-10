@@ -31,11 +31,9 @@ import { AbasDiretoria } from "../abas-diretoria"
 import { projetosAbertosParaTransferencia } from "@/lib/db/projetos"
 
 import { LancarDiariaDiretor } from "./lancar-diaria"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Diárias da diretoria — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const ROTULOS_SITUACAO: Record<string, string> = {
   aguardando: "Aguardando avaliação",
@@ -206,11 +204,11 @@ export default async function DiariasDiretoriaPage({
           className="h-9 w-full sm:max-w-56"
           aria-label="Buscar por diretor"
         />
-        <select
+        <SelectNativo
           name="situacao"
           defaultValue={params.situacao}
           aria-label="Filtrar por situação"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todas">Todas as situações</option>
           {SITUACOES_DIARIA.map((s) => (
@@ -218,12 +216,12 @@ export default async function DiariasDiretoriaPage({
               {ROTULOS_SITUACAO[s]}
             </option>
           ))}
-        </select>
-        <select
+        </SelectNativo>
+        <SelectNativo
           name="departamento"
           defaultValue={params.departamento}
           aria-label="Filtrar por departamento"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="">Todos os departamentos</option>
           {departamentos.map(([id, nome]) => (
@@ -231,8 +229,8 @@ export default async function DiariasDiretoriaPage({
               {nome}
             </option>
           ))}
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
       </form>

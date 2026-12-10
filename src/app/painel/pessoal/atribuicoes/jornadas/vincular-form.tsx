@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table"
 
 import { vincularJornada } from "../actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type LinhaVinculo = {
   funcionarioId: string
@@ -92,10 +93,10 @@ export function VincularJornadas({
         {destinoFixo ? (
           <input type="hidden" name="jornada_id" value={destinoFixo.id} />
         ) : (
-        <select
+        <SelectNativo
           name="jornada_id"
           aria-label="Jornada"
-          className="border-input bg-background text-foreground h-9 w-auto min-w-48 max-w-80 rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+          className="w-auto min-w-48 max-w-80"
           defaultValue={jornadas[0]?.id ?? ""}
         >
           {jornadas.map((j) => (
@@ -104,7 +105,7 @@ export function VincularJornadas({
             </option>
           ))}
           {semJornada && <option value="">Sem jornada</option>}
-        </select>
+        </SelectNativo>
         )}
         <Button type="submit" size="sm" disabled={pend || n === 0}>
           {pend && <Loader2 className="animate-spin" />}

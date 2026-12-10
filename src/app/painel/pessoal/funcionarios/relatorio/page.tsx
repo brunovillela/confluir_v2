@@ -37,11 +37,10 @@ import { listarFiltrosSalvos } from "@/lib/db/filtros-salvos"
 import { excluirModeloAction, salvarModeloAction } from "./actions"
 import { BotaoImprimirRelatorio } from "./botao-imprimir"
 import { ResumoRelatorio } from "./resumo"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Relatório de funcionários — Confluir" }
 
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 const DATA = "[color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = FiltrosRelatorioFuncionarios & { col?: string | string[] }
@@ -62,13 +61,13 @@ function Filtro({
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={`f-${nome}`}>{rotulo}</Label>
-      <select id={`f-${nome}`} name={nome} defaultValue={valor} className={SELECT}>
+      <SelectNativo id={`f-${nome}`} name={nome} defaultValue={valor}>
         {opcoes.map((o) => (
           <option key={o.valor} value={o.valor}>
             {o.rotulo}
           </option>
         ))}
-      </select>
+      </SelectNativo>
     </div>
   )
 }

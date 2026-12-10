@@ -12,6 +12,7 @@ import { prepararArquivo } from "@/lib/arquivo-envio"
 import { folhaDeOutraVersao, type TipoAnexo } from "@/lib/congressos/papel"
 
 import { anexarAction, desfazerLoteAction, lancarListaAction, retirarAnexoAction } from "./papel-actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Resp = { erro?: string; ok?: string }
 
@@ -144,7 +145,7 @@ export function FolhasEmPapel({
           {a.descricao || a.nomeArquivo || "Folha"}
         </a>
         {podeAnexar && !a.retirado && retirando !== a.id && (
-          <Button size="sm" variant="ghost" className="h-7" onClick={() => (setRetirando(a.id), setMotivo(""), setMsg(null))}>
+          <Button size="sm" variant="ghost" onClick={() => (setRetirando(a.id), setMotivo(""), setMsg(null))}>
             Retirar
           </Button>
         )}
@@ -275,14 +276,14 @@ export function LancarListaDePapel({
             <Label htmlFor="lista-anexo" className="text-xs">
               Folha anexada
             </Label>
-            <select id="lista-anexo" value={anexo} onChange={(e) => setAnexo(e.target.value)} className="border-input bg-background h-9 rounded-md border px-2 text-sm">
+            <SelectNativo id="lista-anexo" value={anexo} onChange={(e) => setAnexo(e.target.value)} className="w-auto">
               <option value="">Nenhuma</option>
               {listas.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         )}
       </div>
@@ -292,10 +293,10 @@ export function LancarListaDePapel({
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold">{g.base}</span>
               <span className="flex gap-1">
-                <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => marcarBase(g.linhas, true)}>
+                <Button size="sm" variant="ghost" className="text-xs" onClick={() => marcarBase(g.linhas, true)}>
                   Marcar todos
                 </Button>
-                <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => marcarBase(g.linhas, false)}>
+                <Button size="sm" variant="ghost" className="text-xs" onClick={() => marcarBase(g.linhas, false)}>
                   Desmarcar
                 </Button>
               </span>
@@ -357,7 +358,7 @@ export function DesfazerLote({ congressoId, loteId, lancadas }: { congressoId: s
       <Button
         size="sm"
         variant="ghost"
-        className="h-7"
+       
         disabled={pendente}
         onClick={async () => {
           if (!(await confirmar({ titulo: "Desfazer este lote?", descricao: `As ${lancadas} presença(s) que ele lançou saem da sessão. As que já estavam registradas antes ficam.`, confirmar: "Desfazer", destrutivo: true }))) return

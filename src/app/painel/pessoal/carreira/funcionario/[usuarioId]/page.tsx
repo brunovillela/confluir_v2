@@ -176,7 +176,7 @@ export default async function CarreiraFuncionarioPage({
                           )}
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                          <Button variant="ghost" size="sm" asChild className="px-2">
                             <Link href={`/painel/pessoal/anuenios/${a.id}?de=carreira`}>Editar</Link>
                           </Button>
                         </TableCell>
@@ -244,7 +244,7 @@ export default async function CarreiraFuncionarioPage({
                             : "—"}
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                          <Button variant="ghost" size="sm" asChild className="px-2">
                             <Link href={`/painel/pessoal/niveis/${n.id}?de=carreira`}>Editar</Link>
                           </Button>
                         </TableCell>

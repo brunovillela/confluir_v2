@@ -9,9 +9,7 @@ import { Button } from "@/components/ui/button"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
 import { vincularManutencaoAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-8 max-w-72 min-w-0 flex-1 truncate rounded-md border px-2 text-xs shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Apontamento pronto para a tela (datas e tempo já formatados no servidor). */
 export type ApontamentoTela = {
@@ -46,11 +44,11 @@ function VincularManutencao({
     <form action={formAction} {...envio} className="grid gap-1">
       <input type="hidden" name="apontamento_id" value={apontamento.id} />
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <SelectNativo
           name="manutencao_id"
           defaultValue={apontamento.manutencao?.id ?? ""}
           aria-label="Manutenção vinculada"
-          className={SELECT}
+          className="max-w-72 min-w-0 flex-1 truncate text-xs md:text-xs"
         >
           <option value="">
             {apontamento.manutencao
@@ -62,7 +60,7 @@ function VincularManutencao({
               {m.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button
           type="submit"
           size="sm"

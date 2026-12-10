@@ -494,7 +494,7 @@ export default async function ControleEmpresaPage({
                   </div>
                   <span className="flex gap-1">
                     {!e.semDesconto && (
-                      <Button variant="outline" size="sm" className="h-7 px-2 text-xs" asChild>
+                      <Button variant="outline" size="sm" className="px-2 text-xs" asChild>
                         <a href={hrefEnvio(e.id)}>
                           <FileDown />
                           Baixar

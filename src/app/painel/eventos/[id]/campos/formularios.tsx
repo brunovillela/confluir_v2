@@ -16,9 +16,7 @@ import {
   salvarCampoAction,
 } from "../../configuracao/actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function CampoForm({
   eventoId,
@@ -62,10 +60,10 @@ export function CampoForm({
         </div>
         <div className="grid gap-2">
           <Label htmlFor={`tipo-${campo?.id ?? "novo"}`}>Tipo de resposta</Label>
-          <select
+          <SelectNativo
             id={`tipo-${campo?.id ?? "novo"}`}
             name="tipo"
-            className={SELECT}
+
             value={tipo}
             onChange={(e) => setTipo(e.target.value)}
           >
@@ -74,7 +72,7 @@ export function CampoForm({
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 

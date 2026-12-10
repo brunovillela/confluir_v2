@@ -15,9 +15,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { gerarRemessaAction, linhaDigitavelAction } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function LinhaDigitavelForm({ ordemId }: { ordemId: string }) {
   const [estado, action, pendente] = useActionState<EstadoForm, FormData>(linhaDigitavelAction, {})
@@ -68,7 +66,7 @@ export function NovaRemessaForm({
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-xs">
           Conta bancária
-          <select name="conta_id" defaultValue={contas.length === 1 ? contas[0].id : ""} className={SELECT} required>
+          <SelectNativo name="conta_id" defaultValue={contas.length === 1 ? contas[0].id : ""} className="w-auto" required>
             <option value="" disabled>
               Escolha…
             </option>
@@ -77,7 +75,7 @@ export function NovaRemessaForm({
                 {c.apelido} — {c.bancoCodigo} ag. {c.agencia} c/c {c.conta}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </label>
         <Button type="submit" disabled={gerando || marcadas.size === 0}>
           {gerando ? <Loader2 className="animate-spin" /> : <FileOutput />}

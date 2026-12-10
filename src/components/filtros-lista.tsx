@@ -3,9 +3,7 @@ import { Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type FiltroSelect = {
   nome: string
@@ -51,14 +49,14 @@ export function FiltrosLista({
         <Input name="busca" defaultValue={busca} placeholder={placeholder} className="pl-8" aria-label="Buscar" />
       </div>
       {selects.map((s) => (
-        <select key={s.nome} name={s.nome} defaultValue={s.valor} aria-label={s.rotulo} className={SELECT_FILTRO}>
+        <SelectNativo key={s.nome} name={s.nome} defaultValue={s.valor} aria-label={s.rotulo} className="w-auto max-w-52 truncate">
           <option value="">{s.todos}</option>
           {s.opcoes.map((o) => (
             <option key={o.valor} value={o.valor}>
               {o.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       ))}
       {marcadores.map((m) => (
         <label key={m.nome} className="flex items-center gap-1.5 text-sm">
@@ -71,7 +69,7 @@ export function FiltrosLista({
       </Button>
       {filtrando && (
         <>
-          <Button variant="ghost" size="sm" asChild>
+          <Button variant="ghost" asChild>
             <Link href={base}>Limpar</Link>
           </Button>
           <span className="text-muted-foreground text-xs">

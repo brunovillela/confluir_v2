@@ -1,18 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
-  BriefcaseBusiness,
-  FileSpreadsheet,
-  Search,
-} from "lucide-react"
+import { ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, FileSpreadsheet } from "lucide-react"
 
 import { AvatarPessoa } from "@/components/pessoa-nome"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -32,6 +24,7 @@ import { formatarData } from "@/lib/formato"
 import { cn } from "@/lib/utils"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { hojeSP } from "@/lib/db/comum"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = { title: "Funcionários — Confluir" }
 
@@ -169,20 +162,16 @@ export default async function FuncionariosPage({
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <form method="GET" className="flex min-w-0 flex-1 items-center gap-2">
+        <form method="GET" className="flex min-w-0 flex-1 basis-72 items-center gap-2">
           {filtros.situacao !== "ativos" && (
             <input type="hidden" name="situacao" value={filtros.situacao} />
           )}
-          <div className="relative min-w-0 flex-1 sm:max-w-sm">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-            <Input
-              name="busca"
-              defaultValue={filtros.busca}
-              placeholder="Nome, cargo, lotação ou matrícula"
-              className="pl-8"
-              aria-label="Buscar funcionário"
-            />
-          </div>
+          <CampoBusca
+            name="busca"
+            defaultValue={filtros.busca}
+            placeholder="Nome, cargo, lotação ou matrícula"
+            aria-label="Buscar funcionário"
+          />
           <Button type="submit" variant="secondary">
             Buscar
           </Button>

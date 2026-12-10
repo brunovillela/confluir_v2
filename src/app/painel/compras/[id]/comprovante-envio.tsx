@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea"
 
 import { enviarComprovanteAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Comprovante de pagamento da ordem: abre o arquivo e envia por e-mail ao
@@ -56,7 +57,7 @@ export function ComprovanteAcoes({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button asChild variant="outline" size="sm" className="h-7">
+      <Button asChild variant="outline" size="sm">
         <a href={url} target="_blank" rel="noreferrer">
           <Receipt />
           Comprovante de pagamento
@@ -68,7 +69,7 @@ export function ComprovanteAcoes({
             type="button"
             variant="outline"
             size="sm"
-            className="h-7"
+           
             disabled
             title="Nenhum contato do fornecedor com e-mail recebe comprovantes nem a ordem de compra"
           >
@@ -92,7 +93,7 @@ export function ComprovanteAcoes({
       {podeEnviar && destinatarios.length > 0 && (
         <Dialog open={aberto} onOpenChange={setAberto}>
           <DialogTrigger asChild>
-            <Button type="button" variant="outline" size="sm" className="h-7">
+            <Button type="button" variant="outline" size="sm">
               <Send />
               Enviar ao fornecedor
             </Button>
@@ -110,19 +111,19 @@ export function ComprovanteAcoes({
               <input type="hidden" name="ordem_id" value={ordemId} />
               <div className="grid gap-1.5">
                 <Label htmlFor={`cp-email-${ordemId}`}>Enviar para</Label>
-                <select
+                <SelectNativo
                   id={`cp-email-${ordemId}`}
                   name="email"
                   required
                   defaultValue={destinatarios[0].email}
-                  className="border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+                  className="truncate"
                 >
                   {destinatarios.map((d) => (
                     <option key={d.email} value={d.email}>
                       {d.nome ? `${d.nome} — ${d.email}` : d.email}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
                 <p className="text-muted-foreground text-xs">
                   Contatos do fornecedor marcados para receber comprovantes (sem nenhum, os que recebem a ordem de
                   compra).

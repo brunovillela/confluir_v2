@@ -24,14 +24,9 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { LIMITE_ENVIO, prepararArquivo } from "@/lib/arquivo-envio"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type AcaoForm = (prev: EstadoForm, formData: FormData) => Promise<EstadoForm>
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export type Opcao = { id: string; nome: string }
 export type OpcaoCategoria = { id: string; nome: string; sigiloso: boolean }
@@ -155,30 +150,30 @@ export function ContratoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="vigencia_inicio">Início da vigência</Label>
-          <input
+          <Input
             id="vigencia_inicio"
             name="vigencia_inicio"
             type="date"
             defaultValue={contrato?.vigencia_inicio ?? ""}
-            className={DATA}
+
           />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="vigencia_termino">Término da vigência</Label>
-          <input
+          <Input
             id="vigencia_termino"
             name="vigencia_termino"
             type="date"
             defaultValue={contrato?.vigencia_termino ?? ""}
-            className={DATA}
+
           />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="departamento_id">Departamento</Label>
-          <select
+          <SelectNativo
             id="departamento_id"
             name="departamento_id"
-            className={SELECT}
+            className="truncate"
             value={depto}
             onChange={(e) => setDepto(e.target.value)}
           >
@@ -188,14 +183,14 @@ export function ContratoForm({
                 {d.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="centro_custo_id">Centro de custo</Label>
-          <select
+          <SelectNativo
             id="centro_custo_id"
             name="centro_custo_id"
-            className={SELECT}
+            className="truncate"
             value={centroSelecionado}
             onChange={(e) => setCentro(e.target.value)}
             disabled={centroBloqueado}
@@ -212,14 +207,14 @@ export function ContratoForm({
                 {c.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="responsavel_id">Responsável (gestor)</Label>
-          <select
+          <SelectNativo
             id="responsavel_id"
             name="responsavel_id"
-            className={SELECT}
+            className="truncate"
             defaultValue={contrato?.responsavel_id ?? responsavelPadraoId ?? ""}
           >
             <option value="">Não informado</option>
@@ -228,15 +223,15 @@ export function ContratoForm({
                 {u.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         {mostrarCategoria && (
           <div className="grid gap-1.5">
             <Label htmlFor="categoria_id">Categoria</Label>
-            <select
+            <SelectNativo
               id="categoria_id"
               name="categoria_id"
-              className={SELECT}
+              className="truncate"
               defaultValue={contrato?.categoria_id ?? ""}
             >
               <option value="">Sem categoria</option>
@@ -246,7 +241,7 @@ export function ContratoForm({
                   {c.sigiloso ? " (sigilosa)" : ""}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <p className="text-muted-foreground text-xs">
               Contratos de categoria sigilosa ficam ocultos para quem não edita.
             </p>

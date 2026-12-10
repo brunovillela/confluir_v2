@@ -5,6 +5,7 @@ import { Check, ChevronsUpDown, TriangleAlert, X } from "lucide-react"
 
 import { casaBusca, semAcento } from "@/lib/texto"
 import { cn } from "@/lib/utils"
+import { Input } from "@/components/ui/input"
 
 export type EmpresaOpcao = {
   id: string
@@ -108,7 +109,7 @@ export function EmpresaCombobox({
         </div>
       ) : (
         <div className="relative">
-          <input
+          <Input
             type="text"
             role="combobox"
             aria-expanded={aberto}
@@ -120,7 +121,7 @@ export function EmpresaCombobox({
             }}
             onFocus={() => setAberto(true)}
             placeholder="Busque por nome fantasia, razão social ou CNPJ/CPF"
-            className="border-input bg-background text-foreground h-9 w-full rounded-md border px-3 pr-8 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="pr-8"
           />
           <ChevronsUpDown className="text-muted-foreground pointer-events-none absolute top-2.5 right-2.5 size-4" />
         </div>

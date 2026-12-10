@@ -18,15 +18,12 @@ import { FORMAS_PAGAMENTO_RPA } from "@/lib/rpa-calculo"
 
 import { DetalhePagamento, type CaixaOpcao, type CartaoOpcao } from "../../nova/detalhe-pagamento"
 import { editarCompraAction } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 type Opcao = { id: string; nome: string }
 type CentroOpcao = { id: string; nome: string; departamentoId: string | null }
 type ProjetoOpcao = { id: string; nome: string; centroCustoId: string | null }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
 
 function valorBR(v: number | null): string {
   return v === null ? "" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -178,32 +175,32 @@ export function EditarCompraForm({
           <div className="grid gap-4 md:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="produto">Produto ou serviço *</Label>
-              <textarea id="produto" name="produto" rows={4} required defaultValue={atual.produto} className={TEXTAREA} />
+              <Textarea id="produto" name="produto" rows={4} required defaultValue={atual.produto} />
               <p className="text-muted-foreground text-xs">Mudou a descrição? A IA a avalia de novo ao salvar.</p>
             </div>
             <div className="grid content-start gap-1.5">
               <Label htmlFor="observacao">Observações</Label>
-              <textarea id="observacao" name="observacao" rows={4} defaultValue={atual.observacao} className={TEXTAREA} />
+              <Textarea id="observacao" name="observacao" rows={4} defaultValue={atual.observacao} />
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             <div className="grid gap-1.5">
               <Label htmlFor="e_produto">Tipo *</Label>
-              <select id="e_produto" name="e_produto" required defaultValue={atual.tipo} className={SELECT}>
+              <SelectNativo id="e_produto" name="e_produto" required defaultValue={atual.tipo} className="truncate">
                 <option value="" disabled>
                   Escolha o tipo
                 </option>
                 <option value="servico">Prestação de serviço</option>
                 {!edicao.porRpa && <option value="bem">Bem / produto</option>}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="departamento_id">Departamento solicitante *</Label>
-              <select
+              <SelectNativo
                 id="departamento_id"
                 name="departamento_id"
                 required
-                className={SELECT}
+                className="truncate"
                 value={depto}
                 onChange={(e) => {
                   setDepto(e.target.value)
@@ -218,26 +215,26 @@ export function EditarCompraForm({
                     {d.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="centro_custo_id">Centro de custo da despesa *</Label>
               {centroDoProjeto ? (
                 <>
-                  <select className={SELECT} value={centroDoProjeto} disabled aria-label="Centro de custo (do projeto)">
+                  <SelectNativo className="truncate" value={centroDoProjeto} disabled aria-label="Centro de custo (do projeto)">
                     <option value={centroDoProjeto}>
                       {centrosCusto.find((c) => c.id === centroDoProjeto)?.nome ?? ""}
                     </option>
-                  </select>
+                  </SelectNativo>
                   <input type="hidden" name="centro_custo_id" value={centroDoProjeto} />
                   <p className="text-muted-foreground text-xs">Definido pelo projeto selecionado.</p>
                 </>
               ) : (
-                <select
+                <SelectNativo
                   id="centro_custo_id"
                   name="centro_custo_id"
                   required
-                  className={SELECT}
+                  className="truncate"
                   value={centroSelecionado}
                   onChange={(e) => setCentroManual(e.target.value)}
                 >
@@ -249,18 +246,18 @@ export function EditarCompraForm({
                       {c.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               )}
             </div>
           </div>
           {comProjeto && (
             <div className="grid gap-1.5 md:max-w-96">
               <Label htmlFor="projeto_id">Projeto *</Label>
-              <select
+              <SelectNativo
                 id="projeto_id"
                 name="projeto_id"
                 required
-                className={SELECT}
+                className="truncate"
                 value={projetoId}
                 onChange={(e) => setProjetoId(e.target.value)}
               >
@@ -272,17 +269,17 @@ export function EditarCompraForm({
                     {p.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
           )}
           {comContrato && (
             <div className="grid gap-1.5 md:max-w-xl">
               <Label htmlFor="contrato_id">Contrato *</Label>
-              <select
+              <SelectNativo
                 id="contrato_id"
                 name="contrato_id"
                 required
-                className={SELECT}
+                className="truncate"
                 value={contratoId}
                 onChange={(e) => setContratoId(e.target.value)}
               >
@@ -295,7 +292,7 @@ export function EditarCompraForm({
                     {c.fornecedorNome ? ` (${c.fornecedorNome})` : ""}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <p className="text-muted-foreground text-xs">Aparece na ordem de pagamento da compra e nos extratos.</p>
             </div>
           )}
@@ -361,7 +358,7 @@ export function EditarCompraForm({
             {compradores.length > 0 && (
               <div className="grid gap-1.5 md:max-w-[calc(50%-0.5rem)]">
                 <Label htmlFor="comprador_id">Comprador</Label>
-                <select id="comprador_id" name="comprador_id" defaultValue={atual.compradorId} className={SELECT}>
+                <SelectNativo id="comprador_id" name="comprador_id" defaultValue={atual.compradorId} className="truncate">
                   <option value="">Manter o atual</option>
                   {compradores.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -369,7 +366,7 @@ export function EditarCompraForm({
                       {c.origem ? ` — ${c.origem}` : ""}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             )}
 
@@ -377,10 +374,10 @@ export function EditarCompraForm({
               <div className="grid gap-1.5">
                 <Label>Forma de pagamento</Label>
                 {alterarPagamento ? (
-                  <select
+                  <SelectNativo
                     id="forma_pagamento"
                     name="forma_pagamento"
-                    className={SELECT}
+                    className="truncate"
                     value={forma}
                     onChange={(e) => setForma(e.target.value)}
                     required
@@ -393,7 +390,7 @@ export function EditarCompraForm({
                         {f}
                       </option>
                     ))}
-                  </select>
+                  </SelectNativo>
                 ) : (
                   <p className="pt-2 text-sm">{atual.forma || "—"}</p>
                 )}

@@ -30,11 +30,9 @@ import {
 import { formatarData } from "@/lib/formato"
 
 import { AgendamentoForm, ExcluirAgendamentoForm } from "./agenda-forms"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Agenda de saúde — Confluir" }
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function AgendaSaudePage({
   searchParams,
@@ -104,13 +102,13 @@ export default async function AgendaSaudePage({
           <label htmlFor="de" className="text-muted-foreground text-xs">
             De
           </label>
-          <input id="de" type="date" name="de" defaultValue={de} className={CAMPO} />
+          <Input id="de" type="date" name="de" defaultValue={de} className="w-auto" />
         </div>
         <div className="grid gap-1">
           <label htmlFor="ate" className="text-muted-foreground text-xs">
             Até
           </label>
-          <input id="ate" type="date" name="ate" defaultValue={ate} className={CAMPO} />
+          <Input id="ate" type="date" name="ate" defaultValue={ate} className="w-auto" />
         </div>
         <Button type="submit" variant="outline" size="sm">
           Filtrar

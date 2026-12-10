@@ -113,7 +113,7 @@ export function AnexarNotaMarketplace({
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
-        <Button type="button" size="sm" className="h-7">
+        <Button type="button" size="sm">
           <FileUp />
           Anexar nota
         </Button>
@@ -237,7 +237,7 @@ export function VincularVendedor({
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-7">
+        <Button type="button" variant="outline" size="sm">
           <Link2 />
           {vendedorAtual ? "Trocar vendedor" : "Vincular vendedor"}
         </Button>

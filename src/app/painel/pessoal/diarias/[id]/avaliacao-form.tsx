@@ -13,6 +13,8 @@ import { formatarMoeda } from "@/lib/formato"
 import { avaliarDiaria } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export type InfracaoPendente = {
   id: string
@@ -21,9 +23,6 @@ export type InfracaoPendente = {
   descricao: string | null
   data: string | null
 }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none"
 
 export function AvaliacaoDiariaForm({
   solicitacaoId,
@@ -93,11 +92,11 @@ export function AvaliacaoDiariaForm({
               </ul>
               <div className="grid gap-1.5">
                 <Label htmlFor="aplicar_descontos">Ao aprovar</Label>
-                <select
+                <SelectNativo
                   id="aplicar_descontos"
                   name="aplicar_descontos"
                   defaultValue="sim"
-                  className={SELECT}
+                  className="w-auto"
                 >
                   <option value="sim">
                     Descontar as infrações do valor da diária (até o limite dela)
@@ -105,7 +104,7 @@ export function AvaliacaoDiariaForm({
                   <option value="nao">
                     Pagar a diária cheia (não descontar)
                   </option>
-                </select>
+                </SelectNativo>
                 <p className="text-muted-foreground text-xs">
                   As infrações descontadas ficam quitadas; a diária entra líquida na
                   remessa.
@@ -118,12 +117,12 @@ export function AvaliacaoDiariaForm({
             <Label htmlFor="observacao">
               Observação (obrigatória para reprovar)
             </Label>
-            <textarea
+            <Textarea
               id="observacao"
               name="observacao"
               rows={3}
               placeholder="Ex.: fora da política de viagens deste exercício"
-              className="border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+
             />
           </div>
 

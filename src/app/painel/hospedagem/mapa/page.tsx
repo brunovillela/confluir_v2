@@ -25,13 +25,11 @@ import { podeAcessar } from "@/lib/permissoes"
 
 import { CancelarReservaEquipe, RemanejarForm } from "./formularios"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Mapa de hóspedes — Confluir" }
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/
-const SELECT =
-  "border-input bg-background text-foreground h-8 rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-
 export default async function MapaHospedesPage({
   searchParams,
 }: {
@@ -102,13 +100,13 @@ export default async function MapaHospedesPage({
 
       <div className="flex flex-wrap items-center gap-2">
         <form method="get" className="flex flex-wrap items-center gap-2">
-          <select name="hotel" defaultValue={hotel.id} className={SELECT} aria-label="Hotel">
+          <SelectNativo name="hotel" defaultValue={hotel.id} className="w-auto" aria-label="Hotel">
             {hoteis.map((h) => (
               <option key={h.id} value={h.id}>
                 {h.nome ?? "(sem nome)"}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <Input type="date" name="noite" defaultValue={noite} className="h-8 w-40" aria-label="Noite" />
           <Button type="submit" size="sm" variant="secondary">
             Ver

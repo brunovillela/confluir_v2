@@ -33,11 +33,9 @@ import {
   ROTULO_RECORRENCIA,
   formatarTempoMes,
 } from "@/lib/pessoal-sst-constantes"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Relatórios SST — Confluir" }
-
-const SELECT_CLS =
-  "border-input bg-background h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 function pctCor(pct: number | null): string {
   if (pct === null) return "#64748b"
@@ -288,14 +286,14 @@ export default async function RelatoriosPage({
           {escopo === "funcionario" && (
             <form method="get" className="flex flex-wrap items-end gap-2">
               <input type="hidden" name="escopo" value="funcionario" />
-              <select name="id" defaultValue={id ?? ""} className={`${SELECT_CLS} flex-1`}>
+              <SelectNativo name="id" defaultValue={id ?? ""} className="flex-1">
                 <option value="">Escolha um funcionário…</option>
                 {funcionarios.linhas.map((l) => (
                   <option key={l.usuarioId} value={l.usuarioId}>
                     {l.nome ?? "(sem nome)"}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <Button type="submit" variant="secondary">
                 Ver
               </Button>
@@ -304,14 +302,14 @@ export default async function RelatoriosPage({
           {escopo === "funcao" && (
             <form method="get" className="flex flex-wrap items-end gap-2">
               <input type="hidden" name="escopo" value="funcao" />
-              <select name="id" defaultValue={id ?? ""} className={`${SELECT_CLS} flex-1`}>
+              <SelectNativo name="id" defaultValue={id ?? ""} className="flex-1">
                 <option value="">Escolha uma função…</option>
                 {funcoes.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.nome ?? "(sem nome)"}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <Button type="submit" variant="secondary">
                 Ver
               </Button>

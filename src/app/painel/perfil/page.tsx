@@ -523,7 +523,7 @@ export default async function PerfilPage({
                     <Landmark className="text-muted-foreground size-4" />
                     Dados bancários
                   </p>
-                  <Button variant="ghost" size="sm" className="h-7" asChild>
+                  <Button variant="ghost" size="sm" asChild>
                     <Link href="/painel/perfil/dados-bancarios">
                       <Pencil />
                       Gerenciar

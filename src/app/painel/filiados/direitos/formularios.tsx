@@ -24,9 +24,7 @@ import {
   salvarRegraAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * "Quem se filiar hoje tem direito em …".
@@ -280,10 +278,10 @@ export function ConcederSuspensao({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="escopo-susp">Suspende o quê</Label>
-          <select
+          <SelectNativo
             id="escopo-susp"
             name="escopo"
-            className={SELECT}
+
             value={escopo}
             onChange={(e) =>
               setEscopo(e.target.value as "carencia" | "inadimplencia")
@@ -294,18 +292,18 @@ export function ConcederSuspensao({
                 {e.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="alvo-susp">Vale para</Label>
-          <select id="alvo-susp" name="alvo" className={SELECT} defaultValue="">
+          <SelectNativo id="alvo-susp" name="alvo" defaultValue="">
             <option value="">Tudo</option>
             {alvos[escopo].map((a) => (
               <option key={a.valor} value={a.valor}>
                 {a.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="vigencia-susp">Até quando (opcional)</Label>

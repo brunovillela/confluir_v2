@@ -27,6 +27,7 @@ import {
   removerFiliadoAction,
 } from "../actions"
 import { useGuardaAlteracoes } from "./guarda-alteracoes"
+import { Input } from "@/components/ui/input"
 
 const INPUT =
   "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none"
@@ -196,11 +197,11 @@ export function AdicionarManual({ oficioId }: { oficioId: string }) {
       <input type="hidden" name="oficio_id" value={oficioId} />
       <label className="grid gap-1 text-xs">
         Nome
-        <input name="nome" required className={`${INPUT} w-64`} />
+        <Input name="nome" required className="w-64" />
       </label>
       <label className="grid gap-1 text-xs">
         Matrícula
-        <input name="matricula" className={`${INPUT} w-40`} />
+        <Input name="matricula" className="w-40" />
       </label>
       <Button type="submit" size="sm" variant="outline" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Plus />}

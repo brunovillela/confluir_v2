@@ -19,9 +19,8 @@ import {
 
 import { criarMinutaAction } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 const CARTAO =
   "border-input has-[:checked]:border-primary has-[:checked]:bg-primary/5 hover:bg-muted/50 flex cursor-pointer gap-2.5 rounded-lg border p-2.5 transition-colors"
 
@@ -151,7 +150,7 @@ export function NovaMinutaForm({
             <div className="grid gap-4 md:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="assinante_id">Quem assina pela entidade</Label>
-                <select id="assinante_id" name="assinante_id" defaultValue="" className={SELECT}>
+                <SelectNativo id="assinante_id" name="assinante_id" defaultValue="">
                   <option value="">(a preencher)</option>
                   {assinantes.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -159,7 +158,7 @@ export function NovaMinutaForm({
                       {a.cargo ? ` — ${a.cargo}` : ""}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
                 {assinantes.length === 0 && (
                   <span className="text-warning-fg text-xs">
                     Nenhum assinante — cadastre a diretoria vigente em Institucional.
@@ -168,7 +167,7 @@ export function NovaMinutaForm({
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="sede_id">Endereço da entidade (sede)</Label>
-                <select id="sede_id" name="sede_id" defaultValue={sedes[0]?.id ?? ""} className={SELECT}>
+                <SelectNativo id="sede_id" name="sede_id" defaultValue={sedes[0]?.id ?? ""}>
                   {sedes.length === 0 && <option value="">(sem sede cadastrada)</option>}
                   {sedes.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -176,7 +175,7 @@ export function NovaMinutaForm({
                       {s.cidade ? ` — ${s.cidade}` : ""}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             </div>
 
@@ -267,14 +266,14 @@ export function NovaMinutaForm({
             <Campo nome="titulo" rotulo="Título da minuta" dica="Se vazio: tipo + outra parte." />
             <div className="grid gap-1.5">
               <Label htmlFor="contrato_id">Contrato vinculado</Label>
-              <select id="contrato_id" name="contrato_id" defaultValue={contratoId ?? ""} className={SELECT}>
+              <SelectNativo id="contrato_id" name="contrato_id" defaultValue={contratoId ?? ""}>
                 <option value="">(nenhum — minuta antes do contrato)</option>
                 {contratos.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
           </section>
 

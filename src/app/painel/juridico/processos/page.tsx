@@ -50,11 +50,10 @@ import {
 } from "@/lib/juridico-constantes"
 
 import { NovoProcessoForm } from "./processo-forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Processos — Confluir" }
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const PADRAO_POR_PAGINA = 30
 
@@ -191,51 +190,51 @@ export default async function ProcessosPage({
             )}
 
             <div className="flex flex-wrap items-center gap-2">
-              <input
+              <Input
                 type="search"
                 name="busca"
                 defaultValue={filtros.busca}
                 placeholder="Número, filiado, parte, responsável…"
-                className={`${CAMPO} w-80 max-w-full`}
+                className="max-w-52 truncate w-80 max-w-full"
               />
-              <select name="tipo" defaultValue={filtros.tipo} className={CAMPO}>
+              <SelectNativo name="tipo" defaultValue={filtros.tipo} className="w-auto max-w-52 truncate">
                 <option value="">Todas as áreas</option>
                 {TIPOS_PROCESSO.map((t) => (
                   <option key={t} value={t}>
                     {t}
                   </option>
                 ))}
-              </select>
-              <select name="status" defaultValue={filtros.status} className={CAMPO}>
+              </SelectNativo>
+              <SelectNativo name="status" defaultValue={filtros.status} className="w-auto max-w-52 truncate">
                 <option value="">Todos os status</option>
                 {STATUS_PROCESSO.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
-              </select>
-              <select
+              </SelectNativo>
+              <SelectNativo
                 name="andamento"
                 defaultValue={filtros.andamento}
-                className={CAMPO}
+                className="w-auto max-w-52 truncate"
               >
                 {FILTROS_ANDAMENTO.map((f) => (
                   <option key={f.valor} value={f.valor}>
                     {f.rotulo}
                   </option>
                 ))}
-              </select>
-              <select
+              </SelectNativo>
+              <SelectNativo
                 name="natureza"
                 defaultValue={filtros.natureza}
-                className={CAMPO}
+                className="w-auto max-w-52 truncate"
               >
                 {FILTROS_NATUREZA.map((f) => (
                   <option key={f.valor} value={f.valor}>
                     {f.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
 
               <Button type="submit" variant="outline" size="sm">
                 <Filter />

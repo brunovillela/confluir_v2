@@ -8,9 +8,7 @@ import { Button } from "@/components/ui/button"
 import { cancelarReservaEquipeAction, remanejarAction } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-8 rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function RemanejarForm({
   cupomId,
@@ -39,13 +37,13 @@ export function RemanejarForm({
   return (
     <form action={formAction} {...envio} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="cupom_id" value={cupomId} />
-      <select name="quarto" className={SELECT} defaultValue={outros[0]} aria-label="Quarto de destino">
+      <SelectNativo name="quarto" className="w-auto" defaultValue={outros[0]} aria-label="Quarto de destino">
         {outros.map((q) => (
           <option key={q} value={q}>
             Quarto {q}
           </option>
         ))}
-      </select>
+      </SelectNativo>
       <Button type="submit" size="sm" variant="outline" className="h-8" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <ArrowRightLeft />}
         Remanejar

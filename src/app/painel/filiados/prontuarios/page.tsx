@@ -1,17 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
-  NotebookPen,
-  Search,
-} from "lucide-react"
+import { ArrowDown, ArrowLeft, ArrowUp, NotebookPen } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -27,13 +20,12 @@ import {
 } from "@/lib/db/prontuario"
 import { formatarData } from "@/lib/formato"
 import { cn } from "@/lib/utils"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = { title: "Prontuários — Confluir" }
 
 const POR_PAGINA = 50
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Ordem = "data" | "filiado" | "tipo" | "autor"
 
@@ -193,21 +185,17 @@ export default async function ProntuariosPage({
       )}
 
       <form method="GET" className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-sm">
-          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input
-            name="busca"
-            defaultValue={filtros.busca}
-            placeholder="Filiado, texto do apontamento ou autor"
-            className="pl-8"
-            aria-label="Buscar apontamento"
-          />
-        </div>
-        <select
+        <CampoBusca
+          name="busca"
+          defaultValue={filtros.busca}
+          placeholder="Filiado, texto do apontamento ou autor"
+          aria-label="Buscar apontamento"
+        />
+        <SelectNativo
           name="tipo"
           defaultValue={filtros.tipo}
           aria-label="Filtrar por tipo"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="">Todos os tipos</option>
           {tipos.map((c) => (
@@ -215,7 +203,7 @@ export default async function ProntuariosPage({
               {c}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="secondary">
           Buscar
         </Button>

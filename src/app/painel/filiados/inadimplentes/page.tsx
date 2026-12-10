@@ -29,6 +29,7 @@ import { formatarCnpjCpf, formatarDataHora } from "@/lib/formato"
 
 import { filtrarInadimplentes } from "./filtro"
 import { SecaoSemDesconto } from "./sem-desconto"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Filiados inadimplentes — Confluir" }
 
@@ -277,11 +278,11 @@ export default async function InadimplentesPage({
             </div>
             <form className="flex flex-wrap gap-2">
               {tipo && <input type="hidden" name="tipo" value={tipo} />}
-              <select
+              <SelectNativo
                 name="empresa"
                 defaultValue={empresa}
                 aria-label="Empresa"
-                className="border-input bg-background h-9 max-w-56 rounded-md border px-2 text-sm"
+                className="w-auto max-w-56"
               >
                 <option value="">Todas as empresas</option>
                 {semEmpresa > 0 && <option value="sem">Sem vínculo em aberto ({semEmpresa})</option>}
@@ -290,7 +291,7 @@ export default async function InadimplentesPage({
                     {e.nome} ({e.qtd})
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <Input
                 name="busca"
                 defaultValue={busca}

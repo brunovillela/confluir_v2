@@ -23,9 +23,7 @@ import {
 import type { EspacoParaRegistro } from "@/lib/db/espacos-solicitacao"
 
 import { registrarPedidoEquipeAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const TIPOS: { chave: TipoSolicitante; rotulo: string }[] = [
   { chave: "filiado", rotulo: "Filiado" },
@@ -89,10 +87,10 @@ export function RegistroForm({
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="espaco_id">Espaço *</Label>
-            <select
+            <SelectNativo
               id="espaco_id"
               name="espaco_id"
-              className={SELECT}
+
               value={espacoId}
               onChange={(e) => setEspacoId(e.target.value)}
             >
@@ -101,7 +99,7 @@ export function RegistroForm({
                   {e.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             {soFiliados && (
               <p className="text-muted-foreground text-xs">
                 Este espaço é cedido só a filiados com filiação ativa.
@@ -110,7 +108,7 @@ export function RegistroForm({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="canal">Por onde o pedido chegou *</Label>
-            <select id="canal" name="canal" className={SELECT} required defaultValue="">
+            <SelectNativo id="canal" name="canal" required defaultValue="">
               <option value="" disabled>
                 Escolha
               </option>
@@ -119,7 +117,7 @@ export function RegistroForm({
                   {c.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         </CardContent>
       </Card>

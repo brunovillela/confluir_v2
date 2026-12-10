@@ -11,11 +11,8 @@ import { FORMAS_PAGAMENTO_COMPRAS } from "@/lib/compras-constantes"
 
 import { cancelarOrdemAction, corrigirOrdemAction, reenviarOrdemAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 type Painel = "cancelar" | "corrigir" | "reenviar" | null
 
@@ -115,7 +112,7 @@ export function AcoesOrdem({
           )}
           <div className="grid gap-1.5">
             <Label htmlFor="reenviar_obs">O que foi complementado ou corrigido? *</Label>
-            <textarea id="reenviar_obs" name="observacao" rows={2} required className={TEXTAREA} />
+            <Textarea id="reenviar_obs" name="observacao" rows={2} required />
           </div>
           <Button type="submit" size="sm" disabled={pendReenviar} className="justify-self-start">
             {pendReenviar ? <Loader2 className="animate-spin" /> : <Send />}
@@ -147,12 +144,12 @@ export function AcoesOrdem({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="corr_forma">Forma de pagamento</Label>
-              <select
+              <SelectNativo
                 id="corr_forma"
                 name="forma_pagamento"
                 value={forma}
                 onChange={(e) => setForma(e.target.value)}
-                className={SELECT}
+                className="truncate"
               >
                 <option value="" disabled>Escolha…</option>
                 {!formas.includes(atual.formaPagamento) && atual.formaPagamento && (
@@ -163,26 +160,26 @@ export function AcoesOrdem({
                     {f}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
           </div>
           {destino && (
             <div className="grid gap-1.5">
               <Label htmlFor="corr_conta">{destino === "pix" ? "Chave Pix do favorecido" : "Conta do favorecido"}</Label>
               {servem.length > 0 ? (
-                <select
+                <SelectNativo
                   key={`${destino}-${contaInicial}`}
                   id="corr_conta"
                   name="dados_bancarios_id"
                   defaultValue={contaInicial}
-                  className={SELECT}
+                  className="truncate"
                 >
                   {servem.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               ) : (
                 <p className="text-warning-fg text-xs">
                   O favorecido não tem {destino === "pix" ? "chave Pix" : "conta bancária"} cadastrada. Cadastre na ficha dele
@@ -193,7 +190,7 @@ export function AcoesOrdem({
           )}
           <div className="grid gap-1.5">
             <Label htmlFor="corr_motivo">Motivo da correção *</Label>
-            <textarea id="corr_motivo" name="motivo" rows={2} required className={TEXTAREA} />
+            <Textarea id="corr_motivo" name="motivo" rows={2} required />
           </div>
           <p className="text-muted-foreground text-xs">
             {situacao === "A pagar" || situacao === "Processando"
@@ -217,7 +214,7 @@ export function AcoesOrdem({
           )}
           <div className="grid gap-1.5">
             <Label htmlFor="canc_motivo">Motivo do cancelamento *</Label>
-            <textarea id="canc_motivo" name="motivo" rows={2} required className={TEXTAREA} />
+            <Textarea id="canc_motivo" name="motivo" rows={2} required />
           </div>
           <p className="text-muted-foreground text-xs">
             A ordem sai da fila de pagamento (o Financeiro pode desfazer o

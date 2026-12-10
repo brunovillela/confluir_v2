@@ -120,7 +120,7 @@ export function ExcluirDegrauBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

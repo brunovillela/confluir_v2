@@ -9,6 +9,7 @@ import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 import type { EstadoAcao } from "../actions"
 import { confirmarAlteracaoAction, recusarAlteracaoAction } from "./actions"
+import { Textarea } from "@/components/ui/textarea"
 
 /** Confirmar (Financeiro ciente) ou recusar com motivo um pedido de conta. */
 export function DecisaoAlteracao({ id, resumo }: { id: string; resumo: string }) {
@@ -26,14 +27,14 @@ export function DecisaoAlteracao({ id, resumo }: { id: string; resumo: string })
       {recusar ? (
         <form action={recAction} className="grid gap-2">
           <input type="hidden" name="id" value={id} />
-          <textarea
+          <Textarea
             name="motivo"
             required
             minLength={5}
             rows={2}
             autoFocus
             placeholder="Motivo da recusa (a pessoa vê): titular diferente, conta não confere…"
-            className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+
           />
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setRecusar(false)} disabled={recusando}>

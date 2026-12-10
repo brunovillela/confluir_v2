@@ -15,9 +15,7 @@ import {
   type EstadoBusca,
   type EstadoRegistro,
 } from "./actions"
-
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { Textarea } from "@/components/ui/textarea"
 
 /** "000.000.000-00" enquanto digita. */
 function mascaraCpf(v: string): string {
@@ -112,14 +110,14 @@ export function CupomEmergencialForm({ hoje, preview }: { hoje: string; preview:
           )}
           <div className="grid gap-1.5">
             <Label htmlFor="motivo">Por que o hóspede não conseguiu pedir pelo portal? *</Label>
-            <textarea
+            <Textarea
               id="motivo"
               name="motivo"
               rows={2}
               required
               minLength={5}
               placeholder="Ex.: sem internet no celular; não lembrava a senha do portal"
-              className={TEXTAREA}
+
             />
             <p className="text-muted-foreground text-xs">
               Fica registrado que o hotel fez o cupom em caráter emergencial, e o sindicato é avisado.

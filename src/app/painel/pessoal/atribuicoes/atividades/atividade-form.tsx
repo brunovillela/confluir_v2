@@ -14,6 +14,7 @@ import { PRESENCAS } from "@/lib/pessoal-sst-constantes"
 
 import { atualizarAtividade, criarAtividade } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type AtividadeFormDados = {
   id: string
@@ -22,9 +23,6 @@ export type AtividadeFormDados = {
   presenca: string | null
   observacoes: string | null
 }
-
-const SELECT_CLS =
-  "border-input bg-background h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /**
  * Dados básicos da atividade (catálogo). Função e recorrência NÃO ficam aqui:
@@ -83,11 +81,11 @@ export function AtividadeForm({ atividade }: { atividade?: AtividadeFormDados })
 
           <div className="grid gap-1.5 sm:max-w-xs">
             <Label htmlFor="presenca">Presença física</Label>
-            <select
+            <SelectNativo
               id="presenca"
               name="presenca"
               defaultValue={atividade?.presenca ?? ""}
-              className={SELECT_CLS}
+              className="w-auto"
             >
               <option value="">— não definida —</option>
               {PRESENCAS.map((p) => (
@@ -95,7 +93,7 @@ export function AtividadeForm({ atividade }: { atividade?: AtividadeFormDados })
                   {p.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <p className="text-muted-foreground text-xs">
               A recorrência (rotineira × não rotineira) e a frequência são
               definidas por executor, na seção de executores.

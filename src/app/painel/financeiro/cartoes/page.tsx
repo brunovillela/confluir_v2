@@ -1,11 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, CreditCard, Search } from "lucide-react"
+import { ArrowLeft, CreditCard } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -26,11 +25,10 @@ import { semAcento } from "@/lib/texto"
 
 import { alternarCartaoAction } from "./actions"
 import { NovoCartaoDialog } from "./cartao-form"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = { title: "Cartões — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function CartoesPage({
   searchParams,
@@ -111,39 +109,35 @@ export default async function CartoesPage({
 
       {disponivel && todos.length > 0 && (
         <form method="GET" className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-0 flex-1 sm:max-w-sm">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-            <Input
-              name="busca"
-              defaultValue={buscaBruta}
-              placeholder="Apelido, bandeira, final ou titular"
-              className="pl-8"
-              aria-label="Buscar cartão"
-            />
-          </div>
-          <select name="tipo" defaultValue={tipo} aria-label="Filtrar por tipo" className={SELECT_FILTRO}>
+          <CampoBusca
+            name="busca"
+            defaultValue={buscaBruta}
+            placeholder="Apelido, bandeira, final ou titular"
+            aria-label="Buscar cartão"
+          />
+          <SelectNativo name="tipo" defaultValue={tipo} aria-label="Filtrar por tipo" className="w-auto max-w-52 truncate">
             <option value="">Todos os tipos</option>
             {TIPOS_CARTAO.map((t) => (
               <option key={t.valor} value={t.valor}>
                 {t.rotulo}
               </option>
             ))}
-          </select>
-          <select name="uso" defaultValue={uso} aria-label="Filtrar por uso" className={SELECT_FILTRO}>
+          </SelectNativo>
+          <SelectNativo name="uso" defaultValue={uso} aria-label="Filtrar por uso" className="w-auto max-w-52 truncate">
             <option value="">Todos os usos</option>
             <option value="corporativo">Corporativo</option>
             <option value="responsavel">Com responsável</option>
-          </select>
-          <select name="situacao" defaultValue={situacao} aria-label="Filtrar por situação" className={SELECT_FILTRO}>
+          </SelectNativo>
+          <SelectNativo name="situacao" defaultValue={situacao} aria-label="Filtrar por situação" className="w-auto max-w-52 truncate">
             <option value="">Ativos e desativados</option>
             <option value="ativos">Ativos</option>
             <option value="desativados">Desativados</option>
-          </select>
+          </SelectNativo>
           <Button type="submit" variant="secondary">
             Buscar
           </Button>
           {filtrando && (
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" asChild>
               <Link href="/painel/financeiro/cartoes">Limpar</Link>
             </Button>
           )}

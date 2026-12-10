@@ -23,6 +23,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { rotuloTipoReembolso, TIPOS_REEMBOLSO } from "@/lib/reembolsos-tipos"
 
 import { lerFiltroReembolsos } from "./filtro"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Reembolsos a filiados — Confluir" }
 
@@ -227,24 +228,24 @@ export default async function ReembolsosPage({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="situacao">Situação</Label>
-              <select
+              <SelectNativo
                 id="situacao"
                 name="situacao"
                 defaultValue={filtro.situacao}
-                className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+                className="w-auto"
               >
                 <option value="todos">Todas</option>
                 <option value="pendentes">A pagar</option>
                 <option value="pagos">Pagos</option>
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="tipo">Tipo</Label>
-              <select
+              <SelectNativo
                 id="tipo"
                 name="tipo"
                 defaultValue={filtro.tipo ?? ""}
-                className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+                className="w-auto"
               >
                 <option value="">Todos</option>
                 {TIPOS_REEMBOLSO.map((t) => (
@@ -252,7 +253,7 @@ export default async function ReembolsosPage({
                     {t.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="flex items-end gap-2 sm:col-span-6">
               <Button type="submit" variant="secondary" size="sm">

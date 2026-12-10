@@ -13,9 +13,7 @@ import { cn } from "@/lib/utils"
 
 import { salvarRegrasAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { Textarea } from "@/components/ui/textarea"
 
 export type RegraTela = {
   codigo: string
@@ -123,7 +121,7 @@ export function RegrasForm({ origem, regras }: { origem: string; regras: RegraTe
                   return (
                     <div key={p.chave} className="grid gap-1.5 sm:col-span-2">
                       <Label htmlFor={nome}>{p.rotulo}</Label>
-                      <textarea id={nome} name={nome} rows={3} defaultValue={String(p.valor)} className={TEXTAREA} />
+                      <Textarea id={nome} name={nome} rows={3} defaultValue={String(p.valor)} />
                       {p.ajuda && <p className="text-muted-foreground text-xs">{p.ajuda}</p>}
                     </div>
                   )

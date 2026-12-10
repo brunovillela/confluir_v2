@@ -20,9 +20,7 @@ import {
   solicitarTexto,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type CanalOpcao = {
   id: string
@@ -113,21 +111,21 @@ export function SolicitacaoForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label htmlFor="objetivo">Objetivo</Label>
-          <select id="objetivo" name="objetivo" className={SELECT} required>
+          <SelectNativo id="objetivo" name="objetivo" required>
             {objetivos.map((o) => (
               <option key={o.valor} value={o.valor}>
                 {o.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
 
         <div className="grid gap-2">
           <Label htmlFor="canal_id">Local de distribuição</Label>
-          <select
+          <SelectNativo
             id="canal_id"
             name="canal_id"
-            className={SELECT}
+
             value={canalId}
             onChange={(e) => {
               setCanalId(e.target.value)
@@ -141,7 +139,7 @@ export function SolicitacaoForm({
                 {c.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import {
 
 import { perguntarAjudaAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { Textarea } from "@/components/ui/textarea"
 
 export function PerguntaIA() {
   const [estado, formAction, pendente] = useActionState(perguntarAjudaAction, {})
@@ -35,14 +36,14 @@ export function PerguntaIA() {
       </CardHeader>
       <CardContent className="grid gap-3">
         <form action={formAction} {...envio} className="grid gap-2">
-          <textarea
+          <Textarea
             name="pergunta"
             rows={2}
             required
             maxLength={1000}
             defaultValue={estado.pergunta ?? ""}
             placeholder="Ex.: Como lanço um contracheque? Quem pode aprovar uma ordem de pagamento?"
-            className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+
           />
           <div>
             <Button type="submit" size="sm" disabled={pendente}>

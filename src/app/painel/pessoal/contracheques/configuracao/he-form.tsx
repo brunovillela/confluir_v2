@@ -12,9 +12,7 @@ import type { FaixasHE } from "@/lib/faixas-he"
 import type { ReferenciaHoras, RubricaHE } from "@/lib/ponto-horas-pagas"
 
 import { salvarConfigHEAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Linha = { codigo: string; descricao: string; faixa: 1 | 2; tipo: "horas" | "valor" }
 const vazia = (): Linha => ({ codigo: "", descricao: "", faixa: 1, tipo: "horas" })
@@ -81,14 +79,14 @@ export function ConfigHEForm({
                 onChange={(e) => muda(i, { descricao: e.target.value })}
                 className="min-w-48 flex-1"
               />
-              <select aria-label="Faixa" className={SELECT} value={l.faixa} onChange={(e) => muda(i, { faixa: e.target.value === "2" ? 2 : 1 })}>
+              <SelectNativo aria-label="Faixa" className="w-auto" value={l.faixa} onChange={(e) => muda(i, { faixa: e.target.value === "2" ? 2 : 1 })}>
                 <option value={1}>Faixa 1 ({faixas["70"]})</option>
                 <option value={2}>Faixa 2 ({faixas["100"]})</option>
-              </select>
-              <select aria-label="Conta" className={SELECT} value={l.tipo} onChange={(e) => muda(i, { tipo: e.target.value === "valor" ? "valor" : "horas" })}>
+              </SelectNativo>
+              <SelectNativo aria-label="Conta" className="w-auto" value={l.tipo} onChange={(e) => muda(i, { tipo: e.target.value === "valor" ? "valor" : "horas" })}>
                 <option value="horas">Horas e valor</option>
                 <option value="valor">Só valor</option>
-              </select>
+              </SelectNativo>
               <Button type="button" variant="ghost" size="icon" aria-label="Remover rubrica" onClick={() => setLinhas((ls) => ls.filter((_, j) => j !== i))}>
                 <Trash2 />
               </Button>

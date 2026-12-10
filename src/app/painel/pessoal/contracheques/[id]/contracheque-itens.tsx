@@ -18,9 +18,7 @@ import {
 } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function NovoContrachequeForm({
   remessaId,
@@ -62,13 +60,13 @@ export function NovoContrachequeForm({
       <input type="hidden" name="remessa_id" value={remessaId} />
       <div className="grid gap-1.5">
         <Label htmlFor="funcionario_id">Funcionário *</Label>
-        <select
+        <SelectNativo
           id="funcionario_id"
           name="funcionario_id"
           required
           value={funcionarioId}
           onChange={(e) => setFuncionarioId(e.target.value)}
-          className={SELECT}
+
         >
           <option value="" disabled>
             Escolha o funcionário
@@ -79,7 +77,7 @@ export function NovoContrachequeForm({
               {gerarOrdem && f.semConta ? " (sem dados bancários)" : ""}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="arquivo">Contracheque (PDF) *</Label>
@@ -162,7 +160,7 @@ export function AcoesContracheque({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 px-2"
+            className="px-2"
             onClick={() => setGerando(true)}
           >
             <ReceiptText />
@@ -178,7 +176,7 @@ export function AcoesContracheque({
             variant="ghost"
             size="sm"
             disabled={libPendente}
-            className="h-7 px-2"
+            className="px-2"
           >
             {libPendente && <Loader2 className="animate-spin" />}
             {liberado ? "Bloquear" : "Liberar"}
@@ -195,7 +193,7 @@ export function AcoesContracheque({
             size="sm"
             disabled={excPendente}
             aria-label="Excluir contracheque"
-            className="text-destructive hover:text-destructive h-7 px-2"
+            className="text-destructive hover:text-destructive px-2"
           >
             {excPendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
           </Button>
@@ -214,7 +212,7 @@ export function AcoesContracheque({
             required
             className="h-7 w-28 text-xs tabular-nums"
           />
-          <Button type="submit" size="sm" className="h-7 px-2" disabled={ordemPendente}>
+          <Button type="submit" size="sm" className="px-2" disabled={ordemPendente}>
             {ordemPendente ? <Loader2 className="animate-spin" /> : <ReceiptText />}
             Gerar
           </Button>
@@ -222,7 +220,7 @@ export function AcoesContracheque({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 px-2"
+            className="px-2"
             aria-label="Cancelar"
             onClick={() => setGerando(false)}
           >

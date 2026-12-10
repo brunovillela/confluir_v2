@@ -18,9 +18,7 @@ import { Label } from "@/components/ui/label"
 import { ClausulaColetivaCampos } from "../../clausula-coletiva-campos"
 import { novaRodada } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { Textarea } from "@/components/ui/textarea"
 
 export function NovaRodadaForm({ campanhaId }: { campanhaId: string }) {
   const [aberto, setAberto] = useState(false)
@@ -73,11 +71,11 @@ export function NovaRodadaForm({ campanhaId }: { campanhaId: string }) {
             </div>
             <div className="grid gap-1.5 md:col-span-2">
               <Label htmlFor="descricao">Descrição</Label>
-              <textarea
+              <Textarea
                 id="descricao"
                 name="descricao"
                 rows={2}
-                className={TEXTAREA}
+
                 placeholder="Observações sobre a rodada (opcional)"
               />
             </div>

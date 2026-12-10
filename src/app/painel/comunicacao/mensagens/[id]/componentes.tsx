@@ -21,9 +21,7 @@ import {
 import { CONDICOES_NA_FONTE, FORMAS_RECEBIMENTO, ROTULOS_FORMA_RECEBIMENTO } from "@/lib/filiacao"
 
 import { enviarLoteMalaDiretaAction, malaDiretaAction, type EstadoMalaDireta } from "../actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function Selecao({
   nome,
@@ -39,14 +37,14 @@ function Selecao({
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={`f-${nome}`}>{rotulo}</Label>
-      <select id={`f-${nome}`} name={nome} defaultValue={valor ?? "todas"} className={SELECT}>
+      <SelectNativo id={`f-${nome}`} name={nome} defaultValue={valor ?? "todas"}>
         <option value="todas">Todas</option>
         {opcoes.map((o) => (
           <option key={o.valor} value={o.valor}>
             {o.rotulo}
           </option>
         ))}
-      </select>
+      </SelectNativo>
     </div>
   )
 }
@@ -319,13 +317,13 @@ export function MalaDiretaForm({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="agendar_hora">às</Label>
-              <select id="agendar_hora" name="agendar_hora" defaultValue="9" className={`${SELECT} w-24`}>
+              <SelectNativo id="agendar_hora" name="agendar_hora" defaultValue="9" className="w-24">
                 {HORAS_DO_DIA.map((h) => (
                   <option key={h} value={h}>
                     {rotuloHora(h)}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <Button type="submit" value="agendar" variant="outline" disabled={agindo}>
               {ocupado("agendar") ? <Loader2 className="animate-spin" /> : <CalendarClock />}

@@ -20,11 +20,8 @@ import {
   salvarReuniaoAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const AREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export function ReuniaoForm({
   reuniao,
@@ -150,19 +147,19 @@ function CamposReuniao({
               reset restaura justamente o eco. O estado abaixo serve só para
               decidir se o campo de motivo aparece.
             */}
-            <select
+            <SelectNativo
               id="situacao"
               name="situacao"
               defaultValue={situacao}
               onChange={(e) => setSituacao(e.target.value)}
-              className={SELECT}
+
             >
               {SITUACOES_CIPA.map((s) => (
                 <option key={s.valor} value={s.valor}>
                   {s.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         </div>
 
@@ -231,24 +228,24 @@ function CamposReuniao({
 
         <div className="grid gap-1.5">
           <Label htmlFor="assuntos">Assuntos tratados</Label>
-          <textarea
+          <Textarea
             id="assuntos"
             name="assuntos"
             rows={4}
             defaultValue={v("assuntos", reuniao?.assuntos)}
-            className={AREA}
+
             placeholder="Pauta e deliberações"
           />
         </div>
 
         <div className="grid gap-1.5">
           <Label htmlFor="observacoes">Observações</Label>
-          <textarea
+          <Textarea
             id="observacoes"
             name="observacoes"
             rows={2}
             defaultValue={v("observacoes", reuniao?.observacoes)}
-            className={AREA}
+
           />
         </div>
       </CardContent>
@@ -273,11 +270,11 @@ export function RepresentanteForm({
       <input type="hidden" name="reuniao_id" value={reuniaoId} />
       <div className="grid gap-1.5">
         <Label htmlFor="usuario_id">Do sistema</Label>
-        <select
+        <SelectNativo
           id="usuario_id"
           name="usuario_id"
           defaultValue=""
-          className={SELECT}
+
         >
           <option value="">— escolher —</option>
           {usuarios.map((u) => (
@@ -285,7 +282,7 @@ export function RepresentanteForm({
               {u.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="nome">Ou digite o nome</Label>

@@ -62,6 +62,8 @@ import { ErroNoCampo } from "@/components/ui/erro-no-campo"
 import { UNIDADES_COMPRA } from "@/lib/compras-quantidade"
 import type { InicialCompra } from "@/lib/db/compras-repetir"
 import { CotacaoDireta } from "./cotacao-direta"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 type Opcao = { id: string; nome: string }
 type CentroOpcao = { id: string; nome: string; departamentoId: string | null }
@@ -78,11 +80,6 @@ export type RpaAvulsoOpcao = {
 }
 
 const moedaBR = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
 
 export function NovaCompraForm({
   departamentos,
@@ -754,7 +751,7 @@ export function NovaCompraForm({
                       size="sm"
                       onClick={melhorarTexto}
                       disabled={iaPendente}
-                      className="h-7 px-2 text-xs"
+                      className="px-2 text-xs"
                     >
                       {iaPendente ? (
                         <Loader2 className="animate-spin" />
@@ -764,7 +761,7 @@ export function NovaCompraForm({
                       {iaPendente ? "Gerando…" : "Melhorar com IA"}
                     </Button>
                   </div>
-                  <textarea
+                  <Textarea
                     id="produto"
                     name="produto"
                     ref={produtoRef}
@@ -773,7 +770,7 @@ export function NovaCompraForm({
                     onBlur={() => void conferirDescricao()}
                     defaultValue={semi ? leitura?.produto : (inicial?.produto ?? undefined)}
                     placeholder="O que precisa ser adquirido e para quê"
-                    className={TEXTAREA}
+
                   />
                   {/* Quantidade (17/11/2026): a maior causa de devolução era a falta dela. */}
                   <div className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-2">
@@ -864,14 +861,14 @@ export function NovaCompraForm({
                 </div>
                 <div className="grid gap-1.5 content-start">
                   <Label htmlFor="observacao">Observações</Label>
-                  <textarea
+                  <Textarea
                     id="observacao"
                     name="observacao"
                     ref={observacaoRef}
                     rows={4}
                     defaultValue={semi ? leitura?.observacao : (inicial?.observacao ?? undefined)}
                     placeholder="Justificativa, links de referência, detalhes…"
-                    className={TEXTAREA}
+
                   />
                 </div>
               </div>
@@ -879,11 +876,11 @@ export function NovaCompraForm({
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="grid gap-1.5">
                   <Label htmlFor="e_produto">Tipo *</Label>
-                  <select
+                  <SelectNativo
                     id="e_produto"
                     name="e_produto"
                     required
-                    className={SELECT}
+                    className="truncate"
                     defaultValue={semi ? (leitura?.e_produto ?? "") : (inicial?.tipo ?? "")}
                     onChange={(e) => setTipo(e.target.value)}
                   >
@@ -892,15 +889,15 @@ export function NovaCompraForm({
                     </option>
                     <option value="servico">Prestação de serviço</option>
                     <option value="bem">Bem / produto</option>
-                  </select>
+                  </SelectNativo>
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="departamento_id">Departamento solicitante *</Label>
-                  <select
+                  <SelectNativo
                     id="departamento_id"
                     name="departamento_id"
                     required
-                    className={SELECT}
+                    className="truncate"
                     value={depto}
                     onChange={(e) => {
                       setDepto(e.target.value)
@@ -915,7 +912,7 @@ export function NovaCompraForm({
                         {d.nome}
                       </option>
                     ))}
-                  </select>
+                  </SelectNativo>
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="centro_custo_id">
@@ -924,14 +921,14 @@ export function NovaCompraForm({
                   {centroTravado ? (
                     <>
                       {/* Travado no centro do projeto (A1). */}
-                      <select
-                        className={SELECT}
+                      <SelectNativo
+                        className="truncate"
                         value={centroDoProjeto}
                         disabled
                         aria-label="Centro de custo (definido pelo projeto)"
                       >
                         <option value={centroDoProjeto}>{nomeCentroProjeto}</option>
-                      </select>
+                      </SelectNativo>
                       <input
                         type="hidden"
                         name="centro_custo_id"
@@ -942,11 +939,11 @@ export function NovaCompraForm({
                       </p>
                     </>
                   ) : (
-                    <select
+                    <SelectNativo
                       id="centro_custo_id"
                       name="centro_custo_id"
                       required
-                      className={SELECT}
+                      className="truncate"
                       value={centroSelecionado}
                       onChange={(e) => setCentroManual(e.target.value)}
                     >
@@ -960,7 +957,7 @@ export function NovaCompraForm({
                           {c.nome}
                         </option>
                       ))}
-                    </select>
+                    </SelectNativo>
                   )}
                 </div>
               </div>
@@ -968,11 +965,11 @@ export function NovaCompraForm({
               {comProjeto && (
                 <div className="grid gap-1.5 md:max-w-96">
                   <Label htmlFor="projeto_id">Projeto *</Label>
-                  <select
+                  <SelectNativo
                     id="projeto_id"
                     name="projeto_id"
                     required
-                    className={SELECT}
+                    className="truncate"
                     value={projetoId}
                     onChange={(e) => setProjetoId(e.target.value)}
                   >
@@ -984,17 +981,17 @@ export function NovaCompraForm({
                         {p.nome}
                       </option>
                     ))}
-                  </select>
+                  </SelectNativo>
                 </div>
               )}
               {comContrato && (
                 <div className="grid gap-1.5 md:max-w-xl">
                   <Label htmlFor="contrato_id">Contrato *</Label>
-                  <select
+                  <SelectNativo
                     id="contrato_id"
                     name="contrato_id"
                     required
-                    className={SELECT}
+                    className="truncate"
                     value={contratoId}
                     onChange={(e) => setContratoId(e.target.value)}
                   >
@@ -1007,7 +1004,7 @@ export function NovaCompraForm({
                         {c.fornecedorNome ? ` (${c.fornecedorNome})` : ""}
                       </option>
                     ))}
-                  </select>
+                  </SelectNativo>
                   <p className="text-muted-foreground text-xs">Aparece na ordem de pagamento da compra e nos extratos.</p>
                 </div>
               )}
@@ -1297,12 +1294,12 @@ export function NovaCompraForm({
                         (abre em outra aba) e recarregar esta página.
                       </p>
                     ) : (
-                      <select
+                      <SelectNativo
                         name="rpa_id"
                         required
                         value={rpaId}
                         onChange={(e) => setRpaId(e.target.value)}
-                        className={SELECT}
+                        className="truncate"
                       >
                         <option value="" disabled>
                           Escolha o RPA
@@ -1312,7 +1309,7 @@ export function NovaCompraForm({
                             {`RPA nº ${r.numero ?? "—"} — líquido ${moedaBR(r.valorLiquido)} (bruto ${moedaBR(r.valorBruto)})${r.assinado ? " · assinado" : ""}${r.descricao ? ` — ${r.descricao}` : ""}`}
                           </option>
                         ))}
-                      </select>
+                      </SelectNativo>
                     )}
                     {rpaEscolhido?.assinado && (
                       <p className="text-muted-foreground text-xs">
@@ -1358,12 +1355,12 @@ export function NovaCompraForm({
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="grid gap-1.5">
                   <Label htmlFor="comprador_id">Comprador *</Label>
-                  <select
+                  <SelectNativo
                     id="comprador_id"
                     name="comprador_id"
                     required
                     defaultValue={compradorPadrao ?? ""}
-                    className={SELECT}
+                    className="truncate"
                   >
                     <option value="" disabled>
                       Quem fez a compra
@@ -1374,7 +1371,7 @@ export function NovaCompraForm({
                         {c.origem ? ` — ${c.origem}` : ""}
                       </option>
                     ))}
-                  </select>
+                  </SelectNativo>
                   <p className="text-muted-foreground text-xs">
                     Quem comprou pode ser outra pessoa — quem lança fica registrado como solicitante.
                   </p>
@@ -1384,10 +1381,10 @@ export function NovaCompraForm({
             <div className="grid gap-4 md:grid-cols-3">
               <div className="grid gap-1.5">
                 <Label htmlFor="forma_pagamento">Forma de pagamento *</Label>
-                <select
+                <SelectNativo
                   id="forma_pagamento"
                   name="forma_pagamento"
-                  className={SELECT}
+                  className="truncate"
                   value={forma}
                   onChange={(e) => setForma(e.target.value)}
                   required
@@ -1401,7 +1398,7 @@ export function NovaCompraForm({
                       {f}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               {forma === FORMA_PAGA_NO_ATO && !porRpa ? (
                 // Dinheiro é pago no ato: o vencimento é a data da compra

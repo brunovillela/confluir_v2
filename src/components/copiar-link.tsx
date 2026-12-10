@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Check, Link2, Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 /**
  * Copia um link gerado no servidor (convite, reserva…) para mandar por
@@ -52,7 +53,7 @@ export function CopiarLinkBotao({
         size="sm"
         onClick={copiar}
         disabled={estado === "gerando"}
-        className="h-7 px-2"
+        className="px-2"
         title="Copia o link para enviar por WhatsApp ou outro meio"
       >
         {estado === "gerando" ? (
@@ -65,13 +66,13 @@ export function CopiarLinkBotao({
         {!compacto && (estado === "copiado" ? "Copiado!" : rotulo)}
       </Button>
       {manual && (
-        <input
+        <Input
           readOnly
           value={manual}
           autoFocus
           onFocus={(e) => e.currentTarget.select()}
           aria-label="Link para copiar"
-          className="border-input bg-background h-7 w-64 rounded-md border px-2 text-xs"
+          className="h-7 w-64 text-xs md:text-xs"
         />
       )}
       {erro && <span className="text-destructive basis-full text-right text-xs">{erro}</span>}

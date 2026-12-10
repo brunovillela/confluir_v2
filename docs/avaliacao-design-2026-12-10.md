@@ -1,0 +1,492 @@
+# Avaliação de design e padronização — 10/12/2026
+
+Pente fino da parte visual e da padronização de componentes do Confluir. Nada
+foi alterado no código; este documento só aponta o que melhorar e propõe a
+ordem.
+
+**Alcance.** As contagens de código cobrem o sistema todo (painel, portal,
+hotel, páginas públicas). A conferência visual no navegador cobriu **só o
+painel**; portal do associado, área do hotel e páginas públicas (/filiar,
+votação, congresso) não foram abertos e merecem uma passada própria.
+
+**Como foi feito**
+
+- Varredura dos 1.604 arquivos `.tsx` (684 páginas) com scripts de contagem:
+  componentes usados, classes repetidas, cores, tamanhos e padrões de tela.
+- Telas reais no demo (porta 3222), em 1280 px e 375 px, nos temas claro e escuro.
+  No formulário de Nova compra e na lista de Ordens, alturas, cantos e fundos dos
+  campos foram medidos no navegador.
+- Comparação com as regras do [DESIGN.md](../DESIGN.md), com a avaliação geral de
+  03/10 ([avaliacao-sistema-2026-10-03.md](avaliacao-sistema-2026-10-03.md), itens
+  U1–U15) e com as decisões já tomadas: visual HUD do painel, escala tipográfica
+  reduzida, `GRADE_AREAS` e tema escuro "modelo F". Essas decisões não são
+  questionadas aqui; o que se aponta é **aplicação desigual**.
+
+Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
+
+**Situação (10/12/2026): Onda 1 feita.**
+
+- **1.1** Cerca de 320 arquivos convertidos para os componentes `SelectNativo`, `Textarea` e `Input`: cerca de 570 selects, 64 caixas de texto e 125 campos de texto.
+  - As constantes copiadas (`SELECT`, `SELECT_FILTRO`, `TEXTAREA`, `CAMPO`…) saíram.
+  - Cada campo manteve só as classes de largura que já tinha (`max-w-52`, `truncate`, `flex-1`…). Selects sem largura ganharam `w-auto`, para não esticar na barra de filtros.
+  - O `Textarea` passou a respeitar `rows`. Antes, o `field-sizing-content` ignorava o `rows` e encolhia a caixa.
+  - Medido em Nova compra: todos os campos com 32 px, canto de 10 px e o mesmo fundo. O Tab mostra o anel laranja em todos.
+- **1.2**
+  - 25 botões Buscar/Limpar de formulários de filtro passaram de `sm` (28 px) para a altura padrão (32 px).
+  - 136 `h-7` repetidos em botões `sm` foram removidos (sem efeito visual).
+- **1.3** Novo `components/campo-busca.tsx` (lupa + `Input`, nunca menor que 12rem), usado nas 10 listas que montavam a busca à mão.
+  - Funcionários no celular corrigido: os chips descem de linha.
+- **Ficou de fora**
+  - `filiados/atendimentos/page.tsx` (2 selects), que estava em edição por outra sessão.
+  - O código Pix somente leitura do portal (`cobranca-pix.tsx`), que é um `<textarea>` de exibição.
+  - Os campos grandes (48 px) de propósito da ficha pública `/filiar` e de `/ficha/[token]`.
+
+---
+
+## O que já está bom e não precisa mexer
+
+- **Título de página**: 512 páginas usam exatamente o mesmo `h1`
+  (`text-2xl font-semibold tracking-tight`).
+- **Botão de voltar**: 415 de 432 são `Button ghost sm` com seta.
+- **Datas e dinheiro**: `formatarData`/`formatarDataHora` (1.500 usos) e
+  `formatarMoeda` (555) dominam. Restam só 23 `toLocaleString(... currency)` e
+  12 `toLocaleDateString` soltos.
+- **Confirmações**: 261 usos do diálogo do sistema (`confirmarEnvio`/`confirmar`).
+  O `confirm()` do navegador sumiu quase todo.
+- **Hubs de módulo**: `CartaoArea` + `GRADE_AREAS` em todos os hubs conferidos
+  (Pessoal, Financeiro, Filiados, Aquisição, Comunicação, Veículos, Gestão,
+  Institucional, Jurídico, Saúde, Patrimônio, Hospedagem, Ferramentas,
+  Representação). Eventos e Cessão de espaços abrem direto numa lista.
+- **Celular**: nenhuma das 20 telas do painel medidas a 375 px (hubs, listas,
+  fichas, formulários) tem conteúdo cortado ou empurrando a página para o lado.
+  As tabelas largas rolam dentro da própria caixa; ver 3.5 sobre a leitura.
+- **Paginação**: o componente `Paginacao` é usado em 69 listas.
+
+---
+
+## Onda 1 — Formulários: campos com três aparências diferentes (maior impacto visível)
+
+### 1.1 Selects, textos longos e campos de texto não combinam entre si
+
+**O que se vê.** No formulário de **Nova compra**, medido no tema escuro:
+
+| Campo | Altura | Canto | Fundo no escuro | Sombra |
+|---|---|---|---|---|
+| Quantidade, Unidade, Data (`Input`) | 32 px | 10 px | navy translúcido (mais claro) | não |
+| Tipo, Departamento, Centro de custo (`<select>` com a constante `SELECT`) | 36 px | 8 px | `#040a19` (o fundo da página) | sim |
+| Produto, Observações (`<textarea>` cru) | — | 8 px | `#040a19` | sim |
+
+Na mesma linha, os campos de texto ficam mais claros e mais baixos que os
+selects ao lado. Na lista de **Ordens de pagamento**, a busca e os selects dos
+filtros têm 36 px com canto de 8 px, o botão Buscar tem 32 px e os botões do
+topo têm 28 px e 32 px.
+
+**Sem indicação de foco.** Medido navegando com Tab no mesmo formulário: ao
+chegar em Produto, Observações ou Tipo (`<select>`/`<textarea>` com a classe
+copiada), **nada muda na tela**. A classe traz `outline-none`, e borda e
+sombra ficam idênticas às dos campos sem foco. Quem usa teclado não sabe onde
+está. Os componentes `Input`/`SelectNativo`/`Textarea` mostram o anel laranja.
+É uma falha de acessibilidade que vale para os ~579 selects e 66 textareas
+crus.
+
+**Causa.** Há componentes padrão (`Input`, `SelectNativo` e `Textarea`, todos com
+32 px e canto de 10 px), mas a maior parte do código usa classes copiadas:
+
+- **579 `<select>` crus**. **182 arquivos** declaram a sua própria
+  `const SELECT`, 238 alguma `SELECT_*` (`SELECT_FILTRO`…), e 263 contando
+  também `CAMPO`/`FILTRO`. Há pelo menos 8 variações do texto da classe: com e
+  sem `truncate`, `max-w-52` ou `max-w-56`, com e sem `color-scheme`.
+- Contra isso, `<SelectNativo>` aparece em **178** usos.
+- **66 `<textarea>` crus** em 47 arquivos, contra 216 `<Textarea>`.
+- **Cerca de 135 `<input>` crus** em 83 arquivos (a contagem pode incluir
+  alguns de cor ou data). Exemplo: os campos de endereço da sede em
+  `institucional/organizacao/organizacao-forms.tsx` (linhas 233–249).
+- **Crescimento**: a avaliação de 03/10 (U5) apontou a constante `SELECT`
+  copiada **168 vezes**. A U5 foi resolvida pelo lado da confirmação e do erro
+  por campo, mas a parte do select ficou de fora: hoje são **182** arquivos com
+  `const SELECT`, e as cópias seguem crescendo porque nada impede uma nova.
+
+**Padrão proposto.** Todo campo de formulário passa a ser `Input`, `SelectNativo`
+ou `Textarea`: 32 px no mouse, 44 px no toque, canto de 10 px e o mesmo fundo e o
+mesmo foco. A troca é mecânica: `<select className={SELECT}>` vira
+`<SelectNativo>`, e as constantes locais são apagadas. Para não voltar a crescer,
+vale uma regra de lint que barre `<select>`, `<textarea>` e `<input type="text">`
+crus fora de `components/ui`.
+
+**Esforço:** M (script de conversão + revisão visual por módulo).
+
+### 1.2 Altura de botões e campos na mesma barra
+
+- `Button size="sm"` (28 px) tem **2.043** usos, e `default` (32 px) tem 1.145.
+  Mais de 200 botões forçam altura à mão (`h-7`, `h-8`, `h-9`, `h-11`, `h-12`,
+  `h-14`). Só `sm` + `h-7` são 144 casos, que repetem o que o tamanho já faz.
+- Em barra de busca ou filtro, um campo de 32/36 px ao lado de um botão de 28 px
+  fica desalinhado (Ordens, Funcionários e outras).
+
+**Padrão.** Campo e botão na mesma linha têm a mesma altura: em formulário e
+barra de filtros, usar `Button` sem `size`, com 32 px igual ao campo. Deixar `sm`
+para ações dentro de tabelas, cartões e listas. Remover as alturas forçadas.
+
+**Esforço:** P–M.
+
+### 1.3 Barra de busca e filtros sem componente comum
+
+- Há 31 formulários de busca (`method="GET"`), cada um montado à mão, e 22 lupas
+  posicionadas à mão.
+- **Defeito visto no celular** em **Pessoal › Funcionários**
+  (`pessoal/funcionarios/page.tsx:172`): o campo de busca encolhe até sobrar só
+  a lupa, porque divide a linha com os chips Ativos/Desligados/Todos.
+- Existe um `FiltrosLista` (6 usos), mas as outras listas fazem do seu jeito.
+
+**Padrão.** Um componente `BarraBusca`, com campo e botão Buscar na mesma altura.
+No celular o campo ocupa a linha inteira e os chips descem; ao lado, um espaço
+para filtros e ações. Adotar primeiro nas listas principais: filiados,
+funcionários, ordens, fornecedores, empregadores, CAT e processos.
+
+**Esforço:** M.
+
+---
+
+## Onda 2 — Cores de situação e uso da paleta
+
+### 2.1 Um mesmo status aparece com cores e formatos diferentes
+
+- O `Badge` tem as variantes `success`, `warning`, `info` e `error` (borda +
+  fundo leve + texto). Mesmo assim, **226 badges** usam `variant="outline"` com a
+  cor escrita à mão (borda + texto, **sem** fundo). Os mais comuns são
+  `border-success/40 text-success-fg` (54) e `border-warning/40 text-warning-fg`
+  (27+8). Resultado: "Pago" ou "Aprovado" sai com fundo verde numa tela e sem
+  fundo em outra.
+- **151 badges** usam a variante `default`, que é **laranja cheio**. A regra de
+  marca reserva o laranja para ação e destaque; em status, ele compete com o
+  botão principal.
+- Pelo menos **16 arquivos** têm o seu próprio mapa de cor por situação
+  (`COR_SITUACAO…`, `TOM_STATUS…`). Exemplos: `financeiro/situacao-badge.tsx`,
+  `financeiro/ordens/[id]/page.tsx`, `institucional/deliberacoes/selos.tsx`,
+  `representacao/votacoes/navegacao.tsx` (`COR_SITUACAO_RODADA`),
+  `congressos/logistica-componentes.tsx` e `portal/oposicao/situacao-portal.ts`.
+- Há 17 pílulas feitas à mão (`rounded-full px-2 text-xs`) em vez de `Badge`,
+  como em `pessoal/atribuicoes/*` e `institucional/viagens/[id]`.
+
+**Padrão.** Um vocabulário único de situação, num componente
+`<SituacaoBadge tom="…">`:
+
+| Tom | Quando | Variante |
+|---|---|---|
+| aguardando | precisa de alguém agir (em autorização, a avaliar, pendente) | `warning` |
+| em andamento | correndo normalmente (em atendimento, processando, agendado) | `info` |
+| concluído | terminou bem (pago, aprovado, assinado, vigente) | `success` |
+| problema | recusado, vencido, cancelado com erro, estornado | `error` |
+| neutro | rascunho, arquivado, encerrado sem efeito | `secondary` |
+
+Laranja (`default`) fica só para contagens e destaques ("Novo", número de
+pendências). Os mapas locais passam a apontar para esses tons.
+
+**Esforço:** M.
+
+### 2.2 Cores cruas fora dos tokens (contra a regra de ouro do DESIGN.md)
+
+- **165 classes da paleta do Tailwind** (`text-emerald-700`, `bg-red-50`,
+  `text-amber-600`…) em 39 arquivos, e **143 ajustes `dark:`** feitos à mão.
+  Mais de 60 delas estão em **Congressos**: `representacao/congressos/[id]/page.tsx`
+  (14), `logistica-componentes.tsx` (12), `congresso/eu/[token]/page.tsx` (10),
+  `congressos/[id]/regimento/page.tsx` (10), `mocoes-componentes.tsx` (9) e
+  `assinar-mocao.tsx` (8). Os tokens `text-success-fg`, `bg-warning/10` etc. já
+  resolvem o claro e o escuro sozinhos.
+- **Hexadecimais na interface**: 31 em 10 arquivos.
+  - A maior parte está em `pessoal/atribuicoes/*` (relatórios, matriz, GHE,
+    atividades): a escala de percentual (verde/amarelo/vermelho em `pctCor`) e as
+    cores por categoria de risco (`COR_CATEGORIA`, pílulas brancas de 10 px
+    sobre a cor). Deveriam virar tokens (`--risco-…`, ou `success`/`warning`/
+    `error` na escala), para acompanhar o tema escuro e o contraste.
+  - Os outros: `global-error.tsx`, `links/page.tsx` e
+    `congressos/formularios.tsx`.
+- **PDFs**: são 375 hexadecimais em `lib/pdf/*` e nas páginas de impressão. Isso
+  é aceitável, porque PDF não lê os tokens. O problema é que os 40+ documentos de
+  `lib/pdf` repetem cada um a sua gama de cinzas (`#111827`, `#444444`,
+  `#4b5563`, `#d1d5db`, `#dddddd`…); não há um arquivo de cores comum
+  importado por eles. Um `lib/pdf/tema.ts` com 6–8 cores
+  (texto, apoio, linha, fundo de cabeçalho, sucesso, atenção, erro e o laranja da
+  marca) deixa ofício, extrato, RPA, aviso de férias, ordem de compra e os demais
+  com a mesma cara.
+
+**Esforço:** M para Congressos e riscos; M para o tema dos PDFs.
+
+### 2.3 Textos menores que o piso da escala
+
+- **77 tamanhos arbitrários** (`text-[10px]`, `text-[11px]`, `text-[0.6875rem]`…)
+  em 56 arquivos. Exemplos: `pessoal/ferias/distribuicao-mensal.tsx`,
+  `saude/indicadores/painel-saude.tsx`, `veiculos/agenda/page.tsx`,
+  `components/gantt.tsx` e `votacoes/fontes/[id]/page.tsx`.
+- 10 px fica abaixo do legível para boa parte do público (diretores, conferência
+  em celular).
+
+**Padrão.** Criar um degrau oficial `text-2xs` (11 px, o mesmo do `.hud-rotulo`)
+para rótulos de gráfico, calendário e Gantt, e eliminar o 10 px. Fora desses
+três casos, o mínimo é `text-xs` (12 px).
+
+**Esforço:** P.
+
+---
+
+## Onda 3 — Estrutura das páginas
+
+### 3.1 Cabeçalho de página montado à mão em cada tela
+
+- O `h1` é consistente (512), mas há **28 variações** em volta dele: `mt-6`,
+  `text-xl`, `text-lg`, `text-base`, com ícone, com selo.
+- O subtítulo logo abaixo tem **24 variações**: `text-xs` (299, o padrão
+  decidido em 28/07), `text-sm` (63), além de `max-w-2xl`/`max-w-3xl` e `mt-2`.
+  Os 63 em `text-sm` sobraram da troca de 28/07.
+- O **portal** já tem `CabecalhoPagina`; o painel não.
+
+**Padrão.** Um `<CabecalhoPagina titulo descricao voltar acoes selo>` no painel,
+com o mesmo espaçamento do título ao subtítulo e dele às ações. Também evita que
+os botões de ação fiquem em lugares diferentes: hoje às vezes à direita do
+título, às vezes embaixo.
+
+**Esforço:** M (aplicação gradual; as páginas novas já nascem com ele).
+
+### 3.2 Cinco aparências de aba
+
+| Estilo | Onde |
+|---|---|
+| Sublinhado (`AbasLink`) | 14 telas: Pessoal (atestados, férias, ponto…) e Trilhas de auditoria |
+| Segmentado em pílula (`bg-muted p-1`) | Diretoria; Extrato/Lista em Ordens; Nova filiação; Novo RPA; páginas do funcionário em atestados, contracheques, diárias, faltas e ponto; análise do ponto |
+| HUD (`.hud-abas`) | Painel |
+| `Tabs` do shadcn | 3 arquivos |
+| Chips feitos com `Button` | Ativos/Desligados/Todos (Funcionários) e outros filtros |
+
+**Padrão.** Dois componentes, com regra de uso no DESIGN.md:
+
+- **Abas** (sublinhado): trocam de **seção** da mesma coisa.
+- **Alternador** (segmentado): troca o **modo de ver** os mesmos dados
+  (Extrato/Lista, Individual/Em massa) ou um filtro de poucas opções.
+
+O painel HUD fica como está, por ser decisão de identidade.
+
+**Esforço:** M.
+
+### 3.3 Cartões e "caixas" sem regra
+
+- 1.551 `Card`, e ao lado **597 caixas feitas à mão**
+  (`rounded-md|lg border p-2..6`) em 327 arquivos, com canto de 8 px numas e de
+  10 px noutras, e enchimento variando de 8 a 24 px.
+- Dentro dos `Card`, o espaçamento do conteúdo tem **44 variações**: `gap-4`
+  (245), `gap-3` (177), `gap-2` (91), `gap-1`, `gap-5`, `gap-6`, `pt-6`…
+- Os números de destaque ("Vencidas R$ 79.909,71", "Vencem hoje") são montados
+  à mão em pelo menos 55 arquivos. Existem 3 componentes para isso (`KpiHud`,
+  `TileIndicador` e `Indicador`), e cada módulo usa um.
+
+**Padrão.**
+
+- Um componente `Bloco` (ou variante de `Card`) para a "caixa dentro do
+  cartão": canto 10 px (`rounded-lg`), enchimento 12 px e borda padrão.
+- Espaçamento interno: `gap-4` entre campos de formulário e `gap-3` entre itens
+  de lista.
+- Um único `Indicador` para os números de destaque, com rótulo, valor,
+  complemento, tom (normal/atenção/erro) e link opcional.
+
+**Esforço:** M–G (o mais trabalhoso; fazer por módulo).
+
+### 3.4 Estados vazios
+
+- **28 variações** de "Nenhum…/Sem…": texto simples (215), centralizado com
+  `py-6` (42), `py-4` (17), `py-8` (11), `py-10`…
+- O portal tem `EstadoVazio`; o painel não.
+
+**Padrão.** `<EstadoVazio icone titulo descricao acao>` no painel, em dois
+tamanhos: dentro de cartão e página inteira. Quando houver ação ("Cadastrar o
+primeiro…"), ela aparece no próprio vazio.
+
+**Esforço:** P–M.
+
+### 3.5 Tabelas
+
+- 43 `<table>` cruas em 38 arquivos não usam o componente `Table`, então ficam
+  sem o texto de 13 px, o hover e as bordas padrão. Exemplos:
+  `pessoal/plano-saude/fatura/page.tsx` (3), `plano-saude/[id]`,
+  `ponto/fora-do-expediente`, `components/avaliacoes-indicadores.tsx`,
+  `compras/notas-a-receber`.
+- **No celular**, as tabelas largas rolam para o lado. Em Funcionários, por
+  exemplo, só cabem Nome e Cargo, e o resto fica fora da tela sem pista de que
+  existe. Não é estouro, mas a leitura é ruim nas listas mais usadas no
+  celular.
+
+**Padrão.** Usar sempre `Table`. Para as 5–6 listas mais acessadas no celular
+(filiados, funcionários, ordens, viagens, agendamentos de veículo), mostrar
+abaixo de 640 px uma lista em cartões (nome + 2 dados + situação). Nas demais,
+uma sombra na borda direita indicando que há mais colunas.
+
+**Esforço:** P para as tabelas cruas; M para as listas em cartões.
+
+---
+
+## Onda 4 — Retorno ao usuário e detalhes de acabamento
+
+### 4.1 Como o sistema avisa que deu certo
+
+- O padrão é o `Alert` vindo de `?salvo=1`. Ao lado dele, há **54 toasts**
+  (`sonner`) em 23 arquivos: Congressos, edição de marcações do ponto,
+  certificados e contas de função.
+- **43 caixas de aviso feitas à mão** (`border-warning/40 bg-warning/10…`) em 36
+  arquivos, em vez de `Alert`. Exemplos: `compras/[id]/page.tsx` (3),
+  `filiados/saude-cadastros.tsx` (3), `pessoal/funcionarios/page.tsx` (2) e as
+  faixas do topo do portal e do hotel.
+
+**Padrão.** Documentar quando usar cada um:
+
+- **Alert** no topo, para o resultado de um envio que recarrega a página.
+- **Toast** para ação que não sai da tela: marcar, copiar, alternar.
+- **Faixa** para avisos permanentes de sistema: fora do horário, ver como, modo
+  de teste.
+
+Trocar as caixas manuais por `Alert`.
+
+**Esforço:** P.
+
+### 4.2 Sobras de `confirm()` e `alert()` do navegador
+
+- 16 `confirm()` crus. Exemplos: `filiados/receitas/controle/link-rh.tsx` (3),
+  `oposicao/gestao-forms.tsx` (2), `votacoes/rodadas/[id]/aviso-aptos.tsx` (2),
+  `compras/[id]/cancelamento-compra.tsx` e `ferramentas/filtros-salvos.tsx`.
+- 4 `alert()`: `compras/avaliacoes/avaliacao-ordem-form.tsx` ("Informe o motivo
+  da devolução"), `coordenador/decisao-pedido.tsx`,
+  `perfil/despesas-caixa/formularios.tsx` e
+  `veiculos/agendamentos/agendamento-forms.tsx`.
+
+**Padrão.** `confirmar()` no lugar do `confirm()`, e erro junto do campo
+(`ErroNoCampo`) no lugar do `alert()`.
+
+**Esforço:** P.
+
+### 4.3 Dicas ao passar o mouse
+
+- **125 atributos `title=`** em 88 arquivos, contra 4 `Tooltip`. O `title` não
+  aparece no toque nem no teclado e demora a surgir.
+
+**Padrão.** Botão só com ícone leva `Tooltip` + `aria-label`. O `title` fica só
+para texto truncado.
+
+**Esforço:** P–M.
+
+### 4.4 Botões e controles feitos à mão
+
+- **93 `<button>` crus** em 57 arquivos. Exemplos:
+  `saude/indicadores/painel-saude.tsx` (9), `ferramentas/agenda/calendario.tsx`
+  (5), `congressos/formularios.tsx` (4) e `duplicidades/mesclar/mesclar-form.tsx`
+  (3).
+- Parte é legítima (pontos do carrossel, células de calendário). O resto deveria
+  ser `Button` com a variante certa, para ganhar foco, estado desabilitado e área
+  de toque de 44 px.
+
+**Esforço:** P.
+
+### 4.5 Carregamento
+
+- O painel tem 46 `loading.tsx`. Os módulos menores (Comunicação, Ferramentas,
+  Filiados) já têm esqueleto por lista. Nos grandes, porém, o esqueleto da raiz
+  vale para todas as páginas internas:
+  - **Pessoal**: 124 páginas, 2 esqueletos;
+  - **Institucional**: 50 páginas, 1 (`EsqueletoHub`, a grade de cartões);
+  - **Financeiro**: 30 páginas, 2;
+  - **Representação**: só o `EsqueletoHub`.
+
+  Ao abrir uma ficha ou lista nesses módulos, o que aparece enquanto carrega é o
+  desenho do hub, que não tem nada a ver com a tela que vem depois.
+- **Gestão** (16 páginas) e **Cessão de espaços** (7) não têm esqueleto
+  nenhum.
+- Esse ponto é parte da U13 da avaliação de 03/10 ("esqueleto de detalhe
+  diferente do de hub"), que ficou em aberto nos módulos grandes.
+
+**Padrão.** Três esqueletos prontos (`EsqueletoLista`, `EsqueletoFicha`,
+`EsqueletoFormulario`), colocados nas pastas de lista e de detalhe dos módulos
+grandes.
+
+**Esforço:** M.
+
+### 4.6 Ícones e símbolos
+
+- Tamanhos de ícone razoavelmente coerentes: `size-4` (540), `size-3.5` (268),
+  `size-5` (151) e `size-3` (103). Falta só a regra escrita:
+  - 4 em botão e texto normal;
+  - 3.5 em texto pequeno e badges;
+  - 5 em título de cartão;
+  - 6 nos hubs.
+- Emojis e símbolos em 9 arquivos (`⚠`, `📱`, `↔`): `compras/contratos/[id]`,
+  `saude/cat/classificacao-cat.tsx`, `veiculos/abastecimentos`,
+  `votar/entrar-form.tsx` e outros. Trocar `⚠` e `📱` por ícones do lucide, para
+  manter o mesmo traço e a mesma cor do resto.
+
+**Esforço:** P.
+
+---
+
+## Onda 5 — Manter o padrão (para não regredir de novo)
+
+Os selects copiados, apontados em 03/10 (168 cópias), passaram para 182 mesmo
+com o `SelectNativo` pronto. Sem guarda, o padrão volta a se desfazer.
+
+1. **DESIGN.md desatualizado.**
+   - Diz (linhas 66–70) que no hub os alertas vêm **depois** dos indicadores,
+     mas a decisão de 26/11 é alertas **antes** da grade de áreas, como já está
+     em Pessoal e Veículos.
+   - Não menciona `CampoArquivo`, `SelectNativo`, `AbasLink`, `confirmarEnvio`,
+     `ErroNoCampo`, `Paginacao` (só citada), `KpiHud`/`TileIndicador` nem as
+     classes HUD.
+2. **/style-guide incompleto.** Dos componentes acima, só o `SelectNativo`
+   aparece lá. Acrescentar a mostra de cada um nos dois temas e os componentes
+   novos propostos (`CabecalhoPagina`, `EstadoVazio`, `SituacaoBadge`,
+   `BarraBusca`, `Indicador`, `Bloco`).
+3. **Regras de lint** (ESLint `no-restricted-syntax` / `no-restricted-imports`),
+   que avisam no editor e no build:
+   - `<select>`, `<textarea>`, `<table>` e `<input type="text">` crus fora de
+     `components/ui`;
+   - classes da paleta crua (`text-emerald-…`, `bg-red-…`) e `text-[10px]`;
+   - `confirm(` e `alert(`;
+   - `Badge variant="outline"` com cor de status.
+4. **Checagem de celular automática**: o script usado nesta avaliação (mede o
+   que passa da borda a 375 px) pode rodar nos testes de ponta a ponta das
+   15–20 telas principais.
+
+**Esforço:** P–M. É o que mais protege o investimento das outras ondas.
+
+---
+
+## Ordem sugerida
+
+| Onda | O quê | Por quê primeiro | Esforço |
+|---|---|---|---|
+| 1 | Campos de formulário iguais; altura de botões; barra de busca | É o que mais se vê, em quase toda tela, e a troca é mecânica | M |
+| 5 | DESIGN.md, style-guide e lint | Feito logo depois da 1, impede a regressão | P–M |
+| 2 | Situações (badges); cores cruas de Congressos; tema dos PDFs; piso de 11 px | Coerência de significado: a mesma cor quer dizer a mesma coisa | M |
+| 3 | Cabeçalho, abas, blocos, indicadores, vazios, tabelas | Estrutura: as telas passam a "parecer do mesmo sistema" | M–G |
+| 4 | Avisos, `confirm`/`alert`, dicas, botões crus, esqueletos, ícones | Acabamento | P–M |
+
+## Anexo — números da varredura
+
+| Medida | Valor |
+|---|---|
+| Arquivos `.tsx` / páginas | 1.604 / 684 |
+| `<select>` cru / `SelectNativo` | 579 / 178 |
+| Arquivos com `const SELECT` copiada | 182 (eram 168 em 03/10); 263 com variantes |
+| Campos crus sem indicação de foco | selects e textareas com a classe copiada |
+| `<textarea>` cru / `Textarea` | 66 / 216 |
+| `<input>` de texto cru / `Input` | 135 / 1.567 |
+| `<button>` cru | 93 em 57 arquivos |
+| `<table>` crua | 43 em 38 arquivos |
+| `Badge` outline com cor à mão / variante de status | 226 / 178 |
+| `Badge` laranja (`default`) | 151 |
+| Classes da paleta crua do Tailwind / ajustes `dark:` | 165 / 143 |
+| Hex na interface / em PDFs e impressão | 31 / 375 |
+| Tamanhos de texto arbitrários | 77 em 56 arquivos |
+| Variações de `h1` / de subtítulo | 28 / 24 |
+| Caixas feitas à mão / `Card` | 597 / 1.551 |
+| Variações de espaçamento no `CardContent` | 44 |
+| Variações de estado vazio | 28 |
+| Estilos de aba | 5 |
+| `Alert` / `toast` / caixas de aviso manuais | 1.773 / 54 / 43 |
+| `confirmarEnvio` / `confirm()` cru / `alert()` | 261 / 16 / 4 |
+| `title=` / `Tooltip` | 125 / 4 |
+| Módulos sem esqueleto de carregamento | Gestão, Cessão de espaços |
+| Telas do painel com conteúdo cortado a 375 px | 0 de 20 medidas |

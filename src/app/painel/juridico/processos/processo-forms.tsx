@@ -19,9 +19,7 @@ import { useActionState } from "react"
 
 import { atualizarProcessoAction, criarProcessoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type OpcaoResponsavel = { id: string; nome: string }
 export type FiliadoInicial = { id: string; nome: string | null; cpf: string | null }
@@ -246,11 +244,11 @@ function CamposProcesso({
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor="tipo">Área do direito</Label>
-          <select
+          <SelectNativo
             id="tipo"
             name="tipo"
             defaultValue={inicial?.tipo ?? ""}
-            className={SELECT}
+
           >
             <option value="">Não informada</option>
             {TIPOS_PROCESSO.map((t) => (
@@ -258,15 +256,15 @@ function CamposProcesso({
                 {t}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="status_processo">Status</Label>
-          <select
+          <SelectNativo
             id="status_processo"
             name="status_processo"
             defaultValue={inicial?.status_processo ?? ""}
-            className={SELECT}
+
           >
             <option value="">Não informado</option>
             {STATUS_PROCESSO.map((s) => (
@@ -274,29 +272,29 @@ function CamposProcesso({
                 {s}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="coletivo">Natureza</Label>
-          <select
+          <SelectNativo
             id="coletivo"
             name="coletivo"
             defaultValue={inicial?.coletivo ? "sim" : "nao"}
-            className={SELECT}
+
           >
             <option value="nao">Individual</option>
             <option value="sim">Coletivo</option>
-          </select>
+          </SelectNativo>
         </div>
       </div>
 
       <div className="grid gap-1.5">
         <Label htmlFor="responsavel_id">Responsável pelo acompanhamento</Label>
-        <select
+        <SelectNativo
           id="responsavel_id"
           name="responsavel_id"
           defaultValue={inicial?.responsavel_id ?? ""}
-          className={SELECT}
+
         >
           <option value="">Não atribuído</option>
           {responsaveis.map((r) => (
@@ -304,7 +302,7 @@ function CamposProcesso({
               {r.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
 
       <div className="grid gap-1.5">

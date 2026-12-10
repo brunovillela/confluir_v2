@@ -25,11 +25,10 @@ import {
 } from "@/lib/nucleo-constantes"
 
 import { SugestoesAnomalia } from "./sugestoes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Anomalias — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = { busca?: string; estagio?: string }
 
@@ -93,18 +92,18 @@ export default async function AnomaliasPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/ferramentas/anomalias"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Fato"
-          className={`${SELECT_FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
-        <select name="estagio" defaultValue={estagio} className={SELECT_FILTRO}>
+        <SelectNativo name="estagio" defaultValue={estagio} className="w-auto max-w-52 truncate">
           <option value="abertas">Em aberto</option>
           <option value="verificadas">Verificadas</option>
           <option value="todas">Todas</option>
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>

@@ -92,7 +92,7 @@ export default async function CampanhaPage({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-muted-foreground text-xs">Fontes da campanha:</span>
             {caminho.fontesDaCampanha.map((f) => (
-              <Button key={f.id} size="sm" className="h-7" variant={f.id === fonte ? "default" : "outline"} asChild>
+              <Button key={f.id} size="sm" variant={f.id === fonte ? "default" : "outline"} asChild>
                 <Link href={hrefCampanha(id, f.id)} title="Ver a campanha a partir desta fonte">
                   {f.nome ?? "Fonte"}
                 </Link>
@@ -254,7 +254,7 @@ function ItemRodada({
 
       <div className="flex flex-wrap items-center gap-1.5">
         {r.assembleias.map((a) => (
-          <Button key={a.id} variant="ghost" size="sm" className="h-7" asChild>
+          <Button key={a.id} variant="ghost" size="sm" asChild>
             <Link href={hrefAssembleia(a.id, fonte)}>
               {a.nome ?? "Assembleia"}
               <span className="text-muted-foreground text-[11px]">
@@ -263,7 +263,7 @@ function ItemRodada({
             </Link>
           </Button>
         ))}
-        <Button variant="outline" size="sm" className="ml-auto h-7" asChild>
+        <Button variant="outline" size="sm" className="ml-auto" asChild>
           <Link href={hrefRodada(r.id, fonte)}>
             Abrir rodada
             <ArrowRight />

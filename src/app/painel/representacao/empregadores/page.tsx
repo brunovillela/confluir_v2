@@ -1,21 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
-  ArrowUpDown,
-  Building2,
-  Network,
-  Plus,
-  Search,
-  Tags,
-} from "lucide-react"
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Building2, Network, Plus, Tags } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Paginacao } from "@/components/paginacao"
 import { LembrarLista } from "@/components/voltar-lista"
 import {
@@ -39,11 +28,10 @@ import {
   nomeCategoriaDaFonte,
 } from "@/lib/saude-cadastros"
 import { semAcento } from "@/lib/texto"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = { title: "Empregadores — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const BASE = "/painel/representacao/empregadores"
 const POR_PAGINA_PADRAO = 30
@@ -250,22 +238,17 @@ export default async function FontesPage({
         {filtros.porPagina !== POR_PAGINA_PADRAO && (
           <input type="hidden" name="porPagina" value={String(filtros.porPagina)} />
         )}
-        <div className="relative w-72 max-w-full">
-          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input
-            type="search"
+        <CampoBusca className="w-72 max-w-full"
             name="busca"
             defaultValue={filtros.busca}
             placeholder="Nome, razão social ou CNPJ"
             aria-label="Buscar empregador"
-            className="pl-8"
           />
-        </div>
-        <select
+        <SelectNativo
           name="tipo"
           defaultValue={tipo}
           aria-label="Filtrar por categoria"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todos">Todas as categorias</option>
           {categorias.map((c) => (
@@ -273,23 +256,23 @@ export default async function FontesPage({
               {c.nome}
             </option>
           ))}
-        </select>
-        <select
+        </SelectNativo>
+        <SelectNativo
           name="situacao"
           defaultValue={situacao}
           aria-label="Filtrar por condição"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todas">Todas as condições</option>
           <option value="ativas">Ativas</option>
           <option value="inativas">Inativas</option>
-        </select>
+        </SelectNativo>
         {grupos.length > 0 && (
-          <select
+          <SelectNativo
             name="grupo"
             defaultValue={grupo}
             aria-label="Filtrar por grupo empresarial"
-            className={SELECT_FILTRO}
+            className="w-auto max-w-52 truncate"
           >
             <option value="">Todos os grupos</option>
             {grupos.map((g) => (
@@ -297,13 +280,13 @@ export default async function FontesPage({
                 {g.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         )}
-        <Button type="submit" variant="secondary" size="sm">
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
         {filtrando && (
-          <Button variant="ghost" size="sm" asChild>
+          <Button variant="ghost" asChild>
             <Link href={url(filtros, { busca: "", tipo: "todos", situacao: "todas", grupo: "" })}>
               Limpar
             </Link>

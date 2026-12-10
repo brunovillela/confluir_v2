@@ -20,11 +20,9 @@ import {
   BotaoExcluirEmail,
   EditarEmail,
 } from "./emails-forms"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "E-mails institucionais — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function EmailsInstitucionaisPage({
   searchParams,
@@ -71,12 +69,12 @@ export default async function EmailsInstitucionaisPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/institucional/emails"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={termo}
           placeholder="Endereço ou responsável"
-          className={`${SELECT_FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
         <Button type="submit" variant="outline" size="sm">
           Filtrar

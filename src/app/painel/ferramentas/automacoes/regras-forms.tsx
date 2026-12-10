@@ -18,9 +18,7 @@ import {
 } from "@/lib/ferramentas-regras"
 
 import { alternarRegraAction, criarRegraAction, excluirRegraAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Opcao = { id: string; nome: string }
 
@@ -37,66 +35,66 @@ export function NovaRegra({ demandas, pessoas, etiquetas }: { demandas: Opcao[];
       <div className="grid gap-3 md:grid-cols-3">
         <label className="grid gap-1 text-sm">
           <span className="font-medium">Quando</span>
-          <select
+          <SelectNativo
             name="gatilho"
             value={gatilho}
             onChange={(e) => setGatilho(e.target.value as GatilhoRegra)}
-            className={SELECT}
+
           >
             {GATILHOS_REGRA.map((g) => (
               <option key={g} value={g}>
                 {ROTULOS_GATILHO[g]}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </label>
         <label className="grid gap-1 text-sm">
           <span className="font-medium">Em</span>
-          <select name="demanda_id" defaultValue="" className={SELECT}>
+          <SelectNativo name="demanda_id" defaultValue="">
             <option value="">Qualquer demanda ou avulsa</option>
             {demandas.map((d) => (
               <option key={d.id} value={d.id}>
                 Só na demanda: {d.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </label>
         <label className="grid gap-1 text-sm">
           <span className="font-medium">Então</span>
-          <select name="acao" value={acaoValida} onChange={(e) => setAcao(e.target.value as AcaoRegra)} className={SELECT}>
+          <SelectNativo name="acao" value={acaoValida} onChange={(e) => setAcao(e.target.value as AcaoRegra)}>
             {acoes.map((a) => (
               <option key={a} value={a}>
                 {ROTULOS_ACAO[a].charAt(0).toUpperCase() + ROTULOS_ACAO[a].slice(1)}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </label>
       </div>
       {parametro === "pessoa" && (
         <label className="grid gap-1 text-sm md:max-w-sm">
           <span className="font-medium">Pessoa</span>
-          <select name="pessoa_id" defaultValue="" required className={SELECT}>
+          <SelectNativo name="pessoa_id" defaultValue="" required>
             <option value="">Escolha…</option>
             {pessoas.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </label>
       )}
       {parametro === "etiqueta" && (
         <label className="grid gap-1 text-sm md:max-w-sm">
           <span className="font-medium">Etiqueta</span>
           {etiquetas.length ? (
-            <select name="etiqueta_id" defaultValue="" required className={SELECT}>
+            <SelectNativo name="etiqueta_id" defaultValue="" required>
               <option value="">Escolha…</option>
               {etiquetas.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           ) : (
             <span className="text-muted-foreground text-xs">Crie a etiqueta antes, em Tarefas → Etiquetas.</span>
           )}

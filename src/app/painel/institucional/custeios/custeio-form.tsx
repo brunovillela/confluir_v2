@@ -25,6 +25,7 @@ import { ACEITA_NOTA, prepararArquivo } from "@/lib/arquivo-envio"
 import { DetalhePagamento, type CaixaOpcao } from "../../compras/nova/detalhe-pagamento"
 import { atualizarCusteioAction, criarCusteioAction, meiosDoBeneficiarioAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Rótulos da forma no custeio: quem recebe é o beneficiário. */
 const ROTULO_FORMA: Record<(typeof FORMAS_ORDEM_CONTRATO)[number], string> = {
@@ -34,11 +35,6 @@ const ROTULO_FORMA: Record<(typeof FORMAS_ORDEM_CONTRATO)[number], string> = {
   "Depósito bancário (TED)": "TED (conta do beneficiário)",
   Dinheiro: "Dinheiro (caixa)",
 }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Opcao = { id: string; nome: string; detalhe?: string | null }
 
@@ -157,10 +153,10 @@ export function CusteioForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="finalidade_id">Finalidade</Label>
-          <select
+          <SelectNativo
             id="finalidade_id"
             name="finalidade_id"
-            className={SELECT}
+            className="truncate"
             value={finalidadeId}
             onChange={(e) => aoTrocarFinalidade(e.target.value)}
           >
@@ -170,7 +166,7 @@ export function CusteioForm({
                 {f.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           {finalidadeSel && (
             <p className="text-muted-foreground text-xs">
               Centro de custo padrão desta finalidade é aplicado
@@ -239,10 +235,10 @@ export function CusteioForm({
           <Label htmlFor="centro_custo_despesa_id">
             Centro de custo (opcional — padrão da finalidade)
           </Label>
-          <select
+          <SelectNativo
             id="centro_custo_despesa_id"
             name="centro_custo_despesa_id"
-            className={SELECT}
+            className="truncate"
             defaultValue={custeio?.centro_custo_despesa_id ?? ""}
           >
             <option value="">Usar o padrão da finalidade</option>
@@ -251,20 +247,20 @@ export function CusteioForm({
                 {c.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 
       <div className="grid gap-1.5">
         <Label htmlFor="projeto_id">Projeto (opcional)</Label>
-        <select id="projeto_id" name="projeto_id" className={SELECT} defaultValue={custeio?.projeto_id ?? ""}>
+        <SelectNativo id="projeto_id" name="projeto_id" className="truncate" defaultValue={custeio?.projeto_id ?? ""}>
           <option value="">Sem projeto</option>
           {projetos.map((p) => (
             <option key={p.id} value={p.id}>
               {p.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <p className="text-muted-foreground text-xs">
           As ordens do custeio entram no gasto do projeto escolhido (Ferramentas → Projetos).
         </p>
@@ -315,11 +311,11 @@ export function CusteioForm({
                 ? "1º vencimento"
                 : "Vencimento (opcional)"}
             </Label>
-            <input
+            <Input
               id="primeiro_vencimento"
               name="primeiro_vencimento"
               type="date"
-              className={DATA}
+
               defaultValue={custeio?.primeiro_vencimento?.slice(0, 10) ?? ""}
             />
           </div>
@@ -329,10 +325,10 @@ export function CusteioForm({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="grid gap-1.5">
               <Label htmlFor="periodicidade">Periodicidade</Label>
-              <select
+              <SelectNativo
                 id="periodicidade"
                 name="periodicidade"
-                className={SELECT}
+                className="truncate"
                 defaultValue={custeio?.periodicidade ?? "mensal"}
               >
                 {PERIODICIDADES.filter((p) => p.chave !== "unica").map((p) => (
@@ -340,7 +336,7 @@ export function CusteioForm({
                     {p.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="num_parcelas">Nº de parcelas</Label>
@@ -367,13 +363,13 @@ export function CusteioForm({
         <div className="grid gap-4 md:grid-cols-3">
           <div className="grid gap-1.5">
             <Label htmlFor="forma_pagamento">Forma *</Label>
-            <select
+            <SelectNativo
               id="forma_pagamento"
               name="forma_pagamento"
               required
               value={forma}
               onChange={(e) => setForma(e.target.value)}
-              className={SELECT}
+              className="truncate"
             >
               <option value="" disabled>
                 Escolha a forma
@@ -383,7 +379,7 @@ export function CusteioForm({
                   {ROTULO_FORMA[f]}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           {forma === "Boleto" && cadencia === "recorrente" ? (
             <p className="text-muted-foreground self-end text-xs md:col-span-2">
@@ -494,9 +490,9 @@ function SeletorBeneficiario({
         <Label htmlFor="beneficiario_sel">
           {tipo === "diretor" ? "Diretor" : "Convidado"}
         </Label>
-        <select
+        <SelectNativo
           id="beneficiario_sel"
-          className={SELECT}
+          className="truncate"
           value={beneficiarioId}
           onChange={(e) => {
             const op = opcoes.find((o) => o.id === e.target.value)
@@ -510,7 +506,7 @@ function SeletorBeneficiario({
               {o.detalhe ? ` — ${o.detalhe}` : ""}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         {tipo === "convidado" && (
           <p className="text-muted-foreground text-xs">
             Não está na lista?{" "}

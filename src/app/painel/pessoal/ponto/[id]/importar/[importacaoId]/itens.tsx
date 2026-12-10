@@ -26,9 +26,7 @@ import {
 import { Trabalhando } from "@/components/trabalhando"
 import { useLeituraEmLotes } from "@/hooks/use-leitura-em-lotes"
 import { useLeitura } from "../trabalhando"
-
-const SELECT =
-  "border-input bg-background text-foreground h-8 w-full max-w-64 rounded-md border px-2 text-xs shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ItemTela = {
   id: string
@@ -290,9 +288,9 @@ export function ItensImportacao({
                     <TableCell className="text-muted-foreground tabular-nums">{i.paginas.join(", ")}</TableCell>
                     <TableCell className="min-w-56">
                       {podeEditar ? (
-                        <select
+                        <SelectNativo
                           aria-label="Funcionário do cadastro"
-                          className={SELECT}
+                          className="max-w-64 text-xs md:text-xs"
                           value={i.funcionarioId ?? ""}
                           disabled={ocupado}
                           onChange={(e) => {
@@ -309,7 +307,7 @@ export function ItensImportacao({
                               {f.nome}
                             </option>
                           ))}
-                        </select>
+                        </SelectNativo>
                       ) : (
                         <span className="font-medium">{i.funcionarioNome}</span>
                       )}
@@ -347,7 +345,7 @@ export function ItensImportacao({
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2"
+                            className="px-2"
                             onClick={() => setAberto(aberto === i.id ? null : i.id)}
                             aria-expanded={aberto === i.id}
                           >

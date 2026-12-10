@@ -274,7 +274,7 @@ function AbaFuncionarios({
               const n = nivelDe.get(l.usuarioId)
               if (!n && !l.ativo) return null
               return (
-                <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                <Button variant="ghost" size="sm" asChild className="px-2">
                   <Link
                     href={
                       n

@@ -19,6 +19,7 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { datasDoPeriodoFerias, ehDataISO } from "@/lib/periodo-dias"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type DatasSugeridas = ReturnType<typeof datasDoPeriodoFerias>
 const CAMPOS_SUGERIDOS: [keyof DatasSugeridas, string][] = [
@@ -26,9 +27,6 @@ const CAMPOS_SUGERIDOS: [keyof DatasSugeridas, string][] = [
   ["concessivoInicio", "concessivo_inicio"],
   ["concessivoTermino", "concessivo_termino"],
 ]
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export type PeriodoFormDados = {
   id: string
@@ -133,12 +131,12 @@ export function PeriodoFeriasForm({
             ) : (
               <div className="grid gap-1.5">
                 <Label htmlFor="trabalhador_id">Funcionário *</Label>
-                <select
+                <SelectNativo
                   id="trabalhador_id"
                   name="trabalhador_id"
                   required
                   defaultValue={funcionarioPadrao ?? ""}
-                  className={SELECT}
+
                 >
                   <option value="" disabled>
                     Escolha o funcionário
@@ -148,7 +146,7 @@ export function PeriodoFeriasForm({
                       {f.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             )}
 

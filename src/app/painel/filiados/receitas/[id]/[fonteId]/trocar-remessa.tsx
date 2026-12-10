@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { trocarRemessa } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type OpcaoRemessa = { id: string; rotulo: string }
 
@@ -48,12 +49,12 @@ export function TrocarRemessa({
       <input type="hidden" name="fonte_id" value={fonteId} />
       <div className="grid gap-1.5">
         <Label htmlFor="remessa_destino">Remessa de destino</Label>
-        <select
+        <SelectNativo
           id="remessa_destino"
           name="remessa_destino"
           required
           defaultValue=""
-          className="border-input bg-background text-foreground h-9 w-full max-w-xs rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+          className="max-w-xs"
         >
           <option value="" disabled>
             Escolha a remessa…
@@ -63,7 +64,7 @@ export function TrocarRemessa({
               {o.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <p className="text-muted-foreground text-xs">
           Move os lançamentos desta fonte e o registro de depósito para a
           remessa escolhida — use quando a relação foi importada na remessa

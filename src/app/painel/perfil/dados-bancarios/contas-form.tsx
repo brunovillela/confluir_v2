@@ -201,7 +201,7 @@ export function CancelarPedido({ id, acoes = ACOES_PERFIL }: { id: string; acoes
     >
       <input type="hidden" name="id" value={id} />
       {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
-      <Button type="submit" variant="ghost" size="sm" className="h-7 px-2" disabled={pendente}>
+      <Button type="submit" variant="ghost" size="sm" className="px-2" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Undo2 />}
         Cancelar pedido
       </Button>

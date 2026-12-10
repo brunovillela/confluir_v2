@@ -13,6 +13,7 @@ import type { MedicaoDominio, TesteEntrega } from "@/lib/db/votacao-teste-entreg
 import { formatarData, formatarDataHora } from "@/lib/formato"
 
 import { configurarAvisoPrevioAction, enviarLoteAvisoPrevioAction } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const OPCOES_DIAS = [3, 5, 7] as const
 
@@ -157,8 +158,8 @@ export function TesteEntregaCard({ rodadaId, teste }: { rodadaId: string; teste:
         {!teste.aberta && (
           <label className="flex flex-wrap items-center gap-2 rounded-md border p-2.5">
             <span className="font-medium">Envio automático</span>
-            <select
-              className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+            <SelectNativo
+              className="w-auto"
               value={teste.dias === null ? "" : String(teste.dias)}
               disabled={ocupado || enviando}
               onChange={(e) => mudarDias(e.target.value ? Number(e.target.value) : null)}
@@ -169,7 +170,7 @@ export function TesteEntregaCard({ rodadaId, teste }: { rodadaId: string; teste:
                   {d} dias antes da abertura
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             {teste.comecaEm !== null && (
               <span className="text-muted-foreground text-xs">
                 {teste.automaticoAtivo ? "Em andamento (a cada 15 min)." : `Sai em ${formatarDataHora(new Date(teste.comecaEm).toISOString())}.`}

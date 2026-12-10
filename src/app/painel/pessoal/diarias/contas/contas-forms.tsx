@@ -11,9 +11,7 @@ import { Label } from "@/components/ui/label"
 import { type EstadoForm } from "@/lib/contas"
 
 import { salvarContasDiaria, salvarTipoDespesa } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ContaOpcao = {
   id: string
@@ -60,10 +58,10 @@ export function ContasDoQuadro({
         {gastos.map((g) => (
           <div key={g.chave} className="grid gap-1.5">
             <Label htmlFor={`conta_${g.chave}`}>{g.rotulo}</Label>
-            <select
+            <SelectNativo
               id={`conta_${g.chave}`}
               name={`conta_${g.chave}`}
-              className={SELECT}
+
               defaultValue={g.contaAtual ?? ""}
             >
               <option value="">
@@ -81,7 +79,7 @@ export function ContasDoQuadro({
                     ))}
                 </optgroup>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         ))}
       </div>

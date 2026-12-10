@@ -14,9 +14,7 @@ import type { Ramal } from "@/lib/db/ramais"
 import { formatarTelefone } from "@/lib/formato"
 
 import { atualizarRamalAction, criarRamalAction, excluirRamalAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function Mensagem({ estado }: { estado: EstadoForm }) {
   if (estado.erro)
@@ -90,7 +88,7 @@ export function FormularioRamal({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${p}-usuario`}>Quem atende</Label>
-          <select id={`${p}-usuario`} name="usuario_id" className={SELECT} defaultValue={ramal?.usuarioId ?? ""}>
+          <SelectNativo id={`${p}-usuario`} name="usuario_id" className="truncate" defaultValue={ramal?.usuarioId ?? ""}>
             <option value="">Uso geral (sem pessoa)</option>
             {grupos.map((g) => (
               <optgroup key={g} label={g}>
@@ -103,7 +101,7 @@ export function FormularioRamal({
                   ))}
               </optgroup>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5 sm:col-span-2 lg:col-span-4">
           <Label htmlFor={`${p}-obs`}>Observação</Label>
@@ -150,7 +148,7 @@ export function LinhaRamal({
     <li className="flex items-center gap-3 py-2">
       <div className="min-w-0 flex-1">{children}</div>
       {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
-      <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => setEditando(true)} aria-label="Editar ramal">
+      <Button variant="ghost" size="sm" className="px-2" onClick={() => setEditando(true)} aria-label="Editar ramal">
         <Pencil />
       </Button>
       <form action={formAction} onSubmit={(e) => confirmarEnvio(e, "Remover este ramal do cadastro?")}>
@@ -159,7 +157,7 @@ export function LinhaRamal({
           type="submit"
           variant="ghost"
           size="sm"
-          className="text-destructive hover:text-destructive h-7 px-2"
+          className="text-destructive hover:text-destructive px-2"
           disabled={pendente}
           aria-label="Remover ramal"
         >

@@ -162,7 +162,7 @@ export function ExcluirArquivoAfdForm({ remessaId, arquivoId, nome }: { remessaI
     <form action={formAction} {...envio} className="inline-flex flex-col items-start gap-1">
       <input type="hidden" name="remessa_id" value={remessaId} />
       <input type="hidden" name="arquivo_id" value={arquivoId} />
-      <Button type="submit" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={pendente}>
+      <Button type="submit" size="sm" variant="ghost" className="px-2 text-xs" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
         Excluir
       </Button>

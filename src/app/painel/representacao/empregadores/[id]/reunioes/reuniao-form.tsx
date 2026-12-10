@@ -21,9 +21,7 @@ import {
 import { lerAtaAction, prepararEnvioAtaAction, salvarReuniaoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { mensagemErro } from "@/lib/erro-amigavel"
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const normalizar = (s: string) =>
   s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim()
@@ -228,35 +226,35 @@ export function ReuniaoForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5">
           <Label htmlFor="situacao">Situação</Label>
-          <select id="situacao" name="situacao" className={CAMPO} defaultValue={reuniao?.situacao ?? "realizada"}>
+          <SelectNativo id="situacao" name="situacao" defaultValue={reuniao?.situacao ?? "realizada"}>
             {SITUACOES_REUNIAO_REP.map((s) => (
               <option key={s.chave} value={s.chave}>
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="data">Data</Label>
-          <input id="data" name="data" type="date" required className={CAMPO} defaultValue={reuniao?.data ?? ""} />
+          <Input id="data" name="data" type="date" required defaultValue={reuniao?.data ?? ""} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="hora_inicio">Início</Label>
-          <input id="hora_inicio" name="hora_inicio" type="time" className={CAMPO} defaultValue={reuniao?.horaInicio ?? ""} />
+          <Input id="hora_inicio" name="hora_inicio" type="time" defaultValue={reuniao?.horaInicio ?? ""} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="hora_fim">Término</Label>
-          <input id="hora_fim" name="hora_fim" type="time" className={CAMPO} defaultValue={reuniao?.horaFim ?? ""} />
+          <Input id="hora_fim" name="hora_fim" type="time" defaultValue={reuniao?.horaFim ?? ""} />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor="modalidade">Modalidade</Label>
-          <select
+          <SelectNativo
             id="modalidade"
             name="modalidade"
-            className={CAMPO}
+
             value={modalidade}
             onChange={(e) => setModalidade(e.target.value as ModalidadeReuniao)}
           >
@@ -265,7 +263,7 @@ export function ReuniaoForm({
                 {m.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className={`grid gap-1.5 ${modalidade === "presencial" ? "sm:col-span-2" : ""}`}>
           <Label htmlFor="local">Local</Label>
@@ -292,12 +290,12 @@ export function ReuniaoForm({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="presentes_total">Trabalhadores presentes</Label>
-            <input
+            <Input
               id="presentes_total"
               name="presentes_total"
               type="number"
               min={0}
-              className={CAMPO}
+
               defaultValue={reuniao?.presentesTotal ?? ""}
             />
           </div>
@@ -335,13 +333,13 @@ export function ReuniaoForm({
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="grid gap-2">
             <p className="text-sm font-medium">Pelo sindicato</p>
-            <input
+            <Input
               type="search"
               value={filtroUsuarios}
               onChange={(e) => setFiltroUsuarios(e.target.value)}
               placeholder="Buscar diretor ou funcionário"
               aria-label="Buscar diretor ou funcionário"
-              className={CAMPO}
+
             />
             <div className="grid max-h-52 gap-1 overflow-y-auto rounded-md border p-2">
               {visiveis.map((u) => (

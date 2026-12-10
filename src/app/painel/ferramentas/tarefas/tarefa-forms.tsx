@@ -43,9 +43,7 @@ import {
   vincularTarefaAction,
 } from "./actions"
 import { opcoesDeEtiquetaAction } from "./extras-actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type PaiFixo = {
   campo: "demanda_id" | "projeto_id" | "anomalia_id"
@@ -54,27 +52,27 @@ export type PaiFixo = {
 
 function SelectPrioridade({ id, padrao = "media" }: { id?: string; padrao?: PrioridadeTarefa }) {
   return (
-    <select id={id} name="prioridade" defaultValue={padrao} className={SELECT} aria-label={id ? undefined : "Prioridade"}>
+    <SelectNativo id={id} name="prioridade" defaultValue={padrao} aria-label={id ? undefined : "Prioridade"}>
       {PRIORIDADES_TAREFA.map((p) => (
         <option key={p} value={p}>
           {id ? ROTULOS_PRIORIDADE_TAREFA[p] : `Prioridade ${ROTULOS_PRIORIDADE_TAREFA[p].toLowerCase()}`}
         </option>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 
 /** Repetição da tarefa: ao concluir, a próxima nasce com o prazo avançado. */
 function SelectRecorrencia({ id, padrao = null }: { id?: string; padrao?: RecorrenciaTarefa | null }) {
   return (
-    <select id={id} name="recorrencia" defaultValue={padrao ?? ""} className={SELECT} aria-label={id ? undefined : "Repetir"}>
+    <SelectNativo id={id} name="recorrencia" defaultValue={padrao ?? ""} aria-label={id ? undefined : "Repetir"}>
       <option value="">Não repete</option>
       {RECORRENCIAS_TAREFA.map((r) => (
         <option key={r} value={r}>
           {id ? ROTULOS_RECORRENCIA_TAREFA[r] : `Repete: ${ROTULOS_RECORRENCIA_TAREFA[r].toLowerCase()}`}
         </option>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 
@@ -106,12 +104,12 @@ function SelectProcedimento({
   const lista = opcoes ?? (padrao ? [{ id: padrao, nome: padraoNome ?? "(procedimento atual)" }] : [])
   const comAtual = padrao && !lista.some((o) => o.id === padrao) ? [{ id: padrao, nome: padraoNome ?? "(procedimento atual)" }, ...lista] : lista
   return (
-    <select
+    <SelectNativo
       id={id}
       name="procedimento_id"
       defaultValue={padrao ?? ""}
       key={opcoes ? "carregado" : "inicial"}
-      className={SELECT}
+
       aria-label={id ? undefined : "Procedimento"}
     >
       <option value="">{id ? "Nenhum" : "Sem procedimento"}</option>
@@ -120,7 +118,7 @@ function SelectProcedimento({
           {id ? o.nome : `Procedimento: ${o.nome}`}
         </option>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 
@@ -179,14 +177,14 @@ function SelectPessoa({
   pessoas: OpcaoPessoa[]
 }) {
   return (
-    <select name={nome} defaultValue="" className={SELECT} aria-label={rotulo}>
+    <SelectNativo name={nome} defaultValue="" aria-label={rotulo}>
       <option value="">{rotulo}</option>
       {pessoas.map((p) => (
         <option key={p.id} value={p.id}>
           {p.nome}
         </option>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 
@@ -293,7 +291,7 @@ export function VincularTarefa({ pai, avulsas }: { pai: PaiFixo; avulsas: Tarefa
   return (
     <form action={formAction} className="grid gap-2 sm:grid-cols-[1fr_auto]">
       <input type="hidden" name={pai.campo} value={pai.id} />
-      <select name="tarefa_id" defaultValue="" required className={SELECT} aria-label="Tarefa avulsa a vincular">
+      <SelectNativo name="tarefa_id" defaultValue="" required aria-label="Tarefa avulsa a vincular">
         <option value="">Vincular uma tarefa avulsa…</option>
         {avulsas.map((t) => (
           <option key={t.id} value={t.id}>
@@ -302,7 +300,7 @@ export function VincularTarefa({ pai, avulsas }: { pai: PaiFixo; avulsas: Tarefa
             {t.prazo ? ` · até ${formatarData(t.prazo)}` : ""}
           </option>
         ))}
-      </select>
+      </SelectNativo>
       <div className="flex items-start">
         <Button type="submit" size="sm" variant="outline" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Link2 />}
@@ -492,11 +490,11 @@ export function AcoesTarefa({
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor={`responsavel-${tarefa.id}`}>Responsável</Label>
-                <select
+                <SelectNativo
                   id={`responsavel-${tarefa.id}`}
                   name="demandado_id"
                   defaultValue={tarefa.demandadoId ?? ""}
-                  className={SELECT}
+
                 >
                   <option value="">(sem responsável)</option>
                   {opcoes.map((p) => (
@@ -504,7 +502,7 @@ export function AcoesTarefa({
                       {p.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor={`inicio-${tarefa.id}`}>Início</Label>

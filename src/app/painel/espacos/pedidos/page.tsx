@@ -24,11 +24,9 @@ import {
 } from "@/lib/db/espacos-esteira"
 import { formatarDataHora } from "@/lib/formato"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Pedidos de uso de espaço — Confluir" }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 max-w-56 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const COR: Record<SituacaoSolicitacao, string> = {
   rascunho: "text-muted-foreground",
@@ -118,7 +116,7 @@ export default async function PedidosPage({
       )}
 
       <form className="flex flex-wrap items-center gap-2" action="/painel/espacos/pedidos">
-        <select name="situacao" defaultValue={situacao} className={SELECT}>
+        <SelectNativo name="situacao" defaultValue={situacao} className="w-auto max-w-56 truncate">
           <option value="todas">Todas as situações</option>
           {(
             ["solicitada", "em_analise", "confirmada", "recusada", "cancelada"] as const
@@ -127,16 +125,16 @@ export default async function PedidosPage({
               {ROTULO_SITUACAO[s]}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         {espacos.linhas.length > 0 && (
-          <select name="espaco" defaultValue={espaco} className={SELECT}>
+          <SelectNativo name="espaco" defaultValue={espaco} className="w-auto max-w-56 truncate">
             <option value="">Todos os espaços</option>
             {espacos.linhas.map((e) => (
               <option key={e.id} value={e.id}>
                 {e.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         )}
         <Button type="submit" variant="outline" size="sm">
           Filtrar

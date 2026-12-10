@@ -28,9 +28,7 @@ import {
   registrarVisitaAction,
 } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function Aviso({ estado }: { estado: { erro?: string; ok?: string } }) {
   if (estado.erro) {
@@ -115,10 +113,10 @@ export function Visita({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="responsavel">Responsável</Label>
-          <select
+          <SelectNativo
             id="responsavel"
             name="responsavel"
-            className={SELECT}
+
             defaultValue={visita.responsavelId ?? ""}
           >
             <option value="">A definir</option>
@@ -127,7 +125,7 @@ export function Visita({
                 {r.nome} — {r.vinculo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
       <div className="flex flex-wrap justify-end gap-2">

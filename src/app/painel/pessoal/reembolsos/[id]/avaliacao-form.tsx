@@ -19,9 +19,8 @@ import { avaliarReembolsoAction, marcarPagoAction } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { contrachequeSugerido as sugerirContracheque } from "@/lib/telegram-pendencias-fluxo"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 const MESES = [
   "Janeiro",
@@ -111,18 +110,18 @@ export function AvaliacaoReembolsoForm({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="pagamento_mes">Contracheque — mês</Label>
-              <select
+              <SelectNativo
                 id="pagamento_mes"
                 name="pagamento_mes"
                 defaultValue={sugerido.mes}
-                className={SELECT}
+
               >
                 {MESES.map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="pagamento_ano">Ano</Label>
@@ -138,12 +137,12 @@ export function AvaliacaoReembolsoForm({
               <Label htmlFor="observacao">
                 Observação (obrigatória para reprovar)
               </Label>
-              <textarea
+              <Textarea
                 id="observacao"
                 name="observacao"
                 rows={2}
                 placeholder="Ex.: nota fiscal fora do período do ACT"
-                className="border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+
               />
             </div>
           </div>

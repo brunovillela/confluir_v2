@@ -14,9 +14,8 @@ import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { ErroNoCampo } from "@/components/ui/erro-no-campo"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { CampoProjeto } from "@/components/campo-projeto"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 /**
  * Pedir diária. Fica FECHADO até clicarem no botão (pedido do Bruno, 20/09:
@@ -68,12 +67,12 @@ export function SolicitarDiariaForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="diaria_id">Tipo de diária *</Label>
-              <select
+              <SelectNativo
                 id="diaria_id"
                 name="diaria_id"
                 required
                 defaultValue=""
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o tipo
@@ -83,7 +82,7 @@ export function SolicitarDiariaForm({
                     {t.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="quantidade">Quantidade de diárias *</Label>
@@ -107,13 +106,13 @@ export function SolicitarDiariaForm({
             <CampoProjeto projetos={projetos} className="sm:col-span-2" />
             <div className="grid gap-1.5 sm:col-span-2">
               <Label htmlFor="motivo">Motivo *</Label>
-              <textarea
+              <Textarea
                 id="motivo"
                 name="motivo"
                 rows={3}
                 required
                 placeholder="Ex.: viagem ao Rio de Janeiro com pernoite para reunião da federação"
-                className="border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+
               />
             </div>
           </div>
@@ -171,7 +170,7 @@ export function CancelarDiariaBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <X />}
         Cancelar

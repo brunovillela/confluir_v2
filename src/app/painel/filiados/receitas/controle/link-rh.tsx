@@ -132,7 +132,7 @@ export function ArquivarEnvio({ envioId, empresaId }: { envioId: string; empresa
     >
       <input type="hidden" name="envio_id" value={envioId} />
       <input type="hidden" name="empresa_id" value={empresaId} />
-      <Button type="submit" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={pendente}>
+      <Button type="submit" size="sm" variant="ghost" className="px-2 text-xs" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Archive />}
         Arquivar
       </Button>

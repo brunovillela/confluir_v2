@@ -19,11 +19,10 @@ import { requirePermissao } from "@/lib/auth"
 import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { listarItens, resumoPatrimonio } from "@/lib/db/patrimonio"
 import { podeAcessar } from "@/lib/permissoes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Itens patrimoniais — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = { busca?: string; situacao?: string }
 
@@ -92,22 +91,22 @@ export default async function ItensPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/patrimonio/itens"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Nome, nº de patrimônio ou descrição"
-          className={`${SELECT_FILTRO} w-72 max-w-full`}
+          className="max-w-52 truncate w-72 max-w-full"
         />
-        <select
+        <SelectNativo
           name="situacao"
           defaultValue={situacao}
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="ativos">Ativos</option>
           <option value="inativos">Inativos</option>
           <option value="todos">Todos</option>
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>

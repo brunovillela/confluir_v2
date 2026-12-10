@@ -19,9 +19,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const MESES = [
   "Janeiro",
@@ -116,12 +114,12 @@ export function RemessaPontoForm({
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="mes_referencia_os">Mês de referência *</Label>
-              <select
+              <SelectNativo
                 id="mes_referencia_os"
                 name="mes_referencia_os"
                 required
                 defaultValue={remessa?.mes_referencia_os ?? ""}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o mês
@@ -131,7 +129,7 @@ export function RemessaPontoForm({
                     {m}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="ano_referencia_os">Ano de referência *</Label>

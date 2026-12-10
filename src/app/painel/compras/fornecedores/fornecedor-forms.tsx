@@ -37,9 +37,7 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { CampoTipoChavePix } from "@/components/campo-tipo-chave-pix"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Estado = { erro?: string; ok?: string }
 type AcaoServidor = (prev: Estado, formData: FormData) => Promise<Estado>
@@ -588,10 +586,10 @@ export function ContaForm({
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor="cb-tipo">Tipo de conta</Label>
-          <select
+          <SelectNativo
             id="cb-tipo"
             name="tipo_conta"
-            className={SELECT}
+            className="truncate"
             defaultValue={conta?.tipo_conta ?? ""}
           >
             <option value="">Não informado</option>
@@ -600,7 +598,7 @@ export function ContaForm({
                 {t}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <CampoTipoChavePix id="cb-pix-tipo" valor={conta?.pix_tipo} chave={conta?.pix} />
         <div className="grid gap-1.5">

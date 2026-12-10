@@ -10,6 +10,7 @@ import { FREQUENCIAS } from "@/lib/pessoal-sst-constantes"
 
 import { salvarLimiarRotina } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function LimiarForm({ atual }: { atual: string }) {
   const [estado, action, pendente] = useActionState(salvarLimiarRotina, {})
@@ -30,18 +31,18 @@ export function LimiarForm({ atual }: { atual: string }) {
         <Label htmlFor="sst_rotina_frequencia">
           Rotineira a partir de (frequência)
         </Label>
-        <select
+        <SelectNativo
           id="sst_rotina_frequencia"
           name="sst_rotina_frequencia"
           defaultValue={atual}
-          className="border-input bg-background h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+          className="w-auto"
         >
           {FREQUENCIAS.filter((f) => f.valor !== "sob_demanda").map((f) => (
             <option key={f.valor} value={f.valor}>
               {f.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <Button type="submit" disabled={pendente}>
         {pendente && <Loader2 className="animate-spin" />}

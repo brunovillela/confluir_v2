@@ -23,11 +23,7 @@ import {
   excluirClausulaAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function AcordoForm({
   acordo,
@@ -75,10 +71,10 @@ export function AcordoForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5">
           <Label htmlFor="tipo">Tipo</Label>
-          <select
+          <SelectNativo
             id="tipo"
             name="tipo"
-            className={SELECT}
+            className="truncate"
             defaultValue={acordo?.tipo ?? ia?.tipo ?? "act"}
           >
             {TIPOS_ACORDO.map((t) => (
@@ -86,14 +82,14 @@ export function AcordoForm({
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="situacao">Situação</Label>
-          <select
+          <SelectNativo
             id="situacao"
             name="situacao"
-            className={SELECT}
+            className="truncate"
             defaultValue={acordo?.situacao ?? "em_negociacao"}
           >
             {SITUACOES_ACORDO.map((s) => (
@@ -101,7 +97,7 @@ export function AcordoForm({
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="numero_registro">Nº de registro (MTE)</Label>
@@ -136,21 +132,21 @@ export function AcordoForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="vigencia_inicio">Vigência — início</Label>
-          <input
+          <Input
             id="vigencia_inicio"
             name="vigencia_inicio"
             type="date"
-            className={DATA}
+
             defaultValue={acordo?.vigencia_inicio?.slice(0, 10) ?? ia?.vigencia_inicio ?? ""}
           />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="vigencia_fim">Vigência — término</Label>
-          <input
+          <Input
             id="vigencia_fim"
             name="vigencia_fim"
             type="date"
-            className={DATA}
+
             defaultValue={acordo?.vigencia_fim?.slice(0, 10) ?? ia?.vigencia_fim ?? ""}
           />
         </div>
@@ -183,7 +179,7 @@ export function AcordoForm({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-7"
+               
                 onClick={() => marcarGrupo(g.fonteIds)}
                 title={`Marca as ${g.fonteIds.length} empresa(s) representada(s) do grupo`}
               >
@@ -319,13 +315,13 @@ export function AdicionarClausula({ acordoId }: { acordoId: string }) {
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="categoria">Categoria</Label>
-          <select id="categoria" name="categoria" className={SELECT} defaultValue="outro">
+          <SelectNativo id="categoria" name="categoria" className="truncate" defaultValue="outro">
             {CATEGORIAS_CLAUSULA.map((c) => (
               <option key={c.chave} value={c.chave}>
                 {c.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
       <div className="grid gap-1.5">

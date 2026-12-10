@@ -13,9 +13,7 @@ import type { FinalidadeLinha } from "@/lib/db/custeio"
 
 import { salvarFinalidadeAction } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function FinalidadeForm({
   finalidade,
@@ -52,10 +50,10 @@ export function FinalidadeForm({
           <Label htmlFor="tipo_beneficiario_sugerido">
             Tipo de beneficiário sugerido
           </Label>
-          <select
+          <SelectNativo
             id="tipo_beneficiario_sugerido"
             name="tipo_beneficiario_sugerido"
-            className={SELECT}
+            className="truncate"
             defaultValue={finalidade?.tipo_beneficiario_sugerido ?? "livre"}
           >
             {TIPOS_BENEFICIARIO_SUGERIDO.map((t) => (
@@ -63,7 +61,7 @@ export function FinalidadeForm({
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 
@@ -82,10 +80,10 @@ export function FinalidadeForm({
           <Label htmlFor="centro_custo_despesa_id">
             Centro de custo padrão
           </Label>
-          <select
+          <SelectNativo
             id="centro_custo_despesa_id"
             name="centro_custo_despesa_id"
-            className={SELECT}
+            className="truncate"
             defaultValue={finalidade?.centro_custo_despesa_id ?? ""}
           >
             <option value="">Sem padrão</option>
@@ -94,7 +92,7 @@ export function FinalidadeForm({
                 {c.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             Cada custeio desta finalidade herda este centro na ordem de
             pagamento.

@@ -36,14 +36,13 @@ import { IconeTrajeto } from "@/components/veiculos-cruzamento"
 import { trajetosDosAbastecimentos } from "@/lib/db/veiculos-cruzamento"
 import { KmConferido } from "@/components/veiculos-cruzamento"
 import { kmAbaixoDoRegistrado, leiturasDosVeiculos, type LeituraComOrigem } from "@/lib/db/veiculos-manutencoes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Abastecimentos — Confluir" }
 
 const BASE = "/painel/veiculos/abastecimentos"
 const PADRAO_POR_PAGINA = 30
-const SELECT =
-  "border-input bg-background text-foreground h-9 max-w-56 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-
 type Params = Record<string, string | undefined>
 
 type Filtros = {
@@ -208,15 +207,15 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
       )}
 
       <form className="flex flex-wrap items-end gap-2" action={BASE}>
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={f.busca}
           placeholder="Posto, cidade, combustível ou placa"
-          className={`${SELECT} w-64`}
+          className="max-w-56 truncate w-64"
           aria-label="Buscar"
         />
-        <select name="veiculo" defaultValue={f.veiculo} className={SELECT} aria-label="Veículo">
+        <SelectNativo name="veiculo" defaultValue={f.veiculo} className="w-auto max-w-56 truncate" aria-label="Veículo">
           <option value="">Todos os veículos</option>
           <option value="sem">Sem veículo identificado</option>
           {veiculos.map((v) => (
@@ -224,8 +223,8 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
               {v.rotulo}
             </option>
           ))}
-        </select>
-        <select name="condutor" defaultValue={f.condutor} className={SELECT} aria-label="Condutor">
+        </SelectNativo>
+        <SelectNativo name="condutor" defaultValue={f.condutor} className="w-auto max-w-56 truncate" aria-label="Condutor">
           <option value="">Todos os condutores</option>
           <option value="sem">Sem condutor</option>
           {condutores.map((c) => (
@@ -233,14 +232,14 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
               {c.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <label className="text-muted-foreground grid gap-0.5 text-xs">
           De
-          <input type="date" name="de" defaultValue={f.de} className={SELECT} />
+          <Input type="date" name="de" defaultValue={f.de} className="w-auto max-w-56 truncate" />
         </label>
         <label className="text-muted-foreground grid gap-0.5 text-xs">
           Até
-          <input type="date" name="ate" defaultValue={f.ate} className={SELECT} />
+          <Input type="date" name="ate" defaultValue={f.ate} className="w-auto max-w-56 truncate" />
         </label>
         {f.ordem !== "data" && <input type="hidden" name="ordem" value={f.ordem} />}
         {f.dir !== "desc" && <input type="hidden" name="dir" value={f.dir} />}

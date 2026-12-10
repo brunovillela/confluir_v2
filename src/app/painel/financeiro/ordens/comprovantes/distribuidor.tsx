@@ -20,9 +20,7 @@ import {
   type ItemLido,
   type ResultadoVinculo,
 } from "./actions"
-
-const SELECT =
-  "border-input bg-background h-9 w-full truncate rounded-md border px-2 text-sm [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function confianca(pontos: number): { rotulo: string; classe: string } {
   if (pontos >= 100) return { rotulo: "alta", classe: "text-success-fg" }
@@ -202,14 +200,14 @@ export function Distribuidor({ debitos, hoje }: { debitos: { id: string; nome: s
           {precisaConta && (
             <label className="grid min-w-64 gap-1 text-xs">
               Conta de onde o dinheiro saiu (para as ordens a pagar)
-              <select value={conta} onChange={(e) => setConta(e.target.value)} className={SELECT}>
+              <SelectNativo value={conta} onChange={(e) => setConta(e.target.value)} className="truncate">
                 <option value="">Escolha a conta de débito…</option>
                 {debitos.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </label>
           )}
           <Button
@@ -301,7 +299,7 @@ export function Distribuidor({ debitos, hoje }: { debitos: { id: string; nome: s
                 ) : (
                   <>
                     <div className="flex gap-2">
-                      <select
+                      <SelectNativo
                         value={ordemId ?? ""}
                         onChange={(e) => {
                           const v = e.target.value || null
@@ -313,7 +311,7 @@ export function Distribuidor({ debitos, hoje }: { debitos: { id: string; nome: s
                             return s
                           })
                         }}
-                        className={SELECT}
+                        className="truncate"
                         aria-label="Ordem"
                       >
                         <option value="">
@@ -330,7 +328,7 @@ export function Distribuidor({ debitos, hoje }: { debitos: { id: string; nome: s
                             </option>
                           )
                         })}
-                      </select>
+                      </SelectNativo>
                       <BuscaCodigo onBuscar={(c) => buscar(item.chave, c)} />
                     </div>
                     {sugestao && (

@@ -35,13 +35,12 @@ import { escopoComprasDoUsuario } from "@/lib/db/compras-acesso"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { lerPaginacao } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Processos de compra — Confluir" }
 
 const PADRAO_POR_PAGINA = 30
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-
 type Params = {
   busca?: string
   situacao?: string
@@ -169,27 +168,27 @@ export default async function ProcessosDeCompraPage({
         {ordem !== "registro" && <input type="hidden" name="ordem" value={ordem} />}
         {dir !== "desc" && <input type="hidden" name="dir" value={dir} />}
         {sp.porPagina && <input type="hidden" name="porPagina" value={sp.porPagina} />}
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Código ou produto/serviço"
           aria-label="Buscar por código ou produto/serviço"
-          className={`${SELECT_FILTRO} w-60 max-w-full`}
+          className="max-w-52 truncate w-60 max-w-full"
         />
-        <select name="situacao" defaultValue={situacao} aria-label="Situação" className={SELECT_FILTRO}>
+        <SelectNativo name="situacao" defaultValue={situacao} aria-label="Situação" className="w-auto max-w-52 truncate">
           <option value="todas">Todas as situações</option>
           {SITUACOES_PROCESSO.map((s) => (
             <option key={s} value={s}>
               {ROTULOS_SITUACAO_PROCESSO[s]}
             </option>
           ))}
-        </select>
-        <select name="aquisicao" defaultValue={aquisicao} aria-label="Modalidade" className={SELECT_FILTRO}>
+        </SelectNativo>
+        <SelectNativo name="aquisicao" defaultValue={aquisicao} aria-label="Modalidade" className="w-auto max-w-52 truncate">
           <option value="todas">Direta e via Aquisição</option>
           <option value="direta">Aquisição direta</option>
           <option value="via_compras">Via Aquisição</option>
-        </select>
+        </SelectNativo>
         <div className="w-80 max-w-full">
           <EmpresaCombobox
             name="fornecedor"

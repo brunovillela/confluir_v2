@@ -22,9 +22,7 @@ import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { recorteDaLista, urlNaLista } from "@/lib/lista-estado"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const ROTULOS: Record<string, string> = {
   aguardando: "Aguardando avaliação",
@@ -89,11 +87,11 @@ export async function ListaSolicitacoesReembolso({ brutos }: { brutos: ParamsLis
           className="h-9 w-full sm:max-w-56"
           aria-label="Buscar por funcionário"
         />
-        <select
+        <SelectNativo
           name="situacao"
           defaultValue={params.situacao}
           aria-label="Filtrar por situação"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todas">Todas as situações</option>
           {SITUACOES_REEMBOLSO.map((s) => (
@@ -101,8 +99,8 @@ export async function ListaSolicitacoesReembolso({ brutos }: { brutos: ParamsLis
               {ROTULOS[s]}
             </option>
           ))}
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
       </form>
@@ -181,7 +179,7 @@ export async function ListaSolicitacoesReembolso({ brutos }: { brutos: ParamsLis
                     <SituacaoReembolsoBadge situacao={r.situacao} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                    <Button variant="ghost" size="sm" asChild className="px-2">
                       <Link href={urlNaLista(`/painel/pessoal/reembolsos/${r.id}`, recorte, { de: "solicitacoes" })}>
                         {r.situacao === "aguardando" ? "Avaliar" : "Ver"}
                       </Link>

@@ -1,22 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
-  ArrowDown,
-  ArrowUp,
-  ChevronDown,
-  FileStack,
-  ReceiptText,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react"
+import { ArrowDown, ArrowUp, ChevronDown, FileStack, ReceiptText, SlidersHorizontal, X } from "lucide-react"
 
 import { EmpresaCombobox } from "@/components/empresa-combobox"
 import { Paginacao } from "@/components/paginacao"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -54,6 +44,8 @@ import { ParesDuplicidade } from "./pares-duplicidade"
 import { paresDuplicadasAPagar } from "@/lib/db/ordens-pendencias"
 import { LembrarLista } from "@/components/voltar-lista"
 import { ExportarXlsx } from "@/components/exportar-xlsx"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = {
   title: "Ordens de pagamento — Confluir",
@@ -89,10 +81,6 @@ type ParamsBusca = {
 
 /** Filtros da página: os da lista e a visão (extrato ou tabela). */
 type FiltrosPagina = Required<FiltrosOrdens> & { visao: "extrato" | "lista" }
-
-/** Estilo dos <select> nativos do painel de filtros. */
-const CLS_SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [color-scheme:light] dark:[color-scheme:dark]"
 
 function Campo({
   label,
@@ -425,16 +413,12 @@ export default async function OrdensPage({
           {filtros.porPagina !== ORDENS_POR_PAGINA && (
             <input type="hidden" name="porPagina" value={filtros.porPagina} />
           )}
-          <div className="relative min-w-0 flex-1 sm:max-w-sm">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-            <Input
-              name="busca"
-              defaultValue={filtros.busca}
-              placeholder="Descrição ou código"
-              className="pl-8"
-              aria-label="Buscar ordem"
-            />
-          </div>
+          <CampoBusca
+            name="busca"
+            defaultValue={filtros.busca}
+            placeholder="Descrição ou código"
+            aria-label="Buscar ordem"
+          />
           <Button type="submit" variant="secondary">
             Buscar
           </Button>
@@ -469,39 +453,39 @@ export default async function OrdensPage({
             )}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Campo label="Situação">
-                <select
+                <SelectNativo
                   name="situacao"
                   defaultValue={filtros.situacao}
                   aria-label="Situação"
-                  className={CLS_SELECT}
+
                 >
                   {CHIPS_SITUACAO.map((s) => (
                     <option key={s.valor} value={s.valor}>
                       {s.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </Campo>
               <Campo label="Tipo">
-                <select
+                <SelectNativo
                   name="tipo"
                   defaultValue={filtros.tipo}
                   aria-label="Tipo"
-                  className={CLS_SELECT}
+
                 >
                   {TIPOS_ORDEM.map((t) => (
                     <option key={t} value={t}>
                       {t === "todos" ? "Todos os tipos" : t}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </Campo>
               <Campo label="Forma de pagamento">
-                <select
+                <SelectNativo
                   name="formaPagamento"
                   defaultValue={filtros.formaPagamento}
                   aria-label="Forma de pagamento"
-                  className={CLS_SELECT}
+
                 >
                   <option value="">Todas</option>
                   {opcoes.formasPagamento.map((f) => (
@@ -509,7 +493,7 @@ export default async function OrdensPage({
                       {f}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </Campo>
               <FiltroDeptoCentro
                 departamentos={opcoes.departamentos}
@@ -518,11 +502,11 @@ export default async function OrdensPage({
                 defaultCentro={filtros.centroCusto}
               />
               <Campo label="Projeto">
-                <select
+                <SelectNativo
                   name="projeto"
                   defaultValue={filtros.projeto}
                   aria-label="Projeto"
-                  className={CLS_SELECT}
+
                 >
                   <option value="">Todos os projetos</option>
                   {opcoes.projetos.map((p) => (
@@ -530,7 +514,7 @@ export default async function OrdensPage({
                       {p.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </Campo>
               <Campo label="Favorecido">
                 <EmpresaCombobox
@@ -543,7 +527,7 @@ export default async function OrdensPage({
             <div className="flex items-center gap-2">
               <Button type="submit">Aplicar filtros</Button>
               {chips.length > 0 && (
-                <Button variant="ghost" size="sm" asChild>
+                <Button variant="ghost" asChild>
                   <Link href="/painel/financeiro/ordens">Limpar filtros</Link>
                 </Button>
               )}

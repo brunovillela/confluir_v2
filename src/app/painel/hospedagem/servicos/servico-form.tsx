@@ -14,9 +14,7 @@ import { Label } from "@/components/ui/label"
 
 import { criarServico } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type HotelOpcao = { id: string; nome: string | null }
 
@@ -118,11 +116,11 @@ export function ServicoForm({
           ) : (
             <div className="grid gap-1.5 sm:col-span-2">
               <Label htmlFor="hotel_id">Hotel *</Label>
-              <select
+              <SelectNativo
                 id="hotel_id"
                 name="hotel_id"
                 required
-                className={SELECT}
+
                 value={hotelId}
                 onChange={(e) => {
                   setHotelId(e.target.value)
@@ -137,7 +135,7 @@ export function ServicoForm({
                     {h.nome ?? "(sem nome)"}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
           )}
           <div className="grid gap-1.5">

@@ -43,6 +43,7 @@ import {
 } from "./actions"
 import { NovaContaFuncao } from "./contas-funcao-forms"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Perfil (RBAC) exibido no seletor — tipo local (client não importa server-only). */
 export type PerfilOpcao = {
@@ -325,11 +326,11 @@ function NovaPessoa({ aoCancelar }: { aoCancelar: () => void }) {
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="nova-vinculo">Vínculo com a entidade</Label>
-            <select
+            <SelectNativo
               id="nova-vinculo"
               name="vinculo_instituicao"
               defaultValue={v?.vinculo ?? ""}
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+              className="w-auto"
             >
               <option value="">Nenhum (só o acesso)</option>
               {VINCULOS_INSTITUICAO.map((v) => (
@@ -337,7 +338,7 @@ function NovaPessoa({ aoCancelar }: { aoCancelar: () => void }) {
                   {v}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         </div>
         <div className="grid gap-1.5">
@@ -580,11 +581,11 @@ function LinkGerado({ link }: { link: string }) {
     <div className="grid gap-1.5">
       <Label className="text-xs">Link para definir a senha</Label>
       <div className="flex gap-2">
-        <input
+        <Input
           readOnly
           value={link}
           onFocus={(e) => e.currentTarget.select()}
-          className="border-input bg-muted/40 text-foreground h-9 w-full rounded-md border px-3 font-mono text-xs shadow-xs outline-none"
+          className="bg-muted/40 font-mono text-xs md:text-xs"
         />
         <Button
           type="button"

@@ -20,11 +20,10 @@ import { DIAS_DEVOLVIDA_ESQUECIDA } from "@/lib/db/ordens-devolvidas-paradas"
 /** Dias desde a devolução (AAAA-MM-DD). */
 const diasParada = (desde: string) => Math.round((Date.now() - Date.parse(desde.slice(0, 10))) / 86_400_000)
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Minhas solicitações — Confluir" }
-
-const FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-56 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /** O que está acontecendo com a solicitação, em uma frase. */
 function andamento(s: MinhaSolicitacao, hoje: string, prazo: number | null): { texto: string; alerta?: boolean } {
@@ -114,7 +113,7 @@ export default async function MinhasSolicitacoesPage({
         <div className="relative flex items-center gap-2 sm:justify-end">
           <SituacaoProcessoBadge situacao={s.situacao} />
           {podeRepetir && (
-            <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs">
+            <Button asChild variant="ghost" size="sm" className="px-2 text-xs">
               <Link href={`/painel/compras/nova?repetir=${s.id}`} title="Nova solicitação com os dados desta">
                 <CopyPlus />
                 Repetir
@@ -196,22 +195,22 @@ export default async function MinhasSolicitacoesPage({
       )}
 
       <form action="/painel/compras/minhas" className="flex flex-wrap items-center gap-2">
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Código ou produto/serviço"
           aria-label="Buscar por código ou produto/serviço"
-          className={`${FILTRO} w-64 max-w-full`}
+          className="max-w-56 truncate w-64 max-w-full"
         />
-        <select name="situacao" defaultValue={situacao} aria-label="Etapa" className={FILTRO}>
+        <SelectNativo name="situacao" defaultValue={situacao} aria-label="Etapa" className="w-auto max-w-56 truncate">
           <option value="">Todas as etapas</option>
           {SITUACOES_PROCESSO.map((s) => (
             <option key={s} value={s}>
               {ROTULOS_SITUACAO_PROCESSO[s]}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm" className="h-9">
           Filtrar
         </Button>

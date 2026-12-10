@@ -9,9 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { type EstadoForm } from "@/lib/contas"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type NotaFormDados = {
   id?: string
@@ -56,15 +54,15 @@ export function NotaForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="entrada">Tipo</Label>
-          <select
+          <SelectNativo
             id="entrada"
             name="entrada"
             defaultValue={dados?.entrada === false ? "saida" : "entrada"}
-            className={SELECT}
+
           >
             <option value="entrada">Entrada</option>
             <option value="saida">Saída</option>
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="data_emissao">Data da emissão</Label>

@@ -31,6 +31,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type FonteFormDados = {
   id: string
@@ -176,12 +177,12 @@ export function FonteForm({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="categoria">Categoria *</Label>
-              <select
+              <SelectNativo
                 id="categoria"
                 name="categoria"
                 required
                 defaultValue={fonte ? chaveCategoriaDaFonte(fonte, categorias) : "empregador"}
-                className="border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+
               >
                 {categorias.map((c) => (
                   <option key={c.chave} value={c.chave}>
@@ -189,7 +190,7 @@ export function FonteForm({
                     {c.sistema ? "" : ` (regras de ${ROTULO_CATEGORIA_SISTEMA[c.base].toLowerCase()})`}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <p className="text-muted-foreground text-xs">
                 Define as regras do vínculo e a aba da saúde dos cadastros.{" "}
                 <Link

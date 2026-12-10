@@ -16,11 +16,10 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { semAcento } from "@/lib/texto"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Notas a receber — Confluir" }
-
-const FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-56 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /**
  * Compras em marketplace cuja nota fiscal ainda não chegou (16/10/2026). Quem
@@ -104,23 +103,23 @@ export default async function NotasAReceberPage({
 
       {todosItens.length + todasSemNota.length > 0 && (
         <form action="/painel/compras/notas-a-receber" className="flex flex-wrap items-center gap-2">
-          <input
+          <Input
             type="search"
             name="busca"
             defaultValue={busca}
             placeholder="Código, produto, fornecedor ou comprador"
             aria-label="Buscar por código, produto, fornecedor, vendedor ou comprador"
-            className={`${FILTRO} w-72 max-w-full`}
+            className="max-w-56 truncate w-72 max-w-full"
           />
           {departamentos.length > 1 && (
-            <select name="departamento" defaultValue={departamento} aria-label="Departamento" className={FILTRO}>
+            <SelectNativo name="departamento" defaultValue={departamento} aria-label="Departamento" className="w-auto max-w-56 truncate">
               <option value="">Todos os departamentos</option>
               {departamentos.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           )}
           <label className="border-input flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
             <input type="checkbox" name="antigas" value="1" defaultChecked={antigas} className="accent-primary size-4" />

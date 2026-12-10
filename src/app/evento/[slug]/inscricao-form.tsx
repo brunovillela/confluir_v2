@@ -12,9 +12,7 @@ import { mascaraCpf, mascaraTelefone } from "@/lib/mascaras"
 
 import { inscreverAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type CampoExtra = {
   id: string
@@ -38,20 +36,20 @@ function CampoDinamico({ campo }: { campo: CampoExtra }) {
         )}
       </Label>
       {campo.tipo === "selecao" ? (
-        <select {...comum} className={SELECT} defaultValue="">
+        <SelectNativo {...comum} defaultValue="">
           <option value="">Selecione…</option>
           {campo.opcoes.map((o) => (
             <option key={o} value={o}>
               {o}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       ) : campo.tipo === "sim_nao" ? (
-        <select {...comum} className={SELECT} defaultValue="">
+        <SelectNativo {...comum} defaultValue="">
           <option value="">Selecione…</option>
           <option value="Sim">Sim</option>
           <option value="Não">Não</option>
-        </select>
+        </SelectNativo>
       ) : campo.tipo === "numero" ? (
         <Input {...comum} type="number" />
       ) : campo.tipo === "data" ? (

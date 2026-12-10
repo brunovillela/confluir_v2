@@ -68,7 +68,7 @@ export async function ListaSolicitacoesDiaria({
             </option>
           ))}
         </SelectNativo>
-        <Button type="submit" variant="secondary" size="sm">
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
         <span className="text-muted-foreground text-xs">{filtradas.length} solicitação(ões)</span>
@@ -149,7 +149,7 @@ export async function ListaSolicitacoesDiaria({
                     <SituacaoDiariaBadge situacao={s.situacao} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                    <Button variant="ghost" size="sm" asChild className="px-2">
                       <Link href={urlNaLista(`/painel/pessoal/diarias/${s.id}`, recorte, { de: "solicitacoes" })}>Ver</Link>
                     </Button>
                   </TableCell>

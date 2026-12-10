@@ -10,6 +10,7 @@ import {
   unificarCadastroAction,
   type EstadoUnificacao,
 } from "@/app/painel/gestao/usuarios/unificar-actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Lado = { usuarioId: string; rotulo: string }
 
@@ -64,18 +65,18 @@ export function UnificarCadastroForm({
       {logins && (
         <label className="grid gap-1 text-xs">
           <span className="text-muted-foreground">Os dois têm login. Qual login fica?</span>
-          <select
+          <SelectNativo
             name="login_fica"
             value={loginFica}
             onChange={(e) => setLoginFica(e.target.value)}
-            className="border-input bg-background h-8 rounded-md border px-2 text-xs"
+            className="w-auto text-xs md:text-xs"
           >
             {logins.map((l) => (
               <option key={l.usuarioId} value={l.usuarioId}>
                 {l.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </label>
       )}
       <Button type="submit" size="sm" variant="outline" disabled={pendente}>

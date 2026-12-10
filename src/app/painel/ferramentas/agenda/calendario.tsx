@@ -52,10 +52,9 @@ import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
 import { moverCompromissoAction, salvarCompromissoAction } from "./actions"
 import { ExcluirCompromissoBotao } from "./agenda-forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const BASE = "/painel/ferramentas/agenda"
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
 /** Compromissos visíveis por dia no mês; o resto vira "+N mais". */
 const LINHAS_NO_MES = 3
@@ -849,7 +848,7 @@ function NovoRapido({ vaga, aoFechar }: { vaga: VagaNaAgenda; aoFechar: () => vo
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="rapido-tipo">Tipo *</Label>
-          <select id="rapido-tipo" name="tipo" required defaultValue="" className={SELECT}>
+          <SelectNativo id="rapido-tipo" name="tipo" required defaultValue="" className="truncate">
             <option value="" disabled>
               Escolha o tipo
             </option>
@@ -858,7 +857,7 @@ function NovoRapido({ vaga, aoFechar }: { vaga: VagaNaAgenda; aoFechar: () => vo
                 {t}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <label className="flex items-center gap-2 self-end pb-2 text-sm">
           <input
@@ -874,22 +873,22 @@ function NovoRapido({ vaga, aoFechar }: { vaga: VagaNaAgenda; aoFechar: () => vo
           <>
             <div className="grid gap-1.5">
               <Label htmlFor="rapido-data-inicio">Data *</Label>
-              <input id="rapido-data-inicio" name="data_inicio" type="date" required defaultValue={campos.data} className={SELECT} />
+              <Input id="rapido-data-inicio" name="data_inicio" type="date" required defaultValue={campos.data} className="truncate" />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="rapido-data-termino">Até (opcional)</Label>
-              <input id="rapido-data-termino" name="data_termino" type="date" className={SELECT} />
+              <Input id="rapido-data-termino" name="data_termino" type="date" className="truncate" />
             </div>
           </>
         ) : (
           <>
             <div className="grid gap-1.5">
               <Label htmlFor="rapido-inicio">Início *</Label>
-              <input id="rapido-inicio" name="inicio" type="datetime-local" required defaultValue={campos.inicio} className={SELECT} />
+              <Input id="rapido-inicio" name="inicio" type="datetime-local" required defaultValue={campos.inicio} className="truncate" />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="rapido-termino">Término (opcional)</Label>
-              <input id="rapido-termino" name="termino" type="datetime-local" defaultValue={campos.termino} className={SELECT} />
+              <Input id="rapido-termino" name="termino" type="datetime-local" defaultValue={campos.termino} className="truncate" />
             </div>
           </>
         )}

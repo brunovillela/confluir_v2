@@ -17,9 +17,7 @@ import {
 } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function InformeForm({
   remessaId,
@@ -53,12 +51,12 @@ export function InformeForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="funcionario_id">Funcionário *</Label>
-              <select
+              <SelectNativo
                 id="funcionario_id"
                 name="funcionario_id"
                 required
                 defaultValue=""
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o funcionário
@@ -68,7 +66,7 @@ export function InformeForm({
                     {f.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="arquivo">Informe de rendimentos (PDF) *</Label>
@@ -128,7 +126,7 @@ export function AlternarLiberadoBotao({
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="h-7 px-2"
+        className="px-2"
       >
         {pendente ? (
           <Loader2 className="animate-spin" />
@@ -170,7 +168,7 @@ export function ExcluirInformeBotao({
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

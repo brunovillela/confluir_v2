@@ -59,12 +59,10 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario";
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Estado = { erro?: string; ok?: string }
 type ActionForm = (p: Estado, fd: FormData) => Promise<Estado>
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 function Recado({ estado }: { estado: Estado }) {
   if (!estado.erro && !estado.ok) return null
@@ -192,13 +190,13 @@ export function ConfigConjuntoForm({
 
       <div className="grid gap-1.5">
         <Label htmlFor="girar">Rotação na TV</Label>
-        <select id="girar" name="girar" defaultValue={conjunto.girar} className={SELECT}>
+        <SelectNativo id="girar" name="girar" defaultValue={conjunto.girar}>
           {GIROS.map((g) => (
             <option key={g.chave} value={g.chave}>
               {g.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <p className="text-muted-foreground text-xs">
           Use a rotação quando a TV está pendurada numa posição e o navegador
           dela continua na outra — comum em TV vertical.
@@ -394,13 +392,13 @@ export function DuplicarConjuntoForm({ id, orientacao }: { id: string; orientaca
     <form action={action} {...envio5} className="grid gap-2">
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-wrap items-center gap-2">
-        <select name="orientacao" defaultValue={outra} className={`${SELECT} w-auto`} aria-label="Orientação da cópia">
+        <SelectNativo name="orientacao" defaultValue={outra} className="w-auto" aria-label="Orientação da cópia">
           {ORIENTACOES.map((o) => (
             <option key={o.chave} value={o.chave}>
               Cópia {o.rotulo.toLowerCase()}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" size="sm" variant="outline" disabled={pend}>
           {pend ? <Loader2 className="animate-spin" /> : <Copy className="size-3.5" />}
           Duplicar

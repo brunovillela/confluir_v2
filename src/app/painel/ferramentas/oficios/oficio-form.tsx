@@ -29,9 +29,7 @@ import {
 
 import { melhorarOficio } from "./ia-actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type OficioFormDados = {
   id?: string
@@ -82,7 +80,7 @@ function CampoAssinantes({ opcoes, iniciais }: { opcoes: OpcaoAssinante[]; inici
       </Label>
       {linhas.map((l, i) => (
         <div key={l.chave} className="flex items-center gap-2">
-          <select
+          <SelectNativo
             id={i === 0 ? "assinante_integrante_id" : undefined}
             aria-label={i === 0 ? undefined : `Assinante ${i + 1}`}
             name={i === 0 ? "assinante_integrante_id" : "coassinante_integrante_id"}
@@ -90,7 +88,7 @@ function CampoAssinantes({ opcoes, iniciais }: { opcoes: OpcaoAssinante[]; inici
             onChange={(e) =>
               setLinhas((atual) => atual.map((x) => (x.chave === l.chave ? { ...x, id: e.target.value } : x)))
             }
-            className={SELECT}
+
           >
             <option value="">(selecione)</option>
             {opcoes
@@ -101,7 +99,7 @@ function CampoAssinantes({ opcoes, iniciais }: { opcoes: OpcaoAssinante[]; inici
                   {a.cargo ? ` — ${a.cargo}` : ""}
                 </option>
               ))}
-          </select>
+          </SelectNativo>
           {linhas.length > 1 && (
             <Button
               type="button"
@@ -133,7 +131,7 @@ function CampoAssinantes({ opcoes, iniciais }: { opcoes: OpcaoAssinante[]; inici
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-xs"
+            className="px-2 text-xs"
             onClick={() => setLinhas((atual) => [...atual, nova(atual)])}
           >
             <Plus />
@@ -354,26 +352,26 @@ export function OficioForm({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="data">Data do documento</Label>
-                <input
+                <Input
                   id="data"
                   name="data"
                   type="date"
                   defaultValue={dados?.data ?? ""}
-                  className={SELECT}
+
                 />
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="departamento_id">
                   Departamento{semDepartamentoPermitido ? "" : " *"}
                 </Label>
-                <select
+                <SelectNativo
                   id="departamento_id"
                   name="departamento_id"
                   required={!semDepartamentoPermitido}
                   defaultValue={
                     dados?.departamentoId ?? (departamentos.length === 1 ? departamentos[0].id : "")
                   }
-                  className={SELECT}
+
                 >
                   <option value="" disabled={!semDepartamentoPermitido}>
                     {semDepartamentoPermitido ? "(sem departamento)" : "(selecione)"}
@@ -383,7 +381,7 @@ export function OficioForm({
                       {d.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
                 <span className="text-muted-foreground text-xs">
                   Só quem é do departamento vê o ofício.
                 </span>
@@ -480,11 +478,11 @@ export function OficioForm({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="sede_id">Sede (cidade do cabeçalho)</Label>
-                <select
+                <SelectNativo
                   id="sede_id"
                   name="sede_id"
                   defaultValue={dados?.sedeId ?? ""}
-                  className={SELECT}
+
                 >
                   <option value="">(selecione)</option>
                   {sedes.map((s) => (
@@ -492,7 +490,7 @@ export function OficioForm({
                       {s.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             </div>
 
@@ -524,7 +522,7 @@ export function OficioForm({
                 size="sm"
                 onClick={melhorarRedacao}
                 disabled={iaPendente}
-                className="h-7 px-2 text-xs"
+                className="px-2 text-xs"
               >
                 {iaPendente ? <Loader2 className="animate-spin" /> : <Sparkles />}
                 {iaPendente ? "Gerando…" : "Melhorar com IA"}

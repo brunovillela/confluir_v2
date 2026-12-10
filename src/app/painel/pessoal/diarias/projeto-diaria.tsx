@@ -8,9 +8,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { type EstadoForm } from "@/lib/contas"
 
 import { definirProjetoDiariaAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background focus-visible:ring-ring/50 h-9 min-w-0 flex-1 rounded-md border px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Projeto da diária (Pessoal e Diretoria): pôr, trocar ou tirar. A diária
@@ -49,12 +47,12 @@ export function ProjetoDaDiaria({
             A diária (com as despesas) entra no gasto do projeto. Trocar aqui não mexe na ordem da remessa.
           </p>
           <div className="flex flex-wrap gap-2">
-            <select
+            <SelectNativo
               id="projeto-diaria"
               name="projeto_id"
               value={valor}
               onChange={(e) => setValor(e.target.value)}
-              className={SELECT}
+              className="min-w-0 flex-1"
             >
               <option value="">Nenhum projeto</option>
               {projetos.map((p) => (
@@ -62,7 +60,7 @@ export function ProjetoDaDiaria({
                   {p.titulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <Button type="submit" variant="outline" size="sm" disabled={pendente}>
               {pendente ? <Loader2 className="animate-spin" /> : <FolderKanban />}
               Salvar projeto

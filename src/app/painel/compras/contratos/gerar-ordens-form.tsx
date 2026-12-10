@@ -24,14 +24,10 @@ import { formatarData } from "@/lib/formato"
 
 import { DetalhePagamento, type CaixaOpcao } from "../nova/detalhe-pagamento"
 import { gerarOrdensContratoAction, meiosDoFornecedorContrato } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 // Ajudas devolve só erro/ok; Contratos também os apontamentos da auditoria.
 type AcaoForm = (prev: EstadoComApontamentos, formData: FormData) => Promise<EstadoComApontamentos>
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /** Valor NUMERIC → texto pt-BR editável (sem símbolo). */
 function valorParaTexto(valor: number | null): string {
@@ -171,10 +167,10 @@ export function GerarOrdensForm({
         {!avulso && (
         <div className="grid gap-1.5">
           <Label htmlFor="periodicidade">Periodicidade</Label>
-          <select
+          <SelectNativo
             id="periodicidade"
             name="periodicidade"
-            className={SELECT}
+            className="truncate"
             value={periodicidade}
             onChange={(e) =>
               trocarPeriodicidade(e.target.value as Periodicidade)
@@ -185,7 +181,7 @@ export function GerarOrdensForm({
                 {p.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         )}
 
@@ -203,11 +199,11 @@ export function GerarOrdensForm({
 
         <div className="grid gap-1.5">
           <Label htmlFor="primeiro_vencimento">{avulso ? "Vencimento *" : "Primeiro vencimento"}</Label>
-          <input
+          <Input
             id="primeiro_vencimento"
             name="primeiro_vencimento"
             type="date"
-            className={DATA}
+
             value={primeiro}
             onChange={(e) => trocarPrimeiro(e.target.value)}
             aria-describedby="primeiro_vencimento_dica"
@@ -272,13 +268,13 @@ export function GerarOrdensForm({
       <div className="grid gap-4 md:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor="forma_pagamento">Forma de pagamento *</Label>
-          <select
+          <SelectNativo
             id="forma_pagamento"
             name="forma_pagamento"
             required
             value={forma}
             onChange={(e) => setForma(e.target.value)}
-            className={SELECT}
+            className="truncate"
           >
             <option value="" disabled>
               Escolha a forma
@@ -288,7 +284,7 @@ export function GerarOrdensForm({
                 {ROTULO_FORMA_CONTRATO[f]}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         {forma && (
           <DetalhePagamento

@@ -24,7 +24,7 @@ export function CancelarDevolvida({ id, codigo }: { id: string; codigo: string |
   })
   if (!aberto) {
     return (
-      <Button type="button" size="sm" variant="ghost" className="text-destructive h-7 px-2 text-xs" onClick={() => setAberto(true)}>
+      <Button type="button" size="sm" variant="ghost" className="text-destructive px-2 text-xs" onClick={() => setAberto(true)}>
         <Ban />
         Cancelar
       </Button>

@@ -170,7 +170,7 @@ export default async function DevolvidasPage({
                         <TableCell className="text-sm">{l.lancadaPorNome ?? "—"}</TableCell>
                         <TableCell>
                           <div className="flex flex-wrap items-center justify-end gap-1">
-                            <Button size="sm" variant="outline" className="h-7 px-2 text-xs" asChild>
+                            <Button size="sm" variant="outline" className="px-2 text-xs" asChild>
                               <Link href={l.processoId ? `/painel/compras/${l.processoId}#ordem-devolvida` : `/painel/financeiro/ordens/${l.id}`}>
                                 Corrigir
                               </Link>

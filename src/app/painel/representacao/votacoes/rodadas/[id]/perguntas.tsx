@@ -26,9 +26,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { Textarea } from "@/components/ui/textarea"
 
 function pct(votos: number, total: number): string {
   if (total === 0) return "0%"
@@ -134,13 +132,13 @@ function PerguntaItem({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor={`pergunta-${pergunta.id}`}>Pergunta *</Label>
-              <textarea
+              <Textarea
                 id={`pergunta-${pergunta.id}`}
                 name="pergunta"
                 rows={2}
                 required
                 defaultValue={pergunta.pergunta ?? ""}
-                className={TEXTAREA}
+
               />
             </div>
           </div>
@@ -360,24 +358,24 @@ function NovaPerguntaForm({ rodadaId }: { rodadaId: string }) {
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="nova-pergunta">Pergunta *</Label>
-          <textarea
+          <Textarea
             id="nova-pergunta"
             name="pergunta"
             rows={2}
             required
             placeholder="Ex.: Você aprova a proposta de acordo apresentada?"
-            className={TEXTAREA}
+
           />
         </div>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="novas-opcoes">Opções de resposta (uma por linha)</Label>
-        <textarea
+        <Textarea
           id="novas-opcoes"
           name="opcoes"
           rows={4}
           placeholder={"APROVO\nREPROVO\nABSTENÇÃO"}
-          className={TEXTAREA}
+
         />
       </div>
       <div className="flex gap-2">

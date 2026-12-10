@@ -56,7 +56,7 @@ export function FiltrosFuncionarios({
         </SelectNativo>
       )}
       {extras}
-      <Button type="submit" variant="secondary" size="sm">
+      <Button type="submit" variant="secondary">
         Filtrar
       </Button>
     </form>

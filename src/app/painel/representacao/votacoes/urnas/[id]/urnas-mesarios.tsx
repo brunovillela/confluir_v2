@@ -54,6 +54,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** ISO (UTC) → "YYYY-MM-DDTHH:mm" na hora local, para <input datetime-local>. */
 function paraInputLocal(iso: string | null): string {
@@ -168,10 +169,10 @@ function AtribuirApurador({
       <input type="hidden" name="assembleia_id" value={assembleiaId} />
       <input type="hidden" name="urna_id" value={urna.id} />
       <span className="text-muted-foreground text-xs">Apurador:</span>
-      <select
+      <SelectNativo
         name="apurador_id"
         defaultValue={urna.apuradorId ?? ""}
-        className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+        className="w-auto"
       >
         <option value="">— ninguém —</option>
         {apuradores.map((ap) => (
@@ -179,7 +180,7 @@ function AtribuirApurador({
             {ap.nome ?? ap.email ?? ap.id.slice(0, 8)}
           </option>
         ))}
-      </select>
+      </SelectNativo>
       <Button type="submit" variant="secondary" size="sm" disabled={pendente}>
         {pendente && <Loader2 className="animate-spin" />}
         Atribuir
@@ -409,25 +410,25 @@ function LacresUrna({
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid gap-1.5">
                   <Label htmlFor={`lacre-tipo-${urna.id}`}>Lacre</Label>
-                  <select
+                  <SelectNativo
                     id={`lacre-tipo-${urna.id}`}
                     name="tipo"
-                    className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                    className="w-auto"
                   >
                     <option value="boca">Boca da urna</option>
                     <option value="principal">Principal</option>
-                  </select>
+                  </SelectNativo>
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor={`lacre-evento-${urna.id}`}>Evento</Label>
-                  <select
+                  <SelectNativo
                     id={`lacre-evento-${urna.id}`}
                     name="evento"
-                    className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                    className="w-auto"
                   >
                     <option value="instalado">Instalado</option>
                     <option value="rompido">Rompido</option>
-                  </select>
+                  </SelectNativo>
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor={`lacre-numero-${urna.id}`}>Número/série *</Label>

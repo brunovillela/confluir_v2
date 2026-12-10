@@ -30,9 +30,7 @@ import {
   type ResultadoOcupante,
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
-
-const SELECT =
-  "border-input bg-background h-9 rounded-md border px-3 text-sm [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Conta do posto (ex.: Recepção), com o e-mail coletivo como login. */
 export function NovaContaFuncao({ aoCancelar }: { aoCancelar: () => void }) {
@@ -146,19 +144,19 @@ export function RegistrarOcupacao({ acessoId, hoje }: { acessoId: string; hoje: 
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="oc-motivo">Motivo</Label>
-            <select
+            <SelectNativo
               id="oc-motivo"
               name="motivo"
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
-              className={SELECT}
+              className="w-auto"
             >
               {MOTIVOS_OCUPACAO.map((m) => (
                 <option key={m.valor} value={m.valor}>
                   {m.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -258,11 +256,11 @@ function CadastrarOcupante({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="ocup-vinculo">Vínculo</Label>
-          <select
+          <SelectNativo
             id="ocup-vinculo"
             name="vinculo_instituicao"
             defaultValue="Prestador(a) de serviço"
-            className={SELECT}
+            className="w-auto"
           >
             <option value="">Nenhum</option>
             {VINCULOS_INSTITUICAO.map((v) => (
@@ -270,7 +268,7 @@ function CadastrarOcupante({
                 {v}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
       <p className="text-muted-foreground text-xs">

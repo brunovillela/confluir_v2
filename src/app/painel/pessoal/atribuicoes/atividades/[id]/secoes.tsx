@@ -40,9 +40,7 @@ import {
   salvarExecutor,
 } from "../../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT_CLS =
-  "border-input bg-background h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Estado = { erro?: string; ok?: string }
 type ActionForm = (p: Estado, fd: FormData) => Promise<Estado>
@@ -65,7 +63,7 @@ function BotaoExcluir({
         variant="ghost"
         size="sm"
         disabled={pend}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pend ? (
           <Loader2 className="size-3.5 animate-spin" />
@@ -186,7 +184,7 @@ export function SecaoExecutores({
       <form action={action} {...envio} className="grid gap-2 rounded-lg border p-3">
         <input type="hidden" name="atividade_id" value={atividadeId} />
         <div className="flex flex-wrap items-end gap-2">
-          <select name="executor" required defaultValue="" className={`${SELECT_CLS} flex-1`}>
+          <SelectNativo name="executor" required defaultValue="" className="flex-1">
             <option value="" disabled>
               Funcionário ou prestador…
             </option>
@@ -206,7 +204,7 @@ export function SecaoExecutores({
                 ))}
               </optgroup>
             )}
-          </select>
+          </SelectNativo>
           <Input
             name="tempo_horas_mes"
             inputMode="decimal"
@@ -217,7 +215,7 @@ export function SecaoExecutores({
         <div className="flex flex-wrap items-end gap-2">
           <div className="grid flex-1 gap-1">
             <span className="text-muted-foreground text-xs">Frequência</span>
-            <select
+            <SelectNativo
               name="frequencia"
               value={frequencia}
               onChange={(ev) => {
@@ -227,7 +225,7 @@ export function SecaoExecutores({
                   setRecorrencia(sugerirRecorrencia(v || null, limiar) ?? "")
                 }
               }}
-              className={SELECT_CLS}
+              className="w-auto"
             >
               <option value="">— não definida —</option>
               {FREQUENCIAS.map((f) => (
@@ -235,18 +233,18 @@ export function SecaoExecutores({
                   {f.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid flex-1 gap-1">
             <span className="text-muted-foreground text-xs">Recorrência</span>
-            <select
+            <SelectNativo
               name="recorrencia"
               value={recorrencia}
               onChange={(ev) => {
                 setRecorrencia(ev.target.value)
                 setRecTocada(true)
               }}
-              className={SELECT_CLS}
+              className="w-auto"
             >
               <option value="">— não definida —</option>
               {RECORRENCIAS.map((r) => (
@@ -254,7 +252,7 @@ export function SecaoExecutores({
                   {r.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <Button type="submit" variant="secondary" disabled={pend}>
             {pend && <Loader2 className="animate-spin" />}
@@ -296,7 +294,7 @@ function BotaoRevalidar({
         variant="ghost"
         size="sm"
         disabled={pend}
-        className="h-7 px-2 text-xs"
+        className="px-2 text-xs"
         title={avaliadoEm ? `Última: ${avaliadoEm}` : "Nunca revalidada"}
       >
         {pend ? <Loader2 className="size-3.5 animate-spin" /> : "Revalidar"}
@@ -347,14 +345,14 @@ export function SecaoFerramentas({
       <form action={action} {...envio2} className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="atividade_id" value={atividadeId} />
         <Input name="nome" placeholder="Ferramenta/equipamento" required className="flex-1" />
-        <select name="tipo" defaultValue="" className={SELECT_CLS}>
+        <SelectNativo name="tipo" defaultValue="" className="w-auto">
           <option value="">Tipo…</option>
           {TIPOS_FERRAMENTA.map((t) => (
             <option key={t.valor} value={t.valor}>
               {t.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="secondary" disabled={pend}>
           {pend && <Loader2 className="animate-spin" />}
           Adicionar
@@ -416,14 +414,14 @@ export function SecaoPerigos({
         <div className="flex flex-wrap items-end gap-2">
           <Input name="fonte" placeholder="Fonte/agente" className="flex-1" />
           <Input name="norma" placeholder="NR (ex.: NR-12)" className="w-32" />
-          <select name="severidade" defaultValue="" className={SELECT_CLS}>
+          <SelectNativo name="severidade" defaultValue="" className="w-auto">
             <option value="">Severidade…</option>
             {SEVERIDADES.map((s) => (
               <option key={s.valor} value={s.valor}>
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <Button type="submit" variant="secondary" disabled={pend}>
             {pend && <Loader2 className="animate-spin" />}
             Adicionar
@@ -589,7 +587,7 @@ export function SecaoRiscos({
           <div className="flex flex-wrap items-end gap-2">
             <div className="grid flex-1 gap-1">
               <span className="text-muted-foreground text-xs">Executor *</span>
-              <select name="executor_id" required defaultValue="" className={SELECT_CLS}>
+              <SelectNativo name="executor_id" required defaultValue="" className="w-auto">
                 <option value="" disabled>
                   Executor…
                 </option>
@@ -599,11 +597,11 @@ export function SecaoRiscos({
                     {e.prestador ? " (prestador)" : ""}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1">
               <span className="text-muted-foreground text-xs">Categoria *</span>
-              <select name="categoria" required defaultValue="" className={SELECT_CLS}>
+              <SelectNativo name="categoria" required defaultValue="" className="w-auto">
                 <option value="" disabled>
                   Categoria…
                 </option>
@@ -612,19 +610,19 @@ export function SecaoRiscos({
                     {c.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             {perigos.length > 0 && (
               <div className="grid gap-1">
                 <span className="text-muted-foreground text-xs">Perigo</span>
-                <select name="perigo_id" defaultValue="" className={SELECT_CLS}>
+                <SelectNativo name="perigo_id" defaultValue="" className="w-auto">
                   <option value="">— nenhum —</option>
                   {perigos.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.descricao.slice(0, 40)}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             )}
           </div>
@@ -634,22 +632,22 @@ export function SecaoRiscos({
                 Risco bruto
               </legend>
               <div className="flex gap-2">
-                <select name="probabilidade" defaultValue="" className={`${SELECT_CLS} flex-1`}>
+                <SelectNativo name="probabilidade" defaultValue="" className="flex-1">
                   <option value="">Probabilidade…</option>
                   {PROBABILIDADES.map((p) => (
                     <option key={p.valor} value={p.valor}>
                       {p.rotulo}
                     </option>
                   ))}
-                </select>
-                <select name="severidade" defaultValue="" className={`${SELECT_CLS} flex-1`}>
+                </SelectNativo>
+                <SelectNativo name="severidade" defaultValue="" className="flex-1">
                   <option value="">Severidade…</option>
                   {SEVERIDADES.map((s) => (
                     <option key={s.valor} value={s.valor}>
                       {s.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             </fieldset>
             <fieldset className="rounded-md border p-2">
@@ -657,22 +655,22 @@ export function SecaoRiscos({
                 Risco residual (após treinamento + EPI)
               </legend>
               <div className="flex gap-2">
-                <select name="probabilidade_residual" defaultValue="" className={`${SELECT_CLS} flex-1`}>
+                <SelectNativo name="probabilidade_residual" defaultValue="" className="flex-1">
                   <option value="">Probabilidade…</option>
                   {PROBABILIDADES.map((p) => (
                     <option key={p.valor} value={p.valor}>
                       {p.rotulo}
                     </option>
                   ))}
-                </select>
-                <select name="severidade_residual" defaultValue="" className={`${SELECT_CLS} flex-1`}>
+                </SelectNativo>
+                <SelectNativo name="severidade_residual" defaultValue="" className="flex-1">
                   <option value="">Severidade…</option>
                   {SEVERIDADES.map((s) => (
                     <option key={s.valor} value={s.valor}>
                       {s.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             </fieldset>
           </div>
@@ -791,22 +789,22 @@ export function SecaoMedidas({
         <input type="hidden" name="atividade_id" value={atividadeId} />
         <div className="grid gap-1 sm:col-span-2">
           <div className="flex flex-wrap items-end gap-2">
-            <select name="tipo" required defaultValue="treinamento" className={SELECT_CLS}>
+            <SelectNativo name="tipo" required defaultValue="treinamento" className="w-auto">
               <option value="treinamento">Treinamento</option>
               <option value="epi">EPI</option>
-            </select>
+            </SelectNativo>
             <Input name="descricao" placeholder="Descrição da medida" required className="flex-1" />
           </div>
         </div>
         <div className="flex items-end gap-2">
-          <select name="treinamento_id" defaultValue="" className={`${SELECT_CLS} flex-1`}>
+          <SelectNativo name="treinamento_id" defaultValue="" className="flex-1">
             <option value="">Vincular ao catálogo (treinamento)…</option>
             {treinamentos.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.nome ?? "(sem nome)"}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <Input
             name="recorrencia_meses"
             inputMode="numeric"

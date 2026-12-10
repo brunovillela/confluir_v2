@@ -15,9 +15,7 @@ import { formatarMoeda } from "@/lib/formato"
 
 import { lancarDiariaDiretor } from "./actions"
 import { CampoProjeto } from "@/components/campo-projeto"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Lançar diária em nome de um diretor. Fica FECHADO: o formulário só aparece
@@ -62,11 +60,11 @@ export function LancarDiariaDiretor({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="diretor_id">Diretor(a)</Label>
-              <select
+              <SelectNativo
                 id="diretor_id"
                 name="diretor_id"
                 required
-                className={SELECT}
+
                 value={diretorId}
                 onChange={(e) => setDiretorId(e.target.value)}
               >
@@ -77,14 +75,14 @@ export function LancarDiariaDiretor({
                     {d.cargo ? ` — ${d.cargo}` : ""}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="departamento_id">Departamento que banca</Label>
-              <select
+              <SelectNativo
                 id="departamento_id"
                 name="departamento_id"
-                className={SELECT}
+
                 defaultValue=""
                 key={diretor?.departamentoId ?? "sem"}
               >
@@ -106,14 +104,14 @@ export function LancarDiariaDiretor({
                       {nome}
                     </option>
                   ))}
-              </select>
+              </SelectNativo>
               <p className="text-muted-foreground text-xs">
                 É o departamento que dá a conta contábil da diária.
               </p>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="diaria_id">Tipo de diária</Label>
-              <select id="diaria_id" name="diaria_id" required className={SELECT} defaultValue="">
+              <SelectNativo id="diaria_id" name="diaria_id" required defaultValue="">
                 <option value="">Escolha…</option>
                 {tipos.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -121,7 +119,7 @@ export function LancarDiariaDiretor({
                     {t.valor !== null ? ` — ${formatarMoeda(t.valor)}` : ""}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               {tipos.length === 0 && (
                 <p className="text-muted-foreground text-xs">
                   Nenhum tipo liberado para a diretoria — marque o quadro em Pessoal → Diárias →

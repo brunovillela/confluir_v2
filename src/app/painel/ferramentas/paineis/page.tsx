@@ -15,11 +15,9 @@ import { podeAcessar } from "@/lib/permissoes"
 import { ORDEM_NIVEL_PROJETO, ROTULOS_NIVEL_PROJETO, type NivelProjeto } from "@/lib/projetos-constantes"
 
 import { SeloSituacaoProjeto } from "../projetos/selo-situacao"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Painéis — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-64 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /** Delta assinado entre duas contagens ("+3", "−2", "0"). */
 function delta(atual: number, anterior: number) {
@@ -71,14 +69,14 @@ export default async function PaineisPage({ searchParams }: { searchParams: Prom
           </p>
         </div>
         <form action="/painel/ferramentas/paineis" className="flex flex-wrap items-center gap-2">
-          <select name="departamento" defaultValue={p.atual?.id ?? "todos"} className={SELECT_FILTRO} aria-label="Departamento">
+          <SelectNativo name="departamento" defaultValue={p.atual?.id ?? "todos"} className="w-auto max-w-64 truncate" aria-label="Departamento">
             <option value="todos">Toda a entidade</option>
             {p.departamentos.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <Button type="submit" variant="outline" size="sm">
             Ver
           </Button>

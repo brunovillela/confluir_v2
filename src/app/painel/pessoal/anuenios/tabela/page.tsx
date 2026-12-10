@@ -140,7 +140,7 @@ export default async function TabelaAnuenioPage({
                             variant="ghost"
                             size="sm"
                             asChild
-                            className="h-7 px-2"
+                            className="px-2"
                           >
                             <Link
                               href={`/painel/pessoal/anuenios/tabela?editar=${b.id}#formulario-degrau`}

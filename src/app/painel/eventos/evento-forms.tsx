@@ -27,9 +27,7 @@ import {
   salvarEvento,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type EventoInicial = {
   id: string
@@ -182,14 +180,14 @@ export function EventoForm({
       {projetos.length > 0 && (
         <div className="grid gap-2">
           <Label htmlFor="projeto_id">Projeto (se houver)</Label>
-          <select id="projeto_id" name="projeto_id" defaultValue={inicial?.projeto_id ?? ""} className={SELECT}>
+          <SelectNativo id="projeto_id" name="projeto_id" defaultValue={inicial?.projeto_id ?? ""}>
             <option value="">Nenhum</option>
             {projetos.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.titulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             As viagens pedidas para o evento entram no projeto (e no gasto dele).
           </p>
@@ -511,10 +509,10 @@ export function SituacaoEventoForm({
 
       <div className="grid gap-2 sm:max-w-60">
         <Label htmlFor="situacao">Situação</Label>
-        <select
+        <SelectNativo
           id="situacao"
           name="situacao"
-          className={SELECT}
+
           value={nova}
           onChange={(e) => setNova(e.target.value)}
         >
@@ -523,7 +521,7 @@ export function SituacaoEventoForm({
           <option value="encerrado">Encerrado</option>
           <option value="adiado">Adiado</option>
           <option value="cancelado">Cancelado</option>
-        </select>
+        </SelectNativo>
       </div>
 
       {nova === "adiado" && (
@@ -593,9 +591,9 @@ export function AvaliarInscricao({
         <p className="text-destructive text-xs">{estado.erro}</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <SelectNativo
           name="decisao"
-          className={`${SELECT} max-w-44`}
+          className="max-w-44"
           value={decisao}
           onChange={(e) => setDecisao(e.target.value)}
         >
@@ -604,7 +602,7 @@ export function AvaliarInscricao({
           <option value="lista_espera">Lista de espera</option>
           <option value="recusada">Recusar</option>
           {podeCancelar && <option value="cancelada">Cancelar (a pedido)</option>}
-        </select>
+        </SelectNativo>
         <Button type="submit" size="sm" variant="outline" disabled={pendente || !decisao}>
           {pendente ? <Loader2 className="animate-spin" /> : null}
           Aplicar

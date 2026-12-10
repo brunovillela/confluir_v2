@@ -20,9 +20,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { removerPlano, salvarManutencao, salvarPlano } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type VeiculoOpcao = { id: string; rotulo: string }
 export type PlanoOpcao = { id: string; descricao: string; veiculo_id: string }
@@ -134,10 +132,10 @@ export function ManutencaoForm({
               </p>
             </>
           ) : (
-            <select
+            <SelectNativo
               id="veiculo_id"
               name="veiculo_id"
-              className={SELECT}
+
               value={veiculoId}
               onChange={(e) => setVeiculoId(e.target.value)}
               required
@@ -148,23 +146,23 @@ export function ManutencaoForm({
                   {v.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           )}
         </div>
 
         <div className="grid gap-2">
           <Label htmlFor="tipo">Tipo</Label>
-          <select
+          <SelectNativo
             id="tipo"
             name="tipo"
-            className={SELECT}
+
             value={tipo}
             onChange={(e) => setTipo(e.target.value)}
             required
           >
             <option value="preventiva">Preventiva</option>
             <option value="corretiva">Corretiva</option>
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             {tipo === "preventiva"
               ? "Programada — evita a quebra."
@@ -175,10 +173,10 @@ export function ManutencaoForm({
 
       <div className="grid gap-2">
         <Label htmlFor="compra_id">Compra do serviço</Label>
-        <select
+        <SelectNativo
           id="compra_id"
           name="compra_id"
-          className={SELECT}
+
           value={compraId}
           onChange={(e) => escolherCompra(e.target.value)}
         >
@@ -190,7 +188,7 @@ export function ManutencaoForm({
               {c.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <p className="text-muted-foreground text-xs">
           Se o serviço foi pago por uma compra em Aquisição, escolha-a: a
           oficina, o valor e a nota fiscal vêm de lá.
@@ -229,10 +227,10 @@ export function ManutencaoForm({
       {tipo === "preventiva" && planosDoVeiculo.length > 0 && (
         <div className="grid gap-2">
           <Label htmlFor="plano_id">Cumpre qual programação?</Label>
-          <select
+          <SelectNativo
             id="plano_id"
             name="plano_id"
-            className={SELECT}
+
             defaultValue={inicial?.plano_id ?? planoInicial ?? ""}
           >
             <option value="">Nenhuma / avulsa</option>
@@ -241,7 +239,7 @@ export function ManutencaoForm({
                 {p.descricao}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             Apontar a programação zera o contador dela — é assim que o próximo
             vencimento é calculado.
@@ -427,10 +425,10 @@ function CamposPlano({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label htmlFor={`veic-${k}`}>Veículo</Label>
-          <select
+          <SelectNativo
             id={`veic-${k}`}
             name="veiculo_id"
-            className={SELECT}
+
             defaultValue={plano?.veiculo_id ?? ""}
             required
           >
@@ -440,7 +438,7 @@ function CamposPlano({
                 {v.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-2">
           <Label htmlFor={`desc-${k}`}>Manutenção</Label>

@@ -19,6 +19,7 @@ import { semAcento } from "@/lib/texto"
 
 import { digitos, gruposPorNome, paraFormDe, sugerir } from "./grupos"
 import { MesclaGrupoForm } from "./mescla-form"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Fornecedores duplicados — Confluir" }
 
@@ -110,13 +111,13 @@ export default async function FornecedoresDuplicadosPage({
       {!filtroDoc && (
         <form action="/painel/compras/fornecedores/duplicados" className="flex flex-wrap items-center gap-2">
           {aba === "nome" && <input type="hidden" name="ver" value="nome" />}
-          <input
+          <Input
             type="search"
             name="busca"
             defaultValue={busca}
             placeholder="Nome, razão social ou CPF/CNPJ"
             aria-label="Buscar fornecedor duplicado"
-            className="border-input bg-background text-foreground h-9 w-72 max-w-full rounded-md border px-3 text-sm shadow-xs outline-none"
+            className="w-72 max-w-full"
           />
           <Button type="submit" variant="outline" size="sm" className="h-9">
             Buscar

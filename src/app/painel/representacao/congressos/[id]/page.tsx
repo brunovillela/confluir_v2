@@ -78,6 +78,8 @@ import {
   SituacaoForm,
   UnidadeForm,
 } from "../formularios"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Congresso — Confluir" }
 
@@ -1291,12 +1293,12 @@ async function AbaParticipantes({
           <label className="text-muted-foreground text-xs" htmlFor="f-busca">
             Buscar
           </label>
-          <input
+          <Input
             id="f-busca"
             name="busca"
             defaultValue={sp.busca ?? ""}
             placeholder="Nome ou CPF"
-            className="border-input h-8 w-56 rounded-lg border bg-transparent px-2.5 text-sm"
+            className="w-56"
           />
         </div>
         {[
@@ -1308,11 +1310,11 @@ async function AbaParticipantes({
             <label className="text-muted-foreground text-xs" htmlFor={`f-${f.nome}`}>
               {f.rotulo}
             </label>
-            <select
+            <SelectNativo
               id={`f-${f.nome}`}
               name={f.nome}
               defaultValue={f.atual ?? ""}
-              className="border-input bg-background h-8 rounded-lg border px-2 text-sm [color-scheme:light] dark:[color-scheme:dark]"
+              className="w-auto"
             >
               <option value="">Todos</option>
               {f.itens.map((i) => (
@@ -1320,7 +1322,7 @@ async function AbaParticipantes({
                   {i.r}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         ))}
         <Button type="submit" variant="outline" size="sm">

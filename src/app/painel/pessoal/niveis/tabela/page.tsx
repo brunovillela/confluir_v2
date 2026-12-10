@@ -30,11 +30,9 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { rotuloTabelaSalarial } from "@/lib/tabela-salarial"
 
 import { ExcluirNivelBaseBotao, NivelBaseForm } from "./tabela-form"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Tabela salarial — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-64 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /** NUMERIC → texto editável em pt-BR: 3000.12 → '3.000,12'. */
 function salarioTexto(v: number | null): string {
@@ -211,11 +209,11 @@ export default async function TabelaSalarialPage({
 
       <div className="grid gap-4">
           <form method="GET" className="flex flex-wrap items-center gap-2">
-            <select
+            <SelectNativo
               name="tabela"
               defaultValue={tabela?.id}
               aria-label="Tabela salarial"
-              className={SELECT_FILTRO}
+              className="w-auto max-w-64 truncate"
             >
               {tabelas.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -223,12 +221,12 @@ export default async function TabelaSalarialPage({
                   {t.vigente ? " (vigente)" : ""}
                 </option>
               ))}
-            </select>
-            <select
+            </SelectNativo>
+            <SelectNativo
               name="cargo"
               defaultValue={cargoFiltro}
               aria-label="Filtrar por cargo"
-              className={SELECT_FILTRO}
+              className="w-auto max-w-64 truncate"
             >
               <option value="todos">Todos os cargos</option>
               {cargos.map((c) => (
@@ -236,8 +234,8 @@ export default async function TabelaSalarialPage({
                   {c.nome ?? "(sem nome)"}
                 </option>
               ))}
-            </select>
-            <Button type="submit" variant="secondary" size="sm">
+            </SelectNativo>
+            <Button type="submit" variant="secondary">
               Filtrar
             </Button>
           </form>
@@ -304,7 +302,7 @@ export default async function TabelaSalarialPage({
                               variant="ghost"
                               size="sm"
                               asChild
-                              className="h-7 px-2"
+                              className="px-2"
                             >
                               <Link href={lista(`editar=${b.id}`, "formulario-degrau")}>Editar</Link>
                             </Button>

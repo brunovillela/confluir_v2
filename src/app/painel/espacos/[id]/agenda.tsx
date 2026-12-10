@@ -31,9 +31,7 @@ import {
   excluirJanelaAction,
 } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type JanelaLinha = {
   id: string
@@ -213,10 +211,10 @@ export function Janelas({
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="modo">Forma de cessão *</Label>
-                <select
+                <SelectNativo
                   id="modo"
                   name="modo"
-                  className={SELECT}
+
                   value={modo}
                   onChange={(e) => setModo(e.target.value as ModoJanela)}
                 >
@@ -225,7 +223,7 @@ export function Janelas({
                       {m.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="slot_minutos">Bloco (min)</Label>
@@ -396,13 +394,13 @@ export function Bloqueios({
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="motivo">Motivo *</Label>
-                <select id="motivo" name="motivo" className={SELECT} required>
+                <SelectNativo id="motivo" name="motivo" required>
                   {MOTIVOS_BLOQUEIO.map((m) => (
                     <option key={m.chave} value={m.chave}>
                       {m.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             </div>
             <div className="grid gap-1.5">

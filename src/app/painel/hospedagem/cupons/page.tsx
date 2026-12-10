@@ -30,11 +30,9 @@ import {
   CHAVES_VER_CUPONS_ALT,
 } from "./chaves"
 import { AcoesReservaGarantida, CancelarCupomBotao } from "./cupom-acoes"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Cupons de hospedagem — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function CuponsPage({
   searchParams,
@@ -131,11 +129,11 @@ export default async function CuponsPage({
           className="h-9 w-full sm:max-w-64"
           aria-label="Buscar por filiado"
         />
-        <select
+        <SelectNativo
           name="hotel"
           defaultValue={hotel}
           aria-label="Filtrar por hotel"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todos">Todos os hotéis</option>
           {hoteis.map((h) => (
@@ -143,19 +141,19 @@ export default async function CuponsPage({
               {h.nome ?? "(sem nome)"}
             </option>
           ))}
-        </select>
-        <select
+        </SelectNativo>
+        <SelectNativo
           name="situacao"
           defaultValue={situacao}
           aria-label="Filtrar por situação"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todas">Todas as situações</option>
           <option value="aguardando">Aguardando reserva</option>
           <option value="reservado">Reservados</option>
           <option value="cancelado">Cancelados</option>
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
       </form>

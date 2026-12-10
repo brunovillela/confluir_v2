@@ -41,11 +41,9 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { tenantAtual } from "@/lib/tenant"
 
 import { OcultarBotao, ProvidenciaForm } from "./formularios"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Avaliações da hospedagem — Confluir" }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 max-w-56 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const POR_PAGINA = 30
 
@@ -145,29 +143,29 @@ export default async function AvaliacoesHospedagemPage({
           </Label>
           <Input id="ate" type="date" name="ate" defaultValue={periodo.ate} className="h-9 w-40" />
         </div>
-        <select name="hotel" defaultValue={hotelId} className={SELECT} aria-label="Hotel">
+        <SelectNativo name="hotel" defaultValue={hotelId} className="w-auto max-w-56 truncate" aria-label="Hotel">
           <option value="">Todos os hotéis</option>
           {hoteis.map(([id, nome]) => (
             <option key={id} value={id}>
               {nome}
             </option>
           ))}
-        </select>
-        <select name="nota" defaultValue={nota ? String(nota) : ""} className={SELECT} aria-label="Nota">
+        </SelectNativo>
+        <SelectNativo name="nota" defaultValue={nota ? String(nota) : ""} className="w-auto max-w-56 truncate" aria-label="Nota">
           <option value="">Todas as notas</option>
           {[5, 4, 3, 2, 1].map((n) => (
             <option key={n} value={n}>
               {n} estrela{n === 1 ? "" : "s"} — {ROTULO_NOTA[n]}
             </option>
           ))}
-        </select>
-        <select name="situacao" defaultValue={situacao} className={SELECT} aria-label="Situação">
+        </SelectNativo>
+        <SelectNativo name="situacao" defaultValue={situacao} className="w-auto max-w-56 truncate" aria-label="Situação">
           {SITUACOES.map((s) => (
             <option key={s.valor} value={s.valor}>
               {s.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <label className="flex h-9 items-center gap-2 text-sm">
           <input type="checkbox" name="comentario" value="1" defaultChecked={soComentario} className="accent-primary size-4" />
           Só com comentário

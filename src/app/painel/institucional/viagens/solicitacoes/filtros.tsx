@@ -10,15 +10,13 @@ import {
   ROTULO_SITUACAO_VIAGEM,
   SITUACOES_VIAGEM,
   type FiltroViagens,
-} from "@/lib/viagens-constantes"
+} from "@/lib/viagens-constantes"import { SelectNativo } from "@/components/ui/select-nativo"
+
 
 function consultaDoFiltro(f: FiltroViagens): string {
   const s = consultaDoFiltroViagens(f).toString()
   return s ? `?${s}` : ""
 }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /**
  * Filtros da lista (GET, sem JavaScript): pessoa, tipo de serviço, situação,
@@ -50,20 +48,19 @@ export function FiltrosViagens({ filtro, viagens }: { filtro: FiltroViagens; via
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="f-tipo">Serviço</Label>
-        <select id="f-tipo" name="tipo" defaultValue={filtro.tipo ?? ""} className={SELECT}>
+        <SelectNativo id="f-tipo" name="tipo" defaultValue={filtro.tipo ?? ""}>
           <option value="">Todos</option>
           <option value="passagem">Passagens</option>
           <option value="hospedagem">Hospedagens</option>
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="f-situacao">Situação</Label>
-        <select
+        <SelectNativo
           id="f-situacao"
           name="situacao"
           defaultValue={filtro.situacao ?? ""}
-          className={SELECT}
-        >
+        >
           <option value="">Todas</option>
           <option value="abertas">Aguardando atendimento</option>
           {SITUACOES_VIAGEM.map((s) => (
@@ -71,43 +68,42 @@ export function FiltrosViagens({ filtro, viagens }: { filtro: FiltroViagens; via
               {ROTULO_SITUACAO_VIAGEM[s]}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="f-quadro">Quem viaja</Label>
-        <select id="f-quadro" name="quadro" defaultValue={filtro.quadro ?? ""} className={SELECT}>
+        <SelectNativo id="f-quadro" name="quadro" defaultValue={filtro.quadro ?? ""}>
           <option value="">Todos</option>
           <option value="diretor">Diretores</option>
           <option value="funcionario">Funcionários</option>
           <option value="convidado">Convidados</option>
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="f-evento">Evento</Label>
-        <select id="f-evento" name="evento" defaultValue={filtro.eventoId ?? ""} className={SELECT}>
+        <SelectNativo id="f-evento" name="evento" defaultValue={filtro.eventoId ?? ""}>
           <option value="">Todos</option>
           {ordenar(eventos).map(([id, nome]) => (
             <option key={id} value={id}>
               {nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="f-agencia">Agência</Label>
-        <select
+        <SelectNativo
           id="f-agencia"
           name="agencia"
           defaultValue={filtro.fornecedorId ?? ""}
-          className={SELECT}
-        >
+        >
           <option value="">Todas</option>
           {ordenar(agencias).map(([id, nome]) => (
             <option key={id} value={id}>
               {nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="grid gap-1.5">
@@ -121,10 +117,10 @@ export function FiltrosViagens({ filtro, viagens }: { filtro: FiltroViagens; via
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="f-ordem">Ordem</Label>
-        <select id="f-ordem" name="ordem" defaultValue={filtro.ordem ?? ""} className={SELECT}>
+        <SelectNativo id="f-ordem" name="ordem" defaultValue={filtro.ordem ?? ""}>
           <option value="">Pedido mais recente</option>
           <option value="viagem">Viagem mais próxima</option>
-        </select>
+        </SelectNativo>
       </div>
       <label className="flex items-center gap-2 self-end pb-2 text-sm">
         <input type="checkbox" name="alteracao" value="1" defaultChecked={!!filtro.alteracao} className="size-4" />

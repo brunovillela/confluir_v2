@@ -13,9 +13,7 @@ import { formatarTelefone } from "@/lib/formato"
 import { atualizarLinhaAction, criarLinhaAction, excluirLinhaAction } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const OPERADORAS = ["Vivo", "Claro", "TIM", "Oi", "Algar"]
 
@@ -30,7 +28,7 @@ function SeletorResponsavel({
 }) {
   const grupos = [...new Set(responsaveis.map((r) => r.origem))]
   return (
-    <select id={id} name="usuario_id" className={SELECT} defaultValue={padrao ?? ""}>
+    <SelectNativo id={id} name="usuario_id" className="truncate" defaultValue={padrao ?? ""}>
       <option value="">Sem responsável (na entidade)</option>
       {grupos.map((g) => (
         <optgroup key={g} label={g}>
@@ -43,7 +41,7 @@ function SeletorResponsavel({
             ))}
         </optgroup>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 

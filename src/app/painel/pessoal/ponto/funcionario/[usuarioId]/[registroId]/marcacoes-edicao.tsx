@@ -400,7 +400,7 @@ export function ConferirDiaBotao({ registroId, data }: { registroId: string; dat
       <input type="hidden" name="registro_id" value={registroId} />
       <input type="hidden" name="data" value={data} />
       <input type="hidden" name="conferir" value="1" />
-      <Button type="submit" variant="ghost" size="sm" className="h-7" disabled={pendente} title="O alerta é real: sai da fila">
+      <Button type="submit" variant="ghost" size="sm" disabled={pendente} title="O alerta é real: sai da fila">
         {pendente ? <Loader2 className="animate-spin" /> : <CheckCheck />}
         Está certo
       </Button>

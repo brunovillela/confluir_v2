@@ -11,10 +11,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
 import { importarFiliadosCsv } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario";
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full max-w-md truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export type OpcaoFonte = { id: string; nome: string }
 
@@ -29,7 +27,7 @@ export function ImportarFiliados({ fontes }: { fontes: OpcaoFonte[] }) {
       <form action={formAction} {...envio} className="grid gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="fonte_id">Fonte pagadora</Label>
-          <select id="fonte_id" name="fonte_id" required className={SELECT} defaultValue="">
+          <SelectNativo id="fonte_id" name="fonte_id" required className="max-w-md truncate" defaultValue="">
             <option value="" disabled>
               Selecione a fonte…
             </option>
@@ -38,7 +36,7 @@ export function ImportarFiliados({ fontes }: { fontes: OpcaoFonte[] }) {
                 {f.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="arquivo">Planilha CSV</Label>

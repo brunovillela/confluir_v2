@@ -14,9 +14,7 @@ import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { nomeTabelaSalarial } from "@/lib/tabela-salarial"
 
 import { excluirTabela, salvarTabelaSalarial, tornarVigente } from "../actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Registro da tabela: início, término e o nome que sai deles. */
 export function TabelaVigenciaForm({
@@ -80,14 +78,14 @@ export function TabelaVigenciaForm({
           {!tabela && (
             <div className="grid gap-1.5">
               <Label htmlFor="copiar_de">Degraus</Label>
-              <select id="copiar_de" name="copiar_de" defaultValue={origens[0]?.id ?? ""} className={SELECT}>
+              <SelectNativo id="copiar_de" name="copiar_de" defaultValue={origens[0]?.id ?? ""}>
                 {origens.map((o) => (
                   <option key={o.id} value={o.id}>
                     Copiar de {o.rotulo}
                   </option>
                 ))}
                 <option value="">Começar em branco</option>
-              </select>
+              </SelectNativo>
             </div>
           )}
         </CardContent>

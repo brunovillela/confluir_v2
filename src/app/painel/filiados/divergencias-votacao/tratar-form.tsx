@@ -11,6 +11,7 @@ import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { FONTES_DIVERGENCIA, type FonteDivergencia } from "@/lib/votacao-divergencias-fontes"
 
 import { tratarDivergenciaAction } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type FichaOpcao = { id: string; rotulo: string; nomeDifere: boolean; nascimentoDifere: boolean }
 
@@ -51,18 +52,18 @@ export function TratarDivergencia({
       {fichas.length > 1 && (
         <div className="grid gap-1.5">
           <Label htmlFor={id("ficha")}>Ficha a atualizar</Label>
-          <select
+          <SelectNativo
             id={id("ficha")}
             name="ficha_id"
             defaultValue={primeira?.id}
-            className="border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+
           >
             {fichas.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       )}
       {fichas.length === 1 && <input type="hidden" name="ficha_id" value={primeira.id} />}
@@ -90,11 +91,11 @@ export function TratarDivergencia({
       {(podeNome || podeNascimento) && (
         <div className="grid gap-1.5">
           <Label htmlFor={id("fonte")}>Fonte (obrigatória para mudar a ficha)</Label>
-          <select
+          <SelectNativo
             id={id("fonte")}
             name="fonte"
             defaultValue={sugestao.fonte ?? ""}
-            className="border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+
           >
             <option value="">Escolha de onde veio o dado…</option>
             {FONTES_DIVERGENCIA.map((f) => (
@@ -102,7 +103,7 @@ export function TratarDivergencia({
                 {f.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             Sem documento: vale a fonte mais forte que houver. O prontuário guarda o valor anterior, o novo, a
             fonte e quem mudou.

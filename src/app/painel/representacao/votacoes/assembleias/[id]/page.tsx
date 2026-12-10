@@ -37,6 +37,7 @@ import { AtaBotao, ProrrogarBotao, SituacaoBadge } from "../../rodadas/[id]/asse
 import { LinkDeVotoBotao } from "../../rodadas/[id]/link-voto"
 import { TrilhaVotacoes } from "../../trilha"
 import { ConteudoUrnas } from "../../urnas/[id]/conteudo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Assembleia — Confluir" }
 
@@ -344,12 +345,12 @@ async function AbaVotantes({
             <input type="hidden" name="aba" value="votantes" />
             {fonte && <input type="hidden" name="fonte" value={fonte} />}
             <input type="hidden" name="situacao" value={situacao} />
-            <input
+            <Input
               type="search"
               name="busca"
               defaultValue={busca}
               placeholder="Nome, CPF ou matrícula"
-              className="border-input bg-background h-9 w-64 max-w-full rounded-md border px-3 text-sm shadow-xs outline-none"
+              className="w-64 max-w-full"
             />
             <Button type="submit" variant="outline" size="sm">
               Buscar

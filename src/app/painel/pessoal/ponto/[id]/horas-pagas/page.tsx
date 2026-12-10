@@ -15,6 +15,7 @@ import { formatarMoeda } from "@/lib/formato"
 import { hhmm } from "@/lib/horas"
 
 import { AplicarHorasPagasForm, InterpretarAmbiguasBotao, LerDeNovoBotao, LerEscaneadosBotao, type LinhaTela } from "./forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Horas pagas pelo contracheque — Confluir" }
 // Abre um PDF por pessoa; a IA (quando pedida) leva mais.
@@ -114,10 +115,10 @@ export default async function HorasPagasPage({
       <form className="flex flex-wrap items-end gap-2 text-sm">
         <label className="grid gap-1">
           <span className="text-muted-foreground text-xs">Remessa de contracheques</span>
-          <select
+          <SelectNativo
             name="cc"
             defaultValue={ccId ?? ""}
-            className="border-input bg-background h-9 rounded-md border px-2 text-sm [color-scheme:light] dark:[color-scheme:dark]"
+            className="w-auto"
           >
             <option value="">Escolha</option>
             {remessas.map((r) => (
@@ -125,7 +126,7 @@ export default async function HorasPagasPage({
                 {r.nome} · {r.itens} contracheque(s){r.sugerida ? " · sugerida" : ""}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </label>
         <Button type="submit" variant="outline">
           Ler

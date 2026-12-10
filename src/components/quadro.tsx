@@ -4,6 +4,7 @@ import { startTransition, useOptimistic, useState, type DragEvent, type ReactNod
 import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ColunaQuadro = { id: string; titulo: string; rodape?: ReactNode }
 
@@ -108,7 +109,7 @@ export function Quadro<T extends { id: string }>({
                     >
                       {cartao(item)}
                       {movivel && (
-                        <select
+                        <SelectNativo
                           aria-label={`Mover ${rotulo} para`}
                           value=""
                           onChange={(e) => {
@@ -116,7 +117,7 @@ export function Quadro<T extends { id: string }>({
                             e.currentTarget.value = ""
                             if (destino) void moverPara(item, destino)
                           }}
-                          className="text-muted-foreground border-input bg-background h-7 w-full rounded border px-1.5 text-xs [color-scheme:light] dark:[color-scheme:dark]"
+                          className="text-muted-foreground h-7 px-1.5 text-xs md:text-xs"
                         >
                           <option value="">Mover para…</option>
                           {colunas
@@ -126,7 +127,7 @@ export function Quadro<T extends { id: string }>({
                                 {o.titulo}
                               </option>
                             ))}
-                        </select>
+                        </SelectNativo>
                       )}
                     </li>
                   )

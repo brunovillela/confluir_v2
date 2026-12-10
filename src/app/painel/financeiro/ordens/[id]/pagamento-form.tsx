@@ -12,9 +12,7 @@ import { Label } from "@/components/ui/label"
 import { removerPagamento, salvarPagamento } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type CentroOpcao = {
   id: string
@@ -124,12 +122,12 @@ export function PagamentoForm({
           <Label htmlFor="centro_custo_receita_id">
             Centro de custo do débito (de onde saiu) *
           </Label>
-          <select
+          <SelectNativo
             id="centro_custo_receita_id"
             name="centro_custo_receita_id"
             defaultValue={centroReceitaId ?? ""}
             required
-            className={SELECT}
+            className="truncate"
           >
             <option value="" disabled>
               Escolha a conta (banco, caixa…)
@@ -139,7 +137,7 @@ export function PagamentoForm({
                 {c.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         {parecidas.length > 0 && (
           <label className="border-warning/50 bg-warning/10 flex items-start gap-2 rounded-md border p-3 text-sm sm:col-span-2">

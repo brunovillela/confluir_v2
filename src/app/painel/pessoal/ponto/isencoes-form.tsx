@@ -15,9 +15,7 @@ import { Textarea } from "@/components/ui/textarea"
 
 import { criarIsencaoPonto, encerrarIsencaoPonto, excluirIsencaoPonto } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Nova isenção de registro de ponto: funcionário, período e justificativa.
@@ -61,7 +59,7 @@ export function IsencaoPontoForm({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="grid gap-1.5 sm:col-span-3 lg:col-span-1">
               <Label htmlFor="isencao-funcionario">Funcionário</Label>
-              <select id="isencao-funcionario" name="funcionario_id" defaultValue={funcionarioId ?? ""} className={SELECT}>
+              <SelectNativo id="isencao-funcionario" name="funcionario_id" defaultValue={funcionarioId ?? ""}>
                 <option value="" disabled>
                   Escolha…
                 </option>
@@ -70,7 +68,7 @@ export function IsencaoPontoForm({
                     {f.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="isencao-inicio">Início</Label>
@@ -116,7 +114,7 @@ export function EncerrarIsencaoBotao({ id, hoje }: { id: string; hoje: string })
   const [aberto, setAberto] = useState(false)
   if (!aberto) {
     return (
-      <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => setAberto(true)}>
+      <Button variant="ghost" size="sm" className="px-2" onClick={() => setAberto(true)}>
         Encerrar
       </Button>
     )
@@ -125,10 +123,10 @@ export function EncerrarIsencaoBotao({ id, hoje }: { id: string; hoje: string })
     <form action={formAction} {...envio} className="inline-flex flex-wrap items-center justify-end gap-1">
       <input type="hidden" name="id" value={id} />
       <Input name="fim" type="date" defaultValue={hoje} aria-label="Último dia da isenção" className="h-7 w-36" />
-      <Button type="submit" size="sm" className="h-7 px-2" disabled={pendente}>
+      <Button type="submit" size="sm" className="px-2" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : "Encerrar"}
       </Button>
-      <Button type="button" variant="ghost" size="sm" className="h-7 px-2" onClick={() => setAberto(false)}>
+      <Button type="button" variant="ghost" size="sm" className="px-2" onClick={() => setAberto(false)}>
         Cancelar
       </Button>
       {estado.erro && <span className="text-destructive w-full text-right text-xs">{estado.erro}</span>}
@@ -154,7 +152,7 @@ export function ExcluirIsencaoBotao({ id }: { id: string }) {
         size="sm"
         disabled={pendente}
         aria-label="Excluir isenção"
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

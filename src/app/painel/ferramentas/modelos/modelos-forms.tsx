@@ -19,9 +19,8 @@ import {
   excluirModeloAction,
   salvarFormularioAction,
 } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
-export const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 type Opcao = { id: string; nome: string }
 
 function Mensagem({ estado }: { estado: EstadoForm }) {
@@ -35,10 +34,10 @@ export function NovoModelo() {
   return (
     <form action={enviar} className="grid gap-2 md:grid-cols-[1fr_10rem_auto]">
       <Input name="nome" required maxLength={120} placeholder="Nome do modelo (ex.: Congresso regional)" aria-label="Nome do modelo" />
-      <select name="tipo" defaultValue="demanda" className={SELECT} aria-label="Tipo do modelo">
+      <SelectNativo name="tipo" defaultValue="demanda" aria-label="Tipo do modelo">
         <option value="demanda">De demanda</option>
         <option value="projeto">De projeto</option>
-      </select>
+      </SelectNativo>
       <Button type="submit" size="sm" disabled={enviando}>
         {enviando ? <Loader2 className="animate-spin" /> : <Plus />}
         Criar modelo
@@ -96,10 +95,10 @@ export function NovoItemModelo({ modeloId, projeto, procedimentos }: { modeloId:
       <input type="hidden" name="modelo_id" value={modeloId} />
       <div className="grid gap-2 md:grid-cols-[8rem_1fr]">
         {projeto ? (
-          <select name="tipo" defaultValue="tarefa" className={SELECT} aria-label="Tarefa ou marco">
+          <SelectNativo name="tipo" defaultValue="tarefa" aria-label="Tarefa ou marco">
             <option value="tarefa">Tarefa</option>
             <option value="marco">Marco</option>
-          </select>
+          </SelectNativo>
         ) : (
           <input type="hidden" name="tipo" value="tarefa" />
         )}
@@ -107,26 +106,26 @@ export function NovoItemModelo({ modeloId, projeto, procedimentos }: { modeloId:
       </div>
       <div className="grid gap-2 md:grid-cols-[6rem_9rem_1fr_1fr]">
         <Input name="dias_n" type="number" min={0} max={730} defaultValue={10} disabled={sentido === "no_dia"} aria-label="Quantos dias" />
-        <select name="sentido" value={sentido} onChange={(e) => setSentido(e.target.value)} className={SELECT} aria-label="Antes ou depois">
+        <SelectNativo name="sentido" value={sentido} onChange={(e) => setSentido(e.target.value)} aria-label="Antes ou depois">
           <option value="antes">dias antes</option>
           <option value="depois">dias depois</option>
           <option value="no_dia">no dia</option>
-        </select>
-        <select name="prioridade" defaultValue="media" className={SELECT} aria-label="Prioridade">
+        </SelectNativo>
+        <SelectNativo name="prioridade" defaultValue="media" aria-label="Prioridade">
           {PRIORIDADES_TAREFA.map((p) => (
             <option key={p} value={p}>
               Prioridade {ROTULOS_PRIORIDADE_TAREFA[p].toLowerCase()}
             </option>
           ))}
-        </select>
-        <select name="procedimento_id" defaultValue="" className={SELECT} aria-label="Procedimento">
+        </SelectNativo>
+        <SelectNativo name="procedimento_id" defaultValue="" aria-label="Procedimento">
           <option value="">Sem procedimento</option>
           {procedimentos.map((p) => (
             <option key={p.id} value={p.id}>
               Procedimento: {p.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <Textarea name="checklist" rows={2} placeholder="Checklist da tarefa, um item por linha (opcional)" aria-label="Checklist" />
       <div className="flex flex-wrap items-center gap-2">
@@ -178,22 +177,22 @@ export function FormularioPedidoForm({
       {formulario && <input type="hidden" name="formulario_id" value={formulario.id} />}
       <div className="grid gap-2 md:grid-cols-3">
         <Input name="nome" required maxLength={80} defaultValue={formulario?.nome ?? ""} placeholder="Nome (ex.: Pedido à Comunicação)" aria-label={`Nome do formulário ${sufixo}`} />
-        <select name="responsavel_id" defaultValue={formulario?.responsavelId ?? ""} className={SELECT} aria-label={`Quem recebe os pedidos ${sufixo}`} required>
+        <SelectNativo name="responsavel_id" defaultValue={formulario?.responsavelId ?? ""} aria-label={`Quem recebe os pedidos ${sufixo}`} required>
           <option value="">Quem recebe os pedidos…</option>
           {pessoas.map((p) => (
             <option key={p.id} value={p.id}>
               {p.nome}
             </option>
           ))}
-        </select>
-        <select name="modelo_id" defaultValue={formulario?.modeloId ?? ""} className={SELECT} aria-label={`Modelo de demanda ${sufixo}`}>
+        </SelectNativo>
+        <SelectNativo name="modelo_id" defaultValue={formulario?.modeloId ?? ""} aria-label={`Modelo de demanda ${sufixo}`}>
           <option value="">Sem modelo (só a demanda)</option>
           {modelos.map((m) => (
             <option key={m.id} value={m.id}>
               Modelo: {m.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <Textarea
         name="descricao"

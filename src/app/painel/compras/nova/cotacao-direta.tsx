@@ -14,9 +14,7 @@ import {
   MAX_ORCAMENTOS_DIRETA,
   MOTIVOS_DISPENSA_COTACAO,
 } from "@/lib/compras-cotacao-direta"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 
@@ -121,7 +119,7 @@ export function CotacaoDireta({
         <div className="grid gap-3 md:grid-cols-[16rem_minmax(0,1fr)]">
           <div className="grid gap-1.5">
             <Label htmlFor="dispensa-motivo">Motivo *</Label>
-            <select id="dispensa-motivo" name="dispensa_motivo" required defaultValue="" className={SELECT}>
+            <SelectNativo id="dispensa-motivo" name="dispensa_motivo" required defaultValue="">
               <option value="" disabled>
                 Escolha o motivo
               </option>
@@ -130,7 +128,7 @@ export function CotacaoDireta({
                   {m}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="dispensa-explicacao">Explique *</Label>

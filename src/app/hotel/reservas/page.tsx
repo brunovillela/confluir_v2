@@ -25,6 +25,7 @@ import { semAcento } from "@/lib/texto"
 import { requireAreaHotel } from "@/lib/hotel-acesso"
 
 import { HotelShell } from "../hotel-shell"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Reservas — Confluir" }
 
@@ -38,9 +39,6 @@ const SITUACOES: Record<string, string> = {
   sem_relatorio: "Sem relatório",
   nao_faturadas: "Não faturadas",
 }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function ReservasHotelPage({
   searchParams,
@@ -131,22 +129,22 @@ export default async function ReservasHotelPage({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="situacao">Situação</Label>
-              <select id="situacao" name="situacao" defaultValue={situacao} className={SELECT}>
+              <SelectNativo id="situacao" name="situacao" defaultValue={situacao}>
                 {Object.entries(SITUACOES).map(([valor, rotulo]) => (
                   <option key={valor} value={valor}>
                     {rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <input type="hidden" name="ordem" value={ordem} />
             <input type="hidden" name="dir" value={dir} />
             <div className="flex gap-2 sm:col-span-4">
-              <Button type="submit" variant="secondary" size="sm">
+              <Button type="submit" variant="secondary">
                 Filtrar
               </Button>
               {(busca || de || ate || situacao !== "todas") && (
-                <Button variant="ghost" size="sm" asChild>
+                <Button variant="ghost" asChild>
                   <Link href="/hotel/reservas">Limpar</Link>
                 </Button>
               )}

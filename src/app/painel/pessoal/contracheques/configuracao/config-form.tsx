@@ -11,9 +11,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { FORMAS_PAGAMENTO_FOLHA } from "@/lib/contracheques-constantes"
 
 import { salvarConfigContrachequesAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Opcao = { id: string; nome: string }
 
@@ -63,35 +61,35 @@ export function ConfigContrachequesForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="centro_custo_id">Centro de custo da despesa *</Label>
-          <select id="centro_custo_id" name="centro_custo_id" defaultValue={config.centroCustoId ?? ""} className={SELECT}>
+          <SelectNativo id="centro_custo_id" name="centro_custo_id" defaultValue={config.centroCustoId ?? ""}>
             <option value="">— escolha —</option>
             {centros.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="departamento_id">Departamento</Label>
-          <select id="departamento_id" name="departamento_id" defaultValue={config.departamentoId ?? ""} className={SELECT}>
+          <SelectNativo id="departamento_id" name="departamento_id" defaultValue={config.departamentoId ?? ""}>
             <option value="">— nenhum —</option>
             {departamentos.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="forma_pagamento">Forma de pagamento padrão</Label>
-          <select id="forma_pagamento" name="forma_pagamento" defaultValue={config.formaPagamento} className={SELECT}>
+          <SelectNativo id="forma_pagamento" name="forma_pagamento" defaultValue={config.formaPagamento}>
             {FORMAS_PAGAMENTO_FOLHA.map((f) => (
               <option key={f} value={f}>
                 {f}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <span className="text-muted-foreground text-xs">
             Quem tem &quot;pagar por Pix&quot; nos dados bancários sai como Pix, com a chave na ordem.
           </span>

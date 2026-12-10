@@ -24,11 +24,7 @@ import {
 } from "./actions"
 import { extrairAtaDePdf, type DeliberacaoLida } from "./ia-actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function AtaForm({
   ata,
@@ -145,13 +141,13 @@ export function AtaForm({
           ) : sigilos.length === 0 ? (
             <p className="text-muted-foreground text-sm">Restrito (seu acesso às deliberações é nenhum).</p>
           ) : (
-            <select id="sigilo_documento" name="sigilo_documento" className={SELECT} defaultValue={sigiloPadrao}>
+            <SelectNativo id="sigilo_documento" name="sigilo_documento" className="truncate" defaultValue={sigiloPadrao}>
               {SIGILOS_DELIBERACAO.filter((s) => sigilos.includes(s.chave)).map((s) => (
                 <option key={s.chave} value={s.chave}>
                   {s.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           )}
           <p className="text-muted-foreground text-xs">
             O título, o PDF, a pauta, o resumo, os presentes e as observações só aparecem para quem tem acesso às
@@ -182,10 +178,10 @@ export function AtaForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5">
           <Label htmlFor="mandato_id">Mandato</Label>
-          <select
+          <SelectNativo
             id="mandato_id"
             name="mandato_id"
-            className={SELECT}
+            className="truncate"
             defaultValue={mandatoDefault}
           >
             <option value="">(sem mandato)</option>
@@ -194,14 +190,14 @@ export function AtaForm({
                 {m.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="tipo">Tipo de reunião</Label>
-          <select
+          <SelectNativo
             id="tipo"
             name="tipo"
-            className={SELECT}
+            className="truncate"
             defaultValue={ata?.tipo ?? "diretoria"}
           >
             {TIPOS_REUNIAO.map((t) => (
@@ -209,7 +205,7 @@ export function AtaForm({
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="orgao">Órgão (quando o tipo for outra)</Label>
@@ -217,11 +213,11 @@ export function AtaForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="data">Data</Label>
-          <input
+          <Input
             id="data"
             name="data"
             type="date"
-            className={DATA}
+
             defaultValue={ata?.data?.slice(0, 10) ?? ""}
           />
         </div>

@@ -17,9 +17,7 @@ import { Paginacao } from "@/components/paginacao"
 import { formatarData } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { cn } from "@/lib/utils"
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ParamsLista = {
   aba?: string
@@ -136,11 +134,11 @@ export async function ListaRemessasPonto({ brutos }: { brutos: ParamsLista & Rec
           className="h-9 w-full sm:max-w-56"
           aria-label="Buscar remessa"
         />
-        <select
+        <SelectNativo
           name="ano"
           defaultValue={params.ano}
           aria-label="Filtrar por ano"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todos">Todos os anos</option>
           {anos.map((a) => (
@@ -148,18 +146,18 @@ export async function ListaRemessasPonto({ brutos }: { brutos: ParamsLista & Rec
               {a}
             </option>
           ))}
-        </select>
-        <select
+        </SelectNativo>
+        <SelectNativo
           name="situacao"
           defaultValue={params.situacao}
           aria-label="Filtrar por situação"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todas">Todas as situações</option>
           <option value="abertas">Abertas</option>
           <option value="finalizadas">Finalizadas</option>
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
       </form>

@@ -26,11 +26,10 @@ import {
   type SituacaoAcordo,
   type TipoAcordo,
 } from "@/lib/acordos-constantes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Acordos coletivos — Confluir" }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const ROTULO_SITUACAO: Record<SituacaoAcordo, string> = {
   em_negociacao: "Em negociação",
@@ -141,29 +140,29 @@ export default async function AcordosPage({
       )}
 
       <form className="flex flex-wrap items-center gap-2" action="/painel/representacao/acordos">
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Título ou abrangência"
-          className={`${SELECT} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
-        <select name="tipo" defaultValue={tipo} className={SELECT}>
+        <SelectNativo name="tipo" defaultValue={tipo} className="w-auto max-w-52 truncate">
           <option value="todos">Todos os tipos</option>
           {TIPOS_ACORDO.map((t) => (
             <option key={t.chave} value={t.chave}>
               {t.rotulo}
             </option>
           ))}
-        </select>
-        <select name="situacao" defaultValue={situacao} className={SELECT}>
+        </SelectNativo>
+        <SelectNativo name="situacao" defaultValue={situacao} className="w-auto max-w-52 truncate">
           <option value="todas">Todas as situações</option>
           {SITUACOES_ACORDO.map((s) => (
             <option key={s.chave} value={s.chave}>
               {s.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>

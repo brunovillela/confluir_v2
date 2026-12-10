@@ -20,11 +20,10 @@ import { requirePermissao } from "@/lib/auth"
 import { listarAtendimentos, listarTiposAtendimento } from "@/lib/db/atendimentos"
 import { formatarData } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Atendimentos — Confluir" }
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none"
 
 export default async function AtendimentosPage({
   searchParams,
@@ -93,21 +92,21 @@ export default async function AtendimentosPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/saude/atendimentos"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Assistido, profissional ou observação"
-          className={`${CAMPO} w-72 max-w-full`}
+          className="w-72 max-w-full"
         />
-        <select name="tipo" defaultValue={tipoId} className={CAMPO}>
+        <SelectNativo name="tipo" defaultValue={tipoId} className="w-auto">
           <option value="">Todos os tipos</option>
           {tipos.map((t) => (
             <option key={t.id} value={t.id}>
               {t.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>

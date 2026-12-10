@@ -27,11 +27,11 @@ import { formatarData, formatarDataHora } from "@/lib/formato"
 import { cn } from "@/lib/utils"
 
 import { desistirAction, novoPedidoAction, responderAction } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Acompanhamento da filiação" }
-
-const CAMPO =
-  "border-input bg-background w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 const TITULO_TRILHA: Record<ProcessoDaPessoa["trilha"], string> = {
   filiacao: "Sua filiação",
@@ -176,11 +176,11 @@ export default async function AcompanhamentoPage({
                         Para confirmar, digite <strong>CONFIRMO</strong>:
                       </label>
                       <div className="flex flex-wrap gap-2">
-                        <input
+                        <Input
                           id={`confirmacao-${p.filiacaoId}`}
                           name="confirmacao"
                           autoComplete="off"
-                          className={cn(CAMPO, "max-w-48")}
+                          className={cn( "max-w-48")}
                         />
                         <Button type="submit" variant="destructive">
                           Desistir da filiação
@@ -244,7 +244,7 @@ export default async function AcompanhamentoPage({
                           {podeAtendimento && a.situacao !== "concluida" && (
                             <form action={responderAction} className="mt-2 grid gap-2">
                               <input type="hidden" name="id" value={a.id} />
-                              <textarea name="texto" rows={2} required className={CAMPO} placeholder="Sua mensagem" />
+                              <Textarea name="texto" rows={2} required placeholder="Sua mensagem" />
                               <Button type="submit" size="sm" variant="outline" className="w-fit">
                                 Enviar
                               </Button>
@@ -261,7 +261,7 @@ export default async function AcompanhamentoPage({
             {podeAtendimento ? (
               <form action={novoPedidoAction} className="grid gap-3 rounded-md border p-3">
                 <p className="text-sm font-medium">Novo pedido</p>
-                <select name="assunto" required defaultValue="" className={CAMPO} aria-label="Assunto">
+                <SelectNativo name="assunto" required defaultValue="" aria-label="Assunto">
                   <option value="" disabled>
                     Assunto…
                   </option>
@@ -270,14 +270,14 @@ export default async function AcompanhamentoPage({
                       {a.rotulo} — {a.descricao}
                     </option>
                   ))}
-                </select>
-                <input name="titulo" required minLength={5} maxLength={140} className={CAMPO} placeholder="Resumo do pedido" />
-                <textarea
+                </SelectNativo>
+                <Input name="titulo" required minLength={5} maxLength={140} placeholder="Resumo do pedido" />
+                <Textarea
                   name="texto"
                   required
                   minLength={10}
                   rows={4}
-                  className={CAMPO}
+
                   placeholder="Conte o que você precisa"
                 />
                 <Button type="submit" className="w-fit">

@@ -16,9 +16,7 @@ import {
   registrarReembolsoAction,
 } from "./reembolso-actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type OpcaoCentroCusto = { id: string; rotulo: string }
 
@@ -39,11 +37,11 @@ export function ConfigCentroCustoForm({
     <form action={formAction} {...envio1} className="grid max-w-xl gap-3">
       <div className="grid gap-1.5">
         <Label htmlFor="centro_custo_id">Centro de custo dos reembolsos</Label>
-        <select
+        <SelectNativo
           id="centro_custo_id"
           name="centro_custo_id"
           defaultValue={atualId ?? ""}
-          className={SELECT}
+
         >
           <option value="">Nenhum (ordens sem centro de custo)</option>
           {centros.map((c) => (
@@ -51,7 +49,7 @@ export function ConfigCentroCustoForm({
               {c.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <p className="text-muted-foreground text-xs">
           Toda ordem gerada ao aprovar um reembolso jurídico passa a carregar
           este centro de custo.

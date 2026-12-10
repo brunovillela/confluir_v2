@@ -21,9 +21,7 @@ import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { MOTIVOS_FINALIZACAO_CONTRATO } from "@/lib/contratos-constantes"
 
 import { finalizarContratoAction, reabrirContratoAction } from "../actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Finalizar contrato (26/11/2026): cumprido, rescindido ou substituído — o
@@ -85,13 +83,13 @@ export function FinalizarContrato({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="fin-motivo">Motivo *</Label>
-              <select
+              <SelectNativo
                 id="fin-motivo"
                 name="motivo"
                 required
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o motivo
@@ -101,7 +99,7 @@ export function FinalizarContrato({
                     {m}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
           </div>
           <div className="grid gap-1.5">

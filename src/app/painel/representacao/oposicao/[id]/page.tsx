@@ -52,6 +52,8 @@ import {
   BotaoExcluirPergunta,
   CampanhaForm,
 } from "../oposicao-forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = {
   title: "Campanha de oposição — Confluir",
@@ -422,17 +424,17 @@ export default async function CampanhaOposicaoPage({
         </CardHeader>
         <CardContent>
           <form className="mb-4 flex flex-wrap items-center gap-2" action={aqui}>
-            <input
+            <Input
               type="search"
               name="busca"
               defaultValue={busca}
               placeholder="Nome, CPF, matrícula, e-mail ou protocolo"
-              className="border-input bg-background h-9 w-72 max-w-full rounded-md border px-3 text-sm shadow-xs outline-none"
+              className="w-72 max-w-full"
             />
-            <select
+            <SelectNativo
               name="situacao"
               defaultValue={situacao}
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+              className="w-auto"
             >
               <option value="todas">Todas (sem desistentes)</option>
               {SITUACOES_OPOSITOR.map((s) => (
@@ -440,12 +442,12 @@ export default async function CampanhaOposicaoPage({
                   {s.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             {fontesDaCampanha.length > 0 && (
-              <select
+              <SelectNativo
                 name="fonte"
                 defaultValue={fonte}
-                className="border-input bg-background h-9 max-w-56 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+                className="w-auto max-w-56"
               >
                 <option value="">Todas as fontes</option>
                 {fontesDaCampanha.map((f) => (
@@ -454,7 +456,7 @@ export default async function CampanhaOposicaoPage({
                   </option>
                 ))}
                 <option value="sem">Sem fonte informada</option>
-              </select>
+              </SelectNativo>
             )}
             <Button type="submit" variant="outline" size="sm">
               Filtrar

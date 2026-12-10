@@ -16,9 +16,7 @@ import {
   excluirEmailAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type Responsavel = { id: string; nome: string; origem: string }
 
@@ -31,7 +29,7 @@ function SeletorResponsavel({
 }) {
   const grupos = [...new Set(responsaveis.map((r) => r.origem))]
   return (
-    <select name="usuario_id" className={SELECT} defaultValue={padrao ?? ""}>
+    <SelectNativo name="usuario_id" className="truncate" defaultValue={padrao ?? ""}>
       <option value="">Sem responsável</option>
       {grupos.map((g) => (
         <optgroup key={g} label={g}>
@@ -44,7 +42,7 @@ function SeletorResponsavel({
             ))}
         </optgroup>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 

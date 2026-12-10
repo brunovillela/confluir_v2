@@ -18,9 +18,7 @@ import {
 import type { Deliberacao, ResponsavelPossivel } from "@/lib/db/deliberacoes"
 
 import { excluirDeliberacaoAction, salvarDeliberacaoAction } from "./deliberacao-actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Registrar ou editar uma deliberação da ata. */
 export function DeliberacaoForm({
@@ -99,10 +97,10 @@ export function DeliberacaoForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor={`responsavel_id-${sufixo}`}>Responsável no sistema</Label>
-          <select
+          <SelectNativo
             id={`responsavel_id-${sufixo}`}
             name="responsavel_id"
-            className={SELECT}
+            className="truncate"
             defaultValue={deliberacao?.responsavelId ?? ""}
           >
             <option value="">— ninguém —</option>
@@ -112,7 +110,7 @@ export function DeliberacaoForm({
                 {r.nivel ? ` (acesso: ${ROTULO_SIGILO_DELIBERACAO[r.nivel].toLowerCase()})` : ""}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             Recebe o aviso quando o prazo vence. Precisa ter acesso ao sigilo desta deliberação.
           </p>
@@ -135,10 +133,10 @@ export function DeliberacaoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`situacao-${sufixo}`}>Situação</Label>
-          <select
+          <SelectNativo
             id={`situacao-${sufixo}`}
             name="situacao"
-            className={SELECT}
+            className="truncate"
             defaultValue={deliberacao?.situacao ?? "a_cumprir"}
           >
             {SITUACOES_DELIBERACAO.map((s) => (
@@ -146,14 +144,14 @@ export function DeliberacaoForm({
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`sigilo-${sufixo}`}>Sigilo</Label>
-          <select
+          <SelectNativo
             id={`sigilo-${sufixo}`}
             name="sigilo"
-            className={SELECT}
+            className="truncate"
             defaultValue={sigiloPadrao}
           >
             {opcoesSigilo.map((s) => (
@@ -161,7 +159,7 @@ export function DeliberacaoForm({
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 

@@ -10,10 +10,10 @@ import { formatarCnpjCpf, formatarData } from "@/lib/formato"
 import { MOTIVOS_SEM_DESCONTO, PRAZOS_SEM_DESCONTO } from "@/lib/sem-desconto"
 
 import { encerrarAcompanhamentoAction, registrarAcompanhamentoAction } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 const LIMITE = 60
-const SELECT = "border-input bg-background h-8 rounded-md border px-2 text-xs"
-
 /**
  * "Na relação sem desconto": a empresa lista o filiado com valor zero. Não é
  * falta, mas pede acompanhamento — A acompanhar (sem registro) e Em
@@ -81,7 +81,7 @@ export function SecaoSemDesconto({
                     </summary>
                     <form action={registrarAcompanhamentoAction} className="mt-2 flex flex-wrap items-center gap-2">
                       <input type="hidden" name="cpf" value={s.cpf} />
-                      <select name="motivo" required defaultValue="" className={SELECT} aria-label="Motivo">
+                      <SelectNativo name="motivo" required defaultValue="" className="w-auto text-xs md:text-xs" aria-label="Motivo">
                         <option value="" disabled>
                           Motivo…
                         </option>
@@ -90,19 +90,19 @@ export function SecaoSemDesconto({
                             {m}
                           </option>
                         ))}
-                      </select>
-                      <select name="dias" defaultValue="90" className={SELECT} aria-label="Rever em">
+                      </SelectNativo>
+                      <SelectNativo name="dias" defaultValue="90" className="w-auto text-xs md:text-xs" aria-label="Rever em">
                         {PRAZOS_SEM_DESCONTO.map((d) => (
                           <option key={d} value={d}>
                             Rever em {d} dias
                           </option>
                         ))}
-                      </select>
-                      <input
+                      </SelectNativo>
+                      <Input
                         name="observacao"
                         maxLength={200}
                         placeholder="Observação (benefício, previsão de retorno…)"
-                        className={`${SELECT} min-w-56 flex-1`}
+                        className="text-xs min-w-56 flex-1 md:text-xs"
                       />
                       <Button type="submit" size="sm" variant="outline">
                         Registrar
@@ -141,7 +141,7 @@ export function SecaoSemDesconto({
                     <form action={encerrarAcompanhamentoAction} className="ml-auto">
                       <input type="hidden" name="id" value={s.acompanhamento!.id} />
                       <input type="hidden" name="cpf" value={s.cpf} />
-                      <Button type="submit" size="sm" variant="ghost" className="h-7 text-xs">
+                      <Button type="submit" size="sm" variant="ghost" className="text-xs">
                         Encerrar
                       </Button>
                     </form>

@@ -37,11 +37,10 @@ import { podeAcessar } from "@/lib/permissoes"
 
 import { ExcluirCompromissoBotao } from "./agenda-forms"
 import { AlternarVisao, Calendario } from "./calendario"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Agenda — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = {
   busca?: string
@@ -129,27 +128,27 @@ export default async function AgendaPage({
       >
         <input type="hidden" name="visao" value={visao} />
         {visao !== "lista" && <input type="hidden" name="data" value={dia} />}
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Atividade"
-          className={`${SELECT_FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
-        <select name="tipo" defaultValue={tipo} className={SELECT_FILTRO}>
+        <SelectNativo name="tipo" defaultValue={tipo} className="w-auto max-w-52 truncate">
           <option value="">Todos os tipos</option>
           {TIPOS_AGENDA.map((t) => (
             <option key={t} value={t}>
               {t}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         {visao === "lista" && (
-          <select name="quando" defaultValue={quando} className={SELECT_FILTRO}>
+          <SelectNativo name="quando" defaultValue={quando} className="w-auto max-w-52 truncate">
             <option value="todos">Todo o período</option>
             <option value="futuros">Futuros</option>
             <option value="passados">Passados</option>
-          </select>
+          </SelectNativo>
         )}
         <Button type="submit" variant="outline" size="sm">
           Filtrar

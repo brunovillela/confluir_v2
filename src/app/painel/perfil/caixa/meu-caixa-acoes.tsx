@@ -33,6 +33,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { Textarea } from "@/components/ui/textarea"
 
 export function ConfirmarAporte({
   movimentacaoId,
@@ -97,13 +98,13 @@ function RecusarAporte({ movimentacaoId, valor }: { movimentacaoId: string; valo
           )}
           <div className="grid gap-1.5">
             <Label htmlFor={`motivo-recusa-${movimentacaoId}`}>Motivo *</Label>
-            <textarea
+            <Textarea
               id={`motivo-recusa-${movimentacaoId}`}
               name="motivo"
               required
               minLength={5}
               rows={3}
-              className="border-input placeholder:text-muted-foreground w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none"
+
               placeholder="Não recebi o dinheiro, valor diferente do combinado…"
             />
           </div>
@@ -212,12 +213,12 @@ export function RelatarPerda() {
       )}
       <div className="grid gap-1.5">
         <Label htmlFor="descricao-perda">O que aconteceu *</Label>
-        <textarea
+        <Textarea
           id="descricao-perda"
           name="descricao"
           required
           rows={3}
-          className="border-input placeholder:text-muted-foreground w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none"
+
           placeholder="Descreva a perda, extravio ou diferença encontrada…"
         />
       </div>

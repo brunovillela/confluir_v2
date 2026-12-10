@@ -26,11 +26,10 @@ import {
 } from "@/lib/projetos-constantes"
 
 import { SeloSituacaoProjeto } from "./selo-situacao"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Projetos — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = { busca?: string; tipo?: string; situacao?: string; saude?: string; estrategicos?: string }
 
@@ -121,32 +120,32 @@ export default async function ProjetosPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/ferramentas/projetos"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Título do projeto"
-          className={`${SELECT_FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
-        <select name="tipo" defaultValue={tipo} className={SELECT_FILTRO} aria-label="Tipo">
+        <SelectNativo name="tipo" defaultValue={tipo} className="w-auto max-w-52 truncate" aria-label="Tipo">
           <option value="">Todos os tipos</option>
           {TIPOS_PROJETO.map((t) => (
             <option key={t} value={t}>
               {t}
             </option>
           ))}
-        </select>
-        <select name="situacao" defaultValue={situacao} className={SELECT_FILTRO} aria-label="Andamento">
+        </SelectNativo>
+        <SelectNativo name="situacao" defaultValue={situacao} className="w-auto max-w-52 truncate" aria-label="Andamento">
           <option value="andamento">Em andamento</option>
           <option value="finalizados">Finalizados</option>
           <option value="todos">Todos</option>
-        </select>
-        <select name="saude" defaultValue={saude} className={SELECT_FILTRO} aria-label="Situação">
+        </SelectNativo>
+        <SelectNativo name="saude" defaultValue={saude} className="w-auto max-w-52 truncate" aria-label="Situação">
           <option value="">Qualquer situação</option>
           <option value="atrasado">Atrasados</option>
           <option value="atencao">Precisam de atenção</option>
           <option value="no_prazo">No prazo</option>
-        </select>
+        </SelectNativo>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="estrategicos" value="1" defaultChecked={soEstrategicos} className="size-4" />
           Só estratégicos

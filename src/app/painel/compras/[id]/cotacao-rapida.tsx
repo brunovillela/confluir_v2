@@ -16,9 +16,7 @@ import { FORMAS_PAGAMENTO_COMPRAS, hojeLocalISO } from "@/lib/compras-constantes
 import { parseValorBR } from "@/lib/valores"
 
 import { cotacaoRapidaAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const MAX_LINHAS = 6
 
@@ -165,14 +163,14 @@ export function CotacaoRapidaForm({
             <div className="grid gap-3 md:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor={`rap-forma-${id}`}>Forma de pagamento</Label>
-                <select id={`rap-forma-${id}`} name={`forma_pagamento_${id}`} className={SELECT} defaultValue="">
+                <SelectNativo id={`rap-forma-${id}`} name={`forma_pagamento_${id}`} className="truncate" defaultValue="">
                   <option value="">Não informada</option>
                   {FORMAS_PAGAMENTO_COMPRAS.map((f) => (
                     <option key={f} value={f}>
                       {f}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor={`rap-arq-${id}`}>Proposta (PDF, opcional)</Label>

@@ -17,9 +17,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type OpcaoNivelBase = {
   id: string
@@ -55,12 +53,12 @@ function SelectNivel({
 }) {
   const cargos = [...new Set(opcoes.map((o) => o.cargoNome))]
   return (
-    <select
+    <SelectNativo
       id={id}
       name={name}
       required={required}
       defaultValue={defaultValue}
-      className={SELECT}
+
     >
       <option value="" disabled={required}>
         {placeholder}
@@ -76,7 +74,7 @@ function SelectNivel({
             ))}
         </optgroup>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 
@@ -152,12 +150,12 @@ export function NivelLancamentoForm({
             ) : (
               <div className="grid gap-1.5">
                 <Label htmlFor="funcionario_id">Funcionário *</Label>
-                <select
+                <SelectNativo
                   id="funcionario_id"
                   name="funcionario_id"
                   required
                   defaultValue={funcionarioInicial ?? ""}
-                  className={SELECT}
+
                 >
                   <option value="" disabled>
                     Escolha o funcionário
@@ -167,18 +165,18 @@ export function NivelLancamentoForm({
                       {f.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             )}
 
             <div className="grid gap-1.5">
               <Label htmlFor="tipo_avanco">Tipo de avanço *</Label>
-              <select
+              <SelectNativo
                 id="tipo_avanco"
                 name="tipo_avanco"
                 required
                 defaultValue={lancamento?.tipo_avanco ?? ""}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o tipo
@@ -188,7 +186,7 @@ export function NivelLancamentoForm({
                     {t}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
 
             <div className="grid gap-1.5">

@@ -60,9 +60,6 @@ import { BadgeSituacao, DetalheSituacao } from "./situacao-ferias"
 
 export const metadata: Metadata = { title: "Férias — Confluir" }
 
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-
 type ParamsLista = {
   aba?: string
   departamento?: string
@@ -272,7 +269,7 @@ export default async function FeriasPage({
                           autorizado={false}
                           temAbono={g.abono_solicitado === true}
                         />
-                        <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                        <Button variant="ghost" size="sm" asChild className="px-2">
                           <Link href={`/painel/pessoal/ferias/${g.periodoId}?de=area`}>Abrir</Link>
                         </Button>
                       </TableCell>
@@ -543,19 +540,19 @@ function ListaPeriodos({
           className="h-9 w-full sm:max-w-56"
           aria-label="Buscar por funcionário"
         />
-        <select
+        <SelectNativo
           name="situacao"
           defaultValue={params.situacao}
           aria-label="Filtrar por situação"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todos">Todas as situações</option>
           <option value="abertos">Em aberto</option>
           <option value="concessivo">Em período concessivo ({nConcessivo})</option>
           <option value="terminando">Concessivo terminando ou vencido ({nTerminando})</option>
           <option value="finalizados">Finalizados</option>
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
         <span className="text-muted-foreground text-xs">
@@ -698,7 +695,7 @@ function ListaPeriodos({
                       )}
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
-                      <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                      <Button variant="ghost" size="sm" asChild className="px-2">
                         <Link href={`/painel/pessoal/ferias/${p.id}?de=periodos`}>Abrir</Link>
                       </Button>
                       {p.gozos.length === 0 && (

@@ -30,11 +30,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function Erro({ erro }: { erro?: string }) {
   if (!erro) return null
@@ -84,20 +80,20 @@ export function NegociacaoForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5">
           <Label htmlFor="tipo">Instrumento</Label>
-          <select id="tipo" name="tipo" className={SELECT} defaultValue={negociacao?.tipo ?? "act"}>
+          <SelectNativo id="tipo" name="tipo" className="truncate" defaultValue={negociacao?.tipo ?? "act"}>
             {TIPOS_ACORDO.map((t) => (
               <option key={t.chave} value={t.chave}>
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="situacao">Situação</Label>
-          <select
+          <SelectNativo
             id="situacao"
             name="situacao"
-            className={SELECT}
+            className="truncate"
             defaultValue={negociacao?.situacao ?? "preparacao"}
             disabled={concluida}
           >
@@ -106,7 +102,7 @@ export function NegociacaoForm({
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           {concluida && <input type="hidden" name="situacao" value="concluida" />}
         </div>
         <div className="grid gap-1.5">
@@ -115,17 +111,17 @@ export function NegociacaoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="inicio">Início da negociação</Label>
-          <input id="inicio" name="inicio" type="date" className={DATA} defaultValue={negociacao?.inicio ?? ""} />
+          <Input id="inicio" name="inicio" type="date" defaultValue={negociacao?.inicio ?? ""} />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="acordo_vigente_id">Acordo vigente (o que está sendo renovado)</Label>
-          <select
+          <SelectNativo
             id="acordo_vigente_id"
             name="acordo_vigente_id"
-            className={SELECT}
+            className="truncate"
             defaultValue={negociacao?.acordoVigente?.id ?? ""}
           >
             <option value="">Nenhum (primeiro acordo)</option>
@@ -135,17 +131,17 @@ export function NegociacaoForm({
                 {a.situacao === "vigente" ? " — vigente" : a.situacao === "arquivado" ? " — arquivado" : ""}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             É a primeira coluna do quadro comparativo. Ao concluir, ele vai para &quot;Arquivado&quot;.
           </p>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="campanha_id">Campanha em Votações</Label>
-          <select
+          <SelectNativo
             id="campanha_id"
             name="campanha_id"
-            className={SELECT}
+            className="truncate"
             defaultValue={negociacao?.campanha?.id ?? ""}
           >
             <option value="">Nenhuma</option>
@@ -155,7 +151,7 @@ export function NegociacaoForm({
                 {c.finalizado ? " (finalizada)" : ""}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             Onde a categoria vota a pauta e as propostas. As rodadas entram na linha do tempo.
           </p>
@@ -223,11 +219,11 @@ function CamposDocumento({ doc, papelInicial }: { doc?: DocumentoNegociacao; pap
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor={`${id}-papel`}>Documento</Label>
-          <select
+          <SelectNativo
             id={`${id}-papel`}
             name="papel"
             required
-            className={SELECT}
+            className="truncate"
             value={papel}
             onChange={(e) => setPapel(e.target.value as PapelDocumento)}
           >
@@ -239,7 +235,7 @@ function CamposDocumento({ doc, papelInicial }: { doc?: DocumentoNegociacao; pap
                 {p.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${id}-rodada`}>Rodada</Label>
@@ -255,7 +251,7 @@ function CamposDocumento({ doc, papelInicial }: { doc?: DocumentoNegociacao; pap
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${id}-data`}>Data</Label>
-          <input id={`${id}-data`} name="data" type="date" className={DATA} defaultValue={doc?.data ?? hoje()} />
+          <Input id={`${id}-data`} name="data" type="date" defaultValue={doc?.data ?? hoje()} />
         </div>
       </div>
       {explicacao && <p className="text-muted-foreground -mt-2 text-xs">{explicacao}</p>}
@@ -331,14 +327,14 @@ export function NovoEvento({ negociacaoId }: { negociacaoId: string }) {
       <Erro erro={estado.erro} />
       {estado.ok && <p className="text-success-fg text-xs">{estado.ok}</p>}
       <div className="grid gap-3 sm:grid-cols-[10rem_14rem_1fr]">
-        <input name="data" type="date" required className={DATA} defaultValue={hoje()} aria-label="Data" />
-        <select name="tipo" className={SELECT} defaultValue="reuniao" aria-label="Tipo">
+        <Input name="data" type="date" required defaultValue={hoje()} aria-label="Data" />
+        <SelectNativo name="tipo" className="truncate" defaultValue="reuniao" aria-label="Tipo">
           {TIPOS_EVENTO.map((t) => (
             <option key={t.chave} value={t.chave}>
               {t.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Input name="titulo" required placeholder="O que aconteceu (ex.: 3ª reunião com a empresa)" />
       </div>
       <Textarea name="descricao" rows={2} placeholder="Detalhes, encaminhamentos (opcional)" />
@@ -403,22 +399,22 @@ export function ConcluirNegociacao({
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor="documento_id">Acordo final</Label>
-          <select id="documento_id" name="documento_id" required className={SELECT} defaultValue={opcoes.at(-1)?.id}>
+          <SelectNativo id="documento_id" name="documento_id" required className="truncate" defaultValue={opcoes.at(-1)?.id}>
             {opcoes.map((d) => (
               <option key={d.id} value={d.id}>
                 {ROTULO_PAPEL[d.papel]}
                 {d.rodada ? ` (${d.rodada}ª rodada)` : ""} — {d.titulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="vigencia_inicio">Vigência — início</Label>
-          <input id="vigencia_inicio" name="vigencia_inicio" type="date" required className={DATA} />
+          <Input id="vigencia_inicio" name="vigencia_inicio" type="date" required />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="vigencia_fim">Vigência — término</Label>
-          <input id="vigencia_fim" name="vigencia_fim" type="date" required className={DATA} />
+          <Input id="vigencia_fim" name="vigencia_fim" type="date" required />
         </div>
       </div>
       <p className="text-muted-foreground text-xs">

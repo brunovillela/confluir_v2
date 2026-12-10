@@ -19,9 +19,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const INPUT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type MandatoFormDados = {
   id?: string
@@ -58,22 +56,22 @@ export function MandatoForm({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="data_inicio">Início</Label>
-        <input
+        <Input
           id="data_inicio"
           name="data_inicio"
           type="date"
           defaultValue={dados?.dataInicio ?? ""}
-          className={INPUT}
+
         />
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="data_termino">Término</Label>
-        <input
+        <Input
           id="data_termino"
           name="data_termino"
           type="date"
           defaultValue={dados?.dataTermino ?? ""}
-          className={INPUT}
+
         />
       </div>
       <Button type="submit" disabled={pendente}>
@@ -143,14 +141,14 @@ export function AdicionarIntegrante({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="int-grupo">Grupo</Label>
-          <select id="int-grupo" name="grupo_id" defaultValue="" className={INPUT}>
+          <SelectNativo id="int-grupo" name="grupo_id" defaultValue="">
             <option value="">(sem grupo)</option>
             {grupos.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <label className="flex items-center gap-2 pt-6 text-sm">
           <input

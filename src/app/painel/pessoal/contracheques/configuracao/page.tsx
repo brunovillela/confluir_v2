@@ -35,6 +35,7 @@ import { configHE, remessasCCParaPonto, sugerirRubricas } from "@/lib/db/ponto-h
 
 import { ConfigContrachequesForm } from "./config-form"
 import { ConfigHEForm } from "./he-form"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Configuração dos contracheques — Confluir" }
 
@@ -129,14 +130,14 @@ export default async function ConfiguracaoContrachequesPage({ searchParams }: { 
               <form className="flex flex-wrap items-end gap-2 text-sm" action="/painel/pessoal/contracheques/configuracao#horas-extras">
                 <label className="grid gap-1">
                   <span className="text-muted-foreground text-xs">Procurar rubricas de hora extra nos contracheques de</span>
-                  <select name="sugerir" defaultValue={sugerir ?? ""} className="border-input bg-background h-9 rounded-md border px-2 text-sm [color-scheme:light] dark:[color-scheme:dark]">
+                  <SelectNativo name="sugerir" defaultValue={sugerir ?? ""} className="w-auto">
                     <option value="">Escolha a remessa</option>
                     {remessasCC.filter((r) => r.itens > 0).map((r) => (
                       <option key={r.id} value={r.id}>
                         {r.nome} ({r.itens})
                       </option>
                     ))}
-                  </select>
+                  </SelectNativo>
                 </label>
                 <Button type="submit" variant="outline">Procurar</Button>
               </form>

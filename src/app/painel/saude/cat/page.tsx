@@ -43,11 +43,10 @@ import {
   type FiltroBooleano,
   type OrdemCat,
 } from "@/lib/saude-constantes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "CATs — Confluir" }
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const PADRAO_POR_PAGINA = 30
 
@@ -234,41 +233,41 @@ export default async function CatsPage({
             <input type="hidden" name="dir" value={direcao} />
 
             <div className="flex flex-wrap items-center gap-2">
-              <input
+              <Input
                 type="search"
                 name="busca"
                 defaultValue={filtros.busca}
                 placeholder="Nº da CAT, acidentado, empresa, CID, lesão, local…"
-                className={`${CAMPO} w-80 max-w-full`}
+                className="max-w-52 truncate w-80 max-w-full"
               />
-              <select name="ano" defaultValue={filtros.ano} className={CAMPO}>
+              <SelectNativo name="ano" defaultValue={filtros.ano} className="w-auto max-w-52 truncate">
                 <option value="">Todos os anos</option>
                 {facetas.anos.map((a) => (
                   <option key={a} value={a}>
                     {a}
                   </option>
                 ))}
-              </select>
-              <select name="tipo" defaultValue={filtros.tipo} className={CAMPO}>
+              </SelectNativo>
+              <SelectNativo name="tipo" defaultValue={filtros.tipo} className="w-auto max-w-52 truncate">
                 <option value="">Todos os tipos</option>
                 {TIPOS_ACIDENTE.map((t) => (
                   <option key={t.valor} value={t.valor}>
                     {t.rotulo}
                   </option>
                 ))}
-              </select>
-              <select name="uf" defaultValue={filtros.uf} className={CAMPO}>
+              </SelectNativo>
+              <SelectNativo name="uf" defaultValue={filtros.uf} className="w-auto max-w-52 truncate">
                 <option value="">Todas as UFs</option>
                 {facetas.ufs.map((u) => (
                   <option key={u} value={u}>
                     {u}
                   </option>
                 ))}
-              </select>
-              <select
+              </SelectNativo>
+              <SelectNativo
                 name="municipio"
                 defaultValue={filtros.municipio}
-                className={CAMPO}
+                className="w-auto max-w-52 truncate"
               >
                 <option value="">Todos os municípios</option>
                 {facetas.municipios.map((m) => (
@@ -276,16 +275,16 @@ export default async function CatsPage({
                     {m.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {(Object.keys(FILTROS_BOOLEANOS) as FiltroBooleano[]).map((k) => (
-                <select
+                <SelectNativo
                   key={k}
                   name={k}
                   defaultValue={filtros.booleanos[k] ?? ""}
-                  className={CAMPO}
+                  className="w-auto max-w-52 truncate"
                 >
                   <option value="">{FILTROS_BOOLEANOS[k].rotulo}: todos</option>
                   <option value="sim">
@@ -294,28 +293,28 @@ export default async function CatsPage({
                   <option value="nao">
                     {FILTROS_BOOLEANOS[k].rotulo}: não
                   </option>
-                </select>
+                </SelectNativo>
               ))}
-              <select
+              <SelectNativo
                 name="revisao"
                 defaultValue={filtros.revisao}
-                className={CAMPO}
+                className="w-auto max-w-52 truncate"
               >
                 {OPCOES_REVISAO.map((o) => (
                   <option key={o.valor} value={o.valor}>
                     {o.rotulo}
                   </option>
                 ))}
-              </select>
-              <select
+              </SelectNativo>
+              <SelectNativo
                 name="vinculo"
                 defaultValue={filtros.vinculo}
-                className={CAMPO}
+                className="w-auto max-w-52 truncate"
               >
                 <option value="">Filiado: todos</option>
                 <option value="vinculados">Filiado: vinculados</option>
                 <option value="sem_vinculo">Filiado: sem vínculo</option>
-              </select>
+              </SelectNativo>
 
               <Button type="submit" variant="outline" size="sm">
                 <Filter />

@@ -9,9 +9,7 @@ import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { DIAS_FINALIZACAO_LOTE } from "@/lib/contratos-constantes"
 
 import { finalizarContratosEmLoteAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-8 rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Finalizar em lote (26/11/2026) os vencidos que só acabaram: há mais de N
@@ -45,13 +43,13 @@ export function FinalizarLote({
   return (
     <form action={acao} {...envio} className="flex flex-wrap items-center gap-2 text-sm">
       <span>Finalizar os vencidos há mais de</span>
-      <select name="dias" value={dias} onChange={(e) => setDias(Number(e.target.value))} className={SELECT}>
+      <SelectNativo name="dias" value={dias} onChange={(e) => setDias(Number(e.target.value))} className="w-auto">
         {DIAS_FINALIZACAO_LOTE.map((d) => (
           <option key={d} value={d}>
             {d === 365 ? "1 ano" : `${d} dias`} ({porDias[d] ?? 0})
           </option>
         ))}
-      </select>
+      </SelectNativo>
       <span className="text-muted-foreground">sem pagamento em aberto</span>
       <Button type="submit" size="sm" variant="outline" disabled={pendente || n === 0}>
         {pendente ? <Loader2 className="animate-spin" /> : <CircleCheckBig />}

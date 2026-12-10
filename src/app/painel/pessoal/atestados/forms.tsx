@@ -24,9 +24,8 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 type Funcionario = { usuarioId: string; nome: string }
 
@@ -49,12 +48,12 @@ function SelectFuncionario({
   return (
     <div className="grid gap-1.5">
       <Label htmlFor="funcionario_id">Funcionário *</Label>
-      <select
+      <SelectNativo
         id="funcionario_id"
         name="funcionario_id"
         required
         defaultValue={defaultValue}
-        className={SELECT}
+
       >
         <option value="" disabled>
           Escolha o funcionário
@@ -64,7 +63,7 @@ function SelectFuncionario({
             {f.nome}
           </option>
         ))}
-      </select>
+      </SelectNativo>
     </div>
   )
 }
@@ -156,12 +155,12 @@ export function AtestadoForm({
             </div>
             <div className="grid gap-1.5 sm:col-span-2">
               <Label htmlFor="consideracao">Considerações</Label>
-              <textarea
+              <Textarea
                 id="consideracao"
                 name="consideracao"
                 rows={2}
                 defaultValue={atestado?.consideracao ?? ""}
-                className="border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+
               />
             </div>
             <div className="grid content-end gap-2 pb-1 sm:col-span-2">
@@ -237,7 +236,7 @@ export function ExcluirAtestadoBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>
@@ -307,12 +306,12 @@ export function AusenciaForm({
             />
             <div className="grid gap-1.5">
               <Label htmlFor="motivo">Tipo da ausência *</Label>
-              <select
+              <SelectNativo
                 id="motivo"
                 name="motivo"
                 required
                 defaultValue={ausencia?.motivo ?? ""}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha…
@@ -322,7 +321,7 @@ export function AusenciaForm({
                     {t}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <p className="text-muted-foreground text-xs">
                 É o que aparece no painel, na coluna do dia.
               </p>
@@ -383,7 +382,7 @@ export function ExcluirAusenciaBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

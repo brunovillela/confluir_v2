@@ -14,9 +14,7 @@ import { frasePagamento, pagamentoDoAviso, type RegraPagamentoFerias } from "@/l
 import { formatarData } from "@/lib/formato"
 
 import { salvarRegrasFerias } from "../actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Próxima segunda-feira depois de hoje: o exemplo da prévia. */
 function proximaSegunda(): string {
@@ -73,16 +71,16 @@ export function RegrasFeriasForm({ regra, pendentes }: { regra: RegraPagamentoFe
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="contagem">Contagem</Label>
-            <select
+            <SelectNativo
               id="contagem"
               name="contagem"
-              className={SELECT}
+
               value={contagem}
               onChange={(e) => setContagem(e.target.value)}
             >
               <option value="uteis">Dias úteis (sem sábado, domingo e feriado nacional)</option>
               <option value="corridos">Dias corridos</option>
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="descricao">O que é pago (opcional)</Label>

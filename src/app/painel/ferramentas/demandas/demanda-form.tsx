@@ -11,9 +11,8 @@ import { type OpcaoPessoa } from "@/lib/db/nucleo"
 import { SITUACOES_DEMANDA, avisoTarefasAoFinalizar } from "@/lib/nucleo-constantes"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export type DemandaFormDados = {
   id?: string
@@ -64,26 +63,26 @@ export function DemandaForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="situacao">Situação</Label>
-          <select
+          <SelectNativo
             id="situacao"
             name="situacao"
             defaultValue={dados?.situacao ?? "A fazer"}
-            className={SELECT}
+
           >
             {SITUACOES_DEMANDA.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="membro_responsavel_id">Responsável</Label>
-          <select
+          <SelectNativo
             id="membro_responsavel_id"
             name="membro_responsavel_id"
             defaultValue={dados?.membro_responsavel_id ?? ""}
-            className={SELECT}
+
           >
             <option value="">(não definido)</option>
             {pessoas.map((p) => (
@@ -91,7 +90,7 @@ export function DemandaForm({
                 {p.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="prazo">Prazo</Label>
@@ -122,12 +121,12 @@ export function DemandaForm({
 
       <div className="grid gap-1.5">
         <Label htmlFor="descricao">Descrição</Label>
-        <textarea
+        <Textarea
           id="descricao"
           name="descricao"
           rows={5}
           defaultValue={dados?.descricao ?? ""}
-          className="border-input bg-background text-foreground min-h-24 rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+          className="min-h-24"
           placeholder="Objetivo, contexto e encaminhamentos"
         />
       </div>

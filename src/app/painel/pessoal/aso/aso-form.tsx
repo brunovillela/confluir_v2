@@ -14,9 +14,7 @@ import { Label } from "@/components/ui/label"
 import { atualizarAsoAction, criarAsoAction, excluirAsoAction } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type AsoFormDados = {
   id: string
@@ -66,12 +64,12 @@ export function AsoForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="funcionario_id">Funcionário *</Label>
-              <select
+              <SelectNativo
                 id="funcionario_id"
                 name="funcionario_id"
                 required
                 defaultValue={aso?.funcionario_id ?? ""}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o funcionário
@@ -81,17 +79,17 @@ export function AsoForm({
                     {f.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
 
             <div className="grid gap-1.5">
               <Label htmlFor="tipo">Tipo *</Label>
-              <select
+              <SelectNativo
                 id="tipo"
                 name="tipo"
                 required
                 defaultValue={aso?.tipo ?? ""}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o tipo
@@ -101,7 +99,7 @@ export function AsoForm({
                     {t}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -191,7 +189,7 @@ export function ExcluirAsoBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

@@ -56,9 +56,7 @@ import { lerFaturaLocacao, type LeituraFaturaLocacao } from "./ia-actions"
 import { CATEGORIAS_LOCACAO, type CategoriaLocacao, type SugestaoCobranca } from "@/lib/locacao-periodo"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type Opcao = { id: string; rotulo: string }
 
@@ -210,13 +208,13 @@ function CamposContrato({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor={id("responsavel_id")}>Responsável</Label>
-        <select
+        <SelectNativo
           id={id("responsavel_id")}
           name="responsavel_id"
           defaultValue={
             atual ? (atual.responsavel_id ?? "") : responsavelPadraoId
           }
-          className={SELECT}
+
         >
           {atual && !atual.responsavel_id && (
             <option value="">(não informado)</option>
@@ -226,16 +224,16 @@ function CamposContrato({
               {u.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor={id("departamento_id")}>Departamento</Label>
-        <select
+        <SelectNativo
           id={id("departamento_id")}
           name="departamento_id"
           value={depto}
           onChange={(e) => setDepto(e.target.value)}
-          className={SELECT}
+
         >
           <option value="">(não informado)</option>
           {departamentos.map((d) => (
@@ -243,7 +241,7 @@ function CamposContrato({
               {d.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor={id("centro_custo_id")}>Centro de custo</Label>
@@ -253,13 +251,13 @@ function CamposContrato({
             <input type="hidden" name="departamento_original" value={atual.departamento_id ?? ""} />
           </>
         )}
-        <select
+        <SelectNativo
           id={id("centro_custo_id")}
           name="centro_custo_id"
           value={centroValor}
           onChange={(e) => setCentro(e.target.value)}
           disabled={!depto}
-          className={SELECT}
+
         >
           <option value="">
             {!depto
@@ -273,7 +271,7 @@ function CamposContrato({
               {c.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5 sm:col-span-2">
         <Label htmlFor={id("finalidade")}>Finalidade do aluguel</Label>
@@ -310,12 +308,12 @@ function CamposContrato({
         {uso === "dedicado" && (
           <div className="grid gap-1.5">
             <Label htmlFor={id("condutor_dedicado_id")}>Condutor dedicado *</Label>
-            <select
+            <SelectNativo
               id={id("condutor_dedicado_id")}
               name="condutor_dedicado_id"
               required
               defaultValue={atual?.condutor_dedicado_id ?? ""}
-              className={SELECT}
+
             >
               <option value="" disabled>
                 Escolha o condutor…
@@ -325,7 +323,7 @@ function CamposContrato({
                   {c.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         )}
         <div className="grid gap-1.5">
@@ -513,19 +511,19 @@ export function GerarOrdemAluguelForm({
         <Label htmlFor={`categoria-${contratoId}`} className="text-xs">
           O que está sendo cobrado
         </Label>
-        <select
+        <SelectNativo
           id={`categoria-${contratoId}`}
           name="categoria"
           value={categoria}
           onChange={(e) => trocarCategoria(e.target.value as CategoriaLocacao)}
-          className={`${SELECT} h-8`}
+
         >
           {CATEGORIAS_LOCACAO.map((c) => (
             <option key={c.valor} value={c.valor}>
               {c.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-2">
         <div className="grid gap-1">
@@ -614,18 +612,18 @@ export function GerarOrdemAluguelForm({
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="grid gap-1">
                 <Label className="text-xs" htmlFor={`inf-veiculo-${contratoId}`}>Veículo *</Label>
-                <select
+                <SelectNativo
                   id={`inf-veiculo-${contratoId}`}
                   name="infracao_veiculo_id"
                   required
                   defaultValue={veiculosDoContrato.length === 1 ? veiculosDoContrato[0].id : ""}
-                  className={`${SELECT} h-8`}
+
                 >
                   <option value="" disabled>Escolha</option>
                   {veiculosDoContrato.map((v) => (
                     <option key={v.id} value={v.id}>{v.rotulo}</option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1">
                 <Label className="text-xs" htmlFor={`inf-data-${contratoId}`}>Data da infração *</Label>
@@ -639,21 +637,21 @@ export function GerarOrdemAluguelForm({
               </div>
               <div className="grid gap-1">
                 <Label className="text-xs" htmlFor={`inf-condutor-${contratoId}`}>Condutor</Label>
-                <select id={`inf-condutor-${contratoId}`} name="infracao_condutor_id" defaultValue="" className={`${SELECT} h-8`}>
+                <SelectNativo id={`inf-condutor-${contratoId}`} name="infracao_condutor_id" defaultValue="">
                   <option value="">Quem estava com o carro no dia</option>
                   {condutores.map((c) => (
                     <option key={c.id} value={c.id}>{c.rotulo}</option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1">
                 <Label className="text-xs" htmlFor={`inf-tipo-${contratoId}`}>Gravidade *</Label>
-                <select id={`inf-tipo-${contratoId}`} name="infracao_tipo" required defaultValue="" className={`${SELECT} h-8`}>
+                <SelectNativo id={`inf-tipo-${contratoId}`} name="infracao_tipo" required defaultValue="">
                   <option value="" disabled>Escolha</option>
                   {TIPOS_INFRACAO.map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1">
                 <Label className="text-xs" htmlFor={`inf-orgao-${contratoId}`}>Órgão autuador *</Label>
@@ -817,9 +815,6 @@ export function FinalizarContratoForm({ contratoId }: { contratoId: string }) {
 
 type Estado = { erro?: string; ok?: string }
 
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
-
 /** Ação que fecha o diálogo quando o servidor confirma. */
 function useAcaoDoDialogo(
   acao: (prev: Estado, dados: FormData) => Promise<Estado>,
@@ -883,12 +878,12 @@ export function EditarContratoDialog({
             />
             <div className="grid gap-1.5">
               <Label htmlFor="ed_motivo">Motivo da alteração *</Label>
-              <textarea
+              <Textarea
                 id="ed_motivo"
                 name="motivo"
                 rows={2}
                 required
-                className={TEXTAREA}
+
               />
             </div>
             <DialogFooter>
@@ -1001,12 +996,12 @@ export function ProrrogarContratoDialog({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor={`pr_motivo_${contratoId}`}>Observação</Label>
-              <textarea
+              <Textarea
                 id={`pr_motivo_${contratoId}`}
                 name="motivo"
                 rows={2}
                 placeholder="Ex.: prorrogação por mais 10 dias para a assembleia de Macaé"
-                className={TEXTAREA}
+
               />
             </div>
             <DialogFooter>
@@ -1181,12 +1176,12 @@ export function VincularVeiculoForm({
     <form action={formAction} {...envio} className="grid gap-1">
       <input type="hidden" name="contrato_id" value={contratoId} />
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <SelectNativo
           name="veiculo_id"
           required
           defaultValue=""
           aria-label="Veículo para vincular"
-          className={`${SELECT} h-8 max-w-64 flex-1`}
+          className="max-w-64 flex-1"
         >
           <option value="" disabled>
             Vincular veículo…
@@ -1197,7 +1192,7 @@ export function VincularVeiculoForm({
               {v.outroContrato ? " (sai do outro contrato)" : ""}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Input
           name="km_franquia"
           inputMode="numeric"
@@ -1297,13 +1292,13 @@ export function ReabrirContratoDialog({ contratoId }: { contratoId: string }) {
               <Label htmlFor={`re_motivo_${contratoId}`}>
                 Motivo da reabertura *
               </Label>
-              <textarea
+              <Textarea
                 id={`re_motivo_${contratoId}`}
                 name="motivo"
                 rows={2}
                 required
                 placeholder="Ex.: finalizado por engano; a locação continua"
-                className={TEXTAREA}
+
               />
             </div>
             <DialogFooter>
@@ -1370,12 +1365,12 @@ export function TrocarCondutorDialog({
             )}
             <div className="grid gap-1.5">
               <Label htmlFor={`tc_condutor_${contratoId}`}>Novo condutor *</Label>
-              <select
+              <SelectNativo
                 id={`tc_condutor_${contratoId}`}
                 name="condutor_dedicado_id"
                 required
                 defaultValue=""
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o condutor…
@@ -1385,17 +1380,17 @@ export function TrocarCondutorDialog({
                     {c.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor={`tc_motivo_${contratoId}`}>Motivo *</Label>
-              <textarea
+              <Textarea
                 id={`tc_motivo_${contratoId}`}
                 name="motivo"
                 rows={2}
                 required
                 placeholder="Ex.: o diretor saiu de licença; o carro passa ao suplente"
-                className={TEXTAREA}
+
               />
             </div>
             <DialogFooter>
@@ -1440,7 +1435,7 @@ export function FranquiaForm({
         className="h-7 w-28 text-xs"
       />
       <span className="text-muted-foreground text-xs">km/mês</span>
-      <Button type="submit" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={pendente}>
+      <Button type="submit" size="sm" variant="ghost" className="px-2 text-xs" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : "Salvar"}
       </Button>
       {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}

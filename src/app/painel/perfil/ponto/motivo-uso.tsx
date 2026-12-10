@@ -47,7 +47,7 @@ export function MotivoUsoDoDia({
             </Button>
           </>
         ) : (
-          <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setAbrindo(true)}>
+          <Button type="button" variant="outline" size="sm" className="text-xs" onClick={() => setAbrindo(true)}>
             Informar o motivo
           </Button>
         )}

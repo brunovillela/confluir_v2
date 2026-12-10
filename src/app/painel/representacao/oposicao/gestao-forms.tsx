@@ -43,9 +43,7 @@ import {
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { CampoMotivo } from "./oposicao-forms"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** "123.***.***-01": a lista não expõe o CPF inteiro; a página da oposição, sim. */
 function cpfParcial(cpf: string): string {
@@ -364,7 +362,7 @@ export function RegistrarEnvio({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor={`meio-${empresaId ?? "sem"}`}>Meio</Label>
-          <select id={`meio-${empresaId ?? "sem"}`} name="meio" required defaultValue="" className={SELECT}>
+          <SelectNativo id={`meio-${empresaId ?? "sem"}`} name="meio" required defaultValue="" className="truncate">
             <option value="" disabled>
               Escolha…
             </option>
@@ -373,7 +371,7 @@ export function RegistrarEnvio({
                 {m.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`ref-${empresaId ?? "sem"}`}>Referência</Label>
@@ -435,12 +433,12 @@ export function CompletarMatricula({ opositorId, campanhaId }: { opositorId: str
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="completar_origem">De onde veio</Label>
-          <select
+          <SelectNativo
             id="completar_origem"
             name="origem"
             required
             defaultValue=""
-            className="border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+
           >
             <option value="" disabled>
               Escolha…
@@ -450,7 +448,7 @@ export function CompletarMatricula({ opositorId, campanhaId }: { opositorId: str
                 {o.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <Button type="submit" disabled={pendente}>
           {pendente && <Loader2 className="animate-spin" />}

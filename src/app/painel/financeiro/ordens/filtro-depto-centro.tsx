@@ -1,9 +1,7 @@
 "use client"
 
 import { useState } from "react"
-
-const CLS_SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Departamento + Centro de custo encadeados: ao escolher um departamento, o
@@ -35,7 +33,7 @@ export function FiltroDeptoCentro({
         <span className="text-muted-foreground text-xs font-medium">
           Departamento
         </span>
-        <select
+        <SelectNativo
           name="departamento"
           value={depto}
           onChange={(e) => {
@@ -43,7 +41,7 @@ export function FiltroDeptoCentro({
             setCentro("")
           }}
           aria-label="Departamento"
-          className={CLS_SELECT}
+
         >
           <option value="">Todos</option>
           {departamentos.map((d) => (
@@ -51,19 +49,19 @@ export function FiltroDeptoCentro({
               {d.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
 
       <div className="grid gap-1.5">
         <span className="text-muted-foreground text-xs font-medium">
           Centro de custo
         </span>
-        <select
+        <SelectNativo
           name="centroCusto"
           value={centroValido}
           onChange={(e) => setCentro(e.target.value)}
           aria-label="Centro de custo"
-          className={CLS_SELECT}
+
         >
           <option value="">
             {depto ? "Todos do departamento" : "Todos"}
@@ -73,7 +71,7 @@ export function FiltroDeptoCentro({
               {c.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
     </>
   )

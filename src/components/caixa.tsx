@@ -17,6 +17,7 @@ import {
 import type { MovimentacaoCaixa, SituacaoConta } from "@/lib/db/caixa"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { cn } from "@/lib/utils"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Badge da situação da conta de caixa. */
 export function SituacaoContaBadge({
@@ -307,20 +308,20 @@ export function ExtratoCaixa({
         <span className="flex items-center gap-2">
           <label className="flex items-center gap-1">
             Por página
-            <select
+            <SelectNativo
               value={porPagina}
               onChange={(e) => {
                 setPorPagina(Number(e.target.value))
                 setPagina(1)
               }}
-              className="border-input bg-background text-foreground h-7 rounded-md border px-1 text-xs [color-scheme:light] dark:[color-scheme:dark]"
+              className="w-auto h-7 px-1 text-xs md:text-xs"
             >
               {POR_PAGINA.map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </label>
           <Button
             type="button"

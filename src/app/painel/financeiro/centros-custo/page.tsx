@@ -1,11 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Plus, Search, Tags } from "lucide-react"
+import { ArrowLeft, Plus, Tags } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -24,11 +23,10 @@ import { podeAcessar } from "@/lib/permissoes"
 import { semAcento } from "@/lib/texto"
 
 import { ListaCadastrosNoCentro } from "./cadastros-no-centro"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = { title: "Centros de custo — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function CentrosCustoPage({
   searchParams,
@@ -159,21 +157,17 @@ export default async function CentrosCustoPage({
       )}
 
       <form method="GET" className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-sm">
-          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input
-            name="busca"
-            defaultValue={sp.busca ?? ""}
-            placeholder="Nome, código ou classificador"
-            className="pl-8"
-            aria-label="Buscar centro de custo"
-          />
-        </div>
-        <select
+        <CampoBusca
+          name="busca"
+          defaultValue={sp.busca ?? ""}
+          placeholder="Nome, código ou classificador"
+          aria-label="Buscar centro de custo"
+        />
+        <SelectNativo
           name="tipo"
           defaultValue={tipo}
           aria-label="Filtrar por tipo"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="">Todos os tipos</option>
           {tipos.map((t) => (
@@ -181,17 +175,17 @@ export default async function CentrosCustoPage({
               {t}
             </option>
           ))}
-        </select>
-        <select
+        </SelectNativo>
+        <SelectNativo
           name="situacao"
           defaultValue={situacao}
           aria-label="Filtrar por situação"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todas">Todas</option>
           <option value="usaveis">Usáveis</option>
           <option value="nao_usaveis">Não usáveis</option>
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="secondary">
           Buscar
         </Button>

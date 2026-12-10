@@ -23,9 +23,7 @@ import {
   ignorarLancamentoAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 max-w-full rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function Recado({ estado }: { estado: EstadoForm }) {
   if (estado.erro) return <span className="text-destructive text-xs">{estado.erro}</span>
@@ -150,7 +148,7 @@ export function AcoesLancamento({
       {criando && (
         <form action={aCriar} {...envio4} className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="lancamento_id" value={lancamentoId} />
-          <select name="remessa_id" defaultValue="" className={SELECT} required>
+          <SelectNativo name="remessa_id" defaultValue="" className="w-auto max-w-full" required>
             <option value="" disabled>
               Remessa…
             </option>
@@ -159,8 +157,8 @@ export function AcoesLancamento({
                 {r.rotulo}
               </option>
             ))}
-          </select>
-          <select name="fonte_id" defaultValue="" className={SELECT} required>
+          </SelectNativo>
+          <SelectNativo name="fonte_id" defaultValue="" className="w-auto max-w-full" required>
             <option value="" disabled>
               Fonte pagadora…
             </option>
@@ -169,7 +167,7 @@ export function AcoesLancamento({
                 {f.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <Button type="submit" size="sm" disabled={pCriar}>
             {pCriar ? <Loader2 className="animate-spin" /> : <Check />}
             Registrar {formatarMoeda(valor)}

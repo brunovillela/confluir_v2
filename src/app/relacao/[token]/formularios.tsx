@@ -11,9 +11,7 @@ import { rotuloCompetencia } from "@/lib/repasse"
 
 import { confirmarComunicacaoAction, prepararEnvioAction, registrarEnvioAction, type EstadoLink } from "./actions"
 import { mensagemErro } from "@/lib/erro-amigavel"
-
-const SELECT =
-  "border-input bg-background text-foreground h-10 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const TIPOS_ARQUIVO: Record<string, string> = {
   pdf: "application/pdf",
@@ -122,7 +120,7 @@ export function EnviarRelacao({
       <input type="hidden" name="token" value={token} />
       <div className="grid gap-1.5">
         <Label htmlFor="competencia">Competência{mostrarTipo ? " e tipo de contribuição" : ""}</Label>
-        <select id="competencia" name="competencia" className={SELECT} defaultValue={`${opcoes[0].competencia}|${opcoes[0].tipo}`}>
+        <SelectNativo id="competencia" name="competencia" defaultValue={`${opcoes[0].competencia}|${opcoes[0].tipo}`}>
           {opcoes.map((o) => (
             <option key={`${o.competencia}|${o.tipo}`} value={`${o.competencia}|${o.tipo}`}>
               {rotuloCompetencia(o.competencia)}
@@ -130,7 +128,7 @@ export function EnviarRelacao({
               {o.pendente ? " (pendente)" : ""}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
 
       <label className="flex items-center gap-2 text-sm">

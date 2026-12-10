@@ -24,9 +24,7 @@ import type {
   ModalPassagem,
   QuartoPedido,
 } from "@/lib/viagens-constantes"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Opcao = { id: string; nome: string }
 export type PessoaParaViagem = { usuarioId: string; nome: string; departamentoId: string | null }
@@ -397,11 +395,11 @@ export function ViagemForm({
                   <Label htmlFor="beneficiario_usuario_id">
                     {beneficiario === "diretor" ? "Diretor(a) *" : "Funcionário(a) *"}
                   </Label>
-                  <select
+                  <SelectNativo
                     id="beneficiario_usuario_id"
                     name="beneficiario_usuario_id"
                     required
-                    className={SELECT}
+
                     value={pessoaId}
                     onChange={(e) => {
                       setPessoaId(e.target.value)
@@ -415,7 +413,7 @@ export function ViagemForm({
                         {p.nome}
                       </option>
                     ))}
-                  </select>
+                  </SelectNativo>
                   {listaPessoas.length === 0 && (
                     <p className="text-muted-foreground text-xs">
                       Ninguém disponível neste quadro.
@@ -440,10 +438,10 @@ export function ViagemForm({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="departamento_id">Departamento que banca</Label>
-              <select
+              <SelectNativo
                 id="departamento_id"
                 name="departamento_id"
-                className={SELECT}
+
                 value={departamentoId}
                 onChange={(e) => setDepartamentoId(e.target.value)}
               >
@@ -453,14 +451,14 @@ export function ViagemForm({
                     {d.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="evento_id">Evento (se houver)</Label>
-              <select
+              <SelectNativo
                 id="evento_id"
                 name="evento_id"
-                className={SELECT}
+
                 value={evento}
                 onChange={(e) => {
                   setEvento(e.target.value)
@@ -480,15 +478,15 @@ export function ViagemForm({
                   </optgroup>
                 )}
                 <option value="__externo">Evento externo (de outra entidade)…</option>
-              </select>
+              </SelectNativo>
             </div>
             {projetos.length > 0 && !edicao && (
               <div className="grid gap-1.5">
                 <Label htmlFor="projeto_id">Projeto (se houver)</Label>
-                <select
+                <SelectNativo
                   id="projeto_id"
                   name="projeto_id"
-                  className={SELECT}
+
                   value={projetoId}
                   onChange={(e) => setProjetoId(e.target.value)}
                 >
@@ -498,7 +496,7 @@ export function ViagemForm({
                       {p.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             )}
             {evento === "__externo" && (
@@ -560,7 +558,7 @@ export function ViagemForm({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="text-destructive hover:text-destructive h-7 px-2"
+                        className="text-destructive hover:text-destructive px-2"
                         onClick={() => remover(item.chave)}
                       >
                         <Trash2 />
@@ -571,8 +569,8 @@ export function ViagemForm({
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div className="grid gap-1.5">
                       <Label>Tipo *</Label>
-                      <select
-                        className={SELECT}
+                      <SelectNativo
+
                         value={item.modal}
                         onChange={(e) =>
                           atualizar(item.chave, { modal: e.target.value as ModalPassagem })
@@ -580,7 +578,7 @@ export function ViagemForm({
                       >
                         <option value="aerea">Aérea</option>
                         <option value="rodoviaria">Rodoviária</option>
-                      </select>
+                      </SelectNativo>
                     </div>
                     <div className="grid gap-1.5">
                       <Label>Origem *</Label>
@@ -672,7 +670,7 @@ export function ViagemForm({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="text-destructive hover:text-destructive h-7 px-2"
+                        className="text-destructive hover:text-destructive px-2"
                         onClick={() => remover(item.chave)}
                       >
                         <Trash2 />
@@ -816,15 +814,15 @@ function HorarioCampo({
     <div className="grid gap-1.5">
       <Label>{rotulo}</Label>
       <div className="flex gap-2">
-        <select
+        <SelectNativo
           aria-label={`${rotulo}: até ou a partir de`}
-          className={`${SELECT} w-auto`}
+          className="w-auto"
           value={criterio}
           onChange={(e) => onCriterio(e.target.value as CriterioHorario)}
         >
           <option value="ate">até</option>
           <option value="depois">a partir de</option>
-        </select>
+        </SelectNativo>
         <Input
           type="time"
           aria-label={`${rotulo}: horário`}

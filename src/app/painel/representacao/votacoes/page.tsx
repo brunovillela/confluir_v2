@@ -20,10 +20,11 @@ import { hrefAssembleia, hrefFonte, RAIZ_VOTACOES, SEM_FONTE } from "@/lib/votac
 
 import { linkUnicoVotacao } from "./actions"
 import { ContagemRegressiva } from "./contagem-regressiva"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Votações — Confluir" }
 
-const INPUT = "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none"
 const ORDENS: OrdemFontes[] = ["nome", "campanhas", "proxima", "ultima", "participacao"]
 
 type Busca = {
@@ -228,31 +229,31 @@ export default async function VotacoesPage({ searchParams }: { searchParams: Pro
         </CardHeader>
         <CardContent className="grid gap-4">
           <form action={RAIZ_VOTACOES} className="flex flex-wrap items-center gap-2">
-            <input type="search" name="busca" defaultValue={filtros.busca} placeholder="Fonte, CNPJ ou tema da campanha" className={`${INPUT} w-64 max-w-full`} />
+            <Input type="search" name="busca" defaultValue={filtros.busca} placeholder="Fonte, CNPJ ou tema da campanha" className="w-64 max-w-full" />
             {fontes.grupos.length > 0 && (
-              <select name="grupo" defaultValue={filtros.grupo} className={INPUT} aria-label="Grupo empresarial">
+              <SelectNativo name="grupo" defaultValue={filtros.grupo} className="w-auto" aria-label="Grupo empresarial">
                 <option value="">Todos os grupos</option>
                 {fontes.grupos.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             )}
-            <select name="situacao" defaultValue={filtros.situacao} className={INPUT} aria-label="Situação">
+            <SelectNativo name="situacao" defaultValue={filtros.situacao} className="w-auto" aria-label="Situação">
               <option value="">Todas as situações</option>
               <option value="abertas">Com campanha aberta</option>
               <option value="encerradas">Só encerradas</option>
-            </select>
+            </SelectNativo>
             {fontes.anos.length > 0 && (
-              <select name="ano" defaultValue={filtros.ano} className={INPUT} aria-label="Ano">
+              <SelectNativo name="ano" defaultValue={filtros.ano} className="w-auto" aria-label="Ano">
                 <option value="">Todos os anos</option>
                 {fontes.anos.map((a) => (
                   <option key={a} value={a}>
                     {a}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             )}
             {/* A ordem escolhida nos títulos da tabela segue ao filtrar. */}
             {filtros.ordem !== "proxima" && <input type="hidden" name="ordem" value={filtros.ordem} />}

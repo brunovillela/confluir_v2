@@ -19,13 +19,11 @@ import { listarEntidadesApoiadas } from "@/lib/db/fornecedores"
 import { formatarCnpjCpf } from "@/lib/mascaras"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = {
   title: "Entidades apoiadas — Confluir",
 }
-
-const INPUT_FILTRO =
-  "border-input bg-background text-foreground h-9 w-64 max-w-full rounded-md border px-3 text-sm shadow-xs outline-none"
 
 export default async function EntidadesApoiadasPage({
   searchParams,
@@ -85,12 +83,12 @@ export default async function EntidadesApoiadasPage({
         action="/painel/institucional/ajudas/entidades"
         className="flex flex-wrap items-center gap-2"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Nome, razão social ou CNPJ/CPF"
-          className={INPUT_FILTRO}
+          className="w-64 max-w-full"
         />
         <label className="text-muted-foreground flex items-center gap-2 text-sm">
           <input type="checkbox" name="inativas" value="1" defaultChecked={comInativas} />

@@ -20,9 +20,8 @@ import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { ErroNoCampo } from "@/components/ui/erro-no-campo"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { porcentagemTexto, valorReembolsavel } from "@/lib/reembolsos-calculo"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export function SolicitarReembolsoForm({
   tipos,
@@ -84,13 +83,13 @@ export function SolicitarReembolsoForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="tipo_id">Tipo de reembolso *</Label>
-              <select
+              <SelectNativo
                 id="tipo_id"
                 name="tipo_id"
                 required
                 value={tipoId}
                 onChange={(e) => setTipoId(e.target.value)}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o tipo
@@ -100,7 +99,7 @@ export function SolicitarReembolsoForm({
                     {t.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="valor_solicitado">Valor da despesa (R$) *</Label>
@@ -153,13 +152,13 @@ export function SolicitarReembolsoForm({
             </div>
             <div className="grid gap-1.5 sm:col-span-2">
               <Label htmlFor="descricao">Descrição da despesa *</Label>
-              <textarea
+              <Textarea
                 id="descricao"
                 name="descricao"
                 rows={2}
                 required
                 placeholder="Ex.: mensalidade da creche — junho/2026"
-                className="border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+
               />
             </div>
           </div>
@@ -202,7 +201,7 @@ export function CancelarReembolsoBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <X />}
         Cancelar

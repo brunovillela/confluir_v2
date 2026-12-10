@@ -17,9 +17,7 @@ import {
   removerMembroGhe,
 } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT_CLS =
-  "border-input bg-background h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Criar/editar GHE (nome + descrição). */
 export function GheForm({
@@ -141,11 +139,11 @@ export function MembrosGhe({
       )}
       <form action={action} {...envio3} className="flex items-end gap-2">
         <input type="hidden" name="ghe_id" value={gheId} />
-        <select
+        <SelectNativo
           name="funcionario_id"
           required
           defaultValue=""
-          className={`${SELECT_CLS} flex-1`}
+          className="flex-1"
         >
           <option value="" disabled>
             Escolha um funcionário…
@@ -155,7 +153,7 @@ export function MembrosGhe({
               {o.nome ?? "(sem nome)"}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="secondary" disabled={pend}>
           {pend && <Loader2 className="animate-spin" />}
           Adicionar
@@ -176,7 +174,7 @@ function BotaoRemoverMembro({ id, gheId }: { id: string; gheId: string }) {
         variant="ghost"
         size="sm"
         disabled={pend}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pend ? (
           <Loader2 className="size-3.5 animate-spin" />

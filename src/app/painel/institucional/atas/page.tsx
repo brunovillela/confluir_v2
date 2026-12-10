@@ -25,11 +25,10 @@ import {
   TIPOS_REUNIAO,
   type TipoReuniao,
 } from "@/lib/atas-constantes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Atas de reunião — Confluir" }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function AtasPage({
   searchParams,
@@ -97,29 +96,29 @@ export default async function AtasPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/institucional/atas"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Título ou órgão"
-          className={`${SELECT} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
-        <select name="tipo" defaultValue={tipo} className={SELECT}>
+        <SelectNativo name="tipo" defaultValue={tipo} className="w-auto max-w-52 truncate">
           <option value="todos">Todos os tipos</option>
           {TIPOS_REUNIAO.map((t) => (
             <option key={t.chave} value={t.chave}>
               {t.rotulo}
             </option>
           ))}
-        </select>
-        <select name="mandato" defaultValue={mandatoId} className={SELECT}>
+        </SelectNativo>
+        <SelectNativo name="mandato" defaultValue={mandatoId} className="w-auto max-w-52 truncate">
           <option value="">Todos os mandatos</option>
           {mandatos.map((m) => (
             <option key={m.id} value={m.id}>
               {m.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>

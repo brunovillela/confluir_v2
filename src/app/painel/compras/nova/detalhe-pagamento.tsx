@@ -19,6 +19,8 @@ import type {
 import { ACEITA_NOTA, LIMITE_ENVIO, prepararArquivo } from "@/lib/arquivo-envio"
 import { meiosDoFornecedor } from "./pagamento-actions"
 import { CampoTipoChavePix } from "@/components/campo-tipo-chave-pix"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export type CartaoOpcao = { id: string; nome: string }
 export type CaixaOpcao = {
@@ -27,11 +29,6 @@ export type CaixaOpcao = {
   responsavel: string | null
   saldo: number
 }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 font-mono text-xs shadow-xs outline-none"
 
 const NOVA = "nova"
 
@@ -111,7 +108,7 @@ export function DetalhePagamento({
             Financeiro → Cartões.
           </p>
         ) : (
-          <select id="cartao_id" name="cartao_id" required defaultValue="" className={SELECT}>
+          <SelectNativo id="cartao_id" name="cartao_id" required defaultValue="" className="truncate">
             <option value="" disabled>
               Escolha o cartão
             </option>
@@ -120,7 +117,7 @@ export function DetalhePagamento({
                 {c.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         )}
       </div>
     )
@@ -137,12 +134,12 @@ export function DetalhePagamento({
           </p>
         ) : (
           <>
-            <select
+            <SelectNativo
               id="caixa_conta_id"
               name="caixa_conta_id"
               required
               defaultValue={padrao?.caixaContaId && caixas.some((c) => c.id === padrao.caixaContaId) ? padrao.caixaContaId : ""}
-              className={SELECT}
+              className="truncate"
             >
               <option value="" disabled>
                 Escolha a conta de caixa
@@ -153,7 +150,7 @@ export function DetalhePagamento({
                   {c.responsavel ? ` — ${c.responsavel}` : ""}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <p className="text-muted-foreground text-xs">
               {futuro
                 ? "O valor sai desta conta quando a ordem for paga."
@@ -173,14 +170,14 @@ export function DetalhePagamento({
             ? "Código Pix copia e cola (ou o conteúdo do QR Code) para o pagamento *"
             : "Código Pix copia e cola usado no pagamento *"}
         </Label>
-        <textarea
+        <Textarea
           id="pix_codigo"
           name="pix_codigo"
           required
           rows={3}
           defaultValue={padrao?.pixCodigo ?? ""}
           placeholder="00020126…"
-          className={TEXTAREA}
+          className="font-mono text-xs md:text-xs"
         />
       </div>
     )
@@ -284,13 +281,13 @@ export function DetalhePagamento({
     <div className="grid gap-3 md:col-span-3">
       <div className="grid gap-1.5 md:max-w-xl">
         <Label htmlFor="dados_bancarios_id">{rotulo}</Label>
-        <select
+        <SelectNativo
           id="dados_bancarios_id"
           name="dados_bancarios_id"
           required
           value={valorEscolha}
           onChange={(e) => setEscolha(e.target.value)}
-          className={SELECT}
+          className="truncate"
         >
           <option value="" disabled>
             {ePix ? "Escolha a chave" : "Escolha a conta"}
@@ -303,7 +300,7 @@ export function DetalhePagamento({
           <option value={NOVA}>
             {ePix ? "Informar outra chave…" : "Informar outra conta…"}
           </option>
-        </select>
+        </SelectNativo>
         {opcoes.length === 0 && (
           <p className="text-muted-foreground text-xs">
             {favorecido === "fornecedor" ? "O fornecedor" : "O beneficiário"} não tem {ePix ? "chave Pix" : "conta"} cadastrada:
@@ -350,13 +347,13 @@ export function DetalhePagamento({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="conta_tipo">Tipo *</Label>
-              <select id="conta_tipo" name="conta_tipo" required defaultValue="corrente" className={SELECT}>
+              <SelectNativo id="conta_tipo" name="conta_tipo" required defaultValue="corrente" className="truncate">
                 {TIPOS_CONTA.map((t) => (
                   <option key={t.valor} value={t.valor}>
                     {t.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="conta_favorecido">Favorecido *</Label>

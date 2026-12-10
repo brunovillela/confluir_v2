@@ -21,9 +21,7 @@ import {
   salvarGrupoAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Opcao = { id: string; nome: string }
 
@@ -119,11 +117,11 @@ export function GrupoForm({
         {centralizada && representadas && (
           <div className="grid max-w-md gap-1.5">
             <Label htmlFor="empresa_pagadora_id">Empresa pagadora (faz o repasse)</Label>
-            <select
+            <SelectNativo
               id="empresa_pagadora_id"
               name="empresa_pagadora_id"
               defaultValue={grupo?.empresaPagadoraId ?? ""}
-              className={SELECT}
+              className="truncate"
             >
               <option value="">A primeira empresa representada</option>
               {representadas.map((r) => (
@@ -131,7 +129,7 @@ export function GrupoForm({
                   {r.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         )}
       </div>
@@ -192,7 +190,7 @@ export function AdicionarEmpregador({ grupoId, opcoes }: { grupoId: string; opco
       <input type="hidden" name="grupo_id" value={grupoId} />
       <Label htmlFor="empresa_id">Empregador representado</Label>
       <div className="flex gap-2">
-        <select id="empresa_id" name="empresa_id" required defaultValue="" className={SELECT}>
+        <SelectNativo id="empresa_id" name="empresa_id" required defaultValue="" className="truncate">
           <option value="" disabled>
             {opcoes.length ? "Escolha um empregador" : "Nenhum empregador fora de grupo"}
           </option>
@@ -201,7 +199,7 @@ export function AdicionarEmpregador({ grupoId, opcoes }: { grupoId: string; opco
               {o.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" disabled={pendente || opcoes.length === 0}>
           {pendente ? <Loader2 className="animate-spin" /> : <Plus />}
           Incluir

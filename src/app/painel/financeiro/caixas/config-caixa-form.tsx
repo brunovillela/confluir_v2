@@ -9,9 +9,7 @@ import { Label } from "@/components/ui/label"
 
 import { salvarCentroCaixaAction } from "./config-actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Centro de custo do DÉBITO das compras pagas em dinheiro (conta do caixa). */
 export function ConfigCaixaForm({
@@ -33,11 +31,11 @@ export function ConfigCaixaForm({
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid min-w-0 flex-1 gap-1.5 sm:max-w-md">
           <Label htmlFor="centro_custo_caixa_id">Centro de custo do caixa (débito)</Label>
-          <select
+          <SelectNativo
             id="centro_custo_caixa_id"
             name="centro_custo_caixa_id"
             defaultValue={atual ?? ""}
-            className={SELECT}
+            className="truncate"
           >
             <option value="">Não definido</option>
             {centros.map((c) => (
@@ -45,7 +43,7 @@ export function ConfigCaixaForm({
                 {c.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <Button type="submit" variant="outline" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Save />}

@@ -30,9 +30,8 @@ import {
 } from "@/lib/veiculos-constantes"
 
 import { lerFiltrosBase, POR_PAGINA_PADRAO, type Aba, type Params } from "./filtros"
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export type ContextoCondutor = {
   usuarioId: string
@@ -74,20 +73,20 @@ function Filtros({ ctx, children }: { ctx: Contexto; children?: React.ReactNode 
       {p.ordem && <input type="hidden" name="ordem" value={p.ordem} />}
       {p.dir && <input type="hidden" name="dir" value={p.dir} />}
       <Campo rotulo="Veículo" id="f-veiculo">
-        <select id="f-veiculo" name="veiculo" defaultValue={p.veiculo ?? ""} className={CAMPO}>
+        <SelectNativo id="f-veiculo" name="veiculo" defaultValue={p.veiculo ?? ""}>
           <option value="">Todos</option>
           {ctx.veiculos.map((v) => (
             <option key={v.id} value={v.id}>
               {v.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </Campo>
       <Campo rotulo="De" id="f-de">
-        <input id="f-de" name="de" type="date" defaultValue={p.de ?? ""} className={CAMPO} />
+        <Input id="f-de" name="de" type="date" defaultValue={p.de ?? ""} />
       </Campo>
       <Campo rotulo="Até" id="f-ate">
-        <input id="f-ate" name="ate" type="date" defaultValue={p.ate ?? ""} className={CAMPO} />
+        <Input id="f-ate" name="ate" type="date" defaultValue={p.ate ?? ""} />
       </Campo>
       {children}
       <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
@@ -177,11 +176,11 @@ export async function ListaMovimentacoes({ ctx }: { ctx: Contexto }) {
     <div className="grid gap-3">
       <Filtros ctx={ctx}>
         <Campo rotulo="Situação" id="f-situacao">
-          <select id="f-situacao" name="situacao" defaultValue={situacao ?? ""} className={CAMPO}>
+          <SelectNativo id="f-situacao" name="situacao" defaultValue={situacao ?? ""}>
             <option value="">Todas</option>
             <option value="abertas">Sem devolução</option>
             <option value="devolvidas">Devolvidas</option>
-          </select>
+          </SelectNativo>
         </Campo>
         <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-3">
           <input type="checkbox" name="km" value="anormal" defaultChecked={p.km === "anormal"} className="size-4" />
@@ -278,14 +277,14 @@ export async function ListaReservas({ ctx }: { ctx: Contexto }) {
     <div className="grid gap-3">
       <Filtros ctx={ctx}>
         <Campo rotulo="Situação" id="f-situacao">
-          <select id="f-situacao" name="situacao" defaultValue={situacao ?? ""} className={CAMPO}>
+          <SelectNativo id="f-situacao" name="situacao" defaultValue={situacao ?? ""}>
             <option value="">Todas</option>
             {SITUACOES_AGENDAMENTO.map((s) => (
               <option key={s} value={s}>
                 {ROTULOS_SITUACAO_AGENDAMENTO[s]}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </Campo>
       </Filtros>
       {lista.total === 0 ? (
@@ -353,17 +352,17 @@ export async function ListaAbastecimentos({ ctx }: { ctx: Contexto }) {
     <div className="grid gap-3">
       <Filtros ctx={ctx}>
         <Campo rotulo="Combustível" id="f-combustivel">
-          <select id="f-combustivel" name="combustivel" defaultValue={combustivel ?? ""} className={CAMPO}>
+          <SelectNativo id="f-combustivel" name="combustivel" defaultValue={combustivel ?? ""}>
             <option value="">Todos</option>
             {ctx.combustiveis.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </Campo>
         <Campo rotulo="Posto ou cidade" id="f-busca">
-          <input id="f-busca" name="busca" type="search" defaultValue={busca ?? ""} className={CAMPO} />
+          <Input id="f-busca" name="busca" type="search" defaultValue={busca ?? ""} />
         </Campo>
       </Filtros>
       {lista.total === 0 ? (
@@ -425,17 +424,17 @@ export async function ListaInfracoes({ ctx }: { ctx: Contexto }) {
     <div className="grid gap-3">
       <Filtros ctx={ctx}>
         <Campo rotulo="Gravidade" id="f-tipo">
-          <select id="f-tipo" name="tipo" defaultValue={tipo ?? ""} className={CAMPO}>
+          <SelectNativo id="f-tipo" name="tipo" defaultValue={tipo ?? ""}>
             <option value="">Todas</option>
             {TIPOS_INFRACAO.map((t) => (
               <option key={t} value={t}>
                 {t}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </Campo>
         <Campo rotulo="Cobrança" id="f-cobranca">
-          <select id="f-cobranca" name="cobranca" defaultValue={cobranca ?? ""} className={CAMPO}>
+          <SelectNativo id="f-cobranca" name="cobranca" defaultValue={cobranca ?? ""}>
             <option value="">Todas</option>
             {SITUACOES_COBRANCA.map((s) => (
               <option key={s} value={s}>
@@ -443,7 +442,7 @@ export async function ListaInfracoes({ ctx }: { ctx: Contexto }) {
               </option>
             ))}
             <option value="sem">Sem cobrança (legado)</option>
-          </select>
+          </SelectNativo>
         </Campo>
       </Filtros>
       {lista.total === 0 ? (

@@ -18,11 +18,9 @@ import { indicadoresAnuais, listarRemessas } from "@/lib/db/receitas"
 import { garantirRemessas } from "@/lib/db/repasse"
 import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarMoeda } from "@/lib/formato"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Receitas — Confluir" }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function ReceitasPage({
   searchParams,
@@ -128,14 +126,14 @@ export default async function ReceitasPage({
         <label htmlFor="ano" className="text-muted-foreground text-sm">
           Indicadores de
         </label>
-        <select id="ano" name="ano" defaultValue={anoSel} className={SELECT}>
+        <SelectNativo id="ano" name="ano" defaultValue={anoSel} className="w-auto">
           <option value="todos">Todos os anos</option>
           {anos.map((a) => (
             <option key={a} value={a}>
               {a}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Aplicar
         </Button>

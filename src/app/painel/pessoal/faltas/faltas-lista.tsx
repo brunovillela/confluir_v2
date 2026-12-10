@@ -72,7 +72,7 @@ export async function ListaFaltasAno({
           <option value="autorizada">Autorizadas</option>
           <option value="recusada">Recusadas</option>
         </SelectNativo>
-        <Button type="submit" variant="secondary" size="sm">
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
         <span className="text-muted-foreground text-xs">{lista.length} registro(s)</span>

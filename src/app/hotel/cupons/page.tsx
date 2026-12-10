@@ -120,11 +120,11 @@ export default async function CuponsHotelPage({
             <input type="hidden" name="ordem" value={ordem} />
             <input type="hidden" name="dir" value={dir} />
             <div className="flex gap-2 sm:col-span-4">
-              <Button type="submit" variant="secondary" size="sm">
+              <Button type="submit" variant="secondary">
                 Filtrar
               </Button>
               {(busca || de || ate) && (
-                <Button variant="ghost" size="sm" asChild>
+                <Button variant="ghost" asChild>
                   <Link href="/hotel/cupons">Limpar</Link>
                 </Button>
               )}

@@ -7,6 +7,7 @@ import { BookOpen, BotMessageSquare, Loader2, SendHorizontal, X } from "lucide-r
 
 import { Button } from "@/components/ui/button"
 import type { FonteAjuda } from "@/lib/ajuda/fontes"
+import { Textarea } from "@/components/ui/textarea"
 
 /** Evento do menu "?" que abre o painel, mesmo com o ícone oculto. */
 export const EVENTO_ABRIR_PERGUNTA = "confluir:perguntar-ia"
@@ -234,7 +235,7 @@ export function PerguntaFlutuante() {
         className="grid gap-1.5 border-t p-2"
       >
         <div className="flex items-end gap-1.5">
-          <textarea
+          <Textarea
             ref={campo}
             value={pergunta}
             onChange={(e) => setPergunta(e.target.value)}
@@ -243,7 +244,7 @@ export function PerguntaFlutuante() {
             maxLength={1000}
             aria-label="Sua pergunta"
             placeholder="Escreva sua dúvida"
-            className="border-input bg-background focus-visible:ring-ring/50 min-w-0 flex-1 resize-none rounded-md border px-2.5 py-1.5 text-base outline-none focus-visible:ring-3 sm:text-sm"
+            className="min-w-0 flex-1 resize-none py-1.5 text-base sm:text-sm"
           />
           <Button type="submit" size="icon" aria-label="Perguntar" disabled={pendente || !pergunta.trim()}>
             <SendHorizontal />

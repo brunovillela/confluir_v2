@@ -22,12 +22,9 @@ import { ESFERAS_TRIBUTO, PERIODICIDADES_TRIBUTO } from "@/lib/tributos-constant
 
 import { lancarGuiaAction, salvarTributoAction } from "./actions"
 import { lerGuiaTributo, type LeituraGuia } from "./ia-actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario";
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
 
 type Opcao = { id: string; rotulo: string }
 
@@ -136,13 +133,13 @@ function TributoCadastro({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="trib_esfera">Esfera *</Label>
-          <select id="trib_esfera" name="esfera" defaultValue={tributo?.esfera ?? "federal"} className={SELECT}>
+          <SelectNativo id="trib_esfera" name="esfera" defaultValue={tributo?.esfera ?? "federal"} className="truncate">
             {ESFERAS_TRIBUTO.map((e) => (
               <option key={e.valor} value={e.valor}>
                 {e.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label>Órgão que recebe *</Label>
@@ -152,37 +149,37 @@ function TributoCadastro({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="trib_centro">Centro de custo</Label>
-          <select id="trib_centro" name="centro_custo_id" defaultValue={tributo?.centroCustoId ?? ""} className={SELECT}>
+          <SelectNativo id="trib_centro" name="centro_custo_id" defaultValue={tributo?.centroCustoId ?? ""} className="truncate">
             <option value="">Não informado</option>
             {centros.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="trib_depto">Departamento</Label>
-          <select id="trib_depto" name="departamento_id" defaultValue={tributo?.departamentoId ?? ""} className={SELECT}>
+          <SelectNativo id="trib_depto" name="departamento_id" defaultValue={tributo?.departamentoId ?? ""} className="truncate">
             <option value="">Não informado</option>
             {departamentos.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="grid gap-1.5">
           <Label htmlFor="trib_per">Periodicidade *</Label>
-          <select id="trib_per" name="periodicidade" value={periodicidade} onChange={(e) => setPeriodicidade(e.target.value)} className={SELECT}>
+          <SelectNativo id="trib_per" name="periodicidade" value={periodicidade} onChange={(e) => setPeriodicidade(e.target.value)} className="truncate">
             {PERIODICIDADES_TRIBUTO.map((p) => (
               <option key={p.valor} value={p.valor}>
                 {p.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="trib_dia">Dia do vencimento{periodicidade === "mensal" ? " *" : ""}</Label>
@@ -203,10 +200,10 @@ function TributoCadastro({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="trib_forma">Forma</Label>
-          <select id="trib_forma" name="forma_pagamento" defaultValue={tributo?.formaPagamento ?? "Boleto"} className={SELECT}>
+          <SelectNativo id="trib_forma" name="forma_pagamento" defaultValue={tributo?.formaPagamento ?? "Boleto"} className="truncate">
             <option value="Boleto">Boleto / código de barras</option>
             <option value="Pix (QR Code)">Pix (QR Code)</option>
-          </select>
+          </SelectNativo>
         </div>
       </div>
       <p className="text-muted-foreground -mt-2 text-xs">
@@ -215,7 +212,7 @@ function TributoCadastro({
       </p>
       <div className="grid gap-1.5">
         <Label htmlFor="trib_obs">Observações</Label>
-        <textarea id="trib_obs" name="observacoes" rows={2} defaultValue={tributo?.observacoes ?? ""} className={TEXTAREA} />
+        <Textarea id="trib_obs" name="observacoes" rows={2} defaultValue={tributo?.observacoes ?? ""} />
       </div>
       {tributo && (
         <label className="flex items-center gap-2 text-sm">

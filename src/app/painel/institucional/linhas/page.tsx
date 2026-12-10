@@ -17,11 +17,9 @@ import { formatarTelefone } from "@/lib/formato"
 import { cn } from "@/lib/utils"
 
 import { AdicionarLinha } from "./linhas-forms"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Linhas institucionais — Confluir" }
-
-const FILTRO =
-  "border-input bg-background text-foreground h-9 w-80 max-w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /** Disponibilidade: livre = sem responsável (na entidade); em uso = com alguém. */
 const SITUACOES = [
@@ -96,12 +94,12 @@ export default async function LinhasInstitucionaisPage({
       <div className="flex flex-wrap items-center gap-3">
       <form className="flex min-w-0 flex-wrap items-center gap-2" action="/painel/institucional/linhas">
         {situacao !== "todas" && <input type="hidden" name="situacao" value={situacao} />}
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={termo}
           placeholder="Número, chip, operadora ou pessoa"
-          className={FILTRO}
+          className="w-80 max-w-full"
         />
         <Button type="submit" variant="outline" size="sm">
           Filtrar

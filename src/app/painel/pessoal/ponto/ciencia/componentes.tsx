@@ -85,7 +85,7 @@ export function PedirNovaCienciaBotao({ cienciaId, remessaId }: { cienciaId: str
     <form action={formAction} className="mt-1 grid gap-1">
       <input type="hidden" name="ciencia_id" value={cienciaId} />
       <input type="hidden" name="remessa_id" value={remessaId} />
-      <Button type="submit" size="sm" variant="outline" className="h-7 w-fit" disabled={pendente} title="Corrigido fora do espelho (horas, ausência): o funcionário confere e responde de novo">
+      <Button type="submit" size="sm" variant="outline" className="w-fit" disabled={pendente} title="Corrigido fora do espelho (horas, ausência): o funcionário confere e responde de novo">
         {pendente ? <Loader2 className="animate-spin" /> : <RotateCcw />}
         Corrigido: pedir nova ciência
       </Button>

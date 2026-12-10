@@ -12,9 +12,7 @@ import {
   importarAbastecimentosAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type Opcao = { id: string; rotulo: string }
 
@@ -67,12 +65,12 @@ export function NovoAbastecimentoForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="veiculo_id">Veículo *</Label>
-          <select
+          <SelectNativo
             id="veiculo_id"
             name="veiculo_id"
             required
             defaultValue=""
-            className={SELECT}
+
           >
             <option value="" disabled>
               Escolha o veículo
@@ -82,16 +80,16 @@ export function NovoAbastecimentoForm({
                 {v.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="condutor_usuario_id">Condutor *</Label>
-          <select
+          <SelectNativo
             id="condutor_usuario_id"
             name="condutor_usuario_id"
             required
             defaultValue=""
-            className={SELECT}
+
           >
             <option value="" disabled>
               Quem abasteceu
@@ -101,7 +99,7 @@ export function NovoAbastecimentoForm({
                 {c.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="data_hora">Data e hora *</Label>

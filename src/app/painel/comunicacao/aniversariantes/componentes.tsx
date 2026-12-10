@@ -31,9 +31,7 @@ import {
   salvarPadraoAction,
 } from "./actions"
 import { melhorarParabensAction } from "./ia-actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function Retorno({ erro, ok }: { erro?: string; ok?: string }) {
   if (erro) {
@@ -101,51 +99,51 @@ export function EnvioAutomaticoForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-1.5">
           <Label htmlFor="parabens_antecedencia">Quando o parabéns chega ao filiado</Label>
-          <select
+          <SelectNativo
             id="parabens_antecedencia"
             name="parabens_antecedencia"
             defaultValue={String(config.parabensAntecedencia)}
             disabled={!temAntecedencia}
-            className={SELECT}
+
           >
             {([0, 1] as const).map((a) => (
               <option key={a} value={a}>
                 {ROTULO_ANTECEDENCIA[a]}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             Na véspera, ajuste o texto (&quot;amanhã é o seu dia&quot;) — a IA faz isso se você pedir.
           </p>
         </div>
         <div className="grid content-start gap-1.5">
           <Label htmlFor="aviso_antecedencia">Quando o aviso chega à equipe</Label>
-          <select
+          <SelectNativo
             id="aviso_antecedencia"
             name="aviso_antecedencia"
             defaultValue={String(config.avisoAntecedencia)}
             disabled={!temAntecedencia}
-            className={SELECT}
+
           >
             {([0, 1] as const).map((a) => (
               <option key={a} value={a}>
                 {ROTULO_ANTECEDENCIA[a]}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">Na véspera, a equipe se prepara para mandar os WhatsApps no dia.</p>
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
         <div className="grid content-start gap-1.5">
           <Label htmlFor="hora_envio">Hora do envio</Label>
-          <select id="hora_envio" name="hora_envio" value={hora} onChange={(e) => setHora(e.target.value)} className={SELECT}>
+          <SelectNativo id="hora_envio" name="hora_envio" value={hora} onChange={(e) => setHora(e.target.value)}>
             {HORAS_DO_DIA.map((h) => (
               <option key={h} value={h}>
                 {rotuloHora(h)}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">Hora de Brasília. Os e-mails saem em até 15 minutos.</p>
         </div>
         <div className="grid content-start gap-1.5">

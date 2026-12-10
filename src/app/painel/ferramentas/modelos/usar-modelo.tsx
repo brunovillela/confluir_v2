@@ -22,7 +22,7 @@ import {
   novaDemandaDoModeloAction,
   salvarComoModeloAction,
 } from "./actions"
-import { SELECT } from "./modelos-forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Opcao = { id: string; nome: string }
 const DATA = "[color-scheme:light] dark:[color-scheme:dark]"
@@ -73,14 +73,14 @@ export function UsarModelo({
             {modo === "projeto" && <input type="hidden" name="projeto_id" value={alvoId} />}
             <div className="grid gap-1.5">
               <Label htmlFor={`modelo-${modo}`}>Modelo</Label>
-              <select id={`modelo-${modo}`} name="modelo_id" required defaultValue="" className={SELECT}>
+              <SelectNativo id={`modelo-${modo}`} name="modelo_id" required defaultValue="">
                 <option value="">Escolha…</option>
                 {modelos.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             {modo === "nova_demanda" && (
               <div className="grid gap-1.5">
@@ -96,14 +96,14 @@ export function UsarModelo({
               {modo !== "projeto" && (
                 <div className="grid gap-1.5">
                   <Label htmlFor={`responsavel-${modo}`}>Responsável pelas tarefas</Label>
-                  <select id={`responsavel-${modo}`} name="responsavel_id" defaultValue="" className={SELECT}>
+                  <SelectNativo id={`responsavel-${modo}`} name="responsavel_id" defaultValue="">
                     <option value="">Ninguém por enquanto</option>
                     {pessoas.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.nome}
                       </option>
                     ))}
-                  </select>
+                  </SelectNativo>
                 </div>
               )}
             </div>

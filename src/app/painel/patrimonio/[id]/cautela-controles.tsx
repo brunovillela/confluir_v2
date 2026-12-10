@@ -10,9 +10,8 @@ import { type EstadoForm } from "@/lib/contas"
 
 import { encerrarCautelaAction, registrarCautelaAction } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 const DATA =
   "[color-scheme:light] dark:[color-scheme:dark]"
 
@@ -41,12 +40,12 @@ export function RegistrarCautelaForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="responsavel_id">Responsável *</Label>
-          <select
+          <SelectNativo
             id="responsavel_id"
             name="responsavel_id"
             required
             defaultValue=""
-            className={SELECT}
+
           >
             <option value="" disabled>
               Escolha o funcionário/diretor
@@ -56,7 +55,7 @@ export function RegistrarCautelaForm({
                 {u.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="inicio">Início</Label>

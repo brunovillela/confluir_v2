@@ -20,6 +20,7 @@ import {
 } from "@/lib/exportacoes"
 import { formatarDataHora } from "@/lib/formato"
 import { lerPaginacao } from "@/lib/paginacao"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Saídas de dados (achados M5 e M6 da RIPD da base multi-entidade): o livro
@@ -27,9 +28,6 @@ import { lerPaginacao } from "@/lib/paginacao"
  */
 
 type Params = Record<string, string | undefined>
-
-const SELECT =
-  "border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none"
 
 const data = (v: string | undefined) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined)
 
@@ -72,25 +70,25 @@ export async function AuditoriaExportacoes({ params }: { params: Params }) {
             <input type="hidden" name="aba" value="exportacoes" />
             <div className="grid gap-1.5">
               <Label htmlFor="recurso">O que foi exportado</Label>
-              <select id="recurso" name="recurso" defaultValue={filtros.recurso ?? ""} className={SELECT}>
+              <SelectNativo id="recurso" name="recurso" defaultValue={filtros.recurso ?? ""}>
                 <option value="">Tudo</option>
                 {Object.entries(RECURSOS_EXPORTACAO).map(([chave, r]) => (
                   <option key={chave} value={chave}>
                     {r.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="usuario">Quem exportou</Label>
-              <select id="usuario" name="usuario" defaultValue={filtros.usuarioId ?? ""} className={SELECT}>
+              <SelectNativo id="usuario" name="usuario" defaultValue={filtros.usuarioId ?? ""}>
                 <option value="">Qualquer pessoa</option>
                 {usuarios.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="de">De</Label>
@@ -176,7 +174,7 @@ export async function AuditoriaApi({ params }: { params: Params }) {
             <input type="hidden" name="aba" value="api" />
             <div className="grid gap-1.5">
               <Label htmlFor="chave">Chave</Label>
-              <select id="chave" name="chave" defaultValue={filtros.chaveId ?? ""} className={SELECT}>
+              <SelectNativo id="chave" name="chave" defaultValue={filtros.chaveId ?? ""}>
                 <option value="">Todas</option>
                 {chaves.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -184,7 +182,7 @@ export async function AuditoriaApi({ params }: { params: Params }) {
                     {c.revogadaEm ? " (revogada)" : ""}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <label htmlFor="recusadas" className="flex items-end gap-2 pb-2 text-sm">
               <input id="recusadas" type="checkbox" name="recusadas" value="1" defaultChecked={filtros.recusadas} />

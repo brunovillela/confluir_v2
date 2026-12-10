@@ -11,9 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { type EstadoForm } from "@/lib/contas"
 import { formatarMoeda } from "@/lib/formato"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type DespesaNaTela = {
   id: string
@@ -133,10 +131,10 @@ export function DespesasDaDiaria({
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="grid gap-1.5">
                 <Label htmlFor="tipo_id">Tipo</Label>
-                <select
+                <SelectNativo
                   id="tipo_id"
                   name="tipo_id"
-                  className={SELECT}
+
                   defaultValue=""
                   required
                   onChange={(e) => setTipoEscolhido(e.target.value)}
@@ -147,7 +145,7 @@ export function DespesasDaDiaria({
                       {t.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="valor">Valor</Label>

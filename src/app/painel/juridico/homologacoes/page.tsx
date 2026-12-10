@@ -44,11 +44,10 @@ import {
 } from "@/lib/juridico-constantes"
 
 import { NovaHomologacaoForm } from "./homologacao-forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Homologações — Confluir" }
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const PADRAO_POR_PAGINA = 30
 
@@ -179,25 +178,25 @@ export default async function HomologacoesPage({
             )}
 
             <div className="flex flex-wrap items-center gap-2">
-              <input
+              <Input
                 type="search"
                 name="busca"
                 defaultValue={filtros.busca}
                 placeholder="Trabalhador, CPF, empregador ou motivo…"
-                className={`${CAMPO} w-80 max-w-full`}
+                className="max-w-52 truncate w-80 max-w-full"
               />
-              <select name="ano" defaultValue={filtros.ano} className={CAMPO}>
+              <SelectNativo name="ano" defaultValue={filtros.ano} className="w-auto max-w-52 truncate">
                 <option value="">Todos os anos</option>
                 {anos.map((a) => (
                   <option key={a} value={a}>
                     {a}
                   </option>
                 ))}
-              </select>
-              <select
+              </SelectNativo>
+              <SelectNativo
                 name="motivo"
                 defaultValue={filtros.motivo}
-                className={CAMPO}
+                className="w-auto max-w-52 truncate"
               >
                 <option value="">Todos os motivos</option>
                 {MOTIVOS_RESCISAO.map((m) => (
@@ -205,18 +204,18 @@ export default async function HomologacoesPage({
                     {m}
                   </option>
                 ))}
-              </select>
-              <select
+              </SelectNativo>
+              <SelectNativo
                 name="filiacao"
                 defaultValue={filtros.filiacao}
-                className={CAMPO}
+                className="w-auto max-w-52 truncate"
               >
                 {FILTROS_FILIACAO.map((f) => (
                   <option key={f.valor} value={f.valor}>
                     {f.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
 
               <Button type="submit" variant="outline" size="sm">
                 <Filter />

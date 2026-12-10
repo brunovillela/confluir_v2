@@ -22,11 +22,9 @@ import { formatarMoeda } from "@/lib/formato"
 import { recorteDaLista, urlNaLista } from "@/lib/lista-estado"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { LembrarLista } from "@/components/voltar-lista"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Histórico de diárias — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type ParamsLista = { busca?: string; ano?: string; pagina?: string; porPagina?: string }
 
@@ -95,15 +93,15 @@ export default async function HistoricoDiariasPage({
           className="h-9 w-full sm:max-w-72"
           aria-label="Buscar remessa"
         />
-        <select name="ano" defaultValue={ano ? String(ano) : ""} aria-label="Filtrar por ano" className={SELECT_FILTRO}>
+        <SelectNativo name="ano" defaultValue={ano ? String(ano) : ""} aria-label="Filtrar por ano" className="w-auto max-w-52 truncate">
           <option value="">Todos os anos</option>
           {anos.map((a) => (
             <option key={a} value={a}>
               {a}
             </option>
           ))}
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
       </form>
@@ -151,7 +149,7 @@ export default async function HistoricoDiariasPage({
                     <SituacaoRemessaBadge remessa={r} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                    <Button variant="ghost" size="sm" asChild className="px-2">
                       <Link href={`/painel/pessoal/diarias/historico/${r.id}`}>Ver</Link>
                     </Button>
                   </TableCell>

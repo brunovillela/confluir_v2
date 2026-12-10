@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea"
 
 import { enviarOrdemCompraAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Ordem de compra do fornecimento: abre o PDF e envia por e-mail ao
@@ -55,7 +56,7 @@ export function OrdemCompraAcoes({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button asChild variant="outline" size="sm" className="h-7">
+      <Button asChild variant="outline" size="sm">
         <a href={pdf} target="_blank" rel="noreferrer">
           <FileText />
           Ordem de compra (PDF)
@@ -67,7 +68,7 @@ export function OrdemCompraAcoes({
             type="button"
             variant="outline"
             size="sm"
-            className="h-7"
+           
             disabled
             title="Nenhum contato do fornecedor com e-mail recebe a ordem de compra"
           >
@@ -91,7 +92,7 @@ export function OrdemCompraAcoes({
       {podeEnviar && destinatarios.length > 0 && (
         <Dialog open={aberto} onOpenChange={setAberto}>
           <DialogTrigger asChild>
-            <Button type="button" variant="outline" size="sm" className="h-7">
+            <Button type="button" variant="outline" size="sm">
               <Send />
               Enviar ao fornecedor
             </Button>
@@ -109,19 +110,19 @@ export function OrdemCompraAcoes({
               <input type="hidden" name="fornecimento_id" value={fornecimentoId} />
               <div className="grid gap-1.5">
                 <Label htmlFor={`oc-email-${fornecimentoId}`}>Enviar para</Label>
-                <select
+                <SelectNativo
                   id={`oc-email-${fornecimentoId}`}
                   name="email"
                   required
                   defaultValue={destinatarios[0].email}
-                  className="border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+                  className="truncate"
                 >
                   {destinatarios.map((d) => (
                     <option key={d.email} value={d.email}>
                       {d.nome ? `${d.nome} — ${d.email}` : d.email}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
                 <p className="text-muted-foreground text-xs">
                   Contatos do fornecedor marcados para receber a ordem de compra.
                 </p>

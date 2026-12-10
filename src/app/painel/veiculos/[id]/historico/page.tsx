@@ -32,11 +32,10 @@ import { RolarParaLinha } from "@/components/rolar-para-linha"
 import { IconeAbastecimentos } from "@/components/veiculos-cruzamento"
 import { abastecimentosDosCondutores } from "@/lib/db/veiculos-cruzamento"
 import { cruzarUsoEAbastecimentos, instanteAtual, kmNoTrajeto, periodoDoUso } from "@/lib/veiculos-cruzamento"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Histórico de uso do veículo — Confluir" }
 
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 const POR_PAGINA = 30
 
 type Params = {
@@ -183,11 +182,11 @@ export default async function HistoricoVeiculoPage({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="condutor">Condutor</Label>
-              <select
+              <SelectNativo
                 id="condutor"
                 name="condutor"
                 defaultValue={condutor}
-                className={SELECT}
+
               >
                 <option value="">Todos</option>
                 {condutores.map(([cid, nome]) => (
@@ -195,32 +194,32 @@ export default async function HistoricoVeiculoPage({
                     {nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="situacao">Situação</Label>
-              <select
+              <SelectNativo
                 id="situacao"
                 name="situacao"
                 defaultValue={situacao}
-                className={SELECT}
+
               >
                 <option value="todas">Todas</option>
                 <option value="abertas">Em aberto (fora)</option>
                 <option value="encerradas">Encerradas</option>
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="anomalia">Anomalias</Label>
-              <select
+              <SelectNativo
                 id="anomalia"
                 name="anomalia"
                 defaultValue={soAnomalias ? "com" : ""}
-                className={SELECT}
+
               >
                 <option value="">Todas as movimentações</option>
                 <option value="com">Só com anomalia</option>
-              </select>
+              </SelectNativo>
             </div>
             <div className="flex gap-2">
               <Button type="submit" variant="outline">

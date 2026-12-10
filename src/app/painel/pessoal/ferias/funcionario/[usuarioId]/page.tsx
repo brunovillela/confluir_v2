@@ -188,7 +188,7 @@ export default async function FeriasDoFuncionarioPage({
                         Em aberto
                       </Badge>
                     )}
-                    <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                    <Button variant="ghost" size="sm" asChild className="px-2">
                       <Link href={`/painel/pessoal/ferias/${p.id}`}>Abrir</Link>
                     </Button>
                     {p.gozos.length === 0 && (

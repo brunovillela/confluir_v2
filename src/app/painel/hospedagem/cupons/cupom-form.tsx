@@ -15,9 +15,7 @@ import { FiliadoPicker } from "@/components/filiado-picker"
 
 import { criarCupom } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type HotelOpcao = {
   id: string
@@ -59,11 +57,11 @@ export function CupomForm({ hoteis }: { hoteis: HotelOpcao[] }) {
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="hotel_id">Hotel *</Label>
-            <select
+            <SelectNativo
               id="hotel_id"
               name="hotel_id"
               required
-              className={SELECT}
+
               value={hotelId}
               onChange={(e) => setHotelId(e.target.value)}
             >
@@ -76,7 +74,7 @@ export function CupomForm({ hoteis }: { hoteis: HotelOpcao[] }) {
                   {h.garantida ? " — demanda garantida" : ""}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="check_in">{garantida ? "Check-in *" : "Check-in previsto *"}</Label>
@@ -97,12 +95,12 @@ export function CupomForm({ hoteis }: { hoteis: HotelOpcao[] }) {
           )}
           <div className="grid gap-1.5" hidden={garantida}>
             <Label htmlFor="sexo">Sexo (para composição dos quartos)</Label>
-            <select id="sexo" name="sexo" className={SELECT} defaultValue="">
+            <SelectNativo id="sexo" name="sexo" defaultValue="">
               <option value="">Não informado</option>
               <option value="Masculino">Masculino</option>
               <option value="Feminino">Feminino</option>
               <option value="Outro">Outro</option>
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid content-end pb-1">
             <label className="text-muted-foreground flex items-center gap-2 text-sm">

@@ -23,11 +23,10 @@ import {
   SITUACOES_OFICIO,
   type TipoOficio,
 } from "@/lib/oficios-constantes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Ofícios — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const CLASSE_SITUACAO: Record<string, string> = {
   Rascunho: "border-warning/40 text-warning-fg",
@@ -129,15 +128,15 @@ export default async function OficiosPage({
             className="flex flex-wrap items-center gap-2"
             action="/painel/ferramentas/oficios"
           >
-            <input
+            <Input
               type="search"
               name="busca"
               defaultValue={busca}
               placeholder="Assunto"
-              className={`${SELECT_FILTRO} w-64 max-w-full`}
+              className="max-w-52 truncate w-64 max-w-full"
             />
             {escopo.departamentos.length > 1 || escopo.todos ? (
-              <select name="departamento" defaultValue={departamento} className={SELECT_FILTRO}>
+              <SelectNativo name="departamento" defaultValue={departamento} className="w-auto max-w-52 truncate">
                 <option value="">Todos os departamentos</option>
                 {escopo.departamentos.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -145,16 +144,16 @@ export default async function OficiosPage({
                   </option>
                 ))}
                 {escopo.todos && <option value="sem">Sem departamento</option>}
-              </select>
+              </SelectNativo>
             ) : null}
-            <select name="situacao" defaultValue={situacao} className={SELECT_FILTRO}>
+            <SelectNativo name="situacao" defaultValue={situacao} className="w-auto max-w-52 truncate">
               <option value="">Todas as situações</option>
               {SITUACOES_OFICIO.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <Button type="submit" variant="outline" size="sm">
               Filtrar
             </Button>

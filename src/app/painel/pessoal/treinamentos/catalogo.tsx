@@ -133,7 +133,7 @@ export async function CatalogoTreinamentos({ brutos }: { brutos: Record<string, 
                           variant="ghost"
                           size="sm"
                           asChild
-                          className="h-7 px-2"
+                          className="px-2"
                         >
                           <Link
                             href={naLista({ editar: t.id }, "formulario-treinamento")}

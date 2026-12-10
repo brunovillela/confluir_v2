@@ -43,11 +43,10 @@ import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { faixaDaSaude, percentualSaude } from "@/components/medidor-saude-cadastros"
 import { saudeContratos } from "@/lib/db/contratos-saude"
 import { fornecedoresRecorrentesSemContrato } from "@/lib/db/fornecedores-recorrentes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Contratos — Confluir" }
-
-const FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = {
   busca?: string
@@ -300,30 +299,30 @@ export default async function ContratosPage({
       </div>
 
       <form action="/painel/compras/contratos" className="flex flex-wrap gap-2">
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Código, objeto ou fornecedor"
-          className={`${FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
-        <select name="situacao" defaultValue={situacao} className={FILTRO}>
+        <SelectNativo name="situacao" defaultValue={situacao} className="w-auto max-w-52 truncate">
           {SITUACOES_CONTRATO.map((s) => (
             <option key={s} value={s}>
               {ROTULOS_SITUACAO_CONTRATO[s]}
             </option>
           ))}
-        </select>
-        <select name="tipo" defaultValue={tipo} className={FILTRO}>
+        </SelectNativo>
+        <SelectNativo name="tipo" defaultValue={tipo} className="w-auto max-w-52 truncate">
           <option value="">Todos os tipos</option>
           {TIPOS_CONTRATO_MARCAVEIS.map((t) => (
             <option key={t.chave} value={t.chave}>
               {t.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         {categoriasVisiveis.length > 0 && (
-          <select name="categoria" defaultValue={categoria} className={FILTRO}>
+          <SelectNativo name="categoria" defaultValue={categoria} className="w-auto max-w-52 truncate">
             <option value="">Todas as categorias</option>
             {categoriasVisiveis.map((c) => (
               <option key={c.id} value={c.id}>
@@ -331,7 +330,7 @@ export default async function ContratosPage({
                 {c.sigiloso ? " (sigilosa)" : ""}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         )}
         <Button type="submit" variant="outline" size="sm">
           Filtrar

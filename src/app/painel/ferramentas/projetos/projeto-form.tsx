@@ -9,9 +9,8 @@ import { Label } from "@/components/ui/label"
 import { type EstadoForm } from "@/lib/contas"
 import { TIPOS_PROJETO } from "@/lib/projetos-constantes"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export type ProjetoFormDados = {
   id?: string
@@ -75,12 +74,12 @@ export function ProjetoForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="tipo">Tipo *</Label>
-            <select
+            <SelectNativo
               id="tipo"
               name="tipo"
               required
               defaultValue={dados?.tipo ?? ""}
-              className={SELECT}
+
             >
               <option value="" disabled>
                 (selecione)
@@ -96,7 +95,7 @@ export function ProjetoForm({
                   {t}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="orcamento">Orçamento (R$)</Label>
@@ -132,13 +131,13 @@ export function ProjetoForm({
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="departamento_id">Departamento responsável</Label>
-            <select
+            <SelectNativo
               id="departamento_id"
               name={travaCentro ? undefined : "departamento_id"}
               value={depto}
               onChange={(e) => setDepto(e.target.value)}
               disabled={Boolean(travaCentro)}
-              className={SELECT}
+
             >
               <option value="">Não informado</option>
               {departamentos.map((d) => (
@@ -146,17 +145,17 @@ export function ProjetoForm({
                   {d.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="centro_custo_id">Centro de custo</Label>
-            <select
+            <SelectNativo
               id="centro_custo_id"
               name={travaCentro ? undefined : "centro_custo_id"}
               value={centroSelecionado}
               onChange={(e) => setCentro(e.target.value)}
               disabled={(!depto && centrosVisiveis.length === 0) || Boolean(travaCentro)}
-              className={SELECT}
+
             >
               <option value="">
                 {!depto
@@ -170,7 +169,7 @@ export function ProjetoForm({
                   {c.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             {/* Travado, o select desabilitado não vai no envio: seguem escondidos os
                 valores gravados (não os filtrados, que somem se o centro não for do
                 departamento e apagariam o centro sem ninguém pedir). */}
@@ -208,12 +207,12 @@ export function ProjetoForm({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="detalhamento">Detalhamento</Label>
-        <textarea
+        <Textarea
           id="detalhamento"
           name="detalhamento"
           rows={8}
           defaultValue={dados?.detalhamento ?? ""}
-          className="border-input bg-background text-foreground min-h-24 flex-1 rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+          className="min-h-24 flex-1"
           placeholder="Descrição, objetivos e observações do projeto"
         />
       </div>

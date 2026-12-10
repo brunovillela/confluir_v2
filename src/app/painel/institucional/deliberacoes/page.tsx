@@ -28,10 +28,10 @@ import { ExportarXlsx } from "@/components/exportar-xlsx"
 
 import { lerFiltrosDeliberacoes } from "./filtros"
 import { SeloSigilo, SeloSituacao } from "./selos"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Deliberações — Confluir" }
 
-const SELECT = "border-input bg-background h-9 w-full rounded-md border px-2 text-sm [color-scheme:light] dark:[color-scheme:dark]"
 const POR_PAGINA = 100
 
 /**
@@ -198,36 +198,36 @@ export default async function DeliberacoesPage({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="situacao">Situação</Label>
-              <select id="situacao" name="situacao" defaultValue={filtros.situacao ?? ""} className={SELECT}>
+              <SelectNativo id="situacao" name="situacao" defaultValue={filtros.situacao ?? ""}>
                 <option value="">Todas</option>
                 {SITUACOES_DELIBERACAO.map((s) => (
                   <option key={s.chave} value={s.chave}>
                     {s.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="sigilo">Sigilo</Label>
-              <select id="sigilo" name="sigilo" defaultValue={filtros.sigilo ?? ""} className={SELECT}>
+              <SelectNativo id="sigilo" name="sigilo" defaultValue={filtros.sigilo ?? ""}>
                 <option value="">Todos</option>
                 {SIGILOS_DELIBERACAO.filter((s) => sigilos.includes(s.chave)).map((s) => (
                   <option key={s.chave} value={s.chave}>
                     {s.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="tipo">Reunião</Label>
-              <select id="tipo" name="tipo" defaultValue={filtros.tipo ?? ""} className={SELECT}>
+              <SelectNativo id="tipo" name="tipo" defaultValue={filtros.tipo ?? ""}>
                 <option value="">Todas</option>
                 {TIPOS_REUNIAO.map((t) => (
                   <option key={t.chave} value={t.chave}>
                     {t.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-5">
               <Button type="submit" variant="secondary" size="sm">

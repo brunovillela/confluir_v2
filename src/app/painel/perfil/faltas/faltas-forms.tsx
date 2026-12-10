@@ -13,9 +13,7 @@ import { Label } from "@/components/ui/label"
 import { anexarComprovacaoAction, cancelarFaltaAction, solicitarFaltaAction } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function SolicitarFaltaForm({
   tipos,
@@ -60,7 +58,7 @@ export function SolicitarFaltaForm({
         </div>
         <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="tipo">Justificativa *</Label>
-          <select id="tipo" name="tipo" required defaultValue="" className={SELECT}>
+          <SelectNativo id="tipo" name="tipo" required defaultValue="" className="truncate">
             <option value="" disabled>
               Escolha a justificativa prevista no acordo
             </option>
@@ -69,7 +67,7 @@ export function SolicitarFaltaForm({
                 {t}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="observacao">Observação</Label>
@@ -133,7 +131,7 @@ export function CancelarFaltaBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <X />}
         Cancelar

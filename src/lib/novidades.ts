@@ -65,10 +65,12 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-10",
-    titulo: "Plano de saúde no relatório de funcionários e e-mails bloqueados",
+    titulo: "Plano de saúde no relatório de funcionários, e-mails bloqueados e campos de formulário iguais",
     itens: [
       { modulo: "Gestão", texto: "E-mail → Endereços bloqueados: \"Baixar planilha\" (novo) exporta a lista com o motivo, a data e onde cada endereço aparece (ficha do filiado, vínculo, usuário, lista de votação, oposição, evento). Com uma busca feita, sai só o encontrado." },
       { modulo: "Gestão", texto: "E-mail → Endereços bloqueados: a nova coluna \"Onde aparece\" mostra os cadastros com o endereço, com link. \"Corrigir no cadastro\" troca o e-mail pelo novo ou o exclui da ficha do filiado, dos outros e-mails dele e do vínculo, sempre com confirmação; a mudança fica no prontuário. O e-mail de acesso de um usuário se troca na tela do usuário." },
+      { modulo: "Geral", texto: "Formulários e filtros: listas de escolha, caixas de texto e campos passam a ter a mesma altura, o mesmo canto e o mesmo fundo em todo o sistema (antes, na mesma linha, uns eram mais altos ou mais escuros que outros). Ao navegar com a tecla Tab, o campo em foco agora ganha o contorno laranja — em muitas listas de escolha nada indicava onde se estava. Os botões Buscar e Limpar dos filtros ficaram da altura dos campos." },
+      { modulo: "Geral", texto: "Busca das listas no celular: o campo de busca não encolhe mais até sobrar só a lupa quando divide a linha com filtros (era o caso de Pessoal → Funcionários); o que não cabe desce para a linha de baixo." },
       { modulo: "Filiados", texto: "Prontuário: passa a registrar sozinho a filiação feita em Novo filiado; o que a equipe muda em Editar cadastro (nome, e-mails, telefones, endereço, nascimento, forma de recebimento), com o valor antes e depois; a conta bancária incluída, alterada ou excluída pelo painel (sem os números da conta); o pedido de não receber comunicados e a volta, por qualquer caminho (link do e-mail, portal ou secretaria); e o efeito suspensivo concedido ou revogado em Direitos, com a justificativa." },
       { modulo: "Jurídico", texto: "Homologações e Processos: a homologação de filiado e a inclusão ou retirada de filiado num processo agora ficam registradas no prontuário dele." },
       { modulo: "Institucional", texto: "Diretoria: incluir ou remover um integrante ligado a um filiado, ou mudar o cargo ou a situação dele (licenciado, excluído), agora fica registrado no prontuário do filiado." },

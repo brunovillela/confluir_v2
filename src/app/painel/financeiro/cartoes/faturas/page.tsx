@@ -21,11 +21,9 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 
 import { SituacaoBadge } from "../../situacao-badge"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Faturas dos cartões — Confluir" }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 max-w-64 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /** As faturas de todos os cartões numa lista só (02/12/2026). */
 export default async function FaturasPage({
@@ -76,7 +74,7 @@ export default async function FaturasPage({
 
       {disponivel && todas.length > 0 && (
         <form method="GET" className="flex flex-wrap items-center gap-2">
-          <select name="cartao" defaultValue={cartao} aria-label="Filtrar por cartão" className={SELECT}>
+          <SelectNativo name="cartao" defaultValue={cartao} aria-label="Filtrar por cartão" className="w-auto max-w-64 truncate">
             <option value="">Todos os cartões</option>
             {cartoes
               .filter((c) => comFatura.has(c.id))
@@ -85,13 +83,13 @@ export default async function FaturasPage({
                   {nomeCartao(c)}
                 </option>
               ))}
-          </select>
-          <select name="situacao" defaultValue={situacao} aria-label="Filtrar por situação" className={SELECT}>
+          </SelectNativo>
+          <SelectNativo name="situacao" defaultValue={situacao} aria-label="Filtrar por situação" className="w-auto max-w-64 truncate">
             <option value="">Todas as situações</option>
             <option value="aberta">Abertas</option>
             <option value="a-pagar">Fechadas, ainda não pagas</option>
             <option value="paga">Pagas</option>
-          </select>
+          </SelectNativo>
           <Button type="submit" variant="outline">
             Filtrar
           </Button>

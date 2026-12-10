@@ -56,7 +56,7 @@ export function OcultarBotao({ id, oculta }: { id: string; oculta: boolean }) {
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="ocultar" value={oculta ? "0" : "1"} />
-      <Button type="submit" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={pendente}>
+      <Button type="submit" size="sm" variant="ghost" className="px-2 text-xs" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : oculta ? <Eye /> : <EyeOff />}
         {oculta ? "Mostrar ao hotel" : "Ocultar do hotel"}
       </Button>

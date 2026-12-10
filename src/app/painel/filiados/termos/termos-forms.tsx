@@ -200,7 +200,7 @@ export function AcoesVersao({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-7 px-2"
+          className="px-2"
           disabled={pendente}
           onClick={async () => {
             if (
@@ -224,7 +224,7 @@ export function AcoesVersao({
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
         onClick={async () => {
           if (await confirmar("Excluir esta versão do termo?"))
             rodar(() => excluirTermoAction({ tipo, id }))

@@ -42,7 +42,7 @@ export function DiferencaQuadro({
   return (
     <div className="grid gap-2">
       <div>
-        <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={alternar} disabled={carregando}>
+        <Button type="button" variant="ghost" size="sm" className="text-xs" onClick={alternar} disabled={carregando}>
           {carregando && <Loader2 className="animate-spin" />}
           {trechos ? "Fechar diferença" : rotulo}
         </Button>

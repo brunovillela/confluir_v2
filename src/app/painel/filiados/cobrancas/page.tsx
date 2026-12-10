@@ -19,6 +19,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { lerSituacaoCobranca, SITUACOES_COBRANCA } from "./filtro"
 import { BaixaCobrancaBotoes, ConfigCobrancaForm, DesfazerBaixaCobranca, GerarCobrancasForm } from "./forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Cobranças da contribuição — Confluir" }
 
@@ -106,14 +107,14 @@ export default async function CobrancasPage({ searchParams }: { searchParams: Pr
             {lista.competencias.length > 0 && (
               <form className="ml-auto flex items-center gap-2 text-xs">
                 <input type="hidden" name="situacao" value={situacao} />
-                <select name="competencia" defaultValue={sp.competencia ?? ""} className="border-input bg-background h-8 rounded-md border px-2 text-xs">
+                <SelectNativo name="competencia" defaultValue={sp.competencia ?? ""} className="w-auto text-xs md:text-xs">
                   <option value="">Todas as competências</option>
                   {lista.competencias.map((c) => (
                     <option key={c} value={c}>
                       {rotuloCompetencia(c)}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
                 <Button type="submit" size="sm" variant="outline">
                   Filtrar
                 </Button>

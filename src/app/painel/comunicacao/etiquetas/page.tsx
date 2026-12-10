@@ -49,11 +49,10 @@ import { formatarDataHora } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 
 import { PreviaFolha } from "./previa-folha"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Etiquetas para os Correios — Confluir" }
 
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 const SEM_ENDERECO_VISIVEIS = 200
 
 function Selecao({
@@ -70,13 +69,13 @@ function Selecao({
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={`f-${nome}`}>{rotulo}</Label>
-      <select id={`f-${nome}`} name={nome} defaultValue={valor} className={SELECT}>
+      <SelectNativo id={`f-${nome}`} name={nome} defaultValue={valor}>
         {opcoes.map((o) => (
           <option key={o.valor} value={o.valor}>
             {o.rotulo}
           </option>
         ))}
-      </select>
+      </SelectNativo>
     </div>
   )
 }
@@ -235,7 +234,7 @@ export default async function EtiquetasPage({
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="grid gap-1.5 sm:col-span-2">
                 <Label htmlFor="f-modelo">Modelo Pimaco</Label>
-                <select id="f-modelo" name="modelo" defaultValue={modelo.codigo} className={SELECT}>
+                <SelectNativo id="f-modelo" name="modelo" defaultValue={modelo.codigo}>
                   {(["carta", "a4"] as const).map((folha) => (
                     <optgroup key={folha} label={`Folha ${FOLHAS[folha].rotulo}`}>
                       {MODELOS_PIMACO.filter((m) => m.folha === folha).map((m) => (
@@ -245,7 +244,7 @@ export default async function EtiquetasPage({
                       ))}
                     </optgroup>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="f-inicio">Começar na etiqueta nº</Label>

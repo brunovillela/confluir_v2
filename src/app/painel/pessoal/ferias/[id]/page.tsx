@@ -376,7 +376,7 @@ export default async function PeriodoFeriasPage({
                               variant="ghost"
                               size="sm"
                               asChild
-                              className="h-7 px-2"
+                              className="px-2"
                             >
                               <Link
                                 href={naPagina({ editar: g.id }, "formulario-gozo")}

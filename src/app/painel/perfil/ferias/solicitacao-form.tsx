@@ -12,9 +12,7 @@ import { cancelarFeriasAction, solicitarFeriasAction } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { ErroNoCampo } from "@/components/ui/erro-no-campo"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function SolicitarFeriasForm({
   periodos,
@@ -38,12 +36,12 @@ export function SolicitarFeriasForm({
 
       <div className="grid gap-1.5">
         <Label htmlFor="periodo_id">Período aquisitivo *</Label>
-        <select
+        <SelectNativo
           id="periodo_id"
           name="periodo_id"
           required
           defaultValue=""
-          className={SELECT}
+
         >
           <option value="" disabled>
             Escolha o período
@@ -53,7 +51,7 @@ export function SolicitarFeriasForm({
               {p.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
 
       <CamposPeriodo
@@ -125,7 +123,7 @@ export function CancelarFeriasBotao({
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <X />}
         Cancelar

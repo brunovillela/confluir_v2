@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowDown, ArrowLeft, ArrowUp, Plus, Search, Truck } from "lucide-react"
+import { ArrowDown, ArrowLeft, ArrowUp, Plus, Truck } from "lucide-react"
 
 import { Paginacao } from "@/components/paginacao"
 import { LembrarLista } from "@/components/voltar-lista"
@@ -8,7 +8,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -26,11 +25,10 @@ import { cn } from "@/lib/utils"
 import { podeEditarFornecedores, podeVerFinanceiroFornecedores } from "@/lib/fornecedores-acesso"
 import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { filtrar, NATUREZAS, ORDENS, ordenar, PADRAO_POR_PAGINA, PROBLEMAS, SITUACOES, TRAVA, type Filtros, type Ordem } from "./filtros"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = { title: "Lista de fornecedores — Confluir" }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 max-w-56 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 function url(f: Filtros, mudar: Partial<Filtros>): string {
   const m = { ...f, ...mudar }
@@ -129,19 +127,16 @@ export default async function ListaFornecedoresPage({
       </div>
 
       <form method="GET" action="/painel/compras/fornecedores/lista" className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
-          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input name="busca" defaultValue={f.busca} placeholder="Nome, razão social ou CPF/CNPJ" className="pl-8" aria-label="Buscar fornecedor" />
-        </div>
-        <select name="situacao" defaultValue={f.situacao} className={SELECT} aria-label="Situação">
+        <CampoBusca className="sm:max-w-xs" name="busca" defaultValue={f.busca} placeholder="Nome, razão social ou CPF/CNPJ" aria-label="Buscar fornecedor" />
+        <SelectNativo name="situacao" defaultValue={f.situacao} className="w-auto max-w-56 truncate" aria-label="Situação">
           {SITUACOES.map((x) => <option key={x.valor} value={x.valor}>{x.rotulo}</option>)}
-        </select>
-        <select name="natureza" defaultValue={f.natureza} className={SELECT} aria-label="Natureza">
+        </SelectNativo>
+        <SelectNativo name="natureza" defaultValue={f.natureza} className="w-auto max-w-56 truncate" aria-label="Natureza">
           {NATUREZAS.map((x) => <option key={x.valor} value={x.valor}>{x.rotulo}</option>)}
-        </select>
-        <select name="problema" defaultValue={f.problema} className={SELECT} aria-label="Problemas no cadastro">
+        </SelectNativo>
+        <SelectNativo name="problema" defaultValue={f.problema} className="w-auto max-w-56 truncate" aria-label="Problemas no cadastro">
           {PROBLEMAS.map((x) => <option key={x.valor} value={x.valor}>{x.rotulo}</option>)}
-        </select>
+        </SelectNativo>
         {f.ordem !== "nome" && <input type="hidden" name="ordem" value={f.ordem} />}
         {f.dir !== "asc" && <input type="hidden" name="dir" value={f.dir} />}
         <Button type="submit" variant="secondary">Filtrar</Button>

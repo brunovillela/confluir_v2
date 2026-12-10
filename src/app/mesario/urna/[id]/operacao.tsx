@@ -37,6 +37,7 @@ import {
 } from "../../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { Textarea } from "@/components/ui/textarea"
 
 const ROTULO_EVENTO: Record<string, string> = {
   instalacao: "Instalação",
@@ -214,12 +215,12 @@ export function RitualUrna({
               <AlertTriangle className="size-4" />
               Descreva a anomalia (ex.: lacre rompido acidental)
             </Label>
-            <textarea
+            <Textarea
               id="anom-desc"
               name="descricao"
               rows={2}
               required
-              className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
+
             />
             <div className="flex gap-2">
               <Button type="submit" size="sm" variant="outline" disabled={pendAnom}>

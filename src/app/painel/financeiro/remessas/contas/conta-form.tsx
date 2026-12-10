@@ -13,9 +13,7 @@ import type { ContaBancaria } from "@/lib/db/remessas"
 
 import { salvarContaAction } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function ContaForm({
   conta,
@@ -39,7 +37,7 @@ export function ContaForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="banco_codigo">Banco *</Label>
-          <select id="banco_codigo" name="banco_codigo" defaultValue={conta?.bancoCodigo ?? ""} className={SELECT} required>
+          <SelectNativo id="banco_codigo" name="banco_codigo" defaultValue={conta?.bancoCodigo ?? ""} required>
             <option value="" disabled>
               Escolha…
             </option>
@@ -48,7 +46,7 @@ export function ContaForm({
                 {b.codigo} — {b.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">Outro banco: escolha o mais próximo e ajuste as versões do layout abaixo com o que o banco informar.</p>
         </div>
         <div className="grid grid-cols-[1fr_4rem] gap-2">
@@ -73,10 +71,10 @@ export function ContaForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="tipo_conta">Tipo</Label>
-          <select id="tipo_conta" name="tipo_conta" defaultValue={conta?.tipoConta ?? "corrente"} className={SELECT}>
+          <SelectNativo id="tipo_conta" name="tipo_conta" defaultValue={conta?.tipoConta ?? "corrente"}>
             <option value="corrente">Conta corrente</option>
             <option value="poupanca">Poupança</option>
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="convenio">Convênio de pagamentos</Label>
@@ -96,14 +94,14 @@ export function ContaForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="centro_custo_id">Centro de custo do débito</Label>
-          <select id="centro_custo_id" name="centro_custo_id" defaultValue={conta?.centroCustoId ?? ""} className={SELECT}>
+          <SelectNativo id="centro_custo_id" name="centro_custo_id" defaultValue={conta?.centroCustoId ?? ""}>
             <option value="">— sem padrão —</option>
             {centros.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">Gravado na ordem quando o retorno confirma o pagamento.</p>
         </div>
         <div className="grid gap-1.5">

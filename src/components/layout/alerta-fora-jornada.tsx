@@ -119,7 +119,7 @@ function MotivoDoDia() {
             </Button>
           </>
         ) : (
-          <Button type="button" variant="outline" size="sm" className="h-7 bg-transparent text-xs" onClick={() => setAbrindo(true)}>
+          <Button type="button" variant="outline" size="sm" className="bg-transparent text-xs" onClick={() => setAbrindo(true)}>
             Informar o motivo
           </Button>
         )}

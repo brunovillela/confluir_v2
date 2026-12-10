@@ -11,11 +11,8 @@ import { DESTINOS_SITUACAO, destinoDaSituacao, motivoOpcional } from "@/lib/orde
 
 import { alterarSituacaoAction, removerPagamento } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 /**
  * Troca manual da situação de uma ordem não paga. Antes de gravar, a
@@ -179,24 +176,24 @@ export function SituacaoForm({
           )}
           <div className="grid gap-1.5">
             <Label htmlFor="sit_nova">{cancelada ? "Voltar para" : "Nova situação"}</Label>
-            <select
+            <SelectNativo
               id="sit_nova"
               name="situacao"
               value={nova}
               onChange={(e) => setNova(e.target.value)}
-              className={SELECT}
+              className="truncate"
             >
               {opcoes.map((d) => (
                 <option key={d.valor} value={d.valor}>
                   {d.valor}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             {destino && <p className="text-muted-foreground text-xs">{destino}{avisoCancelada}</p>}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="sit_motivo">{semMotivo ? "Observação (opcional)" : "Motivo *"}</Label>
-            <textarea id="sit_motivo" name="motivo" rows={2} required={!semMotivo} className={TEXTAREA} />
+            <Textarea id="sit_motivo" name="motivo" rows={2} required={!semMotivo} />
           </div>
           {nova === "Processando" && conferencia}
           <Button type="submit" size="sm" disabled={pendente} className="justify-self-start">

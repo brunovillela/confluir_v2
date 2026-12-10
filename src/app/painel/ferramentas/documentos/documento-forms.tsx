@@ -18,9 +18,6 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-
 type Opcao = { id: string; nome: string | null }
 
 /** Campos de vigência reusados no cadastro e na nova versão. */
@@ -50,21 +47,21 @@ function CamposVigencia({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="vigencia_inicio">Início da vigência</Label>
-            <input
+            <Input
               id="vigencia_inicio"
               name="vigencia_inicio"
               type="date"
-              className={DATA}
+
               defaultValue={inicio ?? ""}
             />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="vigencia_termino">Término da vigência</Label>
-            <input
+            <Input
               id="vigencia_termino"
               name="vigencia_termino"
               type="date"
-              className={DATA}
+
               defaultValue={termino ?? ""}
             />
           </div>
@@ -288,7 +285,7 @@ export function BotaoExcluirVersao({
         type="submit"
         variant="ghost"
         size="sm"
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
         disabled={pendente}
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}

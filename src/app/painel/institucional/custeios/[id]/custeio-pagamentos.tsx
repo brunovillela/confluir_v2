@@ -20,6 +20,7 @@ import {
   salvarFormalizacaoAction,
 } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Anexa ou troca o documento que formaliza o custeio. */
 export function FormalizacaoForm({ custeioId, url }: { custeioId: string; url: string | null }) {
@@ -65,9 +66,6 @@ function valorParaTexto(valor: number | null): string {
   if (valor == null) return ""
   return valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /** A forma já validada no custeio — pré-preenche o formulário de novas ordens. */
 export type PadraoPagamentoCusteio = {
@@ -127,10 +125,10 @@ export function GerarOrdensCusteioForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5">
           <Label htmlFor="gc_periodicidade">Periodicidade</Label>
-          <select
+          <SelectNativo
             id="gc_periodicidade"
             name="periodicidade"
-            className={SELECT}
+            className="truncate"
             value={periodicidade}
             onChange={(e) => setPeriodicidade(e.target.value as Periodicidade)}
           >
@@ -139,7 +137,7 @@ export function GerarOrdensCusteioForm({
                 {p.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="gc_valor">Valor por ordem *</Label>
@@ -172,7 +170,7 @@ export function GerarOrdensCusteioForm({
       <div className="grid gap-4 md:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor="gc_forma">Forma de pagamento *</Label>
-          <select id="gc_forma" name="forma_pagamento" required value={forma} onChange={(e) => setForma(e.target.value)} className={SELECT}>
+          <SelectNativo id="gc_forma" name="forma_pagamento" required value={forma} onChange={(e) => setForma(e.target.value)} className="truncate">
             <option value="" disabled>
               Escolha a forma
             </option>
@@ -181,7 +179,7 @@ export function GerarOrdensCusteioForm({
                 {ROTULO_FORMA_CONTRATO[f]}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           {formaInicial && forma !== formaInicial && (
             <p className="text-muted-foreground text-xs">
               Diferente da forma do custeio: vale só para estas ordens.

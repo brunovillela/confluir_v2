@@ -16,9 +16,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function Sucesso({ estado }: { estado: EstadoForm }) {
   if (!estado.ok) return null
@@ -143,10 +141,10 @@ export function DepartamentoForm({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor={`${prefixo}-coordenador`}>Coordenador(a)</Label>
-            <select
+            <SelectNativo
               id={`${prefixo}-coordenador`}
               name="coordenador_id"
-              className={SELECT}
+
               value={coordenador}
               onChange={(e) => setCoordenador(e.target.value)}
             >
@@ -156,7 +154,7 @@ export function DepartamentoForm({
                   {p.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <span className="text-muted-foreground text-xs">
               {opcoesCoordenador.length === 0
                 ? "Marque as pessoas do departamento abaixo; o coordenador é uma delas."

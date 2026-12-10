@@ -9,11 +9,8 @@ import { Label } from "@/components/ui/label"
 import { type EstadoForm } from "@/lib/contas"
 import { type OpcaoPessoa } from "@/lib/db/nucleo"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const AREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export type AnomaliaFormDados = {
   id?: string
@@ -48,25 +45,25 @@ export function AnomaliaForm({
 
       <div className="grid gap-1.5">
         <Label htmlFor="fato">Fato — o que aconteceu *</Label>
-        <textarea
+        <Textarea
           id="fato"
           name="fato"
           required
           rows={2}
           defaultValue={dados?.fato ?? ""}
-          className={AREA}
+
           placeholder="Ex.: Desfiliação sem a solicitação do filiado"
         />
       </div>
 
       <div className="grid gap-1.5">
         <Label htmlFor="conformidade">Conformidade — o que era esperado</Label>
-        <textarea
+        <Textarea
           id="conformidade"
           name="conformidade"
           rows={2}
           defaultValue={dados?.conformidade ?? ""}
-          className={AREA}
+
           placeholder="O comportamento ou resultado correto"
         />
       </div>
@@ -84,11 +81,11 @@ export function AnomaliaForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="responsavel_id">Responsável pela apuração</Label>
-          <select
+          <SelectNativo
             id="responsavel_id"
             name="responsavel_id"
             defaultValue={dados?.responsavel_id ?? ""}
-            className={SELECT}
+
           >
             <option value="">(não definido)</option>
             {pessoas.map((p) => (
@@ -96,18 +93,18 @@ export function AnomaliaForm({
                 {p.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 
       <div className="grid gap-1.5">
         <Label htmlFor="descricao_detalhada">Descrição detalhada</Label>
-        <textarea
+        <Textarea
           id="descricao_detalhada"
           name="descricao_detalhada"
           rows={4}
           defaultValue={dados?.descricao_detalhada ?? ""}
-          className={AREA}
+
         />
       </div>
 
@@ -129,12 +126,12 @@ export function AnomaliaForm({
         ))}
         <div className="grid gap-1.5">
           <Label htmlFor="causa_raiz">Causa raiz</Label>
-          <textarea
+          <Textarea
             id="causa_raiz"
             name="causa_raiz"
             rows={2}
             defaultValue={dados?.causa_raiz ?? ""}
-            className={AREA}
+
           />
         </div>
       </fieldset>

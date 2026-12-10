@@ -22,11 +22,9 @@ import { formatarDataHora } from "@/lib/formato"
 import { lerPaginacao } from "@/lib/paginacao"
 
 import { AuditoriaApi, AuditoriaExportacoes } from "./saidas"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Auditoria — Confluir" }
-
-const SELECT =
-  "border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none"
 
 const ROTULO_OPERACAO: Record<LinhaAuditoria["operacao"], string> = {
   INSERT: "Criação",
@@ -82,25 +80,25 @@ export default async function AuditoriaPage({
           <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             <div className="grid gap-1.5">
               <Label htmlFor="tabela">Tabela</Label>
-              <select id="tabela" name="tabela" defaultValue={filtros.tabela ?? ""} className={SELECT}>
+              <SelectNativo id="tabela" name="tabela" defaultValue={filtros.tabela ?? ""}>
                 <option value="">Todas</option>
                 {TABELAS_AUDITADAS.map((t) => (
                   <option key={t.tabela} value={t.tabela}>
                     {t.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="usuario">Quem alterou</Label>
-              <select id="usuario" name="usuario" defaultValue={filtros.usuarioId ?? ""} className={SELECT}>
+              <SelectNativo id="usuario" name="usuario" defaultValue={filtros.usuarioId ?? ""}>
                 <option value="">Qualquer pessoa</option>
                 {usuarios.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="registro">ID do registro</Label>

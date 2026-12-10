@@ -18,9 +18,7 @@ import {
 
 import { criarEspacoAction, atualizarEspacoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type AmbienteOpcao = {
   id: string
@@ -122,12 +120,12 @@ export function EspacoForm({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="sede_id">Sede *</Label>
-            <select
+            <SelectNativo
               id="sede_id"
               name="sede_id"
               required
               defaultValue={espaco?.sedeId ?? ""}
-              className={SELECT}
+
             >
               <option value="" disabled>
                 Escolha…
@@ -137,7 +135,7 @@ export function EspacoForm({
                   {s.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="capacidade">Lotação (pessoas)</Label>
@@ -213,9 +211,9 @@ export function EspacoForm({
           {escolhidos.length > 1 && (
             <div className="grid gap-1.5">
               <Label htmlFor="principal">Ambiente principal</Label>
-              <select
+              <SelectNativo
                 id="principal"
-                className={SELECT}
+
                 value={principal}
                 onChange={(e) => setPrincipal(e.target.value)}
               >
@@ -224,7 +222,7 @@ export function EspacoForm({
                     {ambientes.find((a) => a.id === id)?.nome ?? id}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <p className="text-muted-foreground text-xs">
                 Dá nome ao conjunto e é dele que sai a sugestão de responsável
                 pela visita.
@@ -269,43 +267,43 @@ export function EspacoForm({
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="publico">Quem pode solicitar *</Label>
-            <select
+            <SelectNativo
               id="publico"
               name="publico"
               required
               defaultValue={espaco?.publico ?? "qualquer"}
-              className={SELECT}
+
             >
               {PUBLICOS_ALVO.map((p) => (
                 <option key={p.chave} value={p.chave}>
                   {p.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="visita">Visita técnica *</Label>
-            <select
+            <SelectNativo
               id="visita"
               name="visita"
               required
               defaultValue={espaco?.visita ?? "facultativa"}
-              className={SELECT}
+
             >
               {VISITAS_TECNICAS.map((v) => (
                 <option key={v.chave} value={v.chave}>
                   {v.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="responsavel">Responsável pela visita técnica</Label>
-            <select
+            <SelectNativo
               id="responsavel"
               name="responsavel"
               defaultValue={espaco?.responsavelVisitaId ?? sugestao?.responsavelId ?? ""}
-              className={SELECT}
+
             >
               <option value="">Definir na hora da cessão</option>
               {responsaveis.map((r) => (
@@ -313,7 +311,7 @@ export function EspacoForm({
                   {r.nome} — {r.vinculo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <p className="text-muted-foreground text-xs">
               {sugestao?.responsavelNome
                 ? `Sugerido pelo ambiente ${sugestao.nome}: ${sugestao.responsavelNome}. Pode trocar por qualquer funcionário ou diretor.`

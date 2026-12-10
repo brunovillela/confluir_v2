@@ -20,11 +20,10 @@ import {
   listarDocumentos,
 } from "@/lib/db/documentos"
 import { formatarData } from "@/lib/formato"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Documentos — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = { busca?: string; categoria?: string; excluido?: string }
 
@@ -79,17 +78,17 @@ export default async function DocumentosPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/ferramentas/documentos"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Nome do documento"
-          className={`${SELECT_FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
-        <select
+        <SelectNativo
           name="categoria"
           defaultValue={categoriaId}
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="">Todas as categorias</option>
           {categorias.map((c) => (
@@ -97,7 +96,7 @@ export default async function DocumentosPage({
               {c.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>

@@ -4,9 +4,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { TIPOS_CONTA } from "@/lib/contracheques-constantes"
 import { CampoTipoChavePix } from "@/components/campo-tipo-chave-pix"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** O que os campos mostram ao abrir (dado já salvo, ou nada). */
 export type ValoresDadosBancarios = {
@@ -61,11 +59,11 @@ export function CamposDadosBancarios({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${p}-tipo-conta`}>Tipo de conta</Label>
-          <select
+          <SelectNativo
             id={`${p}-tipo-conta`}
             name="tipo_conta"
             defaultValue={valores?.tipoConta?.toLowerCase() ?? ""}
-            className={SELECT}
+
           >
             <option value="">—</option>
             {TIPOS_CONTA.map((t) => (
@@ -73,7 +71,7 @@ export function CamposDadosBancarios({
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${p}-agencia`}>Agência</Label>

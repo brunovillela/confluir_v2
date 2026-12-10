@@ -217,9 +217,6 @@ export function OrganizacaoForm({
   )
 }
 
-const INPUT_SEDE =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none"
-
 export function SedeForm({ sede }: { sede: Sede }) {
   const [estado, formAction, pendente] = useActionState(salvarSedeAction, {})
   const envio2 = useEnvioFormulario(formAction, estado)
@@ -230,68 +227,68 @@ export function SedeForm({ sede }: { sede: Sede }) {
       <div className="grid gap-3 sm:grid-cols-6">
         <label className="grid gap-1 text-xs sm:col-span-4">
           Logradouro
-          <input
+          <Input
             name="logradouro"
             defaultValue={sede.logradouro ?? ""}
-            className={INPUT_SEDE}
+
           />
         </label>
         <label className="grid gap-1 text-xs sm:col-span-2">
           Número
-          <input
+          <Input
             name="numero"
             defaultValue={sede.numero ?? ""}
-            className={INPUT_SEDE}
+
           />
         </label>
         <label className="grid gap-1 text-xs sm:col-span-3">
           Complemento
-          <input
+          <Input
             name="complemento"
             defaultValue={sede.complemento ?? ""}
-            className={INPUT_SEDE}
+
           />
         </label>
         <label className="grid gap-1 text-xs sm:col-span-3">
           Bairro
-          <input
+          <Input
             name="bairro"
             defaultValue={sede.bairro ?? ""}
-            className={INPUT_SEDE}
+
           />
         </label>
         <label className="grid gap-1 text-xs sm:col-span-3">
           Cidade
-          <input
+          <Input
             name="cidade"
             defaultValue={sede.cidade ?? ""}
-            className={INPUT_SEDE}
+
           />
         </label>
         <label className="grid gap-1 text-xs">
           UF
-          <input
+          <Input
             name="estado"
             maxLength={2}
             defaultValue={sede.estado ?? ""}
-            className={`${INPUT_SEDE} uppercase`}
+            className="uppercase"
           />
         </label>
         <label className="grid gap-1 text-xs sm:col-span-2">
           CEP
-          <input
+          <Input
             name="cep"
             defaultValue={sede.cep ?? ""}
-            className={`${INPUT_SEDE} tabular-nums`}
+            className="tabular-nums"
           />
         </label>
         <label className="grid gap-1 text-xs sm:col-span-6">
           Telefones
-          <input
+          <Input
             name="telefones"
             defaultValue={sede.telefones ?? ""}
             placeholder="(22) 2765-9550 / (22) 99742-3547"
-            className={INPUT_SEDE}
+
           />
         </label>
       </div>

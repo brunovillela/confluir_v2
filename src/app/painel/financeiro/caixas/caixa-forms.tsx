@@ -19,9 +19,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function NovaContaForm({
   pessoas,
@@ -43,12 +41,12 @@ export function NovaContaForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="responsavel_usuario_id">Pessoa responsável *</Label>
-          <select
+          <SelectNativo
             id="responsavel_usuario_id"
             name="responsavel_usuario_id"
             required
             defaultValue=""
-            className={SELECT}
+
           >
             <option value="" disabled>
               Escolha o funcionário ou diretor…
@@ -58,7 +56,7 @@ export function NovaContaForm({
                 {p.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="nome">Nome da conta *</Label>
@@ -253,15 +251,15 @@ export function OcorrenciaAtualizar({
       <div className="grid gap-2 sm:grid-cols-[11rem_1fr_9rem]">
         <div className="grid gap-1.5">
           <Label htmlFor={`sit-${ocorrenciaId}`}>Situação</Label>
-          <select
+          <SelectNativo
             id={`sit-${ocorrenciaId}`}
             name="situacao"
             defaultValue="em_investigacao"
-            className={SELECT}
+
           >
             <option value="em_investigacao">Em investigação</option>
             <option value="resolvida">Resolvida</option>
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`res-${ocorrenciaId}`}>Parecer / resolução</Label>

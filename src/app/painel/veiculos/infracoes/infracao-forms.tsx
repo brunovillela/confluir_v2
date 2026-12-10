@@ -23,9 +23,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type Opcao = { id: string; rotulo: string }
 
@@ -47,12 +45,12 @@ export function NovaInfracaoForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="veiculo_id">Veículo *</Label>
-          <select
+          <SelectNativo
             id="veiculo_id"
             name="veiculo_id"
             required
             defaultValue=""
-            className={SELECT}
+
           >
             <option value="" disabled>
               Escolha o veículo
@@ -62,16 +60,16 @@ export function NovaInfracaoForm({
                 {v.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="condutor_usuario_id">Condutor infrator *</Label>
-          <select
+          <SelectNativo
             id="condutor_usuario_id"
             name="condutor_usuario_id"
             required
             defaultValue=""
-            className={SELECT}
+
           >
             <option value="" disabled>
               Quem dirigia
@@ -81,7 +79,7 @@ export function NovaInfracaoForm({
                 {u.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="infracao_data">Data da infração *</Label>
@@ -95,12 +93,12 @@ export function NovaInfracaoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="infracao_tipo">Gravidade *</Label>
-          <select
+          <SelectNativo
             id="infracao_tipo"
             name="infracao_tipo"
             required
             defaultValue=""
-            className={SELECT}
+
           >
             <option value="" disabled>
               Escolha
@@ -110,7 +108,7 @@ export function NovaInfracaoForm({
                 {t}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="orgao_autuador">Órgão autuador *</Label>
@@ -327,12 +325,12 @@ export function AvaliacaoInfracaoForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="cobranca_forma">Forma de cobrança *</Label>
-            <select
+            <SelectNativo
               id="cobranca_forma"
               name="cobranca_forma"
               required
               defaultValue=""
-              className={SELECT}
+
             >
               <option value="" disabled>
                 Escolha
@@ -342,7 +340,7 @@ export function AvaliacaoInfracaoForm({
                   {ROTULOS_FORMA_COBRANCA[f]}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="cobranca_valor">Valor da cobrança (R$) *</Label>

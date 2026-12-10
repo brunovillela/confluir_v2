@@ -25,11 +25,10 @@ import { listarContratos, resumoContratos } from "@/lib/db/contratos"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Ajudas institucionais — Confluir" }
-
-const FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = {
   busca?: string
@@ -142,20 +141,20 @@ export default async function AjudasPage({
       </div>
 
       <form action="/painel/institucional/ajudas" className="flex flex-wrap gap-2">
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Código, objeto ou entidade"
-          className={`${FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
-        <select name="situacao" defaultValue={situacao} className={FILTRO}>
+        <SelectNativo name="situacao" defaultValue={situacao} className="w-auto max-w-52 truncate">
           {SITUACOES_CONTRATO.map((s) => (
             <option key={s} value={s}>
               {ROTULOS_SITUACAO_CONTRATO[s]}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>

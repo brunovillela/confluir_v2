@@ -16,15 +16,14 @@ import {
   retirarDiariaRemessaAction,
 } from "@/app/painel/pessoal/diarias/remessas/actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 /**
  * Avaliação da REMESSA de diárias (08/10/2026): aprovar a remessa inteira
  * (nasce a ordem rateada) ou devolver com a observação geral e a não
  * conformidade de cada diária apontada.
  */
-
-const AREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
 
 function Retorno({ estado }: { estado: EstadoForm }) {
   if (estado.erro) {
@@ -98,15 +97,15 @@ export function AvaliacaoRemessaForm({
           <Label htmlFor="aplicar_descontos">
             {infracoes.quantidade} infração(ões) de trânsito pendente(s) do beneficiário ({infracoes.total})
           </Label>
-          <select
+          <SelectNativo
             id="aplicar_descontos"
             name="aplicar_descontos"
             defaultValue="sim"
-            className="border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none"
+            className="w-auto"
           >
             <option value="sim">Descontar as infrações das diárias (até o limite de cada uma)</option>
             <option value="nao">Pagar as diárias cheias (não descontar)</option>
-          </select>
+          </SelectNativo>
         </div>
       )}
 
@@ -114,14 +113,14 @@ export function AvaliacaoRemessaForm({
         <div className="grid gap-3">
           <div className="grid gap-1.5">
             <Label htmlFor="observacao">O que não está de acordo (obrigatório)</Label>
-            <textarea
+            <Textarea
               id="observacao"
               name="observacao"
               rows={3}
               required
               autoFocus
               placeholder="Ex.: faltam os comprovantes de hospedagem; a diária de 12/10 não tem relatório da atividade"
-              className={AREA}
+
             />
           </div>
           {diarias.length > 0 && (
@@ -270,7 +269,7 @@ export function RetirarDiariaBotao({ remessaId, diariaId }: { remessaId: string;
     >
       <input type="hidden" name="remessa_id" value={remessaId} />
       <input type="hidden" name="diaria_id" value={diariaId} />
-      <Button type="submit" variant="ghost" size="sm" className="text-destructive h-7 px-2 text-xs" disabled={pendente}>
+      <Button type="submit" variant="ghost" size="sm" className="text-destructive px-2 text-xs" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <X />}
         Retirar
       </Button>

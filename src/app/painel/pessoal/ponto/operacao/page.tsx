@@ -13,11 +13,11 @@ import { indicadoresOperacao } from "@/lib/db/ponto-operacao"
 import { filtroDaUrl } from "@/lib/db/ponto-relatorio-geral"
 import { percentualNaoAutorizada, type HeEmGrupos } from "@/lib/ponto-operacao"
 import { rotuloMesCurto } from "@/lib/ponto-relatorio-geral"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Operação do ponto — Confluir" }
 export const maxDuration = 300
-
-const SELECT = "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs [color-scheme:light] dark:[color-scheme:dark]"
 
 const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`
 
@@ -78,22 +78,22 @@ export default async function OperacaoPontoPage({ searchParams }: { searchParams
       <form className="flex flex-wrap items-end gap-2 text-sm">
         <label className="grid gap-1">
           <span className="text-muted-foreground text-xs">De</span>
-          <input type="month" name="de" defaultValue={filtro.de} className={SELECT} />
+          <Input type="month" name="de" defaultValue={filtro.de} className="w-auto" />
         </label>
         <label className="grid gap-1">
           <span className="text-muted-foreground text-xs">Até</span>
-          <input type="month" name="ate" defaultValue={filtro.ate} className={SELECT} />
+          <Input type="month" name="ate" defaultValue={filtro.ate} className="w-auto" />
         </label>
         <label className="grid gap-1">
           <span className="text-muted-foreground text-xs">Departamento</span>
-          <select name="departamento" defaultValue={filtro.departamento ?? ""} className={SELECT}>
+          <SelectNativo name="departamento" defaultValue={filtro.departamento ?? ""} className="w-auto">
             <option value="">Todos</option>
             {base.departamentos.map((d) => (
               <option key={d.chave} value={d.chave}>
                 {d.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </label>
         <Button type="submit" variant="outline">
           Filtrar

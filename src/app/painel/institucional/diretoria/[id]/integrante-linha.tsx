@@ -19,9 +19,7 @@ import { formatarData } from "@/lib/formato"
 
 import { atualizarIntegranteAction } from "../actions"
 import { RemoverIntegrante } from "../diretoria-forms"
-
-const INPUT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function Selo({ rotulo, ativo }: { rotulo: string; ativo: boolean }) {
   return (
@@ -197,11 +195,11 @@ export function IntegranteLinha({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor={`grupo-${integrante.id}`}>Grupo</Label>
-              <select
+              <SelectNativo
                 id={`grupo-${integrante.id}`}
                 name="grupo_id"
                 defaultValue={integrante.grupoId ?? ""}
-                className={INPUT}
+
               >
                 <option value="">(sem grupo)</option>
                 {grupos.map((g) => (
@@ -209,24 +207,24 @@ export function IntegranteLinha({
                     {g.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="grid gap-1.5">
               <Label htmlFor={`situacao-${integrante.id}`}>Situação no mandato</Label>
-              <select
+              <SelectNativo
                 id={`situacao-${integrante.id}`}
                 name="situacao"
                 value={situacao}
                 onChange={(e) => setSituacao(e.target.value as Integrante["situacao"])}
-                className={INPUT}
+
               >
                 <option value="exercicio">Em exercício</option>
                 <option value="licenciado">Licenciado</option>
                 <option value="excluido">Excluído</option>
-              </select>
+              </SelectNativo>
             </div>
             {situacao !== "exercicio" && (
               <>

@@ -1,17 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
-  ArrowDown,
-  ArrowUp,
-  Download,
-  FileSpreadsheet,
-  Search,
-  UsersRound,
-} from "lucide-react"
+import { ArrowDown, ArrowUp, Download, FileSpreadsheet, UsersRound } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -34,6 +26,8 @@ import { formatarData } from "@/lib/formato"
 import { cn } from "@/lib/utils"
 
 import { CondicaoBadge } from "../condicao-badge"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = { title: "Filiados — Confluir" }
 
@@ -137,14 +131,6 @@ function CabecalhoOrdenavel({
     </TableHead>
   )
 }
-
-/**
- * Select nativo dos filtros. `color-scheme` explícito faz o Chromium desenhar
- * o popup no tema certo (sem ele, o dark mode abria popup claro com texto
- * claro — ilegível); bg/text-foreground cobrem o controle em si.
- */
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const CHIPS_SITUACAO = [
   { valor: "ativas", rotulo: "Ativas" },
@@ -265,21 +251,17 @@ export default async function FiliadosPage({
           {filtros.sexo !== "todos" && (
             <input type="hidden" name="sexo" value={filtros.sexo} />
           )}
-          <div className="relative min-w-0 flex-1 sm:max-w-sm">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-            <Input
-              name="busca"
-              defaultValue={filtros.busca}
-              placeholder="Nome, CPF ou matrícula (sindical ou na fonte)"
-              className="pl-8"
-              aria-label="Buscar filiado"
-            />
-          </div>
-          <select
+          <CampoBusca
+            name="busca"
+            defaultValue={filtros.busca}
+            placeholder="Nome, CPF ou matrícula (sindical ou na fonte)"
+            aria-label="Buscar filiado"
+          />
+          <SelectNativo
             name="condicao"
             defaultValue={filtros.condicao}
             aria-label="Filtrar por condição"
-            className={SELECT_FILTRO}
+            className="w-auto max-w-52 truncate"
           >
             <option value="todas">Todas as condições</option>
             {FILIACAO_CONDICOES.map((c) => (
@@ -295,12 +277,12 @@ export default async function FiliadosPage({
                 </option>
               ))}
             </optgroup>
-          </select>
-          <select
+          </SelectNativo>
+          <SelectNativo
             name="fonte"
             defaultValue={filtros.fonte}
             aria-label="Filtrar por fonte pagadora"
-            className={SELECT_FILTRO}
+            className="w-auto max-w-52 truncate"
           >
             <option value="">Todas as fontes pagadoras</option>
             {fontes.map((f) => (
@@ -308,13 +290,13 @@ export default async function FiliadosPage({
                 {f.nome_fantasia ?? f.nome_razao ?? "(sem nome)"}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           {grupos.length > 0 && (
-            <select
+            <SelectNativo
               name="grupo"
               defaultValue={filtros.grupo}
               aria-label="Filtrar por grupo empresarial"
-              className={SELECT_FILTRO}
+              className="w-auto max-w-52 truncate"
             >
               <option value="">Todos os grupos</option>
               {grupos.map((g) => (
@@ -322,7 +304,7 @@ export default async function FiliadosPage({
                   {g.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           )}
           <Button type="submit" variant="secondary">
             Buscar

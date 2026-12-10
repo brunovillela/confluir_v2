@@ -18,13 +18,10 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 type OpcaoIntegrante = { id: string; nome: string; cargo: string | null }
-
-const INPUT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const AREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
 
 // ── Liberações sindicais ────────────────────────────────────────────────────
 
@@ -51,13 +48,13 @@ export function AdicionarLiberacao({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="lib-integrante">Diretor *</Label>
-          <select
+          <SelectNativo
             id="lib-integrante"
             name="integrante_id"
             required
             value={diretorId}
             onChange={(e) => setDiretorId(e.target.value)}
-            className={INPUT}
+
           >
             <option value="">(selecione)</option>
             {integrantes.map((i) => (
@@ -66,22 +63,22 @@ export function AdicionarLiberacao({
                 {i.cargo ? ` — ${i.cargo}` : ""}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="lib-tipo">Tipo</Label>
-          <select id="lib-tipo" name="tipo" defaultValue="permanente" className={INPUT}>
+          <SelectNativo id="lib-tipo" name="tipo" defaultValue="permanente">
             <option value="permanente">Permanente</option>
             <option value="pontual">Pontual</option>
-          </select>
+          </SelectNativo>
         </div>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="lib-empregador">Empregador (fonte pagadora que libera)</Label>
-        <select
+        <SelectNativo
           id="lib-empregador"
           name="empresa_id"
-          className={INPUT}
+
           disabled={!diretorId}
         >
           {!diretorId ? (
@@ -100,16 +97,16 @@ export function AdicionarLiberacao({
               ))}
             </>
           )}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="lib-inicio">Início da vigência</Label>
-          <input id="lib-inicio" name="inicio" type="date" className={INPUT} />
+          <Input id="lib-inicio" name="inicio" type="date" />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="lib-fim">Fim (vazio = permanente)</Label>
-          <input id="lib-fim" name="fim" type="date" className={INPUT} />
+          <Input id="lib-fim" name="fim" type="date" />
         </div>
       </div>
       <div className="grid gap-1.5">
@@ -124,7 +121,7 @@ export function AdicionarLiberacao({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="lib-obs">Observação</Label>
-        <textarea id="lib-obs" name="observacao" rows={2} className={AREA} />
+        <Textarea id="lib-obs" name="observacao" rows={2} />
       </div>
       {estado.erro && <p className="text-destructive text-sm">{estado.erro}</p>}
       <div>
@@ -202,12 +199,12 @@ export function InstanciaForm({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="inst-desc">Descrição</Label>
-        <textarea
+        <Textarea
           id="inst-desc"
           name="descricao"
           rows={2}
           defaultValue={dados?.descricao ?? ""}
-          className={AREA}
+
         />
       </div>
       {estado.erro && <p className="text-destructive text-sm">{estado.erro}</p>}
@@ -256,7 +253,7 @@ export function AdicionarAssento({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="as-instancia">Instância *</Label>
-          <select id="as-instancia" name="instancia_id" required className={INPUT} defaultValue="">
+          <SelectNativo id="as-instancia" name="instancia_id" required defaultValue="">
             <option value="" disabled>
               {instancias.length ? "(selecione)" : "Cadastre a instância em Diretoria › Instâncias"}
             </option>
@@ -265,11 +262,11 @@ export function AdicionarAssento({
                 {i.nome ?? "(sem nome)"}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="as-integrante">Diretor representante *</Label>
-          <select id="as-integrante" name="integrante_id" required className={INPUT}>
+          <SelectNativo id="as-integrante" name="integrante_id" required>
             <option value="">(selecione)</option>
             {integrantes.map((i) => (
               <option key={i.id} value={i.id}>
@@ -277,7 +274,7 @@ export function AdicionarAssento({
                 {i.cargo ? ` — ${i.cargo}` : ""}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="as-cargo">Cargo na instância</Label>
@@ -285,11 +282,11 @@ export function AdicionarAssento({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="as-inicio">Início do mandato</Label>
-          <input id="as-inicio" name="mandato_inicio" type="date" className={INPUT} />
+          <Input id="as-inicio" name="mandato_inicio" type="date" />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="as-fim">Fim do mandato</Label>
-          <input id="as-fim" name="mandato_fim" type="date" className={INPUT} />
+          <Input id="as-fim" name="mandato_fim" type="date" />
         </div>
       </div>
       <div className="grid gap-1.5">

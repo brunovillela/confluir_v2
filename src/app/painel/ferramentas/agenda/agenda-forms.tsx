@@ -14,12 +14,8 @@ import { TIPOS_AGENDA_AVULSA, TITULO_MAX_AGENDA } from "@/lib/agenda-constantes"
 import { excluirCompromissoAction, salvarCompromissoAction } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const DATA = SELECT
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export type CompromissoFormDados = {
   id: string
@@ -90,7 +86,7 @@ export function CompromissoForm({
 
           <div className="grid gap-1.5">
             <Label htmlFor="tipo">Tipo *</Label>
-            <select id="tipo" name="tipo" required defaultValue={tipoInicial} className={SELECT}>
+            <SelectNativo id="tipo" name="tipo" required defaultValue={tipoInicial} className="truncate">
               <option value="" disabled>
                 Escolha o tipo
               </option>
@@ -99,7 +95,7 @@ export function CompromissoForm({
                   {t}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
 
           <label className="flex items-center gap-2 self-end pb-2 text-sm">
@@ -117,23 +113,21 @@ export function CompromissoForm({
             <>
               <div className="grid gap-1.5">
                 <Label htmlFor="data_inicio">Data *</Label>
-                <input
+                <Input
                   id="data_inicio"
                   name="data_inicio"
                   type="date"
                   required
                   defaultValue={valores?.inicio?.slice(0, 10) ?? ""}
-                  className={DATA}
                 />
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="data_termino">Até (opcional)</Label>
-                <input
+                <Input
                   id="data_termino"
                   name="data_termino"
                   type="date"
                   defaultValue={valores?.termino?.slice(0, 10) ?? ""}
-                  className={DATA}
                 />
               </div>
             </>
@@ -141,23 +135,21 @@ export function CompromissoForm({
             <>
               <div className="grid gap-1.5">
                 <Label htmlFor="inicio">Início *</Label>
-                <input
+                <Input
                   id="inicio"
                   name="inicio"
                   type="datetime-local"
                   required
                   defaultValue={valores?.inicio ?? ""}
-                  className={DATA}
                 />
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="termino">Término (opcional)</Label>
-                <input
+                <Input
                   id="termino"
                   name="termino"
                   type="datetime-local"
                   defaultValue={valores?.termino ?? ""}
-                  className={DATA}
                 />
               </div>
             </>
@@ -175,22 +167,22 @@ export function CompromissoForm({
 
           <div className="grid gap-1.5">
             <Label htmlFor="sede_id">Sede</Label>
-            <select id="sede_id" name="sede_id" defaultValue={compromisso?.sedeId ?? ""} className={SELECT}>
+            <SelectNativo id="sede_id" name="sede_id" defaultValue={compromisso?.sedeId ?? ""} className="truncate">
               <option value="">—</option>
               {sedes.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="departamento_id">Departamento</Label>
-            <select
+            <SelectNativo
               id="departamento_id"
               name="departamento_id"
               defaultValue={compromisso?.departamentoId ?? ""}
-              className={SELECT}
+              className="truncate"
             >
               <option value="">—</option>
               {departamentos.map((d) => (
@@ -198,18 +190,18 @@ export function CompromissoForm({
                   {d.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
 
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="informacoes_gerais">Informações gerais</Label>
-            <textarea
+            <Textarea
               id="informacoes_gerais"
               name="informacoes_gerais"
               rows={4}
               placeholder="Pauta, quem participa, o que levar…"
               defaultValue={compromisso?.informacoesGerais ?? ""}
-              className={TEXTAREA}
+
             />
           </div>
 

@@ -63,9 +63,6 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
-
 const DESCRICOES_MODALIDADE: Record<Modalidade, string> = {
   online: "Eleitores votam pelo sistema (área do filiado ou /votar público).",
   urna: "Presencial no local: mesário registra a presença; voto em urna física ou digital.",
@@ -210,12 +207,12 @@ function CamposAssembleia({
         </div>
         <div className="grid gap-1.5 md:col-span-2">
           <Label htmlFor={`${prefixo}-descricao`}>Descrição</Label>
-          <textarea
+          <Textarea
             id={`${prefixo}-descricao`}
             name="descricao"
             rows={2}
             defaultValue={assembleia?.descricao ?? ""}
-            className={TEXTAREA}
+
           />
         </div>
       </div>

@@ -61,7 +61,7 @@ export function RegistrarCancelamentoCompra({
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-7">
+        <Button type="button" variant="outline" size="sm">
           <Ban />
           Compra cancelada pelo vendedor
         </Button>
@@ -215,7 +215,7 @@ export function MarcarCreditoUsado({ processoId, fornecimentoId }: { processoId:
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-7">
+        <Button type="button" variant="outline" size="sm">
           <CheckCircle2 />
           Marcar como usado
         </Button>
@@ -262,7 +262,7 @@ export function DarCreditoComoPerdido({ processoId, fornecimentoId }: { processo
     >
       <input type="hidden" name="processo_id" value={processoId} />
       <input type="hidden" name="fornecimento_id" value={fornecimentoId} />
-      <Button type="submit" variant="outline" size="sm" className="h-7" disabled={pendente}>
+      <Button type="submit" variant="outline" size="sm" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Ban />}
         Dar como perdido
       </Button>
@@ -286,7 +286,7 @@ export function DesfazerCancelamentoCompra({ processoId, fornecimentoId }: { pro
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
-        <Button type="button" variant="ghost" size="sm" className="h-7">
+        <Button type="button" variant="ghost" size="sm">
           <Undo2 />
           Desfazer cancelamento
         </Button>

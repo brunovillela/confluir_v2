@@ -32,11 +32,9 @@ import { cn } from "@/lib/utils"
 
 import { RpaNovoForm } from "../rpa-forms"
 import { aliquotaPatronalRpa } from "@/lib/db/rpa-retencoes"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Novo RPA — Confluir" }
-
-const SELECT_CLS =
-  "border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /**
  * O RPA nasce de um CONTRATO (o prestador é o fornecedor dele) ou de uma
@@ -307,7 +305,7 @@ function EscolherContrato({
           <form action="/painel/compras/rpa/novo" className="grid gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="contrato">Contrato *</Label>
-              <select id="contrato" name="contrato" required defaultValue="" className={SELECT_CLS}>
+              <SelectNativo id="contrato" name="contrato" required defaultValue="">
                 <option value="" disabled>
                   Escolha o contrato…
                 </option>
@@ -317,7 +315,7 @@ function EscolherContrato({
                     {c.fornecedorNome ?? "sem fornecedor"}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div>
               <Button type="submit">

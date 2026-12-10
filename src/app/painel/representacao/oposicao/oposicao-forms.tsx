@@ -36,11 +36,7 @@ import {
   type EstadoCampanhaForm,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function CampanhaForm({
   campanha,
@@ -95,30 +91,30 @@ export function CampanhaForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5">
           <Label htmlFor="prazo_inicio">Prazo — início</Label>
-          <input
+          <Input
             id="prazo_inicio"
             name="prazo_inicio"
             type="date"
-            className={DATA}
+
             defaultValue={campanha?.prazo_inicio?.slice(0, 10) ?? ""}
           />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="prazo_fim">Prazo — término</Label>
-          <input
+          <Input
             id="prazo_fim"
             name="prazo_fim"
             type="date"
-            className={DATA}
+
             defaultValue={campanha?.prazo_fim?.slice(0, 10) ?? ""}
           />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="situacao">Situação</Label>
-          <select
+          <SelectNativo
             id="situacao"
             name="situacao"
-            className={SELECT}
+            className="truncate"
             defaultValue={campanha?.situacao ?? "rascunho"}
           >
             {SITUACOES_CAMPANHA.map((s) => (
@@ -126,14 +122,14 @@ export function CampanhaForm({
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="modo_formalizacao">Formalização</Label>
-          <select
+          <SelectNativo
             id="modo_formalizacao"
             name="modo_formalizacao"
-            className={SELECT}
+            className="truncate"
             defaultValue={campanha?.modo_formalizacao ?? "tela"}
           >
             {MODOS_FORMALIZACAO.map((m) => (
@@ -141,7 +137,7 @@ export function CampanhaForm({
                 {m.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 
@@ -158,10 +154,10 @@ export function CampanhaForm({
             return (
               <div key={d.chave} className="grid gap-1.5">
                 <Label htmlFor={`regra_${d.chave}`}>{d.rotulo}</Label>
-                <select
+                <SelectNativo
                   id={`regra_${d.chave}`}
                   name={`regra_${d.chave}`}
-                  className={SELECT}
+                  className="truncate"
                   defaultValue={campanha?.regras[d.chave] ?? ""}
                 >
                   <option value="">{padrao ? `Padrão da entidade (${padrao})` : "Padrão da entidade (não decidido)"}</option>
@@ -170,7 +166,7 @@ export function CampanhaForm({
                       {o.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
                 <p className="text-muted-foreground text-xs">{d.ajuda}</p>
               </div>
             )
@@ -390,9 +386,9 @@ export function CampoMotivo({
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{rotulo}</Label>
-      <select
+      <SelectNativo
         aria-label="Motivo pronto"
-        className={SELECT}
+        className="truncate"
         value=""
         onChange={(e) => {
           const m = MOTIVOS_AVALIACAO.find((x) => x.chave === e.target.value)
@@ -409,7 +405,7 @@ export function CampoMotivo({
             ))}
           </optgroup>
         ))}
-      </select>
+      </SelectNativo>
       <Textarea id={id} name="motivo" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} />
     </div>
   )

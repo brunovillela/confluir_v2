@@ -12,9 +12,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { cn } from "@/lib/utils"
 
 import { pagarPeloExtratoAction } from "./actions"
-
-const SELECT =
-  "border-input bg-background h-9 w-full truncate rounded-md border px-2 text-sm [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function confianca(pontos: number): { rotulo: string; classe: string } {
   if (pontos >= 100) return { rotulo: "alta", classe: "text-success-fg" }
@@ -74,14 +72,14 @@ export function PagarDoExtrato({
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid min-w-64 flex-1 gap-1 text-xs">
           Conta de onde o dinheiro saiu
-          <select value={conta} onChange={(e) => setConta(e.target.value)} className={SELECT}>
+          <SelectNativo value={conta} onChange={(e) => setConta(e.target.value)} className="truncate">
             <option value="">Escolha a conta de débito…</option>
             {debitos.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </label>
         <Button onClick={() => pagar(marcados)} disabled={enviando || !conta || marcados.length === 0}>
           {enviando ? <Loader2 className="animate-spin" /> : <Banknote />}
@@ -122,7 +120,7 @@ export function PagarDoExtrato({
                 {i.lancamento.tipo && <span className="text-muted-foreground block text-xs">{i.lancamento.tipo}</span>}
               </p>
               <div className="grid min-w-0 gap-1">
-                <select
+                <SelectNativo
                   value={ordemId ?? ""}
                   onChange={(e) => {
                     setEscolha((x) => ({ ...x, [id]: e.target.value || null }))
@@ -132,7 +130,7 @@ export function PagarDoExtrato({
                       return n
                     })
                   }}
-                  className={SELECT}
+                  className="truncate"
                   aria-label="Ordem a pagar"
                 >
                   <option value="">— não pagar por aqui —</option>
@@ -145,7 +143,7 @@ export function PagarDoExtrato({
                       </option>
                     )
                   })}
-                </select>
+                </SelectNativo>
                 {s && (
                   <p className="text-xs">
                     <span className={cn("font-medium", confianca(s.pontos).classe)}>Confiança {confianca(s.pontos).rotulo}</span>

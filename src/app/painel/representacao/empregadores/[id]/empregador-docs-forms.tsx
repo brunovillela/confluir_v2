@@ -16,11 +16,7 @@ import {
   excluirDocumentoAction,
 } from "./docs-actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function AdicionarDocumento({ empresaId }: { empresaId: string }) {
   const [estado, formAction, pendente] = useActionState(
@@ -43,13 +39,13 @@ export function AdicionarDocumento({ empresaId }: { empresaId: string }) {
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="doc_tipo">Tipo</Label>
-          <select id="doc_tipo" name="tipo" className={SELECT} defaultValue="outro">
+          <SelectNativo id="doc_tipo" name="tipo" className="truncate" defaultValue="outro">
             {TIPOS_DOC_REPRESENTACAO.map((t) => (
               <option key={t.chave} value={t.chave}>
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="doc_numero">Nº</Label>
@@ -59,11 +55,11 @@ export function AdicionarDocumento({ empresaId }: { empresaId: string }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="doc_data">Data do documento</Label>
-          <input id="doc_data" name="data_documento" type="date" className={DATA} />
+          <Input id="doc_data" name="data_documento" type="date" />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="doc_vigencia">Vigência até (opcional)</Label>
-          <input id="doc_vigencia" name="vigencia_fim" type="date" className={DATA} />
+          <Input id="doc_vigencia" name="vigencia_fim" type="date" />
         </div>
       </div>
       <div className="grid gap-1.5">

@@ -9,9 +9,7 @@ import { Label } from "@/components/ui/label"
 
 import { criarComparacaoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function NovaComparacaoForm({
   acordos,
@@ -34,21 +32,21 @@ export function NovaComparacaoForm({
       <div className="grid gap-3 md:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="acordo_a">A — base (o anterior, o vigente)</Label>
-          <select id="acordo_a" name="acordo_a" required defaultValue={inicialA ?? ""} className={SELECT}>
+          <SelectNativo id="acordo_a" name="acordo_a" required defaultValue={inicialA ?? ""}>
             <option value="" disabled>
               Escolha…
             </option>
             {opcoes}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="acordo_b">B — comparado (o novo, a proposta, outra empresa)</Label>
-          <select id="acordo_b" name="acordo_b" required defaultValue={inicialB ?? ""} className={SELECT}>
+          <SelectNativo id="acordo_b" name="acordo_b" required defaultValue={inicialB ?? ""}>
             <option value="" disabled>
               Escolha…
             </option>
             {opcoes}
-          </select>
+          </SelectNativo>
         </div>
       </div>
       {estado.erro && (

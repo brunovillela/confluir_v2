@@ -18,11 +18,9 @@ import { listarHoteis, listarServicos, relatorioPendente } from "@/lib/db/hosped
 import { formatarData } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Reservas de hospedagem — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function ServicosPage({
   searchParams,
@@ -96,11 +94,11 @@ export default async function ServicosPage({
       </div>
 
       <form method="GET" className="flex flex-wrap items-center gap-2">
-        <select
+        <SelectNativo
           name="hotel"
           defaultValue={hotel}
           aria-label="Filtrar por hotel"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todos">Todos os hotéis</option>
           {hoteis.map((h) => (
@@ -108,18 +106,18 @@ export default async function ServicosPage({
               {h.nome ?? "(sem nome)"}
             </option>
           ))}
-        </select>
-        <select
+        </SelectNativo>
+        <SelectNativo
           name="situacao"
           defaultValue={situacao}
           aria-label="Filtrar por situação"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todas">Todas as situações</option>
           <option value="abertas">Abertas</option>
           <option value="finalizadas">Finalizadas</option>
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
       </form>

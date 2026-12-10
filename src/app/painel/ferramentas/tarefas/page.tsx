@@ -28,11 +28,10 @@ import { GerenciarEtiquetas } from "./gerenciar-etiquetas"
 import { QuadroTarefas } from "./quadro-tarefas"
 import { AdicionarTarefa } from "./tarefa-forms"
 import { TarefasLista } from "./tarefas-lista"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Tarefas — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = {
   busca?: string
@@ -290,26 +289,26 @@ export default async function TarefasPage({
       >
         {visao !== "lista" && <input type="hidden" name="visao" value={visao} />}
         {visao === "calendario" && <input type="hidden" name="mes" value={mes} />}
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Descrição da tarefa"
-          className={`${SELECT_FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
         {visao === "lista" && (
-          <select name="status" defaultValue={status} className={SELECT_FILTRO} aria-label="Situação">
+          <SelectNativo name="status" defaultValue={status} className="w-auto max-w-52 truncate" aria-label="Situação">
             <option value="pendentes">Pendentes</option>
             <option value="atrasadas">Atrasadas</option>
             <option value="semana">Vencem até domingo</option>
             <option value="concluidas">Concluídas</option>
             <option value="todas">Todas</option>
-          </select>
+          </SelectNativo>
         )}
-        <select
+        <SelectNativo
           name="responsavel"
           defaultValue={minhas ? eu : (responsavel ?? "")}
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
           aria-label="Responsável"
         >
           <option value="">De todos</option>
@@ -321,26 +320,26 @@ export default async function TarefasPage({
                 {p.nome}
               </option>
             ))}
-        </select>
+        </SelectNativo>
         {deptos.length > 0 && (
-          <select name="departamento" defaultValue={depto?.id ?? ""} className={SELECT_FILTRO} aria-label="Departamento">
+          <SelectNativo name="departamento" defaultValue={depto?.id ?? ""} className="w-auto max-w-52 truncate" aria-label="Departamento">
             <option value="">Todos os departamentos</option>
             {deptos.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         )}
         {etiquetas.length > 0 && (
-          <select name="etiqueta" defaultValue={etiquetaId ?? ""} className={SELECT_FILTRO} aria-label="Etiqueta">
+          <SelectNativo name="etiqueta" defaultValue={etiquetaId ?? ""} className="w-auto max-w-52 truncate" aria-label="Etiqueta">
             <option value="">Qualquer etiqueta</option>
             {etiquetas.map((e) => (
               <option key={e.id} value={e.id}>
                 {e.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         )}
         <Button type="submit" variant="outline" size="sm">
           Filtrar

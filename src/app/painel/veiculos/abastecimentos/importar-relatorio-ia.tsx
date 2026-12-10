@@ -22,9 +22,7 @@ import type { SituacaoLinha } from "@/lib/db/veiculos-abastecimentos-ia"
 import type { Opcao } from "./abastecimento-forms"
 import { lerRelatorioAbastecimentosIa, registrarAbastecimentosIa } from "./ia-actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full max-w-sm truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 const dataBR = (iso: string) => iso.split("-").reverse().join("/")
@@ -236,12 +234,12 @@ export function ImportarRelatorioAbastecimentoIa({ veiculos }: { veiculos: Opcao
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="veiculo_padrao">Veículo, se o relatório não trouxer a placa</Label>
-        <select
+        <SelectNativo
           id="veiculo_padrao"
           name="veiculo_padrao"
           value={veiculoPadrao}
           onChange={(e) => setVeiculoPadrao(e.target.value)}
-          className={SELECT}
+          className="max-w-sm truncate"
         >
           <option value="">— o relatório traz a placa —</option>
           {veiculos.map((v) => (
@@ -249,7 +247,7 @@ export function ImportarRelatorioAbastecimentoIa({ veiculos }: { veiculos: Opcao
               {v.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <p className="text-muted-foreground text-xs">
         A IA lê a fatura do cartão-combustível, o extrato do posto ou o cupom em qualquer

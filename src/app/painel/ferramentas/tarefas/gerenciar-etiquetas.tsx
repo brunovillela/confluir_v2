@@ -26,19 +26,17 @@ import {
 import { cn } from "@/lib/utils"
 
 import { criarEtiquetaAction, editarEtiquetaAction, excluirEtiquetaAction } from "./extras-actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function SeletorCor({ valor, aoMudar, rotulo }: { valor: CorEtiqueta; aoMudar: (c: CorEtiqueta) => void; rotulo: string }) {
   return (
-    <select value={valor} onChange={(e) => aoMudar(e.target.value as CorEtiqueta)} className={SELECT} aria-label={rotulo}>
+    <SelectNativo value={valor} onChange={(e) => aoMudar(e.target.value as CorEtiqueta)} className="w-auto" aria-label={rotulo}>
       {CORES_ETIQUETA.map((c) => (
         <option key={c} value={c}>
           {ROTULOS_COR_ETIQUETA[c]}
         </option>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 

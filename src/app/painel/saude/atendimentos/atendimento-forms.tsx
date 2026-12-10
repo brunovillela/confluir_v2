@@ -19,11 +19,8 @@ import {
   gravarRelatorioAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const AREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export function AtendimentoForm({
   atendimento,
@@ -53,14 +50,14 @@ export function AtendimentoForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="assistido_id">Assistido *</Label>
-              <select
+              <SelectNativo
                 id="assistido_id"
                 name="assistido_id"
                 required
                 defaultValue={
                   atendimento?.assistido_id ?? assistidoFixo ?? ""
                 }
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o assistido
@@ -70,7 +67,7 @@ export function AtendimentoForm({
                     {a.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <p className="text-muted-foreground text-xs">
                 Não filiados também são atendidos — cadastre o assistido sem
                 vincular filiado.
@@ -91,11 +88,11 @@ export function AtendimentoForm({
 
             <div className="grid gap-1.5">
               <Label htmlFor="tipo_id">Tipo de atendimento</Label>
-              <select
+              <SelectNativo
                 id="tipo_id"
                 name="tipo_id"
                 defaultValue={atendimento?.tipo_id ?? ""}
-                className={SELECT}
+
               >
                 <option value="">— não informado —</option>
                 {tipos.map((t) => (
@@ -103,7 +100,7 @@ export function AtendimentoForm({
                     {t.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <p className="text-muted-foreground text-xs">
                 Define quem poderá ler o relatório clínico.
               </p>
@@ -111,11 +108,11 @@ export function AtendimentoForm({
 
             <div className="grid gap-1.5">
               <Label htmlFor="profissional_id">Profissional</Label>
-              <select
+              <SelectNativo
                 id="profissional_id"
                 name="profissional_id"
                 defaultValue={atendimento?.profissional_id ?? ""}
-                className={SELECT}
+
               >
                 <option value="">— não informado —</option>
                 {profissionais
@@ -125,18 +122,18 @@ export function AtendimentoForm({
                       {p.usuarioNome ?? p.profissao ?? "Profissional"}
                     </option>
                   ))}
-              </select>
+              </SelectNativo>
             </div>
           </div>
 
           <div className="grid gap-1.5">
             <Label htmlFor="observacao_aberta">Observação aberta</Label>
-            <textarea
+            <Textarea
               id="observacao_aberta"
               name="observacao_aberta"
               rows={3}
               defaultValue={atendimento?.observacao_aberta ?? ""}
-              className={AREA}
+
               placeholder="Comparecimento, encaminhamento, retorno agendado…"
             />
             <p className="text-muted-foreground text-xs">
@@ -176,11 +173,11 @@ export function RelatorioForm({
   return (
     <form action={formAction} {...envio2} className="grid gap-3">
       <input type="hidden" name="atendimento_id" value={atendimentoId} />
-      <textarea
+      <Textarea
         name="relatorio"
         rows={10}
         defaultValue={texto}
-        className={AREA}
+
         placeholder="Avaliação clínica, hipótese diagnóstica, conduta…"
       />
       <p className="text-muted-foreground flex items-start gap-1.5 text-xs">

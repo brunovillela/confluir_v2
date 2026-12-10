@@ -24,9 +24,7 @@ import {
   removerTelefoneAction,
   salvarPerfilAction,
 } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function opcoes(lista: readonly string[], atual: string | null) {
   const arr = [...lista]
@@ -69,32 +67,32 @@ export function PerfilForm({ dados }: { dados: PerfilFormDados }) {
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="data_nascimento">Data de nascimento</Label>
-          <input
+          <Input
             id="data_nascimento"
             name="data_nascimento"
             type="date"
             defaultValue={dados.dataNascimento ?? ""}
-            className={SELECT}
+
           />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="sexo">Sexo</Label>
-          <select id="sexo" name="sexo" defaultValue={dados.sexo ?? ""} className={SELECT}>
+          <SelectNativo id="sexo" name="sexo" defaultValue={dados.sexo ?? ""}>
             <option value="">(não informado)</option>
             {opcoes(SEXOS, dados.sexo).map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="estado_civil">Estado civil</Label>
-          <select
+          <SelectNativo
             id="estado_civil"
             name="estado_civil"
             defaultValue={dados.estadoCivil ?? ""}
-            className={SELECT}
+
           >
             <option value="">(não informado)</option>
             {opcoes(ESTADOS_CIVIS, dados.estadoCivil).map((s) => (
@@ -102,15 +100,15 @@ export function PerfilForm({ dados }: { dados: PerfilFormDados }) {
                 {s}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="escolaridade">Escolaridade</Label>
-          <select
+          <SelectNativo
             id="escolaridade"
             name="escolaridade"
             defaultValue={dados.escolaridade ?? ""}
-            className={SELECT}
+
           >
             <option value="">(não informado)</option>
             {opcoes(ESCOLARIDADES, dados.escolaridade).map((s) => (
@@ -118,7 +116,7 @@ export function PerfilForm({ dados }: { dados: PerfilFormDados }) {
                 {s}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 
@@ -148,13 +146,13 @@ export function AdicionarEmail() {
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="email-tipo">Tipo</Label>
-        <select id="email-tipo" name="tipo" defaultValue="Pessoal" className={SELECT}>
+        <SelectNativo id="email-tipo" name="tipo" defaultValue="Pessoal">
           {TIPOS_EMAIL.map((t) => (
             <option key={t} value={t}>
               {t}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <Button type="submit" size="sm" variant="outline" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Plus />}
@@ -192,13 +190,13 @@ export function AdicionarTelefone() {
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="tel-tipo">Tipo</Label>
-        <select id="tel-tipo" name="tipo" defaultValue="Celular" className={SELECT}>
+        <SelectNativo id="tel-tipo" name="tipo" defaultValue="Celular">
           {TIPOS_TELEFONE.map((t) => (
             <option key={t} value={t}>
               {t}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <label className="flex items-center gap-2 pb-2 text-sm">
         <input type="checkbox" name="whatsapp" value="1" className="size-4" />
@@ -239,41 +237,41 @@ export function AdicionarEndereco() {
     <form action={formAction} className="grid gap-3 sm:grid-cols-6">
       <label className="grid gap-1 text-xs sm:col-span-4">
         Logradouro
-        <input name="logradouro" className={SELECT} />
+        <Input name="logradouro" />
       </label>
       <label className="grid gap-1 text-xs sm:col-span-2">
         Número
-        <input name="numero" className={SELECT} />
+        <Input name="numero" />
       </label>
       <label className="grid gap-1 text-xs sm:col-span-3">
         Complemento
-        <input name="complemento" className={SELECT} />
+        <Input name="complemento" />
       </label>
       <label className="grid gap-1 text-xs sm:col-span-3">
         Bairro
-        <input name="bairro" className={SELECT} />
+        <Input name="bairro" />
       </label>
       <label className="grid gap-1 text-xs sm:col-span-3">
         Cidade
-        <input name="cidade" className={SELECT} />
+        <Input name="cidade" />
       </label>
       <label className="grid gap-1 text-xs">
         UF
-        <input name="estado" maxLength={2} className={`${SELECT} uppercase`} />
+        <Input name="estado" maxLength={2} className="uppercase" />
       </label>
       <label className="grid gap-1 text-xs sm:col-span-2">
         CEP
-        <input name="cep" className={`${SELECT} tabular-nums`} />
+        <Input name="cep" className="tabular-nums" />
       </label>
       <label className="grid gap-1 text-xs sm:col-span-2">
         Tipo
-        <select name="tipo_endereco" defaultValue="Residencial" className={SELECT}>
+        <SelectNativo name="tipo_endereco" defaultValue="Residencial">
           {TIPOS_ENDERECO.map((t) => (
             <option key={t} value={t}>
               {t}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </label>
       {estado.erro && <p className="text-destructive text-sm sm:col-span-6">{estado.erro}</p>}
       <div className="sm:col-span-6">

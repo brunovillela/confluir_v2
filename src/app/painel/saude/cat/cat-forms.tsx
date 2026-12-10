@@ -23,9 +23,7 @@ import {
   type EstadoCat,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function ImportarCatsForm() {
   const [estado, formAction, pendente] = useActionState(importarCatsAction, {})
@@ -184,11 +182,11 @@ export function Campo({
     >
       {rotulo}
       {campo.tipo === "bool" ? (
-        <select id={nome} name={nome} defaultValue={valor} {...marca} className={cn(SELECT, marca.className, vazio && "border-error")}>
+        <SelectNativo id={nome} name={nome} defaultValue={valor} {...marca} className={cn( marca.className, vazio && "border-error")}>
           <option value="">Não informado</option>
           <option value="Sim">Sim</option>
           <option value="Não">Não</option>
-        </select>
+        </SelectNativo>
       ) : campo.tipo === "data" ? (
         <Input
           id={nome}

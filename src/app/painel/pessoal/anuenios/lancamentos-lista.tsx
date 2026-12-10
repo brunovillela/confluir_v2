@@ -18,9 +18,7 @@ import { formatarAliquota, listarAnuenios } from "@/lib/db/carreira"
 import { formatarData } from "@/lib/formato"
 import { paginaDoIndice, recorteDaLista, urlNaLista } from "@/lib/lista-estado"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ParamsLista = {
   aba?: string
@@ -98,11 +96,11 @@ export async function ListaLancamentosAnuenios({ brutos }: { brutos: ParamsLista
           className="h-9 w-full sm:max-w-56"
           aria-label="Buscar por funcionário"
         />
-        <select
+        <SelectNativo
           name="ano"
           defaultValue={params.ano}
           aria-label="Filtrar por ano"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todos">Todos os anos</option>
           {anos.map((a) => (
@@ -110,18 +108,18 @@ export async function ListaLancamentosAnuenios({ brutos }: { brutos: ParamsLista
               {a}
             </option>
           ))}
-        </select>
-        <select
+        </SelectNativo>
+        <SelectNativo
           name="contabilidade"
           defaultValue={params.contabilidade}
           aria-label="Filtrar por contabilidade"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todos">Contabilidade — todos</option>
           <option value="informados">Informados</option>
           <option value="pendentes">Pendentes</option>
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
       </form>
@@ -214,7 +212,7 @@ export async function ListaLancamentosAnuenios({ brutos }: { brutos: ParamsLista
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                    <Button variant="ghost" size="sm" asChild className="px-2">
                       <Link href={urlNaLista(`/painel/pessoal/anuenios/${a.id}`, recorte)}>
                         Editar
                       </Link>

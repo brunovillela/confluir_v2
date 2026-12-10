@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
 import { linkDeVotoDoApto } from "./actions"
+import { Textarea } from "@/components/ui/textarea"
 
 /**
  * Link pessoal de voto para mandar por fora do e-mail (WhatsApp, Telegram, no
@@ -100,12 +101,12 @@ export function LinkDeVotoBotao({ aptoId, nome }: { aptoId: string; nome: string
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="msg-voto">Mensagem pronta</Label>
-              <textarea
+              <Textarea
                 id="msg-voto"
                 readOnly
                 rows={4}
                 value={dados.mensagem ?? ""}
-                className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
+
               />
               <Button
                 type="button"

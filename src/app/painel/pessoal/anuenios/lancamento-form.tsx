@@ -18,9 +18,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type AnuenioFormDados = {
   id: string
@@ -99,12 +97,12 @@ export function AnuenioLancamentoForm({
             ) : (
               <div className="grid gap-1.5">
                 <Label htmlFor="funcionario_id">Funcionário *</Label>
-                <select
+                <SelectNativo
                   id="funcionario_id"
                   name="funcionario_id"
                   required
                   defaultValue=""
-                  className={SELECT}
+
                 >
                   <option value="" disabled>
                     Escolha o funcionário
@@ -114,18 +112,18 @@ export function AnuenioLancamentoForm({
                       {f.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             )}
 
             <div className="grid gap-1.5">
               <Label htmlFor="nivel_atual_id">Nível do anuênio *</Label>
-              <select
+              <SelectNativo
                 id="nivel_atual_id"
                 name="nivel_atual_id"
                 required
                 defaultValue={lancamento?.nivel_atual_id ?? ""}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o nível
@@ -135,7 +133,7 @@ export function AnuenioLancamentoForm({
                     {n.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
 
             <div className="grid gap-1.5">

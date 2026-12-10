@@ -108,7 +108,7 @@ export function DiasParaConferir({
                           {d.detalheUso && <span className="text-muted-foreground text-xs">Uso no sistema: {d.detalheUso}</span>}
                         </span>
                         <span className="flex gap-1">
-                          <Button variant="ghost" size="sm" className="h-7" asChild>
+                          <Button variant="ghost" size="sm" asChild>
                             <Link href={`${mes}&ajustar=${d.data}#dia-${d.data}`}>
                               <Pencil />
                               Ajustar

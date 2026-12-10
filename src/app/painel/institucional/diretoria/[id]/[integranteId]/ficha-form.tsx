@@ -23,9 +23,7 @@ import { formatarData } from "@/lib/formato"
 import { salvarFichaAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { CampoTipoChavePix } from "@/components/campo-tipo-chave-pix"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const CAMISAS = ["PP", "P", "M", "G", "GG", "XG", "XGG"]
 const SANGUINEOS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
@@ -122,12 +120,12 @@ export function FichaDiretorForm({
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Campo id="data_nascimento" rotulo="Data de nascimento">
-            <input
+            <Input
               id="data_nascimento"
               name="data_nascimento"
               type="date"
               defaultValue={v("data_nascimento")}
-              className={SELECT}
+              className="truncate"
             />
           </Campo>
           <Campo id="email_particular" rotulo="E-mail particular">
@@ -142,20 +140,20 @@ export function FichaDiretorForm({
             </label>
           </div>
           <Campo id="tamanho_camisa" rotulo="Tamanho de camisa">
-            <select id="tamanho_camisa" name="tamanho_camisa" className={SELECT} defaultValue={v("tamanho_camisa")}>
+            <SelectNativo id="tamanho_camisa" name="tamanho_camisa" className="truncate" defaultValue={v("tamanho_camisa")}>
               <option value="">—</option>
               {CAMISAS.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
-            </select>
+            </SelectNativo>
           </Campo>
           <Campo id="tipo_sanguineo" rotulo="Tipo sanguíneo">
-            <select id="tipo_sanguineo" name="tipo_sanguineo" className={SELECT} defaultValue={v("tipo_sanguineo")}>
+            <SelectNativo id="tipo_sanguineo" name="tipo_sanguineo" className="truncate" defaultValue={v("tipo_sanguineo")}>
               <option value="">—</option>
               {SANGUINEOS.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
-            </select>
+            </SelectNativo>
           </Campo>
         </CardContent>
       </Card>

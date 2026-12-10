@@ -27,11 +27,10 @@ import {
   ConfigCentroCustoForm,
 } from "../processos/reembolso-forms"
 import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Reembolsos jurídicos — Confluir" }
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = Record<string, string | undefined>
 
@@ -139,20 +138,20 @@ export default async function ReembolsosPage({
       <Card>
         <CardContent>
           <form className="flex flex-wrap items-center gap-2" action="/painel/juridico/reembolsos">
-            <input
+            <Input
               type="search"
               name="busca"
               defaultValue={busca}
               placeholder="Processo, escritório, despesa, solicitante…"
-              className={`${CAMPO} w-80 max-w-full`}
+              className="max-w-52 truncate w-80 max-w-full"
             />
-            <select name="situacao" defaultValue={situacao} className={CAMPO}>
+            <SelectNativo name="situacao" defaultValue={situacao} className="w-auto max-w-52 truncate">
               {FILTROS_SITUACAO_REEMBOLSO.map((f) => (
                 <option key={f.valor} value={f.valor}>
                   {f.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <Button type="submit" variant="outline" size="sm">
               <Filter />
               Filtrar

@@ -9,9 +9,7 @@ import { Input } from "@/components/ui/input"
 
 import { avaliarDespesaCaixaAction, transferirDespesaCaixaAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-8 max-w-64 truncate rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Reconhecer ou não (com motivo) a despesa lançada na sua conta. */
 export function AvaliarDespesa({ id, resumo }: { id: string; resumo: string }) {
@@ -76,7 +74,7 @@ export function TransferirDespesa({
     >
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <select name="conta_id" required defaultValue="" className={SELECT} aria-label="Conta de caixa certa">
+        <SelectNativo name="conta_id" required defaultValue="" className="w-auto max-w-64 truncate" aria-label="Conta de caixa certa">
           <option value="" disabled>
             Conta certa…
           </option>
@@ -85,7 +83,7 @@ export function TransferirDespesa({
               {c.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" size="sm" disabled={pendente || contas.length === 0}>
           {pendente ? <Loader2 className="animate-spin" /> : <ArrowRightLeft />}
           Transferir

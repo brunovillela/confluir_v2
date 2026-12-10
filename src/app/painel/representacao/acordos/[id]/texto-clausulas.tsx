@@ -22,9 +22,7 @@ import {
 import { confirmar, confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { mensagemErro } from "@/lib/erro-amigavel"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Envia o PDF DIRETO ao armazenamento (link assinado — sem o limite de 4 MB
@@ -195,13 +193,13 @@ export function EditarClausula({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`tema-${clausula.id}`}>Tema</Label>
-          <select id={`tema-${clausula.id}`} name="tema" defaultValue={clausula.tema} className={SELECT}>
+          <SelectNativo id={`tema-${clausula.id}`} name="tema" defaultValue={clausula.tema}>
             {TEMAS_CLAUSULA.map((t) => (
               <option key={t.chave} value={t.chave}>
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
       <div className="grid gap-1.5">

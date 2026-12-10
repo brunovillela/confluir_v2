@@ -19,6 +19,8 @@ import {
 } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export type TipoReembolsoFormDados = {
   id: string
@@ -82,16 +84,16 @@ export function TipoReembolsoForm({
                 placeholder="Em branco = sem teto"
                 defaultValue={tipo?.limiteTexto ?? ""}
               />
-              <select
+              <SelectNativo
                 name="teto_periodo"
                 defaultValue={tipo?.tetoPeriodo ?? "pedido"}
                 aria-label="A que o teto se aplica"
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                className="w-auto"
               >
                 <option value="pedido">por pedido</option>
                 <option value="mes">por mês (soma dos pedidos do funcionário)</option>
                 <option value="ano">por ano (soma dos pedidos do funcionário)</option>
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="porcentagem">Porcentagem paga (%)</Label>
@@ -108,13 +110,13 @@ export function TipoReembolsoForm({
             </div>
             <div className="grid gap-1.5 sm:col-span-2">
               <Label htmlFor="descricao">Descrição / regra do ACT</Label>
-              <textarea
+              <Textarea
                 id="descricao"
                 name="descricao"
                 rows={2}
                 placeholder="Ex.: cláusula 12ª — filhos de até 6 anos, mediante nota fiscal"
                 defaultValue={tipo?.descricao ?? ""}
-                className="border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+
               />
             </div>
             <div className="grid content-end pb-1">
@@ -166,7 +168,7 @@ export function ExcluirTipoReembolsoBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

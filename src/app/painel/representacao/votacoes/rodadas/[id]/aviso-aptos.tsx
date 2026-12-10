@@ -22,6 +22,7 @@ import {
   reabrirAvisosAptos,
   reabrirAvisosContatoAction,
 } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Mensagem = { tipo: "ok" | "erro"; texto: string } | null
 
@@ -372,8 +373,8 @@ function EnvioAutomatico({
     <div className="grid gap-1.5 rounded-md border p-2.5">
       <label className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-medium">Envio automático</span>
-        <select
-          className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+        <SelectNativo
+          className="w-auto"
           value={auto.horas === null ? "" : String(auto.horas)}
           disabled={desativado}
           onChange={(e) => aoMudar(e.target.value ? Number(e.target.value) : null)}
@@ -384,7 +385,7 @@ function EnvioAutomatico({
               {h} h antes da abertura
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </label>
       <p className="text-muted-foreground text-xs">
         {auto.horas === null

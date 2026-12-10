@@ -25,6 +25,7 @@ import {
 
 import { atualizarHotel, criarHotel } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type HotelFormDados = {
   id: string
@@ -153,12 +154,12 @@ export function HotelForm({
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="contrato_id">Contrato do convênio *</Label>
-            <select
+            <SelectNativo
               id="contrato_id"
               name="contrato_id"
               required
               defaultValue={hotel?.contrato_id ?? ""}
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+              className="w-auto"
             >
               <option value="" disabled>
                 Selecione o contrato…
@@ -171,7 +172,7 @@ export function HotelForm({
                   {c.vigente ? "" : " (vencido)"}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <p className="text-muted-foreground text-xs">
               A <strong>vigência</strong> (que limita a retirada de cupons) e o{" "}
               <strong>centro de custo</strong> (usado na ordem do faturamento)

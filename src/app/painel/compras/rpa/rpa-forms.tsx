@@ -43,9 +43,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT_CLS =
-  "border-input bg-background h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function moeda(v: number): string {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
@@ -264,11 +262,11 @@ export function RpaNovoForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="data_servico">Data do serviço</Label>
-          <input
+          <Input
             id="data_servico"
             name="data_servico"
             type="date"
-            className={SELECT_CLS}
+            className="w-auto"
           />
         </div>
         <div className="grid gap-1.5">
@@ -443,25 +441,25 @@ export function RpaNovoForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="pagar_em">Pagar em *</Label>
-            <input
+            <Input
               id="pagar_em"
               name="pagar_em"
               type="date"
               required
               value={pagarEm}
               onChange={(e) => setPagarEm(e.target.value)}
-              className={SELECT_CLS}
+              className="w-auto"
             />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="forma_pagamento">Forma de pagamento *</Label>
-            <select
+            <SelectNativo
               id="forma_pagamento"
               name="forma_pagamento"
               required
               value={forma}
               onChange={(e) => setForma(e.target.value)}
-              className={`${SELECT_CLS} w-full`}
+
             >
               <option value="" disabled>
                 Escolha…
@@ -471,7 +469,7 @@ export function RpaNovoForm({
                   {f}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         </div>
         {/* Bloco próprio: o DetalhePagamento ocupa várias colunas no grid da compra. */}
@@ -983,7 +981,7 @@ export function AnexarRpaAssinadoBotao({
     <span className="inline-flex flex-wrap items-center gap-2">
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogTrigger asChild>
-          <Button type="button" variant="outline" size="sm" className="h-7">
+          <Button type="button" variant="outline" size="sm">
             <Upload />
             Anexar RPA assinado
           </Button>

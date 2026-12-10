@@ -31,9 +31,7 @@ import {
   ExcluirAtestadoBotao,
   ExcluirAusenciaBotao,
 } from "./forms"
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-40 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function LinkArquivo({ url }: { url: string | null }) {
   if (!url) return <span className="text-muted-foreground text-xs">—</span>
@@ -156,11 +154,11 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
           aria-label="Buscar por funcionário"
         />
         {aba === "atestados" && (
-          <select
+          <SelectNativo
             name="ano"
             defaultValue={ano}
             aria-label="Filtrar por ano"
-            className={SELECT_FILTRO}
+            className="w-auto max-w-40 truncate"
           >
             <option value="todos">Todos os anos</option>
             {anos.map((a) => (
@@ -168,9 +166,9 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
                 {a}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         )}
-        <Button type="submit" variant="secondary" size="sm">
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
         {!atestadoEmEdicao && !ausenciaEmEdicao && brutos.novo !== "1" && (
@@ -320,7 +318,7 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
                             variant="ghost"
                             size="sm"
                             asChild
-                            className="h-7 px-2"
+                            className="px-2"
                           >
                             <Link
                               href={naLista({ editar: a.id }, "formulario-atestado")}
@@ -411,7 +409,7 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
                             variant="ghost"
                             size="sm"
                             asChild
-                            className="h-7 px-2"
+                            className="px-2"
                           >
                             <Link
                               href={urlNaLista(
@@ -431,7 +429,7 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
                               variant="ghost"
                               size="sm"
                               asChild
-                              className="h-7 px-2"
+                              className="px-2"
                             >
                               <Link
                                 href={naLista({ editar: a.id }, "formulario-ausencia")}

@@ -55,11 +55,11 @@ import { ROTULO_FONTE_KM, type LeituraKm } from "@/lib/veiculos-hodometro";
 import { formatarData } from "@/lib/formato";
 import { podeAcessar } from "@/lib/permissoes";
 import { momentoBR } from "@/lib/veiculos-constantes";
+import { Input } from "@/components/ui/input";
+import { SelectNativo } from "@/components/ui/select-nativo";
 
 export const metadata: Metadata = { title: "Veículos — Confluir" };
 
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]";
 
 type Params = { busca?: string; situacao?: string };
 
@@ -349,22 +349,22 @@ export default async function VeiculosPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/veiculos"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Placa, modelo ou código"
-          className={`${SELECT_FILTRO} w-64 max-w-full`}
+          className="w-auto max-w-52 truncate w-64 max-w-full"
         />
-        <select
+        <SelectNativo
           name="situacao"
           defaultValue={situacao}
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="ativos">Ativos</option>
           <option value="inativos">Inativos</option>
           <option value="todos">Todos</option>
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>

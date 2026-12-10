@@ -22,9 +22,7 @@ import {
 } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type TipoDiariaFormDados = {
   id: string
@@ -92,10 +90,10 @@ export function TipoDiariaForm({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="categoria">Categoria</Label>
-              <select
+              <SelectNativo
                 id="categoria"
                 name="categoria"
-                className={SELECT}
+
                 defaultValue={tipo?.categoria ?? CATEGORIA_DIARIA_PADRAO}
               >
                 {CATEGORIAS_DIARIA.map((c) => (
@@ -103,20 +101,20 @@ export function TipoDiariaForm({
                     {c}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="quadro">Vale para</Label>
-              <select
+              <SelectNativo
                 id="quadro"
                 name="quadro"
-                className={SELECT}
+
                 defaultValue={tipo?.quadro ?? "funcionario"}
               >
                 <option value="funcionario">Funcionários</option>
                 <option value="diretor">Diretoria</option>
                 <option value="ambos">Funcionários e diretoria</option>
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid content-end pb-1">
               <label className="text-muted-foreground flex items-center gap-2 text-sm">
@@ -174,7 +172,7 @@ export function ExcluirTipoDiariaBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

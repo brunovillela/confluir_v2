@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import type { BaseSaude, Dimensao, Flag } from "@/lib/db/saude-painel"
 import { decodificarColuna } from "@/lib/saude-painel-formato"
 import { cn } from "@/lib/utils"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Painel analítico da Saúde, no estilo Power BI: segmentações no topo e
@@ -423,9 +424,6 @@ function range(de: number, ate: number): number[] {
 
 // ── Peças visuais ───────────────────────────────────────────────────────────
 
-const SELECT =
-  "border-input bg-background text-foreground h-9 truncate rounded-md border px-2 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-
 function Segmentacao({
   rotulo, valor, opcoes, aoMudar, vazio, largo,
 }: {
@@ -439,14 +437,14 @@ function Segmentacao({
   return (
     <label className="text-muted-foreground grid gap-0.5 text-xs">
       {rotulo}
-      <select value={valor} onChange={(e) => aoMudar(e.target.value)} className={cn(SELECT, largo ? "w-64" : "w-32")}>
+      <SelectNativo value={valor} onChange={(e) => aoMudar(e.target.value)} className={cn("w-auto truncate", largo ? "w-64" : "w-32")}>
         <option value="">{vazio}</option>
         {opcoes.map((o) => (
           <option key={o.valor} value={o.valor}>
             {o.rotulo}
           </option>
         ))}
-      </select>
+      </SelectNativo>
     </label>
   )
 }

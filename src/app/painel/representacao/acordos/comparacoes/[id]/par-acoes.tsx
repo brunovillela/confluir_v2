@@ -14,9 +14,7 @@ import {
 } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-8 w-full rounded-md border px-2 text-xs shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Texto de A e de B lado a lado, com o que saiu riscado em vermelho (A) e o
@@ -135,7 +133,7 @@ export function ParearManual({
       <input type="hidden" name="comparacao_id" value={comparacaoId} />
       <input type="hidden" name="par_id" value={parId} />
       <div className="flex items-center gap-2">
-        <select name="par_nova_id" required defaultValue="" className={SELECT} aria-label="Cláusula de B para parear">
+        <SelectNativo name="par_nova_id" required defaultValue="" className="text-xs md:text-xs" aria-label="Cláusula de B para parear">
           <option value="" disabled>
             Parear com uma cláusula nova de B…
           </option>
@@ -144,7 +142,7 @@ export function ParearManual({
               {n.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Link2 />}
           Parear

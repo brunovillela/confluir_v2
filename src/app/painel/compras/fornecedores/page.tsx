@@ -1,18 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Ban,
-  CircleDollarSign,
-  Hourglass,
-  List,
-  Merge,
-  Plus,
-  Search,
-  Sparkles,
-  Truck,
-} from "lucide-react"
+import { AlertTriangle, ArrowLeft, Ban, CircleDollarSign, Hourglass, List, Merge, Plus, Sparkles, Truck } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -23,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -42,6 +29,7 @@ import {
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { formatarCnpjCpf } from "@/lib/mascaras"
 import { podeEditarFornecedores, podeVerFinanceiroFornecedores } from "@/lib/fornecedores-acesso"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = { title: "Fornecedores — Confluir" }
 
@@ -144,10 +132,7 @@ export default async function FornecedoresPage() {
       </div>
 
       <form method="GET" action={LISTA} className="flex gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-sm">
-          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input name="busca" placeholder="Nome, razão social ou CPF/CNPJ" className="pl-8" aria-label="Buscar fornecedor" />
-        </div>
+        <CampoBusca name="busca" placeholder="Nome, razão social ou CPF/CNPJ" aria-label="Buscar fornecedor" />
         <Button type="submit" variant="secondary">Buscar</Button>
       </form>
 

@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
 import { editarMovimentacaoAction } from "../../../agendamentos/actions"
-import { SELECT, type OpcaoCondutor } from "../../../agendamentos/agendamento-forms"
+import type { OpcaoCondutor } from "../../../agendamentos/agendamento-forms"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ValoresMovimentacao = {
   condutor_id: string | null
@@ -64,10 +65,9 @@ export function MovimentacaoEditarForm({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="grid gap-1.5">
             <Label htmlFor="condutor_usuario_id">Condutor</Label>
-            <select
+            <SelectNativo
               id="condutor_usuario_id"
               name="condutor_usuario_id"
-              className={SELECT}
               defaultValue={valores.condutor_id ?? ""}
             >
               <option value="">Sem condutor</option>
@@ -79,7 +79,7 @@ export function MovimentacaoEditarForm({
                   {c.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="data_retirada">Data da saída *</Label>
@@ -114,10 +114,9 @@ export function MovimentacaoEditarForm({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="sede_retirada">Sede de saída</Label>
-            <select
+            <SelectNativo
               id="sede_retirada"
               name="sede_retirada"
-              className={SELECT}
               defaultValue={valores.sede_retirada ?? ""}
             >
               <option value="">—</option>
@@ -129,7 +128,7 @@ export function MovimentacaoEditarForm({
               {valores.sede_retirada && !sedes.includes(valores.sede_retirada) && (
                 <option value={valores.sede_retirada}>{valores.sede_retirada}</option>
               )}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="destino">Destino</Label>
@@ -187,10 +186,9 @@ export function MovimentacaoEditarForm({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="sede_devolucao">Sede de devolução</Label>
-            <select
+            <SelectNativo
               id="sede_devolucao"
               name="sede_devolucao"
-              className={SELECT}
               defaultValue={valores.sede_devolucao ?? ""}
             >
               <option value="">—</option>
@@ -202,7 +200,7 @@ export function MovimentacaoEditarForm({
               {valores.sede_devolucao && !sedes.includes(valores.sede_devolucao) && (
                 <option value={valores.sede_devolucao}>{valores.sede_devolucao}</option>
               )}
-            </select>
+            </SelectNativo>
           </div>
           <div className="grid gap-1.5 sm:col-span-2 lg:col-span-3">
             <Label htmlFor="observacao_retorno">Observação da devolução</Label>

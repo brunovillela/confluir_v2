@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Check, Copy, ExternalLink } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 /**
  * O endereço da ficha online, à vista, com Copiar e Abrir. Se o navegador
@@ -44,13 +45,13 @@ export function EnderecoFicha({ endereco, compacto = false }: { endereco: string
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <input
+      <Input
         readOnly
         value={endereco}
         aria-label="Endereço da ficha de filiação online"
         onFocus={(e) => e.currentTarget.select()}
         autoFocus={manual}
-        className="border-input bg-muted/40 h-9 min-w-0 flex-1 basis-64 rounded-md border px-3 font-mono text-sm outline-none"
+        className="bg-muted/40 min-w-0 flex-1 basis-64 font-mono"
       />
       <Button type="button" size="sm" onClick={copiar}>
         {copiado ? <Check /> : <Copy />}

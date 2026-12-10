@@ -12,9 +12,8 @@ import type { Assistido } from "@/lib/db/atendimentos"
 
 import { salvarAssistidoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const AREA =
-  "border-input bg-background text-foreground min-h-20 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 /** Regimes que esticam a guarda além da NR-07. */
 const REGIMES = [
@@ -80,11 +79,11 @@ export function AssistidoForm({
 
           <div className="grid gap-1.5">
             <Label htmlFor="observacoes">Observações do cadastro</Label>
-            <textarea
+            <Textarea
               id="observacoes"
               name="observacoes"
               defaultValue={assistido?.observacoes ?? ""}
-              className={AREA}
+              className="min-h-20"
               placeholder="Informação administrativa. Conteúdo clínico vai no relatório do atendimento."
             />
           </div>
@@ -155,18 +154,18 @@ export function AssistidoForm({
 
             <div className="grid gap-1.5">
               <Label htmlFor="retencao_regime">Regime especial</Label>
-              <select
+              <SelectNativo
                 id="retencao_regime"
                 name="retencao_regime"
                 defaultValue={assistido?.retencao_regime ?? ""}
-                className="border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none"
+
               >
                 {REGIMES.map((r) => (
                   <option key={r.valor} value={r.valor}>
                     {r.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <p className="text-muted-foreground text-xs">
                 Preenchido, o registro sai da fila de descarte automático e só
                 sai do acervo por análise.

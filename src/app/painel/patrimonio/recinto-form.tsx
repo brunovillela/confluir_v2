@@ -10,9 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { type EstadoForm } from "@/lib/contas"
 import { SEDES_RECINTO } from "@/lib/patrimonio-constantes"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type RecintoFormDados = {
   id?: string
@@ -61,11 +59,11 @@ export function RecintoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="sede">Sede</Label>
-          <select
+          <SelectNativo
             id="sede"
             name="sede"
             defaultValue={dados?.sede ?? ""}
-            className={SELECT}
+
           >
             <option value="">(não informada)</option>
             {SEDES_RECINTO.map((s) => (
@@ -73,7 +71,7 @@ export function RecintoForm({
                 {s}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="descricao_fisica">Descrição física</Label>

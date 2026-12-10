@@ -229,7 +229,7 @@ export default async function ComparacaoPage({
                         type="submit"
                         variant={p.avaliacao === av ? "secondary" : "ghost"}
                         size="sm"
-                        className="h-7 text-xs"
+                        className="text-xs"
                       >
                         {av === "favoravel" ? "Favorável" : av === "desfavoravel" ? "Desfavorável" : "Neutra"}
                       </Button>

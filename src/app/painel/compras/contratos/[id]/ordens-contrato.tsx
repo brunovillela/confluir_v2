@@ -29,6 +29,7 @@ import {
 } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { Textarea } from "@/components/ui/textarea"
 
 /** Valor NUMERIC → texto pt-BR editável (sem símbolo). */
 function valorParaTexto(valor: number | null): string {
@@ -285,12 +286,12 @@ export function AcoesLinhaOrdem({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor={`ed_motivo_${ordem.id}`}>Motivo da alteração *</Label>
-              <textarea
+              <Textarea
                 id={`ed_motivo_${ordem.id}`}
                 name="motivo"
                 rows={2}
                 required
-                className="border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+
               />
             </div>
             <DialogFooter>
@@ -360,7 +361,7 @@ export function AnexarNotaOrdem({
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="h-7 px-2 text-xs" aria-label={`Anexar a nota da ordem ${ordem.codigo ?? ""}`}>
+        <Button variant="outline" size="sm" className="px-2 text-xs" aria-label={`Anexar a nota da ordem ${ordem.codigo ?? ""}`}>
           <FileUp />
           Anexar nota
         </Button>
@@ -443,7 +444,7 @@ export function ClassificarOrdem({
         type="submit"
         variant="ghost"
         size="sm"
-        className="h-7 px-2 text-xs"
+        className="px-2 text-xs"
         disabled={pendente}
         title={para === "parcela" ? "É uma parcela prevista do contrato" : "É um pagamento fora das parcelas"}
       >

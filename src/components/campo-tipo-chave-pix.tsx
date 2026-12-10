@@ -2,9 +2,7 @@ import { Label } from "@/components/ui/label"
 import { normalizarTipoPix } from "@/lib/bancos"
 import { TIPOS_CHAVE_PIX } from "@/lib/contracheques-constantes"
 import { cn } from "@/lib/utils"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * TIPO DA CHAVE PIX — o mesmo campo em todos os cadastros de conta (17/11/2026).
@@ -36,7 +34,7 @@ export function CampoTipoChavePix({
   return (
     <div className={cn("grid gap-1.5", className)}>
       <Label htmlFor={id}>Tipo da chave Pix{obrigatorio ? " *" : ""}</Label>
-      <select id={id} name={name} required={obrigatorio} defaultValue={inicial} className={SELECT}>
+      <SelectNativo id={id} name={name} required={obrigatorio} defaultValue={inicial} className="truncate">
         {obrigatorio ? (
           <option value="" disabled>
             Escolha o tipo
@@ -49,7 +47,7 @@ export function CampoTipoChavePix({
             {t}
           </option>
         ))}
-      </select>
+      </SelectNativo>
     </div>
   )
 }

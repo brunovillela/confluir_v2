@@ -29,9 +29,7 @@ import {
 import { marcaDoImpacto, reversaoDepoisDoPrazo, type ImpactoReversao } from "@/lib/filiacao-coletiva-reversao"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function NovoProcessoForm({
   rodadas,
@@ -66,13 +64,13 @@ export function NovoProcessoForm({
       )}
       <div className="grid gap-1.5">
         <Label htmlFor="rod_assembleia_id">Rodada de assembleia *</Label>
-        <select
+        <SelectNativo
           id="rod_assembleia_id"
           name="rod_assembleia_id"
           required
           value={rodadaId}
           onChange={(e) => setRodadaId(e.target.value)}
-          className={SELECT}
+
         >
           <option value="" disabled>
             Rodadas com cláusula de filiação coletiva…
@@ -83,7 +81,7 @@ export function NovoProcessoForm({
               {r.aptos === 1 ? "" : "s"}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="titulo">Título do processo *</Label>
@@ -114,14 +112,14 @@ export function NovoProcessoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="acordo_id">Acordo coletivo (opcional)</Label>
-          <select id="acordo_id" name="acordo_id" defaultValue="" className={SELECT}>
+          <SelectNativo id="acordo_id" name="acordo_id" defaultValue="">
             <option value="">— não vincular —</option>
             {acordos.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.titulo ?? "(sem título)"}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
       <div className="grid gap-1.5">
@@ -226,10 +224,10 @@ export function AplicarProcesso({
           <div className="bg-muted/40 grid gap-2 rounded-lg border p-3">
             <p className="text-sm font-medium">Aplicar a mesma decisão a todas</p>
             <div className="flex flex-wrap items-end gap-2">
-              <select
+              <SelectNativo
                 value={emMassa}
                 onChange={(e) => setEmMassa(e.target.value)}
-                className={`${SELECT} sm:max-w-xs`}
+                className="sm:max-w-xs"
                 aria-label="Decisão para todas as dúvidas"
               >
                 <option value="ignorar">Ignorar todas (não filiar agora)</option>
@@ -238,7 +236,7 @@ export function AplicarProcesso({
                   Casar com o cadastro sugerido — só onde há 1 candidato (
                   {comCandidatoUnico.length})
                 </option>
-              </select>
+              </SelectNativo>
               <Button type="button" variant="secondary" onClick={aplicarATodas}>
                 <ListChecks className="size-4" />
                 Aplicar às {duvidas.length}
@@ -272,13 +270,13 @@ export function AplicarProcesso({
                     )}
                   </p>
                 </div>
-                <select
+                <SelectNativo
                   name={`duvida_${d.aptoId}`}
                   value={decisoes[d.aptoId] ?? "ignorar"}
                   onChange={(e) =>
                     setDecisoes((v) => ({ ...v, [d.aptoId]: e.target.value }))
                   }
-                  className={SELECT}
+
                 >
                   <option value="ignorar">Ignorar (não filiar agora)</option>
                   <option value="criar">Criar cadastro novo</option>
@@ -289,7 +287,7 @@ export function AplicarProcesso({
                       {c.condicao ? ` (${c.condicao})` : ""}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </li>
             ))}
           </ul>

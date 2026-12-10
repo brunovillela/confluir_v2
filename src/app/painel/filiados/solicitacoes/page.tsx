@@ -41,6 +41,8 @@ import { EnderecoFicha } from "./endereco-ficha"
 import { FichasParadas } from "./paradas"
 import { PrazoForm } from "./prazo-form"
 import { DIAS_PARADA, diasDesde, esperaDaAvaliacao } from "@/lib/ficha-filiacao"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = {
   title: "Fichas de filiação — Confluir",
@@ -162,17 +164,17 @@ export default async function SolicitacoesFiliacaoPage({
         <CardContent>
           {prazo !== null && <PrazoForm dias={prazo} />}
           <form className="mb-4 flex flex-wrap items-center gap-2" action={aqui}>
-            <input
+            <Input
               type="search"
               name="busca"
               defaultValue={busca}
               placeholder="Nome, CPF ou matrícula"
-              className="border-input bg-background h-9 w-64 max-w-full rounded-md border px-3 text-sm shadow-xs outline-none"
+              className="w-64 max-w-full"
             />
-            <select
+            <SelectNativo
               name="situacao"
               defaultValue={situacao}
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+              className="w-auto"
             >
               <option value="todas">Todas as situações</option>
               {SITUACOES_FILA_FILTRO.map((s) => (
@@ -180,7 +182,7 @@ export default async function SolicitacoesFiliacaoPage({
                   {ROTULO_SITUACAO_SOLICITACAO[s]}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <Button type="submit" variant="outline" size="sm">
               Filtrar
             </Button>

@@ -19,19 +19,17 @@ import {
   criarCategoriaAction,
   excluirCategoriaAction,
 } from "./actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function SeletorBase({ id, valor }: { id: string; valor?: BaseCategoria }) {
   return (
-    <select id={id} name="base" defaultValue={valor ?? "empregador"} className={SELECT} required>
+    <SelectNativo id={id} name="base" defaultValue={valor ?? "empregador"} required>
       {CATEGORIAS_SISTEMA.map((b) => (
         <option key={b} value={b}>
           Segue as regras de {ROTULO_CATEGORIA_SISTEMA[b]}
         </option>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 

@@ -20,9 +20,7 @@ import { atualizarRemessa, criarRemessa, excluirRemessa } from "./actions"
 import { MESES, TIPOS_REMESSA } from "./remessa-constantes"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type RemessaFormDados = {
   id: string
@@ -74,19 +72,19 @@ export function RemessaForm({ remessa }: { remessa?: RemessaFormDados }) {
           <CardContent className="grid gap-4 sm:grid-cols-3">
             <div className="grid gap-1.5">
               <Label htmlFor="mes">Mês *</Label>
-              <select
+              <SelectNativo
                 id="mes"
                 name="mes"
                 required
                 defaultValue={mesAtual ?? new Date().getMonth() + 1}
-                className={SELECT}
+
               >
                 {MESES.map((nome, i) => (
                   <option key={nome} value={i + 1}>
                     {String(i + 1).padStart(2, "0")} — {nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="ano">Ano *</Label>
@@ -102,19 +100,19 @@ export function RemessaForm({ remessa }: { remessa?: RemessaFormDados }) {
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="tipo">Tipo *</Label>
-              <select
+              <SelectNativo
                 id="tipo"
                 name="tipo"
                 required
                 defaultValue={remessa?.tipo ?? "Associativa"}
-                className={SELECT}
+
               >
                 {TIPOS_REMESSA.map((t) => (
                   <option key={t} value={t}>
                     {t}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <label className="text-muted-foreground flex items-center gap-2 text-sm sm:col-span-3">
               <Checkbox

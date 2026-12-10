@@ -18,9 +18,7 @@ import {
 } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Texto da minuta (editável) + pedido de ajuste à IA. O ajuste parte do que
@@ -188,14 +186,14 @@ export function DadosMinutaForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="contrato_id">Contrato vinculado</Label>
-          <select id="contrato_id" name="contrato_id" defaultValue={contratoId ?? ""} className={SELECT}>
+          <SelectNativo id="contrato_id" name="contrato_id" defaultValue={contratoId ?? ""}>
             <option value="">(nenhum)</option>
             {contratos.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
       <label className="flex items-start gap-2 text-sm">

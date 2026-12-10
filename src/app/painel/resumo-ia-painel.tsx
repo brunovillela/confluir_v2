@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Check, ChevronDown, Copy, Sparkles } from "lucide-react"
+import { Textarea } from "@/components/ui/textarea"
 
 /**
  * Texto para colar no WhatsApp: o título em negrito (*…*, a marcação do
@@ -82,14 +83,14 @@ export function ResumoIAPainel({
         </button>
       )}
       {manual && (
-        <textarea
+        <Textarea
           readOnly
           value={textoCopia}
           rows={6}
           autoFocus
           onFocus={(e) => e.currentTarget.select()}
           aria-label="Texto do resumo para copiar"
-          className="border-input bg-background mt-2 w-full rounded-md border p-2 text-xs"
+          className="mt-2 p-2 text-xs md:text-xs"
         />
       )}
       <p className="text-muted-foreground mt-2 text-xs">

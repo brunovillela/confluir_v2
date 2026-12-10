@@ -10,6 +10,7 @@ import type { GuardaContatos as Guarda } from "@/lib/db/votacao-expurgo"
 import { formatarDataHora } from "@/lib/formato"
 
 import { configurarGuardaContatosAction } from "./actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * Prazo de guarda dos contatos dos aptos (RIPD da votação, V4): depois de
@@ -44,8 +45,8 @@ export function GuardaContatos({ rodadaId, guarda }: { rodadaId: string; guarda:
           <>
             <label className="flex flex-wrap items-center gap-2 text-sm">
               <span className="font-medium">Apagar</span>
-              <select
-                className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+              <SelectNativo
+                className="w-auto"
                 value={String(guarda.dias)}
                 disabled={pendente}
                 onChange={(e) => {
@@ -62,7 +63,7 @@ export function GuardaContatos({ rodadaId, guarda }: { rodadaId: string; guarda:
                     {d} dias
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <span>depois do encerramento da apuração</span>
             </label>
             <p className="text-muted-foreground text-xs">

@@ -18,8 +18,9 @@ import {
   registrarEntradaAction,
   registrarSaidaAction,
 } from "../agendamentos/actions"
-import { SELECT, type OpcaoCondutor } from "../agendamentos/agendamento-forms"
+import type { OpcaoCondutor } from "../agendamentos/agendamento-forms"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Solicitação que pode ser baixada por esta saída. */
 export type ReservaVinculavel = {
@@ -141,9 +142,8 @@ export function SaidaVeiculoForm({
         {reservas.length > 0 && (
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="reserva">Vincular a uma solicitação</Label>
-            <select
+            <SelectNativo
               id="reserva"
-              className={SELECT}
               value={reservaId}
               onChange={(e) => escolherReserva(e.target.value)}
             >
@@ -153,7 +153,7 @@ export function SaidaVeiculoForm({
                   {r.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <p className="text-muted-foreground text-xs">
               Vincular dá baixa na solicitação: ela passa a “veículo retirado”.
             </p>
@@ -170,11 +170,10 @@ export function SaidaVeiculoForm({
               </p>
             </>
           ) : (
-            <select
+            <SelectNativo
               id="condutor_usuario_id"
               name="condutor_usuario_id"
               required
-              className={SELECT}
               value={condutorId}
               onChange={(e) => setCondutorId(e.target.value)}
             >
@@ -186,7 +185,7 @@ export function SaidaVeiculoForm({
                   {c.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           )}
         </div>
         <div className="grid gap-1.5">
@@ -216,11 +215,10 @@ export function SaidaVeiculoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="sede">Sede de saída *</Label>
-          <select
+          <SelectNativo
             id="sede"
             name="sede"
             required
-            className={SELECT}
             defaultValue={sedePadrao ?? (sedes.length === 1 ? sedes[0] : "")}
           >
             <option value="" disabled>
@@ -231,7 +229,7 @@ export function SaidaVeiculoForm({
                 {s}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="destino">Destino</Label>
@@ -319,11 +317,10 @@ export function EntradaVeiculoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="sede">Sede de devolução *</Label>
-          <select
+          <SelectNativo
             id="sede"
             name="sede"
             required
-            className={SELECT}
             defaultValue={sedePadrao ?? (sedes.length === 1 ? sedes[0] : "")}
           >
             <option value="" disabled>
@@ -334,7 +331,7 @@ export function EntradaVeiculoForm({
                 {s}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="observacao">Observação</Label>

@@ -24,6 +24,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { semAcento } from "@/lib/texto"
 
 import { BotaoConferir, BotaoDesfazerConferencia, BotaoJuntar, CorrigirTitular } from "./acoes"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Contas bancárias — Confluir" }
 
@@ -173,17 +174,17 @@ export default async function ContasBancariasPage({
           placeholder="Nome, CPF/CNPJ, conta, chave Pix ou ordem"
           className="h-9 min-w-56 flex-1 sm:max-w-sm"
         />
-        <select
+        <SelectNativo
           name="tipo"
           defaultValue={tipo ?? ""}
           aria-label="Tipo de cadastro"
-          className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+          className="w-auto"
         >
           <option value="">Todos os cadastros</option>
           <option value="fornecedor">Fornecedores</option>
           <option value="filiado">Filiados</option>
           <option value="usuario">Funcionários e diretores</option>
-        </select>
+        </SelectNativo>
         <Button type="submit" size="sm" variant="outline">
           <Search />
           Buscar

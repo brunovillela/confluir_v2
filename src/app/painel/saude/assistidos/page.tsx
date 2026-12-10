@@ -20,11 +20,9 @@ import { formatarCpf } from "@/lib/cpf"
 import { listarAssistidos } from "@/lib/db/atendimentos"
 import { formatarData } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Assistidos — Confluir" }
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none"
 
 export default async function AssistidosPage({
   searchParams,
@@ -74,12 +72,12 @@ export default async function AssistidosPage({
       )}
 
       <form className="flex flex-wrap items-center gap-2" action="/painel/saude/assistidos">
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Nome ou CPF"
-          className={`${CAMPO} w-72 max-w-full`}
+          className="w-72 max-w-full"
         />
         <Button type="submit" variant="outline" size="sm">
           Buscar

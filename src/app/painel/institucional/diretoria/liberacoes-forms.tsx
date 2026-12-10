@@ -11,14 +11,12 @@ import { type EstadoForm } from "@/lib/contas"
 
 import { adicionarLiberacoesLoteAction } from "./actions"
 import { AdicionarLiberacao } from "./diretoria-extra-forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
 
 type OpcaoIntegrante = { id: string; nome: string; cargo: string | null }
 export type OficioOpcao = { id: string; rotulo: string; destinatarioEmpresaId: string | null }
-
-const INPUT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const AREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
 
 const BASE = "__base__"
 
@@ -122,13 +120,13 @@ function LiberacoesEmLote({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="lote-oficio">Ofício que libera *</Label>
-          <select
+          <SelectNativo
             id="lote-oficio"
             name="oficio_id"
             required
             value={oficioId}
             onChange={(e) => setOficioId(e.target.value)}
-            className={INPUT}
+
           >
             <option value="" disabled>
               {oficios.length ? "(escolha na área de Ofícios)" : "Nenhum ofício emitido na área de Ofícios"}
@@ -138,7 +136,7 @@ function LiberacoesEmLote({
                 {o.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <span className="text-muted-foreground text-xs">
             O ofício é o da área de Ofícios — emita-o lá primeiro. O PDF é o dele.
           </span>
@@ -158,13 +156,13 @@ function LiberacoesEmLote({
               <Label htmlFor={`membro-${linha.chave}`} className="text-xs">
                 Pessoa {n + 1}
               </Label>
-              <select
+              <SelectNativo
                 id={`membro-${linha.chave}`}
                 name={linha.pessoa === BASE ? undefined : `membro_${linha.chave}_integrante`}
                 required
                 value={linha.pessoa}
                 onChange={(e) => trocarPessoa(linha.chave, e.target.value)}
-                className={INPUT}
+
               >
                 <option value="" disabled>
                   (escolha)
@@ -178,7 +176,7 @@ function LiberacoesEmLote({
                   ))}
                 </optgroup>
                 <option value={BASE}>Trabalhador da base (não é diretor)…</option>
-              </select>
+              </SelectNativo>
               {linha.pessoa === BASE && (
                 <FiliadoPicker
                   endpoint="/painel/institucional/diretoria/busca-filiado"
@@ -191,13 +189,13 @@ function LiberacoesEmLote({
               <Label htmlFor={`saida-${linha.chave}`} className="text-xs">
                 Saída *
               </Label>
-              <input id={`saida-${linha.chave}`} name={`membro_${linha.chave}_inicio`} type="date" required className={INPUT} />
+              <Input id={`saida-${linha.chave}`} name={`membro_${linha.chave}_inicio`} type="date" required />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor={`retorno-${linha.chave}`} className="text-xs">
                 Retorno
               </Label>
-              <input id={`retorno-${linha.chave}`} name={`membro_${linha.chave}_fim`} type="date" className={INPUT} />
+              <Input id={`retorno-${linha.chave}`} name={`membro_${linha.chave}_fim`} type="date" />
             </div>
             <Button
               type="button"
@@ -222,7 +220,7 @@ function LiberacoesEmLote({
 
       <div className="grid gap-1.5">
         <Label htmlFor="lote-obs">Observação (vale para todas)</Label>
-        <textarea id="lote-obs" name="observacao" rows={2} className={AREA} />
+        <Textarea id="lote-obs" name="observacao" rows={2} />
       </div>
 
       {estado.erro && <p className="text-destructive text-sm">{estado.erro}</p>}

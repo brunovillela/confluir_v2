@@ -19,10 +19,8 @@ import { cn } from "@/lib/utils"
 
 import { importarContribuicoes, incluirContribuicao } from "./actions"
 import { ImportarRelatorioIa } from "./importar-relatorio-ia"
+import { SelectNativo } from "@/components/ui/select-nativo"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario";
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /**
  * Envio da relação de pagamentos: primeiro a FORMA de recebimento da lista
@@ -219,10 +217,10 @@ export function EnviarContribuicoes({
           {!semFonte && (
           <div className="grid gap-1.5">
             <Label htmlFor="filiado_id">Filiado ativo desta fonte</Label>
-            <select
+            <SelectNativo
               id="filiado_id"
               name="filiado_id"
-              className={SELECT}
+              className="truncate"
               value={filiadoId}
               onChange={(e) => setFiliadoId(e.target.value)}
               disabled={ativosNaoPagantes.length === 0}
@@ -242,7 +240,7 @@ export function EnviarContribuicoes({
                       : ""}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <p className="text-muted-foreground text-xs">
               {filiadoId
                 ? "Filiado escolhido na lista: CPF e matrícula não são necessários."

@@ -12,11 +12,11 @@ import { agruparPorAssunto, valoresCitados } from "@/lib/acordos-tema"
 import { requirePermissao } from "@/lib/auth"
 import { acordosParaTema, clausulasDoTema, type ClausulaTema } from "@/lib/db/acordos-tema"
 import { formatarData } from "@/lib/formato"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Comparar por tema — Confluir" }
 
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 const MAX_ACORDOS = 8
 
 const MOSTRAR = {
@@ -99,26 +99,26 @@ export default async function TemasPage({
                 <label htmlFor="tema" className="text-sm font-medium">
                   Tema
                 </label>
-                <select id="tema" name="tema" defaultValue={tema ?? ""} className={SELECT}>
+                <SelectNativo id="tema" name="tema" defaultValue={tema ?? ""}>
                   <option value="">Qualquer tema</option>
                   {TEMAS_CLAUSULA.map((t) => (
                     <option key={t.chave} value={t.chave}>
                       {t.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               <div className="grid gap-1.5">
                 <label htmlFor="termo" className="text-sm font-medium">
                   Palavras no título ou no texto
                 </label>
-                <input
+                <Input
                   id="termo"
                   name="termo"
                   type="search"
                   defaultValue={termo}
                   placeholder="Ex.: sobreaviso"
-                  className={SELECT}
+
                 />
               </div>
             </div>

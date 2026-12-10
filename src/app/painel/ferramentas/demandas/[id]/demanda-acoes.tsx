@@ -12,9 +12,7 @@ import {
   excluirDemandaAction,
 } from "../actions"
 import { confirmar, confirmarEnvio } from "@/components/ui/confirmacao"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Troca rápida de situação (submete ao mudar). */
 export function SituacaoDemanda({
@@ -36,10 +34,10 @@ export function SituacaoDemanda({
   return (
     <form action={formAction} className="flex items-center gap-2">
       <input type="hidden" name="demanda_id" value={demandaId} />
-      <select
+      <SelectNativo
         name="situacao"
         defaultValue={situacao ?? "A fazer"}
-        className={SELECT}
+        className="w-auto"
         onChange={async (e) => {
           const select = e.currentTarget
           if (select.value === "Feito" && pendentes > 0 && !(await confirmar(avisoTarefasAoFinalizar(pendentes, "demanda")))) {
@@ -55,7 +53,7 @@ export function SituacaoDemanda({
             {s}
           </option>
         ))}
-      </select>
+      </SelectNativo>
       {pendente && <Loader2 className="text-muted-foreground size-4 animate-spin" />}
       {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
       {estado.ok && estado.ok !== "Situação atualizada." && <span className="text-success-fg text-xs">{estado.ok}</span>}

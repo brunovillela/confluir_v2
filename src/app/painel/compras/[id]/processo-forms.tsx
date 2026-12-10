@@ -49,9 +49,7 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { LIMITE_ENVIO, prepararArquivo } from "@/lib/arquivo-envio"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Rótulo da forma no formulário de pagamento (diz o que ela pede). */
 function rotuloForma(forma: string): string {
@@ -222,10 +220,10 @@ export function PropostaNovaForm({
       <div className="grid gap-4 md:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="proposta-forma">Forma de pagamento</Label>
-          <select
+          <SelectNativo
             id="proposta-forma"
             name="forma_pagamento"
-            className={SELECT}
+            className="truncate"
             defaultValue=""
           >
             <option value="">Não informada</option>
@@ -234,7 +232,7 @@ export function PropostaNovaForm({
                 {f}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="proposta-arquivo">Proposta (PDF, até 3,8 MB)</Label>
@@ -446,13 +444,13 @@ export function GerarOrdemForm({
         </div>
         <div className="grid gap-1.5 @md:col-span-2 @3xl:col-span-1">
           <Label htmlFor={`forma-${fornecimentoId}`}>Forma de pagamento *</Label>
-          <select
+          <SelectNativo
             id={`forma-${fornecimentoId}`}
             name="forma_pagamento"
             required
             value={forma}
             onChange={(e) => setForma(e.target.value)}
-            className={SELECT}
+            className="truncate"
           >
             <option value="" disabled>
               Escolha a forma
@@ -462,7 +460,7 @@ export function GerarOrdemForm({
                 {rotuloForma(f)}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 

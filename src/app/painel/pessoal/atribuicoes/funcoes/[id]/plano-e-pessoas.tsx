@@ -15,6 +15,7 @@ import {
   vincularFuncionario,
 } from "../../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Atribuicao = {
   id: string
@@ -42,7 +43,7 @@ function LinhaExcluir({
         variant="ghost"
         size="sm"
         disabled={pend}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pend ? <Loader2 className="size-3.5 animate-spin" /> : <X className="size-3.5" />}
       </Button>
@@ -119,10 +120,10 @@ export function PlanoCargos({
           required
         />
         <div className="flex flex-wrap items-end gap-2">
-          <select
+          <SelectNativo
             name="atividade_id"
             defaultValue=""
-            className="border-input bg-background h-9 flex-1 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+            className="flex-1"
           >
             <option value="">Vincular a uma atividade (opcional)…</option>
             {atividades.map((t) => (
@@ -130,7 +131,7 @@ export function PlanoCargos({
                 {t.nome ?? "(sem nome)"}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <Button type="submit" variant="secondary" disabled={addPend}>
             {addPend && <Loader2 className="animate-spin" />}
             Adicionar
@@ -193,11 +194,11 @@ export function FuncionariosFuncao({
 
       <form action={addAction} {...envio3} className="flex items-end gap-2">
         <input type="hidden" name="funcao_id" value={funcaoId} />
-        <select
+        <SelectNativo
           name="funcionario_id"
           required
           defaultValue=""
-          className="border-input bg-background h-9 flex-1 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+          className="flex-1"
         >
           <option value="" disabled>
             Escolha um funcionário…
@@ -207,7 +208,7 @@ export function FuncionariosFuncao({
               {o.nome ?? "(sem nome)"}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="secondary" disabled={addPend}>
           {addPend && <Loader2 className="animate-spin" />}
           Vincular

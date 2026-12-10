@@ -242,7 +242,7 @@ export default async function TreinamentoPage({
                           variant="ghost"
                           size="sm"
                           asChild
-                          className="h-7 px-2"
+                          className="px-2"
                         >
                           <Link
                             href={naLista({ editar: a.id }, "formulario-aluno")}

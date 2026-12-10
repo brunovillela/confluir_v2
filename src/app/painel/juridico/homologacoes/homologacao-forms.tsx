@@ -16,9 +16,7 @@ import {
   criarHomologacaoAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type OpcaoFonte = { id: string; rotulo: string }
 
@@ -76,11 +74,11 @@ function CamposHomologacao({
 
       <div className="grid gap-1.5">
         <Label htmlFor="motivo">Motivo da rescisão</Label>
-        <select
+        <SelectNativo
           id="motivo"
           name="motivo"
           defaultValue={inicial?.motivo ?? ""}
-          className={SELECT}
+
         >
           <option value="">Não informado</option>
           {MOTIVOS_RESCISAO.map((m) => (
@@ -88,16 +86,16 @@ function CamposHomologacao({
               {m}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
 
       <div className="grid gap-1.5">
         <Label htmlFor="fonte_pg_id">Empregador</Label>
-        <select
+        <SelectNativo
           id="fonte_pg_id"
           name="fonte_pg_id"
           defaultValue={inicial?.fonte_pg_id ?? ""}
-          className={SELECT}
+
         >
           <option value="">Não informado</option>
           {fontes.map((f) => (
@@ -105,7 +103,7 @@ function CamposHomologacao({
               {f.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
 
       {/* Trabalhador: filiado ou não-filiado */}

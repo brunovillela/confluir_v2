@@ -19,9 +19,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const DIAS = [
   { v: "1", r: "Segunda" },
@@ -88,18 +86,18 @@ export function ConfigForm({ config }: { config: ConfigInicial }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="frequencia">Recorrência</Label>
-          <select
+          <SelectNativo
             id="frequencia"
             name="frequencia"
             value={frequencia}
             onChange={(e) => setFrequencia(e.target.value)}
-            className={SELECT}
+
           >
             <option value="diaria">Diária</option>
             <option value="dias_uteis">Dias úteis (seg–sex)</option>
             <option value="semanal">Semanal</option>
             <option value="horas">A cada N horas</option>
-          </select>
+          </SelectNativo>
         </div>
 
         {usaHora ? (
@@ -127,33 +125,33 @@ export function ConfigForm({ config }: { config: ConfigInicial }) {
         {frequencia === "semanal" && (
           <div className="grid gap-1.5">
             <Label htmlFor="dia_semana">Dia da semana</Label>
-            <select
+            <SelectNativo
               id="dia_semana"
               name="dia_semana"
               defaultValue={String(config.diaSemana ?? 1)}
-              className={SELECT}
+
             >
               {DIAS.map((d) => (
                 <option key={d.v} value={d.v}>
                   {d.r}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
         )}
 
         <div className="grid gap-1.5">
           <Label htmlFor="tamanho">Tamanho do resumo</Label>
-          <select
+          <SelectNativo
             id="tamanho"
             name="tamanho"
             defaultValue={String(config.tamanho)}
-            className={SELECT}
+
           >
             <option value="1000">Curto (~1.000 caracteres)</option>
             <option value="2000">Médio (~2.000 caracteres)</option>
             <option value="3000">Longo (~3.000 caracteres)</option>
-          </select>
+          </SelectNativo>
         </div>
       </div>
 
@@ -278,7 +276,7 @@ export function RemoverFonteBotao({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

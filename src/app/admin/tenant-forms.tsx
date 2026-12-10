@@ -13,9 +13,7 @@ import { Label } from "@/components/ui/label"
 
 import { atualizarTenantAction, criarTenantAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 const STATUS = [
   { valor: "ativo", rotulo: "Ativo" },
@@ -84,18 +82,18 @@ function CamposOrganizacao({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="status">Status</Label>
-          <select
+          <SelectNativo
             id="status"
             name="status"
             defaultValue={inicial?.status ?? "ativo"}
-            className={SELECT}
+
           >
             {STATUS.map((s) => (
               <option key={s.valor} value={s.valor}>
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="plano">Plano</Label>

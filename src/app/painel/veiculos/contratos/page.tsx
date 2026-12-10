@@ -21,6 +21,7 @@ import { listarCondutores, listarContratos, listarUsuariosAtivos } from "@/lib/d
 import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { NovoContratoForm } from "./contrato-forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Contratos de aluguel — Confluir" }
 
@@ -118,15 +119,15 @@ export default async function ContratosPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/veiculos/contratos"
       >
-        <select
+        <SelectNativo
           name="situacao"
           defaultValue={situacao}
-          className="border-input bg-background text-foreground h-9 max-w-52 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+          className="w-auto max-w-52"
         >
           <option value="vigentes">Vigentes</option>
           <option value="finalizados">Finalizados</option>
           <option value="todos">Todos</option>
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>

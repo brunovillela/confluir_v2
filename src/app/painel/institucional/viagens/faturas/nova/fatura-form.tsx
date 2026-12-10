@@ -23,9 +23,7 @@ import { dividirCentavos, noitesDe, nomeDoQuarto, ROTULO_DIVISAO, type DivisaoQu
 import type { LeituraFaturaViagens } from "@/lib/db/viagens-fatura-ia"
 
 import { lerFaturaAction, meiosDaAgencia, registrarFaturaAction } from "../actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ItemParaFatura = {
   itemId: string
@@ -382,30 +380,30 @@ export function FaturaForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="forma_pagamento">Forma de pagamento</Label>
-          <select
+          <SelectNativo
             id="forma_pagamento"
             name="forma_pagamento"
             value={forma}
             onChange={(e) => setForma(e.target.value)}
-            className={SELECT}
+
           >
             {formas.map((f) => (
               <option key={f} value={f}>
                 {f}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="departamento_id">Departamento da compra</Label>
-          <select id="departamento_id" name="departamento_id" defaultValue="" className={SELECT}>
+          <SelectNativo id="departamento_id" name="departamento_id" defaultValue="">
             <option value="">O dos itens (automático)</option>
             {departamentos.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       </div>
 
@@ -572,12 +570,12 @@ function SeletorConta({
   grupos: string[]
 }) {
   return (
-    <select
+    <SelectNativo
       name={`conta_${i.itemId}`}
       aria-label={`Conta contábil — viagem nº ${i.viagemNumero ?? ""}, ${i.beneficiarioNome}`}
       defaultValue={i.contaSugerida ?? ""}
       disabled={!marcado}
-      className={`${SELECT} ${marcado && !i.contaSugerida ? "border-warning" : ""}`}
+      className={` ${marcado && !i.contaSugerida ? "border-warning" : ""}`}
     >
       <option value="">{i.contaSugerida ? "Escolha a conta" : "Sem conta no de-para — escolha"}</option>
       {grupos.map((g) => (
@@ -592,7 +590,7 @@ function SeletorConta({
             ))}
         </optgroup>
       ))}
-    </select>
+    </SelectNativo>
   )
 }
 

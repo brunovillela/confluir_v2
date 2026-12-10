@@ -7,11 +7,10 @@ import { Button } from "@/components/ui/button";
 import { confirmarEnvio } from "@/components/ui/confirmacao";
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario";
 import type { EstadoForm } from "@/lib/contas";
+import { SelectNativo } from "@/components/ui/select-nativo";
 
 type Acao = (prev: EstadoForm, formData: FormData) => Promise<EstadoForm>;
 
-const SELECT =
-  "border-input bg-background text-foreground h-7 max-w-full rounded-md border px-2 text-xs shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]";
 
 /**
  * Excluir a remessa sem itens (contracheques ou ponto), no alto da página.
@@ -88,7 +87,7 @@ export function TransferirParaRemessa({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-7 px-2"
+        className="px-2"
         onClick={() => setAberto(true)}
       >
         <ArrowRightLeft />
@@ -105,11 +104,11 @@ export function TransferirParaRemessa({
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="remessa_id" value={remessaId} />
       {/* Lista em cima e botões embaixo: estreito, cabe na coluna de ações das tabelas largas (ponto). */}
-      <select
+      <SelectNativo
         name="destino_id"
         aria-label="Remessa de destino"
         required
-        className={`${SELECT} w-auto min-w-40 max-w-72`}
+        className="h-7 px-2 text-xs md:text-xs w-auto min-w-40 max-w-72"
         value={destino}
         onChange={(e) => setDestino(e.target.value)}
       >
@@ -121,12 +120,12 @@ export function TransferirParaRemessa({
             {d.nome}
           </option>
         ))}
-      </select>
+      </SelectNativo>
       <div className="flex items-center gap-1">
         <Button
           type="submit"
           size="sm"
-          className="h-7 px-2"
+          className="px-2"
           disabled={pendente || !destino}
         >
           {pendente ? <Loader2 className="animate-spin" /> : <ArrowRightLeft />}
@@ -136,7 +135,7 @@ export function TransferirParaRemessa({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-7 px-1.5"
+          className="px-1.5"
           aria-label="Cancelar"
           onClick={() => setAberto(false)}
         >

@@ -10,9 +10,7 @@ import { AcaoVisualizacao, formVisualizacao } from "@/components/acao-visualizac
 import { definirFinalizado, desvincularCupom, marcarComparecimento, vincularCupom } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full max-w-md truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Assinatura das server actions de formulário (painel ou hotel). */
 type AcaoForm = (
@@ -104,7 +102,7 @@ export function HospedeAcoes({
           variant="ghost"
           size="sm"
           disabled={compPendente}
-          className="h-7 px-2"
+          className="px-2"
         >
           {compPendente ? (
             <Loader2 className="animate-spin" />
@@ -127,7 +125,7 @@ export function HospedeAcoes({
             variant="ghost"
             size="sm"
             disabled={desvPendente}
-            className="text-destructive hover:text-destructive h-7 px-2"
+            className="text-destructive hover:text-destructive px-2"
           >
             {desvPendente ? <Loader2 className="animate-spin" /> : <X />}
             Desvincular
@@ -175,12 +173,12 @@ export function VincularCupomForm({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="servico_id" value={servicoId} />
-        <select
+        <SelectNativo
           name="cupom_id"
           required
           defaultValue=""
           aria-label="Cupom para vincular"
-          className={SELECT}
+          className="max-w-md truncate"
         >
           <option value="" disabled>
             Selecione um cupom aguardando
@@ -194,7 +192,7 @@ export function VincularCupomForm({
               </option>
             )
           })}
-        </select>
+        </SelectNativo>
         <AcaoVisualizacao preview={preview} nota="Quem vincula o cupom é o hotel.">
           <Button type="submit" variant="secondary" size="sm" disabled={pendente}>
             {pendente ? <Loader2 className="animate-spin" /> : <Link2 />}

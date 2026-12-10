@@ -7,9 +7,7 @@ import { Button } from "@/components/ui/button"
 import { type EstadoForm } from "@/lib/contas"
 
 import { vincularProjetoViagemAction } from "../actions"
-
-const SELECT =
-  "border-input bg-background focus-visible:ring-ring/50 h-9 min-w-0 flex-1 rounded-md border px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Liga a viagem (sem projeto) a um projeto em andamento. */
 export function VincularProjetoViagem({
@@ -28,7 +26,7 @@ export function VincularProjetoViagem({
         Vincular a um projeto — as passagens e hospedagens entram no gasto dele
       </label>
       <div className="flex flex-wrap gap-2">
-        <select id="vincular-projeto" name="projeto_id" required defaultValue="" className={SELECT}>
+        <SelectNativo id="vincular-projeto" name="projeto_id" required defaultValue="" className="min-w-0 flex-1">
           <option value="" disabled>
             (selecione um projeto em andamento)
           </option>
@@ -37,7 +35,7 @@ export function VincularProjetoViagem({
               {p.titulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm" disabled={pendente || projetos.length === 0}>
           {pendente ? <Loader2 className="animate-spin" /> : <FolderKanban />}
           Vincular

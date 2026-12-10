@@ -37,7 +37,7 @@ export function CartaoLista({
           <Button
             variant="ghost"
             size="sm"
-            className="h-7"
+           
             onClick={() => setAdicionando((v) => !v)}
             aria-label={adicionando ? "Fechar" : `Adicionar ${item}`}
           >

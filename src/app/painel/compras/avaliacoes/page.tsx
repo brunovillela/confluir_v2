@@ -265,7 +265,7 @@ export default async function AvaliacoesComprasPage({
                       </Badge>
                       <form action={pedirAvisoAprovacaoAction}>
                         <input type="hidden" name="usuario_id" value={a.id} />
-                        <Button type="submit" size="sm" variant="outline" className="h-7 px-2 text-xs">
+                        <Button type="submit" size="sm" variant="outline" className="px-2 text-xs">
                           Pedir para ligar
                         </Button>
                       </form>

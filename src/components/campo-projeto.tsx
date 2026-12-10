@@ -1,7 +1,5 @@
 import { Label } from "@/components/ui/label"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /**
  * "Projeto (se houver)": o pedido (diária, viagem) do projeto entra no gasto
@@ -12,14 +10,14 @@ export function CampoProjeto({ projetos, className }: { projetos: { id: string; 
   return (
     <div className={`grid gap-1.5 ${className ?? ""}`}>
       <Label htmlFor="projeto_id">Projeto (se houver)</Label>
-      <select id="projeto_id" name="projeto_id" defaultValue="" className={SELECT}>
+      <SelectNativo id="projeto_id" name="projeto_id" defaultValue="">
         <option value="">Nenhum</option>
         {projetos.map((p) => (
           <option key={p.id} value={p.id}>
             {p.titulo}
           </option>
         ))}
-      </select>
+      </SelectNativo>
     </div>
   )
 }

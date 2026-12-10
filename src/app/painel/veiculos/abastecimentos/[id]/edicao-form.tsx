@@ -10,9 +10,7 @@ import { Label } from "@/components/ui/label"
 
 import { atualizarAbastecimentoAction, excluirAbastecimentoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Opcao = { id: string; rotulo: string }
 
@@ -68,12 +66,12 @@ export function EdicaoAbastecimentoForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="veiculo_id">Veículo</Label>
-            <select
+            <SelectNativo
               id="veiculo_id"
               name="veiculo_id"
               value={veiculoId}
               onChange={(e) => setVeiculoId(e.target.value)}
-              className={SELECT}
+              className="truncate"
             >
               <option value="">— não identificado —</option>
               {veiculos.map((v) => (
@@ -81,7 +79,7 @@ export function EdicaoAbastecimentoForm({
                   {v.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             {informado.placa && (
               <p className="text-muted-foreground text-xs">No relatório: placa {informado.placa}</p>
             )}
@@ -97,12 +95,12 @@ export function EdicaoAbastecimentoForm({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="condutor_usuario_id">Condutor</Label>
-            <select
+            <SelectNativo
               id="condutor_usuario_id"
               name="condutor_usuario_id"
               value={condutorId}
               onChange={(e) => setCondutorId(e.target.value)}
-              className={SELECT}
+              className="truncate"
             >
               <option value="">— sem condutor —</option>
               {condutores.map((c) => (
@@ -110,7 +108,7 @@ export function EdicaoAbastecimentoForm({
                   {c.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             {informado.condutor && (
               <p className="text-muted-foreground text-xs">No relatório: {informado.condutor}</p>
             )}

@@ -23,9 +23,7 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { LembrarLista } from "@/components/voltar-lista"
 
 import { AsoForm, ExcluirAsoBotao } from "./aso-form"
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-56 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 function hojeSP(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -121,11 +119,11 @@ export async function ListaRegistrosAso({ brutos }: { brutos: ParamsLista & Reco
           className="h-9 w-full sm:max-w-56"
           aria-label="Buscar por funcionário"
         />
-        <select
+        <SelectNativo
           name="tipo"
           defaultValue={params.tipo}
           aria-label="Filtrar por tipo"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-56 truncate"
         >
           <option value="todos">Todos os tipos</option>
           {TIPOS_ASO.map((t) => (
@@ -133,19 +131,19 @@ export async function ListaRegistrosAso({ brutos }: { brutos: ParamsLista & Reco
               {t}
             </option>
           ))}
-        </select>
-        <select
+        </SelectNativo>
+        <SelectNativo
           name="situacao"
           defaultValue={params.situacao}
           aria-label="Filtrar por situação"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-56 truncate"
         >
           <option value="todas">Todas as situações</option>
           <option value="realizados">Realizados</option>
           <option value="pendentes">Não realizados</option>
           <option value="vencidos">Vigentes vencidos</option>
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
         {!emEdicao && brutos.novo !== "1" && (
@@ -309,7 +307,7 @@ export async function ListaRegistrosAso({ brutos }: { brutos: ParamsLista & Reco
                         variant="ghost"
                         size="sm"
                         asChild
-                        className="h-7 px-2"
+                        className="px-2"
                       >
                         <Link href={naLista({ editar: a.id }, "formulario-aso")}>
                           Editar

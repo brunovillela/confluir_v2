@@ -20,9 +20,8 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { ErroNoCampo } from "@/components/ui/erro-no-campo"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
-export const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export type OpcaoVeiculo = { id: string; rotulo: string }
 export type OpcaoCondutor = { id: string; nome: string }
@@ -89,11 +88,11 @@ function CamposAgendamento({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="sede">Sede de retirada *</Label>
-        <select
+        <SelectNativo
           id="sede"
           name="sede"
           required
-          className={SELECT}
+
           defaultValue={valores?.sede_retirada ?? ""}
         >
           <option value="" disabled>
@@ -104,7 +103,7 @@ function CamposAgendamento({
               {s}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
     </div>
   )
@@ -166,12 +165,12 @@ export function ReservarParaTerceiroForm({
     <form key={versao} action={formAction} {...envio2} className="grid max-w-2xl gap-4">
       <div className="grid gap-1.5">
         <Label htmlFor="terceiro-condutor">Para quem é a reserva *</Label>
-        <select
+        <SelectNativo
           id="terceiro-condutor"
           name="condutor_usuario_id"
           required
           defaultValue=""
-          className={SELECT}
+
         >
           <option value="" disabled>
             Escolha quem vai dirigir
@@ -181,7 +180,7 @@ export function ReservarParaTerceiroForm({
               {c.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <span className="text-muted-foreground text-xs">
           Só aparecem condutores autorizados e com a CNH em dia. A pessoa é
           avisada e vê a solicitação no painel inicial dela.
@@ -190,14 +189,14 @@ export function ReservarParaTerceiroForm({
       <CamposAgendamento sedes={sedes} />
       <div className="grid gap-1.5 sm:max-w-sm">
         <Label htmlFor="terceiro-veiculo">Veículo</Label>
-        <select id="terceiro-veiculo" name="veiculo_id" defaultValue="" className={SELECT}>
+        <SelectNativo id="terceiro-veiculo" name="veiculo_id" defaultValue="">
           <option value="">Escolher depois (vai para a fila)</option>
           {veiculos.map((v) => (
             <option key={v.id} value={v.id}>
               {v.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <ErroNoCampo estado={estado} />
       {estado.erro && <p className="text-destructive text-sm">{estado.erro}</p>}
@@ -355,11 +354,11 @@ export function TriagemAgendamentoForm({
       <form action={acaoAtender} {...envio4} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="agendamento_id" value={agendamentoId} />
         <input type="hidden" name="voltar" value="/painel/veiculos/agendamentos" />
-        <select
+        <SelectNativo
           name="veiculo_id"
           required
           defaultValue=""
-          className={`${SELECT} h-8 w-64 max-w-full text-sm`}
+          className="w-64 max-w-full"
         >
           <option value="" disabled>
             Escolher veículo
@@ -369,7 +368,7 @@ export function TriagemAgendamentoForm({
               {v.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" size="sm" disabled={pendenteAtender}>
           {pendenteAtender ? <Loader2 className="animate-spin" /> : <Check />}
           Atender
@@ -420,11 +419,11 @@ export function TransferirVeiculoForm({
     <form action={formAction} {...envio5} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="agendamento_id" value={agendamentoId} />
       <input type="hidden" name="voltar" value="/painel/veiculos/agendamentos" />
-      <select
+      <SelectNativo
         name="veiculo_id"
         required
         defaultValue=""
-        className={`${SELECT} h-8 w-64 max-w-full text-sm`}
+        className="w-64 max-w-full"
       >
         <option value="" disabled>
           Transferir para outro veículo
@@ -434,7 +433,7 @@ export function TransferirVeiculoForm({
             {v.rotulo}
           </option>
         ))}
-      </select>
+      </SelectNativo>
       <Button type="submit" variant="outline" size="sm" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <ArrowLeftRight />}
         Transferir

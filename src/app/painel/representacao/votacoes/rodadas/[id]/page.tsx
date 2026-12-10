@@ -81,14 +81,12 @@ import { LinkNaoUsadoAlerta } from "./link-nao-usado-alerta"
 import { KitDivulgacaoCard } from "./kit-divulgacao"
 import { TesteEntregaCard } from "./teste-entrega"
 import { EntregaRuimAlerta } from "./entrega-ruim-alerta"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Rodada de assembleias — Confluir" }
 
 /** A lista de aptos lida pela IA (17/11/2026) roda numa action desta página: lista grande leva minutos. */
 export const maxDuration = 300
-
-const INPUT_FILTRO =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none"
 
 type Params = {
   aba?: string
@@ -387,12 +385,12 @@ export default async function RodadaPage({
                   value={String(porPagina)}
                 />
               )}
-              <input
+              <Input
                 type="search"
                 name="busca"
                 defaultValue={busca}
                 placeholder="Nome ou CPF"
-                className={`${INPUT_FILTRO} w-64 max-w-full`}
+                className="w-64 max-w-full"
               />
               <Button type="submit" variant="outline" size="sm">
                 Buscar

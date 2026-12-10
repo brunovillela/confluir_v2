@@ -21,9 +21,7 @@ import {
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { paginaDoIndice, recorteDaLista, urlNaLista } from "@/lib/lista-estado"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ParamsLista = {
   aba?: string
@@ -89,11 +87,11 @@ export async function ListaLancamentosNiveis({ brutos }: { brutos: ParamsLista &
           className="h-9 w-full sm:max-w-56"
           aria-label="Buscar por funcionário"
         />
-        <select
+        <SelectNativo
           name="tipo"
           defaultValue={params.tipo}
           aria-label="Filtrar por tipo de avanço"
-          className={SELECT_FILTRO}
+          className="w-auto max-w-52 truncate"
         >
           <option value="todos">Todos os tipos de avanço</option>
           {TIPOS_AVANCO.map((t) => (
@@ -101,8 +99,8 @@ export async function ListaLancamentosNiveis({ brutos }: { brutos: ParamsLista &
               {t}
             </option>
           ))}
-        </select>
-        <Button type="submit" variant="secondary" size="sm">
+        </SelectNativo>
+        <Button type="submit" variant="secondary">
           Filtrar
         </Button>
       </form>
@@ -181,7 +179,7 @@ export async function ListaLancamentosNiveis({ brutos }: { brutos: ParamsLista &
                       : (n.proximo_nivel_texto ?? "—")}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" asChild className="h-7 px-2">
+                    <Button variant="ghost" size="sm" asChild className="px-2">
                       <Link href={urlNaLista(`/painel/pessoal/niveis/${n.id}`, recorte)}>Editar</Link>
                     </Button>
                   </TableCell>

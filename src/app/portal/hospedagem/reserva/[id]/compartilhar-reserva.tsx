@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react"
 import { Check, Copy, Share2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 const semInscricao = () => () => {}
 
@@ -65,13 +66,13 @@ export function CompartilharReserva({
         </Button>
       </div>
       {manual && (
-        <input
+        <Input
           readOnly
           value={link}
           autoFocus
           onFocus={(e) => e.currentTarget.select()}
           aria-label="Link da reserva para copiar"
-          className="border-input bg-background h-11 w-full rounded-md border px-2 text-sm"
+          className="h-11"
         />
       )}
     </div>

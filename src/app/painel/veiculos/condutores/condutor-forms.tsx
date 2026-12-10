@@ -12,9 +12,7 @@ import { definirAutorizacaoAction, salvarCondutorAction } from "./actions"
 import { lerCnh, type LeituraCnh } from "./ia-actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type Opcao = { id: string; rotulo: string }
 
@@ -113,14 +111,14 @@ export function CondutorForm({
           {dados ? (
             <input type="hidden" name="usuario_id" value={dados.usuario_id} />
           ) : null}
-          <select
+          <SelectNativo
             id={`usuario-${dados?.usuario_id ?? "novo"}`}
             name={dados ? "usuario_id_visual" : "usuario_id"}
             required
             value={usuarioId}
             onChange={(e) => setUsuarioId(e.target.value)}
             disabled={Boolean(dados)}
-            className={SELECT}
+
           >
             <option value="" disabled>
               Escolha o funcionário/diretor
@@ -130,7 +128,7 @@ export function CondutorForm({
                 {u.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`cnh_numero-${dados?.usuario_id ?? "novo"}`}>
@@ -148,12 +146,12 @@ export function CondutorForm({
           <Label htmlFor={`cnh_categoria-${dados?.usuario_id ?? "novo"}`}>
             Categoria
           </Label>
-          <select
+          <SelectNativo
             id={`cnh_categoria-${dados?.usuario_id ?? "novo"}`}
             name="cnh_categoria"
             value={categoria}
             onChange={(e) => setCategoria(e.target.value)}
-            className={SELECT}
+
           >
             <option value="">(não informada)</option>
             {CATEGORIAS_CNH.map((c) => (
@@ -161,7 +159,7 @@ export function CondutorForm({
                 {c}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`cnh_validade-${dados?.usuario_id ?? "novo"}`}>

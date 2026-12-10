@@ -21,11 +21,7 @@ import {
   excluirRegistroAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const DATA =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function RegistroForm({
   registro,
@@ -54,10 +50,10 @@ export function RegistroForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5">
           <Label htmlFor="tipo">Tipo</Label>
-          <select
+          <SelectNativo
             id="tipo"
             name="tipo"
-            className={SELECT}
+            className="truncate"
             defaultValue={registro?.tipo ?? "registro_sindical"}
           >
             {TIPOS_REGISTRO_MTE.map((t) => (
@@ -65,14 +61,14 @@ export function RegistroForm({
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="situacao">Situação</Label>
-          <select
+          <SelectNativo
             id="situacao"
             name="situacao"
-            className={SELECT}
+            className="truncate"
             defaultValue={registro?.situacao ?? "ativo"}
           >
             {SITUACOES_REGISTRO_MTE.map((s) => (
@@ -80,7 +76,7 @@ export function RegistroForm({
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="numero">Nº do processo / registro</Label>
@@ -103,21 +99,21 @@ export function RegistroForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="data_registro">Data do registro</Label>
-          <input
+          <Input
             id="data_registro"
             name="data_registro"
             type="date"
-            className={DATA}
+
             defaultValue={registro?.data_registro?.slice(0, 10) ?? ""}
           />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="data_publicacao">Data de publicação (DOU)</Label>
-          <input
+          <Input
             id="data_publicacao"
             name="data_publicacao"
             type="date"
-            className={DATA}
+
             defaultValue={registro?.data_publicacao?.slice(0, 10) ?? ""}
           />
         </div>

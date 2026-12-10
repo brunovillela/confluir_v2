@@ -16,11 +16,9 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { listarConvidados } from "@/lib/db/custeio"
 import { podeAcessar } from "@/lib/permissoes"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Convidados — Confluir" }
-
-const FILTRO =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export default async function ConvidadosPage({
   searchParams,
@@ -76,12 +74,12 @@ export default async function ConvidadosPage({
         action="/painel/institucional/custeios/convidados"
         className="flex flex-wrap gap-2"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Nome ou CPF"
-          className={`${FILTRO} w-64 max-w-full`}
+          className="w-64 max-w-full"
         />
         <Button type="submit" variant="outline" size="sm">
           Filtrar

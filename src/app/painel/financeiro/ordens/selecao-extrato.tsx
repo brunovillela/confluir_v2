@@ -11,6 +11,7 @@ import type { EstadoForm } from "@/lib/contas"
 import { formatarMoeda } from "@/lib/formato"
 
 import { marcarProcessandoEmLoteAction, pagarOrdensEmLoteAction } from "./[id]/actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Selecao = {
   marcadas: Map<string, number>
@@ -156,10 +157,10 @@ export function BarraSelecao({ debitos, hoje }: { debitos: { id: string; nome: s
           </label>
           <label className="grid min-w-56 flex-1 gap-1 text-xs">
             Conta de onde o dinheiro saiu
-            <select
+            <SelectNativo
               name="centro_custo_receita_id"
               defaultValue=""
-              className="border-input bg-background h-9 rounded-md border px-2 text-sm [color-scheme:light] dark:[color-scheme:dark]"
+              className="w-auto"
             >
               <option value="" disabled>
                 Escolha a conta de débito…
@@ -169,7 +170,7 @@ export function BarraSelecao({ debitos, hoje }: { debitos: { id: string; nome: s
                   {d.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </label>
           <Button type="submit" size="sm" disabled={enviando}>
             {enviando ? <Loader2 className="animate-spin" /> : <Banknote />}

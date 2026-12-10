@@ -22,9 +22,7 @@ import {
 
 import { alternarContaHotel, criarContaHotel } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ContaLinha = {
   id: string
@@ -169,16 +167,16 @@ export function ContasHotel({
           <form {...formVisualizacao(preview, criarAction)} {...(preview ? {} : envio2)} className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="tipo">Tipo *</Label>
-              <select
+              <SelectNativo
                 id="tipo"
                 name="tipo"
-                className={SELECT}
+
                 value={tipo}
                 onChange={(e) => setTipo(e.target.value as "pix" | "deposito")}
               >
                 <option value="pix">Pix</option>
                 <option value="deposito">Depósito bancário (TED)</option>
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="titular">Titular</Label>

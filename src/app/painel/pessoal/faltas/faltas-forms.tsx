@@ -17,11 +17,8 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 function Retorno({ erro, ok }: { erro?: string; ok?: string }) {
   if (erro) {
@@ -59,7 +56,7 @@ export function RegistrarFaltaForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="funcionario_id">Funcionário *</Label>
-          <select id="funcionario_id" name="funcionario_id" required defaultValue="" className={SELECT}>
+          <SelectNativo id="funcionario_id" name="funcionario_id" required defaultValue="" className="truncate">
             <option value="" disabled>
               Escolha o funcionário
             </option>
@@ -68,7 +65,7 @@ export function RegistrarFaltaForm({
                 {f.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="data">Data da falta *</Label>
@@ -76,7 +73,7 @@ export function RegistrarFaltaForm({
         </div>
         <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="tipo">Justificativa *</Label>
-          <select id="tipo" name="tipo" required defaultValue="" className={SELECT}>
+          <SelectNativo id="tipo" name="tipo" required defaultValue="" className="truncate">
             <option value="" disabled>
               Escolha a justificativa
             </option>
@@ -85,7 +82,7 @@ export function RegistrarFaltaForm({
                 {t}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="comprovacao">Comprovação (PDF ou foto, opcional)</Label>
@@ -176,7 +173,7 @@ export function ExcluirFaltaBotao({ id, autorizada = false }: { id: string; auto
         size="sm"
         disabled={pendente}
         aria-label={autorizada ? "Cancelar falta autorizada" : "Excluir falta"}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>
@@ -251,13 +248,13 @@ export function ConfigFaltasForm({ config }: { config: ConfigFaltas }) {
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="tipos">Tipos de justificativa (um por linha) *</Label>
-        <textarea
+        <Textarea
           id="tipos"
           name="tipos"
           rows={6}
           required
           defaultValue={config.tipos.join("\n")}
-          className={TEXTAREA}
+
         />
         <p className="text-muted-foreground text-xs">
           As hipóteses previstas no acordo. Tirar um tipo da lista não muda as faltas já registradas

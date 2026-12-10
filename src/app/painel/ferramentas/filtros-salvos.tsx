@@ -112,7 +112,7 @@ export function FiltrosSalvos({
           )
         })}
         {consultaAtual && !jaSalvo && !aberto && (
-          <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setAberto(true)}>
+          <Button type="button" variant="ghost" size="sm" className="text-xs" onClick={() => setAberto(true)}>
             <BookmarkPlus />
             {rotuloSalvar}
           </Button>

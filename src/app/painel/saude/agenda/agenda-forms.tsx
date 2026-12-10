@@ -11,9 +11,7 @@ import type { AgendamentoSaude, Profissional } from "@/lib/db/atendimentos"
 
 import { excluirAgendamentoAction, salvarAgendamentoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function AgendamentoForm({
   agendamento,
@@ -36,12 +34,12 @@ export function AgendamentoForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1.5 lg:col-span-2">
           <Label htmlFor="assistido_id">Assistido *</Label>
-          <select
+          <SelectNativo
             id="assistido_id"
             name="assistido_id"
             required
             defaultValue={agendamento?.assistido_id ?? ""}
-            className={SELECT}
+
           >
             <option value="" disabled>
               Escolha o assistido
@@ -51,7 +49,7 @@ export function AgendamentoForm({
                 {a.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
 
         <div className="grid gap-1.5">
@@ -82,11 +80,11 @@ export function AgendamentoForm({
 
         <div className="grid gap-1.5 lg:col-span-2">
           <Label htmlFor="profissional_id">Profissional</Label>
-          <select
+          <SelectNativo
             id="profissional_id"
             name="profissional_id"
             defaultValue={agendamento?.profissional_id ?? ""}
-            className={SELECT}
+
           >
             <option value="">— não informado —</option>
             {profissionais
@@ -96,7 +94,7 @@ export function AgendamentoForm({
                   {p.usuarioNome ?? p.profissao ?? "Profissional"}
                 </option>
               ))}
-          </select>
+          </SelectNativo>
         </div>
 
         <div className="flex items-end">

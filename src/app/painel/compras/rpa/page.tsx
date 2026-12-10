@@ -33,13 +33,12 @@ import { rpaCancelado } from "@/lib/rpa-calculo"
 import { semAcento } from "@/lib/texto"
 
 import { ConfigRpaForm, ExcluirRpa } from "./rpa-forms"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "RPA — Confluir" }
 
 const PADRAO_POR_PAGINA = 30
-const FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-
 const RECIBOS = [
   { valor: "", rotulo: "Assinados e a assinar" },
   { valor: "assinado", rotulo: "Assinados" },
@@ -170,28 +169,28 @@ export default async function RpaPage({
         {pag.porPagina !== PADRAO_POR_PAGINA && (
           <input type="hidden" name="porPagina" value={pag.porPagina} />
         )}
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={busca}
           placeholder="Nº, prestador, contrato ou compra"
           aria-label="Buscar RPA"
-          className={`${FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
-        <select name="recibo" defaultValue={recibo} aria-label="Recibo" className={FILTRO}>
+        <SelectNativo name="recibo" defaultValue={recibo} aria-label="Recibo" className="w-auto max-w-52 truncate">
           {RECIBOS.map((r) => (
             <option key={r.valor} value={r.valor}>
               {r.rotulo}
             </option>
           ))}
-        </select>
-        <select name="origem" defaultValue={origem} aria-label="Origem" className={FILTRO}>
+        </SelectNativo>
+        <SelectNativo name="origem" defaultValue={origem} aria-label="Origem" className="w-auto max-w-52 truncate">
           {ORIGENS.map((o) => (
             <option key={o.valor} value={o.valor}>
               {o.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <Button type="submit" variant="outline" size="sm" className="h-9">
           Filtrar
         </Button>

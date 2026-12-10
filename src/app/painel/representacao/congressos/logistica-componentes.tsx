@@ -33,6 +33,7 @@ import {
   salvarLinhaOrcamentoAction,
   salvarLogisticaAction,
 } from "./logistica-actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 type Resp = { erro?: string; ok?: string }
 
@@ -44,8 +45,6 @@ function Aviso({ r }: { r: Resp | null }) {
     </div>
   )
 }
-
-const SELECT = "border-input bg-background h-9 rounded-md border px-2 text-sm"
 
 export type Perguntas = { hospedagem: boolean; transporte: boolean; alimentacao: boolean }
 
@@ -99,13 +98,13 @@ export function FormLogistica({
               </div>
               <div className="grid gap-1">
                 <Label className="text-xs">Quarto</Label>
-                <select className={SELECT} value={d.quarto ?? "tanto_faz"} onChange={(e) => muda({ quarto: e.target.value as QuartoLogistica })}>
+                <SelectNativo className="w-auto" value={d.quarto ?? "tanto_faz"} onChange={(e) => muda({ quarto: e.target.value as QuartoLogistica })}>
                   {(Object.keys(ROTULO_QUARTO_LOGISTICA) as QuartoLogistica[]).map((q) => (
                     <option key={q} value={q}>
                       {ROTULO_QUARTO_LOGISTICA[q]}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
               {d.quarto !== "individual" && (
                 <div className="grid min-w-48 flex-1 gap-1">
@@ -143,13 +142,13 @@ export function FormLogistica({
               )}
               <div className="grid gap-1">
                 <Label className="text-xs">Meio</Label>
-                <select className={SELECT} value={d.modal ?? "tanto_faz"} onChange={(e) => muda({ modal: e.target.value as ModalLogistica })}>
+                <SelectNativo className="w-auto" value={d.modal ?? "tanto_faz"} onChange={(e) => muda({ modal: e.target.value as ModalLogistica })}>
                   {(Object.keys(ROTULO_MODAL_LOGISTICA) as ModalLogistica[]).map((m) => (
                     <option key={m} value={m}>
                       {ROTULO_MODAL_LOGISTICA[m]}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             </div>
           )}
@@ -279,14 +278,14 @@ export function ListaLogistica({
           </Button>
           <div className="grid gap-1">
             <Label className="text-xs">Departamento que paga</Label>
-            <select className={SELECT} value={depto} onChange={(e) => setDepto(e.target.value)}>
+            <SelectNativo className="w-auto" value={depto} onChange={(e) => setDepto(e.target.value)}>
               <option value="">Escolha…</option>
               {departamentos.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.nome}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           </div>
           <Button
             size="sm"
@@ -341,7 +340,7 @@ export function ListaLogistica({
                   </a>
                 )}
                 {podeEditar && l.podeAlterar && (
-                  <Button size="sm" variant="ghost" className="ml-auto h-7" onClick={() => setEditando(editando === l.participanteId ? null : l.participanteId)}>
+                  <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setEditando(editando === l.participanteId ? null : l.participanteId)}>
                     <Pencil />
                     {l.inicial ? "Alterar" : "Informar"}
                   </Button>
@@ -383,13 +382,13 @@ function EditorLinha({ congressoId, linha, aoFim, mostrarRatear }: { congressoId
   const [pendente, iniciar] = useTransition()
   return (
     <div className="flex flex-wrap items-end gap-2">
-      <select className={SELECT} value={categoria} onChange={(e) => setCategoria(e.target.value as CategoriaOrcamento)} aria-label="Categoria">
+      <SelectNativo className="w-auto" value={categoria} onChange={(e) => setCategoria(e.target.value as CategoriaOrcamento)} aria-label="Categoria">
         {CATEGORIAS_ORCAMENTO.map((c) => (
           <option key={c} value={c}>
             {ROTULO_CATEGORIA[c]}
           </option>
         ))}
-      </select>
+      </SelectNativo>
       <Input value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Descrição (ex.: hotel, 3 diárias)" maxLength={200} className="h-9 min-w-48 flex-1" aria-label="Descrição" />
       <Input value={previsto} onChange={(e) => setPrevisto(e.target.value)} placeholder="0,00" inputMode="decimal" className="h-9 w-32" aria-label="Previsto (R$)" />
       {mostrarRatear && (
@@ -444,13 +443,13 @@ export function Orcamento({ congressoId, linhas, mostrarRatear }: { congressoId:
                 <span className="flex-1">{l.descricao}</span>
                 {mostrarRatear && !l.ratear && <span className="text-muted-foreground text-xs">fora do rateio</span>}
                 <span className="font-medium tabular-nums">{moeda(l.previsto)}</span>
-                <Button size="sm" variant="ghost" className="h-7" aria-label="Alterar" onClick={() => setEditando(l.id)}>
+                <Button size="sm" variant="ghost" aria-label="Alterar" onClick={() => setEditando(l.id)}>
                   <Pencil />
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-7"
+                 
                   aria-label="Excluir"
                   disabled={pendente}
                   onClick={async () => {
@@ -570,7 +569,7 @@ export function PagamentoRateio({ congressoId, id, valor, pagoEm, pagoValor, pag
     })
   if (!aberto)
     return (
-      <Button size="sm" variant="ghost" className="h-7" onClick={() => setAberto(true)}>
+      <Button size="sm" variant="ghost" onClick={() => setAberto(true)}>
         {pagoEm ? "Alterar pagamento" : "Registrar pagamento"}
       </Button>
     )

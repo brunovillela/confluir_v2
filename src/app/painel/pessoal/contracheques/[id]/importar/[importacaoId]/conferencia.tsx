@@ -22,9 +22,8 @@ import {
   descartarItemCCAction,
   lerImportacaoCCAction,
 } from "../actions"
-
-const SELECT =
-  "border-input bg-background text-foreground h-8 w-full max-w-64 rounded-md border px-2 text-xs shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export type ItemTelaCC = {
   id: string
@@ -294,9 +293,9 @@ export function ConferenciaCC({
                     <TableCell className="text-muted-foreground tabular-nums">{i.paginas.join(", ")}</TableCell>
                     <TableCell className="min-w-56">
                       {podeEditar ? (
-                        <select
+                        <SelectNativo
                           aria-label="Funcionário do cadastro"
-                          className={SELECT}
+                          className="max-w-64 text-xs md:text-xs"
                           value={i.funcionarioId ?? ""}
                           disabled={ocupado}
                           onChange={(e) => {
@@ -313,7 +312,7 @@ export function ConferenciaCC({
                               {f.nome}
                             </option>
                           ))}
-                        </select>
+                        </SelectNativo>
                       ) : (
                         <span className="font-medium">{i.funcionarioNome}</span>
                       )}
@@ -331,11 +330,11 @@ export function ConferenciaCC({
                       {editando?.id === i.id ? (
                         <div className="flex flex-col items-end gap-1">
                           <div className="flex items-center justify-end gap-1">
-                            <input
+                            <Input
                               aria-label="Valor líquido"
                               inputMode="decimal"
                               autoFocus
-                              className="border-input bg-background h-7 w-28 rounded-md border px-2 text-right text-xs tabular-nums shadow-xs outline-none"
+                              className="h-7 w-28 text-right text-xs tabular-nums md:text-xs"
                               value={editando.valor}
                               disabled={ocupado}
                               onChange={(e) => setEditando({ id: i.id, valor: e.target.value })}
@@ -344,10 +343,10 @@ export function ConferenciaCC({
                                 if (e.key === "Escape") setEditando(null)
                               }}
                             />
-                            <Button variant="ghost" size="sm" className="h-7 px-1.5" aria-label="Salvar o valor" disabled={ocupado} onClick={salvarEdicao}>
+                            <Button variant="ghost" size="sm" className="px-1.5" aria-label="Salvar o valor" disabled={ocupado} onClick={salvarEdicao}>
                               <Check />
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 px-1.5" aria-label="Cancelar" disabled={ocupado} onClick={() => setEditando(null)}>
+                            <Button variant="ghost" size="sm" className="px-1.5" aria-label="Cancelar" disabled={ocupado} onClick={() => setEditando(null)}>
                               <X />
                             </Button>
                           </div>
@@ -397,7 +396,7 @@ export function ConferenciaCC({
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-7 px-2"
+                            className="px-2"
                             disabled={ocupado || lendo}
                             onClick={() => aplicar([i.id])}
                           >
@@ -405,7 +404,7 @@ export function ConferenciaCC({
                           </Button>
                         )}
                         {i.urlPdf && (
-                          <Button variant="ghost" size="sm" className="h-7 px-2" asChild>
+                          <Button variant="ghost" size="sm" className="px-2" asChild>
                             <a href={i.urlPdf} target="_blank" rel="noreferrer">
                               <ExternalLink />
                               PDF

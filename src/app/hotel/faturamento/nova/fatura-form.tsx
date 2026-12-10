@@ -20,9 +20,8 @@ import { Label } from "@/components/ui/label"
 
 import { criarFaturaHotel } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export type ServicoFaturavel = {
   id: string
@@ -231,13 +230,13 @@ export function FaturaForm({
           ) : forma === "Pix (QR Code)" ? (
             <div className="grid gap-1.5">
               <Label htmlFor="pix_codigo">Código Pix (copia e cola) *</Label>
-              <textarea
+              <Textarea
                 id="pix_codigo"
                 name="pix_codigo"
                 rows={4}
                 required
                 placeholder="Cole aqui o código do QR Code para pagamento"
-                className="border-input bg-background text-foreground rounded-md border px-3 py-2 font-mono text-xs shadow-xs outline-none"
+                className="font-mono text-xs md:text-xs"
               />
             </div>
           ) : (
@@ -254,7 +253,7 @@ export function FaturaForm({
                   .
                 </p>
               ) : (
-                <select id="conta_id" name="conta_id" required defaultValue="" className={SELECT}>
+                <SelectNativo id="conta_id" name="conta_id" required defaultValue="">
                   <option value="" disabled>
                     Escolha a conta
                   </option>
@@ -263,7 +262,7 @@ export function FaturaForm({
                       {c.rotulo}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               )}
             </div>
           )}

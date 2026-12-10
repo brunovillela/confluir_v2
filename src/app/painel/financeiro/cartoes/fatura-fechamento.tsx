@@ -15,11 +15,8 @@ import { parseValorBR } from "@/lib/valores"
 
 import { fecharFaturaAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 /**
  * Fechamento da fatura: valor, vencimento, arquivo e forma. A diferença para a
@@ -96,10 +93,10 @@ export function FaturaFechamento({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="fat_forma">Forma de pagamento *</Label>
-          <select id="fat_forma" name="forma_pagamento" value={forma} onChange={(e) => setForma(e.target.value)} className={SELECT}>
+          <SelectNativo id="fat_forma" name="forma_pagamento" value={forma} onChange={(e) => setForma(e.target.value)} className="truncate">
             <option value="Boleto">Boleto (a própria fatura)</option>
             <option value="Pix (QR Code)">Pix (QR Code)</option>
-          </select>
+          </SelectNativo>
         </div>
       </div>
 
@@ -126,7 +123,7 @@ export function FaturaFechamento({
       ) : (
         <div className="grid gap-1.5">
           <Label htmlFor="fat_pix">Código Pix copia e cola *</Label>
-          <textarea id="fat_pix" name="pix_codigo" rows={2} required className={TEXTAREA} />
+          <Textarea id="fat_pix" name="pix_codigo" rows={2} required />
         </div>
       )}
 
@@ -134,7 +131,7 @@ export function FaturaFechamento({
         <div className="grid gap-3 rounded-md border p-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="fat_centro">Centro de custo da diferença *</Label>
-            <select id="fat_centro" name="centro_diferenca_id" required defaultValue="" className={SELECT}>
+            <SelectNativo id="fat_centro" name="centro_diferenca_id" required defaultValue="" className="truncate">
               <option value="" disabled>
                 Escolha o centro
               </option>
@@ -143,14 +140,14 @@ export function FaturaFechamento({
                   {c.rotulo}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
             <p className="text-muted-foreground text-xs">
               {dif! > 0 ? "Juros, IOF, anuidade, tarifas…" : "Estornos ou créditos na fatura."} Vira uma linha própria no rateio.
             </p>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="fat_obs">O que explica a diferença</Label>
-            <textarea id="fat_obs" name="observacao" rows={2} className={TEXTAREA} />
+            <Textarea id="fat_obs" name="observacao" rows={2} />
           </div>
         </div>
       )}

@@ -20,9 +20,7 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { competenciaDoNome, MESES_REMESSA, nomeRemessaContracheques } from "@/lib/contracheque-leitura"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type RemessaFormDados = {
   id: string
@@ -108,13 +106,13 @@ export function RemessaContrachequesForm({
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="mes">Mês *</Label>
-              <select
+              <SelectNativo
                 id="mes"
                 name="mes"
                 required
                 value={mes}
                 onChange={(e) => setMes(e.target.value)}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha o mês
@@ -124,7 +122,7 @@ export function RemessaContrachequesForm({
                     {m}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="ano">Ano *</Label>
@@ -141,13 +139,13 @@ export function RemessaContrachequesForm({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="natureza">Natureza *</Label>
-              <select
+              <SelectNativo
                 id="natureza"
                 name="natureza"
                 required
                 value={natureza}
                 onChange={(e) => setNatureza(e.target.value)}
-                className={SELECT}
+
               >
                 <option value="" disabled>
                   Escolha a natureza
@@ -157,7 +155,7 @@ export function RemessaContrachequesForm({
                     {n.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </div>
             <div className="grid content-center gap-0.5">
               <span className="text-muted-foreground text-xs">Nome da remessa, gerado pelo sistema</span>

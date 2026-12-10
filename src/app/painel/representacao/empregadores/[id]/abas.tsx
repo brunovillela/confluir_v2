@@ -31,9 +31,8 @@ import {
 } from "@/lib/representacao-reunioes-constantes"
 
 import { lerLista, POR_PAGINA_PADRAO, type AbaEmpregador, type Params } from "./filtros"
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 type Ctx = { empresaId: string; aba: AbaEmpregador; params: Params }
 
@@ -64,16 +63,16 @@ function Filtros({ ctx, periodo, busca, children }: { ctx: Ctx; periodo?: boolea
       {periodo && (
         <>
           <Campo rotulo="De" id="f-de">
-            <input id="f-de" name="de" type="date" defaultValue={p.de ?? ""} className={CAMPO} />
+            <Input id="f-de" name="de" type="date" defaultValue={p.de ?? ""} />
           </Campo>
           <Campo rotulo="Até" id="f-ate">
-            <input id="f-ate" name="ate" type="date" defaultValue={p.ate ?? ""} className={CAMPO} />
+            <Input id="f-ate" name="ate" type="date" defaultValue={p.ate ?? ""} />
           </Campo>
         </>
       )}
       {busca && (
         <Campo rotulo={busca} id="f-busca">
-          <input id="f-busca" name="busca" type="search" defaultValue={p.busca ?? ""} className={CAMPO} />
+          <Input id="f-busca" name="busca" type="search" defaultValue={p.busca ?? ""} />
         </Campo>
       )}
       <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
@@ -122,13 +121,13 @@ export async function AbaAcordos({ ctx }: { ctx: Ctx }) {
     <div className="grid gap-3">
       <Filtros ctx={ctx}>
         <Campo rotulo="Quais acordos" id="f-filtro">
-          <select id="f-filtro" name="filtro" defaultValue={filtro} className={CAMPO}>
+          <SelectNativo id="f-filtro" name="filtro" defaultValue={filtro}>
             {Object.entries(FILTROS_ACORDO).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </Campo>
       </Filtros>
       {pag.total === 0 ? (
@@ -204,11 +203,11 @@ export async function AbaVotacoes({ ctx }: { ctx: Ctx }) {
     <div className="grid gap-3">
       <Filtros ctx={ctx} busca="Tema">
         <Campo rotulo="Situação" id="f-situacao">
-          <select id="f-situacao" name="situacao" defaultValue={situacao === "todas" ? "" : situacao} className={CAMPO}>
+          <SelectNativo id="f-situacao" name="situacao" defaultValue={situacao === "todas" ? "" : situacao}>
             <option value="">Todas</option>
             <option value="abertas">Abertas</option>
             <option value="finalizadas">Finalizadas</option>
-          </select>
+          </SelectNativo>
         </Campo>
       </Filtros>
       {pag.total === 0 ? (
@@ -297,24 +296,24 @@ export async function AbaOposicoes({ ctx }: { ctx: Ctx }) {
       )}
       <Filtros ctx={ctx} busca="Nome, CPF, matrícula ou protocolo">
         <Campo rotulo="Campanha" id="f-campanha">
-          <select id="f-campanha" name="campanha" defaultValue={campanhaId ?? ""} className={CAMPO}>
+          <SelectNativo id="f-campanha" name="campanha" defaultValue={campanhaId ?? ""}>
             <option value="">Todas</option>
             {campanhas.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </Campo>
         <Campo rotulo="Situação" id="f-situacao">
-          <select id="f-situacao" name="situacao" defaultValue={situacao ?? ""} className={CAMPO}>
+          <SelectNativo id="f-situacao" name="situacao" defaultValue={situacao ?? ""}>
             <option value="">Todas</option>
             {SITUACOES_OPOSITOR.map((s) => (
               <option key={s.chave} value={s.chave}>
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </Campo>
       </Filtros>
       {r.total === 0 ? (
@@ -419,14 +418,14 @@ export async function AbaReunioes({ ctx, tipo, podeEditar }: { ctx: Ctx; tipo: T
         <>
           <Filtros ctx={ctx} periodo busca={setorial ? "Título, pauta, resumo ou unidade" : "Título, pauta ou resumo"}>
             <Campo rotulo="Situação" id="f-situacao">
-              <select id="f-situacao" name="situacao" defaultValue={situacao ?? ""} className={CAMPO}>
+              <SelectNativo id="f-situacao" name="situacao" defaultValue={situacao ?? ""}>
                 <option value="">Todas</option>
                 {SITUACOES_REUNIAO_REP.map((s) => (
                   <option key={s.chave} value={s.chave}>
                     {s.rotulo}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
             </Campo>
           </Filtros>
           {r.total === 0 ? (

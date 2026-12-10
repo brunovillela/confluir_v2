@@ -55,7 +55,7 @@ function AcessoUsuarioHotel({ id }: { id: string }) {
           variant="ghost"
           size="sm"
           disabled={pendente}
-          className="h-7 px-2"
+          className="px-2"
           title="Reenviar o e-mail com o link para criar a senha"
         >
           {pendente ? <Loader2 className="animate-spin" /> : <Mail />}
@@ -190,7 +190,7 @@ export function UsuariosHotel({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-7 px-2"
+                          className="px-2"
                           aria-expanded={editando === u.id}
                           onClick={() => setEditando((e) => (e === u.id ? null : u.id))}
                         >

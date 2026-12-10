@@ -20,9 +20,7 @@ import {
   salvarRecorrenciaVeiculo,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ItemForm = {
   id: string
@@ -264,10 +262,10 @@ export function ChecklistForm({
       ) : (
         <div className="grid gap-2">
           <Label htmlFor="veiculo_id">Veículo</Label>
-          <select
+          <SelectNativo
             id="veiculo_id"
             name="veiculo_id"
-            className={SELECT}
+
             required
             value={veiculoId}
             onChange={(e) => setVeiculoId(e.target.value)}
@@ -282,7 +280,7 @@ export function ChecklistForm({
                   : ""}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       )}
 

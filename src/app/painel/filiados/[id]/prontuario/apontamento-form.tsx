@@ -16,6 +16,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { Textarea } from "@/components/ui/textarea"
 
 export type ApontamentoEditavel = {
   id: string
@@ -82,13 +83,13 @@ export function ApontamentoForm({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="descricao">Apontamento *</Label>
-        <textarea
+        <Textarea
           id="descricao"
           name="descricao"
           required
           rows={3}
           defaultValue={apontamento?.descricao ?? ""}
-          className="border-input placeholder:text-muted-foreground w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none"
+
           placeholder="Descreva a ocorrência…"
         />
       </div>

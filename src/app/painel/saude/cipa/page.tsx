@@ -20,11 +20,10 @@ import { listarReunioesCipa, resumoCipa, SITUACOES_CIPA } from "@/lib/db/cipa"
 import { formatarData } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "CIPA — Confluir" }
-
-const CAMPO =
-  "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 export function SituacaoBadge({ situacao }: { situacao: string }) {
   const rotulo =
@@ -148,26 +147,26 @@ export default async function CipaPage({
           <label htmlFor="situacao" className="text-muted-foreground text-xs">
             Situação
           </label>
-          <select id="situacao" name="situacao" defaultValue={situacao} className={CAMPO}>
+          <SelectNativo id="situacao" name="situacao" defaultValue={situacao} className="w-auto">
             <option value="">Todas</option>
             {SITUACOES_CIPA.map((s) => (
               <option key={s.valor} value={s.valor}>
                 {s.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1">
           <label htmlFor="de" className="text-muted-foreground text-xs">
             De
           </label>
-          <input id="de" type="date" name="de" defaultValue={de} className={CAMPO} />
+          <Input id="de" type="date" name="de" defaultValue={de} className="w-auto" />
         </div>
         <div className="grid gap-1">
           <label htmlFor="ate" className="text-muted-foreground text-xs">
             Até
           </label>
-          <input id="ate" type="date" name="ate" defaultValue={ate} className={CAMPO} />
+          <Input id="ate" type="date" name="ate" defaultValue={ate} className="w-auto" />
         </div>
         <Button type="submit" variant="outline" size="sm">
           Filtrar

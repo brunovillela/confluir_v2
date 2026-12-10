@@ -24,9 +24,8 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Textarea } from "@/components/ui/textarea"
 
 export function CentroCustoForm({
   centro,
@@ -119,11 +118,11 @@ export function CentroCustoForm({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="departamento_id">Departamento</Label>
-              <select
+              <SelectNativo
                 id="departamento_id"
                 name="departamento_id"
                 defaultValue={centro?.departamento_id ?? ""}
-                className={SELECT}
+
               >
                 <option value="">Sem departamento</option>
                 {/* Departamento legado (fora da lista) não se perde ao salvar. */}
@@ -136,7 +135,7 @@ export function CentroCustoForm({
                     {d.nome}
                   </option>
                 ))}
-              </select>
+              </SelectNativo>
               <p className="text-muted-foreground text-xs">
                 Contratos, ajudas e compras só oferecem os centros do departamento escolhido.
               </p>
@@ -150,23 +149,23 @@ export function CentroCustoForm({
             </label>
             <div className="grid gap-1.5">
               <Label htmlFor="indicacoes">Indicações</Label>
-              <textarea
+              <Textarea
                 id="indicacoes"
                 name="indicacoes"
                 rows={2}
                 defaultValue={centro?.indicacoes ?? ""}
-                className="border-input placeholder:text-muted-foreground w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none"
+
                 placeholder="Quando usar esta conta…"
               />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="contraindicacoes">Contraindicações</Label>
-              <textarea
+              <Textarea
                 id="contraindicacoes"
                 name="contraindicacoes"
                 rows={2}
                 defaultValue={centro?.contraindicacoes ?? ""}
-                className="border-input placeholder:text-muted-foreground w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none"
+
                 placeholder="Quando NÃO usar…"
               />
             </div>

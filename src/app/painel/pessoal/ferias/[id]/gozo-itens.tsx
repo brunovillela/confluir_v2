@@ -187,7 +187,7 @@ export function AutorizarGozoBotao({
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="h-7 px-2"
+        className="px-2"
       >
         {pendente ? (
           <Loader2 className="animate-spin" />
@@ -276,7 +276,7 @@ export function CancelarGozoBotao({
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <X />}
         Cancelar

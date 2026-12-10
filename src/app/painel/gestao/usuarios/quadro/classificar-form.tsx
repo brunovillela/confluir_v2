@@ -9,6 +9,8 @@ import { type EstadoForm } from "@/lib/contas"
 import { NAO_E_DA_ENTIDADE, VINCULOS_INSTITUICAO } from "@/lib/vinculos-instituicao"
 
 import { classificarPessoaAction, salvarNascimentoQuadroAction } from "../actions"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 const rotulo = (v: string) => (v === NAO_E_DA_ENTIDADE ? "Não é da entidade" : v)
 
@@ -41,12 +43,12 @@ export function ClassificarForm({
     <form action={formAction} className="grid gap-2">
       <input type="hidden" name="usuario_id" value={usuarioId} />
       <div className="flex gap-2">
-        <select
+        <SelectNativo
           name="classificacao"
           value={valor}
           onChange={(e) => setValor(e.target.value)}
           aria-label="Classificação"
-          className="border-input bg-background h-9 min-w-0 flex-1 rounded-md border px-2 text-sm"
+          className="min-w-0 flex-1"
         >
           {!atual && (
             <option value="" disabled>
@@ -59,7 +61,7 @@ export function ClassificarForm({
             </option>
           ))}
           <option value={NAO_E_DA_ENTIDADE}>Não é da entidade</option>
-        </select>
+        </SelectNativo>
         <Button type="submit" size="sm" disabled={pendente || !valor || valor === (atual ?? "")}>
           {pendente ? <Loader2 className="animate-spin" /> : <Save />}
           Salvar
@@ -102,12 +104,12 @@ export function NascimentoQuadroForm({ usuarioId }: { usuarioId: string }) {
         Data de nascimento
       </label>
       <div className="flex gap-2">
-        <input
+        <Input
           id={`nasc-${usuarioId}`}
           name="data_nascimento"
           type="date"
           required
-          className="border-input bg-background h-8 min-w-0 flex-1 rounded-md border px-2 text-sm shadow-xs"
+          className="min-w-0 flex-1"
         />
         <Button type="submit" size="sm" variant="outline" className="h-8" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Save />}

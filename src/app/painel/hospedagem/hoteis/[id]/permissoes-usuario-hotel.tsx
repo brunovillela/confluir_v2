@@ -57,14 +57,14 @@ export function PermissoesUsuarioHotel({
             type="button"
             variant="outline"
             size="sm"
-            className="h-7"
+           
             title={p.descricao}
             onClick={() => aplicarPerfil(p.permissoes)}
           >
             {p.nome}
           </Button>
         ))}
-        <Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => aplicarPerfil({})}>
+        <Button type="button" variant="ghost" size="sm" onClick={() => aplicarPerfil({})}>
           Limpar
         </Button>
       </div>

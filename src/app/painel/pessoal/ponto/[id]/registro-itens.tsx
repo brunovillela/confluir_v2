@@ -23,9 +23,7 @@ import {
 import { confirmar, confirmarEnvio } from "@/components/ui/confirmacao"
 import type { RemessaPosterior } from "@/lib/db/ponto-cascata"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type RegistroPontoFormDados = {
   id: string
@@ -199,13 +197,13 @@ export function RegistroPontoForm({
             {!registro && (
               <div className="grid gap-1.5">
                 <Label htmlFor="funcionario_id">Funcionário *</Label>
-                <select
+                <SelectNativo
                   id="funcionario_id"
                   name="funcionario_id"
                   required
                   value={funcionarioId}
                   onChange={(e) => escolherFuncionario(e.target.value)}
-                  className={SELECT}
+
                 >
                   <option value="" disabled>
                     Escolha o funcionário
@@ -215,7 +213,7 @@ export function RegistroPontoForm({
                       {f.nome}
                     </option>
                   ))}
-                </select>
+                </SelectNativo>
               </div>
             )}
             <div className="grid gap-1.5">
@@ -406,7 +404,7 @@ export function ExcluirRegistroBotao({
         variant="ghost"
         size="sm"
         disabled={pendente}
-        className="text-destructive hover:text-destructive h-7 px-2"
+        className="text-destructive hover:text-destructive px-2"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

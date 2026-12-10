@@ -10,9 +10,7 @@ import { Label } from "@/components/ui/label"
 
 import { registrarEstornoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { Textarea } from "@/components/ui/textarea"
 
 /**
  * Comunicado de estorno: aparece na ordem paga enquanto o prazo pós-pagamento
@@ -84,14 +82,14 @@ export function EstornoForm({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="motivo_estorno">Motivo informado pelo banco *</Label>
-        <textarea
+        <Textarea
           id="motivo_estorno"
           name="motivo"
           rows={2}
           required
           minLength={10}
           placeholder="Ex.: conta de destino encerrada; chave Pix inexistente; boleto vencido."
-          className={TEXTAREA}
+
         />
       </div>
       <p className="text-muted-foreground text-xs">

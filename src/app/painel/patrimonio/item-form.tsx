@@ -9,9 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { type EstadoForm } from "@/lib/contas"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type ItemFormDados = {
   id?: string
@@ -64,11 +62,11 @@ export function ItemForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="recinto_id">Recinto</Label>
-          <select
+          <SelectNativo
             id="recinto_id"
             name="recinto_id"
             defaultValue={dados?.recinto_id ?? ""}
-            className={SELECT}
+
           >
             <option value="">(sem recinto)</option>
             {recintos.map((r) => (
@@ -76,7 +74,7 @@ export function ItemForm({
                 {r.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="numero_patrimonio_antigo">

@@ -30,11 +30,10 @@ import { semAcento } from "@/lib/texto"
 import { PrazoCotacaoForm } from "./prazo-cotacao"
 import { podeAcessar } from "@/lib/permissoes"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Área do comprador — Confluir" }
-
-const FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-56 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const ETAPAS = [
   {
@@ -236,31 +235,31 @@ export default async function CompradorPage({
 
       {disponivel && itens.length > 0 && (
         <form action="/painel/compras/comprador" className="flex flex-wrap items-center gap-2">
-          <input
+          <Input
             type="search"
             name="busca"
             defaultValue={busca}
             placeholder="Código ou produto/serviço"
             aria-label="Buscar por código ou produto/serviço"
-            className={`${FILTRO} w-64 max-w-full`}
+            className="max-w-56 truncate w-64 max-w-full"
           />
-          <select name="etapa" defaultValue={etapa} aria-label="Etapa" className={FILTRO}>
+          <SelectNativo name="etapa" defaultValue={etapa} aria-label="Etapa" className="w-auto max-w-56 truncate">
             <option value="">Todas as etapas</option>
             {ETAPAS.map((e) => (
               <option key={e.chave} value={e.chave}>
                 {e.titulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           {departamentos.length > 1 && (
-            <select name="departamento" defaultValue={departamento} aria-label="Departamento" className={FILTRO}>
+            <SelectNativo name="departamento" defaultValue={departamento} aria-label="Departamento" className="w-auto max-w-56 truncate">
               <option value="">Todos os departamentos</option>
               {departamentos.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>
               ))}
-            </select>
+            </SelectNativo>
           )}
           <label className="border-input flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
             <input type="checkbox" name="vencidos" value="1" defaultChecked={vencidos} className="accent-primary size-4" />

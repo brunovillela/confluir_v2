@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, Box, Monitor, Search } from "lucide-react"
+import { ArrowLeft, Box, Monitor } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -13,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { operacaoUrna } from "@/lib/db/votacao-mesarios"
 
 import {
@@ -23,6 +22,7 @@ import {
   TerminalPareado,
   VotoEmSeparado,
 } from "./operacao"
+import { CampoBusca } from "@/components/campo-busca"
 
 export const metadata: Metadata = { title: "Operar urna — Confluir" }
 
@@ -129,15 +129,11 @@ export default async function OperarUrnaPage({
         </CardHeader>
         <CardContent className="grid gap-3">
           <form className="flex gap-2">
-            <div className="relative flex-1 sm:max-w-sm">
-              <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-              <Input
-                name="busca"
-                defaultValue={busca ?? ""}
-                placeholder="Nome, CPF ou matrícula"
-                className="pl-8"
-              />
-            </div>
+            <CampoBusca
+              name="busca"
+              defaultValue={busca ?? ""}
+              placeholder="Nome, CPF ou matrícula"
+            />
             <Button type="submit" variant="secondary">
               Buscar
             </Button>

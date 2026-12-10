@@ -11,11 +11,9 @@ import { listarNoticias } from "@/lib/db/noticias"
 import { formatarData } from "@/lib/formato"
 
 import { NovaNoticiaForm } from "./noticias-forms"
+import { Input } from "@/components/ui/input"
 
 export const metadata: Metadata = { title: "Notícias — Confluir" }
-
-const SELECT_FILTRO =
-  "border-input bg-background text-foreground h-9 max-w-52 truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 /** Imagens migradas do Bubble vêm protocolo-relativas (//cdn…). */
 function normalizarImagem(url: string | null): string | null {
@@ -60,12 +58,12 @@ export default async function NoticiasPage({
         className="flex flex-wrap items-center gap-2"
         action="/painel/comunicacao/noticias"
       >
-        <input
+        <Input
           type="search"
           name="busca"
           defaultValue={termo}
           placeholder="Manchete"
-          className={`${SELECT_FILTRO} w-64 max-w-full`}
+          className="max-w-52 truncate w-64 max-w-full"
         />
         <Button type="submit" variant="outline" size="sm">
           Filtrar

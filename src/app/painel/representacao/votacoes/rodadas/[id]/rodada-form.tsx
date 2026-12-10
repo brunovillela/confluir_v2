@@ -18,9 +18,7 @@ import { Label } from "@/components/ui/label"
 import { ClausulaColetivaCampos } from "../../clausula-coletiva-campos"
 import { salvarRodada } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none"
+import { Textarea } from "@/components/ui/textarea"
 
 type Rodada = {
   id: string
@@ -119,12 +117,12 @@ export function RodadaForm({
               </div>
               <div className="grid gap-1.5 @md:col-span-2">
                 <Label htmlFor="descricao">Descrição</Label>
-                <textarea
+                <Textarea
                   id="descricao"
                   name="descricao"
                   rows={2}
                   defaultValue={rodada.descricao ?? ""}
-                  className={TEXTAREA}
+
                 />
               </div>
               <div className="grid gap-1.5">

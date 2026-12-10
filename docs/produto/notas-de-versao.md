@@ -4,7 +4,12 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 10/12/2026 — Plano de saúde no relatório de funcionários e e-mails bloqueados
+## 10/12/2026 — Plano de saúde no relatório de funcionários, e-mails bloqueados e campos de formulário iguais
+
+### Geral
+
+- Formulários e filtros: listas de escolha, caixas de texto e campos passam a ter a mesma altura, o mesmo canto e o mesmo fundo em todo o sistema (antes, na mesma linha, uns eram mais altos ou mais escuros que outros). Ao navegar com a tecla Tab, o campo em foco agora ganha o contorno laranja — em muitas listas de escolha nada indicava onde se estava. Os botões Buscar e Limpar dos filtros ficaram da altura dos campos.
+- Busca das listas no celular: o campo de busca não encolhe mais até sobrar só a lupa quando divide a linha com filtros (era o caso de Pessoal → Funcionários); o que não cabe desce para a linha de baixo.
 
 ### Filiados
 

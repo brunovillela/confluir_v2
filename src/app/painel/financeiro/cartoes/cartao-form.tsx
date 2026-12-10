@@ -19,9 +19,7 @@ import { TIPOS_CARTAO, USOS_CARTAO } from "@/lib/compras-constantes"
 
 import { criarCartaoAction, definirUsoCartaoAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 /** Botão "Novo cartão" no topo da página: o formulário abre num diálogo. */
 export function NovoCartaoDialog({ pessoas }: { pessoas: { id: string; nome: string }[] }) {
@@ -78,13 +76,13 @@ export function CartaoForm({
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="tipo">Tipo *</Label>
-          <select id="tipo" name="tipo" required defaultValue="credito" className={SELECT}>
+          <SelectNativo id="tipo" name="tipo" required defaultValue="credito" className="truncate">
             {TIPOS_CARTAO.map((t) => (
               <option key={t.valor} value={t.valor}>
                 {t.rotulo}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="bandeira">Bandeira</Label>
@@ -137,23 +135,23 @@ function CamposUso({
     <div className="grid gap-4 sm:grid-cols-2 md:min-w-[36rem]">
       <div className="grid gap-1.5">
         <Label htmlFor="uso">Uso *</Label>
-        <select id="uso" name="uso" value={uso} onChange={(e) => setUso(e.target.value)} className={SELECT}>
+        <SelectNativo id="uso" name="uso" value={uso} onChange={(e) => setUso(e.target.value)} className="truncate">
           {USOS_CARTAO.map((u) => (
             <option key={u.valor} value={u.valor}>
               {u.rotulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
         <p className="text-muted-foreground text-xs">{USOS_CARTAO.find((u) => u.valor === uso)?.descricao}</p>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="titular_id">{uso === "responsavel" ? "Responsável *" : "Titular (opcional)"}</Label>
-        <select
+        <SelectNativo
           id="titular_id"
           name="titular_id"
           defaultValue={titularId}
           required={uso === "responsavel"}
-          className={SELECT}
+          className="truncate"
         >
           <option value="">{uso === "responsavel" ? "Escolha quem fica com o cartão" : "Não informado"}</option>
           {pessoas.map((p) => (
@@ -161,7 +159,7 @@ function CamposUso({
               {p.nome}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
     </div>
   )

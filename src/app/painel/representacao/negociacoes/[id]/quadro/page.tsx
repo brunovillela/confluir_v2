@@ -21,11 +21,9 @@ import {
 } from "@/lib/negociacoes-quadro"
 
 import { DiferencaQuadro } from "./diferenca"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Quadro comparativo — Confluir" }
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 max-w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
 
 const FILTROS = {
   tudo: { rotulo: "Tudo", f: () => true },
@@ -134,7 +132,7 @@ export default async function QuadroPage({
           <label htmlFor="proposta" className="text-sm">
             Proposta:
           </label>
-          <select id="proposta" name="proposta" defaultValue={q.propostaDoc?.id} className={SELECT}>
+          <SelectNativo id="proposta" name="proposta" defaultValue={q.propostaDoc?.id} className="w-auto max-w-full truncate">
             {q.candidatas.map((d) => (
               <option key={d.id} value={d.id}>
                 {ROTULO_PAPEL[d.papel]}
@@ -142,7 +140,7 @@ export default async function QuadroPage({
                 {d.data ? ` (${formatarData(d.data)})` : ""}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <input type="hidden" name="ver" value={ver} />
           <Button type="submit" variant="outline" size="sm">
             Trocar

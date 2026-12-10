@@ -14,9 +14,7 @@ import {
   salvarTipoAction,
 } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
+import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function TipoForm({ tipo }: { tipo?: TipoAtendimento }) {
   const [estado, formAction, pendente] = useActionState(salvarTipoAction, {})
@@ -90,12 +88,12 @@ export function ProfissionalForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="usuario_id">Pessoa *</Label>
-          <select
+          <SelectNativo
             id="usuario_id"
             name="usuario_id"
             required
             defaultValue={profissional?.usuario_id ?? ""}
-            className={SELECT}
+
           >
             <option value="" disabled>
               Escolha o usuário
@@ -105,16 +103,16 @@ export function ProfissionalForm({
                 {u.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
 
         <div className="grid gap-1.5">
           <Label htmlFor="tipo_id">Tipo de atendimento</Label>
-          <select
+          <SelectNativo
             id="tipo_id"
             name="tipo_id"
             defaultValue={profissional?.tipo_id ?? ""}
-            className={SELECT}
+
           >
             <option value="">— nenhum —</option>
             {tipos.map((t) => (
@@ -122,7 +120,7 @@ export function ProfissionalForm({
                 {t.nome}
               </option>
             ))}
-          </select>
+          </SelectNativo>
           <p className="text-muted-foreground text-xs">
             Define quais relatórios esta pessoa lê: só os deste mesmo tipo.
           </p>

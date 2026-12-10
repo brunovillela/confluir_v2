@@ -15,11 +15,9 @@ import type {
 import { DetalhePagamento } from "../../compras/nova/detalhe-pagamento";
 import { corrigirEstornoAction } from "./actions";
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario";
+import { SelectNativo } from "@/components/ui/select-nativo";
+import { Textarea } from "@/components/ui/textarea";
 
-const SELECT =
-  "border-input bg-background text-foreground h-9 w-full truncate rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]";
-const TEXTAREA =
-  "border-input bg-background text-foreground w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none";
 
 /**
  * Conferir e reencaminhar: a forma de pagamento e o "para onde" (chave ou
@@ -62,13 +60,13 @@ export function CorrecaoEstornoForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="forma_pagamento">Forma de pagamento *</Label>
-          <select
+          <SelectNativo
             id="forma_pagamento"
             name="forma_pagamento"
             required
             value={forma}
             onChange={(e) => setForma(e.target.value)}
-            className={SELECT}
+            className="truncate"
           >
             <option value="" disabled>
               Escolha…
@@ -78,7 +76,7 @@ export function CorrecaoEstornoForm({
                 {f}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="vencimento">
@@ -110,14 +108,13 @@ export function CorrecaoEstornoForm({
 
       <div className="grid gap-1.5">
         <Label htmlFor="observacao">O que foi conferido ou corrigido? *</Label>
-        <textarea
+        <Textarea
           id="observacao"
           name="observacao"
           rows={3}
           required
           minLength={10}
           placeholder="Ex.: confirmei por telefone com o fornecedor a nova chave Pix (CNPJ); a conta antiga foi encerrada."
-          className={TEXTAREA}
         />
       </div>
 
