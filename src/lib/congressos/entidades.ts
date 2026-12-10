@@ -8,6 +8,8 @@
  * Sem "server-only": testado em tests/unidade/congressos.spec.ts.
  */
 
+import { semAcento } from "@/lib/texto"
+
 // ── Indicação pela entidade ─────────────────────────────────────────────────
 
 export type Indicado = { nome: string; cpf: string | null; categoria: string; papel: string }
@@ -109,6 +111,17 @@ export function idadeEm(nascimento: string, data: string): number {
   let idade = ad - an
   if (md < mn || (md === mn && dd < dn)) idade--
   return idade
+}
+
+/**
+ * A mesma criança já está na creche (nome igual, sem acento nem caixa, e a
+ * mesma data de nascimento), talvez inscrita por outro responsável? Devolve a
+ * inscrição que já existe. As canceladas não contam.
+ */
+export function criancaJaInscrita<T extends { nome: string; nascimento: string; situacao: string }>(lista: T[], nome: string, nascimento: string): T | null {
+  const n = (v: string) => semAcento(v).replace(/\s+/g, " ")
+  const alvo = n(nome)
+  return lista.find((x) => x.situacao !== "cancelada" && x.nascimento.slice(0, 10) === nascimento.slice(0, 10) && n(x.nome) === alvo) ?? null
 }
 
 /** A criança cabe na creche? Fora da faixa não entra; sem vaga, vai para a lista de espera. */

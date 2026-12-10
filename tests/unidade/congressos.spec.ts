@@ -1867,8 +1867,8 @@ test.describe("Congressos — poderes: reforma, desfazer e avisos da mesa (revis
 import { existsSync as existeArquivo, readFileSync as lerArquivo } from "node:fs"
 import { join as juntarCaminho } from "node:path"
 import { linkDoExercicio, progressoDoEnsaio as progressoRev, EXERCICIOS as EXERCICIOS_REV } from "@/lib/congressos/ensaio"
-import { ROTULO_PAGAMENTO_RATEIO, situacaoPagamentoRateio } from "@/lib/congressos/logistica"
-import { contaNaTaxa } from "@/lib/congressos/entidades"
+import { pagamentosAnteriores, ROTULO_PAGAMENTO_RATEIO, situacaoPagamentoRateio } from "@/lib/congressos/logistica"
+import { contaNaTaxa, criancaJaInscrita } from "@/lib/congressos/entidades"
 
 test.describe("revisão 04/12: ensaio, rateio e taxa", () => {
   const pastaCongresso = juntarCaminho(process.cwd(), "src", "app", "painel", "representacao", "congressos", "[id]")
@@ -1937,5 +1937,38 @@ test.describe("envio à etapa seguinte: bases que faltam no destino", () => {
   })
   test("destino sem bases: todas faltam, na ordem", () => {
     expect(basesQueFaltam(["Macaé", "Campos"], [])).toEqual(["Macaé", "Campos"])
+  })
+})
+
+test.describe("defeitos menores (10/12)", () => {
+  test("creche: a mesma criança não entra duas vezes, nem por outro responsável", () => {
+    const lista = [
+      { nome: "João  Pedro", nascimento: "2022-03-01", situacao: "inscrita", responsavel: "Ana" },
+      { nome: "Lia", nascimento: "2021-01-01", situacao: "cancelada", responsavel: "Ana" },
+    ]
+    expect(criancaJaInscrita(lista, "joão pedro", "2022-03-01")?.responsavel).toBe("Ana")
+    expect(criancaJaInscrita(lista, "Joao Pedro", "2022-03-02")).toBeNull()
+    expect(criancaJaInscrita(lista, "Lia", "2021-01-01")).toBeNull()
+  })
+  test("rateio reaberto: o que foi pago continua no novo fechamento", () => {
+    const m = pagamentosAnteriores([
+      { unidadeId: "u1", valor: 250, pagoEm: "2026-12-01", pagoValor: null, pagoObs: null },
+      { unidadeId: "u2", valor: 750, pagoEm: "2026-12-02", pagoValor: 300, pagoObs: "Pix" },
+      { unidadeId: "u3", valor: 100, pagoEm: null, pagoValor: null, pagoObs: null },
+    ])
+    expect(m.get("u1")).toEqual({ pagoEm: "2026-12-01", pagoValor: 250, pagoObs: "pago antes da reabertura do rateio" })
+    expect(m.get("u2")?.pagoObs).toBe("Pix · pago antes da reabertura do rateio")
+    expect(m.has("u3")).toBe(false)
+    // Reabrir de novo não repete a marca.
+    const m2 = pagamentosAnteriores([{ unidadeId: "u2", valor: 700, ...m.get("u2")! }])
+    expect(m2.get("u2")?.pagoObs).toBe("Pix · pago antes da reabertura do rateio")
+  })
+  test("\"Pergunta sobre crianças\" saiu: quem a ligou fica com a creche", () => {
+    const bruta = { valores: { "inscricao.pede_criancas": true }, origem: { "inscricao.pede_criancas": "comissao" } }
+    const n = normalizarConfig(bruta)
+    expect(n.valores["programa.creche"]).toBe(true)
+    expect(n.valores).not.toHaveProperty("inscricao.pede_criancas")
+    expect(bruta.valores).not.toHaveProperty("programa.creche")
+    expect(normalizarConfig({ valores: { "inscricao.pede_criancas": true, "programa.creche": false } }).valores["programa.creche"]).toBe(false)
   })
 })

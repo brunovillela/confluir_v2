@@ -382,7 +382,6 @@ export const AJUSTES: Ajuste[] = [
   { chave: "inscricao.pede_acessibilidade", secao: "inscricao", rotulo: "Pergunta sobre acessibilidade", tipo: "booleano", padrao: true },
   { chave: "inscricao.pede_nome_social", secao: "inscricao", rotulo: "Pergunta o nome social", tipo: "booleano", padrao: true },
   { chave: "inscricao.pede_genero", secao: "inscricao", rotulo: "Pergunta o gênero", tipo: "booleano", padrao: false, ajuda: "Ligue quando houver cota." },
-  { chave: "inscricao.pede_criancas", secao: "inscricao", rotulo: "Pergunta sobre crianças (creche)", tipo: "booleano", padrao: false },
   {
     chave: "inscricao.pede_hospedagem", secao: "inscricao", rotulo: "Pergunta sobre hospedagem", tipo: "booleano", padrao: false,
     ajuda: "Datas de chegada e saída e quarto individual ou coletivo, informados pela pessoa no link pessoal (ou pela comissão em Logística e custos).",
@@ -826,12 +825,19 @@ export function normalizarValor(a: Ajuste, bruto: unknown): ValorAjuste {
 /** Configuração completa: todo o catálogo, com valor válido e origem. */
 export function normalizarConfig(bruta: unknown): ConfigCongresso {
   const obj = (bruta && typeof bruta === "object" ? bruta : {}) as Record<string, unknown>
-  const valoresBrutos = (obj.valores && typeof obj.valores === "object" ? obj.valores : {}) as Record<string, unknown>
-  const origemBruta = (obj.origem && typeof obj.origem === "object" ? obj.origem : {}) as Record<string, unknown>
+  // Cópias: a conversão abaixo não pode mexer no objeto de quem chamou.
+  const valoresBrutos = { ...((obj.valores && typeof obj.valores === "object" ? obj.valores : {}) as Record<string, unknown>) }
+  const origemBruta = { ...((obj.origem && typeof obj.origem === "object" ? obj.origem : {}) as Record<string, unknown>) }
   const artigosBrutos = (obj.artigos && typeof obj.artigos === "object" ? obj.artigos : {}) as Record<string, unknown>
   const valores: Record<string, ValorAjuste> = {}
   const origem: Record<string, OrigemAjuste> = {}
   const artigos: Record<string, string> = {}
+  // "Pergunta sobre crianças (creche)" saiu: repetia "Creche para os filhos dos participantes" sem efeito
+  // próprio. Quem a tinha ligado (e não decidiu a creche) passa a ter a creche ligada.
+  if (valoresBrutos["inscricao.pede_criancas"] === true && !Object.prototype.hasOwnProperty.call(valoresBrutos, "programa.creche")) {
+    valoresBrutos["programa.creche"] = true
+    if (typeof origemBruta["programa.creche"] !== "string") origemBruta["programa.creche"] = origemBruta["inscricao.pede_criancas"] ?? "comissao"
+  }
   for (const a of AJUSTES) {
     const tem = Object.prototype.hasOwnProperty.call(valoresBrutos, a.chave)
     valores[a.chave] = normalizarValor(a, tem ? valoresBrutos[a.chave] : undefined)

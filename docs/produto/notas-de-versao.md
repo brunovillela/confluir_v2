@@ -42,6 +42,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Congressos: "Levar ao …" e "Importar planilha" dizem quem não entrou e por quê (base não cadastrada no destino, CPF inválido). Antes, quando os eleitos ficavam de fora por problema, a mensagem dizia "todos já estavam lá".
 - Congressos: "Levar ao …" cria no congresso da etapa seguinte as bases dos eleitos que ainda não existem lá, com o mesmo nome e tipo, e diz quais criou. Antes, o eleito de uma base que faltava ficava de fora.
+- Congressos › Creche: a mesma criança (mesmo nome e data de nascimento) não é inscrita duas vezes, nem quando pai e mãe participam; a mensagem diz quem já a inscreveu.
+- Congressos › Logística e custos: reabrir e fechar de novo o rateio mantém os pagamentos que as entidades já fizeram, com a observação "pago antes da reabertura do rateio". Se a parte nova for maior, aparece Pago em parte.
+- Congressos › Configuração: saiu "Pergunta sobre crianças (creche)", que repetia "Creche para os filhos dos participantes". Onde estava ligada, a creche passa a estar.
 
 ### Aquisição
 

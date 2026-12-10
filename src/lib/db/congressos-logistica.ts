@@ -14,6 +14,7 @@ import "server-only"
 import {
   dividirRateio,
   itensDaViagem,
+  pagamentosAnteriores,
   LOTE_ENCAMINHAMENTO,
   pesosDoRateio,
   podeAlterar,
@@ -569,6 +570,9 @@ export async function fecharRateio(
   if ("erro" in partes) return { erro: partes.erro }
   const emp = await tenantAtual()
   const admin = await createAdminClient()
+  // O que já foi pago no fechamento anterior (o último reaberto) continua pago no novo.
+  const anterior = (await rateiosDoCongresso(c, emp)).find((x) => x.reabertoEm)
+  const pagos = pagamentosAnteriores(anterior?.entidades ?? [])
   const { data: novo, error } = await admin
     .from("congresso_rateios")
     .insert({ emp_proprietaria_id: emp, congresso_id: c.id, base: r.baseRateio, origem: d.origem, total: Math.round(total * 100) / 100, linhas, fechado_por: d.autor.nome, fechado_por_id: d.autor.usuarioId })
@@ -581,15 +585,29 @@ export async function fecharRateio(
   const nome = new Map(ents.map((e) => [e.id, e.nome]))
   const { error: e2 } = await admin.from("congresso_rateio_entidades").insert(
     partes
-      .filter((p) => p.valor > 0)
-      .map((p) => ({ emp_proprietaria_id: emp, congresso_id: c.id, rateio_id: novo.id, unidade_id: p.id, entidade: nome.get(p.id) ?? "?", quantidade: qtd.get(p.id) ?? 0, valor: p.valor }))
+      // Quem já pagou fica, mesmo que a parte nova seja zero: o pagamento não some.
+      .filter((p) => p.valor > 0 || pagos.has(p.id))
+      .map((p) => {
+        const pg = pagos.get(p.id)
+        return {
+          emp_proprietaria_id: emp,
+          congresso_id: c.id,
+          rateio_id: novo.id,
+          unidade_id: p.id,
+          entidade: nome.get(p.id) ?? "?",
+          quantidade: qtd.get(p.id) ?? 0,
+          valor: p.valor,
+          ...(pg ? { pago_em: pg.pagoEm, pago_valor: pg.pagoValor, pago_obs: pg.pagoObs } : {}),
+        }
+      })
   )
   if (e2) {
     // Sem as entidades o fechamento não vale: apaga (a migração dá o delete) para não travar o próximo.
     await admin.from("congresso_rateios").delete().eq("emp_proprietaria_id", emp).eq("id", novo.id)
     return { erro: mensagemErro(e2) }
   }
-  return { ok: "Rateio fechado." }
+  const levados = partes.filter((p) => pagos.has(p.id)).length
+  return { ok: levados ? `Rateio fechado. ${levados} pagamento(s) do fechamento anterior continuam registrados: confira se cobrem a parte nova.` : "Rateio fechado." }
 }
 
 export async function reabrirRateio(c: Congresso, d: { motivo: string; autor: Autor }): Promise<{ erro?: string; ok?: string }> {

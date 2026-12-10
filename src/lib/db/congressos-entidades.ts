@@ -8,6 +8,7 @@ import {
   contaNaTaxa,
   cpfValido,
   entraPeloMinimo,
+  criancaJaInscrita,
   idadeEm,
   inscricaoNaCreche,
   percentualAFavor,
@@ -538,6 +539,9 @@ export async function inscreverCrianca(
   if (nome.length < 2) return { erro: "Informe o nome da criança." }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.nascimento)) return { erro: "Informe a data de nascimento." }
   const idade = idadeEm(d.nascimento, (c.inicio ?? agoraIso()).slice(0, 10))
+  // A mesma criança não entra duas vezes (por exemplo, pai e mãe delegados inscrevendo cada um).
+  const ja = criancaJaInscrita(await listarCriancas(c, tenantId), nome, d.nascimento)
+  if (ja) return { erro: ja.participanteId === participanteId ? `${ja.nome} já está inscrita(o) na creche.` : `${ja.nome} já foi inscrita(o) na creche por ${ja.responsavel}.` }
   const admin = await createAdminClient()
   const { count } = await admin
     .from("congresso_criancas")

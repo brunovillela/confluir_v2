@@ -256,6 +256,29 @@ export function situacaoPagamentoRateio(e: { valor: number; pagoEm: string | nul
   return e.pagoValor != null && e.pagoValor + 0.005 < e.valor ? "pago_parte" : "pago"
 }
 
+/**
+ * O que cada entidade já pagou no fechamento anterior (o reaberto), para o
+ * novo fechamento não começar zerado. "Pago" sem valor quer dizer a parte
+ * inteira de então: vira o valor daquela parte, porque a nova pode ser outra.
+ * Chave: a unidade (base/entidade).
+ */
+export function pagamentosAnteriores(
+  anteriores: { unidadeId: string | null; valor: number; pagoEm: string | null; pagoValor: number | null; pagoObs: string | null }[]
+): Map<string, { pagoEm: string; pagoValor: number; pagoObs: string }> {
+  const m = new Map<string, { pagoEm: string; pagoValor: number; pagoObs: string }>()
+  for (const a of anteriores) {
+    if (!a.unidadeId || !a.pagoEm) continue
+    const obs = a.pagoObs?.trim() ?? ""
+    const marca = "pago antes da reabertura do rateio"
+    m.set(a.unidadeId, {
+      pagoEm: a.pagoEm,
+      pagoValor: a.pagoValor ?? a.valor,
+      pagoObs: (obs.includes(marca) ? obs : `${obs ? `${obs} · ` : ""}${marca}`).slice(0, 300),
+    })
+  }
+  return m
+}
+
 export const ROTULO_PAGAMENTO_RATEIO: Record<ReturnType<typeof situacaoPagamentoRateio>, string> = {
   pendente: "Pendente",
   pago: "Pago",

@@ -266,7 +266,7 @@ export const MODELOS: Modelo[] = [
       "plenaria.em_bloco": true,
       "plenaria.sem_oposicao": true,
       "mocoes.minimo_percentual": 10,
-      "inscricao.pede_criancas": true,
+      "programa.creche": true,
       "inscricao.pede_genero": true,
     },
   },
