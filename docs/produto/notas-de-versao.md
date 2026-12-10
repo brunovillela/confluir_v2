@@ -4,6 +4,12 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 10/12/2026 — Relatório de funcionários: plano de saúde
+
+### Pessoal
+
+- Funcionários → Relatório: novas colunas de Plano de saúde (plano, vidas, mensalidade do mês, parte da entidade, desconto do funcionário e alertas — a mesma conta da conferência do mês), filtro por titulares, fora do plano ou com alerta, atalho pronto Plano de saúde e, no Resumo, o total do mês. As colunas se preenchem quando o contrato e as adesões estiverem cadastrados em Pessoal → Plano de saúde.
+
 ## 09/12/2026 — Relatório de funcionários
 
 ### Geral
@@ -17,7 +23,6 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Funcionários → Relatório → Resumo (novo, acima da tabela): total de pessoas, idade média, tempo de casa médio e soma e média do salário-base, mais a distribuição por lotação, departamento principal, cargo, faixa etária, tempo de casa, tipo de contrato e sexo — sempre do recorte filtrado. Clicar numa barra filtra o relatório por ela.
 - Funcionários → Relatório → Modelos salvos (novo): depois de escolher filtros, colunas e ordem, "Salvar como modelo" guarda o recorte com um nome, só para você ou para a equipe ("Mostrar para a equipe"). Os modelos ficam ao lado dos atalhos prontos, na linha Modelos, e abrem o relatório com um clique; salvar com o mesmo nome atualiza, e o × apaga.
 - Funcionários → Relatório: novas colunas de Férias (situação, saldo em dias, prazo para gozar e próximas férias — as mesmas da tela de Férias) e de Dependentes (quantos, quantos são menores de 14 e de 21 anos, e os nomes com parentesco e idade); filtros pela situação das férias e por quem tem dependentes menores de 14; ordem pelo prazo das férias; atalhos prontos Férias e Dependentes; e, no Resumo, o quadro da situação das férias.
-- Funcionários → Relatório: novas colunas de Plano de saúde (plano, vidas, mensalidade do mês, parte da entidade, desconto do funcionário e alertas — a mesma conta da conferência do mês), filtro por titulares, fora do plano ou com alerta, atalho pronto Plano de saúde e, no Resumo, o total do mês. As colunas se preenchem quando o contrato e as adesões estiverem cadastrados em Pessoal → Plano de saúde.
 
 ### Gestão
 

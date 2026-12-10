@@ -64,6 +64,13 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-10",
+    titulo: "Relatório de funcionários: plano de saúde",
+    itens: [
+      { modulo: "Pessoal", texto: "Funcionários → Relatório: novas colunas de Plano de saúde (plano, vidas, mensalidade do mês, parte da entidade, desconto do funcionário e alertas — a mesma conta da conferência do mês), filtro por titulares, fora do plano ou com alerta, atalho pronto Plano de saúde e, no Resumo, o total do mês. As colunas se preenchem quando o contrato e as adesões estiverem cadastrados em Pessoal → Plano de saúde." },
+    ],
+  },
+  {
     id: "2026-12-09",
     titulo: "Relatório de funcionários",
     itens: [
@@ -72,7 +79,6 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Pessoal", texto: "Funcionários → Relatório → Resumo (novo, acima da tabela): total de pessoas, idade média, tempo de casa médio e soma e média do salário-base, mais a distribuição por lotação, departamento principal, cargo, faixa etária, tempo de casa, tipo de contrato e sexo — sempre do recorte filtrado. Clicar numa barra filtra o relatório por ela." },
       { modulo: "Pessoal", texto: "Funcionários → Relatório → Modelos salvos (novo): depois de escolher filtros, colunas e ordem, \"Salvar como modelo\" guarda o recorte com um nome, só para você ou para a equipe (\"Mostrar para a equipe\"). Os modelos ficam ao lado dos atalhos prontos, na linha Modelos, e abrem o relatório com um clique; salvar com o mesmo nome atualiza, e o × apaga." },
       { modulo: "Pessoal", texto: "Funcionários → Relatório: novas colunas de Férias (situação, saldo em dias, prazo para gozar e próximas férias — as mesmas da tela de Férias) e de Dependentes (quantos, quantos são menores de 14 e de 21 anos, e os nomes com parentesco e idade); filtros pela situação das férias e por quem tem dependentes menores de 14; ordem pelo prazo das férias; atalhos prontos Férias e Dependentes; e, no Resumo, o quadro da situação das férias." },
-      { modulo: "Pessoal", texto: "Funcionários → Relatório: novas colunas de Plano de saúde (plano, vidas, mensalidade do mês, parte da entidade, desconto do funcionário e alertas — a mesma conta da conferência do mês), filtro por titulares, fora do plano ou com alerta, atalho pronto Plano de saúde e, no Resumo, o total do mês. As colunas se preenchem quando o contrato e as adesões estiverem cadastrados em Pessoal → Plano de saúde." },
       { modulo: "Gestão", texto: "Auditoria → Exportações: o relatório de funcionários registra só as categorias de dado que o arquivo levou de fato (o CPF só aparece quando a coluna foi exportada) e passa a registrar também as impressões." },
       { modulo: "Geral", texto: "Esqueci minha senha e Primeiro acesso: tentar de novo (por exemplo, depois de corrigir o e-mail) não é mais recusado com \"não foi possível confirmar que você não é um robô\" — a verificação se renova a cada envio. A resposta também lembra de conferir o e-mail digitado e a caixa de spam." },
     ],
