@@ -4,9 +4,9 @@ import { Landing } from "./landing"
 import "./site.css"
 
 export const metadata: Metadata = {
-  title: "Confluir — A gestão do seu sindicato em um só lugar",
+  title: "Confluir — O dia inteiro do sindicato, numa fila só",
   description:
-    "Plataforma de gestão sindical: filiados, financeiro, pessoal, jurídico, saúde, assembleias e mais — com portal do associado, votação online e IA embarcada.",
+    "Gestão para sindicatos em 16 módulos: filiados, financeiro, pessoal, frota, saúde, jurídico e votação online, com portal do associado e área do hotel parceiro.",
 }
 
 export default function SitePage() {

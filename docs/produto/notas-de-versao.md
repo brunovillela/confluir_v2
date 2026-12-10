@@ -25,6 +25,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Listas no celular: filiados, funcionários, ordens (visão lista), solicitações de viagem e agendamentos de veículo passam a aparecer em cartões — o nome ou código em cima e cada dado com o nome da coluna ao lado —, sem precisar arrastar a tabela para o lado.
 - Números de destaque das páginas de Financeiro, Hospedagem, Veículos, Cessão de espaços, Jurídico, Saúde e Aquisição passam a ter o mesmo desenho e a mesma grade, que se ajusta à quantidade de números na linha.
 - Os números de destaque das telas internas (votações, eventos, contratos, projetos, demandas, ofícios, ajudas, custeios, diárias, CIPA, painel de saúde, e-mails e IA da Gestão, ficha do veículo e do condutor) passam a ter o mesmo desenho dos números das páginas de cada módulo.
+- Site confluir.online: página inicial nova, que mostra o sistema por dentro — a fila de pendências do dia, o que cada público encontra (diretoria, filiados e hotéis) e os 16 módulos.
 
 ### Meu perfil
 
