@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Mail, RotateCcw, TriangleAlert } from "lucide-react"
 
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -127,33 +128,33 @@ export default async function ProcessoColetivoPage({
       )}
 
       {/* Resumo da conciliação (rascunho) ou do resultado (aplicado) */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={GRADE_INDICADORES}>
         {rascunho && conciliacao ? (
           <>
-            <Indicador titulo="Aptos na rodada" valor={conciliacao.resumo.total} />
-            <Indicador
-              titulo="Já ativos (nada muda)"
+            <TileIndicador rotulo="Aptos na rodada" valor={conciliacao.resumo.total} />
+            <TileIndicador
+              rotulo="Já ativos (nada muda)"
               valor={conciliacao.resumo.mantidos}
             />
-            <Indicador
-              titulo="Serão cadastrados"
+            <TileIndicador
+              rotulo="Serão cadastrados"
               valor={conciliacao.resumo.aCriar}
             />
-            <Indicador
-              titulo="Mudam de condição"
+            <TileIndicador
+              rotulo="Mudam de condição"
               valor={conciliacao.resumo.aRecarimbar}
             />
           </>
         ) : (
           <>
-            <Indicador titulo="Aptos processados" valor={processo.totais.total} />
-            <Indicador titulo="Cadastros criados" valor={processo.totais.criados} />
-            <Indicador
-              titulo="Condições alteradas"
+            <TileIndicador rotulo="Aptos processados" valor={processo.totais.total} />
+            <TileIndicador rotulo="Cadastros criados" valor={processo.totais.criados} />
+            <TileIndicador
+              rotulo="Condições alteradas"
               valor={processo.totais.recarimbados}
             />
-            <Indicador
-              titulo="Já ativos"
+            <TileIndicador
+              rotulo="Já ativos"
               valor={processo.totais.mantidos}
             />
           </>
@@ -201,12 +202,12 @@ export default async function ProcessoColetivoPage({
       )}
 
       {!rascunho && (processo.totais.desistiram > 0 || processo.totais.ativados > 0) && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Indicador
-            titulo="Desistiram no prazo"
+        <div className={GRADE_INDICADORES}>
+          <TileIndicador
+            rotulo="Desistiram no prazo"
             valor={processo.totais.desistiram}
           />
-          <Indicador titulo="Já ativados" valor={processo.totais.ativados} />
+          <TileIndicador rotulo="Já ativados" valor={processo.totais.ativados} />
         </div>
       )}
 
@@ -401,16 +402,6 @@ export default async function ProcessoColetivoPage({
   )
 }
 
-function Indicador({ titulo, valor }: { titulo: string; valor: number }) {
-  return (
-    <Card>
-      <CardContent className="pt-6">
-        <p className="text-muted-foreground text-xs">{titulo}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">{valor}</p>
-      </CardContent>
-    </Card>
-  )
-}
 
 function ResultadoBadge({ resultado }: { resultado: string }) {
   const rotulo = ROTULO_RESULTADO[resultado] ?? resultado

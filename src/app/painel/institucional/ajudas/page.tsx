@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import Link from "next/link"
 import { ArrowLeft, FileText, HeartHandshake, Plus, Users } from "lucide-react"
 
@@ -114,23 +115,23 @@ export default async function AjudasPage({
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <CardResumo
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
           rotulo="Vigentes"
           valor={resumo.vigentes}
           href={filtroHref({ situacao: "vigentes", pagina: "" })}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Vencendo (≤30 dias)"
           valor={resumo.vencendo}
           href={filtroHref({ situacao: "vencendo", pagina: "" })}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Vencidas"
           valor={resumo.vencidos}
           href={filtroHref({ situacao: "vencidos", pagina: "" })}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Sem termo definido"
           valor={resumo.semTermo}
           href={filtroHref({ situacao: "sem_termo", pagina: "" })}
@@ -231,28 +232,5 @@ export default async function AjudasPage({
         </CardContent>
       </Card>
     </>
-  )
-}
-
-function CardResumo({
-  rotulo,
-  valor,
-  href,
-}: {
-  rotulo: string
-  valor: number
-  href: string
-}) {
-  return (
-    <Link href={href} className="group">
-      <Card className="group-hover:border-primary/40 transition-colors">
-        <CardContent>
-          <p className="text-muted-foreground text-xs">{rotulo}</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {valor.toLocaleString("pt-BR")}
-          </p>
-        </CardContent>
-      </Card>
-    </Link>
   )
 }

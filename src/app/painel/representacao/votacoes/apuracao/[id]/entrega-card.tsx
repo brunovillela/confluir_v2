@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { BarChart3 } from "lucide-react"
 
+import { TileIndicador } from "@/components/graficos/tile"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import type { EntregaAssembleia } from "@/lib/db/votacao-entrega"
@@ -34,33 +35,37 @@ export function EntregaCard({ e }: { e: EntregaAssembleia }) {
       </CardHeader>
       <CardContent className="@container grid gap-4">
         <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-4">
-          <Numero
+          <TileIndicador
+            moldura="caixa"
             rotulo="Receberam o link pessoal"
             valor={`${n(e.link.enviados)} de ${n(e.aptos)}`}
-            dica={
+            nota={
               e.link.antesDaAbertura !== null
                 ? `${n(e.link.antesDaAbertura)} antes da abertura`
                 : `${pct(e.link.enviados, e.aptos)} dos aptos`
             }
           />
-          <Numero
+          <TileIndicador
+            moldura="caixa"
             rotulo="Votaram sem código"
             valor={n(e.semCodigo)}
-            dica={
+            nota={
               e.semRegistro === e.votaram && e.votaram > 0
                 ? "canal não registrado nestes votos"
                 : `${pct(e.semCodigo, e.votaram - e.semRegistro)} de quem votou`
             }
           />
-          <Numero
+          <TileIndicador
+            moldura="caixa"
             rotulo="Códigos pedidos por aptos"
             valor={n(e.codigos.enviados)}
-            dica={`para ${n(e.codigos.emails)} e-mail(s)`}
+            nota={`para ${n(e.codigos.emails)} e-mail(s)`}
           />
-          <Numero
+          <TileIndicador
+            moldura="caixa"
             rotulo="Pediram código e não votaram"
             valor={n(e.codigos.pediramENaoVotaram)}
-            destaque={e.codigos.pediramENaoVotaram > 0}
+            tom={e.codigos.pediramENaoVotaram > 0 ? "atencao" : "normal"}
           />
         </div>
 
@@ -98,26 +103,6 @@ export function EntregaCard({ e }: { e: EntregaAssembleia }) {
         </div>
       </CardContent>
     </Card>
-  )
-}
-
-function Numero({
-  rotulo,
-  valor,
-  dica,
-  destaque,
-}: {
-  rotulo: string
-  valor: string
-  dica?: string
-  destaque?: boolean
-}) {
-  return (
-    <div className="rounded-lg border p-3">
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className={destaque ? "text-warning-fg text-xl font-semibold" : "text-xl font-semibold"}>{valor}</p>
-      {dica && <p className="text-muted-foreground text-xs">{dica}</p>}
-    </div>
   )
 }
 

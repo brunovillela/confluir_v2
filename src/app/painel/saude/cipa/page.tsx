@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { Paginacao } from "@/components/paginacao"
 import {
   Table,
@@ -97,14 +98,14 @@ export default async function CipaPage({
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile rotulo="Convites" valor={resumo.total} />
-        <Tile rotulo="Comparecemos" valor={resumo.compareceu} />
-        <Tile
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Convites" valor={resumo.total} />
+        <TileIndicador rotulo="Comparecemos" valor={resumo.compareceu} />
+        <TileIndicador
           rotulo="Sem representação"
           valor={resumo.naoCompareceu + resumo.recusado}
         />
-        <Tile rotulo="Aguardando" valor={resumo.aguardando} />
+        <TileIndicador rotulo="Aguardando" valor={resumo.aguardando} />
       </div>
 
       {resumo.porEmpresa.length > 0 && (
@@ -257,18 +258,5 @@ export default async function CipaPage({
         </CardContent>
       </Card>
     </>
-  )
-}
-
-function Tile({ rotulo, valor }: { rotulo: string; valor: number }) {
-  return (
-    <Card>
-      <CardContent>
-        <p className="text-muted-foreground text-xs">{rotulo}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">
-          {valor.toLocaleString("pt-BR")}
-        </p>
-      </CardContent>
-    </Card>
   )
 }

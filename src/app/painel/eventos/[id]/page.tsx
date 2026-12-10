@@ -14,6 +14,7 @@ import {
   UserPlus,
 } from "lucide-react"
 
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -67,28 +68,6 @@ export const metadata: Metadata = { title: "Evento — Confluir" }
 
 const ROTULO_EVENTO = new Map(SITUACOES_EVENTO.map((s) => [s.valor, s.rotulo]))
 const ROTULO_INSC = new Map(SITUACOES_INSCRICAO.map((s) => [s.valor, s.rotulo]))
-
-function Indicador({
-  rotulo,
-  valor,
-  detalhe,
-}: {
-  rotulo: string
-  valor: string | number
-  detalhe?: string
-}) {
-  return (
-    <Card>
-      <CardContent className="grid gap-1">
-        <span className="text-muted-foreground text-xs">{rotulo}</span>
-        <span className="text-2xl font-semibold tabular-nums">{valor}</span>
-        {detalhe && (
-          <span className="text-muted-foreground text-xs">{detalhe}</span>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
 
 export default async function EventoPage({
   params,
@@ -298,51 +277,51 @@ export default async function EventoPage({
           </Alert>
         )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <Indicador
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
           rotulo="Confirmados"
           valor={capacidade.confirmadas}
-          detalhe={
+          nota={
             capacidade.vagas !== null
               ? `de ${capacidade.vagas} vagas${capacidade.overbookingPercentual > 0 ? ` (lotação ${capacidade.lotacao} +${capacidade.overbookingPercentual}%)` : ""}${capacidade.cotaRestante > 0 ? `, ${capacidade.vagasPublicas} no link público` : ""}`
               : "sem lotação definida"
           }
         />
-        <Indicador
+        <TileIndicador
           rotulo="Aguardando"
           valor={capacidade.pendentes}
-          detalhe={
+          nota={
             capacidade.listaEspera > 0
               ? `${capacidade.listaEspera} em lista de espera`
               : undefined
           }
         />
-        <Indicador
+        <TileIndicador
           rotulo="Convidados"
           valor={indicadores.convidados}
-          detalhe={
+          nota={
             capacidade.cotaConvidados > 0
               ? `cota de ${capacidade.cotaConvidados}, ${capacidade.cotaRestante} livre(s)`
               : "sem cota reservada"
           }
         />
-        <Indicador
+        <TileIndicador
           rotulo="Filiados"
           valor={filiacao.filiados}
-          detalhe={
+          nota={
             filiacao.filiados + filiacao.naoFiliados > 0
               ? `de ${filiacao.filiados + filiacao.naoFiliados} inscritos; ${filiacao.naoFiliados} não filiado(s)`
               : "nenhum inscrito ainda"
           }
         />
-        <Indicador
+        <TileIndicador
           rotulo="Comparecimento"
           valor={
             indicadores.comparecimentoPercentual !== null
               ? `${indicadores.comparecimentoPercentual}%`
               : "—"
           }
-          detalhe="maior presença de um dia sobre os confirmados"
+          nota="maior presença de um dia sobre os confirmados"
         />
       </div>
 

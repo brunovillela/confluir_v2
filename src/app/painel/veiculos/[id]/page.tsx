@@ -25,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { PessoaNome } from "@/components/pessoa-nome"
 import { EmUsoBadge } from "@/components/veiculos"
@@ -386,42 +387,42 @@ export default async function VeiculoPage({
       )}
 
       {/* ── Indicadores ────────────────────────────────────────────────── */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Indicador
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
           rotulo="Km rodado (total)"
           valor={indicadores.kmTotal.toLocaleString("pt-BR")}
-          detalhe={`${indicadores.km12Meses.toLocaleString("pt-BR")} km nos últimos 12 meses`}
+          nota={`${indicadores.km12Meses.toLocaleString("pt-BR")} km nos últimos 12 meses`}
         />
-        <Indicador
+        <TileIndicador
           rotulo="Usos registrados"
           valor={indicadores.usos.toLocaleString("pt-BR")}
-          detalhe={
+          nota={
             indicadores.ultimoUsoEm
               ? `último em ${formatarData(indicadores.ultimoUsoEm)}`
               : "nenhuma movimentação"
           }
         />
-        <Indicador
+        <TileIndicador
           rotulo="Média por uso"
           valor={
             indicadores.mediaKmPorUso !== null
               ? `${indicadores.mediaKmPorUso.toLocaleString("pt-BR")} km`
               : "—"
           }
-          detalhe={
+          nota={
             indicadores.mediaDiasPorUso !== null
               ? `${indicadores.mediaDiasPorUso.toLocaleString("pt-BR")} dias fora, em média`
               : `${indicadores.diasFora.toLocaleString("pt-BR")} dias fora no total`
           }
         />
-        <Indicador
+        <TileIndicador
           rotulo="Consumo"
           valor={
             consumo?.kmPorLitro
               ? `${consumo.kmPorLitro.toLocaleString("pt-BR")} km/l`
               : "—"
           }
-          detalhe={
+          nota={
             consumo
               ? `${formatarMoeda(consumo.totalGasto)} em ${consumo.lancamentos} abastecimento${consumo.lancamentos === 1 ? "" : "s"}`
               : "sem abastecimentos vinculados"
@@ -688,26 +689,6 @@ export default async function VeiculoPage({
         </GrupoColapsavel>
       )}
     </>
-  )
-}
-
-function Indicador({
-  rotulo,
-  valor,
-  detalhe,
-}: {
-  rotulo: string
-  valor: string
-  detalhe?: string
-}) {
-  return (
-    <Card>
-      <CardContent className="grid gap-1 py-4">
-        <span className="text-muted-foreground text-xs">{rotulo}</span>
-        <span className="text-2xl font-semibold tabular-nums">{valor}</span>
-        {detalhe && <span className="text-muted-foreground text-xs">{detalhe}</span>}
-      </CardContent>
-    </Card>
   )
 }
 

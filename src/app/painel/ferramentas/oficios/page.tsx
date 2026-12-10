@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import Link from "next/link"
 import { Plus, ScrollText } from "lucide-react"
 
@@ -111,10 +112,10 @@ export default async function OficiosPage({
       )}
 
       {disponivel && resumo && (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <CardResumo rotulo="Ofícios" valor={resumo.total} />
-          <CardResumo rotulo="Rascunhos" valor={resumo.rascunhos} />
-          <CardResumo
+        <div className={GRADE_INDICADORES}>
+          <TileIndicador rotulo="Ofícios" valor={resumo.total} />
+          <TileIndicador rotulo="Rascunhos" valor={resumo.rascunhos} />
+          <TileIndicador
             rotulo={`Emitidos em ${resumo.anoAtual}`}
             valor={resumo.emitidosAno}
           />
@@ -226,18 +227,5 @@ export default async function OficiosPage({
         </>
       )}
     </>
-  )
-}
-
-function CardResumo({ rotulo, valor }: { rotulo: string; valor: number }) {
-  return (
-    <Card>
-      <CardContent>
-        <p className="text-muted-foreground text-xs">{rotulo}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">
-          {valor.toLocaleString("pt-BR")}
-        </p>
-      </CardContent>
-    </Card>
   )
 }

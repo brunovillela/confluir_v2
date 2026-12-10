@@ -251,28 +251,28 @@ export default async function ComprasPage({
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <CardResumo
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
           rotulo="A cotar"
           valor={resumo.aCotar}
           href={veComprador ? "/painel/compras/comprador" : processos({ situacao: "solicitada" })}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Em cotação"
           valor={resumo.emCotacao}
           href={processos({ situacao: "em_cotacao" })}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Cotadas (aguardando compra)"
           valor={resumo.aguardandoCompra}
           href={processos({ situacao: "cotada" })}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Ordens em autorização"
           valor={resumo.ordensEmAutorizacao}
           href={veAvaliacoes ? "/painel/compras/avaliacoes" : undefined}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Fornecimentos a receber"
           valor={resumo.aReceber ?? "—"}
           href={veRecebimentos ? "/painel/compras/recebimentos" : undefined}
@@ -505,32 +505,5 @@ export default async function ComprasPage({
         )}
       </section>
     </>
-  );
-}
-
-function CardResumo({
-  rotulo,
-  valor,
-  href,
-}: {
-  rotulo: string;
-  valor: number | string;
-  href?: string;
-}) {
-  const conteudo = (
-    <CardContent>
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">
-        {typeof valor === "number" ? valor.toLocaleString("pt-BR") : valor}
-      </p>
-    </CardContent>
-  );
-  if (!href) return <Card>{conteudo}</Card>;
-  return (
-    <Link href={href} className="group">
-      <Card className="group-hover:border-primary/40 transition-colors">
-        {conteudo}
-      </Card>
-    </Link>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowDown, ArrowUp, ArrowUpDown, BarChart3, Building2, CircleAlert, Plus, Vote } from "lucide-react"
 
 import { ModalidadeBadge } from "@/components/assembleias"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { CopiarLinkBotao } from "@/components/copiar-link"
 import { LembrarLista } from "@/components/voltar-lista"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -120,13 +121,16 @@ export default async function VotacoesPage({ searchParams }: { searchParams: Pro
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Tile rotulo="Em votação agora" valor={i.abertasAgora} destaque={i.abertasAgora > 0} />
-        <Tile rotulo="Abrem em 7 dias" valor={i.proximos7dias} />
-        <Tile rotulo="Rodadas em curso" valor={i.rodadasEmCurso} />
-        <Tile rotulo="Campanhas abertas" valor={i.campanhasAbertas} />
-        <Tile rotulo="Participação (últimas 5)" valor={i.participacaoMedia !== null ? `${i.participacaoMedia}%` : "—"} />
-        <Tile rotulo="Aptos sem link (48 h)" valor={i.semLink} alerta={i.semLink > 0} />
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Em votação agora" valor={i.abertasAgora} tom={i.abertasAgora > 0 ? "sucesso" : "normal"} />
+        <TileIndicador rotulo="Abrem em 7 dias" valor={i.proximos7dias} />
+        <TileIndicador rotulo="Rodadas em curso" valor={i.rodadasEmCurso} />
+        <TileIndicador rotulo="Campanhas abertas" valor={i.campanhasAbertas} />
+        <TileIndicador
+          rotulo="Participação (últimas 5)"
+          valor={i.participacaoMedia !== null ? `${i.participacaoMedia}%` : "—"}
+        />
+        <TileIndicador rotulo="Aptos sem link (48 h)" valor={i.semLink} tom={i.semLink > 0 ? "atencao" : "normal"} />
       </div>
 
       {painel.alertas.length > 0 && (
@@ -389,36 +393,5 @@ function Ordenavel({
       {rotulo}
       <Icone className={`size-3 ${ativa ? "" : "opacity-40"}`} />
     </Link>
-  )
-}
-
-function Tile({
-  rotulo,
-  valor,
-  destaque,
-  alerta,
-}: {
-  rotulo: string
-  valor: number | string
-  destaque?: boolean
-  alerta?: boolean
-}) {
-  return (
-    <Card className="py-0">
-      <CardContent className="grid gap-1 py-3">
-        <p className="text-muted-foreground text-xs">{rotulo}</p>
-        <p
-          className={
-            alerta
-              ? "text-warning-fg text-2xl font-semibold tabular-nums"
-              : destaque
-                ? "text-success-fg text-2xl font-semibold tabular-nums"
-                : "text-2xl font-semibold tabular-nums"
-          }
-        >
-          {typeof valor === "number" ? valor.toLocaleString("pt-BR") : valor}
-        </p>
-      </CardContent>
-    </Card>
   )
 }

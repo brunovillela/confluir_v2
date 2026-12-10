@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Loader2, Mail, MailCheck, RotateCcw, Send, Square } from "lucide-react"
 
+import { TileIndicador } from "@/components/graficos/tile"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -150,11 +151,23 @@ export function AvisoAptos({
       </CardHeader>
       <CardContent className="@container grid gap-4">
         <div className="grid grid-cols-3 gap-2 @2xl:grid-cols-5">
-          <Numero rotulo="Avisados" valor={resumo.enviados} destaque />
-          <Numero rotulo="Pendentes" valor={resumo.pendentes} />
-          <Numero rotulo="Sem e-mail" valor={resumo.semEmail} dica="Sem e-mail corporativo nem filiado com e-mail." />
-          <Numero rotulo="E-mail repetido" valor={resumo.duplicados} dica="O mesmo e-mail já recebeu por outro apto." />
-          <Numero rotulo="Falhas" valor={resumo.falhas} dica="O provedor recusou; dá para tentar de novo." />
+          {/* Verde nos avisados: o TileIndicador só tem tom de atenção/erro. */}
+          <TileIndicador
+            moldura="caixa"
+            rotulo="Avisados"
+            valor={resumo.enviados}
+            tom="sucesso"
+          />
+          <TileIndicador moldura="caixa" rotulo="Pendentes" valor={resumo.pendentes} />
+          <div title="Sem e-mail corporativo nem filiado com e-mail.">
+            <TileIndicador moldura="caixa" rotulo="Sem e-mail" valor={resumo.semEmail} />
+          </div>
+          <div title="O mesmo e-mail já recebeu por outro apto.">
+            <TileIndicador moldura="caixa" rotulo="E-mail repetido" valor={resumo.duplicados} />
+          </div>
+          <div title="O provedor recusou; dá para tentar de novo.">
+            <TileIndicador moldura="caixa" rotulo="Falhas" valor={resumo.falhas} />
+          </div>
         </div>
         {contato && contato.comContato > 0 && (
           <div className="grid gap-1 rounded-lg border p-3 text-sm">
@@ -396,27 +409,6 @@ function EnvioAutomatico({
             : auto.comecaEm !== null
               ? `Os links começam a sair em ${formatarDataHora(new Date(auto.comecaEm).toISOString())}.`
               : "Começa quando a votação pela internet tiver data de abertura."}
-      </p>
-    </div>
-  )
-}
-
-function Numero({
-  rotulo,
-  valor,
-  destaque,
-  dica,
-}: {
-  rotulo: string
-  valor: number
-  destaque?: boolean
-  dica?: string
-}) {
-  return (
-    <div className="rounded-lg border p-3" title={dica}>
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className={destaque ? "text-success-fg text-xl font-semibold" : "text-xl font-semibold"}>
-        {valor.toLocaleString("pt-BR")}
       </p>
     </div>
   )

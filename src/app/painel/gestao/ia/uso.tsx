@@ -27,16 +27,6 @@ export function comReais(n: number | null, cotacao: number | null): string {
   return `${dolares(n)} · ${reais}`
 }
 
-/** Número em destaque com rótulo — o indicador não precisa de gráfico. */
-export function Indicador({ rotulo, valor, detalhe }: { rotulo: string; valor: string; detalhe?: string | null }) {
-  return (
-    <div className="rounded-lg border p-3">
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums">{valor}</p>
-      {detalhe && <p className="text-muted-foreground mt-0.5 text-xs">{detalhe}</p>}
-    </div>
-  )
-}
 
 /**
  * Tokens por dia: uma série, barras finas da cor primária ancoradas na base,

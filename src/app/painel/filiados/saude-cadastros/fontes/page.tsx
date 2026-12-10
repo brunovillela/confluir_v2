@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { faixaDaSaude, percentualSaude } from "@/components/medidor-saude-cadastros"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -160,24 +161,24 @@ export default async function SaudePorFontePage({
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <Numero
-          titulo="Saúde geral"
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
+          rotulo="Saúde geral"
           valor={`${saudeGeral.toLocaleString("pt-BR")}%`}
           nota={`${(totalAtivos - totalPendentes).toLocaleString("pt-BR")} de ${totalAtivos.toLocaleString("pt-BR")} ativos completos`}
         />
-        <Numero
-          titulo="Sem contar a ficha"
+        <TileIndicador
+          rotulo="Sem contar a ficha"
           valor={`${geralSemFicha.toLocaleString("pt-BR")}%`}
           nota={`${geral.soFicha.toLocaleString("pt-BR")} ativos só têm a ficha de filiação pendente`}
         />
-        <Numero
-          titulo="Fontes com ativos"
+        <TileIndicador
+          rotulo="Fontes com ativos"
           valor={fontesReais.length.toLocaleString("pt-BR")}
           nota={`${fontesReais.filter((l) => l.ativos >= MINIMO_ATIVOS).length} com ${MINIMO_ATIVOS} ativos ou mais`}
         />
-        <Numero
-          titulo={top3.length === 1 ? "Na fonte com mais pendências" : `Nas ${top3.length} fontes com mais pendências`}
+        <TileIndicador
+          rotulo={top3.length === 1 ? "Na fonte com mais pendências" : `Nas ${top3.length} fontes com mais pendências`}
           valor={totalPendentes > 0 ? `${Math.round((pendentesTop3 / totalPendentes) * 100)}% dos pendentes` : "—"}
           nota={
             totalAtivos > 0
@@ -185,8 +186,8 @@ export default async function SaudePorFontePage({
               : ""
           }
         />
-        <Numero
-          titulo="Ativos em mais de uma fonte"
+        <TileIndicador
+          rotulo="Ativos em mais de uma fonte"
           valor={emVariasFontes.toLocaleString("pt-BR")}
           nota="contam só na fonte do vínculo corrente"
         />
@@ -442,17 +443,5 @@ function BarraSaude({ valor }: { valor: number }) {
         {faixa.rotulo}
       </Badge>
     </div>
-  )
-}
-
-function Numero({ titulo, valor, nota }: { titulo: string; valor: string; nota: string }) {
-  return (
-    <Card>
-      <CardContent className="grid gap-1">
-        <span className="text-muted-foreground text-xs">{titulo}</span>
-        <span className="text-2xl font-semibold tabular-nums">{valor}</span>
-        <span className="text-muted-foreground text-xs">{nota}</span>
-      </CardContent>
-    </Card>
   )
 }

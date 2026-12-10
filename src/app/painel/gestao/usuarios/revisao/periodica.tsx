@@ -2,6 +2,7 @@ import Link from "next/link"
 import { CalendarCheck } from "lucide-react"
 
 import { AbrirRevisao, EncerrarRevisao, RespostaItem, RevisaoAutomatica, TratarItem } from "@/components/gestao/revisao-periodica"
+import { TileIndicador } from "@/components/graficos/tile"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -211,10 +212,10 @@ async function CicloAberto({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Contador rotulo="Acessos na revisão" valor={c.total} />
-        <Contador rotulo="Respondidos" valor={c.respondidos} detalhe={`${c.manter} ainda precisam`} />
-        <Contador rotulo="Para a Gestão resolver" valor={c.paraResolver} destaque={c.paraResolver > 0} detalhe={`${c.retirar} retirar · ${c.ajustar} ajustar`} />
-        <Contador rotulo="Sem resposta" valor={c.semResposta} destaque={vencido && c.semResposta > 0} />
+        <TileIndicador moldura="caixa" rotulo="Acessos na revisão" valor={c.total} />
+        <TileIndicador moldura="caixa" rotulo="Respondidos" valor={c.respondidos} nota={`${c.manter} ainda precisam`} />
+        <TileIndicador moldura="caixa" rotulo="Para a Gestão resolver" valor={c.paraResolver} tom={c.paraResolver > 0 ? "atencao" : "normal"} nota={`${c.retirar} retirar · ${c.ajustar} ajustar`} />
+        <TileIndicador moldura="caixa" rotulo="Sem resposta" valor={c.semResposta} tom={vencido && c.semResposta > 0 ? "atencao" : "normal"} />
       </div>
 
       <div className="grid gap-2">
@@ -306,16 +307,6 @@ async function CicloAberto({
           </ul>
         </details>
       )}
-    </div>
-  )
-}
-
-function Contador({ rotulo, valor, detalhe, destaque }: { rotulo: string; valor: number; detalhe?: string; destaque?: boolean }) {
-  return (
-    <div className={`rounded-lg border p-3 ${destaque ? "border-warning/60" : ""}`}>
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums">{valor}</p>
-      {detalhe && <p className="text-muted-foreground mt-0.5 text-xs">{detalhe}</p>}
     </div>
   )
 }

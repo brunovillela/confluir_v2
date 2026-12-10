@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { FileText, Pencil, UsersRound } from "lucide-react"
 
 import { ModalidadeBadge } from "@/components/assembleias"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { Paginacao } from "@/components/paginacao"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -128,27 +129,23 @@ export default async function AssembleiaPage({
           <ContagemRegressiva inicio={inicioISO} fim={fimISO} />
         </div>
 
-        <Card className="py-0">
-          <CardContent className="flex flex-wrap gap-x-10 gap-y-3 py-4">
-            <Indicador rotulo="Período">
-              <span className="text-sm font-medium">
+        <div className={GRADE_INDICADORES}>
+          <TileIndicador
+            rotulo="Período"
+            valor={
+              <span className="text-sm leading-snug font-medium whitespace-normal">
                 {inicioISO ? formatarDataHora(inicioISO) : "—"} a {fimISO ? formatarDataHora(fimISO) : "—"}
               </span>
-            </Indicador>
-            <Indicador rotulo="Aptos">
-              <Numero valor={apuracao.aptos} />
-            </Indicador>
-            <Indicador rotulo="Votaram">
-              <span className="flex items-baseline gap-1.5">
-                <Numero valor={apuracao.votantes} />
-                {participacao !== null && <span className="text-muted-foreground text-xs">{participacao}%</span>}
-              </span>
-            </Indicador>
-            <Indicador rotulo="Faltam votar">
-              <Numero valor={Math.max(0, apuracao.aptos - apuracao.votantes)} />
-            </Indicador>
-          </CardContent>
-        </Card>
+            }
+          />
+          <TileIndicador rotulo="Aptos" valor={apuracao.aptos} />
+          <TileIndicador
+            rotulo="Votaram"
+            valor={apuracao.votantes}
+            nota={participacao !== null ? `${participacao}% dos aptos` : undefined}
+          />
+          <TileIndicador rotulo="Faltam votar" valor={Math.max(0, apuracao.aptos - apuracao.votantes)} />
+        </div>
 
         <ChipsIrmaos
           atual={id}
@@ -468,19 +465,6 @@ async function AbaApuracao({ id, apuracao }: { id: string; apuracao: NonNullable
 }
 
 // ── Miúdos ─────────────────────────────────────────────────────────────────
-
-function Indicador({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
-  return (
-    <div className="grid min-w-0 content-start gap-1">
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      {children}
-    </div>
-  )
-}
-
-function Numero({ valor }: { valor: number }) {
-  return <span className="text-xl leading-none font-semibold tabular-nums">{valor.toLocaleString("pt-BR")}</span>
-}
 
 function Campo({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (

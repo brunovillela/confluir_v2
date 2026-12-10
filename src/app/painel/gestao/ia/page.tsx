@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, Boxes, FileSpreadsheet, KeyRound, ShieldCheck, Sparkles } from "lucide-react"
 
+import { TileIndicador } from "@/components/graficos/tile"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,7 +27,7 @@ import { simplesComGasto, sugerirTrocasDeModelo, type Candidato, type UsoParaSug
 import { ChaveForm, CotasForm, ModelosProcessoForm, PrincipaisForm, RecifrarChaveBotao, PreferenciasForm, RemoverChaveBotao, TestarChaveBotao, type UsoProcesso } from "./forms"
 import { intervalo, PERIODOS, PERIODOS_PLANILHA } from "./periodos"
 import { PrecoComparacaoForm, SugestoesModelo } from "./sugestoes"
-import { comReais, dolares, GraficoDiario, Indicador, TabelaUso, tokens } from "./uso"
+import { comReais, dolares, GraficoDiario, TabelaUso, tokens } from "./uso"
 
 export const metadata: Metadata = { title: "Inteligência Artificial — Confluir" }
 
@@ -283,16 +284,18 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <Indicador rotulo="Chamadas" valor={tokens(total?.chamadas ?? 0)} />
-            <Indicador
+            <TileIndicador moldura="caixa" rotulo="Chamadas" valor={tokens(total?.chamadas ?? 0)} />
+            <TileIndicador
+              moldura="caixa"
               rotulo="Tokens"
               valor={tokens(totalTokens)}
-              detalhe={total ? `${tokens(total.tokensEntrada)} entrada · ${tokens(total.tokensSaida)} saída` : null}
+              nota={total ? `${tokens(total.tokensEntrada)} entrada · ${tokens(total.tokensSaida)} saída` : null}
             />
-            <Indicador
+            <TileIndicador
+              moldura="caixa"
               rotulo="Custo estimado"
               valor={temPrecos ? dolares(total?.custo ?? 0) : "—"}
-              detalhe={
+              nota={
                 !temPrecos
                   ? "Informe os preços abaixo"
                   : config.cotacaoUsdBrl
@@ -300,12 +303,13 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
                     : null
               }
             />
-            <Indicador
+            <TileIndicador
+              moldura="caixa"
               rotulo="Falhas"
               valor={tokens(total?.falhas ?? 0)}
-              detalhe={total?.bloqueadas ? `${tokens(total.bloqueadas)} ${total.bloqueadas === 1 ? "barrada" : "barradas"} pela Gestão` : null}
+              nota={total?.bloqueadas ? `${tokens(total.bloqueadas)} ${total.bloqueadas === 1 ? "barrada" : "barradas"} pela Gestão` : null}
             />
-            <Indicador rotulo="Pessoas que usaram" valor={tokens(resumo.por.usuario.filter((u) => u.chave).length)} />
+            <TileIndicador moldura="caixa" rotulo="Pessoas que usaram" valor={tokens(resumo.por.usuario.filter((u) => u.chave).length)} />
           </div>
 
           {config.limiteMensalUsd !== null && (

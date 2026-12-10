@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { MailQuestion, Send, Square } from "lucide-react"
 
+import { TileIndicador } from "@/components/graficos/tile"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -144,10 +145,15 @@ export function TesteEntregaCard({ rodadaId, teste }: { rodadaId: string; teste:
         )}
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Numero rotulo="Avisados" valor={p.avisados} />
-          <Numero rotulo="Confirmaram" valor={p.confirmaram} extra={pct(p.confirmaram, p.avisados)} />
-          <Numero rotulo="Pendentes" valor={p.pendentes} />
-          <Numero rotulo="Sem e-mail / falha" valor={p.semEmail + p.falhas} />
+          <TileIndicador moldura="caixa" rotulo="Avisados" valor={p.avisados} />
+          <TileIndicador
+            moldura="caixa"
+            rotulo="Confirmaram"
+            valor={p.confirmaram}
+            nota={p.avisados ? `${pct(p.confirmaram, p.avisados)} dos avisados` : undefined}
+          />
+          <TileIndicador moldura="caixa" rotulo="Pendentes" valor={p.pendentes} />
+          <TileIndicador moldura="caixa" rotulo="Sem e-mail / falha" valor={p.semEmail + p.falhas} />
         </div>
         {p.primeiroEnvio && (
           <p className="text-muted-foreground text-xs">
@@ -214,17 +220,5 @@ export function TesteEntregaCard({ rodadaId, teste }: { rodadaId: string; teste:
         )}
       </CardContent>
     </Card>
-  )
-}
-
-function Numero({ rotulo, valor, extra }: { rotulo: string; valor: number; extra?: string }) {
-  return (
-    <div className="rounded-lg border p-3">
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className="text-xl font-semibold">
-        {valor.toLocaleString("pt-BR")}
-        {extra && <span className="text-muted-foreground ml-1 text-sm font-normal">{extra}</span>}
-      </p>
-    </div>
   )
 }

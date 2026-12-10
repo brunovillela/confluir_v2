@@ -17,7 +17,7 @@ export const GRADE_INDICADORES = "grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat
  *
  * - `moldura="cartao"` (padrão): um Card, para a grade do hub.
  * - `moldura="caixa"`: `rounded-lg border p-3`, para números dentro de um Card.
- * - `tom`: "atencao" (amarelo) ou "erro" (vermelho) pinta o número quando
+ * - `tom`: "sucesso" (verde), "atencao" (amarelo) ou "erro" (vermelho) pinta o número quando
  *   algo está fora do esperado.
  *
  * Origem: stat tile (skill dataviz): rótulo, valor grande em figuras proporcionais,
@@ -51,7 +51,7 @@ export function TileIndicador({
   nota?: React.ReactNode
   /** Ícone ao lado do rótulo (lucide, size-4). */
   icone?: LucideIcon
-  tom?: "normal" | "atencao" | "erro"
+  tom?: "normal" | "sucesso" | "atencao" | "erro"
   moldura?: "cartao" | "caixa"
 }) {
   const bom = delta ? (delta.sinal === 0 ? null : (delta.sinal > 0) === subirEhBom) : null
@@ -67,6 +67,7 @@ export function TileIndicador({
           className={cn(
             "mt-1 truncate leading-none font-semibold whitespace-nowrap tabular-nums",
             moldura === "cartao" ? "text-2xl" : "text-xl",
+            tom === "sucesso" && "text-success-fg",
             tom === "atencao" && "text-warning-fg",
             tom === "erro" && "text-destructive"
           )}

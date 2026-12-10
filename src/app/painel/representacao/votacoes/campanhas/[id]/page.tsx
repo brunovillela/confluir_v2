@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowRight, CalendarRange, CircleAlert } from "lucide-react"
 
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { VoltarLista } from "@/components/voltar-lista"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -119,27 +120,26 @@ export default async function CampanhaPage({
         </Alert>
       )}
 
-      <Card className="py-0">
-        <CardContent className="flex flex-wrap gap-x-10 gap-y-3 py-4">
-          <Indicador rotulo="Rodadas">
-            <Numero valor={rodadas.length} />
-          </Indicador>
-          <Indicador rotulo={ultima ? `Aptos · ${ultima.nome ?? "última rodada"}` : "Aptos"}>
-            <Numero valor={ultima?.aptos ?? 0} />
-          </Indicador>
-          <Indicador rotulo="Votaram">
-            <span className="flex items-baseline gap-1.5">
-              <Numero valor={ultima?.votaram ?? 0} />
-              {ultima && participacao(ultima) !== null && (
-                <span className="text-muted-foreground text-xs">{participacao(ultima)}%</span>
-              )}
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Rodadas" valor={rodadas.length} />
+        <TileIndicador
+          rotulo={ultima ? `Aptos · ${ultima.nome ?? "última rodada"}` : "Aptos"}
+          valor={ultima?.aptos ?? 0}
+        />
+        <TileIndicador
+          rotulo="Votaram"
+          valor={ultima?.votaram ?? 0}
+          nota={ultima && participacao(ultima) !== null ? `${participacao(ultima)}% dos aptos` : undefined}
+        />
+        <TileIndicador
+          rotulo={ultimaApurada ? `Resultado · ${ultimaApurada.nome ?? "rodada"}` : "Resultado"}
+          valor={
+            <span className="text-sm leading-snug font-medium whitespace-normal">
+              {ultimaApurada ? resumoResultado(ultimaApurada) ?? "—" : "Sem apuração encerrada"}
             </span>
-          </Indicador>
-          <Indicador rotulo={ultimaApurada ? `Resultado · ${ultimaApurada.nome ?? "rodada"}` : "Resultado"}>
-            <span className="text-sm font-medium">{ultimaApurada ? resumoResultado(ultimaApurada) ?? "—" : "Sem apuração encerrada"}</span>
-          </Indicador>
-        </CardContent>
-      </Card>
+          }
+        />
+      </div>
 
       {acoes.length > 0 && (
         <Alert variant="warning">
@@ -310,15 +310,3 @@ function proximasAcoes(
   return acoes.slice(0, 6)
 }
 
-function Indicador({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
-  return (
-    <div className="grid min-w-0 content-start gap-1">
-      <p className="text-muted-foreground max-w-56 truncate text-xs">{rotulo}</p>
-      {children}
-    </div>
-  )
-}
-
-function Numero({ valor }: { valor: number }) {
-  return <span className="text-xl leading-none font-semibold tabular-nums">{valor.toLocaleString("pt-BR")}</span>
-}

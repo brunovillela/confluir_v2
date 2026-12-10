@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import Link from "next/link"
 import { ListChecks, Plus, TriangleAlert } from "lucide-react"
 
@@ -79,10 +80,10 @@ export default async function AnomaliasPage({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <CardResumo rotulo="Anomalias" valor={resumo.total} />
-        <CardResumo rotulo="Em aberto" valor={resumo.abertas} />
-        <CardResumo rotulo="Eficácia verificada" valor={resumo.verificadas} />
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Anomalias" valor={resumo.total} />
+        <TileIndicador rotulo="Em aberto" valor={resumo.abertas} />
+        <TileIndicador rotulo="Eficácia verificada" valor={resumo.verificadas} />
       </div>
 
       <SugestoesAnomalia sugestoes={sugestoes} />
@@ -173,18 +174,5 @@ export default async function AnomaliasPage({
         </CardContent>
       </Card>
     </>
-  )
-}
-
-function CardResumo({ rotulo, valor }: { rotulo: string; valor: number }) {
-  return (
-    <Card>
-      <CardContent>
-        <p className="text-muted-foreground text-xs">{rotulo}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">
-          {valor.toLocaleString("pt-BR")}
-        </p>
-      </CardContent>
-    </Card>
   )
 }

@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { exibirValor, ROTULOS_CAMPO } from "@/lib/atualizacao-lista"
 import { requirePermissao } from "@/lib/auth"
@@ -24,15 +25,6 @@ export const metadata: Metadata = { title: "Lista de trabalhadores — Confluir"
 export const maxDuration = 300
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-function Numero({ rotulo, valor }: { rotulo: string; valor: number }) {
-  return (
-    <div className="rounded-lg border px-3 py-2">
-      <div className="text-xl font-semibold tabular-nums">{valor.toLocaleString("pt-BR")}</div>
-      <div className="text-muted-foreground text-xs">{rotulo}</div>
-    </div>
-  )
-}
 
 export default async function LoteListaPage({
   params,
@@ -118,11 +110,11 @@ export default async function LoteListaPage({
     <>
       {cabecalho}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Numero rotulo="trabalhadores lidos" valor={lote.linhasLidas} />
-        <Numero rotulo={lote.situacao === "rascunho" ? "com algo a atualizar" : "cadastros atualizados"} valor={lote.situacao === "rascunho" ? lista.length : (lote.resumo?.pessoas ?? 0)} />
-        <Numero rotulo="não encontrados" valor={lote.naoEncontrados.length} />
-        <Numero rotulo="descartados" valor={lote.descartadas.length} />
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Trabalhadores lidos" valor={lote.linhasLidas} />
+        <TileIndicador rotulo={lote.situacao === "rascunho" ? "Com algo a atualizar" : "Cadastros atualizados"} valor={lote.situacao === "rascunho" ? lista.length : (lote.resumo?.pessoas ?? 0)} />
+        <TileIndicador rotulo="Não encontrados" valor={lote.naoEncontrados.length} />
+        <TileIndicador rotulo="Descartados" valor={lote.descartadas.length} />
       </div>
 
       {parcial && (

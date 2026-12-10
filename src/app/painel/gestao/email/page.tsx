@@ -25,7 +25,7 @@ import { fraseProjecao, projetarMes } from "@/lib/gestao-projecao"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
 
-import { Indicador } from "../ia/uso"
+import { TileIndicador } from "@/components/graficos/tile"
 import { ContaForm, RemoverContaBotao, TestarContaBotao, TokenWebhookBotao } from "./conta-forms"
 import { BloquearForm, ControlesForm, LiberarBotao, OrigensBloqueio, type ControlesIniciais } from "./forms"
 import { intervalo, PERIODOS, PERIODOS_PLANILHA } from "../ia/periodos"
@@ -336,21 +336,21 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Indicador
+            <TileIndicador moldura="caixa"
               rotulo="E-mails"
               valor={inteiro.format(enviados)}
-              detalhe={testes ? `${inteiro.format(testes)} de teste, não entregues` : null}
+              nota={testes ? `${inteiro.format(testes)} de teste, não entregues` : null}
             />
-            <Indicador rotulo="Entregues" valor={inteiro.format(total?.entregues ?? 0)} detalhe={reais ? `${pct(total?.entregues ?? 0, reais)} dos enviados` : null} />
-            <Indicador
+            <TileIndicador moldura="caixa" rotulo="Entregues" valor={inteiro.format(total?.entregues ?? 0)} nota={reais ? `${pct(total?.entregues ?? 0, reais)} dos enviados` : null} />
+            <TileIndicador moldura="caixa"
               rotulo="Rejeitados"
               valor={inteiro.format(total?.rejeitados ?? 0)}
-              detalhe={reais ? `${pct(total?.rejeitados ?? 0, reais)} — acima de 5% prejudica a reputação do domínio` : null}
+              nota={reais ? `${pct(total?.rejeitados ?? 0, reais)} — acima de 5% prejudica a reputação do domínio` : null}
             />
-            <Indicador
+            <TileIndicador moldura="caixa"
               rotulo="Não saíram"
               valor={inteiro.format(total?.falhas ?? 0)}
-              detalhe={
+              nota={
                 barradosNoPeriodo
                   ? `o provedor recusou ou não respondeu · ${inteiro.format(barradosNoPeriodo)} barrados pela Gestão`
                   : "o provedor recusou ou não respondeu"

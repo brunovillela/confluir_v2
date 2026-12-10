@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Building2, CircleAlert, FileText, Vote } from "lucide-react"
 
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { LembrarLista, VoltarLista } from "@/components/voltar-lista"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -139,40 +140,37 @@ export default async function FontePage({
         </div>
       </div>
 
-      <Card className="py-0">
-        <CardContent className="flex flex-wrap gap-x-10 gap-y-3 py-4">
-          <Indicador rotulo="Campanhas">
-            <span className="flex items-baseline gap-1.5">
-              <Numero valor={panorama.campanhas.length} />
-              <span className="text-muted-foreground text-xs">
-                {panorama.campanhas.filter((c) => !c.finalizada).length} aberta(s)
-              </span>
-            </span>
-          </Indicador>
-          <Indicador rotulo="Rodadas">
-            <Numero valor={todas.length} />
-          </Indicador>
-          <Indicador rotulo="Participação média">
-            <span className="text-xl leading-none font-semibold tabular-nums">{media !== null ? `${media}%` : "—"}</span>
-          </Indicador>
-          <Indicador rotulo="Última votação">
-            <span className="text-sm font-medium">
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
+          rotulo="Campanhas"
+          valor={panorama.campanhas.length}
+          nota={`${panorama.campanhas.filter((c) => !c.finalizada).length} aberta(s)`}
+        />
+        <TileIndicador rotulo="Rodadas" valor={todas.length} />
+        <TileIndicador rotulo="Participação média" valor={media !== null ? `${media}%` : "—"} />
+        <TileIndicador
+          rotulo="Última votação"
+          valor={
+            <span className="text-sm leading-snug font-medium whitespace-normal">
               {ultimaRealizada
                 ? `${formatarData(ultimaRealizada.termino ?? ultimaRealizada.inicio)} · ${participacao(ultimaRealizada) ?? 0}%`
                 : "—"}
             </span>
-          </Indicador>
-          <Indicador rotulo="Próxima votação">
-            <span className="text-sm font-medium">
+          }
+        />
+        <TileIndicador
+          rotulo="Próxima votação"
+          valor={
+            <span className="text-sm leading-snug font-medium whitespace-normal">
               {proxima
                 ? proxima.situacao === "em_votacao"
                   ? `Em votação · ${proxima.nome ?? ""}`
                   : `${formatarData(new Date(proxima.abreEm as number).toISOString())} · ${proxima.nome ?? ""}`
                 : "—"}
             </span>
-          </Indicador>
-        </CardContent>
-      </Card>
+          }
+        />
+      </div>
 
       {atencao.length > 0 && (
         <Alert variant="warning">
@@ -397,15 +395,3 @@ function GraficoParticipacao({ rodadas, fonte }: { rodadas: RodadaPanorama[]; fo
   )
 }
 
-function Indicador({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
-  return (
-    <div className="grid min-w-0 content-start gap-1">
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      {children}
-    </div>
-  )
-}
-
-function Numero({ valor }: { valor: number }) {
-  return <span className="text-xl leading-none font-semibold tabular-nums">{valor.toLocaleString("pt-BR")}</span>
-}

@@ -98,7 +98,7 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
         - Filiados, que tem alterações de outra frente em andamento;
         - as filas do dia do Financeiro, que são uma lista de filas com contagem e não um indicador;
         - o `KpiHud` do Painel, que é identidade à parte;
-        - as cerca de 25 funções locais `Indicador`/`Numero` nas telas de detalhe (`[id]`: votações, eventos, veículo, grupos…), que trocam quando cada tela for mexida.
+      - As cerca de 35 funções locais de número (`Indicador`, `Numero`, `CardResumo`, `Tile`, `Contador`…) das telas internas também trocaram pelo `TileIndicador` (ganhou `tom="sucesso"`). Ficou só a célula de número da carga de trabalho (Tarefas), que não é indicador; o `Kpi` do painel de Saúde continua como embrulho clicável (filtro) em volta do `TileIndicador`.
 - **3.4 feito.**
   - O `EstadoVazio` do portal passou a `components/estado-vazio.tsx`, com ícone opcional e a frase como filho. O caminho antigo reexporta.
   - 140 parágrafos "Nenhum…/Sem…" centralizados, em 123 arquivos, passaram a usá-lo. `py-6`/`py-8`/`py-10` viraram um só; os `py-4`/`py-2` de espaço apertado ficaram.

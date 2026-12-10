@@ -1,10 +1,10 @@
 import Link from "next/link"
 
+import { TileIndicador } from "@/components/graficos/tile"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import type { IndicadoresCondutor } from "@/lib/db/veiculos-condutor"
 import { formatarData, formatarMoeda } from "@/lib/formato"
-import { cn } from "@/lib/utils"
 
 import { ABAS, lerAba, type Aba, type Params } from "./filtros"
 import {
@@ -16,34 +16,13 @@ import {
   type ContextoCondutor,
 } from "./listas"
 
+const n = (v: number) => v.toLocaleString("pt-BR")
+
 /**
  * Indicadores, veículos mais usados e as listas em abas de um condutor. Usado
  * pela gestão (Veículos › Condutores) e pela própria pessoa (Meu perfil ›
  * Meus veículos), que muda só a rota, os links e o tom dos textos.
  */
-
-function Indicador({
-  rotulo,
-  valor,
-  detalhe,
-  alerta,
-}: {
-  rotulo: string
-  valor: string
-  detalhe?: string | null
-  alerta?: boolean
-}) {
-  return (
-    <div className={cn("rounded-lg border p-3", alerta && "border-warning/50")}>
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className={cn("text-xl font-semibold tabular-nums", alerta && "text-warning-fg")}>{valor}</p>
-      {detalhe && <p className="text-muted-foreground text-xs">{detalhe}</p>}
-    </div>
-  )
-}
-
-const n = (v: number) => v.toLocaleString("pt-BR")
-
 export function PainelCondutor({
   usuarioId,
   base,
@@ -84,49 +63,49 @@ export function PainelCondutor({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Indicador
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <TileIndicador
           rotulo="Usos de veículo"
           valor={n(ind.usos)}
-          detalhe={ind.ultimoUsoEm ? `último em ${formatarData(ind.ultimoUsoEm)}` : "nenhum uso registrado"}
+          nota={ind.ultimoUsoEm ? `último em ${formatarData(ind.ultimoUsoEm)}` : "nenhum uso registrado"}
         />
-        <Indicador
+        <TileIndicador
           rotulo="Km rodados"
           valor={n(ind.kmTotal)}
-          detalhe={`${n(ind.km12Meses)} km nos últimos 12 meses${ind.mediaKmPorUso !== null ? ` · média ${n(ind.mediaKmPorUso)} km/uso` : ""}`}
+          nota={`${n(ind.km12Meses)} km nos últimos 12 meses${ind.mediaKmPorUso !== null ? ` · média ${n(ind.mediaKmPorUso)} km/uso` : ""}`}
         />
-        <Indicador rotulo="Dias com veículo" valor={n(ind.diasComVeiculo)} detalhe="soma dos dias fora da garagem" />
-        <Indicador
+        <TileIndicador rotulo="Dias com veículo" valor={n(ind.diasComVeiculo)} nota="soma dos dias fora da garagem" />
+        <TileIndicador
           rotulo="Devoluções atrasadas"
           valor={n(ind.devolucoesAtrasadas)}
-          detalhe={
+          nota={
             ind.devolucoesComPrevisao
               ? `${pctAtraso}% das ${n(ind.devolucoesComPrevisao)} com previsão de retorno`
               : "nenhuma devolução com previsão"
           }
-          alerta={ind.devolucoesAtrasadas > 0}
+          tom={ind.devolucoesAtrasadas > 0 ? "atencao" : "normal"}
         />
-        <Indicador
+        <TileIndicador
           rotulo="Km fora do normal"
           valor={n(ind.kmAnormal)}
-          detalhe="devoluções confirmadas pela recepção"
-          alerta={ind.kmAnormal > 0}
+          nota="devoluções confirmadas pela recepção"
+          tom={ind.kmAnormal > 0 ? "atencao" : "normal"}
         />
-        <Indicador
+        <TileIndicador
           rotulo="Abastecimentos"
           valor={n(ind.abastecimentos)}
-          detalhe={`${formatarMoeda(ind.valorAbastecido)} · ${ind.litros.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} L · ${formatarMoeda(ind.valorAbastecido12Meses)} em 12 meses`}
+          nota={`${formatarMoeda(ind.valorAbastecido)} · ${ind.litros.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} L · ${formatarMoeda(ind.valorAbastecido12Meses)} em 12 meses`}
         />
-        <Indicador
+        <TileIndicador
           rotulo="Infrações"
           valor={n(ind.infracoes)}
-          detalhe={`${formatarMoeda(ind.valorInfracoes)}${ind.cobrancasPendentes ? ` · ${ind.cobrancasPendentes} cobrança(s) pendente(s)` : ""}${ind.infracoesSindicais ? ` · ${ind.infracoesSindicais} em atividade sindical` : ""}`}
-          alerta={ind.cobrancasPendentes > 0}
+          nota={`${formatarMoeda(ind.valorInfracoes)}${ind.cobrancasPendentes ? ` · ${ind.cobrancasPendentes} cobrança(s) pendente(s)` : ""}${ind.infracoesSindicais ? ` · ${ind.infracoesSindicais} em atividade sindical` : ""}`}
+          tom={ind.cobrancasPendentes > 0 ? "atencao" : "normal"}
         />
-        <Indicador
+        <TileIndicador
           rotulo="Reservas"
           valor={n(ind.reservas)}
-          detalhe={`${n(ind.reservasNegadas)} negada(s) · ${n(ind.reservasCanceladas)} cancelada(s)`}
+          nota={`${n(ind.reservasNegadas)} negada(s) · ${n(ind.reservasCanceladas)} cancelada(s)`}
         />
       </div>
 

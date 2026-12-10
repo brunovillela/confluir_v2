@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Download, TriangleAlert } from "lucide-react"
 
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -34,28 +35,6 @@ import { ImportarPlanilha, LancarConvidado, RemoverConvidado } from "./formulari
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Convidados — Confluir" }
-
-function Numero({
-  rotulo,
-  valor,
-  detalhe,
-}: {
-  rotulo: string
-  valor: string | number
-  detalhe?: string
-}) {
-  return (
-    <Card>
-      <CardContent className="grid gap-1">
-        <span className="text-muted-foreground text-xs">{rotulo}</span>
-        <span className="text-2xl font-semibold tabular-nums">{valor}</span>
-        {detalhe && (
-          <span className="text-muted-foreground text-xs">{detalhe}</span>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
 
 export default async function ConvidadosPage({
   params,
@@ -97,34 +76,34 @@ export default async function ConvidadosPage({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Numero
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
           rotulo="Convidados"
           valor={convidados.length}
-          detalhe={`${capacidade.convidadosConfirmados} confirmado(s)`}
+          nota={`${capacidade.convidadosConfirmados} confirmado(s)`}
         />
-        <Numero
+        <TileIndicador
           rotulo="Cota"
           valor={capacidade.cotaConvidados || "—"}
-          detalhe={
+          nota={
             capacidade.cotaConvidados > 0
               ? `${capacidade.cotaRestante} vaga(s) guardada(s) ainda livre(s)`
               : "nenhuma vaga guardada"
           }
         />
-        <Numero
+        <TileIndicador
           rotulo="Vagas do público"
           valor={capacidade.vagasPublicas ?? "—"}
-          detalhe={
+          nota={
             capacidade.publicasRestantes !== null
               ? `${capacidade.publicasRestantes} livre(s)`
               : "sem lotação definida"
           }
         />
-        <Numero
+        <TileIndicador
           rotulo="Total confirmado"
           valor={capacidade.confirmadas}
-          detalhe={
+          nota={
             capacidade.vagas !== null
               ? `de ${capacidade.vagas} vagas`
               : undefined

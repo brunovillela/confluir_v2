@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { Eye, UsersRound } from "lucide-react"
 
 import { CopiarLinkBotao } from "@/components/copiar-link"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { Paginacao } from "@/components/paginacao"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -277,38 +278,31 @@ export default async function RodadaPage({
       {linkNaoUsado && <LinkNaoUsadoAlerta rodadaId={rodada.id} fonte={fonte} r={linkNaoUsado} />}
       {semLink && <SemLinkAlerta rodadaId={rodada.id} fonte={fonte} r={semLink} />}
 
-      {/* Faixa de resumo: tudo o que situa a rodada numa linha só. */}
-      <Card className="py-0">
-        <CardContent className="flex flex-wrap gap-x-10 gap-y-3 py-4">
-          <Indicador rotulo="Período">
-            <span className="text-sm font-medium whitespace-nowrap">
+      {/* Indicadores que situam a rodada. */}
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
+          rotulo="Período"
+          valor={
+            <span className="text-sm leading-snug font-medium whitespace-normal">
               {rodada.inicio || rodada.termino
                 ? `${formatarData(rodada.inicio)} a ${formatarData(rodada.termino)}`
                 : "—"}
             </span>
-          </Indicador>
-          <Indicador rotulo="Perguntas">
-            <Numero valor={perguntas.length} />
-          </Indicador>
-          <Indicador rotulo="Assembleias">
-            <Numero valor={assembleias.linhas.length} />
-          </Indicador>
-          <Indicador rotulo="Aptos a votar">
-            <Numero valor={rodada.aptos} />
-          </Indicador>
-          <Indicador rotulo="Votaram">
-            <span className="flex items-baseline gap-1.5">
-              <Numero valor={contagemAptos.votaram} />
-              {participacao !== null && (
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {participacao}%
-                </span>
-              )}
-            </span>
-          </Indicador>
-          <Indicador rotulo="Fonte pagadora">
-            {rodada.fontes.length === 0 ? (
-              <span className="text-muted-foreground text-xs">
+          }
+        />
+        <TileIndicador rotulo="Perguntas" valor={perguntas.length} />
+        <TileIndicador rotulo="Assembleias" valor={assembleias.linhas.length} />
+        <TileIndicador rotulo="Aptos a votar" valor={rodada.aptos} />
+        <TileIndicador
+          rotulo="Votaram"
+          valor={contagemAptos.votaram}
+          nota={participacao !== null ? `${participacao}% dos aptos` : undefined}
+        />
+        <TileIndicador
+          rotulo="Fonte pagadora"
+          valor={
+            rodada.fontes.length === 0 ? (
+              <span className="text-muted-foreground text-sm leading-snug font-normal whitespace-normal">
                 {rodada.campanha_id ? "Nenhuma vinculada" : "Sem campanha"}
               </span>
             ) : (
@@ -319,10 +313,10 @@ export default async function RodadaPage({
                   </Badge>
                 ))}
               </span>
-            )}
-          </Indicador>
-        </CardContent>
-      </Card>
+            )
+          }
+        />
+      </div>
 
       <AbasVotacao abas={abas} ativa={aba} />
 
@@ -713,25 +707,3 @@ function SituacaoLink({
   )
 }
 
-function Indicador({
-  rotulo,
-  children,
-}: {
-  rotulo: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="grid min-w-0 content-start gap-1">
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      {children}
-    </div>
-  )
-}
-
-function Numero({ valor }: { valor: number }) {
-  return (
-    <span className="text-xl leading-none font-semibold tabular-nums">
-      {valor.toLocaleString("pt-BR")}
-    </span>
-  )
-}

@@ -47,6 +47,7 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 
 export const metadata: Metadata = { title: "Contratos — Confluir" }
 
@@ -226,74 +227,58 @@ export default async function ContratosPage({
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className={GRADE_INDICADORES}>
         {saude.disponivel && (
-          <Link href="/painel/compras/contratos/saude" className="group">
-            <Card className="group-hover:border-primary/40 h-full transition-colors">
-              <CardContent>
-                <p className="text-muted-foreground flex items-center gap-1 text-xs">
-                  <HeartPulse className="size-3.5" />
-                  Saúde dos contratos
-                </p>
-                <p className="mt-1 flex flex-wrap items-center gap-2">
-                  <span className="text-2xl font-semibold tabular-nums">
-                    {percentualSaudeContratos.toLocaleString("pt-BR")}%
-                  </span>
-                  <Badge variant="outline" className={faixaSaude.classeBadge}>
-                    {faixaSaude.rotulo}
-                  </Badge>
-                </p>
-                <p className="text-muted-foreground mt-1 text-xs tabular-nums">
-                  {saude.comPendencia.toLocaleString("pt-BR")} com pendência
-                </p>
-              </CardContent>
-            </Card>
-          </Link>
+          <TileIndicador
+            rotulo="Saúde dos contratos"
+            icone={HeartPulse}
+            href="/painel/compras/contratos/saude"
+            valor={
+              <span className="flex items-center gap-2">
+                {percentualSaudeContratos.toLocaleString("pt-BR")}%
+                <Badge variant="outline" className={faixaSaude.classeBadge}>
+                  {faixaSaude.rotulo}
+                </Badge>
+              </span>
+            }
+            nota={`${saude.comPendencia.toLocaleString("pt-BR")} com pendência`}
+          />
         )}
-        <CardResumo
+        <TileIndicador
           rotulo="Vigentes"
           valor={resumo.vigentes}
           href={filtroHref({ situacao: "vigentes", pagina: "" })}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Vencendo (≤30 dias)"
           valor={resumo.vencendo}
           href={filtroHref({ situacao: "vencendo", pagina: "" })}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Vencidos"
           valor={resumo.vencidos}
           href={filtroHref({ situacao: "vencidos", pagina: "" })}
         />
-        <CardResumo
+        <TileIndicador
           rotulo="Sem termo definido"
           valor={resumo.semTermo}
           href={filtroHref({ situacao: "sem_termo", pagina: "" })}
         />
         {resumo.finalizados > 0 && (
-          <CardResumo
+          <TileIndicador
             rotulo="Finalizados"
             valor={resumo.finalizados}
             href={filtroHref({ situacao: "finalizados", pagina: "" })}
           />
         )}
         {recorrentes?.disponivel && (
-          <Link href="/painel/compras/contratos/recorrentes" className="group">
-            <Card className="group-hover:border-primary/40 h-full transition-colors">
-              <CardContent>
-                <p className="text-muted-foreground flex items-center gap-1 text-xs">
-                  <Repeat className="size-3.5" />
-                  Recorrentes sem contrato
-                </p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums">
-                  {recorrentes.linhas.length.toLocaleString("pt-BR")}
-                </p>
-                <p className="text-muted-foreground mt-1 text-xs tabular-nums">
-                  {formatarMoeda(recorrentes.linhas.reduce((s, l) => s + l.total, 0))} em {recorrentes.meses} meses
-                </p>
-              </CardContent>
-            </Card>
-          </Link>
+          <TileIndicador
+            rotulo="Recorrentes sem contrato"
+            icone={Repeat}
+            href="/painel/compras/contratos/recorrentes"
+            valor={recorrentes.linhas.length}
+            nota={`${formatarMoeda(recorrentes.linhas.reduce((s, l) => s + l.total, 0))} em ${recorrentes.meses} meses`}
+          />
         )}
       </div>
 
@@ -475,28 +460,5 @@ export default async function ContratosPage({
         </CardContent>
       </Card>
     </>
-  )
-}
-
-function CardResumo({
-  rotulo,
-  valor,
-  href,
-}: {
-  rotulo: string
-  valor: number
-  href: string
-}) {
-  return (
-    <Link href={href} className="group">
-      <Card className="group-hover:border-primary/40 transition-colors">
-        <CardContent>
-          <p className="text-muted-foreground text-xs">{rotulo}</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {valor.toLocaleString("pt-BR")}
-          </p>
-        </CardContent>
-      </Card>
-    </Link>
   )
 }

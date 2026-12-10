@@ -3,6 +3,7 @@ import { AlertTriangle, CalendarClock, Copy, CalendarDays, CheckCircle2, Chevron
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import type { DiaExtrato, ExtratoOrdens, OrdemLinha } from "@/lib/db/financeiro"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { cn } from "@/lib/utils"
@@ -189,24 +190,19 @@ function Resumo({ resumo }: { resumo: ExtratoOrdens["resumo"] }) {
     { chave: "dias30", rotulo: "Próximos 30 dias", ancora: "#futuros", alerta: false },
   ] as const
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className={GRADE_INDICADORES}>
       {cartoes.map((c) => {
         const r = resumo[c.chave]
+        // O link vira <a href="#…">: o AbrirSecaoPorAncora abre a seção recolhida no clique.
         return (
-          <a
+          <TileIndicador
             key={c.chave}
+            rotulo={c.rotulo}
             href={c.ancora}
-            className={cn(
-              "bg-card hover:border-primary/40 rounded-xl border p-3 transition-colors",
-              c.alerta && "border-warning/50 bg-warning/5"
-            )}
-          >
-            <span className={cn("text-xs", c.alerta ? "text-warning-fg font-medium" : "text-muted-foreground")}>{c.rotulo}</span>
-            <span className="mt-1 block text-lg font-semibold tabular-nums">{formatarMoeda(r.total)}</span>
-            <span className="text-muted-foreground text-xs">
-              {r.quantidade} orde{r.quantidade === 1 ? "m" : "ns"}
-            </span>
-          </a>
+            valor={formatarMoeda(r.total)}
+            nota={`${r.quantidade} orde${r.quantidade === 1 ? "m" : "ns"}`}
+            tom={c.alerta ? "atencao" : "normal"}
+          />
         )
       })}
     </div>

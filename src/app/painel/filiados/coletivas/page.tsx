@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import Link from "next/link"
 import { ArrowLeft, ExternalLink, UsersRound } from "lucide-react"
 
@@ -124,11 +125,11 @@ export default async function FiliacoesColetivasPage() {
         </Alert>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Indicador titulo="Processos aplicados" valor={aplicados.length} />
-        <Indicador titulo="Filiações criadas" valor={totalCriados} />
-        <Indicador titulo="No prazo de desistência" valor={prazo.total} />
-        <Indicador titulo="Desistiram" valor={totalDesistiram} />
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Processos aplicados" valor={aplicados.length} />
+        <TileIndicador rotulo="Filiações criadas" valor={totalCriados} />
+        <TileIndicador rotulo="No prazo de desistência" valor={prazo.total} />
+        <TileIndicador rotulo="Desistiram" valor={totalDesistiram} />
       </div>
 
       <Card>
@@ -259,16 +260,5 @@ export default async function FiliacoesColetivasPage() {
         </CardContent>
       </Card>
     </>
-  )
-}
-
-function Indicador({ titulo, valor }: { titulo: string; valor: number }) {
-  return (
-    <Card>
-      <CardContent className="pt-6">
-        <p className="text-muted-foreground text-xs">{titulo}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">{valor}</p>
-      </CardContent>
-    </Card>
   )
 }

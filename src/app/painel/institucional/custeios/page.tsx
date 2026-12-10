@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import Link from "next/link"
 import { ArrowLeft, Download, HandCoins, Plus, Tags, Users } from "lucide-react"
 
@@ -122,11 +123,11 @@ export default async function CusteiosPage({
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <CardResumo rotulo="Aguardando autorização" valor={resumo.aguardando} />
-        <CardResumo rotulo="Autorizados" valor={resumo.autorizados} />
-        <CardResumo rotulo="Concluídos" valor={resumo.concluidos} />
-        <CardResumo rotulo="Total" valor={resumo.total} />
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Aguardando autorização" valor={resumo.aguardando} />
+        <TileIndicador rotulo="Autorizados" valor={resumo.autorizados} />
+        <TileIndicador rotulo="Concluídos" valor={resumo.concluidos} />
+        <TileIndicador rotulo="Total" valor={resumo.total} />
       </div>
 
       <form
@@ -232,18 +233,5 @@ export default async function CusteiosPage({
         </CardContent>
       </Card>
     </>
-  )
-}
-
-function CardResumo({ rotulo, valor }: { rotulo: string; valor: number }) {
-  return (
-    <Card>
-      <CardContent>
-        <p className="text-muted-foreground text-xs">{rotulo}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">
-          {valor.toLocaleString("pt-BR")}
-        </p>
-      </CardContent>
-    </Card>
   )
 }

@@ -129,7 +129,7 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
   cabe no cartão fica com `hidden md:table-cell`.
 - **Indicadores (números de destaque)**: sempre `TileIndicador`, numa
   `GRADE_INDICADORES` (1 coluna no celular, 2 de `sm`, quantas couberem de
-  `lg`). `tom="atencao" | "erro"` pinta o número; `icone` vai ao lado do
+  `lg`). `tom="sucesso" | "atencao" | "erro"` pinta o número; `icone` vai ao lado do
   rótulo; `moldura="caixa"` para números dentro de um cartão; `valor` numérico
   sai em pt-BR. Nada de cartão de número feito à mão.
 

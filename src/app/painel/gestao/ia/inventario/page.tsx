@@ -15,7 +15,7 @@ import { MODELO_IA } from "@/lib/ia"
 import { formatarTempo } from "@/lib/ia-inventario"
 import { MODULOS_IA, PROCESSOS_IA } from "@/lib/ia-processos"
 
-import { Indicador } from "../uso"
+import { TileIndicador } from "@/components/graficos/tile"
 import { MinutosForm, type GrupoMinutos } from "./minutos-form"
 import { intervaloInventario, PERIODOS_INVENTARIO } from "./periodos"
 
@@ -114,29 +114,33 @@ export default async function InventarioIAPage({ searchParams }: { searchParams:
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Indicador
+            <TileIndicador
+                moldura="caixa"
               rotulo="Tempo de trabalho poupado"
               valor={formatarTempo(t.economiaMin)}
-              detalhe={`${inteiro.format(t.sucessos)} ${t.sucessos === 1 ? "operação feita" : "operações feitas"} pela IA`}
+              nota={`${inteiro.format(t.sucessos)} ${t.sucessos === 1 ? "operação feita" : "operações feitas"} pela IA`}
             />
-            <Indicador
+            <TileIndicador
+                moldura="caixa"
               rotulo="Operações com IA"
               valor={`${t.emUso} de ${inteiro.format(PROCESSOS_IA.length)}`}
-              detalhe="em uso no período, das que o sistema oferece"
+              nota="em uso no período, das que o sistema oferece"
             />
-            <Indicador
+            <TileIndicador
+                moldura="caixa"
               rotulo="Custo estimado"
               valor={temPrecos ? usd(t.custo ?? 0) : "—"}
-              detalhe={
+              nota={
                 !temPrecos
                   ? "Sem preços cadastrados na Configuração da IA"
                   : [reais(t.custo ?? 0, cot), t.semPreco ? `${inteiro.format(t.semPreco)} chamadas sem preço ficaram de fora` : null].filter(Boolean).join(" · ") || null
               }
             />
-            <Indicador
+            <TileIndicador
+                moldura="caixa"
               rotulo="Custo por hora poupada"
               valor={custoHora === null ? "—" : usd(custoHora)}
-              detalhe={custoHora === null ? (temPrecos ? "Ainda sem tempo poupado" : "Precisa dos preços") : reais(custoHora, cot)}
+              nota={custoHora === null ? (temPrecos ? "Ainda sem tempo poupado" : "Precisa dos preços") : reais(custoHora, cot)}
             />
           </div>
           {!temPrecos && (

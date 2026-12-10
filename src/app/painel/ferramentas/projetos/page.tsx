@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import Link from "next/link"
 import { FolderKanban, Plus } from "lucide-react"
 
@@ -102,17 +103,17 @@ export default async function ProjetosPage({
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <CardResumo rotulo="Em andamento" valor={resumo.emAndamento} />
-        <CardResumo
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Em andamento" valor={resumo.emAndamento} />
+        <TileIndicador
           rotulo="Estratégicos"
           valor={emAndamento.filter((p) => p.estrategico === true).length}
           href="/painel/ferramentas/projetos?estrategicos=1"
         />
-        <CardResumo rotulo="Atrasados" valor={contar("atrasado")} href={linkSaude("atrasado")} tom="perigo" />
-        <CardResumo rotulo="Precisam de atenção" valor={contar("atencao")} href={linkSaude("atencao")} tom="alerta" />
-        <CardResumo rotulo="Orçamento em andamento" valor={formatarMoeda(resumo.orcamentoAndamento)} />
-        <CardResumo rotulo="Gasto em andamento" valor={formatarMoeda(resumo.gastoAndamento)} />
+        <TileIndicador rotulo="Atrasados" valor={contar("atrasado")} href={linkSaude("atrasado")} tom={contar("atrasado") > 0 ? "erro" : "normal"} />
+        <TileIndicador rotulo="Precisam de atenção" valor={contar("atencao")} href={linkSaude("atencao")} tom={contar("atencao") > 0 ? "atencao" : "normal"} />
+        <TileIndicador rotulo="Orçamento em andamento" valor={formatarMoeda(resumo.orcamentoAndamento)} />
+        <TileIndicador rotulo="Gasto em andamento" valor={formatarMoeda(resumo.gastoAndamento)} />
       </div>
 
       <form
@@ -260,29 +261,4 @@ export default async function ProjetosPage({
       </Card>
     </>
   )
-}
-
-function CardResumo({
-  rotulo,
-  valor,
-  href,
-  tom,
-}: {
-  rotulo: string
-  valor: number | string
-  href?: string
-  tom?: "perigo" | "alerta"
-}) {
-  const cor = typeof valor === "number" && valor > 0 ? (tom === "perigo" ? "text-destructive" : tom === "alerta" ? "text-warning-fg" : "") : ""
-  const conteudo = (
-    <Card className={href ? "hover:border-primary/40 h-full transition-colors" : "h-full"}>
-      <CardContent>
-        <p className="text-muted-foreground text-xs">{rotulo}</p>
-        <p className={`mt-1 text-2xl font-semibold tabular-nums ${cor}`}>
-          {typeof valor === "number" ? valor.toLocaleString("pt-BR") : valor}
-        </p>
-      </CardContent>
-    </Card>
-  )
-  return href ? <Link href={href}>{conteudo}</Link> : conteudo
 }

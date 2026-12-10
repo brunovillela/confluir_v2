@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { ChevronRight, FilterX, Printer } from "lucide-react"
 
 import { Donut } from "@/components/grafico-donut"
+import { TileIndicador } from "@/components/graficos/tile"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -459,25 +460,24 @@ function Kpi({
   alerta?: boolean
   aoClicar?: () => void
 }) {
-  const corpo = (
-    <>
-      <p className="text-muted-foreground text-xs">{titulo}</p>
-      <p className={cn("text-2xl font-semibold tabular-nums", alerta && "text-destructive")}>{valor}</p>
-      <p className="text-muted-foreground text-xs">{detalhe}</p>
-    </>
-  )
-  const classe = cn(
-    "bg-card rounded-xl border p-4 text-left shadow-xs",
-    ativo && "border-primary ring-primary/30 ring-2",
-    aoClicar && "hover:border-primary/50 transition-colors"
-  )
-  return aoClicar ? (
+  // O desenho é o do indicador do sistema; este invólucro só acrescenta o
+  // clique que filtra o painel (o TileIndicador não tem estado de seleção).
+  const tile = <TileIndicador rotulo={titulo} valor={valor} nota={detalhe} tom={alerta ? "erro" : "normal"} />
+  if (!aoClicar) return tile
+  return (
     // eslint-disable-next-line no-restricted-syntax -- cartão de indicador inteiro clicável (filtra o painel): não parece botão
-    <button type="button" onClick={aoClicar} className={classe} aria-pressed={ativo} title="Clique para filtrar o painel">
-      {corpo}
+    <button
+      type="button"
+      onClick={aoClicar}
+      className={cn(
+        "h-full rounded-xl text-left transition-shadow",
+        ativo ? "ring-primary ring-2" : "hover:ring-primary/50 hover:ring-2"
+      )}
+      aria-pressed={ativo}
+      title="Clique para filtrar o painel"
+    >
+      {tile}
     </button>
-  ) : (
-    <div className={classe}>{corpo}</div>
   )
 }
 

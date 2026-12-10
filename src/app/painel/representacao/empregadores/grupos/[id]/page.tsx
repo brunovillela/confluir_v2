@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Handshake, Pencil, Receipt, Users } from "lucide-react"
 
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -36,16 +37,6 @@ export const metadata: Metadata = { title: "Grupo empresarial — Confluir" }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const BASE = "/painel/representacao/empregadores"
-
-function Numero({ rotulo, valor, detalhe }: { rotulo: string; valor: string; detalhe?: string }) {
-  return (
-    <div className="grid content-start gap-1">
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className="text-xl leading-none font-semibold tabular-nums">{valor}</p>
-      {detalhe && <p className="text-muted-foreground text-xs">{detalhe}</p>}
-    </div>
-  )
-}
 
 export default async function GrupoPage({
   params,
@@ -153,29 +144,27 @@ export default async function GrupoPage({
         </Card>
       )}
 
-      <Card className="py-0">
-        <CardContent className="flex flex-wrap gap-x-10 gap-y-3 py-4">
-          <Numero
-            rotulo="Empresas representadas"
-            valor={`${representadas.length} de ${grupo.membros.length}`}
-            detalhe={
-              grupo.membros.length === representadas.length && grupo.membros.length > 0
-                ? "Todas as empresas do grupo"
-                : undefined
-            }
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
+          rotulo="Empresas representadas"
+          valor={`${representadas.length} de ${grupo.membros.length}`}
+          nota={
+            grupo.membros.length === representadas.length && grupo.membros.length > 0
+              ? "Todas as empresas do grupo"
+              : undefined
+          }
+        />
+        <TileIndicador rotulo="Filiados ativos" valor={grupo.filiadosAtivos} />
+        <TileIndicador rotulo="Acordos vigentes" valor={vigentes.length} />
+        <TileIndicador rotulo="Reuniões em 12 meses" valor={reunioes12m} />
+        {grupo.contribuicaoCentralizada && (
+          <TileIndicador
+            rotulo="Empresa pagadora"
+            valor={pagadora?.nome ?? representadas[0]?.nome ?? "—"}
+            nota="Faz o repasse das contribuições"
           />
-          <Numero rotulo="Filiados ativos" valor={grupo.filiadosAtivos.toLocaleString("pt-BR")} />
-          <Numero rotulo="Acordos vigentes" valor={vigentes.length.toLocaleString("pt-BR")} />
-          <Numero rotulo="Reuniões em 12 meses" valor={reunioes12m.toLocaleString("pt-BR")} />
-          {grupo.contribuicaoCentralizada && (
-            <Numero
-              rotulo="Empresa pagadora"
-              valor={pagadora?.nome ?? representadas[0]?.nome ?? "—"}
-              detalhe="Faz o repasse das contribuições"
-            />
-          )}
-        </CardContent>
-      </Card>
+        )}
+      </div>
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <div className="grid min-w-0 content-start gap-4">

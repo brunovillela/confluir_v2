@@ -1,5 +1,5 @@
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
 import type { SituacaoDiaria } from "@/lib/db/diarias"
 import { formatarMoeda } from "@/lib/formato"
 
@@ -73,50 +73,30 @@ export function GrandesNumerosDiarias({
     )
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <NumeroDiaria
+    <div className={GRADE_INDICADORES}>
+      <TileIndicador
         rotulo="Aguardando avaliação"
         valor={aguardando.length.toLocaleString("pt-BR")}
-        detalhe={formatarMoeda(soma(aguardando, true))}
+        nota={formatarMoeda(soma(aguardando, true))}
       />
-      <NumeroDiaria
+      <TileIndicador
         rotulo={`Aprovadas em ${ano}`}
         valor={aprovadasAno.length.toLocaleString("pt-BR")}
-        detalhe={`de ${doAno.length.toLocaleString("pt-BR")} solicitada(s)`}
+        nota={`de ${doAno.length.toLocaleString("pt-BR")} solicitada(s)`}
       />
-      <NumeroDiaria
+      <TileIndicador
         rotulo={`Diárias aprovadas em ${ano}`}
         valor={formatarMoeda(soma(aprovadasAno, false))}
-        detalhe="sem as despesas extras"
+        nota="sem as despesas extras"
       />
-      <NumeroDiaria
+      <TileIndicador
         rotulo={`Despesas extras em ${ano}`}
         valor={formatarMoeda(
           aprovadasAno.reduce((t, s) => t + s.valorDespesas, 0)
         )}
-        detalhe="hospedagem, alimentação, passagem"
+        nota="hospedagem, alimentação, passagem"
       />
       {aoLado}
     </div>
-  )
-}
-
-function NumeroDiaria({
-  rotulo,
-  valor,
-  detalhe,
-}: {
-  rotulo: string
-  valor: string
-  detalhe?: string
-}) {
-  return (
-    <Card>
-      <CardContent>
-        <p className="text-muted-foreground text-xs">{rotulo}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">{valor}</p>
-        {detalhe && <p className="text-muted-foreground mt-1 text-xs">{detalhe}</p>}
-      </CardContent>
-    </Card>
   )
 }
