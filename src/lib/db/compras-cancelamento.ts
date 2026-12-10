@@ -141,6 +141,12 @@ export async function registrarCancelamentoCompra(dados: {
       ...(semNota && dados.comprovante ? { antes: null, depois: dados.comprovante } : {}),
     })
   }
+  // Paga em dinheiro pelo caixa: a devolução volta ao caixa, não ao banco.
+  if (dados.desfecho === "devolucao" && algumaPaga) {
+    const pagas = doFornecimento.filter((o) => texto(o.situacao) === "Paga").map((o) => String(o.id))
+    const aviso = await devolverAoCaixa(pagas, dados.fornecimentoId, dados.processoId, dados.valor, dados.usuarioId)
+    if (aviso) avisos.push(aviso)
+  }
   // Devolução sem nada pago (as ordens foram canceladas): não há dinheiro a voltar.
   if (dados.desfecho === "devolucao" && !algumaPaga) {
     await admin
@@ -155,6 +161,97 @@ export async function registrarCancelamentoCompra(dados: {
   return avisos.length ? { avisos } : {}
 }
 
+/** Início da observação da devolução que voltou ao caixa (o desfazer a reconhece). */
+export const PREFIXO_DEVOLVIDA_AO_CAIXA = "Devolvida em dinheiro ao caixa"
+
+/**
+ * DEVOLUÇÃO AO CAIXA (10/12/2026). Compra paga em dinheiro pelo caixa e
+ * cancelada pelo vendedor com devolução: o dinheiro volta para quem guarda o
+ * caixa, não para o banco. Antes a devolução ia para "devoluções a receber"
+ * (esperando um crédito no extrato que nunca vinha) e o caixa seguia
+ * debitado — caso da compra 2026.1207.1644.1106, R$ 485 no caixa da Simone.
+ *
+ * Só quando TODAS as ordens pagas do fornecimento saíram do caixa e o valor
+ * devolvido cabe no que foi debitado; senão, segue a devolução pelo banco.
+ * Lança uma entrada "devolucao" (soma no saldo, ligada à ordem) em cada caixa
+ * debitado, até o valor, e dá a devolução como recebida. Devolve um aviso
+ * quando o caixa está em prestação de contas ou fechado.
+ */
+async function devolverAoCaixa(
+  ordensPagas: string[],
+  fornecimentoId: string,
+  processoId: string,
+  valor: number | null,
+  usuarioId: string
+): Promise<string | null> {
+  if (!ordensPagas.length) return null
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data: movs } = await admin
+    .from("caixa_movimentacoes")
+    .select("id, conta_id, valor, ordem_pagamento_id, reconhecimento")
+    .eq("emp_proprietaria_id", emp)
+    .in("ordem_pagamento_id", ordensPagas)
+    .eq("situacao", "confirmada")
+    .neq("tipo", "devolucao")
+  const debitos = (movs ?? []).filter((m) => m.reconhecimento !== "nao_reconhecida")
+  const ordensDoCaixa = new Set(debitos.map((m) => String(m.ordem_pagamento_id)))
+  if (!debitos.length || ordensPagas.some((id) => !ordensDoCaixa.has(id))) return null
+  const debitado = centavos(debitos.reduce((s, m) => s + Number(m.valor), 0))
+  const aDevolver = valor ?? debitado
+  if (!(aDevolver > 0) || aDevolver > debitado + 0.005) return null
+
+  const { data: proc } = await admin.from("compras_solicitacoes").select("codigo").eq("id", processoId).maybeSingle()
+  const codigo = texto(proc?.codigo) ?? ""
+  const contaIds = [...new Set(debitos.map((m) => String(m.conta_id)))]
+  const { data: contas } = await admin.from("caixa_contas").select("id, nome, situacao").in("id", contaIds)
+  const contaPor = new Map((contas ?? []).map((c) => [String(c.id), c]))
+
+  let resta = aDevolver
+  const usadas: string[] = []
+  for (const m of debitos) {
+    if (resta <= 0.005) break
+    const parte = centavos(Math.min(resta, Number(m.valor)))
+    const nome = texto(contaPor.get(String(m.conta_id))?.nome) ?? "caixa"
+    const { error } = await admin.from("caixa_movimentacoes").insert({
+      conta_id: m.conta_id,
+      tipo: "devolucao",
+      situacao: "confirmada",
+      valor: parte,
+      descricao: `Devolução da compra ${codigo} cancelada pelo vendedor — o dinheiro volta ao caixa`,
+      criada_por_usuario_id: usuarioId,
+      confirmada_em: new Date().toISOString(),
+      ordem_pagamento_id: m.ordem_pagamento_id,
+      emp_proprietaria_id: emp,
+    })
+    if (error) {
+      console.error("devolverAoCaixa:", error)
+      return "Não foi possível devolver o dinheiro ao caixa: a devolução ficou para o Financeiro receber."
+    }
+    await registrarEvento(String(m.ordem_pagamento_id), "corrigida", usuarioId, `${formatarMoeda(parte)} devolvidos ao caixa "${nome}" (compra cancelada pelo vendedor).`, {
+      campo: "devolucao_ao_caixa",
+      valor: parte,
+      caixa_conta_id: m.conta_id,
+    })
+    resta = centavos(resta - parte)
+    if (!usadas.includes(nome)) usadas.push(nome)
+  }
+  await admin
+    .from("compras_fornecimentos")
+    .update({
+      devolucao_recebida_em: new Date().toISOString(),
+      devolucao_recebida_por_id: usuarioId,
+      devolucao_recebida_obs: `${PREFIXO_DEVOLVIDA_AO_CAIXA} "${usadas.join('", "')}".`,
+    })
+    .eq("id", fornecimentoId)
+
+  const emPrestacao = contaIds.map((id) => contaPor.get(id)).filter((c) => c && c.situacao !== "aberta")
+  const nomes = usadas.join('", "')
+  return emPrestacao.length
+    ? `${formatarMoeda(aDevolver)} voltaram ao caixa "${nomes}", que está ${emPrestacao.some((c) => c?.situacao === "prestacao_pendente") ? "com prestação de contas aguardando: o responsável desfaz o envio e presta contas de novo com o dinheiro em mãos" : "fechado: o valor entra no saldo e vai na próxima prestação de contas"}.`
+    : `${formatarMoeda(aDevolver)} voltaram ao caixa "${nomes}".`
+}
+
 /**
  * Cancelamento parcial: a ordem ainda não paga que comporta o valor é
  * reduzida nele — aí não há crédito nem devolução (paga-se menos). Sem ordem
@@ -163,7 +260,7 @@ export async function registrarCancelamentoCompra(dados: {
 async function cancelamentoParcialNasOrdens(
   ordens: Record<string, unknown>[],
   fornecimentoId: string,
-  dados: { desfecho: DesfechoCancelamento; valor: number | null; usuarioId: string },
+  dados: { processoId: string; desfecho: DesfechoCancelamento; valor: number | null; usuarioId: string },
   motivo: string
 ): Promise<{ avisos?: string[] }> {
   const admin = await createAdminClient()
@@ -193,6 +290,7 @@ async function cancelamentoParcialNasOrdens(
   }
   // Tudo pago (ou em fatura): o valor cancelado vira crédito/devolução; a trilha avisa nas pagas.
   const pagas = ordens.filter((o) => texto(o.situacao) === "Paga")
+  const avisosCaixa: string[] = []
   if (pagas.length) {
     await registrarEvento(pagas.map((o) => String(o.id)), "corrigida", dados.usuarioId, motivo, {
       campo: "cancelamento_compra",
@@ -200,6 +298,10 @@ async function cancelamentoParcialNasOrdens(
       desfecho: dados.desfecho,
       valor: dados.valor,
     })
+    if (dados.desfecho === "devolucao") {
+      const aviso = await devolverAoCaixa(pagas.map((o) => String(o.id)), fornecimentoId, dados.processoId, dados.valor, dados.usuarioId)
+      if (aviso) avisosCaixa.push(aviso)
+    }
   } else if (dados.desfecho === "devolucao") {
     await admin
       .from("compras_fornecimentos")
@@ -211,9 +313,11 @@ async function cancelamentoParcialNasOrdens(
       .eq("id", fornecimentoId)
   }
   const semOrdemQueComporte = ordens.some((o) => !ENCERRADAS.includes(texto(o.situacao) ?? ""))
-  return semOrdemQueComporte
-    ? { avisos: ["Nenhuma ordem em aberto comporta o valor cancelado: ajuste o valor da ordem pelo Financeiro, se for o caso."] }
-    : {}
+  const avisos = [
+    ...avisosCaixa,
+    ...(semOrdemQueComporte ? ["Nenhuma ordem em aberto comporta o valor cancelado: ajuste o valor da ordem pelo Financeiro, se for o caso."] : []),
+  ]
+  return avisos.length ? { avisos } : {}
 }
 
 export type CreditoFornecedor = {
@@ -886,7 +990,13 @@ export async function desfazerCancelamentoCompra(dados: {
       return { erro: `O crédito já foi dado como usado (${texto(f.credito_usado_obs) ?? "sem observação"}).` }
     }
   }
-  if (f.cancelamento_desfecho === "devolucao" && f.devolucao_recebida_em && !String(f.devolucao_recebida_obs ?? "").startsWith("Nada a devolver")) {
+  const devolvidaAoCaixa = String(f.devolucao_recebida_obs ?? "").startsWith(PREFIXO_DEVOLVIDA_AO_CAIXA)
+  if (
+    f.cancelamento_desfecho === "devolucao" &&
+    f.devolucao_recebida_em &&
+    !devolvidaAoCaixa &&
+    !String(f.devolucao_recebida_obs ?? "").startsWith("Nada a devolver")
+  ) {
     return { erro: "A devolução já foi recebida. Desfaça antes a conciliação (ou a marcação) da devolução no Financeiro." }
   }
   if (f.cancelamento_desfecho === "devolucao" && ((await recebidoPorDevolucao([String(f.id)])).get(String(f.id)) ?? 0) > 0.005) {
@@ -961,6 +1071,19 @@ export async function desfazerCancelamentoCompra(dados: {
   )
   const avisos: string[] = [...avisosParcial]
   const texto_ = `Cancelamento da compra pelo vendedor desfeito: ${dados.motivo.trim()}`
+  // Devolução que voltou ao caixa: a entrada sai do saldo (o dinheiro não voltou).
+  if (devolvidaAoCaixa && doFornecimento.length) {
+    const { data: estornadas } = await admin
+      .from("caixa_movimentacoes")
+      .update({ situacao: "cancelada" })
+      .eq("emp_proprietaria_id", emp)
+      .eq("tipo", "devolucao")
+      .eq("situacao", "confirmada")
+      .in("ordem_pagamento_id", doFornecimento.map((o) => String(o.id)))
+      .select("id, valor")
+    const total = centavos((estornadas ?? []).reduce((s, m) => s + Number(m.valor), 0))
+    if (total > 0) avisos.push(`A devolução de ${formatarMoeda(total)} que tinha voltado ao caixa saiu do saldo.`)
+  }
   for (const o of doFornecimento) {
     if (o.situacao === "Cancelada" && String(o.cancelamento_motivo ?? "").startsWith(PREFIXO_MOTIVO)) {
       const r = await alterarSituacaoOrdem(String(o.id), dados.usuarioId, "Em autorização", texto_)

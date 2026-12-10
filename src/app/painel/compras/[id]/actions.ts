@@ -680,6 +680,9 @@ export async function registrarCancelamentoCompraAction(
   revalidarProcesso(processoId)
   revalidatePath("/painel/compras/notas-a-receber")
   revalidatePath("/painel/financeiro/ordens")
+  // Devolução de compra paga em dinheiro volta ao caixa (10/12/2026).
+  revalidatePath("/painel/perfil/caixa")
+  revalidatePath("/painel/financeiro/caixas", "layout")
   return {
     ok: parcial
       ? "Cancelamento parcial registrado."
@@ -711,6 +714,8 @@ export async function desfazerCancelamentoCompraAction(
   revalidatePath("/painel/compras/notas-a-receber")
   revalidatePath("/painel/financeiro/ordens")
   revalidatePath("/painel/financeiro/conciliacao")
+  revalidatePath("/painel/perfil/caixa")
+  revalidatePath("/painel/financeiro/caixas", "layout")
   return { ok: "Cancelamento desfeito.", avisos: r.avisos }
 }
 

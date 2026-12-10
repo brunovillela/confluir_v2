@@ -791,6 +791,17 @@ Ao registrar:
 - nas **pagas**, a ordem continua Paga (o pagamento aconteceu), o comprovante do
   cancelamento vira o documento da despesa (o alerta *Sem nota fiscal* deixa de
   aparecer) e a trilha registra o crédito ou a devolução para o Financeiro.
+- **paga em dinheiro pelo caixa** e devolvida: o valor **volta ao caixa** que
+  pagou (entra no extrato como *Devolução de compra*, somando no saldo) e a
+  devolução já fica recebida — não vai para o extrato do banco. Se o caixa
+  estiver com prestação de contas aguardando, o responsável desfaz o envio e
+  presta contas de novo; desfazendo o cancelamento, a devolução sai do saldo.
+
+<Aviso tipo="atencao" titulo="Lançou a compra por engano?">
+  Isto não é cancelamento pelo vendedor. Peça ao Financeiro para cancelar a
+  compra e a ordem de pagamento: paga em dinheiro, o débito do caixa é
+  cancelado junto.
+</Aviso>
 
 **Créditos com fornecedores.** O crédito fica em aberto na página *Notas a
 receber*, com fornecedor, compra de origem e o **saldo**.

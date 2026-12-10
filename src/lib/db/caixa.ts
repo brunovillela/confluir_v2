@@ -1,4 +1,5 @@
 import "server-only"
+import { ehCreditoCaixa } from "@/lib/caixa-tipos"
 import { tenantAtual } from "@/lib/tenant"
 
 import { lerEmLotes } from "@/lib/db/comum"
@@ -20,7 +21,7 @@ export type SituacaoConta = "fechada" | "aberta" | "prestacao_pendente"
 
 export type MovimentacaoCaixa = {
   id: string
-  tipo: string // aporte | compra | perda | acerto
+  tipo: string // aporte | devolucao (entram) | compra | perda | acerto (saem)
   situacao: string // pendente | confirmada | cancelada | recusada (aporte recusado pelo responsável)
   valor: number
   descricao: string | null
@@ -97,7 +98,7 @@ export function calcularSaldo(
   for (const m of movs) {
     if (m.situacao !== "confirmada") continue
     if (m.reconhecimento === "nao_reconhecida") continue
-    if (m.tipo === "aporte") saldo += Number(m.valor)
+    if (ehCreditoCaixa(m.tipo)) saldo += Number(m.valor)
     else saldo -= Number(m.valor)
   }
   return Math.round(saldo * 100) / 100

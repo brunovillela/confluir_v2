@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { ehCreditoCaixa } from "@/lib/caixa-tipos"
 import Link from "next/link"
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, FileText } from "lucide-react"
 
@@ -64,6 +65,7 @@ export function SituacaoContaBadge({
 
 const ROTULO_TIPO: Record<string, string> = {
   aporte: "Aporte",
+  devolucao: "Devolução de compra",
   compra: "Compra",
   perda: "Perda",
   acerto: "Acerto de conta",
@@ -71,7 +73,7 @@ const ROTULO_TIPO: Record<string, string> = {
 
 /** Crédito soma; débitos subtraem (acerto negativo vira crédito). */
 function valorAssinado(m: MovimentacaoCaixa): number {
-  return m.tipo === "aporte" ? m.valor : -m.valor
+  return ehCreditoCaixa(m.tipo) ? m.valor : -m.valor
 }
 
 type ColunaExtrato = "data" | "tipo" | "beneficiario" | "valor"

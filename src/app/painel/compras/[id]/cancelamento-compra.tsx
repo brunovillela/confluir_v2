@@ -105,7 +105,7 @@ export function RegistrarCancelamentoCompra({
             {(
               [
                 ["credito", "Virou crédito para compras futuras", "Fica em Créditos com fornecedores até ser usado."],
-                ["devolucao", "Foi devolvido", "Estorno no cartão, Pix ou depósito de volta na conta."],
+                ["devolucao", "Foi devolvido", "Estorno no cartão, Pix ou depósito de volta na conta. Paga em dinheiro pelo caixa, o valor volta ao caixa."],
               ] as const
             ).map(([v, rotulo, ajuda]) => (
               <label key={v} className="hover:bg-muted/50 flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm">
