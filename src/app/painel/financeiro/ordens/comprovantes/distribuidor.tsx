@@ -411,7 +411,7 @@ function BuscaCodigo({ onBuscar }: { onBuscar: (codigo: string) => Promise<void>
   const [buscando, setBuscando] = useState(false)
   if (!aberto) {
     return (
-      <Button type="button" size="sm" variant="ghost" className="h-9" onClick={() => setAberto(true)} title="Buscar outra ordem pelo código">
+      <Button type="button" size="sm" variant="ghost" className="h-9" onClick={() => setAberto(true)} dica="Buscar outra ordem pelo código">
         <Search />
       </Button>
     )

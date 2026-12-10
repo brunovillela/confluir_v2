@@ -47,6 +47,52 @@ const PODEM_USAR_SERVICE_ROLE = [
   "src/app/admin/**",
 ];
 
+// Guarda do padrão visual (onda 5 de design, 10/12/2026; regras em DESIGN.md).
+// Aviso, não erro: aponta no editor e no `npm run lint` o que desfaz o padrão,
+// sem travar quem precisa de uma exceção legítima (comente o porquê e use
+// `// eslint-disable-next-line no-restricted-syntax`).
+const PALETA_CRUA =
+  /\b(?:text|bg|border|ring|outline|fill|stroke|from|via|to|divide|decoration)-(?:red|rose|pink|emerald|green|lime|teal|amber|yellow|orange|sky|blue|cyan|indigo|violet|purple|slate|gray|zinc|neutral|stone)-\d{2,3}\b/;
+const MIUDO = /\btext-\[(?:[0-9]|10|11)px\]/;
+const avisoClasse = (re, mensagem) => [
+  { selector: `JSXAttribute[name.name='className'] Literal[value=${re}]`, message: mensagem },
+  { selector: `JSXAttribute[name.name='className'] TemplateElement[value.raw=${re}]`, message: mensagem },
+  { selector: `CallExpression[callee.name='cn'] Literal[value=${re}]`, message: mensagem },
+];
+const REGRAS_DESIGN = [
+  {
+    selector: "JSXOpeningElement[name.name='select']",
+    message: "Use SelectNativo (components/ui/select-nativo) — o mesmo campo em todo o sistema (DESIGN.md).",
+  },
+  {
+    selector: "JSXOpeningElement[name.name='textarea']",
+    message: "Use Textarea (components/ui/textarea).",
+  },
+  {
+    selector: "JSXOpeningElement[name.name='input']:has(JSXAttribute[name.name='type'][value.value=/^(text|email|search|tel|number|date)$/])",
+    message: "Use Input (components/ui/input).",
+  },
+  {
+    selector: "JSXOpeningElement[name.name='table']",
+    message: "Use Table (components/ui/table): texto de 13 px, hover, bordas e a dica de rolagem no celular.",
+  },
+  ...avisoClasse(PALETA_CRUA, "Cor da paleta crua do Tailwind: use os tokens (success/warning/error/info, -fg, muted…) — DESIGN.md › Camadas de cor."),
+  ...avisoClasse(MIUDO, "Texto abaixo de 11 px: use text-2xs (11 px), o piso da interface."),
+  {
+    selector: "CallExpression[callee.name=/^(confirm|alert)$/], CallExpression[callee.object.name='window'][callee.property.name=/^(confirm|alert)$/]",
+    message: "Nada de confirm()/alert() do navegador: confirmarEnvio/confirmar (components/ui/confirmacao) e ErroNoCampo.",
+  },
+  {
+    selector:
+      "JSXOpeningElement[name.name='Badge']:has(JSXAttribute[name.name='variant'][value.value='outline']):has(JSXAttribute[name.name='className'][value.value=/(success|warning|error|info|destructive)/])",
+    message: 'Situação com cor: use a variante do Badge (variant="success" | "warning" | "info" | "error").',
+  },
+  {
+    selector: "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='title']",
+    message: 'Em Button, use dica="…" (Tooltip no mouse e no teclado) no lugar de title.',
+  },
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -71,6 +117,19 @@ const eslintConfig = defineConfig([
   {
     files: PODEM_USAR_SERVICE_ROLE,
     rules: { "no-restricted-imports": "off" },
+  },
+  {
+    files: ["src/app/**/*.tsx", "src/components/**/*.tsx"],
+    ignores: [
+      // Os próprios componentes base e a vitrine deles.
+      "src/components/ui/**",
+      "src/app/style-guide/**",
+      // Telas fora do CSS do sistema (sem tokens) e o texto do manual.
+      "src/app/global-error.tsx",
+      "src/app/links/**",
+      "src/mdx-components.tsx",
+    ],
+    rules: { "no-restricted-syntax": ["warn", ...REGRAS_DESIGN] },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

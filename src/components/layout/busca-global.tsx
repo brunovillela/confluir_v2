@@ -151,6 +151,7 @@ export function BuscaGlobal({ paginas }: { paginas: PaginaBusca[] }) {
       >
         <Search className="size-4" />
         <span className="hidden sm:inline">Buscar…</span>
+        {/* eslint-disable-next-line no-restricted-syntax -- tecla de atalho (kbd) dentro do campo de 32 px */}
         <kbd className="bg-muted text-muted-foreground ml-auto hidden rounded border px-1.5 py-0.5 font-mono text-[10px] sm:inline">
           Ctrl K
         </kbd>

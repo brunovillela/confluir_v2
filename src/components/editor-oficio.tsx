@@ -400,12 +400,14 @@ export function EditorOficio({
   const inserirLink = () => {
     const sel = document.getSelection()
     if (!sel || sel.isCollapsed) {
+      // eslint-disable-next-line no-restricted-syntax -- acompanha o prompt() do link; pede um diálogo próprio (onda 4, pendente)
       window.alert("Selecione o texto que vai virar link.")
       return
     }
     const endereco = window.prompt("Endereço do link (https://… ou mailto:…)", "https://")
     const link = linkSeguro(endereco)
     if (!link) {
+      // eslint-disable-next-line no-restricted-syntax -- acompanha o prompt() do link; pede um diálogo próprio (onda 4, pendente)
       if (endereco && endereco !== "https://") window.alert("Use um endereço que comece com https://, http:// ou mailto:.")
       return
     }

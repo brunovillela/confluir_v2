@@ -63,11 +63,12 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
   (`?pagina=`/`?porPagina=`, prefixo quando há 2+ tabelas na página).
   Padrões: **30** itens em página dedicada à lista, **10** em página
   concorrida (lista dividindo espaço com cards/formulários).
-- **Ordem das seções num hub de módulo** (decisão do Bruno, 10/09/2026):
-  1) cabeçalho da página (título, subtítulo, botões de ação) → 2) grade de
-  áreas do módulo (`GRADE_AREAS`) → 3) grandes indicadores (cartões de
-  número) → 4) o resto (alertas, filtros, tabelas, gráficos). Alerta de
-  configuração pendente vem depois dos indicadores, não antes das áreas.
+- **Ordem das seções num hub de módulo** (10/09/2026, revista em 26/11/2026):
+  1) cabeçalho da página (título, subtítulo, botões de ação) → 2) **alertas**
+  (o que pede ação: pendência, prazo, configuração que falta) → 3) grade de
+  áreas do módulo (`GRADE_AREAS`) → 4) grandes indicadores (cartões de
+  número) → 5) o resto (filtros, tabelas, gráficos). É o que já está em
+  Pessoal e Veículos: quem abre o módulo vê primeiro o que precisa de ação.
 - **Grade de áreas (hubs)**: os cartões de área de todo hub de módulo usam
   `CartaoArea` dentro de `className={GRADE_AREAS}` (components/cartao-area.tsx):
   1 coluna no celular, 2 de `sm`, 3 de `md`, **5 de `xl`**. Nunca uma
@@ -147,6 +148,57 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
 - **Botões**: sempre `Button` (foco, desabilitado e área de toque de 44 px).
   `<button>` cru só onde o elemento não parece botão: célula de calendário,
   ponto de carrossel, linha clicável.
+
+## Componentes do sistema (onda 5, 10/12/2026)
+
+Todos com exemplo no `/style-guide`. Antes de escrever um campo, uma aba ou
+um cartão à mão, procure aqui.
+
+| Para… | Use | Onde |
+|---|---|---|
+| Lista de opções | `SelectNativo` (nunca `<select>`) | ui/select-nativo.tsx |
+| Texto, número, data | `Input`, `Textarea` | ui/input.tsx, ui/textarea.tsx |
+| Anexo | `CampoArquivo` (arrastar, limite, nome do arquivo) | ui/campo-arquivo.tsx |
+| Senha | `CampoSenha` | ui/campo-senha.tsx |
+| Confirmar antes de enviar | `confirmarEnvio(e, …)` / `await confirmar(…)` | ui/confirmacao.tsx |
+| Campo que faltou | `ErroNoCampo` (+ `useEnvioFormulario`) | ui/erro-no-campo.tsx |
+| Título da página | `CabecalhoPagina` | cabecalho-pagina.tsx |
+| Seções da mesma coisa | `AbasLink` | pessoal/abas-link.tsx |
+| Modo de ver, período | `Alternador` / `AbasVisao` | alternador.tsx, abas-visao.tsx |
+| Lista longa | `Paginacao` + `lerPaginacao`/`paginar` | paginacao.tsx, lib/paginacao.ts |
+| Lista vazia | `EstadoVazio` | estado-vazio.tsx |
+| Número de módulo | `TileIndicador` | graficos/tile.tsx |
+| Número do Painel | `KpiHud` dentro de `.hud-fundo` | painel/hud.tsx |
+| Carregamento | `EsqueletoHub/Lista/Ficha/Formulario` | layout/esqueleto-hub.tsx |
+
+**Classes HUD** (globals.css), só no Painel, que é identidade e fica à parte:
+`.hud-fundo` (fundo com grade), `.hud-cartao`, `.hud-rotulo` (11 px,
+caixa-alta), `.hud-numero` / `.hud-numero-destaque` (mono, degradê da
+marca) e `.hud-abas` / `.hud-aba`.
+
+### Guarda no lint
+
+`eslint.config.mjs` (`REGRAS_DESIGN`) avisa, em `src/app` e
+`src/components` (fora de `components/ui` e do style-guide):
+
+- `<select>`, `<textarea>`, `<table>` e `<input type="text|email|…">` crus;
+- cor da paleta crua (`text-emerald-700`, `bg-red-50`…) e texto abaixo de
+  11 px (`text-[10px]`);
+- `confirm()` e `alert()`;
+- `Badge variant="outline"` com cor de situação;
+- `title` em `Button` (é `dica`).
+
+É aviso, não erro. Exceção legítima leva o porquê no próprio comentário:
+`// eslint-disable-next-line no-restricted-syntax -- contador de 16 px`.
+Hoje restam só os avisos de `<table>` em telas antigas (41), a trocar
+quando a tela for mexida.
+
+### Celular
+
+`tests/e2e/celular.spec.ts` abre as 20 telas principais a 375 px e falha
+se a página rolar de lado ou se algum elemento passar da borda fora de um
+contêiner que rola. Rodar com o demo no ar: `npm run test:e2e -- celular`.
+Tela nova importante entra na lista `TELAS`.
 
 ## Como adicionar um componente novo sem quebrar o sistema
 

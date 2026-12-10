@@ -65,6 +65,7 @@ export function CampoCodigo({
     <div className="flex gap-2" id={id}>
       <input type="hidden" name={name} value={valor} />
       {Array.from({ length: digitos }, (_, i) => (
+        // eslint-disable-next-line no-restricted-syntax -- uma caixa por dígito do código, com foco e colagem próprios
         <input
           key={i}
           ref={(el) => {

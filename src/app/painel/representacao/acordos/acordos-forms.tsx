@@ -181,7 +181,7 @@ export function AcordoForm({
                 size="sm"
                
                 onClick={() => marcarGrupo(g.fonteIds)}
-                title={`Marca as ${g.fonteIds.length} empresa(s) representada(s) do grupo`}
+                dica={`Marca as ${g.fonteIds.length} empresa(s) representada(s) do grupo`}
               >
                 <Plus />
                 {g.nome}

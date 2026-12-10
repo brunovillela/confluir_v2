@@ -290,7 +290,7 @@ export function ListaLogistica({
           <Button
             size="sm"
             disabled={pendente || marcados.size === 0 || marcados.size > LOTE_ENCAMINHAMENTO || !depto}
-            title={marcados.size > LOTE_ENCAMINHAMENTO ? `No máximo ${LOTE_ENCAMINHAMENTO} por vez` : undefined}
+            dica={marcados.size > LOTE_ENCAMINHAMENTO ? `No máximo ${LOTE_ENCAMINHAMENTO} por vez` : undefined}
             onClick={async () => {
               if (!(await confirmar({ titulo: `Encaminhar ${marcados.size} pedido(s) à Viagens?`, descricao: "Cada pessoa vira um pedido de viagem, com as passagens e a hospedagem informadas, ligado ao evento e ao projeto do congresso. A equipe recebe um só aviso.", confirmar: "Encaminhar" }))) return
               iniciar(async () => {

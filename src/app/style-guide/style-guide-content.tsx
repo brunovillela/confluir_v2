@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import {
   AlertCircle,
   Check,
@@ -10,6 +10,7 @@ import {
   Inbox,
   Pencil,
   Plus,
+  Trash2,
   TriangleAlert,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -24,6 +25,13 @@ import { Alternador } from "@/components/alternador"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { EsqueletoFicha, EsqueletoFormulario, EsqueletoLista } from "@/components/layout/esqueleto-hub"
+import { KpiHud } from "@/components/painel/hud"
+import { Paginacao } from "@/components/paginacao"
+import { AbasLink } from "@/components/pessoal/abas-link"
+import { TileIndicador } from "@/components/graficos/tile"
+import { CampoArquivo } from "@/components/ui/campo-arquivo"
+import { confirmar } from "@/components/ui/confirmacao"
+import { ErroNoCampo } from "@/components/ui/erro-no-campo"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -249,6 +257,7 @@ function FormularioExemplo() {
 
 export function StyleGuideContent() {
   const [progresso] = useState(64)
+  const [faltaMotivo, setFaltaMotivo] = useState<{ erro?: string; campo?: string }>({})
 
   return (
     <div className="grid gap-8">
@@ -769,6 +778,69 @@ export function StyleGuideContent() {
             <EsqueletoFicha />
           </div>
         </div>
+      </Secao>
+
+      {/* ── Componentes do sistema (onda 5) ───────────────────────── */}
+      <Secao titulo="Componentes do sistema">
+        <Linha rotulo="AbasLink (seções da mesma coisa, com atalhos)">
+          <AbasLink
+            rotulo="Seções"
+            abas={[
+              { href: "/style-guide?s=1", rotulo: "Ativos", ativo: true, contador: 48 },
+              { href: "/style-guide?s=2", rotulo: "Desligados", ativo: false, contador: 7 },
+            ]}
+            atalhos={[{ href: "/style-guide", rotulo: "Férias" }]}
+          />
+        </Linha>
+        <Linha rotulo="CampoArquivo">
+          <div className="w-full max-w-md">
+            <CampoArquivo name="exemplo" accept=".pdf" />
+          </div>
+        </Linha>
+        <Linha rotulo="Confirmação do sistema (confirmar / confirmarEnvio)">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              if (await confirmar("Excluir este exemplo? Nada será apagado de verdade.")) toast.success("Confirmado")
+            }}
+          >
+            <Trash2 /> Excluir…
+          </Button>
+        </Linha>
+        <Linha rotulo="ErroNoCampo (motivo que faltou)">
+          <form
+            className="grid w-full max-w-md gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const v = new FormData(e.currentTarget).get("motivo")
+              setFaltaMotivo(v ? {} : { erro: "Informe o motivo.", campo: "motivo" })
+            }}
+          >
+            <Textarea name="motivo" placeholder="Motivo da devolução" onChange={() => setFaltaMotivo({})} />
+            <ErroNoCampo estado={faltaMotivo} />
+            <Button type="submit" size="sm" className="justify-self-start">
+              Devolver
+            </Button>
+          </form>
+        </Linha>
+        <Linha rotulo="Paginacao (dirigida pela URL)">
+          <Suspense>
+            <Paginacao total={137} pagina={2} totalPaginas={5} porPagina={30} padrao={30} />
+          </Suspense>
+        </Linha>
+        <Linha rotulo="TileIndicador (cartão de número nos módulos)">
+          <div className="grid w-full gap-3 sm:grid-cols-2">
+            <TileIndicador rotulo="Filiados ativos" valor="4.812" delta={{ texto: "+38", sinal: 1 }} deltaRotulo="no mês" sparkline={[4700, 4720, 4731, 4740, 4752, 4760, 4771, 4775, 4790, 4798, 4805, 4812]} />
+            <TileIndicador rotulo="Ordens vencidas" valor="3" delta={{ texto: "+2", sinal: 1 }} deltaRotulo="na semana" subirEhBom={false} />
+          </div>
+        </Linha>
+        <Linha rotulo="KpiHud (só no Painel, dentro de .hud-fundo)">
+          <div className="hud-fundo grid w-full gap-3 sm:grid-cols-2">
+            <KpiHud rotulo="A pagar hoje" valor="R$ 12.400" destaque />
+            <KpiHud rotulo="Pendências" valor="7" alerta nota="3 passaram do prazo" />
+          </div>
+        </Linha>
       </Secao>
     </div>
   )

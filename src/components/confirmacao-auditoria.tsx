@@ -283,7 +283,7 @@ export function ConfirmacaoAuditoria({
               type="button"
               onClick={confirmar}
               disabled={temBloqueio || faltaJustificar.length > 0 || pendente}
-              title={
+              dica={
                 temBloqueio
                   ? "Há bloqueio: ajuste antes de registrar."
                   : faltaJustificar.length

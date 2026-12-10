@@ -509,6 +509,32 @@ grandes.
 
 ## Onda 5 — Manter o padrão (para não regredir de novo)
 
+**Situação (10/12/2026): Onda 5 feita.** O DESIGN.md tem a seção "Componentes do sistema", com a guarda no lint e o teste de celular.
+
+- **5.1 feito.**
+  - A ordem do hub foi corrigida: alertas logo depois do cabeçalho, antes das áreas.
+  - Uma tabela "Para… / Use / Onde" lista os 14 componentes do sistema, com as classes HUD.
+- **5.2 feito.**
+  - O `/style-guide` ganhou `AbasLink`, `CampoArquivo`, confirmação, `ErroNoCampo`, `Paginacao`, `TileIndicador` e `KpiHud`.
+  - Na onda 4 já tinham entrado a `dica` e os esqueletos. `CabecalhoPagina`, `Alternador`, `EstadoVazio` e `SelectNativo` já estavam.
+  - `SituacaoBadge`, `BarraBusca`, `Indicador` e `Bloco` não viraram componentes: as ondas 2 e 3 resolveram com as variantes do `Badge`, o `Input` com ícone, o `TileIndicador` e o `Card`.
+- **5.3 feito, como aviso.**
+  - `REGRAS_DESIGN` no `eslint.config.mjs` cobre:
+    - `select`, `textarea`, `table` e `input` de texto crus;
+    - paleta crua e texto abaixo de 11 px;
+    - `confirm`/`alert`;
+    - `Badge` outline com cor de situação;
+    - `title` em `Button`.
+  - Na primeira passada, fora as tabelas, o lint apontou 20 casos:
+    - 6 `title` em `Button` viraram `dica`;
+    - 2 verdes crus do e-mail (Gestão) viraram `text-success-fg`;
+    - 9 exceções ganharam o porquê no comentário (contadores de 16 px, tecla de atalho, código Pix, caixas de dígito, impressão do ofício, `alert` do editor de ofício);
+    - 3 ficaram (2 `select` em Atendimentos e 1 `title` em Cadastros pendentes), em arquivos que outra frente está editando.
+  - Restam 41 avisos de `<table>` crua em telas antigas, a trocar quando cada tela for mexida.
+- **5.4 feito.**
+  - `tests/e2e/celular.spec.ts` abre 20 telas a 375 px e falha se a página rolar de lado ou se um elemento passar da borda fora de um contêiner que rola. As 20 passam.
+  - Controle: um elemento de 600 px posto na página é acusado.
+
 Os selects copiados, apontados em 03/10 (168 cópias), passaram para 182 mesmo
 com o `SelectNativo` pronto. Sem guarda, o padrão volta a se desfazer.
 

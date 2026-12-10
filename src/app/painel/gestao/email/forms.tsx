@@ -200,7 +200,7 @@ export function OrigensBloqueio({ endereco, origens, podeCorrigir }: { endereco:
   if (!origens || origens.length === 0) {
     return (
       <div className="grid gap-1 text-xs">
-        {estado.ok && <span className="text-emerald-700 dark:text-emerald-400">{estado.ok}</span>}
+        {estado.ok && <span className="text-success-fg">{estado.ok}</span>}
         <span className="text-muted-foreground">{origens === null ? "Não foi possível conferir os cadastros agora." : "Não encontrado nos cadastros (pode ter sido digitado num código de acesso ou formulário)"}</span>
       </div>
     )
@@ -220,7 +220,7 @@ export function OrigensBloqueio({ endereco, origens, podeCorrigir }: { endereco:
           </li>
         ))}
       </ul>
-      {estado.ok && <span className="text-emerald-700 dark:text-emerald-400">{estado.ok}</span>}
+      {estado.ok && <span className="text-success-fg">{estado.ok}</span>}
       {editaveis.length > 0 && podeCorrigir && (
         aberto ? (
           <form action={action} {...envio} className="mt-1 grid gap-1.5">

@@ -94,6 +94,7 @@ export function CabecalhoPortal({
           >
             <Bell />
             {naoLidos > 0 && (
+              // eslint-disable-next-line no-restricted-syntax -- contador redondo de 16 px: 11 px não cabe
               <span className="bg-primary text-primary-foreground absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums">
                 {seloNaoLidos(naoLidos)}
               </span>

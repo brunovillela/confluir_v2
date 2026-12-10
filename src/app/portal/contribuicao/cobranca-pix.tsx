@@ -24,6 +24,7 @@ export function CopiaECola({ codigo }: { codigo: string }) {
         {copiado ? "Copiado!" : "Copiar código Pix"}
       </Button>
       {/* 12 px, o piso da escala (A178): o código é para conferir, não para ler de relance — e com a letra maior ocupa mais linhas. */}
+      {/* eslint-disable-next-line no-restricted-syntax -- exibição do código Pix (copiar e colar), não campo de formulário */}
       <textarea readOnly value={codigo} rows={4} className="bg-muted/40 w-full rounded-md border p-2 font-mono text-xs leading-snug break-all" onFocus={(e) => e.currentTarget.select()} aria-label="Código Pix copia e cola" />
     </div>
   )

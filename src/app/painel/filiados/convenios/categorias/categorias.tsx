@@ -53,7 +53,7 @@ function LinhaCategoria({ categoria }: { categoria: CategoriaConvenio }) {
             aria-label="Excluir categoria"
             className="text-destructive hover:text-destructive"
             disabled={excluindo || categoria.total > 0}
-            title={categoria.total > 0 ? "Mova os convênios antes de excluir" : undefined}
+            dica={categoria.total > 0 ? "Mova os convênios antes de excluir" : undefined}
           >
             <Trash2 />
           </Button>

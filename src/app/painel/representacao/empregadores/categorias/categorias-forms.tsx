@@ -137,7 +137,7 @@ export function LinhaCategoria({
               size="sm"
               variant="ghost"
               disabled={excluindo || fontes > 0}
-              title={fontes > 0 ? "Mude a categoria das fontes antes de excluir" : undefined}
+              dica={fontes > 0 ? "Mude a categoria das fontes antes de excluir" : undefined}
               className="text-destructive hover:text-destructive"
             >
               {excluindo ? <Loader2 className="animate-spin" /> : <Trash2 />}
