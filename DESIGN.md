@@ -126,7 +126,9 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
   - Mensagem só de texto nunca é caixa feita à mão
     (`border-warning/40 bg-warning/10…`): é `Alert`. Caixa tingida fica
     para **zona com conteúdo** (formulário de exclusão, resultado de importação,
-    dados de uma reserva).
+    dados de uma reserva) e para **aviso com ação** — mensagem e botões em
+    `flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3`,
+    porque o `AlertAction` (canto, absoluto) só comporta um botão pequeno.
 - **Confirmação e erro**: `confirmarEnvio(e, "Excluir…? explicação")` (no
   `onSubmit` ou no `onClick` do botão de envio) ou `await confirmar(…)`; nunca
   `confirm()`. Campo obrigatório que faltou: `ErroNoCampo` junto do campo,

@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Info,
   Inbox,
+  Pencil,
   Plus,
   TriangleAlert,
 } from "lucide-react"
@@ -22,6 +23,7 @@ import {
 import { Alternador } from "@/components/alternador"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 import { EstadoVazio } from "@/components/estado-vazio"
+import { EsqueletoFicha, EsqueletoFormulario, EsqueletoLista } from "@/components/layout/esqueleto-hub"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -741,6 +743,32 @@ export function StyleGuideContent() {
             <EstadoVazio>Nenhuma ordem neste período.</EstadoVazio>
           </CardContent>
         </Card>
+      </Secao>
+
+      {/* ── Retorno e acabamento (onda 4) ─────────────────────────── */}
+      <Secao titulo="Dica e carregamento">
+        <Linha rotulo="Button com dica (mouse e teclado)">
+          <Button variant="ghost" size="icon" dica="Editar">
+            <Pencil />
+          </Button>
+          <Button variant="outline" size="sm" dica="Baixa a planilha com os filtros aplicados">
+            Exportar
+          </Button>
+        </Linha>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-3 rounded-lg border p-3">
+            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">EsqueletoLista</span>
+            <EsqueletoLista linhas={4} />
+          </div>
+          <div className="grid gap-3 rounded-lg border p-3">
+            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">EsqueletoFormulario</span>
+            <EsqueletoFormulario campos={4} />
+          </div>
+          <div className="grid gap-3 rounded-lg border p-3 lg:col-span-2">
+            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">EsqueletoFicha</span>
+            <EsqueletoFicha />
+          </div>
+        </div>
       </Secao>
     </div>
   )

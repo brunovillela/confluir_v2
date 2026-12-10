@@ -97,11 +97,12 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
 
 **Situação (10/12/2026): Onda 4 em parte.** As regras estão no DESIGN.md, em "Retorno ao usuário e acabamento".
 
-- **4.1 feito.**
+- **4.1 feito em parte.**
   - A regra Alert/Toast/Faixa foi escrita.
   - As mensagens só de texto feitas à mão viraram `Alert`: linha removida (Linhas), funcionário e vínculo excluídos (Funcionários) e área negada (Hotel).
   - A contagem da avaliação (43) somava caixas que são zonas com conteúdo: exclusão com formulário, resultado de importação, cancelamento da compra, reserva. Essas ficam tingidas, como manda a regra.
   - As faixas do portal e do hotel também ficam.
+  - Os "avisos com ação" (mensagem e botões: nota a receber em `compras/[id]`, envio do RH no controle de receitas, falta de dados bancários no lote de reembolsos) ficam tingidos, e a regra foi escrita. **Pendente:** conferir uma a uma as outras ~20 caixas tingidas.
 - **4.2 feito.**
   - 15 `confirm()` passaram a `confirmarEnvio`/`confirmar`, em 11 arquivos.
   - Os 4 `alert()` de "informe o motivo" passaram a `ErroNoCampo`, junto do campo.
@@ -118,6 +119,8 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
     - 34 de formulário, em novo/editar;
     - 39 de lista, em páginas com tabela cujo esqueleto herdado não era de lista;
     - a raiz de Gestão (hub) e a de Espaços (lista).
+  - Em Gestão, as subpáginas sem esqueleto (auditoria, controle de acesso, linha do tempo) ganharam o de lista, para não herdar o do hub.
+  - **Pendente:** as páginas de Financeiro, Institucional e Representação que não são lista nem ficha continuam herdando o esqueleto do hub.
 - **4.6 feito.**
   - A regra de tamanhos de ícone foi escrita.
   - O `⚠` da classificação da CAT virou `TriangleAlert`, e o texto de Abastecimentos que citava o `⚠` foi corrigido.
