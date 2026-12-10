@@ -65,6 +65,8 @@ import { ComprovanteAcoes } from "./comprovante-envio"
 import { LinhaDoTempoProcesso, type EtapaProcesso } from "./linha-do-tempo"
 import { AnexarNotaMarketplace, VincularVendedor } from "./marketplace-nota"
 import { DesfazerCancelamentoCompra, MarcarCreditoUsado, RegistrarCancelamentoCompra } from "./cancelamento-compra"
+import { CancelarLancamentoBotao } from "./cancelar-lancamento"
+import { analisarCancelamentoLancamento, resumoDasOrdens } from "@/lib/db/compras-cancelar-lancamento"
 import { creditoAbatidoNasOrdens, creditosDoFornecedor } from "@/lib/db/compras-cancelamento"
 import { hojeSP } from "@/lib/db/comum"
 import { AnexarRpaAssinadoBotao } from "../rpa/rpa-forms"
@@ -290,6 +292,15 @@ export default async function ProcessoCompraPage({
       "aquisicoes_comprador",
       "aquisicoes_compra_direta",
     ])
+
+  // Cancelar lançamento (10/12/2026): compra direta lançada por engano.
+  const lancamento =
+    processo.aquisicao_direta === true &&
+    processo.comprado &&
+    !processo.cancelado &&
+    (podeAjustar || podeAcessar(sessao.permissoes, "financeiro_pagamento"))
+      ? await analisarCancelamentoLancamento(processo.id)
+      : null
 
   // Valor fora da escala das ordens (vírgula no lugar errado, 23/11/2026).
   const valorConta = processo.comprado && !processo.cancelado ? await valorDaCompraFrenteAsOrdens(processo.id) : null
@@ -570,6 +581,14 @@ export default async function ProcessoCompraPage({
                 </Button>
               )}
             {podeCancelar && <CancelarProcessoBotao processoId={processo.id} />}
+            {lancamento && (
+              <CancelarLancamentoBotao
+                processoId={processo.id}
+                bloqueio={lancamento.bloqueio}
+                ordens={resumoDasOrdens(lancamento.ordens)}
+                avisos={lancamento.avisos}
+              />
+            )}
           </div>
         </div>
         <p className="text-muted-foreground mt-1 text-xs">

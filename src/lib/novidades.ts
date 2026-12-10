@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-10",
     titulo: "Plano de saúde no relatório de funcionários, e-mails bloqueados e campos de formulário iguais",
     itens: [
+      { modulo: "Aquisição", texto: "Compra direta: novo botão Cancelar lançamento, para compra lançada por engano (em duplicidade, no valor errado). Cancela a compra e as ordens dela num passo só e, se foi paga em dinheiro pelo caixa, tira o débito e o saldo volta. Não vale para ordem já paga pelo banco ou pelo cartão, nem com o mês fechado ou a prestação de contas aprovada." },
       { modulo: "Aquisição", texto: "Compra cancelada pelo vendedor: quando a compra foi paga em dinheiro pelo caixa e o dinheiro foi devolvido, o valor volta ao caixa que pagou (entrada Devolução de compra no extrato) e a devolução já fica recebida — antes ficava esperando um crédito no banco e o caixa seguia debitado. Desfazer o cancelamento tira a devolução do saldo." },
       { modulo: "Meu perfil", texto: "Meu caixa: o extrato ganhou a entrada Devolução de compra — o dinheiro de uma compra em dinheiro cancelada pelo vendedor, que volta ao caixa." },
       { modulo: "Filiados", texto: "Prontuário: as CATs (comunicações de acidente de trabalho) ligadas ao filiado aparecem na linha do tempo, na data do acidente, com o número e o empregador. Diagnóstico e lesão ficam só em Saúde › CAT. As 1.911 CATs já ligadas entraram no prontuário; desligar a CAT do filiado tira a nota." },

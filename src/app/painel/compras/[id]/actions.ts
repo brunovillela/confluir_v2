@@ -794,3 +794,32 @@ export async function usarValorDasOrdensAction(_prev: EstadoForm, formData: Form
   // O alerta some com o valor certo: o aviso de feito vem pela URL.
   redirect(`/painel/compras/${processoId}?valor_corrigido=1`)
 }
+
+/**
+ * Cancelar lançamento (10/12/2026): compra direta lançada por engano. Quem
+ * lança compras (no escopo do processo), o comprador ou o Financeiro.
+ */
+export async function cancelarLancamentoAction(
+  _prev: EstadoForm,
+  formData: FormData
+): Promise<EstadoForm & { avisos?: string[] }> {
+  const sessao = await requirePermissao("aquisicoes_compras_edicao", [
+    "aquisicoes_comprador",
+    "aquisicoes_compra_direta",
+    "financeiro_pagamento",
+  ])
+  const processoId = texto(formData, "processo_id")
+  if (!processoId) return { erro: "Processo inválido." }
+  if (!podeAcessar(sessao.permissoes, "aquisicoes_comprador") && !podeAcessar(sessao.permissoes, "financeiro_pagamento")) {
+    await garantirEscopoDoProcesso(sessao.usuario.id, processoId)
+  }
+  const { cancelarLancamentoCompra } = await import("@/lib/db/compras-cancelar-lancamento")
+  const r = await cancelarLancamentoCompra(processoId, sessao.usuario.id, texto(formData, "motivo"))
+  if (r.erro) return { erro: r.erro }
+  revalidarProcesso(processoId)
+  revalidatePath("/painel/compras/notas-a-receber")
+  revalidatePath("/painel/financeiro/ordens")
+  revalidatePath("/painel/perfil/caixa")
+  revalidatePath("/painel/financeiro/caixas", "layout")
+  return { ok: "Lançamento cancelado: a compra e as ordens dela foram canceladas.", avisos: r.avisos }
+}
