@@ -434,7 +434,15 @@ export async function gravarImportacao(
 ): Promise<{ ok?: string; erro?: string }> {
   const conferidas = await conferirImportacao(congressoId, linhas, padroes)
   const novas = conferidas.filter((l) => l.situacao === "nova")
-  if (!novas.length) return { erro: "Nenhuma linha nova para incluir." }
+  // Quem tem problema (base não cadastrada, CPF inválido…) não entra: diz quem e por quê, para não
+  // parecer que "já estava lá".
+  const problemas = conferidas.filter((l) => l.situacao === "problema")
+  const listaProblemas = problemas
+    .slice(0, 5)
+    .map((l) => `${l.nome || `linha ${l.linha}`} (${l.motivo ?? "problema"})`)
+    .join("; ")
+  const textoProblemas = problemas.length ? `${problemas.length} com problema, não incluído(s): ${listaProblemas}${problemas.length > 5 ? "…" : ""}` : ""
+  if (!novas.length) return { erro: problemas.length ? `Nenhuma linha pôde ser incluída. ${textoProblemas}.` : "Nenhuma linha nova para incluir." }
   let gravadas = 0
   const falhas: string[] = []
   for (const l of novas) {
@@ -462,9 +470,9 @@ export async function gravarImportacao(
     else gravadas++
   }
   await vincularFichas(congressoId)
-  const pulos = conferidas.length - novas.length
+  const jaEstavam = conferidas.filter((l) => l.situacao === "ja_esta").length
   return {
-    ok: `${gravadas} participante(s) incluído(s)${pulos ? `; ${pulos} linha(s) já estavam ou tinham problema` : ""}${falhas.length ? `; falharam: ${falhas.slice(0, 5).join("; ")}` : ""}.`,
+    ok: `${gravadas} participante(s) incluído(s)${jaEstavam ? `; ${jaEstavam} já estavam` : ""}${textoProblemas ? `; ${textoProblemas}` : ""}${falhas.length ? `; falharam: ${falhas.slice(0, 5).join("; ")}` : ""}.`,
   }
 }
 

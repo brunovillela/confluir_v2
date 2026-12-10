@@ -33,6 +33,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Cadastro: os e-mails da ficha, do vínculo e os outros e-mails do filiado passam a ser guardados sempre em minúsculas e sem espaço nas pontas; os que estavam com maiúscula ou espaço sobrando foram acertados.
 - Prontuário: passa a registrar sozinho a filiação feita em Novo filiado; o que a equipe muda em Editar cadastro (nome, e-mails, telefones, endereço, nascimento, forma de recebimento), com o valor antes e depois; a conta bancária incluída, alterada ou excluída pelo painel (sem os números da conta); o pedido de não receber comunicados e a volta, por qualquer caminho (link do e-mail, portal ou secretaria); e o efeito suspensivo concedido ou revogado em Direitos, com a justificativa.
 
+### Representação Sindical
+
+- Congressos: "Levar ao …" e "Importar planilha" dizem quem não entrou e por quê (base não cadastrada no destino, CPF inválido). Antes, quando os eleitos ficavam de fora por problema, a mensagem dizia "todos já estavam lá".
+
 ### Pessoal
 
 - Funcionários → Relatório: novas colunas de Plano de saúde (plano, vidas, mensalidade do mês, parte da entidade, desconto do funcionário e alertas — a mesma conta da conferência do mês), filtro por titulares, fora do plano ou com alerta, atalho pronto Plano de saúde e, no Resumo, o total do mês. As colunas se preenchem quando o contrato e as adesões estiverem cadastrados em Pessoal → Plano de saúde.
