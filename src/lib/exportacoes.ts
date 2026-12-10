@@ -56,6 +56,7 @@ export const RECURSOS_EXPORTACAO = {
   eventos_certificados: { rotulo: "Certificados de participação do evento", categorias: ["identificacao"] },
   ia_uso: { rotulo: "Uso da IA (Gestão)", categorias: ["identificacao"] },
   email_envios: { rotulo: "E-mails enviados (Gestão)", categorias: ["identificacao"] },
+  email_bloqueios: { rotulo: "E-mails bloqueados (Gestão)", categorias: ["identificacao"] },
 } as const satisfies Record<string, { rotulo: string; categorias: readonly CategoriaExportada[] }>
 
 export type RecursoExportacao = keyof typeof RECURSOS_EXPORTACAO

@@ -194,16 +194,20 @@ export async function salvarControlesEmail(c: ControlesEmail, mudancas: string[]
   return {}
 }
 
+/** Registro na linha do tempo da Gestão (área e-mail), para quem corrige fora deste arquivo. */
+export const registrarEventoEmail = registrarEvento
+
 export type BloqueioEmail = { id: string; endereco: string; motivo: string | null; origem: "rejeicao" | "manual"; criadoEm: string; criadoPor: string | null }
 
-export async function listarBloqueios(busca: string | null, limite = 200): Promise<{ disponivel: boolean; total: number; bloqueios: BloqueioEmail[] }> {
+export async function listarBloqueios(busca: string | null, limite = 200, desde = 0): Promise<{ disponivel: boolean; total: number; bloqueios: BloqueioEmail[] }> {
   const emp = await tenantAtual()
   let q = createServiceClient()
     .from("email_bloqueios")
     .select("id, endereco, motivo, origem, criado_em, criado_por", { count: "exact" })
     .eq("emp_proprietaria_id", emp)
     .order("criado_em", { ascending: false })
-    .limit(limite)
+    .order("id")
+    .range(desde, desde + limite - 1)
   const b = busca?.trim().toLowerCase().replace(/[%_,()]/g, "")
   if (b) q = q.ilike("endereco", `%${b}%`)
   const { data, error, count } = await q

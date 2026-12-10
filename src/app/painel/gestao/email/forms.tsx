@@ -1,7 +1,8 @@
 "use client"
 
-import { useActionState } from "react"
-import { Ban, Loader2, Save, Undo2 } from "lucide-react"
+import { useActionState, useState } from "react"
+import Link from "next/link"
+import { Ban, Loader2, Pencil, Save, Trash2, Undo2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -11,8 +12,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { type EstadoForm } from "@/lib/contas"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { descreverOrigem, origemEditavel, textoConfirmacaoCorrecao, type OrigemEmail } from "@/lib/email-bloqueios-origem"
 
-import { bloquearEnderecoAction, liberarEnderecoAction, salvarControlesEmailAction } from "./actions"
+import { bloquearEnderecoAction, corrigirEmailBloqueadoAction, liberarEnderecoAction, salvarControlesEmailAction } from "./actions"
 
 function Retorno({ estado }: { estado: EstadoForm }) {
   if (estado.ok) {
@@ -170,5 +172,78 @@ export function LiberarBotao({ id, endereco }: { id: string; endereco: string })
       </Button>
       {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
     </form>
+  )
+}
+
+/**
+ * Onde o endereço bloqueado aparece e, se der, a correção na origem: trocar
+ * pelo novo e-mail ou excluir dos cadastros editáveis (com confirmação).
+ */
+export function OrigensBloqueio({ endereco, origens, podeCorrigir }: { endereco: string; origens: OrigemEmail[] | null; podeCorrigir: boolean }) {
+  const [aberto, setAberto] = useState(false)
+  const [estado, action, pendente] = useActionState<EstadoForm, FormData>(corrigirEmailBloqueadoAction.bind(null, endereco), {})
+  const editaveis = (origens ?? []).filter((o) => origemEditavel(o.tipo))
+  const envio = useEnvioFormulario(action, estado, {
+    antes: (e) => {
+      const botao = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+      const excluir = botao?.value === "excluir"
+      const novo = String(new FormData(e.currentTarget).get("novo") ?? "").trim().toLowerCase()
+      if (!excluir && !novo) return
+      confirmarEnvio(e, {
+        descricao: textoConfirmacaoCorrecao(endereco, editaveis, excluir ? null : novo),
+        confirmar: excluir ? "Excluir" : "Trocar",
+        destrutivo: excluir,
+      })
+    },
+  })
+
+  if (!origens || origens.length === 0) {
+    return (
+      <div className="grid gap-1 text-xs">
+        {estado.ok && <span className="text-emerald-700 dark:text-emerald-400">{estado.ok}</span>}
+        <span className="text-muted-foreground">{origens === null ? "Não foi possível conferir os cadastros agora." : "Não encontrado nos cadastros (pode ter sido digitado num código de acesso ou formulário)"}</span>
+      </div>
+    )
+  }
+  return (
+    <div className="grid gap-1 text-xs">
+      <ul className="grid gap-0.5">
+        {origens.map((o) => (
+          <li key={`${o.tipo}:${o.id}`}>
+            {o.href ? (
+              <Link href={o.href} className="hover:underline">
+                {descreverOrigem(o)}
+              </Link>
+            ) : (
+              <span className="text-muted-foreground">{descreverOrigem(o)}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {estado.ok && <span className="text-emerald-700 dark:text-emerald-400">{estado.ok}</span>}
+      {editaveis.length > 0 && podeCorrigir && (
+        aberto ? (
+          <form action={action} {...envio} className="mt-1 grid gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Input name="novo" type="email" placeholder="novo e-mail" className="h-8 w-56" autoComplete="off" aria-label={`Novo e-mail no lugar de ${endereco}`} />
+              <Button type="submit" name="acao" value="trocar" size="sm" variant="outline" disabled={pendente}>
+                {pendente ? <Loader2 className="animate-spin" /> : <Save />}
+                Trocar
+              </Button>
+              <Button type="submit" name="acao" value="excluir" size="sm" variant="ghost" className="text-destructive" disabled={pendente}>
+                <Trash2 />
+                Excluir do cadastro
+              </Button>
+            </div>
+            {estado.erro && <span className="text-destructive">{estado.erro}</span>}
+          </form>
+        ) : (
+          <Button type="button" size="sm" variant="ghost" className="h-7 justify-self-start px-2" onClick={() => setAberto(true)}>
+            <Pencil />
+            Corrigir no cadastro
+          </Button>
+        )
+      )}
+    </div>
   )
 }

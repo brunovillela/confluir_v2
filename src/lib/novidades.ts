@@ -65,8 +65,10 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-10",
-    titulo: "Relatório de funcionários: plano de saúde",
+    titulo: "Plano de saúde no relatório de funcionários e e-mails bloqueados",
     itens: [
+      { modulo: "Gestão", texto: "E-mail → Endereços bloqueados: \"Baixar planilha\" (novo) exporta a lista com o motivo, a data e onde cada endereço aparece (ficha do filiado, vínculo, usuário, lista de votação, oposição, evento). Com uma busca feita, sai só o encontrado." },
+      { modulo: "Gestão", texto: "E-mail → Endereços bloqueados: a nova coluna \"Onde aparece\" mostra os cadastros com o endereço, com link. \"Corrigir no cadastro\" troca o e-mail pelo novo ou o exclui da ficha do filiado, dos outros e-mails dele e do vínculo, sempre com confirmação; a mudança fica no prontuário. O e-mail de acesso de um usuário se troca na tela do usuário." },
       { modulo: "Pessoal", texto: "Funcionários → Relatório: novas colunas de Plano de saúde (plano, vidas, mensalidade do mês, parte da entidade, desconto do funcionário e alertas — a mesma conta da conferência do mês), filtro por titulares, fora do plano ou com alerta, atalho pronto Plano de saúde e, no Resumo, o total do mês. As colunas se preenchem quando o contrato e as adesões estiverem cadastrados em Pessoal → Plano de saúde." },
     ],
   },

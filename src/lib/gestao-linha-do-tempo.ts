@@ -43,6 +43,8 @@ const ROTULO_ACAO: Record<string, string> = {
   email_controles: "Alterou os controles do e-mail",
   email_bloqueio: "Bloqueou um endereço de e-mail",
   email_liberacao: "Liberou um endereço de e-mail",
+  email_corrigido: "Trocou nos cadastros um e-mail bloqueado",
+  email_removido: "Excluiu dos cadastros um e-mail bloqueado",
   email_conta: "Cadastrou a conta própria de e-mail",
   email_conta_removida: "Voltou para a conta de e-mail da plataforma",
   email_remetente: "Alterou o remetente da conta própria",

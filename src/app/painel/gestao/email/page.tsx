@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
+import { origensDosEnderecos } from "@/lib/db/email-bloqueios-origem"
+import { podeAcessar } from "@/lib/permissoes"
 import { listarDepartamentosCompletos } from "@/lib/db/departamentos"
 import { emailContatoEntidade, nomeEntidade } from "@/lib/db/organizacao"
 import { obterContaEmail } from "@/lib/db/email-conta"
@@ -25,7 +27,7 @@ import { origemAtual } from "@/lib/tenant-url"
 
 import { Indicador } from "../ia/uso"
 import { ContaForm, RemoverContaBotao, TestarContaBotao, TokenWebhookBotao } from "./conta-forms"
-import { BloquearForm, ControlesForm, LiberarBotao, type ControlesIniciais } from "./forms"
+import { BloquearForm, ControlesForm, LiberarBotao, OrigensBloqueio, type ControlesIniciais } from "./forms"
 import { intervalo, PERIODOS, PERIODOS_PLANILHA } from "../ia/periodos"
 
 export const metadata: Metadata = { title: "E-mail — Confluir" }
@@ -183,7 +185,7 @@ function DetalheEnvio({ e }: { e: EnvioEmail }) {
 }
 
 export default async function EmailGestaoPage({ searchParams }: { searchParams: Promise<Busca> }) {
-  await requirePermissao("gestao_sistema")
+  const sessao = await requirePermissao("gestao_sistema")
   const sp = await searchParams
   const periodo = PERIODOS.some((p) => p.valor === sp.periodo) ? sp.periodo! : "mes"
   const aba = ABAS.find((a) => a.valor === sp.por) ?? ABAS[0]
@@ -219,6 +221,9 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
     listarDepartamentosCompletos(),
     periodo === "mes" ? null : resumoEmails(inicioDoMesEmail(agora), new Date(agora.getTime() + 60_000)),
   ])
+  // Falha na leitura: a coluna diz "não foi possível conferir" (null), nunca "não encontrado".
+  const origensBloqueio = await origensDosEnderecos(bloqueios.bloqueios.map((b) => b.endereco)).catch(() => null)
+  const podeCorrigirCadastro = podeAcessar(sessao.permissoes, "filiacao_gestao")
   const mes = periodo === "mes" ? resumo : resumoMes!
   const noMesPorSituacao = new Map(mes.por.situacao.map((x) => [x.chave, x.enviados]))
   // O teto conta o que saiu de verdade: aceitos pelo provedor ou a caminho.
@@ -556,7 +561,7 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
           <CardDescription className="text-xs">
             O sistema não manda mais nada para estes endereços — nem os essenciais: endereço inexistente não recebe, e insistir derruba a reputação do
             domínio. Entram sozinhos quando o provedor rejeita de vez (endereço inexistente, caixa bloqueada, marcado como spam). Se a pessoa corrigiu a
-            caixa, libere.
+            caixa, libere. Se o endereço está errado no cadastro, troque-o ou exclua-o ali mesmo, em &quot;Onde aparece&quot;.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
@@ -572,6 +577,14 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
             <Button type="submit" variant="outline">
               Procurar
             </Button>
+            {bloqueios.total > 0 && (
+              <Button variant="outline" asChild>
+                <a href={`${ROTA}/exportar/bloqueados${sp.b ? `?b=${encodeURIComponent(sp.b)}` : ""}`}>
+                  <FileSpreadsheet />
+                  Baixar planilha{sp.b ? " (só os encontrados)" : ""}
+                </a>
+              </Button>
+            )}
           </form>
           {bloqueios.bloqueios.length === 0 ? (
             <p className="text-muted-foreground text-sm">{sp.b ? "Nenhum endereço bloqueado com esse trecho." : "Nenhum endereço bloqueado."}</p>
@@ -582,6 +595,7 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
                   <TableRow>
                     <TableHead>Endereço</TableHead>
                     <TableHead>Motivo</TableHead>
+                    <TableHead>Onde aparece</TableHead>
                     <TableHead>Desde</TableHead>
                     <TableHead className="w-24" />
                   </TableRow>
@@ -595,6 +609,9 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
                         <span className="text-muted-foreground block">
                           {b.origem === "manual" ? `à mão${b.criadoPor ? `, por ${b.criadoPor}` : ""}` : "rejeição do provedor"}
                         </span>
+                      </TableCell>
+                      <TableCell className="min-w-64 align-top">
+                        <OrigensBloqueio endereco={b.endereco} origens={origensBloqueio ? (origensBloqueio.get(b.endereco) ?? []) : null} podeCorrigir={podeCorrigirCadastro} />
                       </TableCell>
                       <TableCell className="align-top text-xs whitespace-nowrap">{formatarData(b.criadoEm)}</TableCell>
                       <TableCell className="text-right align-top">

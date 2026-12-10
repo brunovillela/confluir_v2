@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache"
 
 import { requirePermissao } from "@/lib/auth"
+import { corrigirEmailBloqueado } from "@/lib/db/email-bloqueios-origem"
+import { podeAcessar } from "@/lib/permissoes"
 import { type EstadoForm } from "@/lib/contas"
 import { listarDepartamentosCompletos } from "@/lib/db/departamentos"
 import { credencialDaEntidade, gerarTokenWebhookEmail, registrarTesteContaEmail, removerContaEmail, salvarContaEmail, salvarRemetenteEmail } from "@/lib/db/email-conta"
@@ -80,6 +82,23 @@ export async function liberarEnderecoAction(id: string): Promise<EstadoForm> {
   if (r.erro) return { erro: r.erro }
   revalidatePath(ROTA)
   return { ok: `${r.endereco} liberado: volta a receber e-mails.` }
+}
+
+/**
+ * Corrige na origem um endereço bloqueado: troca pelo novo (`acao` = "trocar")
+ * ou exclui dos cadastros (`acao` = "excluir"). Mexe na ficha do filiado,
+ * por isso pede também a gestão da filiação.
+ */
+export async function corrigirEmailBloqueadoAction(endereco: string, _prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const sessao = await requirePermissao("gestao_sistema")
+  if (!podeAcessar(sessao.permissoes, "filiacao_gestao")) return { erro: "Corrigir o cadastro pede também a permissão de gestão da filiação." }
+  const excluir = fd.get("acao") === "excluir"
+  const novo = excluir ? null : String(fd.get("novo") ?? "").trim()
+  if (!excluir && !novo) return { erro: "Informe o novo e-mail.", campo: "novo" }
+  const r = await corrigirEmailBloqueado(endereco, novo, String(sessao.usuario.id))
+  if (r.erro) return { erro: r.erro }
+  revalidatePath(ROTA)
+  return { ok: r.ok }
 }
 
 // ── Conta própria (fase 4) ──────────────────────────────────────────────────

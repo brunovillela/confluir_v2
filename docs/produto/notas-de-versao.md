@@ -4,11 +4,16 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 10/12/2026 — Relatório de funcionários: plano de saúde
+## 10/12/2026 — Plano de saúde no relatório de funcionários e e-mails bloqueados
 
 ### Pessoal
 
 - Funcionários → Relatório: novas colunas de Plano de saúde (plano, vidas, mensalidade do mês, parte da entidade, desconto do funcionário e alertas — a mesma conta da conferência do mês), filtro por titulares, fora do plano ou com alerta, atalho pronto Plano de saúde e, no Resumo, o total do mês. As colunas se preenchem quando o contrato e as adesões estiverem cadastrados em Pessoal → Plano de saúde.
+
+### Gestão
+
+- E-mail → Endereços bloqueados: "Baixar planilha" (novo) exporta a lista com o motivo, a data e onde cada endereço aparece (ficha do filiado, vínculo, usuário, lista de votação, oposição, evento). Com uma busca feita, sai só o encontrado.
+- E-mail → Endereços bloqueados: a nova coluna "Onde aparece" mostra os cadastros com o endereço, com link. "Corrigir no cadastro" troca o e-mail pelo novo ou o exclui da ficha do filiado, dos outros e-mails dele e do vínculo, sempre com confirmação; a mudança fica no prontuário. O e-mail de acesso de um usuário se troca na tela do usuário.
 
 ## 09/12/2026 — Relatório de funcionários
 
