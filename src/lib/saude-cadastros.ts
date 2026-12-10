@@ -65,6 +65,13 @@ export const CAMPOS_SAUDE = [
       "E-mail pessoal ou da empresa que não é um endereço (telefone no campo, \"re\", dois e-mails juntos, \"gmail.com.br\" sem o @). O código de acesso da oposição, da votação e do portal não chega a ele. Erros óbvios de digitação (\"hotmail..com\", espaço no meio) já são corrigidos sozinhos.",
   },
   {
+    chave: "email_bloqueado",
+    rotulo: "E-mail bloqueado para envios",
+    grupo: "cadastro",
+    ajuda:
+      "O provedor rejeitou o endereço de vez (inexistente, caixa bloqueada, marcado como spam) e o sistema não manda mais nada para ele, nem o código de acesso. Troque o e-mail na ficha ou em Gestão › E-mail.",
+  },
+  {
     chave: "motivo_saida",
     rotulo: "Vínculo encerrado sem motivo",
     grupo: "cadastro",
@@ -171,8 +178,8 @@ export function niveisPadrao(base: BaseCategoria): NiveisCategoria {
     CAMPOS_SAUDE.map((c) => [c.chave, "pendencia"])
   ) as NiveisCategoria
   // Nascimento suspeito (19/11/2026) também nasce apontamento: eram 227 ativos.
-  // E-mail inválido (27/11/2026) idem: não derruba a saúde, aparece para acertar.
-  const comMotivo = { ...tudo, motivo_saida: "apontamento", nascimento: "apontamento", email: "apontamento" } as NiveisCategoria
+  // E-mail inválido (27/11/2026) e e-mail bloqueado (10/12/2026) idem: não derrubam a saúde, aparecem para acertar.
+  const comMotivo = { ...tudo, motivo_saida: "apontamento", nascimento: "apontamento", email: "apontamento", email_bloqueado: "apontamento" } as NiveisCategoria
   return base === "fundo_pensao" ? { ...comMotivo, v_cargo: "normal", v_lotacao: "normal" } : comMotivo
 }
 

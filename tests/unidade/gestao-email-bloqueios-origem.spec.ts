@@ -34,3 +34,13 @@ test("bloqueados: confirmação diz o que muda e onde", async () => {
   const trocar = textoConfirmacaoCorrecao("velho@exemplo.com", os.slice(0, 1), "novo@exemplo.com")
   expect(trocar).toContain("Trocar velho@exemplo.com por novo@exemplo.com em 1 cadastro?")
 })
+
+test("saúde dos cadastros: e-mail bloqueado nasce apontamento e sobrevive à config antiga", async () => {
+  const { niveisPadrao, normalizarConfigSaude, categoriasSistema } = await import("../../src/lib/saude-cadastros")
+  expect(niveisPadrao("empregador").email_bloqueado).toBe("apontamento")
+  expect(niveisPadrao("fundo_pensao").email_bloqueado).toBe("apontamento")
+  // Configuração gravada antes do campo existir: vale o padrão.
+  const cfg = normalizarConfigSaude({ empregador: { email: "pendencia" } }, categoriasSistema())
+  expect(cfg.empregador.email_bloqueado).toBe("apontamento")
+  expect(cfg.empregador.email).toBe("pendencia")
+})

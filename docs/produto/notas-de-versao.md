@@ -19,6 +19,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Filiados
 
+- Ficha do filiado: o e-mail que o provedor rejeitou de vez (endereço inexistente, caixa bloqueada, spam) aparece com o selo "bloqueado" e um aviso: o sistema não manda mais nada para ele, nem o código de acesso. Troque em Editar pelo e-mail atual da pessoa.
+- Saúde dos cadastros: novo apontamento "E-mail bloqueado para envios", com coluna na saúde por fonte pagadora. Como os outros, o nível (pendência, apontamento ou normal) se ajusta na configuração.
+- Cadastro: os e-mails da ficha, do vínculo e os outros e-mails do filiado passam a ser guardados sempre em minúsculas e sem espaço nas pontas; os que estavam com maiúscula ou espaço sobrando foram acertados.
 - Prontuário: passa a registrar sozinho a filiação feita em Novo filiado; o que a equipe muda em Editar cadastro (nome, e-mails, telefones, endereço, nascimento, forma de recebimento), com o valor antes e depois; a conta bancária incluída, alterada ou excluída pelo painel (sem os números da conta); o pedido de não receber comunicados e a volta, por qualquer caminho (link do e-mail, portal ou secretaria); e o efeito suspensivo concedido ou revogado em Direitos, com a justificativa.
 
 ### Pessoal

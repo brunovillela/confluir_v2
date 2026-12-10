@@ -65,6 +65,7 @@ import {
 } from "@/lib/formato"
 import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { podeAcessar } from "@/lib/permissoes"
+import { quaisBloqueados } from "@/lib/db/email-controles"
 import { ROTULO_ORIGEM_DESCADASTRO, type OrigemDescadastro } from "@/lib/db/comunicacao-descadastro"
 
 import { alterarComunicadosFichaAction } from "./comunicados-actions"
@@ -106,6 +107,26 @@ function Campo({
 /** Texto do cadastro ou null (para sugerir e-mail/telefone). */
 function ouNulo(valor: unknown): string | null {
   return typeof valor === "string" && valor.trim() ? valor.trim() : null
+}
+
+/** Aviso abaixo do e-mail da ficha: o provedor rejeitou de vez e o sistema não manda mais nada. */
+function AvisoEmailBloqueado({ email, linkGestao }: { email: string; linkGestao: boolean }) {
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+      <Badge variant="destructive">bloqueado</Badge>
+      <span className="text-muted-foreground">
+        O provedor rejeitou este endereço e o sistema não manda mais nada para ele (nem o código de acesso). Corrija o e-mail em Editar.
+        {linkGestao && (
+          <>
+            {" "}
+            <Link href={`/painel/gestao/email?b=${encodeURIComponent(email)}#bloqueados`} className="underline underline-offset-2">
+              Ver em Gestão › E-mail
+            </Link>
+          </>
+        )}
+      </span>
+    </span>
+  )
 }
 
 function texto(valor: unknown): string {
@@ -195,6 +216,17 @@ export default async function FiliadoPage({
     reembolsosFiliacao,
     contatos,
   } = perfil
+  // E-mails que o provedor rejeitou de vez: o sistema não manda nada para eles.
+  const emailsBloqueados = await quaisBloqueados([
+    f.email_pessoal as string | null,
+    f.email_corporativo as string | null,
+    ...contatos.emails.map((e) => e.email),
+  ]).catch(() => new Set<string>())
+  const podeGestaoEmail = podeAcessar(sessao.permissoes, "gestao_sistema")
+  const avisoBloqueado = (email: unknown) =>
+    typeof email === "string" && emailsBloqueados.has(email.trim().toLowerCase()) ? (
+      <AvisoEmailBloqueado email={email.trim().toLowerCase()} linkGestao={podeGestaoEmail} />
+    ) : null
 
   // Pedidos do portal (desfiliação, mudança de emprego) de todos os cadastros da pessoa.
   const leituras = leiturasDaPagina("ficha do filiado")
@@ -535,9 +567,11 @@ export default async function FiliadoPage({
             <dl className="grid gap-y-3">
               <Campo rotulo="Email pessoal">
                 {texto(f.email_pessoal)}
+                {avisoBloqueado(f.email_pessoal)}
               </Campo>
               <Campo rotulo="Email corporativo">
                 {texto(f.email_corporativo)}
+                {avisoBloqueado(f.email_corporativo)}
               </Campo>
               <div className="grid grid-cols-2 gap-x-4 [&>*]:min-w-0">
                 <Campo rotulo="Telefone 1">
@@ -672,6 +706,7 @@ export default async function FiliadoPage({
                       <span className="truncate">{e.email}</span>
                       {e.favorito && <Badge variant="outline">principal</Badge>}
                       {e.noCadastro && <Badge variant="secondary">no cadastro</Badge>}
+                      {emailsBloqueados.has(e.email) && <Badge variant="destructive">bloqueado</Badge>}
                     </li>
                   ))}
                 </ul>

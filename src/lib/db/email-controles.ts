@@ -101,6 +101,19 @@ async function bloqueados(emp: string): Promise<Set<string>> {
   return set
 }
 
+/** Quais destes endereços estão bloqueados na entidade atual (para marcar na ficha). */
+export async function quaisBloqueados(enderecos: (string | null | undefined)[]): Promise<Set<string>> {
+  const lista = enderecos.map((e) => (e ?? "").trim().toLowerCase()).filter(Boolean)
+  if (lista.length === 0) return new Set()
+  const todos = await bloqueados(await tenantAtual())
+  return new Set(lista.filter((e) => todos.has(e)))
+}
+
+/** Todos os bloqueados da entidade (minúsculas), da memória de 1 minuto. */
+export async function bloqueadosDaEntidade(emp: string): Promise<Set<string>> {
+  return bloqueados(emp)
+}
+
 export async function enderecoBloqueado(emp: string, endereco: string): Promise<boolean> {
   return (await bloqueados(emp)).has(endereco.trim().toLowerCase())
 }

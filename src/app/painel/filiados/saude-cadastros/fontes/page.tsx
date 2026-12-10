@@ -46,6 +46,7 @@ const TIPOS_CADASTRO: TipoPendencia[] = [
   "desconto",
   "nascimento",
   "email",
+  "email_bloqueado",
   "motivo_saida",
 ]
 const CAMPOS_VINCULO = Object.keys(ROTULO_FALTA_VINCULO) as ChaveCampoVinculo[]

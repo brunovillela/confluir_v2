@@ -6,6 +6,7 @@ import { hojeSP, lerEmLotes as lerLotes } from "@/lib/db/comum"
 import { listarFontesPagadoras } from "@/lib/db/fontes"
 import { cpfConfiavel, validarCpf } from "@/lib/cpf"
 import { corrigirEmailObvio } from "@/lib/email-cadastro"
+import { bloqueadosDaEntidade } from "@/lib/db/email-controles"
 import { camposFaltandoNoVinculo, ROTULO_FALTA_VINCULO } from "@/lib/filiacao"
 import { configSaudeCadastros } from "@/lib/db/organizacao"
 import {
@@ -65,6 +66,7 @@ export const TIPOS_PENDENCIA = [
   "historico",
   "nascimento",
   "email",
+  "email_bloqueado",
   "motivo_saida",
   "vinculo",
 ] as const
@@ -80,6 +82,7 @@ export const ROTULO_PENDENCIA: Record<TipoPendencia, string> = {
   historico: "Sem vínculo em aberto",
   nascimento: "Data de nascimento suspeita",
   email: "E-mail inválido",
+  email_bloqueado: "E-mail bloqueado para envios",
   motivo_saida: "Vínculo encerrado sem motivo",
   vinculo: "Vínculo incompleto",
 }
@@ -291,6 +294,7 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
     fontesAbertas.set(id, conj)
   }
   const hoje = hojeSP()
+  const bloqueadosEmail = await bloqueadosDaEntidade(emp).catch(() => new Set<string>())
   // Quem tem vínculo encerrado sem o motivo da desfiliação (alimenta o churn).
   const semMotivo = new Set(
     vinculos.filter((v) => !aberto(v) && !v.desfiliacao_motivo).map((v) => v.filiado_id as string)
@@ -306,6 +310,7 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
     historico: 0,
     nascimento: 0,
     email: 0,
+    email_bloqueado: 0,
     motivo_saida: 0,
     vinculo: 0,
   }
@@ -338,6 +343,8 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
     if (motivoNascimentoSuspeito(c.nascimento_data, datasDosVinculos.get(c.id) ?? [], hoje)) faltas.push("nascimento")
     // Preenchido e sem conserto pela régua de lib/email-cadastro.ts.
     if ([c.email_pessoal, c.email_corporativo].some((e) => (e ?? "").trim() && !corrigirEmailObvio(e))) faltas.push("email")
+    // Rejeitado de vez pelo provedor (Gestão › E-mail): nada mais chega a ele.
+    if ([c.email_pessoal, c.email_corporativo].some((e) => bloqueadosEmail.has((e ?? "").trim().toLowerCase()))) faltas.push("email_bloqueado")
     if (semMotivo.has(c.id)) faltas.push("motivo_saida")
     if (!v) faltas.push("historico")
     else faltas.push(...camposFaltandoNoVinculo({ ...v, temFicha: ehArquivo(v.ficha_filiacao) }))

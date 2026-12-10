@@ -120,7 +120,7 @@ E-mails de contato de usuários e filiados (vários por pessoa, com tipo e favor
 
 - **LGPD:** identificação · titulares: filiados, usuários do sistema
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `emails_normalizar_email` → `emails_normalizar_email`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -1288,7 +1288,7 @@ Cadastro do filiado (ou ex-filiado/não filiado) na entidade: identificação, c
 
 - **LGPD:** identificação, **sensível: sindical**, trabalhista, financeiro, **credencial (nunca exportar)** · titulares: filiados
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `filiacao_guardar_matricula_anterior` → `filiacao_guardar_matricula_anterior`, `filiacao_sincronizar_matricula_numero` → `filiacao_sincronizar_matricula_numero`, `filiacoes_nascimento_dia_mes` → `filiacoes_nascimento_dia_mes`, `set_emp_from_jwt` → `set_emp_from_jwt`, `trg_filiacoes_updated_at` → `set_updated_at`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `filiacao_guardar_matricula_anterior` → `filiacao_guardar_matricula_anterior`, `filiacao_sincronizar_matricula_numero` → `filiacao_sincronizar_matricula_numero`, `filiacoes_nascimento_dia_mes` → `filiacoes_nascimento_dia_mes`, `filiacoes_normalizar_emails` → `filiacoes_normalizar_emails`, `set_emp_from_jwt` → `set_emp_from_jwt`, `trg_filiacoes_updated_at` → `set_updated_at`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -1917,7 +1917,7 @@ Vínculos empregatícios de pessoas (funcionários da entidade no módulo Pessoa
 
 - **LGPD:** trabalhista, identificação · titulares: funcionários, filiados
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`, `viagens_solicitar_ao_entrar` → `viagens_solicitar_ao_entrar_vinculo`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`, `viagens_solicitar_ao_entrar` → `viagens_solicitar_ao_entrar_vinculo`, `vinculos_normalizar_email` → `vinculos_normalizar_email`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
