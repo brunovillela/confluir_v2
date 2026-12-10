@@ -41,6 +41,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Representação Sindical
 
 - Congressos: "Levar ao …" e "Importar planilha" dizem quem não entrou e por quê (base não cadastrada no destino, CPF inválido). Antes, quando os eleitos ficavam de fora por problema, a mensagem dizia "todos já estavam lá".
+- Congressos: "Levar ao …" cria no congresso da etapa seguinte as bases dos eleitos que ainda não existem lá, com o mesmo nome e tipo, e diz quais criou. Antes, o eleito de uma base que faltava ficava de fora.
 
 ### Aquisição
 

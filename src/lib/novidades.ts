@@ -99,6 +99,7 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Institucional", texto: "Diretoria: incluir ou remover um integrante ligado a um filiado, ou mudar o cargo ou a situação dele (licenciado, excluído), agora fica registrado no prontuário do filiado." },
       { modulo: "Pessoal", texto: "Funcionários → Relatório: novas colunas de Plano de saúde (plano, vidas, mensalidade do mês, parte da entidade, desconto do funcionário e alertas — a mesma conta da conferência do mês), filtro por titulares, fora do plano ou com alerta, atalho pronto Plano de saúde e, no Resumo, o total do mês. As colunas se preenchem quando o contrato e as adesões estiverem cadastrados em Pessoal → Plano de saúde." },
       { modulo: "Representação Sindical", texto: "Congressos: \"Levar ao …\" e \"Importar planilha\" dizem quem não entrou e por quê (base não cadastrada no destino, CPF inválido). Antes, quando os eleitos ficavam de fora por problema, a mensagem dizia \"todos já estavam lá\"." },
+      { modulo: "Representação Sindical", texto: "Congressos: \"Levar ao …\" cria no congresso da etapa seguinte as bases dos eleitos que ainda não existem lá, com o mesmo nome e tipo, e diz quais criou. Antes, o eleito de uma base que faltava ficava de fora." },
     ],
   },
   {

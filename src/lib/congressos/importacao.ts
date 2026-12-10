@@ -121,6 +121,23 @@ export function casar<T extends { id: string; nome: string }>(texto: string | nu
   )
 }
 
+/**
+ * As bases citadas que não casam com nenhuma cadastrada (pelo mesmo `casar` da
+ * conferência), sem repetir: "Macaé" e "macae" contam uma vez. Mantém o nome
+ * como veio da primeira citação.
+ */
+export function basesQueFaltam(nomes: (string | null)[], cadastradas: { id: string; nome: string }[]): string[] {
+  const vistas = new Set<string>()
+  const faltam: string[] = []
+  for (const nome of nomes) {
+    const n = norm(nome)
+    if (!n || vistas.has(n)) continue
+    vistas.add(n)
+    if (!casar(nome, cadastradas)) faltam.push(String(nome).trim())
+  }
+  return faltam
+}
+
 /** Papel pelo texto da planilha: nome do papel ou palavras como "titular" e "suplente". */
 export function casarPapel(
   texto: string | null,

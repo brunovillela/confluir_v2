@@ -76,7 +76,7 @@ import {
   resumoDireitos,
   vagasDaBase,
 } from "@/lib/congressos/regras"
-import { casarPapel, conferirLinhas, lerGrade } from "@/lib/congressos/importacao"
+import { basesQueFaltam, casarPapel, conferirLinhas, lerGrade } from "@/lib/congressos/importacao"
 import {
   aplicarBarreira,
   apurar,
@@ -1921,5 +1921,21 @@ test.describe("revisão 04/12: ensaio, rateio e taxa", () => {
     expect(contaNaTaxa("observador")).toBe(false)
     expect(contaNaTaxa(null)).toBe(false)
     expect(contaNaTaxa(undefined)).toBe(false)
+  })
+})
+
+test.describe("envio à etapa seguinte: bases que faltam no destino", () => {
+  const la = [
+    { id: "1", nome: "Macaé" },
+    { id: "2", nome: "Campos dos Goytacazes" },
+  ]
+  test("só as que não casam, sem repetir e sem vazio", () => {
+    expect(basesQueFaltam(["Macaé", "macae", "Niterói", "niteroi ", null, "", "Niterói"], la)).toEqual(["Niterói"])
+  })
+  test("casa como a conferência (contido também vale)", () => {
+    expect(basesQueFaltam(["Campos", "Rio das Ostras"], la)).toEqual(["Rio das Ostras"])
+  })
+  test("destino sem bases: todas faltam, na ordem", () => {
+    expect(basesQueFaltam(["Macaé", "Campos"], [])).toEqual(["Macaé", "Campos"])
   })
 })

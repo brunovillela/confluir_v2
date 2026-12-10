@@ -19,7 +19,8 @@ import {
 } from "@/lib/congressos/encerramento"
 import { normalizarDireitos } from "@/lib/congressos/regras"
 import { lerEmLotes } from "@/lib/db/comum"
-import { listarPrograma, obterCongresso, type Congresso } from "@/lib/db/congressos"
+import { basesQueFaltam, casar } from "@/lib/congressos/importacao"
+import { listarPrograma, listarUnidades, obterCongresso, salvarUnidade, type Congresso } from "@/lib/db/congressos"
 import { dadosDoDia, type DadosDoDia } from "@/lib/db/congressos-dia"
 import { gravarImportacao } from "@/lib/db/congressos-inscricao"
 import { percentuaisDoCongresso } from "@/lib/db/congressos-entidades"
@@ -653,6 +654,28 @@ export async function enviarAEtapaSeguinte(ctx: Contexto, usuarioId: string): Pr
   const eleitos = e.chapas.flatMap((ch) => ch.membros.filter((m) => m.eleito)).map((m) => ({ m, p: pessoa.get(m.participanteId) }))
   const partes: string[] = []
   if (eleitos.length) {
+    // A base de quem foi eleito e ainda não existe no destino é criada lá (com o tipo que tem aqui),
+    // para o eleito não ficar de fora por "base não cadastrada".
+    const [basesAqui, basesLa] = await Promise.all([listarUnidades(ctx.c.id), listarUnidades(destino.id)])
+    const faltam = basesQueFaltam(
+      eleitos.map(({ m }) => m.base),
+      basesLa
+    )
+    const criadas: string[] = []
+    for (const [i, nome] of faltam.entries()) {
+      const origem = casar(nome, basesAqui)
+      const r = await salvarUnidade(destino.id, null, {
+        tipo: origem?.tipo ?? "base",
+        nome,
+        limite_delegados: null,
+        socios: null,
+        observacao: `Criada ao levar os eleitos do ${nomeCongresso(ctx.c)}.`,
+        ordem: basesLa.length + i + 1,
+      })
+      if (r.erro) console.error("[congressos] base no destino:", nome, r.erro)
+      else criadas.push(nome)
+    }
+    if (criadas.length) partes.push(`Base(s) criada(s) no destino: ${criadas.join(", ")}.`)
     const r = await gravarImportacao(
       destino.id,
       eleitos.map(({ m, p }, i) => ({
