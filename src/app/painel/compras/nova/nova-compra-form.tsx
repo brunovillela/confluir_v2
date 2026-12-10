@@ -610,7 +610,7 @@ export function NovaCompraForm({
               {leitura && (
                 <div className="grid gap-3">
                   <p className="flex items-center gap-2 text-sm">
-                    <CheckCircle2 className="size-4 text-emerald-600" />
+                    <CheckCircle2 className="size-4 text-success-fg" />
                     <span>
                       {leitura.documento} lido. Confira os campos abaixo
                       antes de cadastrar.
@@ -647,7 +647,7 @@ export function NovaCompraForm({
                   )}
                   {cadastrado && (
                     <p className="flex items-center gap-2 text-sm">
-                      <CheckCircle2 className="size-4 text-emerald-600" />
+                      <CheckCircle2 className="size-4 text-success-fg" />
                       Fornecedor <strong>{cadastrado}</strong> cadastrado e
                       selecionado.
                     </p>
@@ -656,7 +656,7 @@ export function NovaCompraForm({
                   {novoFornecedor && (
                     <div className="grid gap-3 rounded-md border p-3">
                       <p className="flex items-start gap-2 text-sm">
-                        <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                        <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-fg" />
                         <span>
                           O emitente da nota <strong>não está cadastrado</strong>{" "}
                           como fornecedor. Confira os dados lidos e confirme o

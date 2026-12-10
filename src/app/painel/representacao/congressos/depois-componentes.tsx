@@ -20,7 +20,7 @@ type Resp = { erro?: string; ok?: string }
 function Aviso({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
     </div>
   )

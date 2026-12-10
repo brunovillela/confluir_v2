@@ -54,7 +54,7 @@ export default async function TabelaSalarialDetalhePage({
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-semibold tracking-tight">{nome}</h1>
               {tabela.vigente ? (
-                <Badge variant="outline" className="border-success/40 text-success-fg">
+                <Badge variant="success">
                   Vigente
                 </Badge>
               ) : (

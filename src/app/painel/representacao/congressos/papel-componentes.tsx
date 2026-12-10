@@ -19,7 +19,7 @@ type Resp = { erro?: string; ok?: string }
 function Aviso({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
     </div>
   )
@@ -157,7 +157,7 @@ export function FolhasEmPapel({
         {a.retirado && ` · retirada: ${a.retirado}`}
       </span>
       {versaoAtual != null && !a.retirado && folhaDeOutraVersao(a.mocaoVersao, versaoAtual) && (
-        <span className="text-xs text-amber-700 dark:text-amber-400">
+        <span className="text-xs text-warning-fg">
           Esta folha é da versão {a.mocaoVersao}; o texto agora está na versão {versaoAtual}. As assinaturas dela não contam para a versão atual.
         </span>
       )}

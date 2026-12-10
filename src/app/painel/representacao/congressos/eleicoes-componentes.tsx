@@ -44,10 +44,10 @@ type Resp = { erro?: string; ok?: string; problemas?: string[] }
 function Aviso({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
       {r.problemas && r.problemas.length > 0 && (
-        <ul className={`list-disc pl-5 ${r.erro ? "" : "text-amber-700 dark:text-amber-400"}`}>
+        <ul className={`list-disc pl-5 ${r.erro ? "" : "text-warning-fg"}`}>
           {r.problemas.map((p) => (
             <li key={p}>{p}</li>
           ))}
@@ -830,7 +830,7 @@ export function ApurarUrna({
           <Input id={`nu-${urnaId}`} inputMode="numeric" value={nulos} onChange={(e) => setNulos(e.target.value.replace(/\D/g, ""))} className="tabular-nums" />
         </div>
       </div>
-      <p className={`text-xs ${soma === n(cedulas) ? "text-muted-foreground" : "text-amber-700 dark:text-amber-400"}`}>
+      <p className={`text-xs ${soma === n(cedulas) ? "text-muted-foreground" : "text-warning-fg"}`}>
         Soma: {soma} de {n(cedulas)} cédula(s){votantes ? ` · ${votantes} pessoa(s) votaram nesta urna` : ""}.
       </p>
       <Textarea value={ocorrencias} onChange={(e) => setOcorrencias(e.target.value)} placeholder="Ocorrências da urna: impugnação de voto, cédula rasurada, fiscais presentes e o que apontaram…" rows={2} aria-label="Ocorrências da urna" />

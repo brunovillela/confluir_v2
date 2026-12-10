@@ -126,7 +126,7 @@ export default async function MeuCartaoPage({
               <CardHeader className="pb-2">
                 <CardDescription>
                   Fatura nº {det.fatura.numero}{" "}
-                  <Badge variant={det.fatura.situacao === "aberta" ? "default" : "secondary"} className="ml-1">
+                  <Badge variant={det.fatura.situacao === "aberta" ? "info" : "secondary"} className="ml-1">
                     {det.fatura.situacao === "aberta" ? "Aberta" : "Fechada"}
                   </Badge>
                 </CardDescription>

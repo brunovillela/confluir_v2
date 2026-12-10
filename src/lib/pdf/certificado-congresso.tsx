@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Certificado de participação em congresso: A4 deitado, um por página, com a
@@ -32,17 +33,17 @@ export type DadosCertificadosPDF = {
 }
 
 const s = StyleSheet.create({
-  page: { padding: 48, fontFamily: "Helvetica", color: "#111827" },
-  moldura: { flex: 1, borderWidth: 2, borderColor: "#c2410c", padding: 36, justifyContent: "space-between" },
+  page: { padding: 48, fontFamily: "Helvetica", color: COR.texto },
+  moldura: { flex: 1, borderWidth: 2, borderColor: COR.atencao, padding: 36, justifyContent: "space-between" },
   topo: { alignItems: "center" },
   logo: { height: 48, objectFit: "contain", marginBottom: 8 },
-  entidade: { fontSize: 11, color: "#4b5563" },
-  titulo: { fontSize: 30, fontFamily: "Helvetica-Bold", marginTop: 18, letterSpacing: 2, color: "#c2410c" },
+  entidade: { fontSize: 11, color: COR.apoio },
+  titulo: { fontSize: 30, fontFamily: "Helvetica-Bold", marginTop: 18, letterSpacing: 2, color: COR.atencao },
   texto: { fontSize: 14, lineHeight: 1.6, textAlign: "center", marginTop: 24, paddingHorizontal: 24 },
   nome: { fontFamily: "Helvetica-Bold", fontSize: 18 },
   base: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
   qr: { width: 72, height: 72 },
-  pe: { fontSize: 8, color: "#4b5563" },
+  pe: { fontSize: 8, color: COR.apoio },
   codigo: { fontSize: 10, fontFamily: "Courier-Bold" },
 })
 

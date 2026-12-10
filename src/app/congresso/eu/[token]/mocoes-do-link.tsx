@@ -64,7 +64,7 @@ export function MocoesDoLink({ token, mocoes, podeApresentar }: { token: string;
             </span>
           </span>
           {m.assinei ? (
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs text-success-fg">
               <CheckCircle2 className="size-4" />
               assinada
             </span>

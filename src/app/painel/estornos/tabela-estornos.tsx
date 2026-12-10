@@ -50,11 +50,11 @@ export function TabelaEstornos({
             )}
             <TableCell>
               {e.resolvidoEm ? (
-                <Badge variant="outline" className="border-success/40 text-success-fg whitespace-nowrap">
+                <Badge variant="success" className="whitespace-nowrap">
                   Resolvido {formatarData(e.resolvidoEm.slice(0, 10))}
                 </Badge>
               ) : (
-                <Badge variant="outline" className="border-warning/50 text-warning-fg">
+                <Badge variant="warning">
                   Pendente
                 </Badge>
               )}

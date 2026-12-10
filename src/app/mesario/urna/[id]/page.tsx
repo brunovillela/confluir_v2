@@ -72,8 +72,8 @@ export default async function OperarUrnaPage({
           </h1>
           {dados.aberta ? (
             <Badge
-              variant="outline"
-              className="border-success/40 text-success-fg"
+              variant="success"
+             
             >
               Aberta
             </Badge>

@@ -531,7 +531,7 @@ function ConfirmarMudancaDoAto({ mensagem }: { mensagem: string }) {
   }, [])
   if (!aberto) return null
   return (
-    <div ref={ref} role="alertdialog" aria-labelledby="titulo-mudanca-ato" className="grid gap-3 rounded-md border border-amber-500/60 bg-amber-50 p-4 text-sm dark:bg-amber-950/30">
+    <div ref={ref} role="alertdialog" aria-labelledby="titulo-mudanca-ato" className="grid gap-3 rounded-md border border-warning/60 bg-warning/10 p-4 text-sm">
       <p id="titulo-mudanca-ato" className="font-medium">Confirmar a mudança das regras</p>
       <p className="whitespace-pre-line">{mensagem}</p>
       <div className="flex flex-wrap gap-2">

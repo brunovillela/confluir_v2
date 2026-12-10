@@ -172,7 +172,7 @@ export function VinculoFuncionario({
                 Desligado em {formatarData(vinculo.contrato_demissao)}
               </Badge>
             ) : (
-              <Badge variant="outline" className="border-success/40 text-success-fg">
+              <Badge variant="success">
                 {desligaEm ? `Ativo · desliga em ${formatarData(desligaEm)}` : "Ativo"}
               </Badge>
             )}

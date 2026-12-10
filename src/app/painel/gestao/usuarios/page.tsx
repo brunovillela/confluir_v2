@@ -195,7 +195,7 @@ export default async function UsuariosPage() {
                     </TableCell>
                     <TableCell>
                       {a.temLogin ? (
-                        <Badge variant="outline" className="border-success/40 text-success-fg">
+                        <Badge variant="success">
                           Ativo
                         </Badge>
                       ) : (

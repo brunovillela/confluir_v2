@@ -79,7 +79,7 @@ export default async function EstornoPage({
           </h1>
           <Badge
             variant="outline"
-            className={e.resolvidoEm ? "border-success/40 text-success-fg" : "border-warning/50 text-warning-fg"}
+            className={e.resolvidoEm ? "border-success/40 bg-success/10 text-success-fg" : "border-warning/40 bg-warning/10 text-warning-fg"}
           >
             {e.resolvidoEm ? "Resolvido" : "Aguardando correção"}
           </Badge>

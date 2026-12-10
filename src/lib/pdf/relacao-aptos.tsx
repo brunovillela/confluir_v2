@@ -2,6 +2,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 
 import { formatarCnpjCpf, formatarDataHora } from "@/lib/formato"
 import { caber } from "@/lib/pdf/medida-texto"
+import { COR } from "./tema"
 
 /**
  * Relação dos aptos a votar na rodada (09/11/2026), com os filtros da aba
@@ -25,27 +26,27 @@ const COL = { num: 28, cpf: 78, mat: 72, quando: 84, canal: 58 }
 
 const s = StyleSheet.create({
   conteudo: { lineHeight: 1.4 },
-  page: { padding: CM * 1.5, paddingBottom: CM * 1.8, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
+  page: { padding: CM * 1.5, paddingBottom: CM * 1.8, fontSize: 10, fontFamily: "Helvetica", color: COR.texto },
   logoBox: { alignItems: "center", marginBottom: 6 },
   logo: { width: 110, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 11 },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 15, marginTop: 8 },
-  subtitulo: { textAlign: "center", color: "#4b5563", fontSize: 10, marginTop: 4, marginBottom: 10 },
+  subtitulo: { textAlign: "center", color: COR.apoio, fontSize: 10, marginTop: 4, marginBottom: 10 },
   grade: { flexDirection: "row", flexWrap: "wrap", marginBottom: 6 },
   tile: { width: "25%", paddingRight: 8, marginBottom: 6 },
-  rotulo: { fontSize: 8.5, color: "#4b5563" },
+  rotulo: { fontSize: 8.5, color: COR.apoio },
   tileValor: { fontFamily: "Helvetica-Bold", fontSize: 13 },
-  filtro: { fontSize: 9, color: "#374151", marginBottom: 8 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 2.5, fontSize: LETRA },
-  cabecalho: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingVertical: 2.5, fontFamily: "Helvetica-Bold", fontSize: 8.5 },
-  num: { width: COL.num, paddingRight: 4, textAlign: "right", color: "#6b7280" },
+  filtro: { fontSize: 9, color: COR.forte, marginBottom: 8 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 2.5, fontSize: LETRA },
+  cabecalho: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingVertical: 2.5, fontFamily: "Helvetica-Bold", fontSize: 8.5 },
+  num: { width: COL.num, paddingRight: 4, textAlign: "right", color: COR.suave },
   nome: { flex: 1, paddingLeft: 2, paddingRight: 6 },
   cpf: { width: COL.cpf, paddingRight: 4 },
   mat: { width: COL.mat, paddingRight: 4 },
   quando: { width: COL.quando, paddingRight: 4 },
   canal: { width: COL.canal },
-  nota: { fontSize: 8.5, color: "#4b5563", marginTop: 6 },
-  rodape: { position: "absolute", bottom: CM, left: CM * 1.5, right: CM * 1.5, fontSize: 8, color: "#6b7280", flexDirection: "row", justifyContent: "space-between" },
+  nota: { fontSize: 8.5, color: COR.apoio, marginTop: 6 },
+  rodape: { position: "absolute", bottom: CM, left: CM * 1.5, right: CM * 1.5, fontSize: 8, color: COR.suave, flexDirection: "row", justifyContent: "space-between" },
 })
 
 function n(v: number): string {

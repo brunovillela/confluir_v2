@@ -48,7 +48,7 @@ export function QuadroDemandas({
         titulo: s,
         rodape:
           s === "Feito" && feitoOcultas > 0 ? (
-            <Link href="/painel/ferramentas/demandas?situacao=Feito" className="text-primary px-1 text-[11px] hover:underline">
+            <Link href="/painel/ferramentas/demandas?situacao=Feito" className="text-primary px-1 text-2xs hover:underline">
               Mais {feitoOcultas} feitas na lista
             </Link>
           ) : undefined,

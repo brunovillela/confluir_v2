@@ -129,7 +129,7 @@ export default async function CustosFrotaPage({
                       {c.rotulo}
                     </Link>
                     {c.origem === "locacao" && (
-                      <Badge variant="outline" className="ml-2 text-[10px]">
+                      <Badge variant="outline" className="ml-2 text-2xs">
                         locação
                       </Badge>
                     )}

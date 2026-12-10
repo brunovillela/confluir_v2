@@ -52,8 +52,8 @@ function DadosOrdem({ ordem }: { ordem: OrdemParaAvaliacao }) {
         )}
         {ordem.aposEstorno && (
           <Badge
-            variant="outline"
-            className="border-warning/50 text-warning-fg ml-2 align-middle"
+            variant="warning"
+            className="ml-2 align-middle"
             title={`Estorno: ${ordem.aposEstorno.motivo}${ordem.aposEstorno.correcao ? ` — Correção: ${ordem.aposEstorno.correcao}` : ""}`}
           >
             Reenviada após estorno
@@ -260,7 +260,7 @@ export default async function AvaliacoesComprasPage({
                     ))
                   ) : (
                     <>
-                      <Badge variant="outline" className="border-warning/50 text-warning-fg">
+                      <Badge variant="warning">
                         Não recebe
                       </Badge>
                       <form action={pedirAvisoAprovacaoAction}>

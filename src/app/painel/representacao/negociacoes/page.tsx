@@ -107,7 +107,7 @@ export default async function NegociacoesPage({
                     <TableCell>{n.dataBase ?? "—"}</TableCell>
                     <TableCell className="tabular-nums">{n.documentos}</TableCell>
                     <TableCell>
-                      <Badge variant={n.situacao === "em_curso" ? "default" : "outline"}>
+                      <Badge variant={n.situacao === "em_curso" ? "info" : "outline"}>
                         {ROTULO_SITUACAO_NEGOCIACAO[n.situacao]}
                       </Badge>
                     </TableCell>

@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Comprovante da oposição à contribuição assistencial em PDF (A107): a prova
@@ -40,13 +41,13 @@ const s = StyleSheet.create({
     paddingHorizontal: CM * 2,
     fontSize: 10.5,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
     lineHeight: 1.45,
   },
   logoBox: { alignItems: "center", marginBottom: 6 },
   logo: { width: 130, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 12 },
-  cnpj: { textAlign: "center", fontSize: 9, color: "#4b5563" },
+  cnpj: { textAlign: "center", fontSize: 9, color: COR.apoio },
   titulo: {
     textAlign: "center",
     fontFamily: "Helvetica-Bold",
@@ -54,17 +55,17 @@ const s = StyleSheet.create({
     marginTop: 20,
     letterSpacing: 0.5,
   },
-  subtitulo: { textAlign: "center", fontSize: 9.5, color: "#374151", marginBottom: 18 },
+  subtitulo: { textAlign: "center", fontSize: 9.5, color: COR.forte, marginBottom: 18 },
   linha: {
     flexDirection: "row",
     borderBottomWidth: 0.5,
-    borderColor: "#e5e7eb",
+    borderColor: COR.linhaClara,
     paddingVertical: 4,
   },
-  rotulo: { width: 120, color: "#4b5563" },
+  rotulo: { width: 120, color: COR.apoio },
   valor: { flex: 1, fontFamily: "Helvetica-Bold" },
   declaracao: {
-    backgroundColor: "#f3f4f6",
+    backgroundColor: COR.fundo,
     borderRadius: 4,
     padding: 10,
     marginTop: 14,
@@ -72,7 +73,7 @@ const s = StyleSheet.create({
   },
   resultado: {
     borderWidth: 1,
-    borderColor: "#9ca3af",
+    borderColor: COR.apagado,
     borderRadius: 4,
     padding: 10,
     marginTop: 14,
@@ -81,10 +82,10 @@ const s = StyleSheet.create({
   rodape: {
     marginTop: 24,
     borderTopWidth: 0.5,
-    borderColor: "#e5e7eb",
+    borderColor: COR.linhaClara,
     paddingTop: 10,
     fontSize: 8.5,
-    color: "#4b5563",
+    color: COR.apoio,
   },
 })
 

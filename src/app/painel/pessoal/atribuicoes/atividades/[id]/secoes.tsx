@@ -148,7 +148,7 @@ export function SecaoExecutores({
                 <span className="flex-1 text-sm">
                   {e.nome ?? "(sem nome)"}
                   {e.prestador && (
-                    <span className="bg-muted text-muted-foreground ml-2 rounded-full px-2 py-0.5 text-[10px] font-medium">
+                    <span className="bg-muted text-muted-foreground ml-2 rounded-full px-2 py-0.5 text-2xs font-medium">
                       prestador
                     </span>
                   )}
@@ -462,7 +462,7 @@ function LinhaRisco({
     <li className="flex items-start gap-2 px-3 py-2">
       <div className="flex flex-1 flex-wrap items-center gap-2">
         {r.categoria && (
-          <Badge cor={COR_CATEGORIA[r.categoria] ?? "#64748b"}>
+          <Badge cor={COR_CATEGORIA[r.categoria] ?? "var(--muted-foreground)"}>
             {ROTULO_CATEGORIA[r.categoria] ?? r.categoria}
           </Badge>
         )}
@@ -530,7 +530,7 @@ export function SecaoRiscos({
                 {e.nome ?? "(sem nome)"}
               </span>
               {e.prestador && (
-                <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-[10px] font-medium">
+                <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-2xs font-medium">
                   prestador
                 </span>
               )}

@@ -247,7 +247,7 @@ export default async function FeriasPage({
                           )}
                         </div>
                         {g.abono_solicitado === true && (
-                          <Badge variant="outline" className="border-info/40 text-info-fg mt-0.5">
+                          <Badge variant="info" className="mt-0.5">
                             Venda de 1/3
                           </Badge>
                         )}
@@ -664,7 +664,7 @@ function ListaPeriodos({
                     <TableCell className="text-right font-medium tabular-nums">{r.saldo}</TableCell>
                     <TableCell className="hidden lg:table-cell">
                       {p.abono_pecuniario === true ? (
-                        <Badge variant="outline" className="border-info/40 text-info-fg">
+                        <Badge variant="info">
                           1/3 vendido
                         </Badge>
                       ) : (
@@ -677,19 +677,19 @@ function ListaPeriodos({
                           Finalizado
                         </Badge>
                       ) : fase?.fase === "vencido" ? (
-                        <Badge variant="outline" className="border-destructive/40 text-destructive">
+                        <Badge variant="error">
                           Concessivo vencido
                         </Badge>
                       ) : fase?.fase === "terminando" ? (
-                        <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                        <Badge variant="warning">
                           Concessivo terminando
                         </Badge>
                       ) : fase?.fase === "concessivo" ? (
-                        <Badge variant="outline" className="border-info/40 text-info-fg">
+                        <Badge variant="info">
                           Em concessivo
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="border-success/40 text-success-fg">
+                        <Badge variant="success">
                           Em aberto
                         </Badge>
                       )}

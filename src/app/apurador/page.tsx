@@ -111,9 +111,9 @@ export default async function ApuradorPage() {
                       variant="outline"
                       className={
                         u.apuracaoStatus === "concluida"
-                          ? "border-success/40 text-success-fg"
+                          ? "border-success/40 bg-success/10 text-success-fg"
                           : u.apuracaoStatus === "em_andamento"
-                            ? "border-warning/40 text-warning-fg"
+                            ? "border-warning/40 bg-warning/10 text-warning-fg"
                             : "text-muted-foreground"
                       }
                     >

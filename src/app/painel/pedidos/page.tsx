@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Pedidos — Confluir" }
 
 const COR: Record<string, string> = {
   "A fazer": "text-muted-foreground",
-  Fazendo: "border-warning/40 text-warning-fg",
-  Feito: "border-success/40 text-success-fg",
+  Fazendo: "border-warning/40 bg-warning/10 text-warning-fg",
+  Feito: "border-success/40 bg-success/10 text-success-fg",
 }
 
 /**

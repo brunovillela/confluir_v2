@@ -151,7 +151,7 @@ export default async function PeriodoFeriasPage({
               Finalizado
             </Badge>
           ) : (
-            <Badge variant="outline" className="border-success/40 text-success-fg">
+            <Badge variant="success">
               Em aberto
             </Badge>
           )}
@@ -306,8 +306,8 @@ export default async function PeriodoFeriasPage({
                           <div className="flex flex-wrap items-center gap-1">
                             {g.autorizado === true ? (
                               <Badge
-                                variant="outline"
-                                className="border-success/40 text-success-fg"
+                                variant="success"
+                               
                               >
                                 Autorizado
                                 {g.data_autorizacao
@@ -320,16 +320,16 @@ export default async function PeriodoFeriasPage({
                               </Badge>
                             ) : (
                               <Badge
-                                variant="outline"
-                                className="border-warning/40 text-warning-fg"
+                                variant="warning"
+                               
                               >
                                 Aguardando
                               </Badge>
                             )}
                             {g.abono_solicitado === true && (
                               <Badge
-                                variant="outline"
-                                className="border-info/40 text-info-fg"
+                                variant="info"
+                               
                                 title="Funcionário pediu vender 1/3 (abono). Autorizar o gozo confirma o abono."
                               >
                                 Abono 1/3

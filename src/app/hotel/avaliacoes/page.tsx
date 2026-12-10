@@ -211,9 +211,9 @@ function ItemAvaliacao({ a }: { a: AvaliacaoDoHotel }) {
       </div>
       {a.etiquetas.length > 0 && (
         <div className="flex flex-wrap items-center gap-1">
-          <span className="text-muted-foreground text-[11px]">{elogio ? "Destaques:" : "Pode melhorar:"}</span>
+          <span className="text-muted-foreground text-2xs">{elogio ? "Destaques:" : "Pode melhorar:"}</span>
           {a.etiquetas.map((e) => (
-            <Badge key={e} variant={elogio ? "success" : "warning"} className="text-[11px]">
+            <Badge key={e} variant={elogio ? "success" : "warning"} className="text-2xs">
               {rotuloEtiqueta(e)}
             </Badge>
           ))}

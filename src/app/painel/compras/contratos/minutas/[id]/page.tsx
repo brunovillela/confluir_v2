@@ -98,7 +98,7 @@ export default async function MinutaPage({
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-semibold tracking-tight">{minuta.titulo ?? "Minuta"}</h1>
               {minuta.finalizada ? (
-                <Badge variant="outline" className="border-success/40 text-success-fg">
+                <Badge variant="success">
                   Finalizada
                 </Badge>
               ) : (
@@ -266,9 +266,9 @@ export default async function MinutaPage({
                       variant="outline"
                       className={
                         a.situacao === "assinado"
-                          ? "border-success/40 text-success-fg"
+                          ? "border-success/40 bg-success/10 text-success-fg"
                           : a.situacao === "recusado"
-                            ? "border-destructive/40 text-destructive"
+                            ? "border-error/40 bg-error/10 text-error-fg"
                             : "text-muted-foreground"
                       }
                     >

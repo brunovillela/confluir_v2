@@ -61,7 +61,7 @@ export function Plenaria({
   return (
     <div className="grid gap-4">
       {msg && (
-        <p role="status" className={`text-sm font-medium ${msg.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+        <p role="status" className={`text-sm font-medium ${msg.erro ? "text-destructive" : "text-success-fg"}`}>
           {msg.erro ?? msg.ok}
         </p>
       )}
@@ -106,7 +106,7 @@ export function Plenaria({
 
       {mocoesNaPauta.length > 0 && <h2 className="text-sm font-semibold">Moções habilitadas</h2>}
       {mocoesNaPauta.map((m) => (
-        <section key={m.id} className="grid gap-2 rounded-lg border border-l-4 border-l-amber-500 p-3">
+        <section key={m.id} className="grid gap-2 rounded-lg border border-l-4 border-l-warning p-3">
           <div className="text-muted-foreground text-xs">
             <span className="text-foreground text-base font-semibold">Moção {m.numero}</span>
             {m.tipo ? ` · ${m.tipo}` : ""}

@@ -237,7 +237,7 @@ export default async function FinanceiroGerencialPage({ searchParams }: { search
                           <TableCell className="text-right tabular-nums">{moeda(l.realizado)}</TableCell>
                           <TableCell className="text-right">
                             {l.orcado ? (
-                              <Badge variant="outline" className={cn(estourou ? "border-destructive/40 text-destructive" : acima ? "border-warning/40 text-warning-fg" : "border-success/40 text-success-fg")}>
+                              <Badge variant="outline" className={cn(estourou ? "border-error/40 bg-error/10 text-error-fg" : acima ? "border-warning/40 bg-warning/10 text-warning-fg" : "border-success/40 bg-success/10 text-success-fg")}>
                                 {(l.pct * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%
                               </Badge>
                             ) : (

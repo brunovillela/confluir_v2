@@ -72,7 +72,7 @@ function Bloco({ valor, rotulo }: { valor: number | undefined; rotulo: string })
       <p className="text-xl leading-none font-semibold tabular-nums">
         {valor === undefined ? "–" : String(valor).padStart(2, "0")}
       </p>
-      <p className="text-muted-foreground mt-1 text-[11px]">{rotulo}</p>
+      <p className="text-muted-foreground mt-1 text-2xs">{rotulo}</p>
     </div>
   )
 }

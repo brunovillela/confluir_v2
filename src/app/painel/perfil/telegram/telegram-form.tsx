@@ -47,7 +47,7 @@ export function TelegramVinculo({
     return (
       <div className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="border-success/40 text-success-fg">
+          <Badge variant="success">
             Vinculado
           </Badge>
           <span className="text-muted-foreground text-sm">

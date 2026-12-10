@@ -162,7 +162,7 @@ export function Visita({
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-base">Visita técnica</CardTitle>
-          <Badge variant="outline" className={visita.exigida ? "border-warning/40 text-warning-fg" : "text-muted-foreground"}>
+          <Badge variant="outline" className={visita.exigida ? "border-warning/40 bg-warning/10 text-warning-fg" : "text-muted-foreground"}>
             {visita.exigida ? "obrigatória" : "facultativa"}
           </Badge>
         </div>
@@ -305,8 +305,8 @@ export function Autorizacao({
                 variant="outline"
                 className={
                   autorizacao.situacao === "autorizada"
-                    ? "border-success/40 text-success-fg"
-                    : "border-destructive/40 text-destructive"
+                    ? "border-success/40 bg-success/10 text-success-fg"
+                    : "border-error/40 bg-error/10 text-error-fg"
                 }
               >
                 {autorizacao.situacao === "autorizada" ? "Autorizada" : "Negada"}
@@ -388,7 +388,7 @@ export function Custeio({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-base">Custeio</CardTitle>
           {custeio.pagoEm && (
-            <Badge variant="outline" className="border-success/40 text-success-fg">
+            <Badge variant="success">
               pago em {formatarDataHora(custeio.pagoEm)}
             </Badge>
           )}
@@ -672,7 +672,7 @@ export function Assinatura({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-base">Assinatura do termo</CardTitle>
           {assinadoEm && (
-            <Badge variant="outline" className="border-success/40 text-success-fg">
+            <Badge variant="success">
               assinado pelas duas partes
             </Badge>
           )}
@@ -694,9 +694,9 @@ export function Assinatura({
                     variant="outline"
                     className={
                       a.situacao === "assinado"
-                        ? "border-success/40 text-success-fg"
+                        ? "border-success/40 bg-success/10 text-success-fg"
                         : a.situacao === "recusado"
-                          ? "border-destructive/40 text-destructive"
+                          ? "border-error/40 bg-error/10 text-error-fg"
                           : "text-muted-foreground"
                     }
                   >

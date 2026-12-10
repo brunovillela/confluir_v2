@@ -30,7 +30,7 @@ function BadgeSituacao({ situacao }: { situacao: SituacaoRegistroMte }) {
   if (situacao === "em_analise")
     return <Badge variant="warning">Em análise</Badge>
   return (
-    <Badge variant="outline" className="border-success/40 text-success-fg">
+    <Badge variant="success">
       Ativo
     </Badge>
   )

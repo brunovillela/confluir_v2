@@ -54,7 +54,7 @@ export function MinhasContas({
               <span className="font-medium">{c.banco ?? (c.pix ? "Chave Pix" : "Conta")}</span>
               {c.principal && <Badge variant="secondary">Principal</Badge>}
               {c.ciente && (
-                <Badge variant="outline" className="border-success/40 text-success-fg">
+                <Badge variant="success">
                   <BadgeCheck />
                   Confirmada em {formatarData(c.ciente.em)}
                 </Badge>

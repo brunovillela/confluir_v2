@@ -289,7 +289,7 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
                       {a.veiculoPlaca ?? (
-                        <Badge variant="outline" className="border-warning/50 text-warning-fg">
+                        <Badge variant="warning">
                           {a.placaInformada ? `${a.placaInformada} · não identificado` : a.legado ? "Legado s/ veículo" : "Sem veículo"}
                         </Badge>
                       )}

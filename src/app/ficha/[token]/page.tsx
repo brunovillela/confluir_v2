@@ -46,17 +46,17 @@ const STATUS: Record<
   em_preenchimento: { rotulo: "Preenchendo a ficha" },
   aguardando_assinatura: {
     rotulo: "Aguardando assinatura",
-    classe: "border-warning/40 text-warning-fg",
+    classe: "border-warning/40 bg-warning/10 text-warning-fg",
   },
   nao_avaliada: {
     rotulo: "Em avaliação",
-    classe: "border-info/40 text-info-fg",
+    classe: "border-info/40 bg-info/10 text-info-fg",
   },
   aprovada: {
     rotulo: "Filiação aprovada",
-    classe: "border-success/40 text-success-fg",
+    classe: "border-success/40 bg-success/10 text-success-fg",
   },
-  reprovada: { rotulo: "Não aprovada", classe: "border-destructive/40 text-destructive" },
+  reprovada: { rotulo: "Não aprovada", classe: "border-error/40 bg-error/10 text-error-fg" },
   desistente: { rotulo: "Desistência" },
 }
 

@@ -29,7 +29,7 @@ type Resp = { erro?: string; ok?: string }
 function Aviso({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <p role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <p role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
     </p>
   )
@@ -293,7 +293,7 @@ export function PortalDaEntidade({ p }: { p: PortalEntidade }) {
         <section className="grid gap-3 rounded-lg border p-4">
           <h2 className="font-semibold">Assinatura do representante legal</h2>
           {p.assinatura === "valida" ? (
-            <p className="text-sm text-emerald-700 dark:text-emerald-400">
+            <p className="text-sm text-success-fg">
               Assinada por {p.representante}
               {p.assinadaEm ? ` em ${new Date(p.assinadaEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""}.
             </p>

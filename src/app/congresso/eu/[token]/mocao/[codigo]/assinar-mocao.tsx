@@ -48,7 +48,7 @@ export function AssinarMocao({
   if (jaAssinou) {
     return (
       <div className="grid gap-2">
-        <p className="inline-flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-400">
+        <p className="inline-flex items-center gap-2 font-medium text-success-fg">
           <CheckCircle2 className="size-5" />
           Você assinou esta moção.
         </p>
@@ -69,7 +69,7 @@ export function AssinarMocao({
             Retirar a minha assinatura
           </Button>
         )}
-        {msg && <p className={`text-sm ${msg.ok ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}`}>{msg.texto}</p>}
+        {msg && <p className={`text-sm ${msg.ok ? "text-success-fg" : "text-destructive"}`}>{msg.texto}</p>}
       </div>
     )
   }
@@ -115,9 +115,9 @@ export function AssinarMocao({
           </form>
         </div>
       ) : (
-        <p className="text-sm font-medium text-amber-700 dark:text-amber-400">{motivo}</p>
+        <p className="text-sm font-medium text-warning-fg">{motivo}</p>
       )}
-      {msg && <p role="status" className={`text-sm font-medium ${msg.ok ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}`}>{msg.texto}</p>}
+      {msg && <p role="status" className={`text-sm font-medium ${msg.ok ? "text-success-fg" : "text-destructive"}`}>{msg.texto}</p>}
     </div>
   )
 }

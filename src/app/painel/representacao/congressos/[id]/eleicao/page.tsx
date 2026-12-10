@@ -94,7 +94,7 @@ export default async function EleicaoPage({ params }: { params: Promise<{ id: st
                         {m.condicao === "suplente" ? "Suplente " : ""}
                         {m.ordem}. {m.nome}
                         {m.base && <span className="text-muted-foreground"> · {m.base}</span>}
-                        {m.eleito && <span className="text-emerald-700 dark:text-emerald-400"> · eleito(a)</span>}
+                        {m.eleito && <span className="text-success-fg"> · eleito(a)</span>}
                       </li>
                     ))}
                   </ol>

@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Lista de contingência: se a internet cair, a mesa credencia e a sala
@@ -9,12 +10,12 @@ import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
 export type LinhaContingencia = { nome: string; papel: string | null; cpf: string; situacao: string }
 
 const s = StyleSheet.create({
-  page: { padding: 28, fontSize: 9, fontFamily: "Helvetica", color: "#111827" },
+  page: { padding: 28, fontSize: 9, fontFamily: "Helvetica", color: COR.texto },
   titulo: { fontSize: 13, fontFamily: "Helvetica-Bold" },
-  sub: { fontSize: 9, color: "#4b5563", marginTop: 2, marginBottom: 10 },
+  sub: { fontSize: 9, color: COR.apoio, marginTop: 2, marginBottom: 10 },
   base: { fontSize: 11, fontFamily: "Helvetica-Bold", marginTop: 10, marginBottom: 4 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#d1d5db", minHeight: 22, alignItems: "center" },
-  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingBottom: 3 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linha, minHeight: 22, alignItems: "center" },
+  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingBottom: 3 },
   n: { width: 22 },
   nome: { flex: 1 },
   papel: { width: 80 },
@@ -22,7 +23,7 @@ const s = StyleSheet.create({
   hora: { width: 46 },
   ass: { width: 130 },
   bold: { fontFamily: "Helvetica-Bold" },
-  rodape: { position: "absolute", bottom: 14, left: 28, right: 28, fontSize: 7, color: "#9ca3af", flexDirection: "row", justifyContent: "space-between" },
+  rodape: { position: "absolute", bottom: 14, left: 28, right: 28, fontSize: 7, color: COR.apagado, flexDirection: "row", justifyContent: "space-between" },
 })
 
 export function ContingenciaPDF({

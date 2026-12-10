@@ -25,7 +25,7 @@ const FILTROS = [
 ] as const
 
 const BADGE: Record<SituacaoAutorizacao, { rotulo: string; classe: string }> = {
-  vigente: { rotulo: "Vigente", classe: "border-success/40 text-success-fg" },
+  vigente: { rotulo: "Vigente", classe: "border-success/40 bg-success/10 text-success-fg" },
   futura: { rotulo: "Próxima", classe: "" },
   encerrada: { rotulo: "Encerrada", classe: "text-muted-foreground" },
   cancelada: { rotulo: "Cancelada", classe: "text-muted-foreground line-through" },

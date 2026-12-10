@@ -107,8 +107,8 @@ export default async function PerfisPage() {
                     <TableCell>
                       {p.ativo ? (
                         <Badge
-                          variant="outline"
-                          className="border-success/40 text-success-fg"
+                          variant="success"
+                         
                         >
                           Ativo
                         </Badge>

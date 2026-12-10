@@ -184,7 +184,7 @@ export default async function FeriasDoFuncionarioPage({
                         Finalizado
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="border-success/40 text-success-fg">
+                      <Badge variant="success">
                         Em aberto
                       </Badge>
                     )}
@@ -220,7 +220,7 @@ export default async function FeriasDoFuncionarioPage({
                           <TableCell className="text-right tabular-nums">{g.dias ?? "—"}</TableCell>
                           <TableCell>
                             {g.autorizado === true ? (
-                              <Badge variant="outline" className="border-success/40 text-success-fg">
+                              <Badge variant="success">
                                 Autorizado
                               </Badge>
                             ) : g.data_autorizacao ? (
@@ -228,12 +228,12 @@ export default async function FeriasDoFuncionarioPage({
                                 Não autorizado
                               </Badge>
                             ) : (
-                              <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                              <Badge variant="warning">
                                 Aguardando autorização
                               </Badge>
                             )}
                             {g.abono_solicitado === true && (
-                              <Badge variant="outline" className="border-info/40 text-info-fg ml-1">
+                              <Badge variant="info" className="ml-1">
                                 Venda de 1/3
                               </Badge>
                             )}

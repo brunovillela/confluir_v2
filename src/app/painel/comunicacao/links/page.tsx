@@ -48,7 +48,7 @@ export default async function PaginaLinksAdminPage() {
           </h1>
           {ativo &&
             (config.publicada ? (
-              <Badge variant="outline" className="border-success/40 text-success-fg">
+              <Badge variant="success">
                 Publicada
               </Badge>
             ) : (

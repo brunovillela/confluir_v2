@@ -315,6 +315,10 @@
    PONTE TAILWIND — expõe os tokens como utilitários
    ════════════════════════════════════════════════════════════════════ */
 @theme inline {
+  /* Degrau abaixo de text-xs (11 px, o mesmo do .hud-rotulo): rótulos de gráfico,
+     calendário, Gantt e contadores. Nada menor que isso na interface. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);

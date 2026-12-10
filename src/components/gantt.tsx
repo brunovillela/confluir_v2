@@ -86,7 +86,7 @@ export function Gantt({ tarefas, marcos = [], hoje }: { tarefas: TarefaGantt[]; 
             return (
               <div key={t.id} className="flex items-center gap-1 border-b px-2 text-xs" style={{ height: LINHA }} title={t.titulo ?? ""}>
                 <span className={cn("truncate", t.concluido && "text-muted-foreground line-through")}>{t.titulo ?? "(sem título)"}</span>
-                {b.bloqueada && <span className="text-muted-foreground shrink-0 text-[10px]">· aguardando</span>}
+                {b.bloqueada && <span className="text-muted-foreground shrink-0 text-2xs">· aguardando</span>}
               </div>
             )
           })}
@@ -103,7 +103,7 @@ export function Gantt({ tarefas, marcos = [], hoje }: { tarefas: TarefaGantt[]; 
                 return (
                   <div
                     key={d}
-                    className={cn("flex shrink-0 flex-col justify-end border-r pb-1 text-center text-[10px]", fimDeSemana && "bg-muted/50", d === hoje && "text-primary font-semibold")}
+                    className={cn("flex shrink-0 flex-col justify-end border-r pb-1 text-center text-2xs", fimDeSemana && "bg-muted/50", d === hoje && "text-primary font-semibold")}
                     style={{ width: DIA }}
                   >
                     {primeiro && <span className="text-muted-foreground">{MESES[Number(d.slice(5, 7)) - 1]}</span>}
@@ -180,7 +180,7 @@ export function Gantt({ tarefas, marcos = [], hoje }: { tarefas: TarefaGantt[]; 
                     key={t.id}
                     title={dica}
                     className={cn(
-                      "absolute flex items-center overflow-hidden rounded px-1.5 text-[10px] font-medium",
+                      "absolute flex items-center overflow-hidden rounded px-1.5 text-2xs font-medium",
                       t.concluido
                         ? "bg-success/25 text-success-fg"
                         : t.atrasada

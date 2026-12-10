@@ -307,7 +307,7 @@ export async function AbaCoordenacao({
                   </div>
                   <span className="shrink-0 text-right">
                     <span className="hud-numero block text-sm font-semibold">{formatarMoeda(ord.valor_inicial_cobranca)}</span>
-                    <Badge variant="outline" className="mt-0.5 text-[0.6875rem]">
+                    <Badge variant="outline" className="mt-0.5 text-2xs">
                       {ord.situacao}
                     </Badge>
                   </span>
@@ -415,7 +415,7 @@ export async function AbaCoordenacao({
                   </span>
                 </span>
                 {m.emFeriasAte && (
-                  <Badge variant="outline" className="border-info/40 text-info-fg shrink-0">
+                  <Badge variant="info" className="shrink-0">
                     férias até {formatarData(m.emFeriasAte)}
                   </Badge>
                 )}

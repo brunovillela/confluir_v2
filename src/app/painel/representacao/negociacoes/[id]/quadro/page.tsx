@@ -40,11 +40,11 @@ type Filtro = keyof typeof FILTROS
 
 const CLASSE_LEITURA: Record<string, string> = {
   retirada: "border-destructive/50 text-destructive",
-  alterada: "border-warning/50 text-warning-fg",
+  alterada: "border-warning/40 bg-warning/10 text-warning-fg",
   nova: "border-primary/50 text-primary",
   mantida: "text-muted-foreground",
   sem_resposta: "border-destructive/50 text-destructive",
-  diferente: "border-warning/50 text-warning-fg",
+  diferente: "border-warning/40 bg-warning/10 text-warning-fg",
   atendida: "border-success/50 text-success-fg",
 }
 

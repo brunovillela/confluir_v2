@@ -266,13 +266,13 @@ export default async function FuncionariosPage({
                       Desligado
                     </Badge>
                   ) : f.contrato_demissao ? (
-                    <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                    <Badge variant="warning">
                       Desliga em {formatarData(f.contrato_demissao)}
                     </Badge>
                   ) : (
                     <Badge
-                      variant="outline"
-                      className="border-success/40 text-success-fg"
+                      variant="success"
+                     
                     >
                       Ativo
                     </Badge>

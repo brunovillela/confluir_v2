@@ -112,7 +112,7 @@ export default async function MocaoPage({ params }: { params: Promise<{ id: stri
             </CardHeader>
             <CardContent className="grid gap-3">
               <p className="whitespace-pre-wrap">{m.texto}</p>
-              <p className="text-muted-foreground font-mono text-[11px] break-all">SHA-256: {m.textoHash}</p>
+              <p className="text-muted-foreground font-mono text-2xs break-all">SHA-256: {m.textoHash}</p>
               {m.decisaoMotivo && <p className="text-sm">Motivo registrado: {m.decisaoMotivo}</p>}
               {iaLigada && (
                 <TriagemMocao

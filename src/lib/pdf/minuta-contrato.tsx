@@ -1,6 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
 
 import type { CertificacaoPDF } from "@/lib/db/minuta-assinatura"
+import { COR } from "./tema"
 
 /**
  * PDF da minuta de contrato. O texto já traz qualificação, cláusulas, local,
@@ -17,12 +18,12 @@ const s = StyleSheet.create({
     paddingBottom: CM * 1.5,
     fontSize: 10,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
     lineHeight: 1.45,
   },
   logo: { width: 100, alignSelf: "center", marginBottom: 6 },
   org: { textAlign: "center", fontSize: 10, fontFamily: "Helvetica-Bold" },
-  orgSub: { textAlign: "center", fontSize: 8, color: "#444444", marginBottom: 16 },
+  orgSub: { textAlign: "center", fontSize: 8, color: COR.apoio, marginBottom: 16 },
   marca: {
     position: "absolute",
     top: 300,
@@ -30,7 +31,7 @@ const s = StyleSheet.create({
     right: 0,
     textAlign: "center",
     fontSize: 90,
-    color: "#e5e7eb",
+    color: COR.linhaClara,
     fontFamily: "Helvetica-Bold",
     transform: "rotate(-35deg)",
   },
@@ -38,14 +39,14 @@ const s = StyleSheet.create({
   paragrafo: { marginBottom: 6 },
   titulo: { fontFamily: "Helvetica-Bold", marginTop: 6, marginBottom: 4 },
   certTitulo: { fontSize: 13, fontFamily: "Helvetica-Bold", marginBottom: 4 },
-  certSub: { fontSize: 8, color: "#444444", marginBottom: 10 },
+  certSub: { fontSize: 8, color: COR.apoio, marginBottom: 10 },
   certSecao: { fontSize: 9, fontFamily: "Helvetica-Bold", marginTop: 10, marginBottom: 4 },
-  certBloco: { borderWidth: 0.5, borderColor: "#cccccc", borderRadius: 3, padding: 8, marginBottom: 8 },
+  certBloco: { borderWidth: 0.5, borderColor: COR.linha, borderRadius: 3, padding: 8, marginBottom: 8 },
   certLinha: { flexDirection: "row", fontSize: 8, marginBottom: 1.5 },
-  certRotulo: { width: 110, color: "#555555" },
+  certRotulo: { width: 110, color: COR.apoio },
   certValor: { flex: 1 },
   mono: { fontFamily: "Courier", fontSize: 7.5 },
-  trilha: { flexDirection: "row", fontSize: 7, color: "#333333", marginBottom: 1 },
+  trilha: { flexDirection: "row", fontSize: 7, color: COR.texto, marginBottom: 1 },
   qr: { width: 64, height: 64 },
   rodape: {
     position: "absolute",
@@ -53,7 +54,7 @@ const s = StyleSheet.create({
     left: CM * 1.2,
     right: CM * 1.2,
     fontSize: 7,
-    color: "#777777",
+    color: COR.suave,
     flexDirection: "row",
     justifyContent: "space-between",
   },

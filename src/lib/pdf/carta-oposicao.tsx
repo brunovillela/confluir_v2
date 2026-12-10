@@ -9,6 +9,7 @@ import {
 
 import type { CertificacaoPDF } from "@/lib/db/minuta-assinatura"
 import { CARTA_PADRAO, dataPorExtensoSP, montarCarta, montarTitulo, valoresDaCarta, type DadosParaCarta } from "@/lib/oposicao-carta"
+import { COR } from "./tema"
 
 /**
  * Carta PERSONALIZADA de oposição à contribuição assistencial, gerada com os
@@ -45,7 +46,7 @@ const s = StyleSheet.create({
     paddingHorizontal: CM,
     fontSize: 11,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
     lineHeight: 1.5,
   },
   logoBox: { alignItems: "center", marginBottom: 8 },
@@ -61,37 +62,37 @@ const s = StyleSheet.create({
   corpo: { textAlign: "justify", marginBottom: 12 },
   rotulo: { fontFamily: "Helvetica-Bold" },
   declaracao: {
-    backgroundColor: "#f3f4f6",
+    backgroundColor: COR.fundo,
     borderRadius: 4,
     padding: 10,
     marginVertical: 8,
     fontSize: 10,
   },
-  protocolo: { marginTop: 10, fontSize: 10, color: "#374151" },
+  protocolo: { marginTop: 10, fontSize: 10, color: COR.forte },
   local: { marginTop: 28 },
   assinatura: { marginTop: 56, alignItems: "center" },
   linhaAssinatura: {
     borderTopWidth: 1,
-    borderColor: "#111827",
+    borderColor: COR.texto,
     width: 280,
     marginBottom: 4,
   },
-  assinaturaNota: { fontSize: 9, color: "#6b7280", textAlign: "center" },
-  selo: { borderWidth: 1, borderColor: "#9ca3af", borderRadius: 4, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center", width: 340 },
+  assinaturaNota: { fontSize: 9, color: COR.suave, textAlign: "center" },
+  selo: { borderWidth: 1, borderColor: COR.apagado, borderRadius: 4, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center", width: 340 },
   seloTitulo: { fontFamily: "Helvetica-Bold", fontSize: 10 },
   // Página do certificado (a mesma do aviso de férias).
-  certPage: { paddingTop: CM * 1.4, paddingHorizontal: CM * 1.8, paddingBottom: CM * 1.4, fontSize: 10.5, fontFamily: "Helvetica", color: "#111827" },
+  certPage: { paddingTop: CM * 1.4, paddingHorizontal: CM * 1.8, paddingBottom: CM * 1.4, fontSize: 10.5, fontFamily: "Helvetica", color: COR.texto },
   certTitulo: { fontSize: 13, fontFamily: "Helvetica-Bold", marginBottom: 4 },
-  certSub: { fontSize: 8, color: "#444444", marginBottom: 10, lineHeight: 1.35 },
+  certSub: { fontSize: 8, color: COR.apoio, marginBottom: 10, lineHeight: 1.35 },
   certSecao: { fontSize: 9, fontFamily: "Helvetica-Bold", marginTop: 10, marginBottom: 4 },
-  certBloco: { borderWidth: 0.5, borderColor: "#cccccc", borderRadius: 3, padding: 8, marginBottom: 8 },
+  certBloco: { borderWidth: 0.5, borderColor: COR.linha, borderRadius: 3, padding: 8, marginBottom: 8 },
   certLinha: { flexDirection: "row", fontSize: 8, marginBottom: 1.5 },
-  certRotulo: { width: 110, color: "#555555" },
+  certRotulo: { width: 110, color: COR.apoio },
   certValor: { flex: 1 },
   mono: { fontFamily: "Courier", fontSize: 7.5 },
-  trilha: { flexDirection: "row", fontSize: 7, color: "#444444", marginBottom: 1 },
+  trilha: { flexDirection: "row", fontSize: 7, color: COR.apoio, marginBottom: 1 },
   qr: { width: 64, height: 64 },
-  rodape: { position: "absolute", bottom: 16, left: 0, right: 0, textAlign: "center", fontSize: 8, color: "#444444" },
+  rodape: { position: "absolute", bottom: 16, left: 0, right: 0, textAlign: "center", fontSize: 8, color: COR.apoio },
 })
 
 export function CartaOposicaoPDF({

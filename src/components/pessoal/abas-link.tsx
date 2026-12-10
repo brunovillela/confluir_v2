@@ -26,7 +26,7 @@ export function AbasLink({
     n !== undefined && n !== null ? (
       <span
         className={cn(
-          "rounded-full px-1.5 py-px text-[11px] leading-4 font-medium tabular-nums",
+          "rounded-full px-1.5 py-px text-2xs leading-4 font-medium tabular-nums",
           ativo ? "bg-primary text-primary-foreground" : "bg-background/80 text-muted-foreground border"
         )}
       >

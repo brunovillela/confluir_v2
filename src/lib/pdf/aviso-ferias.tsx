@@ -3,6 +3,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import type { CertificacaoPDF } from "@/lib/db/minuta-assinatura"
 import { formatarCnpjCpf, formatarData } from "@/lib/formato"
 import { frasePagamento, prazoPagamento, type PagamentoDoAviso } from "@/lib/ferias-pagamento"
+import { COR } from "./tema"
 
 /**
  * Aviso de Férias — a comunicação por escrito ao empregado, com a ciência
@@ -40,24 +41,24 @@ function itensComunicacao(d: DadosAvisoFerias): string[] {
 const CM = 28.35
 
 const s = StyleSheet.create({
-  page: { paddingTop: CM * 1.4, paddingHorizontal: CM * 1.8, paddingBottom: CM * 1.4, fontSize: 10.5, fontFamily: "Helvetica", color: "#111827" },
-  cabecalho: { borderBottomWidth: 1, borderBottomColor: "#d1d5db", paddingBottom: 10, marginBottom: 16 },
+  page: { paddingTop: CM * 1.4, paddingHorizontal: CM * 1.8, paddingBottom: CM * 1.4, fontSize: 10.5, fontFamily: "Helvetica", color: COR.texto },
+  cabecalho: { borderBottomWidth: 1, borderBottomColor: COR.linha, paddingBottom: 10, marginBottom: 16 },
   org: { textAlign: "center", fontSize: 12, fontFamily: "Helvetica-Bold" },
-  orgSub: { textAlign: "center", fontSize: 9, color: "#4b5563", marginTop: 2 },
+  orgSub: { textAlign: "center", fontSize: 9, color: COR.apoio, marginTop: 2 },
   titulo: { textAlign: "center", fontSize: 15, fontFamily: "Helvetica-Bold", letterSpacing: 1, marginBottom: 16 },
   // As datas que o funcionário procura, em destaque no alto.
   datas: { flexDirection: "row", gap: 8, marginBottom: 18 },
-  data: { flex: 1, borderWidth: 1, borderColor: "#d1d5db", borderRadius: 4, paddingVertical: 8, paddingHorizontal: 6, alignItems: "center" },
-  dataDestaque: { backgroundColor: "#eef1f6", borderColor: "#9ca3af" },
-  dataRotulo: { fontSize: 7.5, color: "#4b5563", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 3 },
+  data: { flex: 1, borderWidth: 1, borderColor: COR.linha, borderRadius: 4, paddingVertical: 8, paddingHorizontal: 6, alignItems: "center" },
+  dataDestaque: { backgroundColor: COR.fundo, borderColor: COR.apagado },
+  dataRotulo: { fontSize: 7.5, color: COR.apoio, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 3 },
   dataValor: { fontSize: 13, fontFamily: "Helvetica-Bold" },
-  dataNota: { fontSize: 7.5, color: "#4b5563", marginTop: 2 },
+  dataNota: { fontSize: 7.5, color: COR.apoio, marginTop: 2 },
   bloco: { marginBottom: 14 },
-  blocoTitulo: { fontFamily: "Helvetica-Bold", backgroundColor: "#eef1f6", paddingVertical: 4, paddingHorizontal: 6, marginBottom: 7, fontSize: 9.5 },
+  blocoTitulo: { fontFamily: "Helvetica-Bold", backgroundColor: COR.fundo, paddingVertical: 4, paddingHorizontal: 6, marginBottom: 7, fontSize: 9.5 },
   grade: { flexDirection: "row", flexWrap: "wrap" },
   campo: { width: "50%", paddingHorizontal: 6, marginBottom: 7 },
   campoLargo: { width: "100%", paddingHorizontal: 6, marginBottom: 7 },
-  campoRotulo: { fontSize: 8, color: "#4b5563", marginBottom: 1.5 },
+  campoRotulo: { fontSize: 8, color: COR.apoio, marginBottom: 1.5 },
   texto: { fontSize: 10.5, lineHeight: 1.45, textAlign: "justify", marginBottom: 8, paddingHorizontal: 6 },
   item: { flexDirection: "row", marginBottom: 4, paddingHorizontal: 6 },
   marcador: { width: 10 },
@@ -65,20 +66,20 @@ const s = StyleSheet.create({
   dataLocal: { marginTop: 10 },
   assinaturas: { marginTop: 44, flexDirection: "row", justifyContent: "center" },
   assinatura: { width: "60%", alignItems: "center" },
-  assinaturaLinha: { borderTopWidth: 1, borderTopColor: "#111827", alignSelf: "stretch", marginBottom: 4 },
+  assinaturaLinha: { borderTopWidth: 1, borderTopColor: COR.texto, alignSelf: "stretch", marginBottom: 4 },
   assinaturaNome: { fontFamily: "Helvetica-Bold", fontSize: 9.5, textAlign: "center" },
-  assinaturaSub: { fontSize: 8, color: "#444444", textAlign: "center" },
+  assinaturaSub: { fontSize: 8, color: COR.apoio, textAlign: "center" },
   certTitulo: { fontSize: 13, fontFamily: "Helvetica-Bold", marginBottom: 4 },
-  certSub: { fontSize: 8, color: "#444444", marginBottom: 10, lineHeight: 1.35 },
+  certSub: { fontSize: 8, color: COR.apoio, marginBottom: 10, lineHeight: 1.35 },
   certSecao: { fontSize: 9, fontFamily: "Helvetica-Bold", marginTop: 10, marginBottom: 4 },
-  certBloco: { borderWidth: 0.5, borderColor: "#cccccc", borderRadius: 3, padding: 8, marginBottom: 8 },
+  certBloco: { borderWidth: 0.5, borderColor: COR.linha, borderRadius: 3, padding: 8, marginBottom: 8 },
   certLinha: { flexDirection: "row", fontSize: 8, marginBottom: 1.5 },
-  certRotulo: { width: 110, color: "#555555" },
+  certRotulo: { width: 110, color: COR.apoio },
   certValor: { flex: 1 },
   mono: { fontFamily: "Courier", fontSize: 7.5 },
-  trilha: { flexDirection: "row", fontSize: 7, color: "#444444", marginBottom: 1 },
+  trilha: { flexDirection: "row", fontSize: 7, color: COR.apoio, marginBottom: 1 },
   qr: { width: 64, height: 64 },
-  rodape: { position: "absolute", bottom: 16, left: 0, right: 0, textAlign: "center", fontSize: 8, color: "#444444" },
+  rodape: { position: "absolute", bottom: 16, left: 0, right: 0, textAlign: "center", fontSize: 8, color: COR.apoio },
 })
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]

@@ -220,7 +220,7 @@ export function PerguntaFlutuante() {
                     ))}
                   </ul>
                 )}
-                <p className="text-muted-foreground text-[11px]">Resposta gerada por IA a partir do manual — confira antes de agir.</p>
+                <p className="text-muted-foreground text-2xs">Resposta gerada por IA a partir do manual — confira antes de agir.</p>
               </>
             )}
           </div>
@@ -250,7 +250,7 @@ export function PerguntaFlutuante() {
             <SendHorizontal />
           </Button>
         </div>
-        <div className="text-muted-foreground flex items-center justify-between gap-2 px-1 text-[11px]">
+        <div className="text-muted-foreground flex items-center justify-between gap-2 px-1 text-2xs">
           <span>Cada pergunta é independente.</span>
           <button type="button" className="hover:text-foreground hover:underline" onClick={() => gravarOculto(!oculto)}>
             {oculto ? "Mostrar ícone" : "Ocultar ícone"}

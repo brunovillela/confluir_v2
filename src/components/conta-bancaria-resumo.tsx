@@ -67,21 +67,21 @@ export function camposAlterados(
 export function SituacaoAlteracaoBadge({ situacao }: { situacao: "aguardando" | "confirmada" | "recusada" | "cancelada" }) {
   if (situacao === "confirmada")
     return (
-      <Badge variant="outline" className="border-success/40 text-success-fg">
+      <Badge variant="success">
         <BadgeCheck />
         Financeiro ciente
       </Badge>
     )
   if (situacao === "aguardando")
     return (
-      <Badge variant="outline" className="border-warning/40 text-warning-fg">
+      <Badge variant="warning">
         <Clock />
         Aguardando o Financeiro
       </Badge>
     )
   if (situacao === "recusada")
     return (
-      <Badge variant="outline" className="text-destructive border-destructive/40">
+      <Badge variant="error">
         Recusada
       </Badge>
     )

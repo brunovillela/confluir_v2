@@ -29,9 +29,9 @@ import { Input } from "@/components/ui/input"
 export const metadata: Metadata = { title: "Ofícios — Confluir" }
 
 const CLASSE_SITUACAO: Record<string, string> = {
-  Rascunho: "border-warning/40 text-warning-fg",
-  "Aguardando assinatura": "border-info/40 text-info-fg",
-  Emitido: "border-success/40 text-success-fg",
+  Rascunho: "border-warning/40 bg-warning/10 text-warning-fg",
+  "Aguardando assinatura": "border-info/40 bg-info/10 text-info-fg",
+  Emitido: "border-success/40 bg-success/10 text-success-fg",
   Cancelado: "text-muted-foreground line-through",
 }
 

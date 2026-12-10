@@ -247,8 +247,8 @@ export async function ListaRegistrosAso({ brutos }: { brutos: ParamsLista & Reco
                     {a.vencimento ? (
                       vencido(a.vencimento) && a.ultimo === true ? (
                         <Badge
-                          variant="outline"
-                          className="border-warning/40 text-warning-fg"
+                          variant="warning"
+                         
                         >
                           Venceu {formatarData(a.vencimento)}
                         </Badge>
@@ -264,8 +264,8 @@ export async function ListaRegistrosAso({ brutos }: { brutos: ParamsLista & Reco
                   <TableCell>
                     {a.realizado === true ? (
                       <Badge
-                        variant="outline"
-                        className="border-success/40 text-success-fg"
+                        variant="success"
+                       
                       >
                         Sim
                       </Badge>
@@ -278,8 +278,8 @@ export async function ListaRegistrosAso({ brutos }: { brutos: ParamsLista & Reco
                   <TableCell className="hidden lg:table-cell">
                     {a.ultimo === true ? (
                       <Badge
-                        variant="outline"
-                        className="border-info/40 text-info-fg"
+                        variant="info"
+                       
                       >
                         Vigente
                       </Badge>

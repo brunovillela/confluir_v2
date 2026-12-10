@@ -161,7 +161,7 @@ function BotaoAcaoMarcados({
 function AvisoParecido({ deId, parecido }: { deId: string; parecido?: Parecido }) {
   if (!parecido) return null
   return (
-    <span className="mt-0.5 block text-xs font-normal text-amber-700 dark:text-amber-400">
+    <span className="mt-0.5 block text-xs font-normal text-warning-fg">
       Provável a mesma pessoa de “{parecido.nome ?? "outro cadastro"}” ·{" "}
       <Link
         href={`/painel/filiados/duplicidades/mesclar?ids=${deId},${parecido.id}`}

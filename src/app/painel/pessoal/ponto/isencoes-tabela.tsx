@@ -9,7 +9,7 @@ import { formatarData } from "@/lib/formato"
 import { EncerrarIsencaoBotao, ExcluirIsencaoBotao } from "./isencoes-form"
 
 const SITUACAO = {
-  vigente: { rotulo: "Vigente", classe: "border-success/40 text-success-fg" },
+  vigente: { rotulo: "Vigente", classe: "border-success/40 bg-success/10 text-success-fg" },
   futura: { rotulo: "Futura", classe: "border-primary/40 text-primary" },
   encerrada: { rotulo: "Encerrada", classe: "text-muted-foreground" },
 } as const

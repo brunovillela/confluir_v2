@@ -11,6 +11,7 @@ import { formatarCpf } from "@/lib/cpf"
 import { formatarData } from "@/lib/formato"
 import type { SolicitacaoPublica } from "@/lib/db/filiacao-publica"
 import type { CertificacaoPDF } from "@/lib/db/minuta-assinatura"
+import { COR } from "./tema"
 
 /**
  * Documento PDF da ficha de filiação preenchida (@react-pdf/renderer). Renderizado
@@ -20,9 +21,9 @@ import type { CertificacaoPDF } from "@/lib/db/minuta-assinatura"
  * reaproveitar no PDF dos ofícios.
  */
 
-const NAVY = "#091747"
-const LARANJA = "#FF5722"
-const CINZA = "#6b7280"
+const NAVY = COR.marca
+const LARANJA = COR.destaque
+const CINZA = COR.suave
 
 const s = StyleSheet.create({
   page: {
@@ -31,7 +32,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 44,
     fontSize: 10,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
   },
   header: {
     flexDirection: "row",
@@ -61,7 +62,7 @@ const s = StyleSheet.create({
     marginTop: 14,
     marginBottom: 6,
     borderBottomWidth: 1,
-    borderBottomColor: "#e5e7eb",
+    borderBottomColor: COR.linhaClara,
     paddingBottom: 3,
   },
   linha: { flexDirection: "row", flexWrap: "wrap" },
@@ -75,19 +76,19 @@ const s = StyleSheet.create({
     marginTop: 26,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#e5e7eb",
+    borderTopColor: COR.linhaClara,
   },
   assinaturaNota: { fontSize: 9, color: CINZA },
-  selo: { borderWidth: 1, borderColor: "#9ca3af", borderRadius: 4, paddingVertical: 6, paddingHorizontal: 10 },
+  selo: { borderWidth: 1, borderColor: COR.apagado, borderRadius: 4, paddingVertical: 6, paddingHorizontal: 10 },
   seloTitulo: { fontFamily: "Helvetica-Bold", fontSize: 10, marginBottom: 2 },
   certTitulo: { fontSize: 13, fontFamily: "Helvetica-Bold", color: NAVY, marginBottom: 4 },
-  certSub: { fontSize: 8, color: "#444444", marginBottom: 10 },
-  certBloco: { borderWidth: 0.5, borderColor: "#cccccc", borderRadius: 3, padding: 8, marginTop: 8 },
+  certSub: { fontSize: 8, color: COR.apoio, marginBottom: 10 },
+  certBloco: { borderWidth: 0.5, borderColor: COR.linha, borderRadius: 3, padding: 8, marginTop: 8 },
   certLinha: { flexDirection: "row", fontSize: 8, marginBottom: 1.5 },
-  certRotulo: { width: 110, color: "#555555" },
+  certRotulo: { width: 110, color: COR.apoio },
   certValor: { flex: 1 },
   mono: { fontFamily: "Courier", fontSize: 7.5 },
-  trilha: { flexDirection: "row", fontSize: 7, color: "#444444", marginBottom: 1 },
+  trilha: { flexDirection: "row", fontSize: 7, color: COR.apoio, marginBottom: 1 },
   qr: { width: 64, height: 64 },
   rodape: {
     position: "absolute",
@@ -97,7 +98,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     borderTopWidth: 1,
-    borderTopColor: "#e5e7eb",
+    borderTopColor: COR.linhaClara,
     paddingTop: 6,
     fontSize: 8,
     color: CINZA,

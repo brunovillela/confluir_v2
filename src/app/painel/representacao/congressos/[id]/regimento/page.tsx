@@ -62,9 +62,9 @@ function Comparacao({ antes, depois, titulo }: { antes: VersaoRegimento; depois:
                 key={i}
                 className={
                   x.tipo === "removida"
-                    ? "bg-red-50 text-red-800 line-through dark:bg-red-950/40 dark:text-red-300"
+                    ? "bg-error/10 text-error-fg line-through"
                     : x.tipo === "incluida"
-                      ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      ? "bg-success/10 text-success-fg"
                       : "text-muted-foreground"
                 }
               >
@@ -136,7 +136,7 @@ export default async function RegimentoPage({ params }: { params: Promise<{ id: 
       </div>
 
       {mudancasDesde.length > 0 && (
-        <Card className="border-amber-300 dark:border-amber-800">
+        <Card className="border-warning/40">
           <CardHeader>
             <CardTitle className="text-base">A configuração mudou desde a aprovação</CardTitle>
             <CardDescription>

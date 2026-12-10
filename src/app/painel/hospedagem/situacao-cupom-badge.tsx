@@ -14,7 +14,7 @@ export function SituacaoCupomBadge({
 }) {
   if (cancelado === true) {
     return (
-      <Badge variant="outline" className="border-error/40 text-error-fg">
+      <Badge variant="error">
         Cancelado
       </Badge>
     )
@@ -22,15 +22,15 @@ export function SituacaoCupomBadge({
   if (servicoId) {
     return (
       <Badge
-        variant="outline"
-        className="border-success/40 text-success-fg"
+        variant="success"
+       
       >
         Reservado
       </Badge>
     )
   }
   return (
-    <Badge variant="outline" className="border-warning/40 text-warning-fg">
+    <Badge variant="warning">
       Aguardando
     </Badge>
   )

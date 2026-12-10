@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Relatório do grupo de discussão (Fase 12, papel como reserva): o que o
@@ -34,19 +35,19 @@ export type DadosRelatorioGrupoPDF = {
 }
 
 const s = StyleSheet.create({
-  page: { paddingTop: 36, paddingBottom: 44, paddingHorizontal: 40, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
-  entidade: { fontSize: 9, color: "#4b5563" },
+  page: { paddingTop: 36, paddingBottom: 44, paddingHorizontal: 40, fontSize: 10, fontFamily: "Helvetica", color: COR.texto },
+  entidade: { fontSize: 9, color: COR.apoio },
   titulo: { fontSize: 17, fontFamily: "Helvetica-Bold", marginTop: 6 },
-  sub: { fontSize: 10, color: "#4b5563", marginTop: 3 },
-  h2: { fontSize: 12, fontFamily: "Helvetica-Bold", marginTop: 16, marginBottom: 6, color: "#c2410c" },
+  sub: { fontSize: 10, color: COR.apoio, marginTop: 3 },
+  h2: { fontSize: 12, fontFamily: "Helvetica-Bold", marginTop: 16, marginBottom: 6, color: COR.atencao },
   cabProposta: { fontFamily: "Helvetica-Bold", marginTop: 10 },
-  meta: { fontSize: 8, color: "#6b7280", marginTop: 2 },
+  meta: { fontSize: 8, color: COR.suave, marginTop: 2 },
   texto: { lineHeight: 1.35, marginTop: 3 },
   resultado: { fontSize: 9, fontFamily: "Helvetica-Bold", marginTop: 3 },
   apont: { fontSize: 9, lineHeight: 1.3, marginTop: 2, paddingLeft: 10 },
   assinaturas: { flexDirection: "row", flexWrap: "wrap", marginTop: 30 },
-  assinatura: { width: "45%", marginRight: "5%", marginTop: 26, borderTopWidth: 0.8, borderColor: "#111827", paddingTop: 3, fontSize: 9 },
-  rodape: { position: "absolute", bottom: 16, left: 40, right: 40, fontSize: 7, color: "#9ca3af", flexDirection: "row", justifyContent: "space-between" },
+  assinatura: { width: "45%", marginRight: "5%", marginTop: 26, borderTopWidth: 0.8, borderColor: COR.texto, paddingTop: 3, fontSize: 9 },
+  rodape: { position: "absolute", bottom: 16, left: 40, right: 40, fontSize: 7, color: COR.apagado, flexDirection: "row", justifyContent: "space-between" },
 })
 
 function Apontamentos({ itens }: { itens: PropostaGrupoPDF["apontamentos"] }) {

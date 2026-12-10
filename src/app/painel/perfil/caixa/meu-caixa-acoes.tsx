@@ -399,10 +399,10 @@ function ListaOcorrencias({ ocorrencias }: { ocorrencias: OcorrenciaCaixa[] }) {
             variant="outline"
             className={
               o.situacao === "resolvida"
-                ? "border-success/40 text-success-fg"
+                ? "border-success/40 bg-success/10 text-success-fg"
                 : o.situacao === "em_investigacao"
-                  ? "border-warning/40 text-warning-fg"
-                  : "text-destructive border-destructive/40"
+                  ? "border-warning/40 bg-warning/10 text-warning-fg"
+                  : "border-error/40 bg-error/10 text-error-fg"
             }
           >
             {o.situacao === "resolvida" ? "Resolvida" : o.situacao === "em_investigacao" ? "Em investigação" : "Aberta"}
@@ -471,7 +471,7 @@ export function AcoesDoCaixa({
             <CircleAlert />
             Relatar problema
             {abertas > 0 && (
-              <Badge variant="outline" className="text-destructive border-destructive/40 ml-1 tabular-nums">
+              <Badge variant="error" className="ml-1 tabular-nums">
                 {abertas}
               </Badge>
             )}

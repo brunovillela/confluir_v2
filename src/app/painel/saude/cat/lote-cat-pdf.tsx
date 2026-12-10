@@ -278,9 +278,9 @@ export function LoteCatPdf({ arquivos, registrar }: { arquivos: File[]; registra
                         variant="outline"
                         className={cn(
                           "font-normal whitespace-nowrap",
-                          classe === "duplicada" && "border-destructive/40 text-destructive",
-                          classe === "possivel_duplicada" && "border-warning/40 text-warning-fg",
-                          classe === "nova" && "border-success/40 text-success-fg"
+                          classe === "duplicada" && "border-error/40 bg-error/10 text-error-fg",
+                          classe === "possivel_duplicada" && "border-warning/40 bg-warning/10 text-warning-fg",
+                          classe === "nova" && "border-success/40 bg-success/10 text-success-fg"
                         )}
                       >
                         {ROTULO_CLASSE[classe]}

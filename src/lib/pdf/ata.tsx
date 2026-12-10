@@ -8,6 +8,7 @@ import {
 } from "@react-pdf/renderer"
 
 import type { DadosAta } from "@/lib/db/votacao-mesarios"
+import { COR } from "./tema"
 
 /** Ata de um evento da urna (instalação/abertura/fechamento/encerramento/anomalia). */
 
@@ -34,7 +35,7 @@ function porExtenso(iso: string | null): string {
 }
 
 const s = StyleSheet.create({
-  page: { padding: CM, fontSize: 11, fontFamily: "Helvetica", color: "#111827", lineHeight: 1.4 },
+  page: { padding: CM, fontSize: 11, fontFamily: "Helvetica", color: COR.texto, lineHeight: 1.4 },
   logoBox: { alignItems: "center", marginBottom: 8 },
   logo: { width: 140, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 12 },
@@ -49,7 +50,7 @@ const s = StyleSheet.create({
   rotulo: { fontFamily: "Helvetica-Bold" },
   corpo: { marginTop: 12, marginBottom: 12, textAlign: "justify" },
   assinatura: { marginTop: 60, alignItems: "center" },
-  linhaAssinatura: { borderTopWidth: 1, borderColor: "#111827", width: 260, marginBottom: 4 },
+  linhaAssinatura: { borderTopWidth: 1, borderColor: COR.texto, width: 260, marginBottom: 4 },
 })
 
 export function AtaPDF({

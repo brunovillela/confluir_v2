@@ -34,7 +34,7 @@ function diasEntre(de: string, ate: string): number {
 function SeloMarco({ marco, hoje }: { marco: MarcoProjeto; hoje: string }) {
   if (marco.concluidoEm) {
     return (
-      <Badge variant="outline" className="border-success/40 text-success-fg">
+      <Badge variant="success">
         Cumprido em {formatarData(marco.concluidoEm)}
       </Badge>
     )
@@ -42,14 +42,14 @@ function SeloMarco({ marco, hoje }: { marco: MarcoProjeto; hoje: string }) {
   const dias = diasEntre(hoje, marco.dataPrevista)
   if (dias < 0) {
     return (
-      <Badge variant="outline" className="border-destructive/40 text-destructive">
+      <Badge variant="error">
         Venceu há {-dias} dia{dias === -1 ? "" : "s"}
       </Badge>
     )
   }
-  if (dias === 0) return <Badge variant="outline" className="border-warning/40 text-warning-fg">Vence hoje</Badge>
+  if (dias === 0) return <Badge variant="warning">Vence hoje</Badge>
   return (
-    <Badge variant="outline" className={dias <= DIAS_AVISO_MARCO ? "border-warning/40 text-warning-fg" : "text-muted-foreground"}>
+    <Badge variant="outline" className={dias <= DIAS_AVISO_MARCO ? "border-warning/40 bg-warning/10 text-warning-fg" : "text-muted-foreground"}>
       Em {dias} dia{dias === 1 ? "" : "s"}
     </Badge>
   )

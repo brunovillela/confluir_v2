@@ -160,7 +160,7 @@ export default async function GheDetalhePage({
                   <span
                     key={cat}
                     className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-white"
-                    style={{ backgroundColor: COR_CATEGORIA[cat] ?? "#64748b" }}
+                    style={{ backgroundColor: COR_CATEGORIA[cat] ?? "var(--muted-foreground)" }}
                   >
                     {ROTULO_CATEGORIA[cat] ?? cat}: {v.rotulo} ({v.valor})
                   </span>
@@ -208,10 +208,10 @@ export default async function GheDetalhePage({
                         {p.riscos.slice(0, 4).map((r) => (
                           <span
                             key={r.categoria}
-                            className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium text-white"
+                            className="inline-flex items-center rounded-full px-1.5 py-0.5 text-2xs font-medium text-white"
                             style={{
                               backgroundColor:
-                                COR_CATEGORIA[r.categoria] ?? "#64748b",
+                                COR_CATEGORIA[r.categoria] ?? "var(--muted-foreground)",
                             }}
                             title={`${ROTULO_CATEGORIA[r.categoria] ?? r.categoria}: ${r.pior?.rotulo ?? "—"}`}
                           >

@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Extrato de AUDITORIA de uma ordem de pagamento (@react-pdf/renderer): tudo o
@@ -20,11 +21,11 @@ import {
 const CM = 28.35
 
 const COR_STATUS: Record<string, string> = {
-  ok: "#15803d",
-  alerta: "#b45309",
-  falha: "#b91c1c",
-  pendente: "#1d4ed8",
-  na: "#6b7280",
+  ok: COR.sucesso,
+  alerta: COR.atencao,
+  falha: COR.erro,
+  pendente: COR.info,
+  na: COR.suave,
 }
 const ROTULO_STATUS: Record<string, string> = {
   ok: "OK",
@@ -41,20 +42,20 @@ const s = StyleSheet.create({
     paddingBottom: 64,
     fontSize: 9,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
   },
   cabecalho: {
     flexDirection: "row",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#dddddd",
+    borderBottomColor: COR.linha,
     paddingBottom: 8,
     marginBottom: 12,
   },
   logo: { width: 110, objectFit: "contain" },
   org: { flex: 1, marginLeft: 12 },
   orgNome: { fontFamily: "Helvetica-Bold", fontSize: 11 },
-  orgCnpj: { color: "#555555", fontSize: 8, marginTop: 2 },
+  orgCnpj: { color: COR.apoio, fontSize: 8, marginTop: 2 },
   titulo: { fontFamily: "Helvetica-Bold", fontSize: 14 },
   faixa: {
     flexDirection: "row",
@@ -62,7 +63,7 @@ const s = StyleSheet.create({
     marginTop: 4,
     marginBottom: 6,
     fontSize: 8.5,
-    color: "#374151",
+    color: COR.forte,
   },
   faixaItem: { marginRight: 14 },
   selo: {
@@ -81,38 +82,38 @@ const s = StyleSheet.create({
     marginTop: 10,
     marginBottom: 5,
     paddingBottom: 2,
-    color: "#091747",
+    color: COR.marca,
     borderBottomWidth: 0.5,
-    borderBottomColor: "#c7cbe0",
+    borderBottomColor: COR.linha,
   },
   grade: { flexDirection: "row", flexWrap: "wrap" },
   campo: { width: "50%", marginBottom: 6, paddingRight: 8 },
   campoLargo: { width: "100%", marginBottom: 6 },
-  rotulo: { color: "#6b7280", fontSize: 7, marginBottom: 1 },
+  rotulo: { color: COR.suave, fontSize: 7, marginBottom: 1 },
   valor: { fontSize: 9 },
-  link: { color: "#1d4ed8", textDecoration: "underline" },
-  vazio: { color: "#9ca3af" },
+  link: { color: COR.info, textDecoration: "underline" },
+  vazio: { color: COR.apagado },
   linhaTabela: {
     flexDirection: "row",
     borderBottomWidth: 0.5,
-    borderBottomColor: "#e5e7eb",
+    borderBottomColor: COR.linhaClara,
     paddingVertical: 3,
   },
   status: { width: 58, fontFamily: "Helvetica-Bold", fontSize: 7.5 },
   aud: { flex: 1 },
   audRotulo: { fontFamily: "Helvetica-Bold", fontSize: 8.5 },
-  audDetalhe: { color: "#4b5563", fontSize: 8 },
-  quando: { width: 96, fontSize: 8, color: "#374151" },
+  audDetalhe: { color: COR.apoio, fontSize: 8 },
+  quando: { width: 96, fontSize: 8, color: COR.forte },
   rodape: {
     position: "absolute",
     bottom: CM * 0.8,
     left: CM,
     right: CM,
     borderTopWidth: 1,
-    borderTopColor: "#dddddd",
+    borderTopColor: COR.linha,
     paddingTop: 5,
     fontSize: 7,
-    color: "#555555",
+    color: COR.apoio,
     flexDirection: "row",
     justifyContent: "space-between",
   },
@@ -235,7 +236,7 @@ function SecaoLista({
 
 export function ExtratoOrdemPDF(p: ExtratoOrdemProps) {
   const razao = p.org.nomeRazao ?? p.org.nomeFantasia ?? ""
-  const corGeral = COR_STATUS[p.auditoria.geral] ?? "#111827"
+  const corGeral = COR_STATUS[p.auditoria.geral] ?? COR.texto
   return (
     <Document title={`Extrato — ordem ${p.ordem.codigo}`} author={razao}>
       <Page size="A4" style={s.page}>
@@ -401,7 +402,7 @@ export function ExtratoOrdemPDF(p: ExtratoOrdemProps) {
             vazio=""
             linhas={p.verificacoes.map((i) => (
               <View key={i.rotulo} style={s.linhaTabela}>
-                <Text style={[s.status, { color: COR_STATUS[i.status] ?? "#111827" }]}>
+                <Text style={[s.status, { color: COR_STATUS[i.status] ?? COR.texto }]}>
                   {ROTULO_STATUS[i.status] ?? i.status}
                 </Text>
                 <View style={s.aud}>
@@ -419,7 +420,7 @@ export function ExtratoOrdemPDF(p: ExtratoOrdemProps) {
             vazio="Sem verificações."
             linhas={p.auditoria.itens.map((i) => (
               <View key={i.rotulo} style={s.linhaTabela}>
-                <Text style={[s.status, { color: COR_STATUS[i.status] ?? "#111827" }]}>
+                <Text style={[s.status, { color: COR_STATUS[i.status] ?? COR.texto }]}>
                   {ROTULO_STATUS[i.status] ?? i.status}
                 </Text>
                 <View style={s.aud}>

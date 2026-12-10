@@ -20,7 +20,7 @@ import { ConversaTarefa } from "./conversa-tarefa"
 import { EtiquetasChips } from "./etiquetas-chips"
 
 const COR_PRIORIDADE = {
-  alta: "border-destructive/40 text-destructive",
+  alta: "border-error/40 bg-error/10 text-error-fg",
   media: "text-muted-foreground",
   baixa: "text-muted-foreground border-dashed",
 } as const
@@ -41,7 +41,7 @@ export function QuadroTarefas({ tarefas, diasFeito }: { tarefas: TarefaLinha[]; 
         titulo: ROTULOS_COLUNA_TAREFA[c],
         rodape:
           c === "feito" ? (
-            <p className="text-muted-foreground px-1 text-[11px]">Concluídas nos últimos {diasFeito} dias.</p>
+            <p className="text-muted-foreground px-1 text-2xs">Concluídas nos últimos {diasFeito} dias.</p>
           ) : undefined,
       }))}
       vazio="Nenhuma tarefa."

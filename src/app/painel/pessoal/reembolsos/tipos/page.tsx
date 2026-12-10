@@ -167,8 +167,8 @@ export default async function TiposReembolsoPage({
                       <TableCell>
                         {t.ativa ? (
                           <Badge
-                            variant="outline"
-                            className="border-success/40 text-success-fg"
+                            variant="success"
+                           
                           >
                             Ativa
                           </Badge>

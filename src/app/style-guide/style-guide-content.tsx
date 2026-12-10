@@ -295,7 +295,7 @@ export function StyleGuideContent() {
                 className="bg-primary/20 border-primary/40 rounded-sm border"
                 style={{ width: e, height: e }}
               />
-              <span className="text-muted-foreground text-[10px]">{e}</span>
+              <span className="text-muted-foreground text-2xs">{e}</span>
             </div>
           ))}
         </Linha>

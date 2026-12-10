@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Caderno de resoluções e relatório final do congresso. O caderno público
@@ -24,23 +25,23 @@ export type DadosRelatorioPDF = {
 }
 
 const s = StyleSheet.create({
-  page: { paddingTop: 36, paddingBottom: 40, paddingHorizontal: 40, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
-  entidade: { fontSize: 9, color: "#4b5563" },
+  page: { paddingTop: 36, paddingBottom: 40, paddingHorizontal: 40, fontSize: 10, fontFamily: "Helvetica", color: COR.texto },
+  entidade: { fontSize: 9, color: COR.apoio },
   titulo: { fontSize: 18, fontFamily: "Helvetica-Bold", marginTop: 6 },
-  sub: { fontSize: 10, color: "#4b5563", marginTop: 3 },
-  h2: { fontSize: 13, fontFamily: "Helvetica-Bold", marginTop: 18, marginBottom: 6, color: "#c2410c" },
+  sub: { fontSize: 10, color: COR.apoio, marginTop: 3 },
+  h2: { fontSize: 13, fontFamily: "Helvetica-Bold", marginTop: 18, marginBottom: 6, color: COR.atencao },
   item: { marginBottom: 8 },
   num: { fontFamily: "Helvetica-Bold" },
   texto: { lineHeight: 1.35 },
-  meta: { fontSize: 8, color: "#6b7280", marginTop: 2 },
-  reservada: { fontSize: 8, fontFamily: "Helvetica-Bold", color: "#b91c1c" },
+  meta: { fontSize: 8, color: COR.suave, marginTop: 2 },
+  reservada: { fontSize: 8, fontFamily: "Helvetica-Bold", color: COR.erro },
   lista: { marginTop: 4 },
   li: { lineHeight: 1.35 },
-  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingBottom: 2, marginTop: 4 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#d1d5db", paddingVertical: 2 },
+  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingBottom: 2, marginTop: 4 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linha, paddingVertical: 2 },
   cel: { flex: 1, fontSize: 9 },
   celN: { width: 70, fontSize: 9, textAlign: "right" },
-  rodape: { position: "absolute", bottom: 16, left: 40, right: 40, fontSize: 7, color: "#9ca3af", flexDirection: "row", justifyContent: "space-between" },
+  rodape: { position: "absolute", bottom: 16, left: 40, right: 40, fontSize: 7, color: COR.apagado, flexDirection: "row", justifyContent: "space-between" },
 })
 
 function Tabela({ t }: { t: SecaoTabela }) {

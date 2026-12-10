@@ -137,8 +137,8 @@ export default async function MesarioPage() {
                       </p>
                       {u.aberta ? (
                         <Badge
-                          variant="outline"
-                          className="border-success/40 text-success-fg"
+                          variant="success"
+                         
                         >
                           <CheckCircle2 className="size-3" />
                           Aberta

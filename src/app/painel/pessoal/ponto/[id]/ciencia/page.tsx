@@ -23,13 +23,13 @@ export const metadata: Metadata = { title: "Ciência dos espelhos — Confluir" 
 const dataHora = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
 
-const COR: Record<SituacaoCiencia, "default" | "secondary" | "outline" | "destructive"> = {
-  concordou: "secondary",
+const COR: Record<SituacaoCiencia, "success" | "secondary" | "warning" | "error"> = {
+  concordou: "success",
   mantida: "secondary",
-  pendente: "outline",
-  espelho_mudou: "outline",
-  contestada: "destructive",
-  aceita: "default",
+  pendente: "warning",
+  espelho_mudou: "warning",
+  contestada: "error",
+  aceita: "success",
 }
 
 /** Ciência dos espelhos de uma remessa e o histórico do fechamento (Onda 4 — 29/11/2026). */

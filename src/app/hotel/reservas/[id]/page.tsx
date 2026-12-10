@@ -99,8 +99,8 @@ export default async function ReservaHotelPage({
                 </Badge>
               ) : (
                 <Badge
-                  variant="outline"
-                  className="border-success/40 text-success-fg"
+                  variant="success"
+                 
                 >
                   Aberta
                 </Badge>
@@ -212,8 +212,8 @@ export default async function ReservaHotelPage({
                     <TableCell>
                       {c.compareceu === true ? (
                         <Badge
-                          variant="outline"
-                          className="border-success/40 text-success-fg"
+                          variant="success"
+                         
                         >
                           Sim
                         </Badge>

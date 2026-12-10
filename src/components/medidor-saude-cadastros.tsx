@@ -80,7 +80,7 @@ export function MedidorSaudeCadastros({ percentual }: { percentual: number }) {
             x={p.x}
             y={Math.min(p.y + 4, CY + 4)}
             textAnchor="middle"
-            className="fill-muted-foreground text-[11px] tabular-nums"
+            className="fill-muted-foreground text-2xs tabular-nums"
           >
             {m}
           </text>

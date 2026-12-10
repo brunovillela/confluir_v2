@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Ficha de indicação da delegação de uma entidade, assinada eletronicamente
@@ -24,22 +25,22 @@ export type DadosIndicacaoPDF = {
 }
 
 const s = StyleSheet.create({
-  page: { padding: 40, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
-  topo: { fontSize: 9, color: "#4b5563" },
+  page: { padding: 40, fontSize: 10, fontFamily: "Helvetica", color: COR.texto },
+  topo: { fontSize: 9, color: COR.apoio },
   titulo: { fontSize: 15, fontFamily: "Helvetica-Bold", marginTop: 6 },
-  sub: { fontSize: 10, color: "#4b5563", marginTop: 3 },
+  sub: { fontSize: 10, color: COR.apoio, marginTop: 3 },
   secao: { fontSize: 11, fontFamily: "Helvetica-Bold", marginTop: 16, marginBottom: 6 },
-  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingBottom: 3 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#d1d5db", paddingVertical: 3 },
+  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingBottom: 3 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linha, paddingVertical: 3 },
   n: { width: 24 },
   nome: { flex: 1 },
   papel: { width: 120 },
   cpf: { width: 70 },
   bold: { fontFamily: "Helvetica-Bold" },
   texto: { lineHeight: 1.4 },
-  hash: { fontSize: 7, fontFamily: "Courier", color: "#4b5563", marginTop: 4 },
-  alerta: { color: "#b91c1c", fontFamily: "Helvetica-Bold", marginTop: 6 },
-  rodape: { position: "absolute", bottom: 16, left: 40, right: 40, fontSize: 7, color: "#9ca3af" },
+  hash: { fontSize: 7, fontFamily: "Courier", color: COR.apoio, marginTop: 4 },
+  alerta: { color: COR.erro, fontFamily: "Helvetica-Bold", marginTop: 6 },
+  rodape: { position: "absolute", bottom: 16, left: 40, right: 40, fontSize: 7, color: COR.apagado },
 })
 
 export function IndicacaoPDF({ d }: { d: DadosIndicacaoPDF }) {

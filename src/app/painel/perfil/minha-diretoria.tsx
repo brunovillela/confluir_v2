@@ -97,7 +97,7 @@ export function MinhaDiretoria({
                       </span>
                     </span>
                     {l.vigente ? (
-                      <Badge variant="outline" className="border-success/40 text-success-fg">
+                      <Badge variant="success">
                         em vigor
                       </Badge>
                     ) : l.inicio && l.inicio > hojeISO() ? (

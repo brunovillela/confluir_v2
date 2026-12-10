@@ -11,6 +11,7 @@ import {
 import { assinantesDoOficio, type DadosImpressao } from "@/lib/db/oficios"
 import { formatarCnpjCpf } from "@/lib/formato"
 import { lerCorpo, linkSeguro, marcadoresDaLista, separaDoProximo, type Trecho } from "@/lib/oficio-formatacao"
+import { COR } from "./tema"
 
 /**
  * PDF real do ofício (@react-pdf/renderer), espelhando a folha A4 de
@@ -79,7 +80,7 @@ const s = StyleSheet.create({
     paddingBottom: 96, // reserva espaço p/ o rodapé fixo (1 cm da borda + conteúdo)
     fontSize: 11,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
     // OBS: NÃO usar lineHeight no nível da page — quebra o Text fixed/render da
     // paginação (o page-number some). Aplicado só no corpo abaixo.
   },
@@ -113,10 +114,10 @@ const s = StyleSheet.create({
     left: CM,
     right: CM,
     borderTopWidth: 1,
-    borderTopColor: "#dddddd",
+    borderTopColor: COR.linha,
     paddingTop: 6,
     fontSize: 8,
-    color: "#444444",
+    color: COR.apoio,
   },
   rodapeRazao: {
     textAlign: "center",
@@ -129,31 +130,31 @@ const s = StyleSheet.create({
   cabecalhoTexto: { flex: 1 },
   qrBox: { width: 84, marginLeft: 12, alignItems: "center" },
   qr: { width: 70, height: 70 },
-  qrLegenda: { fontSize: 6, color: "#555555", textAlign: "center", marginTop: 2 },
+  qrLegenda: { fontSize: 6, color: COR.apoio, textAlign: "center", marginTop: 2 },
   carimbo: {
     marginTop: 6,
     paddingTop: 4,
     paddingHorizontal: 10,
     borderTopWidth: 0.5,
-    borderTopColor: "#bbbbbb",
+    borderTopColor: COR.apagado,
     fontSize: 7.5,
-    color: "#444444",
+    color: COR.apoio,
     textAlign: "center",
     lineHeight: 1.35,
   },
-  carimboPendente: { marginTop: 6, fontSize: 8, color: "#9a6d00", textAlign: "center" },
+  carimboPendente: { marginTop: 6, fontSize: 8, color: COR.atencao, textAlign: "center" },
   certTitulo: { fontFamily: "Helvetica-Bold", fontSize: 14, marginBottom: 4 },
-  certSub: { fontSize: 9, color: "#555555", marginBottom: 16, lineHeight: 1.35 },
+  certSub: { fontSize: 9, color: COR.apoio, marginBottom: 16, lineHeight: 1.35 },
   certSecao: { fontFamily: "Helvetica-Bold", fontSize: 10, marginTop: 14, marginBottom: 6 },
   certLinha: { flexDirection: "row", fontSize: 9, marginBottom: 3 },
-  certRotulo: { width: 120, color: "#555555" },
+  certRotulo: { width: 120, color: COR.apoio },
   certValor: { flex: 1 },
   certMono: { flex: 1, fontFamily: "Courier", fontSize: 8 },
-  trilhaLinha: { flexDirection: "row", fontSize: 8.5, paddingVertical: 3, borderBottomWidth: 0.5, borderBottomColor: "#e5e7eb" },
-  trilhaQuando: { width: 110, color: "#555555" },
+  trilhaLinha: { flexDirection: "row", fontSize: 8.5, paddingVertical: 3, borderBottomWidth: 0.5, borderBottomColor: COR.linhaClara },
+  trilhaQuando: { width: 110, color: COR.apoio },
   trilhaEvento: { width: 170 },
-  trilhaDetalhe: { flex: 1, color: "#444444" },
-  certNota: { marginTop: 18, fontSize: 7.5, color: "#555555", lineHeight: 1.4 },
+  trilhaDetalhe: { flex: 1, color: COR.apoio },
+  certNota: { marginTop: 18, fontSize: 7.5, color: COR.apoio, lineHeight: 1.4 },
   tarja: {
     position: "absolute",
     top: 370,
@@ -162,15 +163,15 @@ const s = StyleSheet.create({
     textAlign: "center",
     fontFamily: "Helvetica-Bold",
     fontSize: 84,
-    color: "#dc2626",
+    color: COR.erro,
     opacity: 0.16,
     transform: "rotate(-35deg)",
   },
   avisoCancelado: {
     borderWidth: 1.5,
-    borderColor: "#dc2626",
-    backgroundColor: "#fef2f2",
-    color: "#991b1b",
+    borderColor: COR.erro,
+    backgroundColor: COR.erroFundo,
+    color: COR.erro,
     paddingVertical: 6,
     paddingHorizontal: 10,
     marginBottom: 14,
@@ -185,7 +186,7 @@ const s = StyleSheet.create({
     right: 0,
     textAlign: "center",
     fontSize: 8,
-    color: "#444444",
+    color: COR.apoio,
   },
 })
 
@@ -213,7 +214,7 @@ function TrechosPDF({ trechos }: { trechos: Trecho[] }) {
         const texto = t.texto.replace(/\t/g, "    ")
         const link = linkSeguro(t.link)
         return link ? (
-          <Link key={i} src={link} style={{ ...estilo, color: "#1d4ed8" }}>
+          <Link key={i} src={link} style={{ ...estilo, color: COR.info }}>
             {texto}
           </Link>
         ) : (
@@ -315,7 +316,7 @@ function TarjaCancelado() {
 /** Prévia do que está no formulário (ainda não salvo): não vale como documento. */
 function TarjaPrevia() {
   return (
-    <Text style={[s.tarja, { color: "#6b7280", opacity: 0.14 }]} fixed>
+    <Text style={[s.tarja, { color: COR.suave, opacity: 0.14 }]} fixed>
       PRÉVIA
     </Text>
   )
@@ -462,7 +463,7 @@ export function OficioPDF({
             })}
           </View>
           {assinado && varios && assinatura ? (
-            <Text style={[s.carimboPendente, { color: "#444444", marginTop: 10 }]}>
+            <Text style={[s.carimboPendente, { color: COR.apoio, marginTop: 10 }]}>
               Verifique as assinaturas em {assinatura.urlVerificacao}
             </Text>
           ) : null}

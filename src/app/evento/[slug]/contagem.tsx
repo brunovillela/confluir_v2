@@ -25,7 +25,7 @@ function Bloco({ valor, rotulo }: { valor: number; rotulo: string }) {
       <span className="text-2xl font-semibold tabular-nums">
         {String(valor).padStart(2, "0")}
       </span>
-      <span className="text-muted-foreground text-[11px] uppercase tracking-wide">
+      <span className="text-muted-foreground text-2xs uppercase tracking-wide">
         {rotulo}
       </span>
     </div>

@@ -176,7 +176,7 @@ export default async function FontePage({
                   Inativa
                 </Badge>
               ) : (
-                <Badge variant="outline" className="border-success/40 text-success-fg">
+                <Badge variant="success">
                   Ativa
                 </Badge>
               )}

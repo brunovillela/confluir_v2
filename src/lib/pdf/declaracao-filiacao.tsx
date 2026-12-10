@@ -1,6 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
 
 import type { DadosCarteirinha } from "@/lib/db/carteirinha"
+import { COR } from "./tema"
 
 /**
  * Declaração de filiação (onda 4, F1): emitida pelo próprio filiado no portal
@@ -20,18 +21,18 @@ function cpfFormatado(cpf: string | null): string {
 }
 
 const s = StyleSheet.create({
-  page: { padding: CM * 2, fontSize: 11.5, fontFamily: "Helvetica", color: "#111827", lineHeight: 1.6 },
+  page: { padding: CM * 2, fontSize: 11.5, fontFamily: "Helvetica", color: COR.texto, lineHeight: 1.6 },
   logoBox: { alignItems: "center", marginBottom: 6 },
   logo: { width: 130, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 12 },
-  cnpj: { textAlign: "center", fontSize: 9, color: "#4b5563" },
+  cnpj: { textAlign: "center", fontSize: 9, color: COR.apoio },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 15, marginTop: 30, marginBottom: 24, letterSpacing: 1 },
   corpo: { textAlign: "justify", marginBottom: 14 },
   negrito: { fontFamily: "Helvetica-Bold" },
   data: { marginTop: 28, textAlign: "right" },
-  verificacao: { marginTop: 40, flexDirection: "row", alignItems: "center", gap: 12, borderTopWidth: 0.5, borderColor: "#e5e7eb", paddingTop: 12 },
+  verificacao: { marginTop: 40, flexDirection: "row", alignItems: "center", gap: 12, borderTopWidth: 0.5, borderColor: COR.linhaClara, paddingTop: 12 },
   qr: { width: 84, height: 84 },
-  verTexto: { fontSize: 8.5, color: "#4b5563", flex: 1, lineHeight: 1.4 },
+  verTexto: { fontSize: 8.5, color: COR.apoio, flex: 1, lineHeight: 1.4 },
 })
 
 export function DeclaracaoFiliacaoPDF({

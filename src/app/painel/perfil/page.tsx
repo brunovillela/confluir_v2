@@ -535,7 +535,7 @@ export default async function PerfilPage({
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="secondary">Principal</Badge>
                       {contaPrincipal.ciente && (
-                        <Badge variant="outline" className="border-success/40 text-success-fg">
+                        <Badge variant="success">
                           <BadgeCheck />
                           Financeiro ciente
                         </Badge>

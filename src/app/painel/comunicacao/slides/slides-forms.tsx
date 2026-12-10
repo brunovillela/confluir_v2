@@ -952,9 +952,9 @@ function BotaoIcone({
 }
 
 const COR_SITUACAO: Record<SituacaoSlide, string> = {
-  no_ar: "border-success/40 text-success-fg",
+  no_ar: "border-success/40 bg-success/10 text-success-fg",
   oculto: "text-muted-foreground",
-  agendado: "border-info/40 text-info-fg",
+  agendado: "border-info/40 bg-info/10 text-info-fg",
   encerrado: "text-muted-foreground",
 }
 
@@ -1005,7 +1005,7 @@ export function LinhaSlide({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={slide.imagemUrl} alt="" className="size-full object-cover" />
           ) : (
-            <span className="text-[9px] font-semibold uppercase">texto</span>
+            <span className="text-2xs font-semibold uppercase">texto</span>
           )}
         </div>
         <div className="min-w-0 flex-1">

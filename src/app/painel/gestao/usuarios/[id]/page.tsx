@@ -85,7 +85,7 @@ export default async function AcessoPage({
           </h1>
           {acesso.contaFuncao && <Badge variant="outline">Conta de função</Badge>}
           {acesso.temLogin ? (
-            <Badge variant="outline" className="border-success/40 text-success-fg">
+            <Badge variant="success">
               Login ativo
             </Badge>
           ) : (
@@ -174,8 +174,8 @@ export default async function AcessoPage({
                             {o.pessoaNome ?? "(sem nome)"}
                             {o.id === noPosto?.id && (
                               <Badge
-                                variant="outline"
-                                className="border-success/40 text-success-fg ml-2"
+                                variant="success"
+                                className="ml-2"
                               >
                                 no posto
                               </Badge>

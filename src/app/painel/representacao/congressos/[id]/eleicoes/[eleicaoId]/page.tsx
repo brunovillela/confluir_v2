@@ -133,7 +133,7 @@ export default async function EleicaoBPage({ params }: { params: Promise<{ id: s
                         <TableCell className="tabular-nums">{ch.numero}</TableCell>
                         <TableCell>
                           <span className={m?.eleito ? "font-medium" : ""}>{ch.nome}</span>
-                          {m?.eleito && <span className="text-emerald-700 dark:text-emerald-400"> · eleito(a){m.condicao === "suplente" ? " suplente" : ""}</span>}
+                          {m?.eleito && <span className="text-success-fg"> · eleito(a){m.condicao === "suplente" ? " suplente" : ""}</span>}
                           {ch.motivo && <div className="text-muted-foreground text-xs">{ch.motivo}</div>}
                         </TableCell>
                         {e.porSegmento && <TableCell>{m?.base ?? "—"}</TableCell>}
@@ -181,7 +181,7 @@ export default async function EleicaoBPage({ params }: { params: Promise<{ id: s
                         {m.ordem}. {m.nome}
                         {m.cargo && <span className="text-muted-foreground"> · {m.cargo}</span>}
                         {m.base && <span className="text-muted-foreground"> · {m.base}</span>}
-                        {m.eleito && <span className="text-emerald-700 dark:text-emerald-400"> · eleito(a)</span>}
+                        {m.eleito && <span className="text-success-fg"> · eleito(a)</span>}
                       </li>
                     ))}
                   </ol>
@@ -267,7 +267,7 @@ export default async function EleicaoBPage({ params }: { params: Promise<{ id: s
                         .join(" · ")}
                     </div>
                     {u.problemas.map((p) => (
-                      <div key={p} className="text-amber-700 dark:text-amber-400">
+                      <div key={p} className="text-warning-fg">
                         {p}
                       </div>
                     ))}

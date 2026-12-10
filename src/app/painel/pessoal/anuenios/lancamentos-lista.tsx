@@ -197,15 +197,15 @@ export async function ListaLancamentosAnuenios({ brutos }: { brutos: ParamsLista
                   <TableCell>
                     {a.informado_contabilidade === true ? (
                       <Badge
-                        variant="outline"
-                        className="border-success/40 text-success-fg"
+                        variant="success"
+                       
                       >
                         Informado
                       </Badge>
                     ) : (
                       <Badge
-                        variant="outline"
-                        className="border-warning/40 text-warning-fg"
+                        variant="warning"
+                       
                       >
                         Pendente
                       </Badge>

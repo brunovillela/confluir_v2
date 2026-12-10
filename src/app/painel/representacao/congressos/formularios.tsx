@@ -65,7 +65,7 @@ function Retorno({ estado }: { estado: EstadoForm }) {
   }
   if (estado.ok) {
     return (
-      <p className="flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400">
+      <p className="flex items-center gap-1.5 text-sm text-success-fg">
         <CheckCircle2 className="size-4" />
         {estado.ok}
       </p>
@@ -116,7 +116,7 @@ export function BotaoAcao({
         {rotulo}
       </Button>
       {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
-      {estado.ok && <span className="text-xs text-emerald-700 dark:text-emerald-400">{estado.ok}</span>}
+      {estado.ok && <span className="text-xs text-success-fg">{estado.ok}</span>}
     </form>
   )
 }

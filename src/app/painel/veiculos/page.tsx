@@ -487,8 +487,8 @@ function TabelaFrota({
                   </Badge>
                 ) : v.manutencao ? (
                   <Badge
-                    variant="outline"
-                    className="border-warning/40 text-warning-fg"
+                    variant="warning"
+                   
                   >
                     Manutenção
                   </Badge>

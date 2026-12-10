@@ -113,8 +113,8 @@ export default async function MeusTreinamentosPage() {
                         {t.valido_ate ? (
                           t.vencido ? (
                             <Badge
-                              variant="outline"
-                              className="border-warning/40 text-warning-fg"
+                              variant="warning"
+                             
                             >
                               Venceu {formatarData(t.valido_ate)}
                             </Badge>

@@ -3,9 +3,9 @@ import { urlArquivoPessoal } from "@/lib/db/pessoal"
 import { ROTULO_SITUACAO_FALTA, type SituacaoFalta } from "@/lib/faltas-constantes"
 
 const CLASSE_SITUACAO: Record<SituacaoFalta, string> = {
-  aguardando: "border-warning/40 text-warning-fg",
-  autorizada: "border-success/40 text-success-fg",
-  recusada: "border-destructive/40 text-destructive",
+  aguardando: "border-warning/40 bg-warning/10 text-warning-fg",
+  autorizada: "border-success/40 bg-success/10 text-success-fg",
+  recusada: "border-error/40 bg-error/10 text-error-fg",
 }
 
 export function BadgeFalta({ situacao }: { situacao: SituacaoFalta }) {

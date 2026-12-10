@@ -40,7 +40,7 @@ function Resultado({ r, antes, outra }: { r: ResultadoPergunta; antes: number | 
           <span className="text-2xl font-semibold tabular-nums">{r.media != null ? r.media.toLocaleString("pt-BR") : "—"}</span>
           <span className="text-muted-foreground text-xs">de 5</span>
           {antes != null && r.media != null && (
-            <span className={`text-xs ${r.media > antes ? "text-emerald-700 dark:text-emerald-400" : r.media < antes ? "text-destructive" : "text-muted-foreground"}`}>
+            <span className={`text-xs ${r.media > antes ? "text-success-fg" : r.media < antes ? "text-destructive" : "text-muted-foreground"}`}>
               {r.media > antes ? "▲" : r.media < antes ? "▼" : "="} {antes.toLocaleString("pt-BR")} no {outra}
             </span>
           )}

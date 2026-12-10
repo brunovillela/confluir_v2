@@ -178,7 +178,7 @@ export default async function CuponsHotelPage({
                   <TableCell className="max-w-64 truncate font-medium">
                     {c.filiadoNome ?? "(sem nome)"}
                     {c.emergencial === true && (
-                      <Badge variant="outline" className="border-warning/40 text-warning-fg ml-1.5">
+                      <Badge variant="warning" className="ml-1.5">
                         Emergencial
                       </Badge>
                     )}
@@ -189,7 +189,7 @@ export default async function CuponsHotelPage({
                   </TableCell>
                   <TableCell>
                     {c.aceita_quarto_coletivo === true ? (
-                      <Badge variant="outline" className="border-success/40 text-success-fg">
+                      <Badge variant="success">
                         Aceita
                       </Badge>
                     ) : (

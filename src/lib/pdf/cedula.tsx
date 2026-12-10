@@ -6,6 +6,7 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Modelo de CÉDULA de votação (@react-pdf/renderer): logo do sindicato,
@@ -34,7 +35,7 @@ const s = StyleSheet.create({
     padding: CM,
     fontSize: 11,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
   },
   logoBox: { alignItems: "center", marginBottom: 8 },
   logo: { width: 150, objectFit: "contain" },
@@ -52,10 +53,10 @@ const s = StyleSheet.create({
     marginTop: 6,
     marginBottom: 8,
   },
-  meta: { textAlign: "center", fontSize: 10, color: "#374151", marginBottom: 1 },
+  meta: { textAlign: "center", fontSize: 10, color: COR.forte, marginBottom: 1 },
   divisor: {
     borderTopWidth: 1,
-    borderColor: "#111827",
+    borderColor: COR.texto,
     borderStyle: "dashed",
     marginVertical: 12,
   },
@@ -70,7 +71,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     marginBottom: 6,
     borderWidth: 0.5,
-    borderColor: "#9ca3af",
+    borderColor: COR.apagado,
     borderRadius: 3,
     padding: 6,
   },
@@ -78,23 +79,23 @@ const s = StyleSheet.create({
     width: 16,
     height: 16,
     borderWidth: 1.2,
-    borderColor: "#111827",
+    borderColor: COR.texto,
     marginRight: 10,
   },
   opcaoTexto: { fontSize: 11 },
   instrucoes: {
     marginTop: 4,
     fontSize: 8.5,
-    color: "#6b7280",
+    color: COR.suave,
     lineHeight: 1.3,
   },
   rodape: {
     marginTop: 14,
     borderTopWidth: 1,
-    borderColor: "#d1d5db",
+    borderColor: COR.linha,
     paddingTop: 6,
     fontSize: 8,
-    color: "#9ca3af",
+    color: COR.apagado,
     textAlign: "center",
   },
 })

@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Dossiê de uma oposição (onda 2, C7): tudo o que a entidade tem para se
@@ -36,14 +37,14 @@ const s = StyleSheet.create({
     paddingHorizontal: CM * 1.8,
     fontSize: 9.5,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
   },
   logoBox: { alignItems: "center", marginBottom: 4 },
   logo: { width: 110, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 11.5 },
-  cnpj: { textAlign: "center", fontSize: 8.5, color: "#4b5563" },
+  cnpj: { textAlign: "center", fontSize: 8.5, color: COR.apoio },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 12.5, marginTop: 12 },
-  subtitulo: { textAlign: "center", fontSize: 9, color: "#374151", marginBottom: 6 },
+  subtitulo: { textAlign: "center", fontSize: 9, color: COR.forte, marginBottom: 6 },
   secao: {
     fontFamily: "Helvetica-Bold",
     fontSize: 10.5,
@@ -51,17 +52,17 @@ const s = StyleSheet.create({
     marginBottom: 4,
     paddingBottom: 2,
     borderBottomWidth: 0.75,
-    borderColor: "#9ca3af",
+    borderColor: COR.apagado,
   },
   par: { flexDirection: "row", paddingVertical: 1.5 },
-  rotulo: { width: 130, color: "#4b5563" },
+  rotulo: { width: 130, color: COR.apoio },
   valor: { flex: 1 },
-  caixa: { backgroundColor: "#f3f4f6", borderRadius: 3, padding: 8, marginTop: 4, lineHeight: 1.4 },
+  caixa: { backgroundColor: COR.fundo, borderRadius: 3, padding: 8, marginTop: 4, lineHeight: 1.4 },
   mono: { fontFamily: "Courier", fontSize: 8 },
   item: { marginBottom: 4, lineHeight: 1.35 },
-  pergunta: { color: "#4b5563" },
-  evento: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 2.5 },
-  eQuando: { width: 88, color: "#4b5563" },
+  pergunta: { color: COR.apoio },
+  evento: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 2.5 },
+  eQuando: { width: 88, color: COR.apoio },
   eNome: { width: 110, fontFamily: "Helvetica-Bold" },
   eDetalhe: { flex: 1 },
   rodape: {
@@ -72,7 +73,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     fontSize: 7.5,
-    color: "#6b7280",
+    color: COR.suave,
   },
 })
 
@@ -110,7 +111,7 @@ export function DossieOposicaoPDF({ dados, logoDataUri }: { dados: DadosDossieOp
 
         <Text style={s.secao}>2. O ato da oposição</Text>
         <Pares pares={d.ato} />
-        <Text style={{ marginTop: 6, color: "#4b5563" }}>Texto da declaração aceita:</Text>
+        <Text style={{ marginTop: 6, color: COR.apoio }}>Texto da declaração aceita:</Text>
         <Text style={s.caixa}>{d.declaracao ?? "(não registrado — oposição anterior à guarda do texto)"}</Text>
         {d.declaracaoHash && (
           <Text style={[s.mono, { marginTop: 3 }]}>SHA-256 do texto: {d.declaracaoHash}</Text>

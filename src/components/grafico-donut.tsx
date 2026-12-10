@@ -39,7 +39,7 @@ export function Donut({
         <span className="text-lg leading-none font-semibold tabular-nums">
           {centroValor}
         </span>
-        <span className="text-muted-foreground mt-0.5 text-[10px] leading-none">
+        <span className="text-muted-foreground mt-0.5 text-2xs leading-none">
           {centroRotulo}
         </span>
       </div>

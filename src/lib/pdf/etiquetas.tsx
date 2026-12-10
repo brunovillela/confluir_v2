@@ -2,6 +2,7 @@ import { Document, Page, Text, View } from "@react-pdf/renderer"
 
 import { areaUtil, MM, type ModeloEtiqueta } from "@/lib/etiquetas-pimaco"
 import type { LinhaEncaixada } from "@/lib/etiquetas-texto"
+import { COR } from "./tema"
 
 /**
  * Folhas de etiquetas (@react-pdf/renderer) no gabarito Pimaco: cada
@@ -62,7 +63,7 @@ export function EtiquetasPDF({
                     ? {
                         borderWidth: 0.4,
                         borderStyle: "dashed",
-                        borderColor: "#9ca3af",
+                        borderColor: COR.apagado,
                         borderRadius: 2 * MM,
                       }
                     : {}),
@@ -77,7 +78,7 @@ export function EtiquetasPDF({
                       width: modelo.largura * MM,
                       textAlign: "center",
                       fontSize: 12,
-                      color: "#9ca3af",
+                      color: COR.apagado,
                     }}
                   >
                     {i + 1}

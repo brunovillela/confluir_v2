@@ -13,9 +13,9 @@ import { formatarMoeda } from "@/lib/formato"
 import { AssinarRpaForm, RecusarRpaForm } from "./assinatura-forms-rpa"
 
 const STATUS = {
-  pendente: { rotulo: "Aguardando sua assinatura", classe: "border-warning/40 text-warning-fg" },
-  assinado: { rotulo: "Assinado", classe: "border-success/40 text-success-fg" },
-  recusado: { rotulo: "Recusado", classe: "border-destructive/40 text-destructive" },
+  pendente: { rotulo: "Aguardando sua assinatura", classe: "border-warning/40 bg-warning/10 text-warning-fg" },
+  assinado: { rotulo: "Assinado", classe: "border-success/40 bg-success/10 text-success-fg" },
+  recusado: { rotulo: "Recusado", classe: "border-error/40 bg-error/10 text-error-fg" },
   cancelado: { rotulo: "Link cancelado", classe: "text-muted-foreground" },
 } as const
 
@@ -30,7 +30,7 @@ export function AssinarRpa({ envelope, token }: { envelope: EnvelopeRpa; token: 
   const pdf = `/assinar/${token}/pdf`
   const contratante = envelope.entidade ?? "a entidade contratante"
   const status = envelope.substituidoPorAnexo
-    ? { rotulo: "Recibo já entregue", classe: "border-success/40 text-success-fg" }
+    ? { rotulo: "Recibo já entregue", classe: "border-success/40 bg-success/10 text-success-fg" }
     : STATUS[a.situacao]
   const mostraDocumento = a.situacao === "pendente" || a.situacao === "assinado"
 

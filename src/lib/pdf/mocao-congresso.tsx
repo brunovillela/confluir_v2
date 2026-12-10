@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Moção com as assinaturas: o texto, o resumo SHA-256 da versão assinada, o
@@ -30,15 +31,15 @@ export type DadosMocaoPDF = {
 }
 
 const s = StyleSheet.create({
-  page: { padding: 36, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
+  page: { padding: 36, fontSize: 10, fontFamily: "Helvetica", color: COR.texto },
   topo: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  entidade: { fontSize: 9, color: "#4b5563" },
+  entidade: { fontSize: 9, color: COR.apoio },
   titulo: { fontSize: 14, fontFamily: "Helvetica-Bold", marginTop: 6 },
-  sub: { fontSize: 9, color: "#4b5563", marginTop: 3 },
+  sub: { fontSize: 9, color: COR.apoio, marginTop: 3 },
   texto: { marginTop: 14, lineHeight: 1.4 },
   secao: { fontSize: 11, fontFamily: "Helvetica-Bold", marginTop: 18, marginBottom: 6 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#d1d5db", paddingVertical: 3 },
-  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingBottom: 3 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linha, paddingVertical: 3 },
+  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingBottom: 3 },
   n: { width: 24 },
   nome: { flex: 1 },
   papel: { width: 90 },
@@ -47,8 +48,8 @@ const s = StyleSheet.create({
   quando: { width: 70 },
   assinatura: { width: 160 },
   bold: { fontFamily: "Helvetica-Bold" },
-  hash: { fontSize: 7, fontFamily: "Courier", color: "#4b5563", marginTop: 4 },
-  rodape: { position: "absolute", bottom: 16, left: 36, right: 36, fontSize: 7, color: "#9ca3af", flexDirection: "row", justifyContent: "space-between" },
+  hash: { fontSize: 7, fontFamily: "Courier", color: COR.apoio, marginTop: 4 },
+  rodape: { position: "absolute", bottom: 16, left: 36, right: 36, fontSize: 7, color: COR.apagado, flexDirection: "row", justifyContent: "space-between" },
 })
 
 export function MocaoPDF({ d }: { d: DadosMocaoPDF }) {

@@ -58,16 +58,16 @@ export default async function CondutorPage({
                   Não autorizado
                 </Badge>
               ) : cad.cnhVencida ? (
-                <Badge variant="outline" className="border-destructive/40 text-destructive">
+                <Badge variant="error">
                   CNH vencida
                 </Badge>
               ) : (
-                <Badge variant="outline" className="border-success/40 text-success-fg">
+                <Badge variant="success">
                   Apto
                 </Badge>
               )}
               {ind.emUso > 0 && (
-                <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                <Badge variant="warning">
                   Com veículo agora
                 </Badge>
               )}

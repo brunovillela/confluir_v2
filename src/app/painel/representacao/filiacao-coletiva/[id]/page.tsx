@@ -416,14 +416,14 @@ function ResultadoBadge({ resultado }: { resultado: string }) {
   const rotulo = ROTULO_RESULTADO[resultado] ?? resultado
   if (resultado === "criado") {
     return (
-      <Badge variant="outline" className="border-success/40 text-success-fg">
+      <Badge variant="success">
         {rotulo}
       </Badge>
     )
   }
   if (resultado === "duvida") {
     return (
-      <Badge variant="outline" className="border-warning/40 text-warning-fg">
+      <Badge variant="warning">
         {rotulo}
       </Badge>
     )

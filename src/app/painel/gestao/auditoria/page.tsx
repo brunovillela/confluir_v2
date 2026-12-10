@@ -134,7 +134,7 @@ export default async function AuditoriaPage({
                 <li key={l.id} className="py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-muted-foreground tabular-nums">{formatarDataHora(l.momento)}</span>
-                    <Badge variant={l.operacao === "DELETE" ? "destructive" : l.operacao === "INSERT" ? "default" : "secondary"}>
+                    <Badge variant={l.operacao === "DELETE" ? "destructive" : l.operacao === "INSERT" ? "success" : "secondary"}>
                       {ROTULO_OPERACAO[l.operacao]}
                     </Badge>
                     <span className="font-medium">{rotuloTabela(l.tabela)}</span>

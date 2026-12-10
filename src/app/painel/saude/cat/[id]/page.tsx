@@ -115,7 +115,7 @@ export default async function CatPage({
               {t("numero_cat") ?? "CAT sem número"}
             </h1>
             {b("houve_morte") === true && (
-              <Badge variant="outline" className="border-warning/40 text-warning-fg">
+              <Badge variant="warning">
                 Óbito
               </Badge>
             )}

@@ -103,7 +103,7 @@ export function Mesa({
       />
       {aviso && (
         <Alert variant={aviso.tipo === "erro" ? "destructive" : "default"}>
-          <AlertDescription className={aviso.tipo === "ok" ? "text-emerald-700 dark:text-emerald-400" : undefined}>
+          <AlertDescription className={aviso.tipo === "ok" ? "text-success-fg" : undefined}>
             {aviso.texto}
           </AlertDescription>
         </Alert>
@@ -186,10 +186,10 @@ function CartaoPessoa({
           <Badge variant="secondary">Não credenciado</Badge>
         )}
       </div>
-      {p.substituiu && <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Assumiu a vaga de {p.substituiu}.</p>}
+      {p.substituiu && <p className="text-sm font-medium text-success-fg">Assumiu a vaga de {p.substituiu}.</p>}
       {p.acessibilidade && <p className="text-sm">Acessibilidade: {p.acessibilidade}</p>}
       {p.avisos.length > 0 && (
-        <ul className="grid gap-1 text-sm text-amber-700 dark:text-amber-400">
+        <ul className="grid gap-1 text-sm text-warning-fg">
           {p.avisos.map((a) => (
             <li key={a}>{a}</li>
           ))}

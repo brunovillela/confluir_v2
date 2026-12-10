@@ -147,7 +147,7 @@ export default async function LinhasInstitucionaisPage({
               indicador={[l.operadora, l.observacao].filter(Boolean).join(" · ") || null}
               selo={
                 l.usuarioId ? null : (
-                  <Badge variant="outline" className="border-success/40 text-success-fg">
+                  <Badge variant="success">
                     Disponível
                   </Badge>
                 )

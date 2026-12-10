@@ -238,8 +238,8 @@ export default async function CentrosCustoPage({
                 <TableCell>
                   {c.usavel === true ? (
                     <Badge
-                      variant="outline"
-                      className="border-success/40 text-success-fg"
+                      variant="success"
+                     
                     >
                       Usável
                     </Badge>

@@ -159,7 +159,7 @@ export default async function DiretorPage({
                 Validade {origem.cnh.validade ? formatarData(origem.cnh.validade) : "—"}
                 {origem.cnh.vencida ? " (vencida)" : ""}
               </span>
-              <Badge variant="outline" className={origem.cnh.autorizado ? "border-success/40 text-success-fg" : "text-muted-foreground"}>
+              <Badge variant="outline" className={origem.cnh.autorizado ? "border-success/40 bg-success/10 text-success-fg" : "text-muted-foreground"}>
                 {origem.cnh.autorizado ? "Autorizado a conduzir" : "Não autorizado"}
               </Badge>
               {origem.cnh.arquivoUrl && (
@@ -201,8 +201,8 @@ export default async function DiretorPage({
                         {l.tipo ?? "Liberação"}
                         {l.vigente && (
                           <Badge
-                            variant="outline"
-                            className="border-success/40 text-success-fg ml-2 align-middle"
+                            variant="success"
+                            className="ml-2 align-middle"
                           >
                             Vigente
                           </Badge>

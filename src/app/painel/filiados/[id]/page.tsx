@@ -418,14 +418,14 @@ export default async function FiliadoPage({
             {texto(f.nome_completo)}
           </h1>
           {f.filiacao_excluida === true ? (
-            <Badge variant="outline" className="text-destructive border-destructive/40">
+            <Badge variant="error">
               Filiação excluída
             </Badge>
           ) : typeof f.filiacao_condicao === "string" ? (
             <CondicaoBadge condicao={f.filiacao_condicao} />
           ) : filiacaoAberta ? (
             // Fallback para registros sem condição: situação derivada dos vínculos
-            <Badge variant="outline" className="border-success/40 text-success-fg">
+            <Badge variant="success">
               Ativo
             </Badge>
           ) : (
@@ -1187,7 +1187,7 @@ export default async function FiliadoPage({
                   {o.matricula_sindical && <span>mat. {o.matricula_sindical}</span>}
                   <span>cadastro {formatarData(o.created_at)}</span>
                   {o.filiacao_excluida === true ? (
-                    <Badge variant="outline" className="text-destructive border-destructive/40">
+                    <Badge variant="error">
                       Excluída
                     </Badge>
                   ) : (

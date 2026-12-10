@@ -199,7 +199,7 @@ export default async function FornecedoresPage() {
                           ? "border-destructive/50 text-destructive"
                           : codigo === "sem_pagamento" || codigo === "sem_endereco"
                             ? "text-muted-foreground"
-                            : "border-warning/50 text-warning-fg"
+                            : "border-warning/40 bg-warning/10 text-warning-fg"
                     }
                   >
                     {ind.porProblema[codigo].toLocaleString("pt-BR")}

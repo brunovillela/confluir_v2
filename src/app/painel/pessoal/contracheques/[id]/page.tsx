@@ -134,8 +134,8 @@ export default async function RemessaContrachequesPage({
                 </Badge>
               ) : (
                 <Badge
-                  variant="outline"
-                  className="border-success/40 text-success-fg"
+                  variant="success"
+                 
                 >
                   Aberta
                 </Badge>
@@ -299,8 +299,8 @@ export default async function RemessaContrachequesPage({
                         <TableCell>
                           {i.liberado === true ? (
                             <Badge
-                              variant="outline"
-                              className="border-success/40 text-success-fg"
+                              variant="success"
+                             
                             >
                               Liberado
                             </Badge>

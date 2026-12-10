@@ -121,7 +121,7 @@ export default async function LiberacoesDoMandatoPage({
                               </Badge>
                             )}
                             {l.vigente && (
-                              <Badge variant="outline" className="border-success/40 text-success-fg">
+                              <Badge variant="success">
                                 vigente
                               </Badge>
                             )}

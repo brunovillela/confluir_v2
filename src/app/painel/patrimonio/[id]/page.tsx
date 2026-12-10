@@ -87,8 +87,8 @@ export default async function ItemPage({
               )}
               {item.emCautela && (
                 <Badge
-                  variant="outline"
-                  className="border-warning/40 text-warning-fg"
+                  variant="warning"
+                 
                 >
                   Em cautela
                 </Badge>
@@ -234,8 +234,8 @@ export default async function ItemPage({
                   <TableCell>
                     {c.aberta ? (
                       <Badge
-                        variant="outline"
-                        className="border-warning/40 text-warning-fg"
+                        variant="warning"
+                       
                       >
                         Em aberto
                       </Badge>

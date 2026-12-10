@@ -88,7 +88,7 @@ export function DepositosExtrato({ sugestoes, mostrarEmpresa = true }: { sugesto
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-medium tabular-nums">{formatarMoeda(c.valor)}</span>
                         <span className="text-muted-foreground tabular-nums">em {formatarData(c.data)}</span>
-                        <span className={cn("rounded border px-1.5 py-0.5 text-[11px] font-medium", CLASSE_CONFIANCA[c.confianca])}>
+                        <span className={cn("rounded border px-1.5 py-0.5 text-2xs font-medium", CLASSE_CONFIANCA[c.confianca])}>
                           {ROTULO_CONFIANCA[c.confianca]}
                         </span>
                         {Math.abs(c.valor - s.valorRelacao) > 0.01 && (

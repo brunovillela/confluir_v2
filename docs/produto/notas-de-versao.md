@@ -11,6 +11,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Formulários e filtros: listas de escolha, caixas de texto e campos passam a ter a mesma altura, o mesmo canto e o mesmo fundo em todo o sistema (antes, na mesma linha, uns eram mais altos ou mais escuros que outros). Ao navegar com a tecla Tab, o campo em foco agora ganha o contorno laranja — em muitas listas de escolha nada indicava onde se estava. Os botões Buscar e Limpar dos filtros ficaram da altura dos campos.
 - Quando o servidor fica fora do ar, o endereço da entidade passa a mostrar "Sistema temporariamente indisponível", com o pedido de tentar de novo em alguns minutos. Antes aparecia "Organização não encontrada", como se o endereço estivesse errado, e a mensagem continuava por mais um minuto mesmo depois de o servidor voltar.
 - Busca das listas no celular: o campo de busca não encolhe mais até sobrar só a lupa quando divide a linha com filtros (era o caso de Pessoal → Funcionários); o que não cabe desce para a linha de baixo.
+- Selos de situação: a mesma situação tem a mesma cor em todo o sistema — verde para concluído (pago, aprovado, assinado), amarelo para o que aguarda alguém, azul para o que está em andamento e vermelho para problema (recusado, vencido). Antes, a mesma situação aparecia com fundo numa tela e sem fundo em outra, e algumas (fatura aberta, negociação em curso) usavam o laranja dos botões.
+- Textos miúdos de gráficos, calendários, cronogramas e contadores passam a ter no mínimo 11 px; havia rótulos de 9 e 10 px, difíceis de ler no celular.
+- Documentos em PDF (ofícios, extratos, RPA, avisos de férias, ordens de compra, relatórios e os demais) passam a usar a mesma gama de cinzas e cores, em vez de uma diferente em cada documento.
 
 ### Filiados
 

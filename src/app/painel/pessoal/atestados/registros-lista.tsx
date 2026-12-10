@@ -296,8 +296,8 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
                       <TableCell className="hidden md:table-cell">
                         {a.atestado_acompanhamento === true ? (
                           <Badge
-                            variant="outline"
-                            className="border-info/40 text-info-fg"
+                            variant="info"
+                           
                           >
                             {a.nome_acompanhado
                               ? `Acomp. ${a.nome_acompanhado}`

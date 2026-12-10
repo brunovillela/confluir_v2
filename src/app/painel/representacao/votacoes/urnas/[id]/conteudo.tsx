@@ -116,7 +116,7 @@ export function ConteudoUrnas({
                   variant="outline"
                   className={
                     s.status === "deferido"
-                      ? "border-success/40 text-success-fg"
+                      ? "border-success/40 bg-success/10 text-success-fg"
                       : s.status === "indeferido"
                         ? "border-destructive/40"
                         : "text-muted-foreground"

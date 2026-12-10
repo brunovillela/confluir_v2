@@ -65,7 +65,7 @@ export function UnificarGrupo({ grupo }: { grupo: GrupoRepetido }) {
                     Usuário inativo
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="border-success/40 text-success-fg">
+                  <Badge variant="success">
                     Usuário ativo
                   </Badge>
                 )}

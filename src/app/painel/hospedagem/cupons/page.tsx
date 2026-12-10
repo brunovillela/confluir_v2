@@ -222,8 +222,8 @@ export default async function CuponsPage({
                     <SituacaoCupomBadge cancelado={c.cancelado} servicoId={c.servico_id} />
                     {c.emergencial === true && (
                       <Badge
-                        variant="outline"
-                        className="border-warning/40 text-warning-fg ml-1 whitespace-nowrap"
+                        variant="warning"
+                        className="ml-1 whitespace-nowrap"
                         title={c.emergencial_motivo ? `Feito pelo hotel: ${c.emergencial_motivo}` : "Feito pelo hotel"}
                       >
                         Emergencial (hotel)

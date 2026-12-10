@@ -104,8 +104,8 @@ function SecaoTermo({
         <div className="rounded-lg border p-4">
           <div className="flex items-center justify-between">
             <Badge
-              variant="outline"
-              className="border-success/40 text-success-fg"
+              variant="success"
+             
             >
               Vigente
             </Badge>
@@ -148,8 +148,8 @@ function SecaoTermo({
                   <div className="flex items-center gap-2">
                     {v.emVigor ? (
                       <Badge
-                        variant="outline"
-                        className="border-success/40 text-success-fg"
+                        variant="success"
+                       
                       >
                         Vigente
                       </Badge>

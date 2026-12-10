@@ -27,7 +27,7 @@ function Selo({ rotulo, ativo }: { rotulo: string; ativo: boolean }) {
       variant="outline"
       className={
         ativo
-          ? "border-success/40 text-success-fg"
+          ? "border-success/40 bg-success/10 text-success-fg"
           : "text-muted-foreground opacity-60"
       }
     >
@@ -38,8 +38,8 @@ function Selo({ rotulo, ativo }: { rotulo: string; ativo: boolean }) {
 
 const SITUACAO: Record<Integrante["situacao"], { rotulo: string; classe: string }> = {
   exercicio: { rotulo: "Em exercício", classe: "" },
-  licenciado: { rotulo: "Licenciado", classe: "border-warning/40 text-warning-fg" },
-  excluido: { rotulo: "Excluído", classe: "border-destructive/40 text-destructive" },
+  licenciado: { rotulo: "Licenciado", classe: "border-warning/40 bg-warning/10 text-warning-fg" },
+  excluido: { rotulo: "Excluído", classe: "border-error/40 bg-error/10 text-error-fg" },
 }
 
 /**

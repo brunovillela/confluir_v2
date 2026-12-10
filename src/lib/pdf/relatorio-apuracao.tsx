@@ -6,6 +6,7 @@ import type {
 } from "@/lib/db/assembleias-relatorio"
 import { formatarCnpjCpf, formatarData, formatarDataHora } from "@/lib/formato"
 import { caber } from "@/lib/pdf/medida-texto"
+import { COR } from "./tema"
 
 /**
  * Relatórios da apuração (votantes, resultado, completo). Renderizado em
@@ -29,42 +30,42 @@ function pct(v: number, total: number): string {
 const s = StyleSheet.create({
   // lineHeight fica aqui, não na page: na page, o @react-pdf quebra o contador de páginas (render) em documento longo.
   conteudo: { lineHeight: 1.4 },
-  page: { padding: CM * 1.5, paddingBottom: CM * 1.8, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
+  page: { padding: CM * 1.5, paddingBottom: CM * 1.8, fontSize: 10, fontFamily: "Helvetica", color: COR.texto },
   logoBox: { alignItems: "center", marginBottom: 6 },
   logo: { width: 110, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 11 },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 15, marginTop: 8 },
-  subtitulo: { textAlign: "center", color: "#4b5563", fontSize: 10, marginTop: 4, marginBottom: 12 },
-  secao: { fontFamily: "Helvetica-Bold", fontSize: 11.5, marginTop: 12, marginBottom: 5, color: "#091747" },
+  subtitulo: { textAlign: "center", color: COR.apoio, fontSize: 10, marginTop: 4, marginBottom: 12 },
+  secao: { fontFamily: "Helvetica-Bold", fontSize: 11.5, marginTop: 12, marginBottom: 5, color: COR.marca },
   grade: { flexDirection: "row", flexWrap: "wrap" },
   campo: { width: "50%", paddingRight: 8, marginBottom: 5 },
-  rotulo: { fontSize: 8.5, color: "#4b5563" },
+  rotulo: { fontSize: 8.5, color: COR.apoio },
   valor: { fontSize: 10 },
   tile: { width: "25%", paddingRight: 8, marginBottom: 6 },
   tileValor: { fontFamily: "Helvetica-Bold", fontSize: 13 },
   pergunta: { marginBottom: 9 },
   perguntaTitulo: { fontFamily: "Helvetica-Bold", marginBottom: 3 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 2.5 },
-  cabecalho: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingVertical: 2.5, fontFamily: "Helvetica-Bold", fontSize: 9 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 2.5 },
+  cabecalho: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingVertical: 2.5, fontFamily: "Helvetica-Bold", fontSize: 9 },
   cel: { flex: 1 },
   celNum: { width: 70, textAlign: "right" },
-  celPct: { width: 50, textAlign: "right", color: "#4b5563" },
+  celPct: { width: 50, textAlign: "right", color: COR.apoio },
   // Relação de votantes (17/10/2026): letra 9 e larguras somando a área útil
   // (510 pt) — a matrícula de 62 pt transbordava pela direita. Cada coluna
   // fixa leva o próprio respiro (paddingRight); valor longo demais sem espaço
   // é cortado com "…" (cortar), porque não há onde quebrar a linha.
-  linhaVotante: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 2.5, fontSize: LETRA_VOTANTE },
-  cabecalhoVotante: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingVertical: 2.5, fontFamily: "Helvetica-Bold", fontSize: 8.5 },
-  vNum: { width: COL.num, paddingRight: 4, textAlign: "right", color: "#6b7280" },
+  linhaVotante: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 2.5, fontSize: LETRA_VOTANTE },
+  cabecalhoVotante: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingVertical: 2.5, fontFamily: "Helvetica-Bold", fontSize: 8.5 },
+  vNum: { width: COL.num, paddingRight: 4, textAlign: "right", color: COR.suave },
   vNome: { flex: 1, paddingLeft: 2, paddingRight: 6 },
   vCpf: { width: COL.cpf, paddingRight: 4 },
   vMat: { width: COL.mat, paddingRight: 4 },
   vCanal: { width: COL.canal, paddingRight: 4 },
   vQuando: { width: COL.quando, textAlign: "right" },
-  nota: { fontSize: 8.5, color: "#4b5563", marginTop: 3 },
+  nota: { fontSize: 8.5, color: COR.apoio, marginTop: 3 },
   hash: { fontFamily: "Courier", fontSize: 9, marginTop: 2 },
   vencedor: { fontFamily: "Helvetica-Bold" },
-  rodape: { position: "absolute", bottom: CM, left: CM * 1.5, right: CM * 1.5, fontSize: 8, color: "#6b7280", flexDirection: "row", justifyContent: "space-between" },
+  rodape: { position: "absolute", bottom: CM, left: CM * 1.5, right: CM * 1.5, fontSize: 8, color: COR.suave, flexDirection: "row", justifyContent: "space-between" },
 })
 
 const TITULO: Record<string, string> = {

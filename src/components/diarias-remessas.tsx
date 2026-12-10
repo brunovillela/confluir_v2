@@ -49,10 +49,10 @@ function rotuloDiaria(s: SolicitacaoDiaria): string {
 
 export function SituacaoRemessaBadge({ remessa }: { remessa: Pick<RemessaNova, "enviada" | "situacao"> }) {
   if (remessa.enviada || remessa.situacao === "aprovada") {
-    return <Badge variant="outline" className="border-success/40 text-success-fg">Aprovada</Badge>
+    return <Badge variant="success">Aprovada</Badge>
   }
   if (remessa.situacao === "devolvida") {
-    return <Badge variant="outline" className="border-destructive/40 text-destructive">Devolvida</Badge>
+    return <Badge variant="error">Devolvida</Badge>
   }
   if (remessa.situacao === "preparacao") {
     return <Badge variant="outline" className="text-muted-foreground">Em preparação</Badge>
@@ -60,7 +60,7 @@ export function SituacaoRemessaBadge({ remessa }: { remessa: Pick<RemessaNova, "
   if (remessa.situacao === "reenviada") {
     return <Badge variant="info">Reenviada</Badge>
   }
-  return <Badge variant="outline" className="border-warning/50 text-warning-fg">Em avaliação</Badge>
+  return <Badge variant="warning">Em avaliação</Badge>
 }
 
 export function ListaRemessasDiarias({

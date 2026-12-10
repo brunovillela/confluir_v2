@@ -13,7 +13,7 @@ export function EtiquetasChips({
   return (
     <span className={cn("inline-flex flex-wrap gap-1", className)}>
       {etiquetas.map((e) => (
-        <span key={e.id} className={cn("rounded px-1.5 py-0.5 text-[10px] leading-none font-medium", CLASSES_COR_ETIQUETA[e.cor])}>
+        <span key={e.id} className={cn("rounded px-1.5 py-0.5 text-2xs leading-none font-medium", CLASSES_COR_ETIQUETA[e.cor])}>
           {e.nome}
         </span>
       ))}

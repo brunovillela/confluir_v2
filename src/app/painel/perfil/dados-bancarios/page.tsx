@@ -84,8 +84,8 @@ export default async function MeusDadosBancariosPage() {
                     {c.principal && <Badge variant="secondary">Principal</Badge>}
                     {c.ciente && (
                       <Badge
-                        variant="outline"
-                        className="border-success/40 text-success-fg"
+                        variant="success"
+                       
                         title={`Confirmado em ${formatarDataHora(c.ciente.em)}${c.ciente.por ? ` por ${c.ciente.por}` : ""}`}
                       >
                         <BadgeCheck />

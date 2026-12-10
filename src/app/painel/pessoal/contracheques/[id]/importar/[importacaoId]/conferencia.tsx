@@ -44,9 +44,9 @@ export type ItemTelaCC = {
 
 const SITUACAO: Record<ItemTelaCC["situacao"], { rotulo: string; classe: string }> = {
   pendente: { rotulo: "A ler", classe: "text-muted-foreground" },
-  lido: { rotulo: "Lido", classe: "border-info/40 text-info-fg" },
-  erro: { rotulo: "Erro na leitura", classe: "border-destructive/40 text-destructive" },
-  aplicado: { rotulo: "Aplicado", classe: "border-success/40 text-success-fg" },
+  lido: { rotulo: "Lido", classe: "border-info/40 bg-info/10 text-info-fg" },
+  erro: { rotulo: "Erro na leitura", classe: "border-error/40 bg-error/10 text-error-fg" },
+  aplicado: { rotulo: "Aplicado", classe: "border-success/40 bg-success/10 text-success-fg" },
   descartado: { rotulo: "Descartado", classe: "text-muted-foreground" },
 }
 
@@ -378,7 +378,7 @@ export function ConferenciaCC({
                     </TableCell>
                     <TableCell>
                       {sendoLido ? (
-                        <Badge variant="outline" className="border-info/40 text-info-fg gap-1">
+                        <Badge variant="info" className="gap-1">
                           <Loader2 className="size-3 animate-spin" />
                           Lendo…
                         </Badge>

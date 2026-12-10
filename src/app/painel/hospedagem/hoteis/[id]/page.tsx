@@ -93,10 +93,10 @@ async function TabelaFaturas({ faturas }: { faturas: FaturaLinha[] }) {
                   variant="outline"
                   className={
                     f.ordemSituacao === "Paga"
-                      ? "border-success/40 text-success-fg"
+                      ? "border-success/40 bg-success/10 text-success-fg"
                       : f.ordemSituacao === "Cancelada"
                         ? "border-error/40 text-error-fg"
-                        : "border-warning/40 text-warning-fg"
+                        : "border-warning/40 bg-warning/10 text-warning-fg"
                   }
                 >
                   {f.ordemSituacao ?? "Sem ordem"}

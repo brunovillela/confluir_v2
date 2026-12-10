@@ -1,6 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
 
 import { formatarMoeda } from "@/lib/formato"
+import { COR } from "./tema"
 
 /**
  * Extrato anual de contribuições (A61): emitido pelo próprio associado no
@@ -20,41 +21,41 @@ function extenso(iso: string): string {
 }
 
 const s = StyleSheet.create({
-  page: { paddingTop: CM * 1.5, paddingHorizontal: CM * 1.8, paddingBottom: 64, fontSize: 10, fontFamily: "Helvetica", color: "#111827", lineHeight: 1.45 },
-  cabecalho: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: "#dddddd", paddingBottom: 8, marginBottom: 14 },
+  page: { paddingTop: CM * 1.5, paddingHorizontal: CM * 1.8, paddingBottom: 64, fontSize: 10, fontFamily: "Helvetica", color: COR.texto, lineHeight: 1.45 },
+  cabecalho: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: COR.linha, paddingBottom: 8, marginBottom: 14 },
   logo: { width: 96, objectFit: "contain", marginRight: 12 },
   org: { flex: 1 },
   orgNome: { fontFamily: "Helvetica-Bold", fontSize: 11.5 },
-  orgCnpj: { color: "#4b5563", fontSize: 8.5, marginTop: 2 },
+  orgCnpj: { color: COR.apoio, fontSize: 8.5, marginTop: 2 },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 14, letterSpacing: 0.6, marginBottom: 2 },
-  subtitulo: { textAlign: "center", fontSize: 10, color: "#374151", marginBottom: 12 },
-  dados: { flexDirection: "row", flexWrap: "wrap", borderWidth: 0.5, borderColor: "#d1d5db", borderRadius: 3, padding: 8, marginBottom: 12 },
+  subtitulo: { textAlign: "center", fontSize: 10, color: COR.forte, marginBottom: 12 },
+  dados: { flexDirection: "row", flexWrap: "wrap", borderWidth: 0.5, borderColor: COR.linha, borderRadius: 3, padding: 8, marginBottom: 12 },
   campo: { width: "50%", marginBottom: 4 },
-  rotulo: { color: "#6b7280", fontSize: 7.5 },
+  rotulo: { color: COR.suave, fontSize: 7.5 },
   valor: { fontSize: 10 },
   corpo: { textAlign: "justify", marginBottom: 10 },
-  tabelaCabeca: { flexDirection: "row", backgroundColor: "#f3f4f6", borderBottomWidth: 0.75, borderBottomColor: "#9ca3af", paddingVertical: 4, paddingHorizontal: 4, fontFamily: "Helvetica-Bold", fontSize: 8.5 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: "#e5e7eb", paddingVertical: 2.5, paddingHorizontal: 4, fontSize: 9.5, lineHeight: 1.3 },
+  tabelaCabeca: { flexDirection: "row", backgroundColor: COR.fundo, borderBottomWidth: 0.75, borderBottomColor: COR.apagado, paddingVertical: 4, paddingHorizontal: 4, fontFamily: "Helvetica-Bold", fontSize: 8.5 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: COR.linhaClara, paddingVertical: 2.5, paddingHorizontal: 4, fontSize: 9.5, lineHeight: 1.3 },
   colMes: { width: 92 },
   colTipo: { width: 135 },
   colFonte: { flex: 1, paddingRight: 6 },
   colValor: { width: 80, textAlign: "right" },
-  vazio: { paddingVertical: 10, textAlign: "center", color: "#6b7280" },
+  vazio: { paddingVertical: 10, textAlign: "center", color: COR.suave },
   totais: { marginTop: 10, alignSelf: "flex-end", width: 260 },
   totalLinha: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 2 },
-  totalAno: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.75, borderTopColor: "#9ca3af", marginTop: 3, paddingTop: 4, fontFamily: "Helvetica-Bold" },
+  totalAno: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.75, borderTopColor: COR.apagado, marginTop: 3, paddingTop: 4, fontFamily: "Helvetica-Bold" },
   data: { marginTop: 14, textAlign: "right" },
-  nota: { marginTop: 10, fontSize: 8.5, color: "#4b5563", lineHeight: 1.4 },
+  nota: { marginTop: 10, fontSize: 8.5, color: COR.apoio, lineHeight: 1.4 },
   rodape: {
     position: "absolute",
     bottom: CM * 0.8,
     left: CM * 1.8,
     right: CM * 1.8,
     borderTopWidth: 0.5,
-    borderTopColor: "#dddddd",
+    borderTopColor: COR.linha,
     paddingTop: 5,
     fontSize: 7.5,
-    color: "#6b7280",
+    color: COR.suave,
     flexDirection: "row",
     justifyContent: "space-between",
   },

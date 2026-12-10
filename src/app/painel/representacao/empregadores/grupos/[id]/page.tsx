@@ -219,7 +219,7 @@ export default async function GrupoPage({
                         </TableCell>
                         <TableCell>
                           {m.representada ? (
-                            <Badge variant="outline" className="border-success/40 text-success-fg">
+                            <Badge variant="success">
                               Representada{m.inativa ? " · inativa" : ""}
                             </Badge>
                           ) : (

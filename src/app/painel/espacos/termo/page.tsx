@@ -36,7 +36,7 @@ export default async function TermoPage() {
           </p>
         </div>
         {vigente?.codigo && (
-          <Badge variant="outline" className="border-success/40 text-success-fg">
+          <Badge variant="success">
             versão {vigente.codigo}
           </Badge>
         )}

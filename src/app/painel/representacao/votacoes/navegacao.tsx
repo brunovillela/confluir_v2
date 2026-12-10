@@ -36,7 +36,7 @@ export function AbasVotacao({ abas, ativa }: { abas: Aba[]; ativa: string }) {
             {a.contagem !== undefined && a.contagem !== null && (
               <Badge
                 variant={a.alerta ? "warning" : "outline"}
-                className="h-5 px-1.5 text-[11px] tabular-nums"
+                className="h-5 px-1.5 text-2xs tabular-nums"
               >
                 {a.contagem.toLocaleString("pt-BR")}
               </Badge>

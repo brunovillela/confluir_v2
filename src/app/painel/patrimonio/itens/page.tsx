@@ -177,8 +177,8 @@ export default async function ItensPage({
                             />
                           )}
                           <Badge
-                            variant="outline"
-                            className="border-warning/40 text-warning-fg"
+                            variant="warning"
+                           
                           >
                             {i.responsavelNome ?? "Em cautela"}
                           </Badge>

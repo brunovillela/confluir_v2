@@ -92,11 +92,11 @@ export default async function DespesasCaixaPage() {
                 quem={`no caixa de ${d.responsavelNome ?? "—"}`}
                 selo={
                   d.reconhecimento === "nao_reconhecida" ? (
-                    <Badge variant="outline" className="border-destructive/40 text-destructive">
+                    <Badge variant="error">
                       Não reconhecida
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                    <Badge variant="warning">
                       Aguardando reconhecimento
                     </Badge>
                   )

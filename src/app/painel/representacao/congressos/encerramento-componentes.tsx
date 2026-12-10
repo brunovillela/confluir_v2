@@ -37,7 +37,7 @@ type Resp = { erro?: string; ok?: string }
 function Aviso({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <p role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <p role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
     </p>
   )
@@ -236,7 +236,7 @@ export function CartaoResolucao({
   const mudou = destino !== r.destino || responsavel !== (r.responsavel ?? "") || prazo !== (r.prazo ?? "") || situacao !== r.situacao || nota.trim() !== ""
 
   return (
-    <div className={`grid gap-2 rounded-lg border p-3 ${r.reservada ? "border-red-300 dark:border-red-900" : ""}`}>
+    <div className={`grid gap-2 rounded-lg border p-3 ${r.reservada ? "border-error/40" : ""}`}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="text-foreground text-sm font-semibold">{r.numero}</span>
         <span className="text-muted-foreground">

@@ -30,10 +30,10 @@ export const metadata: Metadata = { title: "Pedidos de uso de espaço — Conflu
 
 const COR: Record<SituacaoSolicitacao, string> = {
   rascunho: "text-muted-foreground",
-  solicitada: "border-info/40 text-info-fg",
-  em_analise: "border-warning/40 text-warning-fg",
-  confirmada: "border-success/40 text-success-fg",
-  recusada: "border-destructive/40 text-destructive",
+  solicitada: "border-info/40 bg-info/10 text-info-fg",
+  em_analise: "border-warning/40 bg-warning/10 text-warning-fg",
+  confirmada: "border-success/40 bg-success/10 text-success-fg",
+  recusada: "border-error/40 bg-error/10 text-error-fg",
   cancelada: "text-muted-foreground",
 }
 

@@ -77,7 +77,7 @@ export function IntegridadeCard({
                 opção (ou branco/nulo); quantidade. Linhas em ordem de bytes,
                 separadas por quebra de linha, sem quebra no fim.
               </p>
-              <pre className="bg-muted mt-2 max-h-60 overflow-auto rounded-md px-3 py-2 font-mono text-[11px] leading-relaxed whitespace-pre">
+              <pre className="bg-muted mt-2 max-h-60 overflow-auto rounded-md px-3 py-2 font-mono text-2xs leading-relaxed whitespace-pre">
                 {integridade.textoCanonico || "(resultado vazio)"}
               </pre>
             </details>

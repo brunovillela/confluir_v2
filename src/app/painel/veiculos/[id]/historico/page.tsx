@@ -314,8 +314,8 @@ export default async function HistoricoVeiculoPage({
                   <TableCell className="whitespace-nowrap">
                     {m.aberta ? (
                       <Badge
-                        variant="outline"
-                        className="border-warning/40 text-warning-fg"
+                        variant="warning"
+                       
                       >
                         Fora
                       </Badge>

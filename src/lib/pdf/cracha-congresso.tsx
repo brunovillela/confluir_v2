@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Crachá de congresso: A6 (10,5 × 14,8 cm), cabe nos porta-crachás comuns.
@@ -20,21 +21,21 @@ export type CrachaPdf = {
 const A6 = { w: 297.6, h: 419.5 }
 
 const s = StyleSheet.create({
-  cracha: { width: A6.w, height: A6.h, padding: 18, fontFamily: "Helvetica", color: "#111827", justifyContent: "space-between" },
+  cracha: { width: A6.w, height: A6.h, padding: 18, fontFamily: "Helvetica", color: COR.texto, justifyContent: "space-between" },
   topo: { alignItems: "center" },
-  entidade: { fontSize: 8, color: "#4b5563", textTransform: "uppercase", letterSpacing: 0.6, textAlign: "center" },
+  entidade: { fontSize: 8, color: COR.apoio, textTransform: "uppercase", letterSpacing: 0.6, textAlign: "center" },
   congresso: { fontSize: 10.5, fontFamily: "Helvetica-Bold", textAlign: "center", marginTop: 3 },
   meio: { alignItems: "center" },
   nome: { fontSize: 21, fontFamily: "Helvetica-Bold", textAlign: "center" },
-  base: { fontSize: 11, marginTop: 6, textAlign: "center", color: "#374151" },
-  grupo: { fontSize: 9.5, marginTop: 2, textAlign: "center", color: "#6b7280" },
+  base: { fontSize: 11, marginTop: 6, textAlign: "center", color: COR.forte },
+  grupo: { fontSize: 9.5, marginTop: 2, textAlign: "center", color: COR.suave },
   faixa: { paddingVertical: 7, borderRadius: 4, alignItems: "center" },
   faixaTexto: { fontSize: 13, fontFamily: "Helvetica-Bold", color: "#ffffff", textTransform: "uppercase", letterSpacing: 1 },
   rodape: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
   qr: { width: 92, height: 92 },
-  via: { fontSize: 7, color: "#9ca3af" },
+  via: { fontSize: 7, color: COR.apagado },
   folha: { flexDirection: "row", flexWrap: "wrap" },
-  celula: { width: A6.w, height: A6.h, borderWidth: 0.4, borderColor: "#d1d5db", borderStyle: "dashed" },
+  celula: { width: A6.w, height: A6.h, borderWidth: 0.4, borderColor: COR.linha, borderStyle: "dashed" },
 })
 
 function Cracha({ c, entidade, congresso }: { c: CrachaPdf; entidade: string | null; congresso: string }) {
@@ -50,7 +51,7 @@ function Cracha({ c, entidade, congresso }: { c: CrachaPdf; entidade: string | n
         {c.grupo ? <Text style={s.grupo}>{c.grupo}</Text> : null}
       </View>
       <View>
-        <View style={[s.faixa, { backgroundColor: c.cor ?? "#374151" }]}>
+        <View style={[s.faixa, { backgroundColor: c.cor ?? COR.forte }]}>
           <Text style={s.faixaTexto}>{c.papel ?? "Participante"}</Text>
         </View>
         <View style={[s.rodape, { marginTop: 10 }]}>

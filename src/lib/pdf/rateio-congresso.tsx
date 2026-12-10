@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Demonstrativo do rateio das despesas do congresso entre as entidades
@@ -19,18 +20,18 @@ export type DadosRateioPDF = {
 }
 
 const s = StyleSheet.create({
-  page: { paddingTop: 36, paddingBottom: 40, paddingHorizontal: 40, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
-  entidade: { fontSize: 9, color: "#4b5563" },
+  page: { paddingTop: 36, paddingBottom: 40, paddingHorizontal: 40, fontSize: 10, fontFamily: "Helvetica", color: COR.texto },
+  entidade: { fontSize: 9, color: COR.apoio },
   titulo: { fontSize: 17, fontFamily: "Helvetica-Bold", marginTop: 6 },
-  sub: { fontSize: 10, color: "#4b5563", marginTop: 3 },
-  h2: { fontSize: 12, fontFamily: "Helvetica-Bold", marginTop: 16, marginBottom: 4, color: "#c2410c" },
-  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingBottom: 2, marginTop: 4 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#d1d5db", paddingVertical: 3 },
+  sub: { fontSize: 10, color: COR.apoio, marginTop: 3 },
+  h2: { fontSize: 12, fontFamily: "Helvetica-Bold", marginTop: 16, marginBottom: 4, color: COR.atencao },
+  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingBottom: 2, marginTop: 4 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linha, paddingVertical: 3 },
   cel: { flex: 1, fontSize: 9 },
   celN: { width: 90, fontSize: 9, textAlign: "right" },
   bold: { fontFamily: "Helvetica-Bold" },
-  nota: { fontSize: 8, color: "#6b7280", marginTop: 10, lineHeight: 1.3 },
-  rodape: { position: "absolute", bottom: 16, left: 40, right: 40, fontSize: 7, color: "#9ca3af", flexDirection: "row", justifyContent: "space-between" },
+  nota: { fontSize: 8, color: COR.suave, marginTop: 10, lineHeight: 1.3 },
+  rodape: { position: "absolute", bottom: 16, left: 40, right: 40, fontSize: 7, color: COR.apagado, flexDirection: "row", justifyContent: "space-between" },
 })
 
 export function RateioCongressoPDF({ d }: { d: DadosRateioPDF }) {

@@ -70,7 +70,7 @@ export default async function FaturaPage({
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Fatura nº {fatura.numero}</h1>
           <CreditCard className="text-muted-foreground size-5" />
-          <Badge variant={aberta ? "default" : "secondary"}>{aberta ? "Aberta" : "Fechada"}</Badge>
+          <Badge variant={aberta ? "info" : "secondary"}>{aberta ? "Aberta" : "Fechada"}</Badge>
         </div>
         <p className="text-muted-foreground mt-1 text-xs">
           {cartao.nome}

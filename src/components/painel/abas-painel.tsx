@@ -52,7 +52,7 @@ export function AbasPainel({
             <Icone className="size-4" />
             {a.rotulo}
             {contagem ? (
-              <span className="bg-primary text-primary-foreground hud-numero rounded-full px-1.5 text-[0.6875rem] leading-4">
+              <span className="bg-primary text-primary-foreground hud-numero rounded-full px-1.5 text-2xs leading-4">
                 {contagem > 99 ? "99+" : contagem}
               </span>
             ) : null}

@@ -121,7 +121,7 @@ export default async function NegociacaoPage({
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-semibold tracking-tight text-balance">{n.titulo}</h1>
               <Badge variant="secondary">{ROTULO_TIPO[n.tipo]}</Badge>
-              <Badge variant={n.situacao === "em_curso" ? "default" : "outline"}>
+              <Badge variant={n.situacao === "em_curso" ? "info" : "outline"}>
                 {ROTULO_SITUACAO_NEGOCIACAO[n.situacao]}
               </Badge>
             </div>

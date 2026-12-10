@@ -4,6 +4,7 @@ import type { RpaDetalhe } from "@/lib/db/compras-rpa"
 import type { CertificacaoPDF } from "@/lib/db/minuta-assinatura"
 import { formatarCnpjCpf, formatarData } from "@/lib/formato"
 import { formatarNitPis } from "@/lib/cpf"
+import { COR } from "./tema"
 
 /**
  * PDF do RPA (Recibo de Pagamento a Autônomo) — baixado pelo painel, assinado
@@ -19,32 +20,32 @@ const s = StyleSheet.create({
     paddingBottom: CM,
     fontSize: 10,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
   },
   org: { textAlign: "center", fontSize: 11, fontFamily: "Helvetica-Bold" },
-  orgSub: { textAlign: "center", fontSize: 9, color: "#444444", marginBottom: 16 },
+  orgSub: { textAlign: "center", fontSize: 9, color: COR.apoio, marginBottom: 16 },
   titulo: {
     textAlign: "center",
     fontSize: 13,
     fontFamily: "Helvetica-Bold",
     marginBottom: 2,
   },
-  numero: { textAlign: "center", fontSize: 10, color: "#444444", marginBottom: 16 },
+  numero: { textAlign: "center", fontSize: 10, color: COR.apoio, marginBottom: 16 },
   bloco: { marginBottom: 12 },
   blocoTitulo: {
     fontFamily: "Helvetica-Bold",
-    backgroundColor: "#eef1f6",
+    backgroundColor: COR.fundo,
     padding: 4,
     marginBottom: 6,
     fontSize: 10,
   },
   linha: { marginBottom: 3, lineHeight: 1.3 },
   rotulo: { fontFamily: "Helvetica-Bold" },
-  tabela: { borderWidth: 1, borderColor: "#cccccc" },
+  tabela: { borderWidth: 1, borderColor: COR.linha },
   tRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#cccccc",
+    borderBottomColor: COR.linha,
   },
   tRowUltima: { flexDirection: "row" },
   tCelRotulo: { flex: 1, padding: 5 },
@@ -55,21 +56,21 @@ const s = StyleSheet.create({
   assinatura: { marginTop: 40, alignItems: "center" },
   assinaturaLinha: {
     borderTopWidth: 1,
-    borderTopColor: "#111827",
+    borderTopColor: COR.texto,
     width: 280,
     marginBottom: 4,
   },
   assinaturaNome: { fontFamily: "Helvetica-Bold", fontSize: 10 },
-  assinaturaSub: { fontSize: 8, color: "#444444" },
+  assinaturaSub: { fontSize: 8, color: COR.apoio },
   certTitulo: { fontSize: 13, fontFamily: "Helvetica-Bold", marginBottom: 4 },
-  certSub: { fontSize: 8, color: "#444444", marginBottom: 10, lineHeight: 1.35 },
+  certSub: { fontSize: 8, color: COR.apoio, marginBottom: 10, lineHeight: 1.35 },
   certSecao: { fontSize: 9, fontFamily: "Helvetica-Bold", marginTop: 10, marginBottom: 4 },
-  certBloco: { borderWidth: 0.5, borderColor: "#cccccc", borderRadius: 3, padding: 8, marginBottom: 8 },
+  certBloco: { borderWidth: 0.5, borderColor: COR.linha, borderRadius: 3, padding: 8, marginBottom: 8 },
   certLinha: { flexDirection: "row", fontSize: 8, marginBottom: 1.5 },
-  certRotulo: { width: 110, color: "#555555" },
+  certRotulo: { width: 110, color: COR.apoio },
   certValor: { flex: 1 },
   mono: { fontFamily: "Courier", fontSize: 7.5 },
-  trilha: { flexDirection: "row", fontSize: 7, color: "#444444", marginBottom: 1 },
+  trilha: { flexDirection: "row", fontSize: 7, color: COR.apoio, marginBottom: 1 },
   qr: { width: 64, height: 64 },
   rodape: {
     position: "absolute",
@@ -78,7 +79,7 @@ const s = StyleSheet.create({
     right: 0,
     textAlign: "center",
     fontSize: 8,
-    color: "#444444",
+    color: COR.apoio,
   },
 })
 

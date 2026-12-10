@@ -136,8 +136,8 @@ export default async function RemessaPage({
               </h1>
               {remessa.aberto === true ? (
                 <Badge
-                  variant="outline"
-                  className="border-warning/40 text-warning-fg"
+                  variant="warning"
+                 
                 >
                   Aberta
                 </Badge>

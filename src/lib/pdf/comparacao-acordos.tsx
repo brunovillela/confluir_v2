@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Relatório da comparação de acordos (para diretoria e assembleia): o resumo
@@ -11,26 +12,26 @@ const CM = 28.35
 const s = StyleSheet.create({
   // lineHeight fica aqui, não na page: na page, o @react-pdf quebra o contador de páginas (render) em documento longo.
   conteudo: { lineHeight: 1.4 },
-  page: { paddingTop: CM, paddingHorizontal: CM * 1.2, paddingBottom: CM * 1.4, fontSize: 9, fontFamily: "Helvetica", color: "#111827" },
+  page: { paddingTop: CM, paddingHorizontal: CM * 1.2, paddingBottom: CM * 1.4, fontSize: 9, fontFamily: "Helvetica", color: COR.texto },
   logo: { width: 80, marginBottom: 6 },
   org: { fontSize: 9, fontFamily: "Helvetica-Bold" },
   titulo: { fontSize: 14, fontFamily: "Helvetica-Bold", marginTop: 10 },
-  sub: { fontSize: 9, color: "#374151", marginTop: 2 },
+  sub: { fontSize: 9, color: COR.forte, marginTop: 2 },
   grade: { flexDirection: "row", gap: 6, marginTop: 12 },
-  cartao: { flex: 1, borderWidth: 0.5, borderColor: "#d1d5db", borderRadius: 3, padding: 6 },
-  cartaoRotulo: { fontSize: 7, color: "#6b7280" },
+  cartao: { flex: 1, borderWidth: 0.5, borderColor: COR.linha, borderRadius: 3, padding: 6 },
+  cartaoRotulo: { fontSize: 7, color: COR.suave },
   cartaoValor: { fontSize: 16, fontFamily: "Helvetica-Bold" },
   secao: { fontSize: 11, fontFamily: "Helvetica-Bold", marginTop: 16, marginBottom: 6 },
-  item: { borderBottomWidth: 0.5, borderBottomColor: "#e5e7eb", paddingVertical: 6 },
+  item: { borderBottomWidth: 0.5, borderBottomColor: COR.linhaClara, paddingVertical: 6 },
   selos: { flexDirection: "row", gap: 6, fontSize: 7, marginBottom: 2 },
   selo: { paddingHorizontal: 4, paddingVertical: 1, borderRadius: 2, borderWidth: 0.5 },
-  lados: { fontSize: 8, color: "#374151" },
+  lados: { fontSize: 8, color: COR.forte },
   resumo: { marginTop: 2 },
-  motivo: { fontSize: 8, color: "#6b7280", marginTop: 1 },
-  rodape: { position: "absolute", bottom: CM * 0.6, left: CM * 1.2, right: CM * 1.2, fontSize: 7, color: "#6b7280", flexDirection: "row", justifyContent: "space-between" },
+  motivo: { fontSize: 8, color: COR.suave, marginTop: 1 },
+  rodape: { position: "absolute", bottom: CM * 0.6, left: CM * 1.2, right: CM * 1.2, fontSize: 7, color: COR.suave, flexDirection: "row", justifyContent: "space-between" },
 })
 
-const COR: Record<string, string> = { favoravel: "#15803d", desfavoravel: "#b91c1c", neutra: "#6b7280" }
+const COR_AVALIACAO: Record<string, string> = { favoravel: COR.sucesso, desfavoravel: COR.erro, neutra: COR.suave }
 
 export type ItemRelatorio = {
   situacao: string
@@ -92,13 +93,13 @@ export function ComparacaoAcordosPDF({
           {itens.map((it, i) => (
             <View key={i} style={s.item} wrap={false}>
               <View style={s.selos}>
-                <Text style={[s.selo, { borderColor: "#9ca3af" }]}>{it.situacao}</Text>
+                <Text style={[s.selo, { borderColor: COR.apagado }]}>{it.situacao}</Text>
                 {it.avaliacao ? (
-                  <Text style={[s.selo, { borderColor: COR[it.avaliacaoChave ?? "neutra"], color: COR[it.avaliacaoChave ?? "neutra"] }]}>
+                  <Text style={[s.selo, { borderColor: COR_AVALIACAO[it.avaliacaoChave ?? "neutra"], color: COR_AVALIACAO[it.avaliacaoChave ?? "neutra"] }]}>
                     {it.avaliacao}
                   </Text>
                 ) : null}
-                {it.tema ? <Text style={[s.selo, { borderColor: "#d1d5db" }]}>{it.tema}</Text> : null}
+                {it.tema ? <Text style={[s.selo, { borderColor: COR.linha }]}>{it.tema}</Text> : null}
               </View>
               <Text style={s.lados}>A: {it.a}   →   B: {it.b}</Text>
               {it.resumo ? <Text style={s.resumo}>{it.resumo}</Text> : null}

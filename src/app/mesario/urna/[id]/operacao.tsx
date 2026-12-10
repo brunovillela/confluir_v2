@@ -591,8 +591,8 @@ export function ListaPresenca({
               </div>
               {a.compareceu ? (
                 <Badge
-                  variant="outline"
-                  className="border-success/40 text-success-fg"
+                  variant="success"
+                 
                 >
                   Compareceu
                 </Badge>

@@ -125,7 +125,7 @@ export function ListaPresencas({
             <label
               key={p.inscricaoId}
               htmlFor={id}
-              className={`flex items-start gap-3 px-3 py-2.5 ${podeMarcar ? "cursor-pointer" : "opacity-60"} ${alterado ? "bg-amber-50 dark:bg-amber-950/30" : ""}`}
+              className={`flex items-start gap-3 px-3 py-2.5 ${podeMarcar ? "cursor-pointer" : "opacity-60"} ${alterado ? "bg-warning/10" : ""}`}
             >
               <Checkbox
                 id={id}

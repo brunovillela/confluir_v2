@@ -31,7 +31,7 @@ export function TrilhaEtapas({ marcos }: { marcos: MarcoTrilha[] }) {
               />
               <span
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-medium tabular-nums",
+                  "flex size-6 shrink-0 items-center justify-center rounded-full border-2 text-2xs font-medium tabular-nums",
                   m.estado === "concluido" &&
                     "border-primary bg-primary text-primary-foreground",
                   m.estado === "atual" &&
@@ -64,7 +64,7 @@ export function TrilhaEtapas({ marcos }: { marcos: MarcoTrilha[] }) {
               {m.rotulo}
             </span>
             {m.data && (
-              <span className="text-muted-foreground text-[11px] tabular-nums">
+              <span className="text-muted-foreground text-2xs tabular-nums">
                 {formatarData(m.data)}
               </span>
             )}

@@ -160,12 +160,12 @@ export async function AbaAcordos({ ctx }: { ctx: Ctx }) {
                 <TableCell className="whitespace-nowrap">
                   <Badge variant="outline">{rotuloSituacao[a.situacao] ?? a.situacao}</Badge>
                   {a.estado === "vencido" && (
-                    <Badge variant="outline" className="border-destructive/40 text-destructive ml-1">
+                    <Badge variant="error" className="ml-1">
                       Vencido
                     </Badge>
                   )}
                   {a.estado === "vencendo" && (
-                    <Badge variant="outline" className="border-warning/40 text-warning-fg ml-1">
+                    <Badge variant="warning" className="ml-1">
                       Vencendo
                     </Badge>
                   )}
@@ -234,11 +234,11 @@ export async function AbaVotacoes({ ctx }: { ctx: Ctx }) {
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
                   {c.atividade?.tipo === "em_curso" ? (
-                    <Badge variant="outline" className="border-success/40 text-success-fg">
+                    <Badge variant="success">
                       Em votação{c.atividade.termino ? ` até ${formatarData(c.atividade.termino)}` : ""}
                     </Badge>
                   ) : c.atividade?.tipo === "em_breve" ? (
-                    <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                    <Badge variant="warning">
                       Abre {formatarData(c.atividade.inicio)}
                     </Badge>
                   ) : (
@@ -358,9 +358,9 @@ export async function AbaOposicoes({ ctx }: { ctx: Ctx }) {
                     variant="outline"
                     className={
                       x.situacao === "aprovada"
-                        ? "border-success/40 text-success-fg"
+                        ? "border-success/40 bg-success/10 text-success-fg"
                         : x.situacao === "reprovada"
-                          ? "border-destructive/40 text-destructive"
+                          ? "border-error/40 bg-error/10 text-error-fg"
                           : ""
                     }
                   >
@@ -475,10 +475,10 @@ export async function AbaReunioes({ ctx, tipo, podeEditar }: { ctx: Ctx; tipo: T
                         variant="outline"
                         className={
                           x.situacao === "agendada"
-                            ? "border-warning/40 text-warning-fg"
+                            ? "border-warning/40 bg-warning/10 text-warning-fg"
                             : x.situacao === "cancelada"
                               ? "text-muted-foreground"
-                              : "border-success/40 text-success-fg"
+                              : "border-success/40 bg-success/10 text-success-fg"
                         }
                       >
                         {ROTULO_SITUACAO_REUNIAO[x.situacao]}

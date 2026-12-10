@@ -230,7 +230,7 @@ export default async function ListaFornecedoresPage({
                               key={p.codigo}
                               variant="outline"
                               title={p.detalhe}
-                              className={p.gravidade === "alta" ? "border-destructive/50 text-destructive" : p.gravidade === "media" ? "border-warning/50 text-warning-fg" : "text-muted-foreground"}
+                              className={p.gravidade === "alta" ? "border-destructive/50 text-destructive" : p.gravidade === "media" ? "border-warning/40 bg-warning/10 text-warning-fg" : "text-muted-foreground"}
                             >
                               {p.rotulo}
                             </Badge>

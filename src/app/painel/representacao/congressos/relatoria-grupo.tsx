@@ -85,7 +85,7 @@ export function RelatoriaGrupo({ acesso, d, ia }: { acesso: Acesso; d: DadosDoGr
         </Alert>
       ) : null}
       {msg && (
-        <p role="status" className={`text-sm font-medium ${msg.ok ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}`}>
+        <p role="status" className={`text-sm font-medium ${msg.ok ? "text-success-fg" : "text-destructive"}`}>
           {msg.texto}
         </p>
       )}

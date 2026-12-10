@@ -137,7 +137,7 @@ export default async function CarteirinhaPage({
                 <div className="col-span-2">
                   <dt className="text-muted-foreground text-xs">Condição</dt>
                   <dd>
-                    <Badge variant="outline" className={dados.ativo ? "border-success/40 text-success-fg" : "border-destructive/40 text-destructive"}>
+                    <Badge variant="outline" className={dados.ativo ? "border-success/40 bg-success/10 text-success-fg" : "border-error/40 bg-error/10 text-error-fg"}>
                       {dados.condicao ?? "—"}
                     </Badge>
                   </dd>

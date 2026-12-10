@@ -58,7 +58,7 @@ export default async function LinhaInstitucionalPage({
           {linha.usuarioId ? (
             <Badge variant="outline">Em uso</Badge>
           ) : (
-            <Badge variant="outline" className="border-success/40 text-success-fg">
+            <Badge variant="success">
               Disponível
             </Badge>
           )}

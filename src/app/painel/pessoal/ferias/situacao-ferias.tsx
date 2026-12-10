@@ -8,10 +8,10 @@ import { formatarData } from "@/lib/formato"
 
 /** Status sempre com rótulo (nunca só a cor). */
 const CLASSE: Record<ChaveSituacao, string> = {
-  vencido: "border-destructive/40 text-destructive",
-  vencendo: "border-warning/40 text-warning-fg",
-  em_ferias: "border-info/40 text-info-fg",
-  marcadas: "border-success/40 text-success-fg",
+  vencido: "border-error/40 bg-error/10 text-error-fg",
+  vencendo: "border-warning/40 bg-warning/10 text-warning-fg",
+  em_ferias: "border-info/40 bg-info/10 text-info-fg",
+  marcadas: "border-success/40 bg-success/10 text-success-fg",
   sem_periodo: "text-muted-foreground",
   em_dia: "text-muted-foreground",
 }

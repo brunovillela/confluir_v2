@@ -86,12 +86,12 @@ export default async function AbastecimentoPage({
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Abastecimento</h1>
           {!a.veiculo_id && (
-            <Badge variant="outline" className="border-warning/50 text-warning-fg">
+            <Badge variant="warning">
               Sem veículo identificado
             </Badge>
           )}
           {!a.usuario_id && a.condutorInformado && (
-            <Badge variant="outline" className="border-warning/50 text-warning-fg">
+            <Badge variant="warning">
               Condutor não identificado
             </Badge>
           )}

@@ -305,8 +305,8 @@ export function Bloqueios({
                     {rotuloMotivo(b.motivo)}
                     {b.vigente && (
                       <Badge
-                        variant="outline"
-                        className="border-destructive/40 text-destructive"
+                        variant="error"
+                       
                       >
                         em vigor
                       </Badge>

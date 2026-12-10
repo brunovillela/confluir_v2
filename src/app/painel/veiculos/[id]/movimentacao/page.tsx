@@ -99,8 +99,8 @@ export default async function MovimentacaoVeiculoPage({
             variant="outline"
             className={
               veiculo.emUso
-                ? "border-warning/40 text-warning-fg"
-                : "border-success/40 text-success-fg"
+                ? "border-warning/40 bg-warning/10 text-warning-fg"
+                : "border-success/40 bg-success/10 text-success-fg"
             }
           >
             {veiculo.emUso ? "Veículo fora" : "Na garagem"}

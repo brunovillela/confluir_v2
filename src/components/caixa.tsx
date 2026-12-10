@@ -29,7 +29,7 @@ export function SituacaoContaBadge({
 }) {
   if (!ativa) {
     return (
-      <Badge variant="outline" className="text-destructive border-destructive/40">
+      <Badge variant="error">
         Desativada
       </Badge>
     )
@@ -37,8 +37,8 @@ export function SituacaoContaBadge({
   if (situacao === "aberta") {
     return (
       <Badge
-        variant="outline"
-        className="border-success/40 text-success-fg"
+        variant="success"
+       
       >
         Aberta
       </Badge>
@@ -47,8 +47,8 @@ export function SituacaoContaBadge({
   if (situacao === "prestacao_pendente") {
     return (
       <Badge
-        variant="outline"
-        className="border-warning/40 text-warning-fg"
+        variant="warning"
+       
       >
         Em prestação de contas
       </Badge>
@@ -224,7 +224,7 @@ export function ExtratoCaixa({
                   <span className="flex flex-wrap items-center gap-1.5">
                     {ROTULO_TIPO[m.tipo] ?? m.tipo}
                     {pendente && (
-                      <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                      <Badge variant="warning">
                         Aguardando confirmação
                       </Badge>
                     )}
@@ -235,15 +235,15 @@ export function ExtratoCaixa({
                     )}
                     {recusada && (
                       <Badge
-                        variant="outline"
-                        className="border-destructive/40 text-destructive"
+                        variant="error"
+                       
                         title={m.reconhecimentoMotivo ?? undefined}
                       >
                         Recusado pelo responsável
                       </Badge>
                     )}
                     {!cancelada && m.reconhecimento === "pendente" && (
-                      <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                      <Badge variant="warning">
                         A reconhecer pelo responsável
                       </Badge>
                     )}
@@ -259,15 +259,15 @@ export function ExtratoCaixa({
                     )}
                     {!cancelada && m.reconhecimento === "nao_reconhecida" && (
                       <Badge
-                        variant="outline"
-                        className="border-destructive/40 text-destructive"
+                        variant="error"
+                       
                         title={m.reconhecimentoMotivo ?? undefined}
                       >
                         Não reconhecida — fora do saldo
                       </Badge>
                     )}
                     {!cancelada && m.reconhecimento === "reconhecida" && (
-                      <Badge variant="outline" className="border-success/40 text-success-fg">
+                      <Badge variant="success">
                         Reconhecida
                       </Badge>
                     )}

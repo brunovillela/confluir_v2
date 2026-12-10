@@ -53,13 +53,13 @@ function rotuloDia(iso: string, hoje: string): string {
 }
 
 const COR_SITUACAO: Record<SituacaoEmail, string> = {
-  pendente: "border-warning/40 text-warning-fg",
-  processando: "border-warning/40 text-warning-fg",
-  enviado: "border-success/40 text-success-fg",
+  pendente: "border-warning/40 bg-warning/10 text-warning-fg",
+  processando: "border-warning/40 bg-warning/10 text-warning-fg",
+  enviado: "border-success/40 bg-success/10 text-success-fg",
   sem_email: "text-muted-foreground",
   descadastrado: "text-muted-foreground",
   duplicado: "text-muted-foreground",
-  falha: "border-destructive/40 text-destructive",
+  falha: "border-error/40 bg-error/10 text-error-fg",
 }
 
 /**

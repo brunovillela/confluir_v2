@@ -35,14 +35,14 @@ export const metadata: Metadata = { title: "Filiação coletiva — Confluir" }
 export function SituacaoBadge({ situacao }: { situacao: string }) {
   if (situacao === "processado") {
     return (
-      <Badge variant="outline" className="border-success/40 text-success-fg">
+      <Badge variant="success">
         Aplicado
       </Badge>
     )
   }
   if (situacao === "revertido") {
     return (
-      <Badge variant="outline" className="text-destructive border-destructive/40">
+      <Badge variant="error">
         Revertido
       </Badge>
     )

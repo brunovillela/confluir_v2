@@ -41,6 +41,29 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
   - O código Pix somente leitura do portal (`cobranca-pix.tsx`), que é um `<textarea>` de exibição.
   - Os campos grandes (48 px) de propósito da ficha pública `/filiar` e de `/ficha/[token]`.
 
+**Situação (10/12/2026): Onda 2 feita.**
+
+- **2.1 Situações**
+  - 220 badges `variant="outline"` com a cor escrita à mão viraram a variante do tom (`success`, `warning`, `info`, `error`), com borda, fundo leve e texto.
+  - Nos mapas de situação e nas condicionais (`COR_SITUACAO…`, `classe:` dos mapas), 186 cores ganharam o mesmo fundo leve, ficando iguais às variantes. Nisso, o `destructive` dos selos passou para os tokens de `error`.
+  - O laranja deixou de marcar situação: "aberta" (faturas de cartão) e "em curso" (negociações) passaram a `info`; cartão ativo e inclusão (auditoria) passaram a `success`.
+  - Na ciência do ponto, pendente passou a `warning`, aceita e concordou a `success`, contestada a `error`.
+  - A pílula branca do Mapa de treinamentos e o "Falta reservar" de Viagens viraram `Badge`.
+  - Os `<Alert>` não foram tocados; ficam para a 4.1.
+- **2.2 Cores cruas**
+  - 160 classes da paleta do Tailwind, em 37 arquivos (Congressos, Oposição, Compras, Receitas, Eventos…), viraram tokens. Os `dark:` delas saíram, porque o token já resolve o tema escuro.
+  - Atribuições: a escala de percentual dos relatórios e o selo da matriz usam tokens.
+  - Exceções que ficam como estão:
+    - as cores por categoria de risco, que alimentam também o PDF;
+    - as 8 cores de etiqueta de núcleo (paleta categórica escolhida pelo usuário);
+    - `links/page.tsx` e `global-error.tsx`, que não carregam o CSS do sistema;
+    - o botão da página de impressão do ofício.
+  - PDFs: novo `lib/pdf/tema.ts` (`COR.texto`, `apoio`, `suave`, `linha`, `fundo`, `marca`, `sucesso`, `atencao`, `erro`…). São 354 cores em 37 documentos; as ~10 variações de cinza viraram 5 nomes. O preto e o branco puros ficaram (etiqueta e cédula).
+- **2.3 Piso de texto**
+  - Novo degrau `text-2xs` (11 px, linha de 16 px) no `@theme`.
+  - 66 `text-[10px]`/`[11px]`/`[9px]`/`[0.65rem]`/`[0.6875rem]` passaram para ele.
+  - Ficaram em 10 px só os três contadores redondos de 16 px (sino, pendências, portal) e a tecla de atalho da busca.
+
 ---
 
 ## O que já está bom e não precisa mexer

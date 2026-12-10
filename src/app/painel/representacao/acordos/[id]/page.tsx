@@ -245,12 +245,12 @@ export default async function AcordoPage({
                 <input type="hidden" name="acordo_id" value={id} />
                 <input type="hidden" name="revisadas" value={a.clausulasRevisadasEm ? "0" : "1"} />
                 {a.clausulasRevisadasEm ? (
-                  <Badge variant="outline" className="border-success/40 text-success-fg">
+                  <Badge variant="success">
                     <CheckCircle2 className="size-3" />
                     Revisadas em {formatarData(a.clausulasRevisadasEm)}
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                  <Badge variant="warning">
                     Extração automática — revise
                   </Badge>
                 )}
@@ -305,7 +305,7 @@ export default async function AcordoPage({
                 <li key={c.id} className="border-border rounded-md border p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      {c.grupo && <p className="text-muted-foreground text-[11px] uppercase">{c.grupo}</p>}
+                      {c.grupo && <p className="text-muted-foreground text-2xs uppercase">{c.grupo}</p>}
                       <p className="text-sm font-medium">
                         {c.numero && (
                           <span className="text-muted-foreground mr-1 tabular-nums">{c.numero}</span>

@@ -98,10 +98,10 @@ export default async function ReuniaoPage({
                 variant="outline"
                 className={
                   r.situacao === "agendada"
-                    ? "border-warning/40 text-warning-fg"
+                    ? "border-warning/40 bg-warning/10 text-warning-fg"
                     : r.situacao === "cancelada"
                       ? "text-muted-foreground line-through"
-                      : "border-success/40 text-success-fg"
+                      : "border-success/40 bg-success/10 text-success-fg"
                 }
               >
                 {ROTULO_SITUACAO_REUNIAO[r.situacao]}

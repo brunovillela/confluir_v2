@@ -60,8 +60,8 @@ function BadgeSimNao({
   if (valor === true)
     return (
       <Badge
-        variant="outline"
-        className="border-success/40 text-success-fg"
+        variant="success"
+       
       >
         {sim}
       </Badge>
@@ -135,8 +135,8 @@ export default async function FuncionarioPage({
           </h1>
           {ativo ? (
             <Badge
-              variant="outline"
-              className="border-success/40 text-success-fg"
+              variant="success"
+             
             >
               Ativo
             </Badge>

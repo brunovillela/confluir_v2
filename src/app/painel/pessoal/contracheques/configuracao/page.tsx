@@ -160,7 +160,7 @@ export default async function ConfiguracaoContrachequesPage({ searchParams }: { 
           <CardTitle className="flex flex-wrap items-center gap-2 text-base">
             Dados bancários dos funcionários
             {semConta.length === 0 ? (
-              <Badge variant="outline" className="border-success/40 text-success-fg">
+              <Badge variant="success">
                 todos cadastrados
               </Badge>
             ) : (

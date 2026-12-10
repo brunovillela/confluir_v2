@@ -7,13 +7,13 @@ import {
 import { TIPOS_CONTRATO, type Vigencia } from "@/lib/contratos-constantes"
 
 const ESTILOS: Record<SituacaoProcesso, string> = {
-  solicitada: "border-info/40 text-info-fg",
-  em_cotacao: "border-warning/40 text-warning-fg",
-  cotada: "border-warning/40 text-warning-fg",
-  comprada: "border-info/40 text-info-fg",
-  recebida: "border-success/40 text-success-fg",
-  cancelada: "border-destructive/40 text-destructive",
-  cancelada_vendedor: "border-warning/40 text-warning-fg",
+  solicitada: "border-info/40 bg-info/10 text-info-fg",
+  em_cotacao: "border-warning/40 bg-warning/10 text-warning-fg",
+  cotada: "border-warning/40 bg-warning/10 text-warning-fg",
+  comprada: "border-info/40 bg-info/10 text-info-fg",
+  recebida: "border-success/40 bg-success/10 text-success-fg",
+  cancelada: "border-error/40 bg-error/10 text-error-fg",
+  cancelada_vendedor: "border-warning/40 bg-warning/10 text-warning-fg",
 }
 
 export function SituacaoProcessoBadge({
@@ -44,11 +44,11 @@ export function AquisicaoBadge({ direta }: { direta: boolean | null }) {
 }
 
 const ESTILO_VIGENCIA: Record<Vigencia, string> = {
-  vigente: "border-success/40 text-success-fg",
-  vencendo: "border-warning/40 text-warning-fg",
-  vencido: "border-destructive/40 text-destructive",
+  vigente: "border-success/40 bg-success/10 text-success-fg",
+  vencendo: "border-warning/40 bg-warning/10 text-warning-fg",
+  vencido: "border-error/40 bg-error/10 text-error-fg",
   sem_termo: "text-muted-foreground",
-  finalizado: "border-info/40 text-info-fg",
+  finalizado: "border-info/40 bg-info/10 text-info-fg",
 }
 
 const ROTULO_VIGENCIA: Record<Vigencia, string> = {

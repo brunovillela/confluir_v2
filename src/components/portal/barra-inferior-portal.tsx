@@ -33,7 +33,7 @@ type Area = { titulo: string; href: string }
  * nos celulares de 360 a 393 px ele viraria "Atendime…".
  */
 const ITEM_BARRA =
-  "flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] leading-tight tracking-tight min-[412px]:text-xs"
+  "flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-2xs leading-tight tracking-tight min-[412px]:text-xs"
 
 /** Colunas da barra: os atalhos que sobraram mais o "Mais" (classes inteiras, para o Tailwind achar). */
 const COLUNAS: Record<number, string> = { 1: "grid-cols-2", 2: "grid-cols-3", 3: "grid-cols-4", 4: "grid-cols-5" }

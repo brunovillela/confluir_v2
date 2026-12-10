@@ -308,8 +308,8 @@ export default async function CaixasPage({
                       <span className="flex flex-wrap gap-1.5">
                         {c.aportePendente > 0 && (
                           <Badge
-                            variant="outline"
-                            className="border-warning/40 text-warning-fg"
+                            variant="warning"
+                           
                           >
                             Aporte {formatarMoeda(c.aportePendente)} a
                             confirmar
@@ -317,16 +317,16 @@ export default async function CaixasPage({
                         )}
                         {c.prestacaoAguardando && (
                           <Badge
-                            variant="outline"
-                            className="border-info/40 text-info-fg"
+                            variant="info"
+                           
                           >
                             Prestação a aprovar
                           </Badge>
                         )}
                         {c.ocorrenciasAbertas > 0 && (
                           <Badge
-                            variant="outline"
-                            className="text-destructive border-destructive/40"
+                            variant="error"
+                           
                           >
                             {c.ocorrenciasAbertas} ocorrência
                             {c.ocorrenciasAbertas === 1 ? "" : "s"}
@@ -389,8 +389,8 @@ export default async function CaixasPage({
                         variant="outline"
                         className={
                           o.situacao === "em_investigacao"
-                            ? "border-warning/40 text-warning-fg"
-                            : "text-destructive border-destructive/40"
+                            ? "border-warning/40 bg-warning/10 text-warning-fg"
+                            : "border-error/40 bg-error/10 text-error-fg"
                         }
                       >
                         {o.situacao === "em_investigacao"

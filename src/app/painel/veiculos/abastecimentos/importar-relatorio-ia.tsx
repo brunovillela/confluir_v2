@@ -28,8 +28,8 @@ const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", curren
 const dataBR = (iso: string) => iso.split("-").reverse().join("/")
 
 const SITUACAO: Record<SituacaoLinha, { rotulo: string; classe: string }> = {
-  ok: { rotulo: "Lançar", classe: "border-success/40 text-success-fg" },
-  sem_veiculo: { rotulo: "Lançar sem veículo", classe: "border-warning/50 text-warning-fg" },
+  ok: { rotulo: "Lançar", classe: "border-success/40 bg-success/10 text-success-fg" },
+  sem_veiculo: { rotulo: "Lançar sem veículo", classe: "border-warning/40 bg-warning/10 text-warning-fg" },
   duplicado: { rotulo: "Já lançado", classe: "text-muted-foreground" },
   repetido: { rotulo: "Repetido no arquivo", classe: "text-muted-foreground" },
 }

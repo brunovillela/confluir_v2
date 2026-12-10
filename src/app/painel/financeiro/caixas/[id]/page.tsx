@@ -183,8 +183,8 @@ export default async function ContaCaixaPage({
           resumo={
             ocorrenciasAbertas.length > 0 ? (
               <Badge
-                variant="outline"
-                className="text-destructive border-destructive/40 tabular-nums"
+                variant="error"
+                className="tabular-nums"
               >
                 {ocorrenciasAbertas.length} aberta
                 {ocorrenciasAbertas.length === 1 ? "" : "s"}
@@ -217,10 +217,10 @@ export default async function ContaCaixaPage({
                     variant="outline"
                     className={
                       o.situacao === "resolvida"
-                        ? "border-success/40 text-success-fg"
+                        ? "border-success/40 bg-success/10 text-success-fg"
                         : o.situacao === "em_investigacao"
-                          ? "border-warning/40 text-warning-fg"
-                          : "text-destructive border-destructive/40"
+                          ? "border-warning/40 bg-warning/10 text-warning-fg"
+                          : "border-error/40 bg-error/10 text-error-fg"
                     }
                   >
                     {o.situacao === "resolvida"
@@ -293,12 +293,12 @@ export default async function ContaCaixaPage({
                   variant="outline"
                   className={
                     p.situacao === "aprovada"
-                      ? "border-success/40 text-success-fg"
+                      ? "border-success/40 bg-success/10 text-success-fg"
                       : p.situacao === "rejeitada"
-                        ? "text-destructive border-destructive/40"
+                        ? "border-error/40 bg-error/10 text-error-fg"
                         : p.situacao === "desfeita"
                           ? "text-muted-foreground"
-                          : "border-info/40 text-info-fg"
+                          : "border-info/40 bg-info/10 text-info-fg"
                   }
                 >
                   {p.situacao === "aprovada"

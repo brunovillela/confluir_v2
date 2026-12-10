@@ -324,7 +324,7 @@ function LinhaCampanha({
         </Link>
         <div className="mt-1 flex flex-wrap gap-1">
           {c.outrasFontes.length > 0 && (
-            <Badge variant="outline" className="text-[11px]">
+            <Badge variant="outline" className="text-2xs">
               também: {c.outrasFontes.map((f) => f.nome ?? "fonte").join(", ")}
             </Badge>
           )}
@@ -381,13 +381,13 @@ function GraficoParticipacao({ rodadas, fonte }: { rodadas: RodadaPanorama[]; fo
                 className="group flex h-full min-w-3 flex-1 flex-col justify-end"
                 title={`${r.nome ?? "Rodada"} · ${formatarData(r.inicio)} · ${p}% (${r.votaram} de ${r.aptos})`}
               >
-                <span className="text-muted-foreground mb-0.5 text-center text-[10px] tabular-nums">{p}%</span>
+                <span className="text-muted-foreground mb-0.5 text-center text-2xs tabular-nums">{p}%</span>
                 <span className="bg-primary/80 group-hover:bg-primary block rounded-t-sm" style={{ height: `${Math.max(2, p)}%` }} />
               </Link>
             )
           })}
         </div>
-        <div className="text-muted-foreground mt-1 flex justify-between text-[11px]">
+        <div className="text-muted-foreground mt-1 flex justify-between text-2xs">
           <span>{formatarData(ordem[0]?.inicio ?? null)}</span>
           <span>{formatarData(ordem.at(-1)?.inicio ?? null)}</span>
         </div>

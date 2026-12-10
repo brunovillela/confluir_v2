@@ -257,7 +257,7 @@ function ItemRodada({
           <Button key={a.id} variant="ghost" size="sm" asChild>
             <Link href={hrefAssembleia(a.id, fonte)}>
               {a.nome ?? "Assembleia"}
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-2xs">
                 {a.inicio ? formatarDataHora(new Date(a.inicio).toISOString()) : ""}
               </span>
             </Link>

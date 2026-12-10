@@ -142,7 +142,7 @@ export function Porta({
         <span className="text-2xl font-semibold tabular-nums">{presentes}</span>
         <span className="text-muted-foreground">presentes de {linhas.length} credenciados</span>
         {fila.length > 0 && (
-          <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
+          <span className="inline-flex items-center gap-1 text-warning-fg">
             <CloudOff className="size-4" />
             {fila.length} aguardando conexão
           </span>
@@ -164,7 +164,7 @@ export function Porta({
       </form>
       {aviso && (
         <Alert variant={aviso.tipo === "erro" ? "destructive" : "default"}>
-          <AlertDescription className={aviso.tipo === "ok" ? "text-emerald-700 dark:text-emerald-400" : undefined}>{aviso.texto}</AlertDescription>
+          <AlertDescription className={aviso.tipo === "ok" ? "text-success-fg" : undefined}>{aviso.texto}</AlertDescription>
         </Alert>
       )}
       {candidatos.length > 0 && (
@@ -192,7 +192,7 @@ export function Porta({
             </div>
             {l.entrada && !l.saida ? (
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 text-sm text-success-fg">
                   <CheckCircle2 className="size-4" />
                   {new Date(l.entrada).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}
                 </span>

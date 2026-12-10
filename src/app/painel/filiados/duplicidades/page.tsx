@@ -148,17 +148,17 @@ export default async function DuplicidadesPage({
                         {g.tipo === "cpf" ? formatarCpf(g.chave) : g.tipo === "matricula" ? g.chave : ""}
                       </span>
                       {g.tipo === "nome" && (
-                        <Badge variant="outline" className={g.mesmoNascimento ? "border-warning/40 text-warning-fg" : "text-muted-foreground"}>
+                        <Badge variant="outline" className={g.mesmoNascimento ? "border-warning/40 bg-warning/10 text-warning-fg" : "text-muted-foreground"}>
                           {g.mesmoNascimento ? "mesmo nascimento" : "só o nome"}
                         </Badge>
                       )}
                       {ativos > 1 && (
-                        <Badge variant="outline" className="border-destructive/40 text-destructive">
+                        <Badge variant="error">
                           {ativos} ativos
                         </Badge>
                       )}
                       {g.pessoasDiferentes && g.tipo !== "nome" && (
-                        <Badge variant="outline" className="border-destructive/40 text-destructive">
+                        <Badge variant="error">
                           nomes diferentes — confira antes de mesclar
                         </Badge>
                       )}

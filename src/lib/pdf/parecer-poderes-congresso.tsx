@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Parecer da comissão de verificação de poderes (Fase 9): o que a comissão
@@ -29,13 +30,13 @@ export type DadosParecerPDF = {
 }
 
 const s = StyleSheet.create({
-  page: { padding: 40, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
-  topo: { fontSize: 9, color: "#4b5563" },
+  page: { padding: 40, fontSize: 10, fontFamily: "Helvetica", color: COR.texto },
+  topo: { fontSize: 9, color: COR.apoio },
   titulo: { fontSize: 15, fontFamily: "Helvetica-Bold", marginTop: 6 },
-  sub: { fontSize: 10, color: "#4b5563", marginTop: 3 },
+  sub: { fontSize: 10, color: COR.apoio, marginTop: 3 },
   secao: { fontSize: 11, fontFamily: "Helvetica-Bold", marginTop: 14, marginBottom: 5 },
-  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingBottom: 3 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#d1d5db", paddingVertical: 3 },
+  cab: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingBottom: 3 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linha, paddingVertical: 3 },
   rotulo: { flex: 1 },
   num: { width: 70, textAlign: "right" },
   caso: { width: 60 },
@@ -44,8 +45,8 @@ const s = StyleSheet.create({
   dec: { flex: 1 },
   bold: { fontFamily: "Helvetica-Bold" },
   texto: { lineHeight: 1.4 },
-  assinatura: { marginTop: 26, width: 240, borderTopWidth: 0.5, borderColor: "#111827", paddingTop: 3, fontSize: 9 },
-  rodape: { position: "absolute", bottom: 20, left: 40, right: 40, fontSize: 8, color: "#6b7280", flexDirection: "row", justifyContent: "space-between" },
+  assinatura: { marginTop: 26, width: 240, borderTopWidth: 0.5, borderColor: COR.texto, paddingTop: 3, fontSize: 9 },
+  rodape: { position: "absolute", bottom: 20, left: 40, right: 40, fontSize: 8, color: COR.suave, flexDirection: "row", justifyContent: "space-between" },
 })
 
 function Tabela({ linhas }: { linhas: LinhaPDF[] }) {

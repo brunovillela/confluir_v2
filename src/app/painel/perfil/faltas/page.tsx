@@ -33,9 +33,9 @@ import { AnexarComprovacaoForm, CancelarFaltaBotao, SolicitarFaltaForm } from ".
 export const metadata: Metadata = { title: "Minhas faltas justificadas — Confluir" }
 
 const CLASSE_SITUACAO: Record<SituacaoFalta, string> = {
-  aguardando: "border-warning/40 text-warning-fg",
-  autorizada: "border-success/40 text-success-fg",
-  recusada: "border-destructive/40 text-destructive",
+  aguardando: "border-warning/40 bg-warning/10 text-warning-fg",
+  autorizada: "border-success/40 bg-success/10 text-success-fg",
+  recusada: "border-error/40 bg-error/10 text-error-fg",
 }
 
 /** Uso × limite; sem limite configurado, só o uso. */
@@ -159,7 +159,7 @@ export default async function MinhasFaltasPage() {
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
                         {exigida(f) && !urls.get(f.id) && (
-                          <Badge variant="outline" className="border-warning/40 text-warning-fg mb-1">
+                          <Badge variant="warning" className="mb-1">
                             Comprovação pendente
                           </Badge>
                         )}

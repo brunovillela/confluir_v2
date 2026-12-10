@@ -6,6 +6,7 @@ import { CATEGORIAS_FORA, LIMITE_AVISO_MES_MIN, TOLERANCIA_DIARIA_MIN, textoMinu
 import { hhmm as hhmmTela } from "@/lib/horas"
 import { motivoAcerto } from "@/lib/ponto-acertos"
 import { rotuloAteMes, textoVariacao as variacaoTela, variacaoPct } from "@/lib/ponto-comparacao"
+import { COR } from "./tema"
 
 /** Relatório do ponto de um funcionário (16/11/2026): anos lado a lado, alertas e mês a mês. */
 
@@ -17,20 +18,20 @@ const hhmm = (v: number) => hifen(hhmmTela(v))
 const textoVariacao = (p: number | null) => hifen(variacaoTela(p))
 
 const s = StyleSheet.create({
-  page: { padding: CM * 1.3, paddingBottom: CM * 1.8, fontSize: 9, fontFamily: "Helvetica", color: "#111827", lineHeight: 1.4 },
+  page: { padding: CM * 1.3, paddingBottom: CM * 1.8, fontSize: 9, fontFamily: "Helvetica", color: COR.texto, lineHeight: 1.4 },
   logoBox: { alignItems: "center", marginBottom: 4 },
   logo: { width: 100, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 10.5 },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 14, marginTop: 8 },
-  subtitulo: { textAlign: "center", color: "#4b5563", fontSize: 9.5, marginBottom: 10 },
-  ficha: { flexDirection: "row", flexWrap: "wrap", borderWidth: 0.5, borderColor: "#d1d5db", padding: 6, marginBottom: 6 },
+  subtitulo: { textAlign: "center", color: COR.apoio, fontSize: 9.5, marginBottom: 10 },
+  ficha: { flexDirection: "row", flexWrap: "wrap", borderWidth: 0.5, borderColor: COR.linha, padding: 6, marginBottom: 6 },
   fichaItem: { width: "33.3%", marginBottom: 2 },
-  fichaRotulo: { fontSize: 7.5, color: "#4b5563" },
-  secao: { fontFamily: "Helvetica-Bold", fontSize: 11, marginTop: 10, marginBottom: 4, color: "#091747" },
+  fichaRotulo: { fontSize: 7.5, color: COR.apoio },
+  secao: { fontFamily: "Helvetica-Bold", fontSize: 11, marginTop: 10, marginBottom: 4, color: COR.marca },
   subsecao: { fontFamily: "Helvetica-Bold", fontSize: 9.5, marginTop: 6, marginBottom: 2 },
-  nota: { fontSize: 8, color: "#4b5563", marginBottom: 4 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 1.5 },
-  cabeca: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#9ca3af", paddingVertical: 2, fontFamily: "Helvetica-Bold", fontSize: 8 },
+  nota: { fontSize: 8, color: COR.apoio, marginBottom: 4 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 1.5 },
+  cabeca: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.apagado, paddingVertical: 2, fontFamily: "Helvetica-Bold", fontSize: 8 },
   rotulo: { flex: 1 },
   num: { width: 70, textAlign: "right" },
   numEstreito: { width: 48, textAlign: "right" },
@@ -43,7 +44,7 @@ const s = StyleSheet.create({
     left: CM * 1.3,
     right: CM * 1.3,
     fontSize: 7.5,
-    color: "#6b7280",
+    color: COR.suave,
     flexDirection: "row",
     justifyContent: "space-between",
   },

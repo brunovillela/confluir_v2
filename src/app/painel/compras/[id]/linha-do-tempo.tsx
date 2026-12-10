@@ -24,7 +24,7 @@ export function LinhaDoTempoProcesso({ etapas, cancelado }: { etapas: EtapaProce
         return (
           <li key={e.titulo} className="flex min-w-0 items-start gap-2" aria-current={ehAtual ? "step" : undefined}>
             <span
-              className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[0.65rem] font-semibold ${
+              className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-2xs font-semibold ${
                 e.feita
                   ? "border-success bg-success text-white"
                   : ehAtual

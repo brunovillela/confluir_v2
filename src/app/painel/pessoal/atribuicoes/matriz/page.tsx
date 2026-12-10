@@ -11,27 +11,21 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
+import { Badge } from "@/components/ui/badge"
 import { matrizTreinamento, type StatusTreino } from "@/lib/db/pessoal-sst"
 
 export const metadata: Metadata = { title: "Matriz de treinamento — Confluir" }
 
-const STATUS: Record<StatusTreino, { rotulo: string; cor: string }> = {
-  valido: { rotulo: "Em dia", cor: "#15803d" },
-  vencido: { rotulo: "Vencido", cor: "#b91c1c" },
-  falta: { rotulo: "Faltando", cor: "#ea580c" },
-  sem_vinculo: { rotulo: "Sem vínculo ao catálogo", cor: "#64748b" },
+const STATUS: Record<StatusTreino, { rotulo: string; tom: "success" | "error" | "warning" | "secondary" }> = {
+  valido: { rotulo: "Em dia", tom: "success" },
+  vencido: { rotulo: "Vencido", tom: "error" },
+  falta: { rotulo: "Faltando", tom: "warning" },
+  sem_vinculo: { rotulo: "Sem vínculo ao catálogo", tom: "secondary" },
 }
 
 function Selo({ status }: { status: StatusTreino }) {
   const s = STATUS[status]
-  return (
-    <span
-      className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium text-white"
-      style={{ backgroundColor: s.cor }}
-    >
-      {s.rotulo}
-    </span>
-  )
+  return <Badge variant={s.tom}>{s.rotulo}</Badge>
 }
 
 export default async function MatrizPage() {

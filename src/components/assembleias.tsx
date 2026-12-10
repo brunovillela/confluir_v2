@@ -6,10 +6,10 @@ import {
 } from "@/lib/assembleias-constantes"
 
 const ESTILOS: Record<Modalidade, string> = {
-  online: "border-info/40 text-info-fg",
-  urna: "border-warning/40 text-warning-fg",
+  online: "border-info/40 bg-info/10 text-info-fg",
+  urna: "border-warning/40 bg-warning/10 text-warning-fg",
   hibrida: "border-primary/40 text-primary",
-  reuniao: "border-success/40 text-success-fg",
+  reuniao: "border-success/40 bg-success/10 text-success-fg",
 }
 
 export function ModalidadeBadge({ modalidade }: { modalidade: Modalidade }) {

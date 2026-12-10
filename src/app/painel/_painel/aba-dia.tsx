@@ -92,12 +92,12 @@ export async function AbaDia({ sessao }: { sessao: SessaoPainel }) {
             <p className="hud-numero hud-numero-destaque mt-2 text-3xl font-semibold">{formatarMoeda(contaCaixa.saldo)}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {aportePendente && (
-                <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                <Badge variant="warning">
                   Aporte a confirmar
                 </Badge>
               )}
               {contaCaixa.situacao === "prestacao_pendente" && (
-                <Badge variant="outline" className="border-info/40 text-info-fg">
+                <Badge variant="info">
                   Prestação em análise
                 </Badge>
               )}
@@ -192,7 +192,7 @@ export async function AbaDia({ sessao }: { sessao: SessaoPainel }) {
                         {a.cargo && <span className="text-muted-foreground block truncate text-xs">{a.cargo}</span>}
                       </span>
                     </span>
-                    <Badge variant="outline" className="border-success/40 text-success-fg shrink-0">
+                    <Badge variant="success" className="shrink-0">
                       {a.anos} ano{a.anos === 1 ? "" : "s"} de casa
                     </Badge>
                   </li>

@@ -71,7 +71,7 @@ export function EmSeparadoValidacao({
               variant="outline"
               className={
                 s.status === "deferido"
-                  ? "border-success/40 text-success-fg"
+                  ? "border-success/40 bg-success/10 text-success-fg"
                   : s.status === "indeferido"
                     ? "border-destructive/40"
                     : "text-muted-foreground"
@@ -89,7 +89,7 @@ export function EmSeparadoValidacao({
                 size="sm"
                 variant="outline"
                 disabled={encerrada || s.definitivo || pendente || s.status === "deferido"}
-                className="border-success/40 text-success-fg"
+                className="border-success/40 bg-success/10 text-success-fg"
               >
                 {pendente ? <Loader2 className="animate-spin" /> : <Check />}
                 Deferir

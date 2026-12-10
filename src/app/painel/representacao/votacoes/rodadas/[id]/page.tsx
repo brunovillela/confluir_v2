@@ -505,8 +505,8 @@ export default async function RodadaPage({
                           secretaria corrige o cadastro e ele vota. */}
                       {!a.cpf_conflito && a.conflito_motivo && (
                         <Badge
-                          variant="outline"
-                          className="border-warning/40 text-warning-fg ml-1.5"
+                          variant="warning"
+                          className="ml-1.5"
                           title={a.conflito_motivo}
                         >
                           Conferir cadastro
@@ -528,8 +528,8 @@ export default async function RodadaPage({
                       {a.cpf ? formatarCnpjCpf(a.cpf) : "—"}
                       {a.cpf_conflito && (
                         <Badge
-                          variant="outline"
-                          className="border-destructive/40 text-destructive ml-1.5"
+                          variant="error"
+                          className="ml-1.5"
                           title={`Informou ${formatarCnpjCpf(a.cpf_conflito)} — ${a.conflito_motivo ?? "conflito"}`}
                         >
                           CPF em conflito
@@ -703,8 +703,8 @@ function SituacaoLink({
   if (!rotulo) return null
   return (
     <Badge
-      variant="outline"
-      className="border-warning/40 text-warning-fg ml-1.5"
+      variant="warning"
+      className="ml-1.5"
       title="Sem o link pessoal, a pessoa depende do código por e-mail. Use o botão de link de voto para mandar por outro canal."
     >
       {rotulo}

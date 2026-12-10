@@ -186,7 +186,7 @@ export default async function ProjetosPage({
                         </span>
                       </Link>
                       <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
-                        {p.estrategico && <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">Estratégico</Badge>}
+                        {p.estrategico && <Badge variant="secondary" className="px-1.5 py-0 text-2xs">Estratégico</Badge>}
                         {p.tipo ?? "—"}
                         {p.termino_previsao ? ` · até ${formatarData(p.termino_previsao)}` : ""}
                       </span>

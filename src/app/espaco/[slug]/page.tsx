@@ -152,7 +152,7 @@ export default async function EspacoPublicoPage({
                             variant="outline"
                             className={
                               b.livre
-                                ? "border-success/40 text-success-fg"
+                                ? "border-success/40 bg-success/10 text-success-fg"
                                 : "text-muted-foreground line-through"
                             }
                           >

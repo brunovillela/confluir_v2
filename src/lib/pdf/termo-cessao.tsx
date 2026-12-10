@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * PDF do termo de cessão de espaço. O texto vem JÁ renderizado do banco (o
@@ -17,26 +18,26 @@ const s = StyleSheet.create({
     paddingBottom: CM * 1.4,
     fontSize: 10,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
     lineHeight: 1.45,
   },
   logo: { width: 110, alignSelf: "center", marginBottom: 8 },
   org: { textAlign: "center", fontSize: 11, fontFamily: "Helvetica-Bold" },
-  orgSub: { textAlign: "center", fontSize: 9, color: "#444444", marginBottom: 18 },
+  orgSub: { textAlign: "center", fontSize: 9, color: COR.apoio, marginBottom: 18 },
   corpo: { textAlign: "justify" },
   paragrafo: { marginBottom: 7 },
   titulo: { fontFamily: "Helvetica-Bold", marginTop: 6, marginBottom: 4 },
   assinaturas: { marginTop: CM * 1.1, flexDirection: "row", gap: 24 },
   campo: { flex: 1, alignItems: "center" },
-  risco: { borderTopWidth: 1, borderTopColor: "#555555", width: "100%", marginBottom: 4 },
-  campoRotulo: { fontSize: 8, color: "#444444", textAlign: "center" },
+  risco: { borderTopWidth: 1, borderTopColor: COR.apoio, width: "100%", marginBottom: 4 },
+  campoRotulo: { fontSize: 8, color: COR.apoio, textAlign: "center" },
   rodape: {
     position: "absolute",
     bottom: CM * 0.7,
     left: CM * 1.2,
     right: CM * 1.2,
     fontSize: 7,
-    color: "#777777",
+    color: COR.suave,
     textAlign: "center",
   },
 })

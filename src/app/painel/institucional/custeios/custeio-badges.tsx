@@ -6,10 +6,10 @@ import {
 
 const CLASSE: Record<string, string> = {
   rascunho: "",
-  aguardando_autorizacao: "border-warning/40 text-warning-fg",
-  autorizado: "border-success/40 text-success-fg",
-  concluido: "border-info/40 text-info-fg",
-  reprovado: "border-destructive/40 text-destructive",
+  aguardando_autorizacao: "border-warning/40 bg-warning/10 text-warning-fg",
+  autorizado: "border-success/40 bg-success/10 text-success-fg",
+  concluido: "border-info/40 bg-info/10 text-info-fg",
+  reprovado: "border-error/40 bg-error/10 text-error-fg",
   cancelado: "opacity-70",
 }
 

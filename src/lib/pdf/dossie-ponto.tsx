@@ -3,6 +3,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import type { DossiePonto } from "@/lib/db/ponto-fiscalizacao"
 import type { FaixasHE } from "@/lib/faixas-he"
 import { hhmm } from "@/lib/horas"
+import { COR } from "./tema"
 
 /**
  * DOSSIÊ DO PONTO PARA FISCALIZAÇÃO (Onda 5 — 29/11/2026): uma pessoa por
@@ -12,24 +13,24 @@ import { hhmm } from "@/lib/horas"
 
 const CM = 28.35
 const s = StyleSheet.create({
-  page: { padding: CM * 1.3, paddingBottom: CM * 1.9, fontSize: 8.5, fontFamily: "Helvetica", color: "#111827" },
+  page: { padding: CM * 1.3, paddingBottom: CM * 1.9, fontSize: 8.5, fontFamily: "Helvetica", color: COR.texto },
   logoBox: { alignItems: "center", marginBottom: 4 },
   logo: { width: 80, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 10 },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 13, marginTop: 4 },
-  subtitulo: { textAlign: "center", color: "#4b5563", fontSize: 9, marginTop: 3, marginBottom: 8 },
-  ficha: { borderWidth: 0.5, borderColor: "#d1d5db", padding: 6, marginBottom: 6, flexDirection: "row", flexWrap: "wrap" },
+  subtitulo: { textAlign: "center", color: COR.apoio, fontSize: 9, marginTop: 3, marginBottom: 8 },
+  ficha: { borderWidth: 0.5, borderColor: COR.linha, padding: 6, marginBottom: 6, flexDirection: "row", flexWrap: "wrap" },
   fichaItem: { width: "33%", marginBottom: 3 },
-  fichaRotulo: { fontSize: 7, color: "#6b7280" },
+  fichaRotulo: { fontSize: 7, color: COR.suave },
   fichaValor: { fontFamily: "Helvetica-Bold", fontSize: 9 },
-  secao: { fontFamily: "Helvetica-Bold", fontSize: 10, marginTop: 8, marginBottom: 3, color: "#091747" },
-  nota: { fontSize: 7.5, color: "#4b5563", marginBottom: 3 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 1.5 },
-  cabeca: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#9ca3af", paddingVertical: 2, fontFamily: "Helvetica-Bold", fontSize: 7.5 },
+  secao: { fontFamily: "Helvetica-Bold", fontSize: 10, marginTop: 8, marginBottom: 3, color: COR.marca },
+  nota: { fontSize: 7.5, color: COR.apoio, marginBottom: 3 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 1.5 },
+  cabeca: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.apagado, paddingVertical: 2, fontFamily: "Helvetica-Bold", fontSize: 7.5 },
   cData: { width: 70 },
   cFlex: { flex: 1 },
   cCurta: { width: 90 },
-  rodape: { position: "absolute", bottom: CM, left: CM * 1.3, right: CM * 1.3, fontSize: 7, color: "#6b7280", flexDirection: "row", justifyContent: "space-between" },
+  rodape: { position: "absolute", bottom: CM, left: CM * 1.3, right: CM * 1.3, fontSize: 7, color: COR.suave, flexDirection: "row", justifyContent: "space-between" },
 })
 
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"]
@@ -138,7 +139,7 @@ function Dossie({ d, faixas }: { d: DossiePonto; faixas: FaixasHE }) {
               {j.comComprovante ? " (com comprovante)" : ""}
               {j.foraDoPrazo ? " · enviada fora do prazo" : ""}
             </Text>
-            <Text style={{ color: "#4b5563" }}>
+            <Text style={{ color: COR.apoio }}>
               Decisão: {SITUACAO[j.situacao] ?? j.situacao}
               {j.decididaPor ? ` por ${j.decididaPor} em ${dataHora(j.decididaEm)}` : ""}
               {j.obs ? ` — ${j.obs}` : ""}
@@ -160,7 +161,7 @@ function Dossie({ d, faixas }: { d: DossiePonto; faixas: FaixasHE }) {
                 {h.motivo ? `: "${h.motivo}"` : ""} · código do espelho {h.hash.slice(0, 12)}…
               </Text>
               {h.respostaGestao && (
-                <Text style={{ color: "#4b5563" }}>
+                <Text style={{ color: COR.apoio }}>
                   Resposta do Pessoal ({h.decisao === "aceita" ? "aceita" : h.decisao === "mantida" ? "espelho mantido" : h.decisao}, {dataHora(h.decididoEm)}): {h.respostaGestao}
                 </Text>
               )}

@@ -86,19 +86,19 @@ export default async function EmpregadoresOposicaoPage({ params }: { params: Pro
                   <div className="flex flex-wrap gap-2">
                     {ultimo ? (
                       r.novas > 0 ? (
-                        <Badge variant="outline" className="border-warning/50 text-warning-fg">
+                        <Badge variant="warning">
                           {r.novas.toLocaleString("pt-BR")} nova(s) desde o último envio
                         </Badge>
                       ) : (
                         <Badge variant="secondary">Relação enviada em dia</Badge>
                       )
                     ) : (
-                      <Badge variant="outline" className="border-warning/50 text-warning-fg">
+                      <Badge variant="warning">
                         Nunca enviada
                       </Badge>
                     )}
                     {r.saidas > 0 && (
-                      <Badge variant="outline" className="border-error/50 text-error-fg">
+                      <Badge variant="error">
                         {r.saidas.toLocaleString("pt-BR")} enviada(s) que deixaram de estar aprovadas
                       </Badge>
                     )}

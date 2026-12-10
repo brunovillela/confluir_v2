@@ -4,6 +4,7 @@ import type { FaixasHE } from "@/lib/faixas-he"
 import { motivoAcerto } from "@/lib/ponto-acertos"
 import { custoMedioHora, hh, rotuloMesCurto, ROTULO_DIVERGENCIA, type RelatorioGeral, type TipoDivergencia } from "@/lib/ponto-relatorio-geral"
 import { textoConciliacaoHe, type HeEmGrupos } from "@/lib/ponto-operacao"
+import { COR } from "./tema"
 
 const hmMin = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`
 
@@ -16,21 +17,21 @@ const hmMin = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padSt
 const CM = 28.35
 
 const s = StyleSheet.create({
-  page: { padding: CM * 1.2, paddingBottom: CM * 1.8, fontSize: 8.5, fontFamily: "Helvetica", color: "#111827", lineHeight: 1.35 },
+  page: { padding: CM * 1.2, paddingBottom: CM * 1.8, fontSize: 8.5, fontFamily: "Helvetica", color: COR.texto, lineHeight: 1.35 },
   logoBox: { alignItems: "center", marginBottom: 4 },
   logo: { width: 90, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 10.5 },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 14, marginTop: 6 },
-  subtitulo: { textAlign: "center", color: "#4b5563", fontSize: 9.5, marginTop: 4, marginBottom: 8 },
-  resumo: { flexDirection: "row", borderWidth: 0.5, borderColor: "#d1d5db", padding: 6, marginBottom: 4 },
+  subtitulo: { textAlign: "center", color: COR.apoio, fontSize: 9.5, marginTop: 4, marginBottom: 8 },
+  resumo: { flexDirection: "row", borderWidth: 0.5, borderColor: COR.linha, padding: 6, marginBottom: 4 },
   resumoItem: { flex: 1, marginBottom: 2, paddingRight: 6 },
-  resumoRotulo: { fontSize: 7.5, color: "#4b5563" },
+  resumoRotulo: { fontSize: 7.5, color: COR.apoio },
   resumoValor: { fontFamily: "Helvetica-Bold", fontSize: 10 },
-  secao: { fontFamily: "Helvetica-Bold", fontSize: 11, marginTop: 10, marginBottom: 4, color: "#091747" },
+  secao: { fontFamily: "Helvetica-Bold", fontSize: 11, marginTop: 10, marginBottom: 4, color: COR.marca },
   subsecao: { fontFamily: "Helvetica-Bold", fontSize: 9, marginTop: 5, marginBottom: 2 },
-  nota: { fontSize: 7.5, color: "#4b5563", marginBottom: 3 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 1.5 },
-  cabeca: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#9ca3af", paddingVertical: 2, fontFamily: "Helvetica-Bold", fontSize: 7.5 },
+  nota: { fontSize: 7.5, color: COR.apoio, marginBottom: 3 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 1.5 },
+  cabeca: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.apagado, paddingVertical: 2, fontFamily: "Helvetica-Bold", fontSize: 7.5 },
   rotulo: { flex: 1 },
   num: { width: 58, textAlign: "right" },
   rodape: {
@@ -39,7 +40,7 @@ const s = StyleSheet.create({
     left: CM * 1.2,
     right: CM * 1.2,
     fontSize: 7.5,
-    color: "#6b7280",
+    color: COR.suave,
     flexDirection: "row",
     justifyContent: "space-between",
   },
@@ -169,7 +170,7 @@ export function RelatorioPontoGeralPDF({
         {pessoas.map((p) => (
           <View key={p.funcionarioId} style={s.linha} wrap={false}>
             <Text style={s.rotulo}>
-              {p.nome} <Text style={{ color: "#6b7280" }}>· {p.departamento}</Text>
+              {p.nome} <Text style={{ color: COR.suave }}>· {p.departamento}</Text>
             </Text>
             <Text style={s.num}>{p.meses}</Text>
             <Text style={s.num}>{hh(p.realizadas.f1)}</Text>

@@ -293,7 +293,7 @@ export default async function RelatorioFontePage({
                   <span className="tabular-nums">{formatarData(d.data)}</span>
                   <span className="font-medium tabular-nums">{formatarMoeda(d.valor)}</span>
                   {d.conciliado && (
-                    <Badge variant="outline" className="border-success/40 text-success-fg">
+                    <Badge variant="success">
                       Conciliado com o extrato
                     </Badge>
                   )}
@@ -431,7 +431,7 @@ export default async function RelatorioFontePage({
           titulo="Valores para conferir"
           descricao="Negativos (estorno) e valores acima do dobro ou abaixo da metade do que a pessoa costuma pagar nesta fonte"
           resumo={
-            <Badge variant="outline" className="border-warning/40 text-warning-fg tabular-nums">
+            <Badge variant="warning" className="tabular-nums">
               {atipicos === null ? "!" : atipicos.length.toLocaleString("pt-BR")}
             </Badge>
           }

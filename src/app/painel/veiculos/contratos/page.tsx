@@ -208,8 +208,8 @@ export default async function ContratosPage({
                         </Badge>
                       ) : (
                         <Badge
-                          variant="outline"
-                          className="border-success/40 text-success-fg"
+                          variant="success"
+                         
                         >
                           Vigente
                         </Badge>

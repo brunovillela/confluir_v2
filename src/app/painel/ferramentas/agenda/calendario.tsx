@@ -615,7 +615,7 @@ function GradeDeHoras({ dias, eventos, hoje, podeCriar, href, aoCriar, aoAbrir, 
             ))}
           </div>
           <div className="relative grid" style={{ gridTemplateColumns: colunas }}>
-            <div className="text-muted-foreground bg-card sticky left-0 z-10 flex items-start justify-end pt-1 pr-1.5 text-[0.65rem]">
+            <div className="text-muted-foreground bg-card sticky left-0 z-10 flex items-start justify-end pt-1 pr-1.5 text-2xs">
               dia todo
             </div>
             <div
@@ -672,7 +672,7 @@ function GradeDeHoras({ dias, eventos, hoje, podeCriar, href, aoCriar, aoAbrir, 
         <div className="grid" style={{ gridTemplateColumns: colunas }}>
           <div className="bg-card sticky left-0 z-10">
             {Array.from({ length: 24 }, (_, h) => (
-              <div key={h} style={{ height: ALTURA_HORA }} className="text-muted-foreground pr-1.5 text-right text-[0.65rem] leading-none">
+              <div key={h} style={{ height: ALTURA_HORA }} className="text-muted-foreground pr-1.5 text-right text-2xs leading-none">
                 {h > 0 && <span className="relative -top-1.5">{String(h).padStart(2, "0")}:00</span>}
               </div>
             ))}

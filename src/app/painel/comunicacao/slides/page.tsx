@@ -120,7 +120,7 @@ export default async function SlidesTvPage({
                   </TableCell>
                   <TableCell>
                     {c.publicado ? (
-                      <Badge variant="outline" className="border-success/40 text-success-fg">
+                      <Badge variant="success">
                         Publicado
                       </Badge>
                     ) : (

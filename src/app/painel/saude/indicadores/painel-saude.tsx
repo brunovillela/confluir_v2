@@ -530,7 +530,7 @@ function Colunas({
           >
             {/* A altura da barra é % da ÁREA da barra — os rótulos ficam fora. */}
             <span className="flex w-full flex-1 flex-col items-center justify-end">
-              <span className="text-muted-foreground h-4 text-[10px] leading-4 tabular-nums">{v ? n(v) : ""}</span>
+              <span className="text-muted-foreground h-4 text-2xs leading-4 tabular-nums">{v ? n(v) : ""}</span>
               <span
                 className={cn(
                   "w-full rounded-t-sm transition-opacity group-hover:opacity-100",
@@ -539,7 +539,7 @@ function Colunas({
                 style={{ height: `calc((100% - 1rem) * ${v / max})`, minHeight: v ? 2 : 0, background: ativo ? "var(--chart-marca-2)" : "var(--chart-marca-1)" }}
               />
             </span>
-            <span className="text-muted-foreground h-4 w-full truncate text-center text-[10px] leading-4">{rotulos[i]}</span>
+            <span className="text-muted-foreground h-4 w-full truncate text-center text-2xs leading-4">{rotulos[i]}</span>
           </button>
         )
       })}
@@ -711,7 +711,7 @@ function MapaCalor({
   aoClicar: (mes: number, dia: number) => void
 }) {
   return (
-    <div className="grid grid-cols-[auto_repeat(7,minmax(0,1fr))] gap-0.5 text-[10px]">
+    <div className="grid grid-cols-[auto_repeat(7,minmax(0,1fr))] gap-0.5 text-2xs">
       <span />
       {DIAS.map((d) => (
         <span key={d} className="text-muted-foreground text-center">

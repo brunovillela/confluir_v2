@@ -69,7 +69,7 @@ export default async function QrCodePage({
             {qr.titulo ?? qr.slug}
           </h1>
           {qr.ativo ? (
-            <Badge variant="outline" className="border-success/40 text-success-fg">
+            <Badge variant="success">
               Ativo
             </Badge>
           ) : (

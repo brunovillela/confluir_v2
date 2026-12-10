@@ -2,9 +2,9 @@ import { Badge } from "@/components/ui/badge"
 import { ROTULOS_NIVEL_PROJETO, type NivelProjeto } from "@/lib/projetos-constantes"
 
 const CORES: Record<NivelProjeto, string> = {
-  atrasado: "border-destructive/40 text-destructive",
-  atencao: "border-warning/40 text-warning-fg",
-  no_prazo: "border-success/40 text-success-fg",
+  atrasado: "border-error/40 bg-error/10 text-error-fg",
+  atencao: "border-warning/40 bg-warning/10 text-warning-fg",
+  no_prazo: "border-success/40 bg-success/10 text-success-fg",
   finalizado: "text-muted-foreground",
 }
 

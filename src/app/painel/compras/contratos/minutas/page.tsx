@@ -126,7 +126,7 @@ export default async function MinutasPage({
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
                         {m.finalizada ? (
-                          <Badge variant="outline" className="border-success/40 text-success-fg">
+                          <Badge variant="success">
                             Finalizada
                           </Badge>
                         ) : (
@@ -135,7 +135,7 @@ export default async function MinutasPage({
                           </Badge>
                         )}
                         {m.pendencias > 0 && (
-                          <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                          <Badge variant="warning">
                             {m.pendencias} a preencher
                           </Badge>
                         )}

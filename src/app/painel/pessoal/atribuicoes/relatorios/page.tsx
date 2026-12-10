@@ -37,11 +37,12 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 
 export const metadata: Metadata = { title: "Relatórios SST — Confluir" }
 
+/** Cor do percentual: alto = problema, médio = atenção, baixo = em ordem. */
 function pctCor(pct: number | null): string {
-  if (pct === null) return "#64748b"
-  if (pct >= 67) return "#b91c1c"
-  if (pct >= 34) return "#ca8a04"
-  return "#15803d"
+  if (pct === null) return "text-muted-foreground"
+  if (pct >= 67) return "text-error-fg"
+  if (pct >= 34) return "text-warning-fg"
+  return "text-success-fg"
 }
 
 function TabelaConsolidada({ pessoas }: { pessoas: RelatorioPessoa[] }) {
@@ -90,7 +91,7 @@ function TabelaConsolidada({ pessoas }: { pessoas: RelatorioPessoa[] }) {
                 {p.ocupacaoPct === null ? (
                   "—"
                 ) : (
-                  <span style={{ color: pctCor(p.ocupacaoPct) }}>
+                  <span className={pctCor(p.ocupacaoPct)}>
                     {p.ocupacaoPct}%
                   </span>
                 )}
@@ -99,7 +100,7 @@ function TabelaConsolidada({ pessoas }: { pessoas: RelatorioPessoa[] }) {
                 {p.presencaFisicaPct === null ? (
                   "—"
                 ) : (
-                  <span style={{ color: pctCor(p.presencaFisicaPct) }}>
+                  <span className={pctCor(p.presencaFisicaPct)}>
                     {p.presencaFisicaPct}%
                   </span>
                 )}
@@ -110,8 +111,8 @@ function TabelaConsolidada({ pessoas }: { pessoas: RelatorioPessoa[] }) {
                   {p.riscos.slice(0, 4).map((r) => (
                     <span
                       key={r.categoria}
-                      className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium text-white"
-                      style={{ backgroundColor: COR_CATEGORIA[r.categoria] ?? "#64748b" }}
+                      className="inline-flex items-center rounded-full px-1.5 py-0.5 text-2xs font-medium text-white"
+                      style={{ backgroundColor: COR_CATEGORIA[r.categoria] ?? "var(--muted-foreground)" }}
                       title={`${ROTULO_CATEGORIA[r.categoria] ?? r.categoria}: ${r.pior?.rotulo ?? "—"}`}
                     >
                       {(ROTULO_CATEGORIA[r.categoria] ?? r.categoria).split(" ")[0]}
@@ -192,7 +193,7 @@ function DetalhePessoa({ p }: { p: RelatorioPessoa }) {
                 <span
                   key={r.categoria}
                   className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-white"
-                  style={{ backgroundColor: COR_CATEGORIA[r.categoria] ?? "#64748b" }}
+                  style={{ backgroundColor: COR_CATEGORIA[r.categoria] ?? "var(--muted-foreground)" }}
                 >
                   {ROTULO_CATEGORIA[r.categoria] ?? r.categoria}:{" "}
                   {r.pior?.rotulo ?? "—"}

@@ -212,7 +212,7 @@ export async function ListaMovimentacoes({ ctx }: { ctx: Contexto }) {
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {m.aberta ? (
-                      <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                      <Badge variant="warning">
                         Sem devolução
                       </Badge>
                     ) : m.devolucao_em ? (
@@ -541,7 +541,7 @@ export async function ListaChecklists({ ctx }: { ctx: Contexto }) {
                 <TableCell className="text-right tabular-nums">{c.hodometro !== null ? c.hodometro.toLocaleString("pt-BR") : "—"}</TableCell>
                 <TableCell className="text-right">
                   {c.pendencias > 0 ? (
-                    <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                    <Badge variant="warning">
                       {c.pendencias}
                     </Badge>
                   ) : (

@@ -3,6 +3,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import type { FaixasHE } from "@/lib/faixas-he"
 import type { AnoConsolidado } from "@/lib/ponto-consolidado"
 import { hh, rotuloMesCurto } from "@/lib/ponto-relatorio-geral"
+import { COR } from "./tema"
 
 /**
  * Consolidado das horas extras em PDF (02/12/2026): uma página com o volume
@@ -11,25 +12,25 @@ import { hh, rotuloMesCurto } from "@/lib/ponto-relatorio-geral"
  */
 
 const CM = 28.35
-const COR1 = "#091747"
-const COR2 = "#b45309"
+const COR1 = COR.marca
+const COR2 = COR.atencao
 
 const s = StyleSheet.create({
-  page: { padding: CM * 1.2, paddingBottom: CM * 1.8, fontSize: 9, fontFamily: "Helvetica", color: "#111827" },
+  page: { padding: CM * 1.2, paddingBottom: CM * 1.8, fontSize: 9, fontFamily: "Helvetica", color: COR.texto },
   logoBox: { alignItems: "center", marginBottom: 4 },
   logo: { width: 90, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 10.5 },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 14, marginTop: 6 },
-  subtitulo: { textAlign: "center", color: "#4b5563", fontSize: 9.5, marginTop: 4, marginBottom: 8 },
-  resumo: { flexDirection: "row", borderWidth: 0.5, borderColor: "#d1d5db", padding: 6, marginBottom: 4 },
+  subtitulo: { textAlign: "center", color: COR.apoio, fontSize: 9.5, marginTop: 4, marginBottom: 8 },
+  resumo: { flexDirection: "row", borderWidth: 0.5, borderColor: COR.linha, padding: 6, marginBottom: 4 },
   resumoItem: { flex: 1, paddingRight: 6 },
-  resumoRotulo: { fontSize: 7.5, color: "#4b5563" },
+  resumoRotulo: { fontSize: 7.5, color: COR.apoio },
   resumoValor: { fontFamily: "Helvetica-Bold", fontSize: 12, marginVertical: 3 },
   secao: { fontFamily: "Helvetica-Bold", fontSize: 11, marginTop: 8, marginBottom: 4, color: COR1 },
-  nota: { fontSize: 7.5, color: "#4b5563", marginBottom: 3 },
-  linha: { flexDirection: "row", alignItems: "center", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 2 },
-  cabeca: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#9ca3af", paddingVertical: 2, fontFamily: "Helvetica-Bold", fontSize: 7.5 },
-  total: { flexDirection: "row", alignItems: "center", borderTopWidth: 1, borderColor: "#9ca3af", paddingVertical: 2.5, fontFamily: "Helvetica-Bold" },
+  nota: { fontSize: 7.5, color: COR.apoio, marginBottom: 3 },
+  linha: { flexDirection: "row", alignItems: "center", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 2 },
+  cabeca: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.apagado, paddingVertical: 2, fontFamily: "Helvetica-Bold", fontSize: 7.5 },
+  total: { flexDirection: "row", alignItems: "center", borderTopWidth: 1, borderColor: COR.apagado, paddingVertical: 2.5, fontFamily: "Helvetica-Bold" },
   mes: { width: 60 },
   num: { width: 62, textAlign: "right" },
   barras: { flex: 1, flexDirection: "row", marginLeft: 14, height: 9 },
@@ -42,7 +43,7 @@ const s = StyleSheet.create({
     left: CM * 1.2,
     right: CM * 1.2,
     fontSize: 7.5,
-    color: "#6b7280",
+    color: COR.suave,
     flexDirection: "row",
     justifyContent: "space-between",
   },

@@ -94,8 +94,8 @@ function LinhaCategoria({ categoria }: { categoria: CategoriaContrato }) {
             <span className="font-medium">{categoria.nome ?? "(sem nome)"}</span>
             {categoria.sigiloso && (
               <Badge
-                variant="outline"
-                className="border-warning/40 text-warning-fg gap-1"
+                variant="warning"
+                className="gap-1"
               >
                 <Lock className="size-3" />
                 Sigilosa

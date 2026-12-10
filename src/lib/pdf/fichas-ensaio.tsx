@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Fichas dos participantes fictícios do ensaio geral (Fase 14): oito por
@@ -9,18 +10,18 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 export type FichaEnsaioPDF = { nome: string; detalhe: string; espera: boolean; link: string; qrDataUri: string }
 
 const s = StyleSheet.create({
-  page: { paddingTop: 24, paddingBottom: 28, paddingHorizontal: 24, fontSize: 9, fontFamily: "Helvetica", color: "#111827" },
-  topo: { fontSize: 9, color: "#b45309", marginBottom: 8, fontFamily: "Helvetica-Bold" },
+  page: { paddingTop: 24, paddingBottom: 28, paddingHorizontal: 24, fontSize: 9, fontFamily: "Helvetica", color: COR.texto },
+  topo: { fontSize: 9, color: COR.atencao, marginBottom: 8, fontFamily: "Helvetica-Bold" },
   grade: { flexDirection: "row", flexWrap: "wrap" },
-  ficha: { width: "50%", height: 180, padding: 8, borderWidth: 0.5, borderColor: "#d1d5db", borderStyle: "dashed", flexDirection: "row" },
+  ficha: { width: "50%", height: 180, padding: 8, borderWidth: 0.5, borderColor: COR.linha, borderStyle: "dashed", flexDirection: "row" },
   qr: { width: 120, height: 120 },
   texto: { flex: 1, paddingLeft: 8 },
-  ensaio: { fontSize: 7, color: "#b45309", fontFamily: "Helvetica-Bold" },
+  ensaio: { fontSize: 7, color: COR.atencao, fontFamily: "Helvetica-Bold" },
   nome: { fontSize: 11, fontFamily: "Helvetica-Bold", marginTop: 4 },
-  detalhe: { fontSize: 8, color: "#4b5563", marginTop: 3 },
-  espera: { fontSize: 8, color: "#b91c1c", marginTop: 3 },
-  link: { fontSize: 6, color: "#6b7280", marginTop: 8 },
-  rodape: { position: "absolute", bottom: 12, left: 24, right: 24, fontSize: 7, color: "#9ca3af", flexDirection: "row", justifyContent: "space-between" },
+  detalhe: { fontSize: 8, color: COR.apoio, marginTop: 3 },
+  espera: { fontSize: 8, color: COR.erro, marginTop: 3 },
+  link: { fontSize: 6, color: COR.suave, marginTop: 8 },
+  rodape: { position: "absolute", bottom: 12, left: 24, right: 24, fontSize: 7, color: COR.apagado, flexDirection: "row", justifyContent: "space-between" },
 })
 
 export function FichasEnsaioPDF({ d }: { d: { congresso: string; geradoEm: string; fichas: FichaEnsaioPDF[] } }) {

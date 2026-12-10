@@ -13,11 +13,11 @@ import {
 import { descreverHorarioReservado } from "@/lib/viagens-agenda"
 
 const COR_SITUACAO: Record<SituacaoViagem, string> = {
-  solicitada: "border-warning/40 text-warning-fg",
-  em_atendimento: "border-info/40 text-info-fg",
-  atendida: "border-success/40 text-success-fg",
+  solicitada: "border-warning/40 bg-warning/10 text-warning-fg",
+  em_atendimento: "border-info/40 bg-info/10 text-info-fg",
+  atendida: "border-success/40 bg-success/10 text-success-fg",
   cancelada: "text-muted-foreground",
-  recusada: "border-destructive/40 text-destructive",
+  recusada: "border-error/40 bg-error/10 text-error-fg",
 }
 
 /** Badge de situação da viagem (quem pede e gestão). */

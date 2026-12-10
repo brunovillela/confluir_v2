@@ -199,7 +199,7 @@ export function MesclarForm({ fichas, sugerido }: { fichas: FichaMesclagem[]; su
             {rotulo}
             {diverge && <span className="bg-warning-fg ml-1.5 inline-block size-1.5 rounded-full align-middle" title="Os cadastros divergem" />}
             {campo === "matricula_sindical" && valores.size > 1 && (
-              <span className="text-muted-foreground block text-[11px] font-normal">fica a menor; a maior é liberada</span>
+              <span className="text-muted-foreground block text-2xs font-normal">fica a menor; a maior é liberada</span>
             )}
           </th>
           {fichas.map((f) => {

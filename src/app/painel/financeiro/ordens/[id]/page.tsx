@@ -56,10 +56,10 @@ import { ReclassificarOrdem } from "./reclassificar-form"
 import { SituacaoForm } from "./situacao-form"
 
 const ESTILO_STATUS: Record<StatusAuditoria, { rotulo: string; classe: string }> = {
-  ok: { rotulo: "OK", classe: "border-success/40 text-success-fg" },
-  alerta: { rotulo: "Alerta", classe: "border-warning/50 text-warning-fg" },
+  ok: { rotulo: "OK", classe: "border-success/40 bg-success/10 text-success-fg" },
+  alerta: { rotulo: "Alerta", classe: "border-warning/40 bg-warning/10 text-warning-fg" },
   falha: { rotulo: "Falha", classe: "border-destructive/50 text-destructive" },
-  pendente: { rotulo: "Pendente", classe: "border-info/40 text-info-fg" },
+  pendente: { rotulo: "Pendente", classe: "border-info/40 bg-info/10 text-info-fg" },
   na: { rotulo: "N/A", classe: "text-muted-foreground" },
 }
 
@@ -916,8 +916,8 @@ export default async function OrdemPage({
               <Campo rotulo="Situação">
                 {contratoVinculado.ativo === true ? (
                   <Badge
-                    variant="outline"
-                    className="border-success/40 text-success-fg"
+                    variant="success"
+                   
                   >
                     Ativo
                   </Badge>
@@ -1017,7 +1017,7 @@ export default async function OrdemPage({
                   <div className="flex shrink-0 items-center gap-2">
                     <Badge
                       variant="outline"
-                      className={e.resolvidoEm ? "border-success/40 text-success-fg" : "border-warning/50 text-warning-fg"}
+                      className={e.resolvidoEm ? "border-success/40 bg-success/10 text-success-fg" : "border-warning/40 bg-warning/10 text-warning-fg"}
                     >
                       {e.resolvidoEm ? "Resolvido" : "Pendente"}
                     </Badge>
@@ -1104,8 +1104,8 @@ export default async function OrdemPage({
                   </Badge>
                 ) : (
                   <Badge
-                    variant="outline"
-                    className="border-success/40 text-success-fg"
+                    variant="success"
+                   
                   >
                     Em andamento
                   </Badge>

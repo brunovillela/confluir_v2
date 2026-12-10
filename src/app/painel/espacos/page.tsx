@@ -137,8 +137,8 @@ export default async function EspacosPage() {
                     <TableCell>
                       {e.janelas === 0 ? (
                         <Badge
-                          variant="outline"
-                          className="border-warning/40 text-warning-fg"
+                          variant="warning"
+                         
                         >
                           Sem horários
                         </Badge>

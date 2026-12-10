@@ -99,7 +99,7 @@ export default async function DiretoriaPage() {
                     </TableCell>
                     <TableCell>
                       {m.vigente ? (
-                        <Badge variant="outline" className="border-success/40 text-success-fg">
+                        <Badge variant="success">
                           Vigente
                         </Badge>
                       ) : (

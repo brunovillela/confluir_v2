@@ -126,7 +126,7 @@ export default async function LinhaDoTempoGestaoPage({ searchParams }: { searchP
                           <span className="font-medium">{i.titulo}</span>
                         )}
                         {!area && (
-                          <Badge variant="secondary" className="text-[10px]">
+                          <Badge variant="secondary" className="text-2xs">
                             {rotuloAreaLinhaDoTempo(i.area)}
                           </Badge>
                         )}

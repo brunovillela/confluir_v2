@@ -50,7 +50,7 @@ function Bloco({ b, dia }: { b: BlocoAgenda; dia: string }) {
       href={b.href}
       title={titulo}
       className={cn(
-        "block truncate border px-1.5 py-0.5 text-[11px] leading-tight",
+        "block truncate border px-1.5 py-0.5 text-2xs leading-tight",
         continuaAntes ? "rounded-l-none border-l-0" : "rounded-l",
         segueDepois ? "rounded-r-none border-r-0" : "rounded-r",
         b.tipo === "reserva" && "border-dashed border-primary/60 text-primary",
@@ -212,12 +212,12 @@ export default async function AgendaFrotaPage({
                       {l.rotulo}
                     </Link>
                     {l.manutencao && (
-                      <Badge variant="warning" className="mt-1 text-[10px]">
+                      <Badge variant="warning" className="mt-1 text-2xs">
                         em manutenção
                       </Badge>
                     )}
                     {l.dedicadoA && (
-                      <span className="text-muted-foreground mt-0.5 block truncate text-[10px]" title={`Uso dedicado: ${l.dedicadoA}`}>
+                      <span className="text-muted-foreground mt-0.5 block truncate text-2xs" title={`Uso dedicado: ${l.dedicadoA}`}>
                         dedicado: {primeiroNome(l.dedicadoA)}
                       </span>
                     )}

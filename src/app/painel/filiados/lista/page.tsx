@@ -387,7 +387,7 @@ export default async function FiliadosPage({
                 </TableCell>
                 <TableCell>
                   {f.filiacao_excluida === true ? (
-                    <Badge variant="outline" className="text-destructive border-destructive/40">
+                    <Badge variant="error">
                       Excluída
                     </Badge>
                   ) : (

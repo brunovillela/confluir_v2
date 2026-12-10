@@ -92,7 +92,7 @@ export function GrupoCatAcoes({
                 <TableCell className="whitespace-nowrap">
                   {formatarData(c.dataAcidente)}
                   {c.houveMorte && (
-                    <Badge variant="outline" className="border-warning/40 text-warning-fg ml-1.5">
+                    <Badge variant="warning" className="ml-1.5">
                       óbito
                     </Badge>
                   )}

@@ -116,15 +116,15 @@ export function ListaApontamentos({
           <div className="flex flex-wrap items-center gap-2">
             {a.situacao === "aberto" ? (
               <Badge
-                variant="outline"
-                className="border-warning/40 text-warning-fg"
+                variant="warning"
+               
               >
                 Em aberto
               </Badge>
             ) : (
               <Badge
-                variant="outline"
-                className="border-success/40 text-success-fg"
+                variant="success"
+               
               >
                 Sanado
               </Badge>

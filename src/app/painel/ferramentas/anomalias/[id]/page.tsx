@@ -71,7 +71,7 @@ export default async function AnomaliaPage({
             className={
               anomalia.eficaciaVerificada
                 ? "text-muted-foreground"
-                : "border-warning/40 text-warning-fg"
+                : "border-warning/40 bg-warning/10 text-warning-fg"
             }
           >
             {ROTULOS_ESTAGIO_ANOMALIA[estagio]}

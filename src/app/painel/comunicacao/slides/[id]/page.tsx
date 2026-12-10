@@ -88,7 +88,7 @@ export default async function ConjuntoSlidesPage({
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold tracking-tight">{conjunto.nome}</h1>
           {conjunto.publicado ? (
-            <Badge variant="outline" className="border-success/40 text-success-fg">
+            <Badge variant="success">
               Publicado
             </Badge>
           ) : (

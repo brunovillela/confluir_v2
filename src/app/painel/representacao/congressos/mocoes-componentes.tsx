@@ -34,7 +34,7 @@ export type Origem = { tipo: "painel"; congressoId: string } | { tipo: "link"; t
 function Mensagem({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <p role="status" className={`text-sm font-medium ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <p role="status" className={`text-sm font-medium ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
     </p>
   )
@@ -54,18 +54,18 @@ export function ProgressoLimiar({ limiar, gravado }: { limiar: Limiar; gravado?:
             {i > 0 && <div className="text-muted-foreground text-xs font-medium uppercase">{limiar.combinacao === "e" ? "e" : "ou"}</div>}
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span>{a.rotulo}</span>
-              <span className={`tabular-nums font-semibold ${a.atingido ? "text-emerald-700 dark:text-emerald-400" : ""}`}>
+              <span className={`tabular-nums font-semibold ${a.atingido ? "text-success-fg" : ""}`}>
                 {a.atual} / {a.exigido}
               </span>
             </div>
             <div className="bg-muted h-2 overflow-hidden rounded-full" role="progressbar" aria-valuenow={a.atual} aria-valuemax={a.exigido} aria-label={a.rotulo}>
-              <div className={`h-full rounded-full ${a.atingido ? "bg-emerald-600" : "bg-primary"}`} style={{ width: `${pct}%` }} />
+              <div className={`h-full rounded-full ${a.atingido ? "bg-success" : "bg-primary"}`} style={{ width: `${pct}%` }} />
             </div>
           </div>
         )
       })}
-      {limiar.aviso && <p className="text-xs text-amber-700 dark:text-amber-400">{limiar.aviso}</p>}
-      <p className={`text-sm font-medium ${limiar.atingido ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
+      {limiar.aviso && <p className="text-xs text-warning-fg">{limiar.aviso}</p>}
+      <p className={`text-sm font-medium ${limiar.atingido ? "text-success-fg" : "text-muted-foreground"}`}>
         {limiar.atingido ? (gravado ? "Mínimo atingido no protocolo." : "Mínimo atingido: pode protocolar.") : gravado ? "Mínimo não atingido no protocolo." : "Mínimo ainda não atingido."}
       </p>
     </div>

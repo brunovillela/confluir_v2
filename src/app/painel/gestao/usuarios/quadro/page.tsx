@@ -155,7 +155,7 @@ function LinhaPessoa({ pessoa: p, fotoUrl }: { pessoa: PessoaQuadro; fotoUrl: st
             {p.temLogin && <Badge variant="outline">Login</Badge>}
             {p.temAcesso && <Badge variant="outline">Acesso ao painel</Badge>}
             {p.semNascimento && !p.excluido && (
-              <Badge variant="outline" className="border-warning/40 text-warning-fg">
+              <Badge variant="warning">
                 Sem data de nascimento
               </Badge>
             )}

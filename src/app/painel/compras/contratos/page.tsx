@@ -434,8 +434,8 @@ export default async function ContratosPage({
                           <span className="line-clamp-1">{c.categoriaNome}</span>
                           {c.categoriaSigiloso && (
                             <Badge
-                              variant="outline"
-                              className="border-warning/40 text-warning-fg shrink-0"
+                              variant="warning"
+                              className="shrink-0"
                             >
                               Sigilosa
                             </Badge>

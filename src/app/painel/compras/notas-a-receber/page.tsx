@@ -193,7 +193,7 @@ export default async function NotasAReceberPage({
                           {i.dias} dia{i.dias === 1 ? "" : "s"}
                         </Badge>
                         {i.avisadoEm && (
-                          <p className="text-muted-foreground mt-0.5 text-[11px]">avisado {formatarData(i.avisadoEm)}</p>
+                          <p className="text-muted-foreground mt-0.5 text-2xs">avisado {formatarData(i.avisadoEm)}</p>
                         )}
                       </td>
                       <td className="px-2 py-2">{i.comprador ?? "—"}</td>

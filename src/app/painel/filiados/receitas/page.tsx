@@ -183,8 +183,8 @@ export default async function ReceitasPage({
                   </span>
                   {r.aberto === true ? (
                     <Badge
-                      variant="outline"
-                      className="shrink-0 border-warning/40 text-warning-fg"
+                      variant="warning"
+                      className="shrink-0"
                     >
                       Aberta
                     </Badge>

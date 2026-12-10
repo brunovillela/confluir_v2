@@ -32,14 +32,14 @@ export function CelulaSituacao({ celula, href, selecionada }: { celula: CelulaRe
       href={href}
       title={dicaCelula(celula)}
       className={cn(
-        "relative flex h-10 min-w-14 items-center justify-center rounded-md border px-1 text-center text-[11px] leading-tight font-medium transition-opacity hover:opacity-80",
+        "relative flex h-10 min-w-14 items-center justify-center rounded-md border px-1 text-center text-2xs leading-tight font-medium transition-opacity hover:opacity-80",
         CLASSE_TOM[s.tom],
         selecionada && "ring-ring ring-2 ring-offset-1"
       )}
     >
       {s.curto}
       {celula.alerta && (
-        <span className="bg-warning absolute text-white -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] font-bold" aria-label="Conferir: relação menor que nos meses anteriores">
+        <span className="bg-warning absolute text-white -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-2xs font-bold" aria-label="Conferir: relação menor que nos meses anteriores">
           !
         </span>
       )}

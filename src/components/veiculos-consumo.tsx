@@ -16,12 +16,12 @@ export function ConsumoAbastecimento({ consumo }: { consumo: ConsumoDoAbastecime
     <span className="inline-flex flex-wrap items-center justify-end gap-1" title={explica}>
       <span className="tabular-nums">{kml(consumo.kmL)}</span>
       {consumo.situacao === "alto" && (
-        <Badge variant="destructive" className="text-[10px]">
+        <Badge variant="destructive" className="text-2xs">
           consumo alto
         </Badge>
       )}
       {consumo.situacao === "rendeu_demais" && (
-        <Badge variant="warning" className="text-[10px]">
+        <Badge variant="warning" className="text-2xs">
           rendeu demais
         </Badge>
       )}

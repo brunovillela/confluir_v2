@@ -88,7 +88,7 @@ export function Assistente({
         </div>
         {rodando && <p className="text-muted-foreground text-xs">A IA está lendo as propostas, em blocos por eixo. Pode levar um ou dois minutos.</p>}
         {msg && (
-          <p role="status" className={`text-sm ${msg.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+          <p role="status" className={`text-sm ${msg.erro ? "text-destructive" : "text-success-fg"}`}>
             {msg.erro ?? msg.ok}
           </p>
         )}
@@ -142,7 +142,7 @@ function useDecisao() {
   const [pendente, iniciar] = useTransition()
   const fazer = (fn: () => Promise<Resp>) => iniciar(async () => setMsg(await fn()))
   const aviso = msg ? (
-    <p role="status" className={`text-xs ${msg.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <p role="status" className={`text-xs ${msg.erro ? "text-destructive" : "text-success-fg"}`}>
       {msg.erro ?? msg.ok}
     </p>
   ) : null
@@ -275,7 +275,7 @@ function CorrelacaoSugerida({
   const [texto, setTexto] = useState(String(s.conteudo.texto ?? ""))
   const { pendente, fazer, aviso } = useDecisao()
   return (
-    <div className={`grid gap-2 rounded-lg border p-3 ${relacao === "contraditoria" ? "border-amber-500/60" : ""}`}>
+    <div className={`grid gap-2 rounded-lg border p-3 ${relacao === "contraditoria" ? "border-warning/60" : ""}`}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <Badge variant={relacao === "contraditoria" ? "destructive" : "secondary"}>{ROTULO_RELACAO[relacao] ?? relacao}</Badge>
         {s.conteudo.motivo ? <span className="text-muted-foreground">{String(s.conteudo.motivo)}</span> : null}

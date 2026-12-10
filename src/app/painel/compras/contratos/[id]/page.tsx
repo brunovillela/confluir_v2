@@ -493,8 +493,8 @@ export default async function ContratoPage({
                   {detalhe.categoriaNome ?? "—"}
                   {detalhe.categoriaSigiloso && (
                     <Badge
-                      variant="outline"
-                      className="border-warning/40 text-warning-fg"
+                      variant="warning"
+                     
                     >
                       Sigilosa
                     </Badge>

@@ -10,6 +10,7 @@ import {
   nivelRisco,
 } from "@/lib/pessoal-sst-constantes"
 import { formatarCnpjCpf } from "@/lib/formato"
+import { COR } from "./tema"
 
 /**
  * PDF da Ordem de Serviço (NR-01, funcionário) e do Comunicado de SST
@@ -26,22 +27,22 @@ const s = StyleSheet.create({
     paddingBottom: CM * 1.5,
     fontSize: 10,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
   },
   cabecalhoOrg: { textAlign: "center", marginBottom: 4, fontSize: 11, fontFamily: "Helvetica-Bold" },
-  cabecalhoCnpj: { textAlign: "center", marginBottom: 14, fontSize: 9, color: "#444444" },
+  cabecalhoCnpj: { textAlign: "center", marginBottom: 14, fontSize: 9, color: COR.apoio },
   titulo: {
     textAlign: "center",
     fontSize: 13,
     fontFamily: "Helvetica-Bold",
     marginBottom: 2,
   },
-  subtitulo: { textAlign: "center", fontSize: 9, color: "#444444", marginBottom: 14 },
+  subtitulo: { textAlign: "center", fontSize: 9, color: COR.apoio, marginBottom: 14 },
   bloco: { marginBottom: 10 },
   blocoTitulo: {
     fontFamily: "Helvetica-Bold",
     fontSize: 10,
-    backgroundColor: "#eef1f6",
+    backgroundColor: COR.fundo,
     padding: 4,
     marginBottom: 4,
   },
@@ -53,9 +54,9 @@ const s = StyleSheet.create({
   aviso: { marginTop: 4, marginBottom: 10, lineHeight: 1.3, textAlign: "justify" },
   assinaturas: { marginTop: 28, flexDirection: "row", justifyContent: "space-between", gap: 20 },
   assinatura: { flex: 1, alignItems: "center" },
-  assinaturaLinha: { borderTopWidth: 1, borderTopColor: "#111827", width: "100%", marginBottom: 4, marginTop: 30 },
+  assinaturaLinha: { borderTopWidth: 1, borderTopColor: COR.texto, width: "100%", marginBottom: 4, marginTop: 30 },
   assinaturaNome: { fontFamily: "Helvetica-Bold", fontSize: 9, textAlign: "center" },
-  assinaturaPapel: { fontSize: 8, color: "#444444", textAlign: "center" },
+  assinaturaPapel: { fontSize: 8, color: COR.apoio, textAlign: "center" },
   dataLocal: { marginTop: 20, fontSize: 10 },
   pagina: {
     position: "absolute",
@@ -64,7 +65,7 @@ const s = StyleSheet.create({
     right: 0,
     textAlign: "center",
     fontSize: 8,
-    color: "#444444",
+    color: COR.apoio,
   },
 })
 

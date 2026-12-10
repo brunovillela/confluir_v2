@@ -277,13 +277,13 @@ function MediaMensal({ porMes }: { porMes: Indicadores["porMes"] }) {
             >
               {/* A altura é % da área das colunas — os rótulos ficam fora. */}
               <div className="flex w-full flex-1 flex-col items-center justify-end">
-                <span className="text-muted-foreground h-4 text-[10px] leading-4 tabular-nums">{num(m.media, 1)}</span>
+                <span className="text-muted-foreground h-4 text-2xs leading-4 tabular-nums">{num(m.media, 1)}</span>
                 <div
                   className="w-full max-w-10 rounded-t-[4px] opacity-90 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                   style={{ height: `calc((100% - 1rem) * ${m.media / 5})`, minHeight: 2, background: COR_NOTA }}
                 />
               </div>
-              <span className="text-muted-foreground h-4 w-full truncate text-center text-[10px] leading-4">
+              <span className="text-muted-foreground h-4 w-full truncate text-center text-2xs leading-4">
                 {rotuloMes(m.mes)}
               </span>
 

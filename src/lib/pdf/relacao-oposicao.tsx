@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import { COR } from "./tema"
 
 /**
  * Relação de oposições aceitas, por fonte pagadora (onda 2, C7): o
@@ -40,27 +41,27 @@ const s = StyleSheet.create({
     paddingHorizontal: CM * 1.6,
     fontSize: 9.5,
     fontFamily: "Helvetica",
-    color: "#111827",
+    color: COR.texto,
   },
   logoBox: { alignItems: "center", marginBottom: 4 },
   logo: { width: 110, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 11.5 },
-  cnpj: { textAlign: "center", fontSize: 8.5, color: "#4b5563" },
+  cnpj: { textAlign: "center", fontSize: 8.5, color: COR.apoio },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 12.5, marginTop: 14 },
   bloco: { marginTop: 10, marginBottom: 10 },
   par: { flexDirection: "row", paddingVertical: 1.5 },
-  rotulo: { width: 110, color: "#4b5563" },
+  rotulo: { width: 110, color: COR.apoio },
   valor: { flex: 1, fontFamily: "Helvetica-Bold" },
   texto: { marginBottom: 8 },
   cab: {
     flexDirection: "row",
-    backgroundColor: "#f3f4f6",
+    backgroundColor: COR.fundo,
     borderBottomWidth: 0.75,
-    borderColor: "#9ca3af",
+    borderColor: COR.apagado,
     paddingVertical: 4,
     fontFamily: "Helvetica-Bold",
   },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 3 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 3 },
   cNum: { width: 28, paddingLeft: 3 },
   cNome: { flex: 1, paddingRight: 4 },
   cCpf: { width: 86 },
@@ -76,7 +77,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     fontSize: 7.5,
-    color: "#6b7280",
+    color: COR.suave,
   },
 })
 

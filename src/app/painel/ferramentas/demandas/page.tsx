@@ -42,7 +42,7 @@ const FEITO_NO_QUADRO = 30
 export const metadata: Metadata = { title: "Demandas — Confluir" }
 
 const CLASSE_SITUACAO: Record<string, string> = {
-  "A fazer": "border-warning/40 text-warning-fg",
+  "A fazer": "border-warning/40 bg-warning/10 text-warning-fg",
   Fazendo: "border-primary/40 text-primary",
   Feito: "text-muted-foreground",
 }

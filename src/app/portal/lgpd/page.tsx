@@ -197,13 +197,13 @@ export default async function LgpdPage({
             <CardTitle>
               {aceiteLgpd ? (
                 <Badge
-                  variant="outline"
-                  className="border-success/40 text-success-fg"
+                  variant="success"
+                 
                 >
                   Aceito em {formatarData(aceiteLgpd)}
                 </Badge>
               ) : (
-                <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                <Badge variant="warning">
                   Aceite não registrado
                 </Badge>
               )}
@@ -223,8 +223,8 @@ export default async function LgpdPage({
             <CardTitle>
               {aceiteDesconto ? (
                 <Badge
-                  variant="outline"
-                  className="border-success/40 text-success-fg"
+                  variant="success"
+                 
                 >
                   Autorizado em {formatarData(aceiteDesconto)}
                 </Badge>

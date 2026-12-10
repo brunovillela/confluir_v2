@@ -243,7 +243,7 @@ export default async function ReservasHotelPage({
                         Finalizada
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="border-success/40 text-success-fg">
+                      <Badge variant="success">
                         Aberta
                       </Badge>
                     )}

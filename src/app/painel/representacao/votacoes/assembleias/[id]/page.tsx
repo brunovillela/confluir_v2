@@ -280,7 +280,7 @@ async function VisaoGeral({
                     />
                   ))}
                 </div>
-                <div className="text-muted-foreground flex justify-between text-[11px]">
+                <div className="text-muted-foreground flex justify-between text-2xs">
                   <span>{formatarDataHora(faixas[0].inicio)}</span>
                   <span>
                     faixas de {faixas[0].horas} h · pico {maior.toLocaleString("pt-BR")}

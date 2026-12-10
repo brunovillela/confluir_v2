@@ -51,7 +51,7 @@ export function TelegramTelefone({
     return (
       <div className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="border-success/40 text-success-fg">
+          <Badge variant="success">
             Telefone confirmado
           </Badge>
           <span className="text-sm font-medium">

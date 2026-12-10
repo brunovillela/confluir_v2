@@ -166,7 +166,7 @@ export function ImportarRelatorioIa({
                   </TableCell>
                   <TableCell>
                     {i.via === "nome" ? (
-                      <span className="text-xs text-amber-600 dark:text-amber-400">
+                      <span className="text-xs text-warning-fg">
                         por nome — revisar
                       </span>
                     ) : i.via ? (

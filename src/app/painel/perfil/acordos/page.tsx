@@ -85,16 +85,16 @@ export default async function MeusAcordosPage() {
                     </div>
                     {estado === "vencido" ? (
                       <Badge
-                        variant="outline"
-                        className="border-warning/40 text-warning-fg"
+                        variant="warning"
+                       
                         title="A vigência formal terminou, mas o acordo segue valendo até o próximo ser assinado."
                       >
                         Vigência vencida
                       </Badge>
                     ) : (
                       <Badge
-                        variant="outline"
-                        className="border-success/40 text-success-fg"
+                        variant="success"
+                       
                       >
                         Vigente
                       </Badge>

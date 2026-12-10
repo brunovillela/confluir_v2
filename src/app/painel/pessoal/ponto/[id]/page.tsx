@@ -233,8 +233,8 @@ export default async function RemessaPontoPage({
                 </Badge>
               ) : (
                 <Badge
-                  variant="outline"
-                  className="border-success/40 text-success-fg"
+                  variant="success"
+                 
                 >
                   Aberta
                 </Badge>
@@ -559,8 +559,8 @@ export default async function RemessaPontoPage({
                         <TableCell>
                           {i.liberado === true ? (
                             <Badge
-                              variant="outline"
-                              className="border-success/40 text-success-fg"
+                              variant="success"
+                             
                             >
                               Liberado
                             </Badge>

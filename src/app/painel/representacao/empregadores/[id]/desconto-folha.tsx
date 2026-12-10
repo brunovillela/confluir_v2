@@ -77,7 +77,7 @@ export async function DescontoEmFolha({ empresaId, nome }: { empresaId: string; 
             <div className="flex gap-1">
               {celulas.map((c) => (
                 <div key={c.competencia} className="grid gap-1 text-center">
-                  <span className="text-muted-foreground text-[11px]">{rotuloCurto(c.competencia)}</span>
+                  <span className="text-muted-foreground text-2xs">{rotuloCurto(c.competencia)}</span>
                   <CelulaSituacao celula={c} href={`${controle}?c=${c.competencia}`} />
                 </div>
               ))}

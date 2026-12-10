@@ -109,7 +109,7 @@ export default async function CartaoPage({ params }: { params: Promise<{ id: str
                     <Link href={`/painel/financeiro/cartoes/faturas/${f.id}`} className="font-medium hover:underline">
                       Nº {f.numero}
                     </Link>{" "}
-                    <Badge variant={f.situacao === "aberta" ? "default" : "secondary"} className="ml-1">
+                    <Badge variant={f.situacao === "aberta" ? "info" : "secondary"} className="ml-1">
                       {f.situacao === "aberta" ? "Aberta" : "Fechada"}
                     </Badge>
                   </TableCell>

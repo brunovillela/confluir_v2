@@ -127,8 +127,8 @@ export default async function ContratoPage({
                 </Badge>
               ) : (
                 <Badge
-                  variant="outline"
-                  className="border-success/40 text-success-fg"
+                  variant="success"
+                 
                 >
                   Vigente
                 </Badge>
@@ -497,7 +497,7 @@ export default async function ContratoPage({
                   <TableCell className="whitespace-nowrap">
                     <Badge
                       variant="outline"
-                      className={!o.categoria || o.categoria === "locacao" ? "" : "border-warning/40 text-warning-fg"}
+                      className={!o.categoria || o.categoria === "locacao" ? "" : "border-warning/40 bg-warning/10 text-warning-fg"}
                     >
                       {rotuloCategoria(o.categoria)}
                     </Badge>

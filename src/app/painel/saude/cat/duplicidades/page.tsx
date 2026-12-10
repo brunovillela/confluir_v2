@@ -144,12 +144,12 @@ export default async function DuplicidadesCatPage({
                   <Badge variant="outline">{ROTULO_GRUPO_CAT[g.tipo]}</Badge>
                   <span className="text-muted-foreground text-xs">{EXPLICACAO[g.tipo]}</span>
                   {g.comObito && (
-                    <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                    <Badge variant="warning">
                       com óbito
                     </Badge>
                   )}
                   {g.pessoasDiferentes && (
-                    <Badge variant="outline" className="border-destructive/40 text-destructive">
+                    <Badge variant="error">
                       acidentados diferentes — confira o número
                     </Badge>
                   )}

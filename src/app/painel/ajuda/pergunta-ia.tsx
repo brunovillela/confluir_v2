@@ -64,7 +64,7 @@ export function PerguntaIA() {
               Resposta da IA
             </p>
             <p className="text-sm whitespace-pre-wrap">{estado.resposta}</p>
-            <p className="text-muted-foreground mt-3 text-[11px]">
+            <p className="text-muted-foreground mt-3 text-2xs">
               Resposta gerada por IA a partir do manual — confira antes de agir.
             </p>
           </div>

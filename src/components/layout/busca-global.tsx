@@ -186,7 +186,7 @@ export function BuscaGlobal({ paginas }: { paginas: PaginaBusca[] }) {
             )}
             {blocos.map(([grupo, lista]) => (
               <div key={grupo} className="mb-1">
-                <p className="text-muted-foreground px-2 pt-2 pb-1 text-[11px] font-medium tracking-wide uppercase">{grupo}</p>
+                <p className="text-muted-foreground px-2 pt-2 pb-1 text-2xs font-medium tracking-wide uppercase">{grupo}</p>
                 {lista.map(({ item, indice }) => {
                   const Icone = item.icone ? ICONES_MODULOS[item.icone] : null
                   const verTodos = item.titulo.startsWith("Ver todos em ")

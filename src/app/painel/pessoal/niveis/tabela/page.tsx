@@ -118,7 +118,7 @@ export default async function TabelaSalarialPage({
                 Tabela salarial{tabela ? ` ${rotuloTabelaSalarial(tabela)}` : ""}
               </h1>
               {tabela?.vigente && (
-                <Badge variant="outline" className="border-success/40 text-success-fg">
+                <Badge variant="success">
                   Vigente
                 </Badge>
               )}

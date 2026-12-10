@@ -111,8 +111,8 @@ export default async function MeusAsosPage() {
                       <TableCell>
                         {a.realizado === true ? (
                           <Badge
-                            variant="outline"
-                            className="border-success/40 text-success-fg"
+                            variant="success"
+                           
                           >
                             Sim
                           </Badge>

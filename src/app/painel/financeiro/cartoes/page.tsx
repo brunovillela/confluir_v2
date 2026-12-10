@@ -209,7 +209,7 @@ export default async function CartoesPage({
                     )}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={c.ativo ? "default" : "secondary"}>
+                    <Badge variant={c.ativo ? "success" : "secondary"}>
                       {c.ativo ? "Ativo" : "Desativado"}
                     </Badge>
                   </TableCell>

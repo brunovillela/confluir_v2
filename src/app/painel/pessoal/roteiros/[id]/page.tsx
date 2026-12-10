@@ -53,7 +53,7 @@ export default async function RoteiroPage({ params, searchParams }: { params: Pr
         <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
           {ROTULO_TIPO[r.tipo]}: {c.nome}
           {concluido ? (
-            <Badge variant="outline" className="border-success/40 text-success-fg">
+            <Badge variant="success">
               Concluído
             </Badge>
           ) : (

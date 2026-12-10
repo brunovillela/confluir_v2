@@ -35,6 +35,7 @@ import { editarViagemGestaoAction } from "../actions"
 import { AcoesViagem, ItemAtendimento, ReservaItemForm, ResolverAlteracaoForm } from "./atendimento"
 import { QuartoHospedagem } from "./quarto"
 import { VincularProjetoViagem } from "./vincular-projeto"
+import { Badge } from "@/components/ui/badge"
 
 export const metadata: Metadata = { title: "Viagem — Confluir" }
 
@@ -252,9 +253,9 @@ export default async function ViagemGestaoPage({
                 <>
                   <TituloItemViagem item={item} indice={indice} />
                   {item.quartoId && !item.reservado && !encerrada && (
-                    <span className="border-warning/40 text-warning-fg rounded-full border px-2 py-0.5 text-xs">
+                    <Badge variant="warning">
                       Falta reservar o quarto
-                    </span>
+                    </Badge>
                   )}
                   {item.faturaId && (
                     <Link

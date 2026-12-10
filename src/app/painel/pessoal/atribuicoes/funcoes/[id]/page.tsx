@@ -173,7 +173,7 @@ export default async function FuncaoPage({
                   </span>
                   <span className="text-muted-foreground flex flex-wrap items-center gap-3 text-xs">
                     <span>
-                      <CheckCircle2 className="mr-1 inline size-3.5 align-[-2px] text-emerald-600" />
+                      <CheckCircle2 className="mr-1 inline size-3.5 align-[-2px] text-success-fg" />
                       {c.aderentes.length} na função
                     </span>
                     {c.foraDaFuncao.length > 0 && (

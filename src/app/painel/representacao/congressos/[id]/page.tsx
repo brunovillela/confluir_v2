@@ -310,7 +310,7 @@ async function AbaGeral({ c, gestor }: { c: Congresso; gestor: boolean }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="size-4 text-amber-600" />
+              <AlertTriangle className="size-4 text-warning-fg" />
               Antes do evento
             </CardTitle>
             <CardDescription>Contradições e lacunas encontradas na configuração e nos cadastros.</CardDescription>
@@ -329,7 +329,7 @@ async function AbaGeral({ c, gestor }: { c: Congresso; gestor: boolean }) {
           </CardContent>
         </Card>
       ) : (
-        <p className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+        <p className="flex items-center gap-2 text-sm text-success-fg">
           <CheckCircle2 className="size-4" />
           Nenhuma contradição encontrada na configuração.
         </p>
@@ -557,7 +557,7 @@ async function AbaDia({ c, gestor, operador, sessaoId }: { c: Congresso; gestor:
               <div className="text-muted-foreground">A configuração não exige quórum de instalação.</div>
             ) : (
               <>
-                <div className={`text-3xl font-semibold tabular-nums ${q.atingido ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}`}>
+                <div className={`text-3xl font-semibold tabular-nums ${q.atingido ? "text-success-fg" : "text-warning-fg"}`}>
                   {q.presentes} / {q.exigido}
                 </div>
                 <div>{q.atingido ? "Quórum atingido." : `Faltam ${q.exigido - q.presentes} para o quórum.`}</div>
@@ -635,7 +635,7 @@ async function FaixaDoEnsaio({ c, gestor, operador, mostrarRoteiro }: { c: Congr
   const base = `/painel/representacao/congressos/${c.id}`
   const p = mostrarRoteiro ? await progressoDo(c).catch(() => null) : null
   return (
-    <div className="grid gap-3 rounded-lg border-2 border-dashed border-amber-500 bg-amber-50 p-4 text-sm dark:bg-amber-950/30">
+    <div className="grid gap-3 rounded-lg border-2 border-dashed border-warning bg-warning/10 p-4 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="warning">Ensaio geral</Badge>
         <span>
@@ -794,7 +794,7 @@ async function AbaPreparacao({ c, gestor, relator }: { c: Congresso; gestor: boo
               </div>
               {atrasadas.length > 0 && (
                 <div className="grid gap-1">
-                  <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">Atrasadas</h3>
+                  <h3 className="text-sm font-semibold text-error-fg">Atrasadas</h3>
                   {atrasadas.slice(0, 8).map((t) => (
                     <div key={t.id} className="flex flex-wrap justify-between gap-2 text-sm">
                       <span>{t.titulo}</span>
@@ -1031,7 +1031,7 @@ async function AbaDelegacao({ c, gestor }: { c: Congresso; gestor: boolean }) {
                       <TableCell className="text-right tabular-nums">{l.listaEspera || "—"}</TableCell>
                       <TableCell className="text-right tabular-nums">{l.natos || "—"}</TableCell>
                       {painel.unidades.some((u) => u.cota) && (
-                        <TableCell className={`text-xs ${l.cotaOk === false ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
+                        <TableCell className={`text-xs ${l.cotaOk === false ? "text-warning-fg" : "text-muted-foreground"}`}>
                           {l.cota ?? "—"}
                         </TableCell>
                       )}

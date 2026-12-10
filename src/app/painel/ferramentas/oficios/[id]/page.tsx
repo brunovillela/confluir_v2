@@ -210,12 +210,12 @@ export default async function OficioPage({
           variant="outline"
           className={
             oficio.situacao === "Emitido"
-              ? "border-success/40 text-success-fg"
+              ? "border-success/40 bg-success/10 text-success-fg"
               : aguardando
-                ? "border-info/40 text-info-fg"
+                ? "border-info/40 bg-info/10 text-info-fg"
                 : oficio.situacao === "Cancelado"
                 ? "text-muted-foreground line-through"
-                : "border-warning/40 text-warning-fg"
+                : "border-warning/40 bg-warning/10 text-warning-fg"
           }
         >
           {oficio.situacao}
@@ -607,9 +607,9 @@ function BlocoAssinante({
             variant="outline"
             className={
               a.situacao === "assinado"
-                ? "border-success/40 text-success-fg"
+                ? "border-success/40 bg-success/10 text-success-fg"
                 : a.situacao === "pendente"
-                  ? "border-info/40 text-info-fg"
+                  ? "border-info/40 bg-info/10 text-info-fg"
                   : "text-muted-foreground"
             }
           >

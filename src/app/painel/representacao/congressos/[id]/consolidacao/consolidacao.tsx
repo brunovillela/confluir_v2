@@ -253,7 +253,7 @@ export function Consolidacao({
       )}
 
       {msg && (
-        <p role="status" className={`text-sm ${msg.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+        <p role="status" className={`text-sm ${msg.erro ? "text-destructive" : "text-success-fg"}`}>
           {msg.erro ?? msg.ok}
         </p>
       )}

@@ -234,8 +234,8 @@ export async function ListaRemessasContracheques({ brutos }: { brutos: ParamsLis
                     </Badge>
                   ) : (
                     <Badge
-                      variant="outline"
-                      className="border-success/40 text-success-fg"
+                      variant="success"
+                     
                     >
                       Aberta
                     </Badge>

@@ -161,7 +161,7 @@ export function AnexarNotaMarketplace({
             {arquivoErro && <p className="text-destructive text-xs">{arquivoErro}</p>}
             {leitura && (
               <p className="flex items-center gap-1.5 text-xs">
-                <CheckCircle2 className="size-3.5 text-emerald-600" />
+                <CheckCircle2 className="size-3.5 text-success-fg" />
                 {leitura} lido.
               </p>
             )}
@@ -170,7 +170,7 @@ export function AnexarNotaMarketplace({
           {novo && (
             <div className="grid gap-2 rounded-md border p-3 text-sm">
               <p className="flex items-start gap-2">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-fg" />
                 <span>
                   O emitente <strong>{novo.razao_social || novo.nome_fantasia}</strong>
                   {novo.cnpj_cpf ? ` (${formatarCnpjCpf(novo.cnpj_cpf)})` : ""} não está cadastrado.

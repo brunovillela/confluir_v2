@@ -38,9 +38,9 @@ export const metadata: Metadata = {
 }
 
 const STATUS: Record<SituacaoAssinatura, { rotulo: string; classe: string }> = {
-  pendente: { rotulo: "Aguardando sua assinatura", classe: "border-warning/40 text-warning-fg" },
-  assinado: { rotulo: "Assinado", classe: "border-success/40 text-success-fg" },
-  recusado: { rotulo: "Recusado", classe: "border-destructive/40 text-destructive" },
+  pendente: { rotulo: "Aguardando sua assinatura", classe: "border-warning/40 bg-warning/10 text-warning-fg" },
+  assinado: { rotulo: "Assinado", classe: "border-success/40 bg-success/10 text-success-fg" },
+  recusado: { rotulo: "Recusado", classe: "border-error/40 bg-error/10 text-error-fg" },
   cancelado: { rotulo: "Envio cancelado", classe: "text-muted-foreground" },
 }
 

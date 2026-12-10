@@ -36,12 +36,12 @@ import { AcoesTarefa, DesvincularTarefa, ToggleTarefa, type PaiFixo } from "./ta
 
 const CLASSE_SITUACAO: Record<SituacaoTarefa, string> = {
   concluida: "text-muted-foreground",
-  atrasada: "border-destructive/40 text-destructive",
-  pendente: "border-warning/40 text-warning-fg",
+  atrasada: "border-error/40 bg-error/10 text-error-fg",
+  pendente: "border-warning/40 bg-warning/10 text-warning-fg",
 }
 
 const CLASSE_PRIORIDADE: Record<PrioridadeTarefa, string> = {
-  alta: "border-destructive/40 text-destructive",
+  alta: "border-error/40 bg-error/10 text-error-fg",
   media: "text-foreground",
   baixa: "text-muted-foreground",
 }

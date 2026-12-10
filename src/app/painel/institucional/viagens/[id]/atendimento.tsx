@@ -21,6 +21,7 @@ import {
 } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { Badge } from "@/components/ui/badge"
 
 function Retorno({ estado }: { estado: EstadoForm }) {
   if (estado.erro) {
@@ -190,9 +191,9 @@ export function ItemAtendimento({
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {titulo}
           {!reservado && editavel && (
-            <span className="border-warning/40 text-warning-fg rounded-full border px-2 py-0.5 text-xs">
+            <Badge variant="warning">
               Falta reservar
-            </span>
+            </Badge>
           )}
         </div>
         {editavel && (

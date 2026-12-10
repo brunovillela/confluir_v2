@@ -9,21 +9,21 @@ export function SituacaoReembolsoBadge({
 }) {
   if (situacao === "pago") {
     return (
-      <Badge variant="outline" className="border-success/40 text-success-fg">
+      <Badge variant="success">
         Pago
       </Badge>
     )
   }
   if (situacao === "aprovado") {
     return (
-      <Badge variant="outline" className="border-info/40 text-info-fg">
+      <Badge variant="info">
         Aprovado
       </Badge>
     )
   }
   if (situacao === "aguardando") {
     return (
-      <Badge variant="outline" className="border-warning/40 text-warning-fg">
+      <Badge variant="warning">
         Aguardando
       </Badge>
     )
@@ -31,8 +31,8 @@ export function SituacaoReembolsoBadge({
   if (situacao === "reprovado") {
     return (
       <Badge
-        variant="outline"
-        className="border-destructive/40 text-destructive"
+        variant="error"
+       
       >
         Reprovado
       </Badge>

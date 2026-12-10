@@ -2,6 +2,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 
 import type { DadosOrdemCompra } from "@/lib/db/ordem-compra"
 import { formatarCnpjCpf, formatarData } from "@/lib/formato"
+import { COR } from "./tema"
 
 /**
  * Ordem de compra (pedido ao fornecedor) — gerada por fornecimento do
@@ -11,36 +12,36 @@ import { formatarCnpjCpf, formatarData } from "@/lib/formato"
 const CM = 28.35
 
 const s = StyleSheet.create({
-  page: { paddingTop: CM, paddingHorizontal: CM * 1.2, paddingBottom: CM * 1.3, fontSize: 9.5, fontFamily: "Helvetica", color: "#111827" },
-  topo: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", borderBottomWidth: 1, borderBottomColor: "#d1d5db", paddingBottom: 10, marginBottom: 14 },
+  page: { paddingTop: CM, paddingHorizontal: CM * 1.2, paddingBottom: CM * 1.3, fontSize: 9.5, fontFamily: "Helvetica", color: COR.texto },
+  topo: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", borderBottomWidth: 1, borderBottomColor: COR.linha, paddingBottom: 10, marginBottom: 14 },
   marca: { flexDirection: "row", alignItems: "center", gap: 10, maxWidth: 330 },
   logo: { width: 54, height: 54, objectFit: "contain" },
   org: { fontSize: 11, fontFamily: "Helvetica-Bold" },
-  orgSub: { fontSize: 8, color: "#4b5563", marginTop: 1.5 },
+  orgSub: { fontSize: 8, color: COR.apoio, marginTop: 1.5 },
   caixaNumero: { alignItems: "flex-end" },
-  titulo: { fontSize: 14, fontFamily: "Helvetica-Bold", color: "#091747" },
+  titulo: { fontSize: 14, fontFamily: "Helvetica-Bold", color: COR.marca },
   numero: { fontSize: 10.5, fontFamily: "Helvetica-Bold", marginTop: 2 },
-  meta: { fontSize: 8, color: "#4b5563", marginTop: 2 },
+  meta: { fontSize: 8, color: COR.apoio, marginTop: 2 },
   duas: { flexDirection: "row", gap: 12, marginBottom: 12 },
-  bloco: { flex: 1, borderWidth: 0.6, borderColor: "#d1d5db", borderRadius: 3, padding: 8 },
-  blocoTitulo: { fontSize: 8, fontFamily: "Helvetica-Bold", color: "#FF5722", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 5 },
+  bloco: { flex: 1, borderWidth: 0.6, borderColor: COR.linha, borderRadius: 3, padding: 8 },
+  blocoTitulo: { fontSize: 8, fontFamily: "Helvetica-Bold", color: COR.destaque, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 5 },
   linha: { marginBottom: 3 },
   rotulo: { fontFamily: "Helvetica-Bold" },
-  secao: { fontSize: 8, fontFamily: "Helvetica-Bold", color: "#FF5722", textTransform: "uppercase", letterSpacing: 0.6, marginTop: 4, marginBottom: 5 },
-  tabela: { borderWidth: 0.6, borderColor: "#d1d5db", borderRadius: 3, marginBottom: 12 },
-  tCab: { flexDirection: "row", backgroundColor: "#eef1f6", borderBottomWidth: 0.6, borderBottomColor: "#d1d5db" },
+  secao: { fontSize: 8, fontFamily: "Helvetica-Bold", color: COR.destaque, textTransform: "uppercase", letterSpacing: 0.6, marginTop: 4, marginBottom: 5 },
+  tabela: { borderWidth: 0.6, borderColor: COR.linha, borderRadius: 3, marginBottom: 12 },
+  tCab: { flexDirection: "row", backgroundColor: COR.fundo, borderBottomWidth: 0.6, borderBottomColor: COR.linha },
   tLinha: { flexDirection: "row" },
   cDesc: { flex: 1, padding: 6 },
   cQtd: { width: 70, padding: 6, textAlign: "right" },
   cValor: { width: 100, padding: 6, textAlign: "right" },
   forte: { fontFamily: "Helvetica-Bold" },
-  total: { flexDirection: "row", justifyContent: "flex-end", borderTopWidth: 0.6, borderTopColor: "#d1d5db" },
+  total: { flexDirection: "row", justifyContent: "flex-end", borderTopWidth: 0.6, borderTopColor: COR.linha },
   parcela: { flexDirection: "row", gap: 10, marginBottom: 2 },
-  aviso: { marginTop: 10, fontSize: 8.5, color: "#374151", lineHeight: 1.4, textAlign: "justify" },
+  aviso: { marginTop: 10, fontSize: 8.5, color: COR.forte, lineHeight: 1.4, textAlign: "justify" },
   assinatura: { marginTop: 34, alignItems: "center" },
-  assinaturaLinha: { borderTopWidth: 0.8, borderTopColor: "#111827", width: 260, marginBottom: 3 },
+  assinaturaLinha: { borderTopWidth: 0.8, borderTopColor: COR.texto, width: 260, marginBottom: 3 },
   assinaturaNome: { fontFamily: "Helvetica-Bold" },
-  rodape: { position: "absolute", bottom: 16, left: CM * 1.2, right: CM * 1.2, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: "#6b7280" },
+  rodape: { position: "absolute", bottom: 16, left: CM * 1.2, right: CM * 1.2, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: COR.suave },
 })
 
 function brl(v: number | null): string {

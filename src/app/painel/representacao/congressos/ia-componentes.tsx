@@ -38,7 +38,7 @@ export const AVISO_IA = "Sugestão da IA: confira antes de aceitar. Nada muda se
 function Aviso({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <p role="status" className={`text-xs ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <p role="status" className={`text-xs ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
     </p>
   )

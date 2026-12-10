@@ -51,7 +51,7 @@ export function DistribuicaoMensal({
             >
               {/* A altura é % da área das barras — os rótulos ficam fora. */}
               <div className="flex w-full flex-1 flex-col items-center justify-end">
-                <span className="text-muted-foreground h-4 text-[10px] leading-4 tabular-nums">
+                <span className="text-muted-foreground h-4 text-2xs leading-4 tabular-nums">
                   {total || ""}
                 </span>
                 <div
@@ -75,8 +75,8 @@ export function DistribuicaoMensal({
               <span
                 className={
                   m.mes === mesAtual
-                    ? "text-foreground h-4 text-[10px] leading-4 font-semibold"
-                    : "text-muted-foreground h-4 text-[10px] leading-4"
+                    ? "text-foreground h-4 text-2xs leading-4 font-semibold"
+                    : "text-muted-foreground h-4 text-2xs leading-4"
                 }
               >
                 {MESES[m.mes]}

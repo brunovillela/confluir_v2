@@ -50,7 +50,7 @@ export function ListaRemessasInformes({ remessas }: { remessas: RemessaInformes[
                       Fechada
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="border-success/40 text-success-fg">
+                    <Badge variant="success">
                       Aberta
                     </Badge>
                   )}

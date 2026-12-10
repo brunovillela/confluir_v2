@@ -33,10 +33,10 @@ const dataHora = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }).format(new Date(iso))
 
 const SITUACAO: Record<SituacaoItem, { rotulo: string; classe: string }> = {
-  so_na_fatura: { rotulo: "Cobrado sem estar no plano", classe: "border-destructive/40 text-destructive" },
-  so_no_sistema: { rotulo: "No plano, sem cobrança", classe: "border-warning/50 text-warning-fg" },
-  diferente: { rotulo: "Valor diferente", classe: "border-warning/50 text-warning-fg" },
-  confere: { rotulo: "Confere", classe: "border-success/40 text-success-fg" },
+  so_na_fatura: { rotulo: "Cobrado sem estar no plano", classe: "border-error/40 bg-error/10 text-error-fg" },
+  so_no_sistema: { rotulo: "No plano, sem cobrança", classe: "border-warning/40 bg-warning/10 text-warning-fg" },
+  diferente: { rotulo: "Valor diferente", classe: "border-warning/40 bg-warning/10 text-warning-fg" },
+  confere: { rotulo: "Confere", classe: "border-success/40 bg-success/10 text-success-fg" },
   entidade: { rotulo: "Valor da entidade", classe: "text-muted-foreground" },
 }
 const CASOU: Record<ComoCasou, string> = {

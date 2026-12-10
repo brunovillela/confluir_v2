@@ -1,6 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
 
 import type { RelatorioDiretoria } from "@/lib/db/relatorio-diretoria"
+import { COR } from "./tema"
 
 /** Relatório mensal da diretoria (onda 3, D5): números do mês + texto. */
 
@@ -14,23 +15,23 @@ function n(v: number): string {
 }
 
 const s = StyleSheet.create({
-  page: { padding: CM * 1.5, paddingBottom: CM * 1.8, fontSize: 10.5, fontFamily: "Helvetica", color: "#111827", lineHeight: 1.45 },
+  page: { padding: CM * 1.5, paddingBottom: CM * 1.8, fontSize: 10.5, fontFamily: "Helvetica", color: COR.texto, lineHeight: 1.45 },
   logoBox: { alignItems: "center", marginBottom: 6 },
   logo: { width: 120, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 11 },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 15, marginTop: 10 },
-  subtitulo: { textAlign: "center", color: "#4b5563", fontSize: 10, marginBottom: 14 },
-  secao: { fontFamily: "Helvetica-Bold", fontSize: 11.5, marginTop: 12, marginBottom: 4, color: "#091747" },
+  subtitulo: { textAlign: "center", color: COR.apoio, fontSize: 10, marginBottom: 14 },
+  secao: { fontFamily: "Helvetica-Bold", fontSize: 11.5, marginTop: 12, marginBottom: 4, color: COR.marca },
   paragrafo: { textAlign: "justify", marginBottom: 6 },
   grade: { flexDirection: "row", flexWrap: "wrap", marginTop: 2 },
   tile: { width: "25%", paddingRight: 8, marginBottom: 6 },
-  tileRotulo: { fontSize: 8.5, color: "#4b5563" },
+  tileRotulo: { fontSize: 8.5, color: COR.apoio },
   tileValor: { fontFamily: "Helvetica-Bold", fontSize: 12.5 },
   tabela: { marginTop: 2 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 2 },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 2 },
   cel: { flex: 1 },
   celNum: { width: 110, textAlign: "right" },
-  rodape: { position: "absolute", bottom: CM, left: CM * 1.5, right: CM * 1.5, fontSize: 8, color: "#6b7280", textAlign: "center" },
+  rodape: { position: "absolute", bottom: CM, left: CM * 1.5, right: CM * 1.5, fontSize: 8, color: COR.suave, textAlign: "center" },
 })
 
 function Tile({ rotulo, valor }: { rotulo: string; valor: string }) {

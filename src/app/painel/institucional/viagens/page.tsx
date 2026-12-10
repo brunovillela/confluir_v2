@@ -58,7 +58,7 @@ export default async function ViagensHubPage() {
           indicador={`${viagens.length} no total`}
           selo={
             abertas > 0 ? (
-              <Badge variant="outline" className="border-warning/40 text-warning-fg">
+              <Badge variant="warning">
                 {abertas} aguardando
               </Badge>
             ) : undefined
@@ -76,7 +76,7 @@ export default async function ViagensHubPage() {
           }
           selo={
             aFaturar > 0 ? (
-              <Badge variant="outline" className="border-info/40 text-info-fg">
+              <Badge variant="info">
                 {aFaturar} a faturar
               </Badge>
             ) : undefined

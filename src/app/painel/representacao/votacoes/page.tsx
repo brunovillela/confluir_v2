@@ -306,7 +306,7 @@ export default async function VotacoesPage({ searchParams }: { searchParams: Pro
                         <p className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
                           {l.id === SEM_FONTE ? "Campanhas sem fonte e rodadas sem campanha" : l.cnpj ? formatarCnpjCpf(l.cnpj) : ""}
                           {l.grupo && (
-                            <Badge variant="outline" className="text-[11px]">
+                            <Badge variant="outline" className="text-2xs">
                               Grupo {l.grupo.nome}
                             </Badge>
                           )}

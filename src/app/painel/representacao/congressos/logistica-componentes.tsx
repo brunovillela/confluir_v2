@@ -40,7 +40,7 @@ type Resp = { erro?: string; ok?: string }
 function Aviso({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
     </div>
   )
@@ -209,11 +209,11 @@ export type LinhaTela = {
 const COR_SITUACAO: Record<SituacaoLogistica, string> = {
   sem_resposta: "text-muted-foreground",
   nao_precisa: "text-muted-foreground",
-  a_encaminhar: "text-amber-700 dark:text-amber-400",
-  encaminhando: "text-sky-700 dark:text-sky-400",
-  encaminhado: "text-sky-700 dark:text-sky-400",
-  em_atendimento: "text-sky-700 dark:text-sky-400",
-  atendido: "text-emerald-700 dark:text-emerald-400",
+  a_encaminhar: "text-warning-fg",
+  encaminhando: "text-info-fg",
+  encaminhado: "text-info-fg",
+  em_atendimento: "text-info-fg",
+  atendido: "text-success-fg",
   devolvido: "text-destructive",
 }
 

@@ -11,14 +11,14 @@ export function SituacaoDiariaBadge({
 }) {
   if (situacao === "aprovada") {
     return (
-      <Badge variant="outline" className="border-success/40 text-success-fg">
+      <Badge variant="success">
         Aprovada
       </Badge>
     )
   }
   if (situacao === "aguardando") {
     return (
-      <Badge variant="outline" className="border-warning/40 text-warning-fg">
+      <Badge variant="warning">
         Aguardando
       </Badge>
     )
@@ -26,8 +26,8 @@ export function SituacaoDiariaBadge({
   if (situacao === "reprovada") {
     return (
       <Badge
-        variant="outline"
-        className="border-destructive/40 text-destructive"
+        variant="error"
+       
       >
         Reprovada
       </Badge>

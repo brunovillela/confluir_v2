@@ -104,7 +104,7 @@ export default async function TabelasSalariaisPage({
                     <TableCell className="text-right tabular-nums">{t.degraus}</TableCell>
                     <TableCell>
                       {t.vigente ? (
-                        <Badge variant="outline" className="border-success/40 text-success-fg">
+                        <Badge variant="success">
                           Vigente
                         </Badge>
                       ) : (

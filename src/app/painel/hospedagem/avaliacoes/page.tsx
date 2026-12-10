@@ -414,9 +414,9 @@ function EtiquetasDaAvaliacao({ a }: { a: AvaliacaoLinha }) {
   const elogio = etiquetasSaoElogio(a.nota)
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <span className="text-muted-foreground text-[11px]">{elogio ? "Destaques:" : "Melhorar:"}</span>
+      <span className="text-muted-foreground text-2xs">{elogio ? "Destaques:" : "Melhorar:"}</span>
       {a.etiquetas.map((e) => (
-        <Badge key={e} variant={elogio ? "success" : "warning"} className="text-[11px]">
+        <Badge key={e} variant={elogio ? "success" : "warning"} className="text-2xs">
           {rotuloEtiqueta(e)}
         </Badge>
       ))}

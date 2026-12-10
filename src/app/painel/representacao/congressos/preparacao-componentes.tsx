@@ -39,7 +39,7 @@ function avisar(r: Resp, setMsg: (r: Resp | null) => void, padrao = "Feito.") {
 function Aviso({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <div role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
     </div>
   )
@@ -405,7 +405,7 @@ export function CriarCronograma({ congressoId, edicoes, temData }: { congressoId
           {pendente ? "Criando…" : "Criar o cronograma"}
         </Button>
       </div>
-      {!temData && <p className="text-xs text-amber-700 dark:text-amber-400">Sem evento com data, as tarefas nascem sem prazo. Ligue o congresso a um evento antes, se puder.</p>}
+      {!temData && <p className="text-xs text-warning-fg">Sem evento com data, as tarefas nascem sem prazo. Ligue o congresso a um evento antes, se puder.</p>}
       <Aviso r={msg} />
     </div>
   )

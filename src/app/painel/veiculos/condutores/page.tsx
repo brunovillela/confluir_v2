@@ -181,15 +181,15 @@ export default async function CondutoresPage({
                           </Badge>
                         ) : c.cnhVencida ? (
                           <Badge
-                            variant="outline"
-                            className="border-destructive/40 text-destructive"
+                            variant="error"
+                           
                           >
                             CNH vencida
                           </Badge>
                         ) : (
                           <Badge
-                            variant="outline"
-                            className="border-success/40 text-success-fg"
+                            variant="success"
+                           
                           >
                             Apto
                           </Badge>

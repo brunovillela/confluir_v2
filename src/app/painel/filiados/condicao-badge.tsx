@@ -3,14 +3,14 @@ import { cn } from "@/lib/utils"
 
 /** Cores por condição da filiação (valores reais do banco — ver lib/filiacao.ts). */
 const ESTILOS: Record<string, string> = {
-  Ativo: "border-success/40 text-success-fg",
+  Ativo: "border-success/40 bg-success/10 text-success-fg",
   Inativo: "text-muted-foreground",
   Falecido: "border-foreground/40 text-foreground",
-  "Excluído(a) do quadro associativo": "border-destructive/40 text-destructive",
+  "Excluído(a) do quadro associativo": "border-error/40 bg-error/10 text-error-fg",
   "Aguarda ficha assinada":
-    "border-warning/40 text-warning-fg",
+    "border-warning/40 bg-warning/10 text-warning-fg",
   "Filiação aguarda fonte":
-    "border-warning/40 text-warning-fg",
+    "border-warning/40 bg-warning/10 text-warning-fg",
   "Desfiliação aguarda fonte":
     "border-warning bg-warning/10 text-warning-fg",
   "Desfiliação não informada à fonte":

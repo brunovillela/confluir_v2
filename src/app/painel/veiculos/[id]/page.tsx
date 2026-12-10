@@ -188,8 +188,8 @@ export default async function VeiculoPage({
                 </Badge>
               ) : veiculo.manutencao ? (
                 <Badge
-                  variant="outline"
-                  className="border-warning/40 text-warning-fg"
+                  variant="warning"
+                 
                 >
                   Em manutenção
                 </Badge>
@@ -623,8 +623,8 @@ export default async function VeiculoPage({
                   <TableCell className="whitespace-nowrap">
                     {m.aberta ? (
                       <Badge
-                        variant="outline"
-                        className="border-warning/40 text-warning-fg"
+                        variant="warning"
+                       
                       >
                         Fora
                         {m.previsao_retorno

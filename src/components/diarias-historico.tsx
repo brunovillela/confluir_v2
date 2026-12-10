@@ -17,28 +17,28 @@ import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 export function SituacaoRemessaBadge({ remessa }: { remessa: RemessaDiaria }) {
   if (remessa.pagamentoPago || remessa.ordemSituacao === "Paga") {
     return (
-      <Badge variant="outline" className="border-success/40 text-success-fg">
+      <Badge variant="success">
         Paga
       </Badge>
     )
   }
   if (remessa.avaliacaoAprovado === true) {
     return (
-      <Badge variant="outline" className="border-success/40 text-success-fg">
+      <Badge variant="success">
         Aprovada
       </Badge>
     )
   }
   if (remessa.avaliacaoAprovado === false) {
     return (
-      <Badge variant="outline" className="border-destructive/40 text-destructive">
+      <Badge variant="error">
         Reprovada
       </Badge>
     )
   }
   if (remessa.enviado) {
     return (
-      <Badge variant="outline" className="border-warning/40 text-warning-fg">
+      <Badge variant="warning">
         Enviada
       </Badge>
     )

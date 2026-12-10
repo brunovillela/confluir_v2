@@ -400,7 +400,7 @@ export default async function CatsPage({
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
                             {c.houve_morte === true && (
-                              <Badge variant="outline" className="border-warning/40 text-warning-fg">
+                              <Badge variant="warning">
                                 Óbito
                               </Badge>
                             )}
@@ -414,8 +414,8 @@ export default async function CatsPage({
                             )}
                             {c.sem_conferencia === true && (
                               <Badge
-                                variant="outline"
-                                className="border-warning/40 text-warning-fg whitespace-nowrap"
+                                variant="warning"
+                                className="whitespace-nowrap"
                                 title="Gravada a partir do PDF sem conferência"
                               >
                                 Sem conferência
@@ -423,8 +423,8 @@ export default async function CatsPage({
                             )}
                             {c.sem_conferencia === true && c.conferencia_pendencia && (
                               <Badge
-                                variant="outline"
-                                className="border-warning/40 text-warning-fg whitespace-nowrap"
+                                variant="warning"
+                                className="whitespace-nowrap"
                                 title={`Pendência: ${c.conferencia_pendencia}`}
                               >
                                 <ClipboardList />
@@ -442,8 +442,8 @@ export default async function CatsPage({
                             )}
                             {c.filiado_id && (
                               <Badge
-                                variant="outline"
-                                className="border-success/40 text-success-fg whitespace-nowrap"
+                                variant="success"
+                                className="whitespace-nowrap"
                                 title="CAT vinculada a um filiado"
                               >
                                 Filiado

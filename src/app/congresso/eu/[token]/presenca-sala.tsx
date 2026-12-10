@@ -35,7 +35,7 @@ export function PresencaSala({ token, sessoes }: { token: string; sessoes: { id:
     <div className="grid gap-3">
       <LeitorQr rotulo="Registrar presença na sala" aoLer={enviar} />
       {pendente && <Loader2 className="size-5 animate-spin" />}
-      {msg && <p className={`text-sm font-medium ${msg.ok ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}`}>{msg.texto}</p>}
+      {msg && <p className={`text-sm font-medium ${msg.ok ? "text-success-fg" : "text-destructive"}`}>{msg.texto}</p>}
       {!manual ? (
         <button type="button" className="text-muted-foreground justify-self-start text-xs underline underline-offset-2" onClick={() => setManual(true)}>
           Sem câmera? Digitar o código

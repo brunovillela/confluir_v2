@@ -111,7 +111,7 @@ function Cronometro({ fala, offset, grande = false }: { fala: NonNullable<Estado
     return () => clearInterval(t)
   }, [])
   const resta = tempoRestante({ segundos: fala.segundos, inicioEm: fala.inicioEm, pausadaEm: fala.pausadaEm, pausadoMs: fala.pausadoMs }, agora - offset)
-  const cor = resta < 0 ? "text-destructive" : resta <= 30 ? "text-amber-600 dark:text-amber-400" : ""
+  const cor = resta < 0 ? "text-destructive" : resta <= 30 ? "text-warning-fg" : ""
   return (
     <span className={`font-mono tabular-nums ${grande ? "text-7xl font-semibold md:text-9xl" : "text-3xl font-semibold"} ${cor}`} role="timer" aria-label="Tempo restante">
       {relogio(resta)}
@@ -123,7 +123,7 @@ function Cronometro({ fala, offset, grande = false }: { fala: NonNullable<Estado
 function Aviso({ r }: { r: Resp | null }) {
   if (!r) return null
   return (
-    <p role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+    <p role="status" className={`text-sm ${r.erro ? "text-destructive" : "text-success-fg"}`}>
       {r.erro ?? r.ok}
     </p>
   )
@@ -672,7 +672,7 @@ export function PlenariaNoLink({ token, falaPeloLink }: { token: string; falaPel
               </div>
             </div>
             {avalAtual?.jaVotou ? (
-              <p className="font-medium text-emerald-700 dark:text-emerald-400">Seu voto já foi registrado.</p>
+              <p className="font-medium text-success-fg">Seu voto já foi registrado.</p>
             ) : avalAtual && !avalAtual.pode && !avalAtual.precisaCodigo ? (
               <p className="text-sm">{avalAtual.motivo}</p>
             ) : (

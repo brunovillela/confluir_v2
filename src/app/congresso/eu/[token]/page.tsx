@@ -42,9 +42,9 @@ export const metadata: Metadata = {
 }
 
 const SITUACAO: Record<string, { texto: string; icone: React.ReactNode; cor: string }> = {
-  confirmado: { texto: "Inscrição confirmada", icone: <CheckCircle2 className="size-5" />, cor: "text-emerald-700 dark:text-emerald-400" },
-  inscrito: { texto: "Inscrição recebida, aguardando a comissão organizadora", icone: <Clock className="size-5" />, cor: "text-amber-700 dark:text-amber-400" },
-  lista_espera: { texto: "Na lista de espera", icone: <Clock className="size-5" />, cor: "text-amber-700 dark:text-amber-400" },
+  confirmado: { texto: "Inscrição confirmada", icone: <CheckCircle2 className="size-5" />, cor: "text-success-fg" },
+  inscrito: { texto: "Inscrição recebida, aguardando a comissão organizadora", icone: <Clock className="size-5" />, cor: "text-warning-fg" },
+  lista_espera: { texto: "Na lista de espera", icone: <Clock className="size-5" />, cor: "text-warning-fg" },
   recusado: { texto: "Inscrição não aceita", icone: <XCircle className="size-5" />, cor: "text-destructive" },
   cancelado: { texto: "Inscrição cancelada", icone: <XCircle className="size-5" />, cor: "text-destructive" },
 }
@@ -207,7 +207,7 @@ export default async function MinhaParticipacaoPage({
           </CardHeader>
           <CardContent className="grid gap-3 text-sm">
             {pesquisa.jaRespondeu ? (
-              <p className="text-emerald-700 dark:text-emerald-400">Sua avaliação foi registrada. Obrigado!</p>
+              <p className="text-success-fg">Sua avaliação foi registrada. Obrigado!</p>
             ) : (
               <>
                 <p className="text-muted-foreground">
@@ -377,7 +377,7 @@ export default async function MinhaParticipacaoPage({
                     {x.titulo}
                     {x.local && <span className="text-muted-foreground"> · {x.local}</span>}
                     {x.presente && (
-                      <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                      <span className="ml-2 inline-flex items-center gap-1 text-xs text-success-fg">
                         <CheckCircle2 className="size-3.5" />
                         presente
                       </span>

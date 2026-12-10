@@ -2,6 +2,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 
 import { formatarTelefone } from "@/lib/formato"
 import { caber } from "@/lib/pdf/medida-texto"
+import { COR } from "./tema"
 
 /**
  * Relação de confirmados de um evento (19/11/2026), para quem não acessa o
@@ -30,33 +31,33 @@ const COL = { num: 28, cpf: 80, tel: 82, tipo: 62, dias: 44, assinatura: 150 }
 
 const s = StyleSheet.create({
   conteudo: { lineHeight: 1.4 },
-  page: { padding: CM * 1.5, paddingBottom: CM * 1.8, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
+  page: { padding: CM * 1.5, paddingBottom: CM * 1.8, fontSize: 10, fontFamily: "Helvetica", color: COR.texto },
   logoBox: { alignItems: "center", marginBottom: 6 },
   logo: { width: 110, objectFit: "contain" },
   org: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 11 },
   titulo: { textAlign: "center", fontFamily: "Helvetica-Bold", fontSize: 15, marginTop: 8 },
-  subtitulo: { textAlign: "center", color: "#4b5563", fontSize: 10, marginTop: 4, marginBottom: 10 },
+  subtitulo: { textAlign: "center", color: COR.apoio, fontSize: 10, marginTop: 4, marginBottom: 10 },
   grade: { flexDirection: "row", flexWrap: "wrap", marginBottom: 8 },
   tile: { width: "25%", paddingRight: 8, marginBottom: 6 },
-  rotulo: { fontSize: 8.5, color: "#4b5563" },
+  rotulo: { fontSize: 8.5, color: COR.apoio },
   tileValor: { fontFamily: "Helvetica-Bold", fontSize: 13 },
-  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingVertical: 2.5, fontSize: LETRA },
-  linhaAssinatura: { flexDirection: "row", alignItems: "flex-end", borderBottomWidth: 0.5, borderColor: "#e5e7eb", paddingTop: 10, paddingBottom: 3, fontSize: LETRA },
-  cabecalho: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#111827", paddingVertical: 2.5, fontFamily: "Helvetica-Bold", fontSize: 8.5 },
-  num: { width: COL.num, paddingRight: 4, textAlign: "right", color: "#6b7280" },
+  linha: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingVertical: 2.5, fontSize: LETRA },
+  linhaAssinatura: { flexDirection: "row", alignItems: "flex-end", borderBottomWidth: 0.5, borderColor: COR.linhaClara, paddingTop: 10, paddingBottom: 3, fontSize: LETRA },
+  cabecalho: { flexDirection: "row", borderBottomWidth: 1, borderColor: COR.texto, paddingVertical: 2.5, fontFamily: "Helvetica-Bold", fontSize: 8.5 },
+  num: { width: COL.num, paddingRight: 4, textAlign: "right", color: COR.suave },
   nome: { flex: 1, paddingLeft: 2, paddingRight: 6 },
   cpf: { width: COL.cpf, paddingRight: 4 },
   tel: { width: COL.tel, paddingRight: 4 },
   tipo: { width: COL.tipo, paddingRight: 4 },
   dias: { width: COL.dias, paddingRight: 4, textAlign: "right" },
-  assinatura: { width: COL.assinatura, borderBottomWidth: 0.5, borderColor: "#6b7280", marginLeft: 4 },
+  assinatura: { width: COL.assinatura, borderBottomWidth: 0.5, borderColor: COR.suave, marginLeft: 4 },
   assinaturaTitulo: { width: COL.assinatura, marginLeft: 4 },
-  espera: { color: "#b45309", fontSize: 8 },
-  recorte: { fontSize: 9, color: "#374151", marginBottom: 8 },
-  nota: { fontSize: 8.5, color: "#4b5563", marginTop: 6 },
+  espera: { color: COR.atencao, fontSize: 8 },
+  recorte: { fontSize: 9, color: COR.forte, marginBottom: 8 },
+  nota: { fontSize: 8.5, color: COR.apoio, marginTop: 6 },
   grupoTitulo: { fontFamily: "Helvetica-Bold", fontSize: 12, marginTop: 4 },
-  grupoSub: { fontSize: 9, color: "#4b5563", marginBottom: 6 },
-  rodape: { position: "absolute", bottom: CM, left: CM * 1.5, right: CM * 1.5, fontSize: 8, color: "#6b7280", flexDirection: "row", justifyContent: "space-between" },
+  grupoSub: { fontSize: 9, color: COR.apoio, marginBottom: 6 },
+  rodape: { position: "absolute", bottom: CM, left: CM * 1.5, right: CM * 1.5, fontSize: 8, color: COR.suave, flexDirection: "row", justifyContent: "space-between" },
 })
 
 function n(v: number): string {
