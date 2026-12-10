@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-10",
     titulo: "Plano de saúde no relatório de funcionários, e-mails bloqueados e campos de formulário iguais",
     itens: [
+      { modulo: "Filiados", texto: "Prontuário: as CATs (comunicações de acidente de trabalho) ligadas ao filiado aparecem na linha do tempo, na data do acidente, com o número e o empregador. Diagnóstico e lesão ficam só em Saúde › CAT. As 1.911 CATs já ligadas entraram no prontuário; desligar a CAT do filiado tira a nota." },
       { modulo: "Saúde", texto: "CAT: a comunicação de acidente passa a se ligar sozinha ao filiado quando o CPF, ou o nome completo com a data de nascimento, aponta um único cadastro — ao cadastrar, importar, ler o PDF ou corrigir na conferência. As CATs já existentes foram ligadas pelo mesmo critério (1.986). Homônimos e casos só com o nome continuam pela tela da CAT, com confirmação." },
       { modulo: "Filiados", texto: "Ficha do filiado: o e-mail que o provedor rejeitou de vez (endereço inexistente, caixa bloqueada, spam) aparece com o selo \"bloqueado\" e um aviso: o sistema não manda mais nada para ele, nem o código de acesso. Troque em Editar pelo e-mail atual da pessoa." },
       { modulo: "Filiados", texto: "Saúde dos cadastros: novo apontamento \"E-mail bloqueado para envios\", com coluna na saúde por fonte pagadora. Como os outros, o nível (pendência, apontamento ou normal) se ajusta na configuração." },

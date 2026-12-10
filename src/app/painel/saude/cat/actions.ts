@@ -193,13 +193,13 @@ export async function vincularFiliadoCatAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao(PERMISSAO, ALTERNATIVAS)
+  const sessao = await requirePermissao(PERMISSAO, ALTERNATIVAS)
 
   const id = String(formData.get("id") ?? "")
   if (!id) return { erro: "Registro não identificado." }
   const filiadoId = String(formData.get("filiado_id") ?? "").trim() || null
 
-  const { erro } = await vincularFiliadoCat(id, filiadoId)
+  const { erro } = await vincularFiliadoCat(id, filiadoId, sessao.usuario.id as string)
   if (erro) return { erro }
 
   revalidatePath(`/painel/saude/cat/${id}`)

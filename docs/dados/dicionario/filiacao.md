@@ -681,12 +681,13 @@ Prontuário do filiado: registro cronológico dos eventos da pessoa no sindicato
 | `origem` | text | não | `'sistema'::text` |  | nenhum | manual (escrita por alguém no formulário: edita e apaga na tela), sistema (escrita pelo sistema) ou bubble (veio do sistema antigo). Notas de sistema e do Bubble não se editam nem se apagam na tela. |
 | `editado_em` | timestamp with time zone | sim |  |  |  | Última edição do apontamento pelo painel (nulo se nunca editado). |
 | `editado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem fez a última edição do apontamento. |
+| `saude_cat_id` | uuid | sim |  | → saude_cat (**cascade**) | **sensível: saúde** | CAT (comunicação de acidente de trabalho) que originou a nota automática; uma nota por CAT. |
 
 Únicas: `UNIQUE (bubble_id)`
 
 Checks: `filiacao_prontuario_origem_check` `CHECK ((origem = ANY (ARRAY['manual'::text, 'sistema'::text, 'bubble'::text])))`
 
-Índices: `filiacao_prontuario_atendimento_uk`, `filiacao_prontuario_bubble_id_key`, `filiacao_prontuario_pkey`
+Índices: `filiacao_prontuario_atendimento_uk`, `filiacao_prontuario_bubble_id_key`, `filiacao_prontuario_pkey`, `filiacao_prontuario_saude_cat_unica`
 
 ## filiacao_recebe
 

@@ -2,6 +2,8 @@ import "server-only"
 
 import { filiadoDaCat, dia, type CandidatoCat, type DadosCat, type LigacaoCat } from "@/lib/cat-filiado"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
+import { sincronizarCatsNoProntuario } from "@/lib/cat-prontuario"
+import { invalidarCacheProntuarios } from "@/lib/db/prontuario"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -68,4 +70,16 @@ export async function filiadoDaCatNoBanco(cat: DadosCat): Promise<LigacaoCat | n
 export function dadosDaCat(r: Record<string, unknown>): DadosCat {
   const t = (v: unknown) => (typeof v === "string" && v.trim() ? v : null)
   return { cpf: t(r.trabalhador_cpf), nome: t(r.trabalhador_nome), nascimento: t(r.trabalhador_nascimento) }
+}
+
+/**
+ * Deixa o prontuário igual ao estado das CATs (nota criada, movida ou
+ * removida). Chamar depois de toda gravação que mexe em filiado_id ou no
+ * descarte da CAT.
+ */
+export async function sincronizarCatsNoProntuarioDoTenant(catIds: string[], usuarioId: string | null = null): Promise<void> {
+  if (catIds.length === 0) return
+  const emp = await tenantAtual()
+  const r = await sincronizarCatsNoProntuario(await createAdminClient(), emp, catIds, usuarioId)
+  if (r.criadas || r.movidas || r.removidas) invalidarCacheProntuarios(emp)
 }

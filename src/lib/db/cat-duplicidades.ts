@@ -1,4 +1,5 @@
 import "server-only"
+import { sincronizarCatsNoProntuarioDoTenant } from "@/lib/db/cat-filiado"
 
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -418,6 +419,8 @@ export async function descartarCopias(
   if (error) return { erro: mensagemErro(error) }
   // Atualizações que apontavam para uma cópia passam a apontar para a que fica.
   await admin.from("saude_cat").update({ cat_origem_id: manterId }).in("cat_origem_id", alvos).eq("emp_proprietaria_id", emp)
+  // A cópia descartada não fica no prontuário (a CAT que fica já tem a nota).
+  await sincronizarCatsNoProntuarioDoTenant(alvos, usuarioId)
   invalidarCacheCatDuplicidades()
   return {}
 }
@@ -431,6 +434,7 @@ export async function restaurarCopia(id: string): Promise<{ erro?: string }> {
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) return { erro: mensagemErro(error) }
+  await sincronizarCatsNoProntuarioDoTenant([id])
   invalidarCacheCatDuplicidades()
   return {}
 }

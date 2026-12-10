@@ -23,6 +23,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Filiados
 
+- Prontuário: as CATs (comunicações de acidente de trabalho) ligadas ao filiado aparecem na linha do tempo, na data do acidente, com o número e o empregador. Diagnóstico e lesão ficam só em Saúde › CAT. As 1.911 CATs já ligadas entraram no prontuário; desligar a CAT do filiado tira a nota.
 - Ficha do filiado: o e-mail que o provedor rejeitou de vez (endereço inexistente, caixa bloqueada, spam) aparece com o selo "bloqueado" e um aviso: o sistema não manda mais nada para ele, nem o código de acesso. Troque em Editar pelo e-mail atual da pessoa.
 - Saúde dos cadastros: novo apontamento "E-mail bloqueado para envios", com coluna na saúde por fonte pagadora. Como os outros, o nível (pendência, apontamento ou normal) se ajusta na configuração.
 - Cadastro: os e-mails da ficha, do vínculo e os outros e-mails do filiado passam a ser guardados sempre em minúsculas e sem espaço nas pontas; os que estavam com maiúscula ou espaço sobrando foram acertados.

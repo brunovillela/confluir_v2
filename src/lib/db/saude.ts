@@ -1,7 +1,7 @@
 import "server-only"
 import { invalidarCacheCatDuplicidades } from "@/lib/db/cat-duplicidades"
 import { esquemaAusente } from "@/lib/db/comum"
-import { dadosDaCat, filiadoDaCatNoBanco, filiadosDasCats } from "@/lib/db/cat-filiado"
+import { dadosDaCat, filiadoDaCatNoBanco, filiadosDasCats, sincronizarCatsNoProntuarioDoTenant } from "@/lib/db/cat-filiado"
 import { tenantAtual } from "@/lib/tenant"
 
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -474,7 +474,9 @@ export async function criarCat(
   }
   invalidarCacheFacetas()
   invalidarCacheCatDuplicidades()
-  return { id: (data as { id: string }).id }
+  const criadaId = (data as { id: string }).id
+  if (ligacao || registro.filiado_id) await sincronizarCatsNoProntuarioDoTenant([criadaId])
+  return { id: criadaId }
 }
 
 export async function atualizarCat(
@@ -517,6 +519,8 @@ export async function atualizarCat(
         .is("filiado_id", null)
     }
   }
+  // A ligação pode ter mudado (acima): a nota da CAT acompanha.
+  await sincronizarCatsNoProntuarioDoTenant([id])
   invalidarCacheFacetas()
   invalidarCacheCatDuplicidades()
   return {}
@@ -667,7 +671,8 @@ export async function filaConferenciaCat(opcoes: {
  */
 export async function vincularFiliadoCat(
   catId: string,
-  filiadoId: string | null
+  filiadoId: string | null,
+  usuarioId: string | null = null
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin
@@ -679,6 +684,8 @@ export async function vincularFiliadoCat(
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
     return { erro: mensagemErro(error) }
   }
+  // Ligada: a nota vai ao prontuário; desligada: sai do prontuário de quem não era.
+  await sincronizarCatsNoProntuarioDoTenant([catId], usuarioId)
   return {}
 }
 
@@ -726,6 +733,7 @@ export async function importarCats(
     for (const r of (data ?? []) as { id: string }[]) inseridos.push(r.id)
   }
 
+  await sincronizarCatsNoProntuarioDoTenant(inseridos)
   invalidarCacheFacetas()
   invalidarCacheCatDuplicidades()
   return { gravados: inseridos.length }
