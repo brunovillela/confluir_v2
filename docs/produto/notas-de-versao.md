@@ -25,6 +25,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Funcionários → Relatório: novas colunas de Plano de saúde (plano, vidas, mensalidade do mês, parte da entidade, desconto do funcionário e alertas — a mesma conta da conferência do mês), filtro por titulares, fora do plano ou com alerta, atalho pronto Plano de saúde e, no Resumo, o total do mês. As colunas se preenchem quando o contrato e as adesões estiverem cadastrados em Pessoal → Plano de saúde.
 
+### Saúde
+
+- CAT: a comunicação de acidente passa a se ligar sozinha ao filiado quando o CPF, ou o nome completo com a data de nascimento, aponta um único cadastro — ao cadastrar, importar, ler o PDF ou corrigir na conferência. As CATs já existentes foram ligadas pelo mesmo critério (1.986). Homônimos e casos só com o nome continuam pela tela da CAT, com confirmação.
+
 ### Jurídico
 
 - Homologações e Processos: a homologação de filiado e a inclusão ou retirada de filiado num processo agora ficam registradas no prontuário dele.

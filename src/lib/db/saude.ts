@@ -1,6 +1,7 @@
 import "server-only"
 import { invalidarCacheCatDuplicidades } from "@/lib/db/cat-duplicidades"
 import { esquemaAusente } from "@/lib/db/comum"
+import { dadosDaCat, filiadoDaCatNoBanco, filiadosDasCats } from "@/lib/db/cat-filiado"
 import { tenantAtual } from "@/lib/tenant"
 
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -32,9 +33,10 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  *   ("Deverá afastar-se durante o tratamento") tem 1.819 sim e 11.189 não.
  *   Filtrar pelo 23 devolveria praticamente nada — ver FILTROS_BOOLEANOS.
  *
- * Não há ligação CAT ↔ filiado: o CPF (campo 12) veio preenchido em apenas
- * 8 registros. `filiado_id` existe e é nulo em toda a base; a ligação será
- * feita pela interface, com confirmação humana.
+ * Ligação CAT ↔ filiado: a base do Bubble veio quase sem CPF (campo 12).
+ * Desde 10/12/2026 a CAT liga sozinha quando o CPF, ou o nome completo com a
+ * data de nascimento, aponta um único cadastro (`@/lib/cat-filiado`; carga
+ * inicial: 1.986 CATs). O resto se liga pela tela, com confirmação humana.
  *
  * A paginação e os filtros são resolvidos no PostgREST (13k linhas é muito
  * para trazer em memória a cada request).
@@ -454,9 +456,16 @@ export async function criarCat(
   registro: RegistroCat
 ): Promise<{ id?: string; erro?: string }> {
   const admin = await createAdminClient()
+  // Liga ao filiado sozinha quando o CPF, ou o nome com o nascimento, aponta
+  // um único cadastro (critério em @/lib/cat-filiado).
+  const ligacao = registro.filiado_id ? null : await filiadoDaCatNoBanco(dadosDaCat(registro))
   const { data, error } = await admin
     .from("saude_cat")
-    .insert({ ...registro, emp_proprietaria_id: await tenantAtual() })
+    .insert({
+      ...registro,
+      ...(ligacao ? { filiado_id: ligacao.filiadoId } : {}),
+      emp_proprietaria_id: await tenantAtual(),
+    })
     .select("id")
     .single()
   if (error) {
@@ -481,6 +490,19 @@ export async function atualizarCat(
   if (error) {
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
     return { erro: mensagemErro(error) }
+  }
+  // Corrigido o nome, o CPF ou o nascimento (conferência), a CAT ainda sem
+  // filiado tenta a ligação de novo. Só preenche vazio: nunca troca a escolhida.
+  if (!registro.filiado_id && (registro.trabalhador_cpf || registro.trabalhador_nome || registro.trabalhador_nascimento)) {
+    const ligacao = await filiadoDaCatNoBanco(dadosDaCat(registro))
+    if (ligacao) {
+      await admin
+        .from("saude_cat")
+        .update({ filiado_id: ligacao.filiadoId })
+        .eq("id", id)
+        .eq("emp_proprietaria_id", await tenantAtual())
+        .is("filiado_id", null)
+    }
   }
   invalidarCacheFacetas()
   invalidarCacheCatDuplicidades()
@@ -625,9 +647,10 @@ export async function filaConferenciaCat(opcoes: {
 }
 
 /**
- * Liga (ou desliga, com `filiadoId = null`) a CAT a um filiado. A base migrada
- * veio quase toda sem CPF, então a ligação CAT↔filiado é feita à mão, com
- * confirmação humana — casar por nome geraria falso positivo em homônimo.
+ * Liga (ou desliga, com `filiadoId = null`) a CAT a um filiado, à mão. A
+ * ligação automática (CPF ou nome + nascimento, candidato único) acontece ao
+ * gravar a CAT; aqui fica o que ela não resolveu — só o nome igual, homônimos
+ * — sempre com confirmação humana.
  */
 export async function vincularFiliadoCat(
   catId: string,
@@ -661,8 +684,10 @@ export async function importarCats(
 
   const admin = await createAdminClient()
   const empId = await tenantAtual()
-  const comEmpresa = registros.map((r) => ({
+  const ligacoes = await filiadosDasCats(registros.map(dadosDaCat))
+  const comEmpresa = registros.map((r, i) => ({
     ...r,
+    ...(!r.filiado_id && ligacoes[i] ? { filiado_id: ligacoes[i]!.filiadoId } : {}),
     emp_proprietaria_id: empId,
   }))
   const inseridos: string[] = []
