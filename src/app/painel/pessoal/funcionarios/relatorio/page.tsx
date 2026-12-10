@@ -46,7 +46,7 @@ const DATA = "[color-scheme:light] dark:[color-scheme:dark]"
 
 type Params = FiltrosRelatorioFuncionarios & { col?: string | string[] }
 
-const GRUPOS = ["Pessoa", "Contato", "Vínculo", "Carreira", "Férias", "Dependentes"] as const
+const GRUPOS = ["Pessoa", "Contato", "Vínculo", "Carreira", "Férias", "Plano de saúde", "Dependentes"] as const
 
 function Filtro({
   nome,
@@ -203,7 +203,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
               />
             </div>
 
-            <GrupoColapsavel titulo="Filtros" descricao="Situação, lotação, cargo, aniversário, admissão, férias, dependentes…" aberto={filtroAtivo}>
+            <GrupoColapsavel titulo="Filtros" descricao="Situação, lotação, cargo, aniversário, admissão, férias, plano de saúde, dependentes…" aberto={filtroAtivo}>
               <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-4">
                 <Filtro
                   nome="situacao"
@@ -235,6 +235,17 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                     { valor: "com", rotulo: "Com dependentes" },
                     { valor: "sem", rotulo: "Sem dependentes" },
                     { valor: "menores14", rotulo: "Com menores de 14 anos" },
+                  ]}
+                />
+                <Filtro
+                  nome="plano"
+                  rotulo="Plano de saúde"
+                  valor={filtros.plano ?? "todos"}
+                  opcoes={[
+                    { valor: "todos", rotulo: "Todos" },
+                    { valor: "com", rotulo: "Titulares do plano" },
+                    { valor: "sem", rotulo: "Fora do plano" },
+                    { valor: "alerta", rotulo: "Com alerta no plano" },
                   ]}
                 />
                 <Filtro
@@ -372,7 +383,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                         return (
                           <TableCell
                             key={c}
-                            className={`whitespace-nowrap ${["cpf", "matricula", "idade", "dependentes", "dependentesMenores14", "dependentesMenores21", "salarioBase", "nascimento", "admissao", "demissao", "aniversario", "feriasSaldo", "feriasPrazo"].includes(c) ? "tabular-nums" : ""} ${["cargo", "funcoes", "departamentos", "motivoDesligamento", "email", "emailCorporativo"].includes(c) ? "max-w-56 truncate" : ""} ${c === "dependentesNomes" ? "min-w-72 !whitespace-normal" : ""}`}
+                            className={`whitespace-nowrap ${["cpf", "matricula", "idade", "dependentes", "dependentesMenores14", "dependentesMenores21", "salarioBase", "nascimento", "admissao", "demissao", "aniversario", "feriasSaldo", "feriasPrazo", "planoVidas", "planoMensalidade", "planoEntidade", "planoDesconto"].includes(c) ? "tabular-nums" : ""} ${["cargo", "funcoes", "departamentos", "motivoDesligamento", "email", "emailCorporativo"].includes(c) ? "max-w-56 truncate" : ""} ${c === "dependentesNomes" || c === "planoAlertas" ? "min-w-72 !whitespace-normal" : ""}`}
                             title={valor.length > 30 ? valor : undefined}
                           >
                             {valor || "—"}

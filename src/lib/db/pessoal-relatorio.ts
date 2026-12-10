@@ -4,10 +4,11 @@ import { listarFuncionarios } from "@/lib/db/pessoal"
 import { formatarAliquota, rotuloNivelSalarial } from "@/lib/db/carreira"
 import { hojeSP } from "@/lib/db/comum"
 import { listarPeriodosFerias, type PeriodoFerias } from "@/lib/db/ferias"
+import { conferenciaDoMes } from "@/lib/db/plano-saude"
 import { situacaoDoFuncionario, type SituacaoFuncionario } from "@/lib/ferias-painel"
 import { formatarData } from "@/lib/formato"
 import { mensagemErro } from "@/lib/erro-amigavel"
-import type { DependenteRelatorio, FeriasRelatorio, LinhaRelatorioFuncionario } from "@/lib/pessoal-relatorio"
+import type { DependenteRelatorio, FeriasRelatorio, LinhaRelatorioFuncionario, PlanoRelatorio } from "@/lib/pessoal-relatorio"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -42,6 +43,52 @@ function detalheFerias(s: SituacaoFuncionario): string | null {
   }
 }
 
+/**
+ * Plano de saúde no mês corrente, por titular: a mesma conta da conferência
+ * do mês (Pessoal → Plano de saúde). Sem contrato cadastrado — ou se a conta
+ * falhar — o relatório segue sem as colunas preenchidas.
+ */
+async function planosDoMes(competencia: string): Promise<Map<string, PlanoRelatorio>> {
+  const porTitular = new Map<string, PlanoRelatorio>()
+  try {
+    const { disponivel, contratos } = await conferenciaDoMes(competencia)
+    if (!disponivel || !contratos.length) return porTitular
+    const produtoIds = [
+      ...new Set(contratos.flatMap((c) => c.grupos.flatMap((g) => g.linhas.map((l) => l.beneficiario.produtoId)))),
+    ]
+    const admin = await createAdminClient()
+    const { data: produtos } = produtoIds.length
+      ? await admin.from("pessoal_saude_produtos").select("id, nome").eq("emp_proprietaria_id", await tenantAtual()).in("id", produtoIds)
+      : { data: [] }
+    const nomeProduto = new Map((produtos ?? []).map((x) => [String(x.id), String(x.nome ?? "")]))
+    for (const c of contratos) {
+      for (const g of c.grupos) {
+        const titular = g.linhas.find((l) => l.beneficiario.tipo === "titular") ?? g.linhas[0]
+        const produto = titular ? nomeProduto.get(titular.beneficiario.produtoId) : null
+        const atual = porTitular.get(g.titular.id) ?? { planos: [], vidas: 0, mensalidade: 0, entidade: 0, desconto: 0, alertas: [] }
+        const centavos = (v: number) => Math.round(v * 100) / 100
+        porTitular.set(g.titular.id, {
+          planos: [...atual.planos, [c.contrato.nome, produto].filter(Boolean).join(" — ")],
+          vidas: atual.vidas + g.linhas.length,
+          mensalidade: centavos(atual.mensalidade + g.mensalidade),
+          entidade: centavos(atual.entidade + g.entidade),
+          desconto: centavos(atual.desconto + g.desconto),
+          // Os da linha (com o nome de quem não é o titular) e os só do grupo
+          // (g.alertas já repete os das linhas).
+          alertas: [
+            ...atual.alertas,
+            ...g.linhas.flatMap((l) => l.alertas.map((a) => (l.beneficiario.tipo === "titular" ? a : `${l.beneficiario.nome}: ${a}`))),
+            ...g.alertas.filter((a) => !g.linhas.some((l) => l.alertas.includes(a))),
+          ],
+        })
+      }
+    }
+  } catch (e) {
+    console.error("Relatório de funcionários: plano de saúde indisponível:", e instanceof Error ? e.message : e)
+  }
+  return porTitular
+}
+
 function umaLinha<T>(v: unknown): T | null {
   return (Array.isArray(v) ? (v[0] ?? null) : (v ?? null)) as T | null
 }
@@ -54,7 +101,7 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
   const pessoas = lista.linhas.map((f) => f.usuarioId)
   const vinculos = lista.linhas.map((f) => f.id)
 
-  const [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes, periodosFerias] = await Promise.all([
+  const [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes, periodosFerias, planos] = await Promise.all([
     admin
       .from("usuarios")
       .select("id, nome_completo, nome_guerra, cpf, data_nascimento, sexo, estado_civil, escolaridade, whatsapp, email")
@@ -104,6 +151,7 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
       .order("nascimento", { ascending: true, nullsFirst: false }),
     // Os mesmos períodos e gozos da tela de Férias (lidos em lotes).
     listarPeriodosFerias(),
+    planosDoMes(hojeSP().slice(0, 7)),
   ])
   for (const r of [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes]) {
     if (r.error) throw new Error(`Falha ao montar o relatório de funcionários: ${mensagemErro(r.error)}`)
@@ -219,6 +267,7 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
       anuenio: anuenio && anuenio.aliquota !== null && anuenio.aliquota !== undefined ? formatarAliquota(Number(anuenio.aliquota)) : null,
       dependentes: (dependentesDe.get(f.usuarioId) ?? []).length,
       dependentesLista: dependentesDe.get(f.usuarioId) ?? [],
+      plano: planos.get(f.usuarioId) ?? null,
       ferias: feriasDe(f.usuarioId, txt(f.contrato_admissao)?.slice(0, 10) ?? null, txt(f.contrato_demissao)?.slice(0, 10) ?? null),
     }
   })

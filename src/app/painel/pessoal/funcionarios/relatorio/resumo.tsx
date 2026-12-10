@@ -55,6 +55,13 @@ export function ResumoRelatorio({ resumo, hrefDe }: { resumo: ResumoFuncionarios
             .filter(Boolean)
             .join(" · ") || undefined}
         />
+        {resumo.plano && (
+          <TileIndicador
+            rotulo="Plano de saúde (mês)"
+            valor={formatarMoeda(resumo.plano.mensalidade)}
+            nota={`${n(resumo.plano.titulares)} titular(es), ${n(resumo.plano.vidas)} vida(s) · entidade ${formatarMoeda(resumo.plano.entidade)} · descontos ${formatarMoeda(resumo.plano.desconto)}`}
+          />
+        )}
         <TileIndicador
           rotulo="Salário-base do nível (soma)"
           valor={resumo.salario ? formatarMoeda(resumo.salario.soma) : "—"}

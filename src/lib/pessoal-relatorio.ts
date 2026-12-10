@@ -49,6 +49,20 @@ export type LinhaRelatorioFuncionario = {
   dependentesLista?: DependenteRelatorio[]
   /** Férias (só de quem está ativo): a mesma situação da tela de Férias. */
   ferias?: FeriasRelatorio | null
+  /** Plano de saúde no mês corrente (a mesma conta da conferência do mês). */
+  plano?: PlanoRelatorio | null
+}
+
+export type PlanoRelatorio = {
+  /** "Contrato — Produto" de cada grupo em que a pessoa é titular. */
+  planos: string[]
+  /** Vidas: o titular e os dependentes e agregados dele. */
+  vidas: number
+  mensalidade: number
+  entidade: number
+  /** Desconto do funcionário no mês (mensalidade + coparticipação). */
+  desconto: number
+  alertas: string[]
 }
 
 export type DependenteRelatorio = { nome: string | null; parentesco: string | null; nascimento: string | null }
@@ -99,6 +113,12 @@ export const COLUNAS_FUNCIONARIOS = [
   { chave: "feriasSaldo", rotulo: "Saldo de férias (dias)", grupo: "Férias" },
   { chave: "feriasPrazo", rotulo: "Prazo para gozar", grupo: "Férias" },
   { chave: "feriasProximas", rotulo: "Próximas férias", grupo: "Férias" },
+  { chave: "planoNome", rotulo: "Plano de saúde", grupo: "Plano de saúde" },
+  { chave: "planoVidas", rotulo: "Vidas no plano", grupo: "Plano de saúde" },
+  { chave: "planoMensalidade", rotulo: "Mensalidade do mês", grupo: "Plano de saúde" },
+  { chave: "planoEntidade", rotulo: "Parte da entidade", grupo: "Plano de saúde" },
+  { chave: "planoDesconto", rotulo: "Desconto do funcionário", grupo: "Plano de saúde" },
+  { chave: "planoAlertas", rotulo: "Alertas do plano", grupo: "Plano de saúde" },
   { chave: "dependentes", rotulo: "Dependentes", grupo: "Dependentes" },
   { chave: "dependentesMenores14", rotulo: "Menores de 14 anos", grupo: "Dependentes" },
   { chave: "dependentesMenores21", rotulo: "Menores de 21 anos", grupo: "Dependentes" },
@@ -136,6 +156,7 @@ export type FiltrosRelatorioFuncionarios = {
   idadeMax?: string
   dependentes?: string
   feriasSituacao?: string
+  plano?: string
   ordem?: string
   dir?: string
   colunas?: string
@@ -157,6 +178,7 @@ export const CHAVES_FILTRO_FUNCIONARIOS: (keyof FiltrosRelatorioFuncionarios)[] 
   "idadeMax",
   "dependentes",
   "feriasSituacao",
+  "plano",
   "ordem",
   "dir",
   "colunas",
@@ -218,6 +240,11 @@ export function atalhosRelatorio(hoje: string): { rotulo: string; descricao: str
       rotulo: "Dependentes",
       descricao: "Quem tem dependentes, quantos são menores e os nomes",
       filtros: { dependentes: "com", colunas: "nome,lotacao,dependentes,dependentesMenores14,dependentesMenores21,dependentesNomes" },
+    },
+    {
+      rotulo: "Plano de saúde",
+      descricao: "Plano, vidas, mensalidade, parte da entidade e desconto do mês",
+      filtros: { plano: "com", situacao: "todos", colunas: "nome,planoNome,planoVidas,planoMensalidade,planoEntidade,planoDesconto,planoAlertas" },
     },
     {
       rotulo: "Desligados",
@@ -340,6 +367,9 @@ export function filtrarFuncionarios(
     if (f.dependentes === "com" && l.dependentes === 0) return false
     if (f.dependentes === "sem" && l.dependentes > 0) return false
     if (f.dependentes === "menores14" && dependentesAbaixoDe(l, 14, hoje) === 0) return false
+    if (f.plano === "com" && !l.plano) return false
+    if (f.plano === "sem" && l.plano) return false
+    if (f.plano === "alerta" && !l.plano?.alertas.length) return false
     if (f.feriasSituacao && f.feriasSituacao !== "todos" && l.ferias?.chave !== f.feriasSituacao) return false
     return true
   })
@@ -436,6 +466,18 @@ export function valorDaColuna(l: LinhaRelatorioFuncionario, c: ColunaFuncionario
       return String(dependentesAbaixoDe(l, 21, hoje))
     case "dependentesNomes":
       return (l.dependentesLista ?? []).map((d) => rotuloDependente(d, hoje)).join("; ")
+    case "planoNome":
+      return l.plano?.planos.join("; ") ?? ""
+    case "planoVidas":
+      return l.plano ? String(l.plano.vidas) : ""
+    case "planoMensalidade":
+      return l.plano ? formatarMoeda(l.plano.mensalidade) : ""
+    case "planoEntidade":
+      return l.plano ? formatarMoeda(l.plano.entidade) : ""
+    case "planoDesconto":
+      return l.plano ? formatarMoeda(l.plano.desconto) : ""
+    case "planoAlertas":
+      return l.plano?.alertas.join("; ") ?? ""
     case "feriasSituacao":
       return l.ferias ? [ROTULO_SITUACAO[l.ferias.chave], l.ferias.detalhe].filter(Boolean).join(" · ") : ""
     case "feriasSaldo":
@@ -469,6 +511,10 @@ export function departamentosDe(base: LinhaRelatorioFuncionario[]): string[] {
  */
 export function valorCsv(l: LinhaRelatorioFuncionario, c: ColunaFuncionario, hoje: string): string {
   if (c === "salarioBase") return l.salarioBase === null ? "" : l.salarioBase.toFixed(2).replace(".", ",")
+  if (c === "planoMensalidade" || c === "planoEntidade" || c === "planoDesconto") {
+    const v = l.plano ? { planoMensalidade: l.plano.mensalidade, planoEntidade: l.plano.entidade, planoDesconto: l.plano.desconto }[c] : null
+    return v === null ? "" : v.toFixed(2).replace(".", ",")
+  }
   const v = valorDaColuna(l, c, hoje)
   if (c === "matricula" && /^0\d*$/.test(v)) return `="${v}"`
   if (/^[=+\-@\t\r]/.test(v) && !/^-?\d+([.,]\d+)?$/.test(v)) return `'${v}`
@@ -483,7 +529,7 @@ export function categoriasDasColunas(colunas: ColunaFuncionario[]): CategoriaCol
   const cats: CategoriaColuna[] = ["identificacao"]
   if (colunas.includes("cpf")) cats.push("cpf")
   if (colunas.some((c) => grupo(c) === "Vínculo" || grupo(c) === "Férias")) cats.push("trabalhista")
-  if (colunas.some((c) => grupo(c) === "Carreira")) cats.push("financeiro")
+  if (colunas.some((c) => grupo(c) === "Carreira" || grupo(c) === "Plano de saúde")) cats.push("financeiro")
   return cats
 }
 
@@ -526,6 +572,8 @@ export type ResumoFuncionarios = {
   salario: { soma: number; media: number; com: number } | null
   comDependentes: number
   totalDependentes: number
+  /** Plano de saúde do mês: só de quem é titular no recorte. */
+  plano: { titulares: number; vidas: number; mensalidade: number; entidade: number; desconto: number } | null
   porLotacao: FatiaResumo[]
   porCargo: FatiaResumo[]
   porDepartamento: FatiaResumo[]
@@ -614,6 +662,18 @@ export function resumoFuncionarios(linhas: LinhaRelatorioFuncionario[], hoje: st
     salario: salarios.length ? { soma, media: soma / salarios.length, com: salarios.length } : null,
     comDependentes: linhas.filter((l) => l.dependentes > 0).length,
     totalDependentes: linhas.reduce((s, l) => s + l.dependentes, 0),
+    plano: (() => {
+      const comPlano = linhas.filter((l) => l.plano).map((l) => l.plano!)
+      if (!comPlano.length) return null
+      const soma = (f: (x: PlanoRelatorio) => number) => Math.round(comPlano.reduce((t, x) => t + f(x), 0) * 100) / 100
+      return {
+        titulares: comPlano.length,
+        vidas: comPlano.reduce((t, x) => t + x.vidas, 0),
+        mensalidade: soma((x) => x.mensalidade),
+        entidade: soma((x) => x.entidade),
+        desconto: soma((x) => x.desconto),
+      }
+    })(),
     porLotacao: agrupar(
       linhas.map((l) => l.lotacao),
       "lotacao"

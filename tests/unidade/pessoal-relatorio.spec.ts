@@ -218,4 +218,23 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(r.porFerias[0].filtro).toEqual({ feriasSituacao: "vencendo" })
     expect(categoriasDasColunas(["nome", "feriasSaldo"])).toEqual(["identificacao", "trabalhista"])
   })
+
+  test("plano de saúde: colunas, CSV numérico, filtros e total no resumo", () => {
+    const com = pessoa({
+      nome: "A",
+      plano: { planos: ["Coletivo — Enfermaria"], vidas: 3, mensalidade: 1200.5, entidade: 900, desconto: 300.5, alertas: ["Caio: perde o direito em 03/2027"] },
+    })
+    const sem = pessoa({ nome: "B", plano: null })
+    expect(valorDaColuna(com, "planoNome", HOJE)).toBe("Coletivo — Enfermaria")
+    expect(valorDaColuna(com, "planoVidas", HOJE)).toBe("3")
+    expect(valorDaColuna(com, "planoDesconto", HOJE)).toBe(valorDaColuna(pessoa({ salarioBase: 300.5 }), "salarioBase", HOJE))
+    expect(valorCsv(com, "planoMensalidade", HOJE)).toBe("1200,50")
+    expect(valorCsv(sem, "planoMensalidade", HOJE)).toBe("")
+    expect(filtrarFuncionarios([com, sem], { plano: "com" }, HOJE).map((x) => x.nome)).toEqual(["A"])
+    expect(filtrarFuncionarios([com, sem], { plano: "sem" }, HOJE).map((x) => x.nome)).toEqual(["B"])
+    expect(filtrarFuncionarios([com, sem], { plano: "alerta" }, HOJE).map((x) => x.nome)).toEqual(["A"])
+    expect(resumoFuncionarios([com, sem], HOJE).plano).toEqual({ titulares: 1, vidas: 3, mensalidade: 1200.5, entidade: 900, desconto: 300.5 })
+    expect(resumoFuncionarios([sem], HOJE).plano).toBeNull()
+    expect(categoriasDasColunas(["nome", "planoNome"])).toEqual(["identificacao", "financeiro"])
+  })
 })
