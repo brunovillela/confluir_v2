@@ -164,7 +164,7 @@ export default async function FichaPublicaPage({
 
       {s.situacao === "aguardando_assinatura" && <EtapasFicha atual={5} />}
       {preenchida === "1" && s.situacao === "aguardando_assinatura" && (
-        <Alert className="border-success/40 text-success-fg mb-4">
+        <Alert variant="success" className="mb-4">
           <AlertDescription>
             Ficha preenchida! Falta só assinar{confluir?.disponivel ? "" : " no gov.br e enviar o arquivo aqui"}. Se
             precisar parar, use o link do e-mail para voltar.
@@ -172,7 +172,7 @@ export default async function FichaPublicaPage({
         </Alert>
       )}
       {enviado === "1" && (
-        <Alert className="border-success/40 text-success-fg mb-4">
+        <Alert variant="success" className="mb-4">
           <AlertDescription>
             Ficha assinada recebida. Sua filiação foi enviada para avaliação.
           </AlertDescription>

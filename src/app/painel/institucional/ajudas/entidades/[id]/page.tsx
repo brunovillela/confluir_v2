@@ -195,7 +195,7 @@ export default async function EntidadeApoiadaPage({
       </div>
 
       {brutos.existente === "1" && (
-        <Alert className="border-info/40 text-info-fg">
+        <Alert variant="info">
           <AlertDescription>
             Este CNPJ/CPF já tinha cadastro no Confluir — é este. Ele passou a valer como entidade apoiada; use-o na
             ajuda (não foi criado outro).
@@ -204,7 +204,7 @@ export default async function EntidadeApoiadaPage({
       )}
 
       {brutos.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Alteração salva.
             {Number(brutos.ordens_movidas) > 0 &&

@@ -64,7 +64,7 @@ export default async function RemessaPage({ params, searchParams }: { params: Pr
       </div>
 
       {gerada && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Remessa gerada. Baixe o arquivo, envie pelo internet banking e, quando o banco devolver o retorno, importe-o aqui.</AlertDescription>
         </Alert>
       )}

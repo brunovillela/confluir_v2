@@ -57,6 +57,7 @@ function DestinoDoAssinante({ a, varios }: { a: AssinanteParaEnvio; varios: bool
           <span className="text-sm">Enviar o convite e o código por</span>
           <div className="flex flex-wrap gap-2">
             {(["email", "telegram"] as const).map((opcao) => (
+              // eslint-disable-next-line no-restricted-syntax -- chip de escolha do canal (aria-pressed), parte de um seletor próprio: não parece botão
               <button
                 key={opcao}
                 type="button"

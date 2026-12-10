@@ -81,7 +81,7 @@ export default async function HorasPagasPage({
       </div>
 
       {sp.aplicados && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Horas pagas gravadas em {sp.aplicados} registro(s).
             {sp.recalculadas !== undefined &&

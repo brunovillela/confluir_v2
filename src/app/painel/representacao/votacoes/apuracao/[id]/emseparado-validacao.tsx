@@ -53,7 +53,7 @@ export function EmSeparadoValidacao({
       {registros.map((s) => (
         <div
           key={s.id}
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2.5 text-sm"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
         >
           <div className="min-w-0">
             <p className="font-medium">{s.nome ?? "(sem nome)"}</p>

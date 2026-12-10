@@ -306,9 +306,9 @@ export function PreencherFicha({
                   <AlertDescription>
                     {estadoFim.erro}{" "}
                     {estadoFim.passo && (
-                      <button type="button" className="font-medium underline" onClick={() => setPasso(estadoFim.passo!)}>
+                      <Button type="button" variant="link" className="h-auto p-0 text-current underline" onClick={() => setPasso(estadoFim.passo!)}>
                         Ir ao passo {estadoFim.passo}
-                      </button>
+                      </Button>
                     )}
                   </AlertDescription>
                 </Alert>
@@ -489,9 +489,9 @@ function Resumo({
             <dt className="text-muted-foreground text-xs">{rotulo}</dt>
             <dd className="break-words">{valor ?? "—"}</dd>
           </div>
-          <button type="button" className="text-primary shrink-0 text-xs underline underline-offset-4" onClick={() => irPara(passo)}>
+          <Button type="button" variant="link" size="xs" className="h-auto shrink-0 px-0 underline" onClick={() => irPara(passo)}>
             Corrigir
-          </button>
+          </Button>
         </div>
       ))}
     </dl>

@@ -7,6 +7,7 @@ import { Loader2, Save } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { PreferenciasAviso } from "@/lib/db/avisos"
 import { EVENTOS_TELEGRAM, type EventoTelegram, type GrupoEvento } from "@/lib/telegram-eventos"
 
@@ -85,59 +86,57 @@ export function AvisosForm({
         </p>
       )}
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-muted-foreground border-b text-left text-xs">
-              <th className="py-2 pr-2 font-medium">Aviso</th>
-              <th className="w-20 py-2 text-center font-medium">E-mail</th>
-              <th className="w-20 py-2 text-center font-medium">Telegram</th>
-              {celular && <th className="w-20 py-2 text-center font-medium">Celular</th>}
-            </tr>
-          </thead>
+      <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Aviso</TableHead>
+              <TableHead className="w-20 text-center">E-mail</TableHead>
+              <TableHead className="w-20 text-center">Telegram</TableHead>
+              {celular && <TableHead className="w-20 text-center">Celular</TableHead>}
+            </TableRow>
+          </TableHeader>
           {grupos.map((g) => (
-          <tbody key={g.grupo}>
-            <tr>
-              <td colSpan={colunas} className="pt-4 pb-1">
+          <TableBody key={g.grupo}>
+            <TableRow className="border-0 hover:bg-transparent">
+              <TableCell colSpan={colunas} className="pt-4 pb-1 whitespace-normal">
                 <span className="block text-sm font-semibold">{g.titulo}</span>
                 <span className="text-muted-foreground block text-xs">{g.nota}</span>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
             {g.eventos.map(({ chave, rotulo }) => (
-              <tr key={chave} className="border-b last:border-0">
-                <td className="py-2 pr-2">
+              <TableRow key={chave}>
+                <TableCell className="whitespace-normal">
                   <label htmlFor={`email-${chave}`}>{rotulo}</label>
-                </td>
-                <td className="py-2 text-center">
+                </TableCell>
+                <TableCell className="text-center">
                   <Checkbox
                     id={`email-${chave}`}
                     name={`email:${chave}`}
                     defaultChecked={prefs.email[chave]}
                     aria-label={`E-mail: ${rotulo}`}
                   />
-                </td>
-                <td className="py-2 text-center">
+                </TableCell>
+                <TableCell className="text-center">
                   <Checkbox
                     name={`telegram:${chave}`}
                     defaultChecked={prefs.telegram[chave]}
                     aria-label={`Telegram: ${rotulo}`}
                   />
-                </td>
+                </TableCell>
                 {celular && (
-                  <td className="py-2 text-center">
+                  <TableCell className="text-center">
                     <Checkbox
                       name={`push:${chave}`}
                       defaultChecked={prefs.push[chave]}
                       aria-label={`Celular: ${rotulo}`}
                     />
-                  </td>
+                  </TableCell>
                 )}
-              </tr>
+              </TableRow>
             ))}
-          </tbody>
+          </TableBody>
           ))}
-        </table>
-      </div>
+      </Table>
 
       {estado.erro && (
         <Alert variant="destructive">
@@ -145,7 +144,7 @@ export function AvisosForm({
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Preferências salvas.</AlertDescription>
         </Alert>
       )}

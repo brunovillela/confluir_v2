@@ -187,7 +187,7 @@ export default async function RemessaPage({
       </div>
 
       {(sp.criada === "1" || sp.salva === "1") && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {sp.criada === "1" ? "Remessa criada." : "Remessa atualizada."}
           </AlertDescription>

@@ -78,12 +78,12 @@ export default async function TabelaSalarialDetalhePage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Tabela salva.</AlertDescription>
         </Alert>
       )}
       {vigente !== undefined && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Esta é a tabela vigente agora. {vigente} funcionário(s) mudaram de degrau.
             {Number(sem) > 0 && ` ${sem} sem degrau equivalente continuam na tabela anterior: troque nos lançamentos deles.`}

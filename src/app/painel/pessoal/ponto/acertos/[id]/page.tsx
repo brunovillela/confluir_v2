@@ -12,6 +12,7 @@ import { requirePermissao } from "@/lib/auth"
 import { obterAcerto } from "@/lib/db/ponto-acertos"
 import { faixasHoraExtra } from "@/lib/db/ponto-config"
 import { hhmm } from "@/lib/horas"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { destinoDoZerado, motivoAcerto, ROTULO_ALCANCE, ROTULO_FAIXAS_ACERTO, rotuloMesAcerto } from "@/lib/ponto-acertos"
 
 import { DesfazerAcertoBotao } from "../forms"
@@ -90,45 +91,45 @@ export default async function AcertoPage({
             O que vai à folha aparece no movimento da folha do mês.
           </CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-muted-foreground text-left text-xs">
-              <tr>
-                <th className="py-1.5 pr-3 font-medium">Funcionário</th>
-                <th className="py-1.5 pr-3 text-right font-medium">Zerado {faixas["70"]}</th>
-                <th className="py-1.5 pr-3 font-medium">Na folha</th>
-                <th className="py-1.5 pr-3 text-right font-medium">Zerado {faixas["100"]}</th>
-                <th className="py-1.5 font-medium">Na folha</th>
-                {divergentes.length > 0 && <th className="py-1.5 pl-3 font-medium">Saldo hoje</th>}
-              </tr>
-            </thead>
-            <tbody>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Funcionário</TableHead>
+                <TableHead className="text-right">Zerado {faixas["70"]}</TableHead>
+                <TableHead>Na folha</TableHead>
+                <TableHead className="text-right">Zerado {faixas["100"]}</TableHead>
+                <TableHead>Na folha</TableHead>
+                {divergentes.length > 0 && <TableHead>Saldo hoje</TableHead>}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {itens.map((i) => (
-                <tr key={i.funcionarioId} className="border-t">
-                  <td className="py-1.5 pr-3">
+                <TableRow key={i.funcionarioId}>
+                  <TableCell className="whitespace-normal">
                     <Link href={`/painel/pessoal/ponto/funcionario/${i.funcionarioId}`} className="hover:underline">
                       {i.nome}
                     </Link>
-                  </td>
-                  <td className={`py-1.5 pr-3 text-right tabular-nums ${(i.saldo70 ?? 0) < 0 ? "text-destructive" : ""}`}>{hhmm(i.saldo70)}</td>
-                  <td className="py-1.5 pr-3">
+                  </TableCell>
+                  <TableCell className={`text-right tabular-nums ${(i.saldo70 ?? 0) < 0 ? "text-destructive" : ""}`}>{hhmm(i.saldo70)}</TableCell>
+                  <TableCell>
                     {destino(i.saldo70) !== "nenhum" && <Badge variant="outline">{DESTINO[destino(i.saldo70)]}</Badge>}
-                  </td>
-                  <td className={`py-1.5 pr-3 text-right tabular-nums ${(i.saldo100 ?? 0) < 0 ? "text-destructive" : ""}`}>{hhmm(i.saldo100)}</td>
-                  <td className="py-1.5">
+                  </TableCell>
+                  <TableCell className={`text-right tabular-nums ${(i.saldo100 ?? 0) < 0 ? "text-destructive" : ""}`}>{hhmm(i.saldo100)}</TableCell>
+                  <TableCell>
                     {destino(i.saldo100) !== "nenhum" && <Badge variant="outline">{DESTINO[destino(i.saldo100)]}</Badge>}
-                  </td>
+                  </TableCell>
                   {divergentes.length > 0 && (
-                    <td className="text-warning-fg py-1.5 pl-3 text-xs">
+                    <TableCell className="text-warning-fg text-xs">
                       {difere(i.saldo70, i.agora70) || difere(i.saldo100, i.agora100)
                         ? `${hhmm(i.agora70 ?? 0)} · ${hhmm(i.agora100 ?? 0)} (ajustado depois)`
                         : ""}
-                    </td>
+                    </TableCell>
                   )}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 

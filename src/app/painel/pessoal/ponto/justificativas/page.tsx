@@ -98,7 +98,7 @@ export default async function JustificativasPontoPage({ searchParams }: { search
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Justificativas do ponto</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Dias do espelho liberado com hora extra sem autorização prévia, condição inaceitável (intervalo, descanso, limite do dia),
           marcação faltando, jornada a menos ou ausência. O funcionário justifica no Meu perfil; aqui se decide.
           {!ehGestao && " Você vê a equipe dos departamentos que coordena."}

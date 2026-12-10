@@ -91,7 +91,7 @@ export function AvancarLote({
         </Alert>
       )}
       {mensagem.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{mensagem.ok}</AlertDescription>
         </Alert>
       )}

@@ -80,7 +80,7 @@ export default async function DemandaPage({
       </Button>
 
       {salvo && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Demanda salva com sucesso.</AlertDescription>
         </Alert>
       )}

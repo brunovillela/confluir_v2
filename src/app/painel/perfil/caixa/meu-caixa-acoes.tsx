@@ -320,6 +320,7 @@ export function VincularOrdem() {
         <ul className="grid max-h-72 gap-1.5 overflow-y-auto">
           {lista.map((o) => (
             <li key={o.id}>
+              {/* eslint-disable-next-line no-restricted-syntax -- cartão inteiro clicável para escolher a ordem (opção de lista): não parece botão */}
               <button
                 type="button"
                 onClick={() => setEscolhida(o)}

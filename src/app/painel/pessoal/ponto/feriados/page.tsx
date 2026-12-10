@@ -83,7 +83,7 @@ export default async function FeriadosPage({ searchParams }: { searchParams: Pro
         </Alert>
       )}
       {sp.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Feriado gravado. Para refletir numa remessa já aplicada, aplique o AFD de novo.</AlertDescription>
         </Alert>
       )}

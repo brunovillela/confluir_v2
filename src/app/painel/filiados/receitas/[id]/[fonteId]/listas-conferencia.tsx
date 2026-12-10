@@ -51,6 +51,7 @@ function CabecalhoOrdenavel<T extends string>({
   const ativo = ordem === campo
   return (
     <TableHead className={className}>
+      {/* eslint-disable-next-line no-restricted-syntax -- título de coluna ordenável da tabela: não parece botão */}
       <button
         type="button"
         onClick={() => aoOrdenar(campo)}

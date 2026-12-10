@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ROTULO_CLASSE } from "@/lib/cat-classificacao"
 import { formatarData } from "@/lib/formato"
 import { cn } from "@/lib/utils"
@@ -243,36 +244,36 @@ export function LoteCatPdf({ arquivos, registrar }: { arquivos: File[]; registra
         </Alert>
       )}
 
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-muted-foreground text-left text-xs">
-            <tr>
-              <th className="px-3 py-2 font-medium">Arquivo</th>
-              <th className="px-3 py-2 font-medium">Acidentado</th>
-              <th className="px-3 py-2 font-medium">Nº da CAT</th>
-              <th className="px-3 py-2 font-medium">Comparação com a base</th>
-              <th className="px-3 py-2 font-medium">Situação</th>
-              <th className="px-3 py-2" />
-            </tr>
-          </thead>
-          <tbody>
+      <div className="overflow-hidden rounded-lg border">
+        <Table>
+          <TableHeader className="bg-muted/50">
+            <TableRow>
+              <TableHead className="px-3">Arquivo</TableHead>
+              <TableHead className="px-3">Acidentado</TableHead>
+              <TableHead className="px-3">Nº da CAT</TableHead>
+              <TableHead className="px-3">Comparação com a base</TableHead>
+              <TableHead className="px-3">Situação</TableHead>
+              <TableHead className="px-3" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {itens.map((it, i) => {
               const v = it.r?.valores
               const classe = it.r?.classificacao?.classe
               return (
-                <tr key={i} className={cn("border-t align-top", aberto === i && "bg-primary/5")}>
-                  <td className="max-w-48 px-3 py-2">
+                <TableRow key={i} className={cn("[&>td]:align-top", aberto === i && "bg-primary/5")}>
+                  <TableCell className="max-w-48 px-3">
                     <span className="flex items-center gap-1.5">
                       <FileText className="text-muted-foreground size-4 shrink-0" />
                       <span className="truncate" title={it.arquivo.name}>{it.arquivo.name}</span>
                     </span>
-                  </td>
-                  <td className="px-3 py-2">
+                  </TableCell>
+                  <TableCell className="px-3 whitespace-normal">
                     {v?.campo_11 ?? <span className="text-muted-foreground">—</span>}
                     {v?.campo_19 && <span className="text-muted-foreground block text-xs">{formatarData(v.campo_19)}</span>}
-                  </td>
-                  <td className="px-3 py-2 text-xs tabular-nums">{v?.campo_5 ?? "—"}</td>
-                  <td className="px-3 py-2">
+                  </TableCell>
+                  <TableCell className="px-3 text-xs tabular-nums">{v?.campo_5 ?? "—"}</TableCell>
+                  <TableCell className="px-3">
                     {classe ? (
                       <Badge
                         variant="outline"
@@ -288,8 +289,8 @@ export function LoteCatPdf({ arquivos, registrar }: { arquivos: File[]; registra
                     ) : (
                       <span className="text-muted-foreground">—</span>
                     )}
-                  </td>
-                  <td className="px-3 py-2">
+                  </TableCell>
+                  <TableCell className="px-3 whitespace-normal">
                     <span
                       className={cn(
                         "inline-flex items-center gap-1.5 text-xs whitespace-nowrap",
@@ -303,8 +304,8 @@ export function LoteCatPdf({ arquivos, registrar }: { arquivos: File[]; registra
                       {ROTULO_SITUACAO[it.situacao]}
                     </span>
                     {it.mensagem && <p className="text-muted-foreground mt-0.5 max-w-64 text-xs">{it.mensagem}</p>}
-                  </td>
-                  <td className="px-3 py-2">
+                  </TableCell>
+                  <TableCell className="px-3">
                     <div className="flex flex-wrap justify-end gap-1.5">
                       {it.id && (
                         <Button size="sm" variant="outline" asChild>
@@ -339,12 +340,12 @@ export function LoteCatPdf({ arquivos, registrar }: { arquivos: File[]; registra
                         </Button>
                       )}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       <div ref={painel} className="scroll-mt-4">

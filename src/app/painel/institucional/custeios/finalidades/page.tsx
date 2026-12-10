@@ -84,7 +84,7 @@ export default async function FinalidadesPage({
       </div>
 
       {brutos.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Finalidade salva.</AlertDescription>
         </Alert>
       )}

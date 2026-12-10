@@ -198,13 +198,13 @@ export default async function AjudaPage({
       </div>
 
       {brutos.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Alteração salva.</AlertDescription>
         </Alert>
       )}
 
       {brutos.finalizado === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Ajuda finalizada.
             {Number(brutos.excluidas) > 0 && ` ${brutos.excluidas} ordem(ns) ainda não autorizada(s) foram excluídas.`}
@@ -214,12 +214,12 @@ export default async function AjudaPage({
         </Alert>
       )}
       {brutos.reaberto === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ajuda reaberta: volta a seguir a vigência.</AlertDescription>
         </Alert>
       )}
       {c.finalizadoEm && (
-        <Alert className="border-info/40">
+        <Alert variant="info">
           <AlertDescription>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span>
@@ -235,7 +235,7 @@ export default async function AjudaPage({
       )}
 
       {brutos.geradas !== undefined && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {Number(brutos.geradas) > 0
               ? `${brutos.geradas} ordem(ns) gerada(s). A situação de cada uma (Em autorização ou A pagar) está na lista de ordens abaixo.`
@@ -255,7 +255,7 @@ export default async function AjudaPage({
       )}
 
       {detalhe.principal && (
-        <Alert className="border-info/40 text-info-fg">
+        <Alert variant="info">
           <AlertDescription className="flex items-center gap-1.5">
             <LinkIcon className="size-3.5" />
             Aditivo da ajuda{" "}

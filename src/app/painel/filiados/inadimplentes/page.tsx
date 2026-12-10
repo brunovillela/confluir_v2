@@ -124,7 +124,7 @@ export default async function InadimplentesPage({
           <h1 className="text-2xl font-semibold tracking-tight">
             Filiados inadimplentes
           </h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="text-muted-foreground mt-1 text-xs">
             Quem está na condição definida pelas regras da entidade.
           </p>
         </div>

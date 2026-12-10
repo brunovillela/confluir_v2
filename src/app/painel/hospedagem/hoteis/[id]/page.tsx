@@ -186,7 +186,7 @@ export default async function HotelPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Hotel salvo.</AlertDescription>
         </Alert>
       )}

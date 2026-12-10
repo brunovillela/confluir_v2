@@ -82,16 +82,17 @@ export function FotoPerfil({
           {fotoUrl && <AvatarImage src={fotoUrl} alt="" className="object-cover" />}
           <AvatarFallback className="text-lg">{iniciais(nome)}</AvatarFallback>
         </Avatar>
-        <button
+        <Button
           type="button"
+          size="icon-sm"
           onClick={() => entrada.current?.click()}
           disabled={ocupado}
           aria-label={fotoUrl ? "Trocar foto" : "Adicionar foto"}
-          title={fotoUrl ? "Trocar foto" : "Adicionar foto"}
-          className="bg-primary text-primary-foreground ring-background hover:bg-primary/90 absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full ring-2 transition-colors disabled:opacity-70"
+          dica={fotoUrl ? "Trocar foto" : "Adicionar foto"}
+          className="ring-background absolute -right-1 -bottom-1 rounded-full ring-2 disabled:opacity-70"
         >
           {ocupado ? <Loader2 className="size-3.5 animate-spin" /> : <Camera className="size-3.5" />}
-        </button>
+        </Button>
         <form ref={formulario} action={trocar} className="hidden">
           <input
             ref={entrada}

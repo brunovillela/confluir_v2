@@ -17,7 +17,7 @@ export function RespostaForm({ token }: { token: string }) {
 
   if (estado.ok) {
     return (
-      <Alert className="border-success/40 text-success-fg">
+      <Alert variant="success">
         <CheckCircle2 />
         <AlertDescription>Recebemos seus dados bancários. Obrigado! Você já pode fechar esta página.</AlertDescription>
       </Alert>

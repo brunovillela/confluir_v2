@@ -39,7 +39,7 @@ export default async function ContatosDaFolhaPage() {
       </div>
 
       {empresas.length === 0 ? (
-        <Alert className="border-success/40">
+        <Alert variant="success">
           <AlertDescription>Todas as empresas com filiados ativos têm contato da folha com e-mail.</AlertDescription>
         </Alert>
       ) : (

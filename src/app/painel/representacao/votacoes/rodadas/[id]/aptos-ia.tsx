@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import type { LinhaApto } from "@/lib/aptos-linhas"
 import type { ResultadoImportacaoAptos } from "@/lib/db/assembleias"
 import type { LeituraAptos } from "@/lib/db/aptos-lista-ia"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import { incluirAptosLidosAction, lerAptosComIAAction, prepararEnvioAptosAction } from "./actions"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -211,31 +212,31 @@ export function LerAptosComIA({ rodadaId }: { rodadaId: string }) {
             </Alert>
           )}
           {linhas.length > 0 && (
-            <div className="overflow-x-auto rounded-md border">
-              <table className="w-full text-xs">
-                <thead className="bg-muted/50 text-left">
-                  <tr>
-                    <th className="px-2 py-1.5 font-medium">#</th>
-                    <th className="px-2 py-1.5 font-medium">Nome</th>
-                    <th className="px-2 py-1.5 font-medium">CPF</th>
-                    <th className="px-2 py-1.5 font-medium">Matrícula</th>
-                    <th className="px-2 py-1.5 font-medium">E-mail</th>
-                    <th className="px-2 py-1.5 font-medium">Telefone</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div className="overflow-hidden rounded-md border">
+              <Table>
+                <TableHeader className="bg-muted/50">
+                  <TableRow>
+                    <TableHead>#</TableHead>
+                    <TableHead>Nome</TableHead>
+                    <TableHead>CPF</TableHead>
+                    <TableHead>Matrícula</TableHead>
+                    <TableHead>E-mail</TableHead>
+                    <TableHead>Telefone</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {linhas.slice(0, 20).map((l) => (
-                    <tr key={l.linha} className="border-t">
-                      <td className="text-muted-foreground px-2 py-1 tabular-nums">{l.linha}</td>
-                      <td className="px-2 py-1">{l.nome_completo ?? "—"}</td>
-                      <td className="px-2 py-1 tabular-nums">{cpfVisivel(l.cpf)}</td>
-                      <td className="px-2 py-1 tabular-nums">{l.matricula ?? "—"}</td>
-                      <td className="px-2 py-1">{l.email ?? "—"}</td>
-                      <td className="px-2 py-1 tabular-nums">{l.telefone ?? "—"}</td>
-                    </tr>
+                    <TableRow key={l.linha}>
+                      <TableCell className="text-muted-foreground tabular-nums">{l.linha}</TableCell>
+                      <TableCell className="whitespace-normal">{l.nome_completo ?? "—"}</TableCell>
+                      <TableCell className="tabular-nums">{cpfVisivel(l.cpf)}</TableCell>
+                      <TableCell className="tabular-nums">{l.matricula ?? "—"}</TableCell>
+                      <TableCell>{l.email ?? "—"}</TableCell>
+                      <TableCell className="tabular-nums">{l.telefone ?? "—"}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
               {linhas.length > 20 && (
                 <p className="text-muted-foreground border-t px-2 py-1.5 text-xs">
                   … e mais {n(linhas.length - 20)}. As primeiras 20 servem para conferir se as colunas foram lidas certo.

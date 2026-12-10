@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Check, ChevronDown, Copy, Sparkles } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 
 /**
@@ -52,15 +53,17 @@ export function ResumoIAPainel({
           <Sparkles className="text-primary size-3.5" />
           <span className="text-primary text-xs font-medium">Resumo por IA</span>
         </div>
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="xs"
           onClick={copiar}
-          title="Copia o título e o texto para colar no WhatsApp"
-          className="text-primary inline-flex items-center gap-1 text-xs font-medium hover:underline"
+          dica="Copia o título e o texto para colar no WhatsApp"
+          className="h-auto p-0"
         >
           {copiado ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
           {copiado ? "Copiado" : "Copiar"}
-        </button>
+        </Button>
       </div>
       <p className="mt-1.5 font-semibold text-balance">{titulo}</p>
       <p
@@ -71,16 +74,18 @@ export function ResumoIAPainel({
         {resumo}
       </p>
       {longo && (
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="xs"
           onClick={() => setAberto((v) => !v)}
-          className="text-primary mt-1.5 inline-flex items-center gap-1 text-xs font-medium hover:underline"
+          className="mt-1.5 h-auto p-0"
         >
           {aberto ? "Ver menos" : "Ver mais"}
           <ChevronDown
             className={`size-3.5 transition-transform ${aberto ? "rotate-180" : ""}`}
           />
-        </button>
+        </Button>
       )}
       {manual && (
         <Textarea

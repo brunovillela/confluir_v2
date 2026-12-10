@@ -104,6 +104,7 @@ export function CampoMencao({
         >
           {sugestoes.map((p, i) => (
             <li key={p.id} role="option" aria-selected={i === ativo}>
+              {/* eslint-disable-next-line no-restricted-syntax -- opção da lista de sugestões (listbox): não parece botão */}
               <button
                 type="button"
                 className={cn("w-full rounded-sm px-2 py-1.5 text-left text-sm", i === ativo ? "bg-accent text-accent-foreground" : "hover:bg-muted")}

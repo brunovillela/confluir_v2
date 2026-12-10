@@ -597,6 +597,7 @@ function AutocompleteFiliado({
           <ul className="border-border bg-background absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-md border shadow-md">
             {resultados.map((r) => (
               <li key={r.id}>
+                {/* eslint-disable-next-line no-restricted-syntax -- opção da lista de resultados da busca: não parece botão */}
                 <button
                   type="button"
                   className="hover:bg-muted w-full px-3 py-1.5 text-left text-sm"

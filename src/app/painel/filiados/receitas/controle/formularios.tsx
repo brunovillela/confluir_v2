@@ -25,6 +25,7 @@ import {
   salvarExcecaoAction,
 } from "./actions"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 function Mensagem({ estado }: { estado: EstadoForm }) {
@@ -453,49 +454,47 @@ export function ComunicarDesconto({
       <input type="hidden" name="empresa_id" value={empresaId} />
       <input type="hidden" name="modo" value={modo} />
       <ErroNoCampo estado={estado} />
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-muted-foreground border-b text-left text-xs">
-              <th className="w-8 py-2">
-                <input
-                  type="checkbox"
-                  aria-label="Marcar todos"
-                  checked={todos}
-                  onChange={() => setMarcados(todos ? new Set() : new Set(chaves))}
-                  className="accent-primary size-4"
-                />
-              </th>
-              <th className="py-2 font-medium">Ação</th>
-              <th className="py-2 font-medium">Nome</th>
-              <th className="py-2 font-medium">CPF</th>
-              <th className="py-2 font-medium">Matrícula</th>
-              <th className="py-2 font-medium">A partir de</th>
-            </tr>
-          </thead>
-          <tbody>
-            {itens.map((i) => {
-              const k = `${i.vinculoId}|${i.acao}`
-              return (
-                <tr key={k} className="border-b last:border-0">
-                  <td className="py-2">
-                    <input type="checkbox" name="item" value={k} checked={marcados.has(k)} onChange={() => alternar(k)} className="accent-primary size-4" />
-                  </td>
-                  <td className="py-2">
-                    <span className={i.acao === "inclusao" ? "text-success-fg font-medium" : "text-destructive font-medium"}>
-                      {i.acao === "inclusao" ? "Incluir" : "Excluir"}
-                    </span>
-                  </td>
-                  <td className="py-2">{i.nome}</td>
-                  <td className="py-2 tabular-nums">{i.cpf ? formatarCnpjCpf(i.cpf) : "—"}</td>
-                  <td className="py-2">{i.matricula ?? <span className="text-warning-fg">sem matrícula</span>}</td>
-                  <td className="py-2 tabular-nums">{formatarData(i.data)}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-8">
+              <input
+                type="checkbox"
+                aria-label="Marcar todos"
+                checked={todos}
+                onChange={() => setMarcados(todos ? new Set() : new Set(chaves))}
+                className="accent-primary size-4"
+              />
+            </TableHead>
+            <TableHead>Ação</TableHead>
+            <TableHead>Nome</TableHead>
+            <TableHead>CPF</TableHead>
+            <TableHead>Matrícula</TableHead>
+            <TableHead>A partir de</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {itens.map((i) => {
+            const k = `${i.vinculoId}|${i.acao}`
+            return (
+              <TableRow key={k}>
+                <TableCell>
+                  <input type="checkbox" name="item" value={k} checked={marcados.has(k)} onChange={() => alternar(k)} className="accent-primary size-4" />
+                </TableCell>
+                <TableCell>
+                  <span className={i.acao === "inclusao" ? "text-success-fg font-medium" : "text-destructive font-medium"}>
+                    {i.acao === "inclusao" ? "Incluir" : "Excluir"}
+                  </span>
+                </TableCell>
+                <TableCell className="whitespace-normal">{i.nome}</TableCell>
+                <TableCell className="tabular-nums">{i.cpf ? formatarCnpjCpf(i.cpf) : "—"}</TableCell>
+                <TableCell>{i.matricula ?? <span className="text-warning-fg">sem matrícula</span>}</TableCell>
+                <TableCell className="tabular-nums">{formatarData(i.data)}</TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
 
       <div className="grid gap-3 rounded-lg border p-3">
         <div className="flex flex-wrap gap-4">

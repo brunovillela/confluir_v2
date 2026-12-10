@@ -178,7 +178,7 @@ export default async function RemessaPontoPage({
   const avisos = (
     <>
         {paramsBusca.transferido && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <AlertDescription>
               Registro transferido para {paramsBusca.transferido}. Horas e saldos foram como estavam: confira os saldos das
               remessas seguintes.
@@ -186,7 +186,7 @@ export default async function RemessaPontoPage({
           </Alert>
         )}
         {(salvo === "1" || paramsBusca.excluido === "1") && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <AlertDescription>
               {salvo === "1" ? "Salvo com sucesso." : "Registro excluído."}
               {recalculadas !== undefined &&

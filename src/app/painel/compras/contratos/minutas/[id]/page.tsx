@@ -137,7 +137,7 @@ export default async function MinutaPage({
       </div>
 
       {sp.criada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Minuta redigida. Revise o texto inteiro e preencha o que ficou marcado antes de enviar à outra
             parte — a IA não substitui a revisão jurídica.
@@ -153,17 +153,17 @@ export default async function MinutaPage({
         </Alert>
       )}
       {sp.ajustada && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ajuste feito (versão {sp.ajustada}).</AlertDescription>
         </Alert>
       )}
       {sp.restaurada && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Versão {sp.restaurada} restaurada como a atual.</AlertDescription>
         </Alert>
       )}
       {sp.enviada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Enviada para assinatura. O primeiro assinante recebeu o link por e-mail; os demais recebem
             quando chegar a vez deles.
@@ -222,7 +222,7 @@ export default async function MinutaPage({
         <CardContent className="grid gap-4">
           {minuta.arquivoAssinado && (
             <>
-              <Alert className="border-success/40 text-success-fg">
+              <Alert variant="success">
                 <CheckCircle2 />
                 <AlertDescription>
                   PDF assinado por certificado digital / gov.br anexado em{" "}
@@ -239,7 +239,7 @@ export default async function MinutaPage({
             </>
           )}
           {minuta.assinadaEm && (
-            <Alert className="border-success/40 text-success-fg">
+            <Alert variant="success">
               <CheckCircle2 />
               <AlertDescription>
                 Assinada eletronicamente por todas as partes em{" "}
@@ -251,7 +251,7 @@ export default async function MinutaPage({
           {rodada.length > 0 && (
             <ol className="grid gap-2 text-sm">
               {rodada.map((a) => (
-                <li key={a.id} className="rounded-lg border p-2.5">
+                <li key={a.id} className="rounded-lg border p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span>
                       <span className="text-muted-foreground tabular-nums">{a.ordem}. </span>
@@ -369,7 +369,7 @@ export default async function MinutaPage({
       >
         <ul className="grid gap-2">
           {minuta.versoes.map((v) => (
-            <li key={v.id} className="rounded-lg border p-2.5 text-sm">
+            <li key={v.id} className="rounded-lg border p-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   <span className="font-medium">Versão {v.versao}</span>

@@ -88,7 +88,7 @@ export default async function QrCodePage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             QR Code gerado. Baixe a imagem abaixo no tamanho da sua peça.
           </AlertDescription>

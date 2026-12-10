@@ -353,7 +353,7 @@ export default async function FiliadoPage({
           </Alert>
         )}
         {salvo === "1" && (
-          <Alert className="mb-4 border-success/40 text-success-fg">
+          <Alert variant="success" className="mb-4">
             <AlertDescription>
               {ultimoVinculo === "1" && semVinculoAberto
                 ? "Vínculo salvo. Era o último vínculo em aberto — decida abaixo o que acontece com a filiação."
@@ -409,7 +409,7 @@ export default async function FiliadoPage({
           />
         )}
         {mesclado && (
-          <Alert className="mb-4 border-success/40 text-success-fg">
+          <Alert variant="success" className="mb-4">
             <AlertDescription>
               {mesclado === "1" ? "1 cadastro duplicado incorporado" : `${mesclado} cadastros duplicados incorporados`} a este.
               O histórico foi movido e a mesclagem ficou no prontuário.
@@ -435,7 +435,7 @@ export default async function FiliadoPage({
           </Alert>
         )}
         {etapa === "ok" && (
-          <Alert className="mb-4 border-success/40 text-success-fg">
+          <Alert variant="success" className="mb-4">
             <AlertDescription>Etapa avançada.</AlertDescription>
           </Alert>
         )}

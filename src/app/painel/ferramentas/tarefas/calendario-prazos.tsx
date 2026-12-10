@@ -78,6 +78,7 @@ export function CalendarioPrazos({
       </div>
 
       <div className="overflow-x-auto">
+        {/* eslint-disable-next-line no-restricted-syntax -- grade do calendário do mês, não lista de dados */}
         <table className="w-full min-w-[42rem] table-fixed border-collapse text-xs">
           <thead>
             <tr>

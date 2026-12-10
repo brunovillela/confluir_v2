@@ -30,7 +30,7 @@ export function ContestacaoCartao({ c, mostrarRemessa }: { c: ContestacaoTela; m
   const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(responderContestacaoAction, {})
   if (estado.ok)
     return (
-      <Alert className="border-success/40 text-success-fg">
+      <Alert variant="success">
         <AlertDescription>
           {c.nome}: {estado.ok}
         </AlertDescription>

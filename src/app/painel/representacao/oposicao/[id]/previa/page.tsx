@@ -61,7 +61,7 @@ export default async function PreviaOposicaoPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight text-balance">Ver como o trabalhador</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {campanha.nome ?? "Campanha"} · prazo {formatarData(campanha.prazo_inicio)} a{" "}
           {formatarData(campanha.prazo_fim)}. O texto abaixo é o que a pessoa lê e aceita no portal; o que ela aceitar
           fica gravado na oposição.
@@ -96,7 +96,7 @@ export default async function PreviaOposicaoPage({
             A pessoa só segue depois de marcar que leu e clicar em “Li e quero prosseguir”.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-5">
+        <CardContent className="grid gap-4">
           <Etapas atual={0} etapas={nomesDasEtapas(filiado, base.temVideo)} />
           <ol className="grid list-decimal gap-2 pl-5 text-sm">
             {orientacoes.instrucoes.map((texto, i) => (

@@ -100,6 +100,7 @@ export function ClimaSedes({ cidades, className }: { cidades: ClimaCidade[]; cla
       {cidades.length > 1 && (
         <div className="flex shrink-0 flex-col gap-1">
           {cidades.map((x, k) => (
+            // eslint-disable-next-line no-restricted-syntax -- ponto do carrossel de cidades: não parece botão
             <button
               key={`${x.cidade}-${x.uf}`}
               type="button"

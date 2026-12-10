@@ -101,7 +101,7 @@ export default async function MinhasFaltasPage() {
       )}
 
       {travadaPor && (
-        <Alert className="border-warning/40 text-warning-fg">
+        <Alert variant="warning">
           <AlertDescription>
             Para pedir outra falta, anexe antes a comprovação da falta de {formatarData(travadaPor)}{" "}
             no histórico abaixo.

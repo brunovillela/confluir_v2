@@ -12,6 +12,7 @@ import { requirePermissao } from "@/lib/auth"
 import { horarioDoDiaJornada } from "@/lib/pessoal-sst-constantes"
 import { competenciaValida, usoForaDoExpediente, usoForaDoFuncionario } from "@/lib/db/uso-fora-expediente"
 import { CATEGORIAS_FORA, LIMITE_AVISO_MES_MIN, TOLERANCIA_DIARIA_MIN, textoMinutos } from "@/lib/uso-fora-expediente"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
   LegendaLinhaDoDia,
   LinhaDoDia,
@@ -62,36 +63,35 @@ async function Detalhe({ usuarioId, mes, hrefMes }: { usuarioId: string; mes: st
         {d.dias.length === 0 ? (
           <p className="text-muted-foreground text-sm">Nenhum uso do painel registrado em {rotuloMes(mes)}.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-muted-foreground text-left text-xs">
-                <tr className="border-b">
-                  <th className="py-2 pr-3 font-medium">Dia</th>
-                  <th className="py-2 pr-3 font-medium">Uso ao longo do dia (0h–24h)</th>
-                  <th className="py-2 pr-3 text-right font-medium">Uso</th>
-                  <th className="py-2 pr-3 text-right font-medium">Fora</th>
-                  <th className="py-2 font-medium">Onde caiu o tempo fora</th>
-                </tr>
-              </thead>
-              <tbody>
+          <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Dia</TableHead>
+                  <TableHead>Uso ao longo do dia (0h–24h)</TableHead>
+                  <TableHead className="text-right">Uso</TableHead>
+                  <TableHead className="text-right">Fora</TableHead>
+                  <TableHead>Onde caiu o tempo fora</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {d.dias.map((dia) => {
                   return (
-                    <tr key={dia.data} className={`border-b align-top last:border-0 ${dia.foraTotal === 0 ? "text-muted-foreground" : ""}`}>
-                      <td className="py-2 pr-3 whitespace-nowrap">
+                    <TableRow key={dia.data} className={`[&>td]:align-top ${dia.foraTotal === 0 ? "text-muted-foreground" : ""}`}>
+                      <TableCell>
                         {dataBr(dia.data)} <span className="text-muted-foreground text-xs">{dia.nomeDia.slice(0, 3).toLowerCase()}</span>
                         {dia.situacao && <div className="text-xs">{dia.situacao}</div>}
-                      </td>
-                      <td className="py-2 pr-3 pt-3">
+                      </TableCell>
+                      <TableCell className="pt-3">
                         <LinhaDoDia dia={dia} />
-                      </td>
-                      <td className="py-2 pr-3 text-right tabular-nums">{textoMinutos(dia.total)}</td>
-                      <td className="py-2 pr-3 text-right font-medium tabular-nums">
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{textoMinutos(dia.total)}</TableCell>
+                      <TableCell className="text-right font-medium tabular-nums">
                         {textoMinutos(dia.foraTotal)}
                         {dia.foraTotal > 0 && dia.considerado === 0 && (
                           <div className="text-muted-foreground text-xs font-normal">na tolerância</div>
                         )}
-                      </td>
-                      <td className="py-2 text-xs">
+                      </TableCell>
+                      <TableCell className="min-w-56 text-xs whitespace-normal">
                         {textoOndeCaiu(dia)}
                         {d.motivos.get(dia.data) && (
                           <div className="mt-1">
@@ -101,13 +101,12 @@ async function Detalhe({ usuarioId, mes, hrefMes }: { usuarioId: string; mes: st
                         {dia.foraTotal > 0 && !d.motivos.get(dia.data) && (
                           <div className="text-muted-foreground mt-1">Sem motivo informado</div>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   )
                 })}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+          </Table>
         )}
         <LegendaLinhaDoDia />
         {comFora.length > 0 && (
@@ -242,28 +241,27 @@ export default async function UsoForaDoExpedientePage({
                   : o uso só é registrado e comparado para quem tem jornada.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="text-muted-foreground text-left text-xs">
-                      <tr className="border-b">
-                        <th className="py-2 pr-3 font-medium">Funcionário</th>
-                        <th className="py-2 pr-3 text-right font-medium">Uso no mês</th>
+                <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Funcionário</TableHead>
+                        <TableHead className="text-right">Uso no mês</TableHead>
                         {CATEGORIAS_FORA.map((c) => (
-                          <th key={c.chave} className="py-2 pr-3 text-right font-medium" title={c.dica}>
+                          <TableHead key={c.chave} className="text-right" title={c.dica}>
                             {c.rotulo}
-                          </th>
+                          </TableHead>
                         ))}
-                        <th className="py-2 pr-3 text-right font-medium">A considerar</th>
-                        <th className="py-2 text-right font-medium">Dias</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                        <TableHead className="text-right">A considerar</TableHead>
+                        <TableHead className="text-right">Dias</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {dados.linhas.map((l) => (
-                        <tr
+                        <TableRow
                           key={l.usuarioId}
-                          className={`border-b last:border-0 ${l.resumo.foraTotal === 0 ? "text-muted-foreground" : ""} ${l.usuarioId === funcionario ? "bg-muted/50" : ""}`}
+                          className={`${l.resumo.foraTotal === 0 ? "text-muted-foreground" : ""} ${l.usuarioId === funcionario ? "bg-muted/50" : ""}`}
                         >
-                          <td className="py-2 pr-3">
+                          <TableCell className="whitespace-normal">
                             <Link href={href(mes, l.usuarioId)} className="text-primary font-medium hover:underline">
                               {l.nome}
                             </Link>
@@ -280,25 +278,24 @@ export default async function UsoForaDoExpedientePage({
                                 )}
                               </div>
                             )}
-                          </td>
-                          <td className="py-2 pr-3 text-right tabular-nums">{textoMinutos(l.resumo.total)}</td>
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">{textoMinutos(l.resumo.total)}</TableCell>
                           {CATEGORIAS_FORA.map((c) => (
-                            <td key={c.chave} className="py-2 pr-3 text-right tabular-nums">
+                            <TableCell key={c.chave} className="text-right tabular-nums">
                               {textoMinutos(l.resumo.fora[c.chave])}
-                            </td>
+                            </TableCell>
                           ))}
-                          <td className="py-2 pr-3 text-right font-semibold tabular-nums">{textoMinutos(l.resumo.considerado)}</td>
-                          <td className="py-2 text-right tabular-nums" title="dias acima da tolerância / dias com algum uso fora">
+                          <TableCell className="text-right font-semibold tabular-nums">{textoMinutos(l.resumo.considerado)}</TableCell>
+                          <TableCell className="text-right tabular-nums" title="dias acima da tolerância / dias com algum uso fora">
                             {l.resumo.diasComFora ? `${l.resumo.diasAcimaTolerancia}/${l.resumo.diasComFora}` : "—"}
                             {l.diasComMotivo > 0 && (
                               <div className="text-muted-foreground text-xs font-normal">{l.diasComMotivo} com motivo</div>
                             )}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TableBody>
+                </Table>
               )}
             </CardContent>
           </Card>

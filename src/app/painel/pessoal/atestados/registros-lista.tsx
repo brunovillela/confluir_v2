@@ -113,7 +113,7 @@ export async function RegistrosSaude({ brutos }: { brutos: ParamsLista & Record<
   const classeLinha = (id: string) =>
     `scroll-mt-20 ${brutos.linha === id ? "bg-success/10" : editar === id ? "bg-muted/50" : ""}`
   const avisoSalvo = brutos.salvo === "1" && Boolean(brutos.linha) && (
-    <Alert className="border-success/40 text-success-fg">
+    <Alert variant="success">
       <AlertDescription>Registro salvo.</AlertDescription>
     </Alert>
   )

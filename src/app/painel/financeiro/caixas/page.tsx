@@ -185,7 +185,7 @@ export default async function CaixasPage({
       )}
 
       {configRecemSalva && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Centro de custo do caixa salvo.</AlertDescription>
         </Alert>
       )}

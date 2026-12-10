@@ -89,9 +89,9 @@ export function AcessoPorCpf({ voltar }: { voltar?: string } = {}) {
             <input type="hidden" name="cpf" value={rota.cpf} />
             <p className="text-sm">
               CPF <strong>{mascaraCpf(rota.cpf)}</strong>{" "}
-              <button type="button" onClick={trocar} className="text-primary text-xs underline underline-offset-2">
+              <Button type="button" variant="link" size="xs" onClick={trocar} className="h-auto px-0 underline underline-offset-2">
                 Trocar CPF
-              </button>
+              </Button>
             </p>
           </>
         ) : (
@@ -140,9 +140,9 @@ export function AcessoPorCpf({ voltar }: { voltar?: string } = {}) {
         <div className="grid gap-3">
           <p className="text-sm">
             CPF <strong>{mascaraCpf(rota.cpf)}</strong>{" "}
-            <button type="button" onClick={trocar} className="text-primary text-xs underline underline-offset-2">
+            <Button type="button" variant="link" size="xs" onClick={trocar} className="h-auto px-0 underline underline-offset-2">
               Trocar CPF
-            </button>
+            </Button>
           </p>
           {rota.rota === "filiado_sem_email" ? (
             <>

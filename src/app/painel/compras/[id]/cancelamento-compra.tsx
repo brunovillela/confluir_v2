@@ -108,7 +108,7 @@ export function RegistrarCancelamentoCompra({
                 ["devolucao", "Foi devolvido", "Estorno no cartão, Pix ou depósito de volta na conta."],
               ] as const
             ).map(([v, rotulo, ajuda]) => (
-              <label key={v} className="hover:bg-muted/50 flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm">
+              <label key={v} className="hover:bg-muted/50 flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm">
                 <input
                   type="radio"
                   name="desfecho"

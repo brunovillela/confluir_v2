@@ -62,7 +62,7 @@ export function ContasHotel({
         </Alert>
       )}
       {ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{ok}</AlertDescription>
         </Alert>
       )}

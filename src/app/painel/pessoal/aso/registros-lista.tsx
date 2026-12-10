@@ -181,7 +181,7 @@ export async function ListaRegistrosAso({ brutos }: { brutos: ParamsLista & Reco
       )}
 
       {brutos.salvo === "1" && brutos.linha && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>ASO salvo.</AlertDescription>
         </Alert>
       )}

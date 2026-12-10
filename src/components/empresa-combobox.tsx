@@ -5,6 +5,7 @@ import { Check, ChevronsUpDown, TriangleAlert, X } from "lucide-react"
 
 import { casaBusca, semAcento } from "@/lib/texto"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
 export type EmpresaOpcao = {
@@ -93,10 +94,13 @@ export function EmpresaCombobox({
       {selecionado ? (
         <div className="border-input bg-background flex h-9 items-center justify-between gap-2 rounded-lg border px-3 text-sm shadow-xs">
           <span className="truncate">{selecionado.nome}</span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             aria-label="Trocar empresa"
-            className="text-muted-foreground hover:text-foreground"
+            dica="Trocar empresa"
+            className="text-muted-foreground -mr-1.5"
             onClick={() => {
               setSelecionado(null)
               setBusca("")
@@ -105,7 +109,7 @@ export function EmpresaCombobox({
             }}
           >
             <X className="size-4" />
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="relative">
@@ -138,6 +142,7 @@ export function EmpresaCombobox({
             </p>
           ) : (
             filtrados.map((f) => (
+              // eslint-disable-next-line no-restricted-syntax -- opção da lista do combobox: não parece botão
               <button
                 key={f.id}
                 type="button"

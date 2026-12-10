@@ -12,6 +12,7 @@ import { confirmar } from "@/components/ui/confirmacao"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { MOTIVOS_DESFILIACAO, rotuloMotivoDesfiliacao } from "@/lib/churn-constantes"
 import { formatarData } from "@/lib/formato"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import { definirMotivoEmLoteAction } from "./actions"
 
@@ -88,7 +89,7 @@ export function MotivoEmLote({ itens }: { itens: LinhaSemMotivo[] }) {
         </Alert>
       )}
       {mensagem.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{mensagem.ok}</AlertDescription>
         </Alert>
       )}
@@ -138,43 +139,43 @@ export function MotivoEmLote({ itens }: { itens: LinhaSemMotivo[] }) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-muted-foreground text-left text-xs">
-            <tr>
-              <th className="w-10 px-3 py-2">
+      <div className="overflow-hidden rounded-lg border">
+        <Table>
+          <TableHeader className="bg-muted/40">
+            <TableRow>
+              <TableHead className="w-10 px-3">
                 <Checkbox
                   checked={todosDaPagina}
                   onCheckedChange={(v) => alternar(naPagina.map((i) => i.vinculoId), v === true)}
                   aria-label="Marcar os desta página"
                 />
-              </th>
-              <th className="px-3 py-2 font-medium">Filiado</th>
-              <th className="px-3 py-2 font-medium">Fonte pagadora</th>
-              <th className="px-3 py-2 font-medium">Desfiliação</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
+              </TableHead>
+              <TableHead className="px-3">Filiado</TableHead>
+              <TableHead className="px-3">Fonte pagadora</TableHead>
+              <TableHead className="px-3">Desfiliação</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {naPagina.map((i) => (
-              <tr key={i.vinculoId}>
-                <td className="px-3 py-2">
+              <TableRow key={i.vinculoId}>
+                <TableCell className="px-3">
                   <Checkbox
                     checked={marcados.has(i.vinculoId)}
                     onCheckedChange={(v) => alternar([i.vinculoId], v === true)}
                     aria-label={`Marcar ${i.nome ?? "o vínculo"}`}
                   />
-                </td>
-                <td className="px-3 py-2">
+                </TableCell>
+                <TableCell className="px-3 whitespace-normal">
                   <Link href={`/painel/filiados/${i.filiadoId}`} className="font-medium underline-offset-4 hover:underline">
                     {i.nome ?? "(sem nome)"}
                   </Link>
-                </td>
-                <td className="text-muted-foreground px-3 py-2">{i.fonte ?? "—"}</td>
-                <td className="text-muted-foreground px-3 py-2 whitespace-nowrap tabular-nums">{formatarData(i.saida)}</td>
-              </tr>
+                </TableCell>
+                <TableCell className="text-muted-foreground px-3 whitespace-normal">{i.fonte ?? "—"}</TableCell>
+                <TableCell className="text-muted-foreground px-3 tabular-nums">{formatarData(i.saida)}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {paginas > 1 && (

@@ -68,13 +68,15 @@ export function ClassificarForm({
         </Button>
       </div>
       {sugestao && sugestao !== valor && (
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="xs"
           onClick={() => setValor(sugestao)}
-          className="text-primary justify-self-start text-xs underline-offset-2 hover:underline"
+          className="h-auto justify-self-start p-0"
         >
           Sugestão: {rotulo(sugestao)}
-        </button>
+        </Button>
       )}
       {excluindo && (
         <label className="border-destructive/40 flex items-start gap-2 rounded-lg border p-2 text-xs">

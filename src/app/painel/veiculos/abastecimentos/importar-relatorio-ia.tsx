@@ -95,9 +95,14 @@ export function ImportarRelatorioAbastecimentoIa({ veiculos }: { veiculos: Opcao
               <List className="size-4" />
               {resultado.semVeiculo > 0 ? "Ver os sem veículo" : "Ver na lista"}
             </Link>
-            <button type="button" className="underline" onClick={() => window.location.reload()}>
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto p-0 font-normal text-current underline"
+              onClick={() => window.location.reload()}
+            >
               Ler outro relatório
-            </button>
+            </Button>
           </div>
         </AlertDescription>
       </Alert>

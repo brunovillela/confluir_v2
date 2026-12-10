@@ -281,7 +281,7 @@ export default async function ComprovantePage({
           <h1 className="text-base font-semibold">{assinaConfluir ? "Falta assinar a carta" : "Falta enviar a carta assinada"}</h1>
         </CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-5">
+      <CardContent className="grid gap-4">
         <p className="text-sm">
           Sua oposição foi registrada (protocolo{" "}
           <strong className="tabular-nums">{c.protocolo ?? "—"}</strong>, em{" "}
@@ -349,7 +349,7 @@ export default async function ComprovantePage({
             <SeloSituacao situacao={c.situacao} />
           </div>
         </CardHeader>
-        <CardContent className="grid gap-5">
+        <CardContent className="grid gap-4">
           <dl className="grid gap-4 sm:grid-cols-2">
             <Campo rotulo="Protocolo" valor={c.protocolo?.toString() ?? "—"} />
             <Campo

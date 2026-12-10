@@ -5,6 +5,7 @@ import { Printer } from "lucide-react"
 /** Botão que dispara a impressão do navegador (salvar como PDF). Some na impressão. */
 export function BotaoImprimir() {
   return (
+    // eslint-disable-next-line no-restricted-syntax -- página de impressão do ofício, fora do tema do sistema
     <button
       type="button"
       onClick={() => window.print()}

@@ -51,7 +51,7 @@ export function NovaChaveForm() {
       <ErroNoCampo estado={estado} />
       {estado.token ? (
         <>
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <AlertDescription>{estado.ok}</AlertDescription>
           </Alert>
           <Segredo valor={estado.token} rotulo="Chave de API" />
@@ -141,7 +141,7 @@ export function WebhookForm({ webhook }: { webhook: Webhook | null }) {
       <ErroNoCampo estado={estado} />
       {estado.segredo && (
         <>
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <AlertDescription>{estado.ok}</AlertDescription>
           </Alert>
           <Segredo valor={estado.segredo} rotulo="Segredo do webhook (para conferir a assinatura HMAC)" />
@@ -181,7 +181,7 @@ export function WebhookForm({ webhook }: { webhook: Webhook | null }) {
         </Alert>
       )}
       {estado.ok && !estado.segredo && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}

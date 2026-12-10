@@ -154,12 +154,12 @@ export default async function NegociacaoPage({
       </div>
 
       {sp.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Negociação salva.</AlertDescription>
         </Alert>
       )}
       {sp.concluida === "1" && n.acordoFinal && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Negociação concluída.{" "}
             <Link href={`/painel/representacao/acordos/${n.acordoFinal.id}`} className="underline">

@@ -156,13 +156,13 @@ export default async function CampanhaOposicaoPage({
       )}
 
       {brutos.fila === "vazia" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Não há mais oposições não avaliadas nesta campanha.</AlertDescription>
         </Alert>
       )}
 
       {brutos.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Campanha salva.</AlertDescription>
         </Alert>
       )}

@@ -201,7 +201,7 @@ export function AplicarProcesso({
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}
@@ -472,7 +472,7 @@ export function BotaoMaturarAgora() {
   return (
     <div className="grid gap-2">
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}

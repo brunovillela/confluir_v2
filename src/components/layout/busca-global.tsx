@@ -193,6 +193,7 @@ export function BuscaGlobal({ paginas }: { paginas: PaginaBusca[] }) {
                   const Icone = item.icone ? ICONES_MODULOS[item.icone] : null
                   const verTodos = item.titulo.startsWith("Ver todos em ")
                   return (
+                    // eslint-disable-next-line no-restricted-syntax -- opção (role="option") da lista de resultados: não parece botão
                     <button
                       key={`${item.href}-${indice}`}
                       type="button"

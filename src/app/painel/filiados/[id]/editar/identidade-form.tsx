@@ -50,7 +50,7 @@ export function IdentidadeForm({
         <form action={formAction} className="grid gap-4">
           <input type="hidden" name="id" value={id} />
           {cpfSuspeito && (
-            <Alert className="border-warning/40 text-warning-fg">
+            <Alert variant="warning">
               <AlertDescription>
                 O CPF gravado ({cpf || "em branco"}) não é válido. Informe o CPF correto ou deixe em
                 branco até confirmar com o filiado.
@@ -80,15 +80,17 @@ export function IdentidadeForm({
                 inputMode="numeric"
                 defaultValue={matricula}
               />
-              <button
+              <Button
                 type="button"
-                className="text-primary justify-self-start text-xs underline-offset-4 hover:underline"
+                variant="link"
+                size="xs"
+                className="h-auto justify-self-start p-0"
                 onClick={() => {
                   if (campoMatricula.current) campoMatricula.current.value = String(proximaMatricula)
                 }}
               >
                 Usar a próxima livre ({proximaMatricula})
-              </button>
+              </Button>
             </div>
           </div>
           {estado.erro && <p className="text-destructive text-sm">{estado.erro}</p>}

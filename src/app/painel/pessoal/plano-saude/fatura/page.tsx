@@ -13,6 +13,7 @@ import { conferenciaDoMes, obterContratoSaude } from "@/lib/db/plano-saude"
 import { obterFatura, pessoasParaIncluir } from "@/lib/db/plano-saude-fatura"
 import { deslocarCompetencia, moeda } from "@/lib/plano-saude"
 import { compararFatura, linhaDaEntidade, sugerirPessoa, type ComoCasou, type SituacaoItem } from "@/lib/plano-saude-fatura"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import {
   ApagarFaturaBotao,
@@ -193,48 +194,48 @@ export default async function FaturaPage({ searchParams }: { searchParams: Promi
                   : `Todos os ${comp.contagem.confere} conferem.`}
               </CardDescription>
             </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="text-muted-foreground text-left text-xs">
-                  <tr>
-                    <th className="py-1.5 pr-3 font-medium">Beneficiário</th>
-                    <th className="py-1.5 pr-3 font-medium">Situação</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Calculado</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Cobrado</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Diferença</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Copart.</th>
-                    <th className="py-1.5 text-right font-medium">Outros</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Beneficiário</TableHead>
+                    <TableHead>Situação</TableHead>
+                    <TableHead className="text-right">Calculado</TableHead>
+                    <TableHead className="text-right">Cobrado</TableHead>
+                    <TableHead className="text-right">Diferença</TableHead>
+                    <TableHead className="text-right">Copart.</TableHead>
+                    <TableHead className="text-right">Outros</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {comp.itens.map((it) => (
-                    <tr key={it.chave} className="border-t align-top">
-                      <td className="py-1.5 pr-3">
+                    <TableRow key={it.chave} className="[&>td]:align-top">
+                      <TableCell className="whitespace-normal">
                         {it.nome}
                         {it.titularId && titulares.get(it.titularId) !== it.nome && (
                           <div className="text-muted-foreground text-xs">de {titulares.get(it.titularId)}</div>
                         )}
                         {it.casou && <div className="text-muted-foreground text-xs">casou {CASOU[it.casou]}</div>}
-                      </td>
-                      <td className="py-1.5 pr-3">
+                      </TableCell>
+                      <TableCell>
                         <Badge variant="outline" className={SITUACAO[it.situacao].classe}>
                           {SITUACAO[it.situacao].rotulo}
                         </Badge>
-                      </td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(it.esperado)}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(it.cobrado)}</td>
-                      <td className={`py-1.5 pr-3 text-right tabular-nums ${Math.abs(it.diferenca) >= 0.01 ? "font-medium" : "text-muted-foreground"}`}>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{moeda(it.esperado)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{moeda(it.cobrado)}</TableCell>
+                      <TableCell className={`text-right tabular-nums ${Math.abs(it.diferenca) >= 0.01 ? "font-medium" : "text-muted-foreground"}`}>
                         {Math.abs(it.diferenca) >= 0.01 ? moeda(it.diferenca) : "—"}
-                      </td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{it.coparticipacao ? moeda(it.coparticipacao) : "—"}</td>
-                      <td className="py-1.5 text-right tabular-nums" title={it.outrosDescricao ?? undefined}>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{it.coparticipacao ? moeda(it.coparticipacao) : "—"}</TableCell>
+                      <TableCell className="max-w-48 text-right tabular-nums" title={it.outrosDescricao ?? undefined}>
                         {it.outros ? moeda(it.outros) : "—"}
                         {it.outrosDescricao && <div className="text-muted-foreground text-xs">{it.outrosDescricao}</div>}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </CardContent>
           </Card>
 
@@ -256,41 +257,39 @@ export default async function FaturaPage({ searchParams }: { searchParams: Promi
                   produtos={produtosAtivos}
                   inclusao={`${mes}-01`}
                 />
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="text-muted-foreground text-left text-xs">
-                      <tr>
-                        <th className="py-1.5 pr-3 font-medium">Na fatura</th>
-                        <th className="py-1.5 font-medium">Quem é, produto e inclusão</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sugestoes.map(({ l, i, sugerida }) => (
-                        <tr key={i} className="border-t align-top">
-                          <td className="py-1.5 pr-3">
-                            {l.nome}
-                            <div className="text-muted-foreground text-xs">
-                              {moeda(l.mensalidade)}
-                              {l.carteirinha ? ` · carteirinha ${l.carteirinha}` : ""}
-                              {sugerida ? " · sugerido pelo nome" : " · sem sugestão"}
-                            </div>
-                          </td>
-                          <td className="py-1.5">
-                            <IncluirLinhaForm
-                              faturaId={fatura.id}
-                              contratoId={atual.contrato.id}
-                              indice={i}
-                              sugerida={sugerida}
-                              pessoas={pessoas}
-                              produtos={produtosAtivos}
-                              inclusao={`${mes}-01`}
-                            />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Na fatura</TableHead>
+                      <TableHead>Quem é, produto e inclusão</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {sugestoes.map(({ l, i, sugerida }) => (
+                      <TableRow key={i} className="[&>td]:align-top">
+                        <TableCell className="whitespace-normal">
+                          {l.nome}
+                          <div className="text-muted-foreground text-xs">
+                            {moeda(l.mensalidade)}
+                            {l.carteirinha ? ` · carteirinha ${l.carteirinha}` : ""}
+                            {sugerida ? " · sugerido pelo nome" : " · sem sugestão"}
+                          </div>
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          <IncluirLinhaForm
+                            faturaId={fatura.id}
+                            contratoId={atual.contrato.id}
+                            indice={i}
+                            sugerida={sugerida}
+                            pessoas={pessoas}
+                            produtos={produtosAtivos}
+                            inclusao={`${mes}-01`}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </CardContent>
             </Card>
           )}
@@ -302,38 +301,38 @@ export default async function FaturaPage({ searchParams }: { searchParams: Promi
                 Como a IA leu cada linha e com quem ela casou. A linha que não casou, ou casou errado, se casa à mão aqui.
               </CardDescription>
             </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="text-muted-foreground text-left text-xs">
-                  <tr>
-                    <th className="py-1.5 pr-3 font-medium">Na fatura</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Mensalidade</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Copart.</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Outros</th>
-                    <th className="py-1.5 font-medium">Beneficiário</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Na fatura</TableHead>
+                    <TableHead className="text-right">Mensalidade</TableHead>
+                    <TableHead className="text-right">Copart.</TableHead>
+                    <TableHead className="text-right">Outros</TableHead>
+                    <TableHead>Beneficiário</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {fatura.linhas.map((l, i) => (
-                    <tr key={i} className={`border-t align-top ${l.beneficiarioId ? "" : "bg-destructive/5"}`}>
-                      <td className="py-1.5 pr-3">
+                    <TableRow key={i} className={`[&>td]:align-top ${l.beneficiarioId ? "" : "bg-destructive/5"}`}>
+                      <TableCell className="whitespace-normal">
                         {l.nome}
                         {l.carteirinha && <div className="text-muted-foreground text-xs">carteirinha {l.carteirinha}</div>}
-                      </td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(l.mensalidade)}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{l.coparticipacao ? moeda(l.coparticipacao) : "—"}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{l.outros ? moeda(l.outros) : "—"}</td>
-                      <td className="py-1.5">
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{moeda(l.mensalidade)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{l.coparticipacao ? moeda(l.coparticipacao) : "—"}</TableCell>
+                      <TableCell className="text-right tabular-nums">{l.outros ? moeda(l.outros) : "—"}</TableCell>
+                      <TableCell className="whitespace-normal">
                         {fatura.conferidaEm ? (
                           (l.beneficiarioId && nomes.get(l.beneficiarioId)) || <span className="text-muted-foreground">—</span>
                         ) : (
                           <CasarLinhaForm faturaId={fatura.id} indice={i} atual={l.beneficiarioId} opcoes={opcoes} />
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </CardContent>
           </Card>
 

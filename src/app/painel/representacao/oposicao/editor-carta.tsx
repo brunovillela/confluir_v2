@@ -195,7 +195,7 @@ export function EditorCarta({
             </Alert>
           )}
           {estado.ok && (
-            <Alert className="border-success/40 text-success-fg">
+            <Alert variant="success">
               <AlertDescription>{estado.ok}</AlertDescription>
             </Alert>
           )}
@@ -235,15 +235,17 @@ export function EditorCarta({
             {REFERENCIAS_CARTA.map((r) => (
               <div key={r.chave} className="flex flex-wrap items-baseline gap-x-2 text-xs">
                 {podeEditar ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="xs"
                     onClick={() => inserir(r.chave)}
-                    className="bg-muted hover:bg-accent rounded px-1.5 py-0.5 font-mono"
-                    title="Inserir no cursor"
+                    className="h-auto px-1.5 py-0.5 font-mono font-normal"
+                    dica="Inserir no cursor"
                     aria-label={`Inserir [${r.chave}] no texto: ${r.descricao}`}
                   >
                     [{r.chave}]
-                  </button>
+                  </Button>
                 ) : (
                   <code className="bg-muted rounded px-1.5 py-0.5">[{r.chave}]</code>
                 )}

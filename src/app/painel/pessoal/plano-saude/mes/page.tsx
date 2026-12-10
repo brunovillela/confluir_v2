@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { requirePermissao } from "@/lib/auth"
 import { conferenciaDoMes } from "@/lib/db/plano-saude"
 import { deslocarCompetencia, FAIXAS_ANS, moeda } from "@/lib/plano-saude"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import { CoparticipacaoForm } from "../forms"
 
@@ -121,25 +122,24 @@ export default async function ConferenciaMesPage({ searchParams }: { searchParam
               {grupos.length === 0 ? (
                 <p className="text-muted-foreground text-sm">Ninguém no plano neste mês.</p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="text-muted-foreground text-left text-xs">
-                      <tr className="border-b">
-                        <th className="py-2 pr-3 font-medium">Beneficiário</th>
-                        <th className="py-2 pr-3 font-medium">Idade · faixa</th>
-                        <th className="py-2 pr-3 text-right font-medium">Mensalidade</th>
-                        <th className="py-2 pr-3 text-right font-medium">Entidade</th>
-                        <th className="py-2 pr-3 text-right font-medium">Funcionário</th>
-                        <th className="py-2 font-medium">Regra</th>
-                      </tr>
-                    </thead>
+                <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Beneficiário</TableHead>
+                        <TableHead>Idade · faixa</TableHead>
+                        <TableHead className="text-right">Mensalidade</TableHead>
+                        <TableHead className="text-right">Entidade</TableHead>
+                        <TableHead className="text-right">Funcionário</TableHead>
+                        <TableHead>Regra</TableHead>
+                      </TableRow>
+                    </TableHeader>
                     {grupos.map((g) => {
                       const m = mudancas.get(g.titular.id) ?? []
                       return (
-                        <tbody key={g.titular.id} className="border-b-2">
+                        <TableBody key={g.titular.id} className="border-b-2">
                           {g.linhas.map((l) => (
-                            <tr key={l.beneficiario.id} className="align-top">
-                              <td className="py-1.5 pr-3">
+                            <TableRow key={l.beneficiario.id} className="[&>td]:align-top">
+                              <TableCell className="whitespace-normal">
                                 <span className={l.beneficiario.tipo === "titular" ? "font-medium" : "pl-3"}>{l.beneficiario.nome}</span>
                                 <span className="text-muted-foreground text-xs"> · {l.beneficiario.tipo === "titular" ? "titular" : l.beneficiario.grau}</span>
                                 {l.alertas.map((a) => (
@@ -148,19 +148,19 @@ export default async function ConferenciaMesPage({ searchParams }: { searchParam
                                     {a}
                                   </div>
                                 ))}
-                              </td>
-                              <td className="py-1.5 pr-3 whitespace-nowrap">
+                              </TableCell>
+                              <TableCell>
                                 {l.idade ?? "—"}
                                 {l.faixa !== null ? <span className="text-muted-foreground text-xs"> · {FAIXAS_ANS[l.faixa].rotulo}</span> : null}
-                              </td>
-                              <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(l.mensalidade)}</td>
-                              <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(l.entidade)}</td>
-                              <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(l.funcionario)}</td>
-                              <td className="text-muted-foreground py-1.5 text-xs">{l.regra ?? "—"}</td>
-                            </tr>
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">{moeda(l.mensalidade)}</TableCell>
+                              <TableCell className="text-right tabular-nums">{moeda(l.entidade)}</TableCell>
+                              <TableCell className="text-right tabular-nums">{moeda(l.funcionario)}</TableCell>
+                              <TableCell className="text-muted-foreground text-xs whitespace-normal">{l.regra ?? "—"}</TableCell>
+                            </TableRow>
                           ))}
-                          <tr className="bg-muted/40">
-                            <td className="py-1.5 pr-3 text-xs" colSpan={2}>
+                          <TableRow className="bg-muted/40">
+                            <TableCell className="text-xs whitespace-normal" colSpan={2}>
                               {m.length > 0 ? (
                                 <span>
                                   <strong>Mudou:</strong> {m.map((x) => `${x.nome}: ${x.texto}`).join("; ")}
@@ -168,27 +168,26 @@ export default async function ConferenciaMesPage({ searchParams }: { searchParam
                               ) : (
                                 <span className="text-muted-foreground">Sem mudança em relação ao mês anterior</span>
                               )}
-                            </td>
-                            <td className="py-1.5 pr-3 text-right font-medium tabular-nums">{moeda(g.mensalidade)}</td>
-                            <td className="py-1.5 pr-3 text-right font-medium tabular-nums">
+                            </TableCell>
+                            <TableCell className="text-right font-medium tabular-nums">{moeda(g.mensalidade)}</TableCell>
+                            <TableCell className="text-right font-medium tabular-nums">
                               {moeda(g.entidade)}
                               {g.entidadeCopart > 0 && <div className="text-muted-foreground text-xs font-normal">com {moeda(g.entidadeCopart)} de copart.</div>}
-                            </td>
-                            <td className="py-1.5 pr-3 text-right font-semibold tabular-nums">
+                            </TableCell>
+                            <TableCell className="text-right font-semibold tabular-nums">
                               {moeda(g.desconto)}
                               {g.descontoCopart > 0 && <div className="text-muted-foreground text-xs font-normal">com {moeda(g.descontoCopart)} de copart.</div>}
-                            </td>
-                            <td className="py-1.5">
+                            </TableCell>
+                            <TableCell className="whitespace-normal">
                               {contrato.coparticipacao && (
                                 <CoparticipacaoForm contratoId={contrato.id} titularId={g.titular.id} competencia={mes} valor={g.coparticipacao} />
                               )}
-                            </td>
-                          </tr>
-                        </tbody>
+                            </TableCell>
+                          </TableRow>
+                        </TableBody>
                       )
                     })}
-                  </table>
-                </div>
+                </Table>
               )}
             </CardContent>
           </Card>

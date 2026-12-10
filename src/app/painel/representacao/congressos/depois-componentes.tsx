@@ -253,6 +253,7 @@ export function ResponderPesquisa({ token, perguntas }: { token: string; pergunt
               {opcoesDaPergunta(p).map((o) => {
                 const marcado = respostas[p.id] === o
                 return (
+                  // eslint-disable-next-line no-restricted-syntax -- opção de resposta (role="radio") de um radiogroup próprio: não parece botão
                   <button
                     key={o}
                     type="button"

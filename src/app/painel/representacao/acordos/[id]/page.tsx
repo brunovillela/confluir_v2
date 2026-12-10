@@ -137,7 +137,7 @@ export default async function AcordoPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Acordo salvo.
             {separadas !== undefined &&

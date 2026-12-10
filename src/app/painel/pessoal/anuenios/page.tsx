@@ -92,12 +92,12 @@ export default async function AnueniosPage({
 
       {/* Salvo numa linha: o aviso fica junto da lista, onde a tela volta. */}
       {sp.salvo === "1" && !sp.linha && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Lançamento salvo.</AlertDescription>
         </Alert>
       )}
       {sp.excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Lançamento excluído.</AlertDescription>
         </Alert>
       )}

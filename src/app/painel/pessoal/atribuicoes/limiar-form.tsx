@@ -23,7 +23,7 @@ export function LimiarForm({ atual }: { atual: string }) {
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg w-full">
+        <Alert variant="success" className="w-full">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}

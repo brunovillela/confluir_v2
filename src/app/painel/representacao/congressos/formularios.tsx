@@ -221,6 +221,7 @@ export function NovoCongressoForm({
           <div className="grid gap-2 sm:grid-cols-2">
             <input type="hidden" name="modelo" value={modelo} />
             {MODELOS.map((m) => (
+              // eslint-disable-next-line no-restricted-syntax -- cartão de escolha do modelo (opção de lista com descrição), não parece botão
               <button
                 type="button"
                 key={m.id}
@@ -480,13 +481,15 @@ export function ConfiguracaoForm({
                           {podeEditar && (
                             <>
                               {" · "}
-                              <button
+                              <Button
                                 type="button"
-                                className="hover:text-foreground underline-offset-2 hover:underline"
+                                variant="link"
+                                size="xs"
+                                className="text-muted-foreground hover:text-foreground h-auto px-0 align-baseline underline-offset-2"
                                 onClick={() => setArtigoAberto((x) => ({ ...x, [a.chave]: !x[a.chave] }))}
                               >
                                 {artigo ? "editar artigo" : "citar artigo"}
-                              </button>
+                              </Button>
                             </>
                           )}
                         </div>
@@ -516,15 +519,16 @@ export function ConfiguracaoForm({
         })}
       </fieldset>
 
-      <button
+      <Button
         type="button"
-        className="text-primary justify-self-start text-sm underline-offset-4 hover:underline"
+        variant="link"
+        className="h-auto justify-self-start px-0 whitespace-normal"
         onClick={() => setMostrarTodas((x) => !x)}
       >
         {mostrarTodas
           ? "Mostrar só as regras já aplicadas"
           : "Mostrar também local da decisão, moções, divulgação e encerramento"}
-      </button>
+      </Button>
 
       {podeEditar && (
         <div data-barra-rodape className="bg-background sticky bottom-0 z-10 -mx-1 grid gap-3 rounded-t-lg border-t px-1 py-3 shadow-[0_-6px_12px_-8px_rgba(0,0,0,0.25)]">
@@ -1158,6 +1162,7 @@ export function EditarParticipante(props: React.ComponentProps<typeof Participan
   const [aberto, setAberto] = useState(false)
   if (!aberto) {
     return (
+      // eslint-disable-next-line no-restricted-syntax -- nome do participante na linha da lista (abre a edição no lugar): parece texto, não botão
       <button type="button" className="text-left font-medium hover:underline" onClick={() => setAberto(true)}>
         {props.rotulo}
       </button>
@@ -1426,6 +1431,7 @@ export function ImportarLista({
             {linhas.filter((l) => l.situacao === "problema").length} com problema.
           </p>
           <div className="max-h-96 overflow-auto rounded border">
+            {/* eslint-disable-next-line no-restricted-syntax -- cabeçalho fixo (sticky) na caixa com rolagem: o contêiner overflow-x-auto do Table vira o ancestral de rolagem e o cabeçalho deixa de grudar */}
             <table className="w-full text-sm">
               <thead className="bg-muted/60 sticky top-0">
                 <tr className="text-left">

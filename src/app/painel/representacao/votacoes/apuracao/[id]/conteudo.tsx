@@ -63,7 +63,7 @@ export function ConteudoApuracao({
                   : ""}
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-5">
+            <CardContent className="grid gap-4">
               {dados.perguntas.map((p, i) => {
                 const linhas = [
                   ...p.opcoes.map((o) => ({

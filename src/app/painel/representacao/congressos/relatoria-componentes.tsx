@@ -62,15 +62,17 @@ export function FuncoesGrupo({
               <span className="text-muted-foreground">
                 · {f.rotulo} ({f.escolha === "eleita" ? "eleita no grupo" : "indicada"})
               </span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 aria-label={`Remover ${f.rotulo} de ${f.nome}`}
                 className="text-muted-foreground hover:text-destructive"
                 disabled={pendente}
                 onClick={() => iniciar(async () => setR(await removerFuncaoAction(congressoId, f.id)))}
               >
                 <X className="size-4" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

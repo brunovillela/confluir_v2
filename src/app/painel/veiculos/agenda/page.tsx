@@ -174,6 +174,7 @@ export default async function AgendaFrotaPage({
 
       <Card>
         <CardContent className="overflow-x-auto p-0">
+          {/* eslint-disable-next-line no-restricted-syntax -- grade de agenda veículo × dia (calendário, coluna fixa), não lista de dados */}
           <table className="w-full min-w-[640px] table-fixed border-collapse text-sm">
             <thead>
               <tr className="border-b">

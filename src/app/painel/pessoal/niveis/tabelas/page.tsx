@@ -48,7 +48,7 @@ export default async function TabelasSalariaisPage({
       </div>
 
       {excluida === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Tabela excluída.</AlertDescription>
         </Alert>
       )}

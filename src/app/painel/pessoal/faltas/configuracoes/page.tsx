@@ -42,7 +42,7 @@ export default async function ConfigFaltasPage({
         </Alert>
       )}
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Configurações salvas.</AlertDescription>
         </Alert>
       )}

@@ -51,7 +51,7 @@ export function AssinarMinuta({ envelope, token }: { envelope: EnvelopeMinuta; t
 
       <div className="grid gap-4">
         {envelope.concluida && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <CheckCircle2 />
             <AlertDescription>
               Contrato assinado por todas as partes. Baixe o PDF: ele traz o certificado com a trilha de
@@ -60,7 +60,7 @@ export function AssinarMinuta({ envelope, token }: { envelope: EnvelopeMinuta; t
           </Alert>
         )}
         {a.situacao === "assinado" && !envelope.concluida && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <CheckCircle2 />
             <AlertDescription>
               Você assinou em {formatarMomentoAssinatura(a.assinadoEm)} (horário de Brasília).

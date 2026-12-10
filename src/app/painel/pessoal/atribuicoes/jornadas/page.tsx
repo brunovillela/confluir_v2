@@ -95,7 +95,7 @@ export default async function JornadasPage({
       </div>
 
       {excluida && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Jornada excluída.</AlertDescription>
         </Alert>
       )}

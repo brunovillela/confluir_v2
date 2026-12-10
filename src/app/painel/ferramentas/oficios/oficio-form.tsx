@@ -425,6 +425,7 @@ export function OficioForm({
                       { livre: false, rotulo: "Empresa cadastrada" },
                       { livre: true, rotulo: "Outro destinatário" },
                     ].map((o) => (
+                      // eslint-disable-next-line no-restricted-syntax -- segmento de alternador próprio (aria-pressed): não parece botão
                       <button
                         key={o.rotulo}
                         type="button"

@@ -147,7 +147,7 @@ function ResultadoExtracao({ r }: { r: EstadoExtracao }) {
         </Alert>
       )}
       {r.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{r.ok}</AlertDescription>
         </Alert>
       )}

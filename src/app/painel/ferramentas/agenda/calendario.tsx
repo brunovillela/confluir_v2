@@ -298,13 +298,15 @@ export function Calendario({ visao, dia, dias, hoje, eventos: eventosDoServidor,
         {movido && (
           <p role="status" className="text-muted-foreground ml-auto flex flex-wrap items-center gap-x-2 text-xs">
             <span>Movido para {movido.rotulo}.</span>
-            <button
+            <Button
               type="button"
-              className="text-primary font-medium hover:underline"
+              variant="link"
+              size="xs"
+              className="h-auto p-0"
               onClick={() => mover(movido.evento, movido.inicioAnterior, true)}
             >
               Desfazer
-            </button>
+            </Button>
           </p>
         )}
       </div>
@@ -518,6 +520,7 @@ function SemanaDoMes({
             diaDestacado(arrasto, d) ? "bg-primary/20" : d.slice(0, 7) !== mes && "bg-muted/40"
           )
           return podeCriar ? (
+            // eslint-disable-next-line no-restricted-syntax -- célula do calendário (fundo do dia): não parece botão
             <button
               key={d}
               type="button"
@@ -627,6 +630,7 @@ function GradeDeHoras({ dias, eventos, hoje, podeCriar, href, aoCriar, aoAbrir, 
               <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${dias.length}, minmax(0, 1fr))` }}>
                 {dias.map((d) =>
                   podeCriar ? (
+                    // eslint-disable-next-line no-restricted-syntax -- célula do calendário (faixa de dia todo): não parece botão
                     <button
                       key={d}
                       type="button"
@@ -725,6 +729,7 @@ function ColunaDoDia({
     >
       {Array.from({ length: 24 }, (_, h) =>
         podeCriar ? (
+          // eslint-disable-next-line no-restricted-syntax -- célula do calendário (faixa de hora): não parece botão
           <button
             key={h}
             type="button"

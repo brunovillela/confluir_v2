@@ -237,7 +237,7 @@ function Cedula({
             </AlertDescription>
           </Alert>
         ) : eleg.jaVotou ? (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <AlertDescription>
               {preview
                 ? "Este eleitor já votou nesta assembleia."

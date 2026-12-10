@@ -90,9 +90,11 @@ export function FiltrosSalvos({
                 {a.nome}
               </Link>
               {a.meu ? (
-                <button
+                <Button
                   type="button"
-                  className="text-muted-foreground hover:text-destructive rounded-full p-1 pr-1.5"
+                  variant="ghost"
+                  size="icon-xs"
+                  className="text-muted-foreground hover:text-destructive mr-0.5 rounded-full"
                   aria-label={`Apagar o atalho ${a.nome}`}
                   disabled={apagando}
                   onClick={async () => {
@@ -105,7 +107,7 @@ export function FiltrosSalvos({
                   }}
                 >
                   <X className="size-3" />
-                </button>
+                </Button>
               ) : (
                 <span className="pr-1.5" />
               )}

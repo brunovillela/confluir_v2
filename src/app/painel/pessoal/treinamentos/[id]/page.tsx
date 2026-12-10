@@ -135,7 +135,7 @@ export default async function TreinamentoPage({
 
       {/* Salvo numa linha: o aviso fica junto da lista, onde a tela volta. */}
       {salvo === "1" && !linha && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Salvo com sucesso.</AlertDescription>
         </Alert>
       )}
@@ -150,7 +150,7 @@ export default async function TreinamentoPage({
         </CardHeader>
         <CardContent className="grid gap-4">
           {salvo === "1" && linha && (
-            <Alert className="border-success/40 text-success-fg">
+            <Alert variant="success">
               <AlertDescription>Salvo com sucesso.</AlertDescription>
             </Alert>
           )}

@@ -36,7 +36,7 @@ export function AssinarForm({ token, email: destino }: { token: string; email: s
 
   if (assinatura.concluido === "assinado") {
     return (
-      <Alert className="border-success/40 text-success-fg">
+      <Alert variant="success">
         <AlertDescription>Assinatura registrada. Atualizando o documento…</AlertDescription>
       </Alert>
     )

@@ -61,6 +61,7 @@ export function RelatoriosApuracao({
       />
       <Dialog>
         <DialogTrigger asChild>
+          {/* eslint-disable-next-line no-restricted-syntax -- cartão inteiro clicável, igual aos cartões de relatório ao lado: não parece botão */}
           <button
             type="button"
             className="hover:bg-muted/40 grid gap-1 rounded-lg border p-3 text-left transition-colors"

@@ -61,7 +61,7 @@ export default async function DivulgacaoOposicaoPage({ params }: { params: Promi
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight text-balance">Divulgação da campanha</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {campanha.nome ?? "Campanha"}: o link, o QR code e os textos prontos. Os textos saem do prazo e das decisões
           da campanha — revise antes de mandar.
         </p>

@@ -67,7 +67,7 @@ export default async function TabelaAnuenioPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Degrau salvo.</AlertDescription>
         </Alert>
       )}

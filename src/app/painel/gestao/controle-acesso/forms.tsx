@@ -31,7 +31,7 @@ export function NovoAgenteForm({ sedes }: { sedes: { id: string; nome: string }[
   if (estado.codigo) {
     return (
       <div className="grid gap-3">
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
         <Codigo codigo={estado.codigo} />

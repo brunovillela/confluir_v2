@@ -140,7 +140,7 @@ export default async function RemessaInformesPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Salvo com sucesso.</AlertDescription>
         </Alert>
       )}

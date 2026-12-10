@@ -159,6 +159,7 @@ export function FiliadoPicker({
             <ul>
               {sugestoes.map((s) => (
                 <li key={s.id}>
+                  {/* eslint-disable-next-line no-restricted-syntax -- opção da lista de sugestões: não parece botão */}
                   <button
                     type="button"
                     onClick={() => {

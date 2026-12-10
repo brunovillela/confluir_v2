@@ -64,7 +64,7 @@ export default async function MinutasPage({
       </div>
 
       {sp.excluida === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Minuta excluída.</AlertDescription>
         </Alert>
       )}

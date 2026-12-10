@@ -109,7 +109,7 @@ export default async function AjudasPage({
       </div>
 
       {brutos.excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ajuda excluída.</AlertDescription>
         </Alert>
       )}

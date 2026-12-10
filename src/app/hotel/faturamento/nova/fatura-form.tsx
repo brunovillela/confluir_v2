@@ -21,6 +21,14 @@ import { Label } from "@/components/ui/label"
 import { criarFaturaHotel } from "../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 
 export type ServicoFaturavel = {
@@ -305,28 +313,26 @@ function FaturaGarantidaCartao({ garantida }: { garantida: FaturaGarantidaPrevia
           </Alert>
         )}
         {garantida.linhas.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-muted-foreground text-xs">
-                <tr className="border-b">
-                  <th className="py-1.5 text-left font-medium">Noite</th>
-                  <th className="py-1.5 text-right font-medium">Quartos</th>
-                  <th className="py-1.5 text-right font-medium">Hóspedes</th>
-                  <th className="py-1.5 text-right font-medium">Valor</th>
-                </tr>
-              </thead>
-              <tbody>
-                {garantida.linhas.map((l) => (
-                  <tr key={l.noite} className="border-b last:border-0">
-                    <td className="py-1.5">{dataBr(l.noite)}</td>
-                    <td className="py-1.5 text-right tabular-nums">{l.quartos}</td>
-                    <td className="py-1.5 text-right tabular-nums">{l.hospedes}</td>
-                    <td className="py-1.5 text-right tabular-nums">{moeda(l.valor)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Noite</TableHead>
+                <TableHead className="text-right">Quartos</TableHead>
+                <TableHead className="text-right">Hóspedes</TableHead>
+                <TableHead className="text-right">Valor</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {garantida.linhas.map((l) => (
+                <TableRow key={l.noite}>
+                  <TableCell>{dataBr(l.noite)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{l.quartos}</TableCell>
+                  <TableCell className="text-right tabular-nums">{l.hospedes}</TableCell>
+                  <TableCell className="text-right tabular-nums">{moeda(l.valor)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
         {garantida.total > 0 && (
           <p className="mt-2 border-t pt-3 text-sm font-medium">

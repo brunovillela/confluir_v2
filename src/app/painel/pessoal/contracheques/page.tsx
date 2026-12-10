@@ -89,7 +89,7 @@ export default async function ContrachequesPage({
       </div>
 
       {sp.excluida === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Remessa excluída.</AlertDescription>
         </Alert>
       )}

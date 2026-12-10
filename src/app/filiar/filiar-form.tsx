@@ -106,9 +106,9 @@ export function FiliarForm({ ajuda }: { ajuda: React.ReactNode }) {
               Não tenho mais acesso a este e-mail
             </Button>
           )}
-          <button type="button" onClick={recomecar} className="text-muted-foreground text-sm underline underline-offset-4">
+          <Button type="button" variant="link" onClick={recomecar} className="text-muted-foreground h-auto whitespace-normal underline">
             Digitei o CPF errado — começar de novo
-          </button>
+          </Button>
           {ajuda}
         </CardContent>
       </Card>
@@ -183,10 +183,10 @@ export function FiliarForm({ ajuda }: { ajuda: React.ReactNode }) {
               {pendenteEmail ? <Loader2 className="animate-spin" /> : <ArrowRight />}
               Enviar o link para este e-mail
             </Button>
-            <button type="button" onClick={recomecar} className="text-muted-foreground inline-flex items-center justify-center gap-1 text-sm underline underline-offset-4">
+            <Button type="button" variant="link" onClick={recomecar} className="text-muted-foreground gap-1 underline">
               <ArrowLeft className="size-3.5" aria-hidden />
               Voltar ao começo
-            </button>
+            </Button>
             {ajuda}
           </form>
         </CardContent>

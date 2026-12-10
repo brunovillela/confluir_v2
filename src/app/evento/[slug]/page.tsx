@@ -120,7 +120,7 @@ export default async function EventoPublicoPage({
 
       {publico.aberta ? (
         <Card>
-          <CardContent className="grid gap-5">
+          <CardContent className="grid gap-4">
             <div>
               <h2 className="text-lg font-medium">Inscrição</h2>
               {publico.vagasRestantes !== null && (

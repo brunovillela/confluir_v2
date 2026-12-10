@@ -24,6 +24,7 @@ import { lerPaginacao } from "@/lib/paginacao"
 import { AuditoriaApi, AuditoriaExportacoes } from "./saidas"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { EstadoVazio } from "@/components/estado-vazio"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 export const metadata: Metadata = { title: "Auditoria — Confluir" }
 
@@ -230,26 +231,24 @@ function Detalhe({ linha }: { linha: LinhaAuditoria }) {
           ? `${campos.length} campo${campos.length === 1 ? "" : "s"}: ${campos.slice(0, 6).join(", ")}${campos.length > 6 ? "…" : ""}`
           : `${campos.length} campo${campos.length === 1 ? "" : "s"}`}
       </summary>
-      <div className="mt-2 overflow-x-auto">
-        <table className="w-full text-xs">
-          <thead className="text-muted-foreground">
-            <tr>
-              <th className="py-1 pr-3 text-left font-medium">Campo</th>
-              <th className="py-1 pr-3 text-left font-medium">Antes</th>
-              <th className="py-1 text-left font-medium">Depois</th>
-            </tr>
-          </thead>
-          <tbody>
-            {campos.map((c) => (
-              <tr key={c} className="border-t">
-                <td className="py-1 pr-3 font-mono">{c}</td>
-                <td className="py-1 pr-3 break-all">{valor(linha.antes?.[c])}</td>
-                <td className="py-1 break-all">{valor(linha.depois?.[c])}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table className="mt-2">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Campo</TableHead>
+            <TableHead>Antes</TableHead>
+            <TableHead>Depois</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {campos.map((c) => (
+            <TableRow key={c}>
+              <TableCell className="font-mono">{c}</TableCell>
+              <TableCell className="whitespace-normal break-all">{valor(linha.antes?.[c])}</TableCell>
+              <TableCell className="whitespace-normal break-all">{valor(linha.depois?.[c])}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </details>
   )
 }

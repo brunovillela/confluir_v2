@@ -194,6 +194,7 @@ export function PortalSidebar({
                   <DropdownMenuSeparator />
                   <form action={sairDoPortal} onSubmit={aoSairDoPortal}>
                     <DropdownMenuItem variant="destructive" asChild className={ALVO_TOQUE}>
+                      {/* eslint-disable-next-line no-restricted-syntax -- item do menu da conta (DropdownMenuItem asChild) que envia o formulário de saída: o visual vem do item */}
                       <button type="submit" className="w-full">
                         <LogOut />
                         Sair

@@ -10,6 +10,7 @@ import { requireSessaoPainel } from "@/lib/auth"
 import { hojeSP } from "@/lib/db/comum"
 import { meuPlanoDeSaude, type MesContrato } from "@/lib/db/plano-saude"
 import { FAIXAS_ANS, moeda } from "@/lib/plano-saude"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 export const metadata: Metadata = { title: "Meu plano de saúde — Confluir" }
 
@@ -81,45 +82,41 @@ function Mes({ titulo, mes }: { titulo: string; mes: MesContrato }) {
           <p className="text-muted-foreground text-sm">Ninguém no plano neste mês.</p>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="text-muted-foreground text-left text-xs">
-                  <tr>
-                    <th className="py-1.5 pr-3 font-medium">Quem</th>
-                    <th className="py-1.5 pr-3 font-medium">Idade · faixa</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Mensalidade</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">A entidade paga</th>
-                    <th className="py-1.5 text-right font-medium">Você paga</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {g.linhas.map((l) => (
-                    <tr key={l.beneficiario.id} className="border-t align-top">
-                      <td className="py-1.5 pr-3">
-                        {l.beneficiario.nome}
-                        <span className="text-muted-foreground"> · {l.beneficiario.tipo === "titular" ? "você" : l.beneficiario.grau}</span>
-                      </td>
-                      <td className="py-1.5 pr-3 tabular-nums">
-                        {l.idade === null ? "—" : `${l.idade} · ${l.faixa === null ? "—" : FAIXAS_ANS[l.faixa].rotulo}`}
-                      </td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(l.mensalidade)}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(l.entidade)}</td>
-                      <td className="py-1.5 text-right tabular-nums">{moeda(l.funcionario)}</td>
-                    </tr>
-                  ))}
-                  {g.coparticipacao > 0 && (
-                    <tr className="border-t">
-                      <td className="py-1.5 pr-3" colSpan={2}>
-                        Coparticipação do mês
-                      </td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(g.coparticipacao)}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{moeda(g.entidadeCopart)}</td>
-                      <td className="py-1.5 text-right tabular-nums">{moeda(g.descontoCopart)}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Quem</TableHead>
+                  <TableHead>Idade · faixa</TableHead>
+                  <TableHead className="text-right">Mensalidade</TableHead>
+                  <TableHead className="text-right">A entidade paga</TableHead>
+                  <TableHead className="text-right">Você paga</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {g.linhas.map((l) => (
+                  <TableRow key={l.beneficiario.id} className="[&>td]:align-top">
+                    <TableCell className="whitespace-normal">
+                      {l.beneficiario.nome}
+                      <span className="text-muted-foreground"> · {l.beneficiario.tipo === "titular" ? "você" : l.beneficiario.grau}</span>
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {l.idade === null ? "—" : `${l.idade} · ${l.faixa === null ? "—" : FAIXAS_ANS[l.faixa].rotulo}`}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{moeda(l.mensalidade)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{moeda(l.entidade)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{moeda(l.funcionario)}</TableCell>
+                  </TableRow>
+                ))}
+                {g.coparticipacao > 0 && (
+                  <TableRow>
+                    <TableCell colSpan={2}>Coparticipação do mês</TableCell>
+                    <TableCell className="text-right tabular-nums">{moeda(g.coparticipacao)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{moeda(g.entidadeCopart)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{moeda(g.descontoCopart)}</TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
             <p className="text-sm">
               Desconto no contracheque: <span className="font-semibold">{moeda(g.desconto)}</span>
             </p>

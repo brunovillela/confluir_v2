@@ -102,7 +102,7 @@ export default async function JornadaPage({
       </div>
 
       {(salva || criada) && !editando && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {criada
               ? "Jornada criada. Inclua abaixo os funcionários que a seguem."

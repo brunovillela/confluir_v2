@@ -79,12 +79,12 @@ export default async function ProntuarioPage({
       </div>
 
       {sp.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Apontamento salvo.</AlertDescription>
         </Alert>
       )}
       {sp.excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Apontamento excluído.</AlertDescription>
         </Alert>
       )}

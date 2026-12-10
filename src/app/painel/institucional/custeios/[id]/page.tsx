@@ -252,12 +252,12 @@ export default async function CusteioPage({
       </div>
 
       {brutos.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Custeio salvo.</AlertDescription>
         </Alert>
       )}
       {brutos.submetido === "1" && (
-        <Alert className="border-info/40 text-info-fg">
+        <Alert variant="info">
           <AlertDescription>
             Enviado para autorização.
           </AlertDescription>
@@ -274,7 +274,7 @@ export default async function CusteioPage({
         </Alert>
       )}
       {brutos.geradas !== undefined && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {Number(brutos.geradas) > 0
               ? c.cadencia === "recorrente"
@@ -287,7 +287,7 @@ export default async function CusteioPage({
         </Alert>
       )}
       {brutos.formalizacao === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Formalização anexada — ela aparece nas ordens deste custeio e no extrato.</AlertDescription>
         </Alert>
       )}
@@ -297,12 +297,12 @@ export default async function CusteioPage({
         </Alert>
       )}
       {brutos.ordemExcluida === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ordem excluída — ela saiu do custeio e do Financeiro, e a exclusão ficou no histórico.</AlertDescription>
         </Alert>
       )}
       {brutos.novas !== undefined && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {Number(brutos.novas) > 0
               ? `${brutos.novas} nova(s) ordem(ns) gerada(s) — veja a situação de cada uma na lista abaixo.`

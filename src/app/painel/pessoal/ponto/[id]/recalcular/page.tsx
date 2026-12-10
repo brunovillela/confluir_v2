@@ -65,7 +65,7 @@ export default async function RecalcularRemessaPage({
       </div>
 
       {sp.aplicados && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {sp.aplicados} registro(s) recalculado(s).
             {sp.recalculadas !== undefined &&

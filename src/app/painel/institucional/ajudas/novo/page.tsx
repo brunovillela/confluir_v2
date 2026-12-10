@@ -53,7 +53,7 @@ export default async function NovaAjudaPage({
       </div>
 
       {principalDetalhe && (
-        <Alert className="border-info/40 text-info-fg">
+        <Alert variant="info">
           <AlertDescription>
             Aditivo da ajuda{" "}
             <span className="tabular-nums">

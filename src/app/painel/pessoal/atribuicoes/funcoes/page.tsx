@@ -58,7 +58,7 @@ export default async function FuncoesPage({
       </div>
 
       {excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Função excluída.</AlertDescription>
         </Alert>
       )}

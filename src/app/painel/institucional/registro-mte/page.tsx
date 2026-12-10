@@ -72,7 +72,7 @@ export default async function RegistroMtePage({
       </div>
 
       {excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Registro excluído.</AlertDescription>
         </Alert>
       )}

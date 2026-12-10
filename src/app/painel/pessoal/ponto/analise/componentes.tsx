@@ -252,7 +252,7 @@ export function CartaoResenha({
             : "Riscos trabalhistas, funcionários e departamentos a acompanhar e o que fazer — redigido a partir dos indicadores desta tela."}
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-5">
+      <CardContent className="grid gap-4">
         {!disponivel && (
           <Alert>
             <AlertDescription>
@@ -399,7 +399,7 @@ export function ComparacaoAnosCard({
           incompleto. Banco de horas e faltas: mais é pior.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-5">
+      <CardContent className="grid gap-4">
         {mp && (
           <p className="rounded-md border px-3 py-2 text-sm">
             <span className="font-medium">Mesmo período ({rotuloAteMes(mp.ate)}):</span> {horas(mp.atual.he)} de horas extras em{" "}

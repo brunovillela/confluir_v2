@@ -96,7 +96,7 @@ export default async function FiliacaoColetivaPage({
       )}
 
       {excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Rascunho excluído.</AlertDescription>
         </Alert>
       )}

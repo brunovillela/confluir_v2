@@ -58,7 +58,7 @@ export default async function NegociacoesPage({
       </div>
 
       {sp.excluida === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Negociação excluída.</AlertDescription>
         </Alert>
       )}

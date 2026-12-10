@@ -79,6 +79,7 @@ export function CustoDoRpa({ custo: c }: { custo: CustoRpa }) {
         </p>
       </div>
 
+      {/* eslint-disable-next-line no-restricted-syntax -- demonstrativo da conta (parcelas e totais com traço só no "="), não lista de dados: Table poria borda e hover em toda linha */}
       <table className="w-full self-start text-sm">
         <tbody>
           <Linha

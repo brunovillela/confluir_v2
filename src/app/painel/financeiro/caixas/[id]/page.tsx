@@ -74,7 +74,7 @@ export default async function ContaCaixaPage({
       </div>
 
       {(sp.salvo === "1" || sp.criada === "1") && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {sp.criada === "1"
               ? "Conta de caixa criada — lance o primeiro aporte abaixo."

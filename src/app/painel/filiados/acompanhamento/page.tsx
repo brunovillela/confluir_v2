@@ -92,7 +92,7 @@ function ColunaEtapa({ etapa }: { etapa: EtapaAcompanhamento }) {
           etapa.filiados.map((f) => (
             <div
               key={f.id}
-              className="grid gap-1.5 rounded-lg border p-2.5 text-sm"
+              className="grid gap-1.5 rounded-lg border p-3 text-sm"
             >
               <div className="flex min-w-0 items-start justify-between gap-2">
                 <Link
@@ -257,7 +257,7 @@ export default async function AcompanhamentoPage({
       </div>
 
       {etapa === "ok" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <CircleCheck />
           <AlertDescription>Etapa avançada.</AlertDescription>
         </Alert>

@@ -113,7 +113,7 @@ function Numero({
   destaque?: boolean
 }) {
   return (
-    <div className="rounded-lg border p-2.5">
+    <div className="rounded-lg border p-3">
       <p className="text-muted-foreground text-xs">{rotulo}</p>
       <p className={destaque ? "text-warning-fg text-xl font-semibold" : "text-xl font-semibold"}>{valor}</p>
       {dica && <p className="text-muted-foreground text-xs">{dica}</p>}

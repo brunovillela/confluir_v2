@@ -56,7 +56,7 @@ export default async function CobrarAtrasadasPage() {
           </AlertDescription>
         </Alert>
       ) : empresas.length === 0 ? (
-        <Alert className="border-success/40">
+        <Alert variant="success">
           <AlertDescription>Nenhuma empresa com relação ou depósito atrasado.</AlertDescription>
         </Alert>
       ) : (

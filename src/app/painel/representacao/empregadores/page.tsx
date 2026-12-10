@@ -218,12 +218,12 @@ export default async function FontesPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Fonte pagadora salva com sucesso.</AlertDescription>
         </Alert>
       )}
       {excluida === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Fonte pagadora excluída.</AlertDescription>
         </Alert>
       )}

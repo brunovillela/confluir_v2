@@ -288,7 +288,7 @@ export default async function FornecedorPage({
       </div>
 
       {brutos.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Alteração salva.
             {Number(brutos.ordens_movidas) > 0 &&
@@ -298,7 +298,7 @@ export default async function FornecedorPage({
       )}
 
       {brutos.mesclado !== undefined && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             <p>
               Cadastros mesclados neste. Registros transferidos: {brutos.mesclado}. Os

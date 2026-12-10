@@ -64,7 +64,7 @@ export default async function ConvidadosPage({
       </div>
 
       {brutos.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Convidado salvo.</AlertDescription>
         </Alert>
       )}

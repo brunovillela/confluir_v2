@@ -51,7 +51,7 @@ export function SecaoSemDesconto({
       </CardHeader>
       <CardContent className="grid gap-4">
         {ok && (
-          <Alert className="border-success/40">
+          <Alert variant="success">
             <AlertDescription>{ok}</AlertDescription>
           </Alert>
         )}

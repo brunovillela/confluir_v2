@@ -201,7 +201,7 @@ export function ConferenciaCC({
         />
       ) : (
         pendentes > 0 && (
-          <Alert className="border-info/40">
+          <Alert variant="info">
             <AlertDescription className="flex flex-wrap items-center gap-3">
               <FileSearch className="size-4" />
               <span>{parou ?? `${pendentes} contracheque(s) a ler.`}</span>
@@ -219,7 +219,7 @@ export function ConferenciaCC({
         </Alert>
       )}
       {resultado?.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {resultado.ok}
             {resultado.pulados && resultado.pulados.length > 0 && (

@@ -52,7 +52,7 @@ export default async function CategoriasFontePage() {
       </div>
 
       {!disponivel && (
-        <Alert className="border-warning/40">
+        <Alert variant="warning">
           <AlertDescription>
             {/* Falta rodar supabase/fonte-categorias.sql. */}
             A criação de categorias ainda não está ativada nesta instalação. Avise o suporte do Confluir.

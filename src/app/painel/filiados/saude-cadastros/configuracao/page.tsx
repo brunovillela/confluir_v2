@@ -43,7 +43,7 @@ export default async function ConfigSaudeCadastrosPage() {
       </div>
 
       {!disponivel && (
-        <Alert className="border-warning/40">
+        <Alert variant="warning">
           <AlertDescription>
             {/* Falta aplicar supabase/empresa-filiacao-saude-config.sql. */}
             Salvar esta configuração ainda não está ativado nesta instalação —

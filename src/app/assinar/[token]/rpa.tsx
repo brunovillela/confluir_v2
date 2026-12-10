@@ -51,7 +51,7 @@ export function AssinarRpa({ envelope, token }: { envelope: EnvelopeRpa; token: 
 
       <div className="grid gap-4">
         {envelope.substituidoPorAnexo && (
-          <Alert className="border-success/40">
+          <Alert variant="success">
             <FileCheck2 />
             <AlertDescription>
               <strong>Não é preciso assinar por este link.</strong> {contratante} incluiu um documento como
@@ -69,7 +69,7 @@ export function AssinarRpa({ envelope, token }: { envelope: EnvelopeRpa; token: 
           </Alert>
         )}
         {a.situacao === "assinado" && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <CheckCircle2 />
             <AlertDescription>
               Você assinou em {formatarMomentoAssinatura(a.assinadoEm)} (horário de Brasília). Certificado{" "}

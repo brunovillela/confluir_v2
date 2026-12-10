@@ -297,7 +297,7 @@ export function Bloqueios({
             {emAberto.map((b) => (
               <div
                 key={b.id}
-                className="flex flex-wrap items-start justify-between gap-2 rounded-lg border p-2.5 text-sm"
+                className="flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3 text-sm"
               >
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-medium">

@@ -544,7 +544,7 @@ export default async function OrdensPage({
       </div>
 
       {params.duplicidade === "ok" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Par conferido: não é a mesma cobrança. O motivo ficou na trilha das duas ordens.</AlertDescription>
         </Alert>
       )}

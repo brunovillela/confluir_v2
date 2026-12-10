@@ -68,7 +68,7 @@ export default async function DocumentosPage({
       </div>
 
       {brutos.excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Documento excluído.</AlertDescription>
         </Alert>
       )}

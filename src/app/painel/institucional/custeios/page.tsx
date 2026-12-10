@@ -117,7 +117,7 @@ export default async function CusteiosPage({
       </div>
 
       {brutos.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Custeio salvo.</AlertDescription>
         </Alert>
       )}

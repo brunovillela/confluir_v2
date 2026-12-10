@@ -161,7 +161,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
       ) : (
         <>
           {quadro.desde === null && (
-            <Alert className="border-warning/50">
+            <Alert variant="warning">
               <AlertDescription>
                 O controle ainda não foi ativado: nada aparece como atrasado e as inclusões e exclusões não são listadas.
                 Defina o mês de início em{" "}
@@ -189,7 +189,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
 
           <FalhaDeLeitura falhas={leituras.falhas} />
           {paradas.length > 0 && (
-            <Alert className="border-warning/50">
+            <Alert variant="warning">
               <AlertDescription className="grid gap-2">
                 {esgotadas.length > 0 && (
                   <div className="grid gap-0.5">
@@ -244,7 +244,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
           )}
 
           {naoCumpridas.length > 0 && (
-            <Alert className="border-warning/50">
+            <Alert variant="warning">
               <AlertDescription className="grid gap-1">
                 <span className="font-medium">
                   {naoCumpridas.length} pessoa(s) comunicadas como &quot;excluir o desconto&quot; continuam sendo descontadas:
@@ -392,6 +392,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
                 </EstadoVazio>
               ) : (
                 <div className="-mx-6 overflow-x-auto px-6">
+                  {/* eslint-disable-next-line no-restricted-syntax -- quadro empresa × competência (mapa de células coloridas, espaçadas, com a coluna da empresa fixa), não lista de dados */}
                   <table className="w-full border-separate border-spacing-1 text-sm">
                     <thead>
                       <tr>

@@ -533,6 +533,7 @@ export function NovaCompraForm({
                     },
                   ] as const
                 ).map((op) => (
+                  // eslint-disable-next-line no-restricted-syntax -- cartão de escolha do modo (opção de lista com aria-pressed): não parece botão
                   <button
                     key={op.id}
                     type="button"
@@ -597,13 +598,15 @@ export function NovaCompraForm({
                   <p className="text-destructive text-xs">{leituraErro}</p>
                 )}
                 {!leitura && !lendo && (
-                  <button
+                  <Button
                     type="button"
+                    variant="link"
+                    size="xs"
                     onClick={() => setModo("manual")}
-                    className="text-muted-foreground hover:text-foreground justify-self-start text-xs underline"
+                    className="text-muted-foreground hover:text-foreground h-auto justify-self-start p-0 underline"
                   >
                     Preferir preencher à mão
-                  </button>
+                  </Button>
                 )}
               </div>
 

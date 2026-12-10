@@ -73,6 +73,11 @@ const REGRAS_DESIGN = [
     message: "Use Input (components/ui/input).",
   },
   {
+    selector: "JSXOpeningElement[name.name='button']",
+    message:
+      "Use Button (components/ui/button): foco, desabilitado e área de toque. <button> cru só onde não parece botão (célula de calendário, ponto de carrossel, opção de lista) — com o porquê no disable.",
+  },
+  {
     selector: "JSXOpeningElement[name.name='table']",
     message: "Use Table (components/ui/table): texto de 13 px, hover, bordas e a dica de rolagem no celular.",
   },
@@ -86,6 +91,11 @@ const REGRAS_DESIGN = [
     selector:
       "JSXOpeningElement[name.name='Badge']:has(JSXAttribute[name.name='variant'][value.value='outline']):has(JSXAttribute[name.name='className'][value.value=/(success|warning|error|info|destructive)/])",
     message: 'Situação com cor: use a variante do Badge (variant="success" | "warning" | "info" | "error").',
+  },
+  {
+    selector:
+      "JSXOpeningElement[name.name='Alert']:has(JSXAttribute[name.name='className'][value.value=/\\b(border|bg|text)-(success|info|warning|error)\\b/])",
+    message: 'Cor de Alert pela variante (variant="success" | "warning" | "info" | "error"), não por className.',
   },
   {
     selector: "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='title']",

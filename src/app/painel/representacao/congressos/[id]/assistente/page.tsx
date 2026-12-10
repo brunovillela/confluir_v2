@@ -11,6 +11,7 @@ import { obterCongresso } from "@/lib/db/congressos"
 import { iaPermitida, listarSugestoes, usoDaIA } from "@/lib/db/congressos-ia"
 import { memoriaDosTextos } from "@/lib/db/congressos-encerramento"
 import { dadosDaRelatoria, ROTULO_ORIGEM_PROPOSTA } from "@/lib/db/congressos-relatoria"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import { Assistente, type PropostaResumo } from "./assistente"
 
@@ -136,30 +137,28 @@ export default async function AssistentePage({ params }: { params: Promise<{ id:
       {uso.length > 0 && (
         <section className="grid gap-2">
           <h2 className="text-sm font-semibold">Quanto a IA ajudou neste congresso</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full max-w-xl text-sm">
-              <thead className="text-muted-foreground text-left text-xs">
-                <tr>
-                  <th className="py-1 font-normal">Função</th>
-                  <th className="py-1 text-right font-normal">Sugestões</th>
-                  <th className="py-1 text-right font-normal">Aceitas</th>
-                  <th className="py-1 text-right font-normal">Recusadas</th>
-                  <th className="py-1 text-right font-normal">Pendentes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {uso.map((u) => (
-                  <tr key={u.funcao} className="border-t">
-                    <td className="py-1">{ROTULO_FUNCAO_IA[u.funcao]}</td>
-                    <td className="py-1 text-right tabular-nums">{u.total}</td>
-                    <td className="py-1 text-right tabular-nums">{u.aceitas}</td>
-                    <td className="py-1 text-right tabular-nums">{u.recusadas}</td>
-                    <td className="py-1 text-right tabular-nums">{u.pendentes}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table className="max-w-xl">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Função</TableHead>
+                <TableHead className="text-right">Sugestões</TableHead>
+                <TableHead className="text-right">Aceitas</TableHead>
+                <TableHead className="text-right">Recusadas</TableHead>
+                <TableHead className="text-right">Pendentes</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {uso.map((u) => (
+                <TableRow key={u.funcao}>
+                  <TableCell className="whitespace-normal">{ROTULO_FUNCAO_IA[u.funcao]}</TableCell>
+                  <TableCell className="text-right tabular-nums">{u.total}</TableCell>
+                  <TableCell className="text-right tabular-nums">{u.aceitas}</TableCell>
+                  <TableCell className="text-right tabular-nums">{u.recusadas}</TableCell>
+                  <TableCell className="text-right tabular-nums">{u.pendentes}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </section>
       )}
     </>

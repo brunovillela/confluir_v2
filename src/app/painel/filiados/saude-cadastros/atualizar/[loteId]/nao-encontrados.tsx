@@ -65,7 +65,7 @@ export function NaoEncontrados({
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {estado.ok}
             {estado.erros?.length ? ` Não deu certo: ${estado.erros.join("; ")}` : ""}

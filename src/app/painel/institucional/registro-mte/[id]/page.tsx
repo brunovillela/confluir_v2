@@ -72,7 +72,7 @@ export default async function RegistroPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Registro salvo.</AlertDescription>
         </Alert>
       )}

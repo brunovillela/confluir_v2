@@ -30,7 +30,7 @@ function Retorno({ erro, ok }: { erro?: string; ok?: string }) {
   }
   if (ok) {
     return (
-      <Alert className="border-success/40 text-success-fg">
+      <Alert variant="success">
         <AlertDescription>{ok}</AlertDescription>
       </Alert>
     )

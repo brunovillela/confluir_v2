@@ -147,6 +147,7 @@ export function GraficoColunas({
 
       <details className="graf-tabela">
         <summary>Ver tabela</summary>
+        {/* eslint-disable-next-line no-restricted-syntax -- tabela de dados do gráfico (alternativa acessível), com estilo próprio em .graf-tabela */}
         <table>
           <thead>
             <tr>

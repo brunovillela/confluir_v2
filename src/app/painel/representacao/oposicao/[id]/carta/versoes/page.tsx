@@ -43,7 +43,7 @@ export default async function VersoesCartaCampanhaPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight text-balance">Versões da carta da campanha</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {campanha.nome ?? "Campanha"}: cada texto salvo nesta campanha, com quem salvou e quando. Compare com a
           versão anterior ou com o texto da entidade.
         </p>

@@ -1360,7 +1360,7 @@ async function AbaParticipantes({
                     const papel = p.papelId ? papelPorId.get(p.papelId) : undefined
                     const nome = p.nomeSocial ?? p.nome
                     return (
-                      <TableRow key={p.id} className="align-top">
+                      <TableRow key={p.id} className="[&>td]:align-top">
                         <TableCell className="min-w-56">
                           {gestor ? (
                             <EditarParticipante congressoId={c.id} opcoes={opcoes} participante={p} rotulo={nome} />

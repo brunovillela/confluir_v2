@@ -67,7 +67,7 @@ export default async function FunilOposicaoPage({ params }: { params: Promise<{ 
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight text-balance">Funil da campanha</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {campanha.nome ?? "Campanha"} · prazo {formatarData(campanha.prazo_inicio)} a{" "}
           {formatarData(campanha.prazo_fim)}
           {f.desistentes ? ` · ${f.desistentes} optaram por não se opor` : ""}.

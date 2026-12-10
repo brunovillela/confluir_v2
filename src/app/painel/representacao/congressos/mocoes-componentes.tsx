@@ -215,6 +215,7 @@ export function LancarAssinatura({ congressoId, mocaoId, meioPermitido }: { cong
       {meios.length > 1 && (
         <div className="flex gap-1" role="radiogroup" aria-label="Meio">
           {meios.map((m) => (
+            // eslint-disable-next-line no-restricted-syntax -- chip (role="radio") de um radiogroup próprio: não parece botão
             <button
               key={m}
               type="button"
@@ -263,8 +264,10 @@ export function RetirarAssinaturaMesa({ congressoId, mocaoId, participanteId, no
   const [erro, setErro] = useState<string | null>(null)
   return (
     <span className="inline-flex items-center gap-1">
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-xs"
         aria-label={`Retirar a assinatura de ${nome}`}
         className="text-muted-foreground hover:text-destructive"
         disabled={pendente}
@@ -277,7 +280,7 @@ export function RetirarAssinaturaMesa({ congressoId, mocaoId, participanteId, no
         }}
       >
         <X className="size-4" />
-      </button>
+      </Button>
       {erro && <span className="text-destructive text-xs">{erro}</span>}
     </span>
   )

@@ -72,6 +72,7 @@ export function ConfigSaudeForm({
         className="bg-muted/60 inline-flex w-fit flex-wrap items-center gap-1 rounded-full p-1"
       >
         {categorias.map(({ chave: cat, nome, sistema, base }) => (
+          // eslint-disable-next-line no-restricted-syntax -- aba (role="tab") de um tablist próprio: não parece botão
           <button
             key={cat}
             title={sistema ? undefined : `Criada pela entidade — segue as regras de ${ROTULO_CATEGORIA_SISTEMA[base]}`}
@@ -146,6 +147,7 @@ export function ConfigSaudeForm({
                       className="bg-muted/60 inline-flex shrink-0 gap-0.5 rounded-md p-0.5"
                     >
                       {NIVEIS_SAUDE.map((nivel) => (
+                        // eslint-disable-next-line no-restricted-syntax -- opção (role="radio") de um radiogroup próprio: não parece botão
                         <button
                           key={nivel}
                           type="button"

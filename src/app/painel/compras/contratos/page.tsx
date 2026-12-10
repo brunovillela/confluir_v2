@@ -202,7 +202,7 @@ export default async function ContratosPage({
       </div>
 
       {brutos.finalizadosLote !== undefined && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {Number(brutos.finalizadosLote) > 0
               ? `${brutos.finalizadosLote} contrato(s) finalizado(s) em lote. Cada um pode ser reaberto na página dele.`
@@ -212,7 +212,7 @@ export default async function ContratosPage({
       )}
 
       {brutos.excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Contrato excluído.</AlertDescription>
         </Alert>
       )}

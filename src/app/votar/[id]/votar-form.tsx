@@ -96,6 +96,7 @@ export function VotarForm({ assembleiaId }: { assembleiaId: string }) {
                 ["email", "Não sou filiado (e-mail)"],
               ] as const
             ).map(([m, rotulo]) => (
+              // eslint-disable-next-line no-restricted-syntax -- alternador segmentado (filiado / não filiado), como uma aba: não parece botão
               <button
                 key={m}
                 type="button"

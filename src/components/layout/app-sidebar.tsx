@@ -214,13 +214,11 @@ export function AppSidebar({
               <SidebarMenuItem>
                 <form action={sairDoPainel}>
                   <SidebarMenuButton
-                    asChild
-                    className="text-destructive opacity-90"
+                    type="submit"
+                    className="text-destructive w-full opacity-90"
                   >
-                    <button type="submit" className="w-full">
-                      <LogOut />
-                      <span>Sair</span>
-                    </button>
+                    <LogOut />
+                    <span>Sair</span>
                   </SidebarMenuButton>
                 </form>
               </SidebarMenuItem>
@@ -302,6 +300,7 @@ export function AppSidebar({
                   <DropdownMenuSeparator />
                   <form action={sairDoPainel}>
                     <DropdownMenuItem variant="destructive" asChild>
+                      {/* eslint-disable-next-line no-restricted-syntax -- item do menu da conta (DropdownMenuItem asChild) que envia o formulário de saída: o visual vem do item */}
                       <button type="submit" className="w-full">
                         <LogOut />
                         Sair

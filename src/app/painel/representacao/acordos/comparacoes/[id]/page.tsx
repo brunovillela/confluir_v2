@@ -109,8 +109,8 @@ export default async function ComparacaoPage({
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-xl font-semibold tracking-tight">Comparação de acordos</h1>
-            <p className="text-muted-foreground mt-1 text-sm">
+            <h1 className="text-2xl font-semibold tracking-tight">Comparação de acordos</h1>
+            <p className="text-muted-foreground mt-1 text-xs">
               <span className="font-medium">A:</span>{" "}
               <Link href={`/painel/representacao/acordos/${c.acordoA.id}`} className="hover:underline">
                 {c.acordoA.titulo}

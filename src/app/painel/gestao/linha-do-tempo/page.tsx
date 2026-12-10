@@ -108,7 +108,7 @@ export default async function LinhaDoTempoGestaoPage({ searchParams }: { searchP
             ))}
           </nav>
         </CardHeader>
-        <CardContent className="grid gap-5">
+        <CardContent className="grid gap-4">
           {[...porDia.entries()].map(([dia, lista]) => (
             <section key={dia} className="grid gap-1">
               <h2 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{formatarData(dia)}</h2>

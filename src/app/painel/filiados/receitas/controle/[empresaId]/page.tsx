@@ -142,7 +142,7 @@ export default async function ControleEmpresaPage({
       <FalhaDeLeitura falhas={leituras.falhas} />
 
       {semValores && (
-        <Alert className="border-success/40">
+        <Alert variant="success">
           <AlertDescription className="grid gap-3">
             <p>
               <span className="font-medium">Sem valores a repassar desde {rotuloCompetencia(semValores.desde)}.</span>{" "}
@@ -189,7 +189,7 @@ export default async function ControleEmpresaPage({
                   : `Esta empresa não desconta a contribuição ${tipo.toLowerCase()}${regra.excecao ? " (regra própria)" : ""}.`}
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-5">
+            <CardContent className="grid gap-4">
               <div className="-mx-6 overflow-x-auto px-6">
                 <div className="flex gap-1">
                   {celulas.map((c) => (

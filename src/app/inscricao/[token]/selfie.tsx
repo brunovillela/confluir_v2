@@ -115,16 +115,17 @@ export function CapturaSelfie({
         <Check />
         <AlertDescription>
           Foto recebida. Se quiser trocar,{" "}
-          <button
+          <Button
             type="button"
-            className="underline"
+            variant="link"
+            className="h-auto p-0 text-current underline"
             onClick={() => {
               setPronto(false)
               setPrevia(null)
             }}
           >
             tire outra
-          </button>
+          </Button>
           .
         </AlertDescription>
       </Alert>

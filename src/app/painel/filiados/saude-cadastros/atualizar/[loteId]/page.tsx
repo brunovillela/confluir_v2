@@ -81,7 +81,7 @@ export default async function LoteListaPage({
         <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">{lote.arquivo}</h1>
         <SituacaoLote situacao={lote.situacao} />
       </div>
-      <p className="text-muted-foreground mt-1 text-sm">
+      <p className="text-muted-foreground mt-1 text-xs">
         {lote.fonteNome ? `Fonte: ${lote.fonteNome}` : "Sem fonte pagadora"} · enviada em {formatarDataHora(lote.criadoEm)}
         {lote.criadoPorNome ? ` por ${lote.criadoPorNome}` : ""}
         {lote.aplicadoEm ? ` · aplicada em ${formatarDataHora(lote.aplicadoEm)}` : ""}

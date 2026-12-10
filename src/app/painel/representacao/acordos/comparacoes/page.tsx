@@ -76,7 +76,7 @@ export default async function ComparacoesPage({
       </div>
 
       {sp.excluida === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Comparação excluída.</AlertDescription>
         </Alert>
       )}

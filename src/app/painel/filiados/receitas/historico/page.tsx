@@ -42,7 +42,7 @@ export default async function HistoricoReceitasPage({
           <History className="size-6" />
           Histórico das receitas
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {remessaId
             ? `${nomeRemessa ?? "Esta remessa"}: quem lançou, alterou, apagou ou moveu lançamentos e depósitos.`
             : "Quem lançou, alterou, apagou ou moveu lançamentos e depósitos, e quem criou, fechou ou excluiu remessas."}{" "}

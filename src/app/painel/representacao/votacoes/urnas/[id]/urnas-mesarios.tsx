@@ -351,6 +351,7 @@ function LacresUrna({
 
   return (
     <div className="rounded-lg border border-dashed p-3">
+      {/* eslint-disable-next-line no-restricted-syntax -- linha inteira de cabeçalho do recolhível dos lacres: não parece botão */}
       <button
         type="button"
         onClick={() => setAberto((v) => !v)}

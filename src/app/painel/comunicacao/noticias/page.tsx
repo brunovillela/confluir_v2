@@ -41,7 +41,7 @@ export default async function NoticiasPage({
       </CabecalhoPagina>
 
       {excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Notícia excluída.</AlertDescription>
         </Alert>
       )}

@@ -56,7 +56,7 @@ export function AssinarCessao({
 
       <div className="grid gap-4">
         {a.situacao === "assinado" && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <CheckCircle2 />
             <AlertDescription>
               Você assinou este termo em {formatarMomentoAssinatura(a.assinadoEm)}{" "}

@@ -20,6 +20,8 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Botões só com ícone (editar, limpar, subir, apagar…) mostram o nome logo ao passar o mouse e também ao chegar neles pelo teclado.
 - Enquanto uma ficha, uma lista ou um formulário carrega, aparece o desenho daquela tela, e não mais o da página inicial do módulo (Pessoal, Financeiro, Institucional, Representação, Gestão e Cessão de espaços).
 - Listas vazias ("Nenhum…", "Sem…") passam a aparecer do mesmo jeito na maior parte das telas, e as abas e alternadores (Extrato/Lista nas Ordens, período em Aquisição, áreas da Diretoria, anos nas fichas do Pessoal) ganham um desenho só.
+- Avisos de "salvo", "enviado" e de atenção passam a ter a mesma cor de fundo em todas as telas, de acordo com o tipo (verde para concluído, amarelo para atenção, azul para informação).
+- Tabelas e botões que ainda tinham desenho próprio (plano de saúde, acertos e uso fora do expediente do ponto, auditoria, temas de acordos, congressos, envio de contribuições, entre outras) passam a seguir o padrão: o mesmo tamanho de letra, o realce ao passar o mouse e o foco pelo teclado.
 
 ### Filiados
 
@@ -40,6 +42,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Jurídico
 
 - Homologações e Processos: a homologação de filiado e a inclusão ou retirada de filiado num processo agora ficam registradas no prontuário dele.
+
+### Ferramentas
+
+- Ofícios: o botão de link do editor abre uma janela própria para o endereço, com o aviso de erro junto do campo, no lugar da caixa cinza do navegador.
 
 ### Institucional
 

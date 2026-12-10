@@ -157,7 +157,7 @@ export function AvisoAptos({
           <Numero rotulo="Falhas" valor={resumo.falhas} dica="O provedor recusou; dá para tentar de novo." />
         </div>
         {contato && contato.comContato > 0 && (
-          <div className="grid gap-1 rounded-lg border p-2.5 text-sm">
+          <div className="grid gap-1 rounded-lg border p-3 text-sm">
             <p>
               <span className="font-medium">Pelo canal que a pessoa escolheu:</span>{" "}
               {contato.comContato.toLocaleString("pt-BR")} apto(s) cadastraram no link geral um e-mail pessoal (
@@ -173,7 +173,7 @@ export function AvisoAptos({
           </div>
         )}
         {entrega && (
-          <div className="grid gap-1 rounded-lg border p-2.5 text-sm">
+          <div className="grid gap-1 rounded-lg border p-3 text-sm">
             <p>
               <span className="font-medium">Na Brevo:</span> {entrega.entregues.toLocaleString("pt-BR")} entregue(s) ·{" "}
               {entrega.cliqueGente.toLocaleString("pt-BR")} aberto(s) por gente
@@ -371,7 +371,7 @@ function EnvioAutomatico({
     )
   }
   return (
-    <div className="grid gap-1.5 rounded-lg border p-2.5">
+    <div className="grid gap-1.5 rounded-lg border p-3">
       <label className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-medium">Envio automático</span>
         <SelectNativo
@@ -413,7 +413,7 @@ function Numero({
   dica?: string
 }) {
   return (
-    <div className="rounded-lg border p-2.5" title={dica}>
+    <div className="rounded-lg border p-3" title={dica}>
       <p className="text-muted-foreground text-xs">{rotulo}</p>
       <p className={destaque ? "text-success-fg text-xl font-semibold" : "text-xl font-semibold"}>
         {valor.toLocaleString("pt-BR")}

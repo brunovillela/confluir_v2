@@ -123,7 +123,7 @@ export default async function MinhasDiariasPage({
       )}
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Diária salva na sua remessa, que está em preparação. Lance as outras e, quando
             terminar, use Enviar para avaliação.
@@ -131,7 +131,7 @@ export default async function MinhasDiariasPage({
         </Alert>
       )}
       {enviada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Remessa enviada para avaliação — você será avisado do resultado. Uma diária nova abre outra remessa.
           </AlertDescription>

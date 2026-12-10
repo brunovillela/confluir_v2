@@ -66,7 +66,7 @@ export function FeedbackDialog({ aberto, aoFechar }: { aberto: boolean; aoFechar
 
         {estado.ok ? (
           <div className="grid gap-3">
-            <Alert className="border-success/40 text-success-fg">
+            <Alert variant="success">
               <AlertDescription>Obrigado! Seu relato foi registrado e a equipe foi avisada.</AlertDescription>
             </Alert>
             <DialogFooter>

@@ -70,7 +70,7 @@ export default async function CongressoPublicoPage({ params }: { params: Promise
 
       {c.aberta ? (
         <Card>
-          <CardContent className="grid gap-5">
+          <CardContent className="grid gap-4">
             <div>
               <h2 className="text-lg font-medium">Inscrição</h2>
               {typeof fecha === "string" && (

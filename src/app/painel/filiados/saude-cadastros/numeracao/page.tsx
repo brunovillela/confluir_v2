@@ -59,7 +59,7 @@ export default async function NumeracaoSindicalPage({
       </div>
 
       {feito && (
-        <Alert className="border-success/40">
+        <Alert variant="success">
           <AlertDescription>{feito}</AlertDescription>
         </Alert>
       )}
@@ -96,7 +96,7 @@ export default async function NumeracaoSindicalPage({
           </div>
 
           {problemasDaNumeracao(s) === 0 && (
-            <Alert className="border-success/40">
+            <Alert variant="success">
               <CheckCircle2 className="text-success-fg" />
               <AlertDescription>
                 Numeração em ordem: de 1 a {n(s.maior)}, sem buracos nem números repetidos.

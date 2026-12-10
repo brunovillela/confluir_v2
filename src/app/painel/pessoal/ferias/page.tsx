@@ -158,12 +158,12 @@ export default async function FeriasPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Período salvo.</AlertDescription>
         </Alert>
       )}
       {excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Período excluído.</AlertDescription>
         </Alert>
       )}
@@ -559,7 +559,7 @@ function ListaPeriodos({
       </form>
 
       {params.situacao === "terminando" && (
-        <Alert className="border-warning/40">
+        <Alert variant="warning">
           <AlertDescription>
             Períodos em aberto com {DIAS_ALERTA_CONCESSIVO} dias ou menos para o fim do concessivo, ou com ele já
             vencido — os do alerta do painel do Pessoal. O que vence primeiro aparece primeiro.

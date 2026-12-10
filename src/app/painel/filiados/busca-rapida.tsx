@@ -118,6 +118,7 @@ export function BuscaRapida() {
             <ul>
               {sugestoes.map((s) => (
                 <li key={s.id}>
+                  {/* eslint-disable-next-line no-restricted-syntax -- opção da lista de sugestões (linha inteira clicável): não parece botão */}
                   <button
                     type="button"
                     onClick={() => router.push(`/painel/filiados/${s.id}`)}
@@ -139,6 +140,7 @@ export function BuscaRapida() {
             </ul>
           )}
           {termo.trim() && (
+            // eslint-disable-next-line no-restricted-syntax -- última linha da lista de sugestões ("ver todos"), mesma aparência das opções: não parece botão
             <button
               type="button"
               onClick={() => router.push(urlListaCompleta)}

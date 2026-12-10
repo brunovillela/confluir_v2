@@ -88,7 +88,7 @@ export default async function AtasPage({
       </div>
 
       {brutos.excluida === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ata excluída.</AlertDescription>
         </Alert>
       )}

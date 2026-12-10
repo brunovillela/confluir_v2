@@ -64,7 +64,7 @@ export default async function DiariaDiretoriaPage({
       <RotuloTrilha valores={{ diarias: "Diárias", [id]: "Diária" }} />
 
       {nova === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Diária lançada na remessa do diretor, em preparação. Acrescente as despesas extras, se houver, e quando terminar de juntar as diárias envie a remessa para avaliação.
           </AlertDescription>

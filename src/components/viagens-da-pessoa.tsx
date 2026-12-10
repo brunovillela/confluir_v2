@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ResumoItensViagem } from "@/components/viagens"
 import { minhasViagens, nomeDoEvento, type Viagem } from "@/lib/db/viagens"
 import { formatarData, formatarMoeda } from "@/lib/formato"
@@ -69,23 +70,22 @@ export async function ViagensDaPessoa({
       {(anos.length > 0 || verTodas) && (
         <CardContent className="grid gap-4">
           {anos.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="text-muted-foreground text-left text-xs">
-                  <tr className="border-b">
-                    <th className="py-1.5 pr-3 font-medium">Ano</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Viagens</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Passagens</th>
-                    <th className="py-1.5 pr-3 text-right font-medium">Noites de hotel</th>
-                    {mostrarValores && <th className="py-1.5 text-right font-medium">Valor</th>}
-                  </tr>
-                </thead>
-                <tbody>
+            <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Ano</TableHead>
+                    <TableHead className="text-right">Viagens</TableHead>
+                    <TableHead className="text-right">Passagens</TableHead>
+                    <TableHead className="text-right">Noites de hotel</TableHead>
+                    {mostrarValores && <TableHead className="text-right">Valor</TableHead>}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {anos.map((a) => (
-                    <tr key={a.ano} className="border-b last:border-0">
-                      <td className="py-1.5 pr-3 font-medium">{a.ano}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{a.viagens}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">
+                    <TableRow key={a.ano}>
+                      <TableCell className="font-medium">{a.ano}</TableCell>
+                      <TableCell className="text-right tabular-nums">{a.viagens}</TableCell>
+                      <TableCell className="text-right tabular-nums">
                         {a.passagens}
                         {a.aereas > 0 && a.rodoviarias > 0 && (
                           <span className="text-muted-foreground text-xs">
@@ -100,16 +100,15 @@ export async function ViagensDaPessoa({
                             ({a.aereas > 0 ? (a.aereas === 1 ? "aérea" : "aéreas") : a.rodoviarias === 1 ? "rodoviária" : "rodoviárias"})
                           </span>
                         )}
-                      </td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{a.noites}</td>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{a.noites}</TableCell>
                       {mostrarValores && (
-                        <td className="py-1.5 text-right tabular-nums">{formatarMoeda(a.valor)}</td>
+                        <TableCell className="text-right tabular-nums">{formatarMoeda(a.valor)}</TableCell>
                       )}
-                    </tr>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+            </Table>
           )}
 
           {mostrarLista && atendidas.length > 0 && (

@@ -52,7 +52,7 @@ export default async function NovoContratoPage({
       </div>
 
       {principalDetalhe && (
-        <Alert className="border-info/40 text-info-fg">
+        <Alert variant="info">
           <AlertDescription>
             Aditivo do contrato{" "}
             <span className="tabular-nums">

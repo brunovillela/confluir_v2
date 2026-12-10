@@ -36,6 +36,7 @@ import {
 } from "@/lib/db/congressos-logistica"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import { FecharRateio, ListaLogistica, Orcamento, PagamentoRateio, ReabrirRateio, type LinhaTela } from "../../logistica-componentes"
 
@@ -162,29 +163,31 @@ export default async function LogisticaPage({ params }: { params: Promise<{ id: 
           </CardHeader>
           <CardContent className="grid gap-4">
             {resumoOrc.length > 0 && (
-              <table className="w-full max-w-xl text-sm">
-                <thead>
-                  <tr className="text-muted-foreground border-b text-left text-xs">
-                    <th className="py-1 font-normal">Categoria</th>
-                    <th className="py-1 text-right font-normal">Previsto</th>
-                    <th className="py-1 text-right font-normal">Realizado</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="max-w-xl">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Categoria</TableHead>
+                    <TableHead className="text-right">Previsto</TableHead>
+                    <TableHead className="text-right">Realizado</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {resumoOrc.map((x) => (
-                    <tr key={x.categoria} className="border-b">
-                      <td className="py-1">{ROTULO_CATEGORIA[x.categoria]}</td>
-                      <td className="py-1 text-right tabular-nums">{formatarMoeda(x.previsto)}</td>
-                      <td className="py-1 text-right tabular-nums">{x.realizado == null ? "—" : formatarMoeda(x.realizado)}</td>
-                    </tr>
+                    <TableRow key={x.categoria}>
+                      <TableCell>{ROTULO_CATEGORIA[x.categoria]}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatarMoeda(x.previsto)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{x.realizado == null ? "—" : formatarMoeda(x.realizado)}</TableCell>
+                    </TableRow>
                   ))}
-                  <tr className="font-medium">
-                    <td className="py-1">Total</td>
-                    <td className="py-1 text-right tabular-nums">{formatarMoeda(totalPrevisto)}</td>
-                    <td className="py-1 text-right tabular-nums">{realizadoTotal == null ? "—" : formatarMoeda(realizadoTotal)}</td>
-                  </tr>
-                </tbody>
-              </table>
+                </TableBody>
+                <TableFooter>
+                  <TableRow>
+                    <TableCell>Total</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatarMoeda(totalPrevisto)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{realizadoTotal == null ? "—" : formatarMoeda(realizadoTotal)}</TableCell>
+                  </TableRow>
+                </TableFooter>
+              </Table>
             )}
             {realizado?.projeto?.orcamento != null && Math.abs(realizado.projeto.orcamento - totalPrevisto) >= 0.01 && totalPrevisto > 0 && (
               <p className="text-muted-foreground text-xs">

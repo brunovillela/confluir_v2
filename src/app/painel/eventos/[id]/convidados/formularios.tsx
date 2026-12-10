@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
 import { mascaraCpf, mascaraTelefone } from "@/lib/mascaras"
 
 import {
@@ -45,21 +46,21 @@ export function ImportarPlanilha({ eventoId }: { eventoId: string }) {
             Linhas com problema
           </div>
           <div className="max-h-72 overflow-y-auto">
-            <table className="w-full text-sm">
-              <tbody>
+            <Table>
+              <TableBody>
                 {estado.problemas.map((p) => (
-                  <tr key={`${p.linha}-${p.motivo}`} className="border-b last:border-0">
-                    <td className="text-muted-foreground w-16 px-3 py-1.5 tabular-nums">
+                  <TableRow key={`${p.linha}-${p.motivo}`}>
+                    <TableCell className="text-muted-foreground w-16 px-3 tabular-nums">
                       linha {p.linha}
-                    </td>
-                    <td className="px-3 py-1.5">{p.nome}</td>
-                    <td className="text-muted-foreground px-3 py-1.5">
+                    </TableCell>
+                    <TableCell className="px-3 whitespace-normal">{p.nome}</TableCell>
+                    <TableCell className="text-muted-foreground px-3 whitespace-normal">
                       {p.motivo}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}

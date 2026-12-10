@@ -101,6 +101,7 @@ export function AvaliarForm({
           onMouseLeave={() => setSobre(null)}
         >
           {[1, 2, 3, 4, 5].map((n) => (
+            // eslint-disable-next-line no-restricted-syntax -- estrela de nota (radio): não parece botão
             <button
               key={n}
               type="button"

@@ -146,26 +146,30 @@ export function PerguntaFlutuante() {
         data-pergunta-icone
         className="group fixed right-4 bottom-[var(--recuo-flutuante,1rem)] z-(--z-dropdown) print:hidden"
       >
-        <button
+        <Button
           ref={icone}
           type="button"
+          variant="outline"
+          size="icon-lg"
           onClick={abrir}
           aria-label={naoLida ? "Pergunte à IA (há uma resposta nova)" : "Pergunte à IA"}
-          title="Pergunte à IA"
-          className="bg-background text-muted-foreground hover:text-primary focus-visible:ring-ring/50 relative flex size-10 items-center justify-center rounded-full border opacity-80 shadow-md transition-opacity outline-none group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-3"
+          dica="Pergunte à IA"
+          className="text-muted-foreground hover:text-primary dark:bg-background size-10 rounded-full opacity-80 shadow-md group-hover:opacity-100 focus-visible:opacity-100"
         >
           {pendente ? <Loader2 className="size-5 animate-spin" /> : <BotMessageSquare className="size-5" />}
           {naoLida && <span className="bg-primary absolute top-0 left-0 size-2.5 rounded-full" aria-hidden />}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="outline"
+          size="icon-xs"
           onClick={() => gravarOculto(true)}
           aria-label="Ocultar o ícone do Pergunte à IA"
-          title="Ocultar (volta pelo menu ?)"
-          className="bg-background text-muted-foreground hover:text-foreground pointer-events-none absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full border opacity-0 shadow-sm transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+          dica="Ocultar (volta pelo menu ?)"
+          className="text-muted-foreground dark:bg-background pointer-events-none absolute -top-1.5 -right-1.5 size-5 rounded-full opacity-0 shadow-sm group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
         >
           <X className="size-3" />
-        </button>
+        </Button>
       </div>
     )
   }
@@ -252,9 +256,9 @@ export function PerguntaFlutuante() {
         </div>
         <div className="text-muted-foreground flex items-center justify-between gap-2 px-1 text-2xs">
           <span>Cada pergunta é independente.</span>
-          <button type="button" className="hover:text-foreground hover:underline" onClick={() => gravarOculto(!oculto)}>
+          <Button type="button" variant="link" size="xs" className="text-muted-foreground hover:text-foreground h-auto px-0 text-2xs font-normal" onClick={() => gravarOculto(!oculto)}>
             {oculto ? "Mostrar ícone" : "Ocultar ícone"}
-          </button>
+          </Button>
         </div>
       </form>
     </section>

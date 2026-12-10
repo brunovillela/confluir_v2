@@ -92,7 +92,7 @@ export default async function AutorizacoesHEPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Horas extras autorizadas</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Autorize antes a hora extra de uma pessoa ou de um grupo, num dia ou período. A hora extra coberta não pede justificativa ao
           funcionário — salvo as condições inaceitáveis (intervalo e descanso abaixo do mínimo, mais horas que o limite do dia).
           {!ehGestao && " Você vê e autoriza a equipe dos departamentos que coordena."}
@@ -100,7 +100,7 @@ export default async function AutorizacoesHEPage({
       </div>
 
       {sp.criadas && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Hora extra autorizada para {sp.criadas} pessoa(s). Cada uma foi avisada.</AlertDescription>
         </Alert>
       )}

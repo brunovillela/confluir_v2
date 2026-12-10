@@ -85,7 +85,7 @@ export default async function TiposReembolsoPage({
       )}
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Tipo salvo.</AlertDescription>
         </Alert>
       )}

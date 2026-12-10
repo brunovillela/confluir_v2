@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { type EstadoForm } from "@/lib/contas"
 import { hhmm } from "@/lib/horas"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { MOTIVOS_ACERTO, NEGATIVAS_ACERTO, type FaixasAcerto, type MotivoAcerto } from "@/lib/ponto-acertos"
 
 import { apagarAcertoAction, criarAcertoAction, salvarConfigAcertoAction } from "./actions"
@@ -169,22 +170,22 @@ export function NovoAcertoForm({
             </SelectNativo>
           )}
         </div>
-        <div className="overflow-x-auto rounded-md border">
-          <table className="w-full text-sm">
-            <thead className="text-muted-foreground bg-muted/40 text-left text-xs">
-              <tr>
-                <th className="w-8 py-1.5 pl-3" />
-                <th className="py-1.5 pr-3 font-medium">Funcionário</th>
-                <th className="py-1.5 pr-3 font-medium">Departamento</th>
-                <th className="py-1.5 pr-3 text-right font-medium">Saldo {rotulos.f1}</th>
-                <th className="py-1.5 pr-3 text-right font-medium">Saldo {rotulos.f2}</th>
-                <th className="py-1.5 pr-3 font-medium">Origem do saldo</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="overflow-hidden rounded-md border">
+          <Table>
+            <TableHeader className="bg-muted/40">
+              <TableRow>
+                <TableHead className="w-8 pl-3" />
+                <TableHead>Funcionário</TableHead>
+                <TableHead>Departamento</TableHead>
+                <TableHead className="text-right">Saldo {rotulos.f1}</TableHead>
+                <TableHead className="text-right">Saldo {rotulos.f2}</TableHead>
+                <TableHead>Origem do saldo</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {pessoas.map((p) => (
-                <tr key={p.funcionarioId} className={`border-t align-top ${p.bloqueio ? "text-muted-foreground" : ""}`}>
-                  <td className="py-1.5 pl-3">
+                <TableRow key={p.funcionarioId} className={`[&>td]:align-top ${p.bloqueio ? "text-muted-foreground" : ""}`}>
+                  <TableCell className="pl-3">
                     <input
                       type="checkbox"
                       aria-label={`Incluir ${p.nome}`}
@@ -192,20 +193,20 @@ export function NovoAcertoForm({
                       checked={marcados.has(p.funcionarioId)}
                       onChange={(e) => marcar([p.funcionarioId], e.target.checked)}
                     />
-                  </td>
-                  <td className="py-1.5 pr-3">
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
                     {p.nome}
                     {!p.ativo && <span className="text-muted-foreground"> (desligado)</span>}
                     {p.bloqueio && <div className="text-xs">{p.bloqueio}</div>}
-                  </td>
-                  <td className="py-1.5 pr-3">{p.departamento}</td>
-                  <td className={`py-1.5 pr-3 text-right tabular-nums ${p.saldo70 < 0 ? "text-destructive" : ""}`}>{hhmm(p.saldo70)}</td>
-                  <td className={`py-1.5 pr-3 text-right tabular-nums ${p.saldo100 < 0 ? "text-destructive" : ""}`}>{hhmm(p.saldo100)}</td>
-                  <td className="text-muted-foreground py-1.5 pr-3 text-xs">{p.origem ?? "—"}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{p.departamento}</TableCell>
+                  <TableCell className={`text-right tabular-nums ${p.saldo70 < 0 ? "text-destructive" : ""}`}>{hhmm(p.saldo70)}</TableCell>
+                  <TableCell className={`text-right tabular-nums ${p.saldo100 < 0 ? "text-destructive" : ""}`}>{hhmm(p.saldo100)}</TableCell>
+                  <TableCell className="text-muted-foreground text-xs whitespace-normal">{p.origem ?? "—"}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <p className="text-muted-foreground text-xs">
           {marcados.size} pessoa(s) · {hhmm(positivo)} a favor dos funcionários

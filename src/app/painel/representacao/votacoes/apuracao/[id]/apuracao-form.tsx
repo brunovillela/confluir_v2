@@ -47,7 +47,7 @@ export function ApuracaoForm({
   if (encerrada) {
     return (
       <div className="grid gap-4">
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <CheckCircle2 className="size-4" />
           <AlertDescription>
             Apuração <strong>encerrada</strong> — o resultado final (por opção,

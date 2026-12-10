@@ -119,6 +119,7 @@ export function RelatoriaGrupo({ acesso, d, ia }: { acesso: Acesso; d: DadosDoGr
           </div>
           <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Tipo">
             {TIPOS.map((t) => (
+              // eslint-disable-next-line no-restricted-syntax -- chip (role="radio") de um radiogroup próprio: não parece botão
               <button
                 key={t.valor}
                 type="button"
@@ -230,18 +231,20 @@ function ListaApontamentos({
           </Badge>
           <span className="min-w-0 flex-1 whitespace-pre-wrap">{a.texto}</span>
           {!travado && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               aria-label="Retirar apontamento"
               disabled={pendente}
-              className="text-muted-foreground hover:text-destructive shrink-0"
+              className="text-muted-foreground hover:text-destructive"
               onClick={async () => {
                 if (!(await confirmar("Retirar este apontamento? Ele fica no histórico, marcado como retirado."))) return
                 iniciar(async () => aoResultado(await retirarApontamentoAction(acesso, grupoId, a.id)))
               }}
             >
               <X className="size-4" />
-            </button>
+            </Button>
           )}
         </li>
       ))}

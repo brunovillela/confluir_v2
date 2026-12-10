@@ -135,6 +135,7 @@ export function TarefasLista({
           </span>
           <div className="bg-muted inline-flex flex-wrap rounded-md p-0.5" role="group" aria-labelledby={idPrioridade}>
             {opcoes.map((o) => (
+              // eslint-disable-next-line no-restricted-syntax -- segmento de alternador próprio (aria-pressed): não parece botão
               <button
                 key={o.valor}
                 type="button"
@@ -157,6 +158,7 @@ export function TarefasLista({
           </span>
           <div className="bg-muted inline-flex rounded-md p-0.5" role="group" aria-labelledby={idOrdem}>
             {ORDENS_TAREFAS.map((o) => (
+              // eslint-disable-next-line no-restricted-syntax -- segmento de alternador próprio (aria-pressed): não parece botão
               <button
                 key={o}
                 type="button"

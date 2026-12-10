@@ -112,7 +112,7 @@ export default async function AtaPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ata salva.</AlertDescription>
         </Alert>
       )}
@@ -235,7 +235,7 @@ export default async function AtaPage({
         </CardHeader>
         <CardContent className="grid gap-3">
           {sp.deliberacao_salva === "1" && (
-            <Alert className="border-success/40 text-success-fg">
+            <Alert variant="success">
               <AlertDescription>Deliberação salva.</AlertDescription>
             </Alert>
           )}

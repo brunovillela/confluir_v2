@@ -43,7 +43,7 @@ export function CupomEmergencialForm({ hoje, preview }: { hoje: string; preview:
   if (registro.ok) {
     return (
       <div className="grid justify-items-start gap-3">
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <CheckCircle2 />
           <AlertDescription>{registro.ok}</AlertDescription>
         </Alert>

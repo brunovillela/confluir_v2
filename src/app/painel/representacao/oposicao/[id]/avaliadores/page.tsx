@@ -43,7 +43,7 @@ export default async function AvaliadoresOposicaoPage({ params }: { params: Prom
         </Link>
       </Button>
       <h1 className="text-2xl font-semibold tracking-tight text-balance">Avaliadores</h1>
-      <p className="text-muted-foreground mt-1 text-sm">
+      <p className="text-muted-foreground mt-1 text-xs">
         {campanha.nome ?? "Campanha"} · prazo {formatarData(campanha.prazo_inicio)} a {formatarData(campanha.prazo_fim)}
       </p>
     </div>

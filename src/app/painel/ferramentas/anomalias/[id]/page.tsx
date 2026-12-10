@@ -56,7 +56,7 @@ export default async function AnomaliaPage({
       </Button>
 
       {salvo && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Anomalia salva com sucesso.</AlertDescription>
         </Alert>
       )}

@@ -169,12 +169,12 @@ export default async function TabelaSalarialPage({
       )}
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Degrau salvo.</AlertDescription>
         </Alert>
       )}
       {reajustado && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Reajuste de {reajustado}% aplicado à tabela vigente.
           </AlertDescription>

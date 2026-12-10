@@ -834,7 +834,7 @@ export function SlideForm({
           {AJUSTES.map((a) => (
             <label
               key={a.chave}
-              className="has-[:checked]:border-primary has-[:checked]:bg-primary/5 flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm"
+              className="has-[:checked]:border-primary has-[:checked]:bg-primary/5 flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm"
             >
               <input
                 type="radio"

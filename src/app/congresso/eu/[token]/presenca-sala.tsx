@@ -37,9 +37,9 @@ export function PresencaSala({ token, sessoes }: { token: string; sessoes: { id:
       {pendente && <Loader2 className="size-5 animate-spin" />}
       {msg && <p className={`text-sm font-medium ${msg.ok ? "text-success-fg" : "text-destructive"}`}>{msg.texto}</p>}
       {!manual ? (
-        <button type="button" className="text-muted-foreground justify-self-start text-xs underline underline-offset-2" onClick={() => setManual(true)}>
+        <Button type="button" variant="link" size="xs" className="text-muted-foreground h-auto justify-self-start px-0 underline underline-offset-2" onClick={() => setManual(true)}>
           Sem câmera? Digitar o código
-        </button>
+        </Button>
       ) : (
         <form
           className="flex flex-wrap items-center gap-2"

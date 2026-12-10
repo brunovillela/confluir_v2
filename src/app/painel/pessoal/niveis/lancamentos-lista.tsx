@@ -71,7 +71,7 @@ export async function ListaLancamentosNiveis({ brutos }: { brutos: ParamsLista &
   return (
     <>
       {brutos.salvo === "1" && brutos.linha && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Lançamento salvo.</AlertDescription>
         </Alert>
       )}

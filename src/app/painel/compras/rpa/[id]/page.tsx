@@ -104,7 +104,7 @@ export default async function RpaDetalhePage({
       </div>
 
       {link === "enviado" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Link de assinatura enviado ao prestador{rpa.fornecedorEmail ? ` (${rpa.fornecedorEmail})` : ""}. Sem
             assinatura em 3 dias, ele recebe um lembrete automático (até 2).
@@ -119,7 +119,7 @@ export default async function RpaDetalhePage({
         </Alert>
       )}
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {rpa.ordemSituacao === "Aguardando documento fiscal" ? (
               <>

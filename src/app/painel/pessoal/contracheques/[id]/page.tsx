@@ -175,7 +175,7 @@ export default async function RemessaContrachequesPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Remessa salva com sucesso.</AlertDescription>
         </Alert>
       )}
@@ -197,7 +197,7 @@ export default async function RemessaContrachequesPage({
             <CardContent className="grid gap-4">
               {/* Junto da lista: a tela volta aqui (âncora), não ao topo. */}
               {paramsBusca.transferido && (
-                <Alert className="border-success/40 text-success-fg">
+                <Alert variant="success">
                   <AlertDescription>Contracheque transferido para {paramsBusca.transferido}.</AlertDescription>
                 </Alert>
               )}

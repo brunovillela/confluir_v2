@@ -295,9 +295,9 @@ export function PainelSaude({ base }: { base: BaseSaude }) {
                 <Badge key={c} variant="secondary" className="gap-1 font-normal">
                   <span className="font-medium">{NOME_CHAVE[c]}:</span>
                   {v.length <= 3 ? v.map((i) => rotuloDe(c, i)).join(", ") : `${v.length} selecionados`}
-                  <button type="button" onClick={() => definir(c, [])} aria-label={`Tirar filtro de ${NOME_CHAVE[c]}`} className="ml-0.5 opacity-60 hover:opacity-100">
+                  <Button type="button" variant="ghost" size="icon-xs" onClick={() => definir(c, [])} aria-label={`Tirar filtro de ${NOME_CHAVE[c]}`} className="ml-0.5 size-4 opacity-60 hover:bg-transparent hover:opacity-100">
                     ×
-                  </button>
+                  </Button>
                 </Badge>
               ))}
             </div>
@@ -347,9 +347,9 @@ export function PainelSaude({ base }: { base: BaseSaude }) {
         descricao={umAno !== null ? "Clique num mês para filtrar" : "Clique num ano para ver os meses dele (detalhamento); em vários, soma os anos"}
         extra={
           umAno !== null ? (
-            <button type="button" className="text-primary inline-flex items-center gap-1 text-xs hover:underline" onClick={() => setSel((s) => { const x = { ...s }; delete x.ano; delete x.mes; return x })}>
+            <Button type="button" variant="link" size="xs" className="h-auto p-0 font-normal" onClick={() => setSel((s) => { const x = { ...s }; delete x.ano; delete x.mes; return x })}>
               Todos os anos <ChevronRight className="size-3" /> {anos[umAno]}
-            </button>
+            </Button>
           ) : null
         }
       >
@@ -472,6 +472,7 @@ function Kpi({
     aoClicar && "hover:border-primary/50 transition-colors"
   )
   return aoClicar ? (
+    // eslint-disable-next-line no-restricted-syntax -- cartão de indicador inteiro clicável (filtra o painel): não parece botão
     <button type="button" onClick={aoClicar} className={classe} aria-pressed={ativo} title="Clique para filtrar o painel">
       {corpo}
     </button>
@@ -520,6 +521,7 @@ function Colunas({
       {valores.map((v, i) => {
         const ativo = selecionados?.includes(i)
         return (
+          // eslint-disable-next-line no-restricted-syntax -- coluna do gráfico (clique filtra): não parece botão
           <button
             key={rotulos[i]}
             type="button"
@@ -580,6 +582,7 @@ function VisualBarras({
             const ativo = sel?.includes(x.i)
             return (
               <li key={x.i}>
+                {/* eslint-disable-next-line no-restricted-syntax -- barra do gráfico horizontal (linha inteira clicável, filtra): não parece botão */}
                 <button
                   type="button"
                   onClick={() => aoClicar(x.i)}
@@ -601,9 +604,9 @@ function VisualBarras({
         </ul>
       )}
       {itens.length > 10 && (
-        <button type="button" className="text-primary mt-2 text-xs hover:underline print:hidden" onClick={() => setTodos(!todos)}>
+        <Button type="button" variant="link" size="xs" className="mt-2 h-auto p-0 font-normal print:hidden" onClick={() => setTodos(!todos)}>
           {todos ? "Mostrar só os 10 maiores" : `Mostrar todos (${itens.length})`}
-        </button>
+        </Button>
       )}
     </Visual>
   )
@@ -635,6 +638,7 @@ function VisualDonut({
             const ativo = sel?.includes(i)
             return (
               <li key={i}>
+                {/* eslint-disable-next-line no-restricted-syntax -- item da legenda do gráfico de rosca (linha inteira clicável, filtra): não parece botão */}
                 <button
                   type="button"
                   onClick={() => aoClicar(i)}
@@ -671,6 +675,7 @@ function SimNao({
   const opcao = (i: 0 | 1, rotulo: string, v: number, cor: string) => {
     const ativo = sel?.includes(i)
     return (
+      // eslint-disable-next-line no-restricted-syntax -- item da legenda Sim/Não do gráfico (clique filtra): não parece botão
       <button
         type="button"
         onClick={() => aoClicar(i)}
@@ -725,6 +730,7 @@ function MapaCalor({
             const ativo = sel.mes?.includes(mes) && sel.dia?.includes(dia)
             const intensidade = dados.max ? Math.round((v / dados.max) * 90) + 5 : 0
             return (
+              // eslint-disable-next-line no-restricted-syntax -- célula do mapa de calor: não parece botão
               <button
                 key={dia}
                 type="button"

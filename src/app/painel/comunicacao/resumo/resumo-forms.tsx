@@ -216,7 +216,7 @@ export function GerarAgoraBotao() {
         </Alert>
       )}
       {msg?.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{msg.ok}</AlertDescription>
         </Alert>
       )}

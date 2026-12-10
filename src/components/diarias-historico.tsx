@@ -129,7 +129,7 @@ export function LancamentosRemessa({ lancamentos }: { lancamentos: LancamentoDia
         </TableHeader>
         <TableBody>
           {lancamentos.map((l) => (
-            <TableRow key={l.id} className="align-top">
+            <TableRow key={l.id} className="[&>td]:align-top">
               <TableCell className="whitespace-nowrap tabular-nums">{formatarData(l.data)}</TableCell>
               <TableCell className="max-w-44">{l.tipoNome ?? "—"}</TableCell>
               <TableCell className="max-w-56">

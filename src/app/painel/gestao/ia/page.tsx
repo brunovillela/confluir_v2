@@ -281,7 +281,7 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
             </nav>
           </div>
         </CardHeader>
-        <CardContent className="grid gap-5">
+        <CardContent className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Indicador rotulo="Chamadas" valor={tokens(total?.chamadas ?? 0)} />
             <Indicador
@@ -611,7 +611,7 @@ export default async function IAPage({ searchParams }: { searchParams: Promise<B
             pelos mesmos tokens: confira a qualidade das respostas depois de trocar.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-5">
+        <CardContent className="grid gap-4">
           {sugestoesTroca.length > 0 ? (
             <SugestoesModelo sugestoes={sugestoesTroca} cotacao={config.cotacaoUsdBrl} />
           ) : (

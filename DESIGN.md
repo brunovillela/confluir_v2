@@ -110,8 +110,13 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
   portal: `<EstadoVazio>Nenhuma ordem.</EstadoVazio>`; com `icone`,
   `descricao` e `acao` quando ajudam. Espaço apertado: `className="py-4"`.
   No Pessoal, a linha tracejada com "Lançar…" é o `SemRegistros`.
-- **Caixa dentro de cartão**: `rounded-lg border p-3` (o canto dos cartões);
-  `gap-4` entre campos de formulário, `gap-3` entre itens de lista.
+- **Caixa dentro de cartão**: `rounded-lg border p-3` (o canto dos cartões).
+  - `p-2` para item compacto de lista;
+  - `p-4` para zona solta, fora de cartão (exclusão com formulário, confirmação);
+  - nada de `p-2.5`.
+- **Espaço dentro do `CardContent`**: `gap-4` entre campos de formulário,
+  `gap-3` entre itens de lista e `gap-2` em lista compacta. `gap-6` só separa
+  seções grandes dentro do mesmo cartão. Nada de `gap-5`.
 - **Tabelas**: sempre `Table` (ui/table.tsx). Quando a tabela é mais larga que
   a tela, a borda do lado com mais colunas esmaece sozinha (CSS em
   globals.css, `[data-slot="table-container"]`) — não precisa fazer nada.

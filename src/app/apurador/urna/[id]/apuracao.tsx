@@ -187,7 +187,7 @@ export function ApuracaoUrna({ dados }: { dados: ApuracaoUrnaDados }) {
             </Alert>
           )}
           {estSalvar.ok && (
-            <Alert className="border-success/40 text-success-fg">
+            <Alert variant="success">
               <CheckCircle2 className="size-4" />
               <AlertDescription>{estSalvar.ok}</AlertDescription>
             </Alert>
@@ -225,7 +225,7 @@ export function ApuracaoUrna({ dados }: { dados: ApuracaoUrnaDados }) {
       )}
 
       {concluida && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <CheckCircle2 className="size-4" />
           <AlertDescription>
             Apuração desta urna <strong>concluída</strong>. Os números entram no

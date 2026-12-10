@@ -110,7 +110,7 @@ export function RitualUrna({
               </AlertDescription>
             </Alert>
           ) : (
-            <Alert className="border-success/40 text-success-fg">
+            <Alert variant="success">
               <AlertDescription>
                 Urna <strong>aberta</strong> hoje. Ao final do dia, faça o
                 fechamento (ou o encerramento, se for o último).
@@ -320,7 +320,7 @@ export function PareamentoTerminal({ urnaId }: { urnaId: string }) {
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}
@@ -346,7 +346,7 @@ export function TerminalPareado({
   const resultado = estCancelar.erro || estCancelar.ok ? estCancelar : estTrocar
   return (
     <div className="grid gap-3">
-      <Alert className="border-success/40 text-success-fg">
+      <Alert variant="success">
         <AlertDescription>
           {cedulaLiberada
             ? "Terminal de votação pareado, com uma cédula aberta à espera do voto."
@@ -434,7 +434,7 @@ export function VotoEmSeparado({
           ))}
         </ol>
         {estado.digital && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <CheckCircle2 className="size-4" />
             <AlertDescription>
               Cédula liberada no terminal de votação para o eleitor votar.
@@ -554,7 +554,7 @@ export function ListaPresenca({
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <CheckCircle2 className="size-4" />
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
@@ -577,7 +577,7 @@ export function ListaPresenca({
           {aptos.map((a) => (
             <div
               key={a.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2.5 text-sm"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
             >
               <div className="min-w-0">
                 <p className="font-medium">{a.nome ?? "(sem nome)"}</p>

@@ -9,6 +9,7 @@ import { hojeSP } from "@/lib/db/comum"
 import { competenciasComAcerto, configAcerto, type listarAcertos } from "@/lib/db/ponto-acertos"
 import type { FaixasHE } from "@/lib/faixas-he"
 import { hhmm } from "@/lib/horas"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { acertosRecorrentesPendentes, motivoAcerto, ROTULO_ALCANCE, ROTULO_FAIXAS_ACERTO, rotuloMesAcerto } from "@/lib/ponto-acertos"
 
 import { ConfigAcertoForm } from "./forms"
@@ -95,37 +96,37 @@ export async function AbaAcertos({
         <p className="text-muted-foreground text-sm">Nenhum acerto lançado.</p>
       ) : (
         <Card>
-          <CardContent className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-muted-foreground text-left text-xs">
-                <tr>
-                  <th className="py-1.5 pr-3 font-medium">Mês</th>
-                  <th className="py-1.5 pr-3 font-medium">Alcance</th>
-                  <th className="py-1.5 pr-3 font-medium">Motivo</th>
-                  <th className="py-1.5 pr-3 font-medium">Zera</th>
-                  <th className="py-1.5 pr-3 text-right font-medium">A favor</th>
-                  <th className="py-1.5 text-right font-medium">A descontar</th>
-                </tr>
-              </thead>
-              <tbody>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Mês</TableHead>
+                  <TableHead>Alcance</TableHead>
+                  <TableHead>Motivo</TableHead>
+                  <TableHead>Zera</TableHead>
+                  <TableHead className="text-right">A favor</TableHead>
+                  <TableHead className="text-right">A descontar</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {lista.acertos.map((a) => (
-                  <tr key={a.id} className="border-t">
-                    <td className="py-1.5 pr-3">
+                  <TableRow key={a.id}>
+                    <TableCell>
                       <Link href={`/painel/pessoal/ponto/acertos/${a.id}`} className="font-medium hover:underline">
                         {MESES[Number(a.competencia.slice(5, 7)) - 1]}/{a.competencia.slice(0, 4)}
                       </Link>
-                    </td>
-                    <td className="py-1.5 pr-3">
+                    </TableCell>
+                    <TableCell>
                       {ROTULO_ALCANCE[a.alcance]} · {a.pessoas} pessoa(s)
-                    </td>
-                    <td className="py-1.5 pr-3">{motivoAcerto(a.motivo)?.rotulo}</td>
-                    <td className="py-1.5 pr-3">{ROTULO_FAIXAS_ACERTO[a.faixas]}</td>
-                    <td className="py-1.5 pr-3 text-right tabular-nums">{hhmm(a.positivo)}</td>
-                    <td className="py-1.5 text-right tabular-nums">{a.negativo < 0 ? hhmm(-a.negativo) : "—"}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="whitespace-normal">{motivoAcerto(a.motivo)?.rotulo}</TableCell>
+                    <TableCell className="whitespace-normal">{ROTULO_FAIXAS_ACERTO[a.faixas]}</TableCell>
+                    <TableCell className="text-right tabular-nums">{hhmm(a.positivo)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{a.negativo < 0 ? hhmm(-a.negativo) : "—"}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       )}

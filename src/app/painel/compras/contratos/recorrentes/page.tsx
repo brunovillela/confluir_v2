@@ -104,7 +104,7 @@ export default async function RecorrentesSemContratoPage({
               </TableHeader>
               <TableBody>
                 {dados.linhas.map((l) => (
-                  <TableRow key={l.fornecedorId} className="align-top">
+                  <TableRow key={l.fornecedorId} className="[&>td]:align-top">
                     <TableCell className="max-w-[22rem] whitespace-normal">
                       <Link
                         href={`/painel/compras/fornecedores/${l.fornecedorId}`}

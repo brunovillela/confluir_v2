@@ -188,7 +188,7 @@ export function ItensImportacao({
         </Alert>
       )}
       {resultado?.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {resultado.ok}
             {resultado.pulados && resultado.pulados.length > 0 && (
@@ -400,47 +400,47 @@ export function ItensImportacao({
 
 function DiasApurados({ apuracao, marcacoes, faixas }: { apuracao: Apuracao; marcacoes: Record<string, string[]>; faixas: FaixasHE }) {
   return (
-    <div className="overflow-x-auto rounded-md border">
-      <table className="w-full text-xs">
-        <thead className="bg-muted/40 text-muted-foreground">
-          <tr>
-            <th className="px-2 py-1 text-left font-medium">Dia</th>
-            <th className="px-2 py-1 text-left font-medium">Batidas</th>
-            <th className="px-2 py-1 text-right font-medium">Previsto</th>
-            <th className="px-2 py-1 text-right font-medium">Trabalhado</th>
-            <th className="px-2 py-1 text-right font-medium">Saldo</th>
-            <th className="px-2 py-1 text-left font-medium">Faixa</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="overflow-hidden rounded-md border">
+      <Table>
+        <TableHeader className="bg-muted/40">
+          <TableRow>
+            <TableHead className="h-8">Dia</TableHead>
+            <TableHead className="h-8">Batidas</TableHead>
+            <TableHead className="h-8 text-right">Previsto</TableHead>
+            <TableHead className="h-8 text-right">Trabalhado</TableHead>
+            <TableHead className="h-8 text-right">Saldo</TableHead>
+            <TableHead className="h-8">Faixa</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {apuracao.dias.map((d) => (
-            <tr key={d.data} className={cn("border-t", d.tipo !== "util" && "bg-muted/30")}>
-              <td className="px-2 py-1 whitespace-nowrap">
+            <TableRow key={d.data} className={cn(d.tipo !== "util" && "bg-muted/30")}>
+              <TableCell className="py-1">
                 {d.data.split("-").reverse().slice(0, 2).join("/")} {TIPO[d.tipo]}
-              </td>
-              <td className="px-2 py-1">
+              </TableCell>
+              <TableCell className="py-1 whitespace-normal">
                 {(marcacoes[d.data] ?? []).join(" ") || <span className="text-muted-foreground">{d.ocorrencia ?? "—"}</span>}
                 {d.incompleto && <span className="text-warning-fg ml-1">(incompleta)</span>}
                 {d.abonado && d.ocorrencia && (marcacoes[d.data] ?? []).length > 0 && (
                   <span className="text-muted-foreground ml-1">({d.ocorrencia})</span>
                 )}
-              </td>
-              <td className="px-2 py-1 text-right tabular-nums">{d.previstoMin ? hm(d.previstoMin) : "—"}</td>
-              <td className="px-2 py-1 text-right tabular-nums">{d.trabalhadoMin ? hm(d.trabalhadoMin) : "—"}</td>
-              <td
+              </TableCell>
+              <TableCell className="py-1 text-right tabular-nums">{d.previstoMin ? hm(d.previstoMin) : "—"}</TableCell>
+              <TableCell className="py-1 text-right tabular-nums">{d.trabalhadoMin ? hm(d.trabalhadoMin) : "—"}</TableCell>
+              <TableCell
                 className={cn(
-                  "px-2 py-1 text-right font-medium tabular-nums",
+                  "py-1 text-right font-medium tabular-nums",
                   d.saldoMin > 0 && "text-success-fg",
                   d.saldoMin < 0 && "text-destructive"
                 )}
               >
                 {d.saldoMin ? formatarMin(d.saldoMin) : "—"}
-              </td>
-              <td className="text-muted-foreground px-2 py-1">{d.saldoMin > 0 ? faixas[d.faixa === 1 ? "70" : "100"] : ""}</td>
-            </tr>
+              </TableCell>
+              <TableCell className="text-muted-foreground py-1">{d.saldoMin > 0 ? faixas[d.faixa === 1 ? "70" : "100"] : ""}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }

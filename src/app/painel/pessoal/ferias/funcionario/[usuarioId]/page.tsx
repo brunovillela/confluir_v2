@@ -105,7 +105,7 @@ export default async function FeriasDoFuncionarioPage({
       </div>
 
       {excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Período excluído.</AlertDescription>
         </Alert>
       )}

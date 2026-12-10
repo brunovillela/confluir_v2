@@ -112,7 +112,7 @@ export default async function ServicoPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Reserva criada com sucesso.</AlertDescription>
         </Alert>
       )}

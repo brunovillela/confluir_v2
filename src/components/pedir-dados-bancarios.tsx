@@ -159,9 +159,9 @@ export function PedirDadosBancarios({
             {pendente.enviadoPara ? ` para ${pendente.enviadoPara}` : ""} ·{" "}
             {pendente.abertoEm ? `aberto em ${formatarData(pendente.abertoEm)}` : "ainda não aberto"}
           </span>
-          <button type="submit" className="underline">
+          <Button type="submit" variant="link" size="xs" className="text-muted-foreground h-auto px-0 font-normal underline">
             Cancelar pedido
-          </button>
+          </Button>
         </form>
       )}
     </div>

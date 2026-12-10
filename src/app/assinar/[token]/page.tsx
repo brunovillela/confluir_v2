@@ -142,7 +142,7 @@ export default async function AssinarOficioPage({
 
       <div className="grid gap-4">
         {a.situacao === "assinado" && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <CheckCircle2 />
             <AlertDescription>
               Este ofício já foi assinado por <strong>{a.nome}</strong> em{" "}
@@ -259,7 +259,7 @@ export default async function AssinarOficioPage({
                 {destinoDaAssinatura(a)}.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-5">
+            <CardContent className="grid gap-4">
               <AssinarForm token={token} email={destinoDaAssinatura(a)} />
               <Separator />
               <RecusarForm token={token} />

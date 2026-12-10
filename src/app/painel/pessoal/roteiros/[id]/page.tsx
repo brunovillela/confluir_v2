@@ -62,7 +62,7 @@ export default async function RoteiroPage({ params, searchParams }: { params: Pr
             </Badge>
           )}
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {[v.cargo, v.lotacao, v.matricula && `matrícula ${v.matricula}`, `admissão ${br(v.admissao)}`, v.demissao && `desligamento ${br(v.demissao)}`]
             .filter(Boolean)
             .join(" · ")}{" "}
@@ -74,7 +74,7 @@ export default async function RoteiroPage({ params, searchParams }: { params: Pr
       </div>
 
       {sp.novo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {r.tipo === "admissao" ? "Admissão gravada." : "Desligamento gravado."} Os itens abaixo se marcam sozinhos à medida que forem feitos no
             sistema; os outros, marque aqui.

@@ -55,7 +55,7 @@ export function AssinarAvisoFerias({ envelope, token }: { envelope: EnvelopeAvis
           </Alert>
         )}
         {a.situacao === "assinado" && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <CheckCircle2 />
             <AlertDescription>
               Você assinou em {formatarMomentoAssinatura(a.assinadoEm)} (horário de Brasília). Certificado{" "}

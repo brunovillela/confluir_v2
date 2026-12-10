@@ -69,7 +69,14 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
 - **3.1 feito em parte.**
   - Novo `components/cabecalho-pagina.tsx`, aplicado nos 128 cabeçalhos com a forma padrão (`<div>` + h1 + descrição).
   - 43 descrições em `text-sm` ou `mt-2` logo abaixo do h1 passaram a `text-xs`.
-  - **Pendente:** os cabeçalhos dentro de `flex` com botões, ícone ou selo, que pedem leitura tela a tela.
+  - Pendências fechadas em 10/12/2026: dos 381 h1 do painel fora do `CabecalhoPagina`, 368 já tinham exatamente a classe padrão (os outros só somam `text-balance`, `truncate` ou o `flex` do selo). Destoavam:
+    - o h1 de "Comparação de acordos", em `text-xl`, que passou ao padrão;
+    - 14 descrições em `text-sm`, que passaram a `text-xs`.
+  - Ficaram de propósito:
+    - os cabeçalhos só de impressão dos relatórios;
+    - a tela "sem acesso" (centralizada);
+    - a sala do congresso, que vai para o telão.
+  - Não houve troca em massa para o componente: o visual já é igual, e trocar 368 blocos não muda nada na tela.
 - **3.2 feito.**
   - A tabela da avaliação estava desatualizada: o `AbasLink` já era segmentado desde 01/12. Por isso ficou um desenho só, o segmento.
   - Novo `components/alternador.tsx`, com `tamanho="sm"` para barras de botões. `AbasLink` e `AbasVisao` passaram a usá-lo.
@@ -81,37 +88,52 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
     - a cédula da votação.
 - **3.3 feito em parte.**
   - 241 caixas feitas à mão (`div`/`li`/`section`/`label` com borda e enchimento), em 152 arquivos, passaram do canto de 8 px ao de 10 px, o dos cartões.
-  - **Pendente:**
-    - o enchimento das caixas;
-    - os `gap` dentro dos `Card`;
-    - a unificação de `KpiHud`/`TileIndicador`/`Indicador`, a ser feita por módulo.
+  - Pendências (10/12/2026):
+    - **Enchimento das caixas, feito.** A contagem mostrou um padrão: `p-3` (292) é a caixa normal, `p-2` é o item compacto e `p-4` a zona solta. Os 22 `p-2.5` passaram a `p-3`, e a regra está no DESIGN.md.
+    - **`gap` nos `Card`, feito.** `gap-4`, `gap-3` e `gap-2` seguem a densidade do conteúdo. Os 19 `gap-5` passaram a `gap-4`, e a regra está no DESIGN.md.
+    - **Unificação dos indicadores, não feita.** `KpiHud` é do Painel, `TileIndicador` dos módulos, e os cartões de número feitos à mão de cada hub pedem redesenho tela a tela, sem regra que dê para aplicar às cegas.
 - **3.4 feito.**
   - O `EstadoVazio` do portal passou a `components/estado-vazio.tsx`, com ícone opcional e a frase como filho. O caminho antigo reexporta.
   - 140 parágrafos "Nenhum…/Sem…" centralizados, em 123 arquivos, passaram a usá-lo. `py-6`/`py-8`/`py-10` viraram um só; os `py-4`/`py-2` de espaço apertado ficaram.
   - Os vazios dentro de `TableCell` e o `SemRegistros` do Pessoal ficaram.
 - **3.5 feito em parte.**
   - Tabela mais larga que a tela: a borda do lado com mais colunas esmaece. É CSS ligado à rolagem, para todas as `Table`, e não aparece quando a tabela cabe.
-  - **Pendente:**
-    - as 43 `<table>` cruas, porque o `TableCell` não quebra linha e precisa de conferência tela a tela, que não foi possível com o banco fora do ar;
-    - as listas em cartões no celular.
+  - Pendências (10/12/2026):
+    - **Tabelas cruas, feito.** Das 40 `<table>` cruas em 36 arquivos, 31 viraram `Table`, com `whitespace-normal` nas células de texto livre. Ficaram 9, com o motivo anotado no código:
+      - calendários (tarefas, agenda de veículos);
+      - comparação lado a lado do mesclar;
+      - quadro empresa × competência;
+      - demonstrativo do RPA;
+      - grade de horários da jornada;
+      - importação de congressos com cabeçalho fixo;
+      - tabelas de dados dos gráficos.
+    - O `align-top` em `TableRow` não fazia efeito, porque o `TableCell` fixa `align-middle`. Passou a `[&>td]:align-top` em todas as linhas que o usavam.
+    - **Listas em cartões no celular, não feito.** Pede um desenho por lista. O teste de celular garante que nada passa da borda.
 
 **Situação (10/12/2026): Onda 4 em parte.** As regras estão no DESIGN.md, em "Retorno ao usuário e acabamento".
 
-- **4.1 feito em parte.**
+- **4.1 feito.**
   - A regra Alert/Toast/Faixa foi escrita.
   - As mensagens só de texto feitas à mão viraram `Alert`: linha removida (Linhas), funcionário e vínculo excluídos (Funcionários) e área negada (Hotel).
   - A contagem da avaliação (43) somava caixas que são zonas com conteúdo: exclusão com formulário, resultado de importação, cancelamento da compra, reserva. Essas ficam tingidas, como manda a regra.
   - As faixas do portal e do hotel também ficam.
-  - Os "avisos com ação" (mensagem e botões: nota a receber em `compras/[id]`, envio do RH no controle de receitas, falta de dados bancários no lote de reembolsos) ficam tingidos, e a regra foi escrita. **Pendente:** conferir uma a uma as outras ~20 caixas tingidas.
+  - Os "avisos com ação" (mensagem e botões: nota a receber em `compras/[id]`, envio do RH no controle de receitas, falta de dados bancários no lote de reembolsos) ficam tingidos, e a regra foi escrita. Pendência fechada em 10/12/2026:
+    - As 33 caixas tingidas restantes foram lidas: 30 são zona com conteúdo, aviso com ação ou faixa de sistema e ficam. Viraram `Alert` a mensagem de consulta do hotel e dois `Alert` que refaziam a cor à mão.
+    - Achado maior: 308 `Alert` (em 211 arquivos) pintavam a cor por `className` (`border-success/40 text-success-fg`), sem o fundo da variante. Todos passaram a `variant="success" | "warning" | "info"`.
+    - O lint ganhou a regra contra cor de `Alert` por `className`.
 - **4.2 feito.**
   - 15 `confirm()` passaram a `confirmarEnvio`/`confirmar`, em 11 arquivos.
   - Os 4 `alert()` de "informe o motivo" passaram a `ErroNoCampo`, junto do campo.
-  - Fica o `window.alert` do editor de ofício, que acompanha o `prompt()` do link e pede outro desenho.
+  - O `prompt()`/`alert()` do link do editor de ofício virou uma janela própria, com o erro junto do campo e a seleção preservada (10/12/2026).
 - **4.3 feito para os botões.**
   - O `Button` ganhou `dica`: o `Tooltip` aparece no mouse e no foco. No botão só com ícone, a dica vira também o `aria-label`.
   - 79 `title` de `Button`, em 60 arquivos, passaram a `dica`.
   - Os `title` de outros elementos ficaram, porque são em boa parte texto truncado.
-- **4.4 pendente.** Restam 81 `<button>` crus no painel. Precisam de leitura um a um, porque parte é legítima (calendário, carrossel, linha clicável).
+- **4.4 feito (10/12/2026).**
+  - Os 90 `<button>` crus de `src/app` e `src/components` foram lidos um a um.
+  - Viraram `Button` os que parecem botão: 44, entre links de texto (`variant="link"`), X de remover (`ghost`/`icon-xs`), setas do carrossel, o ícone "Pergunte à IA" e a câmera do avatar.
+  - Os demais ficaram crus, com o motivo anotado (`eslint-disable … -- motivo`): opção de lista, célula de calendário, ponto de carrossel, segmento de alternador próprio, cartão inteiro clicável e cabeçalho de coluna ordenável.
+  - O lint ganhou a regra contra `<button>` cru.
 - **4.5 feito.**
   - Novos `EsqueletoFicha` e `EsqueletoFormulario`, ao lado de `EsqueletoHub` e `EsqueletoLista`.
   - 166 `loading.tsx` novos nos módulos Pessoal, Institucional, Financeiro, Representação, Gestão e Espaços:
@@ -120,7 +142,7 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
     - 39 de lista, em páginas com tabela cujo esqueleto herdado não era de lista;
     - a raiz de Gestão (hub) e a de Espaços (lista).
   - Em Gestão, as subpáginas sem esqueleto (auditoria, controle de acesso, linha do tempo) ganharam o de lista, para não herdar o do hub.
-  - **Pendente:** as páginas de Financeiro, Institucional e Representação que não são lista nem ficha continuam herdando o esqueleto do hub.
+  - Pendência fechada em 10/12/2026: as 10 páginas de Institucional e Oposição que herdavam o esqueleto do hub ganharam o de lista ou de formulário. As 3 que são hubs de fato (Linhas, Organização, Viagens) ficaram com o do hub.
 - **4.6 feito.**
   - A regra de tamanhos de ícone foi escrita.
   - O `⚠` da classificação da CAT virou `TriangleAlert`, e o texto de Abastecimentos que citava o `⚠` foi corrigido.
@@ -529,7 +551,7 @@ grandes.
     - 6 `title` em `Button` viraram `dica`;
     - 2 verdes crus do e-mail (Gestão) viraram `text-success-fg`;
     - 9 exceções ganharam o porquê no comentário (contadores de 16 px, tecla de atalho, código Pix, caixas de dígito, impressão do ofício, `alert` do editor de ofício);
-    - 3 ficaram (2 `select` em Atendimentos e 1 `title` em Cadastros pendentes), em arquivos que outra frente está editando.
+    - 3 ficaram (2 `select` em Atendimentos e 1 `title` em Cadastros pendentes), em arquivos que outra frente está editando. Em 10/12/2026 o lint do projeto inteiro só acusa esses 3; as 62 exceções têm o motivo anotado.
   - Restam 41 avisos de `<table>` crua em telas antigas, a trocar quando cada tela for mexida.
 - **5.4 feito.**
   - `tests/e2e/celular.spec.ts` abre 20 telas a 375 px e falha se a página rolar de lado ou se um elemento passar da borda fora de um contêiner que rola. As 20 passam.

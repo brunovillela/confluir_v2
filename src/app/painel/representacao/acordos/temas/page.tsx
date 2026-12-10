@@ -15,6 +15,7 @@ import { formatarData } from "@/lib/formato"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 export const metadata: Metadata = { title: "Comparar por tema — Confluir" }
 
@@ -198,12 +199,12 @@ export default async function TemasPage({
           {linhas.length === 0 ? (
             <EstadoVazio>Nenhuma cláusula encontrada.</EstadoVazio>
           ) : (
-            <div className="overflow-x-auto rounded-md border">
-              <table className="w-full min-w-max border-collapse text-sm">
-                <thead>
-                  <tr className="bg-muted/40">
+            <div className="overflow-hidden rounded-md border">
+              <Table className="min-w-max">
+                <TableHeader>
+                  <TableRow className="bg-muted/40 hover:bg-muted/40">
                     {colunas.map((c) => (
-                      <th key={c.id} className="w-72 max-w-72 border-b p-3 text-left align-top font-medium">
+                      <TableHead key={c.id} className="h-auto w-72 max-w-72 p-3 align-top whitespace-normal">
                         <Link href={`/painel/representacao/acordos/${c.id}`} className="text-primary hover:underline">
                           {c.titulo}
                         </Link>
@@ -211,25 +212,25 @@ export default async function TemasPage({
                           {c.empresas.join(", ") || "—"}
                           {c.vigenciaFim ? ` · até ${formatarData(c.vigenciaFim)}` : ""}
                         </span>
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {linhas.map((l, i) => (
-                    <tr key={i} className="border-b last:border-b-0">
+                    <TableRow key={i}>
                       {colunas.map((col) => {
                         const c = l.porAcordo.get(col.id)
                         if (!c) {
                           return (
-                            <td key={col.id} className="text-muted-foreground w-72 max-w-72 p-3 align-top text-xs italic">
+                            <TableCell key={col.id} className="text-muted-foreground w-72 max-w-72 p-3 align-top text-xs italic">
                               Não tem
-                            </td>
+                            </TableCell>
                           )
                         }
                         const valores = valoresCitados(c.texto)
                         return (
-                          <td key={col.id} className="w-72 max-w-72 p-3 align-top">
+                          <TableCell key={col.id} className="w-72 max-w-72 p-3 align-top">
                             <p className="font-medium">{rotulo(c)}</p>
                             {valores.length > 0 && (
                               <div className="mt-1 flex flex-wrap gap-1">
@@ -246,13 +247,13 @@ export default async function TemasPage({
                                 {c.texto}
                               </p>
                             </details>
-                          </td>
+                          </TableCell>
                         )
                       })}
-                    </tr>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </>

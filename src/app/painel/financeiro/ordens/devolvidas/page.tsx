@@ -76,7 +76,7 @@ export default async function DevolvidasPage({
       </div>
 
       {cancelada && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ordem {cancelada.slice(0, 40)} cancelada — o motivo ficou na trilha dela.</AlertDescription>
         </Alert>
       )}

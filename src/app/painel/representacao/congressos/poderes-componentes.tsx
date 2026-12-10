@@ -126,6 +126,7 @@ function EscolherPessoa({
         <ul className="grid gap-1">
           {b.achados.map((p) => (
             <li key={p.id}>
+              {/* eslint-disable-next-line no-restricted-syntax -- opção da lista de resultados da busca: não parece botão */}
               <button type="button" className="hover:bg-muted w-full rounded-md border px-2 py-1.5 text-left text-sm" onClick={() => onEscolher(p)}>
                 <span className="font-medium">{p.nome}</span>{" "}
                 <span className="text-muted-foreground">{[p.papel, p.base, p.situacao === "confirmado" ? null : p.situacao.replace("_", " ")].filter(Boolean).join(" · ")}</span>
@@ -730,6 +731,7 @@ export function PoderesNoLink({
             <Input value={b.termo} onChange={(e) => b.mudar(e.target.value)} placeholder="Nome de quem você impugna" aria-label="Buscar participante" />
             {b.buscando && <p className="text-muted-foreground text-xs">Buscando…</p>}
             {b.achados.map((p) => (
+              // eslint-disable-next-line no-restricted-syntax -- opção da lista de resultados da busca: não parece botão
               <button key={p.id} type="button" className="hover:bg-muted rounded-md border px-2 py-1.5 text-left text-sm" onClick={() => setAlvo(p)}>
                 {p.nome} {p.base && <span className="text-muted-foreground">· {p.base}</span>}
               </button>

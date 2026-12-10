@@ -119,7 +119,7 @@ export default async function ProjetoPage({
       </Button>
 
       {salvo && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Projeto salvo com sucesso.
             {ordensTrocadas != null &&
@@ -130,7 +130,7 @@ export default async function ProjetoPage({
         </Alert>
       )}
       {salvo && Number(ficaram) > 0 && (
-        <Alert className="border-warning/40 bg-warning/10">
+        <Alert variant="warning">
           <CircleAlert />
           <AlertDescription>
             <p>

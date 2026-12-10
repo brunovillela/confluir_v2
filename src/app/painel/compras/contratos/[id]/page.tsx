@@ -289,13 +289,13 @@ export default async function ContratoPage({
       </div>
 
       {brutos.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Alteração salva.</AlertDescription>
         </Alert>
       )}
 
       {brutos.finalizado === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Contrato finalizado.
             {Number(brutos.excluidas) > 0 && ` ${brutos.excluidas} parcela(s) ainda não autorizada(s) foram excluídas.`}
@@ -305,12 +305,12 @@ export default async function ContratoPage({
         </Alert>
       )}
       {brutos.reaberto === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Contrato reaberto — volta a seguir a vigência.</AlertDescription>
         </Alert>
       )}
       {c.finalizadoEm && (
-        <Alert className="border-info/40">
+        <Alert variant="info">
           <AlertDescription>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span>
@@ -326,7 +326,7 @@ export default async function ContratoPage({
       )}
 
       {brutos.geradas !== undefined && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {Number(brutos.geradas) > 0
               ? brutos.tipoGerado === "avulso"
@@ -342,13 +342,13 @@ export default async function ContratoPage({
       )}
 
       {brutos.rpaExcluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>RPA excluído, junto com a ordem de pagamento dele.</AlertDescription>
         </Alert>
       )}
 
       {brutos.autorizado !== undefined && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Contrato autorizado — as parcelas recorrentes passam a nascer autorizadas
             {Number(brutos.autorizado) > 0 ? `; ${brutos.autorizado} parcela(s) que já esperavam a nota foram autorizadas` : ""}.
@@ -412,7 +412,7 @@ export default async function ContratoPage({
       )}
 
       {brutos.ordemExcluida === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ordem excluída — saiu do contrato e do Financeiro; a exclusão ficou no histórico dela.</AlertDescription>
         </Alert>
       )}
@@ -428,7 +428,7 @@ export default async function ContratoPage({
       )}
 
       {detalhe.principal && (
-        <Alert className="border-info/40 text-info-fg">
+        <Alert variant="info">
           <AlertDescription className="flex items-center gap-1.5">
             <LinkIcon className="size-3.5" />
             Aditivo do contrato{" "}

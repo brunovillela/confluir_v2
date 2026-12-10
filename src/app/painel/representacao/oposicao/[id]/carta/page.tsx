@@ -65,7 +65,7 @@ export default async function CartaDaCampanhaPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight text-balance">Carta da campanha</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {campanha.nome ?? "Campanha"}: {situacao}{" "}
           <Link href="/painel/representacao/oposicao/carta" className="text-primary underline underline-offset-4">
             Ver o texto da entidade

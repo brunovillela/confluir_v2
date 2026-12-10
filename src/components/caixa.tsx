@@ -102,6 +102,7 @@ function CabecalhoOrdenavel({
   const Icone = !ativa ? ArrowUpDown : ordem.asc ? ArrowUp : ArrowDown
   return (
     <TableHead className={className}>
+      {/* eslint-disable-next-line no-restricted-syntax -- cabeçalho de coluna ordenável: aparece como o texto do cabeçalho, não parece botão */}
       <button
         type="button"
         onClick={() => aoOrdenar(coluna)}

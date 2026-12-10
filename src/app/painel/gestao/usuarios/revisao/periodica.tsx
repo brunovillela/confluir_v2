@@ -118,7 +118,7 @@ export async function RevisaoPeriodica({ acessos, usuarioId }: { acessos: Acesso
           confirmado aqui. Encerrada, a revisão fica como registro de quem confirmou o quê.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-5">
+      <CardContent className="grid gap-4">
         {aberto ? <CicloAberto cicloId={aberto.id} titulo={aberto.titulo} prazo={aberto.prazo} acessoDe={acessoDe} usuarioId={usuarioId} /> : (
           <div className="grid gap-3">
             <p className="text-sm">

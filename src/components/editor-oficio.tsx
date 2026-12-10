@@ -22,7 +22,19 @@ import {
   Undo2,
   type LucideIcon,
 } from "lucide-react"
+import { toast } from "sonner"
 
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 import {
   escreverCorpo,
@@ -294,21 +306,20 @@ function Botao({
   onClick: () => void
 }) {
   return (
-    <button
+    <Button
       type="button"
-      title={atalho ? `${rotulo} (${atalho})` : rotulo}
+      variant="ghost"
+      size="icon"
+      dica={atalho ? `${rotulo} (${atalho})` : rotulo}
       aria-label={rotulo}
       aria-pressed={ativo === undefined ? undefined : ativo}
       // mousedown sem foco: a seleção do texto continua lá.
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={cn(
-        "text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-8 items-center justify-center rounded-md transition-colors",
-        ativo && "bg-muted text-foreground"
-      )}
+      className={cn("text-muted-foreground rounded-md", ativo && "bg-muted text-foreground")}
     >
       <Icone className="size-4" />
-    </button>
+    </Button>
   )
 }
 
@@ -334,6 +345,13 @@ export function EditorOficio({
   const [valor, setValor] = useState(() => escreverCorpo(lerCorpo(valorInicial)))
   const [estado, setEstado] = useState<Estado>({})
   const [titulo, setTitulo] = useState(false)
+  // Diálogo do link: a seleção do editor se perde quando o diálogo abre, então
+  // o trecho fica guardado e é restaurado antes de criar o link.
+  const [linkAberto, setLinkAberto] = useState(false)
+  const [endereco, setEndereco] = useState("https://")
+  const [erroLink, setErroLink] = useState<string | null>(null)
+  const trechoDoLink = useRef<Range | null>(null)
+  const linkPendente = useRef<string | null>(null)
 
   const sincronizar = useCallback(() => {
     if (!editor.current) return
@@ -399,19 +417,43 @@ export function EditorOficio({
 
   const inserirLink = () => {
     const sel = document.getSelection()
-    if (!sel || sel.isCollapsed) {
-      // eslint-disable-next-line no-restricted-syntax -- acompanha o prompt() do link; pede um diálogo próprio (onda 4, pendente)
-      window.alert("Selecione o texto que vai virar link.")
+    if (!sel || sel.isCollapsed || !sel.rangeCount) {
+      toast("Selecione o texto que vai virar link.")
       return
     }
-    const endereco = window.prompt("Endereço do link (https://… ou mailto:…)", "https://")
+    trechoDoLink.current = sel.getRangeAt(0).cloneRange()
+    linkPendente.current = null
+    setEndereco("https://")
+    setErroLink(null)
+    setLinkAberto(true)
+  }
+
+  const aplicarLink = () => {
     const link = linkSeguro(endereco)
     if (!link) {
-      // eslint-disable-next-line no-restricted-syntax -- acompanha o prompt() do link; pede um diálogo próprio (onda 4, pendente)
-      if (endereco && endereco !== "https://") window.alert("Use um endereço que comece com https://, http:// ou mailto:.")
+      setErroLink("Use um endereço que comece com https://, http:// ou mailto:.")
       return
     }
-    executar("createLink", link)
+    // O link é criado quando o diálogo termina de fechar (onCloseAutoFocus),
+    // para o foco não voltar a outro lugar depois de restaurada a seleção.
+    linkPendente.current = link
+    setLinkAberto(false)
+  }
+
+  /** Devolve a seleção guardada ao editor e, se houver, cria o link nela. */
+  const restaurarTrecho = () => {
+    const trecho = trechoDoLink.current
+    const link = linkPendente.current
+    trechoDoLink.current = null
+    linkPendente.current = null
+    if (!editor.current) return
+    editor.current.focus()
+    const sel = document.getSelection()
+    if (trecho && sel) {
+      sel.removeAllRanges()
+      sel.addRange(trecho)
+    }
+    if (link) executar("createLink", link)
   }
 
   return (
@@ -486,6 +528,56 @@ export function EditorOficio({
         )}
       />
       <input type="hidden" name={name} value={valor} />
+      {/* Sem <form> no diálogo: ele fica dentro do formulário do ofício (pela árvore do React) e o submit subiria até lá. */}
+      <Dialog open={linkAberto} onOpenChange={setLinkAberto}>
+        <DialogContent
+          onCloseAutoFocus={(e) => {
+            e.preventDefault()
+            restaurarTrecho()
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Inserir link</DialogTitle>
+            <DialogDescription>O texto selecionado vira um link para este endereço.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Label htmlFor={`${id ?? name}-link`}>Endereço</Label>
+            <Input
+              id={`${id ?? name}-link`}
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              value={endereco}
+              onChange={(e) => {
+                setEndereco(e.target.value)
+                if (erroLink) setErroLink(null)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  aplicarLink()
+                }
+              }}
+              placeholder="https://… ou mailto:…"
+              aria-invalid={erroLink ? true : undefined}
+              aria-describedby={erroLink ? `${id ?? name}-link-erro` : undefined}
+            />
+            {erroLink && (
+              <p id={`${id ?? name}-link-erro`} role="alert" className="text-destructive text-xs">
+                {erroLink}
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setLinkAberto(false)}>
+              Cancelar
+            </Button>
+            <Button type="button" onClick={aplicarLink}>
+              Aplicar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

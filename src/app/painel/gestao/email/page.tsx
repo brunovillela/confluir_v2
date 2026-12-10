@@ -334,7 +334,7 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
             </nav>
           </div>
         </CardHeader>
-        <CardContent className="grid gap-5">
+        <CardContent className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Indicador
               rotulo="E-mails"
@@ -437,7 +437,7 @@ export default async function EmailGestaoPage({ searchParams }: { searchParams: 
             plataforma e o erro aparece aqui.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-5">
+        <CardContent className="grid gap-4">
           {saldo && (
             <div className="grid gap-1 text-sm">
               <p>

@@ -96,7 +96,7 @@ export default async function MinhasFeriasPage({
       </section>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Solicitação enviada — você será avisado quando for autorizada.
           </AlertDescription>

@@ -208,6 +208,7 @@ export function MesclarForm({ fichas, sugerido }: { fichas: FichaMesclagem[]; su
             return (
               <td key={f.id} className={CLASSE_CELULA}>
                 {temEscolha ? (
+                  // eslint-disable-next-line no-restricted-syntax -- valor da célula que se escolhe (opção de lista), não parece botão
                   <button
                     type="button"
                     aria-pressed={selecionado}
@@ -253,6 +254,7 @@ export function MesclarForm({ fichas, sugerido }: { fichas: FichaMesclagem[]; su
       <input type="hidden" name="decisao" value={JSON.stringify(decisao)} />
 
       <div className="bg-card max-h-[calc(100dvh-14rem)] min-h-96 overflow-auto rounded-lg border">
+        {/* eslint-disable-next-line no-restricted-syntax -- grade de comparação lado a lado, com cabeçalho e coluna fixos (sticky) e bordas próprias */}
         <table className="w-full min-w-max border-separate border-spacing-0">
           <colgroup>
             <col className="w-36" />
@@ -289,13 +291,15 @@ export function MesclarForm({ fichas, sugerido }: { fichas: FichaMesclagem[]; su
                     Este é o cadastro que fica
                   </label>
                   <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                    <button
+                    <Button
                       type="button"
-                      className="text-primary hover:underline"
+                      variant="link"
+                      size="xs"
+                      className="h-auto px-0"
                       onClick={() => setCampos(Object.fromEntries(CAMPOS_ESCOLHA.filter((c) => f.valores[c.campo]).map((c) => [c.campo, f.id])))}
                     >
                       Usar tudo deste
-                    </button>
+                    </Button>
                     <Link href={`/painel/filiados/${f.id}`} target="_blank" className="text-primary inline-flex items-center gap-1 hover:underline">
                       Abrir
                       <ExternalLink className="size-3" aria-hidden />
@@ -387,13 +391,15 @@ export function MesclarForm({ fichas, sugerido }: { fichas: FichaMesclagem[]; su
               {fichas.map((f) => (
                 <td key={f.id} className="bg-muted border-b px-3 py-2 text-xs">
                   {f.valores.endereco_logradouro || f.valores.endereco_cep ? (
-                    <button
+                    <Button
                       type="button"
-                      className="text-primary hover:underline"
+                      variant="link"
+                      size="xs"
+                      className="h-auto px-0"
                       onClick={() => setCampos((c) => ({ ...c, ...Object.fromEntries(CAMPOS_ENDERECO.map((k) => [k, f.id])) }))}
                     >
                       Usar o endereço inteiro deste
-                    </button>
+                    </Button>
                   ) : (
                     <span className="text-muted-foreground">Sem endereço</span>
                   )}

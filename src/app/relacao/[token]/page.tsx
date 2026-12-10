@@ -4,6 +4,7 @@ import { CheckCircle2, CircleAlert, Clock, FileCheck2, MinusCircle } from "lucid
 import { Marca } from "@/components/marca"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { dadosDoLink, type MesNoLink } from "@/lib/db/repasse-link"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { rotuloCompetencia } from "@/lib/repasse"
@@ -112,32 +113,30 @@ export default async function RelacaoDescontosPage({ params }: { params: Promise
                 {dados.comunicacoes.map((c) => (
                   <div key={c.id} className="grid gap-3 rounded-lg border p-3">
                     <p className="text-sm font-medium">Envio de {formatarData(c.enviadoEm)}</p>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="text-muted-foreground border-b text-left text-xs">
-                            <th className="py-1.5 font-medium">Ação</th>
-                            <th className="py-1.5 font-medium">Nome</th>
-                            <th className="py-1.5 font-medium">Matrícula</th>
-                            <th className="py-1.5 font-medium">CPF</th>
-                            <th className="py-1.5 font-medium">A partir de</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {c.itens.map((i, n) => (
-                            <tr key={n} className="border-b last:border-0">
-                              <td className={cn("py-1.5 font-medium", i.acao === "inclusao" ? "text-success-fg" : "text-destructive")}>
-                                {i.acao === "inclusao" ? "Incluir" : "Excluir"}
-                              </td>
-                              <td className="py-1.5">{i.nome}</td>
-                              <td className="py-1.5">{i.matricula ?? "—"}</td>
-                              <td className="py-1.5 tabular-nums">{i.cpf ?? "—"}</td>
-                              <td className="py-1.5 tabular-nums">{i.data ? formatarData(i.data) : "—"}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Ação</TableHead>
+                          <TableHead>Nome</TableHead>
+                          <TableHead>Matrícula</TableHead>
+                          <TableHead>CPF</TableHead>
+                          <TableHead>A partir de</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {c.itens.map((i, n) => (
+                          <TableRow key={n}>
+                            <TableCell className={cn("font-medium", i.acao === "inclusao" ? "text-success-fg" : "text-destructive")}>
+                              {i.acao === "inclusao" ? "Incluir" : "Excluir"}
+                            </TableCell>
+                            <TableCell className="whitespace-normal">{i.nome}</TableCell>
+                            <TableCell>{i.matricula ?? "—"}</TableCell>
+                            <TableCell className="tabular-nums">{i.cpf ?? "—"}</TableCell>
+                            <TableCell className="tabular-nums">{i.data ? formatarData(i.data) : "—"}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                     {c.confirmacao ? (
                       <p className="text-success-fg flex items-center gap-1.5 text-sm">
                         <CheckCircle2 className="size-4" />

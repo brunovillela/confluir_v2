@@ -190,7 +190,7 @@ export default async function PeriodoFeriasPage({
 
       {/* Gozo salvo: o aviso fica junto da tabela, onde a tela volta. */}
       {salvo === "1" && !linha && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Salvo com sucesso.</AlertDescription>
         </Alert>
       )}
@@ -216,7 +216,7 @@ export default async function PeriodoFeriasPage({
       ) : (
         <>
           {r.saldo < 0 && (
-            <Alert className="border-warning/40 text-warning-fg">
+            <Alert variant="warning">
               <AlertDescription>
                 Saldo negativo: no dado migrado do Bubble, “dias de direito”
                 guardava o SALDO restante (aqui há {r.gozados} dias gozados
@@ -254,7 +254,7 @@ export default async function PeriodoFeriasPage({
             </CardHeader>
             <CardContent className="grid gap-4">
               {salvo === "1" && linha && (
-                <Alert className="border-success/40 text-success-fg">
+                <Alert variant="success">
                   <AlertDescription>Gozo salvo.</AlertDescription>
                 </Alert>
               )}

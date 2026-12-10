@@ -65,7 +65,7 @@ export default async function QrCodesPage({
       )}
 
       {excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>QR Code excluído.</AlertDescription>
         </Alert>
       )}

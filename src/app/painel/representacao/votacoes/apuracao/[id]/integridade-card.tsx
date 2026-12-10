@@ -54,7 +54,7 @@ export function IntegridadeCard({
           o publicado no relatório e no portal.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-5">
+      <CardContent className="grid gap-4">
         {encerrada && integridade.resultadoHash && (
           <div className="grid gap-2">
             <div className="flex flex-wrap items-center gap-2">

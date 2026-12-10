@@ -110,7 +110,7 @@ export default async function MeuCaixaPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Registro salvo.</AlertDescription>
         </Alert>
       )}
@@ -205,7 +205,7 @@ export default async function MeuCaixaPage({
       )}
 
       {prestacaoAguardando && (
-        <Alert className="border-info/40 text-info-fg">
+        <Alert variant="info">
           <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
             <span>
               Sua prestação de contas de{" "}

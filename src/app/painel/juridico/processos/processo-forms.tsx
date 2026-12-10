@@ -164,6 +164,7 @@ function MultiFiliadoPicker({
                   const jaTem = selecionados.some((f) => f.id === s.id)
                   return (
                     <li key={s.id}>
+                      {/* eslint-disable-next-line no-restricted-syntax -- opção da lista de sugestões (linha inteira clicável): não parece botão */}
                       <button
                         type="button"
                         disabled={jaTem}

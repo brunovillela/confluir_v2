@@ -77,7 +77,7 @@ export function TelegramVinculo({
   return (
     <div className="grid gap-3">
       {desv.desvinculado && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Telegram desvinculado.</AlertDescription>
         </Alert>
       )}

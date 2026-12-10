@@ -3,6 +3,7 @@
 import { Children, useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 /**
@@ -56,16 +57,19 @@ export function Carrossel({
       </div>
       {paginas > 1 && (
         <div className="flex items-center justify-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => ir(atual - 1)}
             disabled={atual === 0}
-            className="text-muted-foreground hover:text-foreground rounded-md p-1 disabled:opacity-30"
+            className="text-muted-foreground rounded-md disabled:opacity-30"
             aria-label="Anterior"
           >
             <ChevronLeft className="size-4" />
-          </button>
+          </Button>
           {Array.from({ length: paginas }, (_, i) => (
+            // eslint-disable-next-line no-restricted-syntax -- ponto do carrossel: não parece botão
             <button
               key={i}
               type="button"
@@ -78,15 +82,17 @@ export function Carrossel({
               )}
             />
           ))}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => ir(atual + 1)}
             disabled={atual >= paginas - 1}
-            className="text-muted-foreground hover:text-foreground rounded-md p-1 disabled:opacity-30"
+            className="text-muted-foreground rounded-md disabled:opacity-30"
             aria-label="Próximo"
           >
             <ChevronRight className="size-4" />
-          </button>
+          </Button>
         </div>
       )}
     </div>

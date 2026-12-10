@@ -62,6 +62,7 @@ export function EnviarContribuicoes({
   const envio2 = useEnvioFormulario(individualAction, individual);
 
   const botaoModo = (valor: "massa" | "individual" | "ia", rotulo: string) => (
+    // eslint-disable-next-line no-restricted-syntax -- segmento de alternador próprio (aria-pressed): não parece botão
     <button
       type="button"
       onClick={() => setModo(valor)}
@@ -314,7 +315,7 @@ export function EnviarContribuicoes({
  */
 export function EscolhaJaLancado({ texto, pendente }: { texto: string; pendente: boolean }) {
   return (
-    <Alert className="border-warning/40">
+    <Alert variant="warning">
       <AlertDescription className="grid gap-2">
         <p>{texto}</p>
         <div className="flex flex-wrap gap-2">

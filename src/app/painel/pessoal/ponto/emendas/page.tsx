@@ -72,7 +72,7 @@ export default async function EmendasPage({ searchParams }: { searchParams: Prom
         </Alert>
       )}
       {sp.excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Período excluído.</AlertDescription>
         </Alert>
       )}

@@ -30,7 +30,7 @@ export function ImportarCatPdf() {
     const duplicada = c?.classe === "duplicada"
     return (
       <div className="grid gap-4">
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             <p className="font-medium">
               Campos preenchidos pela IA — revise antes de salvar.

@@ -74,12 +74,12 @@ export default async function CarreiraFuncionarioPage({
       />
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Lançamento salvo.</AlertDescription>
         </Alert>
       )}
       {excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Lançamento excluído.</AlertDescription>
         </Alert>
       )}

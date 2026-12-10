@@ -177,17 +177,23 @@ export function ReuniaoForm({
               <FileText className="size-4" />
               {reuniao.ataNome ?? "ata.pdf"}
             </a>
-            <button type="button" onClick={() => setRemoverAta(true)} className="text-destructive ml-3 text-xs hover:underline">
+            <Button
+              type="button"
+              variant="link"
+              size="xs"
+              onClick={() => setRemoverAta(true)}
+              className="text-destructive ml-3 h-auto p-0"
+            >
               remover ata
-            </button>
+            </Button>
           </p>
         )}
         {removerAta && (
           <p className="text-muted-foreground text-xs">
             A ata atual será removida ao salvar.{" "}
-            <button type="button" onClick={() => setRemoverAta(false)} className="text-primary hover:underline">
+            <Button type="button" variant="link" size="xs" onClick={() => setRemoverAta(false)} className="h-auto p-0">
               desfazer
-            </button>
+            </Button>
           </p>
         )}
         {ata && <p className="text-success-fg text-sm">Anexada: {ata.nome}</p>}

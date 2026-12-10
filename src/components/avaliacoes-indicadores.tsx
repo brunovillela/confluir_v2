@@ -1,6 +1,7 @@
 import { Star } from "lucide-react"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { rotuloEtiqueta, ROTULO_NOTA, type Indicadores } from "@/lib/hospedagem-avaliacoes-constantes"
 import { cn } from "@/lib/utils"
 
@@ -222,28 +223,28 @@ function Distribuicao({ ind }: { ind: Indicadores }) {
       </ul>
       <details className="text-xs">
         <summary className="text-muted-foreground hover:text-foreground cursor-pointer">Ver em tabela</summary>
-        <table className="mt-2 w-full text-left tabular-nums">
-          <thead className="text-muted-foreground">
-            <tr>
-              <th className="py-1 font-normal">Nota</th>
-              <th className="py-1 text-right font-normal">Avaliações</th>
-              <th className="py-1 text-right font-normal">%</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="mt-2 tabular-nums">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nota</TableHead>
+              <TableHead className="text-right">Avaliações</TableHead>
+              <TableHead className="text-right">%</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {notas.map((n) => (
-              <tr key={n} className="border-t">
-                <td className="py-1">
+              <TableRow key={n}>
+                <TableCell>
                   {n} — {ROTULO_NOTA[n]}
-                </td>
-                <td className="py-1 text-right">{num(ind.distribuicao[n])}</td>
-                <td className="py-1 text-right">
+                </TableCell>
+                <TableCell className="text-right">{num(ind.distribuicao[n])}</TableCell>
+                <TableCell className="text-right">
                   {pct(ind.respondidas ? ind.distribuicao[n] / ind.respondidas : 0)}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </details>
     </div>
   )
@@ -306,24 +307,24 @@ function MediaMensal({ porMes }: { porMes: Indicadores["porMes"] }) {
       </div>
       <details className="text-xs">
         <summary className="text-muted-foreground hover:text-foreground cursor-pointer">Ver em tabela</summary>
-        <table className="mt-2 w-full max-w-md text-left tabular-nums">
-          <thead className="text-muted-foreground">
-            <tr>
-              <th className="py-1 font-normal">Mês</th>
-              <th className="py-1 text-right font-normal">Média</th>
-              <th className="py-1 text-right font-normal">Avaliações</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="mt-2 max-w-md tabular-nums">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Mês</TableHead>
+              <TableHead className="text-right">Média</TableHead>
+              <TableHead className="text-right">Avaliações</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {porMes.map((m) => (
-              <tr key={m.mes} className="border-t">
-                <td className="py-1 first-letter:uppercase">{rotuloMes(m.mes, true)}</td>
-                <td className="py-1 text-right">{num(m.media, 2)}</td>
-                <td className="py-1 text-right">{num(m.quantidade)}</td>
-              </tr>
+              <TableRow key={m.mes}>
+                <TableCell className="first-letter:uppercase">{rotuloMes(m.mes, true)}</TableCell>
+                <TableCell className="text-right">{num(m.media, 2)}</TableCell>
+                <TableCell className="text-right">{num(m.quantidade)}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </details>
     </div>
   )

@@ -140,7 +140,7 @@ export default async function ControleAcessoPage() {
                 Cadastre aqui, instale o agente no computador e digite o código de 6 dígitos no assistente.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-5">
+            <CardContent className="grid gap-4">
               <NovoAgenteForm sedes={sedes} />
               <div className="grid gap-2 border-t pt-4 text-sm">
                 <p className="font-medium">Como instalar no computador da recepção</p>

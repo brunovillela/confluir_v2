@@ -153,7 +153,7 @@ export default async function FaturamentoPage({
       </div>
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Fatura emitida — a ordem de pagamento foi gerada e está em
             autorização no sindicato.

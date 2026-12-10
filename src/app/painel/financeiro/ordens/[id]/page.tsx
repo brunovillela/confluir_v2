@@ -303,7 +303,7 @@ export default async function OrdemPage({
         </p>
       </div>
       {parecidasPagas.length > 0 && (
-        <Alert variant="destructive" className="border-destructive/60 bg-destructive/10">
+        <Alert variant="error">
           <Copy />
           <AlertDescription>
             <p className="font-semibold">Possível SEGUNDO PAGAMENTO da mesma cobrança</p>
@@ -391,7 +391,7 @@ export default async function OrdemPage({
         </Alert>
       )}
       {duplicidade === "desfeita" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Conferência desfeita — o par voltou para a lista de possíveis duplicadas.</AlertDescription>
         </Alert>
       )}
@@ -404,22 +404,22 @@ export default async function OrdemPage({
       )}
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Pagamento registrado — ordem marcada como Paga.</AlertDescription>
         </Alert>
       )}
       {removido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Registro de pagamento removido.</AlertDescription>
         </Alert>
       )}
       {cancelada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ordem cancelada — o motivo ficou no histórico.</AlertDescription>
         </Alert>
       )}
       {corrigida && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {corrigida === "reautorizar"
               ? "Ordem corrigida. O valor passou do que foi aprovado, então ela voltou para autorização."
@@ -430,12 +430,12 @@ export default async function OrdemPage({
         </Alert>
       )}
       {reclassificada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ordem reclassificada — o antes e o depois ficaram no histórico.</AlertDescription>
         </Alert>
       )}
       {estornada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Estorno registrado — a ordem voltou para &quot;Aguardando informações&quot;
             {estornoPendente?.responsavel ? ` e ${estornoPendente.responsavel} foi avisado no sino` : ""}.
@@ -463,12 +463,12 @@ export default async function OrdemPage({
         </Alert>
       )}
       {reenviada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ordem reenviada para autorização.</AlertDescription>
         </Alert>
       )}
       {documentosSalvos && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {documentosSalvos === "pagar"
               ? "Documento fiscal recebido — a ordem já estava autorizada e seguiu para pagamento."
@@ -479,7 +479,7 @@ export default async function OrdemPage({
         </Alert>
       )}
       {situacaoTrocada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Situação alterada — a ordem agora está &quot;{situacao}&quot;.
           </AlertDescription>

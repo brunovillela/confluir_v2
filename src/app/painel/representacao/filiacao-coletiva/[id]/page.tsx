@@ -224,7 +224,7 @@ export default async function ProcessoColetivoPage({
           </CardHeader>
           <CardContent className="grid gap-4">
             {conciliacao.resumo.duvidas > 0 && (
-              <Alert className="border-warning/40 text-warning-fg">
+              <Alert variant="warning">
                 <AlertDescription>
                   <TriangleAlert className="mr-1 inline size-4 align-[-3px]" />
                   {conciliacao.resumo.duvidas} apto(s) casaram só pelo nome —

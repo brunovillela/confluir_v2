@@ -44,6 +44,7 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 function moeda(v: number): string {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
@@ -590,7 +591,7 @@ export function ConfigRpaForm({
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}
@@ -682,25 +683,25 @@ export function ConfigRpaForm({
 
       <fieldset disabled={!podeAjustarTabelas} className="grid gap-2">
         <p className="text-sm font-medium">Tabela progressiva do IRRF (mensal)</p>
-        <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-muted-foreground text-left text-xs">
-              <tr>
-                <th className="px-3 py-2">Faixa</th>
-                <th className="px-3 py-2">Base até (R$)</th>
-                <th className="px-3 py-2">Alíquota (%)</th>
-                <th className="px-3 py-2">Parcela a deduzir (R$)</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="overflow-hidden rounded-lg border">
+          <Table>
+            <TableHeader className="bg-muted/50">
+              <TableRow>
+                <TableHead className="px-3">Faixa</TableHead>
+                <TableHead className="px-3">Base até (R$)</TableHead>
+                <TableHead className="px-3">Alíquota (%)</TableHead>
+                <TableHead className="px-3">Parcela a deduzir (R$)</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {[0, 1, 2, 3, 4].map((i) => {
                 const f = config.irrf_faixas[i]
                 return (
-                  <tr key={i} className="border-t">
-                    <td className="text-muted-foreground px-3 py-1.5 text-xs">
+                  <TableRow key={i}>
+                    <TableCell className="text-muted-foreground px-3 text-xs">
                       {i + 1}ª{i === 4 ? " (sem teto)" : ""}
-                    </td>
-                    <td className="px-3 py-1.5">
+                    </TableCell>
+                    <TableCell className="px-3">
                       {i === 4 ? (
                         <span className="text-muted-foreground text-xs">acima da 4ª</span>
                       ) : (
@@ -711,28 +712,28 @@ export function ConfigRpaForm({
                           className="h-8 w-32"
                         />
                       )}
-                    </td>
-                    <td className="px-3 py-1.5">
+                    </TableCell>
+                    <TableCell className="px-3">
                       <Input
                         name={`faixa_aliquota_${i}`}
                         inputMode="decimal"
                         defaultValue={f ? String(f.aliquota) : ""}
                         className="h-8 w-24"
                       />
-                    </td>
-                    <td className="px-3 py-1.5">
+                    </TableCell>
+                    <TableCell className="px-3">
                       <Input
                         name={`faixa_deduzir_${i}`}
                         inputMode="decimal"
                         defaultValue={f ? String(f.deduzir) : ""}
                         className="h-8 w-32"
                       />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <p className="text-muted-foreground text-xs">
           Estes valores mudam todo ano (teto do INSS e tabela do IRRF) —
@@ -838,7 +839,7 @@ export function AnexarRpaAssinado({
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}

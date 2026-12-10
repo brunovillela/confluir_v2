@@ -48,6 +48,7 @@ export function RegistrarLiberacoes({
           { valor: "individual" as const, rotulo: "Individual", icone: User },
           { valor: "varias" as const, rotulo: "Várias liberações", icone: Users },
         ].map(({ valor, rotulo, icone: Icone }) => (
+          // eslint-disable-next-line no-restricted-syntax -- opção (role="radio") de um alternador próprio: não parece botão
           <button
             key={valor}
             type="button"

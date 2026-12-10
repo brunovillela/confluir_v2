@@ -276,7 +276,7 @@ export default async function GrupoPage({
             <CardHeader>
               <CardTitle className="text-base">Incluir empresa</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-5">
+            <CardContent className="grid gap-4">
               <AdicionarEmpregador grupoId={grupo.id} opcoes={livres} />
               <AdicionarEmpresaExterna grupoId={grupo.id} />
             </CardContent>

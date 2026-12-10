@@ -12,6 +12,7 @@ import { listarPapeis, obterCongresso } from "@/lib/db/congressos"
 import { dadosDoParecer, regrasDePoderes } from "@/lib/db/congressos-poderes"
 import { formatarDataHora } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import { AcoesCaso, ComissaoEParecer, JulgarCaso, LeituraDoParecer, NovoCaso, RecursoNaPlenaria } from "../../poderes-componentes"
 
@@ -214,25 +215,25 @@ function TabelaParecer({ linhas }: { linhas: { rotulo: string; presenciais: numb
   if (!linhas.length) return <p className="text-muted-foreground text-sm">Ninguém credenciado ainda.</p>
   const aDistancia = linhas.some((l) => l.aDistancia)
   return (
-    <table className="w-full text-sm">
-      <thead className="text-muted-foreground text-left text-xs">
-        <tr>
-          <th className="py-1 font-normal"></th>
-          <th className="py-1 text-right font-normal">Presenciais</th>
-          {aDistancia && <th className="py-1 text-right font-normal">A distância</th>}
-          <th className="py-1 text-right font-normal">Votam</th>
-        </tr>
-      </thead>
-      <tbody>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead />
+          <TableHead className="text-right">Presenciais</TableHead>
+          {aDistancia && <TableHead className="text-right">A distância</TableHead>}
+          <TableHead className="text-right">Votam</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {linhas.map((l) => (
-          <tr key={l.rotulo} className="border-t">
-            <td className="py-1">{l.rotulo}</td>
-            <td className="py-1 text-right tabular-nums">{l.presenciais}</td>
-            {aDistancia && <td className="py-1 text-right tabular-nums">{l.aDistancia}</td>}
-            <td className="py-1 text-right tabular-nums">{l.votam}</td>
-          </tr>
+          <TableRow key={l.rotulo}>
+            <TableCell className="whitespace-normal">{l.rotulo}</TableCell>
+            <TableCell className="text-right tabular-nums">{l.presenciais}</TableCell>
+            {aDistancia && <TableCell className="text-right tabular-nums">{l.aDistancia}</TableCell>}
+            <TableCell className="text-right tabular-nums">{l.votam}</TableCell>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   )
 }

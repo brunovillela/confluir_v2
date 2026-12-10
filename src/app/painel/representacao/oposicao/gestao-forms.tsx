@@ -177,7 +177,7 @@ export function ListaOpositores({
           </Alert>
         )}
         {estado.ok && (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <AlertDescription>{estado.ok}</AlertDescription>
           </Alert>
         )}
@@ -313,7 +313,7 @@ export function EncerrarSemCarta({
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}
@@ -387,7 +387,7 @@ export function RegistrarEnvio({
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}
@@ -519,7 +519,7 @@ export function RegrasEntidadeForm({ regras }: { regras: RegrasOposicao }) {
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}
@@ -561,7 +561,7 @@ export function AvisoPrivacidadeForm({ atual, padrao }: { atual: string | null; 
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}

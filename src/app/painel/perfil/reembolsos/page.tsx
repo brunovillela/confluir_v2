@@ -123,7 +123,7 @@ export default async function MeusReembolsosPage({
       )}
 
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Solicitação enviada — você será avisado quando for avaliada.
           </AlertDescription>

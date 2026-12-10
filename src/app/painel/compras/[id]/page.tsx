@@ -587,14 +587,14 @@ export default async function ProcessoCompraPage({
         />
       )}
       {valor_corrigido === "1" && !valorConta?.motivo && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Valor da compra corrigido para o das ordens. Os indicadores de Aquisição já contam o valor novo.
           </AlertDescription>
         </Alert>
       )}
       {reenviada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Ordem reenviada para autorização, com a sua resposta.</AlertDescription>
         </Alert>
       )}
@@ -629,19 +629,19 @@ export default async function ProcessoCompraPage({
         </Alert>
       )}
       {criado === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Processo registrado.</AlertDescription>
         </Alert>
       )}
       {editada === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Compra editada. A auditoria analisou de novo e os alertas da ordem foram atualizados.
           </AlertDescription>
         </Alert>
       )}
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Alteração salva.</AlertDescription>
         </Alert>
       )}

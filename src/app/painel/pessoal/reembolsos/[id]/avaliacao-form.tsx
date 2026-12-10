@@ -194,7 +194,7 @@ export function MarcarPagoBotao({ reembolsoId }: { reembolsoId: string }) {
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}

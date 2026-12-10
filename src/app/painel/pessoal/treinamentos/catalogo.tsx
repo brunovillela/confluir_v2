@@ -48,12 +48,12 @@ export async function CatalogoTreinamentos({ brutos }: { brutos: Record<string, 
     <>
       <LembrarLista chave="treinamentos-turma" url={naLista()} />
       {salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Treinamento salvo.</AlertDescription>
         </Alert>
       )}
       {excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Treinamento excluído.</AlertDescription>
         </Alert>
       )}

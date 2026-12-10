@@ -317,7 +317,7 @@ export default async function AvaliacoesHospedagemPage({
                   </TableHeader>
                   <TableBody>
                     {pag.linhas.map((a) => (
-                      <TableRow key={a.id} className="align-top">
+                      <TableRow key={a.id} className="[&>td]:align-top">
                         <TableCell className="max-w-48 font-medium whitespace-normal">
                           {a.filiadoId ? (
                             <Link href={`/painel/filiados/${a.filiadoId}`} className="hover:underline">

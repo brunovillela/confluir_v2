@@ -21,6 +21,7 @@ import {
   type TabelaSaude,
 } from "@/lib/db/plano-saude"
 import { avisosTabelaANS, CONDICOES_TITULAR, FAIXAS_ANS, idadeEm, moeda, reajustePendente } from "@/lib/plano-saude"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import {
   ApagarContratoBotao,
@@ -237,36 +238,34 @@ export default async function ContratoSaudePage({
 
       <Secao id="produtos" titulo="Produtos" descricao="Os planos do contrato (Básico, Executivo…). Cada um tem a sua tabela de preço.">
         {produtos.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-muted-foreground text-left text-xs">
-                <tr className="border-b">
-                  <th className="py-2 pr-3 font-medium">Produto</th>
-                  <th className="py-2 pr-3 font-medium">Registro ANS</th>
-                  <th className="py-2 pr-3 font-medium">Acomodação</th>
-                  <th className="py-2 pr-3 font-medium">Abrangência</th>
-                  <th className="py-2 font-medium" />
-                </tr>
-              </thead>
-              <tbody>
-                {produtos.map((p) => (
-                  <tr key={p.id} className={`border-b last:border-0 ${p.ativo ? "" : "text-muted-foreground"}`}>
-                    <td className="py-2 pr-3 font-medium">
-                      {p.nome}
-                      {!p.ativo && " (inativo)"}
-                    </td>
-                    <td className="py-2 pr-3">{p.registroAns ?? "—"}</td>
-                    <td className="py-2 pr-3 capitalize">{p.acomodacao ?? "—"}</td>
-                    <td className="py-2 pr-3">{p.abrangencia ?? "—"}</td>
-                    <td className="py-2 text-right whitespace-nowrap">
-                      <EditarLink href={`${aqui}?editar=produto:${p.id}#produtos`} />
-                      <ApagarItemBotao tipo="produto" id={p.id} contratoId={id} pergunta={`Apagar o produto ${p.nome} e as tabelas dele?`} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Produto</TableHead>
+                <TableHead>Registro ANS</TableHead>
+                <TableHead>Acomodação</TableHead>
+                <TableHead>Abrangência</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {produtos.map((p) => (
+                <TableRow key={p.id} className={p.ativo ? "" : "text-muted-foreground"}>
+                  <TableCell className="font-medium whitespace-normal">
+                    {p.nome}
+                    {!p.ativo && " (inativo)"}
+                  </TableCell>
+                  <TableCell>{p.registroAns ?? "—"}</TableCell>
+                  <TableCell className="capitalize">{p.acomodacao ?? "—"}</TableCell>
+                  <TableCell className="whitespace-normal">{p.abrangencia ?? "—"}</TableCell>
+                  <TableCell className="text-right">
+                    <EditarLink href={`${aqui}?editar=produto:${p.id}#produtos`} />
+                    <ApagarItemBotao tipo="produto" id={p.id} contratoId={id} pergunta={`Apagar o produto ${p.nome} e as tabelas dele?`} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
         {editTipo === "produto" && produtos.some((p) => p.id === editId) ? (
           <ProdutoForm contratoId={id} produto={produtos.find((p) => p.id === editId)} cancelarHref={`${aqui}#produtos`} />
@@ -301,25 +300,24 @@ export default async function ContratoSaudePage({
               {lista.length === 0 ? (
                 <p className="text-muted-foreground text-sm">Nenhuma tabela.</p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="text-muted-foreground text-left text-xs">
-                      <tr className="border-b">
-                        <th className="py-2 pr-3 font-medium">Vigência</th>
+                <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Vigência</TableHead>
                         {FAIXAS_ANS.map((f) => (
-                          <th key={f.rotulo} className="py-2 pr-3 text-right font-medium whitespace-nowrap">
+                          <TableHead key={f.rotulo} className="text-right">
                             {f.rotulo}
-                          </th>
+                          </TableHead>
                         ))}
-                        <th className="py-2 font-medium" />
-                      </tr>
-                    </thead>
-                    <tbody>
+                        <TableHead />
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {lista.map((t) => {
                         const avisos = avisosTabelaANS(t.precos)
                         return (
-                          <tr key={t.id} className={`border-b align-top last:border-0 ${t === atual ? "" : "text-muted-foreground"}`}>
-                            <td className="py-2 pr-3 whitespace-nowrap">
+                          <TableRow key={t.id} className={`[&>td]:align-top ${t === atual ? "" : "text-muted-foreground"}`}>
+                            <TableCell>
                               {dataBr(t.inicio)}
                               {t.fim ? ` a ${dataBr(t.fim)}` : ""}
                               {t === atual && (
@@ -332,22 +330,21 @@ export default async function ContratoSaudePage({
                                 {t.percentual !== null ? ` · ${String(t.percentual).replace(".", ",")}%` : ""}
                               </div>
                               {avisos.length > 0 && <div className="text-warning-fg max-w-xs text-xs whitespace-normal">{avisos.join(" ")}</div>}
-                            </td>
+                            </TableCell>
                             {t.precos.map((v, i) => (
-                              <td key={i} className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">
+                              <TableCell key={i} className="text-right tabular-nums">
                                 {moeda(v)}
-                              </td>
+                              </TableCell>
                             ))}
-                            <td className="py-2 text-right whitespace-nowrap">
+                            <TableCell className="text-right">
                               <EditarLink href={`${aqui}?editar=tabela:${t.id}#tabelas`} />
                               <ApagarItemBotao tipo="tabela" id={t.id} contratoId={id} pergunta="Apagar esta tabela de preço?" />
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         )
                       })}
-                    </tbody>
-                  </table>
-                </div>
+                    </TableBody>
+                </Table>
               )}
               {emEdicao ? (
                 <TabelaForm produtoId={p.id} tabela={emEdicao} cancelarHref={`${aqui}#tabelas`} />

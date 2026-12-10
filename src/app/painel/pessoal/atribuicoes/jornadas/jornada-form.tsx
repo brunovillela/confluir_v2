@@ -58,7 +58,7 @@ export function JornadaForm({
         </Alert>
       )}
       {estado.ok && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>{estado.ok}</AlertDescription>
         </Alert>
       )}
@@ -86,6 +86,7 @@ export function JornadaForm({
         </div>
       </div>
       <div className="overflow-x-auto">
+        {/* eslint-disable-next-line no-restricted-syntax -- grade compacta de campos de horário (dia × turno, "às" entre eles), sem bordas nem largura total: Table poria linhas, hover e espaçamento de lista */}
         <table className="text-sm">
           <thead>
             <tr className="text-muted-foreground text-left text-xs">

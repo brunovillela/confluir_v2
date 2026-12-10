@@ -84,7 +84,7 @@ export function DetalheDiaria({
       )}
 
       {salvo && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Avaliação registrada — {solicitacao.beneficiarioTipo === "diretor" ? "o diretor" : "o funcionário"} foi
             notificado.

@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { MesDistribuicao } from "@/lib/ferias-painel"
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
@@ -113,26 +114,26 @@ export function DistribuicaoMensal({
         <summary className="text-muted-foreground hover:text-foreground cursor-pointer">
           Ver em tabela
         </summary>
-        <table className="mt-2 w-full max-w-md text-left tabular-nums">
-          <thead className="text-muted-foreground">
-            <tr>
-              <th className="py-1 font-normal">Mês</th>
-              <th className="py-1 text-right font-normal">Autorizados</th>
-              <th className="py-1 text-right font-normal">Aguardando</th>
-              <th className="py-1 text-right font-normal">Pessoas</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="mt-2 max-w-md tabular-nums">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Mês</TableHead>
+              <TableHead className="text-right">Autorizados</TableHead>
+              <TableHead className="text-right">Aguardando</TableHead>
+              <TableHead className="text-right">Pessoas</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {meses.map((m) => (
-              <tr key={m.mes} className="border-t">
-                <td className="py-1">{MESES_LONGOS[m.mes]}</td>
-                <td className="py-1 text-right">{m.autorizados}</td>
-                <td className="py-1 text-right">{m.aguardando}</td>
-                <td className="py-1 text-right">{m.pessoas}</td>
-              </tr>
+              <TableRow key={m.mes}>
+                <TableCell>{MESES_LONGOS[m.mes]}</TableCell>
+                <TableCell className="text-right">{m.autorizados}</TableCell>
+                <TableCell className="text-right">{m.aguardando}</TableCell>
+                <TableCell className="text-right">{m.pessoas}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </details>
     </div>
   )

@@ -67,7 +67,7 @@ export default async function AsoPage({
 
       {/* Salvo numa linha: o aviso fica junto da lista, onde a tela volta. */}
       {sp.salvo === "1" && !sp.linha && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>ASO salvo.</AlertDescription>
         </Alert>
       )}

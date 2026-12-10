@@ -182,7 +182,7 @@ export default async function RelatorioFontePage({
         }}
       />
       {sp.fonte_limpa && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             {Number(sp.fonte_limpa).toLocaleString("pt-BR")} lançamento(s) desta
             fonte foram excluídos.
@@ -226,22 +226,22 @@ export default async function RelatorioFontePage({
       </div>
 
       {sp.salvo === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Registro salvo.</AlertDescription>
         </Alert>
       )}
       {sp.contribuicao === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Contribuição incluída.</AlertDescription>
         </Alert>
       )}
       {sp.excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Lançamento excluído.</AlertDescription>
         </Alert>
       )}
       {sp.condicoes === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Condição dos cadastros marcados atualizada.
           </AlertDescription>

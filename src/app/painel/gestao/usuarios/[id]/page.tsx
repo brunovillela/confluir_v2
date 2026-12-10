@@ -100,7 +100,7 @@ export default async function AcessoPage({
       </div>
 
       {nova && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Pessoa cadastrada. Escolha os perfis de acesso abaixo e clique em{" "}
             <strong>Conceder login</strong> para enviar o convite por e-mail.
@@ -117,7 +117,7 @@ export default async function AcessoPage({
       )}
 
       {conta && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>
             Conta de função criada. Registre abaixo quem ocupa o posto, escolha os
             perfis de acesso do posto e clique em <strong>Conceder login</strong>.

@@ -90,7 +90,7 @@ export default async function VerificarCertificadoPage({
               </AlertDescription>
             </Alert>
           ) : v.situacao === "assinado" && v.oficioSituacao !== "Cancelado" ? (
-            <Alert className="border-success/40 text-success-fg">
+            <Alert variant="success">
               <BadgeCheck />
               <AlertDescription>
                 Assinatura <strong>válida</strong>: este certificado corresponde a um ofício assinado
@@ -235,7 +235,7 @@ function VerificacaoContrato({
       </div>
       <div className="grid gap-4">
         {valida ? (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <BadgeCheck />
             <AlertDescription>
               Assinatura <strong>válida</strong>: corresponde {feminino ? "a uma" : "a um"} {doc} assinad{feminino ? "a" : "o"} eletronicamente e o
@@ -302,7 +302,7 @@ function VerificacaoDaMocao({ v }: { v: VerificacaoMocao }) {
         <h1 className="mt-6 text-2xl font-semibold tracking-tight">Verificação de moção</h1>
       </div>
       <div className="grid gap-4">
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <BadgeCheck />
           <AlertDescription>
             Moção <strong>autêntica</strong>, registrada no {v.congresso}.
@@ -348,7 +348,7 @@ function VerificacaoDeParticipacao({ v }: { v: VerificacaoCertificado }) {
             </AlertDescription>
           </Alert>
         ) : (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <BadgeCheck />
             <AlertDescription>
               Certificado <strong>autêntico</strong>, emitido pelo {v.congresso}.
@@ -393,7 +393,7 @@ function VerificacaoDeEvento({ v }: { v: VerificacaoCertificadoEvento }) {
             </AlertDescription>
           </Alert>
         ) : (
-          <Alert className="border-success/40 text-success-fg">
+          <Alert variant="success">
             <BadgeCheck />
             <AlertDescription>
               Certificado <strong>autêntico</strong> de participação no evento “{v.evento}”.

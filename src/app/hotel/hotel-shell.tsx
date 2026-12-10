@@ -3,6 +3,7 @@ import { ArrowLeftRight, Eye } from "lucide-react"
 
 import { Marca } from "@/components/marca"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { areasDaConta } from "@/lib/auth"
@@ -124,10 +125,12 @@ export async function HotelShell({
 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
         {somenteConsulta && (
-          <div className="border-info/40 bg-info/10 text-info-fg rounded-md border px-3 py-2 text-sm">
-            Seu acesso a esta área é de <strong>consulta</strong>: dá para ver, mas não registrar
-            nada. Para mudar, fale com o sindicato.
-          </div>
+          <Alert variant="info">
+            <AlertDescription>
+              Seu acesso a esta área é de <strong>consulta</strong>: dá para ver, mas não registrar
+              nada. Para mudar, fale com o sindicato.
+            </AlertDescription>
+          </Alert>
         )}
         {children}
       </main>

@@ -115,7 +115,7 @@ export default async function AgendaPage({
       </div>
 
       {brutos.excluido === "1" && (
-        <Alert className="border-success/40 text-success-fg">
+        <Alert variant="success">
           <AlertDescription>Compromisso excluído.</AlertDescription>
         </Alert>
       )}

@@ -77,7 +77,7 @@ export function ImportarRelatorioIa({
 
   if (resultado) {
     return (
-      <Alert className="border-success/40 text-success-fg">
+      <Alert variant="success">
         <AlertDescription>
           <p className="font-medium">Contribuições registradas.</p>
           <p className="mt-0.5 text-sm">
@@ -98,7 +98,7 @@ export function ImportarRelatorioIa({
     const itens = estado.itens
     return (
       <div className="grid gap-3">
-        <Alert className="border-warning/40">
+        <Alert variant="warning">
           <AlertDescription>
             <p className="font-medium">
               A IA leu {itens.length.toLocaleString("pt-BR")} contribuiç
@@ -192,7 +192,7 @@ export function ImportarRelatorioIa({
 
         {erroConfirm &&
           (jaLancado ? (
-            <Alert className="border-warning/40">
+            <Alert variant="warning">
               <AlertDescription className="grid gap-2">
                 <p>{erroConfirm}</p>
                 <div className="flex flex-wrap gap-2">

@@ -29,7 +29,7 @@ export function CienciaEspelhoForm({ registroId, remessaNome, hash }: { registro
   })
   if (estado.ok)
     return (
-      <Alert className="border-success/40 text-success-fg">
+      <Alert variant="success">
         <AlertDescription>{estado.ok}</AlertDescription>
       </Alert>
     )
