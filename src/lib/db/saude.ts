@@ -482,6 +482,12 @@ export async function atualizarCat(
   registro: RegistroCat
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
+  const { data: antes } = await admin
+    .from("saude_cat")
+    .select("trabalhador_cpf, trabalhador_nome, trabalhador_nascimento")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
   const { error } = await admin
     .from("saude_cat")
     .update({ ...registro, updated_at: new Date().toISOString() })
@@ -492,8 +498,15 @@ export async function atualizarCat(
     return { erro: mensagemErro(error) }
   }
   // Corrigido o nome, o CPF ou o nascimento (conferência), a CAT ainda sem
-  // filiado tenta a ligação de novo. Só preenche vazio: nunca troca a escolhida.
-  if (!registro.filiado_id && (registro.trabalhador_cpf || registro.trabalhador_nome || registro.trabalhador_nascimento)) {
+  // filiado tenta a ligação de novo. Só preenche vazio e só quando um desses
+  // três mudou: a CAT desligada de propósito (à mão, ou as 75 de empregador
+  // divergente em 10/12/2026) não volta a se ligar numa edição qualquer.
+  const mudouIdentificacao =
+    antes &&
+    (["trabalhador_cpf", "trabalhador_nome", "trabalhador_nascimento"] as const).some(
+      (c) => c in registro && String(registro[c] ?? "").trim() !== String(antes[c] ?? "").trim()
+    )
+  if (!registro.filiado_id && mudouIdentificacao) {
     const ligacao = await filiadoDaCatNoBanco(dadosDaCat(registro))
     if (ligacao) {
       await admin
