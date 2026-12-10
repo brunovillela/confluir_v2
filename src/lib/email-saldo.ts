@@ -94,5 +94,7 @@ export function textoAvisoSaldo(nivel: "zerado" | "baixo", s: SaldoEmail, sit: S
     return `${conta} ficou sem créditos. Desde agora o Brevo aceita os e-mails, mas não os entrega (códigos de acesso, avisos, votação), e o sistema não tem como perceber cada um. ${onde} Os e-mails que não saíram não são reenviados sozinhos.`
   }
   const renova = s.renovaEm ? ` A assinatura só renova em ${dataBR(s.renovaEm)}.` : ""
-  return `${conta} tem ${inteiro(s.creditos)} créditos, o suficiente para uns ${sit.dias} ${sit.dias === 1 ? "dia" : "dias"} no ritmo atual (${inteiro(Math.round(mediaDiaria))} e-mails por dia).${renova} Quando acabam, o Brevo aceita os e-mails e não os entrega. ${onde}`
+  // Menos de um dia de saldo: "uns 0 dias" (aviso de 08/12/2026) não diz nada.
+  const duracao = !sit.dias ? "menos de um dia" : `uns ${sit.dias} ${sit.dias === 1 ? "dia" : "dias"}`
+  return `${conta} tem ${inteiro(s.creditos)} ${s.creditos === 1 ? "crédito" : "créditos"}, o suficiente para ${duracao} no ritmo atual (${inteiro(Math.round(mediaDiaria))} e-mails por dia).${renova} Quando acabam, o Brevo aceita os e-mails e não os entrega. ${onde}`
 }

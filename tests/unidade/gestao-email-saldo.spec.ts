@@ -34,5 +34,10 @@ test("saldo do Brevo: zerado, baixo, folgado e renovação antes de acabar", asy
   expect(textoAvisoSaldo("baixo", baixo, situacaoSaldo(baixo, 400, hoje), 400, true)).toBe(
     "A conta de e-mail da plataforma (Brevo) tem 1.200 créditos, o suficiente para uns 3 dias no ritmo atual (400 e-mails por dia). A assinatura só renova em 16/12. Quando acabam, o Brevo aceita os e-mails e não os entrega. Os créditos precisam ser recarregados no Brevo da plataforma."
   )
+  // Menos de um dia de saldo (378 créditos a 889 por dia, 08/12/2026).
+  const quase = s(378, "2026-12-16")
+  expect(textoAvisoSaldo("baixo", quase, situacaoSaldo(quase, 889, hoje), 889, true)).toMatch(
+    /^A conta de e-mail da plataforma \(Brevo\) tem 378 créditos, o suficiente para menos de um dia no ritmo atual \(889 e-mails por dia\)\./
+  )
   expect(textoAvisoSaldo("zerado", s(0), situacaoSaldo(s(0), 400, hoje), 400, false)).toMatch(/^A conta de e-mail da entidade no Brevo ficou sem créditos/)
 })
