@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area";
@@ -150,46 +151,46 @@ export default async function SaudePage() {
       </div>
 
       {/* Indicadores macro */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Indicador
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
           rotulo="CATs registradas"
           valor={resumo.total}
           href="/painel/saude/cat"
         />
-        <Indicador
+        <TileIndicador
           rotulo="Com afastamento"
           valor={resumo.comAfastamento}
-          detalhe={pct(resumo.comAfastamento, resumo.total)}
+          nota={pct(resumo.comAfastamento, resumo.total)}
           href="/painel/saude/cat?afastamento=sim"
         />
-        <Indicador
+        <TileIndicador
           rotulo="Com internação"
           valor={resumo.comInternacao}
-          detalhe={pct(resumo.comInternacao, resumo.total)}
+          nota={pct(resumo.comInternacao, resumo.total)}
           href="/painel/saude/cat?internacao=sim"
         />
-        <Indicador
+        <TileIndicador
           rotulo="Óbitos"
           valor={resumo.obitos}
-          destaque={resumo.obitos > 0}
+          tom={resumo.obitos > 0 ? "atencao" : "normal"}
           href="/painel/saude/cat?obito=sim"
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Indicador rotulo="Empresas envolvidas" valor={resumo.empregadores} />
-        <Indicador
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Empresas envolvidas" valor={resumo.empregadores} />
+        <TileIndicador
           rotulo="Acidente mais recente"
           valor={
             resumo.ultimoAcidente ? formatarData(resumo.ultimoAcidente) : "—"
           }
         />
         {resumo.porTipo.slice(0, 2).map((t) => (
-          <Indicador
+          <TileIndicador
             key={t.rotulo}
             rotulo={t.rotulo}
             valor={t.total}
-            detalhe={pct(t.total, resumo.total)}
+            nota={pct(t.total, resumo.total)}
           />
         ))}
       </div>
@@ -268,41 +269,6 @@ function pct(parte: number, total: number): string | undefined {
   return `${((parte / total) * 100).toFixed(1).replace(".", ",")}% do total`;
 }
 
-function Indicador({
-  rotulo,
-  valor,
-  detalhe,
-  href,
-  destaque,
-}: {
-  rotulo: string;
-  valor: number | string;
-  detalhe?: string;
-  href?: string;
-  destaque?: boolean;
-}) {
-  const conteudo = (
-    <CardContent>
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p
-        className={`mt-1 text-2xl font-semibold tabular-nums ${destaque ? "text-warning-fg" : ""}`}
-      >
-        {typeof valor === "number" ? valor.toLocaleString("pt-BR") : valor}
-      </p>
-      {detalhe && (
-        <p className="text-muted-foreground mt-0.5 text-xs">{detalhe}</p>
-      )}
-    </CardContent>
-  );
-  if (!href) return <Card>{conteudo}</Card>;
-  return (
-    <Link href={href} className="group">
-      <Card className="group-hover:border-primary/40 h-full transition-colors">
-        {conteudo}
-      </Card>
-    </Link>
-  );
-}
 
 function CardArea({
   icone,

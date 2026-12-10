@@ -3,6 +3,7 @@ import Link from "next/link"
 import { DoorOpen, FileSignature, Inbox, Plus } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -75,11 +76,11 @@ export default async function EspacosPage() {
       )}
 
       {esquemaPronto && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <CardResumo rotulo="Espaços cadastrados" valor={linhas.length} />
-          <CardResumo rotulo="Disponíveis" valor={ativos} />
-          <CardResumo rotulo="Com agenda definida" valor={comAgenda} />
-          <CardResumo rotulo="Com bloqueio ativo" valor={bloqueados} />
+        <div className={GRADE_INDICADORES}>
+          <TileIndicador rotulo="Espaços cadastrados" valor={linhas.length} />
+          <TileIndicador rotulo="Disponíveis" valor={ativos} />
+          <TileIndicador rotulo="Com agenda definida" valor={comAgenda} />
+          <TileIndicador rotulo="Com bloqueio ativo" valor={bloqueados} />
         </div>
       )}
 
@@ -166,15 +167,3 @@ export default async function EspacosPage() {
   )
 }
 
-function CardResumo({ rotulo, valor }: { rotulo: string; valor: number }) {
-  return (
-    <Card>
-      <CardContent>
-        <p className="text-muted-foreground text-xs">{rotulo}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">
-          {valor.toLocaleString("pt-BR")}
-        </p>
-      </CardContent>
-    </Card>
-  )
-}

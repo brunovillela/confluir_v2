@@ -22,6 +22,8 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Listas vazias ("Nenhum…", "Sem…") passam a aparecer do mesmo jeito na maior parte das telas, e as abas e alternadores (Extrato/Lista nas Ordens, período em Aquisição, áreas da Diretoria, anos nas fichas do Pessoal) ganham um desenho só.
 - Avisos de "salvo", "enviado" e de atenção passam a ter a mesma cor de fundo em todas as telas, de acordo com o tipo (verde para concluído, amarelo para atenção, azul para informação).
 - Tabelas e botões que ainda tinham desenho próprio (plano de saúde, acertos e uso fora do expediente do ponto, auditoria, temas de acordos, congressos, envio de contribuições, entre outras) passam a seguir o padrão: o mesmo tamanho de letra, o realce ao passar o mouse e o foco pelo teclado.
+- Listas no celular: filiados, funcionários, ordens (visão lista), solicitações de viagem e agendamentos de veículo passam a aparecer em cartões — o nome ou código em cima e cada dado com o nome da coluna ao lado —, sem precisar arrastar a tabela para o lado.
+- Números de destaque das páginas de Financeiro, Hospedagem, Veículos, Cessão de espaços, Jurídico, Saúde e Aquisição passam a ter o mesmo desenho e a mesma grade, que se ajusta à quantidade de números na linha.
 
 ### Filiados
 

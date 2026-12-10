@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FileSignature, Gavel, ListChecks, Scale } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area";
@@ -69,50 +70,50 @@ export default async function JuridicoPage() {
       </div>
 
       {/* Indicadores — Homologações */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Indicador
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador
           rotulo="Homologações"
           valor={ind.total}
           href="/painel/juridico/homologacoes"
         />
-        <Indicador
+        <TileIndicador
           rotulo={`Em ${ind.ano}`}
           valor={ind.noAno}
           href={`/painel/juridico/homologacoes?ano=${ind.ano}`}
         />
-        <Indicador
+        <TileIndicador
           rotulo="De não-filiados"
           valor={ind.naoFiliados}
-          detalhe={pct(ind.naoFiliados, ind.total)}
+          nota={pct(ind.naoFiliados, ind.total)}
           href="/painel/juridico/homologacoes?filiacao=nao_filiados"
         />
-        <Indicador
+        <TileIndicador
           rotulo="De filiados"
           valor={ind.total - ind.naoFiliados}
-          detalhe={pct(ind.total - ind.naoFiliados, ind.total)}
+          nota={pct(ind.total - ind.naoFiliados, ind.total)}
           href="/painel/juridico/homologacoes?filiacao=filiados"
         />
       </div>
 
       {/* Indicadores — Processos */}
       {proc.disponivel && proc.total > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Indicador
+        <div className={GRADE_INDICADORES}>
+          <TileIndicador
             rotulo="Processos"
             valor={proc.total}
             href="/painel/juridico/processos"
           />
-          <Indicador
+          <TileIndicador
             rotulo="Em andamento"
             valor={proc.emAndamento}
             href="/painel/juridico/processos?andamento=abertos"
           />
-          <Indicador
+          <TileIndicador
             rotulo="Finalizados"
             valor={proc.finalizados}
             href="/painel/juridico/processos?andamento=finalizados"
           />
-          <Indicador
+          <TileIndicador
             rotulo="Coletivos"
             valor={proc.coletivos}
             href="/painel/juridico/processos?natureza=coletivo"
@@ -196,37 +197,6 @@ function pct(parte: number, total: number): string | undefined {
   return `${((parte / total) * 100).toFixed(1).replace(".", ",")}% do total`;
 }
 
-function Indicador({
-  rotulo,
-  valor,
-  detalhe,
-  href,
-}: {
-  rotulo: string;
-  valor: number | string;
-  detalhe?: string;
-  href?: string;
-}) {
-  const conteudo = (
-    <CardContent>
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">
-        {typeof valor === "number" ? valor.toLocaleString("pt-BR") : valor}
-      </p>
-      {detalhe && (
-        <p className="text-muted-foreground mt-0.5 text-xs">{detalhe}</p>
-      )}
-    </CardContent>
-  );
-  if (!href) return <Card>{conteudo}</Card>;
-  return (
-    <Link href={href} className="group">
-      <Card className="group-hover:border-primary/40 h-full transition-colors">
-        {conteudo}
-      </Card>
-    </Link>
-  );
-}
 
 function CardArea({
   icone,

@@ -571,7 +571,7 @@ export default async function OrdensPage({
       {lista && (
       <>
       <div className="overflow-hidden rounded-xl border">
-        <Table>
+        <Table cartoesNoCelular>
           <TableHeader>
             <TableRow className="bg-muted/50">
               <TableHead>Código</TableHead>

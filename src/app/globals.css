@@ -740,3 +740,71 @@ a.hud-cartao:hover,
 @media print {
   [data-slot="table-container"] { mask-image: none; }
 }
+
+/* Tabela em cartões no celular (opt-in: <Table cartoesNoCelular>, 10/12/2026).
+   Abaixo de 640 px cada linha é um bloco: a 1ª célula é o título, as demais
+   trazem o rótulo da coluna (data-rotulo, copiado do cabeçalho em
+   ui/table.tsx) à esquerda e o valor à direita. Célula sem rótulo (ações,
+   checkbox) ocupa a linha inteira. `.hidden` continua escondida. */
+@media (width < 40rem) {
+  [data-slot="table-container"]:has(> table[data-cartoes]) {
+    overflow-x: visible;
+    mask-image: none;
+    animation: none;
+  }
+  table[data-cartoes] { min-width: 0 !important; }
+  table[data-cartoes] > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  table[data-cartoes] > tbody > tr,
+  table[data-cartoes] > tfoot > tr {
+    display: grid;
+    gap: 0.125rem;
+    padding-block: 0.625rem;
+  }
+  table[data-cartoes] > tbody > tr > td:not(.hidden),
+  table[data-cartoes] > tfoot > tr > td:not(.hidden) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.125rem 0.25rem;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+  /* O conteúdo encolhe (texto com `truncate` ganha reticências). */
+  table[data-cartoes] > tbody > tr > td > *,
+  table[data-cartoes] > tfoot > tr > td > * { min-width: 0; }
+  table[data-cartoes] > tbody > tr > td[data-rotulo]:not([data-rotulo=""])::before,
+  table[data-cartoes] > tfoot > tr > td[data-rotulo]:not([data-rotulo=""])::before {
+    content: attr(data-rotulo);
+    flex-shrink: 0;
+    max-width: 45%;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    text-align: left;
+  }
+  /* Título do cartão: a 1ª célula, sem rótulo, em destaque. */
+  table[data-cartoes] > tbody > tr:not([data-linha-inteira]) > td:first-child {
+    justify-content: flex-start;
+    text-align: left;
+    font-weight: 500;
+    font-size: var(--text-sm);
+  }
+  table[data-cartoes] > tbody > tr > td:first-child::before { content: none !important; }
+  /* Sem rótulo (ações, checkbox) e linha inteira (vazio, grupo): à esquerda. */
+  table[data-cartoes] > tbody > tr > td[data-rotulo=""],
+  table[data-cartoes] > tbody > tr[data-linha-inteira] > td {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}

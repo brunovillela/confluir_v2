@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area";
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile";
 import { PessoaNome } from "@/components/pessoa-nome";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -323,15 +324,15 @@ export default async function VeiculosPage({
         ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <CardResumo rotulo="Frota ativa" valor={resumo.frotaAtiva} />
-        <CardResumo rotulo="Em uso agora" valor={resumo.emUso ?? "—"} />
-        <CardResumo
+      <div className={GRADE_INDICADORES}>
+        <TileIndicador rotulo="Frota ativa" valor={resumo.frotaAtiva} />
+        <TileIndicador rotulo="Em uso agora" valor={resumo.emUso ?? "—"} />
+        <TileIndicador
           rotulo="Solicitações pendentes"
           valor={resumo.solicitacoesPendentes ?? "—"}
           href={recepcao ? "/painel/veiculos/agendamentos" : undefined}
         />
-        <CardResumo rotulo="Em manutenção" valor={resumo.emManutencao} />
+        <TileIndicador rotulo="Em manutenção" valor={resumo.emManutencao} />
       </div>
 
       {!resumo.disponivel && (
@@ -574,29 +575,3 @@ function OndeEsta({ veiculo: v }: { veiculo: VeiculoLinha }) {
   );
 }
 
-function CardResumo({
-  rotulo,
-  valor,
-  href,
-}: {
-  rotulo: string;
-  valor: number | string;
-  href?: string;
-}) {
-  const conteudo = (
-    <CardContent>
-      <p className="text-muted-foreground text-xs">{rotulo}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">
-        {typeof valor === "number" ? valor.toLocaleString("pt-BR") : valor}
-      </p>
-    </CardContent>
-  );
-  if (!href) return <Card>{conteudo}</Card>;
-  return (
-    <Link href={href} className="group">
-      <Card className="group-hover:border-primary/40 transition-colors">
-        {conteudo}
-      </Card>
-    </Link>
-  );
-}

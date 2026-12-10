@@ -91,7 +91,14 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
   - Pendências (10/12/2026):
     - **Enchimento das caixas, feito.** A contagem mostrou um padrão: `p-3` (292) é a caixa normal, `p-2` é o item compacto e `p-4` a zona solta. Os 22 `p-2.5` passaram a `p-3`, e a regra está no DESIGN.md.
     - **`gap` nos `Card`, feito.** `gap-4`, `gap-3` e `gap-2` seguem a densidade do conteúdo. Os 19 `gap-5` passaram a `gap-4`, e a regra está no DESIGN.md.
-    - **Unificação dos indicadores, não feita.** `KpiHud` é do Painel, `TileIndicador` dos módulos, e os cartões de número feitos à mão de cada hub pedem redesenho tela a tela, sem regra que dê para aplicar às cegas.
+    - **Unificação dos indicadores, feita nos hubs.**
+      - O `TileIndicador` virou o indicador do sistema: ganhou `tom` (atenção/erro), `icone`, `moldura="caixa"`, aceita número (formatado em pt-BR) e veio com a grade única `GRADE_INDICADORES`.
+      - Migraram os hubs de Financeiro, Hospedagem, Veículos, Espaços, Jurídico e Saúde. Os cartões de número eram feitos à mão em cada um, com 3 desenhos diferentes. Aquisição já usava o componente e passou à grade única.
+      - **Ficaram:**
+        - Filiados, que tem alterações de outra frente em andamento;
+        - as filas do dia do Financeiro, que são uma lista de filas com contagem e não um indicador;
+        - o `KpiHud` do Painel, que é identidade à parte;
+        - as cerca de 25 funções locais `Indicador`/`Numero` nas telas de detalhe (`[id]`: votações, eventos, veículo, grupos…), que trocam quando cada tela for mexida.
 - **3.4 feito.**
   - O `EstadoVazio` do portal passou a `components/estado-vazio.tsx`, com ícone opcional e a frase como filho. O caminho antigo reexporta.
   - 140 parágrafos "Nenhum…/Sem…" centralizados, em 123 arquivos, passaram a usá-lo. `py-6`/`py-8`/`py-10` viraram um só; os `py-4`/`py-2` de espaço apertado ficaram.
@@ -108,7 +115,10 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
       - importação de congressos com cabeçalho fixo;
       - tabelas de dados dos gráficos.
     - O `align-top` em `TableRow` não fazia efeito, porque o `TableCell` fixa `align-middle`. Passou a `[&>td]:align-top` em todas as linhas que o usavam.
-    - **Listas em cartões no celular, não feito.** Pede um desenho por lista. O teste de celular garante que nada passa da borda.
+    - **Listas em cartões no celular, feito.**
+      - `<Table cartoesNoCelular>` (opção do `Table`; o padrão não muda): abaixo de 640 px cada linha vira um bloco, com título e rótulo da coluna.
+      - Aplicado às 5 listas da avaliação: filiados, funcionários, ordens (visão lista), solicitações de viagem e agendamentos de veículo (2 tabelas).
+      - O teste de celular passou a abrir essas listas e falha se uma lista em cartões rolar de lado ou mostrar o cabeçalho. Foi esse teste que achou a descrição da ordem, que não encolhia.
 
 **Situação (10/12/2026): Onda 4 em parte.** As regras estão no DESIGN.md, em "Retorno ao usuário e acabamento".
 

@@ -326,7 +326,7 @@ export default async function FiliadosPage({
       </div>
 
       <div className="overflow-hidden rounded-xl border">
-        <Table>
+        <Table cartoesNoCelular>
           <TableHeader>
             <TableRow className="bg-muted/50">
               <CabecalhoOrdenavel filtros={filtros} campo="nome">

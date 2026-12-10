@@ -27,7 +27,7 @@ import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area";
 import { compacto, moeda, rotuloMes } from "@/components/graficos/base";
 import { GraficoColunas } from "@/components/graficos/colunas";
 import { BarraProporcao, GraficoRanking } from "@/components/graficos/ranking";
-import { TileIndicador } from "@/components/graficos/tile";
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile";
 import { requirePermissao } from "@/lib/auth";
 import { listarDepartamentos, listarMinhasSolicitacoes, resumoCompras } from "@/lib/db/compras";
 import { escopoComprasDoUsuario } from "@/lib/db/compras-acesso";
@@ -375,7 +375,7 @@ export default async function ComprasPage({
                 </AlertDescription>
               </Alert>
             )}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className={GRADE_INDICADORES}>
               <TileIndicador
                 rotulo="Total comprado"
                 valor={compacto(ind.total, true)}

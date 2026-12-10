@@ -278,7 +278,7 @@ export default async function AgendamentosPage({
             Nenhum veículo fora da garagem.
           </p>
         ) : (
-          <Table>
+          <Table cartoesNoCelular>
             <TableHeader>
               <TableRow>
                 <TableHead>Veículo</TableHead>
@@ -335,7 +335,7 @@ export default async function AgendamentosPage({
         {historico.length === 0 ? (
           <p className="text-muted-foreground text-sm">Nada encerrado ainda.</p>
         ) : (
-          <Table>
+          <Table cartoesNoCelular>
             <TableHeader>
               <TableRow>
                 <TableHead>Retirada</TableHead>

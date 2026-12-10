@@ -28,7 +28,7 @@ import { EsqueletoFicha, EsqueletoFormulario, EsqueletoLista } from "@/component
 import { KpiHud } from "@/components/painel/hud"
 import { Paginacao } from "@/components/paginacao"
 import { AbasLink } from "@/components/pessoal/abas-link"
-import { TileIndicador } from "@/components/graficos/tile"
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { CampoArquivo } from "@/components/ui/campo-arquivo"
 import { confirmar } from "@/components/ui/confirmacao"
 import { ErroNoCampo } from "@/components/ui/erro-no-campo"
@@ -644,8 +644,11 @@ export function StyleGuideContent() {
 
       {/* ── Dados ──────────────────────────────────────────────────── */}
       <Secao titulo="Tabela · Progresso · Skeleton · Avatar">
+        <p className="text-muted-foreground text-xs">
+          Com <code>cartoesNoCelular</code>, abaixo de 640 px cada linha vira um cartão (reduza a janela para ver).
+        </p>
         <div className="max-h-44 overflow-auto rounded-lg border">
-          <Table>
+          <Table cartoesNoCelular>
             <TableHeader className="bg-card sticky top-0">
               <TableRow>
                 <TableHead>Filiado</TableHead>
@@ -829,10 +832,19 @@ export function StyleGuideContent() {
             <Paginacao total={137} pagina={2} totalPaginas={5} porPagina={30} padrao={30} />
           </Suspense>
         </Linha>
-        <Linha rotulo="TileIndicador (cartão de número nos módulos)">
-          <div className="grid w-full gap-3 sm:grid-cols-2">
-            <TileIndicador rotulo="Filiados ativos" valor="4.812" delta={{ texto: "+38", sinal: 1 }} deltaRotulo="no mês" sparkline={[4700, 4720, 4731, 4740, 4752, 4760, 4771, 4775, 4790, 4798, 4805, 4812]} />
-            <TileIndicador rotulo="Ordens vencidas" valor="3" delta={{ texto: "+2", sinal: 1 }} deltaRotulo="na semana" subirEhBom={false} />
+        <Linha rotulo="TileIndicador em GRADE_INDICADORES (o número de destaque dos hubs)">
+          <div className={`w-full ${GRADE_INDICADORES}`}>
+            <TileIndicador rotulo="Filiados ativos" valor={4812} delta={{ texto: "+38", sinal: 1 }} deltaRotulo="no mês" sparkline={[4700, 4720, 4731, 4740, 4752, 4760, 4771, 4775, 4790, 4798, 4805, 4812]} />
+            <TileIndicador rotulo="Ordens vencidas" valor={3} tom="erro" nota="R$ 1.240,00" icone={TriangleAlert} href="/style-guide" />
+            <TileIndicador rotulo="A vencer em 7 dias" valor={5} tom="atencao" nota="R$ 3.100,00" />
+            <TileIndicador rotulo="Pagas no mês" valor="R$ 48.900" nota="112 ordens" icone={CheckCircle2} />
+          </div>
+        </Linha>
+        <Linha rotulo='TileIndicador moldura="caixa" (números dentro de um cartão)'>
+          <div className="grid w-full gap-3 sm:grid-cols-3">
+            <TileIndicador moldura="caixa" rotulo="Aptos" valor={1350} />
+            <TileIndicador moldura="caixa" rotulo="Votaram" valor={912} nota="67,6%" />
+            <TileIndicador moldura="caixa" rotulo="Com erro de envio" valor={4} tom="atencao" />
           </div>
         </Linha>
         <Linha rotulo="KpiHud (só no Painel, dentro de .hud-fundo)">

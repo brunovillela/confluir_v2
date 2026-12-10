@@ -18,6 +18,9 @@ const TELAS = [
   "/painel/filiados/lista",
   "/painel/financeiro",
   "/painel/financeiro/ordens",
+  "/painel/financeiro/ordens?visao=lista",
+  "/painel/pessoal/funcionarios",
+  "/painel/institucional/viagens/solicitacoes",
   "/painel/compras",
   "/painel/compras/contratos",
   "/painel/compras/avaliacoes",
@@ -100,6 +103,14 @@ test.describe.serial("celular (375 px)", () => {
       const r = await estouros(page)
       expect(r.documento, `a página rola de lado ${r.documento} px; elementos: ${JSON.stringify(r.elementos)}`).toBeLessThanOrEqual(1)
       expect(r.elementos, "elementos passando da borda direita").toEqual([])
+      // Lista em cartões (<Table cartoesNoCelular>): nada rola de lado dentro dela.
+      const cartoes = await page.$$eval("table[data-cartoes]", (ts) =>
+        (ts as HTMLTableElement[]).map((t) => ({ sobra: t.parentElement!.scrollWidth - t.parentElement!.clientWidth, cabecalhoVisivel: t.tHead ? t.tHead.getBoundingClientRect().height > 1 : false }))
+      )
+      for (const c of cartoes) {
+        expect(c.sobra, "lista em cartões rolando de lado").toBeLessThanOrEqual(1)
+        expect(c.cabecalhoVisivel, "cabeçalho da tabela à mostra no modo cartões").toBe(false)
+      }
     })
   }
 })

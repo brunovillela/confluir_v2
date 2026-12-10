@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { BookText, ChartColumn, FileOutput, Landmark, CircleDollarSign, ClipboardCheck, CreditCard, Receipt, ShieldCheck, Undo2, Wallet } from "lucide-react";
 
 import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area";
+import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile";
 import { Donut } from "@/components/grafico-donut";
 import {
   Card,
@@ -248,22 +249,9 @@ export default async function FinanceiroPage() {
         </details>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={GRADE_INDICADORES}>
         {indicadores.map((ind) => (
-          <Card key={ind.titulo}>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardDescription>{ind.titulo}</CardDescription>
-                <ind.icone className="text-muted-foreground size-4" />
-              </div>
-              <CardTitle className="text-2xl tabular-nums">
-                {ind.valor}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-xs">{ind.detalhe}</p>
-            </CardContent>
-          </Card>
+          <TileIndicador key={ind.titulo} rotulo={ind.titulo} valor={ind.valor} nota={ind.detalhe} icone={ind.icone} />
         ))}
       </div>
 

@@ -188,7 +188,7 @@ export default async function ViagensPage({
             </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
-              <Table>
+              <Table cartoesNoCelular>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-14">Nº</TableHead>

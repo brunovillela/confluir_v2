@@ -120,6 +120,18 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
 - **Tabelas**: sempre `Table` (ui/table.tsx). Quando a tabela é mais larga que
   a tela, a borda do lado com mais colunas esmaece sozinha (CSS em
   globals.css, `[data-slot="table-container"]`) — não precisa fazer nada.
+- **Lista em cartões no celular**: `<Table cartoesNoCelular>` nas listas mais
+  usadas no celular (filiados, funcionários, ordens, viagens, agendamentos).
+  Abaixo de 640 px cada linha vira um bloco: a 1ª célula é o título, as demais
+  trazem o rótulo da coluna (tirado do cabeçalho; `data-rotulo` no `TableHead`
+  troca o texto) e as colunas `hidden sm|md|lg:table-cell` continuam escondidas.
+  Por isso: a 1ª coluna é a que identifica a linha (nome, código), e o que não
+  cabe no cartão fica com `hidden md:table-cell`.
+- **Indicadores (números de destaque)**: sempre `TileIndicador`, numa
+  `GRADE_INDICADORES` (1 coluna no celular, 2 de `sm`, quantas couberem de
+  `lg`). `tom="atencao" | "erro"` pinta o número; `icone` vai ao lado do
+  rótulo; `moldura="caixa"` para números dentro de um cartão; `valor` numérico
+  sai em pt-BR. Nada de cartão de número feito à mão.
 
 ## Retorno ao usuário e acabamento (onda 4, 10/12/2026)
 
@@ -172,7 +184,7 @@ um cartão à mão, procure aqui.
 | Modo de ver, período | `Alternador` / `AbasVisao` | alternador.tsx, abas-visao.tsx |
 | Lista longa | `Paginacao` + `lerPaginacao`/`paginar` | paginacao.tsx, lib/paginacao.ts |
 | Lista vazia | `EstadoVazio` | estado-vazio.tsx |
-| Número de módulo | `TileIndicador` | graficos/tile.tsx |
+| Número de destaque | `TileIndicador` em `GRADE_INDICADORES` | graficos/tile.tsx |
 | Número do Painel | `KpiHud` dentro de `.hud-fundo` | painel/hud.tsx |
 | Carregamento | `EsqueletoHub/Lista/Ficha/Formulario` | layout/esqueleto-hub.tsx |
 
