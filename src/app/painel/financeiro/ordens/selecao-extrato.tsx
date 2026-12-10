@@ -135,7 +135,7 @@ export function BarraSelecao({ debitos, hoje }: { debitos: { id: string; nome: s
         </Button>
         <form action={acaoProc} {...envioProc}>
           <input type="hidden" name="ordens" value={ids.join(",")} />
-          <Button type="submit" variant="outline" size="sm" disabled={marcando} title="As marcadas que estão A pagar passam a Processando (pagamento feito no banco, ainda sem registro)">
+          <Button type="submit" variant="outline" size="sm" disabled={marcando} dica="As marcadas que estão A pagar passam a Processando (pagamento feito no banco, ainda sem registro)">
             {marcando ? <Loader2 className="animate-spin" /> : <Hourglass />}
             Marcar como Processando
           </Button>

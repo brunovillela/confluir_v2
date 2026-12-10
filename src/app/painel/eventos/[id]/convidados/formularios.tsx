@@ -210,7 +210,7 @@ export function RemoverConvidado({
         size="sm"
         disabled={pendente}
         aria-label={`Remover ${nome}`}
-        title={`Remover ${nome}`}
+        dica={`Remover ${nome}`}
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

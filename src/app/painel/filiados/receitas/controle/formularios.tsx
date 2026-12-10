@@ -25,6 +25,7 @@ import {
   salvarExcecaoAction,
 } from "./actions"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 function Mensagem({ estado }: { estado: EstadoForm }) {
   if (estado.erro) return <p className="text-destructive text-sm">{estado.erro}</p>
@@ -228,7 +229,7 @@ export function DesfazerEvento({ id, empresaId }: { id: string; empresaId: strin
     <form action={acao} className="inline">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="empresa_id" value={empresaId} />
-      <Button type="submit" variant="ghost" size="sm" className="px-2 text-xs" disabled={pendente} title="Desfazer este registro">
+      <Button type="submit" variant="ghost" size="sm" className="px-2 text-xs" disabled={pendente} dica="Desfazer este registro">
         {pendente ? <Loader2 className="animate-spin" /> : <Undo2 />}
         Desfazer
       </Button>
@@ -275,9 +276,7 @@ function RemoverContato({ empresaId, contatoId }: { empresaId: string; contatoId
   return (
     <form
       action={acao}
-      onSubmit={(e) => {
-        if (!confirm("Remover este contato da folha?")) e.preventDefault()
-      }}
+      onSubmit={(e) => confirmarEnvio(e, "Remover este contato da folha?")}
     >
       <input type="hidden" name="empresa_id" value={empresaId} />
       <input type="hidden" name="contato_id" value={contatoId} />

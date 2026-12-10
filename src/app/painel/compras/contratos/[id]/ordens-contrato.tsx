@@ -249,7 +249,7 @@ export function AcoesLinhaOrdem({
     <div className="flex items-center justify-end gap-1">
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8" title="Editar ordem" aria-label={`Editar a ordem ${ordem.codigo ?? ""}`}>
+          <Button variant="ghost" size="icon" className="size-8" dica="Editar ordem" aria-label={`Editar a ordem ${ordem.codigo ?? ""}`}>
             <Pencil />
           </Button>
         </DialogTrigger>
@@ -317,7 +317,7 @@ export function AcoesLinhaOrdem({
           size="icon"
           className="text-destructive hover:text-destructive size-8"
           disabled={pendExcluir}
-          title="Excluir ordem"
+          dica="Excluir ordem"
           aria-label={`Excluir a ordem ${ordem.codigo ?? ""}`}
         >
           {pendExcluir ? <Loader2 className="animate-spin" /> : <Trash2 />}
@@ -446,7 +446,7 @@ export function ClassificarOrdem({
         size="sm"
         className="px-2 text-xs"
         disabled={pendente}
-        title={para === "parcela" ? "É uma parcela prevista do contrato" : "É um pagamento fora das parcelas"}
+        dica={para === "parcela" ? "É uma parcela prevista do contrato" : "É um pagamento fora das parcelas"}
       >
         {pendente ? <Loader2 className="animate-spin" /> : <ArrowLeftRight />}
         {para === "parcela" ? "É parcela" : "É avulso"}

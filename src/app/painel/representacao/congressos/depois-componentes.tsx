@@ -173,14 +173,14 @@ export function PerguntasDaPesquisa({ congressoId, perguntas, travada }: { congr
                 </span>
               </div>
               <div className="flex gap-1">
-                <Button size="icon" variant="ghost" className="size-8" title="Subir" aria-label={`Subir a pergunta ${i + 1}`} disabled={pendente || i === 0} onClick={() => rodar(() => moverPerguntaAction(congressoId, p.id, "subir"))}>
+                <Button size="icon" variant="ghost" className="size-8" dica="Subir" aria-label={`Subir a pergunta ${i + 1}`} disabled={pendente || i === 0} onClick={() => rodar(() => moverPerguntaAction(congressoId, p.id, "subir"))}>
                   <ArrowUp />
                 </Button>
                 <Button
                   size="icon"
                   variant="ghost"
                   className="size-8"
-                  title="Descer"
+                  dica="Descer"
                   aria-label={`Descer a pergunta ${i + 1}`}
                   disabled={pendente || i === perguntas.length - 1}
                   onClick={() => rodar(() => moverPerguntaAction(congressoId, p.id, "descer"))}
@@ -189,14 +189,14 @@ export function PerguntasDaPesquisa({ congressoId, perguntas, travada }: { congr
                 </Button>
                 {!travada && (
                   <>
-                    <Button size="icon" variant="ghost" className="size-8" title="Editar" aria-label={`Editar a pergunta ${i + 1}`} onClick={() => setEditando(p.id)}>
+                    <Button size="icon" variant="ghost" className="size-8" dica="Editar" aria-label={`Editar a pergunta ${i + 1}`} onClick={() => setEditando(p.id)}>
                       <Pencil />
                     </Button>
                     <Button
                       size="icon"
                       variant="ghost"
                       className="size-8"
-                      title="Excluir"
+                      dica="Excluir"
                       aria-label={`Excluir a pergunta ${i + 1}`}
                       disabled={pendente}
                       onClick={async () => {

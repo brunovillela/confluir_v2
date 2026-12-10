@@ -54,7 +54,7 @@ export function CopiarLinkBotao({
         onClick={copiar}
         disabled={estado === "gerando"}
         className="px-2"
-        title="Copia o link para enviar por WhatsApp ou outro meio"
+        dica="Copia o link para enviar por WhatsApp ou outro meio"
       >
         {estado === "gerando" ? (
           <Loader2 className="animate-spin" />

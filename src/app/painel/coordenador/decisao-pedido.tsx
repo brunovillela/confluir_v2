@@ -8,6 +8,7 @@ import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { type EstadoForm } from "@/lib/contas"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { ErroNoCampo } from "@/components/ui/erro-no-campo"
 
 /**
  * Decidir um pedido da equipe na área do coordenador. `recusar` ausente =
@@ -33,12 +34,13 @@ export function DecisaoPedido({
         const valor = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)?.value
         if (valor === aprovar.valor) confirmarEnvio(e, pergunta)
         else if (!motivo.trim()) {
-          alert("Informe o motivo da recusa.")
+          setFalta({ erro: "Informe o motivo da recusa.", campo: "motivo" })
           e.preventDefault()
         }
       },
   })
   const [motivo, setMotivo] = useState("")
+  const [falta, setFalta] = useState<{ erro?: string; campo?: string }>({})
 
   if (estado.ok) return <p className="text-success-fg text-xs font-medium">{estado.ok}</p>
 
@@ -47,13 +49,17 @@ export function DecisaoPedido({
       action={formAction} {...envio}
       className="grid justify-items-end gap-1.5"
     >
+      <ErroNoCampo estado={falta} />
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-wrap items-center justify-end gap-2">
         {recusar && (
           <Input
             name="motivo"
             value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
+            onChange={(e) => {
+            setMotivo(e.target.value)
+            setFalta({})
+          }}
             placeholder="Motivo (para recusar)"
             className="h-8 w-48 text-sm"
           />

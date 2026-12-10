@@ -26,6 +26,7 @@ import {
   marcarCreditoUsadoAction,
   registrarCancelamentoCompraAction,
 } from "./actions"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 type Estado = { erro?: string; ok?: string; avisos?: string[] }
 
@@ -255,9 +256,7 @@ export function DarCreditoComoPerdido({ processoId, fornecimentoId }: { processo
   return (
     <form
       action={acao}
-      onSubmit={(e) => {
-        if (!confirm("Dar este crédito vencido como perdido? Ele sai da lista de créditos.")) e.preventDefault()
-      }}
+      onSubmit={(e) => confirmarEnvio(e, "Dar este crédito vencido como perdido? Ele sai da lista de créditos.")}
       className="grid justify-items-end gap-1"
     >
       <input type="hidden" name="processo_id" value={processoId} />

@@ -342,12 +342,13 @@ export function TriagemAgendamentoForm({
   const envio7 = useEnvioFormulario(acaoNegar, estadoNegar, {
     antes: (e) => {
         if (!motivoNegativa.trim()) {
-          alert("Informe o motivo da negativa.")
+          setFalta({ erro: "Informe o motivo da negativa.", campo: "motivo" })
           e.preventDefault()
         }
       },
   })
   const [motivoNegativa, setMotivoNegativa] = useState("")
+  const [falta, setFalta] = useState<{ erro?: string; campo?: string }>({})
 
   return (
     <div className="grid gap-2">
@@ -378,12 +379,16 @@ export function TriagemAgendamentoForm({
         action={acaoNegar} {...envio7}
         className="flex flex-wrap items-center gap-2"
       >
+        <ErroNoCampo estado={falta} />
         <input type="hidden" name="agendamento_id" value={agendamentoId} />
         <input type="hidden" name="voltar" value="/painel/veiculos/agendamentos" />
         <Input
           name="motivo"
           value={motivoNegativa}
-          onChange={(e) => setMotivoNegativa(e.target.value)}
+          onChange={(e) => {
+            setMotivoNegativa(e.target.value)
+            setFalta({})
+          }}
           placeholder="Motivo da negativa"
           className="h-8 w-64 max-w-full text-sm"
         />

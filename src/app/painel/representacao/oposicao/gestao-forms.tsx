@@ -45,6 +45,7 @@ import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { CampoMotivo } from "./oposicao-forms"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { EstadoVazio } from "@/components/estado-vazio"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 /** "123.***.***-01": a lista não expõe o CPF inteiro; a página da oposição, sim. */
 function cpfParcial(cpf: string): string {
@@ -108,7 +109,7 @@ export function ListaOpositores({
           const texto = aprovar
             ? `Aprovar ${quantas}? As que tiverem pendência no checklist ficam de fora. Cada trabalhador recebe o aviso.`
             : `Reprovar ${quantas} com o motivo informado? Cada trabalhador recebe o aviso.`
-          if (!window.confirm(texto)) e.preventDefault()
+          confirmarEnvio(e, texto)
         }}
         className="bg-muted/40 grid gap-3 rounded-md border p-3"
       >
@@ -294,13 +295,10 @@ export function EncerrarSemCarta({
   const [estado, acao, pendente] = useActionState(encerrarSemCartaAction, {})
   const envio2 = useEnvioFormulario(acao, estado, {
     antes: (e) => {
-        if (
-          !window.confirm(
-            `Encerrar ${quantidade.toLocaleString("pt-BR")} oposição(ões) como “carta não enviada”? Elas passam a reprovadas, com esse motivo, e cada trabalhador recebe o aviso.`
-          )
-        ) {
-          e.preventDefault()
-        }
+        confirmarEnvio(
+          e,
+          `Encerrar ${quantidade.toLocaleString("pt-BR")} oposição(ões) como “carta não enviada”? Elas passam a reprovadas, com esse motivo, e cada trabalhador recebe o aviso.`
+        )
       },
   })
   return (

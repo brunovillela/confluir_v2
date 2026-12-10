@@ -114,7 +114,7 @@ function ItemDevolucao({ d, podeEscrever }: { d: DevolucaoAReceber; podeEscrever
             <form key={s.lancamentoId} action={receber}>
               <input type="hidden" name="fornecimento_id" value={d.fornecimentoId} />
               <input type="hidden" name="lancamento_id" value={s.lancamentoId} />
-              <Button type="submit" size="sm" variant={s.exato ? "default" : "outline"} disabled={pendente} title={s.descricao ?? undefined}>
+              <Button type="submit" size="sm" variant={s.exato ? "default" : "outline"} disabled={pendente} dica={s.descricao ?? undefined}>
                 {recebendo ? <Loader2 className="animate-spin" /> : <Link2 />}
                 Conciliar com o crédito de {formatarData(s.data)} ({formatarMoeda(s.valor)}
                 {s.exato ? "" : ` — ${formatarMoeda(saldo - s.valor)} a menos`})

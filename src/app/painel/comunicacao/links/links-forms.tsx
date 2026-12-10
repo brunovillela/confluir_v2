@@ -149,7 +149,7 @@ function BotaoIcone({
         variant="ghost"
         size="sm"
         disabled={pend}
-        title={title}
+        dica={title}
         className={
           destrutivo
             ? "text-destructive hover:text-destructive h-7 px-2"

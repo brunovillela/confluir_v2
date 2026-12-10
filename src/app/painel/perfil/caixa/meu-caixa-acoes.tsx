@@ -432,7 +432,7 @@ export function AcoesDoCaixa({
     <div className="flex flex-wrap gap-2">
       <Dialog>
         <DialogTrigger asChild>
-          <Button size="sm" disabled={!contaAberta} title={dica}>
+          <Button size="sm" disabled={!contaAberta} dica={dica}>
             <Link2 />
             Vincular ordem de pagamento
           </Button>
@@ -451,7 +451,7 @@ export function AcoesDoCaixa({
 
       <Dialog>
         <DialogTrigger asChild>
-          <Button size="sm" variant="outline" disabled={!contaAberta} title={dica}>
+          <Button size="sm" variant="outline" disabled={!contaAberta} dica={dica}>
             <HandCoins />
             Prestar contas
           </Button>

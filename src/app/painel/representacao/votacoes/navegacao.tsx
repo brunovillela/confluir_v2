@@ -71,7 +71,7 @@ export function SetasIrmaos({
   if (!anterior && !proximo) return null
   return (
     <div className="flex items-center gap-1">
-      <Button variant="outline" size="sm" asChild={Boolean(anterior)} disabled={!anterior} title={anterior?.rotulo}>
+      <Button variant="outline" size="sm" asChild={Boolean(anterior)} disabled={!anterior} dica={anterior?.rotulo}>
         {anterior ? (
           <Link href={anterior.href}>
             <ChevronLeft />
@@ -84,7 +84,7 @@ export function SetasIrmaos({
           </span>
         )}
       </Button>
-      <Button variant="outline" size="sm" asChild={Boolean(proximo)} disabled={!proximo} title={proximo?.rotulo}>
+      <Button variant="outline" size="sm" asChild={Boolean(proximo)} disabled={!proximo} dica={proximo?.rotulo}>
         {proximo ? (
           <Link href={proximo.href}>
             <span className="hidden sm:inline">Próxima</span>

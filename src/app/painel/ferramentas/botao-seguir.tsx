@@ -36,7 +36,7 @@ export function BotaoSeguir({
         size="sm"
         variant={estado.seguindo ? "secondary" : "outline"}
         disabled={pendente}
-        title={dica}
+        dica={dica}
         aria-pressed={estado.seguindo}
         onClick={() =>
           iniciar(async () => {

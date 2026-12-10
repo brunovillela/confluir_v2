@@ -737,7 +737,7 @@ export function ApagarItemBotao({ tipo, id, contratoId, pergunta }: { tipo: stri
       <input type="hidden" name="tipo" value={tipo} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="contrato_id" value={contratoId} />
-      <Button type="submit" variant="ghost" size="icon-sm" aria-label="Apagar" title={estado.erro ?? "Apagar"} disabled={pendente}>
+      <Button type="submit" variant="ghost" size="icon-sm" aria-label="Apagar" dica={estado.erro ?? "Apagar"} disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>
       {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}

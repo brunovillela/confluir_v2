@@ -105,7 +105,7 @@ function CampoAssinantes({ opcoes, iniciais }: { opcoes: OpcaoAssinante[]; inici
               type="button"
               variant="ghost"
               size="icon"
-              title="Tirar este assinante"
+              dica="Tirar este assinante"
               aria-label={`Tirar o assinante ${i + 1}`}
               onClick={() => setLinhas((atual) => atual.filter((x) => x.chave !== l.chave))}
             >

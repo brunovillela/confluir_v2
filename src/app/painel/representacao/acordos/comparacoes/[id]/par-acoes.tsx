@@ -107,7 +107,7 @@ export function DesfazerPar({ comparacaoId, parId }: { comparacaoId: string; par
     >
       <input type="hidden" name="comparacao_id" value={comparacaoId} />
       <input type="hidden" name="par_id" value={parId} />
-      <Button type="submit" variant="ghost" size="sm" title="O par está errado">
+      <Button type="submit" variant="ghost" size="sm" dica="O par está errado">
         <Unlink />
         Desfazer par
       </Button>

@@ -171,7 +171,7 @@ export function PagarDoExtrato({
                     size="sm"
                     variant="outline"
                     disabled={enviando || !conta || !ordemId || !!repetida}
-                    title={!conta ? "Escolha a conta de débito acima" : undefined}
+                    dica={!conta ? "Escolha a conta de débito acima" : undefined}
                     onClick={() => pagar([i])}
                   >
                     Pagar este

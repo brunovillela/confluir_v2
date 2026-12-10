@@ -10,6 +10,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { cn } from "@/lib/utils"
 
 import { excluirFiltroAction, salvarFiltroAction } from "./filtros-actions"
+import { confirmar } from "@/components/ui/confirmacao"
 
 export type AtalhoFiltro = {
   id: string
@@ -94,8 +95,8 @@ export function FiltrosSalvos({
                   className="text-muted-foreground hover:text-destructive rounded-full p-1 pr-1.5"
                   aria-label={`Apagar o atalho ${a.nome}`}
                   disabled={apagando}
-                  onClick={() => {
-                    if (!window.confirm(`Apagar o atalho "${a.nome}"?`)) return
+                  onClick={async () => {
+                    if (!(await confirmar(`Apagar o atalho "${a.nome}"?`))) return
                     setErroApagar(null)
                     iniciar(async () => {
                       const r = await excluirAction(a.id)

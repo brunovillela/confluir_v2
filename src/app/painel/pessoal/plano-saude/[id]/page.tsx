@@ -62,7 +62,7 @@ function Adicionar({ rotulo, aberto, children }: { rotulo: string; aberto?: bool
 
 function EditarLink({ href }: { href: string }) {
   return (
-    <Button variant="ghost" size="icon-sm" asChild aria-label="Editar" title="Editar">
+    <Button variant="ghost" size="icon-sm" asChild aria-label="Editar" dica="Editar">
       <Link href={href}>
         <Pencil />
       </Link>

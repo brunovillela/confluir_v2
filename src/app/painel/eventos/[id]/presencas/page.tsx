@@ -85,7 +85,7 @@ export default async function PresencasPage({
                 </Link>
               </Button>
             ) : (
-              <Button key={d.id} size="sm" variant="outline" disabled title="Esse dia ainda não chegou">
+              <Button key={d.id} size="sm" variant="outline" disabled dica="Esse dia ainda não chegou">
                 {rotuloDia(d)}
               </Button>
             )

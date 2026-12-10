@@ -265,7 +265,7 @@ export function ToggleTarefa({
         variant="ghost"
         size="sm"
         disabled={pendente}
-        title={concluido ? "Reabrir" : "Concluir"}
+        dica={concluido ? "Reabrir" : "Concluir"}
         aria-label={concluido ? "Reabrir tarefa" : "Concluir tarefa"}
       >
         {pendente ? (
@@ -414,7 +414,7 @@ export function DesvincularTarefa({ tarefaId, titulo, pai }: { tarefaId: string;
         variant="ghost"
         size="sm"
         disabled={pendente}
-        title={`Desvincular ${onde}`}
+        dica={`Desvincular ${onde}`}
         aria-label={`Desvincular a tarefa ${onde}`}
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Unlink />}
@@ -470,7 +470,7 @@ export function AcoesTarefa({
     <span className="inline-flex items-center">
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogTrigger asChild>
-          <Button type="button" variant="ghost" size="sm" title="Editar a tarefa" aria-label="Editar a tarefa">
+          <Button type="button" variant="ghost" size="sm" dica="Editar a tarefa" aria-label="Editar a tarefa">
             <Pencil />
           </Button>
         </DialogTrigger>
@@ -597,7 +597,7 @@ export function AcoesTarefa({
           size="sm"
           className="text-destructive hover:text-destructive"
           disabled={excluindo}
-          title="Excluir a tarefa"
+          dica="Excluir a tarefa"
           aria-label="Excluir a tarefa"
         >
           {excluindo ? <Loader2 className="animate-spin" /> : <Trash2 />}

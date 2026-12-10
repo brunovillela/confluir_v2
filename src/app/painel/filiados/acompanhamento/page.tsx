@@ -132,7 +132,7 @@ function ColunaEtapa({ etapa }: { etapa: EtapaAcompanhamento }) {
                       variant="outline"
                       size="sm"
                       className="px-2 text-xs"
-                      title={`Avançar para "${proxima}"`}
+                      dica={`Avançar para "${proxima}"`}
                     >
                       {rotuloProxima}
                       <ArrowRight className="size-3.5" />

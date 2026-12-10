@@ -344,7 +344,7 @@ export function RemoverAptoBotao({
         className="size-7"
         disabled={pendente || jaVotou}
         aria-label="Remover apto"
-        title={jaVotou ? "Já votou — não pode ser removido" : "Remover da lista"}
+        dica={jaVotou ? "Já votou — não pode ser removido" : "Remover da lista"}
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

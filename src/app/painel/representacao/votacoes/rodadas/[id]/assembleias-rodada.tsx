@@ -593,7 +593,7 @@ function AssembleiaItem({
             variant="outline"
             size="sm"
             disabled
-            title={
+            dica={
               janela.fim
                 ? `A apuração abre após o término, em ${formatarDataHora(janela.fim)}.`
                 : "A apuração abre após o término da assembleia."

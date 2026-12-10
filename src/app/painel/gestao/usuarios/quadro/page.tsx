@@ -112,7 +112,7 @@ export default async function QuadroPage({
           <Search />
         </Button>
         {busca && (
-          <Button asChild variant="ghost" size="icon" title="Limpar">
+          <Button asChild variant="ghost" size="icon" dica="Limpar">
             <Link href={url(filtro)}>
               <X />
             </Link>

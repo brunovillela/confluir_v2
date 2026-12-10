@@ -559,7 +559,7 @@ export default async function RodadaPage({
                             size="icon"
                             className="size-7"
                             aria-label="Visualizar área do eleitor"
-                            title="Visualizar área do eleitor"
+                            dica="Visualizar área do eleitor"
                           >
                             <Eye />
                           </Button>

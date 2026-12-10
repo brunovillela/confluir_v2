@@ -58,7 +58,7 @@ export function PermissoesUsuarioHotel({
             variant="outline"
             size="sm"
            
-            title={p.descricao}
+            dica={p.descricao}
             onClick={() => aplicarPerfil(p.permissoes)}
           >
             {p.nome}

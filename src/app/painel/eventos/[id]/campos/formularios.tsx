@@ -184,7 +184,7 @@ export function AcoesCampo({
               size="sm"
               variant="ghost"
               disabled={removendo}
-              title={
+              dica={
                 campo.respostas > 0
                   ? "Já tem resposta: será desativado, não apagado"
                   : "Remover"

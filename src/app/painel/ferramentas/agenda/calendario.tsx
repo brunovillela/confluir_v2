@@ -281,12 +281,12 @@ export function Calendario({ visao, dia, dias, hoje, eventos: eventosDoServidor,
           <Link href={href(visao, hoje)}>Hoje</Link>
         </Button>
         <div className="flex items-center">
-          <Button variant="ghost" size="icon" asChild title="Anterior" aria-label="Período anterior">
+          <Button variant="ghost" size="icon" asChild dica="Anterior" aria-label="Período anterior">
             <Link href={href(visao, navegar(visao, dia, -1))}>
               <ChevronLeft />
             </Link>
           </Button>
-          <Button variant="ghost" size="icon" asChild title="Seguinte" aria-label="Período seguinte">
+          <Button variant="ghost" size="icon" asChild dica="Seguinte" aria-label="Período seguinte">
             <Link href={href(visao, navegar(visao, dia, 1))}>
               <ChevronRight />
             </Link>

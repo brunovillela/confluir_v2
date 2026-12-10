@@ -119,7 +119,7 @@ export default async function DuplicidadesPage({
           <Search />
         </Button>
         {(busca || tipo) && (
-          <Button asChild variant="ghost" size="icon" title="Limpar">
+          <Button asChild variant="ghost" size="icon" dica="Limpar">
             <Link href="/painel/filiados/duplicidades">
               <X />
             </Link>

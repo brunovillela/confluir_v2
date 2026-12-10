@@ -29,6 +29,7 @@ import { ehGarantida } from "@/lib/db/hospedagem-garantida"
 import { formatarData } from "@/lib/formato"
 
 import { HotelShell } from "../hotel-shell"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 export const metadata: Metadata = { title: "Área do hotel — Confluir" }
 
@@ -121,10 +122,12 @@ export default async function HotelInicioPage({
       preview={preview ? { gestorNome } : undefined}
     >
       {areaNegada && (
-        <div className="border-warning/40 bg-warning/10 text-warning-fg rounded-md border px-3 py-2 text-sm">
-          Você não tem acesso a <strong>{areaNegada.titulo}</strong>. Se precisar, peça ao sindicato
-          para incluir essa área nas suas permissões.
-        </div>
+        <Alert variant="warning">
+          <AlertDescription>
+            Você não tem acesso a <strong>{areaNegada.titulo}</strong>. Se precisar, peça ao sindicato
+            para incluir essa área nas suas permissões.
+          </AlertDescription>
+        </Alert>
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>

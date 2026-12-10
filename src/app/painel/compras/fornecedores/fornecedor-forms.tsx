@@ -213,7 +213,7 @@ export function FornecedorForm({
                 variant="outline"
                 onClick={preencherPeloCnpj}
                 disabled={consultando}
-                title="Consulta o cadastro da Receita Federal e padroniza com IA"
+                dica="Consulta o cadastro da Receita Federal e padroniza com IA"
                 className="shrink-0"
               >
                 {consultando ? <Loader2 className="animate-spin" /> : <Sparkles />}

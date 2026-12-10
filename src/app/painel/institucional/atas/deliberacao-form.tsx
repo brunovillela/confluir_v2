@@ -19,6 +19,7 @@ import type { Deliberacao, ResponsavelPossivel } from "@/lib/db/deliberacoes"
 
 import { excluirDeliberacaoAction, salvarDeliberacaoAction } from "./deliberacao-actions"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 /** Registrar ou editar uma deliberação da ata. */
 export function DeliberacaoForm({
@@ -179,9 +180,7 @@ export function DeliberacaoForm({
 export function BotaoExcluirDeliberacao({ ataId, deliberacaoId }: { ataId: string; deliberacaoId: string }) {
   const [estado, formAction, pendente] = useActionState(excluirDeliberacaoAction, {})
   const envio = useEnvioFormulario(formAction, estado, {
-    antes: (e) => {
-      if (!window.confirm("Excluir esta deliberação? A ata continua como está.")) e.preventDefault()
-    },
+    antes: (e) => confirmarEnvio(e, "Excluir esta deliberação? A ata continua como está."),
   })
   return (
     <form action={formAction} {...envio} className="inline">

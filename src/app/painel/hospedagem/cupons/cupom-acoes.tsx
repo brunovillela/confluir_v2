@@ -56,7 +56,7 @@ export function AcoesReservaGarantida({ id }: { id: string }) {
           size="sm"
           disabled={pendente}
           className="px-2"
-          title="Reenviar o e-mail de confirmação da reserva"
+          dica="Reenviar o e-mail de confirmação da reserva"
         >
           {pendente ? <Loader2 className="animate-spin" /> : <Mail />}
           Reenviar e-mail

@@ -1089,7 +1089,7 @@ export function DocumentosCobranca({
               variant="ghost"
               size="icon"
               className="size-7"
-              title="Anexar ou trocar fatura e boleto"
+              dica="Anexar ou trocar fatura e boleto"
               aria-label={`Anexar ou trocar fatura e boleto da ordem ${codigo ?? ""}`}
             >
               <Paperclip />
@@ -1244,7 +1244,7 @@ export function DesvincularVeiculoBotao({
         size="icon"
         className="text-muted-foreground hover:text-destructive size-6"
         disabled={pendente}
-        title="Desvincular do contrato"
+        dica="Desvincular do contrato"
         aria-label={`Desvincular o veículo ${placa ?? ""} do contrato`}
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Unlink />}

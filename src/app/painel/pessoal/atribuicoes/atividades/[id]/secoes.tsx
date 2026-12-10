@@ -295,7 +295,7 @@ function BotaoRevalidar({
         size="sm"
         disabled={pend}
         className="px-2 text-xs"
-        title={avaliadoEm ? `Última: ${avaliadoEm}` : "Nunca revalidada"}
+        dica={avaliadoEm ? `Última: ${avaliadoEm}` : "Nunca revalidada"}
       >
         {pend ? <Loader2 className="size-3.5 animate-spin" /> : "Revalidar"}
       </Button>

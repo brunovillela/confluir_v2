@@ -109,7 +109,7 @@ export function ConversaTarefa({
             type="button"
             variant="ghost"
             size="sm"
-            title={total ? `Conversa (${total} mensage${total === 1 ? "m" : "ns"})` : "Conversa da tarefa"}
+            dica={total ? `Conversa (${total} mensage${total === 1 ? "m" : "ns"})` : "Conversa da tarefa"}
             aria-label={total ? `Conversa da tarefa, ${total} mensage${total === 1 ? "m" : "ns"}` : "Conversa da tarefa"}
           >
             <MessageSquare />

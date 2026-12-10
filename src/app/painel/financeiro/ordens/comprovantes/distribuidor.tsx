@@ -387,7 +387,7 @@ export function Distribuidor({ debitos, hoje }: { debitos: { id: string; nome: s
                         size="sm"
                         variant="outline"
                         disabled={confirmando || !ordemId || !!repetida || (!!aPagar && !conta)}
-                        title={aPagar && !conta ? "Escolha a conta de débito no alto da página" : undefined}
+                        dica={aPagar && !conta ? "Escolha a conta de débito no alto da página" : undefined}
                         onClick={() => confirmar([item])}
                       >
                         <CheckCircle2 />

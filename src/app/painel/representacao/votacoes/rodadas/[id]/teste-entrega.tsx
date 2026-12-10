@@ -14,6 +14,7 @@ import { formatarData, formatarDataHora } from "@/lib/formato"
 
 import { configurarAvisoPrevioAction, enviarLoteAvisoPrevioAction } from "./actions"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { confirmar } from "@/components/ui/confirmacao"
 
 const OPCOES_DIAS = [3, 5, 7] as const
 
@@ -65,7 +66,7 @@ export function TesteEntregaCard({ rodadaId, teste }: { rodadaId: string; teste:
   }
 
   async function enviarTudo() {
-    if (!window.confirm(`Enviar o aviso prévio (teste de entrega) para ${p.pendentes.toLocaleString("pt-BR")} apto(s)?`)) return
+    if (!(await confirmar(`Enviar o aviso prévio (teste de entrega) para ${p.pendentes.toLocaleString("pt-BR")} apto(s)?`))) return
     parar.current = false
     setEnviando(true)
     setMensagem(null)

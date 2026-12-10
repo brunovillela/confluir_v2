@@ -115,6 +115,37 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
   a tela, a borda do lado com mais colunas esmaece sozinha (CSS em
   globals.css, `[data-slot="table-container"]`) — não precisa fazer nada.
 
+## Retorno ao usuário e acabamento (onda 4, 10/12/2026)
+
+- **Como avisar que deu certo (ou não)**
+  - `Alert` no topo, para o resultado de um envio que recarrega a página
+    (`?salvo=1`, `estado.ok`). Sem ícone, só `AlertDescription`.
+  - Toast (`sonner`) para ação que não sai da tela: marcar, copiar, alternar.
+  - Faixa fixa para aviso permanente de sistema: "ver como", modo de teste,
+    fora do horário, primeiro acesso.
+  - Mensagem só de texto nunca é caixa feita à mão
+    (`border-warning/40 bg-warning/10…`): é `Alert`. Caixa tingida fica
+    para **zona com conteúdo** (formulário de exclusão, resultado de importação,
+    dados de uma reserva).
+- **Confirmação e erro**: `confirmarEnvio(e, "Excluir…? explicação")` (no
+  `onSubmit` ou no `onClick` do botão de envio) ou `await confirmar(…)`; nunca
+  `confirm()`. Campo obrigatório que faltou: `ErroNoCampo` junto do campo,
+  nunca `alert()`.
+- **Dicas**: `<Button dica="Editar">` em vez de `title` — aparece no mouse e no
+  foco pelo teclado; em botão só com ícone vira também o nome para leitor de
+  tela. O `title` fica para texto truncado e para elementos que não são botão.
+- **Carregamento**: `loading.tsx` com o esqueleto do tipo de tela —
+  `EsqueletoHub` (hub), `EsqueletoLista`, `EsqueletoFicha` (pastas `[id]`),
+  `EsqueletoFormulario` (novo/editar), em components/layout/esqueleto-hub.tsx.
+  Pasta nova de lista, ficha ou formulário já nasce com o seu.
+- **Ícones** (lucide, nunca emoji ou `⚠`): `size-4` em botão e texto normal;
+  `size-3.5` em texto pequeno e selo; `size-5` em título de cartão; `size-6`
+  em hub e estado vazio. Exceção: o texto que repete o rótulo de um botão de
+  outro app (o "📱 Compartilhar meu número" do Telegram).
+- **Botões**: sempre `Button` (foco, desabilitado e área de toque de 44 px).
+  `<button>` cru só onde o elemento não parece botão: célula de calendário,
+  ponto de carrossel, linha clicável.
+
 ## Como adicionar um componente novo sem quebrar o sistema
 
 1. `npx shadcn add <componente>` (registro `radix-nova`) — ele já sai usando

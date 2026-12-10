@@ -49,7 +49,7 @@ export function ExcluirPeriodoBotao({
             : "text-destructive hover:text-destructive"
         }
         aria-label="Excluir período"
-        title="Excluir período (sem gozos)"
+        dica="Excluir período (sem gozos)"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
         {!compacto && "Excluir período"}

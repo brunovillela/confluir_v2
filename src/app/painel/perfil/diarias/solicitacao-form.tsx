@@ -130,14 +130,12 @@ export function SolicitarDiariaForm({
               name="acao"
               value="enviar"
               disabled={pendente}
-              onClick={(e) => {
-                if (
-                  !window.confirm(
-                    "Salvar esta diária e enviar a remessa — com todas as diárias dela — para avaliação? Depois de enviada, uma diária nova abre outra remessa."
-                  )
+              onClick={(e) =>
+                confirmarEnvio(
+                  e,
+                  "Salvar esta diária e enviar a remessa — com todas as diárias dela — para avaliação? Depois de enviada, uma diária nova abre outra remessa."
                 )
-                  e.preventDefault()
-              }}
+              }
             >
               {pendente ? <Loader2 className="animate-spin" /> : <Send />}
               Salvar e enviar a remessa

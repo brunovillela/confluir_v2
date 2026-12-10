@@ -16,6 +16,7 @@ import {
   reenviarConviteAction,
 } from "../actions"
 import { useGuardaAlteracoes } from "./guarda-alteracoes"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 function Retorno({ estado }: { estado: EstadoForm }) {
   if (estado.erro) return <p className="text-destructive w-full text-sm">{estado.erro}</p>
@@ -208,9 +209,9 @@ export function FinalizarComDocumentoAssinado({ oficioId }: { oficioId: string }
     <form
       action={formAction}
       className="grid gap-3"
-      onSubmit={(e) => {
-        if (!window.confirm("Finalizar o ofício com este PDF? O link de assinatura deixa de valer e o ofício passa a Emitido.")) e.preventDefault()
-      }}
+      onSubmit={(e) =>
+        confirmarEnvio(e, "Finalizar o ofício com este PDF? O link de assinatura deixa de valer e o ofício passa a Emitido.")
+      }
     >
       <input type="hidden" name="oficio_id" value={oficioId} />
       <div className="flex flex-wrap items-end gap-3">

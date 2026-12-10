@@ -164,7 +164,7 @@ export function MarcacoesEdicao({
                           size="icon"
                           className="size-8"
                           aria-label={`Ajustar ${ddmm(d.data)}`}
-                          title="Ajustar"
+                          dica="Ajustar"
                           onClick={() => {
                             setIncluindo(false)
                             setEditando(d.data)
@@ -309,7 +309,7 @@ function FormDia({
             name="conferir"
             value="1"
             disabled={pendente}
-            title="O alerta é real: o dia fica como está e sai da fila de conferência"
+            dica="O alerta é real: o dia fica como está e sai da fila de conferência"
           >
             <CheckCheck />
             Está certo como está
@@ -376,7 +376,7 @@ export function DesfazerBotao({
           size="icon"
           className="size-8"
           aria-label={`Desfazer ajuste de ${ddmm(data)}`}
-          title="Voltar ao que o espelho trazia"
+          dica="Voltar ao que o espelho trazia"
           disabled={pendente}
         >
           {pendente ? <Loader2 className="animate-spin" /> : <RotateCcw />}
@@ -400,7 +400,7 @@ export function ConferirDiaBotao({ registroId, data }: { registroId: string; dat
       <input type="hidden" name="registro_id" value={registroId} />
       <input type="hidden" name="data" value={data} />
       <input type="hidden" name="conferir" value="1" />
-      <Button type="submit" variant="ghost" size="sm" disabled={pendente} title="O alerta é real: sai da fila">
+      <Button type="submit" variant="ghost" size="sm" disabled={pendente} dica="O alerta é real: sai da fila">
         {pendente ? <Loader2 className="animate-spin" /> : <CheckCheck />}
         Está certo
       </Button>

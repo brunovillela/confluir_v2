@@ -193,7 +193,7 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
               ? ` ${brutos.repetidos} linha${Number(brutos.repetidos) === 1 ? " já estava lançada e ficou" : "s já estavam lançadas e ficaram"} de fora.`
               : ""}
             {brutos.kmAbaixo
-              ? ` Atenção: ${brutos.kmAbaixo} com hodômetro abaixo do último registrado do carro até a hora do abastecimento — estão marcados com ⚠ na coluna Km; confira.`
+              ? ` Atenção: ${brutos.kmAbaixo} com hodômetro abaixo do último registrado do carro até a hora do abastecimento — estão marcados com o triângulo de alerta na coluna Km; confira.`
               : ""}
           </AlertDescription>
         </Alert>

@@ -361,7 +361,7 @@ export function ConferenciaCC({
                               size="sm"
                               className="text-muted-foreground h-6 px-1"
                               aria-label="Corrigir o valor líquido"
-                              title="Corrigir o valor líquido"
+                              dica="Corrigir o valor líquido"
                               disabled={ocupado}
                               onClick={() => abrirEdicao(i)}
                             >

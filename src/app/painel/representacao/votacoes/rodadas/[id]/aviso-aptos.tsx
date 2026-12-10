@@ -23,6 +23,7 @@ import {
   reabrirAvisosContatoAction,
 } from "./actions"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { confirmar } from "@/components/ui/confirmacao"
 
 type Mensagem = { tipo: "ok" | "erro"; texto: string } | null
 
@@ -79,7 +80,7 @@ export function AvisoAptos({
       resumo.pendentes > 0 && `${resumo.pendentes.toLocaleString("pt-BR")} apto(s) pelo e-mail da lista`,
       contatoPendentes > 0 && `${contatoPendentes.toLocaleString("pt-BR")} pelo e-mail pessoal ou Telegram que cadastraram`,
     ].filter(Boolean)
-    if (!window.confirm(`Enviar o aviso "você está habilitado a votar": ${partes.join(" e ")}?`)) return
+    if (!(await confirmar(`Enviar o aviso "você está habilitado a votar": ${partes.join(" e ")}?`))) return
     parar.current = false
     setEnviando(true)
     setMensagem(null)
@@ -116,8 +117,8 @@ export function AvisoAptos({
     }
   }
 
-  async function executar(acao: () => Promise<{ ok?: string; erro?: string }>, confirmar?: string) {
-    if (confirmar && !window.confirm(confirmar)) return
+  async function executar(acao: () => Promise<{ ok?: string; erro?: string }>, pergunta?: string) {
+    if (pergunta && !(await confirmar(pergunta))) return
     setOcupado(true)
     setMensagem(null)
     try {

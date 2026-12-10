@@ -56,7 +56,7 @@ export function ExcluirTipoForm({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        title="Excluir tipo"
+        dica="Excluir tipo"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

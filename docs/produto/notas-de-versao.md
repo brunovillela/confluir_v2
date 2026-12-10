@@ -15,6 +15,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Textos miúdos de gráficos, calendários, cronogramas e contadores passam a ter no mínimo 11 px; havia rótulos de 9 e 10 px, difíceis de ler no celular.
 - Documentos em PDF (ofícios, extratos, RPA, avisos de férias, ordens de compra, relatórios e os demais) passam a usar a mesma gama de cinzas e cores, em vez de uma diferente em cada documento.
 - Tabelas largas no celular: a borda do lado que ainda tem colunas esmaece, mostrando que dá para arrastar a tabela para o lado.
+- Confirmações que ainda usavam a caixa cinza do navegador (apagar atalho de filtro, arquivar envio do RH, finalizar ofício, enviar avisos da votação, encerrar oposições e outras) passam a usar a janela do sistema, com o verbo da ação no botão.
+- Motivo obrigatório que faltou (devolver uma ordem, recusar um pedido, não reconhecer uma despesa, negar um agendamento de veículo) aparece em vermelho junto do campo, em vez de uma caixa do navegador.
+- Botões só com ícone (editar, limpar, subir, apagar…) mostram o nome logo ao passar o mouse e também ao chegar neles pelo teclado.
+- Enquanto uma ficha, uma lista ou um formulário carrega, aparece o desenho daquela tela, e não mais o da página inicial do módulo (Pessoal, Financeiro, Institucional, Representação, Gestão e Cessão de espaços).
 - Listas vazias ("Nenhum…", "Sem…") passam a aparecer do mesmo jeito na maior parte das telas, e as abas e alternadores (Extrato/Lista nas Ordens, período em Aquisição, áreas da Diretoria, anos nas fichas do Pessoal) ganham um desenho só.
 
 ### Filiados

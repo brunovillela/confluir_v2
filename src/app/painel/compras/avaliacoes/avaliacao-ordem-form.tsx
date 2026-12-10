@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { avaliarOrdemAction } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { ErroNoCampo } from "@/components/ui/erro-no-campo"
 
 /** Aprovar libera a ordem para pagamento; devolver exige o motivo. */
 export function AvaliacaoOrdemForm({
@@ -30,25 +31,30 @@ export function AvaliacaoOrdemForm({
         if (decisao === "aprovar") {
           confirmarEnvio(e, `Aprovar esta ordem de ${valorTexto} para pagamento?`)
         } else if (!observacao.trim()) {
-          alert("Informe o motivo da devolução.")
+          setFalta({ erro: "Informe o motivo da devolução.", campo: "observacao" })
           e.preventDefault()
         }
       },
   })
   const [observacao, setObservacao] = useState("")
+  const [falta, setFalta] = useState<{ erro?: string; campo?: string }>({})
 
   return (
     <form
       action={formAction} {...envio}
       className="grid w-full min-w-0 gap-2 sm:w-auto"
     >
+      <ErroNoCampo estado={falta} />
       <input type="hidden" name="ordem_id" value={ordemId} />
       {voltarPara && <input type="hidden" name="voltar" value={voltarPara} />}
       <div className="flex flex-wrap items-center gap-2">
         <Input
           name="observacao"
           value={observacao}
-          onChange={(e) => setObservacao(e.target.value)}
+          onChange={(e) => {
+            setObservacao(e.target.value)
+            setFalta({})
+          }}
           placeholder="Observação (obrigatória para devolver)"
           className="h-8 w-full text-sm sm:w-72"
         />

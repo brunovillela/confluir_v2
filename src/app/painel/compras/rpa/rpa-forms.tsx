@@ -792,7 +792,7 @@ export function ExcluirRpa({
         size={compacto ? "icon" : "default"}
         disabled={pend}
         className="text-destructive hover:text-destructive"
-        title={compacto ? "Excluir RPA (sem recibo assinado)" : undefined}
+        dica={compacto ? "Excluir RPA (sem recibo assinado)" : undefined}
         aria-label={compacto ? `Excluir o RPA${numero ? ` nº ${numero}` : ""}` : undefined}
       >
         {pend ? <Loader2 className="animate-spin" /> : <Trash2 />}

@@ -132,7 +132,7 @@ export function FonteForm({
                   variant="outline"
                   onClick={preencherPeloCnpj}
                   disabled={consultando}
-                  title="Consulta o cadastro da Receita Federal e padroniza com IA"
+                  dica="Consulta o cadastro da Receita Federal e padroniza com IA"
                 >
                   {consultando ? <Loader2 className="animate-spin" /> : <Sparkles />}
                   Preencher pelo CNPJ

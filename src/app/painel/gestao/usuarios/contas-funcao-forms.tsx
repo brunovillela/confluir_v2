@@ -358,7 +358,7 @@ export function AcoesOcupacao({
           size="sm"
           variant="ghost"
           disabled={pendenteExc}
-          title="Excluir período"
+          dica="Excluir período"
         >
           {pendenteExc ? <Loader2 className="animate-spin" /> : <Trash2 />}
           <span className="sr-only">Excluir</span>

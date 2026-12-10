@@ -35,7 +35,7 @@ export function EnderecoFicha({ endereco, compacto = false }: { endereco: string
             Ficha de filiação online
           </a>
         </Button>
-        <Button type="button" variant="outline" size="icon" onClick={copiar} aria-label="Copiar link da ficha de filiação online" title={copiado ? "Copiado" : "Copiar link"}>
+        <Button type="button" variant="outline" size="icon" onClick={copiar} aria-label="Copiar link da ficha de filiação online" dica={copiado ? "Copiado" : "Copiar link"}>
           {copiado ? <Check /> : <Copy />}
         </Button>
         {manual && <span className="text-muted-foreground w-full text-xs">Copie à mão: {endereco}</span>}

@@ -59,7 +59,7 @@ export function RevogarCertificado({
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" title="Revogar este certificado">
+        <Button variant="ghost" size="sm" dica="Revogar este certificado">
           <Ban />
           Revogar
         </Button>

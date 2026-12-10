@@ -141,7 +141,7 @@ export function ExcluirAgendamentoForm({ id }: { id: string }) {
         variant="ghost"
         size="sm"
         disabled={pendente}
-        title="Excluir agendamento"
+        dica="Excluir agendamento"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}
       </Button>

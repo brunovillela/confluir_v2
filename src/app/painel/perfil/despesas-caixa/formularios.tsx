@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { avaliarDespesaCaixaAction, transferirDespesaCaixaAction } from "./actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { ErroNoCampo } from "@/components/ui/erro-no-campo"
 
 /** Reconhecer ou não (com motivo) a despesa lançada na sua conta. */
 export function AvaliarDespesa({ id, resumo }: { id: string; resumo: string }) {
@@ -19,24 +20,29 @@ export function AvaliarDespesa({ id, resumo }: { id: string; resumo: string }) {
         const valor = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)?.value
         if (valor === "reconhecer") confirmarEnvio(e, `Reconhecer a despesa ${resumo}? Ela fica no extrato da sua conta.`)
         else if (motivo.trim().length < 5) {
-          alert("Diga por que não reconhece a despesa.")
+          setFalta({ erro: "Diga por que não reconhece a despesa.", campo: "motivo" })
           e.preventDefault()
         }
       },
   })
   const [motivo, setMotivo] = useState("")
+  const [falta, setFalta] = useState<{ erro?: string; campo?: string }>({})
   if (estado.ok) return <p className="text-success-fg text-xs font-medium">{estado.ok}</p>
   return (
     <form
       action={acao} {...envio}
       className="grid justify-items-end gap-1.5"
     >
+      <ErroNoCampo estado={falta} />
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Input
           name="motivo"
           value={motivo}
-          onChange={(e) => setMotivo(e.target.value)}
+          onChange={(e) => {
+            setMotivo(e.target.value)
+            setFalta({})
+          }}
           placeholder="Motivo (para não reconhecer)"
           className="h-8 w-56 text-sm"
         />

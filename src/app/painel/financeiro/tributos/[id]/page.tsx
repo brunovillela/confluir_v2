@@ -231,7 +231,7 @@ export default async function TributoPage({
                             <form action={cancelarGuiaAction}>
                               <input type="hidden" name="guia_id" value={g.id} />
                               <input type="hidden" name="tributo_id" value={t.id} />
-                              <Button type="submit" size="sm" variant="ghost" title="Cancelar a guia prevista (não se aplica)">
+                              <Button type="submit" size="sm" variant="ghost" dica="Cancelar a guia prevista (não se aplica)">
                                 <X />
                               </Button>
                             </form>

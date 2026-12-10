@@ -139,7 +139,7 @@ function AcoesMarco({ marco }: { marco: MarcoProjeto }) {
           variant="ghost"
           size="sm"
           disabled={alternando}
-          title={marco.concluidoEm ? "Reabrir o marco" : "Dar o marco por cumprido"}
+          dica={marco.concluidoEm ? "Reabrir o marco" : "Dar o marco por cumprido"}
           aria-label={marco.concluidoEm ? "Reabrir o marco" : "Dar o marco por cumprido"}
         >
           {alternando ? <Loader2 className="animate-spin" /> : marco.concluidoEm ? <RotateCcw /> : <Check />}
@@ -147,7 +147,7 @@ function AcoesMarco({ marco }: { marco: MarcoProjeto }) {
       </form>
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogTrigger asChild>
-          <Button type="button" variant="ghost" size="sm" title="Editar o marco" aria-label="Editar o marco">
+          <Button type="button" variant="ghost" size="sm" dica="Editar o marco" aria-label="Editar o marco">
             <Pencil />
           </Button>
         </DialogTrigger>
@@ -191,7 +191,7 @@ function AcoesMarco({ marco }: { marco: MarcoProjeto }) {
           size="sm"
           className="text-destructive hover:text-destructive"
           disabled={excluindo}
-          title="Excluir o marco"
+          dica="Excluir o marco"
           aria-label="Excluir o marco"
         >
           {excluindo ? <Loader2 className="animate-spin" /> : <Trash2 />}

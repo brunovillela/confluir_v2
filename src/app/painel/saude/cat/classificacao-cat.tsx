@@ -42,8 +42,9 @@ export function ClassificacaoCatAviso({
             </div>
           )}
           {c.avisos.map((a) => (
-            <p key={a} className="text-xs font-medium">
-              ⚠ {a}
+            <p key={a} className="flex items-start gap-1.5 text-xs font-medium">
+              <TriangleAlert aria-hidden className="text-warning-fg mt-px size-3.5 shrink-0" />
+              {a}
             </p>
           ))}
           {c.relacionadas.length > 0 && (

@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils"
 import { AdicionarLinha } from "./linhas-forms"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 export const metadata: Metadata = { title: "Linhas institucionais — Confluir" }
 
@@ -83,9 +84,11 @@ export default async function LinhasInstitucionaisPage({
       </div>
 
       {params.removida && (
-        <p className="border-success/40 bg-success/10 text-success-fg rounded-md border px-3 py-2 text-sm">
-          Linha removida do cadastro.
-        </p>
+        <Alert variant="success">
+          <AlertDescription>
+            Linha removida do cadastro.
+          </AlertDescription>
+        </Alert>
       )}
 
       <GrupoColapsavel titulo="Adicionar linha" descricao="Cadastre um número da entidade">

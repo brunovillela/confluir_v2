@@ -95,6 +95,34 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
     - as 43 `<table>` cruas, porque o `TableCell` não quebra linha e precisa de conferência tela a tela, que não foi possível com o banco fora do ar;
     - as listas em cartões no celular.
 
+**Situação (10/12/2026): Onda 4 em parte.** As regras estão no DESIGN.md, em "Retorno ao usuário e acabamento".
+
+- **4.1 feito.**
+  - A regra Alert/Toast/Faixa foi escrita.
+  - As mensagens só de texto feitas à mão viraram `Alert`: linha removida (Linhas), funcionário e vínculo excluídos (Funcionários) e área negada (Hotel).
+  - A contagem da avaliação (43) somava caixas que são zonas com conteúdo: exclusão com formulário, resultado de importação, cancelamento da compra, reserva. Essas ficam tingidas, como manda a regra.
+  - As faixas do portal e do hotel também ficam.
+- **4.2 feito.**
+  - 15 `confirm()` passaram a `confirmarEnvio`/`confirmar`, em 11 arquivos.
+  - Os 4 `alert()` de "informe o motivo" passaram a `ErroNoCampo`, junto do campo.
+  - Fica o `window.alert` do editor de ofício, que acompanha o `prompt()` do link e pede outro desenho.
+- **4.3 feito para os botões.**
+  - O `Button` ganhou `dica`: o `Tooltip` aparece no mouse e no foco. No botão só com ícone, a dica vira também o `aria-label`.
+  - 79 `title` de `Button`, em 60 arquivos, passaram a `dica`.
+  - Os `title` de outros elementos ficaram, porque são em boa parte texto truncado.
+- **4.4 pendente.** Restam 81 `<button>` crus no painel. Precisam de leitura um a um, porque parte é legítima (calendário, carrossel, linha clicável).
+- **4.5 feito.**
+  - Novos `EsqueletoFicha` e `EsqueletoFormulario`, ao lado de `EsqueletoHub` e `EsqueletoLista`.
+  - 166 `loading.tsx` novos nos módulos Pessoal, Institucional, Financeiro, Representação, Gestão e Espaços:
+    - 92 de ficha, nas pastas `[id]`;
+    - 34 de formulário, em novo/editar;
+    - 39 de lista, em páginas com tabela cujo esqueleto herdado não era de lista;
+    - a raiz de Gestão (hub) e a de Espaços (lista).
+- **4.6 feito.**
+  - A regra de tamanhos de ícone foi escrita.
+  - O `⚠` da classificação da CAT virou `TriangleAlert`, e o texto de Abastecimentos que citava o `⚠` foi corrigido.
+  - O "📱 Compartilhar meu número" fica: é o rótulo do botão do Telegram.
+
 ---
 
 ## O que já está bom e não precisa mexer

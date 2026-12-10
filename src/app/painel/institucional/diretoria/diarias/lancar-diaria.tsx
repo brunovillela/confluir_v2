@@ -16,6 +16,7 @@ import { formatarMoeda } from "@/lib/formato"
 import { lancarDiariaDiretor } from "./actions"
 import { CampoProjeto } from "@/components/campo-projeto"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 /**
  * Lançar diária em nome de um diretor. Fica FECHADO: o formulário só aparece
@@ -177,14 +178,9 @@ export function LancarDiariaDiretor({
               value="enviar"
               variant="outline"
               disabled={pendente}
-              onClick={(e) => {
-                if (
-                  !window.confirm(
-                    "Salvar esta diária e enviar a remessa do diretor — com todas as diárias dela — para avaliação?"
-                  )
-                )
-                  e.preventDefault()
-              }}
+              onClick={(e) =>
+                confirmarEnvio(e, "Salvar esta diária e enviar a remessa do diretor — com todas as diárias dela — para avaliação?")
+              }
             >
               Salvar e enviar a remessa
             </Button>

@@ -56,7 +56,7 @@ export function TransferirDespesa({
           type="button"
           variant="ghost"
           size="sm"
-          title={`Transferir ${oQue} para outro projeto`}
+          dica={`Transferir ${oQue} para outro projeto`}
           aria-label={`Transferir ${oQue} ${rotulo} para outro projeto`}
           disabled={projetos.length === 0}
         >

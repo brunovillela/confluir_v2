@@ -225,7 +225,7 @@ export default async function AgendaPage({
                       <TableCell className="text-right whitespace-nowrap">
                         {e.origem === "avulso" ? (
                           <span className="inline-flex items-center justify-end gap-1">
-                            <Button variant="ghost" size="icon" asChild title="Editar" aria-label="Editar">
+                            <Button variant="ghost" size="icon" asChild dica="Editar" aria-label="Editar">
                               <Link href={`/painel/ferramentas/agenda/${e.id}?editar=1`}>
                                 <Pencil />
                               </Link>
@@ -238,7 +238,7 @@ export default async function AgendaPage({
                               variant="ghost"
                               size="icon"
                               asChild
-                              title={e.origem === "evento" ? "Editar em Eventos" : "Editar em Votações"}
+                              dica={e.origem === "evento" ? "Editar em Eventos" : "Editar em Votações"}
                               aria-label={e.origem === "evento" ? "Editar em Eventos" : "Editar em Votações"}
                             >
                               <Link href={e.linkOrigem}>

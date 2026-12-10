@@ -232,7 +232,7 @@ export function JuntarComProxima({ acordoId, clausulaId }: { acordoId: string; c
     >
       <input type="hidden" name="clausula_id" value={clausulaId} />
       <input type="hidden" name="acordo_id" value={acordoId} />
-      <Button type="submit" variant="ghost" size="sm" aria-label="Juntar com a próxima" title="Juntar com a próxima">
+      <Button type="submit" variant="ghost" size="sm" aria-label="Juntar com a próxima" dica="Juntar com a próxima">
         <Combine />
       </Button>
     </form>

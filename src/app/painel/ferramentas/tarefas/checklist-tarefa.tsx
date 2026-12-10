@@ -101,7 +101,7 @@ export function ChecklistTarefa({
           type="button"
           variant="ghost"
           size="sm"
-          title={t ? `Checklist: ${f} de ${t} feitos` : "Checklist da tarefa"}
+          dica={t ? `Checklist: ${f} de ${t} feitos` : "Checklist da tarefa"}
           aria-label={t ? `Checklist da tarefa, ${f} de ${t} feitos` : "Checklist da tarefa"}
         >
           <ListChecks />

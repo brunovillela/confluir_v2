@@ -10,6 +10,7 @@ import { type EstadoForm } from "@/lib/contas"
 import { formatarDataHora } from "@/lib/formato"
 
 import { arquivarEnvioAction, enviarLinkAction, gerarLinkAction, revogarLinkAction } from "./actions"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 function Mensagem({ estado }: { estado: EstadoForm }) {
   if (estado.erro) return <p className="text-destructive text-sm">{estado.erro}</p>
@@ -82,14 +83,14 @@ export function LinkRh({
             Enviar ao contato da folha
           </Button>
         )}
-        <form action={aGerar} onSubmit={(e) => { if (!confirm("Gerar outro link? O atual deixa de funcionar.")) e.preventDefault() }}>
+        <form action={aGerar} onSubmit={(e) => confirmarEnvio(e, "Gerar outro link? O atual deixa de funcionar.")}>
           <input type="hidden" name="empresa_id" value={empresaId} />
           <Button type="submit" size="sm" variant="ghost" disabled={pGerar}>
             {pGerar ? <Loader2 className="animate-spin" /> : <RefreshCw />}
             Gerar outro
           </Button>
         </form>
-        <form action={aRev} onSubmit={(e) => { if (!confirm("Desativar o link? O RH não conseguirá mais usá-lo.")) e.preventDefault() }}>
+        <form action={aRev} onSubmit={(e) => confirmarEnvio(e, "Desativar o link? O RH não conseguirá mais usá-lo.")}>
           <input type="hidden" name="empresa_id" value={empresaId} />
           <Button type="submit" size="sm" variant="ghost" disabled={pRev}>
             {pRev ? <Loader2 className="animate-spin" /> : <Unlink />}
@@ -125,9 +126,7 @@ export function ArquivarEnvio({ envioId, empresaId }: { envioId: string; empresa
   return (
     <form
       action={acao}
-      onSubmit={(e) => {
-        if (!confirm("Arquivar este envio? Use quando o arquivo estiver errado ou tiver sido substituído.")) e.preventDefault()
-      }}
+      onSubmit={(e) => confirmarEnvio(e, "Arquivar este envio? Use quando o arquivo estiver errado ou tiver sido substituído.")}
       className="inline"
     >
       <input type="hidden" name="envio_id" value={envioId} />

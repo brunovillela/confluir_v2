@@ -56,7 +56,7 @@ function AcessoUsuarioHotel({ id }: { id: string }) {
           size="sm"
           disabled={pendente}
           className="px-2"
-          title="Reenviar o e-mail com o link para criar a senha"
+          dica="Reenviar o e-mail com o link para criar a senha"
         >
           {pendente ? <Loader2 className="animate-spin" /> : <Mail />}
           Reenviar e-mail

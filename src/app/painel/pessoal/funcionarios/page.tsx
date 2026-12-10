@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { hojeSP } from "@/lib/db/comum"
 import { CampoBusca } from "@/components/campo-busca"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 export const metadata: Metadata = { title: "Funcionários — Confluir" }
 
@@ -150,15 +151,19 @@ export default async function FuncionariosPage({
       </div>
 
       {params.funcionario_excluido && (
-        <p className="border-success/40 bg-success/10 text-success-fg rounded-md border px-3 py-2 text-sm">
-          Funcionário excluído do Pessoal. O cadastro da pessoa continua (filiação, diretoria e login não mudam).
-        </p>
+        <Alert variant="success">
+          <AlertDescription>
+            Funcionário excluído do Pessoal. O cadastro da pessoa continua (filiação, diretoria e login não mudam).
+          </AlertDescription>
+        </Alert>
       )}
 
       {params.vinculo_excluido && (
-        <p className="border-success/40 bg-success/10 text-success-fg rounded-md border px-3 py-2 text-sm">
-          Vínculo excluído. A pessoa não tinha outro vínculo com a entidade e saiu da lista de funcionários.
-        </p>
+        <Alert variant="success">
+          <AlertDescription>
+            Vínculo excluído. A pessoa não tinha outro vínculo com a entidade e saiu da lista de funcionários.
+          </AlertDescription>
+        </Alert>
       )}
 
       <div className="flex flex-wrap items-center gap-3">

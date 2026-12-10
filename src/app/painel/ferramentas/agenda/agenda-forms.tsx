@@ -276,7 +276,7 @@ export function ExcluirCompromissoBotao({
         size={compacto ? "icon" : "default"}
         disabled={pendente}
         className="text-destructive hover:text-destructive"
-        title="Excluir"
+        dica="Excluir"
         aria-label="Excluir"
       >
         {pendente ? <Loader2 className="animate-spin" /> : <Trash2 />}

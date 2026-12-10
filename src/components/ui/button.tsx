@@ -2,6 +2,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
@@ -41,26 +42,53 @@ const buttonVariants = cva(
   }
 )
 
+/** Algum texto visível dentro do botão (direto ou dentro do Link do asChild)? */
+function temTexto(no: React.ReactNode): boolean {
+  if (typeof no === "string") return no.trim() !== ""
+  if (typeof no === "number") return true
+  if (Array.isArray(no)) return no.some(temTexto)
+  if (React.isValidElement<{ children?: React.ReactNode }>(no)) return temTexto(no.props.children)
+  return false
+}
+
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
+  dica,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    /**
+     * Dica ao passar o mouse e ao focar pelo teclado (onda 4 de design,
+     * 10/12/2026), no lugar do `title`, que só aparece no mouse e demora.
+     * Botão só com ícone: a dica vira também o nome dele para leitor de tela
+     * (quando não há aria-label).
+     */
+    dica?: React.ReactNode
   }) {
   const Comp = asChild ? Slot.Root : "button"
 
-  return (
+  const botao = (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
+      {...(dica && typeof dica === "string" && !props["aria-label"] && !temTexto(props.children)
+        ? { "aria-label": dica }
+        : {})}
       {...props}
     />
+  )
+  if (!dica) return botao
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{botao}</TooltipTrigger>
+      <TooltipContent>{dica}</TooltipContent>
+    </Tooltip>
   )
 }
 

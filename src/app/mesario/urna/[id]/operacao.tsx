@@ -389,7 +389,7 @@ export function TerminalPareado({
             variant="ghost"
             size="sm"
             disabled={pendTrocar || cedulaLiberada}
-            title={cedulaLiberada ? "Cancele a cédula aberta antes de trocar o terminal." : undefined}
+            dica={cedulaLiberada ? "Cancele a cédula aberta antes de trocar o terminal." : undefined}
             onClick={(e) => {
               confirmarEnvio(
                 e,

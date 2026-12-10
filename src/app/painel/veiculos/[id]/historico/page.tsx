@@ -386,13 +386,13 @@ export default async function HistoricoVeiculoPage({
                   </TableCell>
                   {gestor && (
                     <TableCell className="text-right whitespace-nowrap">
-                      <Button size="sm" variant="ghost" asChild title="Corrigir lançamento">
+                      <Button size="sm" variant="ghost" asChild dica="Corrigir lançamento">
                         <Link href={linkComVoltar(`/painel/veiculos/${veiculo.id}/historico/${m.id}`, lista, m.id)}>
                           <Pencil />
                           <span className="sr-only">Corrigir</span>
                         </Link>
                       </Button>
-                      <Button size="sm" variant="ghost" asChild title="Excluir lançamento" className="text-destructive hover:text-destructive">
+                      <Button size="sm" variant="ghost" asChild dica="Excluir lançamento" className="text-destructive hover:text-destructive">
                         <Link href={linkComVoltar(`/painel/veiculos/${veiculo.id}/historico/${m.id}?excluir=1`, lista, vizinha?.id ?? m.id)}>
                           <Trash2 />
                           <span className="sr-only">Excluir</span>

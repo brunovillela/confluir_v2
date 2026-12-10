@@ -71,7 +71,7 @@ export function ComprovanteAcoes({
             size="sm"
            
             disabled
-            title="Nenhum contato do fornecedor com e-mail recebe comprovantes nem a ordem de compra"
+            dica="Nenhum contato do fornecedor com e-mail recebe comprovantes nem a ordem de compra"
           >
             <Send />
             Enviar ao fornecedor

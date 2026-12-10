@@ -60,7 +60,7 @@ export function LinkDeVotoBotao({ aptoId, nome }: { aptoId: string; nome: string
           size="icon"
           className="size-7"
           aria-label="Link de voto para enviar"
-          title="Copiar o link pessoal de voto (WhatsApp, Telegram…)"
+          dica="Copiar o link pessoal de voto (WhatsApp, Telegram…)"
         >
           <Link2 />
         </Button>
