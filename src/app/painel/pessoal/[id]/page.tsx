@@ -45,6 +45,7 @@ import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { hojeSP } from "@/lib/db/comum"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Funcionário — Confluir" }
 
@@ -75,7 +76,7 @@ function BadgeSimNao({
 
 function Vazio({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-muted-foreground py-6 text-center text-sm">{children}</p>
+    <EstadoVazio>{children}</EstadoVazio>
   )
 }
 

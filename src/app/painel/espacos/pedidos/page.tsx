@@ -25,6 +25,8 @@ import {
 import { formatarDataHora } from "@/lib/formato"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Pedidos de uso de espaço — Confluir" }
 
@@ -67,12 +69,9 @@ export default async function PedidosPage({
             <ArrowLeft />
           </Link>
         </Button>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Pedidos de uso de espaço</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            A fila da cessão: visita técnica, autorização e custeio
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Pedidos de uso de espaço">
+          A fila da cessão: visita técnica, autorização e custeio
+        </CabecalhoPagina>
         {esquemaPronto && operaCessao && (
           <Button asChild className="ml-auto">
             <Link
@@ -144,10 +143,10 @@ export default async function PedidosPage({
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-10 text-center text-sm">
+            <EstadoVazio>
               <Inbox className="mx-auto mb-2 size-5" />
               Nenhum pedido com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

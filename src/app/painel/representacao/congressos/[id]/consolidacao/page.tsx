@@ -14,6 +14,7 @@ import { dadosDaRelatoria, ROTULO_APONTAMENTO, ROTULO_ORIGEM_PROPOSTA } from "@/
 
 import { AplicarGrupos } from "../../relatoria-componentes"
 import { Consolidacao, type ItemConsolidacao } from "./consolidacao"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Consolidação — Confluir" }
 
@@ -55,13 +56,10 @@ export default async function ConsolidacaoPage({ params }: { params: Promise<{ i
     <>
       <RotuloTrilha valores={{ congressos: "Congressos", [id]: c.nome, consolidacao: "Consolidação" }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Consolidação das propostas</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {entregues} de {d.grupos.length} grupo(s) entregaram o relatório · {d.propostas.length} proposta(s). Fundir, mover de eixo e
-            mudar o texto guardam o histórico: nada se perde.
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Consolidação das propostas">
+          {entregues} de {d.grupos.length} grupo(s) entregaram o relatório · {d.propostas.length} proposta(s). Fundir, mover de eixo e
+          mudar o texto guardam o histórico: nada se perde.
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           {d.regras.haVotacao && <AplicarGrupos congressoId={id} />}
           {iaLigada && (

@@ -14,6 +14,7 @@ import { requirePermissao } from "@/lib/auth"
 import { funcionarioDaArea } from "@/lib/db/pessoal-area"
 import { listarReembolsos, listarTiposReembolso } from "@/lib/db/reembolsos"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { AbasLink } from "@/components/pessoal/abas-link"
 
 export const metadata: Metadata = { title: "Reembolsos do funcionário — Confluir" }
 
@@ -64,17 +65,7 @@ export default async function ReembolsosFuncionarioPage({
         <SemRegistros>Nenhum pedido de reembolso deste funcionário.</SemRegistros>
       ) : (
         <>
-          <nav className="bg-muted flex w-fit max-w-full flex-wrap gap-1 rounded-lg p-1 text-sm" aria-label="Ano">
-            {anos.map((a) => (
-              <Link
-                key={a}
-                href={`/painel/pessoal/reembolsos/funcionario/${usuarioId}?ano=${a}`}
-                className={`rounded-md px-3 py-1 tabular-nums transition-colors ${a === ano ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"}`}
-              >
-                {a}
-              </Link>
-            ))}
-          </nav>
+          <AbasLink rotulo="Ano" abas={anos.map((a) => ({ href: `/painel/pessoal/reembolsos/funcionario/${usuarioId}?ano=${a}`, rotulo: String(a), ativo: a === ano }))} />
 
           <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <TileIndicador rotulo={`Pedidos em ${ano}`} valor={String(doAno.length)} />

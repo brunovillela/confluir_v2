@@ -9,6 +9,7 @@ import { anosDaBase, carregarBasePonto, comparacaoAnos, indicadoresDe, rotuloCom
 import { obterResenha } from "@/lib/db/ponto-resenha"
 
 import { CartaoResenha, ComparacaoAnosCard, PainelIndicadores } from "./componentes"
+import { AbasLink } from "@/components/pessoal/abas-link"
 
 export const metadata: Metadata = { title: "Indicadores do ponto — Confluir" }
 // A resenha da IA pode levar perto de um minuto.
@@ -66,17 +67,7 @@ export default async function AnalisePontoPage({
         </p>
       </div>
 
-      <nav className="bg-muted flex w-fit max-w-full flex-wrap gap-1 rounded-lg p-1 text-sm" aria-label="Ano">
-        {anos.map((a) => (
-          <Link
-            key={a}
-            href={href(a, departamento)}
-            className={`rounded-md px-3 py-1 tabular-nums transition-colors ${a === ano ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"}`}
-          >
-            {a}
-          </Link>
-        ))}
-      </nav>
+      <AbasLink rotulo="Ano" abas={anos.map((a) => ({ href: href(a, departamento), rotulo: String(a), ativo: a === ano }))} />
 
       <PainelIndicadores ind={ind} hrefDepartamento={departamento ? undefined : (d) => href(ano, d)} />
 

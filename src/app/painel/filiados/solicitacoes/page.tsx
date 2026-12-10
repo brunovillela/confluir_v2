@@ -43,6 +43,7 @@ import { PrazoForm } from "./prazo-form"
 import { DIAS_PARADA, diasDesde, esperaDaAvaliacao } from "@/lib/ficha-filiacao"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = {
   title: "Fichas de filiação — Confluir",
@@ -189,9 +190,9 @@ export default async function SolicitacoesFiliacaoPage({
           </form>
 
           {lista.linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               Nenhuma ficha com esses filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

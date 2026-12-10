@@ -13,6 +13,7 @@ import { departamentosDaLista, funcionariosDaArea } from "@/lib/db/pessoal-area"
 import { matrizTreinamento, relatorioDeFuncionarios, type LinhaMatriz, type RelatorioPessoa } from "@/lib/db/pessoal-sst"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { filtrarFuncionarios, lerFiltrosArea, ordenarPor, paramsDosFiltros } from "@/lib/pessoal-area"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "SST por funcionário — Confluir" }
 
@@ -77,12 +78,9 @@ export default async function SstFuncionariosPage({
     <>
       <RotuloTrilha valores={{ funcionarios: "Funcionários" }} />
       <VoltarLista chave="sst-hub" base="/painel/pessoal/atribuicoes" rotulo="Atribuições e SST" />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">SST por funcionário</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Função, atividades, ocupação da jornada, pior risco e treinamentos exigidos de cada pessoa
-        </p>
-      </div>
+      <CabecalhoPagina titulo="SST por funcionário">
+        Função, atividades, ocupação da jornada, pior risco e treinamentos exigidos de cada pessoa
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo="Ativos sem função" valor={String(semFuncao)} nota={`de ${ativos.length}`} href="/painel/pessoal/atribuicoes/funcionarios?ordem=funcao&dir=asc" />

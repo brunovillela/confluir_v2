@@ -23,6 +23,7 @@ import { lerPaginacao } from "@/lib/paginacao"
 
 import { AuditoriaApi, AuditoriaExportacoes } from "./saidas"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Auditoria — Confluir" }
 
@@ -125,9 +126,9 @@ export default async function AuditoriaPage({
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-10 text-center text-sm">
+            <EstadoVazio>
               Nenhuma alteração registrada com esses filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <ul className="divide-y">
               {linhas.map((l) => (

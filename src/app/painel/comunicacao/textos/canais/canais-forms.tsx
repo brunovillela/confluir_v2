@@ -73,7 +73,7 @@ function CamposCanal({ canal }: { canal?: CanalLinha }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex items-start gap-3 rounded-md border p-3">
+        <label className="flex items-start gap-3 rounded-lg border p-3">
           <input
             type="checkbox"
             name="suporta_busca"
@@ -88,7 +88,7 @@ function CamposCanal({ canal }: { canal?: CanalLinha }) {
             </span>
           </span>
         </label>
-        <label className="flex items-start gap-3 rounded-md border p-3">
+        <label className="flex items-start gap-3 rounded-lg border p-3">
           <input
             type="checkbox"
             name="ativo"

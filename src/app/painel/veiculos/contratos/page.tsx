@@ -22,6 +22,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { NovoContratoForm } from "./contrato-forms"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Contratos de aluguel — Confluir" }
 
@@ -136,10 +137,10 @@ export default async function ContratosPage({
       <Card>
         <CardContent>
           {contratos.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <ScrollText className="mx-auto mb-2 size-5" />
               Nenhum contrato encontrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

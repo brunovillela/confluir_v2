@@ -11,6 +11,7 @@ import { obterCongresso } from "@/lib/db/congressos"
 import { dadosDoDia, painelDoDia } from "@/lib/db/congressos-dia"
 
 import { Mesa } from "./mesa"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Mesa de credenciamento — Confluir" }
 
@@ -39,13 +40,10 @@ export default async function CredenciamentoPage({ params }: { params: Promise<{
     <>
       <RotuloTrilha valores={{ congressos: "Congressos", [id]: c.nome, credenciamento: "Credenciamento" }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Mesa de credenciamento</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {painel.credenciados} de {painel.inscritosConfirmados} confirmados credenciados
-            {painel.aDistancia ? ` (${painel.aDistancia} a distância)` : ""}.
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Mesa de credenciamento">
+          {painel.credenciados} de {painel.inscritosConfirmados} confirmados credenciados
+          {painel.aDistancia ? ` (${painel.aDistancia} a distância)` : ""}.
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
             <Link href={`${base}/contingencia`} target="_blank">

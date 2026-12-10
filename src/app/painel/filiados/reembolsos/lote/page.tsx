@@ -31,7 +31,7 @@ export default async function LoteReembolsosPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Lançar reembolsos em lote</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Vários filiados de uma vez, com a mesma justificativa — por exemplo, a devolução do desconto de uma
           greve. Cada linha gera a sua ordem de pagamento em autorização.
         </p>

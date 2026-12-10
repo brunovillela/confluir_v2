@@ -59,7 +59,7 @@ export default async function PresencasPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Lançar presenças</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Para registrar depois quem veio — a partir da lista de assinatura em papel, por
           exemplo — ou retirar uma presença marcada por engano. A presença lançada aqui fica
           como &ldquo;lançada depois&rdquo;, com quem lançou e quando.

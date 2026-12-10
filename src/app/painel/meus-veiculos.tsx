@@ -52,7 +52,7 @@ export async function MeusVeiculos({
       <CardContent>
         <ul className="grid gap-3">
           {abertas.map((a) => (
-            <li key={a.id} className="grid gap-1.5 rounded-md border p-2.5 text-sm">
+            <li key={a.id} className="grid gap-1.5 rounded-lg border p-2.5 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="font-medium">
                   {formatarData(a.data_retirada)}

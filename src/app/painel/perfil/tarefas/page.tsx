@@ -14,6 +14,7 @@ import { podeAcessar } from "@/lib/permissoes"
 
 import { ConversaTarefa } from "../../ferramentas/tarefas/conversa-tarefa"
 import { TarefasLista } from "../../ferramentas/tarefas/tarefas-lista"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Minhas tarefas — Confluir" }
 
@@ -75,12 +76,9 @@ export default async function MinhasTarefasPage({
       {tarefaDoAviso && (
         <ConversaTarefa tarefaId={tarefaDoAviso.id} titulo={tarefaDoAviso.titulo} abertaDeInicio semBotao />
       )}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Minhas tarefas</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          As tarefas de que você é o responsável. Conclua aqui; para mudar o prazo, fale com quem pediu.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Minhas tarefas">
+        As tarefas de que você é o responsável. Conclua aqui; para mudar o prazo, fale com quem pediu.
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-3">
         <TileIndicador rotulo="Pendentes" valor={String(abertas.length)} />

@@ -77,14 +77,14 @@ export function RecalcularHoras({
       )}
 
       {aberto && p && (
-        <div className="grid gap-3 rounded-md border p-3 text-sm">
+        <div className="grid gap-3 rounded-lg border p-3 text-sm">
           <p className="font-medium">Pelas marcações conferidas</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {[
               [`Realizadas a ${faixa1}`, p.faixa1, p.atual1],
               [`Realizadas a ${faixa2}`, p.faixa2, p.atual2],
             ].map(([rotulo, novo, atual]) => (
-              <div key={String(rotulo)} className="rounded-md border px-3 py-2">
+              <div key={String(rotulo)} className="rounded-lg border px-3 py-2">
                 <p className="text-muted-foreground text-xs">{rotulo}</p>
                 <p className="text-lg font-semibold tabular-nums">{hhmm(Number(novo))}</p>
                 <p className="text-muted-foreground text-xs">

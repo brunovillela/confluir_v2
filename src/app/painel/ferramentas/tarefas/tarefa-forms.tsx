@@ -368,7 +368,7 @@ export function IncluirTarefas({
         </div>
       </div>
       {aberto && (
-        <div className="bg-muted/40 relative grid gap-2 rounded-md border p-3 pr-10">
+        <div className="bg-muted/40 relative grid gap-2 rounded-lg border p-3 pr-10">
           <Button
             type="button"
             variant="ghost"
@@ -548,7 +548,7 @@ export function AcoesTarefa({
                     Esta tarefa só começa quando as marcadas terminarem; o responsável é avisado quando forem concluídas.
                   </p>
                   <input type="hidden" name="depende_de_presente" value="1" />
-                  <div className="grid max-h-36 gap-1 overflow-y-auto rounded-md border p-2">
+                  <div className="grid max-h-36 gap-1 overflow-y-auto rounded-lg border p-2">
                     {irmas.map((i) => (
                       <label key={i.id} className="flex items-center gap-2 text-sm">
                         <input

@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 
 import { PerfilForm } from "../perfil-forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Novo perfil — Confluir" }
 
@@ -23,12 +24,9 @@ export default async function NovoPerfilPage() {
           </Link>
         </Button>
       </div>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Novo perfil</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Depois de criar, você escolhe as permissões que ele concede.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Novo perfil">
+        Depois de criar, você escolhe as permissões que ele concede.
+      </CabecalhoPagina>
       <Card>
         <CardContent className="pt-6">
           <PerfilForm />

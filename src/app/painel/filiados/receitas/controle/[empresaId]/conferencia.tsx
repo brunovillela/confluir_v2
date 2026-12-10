@@ -54,7 +54,7 @@ export async function ConferenciaRelacao({
   const tudoCerto = itens.every((i) => i.n === 0) && !alerta
 
   return (
-    <div className="grid gap-2 rounded-md border p-3">
+    <div className="grid gap-2 rounded-lg border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium">Conferência da relação</p>
         <Link href={hrefReceitas} className="text-primary text-xs font-medium hover:underline">

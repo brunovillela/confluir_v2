@@ -18,6 +18,7 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { filtrarFuncionarios, lerFiltrosArea, ordenarPor, paramsDosFiltros } from "@/lib/pessoal-area"
 
 import { ListaRemessasInformes } from "./remessas-lista"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Informes de rendimentos — Confluir" }
 
@@ -53,12 +54,9 @@ export default async function InformesPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Informes de rendimentos</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Um informe por funcionário e ano-base, para o imposto de renda
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Informes de rendimentos">
+            Um informe por funcionário e ano-base, para o imposto de renda
+          </CabecalhoPagina>
           <Button asChild>
             <Link href="/painel/pessoal/informes/nova">
               <Plus />

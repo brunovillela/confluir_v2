@@ -22,6 +22,8 @@ import {
 import { formatarData } from "@/lib/formato"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Documentos — Confluir" }
 
@@ -46,12 +48,9 @@ export default async function DocumentosPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Documentos</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Documentos institucionais com versionamento
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Documentos">
+          Documentos institucionais com versionamento
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link href="/painel/ferramentas/documentos/categorias">
@@ -105,10 +104,10 @@ export default async function DocumentosPage({
       <Card>
         <CardContent>
           {documentos.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <FileText className="mx-auto mb-2 size-5" />
               Nenhum documento encontrado com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

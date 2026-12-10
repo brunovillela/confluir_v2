@@ -85,7 +85,7 @@ function ListaAditivos({ aditivos }: { aditivos: ContratoLista[] }) {
       {aditivos.map((a) => (
         <li
           key={a.id}
-          className="border-border flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
+          className="border-border flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
         >
           <div className="min-w-0">
             <Link
@@ -941,7 +941,7 @@ function ResumoOrdens({
   className?: string
 }) {
   return (
-    <div className="border-border rounded-md border p-3">
+    <div className="border-border rounded-lg border p-3">
       <p className="text-muted-foreground text-xs">{rotulo}</p>
       <p className={`mt-0.5 text-lg font-semibold tabular-nums ${className ?? ""}`}>
         {formatarMoeda(valor)}

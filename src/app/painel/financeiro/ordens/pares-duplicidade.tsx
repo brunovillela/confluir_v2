@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 
 import { SituacaoBadge } from "../situacao-badge"
 import { descartarDuplicidadeAction } from "./actions"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 /** Uma das duas já saiu ou está saindo (Paga ou Processando): risco de pagar duas vezes. */
 export function segundoPagamento(p: ParDuplicidade): boolean {
@@ -66,7 +67,7 @@ export function ParesDuplicidade({
         </div>
       </header>
       {pares.length === 0 ? (
-        <p className="text-muted-foreground px-4 py-6 text-center text-sm">Nenhuma ordem a pagar parece duplicada.</p>
+        <EstadoVazio>Nenhuma ordem a pagar parece duplicada.</EstadoVazio>
       ) : (
         <ul className="divide-y">
           {[...pares].sort((x, y) => Number(segundoPagamento(y)) - Number(segundoPagamento(x))).map((p) => (

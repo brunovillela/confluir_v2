@@ -26,6 +26,7 @@ import { formatarData } from "@/lib/formato"
 
 import { AdicionarAssento, RemoverAssento } from "../../diretoria-extra-forms"
 import { CabecalhoMandato } from "../cabecalho-mandato"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Instâncias do mandato — Confluir" }
 
@@ -71,9 +72,9 @@ export default async function InstanciasDoMandatoPage({
           <Card>
             <CardContent>
               {assentos.length === 0 ? (
-                <p className="text-muted-foreground py-6 text-center text-sm">
+                <EstadoVazio>
                   Nenhum diretor deste mandato vinculado a instâncias.
-                </p>
+                </EstadoVazio>
               ) : (
                 <Table>
                   <TableHeader>

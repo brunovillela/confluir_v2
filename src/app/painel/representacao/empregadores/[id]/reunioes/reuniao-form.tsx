@@ -166,7 +166,7 @@ export function ReuniaoForm({
         </Alert>
       )}
 
-      <div className="bg-muted/40 grid gap-2 rounded-md border p-4">
+      <div className="bg-muted/40 grid gap-2 rounded-lg border p-4">
         <Label htmlFor="ata" className="flex items-center gap-1.5">
           <Sparkles className="text-primary size-4" />
           Ata em PDF (opcional)
@@ -341,7 +341,7 @@ export function ReuniaoForm({
               aria-label="Buscar diretor ou funcionário"
 
             />
-            <div className="grid max-h-52 gap-1 overflow-y-auto rounded-md border p-2">
+            <div className="grid max-h-52 gap-1 overflow-y-auto rounded-lg border p-2">
               {visiveis.map((u) => (
                 <label key={u.id} className="flex items-center gap-2 text-sm">
                   <input

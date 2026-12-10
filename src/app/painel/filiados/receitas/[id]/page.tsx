@@ -43,6 +43,7 @@ import { detalheRemessa } from "@/lib/db/receitas"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { FaltasDaRemessa } from "./faltas-remessa"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Remessa — Confluir" }
 
@@ -265,9 +266,9 @@ export default async function RemessaPage({
         </CardHeader>
         <CardContent>
           {fontes.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhum pagamento informado nesta remessa.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

@@ -22,6 +22,8 @@ import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 
 import { Exigir2faForm } from "./seguranca-forms"
 import { ConcederAcesso, OnboardingLote } from "./usuarios-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Usuários e permissões — Confluir" }
 
@@ -67,14 +69,9 @@ export default async function UsuariosPage() {
           </Button>
         </div>
       </div>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Usuários e permissões
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Quem tem perfil de acesso ao painel e o que cada um pode ver e editar
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Usuários e permissões">
+        Quem tem perfil de acesso ao painel e o que cada um pode ver e editar
+      </CabecalhoPagina>
 
       <GrupoColapsavel titulo="Conceder acesso a uma pessoa">
         <ConcederAcesso />
@@ -142,10 +139,10 @@ export default async function UsuariosPage() {
       <Card>
         <CardContent>
           {acessos.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <ShieldCheck className="mx-auto mb-2 size-5" />
               Nenhum acesso concedido ainda.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

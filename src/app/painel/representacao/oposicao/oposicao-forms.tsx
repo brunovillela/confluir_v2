@@ -179,7 +179,7 @@ export function CampanhaForm({
         <p className="text-muted-foreground text-xs">
           Empregadores cujos trabalhadores podem se opor nesta campanha.
         </p>
-        <div className="grid max-h-56 gap-1.5 overflow-y-auto rounded-md border p-3 sm:grid-cols-2">
+        <div className="grid max-h-56 gap-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
           {fontes.map((f) => (
             <label key={f.id} className="flex items-center gap-2 text-sm">
               <input
@@ -463,7 +463,7 @@ function PerguntasFrequentesEditor({ iniciais }: { iniciais: PerguntaFrequente[]
         descartada ao salvar.
       </p>
       {itens.map((p, i) => (
-        <div key={p.chave} className="grid gap-2 rounded-md border p-3">
+        <div key={p.chave} className="grid gap-2 rounded-lg border p-3">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor={`faq_p_${p.chave}`}>Pergunta {i + 1}</Label>
             <Button
@@ -531,7 +531,7 @@ function ConfirmarMudancaDoAto({ mensagem }: { mensagem: string }) {
   }, [])
   if (!aberto) return null
   return (
-    <div ref={ref} role="alertdialog" aria-labelledby="titulo-mudanca-ato" className="grid gap-3 rounded-md border border-warning/60 bg-warning/10 p-4 text-sm">
+    <div ref={ref} role="alertdialog" aria-labelledby="titulo-mudanca-ato" className="grid gap-3 rounded-lg border border-warning/60 bg-warning/10 p-4 text-sm">
       <p id="titulo-mudanca-ato" className="font-medium">Confirmar a mudança das regras</p>
       <p className="whitespace-pre-line">{mensagem}</p>
       <div className="flex flex-wrap gap-2">

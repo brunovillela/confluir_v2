@@ -65,6 +65,7 @@ import {
   ContatoForm,
   FornecedorForm,
 } from "../fornecedor-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Fornecedor — Confluir" }
 
@@ -83,7 +84,7 @@ function ListaContratos({ contratos }: { contratos: ContratoFornecedor[] }) {
       {contratos.map((c) => (
         <li
           key={c.id}
-          className="border-border flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
+          className="border-border flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
         >
           <div className="min-w-0">
             <p className="font-medium">
@@ -494,7 +495,7 @@ export default async function FornecedorPage({
                 ) : (
                   <div
                     key={c.id}
-                    className="border-border flex flex-wrap items-start justify-between gap-2 rounded-md border p-3 text-sm"
+                    className="border-border flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3 text-sm"
                   >
                     <div className="min-w-0">
                       <p className="font-medium">
@@ -595,7 +596,7 @@ export default async function FornecedorPage({
                 ) : (
                   <div
                     key={e.id}
-                    className="border-border flex flex-wrap items-start justify-between gap-2 rounded-md border p-3 text-sm"
+                    className="border-border flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3 text-sm"
                   >
                     <div className="min-w-0">
                       {e.nome_endereco && (
@@ -676,7 +677,7 @@ export default async function FornecedorPage({
               ) : (
                 <div
                   key={c.id}
-                  className="border-border flex flex-wrap items-start justify-between gap-2 rounded-md border p-3 text-sm"
+                  className="border-border flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3 text-sm"
                 >
                   <div className="min-w-0">
                     <p className="font-medium">
@@ -737,7 +738,7 @@ export default async function FornecedorPage({
                   {contasArquivadas.map((c) => (
                     <div
                       key={c.id}
-                      className="border-border text-muted-foreground flex flex-wrap items-start justify-between gap-2 rounded-md border border-dashed p-3 text-sm"
+                      className="border-border text-muted-foreground flex flex-wrap items-start justify-between gap-2 rounded-lg border border-dashed p-3 text-sm"
                     >
                       <div className="min-w-0">
                         <p className="font-medium">
@@ -966,9 +967,9 @@ export default async function FornecedorPage({
         </CardHeader>
         <CardContent>
           {pagOrdens.total === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               Nenhuma ordem vinculada a este fornecedor.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

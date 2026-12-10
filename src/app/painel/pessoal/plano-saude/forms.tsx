@@ -94,7 +94,7 @@ function Caixas({ nome, opcoes, marcados, rotulo, dica }: { nome: string; opcoes
     <fieldset className="grid gap-1.5">
       <legend className="text-sm font-medium">{rotulo}</legend>
       {dica && <p className="text-muted-foreground text-xs">{dica}</p>}
-      <div className="flex max-h-40 flex-wrap gap-x-4 gap-y-1 overflow-y-auto rounded-md border p-2">
+      <div className="flex max-h-40 flex-wrap gap-x-4 gap-y-1 overflow-y-auto rounded-lg border p-2">
         {opcoes.map((o) => (
           <label key={o.valor} className="flex items-center gap-1.5 text-sm">
             <input type="checkbox" name={nome} value={o.valor} defaultChecked={marcados?.includes(o.valor)} />
@@ -658,7 +658,7 @@ export function BeneficiarioForm({
             {beneficiario && <input type="hidden" name="dependente_id" value={dependente} />}
           </Campo>
           {dependente === "novo" && (
-            <div className="grid gap-4 rounded-md border p-3 sm:grid-cols-4">
+            <div className="grid gap-4 rounded-lg border p-3 sm:grid-cols-4">
               <Campo id="b-novo-nome" rotulo="Nome completo *">
                 <Input id="b-novo-nome" name="novo_nome" />
               </Campo>

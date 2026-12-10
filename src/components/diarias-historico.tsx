@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table"
 import type { LancamentoDiaria, RemessaDiaria } from "@/lib/db/diarias-historico"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 /** Situação da remessa antiga: rascunho → enviada → aprovada/reprovada → paga. */
 export function SituacaoRemessaBadge({ remessa }: { remessa: RemessaDiaria }) {
@@ -110,7 +111,7 @@ export function DadosRemessa({
 /** Lançamentos diários da remessa, com as despesas embaixo de cada dia. */
 export function LancamentosRemessa({ lancamentos }: { lancamentos: LancamentoDiaria[] }) {
   if (lancamentos.length === 0) {
-    return <p className="text-muted-foreground py-4 text-center text-sm">Nenhum lançamento nesta remessa.</p>
+    return <EstadoVazio className="py-4">Nenhum lançamento nesta remessa.</EstadoVazio>
   }
   return (
     <div className="overflow-x-auto">

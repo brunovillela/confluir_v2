@@ -17,6 +17,8 @@ import { requirePermissao } from "@/lib/auth"
 import { listarConvidados } from "@/lib/db/custeio"
 import { podeAcessar } from "@/lib/permissoes"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Convidados — Confluir" }
 
@@ -46,13 +48,10 @@ export default async function ConvidadosPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Convidados</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Convidados externos de eventos — cadastro leve, reutilizável entre
-              custeios
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Convidados">
+            Convidados externos de eventos — cadastro leve, reutilizável entre
+            custeios
+          </CabecalhoPagina>
           {podeEditar && (
             <Button asChild>
               <Link href="/painel/institucional/custeios/convidados/novo">
@@ -89,10 +88,10 @@ export default async function ConvidadosPage({
       <Card>
         <CardContent>
           {convidados.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Users className="mx-auto mb-2 size-5" />
               Nenhum convidado cadastrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

@@ -87,7 +87,7 @@ export function RelatoriosApuracao({
               {secoes.map((x) => (
                 <label
                   key={x.chave}
-                  className="hover:bg-muted/40 flex cursor-pointer items-start gap-2.5 rounded-md border p-2.5"
+                  className="hover:bg-muted/40 flex cursor-pointer items-start gap-2.5 rounded-lg border p-2.5"
                 >
                   <Checkbox
                     checked={marcadas.has(x.chave)}

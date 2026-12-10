@@ -38,6 +38,7 @@ import {
 } from "@/lib/db/veiculos-apontamentos"
 import { ancoraDaLinha, linkComVoltar } from "@/lib/voltar-lista"
 import { RolarParaLinha } from "@/components/rolar-para-linha"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Checklist da frota — Confluir" }
 
@@ -82,17 +83,12 @@ export default async function ChecklistsPage() {
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Checklist da frota
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Verificação periódica dos veículos.{" "}
-              {config.ativo
-                ? `Exigida a cada ${config.recorrencia_dias} dias, salvo prazo próprio do veículo.`
-                : "A cobrança periódica está suspensa na configuração."}
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Checklist da frota">
+            Verificação periódica dos veículos.{" "}
+            {config.ativo
+              ? `Exigida a cada ${config.recorrencia_dias} dias, salvo prazo próprio do veículo.`
+              : "A cobrança periódica está suspensa na configuração."}
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             {podeRealizar && (
               <Button asChild size="sm">

@@ -51,7 +51,7 @@ export default async function AcertoPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Acerto do banco de {rotuloMesAcerto(a.competencia)}</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {ROTULO_ALCANCE[a.alcance]} · {a.pessoas} pessoa(s) · zera {ROTULO_FAIXAS_ACERTO[a.faixas]} · {motivoAcerto(a.motivo)?.rotulo}
           {a.criadoPor ? ` · lançado por ${a.criadoPor}` : ""}
         </p>

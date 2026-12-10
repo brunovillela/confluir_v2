@@ -17,6 +17,7 @@ import {
 } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 function CheckSigiloso({ defaultChecked }: { defaultChecked?: boolean }) {
   return (
@@ -65,9 +66,9 @@ export function ListaCategorias({
 }) {
   if (categorias.length === 0) {
     return (
-      <p className="text-muted-foreground py-6 text-center text-sm">
+      <EstadoVazio>
         Nenhuma categoria cadastrada ainda.
-      </p>
+      </EstadoVazio>
     )
   }
   return (
@@ -82,7 +83,7 @@ export function ListaCategorias({
 function LinhaCategoria({ categoria }: { categoria: CategoriaContrato }) {
   const [editando, setEditando] = useState(false)
   return (
-    <li className="border-border rounded-md border p-3">
+    <li className="border-border rounded-lg border p-3">
       {editando ? (
         <EditarCategoria
           categoria={categoria}

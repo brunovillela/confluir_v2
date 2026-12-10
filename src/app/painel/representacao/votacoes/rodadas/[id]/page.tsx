@@ -82,6 +82,7 @@ import { KitDivulgacaoCard } from "./kit-divulgacao"
 import { TesteEntregaCard } from "./teste-entrega"
 import { EntregaRuimAlerta } from "./entrega-ruim-alerta"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Rodada de assembleias — Confluir" }
 
@@ -462,12 +463,12 @@ export default async function RodadaPage({
           )}
 
           {aptos.linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <UsersRound className="mx-auto mb-2 size-5" />
               {busca || votou || link
                 ? "Nenhum eleitor encontrado com estes filtros."
                 : "Nenhum eleitor cadastrado nesta rodada ainda."}
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

@@ -28,6 +28,8 @@ import {
 import { SeloSituacaoProjeto } from "./selo-situacao"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Projetos — Confluir" }
 
@@ -87,12 +89,9 @@ export default async function ProjetosPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Projetos</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            A carteira de projetos: prazo pelos marcos e tarefas, orçamento contra o solicitado em Aquisição
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Projetos">
+          A carteira de projetos: prazo pelos marcos e tarefas, orçamento contra o solicitado em Aquisição
+        </CabecalhoPagina>
         {editor && (
           <Button asChild>
             <Link href="/painel/ferramentas/projetos/novo">
@@ -158,10 +157,10 @@ export default async function ProjetosPage({
       <Card>
         <CardContent>
           {projetos.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <FolderKanban className="mx-auto mb-2 size-5" />
               Nenhum projeto encontrado com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

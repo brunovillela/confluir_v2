@@ -42,7 +42,7 @@ export function AutorizacaoDiariasForm({
       {OPCOES.map((o) => (
         <label
           key={o.valor}
-          className="has-[:checked]:border-primary has-[:checked]:bg-primary/5 flex cursor-pointer items-start gap-3 rounded-md border p-3 text-sm"
+          className="has-[:checked]:border-primary has-[:checked]:bg-primary/5 flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm"
         >
           <input
             type="radio"

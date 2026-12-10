@@ -30,7 +30,7 @@ function Barra({ n, total }: { n: number; total: number }) {
 function Resultado({ r, antes, outra }: { r: ResultadoPergunta; antes: number | undefined; outra: string | null }) {
   const p = r.pergunta
   return (
-    <div className="grid gap-2 rounded-md border p-3 text-sm">
+    <div className="grid gap-2 rounded-lg border p-3 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-medium">{p.texto}</span>
         <span className="text-muted-foreground text-xs">{r.respondidas} resposta(s)</span>

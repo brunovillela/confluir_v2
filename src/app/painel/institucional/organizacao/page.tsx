@@ -25,6 +25,7 @@ import { AbrirFormulario } from "./abrir-formulario"
 import { DepartamentoForm } from "./departamento-forms"
 import { OrganizacaoForm } from "./organizacao-forms"
 import { RegrasFiliacaoForm } from "./regras-filiacao-form"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Organização — Confluir" }
 
@@ -58,12 +59,9 @@ export default async function OrganizacaoPage() {
           </Link>
         </Button>
       </div>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Organização</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Identidade da entidade, sedes e departamentos
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Organização">
+        Identidade da entidade, sedes e departamentos
+      </CabecalhoPagina>
 
       <Card>
         <CardContent>

@@ -28,6 +28,7 @@ import { centrosParaEscolha, listarCentrosCusto } from "@/lib/db/financeiro"
 import { podeAcessar } from "@/lib/permissoes"
 
 import { FinalidadeForm } from "./finalidade-form"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = {
   title: "Finalidades de custeio — Confluir",
@@ -119,9 +120,9 @@ export default async function FinalidadesPage({
         </CardHeader>
         <CardContent>
           {finalidades.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhuma finalidade cadastrada.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

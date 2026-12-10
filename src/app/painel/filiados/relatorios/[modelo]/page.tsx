@@ -53,6 +53,8 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 
 import { BotaoImprimir } from "./botao-imprimir"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Relatório de filiados — Confluir" }
 
@@ -164,15 +166,12 @@ export default async function RelatorioPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{rotulo.titulo}</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {rotulo.descricao}
-              {modelo === "carencia" || modelo === "plenos"
-                ? ` · carência de voto de ${base.carenciaVotoDias} dias, contada da filiação mais recente`
-                : ""}
-            </p>
-          </div>
+          <CabecalhoPagina titulo={<>{rotulo.titulo}</>}>
+            {rotulo.descricao}
+            {modelo === "carencia" || modelo === "plenos"
+              ? ` · carência de voto de ${base.carenciaVotoDias} dias, contada da filiação mais recente`
+              : ""}
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <a href={urlExportar}>
@@ -400,9 +399,9 @@ export default async function RelatorioPage({
         </CardHeader>
         <CardContent>
           {pagina.linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               Nenhum filiado neste recorte.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

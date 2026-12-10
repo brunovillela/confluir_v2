@@ -33,7 +33,7 @@ export default async function PrazosPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Prazos e tipos</h1>
-        <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
+        <p className="text-muted-foreground mt-1 max-w-2xl text-xs">
           A regra geral da entidade. Uma empresa com prazo diferente, ou que não desconta algum tipo, ganha uma regra
           própria na página dela (Representação → Empregadores → aba Arrecadação).
         </p>

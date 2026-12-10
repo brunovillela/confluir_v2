@@ -47,7 +47,7 @@ export default async function ConfiguracaoEventosPage() {
         <h1 className="text-2xl font-semibold tracking-tight">
           Configuração de eventos
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Decisões que valem para toda a entidade — principalmente a da foto,
           que define o regime legal do que é coletado.
         </p>
@@ -78,7 +78,7 @@ export default async function ConfiguracaoEventosPage() {
             </p>
           ) : (
             termos.map((t) => (
-              <div key={t.id} className="rounded-md border p-3">
+              <div key={t.id} className="rounded-lg border p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <ShieldCheck className="size-4" />
                   <span className="text-sm font-medium">

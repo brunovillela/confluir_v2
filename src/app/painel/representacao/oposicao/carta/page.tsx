@@ -59,7 +59,7 @@ export default async function CartaOposicaoPage({ searchParams }: { searchParams
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Carta de oposição</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           O texto que o trabalhador assina, com as referências trocadas pelos dados dele. Vale para as campanhas que
           não têm texto próprio (na página da campanha › Carta).
         </p>

@@ -104,7 +104,7 @@ function EscolherPessoa({
   const b = useBusca((t) => buscarParticipanteAction(congressoId, t))
   if (escolhida) {
     return (
-      <div className="flex flex-wrap items-center gap-2 rounded-md border p-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border p-2 text-sm">
         <span className="font-medium">{escolhida.nome}</span>
         <span className="text-muted-foreground">{[escolhida.papel, escolhida.base, escolhida.credenciado ? "credenciada" : null].filter(Boolean).join(" · ")}</span>
         <Button type="button" size="sm" variant="ghost" onClick={() => onEscolher(null)}>
@@ -347,7 +347,7 @@ export function RecursoNaPlenaria({ congressoId, id }: { congressoId: string; id
   const [msg, setMsg] = useState<Resp | null>(null)
   const [pendente, iniciar] = useTransition()
   return (
-    <div className="grid gap-2 rounded-md border border-dashed p-3">
+    <div className="grid gap-2 rounded-lg border border-dashed p-3">
       <p className="text-sm font-medium">Votação do recurso na plenária</p>
       <div className="flex flex-wrap items-end gap-2">
         <div className="grid gap-1">
@@ -486,7 +486,7 @@ export function NovoMembro({ congressoId, mesaId, cargos }: { congressoId: strin
   const [msg, setMsg] = useState<Resp | null>(null)
   const [pendente, iniciar] = useTransition()
   return (
-    <div className="grid gap-2 rounded-md border border-dashed p-3">
+    <div className="grid gap-2 rounded-lg border border-dashed p-3">
       <div className="grid gap-2 sm:grid-cols-[1fr_14rem]">
         <EscolherPessoa congressoId={congressoId} id={`mb-busca-${mesaId}`} rotulo="Participante" escolhida={pessoa} onEscolher={setPessoa} />
         <div className="grid content-start gap-1.5">
@@ -554,7 +554,7 @@ export function SubstituirMembro({ congressoId, membroId, nome }: { congressoId:
       </Button>
     )
   return (
-    <div className="grid w-full gap-2 rounded-md border border-dashed p-3">
+    <div className="grid w-full gap-2 rounded-lg border border-dashed p-3">
       <Input value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder={`Por que ${nome} sai da mesa`} aria-label="Motivo da saída" />
       <EscolherPessoa congressoId={congressoId} id={`sub-${membroId}`} rotulo="Quem entra (opcional)" escolhida={pessoa} onEscolher={setPessoa} />
       {!pessoa && <Input value={convidado} onChange={(e) => setConvidado(e.target.value)} placeholder="…ou o nome de um convidado" aria-label="Convidado que entra" />}

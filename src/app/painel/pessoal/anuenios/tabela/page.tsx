@@ -17,6 +17,7 @@ import { requirePermissao } from "@/lib/auth"
 import { formatarAliquota, listarAnuenioBase } from "@/lib/db/carreira"
 
 import { AnuenioBaseForm, ExcluirDegrauBotao } from "./tabela-form"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = {
   title: "Tabela de alíquotas de anuênio — Confluir",
@@ -50,15 +51,10 @@ export default async function TabelaAnuenioPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Tabela de alíquotas de anuênio
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {base.length} degrau{base.length === 1 ? "" : "s"} — cada ano de casa
-              corresponde a uma alíquota aplicada ao salário básico
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Tabela de alíquotas de anuênio">
+            {base.length} degrau{base.length === 1 ? "" : "s"} — cada ano de casa
+            corresponde a uma alíquota aplicada ao salário básico
+          </CabecalhoPagina>
           {!adicionando && !emEdicao && (
             <Button asChild>
               <Link href="/painel/pessoal/anuenios/tabela?novo=1">

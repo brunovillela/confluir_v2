@@ -22,6 +22,8 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "CIPA — Confluir" }
 
@@ -62,12 +64,9 @@ export default async function CipaPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">CIPA</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Reuniões nas empresas, representação e pauta
-          </p>
-        </div>
+        <CabecalhoPagina titulo="CIPA">
+          Reuniões nas empresas, representação e pauta
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button asChild>
             <Link href="/painel/saude/cipa/nova">
@@ -181,10 +180,10 @@ export default async function CipaPage({
       <Card>
         <CardContent>
           {pagina.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <ShieldCheck className="mx-auto mb-2 size-5" />
               Nenhuma reunião registrada.
-            </p>
+            </EstadoVazio>
           ) : (
             <>
               <Table>

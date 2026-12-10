@@ -42,6 +42,8 @@ import { adicionarMinhaDespesa, enviarMinhaRemessa, removerMinhaDespesa } from "
 import { projetosAbertosParaTransferencia } from "@/lib/db/projetos"
 
 import { CancelarDiariaBotao, SolicitarDiariaForm } from "./solicitacao-form"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Minhas diárias — Confluir" }
 
@@ -94,18 +96,13 @@ export default async function MinhasDiariasPage({
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Minhas diárias
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Solicite diárias por atividades específicas (viagens, representações)
-          e acompanhe a avaliação e o pagamento.{" "}
-          <Link href="/painel/perfil/diarias/historico" className="text-primary underline-offset-4 hover:underline">
-            Diárias anteriores
-          </Link>
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Minhas diárias">
+        Solicite diárias por atividades específicas (viagens, representações)
+        e acompanhe a avaliação e o pagamento.{" "}
+        <Link href="/painel/perfil/diarias/historico" className="text-primary underline-offset-4 hover:underline">
+          Diárias anteriores
+        </Link>
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador
@@ -259,9 +256,9 @@ export default async function MinhasDiariasPage({
         </CardHeader>
         <CardContent>
           {solicitacoes.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Você ainda não solicitou nenhuma diária.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

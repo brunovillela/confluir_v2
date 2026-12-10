@@ -39,6 +39,8 @@ import { ExcluirCompromissoBotao } from "./agenda-forms"
 import { AlternarVisao, Calendario } from "./calendario"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Agenda — Confluir" }
 
@@ -98,13 +100,10 @@ export default async function AgendaPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Agenda</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Eventos, reuniões e atividades — {resumo.total.toLocaleString("pt-BR")}{" "}
-            registros, {resumo.futuros} futuro(s)
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Agenda">
+          Eventos, reuniões e atividades — {resumo.total.toLocaleString("pt-BR")}{" "}
+          registros, {resumo.futuros} futuro(s)
+        </CabecalhoPagina>
         {podeCriar && (
           <Button asChild>
             <Link href="/painel/ferramentas/agenda/novo">
@@ -171,10 +170,10 @@ export default async function AgendaPage({
       <Card>
         <CardContent>
           {eventos.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <CalendarDays className="mx-auto mb-2 size-5" />
               Nenhum evento encontrado com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

@@ -12,6 +12,7 @@ import {
   indicadoresHomologacoes,
   indicadoresProcessos,
 } from "@/lib/db/juridico";
+import { CabecalhoPagina } from "@/components/cabecalho-pagina";
 
 export const metadata: Metadata = { title: "Jurídico — Confluir" };
 
@@ -31,12 +32,9 @@ export default async function JuridicoPage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Jurídico</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Homologações de rescisão trabalhista e processos
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Jurídico">
+          Homologações de rescisão trabalhista e processos
+        </CabecalhoPagina>
         <Button asChild>
           <Link href="/painel/juridico/homologacoes">
             <FileSignature />

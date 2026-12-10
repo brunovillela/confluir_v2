@@ -22,6 +22,8 @@ import { linkUnicoVotacao } from "./actions"
 import { ContagemRegressiva } from "./contagem-regressiva"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Votações — Confluir" }
 
@@ -90,12 +92,9 @@ export default async function VotacoesPage({ searchParams }: { searchParams: Pro
     <>
       <LembrarLista chave="votacoes-painel" url={query({})} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Votações</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Fontes pagadoras › campanhas › rodadas de assembleias › assembleias
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Votações">
+          Fontes pagadoras › campanhas › rodadas de assembleias › assembleias
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link href={`${RAIZ_VOTACOES}/entrega`}>
@@ -160,7 +159,7 @@ export default async function VotacoesPage({ searchParams }: { searchParams: Pro
           </CardHeader>
           <CardContent className="grid gap-2">
             {painel.agora.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-center text-sm">Nenhuma votação aberta nem marcada para os próximos 7 dias.</p>
+              <EstadoVazio>Nenhuma votação aberta nem marcada para os próximos 7 dias.</EstadoVazio>
             ) : (
               painel.agora.map((a) => {
                 const p = participacao(a.rodada)
@@ -273,7 +272,7 @@ export default async function VotacoesPage({ searchParams }: { searchParams: Pro
           </form>
 
           {fontes.linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">Nenhuma fonte com estes filtros.</p>
+            <EstadoVazio>Nenhuma fonte com estes filtros.</EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

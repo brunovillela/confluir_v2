@@ -47,7 +47,7 @@ export function UnificarGrupo({ grupo }: { grupo: GrupoRepetido }) {
         {grupo.membros.map((m) => (
           <label
             key={m.usuarioId}
-            className="has-[:checked]:border-primary has-[:checked]:bg-primary/5 flex cursor-pointer gap-3 rounded-md border p-3 text-sm"
+            className="has-[:checked]:border-primary has-[:checked]:bg-primary/5 flex cursor-pointer gap-3 rounded-lg border p-3 text-sm"
           >
             <input type="hidden" name="membro" value={m.usuarioId} />
             <input

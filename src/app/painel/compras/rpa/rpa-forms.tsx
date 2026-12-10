@@ -657,7 +657,7 @@ export function ConfigRpaForm({
         )}
       </fieldset>
 
-      <div className="bg-muted/40 grid gap-2 rounded-md border p-3">
+      <div className="bg-muted/40 grid gap-2 rounded-lg border p-3">
         <div className="grid max-w-xs gap-1.5">
           <Label htmlFor="limite_rpas_mes">Avisar a partir de quantos RPAs por prestador por mês</Label>
           <Input

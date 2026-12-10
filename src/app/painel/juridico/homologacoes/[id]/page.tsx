@@ -15,6 +15,7 @@ import { obterHomologacao, urlParecer } from "@/lib/db/juridico"
 import { formatarCnpjCpf, formatarData, formatarDataHora } from "@/lib/formato"
 
 import { EditarHomologacaoForm } from "../homologacao-forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Homologação — Confluir" }
 
@@ -51,14 +52,9 @@ export default async function HomologacaoPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {h.trabalhador ?? "Trabalhador não informado"}
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Rescisão homologada em {formatarData(h.data)}
-            </p>
-          </div>
+          <CabecalhoPagina titulo={<>{h.trabalhador ?? "Trabalhador não informado"}</>}>
+            Rescisão homologada em {formatarData(h.data)}
+          </CabecalhoPagina>
           {h.filiado ? (
             <Badge variant="secondary">Filiado</Badge>
           ) : (

@@ -11,6 +11,7 @@ import { requirePermissao } from "@/lib/auth"
 import { listarCongressos, SITUACOES_CONGRESSO } from "@/lib/db/congressos"
 import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Congressos — Confluir" }
 
@@ -31,12 +32,9 @@ export default async function CongressosPage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Congressos e conferências</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Regimento, delegações, participantes, grupos e programa de cada edição.
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Congressos e conferências">
+          Regimento, delegações, participantes, grupos e programa de cada edição.
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           {ativo && relatoria && (
             <Button asChild variant="outline">

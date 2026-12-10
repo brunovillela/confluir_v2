@@ -302,7 +302,7 @@ export default async function CampanhaOposicaoPage({
               {campanha.perguntas.map((p, i) => (
                 <li
                   key={p.id}
-                  className="border-border flex items-start justify-between gap-2 rounded-md border p-3 text-sm"
+                  className="border-border flex items-start justify-between gap-2 rounded-lg border p-3 text-sm"
                 >
                   <span>
                     <span className="text-muted-foreground mr-1 tabular-nums">

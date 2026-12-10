@@ -168,7 +168,7 @@ export function AnexarNotaMarketplace({
           </div>
 
           {novo && (
-            <div className="grid gap-2 rounded-md border p-3 text-sm">
+            <div className="grid gap-2 rounded-lg border p-3 text-sm">
               <p className="flex items-start gap-2">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-fg" />
                 <span>

@@ -21,6 +21,7 @@ import {
   ROTULO_TIPO_REGISTRO,
   type SituacaoRegistroMte,
 } from "@/lib/registro-mte-constantes"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Registro sindical (MTE) — Confluir" }
 
@@ -79,10 +80,10 @@ export default async function RegistroMtePage({
       <Card>
         <CardContent>
           {registros.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Landmark className="mx-auto mb-2 size-5" />
               Nenhum registro cadastrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

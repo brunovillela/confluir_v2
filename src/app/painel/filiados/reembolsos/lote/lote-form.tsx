@@ -386,7 +386,7 @@ function PedirDadosLote({ filiados }: { filiados: { id: string; nome: string | n
 
   if (!resultado) {
     return (
-      <div className="border-warning/40 bg-warning/5 flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm">
+      <div className="border-warning/40 bg-warning/5 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
         <span>
           <strong>{filiados.length}</strong> filiado(s) sem chave Pix nem conta — a ordem não nasce sem o destino.
         </span>
@@ -406,7 +406,7 @@ function PedirDadosLote({ filiados }: { filiados: { id: string; nome: string | n
     `Olá${nome ? `, ${nome.split(" ")[0]}` : ""}. Para receber o seu reembolso, informe a sua chave Pix ou conta bancária neste link (vale por 7 dias): ${link}`
 
   return (
-    <div className="border-border grid gap-3 rounded-md border p-3 text-sm">
+    <div className="border-border grid gap-3 rounded-lg border p-3 text-sm">
       <p>
         Pedidos de dados bancários: <strong>{porEmail.length}</strong> por e-mail
         {jaPedidos.length > 0 && <>, {jaPedidos.length} já tinham pedido em aberto</>}

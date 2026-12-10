@@ -54,7 +54,7 @@ export default async function AfdRemessaPage({ params }: { params: Promise<{ id:
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">AFD do relógio de ponto</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           O Arquivo Fonte de Dados que o relógio gera (Portaria 1510 ou 671): as batidas como foram registradas, sem IA. O arquivo
           original fica guardado e cada batida também — é a marcação original sobre a qual o funcionário justifica.
         </p>

@@ -14,6 +14,8 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Selos de situação: a mesma situação tem a mesma cor em todo o sistema — verde para concluído (pago, aprovado, assinado), amarelo para o que aguarda alguém, azul para o que está em andamento e vermelho para problema (recusado, vencido). Antes, a mesma situação aparecia com fundo numa tela e sem fundo em outra, e algumas (fatura aberta, negociação em curso) usavam o laranja dos botões.
 - Textos miúdos de gráficos, calendários, cronogramas e contadores passam a ter no mínimo 11 px; havia rótulos de 9 e 10 px, difíceis de ler no celular.
 - Documentos em PDF (ofícios, extratos, RPA, avisos de férias, ordens de compra, relatórios e os demais) passam a usar a mesma gama de cinzas e cores, em vez de uma diferente em cada documento.
+- Tabelas largas no celular: a borda do lado que ainda tem colunas esmaece, mostrando que dá para arrastar a tabela para o lado.
+- Listas vazias ("Nenhum…", "Sem…") passam a aparecer do mesmo jeito em todas as telas, e as abas e alternadores (Extrato/Lista nas Ordens, período em Aquisição, áreas da Diretoria, anos nas fichas do Pessoal) ganham um desenho só.
 
 ### Filiados
 

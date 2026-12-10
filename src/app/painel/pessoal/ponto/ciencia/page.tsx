@@ -33,7 +33,7 @@ export default async function ContestacoesPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Contestações do espelho</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           O que os funcionários contestaram ao dar ciência do espelho do mês. Aceitar: corrija o espelho e ele volta sozinho para nova ciência.
           Manter: o funcionário recebe a resposta e a contestação fica registrada.
         </p>

@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils"
 import { DepositosExtrato } from "./depositos-extrato"
 import { lerFiltroControle, linhasDoQuadro, type BuscaControle } from "./filtro"
 import { CelulaSituacao, CLASSE_TOM } from "./situacao"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Controle de envio — Confluir" }
 
@@ -122,7 +123,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Controle de envio</h1>
-            <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
+            <p className="text-muted-foreground mt-1 max-w-2xl text-xs">
               Quais fontes pagadoras já mandaram a relação de descontos e depositaram, mês a mês, e o que falta comunicar a
               elas sobre quem entrou e quem saiu.
             </p>
@@ -384,11 +385,11 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
             </CardHeader>
             <CardContent>
               {linhas.length === 0 ? (
-                <p className="text-muted-foreground py-6 text-center text-sm">
+                <EstadoVazio>
                   {quadro.linhas.length === 0
                     ? "Nenhuma fonte pagadora com filiados ativos para este tipo."
                     : "Nada a fazer: todas as empresas estão em dia nesta janela."}
-                </p>
+                </EstadoVazio>
               ) : (
                 <div className="-mx-6 overflow-x-auto px-6">
                   <table className="w-full border-separate border-spacing-1 text-sm">

@@ -11,6 +11,7 @@ import { requirePermissao } from "@/lib/auth"
 import { listarTabelasSalariais } from "@/lib/db/tabelas-salariais"
 import { formatarData } from "@/lib/formato"
 import { rotuloTabelaSalarial } from "@/lib/tabela-salarial"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Tabelas salariais — Confluir" }
 
@@ -34,12 +35,9 @@ export default async function TabelasSalariaisPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Tabelas salariais</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Cada tabela guarda os degraus de um período. Os lançamentos e o reajuste trabalham com a vigente.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Tabelas salariais">
+            Cada tabela guarda os degraus de um período. Os lançamentos e o reajuste trabalham com a vigente.
+          </CabecalhoPagina>
           <Button asChild>
             <Link href="/painel/pessoal/niveis/tabelas/nova">
               <Plus />

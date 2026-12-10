@@ -23,6 +23,7 @@ import { formatarData } from "@/lib/formato"
 import { DIAS_AVISO_MARCO } from "@/lib/projetos-constantes"
 
 import { alternarMarcoAction, criarMarcoAction, editarMarcoAction, excluirMarcoAction } from "../actions"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 const DATA = "[color-scheme:light] dark:[color-scheme:dark]"
 
@@ -92,7 +93,7 @@ function CamposMarco({ marco }: { marco?: MarcoProjeto }) {
 function NovoMarco({ projetoId, aoFechar }: { projetoId: string; aoFechar: () => void }) {
   const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(criarMarcoAction, {})
   return (
-    <div className="bg-muted/40 relative grid gap-2 rounded-md border p-3 pr-10">
+    <div className="bg-muted/40 relative grid gap-2 rounded-lg border p-3 pr-10">
       <Button
         type="button"
         variant="ghost"
@@ -246,10 +247,10 @@ export function MarcosProjeto({
       </div>
       {novo && <NovoMarco projetoId={projetoId} aoFechar={() => setNovo(false)} />}
       {marcos.length === 0 ? (
-        <p className="text-muted-foreground py-4 text-center text-sm">
+        <EstadoVazio className="py-4">
           Nenhum marco ainda. Marcos são as etapas com data (ex.: &quot;Contratar o espaço&quot; até 15/12) e
           mostram se o projeto está no prazo.
-        </p>
+        </EstadoVazio>
       ) : (
         <ol className="grid gap-0 divide-y">
           {marcos.map((m) => (

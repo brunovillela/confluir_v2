@@ -49,7 +49,7 @@ export default async function AtendimentoOposicaoPage({ searchParams }: { search
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Atendimento</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           “O código não chegou”, “registrei e não aparece”: busque pelo CPF ou pelo e-mail da pessoa e veja o que
           aconteceu com cada endereço, com a orientação pronta.
         </p>

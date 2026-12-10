@@ -53,7 +53,7 @@ export function AdmitirForm({ lotacoes, hoje }: { lotacoes: string[]; hoje: stri
     <form action={formAction} {...envio} className="grid gap-5">
       <Retorno estado={estado} />
       {estado.parecidos && (
-        <div className="grid gap-2 rounded-md border p-3 text-sm">
+        <div className="grid gap-2 rounded-lg border p-3 text-sm">
           <p className="font-medium">Cadastros com o mesmo nome:</p>
           <ul className="text-muted-foreground list-disc pl-5">
             {estado.parecidos.map((p, i) => (

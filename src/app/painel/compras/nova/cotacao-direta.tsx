@@ -63,7 +63,7 @@ export function CotacaoDireta({
         <div className="grid gap-3">
           <input type="hidden" name="orcamentos_linhas" value={proxima} />
           {linhas.map((id, pos) => (
-            <div key={id} className="bg-background grid gap-3 rounded-md border p-3">
+            <div key={id} className="bg-background grid gap-3 rounded-lg border p-3">
               <div className="flex items-center justify-between">
                 <span className="font-medium">Orçamento {pos + 1}</span>
                 {linhas.length > 1 && (

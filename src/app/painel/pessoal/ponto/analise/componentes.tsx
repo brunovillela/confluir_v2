@@ -269,7 +269,7 @@ export function CartaoResenha({
               <section className="grid gap-2">
                 <h3 className="text-sm font-semibold">Riscos trabalhistas</h3>
                 {c.riscos.map((r, i) => (
-                  <div key={i} className="rounded-md border px-3 py-2">
+                  <div key={i} className="rounded-lg border px-3 py-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={GRAVIDADE[r.gravidade]?.variante ?? "outline"}>{GRAVIDADE[r.gravidade]?.rotulo ?? r.gravidade}</Badge>
                       <span className="text-sm font-medium">{r.titulo}</span>
@@ -286,7 +286,7 @@ export function CartaoResenha({
                 <h3 className="text-sm font-semibold">Acompanhar de perto — funcionários</h3>
                 <ul className="grid gap-2 text-sm">
                   {c.acompanhar_funcionarios.map((p, i) => (
-                    <li key={i} className="rounded-md border px-3 py-2">
+                    <li key={i} className="rounded-lg border px-3 py-2">
                       <span className="font-medium">{p.nome}</span> — {p.motivo}
                       <span className="text-muted-foreground block text-xs">Sugestão: {p.sugestao}</span>
                     </li>
@@ -300,7 +300,7 @@ export function CartaoResenha({
                 <h3 className="text-sm font-semibold">Acompanhar de perto — departamentos</h3>
                 <ul className="grid gap-2 text-sm">
                   {c.acompanhar_departamentos.map((d, i) => (
-                    <li key={i} className="rounded-md border px-3 py-2">
+                    <li key={i} className="rounded-lg border px-3 py-2">
                       <span className="font-medium">{d.nome}</span> — {d.motivo}
                       <span className="text-muted-foreground block text-xs">Sugestão: {d.sugestao}</span>
                     </li>

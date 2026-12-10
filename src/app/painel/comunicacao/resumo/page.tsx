@@ -28,6 +28,7 @@ import {
   GerarAgoraBotao,
   RemoverFonteBotao,
 } from "./resumo-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Resumo de notícias — Confluir" }
 
@@ -140,10 +141,10 @@ export default async function ResumoPage({
         </CardHeader>
         <CardContent>
           {resumos.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhum resumo gerado ainda. Cadastre sites e clique em “Gerar
               agora”.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="grid gap-3">
               {resumos.map((r) => (

@@ -57,6 +57,7 @@ import { AvisosPendentes } from "./avisos-pendentes"
 import { DistribuicaoMensal } from "./distribuicao-mensal"
 import { ExcluirPeriodoBotao } from "./excluir-periodo"
 import { BadgeSituacao, DetalheSituacao } from "./situacao-ferias"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Férias — Confluir" }
 
@@ -135,13 +136,10 @@ export default async function FeriasPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Férias</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Cada período pode ter até 3 gozos (um deles com no mínimo 14 dias); o dia de início
-              conta como o primeiro dia de férias
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Férias">
+            Cada período pode ter até 3 gozos (um deles com no mínimo 14 dias); o dia de início
+            conta como o primeiro dia de férias
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href="/painel/pessoal/ferias/regras">

@@ -86,7 +86,7 @@ export function RegistrarCancelamentoCompra({
                   [true, "Parte da compra"],
                 ] as const
               ).map(([v, rotulo]) => (
-                <label key={rotulo} className="hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm">
+                <label key={rotulo} className="hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm">
                   <input type="radio" name="alcance" value={v ? "parcial" : "total"} checked={parcial === v} onChange={() => setParcial(v)} />
                   {rotulo}
                 </label>
@@ -107,7 +107,7 @@ export function RegistrarCancelamentoCompra({
                 ["devolucao", "Foi devolvido", "Estorno no cartão, Pix ou depósito de volta na conta."],
               ] as const
             ).map(([v, rotulo, ajuda]) => (
-              <label key={v} className="hover:bg-muted/50 flex cursor-pointer items-start gap-2 rounded-md border p-2.5 text-sm">
+              <label key={v} className="hover:bg-muted/50 flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm">
                 <input
                   type="radio"
                   name="desfecho"

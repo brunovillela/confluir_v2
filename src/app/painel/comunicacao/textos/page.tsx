@@ -27,6 +27,7 @@ import {
   obterPolitica,
 } from "@/lib/db/comunicacao-textos"
 import { formatarDataHora } from "@/lib/formato"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Assistente de redação — Confluir" }
 
@@ -48,15 +49,10 @@ export default async function TextosPage() {
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Assistente de redação
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              A IA escreve a partir da política editorial da entidade, das
-              convenções do canal escolhido e dos fatos que você informar.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Assistente de redação">
+            A IA escreve a partir da política editorial da entidade, das
+            convenções do canal escolhido e dos fatos que você informar.
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button asChild size="sm">
               <Link href="/painel/comunicacao/textos/novo">

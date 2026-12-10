@@ -38,7 +38,7 @@ export default async function CertificadosDoEventoPage({ params }: { params: Pro
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Certificados de participação</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Para quem teve presença registrada. Cada certificado tem um código que qualquer pessoa
           confere em /verificar, e a própria pessoa também baixa o seu na página da inscrição.
         </p>

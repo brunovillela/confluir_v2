@@ -31,6 +31,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { SeloPreventiva } from "./manutencao-forms"
 import { ancoraDaLinha, linkComVoltar } from "@/lib/voltar-lista"
 import { RolarParaLinha } from "@/components/rolar-para-linha"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Manutenções — Confluir" }
 
@@ -60,15 +61,10 @@ export default async function ManutencoesPage() {
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Manutenções
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Prontuário da frota e as preventivas programadas, que vencem por
-              data ou por quilometragem — o que ocorrer primeiro.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Manutenções">
+            Prontuário da frota e as preventivas programadas, que vencem por
+            data ou por quilometragem — o que ocorrer primeiro.
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             {podeRegistrar && (
               <Button asChild size="sm">

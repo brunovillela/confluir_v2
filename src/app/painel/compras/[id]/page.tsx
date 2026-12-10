@@ -197,7 +197,7 @@ function LinhaOrdem({
         )}
       </div>
       {alcada > 0 && ordem.situacao === "Em autorização" && (
-        <div className="border-warning/40 bg-warning/5 mt-1 grid gap-1.5 rounded-md border p-2">
+        <div className="border-warning/40 bg-warning/5 mt-1 grid gap-1.5 rounded-lg border p-2">
           {(ordem.valor_inicial_cobranca ?? 0) > 0 && (ordem.valor_inicial_cobranca ?? 0) <= alcada ? (
             <>
               <p className="text-xs font-medium">Aprovação do pagamento — dentro da sua alçada</p>
@@ -1029,7 +1029,7 @@ export default async function ProcessoCompraPage({
                       )}
                     </dl>
                     {f.nota_a_receber && !processo.cancelado && (
-                      <div className="border-warning/40 bg-warning/5 flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+                      <div className="border-warning/40 bg-warning/5 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
                         <span>
                           <strong>Nota fiscal a receber</strong>
                           {f.data_compra
@@ -1062,7 +1062,7 @@ export default async function ProcessoCompraPage({
                       </div>
                     )}
                     {f.cancelamento ? (
-                      <div className="border-warning/40 bg-warning/5 grid gap-1 rounded-md border p-3 text-sm">
+                      <div className="border-warning/40 bg-warning/5 grid gap-1 rounded-lg border p-3 text-sm">
                         <p>
                           <strong>{f.cancelamento.parcial ? "Parte da compra cancelada pelo vendedor" : "Compra cancelada pelo vendedor"}</strong>
                           {f.cancelamento.data ? ` em ${formatarData(f.cancelamento.data)}` : ""} —{" "}
@@ -1175,7 +1175,7 @@ export default async function ProcessoCompraPage({
                     </div>
 
                     {rpa && (
-                      <div className="bg-background grid gap-2 rounded-md border p-3 text-sm">
+                      <div className="bg-background grid gap-2 rounded-lg border p-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-2 font-medium">
                             <FileText className="text-muted-foreground size-4" />
@@ -1220,7 +1220,7 @@ export default async function ProcessoCompraPage({
                       </div>
                     )}
                     {emitirRpa.has(f.id) && (
-                      <div className="bg-background grid gap-2 rounded-md border p-3 text-sm">
+                      <div className="bg-background grid gap-2 rounded-lg border p-3 text-sm">
                         <p className="text-muted-foreground">
                           {f.ordem ? (
                             <>

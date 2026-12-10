@@ -94,7 +94,7 @@ export function TelegramVinculo({
       )}
 
       {gerar.codigo ? (
-        <div className="border-border grid gap-2 rounded-md border p-3">
+        <div className="border-border grid gap-2 rounded-lg border p-3">
           {gerar.link ? (
             <Button asChild size="sm" className="w-fit">
               <a href={gerar.link} target="_blank" rel="noreferrer">

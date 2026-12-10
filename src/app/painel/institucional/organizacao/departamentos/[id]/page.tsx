@@ -94,7 +94,7 @@ export default async function DepartamentoPage({
                       {membros.map((m) => {
                         const p = detalhe.get(m.usuarioId)
                         return (
-                          <li key={m.usuarioId} className="flex items-center gap-2.5 rounded-md border p-3 text-sm">
+                          <li key={m.usuarioId} className="flex items-center gap-2.5 rounded-lg border p-3 text-sm">
                             <AvatarPessoa nome={m.nome} fotoUrl={fotos.get(m.usuarioId)} size="default" />
                             <span className="min-w-0">
                               <span className="flex flex-wrap items-center gap-1.5 font-medium">

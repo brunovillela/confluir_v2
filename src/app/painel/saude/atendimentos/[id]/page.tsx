@@ -37,6 +37,7 @@ import {
 import { formatarData, formatarDataHora } from "@/lib/formato"
 
 import { AtendimentoForm, RelatorioForm } from "../atendimento-forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Atendimento — Confluir" }
 
@@ -109,15 +110,10 @@ export default async function AtendimentoPage({
     <>
       <RotuloTrilha valores={{ [id]: atendimento.assistidoNome ?? "Atendimento" }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {atendimento.assistidoNome ?? "Atendimento"}
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {formatarData(atendimento.data_atendimento)}
-            {atendimento.tipoNome && ` · ${atendimento.tipoNome}`}
-          </p>
-        </div>
+        <CabecalhoPagina titulo={<>{atendimento.assistidoNome ?? "Atendimento"}</>}>
+          {formatarData(atendimento.data_atendimento)}
+          {atendimento.tipoNome && ` · ${atendimento.tipoNome}`}
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link href={`/painel/saude/atendimentos/${id}?editar=1`}>

@@ -132,7 +132,7 @@ function Linha({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
       <div className="min-w-0 flex-1 basis-64">
         <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
           <Wallet className="text-muted-foreground size-4" />

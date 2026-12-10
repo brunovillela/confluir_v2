@@ -12,6 +12,7 @@ import { formatarDataHora } from "@/lib/formato"
 
 import { reativarTermoAction } from "./actions"
 import { TermoForm } from "./termo-form"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Termo de cessão — Confluir" }
 
@@ -29,12 +30,9 @@ export default async function TermoPage() {
             <ArrowLeft />
           </Link>
         </Button>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Termo de cessão</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            O modelo padrão da entidade, versionado
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Termo de cessão">
+          O modelo padrão da entidade, versionado
+        </CabecalhoPagina>
         {vigente?.codigo && (
           <Badge variant="success">
             versão {vigente.codigo}
@@ -71,7 +69,7 @@ export default async function TermoPage() {
                 {anteriores.map((v) => (
                   <div
                     key={v.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2 text-sm"
                   >
                     <span>
                       <span className="font-mono">{v.codigo ?? "—"}</span>

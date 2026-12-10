@@ -30,6 +30,7 @@ import { AdicionarTarefa } from "./tarefa-forms"
 import { TarefasLista } from "./tarefas-lista"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Tarefas — Confluir" }
 
@@ -185,12 +186,9 @@ export default async function TarefasPage({
         <ConversaTarefa tarefaId={tarefaDoAviso.id} titulo={tarefaDoAviso.titulo} abertaDeInicio semBotao />
       )}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Tarefas</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Tarefas de demandas, projetos e anomalias — ou avulsas
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Tarefas">
+          Tarefas de demandas, projetos e anomalias — ou avulsas
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <GerenciarEtiquetas etiquetas={etiquetas} />
           <Button variant="outline" size="sm" asChild>

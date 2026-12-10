@@ -77,7 +77,7 @@ export function ClassificarForm({
         </button>
       )}
       {excluindo && (
-        <label className="border-destructive/40 flex items-start gap-2 rounded-md border p-2 text-xs">
+        <label className="border-destructive/40 flex items-start gap-2 rounded-lg border p-2 text-xs">
           <input type="checkbox" name="excluir_vinculos" required className="mt-0.5 size-4" />
           <span>
             Excluir {vinculosEntidade === 1 ? "o vínculo trabalhista" : `os ${vinculosEntidade} vínculos trabalhistas`} com

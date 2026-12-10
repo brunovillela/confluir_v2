@@ -109,7 +109,7 @@ export function SaidaVeiculoForm({
       {reservaId && <input type="hidden" name="agendamento_id" value={reservaId} />}
 
       {ultimoKm && (
-        <div className="bg-muted/50 rounded-md border px-3 py-2 text-sm">
+        <div className="bg-muted/50 rounded-lg border px-3 py-2 text-sm">
           <span className="text-muted-foreground">Último hodômetro registrado: </span>
           <strong className="tabular-nums">{ultimoKm.km.toLocaleString("pt-BR")} km</strong>
           {" · "}
@@ -121,7 +121,7 @@ export function SaidaVeiculoForm({
         </div>
       )}
       {ultimoKm ? null : ultimaEntrada ? (
-        <div className="bg-muted/50 rounded-md border px-3 py-2 text-sm">
+        <div className="bg-muted/50 rounded-lg border px-3 py-2 text-sm">
           <span className="text-muted-foreground">Última devolução: </span>
           <strong className="tabular-nums">{ultimaEntrada.hodometro.toLocaleString("pt-BR")} km</strong>
           {" · "}
@@ -343,7 +343,7 @@ export function EntradaVeiculoForm({
         </div>
       </div>
       {anormal && (
-        <label className="border-warning/50 bg-warning/10 flex items-start gap-2 rounded-md border p-3 text-sm">
+        <label className="border-warning/50 bg-warning/10 flex items-start gap-2 rounded-lg border p-3 text-sm">
           <input type="checkbox" name="confirmar_km" required className="mt-0.5 size-4" />
           <span>
             <strong>Quilometragem fora do normal:</strong>{" "}

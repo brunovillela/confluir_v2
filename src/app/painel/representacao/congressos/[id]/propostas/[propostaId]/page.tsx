@@ -83,7 +83,7 @@ export default async function RastroPropostaPage({ params }: { params: Promise<{
           </CardHeader>
           <CardContent className="grid gap-3">
             {r.origens.map((o) => (
-              <div key={o.id} className="rounded-md border p-3 text-sm">
+              <div key={o.id} className="rounded-lg border p-3 text-sm">
                 <Link className="font-medium underline" href={`${base}/propostas/${o.id}`}>
                   Proposta {o.numero}
                 </Link>
@@ -161,7 +161,7 @@ export default async function RastroPropostaPage({ params }: { params: Promise<{
         </CardHeader>
         <CardContent className="grid gap-3">
           {[...r.versoes].reverse().map((v) => (
-            <div key={v.versao} className="rounded-md border p-3 text-sm">
+            <div key={v.versao} className="rounded-lg border p-3 text-sm">
               <div className="text-muted-foreground text-xs">
                 Versão {v.versao} · {MOTIVO[v.motivo] ?? v.motivo}
                 {v.autor ? ` · ${v.autor}` : ""} · {formatarDataHora(v.createdAt)}

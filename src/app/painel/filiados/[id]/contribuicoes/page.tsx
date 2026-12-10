@@ -22,6 +22,7 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { listarContribuicoesFiliado } from "@/lib/db/filiados"
 import { formatarMoeda } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Contribuições — Confluir" }
 
@@ -84,9 +85,9 @@ export default async function ContribuicoesPage({
         </CardHeader>
         <CardContent className="grid gap-3">
           {daPagina.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhuma contribuição registrada.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

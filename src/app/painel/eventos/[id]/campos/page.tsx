@@ -51,7 +51,7 @@ export default async function CamposPage({
         <h1 className="text-2xl font-semibold tracking-tight">
           Campos da inscrição
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Perguntas que este evento faz além de nome, CPF, e-mail e telefone.
         </p>
       </div>
@@ -112,7 +112,7 @@ export default async function CamposPage({
             {inativos.map((c) => (
               <div
                 key={c.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
               >
                 <div>
                   <p className="text-sm font-medium">{c.rotulo}</p>

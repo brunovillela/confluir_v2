@@ -93,7 +93,7 @@ export function CondutorForm({
         </p>
         {leitura?.erro && <p className="text-destructive text-xs">{leitura.erro}</p>}
         {leitura && !leitura.erro && (
-          <div className="bg-muted/40 grid gap-1 rounded-md border p-2 text-xs">
+          <div className="bg-muted/40 grid gap-1 rounded-lg border p-2 text-xs">
             {leitura.resumo && <p className="font-medium">Lido: {leitura.resumo}</p>}
             {(leitura.avisos ?? []).map((a) => (
               <p key={a} className="text-warning-fg">

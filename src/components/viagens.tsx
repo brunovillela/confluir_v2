@@ -139,7 +139,7 @@ export function CamposItemViagem({
       </dl>
 
       {i.reservado && (
-        <div className="border-success/30 bg-success/5 rounded-md border p-3">
+        <div className="border-success/30 bg-success/5 rounded-lg border p-3">
           <p className="text-success-fg mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase">
             <CircleCheck className="size-3.5" />
             Reservado

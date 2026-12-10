@@ -194,7 +194,7 @@ export function NovoDestaque({ congressoId }: { congressoId: string }) {
     )
   }
   return (
-    <div className="grid gap-2 rounded-md border border-dashed p-3">
+    <div className="grid gap-2 rounded-lg border border-dashed p-3">
       <div className="flex flex-wrap gap-2">
         <Input value={artigo} onChange={(e) => setArtigo(e.target.value)} placeholder="Artigo (ex.: Art. 12, §2º)" aria-label="Artigo destacado" className="h-8 w-48" />
         <Input value={autor} onChange={(e) => setAutor(e.target.value)} placeholder="Quem destacou (pessoa ou delegação)" aria-label="Autor do destaque" className="h-8 min-w-56 flex-1" />
@@ -306,7 +306,7 @@ export function AprovarRegimento({
     )
   }
   return (
-    <div className="grid gap-3 rounded-md border p-3">
+    <div className="grid gap-3 rounded-lg border p-3">
       <p className="text-sm font-medium">{alteracao ? "Aprovação da alteração" : "Aprovação do regimento"}</p>
       <div className="grid gap-1.5">
         <Label htmlFor="aprovado-texto" className="text-xs">

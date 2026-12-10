@@ -51,7 +51,7 @@ export function ConfiguracaoForm({
         {MODOS_FOTO.map((m) => (
           <label
             key={m.valor}
-            className="flex items-start gap-3 rounded-md border p-3"
+            className="flex items-start gap-3 rounded-lg border p-3"
           >
             <input
               type="radio"
@@ -108,7 +108,7 @@ export function ConfiguracaoForm({
       )}
 
       {modo === "biometrica" && (
-        <label className="flex items-start gap-3 rounded-md border p-3">
+        <label className="flex items-start gap-3 rounded-lg border p-3">
           <input
             type="checkbox"
             name="ciente_sensivel"
@@ -162,7 +162,7 @@ export function ConfiguracaoForm({
             </p>
           </div>
 
-          <label className="flex items-start gap-3 rounded-md border p-3">
+          <label className="flex items-start gap-3 rounded-lg border p-3">
             <input
               type="checkbox"
               name="controle_acesso_exclusao_manual"

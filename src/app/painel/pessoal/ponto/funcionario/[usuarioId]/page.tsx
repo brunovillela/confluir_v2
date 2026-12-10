@@ -24,6 +24,7 @@ import { AcertosBancoCard } from "@/components/pessoal/acertos-banco-card"
 import { ComparacaoAnosCard, horas } from "../../analise/componentes"
 import { IsencaoPontoForm } from "../../isencoes-form"
 import { TabelaIsencoes } from "../../isencoes-tabela"
+import { AbasLink } from "@/components/pessoal/abas-link"
 
 export const metadata: Metadata = { title: "Ponto do funcionário — Confluir" }
 
@@ -67,17 +68,7 @@ export default async function PontoFuncionarioPage({
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav className="bg-muted flex w-fit max-w-full flex-wrap gap-1 rounded-lg p-1 text-sm" aria-label="Ano">
-            {anos.map((a) => (
-              <Link
-                key={a}
-                href={`/painel/pessoal/ponto/funcionario/${usuarioId}?ano=${a}`}
-                className={`rounded-md px-3 py-1 tabular-nums transition-colors ${a === ano ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"}`}
-              >
-                {a}
-              </Link>
-            ))}
-          </nav>
+          <AbasLink rotulo="Ano" abas={anos.map((a) => ({ href: `/painel/pessoal/ponto/funcionario/${usuarioId}?ano=${a}`, rotulo: String(a), ativo: a === ano }))} />
             <Button variant="outline" size="sm" asChild>
               <a href={`/painel/pessoal/ponto/funcionario/${usuarioId}/relatorio`} target="_blank" rel="noreferrer">
                 <FileText />

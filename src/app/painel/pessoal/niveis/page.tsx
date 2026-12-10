@@ -22,6 +22,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { filtrarFuncionarios, lerFiltrosArea, ordenarPor, paramsDosFiltros } from "@/lib/pessoal-area"
 
 import { ListaLancamentosNiveis } from "./lancamentos-lista"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Níveis salariais — Confluir" }
 
@@ -73,12 +74,9 @@ export default async function NiveisPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Níveis salariais</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Degraus do acordo coletivo que definem o salário básico por cargo
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Níveis salariais">
+            Degraus do acordo coletivo que definem o salário básico por cargo
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             {temGestao && (
               <Button variant="outline" asChild>

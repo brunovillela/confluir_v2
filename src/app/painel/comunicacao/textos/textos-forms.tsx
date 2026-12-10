@@ -238,7 +238,7 @@ export function SolicitacaoForm({
             </p>
           </div>
 
-          <label className="flex items-start gap-3 rounded-md border p-3">
+          <label className="flex items-start gap-3 rounded-lg border p-3">
             <input
               type="checkbox"
               name="otimizar_busca"

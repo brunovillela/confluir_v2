@@ -657,7 +657,7 @@ export function ComprovanteAutomaticoSwitch({
   const [estado, acao] = useActionState(comprovanteAutomaticoAction, {})
   const [pendente, iniciar] = useTransition()
   return (
-    <div className="bg-muted/40 grid gap-1 rounded-md border p-3 text-sm">
+    <div className="bg-muted/40 grid gap-1 rounded-lg border p-3 text-sm">
       <label className="flex items-center gap-2 font-medium">
         <Switch
           checked={valor}

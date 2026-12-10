@@ -8,6 +8,7 @@ import { listarFontesPagadoras } from "@/lib/db/fontes"
 
 import { TrilhaVotacoes } from "../../trilha"
 import { CampanhaForm, type FonteOpcao } from "../campanha-form"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Nova campanha — Confluir" }
 
@@ -36,14 +37,9 @@ export default async function NovaCampanhaPage() {
             <ArrowLeft />
           </Link>
         </Button>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Nova campanha
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            O tema que será votado nas rodadas de assembleias
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Nova campanha">
+          O tema que será votado nas rodadas de assembleias
+        </CabecalhoPagina>
       </div>
 
       <div className="max-w-3xl">

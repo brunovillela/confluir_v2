@@ -87,7 +87,7 @@ export function MinhaDiretoria({
             ) : (
               <ul className="grid gap-2 text-sm">
                 {area.liberacoes.map((l) => (
-                  <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2.5">
+                  <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2.5">
                     <span>
                       <span className="font-medium">{l.empresaNome ?? "Empresa não informada"}</span>
                       <span className="text-muted-foreground block text-xs">
@@ -127,7 +127,7 @@ export function MinhaDiretoria({
             ) : (
               <ul className="grid gap-2 text-sm">
                 {area.custeios.map((c) => (
-                  <li key={c.id} className="grid gap-0.5 rounded-md border p-2.5">
+                  <li key={c.id} className="grid gap-0.5 rounded-lg border p-2.5">
                     <span className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-medium">{c.descricao ?? c.codigo ?? "Custeio"}</span>
                       <Badge variant="outline" className="text-muted-foreground">
@@ -159,7 +159,7 @@ export function MinhaDiretoria({
             ) : (
               <ul className="grid gap-2 text-sm">
                 {area.assentos.map((a) => (
-                  <li key={a.id} className="rounded-md border p-2.5">
+                  <li key={a.id} className="rounded-lg border p-2.5">
                     <span className="font-medium">{a.instanciaNome ?? "Instância"}</span>
                     <span className="text-muted-foreground block text-xs">
                       {[a.cargo, periodo(a.inicio, a.fim)].filter(Boolean).join(" · ")}

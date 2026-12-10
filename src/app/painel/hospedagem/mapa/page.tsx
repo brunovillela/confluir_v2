@@ -177,7 +177,7 @@ export default async function MapaHospedesPage({
                 ) : (
                   <ul className="grid gap-2">
                     {q.hospedes.map((h) => (
-                      <li key={h.cupomId} className="grid gap-2 rounded-md border px-3 py-2 text-sm">
+                      <li key={h.cupomId} className="grid gap-2 rounded-lg border px-3 py-2 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-medium">{h.nome ?? "—"}</span>
                           {h.presencaEm ? (

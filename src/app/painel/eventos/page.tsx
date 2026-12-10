@@ -24,6 +24,7 @@ import { requirePermissao } from "@/lib/auth"
 import { listarEventos, SITUACOES_EVENTO } from "@/lib/db/eventos"
 import { formatarDataHora } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Eventos — Confluir" }
 
@@ -44,12 +45,9 @@ export default async function EventosPage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Eventos</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Inscrição, lista de convidados e confirmação de presença.
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Eventos">
+          Inscrição, lista de convidados e confirmação de presença.
+        </CabecalhoPagina>
         {gestor && (
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">

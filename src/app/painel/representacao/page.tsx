@@ -13,6 +13,7 @@ import {
 import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area"
 import { requirePermissao } from "@/lib/auth"
 import { podeAcessar } from "@/lib/permissoes"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Representação Sindical — Confluir" }
 
@@ -94,15 +95,10 @@ export default async function RepresentacaoPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Representação Sindical
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          A atuação coletiva do sindicato: deliberação, oposição à contribuição
-          e negociação de acordos.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Representação Sindical">
+        A atuação coletiva do sindicato: deliberação, oposição à contribuição
+        e negociação de acordos.
+      </CabecalhoPagina>
 
       <div className={GRADE_AREAS}>
         {areas.map((a) => (

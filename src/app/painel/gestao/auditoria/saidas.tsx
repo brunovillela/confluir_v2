@@ -21,6 +21,7 @@ import {
 import { formatarDataHora } from "@/lib/formato"
 import { lerPaginacao } from "@/lib/paginacao"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 /**
  * Saídas de dados (achados M5 e M6 da RIPD da base multi-entidade): o livro
@@ -111,7 +112,7 @@ export async function AuditoriaExportacoes({ params }: { params: Params }) {
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-10 text-center text-sm">Nenhuma exportação registrada com esses filtros.</p>
+            <EstadoVazio>Nenhuma exportação registrada com esses filtros.</EstadoVazio>
           ) : (
             <ul className="divide-y">
               {linhas.map((l) => (
@@ -209,7 +210,7 @@ export async function AuditoriaApi({ params }: { params: Params }) {
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-10 text-center text-sm">Nenhuma requisição registrada com esses filtros.</p>
+            <EstadoVazio>Nenhuma requisição registrada com esses filtros.</EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

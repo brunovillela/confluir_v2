@@ -47,6 +47,7 @@ import { LembrarLista } from "@/components/voltar-lista"
 
 import { lancarViagem } from "../actions"
 import { FiltrosViagens } from "./filtros"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Solicitações de viagem — Confluir" }
 
@@ -182,9 +183,9 @@ export default async function ViagensPage({
           )}
           {todas.length > 0 && <FiltrosViagens filtro={filtro} viagens={todas} />}
           {viagens.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               {filtrando ? "Nenhuma viagem neste filtro." : "Nenhuma viagem pedida ainda."}
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

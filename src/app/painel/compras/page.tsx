@@ -39,7 +39,8 @@ import {
 } from "@/lib/db/compras-indicadores";
 import { resumoContratos } from "@/lib/db/contratos";
 import { podeAcessar } from "@/lib/permissoes";
-import { cn } from "@/lib/utils";
+import { Alternador } from "@/components/alternador";
+import { CabecalhoPagina } from "@/components/cabecalho-pagina";
 
 export const metadata: Metadata = { title: "Aquisição — Confluir" };
 
@@ -131,13 +132,10 @@ export default async function ComprasPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Aquisição</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Processos de aquisição: solicitação, cotação, compra, cobrança e
-            recebimento
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Aquisição">
+          Processos de aquisição: solicitação, cotação, compra, cobrança e
+          recebimento
+        </CabecalhoPagina>
         {podeCriar && (
           <Button asChild>
             <Link href="/painel/compras/nova">
@@ -330,29 +328,15 @@ export default async function ComprasPage({
               </Link>
             </p>
           </div>
-          <nav
-            className="bg-muted inline-flex rounded-md p-0.5 text-sm"
-            aria-label="Período"
-          >
-            {(Object.keys(PERIODOS_INDICADORES) as PeriodoIndicadores[]).map(
-              (chave) => (
-                <Link
-                  key={chave}
-                  href={chave === "12m" ? "/painel/compras" : `/painel/compras?periodo=${chave}`}
-                  scroll={false}
-                  aria-current={chave === periodo ? "page" : undefined}
-                  className={cn(
-                    "rounded px-3 py-1",
-                    chave === periodo
-                      ? "bg-background text-foreground font-medium shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {PERIODOS_INDICADORES[chave]}
-                </Link>
-              ),
-            )}
-          </nav>
+          <Alternador
+            rotulo="Período"
+            tamanho="sm"
+            itens={(Object.keys(PERIODOS_INDICADORES) as PeriodoIndicadores[]).map((chave) => ({
+              href: chave === "12m" ? "/painel/compras" : `/painel/compras?periodo=${chave}`,
+              rotulo: PERIODOS_INDICADORES[chave],
+              ativo: chave === periodo,
+            }))}
+          />
         </div>
 
         {!ind ? (

@@ -191,7 +191,7 @@ export function Janelas({
                 {DIAS_SEMANA.map((d) => (
                   <label
                     key={d.dia}
-                    className="hover:bg-muted/40 flex items-center gap-1.5 rounded-md border px-2 py-1 text-sm"
+                    className="hover:bg-muted/40 flex items-center gap-1.5 rounded-lg border px-2 py-1 text-sm"
                   >
                     <input type="checkbox" name="dias" value={d.dia} />
                     {d.curto}
@@ -297,7 +297,7 @@ export function Bloqueios({
             {emAberto.map((b) => (
               <div
                 key={b.id}
-                className="flex flex-wrap items-start justify-between gap-2 rounded-md border p-2.5 text-sm"
+                className="flex flex-wrap items-start justify-between gap-2 rounded-lg border p-2.5 text-sm"
               >
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-medium">

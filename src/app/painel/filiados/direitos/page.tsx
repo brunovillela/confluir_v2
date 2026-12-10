@@ -97,7 +97,7 @@ export default async function DireitosPage() {
         <h1 className="text-2xl font-semibold tracking-tight">
           Configurações de filiação
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Carência por direito, condições da hospedagem, regra de
           inadimplência e os termos legais aceitos na filiação.
         </p>

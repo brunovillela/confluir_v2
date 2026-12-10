@@ -557,7 +557,7 @@ export function OficioForm({
               />
             </div>
             {saudacaoRepetida && (
-              <div className="border-warning/40 bg-warning/10 grid gap-2 rounded-md border px-3 py-2 text-sm">
+              <div className="border-warning/40 bg-warning/10 grid gap-2 rounded-lg border px-3 py-2 text-sm">
                 <p>
                   O texto começa com uma saudação (“{saudacaoRepetida.saudacao}”), e o ofício já tem a
                   saudação “{saudacao || SAUDACAO_PADRAO}” logo acima dele. Do jeito que está, sai

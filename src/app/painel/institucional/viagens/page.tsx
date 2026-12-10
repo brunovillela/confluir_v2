@@ -7,6 +7,7 @@ import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area"
 import { requirePermissao } from "@/lib/auth"
 import { listarViagens, obterConfigViagens } from "@/lib/db/viagens"
 import { listarFaturas } from "@/lib/db/viagens-faturas"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Viagens — Confluir" }
 
@@ -33,12 +34,9 @@ export default async function ViagensHubPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Viagens</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Viagens de diretores, funcionários e convidados que o sindicato contrata e paga.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Viagens">
+        Viagens de diretores, funcionários e convidados que o sindicato contrata e paga.
+      </CabecalhoPagina>
 
       {!disponivel && (
         <Alert>

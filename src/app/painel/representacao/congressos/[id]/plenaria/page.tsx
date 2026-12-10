@@ -11,6 +11,7 @@ import { obterCongresso } from "@/lib/db/congressos"
 import { dadosDaPlenaria } from "@/lib/db/congressos-relatoria"
 
 import { Plenaria } from "./plenaria"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Mesa da plenária — Confluir" }
 
@@ -30,13 +31,10 @@ export default async function PlenariaPage({ params, searchParams }: { params: P
     <>
       <RotuloTrilha valores={{ congressos: "Congressos", [id]: c.nome, plenaria: "Plenária" }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Mesa da plenária</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {d.sessao ? `${d.sessao.titulo} · ` : ""}
-            {d.presentesVotantes} presente(s) com voto agora, de {d.emExercicio} em exercício · aprova por {ROTULO_MAIORIA[d.regras.maioria]}
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Mesa da plenária">
+          {d.sessao ? `${d.sessao.titulo} · ` : ""}
+          {d.presentesVotantes} presente(s) com voto agora, de {d.emExercicio} em exercício · aprova por {ROTULO_MAIORIA[d.regras.maioria]}
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button asChild size="sm">
             <Link href={`${base}/plenaria/ao-vivo`}>Ao vivo: fala e votação eletrônica</Link>

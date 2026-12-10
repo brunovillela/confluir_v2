@@ -10,6 +10,7 @@ import { espacosParaRegistro } from "@/lib/db/espacos-solicitacao"
 import { tenantAtual } from "@/lib/tenant"
 
 import { RegistroForm } from "./registro-form"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Registrar pedido de uso — Confluir" }
 
@@ -38,13 +39,10 @@ export default async function RegistrarPedidoPage({
             <ArrowLeft />
           </Link>
         </Button>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Registrar pedido de uso</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Para o pedido que chegou por telefone, ofício, balcão ou WhatsApp, ou
-            para uma cessão interna
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Registrar pedido de uso">
+          Para o pedido que chegou por telefone, ofício, balcão ou WhatsApp, ou
+          para uma cessão interna
+        </CabecalhoPagina>
       </div>
 
       {espacos.length === 0 ? (

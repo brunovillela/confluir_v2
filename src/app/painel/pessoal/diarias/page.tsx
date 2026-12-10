@@ -23,6 +23,7 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { filtrarFuncionarios, lerFiltrosArea, ordenarPor, paramsDosFiltros } from "@/lib/pessoal-area"
 
 import { ListaSolicitacoesDiaria } from "./solicitacoes-lista"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Diárias — Confluir" }
 
@@ -75,13 +76,10 @@ export default async function DiariasPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Diárias</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {aguardando} aguardando avaliação · {solicitacoes.length.toLocaleString("pt-BR")} solicitação(ões) no total —
-              cada diária entra na remessa do funcionário, avaliada inteira
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Diárias">
+            {aguardando} aguardando avaliação · {solicitacoes.length.toLocaleString("pt-BR")} solicitação(ões) no total —
+            cada diária entra na remessa do funcionário, avaliada inteira
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button asChild>
               <Link href="/painel/pessoal/diarias/remessas">

@@ -22,6 +22,8 @@ import { requireSessaoPainel } from "@/lib/auth"
 import { exigirFuncionario } from "@/lib/db/perfil"
 import { meusInformes } from "@/lib/db/informes"
 import { urlArquivoPessoal } from "@/lib/db/pessoal"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = {
   title: "Meus informes de rendimentos — Confluir",
@@ -41,14 +43,9 @@ export default async function MeusInformesPage() {
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Meus informes de rendimentos
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Documentos para a sua declaração de imposto de renda.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Meus informes de rendimentos">
+        Documentos para a sua declaração de imposto de renda.
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo="Último ano-base" valor={informes[0]?.ano ?? "—"} />
@@ -67,9 +64,9 @@ export default async function MeusInformesPage() {
         </CardHeader>
         <CardContent>
           {informes.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhum informe de rendimentos liberado para você ainda.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

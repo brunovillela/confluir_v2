@@ -16,6 +16,8 @@ import { requireSessaoPainel } from "@/lib/auth"
 import { exigirFuncionario } from "@/lib/db/perfil"
 import { meusAtestados, minhasAusencias } from "@/lib/db/pessoal-saude"
 import { formatarData } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Minhas ausências — Confluir" }
 
@@ -40,15 +42,10 @@ export default async function MinhasAusenciasPage() {
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Minhas ausências e atestados
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Seus afastamentos e atestados médicos registrados pelo departamento de
-          pessoal
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Minhas ausências e atestados">
+        Seus afastamentos e atestados médicos registrados pelo departamento de
+        pessoal
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo={`Atestados em ${anoAtual}`} valor={String(atAno.length)} />
@@ -62,10 +59,10 @@ export default async function MinhasAusenciasPage() {
         </CardHeader>
         <CardContent>
           {ausencias.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               <CalendarX2 className="mx-auto mb-2 size-5" />
               Nenhuma ausência registrada.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>
@@ -99,9 +96,9 @@ export default async function MinhasAusenciasPage() {
         </CardHeader>
         <CardContent>
           {atestados.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhum atestado registrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

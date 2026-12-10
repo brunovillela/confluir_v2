@@ -31,6 +31,7 @@ import {
   ProfissionalForm,
   TipoForm,
 } from "./profissionais-forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = {
   title: "Profissionais e tipos — Confluir",
@@ -65,14 +66,9 @@ export default async function ProfissionaisPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Profissionais e tipos
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Quem atende, de qual especialidade, e quem lê cada relatório
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Profissionais e tipos">
+          Quem atende, de qual especialidade, e quem lê cada relatório
+        </CabecalhoPagina>
         <Button variant="outline" asChild>
           <Link href="/painel/saude">Voltar ao módulo</Link>
         </Button>

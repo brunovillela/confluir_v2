@@ -317,7 +317,7 @@ export function EditorParabens({
             </fieldset>
             <fieldset className="grid content-start gap-1.5">
               <legend className="mb-1 text-sm">Fonte pagadora</legend>
-              <div className="grid max-h-40 gap-1.5 overflow-y-auto rounded-md border p-2">
+              <div className="grid max-h-40 gap-1.5 overflow-y-auto rounded-lg border p-2">
                 {fontes.length === 0 && <span className="text-muted-foreground text-xs">Nenhuma fonte cadastrada.</span>}
                 {fontes.map((x) => (
                   <label key={x.id} className="flex items-center gap-2 text-sm">

@@ -13,6 +13,7 @@ import {
   type BlocoAgenda,
 } from "@/lib/db/veiculos-agenda"
 import { cn } from "@/lib/utils"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Agenda da frota — Confluir" }
 
@@ -97,13 +98,10 @@ export default async function AgendaFrotaPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Agenda da frota</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Semana de {br(inicio)} a {br(fim)}/{fim.slice(0, 4)} — quem está com cada carro, quem
-              reservou e o que ainda espera um carro.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Agenda da frota">
+            Semana de {br(inicio)} a {br(fim)}/{fim.slice(0, 4)} — quem está com cada carro, quem
+            reservou e o que ainda espera um carro.
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm">
               <Link href={`/painel/veiculos/agenda?semana=${somarDiasISO(inicio, -7)}`}>

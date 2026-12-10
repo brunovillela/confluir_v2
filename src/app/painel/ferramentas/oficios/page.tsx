@@ -25,6 +25,8 @@ import {
 } from "@/lib/oficios-constantes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Ofícios — Confluir" }
 
@@ -69,12 +71,9 @@ export default async function OficiosPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Ofícios</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Emissão e histórico, com numeração contínua por ano
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Ofícios">
+          Emissão e histórico, com numeração contínua por ano
+        </CabecalhoPagina>
         {disponivel && (
           <Button asChild>
             <Link href="/painel/ferramentas/oficios/novo">
@@ -162,10 +161,10 @@ export default async function OficiosPage({
           <Card>
             <CardContent>
               {oficios.length === 0 ? (
-                <p className="text-muted-foreground py-8 text-center text-sm">
+                <EstadoVazio>
                   <ScrollText className="mx-auto mb-2 size-5" />
                   Nenhum ofício encontrado.
-                </p>
+                </EstadoVazio>
               ) : (
                 <Table>
                   <TableHeader>

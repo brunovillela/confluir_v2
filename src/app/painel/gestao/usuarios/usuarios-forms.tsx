@@ -89,7 +89,7 @@ export function PerfisUsuarioForm({
           {perfis.map((p) => (
             <label
               key={p.id}
-              className="border-border hover:bg-muted/40 flex items-start gap-2 rounded-md border p-3 text-sm"
+              className="border-border hover:bg-muted/40 flex items-start gap-2 rounded-lg border p-3 text-sm"
             >
               <input
                 type="checkbox"
@@ -186,19 +186,19 @@ export function OnboardingLote({
       )}
 
       <div className="grid gap-2 sm:grid-cols-3">
-        <div className="border-border rounded-md border p-3">
+        <div className="border-border rounded-lg border p-3">
           <p className="text-muted-foreground text-xs">Aptos a convite</p>
           <p className="mt-0.5 text-2xl font-semibold tabular-nums">
             {aptos.length}
           </p>
         </div>
-        <div className="border-border rounded-md border p-3">
+        <div className="border-border rounded-lg border p-3">
           <p className="text-muted-foreground text-xs">Já com login</p>
           <p className="mt-0.5 text-2xl font-semibold tabular-nums">
             {jaComLogin}
           </p>
         </div>
-        <div className="border-border rounded-md border p-3">
+        <div className="border-border rounded-lg border p-3">
           <p className="text-muted-foreground text-xs">Sem e-mail</p>
           <p className="mt-0.5 text-2xl font-semibold tabular-nums">
             {semEmail.length}
@@ -393,7 +393,7 @@ function NovaPessoa({ aoCancelar }: { aoCancelar: () => void }) {
             </span>
             <ul className="grid gap-2">
               {estado.parecidos.map((p) => (
-                <li key={p.usuarioId} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+                <li key={p.usuarioId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2">
                   <span className="text-sm">
                     <strong>{p.nome ?? "(sem nome)"}</strong>
                     <span className="text-muted-foreground block text-xs">

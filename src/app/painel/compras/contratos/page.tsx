@@ -45,6 +45,8 @@ import { saudeContratos } from "@/lib/db/contratos-saude"
 import { fornecedoresRecorrentesSemContrato } from "@/lib/db/fornecedores-recorrentes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Contratos — Confluir" }
 
@@ -155,13 +157,10 @@ export default async function ContratosPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Contratos</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Cada contrato reúne a minuta (o instrumento), os pagamentos — ordens e RPAs —, os
-              aditivos e a vigência. Abra o contrato para redigir a minuta ou emitir o RPA.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Contratos">
+            Cada contrato reúne a minuta (o instrumento), os pagamentos — ordens e RPAs —, os
+            aditivos e a vigência. Abra o contrato para redigir a minuta ou emitir o RPA.
+          </CabecalhoPagina>
           <div className="flex flex-wrap items-center gap-2">
             {podeEditar && (
               <Button variant="ghost" size="sm" asChild>
@@ -374,10 +373,10 @@ export default async function ContratosPage({
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <ScrollText className="mx-auto mb-2 size-5" />
               Nenhum contrato encontrado com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

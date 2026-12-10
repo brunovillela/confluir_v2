@@ -46,7 +46,7 @@ export default async function CorrecoesSecullumPage({ params }: { params: Promis
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Correções para o Secullum</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           O espelho oficial continua no Secullum. Aqui estão os dias que o Confluir mudou nesta remessa — horários corrigidos, dia incluído
           ou retirado, abono — com o que o relógio trouxe e como ficou. Lance cada um no Secullum e marque. Justificativa que não mexeu
           no dia (hora extra explicada, atraso explicado) não aparece: no Secullum não há o que lançar.

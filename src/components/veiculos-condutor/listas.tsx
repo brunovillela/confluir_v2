@@ -32,6 +32,7 @@ import {
 import { lerFiltrosBase, POR_PAGINA_PADRAO, type Aba, type Params } from "./filtros"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export type ContextoCondutor = {
   usuarioId: string
@@ -117,7 +118,7 @@ function Rodape<T>({ p }: { p: Pagina<T> }) {
 }
 
 function Vazio({ texto }: { texto: string }) {
-  return <p className="text-muted-foreground py-8 text-center text-sm">{texto}</p>
+  return <EstadoVazio>{texto}</EstadoVazio>
 }
 
 function ordenacao(ctx: Contexto) {

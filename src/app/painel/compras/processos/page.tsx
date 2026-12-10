@@ -37,6 +37,8 @@ import { lerPaginacao } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Processos de compra — Confluir" }
 
@@ -137,19 +139,16 @@ export default async function ProcessosDeCompraPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Processos de compra</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {escopo.todos ? (
-                "Todas as compras da entidade: solicitação, cotação, compra, cobrança e recebimento"
-              ) : (
-                <>
-                  Compras de <strong>{nomesDosDepartamentos.join(", ") || "seus departamentos"}</strong> e as
-                  que você registrou
-                </>
-              )}
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Processos de compra">
+            {escopo.todos ? (
+              "Todas as compras da entidade: solicitação, cotação, compra, cobrança e recebimento"
+            ) : (
+              <>
+                Compras de <strong>{nomesDosDepartamentos.join(", ") || "seus departamentos"}</strong> e as
+                que você registrou
+              </>
+            )}
+          </CabecalhoPagina>
           <div className="flex flex-wrap items-center gap-2">
             <ExportarXlsx href="/painel/compras/exportar" />
             {podeCriar && (
@@ -202,7 +201,7 @@ export default async function ProcessosDeCompraPage({
             }))}
           />
         </div>
-        <label className="border-input flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+        <label className="border-input flex h-9 items-center gap-2 rounded-lg border px-3 text-sm">
           <input type="checkbox" name="meus" value="1" defaultChecked={meus} className="accent-primary size-4" />
           Criadas por mim
         </label>
@@ -219,10 +218,10 @@ export default async function ProcessosDeCompraPage({
       <Card>
         <CardContent>
           {lista.linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <ShoppingCart className="mx-auto mb-2 size-5" />
               Nenhum processo encontrado com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

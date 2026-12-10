@@ -85,7 +85,7 @@ function FormPergunta({ congressoId, p, aoFechar }: { congressoId: string; p: Pe
   const [pendente, iniciar] = useTransition()
   const id = p?.id ?? "nova"
   return (
-    <div className="bg-muted/30 grid gap-3 rounded-md border p-3">
+    <div className="bg-muted/30 grid gap-3 rounded-lg border p-3">
       <div className="grid gap-1">
         <Label htmlFor={`pq-${id}-texto`}>Pergunta</Label>
         <Input id={`pq-${id}-texto`} value={texto} maxLength={300} onChange={(e) => setTexto(e.target.value)} />
@@ -161,7 +161,7 @@ export function PerguntasDaPesquisa({ congressoId, perguntas, travada }: { congr
               <FormPergunta congressoId={congressoId} p={p} aoFechar={() => setEditando(null)} />
             </li>
           ) : (
-            <li key={p.id} className="flex flex-wrap items-start justify-between gap-2 rounded-md border p-3 text-sm">
+            <li key={p.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3 text-sm">
               <div className="grid gap-0.5">
                 <span className="font-medium">
                   {i + 1}. {p.texto}

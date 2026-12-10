@@ -27,6 +27,7 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { Textarea } from "@/components/ui/textarea"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 function pct(votos: number, total: number): string {
   if (total === 0) return "0%"
@@ -60,9 +61,9 @@ export function Perguntas({
           <p className="text-muted-foreground text-sm">{motivoBloqueio}</p>
         )}
         {perguntas.length === 0 && (
-          <p className="text-muted-foreground py-2 text-center text-sm">
+          <EstadoVazio className="py-2">
             Nenhuma pergunta cadastrada ainda.
-          </p>
+          </EstadoVazio>
         )}
         {perguntas.map((p, i) => (
           <PerguntaItem

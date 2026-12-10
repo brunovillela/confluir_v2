@@ -12,6 +12,7 @@ import { ImportarFiliados } from "../importar/importar-filiados"
 import { proximaMatriculaSindical } from "@/lib/db/filiacao-identidade"
 
 import { NovaFiliacaoForm } from "./nova-filiacao-form"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Nova filiação — Confluir" }
 
@@ -51,14 +52,11 @@ export default async function NovaFiliacaoPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Nova filiação</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {massa
-                ? "Sobe uma planilha CSV de filiados já vinculados a uma fonte pagadora."
-                : "Registra um novo filiado — CPF é a identidade e não pode repetir."}
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Nova filiação">
+            {massa
+              ? "Sobe uma planilha CSV de filiados já vinculados a uma fonte pagadora."
+              : "Registra um novo filiado — CPF é a identidade e não pode repetir."}
+          </CabecalhoPagina>
           <div className="bg-muted inline-flex rounded-lg p-1" role="tablist">
             <Link scroll={false} href="/painel/filiados/novo" className={aba(!massa)} role="tab" aria-selected={!massa}>
               <UserPlus className="size-4" />

@@ -121,7 +121,7 @@ export default async function NotasAReceberPage({
               ))}
             </SelectNativo>
           )}
-          <label className="border-input flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+          <label className="border-input flex h-9 items-center gap-2 rounded-lg border px-3 text-sm">
             <input type="checkbox" name="antigas" value="1" defaultChecked={antigas} className="accent-primary size-4" />
             Há {DIAS_AVISO_NOTA} dias ou mais
           </label>

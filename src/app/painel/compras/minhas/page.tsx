@@ -22,6 +22,7 @@ const diasParada = (desde: string) => Math.round((Date.now() - Date.parse(desde.
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Minhas solicitações — Confluir" }
 
@@ -96,7 +97,7 @@ export default async function MinhasSolicitacoesPage({
   const Linha = ({ s }: { s: MinhaSolicitacao }) => {
     const a = andamento(s, hoje, config.prazoCotacao)
     return (
-      <div className="hover:border-primary/40 relative grid gap-1 rounded-md border p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="hover:border-primary/40 relative grid gap-1 rounded-lg border p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <Link href={`/painel/compras/${s.id}`} className="absolute inset-0 rounded-md" aria-label={`Abrir ${s.codigo ?? "a solicitação"}`} />
         <div className="min-w-0">
           <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm font-medium">
@@ -233,9 +234,9 @@ export default async function MinhasSolicitacoesPage({
         </CardHeader>
         <CardContent className="grid gap-2">
           {abertas.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               {temFiltro ? "Nenhuma solicitação em andamento com estes filtros." : "Nenhuma solicitação em andamento."}
-            </p>
+            </EstadoVazio>
           ) : (
             abertas.map((s) => <Linha key={s.id} s={s} />)
           )}

@@ -75,6 +75,7 @@ import {
   ReceberDocumentoCusteioForm,
   type PadraoPagamentoCusteio,
 } from "./custeio-pagamentos"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Custeio — Confluir" }
 
@@ -579,9 +580,9 @@ export default async function CusteioPage({
         </CardHeader>
         <CardContent>
           {detalhe.ordens.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               Nenhuma ordem gerada ainda.
-            </p>
+            </EstadoVazio>
           ) : (
             <>
             <div className="mb-4 grid grid-cols-3 gap-3">
@@ -706,7 +707,7 @@ function ResumoOrdens({
   className?: string
 }) {
   return (
-    <div className="border-border rounded-md border p-3">
+    <div className="border-border rounded-lg border p-3">
       <p className="text-muted-foreground text-xs">{rotulo}</p>
       <p className={`mt-0.5 text-lg font-semibold tabular-nums ${className ?? ""}`}>
         {formatarMoeda(valor)}

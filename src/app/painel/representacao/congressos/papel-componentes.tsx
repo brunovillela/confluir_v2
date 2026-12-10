@@ -138,7 +138,7 @@ export function FolhasEmPapel({
   const ativos = anexos.filter((a) => !a.retirado)
   const retirados = anexos.filter((a) => a.retirado)
   const linha = (a: AnexoTela) => (
-    <li key={a.id} className="grid gap-1 rounded-md border p-2 text-sm">
+    <li key={a.id} className="grid gap-1 rounded-lg border p-2 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <a href={`/painel/representacao/congressos/${congressoId}/anexos/${a.id}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 font-medium underline-offset-2 hover:underline">
           <Paperclip className="size-3.5" />
@@ -287,7 +287,7 @@ export function LancarListaDePapel({
           </div>
         )}
       </div>
-      <div className="grid max-h-[60vh] gap-3 overflow-auto rounded-md border p-2">
+      <div className="grid max-h-[60vh] gap-3 overflow-auto rounded-lg border p-2">
         {visiveis.map((g) => (
           <div key={g.base} className="grid gap-1">
             <div className="flex items-center justify-between gap-2">

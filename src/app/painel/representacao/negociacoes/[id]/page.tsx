@@ -254,7 +254,7 @@ export default async function NegociacaoPage({
               .find((x) => x.clausulas > 0)
             const base = anterior ?? (n.acordoVigente ? { id: n.acordoVigente.id } : null)
             return (
-              <div key={d.id} className="grid gap-2 rounded-md border p-3">
+              <div key={d.id} className="grid gap-2 rounded-lg border p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={d.papel === "final" ? "default" : "secondary"}>{ROTULO_PAPEL[d.papel]}</Badge>
                   {d.rodada && <Badge variant="outline">{d.rodada}ª rodada</Badge>}

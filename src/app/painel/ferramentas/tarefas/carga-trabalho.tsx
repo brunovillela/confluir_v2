@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import type { CargaPessoa } from "@/lib/nucleo-constantes"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 const BASE = "/painel/ferramentas/tarefas"
 
@@ -30,7 +31,7 @@ function Numero({ valor, href, perigo }: { valor: number; href?: string; perigo?
  */
 export function CargaTrabalho({ carga }: { carga: CargaPessoa[] }) {
   if (carga.length === 0) {
-    return <p className="text-muted-foreground py-8 text-center text-sm">Nenhuma tarefa aberta.</p>
+    return <EstadoVazio>Nenhuma tarefa aberta.</EstadoVazio>
   }
   const maior = Math.max(...carga.map((c) => c.abertas))
   return (

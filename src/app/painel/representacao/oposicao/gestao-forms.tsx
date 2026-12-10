@@ -44,6 +44,7 @@ import {
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { CampoMotivo } from "./oposicao-forms"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 /** "123.***.***-01": a lista não expõe o CPF inteiro; a página da oposição, sim. */
 function cpfParcial(cpf: string): string {
@@ -200,7 +201,7 @@ export function ListaOpositores({
       )}
 
       {linhas.length === 0 ? (
-        <p className="text-muted-foreground py-8 text-center text-sm">Nenhum opositor com esses filtros.</p>
+        <EstadoVazio>Nenhum opositor com esses filtros.</EstadoVazio>
       ) : (
         <Table>
           <TableHeader>

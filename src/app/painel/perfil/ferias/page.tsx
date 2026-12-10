@@ -31,6 +31,8 @@ import { urlArquivoPessoal } from "@/lib/db/pessoal"
 import { formatarData } from "@/lib/formato"
 
 import { CancelarFeriasBotao, SolicitarFeriasForm } from "./solicitacao-form"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Minhas férias — Confluir" }
 
@@ -72,14 +74,11 @@ export default async function MinhasFeriasPage({
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Minhas férias</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Solicite seus períodos de gozo e acompanhe a autorização. O dia de
-          início conta como o primeiro dia de férias; o retorno é no dia
-          seguinte ao último.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Minhas férias">
+        Solicite seus períodos de gozo e acompanhe a autorização. O dia de
+        início conta como o primeiro dia de férias; o retorno é no dia
+        seguinte ao último.
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo="Saldo a gozar" valor={`${situacaoFerias.saldo} dia(s)`} nota={`${situacaoFerias.periodosAbertos} período(s) em aberto`} />
@@ -133,9 +132,9 @@ export default async function MinhasFeriasPage({
         </CardHeader>
         <CardContent className="grid gap-4">
           {ferias.length === 0 && (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhum período de férias registrado para você ainda.
-            </p>
+            </EstadoVazio>
           )}
           {ferias.map((p) => {
             const r = resumoPeriodo(p)

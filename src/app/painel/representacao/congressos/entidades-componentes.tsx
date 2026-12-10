@@ -393,7 +393,7 @@ export function CrecheNoLink({
         </div>
       ))}
       {aberto ? (
-        <div className="grid gap-2 rounded-md border p-3">
+        <div className="grid gap-2 rounded-lg border p-3">
           <div className="grid gap-1">
             <Label htmlFor="cr-nome">Nome da criança</Label>
             <Input id="cr-nome" value={d.nome} onChange={(e) => setD({ ...d, nome: e.target.value })} />

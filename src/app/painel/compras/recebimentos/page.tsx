@@ -22,6 +22,7 @@ import { semAcento } from "@/lib/texto"
 import { RecebimentoForm } from "../[id]/processo-forms"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Recebimentos — Confluir" }
 
@@ -116,7 +117,7 @@ export default async function RecebimentosComprasPage({
               ))}
             </SelectNativo>
           )}
-          <label className="border-input flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+          <label className="border-input flex h-9 items-center gap-2 rounded-lg border px-3 text-sm">
             <input type="checkbox" name="atrasados" value="1" defaultChecked={atrasados} className="accent-primary size-4" />
             Só atrasados
           </label>
@@ -147,10 +148,10 @@ export default async function RecebimentosComprasPage({
         </CardHeader>
         <CardContent className="grid gap-3">
           {pendentes.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               <PackageOpen className="mx-auto mb-2 size-5" />
               {temFiltro ? "Nada aguardando chegada com estes filtros." : "Nada aguardando chegada."}
-            </p>
+            </EstadoVazio>
           ) : (
             pendentes.map((f) => {
               const esperada = f.entrega_esperada

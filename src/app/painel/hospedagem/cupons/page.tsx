@@ -31,6 +31,7 @@ import {
 } from "./chaves"
 import { AcoesReservaGarantida, CancelarCupomBotao } from "./cupom-acoes"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Cupons de hospedagem — Confluir" }
 
@@ -94,16 +95,11 @@ export default async function CuponsPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Cupons de hospedagem
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {cupons.length} cup{cupons.length === 1 ? "om" : "ons"} — autorização
-              de subsídio no hotel parceiro. A retirada do cupom não garante a
-              reserva nem o serviço.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Cupons de hospedagem">
+            {cupons.length} cup{cupons.length === 1 ? "om" : "ons"} — autorização
+            de subsídio no hotel parceiro. A retirada do cupom não garante a
+            reserva nem o serviço.
+          </CabecalhoPagina>
           {podeEmitir && (
             <Button asChild>
               <Link href="/painel/hospedagem/cupons/novo">

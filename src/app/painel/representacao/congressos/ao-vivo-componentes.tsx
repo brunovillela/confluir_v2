@@ -507,7 +507,7 @@ function AbrirVotacao({
         )}
       </div>
       {pauta.length > 0 && (
-        <div className="grid max-h-64 gap-1 overflow-y-auto rounded-md border p-2">
+        <div className="grid max-h-64 gap-1 overflow-y-auto rounded-lg border p-2">
           <span className="text-xs font-medium">{tipo === "simples" ? "O que será votado (um item ou um bloco)" : "Itens da priorização"}</span>
           {pauta.map((p) => (
             <label key={p.id} className="flex items-start gap-2 text-sm">

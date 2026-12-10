@@ -231,7 +231,7 @@ export default async function LogisticaPage({ params }: { params: Promise<{ id: 
                   {vigente.entidades.map((e) => {
                     const sit = situacaoPagamentoRateio(e)
                     return (
-                      <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+                      <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-lg border p-2">
                         <span className="font-medium">{e.entidade}</span>
                         <span className="text-muted-foreground text-xs">{r.baseRateio === "partes_iguais" ? "parte igual" : `${e.quantidade} na base`}</span>
                         <span className="ml-auto font-medium tabular-nums">{formatarMoeda(e.valor)}</span>

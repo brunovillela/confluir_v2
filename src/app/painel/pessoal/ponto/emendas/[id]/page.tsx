@@ -19,6 +19,7 @@ import { rotuloDia } from "@/lib/ponto-ocorrencias"
 import { rotuloMinutos } from "@/lib/ponto-emendas"
 
 import { AdotarSugestoes, DiaForm, ExcluirPeriodo, PeriodoForm, RemoverDia } from "../forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Período de emendas — Confluir" }
 
@@ -71,14 +72,11 @@ export default async function PeriodoEmendasPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{p.nome}</h1>
-            <p className="text-muted-foreground mt-1 text-sm">
-              {dataBR(p.inicio)} a {dataBR(p.fim)} · {linear ? "linear por carga horária" : "por funcionário"} · feriados {feriadosTxt} · férias:{" "}
-              {p.diasFerias} dias corridos
-              {p.observacao && <span className="block">{p.observacao}</span>}
-            </p>
-          </div>
+          <CabecalhoPagina titulo={<>{p.nome}</>}>
+            {dataBR(p.inicio)} a {dataBR(p.fim)} · {linear ? "linear por carga horária" : "por funcionário"} · feriados {feriadosTxt} · férias:{" "}
+            {p.diasFerias} dias corridos
+            {p.observacao && <span className="block">{p.observacao}</span>}
+          </CabecalhoPagina>
           <div className="flex flex-wrap items-start gap-2">
             <Button variant="outline" asChild>
               <Link href={`${base}?editar=1`} scroll={false}>

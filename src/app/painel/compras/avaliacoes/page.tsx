@@ -25,6 +25,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { ApontamentosAuditoria } from "./apontamentos-auditoria"
 import { AvaliacaoOrdemForm } from "./avaliacao-ordem-form"
 import { pedirAvisoAprovacaoAction } from "./actions"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = {
   title: "Avaliações de ordens — Confluir",
@@ -156,15 +157,15 @@ export default async function AvaliacoesComprasPage({
         </CardHeader>
         <CardContent className="grid gap-3">
           {dentroDaAlcada.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               <ClipboardCheck className="mx-auto mb-2 size-5" />
               Nenhuma ordem aguardando a sua aprovação.
-            </p>
+            </EstadoVazio>
           ) : (
             dentroDaAlcada.map((o) => (
               <div
                 key={o.id}
-                className="border-border flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-md border p-3"
+                className="border-border flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
               >
                 <DadosOrdem ordem={o} />
                 <div className="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto sm:shrink-0">
@@ -197,7 +198,7 @@ export default async function AvaliacoesComprasPage({
             {acimaDaAlcada.map((o) => (
               <div
                 key={o.id}
-                className="border-border flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-md border p-3 opacity-75"
+                className="border-border flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg border p-3 opacity-75"
               >
                 <div className="min-w-0">
                   <DadosOrdem ordem={o} />
@@ -241,7 +242,7 @@ export default async function AvaliacoesComprasPage({
               <p className="text-success-fg text-sm">Pedido enviado ao sino da pessoa.</p>
             )}
             {aprovadores.map((a) => (
-              <div key={a.id} className="border-border flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm">
+              <div key={a.id} className="border-border flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2 text-sm">
                 <span className="min-w-0">
                   <span className="font-medium">{a.nome}</span>
                   <span className="text-muted-foreground text-xs">

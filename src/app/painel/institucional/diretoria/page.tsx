@@ -20,6 +20,8 @@ import { formatarData } from "@/lib/formato"
 
 import { AbasDiretoria } from "./abas-diretoria"
 import { MandatoForm } from "./diretoria-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Diretoria — Confluir" }
 
@@ -41,12 +43,9 @@ export default async function DiretoriaPage() {
           </Link>
         </Button>
       </div>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Diretoria</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Mandatos e integrantes — os signatários de ofícios saem do mandato vigente
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Diretoria">
+        Mandatos e integrantes — os signatários de ofícios saem do mandato vigente
+      </CabecalhoPagina>
       <AbasDiretoria atual="mandatos" comDiarias={veDiarias} />
 
       <Card>
@@ -64,10 +63,10 @@ export default async function DiretoriaPage() {
       <Card>
         <CardContent>
           {mandatos.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Users className="mx-auto mb-2 size-5" />
               Nenhum mandato cadastrado. Crie o mandato vigente acima.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

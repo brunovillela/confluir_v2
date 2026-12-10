@@ -389,7 +389,7 @@ export default async function AreaDoAssociadoPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Área do associado</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Habilite, suspenda e configure cada parte do portal do associado. <strong>Suspensa</strong>: continua
           no menu com um aviso e nada é enviado por ela. <strong>Desabilitada</strong>: sai do menu e do Início,
           e a página diz que não está disponível. Sem mudança aqui, tudo funciona como sempre funcionou, exceto o{" "}

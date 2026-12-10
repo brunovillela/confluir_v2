@@ -19,6 +19,7 @@ import { requirePermissao } from "@/lib/auth"
 import { AVISO_SQL_NEGOCIACOES, listarNegociacoes } from "@/lib/db/negociacoes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { ROTULO_SITUACAO_NEGOCIACAO } from "@/lib/negociacoes-constantes"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Negociações sindicais — Confluir" }
 
@@ -70,10 +71,10 @@ export default async function NegociacoesPage({
       <Card>
         <CardContent>
           {lista.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Handshake className="mx-auto mb-2 size-5" />
               Nenhuma negociação ainda.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

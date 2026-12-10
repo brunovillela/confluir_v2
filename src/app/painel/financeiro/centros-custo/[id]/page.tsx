@@ -37,6 +37,7 @@ import { VoltarLista } from "@/components/voltar-lista"
 import { SituacaoBadge } from "../../situacao-badge"
 import { ListaCadastrosNoCentro } from "../cadastros-no-centro"
 import { CentroCustoForm } from "../centro-form"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Centro de custo — Confluir" }
 
@@ -219,9 +220,9 @@ export default async function CentroCustoPage({
         </CardHeader>
         <CardContent className="grid gap-3">
           {ordens.linhas.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhuma ordem de pagamento neste centro de custo.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

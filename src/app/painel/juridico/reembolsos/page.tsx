@@ -29,6 +29,7 @@ import {
 import { rotuloCentroCusto } from "@/lib/centros-custo-rotulo"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Reembolsos jurídicos — Confluir" }
 
@@ -171,10 +172,10 @@ export default async function ReembolsosPage({
       {linhas.length === 0 ? (
         <Card>
           <CardContent>
-            <p className="text-muted-foreground py-10 text-center text-sm">
+            <EstadoVazio>
               <Receipt className="mx-auto mb-2 size-5" />
               Nenhum reembolso {situacao === "aguardando" ? "aguardando aprovação" : "com estes filtros"}.
-            </p>
+            </EstadoVazio>
           </CardContent>
         </Card>
       ) : (

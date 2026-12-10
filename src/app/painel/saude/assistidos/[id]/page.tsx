@@ -23,6 +23,7 @@ import { buscarAssistido, listarAtendimentos } from "@/lib/db/atendimentos"
 import { formatarData } from "@/lib/formato"
 
 import { AssistidoForm } from "../assistido-form"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Assistido — Confluir" }
 
@@ -81,16 +82,11 @@ export default async function AssistidoPage({
     <>
       <RotuloTrilha valores={{ [id]: assistido.nome ?? "Assistido" }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {assistido.nome ?? "(sem nome)"}
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {assistido.filiadoCpf
-              ? formatarCpf(assistido.filiadoCpf)
-              : "Sem vínculo com cadastro de filiado"}
-          </p>
-        </div>
+        <CabecalhoPagina titulo={<>{assistido.nome ?? "(sem nome)"}</>}>
+          {assistido.filiadoCpf
+            ? formatarCpf(assistido.filiadoCpf)
+            : "Sem vínculo com cadastro de filiado"}
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link href={`/painel/saude/assistidos/${id}?editar=1`}>

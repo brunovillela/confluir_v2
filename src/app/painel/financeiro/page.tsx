@@ -21,6 +21,7 @@ import { podeAcessar } from "@/lib/permissoes";
 
 import { FilasDoDia, FilasDoDiaCarregando } from "./filas-do-dia";
 import { SeloContasBancarias } from "./selo-contas-bancarias";
+import { CabecalhoPagina } from "@/components/cabecalho-pagina";
 
 export const metadata: Metadata = { title: "Financeiro — Confluir" };
 
@@ -207,12 +208,9 @@ export default async function FinanceiroPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Financeiro</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Visão geral das ordens de pagamento e do caixa.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Financeiro">
+        Visão geral das ordens de pagamento e do caixa.
+      </CabecalhoPagina>
 
       {(veOrdens || podeAcessar(sessao.permissoes, "financeiro_pagamento")) && (
         <Suspense fallback={<FilasDoDiaCarregando />}>

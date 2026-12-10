@@ -35,6 +35,8 @@ import { UsarModelo } from "../modelos/usar-modelo"
 import { QuadroDemandas } from "./quadro-demandas"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 /** Demandas Feito que o quadro mostra (as primeiras da lista); o resto fica na lista. */
 const FEITO_NO_QUADRO = 30
@@ -133,12 +135,9 @@ export default async function DemandasPage({
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Demandas</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Frentes de atuação com prazo, responsável e tarefas
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Demandas">
+          Frentes de atuação com prazo, responsável e tarefas
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" asChild>
             <Link href="/painel/ferramentas/tarefas">
@@ -255,10 +254,10 @@ export default async function DemandasPage({
         <Card>
           <CardContent>
             {demandas.length === 0 ? (
-              <p className="text-muted-foreground py-8 text-center text-sm">
+              <EstadoVazio>
                 <ListChecks className="mx-auto mb-2 size-5" />
                 Nenhuma demanda encontrada com estes filtros.
-              </p>
+              </EstadoVazio>
             ) : (
               <Table>
                 <TableHeader>

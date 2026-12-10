@@ -142,7 +142,7 @@ export function PainelCondutor({
                 .filter((v) => v.usos > 0)
                 .slice(0, 6)
                 .map((v) => (
-                  <li key={v.id} className="grid gap-0.5 rounded-md border px-3 py-2 text-sm">
+                  <li key={v.id} className="grid gap-0.5 rounded-lg border px-3 py-2 text-sm">
                     <Link href={`${base}?aba=movimentacoes&veiculo=${v.id}`} className="text-primary truncate hover:underline">
                       {v.rotulo}
                     </Link>

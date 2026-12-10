@@ -19,6 +19,7 @@ import { garantirRemessas } from "@/lib/db/repasse"
 import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarMoeda } from "@/lib/formato"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Receitas — Confluir" }
 
@@ -74,14 +75,11 @@ export default async function ReceitasPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Receitas</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {remessas.length} remessa{remessas.length === 1 ? "" : "s"} de
-              recebimento de contribuições — clique para ver os pagamentos
-              informados por fonte pagadora
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Receitas">
+            {remessas.length} remessa{remessas.length === 1 ? "" : "s"} de
+            recebimento de contribuições — clique para ver os pagamentos
+            informados por fonte pagadora
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href="/painel/filiados/receitas/historico">
@@ -172,7 +170,7 @@ export default async function ReceitasPage({
             {lista.map((r) => (
               <div
                 key={r.id}
-                className="hover:bg-muted/60 flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-sm transition-colors"
+                className="hover:bg-muted/60 flex items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-sm transition-colors"
               >
                 <Link
                   href={`/painel/filiados/receitas/${r.id}`}

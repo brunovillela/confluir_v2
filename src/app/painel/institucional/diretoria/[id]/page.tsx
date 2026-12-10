@@ -32,6 +32,7 @@ import {
   RemoverGrupo,
 } from "../diretoria-forms"
 import { IntegranteLinha } from "./integrante-linha"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Mandato — Confluir" }
 
@@ -210,9 +211,9 @@ export default async function MandatoPage({
             {mandato.integrantes.length === 0 ? (
               <Card>
                 <CardContent>
-                  <p className="text-muted-foreground py-6 text-center text-sm">
+                  <EstadoVazio>
                     Nenhum integrante neste mandato ainda.
-                  </p>
+                  </EstadoVazio>
                 </CardContent>
               </Card>
             ) : (

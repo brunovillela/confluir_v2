@@ -29,6 +29,7 @@ import { podeCancelar, ROTULO_SITUACAO_FALTA, type SituacaoFalta } from "@/lib/f
 import { formatarData } from "@/lib/formato"
 
 import { AnexarComprovacaoForm, CancelarFaltaBotao, SolicitarFaltaForm } from "./faltas-forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Minhas faltas justificadas — Confluir" }
 
@@ -80,13 +81,10 @@ export default async function MinhasFaltasPage() {
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Minhas faltas justificadas</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Peça a falta justificada pelas hipóteses do acordo coletivo e acompanhe a autorização do
-          departamento de pessoal.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Minhas faltas justificadas">
+        Peça a falta justificada pelas hipóteses do acordo coletivo e acompanhe a autorização do
+        departamento de pessoal.
+      </CabecalhoPagina>
 
       {!disponivel && (
         <Alert>

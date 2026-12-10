@@ -303,7 +303,7 @@ export function RegistroPontoForm({
                   ))}
                   <div className="grid content-start gap-1.5">
                     <Label>Saldo remanescente</Label>
-                    <div className="bg-muted/50 flex h-9 items-center rounded-md border px-3 text-sm font-medium tabular-nums">
+                    <div className="bg-muted/50 flex h-9 items-center rounded-lg border px-3 text-sm font-medium tabular-nums">
                       {"erro" in r ? "Confira as horas" : r.saldo === null ? "—" : hhmm(r.saldo)}
                     </div>
                     <p className="text-muted-foreground text-xs">

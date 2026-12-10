@@ -12,6 +12,7 @@ import { listarCriancas, regrasDaCreche } from "@/lib/db/congressos-entidades"
 import { formatarData } from "@/lib/formato"
 
 import { SituacaoCrianca } from "../../entidades-componentes"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Creche — Confluir" }
 
@@ -28,12 +29,9 @@ export default async function CrechePage({ params }: { params: Promise<{ id: str
     <>
       <RotuloTrilha valores={{ congressos: "Congressos", [id]: c.nome, creche: "Creche" }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Creche</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {ocupadas} criança(s){r.vagas ? ` de ${r.vagas} vaga(s)` : ""} · de {r.minima} a {r.maxima} anos · a inscrição é feita pelo link pessoal do responsável.
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Creche">
+          {ocupadas} criança(s){r.vagas ? ` de ${r.vagas} vaga(s)` : ""} · de {r.minima} a {r.maxima} anos · a inscrição é feita pelo link pessoal do responsável.
+        </CabecalhoPagina>
         <Button asChild variant="outline" size="sm">
           <Link href={`${base}?aba=participantes`}>Participantes</Link>
         </Button>

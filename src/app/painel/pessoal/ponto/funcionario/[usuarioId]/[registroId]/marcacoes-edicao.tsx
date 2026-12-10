@@ -93,7 +93,7 @@ export function MarcacoesEdicao({
       </div>
 
       {incluindo && (
-        <div className="rounded-md border p-3">
+        <div className="rounded-lg border p-3">
           <FormDia
             registroId={registroId}
             competencia={competencia}

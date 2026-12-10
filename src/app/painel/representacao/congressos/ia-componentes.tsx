@@ -104,7 +104,7 @@ export function RedacaoIA({
 
   const alertas = [...(s.conteudo.mudaSentido && s.conteudo.alerta ? [String(s.conteudo.alerta)] : []), ...((s.conteudo.alertasLocais as string[]) ?? [])]
   return (
-    <div className="bg-muted/30 grid gap-2 rounded-md border p-2">
+    <div className="bg-muted/30 grid gap-2 rounded-lg border p-2">
       <div className="text-muted-foreground flex items-center gap-1 text-xs">
         <Sparkles className="size-3" />
         {AVISO_IA}
@@ -312,7 +312,7 @@ export function TriagemMocao({
         <span className="text-muted-foreground text-xs">Tipo, destinatário e alerta de conteúdo. A IA nunca habilita nem inabilita.</span>
       </div>
       {s && (
-        <div className="bg-muted/30 grid gap-2 rounded-md border p-2 text-sm">
+        <div className="bg-muted/30 grid gap-2 rounded-lg border p-2 text-sm">
           {c.alertaConteudo ? (
             <Alert variant="warning" className="py-2">
               <AlertTriangle className="size-4" />

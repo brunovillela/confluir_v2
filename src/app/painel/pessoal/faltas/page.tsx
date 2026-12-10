@@ -28,6 +28,7 @@ import { filtrarFuncionarios, lerFiltrosArea, ordenarPor, paramsDosFiltros } fro
 import { DecisaoFalta, RegistrarFaltaForm } from "./faltas-forms"
 import { ListaFaltasAno } from "./faltas-lista"
 import { BadgeFalta, LinkComprovacao } from "./faltas-ui"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Faltas justificadas — Confluir" }
 
@@ -81,12 +82,9 @@ export default async function FaltasPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Faltas justificadas</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Pedidos dos funcionários e registros do departamento — limites: {resumoLimites(config)}
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Faltas justificadas">
+            Pedidos dos funcionários e registros do departamento — limites: {resumoLimites(config)}
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href="/painel/pessoal/faltas/configuracoes">

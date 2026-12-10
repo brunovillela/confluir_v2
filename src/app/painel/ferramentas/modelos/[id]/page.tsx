@@ -13,6 +13,7 @@ import { rotuloDias } from "@/lib/ferramentas-regras"
 import { ROTULOS_PRIORIDADE_TAREFA } from "@/lib/nucleo-constantes"
 
 import { EditarModelo, ExcluirItemModelo, NovoItemModelo } from "../modelos-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Modelo — Confluir" }
 
@@ -50,7 +51,7 @@ export default async function ModeloPage({ params }: { params: Promise<{ id: str
               </p>
             </div>
             {itens.length === 0 ? (
-              <p className="text-muted-foreground py-4 text-center text-sm">Nada no modelo ainda. Adicione abaixo.</p>
+              <EstadoVazio className="py-4">Nada no modelo ainda. Adicione abaixo.</EstadoVazio>
             ) : (
               <ul className="grid divide-y">
                 {itens.map((i) => (

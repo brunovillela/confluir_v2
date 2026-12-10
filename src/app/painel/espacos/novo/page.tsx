@@ -11,6 +11,7 @@ import {
 } from "@/lib/db/espacos"
 
 import { EspacoForm } from "../espaco-form"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Novo espaço — Confluir" }
 
@@ -30,12 +31,9 @@ export default async function NovoEspacoPage() {
             <ArrowLeft />
           </Link>
         </Button>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Novo espaço</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            O que se cede, com a lotação e as regras da cessão
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Novo espaço">
+          O que se cede, com a lotação e as regras da cessão
+        </CabecalhoPagina>
       </div>
 
       <div className="max-w-4xl">

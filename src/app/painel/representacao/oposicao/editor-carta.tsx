@@ -282,7 +282,7 @@ export function EditorCarta({
             </Button>
           </div>
         </div>
-        <div className="bg-background mx-auto grid w-full max-w-2xl gap-3 rounded-md border p-6 text-sm leading-relaxed shadow-sm">
+        <div className="bg-background mx-auto grid w-full max-w-2xl gap-3 rounded-lg border p-6 text-sm leading-relaxed shadow-sm">
           <p className="text-center font-semibold">{tituloPrevia}</p>
           {previa.map((p, i) => (
             <p

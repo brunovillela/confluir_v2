@@ -32,6 +32,7 @@ import { projetosAbertosParaTransferencia } from "@/lib/db/projetos"
 
 import { LancarDiariaDiretor } from "./lancar-diaria"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Diárias da diretoria — Confluir" }
 
@@ -132,15 +133,12 @@ export default async function DiariasDiretoriaPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Diárias da diretoria</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {aguardando} aguardando avaliação ·{" "}
-              {solicitacoes.length.toLocaleString("pt-BR")} solicitaç
-              {solicitacoes.length === 1 ? "ão" : "ões"} no total — cada diária entra na
-              remessa do diretor, avaliada inteira: aprovada, vira a ordem de pagamento rateada
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Diárias da diretoria">
+            {aguardando} aguardando avaliação ·{" "}
+            {solicitacoes.length.toLocaleString("pt-BR")} solicitaç
+            {solicitacoes.length === 1 ? "ão" : "ões"} no total — cada diária entra na
+            remessa do diretor, avaliada inteira: aprovada, vira a ordem de pagamento rateada
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
           <Button asChild>
             <Link href="/painel/institucional/diretoria/diarias/remessas">

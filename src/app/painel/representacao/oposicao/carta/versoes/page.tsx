@@ -36,7 +36,7 @@ export default async function VersoesCartaEntidadePage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Versões da carta</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Cada texto salvo do padrão da entidade, com quem salvou e quando. Compare duas para ver o que entrou e o que
           saiu.
         </p>

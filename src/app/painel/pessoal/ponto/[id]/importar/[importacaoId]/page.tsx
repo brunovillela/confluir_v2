@@ -20,6 +20,7 @@ import { DesfazerAplicacao } from "../../desfazer-aplicacao"
 import { ResumoRegras } from "../resumo-regras"
 import { ProvedorLeitura } from "../trabalhando"
 import { ItensImportacao, LeitorImportacao, type ItemTela } from "./itens"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Importação do relatório de ponto — Confluir" }
 // A leitura pela IA roda em lotes chamados desta página.
@@ -91,14 +92,11 @@ export default async function ImportacaoPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{imp.nomeArquivo ?? "Relatório de ponto"}</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {imp.paginas} página(s) · período {formatarData(imp.periodoInicio)} a {formatarData(imp.periodoFim)} · enviado em{" "}
-              {formatarData(imp.criadoEm)}
-              {imp.criadoPor ? ` por ${imp.criadoPor}` : ""}
-            </p>
-          </div>
+          <CabecalhoPagina titulo={<>{imp.nomeArquivo ?? "Relatório de ponto"}</>}>
+            {imp.paginas} página(s) · período {formatarData(imp.periodoInicio)} a {formatarData(imp.periodoFim)} · enviado em{" "}
+            {formatarData(imp.criadoEm)}
+            {imp.criadoPor ? ` por ${imp.criadoPor}` : ""}
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             {urlOriginal && (
               <Button variant="outline" asChild>

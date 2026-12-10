@@ -26,6 +26,8 @@ import { podeAcessar } from "@/lib/permissoes"
 import { SituacaoCusteioBadge } from "./custeio-badges"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Custeio institucional — Confluir" }
 
@@ -75,15 +77,10 @@ export default async function CusteiosPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Custeio institucional
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Custeios da entidade a diretores, demitidos políticos e convidados
-              — autorizados aqui e pagos pelo Financeiro
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Custeio institucional">
+            Custeios da entidade a diretores, demitidos políticos e convidados
+            — autorizados aqui e pagos pelo Financeiro
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href="/painel/institucional/custeios/finalidades">
@@ -167,10 +164,10 @@ export default async function CusteiosPage({
       <Card>
         <CardContent>
           {custeios.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <HandCoins className="mx-auto mb-2 size-5" />
               Nenhum custeio encontrado com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

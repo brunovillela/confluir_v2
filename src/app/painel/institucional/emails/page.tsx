@@ -21,6 +21,7 @@ import {
   EditarEmail,
 } from "./emails-forms"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "E-mails institucionais — Confluir" }
 
@@ -84,12 +85,12 @@ export default async function EmailsInstitucionaisPage({
       {emails.length === 0 ? (
         <Card>
           <CardContent>
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Mail className="mx-auto mb-2 size-5" />
               {termo
                 ? "Nenhum e-mail encontrado com esse filtro."
                 : "Nenhum e-mail institucional cadastrado ainda."}
-            </p>
+            </EstadoVazio>
           </CardContent>
         </Card>
       ) : (

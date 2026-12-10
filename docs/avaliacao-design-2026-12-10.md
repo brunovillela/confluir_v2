@@ -64,6 +64,36 @@ Esforço: **P** = horas; **M** = 1–2 dias; **G** = vários dias.
   - 66 `text-[10px]`/`[11px]`/`[9px]`/`[0.65rem]`/`[0.6875rem]` passaram para ele.
   - Ficaram em 10 px só os três contadores redondos de 16 px (sino, pendências, portal) e a tecla de atalho da busca.
 
+**Situação (10/12/2026): Onda 3 em parte.** As regras novas estão no DESIGN.md, em "Estrutura das páginas".
+
+- **3.1 feito em parte.**
+  - Novo `components/cabecalho-pagina.tsx`, aplicado nos 128 cabeçalhos com a forma padrão (`<div>` + h1 + descrição).
+  - 43 descrições em `text-sm` ou `mt-2` logo abaixo do h1 passaram a `text-xs`.
+  - **Pendente:** os cabeçalhos dentro de `flex` com botões, ícone ou selo, que pedem leitura tela a tela.
+- **3.2 feito.**
+  - A tabela da avaliação estava desatualizada: o `AbasLink` já era segmentado desde 01/12. Por isso ficou um desenho só, o segmento.
+  - Novo `components/alternador.tsx`, com `tamanho="sm"` para barras de botões. `AbasLink` e `AbasVisao` passaram a usá-lo.
+  - Passaram a ele: os 7 seletores de ano do Pessoal, Extrato/Lista das Ordens, Período em Aquisição e as áreas da Diretoria.
+  - **Ficaram como estão:**
+    - os filtros compactos (`text-xs`) dentro de tabelas e formulários: controle de receitas, tarefas, ofício, saúde dos cadastros, envio de contribuições;
+    - os alternadores por botão (estado no cliente): Nova filiação e Novo RPA;
+    - a cédula da votação.
+- **3.3 feito em parte.**
+  - 241 caixas feitas à mão (`div`/`li`/`section`/`label` com borda e enchimento), em 152 arquivos, passaram do canto de 8 px ao de 10 px, o dos cartões.
+  - **Pendente:**
+    - o enchimento das caixas;
+    - os `gap` dentro dos `Card`;
+    - a unificação de `KpiHud`/`TileIndicador`/`Indicador`, a ser feita por módulo.
+- **3.4 feito.**
+  - O `EstadoVazio` do portal passou a `components/estado-vazio.tsx`, com ícone opcional e a frase como filho. O caminho antigo reexporta.
+  - 140 parágrafos "Nenhum…/Sem…" centralizados, em 123 arquivos, passaram a usá-lo. `py-6`/`py-8`/`py-10` viraram um só; os `py-4`/`py-2` de espaço apertado ficaram.
+  - Os vazios dentro de `TableCell` e o `SemRegistros` do Pessoal ficaram.
+- **3.5 feito em parte.**
+  - Tabela mais larga que a tela: a borda do lado com mais colunas esmaece. É CSS ligado à rolagem, para todas as `Table`, e não aparece quando a tabela cabe.
+  - **Pendente:**
+    - as 43 `<table>` cruas, porque o `TableCell` não quebra linha e precisa de conferência tela a tela, que não foi possível com o banco fora do ar;
+    - as listas em cartões no celular.
+
 ---
 
 ## O que já está bom e não precisa mexer

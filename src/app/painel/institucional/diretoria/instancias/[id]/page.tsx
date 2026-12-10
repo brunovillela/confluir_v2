@@ -19,6 +19,7 @@ import { obterInstancia } from "@/lib/db/diretoria"
 import { formatarData } from "@/lib/formato"
 
 import { InstanciaForm } from "../../diretoria-extra-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Instância — Confluir" }
 
@@ -86,9 +87,9 @@ export default async function InstanciaPage({
           <Card>
             <CardContent>
               {instancia.assentos.length === 0 ? (
-                <p className="text-muted-foreground py-6 text-center text-sm">
+                <EstadoVazio>
                   Nenhum diretor vinculado. Vincule dentro do mandato.
-                </p>
+                </EstadoVazio>
               ) : (
                 <Table>
                   <TableHeader>

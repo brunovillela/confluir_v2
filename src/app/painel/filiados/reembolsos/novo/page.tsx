@@ -50,7 +50,7 @@ export default async function NovoReembolsoPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Lançar reembolso</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Valores que a entidade devolve ao filiado — desconto salarial de greve, cobrança indevida, despesa em atividade sindical. A ordem de
           pagamento nasce em autorização.
         </p>

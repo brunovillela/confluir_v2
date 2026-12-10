@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 /** Cabeçalho das páginas do mandato (Instâncias, Liberações, Atas). */
 export function CabecalhoMandato({
@@ -33,10 +34,7 @@ export function CabecalhoMandato({
         </Button>
         {acoes}
       </div>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{titulo}</h1>
-        <p className="text-muted-foreground mt-1 text-xs">{descricao}</p>
-      </div>
+      <CabecalhoPagina titulo={<>{titulo}</>}>{descricao}</CabecalhoPagina>
     </>
   )
 }

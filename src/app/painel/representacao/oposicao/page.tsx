@@ -18,6 +18,7 @@ import { decisoesFaltando, ROTULO_SITUACAO_CAMPANHA, situacaoExibidaCampanha } f
 import { listarCampanhas } from "@/lib/db/oposicao"
 import { formatarData } from "@/lib/formato"
 import { fraseDoPrazo } from "@/lib/oposicao-acompanhamento"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = {
   title: "Oposição à contribuição assistencial — Confluir",
@@ -100,10 +101,10 @@ export default async function OposicaoPage() {
       {campanhas.length === 0 ? (
         <Card>
           <CardContent>
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Gavel className="mx-auto mb-2 size-5" />
               Nenhuma campanha de oposição cadastrada.
-            </p>
+            </EstadoVazio>
           </CardContent>
         </Card>
       ) : (

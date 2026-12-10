@@ -103,7 +103,7 @@ function GraficoEnvios({ dias: comEnvio, de, ate }: { dias: LinhaEmail[]; de: Da
                 {ruins > 0 && <div className="bg-destructive w-full" style={{ height: `${Math.max(8, Math.round(fracaoRuim * 100))}%` }} />}
                 <div className="bg-primary group-hover:bg-primary/80 w-full flex-1" />
               </div>
-              <div className="bg-popover text-popover-foreground pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-md border px-2 py-1 text-xs whitespace-nowrap shadow-sm group-hover:block">
+              <div className="bg-popover text-popover-foreground pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-lg border px-2 py-1 text-xs whitespace-nowrap shadow-sm group-hover:block">
                 <span className="font-medium">{d.rotulo}</span>
                 <span className="block tabular-nums">
                   {inteiro.format(d.enviados)} e-mails · {inteiro.format(d.entregues)} entregues

@@ -28,6 +28,7 @@ import {
 } from "@/lib/acordos-constantes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Acordos coletivos — Confluir" }
 
@@ -171,10 +172,10 @@ export default async function AcordosPage({
       <Card>
         <CardContent>
           {acordos.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <FileSignature className="mx-auto mb-2 size-5" />
               Nenhum acordo com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

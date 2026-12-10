@@ -30,7 +30,7 @@ export default async function NovoConvenioPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Novo convênio</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Depois de criar, você adiciona as unidades de atendimento e anexa o contrato.
         </p>
       </div>

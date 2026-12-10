@@ -19,6 +19,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Alternador } from "@/components/alternador"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { EstadoVazio } from "@/components/estado-vazio"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -688,19 +691,56 @@ export function StyleGuideContent() {
               </p>
             </CardContent>
           </Card>
-          <Card className="grid place-items-center py-8 text-center">
-            <div className="grid justify-items-center gap-2">
-              <Inbox className="text-muted-foreground size-8" />
-              <p className="text-sm font-medium">Nenhuma reserva encontrada</p>
-              <p className="text-muted-foreground text-xs">
-                Ajuste os filtros ou crie uma nova reserva.
-              </p>
-              <Button size="sm" className="mt-1">
+          <EstadoVazio
+            cartao
+            icone={Inbox}
+            titulo="Nenhuma reserva encontrada"
+            descricao="Ajuste os filtros ou crie uma nova reserva."
+            acao={
+              <Button size="sm">
                 <Plus /> Nova reserva
               </Button>
-            </div>
-          </Card>
+            }
+          />
         </div>
+      </Secao>
+
+      {/* ── Estrutura de página (onda 3) ──────────────────────────── */}
+      <Secao titulo="Estrutura de página">
+        <CabecalhoPagina
+          titulo="Ordens de pagamento"
+          selo={<Badge variant="warning">3 vencidas</Badge>}
+          acoes={
+            <Button size="sm">
+              <Plus /> Nova ordem
+            </Button>
+          }
+        >
+          Tudo o que sai do caixa, com a situação de cada pagamento.
+        </CabecalhoPagina>
+        <Linha rotulo="Alternador">
+          <Alternador
+            rotulo="Seção"
+            itens={[
+              { href: "/style-guide?aba=a", rotulo: "Abertas", ativo: true, contador: 12 },
+              { href: "/style-guide?aba=b", rotulo: "Pagas", ativo: false, contador: 340 },
+              { href: "/style-guide?aba=c", rotulo: "Canceladas", ativo: false },
+            ]}
+          />
+          <Alternador
+            rotulo="Visão"
+            tamanho="sm"
+            itens={[
+              { href: "/style-guide?visao=extrato", rotulo: "Extrato", ativo: true },
+              { href: "/style-guide?visao=lista", rotulo: "Lista", ativo: false },
+            ]}
+          />
+        </Linha>
+        <Card>
+          <CardContent>
+            <EstadoVazio>Nenhuma ordem neste período.</EstadoVazio>
+          </CardContent>
+        </Card>
       </Secao>
     </div>
   )

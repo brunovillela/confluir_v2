@@ -41,7 +41,7 @@ export default async function DesligarPage({ searchParams }: { searchParams: Pro
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Desligar {nome}</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {texto(v.cargo) ?? "Vínculo"} — a pessoa sai dos ativos na data informada. O roteiro mostra o que ainda a prende à entidade: banco de
           horas, férias, plano de saúde, carro, patrimônio, diárias, acesso ao sistema…
         </p>

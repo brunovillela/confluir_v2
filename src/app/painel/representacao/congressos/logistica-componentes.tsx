@@ -272,7 +272,7 @@ export function ListaLogistica({
           ))}
       </div>
       {podeEncaminharViagens && encaminhaveis.length > 0 && (
-        <div className="flex flex-wrap items-end gap-2 rounded-md border p-3">
+        <div className="flex flex-wrap items-end gap-2 rounded-lg border p-3">
           <Button size="sm" variant="ghost" onClick={() => setMarcados(new Set(encaminhaveis.slice(0, LOTE_ENCAMINHAMENTO).map((l) => l.participanteId)))}>
             {encaminhaveis.length > LOTE_ENCAMINHAMENTO ? `Marcar ${LOTE_ENCAMINHAMENTO} dos ${encaminhaveis.length} a encaminhar` : `Marcar os ${encaminhaveis.length} a encaminhar`}
           </Button>
@@ -323,7 +323,7 @@ export function ListaLogistica({
       ) : (
         <ul className="grid gap-1 text-sm">
           {visiveis.map((l) => (
-            <li key={l.participanteId} className="rounded-md border p-2">
+            <li key={l.participanteId} className="rounded-lg border p-2">
               <div className="flex flex-wrap items-center gap-2">
                 {podeEncaminharViagens && l.podeEncaminhar && (
                   <input type="checkbox" aria-label={`Encaminhar ${l.nome}`} checked={marcados.has(l.participanteId)} onChange={() => alternar(l.participanteId)} />
@@ -434,11 +434,11 @@ export function Orcamento({ congressoId, linhas, mostrarRatear }: { congressoId:
         <ul className="grid gap-1 text-sm">
           {linhas.map((l) =>
             editando === l.id ? (
-              <li key={l.id} className="rounded-md border p-2">
+              <li key={l.id} className="rounded-lg border p-2">
                 <EditorLinha congressoId={congressoId} linha={l} aoFim={() => setEditando(null)} mostrarRatear={mostrarRatear} />
               </li>
             ) : (
-              <li key={l.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+              <li key={l.id} className="flex flex-wrap items-center gap-2 rounded-lg border p-2">
                 <span className="text-muted-foreground w-36 text-xs">{ROTULO_CATEGORIA[l.categoria]}</span>
                 <span className="flex-1">{l.descricao}</span>
                 {mostrarRatear && !l.ratear && <span className="text-muted-foreground text-xs">fora do rateio</span>}

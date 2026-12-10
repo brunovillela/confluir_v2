@@ -195,7 +195,7 @@ export function EventoForm({
       )}
 
       {/* ── Capacidade ── */}
-      <div className="grid gap-4 rounded-md border p-4">
+      <div className="grid gap-4 rounded-lg border p-4">
         <p className="text-sm font-medium">Capacidade</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
@@ -325,7 +325,7 @@ export function EventoForm({
             </p>
           </div>
 
-          <label className="flex items-start gap-3 rounded-md border p-3">
+          <label className="flex items-start gap-3 rounded-lg border p-3">
             <input
               type="checkbox"
               name="exige_aprovacao"
@@ -343,7 +343,7 @@ export function EventoForm({
             </span>
           </label>
 
-          <label className="flex items-start gap-3 rounded-md border p-3">
+          <label className="flex items-start gap-3 rounded-lg border p-3">
             <input
               type="checkbox"
               name="confirma_filiado_automatico"
@@ -361,7 +361,7 @@ export function EventoForm({
             </span>
           </label>
 
-          <label className="flex items-start gap-3 rounded-md border p-3">
+          <label className="flex items-start gap-3 rounded-lg border p-3">
             <input
               type="checkbox"
               name="exige_rsvp"
@@ -397,7 +397,7 @@ export function EventoForm({
             </div>
           )}
 
-          <label className="flex items-start gap-3 rounded-md border p-3">
+          <label className="flex items-start gap-3 rounded-lg border p-3">
             <input
               type="checkbox"
               name="lembrete_vespera"
@@ -414,7 +414,7 @@ export function EventoForm({
             </span>
           </label>
 
-          <label className="flex items-start gap-3 rounded-md border p-3">
+          <label className="flex items-start gap-3 rounded-lg border p-3">
             <input
               type="checkbox"
               name="certificado"
@@ -440,7 +440,7 @@ export function EventoForm({
               </AlertDescription>
             </Alert>
           ) : (
-            <label className="flex items-start gap-3 rounded-md border p-3">
+            <label className="flex items-start gap-3 rounded-lg border p-3">
               <input
                 type="checkbox"
                 name="exige_foto"
@@ -718,7 +718,7 @@ export function EnviarRsvpForm({
         <input type="hidden" name="id" value={eventoId} />
 
         {jaEnviados > 0 && (
-          <label className="flex items-start gap-3 rounded-md border p-3">
+          <label className="flex items-start gap-3 rounded-lg border p-3">
             <input type="checkbox" name="reenviar" className="mt-0.5 size-4" />
             <span className="text-sm">
               Cobrar quem não respondeu

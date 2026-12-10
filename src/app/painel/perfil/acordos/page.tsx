@@ -17,6 +17,7 @@ import { acordosParaMeuPerfil } from "@/lib/db/acordos"
 import { estadoVigencia } from "@/lib/acordos-constantes"
 import { hojeSP } from "@/lib/db/comum"
 import { formatarData } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Acordos coletivos — Confluir" }
 
@@ -58,9 +59,9 @@ export default async function MeusAcordosPage() {
         </CardHeader>
         <CardContent>
           {acordos.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               Nenhum acordo disponibilizado no momento.
-            </p>
+            </EstadoVazio>
           ) : (
             <ul className="divide-y">
               {acordos.map((a) => {

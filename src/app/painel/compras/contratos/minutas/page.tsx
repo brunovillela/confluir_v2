@@ -17,6 +17,7 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { AVISO_SQL_MINUTAS, listarMinutas } from "@/lib/db/contratos-minutas"
 import { formatarData } from "@/lib/formato"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Minutas de contrato — Confluir" }
 
@@ -39,13 +40,10 @@ export default async function MinutasPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Minutas de contrato</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              A IA redige a minuta com os dados que você informa; você revisa, pede ajustes e baixa em
-              PDF ou Word
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Minutas de contrato">
+            A IA redige a minuta com os dados que você informa; você revisa, pede ajustes e baixa em
+            PDF ou Word
+          </CabecalhoPagina>
           {disponivel && (
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" asChild>

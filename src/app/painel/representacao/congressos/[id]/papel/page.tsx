@@ -154,7 +154,7 @@ export default async function PapelPage({ params, searchParams }: { params: Prom
                     <h3 className="text-sm font-semibold">Lotes lançados</h3>
                     <ul className="grid gap-1 text-sm">
                       {lotes.map((l) => (
-                        <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+                        <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2">
                           <span>
                             {formatarDataHora(l.createdAt)}
                             {l.lancadoPor ? ` · ${l.lancadoPor}` : ""} · entrada {formatarDataHora(l.entradaEm)} · {l.lancadas} lançada(s)
@@ -198,7 +198,7 @@ export default async function PapelPage({ params, searchParams }: { params: Prom
                   const folhas = anexosDe("mocao", m.id).filter((a) => !a.retiradoEm)
                   const daVersao = folhas.filter((a) => a.mocaoVersao === m.versao).length
                   return (
-                    <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+                    <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2">
                       <Link href={`${base}/mocoes/${m.id}`} className="font-medium underline-offset-2 hover:underline">
                         Moção {m.numero} — {m.titulo}
                       </Link>

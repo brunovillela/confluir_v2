@@ -218,7 +218,7 @@ export default async function RegistroPontoPage({
             [`Banco anterior (${base.faixas["70"]} + ${base.faixas["100"]})`, Number(reg.saldo_remessa_anterior_70 ?? 0) + Number(reg.saldo_remessa_anterior_100 ?? 0)],
             ["Banco ao fim do mês", analise.saldo],
           ].map(([rotulo, v]) => (
-            <div key={String(rotulo)} className="rounded-md border px-3 py-2">
+            <div key={String(rotulo)} className="rounded-lg border px-3 py-2">
               <p className="text-muted-foreground text-xs">{rotulo}</p>
               <p className="text-lg font-semibold tabular-nums">{horas(Number(v ?? 0))}</p>
             </div>
@@ -289,7 +289,7 @@ export default async function RegistroPontoPage({
           <CardContent>
             <ul className="grid gap-2 text-sm">
               {ajustes.map((a, i) => (
-                <li key={i} className="rounded-md border px-3 py-2">
+                <li key={i} className="rounded-lg border px-3 py-2">
                   <span className="font-medium tabular-nums">{formatarData(a.data).slice(0, 5)}</span>
                   {" · "}
                   {descreverAjuste(a)}
@@ -317,7 +317,7 @@ export default async function RegistroPontoPage({
           <CardContent>
             <ul className="grid gap-2 text-sm">
               {historicoHoras.mudancas.map((m) => (
-                <li key={m.id} className="rounded-md border px-3 py-2">
+                <li key={m.id} className="rounded-lg border px-3 py-2">
                   <span className="font-medium">{ROTULO_ORIGEM_HORAS[m.origem] ?? m.origem}</span>
                   {m.motivo && <span className="text-muted-foreground"> · {m.motivo}</span>}
                   <ul className="mt-1 grid gap-0.5 text-xs">

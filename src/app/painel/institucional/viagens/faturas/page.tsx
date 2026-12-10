@@ -23,6 +23,7 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { itensFaturaveis, listarFaturas } from "@/lib/db/viagens-faturas"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Faturas de viagens — Confluir" }
 
@@ -99,9 +100,9 @@ export default async function FaturasViagensPage({
         </CardHeader>
         <CardContent>
           {faturas.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhuma fatura lançada ainda.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

@@ -30,6 +30,7 @@ import {
   GrupoForm,
   RemoverMembro,
 } from "../grupo-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Grupo empresarial — Confluir" }
 
@@ -188,9 +189,9 @@ export default async function GrupoPage({
             </CardHeader>
             <CardContent className="overflow-x-auto">
               {grupo.membros.length === 0 ? (
-                <p className="text-muted-foreground py-6 text-center text-sm">
+                <EstadoVazio>
                   Nenhuma empresa no grupo ainda — inclua ao lado.
-                </p>
+                </EstadoVazio>
               ) : (
                 <Table>
                   <TableHeader>

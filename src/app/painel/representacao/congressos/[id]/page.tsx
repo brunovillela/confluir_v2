@@ -650,7 +650,7 @@ async function FaixaDoEnsaio({ c, gestor, operador, mostrarRoteiro }: { c: Congr
           </div>
           <ul className="grid gap-1 sm:grid-cols-2">
             {p.itens.map((x) => (
-              <li key={x.chave} className="flex items-start gap-2 rounded-md border bg-white/60 p-2 dark:bg-transparent">
+              <li key={x.chave} className="flex items-start gap-2 rounded-lg border bg-white/60 p-2 dark:bg-transparent">
                 <Badge variant={x.concluido ? "success" : "secondary"} className="shrink-0 tabular-nums">
                   {Math.min(x.feitos, x.alvo)}/{x.alvo}
                 </Badge>
@@ -696,7 +696,7 @@ async function CartaoEnsaio({ c }: { c: Congresso }) {
         {ensaios.length > 0 && (
           <ul className="grid gap-1 text-sm">
             {ensaios.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+              <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-lg border p-2">
                 <Link href={`/painel/representacao/congressos/${e.id}`} className="font-medium hover:underline">
                   {e.nome}
                 </Link>

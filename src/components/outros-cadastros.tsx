@@ -75,7 +75,7 @@ export async function OutrosCadastros({
             return (
               <li
                 key={o.usuarioId}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2"
               >
                 <span className="text-sm">
                   <strong>{o.nome ?? "(sem nome)"}</strong>

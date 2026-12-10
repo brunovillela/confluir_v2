@@ -40,7 +40,7 @@ export function KitDivulgacaoCard({ rodadaId, kit }: { rodadaId: string; kit: Ki
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <div className="grid gap-1 rounded-md border p-2.5">
+        <div className="grid gap-1 rounded-lg border p-2.5">
           <p className="text-sm">
             <span className="font-medium">Pré-cadastrados:</span> {n(kit.preCadastrados)} de {n(kit.aptos)} aptos ({pct}%)
           </p>

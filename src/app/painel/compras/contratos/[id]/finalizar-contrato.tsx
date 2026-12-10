@@ -113,7 +113,7 @@ export function FinalizarContrato({
             />
           </div>
           {depois > 0 && (
-            <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
+            <label className="flex items-start gap-2 rounded-lg border p-3 text-sm">
               <input type="checkbox" name="excluir_futuras" defaultChecked className="mt-0.5 size-4" />
               <span>
                 <strong>

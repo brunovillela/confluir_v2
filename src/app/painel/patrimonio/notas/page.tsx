@@ -17,6 +17,8 @@ import { requirePermissao } from "@/lib/auth"
 import { listarNotas } from "@/lib/db/patrimonio"
 import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Notas fiscais do patrimônio — Confluir" }
 
@@ -37,14 +39,9 @@ export default async function NotasPage() {
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Notas fiscais do patrimônio
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Notas de entrada e saída dos bens patrimoniais
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Notas fiscais do patrimônio">
+            Notas de entrada e saída dos bens patrimoniais
+          </CabecalhoPagina>
           {podeEditar && (
             <Button asChild>
               <Link href="/painel/patrimonio/notas/novo">
@@ -59,10 +56,10 @@ export default async function NotasPage() {
       <Card>
         <CardContent>
           {notas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Receipt className="mx-auto mb-2 size-5" />
               Nenhuma nota fiscal cadastrada.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

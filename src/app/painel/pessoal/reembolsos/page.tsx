@@ -21,6 +21,7 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { filtrarFuncionarios, lerFiltrosArea, ordenarPor, paramsDosFiltros } from "@/lib/pessoal-area"
 
 import { ListaSolicitacoesReembolso } from "./solicitacoes-lista"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Reembolsos do ACT — Confluir" }
 
@@ -58,12 +59,9 @@ export default async function ReembolsosPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Reembolsos do ACT</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Benefícios do acordo coletivo — o pagamento acontece no contracheque
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Reembolsos do ACT">
+            Benefícios do acordo coletivo — o pagamento acontece no contracheque
+          </CabecalhoPagina>
           <Button variant="outline" asChild>
             <Link href="/painel/pessoal/reembolsos/tipos">
               <Table2 />

@@ -47,6 +47,7 @@ import {
   salvarContaEntidadeAction,
   salvarEnderecoEntidadeAction,
 } from "../actions"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Entidade apoiada — Confluir" }
 
@@ -69,7 +70,7 @@ function ListaAjudas({ ajudas }: { ajudas: ContratoFornecedor[] }) {
       {ajudas.map((c) => (
         <li
           key={c.id}
-          className="border-border flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
+          className="border-border flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
         >
           <div className="min-w-0">
             <p className="font-medium">
@@ -307,7 +308,7 @@ export default async function EntidadeApoiadaPage({
                 ) : (
                   <div
                     key={end.id}
-                    className="border-border flex flex-wrap items-start justify-between gap-2 rounded-md border p-3 text-sm"
+                    className="border-border flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3 text-sm"
                   >
                     <div className="min-w-0">
                       {end.nome_endereco && (
@@ -388,7 +389,7 @@ export default async function EntidadeApoiadaPage({
               ) : (
                 <div
                   key={c.id}
-                  className="border-border flex flex-wrap items-start justify-between gap-2 rounded-md border p-3 text-sm"
+                  className="border-border flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3 text-sm"
                 >
                   <div className="min-w-0">
                     <p className="font-medium">
@@ -456,7 +457,7 @@ export default async function EntidadeApoiadaPage({
                   {contasArquivadas.map((c) => (
                     <div
                       key={c.id}
-                      className="border-border text-muted-foreground flex flex-wrap items-start justify-between gap-2 rounded-md border border-dashed p-3 text-sm"
+                      className="border-border text-muted-foreground flex flex-wrap items-start justify-between gap-2 rounded-lg border border-dashed p-3 text-sm"
                     >
                       <div className="min-w-0">
                         <p className="font-medium">
@@ -533,9 +534,9 @@ export default async function EntidadeApoiadaPage({
         </CardHeader>
         <CardContent>
           {pagOrdens.total === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               Nenhuma ordem vinculada a esta entidade.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

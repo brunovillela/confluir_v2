@@ -14,6 +14,7 @@ import { formatarData, formatarDataHora } from "@/lib/formato"
 
 import { AcoesConta, CancelarPedido, IncluirConta } from "./contas-form"
 import { contaPropriaPermitida } from "./elegivel"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Meus dados bancários — Confluir" }
 
@@ -54,13 +55,10 @@ export default async function MeusDadosBancariosPage() {
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Meus dados bancários</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Onde caem os seus pagamentos (salário, diárias, reembolsos, custeios). Toda inclusão, alteração ou exclusão vai
-          ao Financeiro e só vale depois que ele confirmar — até lá, os pagamentos seguem na conta atual.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Meus dados bancários">
+        Onde caem os seus pagamentos (salário, diárias, reembolsos, custeios). Toda inclusão, alteração ou exclusão vai
+        ao Financeiro e só vale depois que ele confirmar — até lá, os pagamentos seguem na conta atual.
+      </CabecalhoPagina>
 
       {!disponivel ? (
         <Alert variant="warning">

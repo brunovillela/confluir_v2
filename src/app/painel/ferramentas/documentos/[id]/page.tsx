@@ -24,6 +24,7 @@ import {
   DocumentoForm,
   NovaVersaoForm,
 } from "../documento-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Documento — Confluir" }
 
@@ -145,9 +146,9 @@ export default async function DocumentoPage({
             </span>
           </p>
           {doc.versoes.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhuma versão com arquivo. Adicione a primeira abaixo.
-            </p>
+            </EstadoVazio>
           ) : (
             <ul className="divide-y">
               {doc.versoes.map((v) => {

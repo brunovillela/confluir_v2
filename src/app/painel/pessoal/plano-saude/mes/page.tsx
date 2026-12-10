@@ -37,7 +37,7 @@ export default async function ConferenciaMesPage({ searchParams }: { searchParam
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Conferência do mês</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Cada beneficiário com a idade, a faixa, a mensalidade da tabela vigente e a parte da entidade e do funcionário, pela regra de
           custeio. Compare com a fatura da operadora.
         </p>

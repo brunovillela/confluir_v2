@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils"
 import { CondicaoBadge } from "../condicao-badge"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { CampoBusca } from "@/components/campo-busca"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Filiados — Confluir" }
 
@@ -185,45 +186,42 @@ export default async function FiliadosPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Filiados</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {lista.total.toLocaleString("pt-BR")} registro
-            {lista.total === 1 ? "" : "s"} de filiação
-            {filtros.busca && <> para “{filtros.busca}”</>}
-            {filtros.fonte && nomeFonte(filtros.fonte) && (
-              <>
-                {" "}
-                · fonte:{" "}
-                <Link
-                  href={`/painel/representacao/empregadores/${filtros.fonte}`}
-                  className="text-foreground underline-offset-2 hover:underline"
-                >
-                  {nomeFonte(filtros.fonte)}
-                </Link>
-              </>
-            )}
-            {grupo && (
-              <>
-                {" "}
-                · grupo:{" "}
-                <Link
-                  href={`/painel/representacao/empregadores/grupos/${grupo.id}`}
-                  className="text-foreground underline-offset-2 hover:underline"
-                >
-                  {grupo.nome}
-                </Link>
-              </>
-            )}
-            {filtros.sexo !== "todos" && (
-              <>
-                {" "}
-                · sexo:{" "}
-                {filtros.sexo === "nenhum" ? "não informado" : filtros.sexo}
-              </>
-            )}
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Filiados">
+          {lista.total.toLocaleString("pt-BR")} registro
+          {lista.total === 1 ? "" : "s"} de filiação
+          {filtros.busca && <> para “{filtros.busca}”</>}
+          {filtros.fonte && nomeFonte(filtros.fonte) && (
+            <>
+              {" "}
+              · fonte:{" "}
+              <Link
+                href={`/painel/representacao/empregadores/${filtros.fonte}`}
+                className="text-foreground underline-offset-2 hover:underline"
+              >
+                {nomeFonte(filtros.fonte)}
+              </Link>
+            </>
+          )}
+          {grupo && (
+            <>
+              {" "}
+              · grupo:{" "}
+              <Link
+                href={`/painel/representacao/empregadores/grupos/${grupo.id}`}
+                className="text-foreground underline-offset-2 hover:underline"
+              >
+                {grupo.nome}
+              </Link>
+            </>
+          )}
+          {filtros.sexo !== "todos" && (
+            <>
+              {" "}
+              · sexo:{" "}
+              {filtros.sexo === "nenhum" ? "não informado" : filtros.sexo}
+            </>
+          )}
+        </CabecalhoPagina>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" asChild>
             <a href={`${urlExportar}&formato=xlsx`} download>

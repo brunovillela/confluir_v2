@@ -14,6 +14,7 @@ import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 
 import { CabecalhoMandato } from "../cabecalho-mandato"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Atas do mandato — Confluir" }
 
@@ -53,9 +54,9 @@ export default async function AtasDoMandatoPage({
       <Card>
         <CardContent>
           {atas.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhuma ata registrada neste mandato.
-            </p>
+            </EstadoVazio>
           ) : (
             <ul className="grid gap-2">
               {atas.map((a) => (

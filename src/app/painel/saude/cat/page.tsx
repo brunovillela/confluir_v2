@@ -45,6 +45,8 @@ import {
 } from "@/lib/saude-constantes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "CATs — Confluir" }
 
@@ -145,16 +147,11 @@ export default async function CatsPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            CATs — Comunicações de Acidente de Trabalho
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {total.toLocaleString("pt-BR")}{" "}
-            {total === 1 ? "registro" : "registros"}
-            {temFiltro ? " com os filtros atuais" : ""}
-          </p>
-        </div>
+        <CabecalhoPagina titulo="CATs — Comunicações de Acidente de Trabalho">
+          {total.toLocaleString("pt-BR")}{" "}
+          {total === 1 ? "registro" : "registros"}
+          {temFiltro ? " com os filtros atuais" : ""}
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link href={`/painel/saude/cat/exportar?${qsExport}`}>
@@ -336,10 +333,10 @@ export default async function CatsPage({
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-10 text-center text-sm">
+            <EstadoVazio>
               <ClipboardList className="mx-auto mb-2 size-5" />
               Nenhuma CAT encontrada com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <>
               <div className="overflow-x-auto">

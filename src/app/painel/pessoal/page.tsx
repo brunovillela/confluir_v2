@@ -32,6 +32,7 @@ import { funcionariosSemJornada } from "@/lib/db/jornada-pendentes";
 import { avisosExperiencia, contarRoteirosAbertos } from "@/lib/db/pessoal-roteiro";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tenantAtual } from "@/lib/tenant";
+import { CabecalhoPagina } from "@/components/cabecalho-pagina";
 
 export const metadata: Metadata = { title: "Pessoal — Confluir" };
 
@@ -473,15 +474,12 @@ export default async function PessoalPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Pessoal</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          {r.funcionariosAtivos.toLocaleString("pt-BR")} funcionário
-          {r.funcionariosAtivos === 1 ? "" : "s"} ativo
-          {r.funcionariosAtivos === 1 ? "" : "s"} — visão geral das áreas do
-          departamento
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Pessoal">
+        {r.funcionariosAtivos.toLocaleString("pt-BR")} funcionário
+        {r.funcionariosAtivos === 1 ? "" : "s"} ativo
+        {r.funcionariosAtivos === 1 ? "" : "s"} — visão geral das áreas do
+        departamento
+      </CabecalhoPagina>
 
       {alertas.length > 0 && (
         <section aria-label="Pendências">

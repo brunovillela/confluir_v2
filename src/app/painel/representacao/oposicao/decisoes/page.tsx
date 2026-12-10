@@ -42,7 +42,7 @@ export default async function DecisoesJuridicasPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Decisões jurídicas</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           O padrão da entidade para as campanhas de oposição. Cada campanha pode decidir diferente (em Editar, na
           campanha). Sem todas decididas, a campanha não abre e o portal não recebe oposições.
         </p>

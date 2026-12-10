@@ -48,6 +48,7 @@ import { periodoAutorizacao, situacaoAutorizacao, textoMinutosHE } from "@/lib/p
 import { JANELA_MOTIVO_DIAS, TOLERANCIA_DIARIA_MIN, podeInformarMotivo, textoMinutos } from "@/lib/uso-fora-expediente"
 
 import { MotivoUsoDoDia } from "./motivo-uso"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Meu controle de ponto — Confluir" }
 
@@ -99,14 +100,9 @@ export default async function MeuPontoPage({
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Meu controle de ponto
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Espelhos de ponto liberados pelo departamento de pessoal.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Meu controle de ponto">
+        Espelhos de ponto liberados pelo departamento de pessoal.
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo={`Horas extras em ${anoAtual}`} valor={h(heAno)} nota={`${h(he100Ano)} a ${faixas["100"]}`} />
@@ -467,7 +463,7 @@ export default async function MeuPontoPage({
                 <h3 className="text-sm font-semibold">{m.remessa}</h3>
                 <ul className="grid gap-2 text-sm">
                   {m.ajustes.map((a, i) => (
-                    <li key={i} className="rounded-md border px-3 py-2">
+                    <li key={i} className="rounded-lg border px-3 py-2">
                       <span className="font-medium tabular-nums">{a.data.split("-").reverse().slice(0, 2).join("/")}</span>
                       {" · "}
                       {descreverAjuste(a)}

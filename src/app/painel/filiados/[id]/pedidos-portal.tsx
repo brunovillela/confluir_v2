@@ -95,7 +95,7 @@ function ItemPedido({
         )}`
       : null
   return (
-    <div className="grid gap-2 rounded-md border p-3">
+    <div className="grid gap-2 rounded-lg border p-3">
       <p className="text-sm">
         {origem === "lista" && (
           <>

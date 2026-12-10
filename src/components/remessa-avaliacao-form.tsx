@@ -93,7 +93,7 @@ export function AvaliacaoRemessaForm({
       <Retorno estado={estado} />
 
       {infracoes && !devolvendo && (
-        <div className="border-warning/40 bg-warning/5 grid gap-1.5 rounded-md border p-3">
+        <div className="border-warning/40 bg-warning/5 grid gap-1.5 rounded-lg border p-3">
           <Label htmlFor="aplicar_descontos">
             {infracoes.quantidade} infração(ões) de trânsito pendente(s) do beneficiário ({infracoes.total})
           </Label>
@@ -132,7 +132,7 @@ export function AvaliacaoRemessaForm({
               {diarias.map((d) => {
                 const marcada = apontadas.has(d.id)
                 return (
-                  <div key={d.id} className="grid gap-1.5 rounded-md border p-2">
+                  <div key={d.id} className="grid gap-1.5 rounded-lg border p-2">
                     <label className="flex items-start gap-2 text-sm">
                       <input
                         type="checkbox"

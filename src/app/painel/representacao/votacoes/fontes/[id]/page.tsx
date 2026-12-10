@@ -26,6 +26,7 @@ import { hrefAssembleia, hrefCampanha, hrefFonte, hrefRodada, RAIZ_VOTACOES, SEM
 
 import { SeloSemLink } from "../../selo-sem-link"
 import { TrilhaVotacoes } from "../../trilha"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Fonte pagadora — Votações — Confluir" }
 
@@ -233,7 +234,7 @@ export default async function FontePage({
         </CardHeader>
         <CardContent className="overflow-x-auto">
           {campanhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">Nenhuma campanha com estes filtros.</p>
+            <EstadoVazio>Nenhuma campanha com estes filtros.</EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

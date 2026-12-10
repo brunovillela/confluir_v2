@@ -27,6 +27,8 @@ import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { filtrar, NATUREZAS, ORDENS, ordenar, PADRAO_POR_PAGINA, PROBLEMAS, SITUACOES, TRAVA, type Filtros, type Ordem } from "./filtros"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { CampoBusca } from "@/components/campo-busca"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Lista de fornecedores — Confluir" }
 
@@ -105,13 +107,10 @@ export default async function ListaFornecedoresPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Lista de fornecedores</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {total.toLocaleString("pt-BR")} de {todas.length.toLocaleString("pt-BR")} cadastro(s) — clique no
-              título de uma coluna para ordenar
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Lista de fornecedores">
+            {total.toLocaleString("pt-BR")} de {todas.length.toLocaleString("pt-BR")} cadastro(s) — clique no
+            título de uma coluna para ordenar
+          </CabecalhoPagina>
           <div className="flex flex-wrap items-center gap-2">
             <ExportarXlsx href="/painel/compras/fornecedores/lista/exportar" />
           {podeEditar && (
@@ -165,10 +164,10 @@ export default async function ListaFornecedoresPage({
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Truck className="mx-auto mb-2 size-5" />
               Nenhum fornecedor encontrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

@@ -103,7 +103,7 @@ export function AtaForm({
         </Alert>
       )}
 
-      <div className="bg-muted/40 grid gap-2 rounded-md border p-4">
+      <div className="bg-muted/40 grid gap-2 rounded-lg border p-4">
         <Label htmlFor="documento" className="flex items-center gap-1.5">
           <Sparkles className="text-primary size-4" />
           Ata em PDF{ata ? " (vazio mantém a atual)" : ""}

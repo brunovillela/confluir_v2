@@ -160,7 +160,7 @@ export function ProfissionalForm({
         </div>
       </div>
 
-      <div className="grid gap-3 rounded-md border p-3">
+      <div className="grid gap-3 rounded-lg border p-3">
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"

@@ -11,6 +11,7 @@ import { DIAS_DEVOLVIDA_ESQUECIDA } from "@/lib/db/ordens-devolvidas-paradas"
 import { procedenciaDaOrdem } from "@/lib/db/ordens-procedencia"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Minhas ordens devolvidas — Confluir" }
 
@@ -40,13 +41,10 @@ export default async function MinhasDevolvidasPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Minhas ordens devolvidas</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Ordens que você lançou e o avaliador devolveu pedindo ajuste. Corrija na origem (a compra, o reembolso, a
-          diária…) e reenvie; se a correção é na própria ordem ou ela não vai mais ser paga, fale com o Financeiro.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Minhas ordens devolvidas">
+        Ordens que você lançou e o avaliador devolveu pedindo ajuste. Corrija na origem (a compra, o reembolso, a
+        diária…) e reenvie; se a correção é na própria ordem ou ela não vai mais ser paga, fale com o Financeiro.
+      </CabecalhoPagina>
 
       {lista.length === 0 ? (
         <Card>
@@ -71,7 +69,7 @@ export default async function MinhasDevolvidasPage() {
               const href = d.processoId ? `/painel/compras/${d.processoId}#ordem-devolvida` : (o?.href ?? null)
               const dias = d.devolvidaEm ? diasDesde(d.devolvidaEm) : null
               return (
-                <div key={d.id} className="grid gap-1 rounded-md border p-3">
+                <div key={d.id} className="grid gap-1 rounded-lg border p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm font-medium">
                       <span className="tabular-nums">{d.processoCodigo ?? d.codigo ?? "(sem código)"}</span>

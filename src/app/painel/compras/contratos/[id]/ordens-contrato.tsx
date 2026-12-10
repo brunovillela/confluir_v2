@@ -182,7 +182,7 @@ export function ExclusaoOrdensBarra({
         </Alert>
       )}
       {quantas > 0 && (
-        <div className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2">
+        <div className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2">
           <span className="text-sm">
             {quantas} ordem{quantas === 1 ? "" : "s"} marcada{quantas === 1 ? "" : "s"}
           </span>

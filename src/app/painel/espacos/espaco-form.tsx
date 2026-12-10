@@ -188,7 +188,7 @@ export function EspacoForm({
               {elegiveis.map((a) => (
                 <label
                   key={a.id}
-                  className="hover:bg-muted/40 flex items-start gap-2 rounded-md border p-2 text-sm"
+                  className="hover:bg-muted/40 flex items-start gap-2 rounded-lg border p-2 text-sm"
                 >
                   <input
                     type="checkbox"
@@ -242,7 +242,7 @@ export function EspacoForm({
                 {inelegiveis.map((a) => (
                   <li
                     key={a.id}
-                    className="text-muted-foreground flex flex-wrap items-center gap-2 rounded-md border border-dashed p-2 text-xs"
+                    className="text-muted-foreground flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-2 text-xs"
                   >
                     <span className="font-medium">{a.nome}</span>
                     <span>({motivoInelegivel(a.falta)})</span>
@@ -373,7 +373,7 @@ function Marcador({
   padrao: boolean
 }) {
   return (
-    <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
+    <label className="flex items-start gap-2 rounded-lg border p-3 text-sm">
       <input type="checkbox" name={nome} defaultChecked={padrao} className="mt-1" />
       <span>
         <span className="block font-medium">{rotulo}</span>

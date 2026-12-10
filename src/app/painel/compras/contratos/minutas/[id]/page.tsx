@@ -251,7 +251,7 @@ export default async function MinutaPage({
           {rodada.length > 0 && (
             <ol className="grid gap-2 text-sm">
               {rodada.map((a) => (
-                <li key={a.id} className="rounded-md border p-2.5">
+                <li key={a.id} className="rounded-lg border p-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span>
                       <span className="text-muted-foreground tabular-nums">{a.ordem}. </span>
@@ -369,7 +369,7 @@ export default async function MinutaPage({
       >
         <ul className="grid gap-2">
           {minuta.versoes.map((v) => (
-            <li key={v.id} className="rounded-md border p-2.5 text-sm">
+            <li key={v.id} className="rounded-lg border p-2.5 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   <span className="font-medium">Versão {v.versao}</span>

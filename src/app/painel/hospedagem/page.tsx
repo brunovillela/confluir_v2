@@ -36,6 +36,7 @@ import { formatarData } from "@/lib/formato";
 import { podeAcessar } from "@/lib/permissoes";
 
 import { SituacaoCupomBadge } from "./situacao-cupom-badge";
+import { CabecalhoPagina } from "@/components/cabecalho-pagina";
 
 export const metadata: Metadata = { title: "Hospedagem — Confluir" };
 
@@ -137,12 +138,9 @@ export default async function HospedagemPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Hospedagem</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Hotéis parceiros, cupons de subsídio e reservas dos associados.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Hospedagem">
+        Hotéis parceiros, cupons de subsídio e reservas dos associados.
+      </CabecalhoPagina>
 
       <div className={GRADE_AREAS}>
         {atalhos.map((a) => (

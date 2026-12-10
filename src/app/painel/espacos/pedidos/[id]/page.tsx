@@ -268,7 +268,7 @@ export default async function PedidoPage({
               </CardHeader>
               <CardContent className="grid gap-2 text-sm">
                 {pedido.exigencias.map((e, i) => (
-                  <div key={i} className="rounded-md border p-2">
+                  <div key={i} className="rounded-lg border p-2">
                     <p className="font-medium">{e.motivo}</p>
                     <p className="text-muted-foreground text-xs">
                       {[

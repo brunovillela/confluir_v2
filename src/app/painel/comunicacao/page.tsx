@@ -13,6 +13,7 @@ import {
 import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area"
 import { requirePermissao } from "@/lib/auth"
 import { podeAcessar } from "@/lib/permissoes"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Comunicação — Confluir" }
 
@@ -24,14 +25,11 @@ export default async function ComunicacaoPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Comunicação</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Notícias do sindicato, resumo de notícias por IA, QR Codes, slides
-          para as TVs, a página de links para as redes sociais, as etiquetas
-          para enviar publicações pelos Correios e as mensagens aos filiados.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Comunicação">
+        Notícias do sindicato, resumo de notícias por IA, QR Codes, slides
+        para as TVs, a página de links para as redes sociais, as etiquetas
+        para enviar publicações pelos Correios e as mensagens aos filiados.
+      </CabecalhoPagina>
 
       <div className={GRADE_AREAS}>
         {noticias && (

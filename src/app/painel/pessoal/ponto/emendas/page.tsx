@@ -49,7 +49,7 @@ export default async function EmendasPage({ searchParams }: { searchParams: Prom
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Emendas de feriado</h1>
-            <p className="text-muted-foreground mt-1 max-w-3xl text-sm">
+            <p className="text-muted-foreground mt-1 max-w-3xl text-xs">
               O dia útil entre um feriado (ou abono) e o fim de semana vira folga, e cada funcionário compensa as horas dele em alguns minutos a
               mais por dia ao longo do período. O cálculo desconta as férias, as próprias emendas e os dias não úteis. No ponto, o dia de
               emenda entra como &quot;Compensado&quot; e não vira falta.

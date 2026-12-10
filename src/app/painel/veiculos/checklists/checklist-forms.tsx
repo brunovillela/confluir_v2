@@ -72,7 +72,7 @@ function PerguntaApontamento({
     { valor: "sanado", rotulo: "Foi sanado" },
   ] as const
   return (
-    <div className="border-warning/40 bg-warning/5 grid gap-2 rounded-md border p-3 text-sm">
+    <div className="border-warning/40 bg-warning/5 grid gap-2 rounded-lg border p-3 text-sm">
       <p>
         <span className="text-warning-fg font-medium">Apontamento em aberto</span>
         <span className="text-muted-foreground">
@@ -139,7 +139,7 @@ function ItemVerificacao({
   const mostrarSituacoes = !apontamento || resposta === "sanado"
 
   return (
-    <div className="grid gap-3 rounded-md border p-4">
+    <div className="grid gap-3 rounded-lg border p-4">
       <div className="grid gap-1">
         <span className="font-medium">{item.categoria}</span>
         {item.itens_verificar && (
@@ -216,7 +216,7 @@ function ItemVerificacao({
 function ApontamentoSemItem({ apontamento }: { apontamento: ApontamentoForm }) {
   const [resposta, setResposta] = useState<"" | "permanece" | "sanado">("")
   return (
-    <div className="grid gap-3 rounded-md border p-4">
+    <div className="grid gap-3 rounded-lg border p-4">
       <span className="font-medium">{apontamento.categoria}</span>
       <PerguntaApontamento apontamento={apontamento} resposta={resposta} onResposta={setResposta} />
       {resposta === "permanece" && (
@@ -386,7 +386,7 @@ export function ConfigForm({
         </div>
       </div>
 
-      <label className="flex items-start gap-3 rounded-md border p-3">
+      <label className="flex items-start gap-3 rounded-lg border p-3">
         <input
           type="checkbox"
           name="ativo"
@@ -464,7 +464,7 @@ function CamposItem({ item }: { item?: ItemForm }) {
 
       {/* Caixa desmarcada não vai no formulário: o marcador diz que ela estava lá. */}
       <input type="hidden" name="ativo_enviado" value="1" />
-      <label className="flex items-start gap-3 rounded-md border p-3">
+      <label className="flex items-start gap-3 rounded-lg border p-3">
         <input
           type="checkbox"
           name="ativo"

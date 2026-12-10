@@ -621,7 +621,7 @@ function ResultadoCadastro({ estado }: { estado: EstadoCadastro }) {
   const r = estado.resultado
   if (!r) return null
   return (
-    <div className="border-success/40 bg-success/5 rounded-md border p-3 text-sm">
+    <div className="border-success/40 bg-success/5 rounded-lg border p-3 text-sm">
       <p className="font-medium">
         {r.criados.toLocaleString("pt-BR")} cadastrado{r.criados === 1 ? "" : "s"} como ativo
         {r.criados === 1 ? "" : "s"}

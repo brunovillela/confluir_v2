@@ -11,6 +11,7 @@ import { AREAS_AJUDA } from "@/lib/ajuda/manifesto"
 import { podeAcessar } from "@/lib/permissoes"
 
 import { PerguntaIA } from "./pergunta-ia"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Manual — Confluir" }
 
@@ -38,13 +39,10 @@ export default async function AjudaIndexPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Manual do Confluir</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Guias passo a passo de cada módulo. Você vê aqui as áreas a que tem
-          acesso.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Manual do Confluir">
+        Guias passo a passo de cada módulo. Você vê aqui as áreas a que tem
+        acesso.
+      </CabecalhoPagina>
 
       <div className="mt-5 max-w-xl">
         <AjudaBusca itens={itens} />

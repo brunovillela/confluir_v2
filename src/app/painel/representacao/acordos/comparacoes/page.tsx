@@ -115,7 +115,7 @@ export default async function ComparacoesPage({
           ) : (
             <ul className="grid gap-2">
               {lista.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
                   <Link
                     href={`/painel/representacao/acordos/comparacoes/${c.id}`}
                     className="flex items-center gap-2 text-sm font-medium hover:underline"

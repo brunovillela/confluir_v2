@@ -160,7 +160,7 @@ export function NegociacaoForm({
 
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">Empresas na mesa</legend>
-        <div className="grid max-h-56 gap-1.5 overflow-y-auto rounded-md border p-3 sm:grid-cols-2">
+        <div className="grid max-h-56 gap-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
           {opcoes.empresas.length === 0 && (
             <p className="text-muted-foreground text-sm">Nenhum empregador cadastrado em Empregadores.</p>
           )}

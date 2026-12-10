@@ -12,6 +12,8 @@ import { formatarData } from "@/lib/formato"
 
 import { NovaNoticiaForm } from "./noticias-forms"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Notícias — Confluir" }
 
@@ -34,12 +36,9 @@ export default async function NoticiasPage({
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Notícias</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Notícias exibidas no painel e no portal do filiado.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Notícias">
+        Notícias exibidas no painel e no portal do filiado.
+      </CabecalhoPagina>
 
       {excluido === "1" && (
         <Alert className="border-success/40 text-success-fg">
@@ -73,12 +72,12 @@ export default async function NoticiasPage({
       {noticias.length === 0 ? (
         <Card>
           <CardContent>
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Newspaper className="mx-auto mb-2 size-5" />
               {termo
                 ? "Nenhuma notícia encontrada com esse filtro."
                 : "Nenhuma notícia publicada ainda."}
-            </p>
+            </EstadoVazio>
           </CardContent>
         </Card>
       ) : (

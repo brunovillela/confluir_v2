@@ -151,7 +151,7 @@ function LiberacoesEmLote({
       <div className="grid gap-2">
         <Label>Pessoas liberadas *</Label>
         {linhas.map((linha, n) => (
-          <div key={linha.chave} className="bg-muted/30 grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_10rem_10rem_auto] sm:items-end">
+          <div key={linha.chave} className="bg-muted/30 grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_10rem_10rem_auto] sm:items-end">
             <div className="grid gap-1.5">
               <Label htmlFor={`membro-${linha.chave}`} className="text-xs">
                 Pessoa {n + 1}

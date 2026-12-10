@@ -25,6 +25,7 @@ import {
 import type { SolicitacaoDiaria } from "@/lib/db/diarias"
 import type { RemessaNova } from "@/lib/db/diarias-remessas"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 /**
  * Remessas de diárias — as MESMAS telas nas duas portas (Pessoal e
@@ -76,9 +77,9 @@ export function ListaRemessasDiarias({
 }) {
   if (remessas.length === 0) {
     return (
-      <p className="text-muted-foreground py-6 text-center text-sm">
+      <EstadoVazio>
         Nenhuma remessa aqui.
-      </p>
+      </EstadoVazio>
     )
   }
   return (

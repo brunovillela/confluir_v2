@@ -190,7 +190,7 @@ export function EditarForm({ filiacao }: { filiacao: Cadastro }) {
             </Select>
           </div>
           {condicao !== condicaoOriginal && (
-            <div className="bg-muted/40 grid gap-3 rounded-md border p-3 sm:col-span-2">
+            <div className="bg-muted/40 grid gap-3 rounded-lg border p-3 sm:col-span-2">
               <p className="text-muted-foreground text-xs">
                 A troca de condição fica no prontuário com a data de hoje e o seu nome. Para seguir o
                 processo normal (ficha, fonte, ativo, desfiliação), prefira <strong>Avançar etapa</strong>{" "}

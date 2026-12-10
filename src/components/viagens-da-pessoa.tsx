@@ -126,7 +126,7 @@ export async function ViagensDaPessoa({
                 return (
                   <li
                     key={v.id}
-                    className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 rounded-md border p-2"
+                    className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 rounded-lg border p-2"
                   >
                     <div className="grid min-w-0 gap-1">
                       {baseDetalhe ? (

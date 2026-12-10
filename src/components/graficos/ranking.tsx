@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { COR_OUTROS, CORES_SERIES, moeda } from "@/components/graficos/base"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export type ItemRanking = {
   chave: string
@@ -30,7 +31,7 @@ export function GraficoRanking({
   unidade?: string
 }) {
   if (itens.length === 0) {
-    return <p className="text-muted-foreground py-6 text-center text-sm">Sem compras no período.</p>
+    return <EstadoVazio>Sem compras no período.</EstadoVazio>
   }
   const max = Math.max(...itens.map((i) => i.valor), 0) || 1
   const total = itens.reduce((s, i) => s + i.valor, 0) || 1
@@ -88,7 +89,7 @@ export function BarraProporcao({
   const visiveis = partes.filter((p) => p.quantidade > 0)
   const total = visiveis.reduce((s, p) => s + p.valor, 0)
   if (visiveis.length === 0) {
-    return <p className="text-muted-foreground py-6 text-center text-sm">Sem compras no período.</p>
+    return <EstadoVazio>Sem compras no período.</EstadoVazio>
   }
   // A cor segue a parte (ordem fixa), não a posição entre as visíveis.
   const cor = (p: (typeof partes)[number]) =>

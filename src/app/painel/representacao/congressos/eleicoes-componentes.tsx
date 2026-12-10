@@ -185,7 +185,7 @@ export function FormEleicao({
       </div>
 
       {v.porSegmento && (
-        <div className="grid gap-2 rounded-md border p-3">
+        <div className="grid gap-2 rounded-lg border p-3">
           <p className="text-sm font-medium">Vagas por segmento</p>
           <p className="text-muted-foreground text-xs">Cada segmento elege as suas vagas entre os candidatos dele, votados pelos delegados do segmento (urna do segmento).</p>
           <div className="flex flex-wrap gap-3">
@@ -795,7 +795,7 @@ export function ApurarUrna({
   const [pendente, iniciar] = useTransition()
   const soma = candidaturas.reduce((s, c) => s + n(votos[c.id] ?? ""), 0) + n(brancos) + n(nulos)
   return (
-    <div className="grid gap-2 rounded-md border p-3">
+    <div className="grid gap-2 rounded-lg border p-3">
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid w-28 gap-1">
           <Label className="text-xs" htmlFor={`ced-${urnaId}`}>
@@ -904,7 +904,7 @@ export function ApurarEleicao({
   return (
     <div className="grid gap-3">
       {podeAclamar && (
-        <div className="grid gap-2 rounded-md border p-3">
+        <div className="grid gap-2 rounded-lg border p-3">
           <p className="text-sm font-medium">Chapa única: aclamação</p>
           <Input value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Autorização da plenária (ex.: aprovada por contraste às 15h10)" aria-label="Autorização da plenária" />
           <Button size="sm" variant="outline" className="justify-self-start" disabled={pendente || obs.trim().length < 5} onClick={() => iniciar(async () => setMsg(await aclamarChapaAction(congressoId, eleicaoId, obs)))}>

@@ -210,7 +210,7 @@ function LinhaRegra({
     .join(" · ")
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2 text-sm">
       <span className="min-w-0">
         <span className="font-medium">{titulo}</span>
         <Badge variant="outline" className="text-muted-foreground ml-2">

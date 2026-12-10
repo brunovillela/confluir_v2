@@ -9,6 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { requirePermissao } from "@/lib/auth"
 import { comparativoEntrega } from "@/lib/db/votacao-entrega"
 import { formatarData } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Entrega das votações — Confluir" }
 
@@ -32,12 +34,9 @@ export default async function EntregaPage() {
             <ArrowLeft />
           </Link>
         </Button>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Entrega das votações</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            As últimas assembleias com voto pela internet, lado a lado
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Entrega das votações">
+          As últimas assembleias com voto pela internet, lado a lado
+        </CabecalhoPagina>
       </div>
 
       <Card>
@@ -51,7 +50,7 @@ export default async function EntregaPage() {
         </CardHeader>
         <CardContent className="overflow-x-auto">
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">Nenhuma votação pela internet aberta ou encerrada ainda.</p>
+            <EstadoVazio>Nenhuma votação pela internet aberta ou encerrada ainda.</EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

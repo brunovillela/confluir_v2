@@ -28,6 +28,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 
 import { CopiaAvisoForm, NovaInfracaoForm } from "./infracao-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Infrações de trânsito — Confluir" }
 
@@ -123,12 +124,12 @@ export default async function InfracoesPage() {
       <Card>
         <CardContent>
           {infracoes.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <FileWarning className="mx-auto mb-2 size-5" />
               {verTodas
                 ? "Nenhuma infração registrada."
                 : "Você não tem infrações registradas."}
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

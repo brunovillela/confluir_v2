@@ -33,6 +33,7 @@ import { ChecklistTarefa } from "./checklist-tarefa"
 import { ConversaTarefa } from "./conversa-tarefa"
 import { EtiquetasChips } from "./etiquetas-chips"
 import { AcoesTarefa, DesvincularTarefa, ToggleTarefa, type PaiFixo } from "./tarefa-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 const CLASSE_SITUACAO: Record<SituacaoTarefa, string> = {
   concluida: "text-muted-foreground",
@@ -115,7 +116,7 @@ export function TarefasLista({
 
   if (tarefas.length === 0) {
     return (
-      <p className="text-muted-foreground py-6 text-center text-sm">{vazio}</p>
+      <EstadoVazio>{vazio}</EstadoVazio>
     )
   }
   const contagem = (p: PrioridadeTarefa) => tarefas.filter((t) => t.prioridade === p).length
@@ -172,10 +173,10 @@ export function TarefasLista({
         </div>
       </div>
       {ordenadas.length === 0 ? (
-        <p className="text-muted-foreground py-6 text-center text-sm">
+        <EstadoVazio>
           Nenhuma tarefa com prioridade{" "}
           {prioridade === "todas" ? "" : ROTULOS_PRIORIDADE_TAREFA[prioridade].toLowerCase()} nesta lista.
-        </p>
+        </EstadoVazio>
       ) : (
         <Table>
           <TableHeader>

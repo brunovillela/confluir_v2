@@ -29,6 +29,7 @@ import { formatarData } from "@/lib/formato"
 
 import { AutorizacaoForm, CondutorForm } from "./condutor-forms"
 import { UnificarGrupo } from "./unificar-form"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Condutores — Confluir" }
 
@@ -124,10 +125,10 @@ export default async function CondutoresPage({
       <Card>
         <CardContent>
           {condutores.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <IdCard className="mx-auto mb-2 size-5" />
               Nenhum condutor cadastrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

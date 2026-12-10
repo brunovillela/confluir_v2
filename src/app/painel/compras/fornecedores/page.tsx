@@ -30,6 +30,7 @@ import { formatarData, formatarMoeda } from "@/lib/formato"
 import { formatarCnpjCpf } from "@/lib/mascaras"
 import { podeEditarFornecedores, podeVerFinanceiroFornecedores } from "@/lib/fornecedores-acesso"
 import { CampoBusca } from "@/components/campo-busca"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Fornecedores — Confluir" }
 
@@ -106,12 +107,9 @@ export default async function FornecedoresPage() {
           </Link>
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Fornecedores</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Quem fornece para a entidade, quanto recebe e como está o cadastro
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Fornecedores">
+            Quem fornece para a entidade, quanto recebe e como está o cadastro
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href={LISTA}>

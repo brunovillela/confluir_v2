@@ -32,7 +32,7 @@ export default async function ContatosDaFolhaPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Contatos da folha</h1>
-        <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
+        <p className="text-muted-foreground mt-1 max-w-2xl text-xs">
           Quem cuida dos descontos no RH de cada empresa recebe as cobranças, o link do RH e as inclusões e exclusões.{" "}
           {total - empresas.length} de {total} empresa(s) com filiados ativos já têm contato da folha com e-mail.
         </p>

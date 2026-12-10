@@ -194,7 +194,7 @@ export default async function DiretorPage({
                 {liberacoes.map((l) => (
                   <li
                     key={l.id}
-                    className="border-border flex items-start justify-between gap-2 rounded-md border p-3"
+                    className="border-border flex items-start justify-between gap-2 rounded-lg border p-3"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-medium">

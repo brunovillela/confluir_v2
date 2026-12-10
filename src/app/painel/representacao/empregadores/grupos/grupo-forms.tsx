@@ -98,7 +98,7 @@ export function GrupoForm({
         </div>
       </div>
 
-      <div className="grid gap-2 rounded-md border p-3">
+      <div className="grid gap-2 rounded-lg border p-3">
         <label className="flex items-center gap-2 text-sm">
           <Switch
             checked={centralizada}
@@ -150,7 +150,7 @@ export function GrupoForm({
               className="max-w-xs"
             />
           )}
-          <div className="grid max-h-64 gap-1.5 overflow-y-auto rounded-md border p-3 sm:grid-cols-2">
+          <div className="grid max-h-64 gap-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
             {livres.length === 0 && (
               <p className="text-muted-foreground text-sm">
                 Todos os empregadores já estão em algum grupo.

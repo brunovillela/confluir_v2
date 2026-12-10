@@ -135,7 +135,7 @@ export function NovoAcordo({
 function ResumoLeitura({ lido }: { lido: PdfLido }) {
   const d = lido.dados
   return (
-    <div className="bg-muted/40 grid gap-2 rounded-md border p-3 text-sm">
+    <div className="bg-muted/40 grid gap-2 rounded-lg border p-3 text-sm">
       <p className="flex flex-wrap items-center gap-1.5 font-medium">
         <FileText className="size-4" />
         {lido.nomeArquivo}

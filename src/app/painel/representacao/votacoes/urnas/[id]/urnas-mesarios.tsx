@@ -55,6 +55,7 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 /** ISO (UTC) → "YYYY-MM-DDTHH:mm" na hora local, para <input datetime-local>. */
 function paraInputLocal(iso: string | null): string {
@@ -349,7 +350,7 @@ function LacresUrna({
   const [estAnular, anularAction] = useActionState(anularLacreAction, {})
 
   return (
-    <div className="rounded-md border border-dashed p-3">
+    <div className="rounded-lg border border-dashed p-3">
       <button
         type="button"
         onClick={() => setAberto((v) => !v)}
@@ -508,7 +509,7 @@ function LacreItem({
       : "—"
   if (lacre.anulado) {
     return (
-      <div className="text-muted-foreground grid gap-0.5 rounded-md border border-dashed p-2 text-xs">
+      <div className="text-muted-foreground grid gap-0.5 rounded-lg border border-dashed p-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <Ban className="size-3.5" />
           <span className="line-through">
@@ -522,7 +523,7 @@ function LacreItem({
     )
   }
   return (
-    <div className="grid gap-2 rounded-md border p-2 text-xs">
+    <div className="grid gap-2 rounded-lg border p-2 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {lacre.evento === "rompido" ? (
@@ -1012,9 +1013,9 @@ export function UrnasEMesarios({
         </CardHeader>
         <CardContent className="grid gap-4">
           {urnas.length === 0 && (
-            <p className="text-muted-foreground py-2 text-center text-sm">
+            <EstadoVazio className="py-2">
               Nenhuma urna cadastrada ainda.
-            </p>
+            </EstadoVazio>
           )}
           {urnas.map((u) => (
             <UrnaItem
@@ -1047,9 +1048,9 @@ export function UrnasEMesarios({
           ) : (
             <>
               {mesarios.length === 0 && (
-                <p className="text-muted-foreground py-2 text-center text-sm">
+                <EstadoVazio className="py-2">
                   Nenhum mesário cadastrado nesta rodada ainda.
-                </p>
+                </EstadoVazio>
               )}
               {mesarios.map((m) => (
                 <MesarioItem
@@ -1083,9 +1084,9 @@ export function UrnasEMesarios({
           ) : (
             <>
               {apuradores.length === 0 && (
-                <p className="text-muted-foreground py-2 text-center text-sm">
+                <EstadoVazio className="py-2">
                   Nenhum apurador cadastrado nesta rodada ainda.
-                </p>
+                </EstadoVazio>
               )}
               {apuradores.map((ap) => (
                 <ApuradorItem

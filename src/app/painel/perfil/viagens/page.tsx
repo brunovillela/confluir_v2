@@ -41,6 +41,8 @@ import { descreverHorarioReservado, viagemPorVir } from "@/lib/viagens-agenda"
 
 import { solicitarViagem } from "./actions"
 import { CancelarViagemBotao } from "./cancelar-viagem"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Minhas viagens — Confluir" }
 
@@ -82,12 +84,9 @@ export default async function MinhasViagensPage({
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Minhas viagens</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Passagens aéreas e rodoviárias e hospedagens que o sindicato contrata para você.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Minhas viagens">
+        Passagens aéreas e rodoviárias e hospedagens que o sindicato contrata para você.
+      </CabecalhoPagina>
 
       {!disponivel && (
         <Alert>
@@ -189,7 +188,7 @@ function TabelaViagens({
       </CardHeader>
       <CardContent>
         {viagens.length === 0 ? (
-          <p className="text-muted-foreground py-6 text-center text-sm">{vazio}</p>
+          <EstadoVazio>{vazio}</EstadoVazio>
         ) : (
           <div className="overflow-x-auto">
             <Table>

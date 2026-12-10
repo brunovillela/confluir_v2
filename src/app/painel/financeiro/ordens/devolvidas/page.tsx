@@ -16,6 +16,7 @@ import { FiltrosLista, urlDoRecorte } from "@/components/filtros-lista"
 import { LembrarLista } from "@/components/voltar-lista"
 
 import { CancelarDevolvida } from "./cancelar-devolvida"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Ordens devolvidas — Confluir" }
 
@@ -117,7 +118,7 @@ export default async function DevolvidasPage({
               Nenhuma ordem devolvida esperando correção.
             </p>
           ) : linhas.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">Nenhuma devolvida com esses filtros.</p>
+            <EstadoVazio>Nenhuma devolvida com esses filtros.</EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

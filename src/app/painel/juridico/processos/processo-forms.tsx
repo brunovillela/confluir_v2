@@ -109,7 +109,7 @@ function MultiFiliadoPicker({
       {selecionados.map((f) => (
         <div
           key={f.id}
-          className="border-input flex items-center gap-3 rounded-md border px-3 py-2"
+          className="border-input flex items-center gap-3 rounded-lg border px-3 py-2"
         >
           <input type="hidden" name="filiado_id" value={f.id} />
           <span className="min-w-0 flex-1 truncate text-sm font-medium">

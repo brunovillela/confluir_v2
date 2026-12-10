@@ -90,7 +90,7 @@ export function DuplicadosAptos({ rodadaId, grupos }: { rodadaId: string; grupos
                 </DialogHeader>
                 <div className="grid max-h-[55vh] gap-2 overflow-y-auto pr-1">
                   {grupos.slice(0, 200).map((g) => (
-                    <div key={g.manter.id} className="grid gap-1 rounded-md border p-2 text-sm">
+                    <div key={g.manter.id} className="grid gap-1 rounded-lg border p-2 text-sm">
                       <Linha apto={g.manter} rotulo="fica" />
                       {g.remover.map((a) => (
                         <Linha key={a.id} apto={a} rotulo="sai" />

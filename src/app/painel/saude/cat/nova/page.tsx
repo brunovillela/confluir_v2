@@ -9,6 +9,7 @@ import { requirePermissao } from "@/lib/auth"
 
 import { ImportarCatsForm } from "../cat-forms"
 import { DigitarCat } from "../digitar-cat"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Incluir CAT — Confluir" }
 
@@ -18,12 +19,9 @@ export default async function NovaCatPage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Incluir CAT</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Importação de planilha ou cadastro individual
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Incluir CAT">
+          Importação de planilha ou cadastro individual
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button asChild>
             <Link href="/painel/saude/cat/nova/pdf">

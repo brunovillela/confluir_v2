@@ -27,6 +27,8 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Ajudas institucionais — Confluir" }
 
@@ -84,14 +86,9 @@ export default async function AjudasPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Ajudas institucionais
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Apoios da entidade a organizações apoiadas, com vigência e ordens
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Ajudas institucionais">
+            Apoios da entidade a organizações apoiadas, com vigência e ordens
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href="/painel/institucional/ajudas/entidades">
@@ -163,10 +160,10 @@ export default async function AjudasPage({
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <HeartHandshake className="mx-auto mb-2 size-5" />
               Nenhuma ajuda encontrada com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

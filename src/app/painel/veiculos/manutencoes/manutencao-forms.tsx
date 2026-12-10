@@ -196,7 +196,7 @@ export function ManutencaoForm({
       </div>
 
       {compra && (
-        <div className="bg-muted/40 grid gap-1 rounded-md border p-3 text-sm">
+        <div className="bg-muted/40 grid gap-1 rounded-lg border p-3 text-sm">
           <p className="font-medium">Da compra {compra.codigo ?? ""}</p>
           <p>
             <span className="text-muted-foreground">Oficina:</span>{" "}
@@ -532,7 +532,7 @@ function CamposPlano({
 
       {/* Caixa desmarcada não vai no formulário: o marcador diz que ela estava lá. */}
       <input type="hidden" name="ativo_enviado" value="1" />
-      <label className="flex items-start gap-3 rounded-md border p-3">
+      <label className="flex items-start gap-3 rounded-lg border p-3">
         <input
           type="checkbox"
           name="ativo"

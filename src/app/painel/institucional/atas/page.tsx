@@ -27,6 +27,7 @@ import {
 } from "@/lib/atas-constantes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Atas de reunião — Confluir" }
 
@@ -127,10 +128,10 @@ export default async function AtasPage({
       <Card>
         <CardContent>
           {atas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <ScrollText className="mx-auto mb-2 size-5" />
               Nenhuma ata com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

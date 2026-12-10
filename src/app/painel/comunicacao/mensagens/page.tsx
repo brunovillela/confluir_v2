@@ -14,6 +14,7 @@ import { formatarData, formatarDataHora } from "@/lib/formato"
 
 import { novaMalaDiretaAction } from "./actions"
 import { COR_SITUACAO_MENSAGEM } from "./cores"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Mala direta — Confluir" }
 
@@ -59,9 +60,9 @@ export default async function MalaDiretaListaPage() {
         <Card>
           <CardContent>
             {mensagens.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-center text-sm">
+              <EstadoVazio>
                 Nenhuma mensagem ainda. Comece por <strong>Nova mensagem</strong>.
-              </p>
+              </EstadoVazio>
             ) : (
               <div className="overflow-x-auto">
                 <Table>

@@ -31,7 +31,7 @@ export default async function ConfigSaudeCadastrosPage() {
         <h1 className="text-2xl font-semibold tracking-tight">
           Configurar saúde dos cadastros
         </h1>
-        <p className="text-muted-foreground mt-1 max-w-3xl text-sm">
+        <p className="text-muted-foreground mt-1 max-w-3xl text-xs">
           Para cada categoria de fonte pagadora, diga o que a falta de cada
           informação significa. Só <strong>pendência</strong> derruba a saúde e
           põe o cadastro na lista de pendentes; <strong>apontamento</strong>{" "}

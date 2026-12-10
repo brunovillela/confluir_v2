@@ -12,6 +12,7 @@ import {
 } from "@/lib/db/atendimentos"
 
 import { AtendimentoForm } from "../atendimento-forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Novo atendimento — Confluir" }
 
@@ -33,14 +34,9 @@ export default async function NovoAtendimentoPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Novo atendimento
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            O relatório clínico é escrito depois, na página do atendimento
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Novo atendimento">
+          O relatório clínico é escrito depois, na página do atendimento
+        </CabecalhoPagina>
         <Button variant="outline" asChild>
           <Link href="/painel/saude/atendimentos">Voltar à lista</Link>
         </Button>

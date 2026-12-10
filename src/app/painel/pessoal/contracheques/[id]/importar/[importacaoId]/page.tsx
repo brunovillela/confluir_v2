@@ -16,6 +16,7 @@ import { buscarRemessaContracheques, funcionariosParaSelecao, naturezaRemessaCon
 import { formatarData, formatarMoeda } from "@/lib/formato"
 
 import { ConferenciaCC, type ItemTelaCC } from "./conferencia"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Importação da folha de contracheques — Confluir" }
 // A leitura pela IA roda em lotes chamados desta página.
@@ -100,13 +101,10 @@ export default async function ImportacaoFolhaPage({ params }: { params: Promise<
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{imp.nomeArquivo ?? "Folha de contracheques"}</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {imp.paginas} página(s) · enviado em {formatarData(imp.criadoEm)}
-              {imp.criadoPor ? ` por ${imp.criadoPor}` : ""}
-            </p>
-          </div>
+          <CabecalhoPagina titulo={<>{imp.nomeArquivo ?? "Folha de contracheques"}</>}>
+            {imp.paginas} página(s) · enviado em {formatarData(imp.criadoEm)}
+            {imp.criadoPor ? ` por ${imp.criadoPor}` : ""}
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             {urlOriginal && (
               <Button variant="outline" asChild>

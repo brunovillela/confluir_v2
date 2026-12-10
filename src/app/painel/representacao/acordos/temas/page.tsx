@@ -14,6 +14,7 @@ import { acordosParaTema, clausulasDoTema, type ClausulaTema } from "@/lib/db/ac
 import { formatarData } from "@/lib/formato"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Comparar por tema — Confluir" }
 
@@ -129,7 +130,7 @@ export default async function TemasPage({
                   Nenhum acordo com cláusulas. Extraia as cláusulas do PDF na página de cada acordo.
                 </p>
               ) : (
-                <div className="grid max-h-64 gap-1.5 overflow-y-auto rounded-md border p-3 sm:grid-cols-2">
+                <div className="grid max-h-64 gap-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
                   {disponiveis.map((d) => (
                     <label key={d.id} className="flex items-start gap-2 text-sm">
                       <input
@@ -195,7 +196,7 @@ export default async function TemasPage({
           </p>
 
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">Nenhuma cláusula encontrada.</p>
+            <EstadoVazio>Nenhuma cláusula encontrada.</EstadoVazio>
           ) : (
             <div className="overflow-x-auto rounded-md border">
               <table className="w-full min-w-max border-collapse text-sm">

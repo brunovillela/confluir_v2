@@ -284,7 +284,7 @@ function CartaoPessoa({
       )}
 
       {p.categoria === "suplente" && !p.substituiu && p.situacao !== "cancelado" && (
-        <div className="grid gap-2 rounded-md border border-dashed p-3">
+        <div className="grid gap-2 rounded-lg border border-dashed p-3">
           <div className="text-sm font-medium">Assumir no lugar de um titular</div>
           <div className="flex flex-wrap items-end gap-2">
             <div className="grid min-w-56 gap-1">

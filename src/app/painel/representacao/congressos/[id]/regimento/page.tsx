@@ -185,7 +185,7 @@ export default async function RegimentoPage({ params }: { params: Promise<{ id: 
               <h2 className="text-sm font-semibold">Destaques</h2>
               {!e.emApreciacao.destaques.length && <p className="text-muted-foreground text-sm">Nenhum destaque registrado.</p>}
               {e.emApreciacao.destaques.map((d) => (
-                <div key={d.id} className="grid gap-2 rounded-md border p-3">
+                <div key={d.id} className="grid gap-2 rounded-lg border p-3">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="font-medium">Destaque {d.numero}</span>
                     {d.artigo && <span>· {d.artigo}</span>}
@@ -250,7 +250,7 @@ export default async function RegimentoPage({ params }: { params: Promise<{ id: 
           {[...versoes].reverse().map((v) => {
             const anterior = versoes.filter((x) => x.numero < v.numero && x.texto).pop()
             return (
-              <div key={v.id} className="grid gap-2 rounded-md border p-3">
+              <div key={v.id} className="grid gap-2 rounded-lg border p-3">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-medium">Versão {v.numero}</span>
                   <Badge variant={v.tipo === "proposta" ? "secondary" : "success"}>{ROTULO_TIPO_VERSAO[v.tipo]}</Badge>
@@ -278,7 +278,7 @@ export default async function RegimentoPage({ params }: { params: Promise<{ id: 
                 {v.texto && (
                   <details className="text-sm">
                     <summary className="cursor-pointer text-xs underline underline-offset-2">Ler o texto</summary>
-                    <div className="mt-2 max-h-96 overflow-auto rounded-md border p-3 whitespace-pre-wrap">{v.texto}</div>
+                    <div className="mt-2 max-h-96 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">{v.texto}</div>
                   </details>
                 )}
                 {gestor && ultima?.id === v.id && v.tipo !== "proposta" && (

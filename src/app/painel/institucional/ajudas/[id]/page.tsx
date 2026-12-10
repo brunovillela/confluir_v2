@@ -60,6 +60,7 @@ import {
   meiosDaEntidadeAjuda,
   reabrirAjudaAction,
 } from "../actions"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Ajuda institucional — Confluir" }
 
@@ -69,7 +70,7 @@ function ListaAditivos({ aditivos }: { aditivos: ContratoLista[] }) {
       {aditivos.map((a) => (
         <li
           key={a.id}
-          className="border-border flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
+          className="border-border flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
         >
           <div className="min-w-0">
             <Link
@@ -402,9 +403,9 @@ export default async function AjudaPage({
         </CardHeader>
         <CardContent>
           {pagOrdens.total === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               Nenhuma ordem gerada ainda. Use “Gerar ordens de pagamento” acima.
-            </p>
+            </EstadoVazio>
           ) : (
             <>
               <div className="mb-4 grid grid-cols-3 gap-3">
@@ -519,7 +520,7 @@ function ResumoOrdens({
   className?: string
 }) {
   return (
-    <div className="border-border rounded-md border p-3">
+    <div className="border-border rounded-lg border p-3">
       <p className="text-muted-foreground text-xs">{rotulo}</p>
       <p className={`mt-0.5 text-lg font-semibold tabular-nums ${className ?? ""}`}>
         {formatarMoeda(valor)}

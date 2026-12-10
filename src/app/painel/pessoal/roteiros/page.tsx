@@ -74,7 +74,7 @@ export default async function RoteirosPage() {
             </Link>
           </Button>
           <h1 className="text-2xl font-semibold tracking-tight">Admissões e desligamentos</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="text-muted-foreground mt-1 text-xs">
             O roteiro de cada entrada e saída: o sistema confere sozinho o que está nos dados (ASO, jornada, relógio, plano de saúde, banco de
             horas, carro, patrimônio, acesso…) e você marca o resto. Para desligar, abra o funcionário e use &quot;Desligar&quot;.
           </p>

@@ -1,5 +1,6 @@
 import { layoutGantt, ordenarPorDependencia } from "@/lib/gantt"
 import { cn } from "@/lib/utils"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export type TarefaGantt = {
   id: string
@@ -52,9 +53,9 @@ export function Gantt({ tarefas, marcos = [], hoje }: { tarefas: TarefaGantt[]; 
 
   if (linhas.length === 0 && !temMarcos) {
     return (
-      <p className="text-muted-foreground py-8 text-center text-sm">
+      <EstadoVazio>
         Nenhuma tarefa com início ou prazo para mostrar na linha do tempo.
-      </p>
+      </EstadoVazio>
     )
   }
 

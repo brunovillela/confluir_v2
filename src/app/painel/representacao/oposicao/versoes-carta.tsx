@@ -174,7 +174,7 @@ export function VersoesCarta({
           </div>
 
           <div
-            className="bg-background rounded-md border p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap"
+            className="bg-background rounded-lg border p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap"
             aria-label="Comparação dos textos"
           >
             {trechos.map((t, i) =>

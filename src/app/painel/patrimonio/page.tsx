@@ -5,6 +5,7 @@ import { CartaoArea, GRADE_AREAS } from "@/components/cartao-area"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { requirePermissao } from "@/lib/auth"
 import { resumoPatrimonio } from "@/lib/db/patrimonio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Patrimônio — Confluir" }
 
@@ -17,13 +18,10 @@ export default async function PatrimonioPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Patrimônio</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Bens patrimoniais da instituição: itens, onde ficam, notas fiscais e
-          cautelas.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Patrimônio">
+        Bens patrimoniais da instituição: itens, onde ficam, notas fiscais e
+        cautelas.
+      </CabecalhoPagina>
 
       {!resumo.disponivel && (
         <Alert variant="warning">

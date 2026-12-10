@@ -196,7 +196,7 @@ export default async function EspacoPage({
                   {meusAmbientes.map((a) => (
                     <li
                       key={a.id}
-                      className="flex flex-wrap items-center gap-2 rounded-md border p-2 text-sm"
+                      className="flex flex-wrap items-center gap-2 rounded-lg border p-2 text-sm"
                     >
                       <Link
                         href={`/painel/patrimonio/recintos/${a.id}`}

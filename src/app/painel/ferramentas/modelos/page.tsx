@@ -83,11 +83,11 @@ export default async function ModelosPage() {
             </p>
           </div>
           {formularios.map((f) => (
-            <div key={f.id} className="rounded-md border p-3">
+            <div key={f.id} className="rounded-lg border p-3">
               <FormularioPedidoForm formulario={f} pessoas={pessoas} modelos={modelosDemanda} />
             </div>
           ))}
-          <div className="bg-muted/40 rounded-md border border-dashed p-3">
+          <div className="bg-muted/40 rounded-lg border border-dashed p-3">
             <p className="mb-2 text-sm font-medium">Novo formulário</p>
             <FormularioPedidoForm pessoas={pessoas} modelos={modelosDemanda} />
           </div>

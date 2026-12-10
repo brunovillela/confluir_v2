@@ -17,6 +17,7 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { custosDaFrota } from "@/lib/db/veiculos-custos"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Custos da frota — Confluir" }
 
@@ -57,13 +58,10 @@ export default async function CustosFrotaPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Custos da frota</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              De {formatarData(de)} a {formatarData(ate)} — combustível, manutenção e locação de cada carro,
-              e quanto custa cada km rodado.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Custos da frota">
+            De {formatarData(de)} a {formatarData(ate)} — combustível, manutenção e locação de cada carro,
+            e quanto custa cada km rodado.
+          </CabecalhoPagina>
           <div className="flex gap-2">
             {PERIODOS.map((p) => (
               <Button key={p} asChild size="sm" variant={p === meses ? "default" : "outline"}>

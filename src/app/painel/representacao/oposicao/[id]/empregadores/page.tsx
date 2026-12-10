@@ -50,7 +50,7 @@ export default async function EmpregadoresOposicaoPage({ params }: { params: Pro
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Relação por empregador</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Oposições <strong>aprovadas</strong>, por fonte pagadora. Gere o PDF ou a planilha, mande ao RH e registre o
           envio: o sistema guarda quem constava e mostra quem entrou depois.
         </p>

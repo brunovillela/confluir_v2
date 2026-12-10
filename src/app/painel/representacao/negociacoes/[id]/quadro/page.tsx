@@ -22,6 +22,7 @@ import {
 
 import { DiferencaQuadro } from "./diferenca"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Quadro comparativo — Confluir" }
 
@@ -180,7 +181,7 @@ export default async function QuadroPage({
       </div>
 
       {visiveis.length === 0 ? (
-        <p className="text-muted-foreground py-6 text-center text-sm">Nada neste filtro.</p>
+        <EstadoVazio>Nada neste filtro.</EstadoVazio>
       ) : (
         <div className="grid gap-2">
           {visiveis.map((l, i) => {

@@ -31,7 +31,7 @@ export function FichaReceita({
     : null
   const duplicado = ficha.existente && ficha.existente.id !== idAtual ? ficha.existente : null
   return (
-    <div className="bg-muted/40 grid gap-2 rounded-md border p-3 text-sm">
+    <div className="bg-muted/40 grid gap-2 rounded-lg border p-3 text-sm">
       <p className="flex flex-wrap items-center gap-1.5 font-medium">
         <Sparkles className="text-primary size-4" />
         Cadastro na Receita Federal

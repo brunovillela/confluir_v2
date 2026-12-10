@@ -34,7 +34,7 @@ export default async function AtualizarPorListaPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Atualizar cadastros por lista</h1>
-        <p className="text-muted-foreground mt-1 max-w-3xl text-sm">
+        <p className="text-muted-foreground mt-1 max-w-3xl text-xs">
           Envie a lista de trabalhadores que a empresa mandou — planilha, CSV,
           PDF ou foto. A IA lê o arquivo, o sistema padroniza os dados, acha
           quem já tem cadastro (CPF, matrícula na fonte, nome com nascimento

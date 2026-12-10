@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 import { AVISO_SQL_GRUPOS, listarGrupos } from "@/lib/db/grupos-empresariais"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Grupos empresariais — Confluir" }
 
@@ -30,13 +31,10 @@ export default async function GruposPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Grupos empresariais</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Conjuntos de empresas de um mesmo grupo — com trabalhadores representados em parte delas
-              ou em todas
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Grupos empresariais">
+            Conjuntos de empresas de um mesmo grupo — com trabalhadores representados em parte delas
+            ou em todas
+          </CabecalhoPagina>
           {esquemaPronto && (
             <Button asChild>
               <Link href="/painel/representacao/empregadores/grupos/novo">

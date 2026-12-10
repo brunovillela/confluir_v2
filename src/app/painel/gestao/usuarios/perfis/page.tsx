@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
 import { listarPerfis } from "@/lib/db/perfis"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Perfis de acesso — Confluir" }
 
@@ -44,25 +46,20 @@ export default async function PerfisPage() {
         </Button>
       </div>
 
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Perfis de acesso
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Pacotes de permissões atribuíveis às pessoas. Editar um perfil
-          repercute em todos que o têm.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Perfis de acesso">
+        Pacotes de permissões atribuíveis às pessoas. Editar um perfil
+        repercute em todos que o têm.
+      </CabecalhoPagina>
 
       <Card>
         <CardContent>
           {perfis.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <ShieldCheck className="mx-auto mb-2 size-5" />
               {/* Os perfis de fábrica vêm de supabase/perfis-acesso.sql. */}
               Nenhum perfil ainda. Crie um novo ou peça ao suporte do Confluir os
               perfis de fábrica.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

@@ -20,6 +20,8 @@ import { requirePermissao } from "@/lib/auth"
 import { listarInstancias } from "@/lib/db/diretoria"
 
 import { InstanciaForm } from "../diretoria-extra-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Instâncias — Confluir" }
 
@@ -41,13 +43,10 @@ export default async function InstanciasPage() {
           </Link>
         </Button>
       </div>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Diretoria</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Instâncias: entidades em que o sindicato tem assento. Cadastre aqui; os diretores são
-          vinculados a elas dentro de cada mandato.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Diretoria">
+        Instâncias: entidades em que o sindicato tem assento. Cadastre aqui; os diretores são
+        vinculados a elas dentro de cada mandato.
+      </CabecalhoPagina>
       <AbasDiretoria atual="instancias" comDiarias={veDiarias} />
 
       {!disponivel && (
@@ -68,10 +67,10 @@ export default async function InstanciasPage() {
           <Card>
             <CardContent>
               {instancias.length === 0 ? (
-                <p className="text-muted-foreground py-8 text-center text-sm">
+                <EstadoVazio>
                   <Building className="mx-auto mb-2 size-5" />
                   Nenhuma instância cadastrada.
-                </p>
+                </EstadoVazio>
               ) : (
                 <Table>
                   <TableHeader>

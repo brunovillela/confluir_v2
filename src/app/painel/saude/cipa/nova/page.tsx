@@ -8,6 +8,7 @@ import { requirePermissao } from "@/lib/auth"
 import { empresasParaSelecao } from "@/lib/db/cipa-apoio"
 
 import { ReuniaoForm } from "../cipa-forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Registrar convite — Confluir" }
 
@@ -18,14 +19,9 @@ export default async function NovaReuniaoCipaPage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Registrar convite
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Reunião de CIPA em empresa
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Registrar convite">
+          Reunião de CIPA em empresa
+        </CabecalhoPagina>
         <Button variant="outline" asChild>
           <Link href="/painel/saude/cipa">Voltar à lista</Link>
         </Button>

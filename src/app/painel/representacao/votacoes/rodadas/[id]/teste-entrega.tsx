@@ -126,7 +126,7 @@ export function TesteEntregaCard({ rodadaId, teste }: { rodadaId: string; teste:
       </CardHeader>
       <CardContent className="grid gap-3 text-sm">
         {teste.historico.length > 0 && (
-          <div className="grid gap-1 rounded-md border p-2.5">
+          <div className="grid gap-1 rounded-lg border p-2.5">
             <p className="font-medium">Nas votações anteriores desta empresa</p>
             <ul className="text-muted-foreground grid gap-1 text-xs">
               {teste.historico.slice(0, 3).map((m) => (
@@ -156,7 +156,7 @@ export function TesteEntregaCard({ rodadaId, teste }: { rodadaId: string; teste:
         )}
 
         {!teste.aberta && (
-          <label className="flex flex-wrap items-center gap-2 rounded-md border p-2.5">
+          <label className="flex flex-wrap items-center gap-2 rounded-lg border p-2.5">
             <span className="font-medium">Envio automático</span>
             <SelectNativo
               className="w-auto"
@@ -218,7 +218,7 @@ export function TesteEntregaCard({ rodadaId, teste }: { rodadaId: string; teste:
 
 function Numero({ rotulo, valor, extra }: { rotulo: string; valor: number; extra?: string }) {
   return (
-    <div className="rounded-md border p-2.5">
+    <div className="rounded-lg border p-2.5">
       <p className="text-muted-foreground text-xs">{rotulo}</p>
       <p className="text-xl font-semibold">
         {valor.toLocaleString("pt-BR")}

@@ -19,7 +19,7 @@ export function CartaTexto({
   const corpo = montarCarta(modelo ?? CARTA_PADRAO, valores)
   const titulo = montarTitulo(modelo ?? CARTA_PADRAO, valores)
   return (
-    <div className="bg-muted/40 grid gap-3 rounded-md border p-4 text-sm">
+    <div className="bg-muted/40 grid gap-3 rounded-lg border p-4 text-sm">
       <p className="text-center text-xs font-semibold tracking-wide">
         {titulo}
       </p>

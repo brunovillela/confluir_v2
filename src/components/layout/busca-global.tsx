@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import type { GrupoBusca, ResultadoBusca } from "@/lib/db/busca-global"
 import { semAcento } from "@/lib/texto"
 import { cn } from "@/lib/utils"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 /** Página do menu que a pessoa pode abrir (vem do layout, já filtrada por permissão). */
 export type PaginaBusca = { titulo: string; href: string; descricao: string; icone: string }
@@ -180,9 +181,9 @@ export function BuscaGlobal({ paginas }: { paginas: PaginaBusca[] }) {
           </div>
           <div ref={listaRef} className="max-h-[60vh] overflow-y-auto p-2" role="listbox" aria-label="Resultados">
             {itens.length === 0 && (
-              <p className="text-muted-foreground px-2 py-6 text-center text-sm">
+              <EstadoVazio>
                 {termo.trim().length < MIN ? "Digite para procurar." : carregando ? "Procurando…" : "Nada encontrado."}
-              </p>
+              </EstadoVazio>
             )}
             {blocos.map(([grupo, lista]) => (
               <div key={grupo} className="mb-1">

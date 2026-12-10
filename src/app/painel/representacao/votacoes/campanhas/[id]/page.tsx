@@ -28,6 +28,7 @@ import { SeloSemLink } from "../../selo-sem-link"
 import { TrilhaVotacoes } from "../../trilha"
 import { CampanhaForm, type FonteOpcao } from "../campanha-form"
 import { NovaRodadaForm } from "./nova-rodada-form"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Campanha — Confluir" }
 
@@ -171,10 +172,10 @@ export default async function CampanhaPage({
           </CardHeader>
           <CardContent>
             {rodadas.length === 0 ? (
-              <p className="text-muted-foreground py-8 text-center text-sm">
+              <EstadoVazio>
                 <CalendarRange className="mx-auto mb-2 size-5" />
                 Nenhuma rodada cadastrada nesta campanha ainda.
-              </p>
+              </EstadoVazio>
             ) : (
               <ol className="relative grid gap-3 border-l pl-5">
                 {rodadas.map((r) => (

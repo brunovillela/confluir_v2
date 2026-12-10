@@ -24,7 +24,7 @@ export function useGuardaAlteracoes() {
   }
 
   const aviso = bloqueado ? (
-    <div className="border-warning/40 bg-warning/10 grid w-full gap-2 rounded-md border px-3 py-2 text-sm">
+    <div className="border-warning/40 bg-warning/10 grid w-full gap-2 rounded-lg border px-3 py-2 text-sm">
       <p>
         Há alterações no ofício que ainda não foram salvas. O envio usa a versão salva: salve
         primeiro e depois clique de novo.

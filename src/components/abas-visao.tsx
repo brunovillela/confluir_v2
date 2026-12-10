@@ -1,11 +1,10 @@
-import Link from "next/link"
 import type { LucideIcon } from "lucide-react"
 
-import { cn } from "@/lib/utils"
+import { Alternador } from "@/components/alternador"
 
 /**
  * Abas de visão de uma tela (Lista, Quadro, Calendário…), como links: a
- * visão vai na URL e os filtros seguem junto.
+ * visão vai na URL e os filtros seguem junto. Desenho do `Alternador`.
  */
 export function AbasVisao({
   abas,
@@ -15,25 +14,9 @@ export function AbasVisao({
   atual: string
 }) {
   return (
-    <nav aria-label="Visão" className="bg-muted inline-flex w-fit flex-wrap gap-1 rounded-lg p-1">
-      {abas.map((a) => {
-        const Icone = a.icone
-        const ativa = a.id === atual
-        return (
-          <Link
-            key={a.id}
-            href={a.href}
-            aria-current={ativa ? "page" : undefined}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
-              ativa ? "bg-background font-medium shadow-xs" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Icone className="size-4" />
-            {a.rotulo}
-          </Link>
-        )
-      })}
-    </nav>
+    <Alternador
+      rotulo="Visão"
+      itens={abas.map((a) => ({ href: a.href, rotulo: a.rotulo, icone: a.icone, ativo: a.id === atual }))}
+    />
   )
 }

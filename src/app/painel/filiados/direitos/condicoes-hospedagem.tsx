@@ -140,7 +140,7 @@ export function CondicoesHospedagemForm({
           placeholder="Filtrar fontes pelo nome"
           aria-label="Filtrar fontes"
         />
-        <div className="grid max-h-60 gap-1 overflow-y-auto rounded-md border p-2 sm:grid-cols-2">
+        <div className="grid max-h-60 gap-1 overflow-y-auto rounded-lg border p-2 sm:grid-cols-2">
           {fontes.map((f) => (
             <label
               key={f.id}

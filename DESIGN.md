@@ -92,6 +92,29 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
 - **Breakpoints**: `sm` 640 (mobile→) · `md` 768 (tablet) · `lg` 1024
   (desktop) · `xl` 1280 / `2xl` 1536 (wide).
 
+## Estrutura das páginas (onda 3, 10/12/2026)
+
+- **Cabeçalho**: `CabecalhoPagina` (components/cabecalho-pagina.tsx) — h1
+  `text-2xl font-semibold tracking-tight`, descrição como filho em `text-xs`
+  `mt-1`, `acoes` à direita (descem no celular), `selo` ao lado do título.
+  O "voltar" fica acima, fora dele. Descrição nunca em `text-sm`.
+- **Abas e alternadores**: um desenho só, o segmento do `Alternador`
+  (components/alternador.tsx), sempre por link (estado na URL).
+  - Seções da mesma coisa → `AbasLink` (com contador e atalhos para outras telas).
+  - Modo de ver os mesmos dados (Extrato/Lista, Individual/Em massa), período,
+    ano → `Alternador` direto, ou `AbasVisao` quando cada visão tem ícone.
+  - Na mesma linha de botões `sm`: `tamanho="sm"` (32 px).
+  - O HUD do Painel (`.hud-abas`) é identidade e fica à parte.
+- **Lista vazia**: `EstadoVazio` (components/estado-vazio.tsx), o mesmo do
+  portal: `<EstadoVazio>Nenhuma ordem.</EstadoVazio>`; com `icone`,
+  `descricao` e `acao` quando ajudam. Espaço apertado: `className="py-4"`.
+  No Pessoal, a linha tracejada com "Lançar…" é o `SemRegistros`.
+- **Caixa dentro de cartão**: `rounded-lg border p-3` (o canto dos cartões);
+  `gap-4` entre campos de formulário, `gap-3` entre itens de lista.
+- **Tabelas**: sempre `Table` (ui/table.tsx). Quando a tabela é mais larga que
+  a tela, a borda do lado com mais colunas esmaece sozinha (CSS em
+  globals.css, `[data-slot="table-container"]`) — não precisa fazer nada.
+
 ## Como adicionar um componente novo sem quebrar o sistema
 
 1. `npx shadcn add <componente>` (registro `radix-nova`) — ele já sai usando

@@ -24,6 +24,7 @@ import { pedidosSaudeAguardando } from "@/lib/db/portal-atendimentos";
 import { resumoSaude } from "@/lib/db/saude";
 import { podeAcessar } from "@/lib/permissoes";
 import { formatarData } from "@/lib/formato";
+import { CabecalhoPagina } from "@/components/cabecalho-pagina";
 
 export const metadata: Metadata = { title: "Saúde — Confluir" };
 
@@ -47,12 +48,9 @@ export default async function SaudePage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Saúde</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Comunicações de acidente de trabalho, atendimentos e CIPA
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Saúde">
+          Comunicações de acidente de trabalho, atendimentos e CIPA
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link href="/painel/saude/indicadores">

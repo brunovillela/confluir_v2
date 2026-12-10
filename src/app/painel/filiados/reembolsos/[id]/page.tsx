@@ -50,7 +50,7 @@ export default async function ReembolsoPage({
         <h1 className="text-2xl font-semibold tracking-tight">
           Reembolso a {reembolso.filiadoNome ?? "filiado"}
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           {formatarData(reembolso.data)} · {formatarMoeda(reembolso.valor)}
         </p>
       </div>

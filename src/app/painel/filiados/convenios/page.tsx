@@ -45,7 +45,7 @@ export default async function ConveniosPage({
             </Link>
           </Button>
           <h1 className="text-2xl font-semibold tracking-tight">Convênios</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="text-muted-foreground mt-1 text-xs">
             {convenios.length} convênio(s), {vigentes} vigente(s). O filiado vê os vigentes no portal.
           </p>
         </div>

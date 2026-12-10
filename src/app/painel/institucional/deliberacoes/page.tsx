@@ -117,7 +117,7 @@ export default async function DeliberacoesPage({
             </Link>
           </Button>
           <h1 className="text-2xl font-semibold tracking-tight">Deliberações</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="text-muted-foreground mt-1 text-xs">
             As decisões registradas nas atas de reunião — o que se decidiu, quando e se já foi cumprido. Seu acesso:{" "}
             <strong>{ROTULO_NIVEL_SIGILO[nivel]}</strong>.
           </p>

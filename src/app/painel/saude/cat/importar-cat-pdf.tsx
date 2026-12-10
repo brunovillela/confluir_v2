@@ -166,7 +166,7 @@ export function ImportarCatPdf() {
         Com vários PDFs, eles aparecem numa lista e você confere um a um, sem
         sair da tela.
       </p>
-      <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm">
+      <label className="flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm">
         <input
           type="checkbox"
           checked={registrar}

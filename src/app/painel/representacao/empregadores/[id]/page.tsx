@@ -332,7 +332,7 @@ export default async function FontePage({
                 ) : (
                   <ul className="grid gap-2">
                     {documentos.map((d) => (
-                      <li key={d.id} className="border-border flex items-start justify-between gap-2 rounded-md border p-3">
+                      <li key={d.id} className="border-border flex items-start justify-between gap-2 rounded-lg border p-3">
                         <div className="min-w-0">
                           <p className="text-sm font-medium">
                             {d.numero && <span className="text-muted-foreground mr-1 tabular-nums">{d.numero}</span>}

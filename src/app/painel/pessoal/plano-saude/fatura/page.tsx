@@ -90,7 +90,7 @@ export default async function FaturaPage({ searchParams }: { searchParams: Promi
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Fatura da operadora</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Envie a fatura do mês (PDF, planilha, CSV ou foto): a IA lê o valor de cada beneficiário e o sistema compara com a{" "}
           <Link href={`/painel/pessoal/plano-saude/mes?mes=${mes}`} className="underline">
             conferência do mês

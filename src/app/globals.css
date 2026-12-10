@@ -695,3 +695,41 @@ a.hud-cartao:hover,
 @media (prefers-reduced-motion: reduce) {
   .hud-cartao, .hud-aba { transition: none; }
 }
+
+/* Tabela mais larga que a tela (onda 3 de design, 10/12/2026): a borda do
+   lado que ainda tem colunas some aos poucos, para mostrar que dá para rolar.
+   Animação ligada à rolagem do próprio contêiner: sem rolagem (a tabela cabe),
+   a linha do tempo fica inativa e nada muda. Navegador sem suporte: sem dica. */
+@property --tabela-inicio {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tabela-fim {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tabela-rolagem {
+  0% { --tabela-inicio: 0px; --tabela-fim: 2.5rem; }
+  6% { --tabela-inicio: 2.5rem; }
+  94% { --tabela-fim: 2.5rem; }
+  100% { --tabela-inicio: 2.5rem; --tabela-fim: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  [data-slot="table-container"] {
+    animation: tabela-rolagem linear both;
+    animation-timeline: scroll(self x);
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 var(--tabela-inicio),
+      #000 calc(100% - var(--tabela-fim)),
+      transparent 100%
+    );
+  }
+  /* Não é movimento: a regra global de prefers-reduced-motion não vale aqui. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="table-container"] { animation-duration: auto !important; }
+  }
+}

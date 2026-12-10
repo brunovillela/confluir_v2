@@ -16,6 +16,7 @@ import { formatarTelefone } from "@/lib/formato"
 import { excluirUnidadeAction, salvarUnidadeAction } from "../actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 /**
  * As unidades de atendimento de um convênio — onde o filiado é atendido.
@@ -35,9 +36,9 @@ export function Unidades({
   return (
     <div className="grid gap-3">
       {unidades.length === 0 && !novo && (
-        <p className="text-muted-foreground py-4 text-center text-sm">
+        <EstadoVazio className="py-4">
           Nenhuma unidade. Sem unidade, o portal mostra o convênio sem endereço nem telefone.
-        </p>
+        </EstadoVazio>
       )}
 
       {unidades.map((u) =>

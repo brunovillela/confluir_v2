@@ -18,6 +18,7 @@ import { requirePermissao } from "@/lib/auth"
 import { listarEspacos } from "@/lib/db/espacos"
 import { rotuloPublico, rotuloVisita } from "@/lib/espacos-constantes"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Cessão de espaços — Confluir" }
 
@@ -33,14 +34,9 @@ export default async function EspacosPage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Cessão de espaços
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Os espaços que a entidade pode ceder, com a agenda e os bloqueios
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Cessão de espaços">
+          Os espaços que a entidade pode ceder, com a agenda e os bloqueios
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           {esquemaPronto && (
             <Button variant="outline" asChild>

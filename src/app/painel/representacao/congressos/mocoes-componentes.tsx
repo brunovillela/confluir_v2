@@ -243,7 +243,7 @@ export function LancarAssinatura({ congressoId, mocaoId, meioPermitido }: { cong
         </Button>
       </form>
       {candidatos.length > 0 && (
-        <div className="grid gap-1 rounded-md border p-2">
+        <div className="grid gap-1 rounded-lg border p-2">
           <div className="text-sm font-medium">Quem é?</div>
           {candidatos.map((c) => (
             <Button key={c.id} variant="outline" size="sm" className="justify-start" onClick={() => lancar({ participanteId: c.id })}>

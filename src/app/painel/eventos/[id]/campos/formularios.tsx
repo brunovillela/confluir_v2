@@ -103,7 +103,7 @@ export function CampoForm({
         />
       </div>
 
-      <label className="flex items-start gap-3 rounded-md border p-3">
+      <label className="flex items-start gap-3 rounded-lg border p-3">
         <input
           type="checkbox"
           name="obrigatorio"
@@ -147,7 +147,7 @@ export function NovoCampo({ eventoId }: { eventoId: string }) {
     )
   }
   return (
-    <div className="rounded-md border p-4">
+    <div className="rounded-lg border p-4">
       <CampoForm eventoId={eventoId} aoFechar={() => setAberto(false)} />
     </div>
   )

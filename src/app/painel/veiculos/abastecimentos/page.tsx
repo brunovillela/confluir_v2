@@ -38,6 +38,7 @@ import { KmConferido } from "@/components/veiculos-cruzamento"
 import { kmAbaixoDoRegistrado, leiturasDosVeiculos, type LeituraComOrigem } from "@/lib/db/veiculos-manutencoes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Abastecimentos — Confluir" }
 
@@ -165,13 +166,10 @@ export default async function AbastecimentosPage({ searchParams }: { searchParam
           </Link>
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Abastecimentos</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {lista.total.toLocaleString("pt-BR")} lançamento{lista.total === 1 ? "" : "s"}
-              {filtrando ? " no filtro" : ""} — clique no título de uma coluna para ordenar e numa linha para editar
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Abastecimentos">
+            {lista.total.toLocaleString("pt-BR")} lançamento{lista.total === 1 ? "" : "s"}
+            {filtrando ? " no filtro" : ""} — clique no título de uma coluna para ordenar e numa linha para editar
+          </CabecalhoPagina>
           <Button asChild>
             <Link href={`${BASE}/novo`}>
               <Plus />

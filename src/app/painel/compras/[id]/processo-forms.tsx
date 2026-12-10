@@ -402,7 +402,7 @@ export function GerarOrdemForm({
         </p>
       </div>
       {creditoDisponivel > 0.005 && (
-        <label className="border-info/40 bg-info/5 flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm">
+        <label className="border-info/40 bg-info/5 flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm">
           <input type="checkbox" name="abater_credito" value="1" defaultChecked className="mt-0.5" />
           <span>
             <strong>
@@ -480,7 +480,7 @@ export function GerarOrdemForm({
 
       {/* 2. O "para onde" da forma: o campo muda com ela (chave Pix, código
           copia e cola, arquivo do boleto, conta, cartão ou caixa). */}
-      <div className="bg-muted/40 grid min-w-0 gap-3 rounded-md border p-3">
+      <div className="bg-muted/40 grid min-w-0 gap-3 rounded-lg border p-3">
         <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
           {forma ? `Dados do pagamento — ${rotuloForma(forma)}` : "Dados do pagamento"}
         </p>

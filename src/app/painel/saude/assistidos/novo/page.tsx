@@ -6,6 +6,7 @@ import { requirePermissao } from "@/lib/auth"
 import { sugerirRetencao } from "@/lib/db/atendimentos"
 
 import { AssistidoForm } from "../assistido-form"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Novo assistido — Confluir" }
 
@@ -20,14 +21,9 @@ export default async function NovoAssistidoPage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Novo assistido
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Identificação e prazo de guarda do prontuário
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Novo assistido">
+          Identificação e prazo de guarda do prontuário
+        </CabecalhoPagina>
         <Button variant="outline" asChild>
           <Link href="/painel/saude/assistidos">Voltar à lista</Link>
         </Button>

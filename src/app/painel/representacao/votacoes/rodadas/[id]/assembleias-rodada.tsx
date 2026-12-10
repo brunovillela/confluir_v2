@@ -62,6 +62,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 const DESCRICOES_MODALIDADE: Record<Modalidade, string> = {
   online: "Eleitores votam pelo sistema (área do filiado ou /votar público).",
@@ -117,9 +118,9 @@ export function AssembleiasDaRodada({
           <p className="text-muted-foreground text-sm">{motivoBloqueio}</p>
         )}
         {assembleias.length === 0 && esquemaPronto && (
-          <p className="text-muted-foreground py-2 text-center text-sm">
+          <EstadoVazio className="py-2">
             Nenhuma assembleia cadastrada nesta rodada ainda.
-          </p>
+          </EstadoVazio>
         )}
         {assembleias.map((a) => (
           <AssembleiaItem

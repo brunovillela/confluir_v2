@@ -24,6 +24,8 @@ import { exigirFuncionario } from "@/lib/db/perfil"
 import { urlArquivoPessoal } from "@/lib/db/pessoal"
 import { meusTreinamentos } from "@/lib/db/treinamentos"
 import { formatarData } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Meus treinamentos — Confluir" }
 
@@ -43,15 +45,10 @@ export default async function MeusTreinamentosPage() {
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Meus treinamentos
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Seus treinamentos realizados e os certificados, com as datas de
-          validade.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Meus treinamentos">
+        Seus treinamentos realizados e os certificados, com as datas de
+        validade.
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo="Treinamentos feitos" valor={String(treinamentos.length)} />
@@ -72,9 +69,9 @@ export default async function MeusTreinamentosPage() {
         </CardHeader>
         <CardContent>
           {treinamentos.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhum treinamento registrado para você ainda.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

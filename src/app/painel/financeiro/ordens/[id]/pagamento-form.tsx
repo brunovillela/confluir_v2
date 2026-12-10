@@ -140,7 +140,7 @@ export function PagamentoForm({
           </SelectNativo>
         </div>
         {parecidas.length > 0 && (
-          <label className="border-warning/50 bg-warning/10 flex items-start gap-2 rounded-md border p-3 text-sm sm:col-span-2">
+          <label className="border-warning/50 bg-warning/10 flex items-start gap-2 rounded-lg border p-3 text-sm sm:col-span-2">
             <input type="checkbox" name="nao_duplicada" value="1" required className="mt-0.5 size-4" />
             <span>
               Conferi: esta ordem não é a mesma cobrança de {parecidas.join(", ")}.

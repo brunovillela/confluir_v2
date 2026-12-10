@@ -684,7 +684,7 @@ export function Assinatura({
         {assinaturas.length > 0 && (
           <ul className="grid gap-1.5">
             {assinaturas.map((a) => (
-              <li key={a.id} className="rounded-md border p-2 text-sm">
+              <li key={a.id} className="rounded-lg border p-2 text-sm">
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">
                     {a.papel === "cedente" ? "Cedente" : "Concessionário"}

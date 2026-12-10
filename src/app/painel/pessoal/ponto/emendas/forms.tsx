@@ -236,7 +236,7 @@ export function AdotarSugestoes({
       <ul className="grid gap-1.5">
         {sugestoes.map((s) => (
           <li key={s.data}>
-            <label className="hover:bg-muted flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-0.5 rounded-md border px-3 py-2 text-sm">
+            <label className="hover:bg-muted flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-0.5 rounded-lg border px-3 py-2 text-sm">
               <input type="checkbox" name="sugestao" value={JSON.stringify({ data: s.data, motivo: s.motivo, sedeIds: s.sedeIds })} defaultChecked={marcadas} />
               <span className="font-medium tabular-nums">{s.rotulo}</span>
               <span className="text-muted-foreground">{s.motivo}</span>

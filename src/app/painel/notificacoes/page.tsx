@@ -12,6 +12,7 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { cn } from "@/lib/utils"
 
 import { MarcarTodasBotao } from "./marcar-todas"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Notificações — Confluir" }
 
@@ -31,14 +32,11 @@ export default async function NotificacoesPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Notificações</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {naoLidas > 0
-              ? `${naoLidas} não lida${naoLidas === 1 ? "" : "s"} · ${notificacoes.length} no histórico`
-              : `${notificacoes.length} no histórico`}
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Notificações">
+          {naoLidas > 0
+            ? `${naoLidas} não lida${naoLidas === 1 ? "" : "s"} · ${notificacoes.length} no histórico`
+            : `${notificacoes.length} no histórico`}
+        </CabecalhoPagina>
         {naoLidas > 0 && <MarcarTodasBotao />}
       </div>
 

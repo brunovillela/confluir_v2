@@ -48,7 +48,7 @@ export function VerDiferenca({ comparacaoId, parId }: { comparacaoId: string; pa
       {erro && <p className="text-destructive text-xs">{erro}</p>}
       {trechos && (
         <div className="grid gap-3 lg:grid-cols-2">
-          <div className="bg-muted/30 max-h-[32rem] overflow-auto rounded-md border p-3 text-sm leading-relaxed whitespace-pre-wrap">
+          <div className="bg-muted/30 max-h-[32rem] overflow-auto rounded-lg border p-3 text-sm leading-relaxed whitespace-pre-wrap">
             <p className="text-muted-foreground mb-2 text-xs font-medium">A — antes</p>
             {trechos
               .filter((t) => t.tipo !== "inserido")
@@ -62,7 +62,7 @@ export function VerDiferenca({ comparacaoId, parId }: { comparacaoId: string; pa
                 )
               )}
           </div>
-          <div className="bg-muted/30 max-h-[32rem] overflow-auto rounded-md border p-3 text-sm leading-relaxed whitespace-pre-wrap">
+          <div className="bg-muted/30 max-h-[32rem] overflow-auto rounded-lg border p-3 text-sm leading-relaxed whitespace-pre-wrap">
             <p className="text-muted-foreground mb-2 text-xs font-medium">B — depois</p>
             {trechos
               .filter((t) => t.tipo !== "removido")

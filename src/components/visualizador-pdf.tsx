@@ -41,7 +41,7 @@ export function VisualizadorPdf({
             Baixar o PDF
           </a>
         </div>
-        <div className="bg-background min-h-0 flex-1 overflow-auto rounded-md border p-4 text-sm leading-relaxed">
+        <div className="bg-background min-h-0 flex-1 overflow-auto rounded-lg border p-4 text-sm leading-relaxed">
           {texto.split("\n").map((linha, i) =>
             linha.trim() === "" ? (
               <div key={i} className="h-2" />

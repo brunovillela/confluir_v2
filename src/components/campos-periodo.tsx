@@ -71,7 +71,7 @@ export function CamposPeriodo({
         </div>
         <div className="grid gap-1.5">
           <Label>Último dia</Label>
-          <div className="bg-muted/50 text-foreground flex h-9 items-center rounded-md border px-3 text-sm tabular-nums">
+          <div className="bg-muted/50 text-foreground flex h-9 items-center rounded-lg border px-3 text-sm tabular-nums">
             {valido ? formatarData(ultimoDiaDoPeriodo(inicio, n)) : "—"}
           </div>
         </div>

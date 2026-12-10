@@ -12,6 +12,7 @@ import { listarRamais } from "@/lib/db/ramais"
 import { formatarTelefone } from "@/lib/formato"
 
 import { FormularioRamal, LinhaRamal } from "./ramais-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Ramais e telefones diretos — Confluir" }
 
@@ -61,10 +62,10 @@ export default async function RamaisPage() {
           <Card>
             <CardContent>
               {ramais.length === 0 ? (
-                <p className="text-muted-foreground py-6 text-center text-sm">
+                <EstadoVazio>
                   <PhoneCall className="mx-auto mb-2 size-5" />
                   Nenhum ramal cadastrado ainda.
-                </p>
+                </EstadoVazio>
               ) : (
                 <ul className="divide-y">
                   {ramais.map((r) => (

@@ -22,6 +22,8 @@ import { formatarData } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Atendimentos — Confluir" }
 
@@ -47,14 +49,9 @@ export default async function AtendimentosPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Atendimentos
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Registro de atendimentos do serviço de saúde
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Atendimentos">
+          Registro de atendimentos do serviço de saúde
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button asChild>
             <Link href="/painel/saude/atendimentos/novo">
@@ -120,10 +117,10 @@ export default async function AtendimentosPage({
       <Card>
         <CardContent>
           {pagina.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <ClipboardList className="mx-auto mb-2 size-5" />
               Nenhum atendimento encontrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <>
               <Table>

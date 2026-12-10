@@ -14,6 +14,7 @@ import { formatarData, formatarDataHora } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 
 import { DecisaoAlteracao } from "./decisao"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Dados bancários a confirmar — Confluir" }
 
@@ -62,7 +63,7 @@ export default async function AlteracoesDadosBancariosPage() {
           {aguardando.length === 0 ? (
             <Card>
               <CardContent>
-                <p className="text-muted-foreground py-4 text-center text-sm">Nenhum pedido aguardando.</p>
+                <EstadoVazio className="py-4">Nenhum pedido aguardando.</EstadoVazio>
               </CardContent>
             </Card>
           ) : (

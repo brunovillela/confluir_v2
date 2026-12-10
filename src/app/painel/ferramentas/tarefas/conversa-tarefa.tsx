@@ -21,6 +21,7 @@ import { formatarDataHora } from "@/lib/formato"
 import { BotaoSeguir } from "../botao-seguir"
 import { CampoMencao } from "./campo-mencao"
 import { carregarConversaAction, enviarMensagemTarefaAction } from "./conversa-actions"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 const ACEITA = ".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.csv,.txt"
 const MAX_BYTES = 3 * 1024 * 1024
@@ -135,9 +136,9 @@ export function ConversaTarefa({
               <Loader2 className="size-4 animate-spin" /> Carregando…
             </p>
           ) : mensagens.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               Nenhuma mensagem ainda. Escreva para o responsável ou para quem pediu a tarefa; eles e quem segue a tarefa são avisados. Com @, você chama outra pessoa.
-            </p>
+            </EstadoVazio>
           ) : (
             <ol className="grid gap-3" aria-label="Mensagens">
               {mensagens.map((m) => (

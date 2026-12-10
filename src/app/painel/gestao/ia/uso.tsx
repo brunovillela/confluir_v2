@@ -82,7 +82,7 @@ export function GraficoDiario({ dias: comUso, de, ate }: { dias: LinhaUso[]; de:
           return (
             <div key={d.chave} className="group relative flex h-full min-w-1 max-w-6 flex-1 items-end">
               <div className="bg-primary group-hover:bg-primary/80 w-full rounded-t-[4px]" style={{ height: `${altura}%` }} />
-              <div className="bg-popover text-popover-foreground pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-md border px-2 py-1 text-xs whitespace-nowrap shadow-sm group-hover:block">
+              <div className="bg-popover text-popover-foreground pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-lg border px-2 py-1 text-xs whitespace-nowrap shadow-sm group-hover:block">
                 <span className="font-medium">{d.rotulo}</span>
                 <span className="block tabular-nums">{tokens(total)} tokens · {inteiro.format(d.chamadas)} chamadas</span>
                 {d.custo !== null && <span className="block tabular-nums">{dolares(d.custo)}</span>}

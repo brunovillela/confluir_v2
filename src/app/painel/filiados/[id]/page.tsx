@@ -84,6 +84,7 @@ import {
   excluirContatoEmergenciaAction,
   salvarContatoEmergenciaAction,
 } from "./emergencia-actions"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Filiado — Confluir" }
 
@@ -779,9 +780,9 @@ export default async function FiliadoPage({
         </CardHeader>
         <CardContent>
           {vinculos.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhum vínculo registrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -956,9 +957,9 @@ export default async function FiliadoPage({
           </CardHeader>
           <CardContent>
             {contribuicoes.ultimas.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-center text-sm">
+              <EstadoVazio>
                 Nenhuma contribuição registrada.
-              </p>
+              </EstadoVazio>
             ) : (
               <Table>
                 <TableHeader>
@@ -1025,9 +1026,9 @@ export default async function FiliadoPage({
           </CardHeader>
           <CardContent>
             {reembolsosFiliacao.ultimos.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-center text-sm">
+              <EstadoVazio>
                 Nenhum reembolso registrado para este filiado.
-              </p>
+              </EstadoVazio>
             ) : (
               <Table>
                 <TableHeader>
@@ -1077,9 +1078,9 @@ export default async function FiliadoPage({
           </CardHeader>
           <CardContent>
             {reembolsos.ultimos.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-center text-sm">
+              <EstadoVazio>
                 Nenhuma ordem de pagamento em favor deste filiado.
-              </p>
+              </EstadoVazio>
             ) : (
               <Table>
                 <TableHeader>
@@ -1138,9 +1139,9 @@ export default async function FiliadoPage({
               A tabela do prontuário ainda não existe no banco.
             </p>
           ) : prontuario.apontamentos.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
+            <EstadoVazio className="py-4">
               Nenhum apontamento registrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <ul className="grid gap-2.5">
               {prontuario.apontamentos.map((a) => (

@@ -653,7 +653,7 @@ function BlocoAssinante({
         )}
 
         {a.situacao === "assinado" && a.certificado && (
-          <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-md border px-4 py-3">
+          <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3">
             <div>
               <p className="text-muted-foreground text-xs">Certificado</p>
               <p className="font-mono text-base font-semibold tracking-wider">{a.certificado}</p>

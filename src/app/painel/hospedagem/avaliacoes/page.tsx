@@ -42,6 +42,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 import { OcultarBotao, ProvidenciaForm } from "./formularios"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Avaliações da hospedagem — Confluir" }
 
@@ -300,7 +301,7 @@ export default async function AvaliacoesHospedagemPage({
         </CardHeader>
         <CardContent className="grid gap-3">
           {filtradas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">Nenhuma avaliação neste filtro.</p>
+            <EstadoVazio>Nenhuma avaliação neste filtro.</EstadoVazio>
           ) : (
             <>
               <div className="overflow-x-auto">

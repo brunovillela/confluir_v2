@@ -30,7 +30,7 @@ export default async function CobrarAtrasadasPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Cobrar atrasadas</h1>
-            <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
+            <p className="text-muted-foreground mt-1 max-w-2xl text-xs">
               Empresas com relação ou depósito atrasado nos últimos 12 meses. Um e-mail por empresa, com tudo o que falta.
             </p>
           </div>

@@ -18,6 +18,7 @@ import type { MovimentacaoCaixa, SituacaoConta } from "@/lib/db/caixa"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { cn } from "@/lib/utils"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 /** Badge da situação da conta de caixa. */
 export function SituacaoContaBadge({
@@ -151,9 +152,9 @@ export function ExtratoCaixa({
 
   if (extrato.length === 0) {
     return (
-      <p className="text-muted-foreground py-6 text-center text-sm">
+      <EstadoVazio>
         Nenhuma movimentação ainda.
-      </p>
+      </EstadoVazio>
     )
   }
 

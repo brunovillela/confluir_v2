@@ -31,6 +31,7 @@ import {
   RepresentanteForm,
   ReuniaoForm,
 } from "../cipa-forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Reunião de CIPA — Confluir" }
 
@@ -76,15 +77,10 @@ export default async function ReuniaoCipaPage({
     <>
       <RotuloTrilha valores={{ [id]: reuniao.empresaNome ?? "Reunião de CIPA" }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {reuniao.empresaNome ?? "Reunião de CIPA"}
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {formatarData(reuniao.data_reuniao)}
-            {reuniao.unidade && ` · ${reuniao.unidade}`}
-          </p>
-        </div>
+        <CabecalhoPagina titulo={<>{reuniao.empresaNome ?? "Reunião de CIPA"}</>}>
+          {formatarData(reuniao.data_reuniao)}
+          {reuniao.unidade && ` · ${reuniao.unidade}`}
+        </CabecalhoPagina>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" asChild>
             <Link href={`/painel/saude/cipa/${id}?editar=1`}>

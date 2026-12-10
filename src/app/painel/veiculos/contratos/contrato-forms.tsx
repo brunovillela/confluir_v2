@@ -593,7 +593,7 @@ export function GerarOrdemAluguelForm({
         </div>
       )}
       {categoria === "infracao" && (
-        <div className="grid gap-2 rounded-md border p-3">
+        <div className="grid gap-2 rounded-lg border p-3">
           <label className="flex items-start gap-2 text-sm">
             <input
               type="checkbox"

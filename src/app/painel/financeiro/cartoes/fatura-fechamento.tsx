@@ -128,7 +128,7 @@ export function FaturaFechamento({
       )}
 
       {temDif && (
-        <div className="grid gap-3 rounded-md border p-3 sm:grid-cols-2">
+        <div className="grid gap-3 rounded-lg border p-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="fat_centro">Centro de custo da diferença *</Label>
             <SelectNativo id="fat_centro" name="centro_diferenca_id" required defaultValue="" className="truncate">

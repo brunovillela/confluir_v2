@@ -11,6 +11,7 @@ import { listarEtiquetas } from "@/lib/db/tarefa-extras"
 import { formatarDataHora } from "@/lib/formato"
 
 import { AcoesRegra, NovaRegra } from "./regras-forms"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Automações — Confluir" }
 
@@ -63,9 +64,9 @@ export default async function AutomacoesPage() {
             Automações <span className="text-muted-foreground font-normal">({regras.length})</span>
           </p>
           {regras.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhuma automação ainda. Exemplo: &quot;Quando uma tarefa atrasar, mudar a prioridade para Alta&quot;.
-            </p>
+            </EstadoVazio>
           ) : (
             <ul className="grid divide-y">
               {regras.map((r) => (

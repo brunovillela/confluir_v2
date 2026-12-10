@@ -189,7 +189,7 @@ export function AcordoForm({
             ))}
           </div>
         )}
-        <div className="grid max-h-56 gap-1.5 overflow-y-auto rounded-md border p-3 sm:grid-cols-2">
+        <div className="grid max-h-56 gap-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
           {fontes.map((f) => (
             <label key={f.id} className="flex items-center gap-2 text-sm">
               <input
@@ -234,7 +234,7 @@ export function AcordoForm({
       </div>
 
       {sugestao ? (
-        <div className="grid gap-2 rounded-md border p-3">
+        <div className="grid gap-2 rounded-lg border p-3">
           <input type="hidden" name="rascunho" value={sugestao.caminho} />
           <p className="flex items-center gap-2 text-sm">
             <FileText className="size-4" />

@@ -30,6 +30,7 @@ import { formatarData } from "@/lib/formato"
 import { RemoverLiberacao } from "../../diretoria-extra-forms"
 import { RegistrarLiberacoes } from "../../liberacoes-forms"
 import { CabecalhoMandato } from "../cabecalho-mandato"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Liberações do mandato — Confluir" }
 
@@ -94,9 +95,9 @@ export default async function LiberacoesDoMandatoPage({
           <Card>
             <CardContent>
               {liberacoes.length === 0 ? (
-                <p className="text-muted-foreground py-6 text-center text-sm">
+                <EstadoVazio>
                   Nenhuma liberação registrada.
-                </p>
+                </EstadoVazio>
               ) : (
                 <Table>
                   <TableHeader>

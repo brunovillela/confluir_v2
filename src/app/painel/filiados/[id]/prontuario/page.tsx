@@ -21,6 +21,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 import { ApontamentoForm, ExcluirApontamento } from "./apontamento-form"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Prontuário — Confluir" }
 
@@ -131,9 +132,9 @@ export default async function ProntuarioPage({
         </CardHeader>
         <CardContent>
           {prontuario.apontamentos.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhum apontamento registrado.
-            </p>
+            </EstadoVazio>
           ) : (
             <ul className="grid gap-3">
               {prontuario.apontamentos.map((a) => (

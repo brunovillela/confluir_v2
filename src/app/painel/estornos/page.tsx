@@ -9,6 +9,7 @@ import { listarEstornos } from "@/lib/db/ordens-estorno"
 
 import { ehFinanceiro } from "./acesso"
 import { TabelaEstornos } from "./tabela-estornos"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Meus estornos — Confluir" }
 
@@ -21,15 +22,12 @@ export default async function MeusEstornosPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Meus estornos</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Pagamentos de ordens que você lançou e que o banco devolveu.{" "}
-            {pendentes > 0
-              ? `${pendentes} aguardando você conferir os dados e reencaminhar.`
-              : "Nada pendente."}
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Meus estornos">
+          Pagamentos de ordens que você lançou e que o banco devolveu.{" "}
+          {pendentes > 0
+            ? `${pendentes} aguardando você conferir os dados e reencaminhar.`
+            : "Nada pendente."}
+        </CabecalhoPagina>
         {ehFinanceiro(sessao) && (
           <Button variant="outline" asChild>
             <Link href="/painel/financeiro/estornos">Todos os estornos</Link>

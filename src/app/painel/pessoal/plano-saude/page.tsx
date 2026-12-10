@@ -10,6 +10,7 @@ import { requirePermissao } from "@/lib/auth"
 import { contratosParaVincular, listarContratosSaude, ROTULO_TIPO_CONTRATACAO } from "@/lib/db/plano-saude"
 
 import { ContratoForm } from "./forms"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Plano de saúde — Confluir" }
 
@@ -30,12 +31,9 @@ export default async function PlanoSaudePage({ searchParams }: { searchParams: P
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Plano de saúde</h1>
-            <p className="text-muted-foreground mt-1 text-sm">
-              Contratos, tabelas por faixa etária, regras de custeio e de dependentes, quem está no plano e a conferência do mês.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Plano de saúde">
+            Contratos, tabelas por faixa etária, regras de custeio e de dependentes, quem está no plano e a conferência do mês.
+          </CabecalhoPagina>
           {disponivel && contratos.length > 0 && (
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" asChild>

@@ -91,7 +91,7 @@ export function EmpresaCombobox({
     >
       <input type="hidden" name={name} value={selecionado?.id ?? ""} />
       {selecionado ? (
-        <div className="border-input bg-background flex h-9 items-center justify-between gap-2 rounded-md border px-3 text-sm shadow-xs">
+        <div className="border-input bg-background flex h-9 items-center justify-between gap-2 rounded-lg border px-3 text-sm shadow-xs">
           <span className="truncate">{selecionado.nome}</span>
           <button
             type="button"

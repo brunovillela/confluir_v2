@@ -68,7 +68,7 @@ export default async function OperacaoPontoPage({ searchParams }: { searchParams
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Operação do ponto</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Hora extra autorizada antes (autorização prévia), depois (justificativa aprovada) ou não autorizada; ajustes feitos à mão; o que os
           funcionários justificam e contestam. Só entram os espelhos com as marcações dia a dia ({ind.registrosComBase} de {ind.registros} no
           período).

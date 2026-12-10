@@ -19,6 +19,7 @@ import { formatarData } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Reservas de hospedagem — Confluir" }
 
@@ -73,15 +74,10 @@ export default async function ServicosPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Reservas (serviços)
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {servicos.length} reserva{servicos.length === 1 ? "" : "s"} — a
-              efetivação da hospedagem no hotel, agrupando os cupons dos hóspedes
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Reservas (serviços)">
+            {servicos.length} reserva{servicos.length === 1 ? "" : "s"} — a
+            efetivação da hospedagem no hotel, agrupando os cupons dos hóspedes
+          </CabecalhoPagina>
           {podeEditar && (
             <Button asChild>
               <Link href="/painel/hospedagem/servicos/novo">

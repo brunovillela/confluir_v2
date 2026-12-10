@@ -30,6 +30,7 @@ import {
 import { semAcento } from "@/lib/texto"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { CampoBusca } from "@/components/campo-busca"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Empregadores — Confluir" }
 
@@ -185,17 +186,12 @@ export default async function FontesPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Empregadores
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {filtrando
-                ? `${total.toLocaleString("pt-BR")} de ${todasFontes.length.toLocaleString("pt-BR")} fontes`
-                : `${total.toLocaleString("pt-BR")} fonte${total === 1 ? "" : "s"}`}{" "}
-              — empregadores e fundos de pensão que pagam os filiados
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Empregadores">
+            {filtrando
+              ? `${total.toLocaleString("pt-BR")} de ${todasFontes.length.toLocaleString("pt-BR")} fontes`
+              : `${total.toLocaleString("pt-BR")} fonte${total === 1 ? "" : "s"}`}{" "}
+            — empregadores e fundos de pensão que pagam os filiados
+          </CabecalhoPagina>
           {podeEditar && (
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="outline">

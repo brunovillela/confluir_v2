@@ -41,6 +41,8 @@ import { podeAcessar } from "@/lib/permissoes"
 import { semAcento } from "@/lib/texto"
 import { FiltrosLista, urlDoRecorte } from "@/components/filtros-lista"
 import { LembrarLista } from "@/components/voltar-lista"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Contas de caixa — Confluir" }
 
@@ -158,15 +160,10 @@ export default async function CaixasPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Contas de caixa
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Dinheiro em espécie com pessoas autorizadas — aportes,
-              extratos e prestação de contas
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Contas de caixa">
+            Dinheiro em espécie com pessoas autorizadas — aportes,
+            extratos e prestação de contas
+          </CabecalhoPagina>
           {podeEditar && (
             <Button asChild>
               <Link href="/painel/financeiro/caixas/nova">
@@ -262,12 +259,12 @@ export default async function CaixasPage({
             />
           )}
           {contas.length > 0 && contasFiltradas.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">Nenhuma conta com esses filtros.</p>
+            <EstadoVazio>Nenhuma conta com esses filtros.</EstadoVazio>
           ) : contas.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhuma conta de caixa ainda — autorize a primeira pessoa em
               “Nova conta”.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

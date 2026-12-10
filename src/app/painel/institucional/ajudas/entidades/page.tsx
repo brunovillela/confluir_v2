@@ -20,6 +20,8 @@ import { formatarCnpjCpf } from "@/lib/mascaras"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { podeAcessar } from "@/lib/permissoes"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = {
   title: "Entidades apoiadas — Confluir",
@@ -60,14 +62,9 @@ export default async function EntidadesApoiadasPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Entidades apoiadas
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Organizações que podem receber ajuda institucional da entidade
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Entidades apoiadas">
+            Organizações que podem receber ajuda institucional da entidade
+          </CabecalhoPagina>
           {podeEditar && (
             <Button asChild>
               <Link href="/painel/institucional/ajudas/entidades/novo">
@@ -102,10 +99,10 @@ export default async function EntidadesApoiadasPage({
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Building2 className="mx-auto mb-2 size-5" />
               Nenhuma entidade apoiada cadastrada.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

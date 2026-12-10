@@ -32,6 +32,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Área do comprador — Confluir" }
 
@@ -261,7 +262,7 @@ export default async function CompradorPage({
               ))}
             </SelectNativo>
           )}
-          <label className="border-input flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+          <label className="border-input flex h-9 items-center gap-2 rounded-lg border px-3 text-sm">
             <input type="checkbox" name="vencidos" value="1" defaultChecked={vencidos} className="accent-primary size-4" />
             Prazo vencido
           </label>
@@ -284,7 +285,7 @@ export default async function CompradorPage({
       {disponivel && itens.length > 0 && filtrados.length === 0 && (
         <Card>
           <CardContent>
-            <p className="text-muted-foreground py-8 text-center text-sm">Nenhum processo da fila com estes filtros.</p>
+            <EstadoVazio>Nenhum processo da fila com estes filtros.</EstadoVazio>
           </CardContent>
         </Card>
       )}
@@ -292,10 +293,10 @@ export default async function CompradorPage({
       {disponivel && itens.length === 0 && (
         <Card>
           <CardContent>
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <PackageCheck className="mx-auto mb-2 size-5" />
               Nada na fila — nenhum processo Via Aquisição aguardando ação.
-            </p>
+            </EstadoVazio>
           </CardContent>
         </Card>
       )}

@@ -75,7 +75,7 @@ export function ImportarPlanilha({ eventoId }: { eventoId: string }) {
         />
       </div>
 
-      <label className="flex items-start gap-3 rounded-md border p-3">
+      <label className="flex items-start gap-3 rounded-lg border p-3">
         <input
           type="checkbox"
           name="ignorar_erros"

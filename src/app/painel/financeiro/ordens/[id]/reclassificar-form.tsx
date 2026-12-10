@@ -161,7 +161,7 @@ function Formulario({
       ) : (
         <div className="grid gap-2">
           {linhas.map((l, i) => (
-            <div key={i} className="grid gap-2 rounded-md border p-2 sm:grid-cols-[2fr_1.3fr_1.3fr_7rem_auto] sm:items-end">
+            <div key={i} className="grid gap-2 rounded-lg border p-2 sm:grid-cols-[2fr_1.3fr_1.3fr_7rem_auto] sm:items-end">
               <div className="grid gap-1">
                 <Label className="text-xs">Centro de custo {i === 0 && "(o da ordem)"}</Label>
                 <SelectNativo aria-label={`Centro de custo da linha ${i + 1}`} value={l.centroId} onChange={(e) => muda(i, "centroId", e.target.value)} required>

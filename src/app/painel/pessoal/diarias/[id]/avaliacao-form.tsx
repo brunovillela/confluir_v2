@@ -69,7 +69,7 @@ export function AvaliacaoDiariaForm({
           <input type="hidden" name="id" value={solicitacaoId} />
 
           {infracoesPendentes.length > 0 && (
-            <div className="border-warning/40 bg-warning/5 grid gap-2 rounded-md border p-3">
+            <div className="border-warning/40 bg-warning/5 grid gap-2 rounded-lg border p-3">
               <p className="text-sm font-medium">
                 Infrações de trânsito pendentes deste infrator (
                 {formatarMoeda(totalPendente)})

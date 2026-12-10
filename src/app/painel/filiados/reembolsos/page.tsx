@@ -101,7 +101,7 @@ export default async function ReembolsosPage({
             </Link>
           </Button>
           <h1 className="text-2xl font-semibold tracking-tight">Reembolsos a filiados</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="text-muted-foreground mt-1 text-xs">
             Valores que a entidade devolve ao filiado — desconto salarial de greve, cobrança indevida, despesa em atividade sindical. Cada lançamento gera a
             ordem de pagamento.
           </p>

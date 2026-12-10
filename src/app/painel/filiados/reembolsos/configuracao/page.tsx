@@ -27,7 +27,7 @@ export default async function ConfiguracaoReembolsosPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Configuração de reembolsos</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           A regra da entidade: de onde sai o dinheiro dos reembolsos.
         </p>
       </div>

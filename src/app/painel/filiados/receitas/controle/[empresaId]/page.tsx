@@ -51,6 +51,7 @@ import { ConferenciaRelacao } from "./conferencia"
 import { ArquivarEnvio, LinkRh } from "../link-rh"
 import { EncerrarSemValores, RegistrarSemValores } from "../sem-valores"
 import { CelulaSituacao, SeloSituacao } from "../situacao"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Controle de envio da empresa — Confluir" }
 
@@ -125,13 +126,10 @@ export default async function ControleEmpresaPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{unidade.nome}</h1>
-            <p className="text-muted-foreground mt-1 text-sm">
-              {unidade.filiadosAtivos} filiado(s) ativo(s)
-              {unidade.grupo && ` · paga pelo grupo ${unidade.grupo.nome} (${unidade.fontes.length} empresas)`}
-            </p>
-          </div>
+          <CabecalhoPagina titulo={<>{unidade.nome}</>}>
+            {unidade.filiadosAtivos} filiado(s) ativo(s)
+            {unidade.grupo && ` · paga pelo grupo ${unidade.grupo.nome} (${unidade.fontes.length} empresas)`}
+          </CabecalhoPagina>
           <Button variant="outline" asChild>
             <Link href={`/painel/representacao/empregadores/${unidade.id}?aba=arrecadacao`}>
               <Building2 />
@@ -285,7 +283,7 @@ export default async function ControleEmpresaPage({
                     />
                   )}
                   {selecionada.envioRh && (
-                    <div className="border-info/30 bg-info/5 flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+                    <div className="border-info/30 bg-info/5 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
                       <span>
                         {selecionada.envioRh.semDesconto ? "O RH informou pelo link que não houve desconto" : "O RH enviou a relação pelo link"}{" "}
                         em {formatarDataHora(selecionada.envioRh.enviadoEm)} ({selecionada.envioRh.enviadoPor}).

@@ -40,7 +40,7 @@ export default async function PedidosPortalPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Pedidos do portal</h1>
-        <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
+        <p className="text-muted-foreground mt-1 max-w-2xl text-xs">
           Desfiliações e mudanças de emprego que os filiados pediram pelo portal. Inicie a desfiliação, abra o vínculo
           novo com os dados informados, ou arquive o que não se aplica — tudo fica no prontuário.
         </p>

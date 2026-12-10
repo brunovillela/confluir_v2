@@ -29,7 +29,7 @@ export default async function AdmitirPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Admitir funcionário</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           Grava o vínculo com a entidade e abre o roteiro da admissão: o que falta (ASO, jornada, função, relógio, plano de saúde, acesso…) aparece
           lá, e cada item se marca sozinho quando é feito.
         </p>

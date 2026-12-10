@@ -27,6 +27,8 @@ import {
   rotuloNivelSalarial,
 } from "@/lib/db/carreira"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Minha carreira — Confluir" }
 
@@ -48,13 +50,10 @@ export default async function MinhaCarreiraPage() {
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Minha carreira</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Seus anuênios (tempo de casa) e a evolução do seu nível salarial no
-          acordo coletivo.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Minha carreira">
+        Seus anuênios (tempo de casa) e a evolução do seu nível salarial no
+        acordo coletivo.
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {anuAtual && (
@@ -102,9 +101,9 @@ export default async function MinhaCarreiraPage() {
           </CardHeader>
           <CardContent>
             {carreira.anuenios.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-center text-sm">
+              <EstadoVazio>
                 Nenhum anuênio registrado para você ainda.
-              </p>
+              </EstadoVazio>
             ) : (
               <>
                 {anuenioAtual?.proximoNivel && (
@@ -157,9 +156,9 @@ export default async function MinhaCarreiraPage() {
           </CardHeader>
           <CardContent>
             {carreira.niveis.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-center text-sm">
+              <EstadoVazio>
                 Nenhum nível salarial registrado para você ainda.
-              </p>
+              </EstadoVazio>
             ) : (
               <Table>
                 <TableHeader>

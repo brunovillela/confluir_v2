@@ -102,7 +102,7 @@ export function AssistidoForm({
             </p>
           </div>
 
-          <div className="grid gap-3 rounded-md border p-3">
+          <div className="grid gap-3 rounded-lg border p-3">
             <p className="text-xs font-medium">
               Exposição ocupacional (declaração do PGR)
             </p>

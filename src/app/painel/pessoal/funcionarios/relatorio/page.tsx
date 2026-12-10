@@ -38,6 +38,8 @@ import { excluirModeloAction, salvarModeloAction } from "./actions"
 import { BotaoImprimirRelatorio } from "./botao-imprimir"
 import { ResumoRelatorio } from "./resumo"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Relatório de funcionários — Confluir" }
 
@@ -129,12 +131,9 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Relatório de funcionários</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Escolha o recorte e as colunas; exporte em CSV (Excel) ou imprima.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Relatório de funcionários">
+            Escolha o recorte e as colunas; exporte em CSV (Excel) ou imprima.
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             {/* Envia o formulário para a rota do CSV: sai o que está marcado agora, mesmo sem clicar em Aplicar. */}
             <Button type="submit" form="form-relatorio" formAction="/painel/pessoal/funcionarios/relatorio/exportar" variant="outline">
@@ -352,7 +351,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
         </CardHeader>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">Ninguém neste recorte.</p>
+            <EstadoVazio>Ninguém neste recorte.</EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

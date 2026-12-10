@@ -15,6 +15,7 @@ import {
   rotuloCompetencia,
 } from "@/lib/db/folha-movimento"
 import { formatarDataHora } from "@/lib/formato"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Movimento da folha — Confluir" }
 
@@ -46,15 +47,12 @@ export default async function MovimentoFolhaPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Movimento da folha</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          O que mudou para os funcionários em cada competência — admissões, desligamentos, alterações de contrato e
-          de cadastro, férias, afastamentos, faltas e variáveis — para a contabilidade fechar a folha e transmitir o
-          eSocial. Corte no dia {DIA_CORTE}; o que entrar depois do envio vai para a competência seguinte como
-          retroativo.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Movimento da folha">
+        O que mudou para os funcionários em cada competência — admissões, desligamentos, alterações de contrato e
+        de cadastro, férias, afastamentos, faltas e variáveis — para a contabilidade fechar a folha e transmitir o
+        eSocial. Corte no dia {DIA_CORTE}; o que entrar depois do envio vai para a competência seguinte como
+        retroativo.
+      </CabecalhoPagina>
 
       {!disponivel && (
         <Alert>

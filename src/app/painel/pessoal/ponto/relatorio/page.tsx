@@ -18,6 +18,7 @@ import { textoConciliacaoHe } from "@/lib/ponto-operacao"
 import { custoMedioHora, rotuloMesCurto, ROTULO_DIVERGENCIA, type TipoDivergencia } from "@/lib/ponto-relatorio-geral"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Relatório do ponto e das horas extras — Confluir" }
 
@@ -57,12 +58,9 @@ export default async function RelatorioPontoPage({ searchParams }: { searchParam
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Relatório do ponto e das horas extras</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {rotuloMesCurto(filtro.de)} a {rotuloMesCurto(filtro.ate)} · {totais.pessoas} pessoa(s) · {totais.registros} registro(s)
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Relatório do ponto e das horas extras">
+            {rotuloMesCurto(filtro.de)} a {rotuloMesCurto(filtro.ate)} · {totais.pessoas} pessoa(s) · {totais.registros} registro(s)
+          </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <a href={`/painel/pessoal/ponto/relatorio/pdf?${q}`} target="_blank" rel="noopener">

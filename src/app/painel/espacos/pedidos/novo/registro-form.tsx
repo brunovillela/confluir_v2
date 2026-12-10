@@ -231,7 +231,7 @@ export function RegistroForm({
             {GATILHOS_CONDICAO.map((g) => (
               <label
                 key={g.chave}
-                className="hover:bg-muted/40 flex items-start gap-2 rounded-md border p-2 text-sm"
+                className="hover:bg-muted/40 flex items-start gap-2 rounded-lg border p-2 text-sm"
               >
                 <input
                   type="checkbox"

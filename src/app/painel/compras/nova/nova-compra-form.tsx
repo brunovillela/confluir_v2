@@ -564,7 +564,7 @@ export function NovaCompraForm({
           )}
 
           {semi && (
-            <div className="grid gap-3 rounded-md border border-dashed p-4">
+            <div className="grid gap-3 rounded-lg border border-dashed p-4">
               <div className="grid gap-1.5">
                 <Label htmlFor="nota_fiscal_semi">
                   Nota fiscal, cupom ou documento equivalente *
@@ -654,7 +654,7 @@ export function NovaCompraForm({
                   )}
 
                   {novoFornecedor && (
-                    <div className="grid gap-3 rounded-md border p-3">
+                    <div className="grid gap-3 rounded-lg border p-3">
                       <p className="flex items-start gap-2 text-sm">
                         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-fg" />
                         <span>
@@ -1066,7 +1066,7 @@ export function NovaCompraForm({
                   onChange={(id) => setFornecedorId(id ?? "")}
                 />
                 {ehMarketplace && (
-                  <div className="grid gap-2 rounded-md border border-dashed p-3">
+                  <div className="grid gap-2 rounded-lg border border-dashed p-3">
                     <label className="flex items-start gap-2 text-sm">
                       <input
                         type="checkbox"
@@ -1149,7 +1149,7 @@ export function NovaCompraForm({
             </div>
             {/* Crédito com o fornecedor (compra cancelada pelo vendedor): abatido nesta compra. */}
             {direta && !porRpa && (creditos[fornecedorId] ?? 0) > 0.005 && (
-              <label className="border-info/40 bg-info/5 flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm">
+              <label className="border-info/40 bg-info/5 flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm">
                 <input type="checkbox" name="abater_credito" value="1" defaultChecked className="mt-0.5 size-4" />
                 <span>
                   <strong>Abater crédito de {moedaBR(creditos[fornecedorId])}</strong> com este fornecedor (compra
@@ -1173,7 +1173,7 @@ export function NovaCompraForm({
             )}
             {/* Abaixo do fornecedor: a opção só aparece com serviço de pessoa física. */}
             {rpaDisponivel && (
-              <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
+              <label className="flex items-start gap-2 rounded-lg border p-3 text-sm">
                 <input
                   type="checkbox"
                   name="por_rpa"

@@ -16,6 +16,7 @@ import { ORDEM_NIVEL_PROJETO, ROTULOS_NIVEL_PROJETO, type NivelProjeto } from "@
 
 import { SeloSituacaoProjeto } from "../projetos/selo-situacao"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Painéis — Confluir" }
 
@@ -136,7 +137,7 @@ export default async function PaineisPage({ searchParams }: { searchParams: Prom
               <p className="text-muted-foreground text-xs">Atrasadas em vermelho. Clique para ver a lista.</p>
             </div>
             {p.porPessoa.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-center text-sm">Nenhuma tarefa aberta.</p>
+              <EstadoVazio>Nenhuma tarefa aberta.</EstadoVazio>
             ) : (
               <ol className="grid gap-2.5">
                 {p.porPessoa.slice(0, 12).map((x) => (
@@ -179,7 +180,7 @@ export default async function PaineisPage({ searchParams }: { searchParams: Prom
                 { rotulo: "Fazendo", valor: p.demandas.fazendo, classe: "" },
                 { rotulo: "Com prazo vencido", valor: p.demandas.atrasadas, classe: p.demandas.atrasadas ? "text-destructive" : "" },
               ].map((d) => (
-                <div key={d.rotulo} className="rounded-md border p-3">
+                <div key={d.rotulo} className="rounded-lg border p-3">
                   <dd className={`text-2xl font-semibold tabular-nums ${d.classe}`}>{d.valor}</dd>
                   <dt className="text-muted-foreground mt-1 text-xs">{d.rotulo}</dt>
                 </div>
@@ -204,9 +205,9 @@ export default async function PaineisPage({ searchParams }: { searchParams: Prom
                 </p>
               </div>
               {projetosOrdenados.length === 0 ? (
-                <p className="text-muted-foreground py-4 text-center text-sm">
+                <EstadoVazio className="py-4">
                   {p.atual ? "Nenhum projeto em andamento com tarefa de alguém do departamento." : "Nenhum projeto em andamento."}
-                </p>
+                </EstadoVazio>
               ) : (
                 <ul className="grid divide-y">
                   {projetosOrdenados.slice(0, 10).map((x) => (

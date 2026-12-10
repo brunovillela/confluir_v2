@@ -46,6 +46,8 @@ import { LembrarLista } from "@/components/voltar-lista"
 import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { CampoBusca } from "@/components/campo-busca"
+import { Alternador } from "@/components/alternador"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = {
   title: "Ordens de pagamento — Confluir",
@@ -337,37 +339,27 @@ export default async function OrdensPage({
     <>
       <LembrarLista chave="ordens" url={montarUrl(filtros, {})} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Ordens de pagamento
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {lista ? (
-              <>
-                {lista.total.toLocaleString("pt-BR")} orde
-                {lista.total === 1 ? "m" : "ns"}
-              </>
-            ) : (
-              "Extrato: o que vem pela frente, o dia de hoje e o que já foi pago"
-            )}
-            {filtros.busca && <> para “{filtros.busca}”</>}
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Ordens de pagamento">
+          {lista ? (
+            <>
+              {lista.total.toLocaleString("pt-BR")} orde
+              {lista.total === 1 ? "m" : "ns"}
+            </>
+          ) : (
+            "Extrato: o que vem pela frente, o dia de hoje e o que já foi pago"
+          )}
+          {filtros.busca && <> para “{filtros.busca}”</>}
+        </CabecalhoPagina>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="bg-muted inline-flex rounded-lg p-0.5 text-sm">
-            {(["extrato", "lista"] as const).map((v) => (
-              <Link
-                key={v}
-                href={montarUrl(filtros, { visao: v, pagina: 1 })}
-                className={cn(
-                  "rounded-md px-3 py-1",
-                  filtros.visao === v ? "bg-background font-medium shadow-xs" : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {v === "extrato" ? "Extrato" : "Lista"}
-              </Link>
-            ))}
-          </div>
+          <Alternador
+            rotulo="Visão"
+            tamanho="sm"
+            itens={(["extrato", "lista"] as const).map((v) => ({
+              href: montarUrl(filtros, { visao: v, pagina: 1 }),
+              rotulo: v === "extrato" ? "Extrato" : "Lista",
+              ativo: filtros.visao === v,
+            }))}
+          />
           {podePagar && (
             <Button variant="outline" size="sm" asChild>
               <Link href="/painel/financeiro/ordens/comprovantes">

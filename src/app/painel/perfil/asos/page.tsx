@@ -26,6 +26,8 @@ import { exigirFuncionario } from "@/lib/db/perfil"
 import { urlArquivoPessoal } from "@/lib/db/pessoal"
 import { meusAsos } from "@/lib/db/pessoal-saude"
 import { formatarData } from "@/lib/formato"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Meus ASOs — Confluir" }
 
@@ -46,13 +48,10 @@ export default async function MeusAsosPage() {
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Meus ASOs</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Seus atestados de saúde ocupacional e as datas de vencimento dos
-          exames periódicos.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Meus ASOs">
+        Seus atestados de saúde ocupacional e as datas de vencimento dos
+        exames periódicos.
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo="Situação" valor={ROTULO_SITUACAO_ASO[sitAso]} />
@@ -74,9 +73,9 @@ export default async function MeusAsosPage() {
         </CardHeader>
         <CardContent>
           {asos.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Nenhum ASO registrado para você ainda.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

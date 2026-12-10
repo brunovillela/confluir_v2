@@ -49,7 +49,7 @@ export default async function NumeracaoSindicalPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Numeração sindical</h1>
-        <p className="text-muted-foreground mt-1 max-w-3xl text-sm">
+        <p className="text-muted-foreground mt-1 max-w-3xl text-xs">
           A matrícula sindical é sequencial: cada número de 1 até o maior pertence
           a um cadastro, nenhum se repete, e o cadastro unido fica com o menor
           número do grupo. Cadastro excluído não segura número. Cadastros novos

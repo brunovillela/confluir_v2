@@ -220,7 +220,7 @@ function CampanhaFormEdicao({
               placeholder="Filtrar fontes pelo nome"
               className="max-w-sm"
             />
-            <div className="grid max-h-72 gap-1 overflow-y-auto rounded-md border p-3 sm:grid-cols-2">
+            <div className="grid max-h-72 gap-1 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
               {visiveis.length === 0 && (
                 <p className="text-muted-foreground col-span-full py-2 text-center text-sm">
                   Nenhuma fonte encontrada.

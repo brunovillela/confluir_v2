@@ -51,6 +51,7 @@ import {
 import { excluirDeposito } from "./actions"
 import { RecebimentoForm } from "./recebimento-form"
 import { TrocarRemessa } from "./trocar-remessa"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Relatório da fonte — Confluir" }
 
@@ -395,7 +396,7 @@ export default async function RelatorioFontePage({
             />
           </div>
           )}
-          <div className="border-destructive/30 grid gap-2 rounded-md border border-dashed p-3">
+          <div className="border-destructive/30 grid gap-2 rounded-lg border border-dashed p-3">
             <p className="text-destructive text-sm font-medium">
               {semFonte ? "Excluir todos os lançamentos sem fonte" : "Excluir todos os lançamentos desta fonte"}
             </p>
@@ -536,13 +537,13 @@ export default async function RelatorioFontePage({
         </CardHeader>
         <CardContent className="grid gap-3">
           {daPagina.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               {termo
                 ? `Nenhum pagante encontrado para “${busca.trim()}”.`
                 : semFonte
                   ? "Nenhum lançamento sem fonte nesta remessa."
                   : "Nenhum lançamento nesta fonte."}
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

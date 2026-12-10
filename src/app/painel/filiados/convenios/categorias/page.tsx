@@ -25,7 +25,7 @@ export default async function CategoriasConvenioPage() {
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Categorias de convênio</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs">
           É como o filiado procura no portal: ótica, hospedagem, educação, saúde.
         </p>
       </div>

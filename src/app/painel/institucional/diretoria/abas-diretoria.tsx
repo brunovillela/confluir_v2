@@ -1,5 +1,6 @@
-import Link from "next/link"
 import { Building, HandCoins, Users } from "lucide-react"
+
+import { Alternador } from "@/components/alternador"
 
 /**
  * As sub-áreas da Diretoria: mandatos (e seus integrantes), instâncias e as
@@ -27,20 +28,9 @@ export function AbasDiretoria({
       : []),
   ] as const
   return (
-    <nav aria-label="Áreas da Diretoria" className="bg-muted inline-flex w-fit rounded-md p-1">
-      {abas.map(({ chave, rotulo, href, icone: Icone }) => (
-        <Link scroll={false}
-          key={chave}
-          href={href}
-          aria-current={atual === chave ? "page" : undefined}
-          className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-            atual === chave ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Icone className="size-4" />
-          {rotulo}
-        </Link>
-      ))}
-    </nav>
+    <Alternador
+      rotulo="Áreas da Diretoria"
+      itens={abas.map(({ chave, rotulo, href, icone }) => ({ href, rotulo, icone, ativo: atual === chave }))}
+    />
   )
 }

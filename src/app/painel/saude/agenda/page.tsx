@@ -31,6 +31,8 @@ import { formatarData } from "@/lib/formato"
 
 import { AgendamentoForm, ExcluirAgendamentoForm } from "./agenda-forms"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Agenda de saúde — Confluir" }
 
@@ -65,14 +67,9 @@ export default async function AgendaSaudePage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Agenda de saúde
-          </h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Atendimentos agendados
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Agenda de saúde">
+          Atendimentos agendados
+        </CabecalhoPagina>
         <Button variant="outline" asChild>
           <Link href="/painel/saude">Voltar ao módulo</Link>
         </Button>
@@ -121,10 +118,10 @@ export default async function AgendaSaudePage({
       <Card>
         <CardContent>
           {linhas.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <CalendarDays className="mx-auto mb-2 size-5" />
               Nenhum agendamento no período.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

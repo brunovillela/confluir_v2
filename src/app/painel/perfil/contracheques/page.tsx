@@ -17,6 +17,7 @@ import { exigirFuncionario } from "@/lib/db/perfil"
 import { meusDocumentosPessoal } from "@/lib/db/pessoal"
 import { marcarContrachequesLidos } from "@/lib/db/notificacoes"
 import { lerPaginacao } from "@/lib/paginacao"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Meus contracheques — Confluir" }
 
@@ -45,14 +46,9 @@ export default async function MeusContrachequesPage({
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Meus contracheques
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Contracheques liberados pelo departamento de pessoal.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Meus contracheques">
+        Contracheques liberados pelo departamento de pessoal.
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo={`Contracheques em ${anoAtual}`} valor={String(noAno)} />

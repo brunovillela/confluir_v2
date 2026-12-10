@@ -21,6 +21,8 @@ import { listarAssistidos } from "@/lib/db/atendimentos"
 import { formatarData } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Assistidos — Confluir" }
 
@@ -42,12 +44,9 @@ export default async function AssistidosPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Assistidos</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Pessoas acompanhadas pelo serviço de saúde
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Assistidos">
+          Pessoas acompanhadas pelo serviço de saúde
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button asChild>
             <Link href="/painel/saude/assistidos/novo">
@@ -92,12 +91,12 @@ export default async function AssistidosPage({
       <Card>
         <CardContent>
           {pagina.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Users className="mx-auto mb-2 size-5" />
               {busca
                 ? "Nenhum assistido encontrado com esta busca."
                 : "Nenhum assistido cadastrado."}
-            </p>
+            </EstadoVazio>
           ) : (
             <>
               <Table>

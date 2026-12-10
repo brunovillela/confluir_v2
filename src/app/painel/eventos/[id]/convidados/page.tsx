@@ -31,6 +31,7 @@ import {
 import { formatarCnpjCpf, formatarData } from "@/lib/formato"
 
 import { ImportarPlanilha, LancarConvidado, RemoverConvidado } from "./formularios"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Convidados — Confluir" }
 
@@ -83,13 +84,10 @@ export default async function ConvidadosPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Convidados</h1>
-            <p className="text-muted-foreground mt-1 text-sm">
-              Vagas que a entidade reserva e lança por dentro. Entram já
-              confirmados — não passam por aprovação nem confirmam e-mail.
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Convidados">
+            Vagas que a entidade reserva e lança por dentro. Entram já
+            confirmados — não passam por aprovação nem confirmam e-mail.
+          </CabecalhoPagina>
           <Button asChild variant="outline" size="sm">
             <a href={`/painel/eventos/${id}/convidados/modelo`}>
               <Download />

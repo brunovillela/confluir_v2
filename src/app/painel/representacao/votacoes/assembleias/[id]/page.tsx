@@ -38,6 +38,7 @@ import { LinkDeVotoBotao } from "../../rodadas/[id]/link-voto"
 import { TrilhaVotacoes } from "../../trilha"
 import { ConteudoUrnas } from "../../urnas/[id]/conteudo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Assembleia — Confluir" }
 
@@ -267,7 +268,7 @@ async function VisaoGeral({
           </CardHeader>
           <CardContent>
             {faixas.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-center text-sm">Ninguém votou ainda.</p>
+              <EstadoVazio>Ninguém votou ainda.</EstadoVazio>
             ) : (
               <div className="grid gap-1">
                 <div className="flex h-32 items-end gap-0.5">
@@ -377,10 +378,10 @@ async function AbaVotantes({
         </div>
 
         {dados.linhas.length === 0 ? (
-          <p className="text-muted-foreground py-8 text-center text-sm">
+          <EstadoVazio>
             <UsersRound className="mx-auto mb-2 size-5" />
             {busca ? "Ninguém encontrado com esta busca." : situacao === "votaram" ? "Ninguém votou ainda." : "Todos já votaram."}
-          </p>
+          </EstadoVazio>
         ) : (
           <div className="overflow-x-auto">
             <Table>

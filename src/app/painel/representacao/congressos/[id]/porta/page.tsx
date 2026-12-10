@@ -13,6 +13,7 @@ import { dadosDoDia, presencasDaSessao, sessaoAtual } from "@/lib/db/congressos-
 import { formatarDataHora } from "@/lib/formato"
 
 import { Porta, type LinhaPorta } from "./porta"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Presença na sessão — Confluir" }
 
@@ -78,14 +79,11 @@ export default async function PortaPage({
     <>
       <RotuloTrilha valores={{ congressos: "Congressos", [id]: c.nome, porta: "Presença" }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{sessao.titulo}</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {TIPOS_SESSAO.find((t) => t.valor === sessao.tipo)?.rotulo}
-            {sessao.inicio ? ` · ${formatarDataHora(sessao.inicio)}` : ""}
-            {sessao.local ? ` · ${sessao.local}` : ""}
-          </p>
-        </div>
+        <CabecalhoPagina titulo={<>{sessao.titulo}</>}>
+          {TIPOS_SESSAO.find((t) => t.valor === sessao.tipo)?.rotulo}
+          {sessao.inicio ? ` · ${formatarDataHora(sessao.inicio)}` : ""}
+          {sessao.local ? ` · ${sessao.local}` : ""}
+        </CabecalhoPagina>
         <Button asChild variant="outline" size="sm">
           <Link href={`${base}/sala/${sessao.id}`} target="_blank">
             <MonitorUp />

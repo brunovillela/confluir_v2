@@ -49,7 +49,7 @@ export function DiferencaQuadro({
       </div>
       {erro && <p className="text-destructive text-xs">{erro}</p>}
       {trechos && (
-        <div className="bg-muted/30 max-h-[28rem] overflow-auto rounded-md border p-3 text-sm leading-relaxed whitespace-pre-wrap">
+        <div className="bg-muted/30 max-h-[28rem] overflow-auto rounded-lg border p-3 text-sm leading-relaxed whitespace-pre-wrap">
           {trechos.map((t, i) =>
             t.tipo === "removido" ? (
               <del key={i} className="bg-destructive/15 text-destructive decoration-destructive/60">

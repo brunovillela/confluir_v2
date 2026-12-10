@@ -25,6 +25,7 @@ import { semAcento } from "@/lib/texto"
 import { FiltrosLista } from "@/components/filtros-lista"
 
 import { BaixaCobrancaForm, DesfazerBaixaForm } from "./baixa-form"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Cobranças de multas — Confluir" }
 
@@ -139,10 +140,10 @@ export default async function MultasPage({
         <CardContent>
           <p className="mb-3 text-sm font-medium">Pendentes de baixa</p>
           {cobrancas.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               <Receipt className="mx-auto mb-2 size-5" />
               {todasPendentes.length ? "Nenhuma cobrança pendente com esses filtros." : "Nenhuma cobrança pendente."}
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="grid gap-4">
               {cobrancas.map((c) => (

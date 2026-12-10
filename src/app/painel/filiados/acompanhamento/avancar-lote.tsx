@@ -12,6 +12,7 @@ import { confirmar } from "@/components/ui/confirmacao"
 import { SelectNativo } from "@/components/ui/select-nativo"
 
 import { avancarEtapasEmLote } from "./actions"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export type LinhaDaEtapa = {
   id: string
@@ -95,7 +96,7 @@ export function AvancarLote({
         </Alert>
       )}
       {itens.length === 0 ? (
-        <p className="text-muted-foreground py-6 text-center text-sm">Ninguém nesta etapa.</p>
+        <EstadoVazio>Ninguém nesta etapa.</EstadoVazio>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">

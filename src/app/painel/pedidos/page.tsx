@@ -8,6 +8,7 @@ import { listarFormularios, meusPedidos } from "@/lib/db/pedidos"
 import { formatarData } from "@/lib/formato"
 
 import { PedidoForm } from "./pedido-form"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Pedidos — Confluir" }
 
@@ -41,7 +42,7 @@ export default async function PedidosPage() {
       {formularios.length === 0 ? (
         <Card>
           <CardContent>
-            <p className="text-muted-foreground py-6 text-center text-sm">Nenhum setor recebe pedidos por aqui ainda.</p>
+            <EstadoVazio>Nenhum setor recebe pedidos por aqui ainda.</EstadoVazio>
           </CardContent>
         </Card>
       ) : (
@@ -67,7 +68,7 @@ export default async function PedidosPage() {
             Meus pedidos <span className="text-muted-foreground font-normal">({meus.length})</span>
           </p>
           {meus.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">Você ainda não fez pedidos.</p>
+            <EstadoVazio className="py-4">Você ainda não fez pedidos.</EstadoVazio>
           ) : (
             <ul className="grid divide-y">
               {meus.map((p) => (

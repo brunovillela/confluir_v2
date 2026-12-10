@@ -43,7 +43,7 @@ export default async function DivergenciasVotacaoPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Divergências das votações</h1>
-        <p className="text-muted-foreground mt-1 max-w-3xl text-sm">
+        <p className="text-muted-foreground mt-1 max-w-3xl text-xs">
           Votos liberados em que o cadastro não bateu: o nome da lista da empresa difere da ficha, a ficha
           inativa não confere com o que o eleitor declarou, o nascimento da ficha parece errado ou o eleitor
           avisou que o nome da lista está escrito errado. O voto já valeu; aqui se acerta a ficha com o que
@@ -191,7 +191,7 @@ function FichaResumo({ f, d }: { f: FichaDoCpf; d: Divergencia }) {
   const nomeDifere = Boolean(d.nomeInformado) && !mesmoNome(d.nomeInformado, f.nome)
   const nascDifere = Boolean(d.nascimentoInformado && f.nascimento) && d.nascimentoInformado !== f.nascimento
   return (
-    <div className="grid gap-0.5 rounded-md border px-3 py-2">
+    <div className="grid gap-0.5 rounded-lg border px-3 py-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link href={`/painel/filiados/${f.id}`} className="text-primary font-medium underline-offset-4 hover:underline">
           {f.nome ?? "(sem nome)"}

@@ -1,15 +1,16 @@
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
-import { cn } from "@/lib/utils"
+import { Alternador } from "@/components/alternador"
 
 /**
  * Abas por link (o estado fica na URL, ?aba=): voltar e recarregar mantêm a
  * aba. Padrão das áreas do Pessoal.
  *
  * Visual (01/12/2026): segmento (fundo cinza, a aba ativa em destaque) com o
- * contador em selo. Link que leva a outra página não é aba: vai em `atalhos`,
- * à direita, com a seta de "abre outra tela".
+ * contador em selo; desde 10/12/2026 é o `Alternador`, o mesmo de todo o
+ * painel. Link que leva a outra página não é aba: vai em `atalhos`, à
+ * direita, com a seta de "abre outra tela".
  */
 export function AbasLink({
   abas,
@@ -22,36 +23,15 @@ export function AbasLink({
   /** Nome do conjunto para leitores de tela. */
   rotulo: string
 }) {
-  const selo = (n: number | null | undefined, ativo = false) =>
+  const selo = (n: number | null | undefined) =>
     n !== undefined && n !== null ? (
-      <span
-        className={cn(
-          "rounded-full px-1.5 py-px text-2xs leading-4 font-medium tabular-nums",
-          ativo ? "bg-primary text-primary-foreground" : "bg-background/80 text-muted-foreground border"
-        )}
-      >
+      <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-px text-2xs leading-4 font-medium tabular-nums">
         {n.toLocaleString("pt-BR")}
       </span>
     ) : null
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <nav aria-label={rotulo} className="bg-muted inline-flex max-w-full gap-1 overflow-x-auto rounded-lg p-1 text-sm">
-        {abas.map((a) => (
-          <Link
-            scroll={false}
-            key={a.href}
-            href={a.href}
-            aria-current={a.ativo ? "page" : undefined}
-            className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors",
-              a.ativo ? "bg-background text-foreground font-medium shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-background/50"
-            )}
-          >
-            {a.rotulo}
-            {selo(a.contador, a.ativo)}
-          </Link>
-        ))}
-      </nav>
+      <Alternador rotulo={rotulo} itens={abas} />
       {atalhos.length > 0 && (
         <nav aria-label="Outras telas" className="flex flex-wrap items-center gap-1 text-sm">
           {atalhos.map((a) => (

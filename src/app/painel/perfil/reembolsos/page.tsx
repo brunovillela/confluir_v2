@@ -37,6 +37,8 @@ import { lerPaginacao, paginar } from "@/lib/paginacao"
 import { MESES } from "@/lib/faltas-constantes"
 
 import { CancelarReembolsoBotao, SolicitarReembolsoForm } from "./solicitacao-form"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Meus reembolsos — Confluir" }
 
@@ -99,15 +101,10 @@ export default async function MeusReembolsosPage({
   return (
     <>
       <VoltarPerfil />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Meus reembolsos do ACT
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Solicite os reembolsos previstos no acordo coletivo — aprovados, eles
-          são pagos no seu contracheque.
-        </p>
-      </div>
+      <CabecalhoPagina titulo="Meus reembolsos do ACT">
+        Solicite os reembolsos previstos no acordo coletivo — aprovados, eles
+        são pagos no seu contracheque.
+      </CabecalhoPagina>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo={`Pedidos em ${anoReemb}`} valor={String(doAnoReemb.length)} />
@@ -162,9 +159,9 @@ export default async function MeusReembolsosPage({
         </CardHeader>
         <CardContent>
           {reembolsos.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
+            <EstadoVazio>
               Você ainda não solicitou nenhum reembolso.
-            </p>
+            </EstadoVazio>
           ) : (
             <div className="overflow-x-auto">
               <Table>

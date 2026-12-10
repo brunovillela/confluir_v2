@@ -27,6 +27,8 @@ import {
 import { SugestoesAnomalia } from "./sugestoes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Anomalias — Confluir" }
 
@@ -56,12 +58,9 @@ export default async function AnomaliasPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Anomalias</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Não conformidades, causa raiz e providências
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Anomalias">
+          Não conformidades, causa raiz e providências
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           {veDemandas && (
             <Button variant="outline" size="sm" asChild>
@@ -112,10 +111,10 @@ export default async function AnomaliasPage({
       <Card>
         <CardContent>
           {anomalias.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <TriangleAlert className="mx-auto mb-2 size-5" />
               Nenhuma anomalia encontrada com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

@@ -33,6 +33,7 @@ import {
 import { lerLista, POR_PAGINA_PADRAO, type AbaEmpregador, type Params } from "./filtros"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 type Ctx = { empresaId: string; aba: AbaEmpregador; params: Params }
 
@@ -98,7 +99,7 @@ function Rodape({ total, pagina, totalPaginas, porPagina }: { total: number; pag
   return <Paginacao total={total} pagina={pagina} totalPaginas={totalPaginas} porPagina={porPagina} padrao={POR_PAGINA_PADRAO} />
 }
 
-const Vazio = ({ texto }: { texto: string }) => <p className="text-muted-foreground py-8 text-center text-sm">{texto}</p>
+const Vazio = ({ texto }: { texto: string }) => <EstadoVazio>{texto}</EstadoVazio>
 
 // ── Acordos ──────────────────────────────────────────────────────────────────
 

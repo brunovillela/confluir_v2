@@ -21,6 +21,8 @@ import { listarItens, resumoPatrimonio } from "@/lib/db/patrimonio"
 import { podeAcessar } from "@/lib/permissoes"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Itens patrimoniais — Confluir" }
 
@@ -59,14 +61,9 @@ export default async function ItensPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Itens patrimoniais
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Bens do patrimônio: busca, situação e cautela
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Itens patrimoniais">
+            Bens do patrimônio: busca, situação e cautela
+          </CabecalhoPagina>
           {podeEditar && (
             <Button asChild>
               <Link href="/painel/patrimonio/novo">
@@ -123,10 +120,10 @@ export default async function ItensPage({
       <Card>
         <CardContent>
           {itens.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Package className="mx-auto mb-2 size-5" />
               Nenhum item encontrado com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <Table>
               <TableHeader>

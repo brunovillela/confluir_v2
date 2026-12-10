@@ -16,6 +16,7 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import { listarHoteis, listarTarifas } from "@/lib/db/hospedagem"
 import { formatarMoeda } from "@/lib/formato"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Hotéis parceiros — Confluir" }
 
@@ -46,15 +47,10 @@ export default async function HoteisPage({
           </Link>
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Hotéis parceiros
-            </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {hoteis.length} hotel{hoteis.length === 1 ? "" : "s"} conveniado
-              {hoteis.length === 1 ? "" : "s"} — disponíveis para os associados
-            </p>
-          </div>
+          <CabecalhoPagina titulo="Hotéis parceiros">
+            {hoteis.length} hotel{hoteis.length === 1 ? "" : "s"} conveniado
+            {hoteis.length === 1 ? "" : "s"} — disponíveis para os associados
+          </CabecalhoPagina>
           <Button asChild>
             <Link href="/painel/hospedagem/hoteis/novo">
               <Plus />

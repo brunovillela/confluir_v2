@@ -119,7 +119,7 @@ export function PedirDadosBancarios({
             </div>
           </form>
           {estado.link && (
-            <div className="grid gap-2 rounded-md border p-3">
+            <div className="grid gap-2 rounded-lg border p-3">
               <p className="text-sm">
                 {estado.canal === "email" && !estado.erro ? "E-mail enviado. " : ""}Link do pedido:
               </p>

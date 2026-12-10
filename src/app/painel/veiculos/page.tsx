@@ -57,6 +57,8 @@ import { podeAcessar } from "@/lib/permissoes";
 import { momentoBR } from "@/lib/veiculos-constantes";
 import { Input } from "@/components/ui/input";
 import { SelectNativo } from "@/components/ui/select-nativo";
+import { EstadoVazio } from "@/components/estado-vazio";
+import { CabecalhoPagina } from "@/components/cabecalho-pagina";
 
 export const metadata: Metadata = { title: "Veículos — Confluir" };
 
@@ -267,12 +269,9 @@ export default async function VeiculosPage({
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Veículos</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Frota, agendamentos, abastecimentos, infrações e contratos
-          </p>
-        </div>
+        <CabecalhoPagina titulo="Veículos">
+          Frota, agendamentos, abastecimentos, infrações e contratos
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link href="/painel/solicitar-veiculo">
@@ -373,10 +372,10 @@ export default async function VeiculosPage({
       <Card>
         <CardContent>
           {frotaPropria.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Car className="mx-auto mb-2 size-5" />
               Nenhum veículo encontrado com estes filtros.
-            </p>
+            </EstadoVazio>
           ) : (
             <TabelaFrota veiculos={frotaPropria} fotos={fotos} kms={kms} />
           )}

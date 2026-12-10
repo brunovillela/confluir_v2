@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 
 import { AdicionarLinha } from "./linhas-forms"
 import { Input } from "@/components/ui/input"
+import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Linhas institucionais — Confluir" }
 
@@ -126,12 +127,12 @@ export default async function LinhasInstitucionaisPage({
       {linhas.length === 0 ? (
         <Card>
           <CardContent>
-            <p className="text-muted-foreground py-8 text-center text-sm">
+            <EstadoVazio>
               <Smartphone className="mx-auto mb-2 size-5" />
               {termo || situacao !== "todas"
                 ? "Nenhuma linha encontrada com esse filtro."
                 : "Nenhuma linha institucional cadastrada ainda."}
-            </p>
+            </EstadoVazio>
           </CardContent>
         </Card>
       ) : (

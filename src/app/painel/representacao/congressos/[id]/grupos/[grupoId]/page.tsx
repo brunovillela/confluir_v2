@@ -17,6 +17,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { FolhasEmPapel } from "../../../papel-componentes"
 import { FuncoesGrupo, ReabrirRelatorio } from "../../../relatoria-componentes"
 import { RelatoriaGrupo } from "../../../relatoria-grupo"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Relatoria do grupo — Confluir" }
 
@@ -38,14 +39,11 @@ export default async function GrupoRelatoriaPage({ params }: { params: Promise<{
     <>
       <RotuloTrilha valores={{ congressos: "Congressos", [id]: c.nome, grupos: "Relatoria", [grupoId]: d.grupo.nome }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{d.grupo.nome}</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {d.eixo ? `Eixo: ${d.eixo.nome}` : "Sem eixo"}
-            {d.grupo.sala ? ` · ${d.grupo.sala}` : ""}
-            {d.grupo.relatorioEntregueEm ? ` · relatório entregue em ${formatarDataHora(d.grupo.relatorioEntregueEm)}` : ""}
-          </p>
-        </div>
+        <CabecalhoPagina titulo={<>{d.grupo.nome}</>}>
+          {d.eixo ? `Eixo: ${d.eixo.nome}` : "Sem eixo"}
+          {d.grupo.sala ? ` · ${d.grupo.sala}` : ""}
+          {d.grupo.relatorioEntregueEm ? ` · relatório entregue em ${formatarDataHora(d.grupo.relatorioEntregueEm)}` : ""}
+        </CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
           {d.grupo.relatorioEntregueEm && <ReabrirRelatorio congressoId={id} grupoId={grupoId} />}
           <Button asChild variant="outline" size="sm">

@@ -25,7 +25,7 @@ function situacao(s: string) {
 
 function Decisao({ i, nota }: { i: ItemMemoria; nota?: string }) {
   return (
-    <li className="grid gap-1 rounded-md border p-3 text-sm">
+    <li className="grid gap-1 rounded-lg border p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <Link href={`/painel/representacao/congressos/${i.congressoId}/resolucoes`} className="font-medium underline-offset-2 hover:underline">
           {i.congresso} · Resolução {i.numero}
