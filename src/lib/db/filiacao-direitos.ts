@@ -283,9 +283,9 @@ export async function concederSuspensao(dados: {
 export async function revogarSuspensao(
   id: string,
   usuarioId: string
-): Promise<{ erro?: string }> {
+): Promise<{ erro?: string; revogada?: { cpf: string; escopo: string; motivo: string | null } }> {
   const admin = await createAdminClient()
-  const { error } = await admin
+  const { data, error } = await admin
     .from("filiacao_suspensoes")
     .update({
       revogada_em: new Date().toISOString(),
@@ -293,7 +293,12 @@ export async function revogarSuspensao(
     })
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("id", id)
-  return error ? { erro: mensagemErro(error) } : {}
+    .select("cpf, escopo, motivo")
+    .maybeSingle()
+  if (error) return { erro: mensagemErro(error) }
+  return data
+    ? { revogada: { cpf: String(data.cpf), escopo: String(data.escopo), motivo: (data.motivo as string | null) ?? null } }
+    : {}
 }
 
 // ── A pergunta que as telas fazem ────────────────────────────────────────────

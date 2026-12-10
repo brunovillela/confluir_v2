@@ -11,6 +11,7 @@ import {
   salvarRegraInadimplencia,
 } from "@/lib/db/filiacao-direitos"
 import { invalidarCacheInadimplencia } from "@/lib/db/filiacao-inadimplencia"
+import { anotarNoProntuarioDoCpf } from "@/lib/db/prontuario"
 import {
   incluirBeneficiarioHospedagem,
   listarBeneficiariosHospedagem,
@@ -27,6 +28,7 @@ import {
 } from "@/lib/filiacao-direitos-constantes"
 
 const BASE = "/painel/filiados/direitos"
+const ROTULO_ESCOPO: Record<EscopoSuspensao, string> = { carencia: "carência", inadimplencia: "inadimplência" }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function txt(fd: FormData, campo: string): string {
@@ -140,6 +142,17 @@ export async function concederSuspensaoAction(
   })
   if (erro) return { erro: `Não foi possível conceder: ${erro}` }
 
+  // A suspensão de uma regra do estatuto fica também no prontuário da pessoa.
+  const vigencia = txt(fd, "vigencia_ate")
+  await anotarNoProntuarioDoCpf({
+    cpf,
+    tipo: "Filiação",
+    descricao: `Efeito suspensivo de ${ROTULO_ESCOPO[escopo]} concedido em Direitos${
+      txt(fd, "alvo") ? ` (${BENEFICIOS.find((b) => b.chave === txt(fd, "alvo"))?.rotulo ?? txt(fd, "alvo")})` : ""
+    }${vigencia ? `, válido até ${vigencia.split("-").reverse().join("/")}` : ", sem prazo"}. Justificativa: ${motivo}`,
+    usuarioId: sessao.usuario.id,
+  })
+
   invalidarCacheInadimplencia()
   revalidatePath(BASE)
   revalidatePath("/painel/filiados/inadimplentes")
@@ -154,8 +167,18 @@ export async function revogarSuspensaoAction(
   const id = txt(fd, "id")
   if (!id) return { erro: "Registro inválido." }
 
-  const { erro } = await revogarSuspensao(id, sessao.usuario.id)
+  const { erro, revogada } = await revogarSuspensao(id, sessao.usuario.id)
   if (erro) return { erro: `Não foi possível revogar: ${erro}` }
+  if (revogada) {
+    await anotarNoProntuarioDoCpf({
+      cpf: revogada.cpf,
+      tipo: "Filiação",
+      descricao: `Efeito suspensivo de ${ROTULO_ESCOPO[revogada.escopo as EscopoSuspensao] ?? revogada.escopo} revogado em Direitos.${
+        revogada.motivo ? ` Tinha sido concedido por: ${revogada.motivo}` : ""
+      }`,
+      usuarioId: sessao.usuario.id,
+    })
+  }
 
   invalidarCacheInadimplencia()
   revalidatePath(BASE)

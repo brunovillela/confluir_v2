@@ -7,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { invalidarCacheProntuarios } from "@/lib/db/prontuario"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
@@ -135,11 +136,21 @@ export async function definirComunicados(
   t: Titular,
   receber: boolean,
   origem: OrigemDescadastro,
-  cliente?: Db
+  cliente?: Db,
+  usuarioId: string | null = null
 ): Promise<{ erro?: string }> {
   const db = cliente ?? (await createAdminClient())
   const ids = await idsDoTitular(db, t)
   if (!ids.length) return { erro: "Cadastro não encontrado." }
+  // Quem mudava de fato (sem nota repetida quando o link é clicado duas vezes).
+  const { data: antes } = await db
+    .from("filiacoes")
+    .select("id, comunicados_optout_em")
+    .eq("emp_proprietaria_id", t.emp)
+    .in("id", ids)
+  const mudam = (antes ?? [])
+    .filter((r) => (r.comunicados_optout_em === null) === !receber)
+    .map((r) => String(r.id))
   const { error } = await db
     .from("filiacoes")
     .update(
@@ -150,6 +161,31 @@ export async function definirComunicados(
     .eq("emp_proprietaria_id", t.emp)
     .in("id", ids)
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
+
+  // O pedido de não receber (e a volta) fica no prontuário: a marca no
+  // cadastro é sobrescrita na próxima troca, a nota não. Gravada aqui, com o
+  // tenant do titular, porque o link do e-mail chega sem sessão.
+  if (mudam.length > 0) {
+    const agora = new Date().toISOString()
+    const descricao = receber
+      ? `Voltou a receber os comunicados da entidade (${ROTULO_ORIGEM_DESCADASTRO[origem]}).`
+      : `Pediu para não receber os comunicados da entidade (${ROTULO_ORIGEM_DESCADASTRO[origem]}).`
+    const { error: erroNota } = await db.from("filiacao_prontuario").insert(
+      mudam.map((filiacaoId) => ({
+        filiacao_id: filiacaoId,
+        data: agora,
+        tipo: "Atualização cadastral",
+        descricao,
+        diretor_funcionario_id: usuarioId,
+        emp_proprietaria_id: t.emp,
+        origem: "sistema",
+        created_at: agora,
+        modified_at: agora,
+      }))
+    )
+    if (erroNota) console.warn(`prontuário: nota do descadastro não gravada (${erroNota.message})`)
+    else invalidarCacheProntuarios(t.emp)
+  }
   return {}
 }
 

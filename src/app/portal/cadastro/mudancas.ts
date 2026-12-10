@@ -1,7 +1,15 @@
 import { soDigitos } from "./validacao"
 
-/** Campos que o filiado altera sozinho, como aparecem no prontuário. */
+/**
+ * Campos do cadastro como aparecem no prontuário. O portal só manda os que o
+ * filiado altera sozinho; Editar cadastro (painel) manda também os de cima.
+ */
 const ROTULOS: Record<string, string> = {
+  nome_completo: "nome",
+  nome_social: "nome social",
+  sexo: "sexo",
+  nascimento_data: "data de nascimento",
+  forma_recebimento: "forma de recebimento",
   email_pessoal: "e-mail pessoal",
   email_corporativo: "e-mail corporativo",
   telefone_1: "telefone 1",
@@ -36,8 +44,13 @@ export function descreverMudancas(
       if (Boolean(antes[campo]) !== Boolean(depois[campo])) partes.push(`${rotulo}: ${depois[campo] ? "sim" : "não"}`)
       continue
     }
-    const de = String(antes[campo] ?? "").trim()
-    const para = String(depois[campo] ?? "").trim()
+    const legivel = (v: unknown) => {
+      const t = String(v ?? "").trim()
+      // Data ISO vira dd/mm/aaaa, como a equipe lê.
+      return /^\d{4}-\d{2}-\d{2}/.test(t) && campo.endsWith("_data") ? t.slice(0, 10).split("-").reverse().join("/") : t
+    }
+    const de = legivel(antes[campo])
+    const para = legivel(depois[campo])
     const igualar = (v: string) => (SO_DIGITOS.has(campo) ? soDigitos(v) : campo.startsWith("email_") ? v.toLowerCase() : v)
     if (igualar(de) === igualar(para)) continue
     if (emailJaAnotado && campo.startsWith("email_") && para.toLowerCase() === emailJaAnotado.toLowerCase()) continue

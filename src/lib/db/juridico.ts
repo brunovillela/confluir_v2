@@ -26,6 +26,7 @@ import {
   type SituacaoReembolsoExibida,
 } from "@/lib/juridico-constantes"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { anotarNoProntuarioEmLote } from "@/lib/db/prontuario"
 
 /**
  * Jurídico — Homologações de rescisão trabalhista.
@@ -550,9 +551,15 @@ async function filiadosPorProcesso(
 /** Substitui todos os filiados de um processo pela lista informada. */
 async function gravarFiliadosDoProcesso(
   processoId: string,
-  filiadoIds: string[]
+  filiadoIds: string[],
+  nota?: { numero: string | null; usuarioId: string | null }
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
+  const { data: antes } = await admin
+    .from("juridico_processos_filiados")
+    .select("filiado_id")
+    .eq("processo_id", processoId)
+  const anteriores = new Set((antes ?? []).map((l) => String(l.filiado_id)))
   const { error: erroDel } = await admin
     .from("juridico_processos_filiados")
     .delete()
@@ -568,7 +575,36 @@ async function gravarFiliadosDoProcesso(
   if (error) {
     return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : mensagemErro(error) }
   }
+  await anotarFiliadosDoProcesso(anteriores, unicos, nota)
   return {}
+}
+
+/** Quem entrou ou saiu de um processo ganha a nota no prontuário. */
+async function anotarFiliadosDoProcesso(
+  anteriores: Set<string>,
+  atuais: string[],
+  nota?: { numero: string | null; usuarioId: string | null }
+): Promise<void> {
+  if (!nota) return
+  const processo = nota.numero ? `processo ${nota.numero}` : "processo sem número"
+  const entraram = atuais.filter((id) => !anteriores.has(id))
+  const ficam = new Set(atuais)
+  const sairam = [...anteriores].filter((id) => !ficam.has(id))
+  await anotarNoProntuarioEmLote(
+    [
+      ...entraram.map((filiacaoId) => ({
+        filiacaoId,
+        tipo: "Jurídico",
+        descricao: `Incluído no ${processo} (Jurídico › Processos).`,
+      })),
+      ...sairam.map((filiacaoId) => ({
+        filiacaoId,
+        tipo: "Jurídico",
+        descricao: `Retirado do ${processo} (Jurídico › Processos).`,
+      })),
+    ],
+    nota.usuarioId
+  )
 }
 
 // ── Enriquecimento e ordenação ───────────────────────────────────────────────
@@ -816,14 +852,18 @@ export async function criarProcesso(
   if (error) {
     return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : mensagemErro(error) }
   }
-  const vinc = await gravarFiliadosDoProcesso(data.id, dados.filiadoIds)
+  const vinc = await gravarFiliadosDoProcesso(data.id, dados.filiadoIds, {
+    numero: dados.numero_processo,
+    usuarioId: registradoPorId,
+  })
   if (vinc.erro) return { erro: vinc.erro }
   return { id: data.id }
 }
 
 export async function atualizarProcesso(
   id: string,
-  dados: DadosProcesso
+  dados: DadosProcesso,
+  usuarioId: string | null = null
 ): Promise<{ erro?: string }> {
   const repetido = await numeroProcessoRepetido(dados.numero_processo, id)
   if (repetido) return { erro: repetido }
@@ -840,7 +880,7 @@ export async function atualizarProcesso(
     return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : mensagemErro(error) }
   }
   if ((alteradas ?? []).length === 0) return { erro: "Processo não encontrado." }
-  return gravarFiliadosDoProcesso(id, dados.filiadoIds)
+  return gravarFiliadosDoProcesso(id, dados.filiadoIds, { numero: dados.numero_processo, usuarioId })
 }
 
 // ===========================================================================

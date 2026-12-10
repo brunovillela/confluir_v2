@@ -92,7 +92,7 @@ export async function atualizarProcessoAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao(...CHAVES)
+  const sessao = await requirePermissao(...CHAVES)
 
   const id = texto(formData, "id")
   if (!id) return { erro: "Processo inválido." }
@@ -100,7 +100,7 @@ export async function atualizarProcessoAction(
   const { dados, erro } = lerDados(formData)
   if (erro) return { erro }
 
-  const atualizado = await atualizarProcesso(id, dados!)
+  const atualizado = await atualizarProcesso(id, dados!, sessao.usuario.id)
   if (atualizado.erro) return { erro: atualizado.erro }
 
   revalidar(id)

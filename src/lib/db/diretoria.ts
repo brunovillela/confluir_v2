@@ -8,6 +8,7 @@ import { usuarioPreferidoPorCpf } from "@/lib/db/usuarios-duplicados"
 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { anotarNoProntuario } from "@/lib/db/prontuario"
 
 /**
  * Diretoria — mandatos (`diretoria_mandatos`) e seus integrantes
@@ -468,9 +469,39 @@ export type DadosIntegrante = {
   filiacao_id?: string | null
 }
 
+const ROTULO_SITUACAO_INTEGRANTE: Record<SituacaoIntegrante, string> = {
+  exercicio: "em exercício",
+  licenciado: "licenciado",
+  excluido: "excluído",
+}
+
+/**
+ * Entrada, saída e mudança na diretoria vão ao prontuário do filiado: é o
+ * histórico político da pessoa no sindicato. Sem filiado ligado, não há onde anotar.
+ */
+async function anotarNaDiretoria(
+  filiacaoId: string | null | undefined,
+  mandatoId: string | null | undefined,
+  frase: (mandato: string) => string,
+  usuarioId: string | null
+): Promise<void> {
+  if (!filiacaoId) return
+  let mandato = "mandato sem nome"
+  if (mandatoId) {
+    const { data } = await (await createAdminClient())
+      .from("diretoria_mandatos")
+      .select("mandato")
+      .eq("id", mandatoId)
+      .maybeSingle()
+    if (data?.mandato) mandato = `mandato ${String(data.mandato)}`
+  }
+  await anotarNoProntuario({ filiacaoId, tipo: "Diretoria", descricao: frase(mandato), usuarioId })
+}
+
 export async function adicionarIntegrante(
   mandatoId: string,
-  dados: DadosIntegrante
+  dados: DadosIntegrante,
+  usuarioId: string | null = null
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
 
@@ -510,6 +541,12 @@ export async function adicionarIntegrante(
     if (esquemaAusente(error)) return { erro: AVISO_SQL }
     return { erro: `Falha ao adicionar integrante: ${mensagemErro(error)}` }
   }
+  await anotarNaDiretoria(
+    dados.filiacao_id,
+    mandatoId,
+    (m) => `Incluído na diretoria (${m})${dados.cargo ? `, cargo: ${dados.cargo}` : ""}.`,
+    usuarioId
+  )
   return {}
 }
 
@@ -527,9 +564,16 @@ export type EdicaoIntegrante = {
 
 export async function atualizarIntegrante(
   id: string,
-  dados: EdicaoIntegrante
+  dados: EdicaoIntegrante,
+  usuarioId: string | null = null
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
+  const { data: antes } = await admin
+    .from("diretoria_integrantes")
+    .select("filiacao_id, mandato_id, cargo, situacao")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
 
   const patch: Record<string, unknown> = {
     cargo: dados.cargo,
@@ -577,10 +621,40 @@ export async function atualizarIntegrante(
     }
     return { erro: `Falha ao salvar integrante: ${mensagemErro(error)}` }
   }
+  if (antes) {
+    const mudou: string[] = []
+    const cargoAntes = texto(antes.cargo)
+    if ((cargoAntes ?? null) !== (dados.cargo ?? null)) {
+      mudou.push(`cargo: ${cargoAntes ?? "(sem cargo)"} → ${dados.cargo ?? "(sem cargo)"}`)
+    }
+    const situacaoAntes = (texto(antes.situacao) ?? "exercicio") as SituacaoIntegrante
+    if (dados.situacao && dados.situacao !== situacaoAntes) {
+      const desde = dados.situacao !== "exercicio" && dados.situacao_desde
+        ? ` desde ${dados.situacao_desde.slice(0, 10).split("-").reverse().join("/")}`
+        : ""
+      const motivo = dados.situacao !== "exercicio" && dados.situacao_motivo ? ` (motivo: ${dados.situacao_motivo})` : ""
+      mudou.push(
+        `situação: ${ROTULO_SITUACAO_INTEGRANTE[situacaoAntes] ?? situacaoAntes} → ${ROTULO_SITUACAO_INTEGRANTE[dados.situacao]}${desde}${motivo}`
+      )
+    }
+    const filiacaoId = dados.filiacao_id ?? (antes.filiacao_id as string | null)
+    if (mudou.length > 0) {
+      await anotarNaDiretoria(filiacaoId, antes.mandato_id as string | null, (m) => `Diretoria (${m}): ${mudou.join("; ")}.`, usuarioId)
+    }
+    // Religado a outro filiado: o novo ganha a nota de entrada.
+    if (dados.filiacao_id && dados.filiacao_id !== antes.filiacao_id) {
+      await anotarNaDiretoria(
+        dados.filiacao_id,
+        antes.mandato_id as string | null,
+        (m) => `Ligado ao integrante da diretoria (${m})${dados.cargo ? `, cargo: ${dados.cargo}` : ""}.`,
+        usuarioId
+      )
+    }
+  }
   return {}
 }
 
-export async function removerIntegrante(id: string): Promise<{ erro?: string }> {
+export async function removerIntegrante(id: string, usuarioId: string | null = null): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   // O custeio guarda o integrante beneficiário sem ON DELETE: o banco barra a
   // remoção com um erro genérico. Confere antes para explicar o motivo.
@@ -593,12 +667,23 @@ export async function removerIntegrante(id: string): Promise<{ erro?: string }> 
       erro: `Este integrante é beneficiário de ${custeios === 1 ? "um custeio institucional" : `${custeios} custeios institucionais`} e não pode ser removido: o histórico do custeio depende dele. Para tirá-lo da diretoria, edite a situação para Excluído.`,
     }
   }
-  const { error } = await admin
+  const { data: removido, error } = await admin
     .from("diretoria_integrantes")
     .delete()
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
+    .select("filiacao_id, mandato_id, cargo")
+    .maybeSingle()
   if (error) return { erro: `Falha ao remover integrante: ${mensagemErro(error)}` }
+  if (removido) {
+    const cargo = texto(removido.cargo)
+    await anotarNaDiretoria(
+      removido.filiacao_id as string | null,
+      removido.mandato_id as string | null,
+      (m) => `Removido da diretoria (${m})${cargo ? `, cargo que ocupava: ${cargo}` : ""}.`,
+      usuarioId
+    )
+  }
   return {}
 }
 

@@ -6,6 +6,7 @@ import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { lerDadosBancariosForm } from "@/lib/dados-bancarios"
 import { excluirDadoBancarioFiliado, salvarDadoBancarioFiliado } from "@/lib/db/filiacao-dados-bancarios"
+import { anotarNoProntuario } from "@/lib/db/prontuario"
 
 /** Dados bancários na ficha do filiado — só a gestão da filiação edita. */
 
@@ -15,7 +16,7 @@ export async function salvarDadoBancarioFiliadoAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
   const filiadoId = String(formData.get("filiado_id") ?? "")
   if (!UUID.test(filiadoId)) return { erro: "Filiado inválido." }
   const lido = lerDadosBancariosForm(formData)
@@ -28,6 +29,14 @@ export async function salvarDadoBancarioFiliadoAction(
     principal: formData.get("principal") === "on",
   })
   if (erro) return { erro }
+  // Sem banco, conta nem chave: o prontuário é lido por quem não vê a conta.
+  const principal = formData.get("principal") === "on"
+  await anotarNoProntuario({
+    filiacaoId: filiadoId,
+    tipo: "Atualização cadastral",
+    descricao: `Conta bancária ${UUID.test(id) ? "alterada" : "incluída"} pela equipe no painel${principal ? " (marcada como principal)" : ""}.`,
+    usuarioId: sessao.usuario.id as string,
+  })
   revalidatePath(`/painel/filiados/${filiadoId}`)
   return { ok: "Dados bancários salvos." }
 }
@@ -36,12 +45,18 @@ export async function excluirDadoBancarioFiliadoAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
   const filiadoId = String(formData.get("filiado_id") ?? "")
   const id = String(formData.get("dado_id") ?? "")
   if (!UUID.test(filiadoId) || !UUID.test(id)) return { erro: "Dado bancário inválido." }
   const { erro } = await excluirDadoBancarioFiliado(filiadoId, id)
   if (erro) return { erro }
+  await anotarNoProntuario({
+    filiacaoId: filiadoId,
+    tipo: "Atualização cadastral",
+    descricao: "Conta bancária excluída pela equipe no painel.",
+    usuarioId: sessao.usuario.id as string,
+  })
   revalidatePath(`/painel/filiados/${filiadoId}`)
   return { ok: "Dado bancário excluído." }
 }

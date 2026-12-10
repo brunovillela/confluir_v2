@@ -17,6 +17,7 @@ import { regrasFiliacao } from "@/lib/db/organizacao"
 import { carimbosAoCriar, FILIACAO_CONDICOES, formaRecebimento } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { anotarNoProntuario } from "@/lib/db/prontuario"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATA = /^\d{4}-\d{2}-\d{2}$/
@@ -31,7 +32,7 @@ export async function registrarFiliacao(
   _prev: EstadoNovaFiliacao,
   formData: FormData
 ): Promise<EstadoNovaFiliacao> {
-  await requirePermissao("filiacao_gestao")
+  const sessao = await requirePermissao("filiacao_gestao")
 
   const texto = (campo: string) => {
     const v = String(formData.get(campo) ?? "").trim()
@@ -128,6 +129,31 @@ export async function registrarFiliacao(
 
   // Vínculo com a fonte pagadora (opcional)
   const fonte = String(formData.get("fonte_pagadora_id") ?? "")
+
+  // A entrada no quadro fica no prontuário, como na ficha pública e na coletiva.
+  const dataFiliacao = data("data_filiacao")
+  let nomeFonte: string | null = null
+  if (UUID.test(fonte)) {
+    const { data: emp } = await admin
+      .from("empresa")
+      .select("empresa, nome_fantasia, nome_razao")
+      .eq("id", fonte)
+      .maybeSingle()
+    nomeFonte = String(emp?.empresa || emp?.nome_fantasia || emp?.nome_razao || "fonte sem nome")
+  }
+  await anotarNoProntuario({
+    filiacaoId: String(criada.id),
+    tipo: "Filiação",
+    descricao:
+      [
+        "Cadastro criado em Novo filiado (painel)",
+        `condição: ${condicao}`,
+        dataFiliacao ? `data de filiação: ${dataFiliacao.split("-").reverse().join("/")}` : "sem data de filiação",
+        nomeFonte ? `fonte pagadora: ${nomeFonte}` : "sem vínculo com fonte pagadora",
+      ].join("; ") + ".",
+    usuarioId: sessao.usuario.id as string,
+  })
+
   if (UUID.test(fonte)) {
     const { error: erroVinculo } = await admin.from("filiacao_vinculos").insert({
       filiado_id: criada.id,

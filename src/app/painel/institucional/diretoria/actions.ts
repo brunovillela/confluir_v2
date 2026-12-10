@@ -83,7 +83,7 @@ export async function adicionarIntegranteAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao(CHAVE, ALT)
+  const sessao = await requirePermissao(CHAVE, ALT)
   const mandatoId = texto(formData, "mandato_id")
   const nome = texto(formData, "nome")
   const filiacaoId = texto(formData, "filiacao_id")
@@ -98,7 +98,7 @@ export async function adicionarIntegranteAction(
     pode_assinar: texto(formData, "pode_assinar") === "1",
     grupo_id: texto(formData, "grupo_id") || null,
     filiacao_id: filiacaoId || null,
-  })
+  }, sessao.usuario.id)
   if (erro) return { erro }
   revalidatePath(`/painel/institucional/diretoria/${mandatoId}`, "layout")
   return { ok: "Integrante adicionado." }
@@ -139,7 +139,7 @@ export async function atualizarIntegranteAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao(CHAVE, ALT)
+  const sessao = await requirePermissao(CHAVE, ALT)
   const id = texto(formData, "integrante_id")
   const mandatoId = texto(formData, "mandato_id")
   const nome = texto(formData, "nome")
@@ -165,7 +165,7 @@ export async function atualizarIntegranteAction(
           situacao_motivo: texto(formData, "situacao_motivo") || null,
         }
       : {}),
-  })
+  }, sessao.usuario.id)
   if (erro) return { erro }
   if (mandatoId) revalidatePath(`/painel/institucional/diretoria/${mandatoId}`, "layout")
   return { ok: "Integrante salvo." }
@@ -175,12 +175,12 @@ export async function removerIntegranteAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao(CHAVE, ALT)
+  const sessao = await requirePermissao(CHAVE, ALT)
   const id = texto(formData, "integrante_id")
   const mandatoId = texto(formData, "mandato_id")
   if (!id) return { erro: "Integrante inválido." }
 
-  const { erro } = await removerIntegrante(id)
+  const { erro } = await removerIntegrante(id, sessao.usuario.id)
   if (erro) return { erro }
   if (mandatoId) revalidatePath(`/painel/institucional/diretoria/${mandatoId}`, "layout")
   return { ok: "Integrante removido." }

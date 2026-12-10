@@ -3,6 +3,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 import { registrosSeletivos } from "@/lib/db/fontes"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { grafiasDoCpf } from "@/lib/cpf"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
@@ -262,6 +263,8 @@ export async function anotarNoProntuario(p: {
   tipo: string
   descricao: string
   usuarioId: string | null
+  /** Liga a nota à homologação (Jurídico), como no histórico do Bubble. */
+  homologacaoId?: string | null
 }): Promise<void> {
   const admin = await createAdminClient()
   const agora = new Date().toISOString()
@@ -271,6 +274,7 @@ export async function anotarNoProntuario(p: {
     tipo: p.tipo,
     descricao: p.descricao,
     diretor_funcionario_id: p.usuarioId,
+    ...(p.homologacaoId ? { homologacao_id: p.homologacaoId } : {}),
     emp_proprietaria_id: await tenantAtual(),
     origem: "sistema",
     created_at: agora,
@@ -278,6 +282,29 @@ export async function anotarNoProntuario(p: {
   })
   if (error) console.warn(`prontuário: nota não gravada (${error.message})`)
   else invalidarCacheProntuarios()
+}
+
+/**
+ * Uma nota em cada cadastro (não excluído) da pessoa, para operações que a
+ * tela registra pelo CPF — suspensões de direitos, por exemplo.
+ */
+export async function anotarNoProntuarioDoCpf(p: {
+  cpf: string
+  tipo: string
+  descricao: string
+  usuarioId: string | null
+}): Promise<void> {
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("filiacoes")
+    .select("id")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .in("cpf", grafiasDoCpf(p.cpf))
+    .not("filiacao_excluida", "is", true)
+  await anotarNoProntuarioEmLote(
+    (data ?? []).map((f) => ({ filiacaoId: String(f.id), tipo: p.tipo, descricao: p.descricao })),
+    p.usuarioId
+  )
 }
 
 /** Várias notas automáticas de uma vez (ações em massa), em blocos de 500. */

@@ -12,6 +12,7 @@ import { depoisDaResposta } from "@/lib/db/avisos"
 import { avisarMudancasDeCondicao } from "@/lib/db/filiacao-condicao-avisos"
 import { corrigirIdentidade } from "@/lib/db/filiacao-identidade"
 import { anotarNoProntuario } from "@/lib/db/prontuario"
+import { descreverMudancas } from "@/app/portal/cadastro/mudancas"
 import { DATA_AO_ENTRAR, FILIACAO_CONDICOES, type FiliacaoCondicao, formaRecebimento, processoDaCondicao } from "@/lib/filiacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -102,12 +103,21 @@ export async function atualizarCadastroFiliado(
   // data da etapa (só se ainda vazia: uma correção não apaga quando a pessoa
   // ficou ativa de verdade, que conta para a carência), registra no
   // prontuário e, se marcado, avisa o filiado como o Avançar etapa.
-  const { data: atual } = await admin
+  const { data: atualBruto } = await admin
     .from("filiacoes")
-    .select("filiacao_condicao, ficha_assinada_em, filiacao_coletiva_em, filiacao_informada_fonte_em, ativo_em, desfiliacao_informada_fonte_em, inativo_em")
+    .select(
+      [
+        "filiacao_condicao, ficha_assinada_em, filiacao_coletiva_em, filiacao_informada_fonte_em, ativo_em, desfiliacao_informada_fonte_em, inativo_em",
+        "sexo, forma_recebimento, nascimento_data",
+        ...CAMPOS_TEXTO,
+        ...CAMPOS_BOOLEAN,
+      ].join(", ")
+    )
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
     .maybeSingle()
+  // A lista de colunas é montada: o cliente não infere o tipo da linha.
+  const atual = atualBruto as unknown as Record<string, unknown> | null
   if (!atual) return { erro: "Registro não encontrado." }
   const anterior = (atual.filiacao_condicao as string | null) ?? null
   const nova = (dados.filiacao_condicao as string | null) ?? null
@@ -137,6 +147,22 @@ export async function atualizarCadastroFiliado(
   }
   if (count === 0) {
     return { erro: "Registro não encontrado." }
+  }
+
+  // O resto do que a equipe mudou também vai ao prontuário, "campo: de → para",
+  // como já acontece quando o próprio filiado altera pelo portal. A condição
+  // tem a nota dela, logo abaixo.
+  const salvos = { ...dados }
+  if (semFormaRecebimento) delete salvos.forma_recebimento
+  const mudancas = descreverMudancas(atual, salvos)
+  if (mudancas.length > 0) {
+    await anotarNoProntuario({
+      filiacaoId: id,
+      tipo: "Atualização cadastral",
+      descricao: `Cadastro alterado em Editar cadastro (painel): ${mudancas.join("; ")}.`,
+      usuarioId: sessao.usuario.id as string,
+    })
+    revalidatePath(`/painel/filiados/${id}/prontuario`)
   }
 
   if (mudouCondicao) {

@@ -10,8 +10,11 @@ import {
   atualizarHomologacao,
   criarHomologacao,
   gravarParecer,
+  obterHomologacao,
   type DadosHomologacao,
 } from "@/lib/db/juridico"
+import { anotarNoProntuario } from "@/lib/db/prontuario"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { motivoValido } from "@/lib/juridico-constantes"
 
 const CHAVES: [string, string[]] = [
@@ -76,6 +79,43 @@ function lerDados(
   }
 }
 
+/**
+ * Homologação de filiado vai ao prontuário dele, ligada ao registro do
+ * Jurídico (o histórico do Bubble já era assim; o sistema novo não anotava).
+ */
+async function anotarHomologacao(
+  id: string,
+  dados: DadosHomologacao,
+  usuarioId: string,
+  como: "registrada" | "ligada a este filiado"
+): Promise<void> {
+  if (!dados.filiado_id) return
+  let empregador: string | null = null
+  if (dados.fonte_pg_id) {
+    const { data } = await (await createAdminClient())
+      .from("empresa")
+      .select("empresa, nome_fantasia, nome_razao")
+      .eq("id", dados.fonte_pg_id)
+      .maybeSingle()
+    empregador = String(data?.empresa || data?.nome_fantasia || data?.nome_razao || "") || null
+  }
+  const dia = (d: string | null) => (d ? d.split("-").reverse().join("/") : null)
+  await anotarNoProntuario({
+    filiacaoId: dados.filiado_id,
+    tipo: "Homologação",
+    descricao: [
+      `Homologação de ${dia(dados.data)} ${como} no Jurídico`,
+      empregador ? `empregador: ${empregador}` : null,
+      dados.motivo ? `motivo: ${dados.motivo}` : null,
+      dados.data_demissao ? `demissão em ${dia(dados.data_demissao)}` : null,
+    ]
+      .filter(Boolean)
+      .join("; ") + ".",
+    usuarioId,
+    homologacaoId: id,
+  })
+}
+
 /** Sobe o parecer, se veio um PDF no formulário. */
 async function subirParecer(
   formData: FormData,
@@ -99,6 +139,7 @@ export async function criarHomologacaoAction(
 
   const criada = await criarHomologacao(dados!, sessao.usuario.id)
   if (criada.erro) return { erro: criada.erro }
+  await anotarHomologacao(criada.id!, dados!, sessao.usuario.id, "registrada")
 
   // A homologação já foi gravada: se o parecer não subiu, vai para a página
   // dela (com o aviso) em vez de voltar ao formulário — reenviar duplicaria.
@@ -113,7 +154,7 @@ export async function atualizarHomologacaoAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao(...CHAVES)
+  const sessao = await requirePermissao(...CHAVES)
 
   const id = texto(formData, "id")
   if (!id) return { erro: "Homologação inválida." }
@@ -121,8 +162,14 @@ export async function atualizarHomologacaoAction(
   const { dados, erro } = lerDados(formData)
   if (erro) return { erro }
 
+  const antes = await obterHomologacao(id)
   const atualizada = await atualizarHomologacao(id, dados!)
   if (atualizada.erro) return { erro: atualizada.erro }
+  // Só quando o filiado passou a ser este (correção do trabalhador): quem já
+  // tinha a nota não ganha outra a cada edição.
+  if (dados!.filiado_id && antes?.filiado_id !== dados!.filiado_id) {
+    await anotarHomologacao(id, dados!, sessao.usuario.id, "ligada a este filiado")
+  }
 
   const up = await subirParecer(formData, id)
   if (up.erro) return { erro: up.erro }
