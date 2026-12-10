@@ -160,7 +160,7 @@ function Linha({ s }: { s: SemDesconto }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <Link
-        href={`/painel/filiados/lista?busca=${s.cpf}`}
+        href={s.cadastroId ? `/painel/filiados/${s.cadastroId}` : `/painel/filiados/lista?busca=${s.cpf}`}
         className="font-medium underline-offset-2 hover:underline"
       >
         {s.nome ?? "(sem nome)"}

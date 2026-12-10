@@ -40,6 +40,8 @@ const VALIDADE_CACHE_MS = 10 * 60 * 1000
 
 export type Inadimplente = {
   cpf: string
+  /** Cadastro de onde vem o nome mostrado (o primeiro ativo, por id, com nome): o link da tela. */
+  cadastroId: string | null
   nome: string | null
   matricula: string | null
   tipo: string
@@ -70,6 +72,7 @@ export type EmpresaSemRelacao = {
  */
 export type SemDesconto = {
   cpf: string
+  cadastroId: string | null
   nome: string | null
   matricula: string | null
   tipo: string
@@ -662,11 +665,13 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
   const cpfsZerados = new Set(zerados.map((z) => z.cpf))
 
   // Nome e matrícula só de quem entra na lista.
-  const nomePorCpf = new Map<string, { nome: string | null; matricula: string | null }>()
+  const nomePorCpf = new Map<string, { id: string; nome: string | null; matricula: string | null }>()
   for (const f of ativos.values()) {
     if (!f.cpf || (!faltasPorCpf.has(f.cpf) && !cpfsZerados.has(f.cpf))) continue
-    if (!nomePorCpf.has(f.cpf) && f.nome) nomePorCpf.set(f.cpf, { nome: f.nome, matricula: f.matricula })
+    if (!nomePorCpf.has(f.cpf) && f.nome) nomePorCpf.set(f.cpf, { id: f.id, nome: f.nome, matricula: f.matricula })
   }
+  // Sem nome em nenhum cadastro ativo: o link ainda leva a um deles.
+  const cadastroDoCpf = (cpf: string) => nomePorCpf.get(cpf)?.id ?? cadastrosPorCpf.get(cpf)?.[0]?.id ?? null
 
   const idsEmpresas = new Set<string>(semRelacao.keys())
   for (const cpf of faltasPorCpf.keys()) for (const f of pessoas.get(cpf)?.fontes ?? []) idsEmpresas.add(f)
@@ -683,6 +688,7 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
     for (const e of entradas) {
       lista.push({
         cpf,
+        cadastroId: cadastroDoCpf(cpf),
         nome: nomePorCpf.get(cpf)?.nome ?? null,
         matricula: nomePorCpf.get(cpf)?.matricula ?? null,
         tipo: e.tipo,
@@ -709,6 +715,7 @@ export async function relatorioInadimplencia(): Promise<RelatorioInadimplencia> 
   const semDesconto: SemDesconto[] = zerados
     .map((z) => ({
       ...z,
+      cadastroId: cadastroDoCpf(z.cpf),
       nome: nomePorCpf.get(z.cpf)?.nome ?? null,
       matricula: nomePorCpf.get(z.cpf)?.matricula ?? null,
       empresas: empresasDe(z.cpf),
@@ -785,7 +792,7 @@ export async function inadimplenciaDoCpf(
   const cpfDoCadastro = new Map<string, string>()
   const idsPorGrafia = new Map<string, string[]>()
   // Grafia → nome e matrícula, como o relatório: o primeiro ativo (por id) com nome.
-  const ativos = new Map<string, { nome: string | null; matricula: string | null }>()
+  const ativos = new Map<string, { id: string; nome: string | null; matricula: string | null }>()
   const ativosPorGrafia = new Map<string, CadastroAtivo[]>()
   for (const c of cadastros ?? []) {
     const grafia = c.cpf as string
@@ -801,8 +808,8 @@ export async function inadimplenciaDoCpf(
     ])
     const nome = (c.nome_completo as string | null) ?? null
     const atual = ativos.get(grafia)
-    if (!atual) ativos.set(grafia, { nome: nome || null, matricula: nome ? ((c.matricula_sindical as string | null) ?? null) : null })
-    else if (!atual.nome && nome) ativos.set(grafia, { nome, matricula: (c.matricula_sindical as string | null) ?? null })
+    if (!atual) ativos.set(grafia, { id: String(c.id), nome: nome || null, matricula: nome ? ((c.matricula_sindical as string | null) ?? null) : null })
+    else if (!atual.nome && nome) ativos.set(grafia, { id: String(c.id), nome, matricula: (c.matricula_sindical as string | null) ?? null })
   }
   // Quem não é ativo não entra no relatório.
   if (ativos.size === 0) return { configurado: true, regras, itens: [] }
@@ -938,6 +945,7 @@ export async function inadimplenciaDoCpf(
       if (!apurado) continue
       itens.push({
         cpf: grafia,
+        cadastroId: quem.id,
         nome: quem.nome,
         matricula: quem.matricula,
         tipo: regra.tipo,

@@ -356,7 +356,17 @@ export default async function InadimplentesPage({
                         className={i.suspenso ? "opacity-60" : undefined}
                       >
                         <TableCell className="max-w-56 truncate font-medium">
-                          {i.nome ?? "—"}
+                          {i.cadastroId ? (
+                            <Link
+                              href={`/painel/filiados/${i.cadastroId}`}
+                              className="underline-offset-2 hover:underline"
+                              title="Abrir o cadastro"
+                            >
+                              {i.nome ?? "(sem nome)"}
+                            </Link>
+                          ) : (
+                            (i.nome ?? "—")
+                          )}
                           {i.suspenso && (
                             <Badge variant="secondary" className="ml-2">
                               suspenso

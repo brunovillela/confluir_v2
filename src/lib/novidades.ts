@@ -64,6 +64,13 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-11",
+    titulo: "Inadimplentes com acesso direto ao cadastro",
+    itens: [
+      { modulo: "Filiados", texto: "Inadimplentes: o nome do filiado abre o cadastro dele direto, na lista de faltas e na de quem veio sem desconto." },
+    ],
+  },
+  {
     id: "2026-12-10",
     titulo: "Plano de saúde no relatório de funcionários, e-mails bloqueados e campos de formulário iguais",
     itens: [
