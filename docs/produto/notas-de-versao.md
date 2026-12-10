@@ -26,6 +26,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Números de destaque das páginas de Financeiro, Hospedagem, Veículos, Cessão de espaços, Jurídico, Saúde e Aquisição passam a ter o mesmo desenho e a mesma grade, que se ajusta à quantidade de números na linha.
 - Os números de destaque das telas internas (votações, eventos, contratos, projetos, demandas, ofícios, ajudas, custeios, diárias, CIPA, painel de saúde, e-mails e IA da Gestão, ficha do veículo e do condutor) passam a ter o mesmo desenho dos números das páginas de cada módulo.
 
+### Meu perfil
+
+- Meu caixa: o extrato ganhou a entrada Devolução de compra — o dinheiro de uma compra em dinheiro cancelada pelo vendedor, que volta ao caixa.
+
 ### Filiados
 
 - Prontuário: as CATs (comunicações de acidente de trabalho) ligadas ao filiado aparecem na linha do tempo, na data do acidente, com o número e o empregador. Diagnóstico e lesão ficam só em Saúde › CAT. As 1.911 CATs já ligadas entraram no prontuário; desligar a CAT do filiado tira a nota.
@@ -37,6 +41,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Representação Sindical
 
 - Congressos: "Levar ao …" e "Importar planilha" dizem quem não entrou e por quê (base não cadastrada no destino, CPF inválido). Antes, quando os eleitos ficavam de fora por problema, a mensagem dizia "todos já estavam lá".
+
+### Aquisição
+
+- Compra cancelada pelo vendedor: quando a compra foi paga em dinheiro pelo caixa e o dinheiro foi devolvido, o valor volta ao caixa que pagou (entrada Devolução de compra no extrato) e a devolução já fica recebida — antes ficava esperando um crédito no banco e o caixa seguia debitado. Desfazer o cancelamento tira a devolução do saldo.
 
 ### Pessoal
 
