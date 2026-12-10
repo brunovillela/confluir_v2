@@ -9,6 +9,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Geral
 
 - Formulários e filtros: listas de escolha, caixas de texto e campos passam a ter a mesma altura, o mesmo canto e o mesmo fundo em todo o sistema (antes, na mesma linha, uns eram mais altos ou mais escuros que outros). Ao navegar com a tecla Tab, o campo em foco agora ganha o contorno laranja — em muitas listas de escolha nada indicava onde se estava. Os botões Buscar e Limpar dos filtros ficaram da altura dos campos.
+- Quando o servidor fica fora do ar, o endereço da entidade passa a mostrar "Sistema temporariamente indisponível", com o pedido de tentar de novo em alguns minutos. Antes aparecia "Organização não encontrada", como se o endereço estivesse errado, e a mensagem continuava por mais um minuto mesmo depois de o servidor voltar.
 - Busca das listas no celular: o campo de busca não encolhe mais até sobrar só a lupa quando divide a linha com filtros (era o caso de Pessoal → Funcionários); o que não cabe desce para a linha de baixo.
 
 ### Filiados

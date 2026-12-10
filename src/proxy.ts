@@ -99,7 +99,8 @@ export async function proxy(request: NextRequest) {
   // ativo → injeta `x-tenant-id`, lido por `tenantAtual()` no servidor.
   const paginaStatusTenant =
     request.nextUrl.pathname.startsWith("/tenant-inexistente") ||
-    request.nextUrl.pathname.startsWith("/tenant-suspenso")
+    request.nextUrl.pathname.startsWith("/tenant-suspenso") ||
+    request.nextUrl.pathname.startsWith("/tenant-indisponivel")
 
   let tenantId = EMP_PROPRIETARIA_ID
   const sub = subdominioDoHost(request.headers.get("host"))
@@ -114,11 +115,26 @@ export async function proxy(request: NextRequest) {
     // valendo em segundos, sem pagar uma viagem ao banco por request.
     let tenant = tenantDoCache(sub)
     if (!tenant) {
-      const { data } = await admin
+      // Banco fora do ar (ex.: 522 em 10/12/2026) NÃO é "organização
+      // inexistente": sem esta distinção a consulta voltava vazia, a tela dizia
+      // "Organização não encontrada" e o vazio ficava 60 s no cache. Erro ou
+      // demora → página de indisponível (503), sem gravar nada no cache.
+      const { data, error } = await admin
         .from("tenants")
         .select("empresa_id, status")
         .eq("slug", sub)
+        .abortSignal(AbortSignal.timeout(8_000))
         .maybeSingle()
+      if (error) {
+        console.error("[proxy] falha ao resolver o tenant", sub, error)
+        const url = request.nextUrl.clone()
+        url.pathname = "/tenant-indisponivel"
+        url.search = ""
+        const resp = NextResponse.rewrite(url, { status: 503 })
+        resp.headers.set("Retry-After", "60")
+        resp.headers.set("Cache-Control", "no-store")
+        return resp
+      }
       tenant = data ?? null
       guardarTenantNoCache(sub, tenant)
     }
