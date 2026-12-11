@@ -124,6 +124,7 @@ export const COLUNAS_FUNCIONARIOS = [
   { chave: "dependentesMenores14", rotulo: "Menores de 14 anos", grupo: "Dependentes" },
   { chave: "dependentesMenores21", rotulo: "Menores de 21 anos", grupo: "Dependentes" },
   { chave: "dependentesNomes", rotulo: "Dependentes (nome, parentesco e idade)", grupo: "Dependentes" },
+  { chave: "pendencias", rotulo: "Pendências de cadastro", grupo: "Cadastro" },
 ] as const
 
 export type ColunaFuncionario = (typeof COLUNAS_FUNCIONARIOS)[number]["chave"]
@@ -139,17 +140,31 @@ export const ORDENS_FUNCIONARIOS = [
   { chave: "cargo", rotulo: "Cargo" },
   { chave: "lotacao", rotulo: "Lotação" },
   { chave: "feriasPrazo", rotulo: "Prazo das férias" },
+  { chave: "salarioBase", rotulo: "Salário-base" },
+  { chave: "demissao", rotulo: "Desligamento" },
+  { chave: "pendencias", rotulo: "Pendências de cadastro" },
 ] as const
 
 export type FiltrosRelatorioFuncionarios = {
   busca?: string
   situacao?: string
+  /** Filtros de lista aceitam mais de um valor, separados por SEPARADOR_FILTRO. */
   lotacao?: string
   cargo?: string
   departamento?: string
   contrato?: string
   jornada?: string
   sexo?: string
+  funcao?: string
+  estadoCivil?: string
+  escolaridade?: string
+  nivel?: string
+  salarioMin?: string
+  salarioMax?: string
+  demissaoDe?: string
+  demissaoAte?: string
+  /** "com": quem tem alguma pendência de cadastro. */
+  pendencias?: string
   aniversarioMes?: string
   admissaoDe?: string
   admissaoAte?: string
@@ -175,6 +190,15 @@ export const CHAVES_FILTRO_FUNCIONARIOS: (keyof FiltrosRelatorioFuncionarios)[] 
   "contrato",
   "jornada",
   "sexo",
+  "funcao",
+  "estadoCivil",
+  "escolaridade",
+  "nivel",
+  "salarioMin",
+  "salarioMax",
+  "demissaoDe",
+  "demissaoAte",
+  "pendencias",
   "aniversarioMes",
   "admissaoDe",
   "admissaoAte",
@@ -207,6 +231,44 @@ export const MESES = [
 
 /** Valor do filtro de lista que significa "campo vazio". */
 export const SEM_VALOR = "__sem"
+
+/** Filtros de lista com mais de um valor: "Sede|Regional" (o formulário manda repetido). */
+export const SEPARADOR_FILTRO = "|"
+
+/** Filtros de lista (aceitam vários valores e "Não informado"). */
+export const FILTROS_LISTA = [
+  "lotacao",
+  "cargo",
+  "departamento",
+  "funcao",
+  "contrato",
+  "jornada",
+  "sexo",
+  "estadoCivil",
+  "escolaridade",
+  "nivel",
+] as const satisfies readonly (keyof FiltrosRelatorioFuncionarios)[]
+
+/** Valores escolhidos num filtro de lista (sem vazio nem "todos"). */
+export function valoresDoFiltro(v: string | undefined): string[] {
+  return [...new Set((v ?? "").split(SEPARADOR_FILTRO).map((x) => x.trim()).filter((x) => x && x !== "todos"))]
+}
+
+/** Parâmetro da URL (um ou vários) → valor do filtro. Vazio → undefined. */
+export function valorDoParametro(v: string | string[] | null | undefined): string | undefined {
+  const lista = (Array.isArray(v) ? v : v ? [v] : []).flatMap((x) => valoresDoFiltro(x))
+  return lista.length ? [...new Set(lista)].join(SEPARADOR_FILTRO) : undefined
+}
+
+/**
+ * Situação do recorte: "ativos" por padrão. Pedir um período de desligamento
+ * já inclui quem saiu (o formulário manda "ativos" no seletor de situação,
+ * e "ativos que saíram em 2026" não existe).
+ */
+export function situacaoDoFiltro(f: FiltrosRelatorioFuncionarios): string {
+  const s = f.situacao ?? "ativos"
+  return s === "ativos" && (f.demissaoDe || f.demissaoAte) ? "todos" : s
+}
 
 /** Aniversário "no mês corrente": um modelo salvo com ele acompanha o mês. */
 export const MES_ATUAL = "atual"
@@ -260,6 +322,11 @@ export function atalhosRelatorio(hoje: string): { rotulo: string; descricao: str
       rotulo: "Plano de saúde",
       descricao: "Plano, vidas, mensalidade, parte da entidade e desconto do mês",
       filtros: { plano: "com", situacao: "todos", colunas: "nome,planoNome,planoVidas,planoMensalidade,planoEntidade,planoDesconto,planoAlertas" },
+    },
+    {
+      rotulo: "Pendências de cadastro",
+      descricao: "Quem está sem CPF, nascimento, estado civil, jornada, departamento ou outro dado",
+      filtros: { pendencias: "com", ordem: "pendencias", dir: "desc", colunas: "nome,cargo,lotacao,pendencias" },
     },
     {
       rotulo: "Desligados",
@@ -328,17 +395,52 @@ function semAcento(s: string): string {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR")
 }
 
+/** "4.200,50", "4200,5", "R$ 4200" ou "4200.50" → número. */
+function valorEmReais(v: string | undefined): number | null {
+  const t = (v ?? "").replace(/[R$\s]/g, "")
+  return numero(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t)
+}
+
 function numero(v: string | undefined): number | null {
   if (!v || !v.trim()) return null
   const n = Number(v)
   return Number.isFinite(n) ? n : null
 }
 
-/** Filtro de lista: vazio/"todos" passa; SEM_VALOR pede o campo vazio. */
+/** Filtro de lista: nada escolhido passa; vale qualquer um dos valores; SEM_VALOR pede o campo vazio. */
 function confere(valor: string | null, filtro: string | undefined): boolean {
-  if (!filtro || filtro === "todos") return true
-  if (filtro === SEM_VALOR) return !valor
-  return valor === filtro
+  const vals = valoresDoFiltro(filtro)
+  return !vals.length || vals.some((v) => (v === SEM_VALOR ? !valor : valor === v))
+}
+
+/** O mesmo, para campo com vários valores (departamentos, funções). */
+function confereLista(valores: string[], filtro: string | undefined): boolean {
+  const vals = valoresDoFiltro(filtro)
+  return !vals.length || vals.some((v) => (v === SEM_VALOR ? valores.length === 0 : valores.includes(v)))
+}
+
+/** O que falta no cadastro da pessoa (a coluna e o atalho "Pendências de cadastro"). */
+export function pendenciasDeCadastro(l: LinhaRelatorioFuncionario): string[] {
+  const falta: [unknown, string][] = [
+    [l.cpf, "CPF"],
+    [l.nascimento, "nascimento"],
+    [l.sexo, "sexo"],
+    [l.estadoCivil, "estado civil"],
+    [l.escolaridade, "escolaridade"],
+    [l.whatsapp, "WhatsApp"],
+    [l.matricula, "matrícula"],
+    [l.cargo, "cargo"],
+    [l.lotacao, "lotação"],
+    [l.admissao, "admissão"],
+    [l.contrato, "tipo de contrato"],
+    [l.jornada, "jornada"],
+    [l.departamentos.length, "departamento"],
+    [l.nivel, "nível salarial"],
+  ]
+  const p = falta.filter(([v]) => !v).map(([, rotulo]) => rotulo)
+  const semNascimento = (l.dependentesLista ?? []).filter((d) => !d.nascimento).length
+  if (semNascimento) p.push(semNascimento === 1 ? "nascimento de 1 dependente" : `nascimento de ${semNascimento} dependentes`)
+  return p
 }
 
 export function filtrarFuncionarios(
@@ -348,12 +450,14 @@ export function filtrarFuncionarios(
 ): LinhaRelatorioFuncionario[] {
   const termo = semAcento(f.busca?.trim() ?? "")
   const digitos = (f.busca ?? "").replace(/\D/g, "")
-  const situacao = f.situacao ?? "ativos"
+  const situacao = situacaoDoFiltro(f)
   const mes = mesDoAniversario(f.aniversarioMes, hoje)
   const idadeMin = numero(f.idadeMin)
   const idadeMax = numero(f.idadeMax)
   const casaMin = numero(f.tempoCasaMin)
   const casaMax = numero(f.tempoCasaMax)
+  const salarioMin = valorEmReais(f.salarioMin)
+  const salarioMax = valorEmReais(f.salarioMax)
 
   const linhas = base.filter((l) => {
     const ativo = vinculoAtivo(l.demissao, hoje)
@@ -369,9 +473,17 @@ export function filtrarFuncionarios(
     if (!confere(l.contrato, f.contrato)) return false
     if (!confere(l.jornada, f.jornada)) return false
     if (!confere(l.sexo, f.sexo)) return false
-    if (f.departamento && f.departamento !== "todos") {
-      if (f.departamento === SEM_VALOR ? l.departamentos.length > 0 : !l.departamentos.includes(f.departamento)) return false
-    }
+    if (!confere(l.estadoCivil, f.estadoCivil)) return false
+    if (!confere(l.escolaridade, f.escolaridade)) return false
+    if (!confere(l.nivel, f.nivel)) return false
+    if (!confereLista(l.departamentos, f.departamento)) return false
+    if (!confereLista(l.funcoes, f.funcao)) return false
+    if (salarioMin !== null && (l.salarioBase === null || l.salarioBase < salarioMin)) return false
+    if (salarioMax !== null && (l.salarioBase === null || l.salarioBase > salarioMax)) return false
+    if (f.demissaoDe && (!l.demissao || l.demissao < f.demissaoDe)) return false
+    if (f.demissaoAte && (!l.demissao || l.demissao > f.demissaoAte)) return false
+    if (f.pendencias === "com" && pendenciasDeCadastro(l).length === 0) return false
+    if (f.pendencias === "sem" && pendenciasDeCadastro(l).length > 0) return false
     if (mes !== null && (!l.nascimento || Number(l.nascimento.slice(5, 7)) !== mes)) return false
     if (f.admissaoDe && (!l.admissao || l.admissao < f.admissaoDe)) return false
     if (f.admissaoAte && (!l.admissao || l.admissao > f.admissaoAte)) return false
@@ -429,6 +541,19 @@ export function filtrarFuncionarios(
         break
       case "feriasPrazo":
         r = texto(a.ferias?.prazo ?? null, b.ferias?.prazo ?? null)
+        break
+      case "salarioBase": {
+        // Número: sem salário vai para o fim nos dois sentidos.
+        const x = a.salarioBase
+        const y = b.salarioBase
+        r = x === null && y === null ? 0 : x === null ? 1 / fator : y === null ? -1 / fator : x - y
+        break
+      }
+      case "demissao":
+        r = texto(a.demissao, b.demissao)
+        break
+      case "pendencias":
+        r = pendenciasDeCadastro(a).length - pendenciasDeCadastro(b).length
         break
       default:
         r = nome(a, b)
@@ -490,6 +615,8 @@ export function valorDaColuna(l: LinhaRelatorioFuncionario, c: ColunaFuncionario
       return String(dependentesAbaixoDe(l, 21, hoje))
     case "dependentesNomes":
       return (l.dependentesLista ?? []).map((d) => rotuloDependente(d, hoje)).join("; ")
+    case "pendencias":
+      return pendenciasDeCadastro(l).join(", ")
     case "planoNome":
       return l.plano?.planos.join("; ") ?? ""
     case "planoVidas":
@@ -533,12 +660,19 @@ export function rotuloColuna(c: ColunaFuncionario, competenciaPlano?: string | n
 }
 
 /** Valores distintos (não vazios) de um campo, para os selects. */
-export function opcoesDe(base: LinhaRelatorioFuncionario[], campo: "lotacao" | "cargo" | "contrato" | "jornada" | "sexo"): string[] {
+export function opcoesDe(
+  base: LinhaRelatorioFuncionario[],
+  campo: "lotacao" | "cargo" | "contrato" | "jornada" | "sexo" | "estadoCivil" | "escolaridade" | "nivel"
+): string[] {
   return [...new Set(base.map((l) => l[campo]).filter((v): v is string => Boolean(v)))].sort((a, b) => a.localeCompare(b, "pt-BR"))
 }
 
 export function departamentosDe(base: LinhaRelatorioFuncionario[]): string[] {
   return [...new Set(base.flatMap((l) => l.departamentos))].sort((a, b) => a.localeCompare(b, "pt-BR"))
+}
+
+export function funcoesDe(base: LinhaRelatorioFuncionario[]): string[] {
+  return [...new Set(base.flatMap((l) => l.funcoes))].sort((a, b) => a.localeCompare(b, "pt-BR"))
 }
 
 /**
@@ -793,6 +927,11 @@ export function consultaCanonicaRelatorio(entrada: FiltrosRelatorioFuncionarios 
       // As padrão, em qualquer ordem, são "sem escolha" (a tela as mostra na ordem da lista).
       if (cols.length === COLUNAS_PADRAO.length && COLUNAS_PADRAO.every((c) => cols.includes(c))) continue
       v = cols.join(",")
+    } else if ((FILTROS_LISTA as readonly string[]).includes(chave)) {
+      // Vários valores: em ordem, para o mesmo recorte dar o mesmo texto.
+      const vals = valoresDoFiltro(v).sort((a, b) => a.localeCompare(b, "pt-BR"))
+      if (!vals.length) continue
+      v = vals.join(SEPARADOR_FILTRO).slice(0, 400)
     } else {
       v = v.slice(0, 120)
     }
@@ -846,7 +985,7 @@ export function planosPorTitular(
  */
 export function descreverRecorte(f: FiltrosRelatorioFuncionarios, hoje: string): string[] {
   const partes: string[] = []
-  const situacao = f.situacao ?? "ativos"
+  const situacao = situacaoDoFiltro(f)
   partes.push(situacao === "desligados" ? "Desligados" : situacao === "todos" ? "Ativos e desligados" : "Ativos")
   const busca = f.busca?.trim()
   if (busca) partes.push(`Busca: "${busca.slice(0, 60)}"`)
@@ -854,14 +993,20 @@ export function descreverRecorte(f: FiltrosRelatorioFuncionarios, hoje: string):
     ["lotacao", "Lotação", "não informada"],
     ["cargo", "Cargo", "não informado"],
     ["departamento", "Departamento", "nenhum"],
+    ["funcao", "Função", "nenhuma"],
     ["contrato", "Tipo de contrato", "não informado"],
     ["jornada", "Jornada", "não informada"],
     ["sexo", "Sexo", "não informado"],
+    ["estadoCivil", "Estado civil", "não informado"],
+    ["escolaridade", "Escolaridade", "não informada"],
+    ["nivel", "Nível", "sem nível"],
   ]
   for (const [chave, rotulo, vazio] of lista) {
-    const v = f[chave]
-    if (v && v !== "todos") partes.push(`${rotulo}: ${v === SEM_VALOR ? vazio : v}`)
+    const vals = valoresDoFiltro(f[chave])
+    if (vals.length) partes.push(`${rotulo}: ${vals.map((v) => (v === SEM_VALOR ? vazio : v)).join(" ou ")}`)
   }
+  if (f.pendencias === "com") partes.push("Com pendência de cadastro")
+  if (f.pendencias === "sem") partes.push("Cadastro completo")
   const dependentes = { com: "Com dependentes", sem: "Sem dependentes", menores14: "Com dependentes menores de 14 anos" }[f.dependentes ?? ""]
   if (dependentes) partes.push(dependentes)
   const plano = { com: "Titulares do plano de saúde", sem: "Fora do plano de saúde", alerta: "Com alerta no plano de saúde" }[f.plano ?? ""]
@@ -880,10 +1025,20 @@ export function descreverRecorte(f: FiltrosRelatorioFuncionarios, hoje: string):
   }
   faixa("Idade", f.idadeMin, f.idadeMax)
   faixa("Tempo de casa", f.tempoCasaMin, f.tempoCasaMax)
-  if (f.admissaoDe || f.admissaoAte) {
-    const de = f.admissaoDe ? formatarData(f.admissaoDe) : null
-    const ate = f.admissaoAte ? formatarData(f.admissaoAte) : null
-    partes.push(`Admissão: ${de && ate ? `de ${de} a ${ate}` : de ? `a partir de ${de}` : `até ${ate}`}`)
+  const periodo = (rotulo: string, de?: string, ate?: string) => {
+    if (!de && !ate) return
+    const a = de ? formatarData(de) : null
+    const b = ate ? formatarData(ate) : null
+    partes.push(`${rotulo}: ${a && b ? `de ${a} a ${b}` : a ? `a partir de ${a}` : `até ${b}`}`)
+  }
+  periodo("Admissão", f.admissaoDe, f.admissaoAte)
+  periodo("Desligamento", f.demissaoDe, f.demissaoAte)
+  const sMin = valorEmReais(f.salarioMin)
+  const sMax = valorEmReais(f.salarioMax)
+  if (sMin !== null || sMax !== null) {
+    partes.push(
+      `Salário-base: ${sMin !== null && sMax !== null ? `de ${formatarMoeda(sMin)} a ${formatarMoeda(sMax)}` : sMin !== null ? `a partir de ${formatarMoeda(sMin)}` : `até ${formatarMoeda(sMax!)}`}`
+    )
   }
   const ordem = ORDENS_FUNCIONARIOS.find((o) => o.chave === f.ordem)
   if ((ordem && ordem.chave !== "nome") || f.dir === "desc") {

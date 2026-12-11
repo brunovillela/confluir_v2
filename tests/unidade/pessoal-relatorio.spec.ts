@@ -6,6 +6,8 @@ import {
   consultaCanonicaRelatorio,
   COLUNAS_PADRAO,
   csvFuncionarios,
+  pendenciasDeCadastro,
+  valorDoParametro,
   descreverRecorte,
   MES_ATUAL,
   planosPorTitular,
@@ -324,5 +326,45 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     ])
     expect(descreverRecorte({ lotacao: "todos", idadeMin: "25", idadeMax: "34", ordem: "nome" }, HOJE)).toEqual(["Ativos", "Idade: 25 a 34 anos"])
     expect(descreverRecorte({ tempoCasaMin: "1" }, HOJE)).toEqual(["Ativos", "Tempo de casa: 1 ano ou mais"])
+  })
+
+  test("rodada C: vários valores no mesmo filtro, filtros novos e pendências de cadastro", () => {
+    const a = pessoa({ nome: "A", lotacao: "Sede", funcoes: ["Cipa"], estadoCivil: "Casado(a)", escolaridade: "Superior", nivel: "1-A", salarioBase: 3000 })
+    const b = pessoa({ nome: "B", lotacao: "Regional", funcoes: [], estadoCivil: null, salarioBase: 5000 })
+    const c = pessoa({ nome: "C", lotacao: null, demissao: "2026-03-10", salarioBase: null })
+    const todos = [a, b, c]
+    const nomes = (f: Parameters<typeof filtrarFuncionarios>[1]) => filtrarFuncionarios(todos, f, HOJE).map((x) => x.nome)
+    expect(valorDoParametro(["Sede", "Regional", "todos", ""])).toBe("Sede|Regional")
+    expect(valorDoParametro("Sede")).toBe("Sede")
+    expect(valorDoParametro([])).toBeUndefined()
+    expect(nomes({ lotacao: "Sede|Regional" })).toEqual(["A", "B"])
+    expect(nomes({ situacao: "todos", lotacao: "Sede|" + SEM_VALOR })).toEqual(["A", "C"])
+    expect(nomes({ funcao: "Cipa" })).toEqual(["A"])
+    expect(nomes({ funcao: SEM_VALOR })).toEqual(["B"])
+    expect(nomes({ estadoCivil: SEM_VALOR })).toEqual(["B"])
+    expect(nomes({ nivel: "1-A" })).toEqual(["A"])
+    expect(nomes({ salarioMin: "4.000,00" })).toEqual(["B"])
+    expect(nomes({ salarioMax: "R$ 3000" })).toEqual(["A"])
+    // Período de desligamento já inclui quem saiu, mesmo com "ativos" no seletor.
+    expect(nomes({ situacao: "ativos", demissaoDe: "2026-01-01", demissaoAte: "2026-12-31" })).toEqual(["C"])
+    expect(nomes({ ordem: "salarioBase", dir: "desc" })).toEqual(["B", "A"])
+    expect(consultaCanonicaRelatorio({ lotacao: "Sede|Regional" })).toBe(consultaCanonicaRelatorio({ lotacao: "Regional|Sede" }))
+    expect(descreverRecorte({ lotacao: "Sede|" + SEM_VALOR, demissaoDe: "2026-01-01" }, HOJE)).toEqual([
+      "Ativos e desligados",
+      "Lotação: Sede ou não informada",
+      "Desligamento: a partir de 01/01/2026",
+    ])
+    const completo = pessoa({
+      nome: "D", cpf: "1", nascimento: "1990-01-01", sexo: "F", estadoCivil: "x", escolaridade: "x", whatsapp: "1", matricula: "1",
+      cargo: "x", lotacao: "x", admissao: "2020-01-01", contrato: "CLT", jornada: "x", departamentos: ["x"], nivel: "x",
+    })
+    expect(pendenciasDeCadastro(completo)).toEqual([])
+    expect(pendenciasDeCadastro({ ...completo, estadoCivil: null, departamentos: [], dependentesLista: [{ nome: "E", parentesco: null, nascimento: null }] })).toEqual([
+      "estado civil",
+      "departamento",
+      "nascimento de 1 dependente",
+    ])
+    expect(filtrarFuncionarios([completo, b], { pendencias: "com", ordem: "pendencias", dir: "desc" }, HOJE).map((x) => x.nome)).toEqual(["B"])
+    expect(valorDaColuna({ ...completo, cpf: null, jornada: null }, "pendencias", HOJE)).toBe("CPF, jornada")
   })
 })

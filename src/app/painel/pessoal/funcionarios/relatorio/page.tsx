@@ -22,7 +22,9 @@ import {
   consultaCanonicaRelatorio,
   departamentosDe,
   descreverRecorte,
+  FILTROS_LISTA,
   filtrarFuncionarios,
+  funcoesDe,
   MES_ATUAL,
   MESES,
   opcoesDe,
@@ -32,7 +34,10 @@ import {
   rotuloColuna,
   rotuloCompetencia,
   SEM_VALOR,
+  situacaoDoFiltro,
   valorDaColuna,
+  valorDoParametro,
+  valoresDoFiltro,
   type FiltrosRelatorioFuncionarios,
 } from "@/lib/pessoal-relatorio"
 
@@ -41,6 +46,7 @@ import { listarFiltrosSalvos } from "@/lib/db/filtros-salvos"
 
 import { excluirModeloAction, salvarModeloAction } from "./actions"
 import { BotaoImprimirRelatorio } from "./botao-imprimir"
+import { FiltroMultiplo } from "./filtro-multiplo"
 import { ResumoRelatorio } from "./resumo"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { EstadoVazio } from "@/components/estado-vazio"
@@ -50,9 +56,10 @@ export const metadata: Metadata = { title: "Relatório de funcionários — Conf
 
 const DATA = "[color-scheme:light] dark:[color-scheme:dark]"
 
-type Params = FiltrosRelatorioFuncionarios & { col?: string | string[] }
+/** Filtros de lista e as colunas chegam repetidos ("lotacao=A&lotacao=B"). */
+type Params = { [K in keyof FiltrosRelatorioFuncionarios]?: string | string[] } & { col?: string | string[] }
 
-const GRUPOS = ["Pessoa", "Contato", "Vínculo", "Carreira", "Férias", "Plano de saúde", "Dependentes"] as const
+const GRUPOS = ["Pessoa", "Contato", "Vínculo", "Carreira", "Férias", "Plano de saúde", "Dependentes", "Cadastro"] as const
 
 function Filtro({
   nome,
@@ -79,13 +86,9 @@ function Filtro({
   )
 }
 
-/** Opções de um select de lista: Todos + valores + "Não informado". */
-function opcoesLista(valores: string[], todos = "Todos") {
-  return [
-    { valor: "todos", rotulo: todos },
-    ...valores.map((v) => ({ valor: v, rotulo: v })),
-    { valor: SEM_VALOR, rotulo: "Não informado" },
-  ]
+/** Opções de um filtro de lista (vários valores): os valores + "Não informado". */
+function opcoesLista(valores: string[], vazio = "Não informado") {
+  return [...valores.map((v) => ({ valor: v, rotulo: v })), { valor: SEM_VALOR, rotulo: vazio }]
 }
 
 function urlDe(filtros: FiltrosRelatorioFuncionarios): string {
@@ -104,10 +107,18 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
   const hoje = hojeSP()
   const { col, ...brutos } = await searchParams
   // As colunas chegam como checkboxes "col" (uma por coluna) ou como "colunas" (CSV, nos atalhos).
-  const pedido = pedidoDeColunas(col, brutos.colunas)
+  const pedido = pedidoDeColunas(col, typeof brutos.colunas === "string" ? brutos.colunas : undefined)
   const filtros: FiltrosRelatorioFuncionarios = {}
   for (const k of CHAVES_FILTRO_FUNCIONARIOS) {
-    const v = k === "colunas" ? pedido : brutos[k]
+    const bruto = brutos[k]
+    const v =
+      k === "colunas"
+        ? pedido
+        : (FILTROS_LISTA as readonly string[]).includes(k)
+          ? valorDoParametro(bruto)
+          : Array.isArray(bruto)
+            ? bruto[0]
+            : bruto
     if (typeof v === "string" && v) filtros[k] = v
   }
   const colunas = colunasDoPedido(filtros.colunas)
@@ -123,7 +134,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
   const filtroAtivo = CHAVES_FILTRO_FUNCIONARIOS.some(
     (k) => filtros[k] && filtros[k] !== "todos" && !["ordem", "dir", "colunas", "busca"].includes(k) && !(k === "situacao" && filtros[k] === "ativos")
   )
-  const situacao = filtros.situacao ?? "ativos"
+  const situacao = situacaoDoFiltro(filtros)
   const rotuloSituacao = situacao === "desligados" ? "desligado(s)" : situacao === "todos" ? "funcionário(s)" : "ativo(s)"
   // O plano entra no que se vê: colunas do plano ou o filtro por ele.
   const usaPlano = colunas.some((c) => c.startsWith("plano")) || Boolean(filtros.plano && filtros.plano !== "todos")
@@ -231,7 +242,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
               />
             </div>
 
-            <GrupoColapsavel titulo="Filtros" descricao="Situação, lotação, cargo, aniversário, admissão, tempo de casa, férias, plano de saúde, dependentes…" aberto={filtroAtivo}>
+            <GrupoColapsavel titulo="Filtros" descricao="Situação, lotação, cargo, função, estado civil, aniversário, admissão, desligamento, salário, férias, plano de saúde, pendências…" aberto={filtroAtivo}>
               <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-4">
                 <Filtro
                   nome="situacao"
@@ -243,17 +254,96 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                     { valor: "todos", rotulo: "Todos" },
                   ]}
                 />
-                <Filtro nome="lotacao" rotulo="Lotação" valor={filtros.lotacao ?? "todos"} opcoes={opcoesLista(opcoesDe(base, "lotacao"), "Todas")} />
-                <Filtro nome="cargo" rotulo="Cargo" valor={filtros.cargo ?? "todos"} opcoes={opcoesLista(opcoesDe(base, "cargo"))} />
-                <Filtro
+                <FiltroMultiplo
+                  key={`lotacao-${filtros.lotacao ?? ""}`}
+                  nome="lotacao"
+                  rotulo="Lotação"
+                  todos="Todas"
+                  selecionados={valoresDoFiltro(filtros.lotacao)}
+                  opcoes={opcoesLista(opcoesDe(base, "lotacao"))}
+                />
+                <FiltroMultiplo
+                  key={`cargo-${filtros.cargo ?? ""}`}
+                  nome="cargo"
+                  rotulo="Cargo"
+                  todos="Todos"
+                  selecionados={valoresDoFiltro(filtros.cargo)}
+                  opcoes={opcoesLista(opcoesDe(base, "cargo"))}
+                />
+                <FiltroMultiplo
+                  key={`departamento-${filtros.departamento ?? ""}`}
                   nome="departamento"
                   rotulo="Departamento"
-                  valor={filtros.departamento ?? "todos"}
-                  opcoes={opcoesLista(departamentosDe(base))}
+                  todos="Todos"
+                  selecionados={valoresDoFiltro(filtros.departamento)}
+                  opcoes={opcoesLista(departamentosDe(base), "Nenhum departamento")}
                 />
-                <Filtro nome="contrato" rotulo="Tipo de contrato" valor={filtros.contrato ?? "todos"} opcoes={opcoesLista(opcoesDe(base, "contrato"))} />
-                <Filtro nome="jornada" rotulo="Jornada" valor={filtros.jornada ?? "todos"} opcoes={opcoesLista(opcoesDe(base, "jornada"), "Todas")} />
-                <Filtro nome="sexo" rotulo="Sexo" valor={filtros.sexo ?? "todos"} opcoes={opcoesLista(opcoesDe(base, "sexo"))} />
+                <FiltroMultiplo
+                  key={`funcao-${filtros.funcao ?? ""}`}
+                  nome="funcao"
+                  rotulo="Função"
+                  todos="Todas"
+                  selecionados={valoresDoFiltro(filtros.funcao)}
+                  opcoes={opcoesLista(funcoesDe(base), "Nenhuma função")}
+                />
+                <FiltroMultiplo
+                  key={`contrato-${filtros.contrato ?? ""}`}
+                  nome="contrato"
+                  rotulo="Tipo de contrato"
+                  todos="Todos"
+                  selecionados={valoresDoFiltro(filtros.contrato)}
+                  opcoes={opcoesLista(opcoesDe(base, "contrato"))}
+                />
+                <FiltroMultiplo
+                  key={`jornada-${filtros.jornada ?? ""}`}
+                  nome="jornada"
+                  rotulo="Jornada"
+                  todos="Todas"
+                  selecionados={valoresDoFiltro(filtros.jornada)}
+                  opcoes={opcoesLista(opcoesDe(base, "jornada"))}
+                />
+                <FiltroMultiplo
+                  key={`nivel-${filtros.nivel ?? ""}`}
+                  nome="nivel"
+                  rotulo="Nível salarial"
+                  todos="Todos"
+                  selecionados={valoresDoFiltro(filtros.nivel)}
+                  opcoes={opcoesLista(opcoesDe(base, "nivel"), "Sem nível")}
+                />
+                <FiltroMultiplo
+                  key={`sexo-${filtros.sexo ?? ""}`}
+                  nome="sexo"
+                  rotulo="Sexo"
+                  todos="Todos"
+                  selecionados={valoresDoFiltro(filtros.sexo)}
+                  opcoes={opcoesLista(opcoesDe(base, "sexo"))}
+                />
+                <FiltroMultiplo
+                  key={`estadoCivil-${filtros.estadoCivil ?? ""}`}
+                  nome="estadoCivil"
+                  rotulo="Estado civil"
+                  todos="Todos"
+                  selecionados={valoresDoFiltro(filtros.estadoCivil)}
+                  opcoes={opcoesLista(opcoesDe(base, "estadoCivil"))}
+                />
+                <FiltroMultiplo
+                  key={`escolaridade-${filtros.escolaridade ?? ""}`}
+                  nome="escolaridade"
+                  rotulo="Escolaridade"
+                  todos="Todas"
+                  selecionados={valoresDoFiltro(filtros.escolaridade)}
+                  opcoes={opcoesLista(opcoesDe(base, "escolaridade"))}
+                />
+                <Filtro
+                  nome="pendencias"
+                  rotulo="Cadastro"
+                  valor={filtros.pendencias ?? "todos"}
+                  opcoes={[
+                    { valor: "todos", rotulo: "Todos" },
+                    { valor: "com", rotulo: "Com pendência" },
+                    { valor: "sem", rotulo: "Completo" },
+                  ]}
+                />
                 <Filtro
                   nome="dependentes"
                   rotulo="Dependentes"
@@ -320,6 +410,28 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                   <div className="grid gap-1.5">
                     <Label htmlFor="f-admissaoAte">até</Label>
                     <Input id="f-admissaoAte" name="admissaoAte" type="date" defaultValue={filtros.admissaoAte ?? ""} className={DATA} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:col-span-2">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="f-demissaoDe" title="Inclui quem já saiu, mesmo com a situação em Ativos">
+                      Desligamento de
+                    </Label>
+                    <Input id="f-demissaoDe" name="demissaoDe" type="date" defaultValue={filtros.demissaoDe ?? ""} className={DATA} />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="f-demissaoAte">até</Label>
+                    <Input id="f-demissaoAte" name="demissaoAte" type="date" defaultValue={filtros.demissaoAte ?? ""} className={DATA} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:col-span-2">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="f-salarioMin">Salário-base de (R$)</Label>
+                    <Input id="f-salarioMin" name="salarioMin" inputMode="decimal" defaultValue={filtros.salarioMin ?? ""} placeholder="0,00" />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="f-salarioMax">até (R$)</Label>
+                    <Input id="f-salarioMax" name="salarioMax" inputMode="decimal" defaultValue={filtros.salarioMax ?? ""} placeholder="0,00" />
                   </div>
                 </div>
               </div>
@@ -432,7 +544,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                         return (
                           <TableCell
                             key={c}
-                            className={`whitespace-nowrap ${["cpf", "matricula", "idade", "dependentes", "dependentesMenores14", "dependentesMenores21", "salarioBase", "nascimento", "admissao", "demissao", "aniversario", "feriasSaldo", "feriasPrazo", "planoVidas", "planoMensalidade", "planoEntidade", "planoDesconto"].includes(c) ? "tabular-nums" : ""} ${["cargo", "funcoes", "departamentos", "motivoDesligamento", "email", "emailCorporativo"].includes(c) ? "max-w-56 truncate" : ""} ${c === "dependentesNomes" || c === "planoAlertas" ? "min-w-72 !whitespace-normal print:min-w-0" : ""} ${NO_PAPEL}`}
+                            className={`whitespace-nowrap ${["cpf", "matricula", "idade", "dependentes", "dependentesMenores14", "dependentesMenores21", "salarioBase", "nascimento", "admissao", "demissao", "aniversario", "feriasSaldo", "feriasPrazo", "planoVidas", "planoMensalidade", "planoEntidade", "planoDesconto"].includes(c) ? "tabular-nums" : ""} ${["cargo", "funcoes", "departamentos", "motivoDesligamento", "email", "emailCorporativo"].includes(c) ? "max-w-56 truncate" : ""} ${c === "dependentesNomes" || c === "planoAlertas" || c === "pendencias" ? "min-w-72 !whitespace-normal print:min-w-0" : ""} ${NO_PAPEL}`}
                             title={valor.length > 30 ? valor : undefined}
                           >
                             {valor || "—"}

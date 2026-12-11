@@ -8,10 +8,12 @@ import { podeAcessar } from "@/lib/permissoes"
 import {
   categoriasDasColunas,
   CHAVES_FILTRO_FUNCIONARIOS,
+  FILTROS_LISTA,
   colunasDoPedido,
   csvFuncionarios,
   filtrarFuncionarios,
   pedidoDeColunas,
+  valorDoParametro,
   type FiltrosRelatorioFuncionarios,
 } from "@/lib/pessoal-relatorio"
 
@@ -24,7 +26,8 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const filtros: FiltrosRelatorioFuncionarios = {}
   for (const k of CHAVES_FILTRO_FUNCIONARIOS) {
-    const v = searchParams.get(k)
+    // Filtros de lista vêm repetidos (um por valor marcado).
+    const v = (FILTROS_LISTA as readonly string[]).includes(k) ? valorDoParametro(searchParams.getAll(k)) : searchParams.get(k)
     if (v) filtros[k] = v
   }
   // O botão envia o formulário da tela (checkboxes "col"): sai o que está marcado, mesmo sem "Aplicar".
