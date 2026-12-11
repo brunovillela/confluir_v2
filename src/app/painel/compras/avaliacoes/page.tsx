@@ -69,7 +69,7 @@ function DadosOrdem({ ordem }: { ordem: OrdemParaAvaliacao }) {
         {ordem.vencimento && <span>vence {formatarData(ordem.vencimento)}</span>}
         {ordem.forma_pagamento && <span>{ordem.forma_pagamento}</span>}
         <a
-          href={`/painel/financeiro/ordens/${ordem.id}/extrato`}
+          href={`/painel/aprovar/ordens/${ordem.id}/extrato`}
           target="_blank"
           rel="noopener noreferrer"
           className="text-primary hover:underline"

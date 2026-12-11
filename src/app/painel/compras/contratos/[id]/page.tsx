@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/table"
 import { Paginacao } from "@/components/paginacao"
 import { requirePermissao } from "@/lib/auth"
+import { hrefOrdemPara } from "@/lib/ordem-link"
 import {
   buscarContrato,
   carregarOpcoesContrato,
@@ -58,7 +59,7 @@ import {
 import { TIPO_ORDEM_RPA } from "@/lib/rpa-calculo"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
-import { podeAcessar } from "@/lib/permissoes"
+import { podeAcessar, type Permissoes } from "@/lib/permissoes"
 
 import { nomesDosUsuarios } from "@/lib/db/comum"
 import { comPessoasAtuais } from "@/lib/db/opcoes-pessoas"
@@ -697,7 +698,7 @@ export default async function ContratoPage({
                     </TableCell>
                     <TableCell className="max-w-72">
                       <Link
-                        href={`/painel/financeiro/ordens/${o.id}`}
+                        href={hrefOrdemPara(sessao.permissoes, o.id)}
                         className="text-primary tabular-nums hover:underline"
                       >
                         {o.codigo ?? "(sem código)"}
@@ -827,6 +828,7 @@ export default async function ContratoPage({
             ) : (
               <>
                 <TabelaOrdens
+                  permissoes={sessao.permissoes}
                   linhas={pagOrdens.linhas.map((o) => ({
                     o,
                     rotulo:
@@ -869,6 +871,7 @@ export default async function ContratoPage({
               </p>
             ) : (
               <TabelaOrdens
+                  permissoes={sessao.permissoes}
                 linhas={avulsos.map((o) => ({
                   o,
                   rotulo: o.tipo === TIPO_ORDEM_RPA ? "RPA" : o.processo_compra_id ? "Compra" : "Avulso",
@@ -898,6 +901,7 @@ export default async function ContratoPage({
               </summary>
               <div className="mt-2">
                 <TabelaOrdens
+                  permissoes={sessao.permissoes}
                   linhas={anteriores.map((o) => ({
                     o,
                     rotulo: "—",
@@ -988,7 +992,10 @@ function TabelaOrdens({
   formExclusao,
   comMarcacao,
   comAcoes,
+  permissoes,
 }: {
+  /** Quem vê: com o Financeiro, o link abre a ordem; sem, o extrato. */
+  permissoes: Permissoes | null
   linhas: LinhaTabelaOrdem[]
   colunaRotulo: string
   /** Objeto do contrato — tirado da descrição de cada linha. */
@@ -1060,7 +1067,7 @@ function TabelaOrdens({
               </TableCell>
               <TableCell className="max-w-80">
                 <Link
-                  href={`/painel/financeiro/ordens/${o.id}`}
+                  href={hrefOrdemPara(permissoes, o.id)}
                   className="text-primary text-xs whitespace-nowrap tabular-nums hover:underline"
                 >
                   {o.codigo ?? "(sem código)"}
@@ -1083,7 +1090,7 @@ function TabelaOrdens({
               <TableCell className="whitespace-nowrap">
                 {o.temNota ? (
                   <Link
-                    href={`/painel/financeiro/ordens/${o.id}`}
+                    href={hrefOrdemPara(permissoes, o.id)}
                     className="text-success-fg inline-flex items-center gap-1 text-xs hover:underline"
                     title="A nota está na ordem — abrir"
                   >

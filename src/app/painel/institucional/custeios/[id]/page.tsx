@@ -23,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
+import { hrefOrdemPara } from "@/lib/ordem-link"
 import {
   detalheCusteio,
   listarAssessoriasParaCusteio,
@@ -646,7 +647,7 @@ export default async function CusteioPage({
                     )}
                     <TableCell>
                       <Link
-                        href={`/painel/financeiro/ordens/${o.id}`}
+                        href={hrefOrdemPara(sessao.permissoes, o.id)}
                         className="text-primary whitespace-nowrap tabular-nums hover:underline"
                       >
                         {o.codigo ?? "(sem código)"}

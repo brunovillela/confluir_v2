@@ -89,13 +89,28 @@ export default async function AprovarPage() {
                     {o.aposEstorno.correcao ? ` — ${o.aposEstorno.correcao}` : ""}
                   </p>
                 )}
-                <Link
-                  href={o.processo_compra_id ? `/painel/compras/${o.processo_compra_id}` : `/painel/financeiro/ordens/${o.id}/extrato`}
-                  className="text-muted-foreground inline-flex min-h-9 items-center gap-1 text-xs underline underline-offset-4"
-                >
-                  <ExternalLink className="size-3.5" />
-                  Ver detalhes
-                </Link>
+                {/* Extrato pela rota de quem autoriza (11/12/2026): a do Financeiro
+                    barra quem não tem o módulo. A compra é recortada pelo
+                    departamento — por isso o extrato vem sempre, ao lado. */}
+                <div className="flex flex-wrap gap-x-4">
+                  <a
+                    href={`/painel/aprovar/ordens/${o.id}/extrato`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground inline-flex min-h-9 items-center gap-1 text-xs underline underline-offset-4"
+                  >
+                    <ExternalLink className="size-3.5" />
+                    Extrato (PDF)
+                  </a>
+                  {o.processo_compra_id && (
+                    <Link
+                      href={`/painel/compras/${o.processo_compra_id}`}
+                      className="text-muted-foreground inline-flex min-h-9 items-center gap-1 text-xs underline underline-offset-4"
+                    >
+                      Ver a compra
+                    </Link>
+                  )}
+                </div>
                 <DecisaoForm tipo="ordem" id={o.id} resumo={`a ordem de ${formatarMoeda(o.valor_inicial_cobranca ?? 0)}`} rotuloVoltar="Devolver" />
               </CardContent>
             </Card>
