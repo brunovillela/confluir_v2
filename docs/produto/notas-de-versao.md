@@ -42,6 +42,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Funcionários → Relatório: a tabela rola dentro do próprio quadro e o cabeçalho das colunas fica sempre à vista; a barra de rolagem lateral também fica logo abaixo das linhas. Na impressão, nada muda.
 - Funcionários → Relatório: a busca livre procura também em função, lotação, departamento, e-mails, WhatsApp, jornada e nível. Com várias palavras, cada uma precisa aparecer ("ana sede" acha a Ana lotada na Sede); CPF e telefone funcionam com ou sem pontos, traços e parênteses.
 - Funcionários → Relatório: dá para escolher a ordem das colunas. Em Colunas, a faixa Ordem na tabela tem setas para mover cada coluna para a esquerda ou a direita; as recém-marcadas entram no fim e Voltar à ordem padrão desfaz. A ordem vale para a impressão, o Excel, o CSV e os modelos salvos.
+- Funcionários → Relatório: colunas novas de ASO (último exame, vencimento e situação), cidade, bairro e endereço completo, treinamentos feitos e conta bancária (só se há conta e o banco). Filtros por cidade e por situação do ASO, e o atalho Exames (ASO), que mostra primeiro quem está sem ASO ou com ele vencido ou vencendo.
 
 ### Saúde
 

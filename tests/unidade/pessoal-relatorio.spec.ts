@@ -17,6 +17,8 @@ import {
   filtrarFuncionarios,
   formatarTempoDeCasa,
   pedidoDeColunas,
+  situacaoAso,
+  categoriasDasColunas as categoriasNovas,
   moverColuna,
   colunasNaOrdemDaLista,
   resumoFuncionarios,
@@ -446,5 +448,47 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     // Caixas chegam na ordem da lista; vale a ordem escolhida e a nova (whatsapp) vai para o fim; a desmarcada (lotacao) sai.
     expect(pedidoDeColunas(["nome", "whatsapp", "cargo"], undefined, "cargo,lotacao,nome")).toBe("cargo,nome,whatsapp")
     expect(pedidoDeColunas([], "cargo", "nome,cargo")).toBe("cargo")
+  })
+
+  test("ASO, endereço, treinamentos e conta bancária: colunas, filtros e categorias", () => {
+    const ana = pessoa({
+      nome: "Ana",
+      aso: { data: "2025-12-01", tipo: "Periódico", vencimento: "2026-12-31" },
+      endereco: { logradouro: "Rua A", numero: "10", complemento: null, bairro: "Centro", cidade: "Macaé", estado: "RJ", cep: "27900-000" },
+      treinamentos: [{ nome: "NR-05", termino: "2026-03-10" }, { nome: "Compras", termino: null }],
+      contaBancaria: { banco: "Banco do Brasil" },
+    })
+    const bia = pessoa({ nome: "Bia", aso: { data: "2024-01-01", tipo: "Periódico", vencimento: "2026-01-01" } })
+    const caio = pessoa({ nome: "Caio" })
+    const duda = pessoa({ nome: "Duda", aso: { data: "2026-06-01", tipo: "Admissional", vencimento: "2028-06-01" } })
+    const saiu = pessoa({ nome: "Eva", demissao: "2025-01-01" })
+    expect(situacaoAso(ana, HOJE)).toEqual({ chave: "vence", texto: "Vence em 22 dias" })
+    expect(situacaoAso(bia, HOJE)?.chave).toBe("vencido")
+    expect(situacaoAso(caio, HOJE)).toEqual({ chave: "sem", texto: "Sem ASO" })
+    expect(situacaoAso(duda, HOJE)?.chave).toBe("emDia")
+    expect(situacaoAso(saiu, HOJE)).toBeNull()
+    expect(valorDaColuna(ana, "asoUltimo", HOJE)).toBe("01/12/2025 · Periódico")
+    expect(valorDaColuna(ana, "cidade", HOJE)).toBe("Macaé/RJ")
+    expect(valorDaColuna(ana, "endereco", HOJE)).toBe("Rua A, 10 — Centro — Macaé/RJ — CEP 27900-000")
+    expect(valorDaColuna(ana, "treinamentos", HOJE)).toBe("NR-05 (10/03/2026); Compras")
+    expect(valorDaColuna(ana, "contaBancaria", HOJE)).toBe("Sim · Banco do Brasil")
+    expect(valorDaColuna(caio, "contaBancaria", HOJE)).toBe("Não")
+    expect(valorPlanilha(ana, "asoVencimento", HOJE)).toEqual({ data: "2026-12-31" })
+    const l = [ana, bia, caio, duda, saiu]
+    const nomes = (f: Record<string, string>) => filtrarFuncionarios(l, f, HOJE).map((x) => x.nome)
+    expect(nomes({ aso: "atencao" })).toEqual(["Ana", "Bia", "Caio"])
+    expect(nomes({ aso: "sem" })).toEqual(["Caio"])
+    expect(nomes({ cidade: "Macaé" })).toEqual(["Ana"])
+    expect(nomes({ cidade: SEM_VALOR })).toEqual(["Bia", "Caio", "Duda"])
+    expect(nomes({ busca: "centro" })).toEqual(["Ana"])
+    // Sem ASO primeiro, depois vencido, vencendo e em dia.
+    expect(nomes({ ordem: "asoSituacao" })).toEqual(["Caio", "Bia", "Ana", "Duda"])
+    expect(categoriasNovas(["nome", "asoSituacao"])).toEqual(["identificacao", "saude"])
+    expect(categoriasNovas(["nome", "contaBancaria"])).toEqual(["identificacao", "financeiro"])
+    expect(descreverRecorte({ aso: "atencao", cidade: "Macaé" }, HOJE)).toEqual([
+      "Ativos",
+      "Cidade: Macaé",
+      "ASO: precisa de atenção (vencido, vencendo ou sem ASO)",
+    ])
   })
 })

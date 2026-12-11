@@ -10,10 +10,13 @@ import { formatarData } from "@/lib/formato"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import {
   planosPorTitular,
+  type AsoRelatorio,
   type DependenteRelatorio,
+  type EnderecoRelatorio,
   type FeriasRelatorio,
   type LinhaRelatorioFuncionario,
   type PlanoRelatorio,
+  type TreinamentoRelatorio,
 } from "@/lib/pessoal-relatorio"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -97,7 +100,7 @@ export async function baseRelatorioFuncionarios(): Promise<BaseRelatorioFunciona
   const pessoas = lista.linhas.map((f) => f.usuarioId)
   const vinculos = lista.linhas.map((f) => f.id)
 
-  const [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes, periodosFerias, planos] = await Promise.all([
+  const [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes, asos, enderecos, treinamentos, contas, periodosFerias, planos] = await Promise.all([
     admin
       .from("usuarios")
       .select("id, nome_completo, nome_guerra, cpf, data_nascimento, sexo, estado_civil, escolaridade, whatsapp, email")
@@ -145,11 +148,38 @@ export async function baseRelatorioFuncionarios(): Promise<BaseRelatorioFunciona
       .eq("emp_proprietaria_id", emp)
       .in("funcionario_id", pessoas)
       .order("nascimento", { ascending: true, nullsFirst: false }),
+    // ASO não tem tenant: o recorte vem das pessoas (usuários desta entidade). Só data, tipo e vencimento.
+    admin
+      .from("aso")
+      .select("funcionario_id, data, tipo, vencimento, created_at")
+      .in("funcionario_id", pessoas)
+      .order("data", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false }),
+    admin
+      .from("enderecos")
+      .select("usuario_id, logradouro, numero, complemento, bairro, cidade, estado, cep, favorito, created_at")
+      .in("usuario_id", pessoas)
+      .order("favorito", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false }),
+    admin
+      .from("pessoal_treinamentos_alunos")
+      .select("aluno_id, data_inicio, data_termino, treinamento:pessoal_treinamentos(treinamento)")
+      .eq("emp_proprietaria_id", emp)
+      .in("aluno_id", pessoas)
+      .order("data_termino", { ascending: false, nullsFirst: false }),
+    // Só se há conta e o banco: agência, conta e Pix não saem daqui.
+    admin
+      .from("dados_bancarios")
+      .select("usuario_id, banco, favorito, prefere_pix, created_at")
+      .in("usuario_id", pessoas)
+      .is("arquivada_em", null)
+      .order("favorito", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false }),
     // Os mesmos períodos e gozos da tela de Férias (lidos em lotes).
     listarPeriodosFerias(),
     planosDoMes(competencia),
   ])
-  for (const r of [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes]) {
+  for (const r of [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes, asos, enderecos, treinamentos, contas]) {
     if (r.error) throw new Error(`Falha ao montar o relatório de funcionários: ${mensagemErro(r.error)}`)
   }
 
@@ -198,6 +228,45 @@ export async function baseRelatorioFuncionarios(): Promise<BaseRelatorioFunciona
       ...(dependentesDe.get(k) ?? []),
       { nome: txt(d.nome_completo), parentesco: txt(d.grau_parentesco), nascimento: txt(d.nascimento)?.slice(0, 10) ?? null },
     ])
+  }
+
+  // Listas já ordenadas: o primeiro de cada pessoa é o que vale.
+  const asoDe = new Map<string, AsoRelatorio>()
+  for (const a of (asos.data ?? []) as Linha[]) {
+    const k = String(a.funcionario_id)
+    if (!asoDe.has(k)) {
+      asoDe.set(k, { data: txt(a.data)?.slice(0, 10) ?? null, tipo: txt(a.tipo), vencimento: txt(a.vencimento)?.slice(0, 10) ?? null })
+    }
+  }
+  const enderecoDe = new Map<string, EnderecoRelatorio>()
+  for (const e of (enderecos.data ?? []) as Linha[]) {
+    const k = String(e.usuario_id)
+    if (enderecoDe.has(k)) continue
+    const end: EnderecoRelatorio = {
+      logradouro: txt(e.logradouro),
+      numero: txt(e.numero),
+      complemento: txt(e.complemento),
+      bairro: txt(e.bairro),
+      cidade: txt(e.cidade),
+      estado: txt(e.estado),
+      cep: txt(e.cep),
+    }
+    if (Object.values(end).some(Boolean)) enderecoDe.set(k, end)
+  }
+  const treinamentosDe = new Map<string, TreinamentoRelatorio[]>()
+  for (const t of (treinamentos.data ?? []) as Linha[]) {
+    const nome = txt(umaLinha<Linha>(t.treinamento)?.treinamento)
+    if (!nome) continue
+    const k = String(t.aluno_id)
+    const lista = treinamentosDe.get(k) ?? []
+    // Mesmo curso feito mais de uma vez: fica o mais recente.
+    if (!lista.some((x) => x.nome === nome)) lista.push({ nome, termino: txt(t.data_termino)?.slice(0, 10) ?? txt(t.data_inicio)?.slice(0, 10) ?? null })
+    treinamentosDe.set(k, lista)
+  }
+  const contaDe = new Map<string, { banco: string | null }>()
+  for (const c of (contas.data ?? []) as Linha[]) {
+    const k = String(c.usuario_id)
+    if (!contaDe.has(k)) contaDe.set(k, { banco: txt(c.banco) })
   }
 
   const hoje = hojeSP()
@@ -264,6 +333,10 @@ export async function baseRelatorioFuncionarios(): Promise<BaseRelatorioFunciona
       dependentes: (dependentesDe.get(f.usuarioId) ?? []).length,
       dependentesLista: dependentesDe.get(f.usuarioId) ?? [],
       plano: planos.porTitular.get(f.usuarioId) ?? null,
+      aso: asoDe.get(f.usuarioId) ?? null,
+      endereco: enderecoDe.get(f.usuarioId) ?? null,
+      treinamentos: treinamentosDe.get(f.usuarioId) ?? [],
+      contaBancaria: contaDe.get(f.usuarioId) ?? null,
       ferias: feriasDe(f.usuarioId, txt(f.contrato_admissao)?.slice(0, 10) ?? null, txt(f.contrato_demissao)?.slice(0, 10) ?? null),
     }
   })

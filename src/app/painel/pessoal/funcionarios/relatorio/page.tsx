@@ -20,7 +20,9 @@ import {
   COLUNAS_FUNCIONARIOS,
   colunasDoPedido,
   consultaCanonicaRelatorio,
+  cidadesDe,
   departamentosDe,
+  FILTRO_ASO,
   descreverRecorte,
   FILTROS_LISTA,
   filtrarFuncionarios,
@@ -62,7 +64,7 @@ const DATA = "[color-scheme:light] dark:[color-scheme:dark]"
 /** Filtros de lista e as colunas chegam repetidos ("lotacao=A&lotacao=B"). */
 type Params = { [K in keyof FiltrosRelatorioFuncionarios]?: string | string[] } & { col?: string | string[]; ordemColunas?: string | string[] }
 
-const GRUPOS = ["Pessoa", "Contato", "Vínculo", "Carreira", "Férias", "Plano de saúde", "Dependentes", "Cadastro"] as const
+const GRUPOS = ["Pessoa", "Contato", "Vínculo", "Carreira", "Férias", "Plano de saúde", "Dependentes", "Saúde e treinamentos", "Cadastro"] as const
 
 function Filtro({
   nome,
@@ -270,7 +272,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
               />
             </div>
 
-            <GrupoColapsavel titulo="Filtros" descricao="Situação, lotação, cargo, função, estado civil, aniversário, admissão, desligamento, salário, férias, plano de saúde, pendências…" aberto={filtroAtivo}>
+            <GrupoColapsavel titulo="Filtros" descricao="Situação, lotação, cargo, função, cidade, estado civil, aniversário, admissão, desligamento, salário, férias, plano de saúde, ASO, pendências…" aberto={filtroAtivo}>
               <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-4">
                 <Filtro
                   nome="situacao"
@@ -339,6 +341,14 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                   opcoes={opcoesLista(opcoesDe(base, "nivel"), "Sem nível")}
                 />
                 <FiltroMultiplo
+                  key={`cidade-${filtros.cidade ?? ""}`}
+                  nome="cidade"
+                  rotulo="Cidade"
+                  todos="Todas"
+                  selecionados={valoresDoFiltro(filtros.cidade)}
+                  opcoes={opcoesLista(cidadesDe(base), "Sem endereço")}
+                />
+                <FiltroMultiplo
                   key={`sexo-${filtros.sexo ?? ""}`}
                   nome="sexo"
                   rotulo="Sexo"
@@ -399,6 +409,15 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                   rotulo="Férias"
                   valor={filtros.feriasSituacao ?? "todos"}
                   opcoes={[{ valor: "todos", rotulo: "Todas as situações" }, ...ORDEM_SITUACAO.map((c) => ({ valor: c, rotulo: ROTULO_SITUACAO[c] }))]}
+                />
+                <Filtro
+                  nome="aso"
+                  rotulo="ASO"
+                  valor={filtros.aso ?? "todos"}
+                  opcoes={[
+                    { valor: "todos", rotulo: "Todas as situações" },
+                    ...Object.entries(FILTRO_ASO).map(([valor, rotulo]) => ({ valor, rotulo })),
+                  ]}
                 />
                 <Filtro
                   nome="aniversarioMes"

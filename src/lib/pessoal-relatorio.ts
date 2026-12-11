@@ -52,7 +52,29 @@ export type LinhaRelatorioFuncionario = {
   ferias?: FeriasRelatorio | null
   /** Plano de saúde no mês corrente (a mesma conta da conferência do mês). */
   plano?: PlanoRelatorio | null
+  /** ASO mais recente: só data, tipo e vencimento (nunca o parecer nem o arquivo). */
+  aso?: AsoRelatorio | null
+  /** Endereço principal (o favorito, senão o mais recente). */
+  endereco?: EnderecoRelatorio | null
+  /** Treinamentos feitos, do mais recente para o mais antigo. */
+  treinamentos?: TreinamentoRelatorio[]
+  /** Conta para pagamento: só se existe e o banco (nunca agência, conta ou Pix). */
+  contaBancaria?: { banco: string | null } | null
 }
+
+export type AsoRelatorio = { data: string | null; tipo: string | null; vencimento: string | null }
+
+export type EnderecoRelatorio = {
+  logradouro: string | null
+  numero: string | null
+  complemento: string | null
+  bairro: string | null
+  cidade: string | null
+  estado: string | null
+  cep: string | null
+}
+
+export type TreinamentoRelatorio = { nome: string; termino: string | null }
 
 export type PlanoRelatorio = {
   /** "Contrato — Produto" de cada grupo em que a pessoa é titular. */
@@ -93,6 +115,9 @@ export const COLUNAS_FUNCIONARIOS = [
   { chave: "whatsapp", rotulo: "WhatsApp", grupo: "Contato" },
   { chave: "email", rotulo: "E-mail (login)", grupo: "Contato" },
   { chave: "emailCorporativo", rotulo: "E-mail corporativo", grupo: "Contato" },
+  { chave: "cidade", rotulo: "Cidade", grupo: "Contato" },
+  { chave: "bairro", rotulo: "Bairro", grupo: "Contato" },
+  { chave: "endereco", rotulo: "Endereço completo", grupo: "Contato" },
   { chave: "matricula", rotulo: "Matrícula", grupo: "Vínculo" },
   { chave: "cargo", rotulo: "Cargo", grupo: "Vínculo" },
   { chave: "cbo", rotulo: "CBO", grupo: "Vínculo" },
@@ -124,7 +149,12 @@ export const COLUNAS_FUNCIONARIOS = [
   { chave: "dependentesMenores14", rotulo: "Menores de 14 anos", grupo: "Dependentes" },
   { chave: "dependentesMenores21", rotulo: "Menores de 21 anos", grupo: "Dependentes" },
   { chave: "dependentesNomes", rotulo: "Dependentes (nome, parentesco e idade)", grupo: "Dependentes" },
+  { chave: "asoUltimo", rotulo: "Último ASO", grupo: "Saúde e treinamentos" },
+  { chave: "asoVencimento", rotulo: "Vencimento do ASO", grupo: "Saúde e treinamentos" },
+  { chave: "asoSituacao", rotulo: "Situação do ASO", grupo: "Saúde e treinamentos" },
+  { chave: "treinamentos", rotulo: "Treinamentos", grupo: "Saúde e treinamentos" },
   { chave: "pendencias", rotulo: "Pendências de cadastro", grupo: "Cadastro" },
+  { chave: "contaBancaria", rotulo: "Conta bancária", grupo: "Cadastro" },
 ] as const
 
 export type ColunaFuncionario = (typeof COLUNAS_FUNCIONARIOS)[number]["chave"]
@@ -144,6 +174,8 @@ export const ORDENS_FUNCIONARIOS = [
   { chave: "salarioBase", rotulo: "Salário-base" },
   { chave: "demissao", rotulo: "Desligamento" },
   { chave: "pendencias", rotulo: "Pendências de cadastro" },
+  { chave: "asoSituacao", rotulo: "Situação do ASO" },
+  { chave: "asoVencimento", rotulo: "Vencimento do ASO" },
 ] as const
 
 export type FiltrosRelatorioFuncionarios = {
@@ -160,6 +192,9 @@ export type FiltrosRelatorioFuncionarios = {
   estadoCivil?: string
   escolaridade?: string
   nivel?: string
+  cidade?: string
+  /** Situação do ASO: "atencao" (vencido, vencendo ou sem ASO) ou uma das chaves de SituacaoAso. */
+  aso?: string
   salarioMin?: string
   salarioMax?: string
   demissaoDe?: string
@@ -195,6 +230,8 @@ export const CHAVES_FILTRO_FUNCIONARIOS: (keyof FiltrosRelatorioFuncionarios)[] 
   "estadoCivil",
   "escolaridade",
   "nivel",
+  "cidade",
+  "aso",
   "salarioMin",
   "salarioMax",
   "demissaoDe",
@@ -248,6 +285,7 @@ export const FILTROS_LISTA = [
   "estadoCivil",
   "escolaridade",
   "nivel",
+  "cidade",
 ] as const satisfies readonly (keyof FiltrosRelatorioFuncionarios)[]
 
 /** Valores escolhidos num filtro de lista (sem vazio nem "todos"). */
@@ -328,6 +366,11 @@ export function atalhosRelatorio(hoje: string): { rotulo: string; descricao: str
       rotulo: "Pendências de cadastro",
       descricao: "Quem está sem CPF, nascimento, estado civil, jornada, departamento ou outro dado",
       filtros: { pendencias: "com", ordem: "pendencias", dir: "desc", colunas: "nome,cargo,lotacao,pendencias" },
+    },
+    {
+      rotulo: "Exames (ASO)",
+      descricao: "Último exame, vencimento e quem está sem ASO ou com ele vencendo",
+      filtros: { ordem: "asoSituacao", colunas: "nome,lotacao,asoUltimo,asoVencimento,asoSituacao" },
     },
     {
       rotulo: "Desligados",
@@ -435,6 +478,8 @@ function confereBusca(l: LinhaRelatorioFuncionario, palavras: string[]): boolean
     l.emailCorporativo,
     l.jornada,
     l.nivel,
+    l.endereco?.cidade,
+    l.endereco?.bairro,
   ]
     .map((c) => semAcento(c ?? ""))
     .join(" ")
@@ -527,6 +572,12 @@ export function filtrarFuncionarios(
     if (!confere(l.estadoCivil, f.estadoCivil)) return false
     if (!confere(l.escolaridade, f.escolaridade)) return false
     if (!confere(l.nivel, f.nivel)) return false
+    if (!confere(l.endereco?.cidade ?? null, f.cidade)) return false
+    if (f.aso && f.aso !== "todos") {
+      const a = situacaoAso(l, hoje)
+      if (!a) return false
+      if (f.aso === "atencao" ? !["vencido", "vence", "sem"].includes(a.chave) : a.chave !== f.aso) return false
+    }
     if (!confereLista(l.departamentos, f.departamento)) return false
     if (!confereLista(l.funcoes, f.funcao)) return false
     if (salarioMin !== null && (l.salarioBase === null || l.salarioBase < salarioMin)) return false
@@ -608,6 +659,12 @@ export function chaveDeOrdem(l: LinhaRelatorioFuncionario, c: ColunaFuncionario 
       const n = pendenciasDeCadastro(l).length
       return n
     }
+    case "asoSituacao": {
+      const a = situacaoAso(l, hoje)
+      return a ? ORDEM_ASO.indexOf(a.chave) : null
+    }
+    case "treinamentos":
+      return (l.treinamentos ?? []).length || null
     default: {
       const v = valorPlanilha(l, c, hoje)
       if (v === null) return null
@@ -678,6 +735,22 @@ export function valorDaColuna(l: LinhaRelatorioFuncionario, c: ColunaFuncionario
       return (l.dependentesLista ?? []).map((d) => rotuloDependente(d, hoje)).join("; ")
     case "pendencias":
       return pendenciasDeCadastro(l).join(", ")
+    case "cidade":
+      return [l.endereco?.cidade, l.endereco?.estado].filter(Boolean).join("/")
+    case "bairro":
+      return l.endereco?.bairro ?? ""
+    case "endereco":
+      return enderecoPorExtenso(l.endereco)
+    case "asoUltimo":
+      return l.aso?.data ? [formatarData(l.aso.data), l.aso.tipo].filter(Boolean).join(" · ") : (l.aso?.tipo ?? "")
+    case "asoVencimento":
+      return l.aso?.vencimento ? formatarData(l.aso.vencimento) : ""
+    case "asoSituacao":
+      return situacaoAso(l, hoje)?.texto ?? ""
+    case "treinamentos":
+      return (l.treinamentos ?? []).map((t) => (t.termino ? `${t.nome} (${formatarData(t.termino)})` : t.nome)).join("; ")
+    case "contaBancaria":
+      return l.contaBancaria ? ["Sim", l.contaBancaria.banco].filter(Boolean).join(" · ") : "Não"
     case "planoNome":
       return l.plano?.planos.join("; ") ?? ""
     case "planoVidas":
@@ -732,6 +805,50 @@ export function departamentosDe(base: LinhaRelatorioFuncionario[]): string[] {
   return [...new Set(base.flatMap((l) => l.departamentos))].sort((a, b) => a.localeCompare(b, "pt-BR"))
 }
 
+export function cidadesDe(base: LinhaRelatorioFuncionario[]): string[] {
+  return [...new Set(base.map((l) => l.endereco?.cidade).filter((v): v is string => Boolean(v)))].sort((a, b) => a.localeCompare(b, "pt-BR"))
+}
+
+/** Janela do aviso de ASO: a mesma dos vencimentos do painel (90 dias). */
+export const DIAS_AVISO_ASO = 90
+
+export type SituacaoAso = "sem" | "vencido" | "vence" | "semVencimento" | "emDia"
+
+/** Ordem de atenção: sem ASO e vencido primeiro. */
+export const ORDEM_ASO: SituacaoAso[] = ["sem", "vencido", "vence", "semVencimento", "emDia"]
+
+export const FILTRO_ASO = {
+  atencao: "Precisa de atenção (vencido, vencendo ou sem ASO)",
+  vencido: "Vencido",
+  vence: `Vence em até ${DIAS_AVISO_ASO} dias`,
+  sem: "Sem ASO",
+  semVencimento: "Sem vencimento",
+  emDia: "Em dia",
+} as const
+
+/**
+ * Situação do ASO (11/12/2026). Só de quem está ativo — para quem saiu não
+ * faz sentido cobrar exame. Vale o ASO mais recente.
+ */
+export function situacaoAso(l: Pick<LinhaRelatorioFuncionario, "aso" | "demissao">, hoje: string): { chave: SituacaoAso; texto: string } | null {
+  if (!vinculoAtivo(l.demissao, hoje)) return null
+  if (!l.aso) return { chave: "sem", texto: "Sem ASO" }
+  const v = l.aso.vencimento
+  if (!v) return { chave: "semVencimento", texto: "Sem vencimento" }
+  if (v < hoje) return { chave: "vencido", texto: `Vencido em ${formatarData(v)}` }
+  const dias = Math.round((Date.parse(v + "T12:00:00Z") - Date.parse(hoje.slice(0, 10) + "T12:00:00Z")) / 86400000)
+  if (dias <= DIAS_AVISO_ASO) return { chave: "vence", texto: dias === 0 ? "Vence hoje" : `Vence em ${dias} dia${dias === 1 ? "" : "s"}` }
+  return { chave: "emDia", texto: "Em dia" }
+}
+
+/** "Rua X, 10, apto 2 — Centro — Macaé/RJ — CEP 27900-000". */
+export function enderecoPorExtenso(e: EnderecoRelatorio | null | undefined): string {
+  if (!e) return ""
+  const rua = [e.logradouro, e.numero, e.complemento].filter(Boolean).join(", ")
+  const cidade = [e.cidade, e.estado].filter(Boolean).join("/")
+  return [rua, e.bairro, cidade, e.cep ? `CEP ${e.cep}` : null].filter(Boolean).join(" — ")
+}
+
 export function funcoesDe(base: LinhaRelatorioFuncionario[]): string[] {
   return [...new Set(base.flatMap((l) => l.funcoes))].sort((a, b) => a.localeCompare(b, "pt-BR"))
 }
@@ -776,6 +893,10 @@ export function valorPlanilha(l: LinhaRelatorioFuncionario, c: ColunaFuncionario
       return data(l.demissao)
     case "feriasPrazo":
       return data(l.ferias?.prazo)
+    case "asoUltimo":
+      return data(l.aso?.data)
+    case "asoVencimento":
+      return data(l.aso?.vencimento)
     case "idade":
       return idade(l, hoje)
     case "salarioBase":
@@ -805,14 +926,16 @@ export function valorPlanilha(l: LinhaRelatorioFuncionario, c: ColunaFuncionario
 
 /** Largura da coluna na planilha, em caracteres. */
 export function larguraPlanilha(c: ColunaFuncionario): number {
-  if (c === "nome" || c === "dependentesNomes" || c === "planoAlertas" || c === "pendencias") return c === "nome" ? 36 : 50
+  if (c === "nome" || c === "dependentesNomes" || c === "planoAlertas" || c === "pendencias" || c === "endereco" || c === "treinamentos")
+    return c === "nome" ? 36 : 50
+  if (c === "asoSituacao" || c === "contaBancaria" || c === "cidade" || c === "bairro") return 22
   if (c === "email" || c === "emailCorporativo" || c === "cargo" || c === "funcoes" || c === "departamentos" || c === "planoNome") return 30
   if (c === "motivoDesligamento" || c === "feriasSituacao" || c === "jornada" || c === "nivel") return 26
   if (c === "idade" || c === "sexo" || c === "dependentes" || c === "dependentesMenores14" || c === "dependentesMenores21" || c === "planoVidas") return 10
   return 16
 }
 
-export type CategoriaColuna = "identificacao" | "cpf" | "trabalhista" | "financeiro"
+export type CategoriaColuna = "identificacao" | "cpf" | "trabalhista" | "financeiro" | "saude"
 
 /** Categorias de dado pessoal que as colunas escolhidas levam (livro de exportações). */
 export function categoriasDasColunas(colunas: ColunaFuncionario[]): CategoriaColuna[] {
@@ -820,7 +943,9 @@ export function categoriasDasColunas(colunas: ColunaFuncionario[]): CategoriaCol
   const cats: CategoriaColuna[] = ["identificacao"]
   if (colunas.includes("cpf")) cats.push("cpf")
   if (colunas.some((c) => grupo(c) === "Vínculo" || grupo(c) === "Férias")) cats.push("trabalhista")
-  if (colunas.some((c) => grupo(c) === "Carreira" || grupo(c) === "Plano de saúde")) cats.push("financeiro")
+  if (colunas.some((c) => grupo(c) === "Carreira" || grupo(c) === "Plano de saúde" || c === "contaBancaria")) cats.push("financeiro")
+  if (colunas.some((c) => c.startsWith("aso"))) cats.push("saude")
+  if (colunas.includes("treinamentos") && !cats.includes("trabalhista")) cats.push("trabalhista")
   return cats
 }
 
@@ -1127,6 +1252,7 @@ export function descreverRecorte(f: FiltrosRelatorioFuncionarios, hoje: string):
     ["estadoCivil", "Estado civil", "não informado"],
     ["escolaridade", "Escolaridade", "não informada"],
     ["nivel", "Nível", "sem nível"],
+    ["cidade", "Cidade", "não informada"],
   ]
   for (const [chave, rotulo, vazio] of lista) {
     const vals = valoresDoFiltro(f[chave])
@@ -1138,6 +1264,10 @@ export function descreverRecorte(f: FiltrosRelatorioFuncionarios, hoje: string):
   if (dependentes) partes.push(dependentes)
   const plano = { com: "Titulares do plano de saúde", sem: "Fora do plano de saúde", alerta: "Com alerta no plano de saúde" }[f.plano ?? ""]
   if (plano) partes.push(plano)
+  if (f.aso && f.aso !== "todos" && f.aso in FILTRO_ASO) {
+    const t: string = FILTRO_ASO[f.aso as keyof typeof FILTRO_ASO]
+    partes.push(`ASO: ${t.charAt(0).toLocaleLowerCase("pt-BR")}${t.slice(1)}`)
+  }
   if (f.feriasSituacao && f.feriasSituacao !== "todos" && f.feriasSituacao in ROTULO_SITUACAO) {
     partes.push(`Férias: ${ROTULO_SITUACAO[f.feriasSituacao as ChaveSituacao]}`)
   }
