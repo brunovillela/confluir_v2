@@ -49,6 +49,8 @@ modulo,tabela,coluna,categoria,titulares,descricao
 "plataforma","auth_identidades","","identificacao","filiados, trabalhadores não filiados","Quem é a conta Supabase Auth no tenant (CPF do filiado ou do trabalhador não filiado). Só o servidor grava, após prova de posse do e-mail."
 "plataforma","auth_identidades","cpf","identificacao","filiados, trabalhadores não filiados",""
 "plataforma","auth_identidades","nome","identificacao","filiados, trabalhadores não filiados",""
+"plataforma","auth_senhas_portal","","identificacao","filiados","A conta de acesso em que o filiado gravou a senha por último (portal ou link de senha), por CPF no tenant: a entrada por CPF e senha confere essa conta. Só o servidor grava; só a função auth_contas_com_senha lê."
+"plataforma","auth_senhas_portal","cpf","identificacao","filiados",""
 "plataforma","auth_vinculos_pendentes","","identificacao","filiados, trabalhadores não filiados","Par e-mail↔CPF derivado pelo servidor antes de enviar o código de acesso; consumido após o código ser conferido. Expira junto com o código."
 "plataforma","auth_vinculos_pendentes","email","identificacao","filiados, trabalhadores não filiados",""
 "plataforma","auth_vinculos_pendentes","cpf","identificacao","filiados, trabalhadores não filiados",""

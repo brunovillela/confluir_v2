@@ -82,6 +82,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Entrada com CPF e senha: passa a valer também a senha criada depois de entrar pelo código que chegou no e-mail da empresa. Em Meu cadastro, ao mexer nos e-mails, um aviso diz quando a senha com que você entrava deixa de valer e como criar outra — inclusive quando você salva pelo primeiro acesso.
 - Eventos e Hospedagem fora do portal: as suas inscrições, reservas e pedidos por vir continuam na página, com o caminho para cancelar o que ainda se cancela (e o envio da foto, quando o evento pede); os dos próximos 30 dias aparecem também no Início, com uma nota.
 - Minha filiação: o pedido de desfiliação é aceito mesmo quando o Atendimento não oferece o assunto Cadastro, e o Acompanhar leva direto ao pedido. Quem perdeu o prazo de desistência da filiação coletiva é levado a Minha filiação para pedir a desfiliação.
+- Esqueci minha senha: a senha nova vale na entrada por CPF mesmo quando o código chegou no e-mail da empresa e ainda havia uma senha antiga no outro e-mail — vale sempre a última senha criada.
 
 ## 10/12/2026 — Plano de saúde no relatório de funcionários, e-mails bloqueados e campos de formulário iguais
 

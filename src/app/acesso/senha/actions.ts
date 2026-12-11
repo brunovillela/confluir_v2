@@ -9,6 +9,7 @@ import { redirect } from "next/navigation"
 import { diagnosticarLinkRecusado, registrarLinkAceito } from "@/lib/auth-diagnostico"
 import { textoValidade, VALIDADE_LINK_EMAIL_SEGUNDOS } from "@/lib/auth-email-constantes"
 import { descreveErroAuth } from "@/lib/contas"
+import { registrarSenhaGravada } from "@/lib/entrada-senha"
 import { mensagemSenhaRecusada } from "@/lib/senha-recusa"
 import { createClient } from "@/lib/supabase/server"
 
@@ -103,6 +104,10 @@ export async function criarSenhaPeloLink(
     return { erro: mensagemSenhaRecusada(erroSenha as Parameters<typeof mensagemSenhaRecusada>[0]) }
   }
   jar.delete({ name: COOKIE_LINK, path: "/acesso/senha" })
+  // Senha de filiado (link do "Esqueci minha senha" do /login, convite):
+  // esta conta passa a ser a que a entrada por CPF confere. Não muda o
+  // resultado: sem o registro, vale a regra de antes.
+  await registrarSenhaGravada(user)
 
   const destino = destinoPedido.startsWith("/") && !destinoPedido.startsWith("//")
     ? destinoPedido

@@ -2,7 +2,7 @@
 
 # Dicionário de dados do Confluir
 
-Gerado a partir do banco de produção (catálogo do Postgres + comentários). **519 tabelas** no schema `public`, **316** com dado pessoal (1699 colunas etiquetadas).
+Gerado a partir do banco de produção (catálogo do Postgres + comentários). **520 tabelas** no schema `public`, **317** com dado pessoal (1700 colunas etiquetadas).
 
 - Etiquetas LGPD: cada tabela termina o comentário com `[lgpd:<categorias>|titulares:<quem>]` e cada coluna com dado pessoal com `[lgpd:<categoria>]` (Onda A4).
 - Para mudar uma descrição ou classificação: migração com `comment on …` (`npm run db:nova`), aplicar, e `npm run db:dicionario`.
@@ -14,7 +14,7 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 
 | Categoria | Tabelas |
 |---|---|
-| identificação | 229 |
+| identificação | 230 |
 | **sensível: sindical** | 77 |
 | trabalhista | 66 |
 | financeiro | 53 |
@@ -41,4 +41,4 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 | Veículos e condutores | 24 | 15 | [dicionario/veiculos.md](dicionario/veiculos.md) | [er/veiculos.md](er/veiculos.md) |
 | Comunicação, eventos e avisos | 32 | 11 | [dicionario/comunicacao.md](dicionario/comunicacao.md) | [er/comunicacao.md](er/comunicacao.md) |
 | Ferramentas administrativas | 22 | 11 | [dicionario/ferramentas.md](dicionario/ferramentas.md) | [er/ferramentas.md](er/ferramentas.md) |
-| Plataforma, acesso e auditoria | 45 | 30 | [dicionario/plataforma.md](dicionario/plataforma.md) | [er/plataforma.md](er/plataforma.md) |
+| Plataforma, acesso e auditoria | 46 | 31 | [dicionario/plataforma.md](dicionario/plataforma.md) | [er/plataforma.md](er/plataforma.md) |

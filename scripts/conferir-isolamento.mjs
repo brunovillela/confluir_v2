@@ -75,6 +75,10 @@ const SO_DO_SERVIDOR = new Set([
   // Confirmação do link único pelo bot: o webhook atende todas as entidades e
   // o token carrega a entidade (lib/db/votacao-telegram.ts).
   "votacao_telegram_confirmacoes",
+  // Conta da última senha do portal, por CPF: gravada pelo service role
+  // (registrarSenhaGravada, lib/entrada-senha.ts) e lida só pela função
+  // auth_contas_com_senha.
+  "auth_senhas_portal",
 ])
 
 // Mesmo token do createAdminClient (src/lib/supabase/admin.ts → jwtDoTenant).

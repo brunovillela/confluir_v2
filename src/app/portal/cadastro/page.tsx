@@ -25,6 +25,7 @@ import { cadastroDoFiliado } from "@/lib/db/filiado-portal"
 import { bloqueioDaParte, opcoesDaParte, rotasDesabilitadas } from "@/lib/db/portal-partes"
 import { primeiroAcessoDaSessao } from "@/lib/db/portal-primeiro-acesso"
 import { marcosDaTrilha, ROTULOS_FORMA_RECEBIMENTO } from "@/lib/filiacao"
+import { emailsParaASenha, MAX_EMAILS_SENHA } from "@/lib/email-da-senha"
 import { formatarData } from "@/lib/formato"
 import { opcoesPadrao } from "@/lib/portal-partes-constantes"
 
@@ -115,11 +116,18 @@ export default async function CadastroPage({
     primeiroAcessoDaSessao(),
   ])
   const pausado = pausa !== null
-  // Depois de trocar o e-mail de acesso, a sessão segue na conta do e-mail
-  // que saiu do cadastro: a senha criada agora iria para ela, e a entrada por
-  // CPF só confere contas de e-mails do cadastro (lib/email-da-senha.ts).
+  // A senha criada aqui vai para a conta da sessão, e a entrada por CPF passa
+  // a conferir essa conta (marca da última senha, lib/email-da-senha.ts) — só
+  // que ela só enxerga o e-mail de sempre e os que recebem o código. Fora
+  // deles: a conta do e-mail que saiu do cadastro (depois de trocar o e-mail
+  // de acesso) ou a de um e-mail além dos que recebem o código.
   const emailDaConta = sessao?.user.email?.trim().toLowerCase() ?? null
   const contaForaDoCadastro = !!emailDaConta && filiado.emails.length > 0 && !filiado.emails.includes(emailDaConta)
+  const contaForaDaEntrada =
+    contaForaDoCadastro ||
+    (!!emailDaConta &&
+      filiado.emails.length > 0 &&
+      !emailsParaASenha(filiado.email, filiado.emails, MAX_EMAILS_SENHA).includes(emailDaConta))
   // Mudança de emprego (item 34): as empresas da entidade e o pedido em análise.
   const [empresasDaEntidade, mudancaPendente] = await Promise.all([
     opcoesFontesPublicas().catch(() => []),
@@ -456,11 +464,12 @@ export default async function CadastroPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {contaForaDoCadastro ? (
+              {contaForaDaEntrada ? (
                 <p className="text-muted-foreground text-sm">
-                  Você entrou pelo e-mail que saiu do seu cadastro, e a senha criada agora ficaria ligada a ele — a
-                  entrada por CPF não a encontraria. Saia e entre pelo código enviado ao seu e-mail de acesso; depois,
-                  crie a senha aqui.
+                  {contaForaDoCadastro
+                    ? "Você entrou pelo e-mail que saiu do seu cadastro, e a senha criada agora ficaria ligada a ele — a entrada por CPF não a encontraria."
+                    : "Você entrou por um e-mail que não recebe o código de acesso, e a senha criada agora ficaria ligada a ele — a entrada por CPF não a encontraria."}{" "}
+                  Saia e entre pelo código enviado ao seu e-mail de acesso; depois, crie a senha aqui.
                 </p>
               ) : (
                 <AcaoVisualizacao preview={preview}>

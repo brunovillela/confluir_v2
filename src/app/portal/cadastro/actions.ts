@@ -259,7 +259,7 @@ export async function atualizarMeuCadastro(
   if (tocouEmails) {
     const depois = await buscarFiliadoPorCpf(filiado.cpf).catch(() => null)
     if (!depois || !mesmosEmailsDaSenha(filiado, depois)) {
-      const comSenha = depois ? await contasComSenha(emailsDaComparacao(filiado, depois)) : null
+      const comSenha = depois ? await contasComSenha(emailsDaComparacao(filiado, depois), filiado.cpf) : null
       const perde = depois ? senhaDeixaDeValer({ antes: filiado, depois, comSenha }) : null
       if (trocaConfirmada) aviso = perde === false ? "email" : "email-senha"
       // Sem troca, o texto diz que o e-mail da senha saiu do cadastro: só

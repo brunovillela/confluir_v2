@@ -64,6 +64,10 @@ erDiagram
     uuid auth_user_id PK
     uuid emp_proprietaria_id PK,FK
   }
+  auth_senhas_portal {
+    uuid emp_proprietaria_id PK,FK
+    text cpf PK
+  }
   auth_vinculos_pendentes {
     uuid id PK
     uuid emp_proprietaria_id FK

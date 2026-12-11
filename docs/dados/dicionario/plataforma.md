@@ -2,7 +2,7 @@
 
 # Plataforma, acesso e auditoria
 
-45 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
+46 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -19,6 +19,7 @@
 | [auditoria_regras](#auditoria_regras) | — | Configuração por tenant das regras de auditoria automática das ordens de pagamento: para cada origem e código de regra, a severidade e os pa… |
 | [auth_codigos_envios](#auth_codigos_envios) | identificação | Registro de cada envio de código de acesso por e-mail (lib/codigo-acesso.ts), usado para limitar a frequência de envios por endereço. |
 | [auth_identidades](#auth_identidades) | identificação | Quem é a conta Supabase Auth no tenant (CPF do filiado ou do trabalhador não filiado). Só o servidor grava, após prova de posse do e-mail. |
+| [auth_senhas_portal](#auth_senhas_portal) | identificação | A conta de acesso em que o filiado gravou a senha por último (portal ou link de senha), por CPF no tenant: a entrada por CPF e senha confere… |
 | [auth_vinculos_pendentes](#auth_vinculos_pendentes) | identificação | Par e-mail↔CPF derivado pelo servidor antes de enviar o código de acesso; consumido após o código ser conferido. Expira junto com o código. |
 | [email_avisos](#email_avisos) | — | Avisos do e-mail já dados à Gestão (Gestão › E-mail, 27/11/2026 — fase 5): teto e cota a 80%/100%, rejeição alta, chave da conta própria rec… |
 | [email_bloqueios](#email_bloqueios) | identificação | Endereços de e-mail que o sistema não usa mais (Gestão › E-mail, 26/11/2026): rejeição definitiva informada pelo provedor ou bloqueio à mão.… |
@@ -355,6 +356,24 @@ Quem é a conta Supabase Auth no tenant (CPF do filiado ou do trabalhador não f
 Checks: `auth_identidades_cpf_check` `CHECK ((cpf ~ '^[0-9]{11}$'::text))`; `auth_identidades_tipo_check` `CHECK ((tipo = ANY (ARRAY['filiado'::text, 'nao_filiado'::text])))`; `auth_identidades_vinculada_por_check` `CHECK ((vinculada_por = ANY (ARRAY['senha'::text, 'codigo'::text, 'migracao'::text])))`
 
 Índices: `auth_identidades_cpf_unico`, `auth_identidades_pkey`
+
+## auth_senhas_portal
+
+A conta de acesso em que o filiado gravou a senha por último (portal ou link de senha), por CPF no tenant: a entrada por CPF e senha confere essa conta. Só o servidor grava; só a função auth_contas_com_senha lê.
+
+- **LGPD:** identificação · titulares: filiados
+- **RLS:** ligado · policies: **nenhuma**
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| 🔑 `cpf` | text | não |  |  | identificação |  |
+| `auth_user_id` | uuid | não |  |  |  | Conta de acesso (e-mail) que recebeu a senha. |
+| `gravada_em` | timestamp with time zone | não | `now()` |  |  | Quando a senha foi gravada. |
+
+Checks: `auth_senhas_portal_cpf_check` `CHECK ((cpf ~ '^[0-9]{11}$'::text))`
+
+Índices: `auth_senhas_portal_pkey`
 
 ## auth_vinculos_pendentes
 
