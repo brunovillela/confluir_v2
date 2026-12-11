@@ -8,6 +8,7 @@ import { conferirComunicado, regraEfetiva } from "@/lib/repasse"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { leituraProtegida } from "@/lib/leitura-protegida"
 
 /**
  * Inclusões e exclusões de desconto em folha a comunicar às empresas
@@ -153,17 +154,24 @@ export async function pendenciasDeDesconto(empresaId?: string): Promise<Pendenci
   return { disponivel: true, desde: regras.desde, itens }
 }
 
-const cacheContagem = new Map<string, { expira: number; valor: Map<string, { inclusoes: number; exclusoes: number }> }>()
+// Leitura única + pausa após falha (lib/leitura-protegida.ts): os contadores
+// do painel chamam isto a cada 60 s em cada aba.
+const contagemProtegida = leituraProtegida<Map<string, { inclusoes: number; exclusoes: number }>>({
+  nome: "desconto/contagem",
+  validadeMs: 10 * 60_000,
+})
 
 export function invalidarContagemDesconto() {
-  cacheContagem.clear()
+  contagemProtegida.invalidar()
 }
 
 /** Quantas pendências por empresa (para o quadro e os avisos). Cache de 10 minutos. */
 export async function contagemPendenciasDesconto(): Promise<Map<string, { inclusoes: number; exclusoes: number }>> {
   const emp = await tenantAtual()
-  const c = cacheContagem.get(emp)
-  if (c && c.expira > Date.now()) return c.valor
+  return contagemProtegida.ler(emp, calcularContagemPendenciasDesconto)
+}
+
+async function calcularContagemPendenciasDesconto(): Promise<Map<string, { inclusoes: number; exclusoes: number }>> {
   const { itens } = await pendenciasDeDesconto()
   const porEmpresa = new Map<string, { inclusoes: number; exclusoes: number }>()
   for (const i of itens) {
@@ -172,7 +180,6 @@ export async function contagemPendenciasDesconto(): Promise<Map<string, { inclus
     else c.exclusoes++
     porEmpresa.set(i.empresaId, c)
   }
-  cacheContagem.set(emp, { expira: Date.now() + 10 * 60_000, valor: porEmpresa })
   return porEmpresa
 }
 
@@ -405,10 +412,16 @@ export type ExclusaoNaoCumprida = {
   valorIndevido: number
 }
 
-const cacheExclusoes = new Map<string, { expira: number; valor: ExclusaoNaoCumprida[] }>()
+// Leitura única + pausa após falha (lib/leitura-protegida.ts): os contadores
+// do painel chamam isto a cada 60 s em cada aba, e o cálculo lê o resumo das
+// relações de até 6 meses.
+const exclusoesProtegidas = leituraProtegida<ExclusaoNaoCumprida[]>({
+  nome: "desconto/exclusoes",
+  validadeMs: 10 * 60_000,
+})
 
 export function invalidarExclusoesNaoCumpridas() {
-  cacheExclusoes.clear()
+  exclusoesProtegidas.invalidar()
 }
 
 /**
@@ -418,8 +431,10 @@ export function invalidarExclusoesNaoCumpridas() {
  */
 export async function exclusoesNaoCumpridas(): Promise<ExclusaoNaoCumprida[]> {
   const emp = await tenantAtual()
-  const c = cacheExclusoes.get(emp)
-  if (c && c.expira > Date.now()) return c.valor
+  return exclusoesProtegidas.ler(emp, () => calcularExclusoesNaoCumpridas(emp))
+}
+
+async function calcularExclusoesNaoCumpridas(emp: string): Promise<ExclusaoNaoCumprida[]> {
   const admin = await createAdminClient()
   const desde = new Date(Date.now() - 183 * 86_400_000).toISOString()
   const { data: cabs, error } = await admin
@@ -428,10 +443,8 @@ export async function exclusoesNaoCumpridas(): Promise<ExclusaoNaoCumprida[]> {
     .eq("emp_proprietaria_id", emp)
     .gt("exclusoes", 0)
     .gte("enviado_em", desde)
-  if (error || !cabs?.length) {
-    cacheExclusoes.set(emp, { expira: Date.now() + 10 * 60_000, valor: [] })
-    return []
-  }
+  if (error) throw error
+  if (!cabs?.length) return []
   const itens = await lerEmLotesPorIds<{ id: string; comunicacao_id: string; filiado_id: string | null; nome: string | null }>(
     cabs.map((x) => x.id),
     (fatia, a, b) =>
@@ -446,10 +459,7 @@ export async function exclusoesNaoCumpridas(): Promise<ExclusaoNaoCumprida[]> {
         .range(a, b)
   )
   const filiados = [...new Set(itens.flatMap((i) => (i.filiado_id ? [i.filiado_id] : [])))]
-  if (filiados.length === 0) {
-    cacheExclusoes.set(emp, { expira: Date.now() + 10 * 60_000, valor: [] })
-    return []
-  }
+  if (filiados.length === 0) return []
   const { unidades, unidadeDaFonte } = await unidadesDeRepasse()
   const nomeUnidade = new Map(unidades.map((u) => [u.id, u.nome]))
   const mesMin = Math.min(...cabs.map((x) => Number(x.enviado_em.slice(0, 4)) * 100 + Number(x.enviado_em.slice(5, 7))))
@@ -519,6 +529,5 @@ export async function exclusoesNaoCumpridas(): Promise<ExclusaoNaoCumprida[]> {
       })
     }
   }
-  cacheExclusoes.set(emp, { expira: Date.now() + 10 * 60_000, valor: saida })
   return saida
 }

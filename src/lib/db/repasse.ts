@@ -27,6 +27,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { leituraProtegida } from "@/lib/leitura-protegida"
 
 /**
  * Controle de envio das relações de desconto (08/11/2026). O dado das
@@ -630,7 +631,10 @@ export const DIAS_SILENCIO_COBRANCA = 3
 export type EmpresaEmAtraso = { id: string; nome: string; esgotadas: { competencia: number; tipo: TipoContribuicao }[] }
 
 type AvisosRepasse = { atrasadas: number; doRh: number; emAtraso: EmpresaEmAtraso[] }
-const cacheAvisos = new Map<string, { expira: number; valor: AvisosRepasse }>()
+// Leitura única + pausa após falha: os contadores do painel chamam isto a
+// cada 60 s em cada aba, e cada cálculo lê o quadro de 12 meses (ver
+// lib/leitura-protegida.ts, quedas do banco de 10–11/12/2026).
+const avisosProtegidos = leituraProtegida<AvisosRepasse | null>({ nome: "repasse/avisos", validadeMs: 10 * 60_000 })
 
 /**
  * Empresas com relação ou depósito atrasado nas 3 últimas competências da
@@ -654,8 +658,10 @@ export async function empresasEmAtraso(): Promise<EmpresaEmAtraso[]> {
 
 async function avisosRepasse(): Promise<AvisosRepasse | null> {
   const emp = await tenantAtual()
-  const c = cacheAvisos.get(emp)
-  if (c && c.expira > Date.now()) return c.valor
+  return avisosProtegidos.ler(emp, calcularAvisosRepasse)
+}
+
+async function calcularAvisosRepasse(): Promise<AvisosRepasse | null> {
   // O painel é a primeira tela do dia: a remessa do mês nasce aqui se faltar.
   await garantirRemessas().catch(() => 0)
   const regras = await regrasRepasse()
@@ -683,13 +689,11 @@ async function avisosRepasse(): Promise<AvisosRepasse | null> {
       }
     }
   }
-  const valor = { atrasadas: empresas.size, doRh, emAtraso: [...emAtraso.values()] }
-  cacheAvisos.set(emp, { expira: Date.now() + 10 * 60_000, valor })
-  return regras.desde === null ? { ...valor, atrasadas: 0 } : valor
+  return { atrasadas: regras.desde === null ? 0 : empresas.size, doRh, emAtraso: [...emAtraso.values()] }
 }
 
 export function invalidarAvisosRepasse() {
-  cacheAvisos.clear()
+  avisosProtegidos.invalidar()
 }
 
 // ── Sem valores a repassar ──────────────────────────────────────────────────
