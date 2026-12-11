@@ -6,6 +6,7 @@ import {
   consultaCanonicaRelatorio,
   COLUNAS_PADRAO,
   csvFuncionarios,
+  rotuloDaOrdem,
   valorPlanilha,
   pendenciasDeCadastro,
   valorDoParametro,
@@ -387,5 +388,29 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(valorPlanilha(l, "demissao", HOJE)).toBeNull()
     expect(valorPlanilha(l, "cpf", HOJE)).toBeNull()
     expect(valorPlanilha(l, "tempoCasa", HOJE)).toBe("6 anos e 11 meses")
+  })
+
+  test("ordem por qualquer coluna (título clicável): número, data, texto natural e vazio no fim", () => {
+    const a = pessoa({ nome: "A", nascimento: "1990-01-01", admissao: "2010-01-01", whatsapp: "11999990000", feriasSituacao: undefined, dependentes: 2 } as never)
+    const b = pessoa({ nome: "B", nascimento: "1980-06-15", admissao: "2024-01-01", whatsapp: null, dependentes: 0 })
+    const c = pessoa({ nome: "C", nascimento: null, admissao: "2018-01-01", whatsapp: "11888880000", dependentes: 10 })
+    const l = [a, b, c]
+    const ordem = (o: string, dir?: string) => filtrarFuncionarios(l, { ordem: o, dir }, HOJE).map((x) => x.nome)
+    // Idade: a mais nova primeiro; sem nascimento no fim nos dois sentidos.
+    expect(ordem("idade")).toEqual(["A", "B", "C"])
+    expect(ordem("idade", "desc")).toEqual(["B", "A", "C"])
+    // Nascimento (a data): o mais antigo primeiro.
+    expect(ordem("nascimento")).toEqual(["B", "A", "C"])
+    // Tempo de casa em meses (não o texto "8 anos e…").
+    expect(ordem("tempoCasa")).toEqual(["B", "C", "A"])
+    // Número de verdade: 10 depois de 2.
+    expect(ordem("dependentes")).toEqual(["B", "A", "C"])
+    expect(ordem("whatsapp", "desc")).toEqual(["A", "C", "B"])
+    // Coluna que não existe: por nome.
+    expect(ordem("xyz")).toEqual(["A", "B", "C"])
+    expect(ordem("nome", "desc")).toEqual(["C", "B", "A"])
+    expect(rotuloDaOrdem("whatsapp")).toBe("WhatsApp")
+    expect(rotuloDaOrdem("idade")).toBe("Idade")
+    expect(descreverRecorte({ ordem: "tempoCasa", dir: "desc" }, HOJE)).toEqual(["Ativos", "Ordem: Tempo de casa, decrescente"])
   })
 })

@@ -135,7 +135,7 @@ export const ORDENS_FUNCIONARIOS = [
   { chave: "nome", rotulo: "Nome" },
   { chave: "admissao", rotulo: "Admissão" },
   { chave: "aniversario", rotulo: "Aniversário (dia e mês)" },
-  { chave: "nascimento", rotulo: "Idade" },
+  { chave: "idade", rotulo: "Idade" },
   { chave: "matricula", rotulo: "Matrícula" },
   { chave: "cargo", rotulo: "Cargo" },
   { chave: "lotacao", rotulo: "Lotação" },
@@ -511,55 +511,65 @@ export function filtrarFuncionarios(
   })
 
   const fator = f.dir === "desc" ? -1 : 1
-  const texto = (a: string | null, b: string | null) =>
-    // Vazio sempre no fim, nos dois sentidos.
-    !a && !b ? 0 : !a ? 1 / fator : !b ? -1 / fator : a.localeCompare(b, "pt-BR", { numeric: true })
   const nome = (a: LinhaRelatorioFuncionario, b: LinhaRelatorioFuncionario) => (a.nome ?? "").localeCompare(b.nome ?? "", "pt-BR")
+  const ordem = f.ordem && f.ordem !== "nome" ? f.ordem : null
+  if (!ordem || (!ehColuna(ordem) && ordem !== "idade")) {
+    return [...linhas].sort((a, b) => fator * nome(a, b))
+  }
+  // A chave de cada linha uma vez só (pendências e férias custam um pouco).
+  const chaves = new Map(linhas.map((l) => [l, chaveDeOrdem(l, ordem as ColunaFuncionario | "idade", hoje)]))
   return [...linhas].sort((a, b) => {
-    let r = 0
-    switch (f.ordem) {
-      case "admissao":
-        r = texto(a.admissao, b.admissao)
-        break
-      case "aniversario":
-        r = texto(a.nascimento?.slice(5, 10) ?? null, b.nascimento?.slice(5, 10) ?? null)
-        break
-      case "nascimento":
-        // Idade crescente = nascimento decrescente.
-        r = -texto(a.nascimento, b.nascimento)
-        if (!a.nascimento || !b.nascimento) r = -r
-        break
-      case "matricula":
-        // Ordem natural ("9" antes de "10"; "A12" entre as letras); vazio no fim.
-        r = texto(a.matricula, b.matricula)
-        break
-      case "cargo":
-        r = texto(a.cargo, b.cargo)
-        break
-      case "lotacao":
-        r = texto(a.lotacao, b.lotacao)
-        break
-      case "feriasPrazo":
-        r = texto(a.ferias?.prazo ?? null, b.ferias?.prazo ?? null)
-        break
-      case "salarioBase": {
-        // Número: sem salário vai para o fim nos dois sentidos.
-        const x = a.salarioBase
-        const y = b.salarioBase
-        r = x === null && y === null ? 0 : x === null ? 1 / fator : y === null ? -1 / fator : x - y
-        break
-      }
-      case "demissao":
-        r = texto(a.demissao, b.demissao)
-        break
-      case "pendencias":
-        r = pendenciasDeCadastro(a).length - pendenciasDeCadastro(b).length
-        break
-      default:
-        r = nome(a, b)
-    }
+    const x = chaves.get(a) ?? null
+    const y = chaves.get(b) ?? null
+    // Vazio sempre no fim, nos dois sentidos.
+    if (x === null || y === null) return x === y ? nome(a, b) : x === null ? 1 : -1
+    const r = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "pt-BR", { numeric: true })
     return fator * r || nome(a, b)
   })
+}
+
+/**
+ * Valor que ordena a coluna (11/12/2026: qualquer coluna ordena, clicando no
+ * título). Número compara como número, data como AAAA-MM-DD, texto em ordem
+ * natural ("9" antes de "10"). Vazio → null (vai para o fim).
+ */
+export function chaveDeOrdem(l: LinhaRelatorioFuncionario, c: ColunaFuncionario | "idade", hoje: string): number | string | null {
+  switch (c) {
+    case "idade":
+      return idade(l, hoje)
+    case "aniversario":
+      // Dia e mês: o ano não importa.
+      return l.nascimento ? l.nascimento.slice(5, 10) : null
+    case "tempoCasa":
+      return tempoDeCasaMeses(l, hoje)
+    case "situacao":
+      // Ativos, depois quem tem desligamento marcado, depois desligados (pela data).
+      return !l.demissao ? "0" : vinculoAtivo(l.demissao, hoje) ? `1 ${l.demissao}` : `2 ${l.demissao}`
+    case "feriasSituacao":
+      return l.ferias ? ORDEM_SITUACAO.indexOf(l.ferias.chave) : null
+    case "feriasProximas":
+      return l.ferias?.proximoInicio ?? null
+    case "planoNome":
+    case "planoAlertas":
+    case "dependentesNomes":
+      return valorDaColuna(l, c, hoje) || null
+    case "pendencias": {
+      const n = pendenciasDeCadastro(l).length
+      return n
+    }
+    default: {
+      const v = valorPlanilha(l, c, hoje)
+      if (v === null) return null
+      return typeof v === "object" ? v.data : v
+    }
+  }
+}
+
+/** Rótulo da ordem (as do seletor e, clicando no título, qualquer coluna). */
+export function rotuloDaOrdem(ordem: string | undefined): string {
+  return (
+    ORDENS_FUNCIONARIOS.find((o) => o.chave === ordem)?.rotulo ?? COLUNAS_FUNCIONARIOS.find((c) => c.chave === ordem)?.rotulo ?? "Nome"
+  )
 }
 
 /** Dependentes com idade abaixo de `anos` (sem nascimento não conta). */
@@ -1097,9 +1107,8 @@ export function descreverRecorte(f: FiltrosRelatorioFuncionarios, hoje: string):
       `Salário-base: ${sMin !== null && sMax !== null ? `de ${formatarMoeda(sMin)} a ${formatarMoeda(sMax)}` : sMin !== null ? `a partir de ${formatarMoeda(sMin)}` : `até ${formatarMoeda(sMax!)}`}`
     )
   }
-  const ordem = ORDENS_FUNCIONARIOS.find((o) => o.chave === f.ordem)
-  if ((ordem && ordem.chave !== "nome") || f.dir === "desc") {
-    partes.push(`Ordem: ${ordem?.rotulo ?? "Nome"}${f.dir === "desc" ? ", decrescente" : ""}`)
+  if ((f.ordem && f.ordem !== "nome") || f.dir === "desc") {
+    partes.push(`Ordem: ${rotuloDaOrdem(f.ordem)}${f.dir === "desc" ? ", decrescente" : ""}`)
   }
   return partes
 }

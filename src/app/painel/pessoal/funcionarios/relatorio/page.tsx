@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Download, FileSpreadsheet, Search, TriangleAlert, X } from "lucide-react"
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Download, FileSpreadsheet, Search, TriangleAlert, X } from "lucide-react"
 
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -33,6 +33,7 @@ import {
   resumoFuncionarios,
   rotuloColuna,
   rotuloCompetencia,
+  rotuloDaOrdem,
   SEM_VALOR,
   situacaoDoFiltro,
   valorDaColuna,
@@ -75,7 +76,8 @@ function Filtro({
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={`f-${nome}`}>{rotulo}</Label>
-      <SelectNativo id={`f-${nome}`} name={nome} defaultValue={valor}>
+      {/* key: ao navegar sem recarregar (título clicado, atalho), o campo acompanha a URL. */}
+      <SelectNativo key={valor} id={`f-${nome}`} name={nome} defaultValue={valor}>
         {opcoes.map((o) => (
           <option key={o.valor} value={o.valor}>
             {o.rotulo}
@@ -241,7 +243,13 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                 nome="ordem"
                 rotulo="Ordenar por"
                 valor={filtros.ordem ?? "nome"}
-                opcoes={ORDENS_FUNCIONARIOS.map((o) => ({ valor: o.chave, rotulo: o.rotulo }))}
+                opcoes={[
+                  ...ORDENS_FUNCIONARIOS.map((o) => ({ valor: o.chave, rotulo: o.rotulo })),
+                  // Ordem escolhida clicando no título de uma coluna que não está na lista.
+                  ...(filtros.ordem && !ORDENS_FUNCIONARIOS.some((o) => o.chave === filtros.ordem)
+                    ? [{ valor: filtros.ordem, rotulo: rotuloDaOrdem(filtros.ordem) }]
+                    : []),
+                ]}
               />
               <Filtro
                 nome="dir"
@@ -532,11 +540,32 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
               <Table className="print:text-[8pt] print:leading-tight print:[&_td]:px-1 print:[&_td]:py-0.5 print:[&_th]:h-auto print:[&_th]:px-1 print:[&_th]:py-1">
                 <TableHeader className="print:[display:table-header-group]">
                   <TableRow>
-                    {colunas.map((c) => (
-                      <TableHead key={c} className="whitespace-nowrap print:whitespace-normal">
-                        {rotuloColuna(c, estadoPlano.competencia)}
-                      </TableHead>
-                    ))}
+                    {colunas.map((c) => {
+                      // Clicar no título ordena por ela; clicar de novo inverte. Sem ordem escolhida, vale o nome.
+                      const atual = (filtros.ordem ?? "nome") === c
+                      const desc = atual && filtros.dir === "desc"
+                      const Seta = !atual ? ArrowUpDown : desc ? ArrowDown : ArrowUp
+                      return (
+                        <TableHead
+                          key={c}
+                          aria-sort={atual ? (desc ? "descending" : "ascending") : undefined}
+                          className="whitespace-nowrap print:whitespace-normal"
+                        >
+                          <Link
+                            href={urlDe({ ...filtros, colunas: colunas.join(","), ordem: c, dir: atual && !desc ? "desc" : "asc" })}
+                            scroll={false}
+                            title={atual ? (desc ? "Ordenado do maior para o menor; clique para inverter" : "Ordenado do menor para o maior; clique para inverter") : "Ordenar por esta coluna"}
+                            className="group/titulo hover:text-foreground inline-flex items-center gap-1 print:pointer-events-none"
+                          >
+                            {rotuloColuna(c, estadoPlano.competencia)}
+                            <Seta
+                              aria-hidden
+                              className={`size-3.5 shrink-0 print:hidden ${atual ? "text-foreground" : "text-muted-foreground/50 opacity-0 group-hover/titulo:opacity-100 group-focus-visible/titulo:opacity-100"}`}
+                            />
+                          </Link>
+                        </TableHead>
+                      )
+                    })}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
