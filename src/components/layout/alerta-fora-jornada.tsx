@@ -57,7 +57,8 @@ export function AlertaForaJornada({ dias }: { dias: JornadaDia[] }) {
       role="status"
       // Sem sticky próprio: quem gruda é o bloco do cabeçalho, em
       // `painel/layout.tsx`. Dois sticky em top-0 se sobrepõem.
-      className="border-warning/40 bg-warning/15 text-warning-fg flex items-start gap-2 border-b px-4 py-2 text-sm"
+      // Fora do papel: o aviso é para quem usa a tela, não para o documento impresso.
+      className="border-warning/40 bg-warning/15 text-warning-fg flex items-start gap-2 border-b px-4 py-2 text-sm print:hidden"
     >
       <Clock className="mt-0.5 size-4 shrink-0" />
       <div className="grid min-w-0 flex-1 gap-1.5">

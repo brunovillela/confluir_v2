@@ -94,7 +94,7 @@ export function ResumoRelatorio({
           }
         />
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-x-6 gap-y-5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-x-6 gap-y-5 print:grid-cols-3 print:gap-y-3">
         {quadros
           .filter((q) => q.fatias.length > 0 && !semDado(q))
           .map((q) => (
@@ -127,7 +127,7 @@ function Barras({
 }) {
   const max = Math.max(...fatias.map((f) => f.quantidade), 1)
   return (
-    <ol className="grid min-w-0 grid-cols-1 gap-2" aria-label={titulo}>
+    <ol className="grid min-w-0 grid-cols-1 gap-2 print:gap-0.5" aria-label={titulo}>
       {fatias.map((f) => {
         const pct = total ? (f.quantidade / total) * 100 : 0
         const pctTxt = pct.toLocaleString("pt-BR", { maximumFractionDigits: 0 })
@@ -138,14 +138,14 @@ function Barras({
         )
         const corpo = (
           <>
-            <div className="flex min-w-0 items-baseline justify-between gap-3 text-sm">
+            <div className="flex min-w-0 items-baseline justify-between gap-3 text-sm print:text-[8pt]">
               {nome}
               <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                 {f.quantidade.toLocaleString("pt-BR")}
                 <span className="ml-1.5 opacity-70">{pctTxt}%</span>
               </span>
             </div>
-            <div className="bg-muted/60 h-2 overflow-hidden rounded-full">
+            <div className="bg-muted/60 h-2 overflow-hidden rounded-full print:h-1">
               <div
                 className="h-full rounded-full print:[print-color-adjust:exact]"
                 style={{

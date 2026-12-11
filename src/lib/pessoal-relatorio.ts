@@ -836,3 +836,59 @@ export function planosPorTitular(
   }
   return porTitular
 }
+
+// ── Recorte por extenso, para o papel (11/12/2026) ──────────────────────────
+
+/**
+ * O recorte aplicado em frases curtas ("Ativos", "Lotação: Sede", "Tempo de
+ * casa: 10 a 19 anos", "Ordem: Admissão, decrescente"). Vai no cabeçalho da
+ * impressão: quem pegar a folha depois sabe o que está vendo.
+ */
+export function descreverRecorte(f: FiltrosRelatorioFuncionarios, hoje: string): string[] {
+  const partes: string[] = []
+  const situacao = f.situacao ?? "ativos"
+  partes.push(situacao === "desligados" ? "Desligados" : situacao === "todos" ? "Ativos e desligados" : "Ativos")
+  const busca = f.busca?.trim()
+  if (busca) partes.push(`Busca: "${busca.slice(0, 60)}"`)
+  const lista: [keyof FiltrosRelatorioFuncionarios, string, string][] = [
+    ["lotacao", "Lotação", "não informada"],
+    ["cargo", "Cargo", "não informado"],
+    ["departamento", "Departamento", "nenhum"],
+    ["contrato", "Tipo de contrato", "não informado"],
+    ["jornada", "Jornada", "não informada"],
+    ["sexo", "Sexo", "não informado"],
+  ]
+  for (const [chave, rotulo, vazio] of lista) {
+    const v = f[chave]
+    if (v && v !== "todos") partes.push(`${rotulo}: ${v === SEM_VALOR ? vazio : v}`)
+  }
+  const dependentes = { com: "Com dependentes", sem: "Sem dependentes", menores14: "Com dependentes menores de 14 anos" }[f.dependentes ?? ""]
+  if (dependentes) partes.push(dependentes)
+  const plano = { com: "Titulares do plano de saúde", sem: "Fora do plano de saúde", alerta: "Com alerta no plano de saúde" }[f.plano ?? ""]
+  if (plano) partes.push(plano)
+  if (f.feriasSituacao && f.feriasSituacao !== "todos" && f.feriasSituacao in ROTULO_SITUACAO) {
+    partes.push(`Férias: ${ROTULO_SITUACAO[f.feriasSituacao as ChaveSituacao]}`)
+  }
+  const mes = mesDoAniversario(f.aniversarioMes, hoje)
+  if (mes !== null) partes.push(`Aniversário em ${MESES[mes - 1]}`)
+  const anos = (n: number) => `${n} ${n === 1 ? "ano" : "anos"}`
+  const faixa = (rotulo: string, min: string | undefined, max: string | undefined) => {
+    const a = numero(min)
+    const b = numero(max)
+    if (a === null && b === null) return
+    partes.push(`${rotulo}: ${a !== null && b !== null ? `${a} a ${anos(b)}` : a !== null ? `${anos(a)} ou mais` : `até ${anos(b!)}`}`)
+  }
+  faixa("Idade", f.idadeMin, f.idadeMax)
+  faixa("Tempo de casa", f.tempoCasaMin, f.tempoCasaMax)
+  if (f.admissaoDe || f.admissaoAte) {
+    const de = f.admissaoDe ? formatarData(f.admissaoDe) : null
+    const ate = f.admissaoAte ? formatarData(f.admissaoAte) : null
+    partes.push(`Admissão: ${de && ate ? `de ${de} a ${ate}` : de ? `a partir de ${de}` : `até ${ate}`}`)
+  }
+  const ordem = ORDENS_FUNCIONARIOS.find((o) => o.chave === f.ordem)
+  if ((ordem && ordem.chave !== "nome") || f.dir === "desc") {
+    partes.push(`Ordem: ${ordem?.rotulo ?? "Nome"}${f.dir === "desc" ? ", decrescente" : ""}`)
+  }
+  return partes
+}
+

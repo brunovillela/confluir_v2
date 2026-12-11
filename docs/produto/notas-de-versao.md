@@ -6,6 +6,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 11/12/2026 — Nome do filiado abre o cadastro nas listas
 
+### Geral
+
+- Impressão: o aviso de uso fora do horário de trabalho não sai mais no papel.
+
 ### Filiados
 
 - Inadimplentes: o nome do filiado abre o cadastro dele direto, na lista de faltas e na de quem veio sem desconto.
@@ -15,6 +19,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Pessoal
 
 - Funcionários → Relatório: no Resumo, a barra de departamento agora bate com o filtro que aplica (quem está em dois departamentos conta nos dois) e as faixas de tempo de casa também filtram; o salário-base e as férias contam só quem está ativo. Novo filtro por anos de casa e opção "Mês corrente" no aniversário (o modelo de aniversariantes acompanha o mês). O mês do plano de saúde aparece nas colunas de valor, no resumo e na impressão, e a tela avisa se a conta do plano não puder ser feita. Na impressão, os textos longos quebram linha em vez de serem cortados.
+- Funcionários → Relatório: a impressão ficou pronta para papel. O topo diz o recorte usado (situação, filtros e ordem), quem emitiu e quando; com mais de cinco colunas a folha sai deitada, o cabeçalho da tabela se repete em cada página, nenhuma linha se parte entre páginas e o rodapé numera as páginas. O resumo sai mais compacto, sem as instruções da tela.
 
 ### Veículos
 

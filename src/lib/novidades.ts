@@ -72,6 +72,8 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Filiados", texto: "Atendimentos registrados e Prontuários: o nome do filiado passa a abrir o cadastro (antes abria o prontuário, que continua a um clique, dentro do cadastro)." },
       { modulo: "Veículos", texto: "Ficha do veículo: o botão Inativar veículo fica na mesma fileira das outras ações, em vez de sozinho e esticado embaixo." },
       { modulo: "Pessoal", texto: "Funcionários → Relatório: no Resumo, a barra de departamento agora bate com o filtro que aplica (quem está em dois departamentos conta nos dois) e as faixas de tempo de casa também filtram; o salário-base e as férias contam só quem está ativo. Novo filtro por anos de casa e opção \"Mês corrente\" no aniversário (o modelo de aniversariantes acompanha o mês). O mês do plano de saúde aparece nas colunas de valor, no resumo e na impressão, e a tela avisa se a conta do plano não puder ser feita. Na impressão, os textos longos quebram linha em vez de serem cortados." },
+      { modulo: "Pessoal", texto: "Funcionários → Relatório: a impressão ficou pronta para papel. O topo diz o recorte usado (situação, filtros e ordem), quem emitiu e quando; com mais de cinco colunas a folha sai deitada, o cabeçalho da tabela se repete em cada página, nenhuma linha se parte entre páginas e o rodapé numera as páginas. O resumo sai mais compacto, sem as instruções da tela." },
+      { modulo: "Geral", texto: "Impressão: o aviso de uso fora do horário de trabalho não sai mais no papel." },
     ],
   },
   {

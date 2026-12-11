@@ -21,6 +21,7 @@ import {
   colunasDoPedido,
   consultaCanonicaRelatorio,
   departamentosDe,
+  descreverRecorte,
   filtrarFuncionarios,
   MES_ATUAL,
   MESES,
@@ -129,6 +130,10 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
   const mesPlano = rotuloCompetencia(estadoPlano.competencia)
   // Tabela larga: no papel o texto quebra em vez de ser cortado com "…".
   const NO_PAPEL = "print:max-w-none print:overflow-visible print:whitespace-normal"
+  // Papel: deitado quando a tabela é larga; número da página no rodapé (o
+  // Chrome e o Edge desenham; navegador que não sabe só ignora).
+  const PAGINA = `@media print { @page { size: A4 ${colunas.length > 5 ? "landscape" : "portrait"}; margin: 12mm 10mm 14mm; @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 8pt; color: #555; } @bottom-left { content: "Relatório de funcionários · emitido em ${formatarData(hoje)}"; font-size: 8pt; color: #555; } } }`
+  const emissor = sessao.usuario.nome_completo?.trim()
 
   return (
     <>
@@ -154,11 +159,16 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
         </div>
       </div>
 
-      <div className="hidden print:block">
-        <h1 className="text-xl font-semibold">Relatório de funcionários</h1>
+      <style>{PAGINA}</style>
+      <div className="mb-3 hidden print:block">
+        <h1 className="text-lg font-semibold">Relatório de funcionários</h1>
         <p className="text-xs">
           {linhas.length} {rotuloSituacao} · emitido em {formatarData(hoje)}
+          {emissor && ` por ${emissor}`}
           {usaPlano && ` · plano de saúde de ${mesPlano}`}
+        </p>
+        <p className="text-xs">
+          <span className="font-medium">Recorte:</span> {descreverRecorte(filtros, hoje).join(" · ")}
         </p>
       </div>
 
@@ -361,7 +371,9 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
         </CardContent>
       </Card>
 
+      {/* No papel, o resumo sai sem a instrução de clique e sem a seta (só a tela usa). */}
       {linhas.length > 0 && (
+        <div className="print:[&_summary_svg]:hidden print:[&_summary>span>span+span]:hidden">
         <GrupoColapsavel
           titulo="Resumo"
           descricao="Totais e distribuições deste recorte; clique numa barra para filtrar por ela (“Outros” e “Não informado” da idade e do tempo de casa não filtram)."
@@ -375,9 +387,11 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
             />
           </div>
         </GrupoColapsavel>
+        </div>
       )}
 
-      <Card className="print:border-0 print:shadow-none">
+      {/* No papel o cartão não recorta nada (o overflow-hidden dele cortava a última coluna e a última linha). */}
+      <Card className="print:overflow-visible print:rounded-none print:py-0 print:shadow-none print:ring-0">
         <CardHeader className="print:hidden">
           <CardTitle className="text-base">Resultado</CardTitle>
           <CardDescription>
@@ -385,13 +399,14 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
             {usaPlano && estadoPlano.situacao !== "falha" && ` · valores do plano de saúde de ${mesPlano}`}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="print:px-0">
           {linhas.length === 0 ? (
             <EstadoVazio>Ninguém neste recorte.</EstadoVazio>
           ) : (
             <div className="overflow-x-auto print:overflow-visible print:[&_[data-slot=table-container]]:overflow-visible">
-              <Table>
-                <TableHeader>
+              {/* No papel: letra menor, células justas, cabeçalho repetido em cada página e linha sem quebrar ao meio. */}
+              <Table className="print:text-[8pt] print:leading-tight print:[&_td]:px-1 print:[&_td]:py-0.5 print:[&_th]:h-auto print:[&_th]:px-1 print:[&_th]:py-1">
+                <TableHeader className="print:[display:table-header-group]">
                   <TableRow>
                     {colunas.map((c) => (
                       <TableHead key={c} className="whitespace-nowrap print:whitespace-normal">
@@ -402,7 +417,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                 </TableHeader>
                 <TableBody>
                   {linhas.map((l) => (
-                    <TableRow key={l.usuarioId}>
+                    <TableRow key={l.usuarioId} className="print:break-inside-avoid">
                       {colunas.map((c) => {
                         const valor = valorDaColuna(l, c, hoje)
                         if (c === "nome") {

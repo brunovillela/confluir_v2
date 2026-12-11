@@ -6,6 +6,7 @@ import {
   consultaCanonicaRelatorio,
   COLUNAS_PADRAO,
   csvFuncionarios,
+  descreverRecorte,
   MES_ATUAL,
   planosPorTitular,
   rotuloColuna,
@@ -285,5 +286,43 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
       desconto: 162.03,
       alertas: [semNasc, "Caio: Sem regra.", "Dependentes no plano sem o titular."],
     })
+  })
+
+  test("recorte por extenso para o papel", () => {
+    expect(descreverRecorte({}, HOJE)).toEqual(["Ativos"])
+    expect(
+      descreverRecorte(
+        {
+          situacao: "todos",
+          busca: " Ana ",
+          lotacao: "Sede",
+          departamento: SEM_VALOR,
+          plano: "alerta",
+          feriasSituacao: "vencido",
+          aniversarioMes: MES_ATUAL,
+          idadeMin: "30",
+          tempoCasaMax: "4",
+          admissaoDe: "2020-01-01",
+          ordem: "admissao",
+          dir: "desc",
+          colunas: "nome,cpf",
+        },
+        HOJE
+      )
+    ).toEqual([
+      "Ativos e desligados",
+      'Busca: "Ana"',
+      "Lotação: Sede",
+      "Departamento: nenhum",
+      "Com alerta no plano de saúde",
+      "Férias: Período vencido",
+      "Aniversário em dezembro",
+      "Idade: 30 anos ou mais",
+      "Tempo de casa: até 4 anos",
+      "Admissão: a partir de 01/01/2020",
+      "Ordem: Admissão, decrescente",
+    ])
+    expect(descreverRecorte({ lotacao: "todos", idadeMin: "25", idadeMax: "34", ordem: "nome" }, HOJE)).toEqual(["Ativos", "Idade: 25 a 34 anos"])
+    expect(descreverRecorte({ tempoCasaMin: "1" }, HOJE)).toEqual(["Ativos", "Tempo de casa: 1 ano ou mais"])
   })
 })
