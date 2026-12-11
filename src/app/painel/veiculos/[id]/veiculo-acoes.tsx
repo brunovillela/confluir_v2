@@ -72,7 +72,7 @@ export function InativarVeiculoBotao({
   return (
     <form
       action={formAction} {...envio2}
-      className="grid gap-1"
+      className="grid justify-items-start gap-1"
     >
       <input type="hidden" name="veiculo_id" value={veiculoId} />
       <input type="hidden" name="inativo" value={inativo ? "0" : "1"} />

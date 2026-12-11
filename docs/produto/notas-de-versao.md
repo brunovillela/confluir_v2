@@ -10,6 +10,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Inadimplentes: o nome do filiado abre o cadastro dele direto, na lista de faltas e na de quem veio sem desconto.
 
+### Veículos
+
+- Ficha do veículo: o botão Inativar veículo fica na mesma fileira das outras ações, em vez de sozinho e esticado embaixo.
+
 ## 10/12/2026 — Plano de saúde no relatório de funcionários, e-mails bloqueados e campos de formulário iguais
 
 ### Geral

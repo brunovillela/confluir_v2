@@ -254,10 +254,11 @@ export default async function VeiculoPage({
                   Histórico de uso
                 </Link>
               </Button>
+              {/* Na mesma fileira dos demais; antes ficava sozinho embaixo, esticado na largura toda. */}
+              {gestor && (
+                <InativarVeiculoBotao veiculoId={veiculo.id} inativo={veiculo.inativo} />
+              )}
             </div>
-            {gestor && (
-              <InativarVeiculoBotao veiculoId={veiculo.id} inativo={veiculo.inativo} />
-            )}
           </div>
         </div>
       </div>

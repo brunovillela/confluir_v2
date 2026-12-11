@@ -68,6 +68,7 @@ export const NOVIDADES: Novidade[] = [
     titulo: "Inadimplentes com acesso direto ao cadastro",
     itens: [
       { modulo: "Filiados", texto: "Inadimplentes: o nome do filiado abre o cadastro dele direto, na lista de faltas e na de quem veio sem desconto." },
+      { modulo: "Veículos", texto: "Ficha do veículo: o botão Inativar veículo fica na mesma fileira das outras ações, em vez de sozinho e esticado embaixo." },
     ],
   },
   {
