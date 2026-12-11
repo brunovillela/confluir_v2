@@ -69,6 +69,7 @@ export const NOVIDADES: Novidade[] = [
     itens: [
       { modulo: "Filiados", texto: "Inadimplentes: o nome do filiado abre o cadastro dele direto, na lista de faltas e na de quem veio sem desconto." },
       { modulo: "Filiados", texto: "Nas outras listas também: Cadastros pendentes, Atendimentos (pedidos do portal), Direitos (benefício de hospedagem e efeitos suspensivos), Receitas › Controle de envio (inclusões e exclusões de desconto) e Histórico das receitas — clicar no nome abre o cadastro." },
+      { modulo: "Filiados", texto: "Atendimentos registrados: o nome do filiado passa a abrir o cadastro (antes abria o prontuário, que continua a um clique, dentro do cadastro)." },
       { modulo: "Veículos", texto: "Ficha do veículo: o botão Inativar veículo fica na mesma fileira das outras ações, em vez de sozinho e esticado embaixo." },
     ],
   },

@@ -132,7 +132,7 @@ export function AbaRegistrados({
                     <TableCell className="whitespace-nowrap tabular-nums">{formatarData(a.dia)}</TableCell>
                     <TableCell className="max-w-56 font-medium">
                       {a.filiadoId ? (
-                        <Link href={`/painel/filiados/${a.filiadoId}/prontuario`} className="block truncate underline-offset-4 hover:underline">
+                        <Link href={`/painel/filiados/${a.filiadoId}`} className="block truncate underline-offset-4 hover:underline" title="Abrir o cadastro">
                           {a.filiadoNome ?? "(sem nome)"}
                         </Link>
                       ) : (
