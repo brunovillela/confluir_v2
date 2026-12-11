@@ -413,4 +413,21 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(rotuloDaOrdem("idade")).toBe("Idade")
     expect(descreverRecorte({ ordem: "tempoCasa", dir: "desc" }, HOJE)).toEqual(["Ativos", "Ordem: Tempo de casa, decrescente"])
   })
+
+  test("busca livre em mais campos: lotação, departamento, e-mail, WhatsApp e várias palavras", () => {
+    const ana = pessoa({ nome: "Ana Lúcia", lotacao: "Sede", departamentos: ["Jurídico"], email: "ana@x.org", whatsapp: "(11) 99876-5432", cpf: "123.456.789-00" })
+    const bia = pessoa({ nome: "Bia Ramos", lotacao: "Macaé", funcoes: ["Motorista"], emailCorporativo: "bia@sind.org", nivel: "Nível II" })
+    const l = [ana, bia]
+    const busca = (b: string) => filtrarFuncionarios(l, { busca: b }, HOJE).map((x) => x.nome)
+    expect(busca("macae")).toEqual(["Bia Ramos"])
+    expect(busca("juridico")).toEqual(["Ana Lúcia"])
+    expect(busca("motorista")).toEqual(["Bia Ramos"])
+    expect(busca("SIND.ORG")).toEqual(["Bia Ramos"])
+    expect(busca("ana sede")).toEqual(["Ana Lúcia"])
+    expect(busca("ana macae")).toEqual([])
+    expect(busca("(11) 99876-5432")).toEqual(["Ana Lúcia"])
+    expect(busca("98765")).toEqual(["Ana Lúcia"])
+    expect(busca("456.789")).toEqual(["Ana Lúcia"])
+    expect(busca("nivel ii")).toEqual(["Bia Ramos"])
+  })
 })

@@ -236,8 +236,14 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
           <form id="form-relatorio" method="get" className="grid gap-4">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="grid gap-1.5 sm:col-span-2">
-                <Label htmlFor="f-busca">Nome, CPF, matrícula ou cargo</Label>
-                <Input id="f-busca" name="busca" defaultValue={filtros.busca ?? ""} placeholder="Busca livre" />
+                <Label htmlFor="f-busca">Busca livre</Label>
+                <Input
+                  id="f-busca"
+                  name="busca"
+                  defaultValue={filtros.busca ?? ""}
+                  placeholder="Nome, CPF, matrícula, cargo, lotação, e-mail, WhatsApp…"
+                  title="Procura em nome, nome de guerra, matrícula, CPF, cargo, função, lotação, departamento, e-mails, WhatsApp, jornada e nível. Com várias palavras, cada uma precisa aparecer."
+                />
               </div>
               <Filtro
                 nome="ordem"

@@ -96,6 +96,7 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Portal do associado", texto: "Eventos e Hospedagem fora do portal: as suas inscrições, reservas e pedidos por vir continuam na página, com o caminho para cancelar o que ainda se cancela (e o envio da foto, quando o evento pede); os dos próximos 30 dias aparecem também no Início, com uma nota." },
       { modulo: "Portal do associado", texto: "Minha filiação: o pedido de desfiliação é aceito mesmo quando o Atendimento não oferece o assunto Cadastro, e o Acompanhar leva direto ao pedido. Quem perdeu o prazo de desistência da filiação coletiva é levado a Minha filiação para pedir a desfiliação." },
       { modulo: "Filiados", texto: "Área do associado: o efeito de desabilitar Eventos ou Hospedagem diz o que continua no Início do associado (inscrições e reservas dos próximos 30 dias e pedidos em aberto, com o caminho para cancelar)." },
+      { modulo: "Pessoal", texto: "Funcionários → Relatório: a busca livre procura também em função, lotação, departamento, e-mails, WhatsApp, jornada e nível. Com várias palavras, cada uma precisa aparecer (\"ana sede\" acha a Ana lotada na Sede); CPF e telefone funcionam com ou sem pontos, traços e parênteses." },
     ],
   },
   {

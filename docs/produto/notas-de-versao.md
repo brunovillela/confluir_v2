@@ -40,6 +40,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Funcionários → Relatório: novo botão Exportar Excel. A planilha sai com as colunas e filtros marcados na tela, datas como datas, salário e valores do plano como números (prontos para somar), matrícula com o zero à esquerda e filtro no cabeçalho, mais uma aba Recorte dizendo o que foi exportado, quando e por quem. O CSV continua disponível.
 - Funcionários → Relatório: clique no título de qualquer coluna da tabela para ordenar por ela; clique de novo para inverter. Números e datas ordenam como números e datas (tempo de casa pelos meses), quem está sem o dado fica no fim, e a ordem vale para a impressão, o Excel e os modelos salvos.
 - Funcionários → Relatório: a tabela rola dentro do próprio quadro e o cabeçalho das colunas fica sempre à vista; a barra de rolagem lateral também fica logo abaixo das linhas. Na impressão, nada muda.
+- Funcionários → Relatório: a busca livre procura também em função, lotação, departamento, e-mails, WhatsApp, jornada e nível. Com várias palavras, cada uma precisa aparecer ("ana sede" acha a Ana lotada na Sede); CPF e telefone funcionam com ou sem pontos, traços e parênteses.
 
 ### Saúde
 

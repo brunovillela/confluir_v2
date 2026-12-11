@@ -395,6 +395,38 @@ function semAcento(s: string): string {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR")
 }
 
+/**
+ * Busca livre (11/12/2026: mais campos). Cada palavra precisa aparecer em
+ * algum campo — "ana sede" acha a Ana lotada na Sede. Texto: nome, nome de
+ * guerra, matrícula, cargo, função, lotação, departamento, e-mails, jornada e
+ * nível, sem acento nem maiúscula. Número (3 dígitos ou mais, aceitando
+ * pontos, traços, barras e parênteses): também no CPF e no WhatsApp.
+ */
+function confereBusca(l: LinhaRelatorioFuncionario, palavras: string[]): boolean {
+  const texto = [
+    l.nome,
+    l.nomeGuerra,
+    l.matricula,
+    l.cargo,
+    ...(l.funcoes ?? []),
+    l.lotacao,
+    ...(l.departamentos ?? []),
+    l.email,
+    l.emailCorporativo,
+    l.jornada,
+    l.nivel,
+  ]
+    .map((c) => semAcento(c ?? ""))
+    .join(" ")
+  const numeros = [l.cpf, l.whatsapp].map((c) => (c ?? "").replace(/\D/g, "")).join(" ")
+  return palavras.every((p) => {
+    if (texto.includes(p)) return true
+    const digitos = p.replace(/\D/g, "")
+    const soNumero = digitos.length === p.replace(/[.\-()/]/g, "").length
+    return soNumero && digitos.length >= 3 && numeros.includes(digitos)
+  })
+}
+
 /** "4.200,50", "4200,5", "R$ 4200" ou "4200.50" → número. */
 function valorEmReais(v: string | undefined): number | null {
   const t = (v ?? "").replace(/[R$\s]/g, "")
@@ -448,8 +480,11 @@ export function filtrarFuncionarios(
   f: FiltrosRelatorioFuncionarios,
   hoje: string
 ): LinhaRelatorioFuncionario[] {
-  const termo = semAcento(f.busca?.trim() ?? "")
-  const digitos = (f.busca ?? "").replace(/\D/g, "")
+  const busca = f.busca?.trim() ?? ""
+  // Só número (CPF, telefone "(11) 99999-0000"): um termo, sem os separadores.
+  const palavras = /^[\d\s.\-()/+]+$/.test(busca)
+    ? [busca.replace(/\D/g, "")].filter(Boolean)
+    : semAcento(busca).split(/\s+/).filter(Boolean)
   const situacao = situacaoDoFiltro(f)
   const mes = mesDoAniversario(f.aniversarioMes, hoje)
   const idadeMin = numero(f.idadeMin)
@@ -463,11 +498,7 @@ export function filtrarFuncionarios(
     const ativo = vinculoAtivo(l.demissao, hoje)
     if (situacao === "ativos" && !ativo) return false
     if (situacao === "desligados" && ativo) return false
-    if (termo) {
-      const texto = [l.nome, l.nomeGuerra, l.matricula, l.cargo].map((c) => semAcento(c ?? "")).join(" ")
-      const noCpf = digitos.length >= 3 && (l.cpf ?? "").replace(/\D/g, "").includes(digitos)
-      if (!texto.includes(termo) && !noCpf) return false
-    }
+    if (palavras.length > 0 && !confereBusca(l, palavras)) return false
     if (!confere(l.lotacao, f.lotacao)) return false
     if (!confere(l.cargo, f.cargo)) return false
     if (!confere(l.contrato, f.contrato)) return false
