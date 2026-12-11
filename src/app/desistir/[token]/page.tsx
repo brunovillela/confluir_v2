@@ -26,11 +26,13 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-/** Pedido de desfiliação pelo Atendimento do portal (o login devolve para cá via ?next=). */
-const ATENDIMENTO_DESFILIACAO = `/portal/atendimento?${new URLSearchParams({
-  assunto: "cadastro",
-  titulo: "Desfiliação",
-})}`
+/**
+ * Pedido de desfiliação em Minha filiação (o login devolve para lá via
+ * ?next=). Não o Atendimento: quem perdeu o prazo já virou Ativo e costuma
+ * ter o primeiro acesso pendente — Minha filiação abre antes dele e grava o
+ * pedido com o motivo; o Atendimento esperaria o termo e os dados.
+ */
+const MINHA_FILIACAO = "/portal/desfiliacao"
 
 function decodificar(v: string): string {
   try {
@@ -45,10 +47,10 @@ function decodificar(v: string): string {
  * gestão manda ao trabalhador. Abrir a página não grava nada (leitores de
  * e-mail e antivírus visitam links) — a pessoa confirma digitando CONFIRMO.
  * O link não abre nenhum outro dado do portal: só nome parcial, empresa e
- * prazo. Fora do prazo, explica e aponta o Atendimento.
+ * prazo. Fora do prazo, explica e aponta Minha filiação, no portal.
  *
  * A desistência em si NUNCA depende da Área do associado (prazo legal). Só o
- * botão do Atendimento segue a escolha da entidade (Minha filiação ›
+ * botão do pedido segue a escolha da entidade (Minha filiação ›
  * "Botão para pedir a desfiliação") e some com o Atendimento desabilitado ou
  * o portal fora do ar — aí fica o contato da entidade.
  */
@@ -95,15 +97,16 @@ export default async function DesistirPage({
   const pedirDesfiliacao = pedidoOnline ? (
     <div className="grid gap-3">
       <p className="text-muted-foreground text-sm">
-        Você ainda pode pedir a desfiliação: abra uma solicitação no Atendimento
-        do portal do associado (entre com o seu CPF) ou fale com {contato}. Se
-        o portal ainda não liberar a sua entrada, fale direto com a entidade.
+        Você ainda pode pedir a desfiliação: peça em Minha filiação, no portal
+        do associado (entre com o seu CPF), ou fale com {contato}. Se a sua
+        filiação ainda estiver sendo concluída, o portal mostra só o andamento
+        dela: nesse caso, fale direto com a entidade.
       </p>
       <div>
         <Button asChild>
-          <Link href={ATENDIMENTO_DESFILIACAO}>
+          <Link href={MINHA_FILIACAO}>
             <MessageSquarePlus />
-            Abrir solicitação de desfiliação
+            Pedir a desfiliação
           </Link>
         </Button>
       </div>

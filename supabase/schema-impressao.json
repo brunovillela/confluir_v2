@@ -39,6 +39,7 @@
  "funcao:analitica_frota(p_emp uuid, p_meses integer)": "76161c715129023963ae4e0659d439b6",
  "funcao:analitica_situacao()": "f3254bd8dfae778d0662783e9a58aae5",
  "funcao:anonimizar_filiacao(p_filiacao_id uuid, p_emp uuid)": "9660569ee686a06e6327abababb7aab4",
+ "funcao:auth_contas_com_senha(p_emails text[])": "e1ecfff0bca75ed2f90477363ccc181e",
  "funcao:auth_diagnostico_token(p_token_hash text, p_email text)": "76d09850755b1e9b14af1d4988bc5526",
  "funcao:cat_bool(p text)": "f680fd084797ebb24cb8ef5bb3033043",
  "funcao:cat_cid(p text)": "054979f76813c6f5e4da4d4be9e44542",

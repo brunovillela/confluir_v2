@@ -310,6 +310,15 @@ export async function abrirAtendimento(p: {
   titulo: string
   texto: string
   anexo: File | null
+  /**
+   * O assunto foi fixado pelo SERVIDOR, não escolhido pelo associado: o pedido
+   * de desfiliação de Minha filiação chega sempre como Cadastro (equipe geral,
+   * prazo do Cadastro, fora do sigilo da saúde), mesmo que a entidade tenha
+   * tirado "Cadastro" da lista do que o associado escolhe — a lista vale para
+   * o formulário do Atendimento, e a desfiliação é direito dele. Nunca vem do
+   * FormData.
+   */
+  assuntoDoSistema?: boolean
 }): Promise<{ id?: string; erro?: string; campo?: string }> {
   const cpf = cpfConfiavel(p.cpf)
   if (!cpf) return { erro: "Cadastro sem CPF válido — fale com a entidade." }
@@ -317,7 +326,7 @@ export async function abrirAtendimento(p: {
   if (!assunto) return { erro: "Escolha o assunto.", campo: "assunto" }
   const regras = await regrasDoAtendimento()
   // O formulário só oferece os assuntos da entidade; aqui vale para o envio antigo ou forjado.
-  if (!regras.assuntos.includes(assunto.chave)) {
+  if (!p.assuntoDoSistema && !regras.assuntos.includes(assunto.chave)) {
     return { erro: "Este assunto não está disponível no momento. Escolha outro.", campo: "assunto" }
   }
   const titulo = p.titulo.trim().replace(/\s+/g, " ")

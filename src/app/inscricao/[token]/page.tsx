@@ -34,13 +34,22 @@ export const metadata: Metadata = {
 }
 
 /**
- * Eventos ao alcance no portal (Filiados › Área do associado): nem a parte
- * nem o portal inteiro desabilitados. Na dúvida (leitura falhou), está.
+ * Eventos no portal (Filiados › Área do associado): "sim"; "so-a-inscricao"
+ * quando só a parte Eventos está desabilitada — a página dela ainda lista as
+ * inscrições que se cancelam, com o envio da foto, e é de lá que o associado
+ * chega aqui —; "nao" com o portal inteiro desabilitado. Na dúvida (leitura
+ * falhou), "sim".
  */
-async function eventosNoPortal(): Promise<boolean> {
+async function eventosNoPortal(): Promise<"sim" | "so-a-inscricao" | "nao"> {
   return configDoPortal()
-    .then((c) => c.partes.portal.estado !== "desabilitada" && c.partes.eventos.estado !== "desabilitada")
-    .catch(() => true)
+    .then((c) =>
+      c.partes.portal.estado === "desabilitada"
+        ? "nao"
+        : c.partes.eventos.estado === "desabilitada"
+          ? "so-a-inscricao"
+          : "sim"
+    )
+    .catch(() => "sim" as const)
 }
 
 function Passo({
@@ -117,13 +126,19 @@ export default async function InscricaoPage({
     : ""
   // Volta ao cartão do evento, não ao topo da página de eventos — e só para o
   // dono da inscrição: no aparelho de outra pessoa, ou na gestão em "Ver como
-  // filiado", esta página continua sendo a do público. Com Eventos (ou o
-  // portal) desabilitado, a volta cairia em "indisponível": também a do público.
+  // filiado", esta página continua sendo a do público. Com o portal inteiro
+  // desabilitado, também a do público. Com só Eventos desabilitada, a volta
+  // vai à inscrição na lista do que ainda se cancela (que tem o id dela).
   const doPortal =
     portal !== null &&
-    (await inscricaoEhDoFiliado(insc.token, portal.filiado.cpf, tenantId).catch(() => false)) &&
-    (await eventosNoPortal())
-  const voltarAoPortal = doPortal ? `/portal/eventos#evento-${insc.eventoId}` : null
+    (await inscricaoEhDoFiliado(insc.token, portal.filiado.cpf, tenantId).catch(() => false))
+  const eventos = doPortal ? await eventosNoPortal() : "nao"
+  const voltarAoPortal =
+    eventos === "sim"
+      ? `/portal/eventos#evento-${insc.eventoId}`
+      : eventos === "so-a-inscricao"
+        ? `/portal/eventos#inscricao-${insc.id}`
+        : null
   // Certificado (29/11/2026): o evento emite, já terminou e houve presença.
   const evento = await obterEvento(insc.eventoId).catch(() => null)
   const temCertificado = evento ? await inscricaoTemCertificado(evento, insc.id, tenantId).catch(() => false) : false
@@ -322,8 +337,11 @@ export default async function InscricaoPage({
 
       <div className="text-muted-foreground mt-8 grid gap-2 text-center text-xs">
         {/* As duas frases são para quem não tem login: para o associado, o
-            acesso à inscrição e aos dados é o próprio portal (A45). */}
-        {voltarAoPortal ? (
+            acesso à inscrição e aos dados é o próprio portal (A45). Com só
+            Eventos desabilitada, o portal lista apenas o que ainda se cancela:
+            "também fica no portal" não vale para toda inscrição, então valem
+            as frases de sempre (o botão "Voltar ao portal" continua no topo). */}
+        {voltarAoPortal && eventos === "sim" ? (
           <p>
             Sua inscrição também fica no portal, em{" "}
             <Link href={voltarAoPortal} className="underline">

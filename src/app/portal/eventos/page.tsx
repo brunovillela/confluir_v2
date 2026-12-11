@@ -36,6 +36,7 @@ import {
   situacaoDoPortal,
 } from "@/lib/db/portal-partes"
 import { ehBloqueioDoPrimeiroAcesso, primeiroAcessoDaSessao } from "@/lib/db/portal-primeiro-acesso"
+import { inscricaoQueSeCancela, podeDesistirDe } from "@/lib/eventos-constantes"
 import { formatarDataHora } from "@/lib/formato"
 import { mensagemDaSituacao, opcoesPadrao, type EstadoParte } from "@/lib/portal-partes-constantes"
 import { tenantAtual } from "@/lib/tenant"
@@ -71,19 +72,6 @@ const ROTULO: Record<string, string> = {
 
 /** Quantos eventos anteriores a seção recolhida mostra (os mais recentes). */
 const LIMITE_ANTERIORES = 10
-
-/** Situações em que o próprio associado pode cancelar ou desistir (A81). */
-const PODE_DESISTIR = new Set(["confirmada", "pendente", "lista_espera"])
-
-/** A inscrição ainda se cancela: sem presença registrada e com o evento de pé. */
-function podeDesistirDe(e: EventoDoFiliado): boolean {
-  return (
-    e.presencas === 0 &&
-    Boolean(e.inscricaoId) &&
-    e.evento.situacao !== "cancelado" &&
-    PODE_DESISTIR.has(e.situacao ?? "")
-  )
-}
 
 const HORA = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
@@ -177,9 +165,7 @@ export default async function PortalEventosPage() {
   const parte = await configDaParte("eventos").catch(() => null)
   if (parte?.estado === "desabilitada") {
     return (
-      <InscricoesQueSeCancelam cpf={filiado.cpf} preview={preview}>
-        <ParteIndisponivel parte="eventos" mensagem={mensagemDaSituacao("eventos", parte)} preview={preview} />
-      </InscricoesQueSeCancelam>
+      <InscricoesQueSeCancelam cpf={filiado.cpf} preview={preview} mensagem={mensagemDaSituacao("eventos", parte)} />
     )
   }
   const [lista, agenda, origem, bloqueio, opcoes, atendimento, sindicato, portal, primeiroAcesso] =
@@ -759,18 +745,21 @@ function DesistirDaInscricao({
 }
 
 /**
- * Eventos desabilitada no portal: o "indisponível" (children) e, embaixo, só
- * as inscrições em eventos por vir que ainda se cancelam — a vaga não fica
- * presa. Só lê. No "Ver como filiado", os botões ficam inertes.
+ * Eventos desabilitada no portal: o "indisponível" e, embaixo, só as
+ * inscrições em eventos por vir que ainda se cancelam — a vaga não fica
+ * presa. Só lê. No "Ver como filiado", os botões ficam inertes. Com alguma
+ * inscrição a cancelar, o "indisponível" diz que ela está logo abaixo (em vez
+ * de mandar falar com o sindicato); o Início leva até aqui pela mesma regra
+ * (inscricaoQueSeCancela).
  */
 async function InscricoesQueSeCancelam({
   cpf,
   preview,
-  children,
+  mensagem,
 }: {
   cpf: string
   preview: boolean
-  children: React.ReactNode
+  mensagem: string
 }) {
   const [lista, opcoes, atendimento, sindicato, portal, primeiroAcesso] = await Promise.all([
     tenantAtual().then((t) => eventosParaFiliado(cpf, t)),
@@ -786,11 +775,22 @@ async function InscricoesQueSeCancelam({
     foraDoAr: portal?.estado === "desabilitada",
     primeiroAcessoPendente: primeiroAcesso.pendente,
   })
-  const minhas = lista.filter((e) => !e.passado && e.inscrito && podeDesistirDe(e))
+  const minhas = lista.filter(inscricaoQueSeCancela)
 
   return (
     <>
-      {children}
+      <ParteIndisponivel
+        parte="eventos"
+        mensagem={mensagem}
+        preview={preview}
+        aindaSeCancela={
+          minhas.length === 0
+            ? undefined
+            : opcoes.permitir_cancelar
+              ? "As suas inscrições em eventos por vir ainda podem ser canceladas logo abaixo."
+              : "As suas inscrições em eventos por vir estão logo abaixo, com o caminho para cancelar."
+        }
+      />
       {minhas.length > 0 && (
         <section aria-label="Minhas inscrições" className="grid gap-3">
           <h2 className="text-lg font-semibold">Minhas inscrições</h2>
@@ -805,12 +805,33 @@ async function InscricoesQueSeCancelam({
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <CabecalhoEvento e={e} compacto />
-                      {e.situacao && (
-                        <Badge variant={e.situacao === "confirmada" ? "success" : "secondary"}>
-                          {ROTULO[e.situacao] ?? e.situacao}
-                        </Badge>
-                      )}
+                      {/* A44, como na página habilitada: "confirmada" só com a
+                          foto exigida já enviada (recusada e evento cancelado
+                          nem chegam a esta lista). */}
+                      {e.situacao &&
+                        (e.situacao === "confirmada" && e.fotoObrigatoria && !e.temFoto ? (
+                          <Badge variant="warning">falta enviar a foto</Badge>
+                        ) : (
+                          <Badge variant={e.situacao === "confirmada" ? "success" : "secondary"}>
+                            {ROTULO[e.situacao] ?? e.situacao}
+                          </Badge>
+                        ))}
                     </div>
+                    {/* A44: sem a foto exigida a inscrição não se completa na
+                        porta — o Início diz "falta enviar a foto" e traz para
+                        cá; a página pública da inscrição continua aceitando. */}
+                    {e.fotoObrigatoria && !e.temFoto && e.inscricaoToken && e.evento.situacao !== "cancelado" && (
+                      <div>
+                        <AcaoVisualizacao preview={preview} nota="Somente o próprio associado envia a foto.">
+                          <Button asChild variant="outline" size="sm">
+                            <Link href={`/inscricao/${e.inscricaoToken}`}>
+                              <Camera />
+                              Enviar foto
+                            </Link>
+                          </Button>
+                        </AcaoVisualizacao>
+                      </div>
+                    )}
                     <DesistirDaInscricao
                       e={e}
                       preview={preview}

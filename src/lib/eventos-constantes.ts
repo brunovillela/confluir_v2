@@ -63,3 +63,36 @@ export const TIPOS_CAMPO: { valor: string; rotulo: string }[] = [
   { valor: "selecao", rotulo: "Escolha entre opções" },
   { valor: "sim_nao", rotulo: "Sim ou não" },
 ]
+
+// ── Cancelar a inscrição pelo portal ─────────────────────────────────────────
+
+/** Situações em que o próprio associado pode cancelar ou desistir (A81). */
+export const SITUACOES_QUE_SE_CANCELAM: ReadonlySet<string> = new Set(["confirmada", "pendente", "lista_espera"])
+
+/** O mínimo da inscrição para a regra abaixo (o EventoDoFiliado do portal tem tudo isso). */
+export type InscricaoDoPortal = {
+  presencas: number
+  inscricaoId: string | null
+  situacao: string | null
+  evento: { situacao?: string | null }
+}
+
+/** A inscrição ainda se cancela: sem presença registrada e com o evento de pé. */
+export function podeDesistirDe(e: InscricaoDoPortal): boolean {
+  return (
+    e.presencas === 0 &&
+    Boolean(e.inscricaoId) &&
+    e.evento.situacao !== "cancelado" &&
+    SITUACOES_QUE_SE_CANCELAM.has(e.situacao ?? "")
+  )
+}
+
+/**
+ * O que a página de Eventos lista para cancelar quando a parte está
+ * desabilitada (InscricoesQueSeCancelam) — e o que o Início mostra nesse caso,
+ * com o caminho até lá: a mesma regra nos dois lugares, para o Início nunca
+ * apontar um item que a página não mostra.
+ */
+export function inscricaoQueSeCancela(e: InscricaoDoPortal & { passado: boolean; inscrito: boolean }): boolean {
+  return !e.passado && e.inscrito && podeDesistirDe(e)
+}

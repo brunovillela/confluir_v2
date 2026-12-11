@@ -9,8 +9,9 @@ import { estadoVotacao, ROTULOS_MODALIDADE } from "@/lib/assembleias-constantes"
 import type { Filiado } from "@/lib/contas"
 import { hojeSP } from "@/lib/db/comum"
 import { linkDaInscricaoNoPortal, periodoDoEvento } from "@/lib/db/eventos-portal"
+import { inscricaoQueSeCancela } from "@/lib/eventos-constantes"
 import { cuponsDoFiliado } from "@/lib/db/filiado-portal"
-import { reservasGarantidasDaPessoa } from "@/lib/db/hospedagem-garantida"
+import { esperasDaPessoa, esperasQueSeCancelam, reservasGarantidasDaPessoa } from "@/lib/db/hospedagem-garantida"
 import { aceitaAcao, aparece, registrosDaPessoa, type PartesDoInicio } from "@/lib/db/portal-inicio"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { somarDiasISO } from "@/lib/periodo-dias"
@@ -36,6 +37,8 @@ type Compromisso = {
   secao: { rotulo: string; href: string }
   /** Link de presença a confirmar (a resposta mesma fica em Eventos). */
   confirmarPresenca: string | null
+  /** Parte desabilitada: o item só aparece porque ainda se cancela — diz isso. */
+  nota?: string
 }
 
 /** Mesmas palavras da página de Eventos. */
@@ -48,6 +51,18 @@ const ROTULO_INSCRICAO: Record<string, { rotulo: string; variante: Variante }> =
 const EVENTOS = { rotulo: "Eventos", href: "/portal/eventos" }
 const HOSPEDAGEM = { rotulo: "Hospedagem", href: "/portal/hospedagem" }
 const VOTACAO = { rotulo: "Votação", href: "/portal/votacao" }
+
+/**
+ * Parte desabilitada: o item continua aqui só pelo caminho até o que ainda se
+ * cancela. Eventos não promete o cancelamento pelo portal: com a opção
+ * "permitir cancelar" desligada, a página indica com quem falar.
+ */
+const NOTA_EVENTOS = "Eventos está fora do portal agora; a inscrição continua aqui, com o caminho para cancelar."
+const NOTA_HOSPEDAGEM = "Hospedagem está fora do portal agora, mas a reserva ainda se cancela por aqui."
+const NOTA_HOSPEDAGEM_QR =
+  "Hospedagem está fora do portal agora. A reserva continua valendo no hotel, com o QR Code aqui; o prazo para cancelar pelo portal já passou."
+const NOTA_HOSPEDAGEM_PEDIDOS = "Hospedagem está fora do portal agora, mas o pedido ainda se cancela por aqui."
+const NOTA_HOSPEDAGEM_PEDIDOS_VARIOS = "Hospedagem está fora do portal agora, mas os pedidos ainda se cancelam por aqui."
 
 /** Hoje e o fim da janela de 30 dias: como data (São Paulo) e como instante. */
 function janela(): { hoje: string; ultimoDia: string; limite: number } {
@@ -75,9 +90,17 @@ function meioDia(data: string): number {
  * Só lê: no "Ver como filiado", a confirmação de presença vira texto (quem
  * responde é o associado), como nas avaliações pendentes.
  *
- * Filiados › Área do associado: Eventos, Hospedagem ou Votação desabilitada
- * não é consultada; com Eventos suspensa (ou o portal em modo de consulta), a
- * confirmação de presença também vira texto.
+ * Filiados › Área do associado: Votação desabilitada não é consultada; com
+ * Eventos suspensa (ou o portal em modo de consulta), a confirmação de
+ * presença também vira texto. Eventos ou Hospedagem DESABILITADA: ficam só as
+ * inscrições, reservas e pedidos que ainda se cancelam, com uma nota — as
+ * páginas dessas partes continuam abertas só para isso, e sem este caminho
+ * ninguém chegava lá (sumiram do menu, do Início e do sino). A régua é a
+ * mesma das páginas: inscricaoQueSeCancela (Eventos); a reserva confirmada
+ * que /portal/hospedagem/reserva/<id> abre (com o QR, mesmo fora do prazo de
+ * cancelar — a nota diz qual é o caso); e, numa linha só, os cupons
+ * aguardando e os pedidos da lista de espera (esperasQueSeCancelam). O cupom
+ * já reservado pelo hotel não entra: o portal não o cancela.
  */
 export async function Compromissos({
   filiado,
@@ -90,19 +113,25 @@ export async function Compromissos({
 }) {
   const { hoje, ultimoDia, limite } = janela()
   const comHospedagem = aparece(partes, "hospedagem")
+  const comEventos = aparece(partes, "eventos")
   // Parte desabilitada: nada a ler, e o bloco não diz que "não carregou".
   const nada = Promise.resolve({ valor: [] as never[] })
 
+  // Eventos e Hospedagem são lidos mesmo desabilitados: o que ainda se cancela
+  // aparece (ver acima). A lista de espera, só com a Hospedagem desabilitada
+  // (habilitada, ela vive na página da parte, como sempre).
   const [eventos, cupons, reservas, assembleias] = await Promise.all([
-    aparece(partes, "eventos") ? tentar("compromissos: eventos", () => eventosDaPessoa(filiado.cpf)) : nada,
-    comHospedagem ? tentar("compromissos: cupons de hospedagem", () => cuponsDoFiliado(filiado.cpf)) : nada,
-    comHospedagem
-      ? tentar("compromissos: reservas de hospedagem", async () => {
-          // Sem processar a fila dos hotéis (A195): o Início só lê.
-          const [registros, hoteis] = await Promise.all([registrosDaPessoa(filiado.cpf), hoteisDaEntidade()])
-          return reservasGarantidasDaPessoa(registros, hoteis)
-        })
-      : nada,
+    tentar("compromissos: eventos", () => eventosDaPessoa(filiado.cpf)),
+    tentar("compromissos: cupons de hospedagem", () => cuponsDoFiliado(filiado.cpf)),
+    tentar("compromissos: reservas de hospedagem", async () => {
+      // Sem processar a fila dos hotéis (A195): o Início só lê.
+      const [registros, hoteis] = await Promise.all([registrosDaPessoa(filiado.cpf), hoteisDaEntidade()])
+      const [lista, esperas] = await Promise.all([
+        reservasGarantidasDaPessoa(registros, hoteis),
+        comHospedagem ? Promise.resolve([]) : esperasDaPessoa(registros, hoteis),
+      ])
+      return { lista, esperas }
+    }),
     aparece(partes, "votacao") ? assembleiasSeAtivo(filiado, "compromissos: votações") : nada,
   ])
   // Confirmar presença grava em Eventos: sem a parte aceitando ação, fica o texto.
@@ -113,6 +142,8 @@ export async function Compromissos({
 
   for (const e of eventos?.valor ?? []) {
     if (!e.inscrito || e.passado) continue
+    // Eventos desabilitada: só o que a página ainda deixa cancelar.
+    if (!comEventos && !inscricaoQueSeCancela(e)) continue
     const rotulo = ROTULO_INSCRICAO[e.situacao ?? ""]
     if (!rotulo) continue // recusada (e cancelada, que nem chega como inscrita)
     const periodo = periodoDoEvento(e.evento)
@@ -139,8 +170,10 @@ export async function Compromissos({
             : rotulo,
       href: e.inscricaoId ? linkDaInscricaoNoPortal(e.inscricaoId) : EVENTOS.href,
       secao: EVENTOS,
+      nota: comEventos ? undefined : NOTA_EVENTOS,
       // Mesma condição da página de Eventos para mostrar a pergunta.
       confirmarPresenca:
+        comEventos &&
         !cancelado &&
         e.situacao === "confirmada" &&
         e.evento.exige_rsvp &&
@@ -152,8 +185,9 @@ export async function Compromissos({
     })
   }
 
-  // Cupom que o hotel já reservou (as reservas na hora vêm abaixo).
-  for (const c of cupons?.valor ?? []) {
+  // Cupom que o hotel já reservou (as reservas na hora vêm abaixo). Com a
+  // Hospedagem desabilitada, não: o portal não cancela o cupom reservado.
+  for (const c of comHospedagem ? (cupons?.valor ?? []) : []) {
     const checkIn = (c.estadia?.checkIn ?? c.check_in)?.slice(0, 10)
     if (c.situacao !== "reservado" || !checkIn || checkIn < hoje || checkIn > ultimoDia) continue
     const checkOut = c.estadia?.checkOut ?? null
@@ -170,7 +204,7 @@ export async function Compromissos({
     })
   }
 
-  for (const r of reservas?.valor ?? []) {
+  for (const r of reservas?.valor.lista ?? []) {
     if (r.situacao !== "confirmada" || r.checkIn < hoje || r.checkIn > ultimoDia) continue
     itens.push({
       chave: `reserva-${r.id}`,
@@ -182,7 +216,40 @@ export async function Compromissos({
       href: `/portal/hospedagem/reserva/${r.id}`,
       secao: HOSPEDAGEM,
       confirmarPresenca: null,
+      nota: comHospedagem ? undefined : r.podeCancelar ? NOTA_HOSPEDAGEM : NOTA_HOSPEDAGEM_QR,
     })
+  }
+
+  // Hospedagem desabilitada: os cupons aguardando e os pedidos da lista de
+  // espera também se cancelam na página da parte — uma linha só, para o
+  // caminho até lá (sem ela, quem tem só um pedido não chegava à página).
+  if (!comHospedagem) {
+    const pedidos = [
+      ...(cupons?.valor ?? [])
+        .filter((c) => c.situacao === "aguardando")
+        .map((c) => (c.estadia?.checkIn ?? c.check_in)?.slice(0, 10) ?? null),
+      ...esperasQueSeCancelam(reservas?.valor.esperas ?? [], reservas?.valor.lista ?? [], hoje).map((e) =>
+        e.checkIn.slice(0, 10)
+      ),
+    ]
+    if (pedidos.length > 0) {
+      const datas = pedidos.filter((d): d is string => !!d && d >= hoje).sort()
+      const primeira = datas[0] ?? null
+      itens.push({
+        chave: "hospedagem-pedidos",
+        ordem: primeira ? meioDia(primeira) : Number.MAX_SAFE_INTEGER,
+        icone: BedDouble,
+        titulo: pedidos.length === 1 ? "Pedido de hospedagem em aberto" : `${pedidos.length} pedidos de hospedagem em aberto`,
+        quando: primeira
+          ? `${pedidos.length === 1 ? "check-in em" : "o primeiro com check-in em"} ${formatarData(primeira)}`
+          : "confira em Hospedagem",
+        situacao: { rotulo: "em aberto", variante: "secondary" },
+        href: HOSPEDAGEM.href,
+        secao: HOSPEDAGEM,
+        confirmarPresenca: null,
+        nota: pedidos.length === 1 ? NOTA_HOSPEDAGEM_PEDIDOS : NOTA_HOSPEDAGEM_PEDIDOS_VARIOS,
+      })
+    }
   }
 
   // Votar agora e carência ficam em "Para você resolver"; aqui, a assembleia
@@ -261,6 +328,7 @@ export async function Compromissos({
                   <span className="min-w-0">
                     <span className="block text-sm font-medium underline-offset-4 group-hover:underline">{c.titulo}</span>
                     <span className="text-muted-foreground block text-xs">{c.quando}</span>
+                    {c.nota && <span className="text-muted-foreground block text-xs">{c.nota}</span>}
                   </span>
                 </Link>
                 <span className="flex flex-wrap items-center gap-2">

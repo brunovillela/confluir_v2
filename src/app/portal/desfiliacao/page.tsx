@@ -27,12 +27,49 @@ import { tenantAtual } from "@/lib/tenant"
 import { requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
 import { pedidoPendente } from "@/lib/db/filiacao-pedidos-portal"
+import { MOTIVO_DESFILIACAO } from "@/app/portal/primeiro-acesso/regras"
 
 import { desistirFiliacaoColetiva, linkDesistenciaAction, pedirDesfiliacaoAction } from "./actions"
 import { DesistirForm } from "./desistir-form"
 import { PedidoDesfiliacaoForm } from "./pedido-form"
 
 export const metadata: Metadata = { title: "Minha filiação" }
+
+/** O e-mail da secretaria e, se houver, O sindicato: o caminho quando o Atendimento não serve. */
+function ContatoDaEntidade({
+  email,
+  comSindicato,
+  inicio,
+}: {
+  email: string | null
+  comSindicato: boolean
+  inicio: string
+}) {
+  return (
+    <p className="text-muted-foreground text-sm">
+      {inicio}
+      {email ? (
+        <>
+          {" "}
+          pelo e-mail{" "}
+          <a href={`mailto:${email}`} className="text-foreground font-medium underline underline-offset-4">
+            {email}
+          </a>
+        </>
+      ) : null}
+      {comSindicato ? (
+        <>
+          {" "}
+          ou veja os canais em{" "}
+          <Link href="/portal/sindicato" className="text-foreground font-medium underline underline-offset-4">
+            O sindicato
+          </Link>
+        </>
+      ) : null}
+      .
+    </p>
+  )
+}
 
 /** Sem o botão do Atendimento e sem texto próprio da entidade. */
 const ORIENTACAO_SEM_ATENDIMENTO =
@@ -164,11 +201,22 @@ export default async function DesfiliacaoPortalPage() {
               desfiliação for concluída.
             </CardDescription>
           </CardHeader>
-          {pedidoAberto.atendimentoId && !foraDoAr && (
+          {/* Com a marca da desfiliação: o pedido abre mesmo com o primeiro
+              acesso pendente (um termo novo, por exemplo). Sem o Atendimento
+              no portal (desabilitado ou o portal fora do ar), o contato da
+              entidade — a resposta chega pelos canais dela. Suspenso, a
+              conversa continua visível (só os envios saem). */}
+          {pedidoAberto.atendimentoId && atendimentoNoPortal ? (
             <CardContent>
               <Button asChild variant="outline">
-                <Link href={`/portal/atendimento/${pedidoAberto.atendimentoId}`}>Acompanhar pelo Atendimento</Link>
+                <Link href={`/portal/atendimento/${pedidoAberto.atendimentoId}?motivo=${MOTIVO_DESFILIACAO}`}>
+                  Acompanhar pelo Atendimento
+                </Link>
               </Button>
+            </CardContent>
+          ) : (
+            <CardContent>
+              <ContatoDaEntidade email={email} comSindicato={comSindicato} inicio="Dúvidas sobre o pedido? Fale com a secretaria" />
             </CardContent>
           )}
         </Card>
@@ -216,28 +264,7 @@ export default async function DesfiliacaoPortalPage() {
             {/* Sem o botão (desligado, sem Atendimento ou com ele suspenso), o
                 contato da entidade: a desfiliação nunca fica sem caminho. */}
             {!pedidoOnline && (
-              <p className="text-muted-foreground text-sm">
-                Dúvidas sobre como pedir? Fale com a secretaria
-                {email ? (
-                  <>
-                    {" "}
-                    pelo e-mail{" "}
-                    <a href={`mailto:${email}`} className="text-foreground font-medium underline underline-offset-4">
-                      {email}
-                    </a>
-                  </>
-                ) : null}
-                {comSindicato ? (
-                  <>
-                    {" "}
-                    ou veja os canais em{" "}
-                    <Link href="/portal/sindicato" className="text-foreground font-medium underline underline-offset-4">
-                      O sindicato
-                    </Link>
-                  </>
-                ) : null}
-                .
-              </p>
+              <ContatoDaEntidade email={email} comSindicato={comSindicato} inicio="Dúvidas sobre como pedir? Fale com a secretaria" />
             )}
             {pedidoOnline && <PedidoDesfiliacaoForm action={pedirDesfiliacaoAction} preview={preview} />}
             <div className="flex flex-wrap gap-2">

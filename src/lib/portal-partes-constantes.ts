@@ -371,7 +371,7 @@ export const PARTES_PORTAL = [
     efeitoSuspensa:
       "Novos pedidos, a lista de espera e a confirmação das vagas oferecidas ficam bloqueados — a vaga já oferecida não se confirma (nem pelo link do e-mail) e vence no prazo. Cancelar o que já foi pedido continua (senão vira falta).",
     efeitoDesabilitada:
-      "Sai do menu e do Início, e a fila de espera para de ofertar vagas; as já oferecidas não se confirmam e vencem no prazo. Reservas já confirmadas continuam valendo no hotel.",
+      "Sai do menu, e a fila de espera para de ofertar vagas; as já oferecidas não se confirmam e vencem no prazo. Reservas já confirmadas continuam valendo no hotel. No Início ficam só as reservas garantidas dos próximos 30 dias e os pedidos em aberto, com o link para cancelar o que ainda se cancela.",
     configuradoEm: [
       { rotulo: "Condições de uso, cotas e não comparecimento", href: "/painel/filiados/direitos" },
       { rotulo: "Hotéis", href: "/painel/hospedagem/hoteis" },
@@ -479,7 +479,7 @@ export const PARTES_PORTAL = [
     podeSuspender: true,
     podeDesabilitar: true,
     efeitoSuspensa: "Novas inscrições e confirmações de presença ficam bloqueadas; as inscrições feitas continuam visíveis.",
-    efeitoDesabilitada: "Sai do menu, do Início e dos avisos do portal. A página pública de cada evento continua.",
+    efeitoDesabilitada: "Sai do menu e dos avisos do portal; no Início ficam só as inscrições dos próximos 30 dias que ainda se cancelam, com o link até lá. A página pública de cada evento continua.",
     configuradoEm: [
       { rotulo: "Eventos", href: "/painel/eventos" },
       { rotulo: "Foto e retenção (LGPD)", href: "/painel/eventos/configuracao" },

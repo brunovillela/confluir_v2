@@ -93,10 +93,18 @@ export async function ParteIndisponivel({
   parte,
   mensagem,
   preview = false,
+  aindaSeCancela,
 }: {
   parte: ChaveParte
   mensagem: string
   preview?: boolean
+  /**
+   * Hospedagem e Eventos desabilitadas, com algo da pessoa que ainda se
+   * cancela logo abaixo: a frase que diz isso. No lugar do "fale com o
+   * sindicato" padrão (que mandava pedir fora o que a página mesma faz); com
+   * a mensagem própria da gestão, vem depois dela.
+   */
+  aindaSeCancela?: string
 }) {
   const canal = await canalComOSindicato(parte).catch(() => null)
   // Sem mensagem própria da gestão: o resto (a previsão de volta, o
@@ -105,12 +113,16 @@ export async function ParteIndisponivel({
   let descricao = mensagem
   if (mensagem.startsWith(PADRAO_INDISPONIVEL)) {
     const resto = mensagem.slice(PADRAO_INDISPONIVEL.length).trim()
-    const orientacao = /fale com/i.test(resto)
-      ? ""
-      : canal
-        ? "Se precisar de algo desta parte, fale com o sindicato."
-        : "Se precisar de algo desta parte, fale com a secretaria da entidade."
+    const orientacao = aindaSeCancela
+      ? aindaSeCancela
+      : /fale com/i.test(resto)
+        ? ""
+        : canal
+          ? "Se precisar de algo desta parte, fale com o sindicato."
+          : "Se precisar de algo desta parte, fale com a secretaria da entidade."
     descricao = [resto, orientacao].filter(Boolean).join(" ")
+  } else if (aindaSeCancela) {
+    descricao = `${mensagem} ${aindaSeCancela}`
   }
   return (
     <div className="grid gap-2">
@@ -232,7 +244,7 @@ export async function CascaDoPrimeiroAcesso() {
  */
 export async function paginaIndisponivel(
   parte: ChaveParte,
-  { complemento }: { complemento?: string } = {}
+  { complemento, aindaSeCancela }: { complemento?: string; aindaSeCancela?: string } = {}
 ): Promise<React.ReactElement | null> {
   const [cfg, vis] = await Promise.all([
     configDaParte(parte).catch(() => null),
@@ -245,6 +257,7 @@ export async function paginaIndisponivel(
       parte={parte}
       mensagem={complemento ? `${mensagem} ${complemento}` : mensagem}
       preview={vis.preview}
+      aindaSeCancela={aindaSeCancela}
     />
   )
 }

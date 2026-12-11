@@ -12,11 +12,13 @@ import { diagnosticarCodigoRecusado, emailDoCodigo } from "@/lib/auth-diagnostic
 import { textoValidade } from "@/lib/auth-email-constantes"
 import {
   consumirVinculoPendente,
+  identidadeDaConta,
   registrarVinculoPendente,
   vincularIdentidade,
 } from "@/lib/auth-identidade"
 import { limparCpf, validarCpf } from "@/lib/cpf"
-import { recusaQueNaoESenha, sessaoDaMesmaConta } from "@/lib/entrada-senha"
+import { sessaoValeParaOCpf } from "@/lib/email-da-senha"
+import { emailDaSenhaDoFiliado, recusaQueNaoESenha } from "@/lib/entrada-senha"
 import type { User } from "@supabase/supabase-js"
 import { situacaoDoPortal } from "@/lib/db/portal-partes"
 import { destinoAoEntrar } from "@/lib/db/portal-primeiro-acesso"
@@ -103,16 +105,34 @@ export async function loginFiliadoSenha(
   if (!validarCpf(cpf)) return { erro: "CPF inválido." }
   if (!senha) return { erro: "Informe sua senha." }
 
-  // Envio repetido com a sessão desta mesma conta já aberta (ver
-  // lib/entrada-senha.ts): segue para dentro sem gastar outro token. Só
-  // consulta o cadastro quando há sessão — o caminho normal fica igual.
+  // Envio repetido com a sessão já aberta numa conta deste cadastro (como
+  // sessaoDaMesmaConta, em lib/entrada-senha.ts): segue para dentro sem gastar
+  // outro token. Vale a conta do e-mail de sempre, ou a de outro e-mail do
+  // cadastro já vinculada a este CPF (regra em sessaoValeParaOCpf). Só consulta
+  // o cadastro quando há sessão — o caminho normal fica igual.
   const supabase = await createClient()
   let filiado: Filiado | null = null
   let user: User | null = null
   const { data: sessao } = await supabase.auth.getUser()
   if (sessao.user) {
     filiado = await buscarFiliadoPorCpf(cpf)
-    if (filiado?.email) user = await sessaoDaMesmaConta(supabase, filiado.email)
+    const emailDaSessao = sessao.user.email?.trim().toLowerCase()
+    if (filiado && emailDaSessao) {
+      // O vínculo só pesa para e-mail que não é o de sempre.
+      const outroDoCadastro =
+        emailDaSessao !== filiado.email?.trim().toLowerCase() && filiado.emails.includes(emailDaSessao)
+      const cpfDaConta = outroDoCadastro
+        ? ((await identidadeDaConta(sessao.user.id).catch(() => null))?.cpf ?? null)
+        : null
+      const vale = sessaoValeParaOCpf({
+        emailDaSessao,
+        principal: filiado.email,
+        emails: filiado.emails,
+        cpfDaConta,
+        cpf,
+      })
+      if (vale) user = sessao.user
+    }
   }
 
   if (!user) {
@@ -138,9 +158,17 @@ export async function loginFiliadoSenha(
 
     filiado ??= await buscarFiliadoPorCpf(cpf)
     if (!filiado || !filiado.email) return recusar()
+    // A senha é conferida na conta do e-mail que a TEM (lib/email-da-senha.ts):
+    // cada e-mail do cadastro é uma conta, e quem criou a senha depois do
+    // código do e-mail da empresa a tem na conta desse e-mail — tentar sempre
+    // o primeiro dava "CPF ou senha incorretos". Uma tentativa só por envio
+    // (o token do captcha é de uso único): a conta vem escolhida antes. Uma
+    // leitura só, dentro do piso de tempo das recusas.
+    const emailDaSenha = await emailDaSenhaDoFiliado(filiado)
+    if (!emailDaSenha) return recusar()
 
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: filiado.email,
+      email: emailDaSenha,
       password: senha,
       options: { captchaToken: tokenHumano(formData) },
     })

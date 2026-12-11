@@ -94,6 +94,10 @@ export async function pedirDesfiliacaoAction(_prev: EstadoForm, fd: FormData): P
     titulo: TITULO_DESFILIACAO,
     texto: `Peço a minha desfiliação. Motivo: ${rotuloMotivoDesfiliacao(motivo)}.${detalhe ? ` ${detalhe}` : ""}`,
     anexo: null,
+    // O formulário não tem assunto: "Cadastro" vale mesmo fora da lista que a
+    // entidade oferece no Atendimento (sem isso, o pedido era recusado com
+    // "Escolha outro assunto" e a pessoa não tinha como pedir).
+    assuntoDoSistema: true,
   })
   if (at.erro || !at.id) return { erro: at.erro ?? "Não foi possível enviar o pedido. Tente de novo." }
   const r = await registrarPedidoPortal({

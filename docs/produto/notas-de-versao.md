@@ -15,6 +15,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Inadimplentes: o nome do filiado abre o cadastro dele direto, na lista de faltas e na de quem veio sem desconto.
 - Nas outras listas também: Cadastros pendentes, Atendimentos (pedidos do portal), Direitos (benefício de hospedagem e efeitos suspensivos), Receitas › Controle de envio (inclusões e exclusões de desconto) e Histórico das receitas — clicar no nome abre o cadastro.
 - Atendimentos registrados e Prontuários: o nome do filiado passa a abrir o cadastro (antes abria o prontuário, que continua a um clique, dentro do cadastro).
+- Área do associado: o efeito de desabilitar Eventos ou Hospedagem diz o que continua no Início do associado (inscrições e reservas dos próximos 30 dias e pedidos em aberto, com o caminho para cancelar).
 
 ### Representação Sindical
 
@@ -72,6 +73,12 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Institucional
 
 - Integrantes e liberações da diretoria e beneficiário do custeio (lista e ficha) — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+
+### Portal do associado
+
+- Entrada com CPF e senha: passa a valer também a senha criada depois de entrar pelo código que chegou no e-mail da empresa. Em Meu cadastro, ao mexer nos e-mails, um aviso diz quando a senha com que você entrava deixa de valer e como criar outra — inclusive quando você salva pelo primeiro acesso.
+- Eventos e Hospedagem fora do portal: as suas inscrições, reservas e pedidos por vir continuam na página, com o caminho para cancelar o que ainda se cancela (e o envio da foto, quando o evento pede); os dos próximos 30 dias aparecem também no Início, com uma nota.
+- Minha filiação: o pedido de desfiliação é aceito mesmo quando o Atendimento não oferece o assunto Cadastro, e o Acompanhar leva direto ao pedido. Quem perdeu o prazo de desistência da filiação coletiva é levado a Minha filiação para pedir a desfiliação.
 
 ## 10/12/2026 — Plano de saúde no relatório de funcionários, e-mails bloqueados e campos de formulário iguais
 

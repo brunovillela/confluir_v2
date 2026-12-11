@@ -49,7 +49,9 @@ import {
   configDoHotel,
   direitoHospedagem,
   ehGarantida,
+  esperaOferecida,
   esperasDaPessoa,
+  esperasQueSeCancelam,
   lerRegraNaoComparecimento,
   reservasGarantidasDaPessoa,
   type EsperaDaPessoa,
@@ -153,7 +155,7 @@ export default async function PortalHospedagemPage({
   // renderiza junto e não impede esta página de rodar — pendenciasDaPessoa,
   // abaixo, grava), com o que ainda se cancela.
   const indisponivel = await paginaIndisponivel("hospedagem")
-  if (indisponivel) return <SoOQueSeCancela indisponivel={indisponivel} />
+  if (indisponivel) return <SoOQueSeCancela />
   // Na dúvida, a parte vale: leitura que falha não tira nada da tela.
   const [{ filiado, preview }, parte, suspensao, estadoAtendimento] = await Promise.all([
     requireVisualizacaoPortal(),
@@ -690,7 +692,7 @@ export default async function PortalHospedagemPage({
  * Só lê: nada de pedido, fila, confirmação nem avaliações pendentes (que
  * gravam). No "Ver como filiado", os botões ficam inertes.
  */
-async function SoOQueSeCancela({ indisponivel }: { indisponivel: React.ReactElement }) {
+async function SoOQueSeCancela() {
   const { filiado, preview } = await requireVisualizacaoPortal()
   const hoje = hojeEmSP(new Date())
   const [registros, hoteis, cupons] = await Promise.all([
@@ -707,16 +709,24 @@ async function SoOQueSeCancela({ indisponivel }: { indisponivel: React.ReactElem
     .sort((a, b) => a.checkIn.localeCompare(b.checkIn))
   const vivos = cupons.filter((c) => c.situacao === "aguardando")
   const reservaPorId = new Map(reservas.map((r) => [r.id, r]))
-  const oferecida = (e: EsperaDaPessoa) =>
-    e.situacao === "oferecida" &&
-    !!e.cupomId &&
-    reservaPorId.get(e.cupomId)?.situacao === "aguardando_confirmacao"
-  const ativas = esperas.filter((e) => (e.situacao === "aguardando" && e.checkIn >= hoje) || oferecida(e))
+  const oferecida = (e: EsperaDaPessoa) => esperaOferecida(e, reservaPorId)
+  const ativas = esperasQueSeCancelam(esperas, reservas, hoje)
+  const temOQueCancelar = proximas.length > 0 || vivos.length > 0 || ativas.length > 0
+  // Com algo que se cancela DE FATO (reserva dentro do prazo, cupom
+  // aguardando, pedido na fila), o "indisponível" diz que está logo abaixo, em
+  // vez de mandar falar com o sindicato. Reserva só com o QR (hospedado, fora
+  // do prazo) continua listada, mas não muda a frase.
+  const algoSeCancela = proximas.some((r) => r.podeCancelar) || vivos.length > 0 || ativas.length > 0
+  const indisponivel = await paginaIndisponivel("hospedagem", {
+    aindaSeCancela: algoSeCancela
+      ? "O que você já pediu (reservas, cupons e lista de espera) ainda pode ser cancelado logo abaixo."
+      : undefined,
+  })
 
   return (
     <>
       {indisponivel}
-      {(proximas.length > 0 || vivos.length > 0 || ativas.length > 0) && (
+      {temOQueCancelar && (
         <Card>
           <CardHeader>
             <CardTitle role="heading" aria-level={2}>

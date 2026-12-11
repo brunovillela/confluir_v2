@@ -3,10 +3,17 @@
 import { revalidatePath } from "next/cache"
 import { redirect, RedirectType } from "next/navigation"
 
-import { voltarAoPrimeiroAcesso, voltarDoFormulario } from "@/app/portal/primeiro-acesso/regras"
+import {
+  comAvisoDoEmail,
+  voltarAoPrimeiroAcesso,
+  voltarDoFormulario,
+  type AvisoDoEmail,
+} from "@/app/portal/primeiro-acesso/regras"
+import { contaDaSenhaSaiu, emailsDaComparacao, mesmosEmailsDaSenha, senhaDeixaDeValer } from "@/lib/email-da-senha"
+import { contasComSenha } from "@/lib/entrada-senha"
 import { requireSessaoPortal } from "@/lib/auth"
 import { siglaDaUf } from "@/lib/cep"
-import { type EstadoForm } from "@/lib/contas"
+import { buscarFiliadoPorCpf, type EstadoForm } from "@/lib/contas"
 import { lerDadosBancariosForm } from "@/lib/dados-bancarios"
 import {
   excluirContatoEmergencia,
@@ -236,12 +243,38 @@ export async function atualizarMeuCadastro(
     }
   }
 
+  // Os e-mails e a senha: a senha mora na conta de cada e-mail, e a entrada
+  // por CPF confere a conta escolhida entre os e-mails do cadastro
+  // (lib/email-da-senha.ts). Se a escolha muda — trocou o e-mail de acesso, ou
+  // tirou o e-mail que guardava a senha —, a senha com que a pessoa entrava
+  // deixa de valer, e o aviso diz isso. Compara o cadastro INTEIRO de antes e
+  // de depois (todos os registros do CPF), não o formulário: a gravação vale
+  // para todos os registros, e um e-mail que só existia num registro antigo
+  // também sai. Só consulta as contas quando os e-mails que a entrada enxerga
+  // mudaram. Na dúvida (releitura ou consulta indisponível), a troca do e-mail
+  // de acesso avisa assim mesmo (o texto é condicional: "se você entrava com
+  // senha"); o resto não avisa.
+  let aviso: AvisoDoEmail | null = trocaConfirmada ? "email" : null
+  const tocouEmails = (["email_pessoal", "email_corporativo"] as const).some((c) => c in dados)
+  if (tocouEmails) {
+    const depois = await buscarFiliadoPorCpf(filiado.cpf).catch(() => null)
+    if (!depois || !mesmosEmailsDaSenha(filiado, depois)) {
+      const comSenha = depois ? await contasComSenha(emailsDaComparacao(filiado, depois)) : null
+      const perde = depois ? senhaDeixaDeValer({ antes: filiado, depois, comSenha }) : null
+      if (trocaConfirmada) aviso = perde === false ? "email" : "email-senha"
+      // Sem troca, o texto diz que o e-mail da senha saiu do cadastro: só
+      // quando saiu mesmo (trocar os campos de lugar não avisa).
+      else if (depois && contaDaSenhaSaiu({ antes: filiado, depois, comSenha })) aviso = "senha"
+    }
+  }
+
   revalidatePath("/portal/cadastro")
   revalidarPrimeiroAcesso()
-  // Do primeiro acesso, volta para lá (que segue ao próximo passo ou ao destino).
+  // Do primeiro acesso, volta para lá (que segue ao próximo passo ou ao
+  // destino) — com o aviso dos e-mails, que antes se perdia no caminho.
   const voltar = voltarDoFormulario(formData.get("voltar"))
-  if (voltar) redirect(voltar, RedirectType.replace)
-  redirect(trocaConfirmada ? "/portal/cadastro?salvo=email" : "/portal/cadastro?salvo=1")
+  if (voltar) redirect(aviso ? comAvisoDoEmail(voltar, aviso) : voltar, RedirectType.replace)
+  redirect(aviso ? `/portal/cadastro?salvo=${aviso}` : "/portal/cadastro?salvo=1")
 }
 
 // ── Contatos de emergência (o próprio filiado) ──────────────────────────────

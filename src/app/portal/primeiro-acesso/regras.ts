@@ -382,3 +382,39 @@ export function resumoDoPrimeiroAcesso(p: { termo: { renovacao: boolean } | null
   if (p.dados.length > 0) partes.push("completar seus dados")
   return juntarComE(partes)
 }
+
+// ── E-mails do cadastro e a senha ───────────────────────────────────────────
+
+/**
+ * O aviso de Meu cadastro quando os e-mails mudam: `email` — trocou o e-mail
+ * de acesso (confirmado por código): entre pelo código do novo;
+ * `email-senha` — e a senha, se a pessoa entrava com uma, deixa de valer,
+ * porque ficou na conta do e-mail anterior (a entrada por CPF só confere
+ * contas de e-mails do cadastro); `senha` — sem trocar o de acesso, saiu do
+ * cadastro o e-mail cuja conta guardava a senha. Meu cadastro o mostra por
+ * ?salvo=…; o primeiro acesso, por ?aviso=… (antes, a troca feita lá seguia
+ * direto, sem aviso nenhum).
+ */
+export const AVISOS_DO_EMAIL = ["email", "email-senha", "senha"] as const
+export type AvisoDoEmail = (typeof AVISOS_DO_EMAIL)[number]
+
+export const TEXTO_AVISO_EMAIL: Record<AvisoDoEmail, string> = {
+  email:
+    "E-mail de acesso trocado. Na próxima vez, entre pelo código enviado ao novo e-mail. O anterior ficou guardado no seu cadastro.",
+  "email-senha":
+    "E-mail de acesso trocado. Na próxima vez, entre pelo código enviado ao novo e-mail. Se você entrava com CPF e senha, essa senha deixa de valer, porque estava ligada ao e-mail anterior: depois de entrar pelo código, crie outra em Meu cadastro › Senha de acesso. O e-mail anterior ficou guardado no seu cadastro.",
+  senha:
+    "Cadastro atualizado. A senha com que você entrava estava ligada ao e-mail que saiu do cadastro e deixa de valer: na próxima vez, entre pelo código enviado ao seu e-mail e crie outra em Meu cadastro › Senha de acesso.",
+}
+
+export function avisoDoEmail(bruto: unknown): AvisoDoEmail | null {
+  return typeof bruto === "string" && (AVISOS_DO_EMAIL as readonly string[]).includes(bruto)
+    ? (bruto as AvisoDoEmail)
+    : null
+}
+
+/** O `voltar` do primeiro acesso com o aviso dos e-mails (os outros destinos não mudam). */
+export function comAvisoDoEmail(href: string, aviso: AvisoDoEmail): string {
+  if (href.split("?")[0] !== ROTA_PRIMEIRO_ACESSO) return href
+  return `${href}${href.includes("?") ? "&" : "?"}aviso=${aviso}`
+}

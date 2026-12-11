@@ -23,6 +23,7 @@ import { formatarCpf } from "@/lib/cpf"
 import { vinculosDoFiliado, type VinculoDoPortal } from "@/lib/db/cadastro-portal"
 import { cadastroDoFiliado } from "@/lib/db/filiado-portal"
 import { bloqueioDaParte, opcoesDaParte, rotasDesabilitadas } from "@/lib/db/portal-partes"
+import { primeiroAcessoDaSessao } from "@/lib/db/portal-primeiro-acesso"
 import { marcosDaTrilha, ROTULOS_FORMA_RECEBIMENTO } from "@/lib/filiacao"
 import { formatarData } from "@/lib/formato"
 import { opcoesPadrao } from "@/lib/portal-partes-constantes"
@@ -35,6 +36,7 @@ import { pedidoPendente } from "@/lib/db/filiacao-pedidos-portal"
 import { opcoesFontesPublicas } from "@/lib/db/filiacao-publica"
 
 import { excluirMeuContatoEmergencia, informarMudancaEmpregoAction, salvarMeuContatoEmergencia } from "./actions"
+import { avisoDoEmail, TEXTO_AVISO_EMAIL } from "../primeiro-acesso/regras"
 import { CadastroForm } from "./cadastro-form"
 import { MinhasContas } from "./minhas-contas"
 import { MudancaEmpregoForm } from "./mudanca-emprego-form"
@@ -95,7 +97,8 @@ export default async function CadastroPage({
 }) {
   const { filiado, preview } = await requireVisualizacaoPortal()
   const salvo = um((await searchParams).salvo)
-  const [cadastro, emergencia, vinculos, sessao, opcoes, pausa, desligadas] = await Promise.all([
+  const avisoEmail = avisoDoEmail(salvo)
+  const [cadastro, emergencia, vinculos, sessao, opcoes, pausa, desligadas, primeiroAcesso] = await Promise.all([
     cadastroDoFiliado(filiado.cpf),
     listarContatosEmergencia({ cpf: filiado.cpf, filiadoId: filiado.filiacaoId }),
     // Falha na leitura dos vínculos não derruba a página: o card avisa.
@@ -108,8 +111,15 @@ export default async function CadastroPage({
     // Meu cadastro suspenso ou o portal em modo de consulta: só consulta.
     bloqueioDaParte("cadastro").catch(() => null),
     rotasDesabilitadas().catch(() => [] as string[]),
+    // Meu cadastro abre antes do primeiro acesso; o Atendimento, não.
+    primeiroAcessoDaSessao(),
   ])
   const pausado = pausa !== null
+  // Depois de trocar o e-mail de acesso, a sessão segue na conta do e-mail
+  // que saiu do cadastro: a senha criada agora iria para ela, e a entrada por
+  // CPF só confere contas de e-mails do cadastro (lib/email-da-senha.ts).
+  const emailDaConta = sessao?.user.email?.trim().toLowerCase() ?? null
+  const contaForaDoCadastro = !!emailDaConta && filiado.emails.length > 0 && !filiado.emails.includes(emailDaConta)
   // Mudança de emprego (item 34): as empresas da entidade e o pedido em análise.
   const [empresasDaEntidade, mudancaPendente] = await Promise.all([
     opcoesFontesPublicas().catch(() => []),
@@ -127,7 +137,10 @@ export default async function CadastroPage({
           return disponivel ? { alteracoes: lista, contas: await minhasContas(dono, lista) } : null
         })().catch(() => null)
   // Links para partes desabilitadas somem (o pedido à secretaria vira texto).
-  const comAtendimento = !desligadas.includes("/portal/atendimento")
+  // Com o primeiro acesso pendente, também: o Atendimento espera por ele, e o
+  // link levaria ao "Antes de começar" — o vai-e-volta de quem está aqui
+  // justamente para completar os dados (como na página do primeiro acesso).
+  const comAtendimento = !desligadas.includes("/portal/atendimento") && !primeiroAcesso.pendente
   const comContribuicao = !desligadas.includes("/portal/contribuicao")
   const mostrarEmergencia = emergencia.disponivel && opcoes.contatos_emergencia
   const atualiza = oQueAtualiza(opcoes.campos_editaveis, mostrarEmergencia)
@@ -176,13 +189,10 @@ export default async function CadastroPage({
           </Alert>
         </AvisoDaUrl>
       )}
-      {salvo === "email" && (
+      {avisoEmail && (
         <AvisoDaUrl parametros={["salvo"]}>
           <Alert variant="success">
-            <AlertDescription>
-              E-mail de acesso trocado. Na próxima vez, entre pelo código enviado ao novo e-mail. O anterior ficou guardado
-              no seu cadastro.
-            </AlertDescription>
+            <AlertDescription>{TEXTO_AVISO_EMAIL[avisoEmail]}</AlertDescription>
           </Alert>
         </AvisoDaUrl>
       )}
@@ -446,11 +456,19 @@ export default async function CadastroPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <AcaoVisualizacao preview={preview}>
-                <Button asChild variant="outline">
-                  <Link href="/definir-senha?destino=/portal/cadastro">Criar ou trocar a senha</Link>
-                </Button>
-              </AcaoVisualizacao>
+              {contaForaDoCadastro ? (
+                <p className="text-muted-foreground text-sm">
+                  Você entrou pelo e-mail que saiu do seu cadastro, e a senha criada agora ficaria ligada a ele — a
+                  entrada por CPF não a encontraria. Saia e entre pelo código enviado ao seu e-mail de acesso; depois,
+                  crie a senha aqui.
+                </p>
+              ) : (
+                <AcaoVisualizacao preview={preview}>
+                  <Button asChild variant="outline">
+                    <Link href="/definir-senha?destino=/portal/cadastro">Criar ou trocar a senha</Link>
+                  </Button>
+                </AcaoVisualizacao>
+              )}
             </CardContent>
           </Card>
         </>

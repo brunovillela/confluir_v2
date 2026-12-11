@@ -99,8 +99,10 @@ export default async function ReservaHospedagemPage({
         <Alert variant="warning">
           <AlertTitle>A Hospedagem não está disponível no portal</AlertTitle>
           <AlertDescription>
-            {suspensao} Esta reserva continua valendo no hotel: o QR Code e o cancelamento
-            continuam aqui.
+            {suspensao} Esta reserva continua valendo no hotel:{" "}
+            {reserva.podeCancelar
+              ? "o QR Code e o cancelamento continuam aqui."
+              : "o QR Code continua aqui."}
           </AlertDescription>
         </Alert>
       )}

@@ -27,12 +27,15 @@ import { CadastroForm } from "../cadastro/cadastro-form"
 import { AceiteLgpdForm } from "../lgpd/aceite-form"
 import { rotuloVersao } from "../lgpd/consentimentos"
 import {
+  avisoDoEmail,
   destinoAoConcluir,
   hrefPrimeiroAcesso,
   oQueFalta,
   PASSOS_FEITOS,
   resumoDoPrimeiroAcesso,
   ROTA_PRIMEIRO_ACESSO,
+  TEXTO_AVISO_EMAIL,
+  type AvisoDoEmail,
   type ItemDoFormulario,
   type PassoFeito,
 } from "./regras"
@@ -66,15 +69,21 @@ function um(v: string | string[] | undefined): string | undefined {
 export default async function PrimeiroAcessoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; feito?: string | string[] }>
+  searchParams: Promise<{ next?: string | string[]; feito?: string | string[]; aviso?: string | string[] }>
 }) {
   const { filiado, preview } = await requireVisualizacaoPortal()
   const busca = await searchParams
   const destino = destinoAoConcluir(um(busca.next))
   const feito = um(busca.feito)
+  // A troca do e-mail de acesso feita no passo dos dados (Meu cadastro diz o
+  // mesmo por ?salvo=…): o aviso não pode se perder no caminho.
+  const avisoEmail = avisoDoEmail(um(busca.aviso))
   const pend = await pendenciasDoPrimeiroAcesso(filiado.cpf, filiado.filiacaoId)
 
   if (!pend.pendente) {
+    // Sem nada pendente, segue ao destino — menos com o aviso da troca do
+    // e-mail, que para aqui até a pessoa ler e continuar.
+    if (!preview && avisoEmail) return <EmailTrocado aviso={avisoEmail} destino={destino} />
     if (!preview) redirect(destino)
     return <SemPendencias exigido={pend.exigido} incompleto={pend.incompleto} destino={destino} />
   }
@@ -106,6 +115,15 @@ export default async function PrimeiroAcessoPage({
         titulo="Antes de começar"
         subtitulo={`Falta pouco para você usar o portal de ${entidade}: ${resumoDoPrimeiroAcesso(pend)}. Depois, você segue direto para o que veio fazer.`}
       />
+
+      {avisoEmail && (
+        <AvisoDaUrl parametros={["aviso"]}>
+          <Alert variant="success">
+            <CheckCircle2 aria-hidden />
+            <AlertDescription>{TEXTO_AVISO_EMAIL[avisoEmail]}</AlertDescription>
+          </Alert>
+        </AvisoDaUrl>
+      )}
 
       {feito && (PASSOS_FEITOS as readonly string[]).includes(feito) && (
         <AvisoDaUrl parametros={["feito"]}>
@@ -346,6 +364,30 @@ function NotaDaGestao() {
  * direto) — ou uma leitura falhou e, na dúvida, o portal não o barra: aí a
  * gestão lê que não deu para conferir, não um "Nada pendente" que não foi visto.
  */
+/**
+ * O primeiro acesso terminou com a troca do e-mail de acesso: o aviso dela
+ * (que diz como entrar da próxima vez, e se a senha deixou de valer) fica na
+ * tela até a pessoa continuar para o que veio fazer.
+ */
+function EmailTrocado({ aviso, destino }: { aviso: AvisoDoEmail; destino: string }) {
+  return (
+    <>
+      <CabecalhoPagina secao={ROTA_PRIMEIRO_ACESSO} titulo="Tudo pronto" />
+      <EstadoVazio
+        cartao
+        icone={CheckCircle2}
+        titulo="Primeiro acesso concluído"
+        descricao={TEXTO_AVISO_EMAIL[aviso]}
+        acao={
+          <Button asChild>
+            <Link href={destino}>Continuar</Link>
+          </Button>
+        }
+      />
+    </>
+  )
+}
+
 function SemPendencias({ exigido, incompleto, destino }: { exigido: boolean; incompleto: boolean; destino: string }) {
   return (
     <>

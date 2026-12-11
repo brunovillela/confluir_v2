@@ -1219,6 +1219,25 @@ export async function esperasDaPessoa(
   }))
 }
 
+/** Pedido da fila com vaga oferecida e a reserva dela ainda à espera de confirmação. */
+export function esperaOferecida(e: EsperaDaPessoa, reservaPorId: ReadonlyMap<string, { situacao: string }>): boolean {
+  return e.situacao === "oferecida" && !!e.cupomId && reservaPorId.get(e.cupomId)?.situacao === "aguardando_confirmacao"
+}
+
+/**
+ * Os pedidos da lista de espera que a pessoa ainda pode cancelar: aguardando
+ * vaga (check-in por vir) ou com a vaga oferecida. A mesma régua na página de
+ * Hospedagem desabilitada (SoOQueSeCancela) e no Início, que leva até ela.
+ */
+export function esperasQueSeCancelam(
+  esperas: EsperaDaPessoa[],
+  reservas: { id: string; situacao: string }[],
+  hoje: string
+): EsperaDaPessoa[] {
+  const reservaPorId = new Map(reservas.map((r) => [r.id, r]))
+  return esperas.filter((e) => (e.situacao === "aguardando" && e.checkIn >= hoje) || esperaOferecida(e, reservaPorId))
+}
+
 // ── Lista de espera ──────────────────────────────────────────────────────────
 
 export async function entrarNaEspera(p: {
