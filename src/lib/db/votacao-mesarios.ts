@@ -1,5 +1,6 @@
 import "server-only"
 
+import { abreCadastroAgora } from "@/lib/abre-cadastro"
 import { randomBytes, randomInt } from "node:crypto"
 
 import {
@@ -13,6 +14,7 @@ import { lerEmLotes } from "@/lib/db/comum"
 import { diaEmSaoPaulo } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
+import { cadastroDosCpfs } from "@/lib/db/cadastro-dos-cpfs"
 import { tenantAtual } from "@/lib/tenant"
 
 import { escopoAptos, filtroAptos, filtroAptosDeVarias } from "./votacao-escopo"
@@ -1931,6 +1933,8 @@ export type EmSeparadoLinha = {
   id: string
   nome: string | null
   cpf: string | null
+  /** Cadastro de filiado com este CPF (a conferência abre o cadastro). */
+  filiadoId: string | null
   dataNascimento: string | null
   telefone: string | null
   email: string | null
@@ -2054,10 +2058,14 @@ export async function acompanhamentoAssembleia(
     }))
     .sort((p, q) => (q.quando ?? "").localeCompare(p.quando ?? ""))
 
+  const cadastroSeparado = (await abreCadastroAgora())
+    ? await cadastroDosCpfs(separados.map((s) => txt(s.cpf)))
+    : new Map<string, string>()
   const emSeparado: EmSeparadoLinha[] = separados.map((s) => ({
     id: String(s.id),
     nome: txt(s.nome_completo),
     cpf: txt(s.cpf),
+    filiadoId: txt(s.cpf) ? (cadastroSeparado.get(txt(s.cpf) as string) ?? null) : null,
     dataNascimento: txt(s.data_nascimento),
     telefone: txt(s.telefone),
     email: txt(s.email),

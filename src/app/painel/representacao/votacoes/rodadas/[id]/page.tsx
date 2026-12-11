@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { NomeFiliado } from "@/components/nome-filiado"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Eye, UsersRound } from "lucide-react"
@@ -495,7 +496,7 @@ export default async function RodadaPage({
                       />
                     </TableCell>
                     <TableCell className="max-w-72 truncate">
-                      {a.nome_completo ?? "—"}
+                      <NomeFiliado id={a.filiadoId} nome={a.nome_completo} />
                       {/* Aviso do próprio eleitor ou da conferência: a
                           secretaria corrige o cadastro e ele vota. */}
                       {!a.cpf_conflito && a.conflito_motivo && (

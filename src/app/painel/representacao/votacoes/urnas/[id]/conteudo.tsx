@@ -1,5 +1,6 @@
 import { FileText } from "lucide-react"
 
+import { NomeFiliado } from "@/components/nome-filiado"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -105,7 +106,7 @@ export function ConteudoUrnas({
             {acomp.emSeparado.map((s) => (
               <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
                 <div className="min-w-0">
-                  <p className="font-medium">{s.nome ?? "(sem nome)"}</p>
+                  <p className="font-medium"><NomeFiliado id={s.filiadoId} nome={s.nome} vazio="(sem nome)" /></p>
                   <p className="text-muted-foreground text-xs">
                     {s.cpf ? formatarCpf(s.cpf) : "sem CPF"}
                     {s.urna ? ` · ${s.urna}` : ""}

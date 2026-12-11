@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 import Link from "next/link"
 import { ArrowDown, ArrowUp, ChevronDown, FileStack, ReceiptText, SlidersHorizontal, X } from "lucide-react"
 
@@ -632,7 +633,7 @@ export default async function OrdensPage({
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground hidden max-w-48 truncate lg:table-cell">
-                  {o.favorecido ?? "—"}
+                  <NomeFiliado id={o.favorecidoFiliadoId} nome={o.favorecido} abre={podeAbrirCadastro(sessao.permissoes)} />
                 </TableCell>
                 <TableCell className="text-muted-foreground hidden max-w-44 truncate md:table-cell">
                   {o.tipo ?? "—"}

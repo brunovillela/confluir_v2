@@ -1,5 +1,7 @@
 import "server-only"
 
+import { abreCadastroAgora } from "@/lib/abre-cadastro"
+import { cadastroDosCpfs } from "@/lib/db/cadastro-dos-cpfs"
 import { avisarQuemPode, depoisDaResposta } from "@/lib/db/avisos"
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { enviarEmail } from "@/lib/email"
@@ -52,6 +54,8 @@ export type SolicitacaoLinha = {
   espacoId: string
   espacoNome: string
   solicitante: string
+  /** Cadastro de filiado com o CPF do solicitante (o nome abre o cadastro). */
+  solicitanteFiliadoId: string | null
   entidade: string | null
   inicio: string | null
   termino: string | null
@@ -69,7 +73,7 @@ export async function listarSolicitacoes(filtros: {
   let q = admin
     .from("cessao_solicitacoes")
     .select(
-      "id, numero, espaco_id, solicitante_nome, entidade, inicio, termino, situacao, publico_estimado, analista_id, created_at"
+      "id, numero, espaco_id, solicitante_nome, solicitante_cpf, entidade, inicio, termino, situacao, publico_estimado, analista_id, created_at"
     )
     .eq("emp_proprietaria_id", await tenantAtual())
   // Rascunho é pedido que nem confirmou o e-mail — não é fila de ninguém.
@@ -101,6 +105,9 @@ export async function listarSolicitacoes(filtros: {
       : Promise.resolve({ data: [] }),
   ])
   const nomeEspaco = new Map((espacos ?? []).map((e) => [String(e.id), texto(e.nome)]))
+  const cadastro = (await abreCadastroAgora())
+    ? await cadastroDosCpfs((data ?? []).map((s) => texto(s.solicitante_cpf)))
+    : new Map<string, string>()
   const nomePessoa = new Map(
     (pessoas ?? []).map((p) => [
       String(p.id),
@@ -116,6 +123,7 @@ export async function listarSolicitacoes(filtros: {
       espacoId: String(s.espaco_id),
       espacoNome: nomeEspaco.get(String(s.espaco_id)) ?? "(espaço)",
       solicitante: texto(s.solicitante_nome) ?? "(sem nome)",
+      solicitanteFiliadoId: texto(s.solicitante_cpf) ? (cadastro.get(texto(s.solicitante_cpf) as string) ?? null) : null,
       entidade: texto(s.entidade),
       inicio: texto(s.inicio),
       termino: texto(s.termino),
@@ -172,6 +180,7 @@ export type SolicitacaoDetalhe = {
   espacoExigeAutorizacao: boolean
   // Quem pede
   solicitante: string
+  solicitanteFiliadoId: string | null
   cpf: string | null
   email: string | null
   telefone: string | null
@@ -284,6 +293,9 @@ export async function obterSolicitacao(
     espacoExigeTermo: espaco?.exige_termo !== false,
     espacoExigeAutorizacao: espaco?.exige_autorizacao !== false,
     solicitante: texto(data.solicitante_nome) ?? "(sem nome)",
+    solicitanteFiliadoId: texto(data.solicitante_cpf) && (await abreCadastroAgora())
+      ? ((await cadastroDosCpfs([texto(data.solicitante_cpf)])).get(texto(data.solicitante_cpf) as string) ?? null)
+      : null,
     cpf: texto(data.solicitante_cpf),
     email: texto(data.solicitante_email),
     telefone: texto(data.solicitante_telefone),

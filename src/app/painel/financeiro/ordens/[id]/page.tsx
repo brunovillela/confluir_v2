@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
@@ -616,7 +617,9 @@ export default async function OrdemPage({
               <div className="col-span-2">
                 <Campo rotulo="Descrição">{texto(ordem.descricao)}</Campo>
               </div>
-              <Campo rotulo="Favorecido">{favorecido ?? "—"}</Campo>
+              <Campo rotulo="Favorecido">
+                <NomeFiliado id={detalhe.favorecidoFiliadoId} nome={favorecido} abre={podeAbrirCadastro(sessao.permissoes)} />
+              </Campo>
               <Campo rotulo="Tipo">{texto(ordem.tipo)}</Campo>
               <Campo rotulo="Valor cobrado">
                 {formatarMoeda(ordem.valor_inicial_cobranca as number | null)}

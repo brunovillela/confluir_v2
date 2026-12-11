@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { NomeFiliado } from "@/components/nome-filiado"
 import Link from "next/link"
 import { ArrowLeft, Inbox, Plus } from "lucide-react"
 
@@ -172,9 +173,7 @@ export default async function PedidosPage({
                       </Link>
                     </TableCell>
                     <TableCell className="max-w-64">
-                      <span className="block truncate font-medium">
-                        {s.solicitante}
-                      </span>
+                      <NomeFiliado id={s.solicitanteFiliadoId} nome={s.solicitante} className="block truncate font-medium" />
                       {s.entidade && (
                         <span className="text-muted-foreground block truncate text-xs">
                           {s.entidade}

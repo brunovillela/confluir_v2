@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { NomeFiliado } from "@/components/nome-filiado"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ShieldCheck } from "lucide-react"
@@ -243,7 +244,9 @@ export default async function PedidoPage({
                   ? `Registrado pela equipe${pedido.registro.canal ? ` (${pedido.registro.canal})` : ""}${pedido.registro.porNome ? ` por ${pedido.registro.porNome}` : ""}`
                   : "Link público"}
               </Linha>
-              <Linha rotulo="Solicitante">{pedido.solicitante}</Linha>
+              <Linha rotulo="Solicitante">
+                <NomeFiliado id={pedido.solicitanteFiliadoId} nome={pedido.solicitante} />
+              </Linha>
               {pedido.cpf && <Linha rotulo="CPF">{formatarCpf(pedido.cpf)}</Linha>}
               <Linha rotulo="E-mail">{pedido.email ?? "—"}</Linha>
               <Linha rotulo="Telefone">{pedido.telefone ?? "—"}</Linha>

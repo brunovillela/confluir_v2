@@ -97,6 +97,8 @@ export type OrdemLinha = {
   custeio_id: string | null
   /** Nome resolvido do favorecido (empresa, usuário, filiado ou avulso). */
   favorecido: string | null
+  /** Cadastro do favorecido quando ele é filiado (o nome abre o cadastro). */
+  favorecidoFiliadoId?: string | null
   /** Extrato: ordens não pagas que parecem a mesma cobrança desta ("2026.… (Paga)"). */
   duplicidade?: string | null
   /** Extrato: desde quando (AAAA-MM-DD) a ordem está "Processando". */
@@ -324,7 +326,10 @@ async function resolverFavorecidos(
   linhas: Omit<OrdemLinha, "favorecido">[]
 ): Promise<OrdemLinha[]> {
   const favorecidos = await favorecidosDasOrdens(linhas)
-  return linhas.map((o) => ({ ...o, favorecido: favorecidos.get(o.id)?.nome ?? null }))
+  return linhas.map((o) => {
+    const f = favorecidos.get(o.id)
+    return { ...o, favorecido: f?.nome ?? null, favorecidoFiliadoId: f?.tipo === "filiado" ? f.id : null }
+  })
 }
 
 export async function listarOrdens(
@@ -853,6 +858,7 @@ export type DetalheOrdem = {
     situacao: string | null
   }
   favorecido: string | null
+  favorecidoFiliadoId: string | null
   fornecedorNome: string | null
   pagador: string | null
   autorizador: string | null
@@ -1064,6 +1070,7 @@ export async function detalheOrdem(id: string): Promise<DetalheOrdem | null> {
   return {
     ordem: ordem as DetalheOrdem["ordem"],
     favorecido: favorecido?.nome ?? null,
+    favorecidoFiliadoId: favorecido?.tipo === "filiado" ? favorecido.id : null,
     fornecedorNome:
       (ordem.fornecedor_id && nomesEmpresas.get(ordem.fornecedor_id)) ||
       (ordem.beneficiario_fornecedor_id &&

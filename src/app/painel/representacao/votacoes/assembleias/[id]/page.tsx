@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { NomeFiliado } from "@/components/nome-filiado"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { FileText, Pencil, UsersRound } from "lucide-react"
@@ -403,7 +404,7 @@ async function AbaVotantes({
               <TableBody>
                 {dados.linhas.map((l) => (
                   <TableRow key={l.id}>
-                    <TableCell className="max-w-72 truncate">{l.nome ?? "—"}</TableCell>
+                    <TableCell className="max-w-72 truncate"><NomeFiliado id={l.filiadoId} nome={l.nome} /></TableCell>
                     <TableCell className="whitespace-nowrap tabular-nums">{l.cpf ? formatarCnpjCpf(l.cpf) : "—"}</TableCell>
                     <TableCell className="tabular-nums">{l.matricula ?? "—"}</TableCell>
                     {situacao === "votaram" ? (

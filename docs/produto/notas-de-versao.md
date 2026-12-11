@@ -19,10 +19,12 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Representação Sindical
 
 - Participantes do congresso e conciliação dos aptos da filiação coletiva — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+- Votações: aptos da rodada, votantes da assembleia e votos em separado (urnas e apuração) — clicar no nome abre o cadastro do filiado, para quem tem acesso a Filiados (o cadastro é achado pelo CPF; quem não é filiado continua só com o nome).
 
 ### Financeiro
 
 - Contas bancárias › Alterações — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+- Ordens de pagamento: o favorecido que é filiado (reembolso ou custeio) abre o cadastro, na lista e na ficha da ordem, para quem tem acesso a Filiados.
 
 ### Aquisição
 
@@ -50,6 +52,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Jurídico
 
 - Homologações e Processos — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados. Na homologação de um filiado, a etiqueta Filiado também abre o cadastro.
+
+### Cessão de espaços
+
+- Pedidos: o solicitante, na lista e na ficha do pedido — clicar no nome abre o cadastro do filiado, para quem tem acesso a Filiados (o cadastro é achado pelo CPF; quem não é filiado continua só com o nome).
 
 ### Eventos
 

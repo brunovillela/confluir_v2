@@ -1,9 +1,11 @@
 import "server-only"
 
+import { abreCadastroAgora } from "@/lib/abre-cadastro"
 import { colunasHorario, janelaDaAssembleia } from "@/lib/db/assembleias-horarios"
 import { lerEmLotes, texto } from "@/lib/db/comum"
 import { escopoAptos, filtroAptos } from "@/lib/db/votacao-escopo"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { cadastroDosCpfs } from "@/lib/db/cadastro-dos-cpfs"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
 import { canalDoApto, ROTULOS_CANAL } from "@/lib/votacao-canais"
@@ -60,6 +62,8 @@ export type VotanteLinha = {
   id: string
   nome: string | null
   cpf: string | null
+  /** Cadastro de filiado com este CPF (o nome abre o cadastro). */
+  filiadoId: string | null
   matricula: string | null
   email: string | null
   /** Canal de acesso (link pessoal, código, portal, urna…); só de quem votou. */
@@ -143,7 +147,10 @@ export async function votantesDaAssembleia(
       ? ROTULOS_CANAL[canalDoApto({ acesso_canal: texto(l.acesso_canal), comprovante_canal: texto(l.comprovante_canal) })]
       : null,
     quando: texto(l.hora_voto),
+    filiadoId: null as string | null,
   }))
+  const cadastro = (await abreCadastroAgora()) ? await cadastroDosCpfs(linhas.map((l) => l.cpf)) : new Map<string, string>()
+  for (const l of linhas) l.filiadoId = l.cpf ? (cadastro.get(l.cpf) ?? null) : null
   const total = r.count ?? 0
   return {
     linhas,

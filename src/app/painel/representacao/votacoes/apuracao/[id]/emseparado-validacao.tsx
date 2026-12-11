@@ -1,5 +1,6 @@
 "use client"
 
+import { NomeFiliado } from "@/components/nome-filiado"
 import { useActionState } from "react"
 import { Check, Loader2, X } from "lucide-react"
 
@@ -56,7 +57,7 @@ export function EmSeparadoValidacao({
           className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
         >
           <div className="min-w-0">
-            <p className="font-medium">{s.nome ?? "(sem nome)"}</p>
+            <p className="font-medium"><NomeFiliado id={s.filiadoId} nome={s.nome} vazio="(sem nome)" /></p>
             <p className="text-muted-foreground text-xs">
               {`código ${s.codigo} · `}
               {s.cpf ? formatarCpf(s.cpf) : "sem CPF"}

@@ -1,5 +1,6 @@
 import { cache as cacheReact } from "react"
 
+import { abreCadastroAgora } from "@/lib/abre-cadastro"
 import "server-only"
 import { horaCurta,
   urnasQueImpedemEncerrar,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/db/assembleias-horarios"
 import { esquemaAusente, lerEmLotes, lerEmLotesPorIds } from "@/lib/db/comum"
 import { escopoAptos, filtroAptos } from "@/lib/db/votacao-escopo"
+import { cadastroDosCpfs } from "@/lib/db/cadastro-dos-cpfs"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
 
@@ -170,6 +172,8 @@ export type AssembleiaLinha = {
 export type AptoLinha = {
   id: string
   cpf: string | null
+  /** Cadastro de filiado com este CPF (só na lista paginada da tela). */
+  filiadoId?: string | null
   nome_completo: string | null
   matricula: string | null
   email_corporativo: string | null
@@ -1970,8 +1974,10 @@ export async function listarAptos(
     .range(de, de + porPagina - 1)
   if (error) throw new Error(`Falha ao listar aptos: ${mensagemErro(error)}`)
 
+  const linhas = ((data ?? []) as Record<string, unknown>[]).map(linhaApto)
+  const cadastro = (await abreCadastroAgora()) ? await cadastroDosCpfs(linhas.map((l) => l.cpf)) : new Map<string, string>()
   return {
-    linhas: ((data ?? []) as Record<string, unknown>[]).map(linhaApto),
+    linhas: linhas.map((l) => ({ ...l, filiadoId: l.cpf ? (cadastro.get(l.cpf) ?? null) : null })),
     total: count ?? 0,
     pagina,
     totalPaginas: Math.max(1, Math.ceil((count ?? 0) / porPagina)),
