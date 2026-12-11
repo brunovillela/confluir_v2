@@ -40,6 +40,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Saúde
 
 - CATs, Atendimentos, Agenda e representantes da CIPA — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+- Ficha do assistido: quando ele é filiado, o nome no topo abre o cadastro dele, para quem tem acesso a Filiados.
 
 ### Veículos
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { CircleCheck, Pencil, ShieldAlert, TriangleAlert } from "lucide-react"
@@ -34,7 +35,7 @@ export default async function AssistidoPage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ editar?: string; salvo?: string }>
 }) {
-  await requirePermissao("saude_atendimento", ["saude_gestao"])
+  const sessao = await requirePermissao("saude_atendimento", ["saude_gestao"])
 
   const { id } = await params
   const { editar, salvo } = await searchParams
@@ -82,7 +83,16 @@ export default async function AssistidoPage({
     <>
       <RotuloTrilha valores={{ [id]: assistido.nome ?? "Assistido" }} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <CabecalhoPagina titulo={<>{assistido.nome ?? "(sem nome)"}</>}>
+        <CabecalhoPagina
+          titulo={
+            <NomeFiliado
+              id={assistido.filiado_id}
+              nome={assistido.nome}
+              vazio="(sem nome)"
+              abre={podeAbrirCadastro(sessao.permissoes)}
+            />
+          }
+        >
           {assistido.filiadoCpf
             ? formatarCpf(assistido.filiadoCpf)
             : "Sem vínculo com cadastro de filiado"}

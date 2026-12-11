@@ -72,6 +72,7 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Filiados", texto: "Nas outras listas também: Cadastros pendentes, Atendimentos (pedidos do portal), Direitos (benefício de hospedagem e efeitos suspensivos), Receitas › Controle de envio (inclusões e exclusões de desconto) e Histórico das receitas — clicar no nome abre o cadastro." },
       { modulo: "Filiados", texto: "Atendimentos registrados e Prontuários: o nome do filiado passa a abrir o cadastro (antes abria o prontuário, que continua a um clique, dentro do cadastro)." },
       { modulo: "Saúde", texto: "CATs, Atendimentos, Agenda e representantes da CIPA — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados." },
+      { modulo: "Saúde", texto: "Ficha do assistido: quando ele é filiado, o nome no topo abre o cadastro dele, para quem tem acesso a Filiados." },
       { modulo: "Jurídico", texto: "Homologações e Processos — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados. Na homologação de um filiado, a etiqueta Filiado também abre o cadastro." },
       { modulo: "Hospedagem", texto: "Últimos cupons, Mapa da noite e Não comparecimentos — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados." },
       { modulo: "Eventos", texto: "Inscrições, Convidados e Certificados — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados." },
