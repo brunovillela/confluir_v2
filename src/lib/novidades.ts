@@ -84,6 +84,7 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Pessoal", texto: "Funcionários → Relatório: a impressão ficou pronta para papel. O topo diz o recorte usado (situação, filtros e ordem), quem emitiu e quando; com mais de cinco colunas a folha sai deitada, o cabeçalho da tabela se repete em cada página, nenhuma linha se parte entre páginas e o rodapé numera as páginas. O resumo sai mais compacto, sem as instruções da tela." },
       { modulo: "Geral", texto: "Impressão: o aviso de uso fora do horário de trabalho não sai mais no papel." },
       { modulo: "Pessoal", texto: "Funcionários → Relatório: nos filtros de lista (lotação, cargo, departamento, função, jornada, nível, estado civil, escolaridade…) dá para marcar mais de um valor. Filtros novos por função, estado civil, escolaridade, nível salarial, faixa de salário-base e período de desligamento (que já inclui quem saiu). Novo atalho Pendências de cadastro, com a coluna do que falta preencher (CPF, estado civil, jornada, departamento, nível, nascimento de dependente…) e ordem por quem tem mais pendências; também dá para ordenar por salário-base e por desligamento." },
+      { modulo: "Pessoal", texto: "Funcionários → Relatório: novo botão Exportar Excel. A planilha sai com as colunas e filtros marcados na tela, datas como datas, salário e valores do plano como números (prontos para somar), matrícula com o zero à esquerda e filtro no cabeçalho, mais uma aba Recorte dizendo o que foi exportado, quando e por quem. O CSV continua disponível." },
     ],
   },
   {

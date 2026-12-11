@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Download, Search, TriangleAlert, X } from "lucide-react"
+import { ArrowLeft, Download, FileSpreadsheet, Search, TriangleAlert, X } from "lucide-react"
 
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -157,10 +157,22 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
         </Button>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <CabecalhoPagina titulo="Relatório de funcionários">
-            Escolha o recorte e as colunas; exporte em CSV (Excel) ou imprima.
+            Escolha o recorte e as colunas; exporte para o Excel ou imprima.
           </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             {/* Envia o formulário para a rota do CSV: sai o que está marcado agora, mesmo sem clicar em Aplicar. */}
+            <Button
+              type="submit"
+              form="form-relatorio"
+              formAction="/painel/pessoal/funcionarios/relatorio/exportar"
+              name="formato"
+              value="xlsx"
+              variant="outline"
+              title="Planilha com números e datas prontos para somar e filtrar, mais uma aba com o recorte"
+            >
+              <FileSpreadsheet />
+              Exportar Excel
+            </Button>
             <Button type="submit" form="form-relatorio" formAction="/painel/pessoal/funcionarios/relatorio/exportar" variant="outline">
               <Download />
               Exportar CSV

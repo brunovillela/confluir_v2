@@ -24,11 +24,16 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Contas bancárias › Alterações — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
 
+### Aquisição
+
+- Avaliações e Aprovar: o Extrato (PDF) da ordem abre para quem avalia ordens mesmo sem acesso ao Financeiro (antes caía em "sem acesso"), enquanto a ordem está em autorização ou quando foi você quem a decidiu. Em Aprovar, cada ordem ganhou o link Extrato (PDF), ao lado de Ver a compra. Nas páginas do contrato e do custeio, quem não tem o Financeiro abre o extrato da ordem em vez de cair em "sem acesso".
+
 ### Pessoal
 
 - Funcionários → Relatório: no Resumo, a barra de departamento agora bate com o filtro que aplica (quem está em dois departamentos conta nos dois) e as faixas de tempo de casa também filtram; o salário-base e as férias contam só quem está ativo. Novo filtro por anos de casa e opção "Mês corrente" no aniversário (o modelo de aniversariantes acompanha o mês). O mês do plano de saúde aparece nas colunas de valor, no resumo e na impressão, e a tela avisa se a conta do plano não puder ser feita. Na impressão, os textos longos quebram linha em vez de serem cortados.
 - Funcionários → Relatório: a impressão ficou pronta para papel. O topo diz o recorte usado (situação, filtros e ordem), quem emitiu e quando; com mais de cinco colunas a folha sai deitada, o cabeçalho da tabela se repete em cada página, nenhuma linha se parte entre páginas e o rodapé numera as páginas. O resumo sai mais compacto, sem as instruções da tela.
 - Funcionários → Relatório: nos filtros de lista (lotação, cargo, departamento, função, jornada, nível, estado civil, escolaridade…) dá para marcar mais de um valor. Filtros novos por função, estado civil, escolaridade, nível salarial, faixa de salário-base e período de desligamento (que já inclui quem saiu). Novo atalho Pendências de cadastro, com a coluna do que falta preencher (CPF, estado civil, jornada, departamento, nível, nascimento de dependente…) e ordem por quem tem mais pendências; também dá para ordenar por salário-base e por desligamento.
+- Funcionários → Relatório: novo botão Exportar Excel. A planilha sai com as colunas e filtros marcados na tela, datas como datas, salário e valores do plano como números (prontos para somar), matrícula com o zero à esquerda e filtro no cabeçalho, mais uma aba Recorte dizendo o que foi exportado, quando e por quem. O CSV continua disponível.
 
 ### Saúde
 

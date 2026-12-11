@@ -694,6 +694,63 @@ export function valorCsv(l: LinhaRelatorioFuncionario, c: ColunaFuncionario, hoj
   return v
 }
 
+/**
+ * Célula da planilha Excel (11/12/2026): número continua número (salário,
+ * valores do plano, idade, contagens — dá para somar e filtrar), data vira
+ * data de verdade (`{ data: "AAAA-MM-DD" }`, que a rota converte) e o resto
+ * vai como texto — inclusive a matrícula, que assim guarda o zero à
+ * esquerda. Texto em planilha não vira fórmula, então não precisa do
+ * apóstrofo do CSV.
+ */
+export type CelulaPlanilha = string | number | { data: string } | null
+
+export function valorPlanilha(l: LinhaRelatorioFuncionario, c: ColunaFuncionario, hoje: string): CelulaPlanilha {
+  const data = (v: string | null | undefined) => (v ? { data: v.slice(0, 10) } : null)
+  switch (c) {
+    case "nascimento":
+      return data(l.nascimento)
+    case "admissao":
+      return data(l.admissao)
+    case "demissao":
+      return data(l.demissao)
+    case "feriasPrazo":
+      return data(l.ferias?.prazo)
+    case "idade":
+      return idade(l, hoje)
+    case "salarioBase":
+      return l.salarioBase
+    case "dependentes":
+      return l.dependentes
+    case "dependentesMenores14":
+      return dependentesAbaixoDe(l, 14, hoje)
+    case "dependentesMenores21":
+      return dependentesAbaixoDe(l, 21, hoje)
+    case "feriasSaldo":
+      return l.ferias ? l.ferias.saldo : null
+    case "planoVidas":
+      return l.plano ? l.plano.vidas : null
+    case "planoMensalidade":
+      return l.plano ? l.plano.mensalidade : null
+    case "planoEntidade":
+      return l.plano ? l.plano.entidade : null
+    case "planoDesconto":
+      return l.plano ? l.plano.desconto : null
+    default: {
+      const v = valorDaColuna(l, c, hoje)
+      return v === "" ? null : v
+    }
+  }
+}
+
+/** Largura da coluna na planilha, em caracteres. */
+export function larguraPlanilha(c: ColunaFuncionario): number {
+  if (c === "nome" || c === "dependentesNomes" || c === "planoAlertas" || c === "pendencias") return c === "nome" ? 36 : 50
+  if (c === "email" || c === "emailCorporativo" || c === "cargo" || c === "funcoes" || c === "departamentos" || c === "planoNome") return 30
+  if (c === "motivoDesligamento" || c === "feriasSituacao" || c === "jornada" || c === "nivel") return 26
+  if (c === "idade" || c === "sexo" || c === "dependentes" || c === "dependentesMenores14" || c === "dependentesMenores21" || c === "planoVidas") return 10
+  return 16
+}
+
 export type CategoriaColuna = "identificacao" | "cpf" | "trabalhista" | "financeiro"
 
 /** Categorias de dado pessoal que as colunas escolhidas levam (livro de exportações). */

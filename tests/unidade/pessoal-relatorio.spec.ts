@@ -6,6 +6,7 @@ import {
   consultaCanonicaRelatorio,
   COLUNAS_PADRAO,
   csvFuncionarios,
+  valorPlanilha,
   pendenciasDeCadastro,
   valorDoParametro,
   descreverRecorte,
@@ -366,5 +367,25 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     ])
     expect(filtrarFuncionarios([completo, b], { pendencias: "com", ordem: "pendencias", dir: "desc" }, HOJE).map((x) => x.nome)).toEqual(["B"])
     expect(valorDaColuna({ ...completo, cpf: null, jornada: null }, "pendencias", HOJE)).toBe("CPF, jornada")
+  })
+
+  test("planilha Excel: números, datas e matrícula com zero", () => {
+    const l = pessoa({
+      nome: "=Ana",
+      matricula: "0123",
+      nascimento: "1990-05-20",
+      admissao: "2020-01-02",
+      salarioBase: 4200.5,
+      plano: { planos: ["X"], vidas: 2, mensalidade: 500, entidade: 350, desconto: 150, alertas: [] },
+    })
+    expect(valorPlanilha(l, "nome", HOJE)).toBe("=Ana")
+    expect(valorPlanilha(l, "matricula", HOJE)).toBe("0123")
+    expect(valorPlanilha(l, "nascimento", HOJE)).toEqual({ data: "1990-05-20" })
+    expect(valorPlanilha(l, "idade", HOJE)).toBe(36)
+    expect(valorPlanilha(l, "salarioBase", HOJE)).toBe(4200.5)
+    expect(valorPlanilha(l, "planoDesconto", HOJE)).toBe(150)
+    expect(valorPlanilha(l, "demissao", HOJE)).toBeNull()
+    expect(valorPlanilha(l, "cpf", HOJE)).toBeNull()
+    expect(valorPlanilha(l, "tempoCasa", HOJE)).toBe("6 anos e 11 meses")
   })
 })
