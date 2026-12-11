@@ -28,6 +28,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Aquisição
 
+- Fornecedores: busca rápida no painel — ao digitar o nome fantasia, a razão social ou o CPF/CNPJ (com ou sem pontos), os fornecedores aparecem na hora, com o documento e a situação; clique para abrir o cadastro ou tecle Enter para ver todos na lista.
 - Avaliações e Aprovar: o Extrato (PDF) da ordem abre para quem avalia ordens mesmo sem acesso ao Financeiro (antes caía em "sem acesso"), enquanto a ordem está em autorização ou quando foi você quem a decidiu. Em Aprovar, cada ordem ganhou o link Extrato (PDF), ao lado de Ver a compra. Nas páginas do contrato e do custeio, quem não tem o Financeiro abre o extrato da ordem em vez de cair em "sem acesso".
 
 ### Pessoal
