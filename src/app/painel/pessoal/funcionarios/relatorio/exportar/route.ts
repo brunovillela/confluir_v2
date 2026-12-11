@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     if (v) filtros[k] = v
   }
   // O botão envia o formulário da tela (checkboxes "col"): sai o que está marcado, mesmo sem "Aplicar".
-  filtros.colunas = pedidoDeColunas(searchParams.getAll("col"), filtros.colunas)
+  filtros.colunas = pedidoDeColunas(searchParams.getAll("col"), filtros.colunas, searchParams.get("ordemColunas"))
   const hoje = hojeSP()
   const colunas = colunasDoPedido(filtros.colunas)
   const base = await baseRelatorioFuncionarios()

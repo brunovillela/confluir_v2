@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Download, FileSpreadsheet, Search, TriangleAlert, X } from "lucide-react"
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download, FileSpreadsheet, Search, TriangleAlert, X } from "lucide-react"
 
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -31,6 +31,8 @@ import {
   ORDENS_FUNCIONARIOS,
   pedidoDeColunas,
   resumoFuncionarios,
+  colunasNaOrdemDaLista,
+  moverColuna,
   rotuloColuna,
   rotuloCompetencia,
   rotuloDaOrdem,
@@ -58,7 +60,7 @@ export const metadata: Metadata = { title: "Relatório de funcionários — Conf
 const DATA = "[color-scheme:light] dark:[color-scheme:dark]"
 
 /** Filtros de lista e as colunas chegam repetidos ("lotacao=A&lotacao=B"). */
-type Params = { [K in keyof FiltrosRelatorioFuncionarios]?: string | string[] } & { col?: string | string[] }
+type Params = { [K in keyof FiltrosRelatorioFuncionarios]?: string | string[] } & { col?: string | string[]; ordemColunas?: string | string[] }
 
 const GRUPOS = ["Pessoa", "Contato", "Vínculo", "Carreira", "Férias", "Plano de saúde", "Dependentes", "Cadastro"] as const
 
@@ -107,9 +109,9 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
   // Só a gestão: o relatório leva CPF, nascimento e salário.
   const sessao = await requirePermissao("pessoal_gestao")
   const hoje = hojeSP()
-  const { col, ...brutos } = await searchParams
+  const { col, ordemColunas, ...brutos } = await searchParams
   // As colunas chegam como checkboxes "col" (uma por coluna) ou como "colunas" (CSV, nos atalhos).
-  const pedido = pedidoDeColunas(col, typeof brutos.colunas === "string" ? brutos.colunas : undefined)
+  const pedido = pedidoDeColunas(col, typeof brutos.colunas === "string" ? brutos.colunas : undefined, ordemColunas)
   const filtros: FiltrosRelatorioFuncionarios = {}
   for (const k of CHAVES_FILTRO_FUNCIONARIOS) {
     const bruto = brutos[k]
@@ -464,6 +466,63 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
             </GrupoColapsavel>
 
             <GrupoColapsavel titulo="Colunas" descricao={`${colunas.length} selecionada(s)`}>
+              {/* A ordem escolhida viaja com o formulário; as caixas chegam sempre na ordem da lista. */}
+              <input type="hidden" name="ordemColunas" value={colunas.join(",")} />
+              <div className="grid gap-1.5 pt-2">
+                <p className="text-muted-foreground text-xs font-medium uppercase">Ordem na tabela</p>
+                <ol className="flex flex-wrap items-center gap-1.5" aria-label="Ordem das colunas na tabela">
+                  {colunas.map((c, i) => {
+                    const mover = (delta: -1 | 1) =>
+                      urlDe({ ...filtros, colunas: moverColuna(colunas, i, delta).join(",") })
+                    const rotulo = rotuloColuna(c, estadoPlano.competencia)
+                    return (
+                      <li key={c} className="bg-muted/60 flex items-center rounded-md border text-sm">
+                        {i > 0 ? (
+                          <Link
+                            href={mover(-1)}
+                            scroll={false}
+                            aria-label={`Mover ${rotulo} para a esquerda`}
+                            title="Mover para a esquerda"
+                            className="hover:bg-muted text-muted-foreground hover:text-foreground rounded-l-md px-1 py-1"
+                          >
+                            <ChevronLeft className="size-3.5" />
+                          </Link>
+                        ) : (
+                          <span className="w-2" />
+                        )}
+                        <span className="px-1 py-0.5">
+                          <span className="text-muted-foreground mr-1 text-xs tabular-nums">{i + 1}.</span>
+                          {rotulo}
+                        </span>
+                        {i < colunas.length - 1 ? (
+                          <Link
+                            href={mover(1)}
+                            scroll={false}
+                            aria-label={`Mover ${rotulo} para a direita`}
+                            title="Mover para a direita"
+                            className="hover:bg-muted text-muted-foreground hover:text-foreground rounded-r-md px-1 py-1"
+                          >
+                            <ChevronRight className="size-3.5" />
+                          </Link>
+                        ) : (
+                          <span className="w-2" />
+                        )}
+                      </li>
+                    )
+                  })}
+                  {colunas.join(",") !== colunasNaOrdemDaLista(colunas).join(",") && (
+                    <li>
+                      <Link
+                        href={urlDe({ ...filtros, colunas: colunasNaOrdemDaLista(colunas).join(",") })}
+                        scroll={false}
+                        className="text-muted-foreground hover:text-foreground px-1 text-xs underline underline-offset-2"
+                      >
+                        Voltar à ordem padrão
+                      </Link>
+                    </li>
+                  )}
+                </ol>
+              </div>
               <div className="grid gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4">
                 {GRUPOS.map((g) => (
                   <fieldset key={g} className="grid content-start gap-1">
@@ -484,7 +543,8 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                 ))}
               </div>
               <p className="text-muted-foreground mt-2 text-xs">
-                Marque as colunas e clique em Aplicar; sem nenhuma marcada, valem as padrão.
+                Marque as colunas e clique em Aplicar; sem nenhuma marcada, valem as padrão. As
+                recém-marcadas entram no fim; use as setas acima para mudar a ordem.
               </p>
             </GrupoColapsavel>
 

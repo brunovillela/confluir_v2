@@ -41,6 +41,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Funcionários → Relatório: clique no título de qualquer coluna da tabela para ordenar por ela; clique de novo para inverter. Números e datas ordenam como números e datas (tempo de casa pelos meses), quem está sem o dado fica no fim, e a ordem vale para a impressão, o Excel e os modelos salvos.
 - Funcionários → Relatório: a tabela rola dentro do próprio quadro e o cabeçalho das colunas fica sempre à vista; a barra de rolagem lateral também fica logo abaixo das linhas. Na impressão, nada muda.
 - Funcionários → Relatório: a busca livre procura também em função, lotação, departamento, e-mails, WhatsApp, jornada e nível. Com várias palavras, cada uma precisa aparecer ("ana sede" acha a Ana lotada na Sede); CPF e telefone funcionam com ou sem pontos, traços e parênteses.
+- Funcionários → Relatório: dá para escolher a ordem das colunas. Em Colunas, a faixa Ordem na tabela tem setas para mover cada coluna para a esquerda ou a direita; as recém-marcadas entram no fim e Voltar à ordem padrão desfaz. A ordem vale para a impressão, o Excel, o CSV e os modelos salvos.
 
 ### Saúde
 

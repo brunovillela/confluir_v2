@@ -17,6 +17,8 @@ import {
   filtrarFuncionarios,
   formatarTempoDeCasa,
   pedidoDeColunas,
+  moverColuna,
+  colunasNaOrdemDaLista,
   resumoFuncionarios,
   SEM_VALOR,
   tempoDeCasaMeses,
@@ -113,7 +115,8 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
 
   test("colunas inválidas caem nas padrão; CSV com ; BOM e CPF formatado", () => {
     expect(colunasDoPedido("xyz")).toEqual(COLUNAS_PADRAO)
-    expect(colunasDoPedido("cpf,nome")).toEqual(["nome", "cpf"])
+    // Na ordem pedida; repetida e inválida saem.
+    expect(colunasDoPedido("cpf,nome,cpf,xx")).toEqual(["cpf", "nome"])
     const csv = csvFuncionarios([base[0]], ["nome", "cpf", "dependentes"], HOJE)
     expect(csv).toBe("﻿Nome;CPF;Dependentes\r\nAna Souza;123.456.789-01;2")
   })
@@ -180,17 +183,20 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(resumoFuncionarios(l.slice(0, 9), HOJE).porCargo).toHaveLength(9)
   })
 
-  test("modelo salvo: consulta canônica sem padrões, sem busca, colunas na ordem da lista", () => {
+  test("modelo salvo: consulta canônica sem padrões, sem busca, colunas na ordem escolhida", () => {
     expect(consultaCanonicaRelatorio({})).toBe("")
     expect(consultaCanonicaRelatorio({ situacao: "ativos", ordem: "nome", dir: "asc", lotacao: "todos", colunas: COLUNAS_PADRAO.join(",") })).toBe("")
     expect(consultaCanonicaRelatorio({ busca: "Ana 123.456", lotacao: "Sede" })).toBe("lotacao=Sede")
     expect(consultaCanonicaRelatorio({ colunas: "cpf,nome,xx", situacao: "todos", dir: "desc", ordem: "admissao" })).toBe(
-      "colunas=nome%2Ccpf&dir=desc&ordem=admissao"
+      "colunas=cpf%2Cnome&dir=desc&ordem=admissao"
     )
-    // A mesma escolha, vinda em outra ordem, dá o mesmo texto.
+    // Os mesmos filtros em outra ordem dão o mesmo texto; a ordem das colunas conta.
     expect(consultaCanonicaRelatorio({ ordem: "admissao", dir: "desc", colunas: "nome,cpf" })).toBe(
-      consultaCanonicaRelatorio({ colunas: "cpf,nome", dir: "desc", ordem: "admissao" })
+      consultaCanonicaRelatorio({ colunas: "nome,cpf", dir: "desc", ordem: "admissao" })
     )
+    expect(consultaCanonicaRelatorio({ colunas: "nome,cpf" })).not.toBe(consultaCanonicaRelatorio({ colunas: "cpf,nome" }))
+    // As padrão em outra ordem são uma escolha.
+    expect(consultaCanonicaRelatorio({ colunas: [...COLUNAS_PADRAO].reverse().join(",") })).not.toBe("")
     expect(consultaCanonicaRelatorio({ situacao: "desligados", departamento: SEM_VALOR })).toBe("departamento=__sem&situacao=desligados")
   })
 
@@ -429,5 +435,16 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(busca("98765")).toEqual(["Ana Lúcia"])
     expect(busca("456.789")).toEqual(["Ana Lúcia"])
     expect(busca("nivel ii")).toEqual(["Bia Ramos"])
+  })
+
+  test("ordem das colunas: mover, voltar ao padrão e formulário com recém-marcadas no fim", () => {
+    expect(moverColuna(["nome", "cargo", "cpf"], 2, -1)).toEqual(["nome", "cpf", "cargo"])
+    expect(moverColuna(["nome", "cargo", "cpf"], 0, 1)).toEqual(["cargo", "nome", "cpf"])
+    expect(moverColuna(["nome", "cargo"], 0, -1)).toEqual(["nome", "cargo"])
+    expect(moverColuna(["nome", "cargo"], 1, 1)).toEqual(["nome", "cargo"])
+    expect(colunasNaOrdemDaLista(["cargo", "cpf", "nome"])).toEqual(["nome", "cpf", "cargo"])
+    // Caixas chegam na ordem da lista; vale a ordem escolhida e a nova (whatsapp) vai para o fim; a desmarcada (lotacao) sai.
+    expect(pedidoDeColunas(["nome", "whatsapp", "cargo"], undefined, "cargo,lotacao,nome")).toBe("cargo,nome,whatsapp")
+    expect(pedidoDeColunas([], "cargo", "nome,cargo")).toBe("cargo")
   })
 })

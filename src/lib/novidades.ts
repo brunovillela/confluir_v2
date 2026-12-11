@@ -97,6 +97,7 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Portal do associado", texto: "Minha filiação: o pedido de desfiliação é aceito mesmo quando o Atendimento não oferece o assunto Cadastro, e o Acompanhar leva direto ao pedido. Quem perdeu o prazo de desistência da filiação coletiva é levado a Minha filiação para pedir a desfiliação." },
       { modulo: "Filiados", texto: "Área do associado: o efeito de desabilitar Eventos ou Hospedagem diz o que continua no Início do associado (inscrições e reservas dos próximos 30 dias e pedidos em aberto, com o caminho para cancelar)." },
       { modulo: "Pessoal", texto: "Funcionários → Relatório: a busca livre procura também em função, lotação, departamento, e-mails, WhatsApp, jornada e nível. Com várias palavras, cada uma precisa aparecer (\"ana sede\" acha a Ana lotada na Sede); CPF e telefone funcionam com ou sem pontos, traços e parênteses." },
+      { modulo: "Pessoal", texto: "Funcionários → Relatório: dá para escolher a ordem das colunas. Em Colunas, a faixa Ordem na tabela tem setas para mover cada coluna para a esquerda ou a direita; as recém-marcadas entram no fim e Voltar à ordem padrão desfaz. A ordem vale para a impressão, o Excel, o CSV e os modelos salvos." },
     ],
   },
   {

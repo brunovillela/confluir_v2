@@ -129,7 +129,8 @@ export const COLUNAS_FUNCIONARIOS = [
 
 export type ColunaFuncionario = (typeof COLUNAS_FUNCIONARIOS)[number]["chave"]
 
-export const COLUNAS_PADRAO: ColunaFuncionario[] = ["nome", "cargo", "lotacao", "matricula", "admissao", "tempoCasa", "situacao"]
+// Na ordem da lista: é como a tabela sempre as mostrou.
+export const COLUNAS_PADRAO: ColunaFuncionario[] = ["nome", "matricula", "cargo", "lotacao", "admissao", "tempoCasa", "situacao"]
 
 export const ORDENS_FUNCIONARIOS = [
   { chave: "nome", rotulo: "Nome" },
@@ -340,11 +341,30 @@ export function ehColuna(c: string): c is ColunaFuncionario {
   return COLUNAS_FUNCIONARIOS.some((x) => x.chave === c)
 }
 
-/** Colunas pedidas (CSV na URL) na ordem da lista; nenhuma válida → as padrão. */
+/**
+ * Colunas pedidas (CSV na URL) na ordem pedida (11/12/2026: dá para escolher
+ * a ordem); repetidas e inválidas saem. Nenhuma válida → as padrão.
+ */
 export function colunasDoPedido(pedido: string | undefined): ColunaFuncionario[] {
-  const pedidas = new Set((pedido ?? "").split(",").map((c) => c.trim()))
-  const validas = COLUNAS_FUNCIONARIOS.map((c) => c.chave).filter((c) => pedidas.has(c))
-  return validas.length ? validas : COLUNAS_PADRAO
+  const validas: ColunaFuncionario[] = []
+  for (const c of (pedido ?? "").split(",").map((x) => x.trim())) {
+    if (ehColuna(c) && !validas.includes(c)) validas.push(c)
+  }
+  return validas.length ? validas : [...COLUNAS_PADRAO]
+}
+
+/** Mesmas colunas na ordem da lista (a "ordem padrão"). */
+export function colunasNaOrdemDaLista(colunas: ColunaFuncionario[]): ColunaFuncionario[] {
+  return COLUNAS_FUNCIONARIOS.map((c) => c.chave).filter((c) => colunas.includes(c))
+}
+
+/** Troca a coluna da posição `i` com a vizinha (`delta` −1 = esquerda, +1 = direita). */
+export function moverColuna(colunas: ColunaFuncionario[], i: number, delta: -1 | 1): ColunaFuncionario[] {
+  const j = i + delta
+  if (i < 0 || i >= colunas.length || j < 0 || j >= colunas.length) return colunas
+  const nova = [...colunas]
+  ;[nova[i], nova[j]] = [nova[j], nova[i]]
+  return nova
 }
 
 /** Anos completos entre duas datas AAAA-MM-DD. */
@@ -805,9 +825,18 @@ export function categoriasDasColunas(colunas: ColunaFuncionario[]): CategoriaCol
 }
 
 /** Colunas do pedido: checkboxes "col" (uma por coluna) ou "colunas" (CSV, nos atalhos). */
-export function pedidoDeColunas(col: string | string[] | null | undefined, colunas: string | null | undefined): string | undefined {
+export function pedidoDeColunas(
+  col: string | string[] | null | undefined,
+  colunas: string | null | undefined,
+  ordemColunas?: string | string[] | null
+): string | undefined {
   const lista = Array.isArray(col) ? col : col ? [col] : []
-  return lista.length ? lista.join(",") : (colunas ?? undefined)
+  if (!lista.length) return colunas ?? undefined
+  // As caixas chegam na ordem da lista; "ordemColunas" (campo oculto do
+  // formulário) traz a ordem escolhida. Fica a ordem escolhida para as que
+  // continuam marcadas, e as recém-marcadas entram no fim.
+  const ordem = (Array.isArray(ordemColunas) ? ordemColunas[0] : ordemColunas ?? "").split(",").filter((c) => lista.includes(c))
+  return [...ordem, ...lista.filter((c) => !ordem.includes(c))].join(",")
 }
 
 /** CSV com ";" e BOM (abre direto no Excel em português). */
@@ -1022,8 +1051,8 @@ export function consultaCanonicaRelatorio(entrada: FiltrosRelatorioFuncionarios 
     if (chave === "dir" && v === "asc") continue
     if (chave === "colunas") {
       const cols = colunasDoPedido(v)
-      // As padrão, em qualquer ordem, são "sem escolha" (a tela as mostra na ordem da lista).
-      if (cols.length === COLUNAS_PADRAO.length && COLUNAS_PADRAO.every((c) => cols.includes(c))) continue
+      // As padrão, na ordem padrão, são "sem escolha"; noutra ordem, são uma escolha.
+      if (cols.join(",") === COLUNAS_PADRAO.join(",")) continue
       v = cols.join(",")
     } else if ((FILTROS_LISTA as readonly string[]).includes(chave)) {
       // Vários valores: em ordem, para o mesmo recorte dar o mesmo texto.
