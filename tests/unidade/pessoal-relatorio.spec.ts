@@ -6,6 +6,9 @@ import {
   consultaCanonicaRelatorio,
   COLUNAS_PADRAO,
   csvFuncionarios,
+  MES_ATUAL,
+  planosPorTitular,
+  rotuloColuna,
   filtrarFuncionarios,
   formatarTempoDeCasa,
   pedidoDeColunas,
@@ -153,8 +156,11 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(r.comDependentes).toBe(1)
     expect(r.porLotacao.map((f) => [f.nome, f.quantidade])).toEqual([["Sede", 2], ["Não informado", 1]])
     expect(r.porLotacao[1].filtro).toEqual({ lotacao: SEM_VALOR })
-    // Departamento: só o principal (a soma fecha com o total).
-    expect(r.porDepartamento.map((f) => [f.nome, f.quantidade])).toEqual([["Jurídico", 1], ["RH", 1], ["Não informado", 1]])
+    // Departamento: cada um conta, como no filtro que a barra aplica.
+    expect(r.porDepartamento.map((f) => [f.nome, f.quantidade])).toEqual([["RH", 2], ["Jurídico", 1], ["Não informado", 1]])
+    expect(r.departamentoRepete).toBe(true)
+    expect(filtrarFuncionarios(l, r.porDepartamento[0].filtro!, HOJE)).toHaveLength(2)
+    expect(r.porTempoCasa[2].filtro).toEqual({ tempoCasaMin: "10", tempoCasaMax: "19" })
     expect(r.porFaixaEtaria.map((f) => f.nome)).toEqual(["35 a 44 anos", "45 a 54 anos", "Não informado"])
     expect(r.porFaixaEtaria[0].filtro).toEqual({ idadeMin: "35", idadeMax: "44" })
     expect(r.porTempoCasa.map((f) => [f.nome, f.quantidade])).toEqual([["Menos de 1 ano", 1], ["1 a 4 anos", 1], ["10 a 19 anos", 1]])
@@ -236,5 +242,48 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
     expect(resumoFuncionarios([com, sem], HOJE).plano).toEqual({ titulares: 1, vidas: 3, mensalidade: 1200.5, entidade: 900, desconto: 300.5 })
     expect(resumoFuncionarios([sem], HOJE).plano).toBeNull()
     expect(categoriasDasColunas(["nome", "planoNome"])).toEqual(["identificacao", "financeiro"])
+  })
+
+  test("rodada A: tempo de casa, mês corrente, totais só de ativos e mês do plano", () => {
+    const antigo = pessoa({ nome: "A", admissao: "2010-01-05", salarioBase: 5000 })
+    const novo = pessoa({ nome: "B", admissao: "2024-03-01", nascimento: "1990-12-20", salarioBase: 3000 })
+    const saiu = pessoa({ nome: "C", admissao: "2000-01-01", demissao: "2015-06-30", salarioBase: 9000 })
+    const todos = [antigo, novo, saiu]
+    // Tempo de casa conta até o desligamento: C tem 15 anos, não 26.
+    expect(filtrarFuncionarios(todos, { situacao: "todos", tempoCasaMin: "10", tempoCasaMax: "19" }, HOJE).map((x) => x.nome)).toEqual(["A", "C"])
+    expect(filtrarFuncionarios(todos, { tempoCasaMax: "4" }, HOJE).map((x) => x.nome)).toEqual(["B"])
+    expect(filtrarFuncionarios(todos, { aniversarioMes: MES_ATUAL }, HOJE).map((x) => x.nome)).toEqual(["B"])
+    expect(filtrarFuncionarios(todos, { aniversarioMes: MES_ATUAL }, "2027-03-01")).toHaveLength(0)
+    const r = resumoFuncionarios(todos, HOJE)
+    expect(r.ativos).toBe(2)
+    expect(r.salario).toEqual({ soma: 8000, media: 4000, com: 2 })
+    expect(resumoFuncionarios([saiu], HOJE).salario).toBeNull()
+    expect(rotuloColuna("planoMensalidade", "2026-12")).toBe("Mensalidade (12/2026)")
+    expect(rotuloColuna("planoEntidade", "2026-12")).toBe("Parte da entidade (12/2026)")
+    expect(rotuloColuna("planoNome", "2026-12")).toBe("Plano de saúde")
+    expect(csvFuncionarios([], ["nome", "planoDesconto"], HOJE, "2026-12")).toBe("\uFEFFNome;Desconto do funcionário (12/2026)")
+  })
+
+  test("plano por titular: soma contratos, conta vidas e não repete alerta", () => {
+    const benef = (tipo: string, nome: string, produtoId = "p1") => ({ tipo, nome, produtoId }) as never
+    const linha = (b: never, alertas: string[]) => ({ beneficiario: b, idade: null, faixa: null, mensalidade: null, entidade: null, funcionario: null, regra: null, alertas })
+    const grupo = (linhas: ReturnType<typeof linha>[], v: number, alertas: string[]) =>
+      ({ titular: { id: "u1", nome: "Ana", cargo: null, departamento: null }, linhas, mensalidade: v, entidade: v * 0.7, funcionario: v * 0.3, coparticipacao: 0, descontoCopart: 0, entidadeCopart: 0, desconto: v * 0.3, alertas }) as never
+    const semNasc = "Sem data de nascimento."
+    const m = planosPorTitular(
+      [
+        { contrato: { nome: "Coletivo" }, grupos: [grupo([linha(benef("titular", "Ana"), [semNasc]), linha(benef("agregado", "Caio"), ["Sem regra."])], 500, [semNasc, "Sem regra.", "Dependentes no plano sem o titular."])] },
+        { contrato: { nome: "Odonto" }, grupos: [grupo([linha(benef("titular", "Ana", "p2"), [])], 40.1, [])] },
+      ],
+      new Map([["p1", "Enfermaria"], ["p2", "Básico"]])
+    )
+    expect(m.get("u1")).toEqual({
+      planos: ["Coletivo — Enfermaria", "Odonto — Básico"],
+      vidas: 3,
+      mensalidade: 540.1,
+      entidade: 378.07,
+      desconto: 162.03,
+      alertas: [semNasc, "Caio: Sem regra.", "Dependentes no plano sem o titular."],
+    })
   })
 })

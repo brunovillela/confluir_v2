@@ -8,7 +8,13 @@ import { conferenciaDoMes } from "@/lib/db/plano-saude"
 import { situacaoDoFuncionario, type SituacaoFuncionario } from "@/lib/ferias-painel"
 import { formatarData } from "@/lib/formato"
 import { mensagemErro } from "@/lib/erro-amigavel"
-import type { DependenteRelatorio, FeriasRelatorio, LinhaRelatorioFuncionario, PlanoRelatorio } from "@/lib/pessoal-relatorio"
+import {
+  planosPorTitular,
+  type DependenteRelatorio,
+  type FeriasRelatorio,
+  type LinhaRelatorioFuncionario,
+  type PlanoRelatorio,
+} from "@/lib/pessoal-relatorio"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -44,58 +50,48 @@ function detalheFerias(s: SituacaoFuncionario): string | null {
 }
 
 /**
- * Plano de saúde no mês corrente, por titular: a mesma conta da conferência
- * do mês (Pessoal → Plano de saúde). Sem contrato cadastrado — ou se a conta
- * falhar — o relatório segue sem as colunas preenchidas.
+ * Como ficou a conta do plano: "ok" (há contrato e a conta saiu), "sem_contrato"
+ * (nada cadastrado no mês — colunas vazias é o certo) ou "falha" (a conta não
+ * saiu — a tela avisa, para "fora do plano" não parecer verdade).
  */
-async function planosDoMes(competencia: string): Promise<Map<string, PlanoRelatorio>> {
-  const porTitular = new Map<string, PlanoRelatorio>()
+export type EstadoPlanoRelatorio = { competencia: string; situacao: "ok" | "sem_contrato" | "falha" }
+
+/**
+ * Plano de saúde no mês, por titular: a mesma conta da conferência do mês
+ * (Pessoal → Plano de saúde). Falha na conta não derruba o relatório.
+ */
+async function planosDoMes(competencia: string): Promise<{ porTitular: Map<string, PlanoRelatorio>; estado: EstadoPlanoRelatorio }> {
+  const vazio = new Map<string, PlanoRelatorio>()
   try {
     const { disponivel, contratos } = await conferenciaDoMes(competencia)
-    if (!disponivel || !contratos.length) return porTitular
+    if (!disponivel) return { porTitular: vazio, estado: { competencia, situacao: "falha" } }
+    if (!contratos.length) return { porTitular: vazio, estado: { competencia, situacao: "sem_contrato" } }
     const produtoIds = [
       ...new Set(contratos.flatMap((c) => c.grupos.flatMap((g) => g.linhas.map((l) => l.beneficiario.produtoId)))),
     ]
     const admin = await createAdminClient()
-    const { data: produtos } = produtoIds.length
+    const { data: produtos, error } = produtoIds.length
       ? await admin.from("pessoal_saude_produtos").select("id, nome").eq("emp_proprietaria_id", await tenantAtual()).in("id", produtoIds)
-      : { data: [] }
+      : { data: [], error: null }
+    if (error) throw error
     const nomeProduto = new Map((produtos ?? []).map((x) => [String(x.id), String(x.nome ?? "")]))
-    for (const c of contratos) {
-      for (const g of c.grupos) {
-        const titular = g.linhas.find((l) => l.beneficiario.tipo === "titular") ?? g.linhas[0]
-        const produto = titular ? nomeProduto.get(titular.beneficiario.produtoId) : null
-        const atual = porTitular.get(g.titular.id) ?? { planos: [], vidas: 0, mensalidade: 0, entidade: 0, desconto: 0, alertas: [] }
-        const centavos = (v: number) => Math.round(v * 100) / 100
-        porTitular.set(g.titular.id, {
-          planos: [...atual.planos, [c.contrato.nome, produto].filter(Boolean).join(" — ")],
-          vidas: atual.vidas + g.linhas.length,
-          mensalidade: centavos(atual.mensalidade + g.mensalidade),
-          entidade: centavos(atual.entidade + g.entidade),
-          desconto: centavos(atual.desconto + g.desconto),
-          // Os da linha (com o nome de quem não é o titular) e os só do grupo
-          // (g.alertas já repete os das linhas).
-          alertas: [
-            ...atual.alertas,
-            ...g.linhas.flatMap((l) => l.alertas.map((a) => (l.beneficiario.tipo === "titular" ? a : `${l.beneficiario.nome}: ${a}`))),
-            ...g.alertas.filter((a) => !g.linhas.some((l) => l.alertas.includes(a))),
-          ],
-        })
-      }
-    }
+    return { porTitular: planosPorTitular(contratos, nomeProduto), estado: { competencia, situacao: "ok" } }
   } catch (e) {
     console.error("Relatório de funcionários: plano de saúde indisponível:", e instanceof Error ? e.message : e)
+    return { porTitular: vazio, estado: { competencia, situacao: "falha" } }
   }
-  return porTitular
 }
 
 function umaLinha<T>(v: unknown): T | null {
   return (Array.isArray(v) ? (v[0] ?? null) : (v ?? null)) as T | null
 }
 
-export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncionario[]> {
+export type BaseRelatorioFuncionarios = { linhas: LinhaRelatorioFuncionario[]; plano: EstadoPlanoRelatorio }
+
+export async function baseRelatorioFuncionarios(): Promise<BaseRelatorioFuncionarios> {
+  const competencia = hojeSP().slice(0, 7)
   const lista = await listarFuncionarios({ situacao: "todos" })
-  if (lista.linhas.length === 0) return []
+  if (lista.linhas.length === 0) return { linhas: [], plano: { competencia, situacao: "sem_contrato" } }
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const pessoas = lista.linhas.map((f) => f.usuarioId)
@@ -151,7 +147,7 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
       .order("nascimento", { ascending: true, nullsFirst: false }),
     // Os mesmos períodos e gozos da tela de Férias (lidos em lotes).
     listarPeriodosFerias(),
-    planosDoMes(hojeSP().slice(0, 7)),
+    planosDoMes(competencia),
   ])
   for (const r of [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes]) {
     if (r.error) throw new Error(`Falha ao montar o relatório de funcionários: ${mensagemErro(r.error)}`)
@@ -224,7 +220,7 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
     }
   }
 
-  return lista.linhas.map((f) => {
+  const linhas = lista.linhas.map((f): LinhaRelatorioFuncionario => {
     const u = porUsuario.get(f.usuarioId) ?? {}
     const v = porVinculo.get(f.id) ?? {}
     const nivel = nivelDe.get(f.usuarioId) ?? null
@@ -267,8 +263,9 @@ export async function baseRelatorioFuncionarios(): Promise<LinhaRelatorioFuncion
       anuenio: anuenio && anuenio.aliquota !== null && anuenio.aliquota !== undefined ? formatarAliquota(Number(anuenio.aliquota)) : null,
       dependentes: (dependentesDe.get(f.usuarioId) ?? []).length,
       dependentesLista: dependentesDe.get(f.usuarioId) ?? [],
-      plano: planos.get(f.usuarioId) ?? null,
+      plano: planos.porTitular.get(f.usuarioId) ?? null,
       ferias: feriasDe(f.usuarioId, txt(f.contrato_admissao)?.slice(0, 10) ?? null, txt(f.contrato_demissao)?.slice(0, 10) ?? null),
     }
   })
+  return { linhas, plano: planos.estado }
 }

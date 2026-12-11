@@ -31,7 +31,8 @@ export async function GET(request: NextRequest) {
   filtros.colunas = pedidoDeColunas(searchParams.getAll("col"), filtros.colunas)
   const hoje = hojeSP()
   const colunas = colunasDoPedido(filtros.colunas)
-  const linhas = filtrarFuncionarios(await baseRelatorioFuncionarios(), filtros, hoje)
+  const base = await baseRelatorioFuncionarios()
+  const linhas = filtrarFuncionarios(base.linhas, filtros, hoje)
   await registrarExportacao(request, {
     usuarioId: sessao.usuario.id,
     recurso: "funcionarios_relatorio",
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
     filtros: { colunas: colunas.join(",") },
     categorias: categoriasDasColunas(colunas),
   })
-  return new Response(csvFuncionarios(linhas, colunas, hoje), {
+  return new Response(csvFuncionarios(linhas, colunas, hoje, base.plano.competencia), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="funcionarios-${hoje}.csv"`,

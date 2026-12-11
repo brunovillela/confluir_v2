@@ -12,6 +12,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Nas outras listas também: Cadastros pendentes, Atendimentos (pedidos do portal), Direitos (benefício de hospedagem e efeitos suspensivos), Receitas › Controle de envio (inclusões e exclusões de desconto) e Histórico das receitas — clicar no nome abre o cadastro.
 - Atendimentos registrados: o nome do filiado passa a abrir o cadastro (antes abria o prontuário, que continua a um clique, dentro do cadastro).
 
+### Pessoal
+
+- Funcionários → Relatório: no Resumo, a barra de departamento agora bate com o filtro que aplica (quem está em dois departamentos conta nos dois) e as faixas de tempo de casa também filtram; o salário-base e as férias contam só quem está ativo. Novo filtro por anos de casa e opção "Mês corrente" no aniversário (o modelo de aniversariantes acompanha o mês). O mês do plano de saúde aparece nas colunas de valor, no resumo e na impressão, e a tela avisa se a conta do plano não puder ser feita. Na impressão, os textos longos quebram linha em vez de serem cortados.
+
 ### Veículos
 
 - Ficha do veículo: o botão Inativar veículo fica na mesma fileira das outras ações, em vez de sozinho e esticado embaixo.

@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Download, Search, X } from "lucide-react"
+import { ArrowLeft, Download, Search, TriangleAlert, X } from "lucide-react"
 
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -21,11 +22,14 @@ import {
   consultaCanonicaRelatorio,
   departamentosDe,
   filtrarFuncionarios,
+  MES_ATUAL,
   MESES,
   opcoesDe,
   ORDENS_FUNCIONARIOS,
   pedidoDeColunas,
   resumoFuncionarios,
+  rotuloColuna,
+  rotuloCompetencia,
   SEM_VALOR,
   valorDaColuna,
   type FiltrosRelatorioFuncionarios,
@@ -106,7 +110,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
     if (typeof v === "string" && v) filtros[k] = v
   }
   const colunas = colunasDoPedido(filtros.colunas)
-  const [base, modelos] = await Promise.all([
+  const [{ linhas: base, plano: estadoPlano }, modelos] = await Promise.all([
     baseRelatorioFuncionarios(),
     listarFiltrosSalvos("funcionarios_relatorio", String(sessao.usuario.id)),
   ])
@@ -120,6 +124,11 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
   )
   const situacao = filtros.situacao ?? "ativos"
   const rotuloSituacao = situacao === "desligados" ? "desligado(s)" : situacao === "todos" ? "funcionário(s)" : "ativo(s)"
+  // O plano entra no que se vê: colunas do plano ou o filtro por ele.
+  const usaPlano = colunas.some((c) => c.startsWith("plano")) || Boolean(filtros.plano && filtros.plano !== "todos")
+  const mesPlano = rotuloCompetencia(estadoPlano.competencia)
+  // Tabela larga: no papel o texto quebra em vez de ser cortado com "…".
+  const NO_PAPEL = "print:max-w-none print:overflow-visible print:whitespace-normal"
 
   return (
     <>
@@ -149,6 +158,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
         <h1 className="text-xl font-semibold">Relatório de funcionários</h1>
         <p className="text-xs">
           {linhas.length} {rotuloSituacao} · emitido em {formatarData(hoje)}
+          {usaPlano && ` · plano de saúde de ${mesPlano}`}
         </p>
       </div>
 
@@ -176,6 +186,16 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
         />
       </div>
 
+      {usaPlano && estadoPlano.situacao === "falha" && (
+        <Alert variant="warning" className="mb-4">
+          <TriangleAlert />
+          <AlertDescription>
+            Não foi possível calcular o plano de saúde de {mesPlano} agora. As colunas do plano saem vazias e o filtro
+            por plano não vale: confira em Pessoal → Plano de saúde ou tente de novo em instantes.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Card className="print:hidden">
         <CardContent>
           <form id="form-relatorio" method="get" className="grid gap-4">
@@ -201,7 +221,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
               />
             </div>
 
-            <GrupoColapsavel titulo="Filtros" descricao="Situação, lotação, cargo, aniversário, admissão, férias, plano de saúde, dependentes…" aberto={filtroAtivo}>
+            <GrupoColapsavel titulo="Filtros" descricao="Situação, lotação, cargo, aniversário, admissão, tempo de casa, férias, plano de saúde, dependentes…" aberto={filtroAtivo}>
               <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-4">
                 <Filtro
                   nome="situacao"
@@ -256,7 +276,11 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                   nome="aniversarioMes"
                   rotulo="Aniversário em"
                   valor={filtros.aniversarioMes ?? ""}
-                  opcoes={[{ valor: "", rotulo: "Qualquer mês" }, ...MESES.map((m, i) => ({ valor: String(i + 1), rotulo: m }))]}
+                  opcoes={[
+                    { valor: "", rotulo: "Qualquer mês" },
+                    { valor: MES_ATUAL, rotulo: `Mês corrente (${MESES[Number(hoje.slice(5, 7)) - 1]})` },
+                    ...MESES.map((m, i) => ({ valor: String(i + 1), rotulo: m })),
+                  ]}
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <div className="grid gap-1.5">
@@ -266,6 +290,16 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                   <div className="grid gap-1.5">
                     <Label htmlFor="f-idadeMax">até</Label>
                     <Input id="f-idadeMax" name="idadeMax" inputMode="numeric" defaultValue={filtros.idadeMax ?? ""} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="f-tempoCasaMin">Anos de casa de</Label>
+                    <Input id="f-tempoCasaMin" name="tempoCasaMin" inputMode="numeric" defaultValue={filtros.tempoCasaMin ?? ""} />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="f-tempoCasaMax">até</Label>
+                    <Input id="f-tempoCasaMax" name="tempoCasaMax" inputMode="numeric" defaultValue={filtros.tempoCasaMax ?? ""} />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:col-span-2">
@@ -330,12 +364,13 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
       {linhas.length > 0 && (
         <GrupoColapsavel
           titulo="Resumo"
-          descricao="Totais e distribuições deste recorte; clique numa barra para filtrar por ela."
+          descricao="Totais e distribuições deste recorte; clique numa barra para filtrar por ela (“Outros” e “Não informado” da idade e do tempo de casa não filtram)."
           aberto
         >
           <div className="pt-2">
             <ResumoRelatorio
               resumo={resumo}
+              mesPlano={mesPlano}
               hrefDe={(f) => (f.filtro ? urlDe({ ...filtros, colunas: colunas.join(","), ...f.filtro }) : null)}
             />
           </div>
@@ -346,20 +381,21 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
         <CardHeader className="print:hidden">
           <CardTitle className="text-base">Resultado</CardTitle>
           <CardDescription>
-            {linhas.length === 0 ? "Ninguém neste recorte." : `${linhas.length} ${rotuloSituacao}`}
+            {linhas.length} {rotuloSituacao}
+            {usaPlano && estadoPlano.situacao !== "falha" && ` · valores do plano de saúde de ${mesPlano}`}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {linhas.length === 0 ? (
             <EstadoVazio>Ninguém neste recorte.</EstadoVazio>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto print:overflow-visible print:[&_[data-slot=table-container]]:overflow-visible">
               <Table>
                 <TableHeader>
                   <TableRow>
                     {colunas.map((c) => (
-                      <TableHead key={c} className="whitespace-nowrap">
-                        {COLUNAS_FUNCIONARIOS.find((x) => x.chave === c)?.rotulo}
+                      <TableHead key={c} className="whitespace-nowrap print:whitespace-normal">
+                        {rotuloColuna(c, estadoPlano.competencia)}
                       </TableHead>
                     ))}
                   </TableRow>
@@ -371,7 +407,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                         const valor = valorDaColuna(l, c, hoje)
                         if (c === "nome") {
                           return (
-                            <TableCell key={c} className="max-w-64 truncate font-medium">
+                            <TableCell key={c} className={`max-w-64 truncate font-medium ${NO_PAPEL}`}>
                               <Link href={`/painel/pessoal/${l.usuarioId}`} className="hover:underline">
                                 {valor || "(sem nome)"}
                               </Link>
@@ -381,7 +417,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                         return (
                           <TableCell
                             key={c}
-                            className={`whitespace-nowrap ${["cpf", "matricula", "idade", "dependentes", "dependentesMenores14", "dependentesMenores21", "salarioBase", "nascimento", "admissao", "demissao", "aniversario", "feriasSaldo", "feriasPrazo", "planoVidas", "planoMensalidade", "planoEntidade", "planoDesconto"].includes(c) ? "tabular-nums" : ""} ${["cargo", "funcoes", "departamentos", "motivoDesligamento", "email", "emailCorporativo"].includes(c) ? "max-w-56 truncate" : ""} ${c === "dependentesNomes" || c === "planoAlertas" ? "min-w-72 !whitespace-normal" : ""}`}
+                            className={`whitespace-nowrap ${["cpf", "matricula", "idade", "dependentes", "dependentesMenores14", "dependentesMenores21", "salarioBase", "nascimento", "admissao", "demissao", "aniversario", "feriasSaldo", "feriasPrazo", "planoVidas", "planoMensalidade", "planoEntidade", "planoDesconto"].includes(c) ? "tabular-nums" : ""} ${["cargo", "funcoes", "departamentos", "motivoDesligamento", "email", "emailCorporativo"].includes(c) ? "max-w-56 truncate" : ""} ${c === "dependentesNomes" || c === "planoAlertas" ? "min-w-72 !whitespace-normal print:min-w-0" : ""} ${NO_PAPEL}`}
                             title={valor.length > 30 ? valor : undefined}
                           >
                             {valor || "—"}

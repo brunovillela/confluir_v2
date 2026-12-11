@@ -67,10 +67,12 @@ nascimento e salário.
   </Passo>
   <Passo titulo="Escolha o recorte em Filtros">
     Situação (ativos, desligados ou todos), lotação, cargo, departamento, tipo
-    de contrato, jornada, sexo, dependentes, mês do aniversário, faixa de idade
-    período de admissão, situação das férias e plano de saúde (titulares, fora
-    do plano ou com alerta). Em cada lista, **Não informado**
-    mostra quem está sem o dado.
+    de contrato, jornada, sexo, dependentes, mês do aniversário, faixa de idade,
+    anos de casa, período de admissão, situação das férias e plano de saúde
+    (titulares, fora do plano ou com alerta). Em cada lista, **Não informado**
+    mostra quem está sem o dado. No aniversário, **Mês corrente** acompanha o
+    calendário: um modelo salvo com ele mostra sempre os aniversariantes do mês
+    em que é aberto.
   </Passo>
   <Passo titulo="Marque as colunas">
     Em **Colunas**, divididas em Pessoa, Contato, Vínculo, Carreira, Férias
@@ -83,9 +85,12 @@ nascimento e salário.
   <Passo titulo="Leia o Resumo">
     Acima da tabela, o **Resumo** traz o total de pessoas, a idade média, o
     tempo de casa médio e a soma e a média do salário-base, mais a distribuição
-    por lotação, departamento principal, cargo, faixa etária, tempo de casa,
-    tipo de contrato e sexo. Tudo respeita os filtros. Clicar numa barra filtra
-    o relatório por ela.
+    por lotação, departamento, cargo, faixa etária, tempo de casa, situação
+    das férias, tipo de contrato e sexo. Tudo respeita os filtros. Clicar numa
+    barra filtra o relatório por ela (menos "Outros" e o "Não informado" da
+    idade e do tempo de casa). Quem está em mais de um departamento conta em
+    cada um. O salário-base e as férias contam só quem está ativo, mesmo com
+    desligados no recorte.
   </Passo>
   <Passo titulo="Exporte ou imprima">
     **Exportar CSV** abre no Excel com as colunas e filtros marcados na tela
@@ -107,6 +112,9 @@ os do lançamento mais recente da carreira. O tempo de casa de quem saiu conta
 até o desligamento. As férias são as mesmas da tela de Férias e só aparecem para quem está ativo.
 Os valores do plano de saúde são os do mês corrente, pela mesma conta da
 conferência do mês em Pessoal → Plano de saúde, e saem só para quem é titular.
+O mês aparece no título das colunas de valor, no resumo e no papel. Se a conta
+do plano não puder ser feita na hora, a tela avisa em vez de mostrar todos como
+fora do plano.
 Toda exportação e impressão fica registrada em Gestão → Auditoria. A soma do
 salário-base conta só quem tem nível lançado na carreira.
 

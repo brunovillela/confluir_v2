@@ -10,6 +10,7 @@
 
 import { ORDEM_SITUACAO, ROTULO_SITUACAO, type ChaveSituacao } from "@/lib/ferias-painel"
 import { formatarData, formatarMoeda, formatarTelefone } from "@/lib/formato"
+import type { GrupoTitular } from "@/lib/plano-saude"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 
 export type LinhaRelatorioFuncionario = {
@@ -154,6 +155,9 @@ export type FiltrosRelatorioFuncionarios = {
   admissaoAte?: string
   idadeMin?: string
   idadeMax?: string
+  /** Anos completos de casa (até o desligamento, para quem saiu). */
+  tempoCasaMin?: string
+  tempoCasaMax?: string
   dependentes?: string
   feriasSituacao?: string
   plano?: string
@@ -176,6 +180,8 @@ export const CHAVES_FILTRO_FUNCIONARIOS: (keyof FiltrosRelatorioFuncionarios)[] 
   "admissaoAte",
   "idadeMin",
   "idadeMax",
+  "tempoCasaMin",
+  "tempoCasaMax",
   "dependentes",
   "feriasSituacao",
   "plano",
@@ -202,14 +208,23 @@ export const MESES = [
 /** Valor do filtro de lista que significa "campo vazio". */
 export const SEM_VALOR = "__sem"
 
+/** Aniversário "no mês corrente": um modelo salvo com ele acompanha o mês. */
+export const MES_ATUAL = "atual"
+
+/** Mês do filtro de aniversário (1 a 12), resolvendo o "mês corrente". */
+export function mesDoAniversario(valor: string | undefined, hoje: string): number | null {
+  if (valor === MES_ATUAL) return Number(hoje.slice(5, 7))
+  const n = numero(valor)
+  return n !== null && n >= 1 && n <= 12 ? n : null
+}
+
 /** Atalhos: filtros e colunas prontos (o mês do aniversário é o corrente). */
 export function atalhosRelatorio(hoje: string): { rotulo: string; descricao: string; filtros: FiltrosRelatorioFuncionarios }[] {
-  const mes = String(Number(hoje.slice(5, 7)))
   return [
     {
       rotulo: "Aniversariantes do mês",
-      descricao: `Quem faz aniversário em ${MESES[Number(mes) - 1]}`,
-      filtros: { aniversarioMes: mes, ordem: "aniversario", colunas: "nome,aniversario,idade,lotacao,departamentos" },
+      descricao: `Quem faz aniversário no mês corrente (agora, ${MESES[Number(hoje.slice(5, 7)) - 1]})`,
+      filtros: { aniversarioMes: MES_ATUAL, ordem: "aniversario", colunas: "nome,aniversario,idade,lotacao,departamentos" },
     },
     {
       rotulo: "Contatos",
@@ -334,9 +349,11 @@ export function filtrarFuncionarios(
   const termo = semAcento(f.busca?.trim() ?? "")
   const digitos = (f.busca ?? "").replace(/\D/g, "")
   const situacao = f.situacao ?? "ativos"
-  const mes = numero(f.aniversarioMes)
+  const mes = mesDoAniversario(f.aniversarioMes, hoje)
   const idadeMin = numero(f.idadeMin)
   const idadeMax = numero(f.idadeMax)
+  const casaMin = numero(f.tempoCasaMin)
+  const casaMax = numero(f.tempoCasaMax)
 
   const linhas = base.filter((l) => {
     const ativo = vinculoAtivo(l.demissao, hoje)
@@ -363,6 +380,13 @@ export function filtrarFuncionarios(
       if (i === null) return false
       if (idadeMin !== null && i < idadeMin) return false
       if (idadeMax !== null && i > idadeMax) return false
+    }
+    if (casaMin !== null || casaMax !== null) {
+      const m = tempoDeCasaMeses(l, hoje)
+      if (m === null) return false
+      const anos = Math.floor(m / 12)
+      if (casaMin !== null && anos < casaMin) return false
+      if (casaMax !== null && anos > casaMax) return false
     }
     if (f.dependentes === "com" && l.dependentes === 0) return false
     if (f.dependentes === "sem" && l.dependentes > 0) return false
@@ -493,6 +517,21 @@ export function valorDaColuna(l: LinhaRelatorioFuncionario, c: ColunaFuncionario
   }
 }
 
+/** Colunas de valor do plano: o mês da conta vai no rótulo ("Mensalidade (12/2026)"). */
+const COLUNAS_VALOR_PLANO: ColunaFuncionario[] = ["planoMensalidade", "planoEntidade", "planoDesconto"]
+
+/** "2026-12" → "12/2026". */
+export function rotuloCompetencia(competencia: string): string {
+  return `${competencia.slice(5, 7)}/${competencia.slice(0, 4)}`
+}
+
+/** Rótulo da coluna (tela, impressão e CSV); as de valor do plano dizem o mês. */
+export function rotuloColuna(c: ColunaFuncionario, competenciaPlano?: string | null): string {
+  const rotulo = COLUNAS_FUNCIONARIOS.find((x) => x.chave === c)?.rotulo ?? c
+  if (!competenciaPlano || !COLUNAS_VALOR_PLANO.includes(c)) return rotulo
+  return `${rotulo.replace(/ do mês$/, "")} (${rotuloCompetencia(competenciaPlano)})`
+}
+
 /** Valores distintos (não vazios) de um campo, para os selects. */
 export function opcoesDe(base: LinhaRelatorioFuncionario[], campo: "lotacao" | "cargo" | "contrato" | "jornada" | "sexo"): string[] {
   return [...new Set(base.map((l) => l[campo]).filter((v): v is string => Boolean(v)))].sort((a, b) => a.localeCompare(b, "pt-BR"))
@@ -540,9 +579,14 @@ export function pedidoDeColunas(col: string | string[] | null | undefined, colun
 }
 
 /** CSV com ";" e BOM (abre direto no Excel em português). */
-export function csvFuncionarios(linhas: LinhaRelatorioFuncionario[], colunas: ColunaFuncionario[], hoje: string): string {
+export function csvFuncionarios(
+  linhas: LinhaRelatorioFuncionario[],
+  colunas: ColunaFuncionario[],
+  hoje: string,
+  competenciaPlano?: string | null
+): string {
   const escapar = (v: string) => (/[";\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
-  const cabecalho = colunas.map((c) => COLUNAS_FUNCIONARIOS.find((x) => x.chave === c)?.rotulo ?? c)
+  const cabecalho = colunas.map((c) => rotuloColuna(c, competenciaPlano))
   return (
     "﻿" +
     [cabecalho.join(";"), ...linhas.map((l) => colunas.map((c) => escapar(valorCsv(l, c, hoje))).join(";"))].join("\r\n")
@@ -568,15 +612,23 @@ export type ResumoFuncionarios = {
   comIdade: number
   tempoCasaMedioMeses: number | null
   comAdmissao: number
-  /** Salário-base do nível: só de quem tem lançamento de carreira. */
+  /**
+   * Salário-base do nível: só de quem está ativo e tem lançamento de carreira
+   * (quem saiu não pesa na folha).
+   */
   salario: { soma: number; media: number; com: number } | null
+  /** Quantos do recorte estão ativos (as férias e o salário contam só eles). */
+  ativos: number
   comDependentes: number
   totalDependentes: number
   /** Plano de saúde do mês: só de quem é titular no recorte. */
   plano: { titulares: number; vidas: number; mensalidade: number; entidade: number; desconto: number } | null
   porLotacao: FatiaResumo[]
   porCargo: FatiaResumo[]
+  /** Cada departamento da pessoa conta (o mesmo critério do filtro). */
   porDepartamento: FatiaResumo[]
+  /** Alguém do recorte está em mais de um departamento (a soma passa do total). */
+  departamentoRepete: boolean
   porSexo: FatiaResumo[]
   porContrato: FatiaResumo[]
   porFaixaEtaria: FatiaResumo[]
@@ -650,7 +702,8 @@ export function resumoFuncionarios(linhas: LinhaRelatorioFuncionario[], hoje: st
   const meses = linhas.map((l) => tempoDeCasaMeses(l, hoje))
   const comIdade = idades.filter((i): i is number => i !== null)
   const comMeses = meses.filter((m): m is number => m !== null)
-  const salarios = linhas.map((l) => l.salarioBase).filter((s): s is number => s !== null && Number.isFinite(s))
+  const ativos = linhas.filter((l) => vinculoAtivo(l.demissao, hoje))
+  const salarios = ativos.map((l) => l.salarioBase).filter((s): s is number => s !== null && Number.isFinite(s))
   const soma = salarios.reduce((s, v) => s + v, 0)
   const media = (xs: number[]) => (xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : null)
   return {
@@ -660,6 +713,7 @@ export function resumoFuncionarios(linhas: LinhaRelatorioFuncionario[], hoje: st
     tempoCasaMedioMeses: media(comMeses),
     comAdmissao: comMeses.length,
     salario: salarios.length ? { soma, media: soma / salarios.length, com: salarios.length } : null,
+    ativos: ativos.length,
     comDependentes: linhas.filter((l) => l.dependentes > 0).length,
     totalDependentes: linhas.reduce((s, l) => s + l.dependentes, 0),
     plano: (() => {
@@ -682,11 +736,13 @@ export function resumoFuncionarios(linhas: LinhaRelatorioFuncionario[], hoje: st
       linhas.map((l) => l.cargo),
       "cargo"
     ),
-    // Só o principal: cada pessoa conta uma vez e a soma fecha com o total.
+    // Cada departamento conta, como no filtro que a barra aplica (quem está
+    // em dois aparece nos dois); sem departamento → "Não informado".
     porDepartamento: agrupar(
-      linhas.map((l) => l.departamentos[0] ?? null),
+      linhas.flatMap((l) => (l.departamentos.length ? l.departamentos : [null])),
       "departamento"
     ),
+    departamentoRepete: linhas.some((l) => l.departamentos.length > 1),
     porSexo: agrupar(
       linhas.map((l) => l.sexo),
       "sexo"
@@ -706,7 +762,8 @@ export function resumoFuncionarios(linhas: LinhaRelatorioFuncionario[], hoje: st
     })).filter((f) => f.quantidade > 0),
     porTempoCasa: porFaixas(
       meses.map((m) => (m === null ? null : Math.floor(m / 12))),
-      FAIXAS_TEMPO_CASA
+      FAIXAS_TEMPO_CASA,
+      (f) => ({ tempoCasaMin: String(f.min), tempoCasaMax: f.max === null ? undefined : String(f.max) })
     ),
   }
 }
@@ -742,4 +799,40 @@ export function consultaCanonicaRelatorio(entrada: FiltrosRelatorioFuncionarios 
     p.set(chave, v)
   }
   return p.toString()
+}
+
+// ── Plano de saúde por titular (10/12/2026) ─────────────────────────────────
+
+/**
+ * Os grupos da conferência do mês somados por titular (quem é titular em mais
+ * de um contrato soma os dois). Alertas: os de cada beneficiário — com o nome
+ * de quem não é o titular — e os só do grupo (`g.alertas` já repete os das
+ * linhas, que não entram duas vezes).
+ */
+export function planosPorTitular(
+  contratos: { contrato: { nome: string }; grupos: GrupoTitular[] }[],
+  nomeProduto: Map<string, string>
+): Map<string, PlanoRelatorio> {
+  const centavos = (v: number) => Math.round(v * 100) / 100
+  const porTitular = new Map<string, PlanoRelatorio>()
+  for (const c of contratos) {
+    for (const g of c.grupos) {
+      const titular = g.linhas.find((l) => l.beneficiario.tipo === "titular") ?? g.linhas[0]
+      const produto = titular ? nomeProduto.get(titular.beneficiario.produtoId) : null
+      const atual = porTitular.get(g.titular.id) ?? { planos: [], vidas: 0, mensalidade: 0, entidade: 0, desconto: 0, alertas: [] }
+      const daLinha = g.linhas.flatMap((l) =>
+        l.alertas.map((a) => (l.beneficiario.tipo === "titular" ? a : `${l.beneficiario.nome ?? "(sem nome)"}: ${a}`))
+      )
+      const soDoGrupo = g.alertas.filter((a) => !g.linhas.some((l) => l.alertas.includes(a)))
+      porTitular.set(g.titular.id, {
+        planos: [...atual.planos, [c.contrato.nome, produto].filter(Boolean).join(" — ")],
+        vidas: atual.vidas + g.linhas.length,
+        mensalidade: centavos(atual.mensalidade + g.mensalidade),
+        entidade: centavos(atual.entidade + g.entidade),
+        desconto: centavos(atual.desconto + g.desconto),
+        alertas: [...new Set([...atual.alertas, ...daLinha, ...soDoGrupo])],
+      })
+    }
+  }
+  return porTitular
 }

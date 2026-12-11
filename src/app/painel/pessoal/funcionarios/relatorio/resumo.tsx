@@ -12,16 +12,36 @@ import { formatarTempoDeCasa, type FatiaResumo, type ResumoFuncionarios } from "
  * quantidade e % sempre visíveis em tokens de texto; o detalhe no tooltip.
  * Fatia com filtro vira link: clicar aplica o recorte. Server-safe.
  */
-export function ResumoRelatorio({ resumo, hrefDe }: { resumo: ResumoFuncionarios; hrefDe: (f: FatiaResumo) => string | null }) {
+export function ResumoRelatorio({
+  resumo,
+  mesPlano,
+  hrefDe,
+}: {
+  resumo: ResumoFuncionarios
+  /** "12/2026": o mês da conta do plano. */
+  mesPlano: string
+  hrefDe: (f: FatiaResumo) => string | null
+}) {
   const n = (v: number) => v.toLocaleString("pt-BR")
   const dec = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })
-  const quadros: { titulo: string; nota?: string; fatias: FatiaResumo[] }[] = [
+  const comDesligados = resumo.ativos < resumo.total
+  // `base`: sobre quantos a % é calculada (o recorte, ou só os ativos).
+  const quadros: { titulo: string; nota?: string; fatias: FatiaResumo[]; base?: number }[] = [
     { titulo: "Lotação", fatias: resumo.porLotacao },
-    { titulo: "Departamento principal", fatias: resumo.porDepartamento },
+    {
+      titulo: "Departamento",
+      nota: resumo.departamentoRepete ? "Quem está em mais de um departamento conta em cada um." : undefined,
+      fatias: resumo.porDepartamento,
+    },
     { titulo: "Cargo", fatias: resumo.porCargo },
     { titulo: "Faixa etária", fatias: resumo.porFaixaEtaria },
     { titulo: "Tempo de casa", nota: "Até o desligamento, para quem já saiu.", fatias: resumo.porTempoCasa },
-    { titulo: "Situação das férias", nota: "Só de quem está ativo.", fatias: resumo.porFerias },
+    {
+      titulo: "Situação das férias",
+      nota: comDesligados ? `Só de quem está ativo (${n(resumo.ativos)} de ${n(resumo.total)}).` : undefined,
+      fatias: resumo.porFerias,
+      base: resumo.ativos,
+    },
     { titulo: "Tipo de contrato", fatias: resumo.porContrato },
     { titulo: "Sexo", fatias: resumo.porSexo },
   ]
@@ -57,7 +77,7 @@ export function ResumoRelatorio({ resumo, hrefDe }: { resumo: ResumoFuncionarios
         />
         {resumo.plano && (
           <TileIndicador
-            rotulo="Plano de saúde (mês)"
+            rotulo={`Plano de saúde (${mesPlano})`}
             valor={formatarMoeda(resumo.plano.mensalidade)}
             nota={`${n(resumo.plano.titulares)} titular(es), ${n(resumo.plano.vidas)} vida(s) · entidade ${formatarMoeda(resumo.plano.entidade)} · descontos ${formatarMoeda(resumo.plano.desconto)}`}
           />
@@ -67,8 +87,10 @@ export function ResumoRelatorio({ resumo, hrefDe }: { resumo: ResumoFuncionarios
           valor={resumo.salario ? formatarMoeda(resumo.salario.soma) : "—"}
           nota={
             resumo.salario
-              ? `Média ${formatarMoeda(resumo.salario.media)} · ${n(resumo.salario.com)} de ${n(resumo.total)} com nível`
-              : "Ninguém com nível lançado"
+              ? `Média ${formatarMoeda(resumo.salario.media)} · ${n(resumo.salario.com)} de ${n(resumo.ativos)} ${comDesligados ? "ativos " : ""}com nível`
+              : comDesligados
+                ? "Só de quem está ativo: ninguém ativo com nível lançado"
+                : "Ninguém com nível lançado"
           }
         />
       </div>
@@ -78,7 +100,7 @@ export function ResumoRelatorio({ resumo, hrefDe }: { resumo: ResumoFuncionarios
           .map((q) => (
             <section key={q.titulo} className="grid min-w-0 content-start gap-2 break-inside-avoid">
               <h3 className="text-sm font-medium">{q.titulo}</h3>
-              <Barras fatias={q.fatias} total={resumo.total} titulo={q.titulo} hrefDe={hrefDe} />
+              <Barras fatias={q.fatias} total={q.base ?? resumo.total} titulo={q.titulo} hrefDe={hrefDe} />
               {q.nota && <p className="text-muted-foreground text-xs">{q.nota}</p>}
             </section>
           ))}
@@ -110,7 +132,7 @@ function Barras({
         const pct = total ? (f.quantidade / total) * 100 : 0
         const pctTxt = pct.toLocaleString("pt-BR", { maximumFractionDigits: 0 })
         const href = hrefDe(f)
-        const detalhe = `${f.nome}: ${f.quantidade.toLocaleString("pt-BR")} pessoa${f.quantidade === 1 ? "" : "s"} · ${pct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% do recorte${href ? " · clique para filtrar" : ""}`
+        const detalhe = `${f.nome}: ${f.quantidade.toLocaleString("pt-BR")} pessoa${f.quantidade === 1 ? "" : "s"} · ${pct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% de ${total.toLocaleString("pt-BR")}${href ? " · clique para filtrar" : ""}`
         const nome = (
           <span className={`min-w-0 truncate ${f.vazio || f.outros ? "text-muted-foreground" : ""} ${href ? "group-hover/fatia:underline" : ""}`}>{f.nome}</span>
         )
