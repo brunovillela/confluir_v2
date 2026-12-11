@@ -1,6 +1,7 @@
 import "server-only"
 
 import { esquemaAusente } from "@/lib/db/comum"
+import { cadastroDosCpfs } from "@/lib/db/cadastro-dos-cpfs"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -13,7 +14,7 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  * 20261130232852 em `filiacao_recebe_historico`; aqui só se lê e se traduz.
  */
 
-export type LinhaDetalhe = { nome: string | null; cpf: string | null; valor: number | null; antes?: number | null }
+export type LinhaDetalhe = { nome: string | null; cpf: string | null; filiadoId: string | null; valor: number | null; antes?: number | null }
 
 export type EventoReceitas = {
   id: number
@@ -142,6 +143,14 @@ export async function historicoDasReceitas(p: {
     for (const c of cads ?? []) if (c.cpf && c.nome_completo) nomePorCpf.set(String(c.cpf), String(c.nome_completo))
   }
 
+  // Cadastro de cada CPF das linhas, para o nome abrir o cadastro.
+  const cpfsDasLinhas = new Set<string>()
+  for (const l of linhas) {
+    const lin = l.detalhe?.linhas
+    if (Array.isArray(lin)) for (const b of lin as Record<string, unknown>[]) if (typeof b.cpf === "string") cpfsDasLinhas.add(b.cpf)
+  }
+  const cadastroPorCpf = await cadastroDosCpfs(cpfsDasLinhas)
+
   const remessaTexto = (id: unknown) =>
     typeof id === "string" ? (nomeRemessa.get(id) ?? "uma remessa que não existe mais") : "outra remessa"
 
@@ -225,6 +234,7 @@ export async function historicoDasReceitas(p: {
       linhas: brutas.map((b) => ({
         nome: typeof b.nome === "string" && b.nome ? b.nome : typeof b.cpf === "string" ? (nomePorCpf.get(b.cpf) ?? null) : null,
         cpf: typeof b.cpf === "string" ? b.cpf : null,
+        filiadoId: typeof b.cpf === "string" ? (cadastroPorCpf.get(b.cpf) ?? null) : null,
         valor: b.valor === null || b.valor === undefined ? null : Number(b.valor),
         ...(b.antes !== undefined ? { antes: b.antes === null ? null : Number(b.antes) } : {}),
       })),

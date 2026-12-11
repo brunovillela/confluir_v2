@@ -13,6 +13,7 @@ import type { Permissoes } from "@/lib/permissoes"
 import { indicadoresAtendimento, listarAtendimentos } from "@/lib/db/portal-atendimentos"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { lerPaginacao, paginar } from "@/lib/paginacao"
+import { NomeFiliado } from "@/components/nome-filiado"
 
 const SELECT =
   "border-input bg-background text-foreground h-9 rounded-md border px-3 text-sm shadow-xs outline-none [color-scheme:light] dark:[color-scheme:dark]"
@@ -118,7 +119,7 @@ export async function AbaPortal({ permissoes, p }: { permissoes: Permissoes; p: 
                             {a.titulo}
                           </Link>
                         </TableCell>
-                        <TableCell>{a.nome ?? "—"}</TableCell>
+                        <TableCell><NomeFiliado id={a.filiacaoId} nome={a.nome} /></TableCell>
                         <TableCell>{a.assuntoRotulo}</TableCell>
                         <TableCell className="text-muted-foreground">{formatarDataHora(a.criadoEm)}</TableCell>
                         <TableCell className={a.atrasada ? "text-destructive font-medium" : "text-muted-foreground"}>

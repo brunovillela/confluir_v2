@@ -31,6 +31,7 @@ import { DepositosExtrato } from "./depositos-extrato"
 import { lerFiltroControle, linhasDoQuadro, type BuscaControle } from "./filtro"
 import { CelulaSituacao, CLASSE_TOM } from "./situacao"
 import { EstadoVazio } from "@/components/estado-vazio"
+import { NomeFiliado } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Controle de envio — Confluir" }
 
@@ -262,7 +263,7 @@ export default async function ControleEnvioPage({ searchParams }: { searchParams
                       <ul className="grid gap-0.5 pl-4">
                         {daEmpresa.map((n) => (
                           <li key={`${n.filiadoId}-${n.desde}`} className="flex flex-wrap items-baseline gap-x-2">
-                            <span>{n.nome}</span>
+                            <NomeFiliado id={n.filiadoId} nome={n.nome} />
                             {n.valorIndevido > 0 && (
                               <>
                                 <span className="text-muted-foreground tabular-nums">

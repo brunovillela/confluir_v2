@@ -37,6 +37,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { MotivoEmLote } from "@/app/painel/indicadores/churn/motivo-em-lote"
 
 import { filtrarPendentes, lerFontePendente, lerTipoPendente } from "./filtro"
+import { NomeFiliado } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Cadastros pendentes — Confluir" }
 
@@ -288,7 +289,7 @@ export default async function CadastrosPendentesPage({
                     {daPagina.map((f) => (
                       <TableRow key={f.filiadoId}>
                         <TableCell className="max-w-64 truncate font-medium">
-                          {f.nome ?? "—"}
+                          <NomeFiliado id={f.filiadoId} nome={f.nome} />
                         </TableCell>
                         <TableCell className="tabular-nums">
                           {formatarCnpjCpf(f.cpf) || "—"}

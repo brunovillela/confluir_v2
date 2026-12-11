@@ -27,6 +27,7 @@ import {
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
+import { NomeFiliado } from "@/components/nome-filiado"
 
 function Mensagem({ estado }: { estado: EstadoForm }) {
   if (estado.erro) return <p className="text-destructive text-sm">{estado.erro}</p>
@@ -414,6 +415,7 @@ export function RegraEmpresaForm({
 
 export type ItemDescontoCliente = {
   vinculoId: string
+  filiadoId: string | null
   nome: string
   cpf: string | null
   matricula: string | null
@@ -486,7 +488,7 @@ export function ComunicarDesconto({
                     {i.acao === "inclusao" ? "Incluir" : "Excluir"}
                   </span>
                 </TableCell>
-                <TableCell className="whitespace-normal">{i.nome}</TableCell>
+                <TableCell className="whitespace-normal"><NomeFiliado id={i.filiadoId} nome={i.nome} /></TableCell>
                 <TableCell className="tabular-nums">{i.cpf ? formatarCnpjCpf(i.cpf) : "—"}</TableCell>
                 <TableCell>{i.matricula ?? <span className="text-warning-fg">sem matrícula</span>}</TableCell>
                 <TableCell className="tabular-nums">{formatarData(i.data)}</TableCell>

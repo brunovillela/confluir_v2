@@ -52,6 +52,7 @@ import { ArquivarEnvio, LinkRh } from "../link-rh"
 import { EncerrarSemValores, RegistrarSemValores } from "../sem-valores"
 import { CelulaSituacao, SeloSituacao } from "../situacao"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { NomeFiliado } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Controle de envio da empresa — Confluir" }
 
@@ -548,6 +549,7 @@ export default async function ControleEmpresaPage({
                 empresaId={unidade.id}
                 itens={pendencias.itens.map((i) => ({
                   vinculoId: i.vinculoId,
+                  filiadoId: i.filiadoId,
                   nome: i.nome,
                   cpf: i.cpf,
                   matricula: i.matricula,
@@ -591,7 +593,7 @@ export default async function ControleEmpresaPage({
                             <span className={i.acao === "inclusao" ? "text-success-fg" : "text-destructive"}>
                               {i.acao === "inclusao" ? "Incluir" : "Excluir"}
                             </span>{" "}
-                            {i.nome}
+                            <NomeFiliado id={i.filiadoId} nome={i.nome} />
                             {i.matricula && <span className="text-muted-foreground"> · {i.matricula}</span>}
                           </span>
                           <span className={cn("text-xs", i.conferencia ? (i.conferencia.ok ? "text-success-fg" : "text-warning-fg") : "text-muted-foreground")}>

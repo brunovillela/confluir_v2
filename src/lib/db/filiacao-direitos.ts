@@ -1,5 +1,6 @@
 import "server-only"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
+import { cadastroDosCpfs } from "@/lib/db/cadastro-dos-cpfs"
 
 import {
   BENEFICIOS,
@@ -153,6 +154,8 @@ export async function salvarRegraInadimplencia(
 export type Suspensao = {
   id: string
   cpf: string
+  /** Cadastro a abrir pelo nome na tela; null se o CPF não tem cadastro. */
+  filiadoId: string | null
   nome: string | null
   escopo: EscopoSuspensao
   alvo: string | null
@@ -237,6 +240,7 @@ export async function listarSuspensoes(filtro?: {
       nomePorCpf.set(p.cpf as string, p.nome_completo as string)
     }
   }
+  const cadastroPorCpf = await cadastroDosCpfs(linhas.map((s) => s.cpf as string))
   const nomeUsuario = new Map(
     (usuarios ?? []).map((u) => [
       u.id as string,
@@ -247,6 +251,7 @@ export async function listarSuspensoes(filtro?: {
   return linhas.map((s) => ({
     id: s.id as string,
     cpf: s.cpf as string,
+    filiadoId: cadastroPorCpf.get(s.cpf as string) ?? null,
     nome: nomePorCpf.get(s.cpf as string) ?? null,
     escopo: s.escopo as EscopoSuspensao,
     alvo: (s.alvo as string | null) ?? null,

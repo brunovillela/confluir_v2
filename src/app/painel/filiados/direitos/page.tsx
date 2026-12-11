@@ -43,6 +43,7 @@ import {
   RegraForm,
   RevogarSuspensao,
 } from "./formularios"
+import { NomeFiliado } from "@/components/nome-filiado"
 
 export const metadata: Metadata = {
   title: "Configurações de filiação — Confluir",
@@ -200,7 +201,7 @@ export default async function DireitosPage() {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <span className="font-medium">{b.nome ?? "—"}</span>{" "}
+                    <NomeFiliado id={b.filiadoId} nome={b.nome} className="font-medium" />{" "}
                     <span className="text-muted-foreground text-sm tabular-nums">
                       {formatarCnpjCpf(b.cpf)}
                     </span>
@@ -327,7 +328,7 @@ export default async function DireitosPage() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <ShieldOff className="size-4 shrink-0" />
-                    <span className="font-medium">{s.nome ?? "—"}</span>
+                    <NomeFiliado id={s.filiadoId} nome={s.nome} className="font-medium" />
                     <span className="text-muted-foreground text-sm tabular-nums">
                       {formatarCnpjCpf(s.cpf)}
                     </span>

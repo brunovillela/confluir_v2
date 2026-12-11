@@ -65,9 +65,10 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-11",
-    titulo: "Inadimplentes com acesso direto ao cadastro",
+    titulo: "Nome do filiado abre o cadastro nas listas",
     itens: [
       { modulo: "Filiados", texto: "Inadimplentes: o nome do filiado abre o cadastro dele direto, na lista de faltas e na de quem veio sem desconto." },
+      { modulo: "Filiados", texto: "Nas outras listas também: Cadastros pendentes, Atendimentos (pedidos do portal), Direitos (benefício de hospedagem e efeitos suspensivos), Receitas › Controle de envio (inclusões e exclusões de desconto) e Histórico das receitas — clicar no nome abre o cadastro." },
       { modulo: "Veículos", texto: "Ficha do veículo: o botão Inativar veículo fica na mesma fileira das outras ações, em vez de sozinho e esticado embaixo." },
     ],
   },

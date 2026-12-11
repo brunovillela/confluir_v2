@@ -1,6 +1,7 @@
 import "server-only"
 
 import { buscarFiliadoPorCpf } from "@/lib/contas"
+import { cadastroDosCpfs } from "@/lib/db/cadastro-dos-cpfs"
 import {
   CONDICOES_HOSPEDAGEM_PADRAO,
   avaliarCondicoesHospedagem,
@@ -106,6 +107,8 @@ async function nomesDasFontes(ids: string[]): Promise<Map<string, string>> {
 export type BeneficiarioHospedagem = {
   id: string
   cpf: string
+  /** Cadastro a abrir pelo nome na tela. */
+  filiadoId: string | null
   nome: string | null
   observacao: string | null
   criadoEm: string
@@ -121,9 +124,11 @@ export async function listarBeneficiariosHospedagem(): Promise<
     .eq("emp_proprietaria_id", await tenantAtual())
     .order("nome", { ascending: true, nullsFirst: false })
   if (error) return []
+  const cadastroPorCpf = await cadastroDosCpfs((data ?? []).map((b) => b.cpf as string))
   return (data ?? []).map((b) => ({
     id: b.id as string,
     cpf: b.cpf as string,
+    filiadoId: cadastroPorCpf.get(b.cpf as string) ?? null,
     nome: (b.nome as string | null) ?? null,
     observacao: (b.observacao as string | null) ?? null,
     criadoEm: b.created_at as string,

@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { requirePermissao } from "@/lib/auth"
 import { historicoDasReceitas } from "@/lib/db/receitas-historico"
 import { formatarCnpjCpf, formatarDataHora, formatarMoeda } from "@/lib/formato"
+import { NomeFiliado } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Histórico das receitas — Confluir" }
 
@@ -97,7 +98,7 @@ export default async function HistoricoReceitasPage({
                       <ul className="mt-1 grid gap-0.5 text-xs">
                         {e.linhas.map((l, i) => (
                           <li key={i} className="flex flex-wrap gap-x-3">
-                            <span>{l.nome ?? "(sem nome)"}</span>
+                            <NomeFiliado id={l.filiadoId} nome={l.nome} vazio="(sem nome)" />
                             {l.cpf && <span className="text-muted-foreground tabular-nums">{formatarCnpjCpf(l.cpf)}</span>}
                             <span className="ml-auto tabular-nums">
                               {"antes" in l ? `${formatarMoeda(l.antes)} → ` : ""}
