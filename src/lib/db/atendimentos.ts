@@ -633,6 +633,8 @@ export type AgendamentoSaude = {
   assistido_id: string | null
   profissional_id: string | null
   assistidoNome: string | null
+  /** Cadastro do assistido quando ele é filiado. */
+  assistidoFiliadoId: string | null
   profissionalNome: string | null
   profissionalFotoUrl: string | null
   /** Já existe atendimento registrado para este assistido no período (início a término)? */
@@ -660,7 +662,7 @@ export async function listarAgenda(filtros: {
 
   type Bruto = Omit<
     AgendamentoSaude,
-    "assistidoNome" | "profissionalNome" | "profissionalFotoUrl" | "atendido"
+    "assistidoNome" | "assistidoFiliadoId" | "profissionalNome" | "profissionalFotoUrl" | "atendido"
   >
   const brutos = (data ?? []) as unknown as Bruto[]
   if (brutos.length === 0) return { linhas: [], disponivel: true }
@@ -713,6 +715,7 @@ export async function listarAgenda(filtros: {
       assistidoNome: a.assistido_id
         ? (assistidos.get(a.assistido_id)?.nome ?? null)
         : null,
+      assistidoFiliadoId: a.assistido_id ? (assistidos.get(a.assistido_id)?.filiadoId ?? null) : null,
       profissionalFotoUrl: a.profissional_id ? (profissionais.get(a.profissional_id)?.fotoUrl ?? null) : null,
       profissionalNome: a.profissional_id
         ? (profissionais.get(a.profissional_id)?.nome ?? null)

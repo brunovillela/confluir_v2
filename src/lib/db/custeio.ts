@@ -94,6 +94,8 @@ export type CusteioLinha = {
   finalidade_nome: string | null
   tipo_beneficiario: string
   beneficiario_nome: string | null
+  /** Cadastro do beneficiário quando ele é filiado. */
+  filiacao_id: string | null
   descricao: string | null
   cadencia: string
   valor_parcela: number | null
@@ -485,7 +487,7 @@ export async function listarCusteios(
   let q = admin
     .from("institucional_custeios")
     .select(
-      "id, codigo, finalidade_id, tipo_beneficiario, beneficiario_nome, descricao, cadencia, valor_parcela, num_parcelas, situacao, primeiro_vencimento, created_at"
+      "id, codigo, finalidade_id, tipo_beneficiario, beneficiario_nome, filiacao_id, descricao, cadencia, valor_parcela, num_parcelas, situacao, primeiro_vencimento, created_at"
     )
     .eq("emp_proprietaria_id", await tenantAtual())
     .not("excluido", "is", true)
@@ -533,6 +535,7 @@ export async function listarCusteios(
       : null,
     tipo_beneficiario: String(c.tipo_beneficiario),
     beneficiario_nome: texto(c.beneficiario_nome),
+    filiacao_id: texto(c.filiacao_id),
     descricao: texto(c.descricao),
     cadencia: String(c.cadencia),
     valor_parcela: typeof c.valor_parcela === "number" ? c.valor_parcela : null,

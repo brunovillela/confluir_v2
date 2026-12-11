@@ -33,6 +33,7 @@ import { formatarCnpjCpf, formatarData } from "@/lib/formato"
 
 import { ImportarPlanilha, LancarConvidado, RemoverConvidado } from "./formularios"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Convidados — Confluir" }
 
@@ -41,7 +42,7 @@ export default async function ConvidadosPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  await requirePermissao("eventos_gestao")
+  const sessao = await requirePermissao("eventos_gestao")
   const { id } = await params
 
   const evento = await obterEvento(id)
@@ -176,9 +177,11 @@ export default async function ConvidadosPage({
                   {convidados.map((c) => (
                     <TableRow key={c.id}>
                       <TableCell className="font-medium">
-                        {c.anonimizada_em
-                          ? "(participante anonimizado)"
-                          : (c.nome ?? "—")}
+                        {c.anonimizada_em ? (
+                          "(participante anonimizado)"
+                        ) : (
+                          <NomeFiliado id={c.filiacao_id} nome={c.nome} abre={podeAbrirCadastro(sessao.permissoes)} />
+                        )}
                       </TableCell>
                       <TableCell className="tabular-nums">
                         {formatarCnpjCpf(c.cpf) || (

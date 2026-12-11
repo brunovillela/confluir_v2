@@ -36,6 +36,7 @@ import {
 } from "../coletiva-forms"
 import { enviarAvisosDesistenciaAction } from "../actions"
 import { SituacaoBadge } from "../page"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Filiação coletiva — Confluir" }
 
@@ -64,7 +65,7 @@ export default async function ProcessoColetivoPage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ avisos?: string; reversao?: string }>
 }) {
-  await requirePermissao("assembleias")
+  const sessao = await requirePermissao("assembleias")
   const { id } = await params
   const { avisos: msgAvisos, reversao: msgReversao } = await searchParams
   const dados = await buscarProcesso(id)
@@ -266,7 +267,7 @@ export default async function ProcessoColetivoPage({
                   {conciliacao.itens.slice(0, 300).map((i) => (
                     <TableRow key={i.aptoId}>
                       <TableCell className="max-w-56 truncate font-medium">
-                        {i.nome ?? "(sem nome)"}
+                        <NomeFiliado id={i.filiacaoId} nome={i.nome} vazio="(sem nome)" abre={podeAbrirCadastro(sessao.permissoes)} />
                       </TableCell>
                       <TableCell className="text-muted-foreground hidden whitespace-nowrap md:table-cell">
                         {i.cpf ? formatarCnpjCpf(i.cpf) : "—"}

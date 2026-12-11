@@ -54,6 +54,7 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Processos — Confluir" }
 
@@ -66,7 +67,7 @@ export default async function ProcessosPage({
 }: {
   searchParams: Promise<Params>
 }) {
-  await requirePermissao("juridico_geral", [
+  const sessao = await requirePermissao("juridico_geral", [
     "juridico_gestao",
     "juridico_homologacoes",
   ])
@@ -303,7 +304,7 @@ export default async function ProcessosPage({
                             <span className="text-muted-foreground">—</span>
                           ) : (
                             <span className="line-clamp-1 text-sm">
-                              {pr.filiados[0].nome ?? "(sem nome)"}
+                              <NomeFiliado id={pr.filiados[0].id} nome={pr.filiados[0].nome} vazio="(sem nome)" abre={podeAbrirCadastro(sessao.permissoes)} />
                               {pr.filiados.length > 1 && (
                                 <span className="text-muted-foreground">
                                   {" "}

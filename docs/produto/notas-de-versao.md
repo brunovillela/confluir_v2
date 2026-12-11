@@ -16,15 +16,47 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Nas outras listas também: Cadastros pendentes, Atendimentos (pedidos do portal), Direitos (benefício de hospedagem e efeitos suspensivos), Receitas › Controle de envio (inclusões e exclusões de desconto) e Histórico das receitas — clicar no nome abre o cadastro.
 - Atendimentos registrados e Prontuários: o nome do filiado passa a abrir o cadastro (antes abria o prontuário, que continua a um clique, dentro do cadastro).
 
+### Representação Sindical
+
+- Participantes do congresso e conciliação dos aptos da filiação coletiva — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+
+### Financeiro
+
+- Contas bancárias › Alterações — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+
 ### Pessoal
 
 - Funcionários → Relatório: no Resumo, a barra de departamento agora bate com o filtro que aplica (quem está em dois departamentos conta nos dois) e as faixas de tempo de casa também filtram; o salário-base e as férias contam só quem está ativo. Novo filtro por anos de casa e opção "Mês corrente" no aniversário (o modelo de aniversariantes acompanha o mês). O mês do plano de saúde aparece nas colunas de valor, no resumo e na impressão, e a tela avisa se a conta do plano não puder ser feita. Na impressão, os textos longos quebram linha em vez de serem cortados.
 - Funcionários → Relatório: a impressão ficou pronta para papel. O topo diz o recorte usado (situação, filtros e ordem), quem emitiu e quando; com mais de cinco colunas a folha sai deitada, o cabeçalho da tabela se repete em cada página, nenhuma linha se parte entre páginas e o rodapé numera as páginas. O resumo sai mais compacto, sem as instruções da tela.
 - Funcionários → Relatório: nos filtros de lista (lotação, cargo, departamento, função, jornada, nível, estado civil, escolaridade…) dá para marcar mais de um valor. Filtros novos por função, estado civil, escolaridade, nível salarial, faixa de salário-base e período de desligamento (que já inclui quem saiu). Novo atalho Pendências de cadastro, com a coluna do que falta preencher (CPF, estado civil, jornada, departamento, nível, nascimento de dependente…) e ordem por quem tem mais pendências; também dá para ordenar por salário-base e por desligamento.
 
+### Saúde
+
+- CATs, Atendimentos, Agenda e representantes da CIPA — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+
 ### Veículos
 
 - Ficha do veículo: o botão Inativar veículo fica na mesma fileira das outras ações, em vez de sozinho e esticado embaixo.
+
+### Hospedagem
+
+- Últimos cupons, Mapa da noite e Não comparecimentos — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+
+### Jurídico
+
+- Homologações e Processos — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados. Na homologação de um filiado, a etiqueta Filiado também abre o cadastro.
+
+### Eventos
+
+- Inscrições, Convidados e Certificados — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+
+### Ferramentas
+
+- Ofícios: os filiados citados no ofício — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
+
+### Institucional
+
+- Integrantes e liberações da diretoria e beneficiário do custeio (lista e ficha) — clicar no nome do filiado abre o cadastro dele, para quem tem acesso a Filiados.
 
 ## 10/12/2026 — Plano de saúde no relatório de funcionários, e-mails bloqueados e campos de formulário iguais
 

@@ -1764,6 +1764,8 @@ export async function confirmarOferta(
 
 export type HospedeNoMapa = {
   cupomId: string
+  /** Cadastro do hóspede (o nome abre o cadastro para quem pode). */
+  filiadoId: string | null
   nome: string | null
   cpfMascarado: string
   sexo: Sexo
@@ -1846,6 +1848,7 @@ export async function mapaDaNoite(hotel: Hotel, noite: string): Promise<MapaDaNo
     const pessoa = pessoas.get(c.filiado_id as string)
     const hospede: HospedeNoMapa = {
       cupomId: c.id as string,
+      filiadoId: (c.filiado_id as string | null) ?? null,
       nome: pessoa?.nome ?? null,
       cpfMascarado: mascararCpf(pessoa?.cpf ?? null),
       sexo: a.sexo as Sexo,
@@ -2106,6 +2109,7 @@ export async function registrarPresencaNaPorta(p: {
 
 export type FaltaLinha = {
   cupomId: string
+  filiadoId: string | null
   nome: string | null
   cpf: string | null
   hotelNome: string | null
@@ -2143,6 +2147,7 @@ export async function listarNaoComparecimentos(hoteis: Hotel[]): Promise<{
     instalado: true,
     faltas: (data ?? []).map((c) => ({
       cupomId: c.id as string,
+      filiadoId: (c.filiado_id as string | null) ?? null,
       nome: pessoas.get(c.filiado_id as string)?.nome ?? null,
       cpf: pessoas.get(c.filiado_id as string)?.cpf ?? null,
       hotelNome: nomes.get(c.hotel_id as string) ?? null,

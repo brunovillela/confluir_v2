@@ -31,6 +31,7 @@ import { RemoverLiberacao } from "../../diretoria-extra-forms"
 import { RegistrarLiberacoes } from "../../liberacoes-forms"
 import { CabecalhoMandato } from "../cabecalho-mandato"
 import { EstadoVazio } from "@/components/estado-vazio"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Liberações do mandato — Confluir" }
 
@@ -40,7 +41,7 @@ export default async function LiberacoesDoMandatoPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  await requirePermissao("diretoria_mandatos", ["configuracoes"])
+  const sessao = await requirePermissao("diretoria_mandatos", ["configuracoes"])
   const { id } = await params
   const mandato = await obterMandato(id)
   if (!mandato) notFound()
@@ -115,7 +116,7 @@ export default async function LiberacoesDoMandatoPage({
                       <TableRow key={l.id}>
                         <TableCell className="font-medium">
                           <span className="flex items-center gap-2">
-                            {l.pessoaNome ?? "—"}
+                            <NomeFiliado id={l.filiacaoId} nome={l.pessoaNome} abre={podeAbrirCadastro(sessao.permissoes)} />
                             {!l.ehDiretor && (
                               <Badge variant="outline" className="text-muted-foreground">
                                 base

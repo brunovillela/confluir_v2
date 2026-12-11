@@ -48,6 +48,7 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Homologações — Confluir" }
 
@@ -60,7 +61,7 @@ export default async function HomologacoesPage({
 }: {
   searchParams: Promise<Params>
 }) {
-  await requirePermissao("juridico_geral", [
+  const sessao = await requirePermissao("juridico_geral", [
     "juridico_gestao",
     "juridico_homologacoes",
   ])
@@ -279,7 +280,7 @@ export default async function HomologacoesPage({
                         </TableCell>
                         <TableCell className="max-w-56">
                           <span className="line-clamp-1">
-                            {h.trabalhador ?? (
+                            {h.trabalhador ? <NomeFiliado id={h.filiado_id} nome={h.trabalhador} abre={podeAbrirCadastro(sessao.permissoes)} /> : (
                               <span className="text-muted-foreground italic">
                                 não informado
                               </span>

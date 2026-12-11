@@ -26,6 +26,7 @@ import { podeAcessar } from "@/lib/permissoes"
 import { CancelarReservaEquipe, RemanejarForm } from "./formularios"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Mapa de hóspedes — Confluir" }
 
@@ -179,7 +180,7 @@ export default async function MapaHospedesPage({
                     {q.hospedes.map((h) => (
                       <li key={h.cupomId} className="grid gap-2 rounded-lg border px-3 py-2 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-medium">{h.nome ?? "—"}</span>
+                          <NomeFiliado id={h.filiadoId} nome={h.nome} className="font-medium" abre={podeAbrirCadastro(sessao.permissoes)} />
                           {h.presencaEm ? (
                             <Badge variant="success">entrou</Badge>
                           ) : h.aguardandoConfirmacao ? (

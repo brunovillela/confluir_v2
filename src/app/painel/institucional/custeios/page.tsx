@@ -29,6 +29,7 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Custeio institucional — Confluir" }
 
@@ -194,7 +195,7 @@ export default async function CusteiosPage({
                     </TableCell>
                     <TableCell className="max-w-56">
                       <span className="line-clamp-2">
-                        {c.beneficiario_nome ?? "—"}
+                        <NomeFiliado id={c.tipo_beneficiario === "filiado" ? c.filiacao_id : null} nome={c.beneficiario_nome} abre={podeAbrirCadastro(sessao.permissoes)} />
                       </span>
                       <span className="text-muted-foreground block text-xs">
                         {ROTULO_TIPO_BENEFICIARIO[c.tipo_beneficiario] ??

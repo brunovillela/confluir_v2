@@ -33,6 +33,7 @@ import { AgendamentoForm, ExcluirAgendamentoForm } from "./agenda-forms"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Agenda de saúde — Confluir" }
 
@@ -47,7 +48,7 @@ export default async function AgendaSaudePage({
     excluido?: string
   }>
 }) {
-  await requirePermissao("saude_atendimento", ["saude_gestao"])
+  const sessao = await requirePermissao("saude_atendimento", ["saude_gestao"])
 
   const p = await searchParams
   const hoje = new Date().toISOString().slice(0, 10)
@@ -147,7 +148,7 @@ export default async function AgendaSaudePage({
                       )}
                     </TableCell>
                     <TableCell className="font-medium">
-                      {a.assistidoNome ?? "—"}
+                      <NomeFiliado id={a.assistidoFiliadoId} nome={a.assistidoNome} abre={podeAbrirCadastro(sessao.permissoes)} />
                     </TableCell>
                     <TableCell>{a.profissionalNome ? <PessoaNome nome={a.profissionalNome} fotoUrl={a.profissionalFotoUrl} /> : "—"}</TableCell>
                     <TableCell>

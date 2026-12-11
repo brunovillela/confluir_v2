@@ -15,6 +15,7 @@ import { podeAcessar } from "@/lib/permissoes"
 
 import { DecisaoAlteracao } from "./decisao"
 import { EstadoVazio } from "@/components/estado-vazio"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Dados bancários a confirmar — Confluir" }
 
@@ -72,7 +73,7 @@ export default async function AlteracoesDadosBancariosPage() {
                 <Card key={a.id} className="border-warning/40 gap-3 py-4">
                   <CardContent className="grid gap-3 px-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium">{a.pessoaNome ?? "—"}</span>
+                      <NomeFiliado id={a.filiadoId} nome={a.pessoaNome} className="font-medium" abre={podeAbrirCadastro(sessao.permissoes)} />
                       <span className="flex flex-wrap items-center gap-2">
                         {a.filiadoId && <Badge variant="outline">Filiado</Badge>}
                         <Badge variant="outline">{ACAO[a.acao]}</Badge>
@@ -128,7 +129,7 @@ export default async function AlteracoesDadosBancariosPage() {
                       <TableRow key={a.id}>
                         <TableCell className="whitespace-nowrap tabular-nums">{formatarDataHora(a.criadaEm)}</TableCell>
                         <TableCell>
-                          {a.pessoaNome ?? "—"}
+                          <NomeFiliado id={a.filiadoId} nome={a.pessoaNome} abre={podeAbrirCadastro(sessao.permissoes)} />
                           {a.filiadoId && <span className="text-muted-foreground text-xs"> · filiado</span>}
                         </TableCell>
                         <TableCell>{ACAO[a.acao]}</TableCell>

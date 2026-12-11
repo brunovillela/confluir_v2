@@ -47,6 +47,7 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "CATs — Confluir" }
 
@@ -370,7 +371,7 @@ export default async function CatsPage({
                         </TableCell>
                         <TableCell className="max-w-56">
                           <span className="line-clamp-1">
-                            {c.trabalhador_nome ?? "—"}
+                            <NomeFiliado id={c.filiado_id} nome={c.trabalhador_nome} abre={podeAbrirCadastro(sessao.permissoes)} />
                           </span>
                         </TableCell>
                         <TableCell className="max-w-56">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Pencil } from "lucide-react"
@@ -383,7 +384,16 @@ export default async function CusteioPage({
             />
           ) : (
             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Campo rotulo="Beneficiário" valor={str(c.beneficiario_nome)} />
+              <div>
+                <dt className="text-muted-foreground text-xs">Beneficiário</dt>
+                <dd className="mt-0.5 text-sm">
+                  <NomeFiliado
+                    id={c.tipo_beneficiario === "filiado" ? str(c.filiacao_id) : null}
+                    nome={str(c.beneficiario_nome)}
+                    abre={podeAbrirCadastro(sessao.permissoes)}
+                  />
+                </dd>
+              </div>
               <Campo rotulo={c.tipo_beneficiario === "assessoria" ? "CNPJ/CPF" : "CPF"} valor={str(c.beneficiario_cpf)} />
               <Campo
                 rotulo="Finalidade"

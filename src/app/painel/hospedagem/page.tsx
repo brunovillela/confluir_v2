@@ -37,6 +37,7 @@ import { podeAcessar } from "@/lib/permissoes";
 
 import { SituacaoCupomBadge } from "./situacao-cupom-badge";
 import { CabecalhoPagina } from "@/components/cabecalho-pagina";
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Hospedagem — Confluir" };
 
@@ -186,7 +187,7 @@ export default async function HospedagemPage() {
                   {ultimos.map((c) => (
                     <TableRow key={c.id}>
                       <TableCell className="max-w-56 truncate font-medium">
-                        {c.filiadoNome ?? "(sem filiado)"}
+                        <NomeFiliado id={c.filiado_id} nome={c.filiadoNome} vazio="(sem filiado)" abre={podeAbrirCadastro(sessao.permissoes)} />
                       </TableCell>
                       <TableCell className="text-muted-foreground hidden max-w-48 truncate md:table-cell">
                         {c.hotelNome ?? "—"}

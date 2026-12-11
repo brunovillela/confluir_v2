@@ -1,5 +1,6 @@
 "use client"
 
+import { NomeFiliado } from "@/components/nome-filiado"
 import { useActionState, useState } from "react"
 import Link from "next/link"
 import { Building, Building2, Check, Loader2, Pencil, Save, UserCheck, X } from "lucide-react"
@@ -54,6 +55,7 @@ export function IntegranteLinha({
   departamentos,
   fotoUrl,
   podeVerFicha,
+  abreCadastro,
 }: {
   integrante: Integrante
   mandatoId: string
@@ -64,6 +66,8 @@ export function IntegranteLinha({
   fotoUrl: string | null
   /** Só quem tem "Mandatos e integrantes" abre a ficha (dados pessoais e bancários). */
   podeVerFicha: boolean
+  /** Quem pode abrir o cadastro do filiado (o nome vira link). */
+  abreCadastro: boolean
 }) {
   const [editando, setEditando] = useState(false)
   const [situacao, setSituacao] = useState(integrante.situacao)
@@ -90,7 +94,7 @@ export function IntegranteLinha({
           <AvatarPessoa nome={integrante.nome} fotoUrl={fotoUrl} size="default" className="mt-0.5" />
           <div className="min-w-0">
           <p className={`flex items-center gap-2 font-medium ${integrante.situacao === "excluido" ? "text-muted-foreground line-through" : ""}`}>
-            {integrante.nome ?? "—"}
+            <NomeFiliado id={integrante.filiacaoId} nome={integrante.nome} abre={abreCadastro} />
             {integrante.liberado && (
               <UserCheck className="text-success-fg size-4" />
             )}

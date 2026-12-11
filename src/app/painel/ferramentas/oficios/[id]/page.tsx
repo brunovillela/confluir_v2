@@ -78,6 +78,7 @@ import {
   EmitirOficio,
   RemoverFiliado,
 } from "./oficio-acoes"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Ofício — Confluir" }
 
@@ -86,7 +87,7 @@ export default async function OficioPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  await requirePermissao("ferramentas_oficios")
+  const sessao = await requirePermissao("ferramentas_oficios")
   const { id } = await params
 
   const [oficio, escopo] = await Promise.all([obterOficio(id), escopoOficios()])
@@ -349,7 +350,7 @@ export default async function OficioPage({
                 <TableBody>
                   {oficio.filiados.map((f) => (
                     <TableRow key={f.id}>
-                      <TableCell>{f.nome ?? "—"}</TableCell>
+                      <TableCell><NomeFiliado id={f.filiacaoId} nome={f.nome} abre={podeAbrirCadastro(sessao.permissoes)} /></TableCell>
                       <TableCell className="tabular-nums">
                         {f.matricula ?? "—"}
                       </TableCell>

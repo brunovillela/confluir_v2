@@ -24,6 +24,7 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Atendimentos — Confluir" }
 
@@ -32,7 +33,7 @@ export default async function AtendimentosPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  await requirePermissao("saude_atendimento", ["saude_gestao"])
+  const sessao = await requirePermissao("saude_atendimento", ["saude_gestao"])
 
   const p = await searchParams
   const busca = (p.busca ?? "").trim()
@@ -146,7 +147,7 @@ export default async function AtendimentosPage({
                         </Link>
                       </TableCell>
                       <TableCell className="font-medium">
-                        {a.assistidoNome ?? "—"}
+                        <NomeFiliado id={a.assistidoFiliadoId} nome={a.assistidoNome} abre={podeAbrirCadastro(sessao.permissoes)} />
                         {!a.assistidoFiliadoId && (
                           <span className="text-muted-foreground ml-1 text-xs">
                             (não filiado)

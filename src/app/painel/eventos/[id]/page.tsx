@@ -63,6 +63,7 @@ import {
   EnviarRsvpForm,
   SituacaoEventoForm,
 } from "../evento-forms"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Evento — Confluir" }
 
@@ -481,11 +482,11 @@ export default async function EventoPage({
                   {inscricoes.map((i) => (
                     <TableRow key={i.id}>
                       <TableCell>
-                        <span className="font-medium">
-                          {i.anonimizada_em
-                            ? "(participante anonimizado)"
-                            : (i.nome ?? "—")}
-                        </span>
+                        {i.anonimizada_em ? (
+                          <span className="font-medium">(participante anonimizado)</span>
+                        ) : (
+                          <NomeFiliado id={i.filiacao_id} nome={i.nome} className="font-medium" abre={podeAbrirCadastro(sessao.permissoes)} />
+                        )}
                         {i.reservada_por && (
                           <Badge variant="secondary" className="ml-2">
                             convidado

@@ -14,11 +14,12 @@ import { eventoTerminou, participantesComCertificado } from "@/lib/db/eventos-ce
 import { formatarData } from "@/lib/formato"
 
 import { EmitirCertificados, RevogarCertificado } from "./formularios"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Certificados — Confluir" }
 
 export default async function CertificadosDoEventoPage({ params }: { params: Promise<{ id: string }> }) {
-  await requirePermissao("eventos_gestao")
+  const sessao = await requirePermissao("eventos_gestao")
   const { id } = await params
   const evento = await obterEvento(id)
   if (!evento) notFound()
@@ -114,7 +115,7 @@ export default async function CertificadosDoEventoPage({ params }: { params: Pro
                   {linhas.map((l) => (
                     <TableRow key={l.inscricaoId}>
                       <TableCell>
-                        <span className="font-medium">{l.nome}</span>
+                        <NomeFiliado id={l.filiacaoId} nome={l.nome} className="font-medium" abre={podeAbrirCadastro(sessao.permissoes)} />
                         {l.filiado && <Badge variant="secondary" className="ml-2">filiado</Badge>}
                         {l.convidado && <Badge variant="outline" className="ml-2">convidado</Badge>}
                       </TableCell>

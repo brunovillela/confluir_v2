@@ -229,6 +229,8 @@ export type FiliadoOficio = {
   nome: string | null
   matricula: string | null
   vinculoId: string | null
+  /** Cadastro (direto ou pelo vínculo), para o nome abrir o cadastro. */
+  filiacaoId: string | null
 }
 
 /** Quem assina o ofício. No rascunho, nome e cargo vêm da diretoria; emitido, do retrato. */
@@ -332,7 +334,7 @@ export async function obterOficio(id: string): Promise<DetalheOficio | null> {
     empresaId ? nomesDasEmpresas([empresaId]) : Promise.resolve(new Map()),
     admin
       .from("oficios_filiados")
-      .select("id, nome, matricula, vinculo_id, ordem")
+      .select("id, nome, matricula, vinculo_id, filiacao_id, ordem")
       .eq("oficio_id", id)
       .order("ordem", { ascending: true })
       .order("nome", { ascending: true }),
@@ -348,6 +350,13 @@ export async function obterOficio(id: string): Promise<DetalheOficio | null> {
       ? admin.from("usuarios").select("nome_completo").eq("id", canceladoPorId).maybeSingle()
       : Promise.resolve({ data: null }),
   ])
+  // Linhas antigas guardam só o vínculo: o cadastro vem dele.
+  const semCadastro = [...new Set((filiados ?? []).filter((f) => !f.filiacao_id && f.vinculo_id).map((f) => String(f.vinculo_id)))]
+  const filiadoDoVinculo = new Map<string, string>()
+  if (semCadastro.length) {
+    const { data: vs } = await admin.from("filiacao_vinculos").select("id, filiado_id").in("id", semCadastro)
+    for (const v of vs ?? []) if (v.filiado_id) filiadoDoVinculo.set(String(v.id), String(v.filiado_id))
+  }
 
   return {
     id: o.id as string,
@@ -374,6 +383,7 @@ export async function obterOficio(id: string): Promise<DetalheOficio | null> {
       nome: texto(f.nome),
       matricula: texto(f.matricula),
       vinculoId: texto(f.vinculo_id),
+      filiacaoId: texto(f.filiacao_id) ?? (f.vinculo_id ? (filiadoDoVinculo.get(String(f.vinculo_id)) ?? null) : null),
     })),
     departamentoId,
     departamentoNome: texto(departamento.data?.departamento),

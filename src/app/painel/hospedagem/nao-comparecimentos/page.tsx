@@ -35,11 +35,12 @@ import {
 
 import { AbonarForm, LiberarForm } from "./formularios"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Não comparecimentos — Confluir" }
 
 export default async function NaoComparecimentosPage() {
-  await requirePermissao("filiacao_hospedagens_gestao")
+  const sessao = await requirePermissao("filiacao_hospedagens_gestao")
 
   const hoteis = await listarHoteis()
   const [{ instalado, faltas }, liberacoes, regra] = await Promise.all([
@@ -117,7 +118,7 @@ export default async function NaoComparecimentosPage() {
                   {faltas.map((f) => (
                     <TableRow key={f.cupomId}>
                       <TableCell>
-                        <span className="font-medium">{f.nome ?? "—"}</span>
+                        <NomeFiliado id={f.filiadoId} nome={f.nome} className="font-medium" abre={podeAbrirCadastro(sessao.permissoes)} />
                         <span className="text-muted-foreground block text-xs tabular-nums">
                           {f.cpf ? formatarCnpjCpf(f.cpf) : "—"}
                         </span>

@@ -80,6 +80,7 @@ import {
 } from "../formularios"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Congresso — Confluir" }
 
@@ -180,7 +181,7 @@ export default async function CongressoPage({
       {aba === "papeis" && <AbaPapeis c={c} gestor={gestor} />}
       {aba === "delegacao" && <AbaDelegacao c={c} gestor={gestor} />}
       {aba === "programa" && <AbaPrograma c={c} gestor={gestor} />}
-      {aba === "participantes" && <AbaParticipantes c={c} gestor={gestor} sp={sp} />}
+      {aba === "participantes" && <AbaParticipantes c={c} gestor={gestor} abreCadastro={podeAbrirCadastro(sessao.permissoes)} sp={sp} />}
     </>
   )
 }
@@ -1227,10 +1228,12 @@ function semAcento(s: string) {
 async function AbaParticipantes({
   c,
   gestor,
+  abreCadastro,
   sp,
 }: {
   c: Congresso
   gestor: boolean
+  abreCadastro: boolean
   sp: { papel?: string; unidade?: string; situacao?: string; busca?: string }
 }) {
   const [papeis, unidades, programa, participantes] = await Promise.all([
@@ -1365,7 +1368,7 @@ async function AbaParticipantes({
                           {gestor ? (
                             <EditarParticipante congressoId={c.id} opcoes={opcoes} participante={p} rotulo={nome} />
                           ) : (
-                            <span className="font-medium">{nome}</span>
+                            <NomeFiliado id={p.filiacaoId} nome={nome} className="font-medium" abre={abreCadastro} />
                           )}
                           <div className="text-muted-foreground text-xs">
                             {ROTULO_ORIGEM_PARTICIPANTE[p.origem] ?? p.origem}

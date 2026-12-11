@@ -47,6 +47,7 @@ export type LinhaCertificadoEvento = {
   nome: string
   convidado: boolean
   filiado: boolean
+  filiacaoId: string | null
   diasPresente: number
   certificado: { id: string; codigo: string; emitidoEm: string; emitidoPor: string | null } | null
 }
@@ -104,6 +105,7 @@ export async function participantesComCertificado(
         nome: (i.nome ?? "").trim() || "(sem nome)",
         convidado: !!i.reservada_por,
         filiado: !!i.filiacao_id,
+        filiacaoId: i.filiacao_id,
         diasPresente: diasPorInscricao.get(i.id)?.size ?? 0,
         certificado: c ? { id: c.id, codigo: c.codigo, emitidoEm: c.emitidoEm, emitidoPor: c.emitidoPor } : null,
       }

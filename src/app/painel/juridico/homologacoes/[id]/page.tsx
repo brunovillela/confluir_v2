@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { podeAbrirCadastro } from "@/components/nome-filiado"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ExternalLink, FileText } from "lucide-react"
@@ -26,7 +27,7 @@ export default async function HomologacaoPage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ salvo?: string; parecer?: string }>
 }) {
-  await requirePermissao("juridico_geral", [
+  const sessao = await requirePermissao("juridico_geral", [
     "juridico_gestao",
     "juridico_homologacoes",
   ])
@@ -56,7 +57,13 @@ export default async function HomologacaoPage({
             Rescisão homologada em {formatarData(h.data)}
           </CabecalhoPagina>
           {h.filiado ? (
-            <Badge variant="secondary">Filiado</Badge>
+            <Badge variant="secondary" asChild={Boolean(h.filiado_id && podeAbrirCadastro(sessao.permissoes))}>
+              {h.filiado_id && podeAbrirCadastro(sessao.permissoes) ? (
+                <Link href={`/painel/filiados/${h.filiado_id}`} title="Abrir o cadastro">Filiado · abrir cadastro</Link>
+              ) : (
+                "Filiado"
+              )}
+            </Badge>
           ) : (
             <Badge variant="outline">Não-filiado</Badge>
           )}

@@ -23,6 +23,7 @@ import type { Integrante } from "@/lib/db/diretoria"
 import { nivelSigilo, sigilosVisiveis } from "@/lib/deliberacoes-constantes"
 import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { podeAbrirCadastro } from "@/components/nome-filiado"
 import { RotuloTrilha } from "@/components/layout/trilha-rotulos"
 
 import {
@@ -52,6 +53,7 @@ export default async function MandatoPage({
   // A ficha (dados bancários, tipo sanguíneo, contatos pessoais) é só de
   // "Mandatos e integrantes"; "Organização" sozinha não a abre.
   const podeVerFicha = podeAcessar(sessao.permissoes, "diretoria_mandatos")
+  const abreCadastro = podeAbrirCadastro(sessao.permissoes)
   const { id } = await params
 
   const mandato = await obterMandato(id)
@@ -236,6 +238,7 @@ export default async function MandatoPage({
                     departamentos={departamentos}
                     fotos={fotos}
                     podeVerFicha={podeVerFicha}
+                    abreCadastro={abreCadastro}
                   />
                 ))
             )}
@@ -254,6 +257,7 @@ function GrupoMembros({
   departamentos,
   fotos,
   podeVerFicha,
+  abreCadastro,
 }: {
   titulo: string
   membros: Integrante[]
@@ -262,6 +266,7 @@ function GrupoMembros({
   departamentos: Map<string, string[]>
   fotos: Map<string, string>
   podeVerFicha: boolean
+  abreCadastro: boolean
 }) {
   const afastados = membros.filter((m) => m.situacao !== "exercicio").length
   return (
@@ -284,6 +289,7 @@ function GrupoMembros({
               departamentos={i.usuarioId ? (departamentos.get(i.usuarioId) ?? []) : []}
               fotoUrl={i.usuarioId ? (fotos.get(i.usuarioId) ?? null) : null}
               podeVerFicha={podeVerFicha}
+                    abreCadastro={abreCadastro}
             />
           ))}
         </div>

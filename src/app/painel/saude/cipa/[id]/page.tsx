@@ -32,6 +32,7 @@ import {
   ReuniaoForm,
 } from "../cipa-forms"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
 
 export const metadata: Metadata = { title: "Reunião de CIPA — Confluir" }
 
@@ -42,7 +43,7 @@ export default async function ReuniaoCipaPage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ editar?: string; salvo?: string; ata?: string }>
 }) {
-  await requirePermissao("saude_cat", ["saude_atendimento", "saude_gestao"])
+  const sessao = await requirePermissao("saude_cat", ["saude_atendimento", "saude_gestao"])
 
   const { id } = await params
   const { editar, salvo, ata } = await searchParams
@@ -186,7 +187,7 @@ export default async function ReuniaoCipaPage({
                 {reuniao.representantes.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">
-                      {r.nomeExibicao}
+                      <NomeFiliado id={r.filiado_id} nome={r.nomeExibicao} abre={podeAbrirCadastro(sessao.permissoes)} />
                     </TableCell>
                     <TableCell>
                       {r.usuario_id ? (
