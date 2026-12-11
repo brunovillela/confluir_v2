@@ -253,8 +253,9 @@ export default async function ProntuariosPage({
                 </TableCell>
                 <TableCell className="max-w-48 font-medium">
                   <Link
-                    href={`/painel/filiados/${a.filiadoId}/prontuario`}
+                    href={`/painel/filiados/${a.filiadoId}`}
                     className="hover:underline"
+                    title="Abrir o cadastro"
                   >
                     <span className="block truncate">
                       {a.filiadoNome ?? "(sem nome)"}
