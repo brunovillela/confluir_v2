@@ -100,6 +100,8 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Pessoal", texto: "Funcionários → Relatório: dá para escolher a ordem das colunas. Em Colunas, a faixa Ordem na tabela tem setas para mover cada coluna para a esquerda ou a direita; as recém-marcadas entram no fim e Voltar à ordem padrão desfaz. A ordem vale para a impressão, o Excel, o CSV e os modelos salvos." },
       { modulo: "Pessoal", texto: "Funcionários → Relatório: colunas novas de ASO (último exame, vencimento e situação), cidade, bairro e endereço completo, treinamentos feitos e conta bancária (só se há conta e o banco). Filtros por cidade e por situação do ASO, e o atalho Exames (ASO), que mostra primeiro quem está sem ASO ou com ele vencido ou vencendo." },
       { modulo: "Portal do associado", texto: "Esqueci minha senha: a senha nova vale na entrada por CPF mesmo quando o código chegou no e-mail da empresa e ainda havia uma senha antiga no outro e-mail — vale sempre a última senha criada." },
+      { modulo: "Pessoal", texto: "Ficha do funcionário: novo cartão Contatos de emergência — nome, telefone com DDD e parentesco de quem avisar em caso de acidente ou urgência no trabalho, até 5 por pessoa; no celular, um toque no telefone liga. Os que o próprio funcionário cadastrou aparecem marcados \"informado pelo funcionário\". No relatório de funcionários, nova coluna Contato de emergência (grupo Contato e modelo Contatos) e filtro com ou sem contato, para ver quem ainda não tem nenhum." },
+      { modulo: "Meu perfil", texto: "Contatos de emergência: quem trabalha na entidade cadastra, corrige e remove as pessoas que devem ser avisadas se passar mal ou se acidentar no trabalho." },
     ],
   },
   {

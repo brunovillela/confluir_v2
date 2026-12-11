@@ -46,6 +46,10 @@ import { podeAcessar } from "@/lib/permissoes"
 import { vinculoAtivo } from "@/lib/vinculo-ativo"
 import { hojeSP } from "@/lib/db/comum"
 import { EstadoVazio } from "@/components/estado-vazio"
+import { ContatosEmergencia } from "@/components/contatos-emergencia"
+import { listarContatosEmergenciaFuncionario } from "@/lib/db/pessoal-contatos-emergencia"
+import { AVISO_INDISPONIVEL } from "@/lib/mensagens-sistema"
+import { excluirContatoEmergenciaFuncionarioAction, salvarContatoEmergenciaFuncionarioAction } from "./emergencia-actions"
 
 export const metadata: Metadata = { title: "Funcionário — Confluir" }
 
@@ -107,6 +111,8 @@ export default async function FuncionarioPage({
   const lancamentos = temGestao ? await lancamentosDoFuncionario(id) : []
   // Roteiros de admissão e desligamento (30/11/2026).
   const roteiros = temGestao ? await roteirosDoFuncionario(id) : []
+  // Contatos de emergência (11/12/2026) — só a gestão vê e edita.
+  const emergencia = temGestao ? await listarContatosEmergenciaFuncionario(id) : null
 
   const hoje = hojeSP()
   const vinculoAtual = vinculos.find((v) => vinculoAtivo(v.contrato_demissao, hoje)) ?? vinculos[0]
@@ -209,6 +215,33 @@ export default async function FuncionarioPage({
           )}
         </CardContent>
       </Card>
+
+      {emergencia && (
+        <Card id="contatos-emergencia" className="scroll-mt-20">
+          <CardHeader>
+            <CardTitle className="text-base">Contatos de emergência</CardTitle>
+            <p className="text-muted-foreground text-xs">
+              Quem avisar em caso de acidente ou urgência no trabalho. O funcionário também pode cadastrar os seus em
+              Meu perfil.
+            </p>
+          </CardHeader>
+          <CardContent>
+            {emergencia.disponivel ? (
+              <ContatosEmergencia
+                contatos={emergencia.contatos}
+                salvar={salvarContatoEmergenciaFuncionarioAction}
+                excluir={excluirContatoEmergenciaFuncionarioAction}
+                podeEditar
+                campos={{ funcionario_id: id }}
+                mostrarOrigem
+                rotuloProprio="informado pelo funcionário"
+              />
+            ) : (
+              <p className="text-muted-foreground text-sm">{AVISO_INDISPONIVEL}</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {temGestao && (
         <DadosBancariosFuncionario

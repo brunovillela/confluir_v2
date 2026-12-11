@@ -411,6 +411,16 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                   opcoes={[{ valor: "todos", rotulo: "Todas as situações" }, ...ORDEM_SITUACAO.map((c) => ({ valor: c, rotulo: ROTULO_SITUACAO[c] }))]}
                 />
                 <Filtro
+                  nome="emergencia"
+                  rotulo="Contato de emergência"
+                  valor={filtros.emergencia ?? "todos"}
+                  opcoes={[
+                    { valor: "todos", rotulo: "Todos" },
+                    { valor: "com", rotulo: "Com contato" },
+                    { valor: "sem", rotulo: "Sem contato" },
+                  ]}
+                />
+                <Filtro
                   nome="aso"
                   rotulo="ASO"
                   valor={filtros.aso ?? "todos"}

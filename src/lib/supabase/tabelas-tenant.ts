@@ -221,6 +221,7 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   "pessoal_atribuicoes_cargo",
   "pessoal_ausencias",
   "pessoal_cargo",
+  "pessoal_contatos_emergencia", // 20261211153216_pessoal_contatos_emergencia.sql
   "pessoal_contracheque_importacao_itens",
   "pessoal_contracheque_importacoes",
   "pessoal_contracheques_config",

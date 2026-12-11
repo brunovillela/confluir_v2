@@ -4,6 +4,7 @@ import { listarFuncionarios } from "@/lib/db/pessoal"
 import { formatarAliquota, rotuloNivelSalarial } from "@/lib/db/carreira"
 import { hojeSP } from "@/lib/db/comum"
 import { listarPeriodosFerias, type PeriodoFerias } from "@/lib/db/ferias"
+import { contatosEmergenciaPorFuncionario, type ContatoEmergenciaFuncionario } from "@/lib/db/pessoal-contatos-emergencia"
 import { conferenciaDoMes } from "@/lib/db/plano-saude"
 import { situacaoDoFuncionario, type SituacaoFuncionario } from "@/lib/ferias-painel"
 import { formatarData } from "@/lib/formato"
@@ -100,7 +101,7 @@ export async function baseRelatorioFuncionarios(): Promise<BaseRelatorioFunciona
   const pessoas = lista.linhas.map((f) => f.usuarioId)
   const vinculos = lista.linhas.map((f) => f.id)
 
-  const [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes, asos, enderecos, treinamentos, contas, periodosFerias, planos] = await Promise.all([
+  const [usuarios, vinc, jornadas, funcoes, deptos, niveis, anuenios, dependentes, asos, enderecos, treinamentos, contas, emergencia, periodosFerias, planos] = await Promise.all([
     admin
       .from("usuarios")
       .select("id, nome_completo, nome_guerra, cpf, data_nascimento, sexo, estado_civil, escolaridade, whatsapp, email")
@@ -175,6 +176,11 @@ export async function baseRelatorioFuncionarios(): Promise<BaseRelatorioFunciona
       .is("arquivada_em", null)
       .order("favorito", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false }),
+    // Tabela ausente não derruba o relatório (a coluna fica vazia).
+    contatosEmergenciaPorFuncionario(pessoas).catch((e) => {
+      console.error("Relatório de funcionários: contatos de emergência indisponíveis:", e instanceof Error ? e.message : e)
+      return { disponivel: false, porFuncionario: new Map<string, ContatoEmergenciaFuncionario[]>() }
+    }),
     // Os mesmos períodos e gozos da tela de Férias (lidos em lotes).
     listarPeriodosFerias(),
     planosDoMes(competencia),
@@ -337,6 +343,7 @@ export async function baseRelatorioFuncionarios(): Promise<BaseRelatorioFunciona
       endereco: enderecoDe.get(f.usuarioId) ?? null,
       treinamentos: treinamentosDe.get(f.usuarioId) ?? [],
       contaBancaria: contaDe.get(f.usuarioId) ?? null,
+      contatosEmergencia: (emergencia.porFuncionario.get(f.usuarioId) ?? []).map((c) => ({ nome: c.nome, vinculo: c.vinculo, telefone: c.telefone })),
       ferias: feriasDe(f.usuarioId, txt(f.contrato_admissao)?.slice(0, 10) ?? null, txt(f.contrato_demissao)?.slice(0, 10) ?? null),
     }
   })

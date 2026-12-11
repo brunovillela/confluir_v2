@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-87 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+88 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -19,6 +19,7 @@
 | [pessoal_atribuicoes_cargo](#pessoal_atribuicoes_cargo) | — | Espelho de "Pessoal - Atribuições Do Cargo" do Bubble |
 | [pessoal_ausencias](#pessoal_ausencias) | **sensível: saúde**, trabalhista | Ausência de um funcionário (período e motivo), ligada ao atestado, às férias ou à falta justificada que a explica. Espelho do Bubble; gravad… |
 | [pessoal_cargo](#pessoal_cargo) | — | Cargo do quadro de funcionários, com carga horária padrão e reduzida; eixo da tabela salarial. Espelho do Bubble; só lido em lib/db/carreira… |
+| [pessoal_contatos_emergencia](#pessoal_contatos_emergencia) | identificação | Contatos de emergência do funcionário (nome, telefone e parentesco): quem avisar em caso de acidente ou urgência no trabalho. Cadastrados pe… |
 | [pessoal_contracheque_importacao_itens](#pessoal_contracheque_importacao_itens) | identificação, financeiro | Um funcionário de uma folha de contracheques importada: as páginas dele, a leitura da IA e a situação até virar o contracheque da remessa. |
 | [pessoal_contracheque_importacoes](#pessoal_contracheque_importacoes) | identificação, financeiro | Folha de contracheques em PDF (um ou vários funcionários) enviada a uma remessa para separar por funcionário e ler o valor líquido (src/lib/… |
 | [pessoal_contracheques](#pessoal_contracheques) | financeiro, trabalhista | Contracheque (PDF) de um funcionário numa remessa da folha, com valor líquido e a ordem de pagamento gerada. Migrado do Bubble; enviado em P… |
@@ -454,6 +455,31 @@ Cargo do quadro de funcionários, com carga horária padrão e reduzida; eixo da
 Únicas: `UNIQUE (bubble_id)`
 
 Índices: `pessoal_cargo_bubble_id_key`, `pessoal_cargo_pkey`
+
+## pessoal_contatos_emergencia
+
+Contatos de emergência do funcionário (nome, telefone e parentesco): quem avisar em caso de acidente ou urgência no trabalho. Cadastrados pela gestão do Pessoal ou pelo próprio funcionário em Meu perfil.
+
+- **LGPD:** identificação · titulares: funcionarios e terceiros indicados (familiares)
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `funcionario_id` | uuid | não |  | → usuarios (**cascade**) | identificação | O funcionário dono do contato. |
+| `nome` | text | não |  |  | identificação | Nome do contato (terceiro indicado pelo funcionário). |
+| `telefone` | text | não |  |  | identificação | Telefone do contato, só dígitos, com DDD. |
+| `vinculo` | text | sim |  |  | identificação | Parentesco ou relação com o funcionário. |
+| `origem` | text | não | `'painel'::text` |  |  | Quem cadastrou: painel (gestão do Pessoal) ou perfil (o próprio funcionário). |
+| `atualizado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem gravou por último. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Checks: `pessoal_contatos_emergencia_nome_check` `CHECK (((char_length(nome) >= 2) AND (char_length(nome) <= 120)))`; `pessoal_contatos_emergencia_origem_check` `CHECK ((origem = ANY (ARRAY['painel'::text, 'perfil'::text])))`; `pessoal_contatos_emergencia_telefone_check` `CHECK ((telefone ~ '^[0-9]{10,11}$'::text))`
+
+Índices: `pessoal_contatos_emergencia_funcionario_idx`, `pessoal_contatos_emergencia_pkey`
 
 ## pessoal_contracheque_importacao_itens
 

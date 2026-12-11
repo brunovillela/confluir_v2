@@ -22,7 +22,8 @@ export type ContatoEmergenciaTela = {
   nome: string
   telefone: string
   vinculo: string | null
-  origem: "painel" | "portal"
+  /** portal: o próprio filiado; perfil: o próprio funcionário (Meu perfil). */
+  origem: "painel" | "portal" | "perfil"
 }
 
 type Acao = (prev: EstadoForm, formData: FormData) => Promise<EstadoForm>
@@ -41,6 +42,7 @@ export function ContatosEmergencia({
   preview = false,
   campos = {},
   mostrarOrigem = false,
+  rotuloProprio = "informado pelo filiado",
 }: {
   contatos: ContatoEmergenciaTela[]
   salvar: Acao
@@ -49,8 +51,10 @@ export function ContatosEmergencia({
   /** "Ver como filiado": controles na tela, desligados. */
   preview?: boolean
   campos?: Record<string, string>
-  /** Marca os cadastrados pelo próprio filiado (visão da gestão). */
+  /** Marca os cadastrados pelo próprio filiado ou funcionário (visão da gestão). */
   mostrarOrigem?: boolean
+  /** Texto dessa marca. */
+  rotuloProprio?: string
 }) {
   const [editando, setEditando] = useState<string | null>(null)
   const [novo, setNovo] = useState(false)
@@ -86,8 +90,8 @@ export function ContatosEmergencia({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium break-words">{c.nome}</span>
                 {c.vinculo && <Badge variant="outline">{c.vinculo}</Badge>}
-                {mostrarOrigem && c.origem === "portal" && (
-                  <Badge variant="secondary">informado pelo filiado</Badge>
+                {mostrarOrigem && c.origem !== "painel" && (
+                  <Badge variant="secondary">{rotuloProprio}</Badge>
                 )}
               </div>
               <a

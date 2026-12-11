@@ -110,6 +110,7 @@ const CONFIGURACAO: { tabela: string; coluna: string }[] = [
   { tabela: "pessoal_jornada_funcionarios", coluna: "funcionario_id" },
   { tabela: "pessoal_ghe_membros", coluna: "funcionario_id" },
   { tabela: "pessoal_dependentes", coluna: "funcionario_id" },
+  { tabela: "pessoal_contatos_emergencia", coluna: "funcionario_id" },
 ]
 
 export type LancamentoFuncionario = { rotulo: string; quantidade: number }

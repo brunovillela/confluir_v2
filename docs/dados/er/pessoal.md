@@ -82,6 +82,12 @@ erDiagram
     uuid emp_proprietaria_id FK
     uuid sindicato_id FK
   }
+  pessoal_contatos_emergencia {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid funcionario_id FK
+    uuid atualizado_por FK
+  }
   pessoal_contracheque_importacao_itens {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -552,6 +558,8 @@ erDiagram
   pessoal_ausencias }o--o| pessoal_ferias_gozo : "ferias_id"
   pessoal_ausencias }o--o| usuarios : "funcionario_id"
   pessoal_cargo }o--o| empresa : "sindicato_id"
+  pessoal_contatos_emergencia }o--o| usuarios : "atualizado_por"
+  pessoal_contatos_emergencia }o--|| usuarios : "funcionario_id"
   pessoal_contracheque_importacao_itens }o--o| pessoal_contracheques : "contracheque_id"
   pessoal_contracheque_importacao_itens }o--o| usuarios : "aplicado_por"
   pessoal_contracheque_importacao_itens }o--o| usuarios : "funcionario_id"

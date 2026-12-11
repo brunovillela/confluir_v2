@@ -60,6 +60,8 @@ export type LinhaRelatorioFuncionario = {
   treinamentos?: TreinamentoRelatorio[]
   /** Conta para pagamento: só se existe e o banco (nunca agência, conta ou Pix). */
   contaBancaria?: { banco: string | null } | null
+  /** Contatos de emergência (nome, parentesco e telefone só com dígitos). */
+  contatosEmergencia?: { nome: string; vinculo: string | null; telefone: string }[]
 }
 
 export type AsoRelatorio = { data: string | null; tipo: string | null; vencimento: string | null }
@@ -118,6 +120,7 @@ export const COLUNAS_FUNCIONARIOS = [
   { chave: "cidade", rotulo: "Cidade", grupo: "Contato" },
   { chave: "bairro", rotulo: "Bairro", grupo: "Contato" },
   { chave: "endereco", rotulo: "Endereço completo", grupo: "Contato" },
+  { chave: "contatoEmergencia", rotulo: "Contato de emergência", grupo: "Contato" },
   { chave: "matricula", rotulo: "Matrícula", grupo: "Vínculo" },
   { chave: "cargo", rotulo: "Cargo", grupo: "Vínculo" },
   { chave: "cbo", rotulo: "CBO", grupo: "Vínculo" },
@@ -195,6 +198,8 @@ export type FiltrosRelatorioFuncionarios = {
   cidade?: string
   /** Situação do ASO: "atencao" (vencido, vencendo ou sem ASO) ou uma das chaves de SituacaoAso. */
   aso?: string
+  /** "com" ou "sem" contato de emergência. */
+  emergencia?: string
   salarioMin?: string
   salarioMax?: string
   demissaoDe?: string
@@ -232,6 +237,7 @@ export const CHAVES_FILTRO_FUNCIONARIOS: (keyof FiltrosRelatorioFuncionarios)[] 
   "nivel",
   "cidade",
   "aso",
+  "emergencia",
   "salarioMin",
   "salarioMax",
   "demissaoDe",
@@ -330,7 +336,7 @@ export function atalhosRelatorio(hoje: string): { rotulo: string; descricao: str
     {
       rotulo: "Contatos",
       descricao: "WhatsApp e e-mails",
-      filtros: { colunas: "nome,whatsapp,email,emailCorporativo,lotacao,departamentos" },
+      filtros: { colunas: "nome,whatsapp,email,emailCorporativo,lotacao,departamentos,contatoEmergencia" },
     },
     {
       rotulo: "Tempo de casa",
@@ -573,6 +579,8 @@ export function filtrarFuncionarios(
     if (!confere(l.escolaridade, f.escolaridade)) return false
     if (!confere(l.nivel, f.nivel)) return false
     if (!confere(l.endereco?.cidade ?? null, f.cidade)) return false
+    if (f.emergencia === "com" && !(l.contatosEmergencia ?? []).length) return false
+    if (f.emergencia === "sem" && (l.contatosEmergencia ?? []).length) return false
     if (f.aso && f.aso !== "todos") {
       const a = situacaoAso(l, hoje)
       if (!a) return false
@@ -741,6 +749,10 @@ export function valorDaColuna(l: LinhaRelatorioFuncionario, c: ColunaFuncionario
       return l.endereco?.bairro ?? ""
     case "endereco":
       return enderecoPorExtenso(l.endereco)
+    case "contatoEmergencia":
+      return (l.contatosEmergencia ?? [])
+        .map((c) => `${c.nome}${c.vinculo ? ` (${c.vinculo})` : ""} ${formatarTelefone(c.telefone)}`)
+        .join("; ")
     case "asoUltimo":
       return l.aso?.data ? [formatarData(l.aso.data), l.aso.tipo].filter(Boolean).join(" · ") : (l.aso?.tipo ?? "")
     case "asoVencimento":
@@ -926,7 +938,15 @@ export function valorPlanilha(l: LinhaRelatorioFuncionario, c: ColunaFuncionario
 
 /** Largura da coluna na planilha, em caracteres. */
 export function larguraPlanilha(c: ColunaFuncionario): number {
-  if (c === "nome" || c === "dependentesNomes" || c === "planoAlertas" || c === "pendencias" || c === "endereco" || c === "treinamentos")
+  if (
+    c === "nome" ||
+    c === "dependentesNomes" ||
+    c === "planoAlertas" ||
+    c === "pendencias" ||
+    c === "endereco" ||
+    c === "treinamentos" ||
+    c === "contatoEmergencia"
+  )
     return c === "nome" ? 36 : 50
   if (c === "asoSituacao" || c === "contaBancaria" || c === "cidade" || c === "bairro") return 22
   if (c === "email" || c === "emailCorporativo" || c === "cargo" || c === "funcoes" || c === "departamentos" || c === "planoNome") return 30
@@ -1258,6 +1278,8 @@ export function descreverRecorte(f: FiltrosRelatorioFuncionarios, hoje: string):
     const vals = valoresDoFiltro(f[chave])
     if (vals.length) partes.push(`${rotulo}: ${vals.map((v) => (v === SEM_VALOR ? vazio : v)).join(" ou ")}`)
   }
+  if (f.emergencia === "com") partes.push("Com contato de emergência")
+  if (f.emergencia === "sem") partes.push("Sem contato de emergência")
   if (f.pendencias === "com") partes.push("Com pendência de cadastro")
   if (f.pendencias === "sem") partes.push("Cadastro completo")
   const dependentes = { com: "Com dependentes", sem: "Sem dependentes", menores14: "Com dependentes menores de 14 anos" }[f.dependentes ?? ""]

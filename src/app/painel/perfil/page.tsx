@@ -71,6 +71,9 @@ import {
   RemoverTelefone,
 } from "./perfil-forms"
 import { FotoPerfil } from "./foto-perfil"
+import { ContatosEmergencia } from "@/components/contatos-emergencia"
+import { listarContatosEmergenciaFuncionario } from "@/lib/db/pessoal-contatos-emergencia"
+import { excluirMeuContatoEmergenciaAction, salvarMeuContatoEmergenciaAction } from "./emergencia-actions"
 import { MinhaDiretoria } from "./minha-diretoria"
 import { CartaoLista } from "./cartao-lista"
 
@@ -262,6 +265,8 @@ export default async function PerfilPage({
   // liberação, custeios — não contracheque, ponto ou nível salarial.
   const diretoria = await diretoriaDoUsuario(usuario.id, perfil.cpf).catch(() => null)
   const contaPropria = perfil.ehFuncionario || Boolean(diretoria)
+  // Meus contatos de emergência (11/12/2026): só de quem trabalha na entidade; falha não derruba o perfil.
+  const emergencia = perfil.ehFuncionario ? await listarContatosEmergenciaFuncionario(String(usuario.id)).catch(() => null) : null
   const [alertas, areaDiretor, emails, corporativos, admissao, mandatos, bancarios] = await Promise.all([
     perfil.funcionarioAtivo ? meusAlertas(usuario.id) : Promise.resolve([]),
     diretoria ? areaDoDiretor(diretoria.integranteId) : Promise.resolve(null),
@@ -514,6 +519,26 @@ export default async function PerfilPage({
               </ul>
             )}
           </CartaoLista>
+
+          {emergencia?.disponivel && (
+            <Card id="contatos-emergencia" className="scroll-mt-20 gap-0 py-4">
+              <CardContent className="grid gap-3 px-4">
+                <div className="grid gap-0.5">
+                  <p className="flex items-center gap-2 font-medium">
+                    <HeartPulse className="text-muted-foreground size-4" />
+                    Contatos de emergência
+                  </p>
+                  <p className="text-muted-foreground text-xs">Quem a entidade deve avisar se você passar mal ou se acidentar no trabalho.</p>
+                </div>
+                <ContatosEmergencia
+                  contatos={emergencia.contatos}
+                  salvar={salvarMeuContatoEmergenciaAction}
+                  excluir={excluirMeuContatoEmergenciaAction}
+                  podeEditar
+                />
+              </CardContent>
+            </Card>
+          )}
 
           {bancarios && (
             <Card className="gap-0 py-4">

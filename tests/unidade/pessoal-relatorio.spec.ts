@@ -491,4 +491,15 @@ test.describe("relatório de funcionários (09/12/2026)", () => {
       "ASO: precisa de atenção (vencido, vencendo ou sem ASO)",
     ])
   })
+
+  test("contato de emergência: coluna, filtro com/sem e recorte", () => {
+    const ana = pessoa({ nome: "Ana", contatosEmergencia: [{ nome: "João Lima", vinculo: "Cônjuge ou companheiro(a)", telefone: "22999990000" }] })
+    const bia = pessoa({ nome: "Bia" })
+    expect(valorDaColuna(ana, "contatoEmergencia", HOJE)).toBe("João Lima (Cônjuge ou companheiro(a)) (22) 99999-0000")
+    expect(valorDaColuna(bia, "contatoEmergencia", HOJE)).toBe("")
+    const nomes = (f: Record<string, string>) => filtrarFuncionarios([ana, bia], f, HOJE).map((x) => x.nome)
+    expect(nomes({ emergencia: "com" })).toEqual(["Ana"])
+    expect(nomes({ emergencia: "sem" })).toEqual(["Bia"])
+    expect(descreverRecorte({ emergencia: "sem" }, HOJE)).toEqual(["Ativos", "Sem contato de emergência"])
+  })
 })

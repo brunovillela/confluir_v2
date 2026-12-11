@@ -24,7 +24,7 @@
 | P07 | [Diretoria, mandatos e ofícios](#p07) | 8 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P08 | [Saúde do trabalhador (CAT, atendimentos, CIPA)](#p08) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, trabalhista | sim |
 | P09 | [Jurídico](#p09) | 4 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
-| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 61 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
+| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 62 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
 | P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 39 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
@@ -454,7 +454,7 @@
 
 **Observações.** Comprovantes mandados ao bot do Telegram (recibo de reembolso, atestado) passam pelo Telegram e pela IA por iniciativa do próprio funcionário; o chat mostra só o período do atestado. A resenha do ponto envia à IA os indicadores de até 30 funcionários com os nomes trocados por códigos ("F01"), sem a contagem de atestados por pessoa (desde 04/12/2026). Pendências: `pessoal_folha_competencias.snapshot` guarda cópia de dados pessoais; documentos ainda no CDN do Bubble.
 
-<details><summary>Tabelas (61) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (62) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -466,6 +466,7 @@
 | [pessoal_atividades_executores](../dados/dicionario/pessoal.md#pessoal_atividades_executores) | trabalhista | `horas_execucao_semanal` (trabalhista), `tempo_min_mes` (trabalhista) |
 | [pessoal_atividades_perigos](../dados/dicionario/pessoal.md#pessoal_atividades_perigos) | trabalhista | `funcionarios_raw` (trabalhista) |
 | [pessoal_ausencias](../dados/dicionario/pessoal.md#pessoal_ausencias) | sens. saude, trabalhista | `inicio` (trabalhista), `termino` (trabalhista), `motivo` (sens. saude), `periodo_raw` (trabalhista), `atestado_id` (sens. saude), `observacao` (sens. saude) |
+| [pessoal_contatos_emergencia](../dados/dicionario/pessoal.md#pessoal_contatos_emergencia) | identificacao | `funcionario_id` (identificacao), `nome` (identificacao), `telefone` (identificacao), `vinculo` (identificacao), `atualizado_por` (identificacao) |
 | [pessoal_contracheque_importacao_itens](../dados/dicionario/pessoal.md#pessoal_contracheque_importacao_itens) | identificacao, financeiro | `nome_lido` (identificacao), `cpf_lido` (identificacao), `funcionario_id` (identificacao), `arquivo` (financeiro), `leitura` (financeiro), `aplicado_por` (identificacao) |
 | [pessoal_contracheque_importacoes](../dados/dicionario/pessoal.md#pessoal_contracheque_importacoes) | identificacao, financeiro | `arquivo` (financeiro), `criado_por` (identificacao) |
 | [pessoal_contracheques](../dados/dicionario/pessoal.md#pessoal_contracheques) | financeiro, trabalhista | `arquivo` (financeiro), `valor_liquido` (financeiro), `he_lidas` (financeiro) |
@@ -522,7 +523,7 @@
 
 </details>
 
-<sub>Titulares registrados no banco para estas tabelas: dependentes; dependentes (inclusive menores); dependentes (menores!) de funcionários; diretores; ex-funcionários; familiares acompanhados (inclusive filhos menores de 6 anos); fornecedores pf; funcionarios; funcionários; usuários do sistema.</sub>
+<sub>Titulares registrados no banco para estas tabelas: dependentes; dependentes (inclusive menores); dependentes (menores!) de funcionários; diretores; ex-funcionários; familiares acompanhados (inclusive filhos menores de 6 anos); fornecedores pf; funcionarios; funcionários; terceiros indicados (familiares); usuários do sistema.</sub>
 
 <a id="p11"></a>
 ## P11. Financeiro, compras, fornecedores e contratos
@@ -957,4 +958,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 317 de 317 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 318 de 318 tabelas com dado pessoal atribuídas a 17 processos.
