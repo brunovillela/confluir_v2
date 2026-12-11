@@ -38,6 +38,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Funcionários → Relatório: nos filtros de lista (lotação, cargo, departamento, função, jornada, nível, estado civil, escolaridade…) dá para marcar mais de um valor. Filtros novos por função, estado civil, escolaridade, nível salarial, faixa de salário-base e período de desligamento (que já inclui quem saiu). Novo atalho Pendências de cadastro, com a coluna do que falta preencher (CPF, estado civil, jornada, departamento, nível, nascimento de dependente…) e ordem por quem tem mais pendências; também dá para ordenar por salário-base e por desligamento.
 - Funcionários → Relatório: novo botão Exportar Excel. A planilha sai com as colunas e filtros marcados na tela, datas como datas, salário e valores do plano como números (prontos para somar), matrícula com o zero à esquerda e filtro no cabeçalho, mais uma aba Recorte dizendo o que foi exportado, quando e por quem. O CSV continua disponível.
 - Funcionários → Relatório: clique no título de qualquer coluna da tabela para ordenar por ela; clique de novo para inverter. Números e datas ordenam como números e datas (tempo de casa pelos meses), quem está sem o dado fica no fim, e a ordem vale para a impressão, o Excel e os modelos salvos.
+- Funcionários → Relatório: a tabela rola dentro do próprio quadro e o cabeçalho das colunas fica sempre à vista; a barra de rolagem lateral também fica logo abaixo das linhas. Na impressão, nada muda.
 
 ### Saúde
 

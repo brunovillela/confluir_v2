@@ -535,7 +535,9 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
           {linhas.length === 0 ? (
             <EstadoVazio>Ninguém neste recorte.</EstadoVazio>
           ) : (
-            <div className="overflow-x-auto print:overflow-visible print:[&_[data-slot=table-container]]:overflow-visible">
+            // Cabeçalho fixo ao rolar (11/12/2026): a tabela rola dentro da própria caixa,
+            // da altura da tela, e o cabeçalho fica grudado no topo dela. No papel, sem caixa.
+            <div className="[&_[data-slot=table-container]]:max-h-[calc(100dvh-9rem)] [&_[data-slot=table-container]]:overflow-auto [&_[data-slot=table-container]]:overscroll-contain print:[&_[data-slot=table-container]]:max-h-none print:[&_[data-slot=table-container]]:overflow-visible">
               {/* No papel: letra menor, células justas, cabeçalho repetido em cada página e linha sem quebrar ao meio. */}
               <Table className="print:text-[8pt] print:leading-tight print:[&_td]:px-1 print:[&_td]:py-0.5 print:[&_th]:h-auto print:[&_th]:px-1 print:[&_th]:py-1">
                 <TableHeader className="print:[display:table-header-group]">
@@ -549,7 +551,7 @@ export default async function RelatorioFuncionariosPage({ searchParams }: { sear
                         <TableHead
                           key={c}
                           aria-sort={atual ? (desc ? "descending" : "ascending") : undefined}
-                          className="whitespace-nowrap print:whitespace-normal"
+                          className="bg-card sticky top-0 z-10 whitespace-nowrap shadow-[inset_0_-1px_0_var(--color-border)] print:static print:whitespace-normal print:shadow-none"
                         >
                           <Link
                             href={urlDe({ ...filtros, colunas: colunas.join(","), ordem: c, dir: atual && !desc ? "desc" : "asc" })}
