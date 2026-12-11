@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-11",
     titulo: "Nome do filiado abre o cadastro nas listas",
     itens: [
+      { modulo: "Aquisição", texto: "Fornecedores: busca rápida no painel — ao digitar o nome fantasia, a razão social ou o CPF/CNPJ (com ou sem pontos), os fornecedores aparecem na hora, com o documento e a situação; clique para abrir o cadastro ou tecle Enter para ver todos na lista." },
       { modulo: "Aquisição", texto: "Avaliações e Aprovar: o Extrato (PDF) da ordem abre para quem avalia ordens mesmo sem acesso ao Financeiro (antes caía em \"sem acesso\"), enquanto a ordem está em autorização ou quando foi você quem a decidiu. Em Aprovar, cada ordem ganhou o link Extrato (PDF), ao lado de Ver a compra. Nas páginas do contrato e do custeio, quem não tem o Financeiro abre o extrato da ordem em vez de cair em \"sem acesso\"." },
       { modulo: "Filiados", texto: "Inadimplentes: o nome do filiado abre o cadastro dele direto, na lista de faltas e na de quem veio sem desconto." },
       { modulo: "Filiados", texto: "Nas outras listas também: Cadastros pendentes, Atendimentos (pedidos do portal), Direitos (benefício de hospedagem e efeitos suspensivos), Receitas › Controle de envio (inclusões e exclusões de desconto) e Histórico das receitas — clicar no nome abre o cadastro." },

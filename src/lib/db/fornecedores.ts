@@ -1259,3 +1259,65 @@ export async function definirComprovanteAutomatico(fornecedorId: string, ligado:
     .eq("emp_proprietaria_id", await tenantAtual())
   return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
 }
+
+export type SugestaoFornecedor = {
+  id: string
+  nome: string
+  razao: string | null
+  documento: string | null
+  inativa: boolean
+  bloqueado: boolean
+  apoiada: boolean
+}
+
+/**
+ * Busca rápida de fornecedores (11/12/2026), como a de filiados: com 3+
+ * caracteres, casa nome fantasia e razão social (sem acento, por palavras) ou
+ * parte do CPF/CNPJ (com ou sem máscara). Vem primeiro o documento exato,
+ * depois o nome que começa pelo termo; ativos antes de inativos.
+ */
+export async function sugerirFornecedores(busca: string, limite = 8): Promise<SugestaoFornecedor[]> {
+  const termo = busca.replace(/\s+/g, " ").trim()
+  if (termo.length < 3) return []
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const linhas = await lerEmLotes<Record<string, unknown>>((de, ate) =>
+    admin
+      .from("empresa")
+      .select("id, nome_fantasia, nome_razao, cnpj_cpf, inativa, bloqueado, fornecedor_bloqueado, entidade_apoiada")
+      .eq("emp_proprietaria_id", emp)
+      .order("id")
+      .range(de, ate)
+  )
+  const digitos = termo.replace(/\D/g, "")
+  const soDocumento = /^[\d.\-/\s]+$/.test(termo)
+  const inicio = termo.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  const achados: (SugestaoFornecedor & { peso: number })[] = []
+  for (const e of linhas) {
+    const nome = String(e.nome_fantasia ?? e.nome_razao ?? "").trim()
+    const razao = (e.nome_razao as string | null) ?? null
+    const doc = String(e.cnpj_cpf ?? "").replace(/\D/g, "")
+    let peso = -1
+    if (digitos.length >= 3 && doc && doc.includes(digitos)) peso = doc === digitos ? 0 : 2
+    if (peso < 0 && !soDocumento && casaBusca(`${nome} ${razao ?? ""}`, termo)) {
+      const n = nome.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      peso = n.startsWith(inicio) ? 1 : 3
+    }
+    if (peso < 0) continue
+    const inativa = e.inativa === true
+    achados.push({
+      id: String(e.id),
+      nome: nome || "(sem nome)",
+      razao: razao && razao.trim() !== nome ? razao.trim() : null,
+      documento: e.cnpj_cpf ? formatarCnpjCpf(String(e.cnpj_cpf)) : null,
+      inativa,
+      bloqueado: e.bloqueado === true || e.fornecedor_bloqueado === true,
+      apoiada: e.entidade_apoiada === true,
+      peso: peso + (inativa ? 10 : 0),
+    })
+  }
+  return achados
+    .sort((a, b) => a.peso - b.peso || a.nome.localeCompare(b.nome, "pt-BR"))
+    .slice(0, limite)
+    .map((s) => ({ id: s.id, nome: s.nome, razao: s.razao, documento: s.documento, inativa: s.inativa, bloqueado: s.bloqueado, apoiada: s.apoiada }))
+}

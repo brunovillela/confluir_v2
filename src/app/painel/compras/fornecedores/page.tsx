@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { BuscaFornecedores } from "./busca-fornecedores"
 import Link from "next/link"
 import { AlertTriangle, ArrowLeft, Ban, CircleDollarSign, Hourglass, List, Merge, Plus, Sparkles, Truck } from "lucide-react"
 
@@ -29,7 +30,6 @@ import {
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { formatarCnpjCpf } from "@/lib/mascaras"
 import { podeEditarFornecedores, podeVerFinanceiroFornecedores } from "@/lib/fornecedores-acesso"
-import { CampoBusca } from "@/components/campo-busca"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 
 export const metadata: Metadata = { title: "Fornecedores — Confluir" }
@@ -129,10 +129,7 @@ export default async function FornecedoresPage() {
         </div>
       </div>
 
-      <form method="GET" action={LISTA} className="flex gap-2">
-        <CampoBusca name="busca" placeholder="Nome, razão social ou CPF/CNPJ" aria-label="Buscar fornecedor" />
-        <Button type="submit" variant="secondary">Buscar</Button>
-      </form>
+      <BuscaFornecedores />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cartoes.map((c) => {
