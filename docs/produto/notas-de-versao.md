@@ -60,12 +60,14 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Leitor de tela: avisos fixos (pausa de uma parte, recado do sindicato, primeiro acesso, Minha situação) não interrompem mais a leitura; o título da tela de entrada é lido como título da página; e, no computador, o menu lateral é anunciado como região de navegação.
 - Celular: botões pequenos ganharam área de toque de 44 px — Concluir o primeiro acesso, Sair e Enviar no acompanhamento, os Voltar da Oposição, Baixar meus dados e Enviar foto.
 - Oposição: o filiado com e-mail fora do padrão no cadastro, que informa um e-mail novo para receber o código, agora entra com o código recebido. Antes, o e-mail novo não ficava gravado no cadastro e qualquer código era recusado como inválido ou expirado.
+- Oposição: nas campanhas sem vídeo, as instruções e a pergunta frequente Mudei de ideia não mandam mais usar o botão Não quero me opor, que só aparece na tela do vídeo. Quem já tinha lido as instruções de uma campanha sem vídeo e ainda não confirmou a oposição lê a versão nova antes de seguir.
 
 ### Manual
 
 - Gestão: nova página Quem cuida de quê.
 - Notícias: Erros comuns diz que corrigir a manchete já atualiza o aviso no sino e que publicar de novo manda um segundo aviso a todos. Termos: o erro do resumo O que mudou explica que só o resumo ficou de fora e indica avisar o suporte.
 - Viagens › Atendimento: nova seção sobre o cartão Viagens e hospedagens — o quadro por ano e as últimas viagens de uma pessoa, onde ele aparece (ficha do diretor, página do funcionário e Minhas viagens) e quem vê os valores.
+- Oposição (página pública e Contribuição assistencial do portal): campanha sem vídeo não tem o botão Não quero me opor; quem não quer se opor não precisa registrar nada.
 
 ## 11/12/2026 — Nome do filiado abre o cadastro nas listas
 

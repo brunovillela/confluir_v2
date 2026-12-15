@@ -1305,12 +1305,20 @@ test.describe("item 1: as instruções da campanha (texto e hash da ciência)", 
       expect(aguardando.length, `campanha ${i}`).toBe(comum.length)
       const diferentes = comum.map((t, j) => (t === aguardando[j] ? -1 : j)).filter((j) => j >= 0)
       const indice = comum.indexOf(FRASE_DADOS)
-      const indiceDesistir = comum.indexOf(FRASE_DESISTIR)
       expect(indice, `campanha ${i}`).toBeGreaterThanOrEqual(0)
-      expect(indiceDesistir, `campanha ${i}`).toBe(comum.length - 1)
-      expect(diferentes, `campanha ${i}`).toEqual([indice, indiceDesistir])
       expect(aguardando[indice]).toBe(FRASE_AGUARDANDO)
-      expect(aguardando[indiceDesistir]).toBe(FRASE_SEM_DESISTIR)
+      if (!c.temVideo) {
+        // Sem vídeo não há "Não quero me opor" (15/12/2026): nenhuma das duas
+        // frases entra, e só a dos dados muda.
+        expect(comum, `campanha ${i}`).not.toContain(FRASE_DESISTIR)
+        expect(aguardando, `campanha ${i}`).not.toContain(FRASE_SEM_DESISTIR)
+        expect(diferentes, `campanha ${i}`).toEqual([indice])
+      } else {
+        const indiceDesistir = comum.indexOf(FRASE_DESISTIR)
+        expect(indiceDesistir, `campanha ${i}`).toBe(comum.length - 1)
+        expect(diferentes, `campanha ${i}`).toEqual([indice, indiceDesistir])
+        expect(aguardando[indiceDesistir]).toBe(FRASE_SEM_DESISTIR)
+      }
       expect(aguardando.join(" ")).not.toContain("E-mail, telefone e endereço são obrigatórios")
       expect(sha256(textoDaCiencia(aguardando, AVISO))).not.toBe(sha256(textoDaCiencia(comum, AVISO)))
     }

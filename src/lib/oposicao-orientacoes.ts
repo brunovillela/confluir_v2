@@ -63,6 +63,12 @@ function textoAssinatura(regras: CampanhaParaOrientacao["regras"]): string {
  * aparece nem é alterado pela Oposição, então a instrução de conferir os
  * dados muda, e o "Não quero me opor" não aparece (a última instrução diz
  * isso); para todos os outros, o texto (e o hash da ciência) é o de antes.
+ *
+ * Sem vídeo (decisão do dono, 15/12/2026): a última instrução, a do "Não
+ * quero me opor", sai — o botão só existe na tela do vídeo
+ * (portal/oposicao/[id]/oposicao-flow.tsx), e a campanha sem vídeo vai direto
+ * ao formulário. Isso muda o texto (e o hash) só das campanhas sem vídeo para
+ * o perfil; com vídeo, as frases ficam como estavam.
  */
 export function instrucoesDaCampanha(
   c: CampanhaParaOrientacao,
@@ -123,11 +129,13 @@ export function instrucoesDaCampanha(
   itens.push(
     "As oposições aceitas vão em lista do sindicato para a empresa, que deixa de fazer o desconto. Desconto feito antes de a lista chegar à empresa é tratado entre você e a empresa."
   )
-  itens.push(
-    filiado && opcoes?.emailAguardando
-      ? 'Se preferir não se opor, não precisa registrar nada. Enquanto o seu e-mail aguarda a confirmação do sindicato, a opção "Não quero me opor" não aparece por aqui.'
-      : 'Se preferir não se opor, use "Não quero me opor". Enquanto o prazo estiver aberto, você pode voltar e registrar a oposição.'
-  )
+  if (c.temVideo) {
+    itens.push(
+      filiado && opcoes?.emailAguardando
+        ? 'Se preferir não se opor, não precisa registrar nada. Enquanto o seu e-mail aguarda a confirmação do sindicato, a opção "Não quero me opor" não aparece por aqui.'
+        : 'Se preferir não se opor, use "Não quero me opor". Enquanto o prazo estiver aberto, você pode voltar e registrar a oposição.'
+    )
+  }
   return itens
 }
 
@@ -183,7 +191,7 @@ export function perguntasGerais(c: CampanhaParaOrientacao, entidade: string): Pe
   if (algumaCarta) {
     lista.push(...perguntasDaCarta(c))
   }
-  lista.push(...perguntasDoSindicatoEEmpresa(entidade))
+  lista.push(...perguntasDoSindicatoEEmpresa(entidade, c.temVideo))
   return lista
 }
 
@@ -267,7 +275,8 @@ function perguntasDaCarta(c: CampanhaParaOrientacao): PerguntaFrequente[] {
   ]
 }
 
-function perguntasDoSindicatoEEmpresa(entidade: string): PerguntaFrequente[] {
+/** `temVideo`: o "Não quero me opor" só existe na tela do vídeo — sem ela, a resposta não o cita. */
+function perguntasDoSindicatoEEmpresa(entidade: string, temVideo: boolean): PerguntaFrequente[] {
   return [
     {
       pergunta: "Como sei se a minha oposição foi aceita?",
@@ -284,7 +293,9 @@ function perguntasDoSindicatoEEmpresa(entidade: string): PerguntaFrequente[] {
     },
     {
       pergunta: "Mudei de ideia. Posso desistir da oposição?",
-      resposta: `Enquanto o prazo estiver aberto, fale com ${entidade} pelos canais de atendimento. Quem escolheu "Não quero me opor" pode voltar e registrar a oposição até o fim do prazo.`,
+      resposta: `Enquanto o prazo estiver aberto, fale com ${entidade} pelos canais de atendimento.${
+        temVideo ? ' Quem escolheu "Não quero me opor" pode voltar e registrar a oposição até o fim do prazo.' : ""
+      }`,
     },
     {
       pergunta: "Me opor afeta a minha filiação ou os meus direitos?",
