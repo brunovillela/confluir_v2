@@ -730,6 +730,7 @@ export async function avisarEquipeNovoPedido(
       texto: `Novo pedido de uso de espaço: ${texto_}`,
       link: `/painel/espacos/pedidos/${solicitacaoId}`,
       evento: "pendencia_espacos",
+      fila: "espacos",
       assunto: "Novo pedido de uso de espaço",
     })
   )

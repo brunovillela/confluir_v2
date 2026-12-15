@@ -1024,6 +1024,7 @@ function avisarCompradores(processoId: string, nova: NovaSolicitacao): void {
       texto: textoAviso.slice(0, 300),
       link: `/painel/compras/${processoId}`,
       evento: "pendencia_cotacao",
+      fila: "compras_comprador",
       assunto: `Aquisição a cotar: ${proc?.codigo ?? ""}`,
       exceto: nova.solicitante_id ?? null,
     })
@@ -1863,6 +1864,7 @@ function avisarRecebimento(textoAviso: string): void {
       texto: textoAviso.slice(0, 300),
       link: "/painel/compras/recebimentos",
       evento: "pendencia_recebimentos",
+      fila: "recebimentos",
       assunto: "Fornecimento a receber",
     })
   )

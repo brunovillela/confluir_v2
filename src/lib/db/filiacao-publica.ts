@@ -356,6 +356,7 @@ export async function subirFichaAssinada(
       texto: `Nova solicitação de filiação (protocolo ${protocolo}) aguardando avaliação.`,
       link: "/painel/filiados/solicitacoes",
       evento: "pendencia_filiacao",
+      fila: "filiacao_solicitacoes",
       assunto: "Solicitação de filiação a avaliar",
     })
   )

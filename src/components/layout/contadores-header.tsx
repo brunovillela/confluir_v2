@@ -62,6 +62,7 @@ export function ContadoresProvider({
         const dados = (await r.json()) as {
           naoLidas?: number
           lista?: Pendencia[]
+          outras?: Pendencia[]
           em?: number
         }
         if (
@@ -72,7 +73,7 @@ export function ContadoresProvider({
         ) {
           return
         }
-        const nova = { lista: dados.lista, em: dados.em }
+        const nova = { lista: dados.lista, outras: Array.isArray(dados.outras) ? dados.outras : [], em: dados.em }
         setEstado((e) => ({
           naoLidas: dados.naoLidas as number,
           pendencias: nova.em > e.pendencias.em ? nova : e.pendencias,
@@ -124,14 +125,19 @@ export function ContadoresProvider({
  * acompanha. `null`: nenhuma das duas carregou ainda.
  */
 export function usePendencias(daPagina?: PendenciasCarimbadas): Pendencia[] | null {
+  return usePendenciasCarimbadas(daPagina)?.lista ?? null
+}
+
+/** A lista mais recente inteira (Caixa e "Outras filas"); `null`: nada carregou. */
+export function usePendenciasCarimbadas(daPagina?: PendenciasCarimbadas): PendenciasCarimbadas | null {
   const ctx = useContext(Contexto)
   const maisNovaNaPagina = !!daPagina && (!ctx || daPagina.em > ctx.pendencias.em)
   const publicar = ctx?.publicar
   useEffect(() => {
     if (maisNovaNaPagina && daPagina && publicar) publicar(daPagina)
   }, [maisNovaNaPagina, daPagina, publicar])
-  if (maisNovaNaPagina) return daPagina.lista
-  return ctx && ctx.pendencias.em > 0 ? ctx.pendencias.lista : null
+  if (maisNovaNaPagina) return daPagina
+  return ctx && ctx.pendencias.em > 0 ? ctx.pendencias : null
 }
 
 /** Sino e caixa de entrada do cabeçalho, lidos do provedor. */

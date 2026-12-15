@@ -646,6 +646,7 @@ export async function solicitarGozo(
       texto: `${(funcionarioId && nomes.get(funcionarioId)) ?? "Um funcionário"} pediu ${dados.dias} dia(s) de férias a partir de ${formatarData(dados.inicio)}${abono ? ", com abono pecuniário" : ""}.`,
       link: `/painel/pessoal/ferias/${periodo.id}`,
       evento: "pendencia_pessoal",
+      fila: "ferias",
       assunto: "Férias a autorizar",
       exceto: funcionarioId,
       // Autorizar pelo Telegram (lib/telegram-pendencias.ts), com a conferência da tela.

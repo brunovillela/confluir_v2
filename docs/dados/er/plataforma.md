@@ -196,6 +196,17 @@ erDiagram
   plataforma_admins {
     uuid id PK
   }
+  plataforma_filas_acompanhadas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid usuario_id FK
+  }
+  plataforma_filas_responsaveis {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid usuario_id FK
+    uuid criado_por FK
+  }
   tenants {
     uuid id PK
     uuid empresa_id FK
@@ -282,6 +293,9 @@ erDiagram
   permissoes }o--o| usuarios : "usuario_id"
   permissoes_compras_depto }o--|| empresa_departamentos : "departamento_id"
   permissoes_compras_depto }o--|| permissoes : "permissao_id"
+  plataforma_filas_acompanhadas }o--|| usuarios : "usuario_id"
+  plataforma_filas_responsaveis }o--o| usuarios : "criado_por"
+  plataforma_filas_responsaveis }o--|| usuarios : "usuario_id"
   tenants }o--|| empresa : "empresa_id"
   usuario_perfis }o--|| perfis : "perfil_id"
   usuario_perfis }o--|| usuarios : "usuario_id"

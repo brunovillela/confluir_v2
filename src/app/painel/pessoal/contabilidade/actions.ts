@@ -34,6 +34,7 @@ export async function enviarCompetenciaAction(_prev: EstadoForm, formData: FormD
   depoisDaResposta(() =>
     avisarQuemPode("pessoal_contabilidade", [], {
       evento: "pendencia_contabilidade",
+      fila: "folha_receber",
       texto: `Movimento da folha de ${rotulo} enviado: ${r.total} item(ns) para conferir.`,
       assunto: `Movimento da folha — ${rotulo}`,
       link: `/painel/pessoal/contabilidade/${competencia}`,
@@ -60,6 +61,7 @@ export async function receberCompetenciaAction(_prev: EstadoForm, formData: Form
   depoisDaResposta(() =>
     avisarQuemPode("pessoal_contabilidade_envio", [], {
       evento: "pendencia_contabilidade",
+      fila: "folha_enviar",
       texto: `A contabilidade confirmou o recebimento do movimento da folha de ${rotulo}.`,
       link: `/painel/pessoal/contabilidade/${competencia}`,
       exceto: sessao.usuario.id as string,

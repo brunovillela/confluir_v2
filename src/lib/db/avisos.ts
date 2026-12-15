@@ -3,6 +3,8 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { after } from "next/server"
 
+import { publicoDoAviso } from "@/lib/caixa-filas"
+import { acompanhantesDaFila, lerResponsaveis } from "@/lib/db/caixa-responsaveis"
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { enviarPushWeb } from "@/lib/db/push"
 import { enviarPushTelegram } from "@/lib/db/telegram"
@@ -170,6 +172,12 @@ export type Aviso = {
    * e-mail, Telegram e celular dizem só TEXTO_SENSIVEL e o link. Sem botões.
    */
   sensivel?: boolean
+  /**
+   * Fila da Caixa de entrada a que o pedido pertence (lib/caixa-filas.ts).
+   * Com responsáveis nomeados, quem só tem a permissão deixa de receber: vão
+   * os responsáveis e quem acompanha a fila. Sem fila, todos com a permissão.
+   */
+  fila?: string
 }
 
 /** O que os canais externos dizem de um aviso sensível: nada além de "abra o painel". */
@@ -405,11 +413,31 @@ export async function avisarQuemPodeOuCoordena(
       usuariosComPermissao(chave, alternativas, amb),
       coordenadoresDe(funcionarioId, amb),
     ])
-    return await avisar([...porPermissao, ...coordenadores], aviso, amb)
+    // O coordenador decide pela equipe dele: não passa pelo responsável da fila.
+    return await avisar([...(await soResponsaveis(porPermissao, aviso.fila, amb)), ...coordenadores], aviso, amb)
   } catch (e) {
     console.error("avisarQuemPodeOuCoordena:", e)
     return 0
   }
+}
+
+/**
+ * Dos que têm a permissão, os que respondem pela fila (responsáveis e quem a
+ * acompanha). Fila sem responsável, ou falha na leitura: todos, como antes.
+ * Use também onde a lista é montada à mão (lembretes de fila).
+ */
+export async function soResponsaveis(
+  comAcesso: Destinatario[],
+  fila: string | undefined,
+  amb: Ambiente
+): Promise<Destinatario[]> {
+  if (!fila || !comAcesso.length) return comAcesso
+  const { client, tenantId } = await ambiente(amb)
+  const [responsaveis, acompanhantes] = await Promise.all([
+    lerResponsaveis(client, tenantId),
+    acompanhantesDaFila(client, tenantId, fila),
+  ])
+  return publicoDoAviso(fila, comAcesso, responsaveis, acompanhantes)
 }
 
 /** Atalho: avisa quem tem a permissão (ou uma das alternativas) no tenant. */
@@ -421,7 +449,7 @@ export async function avisarQuemPode(
 ): Promise<number> {
   try {
     const quem = await usuariosComPermissao(chave, alternativas, amb)
-    return await avisar(quem, aviso, amb)
+    return await avisar(await soResponsaveis(quem, aviso.fila, amb), aviso, amb)
   } catch (e) {
     console.error("avisarQuemPode:", e)
     return 0

@@ -771,8 +771,8 @@ export async function reenviarRemessaDiarias(
   }
   depoisDaResposta(() =>
     remessa.quadro === "diretor"
-      ? avisarQuemPode("diretoria_diarias", ["configuracoes"], aviso)
-      : avisarQuemPodeOuCoordena("pessoal_gestao", ["pessoal_diarias"], remessa.beneficiarioId, aviso)
+      ? avisarQuemPode("diretoria_diarias", ["configuracoes"], { ...aviso, fila: "diarias_diretoria" })
+      : avisarQuemPodeOuCoordena("pessoal_gestao", ["pessoal_diarias"], remessa.beneficiarioId, { ...aviso, fila: "diarias" })
   )
   return {}
 }
@@ -855,8 +855,8 @@ export async function enviarRemessaParaAvaliacao(remessaId: string, usuarioId: s
   }
   depoisDaResposta(() =>
     remessa.quadro === "diretor"
-      ? avisarQuemPode("diretoria_diarias", ["configuracoes"], aviso)
-      : avisarQuemPodeOuCoordena("pessoal_gestao", ["pessoal_diarias"], remessa.beneficiarioId, aviso)
+      ? avisarQuemPode("diretoria_diarias", ["configuracoes"], { ...aviso, fila: "diarias_diretoria" })
+      : avisarQuemPodeOuCoordena("pessoal_gestao", ["pessoal_diarias"], remessa.beneficiarioId, { ...aviso, fila: "diarias" })
   )
   return {}
 }

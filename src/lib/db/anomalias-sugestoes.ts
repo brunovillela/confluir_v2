@@ -12,7 +12,7 @@ import {
   trimestreDe,
   type OrigemSugestao,
 } from "@/lib/anomalias-sugestoes-constantes"
-import { avisar, usuariosComPermissao } from "@/lib/db/avisos"
+import { avisar, soResponsaveis, usuariosComPermissao } from "@/lib/db/avisos"
 import { esquemaAusente, hojeSP, texto } from "@/lib/db/comum"
 import { criarAnomalia } from "@/lib/db/nucleo"
 import { avaliarJornada } from "@/lib/db/ponto-marcacoes"
@@ -263,7 +263,7 @@ export async function gerarSugestoesDeAnomalia(
   const novas = (data ?? []).length
   if (novas > 0) {
     const amb = { client, tenantId, contexto }
-    const equipe = await usuariosComPermissao("ferramentas_anomalias", [], amb)
+    const equipe = await soResponsaveis(await usuariosComPermissao("ferramentas_anomalias", [], amb), "anomalias_sugeridas", amb)
     // Sem nomes nem detalhes no aviso (pode citar funcionário ou condutor): só a contagem.
     await avisar(
       equipe,

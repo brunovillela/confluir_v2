@@ -348,6 +348,7 @@ export async function encaminharAViagens(
         texto: `${criados} pedido(s) de viagem do ${c.edicao ? `${c.edicao}º ` : ""}${c.nome} para atender.`.slice(0, 300),
         link: `/painel/institucional/viagens${c.eventoId ? `?evento=${c.eventoId}` : ""}`,
         evento: "pendencia_viagens",
+        fila: "viagens",
         assunto: "Pedidos de viagem do congresso",
         exceto: d.autor.usuarioId ?? undefined,
       })

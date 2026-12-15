@@ -1155,6 +1155,7 @@ export async function criarReembolso(
       texto: `Pedido de reembolso jurídico${dados.valor !== null ? ` de ${formatarMoeda(dados.valor)}` : ""} aguardando avaliação${dados.descricao_despesa ? `: ${dados.descricao_despesa}` : "."}`.slice(0, 300),
       link: "/painel/juridico/reembolsos",
       evento: "pendencia_filiacao",
+      fila: "reembolsos_juridico",
       assunto: "Reembolso de despesa jurídica a avaliar",
       exceto: solicitanteId,
     })

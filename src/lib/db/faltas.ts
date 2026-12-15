@@ -629,6 +629,7 @@ async function notificarGestao(textoAviso: string, funcionarioId: string, penden
       texto: textoAviso,
       link: faltaId ? `/painel/pessoal/faltas/${faltaId}` : "/painel/pessoal/faltas",
       evento: pendente ? "pendencia_pessoal" : "pessoal_cancelamento",
+      fila: "faltas",
       assunto: pendente ? "Falta justificada a autorizar" : "Falta justificada cancelada",
       exceto: funcionarioId,
       // Autorizar ou recusar pelo Telegram (lib/telegram-pendencias.ts).

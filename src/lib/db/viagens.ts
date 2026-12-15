@@ -764,6 +764,7 @@ export async function criarViagem(nova: NovaViagem, opcoes: { avisar?: boolean }
       texto: `Novo pedido de viagem para ${viajante} (${nova.itens.length} item${nova.itens.length === 1 ? "" : "ns"}): ${nova.motivo}`.slice(0, 300),
       link: `/painel/institucional/viagens/${id}`,
       evento: "pendencia_viagens",
+      fila: "viagens",
       assunto: "Pedido de viagem a atender",
       exceto: nova.solicitanteId,
       // Abrir o atendimento ou recusar pelo Telegram (lib/telegram-pendencias.ts).

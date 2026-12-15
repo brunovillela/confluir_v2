@@ -30,7 +30,7 @@
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
 | P14 | [Frota: veículos e condutores](#p14) | 17 | identificação, financeiro | sim |
 | P15 | [Comunicação, eventos e avisos](#p15) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
-| P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 38 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
+| P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 40 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P17 | [Congressos e conferências](#p17) | 37 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde** | sim |
 
 <a id="p01"></a>
@@ -815,7 +815,7 @@
 
 **Observações.** Pendência: a `auditoria` copia em claro códigos e tokens com nomes fora da lista de ocultos.
 
-<details><summary>Tabelas (38) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (40) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -852,6 +852,8 @@
 | [lgpd_solicitacoes](../dados/dicionario/plataforma.md#lgpd_solicitacoes) | identificacao, sens. sindical | `filiacao_id` (sens. sindical), `observacao` (identificacao), `email_titular` (identificacao), `cpf_titular` (identificacao) |
 | [login_tentativas](../dados/dicionario/plataforma.md#login_tentativas) | identificacao | `chave` (identificacao) |
 | [plataforma_admins](../dados/dicionario/plataforma.md#plataforma_admins) | identificacao | `nome` (identificacao), `email` (identificacao) |
+| [plataforma_filas_acompanhadas](../dados/dicionario/plataforma.md#plataforma_filas_acompanhadas) | identificacao | `usuario_id` (identificacao) |
+| [plataforma_filas_responsaveis](../dados/dicionario/plataforma.md#plataforma_filas_responsaveis) | identificacao | `usuario_id` (identificacao), `criado_por` (identificacao) |
 | [usuarios](../dados/dicionario/plataforma.md#usuarios) | identificacao, sens. sindical, trabalhista, credencial | `nome_completo` (identificacao), `nome_guerra` (identificacao), `cpf` (identificacao), `cpf_arquivo` (identificacao), `foto` (identificacao), `data_nascimento` (identificacao), `nascimento_dia` (identificacao), `nascimento_mes` (identificacao), `sexo` (identificacao), `estado_civil` (identificacao), `escolaridade` (identificacao), `whatsapp` (identificacao), `email_empresa` (identificacao), `empresa_matricula` (trabalhista), `vinculo_instituicao` (trabalhista), `filiado` (sens. sindical), `email` (identificacao), `vinculo_instituicao_os` (trabalhista), `nascimento_data` (identificacao), `telegram_chat_id` (identificacao), `telegram_vinculo_codigo` (credencial), `telegram_telefone` (identificacao), `telegram_tel_pendente` (identificacao), `telegram_tel_codigo` (credencial) |
 | [usuarios_ocupacoes](../dados/dicionario/plataforma.md#usuarios_ocupacoes) | trabalhista | `pessoa_id` (trabalhista), `motivo` (trabalhista), `observacao` (trabalhista) |
 | [usuarios_unificacoes](../dados/dicionario/plataforma.md#usuarios_unificacoes) | identificacao, sens. sindical | `principal_antes` (sens. sindical), `secundario_antes` (sens. sindical), `contatos_removidos` (identificacao) |
@@ -860,7 +862,7 @@
 
 </details>
 
-<sub>Titulares registrados no banco para estas tabelas: beneficiários de ordens; condutores; demais pessoas envolvidas em processo; diretores; eleitores; filiados; fornecedores; fornecedores pf; funcionarios; funcionários; inscritos; interessados; pessoas que usam a chave de api da entidade; público externo; sistemas; trabalhadores não filiados; usuários do sistema; usuários do sistema (operadores da plataforma).</sub>
+<sub>Titulares registrados no banco para estas tabelas: beneficiários de ordens; condutores; demais pessoas envolvidas em processo; diretores; diretores); eleitores; filiados; fornecedores; fornecedores pf; funcionarios; funcionários; inscritos; interessados; pessoas que usam a chave de api da entidade; público externo; sistemas; trabalhadores não filiados; usuários do painel (funcionários; usuários do sistema; usuários do sistema (operadores da plataforma).</sub>
 
 <a id="p17"></a>
 ## P17. Congressos e conferências
@@ -959,4 +961,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 319 de 319 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 321 de 321 tabelas com dado pessoal atribuídas a 17 processos.

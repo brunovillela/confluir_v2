@@ -1,6 +1,6 @@
 import "server-only"
 
-import { avisar, usuariosComPermissao } from "@/lib/db/avisos"
+import { avisar, soResponsaveis, usuariosComPermissao } from "@/lib/db/avisos"
 import { texto } from "@/lib/db/comum"
 import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
 import {
@@ -56,7 +56,7 @@ export async function avisarPreventivas(tenantId: string): Promise<{ alertas: nu
   if (alertas.length === 0) return { alertas: 0, enviados: 0 }
 
   const amb = { client: svc, tenantId, contexto: await contextoDoTenant(tenantId, svc) }
-  const gestores = await usuariosComPermissao("veiculos_gestao", [], amb)
+  const gestores = await soResponsaveis(await usuariosComPermissao("veiculos_gestao", [], amb), "preventivas", amb)
   if (gestores.length === 0) return { alertas: alertas.length, enviados: 0 }
 
   let enviados = 0

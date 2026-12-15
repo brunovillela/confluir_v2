@@ -211,6 +211,7 @@ function avisarFinanceiro(dono: DonoPedido, nome: string | null, acao: AcaoAlter
       texto: `${dono.tipo === "filiado" ? `${nome ?? "Um filiado"} (filiado, pelo portal)` : (nome ?? "Um funcionário/diretor")} pediu para ${verbo} bancária — confirme no Financeiro.`,
       link: "/painel/financeiro/contas-bancarias/alteracoes",
       evento: "pendencia_dados_bancarios",
+      fila: "dados_bancarios_alteracoes",
       assunto: "Alteração de dados bancários a confirmar",
       // Confirmar ou recusar pelo Telegram (lib/telegram-pendencias.ts).
       telegramBotoes: alteracaoId ? botoesPendencia("db", alteracaoId) : undefined,

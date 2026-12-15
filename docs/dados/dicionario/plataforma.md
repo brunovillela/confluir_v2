@@ -2,7 +2,7 @@
 
 # Plataforma, acesso e auditoria
 
-46 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
+48 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -45,6 +45,8 @@
 | [permissoes](#permissoes) | — | ACL plana por usuário: uma coluna booleana por área/ação do sistema, mais alçada de aprovação. Migrada do Bubble; editada em Configurações >… |
 | [permissoes_compras_depto](#permissoes_compras_depto) | — | Junção N:N: departamentos cujas compras o usuário da permissão pode ver (lib/db/departamentos.ts). |
 | [plataforma_admins](#plataforma_admins) | identificação | Operadores da plataforma (super-admin). Acessam /admin independentemente do tenant; NÃO são governados pelas permissões de tenant. |
+| [plataforma_filas_acompanhadas](#plataforma_filas_acompanhadas) | identificação | Filas da Caixa de entrada que a pessoa escolheu acompanhar sem ser a responsável: continuam na Caixa dela e nos avisos. |
+| [plataforma_filas_responsaveis](#plataforma_filas_responsaveis) | identificação | Quem responde por uma área (ou, como exceção, por uma fila) da Caixa de entrada: só essas pessoas recebem a fila na Caixa e os avisos de ped… |
 | [tenants](#tenants) | — | Organizações servidas pela plataforma. empresa_id é o registro cujo id vira emp_proprietaria_id nos dados do tenant. slug = subdomínio de ac… |
 | [usuario_perfis](#usuario_perfis) | — | Atribuição de perfis de acesso (RBAC) a usuários do sistema. |
 | [usuarios](#usuarios) | identificação, **sensível: sindical**, trabalhista, **credencial (nunca exportar)** | Pessoas do sistema: funcionários, diretores, filiados com login, condutores e contas de função. Dados de identificação, vínculo, preferência… |
@@ -1161,6 +1163,51 @@ Operadores da plataforma (super-admin). Acessam /admin independentemente do tena
 Únicas: `UNIQUE (auth_user_id)`
 
 Índices: `plataforma_admins_auth_user_id_key`, `plataforma_admins_pkey`
+
+## plataforma_filas_acompanhadas
+
+Filas da Caixa de entrada que a pessoa escolheu acompanhar sem ser a responsável: continuam na Caixa dela e nos avisos.
+
+- **LGPD:** identificação · titulares: usuários do painel (funcionários e diretores)
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `usuario_id` | uuid | não |  | → usuarios (**cascade**) | identificação | Quem acompanha. |
+| `fila` | text | não |  |  |  | Chave da fila da Caixa (src/lib/caixa-filas.ts). |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, usuario_id, fila)`
+
+Checks: `plataforma_filas_acompanhadas_fila_check` `CHECK ((fila ~ '^[a-z0-9_]+$'::text))`
+
+Índices: `plataforma_filas_acompanhadas_fila_idx`, `plataforma_filas_acompanhadas_pkey`, `plataforma_filas_acompanhadas_unico`
+
+## plataforma_filas_responsaveis
+
+Quem responde por uma área (ou, como exceção, por uma fila) da Caixa de entrada: só essas pessoas recebem a fila na Caixa e os avisos de pedido novo. Nomeados pela administração.
+
+- **LGPD:** identificação · titulares: usuários do painel (funcionários e diretores)
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `alvo` | text | não |  |  |  | 'area:<id>' (área inteira, ids em src/lib/caixa-filas.ts) ou 'fila:<chave>' (uma fila da Caixa). |
+| `usuario_id` | uuid | não |  | → usuarios (**cascade**) | identificação | A pessoa responsável. |
+| `criado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem nomeou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, alvo, usuario_id)`
+
+Checks: `plataforma_filas_responsaveis_alvo_check` `CHECK ((alvo ~ '^(area|fila):[a-z0-9_]+$'::text))`
+
+Índices: `plataforma_filas_responsaveis_pkey`, `plataforma_filas_responsaveis_unico`
 
 ## tenants
 

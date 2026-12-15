@@ -831,6 +831,11 @@ export const AREAS_AJUDA: AreaAjuda[] = [
         resumo: "Acesso ao painel, permissões por área e alçada",
       },
       {
+        slug: "responsaveis",
+        titulo: "Quem cuida de quê",
+        resumo: "Os responsáveis por cada fila da Caixa de entrada e dos avisos de pedido novo; Outras filas e Acompanhar",
+      },
+      {
         slug: "linha-do-tempo",
         titulo: "Linha do tempo",
         resumo: "O que mudou na Gestão, de quem foi e quando: acessos, revisão, IA, e-mail, API e os avisos do sistema",

@@ -757,6 +757,7 @@ export async function recusarAviso(
       texto: `${envelope.aviso.dados.funcionario.nome} não assinou o aviso de férias (${formatarData(envelope.aviso.dados.gozo.inicio)} a ${formatarData(envelope.aviso.dados.gozo.termino)}): ${motivo.trim()}`,
       link: envelope.aviso.periodoId ? `/painel/pessoal/ferias/${envelope.aviso.periodoId}` : "/painel/pessoal/ferias",
       evento: "pendencia_pessoal",
+      fila: "ferias",
       assunto: "Aviso de férias recusado",
       exceto: envelope.aviso.funcionarioId,
     })

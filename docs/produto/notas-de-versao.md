@@ -4,7 +4,11 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 15/12/2026 — Área do associado: textos fiéis à regra e canais certos; Manual: as viagens de uma pessoa
+## 15/12/2026 — Caixa de entrada por responsável; Área do associado: textos fiéis à regra e canais certos; Manual: as viagens de uma pessoa
+
+### Geral
+
+- Caixa de entrada: as filas que têm outro responsável ficam recolhidas em "Outras filas que você pode ver", fora do número e do lembrete, com o botão Acompanhar para trazê-las de volta.
 
 ### Filiados
 
@@ -37,6 +41,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Notícias: a frase abaixo de Publicar notícia diz o que vai acontecer de fato — com a parte Notícias desabilitada na Área do associado, a notícia fica guardada e ninguém é avisado, nem quando a parte voltar; com o aviso no sino desligado, ela aparece no portal sem avisar.
 
+### Gestão
+
+- Quem cuida de quê: nova página para a administração nomear os responsáveis por cada fila da Caixa de entrada, por área ou por fila. A fila com responsável vai só para ele, na Caixa e nos avisos de pedido novo; sem responsável, continua indo para todos com acesso.
+
 ### Portal do associado
 
 - Antes de concluir o primeiro acesso, os caminhos para falar com o sindicato (Votação, Privacidade e dados, comprovante da oposição, tela de erro e o artigo de boas-vindas da Ajuda) levam aos canais de O sindicato, e não ao Atendimento, que só abre depois. Quando levam ao Atendimento, o formulário já vem aberto.
@@ -53,6 +61,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Manual
 
+- Gestão: nova página Quem cuida de quê.
 - Notícias: Erros comuns diz que corrigir a manchete já atualiza o aviso no sino e que publicar de novo manda um segundo aviso a todos. Termos: o erro do resumo O que mudou explica que só o resumo ficou de fora e indica avisar o suporte.
 - Viagens › Atendimento: nova seção sobre o cartão Viagens e hospedagens — o quadro por ano e as últimas viagens de uma pessoa, onde ele aparece (ficha do diretor, página do funcionário e Minhas viagens) e quem vê os valores.
 

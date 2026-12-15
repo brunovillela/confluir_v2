@@ -23,7 +23,7 @@ const GRUPOS: { grupo: GrupoEvento; titulo: string; nota: string }[] = [
   {
     grupo: "pendencia",
     titulo: "Quando chega uma pendência para você",
-    nota: "Não vão para o sino: a caixa de entrada do painel já mostra — e some quando é resolvida.",
+    nota: "Não vão para o sino: a caixa de entrada do painel já mostra — e some quando é resolvida. Se a fila tem um responsável nomeado em Gestão → Quem cuida de quê e não é você, o aviso só chega se você acompanhar a fila (na caixa de entrada, em Outras filas).",
   },
   {
     grupo: "resumo",

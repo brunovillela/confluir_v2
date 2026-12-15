@@ -17,12 +17,12 @@ export const dynamic = "force-dynamic"
 export async function GET(): Promise<Response> {
   const sessao = await getSessaoPainel()
   if (!sessao) return Response.json({ erro: "Sem sessão" }, { status: 401 })
-  const [naoLidas, { lista, em }] = await Promise.all([
+  const [naoLidas, { lista, outras, em }] = await Promise.all([
     contarNaoLidas(sessao.usuario.id).catch(() => 0),
     pendenciasCarimbadas(sessao).catch(() => SEM_PENDENCIAS),
   ])
   return Response.json(
-    { naoLidas, pendencias: totalPendencias(lista), lista, em },
+    { naoLidas, pendencias: totalPendencias(lista), lista, outras: outras ?? [], em },
     { headers: { "Cache-Control": "no-store" } }
   )
 }

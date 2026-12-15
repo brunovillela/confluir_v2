@@ -3,7 +3,7 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { cotacaoForaDoPrazo, diasUteisDesde } from "@/lib/compras-prazo"
-import { avisar, usuariosComPermissao, type Destinatario } from "@/lib/db/avisos"
+import { avisar, soResponsaveis, usuariosComPermissao, type Destinatario } from "@/lib/db/avisos"
 import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import { lerComprasConfig } from "@/lib/db/compras-config"
 import type { ContextoEmail } from "@/lib/email"
@@ -49,7 +49,7 @@ export async function lembrarCotacoesAtrasadas(
   )
   if (!atrasadas.length) return { atrasadas: 0, avisos: 0, erros }
 
-  const compradores = await usuariosComPermissao("aquisicoes_comprador", [], amb)
+  const compradores = await soResponsaveis(await usuariosComPermissao("aquisicoes_comprador", [], amb), "compras_comprador", amb)
   const deptoIds = [...new Set(atrasadas.map((p) => t(p.solicitacao_departamento_id)).filter((v): v is string => !!v))]
   const coordPorDepto = new Map<string, Destinatario>()
   if (deptoIds.length) {

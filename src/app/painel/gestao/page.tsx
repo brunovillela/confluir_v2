@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   History,
+  Inbox,
   Mail,
   Plug,
   ScanFace,
@@ -25,6 +26,7 @@ import { listarChavesApi } from "@/lib/api-publica"
 import { requirePermissao } from "@/lib/auth"
 import { revisarAcessos, ROTULO_MOTIVO, type MotivoRevisao } from "@/lib/db/acessos-revisao"
 import { DIAS_ENTRE_REVISOES, saudeRevisaoPeriodica } from "@/lib/db/acessos-revisao-ciclo"
+import { areaSemResponsavel, situacaoDosResponsaveis } from "@/lib/db/caixa-responsaveis-saude"
 import { segundoFatorAtivo } from "@/lib/db/acessos-mfa"
 import { enviadosNoMes, obterControlesEmail } from "@/lib/db/email-controles"
 import { saldoDaContaDeEnvio } from "@/lib/db/email-saldo"
@@ -91,6 +93,14 @@ const GRUPOS: { titulo: string; areas: Area[] }[] = [
         icone: UserCheck,
         chave: "gestao_sistema",
         chavesAlternativas: ["permissoes"],
+      },
+      {
+        titulo: "Quem cuida de quê",
+        descricao: "Os responsáveis por cada fila da Caixa de entrada e dos avisos de pedido novo",
+        href: "/painel/gestao/responsaveis",
+        icone: Inbox,
+        chave: "permissoes",
+        chavesAlternativas: ["gestao_sistema"],
       },
       {
         titulo: "Perfis de acesso",
@@ -238,6 +248,28 @@ async function sinais(podeUsuarios: boolean, podeConfig: boolean): Promise<Sinal
       href: "/painel/gestao/usuarios#duas-etapas",
       alerta: sem2fa.length > 0,
     })
+    // Quem cuida de quê: nomeado que perdeu o acesso deixa a fila longe de quem
+    // trabalha nela (a Caixa não confere permissões dos outros a cada minuto).
+    const filas = await situacaoDosResponsaveis().catch(() => null)
+    if (filas?.disponivel) {
+      const semAcesso = [...new Map(filas.areas.flatMap((a) => a.semAcesso).map((p) => [p.id, p.nome])).values()]
+      const comResponsavel = filas.areas.filter((a) => !areaSemResponsavel(a)).length
+      lista.push(
+        semAcesso.length
+          ? {
+              texto: `Quem cuida de quê: ${n(semAcesso.length, "responsável nomeado", "responsáveis nomeados")} sem acesso à área: ${semAcesso.join(", ")}`,
+              href: "/painel/gestao/responsaveis",
+              alerta: true,
+            }
+          : {
+              texto: comResponsavel
+                ? `${comResponsavel} de ${n(filas.areas.length, "área", "áreas")} da Caixa de entrada com responsável`
+                : "Nenhuma área da Caixa de entrada tem responsável: as filas vão para todos com acesso",
+              href: "/painel/gestao/responsaveis",
+              alerta: false,
+            }
+      )
+    }
   }
 
   if (ia && ia.disponivel) {

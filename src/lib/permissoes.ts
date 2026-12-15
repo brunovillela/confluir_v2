@@ -1021,6 +1021,15 @@ export const MODULOS: Modulo[] = [
     oculto: true,
   },
   {
+    titulo: "Quem cuida de quê",
+    href: "/painel/gestao/responsaveis",
+    icone: "Inbox",
+    descricao: "Responsáveis por cada fila da Caixa de entrada",
+    chave: "permissoes",
+    chavesAlternativas: ["gestao_sistema"],
+    oculto: true,
+  },
+  {
     titulo: "API e webhooks",
     href: "/painel/gestao/api",
     icone: "Plug",

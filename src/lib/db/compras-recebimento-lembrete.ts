@@ -3,7 +3,7 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { diasDeAtraso, entregaEsperada } from "@/lib/compras-prazo"
-import { avisar, usuariosComPermissao, type Destinatario } from "@/lib/db/avisos"
+import { avisar, soResponsaveis, usuariosComPermissao, type Destinatario } from "@/lib/db/avisos"
 import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import type { ContextoEmail } from "@/lib/email"
 import { formatarData } from "@/lib/formato"
@@ -59,7 +59,7 @@ export async function lembrarRecebimentosAtrasados(
     .filter((x): x is NonNullable<typeof x> => x !== null)
   if (!atrasados.length) return { atrasados: 0, avisos: 0, erros }
 
-  const equipe = await usuariosComPermissao("aquisicoes_recebimentos", [], amb)
+  const equipe = await soResponsaveis(await usuariosComPermissao("aquisicoes_recebimentos", [], amb), "recebimentos", amb)
   const pessoaIds = [
     ...new Set(atrasados.flatMap(({ f, p }) => [t(f.comprador_id), t(p.solicitante_id)]).filter((v): v is string => !!v)),
   ]

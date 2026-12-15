@@ -525,8 +525,8 @@ export async function criarSolicitacaoDiaria(
   const sufixo = novaId ? `/${novaId}` : ""
   depoisDaResposta(() =>
     quadro === "diretor"
-      ? avisarQuemPode("diretoria_diarias", ["configuracoes"], { ...avisoDiaria, link: `/painel/institucional/diretoria/diarias${sufixo}` })
-      : avisarQuemPodeOuCoordena("pessoal_gestao", ["pessoal_diarias"], nova.funcionario_id, { ...avisoDiaria, link: `/painel/pessoal/diarias${sufixo}` })
+      ? avisarQuemPode("diretoria_diarias", ["configuracoes"], { ...avisoDiaria, fila: "diarias_diretoria", link: `/painel/institucional/diretoria/diarias${sufixo}` })
+      : avisarQuemPodeOuCoordena("pessoal_gestao", ["pessoal_diarias"], nova.funcionario_id, { ...avisoDiaria, fila: "diarias", link: `/painel/pessoal/diarias${sufixo}` })
   )
   return { id: criada ? String((criada as { id: string }).id) : undefined }
 }

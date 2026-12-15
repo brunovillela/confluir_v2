@@ -14,9 +14,9 @@ import { funcionariosSemJornada } from "@/lib/db/jornada-pendentes"
 import { avisosDeUsoDoMes } from "@/lib/db/uso-fora-expediente"
 import { avisosPlanoSaude } from "@/lib/db/plano-saude"
 import { avisosExperiencia } from "@/lib/db/pessoal-roteiro"
-import { LIMITE_AVISO_MES_MIN } from "@/lib/uso-fora-expediente"
 import { competenciasComAcerto, configAcerto } from "@/lib/db/ponto-acertos"
 import { acertosRecorrentesPendentes } from "@/lib/ponto-acertos"
+import { LIMITE_AVISO_MES_MIN } from "@/lib/uso-fora-expediente"
 import { DIAS_SILENCIO_COBRANCA, empresasParaCobrar, relacoesDoRhALancar } from "@/lib/db/repasse"
 import { cobrancasAutomaticasParadas } from "@/lib/db/repasse-automatico"
 import { SITUACAO_EM_AUTORIZACAO } from "@/lib/db/ordens-ciclo"
@@ -27,6 +27,8 @@ import { rodadasComEntregaRuim } from "@/lib/db/votacao-teste-entrega"
 import { ATENDIMENTO_AGUARDANDO_EQUIPE, EQUIPE_ATENDIMENTO_SAUDE, LEITURA_ATENDIMENTO_GERAL } from "@/lib/atendimento-constantes"
 import { DIAS_AVISO_PRAZO, nivelSigilo, sigilosVisiveis, somarDias } from "@/lib/deliberacoes-constantes"
 import { podeAcessar, type Permissoes } from "@/lib/permissoes"
+import { separarPorResponsavel } from "@/lib/caixa-filas"
+import { filasAcompanhadas, lerResponsaveis } from "@/lib/db/caixa-responsaveis"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { DIAS_OFICIO_PARADO } from "@/lib/oficios-constantes"
@@ -60,6 +62,10 @@ export type Pendencia = {
   href: string
   /** Quantas estão paradas há mais de DIAS_PARADA dias (só quando pedido). */
   antigas?: number
+  /** Fila de equipe sem responsável nomeado: vai a todos com acesso. */
+  semResponsavel?: boolean
+  /** Fila com outro responsável que a pessoa escolheu acompanhar. */
+  acompanhada?: boolean
 }
 
 type Consulta = ReturnType<SupabaseClient["from"]>
@@ -111,7 +117,34 @@ function dataLimiteParada(): string {
   return d.toISOString()
 }
 
+/**
+ * O que vai para a Caixa da pessoa. Fila de equipe com responsável nomeado
+ * que não é ela (nem acompanhada por ela) fica de fora — ver
+ * pendenciasSeparadas e lib/caixa-filas.ts. Lembrete diário, resumo semanal,
+ * bot e contadores leem daqui: continuam batendo entre si.
+ */
 export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia[]> {
+  return (await pendenciasSeparadas(amb)).minhas
+}
+
+/** A Caixa (minhas) e as filas que a pessoa só pode ver (outras). */
+export async function pendenciasSeparadas(
+  amb: AmbientePendencias
+): Promise<{ minhas: Pendencia[]; outras: Pendencia[] }> {
+  const [lista, responsaveis, acompanha] = await Promise.all([
+    todasAsPendencias(amb),
+    lerResponsaveis(amb.client, amb.emp),
+    amb.usuarioId ? filasAcompanhadas(amb.client, amb.emp, amb.usuarioId) : Promise.resolve(new Set<string>()),
+  ])
+  const { minhas, outras } = separarPorResponsavel(lista, amb.usuarioId, responsaveis, acompanha)
+  // A marca "sem responsável" é um recado para quem pode nomear; para os
+  // outros seria só ruído (no começo, toda fila de equipe está assim).
+  if (podeAcessar(amb.permissoes, "permissoes", ["gestao_sistema"])) return { minhas, outras }
+  return { minhas: minhas.map((p) => (p.semResponsavel ? { ...p, semResponsavel: undefined } : p)), outras }
+}
+
+/** Todas as fontes a que a pessoa tem acesso, sem olhar o responsável. */
+async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> {
   const { client, emp, permissoes } = amb
   const p = permissoes as Record<string, unknown>
   const pode = (chave: string, alternativas: string[] = []) => podeAcessar(permissoes, chave, alternativas)
@@ -607,7 +640,6 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
     })
   }
 
-
   // Aquisição: ordens de compra que EU lancei e o avaliador devolveu (16/11).
   if (amb.usuarioId && pode("aquisicoes_compras_edicao", ["aquisicoes_compra_direta", "aquisicoes_comprador"])) {
     const usuarioId = amb.usuarioId
@@ -642,6 +674,7 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
       },
     })
   }
+
   // Aquisição: a fila do comprador (mesmo critério da Área do comprador):
   // Via Aquisição, não cancelada, não comprada — a cotar, em cotação ou cotada.
   if (pode("aquisicoes_comprador")) {
@@ -1202,14 +1235,21 @@ async function equipeCoordenada(client: SupabaseClient, emp: string, usuarioId: 
 
 /** Cacheada por requisição: o layout (contador) e a home (cartão) dividem a conta. */
 export const pendenciasDoUsuario = cache(async (sessao: SessaoPainel): Promise<Pendencia[]> => {
-  return pendenciasPara({
-    client: await createAdminClient(),
-    emp: await tenantAtual(),
-    permissoes: sessao.permissoes,
-    email: String(sessao.usuario.email ?? sessao.user.email ?? ""),
-    usuarioId: String(sessao.usuario.id),
-  })
+  return (await pendenciasSeparadasDoUsuario(sessao)).minhas
 })
+
+/** Cacheada por requisição: a Caixa e o bloco "Outras filas" saem da mesma conta. */
+export const pendenciasSeparadasDoUsuario = cache(
+  async (sessao: SessaoPainel): Promise<{ minhas: Pendencia[]; outras: Pendencia[] }> => {
+    return pendenciasSeparadas({
+      client: await createAdminClient(),
+      emp: await tenantAtual(),
+      permissoes: sessao.permissoes,
+      email: String(sessao.usuario.email ?? sessao.user.email ?? ""),
+      usuarioId: String(sessao.usuario.id),
+    })
+  }
+)
 
 export function totalPendencias(lista: Pendencia[]): number {
   return lista.reduce((s, p) => s + p.quantidade, 0)

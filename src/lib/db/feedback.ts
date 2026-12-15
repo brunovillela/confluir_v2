@@ -70,6 +70,7 @@ export async function registrarFeedback(
       texto: `${nome} enviou ${dados.tipo === "problema" ? "um relato de problema" : "uma sugestão"} sobre o sistema: ${titulo}`,
       link: `/painel/ferramentas/demandas/${id}`,
       evento: "feedback_sistema",
+      fila: "relatos_sistema",
       assunto: `${rotulo} relatado no Confluir`,
       exceto: sessao.usuario.id,
     })

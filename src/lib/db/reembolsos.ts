@@ -303,6 +303,7 @@ export async function criarReembolso(
       texto: `${nomes.get(novo.funcionario_id) ?? "Um funcionário"} pediu reembolso de ${formatarMoeda(novo.valor_solicitado)} (${tipo.nome}, despesa de ${formatarData(novo.despesa_paga_em)}): ${novo.descricao}`.slice(0, 300),
       link: reembolsoId ? `/painel/pessoal/reembolsos/${reembolsoId}` : "/painel/pessoal/reembolsos",
       evento: "pendencia_pessoal",
+      fila: "reembolsos_pessoal",
       assunto: "Reembolso do ACT a avaliar",
       exceto: novo.funcionario_id,
       // Aprovar (valor reembolsável, contracheque sugerido) ou reprovar pelo Telegram.

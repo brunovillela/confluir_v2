@@ -18,6 +18,9 @@ import "server-only"
  * receberam a policy na parte 1.
  */
 export const TABELAS_TENANT: ReadonlySet<string> = new Set([
+  // Caixa de entrada por responsável (20261215190843_caixa_responsaveis_filas.sql).
+  "plataforma_filas_responsaveis",
+  "plataforma_filas_acompanhadas",
   // Gestão › Inteligência Artificial (20261119160334_gestao_ia.sql).
   "ia_config",
   "ia_uso",

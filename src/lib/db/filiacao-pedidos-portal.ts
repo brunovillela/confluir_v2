@@ -138,6 +138,7 @@ export async function registrarPedidoPortal(p: {
         : "Mudança de emprego informada pelo portal: confira e atualize o vínculo na ficha do filiado.",
     link: `/painel/filiados/${p.filiacaoId}#pedidos-portal`,
     evento: "pendencia_filiacao",
+    fila: "filiacao_pedidos_portal",
     assunto: p.tipo === "desfiliacao" ? "Pedido de desfiliação pelo portal" : "Mudança de emprego pelo portal",
   }).catch(() => 0)
   return { id: String(data.id) }

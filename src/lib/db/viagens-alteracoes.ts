@@ -123,6 +123,7 @@ export async function pedirAlteracao(
       texto: `${quem} pediu ${tipo === "cancelamento" ? "o cancelamento" : "uma alteração"} da viagem nº ${v.numero ?? "—"} (${v.beneficiarioNome}).`,
       link: `/painel/institucional/viagens/${v.id}`,
       evento: "pendencia_viagens",
+      fila: "viagens",
       assunto: `Viagem nº ${v.numero ?? ""}: pedido de ${tipo === "cancelamento" ? "cancelamento" : "alteração"}`,
       exceto: usuarioId,
     })

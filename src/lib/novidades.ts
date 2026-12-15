@@ -65,8 +65,11 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-15",
-    titulo: "Área do associado: textos fiéis à regra e canais certos; Manual: as viagens de uma pessoa",
+    titulo: "Caixa de entrada por responsável; Área do associado: textos fiéis à regra e canais certos; Manual: as viagens de uma pessoa",
     itens: [
+      { modulo: "Gestão", texto: "Quem cuida de quê: nova página para a administração nomear os responsáveis por cada fila da Caixa de entrada, por área ou por fila. A fila com responsável vai só para ele, na Caixa e nos avisos de pedido novo; sem responsável, continua indo para todos com acesso." },
+      { modulo: "Geral", texto: "Caixa de entrada: as filas que têm outro responsável ficam recolhidas em \"Outras filas que você pode ver\", fora do número e do lembrete, com o botão Acompanhar para trazê-las de volta." },
+      { modulo: "Manual", texto: "Gestão: nova página Quem cuida de quê." },
       { modulo: "Portal do associado", texto: "Antes de concluir o primeiro acesso, os caminhos para falar com o sindicato (Votação, Privacidade e dados, comprovante da oposição, tela de erro e o artigo de boas-vindas da Ajuda) levam aos canais de O sindicato, e não ao Atendimento, que só abre depois. Quando levam ao Atendimento, o formulário já vem aberto." },
       { modulo: "Portal do associado", texto: "Atendimento: o endereço antigo do pedido de desfiliação leva a Minha filiação, onde o pedido sai com o motivo e não se repete. Quem chega de outra página com um assunto que a entidade não oferece encontra Outro assunto ou escolhe o assunto; o formulário nunca vem com Saúde marcado por engano." },
       { modulo: "Portal do associado", texto: "Acompanhamento da filiação: as confirmações e os erros não se repetem ao recarregar a página, e a desistência da filiação coletiva mostra a data e o protocolo conferidos no cadastro. Sem o Atendimento disponível, o cartão Fale com a entidade abre com um aviso de que o atendimento pelo portal não está habilitado, mostra as conversas só para leitura e aponta os canais da entidade." },
