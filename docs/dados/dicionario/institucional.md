@@ -17,7 +17,7 @@
 | [patrimonio_nota_fiscal](#patrimonio_nota_fiscal) | — | Notas fiscais de entrada e saída de bens patrimoniais, com fornecedor e arquivo. Migradas do Bubble. |
 | [patrimonio_recinto](#patrimonio_recinto) | — | Ambientes físicos das sedes (salas, auditórios) onde ficam os bens; base dos espaços de cessão. Migrado do Bubble. |
 | [patrimonio_recinto_responsavel](#patrimonio_recinto_responsavel) | trabalhista | Funcionário responsável por cada recinto e período. Migrado do Bubble; usado em Patrimônio e Espaços. |
-| [viagens_alteracoes](#viagens_alteracoes) | — | Pedidos de alteração ou cancelamento feitos por quem viaja (ou por quem pediu) depois que o atendimento começou, com a resposta da equipe de… |
+| [viagens_alteracoes](#viagens_alteracoes) | identificação | Pedidos de alteração ou cancelamento feitos por quem viaja (ou por quem pediu) depois que o atendimento começou, com a resposta da equipe de… |
 | [viagens_config](#viagens_config) | identificação | Configuração de Viagens por entidade (uma linha): aviso de pedidos novos, antecedência e orientações. |
 | [viagens_faturas](#viagens_faturas) | — | Fatura de agência/operadora que cobre itens de viagem. Vira aquisição direta em Compras e ordem de pagamento com rateio. |
 | [viagens_itens](#viagens_itens) | identificação, **sensível: saúde** | Cada trecho de passagem (aérea ou rodoviária) ou estadia de hospedagem de uma viagem. |
@@ -330,7 +330,7 @@ Funcionário responsável por cada recinto e período. Migrado do Bubble; usado 
 
 Pedidos de alteração ou cancelamento feitos por quem viaja (ou por quem pediu) depois que o atendimento começou, com a resposta da equipe de viagens.
 
-- **LGPD:** nenhum dado pessoal
+- **LGPD:** identificação · titulares: diretores, funcionários e convidados que viajam
 - **RLS:** ligado · policies: `tenant_isolation`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
@@ -344,7 +344,7 @@ Pedidos de alteração ou cancelamento feitos por quem viaja (ou por quem pediu)
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 | `resolvido_em` | timestamp with time zone | sim |  |  |  |  |
 | `resolvido_por` | uuid | sim |  | → usuarios |  |  |
-| `resposta` | text | sim |  |  |  | Resposta da equipe ao marcar como resolvido; vai no aviso a quem pediu. |
+| `resposta` | text | sim |  |  | identificação | Resposta da equipe ao marcar como resolvido; vai no aviso a quem pediu. |
 
 Checks: `viagens_alteracoes_resposta_check` `CHECK (((resposta IS NULL) OR (char_length(resposta) <= 2000)))`; `viagens_alteracoes_texto_check` `CHECK (((char_length(texto) >= 1) AND (char_length(texto) <= 2000)))`; `viagens_alteracoes_tipo_check` `CHECK ((tipo = ANY (ARRAY['alteracao'::text, 'cancelamento'::text])))`
 

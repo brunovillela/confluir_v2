@@ -3,7 +3,7 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { avisar } from "@/lib/db/avisos"
-import { esquemaAusente, hojeSP, texto } from "@/lib/db/comum"
+import { esquemaAusente, hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import { mapItem } from "@/lib/db/viagens"
 import { blocoItem } from "@/lib/db/viagens-atendimento"
 import { enviarEmail, type ContextoEmail } from "@/lib/email"
@@ -25,22 +25,32 @@ export async function lembrarViagensProximas(
   contexto: ContextoEmail
 ): Promise<{ viagens: number; avisos: number }> {
   const hoje = hojeSP()
-  const { data, error } = await client
-    .from("viagens_solicitacoes")
-    .select(
-      "id, numero, motivo, situacao, lembrete_em, beneficiario_tipo, beneficiario_usuario_id, convidado_nome, convidado_email, viagens_itens(*, fornecedor:empresa!viagens_itens_fornecedor_id_fkey(nome_fantasia, nome_razao))"
+  // Lê tudo antes de marcar: marcar no meio tiraria linhas do filtro e os
+  // lotes seguintes pulariam viagens. Viagem passada que nunca teve lembrete
+  // continua no filtro, por isso não dá para parar nos primeiros 1.000.
+  let linhas: Record<string, unknown>[]
+  try {
+    linhas = await lerEmLotes((de, ate) =>
+      client
+        .from("viagens_solicitacoes")
+        .select(
+          "id, numero, motivo, situacao, lembrete_em, beneficiario_tipo, beneficiario_usuario_id, convidado_nome, convidado_email, viagens_itens(*, fornecedor:empresa!viagens_itens_fornecedor_id_fkey(nome_fantasia, nome_razao))"
+        )
+        .eq("emp_proprietaria_id", tenantId)
+        .eq("situacao", "atendida")
+        .is("lembrete_em", null)
+        .order("id")
+        .range(de, ate)
     )
-    .eq("emp_proprietaria_id", tenantId)
-    .eq("situacao", "atendida")
-    .is("lembrete_em", null)
-  if (error) {
-    if (!esquemaAusente(error) && error.code !== "42703") console.error("lembrarViagensProximas:", error.message)
+  } catch (e) {
+    const erro = e as { message?: string; code?: string }
+    if (!esquemaAusente(erro) && erro.code !== "42703") console.error("lembrarViagensProximas:", erro.message)
     return { viagens: 0, avisos: 0 }
   }
 
   let viagens = 0
   let avisos = 0
-  for (const l of (data ?? []) as Record<string, unknown>[]) {
+  for (const l of linhas) {
     const itens = ((l.viagens_itens ?? []) as Record<string, unknown>[]).map(mapItem).sort((a, b) => a.ordem - b.ordem)
     const v = {
       numero: l.numero === null || l.numero === undefined ? null : Number(l.numero),
