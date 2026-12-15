@@ -4,6 +4,12 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 15/12/2026 — Manual: as viagens de uma pessoa
+
+### Manual
+
+- Viagens › Atendimento: nova seção sobre o cartão Viagens e hospedagens — o quadro por ano e as últimas viagens de uma pessoa, onde ele aparece (ficha do diretor, página do funcionário e Minhas viagens) e quem vê os valores.
+
 ## 11/12/2026 — Nome do filiado abre o cadastro nas listas
 
 ### Geral

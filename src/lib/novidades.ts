@@ -64,6 +64,13 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-15",
+    titulo: "Manual: as viagens de uma pessoa",
+    itens: [
+      { modulo: "Manual", texto: "Viagens › Atendimento: nova seção sobre o cartão Viagens e hospedagens — o quadro por ano e as últimas viagens de uma pessoa, onde ele aparece (ficha do diretor, página do funcionário e Minhas viagens) e quem vê os valores." },
+    ],
+  },
+  {
     id: "2026-12-11",
     titulo: "Nome do filiado abre o cadastro nas listas",
     itens: [
