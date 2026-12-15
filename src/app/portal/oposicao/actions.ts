@@ -142,6 +142,12 @@ export async function confirmarCodigoFiliado(
   const emails = (filiado?.emails ?? []).slice(0, MAX_EMAILS_FILIADO)
   // CPF sem cadastro: a mesma mensagem de código errado (A7).
   if (emails.length === 0) {
+    // Sem este log, a recusa passava em branco (15/12/2026: ficha com e-mail
+    // estragado recusava todo código, até o certo, e nada aparecia nos logs).
+    console.error(
+      "[auth/codigo] código recusado:",
+      JSON.stringify({ motivo: "ficha_sem_email_valido", fluxo: "oposicao_filiado", filiado: Boolean(filiado) })
+    )
     return { erro: `Código inválido ou expirado. Os códigos valem ${textoValidade()}; se precisar, peça um novo.` }
   }
   const supabase = await createClient()

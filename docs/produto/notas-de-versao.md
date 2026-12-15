@@ -58,6 +58,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Ajuda: Como entrar diz que o código vai para os e-mails do cadastro (o pessoal e o da empresa) e que quem está com filiação, filiação coletiva ou desfiliação em andamento também entra para acompanhar. O artigo de desfiliação descreve as duas etapas depois do pedido.
 - Leitor de tela: avisos fixos (pausa de uma parte, recado do sindicato, primeiro acesso, Minha situação) não interrompem mais a leitura; o título da tela de entrada é lido como título da página; e, no computador, o menu lateral é anunciado como região de navegação.
 - Celular: botões pequenos ganharam área de toque de 44 px — Concluir o primeiro acesso, Sair e Enviar no acompanhamento, os Voltar da Oposição, Baixar meus dados e Enviar foto.
+- Oposição: o filiado com e-mail fora do padrão no cadastro, que informa um e-mail novo para receber o código, agora entra com o código recebido. Antes, o e-mail novo não ficava gravado no cadastro e qualquer código era recusado como inválido ou expirado.
 
 ### Manual
 

@@ -5,6 +5,7 @@ import { hojeSP } from "@/lib/db/comum"
 import { regrasDaCampanha, regrasDaEntidade } from "@/lib/db/oposicao-regras"
 import { nomesConferem } from "@/lib/db/votacao-primeiro-acesso"
 import { emailsDeEnvio } from "@/lib/email-cadastro"
+import { mensagemErro } from "@/lib/erro-amigavel"
 import { padraoDaDecisao } from "@/lib/oposicao-constantes"
 import { motivoNascimentoSuspeito } from "@/lib/saude-cadastros"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -123,13 +124,29 @@ export async function liberarFiliadoSemEmail(d: {
   const campos: Record<string, string> = { email_pessoal: d.email }
   // Sem nascimento na ficha: o informado entra (o suspeito não é sobrescrito).
   if (soPeloNome && !nascFicha) campos.nascimento_data = d.nascimento
-  const { error } = await admin
+  // A ficha pode ter um e-mail ESTRAGADO (ex.: "fulanozøea@gmail.com"), que a
+  // régua de lib/email-cadastro.ts descarta — por isso a pessoa caiu aqui. Antes
+  // (até 15/12/2026) o update só valia com o campo vazio: com o estragado, não
+  // gravava nada, sem erro, e a conferência do código recusava qualquer código
+  // ("inválido ou expirado"). Agora substitui o valor que foi lido, desde que
+  // ninguém o tenha mudado no meio, e confere que uma linha foi gravada.
+  const emailAnterior = (ficha.email_pessoal ?? "").trim()
+  let atualizacao = admin
     .from("filiacoes")
     .update(campos)
     .eq("id", ficha.id)
     .eq("emp_proprietaria_id", emp)
-    .or("email_pessoal.is.null,email_pessoal.eq.")
-  if (error) return { erro: "Não foi possível registrar o seu e-mail. Tente de novo." }
+  atualizacao = ficha.email_pessoal
+    ? atualizacao.eq("email_pessoal", ficha.email_pessoal)
+    : atualizacao.or("email_pessoal.is.null,email_pessoal.eq.")
+  const { data: gravadas, error } = await atualizacao.select("id")
+  if (error || !gravadas?.length) {
+    console.error(
+      "[oposicao] e-mail novo do filiado sem e-mail não gravado:",
+      error ? mensagemErro(error) : "nenhuma linha atualizada"
+    )
+    return { erro: "Não foi possível registrar o seu e-mail. Tente de novo." }
+  }
   const agora = new Date().toISOString()
   const como = soPeloNome
     ? `Identidade ${MARCA_SO_PELO_NOME} (a ficha não tinha data de nascimento confiável)${campos.nascimento_data ? `; nascimento informado (${d.nascimento.split("-").reverse().join("/")}) gravado na ficha` : ""}`
@@ -138,7 +155,7 @@ export async function liberarFiliadoSemEmail(d: {
     filiacao_id: ficha.id,
     data: agora,
     tipo: "Atualização cadastral",
-    descricao: `E-mail pessoal informado pelo próprio filiado ao entrar na Oposição à contribuição: ${d.email}. ${como}. O acesso só se conclui com o código enviado a esse e-mail.`,
+    descricao: `E-mail pessoal informado pelo próprio filiado ao entrar na Oposição à contribuição: ${d.email}${emailAnterior ? ` (substitui "${emailAnterior}", fora do formato de e-mail)` : ""}. ${como}. O acesso só se conclui com o código enviado a esse e-mail.`,
     emp_proprietaria_id: emp,
     created_at: agora,
     modified_at: agora,
