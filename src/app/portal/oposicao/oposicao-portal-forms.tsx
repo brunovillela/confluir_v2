@@ -16,6 +16,7 @@ import { mascaraCpf } from "@/lib/mascaras"
 import { descritoPor, renovarTurnstile } from "../campos-entrada"
 import {
   confirmarCodigoFiliado,
+  confirmarCodigoFiliadoSemEmail,
   confirmarCodigoTrabalhador,
   enviarCodigoFiliadoSemEmail,
   enviarCodigoTrabalhador,
@@ -44,14 +45,21 @@ const ESPERA_REENVIO_S = 60
 export function AcessoPorCpf({ voltar }: { voltar?: string } = {}) {
   const [cpf, setCpf] = useState("")
   const [cpfTocado, setCpfTocado] = useState(false)
-  const [rota, setRota] = useState<{ rota: NonNullable<EstadoEntradaCpf["rota"]>; cpf: string; aviso?: string; serie: number } | null>(null)
+  const [rota, setRota] = useState<{
+    rota: NonNullable<EstadoEntradaCpf["rota"]>
+    cpf: string
+    aviso?: string
+    /** Filiado sem e-mail: a entidade faz o e-mail aguardar a equipe (15/12/2026). */
+    aguarda?: boolean
+    serie: number
+  } | null>(null)
   const [espera, setEspera] = useState(0)
   const formCpf = useRef<HTMLFormElement>(null)
   const [estado, acao, pendente] = useActionState(async (prev: EstadoEntradaCpf, fd: FormData) => {
     const r = await identificarCpf(prev, fd)
     renovarTurnstile(formCpf.current)
     if (r.rota && r.cpf) {
-      setRota((a) => ({ rota: r.rota!, cpf: r.cpf!, aviso: r.ok, serie: (a?.serie ?? 0) + 1 }))
+      setRota((a) => ({ rota: r.rota!, cpf: r.cpf!, aviso: r.ok, aguarda: r.aguarda, serie: (a?.serie ?? 0) + 1 }))
       if (r.rota === "filiado") setEspera(ESPERA_REENVIO_S)
     }
     return r
@@ -148,9 +156,9 @@ export function AcessoPorCpf({ voltar }: { voltar?: string } = {}) {
             <>
               <Alert variant="info">
                 <AlertDescription>
-                  Você é filiado, mas o seu cadastro está sem e-mail. Confirme o seu nome completo e a data de
-                  nascimento, como estão no cadastro, e informe um e-mail seu: ele passa a ser o e-mail do seu
-                  cadastro e recebe o código de acesso.
+                  {rota.aguarda
+                    ? "Você é filiado, mas o seu cadastro está sem e-mail. Confirme o seu nome completo e a data de nascimento, como estão no cadastro, e informe um e-mail seu para receber o código de acesso. Ele vale só para a Oposição até o sindicato confirmar que é seu; depois disso, passa a ser o e-mail do seu cadastro."
+                    : "Você é filiado, mas o seu cadastro está sem e-mail. Confirme o seu nome completo e a data de nascimento, como estão no cadastro, e informe um e-mail seu: ele passa a ser o e-mail do seu cadastro e recebe o código de acesso."}
                 </AlertDescription>
               </Alert>
               <FormFiliadoSemEmail key={rota.serie} cpf={rota.cpf} voltar={voltar} />
@@ -556,17 +564,34 @@ function FormTrabalhador({ voltar, cpfFixo }: { voltar?: string; cpfFixo?: strin
 /**
  * Filiado ativo sem e-mail no cadastro (22/11/2026): nome e nascimento
  * conferidos com a ficha e um e-mail novo, que vai para o cadastro e recebe o
- * código. Sem nascimento na ficha, vale a decisão "Filiado sem e-mail no
+ * código — ou, se a entidade escolheu (15/12/2026), recebe o código e aguarda
+ * a equipe confirmar, valendo só para a Oposição até lá. Sem nascimento na ficha, vale a decisão "Filiado sem e-mail no
  * cadastro" da campanha (ou o padrão da entidade).
  */
 function FormFiliadoSemEmail({ cpf, voltar }: { cpf: string; voltar?: string }) {
   const [nome, setNome] = useState("")
   const [nascimento, setNascimento] = useState("")
   const [email, setEmail] = useState("")
-  const [pedido, setPedido] = useState<{ email: string; aviso?: string; serie: number } | null>(null)
+  // O que foi pedido: o e-mail, e nome e nascimento como enviados — com o
+  // e-mail aguardando a equipe, o servidor confere tudo de novo depois do código.
+  const [pedido, setPedido] = useState<{
+    email: string
+    nome: string
+    nascimento: string
+    aguarda: boolean
+    aviso?: string
+    serie: number
+  } | null>(null)
   const formPedido = useRef<HTMLFormElement>(null)
   const pedidoCodigo = usePedidoCodigo(formPedido, enviarCodigoFiliadoSemEmail, (fd, r) =>
-    setPedido((p) => ({ email: r.email ?? String(fd.get("email") ?? ""), aviso: r.ok, serie: (p?.serie ?? 0) + 1 }))
+    setPedido((p) => ({
+      email: r.email ?? String(fd.get("email") ?? ""),
+      nome: String(fd.get("nome") ?? ""),
+      nascimento: String(fd.get("nascimento") ?? ""),
+      aguarda: r.aguarda === true,
+      aviso: r.ok,
+      serie: (p?.serie ?? 0) + 1,
+    }))
   )
 
   return (
@@ -629,8 +654,12 @@ function FormFiliadoSemEmail({ cpf, voltar }: { cpf: string; voltar?: string }) 
           key={pedido.serie}
           idPrefixo="s"
           aviso={pedido.aviso}
-          confirmar={confirmarCodigoFiliado}
-          ocultos={{ cpf, voltar: voltar ?? "" }}
+          confirmar={pedido.aguarda ? confirmarCodigoFiliadoSemEmail : confirmarCodigoFiliado}
+          ocultos={
+            pedido.aguarda
+              ? { cpf, voltar: voltar ?? "", nome: pedido.nome, nascimento: pedido.nascimento, email: pedido.email }
+              : { cpf, voltar: voltar ?? "" }
+          }
           email={pedido.email}
         />
       )}

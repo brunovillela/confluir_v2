@@ -230,7 +230,8 @@ async function conferirOposicao(
   opositorId: string,
   sessao: SessaoTrabalhador
 ): Promise<{ erro: string } | { c: Comprovante; aceitas: string | null }> {
-  const c = await obterComprovante(opositorId, sessao.cpf)
+  // A sessão cujo e-mail aguarda a equipe só assina o que ela mesma registrou.
+  const c = await obterComprovante(opositorId, sessao.cpf, sessao.emailAguardando ? sessao.email : null)
   if (!c) return { erro: "Oposição não encontrada." }
   if (c.situacao !== "aguardando_documento") {
     return { erro: "Esta oposição não está aguardando a carta assinada. Recarregue a página." }

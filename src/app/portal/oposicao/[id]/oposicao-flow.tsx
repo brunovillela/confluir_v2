@@ -64,6 +64,7 @@ export function OposicaoFlow({
   filiado,
   vinculos,
   fontesGerais = [],
+  podeDesistir = true,
 }: {
   campanha: CampanhaPublica
   videoUrl: string | null
@@ -75,6 +76,8 @@ export function OposicaoFlow({
   vinculos: VinculoAtivo[]
   /** Campanha sem fonte e não filiado: as fontes pagadoras da entidade (M5). */
   fontesGerais?: { id: string; nome: string }[]
+  /** Sem o "Não quero me opor": o e-mail da sessão aguarda a equipe (15/12/2026). */
+  podeDesistir?: boolean
 }) {
   // Decisão jurídica: com o vídeo dispensado, ele aparece sem tempo mínimo.
   const minimo = campanha.regras.video_minimo === "exigir" && videoTempo && videoTempo > 0 ? videoTempo : 0
@@ -301,20 +304,15 @@ export function OposicaoFlow({
           >
             Prosseguir com a oposição
           </Button>
-          <form
-            action={desistirAction} {...envio}
-          >
-            <input type="hidden" name="campanha_id" value={campanha.id} />
-            <Button
-              type="submit"
-              variant="ghost"
-              disabled={pendDesistir}
-              className="text-muted-foreground"
-            >
-              {pendDesistir && <Loader2 className="animate-spin" />}
-              Não quero me opor
-            </Button>
-          </form>
+          {podeDesistir && (
+            <form action={desistirAction} {...envio}>
+              <input type="hidden" name="campanha_id" value={campanha.id} />
+              <Button type="submit" variant="ghost" disabled={pendDesistir} className="text-muted-foreground">
+                {pendDesistir && <Loader2 className="animate-spin" />}
+                Não quero me opor
+              </Button>
+            </form>
+          )}
         </div>
       </div>
     )
@@ -414,7 +412,9 @@ export function OposicaoFlow({
               </SelectNativo>
               {!usaFontesCampanha && (
                 <p id="empregador-dica" className="text-muted-foreground text-xs">
-                  {filiado
+                  {/* Só é "do seu cadastro" quando a lista veio dos vínculos (o e-mail
+                      que aguarda a equipe vê as fontes da entidade). */}
+                  {filiado && vinculos.length > 0
                     ? "São as fontes pagadoras do seu cadastro. Se a atual não está na lista, escolha “Outra”."
                     : "Escolha a empresa onde você trabalha. Se ela não está na lista, escolha “Outra”."}
                 </p>

@@ -1,7 +1,7 @@
 import { createElement } from "react"
 import { renderToBuffer } from "@react-pdf/renderer"
 
-import { requireSessaoTrabalhador } from "@/lib/auth"
+import { emailDoRecorte, requireSessaoTrabalhador } from "@/lib/auth"
 import { hojeSP } from "@/lib/db/comum"
 import { obterComprovante, registrarAcessoDoTitular } from "@/lib/db/oposicao"
 import { obterOrganizacao } from "@/lib/db/organizacao"
@@ -30,7 +30,7 @@ export async function GET(
 ) {
   const sessao = await requireSessaoTrabalhador(`/portal/oposicao/comprovante/${(await params).id}`)
   const { id } = await params
-  const c = await obterComprovante(id, sessao.cpf)
+  const c = await obterComprovante(id, sessao.cpf, emailDoRecorte(sessao))
   if (!c) return new Response("Não encontrado", { status: 404 })
   await registrarAcessoDoTitular(c.id, "comprovante_pdf_baixado")
   if (c.situacao === "desistente") {

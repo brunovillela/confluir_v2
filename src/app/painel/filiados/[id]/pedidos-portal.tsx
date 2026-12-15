@@ -4,10 +4,17 @@ import { Inbox } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { resumoDoPedido, type DadosEmprego, type PedidoPortal } from "@/lib/db/filiacao-pedidos-portal"
+import {
+  resumoDoPedido,
+  rotuloTipoPedido,
+  type DadosEmail,
+  type DadosEmprego,
+  type PedidoPortal,
+} from "@/lib/db/filiacao-pedidos-portal"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 
-import { concluirPedidoAction, iniciarDesfiliacaoPedidoAction } from "./pedidos-portal-actions"
+import { BotaoArquivarEmailPedido, BotaoConfirmarEmailPedido } from "./botao-confirmar-email-pedido"
+import { concluirPedidoAction, confirmarEmailPedidoAction, iniciarDesfiliacaoPedidoAction } from "./pedidos-portal-actions"
 
 /**
  * Pedidos que o filiado fez pelo portal (revisão da Filiação, itens 32 e 34):
@@ -37,13 +44,25 @@ export function PedidosPortal({
             Pedidos pelo portal
           </CardTitle>
           <CardDescription>
-            O que o filiado pediu pelo portal e só a equipe faz. A conversa segue no atendimento, quando houver.
+            O que o filiado pediu pelo portal e só a equipe faz, e o e-mail informado na Oposição que aguarda a
+            confirmação. A conversa segue no atendimento, quando houver.
           </CardDescription>
         </CardHeader>
       )}
       <CardContent className={origem === "ficha" ? "grid gap-3" : "grid gap-3 pt-6"}>
         {pendentes.map((p) => (
-          <ItemPedido key={p.id} pedido={p} nomesEmpresas={nomesEmpresas} podeEditar={podeEditar} origem={origem} />
+          <ItemPedido
+            key={p.id}
+            pedido={p}
+            nomesEmpresas={nomesEmpresas}
+            podeEditar={podeEditar}
+            origem={origem}
+            outrosEmails={
+              p.tipo === "email"
+                ? pendentes.filter((o) => o.id !== p.id && o.tipo === "email" && o.filiacaoId === p.filiacaoId).length
+                : 0
+            }
+          />
         ))}
         {tratados.map((p) => (
           <p key={p.id} className="text-muted-foreground text-xs">
@@ -68,11 +87,14 @@ function ItemPedido({
   nomesEmpresas,
   podeEditar,
   origem,
+  outrosEmails = 0,
 }: {
   pedido: PedidoPortal
   nomesEmpresas: Map<string, string>
   podeEditar: boolean
   origem: "ficha" | "lista"
+  /** Outros e-mails pendentes da mesma ficha (a confirmação os arquiva). */
+  outrosEmails?: number
 }) {
   const ocultos = (
     <>
@@ -105,10 +127,21 @@ function ItemPedido({
             ·{" "}
           </>
         )}
-        <strong>{p.tipo === "desfiliacao" ? "Pedido de desfiliação" : "Mudança de emprego"}</strong>{" "}
+        <strong>{rotuloTipoPedido(p.tipo)}</strong>{" "}
         <span className="text-muted-foreground">em {formatarDataHora(p.criadoEm)}</span>
       </p>
       <p className="text-sm">{resumoDoPedido(p.tipo, p.dados, empresaDo(p, nomesEmpresas))}</p>
+      {p.tipo === "email" && (
+        <p className="text-muted-foreground text-xs">
+          Filiado sem e-mail no cadastro que entrou na Oposição: o código desse e-mail foi conferido, mas a identidade
+          só foi conferida{" "}
+          {(p.dados as Partial<DadosEmail>).soPeloNome
+            ? "pelo nome (a ficha não tinha nascimento confiável)"
+            : "por nome e data de nascimento"}
+          . Até a confirmação, o e-mail vale só para a Oposição. Confira com a pessoa (telefone, atendimento presencial)
+          antes de confirmar.
+        </p>
+      )}
       {p.atendimentoId && (
         <p className="text-xs">
           <Link href={`/painel/filiados/atendimentos/${p.atendimentoId}`} className="underline">
@@ -125,6 +158,22 @@ function ItemPedido({
                 Iniciar a desfiliação
               </Button>
             </form>
+          ) : p.tipo === "email" ? (
+            <form action={confirmarEmailPedidoAction}>
+              {ocultos}
+              <BotaoConfirmarEmailPedido
+                email={String((p.dados as Partial<DadosEmail>).email ?? "")}
+                nascimento={
+                  (p.dados as Partial<DadosEmail>).nascimentoInformado
+                    ? formatarData((p.dados as Partial<DadosEmail>).nascimentoInformado ?? null)
+                    : null
+                }
+                outros={outrosEmails}
+                size="sm"
+              >
+                Confirmar o e-mail
+              </BotaoConfirmarEmailPedido>
+            </form>
           ) : (
             novoVinculo && (
               <Button asChild size="sm" variant="outline">
@@ -140,9 +189,21 @@ function ItemPedido({
                 Marcar como tratado
               </Button>
             )}
-            <Button type="submit" name="situacao" value="arquivado" size="sm" variant="ghost">
-              {p.tipo === "desfiliacao" ? "Arquivar (desistiu ou não se aplica)" : "Arquivar"}
-            </Button>
+            {p.tipo === "email" ? (
+              <BotaoArquivarEmailPedido
+                email={String((p.dados as Partial<DadosEmail>).email ?? "")}
+                name="situacao"
+                value="arquivado"
+                size="sm"
+                variant="ghost"
+              >
+                Arquivar (não confirmar)
+              </BotaoArquivarEmailPedido>
+            ) : (
+              <Button type="submit" name="situacao" value="arquivado" size="sm" variant="ghost">
+                {p.tipo === "desfiliacao" ? "Arquivar (desistiu ou não se aplica)" : "Arquivar"}
+              </Button>
+            )}
           </form>
         </div>
       )}

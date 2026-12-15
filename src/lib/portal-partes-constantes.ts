@@ -676,6 +676,19 @@ export const PARTES_PORTAL = [
         ajuda: "Desligado (padrão), só aparece para quem tem campanha aberta ou histórico de oposição.",
         padrao: false,
       },
+      {
+        // Análise de 10/12/2026, item 1 (decisão de 15/12/2026): como a
+        // entidade trata o e-mail do filiado sem e-mail no cadastro. Ligada
+        // é o comportamento de antes. Lida em lib/db/oposicao-acesso-cpf.ts
+        // (emailSemCadastroAguarda), sem recair no padrão quando a leitura
+        // falha: na dúvida, a entrada pede para tentar de novo.
+        chave: "email_sem_cadastro_direto",
+        tipo: "booleano",
+        rotulo: "E-mail do filiado sem e-mail entra direto no cadastro",
+        ajuda:
+          "Vale para o filiado ativo sem e-mail no cadastro que entra na Oposição informando nome, data de nascimento e um e-mail (como a identidade é conferida está em Oposição › Decisões jurídicas). Ligada: assim que nome e nascimento conferem, o e-mail vai para a ficha, antes de o código ser conferido; com ele a pessoa entra na Área do associado e nas votações, e os próximos códigos vão para esse e-mail. Desligada: a ficha não muda; depois do código, o e-mail vale só para a Oposição e aparece em Pedidos do portal até a equipe confirmar (ou arquivar). Até lá, esse e-mail não abre a Área do associado nem as votações, e a Oposição não mostra nem altera o cadastro (nem a fonte pagadora e a matrícula) nem oferece “Não quero me opor”. Mudar a opção não mexe nos e-mails já gravados.",
+        padrao: true,
+      },
     ],
   },
   {

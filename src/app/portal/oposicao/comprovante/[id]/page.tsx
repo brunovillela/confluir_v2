@@ -25,7 +25,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { ValidacaoAssinatura } from "@/lib/assinatura-pdf"
-import { requireSessaoTrabalhador } from "@/lib/auth"
+import { emailDoRecorte, requireSessaoTrabalhador } from "@/lib/auth"
 import { hojeSP } from "@/lib/db/comum"
 import { minhaOposicao, obterCampanhaPublica, obterComprovante, registrarAcessoDoTitular, type Comprovante } from "@/lib/db/oposicao"
 import { orientacoesDaCampanha } from "@/lib/db/oposicao-ciencia"
@@ -82,7 +82,7 @@ export default async function ComprovantePage({
 
   const sessao = await requireSessaoTrabalhador(`/portal/oposicao/comprovante/${(await params).id}`)
   const { id } = await params
-  const c = await obterComprovante(id, sessao.cpf)
+  const c = await obterComprovante(id, sessao.cpf, emailDoRecorte(sessao))
   if (!c) notFound()
   // Prova de que a pessoa viu o resultado (M9).
   await registrarAcessoDoTitular(c.id, "comprovante_visto")
@@ -108,7 +108,7 @@ export default async function ComprovantePage({
     // Sem unique em cpf+campanha, a mesma pessoa pode ter também uma oposição
     // de fato nesta campanha (legado, ou duas abas): vale a oposição, e esta
     // página não pode dizer que nenhuma foi registrada.
-    const vigente = await minhaOposicao(c.campanhaId, sessao.cpf)
+    const vigente = await minhaOposicao(c.campanhaId, sessao.cpf, emailDoRecorte(sessao))
     if (vigente && vigente.situacao !== "desistente" && vigente.id !== c.id) {
       redirect(`/portal/oposicao/comprovante/${vigente.id}`)
     }

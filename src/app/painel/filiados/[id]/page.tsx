@@ -386,15 +386,25 @@ export default async function FiliadoPage({
         )}
         {pedidoPortal && (
           <Alert
-            variant={pedidoPortal.startsWith("erro:") ? "destructive" : undefined}
-            className={pedidoPortal.startsWith("erro:") ? "mb-4" : "mb-4 border-success/40 text-success-fg"}
+            variant={
+              pedidoPortal.startsWith("erro:") ? "destructive" : pedidoPortal.startsWith("aviso:") ? "warning" : undefined
+            }
+            className={
+              pedidoPortal.startsWith("erro:") || pedidoPortal.startsWith("aviso:")
+                ? "mb-4"
+                : "mb-4 border-success/40 text-success-fg"
+            }
           >
             <AlertDescription>
               {pedidoPortal.startsWith("erro:")
                 ? decodeURIComponent(pedidoPortal.slice(5))
-                : pedidoPortal === "desfiliacao"
+                : pedidoPortal.startsWith("aviso:")
+                  ? `E-mail confirmado e gravado na ficha. ${decodeURIComponent(pedidoPortal.slice(6))}`
+                  : pedidoPortal === "desfiliacao"
                   ? "Desfiliação iniciada: informe a empresa e avance a etapa no Acompanhamento. O motivo do pedido foi para os vínculos abertos."
-                  : pedidoPortal === "aplicado"
+                  : pedidoPortal === "email"
+                    ? "E-mail confirmado e gravado na ficha. O nascimento informado e os outros e-mails arquivados, quando houve, ficaram no prontuário."
+                    : pedidoPortal === "aplicado"
                     ? "Pedido marcado como tratado. Ficou no prontuário."
                     : "Pedido arquivado. Ficou no prontuário."}
             </AlertDescription>

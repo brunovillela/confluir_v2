@@ -1,7 +1,7 @@
 import "server-only"
 
 import { cpfConfiavel } from "@/lib/cpf"
-import { hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
+import { hojeSP, lerEmLotes, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import {
   aplicarFiltrosOpositores,
   diaSP,
@@ -90,6 +90,12 @@ type ContextoCampanha = {
   porCpf: Map<string, number>
   /** Decisões jurídicas que valem na campanha. */
   regras: RegrasOposicao
+  /**
+   * Oposições registradas com o e-mail aguardando a equipe (15/12/2026) cujo
+   * e-mail ainda não foi confirmado em Pedidos do portal — o mesmo requisito
+   * do checklist da página da oposição.
+   */
+  emailNaoConfirmado?: Set<string>
 }
 
 async function contextoDaCampanha(campanhaId: string): Promise<ContextoCampanha | null> {
@@ -129,6 +135,47 @@ async function contextoDaCampanha(campanhaId: string): Promise<ContextoCampanha 
 }
 
 /**
+ * As oposições da campanha marcadas com o e-mail aguardando a equipe cujo
+ * e-mail não está confirmado agora (pendente, arquivado ou não encontrado).
+ * Só a aprovação em lote precisa disto (avaliarEmLote): fora do contexto da
+ * campanha, para uma falha aqui não derrubar a gestão nem o encerramento.
+ * Leituras em lotes (trilha paginada; oposições em fatias de 200 ids).
+ */
+async function emailsNaoConfirmadosDaCampanha(campanhaId: string): Promise<Set<string>> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const eventos = await lerEmLotes<{ opositor_id: string | null }>((de, ate) =>
+    admin
+      .from("oposicao_eventos")
+      .select("opositor_id")
+      .eq("emp_proprietaria_id", emp)
+      .eq("campanha_id", campanhaId)
+      .eq("evento", "email_aguardando_confirmacao")
+      .order("id")
+      .range(de, ate)
+  )
+  const ids = [...new Set(eventos.map((e) => texto(e.opositor_id)).filter((v): v is string => Boolean(v)))]
+  if (!ids.length) return new Set()
+  const linhas = await lerEmLotesPorIds<{ id: string; filiacao_id: string | null; email: string | null }>(ids, (fatia, de, ate) =>
+    admin
+      .from("oposicao_opositor")
+      .select("id, filiacao_id, email")
+      .eq("emp_proprietaria_id", emp)
+      .in("id", fatia)
+      .order("id")
+      .range(de, ate)
+  )
+  const { chaveEmailInformado, situacaoDosEmailsInformados } = await import("@/lib/db/filiacao-pedidos-portal")
+  const pares = linhas.map((l) => ({ id: String(l.id), filiacaoId: texto(l.filiacao_id) ?? "", email: texto(l.email) ?? "" }))
+  const estado = await situacaoDosEmailsInformados(pares)
+  return new Set(
+    pares
+      .filter((x) => estado.get(chaveEmailInformado(x.filiacaoId, x.email))?.situacao !== "aplicado")
+      .map((x) => x.id)
+  )
+}
+
+/**
  * As pendências que impedem aprovar sem olhar (o mesmo checklist da página
  * da oposição). Vazio = pode aprovar em lote.
  */
@@ -157,6 +204,7 @@ export function pendenciasParaAprovar(o: LinhaLote, ctx: ContextoCampanha): stri
     const problema = problemaDaAssinatura(o.assinatura_validacao as ValidacaoAssinatura | null, regras.assinaturas_aceitas)
     if (problema) p.push(problema.replace(/\.$/, "").toLowerCase())
   }
+  if (ctx.emailNaoConfirmado?.has(String(o.id))) p.push("e-mail informado na entrada ainda não confirmado pela equipe")
   return p
 }
 
@@ -257,6 +305,14 @@ export async function avaliarEmLote(dados: {
   if (!dados.aprovar && !motivo) return { ...vazio, erro: "Informe o motivo da reprovação." }
   const ctx = await contextoDaCampanha(dados.campanhaId)
   if (!ctx) return { ...vazio, erro: "Campanha não encontrada." }
+  if (dados.aprovar) {
+    // Sem saber quais e-mails estão confirmados, não se aprova em lote.
+    try {
+      ctx.emailNaoConfirmado = await emailsNaoConfirmadosDaCampanha(dados.campanhaId)
+    } catch (e) {
+      return { ...vazio, erro: `Falha ao conferir os e-mails informados na entrada: ${mensagemErro(e)}` }
+    }
+  }
   let linhas: LinhaLote[]
   try {
     linhas = await linhasDoAlvo(dados.campanhaId, dados.alvo)

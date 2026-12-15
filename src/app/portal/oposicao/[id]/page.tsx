@@ -16,7 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import type { ItemDoFormulario } from "@/app/portal/primeiro-acesso/regras"
-import { getSessaoPortal, getSessaoTrabalhador, requireSessaoTrabalhador } from "@/lib/auth"
+import { emailDoRecorte, getSessaoPortal, getSessaoTrabalhador, requireSessaoTrabalhador } from "@/lib/auth"
 import { origemValida } from "@/lib/oposicao-origem"
 import { hojeSP } from "@/lib/db/comum"
 import { listarTermos, type TermoVersao } from "@/lib/db/filiacao-termos"
@@ -83,10 +83,17 @@ export default async function RegistrarOposicaoPage({
 
   // Já se opôs → vai direto ao comprovante. Quem disse "não quero me opor"
   // continua podendo registrar enquanto o prazo estiver aberto (A14).
-  const minha = await minhaOposicao(id, sessao.cpf)
+  // A sessão cujo e-mail aguarda a equipe só vê o que ESTE e-mail registrou;
+  // registro de outro acesso ao mesmo CPF não aparece nem é refeito por aqui.
+  const minha = await minhaOposicao(id, sessao.cpf, emailDoRecorte(sessao))
   if (minha && minha.situacao !== "desistente") {
     redirect(`/portal/oposicao/comprovante/${minha.id}`)
   }
+  // Qualquer linha de outro acesso conta, inclusive "não quero me opor": a
+  // escolha registrada por outra pessoa não é refeita daqui (registrarOposicao
+  // também recusa).
+  const deOutroAcesso =
+    sessao.emailAguardando && !minha ? await minhaOposicao(id, sessao.cpf).then((o) => Boolean(o)) : false
   // Sem as decisões jurídicas tomadas, a campanha não recebe oposição. Quem
   // chega pelo link divulgado de uma campanha encerrada vai para o hub (as
   // oposições dela e as campanhas vigentes), em vez de uma página de erro.
@@ -104,14 +111,18 @@ export default async function RegistrarOposicaoPage({
   // Antes do fluxo (30/10/2026): instruções + aviso de privacidade ("Li e
   // quero prosseguir") e, do filiado, o termo da entidade e os dados.
   const entidade = await nomeEntidade()
-  const orientacoes = orientacoesDaCampanha(campanha, ehFiliado, entidade)
+  const orientacoes = orientacoesDaCampanha(campanha, ehFiliado, entidade, { emailAguardando: sessao.emailAguardando })
   const comVideo =
     Boolean(videoUrl) || (campanha.regras.video_minimo === "exigir" && Boolean(videoTempo && videoTempo > 0))
   let passo: "ciencia" | "dados" | "fluxo" = "fluxo"
   let pend: PendenciasDaOposicao | null = null
-  if (prazo === "aberto") {
+  if (prazo === "aberto" && !deOutroAcesso) {
     if (!(await cienciaRegistrada(id, sessao.cpf, orientacoes.hash))) passo = "ciencia"
-    else if (ehFiliado) {
+    else if (ehFiliado && sessao.emailAguardando) {
+      // E-mail aguardando a equipe (15/12/2026): o passo só explica e segue —
+      // o cadastro não é mostrado nem alterado por aqui.
+      if (!(await dadosConferidos(id, sessao.cpf))) passo = "dados"
+    } else if (ehFiliado) {
       pend = await pendenciasDaOposicao(sessao.cpf).catch((e) => {
         console.error("oposição: pendências do filiado", e)
         return null
@@ -120,9 +131,11 @@ export default async function RegistrarOposicaoPage({
     }
   }
   // Fonte e matrícula do cadastro (A103): só o filiado tem; o não filiado
-  // continua digitando. Se a leitura falhar, o formulário vem em branco.
+  // continua digitando. Se a leitura falhar, o formulário vem em branco. Com o
+  // e-mail aguardando a equipe, o cadastro não aparece: escolhe e digita como
+  // o não filiado.
   let vinculos: VinculoAtivo[] = []
-  if (ehFiliado && prazo === "aberto" && passo === "fluxo") {
+  if (ehFiliado && !sessao.emailAguardando && prazo === "aberto" && passo === "fluxo") {
     vinculos = await vinculosAtivos(sessao.cpf).catch((e) => {
       console.error("oposição: vínculos do filiado", e)
       return []
@@ -132,7 +145,7 @@ export default async function RegistrarOposicaoPage({
   // fontes pagadoras da entidade — antes nem via o campo e a oposição saía
   // sem empregador, fora da relação que vai ao RH.
   const fontesGerais =
-    passo === "fluxo" && !ehFiliado && prazo === "aberto" && campanha.fontes.length === 0
+    passo === "fluxo" && (!ehFiliado || sessao.emailAguardando) && prazo === "aberto" && campanha.fontes.length === 0
       ? await opcoesFontes().catch((e) => {
           console.error("oposição: fontes pagadoras", e)
           return []
@@ -167,6 +180,14 @@ export default async function RegistrarOposicaoPage({
                 ? `O prazo para se opor terminou em ${formatarData(campanha.prazo_fim)}.`
                 : "Esta campanha está sem prazo definido. Fale com a entidade."}
           </p>
+        ) : deOutroAcesso ? (
+          <Alert variant="info" role="note">
+            <AlertDescription>
+              Este CPF já tem um registro nesta campanha, feito por outro acesso. Enquanto o seu e-mail aguarda a
+              confirmação de {entidade}, ele não aparece por aqui. Procure {entidade}: com o seu e-mail confirmado,
+              o registro deste CPF aparece por aqui.
+            </AlertDescription>
+          </Alert>
         ) : (
           <div className="grid gap-4">
             {minha && (
@@ -182,7 +203,10 @@ export default async function RegistrarOposicaoPage({
             {passo === "ciencia" && (
               <PassoCiencia campanhaId={id} orientacoes={orientacoes} etapas={nomesDasEtapas(ehFiliado, comVideo)} />
             )}
-            {passo === "dados" && (
+            {passo === "dados" && sessao.emailAguardando && (
+              <PassoDadosAguardando campanhaId={id} entidade={entidade} etapas={nomesDasEtapas(ehFiliado, comVideo)} />
+            )}
+            {passo === "dados" && !sessao.emailAguardando && (
               <PassoDados
                 campanhaId={id}
                 pend={pend}
@@ -206,6 +230,7 @@ export default async function RegistrarOposicaoPage({
               filiado={ehFiliado}
               vinculos={vinculos}
               fontesGerais={fontesGerais}
+              podeDesistir={!sessao.emailAguardando}
             />
             )}
             {passo === "fluxo" && (
@@ -317,6 +342,29 @@ function PassoCiencia({
         <PerguntasFrequentes itens={orientacoes.perguntas} />
       </div>
       <CienciaForm campanhaId={campanhaId} hash={orientacoes.hash} />
+    </div>
+  )
+}
+
+/**
+ * Passo 2 do filiado cujo e-mail aguarda a equipe (opção da entidade,
+ * 15/12/2026): a identidade foi conferida por nome e nascimento, não pelo
+ * e-mail do cadastro — então o cadastro não aparece nem muda por aqui (nem a
+ * fonte e a matrícula da ficha, no passo seguinte).
+ */
+function PassoDadosAguardando({ campanhaId, entidade, etapas }: { campanhaId: string; entidade: string; etapas: string[] }) {
+  return (
+    <div className="grid gap-5">
+      <Etapas atual={1} etapas={etapas} />
+      <div className="grid gap-1">
+        <h2 className="text-base font-semibold">Seus dados</h2>
+        <p className="text-muted-foreground text-sm">
+          O e-mail que você informou aguarda a confirmação de {entidade}. Até lá, ele vale só para a Oposição, e o seu
+          cadastro não aparece nem é alterado por aqui. Para mudar os seus dados no cadastro, procure {entidade}. Siga
+          para registrar a sua oposição.
+        </p>
+      </div>
+      <ConfirmarDadosForm campanhaId={campanhaId} liberado rotulo="Continuar" />
     </div>
   )
 }

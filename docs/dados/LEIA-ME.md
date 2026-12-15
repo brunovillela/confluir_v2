@@ -2,7 +2,7 @@
 
 # Dicionário de dados do Confluir
 
-Gerado a partir do banco de produção (catálogo do Postgres + comentários). **523 tabelas** no schema `public`, **321** com dado pessoal (1709 colunas etiquetadas).
+Gerado a partir do banco de produção (catálogo do Postgres + comentários). **523 tabelas** no schema `public`, **321** com dado pessoal (1710 colunas etiquetadas).
 
 - Etiquetas LGPD: cada tabela termina o comentário com `[lgpd:<categorias>|titulares:<quem>]` e cada coluna com dado pessoal com `[lgpd:<categoria>]` (Onda A4).
 - Para mudar uma descrição ou classificação: migração com `comment on …` (`npm run db:nova`), aplicar, e `npm run db:dicionario`.
@@ -14,9 +14,9 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 
 | Categoria | Tabelas |
 |---|---|
-| identificação | 234 |
+| identificação | 235 |
 | **sensível: sindical** | 77 |
-| trabalhista | 66 |
+| trabalhista | 67 |
 | financeiro | 53 |
 | **credencial (nunca exportar)** | 22 |
 | **sensível: saúde** | 19 |

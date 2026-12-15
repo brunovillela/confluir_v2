@@ -103,7 +103,7 @@ para ele.
 | **Vídeo da campanha** | **Exigir o tempo mínimo** / **Mostrar sem exigir** | Exigir: o botão de prosseguir só libera depois do tempo cadastrado, contado com o vídeo tocando, e a trilha grava quanto a pessoa assistiu |
 | **Assinaturas aceitas na carta** | **Só pelo Confluir** / **Confluir ou carta assinada no gov.br/e-CPF** / **Só gov.br** / **gov.br ou e-CPF (ICP-Brasil)** | Pelo Confluir, a pessoa assina na própria página, sem baixar nem enviar PDF, e fica um certificado com QR code. Em "Só gov.br", carta com e-CPF vira pendência na avaliação |
 | **Prova exigida do não filiado** | **Nenhuma além do e-mail confirmado** / **Matrícula na fonte pagadora** / **Carta assinada** | Ver “Formalização” |
-| **Filiado sem e-mail no cadastro** | **Conferir nome e nascimento** (padrão) / **…sem nascimento na ficha, basta o nome** / **Sempre pelo sindicato** | Como entra o filiado ativo que não tem e-mail na ficha |
+| **Filiado sem e-mail no cadastro** | **Conferir nome e nascimento** (padrão) / **…sem nascimento na ficha, basta o nome** / **Sempre pelo sindicato** | Como entra o filiado ativo que não tem e-mail na ficha: a conferência de nome e nascimento. Com **…basta o nome**, o nascimento informado vai para a ficha (se o e-mail aguarda a equipe, só quando ela o confirmar). O que acontece com o e-mail que ele informa é outra escolha da entidade, em Filiados → Área do associado → Contribuição assistencial: vai direto para a ficha, assim que nome e nascimento conferem (antes de o código ser conferido), ou aguarda a equipe confirmar em Pedidos do portal, valendo até lá só para a Oposição |
 | **Permissões no painel** | **Uma permissão só** / **Separadas** | Ver “Onde fica e quem pode o quê” |
 
 Todas, menos **Filiado sem e-mail no cadastro** (que tem padrão), precisam
@@ -292,6 +292,7 @@ avaliador e motivo.
 | **Assinatura da carta conferida** | Se a assinatura é válida e o CPF do certificado confere |
 | **Identificação** | CPF válido e nome preenchido |
 | **Identidade conferida só pelo nome** | Aparece quando o filiado sem e-mail entrou sem nascimento na ficha. Confira antes de aprovar |
+| **E-mail informado na entrada** | Aparece quando o filiado sem e-mail no cadastro registrou a oposição com um e-mail que aguardava a confirmação da equipe (a entidade escolheu que esse e-mail aguarde). Mostra a situação de agora desse e-mail em **Pedidos do portal**, na ficha: **confirmado pela equipe**, com a data, conta como cumprido; **arquivado** sem confirmar (a identidade de quem registrou não foi confirmada), **ainda não confirmado** (aguardando) ou sem situação encontrada não contam — confira a identidade antes de aprovar. Com a ficha sem nascimento, pode aparecer junto com **Identidade conferida só pelo nome** |
 
 Para aprovar com a assinatura problemática (sem assinatura digital, inválida,
 CPF que não confere, e-CPF numa campanha só gov.br), a tela recusa da primeira
@@ -341,7 +342,12 @@ Acima da lista, o quadro **Avaliar em lote**:
 Só as **não avaliadas** mudam. Para aprovar, cada uma passa pelo mesmo checklist
 da página da oposição: a que tiver pendência fica de fora e aparece em
 **Ficaram de fora por pendência**, com o link e o motivo, para ser vista uma a
-uma. Os avisos aos trabalhadores saem aos poucos, nos minutos seguintes.
+uma. Fica de fora também a oposição cujo e-mail informado na entrada não está
+confirmado (aguardando ou arquivado), com o motivo "e-mail informado na entrada
+ainda não confirmado pela equipe". A marca **Identidade conferida só pelo
+nome** não segura a oposição no lote: se ela pesa para a entidade, abra essas
+oposições uma a uma antes de aprovar em lote. Os avisos aos trabalhadores saem
+aos poucos, nos minutos seguintes.
 
 ### Carta não enviada no prazo
 
@@ -491,9 +497,19 @@ Quando o serviço de envio não responde, a tela avisa e mostra o resto.
   prova, edite a própria campanha.
 - **"O trabalhador diz que registrou e não aparece."** Busque em
   **Atendimento**. "Aguardando documento" é quem ainda não mandou a carta; o
-  filtro padrão esconde os desistentes.
+  filtro padrão esconde os desistentes. Com o e-mail aguardando a equipe, a
+  Oposição mostra à pessoa só o que esse e-mail registrou: o registro do
+  mesmo CPF feito por outro acesso aparece só aqui no painel.
 - **"O código não chegou."** Use **Atendimento**. O filiado sem acesso ao
-  e-mail do cadastro precisa que a secretaria o atualize.
+  e-mail do cadastro precisa que a secretaria o atualize. Já o filiado sem
+  nenhum e-mail no cadastro informa um e-mail seu na própria entrada (veja
+  a decisão **Filiado sem e-mail no cadastro**).
+- **"Entrou na Oposição, mas a Área do associado e as votações não abrem."**
+  A entidade escolheu que o e-mail do filiado sem e-mail aguarde a equipe:
+  ele vale só para a Oposição até alguém usar **Confirmar o e-mail** em
+  **Pedidos do portal**, na ficha. Confira antes com a pessoa que o e-mail é
+  dela. Se a equipe arquivar o e-mail, a pessoa perde o acesso à Oposição por
+  ele na hora, e esse e-mail não serve de novo para a mesma ficha.
 - **"Aprovei em lote e algumas não mudaram."** Tinham pendência no checklist:
   estão em **Ficaram de fora por pendência**.
 - **"A carta nova não chegou depois de Pedir nova carta."** Confira o prazo:

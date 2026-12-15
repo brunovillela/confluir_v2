@@ -530,11 +530,12 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
           .or(`condicao_desde.is.null,condicao_desde.lt.${new Date(Date.now() - 30 * 86_400_000).toISOString()}`),
     })
     // Pedidos do portal (desfiliação, mudança de emprego) esperando a equipe
-    // (revisão da Filiação, itens 32 e 34).
+    // (revisão da Filiação, itens 32 e 34) e o e-mail informado na Oposição
+    // que aguarda a confirmação (15/12/2026).
     fontes.push({
       chave: "filiacao_pedidos_portal",
       titulo: "Pedidos do portal",
-      descricao: "Desfiliações e mudanças de emprego pedidas pelos filiados no portal",
+      descricao: "Desfiliações e mudanças de emprego pedidas pelos filiados no portal, e e-mails informados na Oposição",
       href: "/painel/filiados/pedidos-portal",
       tabela: "filiacao_solicitacoes_portal",
       montar: (q) => head(q).eq("situacao", "pendente"),

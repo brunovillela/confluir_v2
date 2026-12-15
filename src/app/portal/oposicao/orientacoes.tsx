@@ -67,7 +67,16 @@ export function CienciaForm({ campanhaId, hash }: { campanhaId: string; hash: st
 }
 
 /** Filiado: "Meus dados estão corretos" — liberado só com nada faltando. */
-export function ConfirmarDadosForm({ campanhaId, liberado }: { campanhaId: string; liberado: boolean }) {
+export function ConfirmarDadosForm({
+  campanhaId,
+  liberado,
+  rotulo = "Meus dados estão corretos — continuar",
+}: {
+  campanhaId: string
+  liberado: boolean
+  /** O texto do botão (o do e-mail que aguarda a equipe não afirma nada sobre o cadastro). */
+  rotulo?: string
+}) {
   const [estado, acao, pendente] = useActionState(confirmarDados, {})
   const envio = useEnvioFormulario(acao, estado)
   return (
@@ -81,7 +90,7 @@ export function ConfirmarDadosForm({ campanhaId, liberado }: { campanhaId: strin
       <div>
         <Button type="submit" disabled={pendente || !liberado}>
           {pendente ? <Loader2 className="animate-spin" /> : <Check />}
-          Meus dados estão corretos — continuar
+          {rotulo}
         </Button>
       </div>
       {!liberado && (

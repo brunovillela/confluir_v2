@@ -3993,7 +3993,7 @@
  "restricao:filiacao_solicitacoes_portal.filiacao_solicitacoes_portal_filiacao_id_fkey": "2ee46046c7e5cf7ab0d7a6f8e9c46d1d",
  "restricao:filiacao_solicitacoes_portal.filiacao_solicitacoes_portal_pkey": "4c6419b3704337bbfe50f018842a9ad3",
  "restricao:filiacao_solicitacoes_portal.filiacao_solicitacoes_portal_situacao_check": "da58317446f5ea34f7ea22126815f03d",
- "restricao:filiacao_solicitacoes_portal.filiacao_solicitacoes_portal_tipo_check": "e9217ed4e4af19f32022fa29eb36da32",
+ "restricao:filiacao_solicitacoes_portal.filiacao_solicitacoes_portal_tipo_check": "b394edb30331ca3ac9d8e9ce37f48f37",
  "restricao:filiacao_suspensoes.ck_filiacao_suspensoes_escopo": "03631a45c3c4f736305c5495ea79de55",
  "restricao:filiacao_suspensoes.filiacao_suspensoes_concedida_por_fkey": "23526e0b62057498a0ce453f9206c087",
  "restricao:filiacao_suspensoes.filiacao_suspensoes_emp_proprietaria_id_fkey": "c7645b025223f161f10f53b42748d9b3",

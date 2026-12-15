@@ -42,7 +42,7 @@
 | [filiacao_repasse_sem_valores](#filiacao_repasse_sem_valores) | identificação | Períodos em que uma fonte pagadora não tem valores a repassar ao sindicato (ex.: todos os trabalhadores se desfiliaram): o controle de envio… |
 | [filiacao_solicitacao_eventos](#filiacao_solicitacao_eventos) | **sensível: sindical**, identificação | Trilha de eventos de cada solicitação de filiação pela ficha pública (criada, código enviado, e-mail verificado, assinada, avaliada...), com… |
 | [filiacao_solicitacoes](#filiacao_solicitacoes) | **sensível: sindical**, identificação, trabalhista, **credencial (nunca exportar)** | Solicitações de filiação feitas pela ficha pública (/filiar) sem login: dados pessoais, vínculo, aceites LGPD e de desconto, verificação de … |
-| [filiacao_solicitacoes_portal](#filiacao_solicitacoes_portal) | **sensível: sindical** | Pedidos que o filiado faz pelo portal e a equipe trata: desfiliação (motivo) e mudança de emprego (empresa, matrícula, lotação, admissão). |
+| [filiacao_solicitacoes_portal](#filiacao_solicitacoes_portal) | **sensível: sindical**, trabalhista, identificação | Pedidos que o filiado faz pelo portal e a equipe trata: desfiliação (motivo), mudança de emprego (empresa, matrícula, lotação, admissão) e e… |
 | [filiacao_suspensoes](#filiacao_suspensoes) | **sensível: sindical**, financeiro, identificação | Dispensas concedidas a um filiado (por CPF) da regra de carência ou de inadimplência, total ou para um benefício, com vigência, motivo e rev… |
 | [filiacao_tl_aceites](#filiacao_tl_aceites) | **sensível: sindical**, identificação | Registro de cada aceite de termo (LGPD ou autorização de desconto) pelo filiado, com versão do termo, origem (portal, ficha pública, secreta… |
 | [filiacao_tl_desconto](#filiacao_tl_desconto) | — | Versões do termo de autorização de desconto da contribuição em folha, exibido na ficha de filiação pública. Origem Bubble. |
@@ -1109,9 +1109,9 @@ Checks: `filiacao_solicitacoes_caminho_check` `CHECK (((caminho IS NULL) OR (cam
 
 ## filiacao_solicitacoes_portal
 
-Pedidos que o filiado faz pelo portal e a equipe trata: desfiliação (motivo) e mudança de emprego (empresa, matrícula, lotação, admissão).
+Pedidos que o filiado faz pelo portal e a equipe trata: desfiliação (motivo), mudança de emprego (empresa, matrícula, lotação, admissão) e e-mail informado na Oposição à contribuição aguardando confirmação.
 
-- **LGPD:** **sensível: sindical** · titulares: filiados
+- **LGPD:** **sensível: sindical**, trabalhista, identificação · titulares: filiados
 - **RLS:** ligado · policies: `tenant_isolation`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
@@ -1119,8 +1119,8 @@ Pedidos que o filiado faz pelo portal e a equipe trata: desfiliação (motivo) e
 | 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
 | `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
 | `filiacao_id` | uuid | não |  | → filiacoes (**cascade**) |  |  |
-| `tipo` | text | não |  |  | **sensível: sindical** | desfiliacao ou emprego. |
-| `dados` | jsonb | não | `'{}'::jsonb` |  |  | O que a pessoa informou: motivo e detalhe da desfiliação; ou empresa, matrícula, cargo, lotação, admissão e saída da anterior. [lgpd:sensivel_sindical\|trabalhista] |
+| `tipo` | text | não |  |  | **sensível: sindical** | desfiliacao, emprego ou email (e-mail informado na Oposição, aguardando a equipe confirmar). |
+| `dados` | jsonb | não | `'{}'::jsonb` |  | **sensível: sindical**, trabalhista, identificação | O que a pessoa informou: motivo e detalhe da desfiliação; empresa, matrícula, cargo, lotação, admissão e saída da anterior; ou o e-mail, a conta de acesso que confirmou o código, como a identidade foi conferida e o nascimento informado. |
 | `atendimento_id` | uuid | sim |  |  |  | O atendimento do portal aberto junto, onde a conversa segue. |
 | `situacao` | text | não | `'pendente'::text` |  |  | pendente, aplicado (a equipe fez a mudança) ou arquivado (não se aplica, ou a pessoa desistiu). |
 | `resolucao` | text | sim |  |  | **sensível: sindical** | O que a equipe fez ou por que arquivou. |
@@ -1128,7 +1128,7 @@ Pedidos que o filiado faz pelo portal e a equipe trata: desfiliação (motivo) e
 | `resolvido_por` | uuid | sim |  |  | identificação | Quem tratou. |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 
-Checks: `filiacao_solicitacoes_portal_situacao_check` `CHECK ((situacao = ANY (ARRAY['pendente'::text, 'aplicado'::text, 'arquivado'::text])))`; `filiacao_solicitacoes_portal_tipo_check` `CHECK ((tipo = ANY (ARRAY['desfiliacao'::text, 'emprego'::text])))`
+Checks: `filiacao_solicitacoes_portal_situacao_check` `CHECK ((situacao = ANY (ARRAY['pendente'::text, 'aplicado'::text, 'arquivado'::text])))`; `filiacao_solicitacoes_portal_tipo_check` `CHECK ((tipo = ANY (ARRAY['desfiliacao'::text, 'emprego'::text, 'email'::text])))`
 
 Índices: `filiacao_solicitacoes_portal_filiacao_idx`, `filiacao_solicitacoes_portal_pendentes_idx`, `filiacao_solicitacoes_portal_pkey`
 

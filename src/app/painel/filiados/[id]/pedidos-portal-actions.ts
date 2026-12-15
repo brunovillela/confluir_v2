@@ -5,7 +5,7 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import { invalidarCachesDaFiliacao } from "@/lib/db/filiacao-caches"
-import { concluirPedido, iniciarDesfiliacaoDoPedido } from "@/lib/db/filiacao-pedidos-portal"
+import { concluirPedido, confirmarEmailDoPedido, iniciarDesfiliacaoDoPedido } from "@/lib/db/filiacao-pedidos-portal"
 
 /**
  * Pedidos do portal tratados pela ficha do filiado (revisão da Filiação,
@@ -30,6 +30,23 @@ export async function iniciarDesfiliacaoPedidoAction(fd: FormData): Promise<void
   if (!UUID.test(id) || !UUID.test(filiadoId)) redirect("/painel/filiados/pedidos-portal")
   const { erro } = await iniciarDesfiliacaoDoPedido(id, sessao.usuario.id as string)
   voltar(filiadoId, erro ? `erro:${encodeURIComponent(erro)}` : "desfiliacao", String(fd.get("origem") ?? "") || null)
+}
+
+/**
+ * E-mail informado na Oposição que aguardava a equipe (15/12/2026): vai para
+ * a ficha e passa a valer para a Área do associado e as votações.
+ */
+export async function confirmarEmailPedidoAction(fd: FormData): Promise<void> {
+  const sessao = await requirePermissao("filiacao_gestao")
+  const id = String(fd.get("pedido_id") ?? "")
+  const filiadoId = String(fd.get("filiado_id") ?? "")
+  if (!UUID.test(id) || !UUID.test(filiadoId)) redirect("/painel/filiados/pedidos-portal")
+  const { erro, aviso } = await confirmarEmailDoPedido(id, sessao.usuario.id as string)
+  voltar(
+    filiadoId,
+    erro ? `erro:${encodeURIComponent(erro)}` : aviso ? `aviso:${encodeURIComponent(aviso)}` : "email",
+    String(fd.get("origem") ?? "") || null
+  )
 }
 
 export async function concluirPedidoAction(fd: FormData): Promise<void> {

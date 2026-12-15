@@ -58,9 +58,17 @@ function textoAssinatura(regras: CampanhaParaOrientacao["regras"]): string {
 
 /**
  * As instruções da campanha para o perfil, na ordem em que as coisas
- * acontecem. Cada item é uma frase completa.
+ * acontecem. Cada item é uma frase completa. `emailAguardando`: o filiado
+ * sem e-mail cujo e-mail aguarda a equipe (15/12/2026) — o cadastro não
+ * aparece nem é alterado pela Oposição, então a instrução de conferir os
+ * dados muda, e o "Não quero me opor" não aparece (a última instrução diz
+ * isso); para todos os outros, o texto (e o hash da ciência) é o de antes.
  */
-export function instrucoesDaCampanha(c: CampanhaParaOrientacao, filiado: boolean): string[] {
+export function instrucoesDaCampanha(
+  c: CampanhaParaOrientacao,
+  filiado: boolean,
+  opcoes?: { emailAguardando?: boolean }
+): string[] {
   const exigeCarta = exigeDocumentoComRegras(c.modo_formalizacao, filiado, c.regras)
   const itens: string[] = []
   itens.push(
@@ -69,7 +77,11 @@ export function instrucoesDaCampanha(c: CampanhaParaOrientacao, filiado: boolean
   itens.push(
     "A oposição é pessoal: só você pode registrá-la, com o seu CPF e um e-mail seu. Ninguém registra por outra pessoa, e o sindicato não registra por você."
   )
-  if (filiado) {
+  if (filiado && opcoes?.emailAguardando) {
+    itens.push(
+      "O e-mail que você informou aguarda a confirmação do sindicato. Até lá, o seu cadastro não aparece nem é alterado por aqui; para mudar os seus dados, procure o sindicato."
+    )
+  } else if (filiado) {
     itens.push(
       "Antes de se opor, confira os seus dados no cadastro do sindicato. E-mail, telefone e endereço são obrigatórios; no endereço, comece pelo CEP, que preenche o resto."
     )
@@ -112,7 +124,9 @@ export function instrucoesDaCampanha(c: CampanhaParaOrientacao, filiado: boolean
     "As oposições aceitas vão em lista do sindicato para a empresa, que deixa de fazer o desconto. Desconto feito antes de a lista chegar à empresa é tratado entre você e a empresa."
   )
   itens.push(
-    'Se preferir não se opor, use "Não quero me opor". Enquanto o prazo estiver aberto, você pode voltar e registrar a oposição.'
+    filiado && opcoes?.emailAguardando
+      ? 'Se preferir não se opor, não precisa registrar nada. Enquanto o seu e-mail aguarda a confirmação do sindicato, a opção "Não quero me opor" não aparece por aqui.'
+      : 'Se preferir não se opor, use "Não quero me opor". Enquanto o prazo estiver aberto, você pode voltar e registrar a oposição.'
   )
   return itens
 }

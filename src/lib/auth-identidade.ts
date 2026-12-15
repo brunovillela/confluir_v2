@@ -49,6 +49,14 @@ export type ResultadoVinculo = { ok: true; identidade: Identidade } | { ok: fals
 /** Validade do vínculo pendente — a mesma do link/código de e-mail (2 h). */
 const PENDENCIA_SEGUNDOS = 7200
 
+/**
+ * Marca, no campo nome da pendência, do código pedido pelo filiado sem e-mail
+ * cujo e-mail aguarda a equipe (Oposição, 15/12/2026), seguida do id da ficha
+ * conferida. Só a confirmação desse fluxo a aceita; o consumo comum a ignora
+ * (nunca vira identidade, nem com o nome trocado pela marca).
+ */
+export const MARCA_PENDENCIA_EMAIL_AGUARDA = "oposicao_email_aguarda:"
+
 const ERRO_OUTRO_CPF =
   "Esta conta de acesso está vinculada a outro CPF. Procure o sindicato para regularizar o seu cadastro."
 const ERRO_CPF_EM_OUTRA_CONTA =
@@ -251,6 +259,10 @@ export async function consumirVinculoPendente(dados: {
       .eq("email", email)
   }
   if (!valida) return { identidade: await identidadeDaConta(dados.userId) }
+  // A do filiado sem e-mail que aguarda a equipe não é deste consumo.
+  if (String(valida.nome ?? "").startsWith(MARCA_PENDENCIA_EMAIL_AGUARDA)) {
+    return { identidade: await identidadeDaConta(dados.userId) }
+  }
 
   const r = await vincularIdentidade({
     userId: dados.userId,
@@ -261,4 +273,57 @@ export async function consumirVinculoPendente(dados: {
     por: "codigo",
   })
   return r.ok ? { identidade: r.identidade } : { erro: r.erro, identidade: null }
+}
+
+/**
+ * O vínculo pendente válido de um e-mail, SEM consumir (Oposição, filiado sem
+ * e-mail cujo e-mail aguarda a equipe: a action confere o par e-mail↔CPF
+ * registrado no pedido do código e só depois descarta — sem virar identidade).
+ */
+export async function vinculoPendenteDoEmail(
+  emailInformado: string
+): Promise<{ tipo: TipoIdentidade; cpf: string; nome: string | null } | null> {
+  const email = emailInformado.trim().toLowerCase()
+  if (!email) return null
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("auth_vinculos_pendentes")
+    .select("tipo, cpf, nome, expira_em")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("email", email)
+    .order("created_at", { ascending: false })
+  const agora = Date.now()
+  const valida = (data ?? []).find((p) => new Date(String(p.expira_em)).getTime() > agora)
+  return valida
+    ? { tipo: valida.tipo as TipoIdentidade, cpf: String(valida.cpf), nome: (valida.nome as string | null) ?? null }
+    : null
+}
+
+/** Descarta as pendências do e-mail (sem gravar identidade). */
+export async function descartarVinculoPendente(emailInformado: string): Promise<void> {
+  const email = emailInformado.trim().toLowerCase()
+  if (!email) return
+  const admin = await createAdminClient()
+  await admin
+    .from("auth_vinculos_pendentes")
+    .delete()
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("email", email)
+}
+
+/**
+ * Apaga a identidade "não filiado" DESTA conta com ESTE CPF — a autodeclaração
+ * de quem entrou como trabalhador antes de ter a filiação ativa. Usada só
+ * quando a mesma conta prova nome, nascimento e o código do e-mail como
+ * filiado sem e-mail (o e-mail aguardando a equipe vale mais que ela).
+ */
+export async function removerIdentidadeNaoFiliado(userId: string, cpf: string): Promise<void> {
+  const admin = await createAdminClient()
+  await admin
+    .from("auth_identidades")
+    .delete()
+    .eq("auth_user_id", userId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("tipo", "nao_filiado")
+    .eq("cpf", cpf.replace(/\D/g, ""))
 }

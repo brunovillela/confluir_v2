@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { podeNaOposicao, regrasDaCampanha, requireOposicao } from "@/lib/db/oposicao-regras"
+import { chaveEmailInformado, situacaoDosEmailsInformados } from "@/lib/db/filiacao-pedidos-portal"
 import { obterComprovante, obterOpositorDetalhe } from "@/lib/db/oposicao"
 import { dadosDaCarta } from "@/lib/db/oposicao-assinatura"
 import { cartaDaCampanha } from "@/lib/db/oposicao-carta"
@@ -57,8 +58,23 @@ export default async function OpositorPage({
     [...o.eventos].reverse().find((e) => e.evento === "aprovada" || e.evento === "reprovada")?.created_at ?? null
   // Filiado sem e-mail que entrou conferido só pelo nome (22/11/2026).
   const soPeloNome = o.eventos.some((e) => e.evento === "identidade_so_pelo_nome")
+  // Filiado sem e-mail cujo e-mail aguardava a equipe ao registrar (15/12/2026).
+  // O checklist mostra onde esse e-mail está AGORA (Pedidos do portal): a
+  // marca do registro não muda, a confirmação ou o arquivamento, sim.
+  const emailAguardando = o.eventos.some((e) => e.evento === "email_aguardando_confirmacao")
+  const estadoEmail =
+    emailAguardando && o.filiacaoId && o.email
+      ? ((
+          await situacaoDosEmailsInformados([{ filiacaoId: o.filiacaoId, email: o.email }]).catch((e) => {
+            console.error("oposição: situação do e-mail informado", e)
+            return null
+          })
+        )?.get(chaveEmailInformado(o.filiacaoId, o.email)) ?? null)
+      : null
+  const emailConfirmado = estadoEmail?.situacao === "aplicado"
   const algumProblema =
     soPeloNome ||
+    (emailAguardando && !emailConfirmado) ||
     q.noPrazo === false ||
     q.cartaNoPrazo === false ||
     q.outrasDoCpf > 0 ||
@@ -275,7 +291,21 @@ export default async function OpositorPage({
             {soPeloNome && (
               <Requisito
                 ok={false}
-                label="Identidade conferida só pelo nome: filiado sem e-mail e sem nascimento confiável na ficha, que cadastrou o e-mail ao entrar. Confira antes de aprovar."
+                label="Identidade conferida só pelo nome: filiado sem e-mail e sem nascimento confiável na ficha. Confira antes de aprovar."
+              />
+            )}
+            {emailAguardando && (
+              <Requisito
+                ok={emailConfirmado}
+                label={
+                  estadoEmail?.situacao === "aplicado"
+                    ? `E-mail informado na entrada confirmado pela equipe${estadoEmail.resolvidoEm ? ` em ${formatarData(estadoEmail.resolvidoEm)}` : ""}: ao registrar, filiado sem e-mail no cadastro, com o e-mail aguardando a confirmação.`
+                    : estadoEmail?.situacao === "arquivado"
+                      ? `E-mail informado na entrada arquivado pela equipe${estadoEmail.resolvidoEm ? ` em ${formatarData(estadoEmail.resolvidoEm)}` : ""}, sem confirmar: a identidade de quem registrou não foi confirmada. Confira antes de aprovar.`
+                      : estadoEmail?.situacao === "pendente"
+                        ? "E-mail ainda não confirmado: filiado sem e-mail no cadastro, que entrou com um e-mail que aguarda a confirmação da equipe (Pedidos do portal, na ficha). Confira a identidade antes de aprovar."
+                        : "E-mail aguardava a confirmação da equipe ao registrar (filiado sem e-mail no cadastro); a situação de agora não foi encontrada em Pedidos do portal. Confira a identidade antes de aprovar."
+                }
               />
             )}
           </ul>

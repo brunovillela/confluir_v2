@@ -66,7 +66,17 @@ export async function avisoDaSessaoSemPortal(): Promise<string | null> {
   } = await supabase.auth.getUser()
   if (!user) return null
   const identidade = await identidadeDaConta(user.id)
-  if (identidade?.tipo !== "filiado") return null
+  if (!identidade) {
+    // Filiado sem e-mail cujo e-mail informado na Oposição aguarda a equipe
+    // (opção da entidade, 15/12/2026): a conta provou o e-mail, não o
+    // cadastro — o portal segue fechado, e a tela diz por quê.
+    const { emailAguardandoDaConta } = await import("@/lib/db/filiacao-pedidos-portal")
+    const aguardando = await emailAguardandoDaConta(user.id, user.email).catch(() => null)
+    return aguardando
+      ? "O e-mail desta conta aguarda a confirmação do sindicato. Até lá, ele vale só para a Oposição à contribuição; a Área do associado abre depois que a equipe confirmar."
+      : null
+  }
+  if (identidade.tipo !== "filiado") return null
   const filiado = await buscarFiliadoPorCpf(identidade.cpf)
   if (!filiado || filiado.ativo) return null
   return mensagemFiliacaoNaoAtiva(await emFiliacaoColetiva(identidade.cpf))

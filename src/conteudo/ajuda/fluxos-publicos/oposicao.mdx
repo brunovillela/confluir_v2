@@ -25,12 +25,28 @@ e-mail**; **Reenviar código** pede outro.
   </Passo>
   <Passo titulo="Filiado ativo sem e-mail">
     Informa nome completo, data de nascimento e um e-mail seu. Nome e
-    nascimento são conferidos com a ficha; o e-mail vai para o cadastro, com
-    registro no prontuário, e recebe o código. Quando a ficha não tem
-    nascimento, vale a decisão **Filiado sem e-mail no cadastro** (padrão da
-    entidade ou da campanha): procurar o sindicato, ou entrar só pelo nome — e
-    aí a oposição chega com o aviso "Identidade conferida só pelo nome" no
-    checklist da avaliação.
+    nascimento são conferidos com a ficha, e o código vai para esse e-mail. O
+    que acontece com ele é escolha da entidade, na opção **E-mail do filiado
+    sem e-mail entra direto no cadastro** (Filiados → Área do associado →
+    Contribuição assistencial). **Ligada** (o padrão): assim que nome e
+    nascimento conferem, o e-mail vai para o cadastro, com registro no
+    prontuário, antes de o código ser conferido; com ele, a pessoa passa a
+    entrar também na Área do associado e nas votações. **Desligada**: a ficha
+    não muda; o e-mail recebe o código, vale só para a Oposição e chega em
+    **Pedidos do portal**, na ficha, para a equipe confirmar ou arquivar. A
+    tela avisa a pessoa disso (veja "Enquanto o e-mail aguarda a equipe",
+    abaixo), e o checklist da avaliação mostra a situação desse e-mail.
+    Quem entra de novo pelo CPF enquanto o e-mail aguarda repete nome,
+    nascimento e e-mail; o mesmo e-mail continua no mesmo pedido, e um e-mail
+    diferente abre outro. Antes de mandar o código, a entrada recusa o e-mail
+    que a equipe já arquivou para aquela ficha e um quarto e-mail quando a
+    ficha já tem três aguardando. O e-mail que já aguarda para outro cadastro
+    só é recusado depois do código: assim a recusa não conta a um estranho
+    que o dono daquele e-mail é filiado. Quando a ficha não
+    tem nascimento, vale a decisão **Filiado sem e-mail no cadastro** (padrão
+    da entidade ou da campanha): procurar o sindicato, ou entrar só pelo
+    nome — e aí a oposição chega com o aviso "Identidade conferida só pelo
+    nome" no checklist da avaliação.
   </Passo>
   <Passo titulo="Os demais">
     Quem não tem filiação ativa (nunca se filiou ou já se desfiliou) informa
@@ -38,6 +54,31 @@ e-mail**; **Reenviar código** pede outro.
     erro de digitação, e-mail de empresa que costuma barrar as mensagens).
   </Passo>
 </PassoAPasso>
+
+### Enquanto o e-mail aguarda a equipe
+
+Com a opção desligada, a conta que conferiu o código entra só na Oposição, e
+vê menos que o filiado de sempre:
+
+- um aviso no alto da lista diz que o e-mail aguarda a confirmação e que a
+  Área do associado e as votações abrem depois dela;
+- o cadastro não aparece nem muda por ali: as instruções e o passo **Seus
+  dados** dizem isso, e a confirmação não traz a fonte pagadora nem a
+  matrícula da ficha — a pessoa escolhe a empresa e digita a matrícula;
+- a lista, o comprovante, a carta e a assinatura alcançam só as oposições
+  que esse e-mail registrou;
+- o botão **Não quero me opor** não aparece: quem não quer se opor não
+  precisa registrar nada (sem efeito jurídico, ele ocuparia o registro do CPF
+  na campanha e travaria a oposição de outro acesso ao mesmo CPF);
+- se o CPF já tem um registro na campanha, feito por outro acesso, a tela
+  avisa que ele não aparece por ali e manda procurar a entidade;
+- o acesso acaba quando o CPF ganha um e-mail no cadastro por outra via
+  (inclusive em outra ficha do mesmo CPF): a partir daí, a pessoa entra pelo
+  caminho comum, com o código no e-mail do cadastro.
+
+Quando a equipe confirma, o e-mail vai para a ficha e a pessoa passa a entrar
+como qualquer filiado. Quando a equipe arquiva, a conta perde o acesso na
+hora, e esse e-mail não serve de novo para a mesma ficha.
 
 ## Como o trabalhador registra
 
@@ -56,11 +97,16 @@ e-mail**; **Reenviar código** pede outro.
   </Passo>
   <Passo titulo="Dados (só o filiado)">
     Aceita o termo de privacidade da entidade, se faltar, e completa e-mail,
-    telefone e endereço — o endereço pelo CEP.
+    telefone e endereço — o endereço pelo CEP. Com o e-mail aguardando a
+    equipe, o passo não pede o termo nem mostra ou altera o cadastro: só diz
+    que o e-mail aguarda a confirmação e que, para mudar os dados, a pessoa
+    procura a entidade, e segue com **Continuar**.
   </Passo>
   <Passo titulo="Confirmação">
     Vídeo (quando há), empresa, matrícula (obrigatória ao não filiado quando a
-    campanha decidiu assim), questionário e a declaração.
+    campanha decidiu assim), questionário e a declaração. Para o filiado, a
+    empresa e a matrícula já vêm preenchidas com o cadastro; com o e-mail
+    aguardando a equipe, não: ele escolhe e digita.
   </Passo>
   <Passo titulo="Comprovante e carta">
     Recebe o **comprovante** com protocolo, na tela e por e-mail. Quando a
@@ -91,6 +137,25 @@ e-mail**; **Reenviar código** pede outro.
   dois, também pelo Portal do associado.
 - **"Sou filiado e não tenho mais o e-mail do cadastro."** A secretaria
   atualiza o e-mail do cadastro; depois a pessoa pede o código de novo.
+- **"Este e-mail não foi confirmado pelo sindicato para o seu cadastro."** A
+  equipe arquivou esse e-mail para aquela ficha. Ele não serve de novo pela
+  entrada da Oposição: a pessoa informa outro e-mail seu ou procura a
+  entidade.
+- **"Este e-mail já aguarda a confirmação do sindicato para outro
+  cadastro."** Aparece depois do código. O mesmo e-mail (ou a mesma conta) já
+  aguarda a equipe para outra ficha, e uma conta vale para uma pessoa só. A
+  pessoa usa outro e-mail seu ou procura a entidade.
+- **"O seu cadastro já tem e-mails aguardando a confirmação do sindicato."**
+  A ficha já tem três e-mails diferentes aguardando a equipe. A pessoa
+  procura a entidade.
+- **"Este CPF já tem um registro nesta campanha, feito por outro acesso."**
+  Com o e-mail aguardando a equipe, a Oposição mostra só o que esse e-mail
+  registrou. O registro do mesmo CPF feito por outro acesso (oposição ou "não
+  quero me opor") não aparece por ali nem é refeito: a pessoa procura a
+  entidade, que o encontra no painel. Confirmado o e-mail dela em **Pedidos do
+  portal**, o registro do CPF passa a aparecer na Oposição dela. Também o
+  tempo do vídeo conta por acesso: o play de um e-mail que aguarda não vale
+  para outro acesso ao mesmo CPF.
 - **"Não aparece nenhuma campanha."** Só aparecem as **abertas** e **dentro
   do prazo**.
 - **"Registrou, mas dizem que falta algo."** A carta assinada: o comprovante

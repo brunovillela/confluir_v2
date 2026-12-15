@@ -20,7 +20,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { destinoDaOposicao, getSessaoTrabalhador } from "@/lib/auth"
+import { destinoDaOposicao, emailDoRecorte, getSessaoTrabalhador } from "@/lib/auth"
 import { mensagemLinkRecusado } from "@/lib/auth-email-constantes"
 import { hojeSP } from "@/lib/db/comum"
 import { campanhasDoTrabalhador, minhaOposicao, obterCampanhaPublica, type MinhaOposicao } from "@/lib/db/oposicao"
@@ -175,7 +175,18 @@ export default async function OposicaoPortalPage({
           </p>
         </>
       ) : (
-        <ListaCampanhas cpf={sessao.cpf} nome={sessao.nome} perfil={sessao.perfil} />
+        <>
+          {sessao.emailAguardando && (
+            // Opção da entidade (15/12/2026): o e-mail informado vale só aqui até a equipe confirmar.
+            <Alert variant="info" role="note">
+              <AlertDescription>
+                O e-mail que você informou aguarda a confirmação do sindicato. Até lá, ele vale só para a Oposição: a
+                Área do associado e as votações abrem depois que a equipe confirmar.
+              </AlertDescription>
+            </Alert>
+          )}
+          <ListaCampanhas cpf={sessao.cpf} nome={sessao.nome} perfil={sessao.perfil} soDoEmail={emailDoRecorte(sessao)} />
+        </>
       )}
     </>
   )
@@ -282,21 +293,24 @@ async function ListaCampanhas({
   nome,
   perfil,
   preview = false,
+  soDoEmail = null,
 }: {
   cpf: string
   nome: string | null
   perfil: "filiado" | "nao_filiado"
   /** Visualização da gestão: mostra a situação, não deixa agir. */
   preview?: boolean
+  /** Sessão cujo e-mail aguarda a equipe: só as oposições que esse e-mail registrou. */
+  soDoEmail?: string | null
 }) {
-  const campanhas = await campanhasDoTrabalhador(cpf)
+  const campanhas = await campanhasDoTrabalhador(cpf, soDoEmail)
   const hoje = hojeSP()
 
   const itens = await Promise.all(
     campanhas.map(async (c) => ({
       campanha: c,
       prazo: estadoPrazo(c.prazo_inicio, c.prazo_fim, hoje),
-      minha: await minhaOposicao(c.id, cpf),
+      minha: await minhaOposicao(c.id, cpf, soDoEmail),
     }))
   )
 

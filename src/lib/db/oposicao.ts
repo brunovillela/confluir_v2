@@ -779,7 +779,11 @@ export async function campanhasAbertas(): Promise<CampanhaAberta[]> {
  * Campanha passada em que ele não se opôs não aparece. Ordem: em curso,
  * depois as futuras, depois as passadas, cada grupo da mais recente.
  */
-export async function campanhasDoTrabalhador(cpf: string): Promise<CampanhaAberta[]> {
+export async function campanhasDoTrabalhador(
+  cpf: string,
+  /** Sessão cujo e-mail aguarda a equipe: só as oposições que ESTE e-mail registrou. */
+  soDoEmail?: string | null
+): Promise<CampanhaAberta[]> {
   const hoje = hojeSP()
   const vigentes = (await campanhasAbertas()).filter((c) => {
     const e = estadoPrazo(c.prazo_inicio, c.prazo_fim, hoje)
@@ -790,12 +794,14 @@ export async function campanhasDoTrabalhador(cpf: string): Promise<CampanhaAbert
   if (cpfLimpo) {
     const admin = await createAdminClient()
     const emp = await tenantAtual()
-    const { data: registros } = await admin
+    let consulta = admin
       .from("oposicao_opositor")
       .select("campanha_id")
       .eq("emp_proprietaria_id", emp)
       .in("cpf", grafiasDoCpf(cpfLimpo))
       .neq("situacao", "desistente")
+    if (soDoEmail) consulta = consulta.eq("email", soDoEmail.trim().toLowerCase())
+    const { data: registros } = await consulta
     const faltam = [
       ...new Set((registros ?? []).map((m) => texto(m.campanha_id)).filter((v): v is string => Boolean(v))),
     ].filter((id) => !vigentes.some((c) => c.id === id))
@@ -1064,17 +1070,19 @@ export type MinhaOposicao = {
  */
 export async function minhaOposicao(
   campanhaId: string,
-  cpf: string
+  cpf: string,
+  /** Sessão cujo e-mail aguarda a equipe: só o que ESTE e-mail registrou (lib/auth.ts, emailDoRecorte). */
+  soDoEmail?: string | null
 ): Promise<MinhaOposicao | null> {
   const admin = await createAdminClient()
-  const { data } = await admin
+  let q = admin
     .from("oposicao_opositor")
     .select("id, situacao, protocolo, confirmado_em, avaliacao_data")
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("campanha_id", campanhaId)
     .in("cpf", grafiasDoCpf(limparCpf(cpf) || cpf))
-    .order("created_at", { ascending: false, nullsFirst: false })
-    .limit(20)
+  if (soDoEmail) q = q.eq("email", soDoEmail.trim().toLowerCase())
+  const { data } = await q.order("created_at", { ascending: false, nullsFirst: false }).limit(20)
   const linhas = data ?? []
   if (linhas.length === 0) return null
   const linha =
@@ -1244,6 +1252,14 @@ function hashTexto(t: string): string {
   return createHash("sha256").update(t, "utf8").digest("hex")
 }
 
+/** A sessão que aguarda a equipe e o CPF já tem registro de outro acesso na campanha. */
+export const ERRO_REGISTRO_DE_OUTRO_ACESSO =
+  "Este CPF já tem um registro nesta campanha, feito por outro acesso. Procure o sindicato."
+
+/** A sessão que aguarda a equipe não registra "não quero me opor" (registrarDesistencia). */
+export const ERRO_DESISTENCIA_AGUARDANDO =
+  'Enquanto o seu e-mail aguarda a confirmação do sindicato, não dá para registrar "Não quero me opor". Se não quiser se opor, não precisa registrar nada.'
+
 /** Erro de unique (23505) do PostgREST. */
 function duplicado(e: { code?: string } | null | undefined): boolean {
   return e?.code === "23505"
@@ -1260,14 +1276,35 @@ function duplicado(e: { code?: string } | null | undefined): boolean {
  */
 export async function registrarOposicao(
   dados: DadosOposicao,
-  exigeDoc: boolean
+  exigeDoc: boolean,
+  /**
+   * Sessão cujo e-mail aguarda a equipe (lib/auth.ts, emailDoRecorte): a
+   * linha "não quero me opor" só é reaproveitada se for DESTE e-mail — a de
+   * outro acesso ao mesmo CPF não é refeita por aqui (revisão de 15/12).
+   */
+  soDoEmail?: string | null
 ): Promise<{ id?: string; protocolo?: number; confirmadoEm?: string; erro?: string }> {
   const empId = await tenantAtual()
   const admin = await createAdminClient()
 
+  // Com o recorte, a linha de outro acesso recusa ANTES da situação dela: a
+  // resposta não conta se o titular se opôs ou disse "não quero me opor".
   const existente = await minhaOposicao(dados.campanhaId, dados.cpf)
+  if (existente && soDoEmail) {
+    const doEmail = await minhaOposicao(dados.campanhaId, dados.cpf, soDoEmail)
+    if (doEmail?.id !== existente.id) return { erro: ERRO_REGISTRO_DE_OUTRO_ACESSO }
+  }
   if (existente && existente.situacao !== "desistente") {
     return { erro: "Você já registrou uma oposição nesta campanha." }
+  }
+  // A corrida (outra aba, ou outro acesso ao mesmo CPF no mesmo instante):
+  // com o recorte, "já registrou" só quando a linha que ganhou é deste e-mail.
+  const jaRegistrada = async (): Promise<{ erro: string }> => {
+    if (!soDoEmail) return { erro: "Você já registrou uma oposição nesta campanha." }
+    const doEmail = await minhaOposicao(dados.campanhaId, dados.cpf, soDoEmail)
+    return doEmail && doEmail.situacao !== "desistente"
+      ? { erro: "Você já registrou uma oposição nesta campanha." }
+      : { erro: ERRO_REGISTRO_DE_OUTRO_ACESSO }
   }
 
   // O ato fica gravado como foi (onda 0, 27/10/2026): a declaração aceita, o
@@ -1340,11 +1377,9 @@ export async function registrarOposicao(
       // Duas abas confirmando juntas: só a primeira acha a linha ainda 'desistente'.
       .eq("situacao", "desistente")
       .select("id")
-    if (duplicado(error)) return { erro: "Você já registrou uma oposição nesta campanha." }
+    if (duplicado(error)) return await jaRegistrada()
     if (error) return { erro: `Falha ao registrar a oposição: ${mensagemErro(error)}` }
-    if ((data ?? []).length === 0) {
-      return { erro: "Você já registrou uma oposição nesta campanha." }
-    }
+    if ((data ?? []).length === 0) return await jaRegistrada()
     opositorId = existente.id
   } else {
     const { data, error } = await admin
@@ -1359,7 +1394,7 @@ export async function registrarOposicao(
       .single()
     // Duas abas, duplo clique ou reenvio da rede: o unique (campanha, CPF)
     // recusa a segunda linha — a pessoa já tem a oposição registrada.
-    if (duplicado(error)) return { erro: "Você já registrou uma oposição nesta campanha." }
+    if (duplicado(error)) return await jaRegistrada()
     if (error) return { erro: `Falha ao registrar a oposição: ${mensagemErro(error)}` }
     opositorId = String(data.id)
   }
@@ -1403,8 +1438,16 @@ export async function registrarDesistencia(
     filiacaoId: string | null
   },
   ip: string | null,
-  userAgent: string | null
+  userAgent: string | null,
+  /**
+   * Sessão cujo e-mail aguarda a equipe (emailDoRecorte): não registra "não
+   * quero me opor" — decisão de 15/12/2026. Sem efeito jurídico (quem não quer
+   * se opor só não registra), ocuparia a linha do CPF na campanha e travaria
+   * a oposição do titular até a equipe confirmar o e-mail dele.
+   */
+  soDoEmail?: string | null
 ): Promise<{ erro?: string }> {
+  if (soDoEmail) return { erro: ERRO_DESISTENCIA_AGUARDANDO }
   const empId = await tenantAtual()
   const admin = await createAdminClient()
   const { data: campanha } = await admin
@@ -1642,21 +1685,29 @@ export type Comprovante = {
 const COLUNAS_COMPROVANTE =
   "id, protocolo, campanha_id, nome_completo, cpf, matricula, empregador_id, situacao, confirmado_em, avaliacao_data, reprovacao_motivo, documento_assinado_url, declaracao_aceita, carta_modelo, regras_ato"
 
-/** Comprovante da oposição — só para o próprio CPF (segurança). */
+/**
+ * Comprovante da oposição — só para o próprio CPF (segurança). Com
+ * `soDoEmail` (sessão cujo e-mail aguarda a equipe), só o que esse e-mail
+ * registrou: quem provou nome e nascimento não vê nem mexe nas oposições
+ * feitas por outro acesso ao mesmo CPF.
+ */
 export async function obterComprovante(
   id: string,
-  cpf: string
+  cpf: string,
+  soDoEmail?: string | null
 ): Promise<Comprovante | null> {
   const empId = await tenantAtual()
   const admin = await createAdminClient()
-  const ler = (colunas: string) =>
-    admin
+  const ler = (colunas: string) => {
+    let q = admin
       .from("oposicao_opositor")
       .select(colunas)
       .eq("id", id)
       .in("cpf", grafiasDoCpf(limparCpf(cpf) || cpf))
       .eq("emp_proprietaria_id", empId)
-      .maybeSingle()
+    if (soDoEmail) q = q.eq("email", soDoEmail.trim().toLowerCase())
+    return q.maybeSingle()
+  }
   // A validação da assinatura é coluna de supabase/assinatura-validacao.sql:
   // sem ela, o comprovante sai sem o resultado, como o upload já tolera.
   let lido = await ler(`${COLUNAS_COMPROVANTE}, assinatura_validacao`)
@@ -1750,6 +1801,8 @@ export type OpositorDetalhe = {
   lotacao: string | null
   empregadorNome: string | null
   ehFiliado: boolean
+  /** A ficha do filiado (o e-mail informado na Oposição é conferido por ela). */
+  filiacaoId: string | null
   situacao: SituacaoOpositor
   confirmado_em: string | null
   ip: string | null
@@ -1941,6 +1994,7 @@ export async function obterOpositorDetalhe(
     lotacao: texto(o.lotacao),
     empregadorNome: e ? (texto(e.nome_fantasia) ?? texto(e.nome_razao)) : null,
     ehFiliado: Boolean(o.filiacao_id),
+    filiacaoId: o.filiacao_id ? String(o.filiacao_id) : null,
     situacao: (o.situacao ?? "nao_avaliada") as SituacaoOpositor,
     confirmado_em: texto(o.confirmado_em),
     ip: texto(o.ip),

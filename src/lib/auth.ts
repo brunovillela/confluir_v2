@@ -185,6 +185,24 @@ export type SessaoTrabalhador = {
   perfil: "filiado" | "nao_filiado"
   /** id da filiação (perfil filiado) ou do perfil não-filiado. */
   refId: string | null
+  /**
+   * Filiado sem e-mail no cadastro cujo e-mail informado na Oposição aguarda a
+   * equipe confirmar (opção da entidade, 15/12/2026): a conta NÃO tem
+   * identidade — portal, acompanhamento e votação continuam fechados — e só a
+   * Oposição a reconhece, pelo pedido pendente. O passo "Seus dados" não
+   * mostra nem altera o cadastro.
+   */
+  emailAguardando?: true
+}
+
+/**
+ * O recorte das oposições que a sessão vê e mexe: a sessão cujo e-mail
+ * aguarda a equipe só alcança o que ESTE e-mail registrou (comprovante,
+ * carta, PDF, documento, lista) — provou nome e nascimento, não o cadastro.
+ * As outras sessões: null, o CPF inteiro, como sempre.
+ */
+export function emailDoRecorte(sessao: Pick<SessaoTrabalhador, "email" | "emailAguardando">): string | null {
+  return sessao.emailAguardando && sessao.email ? sessao.email.trim().toLowerCase() : null
 }
 
 export const getSessaoTrabalhador = cache(
@@ -192,7 +210,22 @@ export const getSessaoTrabalhador = cache(
     const user = await usuarioDaRequisicao()
     if (!user) return null
     const identidade = await identidadeDaConta(user.id)
-    if (!identidade) return null
+    if (!identidade) {
+      // Sem identidade, só o e-mail que aguarda a equipe abre a Oposição (e
+      // nada mais). Falha na leitura = sem sessão, nunca "não filiado".
+      const { emailAguardandoDaConta } = await import("@/lib/db/filiacao-pedidos-portal")
+      const aguardando = await emailAguardandoDaConta(user.id, user.email).catch(() => null)
+      if (!aguardando) return null
+      return {
+        userId: user.id,
+        cpf: aguardando.cpf,
+        nome: aguardando.nome,
+        email: aguardando.email,
+        perfil: "filiado",
+        refId: aguardando.filiacaoId,
+        emailAguardando: true,
+      }
+    }
     const cpf = identidade.cpf
 
     const comoNaoFiliado = async (padrao: { nome: string | null; email: string | null }) => {

@@ -252,7 +252,7 @@ export const DECISOES_JURIDICAS = [
     chave: "filiado_sem_email",
     rotulo: "Filiado sem e-mail no cadastro",
     ajuda:
-      "Na entrada, a pessoa digita o CPF. Filiado ativo sem e-mail informa nome, data de nascimento e um e-mail seu, conferidos com a ficha; o e-mail vai para o cadastro, com registro no prontuário.",
+      "Na entrada, a pessoa digita o CPF. Filiado ativo sem e-mail informa nome, data de nascimento e um e-mail seu; nome e nascimento são conferidos com a ficha, e o código vai para o e-mail. O que acontece com o e-mail é escolha da entidade em Filiados › Área do associado › Contribuição assistencial: entra direto no cadastro (com registro no prontuário; com ele a pessoa passa a entrar na Área do associado e nas votações) ou aguarda a equipe confirmar em Pedidos do portal, valendo até lá só para a Oposição.",
     padrao: "nome_nascimento",
     opcoes: [
       {
@@ -263,7 +263,7 @@ export const DECISOES_JURIDICAS = [
       {
         chave: "nome_basta",
         rotulo: "Conferir nome e nascimento; sem nascimento na ficha, basta o nome",
-        efeito: "Sem nascimento na ficha, o nome que confere libera a entrada; a oposição chega marcada para a equipe conferir na avaliação e o nascimento informado vai para a ficha.",
+        efeito: "Sem nascimento na ficha, o nome que confere libera a entrada; a oposição chega marcada para a equipe conferir na avaliação e o nascimento informado vai para a ficha (se o e-mail aguarda a equipe, só quando ela o confirmar).",
       },
       {
         chave: "sindicato",

@@ -5,8 +5,8 @@ import { redirect } from "next/navigation"
 
 import type { User } from "@supabase/supabase-js"
 
-import { destinoDaOposicao, garantirCadastroNaoFiliado, requireSessaoTrabalhador } from "@/lib/auth"
-import { consumirVinculoPendente, registrarVinculoPendente } from "@/lib/auth-identidade"
+import { destinoDaOposicao, emailDoRecorte, garantirCadastroNaoFiliado, requireSessaoTrabalhador } from "@/lib/auth"
+import { consumirVinculoPendente, MARCA_PENDENCIA_EMAIL_AGUARDA, registrarVinculoPendente } from "@/lib/auth-identidade"
 import {
   buscarFiliadoPorCpf,
   mascararEmail,
@@ -29,6 +29,7 @@ import { registrarInicioDoVideo, segundosDesdeOInicioDoVideo } from "@/lib/db/op
 import { pendenciasDaOposicao } from "@/lib/db/portal-primeiro-acesso"
 import {
   avisarOposicaoRegistrada,
+  ERRO_DESISTENCIA_AGUARDANDO,
   minhaOposicao,
   obterCampanhaPublica,
   registrarDesistencia,
@@ -104,6 +105,11 @@ export type EstadoAcessoOposicao = EstadoForm & {
   alerta?: { email: string; texto: string }
   /** O e-mail para o qual o código foi (a tela mostra a dica da caixa). */
   email?: string
+  /**
+   * Filiado sem e-mail: a entidade escolheu que o e-mail aguarde a equipe
+   * (15/12/2026) — o passo do código confirma por `confirmarCodigoFiliadoSemEmail`.
+   */
+  aguarda?: boolean
 }
 
 /** Filiado pede o código: CPF → e-mails do cadastro. Resposta igual para qualquer CPF. */
@@ -232,7 +238,9 @@ export async function enviarCodigoTrabalhador(
   const nome = texto(fd, "nome")
   const email = texto(fd, "email").toLowerCase()
   if (!validarCpf(cpf)) return { erro: "CPF inválido." }
-  if (!nome) return { erro: "Informe seu nome completo." }
+  // O nome vai para a pendência do e-mail: a marca do e-mail que aguarda a
+  // equipe só é montada pelo envio do filiado sem e-mail, nunca digitada.
+  if (!nome || nome.startsWith(MARCA_PENDENCIA_EMAIL_AGUARDA)) return { erro: "Informe seu nome completo." }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return { erro: "Informe um e-mail válido." }
   }
@@ -352,9 +360,12 @@ export async function identificarCpf(_prev: EstadoEntradaCpf, fd: FormData): Pro
   if (!validarCpf(cpf)) return { erro: "CPF inválido." }
   const erroHumano = await exigirHumano(fd)
   if (erroHumano) return { erro: erroHumano }
-  const { rotaDoCpf } = await import("@/lib/db/oposicao-acesso-cpf")
+  const { emailSemCadastroAguarda, rotaDoCpf } = await import("@/lib/db/oposicao-acesso-cpf")
   const r = await rotaDoCpf(cpf)
   if (r.rota === "filiado") return { rota: "filiado", cpf, ...(await enviarAosEmailsDoCadastro(cpf, r.emails)) }
+  // O texto do formulário diz o que acontece com o e-mail; a decisão que vale
+  // é a lida de novo no envio do código.
+  if (r.rota === "filiado_sem_email") return { rota: r.rota, cpf, aguarda: (await emailSemCadastroAguarda()) === true }
   return { rota: r.rota, cpf }
 }
 
@@ -373,10 +384,49 @@ export async function enviarCodigoFiliadoSemEmail(
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { erro: "Informe um e-mail válido." }
   const conferencia = await conferirEmail(email, texto(fd, "forcar") === "1")
   if (conferencia) return conferencia
+  const { conferirFiliadoSemEmail, emailSemCadastroAguarda, liberarFiliadoSemEmail, regraFiliadoSemEmail } =
+    await import("@/lib/db/oposicao-acesso-cpf")
+  // A opção da entidade (Área do associado › Contribuição assistencial), lida
+  // antes do "sou humano" para uma falha não gastar a verificação da pessoa.
+  // Sem conseguir lê-la, não se escolhe por ela: o padrão é o lado que abre o
+  // cadastro (sem a configuração instalada, vale o padrão).
+  const aguarda = await emailSemCadastroAguarda()
+  if (aguarda === null) return { erro: "Não foi possível conferir o seu cadastro agora. Tente de novo daqui a pouco." }
   const erroHumano = await exigirHumano(fd)
   if (erroHumano) return { erro: erroHumano }
-  const { liberarFiliadoSemEmail, regraFiliadoSemEmail } = await import("@/lib/db/oposicao-acesso-cpf")
   const regra = await regraFiliadoSemEmail(campanhaDoVoltar(texto(fd, "voltar")))
+  if (aguarda) {
+    // O e-mail aguarda a equipe: nada é gravado agora. Nome e nascimento são
+    // conferidos aqui e de novo depois do código, que prova a posse do e-mail.
+    const conferido = await conferirFiliadoSemEmail({ cpf, nome, nascimento, regra })
+    if ("erro" in conferido) return { erro: conferido.erro }
+    // O Arquivar da equipe segura: e-mail já arquivado para esta ficha (ou
+    // ficha com e-mails demais aguardando) não manda código. O e-mail que
+    // aguarda para OUTRA ficha só é recusado depois do código (quem lê a
+    // resposta então é o dono dele: a recusa não revela a filiação de ninguém).
+    const { recusaDoEmailAguardando } = await import("@/lib/db/filiacao-pedidos-portal")
+    const recusa = await recusaDoEmailAguardando({ filiacaoId: conferido.ficha.id, email, antesDoCodigo: true })
+    if (recusa) return { erro: recusa }
+    // Pendência "não filiado" com a marca de origem e a ficha conferida: só a
+    // confirmação deste fluxo a aceita; o consumo comum a ignora, e o CPF
+    // ativo sem esse e-mail no cadastro nunca vira acesso (lib/auth-identidade.ts).
+    await registrarVinculoPendente({
+      email,
+      tipo: "nao_filiado",
+      cpf,
+      nome: `${MARCA_PENDENCIA_EMAIL_AGUARDA}${conferido.ficha.id}`,
+    })
+    const { enviarCodigoAcesso } = await import("@/lib/codigo-acesso")
+    const envio = await enviarCodigoAcesso({
+      email,
+      metadata: { tipo: "nao_filiado" },
+      next: "/portal/oposicao",
+      contexto: CONTEXTO_CODIGO,
+      semLink: true,
+    })
+    if (envio.erro) return { erro: envio.erro }
+    return { ok: `Código enviado para ${mascararEmail(email)}.`, email, aguarda: true }
+  }
   const liberado = await liberarFiliadoSemEmail({ cpf, nome, nascimento, email, regra })
   if (liberado.erro) return { erro: liberado.erro }
   await registrarVinculoPendente({ email, tipo: "filiado", cpf })
@@ -390,6 +440,89 @@ export async function enviarCodigoFiliadoSemEmail(
   })
   if (erro) return { erro }
   return { ok: `E-mail cadastrado. Código enviado para ${mascararEmail(email)}.`, email }
+}
+
+/**
+ * Filiado sem e-mail, com o e-mail aguardando a equipe (opção da entidade,
+ * 15/12/2026): confere o código do e-mail INFORMADO (que não está na ficha),
+ * repete a conferência de nome e nascimento e registra o pedido para a
+ * equipe confirmar. A conta não ganha identidade: só a Oposição a reconhece
+ * (lib/auth.ts, getSessaoTrabalhador) enquanto o pedido estiver pendente.
+ *
+ * Revisão de 15/12: a porta só abre com a opção desligada; a pendência tem de
+ * ser a do envio deste fluxo (marca de origem + a ficha conferida); e o código
+ * vem ANTES da conferência — sem um código válido, que só sai pelo envio com
+ * o "sou humano", nada aqui responde sobre nome e nascimento. Qualquer recusa
+ * depois do código encerra a sessão e descarta a pendência.
+ */
+export async function confirmarCodigoFiliadoSemEmail(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const cpf = limparCpf(texto(fd, "cpf"))
+  const nome = texto(fd, "nome")
+  const nascimento = texto(fd, "nascimento")
+  const email = texto(fd, "email").toLowerCase()
+  const token = texto(fd, "token")
+  const voltar = texto(fd, "voltar")
+  if (!/^\d{6,10}$/.test(token)) return { erro: "Código inválido." }
+  if (!validarCpf(cpf) || !nome || !/^\d{4}-\d{2}-\d{2}$/.test(nascimento) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return { erro: "Dados incompletos. Volte e peça o código de novo." }
+  }
+  const expirou = `O pedido do código expirou. Os códigos valem ${textoValidade()}; peça um novo.`
+  const { conferirFiliadoSemEmail, emailSemCadastroAguarda, regraFiliadoSemEmail } = await import(
+    "@/lib/db/oposicao-acesso-cpf"
+  )
+  // No padrão da entidade (o e-mail vai direto para o cadastro), esta porta não existe.
+  if ((await emailSemCadastroAguarda()) !== true) return { erro: expirou }
+  const { vinculoPendenteDoEmail, descartarVinculoPendente, identidadeDaConta, removerIdentidadeNaoFiliado } =
+    await import("@/lib/auth-identidade")
+  const pendente = await vinculoPendenteDoEmail(email)
+  const fichaDoEnvio = pendente?.nome?.startsWith(MARCA_PENDENCIA_EMAIL_AGUARDA)
+    ? pendente.nome.slice(MARCA_PENDENCIA_EMAIL_AGUARDA.length)
+    : null
+  if (!pendente || pendente.cpf !== cpf || pendente.tipo !== "nao_filiado" || !fichaDoEnvio) return { erro: expirou }
+
+  const supabase = await createClient()
+  const { data: verificado, error } = await supabase.auth.verifyOtp({ email, token, type: "email" })
+  if (error || !verificado.user) {
+    return { erro: await diagnosticarCodigoRecusado({ erro: error, email, token, fluxo: "oposicao_filiado" }) }
+  }
+  const usuario = verificado.user
+  const recusar = async (erro: string): Promise<EstadoForm> => {
+    await supabase.auth.signOut()
+    await descartarVinculoPendente(email)
+    return { erro }
+  }
+  const campanhaId = campanhaDoVoltar(voltar)
+  const conferido = await conferirFiliadoSemEmail({ cpf, nome, nascimento, regra: await regraFiliadoSemEmail(campanhaId) })
+  if ("erro" in conferido) return recusar(conferido.erro)
+  if (conferido.ficha.id !== fichaDoEnvio) return recusar("Não foi possível concluir o seu acesso. Peça o código de novo.")
+  // Conta que já tem identidade: a deste CPF como filiado já entra (veio de um
+  // acesso anterior); a "não filiado" deste mesmo CPF é a autodeclaração de
+  // antes da filiação e cede; a de outro CPF recusa, como em todo acesso.
+  const atual = await identidadeDaConta(usuario.id)
+  if (atual?.tipo === "filiado" && atual.cpf === cpf) {
+    await descartarVinculoPendente(email)
+    redirect(destinoDaOposicao(voltar))
+  }
+  if (atual && !(atual.tipo === "nao_filiado" && atual.cpf === cpf)) {
+    return recusar("Este e-mail já é usado por outro cadastro. Use outro e-mail seu ou procure o sindicato.")
+  }
+  if (atual) await removerIdentidadeNaoFiliado(usuario.id, cpf)
+
+  const { registrarEmailAguardando } = await import("@/lib/db/filiacao-pedidos-portal")
+  const registro = await registrarEmailAguardando({
+    filiacaoId: conferido.ficha.id,
+    dados: {
+      email,
+      contaId: usuario.id,
+      soPeloNome: conferido.soPeloNome,
+      nascimentoInformado: conferido.soPeloNome && conferido.ficha.semNascimento ? nascimento : null,
+      campanhaId,
+    },
+  })
+  if (registro.recusa) return recusar(registro.recusa)
+  if (registro.erro) return recusar("Não foi possível concluir o seu acesso. Tente de novo.")
+  await descartarVinculoPendente(email)
+  redirect(destinoDaOposicao(voltar))
 }
 
 // ── Fluxo da oposição ────────────────────────────────────────────────────────
@@ -431,7 +564,9 @@ export async function registrarCiencia(_prev: EstadoForm, fd: FormData): Promise
   if (texto(fd, "li") !== "on") {
     return { erro: "Marque que leu as instruções e o aviso de privacidade para prosseguir." }
   }
-  const orientacoes = orientacoesDaCampanha(r.campanha, sessao.perfil === "filiado", await nomeEntidade())
+  const orientacoes = orientacoesDaCampanha(r.campanha, sessao.perfil === "filiado", await nomeEntidade(), {
+    emailAguardando: sessao.emailAguardando,
+  })
   if (texto(fd, "hash") !== orientacoes.hash) {
     return { erro: "As instruções da campanha foram atualizadas. Recarregue a página e leia a versão nova." }
   }
@@ -456,7 +591,9 @@ export async function confirmarDados(_prev: EstadoForm, fd: FormData): Promise<E
   if (sessao.perfil !== "filiado") redirect(`/portal/oposicao/${campanhaId}`)
   const r = await campanhaNoPrazo(campanhaId)
   if ("erro" in r) return { erro: r.erro }
-  const erro = await erroDosDados(sessao.cpf)
+  // E-mail aguardando a equipe: o cadastro não é mostrado nem alterado por
+  // aqui (opção da entidade, 15/12/2026) — nada a exigir dele.
+  const erro = sessao.emailAguardando ? null : await erroDosDados(sessao.cpf)
   if (erro) return { erro }
   await gravarDadosConferidos(campanhaId, sessao.cpf)
   const r2 = await rastro()
@@ -492,13 +629,15 @@ export async function confirmarOposicao(
   }
   // Os passos de antes, conferidos no servidor: a leitura das instruções (do
   // texto de agora) e, do filiado, os dados completos e conferidos.
-  const orientacoes = orientacoesDaCampanha(campanha, sessao.perfil === "filiado", await nomeEntidade())
+  const orientacoes = orientacoesDaCampanha(campanha, sessao.perfil === "filiado", await nomeEntidade(), {
+    emailAguardando: sessao.emailAguardando,
+  })
   const cienciaEm = await cienciaRegistrada(campanhaId, sessao.cpf, orientacoes.hash)
   if (!cienciaEm) {
     return { erro: "Leia as instruções da campanha e clique em “Li e quero prosseguir” antes de confirmar. Recarregue a página." }
   }
   if (sessao.perfil === "filiado") {
-    const erroDados = await erroDosDados(sessao.cpf)
+    const erroDados = sessao.emailAguardando ? null : await erroDosDados(sessao.cpf)
     if (erroDados) return { erro: erroDados }
     if (!(await dadosConferidos(campanhaId, sessao.cpf))) {
       return { erro: "Confira os seus dados antes de confirmar. Recarregue a página." }
@@ -510,7 +649,7 @@ export async function confirmarOposicao(
   const videoTempo = filiadoVideo ? campanha.video_filiado_tempo : campanha.video_nao_filiado_tempo
   const temVideo = Boolean(filiadoVideo ? campanha.video_filiado_url : campanha.video_nao_filiado_url) || Boolean(videoTempo)
   const minimoVideo = campanha.regras.video_minimo === "exigir" && videoTempo && videoTempo > 0 ? videoTempo : 0
-  const desdeOPlay = temVideo ? await segundosDesdeOInicioDoVideo(campanhaId, sessao.cpf) : null
+  const desdeOPlay = temVideo ? await segundosDesdeOInicioDoVideo(campanhaId, sessao.cpf, emailDoRecorte(sessao)) : null
   if (minimoVideo > 0) {
     if (desdeOPlay == null) {
       return { erro: "Assista ao vídeo da campanha antes de confirmar: toque no play. Recarregue a página." }
@@ -536,8 +675,10 @@ export async function confirmarOposicao(
     // deles, nada é gravado.
     // O não filiado escolhe entre as fontes da entidade (M5). Fora das
     // opções oferecidas, nada é gravado.
+    // Com o e-mail aguardando a equipe, o cadastro não aparece: as fontes são
+    // as oferecidas a quem não é filiado (a mesma lista da tela).
     const permitidas =
-      sessao.perfil === "filiado"
+      sessao.perfil === "filiado" && !sessao.emailAguardando
         ? (await vinculosAtivos(sessao.cpf)).map((v) => v.fonteId)
         : (await opcoesFontes()).map((f) => f.id)
     if (!permitidas.includes(empregadorId)) empregadorId = null
@@ -577,7 +718,8 @@ export async function confirmarOposicao(
       userAgent: ua,
       ciencia: { texto: orientacoes.texto, em: cienciaEm },
     },
-    exigeDoc
+    exigeDoc,
+    emailDoRecorte(sessao)
   )
   if (erro || !id) return { erro: erro ?? "Falha ao registrar." }
   // Filiado sem e-mail que entrou conferido só pelo nome (22/11/2026): a
@@ -594,6 +736,19 @@ export async function confirmarOposicao(
         { campanhaId: campanha.id }
       )
     }
+  }
+  // E-mail que aguarda a equipe (opção da entidade, 15/12/2026): a avaliação
+  // vê que a identidade foi conferida por nome e nascimento e o e-mail ainda
+  // não foi confirmado.
+  if (sessao.emailAguardando) {
+    await registrarEvento(
+      id,
+      "email_aguardando_confirmacao",
+      "Filiado sem e-mail no cadastro: entrou com um e-mail que ainda aguarda a confirmação da equipe (Pedidos do portal). Confira a identidade antes de aprovar.",
+      ip,
+      ua,
+      { campanhaId: campanha.id }
+    )
   }
   // De onde veio quem registrou (15/11/2026), para o funil por origem.
   await registrarEvento(id, "origem_registrada", `origem:${(await origemDoAcesso()) ?? "nenhuma"}`, ip, ua, {
@@ -641,6 +796,9 @@ export async function desistir(
   fd: FormData
 ): Promise<EstadoForm> {
   const sessao = await requireSessaoTrabalhador()
+  // E-mail aguardando a equipe: sem "não quero me opor" (decisão de 15/12/2026;
+  // a tela nem mostra o botão, e registrarDesistencia também recusa).
+  if (sessao.emailAguardando) return { erro: ERRO_DESISTENCIA_AGUARDANDO }
   const campanhaId = texto(fd, "campanha_id")
   // Mesma guarda da confirmação (A143): campanha deste tenant, aberta e no
   // prazo. O CPF é o da sessão, nunca o do formulário.
@@ -657,7 +815,8 @@ export async function desistir(
       filiacaoId: sessao.perfil === "filiado" ? sessao.refId : null,
     },
     ip,
-    ua
+    ua,
+    emailDoRecorte(sessao)
   )
   if (erro) return { erro }
   redirect("/portal/oposicao?desistiu=1")
@@ -673,7 +832,7 @@ export async function enviarDocumento(
   if (!(arquivo instanceof File) || arquivo.size === 0) {
     return { erro: "Anexe o PDF assinado." }
   }
-  const oposicao = await minhaOposicao(texto(fd, "campanha_id"), sessao.cpf)
+  const oposicao = await minhaOposicao(texto(fd, "campanha_id"), sessao.cpf, emailDoRecorte(sessao))
   if (!oposicao || oposicao.id !== opositorId) {
     return { erro: "Oposição não encontrada." }
   }
@@ -746,5 +905,5 @@ export async function iniciarVideo(campanhaId: string): Promise<void> {
   const r = await campanhaNoPrazo(campanhaId)
   if ("erro" in r) return
   const { ip, ua } = await rastro()
-  await registrarInicioDoVideo(campanhaId, sessao.cpf, sessao.perfil, ip, ua)
+  await registrarInicioDoVideo(campanhaId, sessao.cpf, sessao.perfil, ip, ua, emailDoRecorte(sessao))
 }

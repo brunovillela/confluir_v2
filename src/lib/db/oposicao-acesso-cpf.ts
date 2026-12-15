@@ -3,6 +3,7 @@ import "server-only"
 import { grafiasDoCpf } from "@/lib/cpf"
 import { hojeSP } from "@/lib/db/comum"
 import { regrasDaCampanha, regrasDaEntidade } from "@/lib/db/oposicao-regras"
+import { lerConfigPortal } from "@/lib/db/portal-partes"
 import { nomesConferem } from "@/lib/db/votacao-primeiro-acesso"
 import { emailsDeEnvio } from "@/lib/email-cadastro"
 import { mensagemErro } from "@/lib/erro-amigavel"
@@ -20,7 +21,9 @@ import { tenantAtual } from "@/lib/tenant"
  *  - filiado ATIVO sem e-mail → nome, nascimento e um e-mail novo, conferidos
  *    com a ficha, segundo a decisão "Filiado sem e-mail no cadastro"
  *    (padrão da entidade ou da campanha); o e-mail vai para a ficha, com
- *    registro no prontuário;
+ *    registro no prontuário — ou, se a entidade escolheu (15/12/2026), fica
+ *    aguardando a equipe confirmar e vale só para a Oposição (pedido do
+ *    portal do tipo "email", lib/db/filiacao-pedidos-portal.ts);
  *  - qualquer outro (desfiliado, nunca filiado) → trabalhador: nome + e-mail.
  * Mostrar o caminho revela se o CPF é de filiado ativo — o mesmo que a aba do
  * filiado já mostrava (e-mails com máscara média), decisão de 30/10/2026.
@@ -62,6 +65,25 @@ async function fichasDoCpf(cpf: string): Promise<Ficha[]> {
 // como "com e-mail" — a de e-mail estragado segue o caminho do sem e-mail.
 const emailsDe = (fichas: Ficha[]) => emailsDeEnvio(fichas.flatMap((f) => [f.email_pessoal, f.email_corporativo]))
 
+/**
+ * Alguma ficha não excluída deste CPF tem e-mail que recebe? Com ficha
+ * repetida, o e-mail cadastrado em OUTRA ficha também conta: a porta passa a
+ * ser a comum (rotaDoCpf), e o e-mail que aguardava a equipe deixa de valer.
+ * `null` = não deu para ler (quem chama não abre nem grava nada).
+ */
+export async function cpfTemEmailQueRecebe(cpf: string): Promise<boolean | null> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("filiacoes")
+    .select("email_pessoal, email_corporativo")
+    .in("cpf", grafiasDoCpf(cpf))
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .not("filiacao_excluida", "is", true)
+    .limit(50)
+  if (error) return null
+  return emailsDeEnvio((data ?? []).flatMap((f) => [f.email_pessoal as string | null, f.email_corporativo as string | null])).length > 0
+}
+
 export async function rotaDoCpf(cpf: string): Promise<RotaCpf> {
   const fichas = await fichasDoCpf(cpf)
   if (!fichas.some((f) => f.filiacao_condicao === "Ativo")) return { rota: "trabalhador" }
@@ -86,18 +108,27 @@ const ERRO_NAO_CONFERE =
 const ERRO_SEM_NASCIMENTO =
   "Seu cadastro de filiado não tem a data de nascimento para conferirmos. Procure o sindicato para cadastrar um e-mail seu e depois volte aqui."
 
+export type FichaConferida = {
+  id: string
+  /** A ficha não tinha nascimento (nem suspeito): o informado pode entrar nela. */
+  semNascimento: boolean
+  /** O e-mail pessoal como foi lido (vazio ou fora do formato): a gravação só substitui este valor. */
+  emailPessoal: string | null
+}
+
 /**
- * Filiado ativo sem e-mail: confere nome e nascimento com a ficha (segundo a
- * regra) e grava o e-mail novo nela, com registro no prontuário. O código de
- * acesso vai depois para esse e-mail — é ele que prova a posse.
+ * Filiado ativo sem e-mail: confere nome e nascimento com a ficha, segundo a
+ * regra, SEM gravar nada. Serve aos dois modos da entidade (opção "E-mail do
+ * filiado sem e-mail entra direto no cadastro", parte Contribuição
+ * assistencial): no direto, `liberarFiliadoSemEmail` grava em seguida; no que
+ * aguarda a equipe, a conferência se repete depois do código e vira pedido.
  */
-export async function liberarFiliadoSemEmail(d: {
+export async function conferirFiliadoSemEmail(d: {
   cpf: string
   nome: string
   nascimento: string
-  email: string
   regra: string
-}): Promise<{ erro?: string; soPeloNome?: boolean }> {
+}): Promise<{ erro: string } | { ficha: FichaConferida; soPeloNome: boolean }> {
   if (d.regra === "sindicato") return { erro: ERRO_PROCURE_SINDICATO }
   const fichas = await fichasDoCpf(d.cpf)
   const ativas = fichas.filter((f) => f.filiacao_condicao === "Ativo")
@@ -118,26 +149,52 @@ export async function liberarFiliadoSemEmail(d: {
   } else {
     return { erro: ERRO_SEM_NASCIMENTO }
   }
+  return { ficha: { id: ficha.id, semNascimento: !nascFicha, emailPessoal: ficha.email_pessoal }, soPeloNome }
+}
+
+/** Como a identidade foi conferida, no texto do prontuário (a marca "só pelo nome" é procurada por entrouSoPeloNome). */
+export function comoFoiConferido(soPeloNome: boolean, nascimentoGravado: string | null): string {
+  return soPeloNome
+    ? `Identidade ${MARCA_SO_PELO_NOME} (a ficha não tinha data de nascimento confiável)${nascimentoGravado ? `; nascimento informado (${nascimentoGravado.split("-").reverse().join("/")}) gravado na ficha` : ""}`
+    : "Identidade conferida por nome e data de nascimento"
+}
+
+/**
+ * Filiado ativo sem e-mail, com a opção da entidade no padrão (o e-mail entra
+ * direto no cadastro): confere nome e nascimento com a ficha (segundo a regra)
+ * e grava o e-mail novo nela, com registro no prontuário. O código de acesso
+ * vai depois para esse e-mail — é ele que prova a posse.
+ */
+export async function liberarFiliadoSemEmail(d: {
+  cpf: string
+  nome: string
+  nascimento: string
+  email: string
+  regra: string
+}): Promise<{ erro?: string; soPeloNome?: boolean }> {
+  const conferido = await conferirFiliadoSemEmail(d)
+  if ("erro" in conferido) return { erro: conferido.erro }
+  const { ficha, soPeloNome } = conferido
 
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const campos: Record<string, string> = { email_pessoal: d.email }
   // Sem nascimento na ficha: o informado entra (o suspeito não é sobrescrito).
-  if (soPeloNome && !nascFicha) campos.nascimento_data = d.nascimento
+  if (soPeloNome && ficha.semNascimento) campos.nascimento_data = d.nascimento
   // A ficha pode ter um e-mail ESTRAGADO (ex.: "fulanozøea@gmail.com"), que a
   // régua de lib/email-cadastro.ts descarta — por isso a pessoa caiu aqui. Antes
   // (até 15/12/2026) o update só valia com o campo vazio: com o estragado, não
   // gravava nada, sem erro, e a conferência do código recusava qualquer código
   // ("inválido ou expirado"). Agora substitui o valor que foi lido, desde que
   // ninguém o tenha mudado no meio, e confere que uma linha foi gravada.
-  const emailAnterior = (ficha.email_pessoal ?? "").trim()
+  const emailAnterior = (ficha.emailPessoal ?? "").trim()
   let atualizacao = admin
     .from("filiacoes")
     .update(campos)
     .eq("id", ficha.id)
     .eq("emp_proprietaria_id", emp)
-  atualizacao = ficha.email_pessoal
-    ? atualizacao.eq("email_pessoal", ficha.email_pessoal)
+  atualizacao = ficha.emailPessoal
+    ? atualizacao.eq("email_pessoal", ficha.emailPessoal)
     : atualizacao.or("email_pessoal.is.null,email_pessoal.eq.")
   const { data: gravadas, error } = await atualizacao.select("id")
   if (error || !gravadas?.length) {
@@ -148,9 +205,7 @@ export async function liberarFiliadoSemEmail(d: {
     return { erro: "Não foi possível registrar o seu e-mail. Tente de novo." }
   }
   const agora = new Date().toISOString()
-  const como = soPeloNome
-    ? `Identidade ${MARCA_SO_PELO_NOME} (a ficha não tinha data de nascimento confiável)${campos.nascimento_data ? `; nascimento informado (${d.nascimento.split("-").reverse().join("/")}) gravado na ficha` : ""}`
-    : "Identidade conferida por nome e data de nascimento"
+  const como = comoFoiConferido(soPeloNome, campos.nascimento_data ?? null)
   const { error: erroProntuario } = await admin.from("filiacao_prontuario").insert({
     filiacao_id: ficha.id,
     data: agora,
@@ -162,6 +217,22 @@ export async function liberarFiliadoSemEmail(d: {
   })
   if (erroProntuario) console.error("[oposicao] prontuário do e-mail novo não gravado:", erroProntuario.message)
   return { soPeloNome }
+}
+
+/**
+ * A opção da entidade (parte Contribuição assistencial da Área do associado):
+ * o e-mail do filiado sem e-mail aguarda a equipe confirmar? `null` quando a
+ * configuração não pôde ser lida — quem chama recusa e pede para tentar de
+ * novo, em vez de recair no padrão (que é o lado que abre o cadastro).
+ */
+export async function emailSemCadastroAguarda(): Promise<boolean | null> {
+  const cfg = await lerConfigPortal().catch(() => null)
+  if (!cfg) return null
+  // Sem a configuração da Área do associado instalada, a opção não pode ter
+  // sido desligada: vale o padrão (direto), como antes da opção existir.
+  if (!cfg.disponivel) return false
+  if (!cfg.lida) return null
+  return cfg.partes.oposicao.opcoes.email_sem_cadastro_direto === false
 }
 
 /** O filiado entrou na oposição conferido só pelo nome (marca no prontuário)? */

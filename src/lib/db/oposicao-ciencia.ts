@@ -54,9 +54,14 @@ export function paraOrientacao(c: CampanhaPublica, filiado: boolean): CampanhaPa
   }
 }
 
-export function orientacoesDaCampanha(c: CampanhaPublica, filiado: boolean, entidade: string): OrientacoesDaCampanha {
+export function orientacoesDaCampanha(
+  c: CampanhaPublica,
+  filiado: boolean,
+  entidade: string,
+  opcoes?: { emailAguardando?: boolean }
+): OrientacoesDaCampanha {
   const base = paraOrientacao(c, filiado)
-  const instrucoes = instrucoesDaCampanha(base, filiado)
+  const instrucoes = instrucoesDaCampanha(base, filiado, opcoes)
   const aviso = c.avisoPrivacidade?.trim() || avisoPrivacidadePadrao(entidade)
   const texto = textoDaCiencia(instrucoes, aviso)
   return {
@@ -72,9 +77,15 @@ export function orientacoesDaCampanha(c: CampanhaPublica, filiado: boolean, enti
 
 const VALIDADE_S = 2 * 24 * 60 * 60
 
-/** Marca anônima da pessoa na campanha (cookie e trilha do funil): não leva o CPF. */
-export function marcaDaPessoa(campanhaId: string, cpf: string): string {
-  return sha256(`${campanhaId}|${cpf.replace(/\D/g, "")}`).slice(0, 24)
+/**
+ * Marca anônima da pessoa na campanha (cookie e trilha do funil): não leva o
+ * CPF. `soDoEmail` (sessão cujo e-mail aguarda a equipe, emailDoRecorte): a
+ * marca passa a ser do acesso — o primeiro play do vídeo de um não vale para
+ * o outro acesso ao mesmo CPF. Sem ele, a marca é a de sempre.
+ */
+export function marcaDaPessoa(campanhaId: string, cpf: string, soDoEmail?: string | null): string {
+  const base = `${campanhaId}|${cpf.replace(/\D/g, "")}`
+  return sha256(soDoEmail ? `${base}|${soDoEmail.trim().toLowerCase()}` : base).slice(0, 24)
 }
 
 function nome(passo: "ciencia" | "dados", campanhaId: string): string {

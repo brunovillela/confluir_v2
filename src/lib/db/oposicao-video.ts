@@ -21,7 +21,9 @@ import { tenantAtual } from "@/lib/tenant"
  *    segundos que o navegador contou com o vídeo tocando e o tempo medido
  *    pelo servidor desde o primeiro play.
  * O primeiro play vale para sempre na campanha: recarregar a página não faz
- * a pessoa esperar de novo.
+ * a pessoa esperar de novo. Na sessão cujo e-mail aguarda a equipe
+ * (`soDoEmail`, 15/12/2026), o play é DESTE acesso: não vale para o outro
+ * acesso ao mesmo CPF, nem o dele para este (marcaDaPessoa com o e-mail).
  */
 
 export async function registrarInicioDoVideo(
@@ -29,16 +31,22 @@ export async function registrarInicioDoVideo(
   cpf: string,
   perfil: string,
   ip: string | null,
-  userAgent: string | null
+  userAgent: string | null,
+  soDoEmail?: string | null
 ): Promise<void> {
-  if (await inicioDoVideo(campanhaId, cpf)) return
-  await registrarEvento(null, "video_iniciado", `pessoa:${marcaDaPessoa(campanhaId, cpf)} perfil:${perfil}`, ip, userAgent, {
-    campanhaId,
-  })
+  if (await inicioDoVideo(campanhaId, cpf, soDoEmail)) return
+  await registrarEvento(
+    null,
+    "video_iniciado",
+    `pessoa:${marcaDaPessoa(campanhaId, cpf, soDoEmail)} perfil:${perfil}`,
+    ip,
+    userAgent,
+    { campanhaId }
+  )
 }
 
 /** Quando a pessoa deu o primeiro play no vídeo desta campanha (ISO), ou null. */
-export async function inicioDoVideo(campanhaId: string, cpf: string): Promise<string | null> {
+export async function inicioDoVideo(campanhaId: string, cpf: string, soDoEmail?: string | null): Promise<string | null> {
   const admin = await createAdminClient()
   const { data } = await admin
     .from("oposicao_eventos")
@@ -46,7 +54,7 @@ export async function inicioDoVideo(campanhaId: string, cpf: string): Promise<st
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("campanha_id", campanhaId)
     .eq("evento", "video_iniciado")
-    .like("detalhe", `pessoa:${marcaDaPessoa(campanhaId, cpf)} %`)
+    .like("detalhe", `pessoa:${marcaDaPessoa(campanhaId, cpf, soDoEmail)} %`)
     .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle()
@@ -54,8 +62,12 @@ export async function inicioDoVideo(campanhaId: string, cpf: string): Promise<st
 }
 
 /** Segundos desde o primeiro play, ou null sem play registrado. */
-export async function segundosDesdeOInicioDoVideo(campanhaId: string, cpf: string): Promise<number | null> {
-  const inicio = await inicioDoVideo(campanhaId, cpf)
+export async function segundosDesdeOInicioDoVideo(
+  campanhaId: string,
+  cpf: string,
+  soDoEmail?: string | null
+): Promise<number | null> {
+  const inicio = await inicioDoVideo(campanhaId, cpf, soDoEmail)
   if (!inicio) return null
   return Math.max(0, Math.floor((Date.now() - new Date(inicio).getTime()) / 1000))
 }
