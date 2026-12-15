@@ -1,4 +1,4 @@
-import { GuardaParte, ParteIndisponivel } from "@/components/portal/guarda-parte"
+import { CascaDoPortal, GuardaParte, ParteIndisponivel } from "@/components/portal/guarda-parte"
 import { configDaParte } from "@/lib/db/portal-partes"
 import { mensagemDaSituacao } from "@/lib/portal-partes-constantes"
 import { requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
@@ -25,12 +25,16 @@ export default async function SaudeLayout({ children }: { children: React.ReactN
     configDaParte("saude").catch(() => null),
   ])
   if (cfg?.estado === "desabilitada") {
+    // Sem o GuardaParte neste ramo: a conferência do portal inteiro vem à parte.
     return (
-      <ParteIndisponivel
-        parte="saude"
-        mensagem={`${mensagemDaSituacao("saude", cfg)} ${CAMINHO_DOS_DADOS}`}
-        preview={vis.preview}
-      />
+      <>
+        <CascaDoPortal />
+        <ParteIndisponivel
+          parte="saude"
+          mensagem={`${mensagemDaSituacao("saude", cfg)} ${CAMINHO_DOS_DADOS}`}
+          preview={vis.preview}
+        />
+      </>
     )
   }
   return <GuardaParte parte="saude">{children}</GuardaParte>

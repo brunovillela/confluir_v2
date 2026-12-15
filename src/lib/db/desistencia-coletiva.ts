@@ -9,7 +9,8 @@ import { avisarSetorFiliacao } from "@/lib/db/notificacoes"
 import { enviarEmail } from "@/lib/email"
 import { emailsDeEnvio } from "@/lib/email-cadastro"
 import { botaoEmail, caixaAviso, escaparHtml, linkReserva, paragrafo, textoSuave, tituloEmail } from "@/lib/email-layout"
-import { CONDICAO_COLETIVA, ORDEM_DESFILIACAO, ORDEM_FILIACAO_COLETIVA } from "@/lib/filiacao"
+import { DEPOIS_DO_PRAZO, EM_DESFILIACAO, estadoDoLink } from "@/lib/desistencia-coletiva-link"
+import { CONDICAO_COLETIVA } from "@/lib/filiacao"
 import { formatarData } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -42,9 +43,8 @@ import { mensagemErro } from "@/lib/erro-amigavel"
 export type OrigemDesistencia = "portal" | "link"
 
 const NOVA_CONDICAO = "Desfiliação não informada à fonte"
-const EM_DESFILIACAO = new Set<string>(ORDEM_DESFILIACAO)
-/** Etapas da trilha coletiva depois do prazo (informada à fonte → Ativo). */
-const DEPOIS_DO_PRAZO = new Set<string>(ORDEM_FILIACAO_COLETIVA.filter((c) => c !== CONDICAO_COLETIVA))
+// EM_DESFILIACAO e DEPOIS_DO_PRAZO moram em lib/desistencia-coletiva-link.ts,
+// com a decisão da página do link (estadoDoLink), para valer nos testes.
 
 const PRONTUARIO: Record<OrigemDesistencia, string> = {
   portal:
@@ -141,12 +141,16 @@ async function lerToken(token: string | null | undefined): Promise<Carga | null>
  * `coletivaId` (o link), também o lote do token. A troca de condição só vale
  * se a pessoa ainda está na condição coletiva: dois envios seguidos não
  * registram duas vezes.
+ *
+ * `comprovanteEnviado`: o e-mail com o comprovante saiu de fato (false sem
+ * e-mail no cadastro, com o envio barrado ou com falha). As portas levam só
+ * essa marca à tela, para não prometer um e-mail que não foi.
  */
 export async function registrarDesistenciaColetiva(
   filiacaoId: string,
   origem: OrigemDesistencia,
   coletivaId?: string
-): Promise<{ erro?: string; protocolo?: string; em?: string }> {
+): Promise<{ erro?: string; protocolo?: string; em?: string; comprovanteEnviado?: boolean }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const hoje = hojeSP()
@@ -237,8 +241,9 @@ export async function registrarDesistenciaColetiva(
   const nome = texto(f.nome_completo)
   const quando = dataHoraBR(agora)
   const emails = emailsDeEnvio([f.email_pessoal, f.email_corporativo])
+  let comprovanteEnviado = false
   if (emails[0]) {
-    await enviarEmail({
+    comprovanteEnviado = await enviarEmail({
       processo: "filiados.coletiva_desistencia_comprovante",
       email: emails[0],
       nome,
@@ -257,12 +262,60 @@ export async function registrarDesistenciaColetiva(
     `Desistência da filiação coletiva: ${nome ?? "trabalhador"} desistiu ${origem === "link" ? "pelo link do e-mail" : "pelo portal"} (protocolo ${protocolo}). Informe a empresa para não iniciar ou encerrar o desconto.`,
     `/painel/filiados/${filiacaoId}`
   )
-  return { protocolo, em: agora }
+  return { protocolo, em: agora, comprovanteEnviado }
 }
 
 /** "DC-20261130-3F2A9C": dia da desistência + início do id do cadastro. */
 export function protocoloDaDesistencia(filiacaoId: string, em: string): string {
   return `DC-${hojeSPde(em).replaceAll("-", "")}-${filiacaoId.replace(/-/g, "").slice(0, 6).toUpperCase()}`
+}
+
+/**
+ * A desistência registrada mais recente entre estes cadastros: quando e o
+ * protocolo, recalculados do item do lote (desistencia_em) — a mesma fonte de
+ * situacaoDoLink. Não sai de condicao_desde, que a trilha regrava quando
+ * avança. Para o aviso do acompanhamento, que não confia no que vem pela URL.
+ *
+ * O item do lote é acessório em registrarDesistenciaColetiva e pode não ter
+ * sido marcado. Aí, como situacaoDoLink, vale a regra do prazo: dentro dele,
+ * a filiação de um lote coletivo só chega à desfiliação pela desistência —
+ * registrada, sem data nem protocolo. null: nenhuma desistência.
+ */
+export async function desistenciaRegistrada(
+  filiacaoIds: string[]
+): Promise<{ em: string | null; protocolo: string | null } | null> {
+  if (filiacaoIds.length === 0) return null
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data } = await admin
+    .from("filiacao_coletiva_itens")
+    .select("filiacao_id, desistencia_em")
+    .in("filiacao_id", filiacaoIds)
+    .eq("emp_proprietaria_id", emp)
+    .not("desistencia_em", "is", null)
+    .order("desistencia_em", { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  const id = texto(data?.filiacao_id)
+  const em = texto(data?.desistencia_em)
+  if (id && em) return { em, protocolo: protocoloDaDesistencia(id, em) }
+
+  const { data: filiacoes } = await admin
+    .from("filiacoes")
+    .select("filiacao_condicao, filiacao_coletiva_id, filiacao_coletiva_prazo")
+    .in("id", filiacaoIds)
+    .eq("emp_proprietaria_id", emp)
+  const hoje = hojeSP()
+  const pelaDesistencia = (filiacoes ?? []).some((f) => {
+    const prazo = texto(f.filiacao_coletiva_prazo)?.slice(0, 10)
+    return (
+      Boolean(texto(f.filiacao_coletiva_id)) &&
+      EM_DESFILIACAO.has(String(f.filiacao_condicao)) &&
+      prazo != null &&
+      prazo >= hoje
+    )
+  })
+  return pelaDesistencia ? { em: null, protocolo: null } : null
 }
 
 function hojeSPde(iso: string): string {
@@ -513,43 +566,43 @@ export async function situacaoDoLink(token: string): Promise<SituacaoDoLink> {
       .maybeSingle(),
   ])
 
-  // Já desistiu por este lote: confirma, mesmo depois do prazo.
-  if (item) {
-    const em = texto(item.desistencia_em)
+  // A decisão (ordem dos testes, prazo que vale) é pura e tem teste de
+  // unidade: lib/desistencia-coletiva-link.ts. Aqui só se lê e se completa.
+  const estado = estadoDoLink({
+    link: { coletivaId: carga.coletivaId, prazo: carga.prazo },
+    filiacao: f
+      ? {
+          condicao: texto(f.filiacao_condicao),
+          prazo: texto(f.filiacao_coletiva_prazo)?.slice(0, 10) ?? null,
+          coletivaId: texto(f.filiacao_coletiva_id),
+        }
+      : null,
+    desistencia: item ? { em: texto(item.desistencia_em) } : null,
+    hoje: hojeSP(),
+  })
+
+  if (estado.estado === "registrado") {
+    const em = estado.em
     return { estado: "registrado", em, protocolo: em ? protocoloDaDesistencia(carga.filiacaoId, em) : null }
   }
-
-  const prazoBanco = texto(f?.filiacao_coletiva_prazo)?.slice(0, 10) ?? null
-  // Vale o menor dos dois: o do link e o do banco (a gestão pode ter mudado).
-  const prazo = prazoBanco && prazoBanco < carga.prazo ? prazoBanco : carga.prazo
-  if (prazo < hojeSP()) return { estado: "vencido", prazo }
-
-  const mesmoLote = !!f && texto(f.filiacao_coletiva_id) === carga.coletivaId
-  // Dentro do prazo, a filiação deste lote só sai para a desfiliação pela
-  // desistência (o item do lote é acessório e pode não ter sido marcado).
-  if (mesmoLote && EM_DESFILIACAO.has(String(f.filiacao_condicao))) {
-    return { estado: "registrado", em: null, protocolo: null }
-  }
-  // A maturação diária (filiacao-coletiva.ts) avança quem tem prazo <= hoje:
-  // no último dia, depois que ela roda, a filiação já seguiu a trilha. Para a
-  // pessoa, o prazo terminou — não é um link "indisponível".
-  if (mesmoLote && prazo <= hojeSP() && DEPOIS_DO_PRAZO.has(String(f.filiacao_condicao))) {
-    return { estado: "vencido", prazo }
-  }
-  if (!f || !mesmoLote || f.filiacao_condicao !== CONDICAO_COLETIVA) {
-    return { estado: "encerrado" }
-  }
-
+  if (estado.estado === "vencido" || estado.estado === "encerrado") return estado
+  // "aberto" só sai com o cadastro lido (estadoDoLink); a guarda é para o tipo.
+  if (!f) return { estado: "encerrado" }
   return {
     estado: "aberto",
     nome: nomeParcial(texto(f.nome_completo)),
     empresa: await empresaDoLote(admin, carga.emp, carga.coletivaId),
-    prazo,
+    prazo: estado.prazo,
   }
 }
 
-/** Confirmação na página do link: confere o token e o prazo dele, e grava pela regra única. */
-export async function desistirPeloLink(token: string): Promise<{ erro?: string }> {
+/**
+ * Confirmação na página do link: confere o token e o prazo dele, e grava pela
+ * regra única. Devolve também se o comprovante saiu por e-mail.
+ */
+export async function desistirPeloLink(
+  token: string
+): Promise<{ erro?: string; comprovanteEnviado?: boolean }> {
   const carga = await lerToken(token)
   if (!carga) {
     return { erro: "Este link não é válido. Use o link que você recebeu, sem cortar nenhuma parte." }

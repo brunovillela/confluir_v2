@@ -377,14 +377,20 @@ export default async function FiliadosPage({
   const [resumo, pendentesFicha, portal, enderecoFicha, paradasFicha] = await Promise.all([
     resumoFiliados(periodo),
     podeRegistrar ? leituras.ler("as solicitações a avaliar", contarSolicitacoesPendentes(), null) : Promise.resolve(0),
-    // Indicador da Área do associado: erro aqui só tira o indicador.
-    podeRegistrar ? resumoDoPortal().catch(() => null) : Promise.resolve(null),
+    // Indicador da Área do associado: erro aqui tira o indicador e entra no
+    // aviso do que não carregou. A leitura da configuração não lança (volta
+    // o padrão com `lida` false): esse caso é conferido logo abaixo.
+    podeRegistrar ? leituras.ler("a situação da Área do associado", resumoDoPortal(), null) : Promise.resolve(null),
     // O link é público: qualquer um daqui pode divulgá-lo.
     enderecoDaFichaPublica().catch(() => null),
     podeRegistrar ? leituras.ler("as fichas paradas", contarFichasParadas(), 0) : Promise.resolve(0),
   ])
 
   if (resumo.vinculosIndisponiveis) leituras.falhas.push("os gráficos de regime de trabalho e de condição na fonte")
+  // null com o resumo em mãos: a configuração existe e não foi lida — sem
+  // indicador ("Tudo habilitado" seria o padrão, não o que está gravado).
+  const indicadorPortal = portal ? indicadorDoPortal(portal) : null
+  if (portal && indicadorPortal === null) leituras.falhas.push("a situação da Área do associado")
 
   const condicao = (nome: string) =>
     resumo.porCondicao.find((c) => c.condicao === nome)?.total ?? 0
@@ -511,7 +517,7 @@ export default async function FiliadosPage({
             descricao="Habilite, suspenda e configure cada parte do portal do associado"
             href="/painel/filiados/area-do-associado"
             icone={Smartphone}
-            indicador={portal ? indicadorDoPortal(portal) : undefined}
+            indicador={indicadorPortal ?? undefined}
           />
         )}
         <CartaoArea

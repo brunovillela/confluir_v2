@@ -83,7 +83,12 @@ export function PortalSidebar({
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
+      {/* Região de navegação para o leitor de tela (lista de regiões, rotor).
+          O papel vai no próprio SidebarContent, que repassa as props para a
+          div: sem elemento novo em volta, o flex e a rolagem não mudam. Mesmo
+          nome da barra inferior, que nunca aparece junto (ela some de lg em
+          diante e esta lateral só existe aí). */}
+      <SidebarContent role="navigation" aria-label="Navegação do portal">
         {grupos.map(({ grupo, itens }) => (
           <SidebarGroup key={grupo ?? "topo"}>
             {grupo && <SidebarGroupLabel>{grupo}</SidebarGroupLabel>}

@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -24,6 +25,8 @@ import {
 } from "@/components/ui/select"
 
 import {
+  avancoInformaEmpresa,
+  confirmacaoEmailEmpresaInformada,
   EXPLICACAO_FORMA_RECEBIMENTO,
   FILIACAO_CONDICOES,
   FORMAS_RECEBIMENTO,
@@ -119,14 +122,29 @@ async function preencherEnderecoPorCep(bruto: string) {
   }
 }
 
-export function EditarForm({ filiacao }: { filiacao: Cadastro }) {
+export function EditarForm({
+  filiacao,
+  emailEmpresaInformada = true,
+}: {
+  filiacao: Cadastro
+  /** Minha filiação › E-mail quando a empresa for informada (Área do associado). */
+  emailEmpresaInformada?: boolean
+}) {
   const [estado, formAction, pendente] = useActionState(
     atualizarCadastroFiliado,
     {}
   )
-  const envio = useEnvioFormulario(formAction, estado)
   const condicaoOriginal = valor(filiacao, "filiacao_condicao") || "sem_condicao"
   const [condicao, setCondicao] = useState(condicaoOriginal)
+  // A troca de condição que manda o e-mail "Sua empresa foi informada" pede a
+  // caixa de advertência antes (decisão de 15/12/2026), com Avisar o filiado marcado.
+  const avisaPorEmail = emailEmpresaInformada && avancoInformaEmpresa(condicaoOriginal, condicao)
+  const envio = useEnvioFormulario(formAction, estado, {
+    antes: (e) => {
+      if (!avisaPorEmail || new FormData(e.currentTarget).get("avisar_filiado") !== "on") return
+      confirmarEnvio(e, confirmacaoEmailEmpresaInformada())
+    },
+  })
 
   return (
     <form action={formAction} {...envio} className="grid gap-4">
@@ -205,10 +223,18 @@ export function EditarForm({ filiacao }: { filiacao: Cadastro }) {
                   placeholder="Ex.: estava Ativo por engano; a empresa confirmou a desfiliação em 10/11"
                 />
               </div>
-              <label className="flex items-center gap-2 text-sm">
-                <Checkbox name="avisar_filiado" defaultChecked />
-                Avisar o filiado por e-mail quando a filiação ficar ativa ou a desfiliação for concluída
-              </label>
+              <div className="grid gap-1">
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox name="avisar_filiado" defaultChecked />
+                  Avisar o filiado quando a filiação ficar ativa, a empresa for informada da desfiliação ou a
+                  desfiliação for concluída
+                </label>
+                <p className="text-muted-foreground text-xs">
+                  {emailEmpresaInformada
+                    ? "O aviso vai para o sino do portal e, conforme a preferência dele, por e-mail. Com o portal fora do ar, só os da desfiliação saem por e-mail: o de empresa informada e o de desfiliação concluída."
+                    : "O aviso vai para o sino do portal e, conforme a preferência dele, por e-mail — menos o de empresa informada, que não sai por e-mail (opção desligada em Área do associado › Minha filiação): fica no sino, que quem está em desfiliação não vê, e no celular de quem ligou as notificações. Com o portal fora do ar, só o da desfiliação concluída sai por e-mail."}
+                </p>
+              </div>
             </div>
           )}
         </CardContent>

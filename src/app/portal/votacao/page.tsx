@@ -34,6 +34,7 @@ import {
   ROTULOS_MODALIDADE,
 } from "@/lib/assembleias-constantes"
 import { bloqueioDaParte, configDaParte, estadoDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
+import { primeiroAcessoDaSessao } from "@/lib/db/portal-primeiro-acesso"
 import { ROTULO_CANAL } from "@/lib/db/voto-comprovante"
 import {
   assembleiasDoFiliado,
@@ -43,6 +44,7 @@ import {
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { mensagemDaSituacao, opcoesPadrao } from "@/lib/portal-partes-constantes"
 
+import { canalParaFalar } from "../primeiro-acesso/regras"
 import { EmailVotacaoForm } from "./email-form"
 import { SalaVirtualAviso } from "./sala-virtual"
 
@@ -71,16 +73,22 @@ export default async function VotacaoPortalPage() {
   // Filiados › Área do associado: com a Votação suspensa (ou o portal em modo
   // de consulta), a lista e o histórico continuam, mas o "Votar agora" e o
   // cadastro do e-mail saem — as actions recusariam. Na dúvida, vale.
-  const [abertas, historico, emailVot, bloqueio, opcoes, atendimento] = await Promise.all([
+  const [abertas, historico, emailVot, bloqueio, opcoes, atendimento, sindicato, primeiroAcesso] = await Promise.all([
     filiado.ativo ? assembleiasDoFiliado(filiado.cpf) : Promise.resolve([]),
     minhasVotacoes(filiado.cpf),
     obterEmailVotacao(filiado.cpf),
     bloqueioDaParte("votacao").catch(() => null),
     opcoesDaParte("votacao").catch(() => opcoesPadrao("votacao")),
     estadoDaParte("atendimento").catch(() => "habilitada" as const),
+    estadoDaParte("sindicato").catch(() => "habilitada" as const),
+    primeiroAcessoDaSessao(),
   ])
   const comEmailVotacao = opcoes.email_votacao
-  const comAtendimento = atendimento !== "desabilitada"
+  // A Votação abre antes do primeiro acesso, e o Atendimento espera por ele:
+  // com a pendência, o caminho é O sindicato (o voto tem prazo e não pode
+  // ficar preso ao termo nem ao cadastro). Sem foraDoAr: com o portal fora do
+  // ar, esta página não abre.
+  const canal = canalParaFalar({ atendimento, sindicato, primeiroAcessoPendente: primeiroAcesso.pendente })
 
   return (
     <>
@@ -119,7 +127,7 @@ export default async function VotacaoPortalPage() {
               </span>
             </p>
             {/* Cada caminho só aparece se a seção/parte de destino existe. */}
-            {(comEmailVotacao || comAtendimento) && (
+            {(comEmailVotacao || canal) && (
               <p className="text-muted-foreground border-t pt-3">
                 Recebeu um aviso de votação e ela não aparece aqui?{" "}
                 {comEmailVotacao && (
@@ -127,10 +135,17 @@ export default async function VotacaoPortalPage() {
                     Confira seu e-mail de votação
                   </a>
                 )}
-                {comEmailVotacao && comAtendimento && " ou "}
-                {comAtendimento && (
+                {comEmailVotacao && canal && " ou "}
+                {canal === "atendimento" && (
                   <Link href={LINK_ATENDIMENTO} className="text-primary font-medium underline underline-offset-4">
                     {comEmailVotacao ? "fale com o Atendimento" : "Fale com o Atendimento"}
+                  </Link>
+                )}
+                {canal === "sindicato" && (
+                  <Link href="/portal/sindicato" className="text-primary font-medium underline underline-offset-4">
+                    {comEmailVotacao
+                      ? "fale com o sindicato pelos canais em O sindicato"
+                      : "Fale com o sindicato pelos canais em O sindicato"}
                   </Link>
                 )}
                 .

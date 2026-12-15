@@ -9,6 +9,7 @@
  */
 
 import { digitosDoCep } from "@/lib/cep"
+import { corrigirEmailObvio } from "@/lib/email-cadastro"
 
 /** Campos de texto que o próprio filiado altera (contato e endereço). */
 export const CAMPOS_TEXTO = [
@@ -90,6 +91,28 @@ export function normalizarEmail(valor: string | null | undefined): string | null
 }
 
 /**
+ * E-mail comparável pela régua do login (lib/email-cadastro.ts): erro óbvio
+ * de digitação corrigido ("hotmail..com", "gmail.com.", "gmail.com;"); sem
+ * conserto, só sem espaços nas pontas e em minúsculas. O e-mail de acesso
+ * (filiado.email) já chega corrigido pela régua; comparado com o valor cru da
+ * ficha, o salvar enxergava uma troca que ninguém pediu e mandava o código
+ * para o endereço errado.
+ */
+export function emailComparavel(valor: string | null | undefined): string | null {
+  return corrigirEmailObvio(valor) ?? normalizarEmail(valor)
+}
+
+/**
+ * O e-mail que o Meu cadastro grava: a forma corrigida quando o erro de
+ * digitação é óbvio (a mesma que o login e o envio do código já usam); fora
+ * isso, o que a pessoa digitou, sem mexer nas maiúsculas.
+ */
+export function emailParaGravar(valor: string): string {
+  const corrigido = corrigirEmailObvio(valor)
+  return corrigido && corrigido !== valor.trim().toLowerCase() ? corrigido : valor
+}
+
+/**
  * Telefone opcional; preenchido, tem DDD + número (10 ou 11 dígitos), como
  * nos contatos de emergência. Cadastros migrados têm muito número sem DDD —
  * a mensagem diz o que falta, porque a pessoa vai precisar corrigir para
@@ -129,10 +152,11 @@ export function erroEmail(rotulo: string, valor: string): string | null {
 /**
  * O e-mail de acesso é o que o login usa: o pessoal, e na falta dele o
  * corporativo (buscarFiliadoPorCpf em lib/contas.ts). É também para ele que
- * vão o código de acesso, o link de votação e os avisos.
+ * vão o código de acesso, o link de votação e os avisos. Pela régua do login
+ * (emailComparavel): "fulano@hotmail..com" vale como "fulano@hotmail.com".
  */
 export function emailDeAcesso(pessoal: string | null | undefined, corporativo: string | null | undefined): string | null {
-  return normalizarEmail(pessoal) ?? normalizarEmail(corporativo)
+  return emailComparavel(pessoal) ?? emailComparavel(corporativo)
 }
 
 export type TrocaDeAcesso = {
@@ -145,15 +169,18 @@ export type TrocaDeAcesso = {
 }
 
 /**
- * Detecta quando o salvamento TROCARIA o e-mail de acesso. A troca ainda não
- * pode ser feita por aqui (ver a action): o login por senha procura a conta
- * pelo e-mail do cadastro e o CPF já está ligado à conta do e-mail atual, então
- * mudar só o cadastro tranca a pessoa do lado de fora. Voltar ao e-mail da
+ * Detecta quando o salvamento TROCA o e-mail de acesso. A troca é feita aqui
+ * mesmo, mas só com o código enviado ao endereço novo (a action confere): o
+ * login procura a conta pelo e-mail do cadastro, e um endereço errado gravado
+ * sem conferência trancaria a pessoa do lado de fora. Voltar ao e-mail da
  * própria conta de acesso (`emailConta`) não é troca — conserta o login.
  *
  * Cadastro sem e-mail nenhum de quem está logado (a secretaria apagou depois
- * do vínculo): o e-mail de acesso passa a ser o da conta — gravar outro
- * endereço trancaria a pessoa do mesmo jeito.
+ * do vínculo): o e-mail de acesso passa a ser o da conta.
+ *
+ * Tudo comparado pela régua do login (emailComparavel): o e-mail salvo com
+ * erro óbvio de digitação não conta como troca, e numa troca de verdade o
+ * `novo` já sai corrigido — o código vai para o endereço que será gravado.
  */
 export function trocaDoEmailDeAcesso(p: {
   atual: string | null | undefined
@@ -164,11 +191,12 @@ export function trocaDoEmailDeAcesso(p: {
   /** O e-mail de acesso de hoje estava no campo pessoal? */
   atualNoPessoal: boolean
 }): TrocaDeAcesso | null {
-  const atual = normalizarEmail(p.atual) ?? normalizarEmail(p.emailConta)
+  const conta = emailComparavel(p.emailConta)
+  const atual = emailComparavel(p.atual) ?? conta
   if (!atual) return null
   const novo = emailDeAcesso(p.pessoal, p.corporativo)
   if (novo === atual) return null
-  if (novo && novo === normalizarEmail(p.emailConta)) return null
+  if (novo && novo === conta) return null
   return {
     atual,
     novo,
@@ -186,6 +214,24 @@ export function mensagemTrocaDeAcesso(troca: TrocaDeAcesso): string {
     return `Assim o seu e-mail de acesso deixaria de ser ${troca.atual} e você ficaria sem e-mail para entrar. Mantenha um e-mail de acesso.`
   }
   return `O seu e-mail de acesso vai passar de ${troca.atual} para ${troca.novo}. Ao salvar, enviamos um código para ${troca.novo}: digite-o aqui para confirmar a troca.`
+}
+
+/**
+ * O associado troca o e-mail de acesso pelo próprio formulário (com o código
+ * enviado ao endereço novo)? Sim com o e-mail pessoal livre — é ele que passa
+ * na frente —, ou com o corporativo livre e o pessoal vazio. Em pausa, com os
+ * dois travados ou com o pessoal travado e preenchido, não: aí a dica manda à
+ * secretaria.
+ */
+export function trocaPeloPortal(p: {
+  pausado: boolean
+  pessoalLivre: boolean
+  corporativoLivre: boolean
+  /** O e-mail pessoal gravado (o travado fica como está). */
+  pessoalSalvo: string | null | undefined
+}): boolean {
+  if (p.pausado) return false
+  return p.pessoalLivre || (p.corporativoLivre && !(p.pessoalSalvo ?? "").trim())
 }
 
 export const ERRO_SEM_EMAIL =

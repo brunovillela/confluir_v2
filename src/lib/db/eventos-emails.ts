@@ -5,6 +5,7 @@ import { cpfConfiavel } from "@/lib/cpf"
 import { lerEmLotes } from "@/lib/db/comum"
 import { type Evento } from "@/lib/db/eventos"
 import { avisarFiliado } from "@/lib/db/portal-avisos"
+import { configDoPortal } from "@/lib/db/portal-partes"
 import { enviarEmail } from "@/lib/email"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { normalizarPreferenciasPortal } from "@/lib/portal-avisos-eventos"
@@ -124,20 +125,29 @@ async function sinoDoPortal(
   umaVez = false
 ): Promise<void> {
   const comCpf = pessoas.filter((p) => p.cpf)
+  if (comCpf.length === 0) return
+  // A configuração das partes, lida uma vez para o lote: numa server action o
+  // cache() de configDoPortal não divide nada, e cada aviso leria de novo.
+  // Falhando, cada aviso lê sozinho (na dúvida, a parte vale).
+  const partes = await configDoPortal().catch(() => null)
   // Dez por vez: um a um, o RSVP de um evento grande prendia a tela por minutos.
   for (let i = 0; i < comCpf.length; i += 10) {
     await Promise.all(
       comCpf.slice(i, i + 10).map((p) =>
-        avisarFiliado({
-          cpf: p.cpf as string,
-          evento: "eventos",
-          texto: `${texto} — ${evento.titulo ?? "evento"}`,
-          link: `/portal/eventos#inscricao-${p.id}`,
-          soSino: true,
-          umaVez,
-          nome: p.nome,
-          email: p.email,
-        })
+        avisarFiliado(
+          {
+            cpf: p.cpf as string,
+            evento: "eventos",
+            texto: `${texto} — ${evento.titulo ?? "evento"}`,
+            link: `/portal/eventos#inscricao-${p.id}`,
+            soSino: true,
+            umaVez,
+            nome: p.nome,
+            email: p.email,
+          },
+          // Só a configuração: client e tenant continuam os da requisição.
+          { partes }
+        )
       )
     )
   }

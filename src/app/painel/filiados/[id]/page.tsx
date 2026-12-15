@@ -43,6 +43,7 @@ import {
   formaRecebimento,
   marcosDaTrilha,
   avancoAvisaFiliado,
+  avancoInformaEmpresa,
   proximaCondicao,
 } from "@/lib/filiacao"
 import { formatarCpf } from "@/lib/cpf"
@@ -50,6 +51,7 @@ import {
   obterTermosAceitos,
   type TermoAceito,
 } from "@/lib/db/filiacao-termos"
+import { emailDaEmpresaInformadaLigado } from "@/lib/db/filiacao-condicao-avisos"
 import { listarContatosEmergencia } from "@/lib/db/filiacao-contatos-emergencia"
 import { listarDadosBancariosFiliado } from "@/lib/db/filiacao-dados-bancarios"
 import { buscarPerfilFiliado } from "@/lib/db/filiados"
@@ -81,6 +83,7 @@ import { rotuloMotivoDesfiliacao } from "@/lib/churn-constantes"
 
 import { CondicaoBadge } from "../condicao-badge"
 import { avancarEtapa } from "../acompanhamento/actions"
+import { BotaoAvancarEtapa } from "../acompanhamento/botao-avancar-etapa"
 import {
   excluirContatoEmergenciaAction,
   salvarContatoEmergenciaAction,
@@ -276,6 +279,10 @@ export default async function FiliadoPage({
     inativo_em: dataCol(f.inativo_em),
   })
   const proximaEtapa = proximaCondicao(condicaoAtual)
+  // A caixa de advertência do e-mail "Sua empresa foi informada" (decisão de
+  // 15/12/2026): só no avanço que o manda, e só com a opção ligada.
+  const avisaPorEmail =
+    podeEditar && avancoInformaEmpresa(condicaoAtual, proximaEtapa) ? await emailDaEmpresaInformadaLigado() : false
 
   // Ativo com todos os vínculos encerrados e contribuição por desconto (item
   // 20): o cartão pede a decisão. Quem paga por Pix ou boleto não depende de
@@ -516,10 +523,10 @@ export default async function FiliadoPage({
                       Avisar o filiado
                     </label>
                   )}
-                  <Button type="submit" variant="outline" size="sm">
+                  <BotaoAvancarEtapa avisaPorEmail={avisaPorEmail} variant="outline" size="sm">
                     Avançar etapa
                     <ArrowRight />
-                  </Button>
+                  </BotaoAvancarEtapa>
                 </form>
               )}
             </div>

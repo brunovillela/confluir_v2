@@ -46,7 +46,8 @@ export async function listarContatosEmergencia(
   const { data, error } = await consulta.order("created_at", { ascending: true })
   if (error) {
     if (esquemaAusente(error)) return { disponivel: false, contatos: [] }
-    throw new Error(`Falha ao listar contatos de emergência: ${mensagemErro(error)}`)
+    // O código vai junto: o primeiro acesso (etapa "contatos") o manda ao Sentry.
+    throw Object.assign(new Error(`Falha ao listar contatos de emergência: ${mensagemErro(error)}`), { code: error.code })
   }
   return {
     disponivel: true,

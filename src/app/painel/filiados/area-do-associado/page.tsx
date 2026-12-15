@@ -3,16 +3,24 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, Ban, CheckCircle2, Info, PauseCircle, TriangleAlert } from "lucide-react"
 
+import { temContatoDaEntidade } from "@/components/portal/canais-da-entidade"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { FalhaDeLeitura } from "@/components/falha-de-leitura"
 import { requirePermissao } from "@/lib/auth"
+import { ultimasAlteracoesDaTabela } from "@/lib/db/auditoria"
 import { hojeSP, nomesDosUsuarios } from "@/lib/db/comum"
 import { configDoPortal, type SituacaoParte } from "@/lib/db/portal-partes"
+import { canaisDoSindicato, secoesSemOferta } from "@/lib/db/sindicato-portal"
+import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarData, formatarDataHora } from "@/lib/formato"
+import { avisoIndisponivel } from "@/lib/mensagens-sistema"
 import { moduloDaRota, podeAcessarModulo, type Permissoes } from "@/lib/permissoes"
+import { resumoDaAlteracaoDaParte } from "@/lib/portal-partes-historico"
 import {
+  avisosSemCanal,
   CHAVES_PARTES,
   definicaoDaParte,
   estadosPermitidos,
@@ -27,11 +35,14 @@ import { cn } from "@/lib/utils"
 
 import { ConferirComoAssociado } from "./conferir-como-associado"
 import { atendimentosEmAberto, cobrancasPixEmAberto, vagasOferecidasEmAberto, votacoesOnlineAbertas } from "./contexto"
-import { FormularioParte, type ValorOpcao } from "./formulario-parte"
+import { FormularioParte, type RegraDoPortao, type ValorOpcao } from "./formulario-parte"
+import { GuardaDeSaida } from "./guarda-alteracoes"
 import { contagemDasPartes } from "./resumo"
 import {
+  comPortalAberto,
   descreverExigencias,
   exigenciasDoPrimeiroAcesso,
+  juntarComE,
   oQueFalta,
   type ExigenciasDoPrimeiroAcesso,
   type ItemObrigatorio,
@@ -156,15 +167,50 @@ function SeloEstado({
   )
 }
 
+type AlteracaoNoCartao = { momento: string; quem: string | null; frases: readonly string[] }
+
+/**
+ * As últimas alterações da parte (decisão de 15/12/2026): quem tem Gestão da
+ * filiação vê o que mudou, quando e por quem, sem depender da Auditoria.
+ * Recolhido: a página já é longa, e o rodapé do formulário mostra a última.
+ */
+function UltimasAlteracoes({ alteracoes }: { alteracoes: readonly AlteracaoNoCartao[] }) {
+  return (
+    <details className="text-xs">
+      <summary className="text-muted-foreground w-fit cursor-pointer">
+        {alteracoes.length === 1 ? "Última alteração em detalhe" : `Últimas ${alteracoes.length} alterações`}
+      </summary>
+      <ol className="mt-2 grid gap-2">
+        {alteracoes.map((a) => (
+          <li key={a.momento + a.frases.join("|")} className="border-l-2 pl-3">
+            <p className="text-muted-foreground">
+              {formatarDataHora(a.momento)}
+              {a.quem ? ` · ${a.quem}` : ""}
+            </p>
+            <ul className="grid gap-0.5">
+              {a.frases.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}
+
 function CartaoParte({
   chave,
   cfg,
   links,
   exigencias,
   portalPausado,
+  regraDoPortao,
   avisos,
   amanha,
   ultimaAlteracao,
+  historico,
+  alteracoes,
   disponivel,
   lida,
 }: {
@@ -175,10 +221,16 @@ function CartaoParte({
   exigencias?: ExigenciasDoPrimeiroAcesso
   /** Só no Primeiro acesso: o portal está em consulta ou fora do ar (nada é pedido). */
   portalPausado?: boolean
+  /** Só no Primeiro acesso: Meu cadastro e o termo, para a confirmação de "pedir mais". */
+  regraDoPortao?: RegraDoPortao
   /** O que está em uso agora e pesa na escolha do estado (um parágrafo cada). */
   avisos?: readonly string[]
   amanha: string
   ultimaAlteracao: string | null
+  /** As alterações da parte na Auditoria: só para quem a abre e só com a parte já gravada. */
+  historico: string | null
+  /** As últimas alterações, já em frases (as mais recentes primeiro). null: a leitura falhou. */
+  alteracoes: readonly AlteracaoNoCartao[] | null
   disponivel: boolean
   lida: boolean
 }) {
@@ -239,14 +291,29 @@ function CartaoParte({
             }}
             amanha={amanha}
             ultimaAlteracao={ultimaAlteracao}
+            historico={historico}
             versao={cfg.atualizadaEm ?? ""}
             portalPausado={portalPausado}
+            regraDoPortao={regraDoPortao}
             disponivel={disponivel}
             lida={lida}
           />
         ) : (
-          ultimaAlteracao && <p className="text-muted-foreground text-xs">{ultimaAlteracao}</p>
+          ultimaAlteracao && (
+            <p className="text-muted-foreground text-xs">
+              {ultimaAlteracao}
+              {historico && lida && (
+                <>
+                  {" · "}
+                  <Link href={historico} className="text-foreground underline underline-offset-2">
+                    Ver histórico
+                  </Link>
+                </>
+              )}
+            </p>
+          )
         )}
+        {alteracoes && alteracoes.length > 0 && <UltimasAlteracoes alteracoes={alteracoes} />}
       </CardContent>
     </Card>
   )
@@ -255,44 +322,79 @@ function CartaoParte({
 export default async function AreaDoAssociadoPage() {
   const sessao = await requirePermissao("filiacao_gestao")
 
-  // Os avisos de contexto são um extra: falha neles não derruba a página.
-  const [config, cobrancasAbertas, votacoesAbertas, vagas, atendimentosAbertos, temTermo] = await Promise.all([
-    configDoPortal(),
-    cobrancasPixEmAberto().catch(() => 0),
-    votacoesOnlineAbertas().catch(() => 0),
-    vagasOferecidasEmAberto().catch(() => ({ total: 0, primeiraVence: null })),
-    atendimentosEmAberto().catch(() => 0),
-    temTermoLgpdAceitavel(),
-  ])
+  // Os avisos de contexto são um extra: falha neles não derruba a página, mas
+  // também não vira "nada em uso" — a leitura volta null, o cartão diz que não
+  // deu para conferir e o quadro do topo lista o que não carregou.
+  const leituras = leiturasDaPagina("área do associado")
+  const [config, cobrancasAbertas, votacoesAbertas, vagas, atendimentosAbertos, temTermo, semOferta, trilha] =
+    await Promise.all([
+      configDoPortal(),
+      leituras.ler("as cobranças Pix em aberto", cobrancasPixEmAberto(), null),
+      leituras.ler("a votação online aberta", votacoesOnlineAbertas(), null),
+      leituras.ler("as vagas oferecidas da lista de espera", vagasOferecidasEmAberto(), null),
+      leituras.ler("as solicitações em aberto do Atendimento", atendimentosEmAberto(), null),
+      temTermoLgpdAceitavel(),
+      // Na dúvida, false (fica no menu): sem alarme falso de "Fora do menu".
+      secoesSemOferta(),
+      // Folga sobre as 5: gravação que só trocou quem gravou não vira linha.
+      leituras.ler(
+        "as últimas alterações das partes",
+        ultimasAlteracoesDaTabela("portal_partes", { porRegistro: 8, ignorarSo: ["atualizada_por"] }),
+        null
+      ),
+    ])
   const cfgDe = (c: ChaveParte) => config.partes[c] as ConfigDaParte
+  // Quem gravou cada alteração: o cabeçalho da requisição e, sem ele
+  // (gravação antiga), o atualizada_por que a própria linha trouxe.
+  const autorDa = (a: { usuarioId: string | null; depois: Record<string, unknown> | null }): string | null =>
+    a.usuarioId ?? (typeof a.depois?.atualizada_por === "string" ? a.depois.atualizada_por : null)
   const nomes = await nomesDosUsuarios(
-    CHAVES_PARTES.map((c) => cfgDe(c).atualizadaPor).filter((id): id is string => Boolean(id))
+    [
+      ...CHAVES_PARTES.map((c) => cfgDe(c).atualizadaPor),
+      ...[...(trilha?.values() ?? [])].flat().map(autorDa),
+    ].filter((id): id is string => Boolean(id))
   ).catch(() => new Map<string, string>())
 
   // O que está em uso agora, cartão a cartão. O Portal inteiro junta os de
   // todas as partes que ele pausa ou tira do ar — é o cartão de maior efeito.
   const avisos: Partial<Record<ChaveParte, string[]>> = {}
   const avisar = (c: ChaveParte, texto: string) => (avisos[c] ??= []).push(texto)
-  const pix =
-    cobrancasAbertas === 1
-      ? "Há 1 cobrança Pix em aberto"
-      : `Há ${cobrancasAbertas.toLocaleString("pt-BR")} cobranças Pix em aberto`
-  const ofertas =
-    vagas.total === 1
-      ? "Há 1 vaga da lista de espera oferecida, aguardando a confirmação do associado"
-      : `Há ${vagas.total.toLocaleString("pt-BR")} vagas da lista de espera oferecidas, aguardando a confirmação dos associados`
-  const vence = vagas.primeiraVence
-    ? ` (${vagas.total === 1 ? "o prazo vence" : "o primeiro prazo vence"} em ${formatarDataHora(vagas.primeiraVence)})`
-    : ""
-  if (cobrancasAbertas > 0) {
+  if (cobrancasAbertas === null) {
+    avisar(
+      "contribuicao",
+      "Não foi possível conferir agora se há cobranças Pix em aberto. Recarregue a página antes de desabilitar: quem paga por Pix só vê o QR aqui."
+    )
+  } else if (cobrancasAbertas > 0) {
+    const pix =
+      cobrancasAbertas === 1
+        ? "Há 1 cobrança Pix em aberto"
+        : `Há ${cobrancasAbertas.toLocaleString("pt-BR")} cobranças Pix em aberto`
     avisar("contribuicao", `${pix}: desabilitar tira o QR do portal; prefira suspender.`)
     avisar("portal", `${pix}: fora do ar, quem paga por Pix fica sem o QR (em modo de consulta, o QR continua).`)
   }
-  if (votacoesAbertas > 0) {
+  if (votacoesAbertas === null) {
+    avisar(
+      "votacao",
+      "Não foi possível conferir agora se há votação online aberta. Recarregue a página antes de suspender ou desabilitar: com votação aberta, o voto pelo portal para (o link pessoal continua)."
+    )
+  } else if (votacoesAbertas > 0) {
     avisar("votacao", "Há votação online aberta: suspender bloqueia o voto pelo portal (o link pessoal continua).")
     avisar(
       "portal",
       "Há votação online aberta: em modo de consulta ou fora do ar, o voto pelo portal para; o link pessoal do e-mail e a urna continuam."
+    )
+  }
+  // O Portal inteiro pausa as quatro: uma linha só com o que não deu para conferir.
+  const naoConferidosDoPortal = [
+    cobrancasAbertas === null && "as cobranças Pix em aberto",
+    votacoesAbertas === null && "a votação online aberta",
+    vagas === null && "as vagas oferecidas da lista de espera",
+    atendimentosAbertos === null && "as solicitações em aberto do Atendimento",
+  ].filter((t): t is string => typeof t === "string")
+  if (naoConferidosDoPortal.length > 0) {
+    avisar(
+      "portal",
+      `Não foi possível conferir agora ${juntarComE(naoConferidosDoPortal)}. Recarregue a página antes de pôr o portal em modo de consulta ou tirá-lo do ar.`
     )
   }
   // Primeiro acesso: o que vale de fato. O termo só é pedido se há termo LGPD
@@ -322,17 +424,87 @@ export default async function AreaDoAssociadoPage() {
       `Com o portal ${exigencias.inativoPor === "portal_suspenso" ? "em modo de consulta" : "fora do ar"}, nada é exigido agora: o primeiro acesso volta a valer quando o portal for habilitado.`
     )
   }
-  if (atendimentosAbertos > 0) {
+  // O outro lado, no cartão de Meu cadastro: liberar aqui um dado marcado
+  // (ou habilitar a parte de novo) o torna obrigatório para a base inteira,
+  // sem passar pelo cartão do Primeiro acesso. Pela régua com o portal aberto
+  // (comPortalAberto, a mesma da confirmação do Primeiro acesso): com o
+  // portal pausado, o aviso continua e diz que vale quando ele voltar — a
+  // volta pode ser automática, sem ninguém passar por esta tela.
+  const aoAbrir = exigenciasDoPrimeiroAcesso(comPortalAberto(config))
+  const estadoDoPortal = cfgDe("portal").estado
+  const pausa =
+    estadoDoPortal === "habilitada" ? null : estadoDoPortal === "suspensa" ? "em modo de consulta" : "fora do ar"
+  const quando = pausa ? `assim que o portal for habilitado (agora está ${pausa})` : "já no próximo acesso"
+  if (aoAbrir.ativo && aoAbrir.descartados.length > 0) {
+    if (cfgDe("cadastro").estado !== "habilitada") {
+      // Suspenso, todo item marcado é descartado; ao voltar, só vale o que
+      // Meu cadastro deixa alterar — a mesma régua, com ele e o portal habilitados.
+      const aoVoltar = exigenciasDoPrimeiroAcesso(
+        comPortalAberto({
+          partes: { ...config.partes, cadastro: { ...config.partes.cadastro, estado: "habilitada" } },
+        })
+      ).itens
+      if (aoVoltar.length > 0) {
+        const deQuem = `de quem ainda não ${aoVoltar.length === 1 ? "o tiver" : "os tiver"}`
+        avisar(
+          "cadastro",
+          pausa
+            ? `Meu cadastro está suspenso, e o portal, ${pausa}: o Primeiro acesso não pede nada agora. Com os dois habilitados de novo (inclusive pela volta automática), ele passa a exigir ${oQueFalta(aoVoltar)} ${deQuem}, já no próximo acesso.`
+            : `Enquanto Meu cadastro está suspenso, o Primeiro acesso ${aoAbrir.termo && temTermo ? "pede só o termo" : "não pede nenhum dado"}. Ao habilitá-lo de novo (inclusive pela volta automática), o Primeiro acesso passa a exigir ${oQueFalta(aoVoltar)} ${deQuem}, já no próximo acesso.`
+        )
+      }
+    } else {
+      const naoEditaveis = aoAbrir.descartados.map((d) => d.item).filter((i) => i !== "contato_emergencia")
+      if (naoEditaveis.length > 0) {
+        const nomes = oQueFalta(naoEditaveis)
+        const um = naoEditaveis.length === 1
+        avisar(
+          "cadastro",
+          `${nomes.charAt(0).toUpperCase()}${nomes.slice(1)} ${um ? "está marcado como obrigatório" : "estão marcados como obrigatórios"} no Primeiro acesso: se você deixar o associado ${um ? "alterá-lo" : "alterá-los"} aqui, ${um ? "passa a ser exigido" : "passam a ser exigidos"} de quem ainda não ${um ? "o tiver" : "os tiver"}, ${quando}.`
+        )
+      }
+      if (aoAbrir.descartados.some((d) => d.item === "contato_emergencia")) {
+        avisar(
+          "cadastro",
+          `Um contato de emergência está marcado como obrigatório no Primeiro acesso: se você ligar “Mostrar contatos de emergência”, ele passa a ser exigido de quem ainda não o tiver, ${quando}.`
+        )
+      }
+    }
+  }
+  if (atendimentosAbertos === null) {
     avisar(
       "atendimento",
-      `${
-        atendimentosAbertos === 1
-          ? "Há 1 solicitação em aberto"
-          : `Há ${atendimentosAbertos.toLocaleString("pt-BR")} solicitações em aberto`
-      }: desabilitado, o Atendimento esconde as conversas do associado e as respostas da equipe não chegam a ele (nem por e-mail). Prefira suspender: a conversa fica para leitura e as respostas continuam avisando.`
+      "Não foi possível conferir agora se há solicitações em aberto. Recarregue a página antes de desabilitar: desabilitado, o Atendimento esconde as conversas do associado no portal (quem ainda está com a filiação ou a desfiliação em andamento continua vendo a conversa na página de acompanhamento) e as respostas da equipe não chegam a ele."
+    )
+  } else if (atendimentosAbertos > 0) {
+    const abertas =
+      atendimentosAbertos === 1
+        ? "Há 1 solicitação em aberto"
+        : `Há ${atendimentosAbertos.toLocaleString("pt-BR")} solicitações em aberto`
+    avisar(
+      "atendimento",
+      `${abertas}: desabilitado, o Atendimento esconde as conversas do associado no portal (quem ainda está com a filiação ou a desfiliação em andamento continua vendo a conversa na página de acompanhamento) e as respostas da equipe não chegam a ele (nem por e-mail). Prefira suspender: a conversa fica para leitura e as respostas continuam avisando.`
+    )
+    // O Portal inteiro também para o Atendimento: fora do ar, a resposta fica
+    // só no sino (sem e-mail); em consulta, o associado lê mas não escreve.
+    avisar(
+      "portal",
+      `${abertas}: fora do ar, o associado não vê as respostas nem recebe e-mail; em modo de consulta, ele lê mas não responde nem reabre.`
     )
   }
-  if (vagas.total > 0) {
+  if (vagas === null) {
+    avisar(
+      "hospedagem",
+      "Não foi possível conferir agora se há vagas da lista de espera oferecidas. Recarregue a página antes de suspender ou desabilitar: a vaga oferecida não se confirma e vence no prazo."
+    )
+  } else if (vagas.total > 0) {
+    const ofertas =
+      vagas.total === 1
+        ? "Há 1 vaga da lista de espera oferecida, aguardando a confirmação do associado"
+        : `Há ${vagas.total.toLocaleString("pt-BR")} vagas da lista de espera oferecidas, aguardando a confirmação dos associados`
+    const vence = vagas.primeiraVence
+      ? ` (${vagas.total === 1 ? "o prazo vence" : "o primeiro prazo vence"} em ${formatarDataHora(vagas.primeiraVence)})`
+      : ""
     avisar(
       "hospedagem",
       `${ofertas}${vence}: suspensa ou desabilitada, a Hospedagem não deixa confirmar (nem pelo link do e-mail), e a vaga vence no prazo.`
@@ -342,6 +514,45 @@ export default async function AreaDoAssociadoPage() {
       `${ofertas}${vence}: em modo de consulta ou fora do ar, ela não se confirma (nem pelo link do e-mail) e vence no prazo.`
     )
   }
+  // Convênios e Hospedagem saem do menu sozinhos por falta de oferta, mesmo
+  // habilitados ou suspensos (a mesma regra da casca: secoesSemOferta; a
+  // suspensa mostra a faixa só a quem abrir a página por um link).
+  // Desabilitada, a parte já está fora do menu, e o aviso não acrescenta nada.
+  const foraDoMenu: ChaveParte[] = []
+  if (semOferta.convenios && cfgDe("convenios").estado !== "desabilitada") {
+    foraDoMenu.push("convenios")
+    avisar(
+      "convenios",
+      "Fora do menu agora: não há convênio vigente. O associado não vê Convênios no menu, no Início nem na barra do celular; a página continua abrindo pelos links e volta ao menu sozinha quando um convênio passar a valer."
+    )
+  }
+  if (semOferta.hospedagem && cfgDe("hospedagem").estado !== "desabilitada") {
+    foraDoMenu.push("hospedagem")
+    avisar(
+      "hospedagem",
+      "Fora do menu agora: nenhum hotel aceita pedido. A Hospedagem volta ao menu sozinha quando um hotel com convênio vigente aceitar pedido; para mostrá-la mesmo assim, ligue “Manter no menu mesmo sem hotel com convênio vigente”."
+    )
+  }
+  // O canal do associado com a entidade: a combinação que o deixa só com os
+  // contatos da entidade. Avisa e não impede de salvar (avisosSemCanal).
+  const estadosDoCanal = {
+    portal: cfgDe("portal").estado,
+    atendimento: cfgDe("atendimento").estado,
+    sindicato: cfgDe("sindicato").estado,
+    // Quem tem pendência só chega ao Atendimento depois do primeiro acesso.
+    primeiroAcessoExigido: exigencias.ativo && (exigencias.termo || exigencias.itens.length > 0),
+  }
+  // Os contatos cadastrados só mudam o texto dos avisos: a leitura fica para
+  // quando há aviso. "Sem contato" só com a leitura feita e completa.
+  const contatosDaEntidade =
+    Object.keys(avisosSemCanal(estadosDoCanal)).length > 0 ? await canaisDoSindicato().catch(() => null) : null
+  const semCanal = avisosSemCanal({
+    ...estadosDoCanal,
+    semContatos: Boolean(
+      contatosDaEntidade && !contatosDaEntidade.incompleto && !temContatoDaEntidade(contatosDaEntidade)
+    ),
+  })
+  for (const [c, texto] of Object.entries(semCanal) as [ChaveParte, string][]) avisar(c, texto)
 
   const amanha = amanhaSP()
   const ultimaAlteracao = (c: ChaveParte): string | null => {
@@ -349,6 +560,44 @@ export default async function AreaDoAssociadoPage() {
     if (!cfg.atualizadaEm) return null
     const autor = cfg.atualizadaPor ? nomes.get(cfg.atualizadaPor) : undefined
     return `Última alteração: ${formatarDataHora(cfg.atualizadaEm)}${autor ? ` por ${autor}` : ""}.`
+  }
+  const alteracoes = (c: ChaveParte): AlteracaoNoCartao[] | null => {
+    if (!trilha) return null
+    const id = cfgDe(c).id
+    if (!id) return []
+    return (trilha.get(id) ?? [])
+      .map((a) => {
+        const autor = autorDa(a)
+        return {
+          momento: a.momento,
+          quem: autor ? (nomes.get(autor) ?? null) : null,
+          frases: resumoDaAlteracaoDaParte(c, a),
+        }
+      })
+      .filter((a) => a.frases.length > 0)
+      .slice(0, 5)
+  }
+  // "Ver histórico" só para quem já abre a Auditoria (a mesma regra dos links
+  // de "Também se configura em"). As últimas 5, em frases (UltimasAlteracoes),
+  // valem para toda a Gestão da filiação (decisão de 15/12/2026).
+  const moduloAuditoria = moduloDaRota("/painel/gestao/auditoria")
+  const veAuditoria = Boolean(moduloAuditoria && podeAcessarModulo(sessao.permissoes, moduloAuditoria))
+  const historico = (c: ChaveParte): string | null => {
+    const id = cfgDe(c).id
+    return veAuditoria && id
+      ? `/painel/gestao/auditoria?tabela=portal_partes&registro=${encodeURIComponent(id)}`
+      : null
+  }
+  // O que a confirmação do Primeiro acesso precisa de fora do cartão.
+  const regraDoPortao: RegraDoPortao = {
+    cadastro: {
+      estado: cfgDe("cadastro").estado,
+      opcoes: {
+        campos_editaveis: [...config.partes.cadastro.opcoes.campos_editaveis],
+        contatos_emergencia: config.partes.cadastro.opcoes.contatos_emergencia,
+      },
+    },
+    temTermo,
   }
   const cartao = (c: ChaveParte) => (
     <CartaoParte
@@ -358,9 +607,12 @@ export default async function AreaDoAssociadoPage() {
       links={linksVisiveis(definicaoDaParte(c), sessao.permissoes)}
       exigencias={c === "primeiro_acesso" ? exigencias : undefined}
       portalPausado={c === "primeiro_acesso" ? geral !== "habilitada" : undefined}
+      regraDoPortao={c === "primeiro_acesso" ? regraDoPortao : undefined}
       avisos={avisos[c]}
       amanha={amanha}
       ultimaAlteracao={ultimaAlteracao(c)}
+      historico={historico(c)}
+      alteracoes={alteracoes(c)}
       disponivel={config.disponivel}
       lida={config.lida}
     />
@@ -381,6 +633,8 @@ export default async function AreaDoAssociadoPage() {
 
   return (
     <>
+      {/* Pergunta antes de sair por um link com cartão alterado e não salvo. */}
+      <GuardaDeSaida />
       <div>
         <Button asChild variant="ghost" size="sm" className="-ml-2 mb-3">
           <Link href="/painel/filiados">
@@ -391,19 +645,26 @@ export default async function AreaDoAssociadoPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Área do associado</h1>
         <p className="text-muted-foreground mt-1 text-xs">
           Habilite, suspenda e configure cada parte do portal do associado. <strong>Suspensa</strong>: continua
-          no menu com um aviso e nada é enviado por ela. <strong>Desabilitada</strong>: sai do menu e do Início,
+          no menu com um aviso (Convênios e Hospedagem sem oferta saem dele sozinhos) e nada é enviado por ela. <strong>Desabilitada</strong>: sai do menu e do Início,
           e a página diz que não está disponível. Sem mudança aqui, tudo funciona como sempre funcionou, exceto o{" "}
           <Link href="#parte-primeiro_acesso" className="text-foreground underline underline-offset-2">
             <strong>Primeiro acesso</strong>
           </Link>
-          , que já começa exigido (veja o cartão).
+          , que já começa exigido (veja o cartão), e a opção Cadastrar conta bancária, de{" "}
+          <Link href="#parte-cadastro" className="text-foreground underline underline-offset-2">
+            <strong>Meu cadastro</strong>
+          </Link>
+          , que já começa ligada.
         </p>
       </div>
 
+      {/* Falta a tabela portal_partes nesta instalação (esquemaAusente na
+          leitura). A tela não cita banco nem tabela: é o mesmo texto que o
+          salvarParte devolve. */}
       {!config.disponivel && (
         <Alert variant="warning">
           <TriangleAlert aria-hidden />
-          <AlertTitle>O banco ainda não tem a tabela da Área do associado</AlertTitle>
+          <AlertTitle>{avisoIndisponivel("A Área do associado")}</AlertTitle>
           <AlertDescription>
             Enquanto isso, todas as partes seguem habilitadas, com as opções padrão, e nada pode ser salvo aqui.
           </AlertDescription>
@@ -422,13 +683,21 @@ export default async function AreaDoAssociadoPage() {
         </Alert>
       )}
 
+      {/* O que está em uso e não deu para conferir (cada cartão também diz). */}
+      <FalhaDeLeitura falhas={leituras.falhas} />
+
       {/* O resumo e a conferência no topo: dá para ver o que está pausado antes de mexer no interruptor geral. */}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Situação das partes</CardTitle>
             <CardDescription>
-              {contagem ? `${contagem}.` : "Todas as partes estão habilitadas."}
+              {/* Leitura que falhou mostra o padrão: "todas habilitadas" seria um palpite. */}
+              {config.disponivel && !config.lida
+                ? "Não foi possível ler o estado das partes."
+                : contagem
+                  ? `${contagem}.`
+                  : "Todas as partes estão habilitadas."}
               {geral !== "habilitada" &&
                 ` Com o portal ${geral === "suspensa" ? "em modo de consulta" : "fora do ar"}, isso vale por cima de cada parte.`}
             </CardDescription>
@@ -445,6 +714,20 @@ export default async function AreaDoAssociadoPage() {
                   </Badge>
                 ))}
               </div>
+            )}
+            {/* Não desabilitadas, mas fora do menu do associado (secoesSemOferta). */}
+            {foraDoMenu.length > 0 && (
+              <p className="text-muted-foreground text-xs">
+                Fora do menu agora, por falta de oferta:{" "}
+                {CHAVES_PARTES.filter((c) => foraDoMenu.includes(c)).map((c, i) => (
+                  <Fragment key={c}>
+                    {i > 0 && " · "}
+                    <Link href={`#parte-${c}`} className="text-foreground underline underline-offset-2">
+                      {definicaoDaParte(c).titulo}
+                    </Link>
+                  </Fragment>
+                ))}
+              </p>
             )}
             <nav aria-label="Grupos de partes" className="text-muted-foreground text-xs">
               Ir para:{" "}

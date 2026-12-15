@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { dadosCarteirinha } from "@/lib/db/carteirinha"
-import { bloqueioDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
+import { bloqueioDaParte, configDoPortal } from "@/lib/db/portal-partes"
 import { pdfDeclaracaoFiliacao } from "@/lib/declaracao-filiacao"
 import { origemAtual } from "@/lib/tenant-url"
 import { getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
@@ -36,7 +36,11 @@ export async function GET(): Promise<Response> {
   const [vis, origem] = await Promise.all([getVisualizacaoPortal(), origemAtual()])
   if (!vis) return NextResponse.redirect(`${origem}/portal`)
   if (vis.preview) return NextResponse.redirect(`${origem}/portal/carteirinha?aviso=visualizacao`)
-  const [bloqueio, opcoes] = await Promise.all([bloqueioDaParte("carteirinha"), opcoesDaParte("carteirinha")])
+  // Uma leitura da configuração e da sessão, passadas adiante: em route
+  // handler o cache() não divide nada (sem preview, vis.filiado é a sessão).
+  const cfg = await configDoPortal()
+  const bloqueio = await bloqueioDaParte("carteirinha", undefined, { cfg, pessoa: vis.filiado })
+  const opcoes = cfg.partes.carteirinha.opcoes
   if (bloqueio || !opcoes.declaracao_pdf) return NextResponse.redirect(`${origem}/portal/carteirinha?aviso=declaracao`)
   const lidos = await dadosCarteirinha(vis.filiado.cpf)
   // A carteirinha explica a falha ("fale com o sindicato").

@@ -50,8 +50,10 @@ import {
 } from "@/lib/db/eventos"
 import { nomesDosUsuarios } from "@/lib/db/comum"
 import { contarFiliados } from "@/lib/db/eventos-filiados"
+import { configDoPortal } from "@/lib/db/portal-partes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
+import { fraseDaParada, paradaNoPortal } from "@/lib/portal-partes-constantes"
 import { projetoDoEvento } from "@/lib/db/projetos"
 
 import { BaixarRelacao } from "./baixar-relacao"
@@ -103,6 +105,20 @@ export default async function EventoPage({
   const abertura = inscricoesAbertas(evento, capacidade)
   const encerradasPor = evento.inscricoes_encerradas_por
     ? (nomes.get(evento.inscricoes_encerradas_por) ?? null)
+    : null
+  // Reabrir só devolve o link público: pelo portal, a inscrição passa por
+  // bloqueioDaParte("eventos"). Com Eventos ou o portal parados na Área do
+  // associado, a confirmação diz isso. Só lê quando o botão aparece; na
+  // dúvida (leitura falhou), a frase de sempre.
+  const mostraReabrir =
+    gestor && !!evento.inscricoes_encerradas_em && evento.situacao === "publicado" && podeReabrirInscricoes(evento)
+  const paradaInscricaoPortal = mostraReabrir
+    ? await configDoPortal()
+        .then((cfg) => {
+          const parada = paradaNoPortal({ portal: cfg.partes.portal.estado, parte: cfg.partes.eventos.estado })
+          return parada ? fraseDaParada("eventos", parada) : null
+        })
+        .catch(() => null)
     : null
 
   return (
@@ -234,7 +250,7 @@ export default async function EventoPage({
             </span>
             {gestor && podeReabrirInscricoes(evento) && (
               <div className="mt-3">
-                <ReabrirInscricoesForm eventoId={evento.id} />
+                <ReabrirInscricoesForm eventoId={evento.id} paradaPortal={paradaInscricaoPortal} />
               </div>
             )}
             {fechamentos.length > 1 && (

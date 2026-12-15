@@ -24,8 +24,10 @@ import {
   carregarEtapaCompleta,
   type EtapaAcompanhamento,
 } from "@/lib/db/filiacao-etapas"
+import { emailDaEmpresaInformadaLigado } from "@/lib/db/filiacao-condicao-avisos"
 import {
   avancoAvisaFiliado,
+  avancoInformaEmpresa,
   EM_ANDAMENTO_DESFILIACAO,
   EM_ANDAMENTO_FILIACAO,
   processoDaCondicao,
@@ -36,6 +38,7 @@ import { formatarCpf } from "@/lib/cpf"
 
 import { avancarEtapa } from "./actions"
 import { AvancarLote } from "./avancar-lote"
+import { BotaoAvancarEtapa } from "./botao-avancar-etapa"
 
 /** Avançar centenas de cadastros em lote (a action usa o limite da página). */
 export const maxDuration = 300
@@ -67,8 +70,10 @@ function tempoParado(iso: string | null): string {
   return `há ${anos} ${anos === 1 ? "ano" : "anos"}`
 }
 
-function ColunaEtapa({ etapa }: { etapa: EtapaAcompanhamento }) {
+function ColunaEtapa({ etapa, emailEmpresaInformada }: { etapa: EtapaAcompanhamento; emailEmpresaInformada: boolean }) {
   const proxima = proximaCondicao(etapa.condicao)
+  // A caixa de advertência do e-mail "Sua empresa foi informada" (decisão de 15/12/2026).
+  const avisaPorEmail = emailEmpresaInformada && avancoInformaEmpresa(etapa.condicao, proxima)
   const rotuloProxima = proxima ? (ROTULO_CURTO[proxima] ?? proxima) : null
 
   return (
@@ -127,8 +132,8 @@ function ColunaEtapa({ etapa }: { etapa: EtapaAcompanhamento }) {
                         Avisar o filiado
                       </label>
                     )}
-                    <Button
-                      type="submit"
+                    <BotaoAvancarEtapa
+                      avisaPorEmail={avisaPorEmail}
                       variant="outline"
                       size="sm"
                       className="px-2 text-xs"
@@ -136,7 +141,7 @@ function ColunaEtapa({ etapa }: { etapa: EtapaAcompanhamento }) {
                     >
                       {rotuloProxima}
                       <ArrowRight className="size-3.5" />
-                    </Button>
+                    </BotaoAvancarEtapa>
                   </form>
                 )}
               </div>
@@ -161,12 +166,14 @@ function Faixa({
   icone: Icone,
   etapas,
   colunas,
+  emailEmpresaInformada,
 }: {
   titulo: string
   descricao: string
   icone: typeof UserRoundPlus
   etapas: EtapaAcompanhamento[]
   colunas: string
+  emailEmpresaInformada: boolean
 }) {
   const total = etapas.reduce((s, e) => s + e.total, 0)
   return (
@@ -181,7 +188,7 @@ function Faixa({
       <p className="text-muted-foreground -mt-1 text-xs">{descricao}</p>
       <div className={`grid gap-3 ${colunas}`}>
         {etapas.map((e) => (
-          <ColunaEtapa key={e.condicao} etapa={e} />
+          <ColunaEtapa key={e.condicao} etapa={e} emailEmpresaInformada={emailEmpresaInformada} />
         ))}
       </div>
     </section>
@@ -190,8 +197,11 @@ function Faixa({
 
 /** Uma etapa inteira, para marcar e avançar em lote. */
 async function EtapaInteira({ condicao }: { condicao: FiliacaoCondicao }) {
-  const etapa = await carregarEtapaCompleta(condicao)
   const proxima = proximaCondicao(condicao)
+  const [etapa, emailEmpresaInformada] = await Promise.all([
+    carregarEtapaCompleta(condicao),
+    avancoInformaEmpresa(condicao, proxima) ? emailDaEmpresaInformadaLigado() : Promise.resolve(false),
+  ])
   return (
     <>
       <div>
@@ -213,6 +223,7 @@ async function EtapaInteira({ condicao }: { condicao: FiliacaoCondicao }) {
           condicao={condicao}
           proxima={proxima}
           avisa={avancoAvisaFiliado(condicao, proxima)}
+          avisaPorEmail={emailEmpresaInformada}
           itens={etapa.filiados.map((f) => ({
             id: f.id,
             nome: f.nome_completo ?? "(sem nome)",
@@ -235,7 +246,7 @@ export default async function AcompanhamentoPage({
   const { etapa, ver } = await searchParams
   const inteira = [...EM_ANDAMENTO_FILIACAO, ...EM_ANDAMENTO_DESFILIACAO].find((c) => c === ver)
   if (inteira) return <EtapaInteira condicao={inteira} />
-  const dados = await carregarAcompanhamento()
+  const [dados, emailEmpresaInformada] = await Promise.all([carregarAcompanhamento(), emailDaEmpresaInformadaLigado()])
 
   return (
     <>
@@ -283,6 +294,7 @@ export default async function AcompanhamentoPage({
         icone={UserRoundPlus}
         etapas={dados.filiacao}
         colunas="sm:grid-cols-2 xl:grid-cols-3"
+        emailEmpresaInformada={emailEmpresaInformada}
       />
 
       <Faixa
@@ -291,6 +303,7 @@ export default async function AcompanhamentoPage({
         icone={UserRoundMinus}
         etapas={dados.desfiliacao}
         colunas="sm:grid-cols-2"
+        emailEmpresaInformada={emailEmpresaInformada}
       />
     </>
   )

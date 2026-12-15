@@ -90,14 +90,20 @@ export function FecharInscricoesForm({ eventoId }: { eventoId: string }) {
   )
 }
 
-export function ReabrirInscricoesForm({ eventoId }: { eventoId: string }) {
+/**
+ * `paradaPortal`: por que o portal não aceita inscrição agora ("a parte
+ * Eventos está suspensa", "o portal está fora do ar"), lido pela página na
+ * Área do associado. Com ela, a confirmação promete só o link público.
+ */
+export function ReabrirInscricoesForm({ eventoId, paradaPortal = null }: { eventoId: string; paradaPortal?: string | null }) {
   const [estado, formAction, pendente] = useActionState(reabrirInscricoesAction, {})
   const envio = useEnvioFormulario(formAction, estado, {
     antes: (e) =>
       confirmarEnvio(e, {
         titulo: "Reabrir as inscrições?",
-        descricao:
-          "O link público e o portal do associado voltam a aceitar inscrições, dentro do prazo e das vagas configurados.",
+        descricao: paradaPortal
+          ? `O link público volta a aceitar inscrições, dentro do prazo e das vagas configurados. Pelo portal do associado, ainda não: ${paradaPortal} (Filiados › Área do associado).`
+          : "O link público e o portal do associado voltam a aceitar inscrições, dentro do prazo e das vagas configurados.",
         confirmar: "Reabrir inscrições",
         destrutivo: false,
       }),

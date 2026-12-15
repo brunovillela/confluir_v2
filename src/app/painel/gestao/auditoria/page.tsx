@@ -207,14 +207,28 @@ function Cabecalho({ aba }: { aba: keyof typeof DESCRICAO_ABA }) {
   )
 }
 
-function valor(v: unknown): string {
-  if (v === null || v === undefined) return "—"
-  if (typeof v === "string") return v.length > 160 ? `${v.slice(0, 160)}…` : v
-  if (typeof v === "object") {
-    const s = JSON.stringify(v)
-    return s.length > 160 ? `${s.slice(0, 160)}…` : s
-  }
-  return String(v)
+const CORTE = 160
+
+/**
+ * Um valor do antes × depois. Até 160 caracteres, inteiro; acima disso, o
+ * começo e "ver tudo", que abre o texto inteiro — a mensagem ao associado
+ * (até 600) e as opções da Área do associado passavam do corte e sumiam.
+ * Objeto (opções em JSON) abre indentado, um campo por linha.
+ */
+function Valor({ v }: { v: unknown }) {
+  if (v === null || v === undefined) return <>—</>
+  const curto = typeof v === "object" ? JSON.stringify(v) : String(v)
+  if (curto.length <= CORTE) return <>{curto}</>
+  const inteiro = typeof v === "object" ? JSON.stringify(v, null, 2) : curto
+  return (
+    <>
+      {curto.slice(0, CORTE)}…
+      <details className="mt-1">
+        <summary className="text-muted-foreground cursor-pointer text-xs">ver tudo</summary>
+        <p className="mt-1 break-all whitespace-pre-wrap">{inteiro}</p>
+      </details>
+    </>
+  )
 }
 
 /** O antes × depois dos campos alterados (ou o registro inteiro na criação/exclusão). */
@@ -243,8 +257,12 @@ function Detalhe({ linha }: { linha: LinhaAuditoria }) {
           {campos.map((c) => (
             <TableRow key={c}>
               <TableCell className="font-mono">{c}</TableCell>
-              <TableCell className="whitespace-normal break-all">{valor(linha.antes?.[c])}</TableCell>
-              <TableCell className="whitespace-normal break-all">{valor(linha.depois?.[c])}</TableCell>
+              <TableCell className="whitespace-normal break-all">
+                <Valor v={linha.antes?.[c]} />
+              </TableCell>
+              <TableCell className="whitespace-normal break-all">
+                <Valor v={linha.depois?.[c]} />
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

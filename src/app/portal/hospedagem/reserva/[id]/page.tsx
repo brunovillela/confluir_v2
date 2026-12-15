@@ -143,7 +143,8 @@ export default async function ReservaHospedagemPage({
               <div className="grid gap-2">
                 <p>Para confirmar, conclua antes o primeiro acesso — depois você volta direto para esta reserva.</p>
                 <div>
-                  <Button asChild size="sm">
+                  {/* A ação da página no tamanho padrão: 44 px no toque (A119). */}
+                  <Button asChild>
                     {/* <a>, não <Link>: carga inteira, como no portão (GuardaPrimeiroAcesso). */}
                     <a href={hrefPrimeiroAcesso(`/portal/hospedagem/reserva/${id}`)}>Concluir o primeiro acesso</a>
                   </Button>

@@ -29,7 +29,8 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  *     hora, com o quarto definido.
  * Fica marcado (emergencial, quem do hotel, quando, motivo) e a gestão é
  * avisada no sino — o filiado também (no cupom comum, um sino curto; na
- * garantida, o "Reserva confirmada"). SQL: supabase/hospedagem-cupom-emergencial.sql.
+ * garantida, o "Reserva confirmada"), mesmo com a Hospedagem desabilitada no
+ * portal: o cupom vale no hotel. SQL: supabase/hospedagem-cupom-emergencial.sql.
  */
 
 // Falta aplicar supabase/hospedagem-cupom-emergencial.sql.
@@ -180,13 +181,18 @@ export async function registrarCupomEmergencial(p: {
     cupomId = String(data.id)
     // Sino curto (achado A21): a pessoa sabe que há um cupom no nome dela —
     // também é o controle contra uso indevido do CPF no balcão.
+    // Como os avisos irmãos (avisarDonoDoCupom): o cupom vale no hotel, e a
+    // pessoa precisa saber mesmo com a Hospedagem desabilitada no portal — o
+    // link leva à Hospedagem, onde o cupom aguardando aparece para cancelar.
+    // O texto não cita o Atendimento, que pode estar suspenso ou desabilitado.
     if (r.cadastro.cpf) {
       await avisarFiliado({
         cpf: r.cadastro.cpf,
         evento: "hospedagem",
-        texto: `O ${p.hotel.nome ?? "hotel"} emitiu um cupom emergencial no seu nome para hoje (${dataBR(hoje)}). Se não foi você, avise o sindicato em Atendimento.`,
+        texto: `O ${p.hotel.nome ?? "hotel"} emitiu um cupom emergencial no seu nome para hoje (${dataBR(hoje)}). Se não foi você, avise o sindicato.`,
         link: "/portal/hospedagem",
         soSino: true,
+        mesmoComParteDesabilitada: true,
       })
     }
   }

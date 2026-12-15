@@ -16,6 +16,7 @@ import {
   obterConvenio,
 } from "@/lib/db/filiacao-convenios-edicao"
 import { ehDoBubble } from "@/lib/db/filiacao-documentos"
+import { configDaParte } from "@/lib/db/portal-partes"
 
 import { ConvenioForm } from "../convenio-form"
 import { ArquivoConvenioCampo } from "./arquivos"
@@ -34,15 +35,23 @@ export default async function EditarConvenioPage({
   await requirePermissao("filiacao_convenios", ["filiacao_gestao"])
   const { id } = await params
   const { salvo, erro, editar } = await searchParams
-  const [convenio, categorias, conveniadores] = await Promise.all([
+  const [convenio, categorias, conveniadores, parte] = await Promise.all([
     obterConvenio(id),
     listarCategoriasConvenio(),
     listarConveniadores(),
+    configDaParte("convenios").catch(() => null),
   ])
   if (!convenio) notFound()
 
   const hoje = new Date().toISOString().slice(0, 10)
   const vigente = convenio.ativo && (!convenio.dataTermino || convenio.dataTermino >= hoje)
+  // Convênios desabilitada na Área do associado: a página some do portal e o
+  // aviso "Novo convênio" é descartado, sem sair na volta. Suspensa mantém a
+  // lista; na dúvida (leitura falhou), vale a frase de sempre.
+  const desabilitadaNoPortal = parte?.estado === "desabilitada"
+  const avisoPortal = desabilitadaNoPortal
+    ? "Convênios está desabilitada no portal: o associado não vê este convênio e não recebe o aviso “Novo convênio”, nem quando a parte voltar. Quem tem Gestão da filiação muda isso em Filiados › Área do associado."
+    : null
   const aqui = `/painel/filiados/convenios/${convenio.id}`
   const categoria = categorias.find((c) => c.id === convenio.categoriaId)?.categoria ?? null
 
@@ -68,9 +77,11 @@ export default async function EditarConvenioPage({
           )}
         </div>
         <p className="text-muted-foreground mt-1 text-sm">
-          {vigente
-            ? "O filiado vê este convênio no portal."
-            : "Este convênio não aparece no portal."}
+          {!vigente
+            ? "Este convênio não aparece no portal."
+            : desabilitadaNoPortal
+              ? "Vigente, mas Convênios está desabilitada no portal: o associado não vê este convênio."
+              : "O filiado vê este convênio no portal."}
         </p>
       </div>
 
@@ -87,7 +98,13 @@ export default async function EditarConvenioPage({
 
       {/* Os dados para ler; o formulário só com "Editar" (padrão do Confluir). */}
       {editar === "1" ? (
-        <ConvenioForm categorias={categorias} conveniadores={conveniadores} convenio={convenio} aoCancelarHref={aqui} />
+        <ConvenioForm
+          categorias={categorias}
+          conveniadores={conveniadores}
+          convenio={convenio}
+          aoCancelarHref={aqui}
+          avisoPortal={avisoPortal}
+        />
       ) : (
         <CartaoDados
           titulo="Dados do convênio"

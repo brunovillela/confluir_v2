@@ -146,10 +146,12 @@ export function EnviarDocumento({
             </p>
           </AlertDescription>
           <div className="col-start-2 mt-2">
+            {/* sm dá 40 px no toque: min-h-11 completa os 44 (DESIGN.md, Botões). */}
             <Button
               type="button"
               variant="outline"
               size="sm"
+              className="pointer-coarse:min-h-11"
               onClick={(e) => {
                 setSemAssinatura(false)
                 liberado.current = true
@@ -265,7 +267,16 @@ export function AssinarCartaConfluir({
             </div>
           )}
           <div>
-            <Button type="submit" name="intencao" value="codigo" variant="outline" size="sm" disabled={pendente} formNoValidate>
+            <Button
+              type="submit"
+              name="intencao"
+              value="codigo"
+              variant="outline"
+              size="sm"
+              className="pointer-coarse:min-h-11"
+              disabled={pendente}
+              formNoValidate
+            >
               <Mail />
               {codigoEnviado ? "Enviar outro código" : "Enviar o código"}
             </Button>

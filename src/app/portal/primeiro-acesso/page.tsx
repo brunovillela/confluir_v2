@@ -6,6 +6,7 @@ import { CheckCircle2, Settings2, TriangleAlert } from "lucide-react"
 import { ContatosEmergencia } from "@/components/contatos-emergencia"
 import { AvisoDaUrl } from "@/components/portal/aviso-da-url"
 import { CabecalhoPagina } from "@/components/portal/cabecalho-pagina"
+import { CanaisDaEntidade, temContatoDaEntidade } from "@/components/portal/canais-da-entidade"
 import { EstadoVazio } from "@/components/portal/estado-vazio"
 import { OQueMudouNoTermo } from "@/components/portal/o-que-mudou-termo"
 import { HREF_AREA_DO_ASSOCIADO } from "@/components/portal/guarda-parte"
@@ -19,6 +20,7 @@ import { cadastroDoFiliado } from "@/lib/db/filiado-portal"
 import { nomeEntidade } from "@/lib/db/organizacao"
 import { estadoDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
 import { pendenciasDoPrimeiroAcesso } from "@/lib/db/portal-primeiro-acesso"
+import { canaisDoSindicato } from "@/lib/db/sindicato-portal"
 import { opcoesPadrao } from "@/lib/portal-partes-constantes"
 import { requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
@@ -26,6 +28,7 @@ import { excluirMeuContatoEmergencia, salvarMeuContatoEmergencia } from "../cada
 import { CadastroForm } from "../cadastro/cadastro-form"
 import { AceiteLgpdForm } from "../lgpd/aceite-form"
 import { rotuloVersao } from "../lgpd/consentimentos"
+import { FocoNoPasso } from "./foco-no-passo"
 import {
   avisoDoEmail,
   destinoAoConcluir,
@@ -35,12 +38,17 @@ import {
   resumoDoPrimeiroAcesso,
   ROTA_PRIMEIRO_ACESSO,
   TEXTO_AVISO_EMAIL,
+  textoSemPendencias,
   type AvisoDoEmail,
   type ItemDoFormulario,
   type PassoFeito,
+  type PedidoDoPrimeiroAcesso,
 } from "./regras"
 
 export const metadata: Metadata = { title: "Primeiro acesso" }
+
+/** O título do primeiro passo que falta: para onde vai o foco depois de um passo concluído. */
+const ID_PASSO_PENDENTE = "passo-pendente"
 
 const FEITO: Record<PassoFeito, string> = {
   termo: "Aceite registrado. Obrigado!",
@@ -74,7 +82,8 @@ export default async function PrimeiroAcessoPage({
   const { filiado, preview } = await requireVisualizacaoPortal()
   const busca = await searchParams
   const destino = destinoAoConcluir(um(busca.next))
-  const feito = um(busca.feito)
+  const bruto = um(busca.feito)
+  const feito = bruto && (PASSOS_FEITOS as readonly string[]).includes(bruto) ? (bruto as PassoFeito) : null
   // A troca do e-mail de acesso feita no passo dos dados (Meu cadastro diz o
   // mesmo por ?salvo=…): o aviso não pode se perder no caminho.
   const avisoEmail = avisoDoEmail(um(busca.aviso))
@@ -85,7 +94,9 @@ export default async function PrimeiroAcessoPage({
     // e-mail, que para aqui até a pessoa ler e continuar.
     if (!preview && avisoEmail) return <EmailTrocado aviso={avisoEmail} destino={destino} />
     if (!preview) redirect(destino)
-    return <SemPendencias exigido={pend.exigido} incompleto={pend.incompleto} destino={destino} />
+    return (
+      <SemPendencias exigido={pend.exigido} incompleto={pend.incompleto} pede={pend.pede} destino={destino} />
+    )
   }
 
   const doFormulario = pend.dados.filter((i): i is ItemDoFormulario => i !== "contato_emergencia")
@@ -105,6 +116,11 @@ export default async function PrimeiroAcessoPage({
     estadoDaParte("sindicato").catch(() => "habilitada" as const),
   ])
   const comSindicato = estadoSindicato !== "desabilitada"
+  // Sem O sindicato, nada no portal atende quem tem pendência (o Atendimento
+  // espera o primeiro acesso): os contatos da entidade aparecem aqui, como na
+  // parte indisponível. Leitura que falha: a frase neutra, sem a lista.
+  const contatos = comSindicato ? null : await canaisDoSindicato().catch(() => null)
+  const comContatos = temContatoDaEntidade(contatos)
   const termo = pend.termo ? (versoes.find((v) => v.id === pend.termo?.id) ?? null) : null
   const total = (pend.termo ? 1 : 0) + (pend.dados.length > 0 ? 1 : 0)
 
@@ -125,13 +141,18 @@ export default async function PrimeiroAcessoPage({
         </AvisoDaUrl>
       )}
 
-      {feito && (PASSOS_FEITOS as readonly string[]).includes(feito) && (
-        <AvisoDaUrl parametros={["feito"]}>
-          <Alert variant="success">
-            <CheckCircle2 aria-hidden />
-            <AlertDescription>{FEITO[feito as PassoFeito]}</AlertDescription>
-          </Alert>
-        </AvisoDaUrl>
+      {feito && (
+        <>
+          <AvisoDaUrl parametros={["feito"]}>
+            <Alert variant="success">
+              <CheckCircle2 aria-hidden />
+              <AlertDescription>{FEITO[feito]}</AlertDescription>
+            </Alert>
+          </AvisoDaUrl>
+          {/* O passo concluído saiu da página com o botão que tinha o foco:
+              o foco vai para o próximo passo (key: de novo a cada passo). */}
+          <FocoNoPasso key={feito} alvo={ID_PASSO_PENDENTE} />
+        </>
       )}
 
       {preview && <NotaDaGestao />}
@@ -141,6 +162,7 @@ export default async function PrimeiroAcessoPage({
           <Passo
             numero={1}
             total={total}
+            alvoDoFoco
             titulo={pend.termo.renovacao ? "Aceite a nova versão do termo de privacidade" : "Aceite o termo de privacidade"}
             descricao={
               pend.termo.renovacao
@@ -196,10 +218,15 @@ export default async function PrimeiroAcessoPage({
           <Passo
             numero={pend.termo ? 2 : 1}
             total={total}
+            alvoDoFoco={!pend.termo}
             titulo="Complete seus dados"
             descricao={
               <>
-                Falta {oQueFalta(pend.dados)}. {doFormulario.length > 0 && "Os campos com * são obrigatórios. "}
+                {/* "Complete ou corrija": o item também fica pendente com um dado
+                    salvo fora do padrão (telefone sem DDD, e-mail inválido, CEP
+                    incompleto) — o formulário aponta o campo com a dica. */}
+                Complete ou corrija: {oQueFalta(pend.dados)}.{" "}
+                {doFormulario.length > 0 && "Os campos com * são obrigatórios. "}
                 Depois, você atualiza tudo quando quiser em{" "}
                 <Link href="/portal/cadastro" className="text-foreground font-medium underline underline-offset-4">
                   Meu cadastro
@@ -283,7 +310,8 @@ export default async function PrimeiroAcessoPage({
       </ol>
 
       {/* O canal de quem tem dúvida sobre o termo ou não consegue concluir: O
-          sindicato abre antes do primeiro acesso (o Atendimento, não). */}
+          sindicato abre antes do primeiro acesso (o Atendimento, não). Sem
+          ele, os contatos da entidade logo abaixo, quando há algum. */}
       <p className="text-muted-foreground text-xs">
         Dúvidas?{" "}
         <Link href="/portal/ajuda" className="text-foreground font-medium underline underline-offset-4">
@@ -297,26 +325,35 @@ export default async function PrimeiroAcessoPage({
             </Link>
             .
           </>
+        ) : comContatos ? (
+          "ou fale com a entidade pelos contatos abaixo."
         ) : (
           "ou fale com a secretaria da entidade."
         )}
       </p>
+      {comContatos && <CanaisDaEntidade canais={contatos} />}
     </>
   )
 }
 
-/** Um passo: o número, o que fazer e, embaixo, o formulário que o cumpre. */
+/**
+ * Um passo: o número, o que fazer e, embaixo, o formulário que o cumpre. O
+ * primeiro passo da página (`alvoDoFoco`) tem o título focável por código:
+ * é para ele que o foco vai depois de um passo concluído (FocoNoPasso).
+ */
 function Passo({
   numero,
   total,
   titulo,
   descricao,
+  alvoDoFoco = false,
   children,
 }: {
   numero: number
   total: number
   titulo: string
   descricao: React.ReactNode
+  alvoDoFoco?: boolean
   children: React.ReactNode
 }) {
   return (
@@ -329,7 +366,11 @@ function Passo({
           {numero}
         </span>
         <div className="grid min-w-0 gap-1 pt-0.5">
-          <h2 className="text-lg leading-7 font-semibold tracking-tight">
+          <h2
+            id={alvoDoFoco ? ID_PASSO_PENDENTE : undefined}
+            tabIndex={alvoDoFoco ? -1 : undefined}
+            className="text-lg leading-7 font-semibold tracking-tight outline-none"
+          >
             {total > 1 && (
               <span className="sr-only">
                 Passo {numero} de {total}:{" "}
@@ -360,11 +401,6 @@ function NotaDaGestao() {
 }
 
 /**
- * Só no "Ver como filiado": o associado não tem nada pendente (ele seguiria
- * direto) — ou uma leitura falhou e, na dúvida, o portal não o barra: aí a
- * gestão lê que não deu para conferir, não um "Nada pendente" que não foi visto.
- */
-/**
  * O primeiro acesso terminou com a troca do e-mail de acesso: o aviso dela
  * (que diz como entrar da próxima vez, e se a senha deixou de valer) fica na
  * tela até a pessoa continuar para o que veio fazer.
@@ -388,7 +424,27 @@ function EmailTrocado({ aviso, destino }: { aviso: AvisoDoEmail; destino: string
   )
 }
 
-function SemPendencias({ exigido, incompleto, destino }: { exigido: boolean; incompleto: boolean; destino: string }) {
+/**
+ * Só no "Ver como filiado": o associado não tem nada pendente (ele seguiria
+ * direto) — ou uma leitura falhou (ou o cadastro não veio pelo CPF) e, na
+ * dúvida, o portal não o barra: aí a gestão lê que não deu para conferir, não
+ * um "Nada pendente" que não foi visto. Sem pendência, a frase sai do que foi
+ * pedido de fato (textoSemPendencias): sem o aceite do termo (desmarcado ou
+ * sem termo publicado com texto) e sem dado que valha, "Não pede nada agora",
+ * como o selo do painel.
+ */
+function SemPendencias({
+  exigido,
+  incompleto,
+  pede,
+  destino,
+}: {
+  exigido: boolean
+  incompleto: boolean
+  pede: PedidoDoPrimeiroAcesso
+  destino: string
+}) {
+  const semPendencias = textoSemPendencias(pede)
   return (
     <>
       <CabecalhoPagina secao={ROTA_PRIMEIRO_ACESSO} titulo="Primeiro acesso" />
@@ -399,14 +455,14 @@ function SemPendencias({ exigido, incompleto, destino }: { exigido: boolean; inc
           incompleto
             ? "Não foi possível conferir agora"
             : exigido
-              ? "Nada pendente"
+              ? semPendencias.titulo
               : "O primeiro acesso não está sendo exigido"
         }
         descricao={
           incompleto
-            ? "Uma leitura falhou e, na dúvida, o portal não barra o associado: ele entra direto enquanto isso. Recarregue a página daqui a pouco para conferir."
+            ? "Uma leitura falhou (ou o cadastro não foi encontrado pelo CPF) e, na dúvida, o portal não barra o associado: ele entra direto enquanto isso. Recarregue a página daqui a pouco para conferir."
             : exigido
-              ? "Este associado já aceitou o termo de privacidade em vigor e tem os dados obrigatórios preenchidos: ele entra direto no portal."
+              ? semPendencias.descricao
               : "Com o primeiro acesso desligado (ou o portal suspenso ou fora do ar), o associado entra direto no portal."
         }
         acao={

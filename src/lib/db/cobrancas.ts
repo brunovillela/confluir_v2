@@ -4,10 +4,12 @@ import { createHash } from "node:crypto"
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 
+import { motivoSemAvisoDaCobranca, type MotivoSemAvisoDaCobranca } from "@/lib/cobrancas-aviso"
 import { cpfConfiavel } from "@/lib/cpf"
 import { esquemaAusente, hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import { invalidarCacheInadimplencia } from "@/lib/db/filiacao-inadimplencia"
 import { avisarFiliado, type ResultadoAviso } from "@/lib/db/portal-avisos"
+import { lerConfigPortal } from "@/lib/db/portal-partes"
 import { invalidarCacheProntuarios } from "@/lib/db/prontuario"
 import { emitirEvento } from "@/lib/db/webhooks"
 import { type ContextoEmail } from "@/lib/email"
@@ -170,10 +172,17 @@ function txidDe(tenantId: string, filiacaoId: string, competencia: string): stri
  * ficou só com o sino (sem e-mail no cadastro, e-mail de contribuição
  * desligado ou envio recusado): quantos a secretaria talvez precise procurar,
  * e o painel não pode tratá-los como avisados.
+ *
+ * `semAviso` conta as geradas sem e-mail nem sino (CPF inválido ou aviso
+ * descartado), e `motivoSemAviso` diz o que a Área do associado fez com o
+ * aviso: Contribuição desabilitada (descartado) ou portal fora do ar (só o
+ * sino). `portalForaDoAr`: o portal inteiro também fora do ar, que muda o
+ * remédio quando a Contribuição está desabilitada (suspendê-la não basta).
+ * Os três também saem no JSON da geração automática.
  */
-export async function gerarCobrancas(competencia: string, amb: Ambiente = {}): Promise<{ geradas: number; semValor: number; jaExistiam: number; avisadas: number; soNoSino: number; erro?: string }> {
+export async function gerarCobrancas(competencia: string, amb: Ambiente = {}): Promise<{ geradas: number; semValor: number; jaExistiam: number; avisadas: number; soNoSino: number; semAviso: number; motivoSemAviso: MotivoSemAvisoDaCobranca | null; portalForaDoAr: boolean; erro?: string }> {
   const { client, tenantId, contexto } = await ambiente(amb)
-  const vazio = { geradas: 0, semValor: 0, jaExistiam: 0, avisadas: 0, soNoSino: 0 }
+  const vazio = { geradas: 0, semValor: 0, jaExistiam: 0, avisadas: 0, soNoSino: 0, semAviso: 0, motivoSemAviso: null as MotivoSemAvisoDaCobranca | null, portalForaDoAr: false }
   if (!/^\d{4}-\d{2}$/.test(competencia)) return { ...vazio, erro: "Competência inválida (AAAA-MM)." }
   const config = await obterConfigCobranca({ client, tenantId })
   // SQL: supabase/filiacao-cobrancas.sql.
@@ -219,6 +228,15 @@ export async function gerarCobrancas(competencia: string, amb: Ambiente = {}): P
   const [ano, mes] = competencia.split("-").map(Number)
   const vencimento = `${competencia}-${String(config.diaVencimento).padStart(2, "0")}`
   const ordem = ano * 100 + mes
+  // O que a Área do associado faz com o aviso, lido uma vez com o MESMO client
+  // e tenant da volta, como o avisarFiliado lê (na geração automática, o
+  // tenant da requisição é o errado, A19). Só informa: a geração segue, como
+  // manda o catálogo. Leitura que falha: sem motivo (na dúvida, a parte vale).
+  const partes = await lerConfigPortal({ client, tenantId }).catch(() => null)
+  const motivoSemAviso = motivoSemAvisoDaCobranca(
+    partes ? { contribuicao: partes.partes.contribuicao.estado, portal: partes.partes.portal.estado } : null
+  )
+  const portalForaDoAr = partes?.partes.portal.estado === "desabilitada"
   let geradas = 0
   let semValor = 0
   let avisadas = 0
@@ -266,7 +284,8 @@ export async function gerarCobrancas(competencia: string, amb: Ambiente = {}): P
           texto: `Sua contribuição de ${rotuloCompetencia(competencia)} (${formatarMoeda(valor)}) está disponível para pagamento por Pix até ${vencimento.split("-").reverse().join("/")}. Abra Contribuição no portal para ver o QR Code.`,
           link: "/portal/contribuicao",
         },
-        { client, tenantId, contexto }
+        // A mesma leitura de cima vale para todos: o aviso não relê a configuração.
+        { client, tenantId, contexto, partes }
       )
       if (aviso === "email") {
         avisadas++
@@ -281,7 +300,7 @@ export async function gerarCobrancas(competencia: string, amb: Ambiente = {}): P
       }
     }
   }
-  return { geradas, semValor, jaExistiam: jaTem.size, avisadas, soNoSino }
+  return { geradas, semValor, jaExistiam: jaTem.size, avisadas, soNoSino, semAviso: geradas - avisadas - soNoSino, motivoSemAviso, portalForaDoAr }
 }
 
 // ── Leitura ──────────────────────────────────────────────────────────────────
@@ -384,6 +403,8 @@ async function remessaDaCompetencia(client: SupabaseClient, tenantId: string, co
  * remessa Associativa da competência. Idempotente para a mesma cobrança.
  * `aviso` diz como o "Contribuição recebida" chegou ao filiado ("email",
  * só "sino" ou `false`) — ausente quando a cobrança já estava paga.
+ * `motivoSemAviso`, quando o e-mail não saiu: o que a Área do associado fez
+ * com o aviso (como em gerarCobrancas).
  */
 export async function baixarCobranca(p: {
   cobrancaId: string
@@ -391,7 +412,7 @@ export async function baixarCobranca(p: {
   valorPago: number
   bancoLancamentoId?: string | null
   usuarioId?: string | null
-}, amb: Ambiente = {}): Promise<{ erro?: string; lancamentoId?: string; aviso?: ResultadoAviso }> {
+}, amb: Ambiente = {}): Promise<{ erro?: string; lancamentoId?: string; aviso?: ResultadoAviso; motivoSemAviso?: MotivoSemAvisoDaCobranca | null }> {
   const { client, tenantId, contexto } = await ambiente(amb)
   const { data: c } = await client.from("filiacao_cobrancas").select("*").eq("id", p.cobrancaId).eq("emp_proprietaria_id", tenantId).maybeSingle()
   if (!c) return { erro: "Cobrança não encontrada." }
@@ -441,8 +462,17 @@ export async function baixarCobranca(p: {
       { client, tenantId, contexto }
     )
   }
+  // Sem e-mail: o motivo, lido com o mesmo client e tenant do aviso. A
+  // conciliação também chama esta função e lê só o erro.
+  let motivoSemAviso: MotivoSemAvisoDaCobranca | null = null
+  if (cpf && aviso !== "email") {
+    const partes = await lerConfigPortal({ client, tenantId }).catch(() => null)
+    motivoSemAviso = motivoSemAvisoDaCobranca(
+      partes ? { contribuicao: partes.partes.contribuicao.estado, portal: partes.partes.portal.estado } : null
+    )
+  }
   void emitirEvento("cobranca.paga", { cobrancaId: p.cobrancaId, filiacaoId: String(c.filiacao_id), cpf, competencia: String(c.competencia), valor: p.valorPago, pagoEm: p.dataPagamento, lancamentoId: String(lanc.id) }, { client, tenantId })
-  return { lancamentoId: String(lanc.id), aviso }
+  return { lancamentoId: String(lanc.id), aviso, motivoSemAviso }
 }
 
 /**

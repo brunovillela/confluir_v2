@@ -24,7 +24,12 @@ export function ManutencaoPortal({
   /** mensagemDaSituacao("portal", …): a da gestão ou a padrão, com a previsão. */
   mensagem: string
   canais: CanaisDoSindicato | null
-  /** O que continua abrindo (sem a Oposição para quem não tem a ver com ela). */
+  /**
+   * O que continua abrindo. A Oposição sai para quem não tem a ver com ela;
+   * Hospedagem e Eventos ficam sempre, mesmo sem hotel aceitando pedido ou
+   * com a parte desabilitada (decisão de 15/12/2026): o que já foi pedido
+   * ainda se cancela.
+   */
   abertos: readonly { href: string; titulo: string }[]
   preview?: boolean
 }) {

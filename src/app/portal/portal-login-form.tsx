@@ -122,7 +122,11 @@ export function PortalLoginForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Portal do Associado</CardTitle>
+        {/* O cartão é a página inteira (o AuthShell não tem h1): o título é o
+            de nível 1, para o leitor de tela achar a página pelos títulos. */}
+        <CardTitle role="heading" aria-level={1}>
+          Portal do Associado
+        </CardTitle>
         <CardDescription>
           Entre com o seu CPF: por um código enviado ao seu e-mail ou com a sua
           senha.

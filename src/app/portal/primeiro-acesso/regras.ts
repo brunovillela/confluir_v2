@@ -22,17 +22,26 @@ export const ROTA_PRIMEIRO_ACESSO = "/portal/primeiro-acesso"
  * Votação — decisão do Bruno, 16/11/2026: o voto tem prazo e não espera o
  * termo nem o cadastro), o desligar dos avisos, a Ajuda e os canais de O
  * sindicato (quem tem dúvida sobre o termo ou não consegue concluir precisa
- * de a quem recorrer) — e o pedido de desfiliação pelo Atendimento, pela
- * marca abaixo. "Sair" é da casca e nunca some. Rotas públicas, fora de
- * /portal, não passam pelo portão.
+ * de a quem recorrer) — e a solicitação do pedido de desfiliação no
+ * Atendimento, pela marca abaixo. "Sair" é da casca e nunca some. Rotas
+ * públicas, fora de /portal, não passam pelo portão.
  *
  * Hospedagem e Eventos abrem para CANCELAR o que já foi pedido (reserva que
  * vira falta, inscrição que prende a vaga) — como com o portal fora do ar
  * (ABERTOS_COM_PORTAL_FORA_DO_AR). Pedir, entrar na fila, confirmar vaga,
  * inscrever-se e responder presença continuam recusados no servidor: essas
  * partes NÃO estão entre as livres do bloqueioDaParte
- * (src/lib/db/portal-partes.ts), e as páginas trocam esses botões pelo aviso
- * de concluir o primeiro acesso (AvisoPrimeiroAcesso).
+ * (PARTES_LIVRES_DO_PRIMEIRO_ACESSO, no catálogo
+ * src/lib/portal-partes-constantes.ts, junto de
+ * PARTES_SO_PARA_CANCELAR_ANTES_DO_PRIMEIRO_ACESSO), e as páginas trocam
+ * esses botões pelo aviso de concluir o primeiro acesso (AvisoPrimeiroAcesso).
+ *
+ * Meu cadastro abre (é um dos caminhos de cumprir o primeiro acesso), mas
+ * pedir a conta bancária e avisar a mudança de emprego esperam por ele
+ * (decisão de 15/12/2026 — ver PARTES_LIVRES_DO_PRIMEIRO_ACESSO).
+ *
+ * Mexer aqui pede mexer também na lista do servidor: o teste de unidade
+ * area-do-associado-lote-lm.spec.ts confere que as duas batem.
  */
 export const ROTAS_LIVRES_DO_PRIMEIRO_ACESSO: readonly string[] = [
   ROTA_PRIMEIRO_ACESSO,
@@ -52,17 +61,22 @@ export const ROTAS_LIVRES_DO_PRIMEIRO_ACESSO: readonly string[] = [
 
 /**
  * O pedido de desfiliação é direito do associado e não espera o primeiro
- * acesso. O botão de Minha filiação leva ao Atendimento com esta marca
- * (?motivo=desfiliacao), que o formulário de nova solicitação carrega num
- * campo oculto. A marca só dispensa o primeiro acesso — o Atendimento e o
- * portal suspensos ou desabilitados continuam valendo.
+ * acesso. Ele nasce em Minha filiação (com o motivo), que abre a solicitação
+ * no Atendimento e leva a ela com esta marca (?motivo=desfiliacao). A marca
+ * acompanha só a solicitação já aberta (ver, responder, encerrar, reabrir) e
+ * só dispensa o primeiro acesso — o Atendimento e o portal suspensos ou
+ * desabilitados continuam valendo. Na lista do Atendimento, a marca é o
+ * endereço antigo do pedido: a página e a action levam a Minha filiação. O
+ * resumo do pedido (TITULO_DESFILIACAO) era o outro endereço antigo, o da
+ * página pública de desistência, sem a marca: na URL, a página leva a Minha
+ * filiação; digitado no formulário, o envio recusa no campo, sem perder o
+ * texto.
  */
 export const MOTIVO_DESFILIACAO = "desfiliacao"
 
 /**
- * O resumo que o servidor grava no pedido aberto com a marca
- * (abrirAtendimentoAction): a marca não abre o Atendimento para outro
- * assunto — o que se abre com ela chega à entidade como desfiliação.
+ * O resumo que o servidor grava no pedido de desfiliação (pedirDesfiliacaoAction,
+ * em Minha filiação): é por ele que a solicitação se reconhece como o pedido.
  */
 export const TITULO_DESFILIACAO = "Desfiliação"
 
@@ -78,11 +92,16 @@ export function ehPedidoDeDesfiliacao(titulo: string | null | undefined): boolea
 const ROTA_ATENDIMENTO = "/portal/atendimento"
 
 /**
- * Atendimento com a marca da desfiliação: a lista (onde o pedido se abre) e
- * a solicitação aberta por ela (para onde a action e os avisos da conversa
- * levam, com a marca). Ver uma solicitação com a marca é só leitura: a
- * página e as actions só dispensam o primeiro acesso no pedido de
- * desfiliação (ehPedidoDeDesfiliacao).
+ * Atendimento com a marca da desfiliação: a solicitação aberta por Minha
+ * filiação (para onde a action e os avisos da conversa levam, com a marca) e
+ * a lista — o endereço antigo do pedido, que a página leva a Minha filiação.
+ * A lista continua livre de propósito: um link antigo que passa pelo login
+ * (destinoAoEntrar) chega a Minha filiação sem cumprir antes o primeiro
+ * acesso. O endereço antigo sem a marca (?titulo=Desfiliação) não fica
+ * livre: o resumo é texto aberto e não abre o portão. Pelo login, a pessoa
+ * conclui antes o primeiro acesso, e a página a leva a Minha filiação. Ver
+ * uma solicitação com a marca é só leitura: a página e as actions só
+ * dispensam o primeiro acesso no pedido de desfiliação (ehPedidoDeDesfiliacao).
  */
 function pedidoDeDesfiliacao(caminho: string, busca: string): boolean {
   if (caminho !== ROTA_ATENDIMENTO && !/^\/portal\/atendimento\/[^/]+$/.test(caminho)) return false
@@ -99,6 +118,29 @@ export function livreDoPrimeiroAcesso(caminho: string): boolean {
   const c = i < 0 ? semAncora : semAncora.slice(0, i)
   if (ROTAS_LIVRES_DO_PRIMEIRO_ACESSO.some((r) => c === r || c.startsWith(`${r}/`))) return true
   return i >= 0 && pedidoDeDesfiliacao(c, semAncora.slice(i + 1))
+}
+
+/** Por onde falar com o sindicato: o Atendimento, os canais de O sindicato ou nenhum. */
+export type CanalParaFalar = "atendimento" | "sindicato" | null
+
+/**
+ * Por onde mandar quem precisa falar com o sindicato numa página que abre
+ * antes do primeiro acesso (Votação, Privacidade e dados, o comprovante da
+ * oposição, Eventos, a tela de erro do portal): o Atendimento, se estiver no
+ * portal e aberto para a pessoa — ele espera o primeiro acesso —; senão, os
+ * canais de O sindicato, que abrem antes dele. Fora do ar, nenhum dos dois:
+ * levariam à manutenção. O Atendimento só suspenso continua valendo: a
+ * página dele mostra a pausa e o caminho para O sindicato.
+ */
+export function canalParaFalar(c: {
+  atendimento: EstadoParte
+  sindicato: EstadoParte
+  primeiroAcessoPendente: boolean
+  foraDoAr?: boolean
+}): CanalParaFalar {
+  if (c.foraDoAr) return null
+  if (c.atendimento !== "desabilitada" && !c.primeiroAcessoPendente) return "atendimento"
+  return c.sindicato !== "desabilitada" ? "sindicato" : null
 }
 
 const INICIO = "/portal/inicio"
@@ -349,12 +391,6 @@ export function descreverExigencias(ex: Pick<ExigenciasDoPrimeiroAcesso, "termo"
   return partes.length > 0 ? juntarComE(partes) : "nada (sem termo e sem dados obrigatórios)"
 }
 
-/** "Um e-mail", "O endereço completo"… — o item com a inicial maiúscula, para começar frase. */
-export function nomeDoItem(i: ItemObrigatorio): string {
-  const n = NOME_DO_ITEM[i]
-  return n.charAt(0).toUpperCase() + n.slice(1)
-}
-
 /** "a, b e c" */
 export function juntarComE(itens: string[]): string {
   return itens.length <= 1 ? (itens[0] ?? "") : `${itens.slice(0, -1).join(", ")} e ${itens[itens.length - 1]}`
@@ -373,6 +409,38 @@ export function oQueFalta(itens: readonly ItemObrigatorio[]): string {
 }
 
 /**
+ * A mesma configuração com o portal habilitado: o que valeria com ele aberto.
+ * A confirmação do Primeiro acesso e o aviso de Meu cadastro, no painel,
+ * usam esta régua: com o portal pausado, falam do que vale quando ele voltar.
+ */
+export function comPortalAberto(cfg: ConfigDasExigencias): ConfigDasExigencias {
+  return { partes: { ...cfg.partes, portal: { estado: "habilitada" } } }
+}
+
+/**
+ * O que uma mudança na configuração passa a pedir no primeiro acesso, para a
+ * confirmação do painel ("Passa a ser pedido: …"): o aceite do termo, quando
+ * passa a valer e há termo com texto (`temTermo`), e cada dado obrigatório
+ * que não valia antes — todos, se antes o portão estava desligado. Pela
+ * MESMA régua do portão (exigenciasDoPrimeiroAcesso), com o portal forçado
+ * em habilitado: a pergunta fala do que vale quando o portal estiver aberto.
+ * Lista vazia quando depois nada é pedido ou a mudança só tira exigência.
+ */
+export function oQuePassaASerPedido(
+  antes: ConfigDasExigencias,
+  depois: ConfigDasExigencias,
+  temTermo: boolean
+): string[] {
+  const a = exigenciasDoPrimeiroAcesso(comPortalAberto(antes))
+  const d = exigenciasDoPrimeiroAcesso(comPortalAberto(depois))
+  if (!d.ativo) return []
+  const novos: string[] = []
+  if (d.termo && temTermo && !(a.ativo && a.termo)) novos.push("o aceite do termo de privacidade em vigor")
+  for (const i of d.itens) if (!a.ativo || !a.itens.includes(i)) novos.push(NOME_DO_ITEM[i])
+  return novos
+}
+
+/**
  * O resumo do que falta, para o portão e a página: "aceitar o termo de
  * privacidade e completar seus dados".
  */
@@ -381,6 +449,33 @@ export function resumoDoPrimeiroAcesso(p: { termo: { renovacao: boolean } | null
   if (p.termo) partes.push(p.termo.renovacao ? "aceitar a nova versão do termo de privacidade" : "aceitar o termo de privacidade")
   if (p.dados.length > 0) partes.push("completar seus dados")
   return juntarComE(partes)
+}
+
+/**
+ * O que o primeiro acesso pede de fato a uma pessoa hoje (calcularPendencias,
+ * em src/lib/db/portal-primeiro-acesso.ts): o termo só quando há termo
+ * publicado com texto, e os dados que valem.
+ */
+export type PedidoDoPrimeiroAcesso = Pick<ExigenciasDoPrimeiroAcesso, "termo" | "itens">
+
+/**
+ * "Ver como filiado", sem pendência: o que a tela afirma sai do que foi pedido
+ * e conferido. Antes dizia sempre "já aceitou o termo de privacidade em vigor
+ * e tem os dados obrigatórios preenchidos", mesmo sem termo publicado e sem
+ * dado nenhum a conferir. Sem nada pedido, o mesmo selo do painel.
+ */
+export function textoSemPendencias(pede: PedidoDoPrimeiroAcesso): { titulo: string; descricao: string } {
+  if (!pede.termo && pede.itens.length === 0) {
+    return {
+      titulo: "Não pede nada agora",
+      descricao:
+        "O primeiro acesso está ligado, mas não pede o aceite do termo (desmarcado nas opções ou sem termo publicado com texto) nem dado obrigatório que valha: o associado entra direto no portal.",
+    }
+  }
+  return {
+    titulo: "Nada pendente",
+    descricao: `Este associado já cumpre o que o primeiro acesso pede hoje (${descreverExigencias(pede)}): ele entra direto no portal.`,
+  }
 }
 
 // ── E-mails do cadastro e a senha ───────────────────────────────────────────

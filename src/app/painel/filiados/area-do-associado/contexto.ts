@@ -2,13 +2,17 @@ import "server-only"
 
 import { ATENDIMENTO_ABERTO } from "@/lib/atendimento-constantes"
 import { janelasOnline } from "@/lib/db/votacao-sem-link"
+import { mensagemErro } from "@/lib/erro-amigavel"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
 /**
  * O que está em uso agora e pesa na escolha do estado de uma parte (avisos
- * nos cartões da Área do associado). Leituras pequenas; quem chama trata o
- * erro como "sem aviso" — a página nunca cai por causa delas.
+ * nos cartões da Área do associado). Leituras pequenas, que LANÇAM o erro:
+ * devolver 0 esconderia o aviso, e o gestor leria "nada em uso" (desabilitar
+ * a Contribuição com cobrança Pix em aberto, por exemplo). A página lê cada
+ * uma por leiturasDaPagina (src/lib/falhas-de-leitura.ts): a falha vai ao
+ * log, o cartão diz "Não foi possível conferir agora" e a página nunca cai.
  */
 
 /** Cobranças Pix em aberto: o QR delas só aparece em Contribuição. */
@@ -19,7 +23,8 @@ export async function cobrancasPixEmAberto(): Promise<number> {
     .select("id", { count: "exact", head: true })
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("situacao", "aberta")
-  return error ? 0 : (count ?? 0)
+  if (error) throw new Error(mensagemErro(error))
+  return count ?? 0
 }
 
 /**
@@ -38,14 +43,17 @@ export async function vagasOferecidasEmAberto(): Promise<{ total: number; primei
     .gt("oferta_expira_em", new Date().toISOString())
     .order("oferta_expira_em", { ascending: true })
     .limit(1)
-  if (error) return { total: 0, primeiraVence: null }
+  if (error) throw new Error(mensagemErro(error))
   return { total: count ?? 0, primeiraVence: (data?.[0]?.oferta_expira_em as string | null) ?? null }
 }
 
 /**
  * Solicitações do Atendimento ainda abertas (aberta, em andamento ou
- * respondida): com o Atendimento desabilitado, o associado deixa de vê-las e
- * as respostas da equipe não chegam a ele — nem por e-mail.
+ * respondida): com o Atendimento desabilitado, o associado deixa de vê-las no
+ * portal e as respostas da equipe não chegam a ele — nem por e-mail. Quem
+ * ainda está com a filiação ou a desfiliação em andamento continua vendo a
+ * conversa na página de acompanhamento (meusAtendimentos não olha o estado da
+ * parte), mas só se voltar a ela.
  */
 export async function atendimentosEmAberto(): Promise<number> {
   const admin = await createAdminClient()
@@ -54,12 +62,14 @@ export async function atendimentosEmAberto(): Promise<number> {
     .select("id", { count: "exact", head: true })
     .eq("emp_proprietaria_id", await tenantAtual())
     .in("situacao", ATENDIMENTO_ABERTO)
-  return error ? 0 : (count ?? 0)
+  if (error) throw new Error(mensagemErro(error))
+  return count ?? 0
 }
 
 /** Rodadas com o voto pela internet aberto agora (apuração não encerrada). */
 export async function votacoesOnlineAbertas(): Promise<number> {
   const admin = await createAdminClient()
-  const janelas = await janelasOnline({ client: admin, emp: await tenantAtual() })
+  // lancarErro: a falha não vira "nenhuma aberta" (ver o cabeçalho).
+  const janelas = await janelasOnline({ client: admin, emp: await tenantAtual() }, { lancarErro: true })
   return janelas.filter((j) => j.aberta).length
 }

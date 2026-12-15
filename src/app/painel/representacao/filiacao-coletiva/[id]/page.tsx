@@ -196,7 +196,8 @@ export default async function ProcessoColetivoPage({
             )}
             <p className="text-muted-foreground text-xs">
               Quem não tem e-mail no cadastro fica de fora: avise por outro canal. Quem desiste
-              recebe o comprovante por e-mail, e a equipe de filiação é avisada no sino.
+              e tem e-mail no cadastro recebe o comprovante por e-mail; sem e-mail, o protocolo
+              aparece na tela para a pessoa anotar. A equipe de filiação é avisada no sino.
             </p>
           </CardContent>
         </Card>

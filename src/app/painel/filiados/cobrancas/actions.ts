@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { requirePermissao } from "@/lib/auth"
+import { resumoDaBaixa, resumoDaGeracao } from "@/lib/cobrancas-aviso"
 import { type EstadoForm } from "@/lib/contas"
 import { baixarCobranca, cancelarCobranca, desfazerBaixaCobranca, gerarCobrancas, salvarConfigCobranca } from "@/lib/db/cobrancas"
 import { hojeSP } from "@/lib/db/comum"
@@ -42,7 +43,9 @@ export async function gerarCobrancasAction(_prev: EstadoForm, fd: FormData): Pro
   const r = await gerarCobrancas(competencia)
   if (r.erro) return { erro: r.erro }
   revalidar()
-  return { ok: `${r.geradas} cobrança(s) gerada(s)${r.jaExistiam ? `, ${r.jaExistiam} já existia(m)` : ""}${r.semValor ? `, ${r.semValor} sem valor definido` : ""}; ${r.avisadas} avisado(s) por e-mail${r.soNoSino ? ` e ${r.soNoSino} só pelo portal (sem e-mail no cadastro, aviso por e-mail desligado ou envio recusado)` : ""}.` }
+  // Com a Contribuição desabilitada ou o portal fora do ar, a frase diz por
+  // que ninguém foi avisado (ou por que ficou só no sino).
+  return { ok: resumoDaGeracao(r) }
 }
 
 export async function baixarCobrancaAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
@@ -55,14 +58,7 @@ export async function baixarCobrancaAction(_prev: EstadoForm, fd: FormData): Pro
   const r = await baixarCobranca({ cobrancaId: id, dataPagamento: data, valorPago: valor, usuarioId: sessao.usuario.id as string })
   if (r.erro) return { erro: r.erro }
   revalidar()
-  return {
-    ok:
-      r.aviso === "email"
-        ? "Baixa registrada; filiado avisado por e-mail."
-        : r.aviso === "sino"
-          ? "Baixa registrada; o aviso ficou só no portal (sem e-mail no cadastro, aviso por e-mail desligado ou envio recusado)."
-          : "Baixa registrada.",
-  }
+  return { ok: resumoDaBaixa(r.aviso, r.motivoSemAviso) }
 }
 
 export async function desfazerBaixaCobrancaAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {

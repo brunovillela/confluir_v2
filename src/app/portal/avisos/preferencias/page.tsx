@@ -4,6 +4,7 @@ import { BellRing, Mail, Smartphone } from "lucide-react"
 
 import { AcaoVisualizacao } from "@/components/acao-visualizacao"
 import { CabecalhoPagina } from "@/components/portal/cabecalho-pagina"
+import { CascaDoPortal } from "@/components/portal/guarda-parte"
 import { PushCelular, type RotasPush } from "@/components/pwa/push-celular"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -65,6 +66,8 @@ export default async function PreferenciasAvisosPage() {
 
   return (
     <>
+      {/* Fora de um GuardaParte: a conferência do portal inteiro vem à parte. */}
+      <CascaDoPortal />
       <CabecalhoPagina
         secao="/portal/avisos"
         voltar={{ base: "/portal/avisos", rotulo: "Avisos" }}

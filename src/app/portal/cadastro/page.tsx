@@ -4,6 +4,7 @@ import { Building2, ChevronRight } from "lucide-react"
 
 import { AcaoVisualizacao } from "@/components/acao-visualizacao"
 import { AvisoDaUrl } from "@/components/portal/aviso-da-url"
+import { AvisoPrimeiroAcesso } from "@/components/portal/aviso-primeiro-acesso"
 import { CabecalhoPagina } from "@/components/portal/cabecalho-pagina"
 import { EstadoVazio } from "@/components/portal/estado-vazio"
 import { CondicaoBadge } from "@/app/painel/filiados/condicao-badge"
@@ -37,7 +38,7 @@ import { pedidoPendente } from "@/lib/db/filiacao-pedidos-portal"
 import { opcoesFontesPublicas } from "@/lib/db/filiacao-publica"
 
 import { excluirMeuContatoEmergencia, informarMudancaEmpregoAction, salvarMeuContatoEmergencia } from "./actions"
-import { avisoDoEmail, TEXTO_AVISO_EMAIL } from "../primeiro-acesso/regras"
+import { avisoDoEmail, resumoDoPrimeiroAcesso, TEXTO_AVISO_EMAIL } from "../primeiro-acesso/regras"
 import { CadastroForm } from "./cadastro-form"
 import { MinhasContas } from "./minhas-contas"
 import { MudancaEmpregoForm } from "./mudanca-emprego-form"
@@ -116,6 +117,11 @@ export default async function CadastroPage({
     primeiroAcessoDaSessao(),
   ])
   const pausado = pausa !== null
+  // Pedir a conta bancária e avisar a mudança de emprego esperam o primeiro
+  // acesso (decisão de 15/12/2026); o resto da página é por onde ele se cumpre.
+  // Em pausa, a pausa já explica: o aviso do primeiro acesso fica de fora.
+  const esperaPrimeiroAcesso = primeiroAcesso.pendente && !pausado
+  const ESPERA = "Espera o primeiro acesso — veja o aviso no topo da página."
   // A senha criada aqui vai para a conta da sessão, e a entrada por CPF passa
   // a conferir essa conta (marca da última senha, lib/email-da-senha.ts) — só
   // que ela só enxerga o e-mail de sempre e os que recebem o código. Fora
@@ -213,6 +219,21 @@ export default async function CadastroPage({
             </AlertDescription>
           </Alert>
         </AvisoDaUrl>
+      )}
+
+      {esperaPrimeiroAcesso && (contaBancaria || !mudancaPendente) && (
+        <AvisoPrimeiroAcesso
+          resumo={resumoDoPrimeiroAcesso(primeiroAcesso)}
+          destino="/portal/cadastro"
+          aqui="Aqui você confere e atualiza os seus dados."
+          para={
+            contaBancaria && !mudancaPendente
+              ? "pedir a conta bancária ou informar mudança de emprego"
+              : contaBancaria
+                ? "pedir a conta bancária"
+                : "informar mudança de emprego"
+          }
+        />
       )}
 
       {!cadastro ? (
@@ -352,10 +373,33 @@ export default async function CadastroPage({
               )}
 
               <div className="grid gap-2">
+                {/* Mudança de emprego ou de lotação tem cartão próprio, logo
+                    abaixo: o pedido estruturado chega a Pedidos do portal e à
+                    ficha. Pelo Atendimento ficam aposentadoria e matrícula. Em
+                    pausa o cartão não recebe pedido novo: fica o texto de
+                    sempre (sem prometer o Atendimento, que no portal em modo
+                    de consulta também recusa). Com uma mudança em conferência,
+                    o cartão só mostra o envio (a action recusa outro pedido):
+                    o texto manda ver o cartão, não informar. */}
                 <p className="text-muted-foreground text-sm">
-                  Mudou de lotação, se aposentou ou a matrícula está diferente?
-                  Avise a secretaria: é isso que garante o desconto no
-                  contracheque certo.
+                  {pausado ? (
+                    <>
+                      Mudou de lotação, se aposentou ou a matrícula está diferente?
+                      Avise a secretaria: é isso que garante o desconto no
+                      contracheque certo.
+                    </>
+                  ) : (
+                    <>
+                      Se aposentou ou a matrícula está diferente? Avise a
+                      secretaria: é isso que garante o desconto no contracheque
+                      certo. Mudou de emprego ou de lotação?{" "}
+                      {mudancaPendente
+                        ? "Veja o cartão logo abaixo."
+                        : esperaPrimeiroAcesso
+                          ? "Informe no cartão logo abaixo, depois do primeiro acesso."
+                          : "Informe no cartão logo abaixo."}
+                    </>
+                  )}
                 </p>
                 {(comAtendimento || comContribuicao) && (
                   <div className="flex flex-wrap gap-2">
@@ -375,7 +419,11 @@ export default async function CadastroPage({
             </CardContent>
           </Card>
 
-          {!pausado && (
+          {/* Em pausa, o pedido já enviado continua à vista ("o que você já
+              tem aqui continua disponível para consulta", AvisoParteSuspensa);
+              só o formulário sai (o envio também é recusado na action). Em
+              pausa e sem pedido, o cartão não aparece. */}
+          {(!pausado || mudancaPendente) && (
             <Card>
               <CardHeader>
                 <CardTitle role="heading" aria-level={2}>Mudou de emprego ou de lotação?</CardTitle>
@@ -388,9 +436,11 @@ export default async function CadastroPage({
                   <p className="text-sm">
                     Você informou uma mudança em {formatarData(mudancaPendente.criadoEm)}. A entidade está conferindo.
                   </p>
-                ) : (
+                ) : esperaPrimeiroAcesso ? (
+                  <p className="text-muted-foreground text-sm">{ESPERA}</p>
+                ) : !pausado ? (
                   <MudancaEmpregoForm action={informarMudancaEmpregoAction} empresas={empresasDaEntidade} preview={preview} />
-                )}
+                ) : null}
               </CardContent>
             </Card>
           )}
@@ -448,7 +498,9 @@ export default async function CadastroPage({
               cpf={filiado.cpf}
               contas={contaBancaria.contas}
               alteracoes={contaBancaria.alteracoes}
-              podeEditar={!pausado}
+              podeEditar={!pausado && !esperaPrimeiroAcesso}
+              podeCancelar={!pausado}
+              espera={esperaPrimeiroAcesso ? ESPERA : null}
             />
           )}
 

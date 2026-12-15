@@ -19,15 +19,23 @@ import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
  * Resposta da entidade: envia e mantém aberta, ou envia e conclui.
  * `prazoReabrirDias`: o prazo do associado reabrir pelo portal, escolhido em
  * Filiados › Área do associado (0 = não reabre); sem ele, o padrão.
+ * `envioParado`: o portal recusa agora a reabertura (Atendimento suspenso ou
+ * desabilitado, portal em consulta ou fora do ar). O prazo corre do mesmo
+ * jeito, e a confirmação diz isso em vez de prometer a reabertura — como a
+ * página da solicitação no portal. Com prazo zero, diz que até o envio
+ * voltar ele também não abre uma nova solicitação; nos dois casos, sem
+ * "O filiado é avisado" (desabilitado, o aviso não sai).
  */
 export function RespostaAtendimentoForm({
   atendimentoId,
   concluida,
   prazoReabrirDias = PRAZO_REABRIR_DIAS,
+  envioParado = false,
 }: {
   atendimentoId: string
   concluida: boolean
   prazoReabrirDias?: number
+  envioParado?: boolean
 }) {
   const [estado, action, enviando] = useActionState(responderAtendimentoAction, {})
   const [estadoReabrir, reabrir, reabrindo] = useActionState(reabrirAtendimentoAction, {})
@@ -97,8 +105,12 @@ export function RespostaAtendimentoForm({
             confirmarEnvio(
               e,
               prazoReabrirDias > 0
-                ? `Concluir a solicitação? O filiado é avisado. Se não tiver resolvido, ele pode reabri-la pelo portal por até ${rotuloDias(prazoReabrirDias)}.`
-                : "Concluir a solicitação? O filiado é avisado. Pelo portal ele não reabre: se o assunto voltar, abre uma nova solicitação."
+                ? envioParado
+                  ? `Concluir a solicitação? O prazo de ${rotuloDias(prazoReabrirDias)} para ele reabrir começa a contar agora, mas o envio pelo portal está parado no momento: até voltar, ele não consegue reabrir.`
+                  : `Concluir a solicitação? O filiado é avisado. Se não tiver resolvido, ele pode reabri-la pelo portal por até ${rotuloDias(prazoReabrirDias)}.`
+                : envioParado
+                  ? "Concluir a solicitação? Ele não pode reabri-la, e o envio pelo portal está parado no momento: até voltar, ele também não abre uma nova solicitação."
+                  : "Concluir a solicitação? O filiado é avisado. Pelo portal ele não reabre: se o assunto voltar, abre uma nova solicitação."
             )
           }
         >

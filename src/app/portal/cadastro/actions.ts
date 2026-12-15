@@ -28,20 +28,21 @@ import { cancelarAlteracao, pedirAlteracao } from "@/lib/db/meus-dados-bancarios
 import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
-import { bloqueioDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
+import { bloqueioDaParte, configDoPortal } from "@/lib/db/portal-partes"
 import { getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
 import { descreverMudancas } from "./mudancas"
 import {
   CAMPOS_TEXTO,
   camposEditaveis,
+  emailComparavel,
+  emailParaGravar,
   ERRO_SEM_EMAIL,
   erroCep,
   erroEmail,
   erroTelefone,
   LIMITE_CAMPO,
   mensagemTrocaDeAcesso,
-  normalizarEmail,
   soDigitos,
   trocaDoEmailDeAcesso,
 } from "./validacao"
@@ -71,11 +72,16 @@ function revalidarPrimeiroAcesso() {
 /**
  * A trava comum dos contatos de emergência: Meu cadastro suspenso (ou o
  * portal em modo de consulta) ou o cartão desligado pela entidade.
+ *
+ * Nas actions, a configuração é lida uma vez e passada adiante: fora da
+ * renderização o cache() de configDoPortal não divide nada, e a trava e as
+ * opções leriam duas vezes.
  */
 async function bloqueioDaEmergencia(): Promise<string | null> {
-  const bloqueio = await bloqueioDaParte("cadastro")
+  const cfg = await configDoPortal()
+  const bloqueio = await bloqueioDaParte("cadastro", undefined, { cfg })
   if (bloqueio) return bloqueio
-  return (await opcoesDaParte("cadastro")).contatos_emergencia ? null : ERRO_SEM_EMERGENCIA
+  return cfg.partes.cadastro.opcoes.contatos_emergencia ? null : ERRO_SEM_EMERGENCIA
 }
 
 /**
@@ -95,14 +101,17 @@ export async function atualizarMeuCadastro(
   // — e, se quem visualiza também é filiado, gravaria no cadastro DELE os
   // dados da tela de outra pessoa.
   if ((await getVisualizacaoPortal())?.preview) return { erro: ERRO_VISUALIZACAO }
-  // Meu cadastro suspenso (ou o portal em modo de consulta): nada grava.
-  const bloqueio = await bloqueioDaParte("cadastro")
+  // Meu cadastro suspenso (ou o portal em modo de consulta): nada grava. Uma
+  // leitura da configuração serve à trava e às opções.
+  const cfg = await configDoPortal()
+  const bloqueio = await bloqueioDaParte("cadastro", undefined, { cfg })
   if (bloqueio) return { erro: bloqueio }
+  // A sessão de novo, e não a do getVisualizacaoPortal: aqui precisa do user.
   const { filiado, user } = await requireSessaoPortal()
 
   // O que a entidade deixa o associado alterar (Área do associado). O resto
   // é ignorado — nem conferido nem gravado: o cadastro mantém o que tem.
-  const editavel = camposEditaveis((await opcoesDaParte("cadastro")).campos_editaveis)
+  const editavel = camposEditaveis(cfg.partes.cadastro.opcoes.campos_editaveis)
   if (editavel.size === 0) return { erro: ERRO_NADA_EDITAVEL }
 
   const valor = (campo: string) => String(formData.get(campo) ?? "").trim()
@@ -114,7 +123,11 @@ export async function atualizarMeuCadastro(
     if (v.length > LIMITE_CAMPO[campo]) {
       return { erro: "Este campo ficou longo demais — confira o que foi digitado.", campo }
     }
-    dados[campo] = v === "" ? null : v
+    // E-mail com erro óbvio de digitação ("hotmail..com") grava a forma
+    // corrigida — a mesma que o login e o envio do código já usam —, e o
+    // prontuário anota a correção (descreverMudancas, abaixo).
+    const email = campo === "email_pessoal" || campo === "email_corporativo"
+    dados[campo] = v === "" ? null : email ? emailParaGravar(v) : v
   }
 
   // O registro como está agora: em qual campo mora o e-mail de acesso, o
@@ -143,17 +156,19 @@ export async function atualizarMeuCadastro(
     if (!final("email_pessoal") && !final("email_corporativo")) {
       return { erro: ERRO_SEM_EMAIL, campo: emailsLivres[0] }
     }
-    // O e-mail de acesso não muda por aqui: o login procura a conta por ele e o
-    // CPF está ligado à conta do e-mail atual — trocar só o cadastro trancaria a
-    // pessoa do lado de fora. Voltar ao e-mail da própria conta é permitido.
-    // Igual ao formulário: sem e-mail no cadastro, vale o da conta.
-    const acessoHoje = normalizarEmail(filiado.email) ?? normalizarEmail(user.email)
+    // O e-mail de acesso só muda com o código enviado ao endereço novo
+    // (abaixo): o login procura a conta por ele, e um endereço errado gravado
+    // sem conferência trancaria a pessoa do lado de fora. Voltar ao e-mail da
+    // própria conta é permitido sem código. Igual ao formulário: sem e-mail no
+    // cadastro, vale o da conta; e tudo pela régua do login (emailComparavel),
+    // para o e-mail salvo com erro óbvio de digitação não virar troca.
+    const acessoHoje = emailComparavel(filiado.email) ?? emailComparavel(user.email)
     const troca = trocaDoEmailDeAcesso({
       atual: filiado.email,
       emailConta: user.email,
       pessoal: final("email_pessoal"),
       corporativo: final("email_corporativo"),
-      atualNoPessoal: !!acessoHoje && normalizarEmail(antes?.email_pessoal) === acessoHoje,
+      atualNoPessoal: !!acessoHoje && emailComparavel(antes?.email_pessoal) === acessoHoje,
     })
     if (troca) {
       // Troca do e-mail de acesso (revisão da Filiação, item 34): só com o
@@ -351,10 +366,15 @@ const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/
  * informados. Nada muda no cadastro sozinho — o vínculo decide o desconto.
  */
 export async function informarMudancaEmpregoAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
-  if ((await getVisualizacaoPortal())?.preview) return { erro: ERRO_VISUALIZACAO }
-  const bloqueio = await bloqueioDaParte("cadastro")
+  // Sem o "Ver como filiado", a pessoa exibida é a própria sessão: não relê.
+  const vis = await getVisualizacaoPortal()
+  if (!vis) redirect("/portal")
+  if (vis.preview) return { erro: ERRO_VISUALIZACAO }
+  // Espera o primeiro acesso (termo aceito e dados completos), como pedir a
+  // conta. A pessoa já lida vai junto: a conferência não relê a sessão.
+  const bloqueio = await bloqueioDaParte("cadastro", undefined, { esperaPrimeiroAcesso: true, pessoa: vis.filiado })
   if (bloqueio) return { erro: bloqueio }
-  const { filiado } = await requireSessaoPortal()
+  const { filiado } = vis
   const so = (campo: string, max: number) => {
     const v = String(fd.get(campo) ?? "").trim().replace(/\s+/g, " ")
     return v ? v.slice(0, max) : null
@@ -395,21 +415,31 @@ export async function informarMudancaEmpregoAction(_prev: EstadoForm, fd: FormDa
 
 // ── Conta bancária (revisão da Filiação, item 34) ───────────────────────────
 
-/** Quem pede e se pode: sessão real, Meu cadastro liberado e o cartão ligado. */
-async function donoDaConta(): Promise<{ erro: string } | { dono: { tipo: "filiado"; id: string } }> {
-  if ((await getVisualizacaoPortal())?.preview) return { erro: ERRO_VISUALIZACAO }
-  const bloqueio = await bloqueioDaParte("cadastro")
+/**
+ * Quem pede e se pode: sessão real, Meu cadastro liberado e o cartão ligado.
+ * `pedido`: incluir, trocar ou excluir uma conta espera o primeiro acesso
+ * (decisão de 15/12/2026); cancelar um pedido já feito, não.
+ */
+async function donoDaConta(
+  { pedido }: { pedido: boolean }
+): Promise<{ erro: string } | { dono: { tipo: "filiado"; id: string } }> {
+  // Uma leitura da sessão e uma da configuração: sem o "Ver como filiado", a
+  // pessoa exibida é a própria sessão.
+  const vis = await getVisualizacaoPortal()
+  if (!vis) redirect("/portal")
+  if (vis.preview) return { erro: ERRO_VISUALIZACAO }
+  const cfg = await configDoPortal()
+  const bloqueio = await bloqueioDaParte("cadastro", undefined, { cfg, esperaPrimeiroAcesso: pedido, pessoa: vis.filiado })
   if (bloqueio) return { erro: bloqueio }
-  if (!(await opcoesDaParte("cadastro")).dados_bancarios) {
+  if (!cfg.partes.cadastro.opcoes.dados_bancarios) {
     return { erro: "A conta bancária não é cadastrada pelo portal. Fale com a secretaria." }
   }
-  const { filiado } = await requireSessaoPortal()
-  return { dono: { tipo: "filiado", id: filiado.filiacaoId } }
+  return { dono: { tipo: "filiado", id: vis.filiado.filiacaoId } }
 }
 
 /** Inclusão ou alteração da própria conta: só vale quando o Financeiro confirma. */
 export async function pedirMinhaContaAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
-  const quem = await donoDaConta()
+  const quem = await donoDaConta({ pedido: true })
   if ("erro" in quem) return quem
   const contaId = String(formData.get("conta_id") ?? "") || null
   if (contaId && !UUID.test(contaId)) return { erro: "Conta inválida." }
@@ -428,7 +458,7 @@ export async function pedirMinhaContaAction(_prev: EstadoForm, formData: FormDat
 }
 
 export async function excluirMinhaContaAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
-  const quem = await donoDaConta()
+  const quem = await donoDaConta({ pedido: true })
   if ("erro" in quem) return quem
   const contaId = String(formData.get("conta_id") ?? "")
   if (!UUID.test(contaId)) return { erro: "Conta inválida." }
@@ -439,7 +469,7 @@ export async function excluirMinhaContaAction(_prev: EstadoForm, formData: FormD
 }
 
 export async function cancelarMeuPedidoContaAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
-  const quem = await donoDaConta()
+  const quem = await donoDaConta({ pedido: false })
   if ("erro" in quem) return quem
   const id = String(formData.get("id") ?? "")
   if (!UUID.test(id)) return { erro: "Pedido inválido." }

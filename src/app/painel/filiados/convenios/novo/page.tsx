@@ -8,6 +8,7 @@ import {
   listarCategoriasConvenio,
   listarConveniadores,
 } from "@/lib/db/filiacao-convenios-edicao"
+import { configDaParte } from "@/lib/db/portal-partes"
 
 import { ConvenioForm } from "../convenio-form"
 
@@ -15,10 +16,19 @@ export const metadata: Metadata = { title: "Novo convênio — Confluir" }
 
 export default async function NovoConvenioPage() {
   await requirePermissao("filiacao_convenios", ["filiacao_gestao"])
-  const [categorias, conveniadores] = await Promise.all([
+  const [categorias, conveniadores, parte] = await Promise.all([
     listarCategoriasConvenio(),
     listarConveniadores(),
+    configDaParte("convenios").catch(() => null),
   ])
+  // Convênios desabilitada na Área do associado: o convênio criado vigente
+  // não aparece e o aviso "Novo convênio" é descartado, sem sair na volta (só
+  // sai quando o convênio passa a valer). Avisa antes de criar; suspensa
+  // mantém a lista e, na dúvida (leitura falhou), não avisa.
+  const avisoPortal =
+    parte?.estado === "desabilitada"
+      ? "Convênios está desabilitada no portal: o associado não vê este convênio e não recebe o aviso “Novo convênio”, nem quando a parte voltar. Quem tem Gestão da filiação muda isso em Filiados › Área do associado."
+      : null
 
   return (
     <>
@@ -34,7 +44,7 @@ export default async function NovoConvenioPage() {
           Depois de criar, você adiciona as unidades de atendimento e anexa o contrato.
         </p>
       </div>
-      <ConvenioForm categorias={categorias} conveniadores={conveniadores} />
+      <ConvenioForm categorias={categorias} conveniadores={conveniadores} avisoPortal={avisoPortal} />
     </>
   )
 }

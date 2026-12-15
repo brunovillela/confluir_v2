@@ -6,6 +6,7 @@ import { derivarModalidade, temVotoOnline } from "@/lib/assembleias-constantes"
 import { janelaDaAssembleia, situacaoDaAssembleia } from "@/lib/db/assembleias-horarios"
 import { hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import { dadosDoAviso } from "@/lib/db/votacao-aviso"
+import { mensagemErro } from "@/lib/erro-amigavel"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
@@ -74,11 +75,19 @@ export type JanelaOnline = {
 /**
  * Rodadas com voto pela internet ainda por abrir ou aberta (apuração não
  * encerrada) e a janela de cada uma. Base do alerta de aptos sem link e do
- * envio automático dos links (tick). Tolerante: erro de leitura → vazio.
+ * envio automático dos links (tick). Tolerante: erro de leitura → vazio,
+ * a não ser com `lancarErro` — para quem precisa distinguir "nenhuma aberta"
+ * de "não deu para conferir" (o aviso da Área do associado, que diz ao
+ * gestor que não conferiu). Sem ele, tudo como sempre (ticks e listas).
  */
 export async function janelasOnline(
   amb: Ambiente,
-  filtro: { rodadaIds?: string[]; campanhaIds?: string[]; soComEnvioAutomatico?: boolean } = {}
+  filtro: {
+    rodadaIds?: string[]
+    campanhaIds?: string[]
+    soComEnvioAutomatico?: boolean
+    lancarErro?: boolean
+  } = {}
 ): Promise<JanelaOnline[]> {
   const { client, emp } = amb
   // aviso_auto_horas só existe depois de supabase/votacao-aviso-fase2.sql.
@@ -96,6 +105,7 @@ export async function janelasOnline(
   const { data, error } = await qr
   // Select montado (coluna opcional): tipo solto de propósito.
   const rodadas = (data ?? []) as unknown as Record<string, unknown>[]
+  if (error && filtro.lancarErro) throw new Error(mensagemErro(error))
   if (error || !rodadas.length) return []
   const rodadaPorId = new Map(rodadas.map((r) => [String(r.id), r]))
 
@@ -107,7 +117,10 @@ export async function janelasOnline(
     .select("id, online, urnas_de_votacao, data_inicio, data_termino, apuracao_encerrada, rod_assembleia_id" + horas)
     .eq("emp_proprietaria_id", emp)
     .in("rod_assembleia_id", [...rodadaPorId.keys()])
-  if (erroA) return []
+  if (erroA) {
+    if (filtro.lancarErro) throw new Error(mensagemErro(erroA))
+    return []
+  }
 
   const agora = Date.now()
   const porRodada = new Map<string, JanelaOnline>()

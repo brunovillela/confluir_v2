@@ -414,11 +414,13 @@ function ConferenciaEmail({
         ) : (
           <span>{alerta?.texto}</span>
         )}
+        {/* sm dá 40 px no toque: min-h-11 completa os 44 (DESIGN.md, Botões). */}
         <span className="flex flex-wrap gap-2">
           {sugestao && (
             <Button
               type="submit"
               size="sm"
+              className="pointer-coarse:min-h-11"
               name="email"
               value={sugestao.email}
               disabled={pendente}
@@ -428,7 +430,15 @@ function ConferenciaEmail({
             </Button>
           )}
           {!estado.erro && (
-            <Button type="submit" size="sm" variant="outline" name="forcar" value="1" disabled={pendente}>
+            <Button
+              type="submit"
+              size="sm"
+              variant="outline"
+              className="pointer-coarse:min-h-11"
+              name="forcar"
+              value="1"
+              disabled={pendente}
+            >
               {sugestao ? "Não, está certo" : "Seguir com este e-mail"}
             </Button>
           )}

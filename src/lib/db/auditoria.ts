@@ -30,6 +30,8 @@ export const TABELAS_AUDITADAS: { tabela: string; rotulo: string }[] = [
   { tabela: "caixa_contas", rotulo: "Contas de caixa" },
   { tabela: "empresa", rotulo: "Organização / empresas" },
   { tabela: "plataforma_admins", rotulo: "Super-admins" },
+  // Filiados › Área do associado: o cartão de cada parte leva para cá ("Ver histórico").
+  { tabela: "portal_partes", rotulo: "Área do associado (partes do portal)" },
 ]
 
 export function rotuloTabela(tabela: string): string {
@@ -100,6 +102,71 @@ export async function listarAuditoria(
       momento: String(l.momento),
     })),
   }
+}
+
+/** Uma alteração recente de um registro, crua: quem lê transforma em frases. */
+export type AlteracaoRecente = {
+  operacao: LinhaAuditoria["operacao"]
+  campos: string[]
+  antes: Record<string, unknown> | null
+  depois: Record<string, unknown> | null
+  /** Quem gravou, pelo cabeçalho da requisição (pode faltar em gravação antiga ou do sistema). */
+  usuarioId: string | null
+  momento: string
+}
+
+/**
+ * As últimas alterações de cada registro de uma tabela, para mostrar no
+ * próprio cartão — hoje, as partes do portal em Filiados › Área do associado
+ * (decisão de 15/12/2026: quem tem Gestão da filiação vê as últimas 5, sem
+ * depender da Auditoria). A permissão é de quem chama; a leitura é a mesma da
+ * Auditoria (só a entidade atual).
+ *
+ * Uma leitura só, das mais recentes da tabela (até `teto`), agrupada aqui:
+ * cabe com folga numa tabela de poucas linhas, como a das partes. Se um
+ * registro tiver centenas de mudanças recentes, os outros podem mostrar menos
+ * que `porRegistro` — a Auditoria continua com a trilha inteira.
+ *
+ * `ignorarSo`: alteração que só mexeu nesses campos (além do carimbo de
+ * data, que o gatilho já não registra) não conta — não é mudança de negócio.
+ */
+export async function ultimasAlteracoesDaTabela(
+  tabela: string,
+  { porRegistro = 5, teto = 300, ignorarSo = [] }: { porRegistro?: number; teto?: number; ignorarSo?: string[] } = {}
+): Promise<Map<string, AlteracaoRecente[]>> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data, error } = await admin
+    .from("auditoria")
+    .select("registro_id, operacao, campos, antes, depois, usuario_id, momento")
+    .eq("emp_proprietaria_id", emp)
+    .eq("tabela", tabela)
+    .order("id", { ascending: false })
+    .limit(teto)
+  if (error) {
+    if (esquemaAusente(error)) return new Map()
+    throw new Error(mensagemErro(error))
+  }
+  const ignorar = new Set(ignorarSo)
+  const porId = new Map<string, AlteracaoRecente[]>()
+  for (const l of data ?? []) {
+    if (!l.registro_id) continue
+    const campos = ((l.campos as string[] | null) ?? []).map(String)
+    if (l.operacao === "UPDATE" && campos.every((c) => ignorar.has(c))) continue
+    const id = String(l.registro_id)
+    const lista = porId.get(id) ?? []
+    if (lista.length >= porRegistro) continue
+    lista.push({
+      operacao: l.operacao as LinhaAuditoria["operacao"],
+      campos,
+      antes: (l.antes as Record<string, unknown> | null) ?? null,
+      depois: (l.depois as Record<string, unknown> | null) ?? null,
+      usuarioId: l.usuario_id ? String(l.usuario_id) : null,
+      momento: String(l.momento),
+    })
+    porId.set(id, lista)
+  }
+  return porId
 }
 
 async function nomesDeUsuarios(ids: string[]): Promise<Map<string, string>> {

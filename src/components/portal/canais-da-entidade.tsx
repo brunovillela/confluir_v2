@@ -8,6 +8,16 @@ const LINK =
   "text-foreground font-medium underline-offset-4 hover:underline rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
 
 /**
+ * Há ao menos um contato a mostrar (e-mail, site ou sede). Leitura que falhou
+ * (null) conta como sem contato: quem chama só diz "pelos contatos abaixo"
+ * quando há o que mostrar abaixo — senão, uma frase neutra, e o CanaisDaEntidade
+ * diz por que a lista não veio.
+ */
+export function temContatoDaEntidade(canais: CanaisDoSindicato | null): boolean {
+  return Boolean(canais && (canais.email || canais.site || canais.sedes.length > 0))
+}
+
+/**
  * Os canais oficiais da entidade numa lista compacta — e-mail, site e, de
  * cada sede, endereço e telefones (canaisDoSindicato: Configurações ›
  * Organização e as sedes). É o caminho do associado quando o portal está
@@ -19,7 +29,7 @@ export function CanaisDaEntidade({ canais }: { canais: CanaisDoSindicato | null 
   if (!canais) {
     return <Indisponivel>Não foi possível carregar os contatos do sindicato agora. Tente de novo daqui a pouco.</Indisponivel>
   }
-  if (!canais.email && !canais.site && canais.sedes.length === 0) {
+  if (!temContatoDaEntidade(canais)) {
     return (
       <p className="text-muted-foreground text-sm">
         A entidade ainda não publicou telefone, endereço ou e-mail por aqui. Procure a secretaria do sindicato.

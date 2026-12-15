@@ -59,9 +59,13 @@ export type EstadoPedidoHospedagem = EstadoForm & {
  * portal em modo de consulta: pedir, entrar na fila e confirmar vaga param.
  * Os cancelamentos NÃO passam por aqui — barrá-los faria a reserva virar
  * falta e punição (não comparecimento), mesmo com o portal suspenso.
+ *
+ * `filiado`: o da sessão que a action já leu (requireSessaoPortal). Vai à
+ * conferência do primeiro acesso, que assim não relê a sessão — no "Ver como
+ * filiado" ela continua julgando o associado visto.
  */
-function bloqueioDaHospedagem(): Promise<string | null> {
-  return bloqueioDaParte("hospedagem")
+function bloqueioDaHospedagem(filiado: { cpf: string; filiacaoId: string }): Promise<string | null> {
+  return bloqueioDaParte("hospedagem", undefined, { pessoa: filiado })
 }
 
 function revalidarHospedagem(cupomId?: string) {
@@ -78,7 +82,7 @@ export async function solicitarCupom(
   formData: FormData
 ): Promise<EstadoPedidoHospedagem> {
   const { filiado } = await requireSessaoPortal()
-  const bloqueio = await bloqueioDaHospedagem()
+  const bloqueio = await bloqueioDaHospedagem(filiado)
   if (bloqueio) return { erro: bloqueio }
 
   const hotelId = String(formData.get("hotel_id") ?? "")
@@ -244,7 +248,7 @@ export async function entrarNaEsperaPortal(
   formData: FormData
 ): Promise<EstadoForm> {
   const { filiado } = await requireSessaoPortal()
-  const bloqueio = await bloqueioDaHospedagem()
+  const bloqueio = await bloqueioDaHospedagem(filiado)
   if (bloqueio) return { erro: bloqueio }
   const hotelId = String(formData.get("hotel_id") ?? "")
   const checkIn = String(formData.get("check_in") ?? "")
@@ -316,7 +320,7 @@ export async function confirmarOfertaPortal(
   formData: FormData
 ): Promise<EstadoForm> {
   const { filiado } = await requireSessaoPortal()
-  const bloqueio = await bloqueioDaHospedagem()
+  const bloqueio = await bloqueioDaHospedagem(filiado)
   if (bloqueio) return { erro: bloqueio }
   const token = String(formData.get("token") ?? "")
   const registros = await registrosDoCpf(filiado.cpf)

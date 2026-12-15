@@ -19,6 +19,10 @@ import {
   type Permissoes,
 } from "@/lib/permissoes"
 import { resolverPermissoes } from "@/lib/permissoes-resolver"
+// O usuário logado vem de usuarioDaRequisicao: uma ida ao Auth por
+// renderização, dividida por todas as sessões abaixo, pelo alternador de
+// áreas (areasDaConta) e pelo carimbo de auditoria do createAdminClient.
+import { usuarioDaRequisicao } from "@/lib/sessao-atual"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { escaparLike } from "@/lib/texto"
@@ -61,11 +65,7 @@ export function usuarioAtivo(usuario: Pick<Usuario, "inativo" | "deletado">) {
  */
 export const getSessaoPainel = cache(
   async (): Promise<SessaoPainel | null> => {
-    const supabase = await createClient()
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const user = await usuarioDaRequisicao()
     if (!user) return null
 
     const admin = await createAdminClient()
@@ -132,11 +132,7 @@ export type SessaoPortal = {
  */
 export const getSessaoPortal = cache(
   async (): Promise<SessaoPortal | null> => {
-    const supabase = await createClient()
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const user = await usuarioDaRequisicao()
     if (!user) return null
 
     const identidade = await identidadeDaConta(user.id)
@@ -159,10 +155,7 @@ export const getSessaoPortal = cache(
  */
 export const getSessaoAcompanhamento = cache(
   async (): Promise<SessaoPortal | null> => {
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const user = await usuarioDaRequisicao()
     if (!user) return null
     const identidade = await identidadeDaConta(user.id)
     if (!identidade || identidade.tipo !== "filiado") return null
@@ -196,10 +189,7 @@ export type SessaoTrabalhador = {
 
 export const getSessaoTrabalhador = cache(
   async (): Promise<SessaoTrabalhador | null> => {
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const user = await usuarioDaRequisicao()
     if (!user) return null
     const identidade = await identidadeDaConta(user.id)
     if (!identidade) return null
@@ -313,11 +303,7 @@ export type SessaoHotel = {
  * usuário só enxerga cupons e reservas do próprio hotel.
  */
 export const getSessaoHotel = cache(async (): Promise<SessaoHotel | null> => {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await usuarioDaRequisicao()
   if (!user) return null
 
   const vinculo = await usuarioHotelDaConta(user.id, user.email ?? null)
@@ -339,10 +325,7 @@ export type AreaDaConta = { titulo: string; href: string }
  * alternador de interface de quem tem mais de um perfil. Cacheado por request.
  */
 export const areasDaConta = cache(async (): Promise<AreaDaConta[]> => {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await usuarioDaRequisicao()
   if (!user) return []
 
   const admin = await createAdminClient()
@@ -367,10 +350,11 @@ export const areasDaConta = cache(async (): Promise<AreaDaConta[]> => {
       return !error && (data ?? []).length > 0
     })(),
     (async () => {
-      const identidade = await identidadeDaConta(user.id)
-      if (!identidade || identidade.tipo !== "filiado") return false
-      const filiado = await buscarFiliadoPorCpf(identidade.cpf)
-      if (!filiado?.ativo) return false
+      // A mesma regra da sessão do portal (identidade de filiado e filiação
+      // ativa), lida pela função com cache: no layout do portal a casca já a
+      // resolveu e nada é lido de novo; no painel e no hotel, uma leitura,
+      // como antes.
+      if (!(await getSessaoPortal())) return false
       // Portal fora do ar (Filiados › Área do associado): a entrada levaria só
       // à página de manutenção. Na dúvida (leitura que falha), ela fica.
       // Import dinâmico: portal-partes não entra no grafo de quem importa

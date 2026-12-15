@@ -24,7 +24,8 @@ export default async function ComoEntrarPage() {
     <main className="bg-muted/40 flex min-h-svh flex-col items-center gap-6 p-4 py-8">
       <Marca variante="completa" />
       <article className="bg-card w-full max-w-2xl rounded-xl border p-4 sm:p-6">
-        <Button variant="ghost" size="sm" asChild className="mb-3 -ml-2">
+        {/* sm dá 40 px no toque: min-h-11 completa os 44 (DESIGN.md, Botões). */}
+        <Button variant="ghost" size="sm" asChild className="mb-3 -ml-2 pointer-coarse:min-h-11">
           <Link href="/portal">
             <ArrowLeft />
             Voltar à entrada

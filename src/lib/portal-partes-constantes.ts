@@ -14,8 +14,10 @@ import { ASSUNTOS_ATENDIMENTO } from "@/lib/atendimento-constantes"
  *  - desabilitada: sai do menu, do Início, da Ajuda e dos avisos; a rota
  *    mostra "indisponível" e as ações ficam bloqueadas.
  *
- * Toda opção tem um padrão que reproduz o comportamento de antes: sem linha
- * na tabela (ou sem o SQL), nada muda para o associado.
+ * Toda opção tem um padrão que reproduz o comportamento de antes, com duas
+ * exceções que nascem ligadas: o Primeiro acesso (exigir) e Meu cadastro ›
+ * Cadastrar conta bancária. Fora elas, sem linha na tabela (ou sem o SQL),
+ * nada muda para o associado.
  */
 
 export const ESTADOS_PARTE = ["habilitada", "suspensa", "desabilitada"] as const
@@ -110,7 +112,7 @@ export const PARTES_PORTAL = [
     efeitoSuspensa:
       "O portal fica em modo de consulta: o associado entra e vê tudo, mas nada é gravado pelo portal (pedidos, inscrições, votos pelo portal, confirmação de vaga da lista de espera, solicitações, cadastro). Continuam: sair, desligar avisos, a contribuição assistencial, a desistência da filiação coletiva, o cancelamento de reservas e inscrições, o QR do Pix e o link pessoal de voto do e-mail.",
     efeitoDesabilitada:
-      "O portal sai do ar: a tela de entrada mostra a mensagem e não deixa entrar. A contribuição assistencial (oposição) continua aberta, por ter prazo legal, e o link pessoal de voto do e-mail continua. Quem paga por Pix fica sem o QR, vagas oferecidas da lista de espera não se confirmam, e os avisos por e-mail e celular para o portal param.",
+      "O portal sai do ar: a tela de entrada mostra a mensagem e não deixa entrar. A contribuição assistencial (oposição) continua aberta, por ter prazo legal, e o link pessoal de voto do e-mail continua. Quem paga por Pix fica sem o QR, vagas oferecidas da lista de espera não se confirmam, e os avisos do portal por e-mail e celular param, menos os da contribuição assistencial e os e-mails da desfiliação: o de empresa informada (com a opção de Minha filiação ligada) e o de desfiliação concluída (quem está saindo não vê o sino). O lembrete da véspera dos eventos continua por e-mail aos confirmados (menos os filiados que desligaram os e-mails de Eventos nas preferências); para desligá-lo, use o próprio evento.",
     configuradoEm: [{ rotulo: "Nome e logomarca da entidade", href: "/painel/institucional/organizacao" }],
     opcoes: [
       {
@@ -135,7 +137,11 @@ export const PARTES_PORTAL = [
         chave: "atalhos",
         tipo: "lista",
         rotulo: "Atalhos da barra inferior (celular)",
-        ajuda: "Até 4. A barra mostra só os de partes habilitadas; o resto fica em \"Mais\".",
+        // A barra tira o que saiu do menu (atalhosDaBarra, em
+        // components/portal/navegacao-portal.ts): suspensa continua nela, sem
+        // marca no atalho — o aviso fica na página.
+        ajuda:
+          "Até 4. Atalho de parte suspensa continua na barra, e o aviso aparece ao abrir a página. A barra mostra só os das seções que estão no menu: partes desabilitadas, a Hospedagem sem hotel que aceite pedido (com Manter no menu desligado) e os Convênios sem convênio vigente ficam de fora. As seções do menu que não viraram atalho ficam em \"Mais\".",
         padrao: ["/portal/inicio", "/portal/contribuicao", "/portal/carteirinha", "/portal/atendimento"],
         itens: ATALHOS_BARRA,
         min: 1,
@@ -181,7 +187,7 @@ export const PARTES_PORTAL = [
     podeSuspender: false,
     podeDesabilitar: false,
     observacao:
-      "Liga e desliga pelas opções. Vale também para quem já usa o portal (no próximo acesso) e de novo quando um termo novo entra em vigor. A contribuição assistencial, a desistência da filiação coletiva, o pedido de desfiliação, a Votação, as preferências de avisos, a Ajuda e O sindicato continuam abertos sem ele; Hospedagem e Eventos abrem só para cancelar o que já foi pedido.",
+      "Liga e desliga pelas opções. Vale também para quem já usa o portal (no próximo acesso) e de novo quando um termo novo entra em vigor. A contribuição assistencial, a desistência da filiação coletiva, o pedido de desfiliação, a Votação, as preferências de avisos, a Ajuda e O sindicato continuam abertos sem ele; Hospedagem e Eventos abrem só para cancelar o que já foi pedido. Em Meu cadastro, pedir a conta bancária e informar mudança de emprego esperam por ele.",
     configuradoEm: [{ rotulo: "Termo de privacidade (LGPD)", href: "/painel/filiados/termos" }],
     opcoes: [
       {
@@ -218,11 +224,16 @@ export const PARTES_PORTAL = [
     chave: "cadastro",
     titulo: "Meu cadastro",
     grupo: "Eu",
-    descricao: "O associado confere e atualiza contato, endereço e contatos de emergência.",
+    descricao:
+      "O associado confere e atualiza contato, endereço e contatos de emergência, pede a inclusão ou a troca da conta bancária (com a opção ligada) e avisa a mudança de emprego.",
     rotas: ["/portal/cadastro"],
     podeSuspender: true,
     podeDesabilitar: false,
-    efeitoSuspensa: "O associado vê os dados, mas não salva alterações nem contatos de emergência.",
+    // Um efeito por cartão, como a página faz (cadastro/page.tsx): as contas
+    // ficam à vista sem os botões, e o cartão da mudança de emprego perde o
+    // formulário (o pedido já enviado continua à vista; sem pedido, some).
+    efeitoSuspensa:
+      "O associado vê os dados, mas não salva alterações nem contatos de emergência. As contas bancárias ficam só para consulta (não pede, troca, exclui nem cancela pedido). Ele também não informa mudança de emprego; a mudança já informada continua à vista.",
     observacao: "Não se desabilita: é o canal de correção dos dados do titular (LGPD, art. 18, III).",
     configuradoEm: [{ rotulo: "Cadastro de cada filiado", href: "/painel/filiados/lista" }],
     opcoes: [
@@ -247,6 +258,12 @@ export const PARTES_PORTAL = [
         padrao: true,
       },
       {
+        // Nasce LIGADA: a função foi anunciada como ativa (revisão da
+        // Filiação, item 34) — é a segunda exceção do cabeçalho, ao lado do
+        // Primeiro acesso, e o painel e o manual dizem isso. Mudar o padrão
+        // não é neutro: normalizarOpcoes completa a chave que falta com ele,
+        // então trocar para false desliga o cartão em toda entidade que nunca
+        // salvou Meu cadastro depois desta opção (e só nelas).
         chave: "dados_bancarios",
         tipo: "booleano",
         rotulo: "Cadastrar conta bancária",
@@ -352,8 +369,22 @@ export const PARTES_PORTAL = [
       {
         chave: "solicitacao_online",
         tipo: "booleano",
-        rotulo: "Botão para pedir a desfiliação pelo Atendimento",
-        ajuda: "Desligado, fica só o texto acima.",
+        rotulo: "Formulário para pedir a desfiliação pelo portal",
+        ajuda: "O pedido chega à equipe como solicitação no Atendimento. Desligado, fica só o texto acima.",
+        padrao: true,
+      },
+      {
+        // Decisão de 15/12/2026 (análise da Área do associado, item 37): o
+        // aviso "Sua empresa foi informada da desfiliação" sai por e-mail, também
+        // com o portal fora do ar, e a equipe confirma numa caixa antes de
+        // avançar. Ligada repete o de antes com o portal no ar (sino + e-mail
+        // pela preferência): não é exceção do cabeçalho. Lida em
+        // lib/db/filiacao-condicao-avisos.ts (o envio e a caixa do painel).
+        chave: "email_empresa_informada",
+        tipo: "booleano",
+        rotulo: "E-mail quando a empresa for informada da desfiliação",
+        ajuda:
+          "Ligada: ao avançar para Desfiliação aguarda fonte com Avisar o filiado marcado, a equipe confirma numa caixa de advertência, e o trabalhador recebe o e-mail (se tiver e-mail no cadastro e não tiver desligado os avisos de Filiação e oposição), mesmo com o portal fora do ar. Desligada: não sai e-mail nem aparece a caixa. O aviso fica registrado no sino e vai ao celular de quem ligou as notificações — mas quem está em desfiliação não vê o sino: vê a etapa no Acompanhamento quando entrar no portal.",
         padrao: true,
       },
     ],
@@ -403,6 +434,9 @@ export const PARTES_PORTAL = [
     podeDesabilitar: true,
     efeitoSuspensa: "A lista continua visível, com o aviso (ex.: convênios em renegociação).",
     efeitoDesabilitada: "Sai do menu e do Início, e convênio novo deixa de avisar os associados.",
+    // A mesma regra da casca (secoesSemOferta, em src/lib/db/sindicato-portal.ts).
+    observacao:
+      "Sem convênio vigente, sai do menu, do Início e da barra do celular sozinha; a página continua abrindo pelos links.",
     configuradoEm: [
       { rotulo: "Convênios", href: "/painel/filiados/convenios" },
       { rotulo: "Categorias", href: "/painel/filiados/convenios/categorias" },
@@ -478,8 +512,16 @@ export const PARTES_PORTAL = [
     rotas: ["/portal/eventos"],
     podeSuspender: true,
     podeDesabilitar: true,
-    efeitoSuspensa: "Novas inscrições e confirmações de presença ficam bloqueadas; as inscrições feitas continuam visíveis.",
-    efeitoDesabilitada: "Sai do menu e dos avisos do portal; no Início ficam só as inscrições dos próximos 30 dias que ainda se cancelam, com o link até lá. A página pública de cada evento continua.",
+    efeitoSuspensa:
+      "Novas inscrições e confirmações de presença pelo portal ficam bloqueadas; as inscrições feitas continuam visíveis.",
+    // O lembrete da véspera por e-mail (lembretesVesperaInscritos) roda mesmo
+    // sem a parte: leva os filiados quando o lembrete do portal não roda.
+    efeitoDesabilitada:
+      "Sai do menu e dos avisos do portal; no Início ficam só as inscrições dos próximos 30 dias que ainda se cancelam, com o link até lá. A página pública de cada evento continua. O lembrete da véspera continua por e-mail aos confirmados (menos os filiados que desligaram os e-mails de Eventos nas preferências); para desligá-lo, use o próprio evento.",
+    // Decisão registrada no layout de Eventos do portal: as páginas públicas
+    // servem também a quem não é filiado, então a parte não as trava.
+    observacao:
+      "Vale só para o portal: a página pública de cada evento (onde se faz a inscrição) e a página da inscrição aberta pelo e-mail (foto e \"vou\" ou \"não vou\") continuam, porque servem também a quem não é filiado. Para pausar as inscrições ou a pergunta de presença, use o próprio evento em Eventos.",
     configuradoEm: [
       { rotulo: "Eventos", href: "/painel/eventos" },
       { rotulo: "Foto e retenção (LGPD)", href: "/painel/eventos/configuracao" },
@@ -491,7 +533,17 @@ export const PARTES_PORTAL = [
         rotulo: "Permitir cancelar a inscrição pelo portal",
         padrao: true,
       },
-      { chave: "lembrete_vespera", tipo: "booleano", rotulo: "Lembrete na véspera do evento", padrao: true },
+      {
+        // Desligada, só o sino (e o e-mail e o celular dele) param: os filiados
+        // confirmados recebem o e-mail da véspera dos inscritos sem sino —
+        // menos quem desligou o e-mail de "Eventos" (decisão de 15/12/2026).
+        chave: "lembrete_vespera",
+        tipo: "booleano",
+        rotulo: "Lembrete da véspera também no portal (sino)",
+        ajuda:
+          "Ligado, o filiado recebe no sino e, conforme as preferências dele, por e-mail e no celular. Desligado, os filiados confirmados recebem o lembrete só por e-mail, como os convidados — menos quem desligou os e-mails de Eventos nas preferências do portal, que fica sem lembrete. Para não lembrar ninguém, desmarque \"Lembrar os confirmados na véspera\" no próprio evento (Eventos → Editar).",
+        padrao: true,
+      },
     ],
   },
   {
@@ -533,7 +585,7 @@ export const PARTES_PORTAL = [
     podeDesabilitar: true,
     efeitoSuspensa: "Novas solicitações, respostas e reaberturas ficam bloqueadas; a conversa continua para leitura.",
     efeitoDesabilitada:
-      "Sai do menu, da barra e do Início; os botões \"Avisar o sindicato\" das outras páginas somem. As solicitações em aberto deixam de aparecer para o associado e as respostas da equipe não chegam a ele (nem por e-mail) — para uma pausa, prefira suspender.",
+      "Sai do menu, da barra e do Início; os botões \"Avisar o sindicato\" das outras páginas somem. As solicitações em aberto deixam de aparecer no portal (quem ainda está com a filiação ou a desfiliação em andamento continua vendo a conversa na página de acompanhamento) e as respostas da equipe não chegam ao associado (nem por e-mail) — para uma pausa, prefira suspender.",
     observacao: "Atendimento e O sindicato não ficam desabilitados ao mesmo tempo: o associado precisa de um canal.",
     configuradoEm: [{ rotulo: "Atendimentos (respostas e prazos)", href: "/painel/filiados/atendimentos?aba=portal" }],
     opcoes: [
@@ -599,7 +651,7 @@ export const PARTES_PORTAL = [
     podeSuspender: false,
     podeDesabilitar: false,
     observacao:
-      "Não se desliga: as preferências de e-mail e celular precisam continuar ao alcance. Os avisos seguem as partes: parte desabilitada não manda aviso.",
+      "Não se desliga: as preferências de e-mail e celular precisam continuar ao alcance. Os avisos seguem as partes: parte desabilitada não manda aviso, menos os que tratam do que já está no nome do associado, como a falta numa reserva ou a reserva e o cupom que a equipe ou o hotel fez ou cancelou — esses continuam no sino.",
     configuradoEm: [{ rotulo: "Comunicados (mala direta)", href: "/painel/comunicacao/mensagens" }],
     opcoes: [],
   },
@@ -749,6 +801,131 @@ export function opcoesPadrao<K extends ChaveParte>(chave: K): OpcoesDe<K> {
 }
 
 /**
+ * Mesmo valor de opção? O número digitado chega como texto e vale pelo número
+ * (a gravação usa Number: "05" e "5.0" gravam 5 — comparar o texto deixaria o
+ * cartão "alterado" depois de salvar); o texto conta sem os espaços das pontas
+ * (a gravação apara); a lista, sem a ordem.
+ */
+export function mesmoValor(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) || Array.isArray(b)) {
+    const x = Array.isArray(a) ? [...(a as unknown[])].sort() : []
+    const y = Array.isArray(b) ? [...(b as unknown[])].sort() : []
+    return x.length === y.length && x.every((v, i) => v === y[i])
+  }
+  if (typeof a === "boolean" || typeof b === "boolean") return a === b
+  const x = String(a ?? "").trim()
+  const y = String(b ?? "").trim()
+  if ((typeof a === "number" || typeof b === "number") && x !== "" && y !== "") {
+    const nx = Number(x)
+    const ny = Number(y)
+    if (Number.isFinite(nx) && Number.isFinite(ny)) return nx === ny
+  }
+  return x === y
+}
+
+/** Uma parte como a página a mostra (e como o formulário a envia). */
+export type SituacaoParaComparar = {
+  estado: EstadoParte
+  mensagem: string | null
+  retornoPrevisto: string | null
+  opcoes: Readonly<Record<string, unknown>>
+}
+
+/**
+ * A parte mudou? A mesma regra na tela (o Salvar só acende com mudança) e na
+ * gravação (salvarParte não regrava sem mudança, e o autor da última
+ * alteração não troca): estado diferente; alguma opção do catálogo diferente
+ * (a que falta vale o padrão); e, fora de "habilitada", o aviso (sem os
+ * espaços das pontas) ou a volta diferente — habilitada, a gravação descarta
+ * os dois. Em branco e ausente são o mesmo. Compara com o estado que vale
+ * hoje: depois da volta automática, salvar "Habilitada" não é mudança.
+ */
+export function parteMudou(chave: ChaveParte, antes: SituacaoParaComparar, depois: SituacaoParaComparar): boolean {
+  const def: DefinicaoParte = definicaoDaParte(chave)
+  if (antes.estado !== depois.estado) return true
+  if (def.opcoes.some((o) => !mesmoValor(depois.opcoes[o.chave] ?? o.padrao, antes.opcoes[o.chave] ?? o.padrao))) {
+    return true
+  }
+  if (depois.estado === "habilitada") return false
+  return (
+    (depois.mensagem ?? "").trim() !== (antes.mensagem ?? "").trim() ||
+    (depois.retornoPrevisto ?? "").trim() !== (antes.retornoPrevisto ?? "").trim()
+  )
+}
+
+// ── Regras da gravação (salvarParte, em src/lib/db/portal-partes.ts) ────────
+// Puras, para o teste de unidade alcançar: aquele módulo é só do servidor.
+
+const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/
+
+/** Por que a gravação recusa, com o campo do formulário onde a frase aparece. */
+export type RecusaDaGravacao = { erro: string; campo: string }
+
+/** A volta automática que a gravação guarda: habilitada descarta a volta; em branco é nenhuma. */
+export function voltaDoPedido(estado: EstadoParte, retornoPrevisto: string | null | undefined): string | null {
+  return estado === "habilitada" ? null : retornoPrevisto?.trim() || null
+}
+
+/**
+ * O que se confere no pedido antes de ler o que está gravado: o estado que a
+ * parte admite e a volta automática a partir de amanhã (`hoje` em São Paulo,
+ * AAAA-MM-DD). null: pode seguir.
+ */
+export function conferirPedidoDaParte(p: {
+  parte: ChaveParte
+  estado: EstadoParte
+  retornoPrevisto: string | null | undefined
+  hoje: string
+}): RecusaDaGravacao | null {
+  const def: DefinicaoParte = definicaoDaParte(p.parte)
+  if (!estadosPermitidos(def).includes(p.estado)) {
+    // Só com página antiga ou envio forjado: a tela oferece os estados que a
+    // parte admite. Frase neutra, sem concordar com o título ("Meu cadastro").
+    return { erro: `“${def.titulo}” não admite esse estado. Recarregue a página.`, campo: "estado" }
+  }
+  const retorno = voltaDoPedido(p.estado, p.retornoPrevisto)
+  if (retorno && (!DATA_ISO.test(retorno) || retorno <= p.hoje)) {
+    return { erro: "A volta automática precisa ser uma data a partir de amanhã.", campo: "retorno_previsto" }
+  }
+  return null
+}
+
+/** A outra parte do canal do associado com a entidade (Atendimento ↔ O sindicato), ou null. */
+export function outraParteDoCanal(parte: ChaveParte): "atendimento" | "sindicato" | null {
+  if (parte === "atendimento") return "sindicato"
+  if (parte === "sindicato") return "atendimento"
+  return null
+}
+
+/**
+ * O que se confere contra a configuração gravada, nesta ordem:
+ *  - a trava de versão: `versaoLida` (quando a parte tinha sido gravada pela
+ *    última vez na página que enviou; "" = nunca, null = não confere)
+ *    diferente da gravada devolve "versao" — quem chama monta a frase com o
+ *    autor e a data, que pedem o banco;
+ *  - Atendimento e O sindicato nunca desabilitados juntos (o associado
+ *    precisa de um canal). `estadoDaOutraParteDoCanal`: o estado que vale
+ *    hoje da outra parte do canal (null fora delas).
+ * null: pode gravar.
+ */
+export function conferirContraOGravado(p: {
+  parte: ChaveParte
+  estado: EstadoParte
+  versaoLida: string | null | undefined
+  atualizadaEm: string | null
+  estadoDaOutraParteDoCanal: EstadoParte | null
+}): "versao" | RecusaDaGravacao | null {
+  if (p.versaoLida != null && (p.atualizadaEm ?? "") !== p.versaoLida) return "versao"
+  if (p.estado === "desabilitada" && outraParteDoCanal(p.parte) && p.estadoDaOutraParteDoCanal === "desabilitada") {
+    return {
+      erro: "Atendimento e O sindicato não podem ficar desabilitados ao mesmo tempo: o associado precisa de um canal.",
+      campo: "estado",
+    }
+  }
+  return null
+}
+
+/**
  * A que parte um link do portal pertence ("/portal/eventos#inscricao-x" →
  * eventos; "/portal/eventos/agenda/1/calendario" → agenda). Prefixo mais
  * longo; null para o que não é de nenhuma parte (/portal, links de fora).
@@ -772,6 +949,53 @@ export function rotaDoMenu(chave: ChaveParte): string | null {
   const rotas = definicaoDaParte(chave).rotas as readonly string[]
   return rotas[0] ?? null
 }
+
+/**
+ * Partes que o primeiro acesso pendente não trava: os caminhos de cumpri-lo
+ * (Meu cadastro, Privacidade e dados), os direitos com prazo (Minha filiação,
+ * contribuição assistencial e a Votação — o voto grava sem esperar o termo
+ * nem o cadastro, decisão de 16/11/2026), os avisos, a Ajuda e O sindicato
+ * (só leitura). É a lista do servidor: bloqueioDaParte
+ * (src/lib/db/portal-partes.ts) não confere o primeiro acesso nelas.
+ * As rotas abertas do portão (ROTAS_LIVRES_DO_PRIMEIRO_ACESSO, em
+ * src/app/portal/primeiro-acesso/regras.ts) incluem também Hospedagem e
+ * Eventos, mas só para cancelar: elas NÃO entram aqui (ver
+ * PARTES_SO_PARA_CANCELAR_ANTES_DO_PRIMEIRO_ACESSO), e pedir, confirmar vaga,
+ * inscrever-se e responder presença continuam recusados.
+ *
+ * "cadastro" libera a página, não só os campos do passo: é por ela que a
+ * pessoa completa os dados. Pedir a conta bancária/Pix (incluir, trocar ou
+ * excluir) e avisar a mudança de emprego ESPERAM o primeiro acesso (decisão de
+ * 15/12/2026: primeiro o termo aceito e os dados completos): as actions
+ * chamam bloqueioDaParte com `esperaPrimeiroAcesso`. Cancelar um pedido já
+ * feito continua aberto. "cadastro" fica nesta lista: tirá-lo travaria o
+ * próprio passo de completar os dados.
+ *
+ * Liberar uma parte (a Contribuição, por exemplo) pede mexer nesta lista E
+ * nas rotas do portão: o teste de unidade area-do-associado-lote-lm.spec.ts
+ * confere que as duas batem.
+ */
+export const PARTES_LIVRES_DO_PRIMEIRO_ACESSO: readonly ChaveParte[] = [
+  "portal",
+  "primeiro_acesso",
+  "cadastro",
+  "lgpd",
+  "desfiliacao",
+  "oposicao",
+  "votacao",
+  "avisos",
+  "ajuda",
+  "sindicato",
+]
+
+/**
+ * Abertas no portão só para CANCELAR o que já foi pedido (reserva que vira
+ * falta, inscrição que prende a vaga): as rotas delas entram em
+ * ROTAS_LIVRES_DO_PRIMEIRO_ACESSO, mas as partes ficam fora de
+ * PARTES_LIVRES_DO_PRIMEIRO_ACESSO — o servidor continua recusando pedir,
+ * entrar na fila, confirmar vaga, inscrever-se e responder presença.
+ */
+export const PARTES_SO_PARA_CANCELAR_ANTES_DO_PRIMEIRO_ACESSO: readonly ChaveParte[] = ["hospedagem", "eventos"]
 
 /** Hoje em São Paulo, AAAA-MM-DD (sem depender do servidor). */
 function hojeEmSaoPaulo(): string {
@@ -812,4 +1036,138 @@ export function mensagemDaSituacao(
   const texto = situacao.mensagem?.trim() || padrao
   const volta = situacao.retornoPrevisto ? ` Previsão de retorno: ${dataBR(situacao.retornoPrevisto)}.` : ""
   return `${texto}${volta}`
+}
+
+/**
+ * Por que o portal recusa agora o que o associado faria numa parte
+ * (inscrever-se, confirmar a vaga da lista de espera, reabrir a solicitação).
+ * É a régua de bloqueioDaParte (src/lib/db/portal-partes.ts) sem o primeiro
+ * acesso, com o portal inteiro antes da parte. null: o portal aceita.
+ *
+ * Serve ao painel: as confirmações que prometem o portal (reabrir as
+ * inscrições, cancelar a reserva, concluir o atendimento) mudam a frase
+ * quando o envio está parado. Fica aqui, e não em atendimento-constantes.ts,
+ * porque este catálogo importa aquele (o contrário daria import circular).
+ */
+export type ParadaNoPortal = "portal_fora_do_ar" | "portal_em_consulta" | "parte_desabilitada" | "parte_suspensa"
+
+export function paradaNoPortal({ portal, parte }: { portal: EstadoParte; parte: EstadoParte }): ParadaNoPortal | null {
+  if (portal === "desabilitada") return "portal_fora_do_ar"
+  if (portal === "suspensa") return "portal_em_consulta"
+  if (parte === "desabilitada") return "parte_desabilitada"
+  if (parte === "suspensa") return "parte_suspensa"
+  return null
+}
+
+/**
+ * A parada em palavras, para a equipe ler no painel: "o portal está fora do
+ * ar", "a parte Hospedagem está suspensa". "A parte" evita o gênero do nome.
+ */
+export function fraseDaParada(chave: ChaveParte, parada: ParadaNoPortal): string {
+  switch (parada) {
+    case "portal_fora_do_ar":
+      return "o portal está fora do ar"
+    case "portal_em_consulta":
+      return "o portal está em modo de consulta"
+    case "parte_desabilitada":
+      return `a parte ${definicaoDaParte(chave).titulo} está desabilitada`
+    case "parte_suspensa":
+      return `a parte ${definicaoDaParte(chave).titulo} está suspensa`
+  }
+}
+
+/** Os cartões do painel que falam do canal do associado com a entidade. */
+export type CartaoDoCanal = "portal" | "atendimento" | "sindicato"
+
+/**
+ * Os avisos do painel (Filiados › Área do associado) sobre o canal do
+ * associado com a entidade, cartão a cartão. Não impedem de salvar: a regra
+ * gravada (salvarParte) só recusa o Atendimento e O sindicato desabilitados
+ * ao mesmo tempo, e o próprio painel aconselha suspender numa pausa. Mas,
+ * com O sindicato desabilitado, o Atendimento só é canal se recebe pedidos
+ * (ele e o portal habilitados): suspenso, ou com o portal em modo de
+ * consulta, o portal fica sem canal e as páginas mostram só os contatos da
+ * entidade (canalComOSindicato, em components/portal/guarda-parte.tsx).
+ *
+ *  - Portal fora do ar: nada — a manutenção já mostra os contatos.
+ *  - O sindicato desabilitado e o Atendimento sem receber: o aviso de
+ *    "hoje" nos três cartões.
+ *  - O sindicato desabilitado e o Atendimento recebendo: o cuidado ao
+ *    suspender, nos cartões do Atendimento e do Portal inteiro.
+ *  - O sindicato no ar e o Atendimento suspenso (ou o portal em consulta): o
+ *    cuidado ao desabilitar, no cartão de O sindicato. Com o Atendimento
+ *    desabilitado, nada: salvarParte já recusa desabilitar O sindicato.
+ *  - O sindicato desabilitado, o Atendimento recebendo e o Primeiro acesso
+ *    pedindo algo (`primeiroAcessoExigido`): quem tem pendência fica sem
+ *    canal — o Atendimento espera o primeiro acesso, e a página dele mostra
+ *    só os contatos. O aviso de "hoje" vai aos cartões de O sindicato e do
+ *    Primeiro acesso.
+ *
+ * `semContatos`: a entidade não tem e-mail, site nem sede cadastrados (só
+ * com a leitura feita e completa). Os avisos dizem que não há contato a
+ * mostrar, em vez de prometer os contatos.
+ */
+export function avisosSemCanal(
+  e: Record<CartaoDoCanal, EstadoParte> & { primeiroAcessoExigido?: boolean; semContatos?: boolean }
+): Partial<Record<CartaoDoCanal | "primeiro_acesso", string>> {
+  if (e.portal === "desabilitada") return {}
+  const semContato = "a entidade não tem e-mail, site nem sede cadastrados em Institucional › Organização"
+  const contatos = e.semContatos
+    ? `${semContato}, e ele fica sem contato nenhum`
+    : "ele verá só os contatos da entidade"
+  // Por que o Atendimento não recebe pedidos hoje (null: recebe).
+  const parado =
+    e.atendimento === "desabilitada"
+      ? "o Atendimento desabilitado"
+      : e.atendimento === "suspensa"
+        ? e.portal === "suspensa"
+          ? "o Atendimento suspenso e o portal em modo de consulta"
+          : "o Atendimento suspenso"
+        : e.portal === "suspensa"
+          ? "o portal em modo de consulta"
+          : null
+  if (e.sindicato === "desabilitada") {
+    if (parado) {
+      const mostram = e.semContatos
+        ? `as páginas mostrariam os contatos da entidade, mas ${semContato}`
+        : "as páginas mostram só os contatos da entidade (e-mail, site e telefones das sedes, de Institucional › Organização)"
+      const hoje = `Hoje o associado está sem canal no portal: com O sindicato desabilitado e ${parado}, ${mostram}. Habilite O sindicato para devolver um canal a ele.`
+      return { portal: hoje, atendimento: hoje, sindicato: hoje }
+    }
+    const cuidado = {
+      atendimento: `Com O sindicato desabilitado, suspender o Atendimento deixa o associado sem canal no portal: ${contatos}.`,
+      portal: `Com O sindicato desabilitado, pôr o portal em modo de consulta deixa o associado sem canal no portal: ${contatos}.`,
+    }
+    if (!e.primeiroAcessoExigido) return cuidado
+    const pagina = e.semContatos
+      ? `não tem contato a mostrar, porque ${semContato}`
+      : "mostra só os contatos da entidade"
+    const pendente = `Hoje quem ainda não concluiu o primeiro acesso está sem canal no portal: com O sindicato desabilitado, o Atendimento só abre depois do primeiro acesso, e a página do primeiro acesso ${pagina}. Habilite O sindicato para devolver um canal a essas pessoas.`
+    return { ...cuidado, sindicato: pendente, primeiro_acesso: pendente }
+  }
+  if (parado && e.atendimento !== "desabilitada") {
+    return {
+      sindicato: `Com ${parado}, desabilitar O sindicato deixa o associado sem canal no portal: ${contatos}.`,
+    }
+  }
+  return {}
+}
+
+/**
+ * O que o associado faz no portal, para completar "No portal do associado
+ * você …" nos e-mails de boas-vindas e de filiação aprovada: só cita a
+ * Contribuição e a Carteirinha quando a parte não está desabilitada (ela some
+ * do menu, da barra e do Início). Na dúvida (leitura que falhou), quem chama
+ * passa `true`: cita, como sempre.
+ *
+ * "acompanha a sua contribuição, vê a carteirinha e usa os serviços para associados"
+ */
+export function oQueSeFazNoPortal(p: { comContribuicao: boolean; comCarteirinha: boolean }): string {
+  const itens = [
+    p.comContribuicao ? "acompanha a sua contribuição" : null,
+    p.comCarteirinha ? "vê a carteirinha" : null,
+    "usa os serviços para associados",
+  ].filter((t): t is string => t !== null)
+  // "a, b e c"
+  return itens.length === 1 ? itens[0] : `${itens.slice(0, -1).join(", ")} e ${itens[itens.length - 1]}`
 }

@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 
 import { Marca } from "@/components/marca"
+import { CascaDoPortal } from "@/components/portal/guarda-parte"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -32,6 +33,7 @@ import { dadosDaCarta, estadoDaAssinaturaCarta, type EstadoAssinaturaCarta } fro
 import type { DadosCartaOposicao } from "@/lib/pdf/carta-oposicao"
 import { nomeEntidade, obterOrganizacao } from "@/lib/db/organizacao"
 import { configDoPortal } from "@/lib/db/portal-partes"
+import { primeiroAcessoDaSessao } from "@/lib/db/portal-primeiro-acesso"
 import { formatarCnpjCpf, formatarData, formatarDataHora } from "@/lib/formato"
 import { mascaraCpf } from "@/lib/mascaras"
 import { CartaTexto } from "@/components/oposicao/carta-texto"
@@ -39,6 +41,7 @@ import { aceitaCartaEnviada, assinaPeloConfluir, estadoPrazo, regrasComAto } fro
 import { origemAtual } from "@/lib/tenant-url"
 import { regrasDaCampanha } from "@/lib/db/oposicao-regras"
 import { getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
+import { canalParaFalar, type CanalParaFalar } from "@/app/portal/primeiro-acesso/regras"
 
 import {
   DEPOIS_DE_ACEITA,
@@ -117,26 +120,34 @@ export default async function ComprovantePage({
   const podeTrocar = c.situacao === "nao_avaliada" && c.temDocumento && prazo === "aberto"
   const filiado = sessao.perfil === "filiado"
 
-  const [org, origem, cfg] = await Promise.all([
+  const [org, origem, cfg, primeiroAcesso] = await Promise.all([
     desistente ? null : obterOrganizacao().catch(() => null),
     desistente ? null : origemAtual().catch(() => null),
     // Filiados › Área do associado: esta página abre mesmo com o portal fora
     // do ar, e o Atendimento pode estar desabilitado. Na dúvida, vale.
     vis ? configDoPortal().catch(() => null) : null,
+    // A oposição abre antes do primeiro acesso; o Atendimento, não. Sem
+    // sessão do portal (trabalhador não filiado), nada a conferir.
+    vis ? primeiroAcessoDaSessao() : null,
   ])
   // Discordar, perguntar, o desconto que veio mesmo assim: o filiado tem o
-  // Atendimento do portal; o trabalhador não filiado — ou o filiado com o
-  // Atendimento fora de alcance —, o e-mail da entidade; sem e-mail e com o
-  // portal no ar, O sindicato (nunca desabilitado junto com o Atendimento).
+  // Atendimento do portal, se ele está no ar e o primeiro acesso concluído;
+  // senão — e para o trabalhador não filiado —, o e-mail da entidade; sem
+  // e-mail e com o portal no ar, O sindicato (a mesma régua de Eventos e da
+  // Votação: canalParaFalar). O sindicato desabilitado nunca vira link.
   const portalNoAr = Boolean(vis) && (!cfg || cfg.partes.portal.estado !== "desabilitada")
-  const atendimentoNoPortal = portalNoAr && (!cfg || cfg.partes.atendimento.estado !== "desabilitada")
+  const noPortal: CanalParaFalar = portalNoAr
+    ? canalParaFalar({
+        atendimento: cfg?.partes.atendimento.estado ?? "habilitada",
+        sindicato: cfg?.partes.sindicato.estado ?? "habilitada",
+        primeiroAcessoPendente: Boolean(primeiroAcesso?.pendente),
+      })
+    : null
+  // Sem canal no portal e sem e-mail, nada: o FalarComEntidade não teria o
+  // que mostrar, e a caixa do botão ficaria vazia.
   const contato =
-    portalNoAr || org?.emailContato ? (
-      <FalarComEntidade
-        noPortal={atendimentoNoPortal ? "atendimento" : portalNoAr ? "sindicato" : null}
-        email={org?.emailContato ?? null}
-        protocolo={c.protocolo}
-      />
+    noPortal || org?.emailContato ? (
+      <FalarComEntidade noPortal={noPortal} email={org?.emailContato ?? null} protocolo={c.protocolo} />
     ) : null
 
   // Vídeo de agradecimento da campanha (baixo da avaliação): só logo depois
@@ -427,8 +438,11 @@ export default async function ComprovantePage({
   if (vis) {
     return (
       <div className="mx-auto grid w-full max-w-2xl gap-4">
+        {/* Só na casca: a conferência do portal inteiro (ver a lista da Oposição). */}
+        <CascaDoPortal />
         <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-          <Button variant="ghost" size="sm" asChild className="-ml-2">
+          {/* sm dá 40 px no toque: min-h-11 completa os 44 (DESIGN.md, Botões). */}
+          <Button variant="ghost" size="sm" asChild className="-ml-2 pointer-coarse:min-h-11">
             <Link href="/portal/oposicao">
               <ArrowLeft />
               Contribuição assistencial
@@ -455,7 +469,7 @@ export default async function ComprovantePage({
     <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-4 py-8">
       <header className="flex items-center justify-between print:hidden">
         <Marca tenant={entidade} />
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="ghost" size="sm" asChild className="pointer-coarse:min-h-11">
           <Link href="/portal/oposicao">
             <ArrowLeft />
             Voltar
@@ -826,18 +840,18 @@ function BotaoPdfComprovante({ id, rotulo }: { id: string; rotulo: string }) {
 }
 
 /**
- * "Falar com a entidade": o Atendimento do portal para quem está nele (e com
- * ele no ar); senão, o e-mail de contato da entidade, se houver; por último,
- * a página O sindicato, para quem está no portal com o Atendimento
- * desabilitado.
+ * "Falar com a entidade": o Atendimento do portal para quem está nele (com
+ * ele no ar e o primeiro acesso concluído); senão, o e-mail de contato da
+ * entidade, se houver; por último, a página O sindicato, para quem está no
+ * portal com o Atendimento desabilitado ou com o primeiro acesso pendente.
  */
 function FalarComEntidade({
   noPortal,
   email,
   protocolo,
 }: {
-  /** O canal do portal ao alcance: o Atendimento, O sindicato ou nenhum. */
-  noPortal: "atendimento" | "sindicato" | null
+  /** O canal do portal ao alcance (canalParaFalar): o Atendimento, O sindicato ou nenhum. */
+  noPortal: CanalParaFalar
   email: string | null
   protocolo: number | null
 }) {

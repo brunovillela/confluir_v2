@@ -319,9 +319,15 @@ export async function abrirAtendimento(p: {
    * FormData.
    */
   assuntoDoSistema?: boolean
-}): Promise<{ id?: string; erro?: string; campo?: string }> {
+}): Promise<{
+  id?: string
+  erro?: string
+  campo?: string
+  /** Para quem leva só códigos na URL (o acompanhamento): a recusa que tentar de novo não resolve. */
+  codigo?: "sem_cpf"
+}> {
   const cpf = cpfConfiavel(p.cpf)
-  if (!cpf) return { erro: "Cadastro sem CPF válido — fale com a entidade." }
+  if (!cpf) return { erro: "Cadastro sem CPF válido — fale com a entidade.", codigo: "sem_cpf" }
   const assunto = assuntoAtendimento(p.assunto)
   if (!assunto) return { erro: "Escolha o assunto.", campo: "assunto" }
   const regras = await regrasDoAtendimento()
@@ -556,14 +562,24 @@ export async function responderComoFiliado(p: {
   nome: string | null
   texto: string
   anexo: File | null
-}): Promise<{ erro?: string; campo?: string }> {
+}): Promise<{
+  erro?: string
+  campo?: string
+  /**
+   * O motivo da recusa em código fixo, para quem não mostra o `erro` (o
+   * acompanhamento leva só códigos na URL): a solicitação concluída enquanto
+   * a página estava aberta, ou uma que não é da pessoa.
+   */
+  codigo?: "concluida" | "nao_encontrada"
+}> {
   const [atual, regras] = await Promise.all([atendimentoDoFiliado(p.id, p.cpf), regrasDoAtendimento()])
-  if (!atual) return { erro: "Solicitação não encontrada." }
+  if (!atual) return { erro: "Solicitação não encontrada.", codigo: "nao_encontrada" }
   if (atual.atendimento.situacao === "concluida") {
     return {
       erro: reabrirAte(atual.atendimento, regras.prazoReabrirDias)
         ? "Esta solicitação foi concluída. Para continuar a conversa, reabra a solicitação nesta página."
         : "Esta solicitação foi concluída — abra uma nova se o assunto voltou.",
+      codigo: "concluida",
     }
   }
   const corpo = p.texto.trim()

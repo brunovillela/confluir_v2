@@ -8,6 +8,7 @@ import { Marca } from "@/components/marca"
 import { AvisoDaUrl } from "@/components/portal/aviso-da-url"
 import { CabecalhoPagina } from "@/components/portal/cabecalho-pagina"
 import { EstadoVazio } from "@/components/portal/estado-vazio"
+import { CascaDoPortal } from "@/components/portal/guarda-parte"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -183,8 +184,15 @@ export default async function OposicaoPortalPage({
   // "Ver como filiado"), só a coluna de leitura — menu, cabeçalho, sino e o
   // <main> são do layout, e o "Sair" que derrubava a sessão do filiado sai
   // daqui (A17, A125).
+  // Só aqui a conferência do portal inteiro (CascaDoPortal): fora da casca
+  // não há o que atualizar, e o trabalhador não filiado não paga a leitura.
   if (vis) {
-    return <div className="mx-auto grid w-full max-w-2xl gap-6">{conteudo}</div>
+    return (
+      <div className="mx-auto grid w-full max-w-2xl gap-6">
+        <CascaDoPortal />
+        {conteudo}
+      </div>
+    )
   }
 
   // Fora dela, o trabalhador não filiado: tela enxuta com a sessão própria da
@@ -199,7 +207,8 @@ export default async function OposicaoPortalPage({
           <ThemeToggle />
           {sessao && (
             <form action={sairDaOposicao}>
-              <Button variant="ghost" size="sm" type="submit">
+              {/* sm dá 40 px no toque: min-h-11 completa os 44 (DESIGN.md, Botões). */}
+              <Button variant="ghost" size="sm" type="submit" className="pointer-coarse:min-h-11">
                 <LogOut />
                 Sair
               </Button>

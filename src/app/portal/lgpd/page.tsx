@@ -4,6 +4,7 @@ import Link from "next/link"
 import { AcaoVisualizacao } from "@/components/acao-visualizacao"
 import { AvisoDaUrl } from "@/components/portal/aviso-da-url"
 import { CabecalhoPagina } from "@/components/portal/cabecalho-pagina"
+import { CascaDoPortal } from "@/components/portal/guarda-parte"
 import { OQueMudouNoTermo } from "@/components/portal/o-que-mudou-termo"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -22,6 +23,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { historicoAceites } from "@/lib/db/lgpd"
 import { nomeEntidade, obterOrganizacao } from "@/lib/db/organizacao"
 import { bloqueioDaParte, configDoPortal } from "@/lib/db/portal-partes"
+import { primeiroAcessoDaSessao } from "@/lib/db/portal-primeiro-acesso"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { Download, Eye, MessageSquarePlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -79,7 +81,7 @@ export default async function LgpdPage({
   const { filiado, preview } = await requireVisualizacaoPortal()
   const { salvo, aviso } = await searchParams
   const cpf = cpfConfiavel(filiado.cpf)
-  const [cadastro, org, entidade, comunicados, aceites, consentimentos, versoes, portal, pausaAceite] = await Promise.all([
+  const [cadastro, org, entidade, comunicados, aceites, consentimentos, versoes, portal, pausaAceite, primeiroAcesso] = await Promise.all([
     cadastroDoFiliado(filiado.cpf),
     obterOrganizacao(),
     nomeEntidade(),
@@ -91,13 +93,17 @@ export default async function LgpdPage({
     configDoPortal().catch(() => null),
     // Só o portal inteiro (modo de consulta) pausa o aceite; a parte não se suspende.
     bloqueioDaParte("lgpd").catch(() => null),
+    primeiroAcessoDaSessao(),
   ])
   const emailContato = org?.emailContato ?? null
   // Com o portal fora do ar esta página continua aberta, mas o Atendimento
-  // levaria à página de manutenção.
+  // levaria à página de manutenção; com o primeiro acesso pendente, ao
+  // convite "Antes de começar" (o Atendimento espera por ele, e esta página
+  // não). Nos dois casos, a secretaria — como em Meu cadastro.
   const comAtendimento =
-    !portal ||
-    (portal.partes.portal.estado !== "desabilitada" && portal.partes.atendimento.estado !== "desabilitada")
+    !primeiroAcesso.pendente &&
+    (!portal ||
+      (portal.partes.portal.estado !== "desabilitada" && portal.partes.atendimento.estado !== "desabilitada"))
   const cadastroSalva =
     !portal ||
     (portal.partes.portal.estado === "habilitada" &&
@@ -112,9 +118,13 @@ export default async function LgpdPage({
 
   // Versões (A71): a aceita vem do livro de aceites (portal) ou do cadastro
   // (ficha pública, migração); a vigente é a que um aceite novo registra.
+  // No termo LGPD, o cadastro vem primeiro: o aceite pelo portal grava o livro
+  // antes do cadastro, e uma linha do livro sem o cadastro atualizado (a
+  // gravação dele falhou) mostraria a versão nova com a data antiga. O livro
+  // fica para o aceite antigo, sem versão no cadastro.
   const lgpdVigente = termoVigente(versoes.lgpd)
   const idLgpdAceito = aceiteLgpd
-    ? (aceites.find((a) => a.tipo === "lgpd" && a.termoId)?.termoId ?? consentimentos.lgpdId)
+    ? (consentimentos.lgpdId ?? aceites.find((a) => a.tipo === "lgpd" && a.termoId)?.termoId ?? null)
     : null
   const lgpdAceito = idLgpdAceito ? (versoes.lgpd.find((v) => v.id === idLgpdAceito) ?? null) : null
   const idDescontoAceito = aceiteDesconto
@@ -153,6 +163,8 @@ export default async function LgpdPage({
 
   return (
     <>
+      {/* Fora de um GuardaParte: a conferência do portal inteiro vem à parte. */}
+      <CascaDoPortal />
       {/* h1 = o nome do menu (A184); a sigla da lei fica no subtítulo. */}
       <CabecalhoPagina
         secao="/portal/lgpd"
@@ -262,7 +274,7 @@ export default async function LgpdPage({
                     ficha de filiação assinada. É comum e não muda nada no seu
                     desconto.
                   </p>
-                  {/* Sem o Atendimento, o caminho é a secretaria. */}
+                  {/* Sem o Atendimento (ou antes do primeiro acesso), o caminho é a secretaria. */}
                   {comAtendimento ? (
                     <div className="pt-1">
                       <Button asChild variant="outline">
@@ -305,8 +317,15 @@ export default async function LgpdPage({
               {preview ? (
                 // `disabled` num <a> não desliga nada: na visualização o
                 // botão nem tem link. O envelope já esmaece — sem o
-                // disabled:opacity-100 o cinza dobraria.
-                <Button type="button" variant="outline" size="sm" disabled className="disabled:opacity-100">
+                // disabled:opacity-100 o cinza dobraria. O min-h-11 deixa o
+                // tamanho igual ao do botão de verdade, abaixo.
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled
+                  className="disabled:opacity-100 pointer-coarse:min-h-11"
+                >
                   <Download />
                   Baixar meus dados
                 </Button>
@@ -314,7 +333,8 @@ export default async function LgpdPage({
                 // Sem o atributo `download`: o cabeçalho "attachment" da rota
                 // já baixa o arquivo, e uma sessão vencida vira navegação
                 // normal até o login, em vez de salvar a tela de login.
-                <Button asChild variant="outline" size="sm">
+                // sm dá 40 px no toque: min-h-11 completa os 44 (DESIGN.md, Botões).
+                <Button asChild variant="outline" size="sm" className="pointer-coarse:min-h-11">
                   <a href="/portal/lgpd/meus-dados">
                     <Download />
                     Baixar meus dados

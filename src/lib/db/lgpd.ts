@@ -1,5 +1,7 @@
 import "server-only"
 
+import * as Sentry from "@sentry/nextjs"
+
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import { cifrarRelatorio, sigiloConfigurado } from "@/lib/saude-sigilo"
@@ -198,6 +200,14 @@ export async function termoEmVigor(tipo: "lgpd" | "desconto"): Promise<string | 
   return data?.id ? String(data.id) : null
 }
 
+/**
+ * Grava o aceite no livro de aceites: a prova de qual termo, quando e de onde.
+ * Falha que não seja a tabela ausente (SQL ainda não rodou — aí o aceite em si
+ * não trava) volta como `erro`, vai ao log e ao Sentry: quem chama não marca o
+ * cadastro sem a prova (registrarAceiteLgpd). O log e o evento levam só o
+ * código e a mensagem do erro, nunca os detalhes do banco, que podem trazer a
+ * linha recusada, com o CPF; quem chama recebe a mensagem já traduzida.
+ */
 export async function registrarAceiteTermo(dados: {
   cpf: string
   filiacaoId?: string | null
@@ -206,20 +216,31 @@ export async function registrarAceiteTermo(dados: {
   origem: "portal" | "ficha_publica" | "secretaria"
   ip: string | null
   userAgent: string | null
-}): Promise<void> {
-  const admin = await createAdminClient()
-  const { error } = await admin.from("filiacao_tl_aceites").insert({
-    emp_proprietaria_id: await tenantAtual(),
-    filiacao_id: dados.filiacaoId ?? null,
-    cpf: dados.cpf.replace(/\D/g, ""),
-    tipo: dados.tipo,
-    termo_id: dados.termoId,
-    origem: dados.origem,
-    ip: dados.ip,
-    user_agent: dados.userAgent ? dados.userAgent.slice(0, 300) : null,
+}): Promise<{ erro?: string }> {
+  let falha: { codigo: string; mensagem: string }
+  try {
+    // Dentro do try: falha de rede ou da conexão também é "sem prova".
+    const admin = await createAdminClient()
+    const { error } = await admin.from("filiacao_tl_aceites").insert({
+      emp_proprietaria_id: await tenantAtual(),
+      filiacao_id: dados.filiacaoId ?? null,
+      cpf: dados.cpf.replace(/\D/g, ""),
+      tipo: dados.tipo,
+      termo_id: dados.termoId,
+      origem: dados.origem,
+      ip: dados.ip,
+      user_agent: dados.userAgent ? dados.userAgent.slice(0, 300) : null,
+    })
+    if (!error || esquemaAusente(error)) return {}
+    falha = { codigo: error.code ?? "", mensagem: error.message ?? "" }
+  } catch (e) {
+    falha = { codigo: "", mensagem: e instanceof Error ? e.message : String(e) }
+  }
+  console.error(`[lgpd] aceite não registrado no livro (${falha.codigo || "sem código"}):`, falha.mensagem)
+  Sentry.captureException(new Error(`lgpd: aceite não registrado no livro: ${falha.mensagem}`), {
+    tags: { area: "lgpd", etapa: "aceite-livro", tipo: dados.tipo, codigo: falha.codigo || "sem-codigo" },
   })
-  // Tabela ausente (SQL ainda não rodou) não trava o aceite em si.
-  if (error && !esquemaAusente(error)) console.warn("[lgpd] aceite não registrado:", error.message)
+  return { erro: mensagemErro({ code: falha.codigo, message: falha.mensagem }) }
 }
 
 export type AceiteRegistrado = {

@@ -6,10 +6,11 @@ import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { texto } from "@/lib/db/comum"
 import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
 import { avisarFiliado, type AvisoPortal } from "@/lib/db/portal-avisos"
-import { lerConfigPortal } from "@/lib/db/portal-partes"
+import { lerConfigPortal, opcoesDaParte } from "@/lib/db/portal-partes"
 import { type ContextoEmail } from "@/lib/email"
 import { botaoEmail, paragrafo, textoSuave, tituloEmail } from "@/lib/email-layout"
-import { ORDEM_DESFILIACAO, ORDEM_FILIACAO, ORDEM_FILIACAO_COLETIVA } from "@/lib/filiacao"
+import { avancoInformaEmpresa, ORDEM_DESFILIACAO, ORDEM_FILIACAO, ORDEM_FILIACAO_COLETIVA } from "@/lib/filiacao"
+import { oQueSeFazNoPortal } from "@/lib/portal-partes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
@@ -33,11 +34,29 @@ import { origemAtual } from "@/lib/tenant-url"
  * o `umaVez` do aviso não o repete.
  *
  * Evento "filiacao" (Filiação e oposição): sino + e-mail conforme a
- * preferência. Quem foi desfiliado não entra mais no portal, então o e-mail é
- * o canal que conta; o sino fica como registro.
+ * preferência. Quem está saindo não usa mais o portal de sempre (Inativo não
+ * entra; em desfiliação, cai no acompanhamento, sem o sino), então o e-mail é
+ * o canal que conta e o sino fica como registro — por isso os dois e-mails da
+ * desfiliação saem mesmo com o portal fora do ar (`emailMesmoComPortalForaDoAr`):
+ * o da desfiliação concluída sempre; o da empresa informada conforme Minha
+ * filiação › E-mail quando a empresa for informada (decisão de 15/12/2026;
+ * desligada, só o sino). As boas-vindas, com o portal fora do ar, ficam só no
+ * sino, como todo aviso do portal.
  */
 
 export type MudancaDeCondicao = { id: string; anterior: string | null; nova: string }
+
+/**
+ * Minha filiação › E-mail quando a empresa for informada: o painel mostra a
+ * caixa de advertência antes de avançar para "Desfiliação aguarda fonte" só
+ * quando o e-mail sai. Na dúvida (leitura falhou), o padrão — ligada: melhor
+ * perguntar a mais do que mandar e-mail sem aviso.
+ */
+export async function emailDaEmpresaInformadaLigado(): Promise<boolean> {
+  return opcoesDaParte("desfiliacao")
+    .then((o) => o.email_empresa_informada !== false)
+    .catch(() => true)
+}
 
 type Ambiente = {
   client?: SupabaseClient
@@ -81,11 +100,7 @@ export async function avisarMudancasDeCondicao(
   const desfiliados = new Set(
     mudancas.filter((m) => m.nova === "Inativo" && RUMO_A_INATIVO.has(m.anterior ?? "")).map((m) => m.id)
   )
-  const informados = new Set(
-    mudancas
-      .filter((m) => m.nova === "Desfiliação aguarda fonte" && m.anterior === "Desfiliação não informada à fonte")
-      .map((m) => m.id)
-  )
+  const informados = new Set(mudancas.filter((m) => avancoInformaEmpresa(m.anterior, m.nova)).map((m) => m.id))
   if (ativados.size === 0 && desfiliados.size === 0 && informados.size === 0) return resultado
 
   const client = amb.client ?? (await createAdminClient())
@@ -138,17 +153,17 @@ export async function avisarMudancasDeCondicao(
 
   // Filiados › Área do associado: as boas-vindas só prometem o que o portal
   // mostra (Carteirinha e Contribuição podem estar desabilitadas). Na dúvida, vale.
-  const partes = ativados.size > 0 ? await lerConfigPortal({ client, tenantId }).catch(() => null) : null
+  // Uma leitura para o lote inteiro: vai também a cada aviso, que leria de novo.
+  const partes = linhas.length > 0 ? await lerConfigPortal({ client, tenantId }).catch(() => null) : null
   const comCarteirinha = partes?.partes.carteirinha.estado !== "desabilitada"
   const comContribuicao = partes?.partes.contribuicao.estado !== "desabilitada"
-  const oQueFaz = [
-    comContribuicao ? "acompanha a sua contribuição" : null,
-    comCarteirinha ? "vê a carteirinha" : null,
-    "usa os serviços para associados",
-  ].filter((t): t is string => t !== null)
-  // "a, b e c"
-  const noPortal =
-    oQueFaz.length === 1 ? oQueFaz[0] : `${oQueFaz.slice(0, -1).join(", ")} e ${oQueFaz[oQueFaz.length - 1]}`
+  // Empresa informada (decisão de 15/12/2026): e-mail conforme a opção de
+  // Minha filiação — na dúvida, o padrão (ligada). Com o portal fora do ar, o
+  // e-mail sai sem o botão, que levaria ao portal fechado.
+  const emailEmpresaInformada = partes?.partes.desfiliacao.opcoes.email_empresa_informada !== false
+  const portalForaDoAr = partes?.partes.portal.estado === "desabilitada"
+  // A mesma frase do e-mail de filiação aprovada (solicitações).
+  const noPortal = oQueSeFazNoPortal({ comContribuicao, comCarteirinha })
 
   const avisos: { tipo: keyof typeof resultado; aviso: AvisoPortal }[] = []
   const vistos = new Set<string>()
@@ -196,6 +211,10 @@ export async function avisarMudancasDeCondicao(
           email,
           evento: "filiacao",
           umaVez: true,
+          // Ligada, sai mesmo com o portal fora do ar (como a desfiliação
+          // concluída: o texto leva a data e o `umaVez` não repete). Desligada,
+          // fica só o sino — e o celular, se a pessoa ligou.
+          ...(emailEmpresaInformada ? { emailMesmoComPortalForaDoAr: true } : { soSino: true }),
           link: "/portal/acompanhamento",
           assunto: "Sua empresa foi informada da desfiliação",
           texto: `Em ${em}, a entidade informou a sua empresa da sua desfiliação. O desconto do mês em curso ainda pode aparecer no contracheque — ele para quando a empresa processa o aviso. Você recebe outro aviso quando a desfiliação for concluída.`,
@@ -205,7 +224,7 @@ export async function avisarMudancasDeCondicao(
             paragrafo(
               "O desconto do mês em curso ainda pode aparecer no contracheque: ele para quando a empresa processa o aviso. Você recebe outro aviso quando a desfiliação for concluída."
             ) +
-            (origem ? botaoEmail(`${origem}/portal/acompanhamento`, "Acompanhar a desfiliação") : ""),
+            (origem && !portalForaDoAr ? botaoEmail(`${origem}/portal/acompanhamento`, "Acompanhar a desfiliação") : ""),
         },
       })
     } else if (desfiliados.has(l.id) && l.filiacao_condicao === "Inativo") {
@@ -219,6 +238,10 @@ export async function avisarMudancasDeCondicao(
           email,
           evento: "filiacao",
           umaVez: true,
+          // Sai mesmo com o portal fora do ar: o sino nunca será visto (quem
+          // ficou Inativo não entra mais), e o texto leva a data — na volta do
+          // portal, ninguém manda de novo. O e-mail não leva ao portal.
+          emailMesmoComPortalForaDoAr: true,
           link: "/portal/cadastro",
           assunto: "Sua desfiliação foi concluída",
           texto: `Sua desfiliação foi concluída em ${em}. A mensalidade deixa de ser cobrada; se ainda aparecer desconto no contracheque, procure a entidade.`,
@@ -237,9 +260,10 @@ export async function avisarMudancasDeCondicao(
   }
 
   // Cinco por vez: um lote da conferência ou da coletiva pode ter centenas.
+  // A configuração lida acima vai junto (avisarFiliado leria de novo, um a um).
   for (let i = 0; i < avisos.length; i += 5) {
     const lote = avisos.slice(i, i + 5)
-    const saidas = await Promise.all(lote.map((a) => avisarFiliado(a.aviso, { client, tenantId, contexto })))
+    const saidas = await Promise.all(lote.map((a) => avisarFiliado(a.aviso, { client, tenantId, contexto, partes })))
     saidas.forEach((ok, j) => {
       if (ok) resultado[lote[j].tipo]++
     })

@@ -100,7 +100,7 @@ export async function salvarParteAction(_prev: EstadoForm, fd: FormData): Promis
 
   // Regras (estado permitido, volta no futuro, Atendimento + O sindicato)
   // moram na gravação; aqui só a leitura do formulário.
-  const { erro, campo } = await salvarParte({
+  const { erro, campo, semMudanca } = await salvarParte({
     parte,
     estado,
     mensagem: txt(fd, "mensagem") || null,
@@ -111,6 +111,13 @@ export async function salvarParteAction(_prev: EstadoForm, fd: FormData): Promis
     versaoLida: fd.has("versao") ? txt(fd, "versao") : null,
   })
   if (erro) return { erro, campo }
+  // Igual ao que está valendo: nada foi gravado, e o portal não muda. Só esta
+  // página se atualiza — se a volta automática passou com ela aberta, o
+  // cartão ainda mostrava o estado antigo.
+  if (semMudanca) {
+    revalidatePath(BASE)
+    return { ok: `${def.titulo}: nada mudou, nada foi gravado.` }
+  }
 
   revalidatePath(BASE)
   revalidatePath("/painel/filiados")

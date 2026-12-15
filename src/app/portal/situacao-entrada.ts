@@ -17,6 +17,11 @@ import { tenantAtual } from "@/lib/tenant"
 /**
  * Algum registro do CPF está "Em processo de filiação coletiva" (A4). Erro de
  * leitura = não está: na dúvida vale a mensagem genérica de filiação inativa.
+ *
+ * Hoje é só rede de segurança: a condição coletiva faz parte de
+ * CONDICOES_EM_PROCESSO (lib/filiacao.ts), então quem está nela já tem
+ * emProcesso e entra na página de acompanhamento (item 24). As chamadas
+ * ficam no caminho da entrada de propósito (resposta igual, anti-enumeração).
  */
 export async function emFiliacaoColetiva(cpf: string): Promise<boolean> {
   const admin = await createAdminClient()
@@ -36,6 +41,11 @@ export async function emFiliacaoColetiva(cpf: string): Promise<boolean> {
  * O que dizer a quem PROVOU a identidade (senha, código ou link do e-mail) mas
  * não tem filiação ativa. Antes da prova a resposta é sempre a genérica — o
  * status da filiação não pode ser descoberto chutando CPFs.
+ *
+ * Só é chamada para quem não é ativo NEM está em processo; quem está na
+ * filiação coletiva vai ao acompanhamento antes (item 24). O ramo da coletiva
+ * não aparece para ninguém hoje: fica como rede de segurança, se a coletiva
+ * um dia sair de CONDICOES_EM_PROCESSO. A Ajuda (Como entrar) não o cita.
  */
 export function mensagemFiliacaoNaoAtiva(emColetiva: boolean): string {
   return emColetiva

@@ -23,7 +23,7 @@ export async function desistirPeloLinkAction(
   if (!confirmouDesistencia(fd.get("confirmacao"))) {
     return { erro: "Digite CONFIRMO para concluir o pedido.", campo: "confirmacao" }
   }
-  const { erro } = await desistirPeloLink(token)
+  const { erro, comprovanteEnviado } = await desistirPeloLink(token)
   if (erro) {
     // A situação mudou com a página aberta (desistência já feita em outra
     // aba, prazo encerrado, lote revertido): mostra a situação atual, não um
@@ -35,5 +35,7 @@ export async function desistirPeloLinkAction(
     return { erro }
   }
   revalidatePath("/painel/filiados/coletivas")
-  redirect(`/desistir/${encodeURIComponent(token)}?feito=1`)
+  // Só a marca do envio vai na URL (1 = o comprovante saiu por e-mail), nunca
+  // o e-mail: a página escolhe a frase e, sem envio, pede para anotar o protocolo.
+  redirect(`/desistir/${encodeURIComponent(token)}?feito=1&email=${comprovanteEnviado ? "1" : "0"}`)
 }

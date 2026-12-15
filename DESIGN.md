@@ -147,6 +147,10 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
     dados de uma reserva) e para **aviso com ação** — mensagem e botões em
     `flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3`,
     porque o `AlertAction` (canto, absoluto) só comporta um botão pequeno.
+  - O `Alert` sai com `role="alert"`: o leitor de tela lê na hora e corta o
+    que estava falando. Fica assim para resultado de envio e erro. Aviso fixo
+    da página (pausa, recado, primeiro acesso) leva `role="note"`; aviso
+    informativo que chega depois, pelo `Suspense`, leva `role="status"`.
 - **Confirmação e erro**: `confirmarEnvio(e, "Excluir…? explicação")` (no
   `onSubmit` ou no `onClick` do botão de envio) ou `await confirmar(…)`; nunca
   `confirm()`. Campo obrigatório que faltou: `ErroNoCampo` junto do campo,
@@ -162,7 +166,9 @@ crie/ajuste um token — não escreva hex, `oklch()` nem classes tipo
   `size-3.5` em texto pequeno e selo; `size-5` em título de cartão; `size-6`
   em hub e estado vazio. Exceção: o texto que repete o rótulo de um botão de
   outro app (o "📱 Compartilhar meu número" do Telegram).
-- **Botões**: sempre `Button` (foco, desabilitado e área de toque de 44 px).
+- **Botões**: sempre `Button` (foco, desabilitado e área de toque de 44 px no
+  tamanho padrão). O `size="sm"` dá 40 px no toque: em ação de toque sozinha,
+  use o tamanho padrão ou some `pointer-coarse:min-h-11`.
   `<button>` cru só onde o elemento não parece botão: célula de calendário,
   ponto de carrossel, linha clicável.
 
@@ -212,10 +218,12 @@ quando a tela for mexida.
 
 ### Celular
 
-`tests/e2e/celular.spec.ts` abre as 20 telas principais a 375 px e falha
-se a página rolar de lado ou se algum elemento passar da borda fora de um
-contêiner que rola. Rodar com o demo no ar: `npm run test:e2e -- celular`.
-Tela nova importante entra na lista `TELAS`.
+`tests/e2e/celular.spec.ts` abre as telas principais do painel e do portal
+a 375 px e falha se a página rolar de lado ou se algum elemento passar da
+borda fora de um contêiner que rola. O portal entra como a filiada do demo e
+confere o título de cada tela antes de medir. Rodar com o demo no ar:
+`npm run test:e2e -- celular`. Tela nova importante entra na lista `TELAS`
+(painel) ou `TELAS_PORTAL` (portal).
 
 ## Como adicionar um componente novo sem quebrar o sistema
 

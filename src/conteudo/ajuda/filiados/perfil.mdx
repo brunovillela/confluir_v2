@@ -22,7 +22,9 @@ os botões:
 
 - **Visualizar área** — abre o portal como o filiado o vê, em somente leitura
   (bom para dar suporte). Precisa de CPF válido no cadastro: sem ele, a tela avisa
-  e não abre, porque a área do associado é encontrada pelo CPF.
+  e não abre, porque a área do associado é encontrada pelo CPF. Quem não está
+  ativo não vê este portal: quem está em processo vê só a página de
+  acompanhamento, e a faixa da visualização avisa isso.
 - **Declaração de filiação** — abre em outra aba o PDF da declaração de
   filiação, o mesmo que o filiado emite na Carteirinha da área do associado:
   mesmos dados, mesmas fontes pagadoras (se a Carteirinha mostra as fontes) e o
@@ -56,9 +58,13 @@ data — e o botão **Avançar etapa**. Ele some quando o processo chega a Ativo
 Inativo. Ver [Acompanhamento](/painel/ajuda/filiados/acompanhamento).
 
 <Aviso tipo="atencao" titulo="Avançar até Ativo ou Inativo manda e-mail ao filiado">
-  O avanço é imediato, sem confirmação. Quando ele leva a **Ativo** (vindo da
+  O avanço é imediato. Quando ele leva a **Ativo** (vindo da
   filiação) ou a **Inativo** (vindo da desfiliação), o filiado recebe um aviso no
-  sino do portal e um e-mail: as boas-vindas ou a desfiliação concluída.
+  sino do portal e um e-mail: as boas-vindas ou a desfiliação concluída. De
+  **Desfiliação não informada à fonte** para **aguarda fonte**, ele recebe por
+  e-mail que a empresa foi informada, e antes aparece a caixa de advertência
+  **O trabalhador será avisado por e-mail** (salvo se a entidade desligou esse
+  e-mail em Área do associado › Minha filiação).
   Quando o avanço manda aviso, a caixa **Avisar o filiado** aparece ao lado do botão,
   marcada: desmarque para um acerto sem aviso. Não avance etapa para testar.
 </Aviso>
@@ -121,13 +127,18 @@ cadastro**: a forma aparece em cartões, cada um com a explicação.
 
 <Aviso tipo="atencao" titulo="Condição em Editar cadastro é para acerto">
   Ao trocar a **Condição da filiação**, aparecem o campo **Por que mudou (vai para
-  o prontuário)** e a caixa **Avisar o filiado por e-mail quando a filiação ficar
-  ativa ou a desfiliação for concluída**, que já vem marcada. Ao salvar, a troca
+  o prontuário)** e a caixa **Avisar o filiado quando a filiação ficar ativa, a
+  empresa for informada da desfiliação ou a desfiliação for concluída**, que já
+  vem marcada. Ao salvar, a troca
   fica no prontuário com a data, o seu nome e o motivo; o tempo na etapa recomeça;
   a data da etapa (por exemplo, quando ficou Ativo) só é preenchida se estiver
   vazia, para uma correção não mexer na carência. Com a caixa marcada, quem passa
   de uma etapa da filiação a Ativo, ou de uma etapa da desfiliação a Inativo,
-  recebe o mesmo e-mail do Avançar etapa. **Desmarque a caixa** quando for só um
+  recebe o mesmo aviso do Avançar etapa: no sino do portal e, conforme a
+  preferência dele, por e-mail (com o portal fora do ar, só os da desfiliação
+  saem por e-mail). De **Desfiliação não informada à fonte** para **aguarda
+  fonte**, sai o aviso de empresa informada, com a mesma caixa de advertência
+  antes de salvar. **Desmarque a caixa** quando for só um
   acerto de dado. Para seguir o processo normal (ficha, fonte, ativo,
   desfiliação), prefira **Avançar etapa** ou a remessa.
 </Aviso>

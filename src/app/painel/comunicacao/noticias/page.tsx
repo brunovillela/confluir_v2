@@ -8,8 +8,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 import { listarNoticias } from "@/lib/db/noticias"
+import { configDaParte } from "@/lib/db/portal-partes"
 import { formatarData } from "@/lib/formato"
+import { moduloDaRota, podeAcessarModulo } from "@/lib/permissoes"
 
+import { avisoAoPublicar } from "./aviso-ao-publicar"
 import { NovaNoticiaForm } from "./noticias-forms"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
@@ -28,11 +31,21 @@ export default async function NoticiasPage({
 }: {
   searchParams: Promise<{ busca?: string; excluido?: string }>
 }) {
-  await requirePermissao("noticias")
+  const sessao = await requirePermissao("noticias")
 
   const { busca = "", excluido } = await searchParams
   const termo = busca.trim()
-  const noticias = await listarNoticias(termo)
+  // A parte Notícias da Área do associado decide se a notícia aparece no
+  // portal e se avisa no sino; na dúvida (leitura falhou), a frase de sempre.
+  const [noticias, parteNoticias] = await Promise.all([
+    listarNoticias(termo),
+    configDaParte("noticias").catch(() => null),
+  ])
+  const aviso = avisoAoPublicar(parteNoticias)
+  // O link para mudar só para quem abre a Área do associado (filiacao_gestao),
+  // como no Atendimento; quem só publica notícias lê a quem pedir.
+  const moduloArea = moduloDaRota("/painel/filiados/area-do-associado")
+  const podeMudar = !moduloArea || podeAcessarModulo(sessao.permissoes, moduloArea)
 
   return (
     <>
@@ -50,7 +63,7 @@ export default async function NoticiasPage({
         titulo="Nova notícia"
         descricao="Publique uma notícia com manchete, texto e imagem"
       >
-        <NovaNoticiaForm />
+        <NovaNoticiaForm aviso={aviso} podeMudar={podeMudar} />
       </GrupoColapsavel>
 
       <form

@@ -1,12 +1,16 @@
 import Link from "next/link"
-import { Ban, Home, MessagesSquare, PauseCircle, Settings2 } from "lucide-react"
+import { Ban, Home, ListChecks, MessagesSquare, PauseCircle, Settings2 } from "lucide-react"
 
+import { CanaisDaEntidade, temContatoDaEntidade } from "@/components/portal/canais-da-entidade"
+import { AtualizarCascaSePortalMudou } from "@/components/portal/casca-do-portal"
 import { EstadoVazio } from "@/components/portal/estado-vazio"
 import { AtualizarCascaSePendente } from "@/components/portal/guarda-primeiro-acesso"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { configDaParte } from "@/lib/db/portal-partes"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { configDaParte, configDoPortal } from "@/lib/db/portal-partes"
 import { primeiroAcessoDaSessao } from "@/lib/db/portal-primeiro-acesso"
+import { canaisDoSindicato } from "@/lib/db/sindicato-portal"
 import { definicaoDaParte, mensagemDaSituacao, type ChaveParte } from "@/lib/portal-partes-constantes"
 import { getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
@@ -42,7 +46,9 @@ export function AvisoParteSuspensa({
 }) {
   return (
     <div className="grid gap-2">
-      <Alert variant="warning">
+      {/* Faixa fixa, não resultado de envio: "note" em vez do "alert" padrão,
+          que o leitor de tela lê na hora e corta o anúncio da página. */}
+      <Alert variant="warning" role="note">
         <PauseCircle aria-hidden />
         {/* "Pausa em …": neutro para "Meu cadastro" e "Hospedagem" (gênero). */}
         <AlertTitle>Pausa em {definicaoDaParte(parte).titulo}</AlertTitle>
@@ -62,32 +68,54 @@ const PADRAO_INDISPONIVEL = "Esta parte do portal não está disponível."
  * sem primeiro acesso pendente); senão, os canais de O sindicato. Com o
  * portal fora do ar (Hospedagem e Eventos seguem abertos para cancelar), os
  * dois levariam à manutenção: nenhum. Nunca a própria parte indisponível.
+ *
+ * Sem canal (null) — O sindicato desabilitado com o Atendimento suspenso, o
+ * portal em modo de consulta ou o primeiro acesso pendente, ou o portal fora
+ * do ar —, ParteIndisponivel mostra os contatos da entidade (e-mail, site e
+ * telefones das sedes), os que ela cadastrou. Quem tem o primeiro acesso
+ * pendente passa antes pela página do primeiro acesso, que sem O sindicato
+ * mostra os mesmos contatos. O painel avisa essas combinações
+ * (avisosSemCanal), inclusive o Primeiro acesso exigido com O sindicato
+ * desabilitado e a entidade sem nenhum contato cadastrado.
+ *
+ * `portalForaDoAr` vai junto (a leitura já está aqui): com ele, o Início
+ * é a manutenção, e o botão de ParteIndisponivel diz "Ver o que continua
+ * disponível".
  */
-async function canalComOSindicato(parte: ChaveParte): Promise<{ href: string; rotulo: string } | null> {
+async function canalComOSindicato(
+  parte: ChaveParte
+): Promise<{ canal: { href: string; rotulo: string } | null; portalForaDoAr: boolean }> {
   const [portal, atendimento, sindicato, primeiroAcesso] = await Promise.all([
     configDaParte("portal").catch(() => null),
     configDaParte("atendimento").catch(() => null),
     configDaParte("sindicato").catch(() => null),
     primeiroAcessoDaSessao(),
   ])
-  if (portal?.estado === "desabilitada") return null
+  if (portal?.estado === "desabilitada") return { canal: null, portalForaDoAr: true }
   const atendimentoRecebe =
     (atendimento?.estado ?? "habilitada") === "habilitada" &&
     (portal?.estado ?? "habilitada") === "habilitada" &&
     !primeiroAcesso.pendente
   if (parte !== "atendimento" && atendimentoRecebe) {
-    return { href: "/portal/atendimento?nova=1", rotulo: "Falar com o sindicato" }
+    return { canal: { href: "/portal/atendimento?nova=1", rotulo: "Falar com o sindicato" }, portalForaDoAr: false }
   }
   if (parte !== "sindicato" && sindicato?.estado !== "desabilitada") {
-    return { href: "/portal/sindicato", rotulo: "Falar com o sindicato" }
+    return { canal: { href: "/portal/sindicato", rotulo: "Falar com o sindicato" }, portalForaDoAr: false }
   }
-  return null
+  return { canal: null, portalForaDoAr: false }
 }
 
 /**
  * A rota de uma parte desabilitada, dentro da casca: o motivo, o caminho até o
  * sindicato e a volta ao Início. O título é o h1 da página. Sem mensagem
  * própria da gestão, o texto padrão repetiria o título: fica a orientação.
+ *
+ * Com o portal fora do ar (Hospedagem e Eventos desabilitadas, abertas só
+ * para cancelar), o mesmo endereço vira "Ver o que continua disponível": o
+ * Início mostra a manutenção, com os canais e a lista do que segue aberto
+ * (decisão de 15/12/2026, que reviu a regra de nenhum link levar à
+ * manutenção). A lista "Continua disponível" do PortalForaDoAr segue abaixo
+ * da página.
  */
 export async function ParteIndisponivel({
   parte,
@@ -106,7 +134,15 @@ export async function ParteIndisponivel({
    */
   aindaSeCancela?: string
 }) {
-  const canal = await canalComOSindicato(parte).catch(() => null)
+  // Leitura que falha: sem canal, e o botão é o "Voltar ao Início" (como antes).
+  const { canal, portalForaDoAr } = await canalComOSindicato(parte).catch(() => ({
+    canal: null,
+    portalForaDoAr: false,
+  }))
+  // Sem canal no portal, os contatos da entidade (como a manutenção do portal
+  // fora do ar): também com a mensagem própria da gestão ou o aindaSeCancela,
+  // que não dizem com quem falar. Leitura que falha: o aviso de "não carregou".
+  const contatos = canal ? undefined : await canaisDoSindicato().catch(() => null)
   // Sem mensagem própria da gestão: o resto (a previsão de volta, o
   // complemento da página) vem primeiro, e a orientação só quando o resto não
   // já diz com quem falar (a Saúde diz como pedir a cópia dos dados).
@@ -119,11 +155,33 @@ export async function ParteIndisponivel({
         ? ""
         : canal
           ? "Se precisar de algo desta parte, fale com o sindicato."
-          : "Se precisar de algo desta parte, fale com a secretaria da entidade."
+          : // "Pelos contatos abaixo" só com contato a mostrar: sem nenhum
+            // cadastrado (ou sem a leitura), o quadro abaixo diz isso.
+            temContatoDaEntidade(contatos ?? null)
+            ? "Se precisar de algo desta parte, fale com a entidade pelos contatos abaixo."
+            : "Se precisar de algo desta parte, fale com a entidade."
     descricao = [resto, orientacao].filter(Boolean).join(" ")
   } else if (aindaSeCancela) {
     descricao = `${mensagem} ${aindaSeCancela}`
   }
+  const acao = (
+    <>
+      {canal && (
+        <Button asChild>
+          <Link href={canal.href}>
+            <MessagesSquare />
+            {canal.rotulo}
+          </Link>
+        </Button>
+      )}
+      <Button asChild variant="outline">
+        <Link href="/portal/inicio">
+          {portalForaDoAr ? <ListChecks /> : <Home />}
+          {portalForaDoAr ? "Ver o que continua disponível" : "Voltar ao Início"}
+        </Link>
+      </Button>
+    </>
+  )
   return (
     <div className="grid gap-2">
       <EstadoVazio
@@ -132,25 +190,22 @@ export async function ParteIndisponivel({
         tituloComo="h1"
         titulo={`${definicaoDaParte(parte).titulo} não está disponível no portal`}
         descricao={descricao}
-        acao={
-          <>
-            {canal && (
-              <Button asChild>
-                <Link href={canal.href}>
-                  <MessagesSquare />
-                  {canal.rotulo}
-                </Link>
-              </Button>
-            )}
-            <Button asChild variant="outline">
-              <Link href="/portal/inicio">
-                <Home />
-                Voltar ao Início
-              </Link>
-            </Button>
-          </>
-        }
+        acao={acao}
       />
+      {/* Fora do EstadoVazio: a descrição dele é um <p> e não comporta a lista. */}
+      {contatos !== undefined && (
+        <Card>
+          <CardHeader>
+            <CardTitle role="heading" aria-level={2}>
+              Fale com a entidade
+            </CardTitle>
+            {temContatoDaEntidade(contatos) && <CardDescription>Os contatos oficiais da entidade.</CardDescription>}
+          </CardHeader>
+          <CardContent>
+            <CanaisDaEntidade canais={contatos} />
+          </CardContent>
+        </Card>
+      )}
       {preview && <NotaDaGestao parte={parte} />}
     </div>
   )
@@ -174,6 +229,11 @@ export async function ParteIndisponivel({
  * quando ele passou a valer): este layout se refaz ao entrar na seção, vê a
  * pendência e põe o AtualizarCascaSePendente, que atualiza a casca uma vez —
  * e o portão aparece, em vez de "pausas" sem motivo.
+ *
+ * O mesmo vale para o portal inteiro (CascaDoPortal, em TODOS os ramos, até
+ * no da parte desabilitada): saiu do ar ou entrou em modo de consulta com a
+ * casca aberta, ela se atualiza ao entrar na seção e mostra a manutenção ou
+ * a faixa, sem esperar a pessoa recarregar.
  */
 export async function GuardaParte({
   parte,
@@ -192,12 +252,25 @@ export async function GuardaParte({
   const preview = Boolean(vis?.preview)
   const atualizar = primeiroAcesso.pendente ? <AtualizarCascaSePendente /> : null
   if (cfg.estado === "desabilitada") {
-    if (desabilitadaNaPagina) return children
-    return <ParteIndisponivel parte={parte} mensagem={mensagemDaSituacao(parte, cfg)} preview={preview} />
+    if (desabilitadaNaPagina) {
+      return (
+        <>
+          <CascaDoPortal />
+          {children}
+        </>
+      )
+    }
+    return (
+      <>
+        <CascaDoPortal />
+        <ParteIndisponivel parte={parte} mensagem={mensagemDaSituacao(parte, cfg)} preview={preview} />
+      </>
+    )
   }
   if (cfg.estado === "suspensa") {
     return (
       <>
+        <CascaDoPortal />
         {atualizar}
         <AvisoParteSuspensa parte={parte} mensagem={mensagemDaSituacao(parte, cfg)} preview={preview} />
         {children}
@@ -206,6 +279,7 @@ export async function GuardaParte({
   }
   return (
     <>
+      <CascaDoPortal />
       {atualizar}
       {children}
     </>
@@ -213,14 +287,36 @@ export async function GuardaParte({
 }
 
 /**
- * A atualização da casca do primeiro acesso (ver GuardaParte) nas páginas
- * fora de um GuardaParte — Início e Avisos — e onde se navega dentro da mesma
- * seção (Atendimento: a lista e a solicitação). Leitura com cache por
- * requisição; sem pendência, nada.
+ * O estado do portal inteiro lido agora, para a casca conferir com o que ela
+ * leu ao ser montada (AtualizarCascaSePortalMudou). Leitura com cache por
+ * requisição, dividida com a casca e as páginas. Leitura que falhou (ou sem
+ * a configuração lida): nada — o padrão diria "habilitada" e atualizaria à
+ * toa a casca de quem está com o portal fora do ar.
+ *
+ * Sozinho (sem o do primeiro acesso) nas páginas que abrem com o portal fora
+ * do ar e antes do primeiro acesso — Privacidade e dados, Minha filiação,
+ * Preferências de avisos e a Oposição na casca: o portão não as cobre.
+ */
+export async function CascaDoPortal() {
+  const cfg = await configDoPortal().catch(() => null)
+  if (!cfg?.lida) return null
+  return <AtualizarCascaSePortalMudou estado={cfg.partes.portal.estado} />
+}
+
+/**
+ * As atualizações da casca (ver GuardaParte) nas páginas fora de um
+ * GuardaParte — Início e Avisos — e onde se navega dentro da mesma seção
+ * (Atendimento: a lista e a solicitação): a do portal inteiro, sempre, e a do
+ * primeiro acesso, com pendência. Leituras com cache por requisição.
  */
 export async function CascaDoPrimeiroAcesso() {
   const p = await primeiroAcessoDaSessao()
-  return p.pendente ? <AtualizarCascaSePendente /> : null
+  return (
+    <>
+      <CascaDoPortal />
+      {p.pendente && <AtualizarCascaSePendente />}
+    </>
+  )
 }
 
 /**

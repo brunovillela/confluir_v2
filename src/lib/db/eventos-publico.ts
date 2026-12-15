@@ -583,13 +583,47 @@ export async function salvarFoto(
   return { ok: true }
 }
 
-/** Resposta ao RSVP pelo link do e-mail. */
+/**
+ * Resposta ao RSVP pelo link do e-mail (e pelo portal). O "vou" só grava com a
+ * pergunta aberta no evento — ele pede a confirmação e a data de abertura já
+ * passou, a mesma regra que mostra os botões na página da inscrição e no
+ * portal. Assim, desmarcar a confirmação no evento, ou adiar a abertura, pausa
+ * a pergunta também para quem ficou com a página aberta. O "não vou" passa
+ * sempre: libera a vaga e tira a pessoa do lembrete da véspera.
+ */
 export async function responderRsvp(
   token: string,
   tenantId: string,
   vem: boolean
 ): Promise<{ erro?: string; ok?: boolean; inscricaoId?: string }> {
   const service = await createAdminClient()
+  if (vem) {
+    const { data: insc, error: erroInsc } = await service
+      .from("eventos_inscricoes")
+      .select("evento_id")
+      .eq("emp_proprietaria_id", tenantId)
+      .eq("token", token)
+      .maybeSingle()
+    // Sem conseguir conferir, não grava: um "vou" fora da pergunta entraria na
+    // contagem de quem vem. Inscrição que não existe segue como antes (o
+    // update abaixo não acha nada).
+    if (erroInsc) return { erro: "Não foi possível registrar sua resposta." }
+    if (insc) {
+      const { data: ev, error: erroEv } = await service
+        .from("eventos")
+        .select("exige_rsvp, rsvp_abre_em")
+        .eq("id", insc.evento_id as string)
+        .maybeSingle()
+      if (erroEv) return { erro: "Não foi possível registrar sua resposta." }
+      const abreEm = (ev?.rsvp_abre_em as string | null | undefined) ?? null
+      const aberta = ev?.exige_rsvp === true && abreEm !== null && new Date(abreEm) <= new Date()
+      if (!aberta) {
+        return {
+          erro: "A confirmação de presença deste evento não está aberta agora. Recarregue a página para ver a situação.",
+        }
+      }
+    }
+  }
   const { data, error } = await service
     .from("eventos_inscricoes")
     .update({

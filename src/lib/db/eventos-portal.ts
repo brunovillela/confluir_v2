@@ -17,11 +17,14 @@ import {
 import { registrarInscricaoNoProntuario } from "@/lib/db/eventos-filiados"
 import { ZERAR_AO_REINSCREVER } from "@/lib/db/eventos-publico"
 import { avisarFiliado, type AvisoPortal } from "@/lib/db/portal-avisos"
+import { lerConfigPortal } from "@/lib/db/portal-partes"
 import { enviarEmail, type ContextoEmail } from "@/lib/email"
 import { botaoEmail, escaparHtml, paragrafo, textoSuave, tituloEmail } from "@/lib/email-layout"
+import { seNaoPuderIr } from "@/lib/eventos-constantes"
 import { deCampoDataHora } from "@/lib/formato"
 import { somarDiasISO } from "@/lib/periodo-dias"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { normalizarPreferenciasPortal } from "@/lib/portal-avisos-eventos"
 import { origemAtual } from "@/lib/tenant-url"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
@@ -575,11 +578,17 @@ function blocoDoEvento(e: { titulo: string | null; inicio: string | null; local:
  * (`avisarAvaliacao`), e dois e-mails sobre a mesma inscrição seriam ruído.
  * Sem `umaVez`: voltar depois de cancelar é uma inscrição nova, com recibo
  * novo; o clique repetido já não chega aqui (`jaInscrito`).
+ *
+ * `permitirCancelar` é a opção da Área do associado (Eventos › Permitir
+ * cancelar a inscrição pelo portal), lida por quem chama ainda na requisição:
+ * desligada, o e-mail pede para avisar o sindicato em vez de mandar a pessoa a
+ * um botão que não existe. Sem a opção, vale a frase de sempre.
  */
 export async function avisarReciboInscricao(
   evento: Evento,
   inscricao: { id: string; token: string | null; situacao: SituacaoInscricao },
-  filiado: { cpf: string; nome: string | null; email: string | null }
+  filiado: { cpf: string; nome: string | null; email: string | null },
+  opcoes: { permitirCancelar: boolean } = { permitirCancelar: true }
 ): Promise<void> {
   const titulo = evento.titulo ?? "evento"
   const quando = evento.inicio ? diaEHora(evento.inicio) : null
@@ -603,7 +612,7 @@ export async function avisarReciboInscricao(
       blocoDoEvento(evento) +
       (origem && inscricao.token ? botaoEmail(`${origem}/inscricao/${inscricao.token}`, "Ver meu código de entrada") : "") +
       textoSuave(
-        "Na entrada, tenha à mão o código de entrada e um documento com foto. Se não puder ir, cancele a inscrição no portal para liberar a vaga."
+        `Na entrada, tenha à mão o código de entrada e um documento com foto. ${seNaoPuderIr(opcoes.permitirCancelar ? "portal" : "sindicato")}`
       ) +
       textoSuave(PREFERENCIAS_PORTAL),
   })
@@ -639,12 +648,19 @@ export type ResultadoVesperaEventos = {
  * sai. O e-mail respeita a preferência "Eventos" e leva o código de entrada.
  * Inscrição de não filiado fica de fora: sem sino, não haveria onde guardar o
  * "já avisado" (precisaria de uma coluna em eventos_inscricoes).
+ *
+ * `permitirCancelar`: a mesma regra do recibo (`avisarReciboInscricao`) — com
+ * o cancelamento pelo portal desligado, o e-mail pede para avisar o sindicato.
+ * Quem chama passa a opção da configuração que já leu para o dia.
  */
-export async function lembretesVesperaEventos(amb: {
-  client: SupabaseClient
-  tenantId: string
-  contexto: ContextoEmail
-}): Promise<ResultadoVesperaEventos> {
+export async function lembretesVesperaEventos(
+  amb: {
+    client: SupabaseClient
+    tenantId: string
+    contexto: ContextoEmail
+  },
+  opcoes: { permitirCancelar: boolean } = { permitirCancelar: true }
+): Promise<ResultadoVesperaEventos> {
   const { client, tenantId, contexto } = amb
   const vazio: ResultadoVesperaEventos = {
     eventos: 0,
@@ -741,7 +757,7 @@ export async function lembretesVesperaEventos(amb: {
           paragrafo(`${primeiro ? `Olá, ${escaparHtml(primeiro)}!` : "Olá!"} Lembrete da sua inscrição confirmada:`) +
           blocoDoEvento(ev) +
           (token ? botaoEmail(`${contexto.origem}/inscricao/${token}`, "Ver meu código de entrada") : "") +
-          textoSuave("Se não puder ir, cancele a inscrição no portal para liberar a vaga para quem está na fila.") +
+          textoSuave(seNaoPuderIr(opcoes.permitirCancelar ? "portal" : "sindicato")) +
           textoSuave(PREFERENCIAS_PORTAL),
       },
     })
@@ -769,10 +785,13 @@ export async function lembretesVesperaEventos(amb: {
     return !repetido
   })
 
+  // A configuração das partes, lida uma vez para todos os lembretes (cada
+  // avisarFiliado leria de novo). Falhando, cada aviso lê sozinho.
+  const partes = novos.length > 0 ? await lerConfigPortal({ client, tenantId }).catch(() => null) : null
   // Cinco por vez: sequencial demora num evento grande; tudo junto estoura o provedor.
   for (let i = 0; i < novos.length; i += 5) {
     const lote = novos.slice(i, i + 5)
-    const saidas = await Promise.all(lote.map((l) => avisarFiliado(l.aviso, { client, tenantId, contexto })))
+    const saidas = await Promise.all(lote.map((l) => avisarFiliado(l.aviso, { client, tenantId, contexto, partes })))
     const lembradas: { id: string; inicio: string }[] = []
     saidas.forEach((r, k) => {
       if (r) {
@@ -814,6 +833,8 @@ export type ResultadoVesperaInscritos = {
   enviados: number
   semEmail: number
   jaAvisados: number
+  /** Filiados que desligaram o e-mail de "Eventos" em Avisos → Preferências: ficam sem este e-mail. */
+  preferenciaDesligada: number
   falhas: number
   erro?: string
 }
@@ -824,18 +845,61 @@ export type ResultadoVesperaInscritos = {
  * nesta entidade (portal fora do ar ou opção desligada), também os filiados.
  * Só e-mail, com data, local e o botão do código de entrada.
  *
+ * O filiado que desligou o e-mail de "Eventos" em Avisos → Preferências não
+ * recebe este e-mail (decisão de 15/12/2026, como os avisos de evento adiado
+ * ou cancelado): com o lembrete do portal parado, ele fica sem lembrete. A
+ * leitura das preferências usa o client e a entidade do tick (nunca
+ * createAdminClient/tenantAtual, que erram a entidade fora da requisição) e,
+ * se falhar, não corta ninguém. Convidados e o público do link não têm
+ * preferência: seguem recebendo.
+ *
  * Mesmas regras do lembrete do portal: evento publicado que começa AMANHÃ em
  * São Paulo, com hora e local, e com o lembrete ligado no evento; só
  * confirmadas, menos quem respondeu no RSVP que não vem. O "uma vez" é a
  * marca `lembrete_vespera_para` (o início lembrado): se o evento mudar de
  * data, o lembrete da data nova sai.
  */
+/**
+ * CPFs (só os dados) que desligaram o e-mail de "Eventos" nas preferências do
+ * portal. Mesma regra de emailDeEventosDesligado (eventos-emails.ts), mas com
+ * o client e a entidade recebidos: roda no tick, fora da requisição. Falha na
+ * leitura devolve o que já leu — não corta o e-mail de mais ninguém.
+ */
+async function emailDeEventosDesligadoNoTick(
+  client: SupabaseClient,
+  tenantId: string,
+  cpfsBrutos: (string | null)[]
+): Promise<Set<string>> {
+  const desligados = new Set<string>()
+  const cpfs = [...new Set(cpfsBrutos.map((c) => cpfConfiavel(c)).filter((c): c is string => Boolean(c)))]
+  for (let i = 0; i < cpfs.length; i += 200) {
+    const { data, error } = await client
+      .from("portal_avisos_preferencias")
+      .select("cpf, email_prefs")
+      .eq("emp_proprietaria_id", tenantId)
+      .in("cpf", cpfs.slice(i, i + 200))
+    if (error) break
+    for (const linha of data ?? []) {
+      if (!normalizarPreferenciasPortal(linha.email_prefs).eventos) desligados.add(String(linha.cpf))
+    }
+  }
+  return desligados
+}
+
 export async function lembretesVesperaInscritos(
   amb: { client: SupabaseClient; tenantId: string; contexto: ContextoEmail },
   opcoes: { incluirFiliados: boolean }
 ): Promise<ResultadoVesperaInscritos> {
   const { client, tenantId, contexto } = amb
-  const vazio: ResultadoVesperaInscritos = { eventos: 0, inscricoes: 0, enviados: 0, semEmail: 0, jaAvisados: 0, falhas: 0 }
+  const vazio: ResultadoVesperaInscritos = {
+    eventos: 0,
+    inscricoes: 0,
+    enviados: 0,
+    semEmail: 0,
+    jaAvisados: 0,
+    preferenciaDesligada: 0,
+    falhas: 0,
+  }
   const amanha = somarDiasISO(hojeSP(), 1)
   const de = deCampoDataHora(`${amanha}T00:00`)
   const ate = deCampoDataHora(`${somarDiasISO(amanha, 1)}T00:00`)
@@ -865,7 +929,7 @@ export async function lembretesVesperaInscritos(
     inscricoes = await lerEmLotes((ini, fim) => {
       let q = client
         .from("eventos_inscricoes")
-        .select("id, evento_id, nome, email, token, rsvp_confirmado, lembrete_vespera_para")
+        .select("id, evento_id, cpf, filiacao_id, nome, email, token, rsvp_confirmado, lembrete_vespera_para")
         .eq("emp_proprietaria_id", tenantId)
         .in("evento_id", [...eventos.keys()])
         .eq("situacao", "confirmada")
@@ -877,6 +941,14 @@ export async function lembretesVesperaInscritos(
     return { ...vazio, eventos: eventos.size, erro: mensagemErro(e) }
   }
 
+  const desligados = opcoes.incluirFiliados
+    ? await emailDeEventosDesligadoNoTick(
+        client,
+        tenantId,
+        inscricoes.filter((i) => i.filiacao_id).map((i) => texto(i.cpf))
+      )
+    : new Set<string>()
+
   const resultado: ResultadoVesperaInscritos = { ...vazio, eventos: eventos.size }
   const fila: { id: string; inicio: string; email: string; nome: string | null; assunto: string; html: string }[] = []
   for (const i of inscricoes) {
@@ -887,6 +959,12 @@ export async function lembretesVesperaInscritos(
       continue
     }
     resultado.inscricoes++
+    const cpf = i.filiacao_id ? cpfConfiavel(texto(i.cpf)) : null
+    if (cpf && desligados.has(cpf)) {
+      // Sem marca de lembrada: se a pessoa religar a preferência hoje, o próximo tick ainda a alcança.
+      resultado.preferenciaDesligada++
+      continue
+    }
     const email = texto(i.email)?.trim()
     if (!email) {
       resultado.semEmail++
@@ -910,7 +988,7 @@ export async function lembretesVesperaInscritos(
           ? botaoEmail(`${contexto.origem}/inscricao/${token}`, "Ver meu código de entrada") +
             textoSuave("Mostre o código (QR) na entrada: é ele que agiliza a fila.")
           : "") +
-        textoSuave("Se não puder ir, avise a organização para liberar a vaga para quem está na fila."),
+        textoSuave(seNaoPuderIr("organizacao")),
     })
   }
 

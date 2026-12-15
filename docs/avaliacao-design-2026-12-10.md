@@ -8,6 +8,10 @@ ordem.
 hotel, páginas públicas). A conferência visual no navegador cobriu **só o
 painel**; portal do associado, área do hotel e páginas públicas (/filiar,
 votação, congresso) não foram abertos e merecem uma passada própria.
+Atualização de 15/12/2026: o portal ganhou o teste a 375 px em
+`tests/e2e/celular.spec.ts` (Início, Carteirinha, Contribuição, Meu cadastro,
+Hospedagem, Eventos, Votação, Atendimento e o primeiro acesso, quando
+pendente). A conferência visual dele, no navegador, continua por fazer.
 
 **Como foi feito**
 

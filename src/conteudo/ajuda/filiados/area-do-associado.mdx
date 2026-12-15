@@ -8,9 +8,11 @@ pode fazer.
 <RequerPermissao>Gestão da filiação</RequerPermissao>
 
 Sem nenhuma mudança aqui, o portal funciona como sempre funcionou: toda parte
-começa habilitada e toda opção começa no comportamento de antes, com uma
-exceção. O **Primeiro acesso** já começa exigido (veja
-[Primeiro acesso](#primeiro-acesso)).
+começa habilitada e toda opção começa no comportamento de antes, com duas exceções.
+O **Primeiro acesso** já começa exigido (veja
+[Primeiro acesso](#primeiro-acesso)) e, em **Meu cadastro**, **Cadastrar conta
+bancária** já começa ligada (o associado pede a conta, e ela só vale depois que
+o Financeiro confirma).
 
 <Print src="filiados/area-do-associado.png" alt="Topo da Área do associado: o cartão do portal inteiro com as escolhas Habilitada, Suspensa e Desabilitada e o efeito de cada uma, o aviso e a orientação da tela de entrada, os atalhos da barra do celular e, abaixo, o quadro Situação das partes (1 suspensa, 1 desabilitada) e o Conferir como o associado vê." legenda="O quadro Situação das partes mostra o que não está habilitado e leva a cada parte; o cartão do portal inteiro vale por cima de todas." />
 
@@ -19,8 +21,8 @@ exceção. O **Primeiro acesso** já começa exigido (veja
 | Estado | O que o associado vê |
 | --- | --- |
 | **Habilitada** | A parte como sempre foi. |
-| **Suspensa** | A parte continua no menu, com um aviso no topo da página. O que já existe continua para consulta, mas nada é enviado por ela — pedidos, inscrições, respostas, alterações. |
-| **Desabilitada** | A parte sai do menu, da barra do celular, do Início, da Ajuda e dos avisos (menos os que são consequência de algo que o associado já fez, como a falta numa reserva — esses continuam no sino). Quem abrir o endereço direto lê que ela não está disponível, com o botão para falar com o sindicato. Na Hospedagem e em Eventos, a página continua mostrando, logo abaixo, as inscrições, reservas e pedidos por vir, com o caminho para cancelar o que ainda se cancela (o cupom que o hotel já reservou fica de fora: ele não se cancela pelo portal); e o Início mantém as inscrições e as reservas garantidas dos próximos 30 dias e os pedidos de hospedagem em aberto, com uma nota e o link até lá. |
+| **Suspensa** | A parte continua no menu, com um aviso no topo da página (Convênios e Hospedagem sem oferta saem do menu sozinhos, mesmo suspensos: veja Avisos que a tela dá). O que já existe continua para consulta, mas nada é enviado por ela — pedidos, inscrições, respostas, alterações. |
+| **Desabilitada** | A parte sai do menu, da barra do celular, do Início, da Ajuda e dos avisos (menos os que tratam do que já está no nome do associado, como a falta numa reserva ou a reserva e o cupom que a equipe ou o hotel fez ou cancelou — esses continuam no sino). Quem abrir o endereço direto lê que ela não está disponível, com o botão para falar com o sindicato ou, quando o portal não tem canal aberto, os contatos da entidade. Na Hospedagem e em Eventos, a página continua mostrando, logo abaixo, as inscrições, reservas e pedidos por vir, com o caminho para cancelar o que ainda se cancela (o cupom que o hotel já reservou fica de fora: ele não se cancela pelo portal); e o Início mantém as inscrições e as reservas garantidas dos próximos 30 dias e os pedidos de hospedagem em aberto, com uma nota e o link até lá. |
 
 Cada cartão mostra, ao lado de cada estado, **o que ele faz naquela parte** —
 suspender a Hospedagem não é o mesmo que suspender a Votação. Leia antes de
@@ -59,15 +61,25 @@ salvar.
     Cada parte tem o seu botão. Desabilitar pede confirmação, e tirar o portal
     inteiro do ar ou pô-lo em modo de consulta também. Enquanto um cartão tem
     mudança por salvar, ele mostra **Alterações não salvas** ao lado do
-    botão, e o navegador pergunta antes de fechar ou recarregar a página — o
-    Salvar de um cartão não salva os outros.
+    botão — o Salvar de um cartão não salva os outros. Nesse caso, sair da
+    página por um link ou pelo menu lateral pede confirmação (**Sair sem
+    salvar** ou **Ficar na página**), e o navegador pergunta antes de fechar
+    ou recarregar. O Voltar do navegador não pergunta. O **Salvar** só acende
+    quando o cartão tem mudança: salvar sem mudar nada não grava e não troca a
+    última alteração.
   </Passo>
 </PassoAPasso>
 
 Antes de salvar, trocar de estado não perde a mensagem nem a data: voltar para
 &quot;Habilitada&quot; só as esconde. Ao salvar como **Habilitada**, as duas
 são apagadas; na próxima suspensão, escreva de novo. Cada cartão mostra a
-**última alteração**, com data, hora e quem fez.
+**última alteração**, com data, hora e quem fez, e, logo abaixo, **Últimas
+alterações**: as cinco mais recentes, cada uma com quem fez, quando e o que
+mudou (o estado, a mensagem, a previsão de volta e cada opção, com o valor
+novo). Quem tem acesso à [Auditoria](/painel/ajuda/gestao/auditoria) vê
+também o link **Ver histórico**, com todas as mudanças daquela parte (o antes
+e o depois de cada uma); lá, elas aparecem como **Área do associado (partes do
+portal)**. Parte que nunca foi salva não tem histórico.
 
 <Print src="filiados/area-do-associado-parte.png" alt="Cartão da Hospedagem suspensa, com o selo Suspensa e a volta em 03/11/2026, as três escolhas com o efeito de cada uma, a mensagem ao associado, a data da volta automática, as opções e a última alteração; logo abaixo, o cartão dos Convênios desabilitados." legenda="Uma parte por cartão: o estado, o que ele faz, a mensagem ao associado, a volta automática e as opções." />
 
@@ -79,7 +91,14 @@ por cima de todas as partes:
 - **Suspenso** — o portal entra em **modo de consulta**: o associado entra e
   vê tudo, mas nada é gravado. Bom para uma migração ou uma auditoria.
 - **Desabilitado** — o portal **sai do ar**: a tela de entrada mostra a
-  mensagem e não deixa entrar, e os avisos por e-mail e celular param.
+  mensagem e não deixa entrar, e os avisos do portal por e-mail e celular
+  param — menos os da contribuição assistencial e os e-mails da desfiliação: o
+  de empresa informada (com a opção de Minha filiação ligada) e o de
+  desfiliação concluída (quem está saindo não vê o sino); os outros ficam no
+  sino para a volta. O lembrete da véspera dos eventos
+  continua por e-mail aos confirmados (menos os filiados que desligaram os
+  e-mails de Eventos nas preferências); para desligá-lo, desmarque **Lembrar
+  os confirmados na véspera** no evento.
 
 <Aviso tipo="atencao" titulo="O que nunca para">
   Com o portal suspenso (modo de consulta), continuam: sair da conta, desligar
@@ -98,8 +117,12 @@ por cima de todas as partes:
 </Aviso>
 
 No mesmo cartão ficam o **aviso na tela de entrada**, a **orientação para quem
-não consegue entrar** e os **atalhos da barra inferior** do celular (até 4; a
-barra mostra só os de partes habilitadas).
+não consegue entrar** e os **atalhos da barra inferior** do celular (até 4).
+Atalho de parte suspensa continua na barra, e o aviso aparece ao abrir a
+página. A barra mostra só os das seções que estão no menu: partes
+desabilitadas, a Hospedagem sem hotel que aceite pedido (com **Manter no menu**
+desligado) e os Convênios sem convênio vigente ficam de fora. As seções do menu que não viraram atalho ficam
+em **Mais**.
 
 ## Partes que não se desligam
 
@@ -128,9 +151,24 @@ suspender — o associado só lê.
   Representação → Votações.
 </Aviso>
 
+<Aviso tipo="nota" titulo="Eventos: vale só para o portal">
+  Suspender ou desabilitar Eventos trava a inscrição e a resposta de presença
+  pelo portal, mas a página pública de cada evento (onde se faz a inscrição) e
+  a página da inscrição aberta pelo e-mail (foto e &quot;vou&quot; ou &quot;não
+  vou&quot;) continuam, porque servem também a quem não é filiado. Para pausar
+  as inscrições ou a pergunta de presença, use o próprio evento em Eventos.
+  Com Eventos desabilitada, o lembrete da véspera continua por e-mail aos
+  confirmados (menos os filiados que desligaram os e-mails de Eventos nas
+  preferências); para desligá-lo, desmarque **Lembrar os confirmados na
+  véspera** no evento.
+</Aviso>
+
 ## Avisos que a tela dá
 
-A página confere o que está em uso antes de você decidir:
+A página confere o que está em uso antes de você decidir. Se uma conferência
+falhar, o cartão diz **Não foi possível conferir agora** (e o topo da página
+lista o que não carregou): recarregue a página antes de suspender ou
+desabilitar — a falha não quer dizer que não há nada em uso.
 
 - **Contribuição** — quando há cobranças Pix em aberto, avisa quantas. Quem
   paga por Pix só vê o QR no portal: desabilitar a Contribuição tira o QR;
@@ -142,27 +180,57 @@ A página confere o que está em uso antes de você decidir:
   ou desabilitada, o associado não consegue confirmar (nem pelo link do
   e-mail), e a vaga vence.
 - **Atendimento** — quando há solicitações em aberto, avisa quantas:
-  desabilitado, o Atendimento esconde as conversas do associado e as respostas
-  da equipe não chegam a ele (nem por e-mail); prefira suspender. Com ele
-  desabilitado, a própria página da solicitação no painel avisa quem vai
-  responder.
+  desabilitado, o Atendimento esconde as conversas do associado no portal e as
+  respostas da equipe não chegam a ele (nem por e-mail); prefira suspender.
+  Quem ainda está com a filiação ou a desfiliação em andamento continua vendo
+  a conversa na página de acompanhamento, só para leitura, com o aviso de que o
+  atendimento pelo portal não está habilitado e sem aviso por e-mail. Com ele
+  desabilitado, ou com o portal fora do ar, a própria página da solicitação no
+  painel avisa quem vai responder.
 - **Primeiro acesso** — o selo diz o que vale hoje (ex.: &quot;vale hoje: o
   termo de privacidade, um e-mail e um telefone&quot;), e o cartão avisa o
   dado marcado que não é exigido porque o associado não teria como cumpri-lo
   (Meu cadastro não deixa alterar, ou está suspenso). Com o portal em modo de
   consulta ou fora do ar, o selo diz **Não exigido agora**.
+- **Meu cadastro** — com o Primeiro acesso exigido, avisa quando liberar um
+  dado aqui (ou ligar **Mostrar contatos de emergência**), ou habilitar a parte
+  de novo depois de suspensa, o torna obrigatório pelo Primeiro acesso para
+  quem ainda não o tiver. Com o portal em modo de consulta ou fora do ar, o
+  aviso continua e diz que vale assim que o portal for habilitado (inclusive
+  pela volta automática).
+- **Convênios e Hospedagem** — saem do menu, do Início e da barra do celular
+  sozinhos, mesmo habilitados ou suspensos: os Convênios quando não há
+  convênio vigente; a Hospedagem quando nenhum hotel aceita pedido (só com
+  **Manter no menu** desligado). Suspensa e fora do menu, a parte mostra o
+  aviso só a quem abrir a página por um link. O cartão avisa **Fora do menu
+  agora**, e o quadro Situação das partes lista as duas. Voltam ao menu
+  sozinhos quando a oferta volta.
 - **Portal inteiro** — junta os avisos que valem para ele: votação aberta (o
   voto pelo portal para; o link pessoal e a urna continuam), cobranças Pix
-  (fora do ar, quem paga por Pix fica sem o QR) e vagas oferecidas (não se
-  confirmam).
+  (fora do ar, quem paga por Pix fica sem o QR), vagas oferecidas (não se
+  confirmam) e solicitações em aberto do Atendimento (fora do ar, o associado
+  não vê as respostas nem recebe e-mail; em modo de consulta, lê mas não
+  responde nem reabre).
 - **Atendimento e O sindicato** não ficam desabilitados ao mesmo tempo: o
   associado precisa de pelo menos um canal com a entidade.
+- **Atendimento, O sindicato e Portal inteiro** — com O sindicato
+  desabilitado, o Atendimento é o único canal no portal, e só enquanto recebe
+  pedidos. Os cartões avisam a combinação que deixa o associado sem canal
+  (O sindicato desabilitado com o Atendimento suspenso ou o portal em modo de
+  consulta), sem impedir de salvar. Nesses casos, as páginas do portal mostram
+  os contatos da entidade (e-mail, site e telefones das sedes).
+  Com O sindicato desabilitado e o Primeiro acesso pedindo algo, quem ainda
+  não concluiu o primeiro acesso também fica sem canal (o Atendimento só abre
+  depois dele): os cartões de O sindicato e do Primeiro acesso avisam, e a
+  página do primeiro acesso mostra os contatos da entidade. Sem nenhum
+  contato cadastrado em Institucional › Organização, os avisos dizem isso.
 
 ## As opções de cada parte
 
 Abaixo do estado, cada parte tem as suas opções — textos, o que mostrar, prazos.
 Toda opção começa no comportamento de antes (exceto o Primeiro acesso, que já
-vem ligado), então só mude o que a entidade quer diferente. Textos com um padrão têm o atalho **Texto padrão** para voltar
+vem ligado, e Cadastrar conta bancária, que já começa ligada), então só mude o
+que a entidade quer diferente. Textos com um padrão têm o atalho **Texto padrão** para voltar
 a ele.
 
 | Parte | Opções |
@@ -172,12 +240,12 @@ a ele.
 | Meu cadastro | O que o associado pode alterar; mostrar contatos de emergência; cadastrar conta bancária |
 | Carteirinha | Título do cartão; mostrar o vínculo (fonte pagadora); oferecer a declaração de filiação em PDF |
 | Contribuição | Oferecer o extrato anual em PDF; o que acontece com quem está em atraso; prazo para reconhecer o pagamento Pix; lembrete do Pix antes do vencimento |
-| Minha filiação | Como pedir a desfiliação; botão para pedir a desfiliação pelo Atendimento |
+| Minha filiação | Como pedir a desfiliação; formulário para pedir a desfiliação pelo portal (o pedido chega como solicitação no Atendimento); e-mail quando a empresa for informada da desfiliação (ligada: antes de avançar para Desfiliação aguarda fonte, a equipe confirma numa caixa de advertência, e o e-mail sai mesmo com o portal fora do ar; desligada: sem e-mail nem caixa, e o aviso fica no sino — que quem está em desfiliação não vê — e no celular de quem ligou as notificações) |
 | Hospedagem | Mostrar quanto o sindicato pagou; manter no menu mesmo sem hotel com convênio vigente |
 | Convênios | Orientação no topo da página; avisar os associados quando um convênio passa a valer |
 | Saúde | Mostrar os próximos agendamentos; mostrar as CATs |
 | Votação | Mostrar o resultado apurado no histórico; permitir cadastrar um e-mail de votação; lembrete no último dia para votar |
-| Eventos | Permitir cancelar a inscrição pelo portal; lembrete na véspera do evento no sino (desligado, o filiado recebe o lembrete só por e-mail; para não lembrar ninguém, desmarque no evento) |
+| Eventos | Permitir cancelar a inscrição pelo portal (desligado, os e-mails da inscrição confirmada e da véspera pedem para avisar o sindicato); lembrete da véspera também no portal (sino) — desligado, os filiados confirmados recebem só o e-mail, como os convidados (quem desligou os e-mails de Eventos nas preferências fica sem lembrete); para não lembrar ninguém, desmarque **Lembrar os confirmados na véspera** no evento |
 | Agenda de atividades | Mostrar a agenda no Início |
 | Notícias | Avisar no sino quando sai notícia; botão de compartilhar a notícia |
 | Atendimento | Assuntos que o associado pode escolher; permitir anexos; prazo para o associado reabrir uma solicitação concluída |
@@ -209,8 +277,11 @@ Como funciona:
   portal, no próximo acesso. E de novo sempre que um termo novo entra em
   vigor — novo termo, novo aceite, a mesma régua de
   [Cadastros pendentes](/painel/ajuda/filiados/cadastros-pendentes). Por
-  isso, ligar **Exigir** e publicar (ou tornar vigente) uma versão do termo
-  em [Termos legais](/painel/ajuda/filiados/termos) pedem confirmação. Ao
+  isso, pedem confirmação: ligar **Exigir**; com ele ligado, ligar o aceite
+  do termo ou acrescentar um dado obrigatório (a confirmação diz o que passa
+  a ser pedido; tirar uma exigência não pergunta); e publicar (ou tornar
+  vigente) uma versão do termo em
+  [Termos legais](/painel/ajuda/filiados/termos). Ao
   publicar, escreva em **O que mudou nesta versão** um resumo: quem já tinha
   aceitado lê esse resumo em destaque, antes do texto, ao aceitar de novo.
 - **Só exige o que o associado consegue cumprir**: um dado só é obrigatório
@@ -228,7 +299,10 @@ Como funciona:
   filiação coletiva e como pedir a desfiliação), **votar** (a Votação abre
   inteira: o voto tem prazo), ajustar as preferências de avisos, ler a
   Ajuda, ver os canais em **O sindicato** e sair da conta —
-  além de Meu cadastro e Privacidade e dados, que são os próprios passos.
+  além de Meu cadastro e Privacidade e dados, que são os próprios passos. Em
+  Meu cadastro, pedir a conta bancária (incluir, trocar ou excluir) e avisar
+  mudança de emprego esperam o primeiro acesso: antes, o termo aceito e os
+  dados completos. Cancelar um pedido de conta já feito continua possível.
   **Hospedagem** e **Eventos** também abrem, mas só para consultar e cancelar
   o que já foi pedido (uma reserva não cancelada vira falta): pedir, confirmar
   uma vaga da lista de espera, se inscrever e responder presença esperam o
@@ -239,8 +313,13 @@ No **Ver como filiado**, a gestão vê as páginas normalmente — para atender 
 associado ("onde está o meu QR do Pix?") —, com uma faixa no topo dizendo o
 que falta a ele e que ele vê o convite **Antes de começar** no lugar da
 página. O link **Ver o primeiro acesso dele** abre a tela dos passos como o
-associado a vê, em somente leitura. Se uma leitura falhar ao conferir, a
-tela diz **Não foi possível conferir agora** (na dúvida, o portal não barra
+associado a vê, em somente leitura. Sem nada pendente, a tela diz o que foi
+conferido: **Nada pendente**, com o que o primeiro acesso pede hoje (o termo,
+os dados), ou **Não pede nada agora**, como o selo do quadro, quando ele está
+ligado mas não pede o aceite do termo (desmarcado nas opções ou sem termo
+publicado com texto) nem dado obrigatório que valha. Se uma leitura falhar
+ao conferir (ou o cadastro não for encontrado pelo CPF), a tela diz
+**Não foi possível conferir agora** (na dúvida, o portal não barra
 ninguém, e a falha fica registrada para a equipe técnica).
 
 Dado preenchido mas inutilizável também conta como pendência, pela mesma
@@ -255,6 +334,14 @@ O quadro **Conferir como o associado vê** abre o portal de um filiado em
 suspensas e desabilitadas aparecem exatamente como para o associado, mais uma
 linha visível só para a gestão, com o link de volta para esta tela.
 
+A conferência mostra o que está **salvo**. Com algum cartão em **Alterações não
+salvas**, o **Ver como o associado** não abre e diz quais cartões salvar (ou
+desfazer) antes de conferir.
+
+Vale para quem está ativo. Quem não está ativo não vê este portal: quem está
+em processo (filiação, filiação coletiva ou desfiliação em andamento) vê só a
+página de acompanhamento, e a faixa da visualização avisa isso.
+
 <Aviso tipo="nota" titulo="Quem já está no portal">
   As páginas mudam na hora para quem já está dentro: o aviso de suspensão e a
   página &quot;não disponível&quot; valem no próximo clique, e o que grava é
@@ -263,6 +350,10 @@ linha visível só para a gestão, com o link de volta para esta tela.
   Com o Primeiro acesso é diferente: quem já estava dentro quando ele passou a
   ser exigido (ou quando um termo novo entrou em vigor) vê o portão ao entrar
   na próxima seção do portal, sem precisar recarregar.
+  O **Portal inteiro** também chega sem recarregar: tirado do ar ou posto em
+  modo de consulta, quem já estava dentro vê a página de manutenção ou a faixa
+  do modo de consulta ao abrir outra seção do portal, já com o menu
+  atualizado.
 </Aviso>
 
 ### Erros comuns
@@ -274,9 +365,9 @@ linha visível só para a gestão, com o link de volta para esta tela.
   tempo&quot;** — habilite um dos dois antes de desabilitar o outro.
 - **&quot;Marque pelo menos uma opção…&quot;** — listas como os assuntos do
   Atendimento ou os atalhos da barra precisam de ao menos um item.
-- **&quot;O banco ainda não tem a tabela da Área do associado&quot;** — a tela abre,
-  mas nada é salvo até a configuração do banco ser concluída. Enquanto isso,
-  todas as partes seguem habilitadas.
+- **&quot;A Área do associado ainda não está ativada nesta instalação&quot;** (no
+  topo da tela) — a tela abre, mas nada é salvo; avise o suporte do Confluir.
+  Enquanto isso, todas as partes seguem habilitadas.
 - **&quot;Não foi possível ler a configuração da Área do associado&quot;** (no
   topo da tela) ou **&quot;Não foi possível ler a configuração atual do
   portal&quot;** (ao salvar) — a
@@ -293,9 +384,9 @@ linha visível só para a gestão, com o link de volta para esta tela.
   das opções têm faixa; o próprio texto diz qual.
 - **&quot;… passa de N caracteres&quot;** — encurte a mensagem ou o texto da
   opção.
-- **&quot;… não pode ficar suspensa&quot;** (ou desabilitada) — a parte não
-  admite esse estado; os estados permitidos são os que aparecem no cartão.
-  Recarregue a página se a escolha veio de uma tela antiga.
+- **&quot;… não admite esse estado&quot;** — a página era de antes de uma
+  mudança e ofereceu um estado que a parte não admite. Recarregue a página e
+  escolha entre os estados que aparecem no cartão.
 - **&quot;Escolha como a parte fica.&quot;** — marque Habilitada, Suspensa ou
   Desabilitada antes de salvar.
 - **&quot;Informe um e-mail válido para o encarregado&quot;** — o contato do

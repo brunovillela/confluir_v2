@@ -15,8 +15,21 @@ export function contagemDasPartes(r: { suspensas: number; desabilitadas: number 
   return partes.join(" · ")
 }
 
-/** Indicador do cartão no hub: o portal inteiro manda; senão, a contagem. */
-export function indicadorDoPortal(r: { portal: EstadoParte; suspensas: number; desabilitadas: number }): string {
+/**
+ * Indicador do cartão no hub: o portal inteiro manda; senão, a contagem.
+ * null quando a configuração existe e a leitura falhou (`disponivel` e não
+ * `lida`): os números seriam os do padrão, e "Tudo habilitado" seria um
+ * palpite — quem chama tira o indicador e diz que não carregou. Sem a tabela
+ * (`disponivel` false), "Tudo habilitado" é o que o portal de fato aplica.
+ */
+export function indicadorDoPortal(r: {
+  portal: EstadoParte
+  suspensas: number
+  desabilitadas: number
+  disponivel?: boolean
+  lida?: boolean
+}): string | null {
+  if (r.disponivel && r.lida === false) return null
   if (r.portal === "desabilitada") return "Portal fora do ar"
   if (r.portal === "suspensa") return "Portal em modo de consulta"
   return contagemDasPartes(r) || "Tudo habilitado"

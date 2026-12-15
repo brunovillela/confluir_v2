@@ -22,6 +22,7 @@ import { atualizarMeuCadastro } from "./actions"
 import {
   CAMPOS_TEXTO,
   camposEditaveis,
+  emailComparavel,
   ERRO_SEM_EMAIL,
   erroCep,
   erroEmail,
@@ -29,9 +30,9 @@ import {
   GRUPOS_CADASTRO,
   LIMITE_CAMPO,
   mensagemTrocaDeAcesso,
-  normalizarEmail,
   soDigitos,
   trocaDoEmailDeAcesso,
+  trocaPeloPortal,
   type CampoCadastro,
 } from "./validacao"
 
@@ -292,17 +293,28 @@ export function CadastroForm({
 
   // ── E-mail de acesso (A25) ────────────────────────────────────────────────
   // Cadastro sem e-mail de quem está logado: vale o da conta (a mesma regra
-  // de trocaDoEmailDeAcesso, em ./validacao).
+  // de trocaDoEmailDeAcesso, em ./validacao). Pela régua do login
+  // (emailComparavel): a ficha com "fulano@hotmail..com" ainda tem o e-mail
+  // de acesso "fulano@hotmail.com" no campo pessoal — o rótulo e o "Manter o
+  // e-mail atual" acham o campo certo.
   const emailAcessoHoje = emailAcesso ?? emailConta
-  const acesso = normalizarEmail(emailAcessoHoje)
-  const atualNoPessoal = !!acesso && normalizarEmail(contato.email_pessoal) === acesso
+  const acesso = emailComparavel(emailAcessoHoje)
+  const atualNoPessoal = !!acesso && emailComparavel(contato.email_pessoal) === acesso
   const campoAcesso: CampoCadastro | null = !acesso
     ? null
     : atualNoPessoal
       ? "email_pessoal"
-      : normalizarEmail(contato.email_corporativo) === acesso
+      : emailComparavel(contato.email_corporativo) === acesso
         ? "email_corporativo"
         : null
+  // A dica dos e-mails: trocar aqui mesmo (com o código ao endereço novo) ou,
+  // quando o formulário não deixa, pedir à secretaria.
+  const trocaAqui = trocaPeloPortal({
+    pausado,
+    pessoalLivre: livre("email_pessoal"),
+    corporativoLivre: livre("email_corporativo"),
+    pessoalSalvo: contato.email_pessoal,
+  })
   const conferirTroca = (pessoal: string, corporativo: string) =>
     trocaDoEmailDeAcesso({ atual: emailAcesso, emailConta, pessoal, corporativo, atualNoPessoal })
   // Com os dois e-mails travados, nada muda neles: não há troca a conferir.
@@ -516,6 +528,25 @@ export function CadastroForm({
     return "O número salvo no cadastro está incompleto ou fora do padrão — corrija com DDD para poder salvar."
   }
 
+  // O mesmo para o e-mail e o CEP salvos fora do padrão: no primeiro acesso o
+  // passo diz só "Complete ou corrija: um e-mail", e sem a dica nada apontava
+  // o campo ao abrir (só depois de tentar salvar).
+  function dicaEmail(campo: "email_pessoal" | "email_corporativo"): React.ReactNode {
+    if (travadoPelaEntidade(campo)) return notaTravado
+    const salvo = contato[campo]
+    if (!salvo || !livre(campo) || erroDe(campo)) return undefined
+    if (valores[campo] !== salvo || !erroEmail("x", salvo)) return undefined
+    return "O e-mail salvo no cadastro não parece um endereço válido: corrija (ou apague, se tiver o outro e-mail) para poder salvar."
+  }
+
+  // O CEP travado já tem a nota no topo do bloco Endereço.
+  function dicaCep(): React.ReactNode {
+    const salvo = contato.endereco_cep
+    if (!salvo || !livre("endereco_cep") || erroDe("endereco_cep")) return undefined
+    if (valores.endereco_cep !== cepInicial(salvo) || !erroCep(salvo)) return undefined
+    return "O CEP salvo no cadastro está incompleto ou fora do padrão: informe os 8 números para poder salvar."
+  }
+
   const ufLegada = siglaDaUf(contato.endereco_estado) ? null : (contato.endereco_estado ?? "").trim() || null
   // "Escolha na lista" só para quem pode escolher.
   const ufLegadaAviso = ufLegada && livre("endereco_estado")
@@ -578,7 +609,7 @@ export function CadastroForm({
             aoMudar={(v) => mudar("email_pessoal", v)}
             onBlur={() => setEmailsConferidos(true)}
             erro={erroEmailCampo("email_pessoal")}
-            dica={travadoPelaEntidade("email_pessoal") ? notaTravado : undefined}
+            dica={dicaEmail("email_pessoal")}
             readOnly={!livre("email_pessoal")}
             aria-invalid={invalidoPorTroca("email_pessoal") ? true : undefined}
             descritoPor={["emails-dica", mostrarTroca && campoTroca === "email_pessoal" ? "troca-acesso" : null]}
@@ -596,7 +627,7 @@ export function CadastroForm({
             aoMudar={(v) => mudar("email_corporativo", v)}
             onBlur={() => setEmailsConferidos(true)}
             erro={erroEmailCampo("email_corporativo")}
-            dica={travadoPelaEntidade("email_corporativo") ? notaTravado : undefined}
+            dica={dicaEmail("email_corporativo")}
             readOnly={!livre("email_corporativo")}
             aria-invalid={invalidoPorTroca("email_corporativo") ? true : undefined}
             descritoPor={["emails-dica", mostrarTroca && campoTroca === "email_corporativo" ? "troca-acesso" : null]}
@@ -611,15 +642,22 @@ export function CadastroForm({
               <>
                 É no seu e-mail de acesso — hoje,{" "}
                 <span className="text-foreground font-medium break-all">{emailAcessoHoje}</span> — que
-                chegam o código de acesso, o link de votação e os avisos. Para trocá-lo,{" "}
-                {linkTrocaEmail ? (
-                  <Link href={linkTrocaEmail} className="text-primary font-medium underline underline-offset-4">
-                    peça à secretaria
-                  </Link>
+                chegam o código de acesso, o link de votação e os avisos.{" "}
+                {trocaAqui ? (
+                  "Para trocá-lo, digite o novo e-mail aqui: enviamos um código para ele confirmar a troca."
                 ) : (
-                  "peça à secretaria"
+                  <>
+                    Para trocá-lo,{" "}
+                    {linkTrocaEmail ? (
+                      <Link href={linkTrocaEmail} className="text-primary font-medium underline underline-offset-4">
+                        peça à secretaria
+                      </Link>
+                    ) : (
+                      "peça à secretaria"
+                    )}
+                    .
+                  </>
                 )}
-                .
               </>
             ) : (
               "É no e-mail pessoal (ou, sem ele, no corporativo) que chegam o código de acesso, o link de votação e os avisos."
@@ -737,6 +775,7 @@ export function CadastroForm({
             onBlur={livre("endereco_cep") ? () => void buscarEndereco() : undefined}
             readOnly={!livre("endereco_cep")}
             erro={erroDe("endereco_cep")}
+            dica={dicaCep()}
             descritoPor={["endereco_cep-status"]}
             inputMode="numeric"
             autoComplete="section-endereco postal-code"

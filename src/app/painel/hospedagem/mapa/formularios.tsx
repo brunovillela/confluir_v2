@@ -54,11 +54,22 @@ export function RemanejarForm({
   )
 }
 
-export function CancelarReservaEquipe({ cupomId }: { cupomId: string }) {
+/**
+ * `filaParada`: por que a lista de espera não oferece vaga agora ("a parte
+ * Hospedagem está suspensa", "o portal está fora do ar"), lido pela página na
+ * Área do associado. Com ela, a confirmação não promete a oferta na hora —
+ * como a ação de Cupons, que já não promete (cupons/actions.ts).
+ */
+export function CancelarReservaEquipe({ cupomId, filaParada = null }: { cupomId: string; filaParada?: string | null }) {
   const [estado, formAction, pendente] = useActionState(cancelarReservaEquipeAction, {})
   const envio2 = useEnvioFormulario(formAction, estado, {
     antes: (e) => {
-        confirmarEnvio(e, "Cancelar esta reserva? A vaga vai para a lista de espera.")
+        confirmarEnvio(
+          e,
+          filaParada
+            ? `Cancelar esta reserva? O quarto fica livre, mas a lista de espera está parada (${filaParada}): a vaga só é oferecida quando a Hospedagem e o portal voltarem a ficar habilitados em Filiados › Área do associado.`
+            : "Cancelar esta reserva? A vaga vai para a lista de espera."
+        )
       },
   })
   if (estado.ok) return <span className="text-success-fg text-xs">{estado.ok}</span>

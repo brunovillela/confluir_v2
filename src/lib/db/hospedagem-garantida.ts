@@ -871,6 +871,11 @@ export async function enviarEmailReservaConfirmada(p: {
     link: cupomId ? linkReservaNoPortal(cupomId) : "/portal/hospedagem",
     soSino: true,
     umaVez: true,
+    // A reserva vale no hotel mesmo com a Hospedagem desabilitada no portal.
+    // Quem chama pelo lado do associado (pedido, vaga da lista de espera pelo
+    // portal ou pelo link do e-mail) já é barrado pela parte; então a exceção
+    // só vale, na prática, para a equipe, o hotel (emergencial) e o reenvio.
+    mesmoComParteDesabilitada: true,
   })
   const filiado = await buscarFiliadoPorCpf(p.cpf)
   if (!filiado?.email) return {}

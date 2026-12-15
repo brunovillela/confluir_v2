@@ -56,7 +56,12 @@ fora de 1 a 28.
 <Aviso tipo="atencao" titulo="Gerar avisa os filiados">
   Cada cobrança nova manda um aviso no sino do portal e, para quem não desligou,
   um e-mail. Quem já tinha cobrança daquele mês não é avisado de novo, mas não
-  gere uma competência antiga só para testar.
+  gere uma competência antiga só para testar. A exceção vem de Filiados › Área
+  do associado: com a **Contribuição desabilitada**, as cobranças são geradas,
+  mas ninguém é avisado e o associado não vê o QR; com o **portal fora do ar**,
+  o aviso fica guardado no sino e nenhum e-mail sai. Com os dois ao mesmo
+  tempo, suspender a Contribuição não basta: o portal também precisa voltar ao
+  ar. A tela avisa numa faixa antes de gerar, e o resultado diz o motivo.
 </Aviso>
 
 ## A lista
@@ -90,7 +95,9 @@ o CPF, a data e o valor do pagamento.
 </PassoAPasso>
 
 A tela diz "Baixa registrada; filiado avisado por e-mail." (ou que o aviso ficou só
-no portal). O recebimento entra na remessa Associativa do mês, como descrito
+no portal). Vale a mesma ressalva da geração: com a Contribuição desabilitada, a
+tela diz que o filiado não foi avisado; com o portal fora do ar, que o aviso ficou
+guardado no sino. O recebimento entra na remessa Associativa do mês, como descrito
 abaixo.
 
 ### Desfazer uma baixa errada

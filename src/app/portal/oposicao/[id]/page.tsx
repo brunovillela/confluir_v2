@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation"
 import { ArrowLeft, CheckCircle2, CircleHelp } from "lucide-react"
 
 import { Marca } from "@/components/marca"
+import { CascaDoPortal } from "@/components/portal/guarda-parte"
 import { OQueMudouNoTermo } from "@/components/portal/o-que-mudou-termo"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -233,9 +234,12 @@ export default async function RegistrarOposicaoPage({
   if (vis) {
     return (
       <div className="mx-auto grid w-full max-w-2xl gap-4">
+        {/* Só na casca: a conferência do portal inteiro (ver a lista da Oposição). */}
+        <CascaDoPortal />
         {origem && <GuardarOrigem origem={origem} />}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button variant="ghost" size="sm" asChild className="-ml-2">
+          {/* sm dá 40 px no toque: min-h-11 completa os 44 (DESIGN.md, Botões). */}
+          <Button variant="ghost" size="sm" asChild className="-ml-2 pointer-coarse:min-h-11">
             <Link href="/portal/oposicao">
               <ArrowLeft />
               Contribuição assistencial
@@ -260,7 +264,7 @@ export default async function RegistrarOposicaoPage({
       {origem && <GuardarOrigem origem={origem} />}
       <header className="flex items-center justify-between">
         <Marca tenant={entidade} />
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="ghost" size="sm" asChild className="pointer-coarse:min-h-11">
           <Link href="/portal/oposicao">
             <ArrowLeft />
             Voltar

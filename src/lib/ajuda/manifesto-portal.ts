@@ -45,7 +45,7 @@ export const AREAS_AJUDA_PORTAL: AreaAjuda[] = [
   {
     slug: "cadastro",
     titulo: "Meu cadastro",
-    descricao: "Seus dados pessoais, o vínculo com a empresa e os contatos de emergência",
+    descricao: "Seus dados pessoais, o vínculo com a empresa, os contatos de emergência e a conta bancária",
     icone: "UserPen",
     ...sem,
     disponivel: true,

@@ -3,11 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
-import {
-  ehPedidoDeDesfiliacao,
-  MOTIVO_DESFILIACAO,
-  TITULO_DESFILIACAO,
-} from "@/app/portal/primeiro-acesso/regras"
+import { ehPedidoDeDesfiliacao, MOTIVO_DESFILIACAO } from "@/app/portal/primeiro-acesso/regras"
 import { type EstadoFormAtendimento } from "@/lib/atendimento-constantes"
 import { requireSessaoPortal } from "@/lib/auth"
 import {
@@ -39,8 +35,10 @@ function escrito(fd: FormData, nome: string): string {
  * A página já tira os formulários; isto vale para a aba aberta antes da
  * mudança. Na dúvida (leitura que falhou), grava.
  *
- * `ignorarPrimeiroAcesso`: só para o pedido de desfiliação (a marca
- * MOTIVO_DESFILIACAO) — direito do associado, não espera o primeiro acesso.
+ * `ignorarPrimeiroAcesso`: só na solicitação do pedido de desfiliação já
+ * aberta (a marca MOTIVO_DESFILIACAO, conferida por marcaDaDesfiliacao) —
+ * direito do associado, não espera o primeiro acesso. O pedido em si nasce
+ * em Minha filiação.
  */
 function bloqueio(ignorarPrimeiroAcesso = false): Promise<string | null> {
   return bloqueioDaParte("atendimento", undefined, { ignorarPrimeiroAcesso }).catch(() => null)
@@ -58,15 +56,30 @@ async function marcaDaDesfiliacao(fd: FormData, id: string, cpf: string): Promis
 }
 
 export async function abrirAtendimentoAction(_prev: EstadoFormAtendimento, fd: FormData): Promise<EstadoFormAtendimento> {
+  // Aba aberta antes da mudança com o pedido de desfiliação antigo (o campo
+  // oculto da marca): daqui ele sairia como solicitação comum, sem o motivo e
+  // sem contar como pedido em andamento. Antes de qualquer leitura ou
+  // gravação, a pessoa vai a Minha filiação, onde o pedido sai certo — o
+  // formulário antigo não tinha nada escrito por ela além do que o pedido
+  // de lá pede de novo.
+  if (campo(fd, "motivo") === MOTIVO_DESFILIACAO) redirect("/portal/desfiliacao")
   // Só o próprio filiado (a visualização pela gestão é somente leitura).
   const { filiado } = await requireSessaoPortal()
-  // Pedido de desfiliação (campo oculto do link de Minha filiação): a marca
-  // dispensa só o primeiro acesso pendente — Atendimento e portal valem. O
-  // resumo, o servidor fixa: a marca não abre o Atendimento para outro assunto.
-  const desfiliacao = campo(fd, "motivo") === MOTIVO_DESFILIACAO
-  const titulo = desfiliacao ? TITULO_DESFILIACAO : campo(fd, "titulo")
-  const tituloEscrito = desfiliacao ? TITULO_DESFILIACAO : escrito(fd, "titulo")
-  const recusa = await bloqueio(desfiliacao)
+  const titulo = campo(fd, "titulo")
+  const tituloEscrito = escrito(fd, "titulo")
+  // O resumo "Desfiliação…" faria da solicitação comum o pedido de
+  // desfiliação (ehPedidoDeDesfiliacao): nenhuma solicitação comum nasce com
+  // ele. Quem o digitou — ou a aba antiga da página pública de desistência,
+  // que o preenchia — recebe o aviso no campo, sem perder o que escreveu (um
+  // redirect aqui descartaria o texto sem dizer nada).
+  if (ehPedidoDeDesfiliacao(titulo)) {
+    return {
+      erro: "Para pedir a desfiliação, use Minha filiação, no menu. Se o assunto é outro, mude o resumo.",
+      campo: "titulo",
+      valores: { assunto: campo(fd, "assunto"), titulo: tituloEscrito, texto: escrito(fd, "texto") },
+    }
+  }
+  const recusa = await bloqueio()
   if (recusa) {
     return {
       erro: recusa,
@@ -91,9 +104,7 @@ export async function abrirAtendimentoAction(_prev: EstadoFormAtendimento, fd: F
     }
   }
   revalidatePath("/portal/atendimento")
-  // Com a marca, a solicitação abre mesmo com o primeiro acesso pendente (o
-  // portão a deixa passar), e a pessoa vê a confirmação do envio.
-  redirect(`/portal/atendimento/${r.id}?aberta=1${desfiliacao ? `&motivo=${MOTIVO_DESFILIACAO}` : ""}`)
+  redirect(`/portal/atendimento/${r.id}?aberta=1`)
 }
 
 export async function responderAtendimentoPortalAction(_prev: EstadoFormAtendimento, fd: FormData): Promise<EstadoFormAtendimento> {

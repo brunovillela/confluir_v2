@@ -36,6 +36,9 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
+// Os dois formulários do Sair levam data-sair-da-conta: é por ela que a
+// guarda de alterações não salvas (GuardaDeSaida, na Área do associado)
+// pergunta antes de encerrar a sessão.
 import { sairDoPainel } from "@/lib/actions/sessao";
 import type { Modulo } from "@/lib/permissoes";
 import { iniciais } from "@/lib/texto";
@@ -212,7 +215,7 @@ export function AppSidebar({
                 </SidebarMenuItem>
               ))}
               <SidebarMenuItem>
-                <form action={sairDoPainel}>
+                <form action={sairDoPainel} data-sair-da-conta>
                   <SidebarMenuButton
                     type="submit"
                     className="text-destructive w-full opacity-90"
@@ -298,7 +301,7 @@ export function AppSidebar({
                     </>
                   )}
                   <DropdownMenuSeparator />
-                  <form action={sairDoPainel}>
+                  <form action={sairDoPainel} data-sair-da-conta>
                     <DropdownMenuItem variant="destructive" asChild>
                       {/* eslint-disable-next-line no-restricted-syntax -- item do menu da conta (DropdownMenuItem asChild) que envia o formulário de saída: o visual vem do item */}
                       <button type="submit" className="w-full">

@@ -9,7 +9,8 @@ import { getSessaoPainel, requireSessaoPortal } from "@/lib/auth"
 import { motivoDesfiliacaoValido, rotuloMotivoDesfiliacao } from "@/lib/churn-constantes"
 import { pedidoPendente, registrarPedidoPortal } from "@/lib/db/filiacao-pedidos-portal"
 import { abrirAtendimento } from "@/lib/db/portal-atendimentos"
-import { bloqueioDaParte } from "@/lib/db/portal-partes"
+import { bloqueioDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
+import { opcoesPadrao } from "@/lib/portal-partes-constantes"
 import { type EstadoForm } from "@/lib/contas"
 import {
   confirmouDesistencia,
@@ -17,7 +18,7 @@ import {
   registrarDesistenciaColetiva,
 } from "@/lib/db/desistencia-coletiva"
 import { podeAcessar } from "@/lib/permissoes"
-import { requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
+import { getVisualizacaoPortal, requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
 /**
  * Desistência da FILIAÇÃO COLETIVA pela área do filiado — só é permitida a
@@ -51,7 +52,8 @@ export async function desistirFiliacaoColetiva(
 
 /**
  * Link de desistência do filiado em visualização, para a gestão copiar e
- * mandar ao trabalhador (o lote coletivo não envia e-mail). Só na
+ * mandar ao trabalhador (quem não tem e-mail no cadastro não recebe o e-mail
+ * do processo). Só na
  * visualização "Ver como filiado" e só para quem cuida da filiação.
  */
 export async function linkDesistenciaAction(): Promise<{ erro?: string; link?: string }> {
@@ -70,8 +72,15 @@ export async function linkDesistenciaAction(): Promise<{ erro?: string; link?: s
  * estruturado, com o motivo em lista fechada, para a equipe iniciar a
  * desfiliação pela ficha — o motivo vai para os vínculos, e o churn deixa de
  * ficar sem motivo.
+ *
+ * A opção da entidade (Área do associado › Minha filiação › formulário do
+ * pedido pelo portal) vale também aqui, não só na página: uma aba aberta
+ * antes de a entidade desligá-la, ou um envio repetido, não abre o pedido.
  */
 export async function pedirDesfiliacaoAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  // Sessão REAL do associado: na visualização da gestão nada é enviado (a
+  // gestão não pede a desfiliação por ele, nem grava em nome de quem vê).
+  if ((await getVisualizacaoPortal())?.preview) return { erro: "Visualização da gestão é somente leitura." }
   const { filiado } = await requireSessaoPortal()
   const motivo = String(fd.get("motivo_desfiliacao") ?? "")
   if (!motivoDesfiliacaoValido(motivo) || motivo === "falecimento") {
@@ -82,6 +91,16 @@ export async function pedirDesfiliacaoAction(_prev: EstadoForm, fd: FormData): P
   // Direito do associado: o primeiro acesso pendente não barra; o Atendimento suspenso, sim.
   const recusa = await bloqueioDaParte("atendimento", undefined, { ignorarPrimeiroAcesso: true }).catch(() => null)
   if (recusa) return { erro: recusa }
+  // A mesma folga da página: na dúvida (leitura que falhou), vale o de sempre.
+  // A mensagem se explica sozinha — a aba aberta antes da mudança ainda mostra
+  // o texto antigo, e O sindicato pode estar fora do menu; ao recarregar, a
+  // página traz a orientação da entidade e o contato.
+  const opcoes = await opcoesDaParte("desfiliacao").catch(() => opcoesPadrao("desfiliacao"))
+  if (!opcoes.solicitacao_online) {
+    return {
+      erro: "A entidade não recebe mais o pedido de desfiliação pelo portal. Recarregue a página para ver como pedir.",
+    }
+  }
   if (await pedidoPendente(filiado.filiacaoId, "desfiliacao")) {
     return { erro: "Você já tem um pedido de desfiliação em andamento. Acompanhe pelo Atendimento." }
   }

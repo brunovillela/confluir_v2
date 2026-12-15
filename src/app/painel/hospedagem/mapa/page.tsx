@@ -21,7 +21,9 @@ import {
   hojeEmSP,
   somarDias,
 } from "@/lib/hospedagem-garantida-constantes"
+import { configDoPortal } from "@/lib/db/portal-partes"
 import { podeAcessar } from "@/lib/permissoes"
+import { fraseDaParada, paradaNoPortal } from "@/lib/portal-partes-constantes"
 
 import { CancelarReservaEquipe, RemanejarForm } from "./formularios"
 import { avisoIndisponivel } from "@/lib/mensagens-sistema"
@@ -86,6 +88,18 @@ export default async function MapaHospedesPage({
     // a lista de espera nunca derruba o mapa
   }
   const mapa = await mapaDaNoite(hotel, noite)
+  // A lista de espera só oferece a vaga com a Hospedagem e o portal
+  // habilitados (a mesma regra de processarFilaDeEspera): parada, a
+  // confirmação de cancelar diz quando a vaga sai. Só para quem cancela; na
+  // dúvida (leitura falhou), a frase de sempre.
+  const filaParada = podeGerir
+    ? await configDoPortal()
+        .then((cfg) => {
+          const parada = paradaNoPortal({ portal: cfg.partes.portal.estado, parte: cfg.partes.hospedagem.estado })
+          return parada ? fraseDaParada("hospedagem", parada) : null
+        })
+        .catch(() => null)
+    : null
   const hospedes = mapa.quartos.reduce((n, q) => n + q.hospedes.length, 0)
   const base = `/painel/hospedagem/mapa?hotel=${hotel.id}`
 
@@ -199,7 +213,7 @@ export default async function MapaHospedesPage({
                               quartoAtual={q.quarto}
                               totalQuartos={mapa.totalQuartos}
                             />
-                            <CancelarReservaEquipe cupomId={h.cupomId} />
+                            <CancelarReservaEquipe cupomId={h.cupomId} filaParada={filaParada} />
                           </div>
                         )}
                       </li>

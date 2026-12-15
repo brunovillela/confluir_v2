@@ -121,8 +121,10 @@ export function FiliarForm({ ajuda }: { ajuda: React.ReactNode }) {
       <Card>
         <CardContent className="grid gap-4 pt-6 text-center">
           <h2 className="text-xl font-semibold">Você já é filiado(a){resultado.nome ? `, ${resultado.nome.split(" ")[0]}` : ""}!</h2>
+          {/* A carteirinha só com a parte no portal (Filiados › Área do associado). */}
           <p className="text-base">
-            Não precisa preencher a ficha de novo. Seus dados e sua carteirinha ficam na Área do associado.
+            Não precisa preencher a ficha de novo. Seus dados{resultado.comCarteirinha ? " e sua carteirinha" : ""} ficam
+            na Área do associado.
           </p>
           <Button asChild size="lg">
             <Link href="/portal">Ir para a Área do associado</Link>

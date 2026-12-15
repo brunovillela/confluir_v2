@@ -61,11 +61,18 @@ export async function inscreverAction(
 
   // Recibo no sino (e e-mail, se confirmada) depois da resposta (A122).
   if (!jaInscrito && inscricaoId && situacao) {
+    // A frase "se não puder ir" do e-mail segue a opção de cancelar pelo
+    // portal. Lida aqui, ainda na requisição (a mesma leitura da trava acima);
+    // falhando, vale a frase de sempre.
+    const { permitir_cancelar: permitirCancelar } = await opcoesDaParte("eventos").catch(() => ({
+      permitir_cancelar: true,
+    }))
     depoisDaResposta(() =>
       avisarReciboInscricao(
         evento,
         { id: inscricaoId, token: token ?? null, situacao },
-        { cpf: filiado.cpf, nome: filiado.nome_completo, email: filiado.email }
+        { cpf: filiado.cpf, nome: filiado.nome_completo, email: filiado.email },
+        { permitirCancelar }
       )
     )
   }

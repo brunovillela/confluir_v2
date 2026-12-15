@@ -80,7 +80,9 @@ como colunas. Cada coluna mostra quantos estão parados ali e há quanto tempo
   <Passo titulo="Avance a etapa">
     Em cada filiado, o botão com o **nome da próxima etapa** e uma seta avança para
     ela: "A informar à fonte", "Aguardando fonte", "Ativo" ou "Inativo". O avanço é
-    imediato, sem confirmação. O sistema carimba a data do marco e registra um
+    imediato; a exceção é o "Aguardando fonte" com **Avisar o filiado** marcado,
+    que antes mostra a caixa **O trabalhador será avisado por e-mail** (veja
+    abaixo). O sistema carimba a data do marco e registra um
     apontamento no **prontuário** do filiado ("Etapa avançada: X → Y"). A tela
     volta com "Etapa avançada.". No perfil, o mesmo botão se chama **Avançar
     etapa**.
@@ -107,7 +109,14 @@ como colunas. Cada coluna mostra quantos estão parados ali e há quanto tempo
   oposição, e nenhum aviso sai (nem sino nem e-mail) se ela tem outro cadastro Ativo com
   o mesmo CPF. A
   passagem de **Desfiliação não informada à fonte** para **aguarda fonte** também
-  avisa.
+  avisa: a pessoa recebe por e-mail que a empresa foi informada da desfiliação,
+  mesmo com o portal fora do ar. Antes desse avanço aparece a caixa de
+  advertência **O trabalhador será avisado por e-mail** (no lote, com a
+  quantidade): confirme em **Avançar e avisar**. A entidade pode desligar esse
+  e-mail em [Área do associado](/painel/ajuda/filiados/area-do-associado) ›
+  Minha filiação: aí a caixa não aparece e o aviso não sai por e-mail — fica
+  no sino do portal, que quem está em desfiliação não vê (ele vê a etapa no
+  acompanhamento quando entra), e vai ao celular de quem ligou as notificações.
 
   Nesses avanços o botão vem com a caixa **Avisar o filiado** (no lote, **Avisar os
   filiados**), marcada. Desmarque para um acerto sem aviso: o prontuário registra "(sem aviso ao filiado)".
@@ -147,7 +156,8 @@ cartão **Pedidos pelo portal** da ficha:
   anotação opcional.
 
 Tudo fica no prontuário. Quando a desfiliação avança para *Desfiliação aguarda
-fonte*, o filiado recebe o aviso de que a empresa foi informada.
+fonte*, o filiado recebe o aviso de que a empresa foi informada (por e-mail,
+com a caixa de advertência antes; veja acima).
 
 ## Erros comuns
 

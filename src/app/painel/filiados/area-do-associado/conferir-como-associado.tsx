@@ -7,6 +7,7 @@ import { Eye, Loader2 } from "lucide-react"
 import { FiliadoPicker } from "@/components/filiado-picker"
 import { Button } from "@/components/ui/button"
 import { iniciarVisualizacaoFiliado } from "@/lib/actions/visualizacao"
+import { juntarTitulos, partesAlteradas } from "@/lib/area-do-associado-alteracoes"
 
 function BotaoVer() {
   const { pending } = useFormStatus()
@@ -22,6 +23,11 @@ function BotaoVer() {
  * "Ver como filiado" a partir daqui: escolhe a pessoa e abre o portal dela
  * em somente leitura (o mesmo fluxo do botão "Visualizar área" do cadastro).
  * A busca é a do módulo Filiados, que já exige a permissão.
+ *
+ * Com cartão alterado e não salvo, não abre: a conferência mostra o que está
+ * SALVO, e conferir a mudança por salvar enganaria quem confere (molde da
+ * guarda do envio de Ofícios). Sem "abrir mesmo assim": a visualização sai
+ * desta página, e a mudança se perderia.
  */
 export function ConferirComoAssociado() {
   const [erro, setErro] = useState<string | null>(null)
@@ -34,7 +40,19 @@ export function ConferirComoAssociado() {
         if (!new FormData(e.currentTarget).get("filiacaoId")) {
           e.preventDefault()
           setErro("Escolha um filiado na busca.")
-        } else setErro(null)
+          return
+        }
+        const pendentes = partesAlteradas()
+        if (pendentes.length > 0) {
+          e.preventDefault()
+          setErro(
+            `Há alterações não salvas em ${juntarTitulos(pendentes)}. A conferência mostra o que está salvo: salve ${
+              pendentes.length === 1 ? "esse cartão" : "esses cartões"
+            } (ou desfaça a mudança) e clique de novo.`
+          )
+          return
+        }
+        setErro(null)
       }}
     >
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">

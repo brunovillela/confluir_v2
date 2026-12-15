@@ -13,13 +13,19 @@ import { Button } from "@/components/ui/button"
  * no lugar do conteúdo, o convite para concluí-lo, levando a página de agora
  * como destino. As rotas que abrem de qualquer jeito (o próprio primeiro
  * acesso, Meu cadastro, Privacidade e dados, os direitos com prazo — entre
- * eles a Votação —, as preferências de avisos, a Ajuda, O sindicato, o
- * pedido de desfiliação pelo Atendimento e, só para cancelar, Hospedagem e
- * Eventos) passam direto — ver ROTAS_LIVRES_DO_PRIMEIRO_ACESSO.
+ * eles a Votação e Minha filiação —, as preferências de avisos, a Ajuda, O
+ * sindicato, a solicitação do pedido de desfiliação no Atendimento e, só para
+ * cancelar, Hospedagem e Eventos) passam direto — ver
+ * ROTAS_LIVRES_DO_PRIMEIRO_ACESSO.
  *
  * A escolha é no cliente, pelo caminho atual, como no PortalForaDoAr: o
  * layout não re-renderiza ao navegar. As ações que concluem um passo
- * revalidam o layout, e o portão some na hora. A ida é por <a> (carga
+ * revalidam o layout, e o portão some na hora. Por isso a página por trás
+ * roda no servidor de qualquer jeito — menos o Início, que é a abertura do
+ * app e o que mais consulta: com pendência (fora do "Ver como filiado"), ele
+ * devolve só o CascaDoPrimeiroAcesso, sem montar os blocos. Página nova que
+ * consulte muito deve fazer o mesmo, com a régua do portão
+ * (livreDoPrimeiroAcesso com o caminho e a busca). A ida é por <a> (carga
  * inteira, não navegação do roteador): se o primeiro acesso já tiver sido
  * concluído em outra aba, a casca volta atualizada em vez de mostrar o
  * portão de novo.
@@ -43,7 +49,9 @@ export function GuardaPrimeiroAcesso({
   const busca = useSearchParams()
   const q = busca.toString()
   const atual = q ? `${pathname}?${q}` : pathname
-  // Com a busca: o pedido de desfiliação pelo Atendimento passa pela marca (?motivo=desfiliacao).
+  // Com a busca: a solicitação do pedido de desfiliação passa pela marca
+  // (?motivo=desfiliacao), e o endereço antigo do pedido também, até a página
+  // do Atendimento levá-lo a Minha filiação.
   if (!resumo || livreDoPrimeiroAcesso(atual)) {
     return <CascaConhecePendencia.Provider value={Boolean(resumo)}>{children}</CascaConhecePendencia.Provider>
   }
@@ -104,6 +112,17 @@ export function GuardaPrimeiroAcesso({
  * com a casca sem o portão até recarregar — vendo só "pausas" sem motivo.
  */
 const CascaConhecePendencia = createContext(false)
+
+/**
+ * A casca sabe do primeiro acesso pendente? Para o que se desenha no cliente
+ * dentro da casca sem passar pelo servidor da página — a tela de erro do
+ * portal escolhe por aqui o canal com o sindicato (o Atendimento espera o
+ * primeiro acesso). No "Ver como filiado" com pendência também é true: a tela
+ * mostra o que o associado vê. Fora da casca, false.
+ */
+export function useCascaConhecePendencia(): boolean {
+  return useContext(CascaConhecePendencia)
+}
 
 /**
  * Posto pelo GuardaParte (layout de cada seção, que se refaz ao entrar nela)

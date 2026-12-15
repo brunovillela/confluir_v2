@@ -67,7 +67,11 @@ export default async function PortalPage({
       <AuthShell rodape={RODAPE}>
         <Card>
           <CardHeader>
-            <CardTitle>Portal do Associado</CardTitle>
+            {/* Títulos para o leitor de tela, como na entrada (portal-login-form)
+                e na manutenção (manutencao-portal): o visual não muda. */}
+            <CardTitle role="heading" aria-level={1}>
+              Portal do Associado
+            </CardTitle>
             <CardDescription>Temporariamente indisponível.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
@@ -75,7 +79,9 @@ export default async function PortalPage({
               <AlertDescription>{mensagemDaSituacao("portal", portal)}</AlertDescription>
             </Alert>
             <div className="grid gap-2">
-              <p className="text-sm font-medium">Fale com o sindicato</p>
+              <p role="heading" aria-level={2} className="text-sm font-medium">
+                Fale com o sindicato
+              </p>
               <CanaisDaEntidade canais={canais} />
             </div>
             {/* A oposição tem prazo legal e entrada própria: não sai do ar. */}
@@ -105,8 +111,9 @@ export default async function PortalPage({
     redirect(vis.preview ? destino : await destinoAoEntrar(vis.filiado, destino))
   }
 
-  // Entrou pelo botão do e-mail, mas a filiação não está ativa (ex.: filiação
-  // coletiva em andamento, A4): explica, em vez de mostrar a entrada muda.
+  // Entrou pelo botão do e-mail, mas a filiação não está ativa nem em
+  // processo (quem está em processo, inclusive na coletiva, vai antes ao
+  // acompanhamento, logo abaixo): explica, em vez de mostrar a entrada muda.
   // Só aparece para a sessão do próprio dono do CPF.
   // Em processo (filiação, coletiva ou desfiliação em andamento): a página de
   // acompanhamento, com a etapa e o atendimento (item 24).

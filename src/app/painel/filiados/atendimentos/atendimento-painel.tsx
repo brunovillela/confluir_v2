@@ -5,11 +5,13 @@ import { ConversaAtendimento, SituacaoAtendimentoBadge } from "@/components/aten
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { conversaComMarcos, type Atendimento, type MensagemAtendimento } from "@/lib/db/portal-atendimentos"
-import { configDaParte } from "@/lib/db/portal-partes"
+import { configDoPortal } from "@/lib/db/portal-partes"
 import { getSessaoPainel } from "@/lib/auth"
 import { formatarCpf } from "@/lib/cpf"
 import { moduloDaRota, podeAcessarModulo } from "@/lib/permissoes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
+import { paradaNoPortal } from "@/lib/portal-partes-constantes"
+import { PRAZO_REABRIR_DIAS } from "@/lib/atendimento-constantes"
 
 import { RespostaAtendimentoForm } from "./resposta-form"
 
@@ -28,16 +30,32 @@ export async function AtendimentoPainel({
   mensagens: MensagemAtendimento[]
   mostrarCabecalho?: boolean
 }) {
-  // Uma leitura (com cache por requisição) para o prazo e o estado da parte.
-  const parte = await configDaParte("atendimento").catch(() => null)
+  // Uma leitura (com cache por requisição) para o prazo, o estado da parte e o
+  // do portal inteiro. Na dúvida (leitura falhou), tudo como sempre.
+  const cfg = await configDoPortal().catch(() => null)
+  const parte = cfg?.partes.atendimento
+  const portal = cfg?.partes.portal
   const prazoReabrirDias = parte?.opcoes.prazo_reabrir_dias
   // Desabilitado em Filiados › Área do associado: a conversa some do portal e
   // o aviso da resposta não sai (nem e-mail) — quem responde precisa saber.
   const desabilitadoNoPortal = parte?.estado === "desabilitada"
+  // Portal fora do ar: o associado não entra, o aviso da resposta fica só no
+  // sino (sem e-mail) e o prazo para reabrir, se houver, corre do mesmo
+  // jeito. Com o Atendimento também desabilitado, a faixa dele já diz que
+  // nada chega.
+  const portalForaDoAr = !desabilitadoNoPortal && portal?.estado === "desabilitada"
+  // Prazo zero: ele não reabre pelo portal, e a faixa não fala de prazo
+  // (o mesmo padrão do formulário de resposta).
+  const reabrePeloPortal = (prazoReabrirDias ?? PRAZO_REABRIR_DIAS) > 0
+  const voltaDoPortal = portalForaDoAr && portal?.retornoPrevisto ? ` (volta em ${formatarData(portal.retornoPrevisto)})` : ""
+  // Envio pelo portal parado (Atendimento suspenso ou desabilitado, portal em
+  // consulta ou fora do ar): o portal recusa a reabertura (bloqueioDaParte), e
+  // a confirmação de concluir não pode prometê-la.
+  const envioParado = !!parte && !!portal && paradaNoPortal({ portal: portal.estado, parte: parte.estado }) !== null
   // O link para mudar só para quem abre a Área do associado (filiacao_gestao);
   // quem atende pela Saúde ou pelas Demandas lê a quem pedir.
   const AREA = "/painel/filiados/area-do-associado"
-  const podeMudar = desabilitadoNoPortal
+  const podeMudar = desabilitadoNoPortal || portalForaDoAr
     ? await getSessaoPainel()
         .then((sessao) => {
           const modulo = moduloDaRota(AREA)
@@ -92,7 +110,9 @@ export async function AtendimentoPainel({
           <TriangleAlert aria-hidden />
           <AlertTitle>O Atendimento está desabilitado no portal</AlertTitle>
           <AlertDescription>
-            O associado não vê esta conversa e a resposta escrita aqui não chega a ele — nem pelo sino, nem por e-mail.{" "}
+            O associado não vê esta conversa no portal e a resposta escrita aqui não chega a ele — nem pelo sino, nem
+            por e-mail. Se ele ainda está com a filiação ou a desfiliação em andamento, vê a conversa na página de
+            acompanhamento, mas só se voltar a ela.{" "}
             {podeMudar ? (
               <>
                 Avise-o por outro canal ou mude o Atendimento para suspenso em{" "}
@@ -108,10 +128,38 @@ export async function AtendimentoPainel({
         </Alert>
       )}
 
+      {portalForaDoAr && (
+        <Alert variant="warning">
+          <TriangleAlert aria-hidden />
+          <AlertTitle>O portal está fora do ar{voltaDoPortal}</AlertTitle>
+          <AlertDescription>
+            A resposta fica guardada e o associado só a vê quando o portal voltar.{" "}
+            {reabrePeloPortal ? "Nenhum e-mail sai, e o prazo para ele reabrir continua correndo." : "Nenhum e-mail sai."}{" "}
+            {podeMudar ? (
+              <>
+                Se for urgente, avise-o por outro canal. Para pôr o portal no ar de novo, use{" "}
+                <Link href={`${AREA}#parte-portal`} className="underline underline-offset-2">
+                  Filiados › Área do associado
+                </Link>
+                .
+              </>
+            ) : (
+              "Se for urgente, avise-o por outro canal ou peça a quem gerencia a Área do associado."
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Conversa com o filiado</CardTitle>
-          <CardDescription className="text-xs">O que a entidade escreve aqui aparece no portal e dispara um aviso ao filiado.</CardDescription>
+          <CardDescription className="text-xs">
+            {portalForaDoAr
+              ? "O que a entidade escreve aqui fica guardado e aparece no portal quando ele voltar."
+              : desabilitadoNoPortal
+                ? "Hoje o que se escreve aqui não chega ao filiado (veja o aviso acima)."
+                : "O que a entidade escreve aqui aparece no portal e dispara um aviso ao filiado."}
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
           {/* Mesma linha do tempo do portal (aberta, primeira resposta, encerrada…), do lado da entidade. */}
@@ -124,6 +172,7 @@ export async function AtendimentoPainel({
             atendimentoId={a.id}
             concluida={a.situacao === "concluida"}
             prazoReabrirDias={prazoReabrirDias}
+            envioParado={envioParado}
           />
         </CardContent>
       </Card>

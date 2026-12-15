@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import { ChevronDown, Inbox, Info, Reply } from "lucide-react"
 
-import { MOTIVO_DESFILIACAO } from "@/app/portal/primeiro-acesso/regras"
+import { ehPedidoDeDesfiliacao, MOTIVO_DESFILIACAO } from "@/app/portal/primeiro-acesso/regras"
 import { SituacaoAtendimentoBadge } from "@/components/atendimento/conversa"
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { CabecalhoPagina } from "@/components/portal/cabecalho-pagina"
@@ -13,17 +14,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import {
   PEDIDOS_SAUDE,
   assuntoAtendimento,
+  assuntoOferecido,
   assuntoSigiloso,
   assuntosPorExtenso,
   pedidoSaude,
   prazoLegivel,
-  type AssuntoAtendimento,
 } from "@/lib/atendimento-constantes"
 import { hojeSP } from "@/lib/db/comum"
 import { registrosDoCpf } from "@/lib/db/filiado-portal"
 import { meusAtendimentos, regrasDoAtendimento, type Atendimento } from "@/lib/db/portal-atendimentos"
 import { bloqueioDaParte, estadoDaParte } from "@/lib/db/portal-partes"
 import { minhasCats } from "@/lib/db/saude-portal"
+import { canaisDoSindicato } from "@/lib/db/sindicato-portal"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { cn } from "@/lib/utils"
 import { requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
@@ -44,24 +46,15 @@ type Parametros = {
   /** Saúde, pedido "copia_cat": a CAT do próprio filiado. */
   cat?: string | string[]
   nova?: string | string[]
-  /** "desfiliacao": o pedido vem de Minha filiação e passa pelo primeiro acesso pendente. */
+  /**
+   * "desfiliacao": endereço antigo do pedido de desfiliação (de quando ele
+   * nascia aqui). Hoje o pedido nasce em Minha filiação, e a página leva para lá.
+   */
   motivo?: string | string[]
 }
 
 function um(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v
-}
-
-/**
- * O assunto que o link pré-escolhe entre os que a entidade oferece (Área do
- * associado): o próprio; fora da lista, "Outro assunto" ou, sem ele, o
- * primeiro — quem chega de outra página encontra o formulário pronto e troca
- * se quiser.
- */
-function assuntoOferecido(pedido: AssuntoAtendimento, oferecidos: readonly AssuntoAtendimento[]): AssuntoAtendimento | null {
-  if (oferecidos.includes(pedido)) return pedido
-  if (oferecidos.includes("outro")) return "outro"
-  return oferecidos[0] ?? null
 }
 
 /**
@@ -87,27 +80,33 @@ async function tituloDoPedidoSaude(codigo: string | undefined, catId: string | u
  * solicitações vê primeiro a lista — as respondidas, que esperam por ele, no
  * topo e em destaque — com o formulário recolhido atrás de "Nova
  * solicitação" (A95/A96); quem não tem nenhuma, ou chega por um link com o
- * assunto já escolhido (?assunto=&titulo=, A23; ?nova=1), vê o formulário
- * aberto.
+ * assunto pedido (?assunto=&titulo=, A23; ?nova=1), vê o formulário aberto —
+ * com o assunto já escolhido, se a entidade o oferece (assuntoOferecido).
  *
  * Área do associado: o formulário oferece só os assuntos e o anexo que a
  * entidade escolheu; com o Atendimento suspenso (ou o portal em modo de
  * consulta), "Nova solicitação" dá lugar ao aviso e a lista segue.
  */
 export default async function PortalAtendimentoPage({ searchParams }: { searchParams: Promise<Parametros> }) {
+  const p = await searchParams
+  // Endereço antigo do pedido de desfiliação (um link salvo, um e-mail
+  // antigo, uma aba aberta antes da mudança): o pedido nasce em Minha
+  // filiação, com o motivo e sem se repetir. São dois: o da marca
+  // (?motivo=desfiliacao) e o da página pública de desistência, sem ela
+  // (?assunto=cadastro&titulo=Desfiliação) — o resumo, aqui, faria da
+  // solicitação comum o pedido. Antes do "indisponível": Minha filiação nunca
+  // fica sem caminho, mesmo com o Atendimento desabilitado. A marca segue
+  // valendo só na solicitação já aberta (/portal/atendimento/<id>).
+  if (um(p.motivo) === MOTIVO_DESFILIACAO || ehPedidoDeDesfiliacao(um(p.titulo))) redirect("/portal/desfiliacao")
   // Desabilitado: o "indisponível" antes de qualquer leitura — o layout
   // renderiza junto com esta página e não a impede de rodar.
   const indisponivel = await paginaIndisponivel("atendimento")
   if (indisponivel) return indisponivel
   const { filiado, preview } = await requireVisualizacaoPortal()
-  const p = await searchParams
-  // Pedido de desfiliação (marca do botão de Minha filiação): só o primeiro
-  // acesso pendente deixa de parar o envio; o resto da régua continua.
-  const desfiliacao = um(p.motivo) === MOTIVO_DESFILIACAO
   const [{ lista, disponivel }, regras, bloqueio, sindicato] = await Promise.all([
     meusAtendimentos(filiado.cpf),
     regrasDoAtendimento(),
-    bloqueioDaParte("atendimento", undefined, { ignorarPrimeiroAcesso: desfiliacao }).catch(() => null),
+    bloqueioDaParte("atendimento").catch(() => null),
     estadoDaParte("sindicato").catch(() => "habilitada" as const),
   ])
   const hoje = hojeSP()
@@ -116,17 +115,30 @@ export default async function PortalAtendimentoPage({ searchParams }: { searchPa
   const pedido = assuntoAtendimento(um(p.assunto))?.chave ?? null
   const assuntoInicial = pedido ? assuntoOferecido(pedido, regras.assuntos) : null
   // Saúde (RIPD de saúde, R2): `titulo` da URL é ignorado; o resumo sai do
-  // código do pedido, montado aqui no servidor.
+  // código do pedido, montado aqui no servidor — e só com a Saúde escolhida
+  // (assuntoInicial === pedido). Sem a Saúde entre os assuntos, o resumo
+  // clínico não vai a outro assunto, que viraria Demanda da equipe geral.
   const tituloInicial =
     (assuntoSigiloso(pedido)
-      ? await tituloDoPedidoSaude(um(p.pedido), um(p.cat), filiado.cpf)
+      ? assuntoInicial === pedido
+        ? await tituloDoPedidoSaude(um(p.pedido), um(p.cat), filiado.cpf)
+        : null
       : um(p.titulo)?.trim().replace(/\s+/g, " ").slice(0, 140)) || null
-  const abrirFormulario = lista.length === 0 || um(p.nova) === "1" || !!assuntoInicial || !!tituloInicial
+  // O link pediu um assunto: o formulário abre mesmo sem ele oferecido, para
+  // a pessoa escolher (em vez da lista com o formulário recolhido).
+  const abrirFormulario = lista.length === 0 || um(p.nova) === "1" || !!pedido || !!tituloInicial
   // Sem assunto a oferecer (ex.: só "Saúde" marcado e a Saúde suspensa), também não há o que abrir.
   const semEnvio =
     bloqueio ?? (regras.assuntos.length === 0 ? "No momento não há assunto aberto para novas solicitações pelo portal." : null)
+  // Sem O sindicato, o aviso é o único caminho até a entidade: os contatos
+  // dela vêm junto (só lidos nesse caso).
   const avisoSemEnvio = semEnvio ? (
-    <AvisoEnvioParado titulo="Novas solicitações paradas" mensagem={semEnvio} canais={sindicato !== "desabilitada"} />
+    <AvisoEnvioParado
+      titulo="Novas solicitações paradas"
+      mensagem={semEnvio}
+      canais={sindicato !== "desabilitada"}
+      contatos={sindicato === "desabilitada" ? await canaisDoSindicato().catch(() => null) : undefined}
+    />
   ) : null
 
   const abertas = lista.filter((a) => a.situacao !== "concluida")
@@ -147,7 +159,6 @@ export default async function PortalAtendimentoPage({ searchParams }: { searchPa
       preview={preview}
       assuntos={regras.assuntos}
       permitirAnexo={regras.permitirAnexo}
-      motivo={desfiliacao ? MOTIVO_DESFILIACAO : null}
     />
   )
 

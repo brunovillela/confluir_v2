@@ -14,8 +14,9 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { oQueAcontece, situacaoDoLink } from "@/lib/db/desistencia-coletiva"
+import { comprovanteEnviadoDaUrl, fraseDoComprovante } from "@/lib/desistencia-coletiva-link"
 import { emailContatoEntidade, nomeEntidade } from "@/lib/db/organizacao"
-import { configDoPortal } from "@/lib/db/portal-partes"
+import { bloqueioDaParte, configDoPortal } from "@/lib/db/portal-partes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { opcoesPadrao } from "@/lib/portal-partes-constantes"
 
@@ -51,30 +52,44 @@ function decodificar(v: string): string {
  *
  * A desistência em si NUNCA depende da Área do associado (prazo legal). Só o
  * botão do pedido segue a escolha da entidade (Minha filiação ›
- * "Botão para pedir a desfiliação") e some com o Atendimento desabilitado ou
- * o portal fora do ar — aí fica o contato da entidade.
+ * "Formulário para pedir a desfiliação pelo portal") e some com o Atendimento
+ * desabilitado ou o portal fora do ar — aí fica o contato da entidade. Com o
+ * Atendimento suspenso, ou com o portal em modo de consulta, some também (a
+ * mesma régua de Minha filiação): a página diz que o pedido pelo portal está
+ * pausado, com o porquê, e dá o contato.
  */
 export default async function DesistirPage({
   params,
   searchParams,
 }: {
   params: Promise<{ token: string }>
-  searchParams: Promise<{ feito?: string | string[] }>
+  searchParams: Promise<{ feito?: string | string[]; email?: string | string[] }>
 }) {
   const token = decodificar((await params).token)
-  const { feito } = await searchParams
-  const [situacao, entidade, email, portal] = await Promise.all([
+  const { feito, email: marcaEmail } = await searchParams
+  // Logo depois de confirmar, a action diz se o comprovante saiu (email=1);
+  // ao reabrir o link não se sabe, e a frase fica neutra (fraseDoComprovante).
+  const comprovante = feito === "1" ? comprovanteEnviadoDaUrl(marcaEmail) : null
+  const [situacao, entidade, email, portal, pausa] = await Promise.all([
     situacaoDoLink(token),
     nomeEntidade(),
     emailContatoEntidade(),
     // Na dúvida, o botão aparece (como antes).
     configDoPortal().catch(() => null),
+    // A mesma régua de Minha filiação: o Atendimento suspenso (ou o portal em
+    // modo de consulta) recusa o pedido. Sem sessão aqui: o primeiro acesso
+    // fica de fora (Minha filiação também não espera por ele).
+    bloqueioDaParte("atendimento", undefined, { ignorarPrimeiroAcesso: true }).catch(() => null),
   ])
-  const pedidoOnline =
+  const ofereceOnline =
     !portal ||
     (portal.partes.desfiliacao.opcoes.solicitacao_online &&
       portal.partes.atendimento.estado !== "desabilitada" &&
       portal.partes.portal.estado !== "desabilitada")
+  // Pausado: o botão levaria, depois do login, a uma página que não recebe o
+  // pedido. Leitura que falhou não conta como pausa (o botão aparece).
+  const pausado = Boolean(portal) && ofereceOnline && pausa !== null
+  const pedidoOnline = ofereceOnline && !pausado
   // O rito próprio da entidade (texto diferente do padrão, que fala do Atendimento).
   const orientacao = portal?.partes.desfiliacao.opcoes.texto_orientacao ?? ""
   const ritoProprio = orientacao && orientacao !== opcoesPadrao("desfiliacao").texto_orientacao ? orientacao : null
@@ -114,6 +129,8 @@ export default async function DesistirPage({
   ) : (
     <div className="text-muted-foreground grid gap-2 text-sm">
       {ritoProprio && <p className="whitespace-pre-line">{ritoProprio}</p>}
+      {/* A mensagem da pausa (com a previsão de volta, se houver), antes do contato. */}
+      {pausado && <p>O pedido pelo portal está pausado agora. {pausa}</p>}
       <p>
         {ritoProprio ? "Para pedir ou tirar dúvidas" : "Você ainda pode pedir a desfiliação"}: fale com {contato}.
       </p>
@@ -155,7 +172,7 @@ export default async function DesistirPage({
               <CardTitle className="text-base">Desistência registrada</CardTitle>
               <CardDescription>
                 {situacao.em
-                  ? `Pedido registrado em ${formatarDataHora(situacao.em)}${situacao.protocolo ? `, protocolo ${situacao.protocolo}` : ""}. O comprovante foi enviado para o seu e-mail.`
+                  ? `Pedido registrado em ${formatarDataHora(situacao.em)}${situacao.protocolo ? `, protocolo ${situacao.protocolo}` : ""}. ${fraseDoComprovante(comprovante, Boolean(situacao.protocolo))}`.trim()
                   : "O seu pedido de desistência já está registrado."}
               </CardDescription>
             </CardHeader>

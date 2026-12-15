@@ -38,7 +38,7 @@ import {
 import { ehBloqueioDoPrimeiroAcesso, primeiroAcessoDaSessao } from "@/lib/db/portal-primeiro-acesso"
 import { inscricaoQueSeCancela, podeDesistirDe } from "@/lib/eventos-constantes"
 import { formatarDataHora } from "@/lib/formato"
-import { mensagemDaSituacao, opcoesPadrao, type EstadoParte } from "@/lib/portal-partes-constantes"
+import { mensagemDaSituacao, opcoesPadrao } from "@/lib/portal-partes-constantes"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
 import { requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
@@ -50,7 +50,7 @@ import { EstadoVazio } from "@/components/portal/estado-vazio"
 import { ParteIndisponivel } from "@/components/portal/guarda-parte"
 
 import { AgendaDeAtividades } from "../agenda/agenda-de-atividades"
-import { resumoDoPrimeiroAcesso } from "../primeiro-acesso/regras"
+import { canalParaFalar, resumoDoPrimeiroAcesso, type CanalParaFalar } from "../primeiro-acesso/regras"
 import { itemDoEvento, linkGoogleAgenda } from "./calendario"
 import {
   AbrirAncoraRecolhida,
@@ -186,7 +186,7 @@ export default async function PortalEventosPage() {
   // Portal fora do ar: o Atendimento levaria à página de manutenção.
   const foraDoAr = portal?.estado === "desabilitada"
   // Com o cancelamento pelo portal desligado: por onde pedi-lo.
-  const canal = canalParaCancelar({ atendimento, sindicato, foraDoAr, primeiroAcessoPendente: primeiroAcesso.pendente })
+  const canal = canalParaFalar({ atendimento, sindicato, foraDoAr, primeiroAcessoPendente: primeiroAcesso.pendente })
   // Primeiro acesso pendente: a página abre só para cancelar; o que falta vai
   // no aviso do topo, e as pausas abaixo remetem a ele.
   const resumoPrimeiroAcesso = ehBloqueioDoPrimeiroAcesso(bloqueio) ? resumoDoPrimeiroAcesso(primeiroAcesso) : null
@@ -674,28 +674,10 @@ export default async function PortalEventosPage() {
 /**
  * Cancelar ou desistir da inscrição (A81): o botão — nunca travado pelo
  * estado da parte nem do portal, porque solta a vaga — ou, com o cancelamento
- * pelo portal desligado, a orientação de falar com o sindicato (pelo
- * Atendimento, quando ele está no ar).
+ * pelo portal desligado, a orientação de falar com o sindicato pelo canal de
+ * canalParaFalar (o Atendimento, quando ele está no ar e aberto para a
+ * pessoa; senão, O sindicato).
  */
-/** Por onde pedir o cancelamento quando o portal não cancela (opção desligada). */
-type CanalCancelar = "atendimento" | "sindicato" | null
-
-/**
- * O Atendimento, se estiver no portal e aberto para a pessoa (o primeiro
- * acesso pendente o fecha); senão, os canais de O sindicato, que abrem antes
- * do primeiro acesso. Fora do ar, nenhum dos dois: levariam à manutenção.
- */
-function canalParaCancelar(c: {
-  atendimento: EstadoParte
-  sindicato: EstadoParte
-  foraDoAr: boolean
-  primeiroAcessoPendente: boolean
-}): CanalCancelar {
-  if (c.foraDoAr) return null
-  if (c.atendimento !== "desabilitada" && !c.primeiroAcessoPendente) return "atendimento"
-  return c.sindicato !== "desabilitada" ? "sindicato" : null
-}
-
 function DesistirDaInscricao({
   e,
   preview,
@@ -705,7 +687,8 @@ function DesistirDaInscricao({
   e: EventoDoFiliado
   preview: boolean
   permitirCancelar: boolean
-  canal: CanalCancelar
+  /** Por onde pedir o cancelamento quando o portal não cancela (opção desligada). */
+  canal: CanalParaFalar
 }) {
   if (!e.inscricaoId) return null
   if (permitirCancelar) {
@@ -769,7 +752,7 @@ async function InscricoesQueSeCancelam({
     situacaoDoPortal().catch(() => null),
     primeiroAcessoDaSessao(),
   ])
-  const canal = canalParaCancelar({
+  const canal = canalParaFalar({
     atendimento,
     sindicato,
     foraDoAr: portal?.estado === "desabilitada",
@@ -781,7 +764,10 @@ async function InscricoesQueSeCancelam({
     <>
       <ParteIndisponivel
         parte="eventos"
-        mensagem={mensagem}
+        // Sem nada da pessoa (o "Continua disponível" do portal fora do ar
+        // traz até aqui mesmo com a parte desabilitada — decisão de
+        // 15/12/2026): a página diz que não há o que cancelar.
+        mensagem={minhas.length === 0 ? `${mensagem} Você não tem inscrição em evento por vir que ainda se cancele.` : mensagem}
         preview={preview}
         aindaSeCancela={
           minhas.length === 0
@@ -823,7 +809,8 @@ async function InscricoesQueSeCancelam({
                     {e.fotoObrigatoria && !e.temFoto && e.inscricaoToken && e.evento.situacao !== "cancelado" && (
                       <div>
                         <AcaoVisualizacao preview={preview} nota="Somente o próprio associado envia a foto.">
-                          <Button asChild variant="outline" size="sm">
+                          {/* sm dá 40 px no toque: min-h-11 completa os 44 (DESIGN.md, Botões). */}
+                          <Button asChild variant="outline" size="sm" className="pointer-coarse:min-h-11">
                             <Link href={`/inscricao/${e.inscricaoToken}`}>
                               <Camera />
                               Enviar foto

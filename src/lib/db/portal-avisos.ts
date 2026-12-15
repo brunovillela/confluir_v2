@@ -57,11 +57,22 @@ export type AvisoPortal = {
   umaVez?: boolean
   /**
    * Sai mesmo com a parte do link desabilitada (Área do associado): o aviso
-   * é consequência de algo que a pessoa já fez (ex.: a falta numa reserva
-   * confirmada, que continua valendo no hotel). Pula só essa trava; o
-   * portal fora do ar segue gravando só no sino.
+   * trata do que já está no nome da pessoa — consequência de algo que ela já
+   * fez, ou que a equipe ou o hotel fez numa viagem dela (a reserva, o cupom,
+   * o cancelamento, a falta), e que continua valendo no hotel. Pula só essa
+   * trava; o portal fora do ar segue gravando só no sino (veja
+   * `emailMesmoComPortalForaDoAr`).
    */
   mesmoComParteDesabilitada?: boolean
+  /**
+   * Com o portal fora do ar, o e-mail sai assim mesmo: ele não leva ao portal
+   * e é o único canal que a pessoa vê (a desfiliação concluída — quem ficou
+   * Inativo não entra mais para ver o sino). Só o e-mail: o celular continua
+   * parado (a notificação abriria o portal fechado), a preferência do tipo
+   * continua valendo, e o e-mail sai sem o botão, o rodapé e o cabeçalho de
+   * descadastro que apontam para o portal.
+   */
+  emailMesmoComPortalForaDoAr?: boolean
   /** Nome e e-mail já conhecidos poupam a busca do cadastro. */
   nome?: string | null
   email?: string | null
@@ -71,6 +82,14 @@ type Ambiente = {
   client?: SupabaseClient
   tenantId?: string
   contexto?: ContextoEmail
+  /**
+   * A configuração das partes já lida por quem avisa em lote (uma leitura
+   * antes do laço, com o MESMO client e tenant do aviso). Vai o dado, nunca
+   * um client guardado: o JWT do tenant vence em 60 s. null, ausente ou não
+   * lida (`lida` false, a leitura que falhou): o aviso lê como sempre
+   * (configDasPartes) — na dúvida, a parte vale.
+   */
+  partes?: ConfigPortal | null
 }
 
 async function ambiente(a: Ambiente) {
@@ -103,11 +122,12 @@ export function parteDoAviso(link: string | null | undefined, evento: string): C
 
 /**
  * O que a entidade escolheu para as partes do portal, lido para o aviso:
- * dentro da requisição, a leitura dividida com a página (`configDoPortal`);
- * com o ambiente explícito (ticks, painel), pelo MESMO client e tenant do
- * sino — fora de requisição `tenantAtual()` não é o da volta do laço (A19).
- * Leitura que falha devolve null e o aviso segue como antes: na dúvida, a
- * parte vale.
+ * dentro da requisição, `configDoPortal` (o cache() divide a leitura só na
+ * renderização; em server action e nas rotinas, cada aviso lê de novo — quem
+ * avisa em lote lê uma vez e passa em `amb.partes`); com o ambiente explícito
+ * (ticks, painel), pelo MESMO client e tenant do sino — fora de requisição
+ * `tenantAtual()` não é o da volta do laço (A19). Leitura que falha devolve
+ * null e o aviso segue como antes: na dúvida, a parte vale.
  */
 async function configDasPartes(amb: { client: SupabaseClient; tenantId: string } | null): Promise<ConfigPortal | null> {
   try {
@@ -175,7 +195,8 @@ function temParteDesabilitada(cfg: ConfigPortal | null): cfg is ConfigPortal {
  * Portal fora do ar (a parte "portal" desabilitada): o sino guarda o aviso
  * para a volta, mas e-mail e celular levariam a uma porta fechada. A
  * contribuição assistencial (oposição) segue aberta, com prazo legal, e
- * continua avisando.
+ * continua avisando. O aviso com `emailMesmoComPortalForaDoAr` ainda manda
+ * o e-mail, sem nada que leve ao portal (`avisarFiliado`).
  */
 function portalForaDoAr(cfg: ConfigPortal | null, link: string | null | undefined): boolean {
   return !!cfg && cfg.partes.portal.estado === "desabilitada" && parteDoLink(link) !== "oposicao"
@@ -248,7 +269,7 @@ export async function contatoDoFiliado(
  *   associado);
  * - `"sino"`: gravou no sino, mas nenhum e-mail saiu por este caminho
  *   (`soSino`, preferência desligada, cadastro sem e-mail, portal fora do ar
- *   ou o provedor recusou);
+ *   sem `emailMesmoComPortalForaDoAr` ou o provedor recusou);
  * - `"email"`: gravou no sino e o provedor aceitou o e-mail.
  * Os dois valores verdadeiros mantêm o `if (ok)` de quem lia o antigo boolean.
  */
@@ -272,7 +293,8 @@ function semMarcadorEntidade(s: string, entidade: string | undefined): string {
  *
  * Área do associado: aviso de parte desabilitada não sai (nem no sino), a
  * não ser com `mesmoComParteDesabilitada`; com o portal fora do ar, só o
- * sino grava.
+ * sino grava — ou o sino e o e-mail sem link ao portal, com
+ * `emailMesmoComPortalForaDoAr`.
  */
 export async function avisarFiliado(aviso: AvisoPortal, amb: Ambiente = {}): Promise<ResultadoAviso> {
   const cpf = cpfConfiavel(aviso.cpf)
@@ -280,7 +302,12 @@ export async function avisarFiliado(aviso: AvisoPortal, amb: Ambiente = {}): Pro
   let noSino = false
   try {
     const { client, tenantId, contexto } = await ambiente(amb)
-    const partes = await configDasPartes(amb.client || amb.tenantId ? { client, tenantId } : null)
+    // Em lote, quem chama já leu a configuração (uma vez para todos). Só vale a
+    // que foi lida de fato: a leitura que falhou devolve o padrão (`lida`
+    // false), e aí cada aviso tenta de novo, como antes.
+    const partes = amb.partes?.lida
+      ? amb.partes
+      : await configDasPartes(amb.client || amb.tenantId ? { client, tenantId } : null)
     if (!aviso.mesmoComParteDesabilitada && deParteDesabilitada(partes, aviso.link, aviso.evento)) return false
 
     if (aviso.umaVez) {
@@ -318,12 +345,16 @@ export async function avisarFiliado(aviso: AvisoPortal, amb: Ambiente = {}): Pro
       return false
     }
     noSino = true
-    if (portalForaDoAr(partes, aviso.link)) return "sino"
+    // Portal fora do ar: o sino guarda para a volta. Com a marca, segue só o
+    // e-mail, sem nada que leve ao portal (veja `emailMesmoComPortalForaDoAr`).
+    const foraDoAr = portalForaDoAr(partes, aviso.link)
+    if (foraDoAr && !aviso.emailMesmoComPortalForaDoAr) return "sino"
 
     // Celular (A52): vale também com `soSino` — o e-mail dessas ações sai por
     // outro caminho, mas a notificação no aparelho só sai por aqui. Quem não
     // tem aparelho ligado (quase todos, num lote) não paga consulta a mais.
-    const celular = await temPushPortal(cpf, { client, tenantId })
+    // Fora do ar, nem consulta: a notificação abriria o portal fechado.
+    const celular = foraDoAr ? false : await temPushPortal(cpf, { client, tenantId })
     if (aviso.soSino && !celular) return "sino"
 
     // A mesma preferência por tipo liga e desliga o e-mail E o celular: uma
@@ -355,19 +386,23 @@ export async function avisarFiliado(aviso: AvisoPortal, amb: Ambiente = {}): Pro
     }
     if (!email) return "sino"
 
-    const origem = contexto?.origem ?? (await origemAtual().catch(() => ""))
+    // Fora do ar (só chega aqui com a marca), nada no e-mail aponta para o
+    // portal fechado: sem a origem não há botão nem cabeçalho de descadastro,
+    // e o rodapé das preferências sai.
+    const origem = foraDoAr ? "" : (contexto?.origem ?? (await origemAtual().catch(() => "")))
     const url = origem ? `${origem}${aviso.link}` : null
+    const rodape = foraDoAr ? "" : rodapePreferenciasAvisos(origem)
     const saiu = await enviarEmail({
       processo: "filiados.portal_aviso",
       email,
       nome,
       assunto: aviso.assunto ?? aviso.texto.slice(0, 120),
       html: aviso.html
-        ? aviso.html.replace(RODAPE_SEM_LINK, rodapePreferenciasAvisos(origem))
+        ? aviso.html.replace(RODAPE_SEM_LINK, rodape)
         : tituloEmail(escaparHtml(aviso.assunto ?? "Aviso do portal")) +
           paragrafo(escaparHtml(aviso.texto)) +
           (url ? botaoEmail(url, "Abrir no portal") : "") +
-          rodapePreferenciasAvisos(origem),
+          rodape,
       contexto,
       // Todo e-mail que sai daqui obedece à preferência por tipo: o "cancelar
       // inscrição" do leitor de e-mail abre a página onde ela se ajusta. Sem

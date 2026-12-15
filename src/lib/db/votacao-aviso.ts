@@ -14,7 +14,7 @@ import { esquemaAusente, hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import { CONDICAO_ATIVO } from "@/lib/db/filiacao-ativos"
 import { emailContatoEntidade, nomeEntidade } from "@/lib/db/organizacao"
 import { avisarFiliado, type ResultadoAviso } from "@/lib/db/portal-avisos"
-import { bloqueioDaParte, estadoDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
+import { bloqueioDaParte, estadoDaParte, lerConfigPortal, type ConfigPortal } from "@/lib/db/portal-partes"
 import {
   assuntoAvisoAptos,
   montarEmailAvisoAptos,
@@ -1149,6 +1149,10 @@ export async function lembretesUltimoDiaVotacao(amb: {
     }
 
     let carencia: boolean | null = null
+    // A configuração das partes, lida uma vez para todos os avisos do dia (e só
+    // se houver assembleia a lembrar): cada avisarFiliado leria de novo.
+    // undefined = ainda não lida; null = a leitura falhou (o aviso lê sozinho).
+    let partes: ConfigPortal | null | undefined
     for (const a of assembleias) {
       const rodadaId = String(a.rod_assembleia_id)
       const rod = rodadaPorId.get(rodadaId)
@@ -1177,8 +1181,9 @@ export async function lembretesUltimoDiaVotacao(amb: {
         }
       }
 
+      if (partes === undefined) partes = await lerConfigPortal(db).catch(() => null)
       await lembrarAssembleia(
-        amb,
+        { ...amb, partes },
         {
           id: String(a.id),
           nome: texto(a.nome_assembleia),
@@ -1198,7 +1203,8 @@ export async function lembretesUltimoDiaVotacao(amb: {
 }
 
 async function lembrarAssembleia(
-  amb: { client: SupabaseClient; tenantId: string; contexto: ContextoEmail },
+  // `partes`: a configuração lida uma vez pelo lembrete do dia, repassada a avisarFiliado.
+  amb: { client: SupabaseClient; tenantId: string; contexto: ContextoEmail; partes: ConfigPortal | null },
   v: Votacao,
   quando: string,
   r: ResultadoLembretesVotacao
@@ -1306,7 +1312,10 @@ export async function avisarResultadoPublicado(
   }
   try {
     let db = await leitura(amb)
-    const opcoes = await opcoesDaParte("votacao", db).catch(() => null)
+    // A configuração inteira, uma vez: decide aqui e vai junto a cada aviso
+    // (avisarFiliado leria de novo, um a um). Só o dado, nunca o client.
+    const partes = await lerConfigPortal(db).catch(() => null)
+    const opcoes = partes?.partes.votacao.opcoes ?? null
     if (opcoes && !opcoes.mostrar_resultado) {
       r.resultadoOculto = true
       return r
@@ -1412,7 +1421,7 @@ export async function avisarResultadoPublicado(
       await emParalelo(agora, ([cpf, f]) =>
         avisarFiliado(
           { cpf, evento: "votacao", texto: textoAviso, link, assunto, html, umaVez: true, nome: f.nome, email: f.email },
-          amb
+          { ...amb, partes }
         )
       ),
       r

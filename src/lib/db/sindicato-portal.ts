@@ -34,30 +34,46 @@ import { mensagemErro } from "@/lib/erro-amigavel"
 /**
  * Hospedagem e Convênios só aparecem quando a entidade tem hotel que aceita
  * pedido hoje (ativo e com convênio em vigor — a régua do seletor, A75) ou
- * convênio vigente (A57). A rota continua aberta: links de aviso e histórico
- * de cupons seguem valendo. Na dúvida (consulta que falhou), o item aparece.
- * Somam-se as partes que a gestão desabilitou em Filiados › Área do associado
- * (essas, sim, com a rota fechada — ver GuardaParte), e a Hospedagem pode
- * ficar no menu mesmo sem hotel ("Manter no menu"). Uma leitura por
+ * convênio vigente (A57); a Hospedagem pode ficar no menu mesmo sem hotel
+ * ("Manter no menu"). true = sai do menu agora por falta de oferta. A rota
+ * continua aberta: links de aviso e histórico de cupons seguem valendo.
+ * Na dúvida (consulta que falhou), false: o item aparece, e o painel
+ * (Filiados › Área do associado, que avisa "Fora do menu agora") não dá
+ * alarme falso. Por isso os contratos dos hotéis são lidos em modo
+ * `estrito`: sem ele, a falha viraria "hotel sem convênio" e a Hospedagem
+ * sairia do menu. A casca e o painel usam esta mesma regra. Uma leitura por
  * requisição, dividida entre quem pergunta.
  */
-export const servicosOcultosDoPortal = cache(async (): Promise<string[]> => {
-  const [temHotel, temConvenio, desabilitadas, hospedagem] = await Promise.all([
+export const secoesSemOferta = cache(async (): Promise<{ hospedagem: boolean; convenios: boolean }> => {
+  const [temHotel, temConvenio, hospedagem] = await Promise.all([
     hoteisDisponiveis()
-      .then(hoteisParaPedido)
+      .then((hoteis) => hoteisParaPedido(hoteis, { estrito: true }))
       .then((l) => l.length > 0)
       .catch(() => true),
     // Sem assinar o regulamento: aqui só importa se existe algum vigente.
     listarConvenios({ somenteVigentes: true, arquivos: false })
       .then((l) => l.length > 0)
       .catch(() => true),
-    // Partes desabilitadas em Filiados › Área do associado (na dúvida, nenhuma).
-    rotasDesabilitadas().catch(() => [] as string[]),
     opcoesDaParte("hospedagem").catch(() => ({ manter_no_menu: false })),
   ])
+  return { hospedagem: !temHotel && !hospedagem.manter_no_menu, convenios: !temConvenio }
+})
+
+/**
+ * O que sai do menu, da barra e do Início para todos: as seções sem oferta
+ * (secoesSemOferta) e as partes que a gestão desabilitou em Filiados › Área
+ * do associado (essas, sim, com a rota fechada — ver GuardaParte). Uma
+ * leitura por requisição, dividida entre quem pergunta.
+ */
+export const servicosOcultosDoPortal = cache(async (): Promise<string[]> => {
+  const [semOferta, desabilitadas] = await Promise.all([
+    secoesSemOferta(),
+    // Partes desabilitadas em Filiados › Área do associado (na dúvida, nenhuma).
+    rotasDesabilitadas().catch(() => [] as string[]),
+  ])
   const automaticas = [
-    !temHotel && !hospedagem.manter_no_menu && "/portal/hospedagem",
-    !temConvenio && "/portal/convenios",
+    semOferta.hospedagem && "/portal/hospedagem",
+    semOferta.convenios && "/portal/convenios",
   ].filter((h): h is string => typeof h === "string")
   return [...new Set([...automaticas, ...desabilitadas])]
 })

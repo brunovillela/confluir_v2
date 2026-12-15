@@ -19,6 +19,7 @@ import { ServicosDaEntidade, ServicosInicio } from "@/components/portal/inicio/s
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { nomeEntidade } from "@/lib/db/organizacao"
 import { aceitaAcao, aparece, desabilitadasNoInicio, partesDoInicio } from "@/lib/db/portal-inicio"
+import { primeiroAcessoDaSessao } from "@/lib/db/portal-primeiro-acesso"
 import { rotaDoMenu } from "@/lib/portal-partes-constantes"
 import { requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
@@ -47,9 +48,18 @@ export const metadata: Metadata = { title: "Início" }
  * desabilitada some do Início (e nem é consultada); suspensa — ou o portal
  * inteiro em modo de consulta —, os botões que gravam saem ("Votar",
  * estrelas da avaliação, "Confirmar presença", inscrições abertas).
+ *
+ * Com o primeiro acesso pendente, o Início não consulta nada: o portão
+ * ("Antes de começar") fica no lugar dele, e o app instalado abre aqui. A
+ * conta é a mesma, com cache, do layout e do CascaDoPrimeiroAcesso. No "Ver
+ * como filiado" a página monta, com a faixa da gestão.
  */
 export default async function PortalInicioPage() {
   const { filiado, preview } = await requireVisualizacaoPortal()
+  const primeiroAcesso = await primeiroAcessoDaSessao()
+  // Só a atualização da casca: se ela ainda não sabe da pendência, o
+  // AtualizarCascaSePendente faz o refresh e o portão aparece.
+  if (primeiroAcesso.pendente && !preview) return <CascaDoPrimeiroAcesso />
   const nome = filiado.nome_completo ?? "Associado(a)"
   // A saudação nunca depende de consulta que possa falhar: as duas têm saída
   // (a das partes já devolve "tudo habilitado" quando a leitura cai).
@@ -69,9 +79,10 @@ export default async function PortalInicioPage() {
         subtitulo={entidade ? `Bem-vindo(a) ao portal do associado — ${entidade}.` : "Bem-vindo(a) ao portal do associado."}
       />
 
-      {/* Recado fixo da entidade (Área do associado › Início): sem sino nem e-mail. */}
+      {/* Recado fixo da entidade (Área do associado › Início): sem sino nem e-mail.
+          "note" em vez do "alert" padrão: fica na página e não corta a leitura. */}
       {partes.recado && (
-        <Alert variant="info">
+        <Alert variant="info" role="note">
           <Megaphone />
           <AlertTitle>Recado do sindicato</AlertTitle>
           <AlertDescription className="whitespace-pre-line">{partes.recado}</AlertDescription>

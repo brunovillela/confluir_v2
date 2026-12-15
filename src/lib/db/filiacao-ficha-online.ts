@@ -6,6 +6,7 @@ import { mascararEmailMedio } from "@/lib/contas"
 import { grafiasDoCpf } from "@/lib/cpf"
 import { texto } from "@/lib/db/comum"
 import { registrarEventoFicha } from "@/lib/db/filiacao-publica"
+import { estadoDaParte } from "@/lib/db/portal-partes"
 import { enviarEmail } from "@/lib/email"
 import { botaoEmail, paragrafo, tituloEmail } from "@/lib/email-layout"
 import {
@@ -17,6 +18,7 @@ import {
   type DadosFicha,
 } from "@/lib/ficha-filiacao"
 import { bloqueioAtivo, limparFalhasLogin, registrarFalhaLogin } from "@/lib/login-bloqueio"
+import { type EstadoParte } from "@/lib/portal-partes-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { origemAtual } from "@/lib/tenant-url"
@@ -140,7 +142,8 @@ async function criarFicha(
 
 export type InicioPeloCpf =
   | { tipo: "link_enviado"; fichaId: string; emailMascarado: string; emAndamento: boolean }
-  | { tipo: "ja_filiado"; nome: string | null }
+  /** comCarteirinha: a Carteirinha não está desabilitada na Área do associado (a tela só a promete então). */
+  | { tipo: "ja_filiado"; nome: string | null; comCarteirinha: boolean }
   | { tipo: "pedir_email"; semEmailNoCadastro: boolean }
   | { tipo: "erro"; erro: string }
 
@@ -184,7 +187,13 @@ export async function iniciarPeloCpf(p: {
     return { tipo: "pedir_email", semEmailNoCadastro: false }
   }
   await limparFalhasLogin(chave)
-  if (cadastro.condicao === "Ativo" && cadastro.vinculoAberto) return { tipo: "ja_filiado", nome: cadastro.nome }
+  if (cadastro.condicao === "Ativo" && cadastro.vinculoAberto) {
+    // "Sua carteirinha fica na Área do associado" só com a Carteirinha no
+    // portal (desabilitada, ela some do menu, da barra e do Início). Lida só
+    // aqui, para quem já é filiado; na dúvida (leitura que falhou), promete.
+    const carteirinha = await estadoDaParte("carteirinha").catch((): EstadoParte => "habilitada")
+    return { tipo: "ja_filiado", nome: cadastro.nome, comCarteirinha: carteirinha !== "desabilitada" }
+  }
   if (!cadastro.email) return { tipo: "pedir_email", semEmailNoCadastro: true }
 
   const r = await criarFicha(admin, {

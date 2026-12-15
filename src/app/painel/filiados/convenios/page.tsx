@@ -1,16 +1,17 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, ExternalLink, Handshake, Pencil, Plus, Tags } from "lucide-react"
+import { ArrowLeft, ExternalLink, Handshake, Pencil, Plus, Tags, TriangleAlert } from "lucide-react"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
 import { listarConvenios } from "@/lib/db/filiacao-convenios"
+import { configDaParte } from "@/lib/db/portal-partes"
 import { formatarData, formatarTelefone } from "@/lib/formato"
-import { podeAcessar } from "@/lib/permissoes"
+import { moduloDaRota, podeAcessar, podeAcessarModulo } from "@/lib/permissoes"
 
 export const metadata: Metadata = { title: "Convênios — Confluir" }
 
@@ -31,8 +32,23 @@ export default async function ConveniosPage({
   ])
   const podeEditar = podeAcessar(sessao.permissoes, "filiacao_convenios", ["filiacao_gestao"])
   const { excluido } = await searchParams
-  const convenios = await listarConvenios()
+  // A parte Convênios da Área do associado decide se o associado vê a lista;
+  // na dúvida (leitura falhou), a frase de sempre.
+  const [convenios, parte] = await Promise.all([
+    listarConvenios(),
+    configDaParte("convenios").catch(() => null),
+  ])
   const vigentes = convenios.filter((c) => c.vigente).length
+  // Desabilitada: a página some do portal e o aviso "Novo convênio" é
+  // descartado (e não sai na volta: ele só sai quando o convênio passa a
+  // valer). Suspensa mantém a lista e o aviso, então fica como sempre.
+  const desabilitadaNoPortal = parte?.estado === "desabilitada"
+  const volta = desabilitadaNoPortal && parte?.retornoPrevisto ? ` (volta em ${formatarData(parte.retornoPrevisto)})` : ""
+  // O link para mudar só para quem abre a Área do associado (filiacao_gestao),
+  // como no Atendimento e em Notícias; os demais leem a quem pedir.
+  const AREA = "/painel/filiados/area-do-associado"
+  const moduloArea = moduloDaRota(AREA)
+  const podeMudar = !moduloArea || podeAcessarModulo(sessao.permissoes, moduloArea)
 
   return (
     <>
@@ -46,7 +62,8 @@ export default async function ConveniosPage({
           </Button>
           <h1 className="text-2xl font-semibold tracking-tight">Convênios</h1>
           <p className="text-muted-foreground mt-1 text-xs">
-            {convenios.length} convênio(s), {vigentes} vigente(s). O filiado vê os vigentes no portal.
+            {convenios.length} convênio(s), {vigentes} vigente(s).
+            {!desabilitadaNoPortal && " O filiado vê os vigentes no portal."}
           </p>
         </div>
         {podeEditar && (
@@ -66,6 +83,28 @@ export default async function ConveniosPage({
           </div>
         )}
       </div>
+
+      {desabilitadaNoPortal && (
+        <Alert variant="warning">
+          <TriangleAlert aria-hidden />
+          <AlertTitle>Convênios está desabilitada no portal{volta}</AlertTitle>
+          <AlertDescription>
+            O associado não vê nenhum convênio, e o convênio que passar a valer agora não gera o aviso “Novo
+            convênio”, nem quando a parte voltar.{" "}
+            {podeMudar ? (
+              <>
+                Para mudar, ajuste a parte Convênios em{" "}
+                <Link href={`${AREA}#parte-convenios`} className="underline underline-offset-2">
+                  Filiados › Área do associado
+                </Link>
+                .
+              </>
+            ) : (
+              "Para mudar, peça a quem gerencia a Área do associado."
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
 
       {excluido && (
         <Alert>

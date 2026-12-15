@@ -1,5 +1,6 @@
 import { AjudaBusca, type ItemBusca, type SaidaBusca } from "@/components/ajuda/ajuda-busca"
 import { AjudaNav, AjudaNavRecolhida, type NavArea } from "@/components/ajuda/ajuda-nav"
+import { CascaDoPortal } from "@/components/portal/guarda-parte"
 import { BASE_AJUDA_PORTAL } from "@/lib/ajuda/base-conhecimento-portal"
 import { AREAS_AJUDA_PORTAL } from "@/lib/ajuda/manifesto-portal"
 import { areasAjudaPortal, artigoForaDaAjuda, saidaDaAjudaPortal } from "@/lib/ajuda/mapa-portal"
@@ -60,6 +61,9 @@ const ITENS: { areaSlug: string; artigoSlug: string; item: ItemBusca }[] = AREAS
  * celular, a lista de áreas vem recolhida DEPOIS do artigo (A110); de lg em
  * diante, ao lado, sem "Todas as interfaces" (A113) e com o nome "Ajuda"
  * (A170).
+ *
+ * A Ajuda não tem GuardaParte: o CascaDoPortal daqui é o que atualiza a casca
+ * de quem entra nela com o portal recém-tirado do ar ou em modo de consulta.
  */
 export default async function PortalAjudaLayout({
   children,
@@ -87,6 +91,8 @@ export default async function PortalAjudaLayout({
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
+      {/* Não desenha nada: só confere o estado do portal (ver acima). */}
+      <CascaDoPortal />
       <aside className="lg:w-56 lg:shrink-0">
         {/* top-20: abaixo do cabeçalho sticky da casca (h-14), com folga (A171).
             z-sticky: o sticky cria contexto de empilhamento próprio, e sem

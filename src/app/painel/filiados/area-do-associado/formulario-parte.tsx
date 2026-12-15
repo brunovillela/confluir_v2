@@ -1,6 +1,7 @@
 "use client"
 
 import { startTransition, useActionState, useEffect, useState } from "react"
+import Link from "next/link"
 import { CircleDot, Loader2, RotateCcw, Save } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -9,11 +10,13 @@ import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { marcarParteAlterada } from "@/lib/area-do-associado-alteracoes"
 import { type EstadoForm } from "@/lib/contas"
 import {
   definicaoDaParte,
   estadosPermitidos,
   mensagemDaSituacao,
+  parteMudou,
   ROTULO_ESTADO_PARTE,
   type ChaveParte,
   type DefinicaoParte,
@@ -21,6 +24,7 @@ import {
   type OpcaoParte,
 } from "@/lib/portal-partes-constantes"
 import { cn } from "@/lib/utils"
+import { juntarComE, oQuePassaASerPedido, type ConfigDasExigencias } from "@/app/portal/primeiro-acesso/regras"
 
 import { salvarParteAction } from "./actions"
 
@@ -52,17 +56,32 @@ function efeitoDoEstado(def: DefinicaoParte, estado: EstadoParte): string {
 }
 
 /**
- * Mesmo valor de opção? O número digitado chega como texto; o texto conta sem
- * os espaços das pontas (a gravação apara); a lista, sem a ordem.
+ * O que o primeiro acesso precisa saber de fora do próprio cartão para dizer
+ * o que uma mudança passa a pedir: Meu cadastro (o que o associado pode
+ * alterar) e se há termo com texto em vigor.
  */
-function mesmoValor(a: ValorOpcao | undefined, b: ValorOpcao | undefined): boolean {
-  if (Array.isArray(a) || Array.isArray(b)) {
-    const x = Array.isArray(a) ? [...a].sort() : []
-    const y = Array.isArray(b) ? [...b].sort() : []
-    return x.length === y.length && x.every((v, i) => v === y[i])
+export type RegraDoPortao = {
+  cadastro: ConfigDasExigencias["partes"]["cadastro"]
+  temTermo: boolean
+}
+
+/** As opções do cartão do Primeiro acesso no formato da régua do portão. */
+function configDoPortao(opcoes: Record<string, ValorOpcao>, cadastro: RegraDoPortao["cadastro"]): ConfigDasExigencias {
+  const campos = opcoes.campos_obrigatorios
+  return {
+    partes: {
+      // A pergunta fala do que vale com o portal aberto (oQuePassaASerPedido força isso).
+      portal: { estado: "habilitada" },
+      primeiro_acesso: {
+        opcoes: {
+          exigir: opcoes.exigir === true,
+          exigir_termo: opcoes.exigir_termo === true,
+          campos_obrigatorios: Array.isArray(campos) ? campos : [],
+        },
+      },
+      cadastro,
+    },
   }
-  if (typeof a === "boolean" || typeof b === "boolean") return a === b
-  return String(a ?? "").trim() === String(b ?? "").trim()
 }
 
 function Recado({ erro, ok }: { erro?: string; ok?: string }) {
@@ -88,6 +107,8 @@ export function FormularioParte({
   ultimaAlteracao,
   versao,
   portalPausado = false,
+  regraDoPortao,
+  historico = null,
   disponivel,
   lida = true,
 }: {
@@ -97,6 +118,16 @@ export function FormularioParte({
   amanha: string
   /** "Última alteração: … por …", ou null quando nunca foi gravada. */
   ultimaAlteracao: string | null
+  /**
+   * Todas as alterações desta parte na Auditoria (link já filtrado), só para
+   * quem tem acesso a ela e só quando a parte já foi gravada; senão, null.
+   */
+  historico?: string | null
+  /**
+   * Só no Primeiro acesso: o que vem de fora do cartão para a confirmação de
+   * "Pedir mais no primeiro acesso?" (Meu cadastro e o termo em vigor).
+   */
+  regraDoPortao?: RegraDoPortao
   /**
    * Quando a parte foi gravada pela última vez ("" = nunca), como a página a
    * leu. Vai num campo oculto: salvar recusa se outra pessoa gravou a parte
@@ -124,14 +155,21 @@ export function FormularioParte({
   const [retorno, setRetorno] = useState(inicial.retornoPrevisto ?? "")
 
   // Alteração por salvar (são 21 cartões numa página só): marca ao lado do
-  // Salvar e pergunta antes de fechar ou recarregar. Depois de salvar, a página
-  // revalidada traz o novo `inicial`, e a marca some. Aviso e volta só contam
-  // fora de "Habilitada" — habilitada, a gravação os descarta.
-  const alterado =
-    escolhido !== inicial.estado ||
-    def.opcoes.some((o) => !mesmoValor(valores[o.chave] ?? o.padrao, inicial.opcoes[o.chave] ?? o.padrao)) ||
-    (escolhido !== "habilitada" &&
-      (mensagem.trim() !== (inicial.mensagem ?? "").trim() || retorno !== (inicial.retornoPrevisto ?? "")))
+  // Salvar e pergunta antes de fechar ou recarregar (beforeunload). A
+  // navegação dentro do sistema não dispara o beforeunload: o cartão se
+  // registra (area-do-associado-alteracoes.ts), e a página pergunta antes de
+  // sair por um link (GuardaDeSaida) e segura o "Ver como o associado".
+  // Depois de salvar, a página revalidada traz o novo `inicial`, e a marca
+  // some. Aviso e volta só contam fora de "Habilitada" — habilitada, a
+  // gravação os descarta. É a mesma regra da gravação (parteMudou): sem
+  // mudança, o Salvar fica apagado, e o servidor também não regrava (o autor
+  // da última alteração não troca).
+  const alterado = parteMudou(chave, inicial, {
+    estado: escolhido,
+    mensagem,
+    retornoPrevisto: retorno,
+    opcoes: valores,
+  })
   useEffect(() => {
     if (!alterado) return
     const aoSair = (e: BeforeUnloadEvent) => {
@@ -141,6 +179,12 @@ export function FormularioParte({
     window.addEventListener("beforeunload", aoSair)
     return () => window.removeEventListener("beforeunload", aoSair)
   }, [alterado])
+  // A mesma condição da marca "Alterações não salvas": sem a configuração
+  // lida, o cartão não salva, e perguntar não teria o que proteger.
+  useEffect(() => {
+    marcarParteAlterada(chave, alterado && disponivel && lida)
+    return () => marcarParteAlterada(chave, false)
+  }, [chave, alterado, disponivel, lida])
 
   const id = (campo: string) => `parte-${chave}-${campo}`
   const invalido = (campo: string) => estado.erro !== undefined && estado.campo === campo
@@ -176,6 +220,29 @@ export function FormularioParte({
             }`,
             confirmar: "Exigir",
           })
+        } else if (
+          chave === "primeiro_acesso" &&
+          regraDoPortao &&
+          inicial.opcoes.exigir === true &&
+          valores.exigir === true
+        ) {
+          // Com o portão já ligado, religar o termo ou acrescentar um dado
+          // obrigatório também alcança a base inteira. Mudança que só tira
+          // exigência não pergunta.
+          const novos = oQuePassaASerPedido(
+            configDoPortao(inicial.opcoes, regraDoPortao.cadastro),
+            configDoPortao(valores, regraDoPortao.cadastro),
+            regraDoPortao.temTermo
+          )
+          if (novos.length > 0) {
+            confirmarEnvio(e, {
+              titulo: "Pedir mais no primeiro acesso?",
+              descricao: `Passa a ser pedido: ${juntarComE(novos)}. Quem ainda não cumpre passará pela tela do primeiro acesso ao entrar no portal ou ao abrir outra área dele, inclusive quem já está com ele aberto.${
+                portalPausado ? " Com o portal em modo de consulta ou fora do ar, nada é pedido até ele ser habilitado." : ""
+              }`,
+              confirmar: "Salvar",
+            })
+          }
         }
         if (e.defaultPrevented) return
         // Envio pela transição, não por `action={…}`: o React 19 reinicia o
@@ -280,14 +347,24 @@ export function FormularioParte({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <p className="text-muted-foreground text-xs">
+          {/* !disponivel: falta a tabela portal_partes nesta instalação
+              (esquemaAusente na leitura). A tela não cita banco nem tabela. */}
           {!disponivel
-            ? "Salvar fica disponível depois que o banco receber a tabela da Área do associado."
+            ? "Salvar fica disponível quando a Área do associado for ativada nesta instalação."
             : !lida
               ? "Não foi possível ler o que está gravado: recarregue a página para salvar."
               : (ultimaAlteracao ??
                 (chave === "primeiro_acesso"
                   ? "Nunca alterada: vale o padrão, com o primeiro acesso já exigido."
                   : "Nunca alterada: vale o padrão, como sempre foi."))}
+          {historico && disponivel && lida && (
+            <>
+              {" · "}
+              <Link href={historico} className="text-foreground underline underline-offset-2">
+                Ver histórico
+              </Link>
+            </>
+          )}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           {alterado && disponivel && lida && (
@@ -296,7 +373,7 @@ export function FormularioParte({
               Alterações não salvas
             </span>
           )}
-          <Button type="submit" size="sm" disabled={pendente || !disponivel || !lida}>
+          <Button type="submit" size="sm" disabled={pendente || !disponivel || !lida || !alterado}>
             {pendente ? <Loader2 className="animate-spin" /> : <Save />}
             Salvar<span className="sr-only"> {def.titulo}</span>
           </Button>

@@ -3,7 +3,6 @@
 import { useActionState, useState } from "react"
 import { CheckCheck, ChevronDown, Loader2, RotateCcw, Send } from "lucide-react"
 
-import { MOTIVO_DESFILIACAO, TITULO_DESFILIACAO } from "@/app/portal/primeiro-acesso/regras"
 import { AcaoVisualizacao } from "@/components/acao-visualizacao"
 import { CampoAnexo, useAnexo } from "@/components/atendimento/campo-anexo"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -70,6 +69,9 @@ function diaDoPrazo(hoje: string, dias: number): string {
  * Área do associado: só os assuntos que a entidade oferece (`assuntos`) e o
  * anexo só quando ela recebe arquivo (`permitirAnexo`) — o servidor confere
  * os dois de novo.
+ *
+ * O pedido de desfiliação não nasce aqui (sem a marca nem o resumo fixo):
+ * ele é feito em Minha filiação, com o motivo.
  */
 export function NovaSolicitacaoForm({
   assuntoInicial = null,
@@ -78,7 +80,6 @@ export function NovaSolicitacaoForm({
   preview = false,
   assuntos,
   permitirAnexo = true,
-  motivo = null,
 }: {
   assuntoInicial?: string | null
   tituloInicial?: string | null
@@ -88,8 +89,6 @@ export function NovaSolicitacaoForm({
   /** Chaves dos assuntos oferecidos; sem a lista, todos. */
   assuntos?: readonly string[]
   permitirAnexo?: boolean
-  /** A marca do link (MOTIVO_DESFILIACAO), levada à action num campo oculto. */
-  motivo?: string | null
 }) {
   const [estado, action, enviando] = useActionState(abrirAtendimentoAction, INICIAL)
   const anexo = useAnexo()
@@ -101,8 +100,6 @@ export function NovaSolicitacaoForm({
   const escolhido = oferecidos.find((a) => a.chave === assunto) ?? null
   const apoio = escolhido ? APOIO_ANEXO_ATENDIMENTO[escolhido.chave] : undefined
   const dia = hoje ?? hojeEmSaoPaulo()
-  // Pedido de desfiliação: o servidor grava este resumo, e a pessoa vê qual é.
-  const resumoFixo = motivo === MOTIVO_DESFILIACAO ? TITULO_DESFILIACAO : null
 
   return (
     <form
@@ -112,7 +109,6 @@ export function NovaSolicitacaoForm({
       className="grid gap-4"
     >
       <ErroNoCampo estado={estado} />
-      {motivo && <input type="hidden" name="motivo" value={motivo} />}
       <div className="grid gap-1.5">
         <Label htmlFor="assunto">Assunto *</Label>
         {/* min-h-11 como o Resumo logo abaixo: neste formulário os campos têm 44 px também no mouse. */}
@@ -167,32 +163,16 @@ export function NovaSolicitacaoForm({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="titulo">Resumo *</Label>
-        {resumoFixo ? (
-          <>
-            <Input
-              id="titulo"
-              name="titulo"
-              readOnly
-              value={resumoFixo}
-              aria-describedby="titulo-fixo"
-              className="min-h-11"
-            />
-            <p id="titulo-fixo" className="text-muted-foreground text-xs">
-              Pedido de desfiliação: o resumo é fixo. Conte os detalhes no campo abaixo.
-            </p>
-          </>
-        ) : (
-          <Input
-            id="titulo"
-            name="titulo"
-            required
-            minLength={5}
-            maxLength={140}
-            defaultValue={estado.valores?.titulo ?? tituloInicial ?? undefined}
-            placeholder="Em poucas palavras, o que você precisa"
-            className="min-h-11"
-          />
-        )}
+        <Input
+          id="titulo"
+          name="titulo"
+          required
+          minLength={5}
+          maxLength={140}
+          defaultValue={estado.valores?.titulo ?? tituloInicial ?? undefined}
+          placeholder="Em poucas palavras, o que você precisa"
+          className="min-h-11"
+        />
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="texto">Conte com detalhes *</Label>

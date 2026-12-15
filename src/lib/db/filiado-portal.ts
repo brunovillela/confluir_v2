@@ -233,11 +233,18 @@ export type HotelParaPedido = {
  * para o seletor não oferecer o que o envio recusaria. Hotel sem contrato
  * vinculado fica de fora pelo mesmo motivo. São poucos hotéis: uma
  * conferência por hotel, em paralelo. A action continua conferindo.
+ * Leitura que falha tira o hotel da lista; com `estrito`, lança (o menu do
+ * portal, em secoesSemOferta, não confunde a falha com "nenhum hotel").
  */
-export async function hoteisParaPedido(hoteis: Hotel[]): Promise<HotelParaPedido[]> {
+export async function hoteisParaPedido(
+  hoteis: Hotel[],
+  opcoes: { estrito?: boolean } = {}
+): Promise<HotelParaPedido[]> {
   const ativos = hoteis.filter((h) => h.ativo !== false)
   const contratos = await Promise.all(
-    ativos.map((h) => contratoDoHotel(h.id).catch(() => null))
+    ativos.map((h) =>
+      opcoes.estrito ? contratoDoHotel(h.id, { estrito: true }) : contratoDoHotel(h.id).catch(() => null)
+    )
   )
   return ativos.flatMap((hotel, i) => {
     const contrato = contratos[i]

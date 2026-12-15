@@ -96,3 +96,22 @@ export function podeDesistirDe(e: InscricaoDoPortal): boolean {
 export function inscricaoQueSeCancela(e: InscricaoDoPortal & { passado: boolean; inscrito: boolean }): boolean {
   return !e.passado && e.inscrito && podeDesistirDe(e)
 }
+
+/**
+ * A frase "se não puder ir" dos e-mails de inscrição, uma só para o recibo e
+ * para os lembretes da véspera não se desencontrarem:
+ * - `portal`: a entidade permite cancelar pelo portal (Área do associado ›
+ *   Eventos › Permitir cancelar a inscrição pelo portal);
+ * - `sindicato`: a opção está desligada — mandar cancelar no portal levaria a
+ *   um botão que não existe;
+ * - `organizacao`: quem não tem portal (convidados e o público do link).
+ */
+export function seNaoPuderIr(caminho: "portal" | "sindicato" | "organizacao"): string {
+  const como =
+    caminho === "portal"
+      ? "cancele a inscrição no portal"
+      : caminho === "sindicato"
+        ? "avise o sindicato"
+        : "avise a organização"
+  return `Se não puder ir, ${como} para liberar a vaga para quem está na fila.`
+}

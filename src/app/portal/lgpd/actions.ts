@@ -67,15 +67,13 @@ export async function registrarAceiteLgpd(
     timeZone: "America/Sao_Paulo",
   }).format(new Date())
 
-  const erro = await atualizarRegistrosDoCpf(filiado.cpf, {
-    tl_lgpd_data: hoje,
-    tl_lgpd_id: termoId,
-  })
-  if (erro) return { erro }
-
   // Consentimento versionado: qual termo, quando, de onde (LGPD art. 8º, §1º).
+  // O livro de aceites vem ANTES do cadastro: sem a prova, o aceite não vale —
+  // o cadastro fica sem a marca e o portão do primeiro acesso continua. Se o
+  // cadastro falhar depois, a nova tentativa só soma uma linha ao livro, que é
+  // cumulativo (a página lê a versão aceita primeiro do cadastro).
   const h = await headers()
-  await registrarAceiteTermo({
+  const livro = await registrarAceiteTermo({
     cpf: filiado.cpf,
     filiacaoId: filiado.filiacaoId,
     tipo: "lgpd",
@@ -84,6 +82,15 @@ export async function registrarAceiteLgpd(
     ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null,
     userAgent: h.get("user-agent"),
   })
+  if (livro.erro) {
+    return { erro: "Não foi possível registrar o aceite agora. Tente de novo daqui a pouco." }
+  }
+
+  const erro = await atualizarRegistrosDoCpf(filiado.cpf, {
+    tl_lgpd_data: hoje,
+    tl_lgpd_id: termoId,
+  })
+  if (erro) return { erro }
 
   revalidatePath("/portal/lgpd")
   // O portão do primeiro acesso mora na casca (layout), que não re-renderiza sozinha.

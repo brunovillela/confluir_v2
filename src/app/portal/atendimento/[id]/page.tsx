@@ -20,6 +20,7 @@ import {
   regrasDoAtendimento,
 } from "@/lib/db/portal-atendimentos"
 import { bloqueioDaParte, estadoDaParte } from "@/lib/db/portal-partes"
+import { canaisDoSindicato } from "@/lib/db/sindicato-portal"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { requireVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 
@@ -58,6 +59,10 @@ export default async function PortalAtendimentoDetalhePage({
   const bloqueio = await bloqueioDaParte("atendimento", undefined, { ignorarPrimeiroAcesso: desfiliacao }).catch(
     () => null
   )
+  // Envio parado e sem O sindicato: o aviso é o único caminho até a entidade,
+  // e os contatos dela vêm junto (só lidos nesse caso).
+  const contatos =
+    bloqueio && sindicato === "desabilitada" ? await canaisDoSindicato().catch(() => null) : undefined
   const prazo = prazoLegivel(a, hojeSP())
   const concluida = a.situacao === "concluida"
   // Concluída há pouco: o associado ainda pode reabrir (A97), no prazo da entidade.
@@ -153,6 +158,7 @@ export default async function PortalAtendimentoDetalhePage({
           mensagem={bloqueio}
           detalhe="A conversa e os anexos continuam aqui para consulta."
           canais={sindicato !== "desabilitada"}
+          contatos={contatos}
         />
       ) : !concluida ? (
         <Card>

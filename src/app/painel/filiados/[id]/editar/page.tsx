@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { requirePermissao } from "@/lib/auth"
 import { cpfConfiavel, formatarCpf } from "@/lib/cpf"
+import { emailDaEmpresaInformadaLigado } from "@/lib/db/filiacao-condicao-avisos"
 import { proximaMatriculaSindical } from "@/lib/db/filiacao-identidade"
 import { createAdminClient } from "@/lib/supabase/admin"
 
@@ -31,6 +32,8 @@ export default async function EditarFiliadoPage({
     .eq("emp_proprietaria_id", await tenantAtual())
     .maybeSingle()
   if (!filiacao) notFound()
+  // A caixa de advertência e o texto do aviso dependem da opção de Minha filiação.
+  const emailEmpresaInformada = await emailDaEmpresaInformadaLigado()
 
   return (
     <>
@@ -54,7 +57,7 @@ export default async function EditarFiliadoPage({
       </div>
 
       <div className="grid max-w-3xl gap-6">
-        <EditarForm filiacao={filiacao} />
+        <EditarForm filiacao={filiacao} emailEmpresaInformada={emailEmpresaInformada} />
         <IdentidadeForm
           id={id}
           cpf={String(filiacao.cpf ?? "")}

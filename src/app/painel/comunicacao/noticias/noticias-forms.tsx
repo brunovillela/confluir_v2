@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
+import Link from "next/link"
 import { Loader2, Trash2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -15,6 +16,11 @@ import {
   criarNoticiaAction,
   excluirNoticiaAction,
 } from "./actions"
+import {
+  complementoAoPublicar,
+  textoAoPublicar,
+  type AvisoAoPublicar,
+} from "./aviso-ao-publicar"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 
@@ -67,12 +73,21 @@ function CamposNoticia({
   )
 }
 
-export function NovaNoticiaForm() {
+export function NovaNoticiaForm({
+  aviso,
+  podeMudar,
+}: {
+  /** O que publicar faz de fato, pela parte Notícias da Área do associado. */
+  aviso: AvisoAoPublicar
+  /** Quem abre Filiados › Área do associado ganha o link para mudar. */
+  podeMudar: boolean
+}) {
   const [estado, formAction, pendente] = useActionState(
     criarNoticiaAction,
     {}
   )
   const envio1 = useEnvioFormulario(formAction, estado)
+  const complemento = complementoAoPublicar(aviso, podeMudar)
   return (
     <form action={formAction} {...envio1} className="grid gap-4">
       {estado.erro && (
@@ -88,10 +103,26 @@ export function NovaNoticiaForm() {
             Publicar notícia
           </Button>
         </div>
-        {/* A123: quem publica sabe que o associado é avisado (lib/db/noticias.ts). */}
+        {/* A123: quem publica sabe se o associado é avisado (lib/db/noticias.ts). A
+            frase segue a parte Notícias da Área do associado: desabilitada, a
+            notícia não aparece e o aviso se perde de vez; com o aviso desligado,
+            aparece sem avisar. Mudar depois de publicar não reenvia o aviso. */}
         <p className="text-muted-foreground text-xs">
-          Ao publicar, a notícia aparece no portal do associado e vai para o sino dos filiados ativos (sem
-          e-mail).
+          {textoAoPublicar(aviso)}
+          {complemento === "link" && (
+            <>
+              {" "}Para mudar, ajuste a parte Notícias em{" "}
+              <Link
+                href="/painel/filiados/area-do-associado#parte-noticias"
+                className="underline underline-offset-2"
+              >
+                Filiados › Área do associado
+              </Link>{" "}
+              antes de publicar.
+            </>
+          )}
+          {complemento === "pedir" &&
+            " Para mudar, peça a quem gerencia a Área do associado antes de publicar."}
         </p>
       </div>
     </form>

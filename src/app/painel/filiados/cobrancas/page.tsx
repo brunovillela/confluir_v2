@@ -1,21 +1,24 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, QrCode } from "lucide-react"
+import { ArrowLeft, QrCode, TriangleAlert } from "lucide-react"
 
 import { TileIndicador } from "@/components/graficos/tile"
 import { moeda } from "@/components/graficos/base"
 import { ExportarXlsx } from "@/components/exportar-xlsx"
 import { FalhaDeLeitura } from "@/components/falha-de-leitura"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
+import { motivoSemAvisoDaCobranca, textoDaFaixa } from "@/lib/cobrancas-aviso"
 import { competenciaAtual, indicadoresCobranca, listarCobrancas, obterConfigCobranca, recebedorPix, rotuloCompetencia } from "@/lib/db/cobrancas"
 import { hojeSP } from "@/lib/db/comum"
+import { configDoPortal } from "@/lib/db/portal-partes"
 import { leiturasDaPagina } from "@/lib/falhas-de-leitura"
 import { formatarData, formatarMoeda } from "@/lib/formato"
+import { moduloDaRota, podeAcessarModulo } from "@/lib/permissoes"
 
 import { lerSituacaoCobranca, SITUACOES_COBRANCA } from "./filtro"
 import { BaixaCobrancaBotoes, ConfigCobrancaForm, DesfazerBaixaCobranca, GerarCobrancasForm } from "./forms"
@@ -25,17 +28,37 @@ export const metadata: Metadata = { title: "Cobranças da contribuição — Con
 
 /** Contribuição de quem paga por Pix: configuração, geração por competência e baixa (onda 5, A3). */
 export default async function CobrancasPage({ searchParams }: { searchParams: Promise<{ competencia?: string; situacao?: string }> }) {
-  await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
+  const sessao = await requirePermissao("filiacao_receitas", ["filiacao_gestao"])
   const sp = await searchParams
   const situacao = lerSituacaoCobranca(sp.situacao)
   const leituras = leiturasDaPagina("cobranças")
-  const [config, recebedor, ind, lista] = await Promise.all([
+  const [config, recebedor, ind, lista, portal] = await Promise.all([
     obterConfigCobranca(),
     recebedorPix(),
     leituras.ler("os números das cobranças", indicadoresCobranca(), null),
     listarCobrancas({ competencia: sp.competencia, situacao }),
+    // Na dúvida (leitura falhou), sem faixa: a parte vale.
+    configDoPortal().catch(() => null),
   ])
   const hoje = hojeSP()
+  // Contribuição desabilitada ou portal fora do ar: a geração segue, mas o
+  // aviso não chega (ou fica só no sino). A faixa avisa antes do clique, para
+  // quem gera (Receitas) e que talvez não abra a Área do associado.
+  const motivo = motivoSemAvisoDaCobranca(
+    portal ? { contribuicao: portal.partes.contribuicao.estado, portal: portal.partes.portal.estado } : null
+  )
+  // A Contribuição desabilitada vem antes no motivo, mas o portal também fora
+  // do ar muda o remédio: suspender a Contribuição não basta, porque o
+  // associado não entra para ver o QR e nenhum e-mail sai.
+  const portalTambemForaDoAr = motivo === "contribuicao_desabilitada" && portal?.partes.portal.estado === "desabilitada"
+  const faixa = motivo ? textoDaFaixa(motivo, portalTambemForaDoAr) : null
+  const retorno = faixa && portal ? portal.partes[faixa.parte].retornoPrevisto : null
+  const volta = retorno ? ` (volta em ${formatarData(retorno)})` : ""
+  // O link para mudar só para quem abre a Área do associado (filiacao_gestao),
+  // como no Atendimento; os demais leem a quem pedir.
+  const AREA = "/painel/filiados/area-do-associado"
+  const moduloArea = moduloDaRota(AREA)
+  const podeMudar = !moduloArea || podeAcessarModulo(sessao.permissoes, moduloArea)
 
   return (
     <>
@@ -66,6 +89,48 @@ export default async function CobrancasPage({ searchParams }: { searchParams: Pr
           {"erro" in recebedor && (
             <Alert>
               <AlertDescription>{recebedor.erro}</AlertDescription>
+            </Alert>
+          )}
+          {faixa && (
+            <Alert variant="warning">
+              <TriangleAlert aria-hidden />
+              <AlertTitle>
+                {faixa.titulo}
+                {volta}
+              </AlertTitle>
+              <AlertDescription>
+                {faixa.texto}{" "}
+                {podeMudar ? (
+                  faixa.parte === "contribuicao" && portalTambemForaDoAr ? (
+                    <>
+                      Avise por outro canal. Para o associado ver o QR e receber os avisos, suspender a Contribuição não basta:
+                      ponha também o portal no ar, em{" "}
+                      <Link href={`${AREA}#parte-portal`} className="underline underline-offset-2">
+                        Filiados › Área do associado
+                      </Link>
+                      .
+                    </>
+                  ) : faixa.parte === "contribuicao" ? (
+                    <>
+                      Avise por outro canal ou mude a Contribuição para suspensa em{" "}
+                      <Link href={`${AREA}#parte-contribuicao`} className="underline underline-offset-2">
+                        Filiados › Área do associado
+                      </Link>
+                      : suspensa, o QR continua no portal e os avisos saem.
+                    </>
+                  ) : (
+                    <>
+                      Se for urgente, avise por outro canal. Para pôr o portal no ar de novo, use{" "}
+                      <Link href={`${AREA}#parte-portal`} className="underline underline-offset-2">
+                        Filiados › Área do associado
+                      </Link>
+                      .
+                    </>
+                  )
+                ) : (
+                  faixa.semAcesso
+                )}
+              </AlertDescription>
             </Alert>
           )}
 

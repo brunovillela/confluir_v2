@@ -6,7 +6,7 @@ import { cpfConfiavel } from "@/lib/cpf"
 import { esquemaAusente, hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import { CONDICAO_ATIVO } from "@/lib/db/filiacao-ativos"
 import { avisarFiliado } from "@/lib/db/portal-avisos"
-import { estadoDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
+import { lerConfigPortal } from "@/lib/db/portal-partes"
 import { type ContextoEmail } from "@/lib/email"
 import { formatarMoeda } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -469,12 +469,13 @@ export type ResultadoAvisoFaltas = {
  */
 export async function avisarFaltasDaRemessa(remessaId: string, amb: Ambiente = {}): Promise<ResultadoAvisoFaltas | { erro: string }> {
   const { client, tenantId, contexto } = await ambiente(amb)
+  // A configuração das partes, lida uma vez com o client e o tenant dos
+  // avisos: decide aqui e vai junto a cada um (avisarFiliado leria de novo).
+  // Na dúvida (leitura falhou), a parte vale e cada aviso lê sozinho.
+  const partes = await lerConfigPortal({ client, tenantId }).catch(() => null)
   // O aviso leva a "Minha contribuição": com a parte desabilitada no portal,
   // avisarFiliado descartaria um a um e a tela contaria tudo como falha.
-  const parte = await estadoDaParte("contribuicao", amb.client || amb.tenantId ? { client, tenantId } : undefined).catch(
-    () => "habilitada"
-  )
-  if (parte === "desabilitada") {
+  if (partes?.partes.contribuicao.estado === "desabilitada") {
     return {
       erro: "A Contribuição está desabilitada em Filiados › Área do associado: o aviso levaria a uma página que o associado não vê. Habilite a parte para avisar.",
     }
@@ -499,7 +500,7 @@ export async function avisarFaltasDaRemessa(remessaId: string, amb: Ambiente = {
         link: LINK_CONTRIBUICAO,
         umaVez: true,
       },
-      { client, tenantId, contexto }
+      { client, tenantId, contexto, partes }
     )
   )
   const avisadosAgora = new Set(agora.filter((_, i) => resultados[i]).map((f) => f.cpf))
@@ -569,9 +570,10 @@ export type ResultadoLembretesPix = {
 export async function lembretesPixVencendo(amb: { client: SupabaseClient; tenantId: string; contexto: ContextoEmail }): Promise<ResultadoLembretesPix> {
   const { client, tenantId, contexto } = amb
   const vazio: ResultadoLembretesPix = { vencendo: 0, avisados: 0, porEmail: 0, jaAvisados: 0, pulados: 0, falhas: 0 }
-  const diasAntes = await opcoesDaParte("contribuicao", { client, tenantId })
-    .then((o) => o.lembrete_pix_dias)
-    .catch(() => DIAS_ANTES_DO_VENCIMENTO)
+  // A configuração das partes, lida uma vez: dá a janela e vai junto a cada
+  // lembrete (avisarFiliado leria de novo, um a um).
+  const partes = await lerConfigPortal({ client, tenantId }).catch(() => null)
+  const diasAntes = partes?.partes.contribuicao.opcoes.lembrete_pix_dias ?? DIAS_ANTES_DO_VENCIMENTO
   if (diasAntes <= 0) return vazio
   const hoje = hojeSP()
   type Linha = {
@@ -658,7 +660,7 @@ export async function lembretesPixVencendo(amb: { client: SupabaseClient; tenant
   const resultados = await emParalelo(novos, (l) =>
     avisarFiliado(
       { cpf: l.cpf, nome: l.nome, email: l.email, evento: "contribuicao", assunto: l.assunto, texto: l.texto, link: LINK_CONTRIBUICAO, umaVez: true },
-      { client, tenantId, contexto }
+      { client, tenantId, contexto, partes }
     )
   )
   return {

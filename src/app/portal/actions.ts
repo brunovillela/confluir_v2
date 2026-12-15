@@ -75,9 +75,10 @@ const MAX_EMAILS_CODIGO = 3
 
 /**
  * E-mails para onde o código vai — vazio quando nada deve ser enviado. Recebe
- * quem tem filiação ativa e também quem está na filiação coletiva em
- * andamento: esse não entra no portal, mas, depois de provar a identidade,
- * fica sabendo como desistir (A4). TODOS os e-mails do cadastro (27/11/2026):
+ * quem tem filiação ativa e também quem está em processo (filiação, filiação
+ * coletiva ou desfiliação em andamento): esse entra na página de
+ * acompanhamento (item 24), onde vê a etapa e, na coletiva, desiste dentro do
+ * prazo. TODOS os e-mails do cadastro (27/11/2026):
  * com só o primeiro, quem tem o pessoal e o da empresa e olha só o da empresa
  * "não recebia o código". Já vêm na régua de lib/email-cadastro.ts.
  */

@@ -70,8 +70,12 @@ export async function MinhaSituacao({
 
   return (
     <>
+      {/* Os dois avisos chegam depois, pelo Suspense, e são o estado de
+          sempre, revisto a cada visita ao Início (não resultado de envio):
+          "status" ainda é lido, mas sem cortar o anúncio da página como o
+          "alert" padrão. */}
       {c && sit.chave === "atraso" && (
-        <Alert variant="error">
+        <Alert variant="error" role="status">
           <TriangleAlert />
           <AlertTitle>Sua contribuição consta como em atraso</AlertTitle>
           <AlertDescription>
@@ -86,7 +90,7 @@ export async function MinhaSituacao({
         </Alert>
       )}
       {c && sit.chave === "faltas" && (
-        <Alert variant="warning">
+        <Alert variant="warning" role="status">
           <TriangleAlert />
           <AlertTitle>{c.porPix ? "Pagamento não localizado" : "Contribuição não localizada"}</AlertTitle>
           <AlertDescription>

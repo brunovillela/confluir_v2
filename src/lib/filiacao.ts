@@ -326,11 +326,48 @@ export function proximaCondicao(
  */
 export function avancoAvisaFiliado(anterior: string | null | undefined, proxima: string | null | undefined): boolean {
   if (!anterior || anterior === proxima) return false
-  return (
-    proxima === "Ativo" ||
-    proxima === "Inativo" ||
-    (proxima === "Desfiliação aguarda fonte" && anterior === "Desfiliação não informada à fonte")
-  )
+  return proxima === "Ativo" || proxima === "Inativo" || avancoInformaEmpresa(anterior, proxima)
+}
+
+/**
+ * "Desfiliação não informada à fonte" → "Desfiliação aguarda fonte": o aviso
+ * de que a empresa foi informada da desfiliação (revisão da Filiação, item 32).
+ */
+export function avancoInformaEmpresa(anterior: string | null | undefined, proxima: string | null | undefined): boolean {
+  return anterior === "Desfiliação não informada à fonte" && proxima === "Desfiliação aguarda fonte"
+}
+
+/**
+ * A caixa de advertência antes do avanço que manda o e-mail "Sua empresa foi
+ * informada da desfiliação" (decisão de 15/12/2026): só aparece com Avisar o
+ * filiado marcado e a opção de Minha filiação ligada. Não promete mais do que
+ * sai — sem e-mail no cadastro ou com os avisos de Filiação e oposição
+ * desligados no portal, o e-mail não vai. `lote`: o avanço em lote do
+ * Acompanhamento, com a contagem; sem ele, um cadastro só.
+ */
+export function confirmacaoEmailEmpresaInformada(lote?: number): {
+  titulo: string
+  descricao: string
+  confirmar: string
+} {
+  const varios = lote !== undefined && lote !== 1
+  const titulo =
+    lote === undefined
+      ? "O trabalhador será avisado por e-mail"
+      : varios
+        ? `${lote.toLocaleString("pt-BR")} trabalhadores serão avisados por e-mail`
+        : "1 trabalhador será avisado por e-mail"
+  const quem = varios ? "cada um recebe" : "ele recebe"
+  return {
+    titulo,
+    descricao:
+      `Ao avançar para Desfiliação aguarda fonte, ${quem} um e-mail dizendo que a entidade informou a empresa da ` +
+      "desfiliação e que o desconto do mês ainda pode aparecer no contracheque. " +
+      (lote === undefined ? "" : "Cada cadastro ganha a anotação no prontuário. ") +
+      "O e-mail não sai para quem não tem e-mail no cadastro ou desligou os avisos de Filiação e oposição no portal. " +
+      `Para avançar sem avisar, toque em Voltar e desmarque ${lote === undefined ? "Avisar o filiado" : "Avisar os filiados"}.`,
+    confirmar: "Avançar e avisar",
+  }
 }
 
 export type EstadoMarco = "concluido" | "atual" | "pendente"

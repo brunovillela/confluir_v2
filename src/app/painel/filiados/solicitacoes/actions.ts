@@ -9,8 +9,10 @@ import { type EstadoForm } from "@/lib/contas"
 import { salvarAssinaturaDaFicha } from "@/lib/db/filiacao-assinatura"
 import { reenviarLinkPeloPainel } from "@/lib/db/filiacao-ficha-online"
 import { avaliarSolicitacao, marcarDesistenciaFicha, registrarContatoFicha, salvarPrazoAvaliacao } from "@/lib/db/filiacao-publica"
+import { lerConfigPortal } from "@/lib/db/portal-partes"
 import { enviarEmail } from "@/lib/email"
 import { botaoEmail, caixaAviso, escaparHtml, paragrafo, textoSuave, tituloEmail } from "@/lib/email-layout"
+import { oQueSeFazNoPortal } from "@/lib/portal-partes-constantes"
 import { origemAtual } from "@/lib/tenant-url"
 import { capitalizarNome } from "@/lib/texto"
 
@@ -19,6 +21,9 @@ import { capitalizarNome } from "@/lib/texto"
  * (não mais "Confluir" no texto), com nome e motivo escapados, o que vem a
  * seguir conforme a etapa em que o cadastro ficou e o caminho do portal —
  * a pessoa entra com o CPF e, na primeira vez, recebe o código por e-mail.
+ *
+ * `noPortal`: o que se faz no portal (oQueSeFazNoPortal), já sem a
+ * Contribuição e a Carteirinha quando a entidade as desabilitou.
  */
 function emailDaAvaliacao(r: {
   aprovado?: boolean
@@ -27,6 +32,7 @@ function emailDaAvaliacao(r: {
   empresa?: string | null
   motivo: string | null
   origem: string
+  noPortal: string
 }): { assunto: string; html: string } {
   const primeiro = (r.nome ?? "").trim().split(/\s+/)[0]
   const ola = paragrafo(primeiro ? `Olá, ${escaparHtml(capitalizarNome(primeiro))}!` : "Olá!")
@@ -52,7 +58,7 @@ function emailDaAvaliacao(r: {
         tituloEmail("Filiação aprovada") +
         ola +
         paragrafo("A sua filiação a {ENTIDADE} foi <strong>aprovada</strong> e já está ativa. Boas-vindas!") +
-        paragrafo("No portal do associado você acompanha a sua contribuição, vê a carteirinha e usa os serviços para associados.") +
+        paragrafo(`No portal do associado você ${r.noPortal}.`) +
         botaoEmail(portal, "Entrar no portal") +
         comoEntrar,
     }
@@ -92,7 +98,15 @@ export async function avaliarSolicitacaoAction(
   // Avisa o aspirante do resultado; a falha no envio aparece para quem avaliou.
   let envio: "ok" | "falhou" | "sem" = "sem"
   if (res.email) {
-    const { assunto, html } = emailDaAvaliacao({ ...res, motivo, origem: await origemAtual() })
+    // Só a aprovação já ativa diz o que há no portal: lê as partes só então.
+    // Na dúvida (leitura que falhou), cita tudo, como as boas-vindas.
+    const partes =
+      res.aprovado && res.condicao === "Ativo" ? await lerConfigPortal().catch(() => null) : null
+    const noPortal = oQueSeFazNoPortal({
+      comContribuicao: partes?.partes.contribuicao.estado !== "desabilitada",
+      comCarteirinha: partes?.partes.carteirinha.estado !== "desabilitada",
+    })
+    const { assunto, html } = emailDaAvaliacao({ ...res, motivo, origem: await origemAtual(), noPortal })
     const ok = await enviarEmail({
       processo: "filiados.solicitacao_resposta",
       email: res.email,

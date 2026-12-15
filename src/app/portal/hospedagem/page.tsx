@@ -717,7 +717,13 @@ async function SoOQueSeCancela() {
   // vez de mandar falar com o sindicato. Reserva só com o QR (hospedado, fora
   // do prazo) continua listada, mas não muda a frase.
   const algoSeCancela = proximas.some((r) => r.podeCancelar) || vivos.length > 0 || ativas.length > 0
+  // Sem nada da pessoa (o "Continua disponível" do portal fora do ar traz até
+  // aqui mesmo com a parte desabilitada — decisão de 15/12/2026): a página diz
+  // que não há o que cancelar, em vez de só "não está disponível".
   const indisponivel = await paginaIndisponivel("hospedagem", {
+    complemento: temOQueCancelar
+      ? undefined
+      : "Você não tem reserva por vir, cupom aguardando nem pedido na lista de espera.",
     aindaSeCancela: algoSeCancela
       ? "O que você já pediu (reservas, cupons e lista de espera) ainda pode ser cancelado logo abaixo."
       : undefined,

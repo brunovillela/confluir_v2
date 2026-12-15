@@ -9,7 +9,7 @@ import { registrarEvento } from "@/lib/db/ordens-ciclo"
 import { tenantAtual } from "@/lib/tenant"
 
 import { createAdminClient } from "@/lib/supabase/admin"
-import { lerEmLotes, texto } from "@/lib/db/comum"
+import { esquemaAusente, lerEmLotes, texto } from "@/lib/db/comum"
 import { avisarFiliado } from "@/lib/db/portal-avisos"
 import { formatarData, formatarMoeda } from "@/lib/formato"
 import { emitirEvento } from "@/lib/db/webhooks"
@@ -81,28 +81,40 @@ export type ContratoDoHotel = {
   vigente: boolean
 }
 
-/** Fora de requisição (fila da hospedagem no tick), passe `client` e `tenantId`. */
+/**
+ * Fora de requisição (fila da hospedagem no tick), passe `client` e `tenantId`.
+ * Leitura que falha devolve null (sem contrato), como sempre. Quem precisa
+ * distinguir a falha de "sem contrato" passa `estrito`: aí a falha lança
+ * (falta de tabela ou coluna segue como null). É o caso do menu do portal
+ * (secoesSemOferta), que na dúvida mantém a Hospedagem à vista.
+ */
 export async function contratoDoHotel(
   hotelId: string,
-  amb: { client?: SupabaseClient; tenantId?: string } = {}
+  amb: { client?: SupabaseClient; tenantId?: string; estrito?: boolean } = {}
 ): Promise<ContratoDoHotel | null> {
   const admin = amb.client ?? (await createAdminClient())
   const emp = amb.tenantId ?? (await tenantAtual())
-  const { data: h } = await admin
+  const { data: h, error: erroHotel } = await admin
     .from("hospedagem_hotel")
     .select("contrato_id")
     .eq("id", hotelId)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
+  if (erroHotel && amb.estrito && !esquemaAusente(erroHotel)) {
+    throw new Error(`Falha ao ler o contrato do hotel: ${mensagemErro(erroHotel)}`)
+  }
   const contratoId = h?.contrato_id ? String(h.contrato_id) : null
   if (!contratoId) return null
 
-  const { data: c } = await admin
+  const { data: c, error: erroContrato } = await admin
     .from("contratos")
     .select("id, codigo, objeto, centro_custo_id, vigencia_inicio, vigencia_termino")
     .eq("id", contratoId)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
+  if (erroContrato && amb.estrito && !esquemaAusente(erroContrato)) {
+    throw new Error(`Falha ao ler o contrato do hotel: ${mensagemErro(erroContrato)}`)
+  }
   if (!c) return null
 
   const hoje = new Intl.DateTimeFormat("en-CA", {

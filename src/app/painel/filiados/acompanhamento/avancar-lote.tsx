@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { confirmar } from "@/components/ui/confirmacao"
 import { SelectNativo } from "@/components/ui/select-nativo"
+import { confirmacaoEmailEmpresaInformada } from "@/lib/filiacao"
 
 import { avancarEtapasEmLote } from "./actions"
 import { EstadoVazio } from "@/components/estado-vazio"
@@ -29,11 +30,18 @@ export function AvancarLote({
   condicao,
   proxima,
   avisa,
+  avisaPorEmail = false,
   itens,
 }: {
   condicao: string
   proxima: string
   avisa: boolean
+  /**
+   * O avanço manda o e-mail "Sua empresa foi informada" (Minha filiação ›
+   * E-mail quando a empresa for informada ligada): com Avisar os filiados
+   * marcado, a confirmação vira a caixa de advertência do e-mail.
+   */
+  avisaPorEmail?: boolean
   itens: LinhaDaEtapa[]
 }) {
   const router = useRouter()
@@ -65,11 +73,15 @@ export function AvancarLote({
 
   const aplicar = async () => {
     if (escolhidos.length === 0) return
-    const ok = await confirmar({
-      titulo: `Avançar ${escolhidos.length} ${escolhidos.length === 1 ? "cadastro" : "cadastros"} para "${proxima}"?`,
-      descricao: `Cada cadastro ganha a anotação no prontuário.${avisa ? (avisar ? " Cada pessoa recebe o aviso." : " Ninguém será avisado.") : ""}`,
-      confirmar: "Avançar",
-    })
+    const ok = await confirmar(
+      avisa && avisar && avisaPorEmail
+        ? confirmacaoEmailEmpresaInformada(escolhidos.length)
+        : {
+            titulo: `Avançar ${escolhidos.length} ${escolhidos.length === 1 ? "cadastro" : "cadastros"} para "${proxima}"?`,
+            descricao: `Cada cadastro ganha a anotação no prontuário.${avisa ? (avisar ? " Cada pessoa recebe o aviso." : " Ninguém será avisado.") : ""}`,
+            confirmar: "Avançar",
+          }
+    )
     if (!ok) return
     iniciar(async () => {
       try {

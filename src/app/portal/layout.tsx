@@ -6,6 +6,7 @@ import { CirclePause, Eye } from "lucide-react"
 import { resumoDoPrimeiroAcesso } from "@/app/portal/primeiro-acesso/regras"
 import { BarraInferiorPortal } from "@/components/portal/barra-inferior-portal"
 import { CabecalhoPortal } from "@/components/portal/cabecalho-portal"
+import { EstadoDoPortalNaCasca } from "@/components/portal/casca-do-portal"
 import { ContadorAvisosProvider } from "@/components/portal/contador-avisos"
 import { HREF_AREA_DO_ASSOCIADO } from "@/components/portal/guarda-parte"
 import { GuardaPrimeiroAcesso } from "@/components/portal/guarda-primeiro-acesso"
@@ -84,7 +85,11 @@ const CONTAINER = "mx-auto w-full max-w-7xl px-4 md:px-6 lg:px-8 2xl:max-w-8xl"
  * consultas abaixo rodam uma vez por carregamento (entrada, recarga ou envio
  * de formulário que redireciona), e cada uma tem saída segura — na dúvida, o
  * item do menu aparece e a parte vale. O selo de não lidos acompanha a página
- * de avisos pelo ContadorAvisosProvider (ver contador-avisos.tsx).
+ * de avisos pelo ContadorAvisosProvider (ver contador-avisos.tsx). O estado
+ * do portal inteiro que este layout leu fica publicado na casca
+ * (EstadoDoPortalNaCasca, nos dois ramos): ao abrir outra seção, o
+ * CascaDoPortal compara com o de agora e, se mudou (saiu do ar, entrou em
+ * modo de consulta, voltou), atualiza a casca uma vez — ver casca-do-portal.tsx.
  */
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const vis = await getVisualizacaoPortal()
@@ -122,9 +127,22 @@ export default async function PortalLayout({ children }: { children: React.React
   const rotasDesabilitadas = desabilitadas.map(rotaDoMenu).filter((r): r is string => r !== null)
   // As partes desabilitadas saem mesmo se a consulta acima tiver falhado.
   const ocultos = [...new Set([...ocultosDaPessoa, ...rotasDesabilitadas])]
+  // Leitura que estourou: null, e a casca não se atualiza sozinha (na dúvida,
+  // o portal fica como sempre foi). Consulta que falhou sem estourar já volta
+  // como "habilitada" (o padrão), e a próxima seção corrige se for o caso.
+  const estadoNaCasca = portal?.estado ?? null
 
   if (portal?.estado === "desabilitada") {
     const canais = await canaisDoSindicato().catch(() => null)
+    // "Continua disponível": a regra da pessoa (ocultosDaPessoa) só tira a
+    // Contribuição assistencial de quem não tem a ver com ela. Hospedagem e
+    // Eventos ficam sempre — sem hotel aceitando pedido e também com a parte
+    // desabilitada (decisão de 15/12/2026): as reservas e as inscrições ainda
+    // se cancelam, como com o portal no ar, e as duas páginas abrem com a
+    // lista do que a pessoa tem ou, sem nada, dizem que não há o que cancelar.
+    const abertosForaDoAr = ABERTOS_COM_PORTAL_FORA_DO_AR.filter(
+      (a) => a.href !== "/portal/oposicao" || !ocultos.includes(a.href)
+    )
     return (
       <div className="bg-background flex min-h-svh w-full flex-col">
         <PularParaConteudo />
@@ -135,18 +153,23 @@ export default async function PortalLayout({ children }: { children: React.React
           tabIndex={-1}
           className={cn(CONTAINER, "flex flex-1 scroll-mt-14 flex-col gap-6 py-6 outline-none md:py-8")}
         >
-          <PortalForaDoAr
-            manutencao={
-              <ManutencaoPortal
-                mensagem={mensagemDaSituacao("portal", portal)}
-                canais={canais}
-                abertos={ABERTOS_COM_PORTAL_FORA_DO_AR.filter((a) => !ocultos.includes(a.href))}
-                preview={Boolean(preview)}
-              />
-            }
-          >
-            {children}
-          </PortalForaDoAr>
+          {/* Também aqui: sem ele, Hospedagem e Eventos (abertas para cancelar)
+              pediriam uma atualização da casca a cada entrada. */}
+          <EstadoDoPortalNaCasca value={estadoNaCasca}>
+            <PortalForaDoAr
+              abertos={abertosForaDoAr}
+              manutencao={
+                <ManutencaoPortal
+                  mensagem={mensagemDaSituacao("portal", portal)}
+                  canais={canais}
+                  abertos={abertosForaDoAr}
+                  preview={Boolean(preview)}
+                />
+              }
+            >
+              {children}
+            </PortalForaDoAr>
+          </EstadoDoPortalNaCasca>
         </main>
       </div>
     )
@@ -199,12 +222,14 @@ export default async function PortalLayout({ children }: { children: React.React
                 "flex flex-1 scroll-mt-14 flex-col gap-6 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] outline-none md:pt-8 lg:pb-10"
               )}
             >
-              <GuardaPrimeiroAcesso
-                resumo={primeiroAcesso.pendente ? resumoDoPrimeiroAcesso(primeiroAcesso) : null}
-                hrefGestao={preview ? `${HREF_AREA_DO_ASSOCIADO}#parte-primeiro_acesso` : null}
-              >
-                {children}
-              </GuardaPrimeiroAcesso>
+              <EstadoDoPortalNaCasca value={estadoNaCasca}>
+                <GuardaPrimeiroAcesso
+                  resumo={primeiroAcesso.pendente ? resumoDoPrimeiroAcesso(primeiroAcesso) : null}
+                  hrefGestao={preview ? `${HREF_AREA_DO_ASSOCIADO}#parte-primeiro_acesso` : null}
+                >
+                  {children}
+                </GuardaPrimeiroAcesso>
+              </EstadoDoPortalNaCasca>
             </main>
 
             <BarraInferiorPortal ocultos={ocultos} atalhos={atalhos} outrasAreas={outrasAreas} className="lg:hidden" />
@@ -215,7 +240,15 @@ export default async function PortalLayout({ children }: { children: React.React
   )
 }
 
-/** "Ver como filiado": quem está sendo visto, quem vê e a saída. */
+/**
+ * "Ver como filiado": quem está sendo visto, quem vê e a saída. A
+ * visualização abre o portal de qualquer cadastro achado pelo CPF, mas a
+ * pessoa real só entra nele se estiver Ativa (getSessaoPortal): quem está em
+ * processo vê só a página de acompanhamento, que não abre na visualização.
+ * Para quem não está ativo, uma segunda linha diz isso — e o portal completo
+ * fica de propósito, porque é em Minha filiação que a gestão copia o link de
+ * desistência da filiação coletiva.
+ */
 function FaixaVisualizacao({ preview }: { preview: VisualizacaoPortal }) {
   return (
     <div className="border-warning/40 bg-warning/10 text-warning-fg border-b print:hidden">
@@ -232,6 +265,24 @@ function FaixaVisualizacao({ preview }: { preview: VisualizacaoPortal }) {
             Sair da visualização
           </Button>
         </form>
+        {!preview.filiado.ativo && (
+          <p className="basis-full text-xs">
+            {preview.filiado.emProcesso ? (
+              <>
+                {/* Sem "ainda": em processo também é quem está se desfiliando. */}
+                Esta pessoa não está ativa: no portal ela vê só a página de acompanhamento (a etapa, a
+                desistência da filiação coletiva no prazo e o Fale com a entidade), não este menu. Na filiação
+                coletiva, o link de desistência para mandar a ela fica em{" "}
+                <Link href="/portal/desfiliacao" className="underline underline-offset-2">
+                  Minha filiação
+                </Link>
+                .
+              </>
+            ) : (
+              "Esta pessoa não está ativa e não entra no portal hoje."
+            )}
+          </p>
+        )}
       </div>
     </div>
   )

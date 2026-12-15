@@ -11,14 +11,15 @@ import {
   livreDoPrimeiroAcesso,
   resumoDoPrimeiroAcesso,
   type ItemObrigatorio,
+  type PedidoDoPrimeiroAcesso,
 } from "@/app/portal/primeiro-acesso/regras"
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { texto } from "@/lib/db/comum"
 import { listarContatosEmergencia } from "@/lib/db/filiacao-contatos-emergencia"
-import { configDoPortal } from "@/lib/db/portal-partes"
+import { configDoPortal, type ConfigPortal } from "@/lib/db/portal-partes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
-import { getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
+import { alvoDaVisualizacao, getVisualizacaoPortal } from "@/lib/visualizacao-filiado"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
 /**
@@ -59,17 +60,42 @@ export type PendenciasPrimeiroAcesso = {
   /**
    * Alguma leitura falhou e o que ela decidiria ficou sem pendência (na
    * dúvida, não trava). A falha vai ao Sentry; o "Ver como filiado" diz que
-   * não deu para conferir, em vez de "Nada pendente".
+   * não deu para conferir, em vez de "Nada pendente". Também quando o
+   * cadastro não veio pelo CPF (CPF não confiável ou sem registro) e havia o
+   * que conferir nele — sem Sentry: não é falha, mas nada foi visto.
    */
   incompleto: boolean
+  /**
+   * O que foi pedido de fato a esta pessoa: o termo (só com termo publicado
+   * com texto) e os dados que valem. Vazio quando nada é exigido — o "Ver
+   * como filiado" diz "Não pede nada agora" em vez de "Nada pendente".
+   */
+  pede: PedidoDoPrimeiroAcesso
 }
 
-const NADA: PendenciasPrimeiroAcesso = { exigido: false, pendente: false, termo: null, dados: [], incompleto: false }
+const NADA: PendenciasPrimeiroAcesso = {
+  exigido: false,
+  pendente: false,
+  termo: null,
+  dados: [],
+  incompleto: false,
+  pede: { termo: false, itens: [] },
+}
 
-/** Leitura que falhou: no log e no Sentry — o portão abre em silêncio, a equipe não. */
+/**
+ * Leitura que falhou: no log e no Sentry — o portão abre em silêncio, a equipe
+ * não. O código do banco (o `code` que as leituras penduram no Error) vai
+ * como tag, para filtrar e alertar pela causa. Só o código: o texto do banco
+ * fica de fora das tags, porque o filtro do Sentry mascara CPF só na mensagem
+ * da exceção e nos breadcrumbs.
+ */
 function registrarFalha(etapa: string, e: unknown): void {
-  console.error(`primeiro acesso (${etapa}):`, e instanceof Error ? e.message : e)
-  Sentry.captureException(e instanceof Error ? e : new Error(String(e)), { tags: { area: "primeiro-acesso", etapa } })
+  const c = (e as { code?: unknown } | null | undefined)?.code
+  const codigo = typeof c === "string" && c ? c : "sem-codigo"
+  console.error(`primeiro acesso (${etapa}, ${codigo}):`, e instanceof Error ? e.message : e)
+  Sentry.captureException(e instanceof Error ? e : new Error(String(e)), {
+    tags: { area: "primeiro-acesso", etapa, codigo },
+  })
 }
 
 /**
@@ -114,7 +140,8 @@ async function lerRegistro(cpfBruto: string): Promise<Registro | null> {
     .eq("emp_proprietaria_id", await tenantAtual())
     .not("filiacao_excluida", "is", true)
     .order("updated_at", { ascending: false, nullsFirst: false })
-  if (error) throw new Error(`primeiro acesso: falha ao ler o cadastro: ${mensagemErro(error)}`)
+  // O código vai junto (como em lerEmLotes): registrarFalha o manda ao Sentry.
+  if (error) throw Object.assign(new Error(`primeiro acesso: falha ao ler o cadastro: ${mensagemErro(error)}`), { code: error.code })
   const linhas = (data ?? []) as Record<string, unknown>[]
   if (linhas.length === 0) return null
   const atual: Record<string, string | null> = {}
@@ -154,21 +181,39 @@ async function lerTermoLgpdAceitavel(): Promise<string | null> {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle()
-  if (error) throw new Error(`primeiro acesso: falha ao ler o termo em vigor: ${mensagemErro(error)}`)
+  if (error) {
+    throw Object.assign(new Error(`primeiro acesso: falha ao ler o termo em vigor: ${mensagemErro(error)}`), { code: error.code })
+  }
   if (!data?.id || !texto(data.texto)) return null
   return String(data.id)
 }
 
-async function calcularPendencias(cpf: string, filiadoId: string): Promise<PendenciasPrimeiroAcesso> {
-  const cfg = await configDoPortal().catch((e) => {
-    registrarFalha("configuracao", e)
-    return null
-  })
+/**
+ * `cfgDada`: a configuração que a ação já leu (bloqueioDoPrimeiroAcesso com a
+ * pessoa); sem ela, configDoPortal().
+ */
+async function calcularPendencias(
+  cpf: string,
+  filiadoId: string,
+  cfgDada?: ConfigPortal
+): Promise<PendenciasPrimeiroAcesso> {
+  const cfg =
+    cfgDada ??
+    (await configDoPortal().catch((e) => {
+      registrarFalha("configuracao", e)
+      return null
+    }))
   if (!cfg) return { ...NADA, incompleto: true }
   // Configuração que não leu: na dúvida, não trava. Sem a tabela (migração por
   // aplicar) não é falha — o primeiro acesso só não existe ainda.
   if (!cfg.lida) {
-    if (cfg.disponivel) registrarFalha("configuracao", new Error("a leitura de portal_partes falhou"))
+    if (cfg.disponivel) {
+      // O código do banco que lerConfigPortal guardou vai como tag.
+      registrarFalha(
+        "configuracao",
+        Object.assign(new Error("a leitura de portal_partes falhou"), { code: cfg.falha?.codigo ?? undefined })
+      )
+    }
     return { ...NADA, incompleto: cfg.disponivel }
   }
   // O que vale de fato (a mesma regra do cartão do painel): portal suspenso
@@ -197,6 +242,13 @@ async function calcularPendencias(cpf: string, filiadoId: string): Promise<Pende
       : Promise.resolve(null),
   ])
 
+  // Cadastro que não veio pelo CPF (CPF não confiável ou sem registro), com o
+  // termo ou os dados a conferir nele: nada foi visto. Não é falha (sem
+  // Sentry), mas o "Ver como filiado" não pode afirmar "Nada pendente". O
+  // termo sem texto e o contato de emergência (lido pela filiação) não
+  // dependem do registro.
+  if (registro === null && (termoId !== null || doFormulario.length > 0)) incompleto = true
+
   const termo =
     termoId && registro && registro.lgpdId !== termoId ? { id: termoId, renovacao: registro.lgpdId !== null } : null
   // Dado que existe mas não serve (telefone sem DDD, e-mail inválido) também
@@ -206,7 +258,16 @@ async function calcularPendencias(cpf: string, filiadoId: string): Promise<Pende
       ? Boolean(emergencia?.disponivel && emergencia.contatos.length === 0)
       : registro !== null && faltaNoPrimeiroAcesso(i, registro, editaveisDoCadastro)
   )
-  return { exigido: true, pendente: Boolean(termo) || dados.length > 0, termo, dados, incompleto }
+  return {
+    exigido: true,
+    pendente: Boolean(termo) || dados.length > 0,
+    termo,
+    dados,
+    incompleto,
+    // O termo conta como pedido só com termo publicado com texto (sem ele,
+    // nenhuma página oferece o aceite).
+    pede: { termo: querTermo && termoId !== null, itens },
+  }
 }
 
 /** O que a oposição exige do filiado nos dados (30/10/2026). */
@@ -251,17 +312,25 @@ export async function pendenciasDaOposicao(cpf: string): Promise<PendenciasDaOpo
   return { termo, exigidos, faltam }
 }
 
+/** A conta que nunca rejeita: na dúvida, nada pendente (e `incompleto`, com a falha no Sentry). */
+function calcularSemFalhar(cpf: string, filiadoId: string, cfg?: ConfigPortal): Promise<PendenciasPrimeiroAcesso> {
+  return calcularPendencias(cpf, filiadoId, cfg).catch((e) => {
+    registrarFalha("calculo", e)
+    return { ...NADA, incompleto: true }
+  })
+}
+
 /**
- * Uma conta por requisição, dividida entre a casca (o portão), a página e o
- * bloqueioDaParte das páginas e ações. Nunca rejeita: na dúvida, nada pendente
- * (e `incompleto`, com a falha no Sentry).
+ * Uma conta por renderização, dividida entre a casca (o portão), o layout, a
+ * página e o bloqueioDaParte das páginas. O cache() do React não vale em
+ * server action nem em route handler: lá cada chamada conta de novo — por
+ * isso bloqueioDoPrimeiroAcesso aceita a pessoa e a configuração já lidas.
+ * Sem `cfg` na chave de propósito: a casca e a página continuam dividindo o
+ * resultado. Nunca rejeita: na dúvida, nada pendente (e `incompleto`, com a
+ * falha no Sentry).
  */
 export const pendenciasDoPrimeiroAcesso = cache(
-  (cpf: string, filiadoId: string): Promise<PendenciasPrimeiroAcesso> =>
-    calcularPendencias(cpf, filiadoId).catch((e) => {
-      registrarFalha("calculo", e)
-      return { ...NADA, incompleto: true }
-    })
+  (cpf: string, filiadoId: string): Promise<PendenciasPrimeiroAcesso> => calcularSemFalhar(cpf, filiadoId)
 )
 
 /**
@@ -272,16 +341,33 @@ export const pendenciasDoPrimeiroAcesso = cache(
  * própria pendência), para as páginas mostrarem o que ele vê. As ações no
  * preview continuam recusadas ou inertes pelo caminho de sempre. Fora de
  * requisição (sem cookies) ou com falha, não trava.
+ *
+ * `pessoa` e `cfg`: o associado da sessão real e a configuração que a ação
+ * ou a rota de arquivo já leu. Sem o cookie do "Ver como filiado" (só o
+ * cookie, sem ir ao banco), a pessoa exibida é ela mesma: a conta sai direto,
+ * sem reler a sessão nem a configuração. Com o cookie, vale a pessoa exibida,
+ * como sempre.
  */
-export async function bloqueioDoPrimeiroAcesso(): Promise<string | null> {
-  const p = await primeiroAcessoDaSessao()
+export async function bloqueioDoPrimeiroAcesso(
+  op: { pessoa?: { cpf: string; filiacaoId: string }; cfg?: ConfigPortal } = {}
+): Promise<string | null> {
+  let p: PendenciasPrimeiroAcesso
+  try {
+    p =
+      op.pessoa && !(await alvoDaVisualizacao())
+        ? await calcularSemFalhar(op.pessoa.cpf, op.pessoa.filiacaoId, op.cfg)
+        : await primeiroAcessoDaSessao()
+  } catch {
+    p = NADA
+  }
   return p.pendente ? mensagemDoPrimeiroAcesso(p) : null
 }
 
 /**
  * As pendências da pessoa EXIBIDA (a mesma régua de bloqueioDoPrimeiroAcesso),
  * para as páginas que abrem antes do primeiro acesso e precisam dizer o que
- * falta: Hospedagem e Eventos (só para cancelar) e a saída da Ajuda. Fora de
+ * falta: Hospedagem e Eventos (só para cancelar), Meu cadastro (a conta
+ * bancária e a mudança de emprego esperam) e a saída da Ajuda. Fora de
  * requisição ou com falha, nada pendente.
  */
 export async function primeiroAcessoDaSessao(): Promise<PendenciasPrimeiroAcesso> {

@@ -4,10 +4,56 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 15/12/2026 — Manual: as viagens de uma pessoa
+## 15/12/2026 — Área do associado: textos fiéis à regra e canais certos; Manual: as viagens de uma pessoa
+
+### Filiados
+
+- Área do associado: se outra pessoa salvar a mesma parte enquanto você edita, o seu Salvar é recusado com o nome de quem salvou e quando, em vez de gravar por cima. O Salvar só acende quando há mudança, e sair da página com alteração não salva (link, menu ou Sair) pede confirmação; o Ver como o associado pede para salvar antes.
+- Área do associado: cada cartão mostra as últimas 5 alterações da parte — quem fez, quando e o que mudou, com os nomes das opções. Quem tem acesso à Auditoria vê também Ver histórico, com tudo; na Auditoria, essas mudanças aparecem como Área do associado (partes do portal), com o texto inteiro em ver tudo.
+- Área do associado: com o Primeiro acesso exigido, ligar o aceite do termo ou acrescentar um dado obrigatório pede confirmação e diz o que passa a ser pedido. Ver o primeiro acesso dele, sem nada a pedir, diz Não pede nada agora, em vez de afirmar que o associado já aceitou o termo.
+- Área do associado: os cartões do Atendimento, de O sindicato e do Portal inteiro avisam quando uma combinação deixa o associado sem canal no portal — e, nesses casos, o portal mostra os contatos da entidade (e-mail, site e telefones das sedes). Com o Atendimento desabilitado, o aviso diz que quem está em processo ainda vê a conversa no acompanhamento.
+- Área do associado: Convênios e Hospedagem avisam Fora do menu agora quando saem do menu do associado por falta de convênio vigente ou de hotel que aceite pedido, e a ajuda dos atalhos da barra do celular diz o que fica de fora e o que continua. Quando não dá para conferir o que está em uso ou ler a configuração, o cartão e o topo da página avisam, e o cartão no painel de Filiados deixa de dizer Tudo habilitado.
+- Área do associado: Meu cadastro cita a conta bancária e a mudança de emprego e diz o que acontece com cada uma em pausa; Cadastrar conta bancária já começa ligada (a conta só vale depois que o Financeiro confirma). Em Minha filiação, a opção passa a se chamar Formulário para pedir a desfiliação pelo portal e, desligada, o pedido é recusado também para quem estava com a página aberta.
+- Área do associado: Eventos diz que suspender ou desabilitar vale só para o portal (a página pública e a da inscrição pelo e-mail continuam), e o lembrete da véspera explica que, desligado ali, os confirmados continuam recebendo o e-mail — menos quem desligou os e-mails de Eventos nas preferências do portal, que agora é respeitado. O Portal inteiro lista o que continua saindo por e-mail fora do ar. Sem a Área do associado ativada na instalação, a página diz isso sem termos técnicos.
+- Acompanhamento e ficha do filiado: avançar de Desfiliação não informada à fonte para aguarda fonte com Avisar o filiado marcado mostra antes a caixa O trabalhador será avisado por e-mail (no lote, com a quantidade), e o e-mail de empresa informada sai também com o portal fora do ar. Em Área do associado › Minha filiação, a nova opção E-mail quando a empresa for informada da desfiliação desliga o e-mail e a caixa.
+- Visualizar área: para quem ainda não está ativo, a faixa explica que a pessoa não vê este portal (em processo, vê só o acompanhamento) e, na filiação coletiva, aponta Minha filiação, onde fica o link de desistência.
+- Cobranças da contribuição: com a Contribuição desabilitada ou o portal fora do ar, uma faixa avisa antes de gerar, e o resultado da geração e da baixa diz por que ninguém foi avisado, em vez de só 0 avisado(s).
+- Atendimentos: com o portal fora do ar, a solicitação avisa que a resposta fica guardada e nenhum e-mail sai; com o envio pelo portal parado, Responder e concluir não promete reabertura. O cartão Portal inteiro, na Área do associado, avisa das solicitações em aberto.
+- Convênios: com a parte Convênios desabilitada na Área do associado, a lista avisa que o associado não vê nenhum convênio, a ficha deixa de dizer que ele vê, e o cadastro e a edição avisam que convênio novo não é anunciado. Ficha de filiação e e-mail de aprovação: com a Carteirinha desabilitada, não se diz mais que ela está no portal.
+
+### Representação Sindical
+
+- Filiação coletiva: o link de desistência fora do prazo avisa quando o pedido pelo portal está pausado e dá o contato da entidade; depois de reverter um processo, o link diz que não está mais disponível também após o prazo; e, depois da desistência, a página só diz que o comprovante foi por e-mail quando ele saiu de fato.
+
+### Hospedagem
+
+- Mapa de hóspedes: com a lista de espera parada na Área do associado, Cancelar reserva avisa que a vaga só é oferecida quando a Hospedagem e o portal voltarem.
+
+### Eventos
+
+- Confirmação de presença: o "vou" só é aceito enquanto a pergunta está aberta no evento — desmarcar a confirmação ou adiar a abertura vale também para quem estava com a página aberta; o "não vou" passa sempre. Ao reabrir as inscrições com Eventos ou o portal parados na Área do associado, a confirmação diz que só o link público volta a aceitar inscrições.
+
+### Comunicação
+
+- Notícias: a frase abaixo de Publicar notícia diz o que vai acontecer de fato — com a parte Notícias desabilitada na Área do associado, a notícia fica guardada e ninguém é avisado, nem quando a parte voltar; com o aviso no sino desligado, ela aparece no portal sem avisar.
+
+### Portal do associado
+
+- Antes de concluir o primeiro acesso, os caminhos para falar com o sindicato (Votação, Privacidade e dados, comprovante da oposição, tela de erro e o artigo de boas-vindas da Ajuda) levam aos canais de O sindicato, e não ao Atendimento, que só abre depois. Quando levam ao Atendimento, o formulário já vem aberto.
+- Atendimento: o endereço antigo do pedido de desfiliação leva a Minha filiação, onde o pedido sai com o motivo e não se repete. Quem chega de outra página com um assunto que a entidade não oferece encontra Outro assunto ou escolhe o assunto; o formulário nunca vem com Saúde marcado por engano.
+- Acompanhamento da filiação: as confirmações e os erros não se repetem ao recarregar a página, e a desistência da filiação coletiva mostra a data e o protocolo conferidos no cadastro. Sem o Atendimento disponível, o cartão Fale com a entidade abre com um aviso de que o atendimento pelo portal não está habilitado, mostra as conversas só para leitura e aponta os canais da entidade.
+- Meu cadastro e primeiro acesso: e-mail salvo com erro óbvio de digitação (ponto repetido, ponto no fim) é gravado já corrigido, sem ser tratado como troca do e-mail de acesso. E-mail ou CEP fora do padrão aparece com uma dica embaixo do campo, e a dica dos e-mails diz que dá para trocar o e-mail de acesso ali mesmo, com um código enviado ao novo endereço.
+- Privacidade e dados e primeiro acesso: se o registro do aceite do termo falhar, o portal pede para tentar de novo, em vez de dar o aceite como feito. No primeiro acesso, depois de cada passo concluído, o foco vai direto para o passo seguinte.
+- Meu cadastro: mudança de emprego ou de lotação vai pelo cartão próprio, e Avisar que algo mudou fica para aposentadoria e matrícula; com a página em pausa, a mudança já informada continua à vista. Com o primeiro acesso pendente, pedir a conta bancária e informar mudança de emprego esperam por ele (o aviso no topo leva até lá); cancelar um pedido de conta continua possível. A Ajuda ganhou a seção Conta bancária.
+- Portal fora do ar: as páginas que continuam abertas ganham, no topo, Ver o que continua disponível (volta à página com os canais da entidade) e, no fim, a lista Continua disponível (com Minhas reservas e Minhas inscrições sempre — mesmo sem hotel aceitando pedidos e com Hospedagem ou Eventos desabilitados —, para cancelar o que já foi pedido), e quem já estava com o portal aberto vê a mudança ao abrir outra seção, sem recarregar.
+- Hospedagem: o aviso do cupom emergencial feito pelo hotel e o de reserva confirmada pela equipe chegam ao sino mesmo com a Hospedagem fora do portal. Eventos: quando a entidade não permite cancelar pelo portal, o e-mail da inscrição confirmada e o lembrete da véspera pedem para avisar o sindicato.
+- Ajuda: Como entrar diz que o código vai para os e-mails do cadastro (o pessoal e o da empresa) e que quem está com filiação, filiação coletiva ou desfiliação em andamento também entra para acompanhar. O artigo de desfiliação descreve as duas etapas depois do pedido.
+- Leitor de tela: avisos fixos (pausa de uma parte, recado do sindicato, primeiro acesso, Minha situação) não interrompem mais a leitura; o título da tela de entrada é lido como título da página; e, no computador, o menu lateral é anunciado como região de navegação.
+- Celular: botões pequenos ganharam área de toque de 44 px — Concluir o primeiro acesso, Sair e Enviar no acompanhamento, os Voltar da Oposição, Baixar meus dados e Enviar foto.
 
 ### Manual
 
+- Notícias: Erros comuns diz que corrigir a manchete já atualiza o aviso no sino e que publicar de novo manda um segundo aviso a todos. Termos: o erro do resumo O que mudou explica que só o resumo ficou de fora e indica avisar o suporte.
 - Viagens › Atendimento: nova seção sobre o cartão Viagens e hospedagens — o quadro por ano e as últimas viagens de uma pessoa, onde ele aparece (ficha do diretor, página do funcionário e Minhas viagens) e quem vê os valores.
 
 ## 11/12/2026 — Nome do filiado abre o cadastro nas listas

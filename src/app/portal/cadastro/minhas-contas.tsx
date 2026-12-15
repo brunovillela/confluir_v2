@@ -18,11 +18,18 @@ export function MinhasContas({
   contas,
   alteracoes,
   podeEditar,
+  podeCancelar = podeEditar,
+  espera,
 }: {
   cpf: string
   contas: MinhaConta[]
   alteracoes: AlteracaoDadosBancarios[]
+  /** Incluir, alterar e excluir (pedidos novos ao Financeiro). */
   podeEditar: boolean
+  /** Cancelar um pedido já feito: continua com o primeiro acesso pendente. */
+  podeCancelar?: boolean
+  /** Por que não dá para pedir agora (primeiro acesso pendente), no lugar dos botões. */
+  espera?: string | null
 }) {
   const titular = lerDocumentoTitular(cpf).documento
   const novas = alteracoes.filter((a) => a.acao === "incluir" && a.situacao === "aguardando")
@@ -67,7 +74,7 @@ export function MinhasContas({
                   <span className="text-warning-fg text-sm font-medium">
                     {c.pendente.acao === "excluir" ? "Exclusão" : "Alteração"} aguardando o Financeiro
                   </span>
-                  {podeEditar && <CancelarPedido id={c.pendente.id} acoes={ACOES} />}
+                  {podeCancelar && <CancelarPedido id={c.pendente.id} acoes={ACOES} />}
                 </div>
                 {c.pendente.acao === "alterar" && (
                   <ContaBancariaResumo conta={c.pendente.dados} destaque={camposAlterados(c, c.pendente.dados)} />
@@ -86,12 +93,13 @@ export function MinhasContas({
               <span className="flex items-center gap-2 font-medium">
                 Conta nova <SituacaoAlteracaoBadge situacao="aguardando" />
               </span>
-              {podeEditar && <CancelarPedido id={a.id} acoes={ACOES} />}
+              {podeCancelar && <CancelarPedido id={a.id} acoes={ACOES} />}
             </div>
             <ContaBancariaResumo conta={a.dados} />
           </div>
         ))}
         {podeEditar && <IncluirConta titularSugerido={titular} acoes={ACOES} />}
+        {espera && <p className="text-muted-foreground text-sm">{espera}</p>}
       </CardContent>
     </Card>
   )

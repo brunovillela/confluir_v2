@@ -4,6 +4,8 @@ import { CalendarClock, Info, Link2 } from "lucide-react"
 
 import { CopiarLinkBotao } from "@/components/copiar-link"
 import { CabecalhoPagina } from "@/components/portal/cabecalho-pagina"
+import { CanaisDaEntidade, temContatoDaEntidade } from "@/components/portal/canais-da-entidade"
+import { CascaDoPortal } from "@/components/portal/guarda-parte"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,6 +20,7 @@ import { hojeSP } from "@/lib/db/comum"
 import { oQueAcontece } from "@/lib/db/desistencia-coletiva"
 import { emailContatoEntidade } from "@/lib/db/organizacao"
 import { bloqueioDaParte, opcoesDaParte, rotasDesabilitadas, situacaoDoPortal } from "@/lib/db/portal-partes"
+import { canaisDoSindicato, type CanaisDoSindicato } from "@/lib/db/sindicato-portal"
 import { CONDICAO_COLETIVA, EM_ANDAMENTO_DESFILIACAO } from "@/lib/filiacao"
 import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
@@ -35,59 +38,76 @@ import { PedidoDesfiliacaoForm } from "./pedido-form"
 
 export const metadata: Metadata = { title: "Minha filiação" }
 
-/** O e-mail da secretaria e, se houver, O sindicato: o caminho quando o Atendimento não serve. */
+/**
+ * O e-mail da secretaria e, se houver, O sindicato: o caminho quando o
+ * Atendimento não serve. Sem os dois (e-mail de contato em branco, com O
+ * sindicato desabilitado ou o portal fora do ar), `canais` traz os contatos
+ * publicados da entidade (sedes, telefones, site), como na manutenção do
+ * portal — a página nunca fica sem caminho. Fora desse caso, `canais` não vem.
+ */
 function ContatoDaEntidade({
   email,
   comSindicato,
+  canais,
   inicio,
 }: {
   email: string | null
   comSindicato: boolean
+  canais: CanaisDoSindicato | null | undefined
   inicio: string
 }) {
+  const comContatos = canais !== undefined && canais !== null && temContatoDaEntidade(canais)
   return (
-    <p className="text-muted-foreground text-sm">
-      {inicio}
-      {email ? (
-        <>
-          {" "}
-          pelo e-mail{" "}
-          <a href={`mailto:${email}`} className="text-foreground font-medium underline underline-offset-4">
-            {email}
-          </a>
-        </>
-      ) : null}
-      {comSindicato ? (
-        <>
-          {" "}
-          ou veja os canais em{" "}
-          <Link href="/portal/sindicato" className="text-foreground font-medium underline underline-offset-4">
-            O sindicato
-          </Link>
-        </>
-      ) : null}
-      .
-    </p>
+    <div className="grid gap-3">
+      <p className="text-muted-foreground text-sm">
+        {inicio}
+        {email ? (
+          <>
+            {" "}
+            pelo e-mail{" "}
+            <a href={`mailto:${email}`} className="text-foreground font-medium underline underline-offset-4">
+              {email}
+            </a>
+          </>
+        ) : null}
+        {comSindicato ? (
+          <>
+            {" "}
+            ou veja os canais em{" "}
+            <Link href="/portal/sindicato" className="text-foreground font-medium underline underline-offset-4">
+              O sindicato
+            </Link>
+          </>
+        ) : null}
+        {comContatos ? " pelos contatos abaixo" : null}
+        .
+      </p>
+      {/* Leitura que falhou (null): o CanaisDaEntidade diz que não carregou. Sem
+          nenhum contato publicado, fica só a frase (procurar a secretaria). */}
+      {(canais === null || comContatos) && <CanaisDaEntidade canais={canais ?? null} />}
+    </div>
   )
 }
 
-/** Sem o botão do Atendimento e sem texto próprio da entidade. */
+/** Sem o formulário do pedido pelo portal e sem texto próprio da entidade. */
 const ORIENTACAO_SEM_ATENDIMENTO =
   "A desfiliação é pedida à secretaria da entidade, que comunica a sua empresa para encerrar o desconto."
 
 /**
  * Área do filiado — desistência da FILIAÇÃO COLETIVA. Só habilitada para quem
  * está na condição "Em processo de filiação coletiva" e dentro do prazo; para
- * os demais, o pedido de desfiliação vai pelo Atendimento.
+ * os demais, o pedido de desfiliação nasce aqui, no formulário com o motivo,
+ * e chega à entidade como solicitação no Atendimento.
  *
  * Na largura das demais páginas do portal (A160/A184): o estreitamento
  * próprio (max-w-2xl) dentro do contêiner da casca saiu.
  *
  * Área do associado: a parte não se suspende nem se desabilita (direito do
  * associado; a desistência tem prazo). A entidade escolhe o texto de como
- * pedir a desfiliação e se o botão do Atendimento aparece — sem ele (ou com o
- * Atendimento desabilitado), a página dá o contato da entidade: nunca fica
- * sem caminho.
+ * pedir a desfiliação e se o formulário do pedido pelo portal aparece — sem
+ * ele (ou com o Atendimento desabilitado ou suspenso), a página dá o contato
+ * da entidade: nunca fica sem caminho. O endereço antigo do pedido pelo
+ * Atendimento (?motivo=desfiliacao na lista) também chega aqui.
  */
 export default async function DesfiliacaoPortalPage() {
   const { filiado, preview } = await requireVisualizacaoPortal()
@@ -104,20 +124,25 @@ export default async function DesfiliacaoPortalPage() {
     rotasDesabilitadas().catch(() => [] as string[]),
     emailContatoEntidade().catch(() => null),
     situacaoDoPortal().catch(() => null),
-    // O Atendimento (ou o portal) suspenso recusa o pedido: o botão levaria a
-    // uma página de pausa. O primeiro acesso não conta — a marca da
-    // desfiliação o dispensa (MOTIVO_DESFILIACAO).
+    // O Atendimento (ou o portal) suspenso recusa o pedido: o formulário
+    // seria recusado ao enviar. O primeiro acesso não conta — o pedido de
+    // desfiliação não espera por ele, e a solicitação aberta leva a marca
+    // (MOTIVO_DESFILIACAO).
     bloqueioDaParte("atendimento", undefined, { ignorarPrimeiroAcesso: true }).catch(() => null),
   ])
   // Portal fora do ar: esta página continua aberta, mas o Atendimento, O
-  // sindicato, Meu cadastro e o Início levariam à página de manutenção — fica
-  // o contato da entidade.
+  // sindicato e Meu cadastro levariam à página de manutenção — fica o contato
+  // da entidade. O Início vira "Ver o que continua disponível": a manutenção
+  // tem os canais e a lista do que segue aberto (decisão de 15/12/2026).
   const foraDoAr = situacao?.estado === "desabilitada"
   const atendimentoNoPortal = !foraDoAr && !desligadas.includes("/portal/atendimento")
   // Suspenso (só ele ou o portal em consulta): sem o botão, com o porquê.
   const atendimentoPausado = atendimentoNoPortal && pausaAtendimento !== null
   const pedidoOnline = opcoes.solicitacao_online && atendimentoNoPortal && !atendimentoPausado
   const comSindicato = !foraDoAr && !desligadas.includes("/portal/sindicato")
+  // Sem o e-mail de contato e sem O sindicato, os contatos publicados da
+  // entidade (ContatoDaEntidade). Leitura que falha: null, e a lista avisa.
+  const canais = !email && !comSindicato ? await canaisDoSindicato().catch(() => null) : undefined
   // O texto padrão fala do Atendimento: sem o botão, só vale o rito próprio
   // da entidade (ou a frase sem o Atendimento).
   const padrao = opcoesPadrao("desfiliacao").texto_orientacao
@@ -134,7 +159,8 @@ export default async function DesfiliacaoPortalPage() {
   const pedidoAberto = await pedidoPendente(filiado.filiacaoId, "desfiliacao").catch(() => null)
 
   // Na visualização, quem cuida da filiação copia daqui o link sem login
-  // para mandar ao trabalhador (o lote coletivo não envia e-mail).
+  // para mandar ao trabalhador (quem não tem e-mail no cadastro não recebe
+  // o e-mail do processo).
   let gestaoGeraLink = false
   if (preview && dentroDoPrazo) {
     const painel = await getSessaoPainel()
@@ -144,6 +170,8 @@ export default async function DesfiliacaoPortalPage() {
 
   return (
     <>
+      {/* Fora de um GuardaParte: a conferência do portal inteiro vem à parte. */}
+      <CascaDoPortal />
       <CabecalhoPagina
         secao="/portal/desfiliacao"
         titulo="Minha filiação"
@@ -197,8 +225,12 @@ export default async function DesfiliacaoPortalPage() {
             </CardTitle>
             <CardDescription>
               Enviado em {formatarData(pedidoAberto.criadoEm)}. A entidade vai iniciar a desfiliação e comunicar a sua
-              empresa para encerrar o desconto. Você recebe um aviso quando a empresa for informada e outro quando a
-              desfiliação for concluída.
+              empresa para encerrar o desconto.{" "}
+              {/* Desligada a opção de Minha filiação, o aviso de empresa
+                  informada fica no sino, que quem está em desfiliação não vê. */}
+              {opcoes.email_empresa_informada !== false
+                ? "A entidade pode avisar por e-mail quando informar a sua empresa, e você recebe um aviso quando a desfiliação for concluída."
+                : "O andamento aparece na página de acompanhamento quando você entrar no portal, e você recebe um aviso quando a desfiliação for concluída."}
             </CardDescription>
           </CardHeader>
           {/* Com a marca da desfiliação: o pedido abre mesmo com o primeiro
@@ -216,7 +248,12 @@ export default async function DesfiliacaoPortalPage() {
             </CardContent>
           ) : (
             <CardContent>
-              <ContatoDaEntidade email={email} comSindicato={comSindicato} inicio="Dúvidas sobre o pedido? Fale com a secretaria" />
+              <ContatoDaEntidade
+                email={email}
+                comSindicato={comSindicato}
+                canais={canais}
+                inicio="Dúvidas sobre o pedido? Fale com a secretaria"
+              />
             </CardContent>
           )}
         </Card>
@@ -255,24 +292,27 @@ export default async function DesfiliacaoPortalPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">
-            {/* Atendimento suspenso: por que o botão não está aqui. */}
+            {/* Atendimento suspenso: por que o formulário não está aqui. */}
             {opcoes.solicitacao_online && atendimentoPausado && (
               <p className="text-sm">
                 O pedido pelo Atendimento do portal está pausado. {pausaAtendimento}
               </p>
             )}
-            {/* Sem o botão (desligado, sem Atendimento ou com ele suspenso), o
+            {/* Sem o formulário (desligado, sem Atendimento ou com ele suspenso), o
                 contato da entidade: a desfiliação nunca fica sem caminho. */}
             {!pedidoOnline && (
-              <ContatoDaEntidade email={email} comSindicato={comSindicato} inicio="Dúvidas sobre como pedir? Fale com a secretaria" />
+              <ContatoDaEntidade
+                email={email}
+                comSindicato={comSindicato}
+                canais={canais}
+                inicio="Dúvidas sobre como pedir? Fale com a secretaria"
+              />
             )}
             {pedidoOnline && <PedidoDesfiliacaoForm action={pedirDesfiliacaoAction} preview={preview} />}
             <div className="flex flex-wrap gap-2">
-              {!foraDoAr && (
-                <Button asChild variant="ghost">
-                  <Link href="/portal/inicio">Voltar ao início</Link>
-                </Button>
-              )}
+              <Button asChild variant="ghost">
+                <Link href="/portal/inicio">{foraDoAr ? "Ver o que continua disponível" : "Voltar ao início"}</Link>
+              </Button>
             </div>
           </CardContent>
         </Card>

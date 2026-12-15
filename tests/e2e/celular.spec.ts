@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "playwright/test"
 
-import { DEMO, entrarPorLink } from "./_helpers"
+import { DEMO, entrarPorLink, limparContaDeTeste } from "./_helpers"
 
 /**
- * Celular (onda 5 de design, 10/12/2026): as telas principais a 375 px não
- * podem passar da borda. Mede a página (rolagem lateral do documento) e cada
+ * Celular (onda 5 de design, 10/12/2026): as telas principais do painel e do
+ * portal (TELAS_PORTAL, abaixo) a 375 px não podem passar da borda. Mede a página (rolagem lateral do documento) e cada
  * elemento visível cuja borda direita passa da tela, ignorando o que está
  * dentro de um contêiner que rola de lado de propósito (tabelas, carrosséis,
  * abas) ou que está escondido.
@@ -100,17 +100,105 @@ test.describe.serial("celular (375 px)", () => {
     test(`${tela} não passa da borda`, async () => {
       await page.goto(tela)
       await page.waitForLoadState("networkidle")
-      const r = await estouros(page)
-      expect(r.documento, `a página rola de lado ${r.documento} px; elementos: ${JSON.stringify(r.elementos)}`).toBeLessThanOrEqual(1)
-      expect(r.elementos, "elementos passando da borda direita").toEqual([])
-      // Lista em cartões (<Table cartoesNoCelular>): nada rola de lado dentro dela.
-      const cartoes = await page.$$eval("table[data-cartoes]", (ts) =>
-        (ts as HTMLTableElement[]).map((t) => ({ sobra: t.parentElement!.scrollWidth - t.parentElement!.clientWidth, cabecalhoVisivel: t.tHead ? t.tHead.getBoundingClientRect().height > 1 : false }))
-      )
-      for (const c of cartoes) {
-        expect(c.sobra, "lista em cartões rolando de lado").toBeLessThanOrEqual(1)
-        expect(c.cabecalhoVisivel, "cabeçalho da tabela à mostra no modo cartões").toBe(false)
-      }
+      await conferirBordas(page)
+    })
+  }
+})
+
+/** A tela aberta não passa da borda: a página, os elementos e as listas em cartões. */
+async function conferirBordas(page: Page): Promise<void> {
+  const r = await estouros(page)
+  expect(r.documento, `a página rola de lado ${r.documento} px; elementos: ${JSON.stringify(r.elementos)}`).toBeLessThanOrEqual(1)
+  expect(r.elementos, "elementos passando da borda direita").toEqual([])
+  // Lista em cartões (<Table cartoesNoCelular>): nada rola de lado dentro dela.
+  const cartoes = await page.$$eval("table[data-cartoes]", (ts) =>
+    (ts as HTMLTableElement[]).map((t) => ({ sobra: t.parentElement!.scrollWidth - t.parentElement!.clientWidth, cabecalhoVisivel: t.tHead ? t.tHead.getBoundingClientRect().height > 1 : false }))
+  )
+  for (const c of cartoes) {
+    expect(c.sobra, "lista em cartões rolando de lado").toBeLessThanOrEqual(1)
+    expect(c.cabecalhoVisivel, "cabeçalho da tabela à mostra no modo cartões").toBe(false)
+  }
+}
+
+/**
+ * Portal do associado a 375 px (15/12/2026): o portal é usado sobretudo no
+ * celular. Entra como a Camila do demo, do jeito de portal.spec.ts: pede o
+ * código pelo CPF (o pedido grava o vínculo pendente entre o e-mail e o CPF)
+ * e só então segue o link do e-mail. Os dois arquivos mexem na mesma conta:
+ * limpa antes e depois (`workers: 1` evita a corrida).
+ *
+ * Cada tela confere a URL e o título (h1) antes de medir: com o primeiro
+ * acesso pendente, as telas fechadas mostrariam o portão "Antes de começar",
+ * e o teste mediria o portão várias vezes sem perceber. O primeiro acesso tem
+ * teste próprio, que roda antes das telas fechadas (sem o banco não dá para
+ * saber o estado do demo). Com pendência, só ele é medido, e as telas
+ * fechadas falham dizendo que o primeiro acesso está pendente. Sem pendência,
+ * a página leva adiante e só as telas fechadas são medidas.
+ *
+ * Fica de fora a página "indisponível": medi-la pediria desabilitar uma parte
+ * no demo, que é compartilhado.
+ */
+const TELAS_PORTAL: { rota: string; h1: string | RegExp }[] = [
+  { rota: "/portal/inicio", h1: "Olá, Camila" },
+  { rota: "/portal/carteirinha", h1: "Carteirinha" },
+  { rota: "/portal/contribuicao", h1: "Minha contribuição" },
+  { rota: "/portal/cadastro", h1: "Meu cadastro" },
+  { rota: "/portal/hospedagem", h1: "Hospedagem" },
+  // "Eventos e agenda" com a Agenda habilitada.
+  { rota: "/portal/eventos", h1: /^Eventos( e agenda)?$/ },
+  { rota: "/portal/votacao", h1: "Votação" },
+  { rota: "/portal/atendimento", h1: "Atendimento" },
+]
+
+test.describe.serial("portal a 375 px", () => {
+  let page: Page
+
+  test.beforeAll(async ({ browser }) => {
+    await limparContaDeTeste(DEMO.camila.email)
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, locale: "pt-BR" })
+    page = await ctx.newPage()
+    // As duas abas da entrada ficam montadas: o campo do código vai pelo id.
+    await page.goto("/portal")
+    await page.locator("#cpf-codigo").fill(DEMO.camila.cpf)
+    await page.getByRole("button", { name: "Receber código por e-mail" }).click()
+    await expect(page.getByText(/Se o CPF estiver no cadastro com e-mail/)).toBeVisible()
+    await entrarPorLink(page, DEMO.camila.email, "/portal/inicio")
+    // Com o primeiro acesso pendente, a entrada leva a ele: as telas fechadas dizem isso abaixo.
+    await page.waitForURL(/\/portal\/(inicio|primeiro-acesso)/, { timeout: 90_000 })
+  })
+
+  test.afterAll(async () => {
+    // A limpeza vale mesmo se a entrada falhou antes de abrir a página.
+    await limparContaDeTeste(DEMO.camila.email)
+    await page?.context().close()
+  })
+
+  // Antes das telas fechadas: no modo serial, a falha de uma pula as
+  // seguintes, e com pendência o Início falha de propósito.
+  test("/portal/primeiro-acesso não passa da borda (quando há pendência)", async () => {
+    await page.goto("/portal/primeiro-acesso")
+    await page.waitForLoadState("networkidle")
+    // Sem pendência a página leva ao Início: não há o que medir.
+    if (new URL(page.url()).pathname !== "/portal/primeiro-acesso") {
+      test.info().annotations.push({
+        type: "sem medida",
+        description: "a Camila do demo não tem o primeiro acesso pendente; a página levou adiante",
+      })
+      return
+    }
+    await expect(page.getByRole("heading", { level: 1, name: "Antes de começar" })).toBeVisible()
+    await conferirBordas(page)
+  })
+
+  for (const { rota, h1 } of TELAS_PORTAL) {
+    test(`${rota} não passa da borda`, async () => {
+      await page.goto(rota)
+      await page.waitForLoadState("networkidle")
+      expect(new URL(page.url()).pathname, "a tela levou a outro endereço").toBe(rota)
+      const portao = await page.getByRole("heading", { level: 1, name: "Antes de começar" }).count()
+      expect(portao, "a Camila do demo está com o primeiro acesso pendente; conclua-o no demo").toBe(0)
+      await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible()
+      await conferirBordas(page)
     })
   }
 })

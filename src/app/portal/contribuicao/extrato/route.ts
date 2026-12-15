@@ -8,7 +8,7 @@ import { hojeSP } from "@/lib/db/comum"
 import { cadastroDoFiliado } from "@/lib/db/filiado-portal"
 import { logoDataUri } from "@/lib/db/oficios-assinatura"
 import { listarSedes, obterOrganizacao, urlLogo } from "@/lib/db/organizacao"
-import { bloqueioDaParte, opcoesDaParte } from "@/lib/db/portal-partes"
+import { bloqueioDaParte, configDoPortal } from "@/lib/db/portal-partes"
 import { cpfConfiavel } from "@/lib/cpf"
 import { formatarCnpjCpf } from "@/lib/formato"
 import { ExtratoContribuicaoPDF } from "@/lib/pdf/extrato-contribuicao"
@@ -50,7 +50,11 @@ export async function GET(request: NextRequest): Promise<Response> {
   const pagina = `${origem}/portal/contribuicao?ano=${ano}`
 
   if (vis.preview) return NextResponse.redirect(`${pagina}&aviso=visualizacao`)
-  const [bloqueio, opcoes] = await Promise.all([bloqueioDaParte("contribuicao"), opcoesDaParte("contribuicao")])
+  // Uma leitura da configuração e da sessão, passadas adiante: em route
+  // handler o cache() não divide nada (sem preview, vis.filiado é a sessão).
+  const cfg = await configDoPortal()
+  const bloqueio = await bloqueioDaParte("contribuicao", undefined, { cfg, pessoa: vis.filiado })
+  const opcoes = cfg.partes.contribuicao.opcoes
   if (bloqueio || !opcoes.extrato_pdf) return NextResponse.redirect(`${pagina}&aviso=indisponivel`)
   try {
     const cadastro = await cadastroDoFiliado(vis.filiado.cpf)

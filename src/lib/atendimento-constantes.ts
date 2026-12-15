@@ -105,6 +105,25 @@ export function assuntoSigiloso(assunto: string | null | undefined): boolean {
 }
 
 /**
+ * O assunto que o link de outra página pré-escolhe entre os que a entidade
+ * oferece (Área do associado): o próprio; fora da lista, "Outro assunto"; sem
+ * ele, nenhum (null: o seletor fica em "Escolha o assunto" e a pessoa
+ * escolhe). A troca automática só vai a "Outro assunto" e nunca atravessa o
+ * sigilo: um pedido comum nunca cai na Saúde (só a equipe de saúde o veria),
+ * e um pedido de saúde nunca cai num assunto comum (o resumo clínico viraria
+ * Demanda da equipe geral). Também não cai no primeiro da lista: um problema
+ * de cadastro no Jurídico iria à equipe errada.
+ */
+export function assuntoOferecido(
+  pedido: AssuntoAtendimento,
+  oferecidos: readonly AssuntoAtendimento[]
+): AssuntoAtendimento | null {
+  if (oferecidos.includes(pedido)) return pedido
+  if (assuntoSigiloso(pedido)) return null
+  return oferecidos.includes("outro") ? "outro" : null
+}
+
+/**
  * Pedidos de saúde que o portal oferece por link (página Saúde). O link leva
  * só o CÓDIGO (?assunto=saude&pedido=…); o resumo é montado no servidor —
  * título clínico não viaja na URL (histórico, logs, analytics).
