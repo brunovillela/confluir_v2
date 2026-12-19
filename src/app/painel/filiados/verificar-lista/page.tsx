@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
-import { listarVerificacoes } from "@/lib/db/filiacao-verificacao-lista"
-import { formatarDataHora } from "@/lib/formato"
+import { apagadaEm, DIAS_GUARDA_VERIFICACAO, listarVerificacoes } from "@/lib/db/filiacao-verificacao-lista"
+import { formatarData, formatarDataHora } from "@/lib/formato"
 
 import { EnviarLista } from "./enviar-lista"
 import { SituacaoVerificacao } from "./situacao-verificacao"
@@ -35,7 +35,7 @@ export default async function VerificarListaPage() {
           planilha, CSV, PDF, foto ou Word. A IA lê o arquivo e o sistema procura cada pessoa nos cadastros pelo CPF,
           pela matrícula, pelo nome com a data de nascimento ou, como provável, só pelo nome. O resultado diz, linha a
           linha, quem é filiado, quem tem cadastro em outra situação e quem não foi encontrado. Nada muda nos
-          cadastros; o arquivo é apagado assim que a leitura termina.
+          cadastros; o arquivo é apagado assim que a leitura termina, e o resultado, depois de {DIAS_GUARDA_VERIFICACAO} dias.
         </p>
       </div>
 
@@ -51,7 +51,10 @@ export default async function VerificarListaPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Verificações feitas</CardTitle>
-          <CardDescription>As 30 mais recentes. O resultado fica guardado até ser apagado.</CardDescription>
+          <CardDescription>
+            As 30 mais recentes. Cada resultado é apagado sozinho {DIAS_GUARDA_VERIFICACAO} dias depois do envio (ou antes, por quem
+            apagar).
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {verificacoes.length === 0 ? (
@@ -64,6 +67,7 @@ export default async function VerificarListaPage() {
                     <TableHead>Arquivo</TableHead>
                     <TableHead>Enviada</TableHead>
                     <TableHead>Situação</TableHead>
+                    <TableHead>Apagada em</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -81,6 +85,7 @@ export default async function VerificarListaPage() {
                       <TableCell>
                         <SituacaoVerificacao situacao={v.situacao} />
                       </TableCell>
+                      <TableCell className="text-muted-foreground whitespace-nowrap">{formatarData(apagadaEm(v.criadoEm))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

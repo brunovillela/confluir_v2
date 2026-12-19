@@ -70,6 +70,10 @@
       "schedule": "0 8 2 * *"
     },
     {
+      "path": "/api/filiacao/verificacoes/tick",
+      "schedule": "0 7 * * *"
+    },
+    {
       "path": "/api/repasse/tick",
       "schedule": "0 10 * * *"
     },

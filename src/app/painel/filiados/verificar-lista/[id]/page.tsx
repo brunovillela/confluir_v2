@@ -13,7 +13,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
 import { formatarCpf } from "@/lib/cpf"
-import { linhasComSituacao, lerVerificacao } from "@/lib/db/filiacao-verificacao-lista"
+import { apagadaEm, linhasComSituacao, lerVerificacao } from "@/lib/db/filiacao-verificacao-lista"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { FRASE_VIA, ORDEM_SITUACOES, ROTULOS_SITUACAO, type Situacao } from "@/lib/verificacao-lista"
 
@@ -57,7 +57,7 @@ export default async function VerificacaoPage({
           <h1 className="text-2xl font-semibold tracking-tight break-all">{v.arquivoNome}</h1>
           <p className="text-muted-foreground mt-1 text-xs">
             Enviada em {formatarDataHora(v.criadoEm)}
-            {v.criadoPorNome ? ` por ${v.criadoPorNome}` : ""}.
+            {v.criadoPorNome ? ` por ${v.criadoPorNome}` : ""}. Apagada sozinha em {formatarData(apagadaEm(v.criadoEm))}.
           </p>
         </div>
         {v.situacao !== "lendo" && (

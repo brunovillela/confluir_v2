@@ -5,6 +5,8 @@ import { criarEnvioLista, MAX_ARQUIVO_LISTA } from "@/lib/db/filiacao-atualizaca
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { type EsquemaJsonIA } from "@/lib/ia"
 import { type ConfigLeituraLista, lerListaPorIA, MAX_LINHAS_LISTA } from "@/lib/ia-lista-trabalhadores"
+import type { SupabaseClient } from "@supabase/supabase-js"
+
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import {
@@ -30,6 +32,43 @@ import {
 
 const TABELA = "filiacao_verificacoes_lista"
 const BUCKET = "listas-trabalhadores"
+/** Prazo de guarda do resultado (pedido do usuário, 19/12/2026); depois é apagado sozinho (RT39). */
+export const DIAS_GUARDA_VERIFICACAO = 90
+const DIA_MS = 86_400_000
+
+/** Até quando a verificação criada em `criadoEm` fica guardada. */
+export function apagadaEm(criadoEm: string): string {
+  return new Date(new Date(criadoEm).getTime() + DIAS_GUARDA_VERIFICACAO * DIA_MS).toISOString()
+}
+
+const corteGuarda = () => new Date(Date.now() - DIAS_GUARDA_VERIFICACAO * DIA_MS).toISOString()
+
+/**
+ * Apaga as verificações de todas as entidades criadas há mais de 90 dias
+ * (e o arquivo, se uma leitura morta ainda o guardava). Roda no tick diário
+ * /api/filiacao/verificacoes/tick, que passa o service client (é rotina de
+ * todas as entidades).
+ */
+export async function apagarVerificacoesVencidas(client: SupabaseClient): Promise<{ apagadas: number; erro?: string }> {
+  const { data, error } = await client
+    .from(TABELA)
+    .select("id, arquivo_caminho")
+    .lt("created_at", corteGuarda())
+    .limit(5000)
+  if (error) return { apagadas: 0, erro: mensagemErro(error) }
+  const linhas = data ?? []
+  const arquivos = linhas.map((l) => texto(l.arquivo_caminho)).filter((c): c is string => Boolean(c))
+  if (arquivos.length) await client.storage.from(BUCKET).remove(arquivos).then(() => {}, () => {})
+  let apagadas = 0
+  for (let i = 0; i < linhas.length; i += 200) {
+    const ids = linhas.slice(i, i + 200).map((l) => String(l.id))
+    const { error: e } = await client.from(TABELA).delete().in("id", ids)
+    if (e) return { apagadas, erro: mensagemErro(e) }
+    apagadas += ids.length
+  }
+  return { apagadas }
+}
+
 /** Leitura que não terminou nesse tempo morreu com a função (tempo da página: 300 s). */
 const LEITURA_EXPIRA_MS = 8 * 60 * 1000
 
@@ -265,7 +304,13 @@ export async function lerVerificacao(
 ): Promise<{ verificacao: Verificacao; cadastros: Map<string, CadastroAtual> } | null> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const { data } = await admin.from(TABELA).select("*").eq("id", id).eq("emp_proprietaria_id", emp).maybeSingle()
+  const { data } = await admin
+    .from(TABELA)
+    .select("*")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", emp)
+    .gte("created_at", corteGuarda())
+    .maybeSingle()
   if (!data) return null
   const verificacao = mapear(data)
   const ids = verificacao.linhas.map((l) => l.filiadoId).filter((x): x is string => Boolean(x))
@@ -295,6 +340,7 @@ export async function listarVerificacoes(limite = 30): Promise<ResumoVerificacao
     .from(TABELA)
     .select("id, arquivo_nome, situacao, progresso, erro, avisos, criado_por_nome, created_at")
     .eq("emp_proprietaria_id", await tenantAtual())
+    .gte("created_at", corteGuarda())
     .order("created_at", { ascending: false })
     .limit(limite)
   return (data ?? []).map((v) => {

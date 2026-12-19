@@ -14,7 +14,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Filiados
 
-- Verificar filiação por lista: novo cartão em Filiados. Suba uma lista de pessoas (planilha, CSV, PDF, foto ou Word) e a IA lê o arquivo; o sistema procura cada pessoa pelo CPF, pela matrícula ou pelo nome com o nascimento e mostra, linha a linha, quem é filiado, quem está em filiação ou desfiliação, quem tem cadastro sem filiação ativa e quem não foi encontrado, com link para o cadastro e planilha do resultado. Quem foi achado só pelo nome aparece para conferir.
+- Verificar filiação por lista: novo cartão em Filiados. Suba uma lista de pessoas (planilha, CSV, PDF, foto ou Word) e a IA lê o arquivo; o sistema procura cada pessoa pelo CPF, pela matrícula ou pelo nome com o nascimento e mostra, linha a linha, quem é filiado, quem está em filiação ou desfiliação, quem tem cadastro sem filiação ativa e quem não foi encontrado, com link para o cadastro e planilha do resultado. Quem foi achado só pelo nome aparece para conferir. O resultado é apagado sozinho 90 dias depois do envio.
 - Atualizar cadastros por lista: aceita também documentos do Word (.docx e .doc), ODT e RTF.
 
 ### Representação Sindical
