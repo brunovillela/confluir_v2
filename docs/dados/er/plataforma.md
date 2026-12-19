@@ -207,6 +207,24 @@ erDiagram
     uuid usuario_id FK
     uuid criado_por FK
   }
+  retrospectiva_edicoes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid calculada_por FK
+    uuid liberada_por FK
+    uuid aviso_por FK
+  }
+  retrospectiva_marcos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid criado_por FK
+  }
+  retrospectiva_resumos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid usuario_id FK
+    uuid filiacao_id FK
+  }
   tenants {
     uuid id PK
     uuid empresa_id FK
@@ -296,6 +314,12 @@ erDiagram
   plataforma_filas_acompanhadas }o--|| usuarios : "usuario_id"
   plataforma_filas_responsaveis }o--o| usuarios : "criado_por"
   plataforma_filas_responsaveis }o--|| usuarios : "usuario_id"
+  retrospectiva_edicoes }o--o| usuarios : "aviso_por"
+  retrospectiva_edicoes }o--o| usuarios : "calculada_por"
+  retrospectiva_edicoes }o--o| usuarios : "liberada_por"
+  retrospectiva_marcos }o--o| usuarios : "criado_por"
+  retrospectiva_resumos }o--o| filiacoes : "filiacao_id"
+  retrospectiva_resumos }o--o| usuarios : "usuario_id"
   tenants }o--|| empresa : "empresa_id"
   usuario_perfis }o--|| perfis : "perfil_id"
   usuario_perfis }o--|| usuarios : "usuario_id"

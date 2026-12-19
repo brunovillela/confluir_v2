@@ -1030,6 +1030,14 @@ export const MODULOS: Modulo[] = [
     oculto: true,
   },
   {
+    titulo: "Retrospectiva do ano",
+    href: "/painel/gestao/retrospectiva",
+    icone: "PartyPopper",
+    descricao: "Marcos, cálculo, liberação e aviso da retrospectiva dos funcionários",
+    chave: "gestao_sistema",
+    oculto: true,
+  },
+  {
     titulo: "API e webhooks",
     href: "/painel/gestao/api",
     icone: "Plug",

@@ -245,6 +245,10 @@ erDiagram
     uuid id PK
     uuid emp_proprietaria_id FK
   }
+  filiacao_verificacoes_lista {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+  }
   filiacao_vinculos {
     uuid id PK
     uuid filiado_id FK

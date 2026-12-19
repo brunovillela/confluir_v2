@@ -75,6 +75,9 @@ const SO_DO_SERVIDOR = new Set([
   // Confirmação do link único pelo bot: o webhook atende todas as entidades e
   // o token carrega a entidade (lib/db/votacao-telegram.ts).
   "votacao_telegram_confirmacoes",
+  // Retrospectiva: o resumo só é lido com a claim da própria pessoa
+  // (lib/db/retrospectiva.ts); o token só da entidade não lê nada, de propósito.
+  "retrospectiva_resumos",
   // Conta da última senha do portal, por CPF: gravada pelo service role
   // (registrarSenhaGravada, lib/entrada-senha.ts) e lida só pela função
   // auth_contas_com_senha.

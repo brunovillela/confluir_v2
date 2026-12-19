@@ -2,7 +2,7 @@
 
 # Dicionário de dados do Confluir
 
-Gerado a partir do banco de produção (catálogo do Postgres + comentários). **524 tabelas** no schema `public`, **321** com dado pessoal (1710 colunas etiquetadas).
+Gerado a partir do banco de produção (catálogo do Postgres + comentários). **528 tabelas** no schema `public`, **325** com dado pessoal (1725 colunas etiquetadas).
 
 - Etiquetas LGPD: cada tabela termina o comentário com `[lgpd:<categorias>|titulares:<quem>]` e cada coluna com dado pessoal com `[lgpd:<categoria>]` (Onda A4).
 - Para mudar uma descrição ou classificação: migração com `comment on …` (`npm run db:nova`), aplicar, e `npm run db:dicionario`.
@@ -14,9 +14,9 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 
 | Categoria | Tabelas |
 |---|---|
-| identificação | 235 |
+| identificação | 239 |
 | **sensível: sindical** | 77 |
-| trabalhista | 67 |
+| trabalhista | 68 |
 | financeiro | 53 |
 | **credencial (nunca exportar)** | 22 |
 | **sensível: saúde** | 19 |
@@ -25,7 +25,7 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 
 | Módulo | Tabelas | Com dado pessoal | Dicionário | Diagrama |
 |---|---|---|---|---|
-| Filiação e portal do associado | 65 | 45 | [dicionario/filiacao.md](dicionario/filiacao.md) | [er/filiacao.md](er/filiacao.md) |
+| Filiação e portal do associado | 66 | 46 | [dicionario/filiacao.md](dicionario/filiacao.md) | [er/filiacao.md](er/filiacao.md) |
 | Empregadores e grupos empresariais | 4 | 0 | [dicionario/empregadores.md](dicionario/empregadores.md) | [er/empregadores.md](er/empregadores.md) |
 | Votações e assembleias | 34 | 15 | [dicionario/votacao.md](dicionario/votacao.md) | [er/votacao.md](er/votacao.md) |
 | Representação, acordos e negociações | 75 | 46 | [dicionario/representacao.md](dicionario/representacao.md) | [er/representacao.md](er/representacao.md) |
@@ -41,4 +41,4 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 | Veículos e condutores | 24 | 15 | [dicionario/veiculos.md](dicionario/veiculos.md) | [er/veiculos.md](er/veiculos.md) |
 | Comunicação, eventos e avisos | 32 | 11 | [dicionario/comunicacao.md](dicionario/comunicacao.md) | [er/comunicacao.md](er/comunicacao.md) |
 | Ferramentas administrativas | 22 | 11 | [dicionario/ferramentas.md](dicionario/ferramentas.md) | [er/ferramentas.md](er/ferramentas.md) |
-| Plataforma, acesso e auditoria | 48 | 33 | [dicionario/plataforma.md](dicionario/plataforma.md) | [er/plataforma.md](er/plataforma.md) |
+| Plataforma, acesso e auditoria | 51 | 36 | [dicionario/plataforma.md](dicionario/plataforma.md) | [er/plataforma.md](er/plataforma.md) |

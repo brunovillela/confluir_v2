@@ -98,8 +98,8 @@ export const PERFIL_TEXTO: Record<PerfilId, { nome: string; frase: string }> = {
 
 export const CARDS = {
   abertura: {
-    titulo: (nome: string, ano: number) => `Seu ano no sindicato, ${nome}`,
-    texto: (ano: number) => `${ano} foi um ano de luta, trabalho e conquistas. Vem relembrar com a gente.`,
+    titulo: (nome: string) => `Seu ano no sindicato, ${nome}`,
+    texto: (ano: number): string => `${ano} foi um ano de luta, trabalho e conquistas. Vem relembrar com a gente.`,
   },
   entidade: {
     titulo: (ano: number) => `Em ${ano}, a entidade fez acontecer`,

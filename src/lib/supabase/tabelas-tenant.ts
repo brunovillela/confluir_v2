@@ -18,6 +18,10 @@ import "server-only"
  * receberam a policy na parte 1.
  */
 export const TABELAS_TENANT: ReadonlySet<string> = new Set([
+  // Retrospectiva do ano (20261219134347_retrospectiva.sql). Os resumos NÃO:
+  // só o servidor grava, e só a própria pessoa lê.
+  "retrospectiva_edicoes",
+  "retrospectiva_marcos",
   // Caixa de entrada por responsável (20261215190843_caixa_responsaveis_filas.sql).
   "plataforma_filas_responsaveis",
   "plataforma_filas_acompanhadas",

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import Link from "next/link"
 import { Suspense } from "react"
-import { Car, IdCard, Plane } from "lucide-react"
+import { Car, IdCard, PartyPopper, Plane } from "lucide-react"
 
 import { CaixaDeEntrada } from "@/components/layout/caixa-entrada"
 import { AbasPainel, COOKIE_ABA, type ChaveAba } from "@/components/painel/abas-painel"
@@ -15,6 +15,7 @@ import { requireSessaoPainel, type SessaoPainel } from "@/lib/auth"
 import { climaDasSedes } from "@/lib/db/clima"
 import { departamentosCoordenados } from "@/lib/db/coordenador"
 import { quadroParaDiaria } from "@/lib/db/diarias-diretoria"
+import { ANO_RETROSPECTIVA, temMinhaRetrospectiva } from "@/lib/db/retrospectiva"
 import { ehDiretor, temDecisoes } from "@/lib/db/diretor-home"
 import { pendenciasCarimbadas, SEM_PENDENCIAS } from "@/lib/db/pendencias-carimbadas"
 import { buscarCondutorDoUsuario } from "@/lib/db/veiculos"
@@ -70,13 +71,14 @@ export default async function PainelPage({
 
   // As pendências NÃO entram aqui: a caixa carrega no próprio Suspense
   // (CaixaCarregada), e o resto do painel não espera por ela.
-  const [diretor, coordena, condutor, quadroViagem, clima, jar] = await Promise.all([
+  const [diretor, coordena, condutor, quadroViagem, clima, jar, retrospectiva] = await Promise.all([
     ehDiretor(sessao).catch(() => false),
     departamentosCoordenados(uid).catch(() => []),
     buscarCondutorDoUsuario(uid).catch(() => null),
     quadroParaDiaria(uid).catch(() => null),
     climaDasSedes().catch(() => []),
     cookies(),
+    temMinhaRetrospectiva().catch(() => false),
   ])
   const veIndicadores = podeAcessar(sessao.permissoes, "configuracoes", CHAVES_INDICADORES)
 
@@ -125,6 +127,20 @@ export default async function PainelPage({
           <ClimaSedes cidades={clima} />
         </div>
       </div>
+
+      {retrospectiva && (
+        <Link
+          href="/painel/retrospectiva"
+          className="bg-primary text-primary-foreground flex items-center gap-3 rounded-lg px-4 py-3 shadow-sm hover:opacity-95"
+        >
+          <PartyPopper className="size-6 shrink-0" />
+          <span className="flex-1">
+            <span className="block font-semibold">Sua Retrospectiva {ANO_RETROSPECTIVA} chegou!</span>
+            <span className="block text-sm opacity-85">Veja como foi o seu ano no sindicato.</span>
+          </span>
+          <span className="text-sm font-medium underline-offset-4 hover:underline">Ver agora</span>
+        </Link>
+      )}
 
       {sp.salvo && ativa === "dia" && (
         <Alert variant="success">

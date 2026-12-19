@@ -31,8 +31,11 @@ export function createServiceClient(): SupabaseClient {
   )
 }
 
-/** JWT curto (HS256) com role=authenticated e a claim `tenant_id`. */
-function jwtDoTenant(tenantId: string): string {
+/**
+ * JWT curto (HS256) com role=authenticated e a claim `tenant_id`. `extras`
+ * só para createClienteDaPropriaPessoa (a claim da pessoa, tirada da sessão).
+ */
+function jwtDoTenant(tenantId: string, extras: Record<string, string> = {}): string {
   const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url")
   const agora = Math.floor(Date.now() / 1000)
   const cabecalho = b64({ alg: "HS256", typ: "JWT" })
@@ -41,6 +44,7 @@ function jwtDoTenant(tenantId: string): string {
     aud: "authenticated",
     sub: randomUUID(),
     tenant_id: tenantId,
+    ...extras,
     iat: agora,
     exp: agora + 60,
   })
@@ -191,4 +195,28 @@ export async function createAdminClient(): Promise<SupabaseClient> {
       return Reflect.get(alvo, prop, receiver)
     },
   }) as SupabaseClient
+}
+
+/**
+ * Cliente de LEITURA com a identidade da PRÓPRIA pessoa logada (19/12/2026):
+ * o JWT leva `tenant_id` e `confluir_usuario_id`, tirado da sessão da
+ * requisição (usuarioIdAtual) — nunca de um parâmetro. Serve às tabelas cuja
+ * política exige que a linha seja da própria pessoa (retrospectiva_resumos):
+ * nem a entidade nem outra pessoa leem. Sem sessão, devolve null. Só leitura:
+ * não roteia escrita nem service role.
+ */
+export async function createClienteDaPropriaPessoa(): Promise<SupabaseClient | null> {
+  const usuarioId = await usuarioIdAtual()
+  if (!usuarioId) return null
+  const tenantId = await tenantAtual()
+  return createSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: {
+      fetch: (entrada, init) => {
+        const cabecalhos = new Headers(init?.headers ?? (entrada instanceof Request ? entrada.headers : undefined))
+        cabecalhos.set("Authorization", `Bearer ${jwtDoTenant(tenantId, { confluir_usuario_id: usuarioId })}`)
+        return fetch(entrada, { ...init, headers: cabecalhos })
+      },
+    },
+  })
 }

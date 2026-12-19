@@ -134,6 +134,7 @@ const EXTRAS: Record<string, string> = {
   "/painel/gestao/email": "/painel/ajuda/gestao/email",
   "/painel/gestao/linha-do-tempo": "/painel/ajuda/gestao/linha-do-tempo",
   "/painel/gestao/responsaveis": "/painel/ajuda/gestao/responsaveis",
+  "/painel/gestao/retrospectiva": "/painel/ajuda/gestao/retrospectiva",
   "/painel/institucional/atas": "/painel/ajuda/institucional/diretoria",
   "/painel/institucional/deliberacoes": "/painel/ajuda/institucional/diretoria",
   "/painel/institucional/viagens/solicitacoes": "/painel/ajuda/viagens/atendimento",

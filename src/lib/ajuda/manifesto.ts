@@ -836,6 +836,11 @@ export const AREAS_AJUDA: AreaAjuda[] = [
         resumo: "Os responsáveis por cada fila da Caixa de entrada e dos avisos de pedido novo; Outras filas e Acompanhar",
       },
       {
+        slug: "retrospectiva",
+        titulo: "Retrospectiva do ano",
+        resumo: "Marcos do ano, cálculo, liberação e aviso da retrospectiva de cada funcionário; privacidade, perfis e piso",
+      },
+      {
         slug: "linha-do-tempo",
         titulo: "Linha do tempo",
         resumo: "O que mudou na Gestão, de quem foi e quando: acessos, revisão, IA, e-mail, API e os avisos do sistema",

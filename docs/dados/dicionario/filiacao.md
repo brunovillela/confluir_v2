@@ -2,7 +2,7 @@
 
 # Filiação e portal do associado
 
-65 tabelas. Diagrama: [er/filiacao.md](../er/filiacao.md).
+66 tabelas. Diagrama: [er/filiacao.md](../er/filiacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -47,6 +47,7 @@
 | [filiacao_tl_aceites](#filiacao_tl_aceites) | **sensível: sindical**, identificação | Registro de cada aceite de termo (LGPD ou autorização de desconto) pelo filiado, com versão do termo, origem (portal, ficha pública, secreta… |
 | [filiacao_tl_desconto](#filiacao_tl_desconto) | — | Versões do termo de autorização de desconto da contribuição em folha, exibido na ficha de filiação pública. Origem Bubble. |
 | [filiacao_tl_lgpd](#filiacao_tl_lgpd) | — | Versões do termo de consentimento LGPD exibido na ficha de filiação pública. Origem Bubble. |
+| [filiacao_verificacoes_lista](#filiacao_verificacoes_lista) | identificação | Verificação de filiação por lista: um arquivo de pessoas (lido por IA) conferido linha a linha contra os cadastros. |
 | [filiacao_vinculos](#filiacao_vinculos) | **sensível: sindical**, trabalhista, identificação | Vínculos do filiado com cada fonte pagadora (empregador ou fundo de pensão): matrícula, cargo, lotação, admissão/demissão, datas e documento… |
 | [filiacoes](#filiacoes) | identificação, **sensível: sindical**, trabalhista, financeiro, **credencial (nunca exportar)** | Cadastro do filiado (ou ex-filiado/não filiado) na entidade: identificação, contato, endereço, condição de filiação, fonte pagadora e contri… |
 | [fonte_categorias](#fonte_categorias) | — | Categorias de fonte pagadora criadas pela entidade além de Empregador e Fundo de pensão; usadas na configuração da saúde dos cadastros. |
@@ -1229,6 +1230,34 @@ Versões do termo de consentimento LGPD exibido na ficha de filiação pública.
 Únicas: `UNIQUE (bubble_id)`
 
 Índices: `filiacao_tl_lgpd_bubble_id_key`, `filiacao_tl_lgpd_pkey`, `filiacao_tl_lgpd_um_vigente`, `idx_filiacao_tl_lgpd_emp`
+
+## filiacao_verificacoes_lista
+
+Verificação de filiação por lista: um arquivo de pessoas (lido por IA) conferido linha a linha contra os cadastros.
+
+- **LGPD:** identificação · titulares: filiados,terceiros
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `arquivo_nome` | text | não |  |  | nenhum | Nome do arquivo enviado (o arquivo em si é apagado ao fim da leitura). |
+| `arquivo_caminho` | text | sim |  |  | nenhum | Caminho do arquivo no bucket listas-trabalhadores enquanto é lido; volta a null quando o arquivo é apagado. |
+| `situacao` | text | não | `'lendo'::text` |  | nenhum | lendo, pronta ou erro. |
+| `progresso` | jsonb | sim |  |  | nenhum | Trechos lidos / total durante a leitura. |
+| `erro` | text | sim |  |  | nenhum | Mensagem da falha de leitura. |
+| `linhas` | jsonb | não | `'[]'::jsonb` |  | identificação | Resultado linha a linha: nome, CPF, matrícula e nascimento lidos e o cadastro achado (ou não). |
+| `avisos` | jsonb | não | `'[]'::jsonb` |  | nenhum | Avisos da leitura (ex.: trecho em que a IA leu menos linhas que o arquivo tem). |
+| `criado_por` | uuid | sim |  |  |  |  |
+| `criado_por_nome` | text | sim |  |  | identificação | Quem enviou a lista. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `concluida_em` | timestamp with time zone | sim |  |  |  |  |
+
+Checks: `filiacao_verificacoes_lista_situacao_check` `CHECK ((situacao = ANY (ARRAY['lendo'::text, 'pronta'::text, 'erro'::text])))`
+
+Índices: `filiacao_verificacoes_lista_emp_idx`, `filiacao_verificacoes_lista_pkey`
 
 ## filiacao_vinculos
 

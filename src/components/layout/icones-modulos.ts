@@ -1,5 +1,6 @@
 import {
   Inbox,
+  PartyPopper,
   Sparkles,
   Plug,
   ScanFace,
@@ -53,6 +54,7 @@ import {
 /** Mapa nome → componente, para que a config de módulos (server) fique serializável. */
 export const ICONES_MODULOS: Record<string, LucideIcon> = {
   Inbox,
+  PartyPopper,
   Plug,
   ScanFace,
   QrCode,

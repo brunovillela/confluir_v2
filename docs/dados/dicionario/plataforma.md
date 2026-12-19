@@ -2,7 +2,7 @@
 
 # Plataforma, acesso e auditoria
 
-48 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
+51 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -47,6 +47,9 @@
 | [plataforma_admins](#plataforma_admins) | identificação | Operadores da plataforma (super-admin). Acessam /admin independentemente do tenant; NÃO são governados pelas permissões de tenant. |
 | [plataforma_filas_acompanhadas](#plataforma_filas_acompanhadas) | identificação | Filas da Caixa de entrada que a pessoa escolheu acompanhar sem ser a responsável: continuam na Caixa dela e nos avisos. |
 | [plataforma_filas_responsaveis](#plataforma_filas_responsaveis) | identificação | Quem responde por uma área (ou, como exceção, por uma fila) da Caixa de entrada: só essas pessoas recebem a fila na Caixa e os avisos de ped… |
+| [retrospectiva_edicoes](#retrospectiva_edicoes) | identificação | Edição da Retrospectiva do ano por entidade e público: quando foi calculada, liberada e avisada, e por quem. Nada aparece antes de liberada. |
+| [retrospectiva_marcos](#retrospectiva_marcos) | identificação | Marcos sindicais do ano (título e período) para o card "Você estava lá" da Retrospectiva. Cadastrados pela Gestão. |
+| [retrospectiva_resumos](#retrospectiva_resumos) | identificação, trabalhista | Resumo da Retrospectiva de cada pessoa (JSON dos cards: contagens, dias e perfil do ano, sem horário). Lido só pela própria pessoa (RLS pela… |
 | [tenants](#tenants) | — | Organizações servidas pela plataforma. empresa_id é o registro cujo id vira emp_proprietaria_id nos dados do tenant. slug = subdomínio de ac… |
 | [usuario_perfis](#usuario_perfis) | — | Atribuição de perfis de acesso (RBAC) a usuários do sistema. |
 | [usuarios](#usuarios) | identificação, **sensível: sindical**, trabalhista, **credencial (nunca exportar)** | Pessoas do sistema: funcionários, diretores, filiados com login, condutores e contas de função. Dados de identificação, vínculo, preferência… |
@@ -1208,6 +1211,84 @@ Quem responde por uma área (ou, como exceção, por uma fila) da Caixa de entra
 Checks: `plataforma_filas_responsaveis_alvo_check` `CHECK ((alvo ~ '^(area|fila):[a-z0-9_]+$'::text))`
 
 Índices: `plataforma_filas_responsaveis_pkey`, `plataforma_filas_responsaveis_unico`
+
+## retrospectiva_edicoes
+
+Edição da Retrospectiva do ano por entidade e público: quando foi calculada, liberada e avisada, e por quem. Nada aparece antes de liberada.
+
+- **LGPD:** identificação · titulares: usuários do painel que operaram a edição
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `ano` | integer | não |  |  |  |  |
+| `publico` | text | não | `'funcionario'::text` |  |  | funcionario (2026); diretor e filiado previstos para 2027. |
+| `calculada_em` | timestamp with time zone | sim |  |  |  |  |
+| `calculada_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem calculou. |
+| `calculada_ate` | date | sim |  |  |  | Último dia considerado no cálculo: ações depois dele não contam. |
+| `total_pessoas` | integer | sim |  |  |  | Totais do último cálculo (pessoas e quantas abaixo do piso): o que a Gestão vê, nunca o resumo de alguém. |
+| `total_abaixo_do_piso` | integer | sim |  |  |  |  |
+| `liberada_em` | timestamp with time zone | sim |  |  |  |  |
+| `liberada_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem liberou. |
+| `aviso_em` | timestamp with time zone | sim |  |  |  |  |
+| `aviso_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem enviou o aviso de lançamento. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, ano, publico)`
+
+Checks: `retrospectiva_edicoes_ano_check` `CHECK (((ano >= 2020) AND (ano <= 2100)))`; `retrospectiva_edicoes_publico_check` `CHECK ((publico = ANY (ARRAY['funcionario'::text, 'diretor'::text, 'filiado'::text])))`
+
+Índices: `retrospectiva_edicoes_pkey`, `retrospectiva_edicoes_unica`
+
+## retrospectiva_marcos
+
+Marcos sindicais do ano (título e período) para o card "Você estava lá" da Retrospectiva. Cadastrados pela Gestão.
+
+- **LGPD:** identificação · titulares: usuários do painel que cadastraram
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `ano` | integer | não |  |  |  |  |
+| `titulo` | text | não |  |  |  |  |
+| `inicio` | date | não |  |  |  |  |
+| `fim` | date | não |  |  |  |  |
+| `criado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem cadastrou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `retrospectiva_marcos_periodo_check` `CHECK (((fim >= inicio) AND (EXTRACT(year FROM inicio) = (ano)::numeric)))`; `retrospectiva_marcos_titulo_check` `CHECK (((length(btrim(titulo)) >= 3) AND (length(btrim(titulo)) <= 120)))`
+
+Índices: `retrospectiva_marcos_ano_idx`, `retrospectiva_marcos_pkey`
+
+## retrospectiva_resumos
+
+Resumo da Retrospectiva de cada pessoa (JSON dos cards: contagens, dias e perfil do ano, sem horário). Lido só pela própria pessoa (RLS pela claim confluir_usuario_id); gravado só pelo servidor; sem auditoria.
+
+- **LGPD:** identificação, trabalhista · titulares: funcionários (2026); diretores e filiados previstos
+- **RLS:** ligado · policies: `retrospectiva_resumos_propria`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `ano` | integer | não |  |  |  |  |
+| `publico` | text | não | `'funcionario'::text` |  |  |  |
+| `usuario_id` | uuid | sim |  | → usuarios (**cascade**) | identificação | A pessoa (funcionário ou diretor). |
+| `filiacao_id` | uuid | sim |  | → filiacoes (**cascade**) | identificação | O filiado (previsto para 2027). |
+| `cards` | jsonb | não |  |  | trabalhista | Conteúdo dos cards: números da entidade, métricas pessoais, curiosidades (mês, primeiro dia, módulo), marco e perfil. |
+| `calculado_em` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, ano, publico, usuario_id)`
+
+Checks: `retrospectiva_resumos_publico_check` `CHECK ((publico = ANY (ARRAY['funcionario'::text, 'diretor'::text, 'filiado'::text])))`; `retrospectiva_resumos_titular_check` `CHECK (((usuario_id IS NOT NULL) OR (filiacao_id IS NOT NULL)))`
+
+Índices: `retrospectiva_resumos_pkey`, `retrospectiva_resumos_unico`
 
 ## tenants
 

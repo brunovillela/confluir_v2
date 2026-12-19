@@ -68,6 +68,7 @@ export const EVENTOS_TELEGRAM = [
   { chave: "diarias", rotulo: "Diárias avaliadas", grupo: "notificacao", acesso: { quadro: "funcionario_ou_diretor" } },
   { chave: "viagens", rotulo: "Viagem reservada, recusada ou cancelada", grupo: "notificacao", acesso: { quadro: "funcionario_ou_diretor" } },
   { chave: "informe", rotulo: "Informe de rendimentos liberado", grupo: "notificacao", acesso: { quadro: "funcionario" } },
+  { chave: "retrospectiva", rotulo: "Sua Retrospectiva do ano liberada", grupo: "notificacao", acesso: { quadro: "funcionario" } },
   { chave: "reembolso", rotulo: "Reembolso avaliado", grupo: "notificacao", acesso: { quadro: "funcionario" } },
   { chave: "treinamento", rotulo: "Matrícula em treinamento", grupo: "notificacao", acesso: { quadro: "funcionario" } },
   { chave: "dados_bancarios", rotulo: "Alteração dos seus dados bancários confirmada ou recusada pelo Financeiro", grupo: "notificacao", acesso: { quadro: "funcionario_ou_diretor" } },
