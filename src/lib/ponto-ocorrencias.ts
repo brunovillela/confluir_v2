@@ -22,7 +22,12 @@ import type { MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 
 export type ChaveOcorrencia = "he_sem_autorizacao" | ChaveInaceitavel | "incompleta" | "jornada_menor" | "falta"
 
-export type ItemOcorrencia = { chave: ChaveOcorrencia; texto: string }
+export type ItemOcorrencia = {
+  chave: ChaveOcorrencia
+  texto: string
+  /** Jornada a menos: quantos minutos faltaram (19/12/2026 — a compensação de parte do dia cobre até o intervalo autorizado). */
+  min?: number
+}
 
 export type OcorrenciaDia = {
   data: string
@@ -115,7 +120,7 @@ export function ocorrenciasDoMes(
     for (const i of aval.inaceitaveis) itens.push({ chave: i.chave, texto: i.texto })
     if (d.incompleto) itens.push({ chave: "incompleta", texto: "número ímpar de marcações (falta uma batida)" })
     if (!semJornada && d.saldoMin < 0 && d.trabalhadoMin > 0) {
-      itens.push({ chave: "jornada_menor", texto: `${textoMinutosHE(-d.saldoMin)} a menos que a jornada (atraso ou saída antecipada)` })
+      itens.push({ chave: "jornada_menor", texto: `${textoMinutosHE(-d.saldoMin)} a menos que a jornada (atraso ou saída antecipada)`, min: -d.saldoMin })
     }
     const faltaNoEspelho = /falta/i.test(d.ocorrencia ?? "") && !/justific|abon/i.test(d.ocorrencia ?? "")
     if (d.trabalhadoMin === 0 && !d.incompleto && ((d.previstoMin > 0 && !d.ocorrencia) || faltaNoEspelho)) {

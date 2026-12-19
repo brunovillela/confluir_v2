@@ -69,6 +69,7 @@ export const AREAS_CAIXA: readonly AreaCaixa[] = [
     filas: [
       "ponto_conferir",
       "ponto_justificativas",
+      "ponto_compensacoes",
       "ponto_contestacoes",
       "ponto_acerto_recorrente",
       "sem_jornada",
@@ -231,6 +232,7 @@ export const NOMES_FILAS: Readonly<Record<string, string>> = {
   diarias: "Diárias dos funcionários",
   ponto_conferir: "Ponto a conferir",
   ponto_justificativas: "Justificativas de ponto",
+  ponto_compensacoes: "Compensações do banco de horas",
   ponto_contestacoes: "Contestações de ponto",
   ponto_acerto_recorrente: "Acertos do banco de horas",
   sem_jornada: "Funcionários sem jornada",
@@ -288,6 +290,7 @@ export const FONTES_PESSOAIS: ReadonlySet<string> = new Set([
   "coord_faltas",
   "coord_diarias",
   "coord_ponto_justificativas",
+  "coord_ponto_compensacoes",
 ])
 
 /**

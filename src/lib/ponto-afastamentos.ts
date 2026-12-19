@@ -24,12 +24,17 @@ const sem = (s: string) =>
  * O texto que vai na ocorrência do dia, nos termos que a apuração entende
  * (as "ocorrências que abonam" da entidade incluem Atestado e Abono):
  * afastamento médico → "Atestado — …"; falta justificada, trabalho externo,
- * declaração → "Abono — …". Férias, licença e compensação ficam como estão
- * (compensação desconta do banco de propósito).
+ * declaração → "Abono — …". Férias e licença ficam como estão; compensação
+ * vira "Banco de horas" (desconta do banco de propósito).
  */
 export function ocorrenciaDoAfastamento(motivo: string): string {
   const m = motivo.trim() || "Ausência"
   const s = sem(m)
+  // Compensação do banco DESCONTA (19/12/2026): "Compensação…" casava com a
+  // abreviação "COMPE" do Secullum nas ocorrências que abonam e o dia saía
+  // abonado. "Banco de horas" é o que o espelho do Secullum usa ("BANCO H") e
+  // não casa com nenhuma ocorrência que abona.
+  if (/compensac/.test(s)) return "Banco de horas"
   if (/atestad|abon/.test(s)) return m
   if (/afastamento medico|licenca medica|acompanhamento/.test(s)) return `Atestado — ${m}`
   if (/falta justificada|trabalho externo|declarac/.test(s)) return `Abono — ${m}`

@@ -16,6 +16,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Quem trabalha na entidade e ainda não tem contato de emergência vê um aviso no topo do perfil; o link Cadastrar desce até o cartão Contatos de emergência, e o aviso some assim que o primeiro contato é salvo.
 - Faltas justificadas: o histórico passa a mostrar a observação que você escreveu no pedido (ela era gravada, mas não aparecia). Nas faltas antigas do sistema anterior sem motivo, a coluna diz "Não informada no sistema anterior".
 - Faltas justificadas no celular: o comprovante anexado aparece na própria linha ("abrir o arquivo"), junto com os botões Anexar comprovação e Cancelar, logo abaixo da justificativa — antes ficavam em colunas fora da tela, e parecia que o arquivo não tinha sido gravado.
+- Ponto: compensação do banco de horas — peça para não vir o dia inteiro ou parte dele, abatendo o saldo positivo do banco. Vai para o coordenador do departamento ou o Pessoal autorizar; o pedido feito depois do dia vai com o aviso de que foi informado depois, e sem saldo positivo a página avisa que o banco pode ficar negativo.
 
 ### Filiados
 
@@ -36,6 +37,8 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Pessoal
 
 - Faltas justificadas: a lista Faltas do ano e a página das faltas de cada funcionário mostram a observação do pedido abaixo da justificativa; as faltas antigas sem motivo aparecem como "Não informada no sistema anterior".
+- Controle de ponto: atalho Compensações, com os pedidos de compensação do banco de horas para autorizar ou recusar (o coordenador decide pela equipe, na aba Coordenação). O dia inteiro autorizado vira a ausência Compensação de banco de horas; o pedido informado depois do início, e a justificativa do mês com o motivo Compensação sem pedido prévio, aparecem com alerta.
+- Controle de ponto: a ausência Compensação de banco de horas agora desconta do banco. Antes, ela casava com a abreviação COMPE do Secullum nas ocorrências que abonam e o dia saía abonado; vale para os meses recalculados daqui em diante.
 
 ### Gestão
 

@@ -49,6 +49,9 @@ import { JANELA_MOTIVO_DIAS, TOLERANCIA_DIARIA_MIN, podeInformarMotivo, textoMin
 
 import { MotivoUsoDoDia } from "./motivo-uso"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { minhasCompensacoes } from "@/lib/db/ponto-compensacoes"
+import { avisoSaldoCompensacao, ROTULO_SITUACAO_COMPENSACAO, textoPeriodoCompensacao } from "@/lib/ponto-compensacao"
+import { CancelarCompensacaoBotao, PedirCompensacaoForm } from "./compensacao"
 
 export const metadata: Metadata = { title: "Meu controle de ponto — Confluir" }
 
@@ -61,7 +64,7 @@ export default async function MeuPontoPage({
   const sessao = await requireSessaoPainel()
   // Área de funcionário: diretor e demais usuários sem vínculo com o sindicato voltam ao perfil.
   await exigirFuncionario(sessao.usuario.id as string)
-  const [{ pontos }, faixas, ajustes, acertos, minhasHE, limitesHE, meusDias, motivos, minhaCiencia] = await Promise.all([
+  const [{ pontos }, faixas, ajustes, acertos, minhasHE, limitesHE, meusDias, motivos, minhaCiencia, minhasComp] = await Promise.all([
     meusDocumentosPessoal(sessao.usuario.id),
     faixasHoraExtra(),
     meusAjustesDePonto(String(sessao.usuario.id)),
@@ -71,7 +74,12 @@ export default async function MeuPontoPage({
     diasParaJustificar([String(sessao.usuario.id)]).catch(() => ({ disponivel: false, dias: [], semJornada: [] })),
     motivosJustificativa().catch(() => []),
     cienciasDoFuncionario(String(sessao.usuario.id)).catch(() => ({ disponivel: false, espelhos: [] })),
+    minhasCompensacoes(String(sessao.usuario.id)).catch(() => ({ disponivel: false, compensacoes: [] })),
   ])
+  // Compensação do banco de horas (19/12/2026): o saldo é o do espelho liberado mais recente — só referência.
+  const avisoSaldo = avisoSaldoCompensacao(
+    pontos[0]?.horas ? { remessa: pontos[0].remessaNome, saldo70: pontos[0].horas.saldo70, saldo100: pontos[0].horas.saldo100 } : null
+  )
   // Ciência do espelho (Onda 4, 29/11/2026): os que pedem resposta primeiro; os já respondidos, os 6 mais recentes.
   const cienciaPendente = minhaCiencia.espelhos.filter((e) => cienciaAFazer(e.situacao))
   const cienciaFeita = minhaCiencia.espelhos.filter((e) => !cienciaAFazer(e.situacao)).slice(0, 6)
@@ -326,6 +334,51 @@ export default async function MeuPontoPage({
                 </li>
               ))}
             </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {minhasComp.disponivel && (
+        <Card id="compensacao" className="scroll-mt-20">
+          <CardHeader>
+            <CardTitle className="text-base">Compensação do banco de horas</CardTitle>
+            <CardDescription>
+              Avise que vai deixar de vir (o dia inteiro ou parte dele) para abater o saldo positivo do banco de horas. Quem autoriza é o
+              coordenador do seu departamento ou o departamento de pessoal. Peça antes do dia; pedido feito depois vai com o aviso de que
+              foi informado depois.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            {avisoSaldo && (
+              <Alert variant="warning">
+                <AlertDescription>{avisoSaldo}</AlertDescription>
+              </Alert>
+            )}
+            <PedirCompensacaoForm hoje={hojeSP()} />
+            {minhasComp.compensacoes.length > 0 && (
+              <ul className="grid gap-2 border-t pt-3 text-sm">
+                {minhasComp.compensacoes.map((c) => (
+                  <li key={c.id} className="grid gap-1 border-b pb-2 last:border-0 last:pb-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{rotuloDia(c.data)}</span>
+                      <span className="text-muted-foreground">{textoPeriodoCompensacao(c)}</span>
+                      <Badge variant={c.situacao === "autorizada" ? "outline" : c.situacao === "recusada" ? "warning" : "secondary"} className="whitespace-normal">
+                        {ROTULO_SITUACAO_COMPENSACAO[c.situacao]}
+                      </Badge>
+                      {c.informadaDepois && <span className="text-warning-fg text-xs">informado depois</span>}
+                      {(c.situacao === "aguardando" || (c.situacao === "autorizada" && c.data > hojeSP())) && <CancelarCompensacaoBotao id={c.id} />}
+                    </div>
+                    {c.observacao && <div className="text-muted-foreground text-xs">{c.observacao}</div>}
+                    {c.decididoEm && (
+                      <div className="text-muted-foreground text-xs">
+                        {c.situacao === "autorizada" ? "Autorizada" : "Recusada"} por {c.decididoPorNome ?? "—"}
+                        {c.decisaoObs ? `: ${c.decisaoObs}` : ""}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       )}

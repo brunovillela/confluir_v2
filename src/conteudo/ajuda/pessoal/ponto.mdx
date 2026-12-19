@@ -7,8 +7,8 @@ a partir de cada remessa.
 ## Onde fica cada coisa
 
 Entre em **Pessoal → Controle de ponto**. Quase tudo exige a permissão
-**Gestão de pessoal**. As exceções são **Horas extras autorizadas** e
-**Justificativas**, que o **coordenador do departamento** também abre (só a
+**Gestão de pessoal**. As exceções são **Horas extras autorizadas**,
+**Justificativas** e **Compensações**, que o **coordenador do departamento** também abre (só a
 equipe dele), pela aba **Coordenação** do painel.
 
 | Onde | O que se faz ali |
@@ -21,6 +21,7 @@ equipe dele), pela aba **Coordenação** do painel.
 | Aba **Acertos do banco** | O zeramento do banco de horas |
 | Aba **Horas extras autorizadas** | A autorização prévia de hora extra e os limites da jornada |
 | Aba **Justificativas** | O que os funcionários justificaram, para decidir, e a prévia do mês |
+| Atalho **Compensações** | Os pedidos de compensação do banco de horas, para autorizar ou recusar |
 | Aba **Relatório** | O relatório do ponto e das horas extras (tela, PDF e planilha) |
 | Botão **Regras de hora extra** (no topo) | Percentuais e regras de apuração |
 | Atalho **Emendas de feriado** | As emendas do ano e quantos minutos por dia cada um compensa |
@@ -448,7 +449,8 @@ AFD, nas justificativas, no recálculo pelas marcações e no dossiê.
 | --- | --- |
 | Afastamento médico, licença médica, acompanhamento | **Atestado — …**: o dia é abonado |
 | Falta justificada, trabalho externo, declaração | **Abono — …**: o dia é abonado |
-| Férias, licença, compensação | Ficam com o próprio nome. A compensação desconta do banco de propósito |
+| Férias, licença | Ficam com o próprio nome |
+| Compensação de banco de horas | **Banco de horas**: o dia **não** é abonado e a jornada sai do banco |
 
 - Dia **sem batidas** ganha a ausência sempre. Dia **com batidas** só ganha
   atestado e abono (meio período: uma consulta, uma saída justificada).
@@ -598,6 +600,34 @@ contado do dia do cancelamento (a tela e o aviso dizem isso).
   Valores mais brandos que a CLT só com respaldo em acordo ou convenção
   coletiva.
 </Aviso>
+
+## Compensação do banco de horas
+
+O funcionário pede, no **Meu perfil → Ponto**, para deixar de vir e abater o
+saldo positivo do banco: **O dia inteiro (não venho)** ou **Parte do dia**
+(das __ às __), com uma observação. Quem decide é o **coordenador do
+departamento** da pessoa ou a **gestão do Pessoal**, nunca o próprio. Os
+pedidos ficam em **Pessoal → Controle de ponto → Compensações** (o
+coordenador chega pela aba **Coordenação** do painel) e na caixa de entrada.
+
+- **Autorizar** o dia inteiro lança a ausência **Compensação de banco de
+  horas**: aparece na coluna do dia e, no ponto, como **Banco de horas** — o
+  dia desconta do banco e não pede justificativa.
+- **Autorizar** parte do dia não lança ausência: a justificativa do mês deixa
+  de cobrar a jornada a menos (e a falta) daquele dia.
+- **Recusar** pede o motivo; a pessoa é avisada.
+- **Informado depois da compensação**: o pedido chegou depois do início
+  (dia passado, ou o próprio dia já começado). Pode ser autorizado, mas fica
+  marcado. Na aba **Justificativas**, o dia justificado com o motivo
+  **Compensação do banco de horas** sem pedido autorizado antes aparece com
+  **Compensação informada depois — sem pedido prévio**.
+- **Saldo**: o pedido mostra o saldo da última atualização do banco no
+  sistema. Como o banco é controlado fora e só chega quando o Pessoal importa
+  os espelhos, o saldo é só referência: sem saldo positivo, aparece a
+  advertência de que o banco pode ficar negativo, mas o pedido não é barrado.
+
+O funcionário cancela o pedido enquanto aguarda e, já autorizado, até a
+véspera do dia (a ausência sai junto).
 
 ## Justificativas do ponto
 

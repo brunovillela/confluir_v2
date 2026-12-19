@@ -428,6 +428,16 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
         }
       },
     })
+    // Pedidos de compensação do banco de horas (19/12/2026).
+    fontes.push({
+      chave: "ponto_compensacoes",
+      titulo: "Compensações do banco de horas a autorizar",
+      descricao: "Funcionários que pediram para compensar o banco de horas",
+      href: "/painel/pessoal/ponto/compensacoes",
+      tabela: "pessoal_ponto_compensacoes",
+      // O próprio pedido ninguém decide: não conta.
+      montar: (q) => (amb.usuarioId ? head(q).eq("situacao", "aguardando").neq("funcionario_id", amb.usuarioId) : head(q).eq("situacao", "aguardando")),
+    })
     // Contestações do espelho sem resposta (Onda 4, 29/11/2026).
     fontes.push({
       chave: "ponto_contestacoes",
@@ -1063,6 +1073,14 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
       })
     }
     if (!pode("pessoal_gestao")) {
+      fontes.push({
+        chave: "coord_ponto_compensacoes",
+        titulo: "Compensações do banco de horas da equipe",
+        descricao: "Dos funcionários que você coordena, a autorizar",
+        href: "/painel/pessoal/ponto/compensacoes",
+        tabela: "pessoal_ponto_compensacoes",
+        montar: (q) => head(q).eq("situacao", "aguardando").in("funcionario_id", equipe),
+      })
       fontes.push({
         chave: "coord_ponto_justificativas",
         titulo: "Justificativas do ponto da equipe",

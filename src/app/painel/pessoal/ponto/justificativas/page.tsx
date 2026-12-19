@@ -103,6 +103,13 @@ export default async function JustificativasPontoPage({ searchParams }: { search
           marcação faltando, jornada a menos ou ausência. O funcionário justifica no Meu perfil; aqui se decide.
           {!ehGestao && " Você vê a equipe dos departamentos que coordena."}
         </p>
+        <p className="text-muted-foreground mt-1 text-xs">
+          Pedidos para compensar o banco de horas (não vir o dia ou parte dele) ficam em{" "}
+          <Link href="/painel/pessoal/ponto/compensacoes" className="underline underline-offset-4">
+            Compensações do banco de horas
+          </Link>
+          .
+        </p>
       </div>
 
       {!disponivel && (
@@ -227,6 +234,13 @@ export default async function JustificativasPontoPage({ searchParams }: { search
                     </span>
                   )}
                   {j?.foraDoPrazo && <Badge variant="outline">enviada fora do prazo</Badge>}
+                  {/* Compensação do banco (19/12/2026): sem pedido autorizado antes, foi informada depois. */}
+                  {j?.motivo === "compensacao" && !d.compensacao && <Badge variant="warning">Compensação informada depois — sem pedido prévio</Badge>}
+                  {d.compensacao && (
+                    <Badge variant={d.compensacao.informadaDepois ? "warning" : "outline"}>
+                      Compensação autorizada ({d.compensacao.periodo}){d.compensacao.informadaDepois ? " — informada depois" : ""}
+                    </Badge>
+                  )}
                   <Link href={`/painel/pessoal/ponto/${d.registroId}`} className="text-muted-foreground ml-auto text-xs hover:underline">
                     {d.remessa}
                   </Link>

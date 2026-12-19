@@ -4,6 +4,8 @@ import type { SessaoPainel } from "@/lib/auth"
 import { esquemaAusente, hojeSP, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { feriadosPorPessoa } from "@/lib/db/feriados"
 import { afastamentosDoPeriodo } from "@/lib/db/uso-fora-expediente"
+import { compensacoesAutorizadas } from "@/lib/db/ponto-compensacoes"
+import { semOcorrenciasCompensadas } from "@/lib/ponto-compensacao"
 import { comAfastamentos } from "@/lib/ponto-afastamentos"
 import { coordenaFuncionario } from "@/lib/db/coordenador"
 import { avisar, coordenadoresDe } from "@/lib/db/avisos"
@@ -118,6 +120,12 @@ export type DiaParaJustificar = OcorrenciaDia & {
   semOcorrenciaAgora?: boolean
   /** Estava aprovado e ganhou uma ocorrência que a justificativa não cobria (Onda 3, 04/12/2026). */
   reaberta?: boolean
+  /**
+   * Compensação do banco AUTORIZADA para o dia (19/12/2026): pedida antes
+   * (ou lançada depois, com o alerta). Sem ela, a justificativa com o motivo
+   * "compensação" foi informada depois da compensação.
+   */
+  compensacao?: { id: string; informadaDepois: boolean; periodo: string } | null
 }
 
 function daLinha(l: Record<string, unknown>): Justificativa {
@@ -203,7 +211,14 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
   // não perde o prazo — esses dias não contam (01/12/2026).
   const deAfast = [datasDias[0], libs[0]].filter(Boolean).sort()[0] ?? hoje
   const ateAfast = [datasDias[datasDias.length - 1], ateFeriados].filter(Boolean).sort().reverse()[0] ?? ateFeriados
-  const afastamentos = await afastamentosDoPeriodo(pessoas, { de: deAfast, ate: ateAfast }).catch(() => new Map<string, Map<string, string>>())
+  const [afastamentos, compensadas] = await Promise.all([
+    afastamentosDoPeriodo(pessoas, { de: deAfast, ate: ateAfast }).catch(() => new Map<string, Map<string, string>>()),
+    compensacoesAutorizadas(pessoas, deAfast, ateAfast),
+  ])
+  const compensacaoDe = (f: string, d: string) => {
+    const c = compensadas.get(`${f}|${d}`)
+    return c ? { id: c.id, informadaDepois: c.informadaDepois, periodo: c.diaInteiro ? "dia inteiro" : `das ${c.horaInicio} às ${c.horaFim}` } : null
+  }
   /** Dias que não contam no prazo da pessoa: feriados e ausências (menos trabalho externo, em que ela trabalha). */
   const foraDoPrazo = (f: string) => {
     const s = new Set<string>(feriadosDe.get(f)?.keys() ?? [])
@@ -245,7 +260,14 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
     // A jornada prevista: o quadro do espelho, a jornada vinculada ou a carga (como o recálculo).
     const vinc = vinculadas.get(f)
     const jornada = escolherJornada(m, vinc ? { nome: vinc.nome, dias: vinc.dias } : null)
-    const res = ocorrenciasDoMes(m, f, regras, auts.autorizacoes, limites, jornada?.dias ?? null)
+    const bruto = ocorrenciasDoMes(m, f, regras, auts.autorizacoes, limites, jornada?.dias ?? null)
+    // Compensação autorizada (19/12/2026): a jornada a menos e a falta do dia já estão combinadas.
+    const res = {
+      ...bruto,
+      pendentes: bruto.pendentes
+        .map((o) => ({ ...o, itens: semOcorrenciasCompensadas(o.itens, compensadas.get(`${f}|${o.data}`) ?? null) }))
+        .filter((o) => o.itens.length > 0),
+    }
     if (res.semJornada) semJornada.push(f)
     const marcDe = new Map((m.dias ?? []).map((d) => [d.data, d.marcacoes]))
     const fora = foraDoPrazo(f)
@@ -285,6 +307,7 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
         justificativa: j,
         marcacoes: marcDe.get(o.data) ?? [],
         ...(reaberta ? { reaberta: true } : {}),
+        compensacao: compensacaoDe(f, o.data),
       })
     }
     // Justificativas deste registro cujo dia já não tem ocorrência (corrigido,
@@ -309,6 +332,7 @@ export async function diasParaJustificar(funcionarioIds?: string[]): Promise<{ d
         justificativa: jj,
         marcacoes: marcDe.get(j.data) ?? [],
         semOcorrenciaAgora: true,
+        compensacao: compensacaoDe(f, j.data),
       })
     }
   }

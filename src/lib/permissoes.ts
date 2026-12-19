@@ -1113,6 +1113,16 @@ export const MODULOS: Modulo[] = [
     oculto: true,
   },
   {
+    // Pedidos de compensação do banco de horas (19/12/2026): como as
+    // justificativas, a página e a action conferem quem decide.
+    titulo: "Compensações do banco de horas",
+    href: "/painel/pessoal/ponto/compensacoes",
+    icone: "Users",
+    descricao: "Pedidos para compensar o banco de horas",
+    chave: null,
+    oculto: true,
+  },
+  {
     titulo: "Autorização de hora extra",
     href: "/painel/pessoal/ponto/autorizacoes",
     icone: "Users",

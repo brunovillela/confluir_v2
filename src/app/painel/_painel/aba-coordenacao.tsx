@@ -23,6 +23,7 @@ import { areaDoCoordenador } from "@/lib/db/coordenador"
 import { hojeSP } from "@/lib/db/comum"
 import { limitesJornada, listarAutorizacoes } from "@/lib/db/ponto-autorizacoes"
 import { contarJustificativasADecidir } from "@/lib/db/ponto-justificativas"
+import { contarCompensacoesADecidir } from "@/lib/db/ponto-compensacoes"
 import { periodoAutorizacao, situacaoAutorizacao, textoMinutosHE } from "@/lib/ponto-autorizacoes"
 import { agruparPorRemessa } from "@/lib/db/diarias"
 import { formatarData, formatarMoeda } from "@/lib/formato"
@@ -65,7 +66,12 @@ export async function AbaCoordenacao({
   ).autorizacoes.filter((x) => !x.canceladaEm)
   const limiteHE = heEquipe.length ? (await limitesJornada()).heDiarioMin : 120
   // Justificativas do ponto da equipe a decidir (Onda B, 29/11/2026).
-  const justEquipe = await contarJustificativasADecidir(a.equipe.filter((m) => m.origem === "funcionario" && m.usuarioId !== String(sessao.usuario.id)).map((m) => m.usuarioId)).catch(() => 0)
+  const idsEquipe = a.equipe.filter((m) => m.origem === "funcionario" && m.usuarioId !== String(sessao.usuario.id)).map((m) => m.usuarioId)
+  const [justEquipe, compEquipe] = await Promise.all([
+    contarJustificativasADecidir(idsEquipe).catch(() => 0),
+    // Compensação do banco de horas (19/12/2026).
+    contarCompensacoesADecidir(idsEquipe),
+  ])
   const podeAbrir = (href: string) => {
     const m = moduloDaRota(href)
     return !m || podeAcessarModulo(sessao.permissoes, m)
@@ -380,6 +386,11 @@ export async function AbaCoordenacao({
           {justEquipe > 0 && (
             <Link href="/painel/pessoal/ponto/justificativas" className="border-warning/40 bg-warning/10 text-warning-fg mb-3 block rounded-md border px-3 py-2 text-sm">
               {justEquipe} justificativa(s) do ponto da equipe a decidir →
+            </Link>
+          )}
+          {compEquipe > 0 && (
+            <Link href="/painel/pessoal/ponto/compensacoes" className="border-warning/40 bg-warning/10 text-warning-fg mb-3 block rounded-md border px-3 py-2 text-sm">
+              {compEquipe} pedido(s) de compensação do banco de horas da equipe a decidir →
             </Link>
           )}
           <ListaHud vazio="Nenhuma vigente ou próxima.">

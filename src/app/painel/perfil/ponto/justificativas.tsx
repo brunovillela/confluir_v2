@@ -54,6 +54,13 @@ export function JustificarDiaForm({
             </option>
           ))}
         </SelectNativo>
+        {/* Compensação do banco (19/12/2026): aqui ela chega depois do dia. */}
+        {motivo === "compensacao" && (
+          <span className="text-warning-fg text-xs">
+            Sem pedido de compensação autorizado antes, a justificativa vai com o alerta de &quot;informada depois da compensação&quot;. Da próxima
+            vez, peça antes em Compensação do banco de horas, nesta página.
+          </span>
+        )}
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor={`txt-${data}`}>O que aconteceu{escolhido?.texto ? "" : " (opcional)"}</Label>

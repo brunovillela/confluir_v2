@@ -11,6 +11,8 @@ import type { MarcacoesEspelho } from "@/lib/ponto-marcacoes-ajuste"
 import { ocorrenciasDoMes, type ItemOcorrencia, type ResultadoOcorrencias } from "@/lib/ponto-ocorrencias"
 import { ajustesManuais, classificarHe, contarPor, HE_ZERO, somarHe, type HeEmGrupos } from "@/lib/ponto-operacao"
 import { escolherJornada } from "@/lib/ponto-recalculo"
+import { compensacoesAutorizadas } from "@/lib/db/ponto-compensacoes"
+import { semOcorrenciasCompensadas } from "@/lib/ponto-compensacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -27,16 +29,25 @@ async function ocorrenciasDosRegistros(regs: RegComMarcacoes[]): Promise<Map<str
   const out = new Map<string, ResultadoOcorrencias>()
   if (!regs.length) return out
   const pessoas = [...new Set(regs.map((r) => r.funcionarioId))]
-  const [regras, limites, auts, vinculadas] = await Promise.all([
+  const datas = regs.flatMap((r) => r.marcacoes.dias.map((d) => d.data)).sort()
+  const [regras, limites, auts, vinculadas, compensadas] = await Promise.all([
     regrasApuracaoPonto(),
     limitesJornada(),
     listarAutorizacoes({ funcionarioIds: pessoas }).catch(() => ({ disponivel: false, autorizacoes: [] as AutorizacaoHE[] })),
     jornadasVinculadas(pessoas).catch(() => new Map()),
+    // Compensação do banco autorizada (19/12/2026): as mesmas regras da justificativa.
+    compensacoesAutorizadas(pessoas, datas[0], datas[datas.length - 1]),
   ])
   for (const r of regs) {
     const vinc = vinculadas.get(r.funcionarioId)
     const jornada = escolherJornada(r.marcacoes, vinc ? { nome: vinc.nome, dias: vinc.dias } : null)
-    out.set(r.id, ocorrenciasDoMes(r.marcacoes, r.funcionarioId, regras, auts.autorizacoes, limites, jornada?.dias ?? null))
+    const res = ocorrenciasDoMes(r.marcacoes, r.funcionarioId, regras, auts.autorizacoes, limites, jornada?.dias ?? null)
+    out.set(r.id, {
+      ...res,
+      pendentes: res.pendentes
+        .map((o) => ({ ...o, itens: semOcorrenciasCompensadas(o.itens, compensadas.get(`${r.funcionarioId}|${o.data}`) ?? null) }))
+        .filter((o) => o.itens.length > 0),
+    })
   }
   return out
 }

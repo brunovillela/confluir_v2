@@ -1,6 +1,6 @@
 import { expect, test } from "playwright/test"
 
-import { apurarMes, REGRAS_PADRAO } from "../../src/lib/ponto-apuracao"
+import { apurarMes, ocorrenciaAbona, REGRAS_PADRAO } from "../../src/lib/ponto-apuracao"
 import { comAfastamentos, ocorrenciaDoAfastamento } from "../../src/lib/ponto-afastamentos"
 import type { MarcacoesEspelho } from "../../src/lib/ponto-marcacoes-ajuste"
 
@@ -18,8 +18,8 @@ test.describe("ponto: ausências cadastradas nos dias", () => {
     expect(ocorrenciaDoAfastamento("Falta justificada")).toBe("Abono — Falta justificada")
     expect(ocorrenciaDoAfastamento("Trabalho externo")).toBe("Abono — Trabalho externo")
     expect(ocorrenciaDoAfastamento("Férias")).toBe("Férias")
-    // Compensação desconta do banco de propósito: fica como está.
-    expect(ocorrenciaDoAfastamento("Compensação de banco de horas")).toBe("Compensação de banco de horas")
+    // Compensação desconta do banco de propósito: vira "Banco de horas" (19/12/2026), que não casa com "COMPE".
+    expect(ocorrenciaDoAfastamento("Compensação de banco de horas")).toBe("Banco de horas")
     expect(ocorrenciaDoAfastamento("Atestado — Afastamento médico")).toBe("Atestado — Afastamento médico")
   })
 
@@ -58,5 +58,27 @@ test.describe("ponto: ausências cadastradas nos dias", () => {
     ])
     const m = comAfastamentos(lido, new Map([["2026-11-09", "Falta justificada"], ["2026-11-10", "Afastamento médico"], ["2026-11-11", "Afastamento médico"]]))
     expect(m.dias.map((d) => d.ocorrencia)).toEqual([null, "Folga", "Atestado — Afastamento médico"])
+  })
+})
+
+test.describe("ponto: compensação do banco de horas desconta (19/12/2026)", () => {
+  // A lista da entidade tem a abreviação do Secullum "COMPE" (de "Compensado").
+  const abonam = [...REGRAS_PADRAO.ocorrenciasAbonam, "COMPE", "Fer", "ATESTAD"].map((a) => a.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())
+
+  test("o texto cru casava com COMPE e abonava; o novo não abona", () => {
+    expect(ocorrenciaAbona("Compensação de banco de horas", abonam)).toBe(true)
+    expect(ocorrenciaAbona(ocorrenciaDoAfastamento("Compensação de banco de horas"), abonam)).toBe(false)
+  })
+
+  test("dia inteiro compensado sem batidas fica com a jornada a menos (desconta)", () => {
+    const lido = espelho([{ data: "2026-11-03", ocorrencia: null, marcacoes: [] }])
+    const m = comAfastamentos(lido, new Map([["2026-11-03", "Compensação de banco de horas"]]))
+    expect(m.dias[0].ocorrencia).toBe("Banco de horas")
+    const ap = apurarMes(
+      { nome: null, cpf: null, periodoInicio: null, periodoFim: null, departamento: null, jornada, dias: m.dias, totalRelatorio: null },
+      { ...REGRAS_PADRAO, ocorrenciasAbonam: [...REGRAS_PADRAO.ocorrenciasAbonam, "COMPE"] }
+    )
+    expect(ap.dias[0].abonado).toBe(false)
+    expect(ap.dias[0].saldoMin).toBe(-480)
   })
 })
