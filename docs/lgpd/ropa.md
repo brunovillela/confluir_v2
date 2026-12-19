@@ -24,13 +24,13 @@
 | P07 | [Diretoria, mandatos e ofícios](#p07) | 8 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P08 | [Saúde do trabalhador (CAT, atendimentos, CIPA)](#p08) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, trabalhista | sim |
 | P09 | [Jurídico](#p09) | 4 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
-| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 62 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
+| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 63 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
 | P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 39 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 12 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
 | P14 | [Frota: veículos e condutores](#p14) | 17 | identificação, financeiro | sim |
 | P15 | [Comunicação, eventos e avisos](#p15) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
-| P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 40 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
+| P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 43 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P17 | [Congressos e conferências](#p17) | 37 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde** | sim |
 
 <a id="p01"></a>
@@ -455,7 +455,7 @@
 
 **Observações.** Comprovantes mandados ao bot do Telegram (recibo de reembolso, atestado) passam pelo Telegram e pela IA por iniciativa do próprio funcionário; o chat mostra só o período do atestado. A resenha do ponto envia à IA os indicadores de até 30 funcionários com os nomes trocados por códigos ("F01"), sem a contagem de atestados por pessoa (desde 04/12/2026). Pendências: `pessoal_folha_competencias.snapshot` guarda cópia de dados pessoais; documentos ainda no CDN do Bubble.
 
-<details><summary>Tabelas (62) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (63) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -496,6 +496,7 @@
 | [pessoal_ponto_autorizacoes_he](../dados/dicionario/pessoal.md#pessoal_ponto_autorizacoes_he) | trabalhista | `funcionario_id` (identificacao), `limite_diario_min` (trabalhista), `motivo` (trabalhista), `autorizado_por` (identificacao), `cancelada_por` (identificacao) |
 | [pessoal_ponto_batidas](../dados/dicionario/pessoal.md#pessoal_ponto_batidas) | trabalhista | `identificador` (identificacao), `funcionario_id` (identificacao), `data` (trabalhista), `hora` (trabalhista) |
 | [pessoal_ponto_ciencias](../dados/dicionario/pessoal.md#pessoal_ponto_ciencias) | trabalhista | `funcionario_id` (identificacao), `motivo` (trabalhista), `ip` (identificacao), `navegador` (identificacao), `resposta_gestao` (trabalhista), `decidido_por` (identificacao), `reaberta_em` (nenhum), `reaberta_por` (nenhum) |
+| [pessoal_ponto_compensacoes](../dados/dicionario/pessoal.md#pessoal_ponto_compensacoes) | trabalhista | `funcionario_id` (identificacao), `data` (trabalhista), `hora_inicio` (trabalhista), `hora_fim` (trabalhista), `observacao` (trabalhista), `informada_depois` (trabalhista), `saldo_referencia` (trabalhista), `solicitado_por` (identificacao), `decidido_por` (identificacao), `decisao_obs` (trabalhista) |
 | [pessoal_ponto_horas_historico](../dados/dicionario/pessoal.md#pessoal_ponto_horas_historico) | trabalhista | `funcionario_id` (identificacao), `motivo` (trabalhista), `antes` (trabalhista), `depois` (trabalhista), `feito_por` (identificacao) |
 | [pessoal_ponto_identificadores](../dados/dicionario/pessoal.md#pessoal_ponto_identificadores) | identificacao | `identificador` (identificacao), `funcionario_id` (identificacao), `criado_por` (identificacao) |
 | [pessoal_ponto_importacao_itens](../dados/dicionario/pessoal.md#pessoal_ponto_importacao_itens) | identificacao, trabalhista | `nome_lido` (identificacao), `cpf_lido` (identificacao), `funcionario_id` (identificacao), `arquivo` (trabalhista), `leitura` (trabalhista), `apuracao` (trabalhista), `aplicado_por` (identificacao), `lendo_desde` (nenhum) |
@@ -793,7 +794,7 @@
 <a id="p16"></a>
 ## P16. Contas de acesso, segurança, auditoria e gestão interna
 
-**Finalidade.** Autenticar usuários, controlar perfis e permissões, registrar a trilha de auditoria e as tentativas de acesso, registrar as saídas de dados (livro de exportações `lgpd_exportacoes` e log da API `api_requisicoes`), atender pedidos de titulares, aplicar os prazos de retenção (motor de retenção: regras `lgpd_regras_retencao`, livro `lgpd_retencao_execucoes` e bloqueios por litígio `lgpd_bloqueios_litigio`), integrar sistemas (API/webhooks), administrar a IA da entidade (chave de API própria cifrada `ia_config`, registro de uso por pessoa, processo e departamento `ia_uso` — sem o conteúdo — e o livro de alterações da Gestão `gestao_eventos`), registrar cada e-mail enviado pelo sistema (`email_envios`: processo, quem disparou, destinatário e o resultado da entrega informado pelo provedor — sem assunto nem corpo), controlar o envio (`email_config`: módulos desligados, teto, cotas e a conta própria da entidade no Brevo ou no Resend, com a chave cifrada) e não insistir em endereços rejeitados de vez (`email_bloqueios`), conduzir a revisão periódica de acessos pelos coordenadores (`acessos_revisao_ciclos`/`acessos_revisao_itens`: quem tem acesso, a decisão de manter, retirar ou ajustar e o que a Gestão fez) e organizar demandas internas.
+**Finalidade.** Autenticar usuários, controlar perfis e permissões, registrar a trilha de auditoria e as tentativas de acesso, registrar as saídas de dados (livro de exportações `lgpd_exportacoes` e log da API `api_requisicoes`), atender pedidos de titulares, aplicar os prazos de retenção (motor de retenção: regras `lgpd_regras_retencao`, livro `lgpd_retencao_execucoes` e bloqueios por litígio `lgpd_bloqueios_litigio`), integrar sistemas (API/webhooks), administrar a IA da entidade (chave de API própria cifrada `ia_config`, registro de uso por pessoa, processo e departamento `ia_uso` — sem o conteúdo — e o livro de alterações da Gestão `gestao_eventos`), registrar cada e-mail enviado pelo sistema (`email_envios`: processo, quem disparou, destinatário e o resultado da entrega informado pelo provedor — sem assunto nem corpo), controlar o envio (`email_config`: módulos desligados, teto, cotas e a conta própria da entidade no Brevo ou no Resend, com a chave cifrada) e não insistir em endereços rejeitados de vez (`email_bloqueios`), conduzir a revisão periódica de acessos pelos coordenadores (`acessos_revisao_ciclos`/`acessos_revisao_itens`: quem tem acesso, a decisão de manter, retirar ou ajustar e o que a Gestão fez) e organizar demandas internas. Inclui a Retrospectiva do ano (`retrospectiva_*`): um resumo da atividade de cada funcionário no ano, em contagens por dia (nunca o horário), sem saúde, contracheque, oposição nem autoatendimento, visto só pela própria pessoa; a Gestão vê apenas totais.
 
 **Titulares.** Usuários do sistema (funcionários, diretores, filiados no portal), administradores da plataforma.
 
@@ -812,11 +813,11 @@
 
 **Retenção.** Registros de acesso e log da API: 6 meses (Marco Civil). Auditoria e livro de exportações: 5 anos. Contas: enquanto ativas. Uso da IA (`ia_uso`): quem pediu sai depois de 2 anos (RT36, no motor de retenção; o custo fica). E-mails enviados (`email_envios`): destinatário e quem disparou saem depois de 1 ano (RT38, no motor de retenção; as estatísticas ficam). Endereços bloqueados (`email_bloqueios`): enquanto o bloqueio valer; liberar apaga a linha. Alterações da Gestão e revisões de acessos: proposta de 5 anos, como a auditoria (a definir). Livro do motor de retenção: só contagens, sem prazo. Bloqueios por litígio: enquanto o processo durar, depois histórico. Códigos RT31–RT35 em retencao.md (proposta a validar); a RT31 já está no motor de retenção.
 
-**Medidas de segurança.** Turnstile e cadência de códigos; MFA; identidade separada do metadata (`auth_identidades`); auditoria sem colunas cifradas; API com escopo por endpoint (CPF só com `filiados_cpf`) e chave só no cabeçalho; livro de exportações e log da API gravados só pelo service_role (a entidade só lê); chave de IA da entidade cifrada na aplicação (AES-256-GCM, chave de cifra fora do banco) e nunca devolvida à tela; `ia_uso` não guarda o texto enviado à IA; `email_envios` não guarda assunto nem corpo do e-mail; a chave de e-mail da entidade é cifrada como a de IA e o token do webhook dela fica só como hash.
+**Medidas de segurança.** Resumos da Retrospectiva: leitura só pela própria pessoa (RLS pela claim da sessão), gravação só pelo servidor e sem auditoria do conteúdo. Turnstile e cadência de códigos; MFA; identidade separada do metadata (`auth_identidades`); auditoria sem colunas cifradas; API com escopo por endpoint (CPF só com `filiados_cpf`) e chave só no cabeçalho; livro de exportações e log da API gravados só pelo service_role (a entidade só lê); chave de IA da entidade cifrada na aplicação (AES-256-GCM, chave de cifra fora do banco) e nunca devolvida à tela; `ia_uso` não guarda o texto enviado à IA; `email_envios` não guarda assunto nem corpo do e-mail; a chave de e-mail da entidade é cifrada como a de IA e o token do webhook dela fica só como hash.
 
 **Observações.** Pendência: a `auditoria` copia em claro códigos e tokens com nomes fora da lista de ocultos.
 
-<details><summary>Tabelas (40) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (43) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -855,6 +856,9 @@
 | [plataforma_admins](../dados/dicionario/plataforma.md#plataforma_admins) | identificacao | `nome` (identificacao), `email` (identificacao) |
 | [plataforma_filas_acompanhadas](../dados/dicionario/plataforma.md#plataforma_filas_acompanhadas) | identificacao | `usuario_id` (identificacao) |
 | [plataforma_filas_responsaveis](../dados/dicionario/plataforma.md#plataforma_filas_responsaveis) | identificacao | `usuario_id` (identificacao), `criado_por` (identificacao) |
+| [retrospectiva_edicoes](../dados/dicionario/plataforma.md#retrospectiva_edicoes) | identificacao | `calculada_por` (identificacao), `liberada_por` (identificacao), `aviso_por` (identificacao) |
+| [retrospectiva_marcos](../dados/dicionario/plataforma.md#retrospectiva_marcos) | identificacao | `criado_por` (identificacao) |
+| [retrospectiva_resumos](../dados/dicionario/plataforma.md#retrospectiva_resumos) | identificacao, trabalhista | `usuario_id` (identificacao), `filiacao_id` (identificacao), `cards` (trabalhista) |
 | [usuarios](../dados/dicionario/plataforma.md#usuarios) | identificacao, sens. sindical, trabalhista, credencial | `nome_completo` (identificacao), `nome_guerra` (identificacao), `cpf` (identificacao), `cpf_arquivo` (identificacao), `foto` (identificacao), `data_nascimento` (identificacao), `nascimento_dia` (identificacao), `nascimento_mes` (identificacao), `sexo` (identificacao), `estado_civil` (identificacao), `escolaridade` (identificacao), `whatsapp` (identificacao), `email_empresa` (identificacao), `empresa_matricula` (trabalhista), `vinculo_instituicao` (trabalhista), `filiado` (sens. sindical), `email` (identificacao), `vinculo_instituicao_os` (trabalhista), `nascimento_data` (identificacao), `telegram_chat_id` (identificacao), `telegram_vinculo_codigo` (credencial), `telegram_telefone` (identificacao), `telegram_tel_pendente` (identificacao), `telegram_tel_codigo` (credencial) |
 | [usuarios_ocupacoes](../dados/dicionario/plataforma.md#usuarios_ocupacoes) | trabalhista | `pessoa_id` (trabalhista), `motivo` (trabalhista), `observacao` (trabalhista) |
 | [usuarios_unificacoes](../dados/dicionario/plataforma.md#usuarios_unificacoes) | identificacao, sens. sindical | `principal_antes` (sens. sindical), `secundario_antes` (sens. sindical), `contatos_removidos` (identificacao) |
@@ -863,7 +867,7 @@
 
 </details>
 
-<sub>Titulares registrados no banco para estas tabelas: beneficiários de ordens; condutores; demais pessoas envolvidas em processo; diretores; diretores); eleitores; filiados; fornecedores; fornecedores pf; funcionarios; funcionários; inscritos; interessados; pessoas que usam a chave de api da entidade; público externo; sistemas; trabalhadores não filiados; usuários do painel (funcionários; usuários do sistema; usuários do sistema (operadores da plataforma).</sub>
+<sub>Titulares registrados no banco para estas tabelas: beneficiários de ordens; condutores; demais pessoas envolvidas em processo; diretores; diretores); eleitores; filiados; filiados previstos; fornecedores; fornecedores pf; funcionarios; funcionários; funcionários (2026); inscritos; interessados; pessoas que usam a chave de api da entidade; público externo; sistemas; trabalhadores não filiados; usuários do painel (funcionários; usuários do painel que cadastraram; usuários do painel que operaram a edição; usuários do sistema; usuários do sistema (operadores da plataforma).</sub>
 
 <a id="p17"></a>
 ## P17. Congressos e conferências
@@ -962,4 +966,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 322 de 322 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 326 de 326 tabelas com dado pessoal atribuídas a 17 processos.

@@ -76,6 +76,7 @@ erDiagram
     uuid atestado_id FK
     uuid ferias_id FK
     uuid falta_id FK
+    uuid compensacao_id FK
   }
   pessoal_cargo {
     uuid id PK
@@ -340,6 +341,13 @@ erDiagram
     uuid decidido_por FK
     uuid reaberta_por FK
   }
+  pessoal_ponto_compensacoes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid funcionario_id FK
+    uuid solicitado_por FK
+    uuid decidido_por FK
+  }
   pessoal_ponto_emendas {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -556,6 +564,7 @@ erDiagram
   pessoal_ausencias }o--o| pes_atestados_medicos : "atestado_id"
   pessoal_ausencias }o--o| pessoal_faltas_justificadas : "falta_id"
   pessoal_ausencias }o--o| pessoal_ferias_gozo : "ferias_id"
+  pessoal_ausencias }o--o| pessoal_ponto_compensacoes : "compensacao_id"
   pessoal_ausencias }o--o| usuarios : "funcionario_id"
   pessoal_cargo }o--o| empresa : "sindicato_id"
   pessoal_contatos_emergencia }o--o| usuarios : "atualizado_por"
@@ -652,6 +661,9 @@ erDiagram
   pessoal_ponto_ciencias }o--o| usuarios : "reaberta_por"
   pessoal_ponto_ciencias }o--|| pessoal_registro_ponto : "registro_id"
   pessoal_ponto_ciencias }o--|| usuarios : "funcionario_id"
+  pessoal_ponto_compensacoes }o--o| usuarios : "decidido_por"
+  pessoal_ponto_compensacoes }o--o| usuarios : "solicitado_por"
+  pessoal_ponto_compensacoes }o--|| usuarios : "funcionario_id"
   pessoal_ponto_emendas }o--o| usuarios : "criado_por"
   pessoal_ponto_emendas_dias }o--o| usuarios : "criado_por"
   pessoal_ponto_emendas_dias }o--|| pessoal_ponto_emendas : "emenda_id"

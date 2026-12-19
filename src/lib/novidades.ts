@@ -65,8 +65,12 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-19",
-    titulo: "Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata",
+    titulo: "Retrospectiva 2026 dos funcionários; Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata",
     itens: [
+      { modulo: "Geral", texto: "Retrospectiva 2026: quando a administração liberar, cada funcionário vê no painel, em formato de stories, como foi o seu ano no sindicato: tempo de casa, os números da entidade, o seu ano em números, curiosidades, o marco da categoria e o seu perfil do ano. É privada: só você vê a sua. No último card dá para baixar ou compartilhar a imagem do perfil, sem números, com o seu nome e o da entidade só se você marcar." },
+      { modulo: "Meu perfil", texto: "Avisos: novo aviso Sua Retrospectiva do ano liberada, para receber por Telegram, e-mail ou celular (no sino ele chega sempre)." },
+      { modulo: "Gestão", texto: "Retrospectiva do ano: nova página para cadastrar os marcos da categoria, calcular, liberar e avisar os funcionários. A página mostra só totais, nunca a retrospectiva de alguém." },
+      { modulo: "Manual", texto: "Gestão: nova seção Retrospectiva do ano, com o que conta em cada perfil, o piso e a privacidade." },
       { modulo: "Filiados", texto: "Verificar filiação por lista: novo cartão em Filiados. Suba uma lista de pessoas (planilha, CSV, PDF, foto ou Word) e a IA lê o arquivo; o sistema procura cada pessoa pelo CPF, pela matrícula ou pelo nome com o nascimento e mostra, linha a linha, quem é filiado, quem está em filiação ou desfiliação, quem tem cadastro sem filiação ativa e quem não foi encontrado, com link para o cadastro e planilha do resultado. Quem foi achado só pelo nome aparece para conferir. O resultado é apagado sozinho 90 dias depois do envio." },
       { modulo: "Filiados", texto: "Atualizar cadastros por lista: aceita também documentos do Word (.docx e .doc), ODT e RTF." },
       { modulo: "Representação Sindical", texto: "Votações: a modalidade Reunião de colaboradores passa a se chamar Reunião de trabalhadores, em todas as telas, no portal, nos comprovantes e nos relatórios." },

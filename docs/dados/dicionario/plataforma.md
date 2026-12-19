@@ -1281,7 +1281,7 @@ Resumo da Retrospectiva de cada pessoa (JSON dos cards: contagens, dias e perfil
 | `publico` | text | não | `'funcionario'::text` |  |  |  |
 | `usuario_id` | uuid | sim |  | → usuarios (**cascade**) | identificação | A pessoa (funcionário ou diretor). |
 | `filiacao_id` | uuid | sim |  | → filiacoes (**cascade**) | identificação | O filiado (previsto para 2027). |
-| `cards` | jsonb | não |  |  | trabalhista | Conteúdo dos cards: números da entidade, métricas pessoais, curiosidades (mês, primeiro dia, módulo), marco e perfil. |
+| `cards` | jsonb | não |  |  | trabalhista | Conteúdo dos cards: tempo de casa (anos, sem a data de admissão), números da entidade, métricas pessoais, curiosidades (mês, primeiro dia, módulo), marco e perfil. |
 | `calculado_em` | timestamp with time zone | não | `now()` |  |  |  |
 
 Únicas: `UNIQUE (emp_proprietaria_id, ano, publico, usuario_id)`

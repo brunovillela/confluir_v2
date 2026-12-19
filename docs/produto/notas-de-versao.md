@@ -4,10 +4,15 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 19/12/2026 — Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata
+## 19/12/2026 — Retrospectiva 2026 dos funcionários; Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata
+
+### Geral
+
+- Retrospectiva 2026: quando a administração liberar, cada funcionário vê no painel, em formato de stories, como foi o seu ano no sindicato: tempo de casa, os números da entidade, o seu ano em números, curiosidades, o marco da categoria e o seu perfil do ano. É privada: só você vê a sua. No último card dá para baixar ou compartilhar a imagem do perfil, sem números, com o seu nome e o da entidade só se você marcar.
 
 ### Meu perfil
 
+- Avisos: novo aviso Sua Retrospectiva do ano liberada, para receber por Telegram, e-mail ou celular (no sino ele chega sempre).
 - Quem trabalha na entidade e ainda não tem contato de emergência vê um aviso no topo do perfil; o link Cadastrar desce até o cartão Contatos de emergência, e o aviso some assim que o primeiro contato é salvo.
 - Faltas justificadas: o histórico passa a mostrar a observação que você escreveu no pedido (ela era gravada, mas não aparecia). Nas faltas antigas do sistema anterior sem motivo, a coluna diz "Não informada no sistema anterior".
 - Faltas justificadas no celular: o comprovante anexado aparece na própria linha ("abrir o arquivo"), junto com os botões Anexar comprovação e Cancelar, logo abaixo da justificativa — antes ficavam em colunas fora da tela, e parecia que o arquivo não tinha sido gravado.
@@ -28,8 +33,13 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Faltas justificadas: a lista Faltas do ano e a página das faltas de cada funcionário mostram a observação do pedido abaixo da justificativa; as faltas antigas sem motivo aparecem como "Não informada no sistema anterior".
 
+### Gestão
+
+- Retrospectiva do ano: nova página para cadastrar os marcos da categoria, calcular, liberar e avisar os funcionários. A página mostra só totais, nunca a retrospectiva de alguém.
+
 ### Manual
 
+- Gestão: nova seção Retrospectiva do ano, com o que conta em cada perfil, o piso e a privacidade.
 - Votações: nova seção Resultado da reunião de trabalhadores, e O que trava, e quando explica a exceção da reunião.
 
 ## 15/12/2026 — Caixa de entrada por responsável; Área do associado: textos fiéis à regra e canais certos; Manual: as viagens de uma pessoa

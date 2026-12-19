@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-88 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+89 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -61,6 +61,7 @@
 | [pessoal_ponto_autorizacoes_he](#pessoal_ponto_autorizacoes_he) | trabalhista | Autorização prévia de hora extra: quem, em que período, até quantas horas por dia e por quê. Dispensa a justificativa do funcionário, salvo … |
 | [pessoal_ponto_batidas](#pessoal_ponto_batidas) | trabalhista | Batida do relógio como veio no AFD (imutável): a marcação original sobre a qual se justifica e se trata. |
 | [pessoal_ponto_ciencias](#pessoal_ponto_ciencias) | trabalhista | Ciência do funcionário no espelho de ponto liberado: concordo ou contesto, com o código do espelho naquele momento; a contestação recebe a r… |
+| [pessoal_ponto_compensacoes](#pessoal_ponto_compensacoes) | trabalhista | Pedido do funcionário para compensar o banco de horas (não vir o dia inteiro ou parte dele, abatendo o saldo positivo) e a autorização do co… |
 | [pessoal_ponto_emendas](#pessoal_ponto_emendas) | — | Período de compensação das emendas de feriado (em geral o ano): os dias de emenda folgados e quantos dias de férias descontar no cálculo dos… |
 | [pessoal_ponto_emendas_dias](#pessoal_ponto_emendas_dias) | — | Dia do período de emendas: emenda (folga a compensar) ou abono (folga concedida, sem compensação). |
 | [pessoal_ponto_horas_historico](#pessoal_ponto_horas_historico) | trabalhista | Cada mudança nas horas de um registro de ponto (horas extras realizadas e pagas, saldo do banco): antes, depois, origem, motivo e quem. Só s… |
@@ -427,6 +428,7 @@ Ausência de um funcionário (período e motivo), ligada ao atestado, às féria
 | `updated_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `observacao` | text | sim |  |  | **sensível: saúde** |  |
 | `falta_id` | uuid | sim |  | → pessoal_faltas_justificadas (set null) |  |  |
+| `compensacao_id` | uuid | sim |  | → pessoal_ponto_compensacoes (set null) |  | Pedido de compensação do banco de horas que gerou a ausência (dia inteiro autorizado). |
 
 Únicas: `UNIQUE (bubble_id)`
 
@@ -1586,6 +1588,39 @@ Ciência do funcionário no espelho de ponto liberado: concordo ou contesto, com
 Checks: `pessoal_ponto_ciencias_decisao_check` `CHECK (((decisao IS NULL) OR (decisao = ANY (ARRAY['aceita'::text, 'mantida'::text, 'substituida'::text]))))`; `pessoal_ponto_ciencias_motivo_check` `CHECK (((resposta = 'concordo'::text) OR (length(TRIM(BOTH FROM COALESCE(motivo, ''::text))) > 0)))`; `pessoal_ponto_ciencias_resposta_check` `CHECK ((resposta = ANY (ARRAY['concordo'::text, 'contesto'::text])))`
 
 Índices: `pessoal_ponto_ciencias_abertas_idx`, `pessoal_ponto_ciencias_pkey`, `pessoal_ponto_ciencias_registro_idx`
+
+## pessoal_ponto_compensacoes
+
+Pedido do funcionário para compensar o banco de horas (não vir o dia inteiro ou parte dele, abatendo o saldo positivo) e a autorização do coordenador ou do Pessoal.
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `funcionario_id` | uuid | não |  | → usuarios (**cascade**) | identificação | Funcionário que compensa. |
+| `data` | date | não |  |  | trabalhista | Dia da compensação. |
+| `dia_inteiro` | boolean | não | `true` |  |  | Compensa o dia inteiro (sem horário) ou só um intervalo. |
+| `hora_inicio` | time without time zone | sim |  |  | trabalhista | Início do intervalo compensado (parte do dia). |
+| `hora_fim` | time without time zone | sim |  |  | trabalhista | Fim do intervalo compensado (parte do dia). |
+| `observacao` | text | sim |  |  | trabalhista | O que o funcionário explicou. |
+| `situacao` | text | não | `'aguardando'::text` |  |  | aguardando, autorizada, recusada ou cancelada. |
+| `informada_depois` | boolean | não | `false` |  | trabalhista | O pedido chegou depois do início da compensação (lançamento posterior). |
+| `saldo_referencia` | jsonb | sim |  |  | trabalhista | O último saldo do banco de horas conhecido no envio ({competencia, faixa1Min, faixa2Min}); só referência. |
+| `solicitado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem lançou o pedido (o funcionário ou o Pessoal). |
+| `solicitado_em` | timestamp with time zone | não | `now()` |  |  |  |
+| `decidido_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem autorizou ou recusou. |
+| `decidido_em` | timestamp with time zone | sim |  |  |  |  |
+| `decisao_obs` | text | sim |  |  | trabalhista | Observação de quem decidiu (motivo da recusa). |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Checks: `pessoal_ponto_compensacoes_horas_check` `CHECK (((dia_inteiro AND (hora_inicio IS NULL) AND (hora_fim IS NULL)) OR ((NOT dia_inteiro) AND (hora_inicio IS NOT NULL) AND (hora_fim IS NOT NULL) AND (hora_fim > hora_inicio))))`; `pessoal_ponto_compensacoes_situacao_check` `CHECK ((situacao = ANY (ARRAY['aguardando'::text, 'autorizada'::text, 'recusada'::text, 'cancelada'::text])))`
+
+Índices: `pessoal_ponto_compensacoes_funcionario_idx`, `pessoal_ponto_compensacoes_pkey`, `pessoal_ponto_compensacoes_situacao_idx`
 
 ## pessoal_ponto_emendas
 
