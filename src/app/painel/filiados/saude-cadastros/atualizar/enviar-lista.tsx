@@ -10,26 +10,11 @@ import { Label } from "@/components/ui/label"
 import { SelectNativo } from "@/components/ui/select-nativo"
 
 import { iniciarLeituraAction, prepararEnvioListaAction } from "./actions"
+import { ACEITA_LISTA, tipoDoArquivoLista } from "@/lib/arquivo-lista"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
 const MAX_ARQUIVO = 25 * 1024 * 1024
 const MAX_VISAO = 20 * 1024 * 1024
-
-/** Tipo que o bucket aceita, quando o navegador não sabe dizer (CSV no Windows vem vazio). */
-function tipoDoArquivo(arquivo: File): string {
-  if (arquivo.type) return arquivo.type
-  const ext = arquivo.name.toLowerCase().split(".").pop() ?? ""
-  return (
-    {
-      xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      xls: "application/vnd.ms-excel",
-      ods: "application/vnd.oasis.opendocument.spreadsheet",
-      csv: "text/csv",
-      txt: "text/plain",
-      pdf: "application/pdf",
-    }[ext] ?? "application/octet-stream"
-  )
-}
 
 /**
  * Arquivo + fonte pagadora. O arquivo sobe direto ao armazenamento (sem o
@@ -46,7 +31,7 @@ export function EnviarLista({ fontes }: { fontes: { id: string; nome: string }[]
     e.preventDefault()
     const arquivo = entrada.current?.files?.[0]
     setErro(null)
-    if (!arquivo) return setErro("Escolha o arquivo da lista (planilha, CSV, PDF ou imagem).")
+    if (!arquivo) return setErro("Escolha o arquivo da lista (planilha, CSV, PDF, imagem ou Word).")
     if (arquivo.size > MAX_ARQUIVO) return setErro("Arquivo grande demais — até 25 MB. Divida a lista.")
     if (/^image\//.test(arquivo.type) && arquivo.size > MAX_VISAO) {
       return setErro("Imagem grande demais para a leitura — até 20 MB.")
@@ -61,7 +46,7 @@ export function EnviarLista({ fontes }: { fontes: { id: string; nome: string }[]
       const { createClient } = await import("@/lib/supabase/client")
       const { error } = await createClient()
         .storage.from("listas-trabalhadores")
-        .uploadToSignedUrl(envio.caminho, envio.token, arquivo, { contentType: tipoDoArquivo(arquivo) })
+        .uploadToSignedUrl(envio.caminho, envio.token, arquivo, { contentType: tipoDoArquivoLista(arquivo) })
       if (error) {
         setErro(`Falha ao enviar o arquivo: ${mensagemErro(error)}`)
         return
@@ -94,7 +79,7 @@ export function EnviarLista({ fontes }: { fontes: { id: string; nome: string }[]
             type="file"
             required
             limite="até 25 MB (foto e PDF escaneado: 20 MB)"
-            accept=".xlsx,.xls,.ods,.csv,.txt,application/pdf,image/jpeg,image/png,image/webp,image/gif"
+            accept={ACEITA_LISTA}
           />
         </div>
         <div className="grid content-start gap-1.5">

@@ -21,6 +21,7 @@ export const RECURSOS_EXPORTACAO = {
   filiacao_inadimplentes: { rotulo: "Filiados inadimplentes", categorias: ["identificacao", "cpf", "sindical", "financeiro"] },
   filiacao_cobrancas: { rotulo: "Cobranças da contribuição", categorias: ["identificacao", "cpf", "sindical", "financeiro"] },
   filiacao_pendentes: { rotulo: "Cadastros pendentes", categorias: ["identificacao", "cpf", "sindical"] },
+  filiacao_verificacao_lista: { rotulo: "Verificação de filiação por lista", categorias: ["identificacao", "cpf", "sindical"] },
   filiacao_relacao: { rotulo: "Relação de descontos de uma fonte", categorias: ["identificacao", "cpf", "sindical", "financeiro"] },
   etiquetas: { rotulo: "Etiquetas dos Correios", categorias: ["identificacao", "sindical"] },
   links_voto: { rotulo: "Links de voto dos aptos", categorias: ["identificacao", "cpf", "voto"] },

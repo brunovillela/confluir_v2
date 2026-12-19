@@ -15,7 +15,7 @@
 
 | # | Processo | Tabelas | Categorias de dados | Transferência internacional |
 |---|---|---|---|---|
-| P01 | [Filiação e cadastro do associado](#p01) | 20 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
+| P01 | [Filiação e cadastro do associado](#p01) | 21 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P02 | [Contribuições, receitas e cobranças](#p02) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
 | P03 | [Atendimento ao filiado no portal](#p03) | 7 | identificação, **sensível: filiação/posição sindical**, credencial (segredo de acesso, nunca exportar) | sim |
 | P04 | [Oposição à contribuição assistencial](#p04) | 6 | identificação, **sensível: filiação/posição sindical**, trabalhista | sim |
@@ -36,9 +36,9 @@
 <a id="p01"></a>
 ## P01. Filiação e cadastro do associado
 
-**Finalidade.** Admitir, manter e encerrar a filiação: ficha (inclusive a pública, com assinatura gov.br), vínculos com a fonte pagadora, prontuário administrativo, contatos e dados bancários para reembolsos. Inclui a atualização cadastral por lista de trabalhadores enviada pelo empregador (lida por IA, conferida e aplicada pela gestão, com registro do valor anterior para desfazer).
+**Finalidade.** Admitir, manter e encerrar a filiação: ficha (inclusive a pública, com assinatura gov.br), vínculos com a fonte pagadora, prontuário administrativo, contatos e dados bancários para reembolsos. Inclui a atualização cadastral por lista de trabalhadores enviada pelo empregador (lida por IA, conferida e aplicada pela gestão, com registro do valor anterior para desfazer). E a verificação de filiação por lista (presença, relação de empresa, inscritos): a IA lê o arquivo, o sistema confere cada pessoa contra os cadastros e guarda o resultado por 90 dias (apagado sozinho, RT39, ou antes pela equipe); o arquivo é apagado ao fim da leitura.
 
-**Titulares.** Filiados, ex-filiados, interessados em se filiar; contatos de emergência (terceiros).
+**Titulares.** Filiados, ex-filiados, interessados em se filiar; contatos de emergência (terceiros); pessoas de listas conferidas contra os cadastros (presença, relações de empresa).
 
 **Categorias de dados.** identificação; **sensível: filiação/posição sindical**; **sensível: saúde**; financeiro; trabalhista; credencial (segredo de acesso, nunca exportar).
 
@@ -58,7 +58,7 @@
 
 **Medidas de segurança.** RLS por tenant; trilha `auditoria` em filiacoes, filiacao_vinculos e dados_bancarios; anonimização que corta o vínculo com o acervo de saúde; permissão própria `filiacao_lgpd`.
 
-<details><summary>Tabelas (20) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (21) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -78,6 +78,7 @@
 | [filiacao_solicitacoes_portal](../dados/dicionario/filiacao.md#filiacao_solicitacoes_portal) | identificacao, sens. sindical, trabalhista | `tipo` (sens. sindical), `dados` (sens. sindical), `dados` (trabalhista), `dados` (identificacao), `resolucao` (sens. sindical), `resolvido_por` (identificacao) |
 | [filiacao_suspensoes](../dados/dicionario/filiacao.md#filiacao_suspensoes) | identificacao, sens. sindical, financeiro | `cpf` (identificacao), `escopo` (financeiro), `motivo` (financeiro) |
 | [filiacao_tl_aceites](../dados/dicionario/filiacao.md#filiacao_tl_aceites) | identificacao, sens. sindical | `cpf` (identificacao), `tipo` (sens. sindical), `ip` (identificacao), `user_agent` (identificacao) |
+| [filiacao_verificacoes_lista](../dados/dicionario/filiacao.md#filiacao_verificacoes_lista) | identificacao | `arquivo_nome` (nenhum), `arquivo_caminho` (nenhum), `situacao` (nenhum), `progresso` (nenhum), `erro` (nenhum), `linhas` (identificacao), `avisos` (nenhum), `criado_por_nome` (identificacao) |
 | [filiacao_vinculos](../dados/dicionario/filiacao.md#filiacao_vinculos) | identificacao, sens. sindical, trabalhista | `cargo` (trabalhista), `lotacao` (trabalhista), `matricula` (trabalhista), `data_entrada_admissao` (trabalhista), `data_saida_demissao` (trabalhista), `data_filiacao` (sens. sindical), `data_desfiliacao` (sens. sindical), `ficha_filiacao` (sens. sindical), `ficha_filiacao_aceita` (sens. sindical), `carta_desfiliacao` (sens. sindical), `carta_desfiliacao_aceita` (sens. sindical), `filiacao_data_adesao` (sens. sindical), `filiacao_data_saida` (sens. sindical), `filiacao_desfiliacao_carta` (sens. sindical), `filiacao_desfiliacao_comprovante` (sens. sindical), `filiacao_ficha` (sens. sindical), `filiacao_coletiva` (sens. sindical), `fonte_pg_cargo` (trabalhista), `fonte_pg_matricula` (trabalhista), `fonte_pg_admissao` (trabalhista), `fonte_pg_demissao` (trabalhista), `fonte_pg_lotacao` (trabalhista), `fonte_pg_regime` (trabalhista), `regime_trabalho` (trabalhista), `lotacao_offshore` (trabalhista), `condicao_na_fonte` (trabalhista), `desfiliacao_motivo` (sens. sindical), `desfiliacao_motivo_detalhe` (sens. sindical) |
 | [filiacoes](../dados/dicionario/filiacao.md#filiacoes) | identificacao, sens. sindical, financeiro, trabalhista, credencial | `cpf` (identificacao), `nome_completo` (identificacao), `nome_social` (identificacao), `foto` (identificacao), `sexo` (identificacao), `nascimento_data` (identificacao), `nascimento_dia` (identificacao), `nascimento_mes` (identificacao), `telefone_1` (identificacao), `telefone_2` (identificacao), `email_pessoal` (identificacao), `email_corporativo` (identificacao), `endereco_cep` (identificacao), `endereco_logradouro` (identificacao), `endereco_numero` (identificacao), `endereco_complemento` (identificacao), `endereco_bairro` (identificacao), `endereco_cidade` (identificacao), `endereco_estado` (identificacao), `matricula_sindical` (sens. sindical), `matricula_sindical_numero` (sens. sindical), `filiacao_excluida` (sens. sindical), `valido` (sens. sindical), `filiacao_lotacao` (trabalhista), `filiacao_fonte_pg_admissao` (trabalhista), `outra_filiacao_entidade` (sens. sindical), `outra_filiacao_desfiliar` (sens. sindical), `tl_desconto_data` (sens. sindical), `codigo_verificacao` (credencial), `outra_filiacao_desfiliada` (sens. sindical), `outra_filiacao_solicitacao` (sens. sindical), `slug` (identificacao), `votoonline2026` (sens. sindical), `filiacao_condicao` (sens. sindical), `nome_completo_norm` (identificacao), `condicao_desde` (sens. sindical), `ficha_assinada_em` (sens. sindical), `filiacao_informada_fonte_em` (sens. sindical), `ativo_em` (sens. sindical), `desfiliacao_informada_fonte_em` (sens. sindical), `inativo_em` (sens. sindical), `filiacao_coletiva_prazo` (sens. sindical), `filiacao_coletiva_em` (sens. sindical), `condicao_na_fonte` (trabalhista), `fonte_pg_offshore` (trabalhista), `forma_recebimento` (financeiro), `forma_recebimento_ordem` (financeiro), `contribuicao_valor` (financeiro) |
 | [telefones](../dados/dicionario/filiacao.md#telefones) | identificacao | `numero` (identificacao) |
@@ -85,7 +86,7 @@
 
 </details>
 
-<sub>Titulares registrados no banco para estas tabelas: diretores; eleitores; filiados; fornecedores pf; funcionários; público externo (candidatos à filiação); terceiros indicados (familiares); usuários do sistema.</sub>
+<sub>Titulares registrados no banco para estas tabelas: diretores; eleitores; filiados; fornecedores pf; funcionários; público externo (candidatos à filiação); terceiros; terceiros indicados (familiares); usuários do sistema.</sub>
 
 <a id="p02"></a>
 ## P02. Contribuições, receitas e cobranças
@@ -961,4 +962,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 321 de 321 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 322 de 322 tabelas com dado pessoal atribuídas a 17 processos.

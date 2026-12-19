@@ -55,6 +55,7 @@ Coluna "Hoje": **Auto** = rotina automática no sistema; **Motor** = regra do mo
 | RT36 | Registro de uso da IA (`ia_uso`: quem pediu cada chamada) | P16 | **2 anos** (mínimo 1) | Prestação de contas do custo; finalidade | Anonimizar (tira `usuario_id` e `erro`; ficam processo, departamento, tokens e custo) | **Motor** (simula; real quando ligada) — desde 22/11/2026 |
 | RT37 | Uso do sistema fora do expediente (`pessoal_uso_painel`) e motivo do funcionário (`pessoal_uso_justificativas`) | P10 | **5 anos** (mínimo 5) | CF art. 7º, XXIX (prova em pedido de hora extra), como o RT19 | Eliminar | **Motor** (simula; real quando ligada) — desde 22/11/2026 |
 | RT38 | Registro dos e-mails enviados (`email_envios`: destinatário e quem disparou) | P16 | **1 ano** (mínimo 6 meses) | Suporte à entrega; finalidade | Anonimizar (tira `destinatario` e `usuario_id`; ficam processo, departamento, domínio e o resultado) | **Motor** (simula; real quando ligada) — desde 23/11/2026 |
+| RT39 | Verificação de filiação por lista (`filiacao_verificacoes_lista`: nomes, CPFs e matrículas lidos de uma lista e o cadastro achado) | P01 | **90 dias** após o envio | Finalidade esgotada (conferência pontual); decisão do usuário em 19/12/2026 | Eliminar (o arquivo já sai ao fim da leitura) | **Automática** (tick diário `/api/filiacao/verificacoes/tick`, fora do motor) — desde 19/12/2026 |
 
 ## 3. Fora do banco
 

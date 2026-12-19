@@ -116,7 +116,8 @@ export async function ListaFaltasAno({
                     </div>
                   </TableCell>
                   <TableCell className="max-w-72">
-                    <span className="line-clamp-2 text-sm">{f.tipo ?? "—"}</span>
+                    <span className="line-clamp-2 text-sm">{f.tipo ?? (f.doSistemaAnterior ? "Não informada no sistema anterior" : "—")}</span>
+                    {f.observacao && <span className="text-muted-foreground line-clamp-3 text-xs break-words">{f.observacao}</span>}
                     {f.situacao === "recusada" && f.motivoRecusa && (
                       <span className="text-destructive line-clamp-2 text-xs">Recusa: {f.motivoRecusa}</span>
                     )}

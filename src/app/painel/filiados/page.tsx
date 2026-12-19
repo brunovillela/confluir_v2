@@ -9,6 +9,7 @@ import {
   FolderHeart,
   HandCoins,
   Handshake,
+  ListChecks,
   Milestone,
   Plus,
   Receipt,
@@ -504,6 +505,12 @@ export default async function FiliadosPage({
           descricao="Histórico de atendimentos e mudanças de cada filiado"
           href="/painel/filiados/prontuarios"
           icone={FolderHeart}
+        />
+        <CartaoArea
+          titulo="Verificar filiação por lista"
+          descricao="Suba uma lista de pessoas (PDF, foto, planilha, Word) e veja quem é filiado"
+          href="/painel/filiados/verificar-lista"
+          icone={ListChecks}
         />
         <CartaoArea
           titulo="Configurações de filiação"

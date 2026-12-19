@@ -55,6 +55,7 @@ export const PROCESSOS_IA: ProcessoIA[] = [
   // Filiados
   { chave: "filiados.receitas_relatorio", titulo: "Leitura do relatório de recebimento da fonte", modulo: "filiados", minutos: 45, semIA: "Conferir o relatório da fonte nome a nome e lançar os recebimentos" },
   { chave: "filiados.termos_redacao", titulo: "Redação dos termos de filiação", modulo: "filiados", simples: true, minutos: 20, semIA: "Redigir o termo de filiação" },
+  { chave: "filiados.verificar_lista", titulo: "Leitura de lista de pessoas para verificar quem é filiado", modulo: "filiados", minutos: 45, semIA: "Procurar cada nome da lista no cadastro de filiados" },
   { chave: "filiados.lista_trabalhadores", titulo: "Leitura de lista de trabalhadores (aptos e atualização de cadastros)", modulo: "filiados", minutos: 60, semIA: "Digitar ou conferir a lista de trabalhadores contra o cadastro" },
   // Representação
   { chave: "representacao.acordos_leitura", titulo: "Leitura do PDF do acordo coletivo", modulo: "representacao", minutos: 30, semIA: "Ler o PDF do acordo e anotar vigência, partes e dados principais" },

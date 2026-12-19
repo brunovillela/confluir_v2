@@ -137,7 +137,7 @@ export default async function MinhasFaltasPage() {
                     <TableHead>Justificativa</TableHead>
                     <TableHead>Situação</TableHead>
                     <TableHead className="hidden sm:table-cell">Comprovação</TableHead>
-                    <TableHead className="text-right">Ações</TableHead>
+                    <TableHead className="hidden text-right sm:table-cell">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -145,13 +145,43 @@ export default async function MinhasFaltasPage() {
                     <TableRow key={f.id}>
                       <TableCell className="whitespace-nowrap">{formatarData(f.data)}</TableCell>
                       <TableCell className="max-w-80">
-                        <span className="line-clamp-2 text-sm">{f.tipo ?? "—"}</span>
+                        <span className="line-clamp-2 text-sm">
+                          {f.tipo ?? (f.doSistemaAnterior ? "Não informada no sistema anterior" : "—")}
+                        </span>
+                        {/* A observação do pedido (19/12/2026: era gravada e não aparecia aqui). */}
+                        {f.observacao && (
+                          <span className="text-muted-foreground line-clamp-3 text-xs break-words">{f.observacao}</span>
+                        )}
                         {f.situacao === "recusada" && f.motivoRecusa && (
                           <span className="text-destructive line-clamp-2 text-xs">Recusa: {f.motivoRecusa}</span>
                         )}
+                        {/* Celular (19/12/2026): as colunas Comprovação e Ações não cabem na tela —
+                            a comprovação e as ações vêm para dentro da linha. */}
+                        <div className="mt-1.5 grid gap-1.5 sm:hidden">
+                          <span className="text-xs">
+                            {urls.get(f.id) ? (
+                              <>
+                                Comprovação:{" "}
+                                <a href={urls.get(f.id)!} target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">
+                                  abrir o arquivo
+                                </a>
+                              </>
+                            ) : exigida(f) ? (
+                              <Badge variant="warning">Comprovação pendente</Badge>
+                            ) : (
+                              <span className="text-muted-foreground">Sem comprovação</span>
+                            )}
+                          </span>
+                          {(anexavel(f) || podeCancelar(f)) && (
+                            <div className="flex flex-wrap items-center gap-1">
+                              {anexavel(f) && <AnexarComprovacaoForm id={f.id} />}
+                              {podeCancelar(f) && <CancelarFaltaBotao id={f.id} />}
+                            </div>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className={`whitespace-nowrap ${CLASSE_SITUACAO[f.situacao]}`}>
+                        <Badge variant="outline" className={`whitespace-normal sm:whitespace-nowrap ${CLASSE_SITUACAO[f.situacao]}`}>
                           {ROTULO_SITUACAO_FALTA[f.situacao]}
                         </Badge>
                       </TableCell>
@@ -169,7 +199,7 @@ export default async function MinhasFaltasPage() {
                           <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="hidden text-right sm:table-cell">
                         <div className="flex flex-wrap items-center justify-end gap-1">
                           {anexavel(f) && <AnexarComprovacaoForm id={f.id} />}
                           {podeCancelar(f) && <CancelarFaltaBotao id={f.id} />}
