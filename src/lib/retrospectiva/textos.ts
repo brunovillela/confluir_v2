@@ -31,7 +31,7 @@ export const ROTULO_METRICA: Record<MetricaId, { um: string; varios: string }> =
   oficios: { um: "ofício que levou a voz da entidade", varios: "ofícios que levaram a voz da entidade" },
   saidas: { um: "saída pela entidade", varios: "saídas pela entidade" },
   diarias: { um: "viagem com diária", varios: "viagens com diária" },
-  viagens: { um: "viagem organizada", varios: "viagens organizadas" },
+  viagens: { um: "viagem a serviço", varios: "viagens a serviço" },
   compras: { um: "compra que fez a casa funcionar", varios: "compras que fizeram a casa funcionar" },
   pagamentos: { um: "pagamento que andou por você", varios: "pagamentos que andaram por você" },
   autorizacoes: { um: "autorização que destravou um processo", varios: "autorizações que destravaram processos" },

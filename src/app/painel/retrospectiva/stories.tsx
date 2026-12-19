@@ -79,6 +79,8 @@ export function Stories({ resumo, entidade }: { resumo: ResumoRetrospectiva; ent
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
+      // Espaço e setas nos controles (caixas e botão do perfil) são deles.
+      if (e.target instanceof HTMLElement && e.target.closest("input, button, a, label")) return
       if (e.key === "ArrowRight" || e.key === " ") {
         e.preventDefault()
         avancar()
@@ -121,7 +123,7 @@ export function Stories({ resumo, entidade }: { resumo: ResumoRetrospectiva; ent
       </div>
 
       {/* Toque: terço esquerdo volta, o resto avança; segurar pausa. */}
-      <div className="relative flex flex-1 items-center justify-center px-6 pb-10">
+      <div className="relative flex flex-1 items-center justify-center overflow-y-auto px-6 pb-10">
         {/* eslint-disable-next-line no-restricted-syntax -- zona de toque invisível dos stories, não parece botão */}
         <button
           type="button"
@@ -253,8 +255,13 @@ function CardPerfil({ resumo, entidade }: { resumo: ResumoRetrospectiva; entidad
       if (!resp.ok) throw new Error(String(resp.status))
       const arquivo = new File([await resp.blob()], `retrospectiva-${resumo.ano}.png`, { type: "image/png" })
       if (navigator.canShare?.({ files: [arquivo] })) {
-        await navigator.share({ files: [arquivo], title: `Meu perfil de ${resumo.ano}: ${perfil.nome}` })
-        return
+        try {
+          await navigator.share({ files: [arquivo], title: `Meu perfil de ${resumo.ano}: ${perfil.nome}` })
+          return
+        } catch (e) {
+          if (e instanceof DOMException && e.name === "AbortError") return
+          // NotAllowedError (o celular perdeu o gesto durante o download): baixa a imagem.
+        }
       }
       const link = document.createElement("a")
       link.href = URL.createObjectURL(arquivo)
