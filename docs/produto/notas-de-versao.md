@@ -9,6 +9,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Meu perfil
 
 - Quem trabalha na entidade e ainda não tem contato de emergência vê um aviso no topo do perfil; o link Cadastrar desce até o cartão Contatos de emergência, e o aviso some assim que o primeiro contato é salvo.
+- Faltas justificadas: o histórico passa a mostrar a observação que você escreveu no pedido (ela era gravada, mas não aparecia). Nas faltas antigas do sistema anterior sem motivo, a coluna diz "Não informada no sistema anterior".
 
 ### Representação Sindical
 
@@ -16,6 +17,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Votações: a Reunião de trabalhadores ganhou o cartão Resultado da reunião, na aba Apuração, para lançar pela ata os presentes e os votos de cada opção. A soma de cada pergunta não passa dos presentes, a tela mostra quantos não votaram, e a apuração só encerra com a ata anexada; o resultado congela com hash e entra no resultado da rodada.
 - Votações: a Reunião de trabalhadores pode ser editada e excluída até a apuração ser encerrada, mesmo depois da data, e com o período da rodada encerrado ainda dá para Cadastrar reunião já realizada. Numa rodada só de reuniões, as perguntas mudam até o primeiro resultado lançado.
 - Votações: os Dados da rodada, com nome e período, saíram da aba Divulgação e ficam no alto da Visão geral, com o botão Editar rodada.
+
+### Pessoal
+
+- Faltas justificadas: a lista Faltas do ano e a página das faltas de cada funcionário mostram a observação do pedido abaixo da justificativa; as faltas antigas sem motivo aparecem como "Não informada no sistema anterior".
 
 ### Manual
 

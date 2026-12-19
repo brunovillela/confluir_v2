@@ -145,7 +145,13 @@ export default async function MinhasFaltasPage() {
                     <TableRow key={f.id}>
                       <TableCell className="whitespace-nowrap">{formatarData(f.data)}</TableCell>
                       <TableCell className="max-w-80">
-                        <span className="line-clamp-2 text-sm">{f.tipo ?? "—"}</span>
+                        <span className="line-clamp-2 text-sm">
+                          {f.tipo ?? (f.doSistemaAnterior ? "Não informada no sistema anterior" : "—")}
+                        </span>
+                        {/* A observação do pedido (19/12/2026: era gravada e não aparecia aqui). */}
+                        {f.observacao && (
+                          <span className="text-muted-foreground line-clamp-3 text-xs break-words">{f.observacao}</span>
+                        )}
                         {f.situacao === "recusada" && f.motivoRecusa && (
                           <span className="text-destructive line-clamp-2 text-xs">Recusa: {f.motivoRecusa}</span>
                         )}

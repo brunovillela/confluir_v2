@@ -73,6 +73,8 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Representação Sindical", texto: "Votações: os Dados da rodada, com nome e período, saíram da aba Divulgação e ficam no alto da Visão geral, com o botão Editar rodada." },
       { modulo: "Manual", texto: "Votações: nova seção Resultado da reunião de trabalhadores, e O que trava, e quando explica a exceção da reunião." },
       { modulo: "Meu perfil", texto: "Quem trabalha na entidade e ainda não tem contato de emergência vê um aviso no topo do perfil; o link Cadastrar desce até o cartão Contatos de emergência, e o aviso some assim que o primeiro contato é salvo." },
+      { modulo: "Meu perfil", texto: "Faltas justificadas: o histórico passa a mostrar a observação que você escreveu no pedido (ela era gravada, mas não aparecia). Nas faltas antigas do sistema anterior sem motivo, a coluna diz \"Não informada no sistema anterior\"." },
+      { modulo: "Pessoal", texto: "Faltas justificadas: a lista Faltas do ano e a página das faltas de cada funcionário mostram a observação do pedido abaixo da justificativa; as faltas antigas sem motivo aparecem como \"Não informada no sistema anterior\"." },
     ],
   },
   {
