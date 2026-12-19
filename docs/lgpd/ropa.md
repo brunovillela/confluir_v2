@@ -36,7 +36,7 @@
 <a id="p01"></a>
 ## P01. Filiação e cadastro do associado
 
-**Finalidade.** Admitir, manter e encerrar a filiação: ficha (inclusive a pública, com assinatura gov.br), vínculos com a fonte pagadora, prontuário administrativo, contatos e dados bancários para reembolsos. Inclui a atualização cadastral por lista de trabalhadores enviada pelo empregador (lida por IA, conferida e aplicada pela gestão, com registro do valor anterior para desfazer). E a verificação de filiação por lista (presença, relação de empresa, inscritos): a IA lê o arquivo, o sistema confere cada pessoa contra os cadastros e guarda o resultado até a equipe apagá-lo; o arquivo é apagado ao fim da leitura.
+**Finalidade.** Admitir, manter e encerrar a filiação: ficha (inclusive a pública, com assinatura gov.br), vínculos com a fonte pagadora, prontuário administrativo, contatos e dados bancários para reembolsos. Inclui a atualização cadastral por lista de trabalhadores enviada pelo empregador (lida por IA, conferida e aplicada pela gestão, com registro do valor anterior para desfazer). E a verificação de filiação por lista (presença, relação de empresa, inscritos): a IA lê o arquivo, o sistema confere cada pessoa contra os cadastros e guarda o resultado por 90 dias (apagado sozinho, RT39, ou antes pela equipe); o arquivo é apagado ao fim da leitura.
 
 **Titulares.** Filiados, ex-filiados, interessados em se filiar; contatos de emergência (terceiros); pessoas de listas conferidas contra os cadastros (presença, relações de empresa).
 
