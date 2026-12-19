@@ -187,7 +187,7 @@ function Conteudo({ id, resumo, entidade }: { id: CardId; resumo: ResumoRetrospe
           <h2 className="text-3xl font-bold">{CARDS.entidade.titulo(ano)}</h2>
           <ul className="space-y-6">
             {resumo.entidade.map((e) => (
-              <Numero key={e.id} valor={e.valor} rotulo={ROTULO_ENTIDADE[e.id] ?? e.id} />
+              <Numero key={e.id} valor={e.valor} rotulo={(e.valor === 1 ? ROTULO_ENTIDADE[e.id]?.um : ROTULO_ENTIDADE[e.id]?.varios) ?? e.id} />
             ))}
           </ul>
           <p className="text-white/80">{CARDS.entidade.rodape}</p>
@@ -231,7 +231,7 @@ function Conteudo({ id, resumo, entidade }: { id: CardId; resumo: ResumoRetrospe
         <div className="space-y-6">
           <h2 className="text-3xl font-bold">{CARDS.marco.titulo}</h2>
           <p className="text-4xl font-bold">{resumo.marco?.titulo}</p>
-          <p className="text-xl text-white/90">{CARDS.marco.texto(resumo.marco?.titulo ?? "")}</p>
+          <p className="text-xl text-white/90">{CARDS.marco.texto}</p>
         </div>
       )
     case "perfil":
@@ -285,7 +285,7 @@ function CardPerfil({ resumo, entidade }: { resumo: ResumoRetrospectiva; entidad
           <input type="checkbox" checked={comEntidade} onChange={(e) => setComEntidade(e.target.checked)} />
           Mostrar o nome da entidade ({entidade})
         </label>
-        <Button onClick={compartilhar} className="text-foreground w-full bg-white hover:bg-white/90">
+        <Button onClick={compartilhar} className="w-full">
           <Share2 />
           {CARDS.perfil.compartilhar}
         </Button>

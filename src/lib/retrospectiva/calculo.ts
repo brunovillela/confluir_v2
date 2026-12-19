@@ -206,7 +206,7 @@ export function calcularRetrospectiva(entrada: {
             primeiraAcao: primeira ? { dia: primeira.dia, fonte: primeira.fonte } : null,
             moduloMaisUsado: modulo ? { modulo: modulo.chave, acoes: modulo.n } : null,
           },
-      marco: !piso && marco && semana ? { ...marco, semana: semana.chave } : null,
+      marco: !piso && marco && semana ? { titulo: marco.titulo, inicio: marco.inicio, fim: marco.fim, semana: semana.chave } : null,
       perfil: piso ? "curinga" : escolherPerfil(proporcoes(minhas), proporcaoEntidade),
     })
   }

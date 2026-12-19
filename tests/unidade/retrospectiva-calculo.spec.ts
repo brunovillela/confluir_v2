@@ -102,7 +102,7 @@ test("card 5: marco da semana mais intensa; sem coincidência, omitido", () => {
   const lista = [...acoes("a", "compras", 40, 4), ...Array.from({ length: 20 }, () => ({ usuarioId: "a", dia: "2026-07-08", fonte: "compras" as const }))]
   const publico = [{ id: "a", nome: "A" }]
   const com = calcularRetrospectiva({ ano: 2026, ate: "2026-12-31", acoes: lista, publico, marcos: [{ titulo: "Campanha salarial", inicio: "2026-07-01", fim: "2026-07-10" }] })
-  expect(com.get("a")!.marco).toMatchObject({ titulo: "Campanha salarial", semana: "2026-07-06" })
+  expect(com.get("a")!.marco).toEqual({ titulo: "Campanha salarial", inicio: "2026-07-01", fim: "2026-07-10", semana: "2026-07-06" })
   const sem = calcularRetrospectiva({ ano: 2026, ate: "2026-12-31", acoes: lista, publico, marcos: [{ titulo: "Congresso", inicio: "2026-10-01", fim: "2026-10-03" }] })
   expect(sem.get("a")!.marco).toBeNull()
 })

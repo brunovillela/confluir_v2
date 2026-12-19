@@ -38,10 +38,10 @@ export const ROTULO_METRICA: Record<MetricaId, { um: string; varios: string }> =
 }
 
 /** Card 2: rótulo dos números da entidade (sempre no conjunto). */
-export const ROTULO_ENTIDADE: Partial<Record<MetricaId, string>> = {
-  trabalhadores_atendidos: "trabalhadores atendidos pela entidade",
-  oficios: "ofícios emitidos",
-  saidas: "saídas com os veículos da entidade",
+export const ROTULO_ENTIDADE: Partial<Record<MetricaId, { um: string; varios: string }>> = {
+  trabalhadores_atendidos: { um: "trabalhador atendido pela entidade", varios: "trabalhadores atendidos pela entidade" },
+  oficios: { um: "ofício emitido", varios: "ofícios emitidos" },
+  saidas: { um: "saída com os veículos da entidade", varios: "saídas com os veículos da entidade" },
 }
 
 export const ROTULO_MODULO: Record<Modulo, string> = {
@@ -117,7 +117,7 @@ export const CARDS = {
   },
   marco: {
     titulo: "Você estava lá",
-    texto: (marco: string) => `Na sua semana mais intensa do ano, a categoria vivia: ${marco}. E você estava junto, fazendo acontecer.`,
+    texto: "Na sua semana mais intensa do ano, a categoria vivia este momento. E você estava junto, fazendo acontecer.",
   },
   perfil: {
     titulo: (ano: number) => `Seu perfil de ${ano}`,
