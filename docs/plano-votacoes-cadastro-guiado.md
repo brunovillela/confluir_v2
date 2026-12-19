@@ -71,6 +71,8 @@ Na aba **Apuração** da assembleia de reunião entra o formulário **Resultado 
 
 ## Onda 1 — Cadastro guiado (uma pergunta por vez)
 
+> **Situação (19/12):** construída e testada na demo, sem mudança de banco. Rota `/painel/representacao/votacoes/guiado` (etapa no endereço; `?rodada=<id>` sem etapa reabre na primeira pendência). Regras puras em `src/lib/votacao-guiado.ts` (testes em `tests/unidade/votacao-guiado.spec.ts`). Entradas: **Nova campanha (guiado)** / **Cadastro completo** em Votações, **Nova rodada guiada** na campanha, aviso **Cadastro incompleto** na rodada e selo na linha do tempo da campanha. Depois, no mesmo dia: a rodada pode nascer sem período (**Ainda não sei: definir pela primeira assembleia**), e a primeira assembleia gravada o define; a Onda 2 veio junto.
+
 ### Princípios
 
 - **Uma pergunta por tela**, com **Voltar** e **Continuar**, e uma barra que mostra a etapa (Campanha › Rodada › Perguntas › Assembleias › Revisão).
@@ -120,6 +122,14 @@ Na aba **Apuração** da assembleia de reunião entra o formulário **Resultado 
 ---
 
 ## Onda 2 — Pendências e alertas (uma fonte só)
+
+> **Situação (19/12):** construída e testada na demo, sem mudança de banco. A fonte única é `pendenciasBasicasDaRodada` (`src/lib/votacao-guiado.ts`), alimentada por `pendenciasCarregadas` (`src/lib/db/votacao-guiado.ts`) na rodada, na assembleia e no guiado, e pelo panorama no painel (só o básico, mais uma consulta em lote das opções).
+>
+> - **Entraram:** campanha sem fonte; rodada sem período (quando já há assembleia; sem nenhuma, o período vem da primeira); sem pergunta; pergunta com menos de duas opções; sem assembleia; assembleia fora do período; assembleia sem data; sem aptos (online/híbrida); sem urna; sem mesário ativo (os mesários são da rodada, não da urna); e, como atenção, sem edital (online), aptos repetidos, sala virtual com link e sem data/hora, assembleia fechada e não apurada, reunião sem resultado e reunião sem ata.
+> - **Gravidade mantida:** reunião sem resultado ou sem ata fica como **atenção** (o encerramento da apuração já recusa sem eles).
+> - **Painel:** os antigos "sem assembleia / sem perguntas / sem aptos" (este cobrava aptos até de rodada só de reuniões) viraram um alerta "cadastro incompleto", só para rodadas vivas (por vir, em votação, ou sem assembleia com término futuro) de campanha não finalizada. Urnas e mesários ficam só nas páginas da rodada e da assembleia.
+> - **Já cobertos por alertas que existiam** (não duplicados): aptos sem link a 48 h, envio automático desligado a 72 h, entrega de e-mail ruim, voto em separado sem decisão.
+> - **Ficaram de fora:** aptos sem e-mail (a contagem atual só existe depois do primeiro envio), aviso aos aptos não enviado a 48 h e teste de entrega não feito como pendência da rodada, soma dos votos maior que os presentes (a tela e o servidor já recusam), selo na lista de campanhas da fonte, e "campanha sem rodada" (a página da campanha já mostra; não há campanha aberta assim em produção).
 
 Uma função `pendenciasDaRodada(id)` (e `pendenciasDaCampanha`) devolve a lista com **gravidade** (**Bloqueia** quando impede abrir ou apurar, **Atenção** quando é recomendável) e o **link exato** para resolver.
 

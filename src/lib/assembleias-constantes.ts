@@ -43,6 +43,15 @@ export function derivarModalidade(a: {
   return "reuniao"
 }
 
+/** Uma linha sobre cada modalidade, para quem escolhe. */
+export const DESCRICOES_MODALIDADE: Record<Modalidade, string> = {
+  online: "Eleitores votam pelo sistema (área do filiado ou /votar público).",
+  urna: "Presencial no local: mesário registra a presença; voto em urna física ou digital.",
+  hibrida: "Online e presencial com urnas ao mesmo tempo.",
+  reuniao:
+    "Reunião de trabalhadores na base, com ata assinada; o resultado entra agregado.",
+}
+
 export function flagsDaModalidade(m: Modalidade): {
   online: boolean
   urnas_de_votacao: boolean

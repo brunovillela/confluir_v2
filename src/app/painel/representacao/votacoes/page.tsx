@@ -103,10 +103,15 @@ export default async function VotacoesPage({ searchParams }: { searchParams: Pro
               Entrega das votações
             </Link>
           </Button>
+          <Button variant="outline" asChild>
+            <Link href={`${RAIZ_VOTACOES}/campanhas/nova`} title="O formulário de uma vez, para quem já conhece o cadastro">
+              Cadastro completo
+            </Link>
+          </Button>
           <Button asChild>
-            <Link href={`${RAIZ_VOTACOES}/campanhas/nova`}>
+            <Link href={`${RAIZ_VOTACOES}/guiado`} title="Uma pergunta por vez, com o que falta apontado no fim">
               <Plus />
-              Nova campanha
+              Nova campanha (guiado)
             </Link>
           </Button>
         </div>

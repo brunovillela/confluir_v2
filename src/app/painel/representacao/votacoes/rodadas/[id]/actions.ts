@@ -2,14 +2,9 @@
 
 import { revalidatePath } from "next/cache"
 
-import {
-  assembleiaEditavel,
-  flagsDaModalidade,
-  MODALIDADES,
-  MOTIVO_REUNIAO_ENCERRADA,
-  temUrna,
-} from "@/lib/assembleias-constantes"
+import { assembleiaEditavel, MOTIVO_REUNIAO_ENCERRADA } from "@/lib/assembleias-constantes"
 import { requirePermissao } from "@/lib/auth"
+import { lerDadosAssembleia } from "@/lib/votacao-assembleia-dados"
 import { type EstadoForm } from "@/lib/contas"
 import { conferirLinhaApto, type CamposApto, type LinhaApto } from "@/lib/aptos-linhas"
 import { lerAptosDaLista, type LeituraAptos } from "@/lib/db/aptos-lista-ia"
@@ -239,72 +234,6 @@ export async function removerOpcao(
 
 // ── Assembleias da rodada ──────────────────────────────────────────────────
 
-function dadosAssembleia(formData: FormData): {
-  dados?: {
-    nome: string
-    descricao: string | null
-    online: boolean
-    urnas_de_votacao: boolean
-    voto_em_separado: boolean
-    somente_filiados: boolean
-    data_inicio: string | null
-    data_termino: string | null
-    hora_inicio: string | null
-    hora_termino: string | null
-    sala_link: string | null
-    sala_data: string | null
-    sala_hora: string | null
-  }
-  erro?: string
-} {
-  const nome = texto(formData, "nome")
-  if (!nome) return { erro: "Informe o nome da assembleia." }
-  const modalidadeBruta = texto(formData, "modalidade")
-  const modalidade = (MODALIDADES as readonly string[]).includes(
-    modalidadeBruta
-  )
-    ? (modalidadeBruta as (typeof MODALIDADES)[number])
-    : null
-  if (!modalidade) return { erro: "Escolha a modalidade da assembleia." }
-
-  // Sala da assembleia virtual: link com data e hora, ou nada.
-  const salaLink = texto(formData, "sala_link") || null
-  const salaData = dataISO(texto(formData, "sala_data"))
-  const salaHora = horaISO(texto(formData, "sala_hora"))
-  if (salaLink) {
-    let url: URL | null = null
-    try {
-      url = new URL(salaLink)
-    } catch {
-      url = null
-    }
-    if (!url || (url.protocol !== "https:" && url.protocol !== "http:")) {
-      return { erro: "O link da sala virtual precisa ser um endereço completo, começando com https://." }
-    }
-    if (!salaData || !salaHora) return { erro: "Informe a data e a hora da reunião na sala virtual." }
-  } else if (salaData || salaHora) {
-    return { erro: "Informe o link da sala virtual, ou deixe a data e a hora em branco." }
-  }
-
-  return {
-    dados: {
-      nome,
-      descricao: texto(formData, "descricao") || null,
-      ...flagsDaModalidade(modalidade),
-      // Voto em separado só existe nas urnas (16/10/2026).
-      voto_em_separado: temUrna(modalidade) && texto(formData, "voto_em_separado") === "on",
-      somente_filiados: texto(formData, "somente_filiados") === "on",
-      data_inicio: dataISO(texto(formData, "data_inicio")),
-      data_termino: dataISO(texto(formData, "data_termino")),
-      hora_inicio: horaISO(texto(formData, "hora_inicio")),
-      hora_termino: horaISO(texto(formData, "hora_termino")),
-      sala_link: salaLink,
-      sala_data: salaLink ? salaData : null,
-      sala_hora: salaLink ? salaHora : null,
-    },
-  }
-}
-
 export async function novaAssembleia(
   _prev: EstadoForm,
   formData: FormData
@@ -315,7 +244,7 @@ export async function novaAssembleia(
   if (!rodadaId) return { erro: "Rodada inválida." }
   const rodada = await obterRodada(rodadaId)
   if (!rodada) return { erro: "Rodada não encontrada." }
-  const { dados, erro: erroDados } = dadosAssembleia(formData)
+  const { dados, erro: erroDados } = lerDadosAssembleia(formData)
   if (erroDados || !dados) return { erro: erroDados }
   // Reunião já realizada pode ser cadastrada depois do fim do período.
   const reuniao = !dados.online && !dados.urnas_de_votacao
@@ -341,7 +270,7 @@ export async function salvarAssembleia(
   if (!id || !rodadaId) return { erro: "Assembleia inválida." }
   const atual = await situacaoAssembleiaPorId(id)
   if (!atual) return { erro: "Assembleia não encontrada." }
-  const { dados, erro: erroDados } = dadosAssembleia(formData)
+  const { dados, erro: erroDados } = lerDadosAssembleia(formData)
   if (erroDados || !dados) return { erro: erroDados }
   const erroEdicao = motivoSemEdicao(atual)
   if (erroEdicao) return { erro: erroEdicao }

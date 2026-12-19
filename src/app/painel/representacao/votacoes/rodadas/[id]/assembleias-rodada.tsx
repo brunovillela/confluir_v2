@@ -41,6 +41,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import {
   assembleiaEditavel,
+  DESCRICOES_MODALIDADE,
   MODALIDADES,
   MOTIVO_PRORROGACAO_MIN,
   PRORROGACAO_MAX_DIAS,
@@ -65,13 +66,6 @@ import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { EstadoVazio } from "@/components/estado-vazio"
 
-const DESCRICOES_MODALIDADE: Record<Modalidade, string> = {
-  online: "Eleitores votam pelo sistema (área do filiado ou /votar público).",
-  urna: "Presencial no local: mesário registra a presença; voto em urna física ou digital.",
-  hibrida: "Online e presencial com urnas ao mesmo tempo.",
-  reuniao:
-    "Reunião de trabalhadores na base, com ata assinada; o resultado entra agregado.",
-}
 
 export function AssembleiasDaRodada({
   rodadaId,

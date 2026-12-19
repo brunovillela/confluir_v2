@@ -17,6 +17,7 @@ import {
   dadosApuracao,
   urnasFisicasPendentes,
   listarAssembleiasDaRodada,
+  listarPerguntas,
   obterAssembleia,
   obterRodada,
   urlArquivoAssembleias,
@@ -40,6 +41,9 @@ import { LinkDeVotoBotao } from "../../rodadas/[id]/link-voto"
 import { TrilhaVotacoes } from "../../trilha"
 import { ConteudoUrnas } from "../../urnas/[id]/conteudo"
 import { Input } from "@/components/ui/input"
+import { pendenciasCarregadas } from "@/lib/db/votacao-guiado"
+import { pendenciasDaAssembleia } from "@/lib/votacao-guiado"
+import { PendenciasRodada } from "../../pendencias-rodada"
 import { EstadoVazio } from "@/components/estado-vazio"
 
 export const metadata: Metadata = { title: "Assembleia — Confluir" }
@@ -79,6 +83,19 @@ export default async function AssembleiaPage({
   // Sem rodada (legado do Bubble): a assembleia vem sozinha, ligada à campanha.
   const a = lista.linhas.find((x) => x.id === id) ?? (await obterAssembleia(id))
   if (!a || !apuracao) notFound()
+
+  // Pendências (Onda 2): as desta assembleia e as que bloqueiam a rodada toda.
+  // Legado do Bubble e assembleia já apurada não recebem o aviso.
+  const pendencias =
+    rodada && !rodada.legado && !rodada.apuracao_encerrada && !a.apuracao_encerrada
+      ? await listarPerguntas(rodada.id)
+          .then((perguntas) => pendenciasCarregadas({ rodada, perguntas, linhas: lista.linhas }))
+          .then((r) => pendenciasDaAssembleia(r.pendencias, id))
+          .catch((e) => {
+            console.error("[assembleia] pendências:", e)
+            return []
+          })
+      : []
 
   const terminoRodada = rodada?.termino ?? null
   const janela = janelaDaAssembleia(a, terminoRodada)
@@ -168,6 +185,7 @@ export default async function AssembleiaPage({
           atual={id}
           itens={lista.linhas.map((x) => ({ id: x.id, rotulo: x.nome ?? "Assembleia", href: hrefAssembleia(x.id, fonte, aba === "geral" ? undefined : aba) }))}
         />
+        {rodadaId && <PendenciasRodada rodadaId={rodadaId} pendencias={pendencias} naRodada={false} />}
         <AbasVotacao abas={abas} ativa={abaValida} />
       </div>
 
