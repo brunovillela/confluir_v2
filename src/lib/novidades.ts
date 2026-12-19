@@ -65,8 +65,10 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-19",
-    titulo: "Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata",
+    titulo: "Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata",
     itens: [
+      { modulo: "Filiados", texto: "Verificar filiação por lista: novo cartão em Filiados. Suba uma lista de pessoas (planilha, CSV, PDF, foto ou Word) e a IA lê o arquivo; o sistema procura cada pessoa pelo CPF, pela matrícula ou pelo nome com o nascimento e mostra, linha a linha, quem é filiado, quem está em filiação ou desfiliação, quem tem cadastro sem filiação ativa e quem não foi encontrado, com link para o cadastro e planilha do resultado. Quem foi achado só pelo nome aparece para conferir." },
+      { modulo: "Filiados", texto: "Atualizar cadastros por lista: aceita também documentos do Word (.docx e .doc), ODT e RTF." },
       { modulo: "Representação Sindical", texto: "Votações: a modalidade Reunião de colaboradores passa a se chamar Reunião de trabalhadores, em todas as telas, no portal, nos comprovantes e nos relatórios." },
       { modulo: "Representação Sindical", texto: "Votações: a Reunião de trabalhadores ganhou o cartão Resultado da reunião, na aba Apuração, para lançar pela ata os presentes e os votos de cada opção. A soma de cada pergunta não passa dos presentes, a tela mostra quantos não votaram, e a apuração só encerra com a ata anexada; o resultado congela com hash e entra no resultado da rodada." },
       { modulo: "Representação Sindical", texto: "Votações: a Reunião de trabalhadores pode ser editada e excluída até a apuração ser encerrada, mesmo depois da data, e com o período da rodada encerrado ainda dá para Cadastrar reunião já realizada. Numa rodada só de reuniões, as perguntas mudam até o primeiro resultado lançado." },

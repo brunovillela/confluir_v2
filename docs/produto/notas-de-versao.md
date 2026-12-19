@@ -4,13 +4,18 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 19/12/2026 — Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata
+## 19/12/2026 — Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata
 
 ### Meu perfil
 
 - Quem trabalha na entidade e ainda não tem contato de emergência vê um aviso no topo do perfil; o link Cadastrar desce até o cartão Contatos de emergência, e o aviso some assim que o primeiro contato é salvo.
 - Faltas justificadas: o histórico passa a mostrar a observação que você escreveu no pedido (ela era gravada, mas não aparecia). Nas faltas antigas do sistema anterior sem motivo, a coluna diz "Não informada no sistema anterior".
 - Faltas justificadas no celular: o comprovante anexado aparece na própria linha ("abrir o arquivo"), junto com os botões Anexar comprovação e Cancelar, logo abaixo da justificativa — antes ficavam em colunas fora da tela, e parecia que o arquivo não tinha sido gravado.
+
+### Filiados
+
+- Verificar filiação por lista: novo cartão em Filiados. Suba uma lista de pessoas (planilha, CSV, PDF, foto ou Word) e a IA lê o arquivo; o sistema procura cada pessoa pelo CPF, pela matrícula ou pelo nome com o nascimento e mostra, linha a linha, quem é filiado, quem está em filiação ou desfiliação, quem tem cadastro sem filiação ativa e quem não foi encontrado, com link para o cadastro e planilha do resultado. Quem foi achado só pelo nome aparece para conferir.
+- Atualizar cadastros por lista: aceita também documentos do Word (.docx e .doc), ODT e RTF.
 
 ### Representação Sindical
 

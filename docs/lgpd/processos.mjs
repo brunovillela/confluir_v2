@@ -30,10 +30,10 @@ export const PROCESSOS = [
   {
     id: "P01",
     nome: "Filiação e cadastro do associado",
-    tabelas: /^(filiacoes$|filiacao_(vinculos|solicitac|tl_|contatos|prontuario|matriculas_anteriores|duplicidades|registro|coletiva|suspensoes|atualizacoes_lote)|vinculos_trabalhistas$|enderecos$|telefones$|emails$|dados_bancarios$)/,
+    tabelas: /^(filiacoes$|filiacao_(vinculos|solicitac|tl_|contatos|prontuario|matriculas_anteriores|duplicidades|registro|coletiva|suspensoes|atualizacoes_lote|verificacoes_lista)|vinculos_trabalhistas$|enderecos$|telefones$|emails$|dados_bancarios$)/,
     finalidade:
-      "Admitir, manter e encerrar a filiação: ficha (inclusive a pública, com assinatura gov.br), vínculos com a fonte pagadora, prontuário administrativo, contatos e dados bancários para reembolsos. Inclui a atualização cadastral por lista de trabalhadores enviada pelo empregador (lida por IA, conferida e aplicada pela gestão, com registro do valor anterior para desfazer).",
-    titulares: "Filiados, ex-filiados, interessados em se filiar; contatos de emergência (terceiros)",
+      "Admitir, manter e encerrar a filiação: ficha (inclusive a pública, com assinatura gov.br), vínculos com a fonte pagadora, prontuário administrativo, contatos e dados bancários para reembolsos. Inclui a atualização cadastral por lista de trabalhadores enviada pelo empregador (lida por IA, conferida e aplicada pela gestão, com registro do valor anterior para desfazer). E a verificação de filiação por lista (presença, relação de empresa, inscritos): a IA lê o arquivo, o sistema confere cada pessoa contra os cadastros e guarda o resultado até a equipe apagá-lo; o arquivo é apagado ao fim da leitura.",
+    titulares: "Filiados, ex-filiados, interessados em se filiar; contatos de emergência (terceiros); pessoas de listas conferidas contra os cadastros (presença, relações de empresa)",
     baseLegal: [
       "Art. 11, I: consentimento específico no ato da filiação (termo LGPD com versão, data, IP e navegador em `filiacao_tl_aceites`).",
       "Art. 11, II, a: obrigação legal/regulatória ligada à representação sindical (CF art. 8º; CLT).",

@@ -38,6 +38,7 @@ const ROTULOS_SEGMENTO: Record<string, string> = {
   cartoes: "Cartões",
   "centros-custo": "Centros de custo",
   "saude-cadastros": "Saúde dos cadastros",
+  "verificar-lista": "Verificar filiação por lista",
   numeracao: "Numeração sindical",
   saude: "Saúde",
   grupos: "Grupos empresariais",

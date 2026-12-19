@@ -4,6 +4,7 @@ import { extractText, getDocumentProxy } from "unpdf"
 import * as XLSX from "xlsx"
 
 import { decodificarCsv } from "@/lib/csv"
+import { textoDeDocumento, tipoDeDocumento } from "@/lib/texto-documento"
 
 /**
  * Preparo de arquivos enviados para leitura por IA (relação de pagamentos das
@@ -39,7 +40,8 @@ export type TextoDoArquivo = {
 
 /**
  * Texto de planilha (todas as abas, em CSV, datas AAAA-MM-DD), PDF digital
- * (páginas juntas) ou CSV/TXT (decodificado). PDF que falha na extração volta
+ * (páginas juntas), documento de editor (Word .docx/.doc, .odt, RTF) ou
+ * CSV/TXT (decodificado). PDF que falha na extração volta
  * sem texto e com os bytes; outro arquivo ilegível volta com `erro`.
  */
 export async function textoDoArquivo(arquivo: File): Promise<TextoDoArquivo> {
@@ -60,6 +62,26 @@ export async function textoDoArquivo(arquivo: File): Promise<TextoDoArquivo> {
         .join("\n\n")
         .trim()
       return { texto, ehPdf, pdf }
+    }
+    const documento = tipoDeDocumento(nome, arquivo.type)
+    if (documento) {
+      try {
+        return { texto: textoDeDocumento(new Uint8Array(await arquivo.arrayBuffer()), documento), ehPdf, pdf }
+      } catch (e) {
+        console.error("[ia-arquivo] documento ilegível", documento, e)
+        return {
+          texto: "",
+          ehPdf,
+          pdf,
+          erro:
+            documento === "doc"
+              ? "Não consegui ler este arquivo do Word antigo (.doc). Salve como .docx ou PDF e envie de novo."
+              : "Não consegui ler o documento. Salve como PDF e envie de novo.",
+        }
+      }
+    }
+    if (/\.(zip|rar|7z|exe|pptx?|key|pages|numbers)$/.test(nome)) {
+      return { texto: "", ehPdf, pdf, erro: "Formato não suportado — envie planilha, CSV, PDF, imagem ou documento do Word." }
     }
     return { texto: decodificarCsv(await arquivo.arrayBuffer()).trim(), ehPdf, pdf }
   } catch {
