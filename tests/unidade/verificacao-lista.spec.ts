@@ -3,7 +3,7 @@ import path from "node:path"
 
 import { expect, test } from "playwright/test"
 
-import { textoDeDocumento, textoRtf, tipoDeDocumento } from "@/lib/texto-documento"
+import { tabelasDoc, textoDeDocumento, textoRtf, tipoDeDocumento } from "@/lib/texto-documento"
 import {
   type CadastroBase,
   casarLinhas,
@@ -160,6 +160,20 @@ test.describe("documentos de editor", () => {
       expect(texto).toContain("Lista de presença — Assembleia fictícia")
     })
   }
+
+  test(".doc: célula vazia não parte a linha", () => {
+    const texto = textoDeDocumento(new Uint8Array(readFileSync(path.join(pasta, "celula-vazia.doc"))), "doc")
+    expect(texto.split("\n")).toEqual([
+      "Nome ; CPF ; Matrícula",
+      "Ana Teste ; ; 123",
+      "Bia Teste ; 529.982.247-25",
+      "Caio Teste ; 111.444.777-35 ; 9",
+    ])
+  })
+
+  test(".doc sem colunas que fechem volta à regra simples", () => {
+    expect(tabelasDoc("Antes\rA\u0007B\u0007\u0007C\u0007D\u0007\u0007\rDepois")).toBe("Antes\rA ; B\nC ; D\n\rDepois")
+  })
 
   test("RTF: \\u com caractere alternativo e grupos de destino", () => {
     const rtf = "{\\rtf1\\ansi{\\fonttbl{\\f0 Arial;}}{\\*\\generator Teste;}\\pard Jos\\u233\\'e9 Teste\\cell 123\\cell\\row\n\\par Fim}"

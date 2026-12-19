@@ -178,14 +178,55 @@ export function textoDoc(bytes: Uint8Array): string {
       texto += utf16.decode(doc.subarray(fcBruto, fcBruto + tamanho * 2))
     }
   }
-  const s = texto
-    .replace(/\u0013[^\u0013\u0014\u0015]*\u0014/g, "")
-    .replace(/[\u0013\u0014\u0015]/g, "")
-    .replace(/\u0007\u0007/g, "\n")
-    .replace(/\u0007/g, " ; ")
+  const s = tabelasDoc(
+    texto.replace(/\u0013[^\u0013\u0014\u0015]*\u0014/g, "").replace(/[\u0013\u0014\u0015]/g, "")
+  )
     .replace(/[\r\u000b\u000c]/g, "\n")
     .replace(/[\u0000-\u0008\u000e-\u001f]/g, "")
   return arrumar(s)
+}
+
+/**
+ * Tabelas do .doc: cada célula termina em 0x07 e cada linha tem mais um 0x07
+ * (a marca de fim de linha, vazia). Célula vazia também é "0x07 sozinho", então
+ * o número de colunas sai do cabeçalho (a primeira linha da tabela, que não
+ * costuma ter célula vazia) e as células são agrupadas por ele. Se a conta não
+ * fechar (a marca de fim de linha não cai onde devia), o resto do texto volta
+ * à regra simples: 0x07 0x07 = fim de linha.
+ */
+export function tabelasDoc(texto: string): string {
+  if (!texto.includes("\u0007")) return texto
+  const partes = texto.split("\u0007")
+  const saida: string[] = []
+  let i = 0
+  while (i < partes.length - 1) {
+    // Início de tabela: o que vem antes do último parágrafo é texto comum.
+    const primeira = partes[i]
+    const corte = primeira.lastIndexOf("\r")
+    if (corte >= 0) saida.push(primeira.slice(0, corte + 1))
+    partes[i] = corte >= 0 ? primeira.slice(corte + 1) : primeira
+    // Colunas: quantas partes até a primeira marca vazia (o fim do cabeçalho).
+    let n = 0
+    while (i + n < partes.length - 1 && partes[i + n] !== "") n++
+    if (n === 0 || i + n >= partes.length - 1) {
+      saida.push(partes.slice(i, -1).join(" ; ") + "\n")
+      i = partes.length - 1
+      break
+    }
+    // Linhas de n células + a marca vazia, até a próxima parte trazer parágrafo (fim da tabela).
+    while (i + n < partes.length - 1) {
+      if (partes[i + n] !== "" || partes.slice(i + 1, i + n).some((c) => c.includes("\r"))) {
+        // Não fechou: regra simples daqui até o fim do texto.
+        saida.push(partes.slice(i).join("\u0007").replace(/\u0007\u0007/g, "\n").replace(/\u0007/g, " ; "))
+        return saida.join("")
+      }
+      saida.push(partes.slice(i, i + n).join(" ; ") + "\n")
+      i += n + 1
+      if (i >= partes.length - 1 || partes[i].includes("\r")) break
+    }
+  }
+  saida.push(partes[partes.length - 1])
+  return saida.join("")
 }
 
 /** Texto do documento; lança erro se o arquivo não for do tipo esperado. */
