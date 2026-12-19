@@ -69,7 +69,7 @@ const DESCRICOES_MODALIDADE: Record<Modalidade, string> = {
   urna: "Presencial no local: mesário registra a presença; voto em urna física ou digital.",
   hibrida: "Online e presencial com urnas ao mesmo tempo.",
   reuniao:
-    "Reunião de colaboradores na base, com ata assinada; o resultado entra agregado.",
+    "Reunião de trabalhadores na base, com ata assinada; o resultado entra agregado.",
 }
 
 export function AssembleiasDaRodada({

@@ -16,7 +16,7 @@ import { formatarData, formatarDataHora } from "@/lib/formato"
  * - online   — área do filiado / ambiente público (voto em `voto_online`);
  * - urna     — presencial com urnas (físicas ou digitais) no local;
  * - hibrida  — online E presencial com urnas ao mesmo tempo;
- * - reuniao  — reunião de colaboradores na base (resultado agregado em
+ * - reuniao  — reunião de trabalhadores na base (resultado agregado em
  *   `voto_votacao_respostas`).
  * online e urna/híbrida gravam voto individual em `voto_online` (secreto).
  */
@@ -28,7 +28,7 @@ export const ROTULOS_MODALIDADE: Record<Modalidade, string> = {
   online: "Online",
   urna: "Presencial com urnas",
   hibrida: "Híbrida (online + urnas)",
-  reuniao: "Reunião de colaboradores",
+  reuniao: "Reunião de trabalhadores",
 }
 
 export function derivarModalidade(a: {

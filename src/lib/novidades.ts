@@ -65,8 +65,9 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-19",
-    titulo: "Meu perfil: lembrete do contato de emergência",
+    titulo: "Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores",
     itens: [
+      { modulo: "Representação Sindical", texto: "Votações: a modalidade Reunião de colaboradores passa a se chamar Reunião de trabalhadores, em todas as telas, no portal, nos comprovantes e nos relatórios." },
       { modulo: "Meu perfil", texto: "Quem trabalha na entidade e ainda não tem contato de emergência vê um aviso no topo do perfil; o link Cadastrar desce até o cartão Contatos de emergência, e o aviso some assim que o primeiro contato é salvo." },
     ],
   },
