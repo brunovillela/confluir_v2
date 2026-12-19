@@ -119,12 +119,13 @@ export async function excluirMarco(id: string): Promise<string | null> {
 /**
  * Calcula (ou recalcula) a edição: lê as fontes, calcula e regrava o resumo
  * de cada pessoa (upsert pela chave única: recalcular não duplica). Quem saiu
- * do público desde o último cálculo perde o resumo. Devolve só totais.
+ * do público desde o último cálculo, ou não tem nenhum registro no ano, fica
+ * sem resumo. Devolve só totais.
  */
 export async function calcularEdicao(
   usuarioId: string,
   ano = ANO_RETROSPECTIVA
-): Promise<{ erro: string } | { pessoas: number; abaixoDoPiso: number }> {
+): Promise<{ erro: string } | { pessoas: number; abaixoDoPiso: number; semRegistro: number }> {
   const admin = await createAdminClient()
   const empId = await tenantAtual()
   const hoje = hojeSP()
@@ -179,7 +180,7 @@ export async function calcularEdicao(
       { onConflict: "emp_proprietaria_id,ano,publico" }
     )
     if (error) return { erro: mensagemErro(error) }
-    return totais
+    return { ...totais, semRegistro: publico.length - totais.pessoas }
   } catch (e) {
     return { erro: mensagemErro(e) }
   }
@@ -217,11 +218,16 @@ export async function enviarAvisoDaEdicao(usuarioId: string, ano = ANO_RETROSPEC
     .eq("publico", PUBLICO_RETROSPECTIVA)
     .maybeSingle()
   if (!edicao?.liberada_em) return { erro: "Libere a retrospectiva antes de avisar." }
-  // Destinatários: o público da edição (todo mundo dele recebe um resumo no
-  // cálculo). O conteúdo dos resumos não é lido aqui.
+  // Destinatários: quem tem retrospectiva, isto é, quem do público tem algum
+  // registro no ano. Refaz a conta (os resumos só a própria pessoa lê); o
+  // conteúdo dos resumos não é lido aqui.
   let pessoas: { id: string }[]
   try {
-    pessoas = await lerPublico(admin, empId, PUBLICO_RETROSPECTIVA)
+    const hoje = hojeSP()
+    const ate = `${ano}-12-31` < hoje ? `${ano}-12-31` : hoje
+    const [acoes, publico] = [await lerAcoesDoAno(admin, empId, ano), await lerPublico(admin, empId, PUBLICO_RETROSPECTIVA)]
+    const comResumo = calcularRetrospectiva({ ano, ate, acoes, publico, marcos: [] })
+    pessoas = [...comResumo.keys()].map((id) => ({ id }))
   } catch (e) {
     return { erro: mensagemErro(e) }
   }

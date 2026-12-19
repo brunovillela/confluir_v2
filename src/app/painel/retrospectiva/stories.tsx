@@ -18,17 +18,21 @@ import {
 } from "@/lib/retrospectiva/textos"
 import { cn } from "@/lib/utils"
 
-import { ICONE_CURIOSIDADE, ICONE_MARCO, ICONE_METRICA, ICONE_MODULO, ICONE_PERFIL } from "./icones"
+import { ICONE_CASA, ICONE_CURIOSIDADE, ICONE_MARCO, ICONE_METRICA, ICONE_MODULO, ICONE_PERFIL } from "./icones"
 
-type CardId = "abertura" | "entidade" | "traduzido" | "curiosidades" | "marco" | "perfil"
+type CardId = "abertura" | "casa" | "entidade" | "traduzido" | "curiosidades" | "marco" | "perfil"
 
 /** Tempo de cada card no avanço automático (desligado com movimento reduzido). */
 const DURACAO_MS = 8000
 
-/** Os cards da pessoa: abaixo do piso, só 1, 2 e 6; sem marco, sem o card 5. */
+/**
+ * Os cards da pessoa: cada um só aparece se houver algo dela para mostrar
+ * (abaixo do piso o cálculo já não traz curiosidades nem marco).
+ */
 export function cardsDoResumo(r: ResumoRetrospectiva): CardId[] {
-  if (r.abaixoDoPiso) return ["abertura", "entidade", "perfil"]
-  const lista: CardId[] = ["abertura", "entidade"]
+  const lista: CardId[] = ["abertura"]
+  if (r.casa) lista.push("casa")
+  lista.push("entidade")
   if (r.metricas.length) lista.push("traduzido")
   if (r.curiosidades.mesMaisIntenso || r.curiosidades.primeiraAcao) lista.push("curiosidades")
   if (r.marco) lista.push("marco")
@@ -39,6 +43,7 @@ export function cardsDoResumo(r: ResumoRetrospectiva): CardId[] {
 /** Onde fica o brilho laranja de cada card (o azul fica no canto oposto). */
 const BRILHO: Record<CardId, { x: string; y: string }> = {
   abertura: { x: "15%", y: "8%" },
+  casa: { x: "82%", y: "50%" },
   entidade: { x: "85%", y: "12%" },
   traduzido: { x: "12%", y: "88%" },
   curiosidades: { x: "88%", y: "85%" },
@@ -250,6 +255,32 @@ function Conteudo({
           <p className="text-sidebar-foreground/85 text-xl">{CARDS.abertura.texto(ano)}</p>
         </div>
       )
+    case "casa": {
+      const anos = resumo.casa?.anos ?? 0
+      const Icone = anos === 0 ? ICONE_CASA.primeiro : ICONE_CASA.anos
+      return (
+        <div className="space-y-6 text-center">
+          <span className="retro-icone mx-auto size-20">
+            <Icone className="size-9" />
+          </span>
+          <Rotulo>{CARDS.casa.rotulo}</Rotulo>
+          {anos === 0 ? (
+            <>
+              <h2 className="text-4xl leading-tight font-bold">{CARDS.casa.primeiroTitulo(ano)}</h2>
+              <p className="text-sidebar-foreground/85 text-xl">{CARDS.casa.primeiroTexto}</p>
+            </>
+          ) : (
+            <>
+              <div>
+                <p className="retro-destaque font-mono text-8xl leading-none font-bold tabular-nums">{anos}</p>
+                <p className="mt-2 text-2xl font-semibold">{CARDS.casa.anos(anos)}</p>
+              </div>
+              <p className="text-sidebar-foreground/85 text-xl">{CARDS.casa.texto(ano)}</p>
+            </>
+          )}
+        </div>
+      )
+    }
     case "entidade":
       return (
         <div className="space-y-6">

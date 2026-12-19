@@ -84,8 +84,28 @@ export async function lerPublico(client: SupabaseClient, empId: string, publico:
       .order("id")
       .range(de, ate)
   )
+  // Tempo de casa: a admissão mais antiga entre os vínculos de trabalho ativos
+  // com a entidade (só a data; nada do contrato vai para o resumo além dos anos).
+  const contratos = await lerEmLotes<{ trabalhador_id: string | null; contrato_admissao: string | null }>((de, ate) =>
+    client
+      .from("vinculos_trabalhistas")
+      .select("trabalhador_id, contrato_admissao")
+      .eq("empregador_id", empId)
+      .is("contrato_demissao", null)
+      .not("contrato_admissao", "is", null)
+      .order("id")
+      .range(de, ate)
+  )
+  const admissao = new Map<string, string>()
+  for (const v of contratos) {
+    if (!v.trabalhador_id || !v.contrato_admissao) continue
+    const dia = v.contrato_admissao.slice(0, 10)
+    const atual = admissao.get(v.trabalhador_id)
+    if (!atual || dia < atual) admissao.set(v.trabalhador_id, dia)
+  }
   return linhas.map((u) => ({
     id: u.id,
     nome: u.nome_guerra?.trim() || u.nome_completo?.trim().split(/\s+/)[0] || "",
+    admissao: admissao.get(u.id) ?? null,
   }))
 }

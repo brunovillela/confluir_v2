@@ -10,6 +10,8 @@ import {
   FileText,
   Flag,
   Footprints,
+  HeartHandshake,
+  House,
   Headset,
   Landmark,
   Megaphone,
@@ -62,3 +64,4 @@ export const ICONE_PERFIL: Record<PerfilId, LucideIcon> = {
 
 export const ICONE_CURIOSIDADE = { mes: CalendarDays, primeira: Footprints } as const
 export const ICONE_MARCO = Flag
+export const ICONE_CASA = { anos: House, primeiro: HeartHandshake } as const

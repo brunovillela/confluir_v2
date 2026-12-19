@@ -66,24 +66,52 @@ test("o mesmo perfil com 10 ou 1.000 ações na mesma proporção", () => {
   expect(r.get("b")!.perfil).toBe(r.get("a")!.perfil)
 })
 
-test("abaixo do piso: só os cards 1, 2 e 6, com Curinga", () => {
+test("abaixo do piso: os próprios números e o perfil pela proporção, sem curiosidades nem marco", () => {
   const r = calcularRetrospectiva({
     ano: 2026,
     ate: "2026-12-31",
-    acoes: acoes("a", "oficios", 5, 2),
-    publico: [{ id: "a", nome: "A" }],
+    acoes: [...acoes("a", "diarias", 8, 2), ...acoes("a", "viagens", 1, 1), ...acoes("b", "compras", 60, 6)],
+    publico: [
+      { id: "a", nome: "A" },
+      { id: "b", nome: "B" },
+    ],
     marcos: [{ titulo: "Greve", inicio: "2026-01-01", fim: "2026-12-31" }],
   }).get("a")!
   expect(r.abaixoDoPiso).toBe(true)
-  expect(r.perfil).toBe("curinga")
-  expect(r.metricas).toEqual([])
+  expect(r.metricas.map((m) => m.id).sort()).toEqual(["diarias", "viagens"])
+  expect(r.perfil).toBe("pe_na_estrada")
+  expect(r.curiosidades).toEqual({ mesMaisIntenso: null, primeiraAcao: null, moduloMaisUsado: null })
   expect(r.marco).toBeNull()
   expect(r.entidade.length).toBeGreaterThan(0)
 })
 
-test("pessoa sem nenhuma ação também recebe um resumo (Curinga)", () => {
-  const r = calcularRetrospectiva({ ano: 2026, ate: "2026-12-31", acoes: [], publico: [{ id: "z", nome: "Z" }], marcos: [] })
-  expect(r.get("z")!.perfil).toBe("curinga")
+test("quem não tem nenhum registro no ano não recebe retrospectiva", () => {
+  const r = calcularRetrospectiva({
+    ano: 2026,
+    ate: "2026-12-31",
+    acoes: [...acoes("a", "compras", 1, 1), { usuarioId: "z", dia: "2025-12-31", fonte: "compras" }],
+    publico: [
+      { id: "a", nome: "A" },
+      { id: "z", nome: "Z" },
+    ],
+    marcos: [],
+  })
+  expect([...r.keys()]).toEqual(["a"])
+})
+
+test("tempo de casa: anos completados no ano; admitido no ano = primeiro ano", () => {
+  const publico = [
+    { id: "a", nome: "A", admissao: "1998-08-10" },
+    { id: "b", nome: "B", admissao: "2026-06-05" },
+    { id: "c", nome: "C", admissao: null },
+    { id: "d", nome: "D", admissao: "2027-01-02" },
+  ]
+  const lista = publico.flatMap((p) => acoes(p.id, "compras", 1, 1))
+  const r = calcularRetrospectiva({ ano: 2026, ate: "2026-12-19", acoes: lista, publico, marcos: [] })
+  expect(r.get("a")!.casa).toEqual({ anos: 28 })
+  expect(r.get("b")!.casa).toEqual({ anos: 0 })
+  expect(r.get("c")!.casa).toBeNull()
+  expect(r.get("d")!.casa).toBeNull()
 })
 
 test("números da entidade contam todos os autores; trabalhadores são distintos", () => {

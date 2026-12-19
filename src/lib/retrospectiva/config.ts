@@ -242,8 +242,11 @@ export const METRICAS_NO_CARD = 3
 
 export const REGRAS = {
   /**
-   * Piso de atividade: abaixo dele a pessoa vê só os cards 1, 2 e 6, com o
-   * perfil Curinga. Contam só as fontes com `contaNoPiso`.
+   * Piso de atividade (regra revista em 19/12/2026): abaixo dele a pessoa vê
+   * os próprios números e o perfil pela proporção, como todo mundo, mas sem
+   * curiosidades e sem marco (com pouco registro, mês e semana mais intensos
+   * não dizem nada). Contam só as fontes com `contaNoPiso`. Quem não tem
+   * NENHUM registro no ano não recebe retrospectiva.
    */
   piso: { acoes: 30, meses: 3 },
   /**
@@ -256,4 +259,4 @@ export const REGRAS = {
 } as const
 
 /** Versão do formato do resumo gravado (sobe quando o JSON muda). */
-export const VERSAO_RESUMO = 1
+export const VERSAO_RESUMO = 2

@@ -101,6 +101,13 @@ export const CARDS = {
     titulo: (nome: string) => `Seu ano no sindicato, ${nome}`,
     texto: (ano: number): string => `${ano} foi um ano de luta, trabalho e conquistas. Vem relembrar com a gente.`,
   },
+  casa: {
+    rotulo: "Tempo de casa",
+    anos: (n: number) => (n === 1 ? "ano de casa" : "anos de casa"),
+    texto: (ano: number) => `Em ${ano}, mais um capítulo de uma história que a gente constrói junto. Obrigado por fazer parte dela.`,
+    primeiroTitulo: (ano: number) => `${ano} foi o seu primeiro ano com a gente`,
+    primeiroTexto: "Que bom ter você no time. Esta é só a primeira página.",
+  },
   entidade: {
     titulo: (ano: number) => `Em ${ano}, a entidade fez acontecer`,
     rodape: "E cada um desses números tem um pedacinho do seu trabalho.",

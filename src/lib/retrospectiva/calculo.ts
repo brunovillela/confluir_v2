@@ -34,14 +34,17 @@ export type Acao = {
 
 export type Marco = { titulo: string; inicio: string; fim: string }
 
-export type Pessoa = { id: string; nome: string }
+/** `admissao` (AAAA-MM-DD): a do vínculo de trabalho ativo, para o tempo de casa. */
+export type Pessoa = { id: string; nome: string; admissao?: string | null }
 
 export type ResumoRetrospectiva = {
   versao: number
   ano: number
   nome: string
-  /** Abaixo do piso: só os cards 1, 2 e 6, com o perfil Curinga. */
+  /** Abaixo do piso: sem curiosidades e sem marco (números e perfil seguem). */
   abaixoDoPiso: boolean
+  /** Tempo de casa no ano da edição (0 = o primeiro ano); sem admissão, null. */
+  casa: { anos: number } | null
   entidade: { id: MetricaId; valor: number }[]
   metricas: { id: MetricaId; valor: number }[]
   curiosidades: {
@@ -178,6 +181,8 @@ export function calcularRetrospectiva(entrada: {
   const saida = new Map<string, ResumoRetrospectiva>()
   for (const pessoa of entrada.publico) {
     const minhas = porPessoa.get(pessoa.id) ?? []
+    // Sem nenhum registro no ano, não há retrospectiva (nada nela seria da pessoa).
+    if (minhas.length === 0) continue
     const piso = abaixoDoPiso(minhas)
 
     const metricas = (Object.keys(METRICAS) as MetricaId[])
@@ -197,8 +202,9 @@ export function calcularRetrospectiva(entrada: {
       ano: entrada.ano,
       nome: pessoa.nome,
       abaixoDoPiso: piso,
+      casa: tempoDeCasa(pessoa.admissao, entrada.ano, entrada.ate),
       entidade,
-      metricas: piso ? [] : metricas,
+      metricas,
       curiosidades: piso
         ? { mesMaisIntenso: null, primeiraAcao: null, moduloMaisUsado: null }
         : {
@@ -207,10 +213,17 @@ export function calcularRetrospectiva(entrada: {
             moduloMaisUsado: modulo ? { modulo: modulo.chave, acoes: modulo.n } : null,
           },
       marco: !piso && marco && semana ? { titulo: marco.titulo, inicio: marco.inicio, fim: marco.fim, semana: semana.chave } : null,
-      perfil: piso ? "curinga" : escolherPerfil(proporcoes(minhas), proporcaoEntidade),
+      perfil: escolherPerfil(proporcoes(minhas), proporcaoEntidade),
     })
   }
   return saida
+}
+
+/** Anos de casa completados no ano da edição; admitido no próprio ano = 0. */
+export function tempoDeCasa(admissao: string | null | undefined, ano: number, ate: string): { anos: number } | null {
+  if (!admissao || !DIA.test(admissao) || admissao > ate) return null
+  const anos = ano - Number(admissao.slice(0, 4))
+  return anos >= 0 ? { anos } : null
 }
 
 /** Totais para a tela de Gestão — nunca por pessoa. */

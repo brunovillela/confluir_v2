@@ -42,7 +42,8 @@ export async function calcularAction(): Promise<{ erro?: string; ok?: string }> 
   const r = await calcularEdicao(usuarioId)
   if ("erro" in r) return { erro: r.erro }
   revalidatePath(CAMINHO)
-  return { ok: `Retrospectiva calculada para ${r.pessoas} ${r.pessoas === 1 ? "pessoa" : "pessoas"}.` }
+  const fora = r.semRegistro > 0 ? ` ${r.semRegistro} sem nenhum registro no ano ${r.semRegistro === 1 ? "ficou" : "ficaram"} sem retrospectiva.` : ""
+  return { ok: `Retrospectiva calculada para ${r.pessoas} ${r.pessoas === 1 ? "pessoa" : "pessoas"}.${fora}` }
 }
 
 export async function liberarAction(liberar: boolean): Promise<{ erro?: string }> {
