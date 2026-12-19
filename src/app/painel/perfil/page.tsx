@@ -54,6 +54,7 @@ import {
   listarEnderecos,
   listarTelefones,
   meusAlertas,
+  type AlertaPerfil,
   obterPerfil,
 } from "@/lib/db/perfil"
 import { hojeSP } from "@/lib/db/comum"
@@ -267,7 +268,7 @@ export default async function PerfilPage({
   const contaPropria = perfil.ehFuncionario || Boolean(diretoria)
   // Meus contatos de emergência (11/12/2026): só de quem trabalha na entidade; falha não derruba o perfil.
   const emergencia = perfil.ehFuncionario ? await listarContatosEmergenciaFuncionario(String(usuario.id)).catch(() => null) : null
-  const [alertas, areaDiretor, emails, corporativos, admissao, mandatos, bancarios] = await Promise.all([
+  const [alertasBase, areaDiretor, emails, corporativos, admissao, mandatos, bancarios] = await Promise.all([
     perfil.funcionarioAtivo ? meusAlertas(usuario.id) : Promise.resolve([]),
     diretoria ? areaDoDiretor(diretoria.integranteId) : Promise.resolve(null),
     listarEmails(usuario.id),
@@ -280,6 +281,20 @@ export default async function PerfilPage({
           .catch(() => null)
       : Promise.resolve(null),
   ])
+  // Sem nenhum contato de emergência: lembrete no topo (19/12/2026), só para quem está trabalhando.
+  const alertas: AlertaPerfil[] =
+    perfil.funcionarioAtivo && emergencia?.disponivel && emergencia.contatos.length === 0
+      ? [
+          ...alertasBase,
+          {
+            tipo: "emergencia",
+            texto: "Você ainda não tem contato de emergência: informe quem avisar se passar mal ou se acidentar no trabalho.",
+            href: "#contatos-emergencia",
+            severidade: "warning",
+            acao: "Cadastrar",
+          },
+        ]
+      : alertasBase
   const casa = admissao ? tempoDeCasa(admissao, hojeSP()) : null
   // O WhatsApp do cadastro (usuarios.whatsapp) aparece entre os telefones
   // quando ainda não está na lista — o Pessoal e a Comunicação o usam.
@@ -386,7 +401,7 @@ export default async function PerfilPage({
                   href={a.href}
                   className="shrink-0 font-medium underline-offset-4 hover:underline"
                 >
-                  Ver
+                  {a.acao ?? "Ver"}
                 </Link>
               </AlertDescription>
             </Alert>

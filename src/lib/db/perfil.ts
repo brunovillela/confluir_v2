@@ -332,10 +332,12 @@ export async function removerEndereco(
 // ── Alertas do funcionário (visuais no topo do perfil) ───────────────────────
 
 export type AlertaPerfil = {
-  tipo: "ferias" | "aso" | "contracheque"
+  tipo: "ferias" | "aso" | "contracheque" | "emergencia"
   texto: string
   href: string
   severidade: "info" | "warning"
+  /** Texto do link (padrão: "Ver"). */
+  acao?: string
 }
 
 /**

@@ -64,6 +64,13 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-19",
+    titulo: "Meu perfil: lembrete do contato de emergência",
+    itens: [
+      { modulo: "Meu perfil", texto: "Quem trabalha na entidade e ainda não tem contato de emergência vê um aviso no topo do perfil; o link Cadastrar desce até o cartão Contatos de emergência, e o aviso some assim que o primeiro contato é salvo." },
+    ],
+  },
+  {
     id: "2026-12-15",
     titulo: "Caixa de entrada por responsável; Área do associado: textos fiéis à regra e canais certos; Manual: as viagens de uma pessoa",
     itens: [
