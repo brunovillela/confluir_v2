@@ -4,7 +4,7 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 19/12/2026 — Retrospectiva 2026 dos funcionários; Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata
+## 19/12/2026 — Retrospectiva 2026 dos funcionários; Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata, e cadastro guiado
 
 ### Geral
 
@@ -28,6 +28,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Votações: a Reunião de trabalhadores ganhou o cartão Resultado da reunião, na aba Apuração, para lançar pela ata os presentes e os votos de cada opção. A soma de cada pergunta não passa dos presentes, a tela mostra quantos não votaram, e a apuração só encerra com a ata anexada; o resultado congela com hash e entra no resultado da rodada.
 - Votações: a Reunião de trabalhadores pode ser editada e excluída até a apuração ser encerrada, mesmo depois da data, e com o período da rodada encerrado ainda dá para Cadastrar reunião já realizada. Numa rodada só de reuniões, as perguntas mudam até o primeiro resultado lançado.
 - Votações: os Dados da rodada, com nome e período, saíram da aba Divulgação e ficam no alto da Visão geral, com o botão Editar rodada.
+- Votações: novo cadastro guiado, uma pergunta por tela: tema e fontes da campanha, nome e período da rodada, tipos de assembleia, edital, perguntas com opções prontas (Aprovo / Rejeito / Abstenção, Sim / Não…), lista de aptos quando há votação online, e cada assembleia. Data fora do período da rodada? A tela oferece ajustar o período. Reunião que já aconteceu segue direto para o resultado e a ata. No fim, a revisão aponta o que falta, com o botão Resolver.
+- Votações: cada etapa do cadastro guiado já fica gravada. A rodada com o básico faltando (período, perguntas, opções, aptos da votação online ou assembleias) mostra o aviso Cadastro incompleto, com o botão Continuar no cadastro guiado, e o selo aparece também na linha do tempo da campanha. Na página da campanha há o botão Nova rodada guiada; o cadastro completo, de uma vez, continua disponível.
+- Votações: o alto da rodada e o da assembleia mostram a lista do que falta, com o link Resolver em cada item. Além do básico, entram assembleia sem data ou fora do período, presencial com urnas sem urna ou sem mesário ativo e, como atenção, votação online sem edital, aptos repetidos, sala virtual sem data ou hora e assembleia fechada sem apuração encerrada. O painel de Votações troca os avisos soltos de sem assembleia, sem perguntas e sem aptos (este último aparecia até em rodada só de reuniões) por um alerta Cadastro incompleto, com o botão Completar.
+- Votações: no cadastro guiado, a rodada pode nascer sem período (Ainda não sei: definir pela primeira assembleia); a primeira assembleia gravada define o período.
 
 ### Pessoal
 
@@ -41,6 +45,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Gestão: nova seção Retrospectiva do ano, com o que conta em cada perfil, o piso e a privacidade.
 - Votações: nova seção Resultado da reunião de trabalhadores, e O que trava, e quando explica a exceção da reunião.
+- Votações: Montar uma votação explica o cadastro guiado, o aviso Cadastro incompleto e a lista O que falta numa rodada.
 
 ## 15/12/2026 — Caixa de entrada por responsável; Área do associado: textos fiéis à regra e canais certos; Manual: as viagens de uma pessoa
 

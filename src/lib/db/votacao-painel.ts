@@ -13,6 +13,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
 import { SEM_FONTE } from "@/lib/votacao-navegacao"
+import { pendenciasBasicasDaRodada } from "@/lib/votacao-guiado"
 
 /**
  * PAINEL GERAL DAS VOTAÇÕES (reorganização de 17/10/2026): indicadores,
@@ -83,6 +84,40 @@ async function base() {
     fontesPorCampanha,
     rodadas: (rodadas ?? []) as RodadaBruta[],
   }
+}
+
+/**
+ * Número de opções de cada pergunta, por rodada — uma consulta das perguntas e
+ * uma das opções (as rodadas vivas são poucas; fica longe do teto de 1.000).
+ */
+async function opcoesDasPerguntas(
+  admin: Awaited<ReturnType<typeof createAdminClient>>,
+  emp: string,
+  rodadaIds: string[]
+): Promise<Map<string, number[]>> {
+  const saida = new Map<string, number[]>()
+  if (rodadaIds.length === 0) return saida
+  const { data: perguntas } = await admin
+    .from("voto_assembleias_perguntas")
+    .select("id, rod_assembleia_id")
+    .eq("emp_proprietaria_id", emp)
+    .in("rod_assembleia_id", rodadaIds)
+  const ids = (perguntas ?? []).map((p) => String(p.id))
+  const porPergunta = new Map<string, number>(ids.map((id) => [id, 0]))
+  if (ids.length) {
+    const { data: opcoes } = await admin
+      .from("voto_opcoes_resposta")
+      .select("pergunta_id")
+      .eq("emp_proprietaria_id", emp)
+      .in("pergunta_id", ids)
+      .limit(5000)
+    for (const o of opcoes ?? []) porPergunta.set(String(o.pergunta_id), (porPergunta.get(String(o.pergunta_id)) ?? 0) + 1)
+  }
+  for (const p of perguntas ?? []) {
+    const r = String(p.rod_assembleia_id)
+    saida.set(r, [...(saida.get(r) ?? []), porPergunta.get(String(p.id)) ?? 0])
+  }
+  return saida
 }
 
 export async function painelVotacoes(): Promise<PainelVotacoes> {
@@ -171,17 +206,51 @@ export async function painelVotacoes(): Promise<PainelVotacoes> {
   }
   // Alertas só do que nasceu no Confluir (regra de 18/10/2026): o legado do
   // Bubble tem 52 assembleias encerradas e nunca apuradas aqui, que não pedem ação.
+  // Cadastro incompleto (Onda 2 do cadastro guiado): a mesma regra da rodada e
+  // do guiado (pendenciasBasicasDaRodada), no lugar dos antigos "sem
+  // assembleia / sem perguntas / sem aptos" — que cobravam aptos até de rodada
+  // só de reuniões. Só rodadas vivas: por vir, em votação ou recém-criadas sem
+  // assembleia, de campanha não finalizada. A falta de fonte tem alerta próprio.
+  const vivas = panorama.filter(
+    (r) =>
+      !r.legado &&
+      !(r.campanhaId && campanhaPorId.get(r.campanhaId)?.finalizada) &&
+      (r.situacao === "agendada" ||
+        r.situacao === "em_votacao" ||
+        (r.situacao === "sem_assembleia" && (!r.termino || r.termino.slice(0, 10) >= hoje)))
+  )
+  const opcoesPorRodada = await opcoesDasPerguntas(
+    admin,
+    emp,
+    vivas.map((r) => r.id)
+  )
+  for (const r of vivas) {
+    const faltas = pendenciasBasicasDaRodada({
+      temFonte: true,
+      inicio: r.inicio,
+      termino: r.termino,
+      perguntas: (opcoesPorRodada.get(r.id) ?? []).map((opcoes) => ({ opcoes })),
+      aptos: r.aptos,
+      assembleias: r.assembleias.map((a) => ({
+        id: a.id,
+        modalidade: a.modalidade,
+        iniciada: a.situacao !== "antes",
+        temAta: true,
+        resultadoLancado: true,
+        apuracaoEncerrada: a.apuracaoEncerrada,
+      })),
+    }).filter((p) => p.gravidade === "bloqueia")
+    if (faltas.length === 0) continue
+    alertas.push({
+      tom: r.situacao === "em_votacao" ? "erro" : "aviso",
+      texto: `${r.nome ?? "Rodada"}: cadastro incompleto. ${faltas[0].texto}${faltas.length > 1 ? ` (e mais ${faltas.length - 1})` : ""}`,
+      rotulo: "Completar",
+      href: `/painel/representacao/votacoes/guiado?rodada=${r.id}`,
+    })
+  }
   for (const r of panorama) {
     if (r.legado) continue
     const fonte = fonteDe(r)
-    const perto = r.abreEm !== null && r.abreEm - agoraMs <= 7 * DIA
-    if (perto && r.assembleias.length === 0) {
-      alertas.push({ tom: "aviso", texto: `${r.nome ?? "Rodada"} não tem assembleia.`, rotulo: "Abrir", href: rodadaHref(r, fonte) })
-    } else if (perto && r.perguntas === 0) {
-      alertas.push({ tom: "aviso", texto: `${r.nome ?? "Rodada"} abre em breve sem perguntas.`, rotulo: "Cadastrar", href: rodadaHref(r, fonte, "perguntas") })
-    } else if (perto && r.aptos === 0) {
-      alertas.push({ tom: "aviso", texto: `${r.nome ?? "Rodada"} abre em breve sem aptos.`, rotulo: "Importar", href: rodadaHref(r, fonte, "aptos") })
-    }
     for (const a of r.assembleias) {
       if (!a.legado && a.situacao === "encerrada" && !a.apuracaoEncerrada) {
         alertas.push({

@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowRight, CalendarRange, CircleAlert } from "lucide-react"
+import { ArrowRight, CalendarRange, CircleAlert, Wand2 } from "lucide-react"
 
 import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import { VoltarLista } from "@/components/voltar-lista"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { incompletoPeloResumo } from "@/lib/votacao-guiado"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 import { obterCampanha } from "@/lib/db/assembleias"
@@ -167,7 +168,15 @@ export default async function CampanhaPage({
                 <CardTitle className="text-base">Linha do tempo das rodadas</CardTitle>
                 <CardDescription>Cada rodada com a situação, a participação e o resultado apurado.</CardDescription>
               </div>
-              <NovaRodadaForm campanhaId={campanha.id} />
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" asChild>
+                  <Link href={`/painel/representacao/votacoes/guiado?campanha=${campanha.id}&etapa=rodada-nome`}>
+                    <Wand2 />
+                    Nova rodada guiada
+                  </Link>
+                </Button>
+                <NovaRodadaForm campanhaId={campanha.id} />
+              </div>
             </div>
           </CardHeader>
           <CardContent>
@@ -216,6 +225,20 @@ function ItemRodada({
           </Link>
           <SituacaoRodadaBadge situacao={r.situacao} />
           <SeloSemLink itens={semLink} href={`${hrefRodada(r.id, fonte, "aptos")}&link=sem_link`} />
+          {incompletoPeloResumo({
+            legado: r.legado,
+            inicio: r.inicio,
+            termino: r.termino,
+            perguntas: r.perguntas,
+            aptos: r.aptos,
+            modalidades: r.assembleias.map((x) => x.modalidade),
+          }) && (
+            <Link href={`/painel/representacao/votacoes/guiado?rodada=${r.id}`} title="Continuar no cadastro guiado de onde parou">
+              <Badge variant="warning">
+                Cadastro incompleto
+              </Badge>
+            </Link>
+          )}
         </div>
         <span className="text-muted-foreground text-xs">
           {r.inicio || r.termino ? `${formatarData(r.inicio)} a ${formatarData(r.termino)}` : "Sem período"}

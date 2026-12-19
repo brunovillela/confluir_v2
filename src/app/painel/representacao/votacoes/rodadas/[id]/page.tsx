@@ -25,6 +25,8 @@ import {
   temVotoOnline,
 } from "@/lib/assembleias-constantes"
 import { requirePermissao } from "@/lib/auth"
+import { pendenciasCarregadas } from "@/lib/db/votacao-guiado"
+import { PendenciasRodada } from "../../pendencias-rodada"
 import { iniciarVisualizacaoEleitor } from "@/lib/actions/visualizacao-eleitor"
 import {
   contarAptosPorVoto,
@@ -193,6 +195,15 @@ export default async function RodadaPage({
       )
     ).filter((par): par is readonly [string, string] => Boolean(par[1]))
   )
+  const pendencias =
+    rodada.legado || rodada.apuracao_encerrada
+      ? null
+      : (
+          await pendenciasCarregadas({ rodada, perguntas, linhas: assembleias.linhas, repetidos: duplicados.length }).catch((e) => {
+            console.error("[rodada] pendências:", e)
+            return null
+          })
+        )?.pendencias ?? null
   const participacao =
     contagemAptos.total > 0
       ? Math.round((contagemAptos.votaram / contagemAptos.total) * 100)
@@ -253,6 +264,12 @@ export default async function RodadaPage({
           </div>
         </div>
       </div>
+
+      {/* Pendências da rodada (Onda 2): fonte única com o guiado; legado e rodada apurada não recebem. */}
+      {/* A falta de fonte tem o aviso próprio logo abaixo, com o link para vincular. */}
+      {pendencias && (
+        <PendenciasRodada rodadaId={rodada.id} pendencias={pendencias.filter((p) => p.chave !== "fonte")} />
+      )}
 
       {brutos.criada === "1" && (
         <Alert variant="success">

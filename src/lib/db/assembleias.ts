@@ -114,6 +114,8 @@ export type RodadaLinha = {
 
 export type RodadaDetalhe = {
   id: string
+  /** Veio do Bubble (bubble_id): sem o aviso de cadastro incompleto. */
+  legado: boolean
   nome: string | null
   descricao: string | null
   codigo: string | null
@@ -880,7 +882,7 @@ export async function obterRodada(id: string): Promise<RodadaDetalhe | null> {
   const { data, error } = await admin
     .from("voto_rod_assembleias")
     .select(
-      "id, nome_assembleia, descricao, codigo, termino, apuracao_encerrada, edital_url, card_grafico_url, video_indicativo_url, campanha_id, clausula_filiacao_coletiva, filiacao_coletiva_dias, campanha:campanha_id (tema)"
+      "id, nome_assembleia, descricao, codigo, termino, apuracao_encerrada, edital_url, card_grafico_url, video_indicativo_url, campanha_id, clausula_filiacao_coletiva, filiacao_coletiva_dias, bubble_id, campanha:campanha_id (tema)"
     )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
@@ -930,6 +932,7 @@ export async function obterRodada(id: string): Promise<RodadaDetalhe | null> {
     clausula_filiacao_coletiva: data.clausula_filiacao_coletiva === true,
     filiacao_coletiva_dias:
       (data.filiacao_coletiva_dias as number | null) ?? null,
+    legado: !!data.bubble_id,
   }
 }
 
