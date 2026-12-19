@@ -2,7 +2,7 @@
 
 # Votações e assembleias
 
-33 tabelas. Diagrama: [er/votacao.md](../er/votacao.md).
+34 tabelas. Diagrama: [er/votacao.md](../er/votacao.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -30,6 +30,7 @@
 | [voto_participacao_legado](#voto_participacao_legado) | identificação, **sensível: sindical** | Quem participou das votações migradas do Bubble (uma linha por rodada, assembleia e eleitor), separado do conteúdo do voto, que fica anônimo… |
 | [voto_resultado_final](#voto_resultado_final) | — | Resultado final agregado por assembleia, pergunta e opção (ou branco/nulo), confirmado pelo gestor ao encerrar a apuração; é o que o filiado… |
 | [voto_resultado_presencial](#voto_resultado_presencial) | — | Espelho de "VOTO Resultado presencial" do Bubble. Contagem agregada de votos presenciais por opção de resposta (não nominal). |
+| [voto_reuniao_contagem](#voto_reuniao_contagem) | — | Reunião de trabalhadores: votos por pergunta e opção, lançados pela equipe a partir da ata. Somados na apuração e congelados em voto_resulta… |
 | [voto_rod_assembleias](#voto_rod_assembleias) | identificação | Rodada de votação (período) dentro de uma campanha, dona das perguntas, da lista de aptos e das assembleias. Veio do Bubble; tela Representa… |
 | [voto_unidades_presenciais](#voto_unidades_presenciais) | — | Unidades ou bases de votação presencial por empresa e rodada, vindas do Bubble. Sem uso encontrado no código além da lista de tabelas do ten… |
 | [voto_urna](#voto_urna) | — | Urna do Bubble (local, número, lacres). Sem uso encontrado no código (possível legado do Bubble), vazia; substituída por voto_urnas. |
@@ -281,8 +282,11 @@ Assembleia de votação dentro de uma rodada: online, urna ou reunião de trabal
 | `resultado_hash` | text | sim |  |  |  | SHA-256 (hex) do texto canônico do resultado congelado (voto_resultado_texto), calculado pelo banco no encerramento da apuração e apagado na reabertura. Publicado na apuração, no relatório e no portal para conferência (dossiê C-3). |
 | `apuracao_motivo` | text | sim |  |  |  | Parâmetro do movimento da apuração: o motivo da reabertura, enviado junto com apuracao_encerrada = false. O trigger voto_assembleias_apuracao_livro o copia para voto_apuracao_eventos e o devolve a nulo. |
 | `apuracao_por` | uuid | sim |  |  | identificação | Parâmetro do movimento da apuração: o usuário que encerra ou reabre. O trigger voto_assembleias_apuracao_livro o copia para voto_apuracao_eventos e o devolve a nulo. |
+| `reuniao_presentes` | integer | sim |  |  |  | Reunião de trabalhadores: quantos estavam presentes (lançado pela equipe a partir da ata). A soma dos votos de cada pergunta não passa disso. |
 
 Únicas: `UNIQUE (bubble_id)`
+
+Checks: `voto_assembleias_reuniao_presentes_check` `CHECK (((reuniao_presentes IS NULL) OR (reuniao_presentes >= 0)))`
 
 Índices: `assembleias_bubble_id_key`, `assembleias_pkey`, `idx_assembleias_inicio`, `idx_bub_assembleias`, `idx_voto_assembleias_rodada`, `idx_voto_assembleias_somente_filiados`
 
@@ -693,6 +697,31 @@ Espelho de "VOTO Resultado presencial" do Bubble. Contagem agregada de votos pre
 Únicas: `UNIQUE (bubble_id)`
 
 Índices: `voto_resultado_presencial_bubble_id_key`, `voto_resultado_presencial_pkey`
+
+## voto_reuniao_contagem
+
+Reunião de trabalhadores: votos por pergunta e opção, lançados pela equipe a partir da ata. Somados na apuração e congelados em voto_resultado_final ao encerrar. Agregado, não liga voto a pessoa.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`, `voto_reuniao_contagem_congelada` → `voto_reuniao_contagem_congelada`, `voto_reuniao_contagem_congelada_truncate` → `voto_reuniao_contagem_congelada`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `assembleia_id` | uuid | não |  | → voto_assembleias (**cascade**) |  |  |
+| `pergunta_id` | uuid | não |  | → voto_assembleias_perguntas (**cascade**) |  |  |
+| `opcao_id` | uuid | não |  | → voto_opcoes_resposta (**cascade**) |  |  |
+| `quantidade` | integer | não | `0` |  |  | Votos na opção, conforme a ata. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (assembleia_id, opcao_id)`
+
+Checks: `voto_reuniao_contagem_quantidade_check` `CHECK ((quantidade >= 0))`
+
+Índices: `voto_reuniao_contagem_assembleia_idx`, `voto_reuniao_contagem_pkey`, `voto_reuniao_contagem_unica`
 
 ## voto_rod_assembleias
 

@@ -40,6 +40,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import {
+  assembleiaEditavel,
   MODALIDADES,
   MOTIVO_PRORROGACAO_MIN,
   PRORROGACAO_MAX_DIAS,
@@ -78,6 +79,7 @@ export function AssembleiasDaRodada({
   esquemaPronto,
   editavel,
   motivoBloqueio,
+  reuniaoPosPeriodo = false,
   janelas,
   atas,
   terminoDaRodada,
@@ -88,6 +90,11 @@ export function AssembleiasDaRodada({
   esquemaPronto: boolean
   editavel: boolean
   motivoBloqueio: string | null
+  /**
+   * Período da rodada encerrado, mas com perguntas prontas: ainda dá para
+   * cadastrar e corrigir reunião de trabalhadores já realizada (19/12/2026).
+   */
+  reuniaoPosPeriodo?: boolean
   /** Situação da janela de cada assembleia, calculada no servidor. */
   janelas: Record<string, JanelaItem>
   /** Link assinado da ata de cada assembleia que tem ata. */
@@ -115,7 +122,10 @@ export function AssembleiasDaRodada({
           </Alert>
         )}
         {!editavel && motivoBloqueio && (
-          <p className="text-muted-foreground text-sm">{motivoBloqueio}</p>
+          <p className="text-muted-foreground text-sm">
+            {motivoBloqueio}
+            {reuniaoPosPeriodo && " A reunião de trabalhadores já realizada ainda pode ser cadastrada e corrigida."}
+          </p>
         )}
         {assembleias.length === 0 && esquemaPronto && (
           <EstadoVazio className="py-2">
@@ -127,7 +137,7 @@ export function AssembleiasDaRodada({
             key={a.id}
             rodadaId={rodadaId}
             assembleia={a}
-            editavel={editavel}
+            editavel={editavel || (a.modalidade === "reuniao" && reuniaoPosPeriodo)}
             janela={janelas[a.id] ?? { situacao: "antes", fim: null }}
             ataUrl={atas[a.id] ?? null}
             terminoDaRodada={terminoDaRodada}
@@ -137,6 +147,9 @@ export function AssembleiasDaRodada({
         {esquemaPronto && editavel && (
           <NovaAssembleiaForm rodadaId={rodadaId} />
         )}
+        {esquemaPronto && !editavel && reuniaoPosPeriodo && (
+          <NovaAssembleiaForm rodadaId={rodadaId} soReuniao />
+        )}
       </CardContent>
     </Card>
   )
@@ -145,12 +158,15 @@ export function AssembleiasDaRodada({
 function CamposAssembleia({
   assembleia,
   prefixo,
+  modalidades = MODALIDADES,
 }: {
   assembleia?: AssembleiaLinha
   prefixo: string
+  /** Modalidades que podem ser escolhidas (reunião já realizada continua reunião). */
+  modalidades?: readonly Modalidade[]
 }) {
   // A modalidade decide se a chave do voto em separado faz sentido (só urnas).
-  const [modalidade, setModalidade] = useState<Modalidade>(assembleia?.modalidade ?? "online")
+  const [modalidade, setModalidade] = useState<Modalidade>(assembleia?.modalidade ?? modalidades[0] ?? "online")
   return (
     <>
       <div className="grid gap-4 md:grid-cols-2">
@@ -226,7 +242,7 @@ function CamposAssembleia({
           onValueChange={(v) => setModalidade(v as Modalidade)}
           className="grid gap-2 md:grid-cols-2"
         >
-          {MODALIDADES.map((m) => (
+          {modalidades.map((m) => (
             <label
               key={m}
               className="hover:bg-muted/40 flex cursor-pointer items-start gap-2 rounded-lg border p-3"
@@ -429,11 +445,20 @@ function AssembleiaItem({
 
   // Depois do início: nada de editar nem excluir — só prorrogar o término
   // (regra do usuário, 09/10/2026). Apurar só depois do término.
+  // A reunião de trabalhadores segue editável até a apuração ser encerrada
+  // (19/12/2026): não tem cédula no sistema e costuma ser cadastrada depois.
   const iniciada = janela.situacao !== "antes"
-  const podeEditar = editavel && !iniciada
+  const reuniao = assembleia.modalidade === "reuniao"
+  const podeEditar =
+    editavel &&
+    assembleiaEditavel({
+      modalidade: assembleia.modalidade,
+      situacao: janela.situacao,
+      apuracaoEncerrada: assembleia.apuracao_encerrada,
+    })
   const podeApurar =
     janela.situacao === "encerrada" || assembleia.apuracao_encerrada
-  const podeProrrogar = iniciada && !assembleia.apuracao_encerrada
+  const podeProrrogar = iniciada && !assembleia.apuracao_encerrada && !reuniao
 
   if (editando && podeEditar) {
     return (
@@ -448,7 +473,11 @@ function AssembleiaItem({
         )}
         <input type="hidden" name="rodada_id" value={rodadaId} />
         <input type="hidden" name="assembleia_id" value={assembleia.id} />
-        <CamposAssembleia assembleia={assembleia} prefixo={assembleia.id} />
+        <CamposAssembleia
+          assembleia={assembleia}
+          prefixo={assembleia.id}
+          modalidades={reuniao && iniciada ? ["reuniao"] : MODALIDADES}
+        />
         <div className="grid gap-4 md:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor={`${assembleia.id}-edital`}>Edital (PDF)</Label>
@@ -842,7 +871,7 @@ export function ProrrogarBotao({
   )
 }
 
-function NovaAssembleiaForm({ rodadaId }: { rodadaId: string }) {
+function NovaAssembleiaForm({ rodadaId, soReuniao = false }: { rodadaId: string; soReuniao?: boolean }) {
   const [aberto, setAberto] = useState(false)
   const [estado, formAction, pendente] = useActionState(novaAssembleia, {})
   const envio4 = useEnvioFormulario(formAction, estado)
@@ -852,7 +881,7 @@ function NovaAssembleiaForm({ rodadaId }: { rodadaId: string }) {
       <div>
         <Button variant="outline" size="sm" onClick={() => setAberto(true)}>
           <Plus />
-          Nova assembleia
+          {soReuniao ? "Cadastrar reunião já realizada" : "Nova assembleia"}
         </Button>
       </div>
     )
@@ -869,7 +898,7 @@ function NovaAssembleiaForm({ rodadaId }: { rodadaId: string }) {
         </Alert>
       )}
       <input type="hidden" name="rodada_id" value={rodadaId} />
-      <CamposAssembleia prefixo="nova" />
+      <CamposAssembleia prefixo="nova" modalidades={soReuniao ? ["reuniao"] : MODALIDADES} />
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Plus />}

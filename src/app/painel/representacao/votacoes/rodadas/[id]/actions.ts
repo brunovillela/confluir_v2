@@ -2,7 +2,13 @@
 
 import { revalidatePath } from "next/cache"
 
-import { flagsDaModalidade, MODALIDADES, temUrna } from "@/lib/assembleias-constantes"
+import {
+  assembleiaEditavel,
+  flagsDaModalidade,
+  MODALIDADES,
+  MOTIVO_REUNIAO_ENCERRADA,
+  temUrna,
+} from "@/lib/assembleias-constantes"
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { conferirLinhaApto, type CamposApto, type LinhaApto } from "@/lib/aptos-linhas"
@@ -309,11 +315,12 @@ export async function novaAssembleia(
   if (!rodadaId) return { erro: "Rodada inválida." }
   const rodada = await obterRodada(rodadaId)
   if (!rodada) return { erro: "Rodada não encontrada." }
-  const bloqueio = await validarEdicaoAssembleias(rodadaId)
-  if (bloqueio) return { erro: bloqueio }
-
   const { dados, erro: erroDados } = dadosAssembleia(formData)
   if (erroDados || !dados) return { erro: erroDados }
+  // Reunião já realizada pode ser cadastrada depois do fim do período.
+  const reuniao = !dados.online && !dados.urnas_de_votacao
+  const bloqueio = await validarEdicaoAssembleias(rodadaId, { reuniao })
+  if (bloqueio) return { erro: bloqueio }
   const foraDaJanela = await validarJanelaDaAssembleia(rodadaId, dados)
   if (foraDaJanela) return { erro: foraDaJanela }
 
@@ -332,14 +339,18 @@ export async function salvarAssembleia(
   const id = texto(formData, "assembleia_id")
   const rodadaId = texto(formData, "rodada_id")
   if (!id || !rodadaId) return { erro: "Assembleia inválida." }
-  const bloqueio = await validarEdicaoAssembleias(rodadaId)
-  if (bloqueio) return { erro: bloqueio }
-  if ((await situacaoAssembleiaPorId(id))?.situacao !== "antes") {
-    return { erro: MOTIVO_ASSEMBLEIA_INICIADA }
-  }
-
+  const atual = await situacaoAssembleiaPorId(id)
+  if (!atual) return { erro: "Assembleia não encontrada." }
   const { dados, erro: erroDados } = dadosAssembleia(formData)
   if (erroDados || !dados) return { erro: erroDados }
+  const erroEdicao = motivoSemEdicao(atual)
+  if (erroEdicao) return { erro: erroEdicao }
+  // Reunião já realizada continua reunião: virar online ou urna depois do
+  // início abriria uma cédula com a janela já passada.
+  const continuaReuniao = atual.modalidade === "reuniao" && !dados.online && !dados.urnas_de_votacao
+  if (atual.situacao !== "antes" && !continuaReuniao) return { erro: MOTIVO_ASSEMBLEIA_INICIADA }
+  const bloqueio = await validarEdicaoAssembleias(rodadaId, { reuniao: continuaReuniao })
+  if (bloqueio) return { erro: bloqueio }
   const foraDaJanela = await validarJanelaDaAssembleia(rodadaId, dados)
   if (foraDaJanela) return { erro: foraDaJanela }
 
@@ -378,14 +389,21 @@ export async function apagarAssembleia(
   const id = texto(formData, "assembleia_id")
   const rodadaId = texto(formData, "rodada_id")
   if (!id || !rodadaId) return { erro: "Assembleia inválida." }
-  if ((await situacaoAssembleiaPorId(id))?.situacao !== "antes") {
-    return { erro: MOTIVO_ASSEMBLEIA_INICIADA }
-  }
+  const atual = await situacaoAssembleiaPorId(id)
+  if (!atual) return { erro: "Assembleia não encontrada." }
+  const erroEdicao = motivoSemEdicao(atual)
+  if (erroEdicao) return { erro: erroEdicao }
 
   const { erro } = await excluirAssembleia(id)
   if (erro) return { erro }
   revalidarRodada(rodadaId)
   return { ok: "Assembleia excluída." }
+}
+
+/** Por que a assembleia não pode ser editada nem excluída (null = pode). */
+function motivoSemEdicao(a: NonNullable<Awaited<ReturnType<typeof situacaoAssembleiaPorId>>>): string | null {
+  if (assembleiaEditavel(a)) return null
+  return a.modalidade === "reuniao" ? MOTIVO_REUNIAO_ENCERRADA : MOTIVO_ASSEMBLEIA_INICIADA
 }
 
 /** Ata da assembleia — vale a qualquer momento, inclusive depois do início. */

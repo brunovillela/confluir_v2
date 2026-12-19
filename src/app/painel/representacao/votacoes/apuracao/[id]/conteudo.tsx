@@ -16,6 +16,7 @@ import { ApuracaoForm, type UrnaPendenteNaTela } from "./apuracao-form"
 import { EmSeparadoValidacao } from "./emseparado-validacao"
 import { IntegridadeCard } from "./integridade-card"
 import { RelatoriosApuracao } from "./relatorios"
+import { ResultadoReuniaoForm } from "./resultado-reuniao-form"
 
 /**
  * A apuração da assembleia: contagem por pergunta, votos em separado,
@@ -36,7 +37,49 @@ export function ConteudoApuracao({
 }) {
   return (
     <>
-        {!dados.apuracaoDisponivel && (
+        {!dados.apuracaoDisponivel && dados.reuniao && (
+          <Alert variant="warning">
+            <AlertDescription>
+              O resultado da reunião pode ser lançado a partir do início dela. Se
+              a reunião já aconteceu, corrija a data dela na rodada (lápis ao
+              lado da assembleia).
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Reunião de trabalhadores: o resultado vem da ata (19/12/2026). */}
+        {dados.apuracaoDisponivel && dados.reuniao && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Resultado da reunião</CardTitle>
+              <CardDescription>
+                Lance, conforme a ata, quantos trabalhadores estavam presentes e
+                os votos de cada opção. Quem estava presente e não votou aparece
+                como &quot;não votaram&quot;; se a abstenção precisa constar do
+                resultado oficial, ela tem de ser uma opção da pergunta. Para
+                encerrar, a ata precisa estar anexada.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              {!dados.reuniao.temAta && !dados.apuracaoEncerrada && (
+                <Alert variant="warning">
+                  <AlertDescription>
+                    Falta anexar a ata da reunião (botão Ata, na aba Geral ou na
+                    lista de assembleias da rodada). Sem ela, a apuração não se encerra.
+                  </AlertDescription>
+                </Alert>
+              )}
+              <ResultadoReuniaoForm
+                assembleiaId={dados.id}
+                perguntas={dados.perguntas}
+                presentesInicial={dados.reuniao.presentes}
+                encerrada={dados.apuracaoEncerrada}
+              />
+            </CardContent>
+          </Card>
+        )}
+
+        {!dados.apuracaoDisponivel && !dados.reuniao && (
           <Alert variant="warning">
             <AlertDescription>
               A apuração dos votos só fica disponível após o término da
@@ -56,8 +99,9 @@ export function ConteudoApuracao({
             <CardHeader>
               <CardTitle className="text-base">Contagem por pergunta</CardTitle>
               <CardDescription>
-                Soma dos votos digitais/online e das urnas físicas (por opção, com
-                branco e nulo).
+                {dados.reuniao
+                  ? "Resultado lançado da reunião, como entra no resultado da rodada."
+                  : "Soma dos votos digitais/online e das urnas físicas (por opção, com branco e nulo)."}
                 {!dados.apuracaoEncerrada && (urnasPendentes === null || urnasPendentes.length > 0)
                   ? " Total PROVISÓRIO: há urna física sem apuração concluída, e o rascunho já salvo dela entra nesta soma."
                   : ""}
@@ -72,8 +116,13 @@ export function ConteudoApuracao({
                     votos: o.votos,
                     destaque: true,
                   })),
-                  { chave: "branco", rotulo: "Branco", votos: p.branco, destaque: false },
-                  { chave: "nulo", rotulo: "Nulo", votos: p.nulo, destaque: false },
+                  // Reunião não tem cédula: sem branco nem nulo.
+                  ...(dados.reuniao
+                    ? []
+                    : [
+                        { chave: "branco", rotulo: "Branco", votos: p.branco, destaque: false },
+                        { chave: "nulo", rotulo: "Nulo", votos: p.nulo, destaque: false },
+                      ]),
                 ]
                 return (
                   <div key={p.id} className="grid gap-2">

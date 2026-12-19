@@ -128,7 +128,7 @@ votações** e **Nova campanha**. Abaixo:
   abstenção, cadastre uma opção para isso (ex.: "Abstenção") em cada pergunta.
 </Aviso>
 
-Em **Dados da rodada**, na aba **Divulgação**, **Editar** muda nome, período e
+Em **Dados da rodada**, no alto da **Visão geral** da rodada, **Editar rodada** muda nome, período e
 descrição, anexa o **edital** (PDF) e o **card gráfico** (imagem PNG, JPG, WebP
 ou PDF), guarda o **Vídeo indicativo (URL)** — é um link (começando com
 `https://`), não um arquivo enviado — e marca a cláusula de filiação coletiva.
@@ -569,9 +569,11 @@ Cada assembleia tem uma **modalidade**, escolhida ao criá-la:
 
 <PassoAPasso>
   <Passo titulo="Reunião de trabalhadores">
-    Encontro presencial na base, com ata assinada. Não há cédula online nem urna,
-    e a aba **Apuração** não tem campo para digitar os números: o resultado fica
-    na ata, em **Anexar ata**.
+    Encontro presencial na base, com ata assinada. Não há cédula online nem urna:
+    a equipe lança o resultado a partir da ata, na aba **Apuração** (veja
+    "Resultado da reunião de trabalhadores", em Apuração). Como costuma ser
+    cadastrada depois de acontecer, a reunião segue editável até a apuração ser
+    encerrada.
   </Passo>
   <Passo titulo="Online">
     O eleitor vota pela **área do filiado** ou pelo **ambiente público**
@@ -594,8 +596,9 @@ Três regras protegem a votação de mudanças no meio do caminho:
 - **Perguntas e opções** podem ser criadas, editadas e excluídas até a
   **primeira assembleia da rodada começar**. Depois disso, a cédula já está de
   pé — mexer no texto mudaria a pergunta debaixo de quem está votando. Um voto
-  registrado trava na hora, mesmo que nenhuma janela tenha aberto (urna,
-  reunião).
+  registrado trava na hora, mesmo que nenhuma janela tenha aberto (urna).
+  Numa rodada **só de reuniões de trabalhadores**, as perguntas mudam até o
+  primeiro resultado lançado.
 - **O período da assembleia tem de caber no período da rodada.** Não dá para
   marcar uma assembleia que começa antes ou termina depois do que o edital
   anunciou, nem com início posterior ao término. Vale também ao contrário:
@@ -609,6 +612,11 @@ Três regras protegem a votação de mudanças no meio do caminho:
   da apuração, com o seu nome. Se a nova data passar do fim da rodada, o período
   da rodada é estendido junto (o diálogo avisa antes). Com a apuração encerrada,
   reabra-a antes de prorrogar.
+- **A reunião de trabalhadores é a exceção:** não tem cédula no sistema, então
+  o lápis e a lixeira continuam até a **apuração ser encerrada** (para corrigir
+  depois, reabra a apuração com motivo). Ela não se transforma em online nem em
+  urna depois da data. Com o período da rodada já encerrado, a rodada ainda
+  mostra **Cadastrar reunião já realizada**.
 
 A **ata** não depende da edição: o botão **Anexar ata** (ou **Trocar ata**,
 quando já existe uma) fica na linha da assembleia a qualquer momento, inclusive
@@ -911,6 +919,23 @@ são as cadastradas na rodada — não há resposta fixa), somando os votos
 **branco** e **nulo**. O botão só fica liberado **depois do término da
 assembleia** (antes disso aparece apagado, com a data em que abre) — nada de
 resultado parcial.
+
+### Resultado da reunião de trabalhadores
+
+Na reunião, o cartão **Resultado da reunião** aparece na aba **Apuração** assim
+que a reunião começa (se ela já aconteceu e a data está errada, corrija a data
+pelo lápis na rodada). Lance, conforme a ata:
+
+- **Trabalhadores presentes**;
+- os **votos de cada opção**, pergunta por pergunta.
+
+A soma de cada pergunta não pode passar dos presentes (o botão **Salvar
+resultado** fica apagado e diz onde está o erro). Se a soma ficar abaixo, a tela
+mostra quantos **não votaram**, mas esse número não entra no resultado oficial:
+se a abstenção precisa constar, cadastre-a como opção da pergunta. Para
+**encerrar**, a **ata** precisa estar anexada e o resultado lançado. Encerrada, a
+apuração congela o resultado com hash e livro, como nas outras modalidades, e ele
+entra no resultado da rodada.
 
 ### Encerrar e reabrir
 

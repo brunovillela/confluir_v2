@@ -334,12 +334,17 @@ export default async function RodadaPage({
               </AlertDescription>
             </Alert>
           )}
+        {/* Dados da rodada (nome, período, materiais) no topo da Visão geral
+            (19/12/2026): antes ficavam só na aba Divulgação, e quem procurava
+            onde mudar a data da rodada não achava. */}
+        <RodadaForm rodada={rodada} editalUrl={editalUrl} cardUrl={cardUrl} />
         <AssembleiasDaRodada
           rodadaId={rodada.id}
           assembleias={assembleias.linhas}
           esquemaPronto={assembleias.esquemaPronto}
           editavel={motivoAssembleias === null}
           motivoBloqueio={motivoAssembleias}
+          reuniaoPosPeriodo={periodoTerminado(rodada.termino) && temPerguntaComOpcoes}
           janelas={janelas}
           atas={atas}
           terminoDaRodada={rodada.termino}
@@ -617,7 +622,6 @@ export default async function RodadaPage({
                 : null
           }
         />
-        <RodadaForm rodada={rodada} editalUrl={editalUrl} cardUrl={cardUrl} />
         <GuardaContatos rodadaId={rodada.id} guarda={guarda} />
         </div>
       )}

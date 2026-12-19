@@ -19,6 +19,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { semAcento } from "@/lib/texto"
 
 import {
+  conferirResultadoReuniao,
   derivarModalidade,
   janelaAssembleia,
   assembleiasForaDoPeriodo,
@@ -1026,15 +1027,30 @@ export async function validarEdicaoPerguntas(
   const { data, error } = await admin
     .from("voto_assembleias")
     .select(
-      "id, data_inicio, data_termino" + (await colunasHorario())
+      "id, data_inicio, data_termino, online, urnas_de_votacao, apuracao_encerrada" + (await colunasHorario())
     )
     .eq("rod_assembleia_id", rodadaId)
   if (error) {
     if (esquemaAusente(error)) return null
     throw new Error(`Falha ao conferir as assembleias: ${mensagemErro(error)}`)
   }
+  const linhas = linhasBrutas(data)
+  // Rodada só de reuniões de trabalhadores (19/12/2026): não há cédula no
+  // sistema, e a reunião costuma ser cadastrada depois de acontecer. As
+  // perguntas mudam até o primeiro resultado lançado (ou apuração encerrada).
+  if (linhas.length > 0 && linhas.every((a) => derivarModalidade(a) === "reuniao")) {
+    if (linhas.some((a) => a.apuracao_encerrada === true)) return MOTIVO_PERGUNTAS_BLOQUEADAS.resultadoReuniao
+    const { count: lancados, error: erroLancados } = await admin
+      .from("voto_reuniao_contagem")
+      .select("id", { count: "exact", head: true })
+      .in("assembleia_id", linhas.map((a) => String(a.id)))
+    if (erroLancados && !esquemaAusente(erroLancados)) {
+      throw new Error(`Falha ao conferir o resultado das reuniões: ${mensagemErro(erroLancados)}`)
+    }
+    return (lancados ?? 0) > 0 ? MOTIVO_PERGUNTAS_BLOQUEADAS.resultadoReuniao : null
+  }
   const agora = Date.now()
-  const comecou = (linhasBrutas(data)).some(
+  const comecou = linhas.some(
     (a) => situacaoDaAssembleia(a, termino, agora) !== "antes"
   )
   return comecou ? MOTIVO_PERGUNTAS_BLOQUEADAS.assembleiaIniciada : null
@@ -1062,11 +1078,14 @@ function linhasBrutas(data: unknown): Record<string, unknown>[] {
  * período da rodada não terminou. `null` = liberado.
  */
 export async function validarEdicaoAssembleias(
-  rodadaId: string
+  rodadaId: string,
+  opcoes: { reuniao?: boolean } = {}
 ): Promise<string | null> {
   const admin = await createAdminClient()
   const { termino } = await periodoDaRodada(rodadaId)
-  if (periodoTerminado(termino)) return MOTIVO_ASSEMBLEIAS_BLOQUEADAS.periodo
+  // Corrigir uma reunião já realizada vale mesmo com o período encerrado
+  // (19/12/2026): a janela dela continua tendo de caber na rodada.
+  if (!opcoes.reuniao && periodoTerminado(termino)) return MOTIVO_ASSEMBLEIAS_BLOQUEADAS.periodo
 
   const { data: perguntas, error } = await admin
     .from("voto_assembleias_perguntas")
@@ -1541,6 +1560,7 @@ export async function excluirAssembleia(
 
 export type SituacaoAssembleia = {
   situacao: SituacaoJanela
+  modalidade: Modalidade
   rodadaId: string | null
   terminoDaRodada: string | null
   apuracaoEncerrada: boolean
@@ -1563,7 +1583,7 @@ export async function situacaoAssembleiaPorId(
   const { data, error } = await admin
     .from("voto_assembleias")
     .select(
-      "id, rod_assembleia_id, apuracao_encerrada, data_inicio, data_termino" +
+      "id, rod_assembleia_id, apuracao_encerrada, data_inicio, data_termino, online, urnas_de_votacao" +
         (await colunasHorario())
     )
     .eq("id", id)
@@ -1577,6 +1597,7 @@ export async function situacaoAssembleiaPorId(
     : { termino: null }
   return {
     situacao: situacaoDaAssembleia(a, termino),
+    modalidade: derivarModalidade(a),
     rodadaId,
     terminoDaRodada: termino,
     apuracaoEncerrada: a.apuracao_encerrada === true,
@@ -2401,6 +2422,16 @@ export type ApuracaoAssembleia = {
   aptos: number
   votantes: number
   perguntas: ApuracaoPergunta[]
+  /**
+   * Reunião de trabalhadores (19/12/2026): o resultado é lançado pela equipe
+   * a partir da ata. Nulo nas outras modalidades.
+   */
+  reuniao: {
+    presentes: number | null
+    /** Já há votos lançados (alguma linha em voto_reuniao_contagem). */
+    lancado: boolean
+    temAta: boolean
+  } | null
 }
 
 export async function dadosApuracao(
@@ -2411,7 +2442,7 @@ export async function dadosApuracao(
   const { data } = await admin
     .from("voto_assembleias")
     .select(
-      "id, nome_assembleia, online, urnas_de_votacao, apuracao_encerrada, rod_assembleia_id, data_inicio, data_termino" +
+      "id, nome_assembleia, online, urnas_de_votacao, apuracao_encerrada, rod_assembleia_id, data_inicio, data_termino, ata, reuniao_presentes" +
         (await colunasHorario())
     )
     .eq("id", assembleiaId)
@@ -2430,8 +2461,11 @@ export async function dadosApuracao(
     data_termino: string | null
     hora_inicio?: string | null
     hora_termino?: string | null
+    ata: string | null
+    reuniao_presentes: number | null
   }
   const rodId = a.rod_assembleia_id ? String(a.rod_assembleia_id) : null
+  const ehReuniao = derivarModalidade(a) === "reuniao"
 
   // Término da assembleia (ou, sem término próprio, da rodada) → só depois
   // dele a contagem individual fica disponível.
@@ -2444,9 +2478,13 @@ export async function dadosApuracao(
         .maybeSingle()
     : { data: null }
   const rodadaTermino = rod?.termino ? String(rod.termino) : null
+  // Reunião de trabalhadores: não há cédula no sistema a proteger; o
+  // resultado vem da ata e pode ser lançado assim que a reunião começa.
+  const situacao = situacaoDaAssembleia(a, rodadaTermino)
   const apuracaoDisponivel =
     a.apuracao_encerrada === true ||
-    situacaoDaAssembleia(a, rodadaTermino) === "encerrada"
+    situacao === "encerrada" ||
+    (ehReuniao && situacao !== "antes")
   const fimDaJanela = janelaDaAssembleia(a, rodadaTermino).termino
 
   const { data: perguntas } = rodId
@@ -2559,6 +2597,26 @@ export async function dadosApuracao(
     }
   }
 
+  // Resultado lançado da reunião de trabalhadores (a partir da ata).
+  let reuniaoLancado = false
+  if (ehReuniao) {
+    const { data: cont, error: erroReuniao } = await admin
+      .from("voto_reuniao_contagem")
+      .select("opcao_id, quantidade")
+      .eq("emp_proprietaria_id", emp)
+      .eq("assembleia_id", assembleiaId)
+    if (erroReuniao && !esquemaAusente(erroReuniao)) {
+      throw new Error(`Falha ao ler o resultado da reunião: ${mensagemErro(erroReuniao)}`)
+    }
+    reuniaoLancado = (cont ?? []).length > 0
+    if (apuracaoDisponivel) {
+      for (const c of cont ?? []) {
+        const k = String(c.opcao_id)
+        votosPorOpcao.set(k, (votosPorOpcao.get(k) ?? 0) + (Number(c.quantidade) || 0))
+      }
+    }
+  }
+
   // Aptos pelo escopo da votação (lista da rodada ou amarrados à
   // assembleia) — contar só `assembleia_id` dava zero com a lista na rodada.
   const escopo = filtroAptos(await escopoAptos(assembleiaId))
@@ -2607,7 +2665,84 @@ export async function dadosApuracao(
     aptos: aptosRes.count ?? 0,
     votantes: votantesRes.count ?? 0,
     perguntas: perguntasOut,
+    reuniao: ehReuniao
+      ? {
+          presentes: typeof a.reuniao_presentes === "number" ? a.reuniao_presentes : null,
+          lancado: reuniaoLancado,
+          temAta: !!a.ata,
+        }
+      : null,
   }
+}
+
+/**
+ * Grava o resultado da reunião de trabalhadores: presentes e votos por opção
+ * (substitui o lançamento anterior). Só com a reunião já iniciada e a apuração
+ * aberta; a soma de cada pergunta não passa dos presentes. O banco recusa
+ * mexer na contagem de apuração encerrada (trigger voto_reuniao_contagem_congelada).
+ */
+export async function salvarResultadoReuniao(
+  assembleiaId: string,
+  entrada: { presentes: number | null; votos: Map<string, number> }
+): Promise<{ erro?: string; avisos?: string[] }> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const atual = await situacaoAssembleiaPorId(assembleiaId)
+  if (!atual) return { erro: "Assembleia não encontrada." }
+  if (atual.modalidade !== "reuniao") {
+    return { erro: "O lançamento do resultado vale só para a Reunião de trabalhadores." }
+  }
+  if (atual.apuracaoEncerrada) {
+    return { erro: "A apuração está encerrada. Reabra a apuração (com motivo) para corrigir o resultado." }
+  }
+  if (atual.situacao === "antes") {
+    return { erro: "A reunião ainda não começou. Lance o resultado depois dela, ou corrija a data da reunião." }
+  }
+  const dados = await dadosApuracao(assembleiaId)
+  if (!dados) return { erro: "Assembleia não encontrada." }
+
+  const perguntas = dados.perguntas.map((p) => ({
+    id: p.id,
+    pergunta: p.pergunta,
+    opcoes: p.opcoes.map((o) => ({ id: o.id, votos: entrada.votos.get(o.id) ?? 0 })),
+  }))
+  const { erros, avisos } = conferirResultadoReuniao({ presentes: entrada.presentes, perguntas })
+  if (erros.length) return { erro: erros.join(" ") }
+
+  const { error: erroPresentes } = await admin
+    .from("voto_assembleias")
+    .update({ reuniao_presentes: entrada.presentes })
+    .eq("id", assembleiaId)
+    .eq("emp_proprietaria_id", emp)
+  if (erroPresentes) return { erro: `Não foi possível gravar os presentes: ${mensagemErro(erroPresentes)}` }
+
+  const linhas = perguntas.flatMap((p) =>
+    p.opcoes.map((o) => ({
+      emp_proprietaria_id: emp,
+      assembleia_id: assembleiaId,
+      pergunta_id: p.id,
+      opcao_id: o.id,
+      quantidade: o.votos,
+    }))
+  )
+  if (linhas.length) {
+    const { error } = await admin
+      .from("voto_reuniao_contagem")
+      .upsert(linhas, { onConflict: "assembleia_id,opcao_id" })
+    if (error) return { erro: `Não foi possível gravar o resultado: ${mensagemErro(error)}` }
+  }
+  // Opção apagada da pergunta não deixa sobra no resultado.
+  const validas = linhas.map((l) => l.opcao_id)
+  if (validas.length) {
+    const { error: erroSobra } = await admin
+      .from("voto_reuniao_contagem")
+      .delete()
+      .eq("emp_proprietaria_id", emp)
+      .eq("assembleia_id", assembleiaId)
+      .not("opcao_id", "in", `(${validas.join(",")})`)
+    if (erroSobra) console.error("salvarResultadoReuniao: limpeza de opções antigas", erroSobra)
+  }
+  return { avisos }
 }
 
 /**
@@ -2728,6 +2863,26 @@ export async function encerrarApuracao(
     return {
       erro: "A apuração só pode ser encerrada após o término da assembleia.",
     }
+  }
+
+  // Reunião de trabalhadores: encerra só com a ata anexada e o resultado
+  // lançado, e com a soma de cada pergunta dentro dos presentes.
+  if (dados.reuniao) {
+    if (!dados.reuniao.temAta) {
+      return { erro: "Anexe a ata da reunião antes de encerrar a apuração." }
+    }
+    if (!dados.reuniao.lancado) {
+      return { erro: "Lance o resultado da reunião (presentes e votos por opção) antes de encerrar a apuração." }
+    }
+    const { erros } = conferirResultadoReuniao({
+      presentes: dados.reuniao.presentes,
+      perguntas: dados.perguntas.map((p) => ({
+        id: p.id,
+        pergunta: p.pergunta,
+        opcoes: p.opcoes.map((o) => ({ votos: o.votos })),
+      })),
+    })
+    if (erros.length) return { erro: erros.join(" ") }
   }
 
   if (pendentes.length > 0) {

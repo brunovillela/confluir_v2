@@ -291,7 +291,61 @@ export const MOTIVO_PERGUNTAS_BLOQUEADAS = {
     "A primeira assembleia da rodada já começou — perguntas e opções não podem mais ser alteradas.",
   votos:
     "Já há voto registrado nesta rodada — perguntas e opções não podem mais ser alteradas.",
+  resultadoReuniao:
+    "Já há resultado de reunião lançado nesta rodada — perguntas e opções não podem mais ser alteradas.",
 } as const
+
+export const MOTIVO_REUNIAO_ENCERRADA =
+  "A apuração desta reunião está encerrada — reabra a apuração (com motivo) para editar."
+
+/**
+ * Pode editar (ou excluir) a assembleia? Regra de 09/10/2026: depois do início,
+ * não — a cédula já está de pé para quem vota online ou na urna. A REUNIÃO de
+ * trabalhadores não tem cédula no sistema e costuma ser cadastrada depois de
+ * acontecer (19/12/2026): edita-se até a apuração ser encerrada.
+ */
+export function assembleiaEditavel(a: {
+  modalidade: Modalidade
+  situacao: SituacaoJanela
+  apuracaoEncerrada: boolean
+}): boolean {
+  if (a.modalidade === "reuniao") return !a.apuracaoEncerrada
+  return a.situacao === "antes"
+}
+
+/**
+ * Resultado da reunião de trabalhadores, conferido antes de gravar e de
+ * encerrar: a soma dos votos de cada pergunta não passa dos presentes.
+ * `erros` impedem; `avisos` só informam (ex.: votos abaixo dos presentes).
+ */
+export function conferirResultadoReuniao(r: {
+  presentes: number | null
+  perguntas: { id: string; pergunta: string | null; opcoes: { votos: number }[] }[]
+}): { erros: string[]; avisos: string[] } {
+  const erros: string[] = []
+  const avisos: string[] = []
+  if (r.presentes === null || !Number.isInteger(r.presentes) || r.presentes < 0) {
+    erros.push("Informe quantos trabalhadores estavam presentes.")
+  }
+  r.perguntas.forEach((p, i) => {
+    const nome = p.pergunta?.trim() ? `“${p.pergunta.trim()}”` : `a pergunta ${i + 1}`
+    if (p.opcoes.some((o) => !Number.isInteger(o.votos) || o.votos < 0)) {
+      erros.push(`Em ${nome}, os votos têm de ser números inteiros, zero ou mais.`)
+      return
+    }
+    const soma = p.opcoes.reduce((s, o) => s + o.votos, 0)
+    if (r.presentes === null || r.presentes < 0) return
+    if (soma > r.presentes) {
+      erros.push(`Em ${nome}, a soma dos votos (${soma}) passa dos presentes (${r.presentes}).`)
+    } else if (soma < r.presentes) {
+      const falta = r.presentes - soma
+      avisos.push(
+        `Em ${nome}, ${falta} ${falta === 1 ? "presente não votou" : "presentes não votaram"} (abstenção ou saída antes da votação).`
+      )
+    }
+  })
+  return { erros, avisos }
+}
 
 export const MOTIVO_ASSEMBLEIAS_BLOQUEADAS = {
   foraDaRodada:

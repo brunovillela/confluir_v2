@@ -133,8 +133,11 @@ const c5 = consulta(`
       join voto_urnas u on u.id = au.urna_id
       join encerradas e on e.id = u.assembleia_id
      where c.tipo = 'opcao' group by 1, 2, 3),
+  reuniao as (
+    select c.assembleia_id, c.pergunta_id, c.opcao_id, sum(c.quantidade)::int q
+      from voto_reuniao_contagem c join encerradas e on e.id = c.assembleia_id group by 1, 2, 3),
   atual as (
-    select assembleia_id, pergunta_id, opcao_id, sum(q)::int q from (select * from digital union all select * from fisico) t group by 1, 2, 3)
+    select assembleia_id, pergunta_id, opcao_id, sum(q)::int q from (select * from digital union all select * from fisico union all select * from reuniao) t group by 1, 2, 3)
   select coalesce(c.assembleia_id, a.assembleia_id) assembleia_id, coalesce(c.pergunta_id, a.pergunta_id) pergunta_id,
          coalesce(c.opcao_id, a.opcao_id) opcao_id, coalesce(c.q, 0) congelado, coalesce(a.q, 0) atual
     from (select * from congelado where tipo = 'opcao') c

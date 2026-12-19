@@ -322,6 +322,7 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   "voto_online",
   "voto_opcoes_resposta",
   "voto_resultado_presencial",
+  "voto_reuniao_contagem",
   "voto_rod_assembleias",
   "voto_unidades_presenciais",
   "voto_urna",

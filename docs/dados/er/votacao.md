@@ -140,6 +140,13 @@ erDiagram
     uuid opcao_resposta_id FK
     uuid rod_assembleia_id FK
   }
+  voto_reuniao_contagem {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid assembleia_id FK
+    uuid pergunta_id FK
+    uuid opcao_id FK
+  }
   voto_rod_assembleias {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -244,6 +251,9 @@ erDiagram
   voto_resultado_presencial }o--o| voto_assembleias_perguntas : "pergunta_id"
   voto_resultado_presencial }o--o| voto_opcoes_resposta : "opcao_resposta_id"
   voto_resultado_presencial }o--o| voto_rod_assembleias : "rod_assembleia_id"
+  voto_reuniao_contagem }o--|| voto_assembleias : "assembleia_id"
+  voto_reuniao_contagem }o--|| voto_assembleias_perguntas : "pergunta_id"
+  voto_reuniao_contagem }o--|| voto_opcoes_resposta : "opcao_id"
   voto_rod_assembleias }o--o| empresa : "empresa_id"
   voto_rod_assembleias }o--o| voto_campanha : "campanha_id"
   voto_unidades_presenciais }o--o| empresa : "empresa_id"

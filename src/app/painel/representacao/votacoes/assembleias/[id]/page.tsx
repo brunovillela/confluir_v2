@@ -91,13 +91,17 @@ export default async function AssembleiaPage({
   const aba: ChaveAba = (ABAS as readonly string[]).includes(sp.aba ?? "")
     ? (sp.aba as ChaveAba)
     : "geral"
-  const abaValida: ChaveAba = aba === "urnas" && !comUrna ? "geral" : aba
+  // Reunião de trabalhadores não tem votantes individuais nem urnas.
+  const abaValida: ChaveAba =
+    (aba === "urnas" && !comUrna) || (aba === "votantes" && apuracao.reuniao) ? "geral" : aba
   const href = (chave: ChaveAba) => hrefAssembleia(id, fonte, chave === "geral" ? undefined : chave)
   const participacao = apuracao.aptos > 0 ? Math.round((apuracao.votantes / apuracao.aptos) * 100) : null
 
   const abas = [
     { chave: "geral", rotulo: "Visão geral", href: href("geral") },
-    { chave: "votantes", rotulo: "Votantes", href: href("votantes"), contagem: apuracao.votantes },
+    ...(apuracao.reuniao
+      ? []
+      : [{ chave: "votantes", rotulo: "Votantes", href: href("votantes"), contagem: apuracao.votantes }]),
     ...(comUrna ? [{ chave: "urnas", rotulo: "Urnas e mesários", href: href("urnas") }] : []),
     {
       chave: "apuracao",
@@ -139,13 +143,25 @@ export default async function AssembleiaPage({
               </span>
             }
           />
-          <TileIndicador rotulo="Aptos" valor={apuracao.aptos} />
-          <TileIndicador
-            rotulo="Votaram"
-            valor={apuracao.votantes}
-            nota={participacao !== null ? `${participacao}% dos aptos` : undefined}
-          />
-          <TileIndicador rotulo="Faltam votar" valor={Math.max(0, apuracao.aptos - apuracao.votantes)} />
+          {apuracao.reuniao ? (
+            // Reunião de trabalhadores: vota quem está presente; a lista de
+            // aptos é da votação online da rodada e não se aplica aqui.
+            <TileIndicador
+              rotulo="Presentes"
+              valor={apuracao.reuniao.presentes ?? "—"}
+              nota={apuracao.reuniao.presentes === null ? "Lance na aba Apuração" : "Conforme a ata"}
+            />
+          ) : (
+            <>
+              <TileIndicador rotulo="Aptos" valor={apuracao.aptos} />
+              <TileIndicador
+                rotulo="Votaram"
+                valor={apuracao.votantes}
+                nota={participacao !== null ? `${participacao}% dos aptos` : undefined}
+              />
+              <TileIndicador rotulo="Faltam votar" valor={Math.max(0, apuracao.aptos - apuracao.votantes)} />
+            </>
+          )}
         </div>
 
         <ChipsIrmaos
@@ -239,11 +255,11 @@ async function VisaoGeral({
             </div>
             {rodadaId && (
               <div className="flex flex-wrap items-center gap-1.5 border-t pt-3">
-                {iniciada && !a.apuracao_encerrada && (
+                {iniciada && !a.apuracao_encerrada && a.modalidade !== "reuniao" && (
                   <ProrrogarBotao rodadaId={rodadaId} assembleia={a} fimAtual={fimISO} terminoDaRodada={terminoRodada} />
                 )}
                 <AtaBotao rodadaId={rodadaId} assembleia={a} ataUrl={ataUrl} />
-                {!iniciada && (
+                {(!iniciada || (a.modalidade === "reuniao" && !a.apuracao_encerrada)) && (
                   <Button variant="outline" size="sm" asChild>
                     <Link href={`${hrefRodada(rodadaId, fonte)}#assembleia-${id}`}>
                       <Pencil />

@@ -61,13 +61,13 @@ export function RodadaForm({
           <div>
             <CardTitle className="text-base">Dados da rodada</CardTitle>
             <CardDescription className="mt-1">
-              Descrição e materiais de divulgação.
+              Nome, período, descrição e materiais de divulgação.
             </CardDescription>
           </div>
           {!editando && (
             <Button variant="outline" size="sm" onClick={() => setEditando(true)}>
               <Pencil />
-              Editar
+              Editar rodada
             </Button>
           )}
         </div>

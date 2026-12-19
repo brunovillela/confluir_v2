@@ -4,7 +4,7 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 19/12/2026 — Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores
+## 19/12/2026 — Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata
 
 ### Meu perfil
 
@@ -13,6 +13,13 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Representação Sindical
 
 - Votações: a modalidade Reunião de colaboradores passa a se chamar Reunião de trabalhadores, em todas as telas, no portal, nos comprovantes e nos relatórios.
+- Votações: a Reunião de trabalhadores ganhou o cartão Resultado da reunião, na aba Apuração, para lançar pela ata os presentes e os votos de cada opção. A soma de cada pergunta não passa dos presentes, a tela mostra quantos não votaram, e a apuração só encerra com a ata anexada; o resultado congela com hash e entra no resultado da rodada.
+- Votações: a Reunião de trabalhadores pode ser editada e excluída até a apuração ser encerrada, mesmo depois da data, e com o período da rodada encerrado ainda dá para Cadastrar reunião já realizada. Numa rodada só de reuniões, as perguntas mudam até o primeiro resultado lançado.
+- Votações: os Dados da rodada, com nome e período, saíram da aba Divulgação e ficam no alto da Visão geral, com o botão Editar rodada.
+
+### Manual
+
+- Votações: nova seção Resultado da reunião de trabalhadores, e O que trava, e quando explica a exceção da reunião.
 
 ## 15/12/2026 — Caixa de entrada por responsável; Área do associado: textos fiéis à regra e canais certos; Manual: as viagens de uma pessoa
 
