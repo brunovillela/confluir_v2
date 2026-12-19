@@ -5,7 +5,7 @@ import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 import { Button } from "@/components/ui/button"
 import { requireSessaoPainel } from "@/lib/auth"
 import { ANO_RETROSPECTIVA, meuResumo } from "@/lib/db/retrospectiva"
-import { nomeEntidade } from "@/lib/db/organizacao"
+import { nomeEntidade, obterOrganizacao } from "@/lib/db/organizacao"
 
 import { Stories } from "./stories"
 
@@ -31,5 +31,6 @@ export default async function RetrospectivaPage() {
       </>
     )
   }
-  return <Stories resumo={resumo} entidade={await nomeEntidade()} />
+  const [entidade, organizacao] = await Promise.all([nomeEntidade(), obterOrganizacao()])
+  return <Stories resumo={resumo} entidade={entidade} logoUrl={organizacao?.logoUrl ?? null} />
 }

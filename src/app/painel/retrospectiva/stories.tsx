@@ -1,8 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
-import { Share2, X } from "lucide-react"
+import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
+import { Puzzle, Share2, X, type LucideIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import type { ResumoRetrospectiva } from "@/lib/retrospectiva/calculo"
@@ -17,6 +17,8 @@ import {
   diaPorExtenso,
 } from "@/lib/retrospectiva/textos"
 import { cn } from "@/lib/utils"
+
+import { ICONE_CURIOSIDADE, ICONE_MARCO, ICONE_METRICA, ICONE_MODULO, ICONE_PERFIL } from "./icones"
 
 type CardId = "abertura" | "entidade" | "traduzido" | "curiosidades" | "marco" | "perfil"
 
@@ -34,14 +36,14 @@ export function cardsDoResumo(r: ResumoRetrospectiva): CardId[] {
   return lista
 }
 
-/** Uma cor do design system por card; o véu escuro garante o contraste do texto branco. */
-const FUNDO: Record<CardId, string> = {
-  abertura: "bg-chart-1",
-  entidade: "bg-chart-5",
-  traduzido: "bg-chart-3",
-  curiosidades: "bg-chart-4",
-  marco: "bg-error",
-  perfil: "bg-chart-2",
+/** Onde fica o brilho laranja de cada card (o azul fica no canto oposto). */
+const BRILHO: Record<CardId, { x: string; y: string }> = {
+  abertura: { x: "15%", y: "8%" },
+  entidade: { x: "85%", y: "12%" },
+  traduzido: { x: "12%", y: "88%" },
+  curiosidades: { x: "88%", y: "85%" },
+  marco: { x: "50%", y: "5%" },
+  perfil: { x: "50%", y: "32%" },
 }
 
 const CONSULTA_MOVIMENTO = "(prefers-reduced-motion: reduce)"
@@ -61,7 +63,16 @@ function useMovimentoReduzido(): boolean {
   )
 }
 
-export function Stories({ resumo, entidade }: { resumo: ResumoRetrospectiva; entidade: string }) {
+export function Stories({
+  resumo,
+  entidade,
+  logoUrl,
+}: {
+  resumo: ResumoRetrospectiva
+  entidade: string
+  /** Logo da entidade (bucket público); sem logo, o nome aparece no lugar. */
+  logoUrl: string | null
+}) {
   const cards = cardsDoResumo(resumo)
   const [atual, setAtual] = useState(0)
   const [pausado, setPausado] = useState(false)
@@ -93,29 +104,40 @@ export function Stories({ resumo, entidade }: { resumo: ResumoRetrospectiva; ent
   const id = cards[atual]!
   return (
     <div
-      className={cn("fixed inset-0 z-50 flex flex-col text-white", FUNDO[id], !reduzido && "transition-colors duration-500")}
+      data-theme="dark"
+      className="retro-fundo fixed inset-0 z-50 flex flex-col overflow-hidden"
+      style={{ "--retro-x": BRILHO[id].x, "--retro-y": BRILHO[id].y } as CSSProperties}
       role="region"
       aria-roledescription="stories"
       aria-label={`Retrospectiva ${resumo.ano}`}
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 to-black/50" />
+      {/* Marca d'água: a peça do Confluir ao fundo e o logo discreto no rodapé. */}
+      <Puzzle
+        aria-hidden
+        strokeWidth={0.6}
+        className="text-sidebar-foreground/5 pointer-events-none absolute -right-24 -bottom-24 size-[30rem] -rotate-12"
+      />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center opacity-35">
+        {/* eslint-disable-next-line @next/next/no-img-element -- marca d'água estática */}
+        <img src="/logo-confluir-completa-dark.png" alt="" className="h-7 w-auto" />
+      </div>
       {/* Barra de progresso */}
       <div className="relative flex gap-1 px-3 pt-3" aria-hidden>
         {cards.map((c, i) => (
-          <div key={c} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
+          <div key={c} className="bg-sidebar-foreground/20 h-1 flex-1 overflow-hidden rounded-full">
             <div
               key={i === atual ? `ativo-${atual}-${automatico}` : c}
-              className={cn("h-full bg-white", i < atual && "w-full", i > atual && "w-0", i === atual && (automatico ? "retro-progresso" : "w-full"))}
+              className={cn("bg-primary h-full", i < atual && "w-full", i > atual && "w-0", i === atual && (automatico ? "retro-progresso" : "w-full"))}
               style={i === atual && automatico ? { animationDuration: `${DURACAO_MS}ms` } : undefined}
             />
           </div>
         ))}
       </div>
-      <div className="relative z-10 flex items-center justify-between px-3 pt-2 text-sm text-white/80">
+      <div className="text-sidebar-foreground/70 relative z-10 flex items-center justify-between px-3 pt-2 text-sm">
         <span>
           Retrospectiva {resumo.ano} · {atual + 1} de {cards.length}
         </span>
-        <Button asChild variant="ghost" size="icon" className="text-white hover:bg-white/20 hover:text-white">
+        <Button asChild variant="ghost" size="icon" className="text-sidebar-foreground hover:bg-sidebar-foreground/15 hover:text-sidebar-foreground">
           <Link href="/painel" aria-label="Fechar a retrospectiva">
             <X />
           </Link>
@@ -123,7 +145,7 @@ export function Stories({ resumo, entidade }: { resumo: ResumoRetrospectiva; ent
       </div>
 
       {/* Toque: terço esquerdo volta, o resto avança; segurar pausa. */}
-      <div className="relative flex flex-1 items-center justify-center overflow-y-auto px-6 pb-10">
+      <div className="relative flex flex-1 items-center justify-center overflow-y-auto px-6 pb-16">
         {/* eslint-disable-next-line no-restricted-syntax -- zona de toque invisível dos stories, não parece botão */}
         <button
           type="button"
@@ -147,9 +169,9 @@ export function Stories({ resumo, entidade }: { resumo: ResumoRetrospectiva; ent
         <div
           key={id}
           aria-live="polite"
-          className={cn("pointer-events-none relative w-full max-w-md text-center", !reduzido && "retro-entrada")}
+          className={cn("pointer-events-none relative w-full max-w-md", !reduzido && "retro-entrada")}
         >
-          <Conteudo id={id} resumo={resumo} entidade={entidade} />
+          <Conteudo id={id} resumo={resumo} entidade={entidade} logoUrl={logoUrl} />
         </div>
       </div>
       <style>{`
@@ -163,77 +185,147 @@ export function Stories({ resumo, entidade }: { resumo: ResumoRetrospectiva; ent
   )
 }
 
-function Numero({ valor, rotulo }: { valor: number; rotulo: string }) {
+function LogoEntidade({ logoUrl, entidade }: { logoUrl: string | null; entidade: string }) {
+  if (!logoUrl) return <span className="retro-cartao inline-flex px-4 py-2 text-sm font-semibold">{entidade}</span>
   return (
-    <li className="space-y-1">
-      <p className="text-5xl font-bold tabular-nums">{valor.toLocaleString("pt-BR")}</p>
-      <p className="text-lg text-white/90">{rotulo}</p>
+    <span className="retro-logo inline-flex p-2.5">
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo da entidade no bucket público, tamanho livre */}
+      <img src={logoUrl} alt={entidade} className="h-12 w-auto max-w-48 object-contain" />
+    </span>
+  )
+}
+
+function Rotulo({ children }: { children: ReactNode }) {
+  return <p className="text-primary text-xs font-semibold tracking-[0.25em] uppercase">{children}</p>
+}
+
+/** Uma linha de número: ícone do módulo, o número em destaque e o rótulo. */
+function Numero({ icone: Icone, valor, rotulo }: { icone: LucideIcon; valor: string; rotulo: string }) {
+  return (
+    <li className="retro-cartao flex items-center gap-4 p-4">
+      <span className="retro-icone size-12 shrink-0">
+        <Icone className="size-6" />
+      </span>
+      <span className="min-w-0">
+        <span className="retro-destaque block font-mono text-4xl leading-none font-bold tabular-nums">{valor}</span>
+        <span className="text-sidebar-foreground/85 mt-1 block">{rotulo}</span>
+      </span>
     </li>
   )
 }
 
-function Conteudo({ id, resumo, entidade }: { id: CardId; resumo: ResumoRetrospectiva; entidade: string }) {
+function Frase({ icone: Icone, children }: { icone: LucideIcon; children: ReactNode }) {
+  return (
+    <li className="retro-cartao flex items-center gap-4 p-4">
+      <span className="retro-icone size-11 shrink-0">
+        <Icone className="size-5" />
+      </span>
+      <span className="text-lg leading-snug">{children}</span>
+    </li>
+  )
+}
+
+function Conteudo({
+  id,
+  resumo,
+  entidade,
+  logoUrl,
+}: {
+  id: CardId
+  resumo: ResumoRetrospectiva
+  entidade: string
+  logoUrl: string | null
+}) {
   const ano = resumo.ano
   switch (id) {
     case "abertura":
       return (
-        <div className="space-y-6">
-          <p className="text-sm font-medium tracking-widest text-white/80 uppercase">Retrospectiva {ano}</p>
+        <div className="space-y-6 text-center">
+          <LogoEntidade logoUrl={logoUrl} entidade={entidade} />
+          <div>
+            <Rotulo>Retrospectiva</Rotulo>
+            <p className="retro-destaque font-mono text-8xl leading-none font-bold tracking-tight tabular-nums">{ano}</p>
+          </div>
           <h1 className="text-4xl leading-tight font-bold">{CARDS.abertura.titulo(resumo.nome || "companheiro(a)")}</h1>
-          <p className="text-xl text-white/90">{CARDS.abertura.texto(ano)}</p>
+          <p className="text-sidebar-foreground/85 text-xl">{CARDS.abertura.texto(ano)}</p>
         </div>
       )
     case "entidade":
       return (
-        <div className="space-y-8">
-          <h2 className="text-3xl font-bold">{CARDS.entidade.titulo(ano)}</h2>
-          <ul className="space-y-6">
+        <div className="space-y-6">
+          <div className="space-y-4 text-center">
+            <LogoEntidade logoUrl={logoUrl} entidade={entidade} />
+            <h2 className="text-3xl leading-tight font-bold">{CARDS.entidade.titulo(ano)}</h2>
+          </div>
+          <ul className="space-y-3">
             {resumo.entidade.map((e) => (
-              <Numero key={e.id} valor={e.valor} rotulo={(e.valor === 1 ? ROTULO_ENTIDADE[e.id]?.um : ROTULO_ENTIDADE[e.id]?.varios) ?? e.id} />
+              <Numero
+                key={e.id}
+                icone={ICONE_METRICA[e.id]}
+                valor={e.valor.toLocaleString("pt-BR")}
+                rotulo={(e.valor === 1 ? ROTULO_ENTIDADE[e.id]?.um : ROTULO_ENTIDADE[e.id]?.varios) ?? e.id}
+              />
             ))}
           </ul>
-          <p className="text-white/80">{CARDS.entidade.rodape}</p>
+          <p className="text-sidebar-foreground/75 text-center">{CARDS.entidade.rodape}</p>
         </div>
       )
     case "traduzido":
       return (
-        <div className="space-y-8">
-          <h2 className="text-3xl font-bold">{CARDS.traduzido.titulo}</h2>
-          <ul className="space-y-6">
+        <div className="space-y-6">
+          <div className="space-y-2 text-center">
+            <Rotulo>Você em números</Rotulo>
+            <h2 className="text-3xl font-bold">{CARDS.traduzido.titulo}</h2>
+          </div>
+          <ul className="space-y-3">
             {resumo.metricas.map((m) => {
-              const [valor, ...resto] = contagem(m.id, m.valor).split(" ")
-              return (
-                <li key={m.id} className="space-y-1">
-                  <p className="text-5xl font-bold tabular-nums">{valor}</p>
-                  <p className="text-lg text-white/90">{resto.join(" ")}</p>
-                </li>
-              )
+              const [valor = "", ...resto] = contagem(m.id, m.valor).split(" ")
+              return <Numero key={m.id} icone={ICONE_METRICA[m.id]} valor={valor} rotulo={resto.join(" ")} />
             })}
           </ul>
-          <p className="text-white/80">{CARDS.traduzido.rodape}</p>
+          <p className="text-sidebar-foreground/75 text-center">{CARDS.traduzido.rodape}</p>
         </div>
       )
     case "curiosidades": {
       const c = resumo.curiosidades
       return (
-        <div className="space-y-8">
-          <h2 className="text-3xl font-bold">{CARDS.curiosidades.titulo}</h2>
-          <ul className="space-y-5 text-xl">
-            {c.mesMaisIntenso && <li>{CARDS.curiosidades.mes(MESES[c.mesMaisIntenso.mes - 1] ?? "")}</li>}
-            {c.primeiraAcao && (
-              <li>{CARDS.curiosidades.primeira(diaPorExtenso(c.primeiraAcao.dia), PRIMEIRA_ACAO[c.primeiraAcao.fonte])}</li>
+        <div className="space-y-6">
+          <div className="space-y-2 text-center">
+            <Rotulo>Do seu jeito</Rotulo>
+            <h2 className="text-3xl font-bold">{CARDS.curiosidades.titulo}</h2>
+          </div>
+          <ul className="space-y-3">
+            {c.mesMaisIntenso && (
+              <Frase icone={ICONE_CURIOSIDADE.mes}>{CARDS.curiosidades.mes(MESES[c.mesMaisIntenso.mes - 1] ?? "")}</Frase>
             )}
-            {c.moduloMaisUsado && <li>{CARDS.curiosidades.modulo(ROTULO_MODULO[c.moduloMaisUsado.modulo])}</li>}
+            {c.primeiraAcao && (
+              <Frase icone={ICONE_CURIOSIDADE.primeira}>
+                {CARDS.curiosidades.primeira(diaPorExtenso(c.primeiraAcao.dia), PRIMEIRA_ACAO[c.primeiraAcao.fonte])}
+              </Frase>
+            )}
+            {c.moduloMaisUsado && (
+              <Frase icone={ICONE_MODULO[c.moduloMaisUsado.modulo]}>
+                {CARDS.curiosidades.modulo(ROTULO_MODULO[c.moduloMaisUsado.modulo])}
+              </Frase>
+            )}
           </ul>
         </div>
       )
     }
     case "marco":
       return (
-        <div className="space-y-6">
-          <h2 className="text-3xl font-bold">{CARDS.marco.titulo}</h2>
-          <p className="text-4xl font-bold">{resumo.marco?.titulo}</p>
-          <p className="text-xl text-white/90">{CARDS.marco.texto}</p>
+        <div className="space-y-6 text-center">
+          <span className="retro-icone mx-auto size-20">
+            <ICONE_MARCO className="size-9" />
+          </span>
+          <Rotulo>{CARDS.marco.titulo}</Rotulo>
+          <div className="retro-cartao space-y-2 p-6">
+            <p className="text-4xl leading-tight font-bold">{resumo.marco?.titulo}</p>
+            {resumo.marco && (
+              <p className="text-sidebar-foreground/70 text-sm">{CARDS.marco.semana(diaPorExtenso(resumo.marco.semana))}</p>
+            )}
+          </div>
+          <p className="text-sidebar-foreground/85 text-xl">{CARDS.marco.texto}</p>
         </div>
       )
     case "perfil":
@@ -243,6 +335,7 @@ function Conteudo({ id, resumo, entidade }: { id: CardId; resumo: ResumoRetrospe
 
 function CardPerfil({ resumo, entidade }: { resumo: ResumoRetrospectiva; entidade: string }) {
   const perfil = PERFIL_TEXTO[resumo.perfil]
+  const Icone = ICONE_PERFIL[resumo.perfil]
   const [comNome, setComNome] = useState(false)
   const [comEntidade, setComEntidade] = useState(false)
   const [situacao, setSituacao] = useState<string | null>(null)
@@ -276,13 +369,16 @@ function CardPerfil({ resumo, entidade }: { resumo: ResumoRetrospectiva; entidad
   }
 
   return (
-    <div className="space-y-6">
-      <p className="text-sm font-medium tracking-widest text-white/80 uppercase">{CARDS.perfil.titulo(resumo.ano)}</p>
-      <h2 className="text-5xl font-bold">{perfil.nome}</h2>
-      <p className="text-xl text-white/90">{perfil.frase}</p>
-      <p className="text-white/80">{CARDS.perfil.rodape}</p>
+    <div className="space-y-5 text-center">
+      <span className="retro-icone mx-auto size-24">
+        <Icone className="size-11" />
+      </span>
+      <Rotulo>{CARDS.perfil.titulo(resumo.ano)}</Rotulo>
+      <h2 className="retro-destaque text-5xl leading-tight font-bold">{perfil.nome}</h2>
+      <p className="text-xl">{perfil.frase}</p>
+      <p className="text-sidebar-foreground/75">{CARDS.perfil.rodape}</p>
       {/* A área do card não captura toques; os controles voltam a capturar. */}
-      <div className="pointer-events-auto space-y-3 rounded-lg bg-black/20 p-4 text-left text-sm">
+      <div className="retro-cartao pointer-events-auto space-y-3 p-4 text-left text-sm">
         <p className="font-medium">Na imagem para compartilhar (sem números):</p>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={comNome} onChange={(e) => setComNome(e.target.checked)} />
@@ -296,7 +392,7 @@ function CardPerfil({ resumo, entidade }: { resumo: ResumoRetrospectiva; entidad
           <Share2 />
           {CARDS.perfil.compartilhar}
         </Button>
-        {situacao && <p className="text-white/90">{situacao}</p>}
+        {situacao && <p className="text-sidebar-foreground/90">{situacao}</p>}
       </div>
     </div>
   )

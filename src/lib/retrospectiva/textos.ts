@@ -117,6 +117,7 @@ export const CARDS = {
   },
   marco: {
     titulo: "Você estava lá",
+    semana: (dia: string) => `Semana de ${dia}`,
     texto: "Na sua semana mais intensa do ano, a categoria vivia este momento. E você estava junto, fazendo acontecer.",
   },
   perfil: {

@@ -808,3 +808,45 @@ a.hud-cartao:hover,
     text-align: left;
   }
 }
+
+/* ── Retrospectiva (stories, 19/12/2026) ──────────────────────────────────────
+   O HUD do Painel em tela cheia: navy da marca, brilho laranja e azul, grade
+   fina e cartões de vidro com borda em degradê. O contêiner força o tema
+   escuro; --retro-x/--retro-y movem o brilho laranja a cada card. */
+.retro-fundo {
+  background:
+    radial-gradient(60% 45% at var(--retro-x, 15%) var(--retro-y, 10%), color-mix(in oklch, var(--primary-500) 38%, transparent), transparent 70%),
+    radial-gradient(55% 40% at calc(100% - var(--retro-x, 15%)) calc(100% - var(--retro-y, 10%)), color-mix(in oklch, var(--info-500) 30%, transparent), transparent 70%),
+    linear-gradient(to right, color-mix(in oklch, var(--sidebar-foreground) 5%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(to bottom, color-mix(in oklch, var(--sidebar-foreground) 5%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--sidebar);
+  color: var(--sidebar-foreground);
+}
+.retro-cartao {
+  border-radius: 1rem;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(color-mix(in oklch, var(--navy-800) 70%, transparent), color-mix(in oklch, var(--navy-900) 70%, transparent)) padding-box,
+    linear-gradient(135deg, color-mix(in oklch, var(--primary-500) 60%, transparent), color-mix(in oklch, var(--sidebar-foreground) 12%, transparent) 40%, color-mix(in oklch, var(--sidebar-foreground) 12%, transparent) 60%, color-mix(in oklch, var(--info-500) 55%, transparent)) border-box;
+  backdrop-filter: blur(8px);
+}
+.retro-destaque {
+  background: linear-gradient(120deg, var(--primary-400), var(--primary-500) 45%, var(--info-400));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.retro-icone {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  color: var(--primary-400);
+  background: color-mix(in oklch, var(--primary-500) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--primary-500) 45%, transparent), 0 0 32px color-mix(in oklch, var(--primary-500) 30%, transparent);
+}
+.retro-logo {
+  /* Logo da entidade sobre fundo claro: funciona com qualquer arte enviada. */
+  background: var(--sidebar-foreground);
+  border-radius: 0.875rem;
+  box-shadow: 0 8px 32px color-mix(in oklch, var(--navy-900) 60%, transparent);
+}
