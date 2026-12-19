@@ -11,10 +11,12 @@ import { requireSessaoPainel } from "@/lib/auth"
 import { AVISO_COMPENSACAO_INDISPONIVEL, compensacoesParaDecidir, ultimosSaldosBanco, type Compensacao } from "@/lib/db/ponto-compensacoes"
 import { formatarData } from "@/lib/formato"
 import { hhmm } from "@/lib/horas"
-import { avisoSaldoCompensacao, ROTULO_SITUACAO_COMPENSACAO, textoPeriodoCompensacao } from "@/lib/ponto-compensacao"
+import { avisoSaldoCompensacao, rotuloSituacaoCompensacao, textoPeriodoCompensacao } from "@/lib/ponto-compensacao"
 import { rotuloDia } from "@/lib/ponto-ocorrencias"
 
-import { DecidirCompensacaoForm } from "./forms"
+import { hojeSP } from "@/lib/db/comum"
+
+import { DecidirCompensacaoForm, DesfazerCompensacaoForm } from "./forms"
 
 export const metadata: Metadata = { title: "Compensações do banco de horas — Confluir" }
 
@@ -105,7 +107,14 @@ export default async function CompensacoesPage({ searchParams }: { searchParams:
       ) : (
         <ul className="grid gap-3">
           {lista.map((c) => (
-            <ItemCompensacao key={c.id} c={c} podeDecidir={c.situacao === "aguardando" && c.funcionarioId !== uid} saldoHoje={saldos.get(c.funcionarioId) ?? null} />
+            <ItemCompensacao
+              key={c.id}
+              c={c}
+              podeDecidir={c.situacao === "aguardando" && c.funcionarioId !== uid}
+              // Desfazer (19/12/2026): só a gestão do Pessoal, nunca a própria.
+              podeDesfazer={papel === "pessoal" && c.situacao === "autorizada" && c.funcionarioId !== uid}
+              saldoHoje={saldos.get(c.funcionarioId) ?? null}
+            />
           ))}
         </ul>
       )}
@@ -113,7 +122,17 @@ export default async function CompensacoesPage({ searchParams }: { searchParams:
   )
 }
 
-function ItemCompensacao({ c, podeDecidir, saldoHoje }: { c: Compensacao; podeDecidir: boolean; saldoHoje: Compensacao["saldoReferencia"] }) {
+function ItemCompensacao({
+  c,
+  podeDecidir,
+  podeDesfazer,
+  saldoHoje,
+}: {
+  c: Compensacao
+  podeDecidir: boolean
+  podeDesfazer: boolean
+  saldoHoje: Compensacao["saldoReferencia"]
+}) {
   const saldo = c.situacao === "aguardando" ? (saldoHoje ?? c.saldoReferencia) : c.saldoReferencia
   const aviso = avisoSaldoCompensacao(saldo, "da pessoa")
   return (
@@ -123,7 +142,7 @@ function ItemCompensacao({ c, podeDecidir, saldoHoje }: { c: Compensacao; podeDe
         <span className="text-muted-foreground">
           · {rotuloDia(c.data)} · {textoPeriodoCompensacao(c)}
         </span>
-        <Badge variant={c.situacao === "autorizada" ? "outline" : c.situacao === "aguardando" ? "secondary" : "warning"}>{ROTULO_SITUACAO_COMPENSACAO[c.situacao]}</Badge>
+        <Badge variant={c.situacao === "autorizada" ? "outline" : c.situacao === "aguardando" ? "secondary" : "warning"}>{rotuloSituacaoCompensacao(c)}</Badge>
         {c.informadaDepois && <Badge variant="warning">Informado depois da compensação</Badge>}
       </div>
       {c.observacao && <p className="text-sm">{c.observacao}</p>}
@@ -140,11 +159,12 @@ function ItemCompensacao({ c, podeDecidir, saldoHoje }: { c: Compensacao; podeDe
       {aviso && <p className="text-warning-fg text-xs">{aviso}</p>}
       {c.decididoEm && (
         <div className="text-muted-foreground text-xs">
-          {c.situacao === "autorizada" ? "Autorizada" : "Recusada"} por {c.decididoPorNome ?? "—"} em {formatarData(c.decididoEm)}
+          {c.situacao === "recusada" ? "Recusada" : "Autorizada"} por {c.decididoPorNome ?? "—"} em {formatarData(c.decididoEm)}
           {c.decisaoObs ? `: ${c.decisaoObs}` : ""}
         </div>
       )}
       {podeDecidir && <DecidirCompensacaoForm id={c.id} />}
+      {podeDesfazer && <DesfazerCompensacaoForm id={c.id} jaComecou={c.data <= hojeSP()} />}
     </li>
   )
 }

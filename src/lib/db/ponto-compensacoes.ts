@@ -195,7 +195,7 @@ export async function compensacoesParaDecidir(
     const todas = await comNomes(linhas)
     const aguardando = todas.filter((c) => c.situacao === "aguardando").sort((a, b) => a.data.localeCompare(b.data) || a.nome.localeCompare(b.nome, "pt-BR"))
     const decididas = todas
-      .filter((c) => c.situacao === "autorizada" || c.situacao === "recusada")
+      .filter((c) => c.situacao === "autorizada" || c.situacao === "recusada" || (c.situacao === "cancelada" && Boolean(c.decididoEm)))
       .sort((a, b) => String(b.decididoEm).localeCompare(String(a.decididoEm)))
     return { disponivel: true, papel: quem.papel, aguardando, decididas }
   } catch (e) {
@@ -398,6 +398,52 @@ export async function decidirCompensacao(sessao: SessaoPainel, id: string, autor
     })
   } catch (e) {
     console.error("[ponto] aviso da decisão da compensação", e)
+  }
+  return {}
+}
+
+/**
+ * A gestão do Pessoal DESFAZ uma compensação já autorizada (19/12/2026), em
+ * qualquer data — antes ou depois do dia: o combinado mudou, a pessoa veio
+ * trabalhar, foi lançada errado. O pedido fica "cancelada" com o rastro na
+ * observação da decisão (quem, quando, por quê; a auditoria guarda o resto);
+ * a ausência do dia inteiro sai, e o dia volta a ser cobrado no ponto como
+ * qualquer outro. A pessoa é avisada.
+ */
+export async function desfazerCompensacao(sessao: SessaoPainel, id: string, motivo: string): Promise<{ erro?: string }> {
+  const uid = String(sessao.usuario.id)
+  if (!podeAcessar(sessao.permissoes, "pessoal_gestao")) return { erro: "Só a gestão do Pessoal desfaz uma compensação autorizada." }
+  const porque = motivo.replace(/\s+/g, " ").trim().slice(0, 300)
+  if (porque.length < 5) return { erro: "Diga por que a compensação foi desfeita: a pessoa vai ler." }
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data } = await admin.from("pessoal_ponto_compensacoes").select(COLUNAS).eq("emp_proprietaria_id", emp).eq("id", id).maybeSingle()
+  if (!data) return { erro: "Pedido não encontrado." }
+  const c = daLinha(data as Record<string, unknown>)
+  if (c.situacao !== "autorizada") return { erro: "Só a compensação autorizada pode ser desfeita." }
+  if (c.funcionarioId === uid) return { erro: "Ninguém desfaz a própria compensação: peça a outra pessoa da gestão do Pessoal." }
+  const quem = String(sessao.usuario.nome_completo ?? sessao.usuario.nome_guerra ?? "") || "a gestão do Pessoal"
+  const hojeBR = hojeSP().split("-").reverse().join("/")
+  const rastro = [c.decisaoObs, `Desfeita por ${quem} em ${hojeBR}: ${porque}`].filter(Boolean).join(" — ").slice(0, 1000)
+  const { error: eAus } = await admin.from("pessoal_ausencias").delete().eq("emp_proprietaria_id", emp).eq("compensacao_id", id)
+  if (eAus) return { erro: `Não foi possível tirar a ausência do dia: ${mensagemErro(eAus)}` }
+  const { data: feito, error } = await admin
+    .from("pessoal_ponto_compensacoes")
+    .update({ situacao: "cancelada", decisao_obs: rastro, updated_at: new Date().toISOString() })
+    .eq("emp_proprietaria_id", emp)
+    .eq("id", id)
+    .eq("situacao", "autorizada")
+    .select("id")
+  if (error) return { erro: `Não foi possível desfazer: ${mensagemErro(error)}` }
+  if (!(feito ?? []).length) return { erro: "Esta compensação já não está autorizada." }
+  try {
+    await criarNotificacao({
+      usuarioId: c.funcionarioId,
+      texto: `A compensação do banco de horas em ${rotuloDia(c.data)} (${textoPeriodoCompensacao(c)}) foi desfeita pelo departamento de pessoal: ${porque}`,
+      link: "/painel/perfil/ponto#compensacao",
+    })
+  } catch (e) {
+    console.error("[ponto] aviso da compensação desfeita", e)
   }
   return {}
 }

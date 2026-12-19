@@ -90,6 +90,7 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Meu perfil", texto: "Ponto: compensação do banco de horas — peça para não vir o dia inteiro ou parte dele, abatendo o saldo positivo do banco. Vai para o coordenador do departamento ou o Pessoal autorizar; o pedido feito depois do dia vai com o aviso de que foi informado depois, e sem saldo positivo a página avisa que o banco pode ficar negativo." },
       { modulo: "Pessoal", texto: "Controle de ponto: atalho Compensações, com os pedidos de compensação do banco de horas para autorizar ou recusar (o coordenador decide pela equipe, na aba Coordenação). O dia inteiro autorizado vira a ausência Compensação de banco de horas; o pedido informado depois do início, e a justificativa do mês com o motivo Compensação sem pedido prévio, aparecem com alerta." },
       { modulo: "Pessoal", texto: "Controle de ponto: a ausência Compensação de banco de horas agora desconta do banco. Antes, ela casava com a abreviação COMPE do Secullum nas ocorrências que abonam e o dia saía abonado; vale para os meses recalculados daqui em diante." },
+      { modulo: "Pessoal", texto: "Controle de ponto → Compensações: a gestão do Pessoal pode desfazer uma compensação do banco de horas já autorizada, antes ou depois do dia, com o motivo. A ausência do dia sai, a pessoa é avisada e o pedido fica como \"Desfeita pelo Pessoal\"." },
     ],
   },
   {

@@ -2,6 +2,7 @@ import { expect, test } from "playwright/test"
 
 import {
   avisoSaldoCompensacao,
+  rotuloSituacaoCompensacao,
   informadaDepois,
   minutosDoIntervalo,
   semOcorrenciasCompensadas,
@@ -31,6 +32,12 @@ test.describe("compensação do banco de horas: regras", () => {
     expect(informadaDepois(inteiro("2026-12-19"), "2026-12-19 06:00")).toBe(true)
     expect(informadaDepois(parte("2026-12-19", "15:00", "18:00"), "2026-12-19 14:59")).toBe(false)
     expect(informadaDepois(parte("2026-12-19", "15:00", "18:00"), "2026-12-19 15:00")).toBe(true)
+  })
+
+  test("cancelada com decisão foi desfeita pelo Pessoal; sem decisão, cancelada pela pessoa", () => {
+    expect(rotuloSituacaoCompensacao({ situacao: "cancelada", decididoEm: "2026-12-19T10:00:00Z" })).toBe("Desfeita pelo Pessoal")
+    expect(rotuloSituacaoCompensacao({ situacao: "cancelada", decididoEm: null })).toBe("Cancelada")
+    expect(rotuloSituacaoCompensacao({ situacao: "autorizada", decididoEm: "2026-12-19T10:00:00Z" })).toBe("Autorizada")
   })
 
   test("texto e duração do período", () => {

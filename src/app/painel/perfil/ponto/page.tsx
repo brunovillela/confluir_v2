@@ -50,7 +50,7 @@ import { JANELA_MOTIVO_DIAS, TOLERANCIA_DIARIA_MIN, podeInformarMotivo, textoMin
 import { MotivoUsoDoDia } from "./motivo-uso"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 import { minhasCompensacoes } from "@/lib/db/ponto-compensacoes"
-import { avisoSaldoCompensacao, ROTULO_SITUACAO_COMPENSACAO, textoPeriodoCompensacao } from "@/lib/ponto-compensacao"
+import { avisoSaldoCompensacao, rotuloSituacaoCompensacao, textoPeriodoCompensacao } from "@/lib/ponto-compensacao"
 import { CancelarCompensacaoBotao, PedirCompensacaoForm } from "./compensacao"
 
 export const metadata: Metadata = { title: "Meu controle de ponto — Confluir" }
@@ -363,7 +363,7 @@ export default async function MeuPontoPage({
                       <span className="font-medium">{rotuloDia(c.data)}</span>
                       <span className="text-muted-foreground">{textoPeriodoCompensacao(c)}</span>
                       <Badge variant={c.situacao === "autorizada" ? "outline" : c.situacao === "recusada" ? "warning" : "secondary"} className="whitespace-normal">
-                        {ROTULO_SITUACAO_COMPENSACAO[c.situacao]}
+                        {rotuloSituacaoCompensacao(c)}
                       </Badge>
                       {c.informadaDepois && <span className="text-warning-fg text-xs">informado depois</span>}
                       {(c.situacao === "aguardando" || (c.situacao === "autorizada" && c.data > hojeSP())) && <CancelarCompensacaoBotao id={c.id} />}
@@ -371,7 +371,7 @@ export default async function MeuPontoPage({
                     {c.observacao && <div className="text-muted-foreground text-xs">{c.observacao}</div>}
                     {c.decididoEm && (
                       <div className="text-muted-foreground text-xs">
-                        {c.situacao === "autorizada" ? "Autorizada" : "Recusada"} por {c.decididoPorNome ?? "—"}
+                        {c.situacao === "recusada" ? "Recusada" : "Autorizada"} por {c.decididoPorNome ?? "—"}
                         {c.decisaoObs ? `: ${c.decisaoObs}` : ""}
                       </div>
                     )}

@@ -20,6 +20,14 @@ export const ROTULO_SITUACAO_COMPENSACAO: Record<SituacaoCompensacao, string> = 
   cancelada: "Cancelada",
 }
 
+/**
+ * O rótulo da situação: a cancelada que tinha sido autorizada (tem decisão) foi
+ * DESFEITA pela gestão do Pessoal (19/12/2026); a sem decisão, o funcionário cancelou.
+ */
+export function rotuloSituacaoCompensacao(c: { situacao: SituacaoCompensacao; decididoEm: string | null }): string {
+  return c.situacao === "cancelada" && c.decididoEm ? "Desfeita pelo Pessoal" : ROTULO_SITUACAO_COMPENSACAO[c.situacao]
+}
+
 /** O último saldo do banco conhecido (horas, como nos espelhos importados). */
 export type SaldoReferencia = { remessa: string | null; saldo70: number; saldo100: number }
 
