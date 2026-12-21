@@ -307,12 +307,15 @@ export function ContatoForm({
   fornecedorId,
   contato,
   aoCancelarHref,
+  acao = salvarContatoAction,
 }: {
   fornecedorId: string
   contato?: ContatoFornecedor
   aoCancelarHref: string
+  /** Outra action (ex.: o convidado editado pelo custeio, 21/12/2026). */
+  acao?: AcaoServidor
 }) {
-  const [estado, formAction, pendente] = useActionState(salvarContatoAction, {})
+  const [estado, formAction, pendente] = useActionState(acao, {})
   const envio1 = useEnvioFormulario(formAction, estado)
   const [telefone, setTelefone] = useState(contato?.telefone ? mascaraTelefone(contato.telefone) : "")
   return (

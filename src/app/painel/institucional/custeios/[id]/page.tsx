@@ -393,6 +393,15 @@ export default async function CusteioPage({
                     nome={str(c.beneficiario_nome)}
                     abre={podeAbrirCadastro(sessao.permissoes)}
                   />
+                  {/* Corrigir contato e contas do convidado sem Aquisição (21/12/2026). */}
+                  {c.tipo_beneficiario === "convidado" && str(c.fornecedor_id) && podeEditar && (
+                    <Link
+                      href={`/painel/institucional/custeios/convidados/${str(c.fornecedor_id)}?voltar=${id}`}
+                      className="text-primary ml-2 text-xs hover:underline"
+                    >
+                      Editar contato e contas
+                    </Link>
+                  )}
                 </dd>
               </div>
               <Campo rotulo={c.tipo_beneficiario === "assessoria" ? "CNPJ/CPF" : "CPF"} valor={str(c.beneficiario_cpf) ? formatarCnpjCpf(str(c.beneficiario_cpf)) : null} />

@@ -30,6 +30,7 @@ import { SITUACAO_PROCESSANDO } from "@/lib/ordens-situacoes"
 import { obterFichaDiretor } from "@/lib/db/diretoria-ficha"
 import {
   vencimentoParcela,
+  veTodosOsCusteios,
   MAX_PARCELAS,
   situacaoExibidaCusteio,
   type Periodicidade,
@@ -293,6 +294,40 @@ const SNAPSHOT_VAZIO: Snapshot = {
  */
 function fornecedorDoCusteio(c: Record<string, unknown>): string | null {
   return c.tipo_beneficiario === "assessoria" || c.tipo_beneficiario === "convidado" ? texto(c.fornecedor_id) : null
+}
+
+/**
+ * Convidado que quem lança custeio pode corrigir (contato e contas) sem a
+ * permissão de Aquisição (21/12/2026): pessoa física do cadastro de
+ * fornecedores que é convidado de algum custeio que a pessoa vê (os dela, ou
+ * todos com o nível superior). Fora disso, null.
+ */
+export async function convidadoEditavelPeloCusteio(
+  fornecedorId: string,
+  usuarioId: string,
+  permissoes: Record<string, unknown>
+): Promise<{ id: string; nome: string; cpf: string | null } | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(fornecedorId)) return null
+  const admin = await createAdminClient()
+  const empId = await tenantAtual()
+  const { data: e } = await admin
+    .from("empresa")
+    .select("id, nome_fantasia, nome_razao, cnpj_cpf, pessoa_juridica")
+    .eq("id", fornecedorId)
+    .eq("emp_proprietaria_id", empId)
+    .maybeSingle()
+  if (!e || e.pessoa_juridica === true) return null
+  let q = admin
+    .from("institucional_custeios")
+    .select("id", { count: "exact", head: true })
+    .eq("emp_proprietaria_id", empId)
+    .eq("tipo_beneficiario", "convidado")
+    .eq("fornecedor_id", fornecedorId)
+    .not("excluido", "is", true)
+  if (!veTodosOsCusteios(permissoes)) q = q.eq("criado_por_id", usuarioId)
+  const { count } = await q
+  if (!count) return null
+  return { id: String(e.id), nome: texto(e.nome_fantasia) ?? texto(e.nome_razao) ?? "Convidado", cpf: texto(e.cnpj_cpf) }
 }
 
 /** Resolve o snapshot (nome/CPF/banco) do beneficiário selecionado. */

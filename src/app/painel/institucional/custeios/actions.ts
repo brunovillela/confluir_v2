@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { lerDocumentoTitular } from "@/lib/cpf"
@@ -27,12 +28,13 @@ import {
   submeterCusteio,
   type DadosCusteio,
   type PagamentoCusteio,
+  convidadoEditavelPeloCusteio,
 } from "@/lib/db/custeio"
 import type { EstadoComApontamentos } from "@/lib/auditoria-confirmacao"
 import { DETALHE_DA_FORMA, FORMAS_ORDEM_CONTRATO, pixCodigoValido, type FormaPagamentoCompras } from "@/lib/compras-constantes"
 import { TIPOS_CHAVE_PIX, TIPOS_CONTA } from "@/lib/contracheques-constantes"
 import { subirComprovanteCompras } from "@/lib/db/compras"
-import { cadastrarPessoaComoFornecedor } from "@/lib/db/fornecedores"
+import { cadastrarPessoaComoFornecedor, salvarConta, salvarContato } from "@/lib/db/fornecedores"
 import { saldoCaixaAberta, type ContaFornecedor, type PixFornecedor } from "@/lib/db/compras-pagamento"
 import { receberDocumentoFiscal } from "@/lib/db/ordens-documento"
 import { lerConfirmacao } from "@/lib/db/ordens-verificacao"
@@ -394,6 +396,83 @@ export async function cadastrarConvidadoAction(
   revalidatePath("/painel/compras/fornecedores")
   const aviso = res.existente ? "existente" : res.avisoConta ? "conta" : "novo"
   redirect(`${BASE}/novo?convidado=${res.id}&cadastro=${aviso}`)
+}
+
+/**
+ * Corrigir o convidado pelo custeio (21/12/2026): contato e contas do
+ * cadastro de fornecedores, sem a permissão de Aquisição — só o convidado de
+ * um custeio que a pessoa vê (convidadoEditavelPeloCusteio). Arquivar ou
+ * excluir conta e mudar nome ou CPF seguem em Aquisição → Fornecedores.
+ */
+/** Volta à página do convidado, mantendo o link de volta ao custeio de origem. */
+async function voltarAoConvidado(fornecedorId: string): Promise<never> {
+  let voltar = ""
+  try {
+    const ref = (await headers()).get("referer")
+    const v = ref ? new URL(ref).searchParams.get("voltar") : null
+    if (v && /^[0-9a-f-]{36}$/i.test(v)) voltar = `&voltar=${v}`
+  } catch {
+    // sem referer válido: sem o link de volta
+  }
+  redirect(`${BASE}/convidados/${fornecedorId}?salvo=1${voltar}`)
+}
+
+async function exigirConvidadoEditavel(fornecedorId: string) {
+  const sessao = await requirePermissao("custeio_institucional_edicao")
+  const c = await convidadoEditavelPeloCusteio(fornecedorId, String(sessao.usuario.id), sessao.permissoes)
+  if (!c) redirect("/painel/sem-acesso")
+  return c
+}
+
+export async function salvarContatoConvidadoAction(
+  _prev: EstadoForm,
+  formData: FormData
+): Promise<EstadoForm> {
+  const fornecedorId = texto(formData, "fornecedor_id")
+  await exigirConvidadoEditavel(fornecedorId)
+  const { erro } = await salvarContato(
+    fornecedorId,
+    {
+      nome: texto(formData, "nome"),
+      cargo: ouNull(texto(formData, "cargo")),
+      telefone: ouNull(texto(formData, "telefone")),
+      email: ouNull(texto(formData, "email").toLowerCase()),
+      principal: texto(formData, "principal") === "on",
+      observacao: ouNull(texto(formData, "observacao")),
+      recebeOrdemCompra: texto(formData, "recebe_ordem_compra") === "on",
+      recebeComprovante: texto(formData, "recebe_comprovante") === "on",
+    },
+    texto(formData, "contato_id") || undefined
+  )
+  if (erro) return { erro }
+  revalidatePath(`/painel/compras/fornecedores/${fornecedorId}`)
+  return voltarAoConvidado(fornecedorId)
+}
+
+export async function salvarContaConvidadoAction(
+  _prev: EstadoForm,
+  formData: FormData
+): Promise<EstadoForm> {
+  const fornecedorId = texto(formData, "fornecedor_id")
+  await exigirConvidadoEditavel(fornecedorId)
+  const { erro } = await salvarConta(
+    fornecedorId,
+    {
+      banco: ouNull(texto(formData, "banco")),
+      banco_codigo: ouNull(texto(formData, "banco_codigo").replace(/\D/g, "")),
+      agencia: ouNull(texto(formData, "agencia")),
+      conta: ouNull(texto(formData, "conta")),
+      tipo_conta: ouNull(texto(formData, "tipo_conta")),
+      pix: ouNull(texto(formData, "pix")),
+      pix_tipo: ouNull(texto(formData, "pix_tipo")),
+      favorecido: ouNull(texto(formData, "favorecido")),
+      titular_documento: texto(formData, "titular_documento"),
+    },
+    texto(formData, "conta_id") || undefined
+  )
+  if (erro) return { erro }
+  revalidatePath(`/painel/compras/fornecedores/${fornecedorId}`)
+  return voltarAoConvidado(fornecedorId)
 }
 
 // ── Pagamento do beneficiário, formalização, extraordinário, documento ─────
