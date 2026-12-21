@@ -112,6 +112,7 @@ export const EVENTOS_TELEGRAM = [
   { chave: "pendencia_dados_bancarios", rotulo: "Conta bancária incluída, alterada ou excluída por funcionário/diretor a confirmar", grupo: "pendencia", acesso: { permissoes: ["financeiro_pagamento"] } },
   { chave: "compra_cancelada", rotulo: "Solicitação de compra cancelada (a sua ou uma da fila do comprador)", grupo: "notificacao", acesso: { permissoes: ["aquisicoes_compras_edicao", "aquisicoes_comprador"] } },
   { chave: "cotacao_atrasada", rotulo: "Solicitação de compra esperando a cotação além do prazo (comprador e coordenador do departamento)", grupo: "pendencia", acesso: { permissoes: ["aquisicoes_comprador"], coordenador: true } },
+  { chave: "custeio_decidido", rotulo: "Custeio que você lançou autorizado, reprovado ou cancelado por outra pessoa", grupo: "notificacao", acesso: { permissoes: ["custeio_institucional_edicao"] } },
   { chave: "ordem_devolvida", rotulo: "Ordem de compra que você lançou devolvida pelo avaliador (e lembrete semanal)", grupo: "notificacao", acesso: { permissoes: ["aquisicoes_compras_edicao", "aquisicoes_compra_direta", "aquisicoes_comprador"] } },
   { chave: "compra_andamento", rotulo: "Sua solicitação de compra foi comprada ou recebida", grupo: "notificacao", acesso: { permissoes: ["aquisicoes_compras_edicao", "aquisicoes_comprador"] } },
   { chave: "pendencia_cotacao", rotulo: "Nova aquisição a cotar (comprador)", grupo: "pendencia", acesso: { permissoes: ["aquisicoes_comprador"] } },

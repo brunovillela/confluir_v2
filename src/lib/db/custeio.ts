@@ -4,7 +4,7 @@ import type { Apontamento } from "@/lib/auditoria-confirmacao"
 import { inserirOrdensVerificadasCompat, type Confirmacao } from "@/lib/db/ordens-verificacao"
 import { cpfConfiavel } from "@/lib/cpf"
 import { normalizarTipoPix } from "@/lib/bancos"
-import { esquemaAusente, hojeSP, lerEmLotes, lerEmLotesPorIds, texto } from "@/lib/db/comum"
+import { esquemaAusente, hojeSP, lerEmLotes, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { tenantAtual } from "@/lib/tenant"
 
 import { gerarCodigoProcesso, listarFornecedores, subirComprovanteCompras } from "@/lib/db/compras"
@@ -819,6 +819,58 @@ export async function submeterCusteio(id: string, atorId?: string): Promise<Resu
   return { ok: true, id }
 }
 
+/**
+ * Aviso a quem LANÇOU o custeio (21/12/2026): autorizado, reprovado ou
+ * cancelado por outra pessoa — no sino e, se a pessoa escolheu, por e-mail,
+ * Telegram ou celular. Quem decide o próprio custeio não é avisado. Depois da
+ * resposta: falha não derruba a decisão.
+ */
+async function avisarQuemLancouCusteio(
+  id: string,
+  evento: "autorizado" | "reprovado" | "cancelado",
+  atorId: string,
+  extra: { motivo?: string | null; geradas?: number } = {}
+): Promise<void> {
+  const admin = await createAdminClient()
+  const { data: c } = await admin
+    .from("institucional_custeios")
+    .select("codigo, beneficiario_nome, criado_por_id")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  const autor = texto(c?.criado_por_id)
+  if (!c || !autor || autor === String(atorId)) return
+  const { data: u } = await admin
+    .from("usuarios")
+    .select("id, nome_completo, nome_guerra, email")
+    .eq("id", autor)
+    .not("inativo", "is", true)
+    .not("deletado", "is", true)
+    .maybeSingle()
+  if (!u) return
+  const { avisar, depoisDaResposta } = await import("@/lib/db/avisos")
+  const quem = (await nomesDosUsuarios([String(atorId)])).get(String(atorId)) ?? "quem autoriza"
+  const motivo = texto(extra.motivo)?.replace(/[.\s]+$/, "")
+  const o = `Seu custeio ${texto(c.codigo) ?? ""} para ${texto(c.beneficiario_nome) ?? "o beneficiário"}`.replace(/\s+/g, " ")
+  const frase =
+    evento === "autorizado"
+      ? `${o} foi autorizado por ${quem}${extra.geradas ? ` — ${extra.geradas} ordem(ns) de pagamento seguiu(ram) para o Financeiro` : ""}.`
+      : evento === "reprovado"
+        ? `${o} foi reprovado por ${quem}. Motivo: ${motivo ?? "não informado"}. Reabra-o para corrigir e submeter de novo.`
+        : `${o} foi cancelado por ${quem}. Motivo: ${motivo ?? "não informado"}.`
+  depoisDaResposta(() =>
+    avisar(
+      [{ id: String(u.id), nome: texto(u.nome_completo) ?? texto(u.nome_guerra), email: texto(u.email), permissoes: {} }],
+      {
+        texto: frase.slice(0, 450),
+        link: `/painel/institucional/custeios/${id}`,
+        evento: "custeio_decidido",
+        assunto: `Custeio ${evento}`,
+      }
+    )
+  )
+}
+
 /** Autoriza e GERA as ordens de pagamento (portão interno → Financeiro). */
 export async function autorizarCusteio(
   id: string,
@@ -851,6 +903,9 @@ export async function autorizarCusteio(
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
   if (error) return { erro: `Falha ao autorizar: ${mensagemErro(error)}` }
+  await avisarQuemLancouCusteio(id, "autorizado", atorId, { geradas: geracao.geradas }).catch((e) =>
+    console.error("aviso do custeio autorizado:", e)
+  )
   return geracao
 }
 
@@ -883,6 +938,7 @@ export async function reprovarCusteio(
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
   if (error) return { erro: `Falha ao reprovar: ${mensagemErro(error)}` }
+  await avisarQuemLancouCusteio(id, "reprovado", atorId, { motivo }).catch((e) => console.error("aviso do custeio reprovado:", e))
   return { ok: true, id }
 }
 
@@ -1011,6 +1067,7 @@ export async function cancelarCusteio(
   if ((data ?? []).length === 0) {
     return { erro: "O custeio mudou de situação enquanto você cancelava. Recarregue a página." }
   }
+  await avisarQuemLancouCusteio(id, "cancelado", atorId, { motivo: m }).catch((e) => console.error("aviso do custeio cancelado:", e))
   return { ok: true, id }
 }
 
