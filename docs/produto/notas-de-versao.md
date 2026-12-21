@@ -19,6 +19,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Custeio institucional: dois níveis de acesso. Quem tem só Lançar e editar vê os custeios que cadastrou (lista, quadros, CSV e página de cada um); com a nova permissão Ver os lançamentos de todos, vê os de qualquer pessoa. Quem autoriza vê todos. Quem já usava o custeio recebeu a permissão nova, e as Finalidades só se editam no nível superior.
 - Custeio institucional: o tipo de beneficiário Filiado (demitido político) passa a se chamar Filiado.
 - Custeio institucional: o Convidado externo sai do cadastro de fornecedores, com busca por nome ou CPF, e usa o Pix e as contas de lá. Cadastrar convidado grava a pessoa como fornecedor pessoa física (ou reaproveita o CPF que já está lá) e volta ao Novo custeio com ela escolhida. O botão Convidados saiu da lista.
+- Custeio institucional: o custeio submetido entra na caixa de entrada de quem autoriza (Custeios aguardando sua autorização, com o atalho para a lista filtrada) e sai dela quando é decidido. O aviso Custeio institucional submetido para autorização pode chegar por e-mail, Telegram ou celular, conforme Meu perfil → Avisos.
 
 ### Manual
 

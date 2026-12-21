@@ -262,7 +262,7 @@ export async function submeterCusteioAction(
   const id = texto(formData, "custeio_id")
   const sessao = await exigirCusteio("custeio_institucional_edicao", id)
   if (!id) return { erro: "Custeio inválido." }
-  const res = await submeterCusteio(id)
+  const res = await submeterCusteio(id, String(sessao.usuario.id))
   if ("erro" in res) return { erro: res.erro }
   // O rascunho não anota (ainda se edita); a nota nasce ao submeter.
   await anotarCusteioNoProntuario(id, "submetido", sessao.usuario.id)

@@ -44,7 +44,7 @@ function hojeExtenso(): string {
 
 /** Chaves da caixa de entrada que contam no selo de cada aba. */
 const PENDENCIAS_DA_ABA: Partial<Record<ChaveAba, string[]>> = {
-  gestao: ["ordens", "assinaturas", "diarias", "diarias_diretoria"],
+  gestao: ["ordens", "assinaturas", "diarias", "diarias_diretoria", "custeios_autorizar"],
   coordenacao: ["coord_ferias", "coord_faltas", "coord_diarias"],
 }
 

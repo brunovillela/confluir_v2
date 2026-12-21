@@ -181,6 +181,13 @@ export const AREAS_CAIXA: readonly AreaCaixa[] = [
     acesso: ["aquisicoes_compras_edicao", "aquisicoes_compra_direta", "aquisicoes_comprador"],
   },
   {
+    id: "custeio_autorizacao",
+    nome: "Custeio institucional — autorização",
+    descricao: "Custeios submetidos aguardando autorização.",
+    filas: ["custeios_autorizar"],
+    acesso: ["custeio_institucional_autorizacao"],
+  },
+  {
     id: "financeiro",
     nome: "Financeiro — pagamentos",
     descricao: "Possível segundo pagamento e dados bancários a confirmar.",
@@ -227,6 +234,7 @@ export const AREAS_CAIXA: readonly AreaCaixa[] = [
 /** Nome curto de cada fila (o título que aparece na Caixa de entrada). */
 export const NOMES_FILAS: Readonly<Record<string, string>> = {
   ferias: "Férias a autorizar",
+  custeios_autorizar: "Custeios a autorizar",
   faltas: "Faltas justificadas",
   reembolsos_pessoal: "Reembolsos dos funcionários",
   diarias: "Diárias dos funcionários",

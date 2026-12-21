@@ -818,12 +818,12 @@ export async function atualizarCusteio(
   return { ok: true, id }
 }
 
-export async function submeterCusteio(id: string): Promise<ResultadoAcao> {
+export async function submeterCusteio(id: string, atorId?: string): Promise<ResultadoAcao> {
   const admin = await createAdminClient()
   const empId = await tenantAtual()
   const { data: atual } = await admin
     .from("institucional_custeios")
-    .select("situacao")
+    .select("situacao, codigo, beneficiario_nome, valor_parcela, num_parcelas")
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
     .maybeSingle()
@@ -840,6 +840,25 @@ export async function submeterCusteio(id: string): Promise<ResultadoAcao> {
     .eq("id", id)
     .eq("emp_proprietaria_id", empId)
   if (error) return { erro: `Falha ao submeter: ${mensagemErro(error)}` }
+
+  // Caixa de entrada (21/12/2026): quem autoriza custeio fica sabendo na hora
+  // (sino/Telegram/e-mail conforme a preferência); a fila "custeios_autorizar"
+  // de lib/db/pendencias.ts mantém o item até a decisão.
+  const parcelas = Number(atual.num_parcelas) || 1
+  const valor = typeof atual.valor_parcela === "number" ? formatarMoeda(atual.valor_parcela) : null
+  const { avisarQuemPode, depoisDaResposta } = await import("@/lib/db/avisos")
+  depoisDaResposta(() =>
+    avisarQuemPode("custeio_institucional_autorizacao", [], {
+      texto: `Custeio ${atual.codigo ?? ""} para ${atual.beneficiario_nome ?? "beneficiário"} aguarda sua autorização${
+        valor ? ` (${parcelas > 1 ? `${parcelas} × ` : ""}${valor})` : ""
+      }.`.replace(/\s+/g, " "),
+      link: `/painel/institucional/custeios/${id}`,
+      evento: "pendencia_custeio",
+      fila: "custeios_autorizar",
+      assunto: "Custeio aguardando autorização",
+      exceto: atorId ?? null,
+    })
+  )
   return { ok: true, id }
 }
 

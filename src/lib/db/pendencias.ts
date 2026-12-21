@@ -651,6 +651,18 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
     })
   }
 
+  // Custeio institucional (21/12/2026): custeio submetido espera quem autoriza.
+  if (p["custeio_institucional_autorizacao"] === true) {
+    fontes.push({
+      chave: "custeios_autorizar",
+      titulo: "Custeios aguardando sua autorização",
+      descricao: "Custeios institucionais submetidos — autorize ou reprove",
+      href: "/painel/institucional/custeios?situacao=aguardando_autorizacao",
+      tabela: "institucional_custeios",
+      montar: (q) => head(q).eq("situacao", "aguardando_autorizacao").not("excluido", "is", true),
+    })
+  }
+
   // Aquisição: ordens de compra que EU lancei e o avaliador devolveu (16/11).
   if (amb.usuarioId && pode("aquisicoes_compras_edicao", ["aquisicoes_compra_direta", "aquisicoes_comprador"])) {
     const usuarioId = amb.usuarioId
