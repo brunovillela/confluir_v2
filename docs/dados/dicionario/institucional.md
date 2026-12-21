@@ -2,12 +2,11 @@
 
 # Institucional, diárias, viagens e patrimônio
 
-18 tabelas. Diagrama: [er/institucional.md](../er/institucional.md).
+17 tabelas. Diagrama: [er/institucional.md](../er/institucional.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
 | [estoque](#estoque) | — | Itens de estoque por depósito e sede, migrados do Bubble. Sem uso encontrado no código (possível legado do Bubble); tabela vazia. |
-| [institucional_custeio_convidados](#institucional_custeio_convidados) | identificação, financeiro | Cadastro de convidados que recebem custeio institucional (palestrantes, apoiadores), com dados de contato e bancários para pagamento. |
 | [institucional_custeio_finalidades](#institucional_custeio_finalidades) | — | Finalidades do custeio institucional (ex.: transporte, alimentação, assessoria) com conta contábil e tipo de beneficiário sugerido. |
 | [institucional_custeios](#institucional_custeios) | identificação, financeiro, **sensível: sindical** | Custeio institucional pago a diretor, filiado, convidado ou fornecedor: finalidade, parcelas, dados de pagamento, autorização e formalização… |
 | [institucional_ramais](#institucional_ramais) | identificação | Ramais e telefones diretos (linhas fixas) da entidade, com o local e a pessoa que atende; espelhados nos Contatos corporativos do Meu perfil… |
@@ -49,34 +48,6 @@ Itens de estoque por depósito e sede, migrados do Bubble. Sem uso encontrado no
 
 Índices: `estoque_bubble_id_key`, `estoque_pkey`
 
-## institucional_custeio_convidados
-
-Cadastro de convidados que recebem custeio institucional (palestrantes, apoiadores), com dados de contato e bancários para pagamento.
-
-- **LGPD:** identificação, financeiro · titulares: convidados
-- **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
-
-| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
-|---|---|---|---|---|---|---|
-| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
-| `emp_proprietaria_id` | uuid | sim |  | → empresa |  |  |
-| `nome` | text | não |  |  | identificação |  |
-| `cpf` | text | sim |  |  | identificação |  |
-| `email` | text | sim |  |  | identificação |  |
-| `telefone` | text | sim |  |  | identificação |  |
-| `banco` | text | sim |  |  | financeiro |  |
-| `agencia` | text | sim |  |  | financeiro |  |
-| `conta` | text | sim |  |  | financeiro |  |
-| `tipo_conta` | text | sim |  |  | financeiro |  |
-| `pix` | text | sim |  |  | financeiro |  |
-| `tipo_chave_pix` | text | sim |  |  | financeiro |  |
-| `observacoes` | text | sim |  |  | identificação | Texto livre sobre o convidado. |
-| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
-| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
-
-Índices: `idx_custeio_convidados_emp`, `institucional_custeio_convidados_pkey`
-
 ## institucional_custeio_finalidades
 
 Finalidades do custeio institucional (ex.: transporte, alimentação, assessoria) com conta contábil e tipo de beneficiário sugerido.
@@ -116,7 +87,6 @@ Custeio institucional pago a diretor, filiado, convidado ou fornecedor: finalida
 | `tipo_beneficiario` | text | não |  |  |  |  |
 | `diretoria_integrante_id` | uuid | sim |  | → diretoria_integrantes |  | Beneficiário diretor. |
 | `filiacao_id` | uuid | sim |  | → filiacoes | **sensível: sindical** | Beneficiário filiado. |
-| `convidado_id` | uuid | sim |  | → institucional_custeio_convidados |  |  |
 | `beneficiario_nome` | text | sim |  |  | identificação |  |
 | `beneficiario_cpf` | text | sim |  |  | identificação |  |
 | `banco` | text | sim |  |  | financeiro |  |

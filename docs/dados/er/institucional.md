@@ -10,10 +10,6 @@ erDiagram
     uuid id PK
     uuid emp_proprietaria_id FK
   }
-  institucional_custeio_convidados {
-    uuid id PK
-    uuid emp_proprietaria_id FK
-  }
   institucional_custeio_finalidades {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -25,7 +21,6 @@ erDiagram
     uuid finalidade_id FK
     uuid diretoria_integrante_id FK
     uuid filiacao_id FK
-    uuid convidado_id FK
     uuid centro_custo_despesa_id FK
     uuid criado_por_id FK
     uuid autorizador_id FK
@@ -131,7 +126,6 @@ erDiagram
   institucional_custeios }o--o| diretoria_integrantes : "diretoria_integrante_id"
   institucional_custeios }o--o| empresa : "fornecedor_id"
   institucional_custeios }o--o| filiacoes : "filiacao_id"
-  institucional_custeios }o--o| institucional_custeio_convidados : "convidado_id"
   institucional_custeios }o--o| institucional_custeio_finalidades : "finalidade_id"
   institucional_custeios }o--o| projeto : "projeto_id"
   institucional_custeios }o--o| usuarios : "autorizador_id"
