@@ -20,6 +20,7 @@ export const TIPOS_PENDENCIA = {
   vi: { nome: "pedido de viagem", sim: "🧳 Abrir atendimento", nao: "✖️ Recusar" },
   db: { nome: "alteração de dados bancários", sim: "✅ Confirmar", nao: "✖️ Recusar" },
   cx: { nome: "despesa no seu caixa", sim: "✅ Reconhecer", nao: "✖️ Não reconhecer" },
+  cu: { nome: "custeio institucional", sim: "✅ Autorizar", nao: "↩️ Reprovar" },
 } as const
 
 export type TipoPendencia = keyof typeof TIPOS_PENDENCIA

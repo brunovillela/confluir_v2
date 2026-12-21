@@ -40,6 +40,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { formatarMoeda } from "@/lib/formato"
+import { botoesPendencia } from "@/lib/telegram-pendencias-fluxo"
 
 /**
  * Custeio Institucional — a instituição banca despesas EM FAVOR DE pessoas
@@ -811,6 +812,8 @@ export async function submeterCusteio(id: string, atorId?: string): Promise<Resu
       fila: "custeios_autorizar",
       assunto: "Custeio aguardando autorização",
       exceto: atorId ?? null,
+      // Autorizar ou reprovar pelo Telegram (lib/telegram-pendencias.ts).
+      telegramBotoes: botoesPendencia("cu", id),
     })
   )
   return { ok: true, id }

@@ -12,6 +12,7 @@ import { definirAutorizacaoGozo } from "@/lib/db/ferias"
 import { confirmarAlteracao, recusarAlteracao } from "@/lib/db/meus-dados-bancarios"
 import { pendenciasPara } from "@/lib/db/pendencias"
 import { avaliarReembolso, buscarReembolso } from "@/lib/db/reembolsos"
+import { anotarCusteioNoProntuario, autorizarCusteio, reprovarCusteio } from "@/lib/db/custeio"
 import { permissoesEfetivasPorUsuario, type UsuarioTelegram } from "@/lib/db/telegram"
 import { encerrarViagem, iniciarAtendimento } from "@/lib/db/viagens-atendimento"
 import { formatarData, formatarMoeda } from "@/lib/formato"
@@ -41,7 +42,7 @@ import { origemAtual } from "@/lib/tenant-url"
 /**
  * RESOLVER PENDÊNCIAS PELO TELEGRAM (31/10/2026): os avisos de pendência
  * (férias, diária, remessa de diárias, reembolso do ACT, falta, pedido de
- * viagem, dados bancários, despesa no caixa) saem com botões, e o /pendencias
+ * viagem, dados bancários, despesa no caixa, custeio institucional) saem com botões, e o /pendencias
  * lista o que espera pela pessoa com os mesmos botões. Cada botão chama a
  * MESMA função de domínio da tela, depois da MESMA conferência de permissão,
  * alçada e coordenação que a action do painel faz. Como no /aprovar
@@ -204,6 +205,30 @@ async function decidir(
       if (soConferir) return {}
       const r = aprovar ? await confirmarAlteracao(id, uid) : await recusarAlteracao(id, uid, motivo ?? "")
       return r.erro ? r : { ok: aprovar ? "✅ <b>Confirmado</b> — a conta já vale para os pagamentos." : "✖️ <b>Pedido recusado</b> — a pessoa foi avisada." }
+    }
+    // institucional/custeios/actions.ts (autorizarCusteioAction, reprovarCusteioAction).
+    case "cu": {
+      if (!pode("custeio_institucional_autorizacao")) return { erro: "Sua conta não autoriza custeios." }
+      const { data: c } = await (await createAdminClient())
+        .from("institucional_custeios")
+        .select("situacao")
+        .eq("id", id)
+        .eq("emp_proprietaria_id", ctx.emp)
+        .not("excluido", "is", true)
+        .maybeSingle()
+      if (!c) return { erro: "Custeio não encontrado." }
+      if (c.situacao !== "aguardando_autorizacao") return { erro: "Este custeio já foi decidido." }
+      if (soConferir) return {}
+      if (aprovar) {
+        const r = await autorizarCusteio(id, uid)
+        if ("erro" in r) return { erro: r.erro }
+        await anotarCusteioNoProntuario(id, "autorizado", uid)
+        return { ok: `✅ <b>Custeio autorizado</b> por você pelo Telegram — ${r.geradas} ordem(ns) de pagamento gerada(s).` }
+      }
+      const r = await reprovarCusteio(id, motivo ?? "", uid)
+      if ("erro" in r) return { erro: r.erro }
+      await anotarCusteioNoProntuario(id, "reprovado", uid, motivo ?? "")
+      return { ok: "↩️ <b>Custeio reprovado</b> com o seu motivo." }
     }
     // perfil/despesas-caixa/actions.ts: a função confere o responsável da conta.
     case "cx": {
@@ -388,6 +413,15 @@ async function itensComBotao(ctx: Ctx, limite: number): Promise<ItemPendente[]> 
     for (const a of await linhas("financeiro_dados_bancarios_alteracoes", "id, usuario_id, acao", (q) => q.eq("situacao", "aguardando").limit(10))) {
       const verbo = a.acao === "incluir" ? "incluir uma conta" : a.acao === "alterar" ? "alterar uma conta" : "excluir uma conta"
       candidatos.push({ tipo: "db", id: String(a.id), pessoa: texto(a.usuario_id), resumo: `${a.usuario_id ? "pediu" : "filiado pediu pelo portal"} para ${verbo} bancária`, link: "/painel/financeiro/contas-bancarias/alteracoes" })
+    }
+  }
+  if (pode("custeio_institucional_autorizacao")) {
+    for (const c of await linhas("institucional_custeios", "id, codigo, criado_por_id, beneficiario_nome, valor_parcela, num_parcelas", (q) =>
+      q.eq("situacao", "aguardando_autorizacao").not("excluido", "is", true).order("created_at").limit(10)
+    )) {
+      const n = Number(c.num_parcelas) || 1
+      const valor = typeof c.valor_parcela === "number" ? ` — ${n > 1 ? `${n} × ` : ""}${formatarMoeda(c.valor_parcela)}` : ""
+      candidatos.push({ tipo: "cu", id: String(c.id), pessoa: texto(c.criado_por_id), resumo: `${c.codigo ?? "custeio"} para ${c.beneficiario_nome ?? "beneficiário"}${valor}`, link: `/painel/institucional/custeios/${c.id}` })
     }
   }
   const caixa = await despesasParaReconhecer(uid).catch(() => ({ disponivel: false, lista: [] }))
