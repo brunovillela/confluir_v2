@@ -87,6 +87,7 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Manual", texto: "Introdução → Suporte: explica o prazo de 7 dias e o Desfazer do ícone do Pergunte à IA." },
       { modulo: "Geral", texto: "Retrospectiva 2026: o card dos números da entidade passa a mostrar também os votos de trabalhadores nas assembleias do ano (só o total; ninguém é identificado). Aparece depois que a administração recalcular." },
       { modulo: "Manual", texto: "Gestão → Retrospectiva do ano: explica os números da entidade e como os votos são contados." },
+      { modulo: "Saúde", texto: "CAT: a leitura do PDF pela IA passa a reconhecer os arquivos gerados pelo PDFCreator, cujo texto vem embaralhado, e lê esses PDFs pela imagem. Antes saíam nome, CPF, CNPJ e datas errados. O número da CAT do eSocial lido pela imagem não perde mais um zero." },
     ],
   },
   {

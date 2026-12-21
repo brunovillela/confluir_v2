@@ -3,6 +3,7 @@ import { extractText, getDocumentProxy } from "unpdf"
 
 import { gerarJsonIA, gerarJsonIADePdf } from "@/lib/ia"
 import { CAMPOS_CAT, nomeCampo, type CampoCat, type TipoCampo } from "@/lib/saude-campos"
+import { textoDeCatLegivel } from "@/lib/cat-texto-legivel"
 import * as n from "@/lib/saude-normalizacao"
 
 /**
@@ -180,10 +181,12 @@ export async function lerCatDoPdf(
     }
   }
 
-  // Digital: extrai do texto. Escaneado/imagem: usa a VISÃO nativa do modelo
-  // sobre o próprio PDF (mais lento e mais caro, mas lê o formulário na imagem).
+  // Digital: extrai do texto. Escaneado/imagem, ou texto com a codificação das
+  // fontes embaralhada (PDFCreator — ver cat-texto-legivel.ts): usa a VISÃO
+  // nativa do modelo sobre o próprio PDF (mais lento e mais caro, mas lê o
+  // formulário na imagem).
   const { dados, erro } =
-    textoPdf.length >= 40
+    textoPdf.length >= 40 && textoDeCatLegivel(textoPdf)
       ? await gerarJsonIA({ processo: "saude.cat_leitura",
           system: SISTEMA,
           prompt: `Texto do formulário de CAT:\n\n${textoPdf}`,
@@ -224,6 +227,8 @@ export async function lerCatDoPdf(
       if (outros.length) avisos.push(`Campo ${campo.n} (CID-10): vieram ${outros.length + 1} CIDs; ficou o primeiro (${primeiro}) — os outros: ${outros.join(", ")}.`)
     } else if (campo.coluna === "hora_acidente" || campo.coluna === "hora_atendimento" || campo.coluna === "horas_trabalhadas_antes") {
       valor = hora(bruto)
+    } else if (campo.coluna === "numero_cat" || campo.coluna === "recibo_esocial") {
+      valor = n.numeroCatEsocial(bruto)
     }
     if (valor) valores[nomeCampo(campo)] = valor
   }

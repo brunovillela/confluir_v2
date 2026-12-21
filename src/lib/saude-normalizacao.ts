@@ -168,3 +168,15 @@ export function cid(v: string | null | undefined): string | null {
 export function semCodigo(bruto: string | null, codigo: string | null): boolean {
   return nz(bruto) !== null && codigo === null
 }
+
+/**
+ * Número da CAT do eSocial: "1.1." + 19 dígitos (1.174 das 1.209 CATs nesse
+ * padrão, medido em 21/12/2026). Lendo pela imagem, o modelo às vezes come um
+ * dos zeros à esquerda ("1.1.000000044…" no lugar de "1.1.0000000044…");
+ * completa os zeros até 19. Mais de 19 dígitos significativos fica como veio.
+ */
+export function numeroCatEsocial(bruto: string): string {
+  const m = /^1\.1\.(0*)(\d+)$/.exec(bruto.replace(/\s+/g, ""))
+  if (!m || m[1].length + m[2].length >= 19 || m[2].length > 19) return bruto
+  return `1.1.${m[2].padStart(19, "0")}`
+}
