@@ -18,6 +18,7 @@ import {
 } from "@/lib/retrospectiva/textos"
 import { cn } from "@/lib/utils"
 
+import { marcarRetrospectivaVistaAction } from "./actions"
 import { ICONE_CASA, ICONE_CURIOSIDADE, ICONE_ENTIDADE, ICONE_MARCO, ICONE_METRICA, ICONE_MODULO, ICONE_PERFIL } from "./icones"
 
 type CardId = "abertura" | "casa" | "entidade" | "traduzido" | "curiosidades" | "marco" | "perfil"
@@ -86,6 +87,12 @@ export function Stories({
 
   const avancar = useCallback(() => setAtual((i) => Math.min(i + 1, cards.length - 1)), [cards.length])
   const voltar = useCallback(() => setAtual((i) => Math.max(i - 1, 0)), [])
+
+  // Abriu a sua: a faixa "Sua Retrospectiva chegou!" sai do painel (rever
+  // fica no Meu perfil). Só no navegador, para um prefetch não contar.
+  useEffect(() => {
+    marcarRetrospectivaVistaAction().catch(() => undefined)
+  }, [])
 
   useEffect(() => {
     if (!automatico) return

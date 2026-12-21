@@ -1522,6 +1522,7 @@ modulo,tabela,coluna,categoria,titulares,descricao
 "plataforma","retrospectiva_resumos","usuario_id","identificacao","funcionários (2026); diretores e filiados previstos","A pessoa (funcionário ou diretor)."
 "plataforma","retrospectiva_resumos","filiacao_id","identificacao","funcionários (2026); diretores e filiados previstos","O filiado (previsto para 2027)."
 "plataforma","retrospectiva_resumos","cards","trabalhista","funcionários (2026); diretores e filiados previstos","Conteúdo dos cards: tempo de casa (anos, sem a data de admissão), números da entidade, métricas pessoais, curiosidades (mês, primeiro dia, módulo), marco e perfil."
+"plataforma","retrospectiva_resumos","vista_em","identificacao","funcionários (2026); diretores e filiados previstos","Quando a própria pessoa abriu a sua retrospectiva pela primeira vez: a faixa do painel deixa de aparecer para ela."
 "representacao","reuniao_ata","","identificacao;sensivel_sindical","diretores e participantes","Ata de reunião da diretoria, conselho fiscal ou assembleia, ligada ao mandato, com pauta, resumo, presentes e o PDF; as deliberações ficam em reuniao_deliberacao."
 "representacao","reuniao_ata","resumo","identificacao","diretores e participantes","Breve resumo da reunião (o que se discutiu). As decisões ficam em reuniao_deliberacao, com situação e sigilo."
 "representacao","reuniao_ata","presentes","sensivel_sindical","diretores e participantes","Nomes dos presentes em reunião de órgão sindical."

@@ -5,7 +5,7 @@ import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import { lerAcoesDoAno, lerAgregadosDoAno, lerPublico } from "@/lib/db/retrospectiva-fontes"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { calcularRetrospectiva, totaisDaEdicao, type Marco, type ResumoRetrospectiva } from "@/lib/retrospectiva/calculo"
-import { VERSAO_RESUMO, type Publico } from "@/lib/retrospectiva/config"
+import { avisoPainelAte, mostrarAvisoNoPainel, VERSAO_RESUMO, type Publico } from "@/lib/retrospectiva/config"
 import { createAdminClient, createClienteDaPropriaPessoa } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -27,6 +27,9 @@ export type Edicao = {
   calculadaAte: string | null
   liberadaEm: string | null
   avisoEm: string | null
+  /** Último dia da faixa no painel (o definido pela Gestão ou o padrão). */
+  avisoPainelAte: string
+  avisoPainelAteDefinido: boolean
 }
 
 export type MarcoCadastrado = Marco & { id: string }
@@ -46,6 +49,8 @@ function edicaoDe(l: Record<string, unknown> | null): Edicao | null {
     calculadaAte: (l.calculada_ate as string) ?? null,
     liberadaEm: (l.liberada_em as string) ?? null,
     avisoEm: (l.aviso_em as string) ?? null,
+    avisoPainelAte: avisoPainelAte(Number(l.ano), (l.aviso_painel_ate as string | null) ?? null),
+    avisoPainelAteDefinido: Boolean(l.aviso_painel_ate),
   }
 }
 
@@ -67,7 +72,7 @@ export async function situacaoDaRetrospectiva(ano = ANO_RETROSPECTIVA): Promise<
   const empId = await tenantAtual()
   const { data, error } = await admin
     .from("retrospectiva_edicoes")
-    .select("ano, calculada_em, calculada_ate, liberada_em, aviso_em, total_pessoas, total_abaixo_do_piso")
+    .select("ano, calculada_em, calculada_ate, liberada_em, aviso_em, aviso_painel_ate, total_pessoas, total_abaixo_do_piso")
     .eq("emp_proprietaria_id", empId)
     .eq("ano", ano)
     .eq("publico", PUBLICO_RETROSPECTIVA)
@@ -279,14 +284,55 @@ export async function meuResumo(ano = ANO_RETROSPECTIVA): Promise<ResumoRetrospe
   return cards && cards.versao === VERSAO_RESUMO ? cards : null
 }
 
-/** A pessoa logada tem retrospectiva liberada? (só a contagem, sem o conteúdo) */
-export async function temMinhaRetrospectiva(ano = ANO_RETROSPECTIVA): Promise<boolean> {
+/**
+ * A pessoa logada tem retrospectiva liberada, e a faixa do painel ainda
+ * aparece para ela? Lê só a existência e a data em que abriu, nunca o
+ * conteúdo. A faixa sai quando ela abre a sua ou passa o último dia definido.
+ */
+export async function minhaRetrospectiva(ano = ANO_RETROSPECTIVA): Promise<{ tem: boolean; avisar: boolean }> {
   const cliente = await createClienteDaPropriaPessoa()
-  if (!cliente) return false
-  const { count, error } = await cliente
+  if (!cliente) return { tem: false, avisar: false }
+  const [{ data, error }, { data: edicao }] = await Promise.all([
+    cliente.from("retrospectiva_resumos").select("vista_em").eq("ano", ano).eq("publico", PUBLICO_RETROSPECTIVA).maybeSingle(),
+    cliente.from("retrospectiva_edicoes").select("aviso_painel_ate").eq("ano", ano).eq("publico", PUBLICO_RETROSPECTIVA).maybeSingle(),
+  ])
+  if (error || !data) return { tem: false, avisar: false }
+  const ate = avisoPainelAte(ano, (edicao?.aviso_painel_ate as string | null) ?? null)
+  const avisar = mostrarAvisoNoPainel({ tem: true, vistaEm: (data.vista_em as string | null) ?? null, hoje: hojeSP(), ate })
+  return { tem: true, avisar }
+}
+
+/** Marca que a pessoa abriu a sua retrospectiva (só a primeira vez conta). */
+export async function marcarMinhaRetrospectivaVista(usuarioId: string, ano = ANO_RETROSPECTIVA): Promise<void> {
+  // Resumos não têm política de escrita: grava o servidor, com a entidade e a
+  // pessoa da sessão explícitas.
+  const admin = await createAdminClient()
+  const { error } = await admin
     .from("retrospectiva_resumos")
-    .select("id", { count: "exact", head: true })
+    .update({ vista_em: new Date().toISOString() })
+    .eq("emp_proprietaria_id", await tenantAtual())
     .eq("ano", ano)
     .eq("publico", PUBLICO_RETROSPECTIVA)
-  return !error && (count ?? 0) > 0
+    .eq("usuario_id", usuarioId)
+    .is("vista_em", null)
+  if (error && !esquemaAusente(error)) console.error("retrospectiva (marcar vista):", error)
+}
+
+/** Gestão: último dia da faixa no painel (null volta ao padrão). */
+export async function definirAvisoPainelAte(data: string | null, ano = ANO_RETROSPECTIVA): Promise<string | null> {
+  if (data !== null) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return "Informe uma data válida."
+    if (data < `${ano}-12-01` || data > `${ano + 1}-12-31`) return `Escolha um dia entre 01/12/${ano} e 31/12/${ano + 1}.`
+  }
+  const admin = await createAdminClient()
+  const { data: linhas, error } = await admin
+    .from("retrospectiva_edicoes")
+    .update({ aviso_painel_ate: data })
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("ano", ano)
+    .eq("publico", PUBLICO_RETROSPECTIVA)
+    .select("id")
+  if (error) return mensagemErro(error)
+  if (!linhas?.length) return "Calcule a retrospectiva antes de definir o prazo do aviso."
+  return null
 }

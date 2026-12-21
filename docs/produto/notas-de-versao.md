@@ -4,11 +4,18 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 21/12/2026 — Custeio: dois níveis de acesso, convidado do cadastro de fornecedores e custeios no prontuário e no Meu perfil
+## 21/12/2026 — Custeio: dois níveis de acesso e convidado do cadastro de fornecedores; Retrospectiva 2026: votos nas assembleias e prazo da faixa no painel; Pergunte à IA: ocultar por 7 dias
+
+### Geral
+
+- Retrospectiva 2026: a faixa "Sua Retrospectiva chegou!" do painel some para quem já abriu a sua e, para todos, depois do prazo definido pela administração (padrão: 31/01/2027).
+- Pergunte à IA: o x do ícone flutuante agora o oculta por 7 dias (depois ele volta sozinho), com um aviso que permite Desfazer na hora, caso o clique tenha sido sem querer.
+- Retrospectiva 2026: o card dos números da entidade passa a mostrar também os votos de trabalhadores nas assembleias do ano (só o total; ninguém é identificado). Aparece depois que a administração recalcular.
 
 ### Meu perfil
 
 - Minha diretoria: o quadro Custeios em meu nome virou Meus custeios, com os custeios de qualquer mandato e, ao clicar, as parcelas com vencimento, valor e situação.
+- Conexões e atalhos: novo atalho Minha Retrospectiva 2026, para rever a sua quando quiser, mesmo depois que a faixa sair do painel.
 
 ### Filiados
 
@@ -21,19 +28,14 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Custeio institucional: o Convidado externo sai do cadastro de fornecedores, com busca por nome ou CPF, e usa o Pix e as contas de lá. Cadastrar convidado grava a pessoa como fornecedor pessoa física (ou reaproveita o CPF que já está lá) e volta ao Novo custeio com ela escolhida. O botão Convidados saiu da lista.
 - Custeio institucional: o custeio submetido entra na caixa de entrada de quem autoriza (Custeios aguardando sua autorização, com o atalho para a lista filtrada) e sai dela quando é decidido; os vencidos (primeiro vencimento já passado) e os parados há mais de 7 dias aparecem à frente, em destaque. O aviso Custeio institucional submetido para autorização pode chegar por e-mail, Telegram ou celular, conforme Meu perfil → Avisos.
 
+### Gestão
+
+- Retrospectiva do ano: novo campo Faixa no painel até, que define o último dia do aviso no painel (em branco, 31 de janeiro do ano seguinte).
+
 ### Manual
 
 - Custeio institucional: novas seções Quem vê o quê e Onde o custeio aparece para o beneficiário; Convidados refeita para o cadastro de fornecedores. Prontuários e Meu perfil explicam os quadros de custeio.
-
-## 21/12/2026 — Retrospectiva 2026: os votos nas assembleias entre os números da entidade; Pergunte à IA: ocultar o ícone vale por 7 dias
-
-### Geral
-
-- Pergunte à IA: o x do ícone flutuante agora o oculta por 7 dias (depois ele volta sozinho), com um aviso que permite Desfazer na hora, caso o clique tenha sido sem querer.
-- Retrospectiva 2026: o card dos números da entidade passa a mostrar também os votos de trabalhadores nas assembleias do ano (só o total; ninguém é identificado). Aparece depois que a administração recalcular.
-
-### Manual
-
+- Gestão → Retrospectiva do ano: explica até quando a faixa fica no painel e onde rever a retrospectiva depois.
 - Introdução → Suporte: explica o prazo de 7 dias e o Desfazer do ícone do Pergunte à IA.
 - Gestão → Retrospectiva do ano: explica os números da entidade e como os votos são contados.
 

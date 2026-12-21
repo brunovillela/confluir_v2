@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { requirePermissao } from "@/lib/auth"
-import { calcularEdicao, criarMarco, enviarAvisoDaEdicao, excluirMarco, liberarEdicao } from "@/lib/db/retrospectiva"
+import { calcularEdicao, criarMarco, definirAvisoPainelAte, enviarAvisoDaEdicao, excluirMarco, liberarEdicao } from "@/lib/db/retrospectiva"
 
 /**
  * Gestão → Retrospectiva do ano: só a gestão do sistema. Nenhuma ação aqui
@@ -64,4 +64,13 @@ export async function avisarAction(): Promise<{ erro?: string; ok?: string }> {
       ? `Aviso enviado a ${r.avisados} ${r.avisados === 1 ? "pessoa" : "pessoas"} (sino; Telegram, e-mail e celular para quem ligou o aviso).`
       : "Ninguém novo para avisar: quem já recebeu não recebe de novo.",
   }
+}
+
+/** Último dia da faixa no painel; vazio volta ao padrão (31/01 do ano seguinte). */
+export async function avisoPainelAteAction(data: string): Promise<{ erro?: string; ok?: string }> {
+  await quem()
+  const erro = await definirAvisoPainelAte(data.trim() || null)
+  if (erro) return { erro }
+  revalidatePath("/painel", "layout")
+  return { ok: "Prazo do aviso salvo." }
 }

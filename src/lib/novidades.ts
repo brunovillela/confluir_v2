@@ -65,7 +65,7 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-21",
-    titulo: "Custeio: dois níveis de acesso, convidado do cadastro de fornecedores e custeios no prontuário e no Meu perfil",
+    titulo: "Custeio: dois níveis de acesso e convidado do cadastro de fornecedores; Retrospectiva 2026: votos nas assembleias e prazo da faixa no painel; Pergunte à IA: ocultar por 7 dias",
     itens: [
       { modulo: "Institucional", texto: "Custeio institucional: dois níveis de acesso. Quem tem só Lançar e editar vê os custeios que cadastrou (lista, quadros, CSV e página de cada um); com a nova permissão Ver os lançamentos de todos, vê os de qualquer pessoa. Quem autoriza vê todos. Quem já usava o custeio recebeu a permissão nova, e as Finalidades só se editam no nível superior." },
       { modulo: "Institucional", texto: "Custeio institucional: o tipo de beneficiário Filiado (demitido político) passa a se chamar Filiado." },
@@ -74,12 +74,10 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Filiados", texto: "Prontuário: o filiado beneficiário de custeio institucional ganha o quadro Custeios, com as parcelas e o que já foi pago, e a linha do tempo registra o custeio submetido para autorização, autorizado, reprovado ou cancelado." },
       { modulo: "Meu perfil", texto: "Minha diretoria: o quadro Custeios em meu nome virou Meus custeios, com os custeios de qualquer mandato e, ao clicar, as parcelas com vencimento, valor e situação." },
       { modulo: "Manual", texto: "Custeio institucional: novas seções Quem vê o quê e Onde o custeio aparece para o beneficiário; Convidados refeita para o cadastro de fornecedores. Prontuários e Meu perfil explicam os quadros de custeio." },
-    ],
-  },
-  {
-    id: "2026-12-21",
-    titulo: "Retrospectiva 2026: os votos nas assembleias entre os números da entidade; Pergunte à IA: ocultar o ícone vale por 7 dias",
-    itens: [
+      { modulo: "Geral", texto: "Retrospectiva 2026: a faixa \"Sua Retrospectiva chegou!\" do painel some para quem já abriu a sua e, para todos, depois do prazo definido pela administração (padrão: 31/01/2027)." },
+      { modulo: "Meu perfil", texto: "Conexões e atalhos: novo atalho Minha Retrospectiva 2026, para rever a sua quando quiser, mesmo depois que a faixa sair do painel." },
+      { modulo: "Gestão", texto: "Retrospectiva do ano: novo campo Faixa no painel até, que define o último dia do aviso no painel (em branco, 31 de janeiro do ano seguinte)." },
+      { modulo: "Manual", texto: "Gestão → Retrospectiva do ano: explica até quando a faixa fica no painel e onde rever a retrospectiva depois." },
       { modulo: "Geral", texto: "Pergunte à IA: o x do ícone flutuante agora o oculta por 7 dias (depois ele volta sozinho), com um aviso que permite Desfazer na hora, caso o clique tenha sido sem querer." },
       { modulo: "Manual", texto: "Introdução → Suporte: explica o prazo de 7 dias e o Desfazer do ícone do Pergunte à IA." },
       { modulo: "Geral", texto: "Retrospectiva 2026: o card dos números da entidade passa a mostrar também os votos de trabalhadores nas assembleias do ano (só o total; ninguém é identificado). Aparece depois que a administração recalcular." },

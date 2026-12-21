@@ -15,7 +15,7 @@ import { requireSessaoPainel, type SessaoPainel } from "@/lib/auth"
 import { climaDasSedes } from "@/lib/db/clima"
 import { departamentosCoordenados } from "@/lib/db/coordenador"
 import { quadroParaDiaria } from "@/lib/db/diarias-diretoria"
-import { ANO_RETROSPECTIVA, temMinhaRetrospectiva } from "@/lib/db/retrospectiva"
+import { ANO_RETROSPECTIVA, minhaRetrospectiva } from "@/lib/db/retrospectiva"
 import { ehDiretor, temDecisoes } from "@/lib/db/diretor-home"
 import { pendenciasCarimbadas, SEM_PENDENCIAS } from "@/lib/db/pendencias-carimbadas"
 import { buscarCondutorDoUsuario } from "@/lib/db/veiculos"
@@ -78,7 +78,7 @@ export default async function PainelPage({
     quadroParaDiaria(uid).catch(() => null),
     climaDasSedes().catch(() => []),
     cookies(),
-    temMinhaRetrospectiva().catch(() => false),
+    minhaRetrospectiva().catch(() => ({ tem: false, avisar: false })),
   ])
   const veIndicadores = podeAcessar(sessao.permissoes, "configuracoes", CHAVES_INDICADORES)
 
@@ -128,7 +128,8 @@ export default async function PainelPage({
         </div>
       </div>
 
-      {retrospectiva && (
+      {/* Some para quem já abriu a sua e depois do prazo da Gestão; rever fica no Meu perfil. */}
+      {retrospectiva.avisar && (
         <Link
           href="/painel/retrospectiva"
           className="bg-primary text-primary-foreground flex items-center gap-3 rounded-lg px-4 py-3 shadow-sm hover:opacity-95"

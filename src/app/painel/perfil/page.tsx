@@ -30,6 +30,7 @@ import {
   BadgeCheck,
   Building2,
   Mail,
+  PartyPopper,
   Pencil,
   Star,
 } from "lucide-react"
@@ -48,6 +49,7 @@ import { usuarioTemCartao } from "@/lib/db/compras-pagamento"
 import { contarRemessasDiaria } from "@/lib/db/diarias-historico"
 import { temHistoricoDeVeiculo } from "@/lib/db/veiculos-condutor"
 import { temPlanoSaude } from "@/lib/db/plano-saude"
+import { ANO_RETROSPECTIVA, minhaRetrospectiva } from "@/lib/db/retrospectiva"
 import { resumoMinhasTarefas } from "@/lib/db/nucleo"
 import { areaDoDiretor, diretoriaDoUsuario } from "@/lib/db/perfil-diretor"
 import {
@@ -249,7 +251,7 @@ export default async function PerfilPage({
 }) {
   const { usuario, permissoes } = await requireSessaoPainel()
   const { area: avisoArea } = await searchParams
-  const [perfil, telefones, enderecos, temCaixa, temCartao, remessasAnteriores, temVeiculos, minhasTarefas, temPlano] = await Promise.all([
+  const [perfil, telefones, enderecos, temCaixa, temCartao, remessasAnteriores, temVeiculos, minhasTarefas, temPlano, retrospectiva] = await Promise.all([
     obterPerfil(usuario.id),
     listarTelefones(usuario.id),
     listarEnderecos(usuario.id),
@@ -259,6 +261,7 @@ export default async function PerfilPage({
     temHistoricoDeVeiculo(usuario.id).catch(() => false),
     resumoMinhasTarefas(String(usuario.id)).catch(() => ({ abertas: 0, atrasadas: 0, seguidos: 0 })),
     temPlanoSaude(String(usuario.id), hojeSP()).catch(() => false),
+    minhaRetrospectiva().catch(() => ({ tem: false, avisar: false })),
   ])
   if (!perfil) return null
 
@@ -681,6 +684,15 @@ export default async function PerfilPage({
       <div>
         <h2 className="text-lg font-semibold">Conexões e atalhos</h2>
         <div className={`mt-4 ${GRADE_AREAS}`}>
+          {/* A faixa do painel tem prazo; aqui a pessoa revê a sua enquanto a edição estiver liberada. */}
+          {retrospectiva.tem && (
+            <CartaoArea
+              titulo={`Minha Retrospectiva ${ANO_RETROSPECTIVA}`}
+              descricao="Reveja como foi o seu ano no sindicato"
+              href="/painel/retrospectiva"
+              icone={PartyPopper}
+            />
+          )}
           {(perfil.funcionarioAtivo ||
             diretoria ||
             podeAcessar(permissoes, "viagens_solicitar_terceiros")) && (

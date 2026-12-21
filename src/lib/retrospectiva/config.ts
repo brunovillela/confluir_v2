@@ -270,3 +270,22 @@ export const REGRAS = {
 
 /** Versão do formato do resumo gravado (sobe quando o JSON muda). */
 export const VERSAO_RESUMO = 2
+
+/**
+ * Até quando a faixa "Sua Retrospectiva chegou!" fica no painel (21/12/2026):
+ * a Gestão define o último dia; sem definição, 31 de janeiro do ano seguinte.
+ * Depois disso, e para quem já abriu a sua, a faixa sai — a retrospectiva
+ * continua aberta pelo Meu perfil.
+ */
+export function avisoPainelAtePadrao(ano: number): string {
+  return `${ano + 1}-01-31`
+}
+
+export function avisoPainelAte(ano: number, definido: string | null | undefined): string {
+  return definido && /^\d{4}-\d{2}-\d{2}$/.test(definido) ? definido : avisoPainelAtePadrao(ano)
+}
+
+/** A faixa aparece? Só para quem tem retrospectiva, ainda não abriu e dentro do prazo. */
+export function mostrarAvisoNoPainel(p: { tem: boolean; vistaEm: string | null; hoje: string; ate: string }): boolean {
+  return p.tem && !p.vistaEm && p.hoje <= p.ate
+}

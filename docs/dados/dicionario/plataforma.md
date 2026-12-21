@@ -1237,6 +1237,7 @@ Edição da Retrospectiva do ano por entidade e público: quando foi calculada, 
 | `aviso_em` | timestamp with time zone | sim |  |  |  |  |
 | `aviso_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem enviou o aviso de lançamento. |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `aviso_painel_ate` | date | sim |  |  |  | Último dia em que a faixa da Retrospectiva aparece no painel. Nulo = 31 de janeiro do ano seguinte. Depois dela a retrospectiva segue disponível no Meu perfil. |
 
 Únicas: `UNIQUE (emp_proprietaria_id, ano, publico)`
 
@@ -1284,6 +1285,7 @@ Resumo da Retrospectiva de cada pessoa (JSON dos cards: contagens, dias e perfil
 | `filiacao_id` | uuid | sim |  | → filiacoes (**cascade**) | identificação | O filiado (previsto para 2027). |
 | `cards` | jsonb | não |  |  | trabalhista | Conteúdo dos cards: tempo de casa (anos, sem a data de admissão), números da entidade, métricas pessoais, curiosidades (mês, primeiro dia, módulo), marco e perfil. |
 | `calculado_em` | timestamp with time zone | não | `now()` |  |  |  |
+| `vista_em` | timestamp with time zone | sim |  |  | identificação | Quando a própria pessoa abriu a sua retrospectiva pela primeira vez: a faixa do painel deixa de aparecer para ela. |
 
 Únicas: `UNIQUE (emp_proprietaria_id, ano, publico, usuario_id)`
 

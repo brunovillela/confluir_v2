@@ -9,9 +9,9 @@ import { requirePermissao } from "@/lib/auth"
 import { ANO_RETROSPECTIVA, situacaoDaRetrospectiva } from "@/lib/db/retrospectiva"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { AVISO_INDISPONIVEL } from "@/lib/mensagens-sistema"
-import { REGRAS } from "@/lib/retrospectiva/config"
+import { avisoPainelAtePadrao, REGRAS } from "@/lib/retrospectiva/config"
 
-import { AcoesEdicao, ListaMarcos, NovoMarco } from "./retrospectiva-forms"
+import { AcoesEdicao, AvisoPainelAte, ListaMarcos, NovoMarco } from "./retrospectiva-forms"
 
 export const metadata: Metadata = { title: "Retrospectiva do ano — Confluir" }
 
@@ -83,8 +83,21 @@ export default async function RetrospectivaGestaoPage() {
                 <dd>{edicao?.liberadaEm ? formatarDataHora(edicao.liberadaEm) : "Não: ninguém vê ainda"}</dd>
                 <dt className="text-muted-foreground">Aviso</dt>
                 <dd>{edicao?.avisoEm ? `Enviado em ${formatarDataHora(edicao.avisoEm)}` : "Não enviado"}</dd>
+                <dt className="text-muted-foreground">Faixa no painel</dt>
+                <dd>
+                  {edicao
+                    ? `Até ${formatarData(edicao.avisoPainelAte)}${edicao.avisoPainelAteDefinido ? "" : " (padrão)"}; some antes para quem já abriu a sua`
+                    : "Depois do cálculo"}
+                </dd>
               </dl>
               <AcoesEdicao calculada={Boolean(edicao?.calculadaEm)} liberada={Boolean(edicao?.liberadaEm)} />
+              {edicao?.calculadaEm && (
+                <AvisoPainelAte
+                  ano={ano}
+                  valor={edicao.avisoPainelAteDefinido ? edicao.avisoPainelAte : ""}
+                  padrao={avisoPainelAtePadrao(ano)}
+                />
+              )}
             </CardContent>
           </Card>
         </div>

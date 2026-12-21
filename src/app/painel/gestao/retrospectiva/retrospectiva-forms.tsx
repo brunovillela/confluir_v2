@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { formatarData } from "@/lib/formato"
 
-import { avisarAction, calcularAction, criarMarcoAction, excluirMarcoAction, liberarAction } from "./actions"
+import { avisarAction, avisoPainelAteAction, calcularAction, criarMarcoAction, excluirMarcoAction, liberarAction } from "./actions"
 
 type Marco = { id: string; titulo: string; inicio: string; fim: string }
 
@@ -163,5 +163,47 @@ export function AcoesEdicao({ calculada, liberada }: { calculada: boolean; liber
       </div>
       <Mensagem erro={msg.erro} ok={msg.ok} />
     </div>
+  )
+}
+
+/** Último dia da faixa "Sua Retrospectiva chegou!" no painel. Vazio = o padrão. */
+export function AvisoPainelAte({ ano, valor, padrao }: { ano: number; valor: string; padrao: string }) {
+  const router = useRouter()
+  const [pendente, iniciar] = useTransition()
+  const [msg, setMsg] = useState<{ erro?: string | null; ok?: string | null }>({})
+  return (
+    <form
+      className="space-y-2 rounded-md border p-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const data = String(new FormData(e.currentTarget).get("aviso_ate") ?? "")
+        iniciar(async () => {
+          const r = await avisoPainelAteAction(data)
+          setMsg({ erro: r.erro ?? null, ok: r.ok ?? null })
+          router.refresh()
+        })
+      }}
+    >
+      <div className="space-y-1">
+        <Label htmlFor="aviso-ate">Faixa no painel até</Label>
+        <Input
+          id="aviso-ate"
+          name="aviso_ate"
+          type="date"
+          defaultValue={valor}
+          min={`${ano}-12-01`}
+          max={`${ano + 1}-12-31`}
+          className="w-44"
+        />
+        <p className="text-muted-foreground text-xs">
+          Em branco, vale {formatarData(padrao)}. Depois desse dia a faixa sai do painel de todos; quem já abriu a sua não a vê
+          mais. A retrospectiva continua no Meu perfil de cada um.
+        </p>
+      </div>
+      <Mensagem erro={msg.erro} ok={msg.ok} />
+      <Button type="submit" size="sm" variant="outline" disabled={pendente}>
+        Salvar prazo
+      </Button>
+    </form>
   )
 }
