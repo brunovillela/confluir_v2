@@ -65,8 +65,10 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-21",
-    titulo: "Retrospectiva 2026: os votos nas assembleias entre os números da entidade",
+    titulo: "Retrospectiva 2026: os votos nas assembleias entre os números da entidade; Pergunte à IA: ocultar o ícone vale por 7 dias",
     itens: [
+      { modulo: "Geral", texto: "Pergunte à IA: o x do ícone flutuante agora o oculta por 7 dias (depois ele volta sozinho), com um aviso que permite Desfazer na hora, caso o clique tenha sido sem querer." },
+      { modulo: "Manual", texto: "Introdução → Suporte: explica o prazo de 7 dias e o Desfazer do ícone do Pergunte à IA." },
       { modulo: "Geral", texto: "Retrospectiva 2026: o card dos números da entidade passa a mostrar também os votos de trabalhadores nas assembleias do ano (só o total; ninguém é identificado). Aparece depois que a administração recalcular." },
       { modulo: "Manual", texto: "Gestão → Retrospectiva do ano: explica os números da entidade e como os votos são contados." },
     ],

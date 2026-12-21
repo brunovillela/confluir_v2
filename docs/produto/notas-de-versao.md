@@ -4,14 +4,16 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 21/12/2026 — Retrospectiva 2026: os votos nas assembleias entre os números da entidade
+## 21/12/2026 — Retrospectiva 2026: os votos nas assembleias entre os números da entidade; Pergunte à IA: ocultar o ícone vale por 7 dias
 
 ### Geral
 
+- Pergunte à IA: o x do ícone flutuante agora o oculta por 7 dias (depois ele volta sozinho), com um aviso que permite Desfazer na hora, caso o clique tenha sido sem querer.
 - Retrospectiva 2026: o card dos números da entidade passa a mostrar também os votos de trabalhadores nas assembleias do ano (só o total; ninguém é identificado). Aparece depois que a administração recalcular.
 
 ### Manual
 
+- Introdução → Suporte: explica o prazo de 7 dias e o Desfazer do ícone do Pergunte à IA.
 - Gestão → Retrospectiva do ano: explica os números da entidade e como os votos são contados.
 
 ## 19/12/2026 — Retrospectiva 2026 dos funcionários; Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata, e cadastro guiado

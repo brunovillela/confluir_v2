@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent }
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { BookOpen, BotMessageSquare, Loader2, SendHorizontal, X } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import type { FonteAjuda } from "@/lib/ajuda/fontes"
@@ -12,14 +13,24 @@ import { Textarea } from "@/components/ui/textarea"
 /** Evento do menu "?" que abre o painel, mesmo com o ícone oculto. */
 export const EVENTO_ABRIR_PERGUNTA = "confluir:perguntar-ia"
 
+/**
+ * Ocultar o ícone vale por 7 dias naquele navegador; depois ele volta sozinho,
+ * para um clique sem querer no x não sumir com a ajuda de vez (21/12/2026).
+ * Guarda o instante em que foi oculto. O valor antigo "1" (oculto para sempre)
+ * não é um instante válido e conta como vencido: o ícone volta.
+ */
 const CHAVE_OCULTO = "confluir:pergunta-ia-oculta"
+const DIAS_OCULTO = 7
+const PRAZO_OCULTO_MS = DIAS_OCULTO * 24 * 60 * 60 * 1000
 const EVENTO_OCULTO = "confluir:pergunta-ia-oculta-mudou"
 /** Telões de congresso: a tela é projetada, sem nada por cima. */
 const TELAO = /^\/painel\/representacao\/congressos\/[^/]+\/(telao|sala)(\/|$)/
 
 function lerOculto(): boolean {
   try {
-    return window.localStorage.getItem(CHAVE_OCULTO) === "1"
+    const desde = Number(window.localStorage.getItem(CHAVE_OCULTO))
+    // Abaixo de 1e12 não é um instante em ms (ex.: o "1" antigo).
+    return desde > 1e12 && Date.now() - desde < PRAZO_OCULTO_MS
   } catch {
     return false
   }
@@ -27,12 +38,22 @@ function lerOculto(): boolean {
 
 function gravarOculto(oculto: boolean) {
   try {
-    if (oculto) window.localStorage.setItem(CHAVE_OCULTO, "1")
+    if (oculto) window.localStorage.setItem(CHAVE_OCULTO, String(Date.now()))
     else window.localStorage.removeItem(CHAVE_OCULTO)
   } catch {
     // sem storage: o ícone não fica oculto
   }
   window.dispatchEvent(new Event(EVENTO_OCULTO))
+}
+
+/** Oculta pelo x ou pelo pé do painel, com aviso e Desfazer. */
+function ocultarComAviso() {
+  gravarOculto(true)
+  toast(`Ícone do Pergunte à IA oculto por ${DIAS_OCULTO} dias`, {
+    description: "Para trazê-lo antes, abra ? → Pergunte à IA → Mostrar ícone.",
+    duration: 10_000,
+    action: { label: "Desfazer", onClick: () => gravarOculto(false) },
+  })
 }
 
 function assinarOculto(aoMudar: () => void) {
@@ -163,9 +184,9 @@ export function PerguntaFlutuante() {
           type="button"
           variant="outline"
           size="icon-xs"
-          onClick={() => gravarOculto(true)}
-          aria-label="Ocultar o ícone do Pergunte à IA"
-          dica="Ocultar (volta pelo menu ?)"
+          onClick={ocultarComAviso}
+          aria-label={`Ocultar o ícone do Pergunte à IA por ${DIAS_OCULTO} dias`}
+          dica={`Ocultar por ${DIAS_OCULTO} dias`}
           className="text-muted-foreground dark:bg-background pointer-events-none absolute -top-1.5 -right-1.5 size-5 rounded-full opacity-0 shadow-sm group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
         >
           <X className="size-3" />
@@ -256,7 +277,7 @@ export function PerguntaFlutuante() {
         </div>
         <div className="text-muted-foreground flex items-center justify-between gap-2 px-1 text-2xs">
           <span>Cada pergunta é independente.</span>
-          <Button type="button" variant="link" size="xs" className="text-muted-foreground hover:text-foreground h-auto px-0 text-2xs font-normal" onClick={() => gravarOculto(!oculto)}>
+          <Button type="button" variant="link" size="xs" className="text-muted-foreground hover:text-foreground h-auto px-0 text-2xs font-normal" onClick={() => (oculto ? gravarOculto(false) : ocultarComAviso())}>
             {oculto ? "Mostrar ícone" : "Ocultar ícone"}
           </Button>
         </div>
