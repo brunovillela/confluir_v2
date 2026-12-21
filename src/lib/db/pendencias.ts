@@ -653,13 +653,39 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
 
   // Custeio institucional (21/12/2026): custeio submetido espera quem autoriza.
   if (p["custeio_institucional_autorizacao"] === true) {
+    const aguardando = (q: Consulta) => head(q).eq("situacao", "aguardando_autorizacao").not("excluido", "is", true)
+    const hoje = hojeSP()
+    // Parado (21/12/2026): à frente da fila comum, como as ordens vencidas.
+    // Vencido = o primeiro vencimento já passou e ninguém decidiu.
+    fontes.push({
+      chave: "custeios_vencidos_autorizacao",
+      titulo: "Custeios vencidos esperando sua autorização",
+      descricao: "O primeiro vencimento já passou — autorize ou reprove",
+      href: "/painel/institucional/custeios?situacao=aguardando_autorizacao",
+      tabela: "institucional_custeios",
+      montar: (q) => aguardando(q).lt("primeiro_vencimento", hoje),
+    })
+    // Sem decisão há mais de DIAS_PARADA dias (e ainda não vencido, para não
+    // contar duas vezes). Aguardando, o custeio não se edita: o updated_at é
+    // o da submissão (ou do último anexo da formalização).
+    fontes.push({
+      chave: "custeios_parados_autorizacao",
+      titulo: `Custeios esperando autorização há mais de ${DIAS_PARADA} dias`,
+      descricao: "Submetidos e ainda sem decisão",
+      href: "/painel/institucional/custeios?situacao=aguardando_autorizacao",
+      tabela: "institucional_custeios",
+      montar: (q) =>
+        aguardando(q)
+          .lt("updated_at", dataLimiteParada())
+          .or(`primeiro_vencimento.is.null,primeiro_vencimento.gte.${hoje}`),
+    })
     fontes.push({
       chave: "custeios_autorizar",
       titulo: "Custeios aguardando sua autorização",
       descricao: "Custeios institucionais submetidos — autorize ou reprove",
       href: "/painel/institucional/custeios?situacao=aguardando_autorizacao",
       tabela: "institucional_custeios",
-      montar: (q) => head(q).eq("situacao", "aguardando_autorizacao").not("excluido", "is", true),
+      montar: (q) => aguardando(q),
     })
   }
 

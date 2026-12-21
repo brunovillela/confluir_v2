@@ -183,8 +183,8 @@ export const AREAS_CAIXA: readonly AreaCaixa[] = [
   {
     id: "custeio_autorizacao",
     nome: "Custeio institucional — autorização",
-    descricao: "Custeios submetidos aguardando autorização.",
-    filas: ["custeios_autorizar"],
+    descricao: "Custeios submetidos aguardando autorização, com os vencidos e os parados à frente.",
+    filas: ["custeios_vencidos_autorizacao", "custeios_parados_autorizacao", "custeios_autorizar"],
     acesso: ["custeio_institucional_autorizacao"],
   },
   {
@@ -235,6 +235,8 @@ export const AREAS_CAIXA: readonly AreaCaixa[] = [
 export const NOMES_FILAS: Readonly<Record<string, string>> = {
   ferias: "Férias a autorizar",
   custeios_autorizar: "Custeios a autorizar",
+  custeios_vencidos_autorizacao: "Custeios vencidos sem autorização",
+  custeios_parados_autorizacao: "Custeios parados na autorização",
   faltas: "Faltas justificadas",
   reembolsos_pessoal: "Reembolsos dos funcionários",
   diarias: "Diárias dos funcionários",
