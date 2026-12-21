@@ -50,7 +50,6 @@ export type CusteioInicial = {
   tipo_beneficiario: string
   diretoria_integrante_id: string | null
   filiacao_id: string | null
-  convidado_id: string | null
   fornecedor_id?: string | null
   beneficiario_nome: string | null
   descricao: string | null
@@ -102,7 +101,6 @@ export function CusteioForm({
   const idBeneficiarioInicial =
     custeio?.diretoria_integrante_id ??
     custeio?.filiacao_id ??
-    custeio?.convidado_id ??
     custeio?.fornecedor_id ??
     escolhaInicial?.id ??
     ""

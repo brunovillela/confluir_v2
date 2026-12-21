@@ -13,7 +13,8 @@
 -- Esta versão SEMEIA a diretoria (mandato + integrante + ficha) e um filiado
 -- reais, e AMARRA os custeios a eles (diretoria_integrante_id / filiacao_id) —
 -- assim o seletor de beneficiário (autocomplete) também encontra dados. O
--- convidado tem cadastro próprio.
+-- convidado é um fornecedor pessoa física (cadastro de fornecedores, desde
+-- 21/12/2026), com contato e conta Pix.
 --
 -- PRÉ-REQUISITO: rodar supabase/custeio-institucional.sql (tabelas) antes.
 --
@@ -25,7 +26,7 @@
 --   operador .......... 22222222-2222-4222-8222-222222222222
 --   centro de custo ... cc000000-0000-4000-8000-000000000010
 --   finalidades ....... cf000000-0000-4000-8000-00000000000N
---   convidado ......... cd000000-0000-4000-8000-000000000001
+--   convidado ......... cd0e0000-0000-4000-8000-000000000001 (empresa PF)
 --   mandato ........... d1a70000-0000-4000-8000-000000000001
 --   integrante ........ d1a71000-0000-4000-8000-000000000001
 --   ficha ............. d1a7f000-0000-4000-8000-000000000001
@@ -55,8 +56,9 @@ delete from institucional_custeios
   where emp_proprietaria_id = '11111111-1111-4111-8111-111111111111';
 delete from institucional_custeio_finalidades
   where emp_proprietaria_id = '11111111-1111-4111-8111-111111111111';
-delete from institucional_custeio_convidados
-  where emp_proprietaria_id = '11111111-1111-4111-8111-111111111111';
+delete from dados_bancarios where fornecedor_id = 'cd0e0000-0000-4000-8000-000000000001';
+delete from empresa_contatos where empresa_id = 'cd0e0000-0000-4000-8000-000000000001';
+delete from empresa where id = 'cd0e0000-0000-4000-8000-000000000001';
 delete from diretoria_ficha
   where integrante_id = 'd1a71000-0000-4000-8000-000000000001';
 delete from diretoria_integrantes
@@ -114,16 +116,29 @@ insert into filiacoes (
 );
 
 -- ---------------------------------------------------------------------------
--- 5) Convidado externo (cadastro leve, com dados bancários).
+-- 5) Convidado externo: fornecedor pessoa física, com contato e conta Pix.
 -- ---------------------------------------------------------------------------
-insert into institucional_custeio_convidados (
-  id, emp_proprietaria_id, nome, cpf, email, telefone,
-  banco, agencia, conta, tipo_conta, pix, tipo_chave_pix, observacoes
+insert into empresa (
+  id, emp_proprietaria_id, nome_fantasia, nome_razao, cnpj_cpf,
+  pessoa_juridica, fornecedor_bloqueado, empresa, bloqueado, inativa
 ) values (
-  'cd000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111',
-  'Dra. Helena Martins Carvalho','123.456.789-00','helena.martins@exemplo.org','(21) 99876-5432',
-  'Banco do Brasil (001)','1234-5','67890-1','corrente','helena.martins@exemplo.org','email',
-  'Especialista em saúde do trabalhador — palestra no seminário de SST.'
+  'cd0e0000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111',
+  'Dra. Helena Martins Carvalho','Dra. Helena Martins Carvalho','12345678900',
+  false, false, false, false, false
+);
+insert into empresa_contatos (
+  empresa_id, emp_proprietaria_id, nome, telefone, email, principal,
+  recebe_ordem_compra, recebe_comprovante, observacao
+) values (
+  'cd0e0000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111',
+  'Dra. Helena Martins Carvalho','(21) 99876-5432','helena.martins@exemplo.org', true,
+  false, true, 'Especialista em saúde do trabalhador — palestra no seminário de SST.'
+);
+insert into dados_bancarios (
+  fornecedor_id, banco, banco_codigo, agencia, conta, tipo_conta, pix, pix_tipo, favorecido
+) values (
+  'cd0e0000-0000-4000-8000-000000000001','Banco do Brasil','001','1234-5','67890-1','corrente',
+  'helena.martins@exemplo.org','E-mail','Dra. Helena Martins Carvalho'
 );
 
 -- ---------------------------------------------------------------------------
@@ -145,14 +160,14 @@ insert into institucional_custeio_finalidades (
 
 -- ---------------------------------------------------------------------------
 -- 7) Custeios — um por situação, cobrindo os três beneficiários, amarrados
---    aos registros reais (diretoria_integrante_id / filiacao_id / convidado_id).
+--    aos registros reais (diretoria_integrante_id / filiacao_id / fornecedor_id).
 --    #1 diretor, AUTORIZADO e recorrente (gera 3 ordens na seção 8);
 --    #2 convidado, AGUARDANDO AUTORIZAÇÃO (mostra o botão de autorizar);
 --    #3 filiado demitido político, RASCUNHO (mostra o fluxo inicial).
 -- ---------------------------------------------------------------------------
 insert into institucional_custeios (
   id, emp_proprietaria_id, codigo, finalidade_id,
-  tipo_beneficiario, diretoria_integrante_id, filiacao_id, convidado_id,
+  tipo_beneficiario, diretoria_integrante_id, filiacao_id, fornecedor_id,
   beneficiario_nome, beneficiario_cpf, banco, agencia, conta, tipo_conta,
   pix, tipo_chave_pix, descricao, evento, centro_custo_despesa_id,
   cadencia, valor_parcela, num_parcelas, periodicidade, primeiro_vencimento,
@@ -173,7 +188,7 @@ insert into institucional_custeios (
   -- #2 Convidado — aguardando autorização, pontual
   ('c0570000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111',
    'CUST-2026.0822.1412.3377','cf000000-0000-4000-8000-000000000003',
-   'convidado', null, null, 'cd000000-0000-4000-8000-000000000001',
+   'convidado', null, null, 'cd0e0000-0000-4000-8000-000000000001',
    'Dra. Helena Martins Carvalho','123.456.789-00','Banco do Brasil (001)','1234-5','67890-1','corrente',
    'helena.martins@exemplo.org','email',
    'Custeio de passagem e hospedagem para palestra no seminário de SST.',

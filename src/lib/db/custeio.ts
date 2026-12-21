@@ -203,14 +203,8 @@ export async function salvarFinalidade(dados: {
   return { ok: true, id: (data as { id: string }).id }
 }
 
-// ── Convidados externos ────────────────────────────────────────────────────
-
-const SELECT_CONVIDADO =
-  "id, nome, cpf, email, telefone, banco, agencia, conta, tipo_conta, pix, tipo_chave_pix, observacoes"
-
-// O cadastro próprio de convidados não recebe mais ninguém (21/12/2026): o
-// convidado sai do cadastro de fornecedores. A tabela segue lida pelos custeios
-// antigos (resolverSnapshot).
+// Convidado externo (21/12/2026): sai do cadastro de fornecedores (pessoa
+// física), como a assessoria; o cadastro próprio de convidados foi extinto.
 
 // ── Beneficiários: busca e snapshot ──────────────────────────────────────────
 
@@ -292,19 +286,6 @@ const SNAPSHOT_VAZIO: Snapshot = {
   tipo_chave_pix: null,
 }
 
-/** O id é de um cadastro de fornecedor (empresa) desta entidade? */
-async function ehFornecedor(id: string): Promise<boolean> {
-  if (!id) return false
-  const admin = await createAdminClient()
-  const { data } = await admin
-    .from("empresa")
-    .select("id")
-    .eq("id", id)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .maybeSingle()
-  return Boolean(data)
-}
-
 /**
  * Fornecedor favorecido das ordens do custeio: o da assessoria e o do
  * convidado vindo do cadastro de fornecedores (21/12/2026).
@@ -321,31 +302,8 @@ async function resolverSnapshot(
   const admin = await createAdminClient()
   const empId = await tenantAtual()
 
-  // Convidado (21/12/2026) sai do cadastro de fornecedores, como a assessoria;
-  // os custeios antigos apontam para o cadastro próprio de convidados.
-  if (tipo === "convidado" && (await ehFornecedor(beneficiarioId))) {
-    return resolverSnapshot("assessoria", beneficiarioId)
-  }
-
-  if (tipo === "convidado") {
-    const { data } = await admin
-      .from("institucional_custeio_convidados")
-      .select(SELECT_CONVIDADO)
-      .eq("id", beneficiarioId)
-      .eq("emp_proprietaria_id", empId)
-      .maybeSingle()
-    if (!data) return SNAPSHOT_VAZIO
-    return {
-      beneficiario_nome: texto(data.nome),
-      beneficiario_cpf: texto(data.cpf),
-      banco: texto(data.banco),
-      agencia: texto(data.agencia),
-      conta: texto(data.conta),
-      tipo_conta: texto(data.tipo_conta),
-      pix: texto(data.pix),
-      tipo_chave_pix: texto(data.tipo_chave_pix),
-    }
-  }
+  // Convidado (21/12/2026) sai do cadastro de fornecedores, como a assessoria.
+  if (tipo === "convidado") return resolverSnapshot("assessoria", beneficiarioId)
 
   if (tipo === "assessoria") {
     // Assessoria sai do cadastro de fornecedores; Pix e contas vêm de
@@ -710,8 +668,6 @@ async function montarRegistroCusteio(
   if (!snapshot.beneficiario_nome) {
     return { erro: "Beneficiário não encontrado para o tipo selecionado." }
   }
-  const convidadoFornecedor =
-    dados.tipoBeneficiario === "convidado" && (await ehFornecedor(dados.beneficiarioId))
 
   const centroCusto =
     texto(dados.centroCustoDespesaId) ?? finalidade.centro_custo_despesa_id
@@ -724,10 +680,8 @@ async function montarRegistroCusteio(
       dados.tipoBeneficiario === "diretor" ? dados.beneficiarioId : null,
     filiacao_id:
       dados.tipoBeneficiario === "filiado" ? dados.beneficiarioId : null,
-    convidado_id:
-      dados.tipoBeneficiario === "convidado" && !convidadoFornecedor ? dados.beneficiarioId : null,
     fornecedor_id:
-      dados.tipoBeneficiario === "assessoria" || convidadoFornecedor ? dados.beneficiarioId : null,
+      dados.tipoBeneficiario === "assessoria" || dados.tipoBeneficiario === "convidado" ? dados.beneficiarioId : null,
     ...snapshot,
     descricao: texto(dados.descricao),
     evento: texto(dados.evento),
@@ -1273,7 +1227,7 @@ async function gerarOrdensCusteio(
 
 /**
  * Chaves Pix e contas conhecidas do beneficiário, no formato do seletor das
- * compras: as do cadastro (convidado, ficha do diretor) e, para filiado, as
+ * compras: as do cadastro (fornecedor, ficha do diretor) e, para filiado, as
  * contas da filiação. Os ids são do seletor — a action resolve de volta.
  */
 export async function meiosDoBeneficiario(
@@ -1281,7 +1235,7 @@ export async function meiosDoBeneficiario(
   beneficiarioId: string
 ): Promise<{ pix: PixFornecedor[]; contas: ContaFornecedor[] }> {
   if (!tipo || !beneficiarioId) return { pix: [], contas: [] }
-  if (tipo === "assessoria" || (tipo === "convidado" && (await ehFornecedor(beneficiarioId)))) {
+  if (tipo === "assessoria" || tipo === "convidado") {
     return meiosPagamentoFornecedor(beneficiarioId)
   }
   const snap = await resolverSnapshot(tipo, beneficiarioId)
@@ -1426,7 +1380,7 @@ function beneficiarioIdDoCusteio(c: Record<string, unknown>): string | null {
     case "filiado":
       return texto(c.filiacao_id)
     case "convidado":
-      return texto(c.fornecedor_id) ?? texto(c.convidado_id)
+      return texto(c.fornecedor_id)
     case "assessoria":
       return texto(c.fornecedor_id)
     default:

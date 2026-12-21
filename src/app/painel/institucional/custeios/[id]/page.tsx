@@ -158,7 +158,6 @@ export default async function CusteioPage({
         tipo_beneficiario: String(c.tipo_beneficiario),
         diretoria_integrante_id: str(c.diretoria_integrante_id),
         filiacao_id: str(c.filiacao_id),
-        convidado_id: str(c.convidado_id),
         fornecedor_id: str(c.fornecedor_id),
         beneficiario_nome: str(c.beneficiario_nome),
         descricao: str(c.descricao),
