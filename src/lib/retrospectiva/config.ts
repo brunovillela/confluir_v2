@@ -232,8 +232,18 @@ export const METRICAS: Record<MetricaId, Metrica> = {
   autorizacoes: { fontes: ["autorizacoes"], tipo: "contagem" },
 }
 
+/**
+ * Números do card 2 que não vêm de ações de pessoas: totais da entidade lidos
+ * à parte, sem autor, que nunca entram na conta de ninguém.
+ *   votos .. participações em votações do ano (assembleias, rodadas e as
+ *            migradas do sistema anterior). Só o TOTAL: quem votou e o
+ *            conteúdo do voto não são lidos (21/12/2026).
+ */
+export type NumeroAgregadoId = "votos"
+export type NumeroEntidadeId = MetricaId | NumeroAgregadoId
+
 /** Card 2 — "O ano da entidade": números de TODA a entidade (qualquer autor). */
-export const NUMEROS_DA_ENTIDADE: readonly MetricaId[] = ["trabalhadores_atendidos", "oficios", "saidas"]
+export const NUMEROS_DA_ENTIDADE: readonly NumeroEntidadeId[] = ["trabalhadores_atendidos", "votos", "oficios", "saidas"]
 
 /** Card 3 — "Seu ano traduzido": quantas métricas pessoais mostrar (as de maior valor). */
 export const METRICAS_NO_CARD = 3

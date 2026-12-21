@@ -2,7 +2,7 @@ import "server-only"
 
 import { avisar, type Destinatario } from "@/lib/db/avisos"
 import { esquemaAusente, hojeSP } from "@/lib/db/comum"
-import { lerAcoesDoAno, lerPublico } from "@/lib/db/retrospectiva-fontes"
+import { lerAcoesDoAno, lerAgregadosDoAno, lerPublico } from "@/lib/db/retrospectiva-fontes"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { calcularRetrospectiva, totaisDaEdicao, type Marco, type ResumoRetrospectiva } from "@/lib/retrospectiva/calculo"
 import { VERSAO_RESUMO, type Publico } from "@/lib/retrospectiva/config"
@@ -131,12 +131,13 @@ export async function calcularEdicao(
   const hoje = hojeSP()
   const ate = `${ano}-12-31` < hoje ? `${ano}-12-31` : hoje
   try {
-    const [acoes, publico, marcos] = [
+    const [acoes, publico, marcos, agregados] = [
       await lerAcoesDoAno(admin, empId, ano),
       await lerPublico(admin, empId, PUBLICO_RETROSPECTIVA),
       await lerMarcos(ano),
+      await lerAgregadosDoAno(admin, empId, ano, ate),
     ]
-    const resumos = calcularRetrospectiva({ ano, ate, acoes, publico, marcos })
+    const resumos = calcularRetrospectiva({ ano, ate, acoes, publico, marcos, agregados })
     const agora = new Date().toISOString()
     const linhas = [...resumos].map(([pessoaId, cards]) => ({
       emp_proprietaria_id: empId,

@@ -64,6 +64,14 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-21",
+    titulo: "Retrospectiva 2026: os votos nas assembleias entre os números da entidade",
+    itens: [
+      { modulo: "Geral", texto: "Retrospectiva 2026: o card dos números da entidade passa a mostrar também os votos de trabalhadores nas assembleias do ano (só o total; ninguém é identificado). Aparece depois que a administração recalcular." },
+      { modulo: "Manual", texto: "Gestão → Retrospectiva do ano: explica os números da entidade e como os votos são contados." },
+    ],
+  },
+  {
     id: "2026-12-19",
     titulo: "Retrospectiva 2026 dos funcionários; Filiados: verificar filiação por lista; Meu perfil: lembrete do contato de emergência; Votações: Reunião de trabalhadores, com resultado lançado pela ata, e cadastro guiado",
     itens: [

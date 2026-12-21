@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { lerEmLotes } from "@/lib/db/comum"
 import type { Acao, Pessoa } from "@/lib/retrospectiva/calculo"
-import { FONTES, VINCULOS_DO_PUBLICO, type Fonte, type FonteId, type Publico } from "@/lib/retrospectiva/config"
+import { FONTES, VINCULOS_DO_PUBLICO, type Fonte, type FonteId, type NumeroAgregadoId, type Publico } from "@/lib/retrospectiva/config"
 
 /**
  * Leitura das fontes da Retrospectiva (regras em lib/retrospectiva/config.ts).
@@ -67,6 +67,63 @@ export async function lerAcoesDoAno(client: SupabaseClient, empId: string, ano: 
     todas.push(...(await lerFonte(client, empId, ano, id)))
   }
   return todas
+}
+
+/**
+ * Totais da entidade que não vêm de ações de pessoas (card 2). Votos: as
+ * participações em votações do ano — no sistema atual, o apto com o horário
+ * do voto (contado pelo banco, sem ler quem); nas votações migradas do
+ * sistema anterior, as participações das assembleias realizadas no ano.
+ * Nunca o conteúdo do voto. Se a leitura falhar, o número sai do card em vez
+ * de travar o cálculo.
+ */
+export async function lerAgregadosDoAno(
+  client: SupabaseClient,
+  empId: string,
+  ano: number,
+  ate: string
+): Promise<Partial<Record<NumeroAgregadoId, number>>> {
+  try {
+    // São Paulo não tem horário de verão: o dia vai de 00h a 24h em -03:00.
+    const fim = new Date(Date.parse(`${ate}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
+    const atuais = await client
+      .from("voto_assembleias_aptos")
+      .select("id", { count: "exact", head: true })
+      .eq("emp_proprietaria_id", empId)
+      .gte("hora_voto", `${ano}-01-01T00:00:00-03:00`)
+      .lt("hora_voto", `${fim}T00:00:00-03:00`)
+    if (atuais.error) throw atuais.error
+
+    const assembleias = await lerEmLotes<{ id: string; data_realizacao: string | null; data_inicio: string | null; inicio: string | null }>(
+      (de, ateLinha) =>
+        client
+          .from("voto_assembleias")
+          .select("id, data_realizacao, data_inicio, inicio")
+          .eq("emp_proprietaria_id", empId)
+          .order("id")
+          .range(de, ateLinha)
+    )
+    const doAno = assembleias
+      .filter((a) => {
+        const dia = a.data_realizacao ?? a.data_inicio ?? (a.inicio ? diaDaAcao(a.inicio, "timestamptz") : null)
+        return dia !== null && dia >= `${ano}-01-01` && dia <= ate
+      })
+      .map((a) => a.id)
+    let migradas = 0
+    for (let i = 0; i < doAno.length; i += 100) {
+      const r = await client
+        .from("voto_participacao_legado")
+        .select("id", { count: "exact", head: true })
+        .eq("emp_proprietaria_id", empId)
+        .in("assembleia_id", doAno.slice(i, i + 100))
+      if (r.error) throw r.error
+      migradas += r.count ?? 0
+    }
+    return { votos: (atuais.count ?? 0) + migradas }
+  } catch (e) {
+    console.error("[retrospectiva] votos do ano não lidos:", e)
+    return {}
+  }
 }
 
 /** O público da edição: pessoas ativas com o vínculo do público. */

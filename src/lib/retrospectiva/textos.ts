@@ -5,7 +5,7 @@
  * só com ela mesma ou com o conjunto da entidade. Editar aqui não exige
  * recalcular: o resumo gravado guarda só chaves e números.
  */
-import type { FonteId, MetricaId, Modulo, PerfilId } from "./config"
+import type { FonteId, MetricaId, Modulo, NumeroEntidadeId, PerfilId } from "./config"
 
 export const MESES = [
   "janeiro",
@@ -38,8 +38,9 @@ export const ROTULO_METRICA: Record<MetricaId, { um: string; varios: string }> =
 }
 
 /** Card 2: rótulo dos números da entidade (sempre no conjunto). */
-export const ROTULO_ENTIDADE: Partial<Record<MetricaId, { um: string; varios: string }>> = {
+export const ROTULO_ENTIDADE: Partial<Record<NumeroEntidadeId, { um: string; varios: string }>> = {
   trabalhadores_atendidos: { um: "trabalhador atendido pela entidade", varios: "trabalhadores atendidos pela entidade" },
+  votos: { um: "voto de trabalhador nas assembleias", varios: "votos de trabalhadores nas assembleias" },
   oficios: { um: "ofício emitido", varios: "ofícios emitidos" },
   saidas: { um: "saída com os veículos da entidade", varios: "saídas com os veículos da entidade" },
 }

@@ -22,10 +22,11 @@ import {
   ShoppingCart,
   UserPen,
   Users,
+  Vote,
   type LucideIcon,
 } from "lucide-react"
 
-import type { MetricaId, Modulo, PerfilId } from "@/lib/retrospectiva/config"
+import type { MetricaId, Modulo, NumeroEntidadeId, PerfilId } from "@/lib/retrospectiva/config"
 
 /** Ícones dos stories: os mesmos símbolos que a pessoa vê nos módulos do sistema. */
 export const ICONE_METRICA: Record<MetricaId, LucideIcon> = {
@@ -41,6 +42,9 @@ export const ICONE_METRICA: Record<MetricaId, LucideIcon> = {
   pagamentos: Banknote,
   autorizacoes: BadgeCheck,
 }
+
+/** Card 2: os números da entidade (os de pessoas e os totais à parte). */
+export const ICONE_ENTIDADE: Record<NumeroEntidadeId, LucideIcon> = { ...ICONE_METRICA, votos: Vote }
 
 export const ICONE_MODULO: Record<Modulo, LucideIcon> = {
   filiacao: Users,

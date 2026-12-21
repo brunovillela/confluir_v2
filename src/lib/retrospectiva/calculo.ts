@@ -21,6 +21,8 @@ import {
   type FonteId,
   type MetricaId,
   type Modulo,
+  type NumeroAgregadoId,
+  type NumeroEntidadeId,
   type PerfilId,
 } from "./config"
 
@@ -45,7 +47,7 @@ export type ResumoRetrospectiva = {
   abaixoDoPiso: boolean
   /** Tempo de casa no ano da edição (0 = o primeiro ano); sem admissão, null. */
   casa: { anos: number } | null
-  entidade: { id: MetricaId; valor: number }[]
+  entidade: { id: NumeroEntidadeId; valor: number }[]
   metricas: { id: MetricaId; valor: number }[]
   curiosidades: {
     mesMaisIntenso: { mes: number; acoes: number } | null
@@ -163,12 +165,18 @@ export function calcularRetrospectiva(entrada: {
   acoes: readonly Acao[]
   publico: readonly Pessoa[]
   marcos: readonly Marco[]
+  /** Totais da entidade que não vêm de ações de pessoas (ex.: votos). */
+  agregados?: Partial<Record<NumeroAgregadoId, number>>
 }): Map<string, ResumoRetrospectiva> {
   const doAno = filtrarDoAno(entrada.acoes, entrada.ano, entrada.ate)
   const ids = new Set(entrada.publico.map((p) => p.id))
   const doPublico = doAno.filter((a) => a.usuarioId && ids.has(a.usuarioId))
 
-  const entidade = NUMEROS_DA_ENTIDADE.map((id) => ({ id, valor: valorMetrica(id, doAno) }))
+  // Número zerado não vai para o card ("0 votos" não celebra nada).
+  const entidade = NUMEROS_DA_ENTIDADE.map((id) => ({
+    id,
+    valor: id in METRICAS ? valorMetrica(id as MetricaId, doAno) : (entrada.agregados?.[id as NumeroAgregadoId] ?? 0),
+  })).filter((e) => e.valor > 0)
   const proporcaoEntidade = proporcoes(doPublico)
 
   const porPessoa = new Map<string, Acao[]>()

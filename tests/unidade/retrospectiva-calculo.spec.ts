@@ -82,7 +82,7 @@ test("abaixo do piso: os próprios números e o perfil pela proporção, sem cur
   expect(r.perfil).toBe("pe_na_estrada")
   expect(r.curiosidades).toEqual({ mesMaisIntenso: null, primeiraAcao: null, moduloMaisUsado: null })
   expect(r.marco).toBeNull()
-  expect(r.entidade.length).toBeGreaterThan(0)
+  expect(r.entidade.every((e) => e.valor > 0)).toBe(true)
 })
 
 test("quem não tem nenhum registro no ano não recebe retrospectiva", () => {
@@ -122,6 +122,16 @@ test("números da entidade contam todos os autores; trabalhadores são distintos
   ]
   const r = calcularRetrospectiva({ ano: 2026, ate: "2026-12-31", acoes: lista, publico: [{ id: "a", nome: "A" }], marcos: [] })
   expect(r.get("a")!.entidade.find((e) => e.id === "trabalhadores_atendidos")!.valor).toBe(2)
+})
+
+test("votos: total da entidade à parte, só no card 2 e fora quando zerado", () => {
+  const base = { ano: 2026, ate: "2026-12-31", acoes: acoes("a", "compras", 5, 2), publico: [{ id: "a", nome: "A" }], marcos: [] }
+  const com = calcularRetrospectiva({ ...base, agregados: { votos: 5639 } }).get("a")!
+  expect(com.entidade.find((e) => e.id === "votos")?.valor).toBe(5639)
+  expect(com.metricas.some((m) => (m.id as string) === "votos")).toBe(false)
+  const sem = calcularRetrospectiva(base).get("a")!
+  expect(sem.entidade.some((e) => e.id === "votos")).toBe(false)
+  expect(sem.entidade.every((e) => e.valor > 0)).toBe(true)
 })
 
 test("card 5: marco da semana mais intensa; sem coincidência, omitido", () => {

@@ -18,7 +18,7 @@ import {
 } from "@/lib/retrospectiva/textos"
 import { cn } from "@/lib/utils"
 
-import { ICONE_CASA, ICONE_CURIOSIDADE, ICONE_MARCO, ICONE_METRICA, ICONE_MODULO, ICONE_PERFIL } from "./icones"
+import { ICONE_CASA, ICONE_CURIOSIDADE, ICONE_ENTIDADE, ICONE_MARCO, ICONE_METRICA, ICONE_MODULO, ICONE_PERFIL } from "./icones"
 
 type CardId = "abertura" | "casa" | "entidade" | "traduzido" | "curiosidades" | "marco" | "perfil"
 
@@ -32,7 +32,7 @@ const DURACAO_MS = 8000
 export function cardsDoResumo(r: ResumoRetrospectiva): CardId[] {
   const lista: CardId[] = ["abertura"]
   if (r.casa) lista.push("casa")
-  lista.push("entidade")
+  if (r.entidade.length) lista.push("entidade")
   if (r.metricas.length) lista.push("traduzido")
   if (r.curiosidades.mesMaisIntenso || r.curiosidades.primeiraAcao) lista.push("curiosidades")
   if (r.marco) lista.push("marco")
@@ -292,7 +292,7 @@ function Conteudo({
             {resumo.entidade.map((e) => (
               <Numero
                 key={e.id}
-                icone={ICONE_METRICA[e.id]}
+                icone={ICONE_ENTIDADE[e.id]}
                 valor={e.valor.toLocaleString("pt-BR")}
                 rotulo={(e.valor === 1 ? ROTULO_ENTIDADE[e.id]?.um : ROTULO_ENTIDADE[e.id]?.varios) ?? e.id}
               />
