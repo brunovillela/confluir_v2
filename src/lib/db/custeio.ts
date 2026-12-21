@@ -858,13 +858,14 @@ export async function submeterCusteio(id: string, atorId?: string): Promise<Resu
  * Aviso a quem LANÇOU o custeio (21/12/2026): autorizado, reprovado ou
  * cancelado por outra pessoa — no sino e, se a pessoa escolheu, por e-mail,
  * Telegram ou celular. Quem decide o próprio custeio não é avisado. Depois da
- * resposta: falha não derruba a decisão.
+ * resposta: falha não derruba a decisão. Também quando o Financeiro cancela
+ * todas as ordens (custeio cancelado) ou reabre uma (volta a autorizado).
  */
 async function avisarQuemLancouCusteio(
   id: string,
-  evento: "autorizado" | "reprovado" | "cancelado",
+  evento: "autorizado" | "reprovado" | "cancelado" | "reaberto",
   atorId: string,
-  extra: { motivo?: string | null; geradas?: number } = {}
+  extra: { motivo?: string | null; geradas?: number; peloFinanceiro?: boolean } = {}
 ): Promise<void> {
   const admin = await createAdminClient()
   const { data: c } = await admin
@@ -892,7 +893,11 @@ async function avisarQuemLancouCusteio(
       ? `${o} foi autorizado por ${quem}${extra.geradas ? ` — ${extra.geradas} ordem(ns) de pagamento seguiu(ram) para o Financeiro` : ""}.`
       : evento === "reprovado"
         ? `${o} foi reprovado por ${quem}. Motivo: ${motivo ?? "não informado"}. Reabra-o para corrigir e submeter de novo.`
-        : `${o} foi cancelado por ${quem}. Motivo: ${motivo ?? "não informado"}.`
+        : evento === "reaberto"
+          ? `${o} voltou a autorizado: ${quem} reabriu uma ordem de pagamento dele no Financeiro.`
+          : extra.peloFinanceiro
+            ? `${o} foi cancelado: ${quem} cancelou no Financeiro a última ordem de pagamento dele${motivo ? ` (motivo: ${motivo})` : ""}.`
+            : `${o} foi cancelado por ${quem}. Motivo: ${motivo ?? "não informado"}.`
   depoisDaResposta(() =>
     avisar(
       [{ id: String(u.id), nome: texto(u.nome_completo) ?? texto(u.nome_guerra), email: texto(u.email), permissoes: {} }],
@@ -900,7 +905,7 @@ async function avisarQuemLancouCusteio(
         texto: frase.slice(0, 450),
         link: `/painel/institucional/custeios/${id}`,
         evento: "custeio_decidido",
-        assunto: `Custeio ${evento}`,
+        assunto: evento === "reaberto" ? "Custeio de volta a autorizado" : `Custeio ${evento}`,
       }
     )
   )
@@ -1149,7 +1154,7 @@ export async function refletirOrdemNoCusteio(
   const agora = new Date().toISOString()
 
   if (c.situacao === "autorizado" && lista.length > 0 && canceladas === lista.length) {
-    const { error } = await admin
+    const { data: mudou, error } = await admin
       .from("institucional_custeios")
       .update({
         situacao: "cancelado",
@@ -1160,9 +1165,14 @@ export async function refletirOrdemNoCusteio(
       })
       .eq("id", custeioId)
       .eq("situacao", "autorizado")
+      .select("id")
     if (error) console.error("refletirOrdemNoCusteio:", error.message)
+    else if (mudou?.length)
+      await avisarQuemLancouCusteio(custeioId, "cancelado", atorId, { motivo, peloFinanceiro: true }).catch((e) =>
+        console.error("aviso do custeio cancelado no Financeiro:", e)
+      )
   } else if (c.situacao === "cancelado" && c.autorizado_em && abertas > 0) {
-    const { error } = await admin
+    const { data: mudou, error } = await admin
       .from("institucional_custeios")
       .update({
         situacao: "autorizado",
@@ -1173,7 +1183,12 @@ export async function refletirOrdemNoCusteio(
       })
       .eq("id", custeioId)
       .eq("situacao", "cancelado")
+      .select("id")
     if (error) console.error("refletirOrdemNoCusteio:", error.message)
+    else if (mudou?.length)
+      await avisarQuemLancouCusteio(custeioId, "reaberto", atorId).catch((e) =>
+        console.error("aviso do custeio reaberto no Financeiro:", e)
+      )
   }
 }
 
