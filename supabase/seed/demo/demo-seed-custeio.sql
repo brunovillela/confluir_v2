@@ -207,6 +207,13 @@ insert into institucional_custeios (
    'Transferência','rascunho','22222222-2222-4222-8222-222222222222',
    null, null, false, now() - interval '1 days');
 
+-- Data da submissão (migração 20261221225854): a do custeio que aguarda.
+update public.institucional_custeios
+   set submetido_em = coalesce(updated_at, created_at)
+ where emp_proprietaria_id = '11111111-1111-4111-8111-111111111111'
+   and situacao = 'aguardando_autorizacao'
+   and submetido_em is null;
+
 -- ---------------------------------------------------------------------------
 -- 8) Ordens de pagamento do custeio #1 (como se geradas na autorização).
 --    tipo 'Custeio'; favorecido AVULSO (diretor sem conta em usuarios);

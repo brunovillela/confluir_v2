@@ -666,8 +666,8 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
       montar: (q) => aguardando(q).lt("primeiro_vencimento", hoje),
     })
     // Sem decisão há mais de DIAS_PARADA dias (e ainda não vencido, para não
-    // contar duas vezes). Aguardando, o custeio não se edita: o updated_at é
-    // o da submissão (ou do último anexo da formalização).
+    // contar duas vezes), contados da submissão (submetido_em, 21/12/2026):
+    // anexar a formalização depois não reinicia o prazo.
     fontes.push({
       chave: "custeios_parados_autorizacao",
       titulo: `Custeios esperando autorização há mais de ${DIAS_PARADA} dias`,
@@ -676,7 +676,7 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
       tabela: "institucional_custeios",
       montar: (q) =>
         aguardando(q)
-          .lt("updated_at", dataLimiteParada())
+          .lt("submetido_em", dataLimiteParada())
           .or(`primeiro_vencimento.is.null,primeiro_vencimento.gte.${hoje}`),
     })
     fontes.push({

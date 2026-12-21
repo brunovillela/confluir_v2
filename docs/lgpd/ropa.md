@@ -631,7 +631,7 @@
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
-| [institucional_custeios](../dados/dicionario/institucional.md#institucional_custeios) | identificacao, sens. sindical, financeiro | `filiacao_id` (sens. sindical), `beneficiario_nome` (identificacao), `beneficiario_cpf` (identificacao), `banco` (financeiro), `agencia` (financeiro), `conta` (financeiro), `tipo_conta` (financeiro), `pix` (financeiro), `tipo_chave_pix` (financeiro), `descricao` (identificacao), `valor_parcela` (financeiro), `pix_codigo` (financeiro), `arquivo_boleto` (financeiro), `conta_favorecido` (financeiro), `projeto_id` (nenhum) |
+| [institucional_custeios](../dados/dicionario/institucional.md#institucional_custeios) | identificacao, sens. sindical, financeiro | `filiacao_id` (sens. sindical), `beneficiario_nome` (identificacao), `beneficiario_cpf` (identificacao), `banco` (financeiro), `agencia` (financeiro), `conta` (financeiro), `tipo_conta` (financeiro), `pix` (financeiro), `tipo_chave_pix` (financeiro), `descricao` (identificacao), `valor_parcela` (financeiro), `pix_codigo` (financeiro), `arquivo_boleto` (financeiro), `conta_favorecido` (financeiro), `projeto_id` (nenhum), `submetido_em` (nenhum) |
 | [institucional_ramais](../dados/dicionario/institucional.md#institucional_ramais) | identificacao | `usuario_id` (identificacao) |
 | [linhas_institucionais](../dados/dicionario/institucional.md#linhas_institucionais) | identificacao | `numero` (identificacao), `observacao` (identificacao) |
 | [patrimonio_item_responsavel](../dados/dicionario/institucional.md#patrimonio_item_responsavel) | identificacao | `arquivo_cautela` (identificacao) |

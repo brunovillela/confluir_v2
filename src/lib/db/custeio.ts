@@ -825,6 +825,9 @@ export async function submeterCusteio(id: string, atorId?: string): Promise<Resu
     .from("institucional_custeios")
     .update({
       situacao: "aguardando_autorizacao",
+      // Conta o prazo "esperando autorização há mais de 7 dias" (caixa de
+      // entrada); anexar a formalização depois não o reinicia.
+      submetido_em: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     })
     .eq("id", id)

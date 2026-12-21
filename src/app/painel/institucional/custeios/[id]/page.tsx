@@ -462,6 +462,9 @@ export default async function CusteioPage({
                 <dd className="mt-0.5 text-sm">{str(c.descricao) ?? "—"}</dd>
               </div>
               <Campo rotulo="Criado por" valor={detalhe.criadoPor} />
+              {str(c.submetido_em) && (
+                <Campo rotulo="Submetido para autorização em" valor={formatarDataHora(str(c.submetido_em))} />
+              )}
               <Campo rotulo="Autorizado por" valor={detalhe.autorizador} />
               <Campo
                 rotulo="Autorizado em"
