@@ -2,6 +2,8 @@ import { requireSessaoPainel } from "@/lib/auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 import { podeAcessar } from "@/lib/permissoes"
+import { custeioVisivelPara, veTodosOsCusteios } from "@/lib/custeio-constantes"
+import { autorDoCusteio } from "@/lib/db/custeio"
 import { respostaPdfExtratoOrdem } from "@/lib/pdf/extrato-ordem-resposta"
 
 export const runtime = "nodejs"
@@ -36,6 +38,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const veCusteios = podeAcessar(sessao.permissoes, "custeio_institucional", [
       "custeio_institucional_edicao",
       "custeio_institucional_autorizacao",
+      "custeio_institucional_todos",
     ])
     if (!avalia && !veContratos && !veCusteios) {
       return new Response("Sem acesso a esta ordem.", { status: 403 })
@@ -52,7 +55,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const pelaAvaliacao =
       avalia && (o.situacao === "Em autorização" || o.autorizacao_autorizador_id === sessao.usuario.id)
     const peloContrato = veContratos && Boolean(o.contrato_id)
-    const peloCusteio = veCusteios && Boolean(o.custeio_id)
+    // Quem vê só os custeios que cadastrou não abre a ordem do custeio de outra pessoa.
+    const peloCusteio =
+      veCusteios &&
+      Boolean(o.custeio_id) &&
+      (veTodosOsCusteios(sessao.permissoes) ||
+        custeioVisivelPara(sessao.permissoes, String(sessao.usuario.id), await autorDoCusteio(String(o.custeio_id))))
     if (!pelaAvaliacao && !peloContrato && !peloCusteio) {
       return new Response("Sem acesso a esta ordem.", { status: 403 })
     }

@@ -73,23 +73,24 @@ export function CusteioForm({
   finalidades,
   centrosCusto,
   diretores,
-  convidados,
   fornecedores = [],
   caixas = [],
   projetos = [],
+  escolhaInicial,
   aoCancelarHref,
 }: {
   custeio?: CusteioInicial
   finalidades: FinalidadeOpcao[]
   centrosCusto: Opcao[]
   diretores: Opcao[]
-  convidados: Opcao[]
-  /** Cadastro de fornecedores — de onde sai o beneficiário "Assessoria". */
+  /** Cadastro de fornecedores — de onde saem a "Assessoria" e o "Convidado externo". */
   fornecedores?: EmpresaOpcao[]
   /** Contas de caixa abertas (forma Dinheiro). */
   caixas?: CaixaOpcao[]
   /** Projetos em andamento: o custeio entra no gasto do escolhido. */
   projetos?: Opcao[]
+  /** Beneficiário já escolhido ao abrir (o convidado recém-cadastrado). */
+  escolhaInicial?: { tipo: TipoBeneficiario; id: string; nome: string }
   aoCancelarHref: string
 }) {
   const [estado, formAction, pendente] = useActionState(
@@ -103,15 +104,16 @@ export function CusteioForm({
     custeio?.filiacao_id ??
     custeio?.convidado_id ??
     custeio?.fornecedor_id ??
+    escolhaInicial?.id ??
     ""
 
   const [finalidadeId, setFinalidadeId] = useState(custeio?.finalidade_id ?? "")
   const [tipo, setTipo] = useState<TipoBeneficiario>(
-    (custeio?.tipo_beneficiario as TipoBeneficiario) ?? "diretor"
+    (custeio?.tipo_beneficiario as TipoBeneficiario) ?? escolhaInicial?.tipo ?? "diretor"
   )
   const [beneficiarioId, setBeneficiarioId] = useState(idBeneficiarioInicial)
   const [beneficiarioNome, setBeneficiarioNome] = useState(
-    custeio?.beneficiario_nome ?? ""
+    custeio?.beneficiario_nome ?? escolhaInicial?.nome ?? ""
   )
   const [cadencia, setCadencia] = useState<Cadencia>(
     (custeio?.cadencia as Cadencia) ?? "pontual"
@@ -200,7 +202,6 @@ export function CusteioForm({
       <SeletorBeneficiario
         tipo={tipo}
         diretores={diretores}
-        convidados={convidados}
         fornecedores={fornecedores}
         beneficiarioId={beneficiarioId}
         beneficiarioNome={beneficiarioNome}
@@ -445,7 +446,6 @@ export function CusteioForm({
 function SeletorBeneficiario({
   tipo,
   diretores,
-  convidados,
   fornecedores,
   beneficiarioId,
   beneficiarioNome,
@@ -453,17 +453,43 @@ function SeletorBeneficiario({
 }: {
   tipo: TipoBeneficiario
   diretores: Opcao[]
-  convidados: Opcao[]
   fornecedores: EmpresaOpcao[]
   beneficiarioId: string
   beneficiarioNome: string
   onSelecionar: (id: string, nome: string) => void
 }) {
+  if (tipo === "convidado") {
+    // Convidado (21/12/2026): sai do cadastro de fornecedores, sem cadastro à parte.
+    return (
+      <div className="grid gap-1.5">
+        <Label>Convidado</Label>
+        <EmpresaCombobox
+          key="convidado"
+          empresas={fornecedores}
+          name="convidado_fornecedor_id"
+          defaultId={beneficiarioId || undefined}
+          onChange={(id) => {
+            const f = fornecedores.find((x) => x.id === id)
+            onSelecionar(id ?? "", f?.nome ?? "")
+          }}
+        />
+        <p className="text-muted-foreground text-xs">
+          Busque pelo nome ou CPF no cadastro de fornecedores — Pix e contas são os de lá. Não está?{" "}
+          <Link href="/painel/institucional/custeios/convidados/novo" className="underline">
+            Cadastrar convidado
+          </Link>
+          .
+        </p>
+      </div>
+    )
+  }
+
   if (tipo === "assessoria") {
     return (
       <div className="grid gap-1.5">
         <Label>Assessoria</Label>
         <EmpresaCombobox
+          key="assessoria"
           empresas={fornecedores}
           name="assessoria_fornecedor_id"
           defaultId={beneficiarioId || undefined}
@@ -483,13 +509,11 @@ function SeletorBeneficiario({
     )
   }
 
-  if (tipo === "diretor" || tipo === "convidado") {
-    const opcoes = tipo === "diretor" ? diretores : convidados
+  if (tipo === "diretor") {
+    const opcoes = diretores
     return (
       <div className="grid gap-1.5">
-        <Label htmlFor="beneficiario_sel">
-          {tipo === "diretor" ? "Diretor" : "Convidado"}
-        </Label>
+        <Label htmlFor="beneficiario_sel">Diretor</Label>
         <SelectNativo
           id="beneficiario_sel"
           className="truncate"
@@ -507,18 +531,6 @@ function SeletorBeneficiario({
             </option>
           ))}
         </SelectNativo>
-        {tipo === "convidado" && (
-          <p className="text-muted-foreground text-xs">
-            Não está na lista?{" "}
-            <Link
-              href="/painel/institucional/custeios/convidados/novo"
-              className="underline"
-            >
-              Cadastrar convidado
-            </Link>
-            .
-          </p>
-        )}
       </div>
     )
   }

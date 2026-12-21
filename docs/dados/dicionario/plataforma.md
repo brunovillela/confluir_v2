@@ -1128,6 +1128,7 @@ ACL plana por usuário: uma coluna booleana por área/ação do sistema, mais al
 | `congressos_credenciamento` | boolean | sim | `false` |  | nenhum | Congressos e conferências: operar a mesa de credenciamento, a porta das sessões e o painel de quórum. |
 | `congressos_relatoria` | boolean | sim | `false` |  | nenhum | Congressos e conferências: relatoria dos grupos, consolidação das propostas e mesa da plenária. |
 | `gestao_sistema` | boolean | sim | `false` |  | nenhum | Gestão do sistema: inteligência artificial (chave, teto, módulos), integrações (API, webhooks, catracas) e a revisão de acessos. |
+| `custeio_institucional_todos` | boolean | sim | `false` |  | nenhum | Custeio institucional: ver os lançamentos de todos. Sem ela, quem lança vê só os custeios que cadastrou. |
 
 Únicas: `UNIQUE (bubble_id)`
 

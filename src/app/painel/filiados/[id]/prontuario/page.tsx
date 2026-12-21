@@ -15,10 +15,14 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
+import { veTodosOsCusteios } from "@/lib/custeio-constantes"
+import { custeiosDaPessoa } from "@/lib/db/custeio"
 import { listarProntuario, tiposDeProntuario } from "@/lib/db/prontuario"
 import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { createAdminClient } from "@/lib/supabase/admin"
+
+import { CusteiosDaPessoa } from "@/app/painel/institucional/custeios/custeios-da-pessoa"
 
 import { ApontamentoForm, ExcluirApontamento } from "./apontamento-form"
 import { EstadoVazio } from "@/components/estado-vazio"
@@ -42,7 +46,7 @@ export default async function ProntuarioPage({
   const sp = await searchParams
 
   const admin = await createAdminClient()
-  const [{ data: filiado, error }, prontuario, tipos] = await Promise.all([
+  const [{ data: filiado, error }, prontuario, tipos, custeios] = await Promise.all([
     admin
       .from("filiacoes")
       .select("id, nome_completo")
@@ -51,6 +55,7 @@ export default async function ProntuarioPage({
       .maybeSingle(),
     listarProntuario(id),
     tiposDeProntuario().catch(() => [] as string[]),
+    custeiosDaPessoa({ filiacaoId: id }).catch(() => []),
   ])
   // Falha do banco não é "cadastro não encontrado".
   if (error && error.code !== "22P02") throw new Error("Não foi possível abrir o cadastro agora. Recarregue a página.")
@@ -124,6 +129,17 @@ export default async function ProntuarioPage({
             }
           />
         </GrupoColapsavel>
+      )}
+
+      {custeios.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Custeios</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CusteiosDaPessoa custeios={custeios} linkar={veTodosOsCusteios(sessao.permissoes)} />
+          </CardContent>
+        </Card>
       )}
 
       <Card>

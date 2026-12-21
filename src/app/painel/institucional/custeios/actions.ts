@@ -8,7 +8,9 @@ import { requirePermissao } from "@/lib/auth"
 import { podeAcessar } from "@/lib/permissoes"
 import { type EstadoForm } from "@/lib/contas"
 import {
+  anotarCusteioNoProntuario,
   atualizarCusteio,
+  autorDoCusteio,
   autorizarCusteio,
   cancelarCusteio,
   criarCusteio,
@@ -20,7 +22,6 @@ import {
   gerarNovasOrdensCusteio,
   meiosDoCusteio,
   reprovarCusteio,
-  salvarConvidado,
   salvarFinalidade,
   salvarFormalizacaoCusteio,
   submeterCusteio,
@@ -31,12 +32,13 @@ import type { EstadoComApontamentos } from "@/lib/auditoria-confirmacao"
 import { DETALHE_DA_FORMA, FORMAS_ORDEM_CONTRATO, pixCodigoValido, type FormaPagamentoCompras } from "@/lib/compras-constantes"
 import { TIPOS_CHAVE_PIX, TIPOS_CONTA } from "@/lib/contracheques-constantes"
 import { subirComprovanteCompras } from "@/lib/db/compras"
+import { cadastrarPessoaComoFornecedor } from "@/lib/db/fornecedores"
 import { saldoCaixaAberta, type ContaFornecedor, type PixFornecedor } from "@/lib/db/compras-pagamento"
 import { receberDocumentoFiscal } from "@/lib/db/ordens-documento"
 import { lerConfirmacao } from "@/lib/db/ordens-verificacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
-import { type Periodicidade } from "@/lib/custeio-constantes"
+import { custeioVisivelPara, veTodosOsCusteios, type Periodicidade } from "@/lib/custeio-constantes"
 import { parseValorBR } from "@/lib/valores"
 
 function texto(formData: FormData, campo: string): string {
@@ -48,6 +50,18 @@ function ouNull(v: string): string | null {
 }
 
 const BASE = "/painel/institucional/custeios"
+
+/**
+ * Permissão + recorte (21/12/2026): quem não vê os lançamentos de todos só
+ * age sobre os custeios que cadastrou. Custeio de outra pessoa = sem acesso.
+ */
+async function exigirCusteio(chave: string, custeioId: string) {
+  const sessao = await requirePermissao(chave)
+  if (veTodosOsCusteios(sessao.permissoes)) return sessao
+  const autor = await autorDoCusteio(custeioId)
+  if (!custeioVisivelPara(sessao.permissoes, String(sessao.usuario.id), autor)) redirect("/painel/sem-acesso")
+  return sessao
+}
 
 function revalidar(id?: string) {
   revalidatePath(BASE)
@@ -218,8 +232,8 @@ export async function atualizarCusteioAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("custeio_institucional_edicao")
   const id = texto(formData, "custeio_id")
+  await exigirCusteio("custeio_institucional_edicao", id)
   if (!id) return { erro: "Custeio inválido." }
   const dados = lerDadosCusteio(formData)
   // Boleto já anexado: editar sem trocar o arquivo mantém o atual.
@@ -245,11 +259,13 @@ export async function submeterCusteioAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("custeio_institucional_edicao")
   const id = texto(formData, "custeio_id")
+  const sessao = await exigirCusteio("custeio_institucional_edicao", id)
   if (!id) return { erro: "Custeio inválido." }
   const res = await submeterCusteio(id)
   if ("erro" in res) return { erro: res.erro }
+  // O rascunho não anota (ainda se edita); a nota nasce ao submeter.
+  await anotarCusteioNoProntuario(id, "submetido", sessao.usuario.id)
   revalidar(id)
   redirect(`${BASE}/${id}?submetido=1`)
 }
@@ -258,11 +274,12 @@ export async function autorizarCusteioAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("custeio_institucional_autorizacao")
   const id = texto(formData, "custeio_id")
+  const sessao = await exigirCusteio("custeio_institucional_autorizacao", id)
   if (!id) return { erro: "Custeio inválido." }
   const res = await autorizarCusteio(id, sessao.usuario.id)
   if ("erro" in res) return { erro: res.erro }
+  await anotarCusteioNoProntuario(id, "autorizado", sessao.usuario.id)
   revalidar(id)
   const params = new URLSearchParams({
     geradas: String(res.geradas ?? 0),
@@ -275,8 +292,8 @@ export async function reprovarCusteioAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("custeio_institucional_autorizacao")
   const id = texto(formData, "custeio_id")
+  const sessao = await exigirCusteio("custeio_institucional_autorizacao", id)
   if (!id) return { erro: "Custeio inválido." }
   const res = await reprovarCusteio(
     id,
@@ -284,6 +301,7 @@ export async function reprovarCusteioAction(
     sessao.usuario.id
   )
   if ("erro" in res) return { erro: res.erro }
+  await anotarCusteioNoProntuario(id, "reprovado", sessao.usuario.id, texto(formData, "motivo_reprovacao"))
   revalidar(id)
   redirect(`${BASE}/${id}?reprovado=1`)
 }
@@ -292,8 +310,8 @@ export async function cancelarCusteioAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("custeio_institucional_edicao")
   const id = texto(formData, "custeio_id")
+  const sessao = await exigirCusteio("custeio_institucional_edicao", id)
   if (!id) return { erro: "Custeio inválido." }
   const res = await cancelarCusteio(
     id,
@@ -302,6 +320,7 @@ export async function cancelarCusteioAction(
     podeAcessar(sessao.permissoes, "custeio_institucional_autorizacao")
   )
   if ("erro" in res) return { erro: res.erro }
+  await anotarCusteioNoProntuario(id, "cancelado", sessao.usuario.id, texto(formData, "motivo"))
   revalidar(id)
   redirect(`${BASE}/${id}?cancelado=1`)
 }
@@ -310,8 +329,8 @@ export async function reabrirCusteioAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("custeio_institucional_edicao")
   const id = texto(formData, "custeio_id")
+  await exigirCusteio("custeio_institucional_edicao", id)
   if (!id) return { erro: "Custeio inválido." }
   const res = await reabrirCusteioReprovado(id)
   if ("erro" in res) return { erro: res.erro }
@@ -325,7 +344,9 @@ export async function salvarFinalidadeAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("custeio_institucional_edicao")
+  const sessao = await requirePermissao("custeio_institucional_edicao")
+  // Finalidade vale para todos os custeios: só quem vê os lançamentos de todos.
+  if (!veTodosOsCusteios(sessao.permissoes)) redirect("/painel/sem-acesso")
   const res = await salvarFinalidade({
     id: ouNull(texto(formData, "finalidade_id")) ?? undefined,
     nome: texto(formData, "nome"),
@@ -343,28 +364,36 @@ export async function salvarFinalidadeAction(
 
 // ── Convidados ───────────────────────────────────────────────────────────────
 
-export async function salvarConvidadoAction(
+/**
+ * Convidado externo (21/12/2026): cadastra no cadastro de fornecedores (ou
+ * reaproveita o CPF que já está lá) e volta ao Novo custeio com ele escolhido.
+ */
+export async function cadastrarConvidadoAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
   await requirePermissao("custeio_institucional_edicao")
-  const res = await salvarConvidado({
-    id: ouNull(texto(formData, "convidado_id")) ?? undefined,
+  const res = await cadastrarPessoaComoFornecedor({
     nome: texto(formData, "nome"),
     cpf: ouNull(texto(formData, "cpf")),
     email: ouNull(texto(formData, "email")),
     telefone: ouNull(texto(formData, "telefone")),
-    banco: ouNull(texto(formData, "banco")),
-    agencia: ouNull(texto(formData, "agencia")),
-    conta: ouNull(texto(formData, "conta")),
-    tipoConta: ouNull(texto(formData, "tipo_conta")),
-    pix: ouNull(texto(formData, "pix")),
-    tipoChavePix: ouNull(texto(formData, "tipo_chave_pix")),
-    observacoes: ouNull(texto(formData, "observacoes")),
+    conta: {
+      banco: ouNull(texto(formData, "banco")),
+      banco_codigo: ouNull(texto(formData, "banco_codigo").replace(/\D/g, "")),
+      agencia: ouNull(texto(formData, "agencia")),
+      conta: ouNull(texto(formData, "conta")),
+      tipo_conta: ouNull(texto(formData, "tipo_conta")),
+      pix: ouNull(texto(formData, "pix")),
+      pix_tipo: ouNull(texto(formData, "pix_tipo")),
+      favorecido: ouNull(texto(formData, "favorecido")),
+      titular_documento: texto(formData, "titular_documento"),
+    },
   })
-  if ("erro" in res) return { erro: res.erro }
-  revalidatePath(`${BASE}/convidados`)
-  redirect(`${BASE}/convidados?salvo=1`)
+  if (res.erro || !res.id) return { erro: res.erro ?? "Não foi possível cadastrar o convidado." }
+  revalidatePath("/painel/compras/fornecedores")
+  const aviso = res.existente ? "existente" : res.avisoConta ? "conta" : "novo"
+  redirect(`${BASE}/novo?convidado=${res.id}&cadastro=${aviso}`)
 }
 
 // ── Pagamento do beneficiário, formalização, extraordinário, documento ─────
@@ -381,8 +410,8 @@ export async function salvarFormalizacaoAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("custeio_institucional_edicao")
   const id = texto(formData, "custeio_id")
+  await exigirCusteio("custeio_institucional_edicao", id)
   const arquivo = await lerFormalizacao(formData)
   if (!id || !arquivo) return { erro: "Escolha o arquivo da formalização." }
   const r = await salvarFormalizacaoCusteio(id, arquivo)
@@ -399,8 +428,8 @@ export async function gerarOrdensCusteioAction(
   _prev: EstadoComApontamentos,
   formData: FormData
 ): Promise<EstadoComApontamentos> {
-  const sessao = await requirePermissao("custeio_institucional_edicao")
   const id = texto(formData, "custeio_id")
+  const sessao = await exigirCusteio("custeio_institucional_edicao", id)
   if (!id) return { erro: "Custeio inválido." }
   const per = texto(formData, "periodicidade")
   const periodicidade: Periodicidade = ["mensal", "anual", "unica"].includes(per)
@@ -441,7 +470,7 @@ export async function gerarOrdensCusteioAction(
 
 /** Chaves e contas para as novas ordens: as do custeio primeiro, depois as do cadastro. */
 export async function meiosDoCusteioAction(custeioId: string) {
-  await requirePermissao("custeio_institucional_edicao")
+  await exigirCusteio("custeio_institucional_edicao", custeioId)
   return meiosDoCusteio(custeioId)
 }
 
@@ -450,8 +479,8 @@ export async function editarOrdemCusteioAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("custeio_institucional_edicao")
   const custeioId = texto(formData, "custeio_id")
+  await exigirCusteio("custeio_institucional_edicao", custeioId)
   const ordemId = texto(formData, "ordem_id")
   if (!custeioId || !ordemId) return { erro: "Ordem inválida." }
   const valorTexto = texto(formData, "valor")
@@ -482,8 +511,8 @@ export async function excluirOrdemCusteioAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("custeio_institucional_edicao")
   const custeioId = texto(formData, "custeio_id")
+  await exigirCusteio("custeio_institucional_edicao", custeioId)
   const ordemId = texto(formData, "ordem_id")
   if (!custeioId || !ordemId) return { erro: "Ordem inválida." }
   const { erro } = await excluirOrdemCusteio(custeioId, ordemId)
@@ -499,8 +528,8 @@ export async function excluirOrdensCusteioAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("custeio_institucional_edicao")
   const id = texto(formData, "custeio_id")
+  await exigirCusteio("custeio_institucional_edicao", id)
   if (!id) return { erro: "Custeio inválido." }
   const { erro, excluidas, recusadas } = await excluirOrdensCusteio(
     id,
@@ -520,8 +549,8 @@ export async function receberDocumentoCusteioAction(
   _prev: EstadoComApontamentos,
   formData: FormData
 ): Promise<EstadoComApontamentos> {
-  await requirePermissao("custeio_institucional_edicao")
   const custeioId = texto(formData, "custeio_id")
+  await exigirCusteio("custeio_institucional_edicao", custeioId)
   const ordemId = texto(formData, "ordem_id")
   if (!custeioId || !ordemId) return { erro: "Ordem inválida." }
   const admin = await createAdminClient()
@@ -558,8 +587,8 @@ export async function receberDocumentoCusteioAction(
 
 /** Liga ao projeto o custeio que ainda não tem projeto (o já autorizado não se edita). */
 export async function vincularProjetoCusteioAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
-  await requirePermissao("custeio_institucional_edicao")
   const custeioId = texto(formData, "custeio_id")
+  await exigirCusteio("custeio_institucional_edicao", custeioId)
   const { vincularCusteioAoProjeto } = await import("@/lib/db/projetos")
   const r = await vincularCusteioAoProjeto(custeioId, texto(formData, "projeto_id"))
   if (r.erro) return { erro: r.erro }

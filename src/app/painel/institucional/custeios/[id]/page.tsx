@@ -27,7 +27,6 @@ import { hrefOrdemPara } from "@/lib/ordem-link"
 import {
   detalheCusteio,
   listarAssessoriasParaCusteio,
-  listarConvidados,
   listarDiretoresParaCusteio,
   listarFinalidades,
   MEIO_CONTA_DO_CUSTEIO,
@@ -44,6 +43,7 @@ import { projetosAbertosParaTransferencia, tituloDoProjeto } from "@/lib/db/proj
 import { VincularProjetoCusteio } from "./vincular-projeto"
 import {
   CADENCIAS,
+  custeioVisivelPara,
   situacaoExibidaCusteio,
   ROTULO_TIPO_BENEFICIARIO,
   vencimentoParcela,
@@ -54,7 +54,7 @@ import {
   ExclusaoOrdensBarra,
   MarcarTodasOrdens,
 } from "@/app/painel/compras/contratos/[id]/ordens-contrato"
-import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
+import { formatarCnpjCpf, formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 
 import { SituacaoCusteioBadge } from "../custeio-badges"
@@ -106,6 +106,7 @@ export default async function CusteioPage({
   const sessao = await requirePermissao("custeio_institucional", [
     "custeio_institucional_edicao",
     "custeio_institucional_autorizacao",
+    "custeio_institucional_todos",
   ])
   const podeEditar = podeAcessar(
     sessao.permissoes,
@@ -122,6 +123,8 @@ export default async function CusteioPage({
   const detalhe = await detalheCusteio(id)
   if (!detalhe) notFound()
   const c = detalhe.custeio
+  // Quem vê só os que cadastrou não abre o custeio de outra pessoa.
+  if (!custeioVisivelPara(sessao.permissoes, String(sessao.usuario.id), c.criado_por_id as string | null)) notFound()
 
   const situacao = String(c.situacao)
   const aqui = `/painel/institucional/custeios/${id}`
@@ -133,7 +136,6 @@ export default async function CusteioPage({
         listarFinalidades(),
         listarCentrosCusto(),
         listarDiretoresParaCusteio(),
-        listarConvidados(),
         contasAbertasParaCompras(),
         listarAssessoriasParaCusteio(),
         projetosAbertosParaTransferencia(),
@@ -366,7 +368,7 @@ export default async function CusteioPage({
           {editando && opcoes && inicial ? (
             <CusteioForm
               custeio={inicial}
-              projetos={opcoes[6].map((p) => ({ id: p.id, nome: p.titulo }))}
+              projetos={opcoes[5].map((p) => ({ id: p.id, nome: p.titulo }))}
               finalidades={opcoes[0].map((f) => ({
                 id: f.id,
                 nome: f.nome,
@@ -378,9 +380,8 @@ export default async function CusteioPage({
                 nome: d.nome,
                 detalhe: d.detalhe,
               }))}
-              convidados={opcoes[3].map((cv) => ({ id: cv.id, nome: cv.nome }))}
-              caixas={opcoes[4]}
-              fornecedores={opcoes[5]}
+              caixas={opcoes[3]}
+              fornecedores={opcoes[4]}
               aoCancelarHref={aqui}
             />
           ) : (
@@ -395,7 +396,7 @@ export default async function CusteioPage({
                   />
                 </dd>
               </div>
-              <Campo rotulo={c.tipo_beneficiario === "assessoria" ? "CNPJ/CPF" : "CPF"} valor={str(c.beneficiario_cpf)} />
+              <Campo rotulo={c.tipo_beneficiario === "assessoria" ? "CNPJ/CPF" : "CPF"} valor={str(c.beneficiario_cpf) ? formatarCnpjCpf(str(c.beneficiario_cpf)) : null} />
               <Campo
                 rotulo="Finalidade"
                 valor={detalhe.finalidade?.nome ?? null}

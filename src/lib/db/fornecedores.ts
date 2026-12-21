@@ -447,6 +447,68 @@ export async function criarFornecedor(
   return { id: data.id }
 }
 
+/**
+ * Convidado externo do custeio (21/12/2026): mora no cadastro de fornecedores,
+ * como pessoa física, para não haver dois cadastros da mesma pessoa. O CPF já
+ * cadastrado (fornecedor, entidade) é reaproveitado — nada nele é alterado.
+ * Contato e conta entram como no cadastro do fornecedor; se a conta for
+ * recusada, a pessoa fica cadastrada e o motivo volta em `avisoConta`.
+ */
+export async function cadastrarPessoaComoFornecedor(dados: {
+  nome: string
+  /** Como digitado. */
+  cpf: string | null
+  email: string | null
+  telefone: string | null
+  conta: DadosConta | null
+}): Promise<{ id?: string; erro?: string; existente?: boolean; avisoConta?: string }> {
+  const nome = dados.nome.trim()
+  if (!nome) return { erro: "Informe o nome do convidado." }
+  const cpf = (dados.cpf ?? "").replace(/\D/g, "") || null
+  if (cpf && cpf.length !== 11) return { erro: "O CPF deve ter 11 dígitos." }
+  const existente = cpf ? await outroComDocumento(cpf) : null
+  if (existente) return { id: existente.id, existente: true }
+
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("empresa")
+    .insert({
+      nome_fantasia: nome,
+      nome_razao: nome,
+      cnpj_cpf: cpf,
+      pessoa_juridica: false,
+      fornecedor_bloqueado: false,
+      empresa: false,
+      bloqueado: false,
+      inativa: false,
+      emp_proprietaria_id: await tenantAtual(),
+    })
+    .select("id")
+    .single()
+  if (error) return { erro: `Não foi possível cadastrar: ${mensagemErro(error)}` }
+  const id = String(data.id)
+
+  if (dados.email?.trim() || dados.telefone?.trim()) {
+    const c = await salvarContato(id, {
+      nome,
+      cargo: null,
+      telefone: dados.telefone?.trim() || null,
+      email: dados.email?.trim() || null,
+      principal: true,
+      observacao: null,
+      recebeOrdemCompra: false,
+      recebeComprovante: Boolean(dados.email?.trim()),
+    })
+    if (c.erro) console.warn(`convidado ${id}: contato não gravado (${c.erro})`)
+  }
+  let avisoConta: string | undefined
+  if (dados.conta && (dados.conta.pix?.trim() || dados.conta.conta?.trim())) {
+    const r = await salvarConta(id, dados.conta)
+    if (r.erro) avisoConta = r.erro
+  }
+  return { id, avisoConta }
+}
+
 // ── Entidades apoiadas ──────────────────────────────────────────────────────
 // Mesma lógica do cadastro de fornecedores (linhas de `empresa`), recortadas
 // pela flag `entidade_apoiada`. São os favorecidos possíveis de uma ajuda

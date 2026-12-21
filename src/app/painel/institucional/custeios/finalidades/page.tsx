@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table"
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { requirePermissao } from "@/lib/auth"
-import { ROTULO_TIPO_BENEFICIARIO } from "@/lib/custeio-constantes"
+import { ROTULO_TIPO_BENEFICIARIO, veTodosOsCusteios } from "@/lib/custeio-constantes"
 import { buscarFinalidade, listarFinalidades } from "@/lib/db/custeio"
 import { centrosParaEscolha, listarCentrosCusto } from "@/lib/db/financeiro"
 import { podeAcessar } from "@/lib/permissoes"
@@ -41,11 +41,12 @@ export default async function FinalidadesPage({
 }) {
   const sessao = await requirePermissao("custeio_institucional", [
     "custeio_institucional_edicao",
+    "custeio_institucional_autorizacao",
+    "custeio_institucional_todos",
   ])
-  const podeEditar = podeAcessar(
-    sessao.permissoes,
-    "custeio_institucional_edicao"
-  )
+  // Finalidade vale para todos os custeios: edita quem lança e vê os de todos.
+  const podeEditar =
+    podeAcessar(sessao.permissoes, "custeio_institucional_edicao") && veTodosOsCusteios(sessao.permissoes)
   const brutos = await searchParams
 
   const [finalidades, centros] = await Promise.all([

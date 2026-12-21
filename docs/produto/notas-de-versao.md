@@ -4,6 +4,26 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 21/12/2026 — Custeio: dois níveis de acesso, convidado do cadastro de fornecedores e custeios no prontuário e no Meu perfil
+
+### Meu perfil
+
+- Minha diretoria: o quadro Custeios em meu nome virou Meus custeios, com os custeios de qualquer mandato e, ao clicar, as parcelas com vencimento, valor e situação.
+
+### Filiados
+
+- Prontuário: o filiado beneficiário de custeio institucional ganha o quadro Custeios, com as parcelas e o que já foi pago, e a linha do tempo registra o custeio submetido para autorização, autorizado, reprovado ou cancelado.
+
+### Institucional
+
+- Custeio institucional: dois níveis de acesso. Quem tem só Lançar e editar vê os custeios que cadastrou (lista, quadros, CSV e página de cada um); com a nova permissão Ver os lançamentos de todos, vê os de qualquer pessoa. Quem autoriza vê todos. Quem já usava o custeio recebeu a permissão nova, e as Finalidades só se editam no nível superior.
+- Custeio institucional: o tipo de beneficiário Filiado (demitido político) passa a se chamar Filiado.
+- Custeio institucional: o Convidado externo sai do cadastro de fornecedores, com busca por nome ou CPF, e usa o Pix e as contas de lá. Cadastrar convidado grava a pessoa como fornecedor pessoa física (ou reaproveita o CPF que já está lá) e volta ao Novo custeio com ela escolhida. O botão Convidados saiu da lista.
+
+### Manual
+
+- Custeio institucional: novas seções Quem vê o quê e Onde o custeio aparece para o beneficiário; Convidados refeita para o cadastro de fornecedores. Prontuários e Meu perfil explicam os quadros de custeio.
+
 ## 21/12/2026 — Retrospectiva 2026: os votos nas assembleias entre os números da entidade; Pergunte à IA: ocultar o ícone vale por 7 dias
 
 ### Geral

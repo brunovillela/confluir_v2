@@ -215,10 +215,14 @@ export const CATALOGO_PERMISSOES: AreaPermissao[] = [
         chave: "apoio_institucional_edicao",
         rotulo: "Ajudas institucionais — editar",
       },
-      { chave: "custeio_institucional", rotulo: "Custeio institucional" },
+      { chave: "custeio_institucional", rotulo: "Custeio institucional — consultar (os de todos só com Ver os lançamentos de todos)" },
       {
         chave: "custeio_institucional_edicao",
-        rotulo: "Custeio institucional — editar",
+        rotulo: "Custeio institucional — lançar e editar (vê só os que cadastrou)",
+      },
+      {
+        chave: "custeio_institucional_todos",
+        rotulo: "Custeio institucional — ver os lançamentos de todos",
       },
       {
         chave: "custeio_institucional_autorizacao",

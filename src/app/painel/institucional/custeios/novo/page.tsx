@@ -2,12 +2,12 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 import {
   listarAssessoriasParaCusteio,
-  listarConvidados,
   listarDiretoresParaCusteio,
   listarFinalidades,
 } from "@/lib/db/custeio"
@@ -19,18 +19,24 @@ import { CusteioForm } from "../custeio-form"
 
 export const metadata: Metadata = { title: "Novo custeio — Confluir" }
 
-export default async function NovoCusteioPage() {
+export default async function NovoCusteioPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ convidado?: string; cadastro?: string }>
+}) {
   await requirePermissao("custeio_institucional_edicao")
+  const sp = await searchParams
 
-  const [finalidades, centros, diretores, convidados, caixas, assessorias, projetos] = await Promise.all([
+  const [finalidades, centros, diretores, caixas, assessorias, projetos] = await Promise.all([
     listarFinalidades(),
     listarCentrosCusto(),
     listarDiretoresParaCusteio(),
-    listarConvidados(),
     contasAbertasParaCompras(),
     listarAssessoriasParaCusteio(),
     projetosAbertosParaTransferencia(),
   ])
+  // Volta do "Cadastrar convidado": o convidado já vem escolhido.
+  const convidado = sp.convidado ? assessorias.find((f) => f.id === sp.convidado) : undefined
 
   return (
     <>
@@ -47,6 +53,18 @@ export default async function NovoCusteioPage() {
           ordens seguem para o Financeiro.
         </p>
       </div>
+
+      {convidado && (
+        <Alert>
+          <AlertDescription>
+            {sp.cadastro === "existente"
+              ? `${convidado.nome} já estava no cadastro de fornecedores: o custeio usa esse cadastro.`
+              : sp.cadastro === "conta"
+                ? `${convidado.nome} foi cadastrado, mas a conta não foi aceita. Informe a conta ou a chave Pix na forma de pagamento.`
+                : `${convidado.nome} foi cadastrado e já está escolhido como convidado.`}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Card>
         <CardHeader>
@@ -67,8 +85,8 @@ export default async function NovoCusteioPage() {
               nome: d.nome,
               detalhe: d.detalhe,
             }))}
-            convidados={convidados.map((c) => ({ id: c.id, nome: c.nome }))}
             fornecedores={assessorias}
+            escolhaInicial={convidado ? { tipo: "convidado", id: convidado.id, nome: convidado.nome } : undefined}
             aoCancelarHref="/painel/institucional/custeios"
           />
         </CardContent>

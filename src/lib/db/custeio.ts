@@ -38,6 +38,8 @@ import { dadoRepetido } from "@/lib/db/dados-bancarios-repetida"
 import { donosDaPessoa } from "@/lib/db/dados-bancarios-pessoa"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { anotarNoProntuario } from "@/lib/db/prontuario"
+import { formatarMoeda } from "@/lib/formato"
 
 /**
  * Custeio Institucional — a instituição banca despesas EM FAVOR DE pessoas
@@ -70,21 +72,6 @@ export type FinalidadeLinha = {
   centro_custo_despesa_id: string | null
   ativa: boolean
   ordem: number
-}
-
-export type ConvidadoLinha = {
-  id: string
-  nome: string
-  cpf: string | null
-  email: string | null
-  telefone: string | null
-  banco: string | null
-  agencia: string | null
-  conta: string | null
-  tipo_conta: string | null
-  pix: string | null
-  tipo_chave_pix: string | null
-  observacoes: string | null
 }
 
 export type CusteioLinha = {
@@ -221,94 +208,9 @@ export async function salvarFinalidade(dados: {
 const SELECT_CONVIDADO =
   "id, nome, cpf, email, telefone, banco, agencia, conta, tipo_conta, pix, tipo_chave_pix, observacoes"
 
-export async function listarConvidados(
-  busca = ""
-): Promise<ConvidadoLinha[]> {
-  const admin = await createAdminClient()
-  let q = admin
-    .from("institucional_custeio_convidados")
-    .select(SELECT_CONVIDADO)
-    .eq("emp_proprietaria_id", await tenantAtual())
-  const termo = busca.trim()
-  if (termo) {
-    const escapado = termo.replace(/[%_\\]/g, "\\$&")
-    q = q.or(`nome.ilike.%${escapado}%,cpf.ilike.%${escapado}%`)
-  }
-  const { data, error } = await q.order("nome", { ascending: true }).limit(200)
-  if (error) {
-    if (esquemaAusente(error)) return []
-    throw new Error(`Falha ao listar convidados: ${mensagemErro(error)}`)
-  }
-  return (data ?? []) as ConvidadoLinha[]
-}
-
-export async function buscarConvidado(
-  id: string
-): Promise<ConvidadoLinha | null> {
-  const admin = await createAdminClient()
-  const { data } = await admin
-    .from("institucional_custeio_convidados")
-    .select(SELECT_CONVIDADO)
-    .eq("id", id)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .maybeSingle()
-  return (data as ConvidadoLinha) ?? null
-}
-
-export async function salvarConvidado(dados: {
-  id?: string
-  nome: string
-  cpf?: string | null
-  email?: string | null
-  telefone?: string | null
-  banco?: string | null
-  agencia?: string | null
-  conta?: string | null
-  tipoConta?: string | null
-  pix?: string | null
-  tipoChavePix?: string | null
-  observacoes?: string | null
-}): Promise<ResultadoAcao> {
-  const nome = texto(dados.nome)
-  if (!nome) return { erro: "Informe o nome do convidado." }
-  const admin = await createAdminClient()
-  const registro = {
-    nome,
-    cpf: texto(dados.cpf),
-    email: texto(dados.email),
-    telefone: texto(dados.telefone),
-    banco: texto(dados.banco),
-    agencia: texto(dados.agencia),
-    conta: texto(dados.conta),
-    tipo_conta: texto(dados.tipoConta),
-    pix: texto(dados.pix),
-    // Tipo na lista única (17/11/2026): o formulário era texto livre.
-    tipo_chave_pix: texto(dados.pix) ? normalizarTipoPix(texto(dados.tipoChavePix), texto(dados.pix)) : texto(dados.tipoChavePix),
-    observacoes: texto(dados.observacoes),
-    updated_at: new Date().toISOString(),
-  }
-
-  if (dados.id) {
-    const { error } = await admin
-      .from("institucional_custeio_convidados")
-      .update(registro)
-      .eq("id", dados.id)
-      .eq("emp_proprietaria_id", await tenantAtual())
-    if (error) return { erro: `Falha ao salvar convidado: ${mensagemErro(error)}` }
-    return { ok: true, id: dados.id }
-  }
-
-  const { data, error } = await admin
-    .from("institucional_custeio_convidados")
-    .insert({ ...registro, emp_proprietaria_id: await tenantAtual() })
-    .select("id")
-    .single()
-  if (error) {
-    if (esquemaAusente(error)) return { erro: AVISO_SCHEMA }
-    return { erro: `Falha ao criar convidado: ${mensagemErro(error)}` }
-  }
-  return { ok: true, id: (data as { id: string }).id }
-}
+// O cadastro próprio de convidados não recebe mais ninguém (21/12/2026): o
+// convidado sai do cadastro de fornecedores. A tabela segue lida pelos custeios
+// antigos (resolverSnapshot).
 
 // ── Beneficiários: busca e snapshot ──────────────────────────────────────────
 
@@ -390,6 +292,27 @@ const SNAPSHOT_VAZIO: Snapshot = {
   tipo_chave_pix: null,
 }
 
+/** O id é de um cadastro de fornecedor (empresa) desta entidade? */
+async function ehFornecedor(id: string): Promise<boolean> {
+  if (!id) return false
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("empresa")
+    .select("id")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  return Boolean(data)
+}
+
+/**
+ * Fornecedor favorecido das ordens do custeio: o da assessoria e o do
+ * convidado vindo do cadastro de fornecedores (21/12/2026).
+ */
+function fornecedorDoCusteio(c: Record<string, unknown>): string | null {
+  return c.tipo_beneficiario === "assessoria" || c.tipo_beneficiario === "convidado" ? texto(c.fornecedor_id) : null
+}
+
 /** Resolve o snapshot (nome/CPF/banco) do beneficiário selecionado. */
 async function resolverSnapshot(
   tipo: string,
@@ -397,6 +320,12 @@ async function resolverSnapshot(
 ): Promise<Snapshot> {
   const admin = await createAdminClient()
   const empId = await tenantAtual()
+
+  // Convidado (21/12/2026) sai do cadastro de fornecedores, como a assessoria;
+  // os custeios antigos apontam para o cadastro próprio de convidados.
+  if (tipo === "convidado" && (await ehFornecedor(beneficiarioId))) {
+    return resolverSnapshot("assessoria", beneficiarioId)
+  }
 
   if (tipo === "convidado") {
     const { data } = await admin
@@ -478,6 +407,8 @@ export type FiltrosCusteios = {
   busca?: string
   situacao?: string
   finalidadeId?: string
+  /** Só os cadastrados por este usuário (quem não vê os lançamentos de todos). */
+  criadoPorId?: string
 }
 
 export async function listarCusteios(
@@ -497,6 +428,7 @@ export async function listarCusteios(
     q = q.eq("situacao", filtros.situacao === "concluido" ? "autorizado" : filtros.situacao)
   }
   if (filtros.finalidadeId) q = q.eq("finalidade_id", filtros.finalidadeId)
+  if (filtros.criadoPorId) q = q.eq("criado_por_id", filtros.criadoPorId)
   const termo = (filtros.busca ?? "").trim()
   if (termo) {
     const escapado = termo.replace(/[%_\\]/g, "\\$&")
@@ -582,14 +514,18 @@ export type ResumoCusteios = {
   total: number
 }
 
-export async function resumoCusteios(): Promise<ResumoCusteios> {
+/** criadoPorId: os quadros contam só os custeios desse usuário. */
+export async function resumoCusteios(criadoPorId?: string): Promise<ResumoCusteios> {
   const admin = await createAdminClient()
   const empId = await tenantAtual()
+  // match({}) não filtra nada: sem criadoPorId, os quadros contam todos.
+  const autor = criadoPorId ? { criado_por_id: criadoPorId } : {}
   const [aguardando, autorizados, total] = await Promise.all([
     admin
       .from("institucional_custeios")
       .select("id", { count: "exact", head: true })
       .eq("emp_proprietaria_id", empId)
+      .match(autor)
       .not("excluido", "is", true)
       .eq("situacao", "aguardando_autorizacao"),
     lerEmLotes<{ id: string }>((de, ate) =>
@@ -597,6 +533,7 @@ export async function resumoCusteios(): Promise<ResumoCusteios> {
         .from("institucional_custeios")
         .select("id")
         .eq("emp_proprietaria_id", empId)
+        .match(autor)
         .not("excluido", "is", true)
         .eq("situacao", "autorizado")
         .order("id")
@@ -606,6 +543,7 @@ export async function resumoCusteios(): Promise<ResumoCusteios> {
       .from("institucional_custeios")
       .select("id", { count: "exact", head: true })
       .eq("emp_proprietaria_id", empId)
+      .match(autor)
       .not("excluido", "is", true),
   ])
   const concluidos = (await custeiosConcluidos(autorizados.map((c) => String(c.id)))).size
@@ -615,6 +553,24 @@ export async function resumoCusteios(): Promise<ResumoCusteios> {
     concluidos,
     total: total.count ?? 0,
   }
+}
+
+/**
+ * Quem cadastrou o custeio (undefined = custeio não existe nesta entidade).
+ * Base do recorte "só os que cadastrou" nas páginas e ações.
+ */
+export async function autorDoCusteio(id: string): Promise<string | null | undefined> {
+  if (!id) return undefined
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("institucional_custeios")
+    .select("criado_por_id")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .not("excluido", "is", true)
+    .maybeSingle()
+  if (!data) return undefined
+  return texto(data.criado_por_id)
 }
 
 export async function detalheCusteio(
@@ -754,6 +710,8 @@ async function montarRegistroCusteio(
   if (!snapshot.beneficiario_nome) {
     return { erro: "Beneficiário não encontrado para o tipo selecionado." }
   }
+  const convidadoFornecedor =
+    dados.tipoBeneficiario === "convidado" && (await ehFornecedor(dados.beneficiarioId))
 
   const centroCusto =
     texto(dados.centroCustoDespesaId) ?? finalidade.centro_custo_despesa_id
@@ -767,9 +725,9 @@ async function montarRegistroCusteio(
     filiacao_id:
       dados.tipoBeneficiario === "filiado" ? dados.beneficiarioId : null,
     convidado_id:
-      dados.tipoBeneficiario === "convidado" ? dados.beneficiarioId : null,
+      dados.tipoBeneficiario === "convidado" && !convidadoFornecedor ? dados.beneficiarioId : null,
     fornecedor_id:
-      dados.tipoBeneficiario === "assessoria" ? dados.beneficiarioId : null,
+      dados.tipoBeneficiario === "assessoria" || convidadoFornecedor ? dados.beneficiarioId : null,
     ...snapshot,
     descricao: texto(dados.descricao),
     evento: texto(dados.evento),
@@ -1205,8 +1163,7 @@ async function gerarOrdensCusteio(
 
   // Favorecido: assessoria → o próprio fornecedor; pessoa → casa por CPF em
   // `usuarios`; sem conta → avulso.
-  const fornecedorId =
-    c.tipo_beneficiario === "assessoria" ? texto(c.fornecedor_id) : null
+  const fornecedorId = fornecedorDoCusteio(c)
   const cpf = fornecedorId ? null : cpfConfiavel(texto(c.beneficiario_cpf))
   let usuarioId: string | null = null
   if (cpf) {
@@ -1305,7 +1262,9 @@ export async function meiosDoBeneficiario(
   beneficiarioId: string
 ): Promise<{ pix: PixFornecedor[]; contas: ContaFornecedor[] }> {
   if (!tipo || !beneficiarioId) return { pix: [], contas: [] }
-  if (tipo === "assessoria") return meiosPagamentoFornecedor(beneficiarioId)
+  if (tipo === "assessoria" || (tipo === "convidado" && (await ehFornecedor(beneficiarioId)))) {
+    return meiosPagamentoFornecedor(beneficiarioId)
+  }
   const snap = await resolverSnapshot(tipo, beneficiarioId)
   const pix: PixFornecedor[] = []
   const contas: ContaFornecedor[] = []
@@ -1448,7 +1407,7 @@ function beneficiarioIdDoCusteio(c: Record<string, unknown>): string | null {
     case "filiado":
       return texto(c.filiacao_id)
     case "convidado":
-      return texto(c.convidado_id)
+      return texto(c.fornecedor_id) ?? texto(c.convidado_id)
     case "assessoria":
       return texto(c.fornecedor_id)
     default:
@@ -1607,7 +1566,7 @@ async function filiacaoDoBeneficiario(c: Record<string, unknown>): Promise<strin
 
 /** Favorecido das ordens: assessoria → fornecedor; pessoa → usuário pelo CPF; senão avulso. */
 async function favorecidoDoCusteio(c: Record<string, unknown>, empId: string) {
-  const fornecedorId = c.tipo_beneficiario === "assessoria" ? texto(c.fornecedor_id) : null
+  const fornecedorId = fornecedorDoCusteio(c)
   const cpf = fornecedorId ? null : cpfConfiavel(texto(c.beneficiario_cpf))
   let usuarioId: string | null = null
   if (cpf) {
@@ -1944,4 +1903,139 @@ export async function listarAssessoriasParaCusteio(): Promise<
     razao: f.nome_razao,
     bloqueado: f.bloqueado,
   }))
+}
+
+// ── Custeios de uma pessoa: prontuário do filiado e Meus custeios (21/12/2026) ──
+
+export type ParcelaDaPessoa = {
+  id: string
+  codigo: string | null
+  vencimento: string | null
+  valor: number | null
+  situacao: string | null
+}
+
+export type CusteioDaPessoa = {
+  id: string
+  codigo: string | null
+  descricao: string | null
+  finalidade: string | null
+  /** Situação exibida ("concluido" vem das ordens). */
+  situacao: string
+  cadencia: string
+  valorParcela: number | null
+  numParcelas: number
+  primeiroVencimento: string | null
+  criadoEm: string | null
+  parcelas: ParcelaDaPessoa[]
+}
+
+/**
+ * Custeios em favor de uma pessoa, com as parcelas (ordens) de cada um: os do
+ * filiado (pela filiação) ou os do diretor (por todos os integrantes dele, de
+ * qualquer mandato). Excluídos ficam de fora; cancelados aparecem.
+ */
+export async function custeiosDaPessoa(
+  alvo: { filiacaoId: string } | { integranteIds: string[] }
+): Promise<CusteioDaPessoa[]> {
+  const admin = await createAdminClient()
+  const empId = await tenantAtual()
+  let q = admin
+    .from("institucional_custeios")
+    .select("id, codigo, descricao, finalidade_id, situacao, cadencia, valor_parcela, num_parcelas, primeiro_vencimento, created_at")
+    .eq("emp_proprietaria_id", empId)
+    .not("excluido", "is", true)
+  if ("filiacaoId" in alvo) {
+    if (!alvo.filiacaoId) return []
+    q = q.eq("filiacao_id", alvo.filiacaoId)
+  } else {
+    if (alvo.integranteIds.length === 0) return []
+    q = q.in("diretoria_integrante_id", alvo.integranteIds)
+  }
+  const { data, error } = await q.order("created_at", { ascending: false }).limit(100)
+  if (error) {
+    if (!esquemaAusente(error)) console.error("custeiosDaPessoa:", error.message)
+    return []
+  }
+  const custeios = (data ?? []) as Record<string, unknown>[]
+  if (custeios.length === 0) return []
+  const ids = custeios.map((c) => String(c.id))
+  const [ordens, finalidades] = await Promise.all([
+    lerEmLotesPorIds<Record<string, unknown>>(ids, (fatia, de, ate) =>
+      admin
+        .from("ordens_pagamento")
+        .select("id, custeio_id, codigo, situacao, valor_inicial_cobranca, valor_pago, vencimento")
+        .in("custeio_id", fatia)
+        .eq("emp_proprietaria_id", empId)
+        .not("excluido", "is", true)
+        .order("id")
+        .range(de, ate)
+    ).catch(() => [] as Record<string, unknown>[]),
+    listarFinalidades(true).catch(() => []),
+  ])
+  const nomeFinalidade = new Map(finalidades.map((f) => [f.id, f.nome]))
+  const numero = (v: unknown) => (typeof v === "number" ? v : v != null && v !== "" ? Number(v) : null)
+  return custeios.map((c) => {
+    const minhas = ordens
+      .filter((o) => String(o.custeio_id) === String(c.id))
+      .map((o) => ({
+        id: String(o.id),
+        codigo: texto(o.codigo),
+        vencimento: texto(o.vencimento)?.slice(0, 10) ?? null,
+        valor: o.situacao === "Paga" ? (numero(o.valor_pago) ?? numero(o.valor_inicial_cobranca)) : numero(o.valor_inicial_cobranca),
+        situacao: texto(o.situacao),
+      }))
+      .sort((a, b) => (a.vencimento ?? "9999").localeCompare(b.vencimento ?? "9999"))
+    return {
+      id: String(c.id),
+      codigo: texto(c.codigo),
+      descricao: texto(c.descricao),
+      finalidade: c.finalidade_id ? (nomeFinalidade.get(String(c.finalidade_id)) ?? null) : null,
+      situacao: situacaoExibidaCusteio(String(c.situacao), minhas.map((o) => o.situacao)),
+      cadencia: String(c.cadencia),
+      valorParcela: numero(c.valor_parcela),
+      numParcelas: typeof c.num_parcelas === "number" ? c.num_parcelas : 1,
+      primeiroVencimento: texto(c.primeiro_vencimento),
+      criadoEm: texto(c.created_at),
+      parcelas: minhas,
+    }
+  })
+}
+
+/**
+ * Nota no prontuário do filiado beneficiário (21/12/2026): o custeio submetido,
+ * autorizado, reprovado ou cancelado fica na linha do tempo dele (o rascunho
+ * ainda se edita e não anota). Custeio de
+ * diretor, convidado ou assessoria não anota. Falha não derruba a ação.
+ */
+export async function anotarCusteioNoProntuario(
+  custeioId: string,
+  evento: "submetido" | "autorizado" | "reprovado" | "cancelado",
+  usuarioId: string | null,
+  motivo?: string | null
+): Promise<void> {
+  try {
+    const admin = await createAdminClient()
+    const { data: c } = await admin
+      .from("institucional_custeios")
+      .select("filiacao_id, codigo, descricao, finalidade_id, cadencia, valor_parcela, num_parcelas")
+      .eq("id", custeioId)
+      .eq("emp_proprietaria_id", await tenantAtual())
+      .maybeSingle()
+    const filiacaoId = texto(c?.filiacao_id)
+    if (!c || !filiacaoId) return
+    const finalidade = c.finalidade_id ? await buscarFinalidade(String(c.finalidade_id)) : null
+    const valor =
+      typeof c.valor_parcela === "number"
+        ? `${formatarMoeda(c.valor_parcela)}${c.cadencia === "recorrente" ? ` × ${c.num_parcelas ?? 1} parcelas` : ""}`
+        : null
+    const verbo = { submetido: "submetido para autorização", autorizado: "autorizado", reprovado: "reprovado", cancelado: "cancelado" }[evento]
+    const sobre = [texto(c.descricao), finalidade?.nome, valor].filter(Boolean).join(" — ")
+    const descricao = `Custeio ${texto(c.codigo) ?? ""} ${verbo}${sobre ? `: ${sobre}` : ""}.${motivo?.trim() ? ` Motivo: ${motivo.trim()}` : ""}`
+      .replace(/\s+/g, " ")
+      .trim()
+    await anotarNoProntuario({ filiacaoId, tipo: "Custeio", descricao, usuarioId })
+  } catch (e) {
+    console.warn("prontuário: nota do custeio não gravada", e)
+  }
 }

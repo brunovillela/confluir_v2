@@ -270,7 +270,7 @@ export default async function PerfilPage({
   const emergencia = perfil.ehFuncionario ? await listarContatosEmergenciaFuncionario(String(usuario.id)).catch(() => null) : null
   const [alertasBase, areaDiretor, emails, corporativos, admissao, mandatos, bancarios] = await Promise.all([
     perfil.funcionarioAtivo ? meusAlertas(usuario.id) : Promise.resolve([]),
-    diretoria ? areaDoDiretor(diretoria.integranteId) : Promise.resolve(null),
+    diretoria ? areaDoDiretor(diretoria.integranteId, { usuarioId: String(usuario.id), cpf: perfil.cpf }) : Promise.resolve(null),
     listarEmails(usuario.id),
     contatosCorporativos(usuario.id, perfil.emailEmpresa),
     perfil.funcionarioAtivo ? admissaoAtual(usuario.id) : Promise.resolve(null),

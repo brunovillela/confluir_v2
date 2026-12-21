@@ -7,11 +7,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import type { AreaDoDiretor, DiretoriaDoUsuario } from "@/lib/db/perfil-diretor"
-import {
-  ROTULOS_SITUACAO_CUSTEIO,
-  type SituacaoCusteio,
-} from "@/lib/custeio-constantes"
-import { formatarData, formatarMoeda, formatarTelefone } from "@/lib/formato"
+import { CusteiosDaPessoa } from "@/app/painel/institucional/custeios/custeios-da-pessoa"
+import { formatarData, formatarTelefone } from "@/lib/formato"
 
 /** Hoje em São Paulo (AAAA-MM-DD): liberação que ainda não começou é "prevista", não "encerrada". */
 function hojeISO(): string {
@@ -116,35 +113,13 @@ export function MinhaDiretoria({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card id="meus-custeios">
           <CardHeader>
-            <CardTitle className="text-base">Custeios em meu nome</CardTitle>
-            <CardDescription>Ajudas de custo pagas pela entidade a você</CardDescription>
+            <CardTitle className="text-base">Meus custeios</CardTitle>
+            <CardDescription>Custeios da entidade em seu nome, com as parcelas e o que já foi pago</CardDescription>
           </CardHeader>
           <CardContent>
-            {area.custeios.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Nenhum custeio em seu nome.</p>
-            ) : (
-              <ul className="grid gap-2 text-sm">
-                {area.custeios.map((c) => (
-                  <li key={c.id} className="grid gap-0.5 rounded-lg border p-3">
-                    <span className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium">{c.descricao ?? c.codigo ?? "Custeio"}</span>
-                      <Badge variant="outline" className="text-muted-foreground">
-                        {ROTULOS_SITUACAO_CUSTEIO[c.situacao as SituacaoCusteio] ?? c.situacao}
-                      </Badge>
-                    </span>
-                    <span className="text-muted-foreground text-xs">
-                      {c.valorParcela !== null
-                        ? `${formatarMoeda(c.valorParcela)}${c.cadencia === "recorrente" ? ` × ${c.numParcelas} parcelas` : ""}`
-                        : "valor não informado"}
-                      {c.primeiroVencimento ? ` · a partir de ${formatarData(c.primeiroVencimento)}` : ""}
-                      {c.ordensTotal > 0 ? ` · ${c.ordensPagas} de ${c.ordensTotal} pagas` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <CusteiosDaPessoa custeios={area.custeios} vazio="Nenhum custeio em seu nome." />
           </CardContent>
         </Card>
 

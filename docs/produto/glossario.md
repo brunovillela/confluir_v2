@@ -182,7 +182,7 @@ Para quem chega ao sistema: desenvolvedor, auditor ou nova entidade. Cada termo 
 
 ## 9. Institucional, diárias e viagens
 
-**Custeio institucional** (`institucional_custeios`) — Pagamento a diretor, filiado (demitido político), convidado externo ou assessoria por uma finalidade, em parcelas, que vira ordem de pagamento e exige formalização (documento fiscal).
+**Custeio institucional** (`institucional_custeios`) — Pagamento a diretor, filiado, convidado externo ou assessoria (estes dois do cadastro de fornecedores) por uma finalidade, em parcelas, que vira ordem de pagamento e exige formalização (documento fiscal).
 
 **Diária** (`pessoal_diarias_solicitacoes`) — Valor pago a funcionário ou diretor por atividade fora da sede, com despesas extras opcionais. Entra numa remessa mensal e gera ordem de pagamento.
 

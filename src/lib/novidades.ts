@@ -65,6 +65,18 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-21",
+    titulo: "Custeio: dois níveis de acesso, convidado do cadastro de fornecedores e custeios no prontuário e no Meu perfil",
+    itens: [
+      { modulo: "Institucional", texto: "Custeio institucional: dois níveis de acesso. Quem tem só Lançar e editar vê os custeios que cadastrou (lista, quadros, CSV e página de cada um); com a nova permissão Ver os lançamentos de todos, vê os de qualquer pessoa. Quem autoriza vê todos. Quem já usava o custeio recebeu a permissão nova, e as Finalidades só se editam no nível superior." },
+      { modulo: "Institucional", texto: "Custeio institucional: o tipo de beneficiário Filiado (demitido político) passa a se chamar Filiado." },
+      { modulo: "Institucional", texto: "Custeio institucional: o Convidado externo sai do cadastro de fornecedores, com busca por nome ou CPF, e usa o Pix e as contas de lá. Cadastrar convidado grava a pessoa como fornecedor pessoa física (ou reaproveita o CPF que já está lá) e volta ao Novo custeio com ela escolhida. O botão Convidados saiu da lista." },
+      { modulo: "Filiados", texto: "Prontuário: o filiado beneficiário de custeio institucional ganha o quadro Custeios, com as parcelas e o que já foi pago, e a linha do tempo registra o custeio submetido para autorização, autorizado, reprovado ou cancelado." },
+      { modulo: "Meu perfil", texto: "Minha diretoria: o quadro Custeios em meu nome virou Meus custeios, com os custeios de qualquer mandato e, ao clicar, as parcelas com vencimento, valor e situação." },
+      { modulo: "Manual", texto: "Custeio institucional: novas seções Quem vê o quê e Onde o custeio aparece para o beneficiário; Convidados refeita para o cadastro de fornecedores. Prontuários e Meu perfil explicam os quadros de custeio." },
+    ],
+  },
+  {
+    id: "2026-12-21",
     titulo: "Retrospectiva 2026: os votos nas assembleias entre os números da entidade; Pergunte à IA: ocultar o ícone vale por 7 dias",
     itens: [
       { modulo: "Geral", texto: "Pergunte à IA: o x do ícone flutuante agora o oculta por 7 dias (depois ele volta sozinho), com um aviso que permite Desfazer na hora, caso o clique tenha sido sem querer." },

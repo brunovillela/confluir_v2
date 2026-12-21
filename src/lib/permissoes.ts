@@ -909,6 +909,7 @@ export const MODULOS: Modulo[] = [
       "custeio_institucional",
       "custeio_institucional_edicao",
       "custeio_institucional_autorizacao",
+      "custeio_institucional_todos",
       "viagens_gestao",
     ],
   },
@@ -1080,6 +1081,7 @@ export const MODULOS: Modulo[] = [
     chavesAlternativas: [
       "custeio_institucional_edicao",
       "custeio_institucional_autorizacao",
+      "custeio_institucional_todos",
     ],
     oculto: true,
   },

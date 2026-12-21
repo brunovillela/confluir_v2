@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server"
 
 import { getSessaoPainel } from "@/lib/auth"
 import {
+  veTodosOsCusteios,
   ROTULOS_SITUACAO_CUSTEIO,
   ROTULO_TIPO_BENEFICIARIO,
   type SituacaoCusteio,
@@ -21,6 +22,7 @@ export async function GET(request: NextRequest) {
     !podeAcessar(sessao.permissoes, "custeio_institucional", [
       "custeio_institucional_edicao",
       "custeio_institucional_autorizacao",
+      "custeio_institucional_todos",
     ])
   ) {
     return new Response("Sem acesso", { status: 403 })
@@ -31,6 +33,7 @@ export async function GET(request: NextRequest) {
     busca: (sp.get("busca") ?? "").trim(),
     situacao: (sp.get("situacao") ?? "").trim() || "todas",
     finalidadeId: (sp.get("finalidade") ?? "").trim() || undefined,
+    criadoPorId: veTodosOsCusteios(sessao.permissoes) ? undefined : String(sessao.usuario.id),
   })
   await registrarExportacao(request, { usuarioId: sessao.usuario.id, recurso: "custeios", formato: "csv", quantidade: custeios.length })
 

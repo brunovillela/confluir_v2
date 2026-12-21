@@ -2,12 +2,39 @@ O **custeio institucional** registra despesas que a entidade banca **em favor de
 pessoas** por razão de missão sindical. Não é compra, folha de pagamento nem
 reembolso de filiado.
 
-<RequerPermissao>Custeio institucional</RequerPermissao> para consultar; <RequerPermissao>Custeio institucional — editar</RequerPermissao> para cadastrar, submeter, cancelar, anexar documentos e gerar ordens; <RequerPermissao>Custeio institucional — autorizar (custeio e pagamentos extraordinários)</RequerPermissao> para autorizar, reprovar e cancelar custeio já autorizado
+<RequerPermissao>Custeio institucional — lançar e editar (vê só os que cadastrou)</RequerPermissao> para cadastrar, submeter, cancelar, anexar documentos e gerar ordens; <RequerPermissao>Custeio institucional — ver os lançamentos de todos</RequerPermissao> para ver os custeios cadastrados por qualquer pessoa; <RequerPermissao>Custeio institucional — autorizar (custeio e pagamentos extraordinários)</RequerPermissao> para autorizar, reprovar e cancelar custeio já autorizado
+
+## Quem vê o quê
+
+O custeio tem dois níveis de acesso:
+
+| Nível | Permissões | O que a pessoa vê |
+|---|---|---|
+| **Normal** | *Custeio institucional — lançar e editar* | Lança custeios e vê **só os que ela cadastrou**: na lista, nos quadros, no CSV e na página de cada um |
+| **Superior** | *lançar e editar* **e** *ver os lançamentos de todos* | Lança e vê os custeios de **qualquer pessoa** |
+
+Quem tem a permissão de **autorizar** também vê todos, para achar os custeios que
+esperam por ele. As **Finalidades** valem para todos os custeios: só o nível superior
+as cria e edita.
+
+<Aviso tipo="dica" titulo="Ninguém perdeu acesso na mudança">
+  Quem já usava o custeio antes de 21/12/2026 recebeu *ver os lançamentos de todos*.
+  Para deixar alguém no nível normal, desmarque essa permissão no usuário (ou no
+  perfil dele) em **Usuários**.
+</Aviso>
+
+## Onde o custeio aparece para o beneficiário
+
+- **Filiado**: o prontuário do filiado ganha o quadro **Custeios**, com as parcelas e
+  o que já foi pago. A linha do tempo registra quando o custeio é submetido para
+  autorização, autorizado, reprovado ou cancelado.
+- **Diretor**: em **Meu perfil**, o quadro **Meus custeios** mostra os custeios em
+  nome dele, de qualquer mandato, com as parcelas.
 
 ## Onde fica
 
 - **Institucional → Custeio institucional**: a lista, com os botões **Finalidades**,
-  **Convidados**, **CSV** e **Novo custeio**.
+  **CSV** e **Novo custeio**.
 - Clique no **código** de um custeio para abrir a página dele: dados, autorização,
   formalização, geração de ordens e a lista de ordens.
 
@@ -18,15 +45,16 @@ O custeio atende quatro tipos de beneficiário:
 | Tipo | Quem é | De onde vem |
 |---|---|---|
 | **Diretor** | Diretor em atividade sindical | Integrantes da Diretoria (a lista mostra nome e cargo) |
-| **Filiado (demitido político)** | Filiado que a entidade sustenta | Busca nos filiados, por nome ou CPF |
-| **Convidado externo** | Especialista ou palestrante de evento, filiado ou não | Cadastro de **Convidados** do próprio custeio |
+| **Filiado** | Filiado que a entidade sustenta (por exemplo, o demitido político) | Busca nos filiados, por nome ou CPF |
+| **Convidado externo** | Especialista ou palestrante de evento, filiado ou não | Cadastro de fornecedores |
 | **Assessoria** | Empresa ou profissional de assessoria | Cadastro de fornecedores |
 
 Use o Custeio, e não outros módulos, quando:
 
-- **Convidado de evento**: em vez de cadastrá-lo como fornecedor e pagar como
-  prestador de serviço (o que não reflete a realidade), registre um custeio com
-  o beneficiário do tipo *Convidado externo*.
+- **Convidado de evento**: em vez de pagá-lo como prestador de serviço numa compra
+  (o que não reflete a realidade), registre um custeio com o beneficiário do tipo
+  *Convidado externo*. A pessoa fica no cadastro de fornecedores, mas o pagamento é
+  custeio.
 - **Diretor**: em vez de lançar como reembolso de filiado (aquela área é para
   despesas do filiado em atos do sindicato, não para atividade de diretor),
   registre um custeio do tipo *Diretor*.
@@ -78,8 +106,8 @@ Use o Custeio, e não outros módulos, quando:
 | Campo | O que é | Obrigatório |
 |---|---|---|
 | **Finalidade** | Para que é o custeio. Traz o centro de custo padrão e pode pré-escolher o tipo de beneficiário | Sim |
-| **Tipo de beneficiário** | Diretor, Filiado (demitido político), Convidado externo ou Assessoria. Trocar o tipo limpa o beneficiário escolhido | Sim |
-| **Diretor** / **Filiado** / **Convidado** / **Assessoria** | O beneficiário. Filiado: digite ao menos 2 letras do **Nome ou CPF do filiado** e escolha. Convidado que não está na lista: link **Cadastrar convidado**. Assessoria: link **Cadastrar fornecedor** | Sim |
+| **Tipo de beneficiário** | Diretor, Filiado, Convidado externo ou Assessoria. Trocar o tipo limpa o beneficiário escolhido | Sim |
+| **Diretor** / **Filiado** / **Convidado** / **Assessoria** | O beneficiário. Filiado: digite ao menos 2 letras do **Nome ou CPF do filiado** e escolha. Convidado: busque pelo nome ou CPF no cadastro de fornecedores; se não estiver lá, link **Cadastrar convidado**. Assessoria: link **Cadastrar fornecedor** | Sim |
 | **Descrição / motivo** | Por que o custeio existe. Vira a descrição das ordens | Não, mas preencha |
 | **Evento (opcional)** | Nome do evento, quando houver. Só informativo: aparece nos dados do custeio | Não |
 | **Centro de custo (opcional — padrão da finalidade)** | Deixe em **Usar o padrão da finalidade** ou escolha outro centro só para este custeio | Não |
@@ -273,26 +301,27 @@ Para criar, abra **Nova finalidade**; para alterar, clique em **Editar** na linh
 
 ## Convidados
 
-O convidado externo tem um cadastro leve próprio, no botão **Convidados** da lista.
-A tela tem busca por **Nome ou CPF**, e cada linha mostra **Nome**, **CPF** e
-**Contato**, com **Editar**. Para incluir, clique em **Novo convidado**:
+O convidado externo sai do **cadastro de fornecedores**, como a Assessoria: no Novo
+custeio, escolha *Convidado externo* e busque pelo nome ou CPF. Pix e contas são os
+do cadastro do fornecedor, e as ordens têm o fornecedor como favorecido.
+
+Se ele não estiver lá, clique em **Cadastrar convidado** (embaixo do campo):
 
 | Campo | Observação |
 |---|---|
 | **Nome** | Obrigatório (“Informe o nome do convidado.”) |
-| **CPF** | É por ele que a ordem acha o cadastro da pessoa, se ela tiver um |
-| **E-mail** e **Telefone** | Contato |
-| **Banco**, **Agência**, **Conta**, **Tipo de conta** | Conta para TED |
-| **Tipo da chave Pix** e **Chave Pix** | Para pagar por Pix |
-| **Observações** | Livre |
+| **CPF** | Se já está no cadastro de fornecedores, o custeio usa o cadastro que existe, sem criar outro |
+| **E-mail** e **Telefone** | Viram o contato do fornecedor. O e-mail recebe os comprovantes |
+| **Conta ou Pix para o pagamento (opcional)** | Banco, agência, conta, tipo e chave Pix, como na conta de um fornecedor |
 
-Clique em **Cadastrar convidado** (ou **Salvar convidado**). Não há exclusão de
-convidado.
+Clique em **Cadastrar convidado**: o **Novo custeio** abre de novo com ele já
+escolhido. Se a conta não for aceita, a pessoa fica cadastrada assim mesmo e o aviso
+pede para informar a conta na forma de pagamento.
 
-<Aviso tipo="atencao" titulo="Convidado não é fornecedor">
-  O convidado **não** entra na lista de fornecedores nem na esteira de Aquisição. Já
-  a **Assessoria** sai do cadastro de fornecedores, e as ordens têm o fornecedor como
-  favorecido.
+<Aviso tipo="dica" titulo="Um cadastro só para a pessoa">
+  O convidado aparece na lista de **Fornecedores** (Aquisição) como pessoa física. Os
+  custeios antigos, de antes de 21/12/2026, continuam com o cadastro de convidados de
+  então.
 </Aviso>
 
 ## Encontrar e exportar
@@ -329,8 +358,8 @@ exportação fica registrada na [Auditoria](/painel/ajuda/gestao/auditoria).
   o documento dessa parcela. Recarregue a página.
 - **"Cancelar um custeio já autorizado exige a permissão de autorizar custeios."**
   Peça a quem autoriza.
-- **"Vou pagar um convidado — cadastro como fornecedor?"** Não. Use **Custeio** com
-  beneficiário *Convidado externo*.
+- **"Vou pagar um convidado — faço uma compra?"** Não. Use **Custeio** com
+  beneficiário *Convidado externo*. Ele sai do cadastro de fornecedores.
 - **"Não aparece a finalidade que preciso."** Cadastre-a em **Finalidades**, já com
   o **centro de custo padrão**, ou confira se ela não está inativa.
 - **"Só registro, não autorizo."** Autorizar exige **Custeio institucional —

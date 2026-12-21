@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import Link from "next/link"
-import { ArrowLeft, Download, HandCoins, Plus, Tags, Users } from "lucide-react"
+import { ArrowLeft, Download, HandCoins, Plus, Tags } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -17,6 +17,7 @@ import {
 import { requirePermissao } from "@/lib/auth"
 import {
   ROTULOS_SITUACAO_CUSTEIO,
+  veTodosOsCusteios,
   ROTULO_TIPO_BENEFICIARIO,
   SITUACOES_CUSTEIO,
 } from "@/lib/custeio-constantes"
@@ -48,11 +49,15 @@ export default async function CusteiosPage({
   const sessao = await requirePermissao("custeio_institucional", [
     "custeio_institucional_edicao",
     "custeio_institucional_autorizacao",
+    "custeio_institucional_todos",
   ])
   const podeEditar = podeAcessar(
     sessao.permissoes,
     "custeio_institucional_edicao"
   )
+
+  // Sem "ver os lançamentos de todos", só os custeios que a pessoa cadastrou.
+  const soMeus = veTodosOsCusteios(sessao.permissoes) ? undefined : String(sessao.usuario.id)
 
   const brutos = await searchParams
   const situacao = (SITUACOES_CUSTEIO as readonly string[]).includes(
@@ -64,9 +69,9 @@ export default async function CusteiosPage({
   const finalidadeId = (brutos.finalidade ?? "").trim()
 
   const [resumo, finalidades, custeios] = await Promise.all([
-    resumoCusteios(),
+    resumoCusteios(soMeus),
     listarFinalidades(true),
-    listarCusteios({ busca, situacao, finalidadeId: finalidadeId || undefined }),
+    listarCusteios({ busca, situacao, finalidadeId: finalidadeId || undefined, criadoPorId: soMeus }),
   ])
 
   return (
@@ -80,20 +85,15 @@ export default async function CusteiosPage({
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CabecalhoPagina titulo="Custeio institucional">
-            Custeios da entidade a diretores, demitidos políticos e convidados
-            — autorizados aqui e pagos pelo Financeiro
+            {soMeus
+              ? "Os custeios que você cadastrou — autorizados aqui e pagos pelo Financeiro"
+              : "Custeios da entidade a diretores, filiados e convidados — autorizados aqui e pagos pelo Financeiro"}
           </CabecalhoPagina>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href="/painel/institucional/custeios/finalidades">
                 <Tags />
                 Finalidades
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/painel/institucional/custeios/convidados">
-                <Users />
-                Convidados
               </Link>
             </Button>
             <Button variant="outline" asChild>
